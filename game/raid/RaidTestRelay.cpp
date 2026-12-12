@@ -40,6 +40,21 @@ InputFrame vacantFrame() {
     return f;
 }
 
+/// 2.142: what a real player's seat plays from the relay's frame: their inputs (the relay's own flags never reach the
+/// simulation), or, away (their link lost: the relay's standby, until they are back and caught up), a standby frame: their
+/// character waits hidden where it was and comes back there (TestSession::awaySeats), never played by their simulated
+/// player meanwhile. Before, their simulated player took the seat at once: back, the player was wherever it had gone.
+InputFrame playerFrame(const InputFrame& f) {
+    if (f.flags & InputFrame::Standby) {
+        InputFrame away;
+        away.flags = InputFrame::Standby;
+        return away;
+    }
+    InputFrame clean = f;
+    clean.flags &= InputFrame::SkipCinematic;
+    return clean;
+}
+
 }  // namespace
 
 Json RelayedTestConfig::toJson() const {
@@ -203,11 +218,9 @@ void stepRelayed(TestSession& s, const std::vector<InputFrame>& frames, const co
         if (!e.placed() || e.group != 0 || e.seat < 1 || e.seat >= s.players()) continue;
         if (e.invincible()) invincible |= 1u << e.seat;
         const InputFrame f = frameOf(k);
-        if (!playedFrame(f) || ((humans >> e.seat) & 1u)) continue;  // away: their simulated player plays the seat
+        if ((f.flags & InputFrame::Vacant) || ((humans >> e.seat) & 1u)) continue;  // nobody there: their simulated player
         humans |= 1u << e.seat;
-        InputFrame clean = f;
-        clean.flags &= InputFrame::SkipCinematic;
-        played.push_back({e.seat, clean});
+        played.push_back({e.seat, playerFrame(f)});  // 2.142: away, their character waits where it was
     }
     s.setInvincibleSeats(invincible);
     s.setHumanSeats(humans);
@@ -237,12 +250,11 @@ void stepRelayed(RaidSimulation& sim, const std::vector<InputFrame>& frames, con
         if (!e.placed() || e.group >= groups || e.seat < 1) continue;
         if (e.invincible()) invincible[e.group] |= 1u << e.seat;
         const InputFrame f = frameOf(k);
-        if (!playedFrame(f)) continue;  // away: their simulated player plays the seat
+        if (f.flags & InputFrame::Vacant) continue;  // nobody there: their simulated player plays the seat
         RaidSimulation::Human h;
         h.group = e.group;
         h.seat = e.seat;
-        h.frame = f;
-        h.frame.flags &= InputFrame::SkipCinematic;
+        h.frame = playerFrame(f);  // 2.142: away, their character waits where it was
         humans.push_back(h);
     }
     for (int g = 0; g < groups; ++g) sim.setInvincibleSeats(g, invincible[static_cast<size_t>(g)]);

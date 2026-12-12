@@ -95345,7 +95345,7 @@
    ]
   },
   {
-   "fr": "TEST · {0} est absent : {1} tient sa place",
+   "fr": "TEST · {0} est absent : son personnage l'attend là où il était",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]

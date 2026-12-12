@@ -12,8 +12,10 @@
 // * at a step (TEST_SEATS, coopnet::TestSeats), it says where each relay seat's player plays — their
 //   group, their seat of the test, « Invincible » ticked by the administrator — the same for everyone;
 // * the simulated players are computed by EVERY computer alike (TestBots is deterministic): a real
-//   player's seat is theirs while they play it, their simulated player's again when they are away or
-//   gone. Nothing else travels: no frame of a simulated player, no state.
+//   player's seat is theirs while they play it, their simulated player's again when they are gone. 2.142: away
+//   (their link lost, the relay's standby frames), their character waits hidden where it was and comes back
+//   there (raid::TestSession::awaySeats); their simulated player takes it again once the relay frees the seat
+//   (60 s). Nothing else travels: no frame of a simulated player, no state.
 //
 // So every computer of the test gets the same digest, and a late player catches up from the history.
 // A test never reports anything (RaidRun::Test), wherever it runs.
@@ -95,7 +97,7 @@ std::string testFingerprint();
 
 /// One step of a relayed test of one zone: the relay's frames (one per relay seat), the places at
 /// this step. The administrator's frame on seat 0 (neutral while away: their autopilot after 15 s),
-/// each invited player's on their seat (away: their simulated player's), the invincible seats.
+/// each invited player's on their seat (2.142, away: standby, their character waiting where it was), the invincible seats.
 /// 2.80 (2.79's orders): `order`, the administrator's order given at this step by the relay (TEST_ORDER, packed as
 /// raid::bots::withOrder packs it; 0: none), on their frame as a test alone carries it.
 void stepRelayed(TestSession& s, const std::vector<InputFrame>& frames, const coopnet::TestSeats& seats, uint32_t order = 0);

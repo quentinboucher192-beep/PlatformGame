@@ -369,7 +369,8 @@ void CoopRelay::launch(int held) {
 }
 
 void CoopRelay::sendHistory(int conn) {
-    // Every step given so far, from the first (the game that comes back plays them again).
+    // Every step given so far, from the first (the game that comes back plays them again). 2.142: in full batches but
+    // the last — the game knows it has the whole history at its first batch not full (NetCoopLink::historyComplete).
     for (uint32_t t = 0; t < next_; t += kMaxBatch) {
         const uint32_t n = std::min<uint32_t>(kMaxBatch, next_ - t);
         send_(conn, framesMsg(t, &history_[static_cast<size_t>(t) * static_cast<size_t>(players_)], n, players_));

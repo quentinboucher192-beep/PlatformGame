@@ -80,6 +80,18 @@ void TestSession::step(const InputFrame& adminIn, const std::vector<std::pair<in
     if (adminSeated_ && inPlay)
         afk_ = admin.held != 0 || admin.pressed != 0 || admin.moveX != 0 || admin.moveY != 0 || admin.choice != 0 ? 0 : std::min(afk_ + 1, kAfkSteps + 1);
     else afk_ = 0;
+    // 2.142: a real player away (their link lost: a standby frame in `scripted`) is not played by their simulated player:
+    // their character waits hidden where it was. Never as long as the world's 60 s (kAwaySteps): their simulated player
+    // takes the seat back then (the relay frees it at the same time).
+    away_ = 0;
+    for (int s = 0; s < kMaxInstancePlayers; ++s) {
+        bool standby = false;
+        for (const auto& [seat, f] : scripted)
+            if (seat == s && (f.flags & InputFrame::Standby) && !(f.flags & InputFrame::Vacant)) standby = true;
+        awaySteps_[s] = standby && ((humans_ >> s) & 1u) ? awaySteps_[s] + 1 : 0;
+        if (awaySteps_[s] > kAwaySteps) humans_ &= ~(1u << s);
+        else if (awaySteps_[s] > 0) away_ |= 1u << s;
+    }
     uint32_t seats = 0;
     for (int s = 1; s < players_; ++s) seats |= 1u << s;
     seats &= ~humans_;  // 2.80: the seats real players play (their frames come in `scripted`)
@@ -99,7 +111,8 @@ void TestSession::step(const InputFrame& adminIn, const std::vector<std::pair<in
     }
     for (int s = players_; s < kMaxInstancePlayers; ++s) frames_[static_cast<size_t>(s)].flags = InputFrame::Vacant;
     for (const auto& [seat, f] : scripted)  // a capture's script plays its seat
-        if (seat > 0 && seat < kMaxInstancePlayers) frames_[static_cast<size_t>(seat)] = f;
+        if (seat > 0 && seat < kMaxInstancePlayers && (((humans_ >> seat) & 1u) || !(f.flags & InputFrame::Standby)))  // 2.142
+            frames_[static_cast<size_t>(seat)] = f;
     run_.step(frames_.data(), static_cast<int>(frames_.size()), state_, heart_);
     // What the group did is accepted at once, as the server would after the consensus of a real
     // instance: given back with the next step (RAID_STATE's structure, the objectives' bits).

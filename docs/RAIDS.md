@@ -794,6 +794,24 @@ tournent à chaque compilation (serveur : vitest dans Miniflare, avec le vrai Wo
   la souris) ; chaque essai est un retour (nouveau monde, historique rejoué hors du fil principal, « Liaison rétablie :
   rattrapage de la partie (n %) ») ; après 60 s : « La liaison avec le relais n'a pas pu être rétablie en 60 s : votre
   place a été libérée… ». Un refus du relais (place reprise, instance pleine) est dit tel quel.
+* **Retour sans attente ni rembobinage** (2.142, `raid::catchup` dans `game/raid/Reconnect.h`,
+  `NetCoopLink::historyComplete`, `NetCoopLink::draining`) : signalé par un administrateur — un joueur invité dans son test perd sa liaison,
+  revient, et **tout le monde se fige** pendant que sa partie est **rejouée en accéléré** sur son écran. Cause : le
+  rattrapage hors du fil principal s'arrêtait dès qu'il avait joué **ce qui était déjà arrivé**, alors que l'historique
+  du relais arrivait encore ; le jeu annonçait `CATCHUP_DONE` très en retard, jouait le reste **à l'écran** (4 pas par
+  image) et le relais attendait ses entrées dès son pas de `REJOIN` : chaque joueur de l'instance attendait. Désormais :
+  l'historique arrive par lots pleins sauf le dernier (`CoopProtocol.h`, `Frames` ; les deux relais le gardent), le
+  premier lot pris qui n'est pas plein dit qu'il est **entier** (ou 1,5 s de silence du relais après un lot) ; le
+  rattrapage ne finit qu'avec lui et qu'une fois rattrapés les pas donnés pendant ce temps (plus de 90 pas reçus en
+  0,5 s, 1,5 fois l'allure du jeu, disent qu'il en reste en route sur une liaison lente), et reprend hors de l'écran si
+  le jeu est encore à plus d'une seconde derrière ; le jeu n'annonce `CATCHUP_DONE` qu'une fois **au bord du direct**
+  (à moins de la moitié de son délai d'entrée du dernier pas reçu, rien en route ; quelques pas à 2 par image au plus
+  pour l'atteindre) : ses entrées arrivent à temps pour son pas de retour (le pas suivant du relais + le délai + 1),
+  **personne ne l'attend**, et jusque-là il est absent pour tous (trames de veille, comme le relais le décidait déjà). Même chose pour un retour dans un vrai raid, un retardataire et un
+  spectateur. Aucune règle de simulation ne change (les trames jouées restent celles du relais). Mesuré
+  (`tests/test_raid_net.cpp`, retour par une liaison lente, ≈ 3,5 s d'historique à recevoir) : avant, l'hôte restait
+  plus de 7 s sans un pas (889 images) et le jeu revenu jouait 875 images en accéléré ; maintenant, l'hôte n'attend
+  jamais (0 image) et le jeu revenu s'affiche au direct (0 image en accéléré).
 
 ### Charge (Miniflare, `server/test/raidLoad.test.ts`)
 
@@ -2563,10 +2581,16 @@ les pas déjà joués (hors de l'affichage, avec une barre) puis prend sa place 
   pense plus, n'est plus replacé, « Joueurs simulés invincibles » ne le touche pas), les sièges invincibles du test
   (`RaidRun::setInvincibleSeats`, `GameWorld::setInvincibleSeats` : la règle d'« Invincible » de l'administrateur, pour
   chaque place cochée) changent à ce pas.
-* **Absent ou parti** : un invité absent (liaison coupée, entrées « en attente ») ou parti voit **son joueur simulé
-  reprendre sa place** dès le pas suivant ; revenu dans les 60 s, il la reprend. Annulé par l'administrateur, il est
-  retiré au pas suivant (« L'administrateur vous a retiré du test. »). L'administrateur absent 60 s, ou qui quitte le
-  test, **termine le test pour tous**.
+* **Absent ou parti** (2.142) : un invité absent (liaison coupée, entrées « en attente », puis le temps de son
+  rattrapage) garde sa place : **son personnage l'attend, caché, là où il était** (la veille d'un vrai raid :
+  intouchable, ignoré de tous ; `TestSession::awaySeats`), son joueur simulé ne le joue pas, et revenu dans les 60 s il
+  **réapparaît à cette même place** (`GameWorld::setReturnInPlace`, réservé aux tests : un vrai raid le ramène près de
+  l'allié le plus proche). Tout passe par les trames du relais (veille, puis entrées), donc au même pas sur chaque
+  ordinateur. Parti 60 s, sa place est libérée et **son joueur simulé la reprend** (jamais 60 s pleines de veille pour
+  le monde : il le compterait parti pour de bon). Avant la 2.142, son joueur simulé reprenait la place dès le pas
+  suivant : revenu, l'invité se retrouvait là où celui-ci l'avait emmené. Annulé par l'administrateur, il est retiré au
+  pas suivant (« L'administrateur vous a retiré du test. »). L'administrateur absent 60 s, ou qui quitte le test,
+  **termine le test pour tous**.
 * **Invincible** : la case de chaque invité, changée par l'administrateur (`PATCH /admin/raid-tests/{id}/invitations/
   {joueur}`), passe par le relais et s'applique au même pas partout ; le serveur refuse tout autre que l'administrateur
   de ce test (la session et son rôle, jamais une donnée envoyée par le jeu).
@@ -2607,7 +2631,9 @@ une instance, et **tout rapport qui nomme un test est refusé** (`RAID_TEST_REPO
 
 * Une liaison perdue en cours de test n'est pas reprise automatiquement. L'invité revient par NOTIFICATIONS (« Revenir
   dans le test d'Asterion (ou de L'Horloger) que vous avez accepté », tant que le test dure) : il rattrape la partie et retrouve sa place s'il
-  revient dans les 60 s, sinon une place d'un joueur simulé de son groupe. L'administrateur qui perd la sienne plus de
+  revient dans les 60 s, sinon une place d'un joueur simulé de son groupe. Depuis la 2.142, ce retour ne fige plus
+  personne et n'est plus rejoué à l'écran (§15, « Retour sans attente ni rembobinage ») : les autres continuent, il
+  rattrape derrière sa barre puis reprend son personnage là où il l'avait laissé. L'administrateur qui perd la sienne plus de
   60 s termine le test pour tous ; il le relance.
 * Rejoindre tard un long raid complet demande de rejouer tous ses pas (la barre du rattrapage le dit).
 

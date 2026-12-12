@@ -12,6 +12,7 @@
 #include <cstdio>
 #include <deque>
 #include <map>
+#include <mutex>
 #include <random>
 #include <set>
 #include <thread>
@@ -52,6 +53,7 @@ struct SimNet {
     struct Pipe {
         std::deque<std::pair<double, std::vector<uint8_t>>> q;
         double last = 0.0;
+        double bytesPerMs = 0.0;  // 2.142: a slow link (0: as fast as the latency allows)
     };
     double now = 0.0;
     double latency = 25.0, jitter = 15.0, lossRate = 0.0002;
@@ -64,6 +66,7 @@ struct SimNet {
         std::uniform_real_distribution<double> u(0.0, 1.0);
         double at = now + latency + u(rng) * jitter;
         if (u(rng) < lossRate) at += 200.0;  // a lost packet: TCP sends it again
+        if (p.bytesPerMs > 0.0) at = std::max(at, p.last + static_cast<double>(b.size()) / p.bytesPerMs);
         at = std::max(at, p.last);
         p.last = at;
         p.q.emplace_back(at, b);
@@ -87,6 +90,14 @@ struct SimGame {
     std::vector<std::vector<InputFrame>> frames;
     std::map<uint32_t, InputFrame> sent;  // what this game sent (its step → its input)
     uint32_t stalls = 0, held = UINT32_MAX;
+    // 2.142 (raid::catchup): the catch-up as RaidGameScene plays it now — off the screen (`workerPerTick` steps per image)
+    // until the relay's whole history is here (its first batch not full) and played, its return (CATCHUP_DONE) said at the
+    // live edge. Off: the catch-up of before (what came so far, at once, the rest played on screen).
+    bool worker = false, historyComplete = false, rejoinDue = false;
+    uint32_t workerPerTick = 30;
+    NetCoopLink::Backlog backlog;  // the steps given meanwhile, still on their way (NetCoopLink::draining)
+    uint32_t stallRun = 0, maxStallRun = 0;  // the longest wait for a frame, in images
+    uint32_t shownFast = 0;                  // images where a game shown played more than one step (a visible fast-forward)
 
     void handle(const std::vector<uint8_t>& m) {
         Reader r{m.data() + 1, m.data() + m.size()};
@@ -104,6 +115,7 @@ struct SimGame {
                 const uint32_t first = r.u32();
                 const uint16_t n = r.u16();
                 CHECK(first == frames.size());  // in order, never twice
+                if (n < kMaxBatch) historyComplete = true;  // the history's batches are full but its last
                 std::vector<std::vector<InputFrame>> seats(8, std::vector<InputFrame>(n));
                 for (int s = 0; s < 8; ++s) CHECK(readFrames(r.p, r.end, seats[static_cast<size_t>(s)].data(), n));
                 for (uint16_t i = 0; i < n; ++i) {
@@ -152,6 +164,21 @@ struct Instance {
     /// then step t when given (up to 4 steps when it is behind).
     void tick(SimGame& g) {
         if (!g.online || !g.go || g.ended) return;
+        g.backlog.sample(static_cast<uint32_t>(net.now), static_cast<uint32_t>(g.frames.size()));
+        if (g.late && !g.caughtUp && g.worker) {
+            // 2.142: off the screen, at its own pace, up to the end of the history (never just what came so far).
+            for (uint32_t k = 0; k < g.workerPerTick && g.step < g.frames.size(); ++k) ++g.step;
+            const uint32_t have = static_cast<uint32_t>(g.frames.size());
+            if (raid::catchup::over(g.step, have, g.historyComplete && !g.backlog.draining()) && !raid::catchup::stillBehind(g.step, have)) {
+                g.caughtUp = true;
+                g.rejoinDue = true;
+            }
+            return;
+        }
+        if (g.rejoinDue && !g.backlog.draining() && raid::catchup::live(g.step, static_cast<uint32_t>(g.frames.size()), g.delay)) {
+            g.rejoinDue = false;
+            send(g, catchupDone(g.step));
+        }
         if (g.late && !g.caughtUp) {
             // The history replayed off the main thread (what came so far), then CATCHUP_DONE; its
             // inputs go from then on, the relay keeps those from the step of return it chooses.
@@ -162,7 +189,8 @@ struct Instance {
             }
             return;
         }
-        const int steps = g.frames.size() > g.step + g.delay + 6u ? 4 : 1;
+        const int steps = raid::catchup::pace(g.step, static_cast<uint32_t>(g.frames.size()), g.delay, g.rejoinDue);  // as before 2.142 but a return
+        const uint32_t before = g.step;
         for (int k = 0; k < steps; ++k) {
             const uint32_t target = g.step + g.delay;
             if (!g.sentAny || target > g.sentUpTo) {
@@ -183,10 +211,13 @@ struct Instance {
             }
             if (g.step >= g.frames.size()) {
                 ++g.stalls;
+                g.maxStallRun = std::max(g.maxStallRun, ++g.stallRun);
                 break;
             }
+            g.stallRun = 0;
             ++g.step;
         }
+        if (g.step > before + 1) ++g.shownFast;
     }
 
     /// Runs the network and the games until `untilMs`.
@@ -450,6 +481,156 @@ TEST_CASE("raid net: the reconnection connects again at once, then 1, 2, 4, 8 s 
     CHECK(raid::Reconnect::gaveUp().find("60 s") != std::string::npos);
     r.back();
     CHECK(!r.active());
+}
+
+namespace {
+
+/// 2.142: an instance of 3 that plays 30 s; game 2's link dies, it comes back 1 s later over a slow link (its history
+/// arrives for ~3 s), its catch-up as `worker` says. What the host (game 0) and the returning game went through.
+struct ReturnRun {
+    uint32_t hostLongestWait = 0;  // images the host waited for a frame in a row, from the return on
+    uint32_t returnShownFast = 0;  // images the returning game, shown, played more than one step
+    bool same = true, landed = true;
+    uint32_t rejoinAt = 0, absentFrom = 0;
+};
+
+ReturnRun playReturn(bool worker) {
+    Instance in;
+    in.net.lossRate = 0.0;  // the latency and its jitter only: any wait of the host is the return's
+    in.net.relay.setRaid(true);
+    in.net.relay.setLevel(raid::kBranchLevel, "2.1", "Asterion · Bras droit", "raid");
+    in.games.reserve(4);
+    in.games.resize(3);
+    for (auto& g : in.games) in.join(g, 255, true);
+    in.run(400.0);
+    in.send(in.games[0], start(8));
+    in.run(30400.0);
+    SimGame& g2 = in.games[2];
+    const int seat2 = g2.seat;
+    ReturnRun out;
+    out.absentFrom = in.net.relay.nextTick();
+    in.cut(g2);
+    in.run(31400.0);
+    in.join(g2, static_cast<uint8_t>(seat2), false);
+    g2.worker = worker;
+    in.net.down[g2.conn].bytesPerMs = 20.0;  // ~70 KB of history: ~3.5 s to arrive
+    in.games[0].maxStallRun = 0;
+    in.run(45400.0);
+    out.hostLongestWait = in.games[0].maxStallRun;
+    out.returnShownFast = g2.shownFast;
+    out.rejoinAt = g2.rejoinAt;
+    const SimGame& ref = in.games[0];
+    const size_t n = std::min(g2.frames.size(), ref.frames.size());
+    for (size_t t = 0; t < n; ++t) out.same = out.same && g2.frames[t] == ref.frames[t];
+    for (const auto& [t, input] : g2.sent)
+        if (t >= g2.rejoinAt && t < ref.frames.size()) out.landed = out.landed && ref.frames[t][static_cast<size_t>(seat2)] == input;
+    return out;
+}
+
+/// A transport whose messages the test gives when it wants (a history arriving part after part).
+class StagedTransport : public CoopTransport {
+public:
+    bool connect(std::string&) override { return true; }
+    bool send(const std::vector<uint8_t>&) override { return true; }
+    bool receive(std::deque<std::vector<uint8_t>>& out, int waitMs) override {
+        {
+            std::lock_guard<std::mutex> lock(m_);
+            while (!q_.empty()) {
+                out.push_back(std::move(q_.front()));
+                q_.pop_front();
+            }
+        }
+        if (out.empty()) std::this_thread::sleep_for(std::chrono::milliseconds(std::min(waitMs, 2)));
+        return true;
+    }
+    void close() override {}
+    void give(std::vector<uint8_t> m) {
+        std::lock_guard<std::mutex> lock(m_);
+        q_.push_back(std::move(m));
+    }
+
+private:
+    std::mutex m_;
+    std::deque<std::vector<uint8_t>> q_;
+};
+
+}  // namespace
+
+TEST_CASE("raid net (2.142): a catch-up ends with the relay's whole history, never with what came so far; its return said at the live edge") {
+    // The rules of RaidGameScene's catch-up (raid::catchup), off the main thread.
+    CHECK(!raid::catchup::over(100, 100, false));  // what came so far is played, the history still arrives: it waits
+    CHECK(raid::catchup::over(100, 100, true));
+    CHECK(raid::catchup::over(99, 101, true));
+    CHECK(!raid::catchup::over(50, 101, true));
+    CHECK(raid::catchup::stillBehind(0, raid::catchup::kMaxShownBehind + 1));  // done far behind: off the screen again
+    CHECK(!raid::catchup::stillBehind(10, 10 + raid::catchup::kMaxShownBehind));
+    CHECK(raid::catchup::live(100, 106, 12));  // within half its input delay of the last step come: its return can be said
+    CHECK(!raid::catchup::live(100, 107, 12));
+    CHECK(raid::catchup::live(100, 102, 1) && !raid::catchup::live(100, 103, 1));
+    CHECK(raid::catchup::pace(100, 119, 12, false) == 4 && raid::catchup::pace(100, 118, 12, false) == 1);  // as before 2.142
+    CHECK(raid::catchup::pace(100, 107, 12, true) == 2 && raid::catchup::pace(100, 106, 12, true) == 1);    // a return: a few steps
+    // A backlog: more steps in half a second than a relay gives (the steps given while the history came, on a slow link).
+    NetCoopLink::Backlog b;
+    for (uint32_t ms = 0, n = 0; ms <= 1000; ms += 8, n += 1) b.sample(ms, n);
+    CHECK(!b.draining());  // the pace of the game
+    for (uint32_t ms = 1008, n = 126; ms <= 1500; ms += 8, n += 3) b.sample(ms, n);
+    CHECK(b.draining());  // three times quicker
+    for (uint32_t ms = 1508, n = 312; ms <= 2200; ms += 8, n += 1) b.sample(ms, n);
+    CHECK(!b.draining());
+    // NetCoopLink: the history comes in full batches but its last (the relays' rule, CoopProtocol.h).
+    auto staged = std::make_unique<StagedTransport>();
+    StagedTransport& t = *staged;
+    NetCoopLink link(std::move(staged), "Nova");
+    link.start();
+    auto batch = [](uint32_t first, int n) {
+        std::vector<InputFrame> f(static_cast<size_t>(8 * n));
+        return framesMsg(first, f.data(), static_cast<uint16_t>(n), 8);
+    };
+    t.give(welcome(2));
+    t.give(go(raidGo()));
+    t.give(batch(600, 3));  // the steps given just before the history (not this game's yet: skipped)
+    t.give(batch(0, kMaxBatch));
+    t.give(batch(static_cast<uint32_t>(kMaxBatch), kMaxBatch));
+    pump(link, [&] { return link.available() == 2u * kMaxBatch; });
+    CHECK(link.available() == 2u * kMaxBatch);
+    CHECK(!link.historyComplete());  // full batches so far: more of the history comes
+    t.give(batch(static_cast<uint32_t>(2 * kMaxBatch), 90));
+    pump(link, [&] { return link.historyComplete(); });
+    CHECK(link.historyComplete());
+    CHECK(link.available() == 2u * kMaxBatch + 90u);
+    link.close();
+    // A history of whole batches while nobody plays (no step after it): the relay's silence ends it.
+    auto staged2 = std::make_unique<StagedTransport>();
+    StagedTransport& t2 = *staged2;
+    NetCoopLink quiet(std::move(staged2), "Nova");
+    quiet.start();
+    t2.give(welcome(2));
+    t2.give(go(raidGo()));
+    t2.give(batch(0, kMaxBatch));
+    pump(quiet, [&] { return quiet.available() == static_cast<uint32_t>(kMaxBatch); });
+    CHECK(!quiet.historyComplete());
+    for (int i = 0; i < 400 && !quiet.historyComplete(); ++i) {
+        quiet.update(1.0f / 120.0f);
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+    CHECK(quiet.historyComplete());
+    quiet.close();
+}
+
+TEST_CASE("raid net (2.142): a return over a slow link — nobody waits for it, it is never played on screen at a quicker pace, then plays in step") {
+    // Before (the user's report): the catch-up stopped at what had come so far, CATCHUP_DONE went far behind, the rest of
+    // the history was played on screen (« rembobinée en accéléré ») and the relay waited for its inputs: everyone froze.
+    const ReturnRun before = playReturn(false);
+    CHECK(before.hostLongestWait > 120);  // more than a second without a step, for the host
+    CHECK(before.returnShownFast > 60);
+    const ReturnRun now = playReturn(true);
+    std::printf("       raid net (2.142): host's longest wait %u images (before: %u), returning game shown fast %u images (before: %u)\n",
+                now.hostLongestWait, before.hostLongestWait, now.returnShownFast, before.returnShownFast);
+    CHECK(now.hostLongestWait <= 2);  // the network's jitter at most: never the returning game (0 when written)
+    CHECK(now.returnShownFast <= 2);  // shown at the live edge, not before (0 when written)
+    CHECK(now.rejoinAt > now.absentFrom);
+    CHECK(now.same);    // the same frames as the host's
+    CHECK(now.landed);  // its inputs on their steps from its return
 }
 
 TEST_CASE("raid performance: a step with 8 players in the heaviest zones stays within the 120 Hz budget (headless)") {

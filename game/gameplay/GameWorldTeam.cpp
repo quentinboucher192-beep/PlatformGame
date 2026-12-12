@@ -325,13 +325,16 @@ void GameWorld::updateTeamStandby() {
                     best = d2;
                 }
             }
-            if (toward < 0 && !raidMode_) continue;  // nobody in play: the attempt is over anyway
+            if (toward < 0 && !raidMode_ && !returnInPlace_) continue;  // nobody in play: the attempt is over anyway
             m.presence = Presence::Playing;
             ++m.returned;
             PlayerScope scope(*this, static_cast<int>(i));
-            // 2.75 (raids): nobody in play (the others down): back where it stopped, to revive them.
-            const Vec2 back = toward < 0 ? (m.hasSafeFeet ? m.safeFeet : p.feet())
-                                         : (team_[static_cast<size_t>(toward)].hasSafeFeet ? team_[static_cast<size_t>(toward)].safeFeet
+            // 2.75 (raids): nobody in play (the others down): back where it stopped, to revive them. 2.142: a test's
+            // invited player back from a lost link: exactly where they were when it was lost (setReturnInPlace; the
+            // body waited there, hidden).
+            const Vec2 back = returnInPlace_ ? p.feet()
+                              : toward < 0   ? (m.hasSafeFeet ? m.safeFeet : p.feet())
+                                             : (team_[static_cast<size_t>(toward)].hasSafeFeet ? team_[static_cast<size_t>(toward)].safeFeet
                                                                                            : team_[static_cast<size_t>(toward)].player->feet());
             p.spawn(*this, freeSpot(back, static_cast<int>(i)), p.facing < 0.0f, true);
             p.setInvulnerable(1.75f);

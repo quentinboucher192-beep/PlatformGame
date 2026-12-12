@@ -53,7 +53,9 @@ enum class Msg : uint8_t {
     Welcome = 10,     // relay → game: u8 seat, u8 protocol, [u8 features (2.95): kFeatureChat, kFeatureAgain (2.131)]
     Lobby = 11,       // relay → game: JSON text
     Go = 12,          // relay → game: u64 seed, u8 players, u8 delay, str level, str hash, str attempt
-    Frames = 13,      // relay → game: u32 first tick, u16 n, n × players frames
+    Frames = 13,      // relay → game: u32 first tick, u16 n, n × players frames. The history a game gets after GO (a late
+                      // join, a return, a spectator) goes in batches of kMaxBatch steps but the last: a game knows it has it all
+                      // at its first batch that is not full (2.142, NetCoopLink::historyComplete). Every relay keeps it so.
     Pong = 14,        // relay → game: u32 game clock echoed
     Rejoin = 15,      // relay → game: u8 seat, u32 tick
     End = 16,         // relay → game: u8 reason

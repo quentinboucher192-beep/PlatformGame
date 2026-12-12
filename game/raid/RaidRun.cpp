@@ -225,6 +225,7 @@ RaidRun::ZoneWorld* RaidRun::loadZone(int zid, const std::string& from, bool eve
         w->setTraining(true);
         w->setInvincible(invincibleSeats_ != 0);  // 2.80: the seats invincible (the administrator's by default)
         w->setInvincibleSeats(invincibleSeats_);
+        w->setReturnInPlace(true);  // 2.142: an invited player back from a lost link, where they stopped
     }
     w->setQuiet(quiet_);
     w->setCameraFollow(follow_);
@@ -518,6 +519,7 @@ void RaidRun::setTest(const Test& t) {
         for (auto& z : zones_) {
             z->world->setInvincible(invincibleSeats_ != 0);
             z->world->setInvincibleSeats(invincibleSeats_);
+            z->world->setReturnInPlace(true);  // 2.142
         }
 }
 
