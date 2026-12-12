@@ -2119,6 +2119,12 @@
    ]
   },
   {
+   "fr": "Accepter après le lancement : le joueur attend « Partie en cours », l'administrateur est prévenu et « Relancer avec <nom> » relance le test au pas 0 sur chaque PC.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Accepter en ami",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
@@ -21550,6 +21556,12 @@
   },
   {
    "fr": "Coopération : une indication déjà donnée à un coéquipier (panneau, mur violet à casser au Dash, portail scellé…) ne se répète plus pour un autre joueur ; les objectifs comptent pour toute l'équipe.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Coopération : une liaison perdue ou « Quitter » suspend la partie pour tous jusqu'à 60 s (qui, raison, compte à rebours, « Continuer sans lui ») ; retour dans les 60 s au même pas, sans rien rattraper ; ensuite la place est réglée au même pas pour tous.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -46812,6 +46824,12 @@
   },
   {
    "fr": "L'Horloger : un groupe qui a fini son monde n'est plus envoyé dans un autre monde ; il regarde, prêt à répondre à un appel à l'aide.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "L'Horloger : un groupe qui a vaincu le gardien de son monde part d'abord dans un monde que personne n'a commencé ; il ne devient spectateur, et ne relève un groupe tombé, que lorsque tous les mondes sont pris. Un groupe tombé ne revient jamais.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -78921,6 +78939,12 @@
    ]
   },
   {
+   "fr": "Raids : une liaison perdue revient avec le monde gardé et ne rattrape que l'écart ; sinon le jeu dit clairement qu'il ne peut plus revenir, jamais de rejeu depuis le pas 0.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Raids : une tablette n'attend plus un humain quand votre personnage est piloté par l'IA ; l'IA choisit elle-même, et une touche vous rend la main.",
    "where": [
     "data/news/changelog.json"
@@ -96208,6 +96232,12 @@
    "fr": "Testez le niveau depuis le départ dans l'éditeur (F5, pas « Tester ici ») et allez jusqu'à la sortie : un niveau impossible ne peut pas être publié.",
    "where": [
     "ui/screens/CommunityPublishScene.cpp"
+   ]
+  },
+  {
+   "fr": "Tests de raid : les invitations partent dès les réglages ; les invités acceptent avant le lancement, attendent dans la « Salle d'attente du test » et disent « prêt » ; « Lancer · 2/3 prêts » démarre tout le monde au pas 0, sans rattrapage.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {

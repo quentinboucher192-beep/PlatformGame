@@ -1,4 +1,11 @@
 {
+  "2.144.0": [
+    "L'Horloger : un groupe qui a vaincu le gardien de son monde part d'abord dans un monde que personne n'a commencé ; il ne devient spectateur, et ne relève un groupe tombé, que lorsque tous les mondes sont pris. Un groupe tombé ne revient jamais.",
+    "Tests de raid : les invitations partent dès les réglages ; les invités acceptent avant le lancement, attendent dans la « Salle d'attente du test » et disent « prêt » ; « Lancer · 2/3 prêts » démarre tout le monde au pas 0, sans rattrapage.",
+    "Accepter après le lancement : le joueur attend « Partie en cours », l'administrateur est prévenu et « Relancer avec <nom> » relance le test au pas 0 sur chaque PC.",
+    "Coopération : une liaison perdue ou « Quitter » suspend la partie pour tous jusqu'à 60 s (qui, raison, compte à rebours, « Continuer sans lui ») ; retour dans les 60 s au même pas, sans rien rattraper ; ensuite la place est réglée au même pas pour tous.",
+    "Raids : une liaison perdue revient avec le monde gardé et ne rattrape que l'écart ; sinon le jeu dit clairement qu'il ne peut plus revenir, jamais de rejeu depuis le pas 0."
+  ],
   "2.143.1": [
     "Coop en ligne : revenir dans une partie déjà commencée ne fait plus planter le jeu (la description du salon pouvait arriver après le départ)."
   ],
