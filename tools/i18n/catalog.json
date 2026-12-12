@@ -71517,6 +71517,12 @@
    ]
   },
   {
+   "fr": "Pendant l'attente, cliquez sur votre Nova (ou atteignez-le au clavier ou à la manette) pour le faire marcher, sauter, se baisser et tourner sur lui-même ; les autres joueurs le voient bouger. Échap ou B rend les boutons.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Pendant la déconnexion, vous avez joué en local. C'est maintenant dans le compte « {0} » :",
    "where": [
     "ui/screens/OnlineComputer.cpp"
@@ -87031,6 +87037,12 @@
    "fr": "Salle instable : son cadran change sa règle toutes les 12 s (accélération, ralenti, figé, heure juste). La prochaine règle s'affiche avant de s'appliquer.",
    "where": [
     "data/raids/horloger/cadran/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Salon coop (réseau local et en ligne) : chaque carte montre Nova sur une plateforme à la couleur du joueur, avec son costume actif (le vôtre, et celui des autres lu sur leur profil en ligne) ; le même costume est porté pendant la partie.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -114615,6 +114627,12 @@
    "fr": "« porte@3-5 » : ses heures à elle",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "« Prêt » fait tourner Nova avec des étincelles. L'hôte aussi peut être prêt ou pas : la partie démarre toute seule 3 secondes après que tout le monde est prêt (plus de bouton « Lancer »).",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {

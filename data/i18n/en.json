@@ -20198,6 +20198,9 @@
     "boutons": "buttons",
     "marcher": "walk",
     "sauter": "jump",
-    "tourner": "spin"
+    "tourner": "spin",
+    "Salon coop (réseau local et en ligne) : chaque carte montre Nova sur une plateforme à la couleur du joueur, avec son costume actif (le vôtre, et celui des autres lu sur leur profil en ligne) ; le même costume est porté pendant la partie.": "Coop lobby (local network and online): each card shows Nova on a platform in the player's colour, wearing their active suit (yours, and the others' read from their online profile); the same suit is worn during the game.",
+    "Pendant l'attente, cliquez sur votre Nova (ou atteignez-le au clavier ou à la manette) pour le faire marcher, sauter, se baisser et tourner sur lui-même ; les autres joueurs le voient bouger. Échap ou B rend les boutons.": "While waiting, click your Nova (or reach it with the keyboard or gamepad) to make it walk, jump, crouch and spin; the other players see it move. Esc or B gives the buttons back.",
+    "« Prêt » fait tourner Nova avec des étincelles. L'hôte aussi peut être prêt ou pas : la partie démarre toute seule 3 secondes après que tout le monde est prêt (plus de bouton « Lancer »).": "\"Ready\" makes Nova spin with sparkles. The host can be ready or not too: the game starts by itself 3 seconds after everyone is ready (no more \"Start\" button)."
   }
 }

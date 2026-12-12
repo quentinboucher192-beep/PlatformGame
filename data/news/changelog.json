@@ -1,4 +1,9 @@
 {
+  "2.146.0": [
+    "Salon coop (réseau local et en ligne) : chaque carte montre Nova sur une plateforme à la couleur du joueur, avec son costume actif (le vôtre, et celui des autres lu sur leur profil en ligne) ; le même costume est porté pendant la partie.",
+    "Pendant l'attente, cliquez sur votre Nova (ou atteignez-le au clavier ou à la manette) pour le faire marcher, sauter, se baisser et tourner sur lui-même ; les autres joueurs le voient bouger. Échap ou B rend les boutons.",
+    "« Prêt » fait tourner Nova avec des étincelles. L'hôte aussi peut être prêt ou pas : la partie démarre toute seule 3 secondes après que tout le monde est prêt (plus de bouton « Lancer »)."
+  ],
   "2.145.2": [
     "Plus de plantage en acceptant l'invitation à un test de raid : la salle d'attente du test ne lit plus la réponse du serveur avant son arrivée. Tous les écrans qui lisent une réponse du serveur ou du salon coop sont protégés de la même façon.",
     "Moins de saccades : les mesures du système (mémoire, écrans) se font toutes les 5 secondes au lieu de chaque seconde, et les rapports de performance nomment la libération des ressources et la mesure de la mémoire.",
