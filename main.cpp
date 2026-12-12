@@ -157,6 +157,7 @@
 #include "ui/screens/HorlogerDome.h"
 #include "ui/screens/HorlogerFilm.h"
 #include "game/raid/Horloger.h"
+#include "game/raid/RaidBranch.h"
 #include "ui/screens/CosmeticFx.h"
 #include "ui/screens/TutorialScenes.h"
 #include "ui/screens/BossStoryScene.h"
@@ -700,7 +701,12 @@ int main(int argc, char** argv) {
     const bool sendPresence = !has("--headless") || has("--realtime");
     // Live spectating (2.36): the same (a headless check streams only against a server).
     game.spectate.setAllowed(sendPresence);
-    app.onUpdate = [&game, &toasts, &app, clicks, hovers, drags, sendPresence](float dt) {
+    // 2.143 (docs/PERFORMANCE.md « Écrans sans à-coup »): the raid branches read on a worker a few seconds after the start
+    // (ADMINISTRATION, a raid test's invitation: ready, never read in one frame); kept until the game closes (waited for).
+    std::future<size_t> raidBranches;
+    float warmUpIn = cfg.headless ? -1.0f : 4.0f;
+    app.onUpdate = [&game, &toasts, &app, clicks, hovers, drags, sendPresence, &raidBranches, &warmUpIn](float dt) {
+        if (warmUpIn > 0.0f && (warmUpIn -= dt) <= 0.0f) raidBranches = raid::Branch::warmUp();
         int f = static_cast<int>(app.frameIndex());
         for (const auto& d : drags) {
             int n = std::max(1, d.frames);

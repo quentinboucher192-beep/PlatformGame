@@ -22,6 +22,9 @@ class UIContext;
 class GlobeRenderer {
 public:
     void init(ResourceManager& res);
+    /// 2.143: the Earth's two images asked for from a worker (decoded there: ResourceManager's textures made off the main
+    /// thread); init() on the main thread then only gives them to the graphics card.
+    static void decodeImages(ResourceManager& res);
     bool ready() const { return day_ != nullptr; }
 
     void renderBackdrop(Renderer& r, const GlobeView& view, const GlobeCamera& cam, float time) const;

@@ -8,6 +8,7 @@
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/Paths.h"
+#include "engine/core/Tasks.h"
 
 namespace cosmic::raid {
 
@@ -355,6 +356,10 @@ const std::vector<const Branch*>& Branch::testable() {
         for (const Branch* b : trials()) list.push_back(b);
     });
     return list;
+}
+
+std::future<size_t> Branch::warmUp() {
+    return COSMIC_ASYNC([] { return testable().size(); });
 }
 
 std::vector<const Branch*> Branch::ofParts(const std::vector<std::string>& parts) {

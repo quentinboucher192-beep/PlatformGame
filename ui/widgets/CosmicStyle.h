@@ -39,6 +39,7 @@ namespace cosmic {
 
 class UIContext;
 class ContentDatabase;
+class ResourceManager;
 
 namespace cstyle {
 
@@ -172,8 +173,10 @@ public:
         std::vector<std::pair<std::string, Color>> layers;  // sky, far, mid, near: texture and tint
     };
     /// The campaign's planets (content order); their layers are read off the main thread from
-    /// each planet's first level, and used as soon as they are there.
-    void start(const ContentDatabase& content);
+    /// each planet's first level, and used as soon as they are there. 2.143: with `res`, the layers' images are decoded
+    /// off the main thread too (the first planet's at once, the next planet's before its jump): the main thread only
+    /// gives them to the graphics card (ResourceManager's textures made off its thread).
+    void start(const ContentDatabase& content, ResourceManager* res = nullptr);
     void update(UIContext& ui, float dt, const Motion& m);
     /// Layers, motes, the veil (dark at the left edge, clear at `veilRight`) and the warp, whose
     /// streaks come from `warpCenter`.
@@ -189,6 +192,8 @@ private:
     void ensureMotes(const Motion& m);
     std::vector<Planet> planets_;
     std::future<std::vector<std::vector<std::pair<std::string, Color>>>> loading_;
+    ResourceManager* res_ = nullptr;
+    std::future<bool> warming_;  // 2.143: the next planet's layers decoded by a worker
     int current_ = 0;
     float clock_ = 0.0f, nextWarp_ = kCycle, warpT_ = -1.0f;
     bool swapped_ = false;

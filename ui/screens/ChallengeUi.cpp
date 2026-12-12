@@ -302,9 +302,8 @@ bool CalendarArt::extremeLevel(const DailyChallenge& c) {
     if (it != extremeOf_.end()) return it->second;
     LevelPlace place = levelPlace(g_, c);
     if (place.localId.empty()) return false;  // not installed yet: asked again later
-    bool e = false;
-    if (auto data = g_.content.loadLevel(place.localId)) e = data->extreme && data->oneLife();
-    return extremeOf_[key] = e;
+    const LevelEntry* entry = g_.content.level(place.localId);  // 2.143: the catalogue's flag, never the whole file read
+    return extremeOf_[key] = entry && entry->extreme;
 }
 
 }  // namespace cosmic::challenge_ui

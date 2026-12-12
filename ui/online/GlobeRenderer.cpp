@@ -22,9 +22,19 @@ float smooth(float a, float b, float x) {
 SDL_FColor fcol(float r, float g, float b, float a) { return {r, g, b, a}; }
 }  // namespace
 
+namespace {
+constexpr const char* kDayImage = "online/earth_day.png";
+constexpr const char* kNightImage = "online/earth_night.png";
+}  // namespace
+
+void GlobeRenderer::decodeImages(ResourceManager& res) {
+    res.texture(kDayImage, false);
+    res.texture(kNightImage, false);
+}
+
 void GlobeRenderer::init(ResourceManager& res) {
-    day_ = res.texture("online/earth_day.png", false);
-    night_ = res.texture("online/earth_night.png", false);
+    day_ = res.texture(kDayImage, false);
+    night_ = res.texture(kNightImage, false);
     if (day_ && day_->width() <= 64) day_.reset();  // the "missing texture" placeholder
     cols_ = kCols;
     rows_ = kRows;

@@ -102,6 +102,7 @@ void ContentDatabase::loadLevelFile(const fs::path& file, ContentSource src, con
     e.planet = jstr(*j, "planet", "sylvanox");
     e.author = jstr(*j, "author");
     e.difficulty = jget<int>(*j, "difficulty", 1);
+    e.extreme = LevelData::extremeOneLifeIn(*j);
     e.path = file;
     e.source = src;
     e.packageId = pkg;
@@ -270,6 +271,7 @@ bool ContentDatabase::applyCampaignRevision(LevelEntry& e, const fs::path& file)
     e.name = jstr(*j, "name", e.id);
     e.description = jstr(*j, "description");
     e.difficulty = jget<int>(*j, "difficulty", 1);
+    e.extreme = LevelData::extremeOneLifeIn(*j);
     return true;
 }
 
@@ -288,6 +290,7 @@ bool ContentDatabase::setCampaignRevision(const std::string& levelId, const fs::
             e.name = jstr(*j, "name", e.id);
             e.description = jstr(*j, "description");
             e.difficulty = jget<int>(*j, "difficulty", 1);
+            e.extreme = LevelData::extremeOneLifeIn(*j);
         }
         return true;
     }

@@ -31,6 +31,7 @@
 #include "game/coop/LanHost.h"
 #include "game/coop/NetCoopLink.h"
 #include "game/coop/NetSocket.h"
+#include "game/levels/LevelPreload.h"
 #include "game/online/LevelFingerprint.h"
 #include "game/cosmetics/SuitRecolor.h"
 #include "game/enemies/EnemyDefinition.h"
@@ -151,6 +152,16 @@ public:
         else g_.localTeam.clear();
         if (keysNoteTimer_ > 0.0f) keysNoteTimer_ -= dt;
         updateNet(dt);
+        // 2.143 (docs/PERFORMANCE.md « Écrans sans à-coup »): the level a game would play from here, read ahead by a worker
+        // (the game takes it instead of reading its file when it opens).
+        preload_.want(levelToPreload());
+    }
+
+    /// 2.143: the level chosen here, or the room's once it is on this PC ("" : none yet).
+    std::string levelToPreload() const {
+        if (link_ && showsRoomLevel()) return room_ == Room::Ready ? roomLocal_ : std::string{};
+        const CoopLevel* l = chosenLevel();
+        return l ? l->id : std::string{};
     }
 
     // ------------------------------------------------------------------ levels
@@ -360,6 +371,7 @@ public:
         }
         g_.content.reload();
         g_.ratings.contentChanged();
+        preload_.reset();  // the content's files may have changed: read again
         auto lvl = g_.content.loadLevel(res.id);
         const bool same = lvl && fingerprintGameplay(g_.content, *lvl) == res.level.hash;
         g_.online.noteCommunityInstall(res.id, {{"id", res.level.id},
@@ -643,6 +655,7 @@ public:
         if (searching_) search_.stop();
         searching_ = false;
         host_.reset();  // the link keeps it alive
+        s.preloaded = preload_.ready(s.levelId);  // 2.143: read ahead (the game checks it is still the file's content)
         g_.app.switchScene(makeCoopGame(g_, std::move(s), std::move(link_)), 0.4f);
     }
 
@@ -789,13 +802,14 @@ public:
         const int n = team_.count();
         g_.app.input().setReservedPads({});
         watchers_.clear();  // the game opens its own
+        s.preloaded = preload_.ready(s.levelId);  // 2.143: read ahead (the game checks it is still the file's content)
         g_.app.switchScene(makeCoopGame(g_, std::move(s), std::make_unique<LocalCoopLink>(n)), 0.4f);
     }
 
     /// « Touches… » of a player: the keys of the chosen level, on that player's tab.
     void openKeys(int player) {
         const CoopLevel* l = chosenLevel();
-        std::optional<LevelData> level = l ? g_.content.loadLevel(l->id) : std::nullopt;
+        std::optional<LevelData> level = l ? loadLevelPreloaded(g_.content, l->id, preload_.ready(l->id).get()) : std::nullopt;
         if (!level) {
             keysNote_ = "Choisissez d'abord un niveau : ses touches se règlent pour chaque joueur.";
             keysNoteTimer_ = 4.0f;
@@ -1809,6 +1823,7 @@ public:
     cframe::Backdrop bg_;  // 2.83: the planets of the main menu
     std::optional<CoopSetup> previous_;
     std::future<std::vector<CoopLevel>> levelsFuture_;
+    LevelPreloader preload_{g_.content};  // 2.143: the level chosen, read ahead
     std::vector<CoopLevel> levels_;
     bool levelsLoaded_ = false;
     int level_ = -1;
