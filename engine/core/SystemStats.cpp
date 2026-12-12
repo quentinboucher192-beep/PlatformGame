@@ -16,6 +16,7 @@
 #include <dxgi.h>
 #else
 #include <fcntl.h>
+#include <sys/resource.h>
 #include <unistd.h>
 #if defined(__GLIBC__)
 #include <malloc.h>
@@ -109,6 +110,21 @@ Memory memory() {
     }
 #endif
     return m;
+}
+
+uint64_t pageFaults() {
+#ifdef _WIN32
+    using Fn = BOOL(WINAPI*)(HANDLE, PPROCESS_MEMORY_COUNTERS, DWORD);
+    static Fn getInfo = reinterpret_cast<Fn>(reinterpret_cast<void*>(GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "K32GetProcessMemoryInfo")));
+    PROCESS_MEMORY_COUNTERS pc{};
+    pc.cb = sizeof pc;
+    if (getInfo && getInfo(GetCurrentProcess(), &pc, sizeof pc)) return pc.PageFaultCount;
+    return 0;
+#else
+    rusage u{};
+    if (getrusage(RUSAGE_SELF, &u) != 0) return 0;
+    return static_cast<uint64_t>(u.ru_minflt) + static_cast<uint64_t>(u.ru_majflt);
+#endif
 }
 
 #ifdef _WIN32

@@ -45,7 +45,12 @@ public:
     const std::vector<fs::path>& mounts() const { return mounts_; }
 
     std::optional<fs::path> resolve(const std::string& rel) const;
-    bool exists(const std::string& rel) const { return resolve(rel).has_value(); }
+    bool exists(const std::string& rel) const;
+    /// 2.145 (docs/PERFORMANCE.md « Le HUD d'un raid »): where a file was found is kept this long for the mounts in force
+    /// (a file added or removed meanwhile is seen after it at most); a file not found is always looked for again.
+    static constexpr uint64_t kResolveKeepNs = 1'000'000'000ull;
+    /// 2.145, tests and reports: how many times the file system was asked where a file is, since the start.
+    uint64_t fileLookups() const { return fileLookups_; }
 
     /// Texture (pixel-art filtering by default). Missing files yield a visible
     /// checkerboard so problems are obvious, and an error is logged.
@@ -80,9 +85,11 @@ public:
     void unpinAll();
     size_t pinnedCount() const;
     /// Between two frames (Application::run): the images decoded meanwhile given to the graphics card for about
-    /// `budgetMs` (at least one piece), those drawn while they waited first. 2.143.1: a large image (≥ 4 Mo) goes in
-    /// pieces of rows (1 Mo each), over as many frames as it takes. Returns how many are still to come (queued,
-    /// decoding, decoded or being sent).
+    /// `budgetMs` (at least one piece), those drawn while they waited first. 2.143.1: a large image (2.145: ≥ 1 Mo) goes
+    /// in pieces of rows (1 Mo at most), over as many frames as it takes. 2.145: the next image or piece is started only
+    /// when it should end within the budget (its bytes at the rate measured so far), and a piece is made smaller (down
+    /// to kMinPieceBytes) when a whole one would not fit: never a burst of uploads in one frame. Returns how many are
+    /// still to come (queued, decoding, decoded or being sent).
     size_t pumpPrefetch(double budgetMs);
     size_t prefetchPending() const;
     /// 2.143, tests: images read at once when asked for (false: as before 2.143), or when first drawn (true, the game).
@@ -164,9 +171,15 @@ public:
     /// 2.143.1, tests: how many large images were sent in pieces, and how many pieces, since the start.
     size_t piecesSent() const { return piecesSent_; }
     size_t chunkedUploads() const { return chunkedUploads_; }
-    /// 2.143.1: an image of at least this many bytes of pixels is sent to the graphics card in pieces of kPieceBytes.
-    static constexpr uint64_t kChunkedBytes = 4ull << 20;
+    /// 2.143.1: an image of at least this many bytes of pixels is sent to the graphics card in pieces of kPieceBytes at
+    /// most (2.145: 1 Mo, was 4: an image of 2 to 4 Mo, sent whole, took 8 to 14 ms on a laptop's graphics card),
+    /// converted to their format by its worker.
+    static constexpr uint64_t kChunkedBytes = 1ull << 20;
     static constexpr uint64_t kPieceBytes = 1ull << 20;
+    /// 2.145: the smallest piece (pumpPrefetch sizes them for the budget from the rate measured).
+    static constexpr uint64_t kMinPieceBytes = 256ull << 10;
+    /// 2.145, tests and reports: milliseconds per Mo given to the graphics card lately (0: not measured yet).
+    double uploadMsPerMb() const { return uploadMsPerMb_; }
 
 private:
     void givePixels(const Texture& t) override;
@@ -188,6 +201,27 @@ private:
     Renderer* renderer_ = nullptr;
     AudioSystem* audio_ = nullptr;
     std::vector<fs::path> mounts_;
+    // 2.145: where each asset path was found (resolve), by the mounts in force (their paths, joined): an icon drawn at
+    // every frame asked the file system at every frame (one or two queries each, slow on Windows with an antivirus).
+    struct Found {
+        fs::path path;
+        std::string utf8;  // Paths::toUtf8(path): the caches' keys start with it
+    };
+    using FoundMap = std::unordered_map<std::string, Found>;
+    mutable std::unordered_map<std::string, FoundMap> found_;  // by mountsKey_
+    mutable FoundMap* foundNow_ = nullptr;                     // found_[mountsKey_] (nullptr: looked up again)
+    mutable uint64_t foundSince_ = 0;                          // SDL_GetTicksNS of the last time it was emptied
+    mutable uint64_t fileLookups_ = 0;
+    mutable std::string mountsKey_;
+    mutable bool mountsDirty_ = true;
+    std::string keyScratch_;  // a cache key built without allocating (under the lock)
+    bool cacheable_ = true;   // made on the normal heap (not inside an arena: the machine's search)
+    void mountsChanged();
+    bool caching() const;
+    /// Where `rel` is, asking the file system (as before 2.145).
+    std::optional<fs::path> lookUp(const std::string& rel) const;
+    /// Where `rel` is (kept), nullptr when not found. Valid until the next lookup. Under the lock, caching() only.
+    const Found* find(const std::string& rel) const;
     std::unordered_map<std::string, TexturePtr> textures_;
     std::unordered_map<std::string, AnimationSetPtr> animations_;
     // When each cached texture / animation was last asked for or seen held (releaseUnused's clock, the same keys).
@@ -235,7 +269,11 @@ private:
         bool wanted = false;             // drawn while it waits: sent first
     };
     std::deque<Upload> uploads_;
-    bool sendPiece(Upload& u);  // one piece; true when it was the last (the texture given to its holders)
+    // One piece of `maxBytes` at most (`sent`: its bytes); true when it was the last (the texture given to its holders).
+    bool sendPiece(Upload& u, uint64_t maxBytes, uint64_t& sent);
+    // 2.145: the rate of the uploads (ms per Mo, a running average of the images and pieces of 64 Ko or more).
+    double uploadMsPerMb_ = 0.0;
+    void noteUpload(uint64_t bytes, double ms);
     void dropUploads();
     SDL_PixelFormat uploadFormat_ = SDL_PIXELFORMAT_RGBA32;
     static bool pngSize(const fs::path& file, int& w, int& h);
@@ -258,7 +296,7 @@ private:
     /// 2.143.1: `key` asked for by a draw (never waiting): its job or its pieces moved first; false when nothing
     /// decodes or sends it (it is then queued).
     bool hurry(const std::string& key);
-    void place(Decoded& d);  // a decoded image given to its texture (or cached), its boxes kept
+    uint64_t place(Decoded& d);  // a decoded image given to its texture (or cached), its boxes kept; its bytes when sent whole
     void stopPrefetch();
 };
 

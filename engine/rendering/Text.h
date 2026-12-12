@@ -2,6 +2,7 @@
 
 #include <SDL3_ttf/SDL_ttf.h>
 
+#include <algorithm>
 #include <functional>
 #include <map>
 #include <string>
@@ -52,6 +53,20 @@ public:
     };
     void setCachePolicy(const CachePolicy& p) { policy_ = p; }
     const CachePolicy& cachePolicy() const { return policy_; }
+    /// 2.145 (docs/PERFORMANCE.md « Le menu principal »): while one is held, the texts drawn or measured are kept
+    /// `seconds` after their last use when that is longer than the policy's keepSeconds (the memory bound still applies).
+    /// The main menu holds one: back from a long game, its texts are ready instead of all made again in one frame.
+    class KeepScope {
+    public:
+        KeepScope(TextRenderer& t, double seconds) : t_(t), prev_(t.keepFor_) { t.keepFor_ = std::max(prev_, seconds); }
+        ~KeepScope() { t_.keepFor_ = prev_; }
+        KeepScope(const KeepScope&) = delete;
+        KeepScope& operator=(const KeepScope&) = delete;
+
+    private:
+        TextRenderer& t_;
+        double prev_;
+    };
 
     Vec2 measure(std::string_view text, FontFace face, float size);
     /// Draws single-line text; returns its size.
@@ -86,14 +101,20 @@ private:
         double lastUsed = 0.0;  // the time of the frame that last drew it
         uint64_t frame = 0;     // that frame
         size_t bytes = 0;
+        double keep = 0.0;  // 2.145: kept this long after lastUsed when longer than the policy's (KeepScope)
     };
     struct Measured {
         Vec2 size;
         double lastUsed = 0.0;
+        double keep = 0.0;
     };
     TTF_Font* font(FontFace face, int px);
-    static std::string keyOf(std::string_view text, FontFace face, int px, int wrap);
+    /// The cache key of a text (in key_, overwritten by the next call).
+    const std::string& keyOf(std::string_view text, FontFace face, int px, int wrap);
+    std::string key_;
     const Cached* get(std::string_view text, FontFace face, int px, int wrap);
+    /// 2.145: the size of one line of text as shown (translated, its face chosen), kept with the measured sizes.
+    Vec2 lineSize(std::string_view shown, FontFace face, int px, float size);
     /// The least recently drawn textures released until they weigh `target` bytes at most (none of this frame's).
     void trimTextures(size_t target);
     void trimSizes(size_t target);
@@ -111,6 +132,7 @@ private:
     size_t bytes_ = 0;      // what cache_'s textures weigh
     uint64_t made_ = 0;
     bool ready_ = false;
+    double keepFor_ = 0.0;  // 2.145: the KeepScope held (0: none)
     DrawListener listener_;
     uint64_t drawCount_ = 0;
     void tell(std::string_view shown, const Rect& box);

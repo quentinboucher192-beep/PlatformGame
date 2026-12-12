@@ -287,6 +287,7 @@ struct AdminReports::Preview {
     struct Hitch {
         double atS = 0, ms = 0, actionMs = 0;
         std::string action, scene, level;
+        double pageFaults = 0;  // 2.145: the game's page faults during that frame (0: unknown)
     };
     std::vector<Hitch> hitches;
     std::vector<std::pair<double, std::string>> crumbs;
@@ -452,7 +453,8 @@ void AdminReports::poll() {
                     }
                 if (const Json& hs = (*j)["hitches"]; hs.is_array())
                     for (const Json& h : hs)
-                        p->hitches.push_back({jnum(h, "at_s"), jnum(h, "ms"), jnum(h, "action_ms"), jtext(h, "action"), jtext(h, "scene"), jtext(h, "level")});
+                        p->hitches.push_back({jnum(h, "at_s"), jnum(h, "ms"), jnum(h, "action_ms"), jtext(h, "action"), jtext(h, "scene"), jtext(h, "level"),
+                                              jnum(h, "page_faults")});
                 std::reverse(p->hitches.begin(), p->hitches.end());  // the last first
             } else if (p->kind == reports::Kind::Hang) {
                 if (const Json& st = (*j)["stack"]; st.is_array())
@@ -1085,7 +1087,10 @@ void AdminReports::drawPerformance(const Preview& p, float x, float& y, float w)
                 i18n::Verbatim raw;  // identifiers (a screen's class, a level's id), drawn as they are
                 ww = std::min(aw * 0.4f, ui.text().measure(where, FontFace::Body, ui.s(fs)).x);
             }
-            const std::string what = h.action.empty() ? std::string("aucune action mesurée") : h.action + " : " + msText(h.actionMs);
+            std::string what = h.action.empty() ? std::string("aucune action mesurée") : h.action + " : " + msText(h.actionMs);
+            // 2.145: the memory paged back in meanwhile (thousands: the system, not the game's own work).
+            if (h.pageFaults >= 2.0) what += " · " + std::format("{} défauts de page", num(h.pageFaults));
+            else if (h.pageFaults >= 1.0) what += " · " + std::format("{} défaut de page", num(h.pageFaults));
             text(what, {ax, y, aw - ww - (ww > 0.0f ? ui.s(12) : 0.0f), rowH}, fs, h.action.empty() ? ui.theme().textDim : ui.theme().text);
             if (ww > 0.0f) text(where, {x + w - ww, y, ww, rowH}, fs, ui.theme().textDim, Align::Right, FontFace::Body, true);
             y += rowH;

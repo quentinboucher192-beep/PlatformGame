@@ -28,6 +28,10 @@ struct Memory {
 };
 /// Now. Allocates nothing (usable inside a crash handler).
 Memory memory();
+/// 2.145 (docs/PERFORMANCE.md « Le moniteur de performance »): the process's page faults since it started (Windows: PageFaultCount of
+/// GetProcessMemoryInfo, soft and hard; Linux: getrusage's minor + major), 0 when unknown. Read at each frame's start
+/// by the performance monitor: a hitch with thousands of them is memory paged back in, not the game's own work.
+uint64_t pageFaults();
 
 /// 2.143.1 (the reports, docs/PERFORMANCE.md « Mémoire et chargements »): the C library's heap (malloc, new) — what the
 /// game's objects use in it, and what it holds from the system (committed: used, plus the free blocks it keeps).

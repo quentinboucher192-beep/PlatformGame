@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <memory>
@@ -154,10 +155,12 @@ perf::Snapshot sampleSnapshot() {
         m->tick(t);
         frames(*m, t, 50, 7);
     }
+    t += 7 * kMs;
+    m->tick(t, 50000);  // 2.145: the page faults of the process so far (the next frame's are told)
     m->enter(kSave, t);
     m->leave(t + 320 * kMs);
     t += 322 * kMs;
-    m->tick(t);
+    m->tick(t, 62345);
     frames(*m, t, 200, 7);
     m->addPhase(perf::Phase::Render, 3 * kMs);
     m->addPhase(perf::Phase::Simulation, 2 * kMs);
@@ -325,6 +328,7 @@ TEST_CASE("perf monitor: frames, phases, actions, hitches and stalls with their 
     for (const perf::Event& e : s.hitchList) CHECK(e.what != nullptr);
     CHECK(std::string(s.hitchList.back().what) == "Écriture d'un fichier");
     CHECK(std::string(s.hitchList.front().what) == "Chargement d'une texture");
+    CHECK(s.hitchList.back().pageFaults == 12345 && s.hitchList.front().pageFaults == 0);  // 2.145 (0: not known)
     // The timeline: about one entry a second; the breadcrumbs: the screen, the stall.
     CHECK(s.timeline.size() >= 7);
     bool sawScreen = false, sawStall = false;
@@ -378,6 +382,78 @@ TEST_CASE("perf monitor: an action's thresholds (slow from 8 ms, blocking from 5
     t2 += 300 * kMs;
     m2->tick(t2);
     CHECK(m2->snapshot(t2).noteworthy());
+}
+
+TEST_CASE("perf monitor (2.145): the part of « Rendu » no action measured, the wait of the screen, the frame outside the phases, a hitch's page faults") {
+    auto m = std::make_unique<perf::Monitor>();
+    uint64_t t = kS;
+    uint64_t faults = 1000;
+    m->reset(t);
+    m->tick(t, faults);
+    for (int i = 0; i < 800; ++i) {  // past the start of the session
+        t += 8 * kMs;
+        m->tick(t, faults += 3);
+    }
+    const char* kRender = perf::phaseName(perf::Phase::Render);
+    const char* kPresent = perf::phaseName(perf::Phase::Present);
+    static const char* kHud = "Rendu : interface du niveau";
+    // A frame as the loop runs it: « Rendu » (the HUD measured inside it), then « Affichage à l'écran ».
+    auto frame = [&](uint64_t renderMs, uint64_t hudMs, uint64_t presentMs, uint64_t outsideMs, uint64_t newFaults) {
+        const uint64_t t0 = t;
+        m->enter(kRender, t);
+        m->enter(kHud, t + kMs / 2);
+        m->leave(t + kMs / 2 + hudMs * kMs);
+        t += renderMs * kMs;
+        m->leave(t);
+        m->addPhase(perf::Phase::Render, t - t0);
+        m->endPhase(perf::Phase::Render, t - t0, t);
+        const uint64_t p0 = t;
+        m->enter(kPresent, t);
+        t += presentMs * kMs;
+        m->leave(t);
+        m->addPhase(perf::Phase::Present, t - p0);
+        m->endPhase(perf::Phase::Present, t - p0, t);
+        t += outsideMs * kMs;
+        m->tick(t, faults += newFaults);
+    };
+    frame(60, 10, 4, 0, 4321);  // 50 ms of « Rendu » that no part explains
+    frame(5, 2, 70, 0, 12);     // the wait for the screen (the graphics card behind)
+    frame(3, 1, 2, 80, 0);      // outside the phases (a screen changed between them, unmeasured)
+    frame(4, 3, 2, 0, 7);       // an ordinary frame
+    perf::Snapshot s = m->snapshot(t);
+    CHECK(s.hitchList.size() == 3);
+    if (s.hitchList.size() == 3) {
+        const perf::Event& a = s.hitchList[0];
+        CHECK(a.what != nullptr && std::string(a.what) == perf::kRenderRest);
+        CHECK_NEAR(a.whatMs, 50.0f, 0.1f);
+        CHECK_NEAR(a.phaseMs[static_cast<int>(perf::Phase::Render)], 60.0f, 0.1f);
+        CHECK_NEAR(a.phaseMs[static_cast<int>(perf::Phase::Present)], 4.0f, 0.1f);
+        CHECK(a.pageFaults == 4321);
+        CHECK(s.hitchList[1].what != nullptr && std::string(s.hitchList[1].what) == "Affichage à l'écran");
+        CHECK(s.hitchList[1].pageFaults == 12);
+        CHECK(s.hitchList[2].what != nullptr && std::string(s.hitchList[2].what) == perf::kOutsidePhases);
+        CHECK_NEAR(s.hitchList[2].whatMs, 80.0f, 0.1f);
+    }
+    // « Rendu : partie non détaillée »: its own line among the actions, at every frame (worst: 50 ms).
+    const perf::ActionStat* rest = nullptr;
+    for (const perf::ActionStat& a : s.actions)
+        if (a.name && std::string(a.name) == perf::kRenderRest) rest = &a;
+    CHECK(rest != nullptr);
+    if (rest) {
+        CHECK(rest->count == 4);
+        CHECK_NEAR(rest->worstMs, 50.0f, 0.1f);
+        CHECK(rest->blocking == 1);
+    }
+    // In the report: the hitch's phases and its page faults.
+    const Json j = perf::reportJson(s, reports::Kind::Performance, "manual");
+    CHECK(j["hitches"].size() == 3);
+    if (j["hitches"].size() == 3) {
+        const Json& h = j["hitches"][0];
+        CHECK(h.value("page_faults", 0) == 4321);
+        CHECK(h.contains("phases_ms") && std::abs(h["phases_ms"].value("Rendu", 0.0) - 60.0) < 0.2);
+        CHECK(h.value("action", std::string()) == perf::kRenderRest);
+        CHECK(!j["hitches"][2].contains("page_faults"));  // none: not written
+    }
 }
 
 TEST_CASE("perf monitor: what the main thread does now, read from another thread (a hang's stack)") {

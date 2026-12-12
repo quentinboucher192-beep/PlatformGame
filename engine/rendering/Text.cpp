@@ -1,7 +1,9 @@
 #include "engine/rendering/Text.h"
 
 #include <algorithm>
+#include <charconv>
 #include <cmath>
+#include <mutex>
 #include <unordered_map>
 #include <vector>
 
@@ -15,6 +17,30 @@ namespace cosmic {
 namespace {
 /// The steady clock of the text caches, in seconds.
 double steadySeconds() { return static_cast<double>(SDL_GetTicksNS()) / 1e9; }
+
+/// 2.145 (docs/PERFORMANCE.md « Le menu principal »): a face opened from its file read once into memory (kept for the
+/// session: a few hundred Ko for the three faces). Opened from the file, every new size read it again and every new
+/// glyph was read from the disk through its stream (a menu's first draw, a text in a new size). Not readable: opened
+/// from the file as before.
+TTF_Font* openFont(const std::string& file, int px) {
+    static std::mutex m;
+    static std::unordered_map<std::string, std::pair<void*, size_t>> loaded;  // never freed: the fonts may use it
+    std::pair<void*, size_t> data{nullptr, 0};
+    {
+        std::lock_guard<std::mutex> l(m);
+        auto it = loaded.find(file);
+        if (it == loaded.end()) {
+            size_t n = 0;
+            void* bytes = SDL_LoadFile(file.c_str(), &n);
+            it = loaded.emplace(file, std::make_pair(bytes, n)).first;
+        }
+        data = it->second;
+    }
+    if (data.first && data.second > 0)
+        if (SDL_IOStream* io = SDL_IOFromConstMem(data.first, data.second))
+            if (TTF_Font* f = TTF_OpenFontIO(io, true, static_cast<float>(px))) return f;
+    return TTF_OpenFont(file.c_str(), static_cast<float>(px));
+}
 }  // namespace
 
 bool TextRenderer::init(Renderer& renderer, const std::string& titleFont, const std::string& bodyFont,
@@ -50,10 +76,8 @@ TTF_Font* TextRenderer::font(FontFace face, int px) {
     if (it != fonts_.end()) return it->second;
     const std::string& file = files_[static_cast<int>(face)];
     PERF_SCOPE("Ouverture d'une police");  // 2.143.1: a face at a new size
-    TTF_Font* f = TTF_OpenFont(file.c_str(), static_cast<float>(px));
-    if (!f && face != FontFace::Body) {
-        f = TTF_OpenFont(files_[static_cast<int>(FontFace::Body)].c_str(), static_cast<float>(px));
-    }
+    TTF_Font* f = openFont(file, px);
+    if (!f && face != FontFace::Body) f = openFont(files_[static_cast<int>(FontFace::Body)], px);
     if (!f) Log::error("TTF_OpenFont({}) failed: {}", file, SDL_GetError());
     // 2.63.4: small sizes (a 1280×720 window scales the UI to 2/3): the normal hinting rounds the
     // advances to whole pixels, a space (≈ 2.4 px at 10 px) then looks like the gap between two
@@ -63,23 +87,28 @@ TTF_Font* TextRenderer::font(FontFace face, int px) {
     return f;
 }
 
-std::string TextRenderer::keyOf(std::string_view text, FontFace face, int px, int wrap) {
-    std::string key;
-    key.reserve(text.size() + 24);
-    key.append(std::to_string(static_cast<int>(face))).push_back('|');
-    key.append(std::to_string(px)).push_back('|');
-    key.append(std::to_string(wrap)).push_back('|');
+const std::string& TextRenderer::keyOf(std::string_view text, FontFace face, int px, int wrap) {
+    // 2.145: written into one buffer kept from call to call (no allocation once it is large enough): every text drawn
+    // or measured at every frame looks itself up with it.
+    std::string& key = key_;
+    key.clear();
+    char num[16];
+    for (const int v : {static_cast<int>(face), px, wrap}) {
+        const auto r = std::to_chars(num, num + sizeof num, v);
+        key.append(num, r.ptr).push_back('|');
+    }
     key.append(text);
     return key;
 }
 
 const TextRenderer::Cached* TextRenderer::get(std::string_view text, FontFace face, int px, int wrap) {
     if (text.empty()) return nullptr;
-    std::string key = keyOf(text, face, px, wrap);
+    const std::string& key = keyOf(text, face, px, wrap);
     auto it = cache_.find(key);
     if (it != cache_.end()) {
         it->second.lastUsed = now_;
         it->second.frame = frame_;
+        it->second.keep = std::max(it->second.keep, keepFor_);
         return &it->second;
     }
     TTF_Font* f = font(face, px);
@@ -93,12 +122,13 @@ const TextRenderer::Cached* TextRenderer::get(std::string_view text, FontFace fa
     c.texture = renderer_->textureFromSurface(s, "<text>", false);
     c.lastUsed = now_;
     c.frame = frame_;
+    c.keep = keepFor_;
     SDL_DestroySurface(s);
     if (!c.texture) return nullptr;
     c.bytes = static_cast<size_t>(c.texture->width()) * static_cast<size_t>(c.texture->height()) * 4u;
     bytes_ += c.bytes;
     ++made_;
-    auto [ins, ok] = cache_.emplace(std::move(key), std::move(c));
+    auto [ins, ok] = cache_.emplace(key, std::move(c));
     return &ins->second;
 }
 
@@ -140,7 +170,7 @@ void TextRenderer::endFrameAt(double nowSeconds) {
     sweptAt_ = nowSeconds;
     const double old = nowSeconds - policy_.keepSeconds;
     for (auto it = cache_.begin(); it != cache_.end();) {
-        if (it->second.lastUsed < old) {
+        if (it->second.lastUsed < old && it->second.lastUsed + it->second.keep < nowSeconds) {
             bytes_ -= std::min(bytes_, it->second.bytes);
             it = cache_.erase(it);
         } else {
@@ -148,7 +178,7 @@ void TextRenderer::endFrameAt(double nowSeconds) {
         }
     }
     for (auto it = sizes_.begin(); it != sizes_.end();) {
-        if (it->second.lastUsed < old) it = sizes_.erase(it);
+        if (it->second.lastUsed < old && it->second.lastUsed + it->second.keep < nowSeconds) it = sizes_.erase(it);
         else ++it;
     }
 }
@@ -192,11 +222,27 @@ void clear() { g_missing.clear(); }
 Vec2 TextRenderer::measure(std::string_view text, FontFace face, float size) {
     text = i18n::display(text);
     face = faceFor(text, face, face == FontFace::Title ? font(FontFace::Title, 24) : nullptr);
-    TTF_Font* f = font(face, static_cast<int>(std::lround(size)));
-    if (!f || text.empty()) return {0.0f, size};
+    if (text.empty()) return {0.0f, size};
+    return lineSize(text, face, static_cast<int>(std::lround(size)), size);
+}
+
+Vec2 TextRenderer::lineSize(std::string_view shown, FontFace face, int px, float size) {
+    // 2.145 (docs/PERFORMANCE.md « Le HUD d'un raid »): kept with the wrapped sizes (the key's width 0: one line). A text
+    // fitted to its room (fitFont, elide, the lines of a panel) is measured several times at every frame; SDL_ttf walked
+    // its glyphs each time.
+    const std::string& key = keyOf(shown, face, px, 0);
+    if (auto it = sizes_.find(key); it != sizes_.end()) {
+        it->second.lastUsed = now_;
+        it->second.keep = std::max(it->second.keep, keepFor_);
+        return it->second.size;
+    }
+    TTF_Font* f = font(face, px);
+    if (!f) return {0.0f, size};
     int w = 0, h = 0;
-    TTF_GetStringSize(f, text.data(), text.size(), &w, &h);
-    return {static_cast<float>(w), static_cast<float>(h)};
+    TTF_GetStringSize(f, shown.data(), shown.size(), &w, &h);
+    const Vec2 out{static_cast<float>(w), static_cast<float>(h)};
+    sizes_.emplace(key, Measured{out, now_, keepFor_});
+    return out;
 }
 
 Vec2 TextRenderer::measureWrapped(std::string_view text, FontFace face, float size, float maxWidth) {
@@ -207,6 +253,7 @@ Vec2 TextRenderer::measureWrapped(std::string_view text, FontFace face, float si
     std::string key = keyOf(text, face, px, wrap);
     if (auto it = sizes_.find(key); it != sizes_.end()) {
         it->second.lastUsed = now_;
+        it->second.keep = std::max(it->second.keep, keepFor_);
         return it->second.size;
     }
     // Its texture already made (drawn): its size. Else SDL_ttf's measure, the same line breaking as
@@ -221,7 +268,7 @@ Vec2 TextRenderer::measureWrapped(std::string_view text, FontFace face, float si
         if (TTF_GetStringSizeWrapped(f, text.data(), text.size(), wrap, &w, &h) && w > 0 && h > 0)
             out = {static_cast<float>(w), static_cast<float>(h)};
     }
-    sizes_.emplace(std::move(key), Measured{out, now_});
+    sizes_.emplace(std::move(key), Measured{out, now_, keepFor_});
     return out;
 }
 
@@ -243,7 +290,14 @@ void TextRenderer::tell(std::string_view shown, const Rect& box) {
 Vec2 TextRenderer::draw(std::string_view text, Vec2 pos, const TextStyle& style) {
     ++drawCount_;
     text = i18n::display(text);
-    const Cached* c = get(text, faceFor(text, style.face, style.face == FontFace::Title ? font(FontFace::Title, 24) : nullptr), static_cast<int>(std::lround(style.size)), 0);
+    const FontFace face = faceFor(text, style.face, style.face == FontFace::Title ? font(FontFace::Title, 24) : nullptr);
+    const int px = static_cast<int>(std::lround(style.size));
+    // 2.145: a text not rasterised yet and drawn wholly transparent (a menu's plate before it slides in) is only measured
+    // (the size of its texture to be): made when it shows, its cost spread over the frames of the appearance.
+    if (!text.empty() && !listener_ && renderer_ && (renderer_->opacity() <= 0.0f || (style.color.a == 0 && style.glow <= 0.0f)) &&
+        cache_.find(keyOf(text, face, px, 0)) == cache_.end())
+        return lineSize(text, face, px, style.size);
+    const Cached* c = get(text, face, px, 0);
     if (!c) return {0.0f, style.size};
     Vec2 size{static_cast<float>(c->texture->width()), static_cast<float>(c->texture->height())};
     Vec2 p = place(pos, size, style);

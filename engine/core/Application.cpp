@@ -233,7 +233,8 @@ void Application::run() {
     int fpsFrames = 0;
 
     while (running_) {
-        if (perf::onMainThread()) perf::monitor().tick(perf::nowNs());  // a frame starts (the watchdog's heartbeat)
+        // A frame starts (the watchdog's heartbeat); 2.145: with the page faults so far (a hitch's count, its report).
+        if (perf::onMainThread()) perf::monitor().tick(perf::nowNs(), sysinfo::pageFaults());
         applyPending();
         if (scenes_.empty() && fadeState_ == Fade::None && pending_.empty()) break;
         updateCursor();
@@ -548,6 +549,12 @@ void Application::renderFrame(float alpha) {
         screenshotPath_.clear();
     }
     text_.endFrame();
+    {
+        // 2.145 (docs/PERFORMANCE.md « « Rendu » en détail »): the frame's queued drawing handed to the graphics driver
+        // here (SDL_FlushRenderer), so that « Affichage à l'écran » is only the wait for the graphics card and the screen.
+        PERF_SCOPE(perf::kRenderSubmit);
+        if (renderer_.sdl()) SDL_FlushRenderer(renderer_.sdl());
+    }
     phase.emplace(perf::Phase::Present);
     renderer_.present();
 }

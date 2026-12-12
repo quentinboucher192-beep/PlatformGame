@@ -11768,6 +11768,12 @@
    ]
   },
   {
+   "fr": "Boucle : hors des phases",
+   "where": [
+    "engine/core/Perf.h"
+   ]
+  },
+  {
    "fr": "Boucle : retour au départ",
    "where": [
     "game/levels/EventSystem.cpp"
@@ -81919,9 +81925,21 @@
    ]
   },
   {
+   "fr": "Rendu : envoi à la carte graphique",
+   "where": [
+    "engine/core/Perf.h"
+   ]
+  },
+  {
    "fr": "Rendu : interface du niveau",
    "where": [
     "game/gameplay/Hud.cpp"
+   ]
+  },
+  {
+   "fr": "Rendu : interface du raid",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -81934,6 +81952,12 @@
    "fr": "Rendu : objets du niveau",
    "where": [
     "game/gameplay/GameRenderer.cpp"
+   ]
+  },
+  {
+   "fr": "Rendu : partie non détaillée",
+   "where": [
+    "engine/core/Perf.h"
    ]
   },
   {
@@ -110161,6 +110185,18 @@
    "fr": "{0} défaites sur {1} arrivées",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
+   ]
+  },
+  {
+   "fr": "{0} défaut de page",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "{0} défauts de page",
+   "where": [
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
