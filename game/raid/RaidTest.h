@@ -113,6 +113,12 @@ public:
     /// invincibles » leaves them alone. A seat left (the player gone) is its simulated player's again.
     void setHumanSeats(uint32_t seats) { humans_ = seats & ~1u; }
     uint32_t humanSeats() const { return humans_; }
+    /// 2.142: the real players' seats away at the last step (their link lost: the relay's standby frames, given in
+    /// `scripted` with InputFrame::Standby): their characters wait hidden where they were (GameWorld's standby), their
+    /// simulated players do not play them, and they come back at that very place (GameWorld::setReturnInPlace). Never
+    /// 60 s on end (kAwaySteps): the world would count them gone; the relay frees the seat then (its simulated player's).
+    uint32_t awaySeats() const { return away_; }
+    static constexpr int kAwaySteps = GameWorld::kStandbyLimitTicks - 1;
     /// The invincible seats (bit = seat): the administrator's (seat 0) and those of the invited players
     /// the administrator ticked « Invincible ».
     void setInvincibleSeats(uint32_t seats) { run_.setInvincibleSeats(seats); }
@@ -150,6 +156,8 @@ private:
     bool freeSeatPlayed_ = false;
     bool botsInvincible_ = false;
     uint32_t humans_ = 0;  // 2.80: the seats real players play
+    uint32_t away_ = 0;    // 2.142: awaySeats()
+    int awaySteps_[kMaxInstancePlayers] = {};  // 2.142: the steps each seat has been away in a row
     bool adminBot_ = false;    // 2.79
     bool rescuesOn_ = true;    // 2.79
     int botDeaths_ = 0;        // 2.79

@@ -861,6 +861,8 @@ export class CoopRoom extends DurableObject<Bindings> {
             for (const [t, m, h] of this.raidStates) this.send(ws, this.raidStateMessage(t, m, h)); // before the frames
             for (const [, b] of this.testStates) this.send(ws, b); // 2.80: a test's tables, before the frames too
             for (const b of this.testOrders) this.send(ws, b); // 2.80: and its orders
+            // 2.142: in full batches but the last: the game knows it has the whole history at its first batch not full
+            // (NetCoopLink::historyComplete, CoopProtocol.h): keep it so.
             for (let t = 0; t < this.next; t += MAX_BATCH) this.send(ws, this.framesMessage(t, Math.min(MAX_BATCH, this.next - t)));
             if (this.info!.test) this.lobby(); // 2.80: the names of the seats (after GO and the history)
             this.sendAgain(); // 2.131: who asks for the same level again (a game that comes back after the end)

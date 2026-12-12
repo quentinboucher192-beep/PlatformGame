@@ -14547,7 +14547,7 @@
     "TEST EN LIGNE · rien n'est compté : un joueur invité prend la place d'un joueur simulé": "ONLINE TEST · nothing counts: an invited player takes the place of a simulated player",
     "TEST EN LIGNE — rien n'est compté · {0} · {1}": "ONLINE TEST — nothing counts · {0} · {1}",
     "TEST · {0} a quitté le test : {1} reprend sa place": "TEST · {0} left the test: {1} takes their place back",
-    "TEST · {0} est absent : {1} tient sa place": "TEST · {0} is away: {1} holds their place",
+    "TEST · {0} est absent : son personnage l'attend là où il était": "TEST · {0} is away: their character waits where it was",
     "TEST · {0} est de retour": "TEST · {0} is back",
     "TEST · {0} est invincible (choix de l'administrateur)": "TEST · {0} is invincible (the administrator's choice)",
     "TEST · {0} n'est plus invincible": "TEST · {0} is no longer invincible",

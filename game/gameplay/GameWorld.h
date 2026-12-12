@@ -536,6 +536,11 @@ public:
     /// nobody is left in play in it (its players down wait there for an ally from another zone).
     void setRaidGroupRule(bool on) { raidGroupRule_ = on; }
     bool raidGroupRule() const { return raidGroupRule_; }
+    /// 2.142 (an administrator's test only, raid::RaidRun::Test; never a real raid): a player back from standby (their
+    /// link lost, then back) comes back where they stopped, never near an ally (docs/RAIDS.md « Tester avec des joueurs
+    /// invités »). Its use is in the relay's frames (standby, then played): the same on every computer of the test.
+    void setReturnInPlace(bool on) { returnInPlace_ = on; }
+    bool returnInPlace() const { return returnInPlace_; }
     /// Display only: the player the camera follows (this computer's player: a raid; 2.131, a team online or on the
     /// local network), framed as a player alone is (the level's zoom, the look-ahead, the boss arenas); its soul while
     /// it is down. -1 (one PC): the camera frames the team. Nothing of it is read by the simulation.
@@ -861,6 +866,7 @@ private:
     bool raidMode_ = false;
     float hurtScale_ = 1.0f;  // titan 13: setHurtScale
     bool raidGroupRule_ = false;  // 2.78
+    bool returnInPlace_ = false;  // 2.142: setReturnInPlace (a test only)
     int cameraFollow_ = -1;
     std::unordered_set<std::string> teamNotices_;  // 2.131: teamNotice
     void loadTeam();

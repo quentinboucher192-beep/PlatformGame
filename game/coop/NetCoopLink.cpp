@@ -119,6 +119,12 @@ void NetCoopLink::update(float /*dt*/) {
     }
     // About twice a second: the link (round trip), and the lobby keeps the seat alive.
     const uint32_t now = static_cast<uint32_t>(SDL_GetTicks());
+    // 2.142: a history of a whole number of full batches and a relay silent since (nobody plays): it is all here.
+    if (!historyComplete_ && go_ && available() > 0 && now - lastBatchAt_ > kHistoryQuietMs) historyComplete_ = true;
+    if (go_) {
+        backlog_.sample(now, available());
+        draining_ = backlog_.draining();
+    }
     if (connected_ && now - lastPing_ > 500) {
         lastPing_ = now;
         post(ping(now, rttMs_ < 0 ? 0xFFFF : static_cast<uint16_t>(std::min(rttMs_, 60000))));
@@ -181,6 +187,9 @@ void NetCoopLink::handle(const std::vector<uint8_t>& msg) {
                 pendingFrom_ = 0;
                 rejoinAt_ = 0;
                 joinedLate_ = false;
+                historyComplete_ = false;
+                backlog_.reset();
+                draining_ = false;
                 again_ = CoopAgain{};
                 go_ = g;
                 restart_ = true;
@@ -207,10 +216,15 @@ void NetCoopLink::handle(const std::vector<uint8_t>& msg) {
                 }
                 for (uint16_t i = 0; i < n; ++i) block[static_cast<size_t>(i) * static_cast<size_t>(players) + static_cast<size_t>(s)] = seat[i];
             }
-            std::lock_guard<std::mutex> lock(framesMutex_);
-            if (first != ticks_) return;  // in order, never twice (a repeated history is skipped)
-            frames_.insert(frames_.end(), block.begin(), block.end());
-            ticks_ += n;
+            {
+                std::lock_guard<std::mutex> lock(framesMutex_);
+                if (first != ticks_) return;  // in order, never twice (a repeated history is skipped)
+                frames_.insert(frames_.end(), block.begin(), block.end());
+                ticks_ += n;
+            }
+            // 2.142: the history's batches are full but its last: a batch taken that is not full, and the history is here.
+            lastBatchAt_ = static_cast<uint32_t>(SDL_GetTicks());
+            if (n < kMaxBatch) historyComplete_ = true;
             break;
         }
         case Msg::RaidState: {

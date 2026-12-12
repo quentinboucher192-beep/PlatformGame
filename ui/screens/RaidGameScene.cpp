@@ -326,6 +326,7 @@ public:
         }
         stopWorker_ = false;
         workerDone_ = false;
+        rejoinDue_ = false;  // 2.142: a new link says its own return
         if (catching_) {
             // An unfinished catch-up: its world was never shown; the next GO makes a new one.
             catching_ = false;
@@ -830,6 +831,24 @@ public:
         return true;
     }
 
+    /// 2.142 (raid::catchup): the worker done while this game is still far behind (the history went on arriving): it
+    /// plays on, off the screen, never the rest shown at a quicker pace.
+    template <class F>
+    bool playOnIfBehind(F work) {
+        if (!raid::catchup::stillBehind(tick_, link_->available())) return false;
+        workerDone_ = false;
+        startWorker(work);
+        return true;
+    }
+
+    /// 2.142: this game's return said (CATCHUP_DONE) once it steps at the live edge: its inputs reach the relay in time
+    /// from the step of return it chooses, nobody waits for it (absent for everyone until then, as the relay decided).
+    void sayRejoin() {
+        if (!rejoinDue_ || link_->draining() || !raid::catchup::live(tick_, link_->available(), link_->inputDelay())) return;
+        rejoinDue_ = false;
+        link_->catchupDone(tick_);
+    }
+
     void relayCatchUp() {
         std::vector<InputFrame> team;
         while (!stopWorker_) {
@@ -839,7 +858,8 @@ public:
                 progress_ = tick_;
                 continue;
             }
-            if (tick_ + 2 >= link_->available()) break;
+            // 2.142: over once the relay's whole history is here and played (raid::catchup), never at what came so far.
+            if (raid::catchup::over(tick_, link_->available(), link_->settled())) break;
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
         }
         workerDone_ = true;
@@ -848,9 +868,9 @@ public:
     void finishRelayCatchUp() {
         if (worker_.joinable()) worker_.join();
         g_.app.resources().finishDeferred();
-        if (catchUpFailed()) return;
+        if (catchUpFailed() || playOnIfBehind([this] { relayCatchUp(); })) return;
         catching_ = false;
-        link_->catchupDone(tick_);
+        rejoinDue_ = true;  // 2.142: CATCHUP_DONE once at the live edge (sayRejoin)
         tableSeen_ = link_->testSeatsAt(tick_ > 0 ? tick_ - 1 : 0);  // who was already there is no news
         if (sim_) {
             feedSeen_ = sim_->tick();  // what happened before this game came: not told
@@ -870,8 +890,8 @@ public:
             return;
         }
         if (!relay_.started || ended_ || !run_ || !link_) return;
-        int steps = 1;
-        if (link_->available() > tick_ + static_cast<uint32_t>(link_->inputDelay() + 6)) steps = 4;
+        sayRejoin();  // 2.142
+        int steps = raid::catchup::pace(tick_, link_->available(), link_->inputDelay(), rejoinDue_);
         // 2.78's budget of an online raid: a few steps at most in one image (at least one), never a wait.
         const auto frameStart = std::chrono::steady_clock::now();
         for (int k = 0; k < steps && !ended_; ++k) {
@@ -991,7 +1011,7 @@ public:
             const bool away = now.placed() && k < frames.size() && !raid::playedFrame(frames[k]);
             const bool wasAway = (awayBits_ >> k) & 1u;
             if (now.placed() && was.placed() && away != wasAway)
-                note(away ? "TEST · " + who + " est absent : " + raid::TestSession::botName(now.seat) + " tient sa place" : "TEST · " + who + " est de retour", kSky);
+                note(away ? "TEST · " + who + " est absent : son personnage l'attend là où il était" : "TEST · " + who + " est de retour", kSky);  // 2.142
             awayBits_ = away ? (awayBits_ | (1u << k)) : (awayBits_ & ~(1u << k));
         }
         tableSeen_ = t;
@@ -1199,7 +1219,8 @@ public:
                 progress_ = tick_;
                 continue;
             }
-            if (tick_ + 2 >= link_->available()) break;
+            // 2.142: over once the relay's whole history is here and played (raid::catchup), never at what came so far.
+            if (raid::catchup::over(tick_, link_->available(), link_->settled())) break;
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
         }
         workerDone_ = true;
@@ -1208,12 +1229,12 @@ public:
     void finishCatchUp() {
         if (worker_.joinable()) worker_.join();
         g_.app.resources().finishDeferred();
-        if (catchUpFailed()) return;
+        if (catchUpFailed() || playOnIfBehind([this] { catchUp(); })) return;
         catching_ = false;
         rejoining_ = false;
         run_->setQuiet(false);
         run_->takeReports();  // what happened before this game came: the others reported it
-        link_->catchupDone(tick_);
+        rejoinDue_ = true;    // 2.142: CATCHUP_DONE once at the live edge (sayRejoin)
         zoneReady();
     }
 
@@ -1312,8 +1333,8 @@ public:
             }
             return;
         }
-        int steps = 1;
-        if (link_->available() > tick_ + static_cast<uint32_t>(link_->inputDelay() + 6)) steps = 4;
+        sayRejoin();  // 2.142
+        int steps = raid::catchup::pace(tick_, link_->available(), link_->inputDelay(), rejoinDue_);
         // 2.78: several zones may be simulated at once (one world per zone a player is in): a catch-up of several
         // steps stops at the image's budget (the next image goes on), so the main thread never waits on it.
         const auto frameStart = std::chrono::steady_clock::now();
@@ -5418,6 +5439,7 @@ public:
     raid::Reconnect reconnect_;  // 2.74: the automatic reconnection after a lost link
     bool fresh_ = false;         // 2.74: link_ is an attempt of the reconnection (its GO not come yet)
     bool rejoining_ = false;     // 2.74: the catch-up of a reconnection (its text)
+    bool rejoinDue_ = false;     // 2.142: caught up, its CATCHUP_DONE waits for the live edge (sayRejoin)
     FreshKeys simKeys_;     // titan 13: the test's panel's keys: held ones wait for their release
     PauseMenu pauseMenu_;  // 2.113: the redesigned pause (its own keys: titan 13)
     // 2.142: the pause's « Contributions » (ui/online/ContribBoard): what is shown, the server's answer (online), when asked.
@@ -5446,7 +5468,7 @@ public:
     } relay_;
     std::unique_ptr<RaidTestGuests> guests_;  // 2.80: the administrator's invited players
     coopnet::TestSeats tableSeen_;            // 2.80: the places at the last step played
-    uint32_t awayBits_ = 0;                   // 2.80: the relay seats whose player is away (their simulated player plays)
+    uint32_t awayBits_ = 0;                   // 2.80: the relay seats whose player is away (2.142: their character waits where it was)
     std::pair<int, int> boundPlace_{0, 0};    // the whole raid: the group shown and this computer's seat in it
     size_t shapeGroups_ = 0;
     std::vector<InputScript> scripts_;  // 2.70: a capture's seats (docs/BUILDING.md)

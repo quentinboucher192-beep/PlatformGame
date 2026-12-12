@@ -68,6 +68,38 @@ public:
     /// 2.74: the link died while connected (no END from the relay): a raid instance connects again.
     bool connectionLost() const { return lost_; }
     uint32_t available() const override;
+    /// 2.142 (docs/RAIDS.md §15, « Retour sans attente ni rembobinage »): every step the relay had given when this game came is
+    /// here (its history). The relay sends it right after GO in batches of kMaxBatch steps but the last (CoopProtocol.h,
+    /// Frames): the first batch taken that is not full ends it. A relay silent for kHistoryQuietMs after a batch taken ends
+    /// it too (a history of a whole number of batches while nobody plays). Read by the catch-up's thread.
+    bool historyComplete() const { return historyComplete_.load(); }
+    static constexpr uint32_t kHistoryQuietMs = 1500;
+    /// 2.142: steps arriving faster than a game plays them (the steps given while the history came, still on their way
+    /// over a slow link): this game is still behind the relay, by more than the steps it has.
+    bool draining() const { return draining_.load(); }
+    /// 2.142: the history here and nothing more behind it: what comes now is the game as it is played.
+    bool settled() const { return historyComplete() && !draining(); }
+    /// 2.142: draining(), measured: more than kMaxSteps steps came in the last kWindowMs (1.5 times the pace of the game:
+    /// a relay never gives more, but a backlog does). The rule of NetCoopLink and of the tests' model (test_raid_net).
+    class Backlog {
+    public:
+        static constexpr uint32_t kWindowMs = 500;
+        static constexpr uint32_t kMaxSteps = 90;
+        void sample(uint32_t ms, uint32_t available) {
+            samples_.emplace_back(ms, available);
+            while (samples_.size() > 1 && ms - samples_.front().first > kWindowMs) samples_.pop_front();
+            draining_ = available - samples_.front().second > kMaxSteps;
+        }
+        bool draining() const { return draining_; }
+        void reset() {
+            samples_.clear();
+            draining_ = false;
+        }
+
+    private:
+        std::deque<std::pair<uint32_t, uint32_t>> samples_;  // (ms, steps here)
+        bool draining_ = false;
+    };
     /// After the catch-up: plays again from the step the relay will give (REJOIN).
     void catchupDone(uint32_t tick) override;
     /// The step from which this game's inputs count again (0: always, or not decided yet).
@@ -142,6 +174,10 @@ private:
     mutable std::mutex framesMutex_;
     std::vector<InputFrame> frames_;
     uint32_t ticks_ = 0;
+    std::atomic<bool> historyComplete_{false};  // 2.142: historyComplete()
+    std::atomic<bool> draining_{false};         // 2.142: draining() (backlog_, main thread)
+    Backlog backlog_;
+    uint32_t lastBatchAt_ = 0;                  // 2.142: SDL ticks of the last batch taken (main thread)
     std::vector<std::pair<uint32_t, uint32_t>> raidStates_;  // 2.65: (step, mask), in order (framesMutex_)
     std::vector<uint32_t> raidHearts_;                       // 2.72: the heart's state of each, 0 when none
     std::vector<std::pair<uint32_t, coopnet::TestSeats>> testSeats_;  // 2.80: (step, places), in order (framesMutex_)

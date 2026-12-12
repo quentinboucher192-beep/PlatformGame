@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cmath>
 #include <deque>
 #include <memory>
 #include <string>
@@ -186,6 +187,12 @@ TEST_CASE("raid test relay (2.80): one zone — the invited player's seat, away 
     const uint32_t follow = static_cast<uint32_t>(raid::bots::OrderKind::Follow) | (300u << 3) | (100u << 14);
     auto orderAt = [&](int t) { return t == 1000 ? follow : 0u; };
     std::vector<uint64_t> digests;
+    // 2.142: away (their link lost: standby frames from 720 to 960), the invited player's character waits hidden where it
+    // was, never played by their simulated player, and comes back at that very place (before: their simulated player took
+    // the seat at once, and the player came back wherever it had gone).
+    auto body = [&a]() -> const Player& { return a->run().worldOf(a->run().zoneOf(1))->playerAt(1); };
+    auto presence = [&a] { return a->run().worldOf(a->run().zoneOf(1))->member(1).presence; };
+    Vec2 left{}, waited{};
     for (int t = 0; t < steps; ++t) {
         raid::stepRelayed(*a, s.frames[static_cast<size_t>(t)], s.at(static_cast<uint32_t>(t)), orderAt(t));
         if (t == 1000) CHECK(a->lastOrder().kind == raid::bots::OrderKind::Follow);
@@ -193,9 +200,24 @@ TEST_CASE("raid test relay (2.80): one zone — the invited player's seat, away 
         if (t == 300) CHECK(a->run().invincibleSeats() == 0x1u);
         if (t == 600) CHECK(a->run().invincibleSeats() == 0x3u);  // and now invincible
         if (t == 600) CHECK(a->run().world().invincibleSeats() == 0x3u);
-        if (t == 800) CHECK(a->humanSeats() == 0u);  // away: their simulated player plays the seat
+        if (t == 720) left = body().feet();  // the step their link was lost
+        if (t == 800) {
+            CHECK(a->awaySeats() == 0x2u);  // away: still theirs, their simulated player does not play it
+            CHECK(a->humanSeats() == 0x2u);
+            CHECK(presence() == GameWorld::Presence::Standby);  // hidden, untouchable, where it was
+            waited = body().feet();
+        }
+        if (t == 959) CHECK(body().feet().x == left.x);  // it never moved while away
+        if (t == 960) {
+            CHECK(a->awaySeats() == 0u);
+            CHECK(presence() == GameWorld::Presence::Playing);
+            CHECK(std::abs(body().feet().x - left.x) < 40.0f);  // back at its place (a free spot there, one step of its inputs)
+            CHECK(std::abs(body().feet().y - left.y) < 40.0f);
+        }
         if (t % 100 == 99) digests.push_back(a->hash());
     }
+    CHECK(waited.x == left.x);
+    CHECK(waited.y == left.y);
     CHECK(a->humanSeats() == 0x2u);  // back
     for (int t = 0, d = 0; t < steps; ++t) {
         raid::stepRelayed(*b, s.frames[static_cast<size_t>(t)], s.at(static_cast<uint32_t>(t)), orderAt(t));
@@ -210,6 +232,39 @@ TEST_CASE("raid test relay (2.80): one zone — the invited player's seat, away 
     auto c2 = raid::buildZoneTest(svc.ws(), c);
     for (int t = 0; t < steps; ++t) raid::stepRelayed(*c2, alone.frames[static_cast<size_t>(t)], alone.at(static_cast<uint32_t>(t)));
     CHECK(c2->hash() != a->hash());
+}
+
+TEST_CASE("raid test relay (2.142): away 60 s — the character waits, never counted gone; the relay frees the seat, its simulated player takes it") {
+    Svc svc;
+    raid::RelayedTestConfig c;
+    c.branch = raid::Branch::builtin()->id;
+    c.zone = 1;
+    c.players = 3;
+    c.invincible = true;
+    const uint32_t away = 300;
+    // The relay's standby frames from `away` (the link lost, nobody back): it frees the seat after 60 s of steps (the
+    // 7201st step of standby, server/src/coop.ts flush), the places of the test changing at that step.
+    const uint32_t freed = away + static_cast<uint32_t>(GameWorld::kStandbyLimitTicks) + 1;
+    const int steps = static_cast<int>(freed) + 240;
+    Stream s = streamOf(steps, 120, away);
+    for (int t = static_cast<int>(away); t < steps; ++t) s.frames[static_cast<size_t>(t)][1].flags = t < static_cast<int>(freed) ? InputFrame::Standby : InputFrame::Vacant;
+    coopnet::TestSeats t0;
+    t0[0] = {0, 0, 1};
+    coopnet::TestSeats t1 = t0;
+    t1[1] = {0, 1, 0};
+    s.tables = {{0, t0}, {120, t1}, {freed, t0}};
+    auto a = raid::buildZoneTest(svc.ws(), c);
+    CHECK(a != nullptr);
+    a->run().setQuiet(true);
+    auto presence = [&a] { return a->run().worldOf(a->run().zoneOf(1))->member(1).presence; };
+    for (int t = 0; t < steps; ++t) {
+        raid::stepRelayed(*a, s.frames[static_cast<size_t>(t)], s.at(static_cast<uint32_t>(t)));
+        CHECK(presence() != GameWorld::Presence::Gone);
+        if (t == static_cast<int>(away) + 100 || t == static_cast<int>(away) + raid::TestSession::kAwaySteps - 1) CHECK(a->awaySeats() == 0x2u);
+        if (t == static_cast<int>(away) + raid::TestSession::kAwaySteps) CHECK(a->awaySeats() == 0u);  // its simulated player, before the world's 60 s
+    }
+    CHECK(a->humanSeats() == 0u);  // freed: the seat is its simulated player's again
+    CHECK(presence() == GameWorld::Presence::Playing);
 }
 
 TEST_CASE("raid test relay (2.80): the whole raid — an invited player in another group, the administrator changing group then watching: the same digest") {
