@@ -8,7 +8,7 @@ import { ApiError, Errors, json, readJsonObject, type Ctx } from "./http";
 import type { RecordRow } from "./model";
 import { levelRegistrationSql } from "./levelRegistration.mjs";
 import { parseLayout } from "./race";
-import { applyDecision } from "./records";
+import { applyDecision, type RankingChange } from "./records";
 import { HASH_RE, LEVEL_ID_RE, PLANET_ID_RE, SEMVER_RE, Validator, paging } from "./validate";
 
 export async function requireAdmin(ctx: Ctx): Promise<void> {
@@ -22,20 +22,72 @@ export async function requireAdmin(ctx: Ctx): Promise<void> {
     }
 }
 
+export const REVIEW_STATUSES = ["PENDING", "VERIFIED", "REJECTED"] as const;
+export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
+
+/** A record as the moderation lists it: its row, its player, its level's name, its replay's status and analysis. */
+export type ReviewRow = RecordRow & {
+    username: string;
+    trust_level: number;
+    /** The replay's analysis by the server (JSON text: {ok, reasons, stats}), null without a replay. */
+    analysis: string | null;
+    /** The replay's own verification status (replay_metadata), null without a replay. */
+    replay_status: string | null;
+    level_name: string | null;
+};
+
+/**
+ * The records of a verification status (shared by the operators' route and ADMINISTRATION ›
+ * Modération): oldest first (a queue), or newest first.
+ */
+export async function recordsForReview(db: D1Database, status: ReviewStatus, limit: number, offset: number, newestFirst = false): Promise<ReviewRow[]> {
+    const rows = await db
+        .prepare(
+            `SELECT r.*, p.username, p.trust_level, m.analysis, m.verification_status AS replay_status, l.name AS level_name
+             FROM records r JOIN players p ON p.id = r.player_id
+             LEFT JOIN replay_metadata m ON m.id = r.replay_id LEFT JOIN levels l ON l.id = r.level_id
+             WHERE r.verification_status = ?1 ORDER BY r.created_at ${newestFirst ? "DESC" : "ASC"} LIMIT ?2 OFFSET ?3`,
+        )
+        .bind(status, limit, offset)
+        .all<ReviewRow>();
+    return rows.results;
+}
+
+/** How many records have that verification status. */
+export async function countRecords(db: D1Database, status: ReviewStatus): Promise<number> {
+    const row = await db.prepare("SELECT COUNT(*) AS n FROM records WHERE verification_status = ?1").bind(status).first<{ n: number }>();
+    return row?.n ?? 0;
+}
+
+/**
+ * A moderator's decision on a record held PENDING (shared by the operators' route and
+ * ADMINISTRATION › Modération): the bests, ranks and trust levels follow (applyDecision).
+ */
+export async function decideRecord(
+    ctx: Ctx,
+    recordId: string,
+    decision: "VERIFIED" | "REJECTED",
+    reason: string | undefined,
+): Promise<{ record: RecordRow; ranking: RankingChange }> {
+    const r = await ctx.env.DB.prepare("SELECT * FROM records WHERE id = ?1").bind(recordId).first<RecordRow>();
+    if (!r) throw Errors.notFound("RECORD_NOT_FOUND", "Record introuvable.");
+    if (r.verification_status !== "PENDING") throw new ApiError(409, "NOT_PENDING", "Ce record n'est pas en attente.");
+    const ranking = await applyDecision(ctx, r, {
+        status: decision,
+        reason: decision === "REJECTED" ? (reason ?? "MODERATION") : null,
+        note: reason ?? "Vérifié manuellement.",
+    });
+    return { record: r, ranking };
+}
+
 /** GET /admin/records?status=PENDING */
 export async function listForReview(ctx: Ctx): Promise<Response> {
     await requireAdmin(ctx);
     const page = paging(ctx.url, 50, 200);
     const status = ctx.url.searchParams.get("status") ?? "PENDING";
-    if (!["PENDING", "VERIFIED", "REJECTED"].includes(status)) throw Errors.validation([{ field: "status", message: "statut inconnu" }]);
-    const rows = await ctx.env.DB.prepare(
-        `SELECT r.*, p.username, p.trust_level, m.analysis FROM records r JOIN players p ON p.id = r.player_id
-         LEFT JOIN replay_metadata m ON m.id = r.replay_id
-         WHERE r.verification_status = ?1 ORDER BY r.created_at LIMIT ?2 OFFSET ?3`,
-    )
-        .bind(status, page.limit, page.offset)
-        .all();
-    return json(ctx, { records: rows.results });
+    if (!(REVIEW_STATUSES as readonly string[]).includes(status)) throw Errors.validation([{ field: "status", message: "statut inconnu" }]);
+    const rows = await recordsForReview(ctx.env.DB, status as ReviewStatus, page.limit, page.offset);
+    return json(ctx, { records: rows });
 }
 
 /** POST /admin/records/{id}/review {"decision": "VERIFIED"|"REJECTED", "reason": "..."} */
@@ -46,14 +98,7 @@ export async function review(ctx: Ctx): Promise<Response> {
     const decision = v.oneOf("decision", ["VERIFIED", "REJECTED"] as const);
     const reason = v.str("reason", { max: 200, optional: true });
     v.done();
-    const r = await ctx.env.DB.prepare("SELECT * FROM records WHERE id = ?1").bind(ctx.params.recordId).first<RecordRow>();
-    if (!r) throw Errors.notFound("RECORD_NOT_FOUND", "Record introuvable.");
-    if (r.verification_status !== "PENDING") throw new ApiError(409, "NOT_PENDING", "Ce record n'est pas en attente.");
-    const ranking = await applyDecision(ctx, r, {
-        status: decision!,
-        reason: decision === "REJECTED" ? (reason ?? "MODERATION") : null,
-        note: reason ?? "Vérifié manuellement.",
-    });
+    const { record: r, ranking } = await decideRecord(ctx, ctx.params.recordId!, decision!, reason);
     await audit(ctx, r.player_id, "moderation_review", { record_id: r.id, decision });
     return json(ctx, { record_id: r.id, verification_status: decision, ranking });
 }

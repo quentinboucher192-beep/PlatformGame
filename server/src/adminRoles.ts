@@ -67,6 +67,8 @@ export const ADMIN_ACTIONS = {
     tas: ["admin_tas_published"],
     // 0305 (coopRooms.ts): an administrator seated in someone else's team room changed its level in the lobby.
     coop: ["admin_coop_level_changed"],
+    // ADMINISTRATION › Modération (moderation.ts): a reported comment restored or removed, a record held for review verified or rejected.
+    moderation: ["admin_comment_restored", "admin_comment_removed", "admin_record_verified", "admin_record_rejected"],
     // Backups (ADMINISTRATION › Sauvegardes, backups.ts): copies, downloads, imports. Never a passphrase.
     backup: [
         "backup_created",
@@ -96,9 +98,10 @@ const ALL_ADMIN_ACTIONS: readonly string[] = [
         ...ADMIN_ACTIONS.gift,
         ...ADMIN_ACTIONS.tas,
         ...ADMIN_ACTIONS.coop,
+        ...ADMIN_ACTIONS.moderation,
     ]),
 ];
-const LOG_KINDS = ["all", "role", "challenge", "refused", "backup", "campaign", "creation", "enemy", "account", "clan", "raid", "gift", "tas", "coop"] as const;
+const LOG_KINDS = ["all", "role", "challenge", "refused", "backup", "campaign", "creation", "enemy", "account", "clan", "raid", "gift", "tas", "coop", "moderation"] as const;
 
 const ID_RE = /^[A-Za-z0-9-]{8,64}$/;
 
@@ -569,7 +572,43 @@ function coopOfDetails(d: Record<string, unknown>) {
 }
 
 /**
- * GET /admin/log?kind=all|role|challenge|refused|backup|campaign|creation|enemy|account|clan|raid|gift|tas|coop&actor=<player id>&limit=&offset=
+ * What the Journal shows of a moderation decision (moderation.ts): the comment (where it was, an
+ * excerpt, its reports) or the record (level, category, time). Only the keys the server writes.
+ */
+function moderationOfDetails(d: Record<string, unknown>) {
+    const c = isObject(d.comment) ? d.comment : null;
+    const r = isObject(d.record) ? d.record : null;
+    if (!c && !r) return null;
+    const str = (o: Record<string, unknown>, k: string) => (typeof o[k] === "string" ? (o[k] as string) : null);
+    const num = (o: Record<string, unknown>, k: string) => (typeof o[k] === "number" ? (o[k] as number) : null);
+    const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, 20) : []);
+    return {
+        comment: c
+            ? {
+                  id: str(c, "id"),
+                  kind: str(c, "kind"),
+                  level_id: str(c, "level_id"),
+                  level_title: str(c, "level_title"),
+                  players: strings(c.players),
+                  excerpt: str(c, "excerpt"),
+                  report_count: num(c, "report_count"),
+                  reasons: strings(c.reasons),
+              }
+            : null,
+        record: r
+            ? {
+                  id: str(r, "id"),
+                  level_id: str(r, "level_id"),
+                  level_name: str(r, "level_name"),
+                  category: str(r, "category"),
+                  time_ms: num(r, "time_ms"),
+              }
+            : null,
+    };
+}
+
+/**
+ * GET /admin/log?kind=all|role|challenge|refused|backup|campaign|creation|enemy|account|clan|raid|gift|tas|coop|moderation&actor=<player id>&limit=&offset=
  * The administration's own actions, newest first: who (the admin's current username, or the
  * one written at the time when the account is gone), what, when. Never the IP hash.
  */
@@ -631,6 +670,8 @@ export async function listLog(ctx: Ctx): Promise<Response> {
             raid: raidOfDetails(d),
             // 0305: a team room's level changed by an administrator: {room, from, to}.
             coop: coopOfDetails(d),
+            // ADMINISTRATION › Modération: {comment, record}, one of them (the other null).
+            moderation: moderationOfDetails(d),
             // A send of ADMINISTRATION › Cadeaux, or its unopened gifts withdrawn: {send_id, rewards [{kind, id, name}], wrap, recipients, gifts, skipped?, cancelled?, names?}.
             gift: isObject(d.gift) ? d.gift : null,
             // 2.75: the level of a replay watched by an administrator, and the lock it went through.

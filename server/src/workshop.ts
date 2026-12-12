@@ -196,7 +196,7 @@ export interface Thread {
     notifyData: Record<string, unknown>;
 }
 
-interface CommentRow {
+export interface CommentRow {
     id: string;
     level_id: string;
     thread?: string;
@@ -550,7 +550,7 @@ export async function listReplies(ctx: Ctx): Promise<Response> {
 }
 
 /** A comment of any thread, with the store that holds it. */
-async function loadComment(ctx: Ctx, id: string): Promise<{ c: CommentRow; store: Store }> {
+export async function loadComment(ctx: Ctx, id: string): Promise<{ c: CommentRow; store: Store }> {
     if (!ID_RE.test(id)) throw Errors.notFound("COMMENT_NOT_FOUND", "Commentaire introuvable.");
     for (const store of [COMMUNITY_STORE, CAMPAIGN_STORE]) {
         const c = await ctx.env.DB.prepare(`SELECT * FROM ${store.comments} WHERE id = ?1`).bind(id).first<CommentRow>();
@@ -828,33 +828,68 @@ export async function reportComment(ctx: Ctx): Promise<Response> {
 }
 
 // --------------------------------------------------------------- moderation
+//
+// Shared by the operators' routes below (ADMIN_TOKEN, index.ts) and by ADMINISTRATION › Modération
+// in the game (moderation.ts, the account's admin role).
 
-/** GET /admin/comments?status=reported (admin token): comments of every thread waiting for a decision. */
-export async function adminListComments(ctx: Ctx): Promise<Response> {
-    const query = (store: Store) =>
-        ctx.env.DB.prepare(
-            `SELECT c.id, c.${store.threadCol} AS thread_key, c.author_id, c.body, c.created_at, c.report_count, c.hidden, p.username,
-                    (SELECT group_concat(reason) FROM ${store.reports} r WHERE r.comment_id = c.id) AS reasons
-             FROM ${store.comments} c JOIN players p ON p.id = c.author_id
-             WHERE c.report_count > 0 AND c.deleted_at IS NULL ORDER BY c.hidden DESC, c.report_count DESC LIMIT 100`,
-        ).all<Record<string, unknown>>();
-    const [community, campaign] = await Promise.all([query(COMMUNITY_STORE), query(CAMPAIGN_STORE)]);
-    const rows: Record<string, unknown>[] = [
-        // Community comments keep their level_id; campaign ones say their thread (level:… or run:…).
-        ...community.results.map(({ thread_key, ...r }) => ({ ...r, level_id: thread_key, thread: "community" })),
-        ...campaign.results.map(({ thread_key, ...r }) => ({ ...r, level_id: null, thread: thread_key })),
-    ];
-    rows.sort((a, b) => Number(b.hidden) - Number(a.hidden) || Number(b.report_count) - Number(a.report_count));
-    rows.splice(100);
-    return json(ctx, { comments: rows });
+/** A comment waiting for a decision: reported at least once and not deleted. */
+const REPORTED = "c.report_count > 0 AND c.deleted_at IS NULL";
+
+/** A reported comment as the moderation lists it (`thread_key`: the value of its store's thread column). */
+export interface ReportedCommentRow {
+    id: string;
+    thread_key: string;
+    parent_id: string | null;
+    author_id: string;
+    body: string;
+    created_at: string;
+    edited_at: string | null;
+    report_count: number;
+    hidden: number;
+    username: string;
+    /** The reasons of its reports, comma separated (COMMENT_REPORT_REASONS). */
+    reasons: string | null;
 }
 
-/** POST /admin/comments/{id}/moderate {action: restore|remove} (admin token), in any thread. */
-export async function adminModerateComment(ctx: Ctx): Promise<Response> {
-    const { c, store } = await loadComment(ctx, ctx.params.commentId!);
-    const v = new Validator(await readJsonObject(ctx), ["action"]);
-    const action = v.oneOf("action", ["restore", "remove"]);
-    v.done();
+/**
+ * The comments of every thread waiting for a decision, hidden first, then the most reported
+ * (100 at most), each with the store that holds it.
+ */
+export async function reportedComments(db: D1Database): Promise<{ store: Store; row: ReportedCommentRow }[]> {
+    const query = (store: Store) =>
+        db
+            .prepare(
+                `SELECT c.id, c.${store.threadCol} AS thread_key, c.parent_id, c.author_id, c.body, c.created_at, c.edited_at, c.report_count, c.hidden, p.username,
+                        (SELECT group_concat(reason) FROM ${store.reports} r WHERE r.comment_id = c.id) AS reasons
+                 FROM ${store.comments} c JOIN players p ON p.id = c.author_id
+                 WHERE ${REPORTED} ORDER BY c.hidden DESC, c.report_count DESC LIMIT 100`,
+            )
+            .all<ReportedCommentRow>();
+    const [community, campaign] = await Promise.all([query(COMMUNITY_STORE), query(CAMPAIGN_STORE)]);
+    const rows = [
+        ...community.results.map((row) => ({ store: COMMUNITY_STORE, row })),
+        ...campaign.results.map((row) => ({ store: CAMPAIGN_STORE, row })),
+    ];
+    rows.sort((a, b) => Number(b.row.hidden) - Number(a.row.hidden) || Number(b.row.report_count) - Number(a.row.report_count));
+    return rows.slice(0, 100);
+}
+
+/** How many comments wait for a decision (`reported`), and how many of them the reports hid. */
+export async function reportedCommentCounts(db: D1Database): Promise<{ reported: number; hidden: number }> {
+    const count = (s: Store) => db.prepare(`SELECT COUNT(*) AS n, COALESCE(SUM(c.hidden = 1), 0) AS h FROM ${s.comments} c WHERE ${REPORTED}`);
+    const res = await db.batch([count(COMMUNITY_STORE), count(CAMPAIGN_STORE)]);
+    let reported = 0;
+    let hidden = 0;
+    for (const r of res) {
+        const row = r.results[0] as { n: number; h: number } | undefined;
+        reported += row?.n ?? 0;
+        hidden += row?.h ?? 0;
+    }
+    return { reported, hidden };
+}
+
+/** A moderator's decision on a comment: restored (visible again, its reports cleared) or removed (as its author would). */
+export async function moderateComment(ctx: Ctx, store: Store, c: CommentRow, action: "restore" | "remove"): Promise<void> {
     if (action === "restore") {
         await ctx.env.DB.batch([
             ctx.env.DB.prepare(`UPDATE ${store.comments} SET hidden = 0, report_count = 0 WHERE id = ?1`).bind(c.id),
@@ -863,6 +898,24 @@ export async function adminModerateComment(ctx: Ctx): Promise<Response> {
     } else {
         await removeComment(ctx, store, c);
     }
+}
+
+/** GET /admin/comments?status=reported (admin token): comments of every thread waiting for a decision. */
+export async function adminListComments(ctx: Ctx): Promise<Response> {
+    const rows = (await reportedComments(ctx.env.DB)).map(({ store, row: { thread_key, ...r } }) =>
+        // Community comments keep their level_id; campaign ones say their thread (level:… or run:…).
+        store.name === "community" ? { ...r, level_id: thread_key, thread: "community" } : { ...r, level_id: null, thread: thread_key },
+    );
+    return json(ctx, { comments: rows });
+}
+
+/** POST /admin/comments/{id}/moderate {action: restore|remove} (admin token), in any thread. */
+export async function adminModerateComment(ctx: Ctx): Promise<Response> {
+    const { c, store } = await loadComment(ctx, ctx.params.commentId!);
+    const v = new Validator(await readJsonObject(ctx), ["action"]);
+    const action = v.oneOf("action", ["restore", "remove"] as const);
+    v.done();
+    await moderateComment(ctx, store, c, action!);
     await audit(ctx, null, "comment_moderated", { comment_id: c.id, action });
     return json(ctx, { action });
 }
