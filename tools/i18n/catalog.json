@@ -107331,6 +107331,12 @@
    ]
   },
   {
+   "fr": "Windows : un téléchargement coupé par le réseau avant la fin (l'installateur d'une mise à jour, par exemple) est bien signalé comme une erreur, au lieu d'être gardé comme un fichier complet.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "WinHTTP indisponible",
    "where": [
     "game/online/HttpTransportWinHttp.cpp"

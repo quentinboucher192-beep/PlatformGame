@@ -1,4 +1,7 @@
 {
+  "2.145.1": [
+    "Windows : un téléchargement coupé par le réseau avant la fin (l'installateur d'une mise à jour, par exemple) est bien signalé comme une erreur, au lieu d'être gardé comme un fichier complet."
+  ],
   "2.145.0": [
     "Coopération : le niveau s'affiche en grand en haut du salon pour toute l'équipe (aperçu, planète ou auteur, difficulté, votre record solo) ; « Choisir le niveau » ouvre une seule liste avec recherche, et le jeu retient le dernier choix.",
     "Coopération : le choix du niveau est fiable — flèches et manette fonctionnent dans le salon, les gâchettes ne changent plus le niveau, « Prêt » est remis à zéro quand le niveau change, et une partie ne démarre jamais sur un autre niveau que celui affiché.",
