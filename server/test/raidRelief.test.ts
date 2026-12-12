@@ -18,6 +18,7 @@ const iso = (minutes: number) => new Date(Date.now() + minutes * 60000).toISOStr
 const H1 = "0123456789abcdef";
 const SERRE = worldCatalog("horloger_serre")!;
 const GLACIER = worldCatalog("horloger_glacier")!;
+const FORGE = worldCatalog("horloger_forge")!;
 
 const room = (inst: string) => env.COOP_ROOMS.get(env.COOP_ROOMS.idFromName(inst));
 const inRoom = runInDurableObject as unknown as (stub: unknown, cb: (room: any) => void) => Promise<void>;
@@ -173,8 +174,8 @@ describe("titan 23 / Horloger 6: the relay of a relief replays the wiped game", 
     });
 });
 
-describe("Horloger 6: the same rules between the groups as Asterion's", () => {
-    it("a finished group spectates and never starts another world; it relieves a wiped group in its world while another clan's group plays there; a wiped player never comes back", { timeout: 120000 }, async () => {
+describe("Horloger 6 / 7: the rules between the groups", () => {
+    it("Horloger 7: a finished group goes first to a world no group has started (the order of the hours), spectates once every world is taken, then relieves a wiped group while another clan plays there; a wiped player never comes back", { timeout: 180000 }, async () => {
         const a = await clan("RELA", 16); // groups 1 (players 0..7) and 2 (8..15)
         const b = await clan("RELB", 1);
         const ev = await horlogerEvent([a, b]);
@@ -184,17 +185,44 @@ describe("Horloger 6: the same rules between the groups as Asterion's", () => {
         const glacierA = await enterWorld(ev, g2, GLACIER.id);
         const serreB = await enterWorld(ev, b.players, SERRE.id);
         expect(new Set([serreA, glacierA, serreB]).size).toBe(3);
-        // The Glacier's guardian falls: group 2 finished its world — a spectator, whatever world it asks (never a second one).
+        // The Glacier's guardian falls: group 2 finished its world. La Serre and the Glacier are started: it goes to la Forge
+        // (the first world nobody started, in the order of the hours), whatever world its player asks.
         await fall(ev, GLACIER, glacierA);
-        for (const world of [GLACIER.id, SERRE.id, "horloger_forge"]) {
+        const sent = await joinWorld(ev, g2[1]!, GLACIER.id);
+        expect(sent.status, JSON.stringify(sent.body)).toBe(200);
+        expect(sent.body.data.spectator).toBe(false);
+        expect(sent.body.data.instance.part).toBe(FORGE.id);
+        const forgeA = sent.body.data.instance.id as string;
+        expect(forgeA).not.toBe(glacierA);
+        const row = await env.DB.prepare("SELECT group_no, clan_id, relieves FROM raid_instances WHERE id = ?1").bind(forgeA).first<{ group_no: number; clan_id: string; relieves: string | null }>();
+        expect(row).toMatchObject({ group_no: 2, clan_id: a.id, relieves: null });
+        // The whole group goes (its placements, journaled); its games see it at their next look (its spectators' watch).
+        const placed = await env.DB.prepare("SELECT instance_id FROM raid_placements WHERE event_id = ?1 AND player_id = ?2").bind(ev, g2[0]!.id).first<{ instance_id: string }>();
+        expect(placed!.instance_id).toBe(forgeA);
+        const logged = await env.DB.prepare("SELECT COUNT(*) AS n FROM raid_placement_log WHERE event_id = ?1 AND to_instance = ?2 AND reason = 'monde_libre'").bind(ev, forgeA).first<{ n: number }>();
+        expect(logged!.n).toBeGreaterThanOrEqual(1);
+        const seen = await api("GET", `${V}/raids/instances/${glacierA}/watch`, { token: g2[0]!.token });
+        expect(seen.body.data.group).toMatchObject({ state: "en_jeu", instance_id: forgeA, part: FORGE.id, free_world: true, relieves_group: null });
+        // Its other player asks the Glacier (its old world) or la Serre: the Forge, where the server sent the group.
+        for (const world of [GLACIER.id, SERRE.id]) {
+            const j = await joinWorld(ev, g2[0]!, world);
+            expect(j.status, JSON.stringify(j.body)).toBe(200);
+            expect(j.body.data.spectator).toBe(false);
+            expect(j.body.data.instance.id).toBe(forgeA);
+        }
+        // Every other world started (RELB enters them): the Forge's guardian falls, no world is left to start — group 2
+        // spectates, whatever world it asks (never a second one).
+        for (const w of ["horloger_ruines", "horloger_archives", "horloger_cadran"]) await enterWorld(ev, b.players, w);
+        await fall(ev, FORGE, forgeA);
+        for (const world of [FORGE.id, SERRE.id, "horloger_ruines"]) {
             const j = await joinWorld(ev, g2[1]!, world);
             expect(j.status, JSON.stringify(j.body)).toBe(200);
             expect(j.body.data.spectator).toBe(true);
             expect(j.body.data.finished).toBe(true);
-            expect(j.body.data.instance.id).toBe(glacierA);
+            expect(j.body.data.instance.id).toBe(forgeA);
         }
         // Its relay's socket only watches (the generic rule of a finished instance).
-        const watch = await api("GET", `${V}/raids/instances/${glacierA}/watch`, { token: g2[0]!.token });
+        const watch = await api("GET", `${V}/raids/instances/${forgeA}/watch`, { token: g2[0]!.token });
         expect(watch.body.data.group.state).toBe("spectateur");
         expect(watch.body.data.final_open).toBe(false);
         // Group 1 wiped in la Serre (its games' majority), RELB still playing there: group 2 relieves it at once (the server's
@@ -216,6 +244,8 @@ describe("Horloger 6: the same rules between the groups as Asterion's", () => {
         expect(back.body.data.instance.id).toBe(reliefRow!.id);
         expect(back.body.data.instance.part).toBe(SERRE.id);
         expect(back.body.data.instance.relieves).toBe(serreA);
+        const relieved = await api("GET", `${V}/raids/instances/${forgeA}/watch`, { token: g2[0]!.token });
+        expect(relieved.body.data.group).toMatchObject({ state: "en_jeu", instance_id: reliefRow!.id, relieves_group: 1, free_world: false });
         // A wiped player only watches, for the rest of the raid, in any world.
         for (const world of [SERRE.id, "horloger_forge"]) {
             const j = await joinWorld(ev, g1[0]!, world);
@@ -226,6 +256,51 @@ describe("Horloger 6: the same rules between the groups as Asterion's", () => {
         // A second call is answered by nobody: no finished group is left (the place waits).
         const calls = await api("GET", `${V}/raids/instances/${serreA}/watch`, { token: g1[0]!.token });
         expect(calls.body.data.group.state).toBe("elimine");
+    });
+
+    it("Horloger 7: at a guardian's fall the server sends its groups itself — two groups to two worlds in the order of the hours, never twice for one fall; a wiped group's place waits while a world nobody started remains", { timeout: 180000 }, async () => {
+        const a = await clan("RELD", 24); // groups 1, 2 and 3
+        const ev = await horlogerEvent([a]);
+        const g1 = a.players.slice(0, 2);
+        const g2 = a.players.slice(8, 10);
+        const g3 = a.players.slice(16, 18);
+        const serre = await enterWorld(ev, g1, SERRE.id);
+        const glacier = await enterWorld(ev, g2, GLACIER.id);
+        const forge = await enterWorld(ev, g3, FORGE.id);
+        const { answerCallsAfterFall } = await import("../src/raidWipe");
+        const { freeWorldOf, worldMasks } = await import("../src/raidHorloger");
+        const { doneOf } = await import("../src/raidMap");
+        const current = async (group: number) =>
+            (await env.DB.prepare("SELECT id, branch, relieves FROM raid_instances WHERE event_id = ?1 AND clan_id = ?2 AND group_no = ?3 ORDER BY created_at DESC, id DESC LIMIT 1")
+                .bind(ev, a.id, group)
+                .first<{ id: string; branch: string; relieves: string | null }>())!;
+        const relieved = (wiped: string) => env.DB.prepare("SELECT group_no FROM raid_instances WHERE relieves = ?1").bind(wiped).first<{ group_no: number }>();
+        expect((await freeWorldOf(env.DB, ev, worldMasks(await doneOf(env.DB, ev))))!.id).toBe("horloger_ruines");
+        // La Serre's and the Glacier's guardians fall: group 1 to les Ruines, group 2 to les Archives (la Forge is played).
+        await fall(ev, SERRE, serre);
+        await answerCallsAfterFall(env.DB, ev, SERRE.id);
+        await fall(ev, GLACIER, glacier);
+        await answerCallsAfterFall(env.DB, ev, GLACIER.id);
+        expect((await current(1)).branch).toBe("horloger_ruines");
+        expect((await current(2)).branch).toBe("horloger_archives");
+        // Told again (another report of the fall): never a second world for the same finished instance.
+        await answerCallsAfterFall(env.DB, ev, SERRE.id);
+        expect((await current(1)).branch).toBe("horloger_ruines");
+        // Group 3 wiped in la Forge: its place waits (nobody finished).
+        for (const p of g3) await report(p, forge, { kind: "wipe", zone: 1, tick: 9000 });
+        expect(await relieved(forge)).toBeNull();
+        // Les Ruines' guardian falls: le Cadran was never started — group 1 goes there, not to the wiped group's place.
+        await fall(ev, worldCatalog("horloger_ruines")!, (await current(1)).id);
+        await answerCallsAfterFall(env.DB, ev, "horloger_ruines");
+        expect((await current(1)).branch).toBe("horloger_cadran");
+        expect(await relieved(forge)).toBeNull();
+        expect(await freeWorldOf(env.DB, ev, worldMasks(await doneOf(env.DB, ev)))).toBeNull();
+        // Les Archives' guardian falls: every world is taken — group 2 spectates, and relieves group 3 in la Forge at once.
+        await fall(ev, worldCatalog("horloger_archives")!, (await current(2)).id);
+        await answerCallsAfterFall(env.DB, ev, "horloger_archives");
+        expect((await relieved(forge))?.group_no).toBe(2);
+        expect((await current(2)).branch).toBe(FORGE.id);
+        expect((await current(2)).relieves).toBe(forge);
     });
 
     it("a relief's reports count from its own first step: before it refused, its pace measured on its own steps; one part of a guardian for the chain", { timeout: 60000 }, async () => {

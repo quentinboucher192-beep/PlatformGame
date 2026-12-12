@@ -7770,6 +7770,12 @@
    ]
   },
   {
+   "fr": "Aucun groupe n'avait encore commencé {0} : votre groupe y va, depuis son début.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Aucun groupe n'est encore entré en jeu.",
    "where": [
     "ui/screens/RaidWorldScene.cpp"
@@ -31999,6 +32005,12 @@
    "fr": "en route",
    "where": [
     "game/gameplay/entities/PlatformEntities.cpp"
+   ]
+  },
+  {
+   "fr": "EN ROUTE · {0} a fini {1}, son gardien à terre : aucun groupe n'a encore commencé {2}, il y va",
+   "where": [
+    "game/raid/RaidSimulation.cpp"
    ]
   },
   {
@@ -97109,6 +97121,12 @@
    ]
   },
   {
+   "fr": "Tous les mondes sont pris : votre groupe regarde les autres jusqu'à la chute des six gardiens, un appel à l'aide ou la fin du raid.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Tous les niveaux",
    "where": [
     "ui/screens/DownloadedReplaysUi.cpp"
@@ -100028,6 +100046,12 @@
    "fr": "Un membre parti",
    "where": [
     "editors/level_editor/LevelEditorLive.cpp"
+   ]
+  },
+  {
+   "fr": "UN MONDE LIBRE — votre groupe repart",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -105372,12 +105396,6 @@
    ]
   },
   {
-   "fr": "Votre groupe regarde les autres groupes jusqu'à la chute des six gardiens, un appel à l'aide ou la fin du raid.",
-   "where": [
-    "ui/screens/RaidGameScene.cpp"
-   ]
-  },
-  {
    "fr": "votre groupe {0} · les autres groupes {1} · parties du titan tombées {2} / 7",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -108753,6 +108771,12 @@
    "fr": "{0} a envoyé la révision {1} : « {2} »",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} a fini son monde : aucun groupe n'avait encore commencé {1}, il y va.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {

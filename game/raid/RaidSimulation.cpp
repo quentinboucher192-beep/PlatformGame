@@ -178,6 +178,16 @@ std::vector<int> RaidSimulation::playing() const {
     return out;
 }
 
+int RaidSimulation::freeWorld() const {
+    // Horloger 7 (docs/HORLOGER.md §22): a world no group has entered yet (visited_: formed or moved there; a relief takes over
+    // an instance of a world already started) whose guardian stands, the first in the order of the hours (the catalogue's,
+    // the order of branches()); the final route opened, none (everyone climbs it).
+    if (!raid_.move || heartOpen_) return -1;
+    for (int b = 0; b < partCount(); ++b)
+        if (b != heart_ && !visited_[static_cast<size_t>(b)] && !gigabossDown(b)) return b;
+    return -1;
+}
+
 int RaidSimulation::relics() const {
     // The relics of the seven branches (their secret zones' optional objectives), as raidHeart.ts RELICS.
     int n = 0;
@@ -758,14 +768,11 @@ void RaidSimulation::aggregate() {
         g.waitingSince = tick_;
         const Branch& br = *branches_[static_cast<size_t>(g.branch)];
         if (heart_ >= 0 && gigabossesDown() >= heart_) continue;  // the seventh: everyone goes to the heart at once
-        if (raid_.move)  // Horloger 6: a world finished, its group spectates as Asterion's
-            event("SPECTATEURS · " + g.name + " a fini le monde " + partName(br) + " (" + br.gigaboss +
-                      " à terre) : ses joueurs regardent les autres groupes jusqu'à la chute des six gardiens, un appel à l'aide ou la fin du raid",
-                  WorldEvent::Kind::Group);
-        else
-            event("SPECTATEURS · " + g.name + " a fini la branche " + partName(br) + " (" + br.gigaboss +
-                      " tombé) : ses joueurs regardent les autres groupes jusqu'à la chute des sept, un appel à l'aide ou la fin du raid",
-                  WorldEvent::Kind::Group);
+        // Horloger 7: told kSpectateAfter later, when it leaves for a world no group started (dispatch) or spectates (below).
+        if (raid_.move) continue;
+        event("SPECTATEURS · " + g.name + " a fini la branche " + partName(br) + " (" + br.gigaboss +
+                  " tombé) : ses joueurs regardent les autres groupes jusqu'à la chute des sept, un appel à l'aide ou la fin du raid",
+              WorldEvent::Kind::Group);
     }
     // §42: kSpectateAfter after the fall (seen by its players), the group's instance stops: they watch the others. The
     // administrator who played in it keeps their place there (home_) and watches another group meanwhile.
@@ -773,7 +780,14 @@ void RaidSimulation::aggregate() {
         Group& g = *groups_[i];
         if (!g.waiting || g.spectating || g.wiped || tick_ < g.waitingSince + kSpectateAfter) continue;
         if (heart_ >= 0 && gigabossesDown() >= heart_) continue;  // the seventh: the heart opens below
+        if (freeWorld() >= 0) continue;  // Horloger 7: a world nobody started waits for it (dispatch): never a spectator before
         g.spectating = true;
+        if (raid_.move) {  // Horloger 7: every world taken (started, being played or finished)
+            const Branch& br = *branches_[static_cast<size_t>(g.branch)];
+            event("SPECTATEURS · " + g.name + " a fini le monde " + partName(br) + " (" + br.gigaboss +
+                      " à terre) : ses joueurs regardent les autres groupes jusqu'à la chute des six gardiens, un appel à l'aide ou la fin du raid",
+                  WorldEvent::Kind::Group);
+        }
         if (seated_ && viewed_ == static_cast<int>(i)) {
             home_ = static_cast<int>(i);
             seated_ = false;
@@ -855,6 +869,25 @@ RaidSimulation::Group* RaidSimulation::longestWaiting() {
 
 void RaidSimulation::dispatch() {
     if (heartOpen_) return;
+    // Horloger 7 (docs/HORLOGER.md §22): kSpectateAfter after the fall it saw, a finished group goes to the first world no
+    // group has started yet (the order of the hours), the group that has waited the longest first (ties: the lowest id),
+    // until no such world is left; only then do the finished groups spectate (aggregate) and relieve the wiped ones below.
+    for (int to = freeWorld(); to >= 0; to = freeWorld()) {
+        Group* w = nullptr;
+        for (auto& gp : groups_) {
+            Group& g = *gp;
+            if (!g.waiting || g.wiped || g.branch == heart_ || tick_ < g.waitingSince + kSpectateAfter) continue;
+            if (!w || g.waitingSince < w->waitingSince) w = &g;
+        }
+        if (!w) break;
+        event("EN ROUTE · " + w->name + " a fini " + partName(*branches_[static_cast<size_t>(w->branch)]) +
+                  ", son gardien à terre : aucun groupe n'a encore commencé " + partName(*branches_[static_cast<size_t>(to)]) + ", il y va",
+              WorldEvent::Kind::Group);
+        moveGroup(*w, to, startZone(to));
+    }
+    // A finished group still waiting to go to a world nobody started (its players see their guardian's fall first): it never
+    // relieves before (a world waiting for its first group comes first).
+    if (freeWorld() >= 0) return;
     // A wiped group's place (in the order of the wipes): the finished group that has waited the longest relieves it in its
     // very instance (titan 23 / Horloger 6: everything there exactly as it was left). Its part fallen since: nothing to do.
     for (auto it = vacancies_.begin(); it != vacancies_.end();) {
@@ -888,7 +921,8 @@ void RaidSimulation::dispatch() {
         relieveGroup(*w, *gone);
         it = vacancies_.erase(it);
     }
-    // §41: nothing else (no branch nobody plays, no second group in a branch: always seven groups, one per branch).
+    // §41: nothing else (Asterion: no branch nobody plays, no second group in a branch: always seven groups, one per branch;
+    // the Horloger: the worlds nobody started, above).
 }
 
 uint64_t RaidSimulation::hash() const {

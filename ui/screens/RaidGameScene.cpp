@@ -2048,11 +2048,16 @@ public:
         // Raid 2: this computer's group goes to another world (its guardian fell), or to the final route (the six fell).
         if (sim_->moves() && place.second >= 0) {
             const raid::RaidSimulation::Group& g = sim_->group(place.first);
-            // Horloger 6: a group goes to another world only to relieve a wiped group (told above), or to the final route.
-            if (place.first == partSeen_.first && g.branch != partSeen_.second && partSeen_.second >= 0 && g.branch == sim_->heartIndex()) {
+            // Horloger 6: a group goes to another world to relieve a wiped group (told above), or to the final route; Horloger 7:
+            // first to a world no group had started (a group that relieved one never goes to such a world: none was left).
+            if (place.first == partSeen_.first && g.branch != partSeen_.second && partSeen_.second >= 0) {
                 const std::string where = g.session->run().branch().name;
-                notify("LA ROUTE FINALE EST OUVERTE", g.name + " rejoint " + where + ", dans sa propre instance.", kGold, raidmenu::Section::Group,
-                       "sounds/portal.wav");
+                if (g.branch == sim_->heartIndex())
+                    notify("LA ROUTE FINALE EST OUVERTE", g.name + " rejoint " + where + ", dans sa propre instance.", kGold, raidmenu::Section::Group,
+                           "sounds/portal.wav");
+                else if (g.relieves == 0)
+                    notify("UN MONDE LIBRE — votre groupe repart", g.name + " a fini son monde : aucun groupe n'avait encore commencé " + where + ", il y va.",
+                           kGold, raidmenu::Section::Group, "sounds/portal.wav");
             }
             partSeen_ = {place.first, g.branch};
         }
@@ -2860,11 +2865,9 @@ public:
     void enterFinished() {
         finished_ = true;
         if (ownInstance_.empty()) ownInstance_ = entry_.instanceId;
-        if (branch_ && branch_->horloger())  // Horloger 6: a world finished, its group spectates as Asterion's
-            notify("MONDE TERMINÉ — vous devenez spectateurs",
-                   "Votre groupe regarde les autres groupes jusqu'à la chute des six gardiens, un appel à l'aide ou la fin du raid.", kGreen,
-                   raidmenu::Section::Group, "sounds/checkpoint.wav");
-        else
+        // Horloger 7: a world finished, its group goes first to a world no group has started yet; the server says which, or
+        // that every world is taken (spectators): told with its answer (serverGroup), fetched at once.
+        if (!(branch_ && branch_->horloger()))
             notify("BRANCHE TERMINÉE — vous devenez spectateurs",
                    "Votre groupe regarde les autres groupes jusqu'à la chute des sept Gigaboss, un appel à l'aide ou la fin du raid.", kGreen,
                    raidmenu::Section::Group, "sounds/checkpoint.wav");
@@ -2967,12 +2970,23 @@ public:
         const std::string cur = g.is_object() ? jstr(g, "instance_id") : std::string();
         if (g.is_object() && jstr(g, "state") == "en_jeu" && !cur.empty() && cur != ownInstance_) {
             const int relieves = jget<int>(g, "relieves_group", 0);
-            notify("APPEL À L'AIDE — votre groupe repart",
-                   relieves > 0 ? "Il remplace le Groupe " + std::to_string(relieves) + ", éliminé : " + jstr(g, "branch_name") +
-                                      ". Tout y reste comme il l'a laissé ; vous arrivez à son dernier point de passage."
-                                : "Il reprend le jeu : " + jstr(g, "branch_name") + ".",
-                   kGold, raidmenu::Section::Group, "sounds/portal.wav");
+            if (relieves <= 0 && jget<bool>(g, "free_world", false))  // Horloger 7: a world no group had started
+                notify("UN MONDE LIBRE — votre groupe repart",
+                       "Aucun groupe n'avait encore commencé " + jstr(g, "branch_name") + " : votre groupe y va, depuis son début.", kGold,
+                       raidmenu::Section::Group, "sounds/portal.wav");
+            else
+                notify("APPEL À L'AIDE — votre groupe repart",
+                       relieves > 0 ? "Il remplace le Groupe " + std::to_string(relieves) + ", éliminé : " + jstr(g, "branch_name") +
+                                          ". Tout y reste comme il l'a laissé ; vous arrivez à son dernier point de passage."
+                                    : "Il reprend le jeu : " + jstr(g, "branch_name") + ".",
+                       kGold, raidmenu::Section::Group, "sounds/portal.wav");
             rejoin(jstr(g, "part"));
+        } else if (g.is_object() && jstr(g, "state") == "spectateur" && !finishedTold_ && branch_ && branch_->horloger() &&
+                   !jget<bool>(d, "final_open", false)) {
+            finishedTold_ = true;  // Horloger 7: every world taken (started, being played or finished); the final route open: below
+            notify("MONDE TERMINÉ — vous devenez spectateurs",
+                   "Tous les mondes sont pris : votre groupe regarde les autres jusqu'à la chute des six gardiens, un appel à l'aide ou la fin du raid.",
+                   kGreen, raidmenu::Section::Group, "sounds/checkpoint.wav");
         } else if (jget<bool>(d, "heart_open", false)) {
             notify("LE CŒUR D'ASTERION EST OUVERT", "Les sept Gigaboss sont tombés : votre groupe y va, dans sa propre instance.", kGold,
                    raidmenu::Section::Titan, "sounds/portal.wav");
@@ -5521,6 +5535,7 @@ public:
     std::string ownInstance_;    // 2.75: the instance of this player's group (its spectators' list)
     std::string ownBranch_;      // §42: this player's group's branch (the spectator may watch another one)
     bool finished_ = false;      // §42: this player's group finished its branch before the seven: spectators
+    bool finishedTold_ = false;  // Horloger 7: « vous devenez spectateurs » told (the server's word: no world left to start)
     float finishedAt_ = -1.0f;   // §42: when its validated fall was seen (clock_); the spectator mode kSpectateAfter later
     bool autoWatch_ = false;     // §42: follow the first player of the other groups as soon as they are known
     bool leaving_ = false;       // §42: its group plays again (a call for help, the Cœur): joining its instance

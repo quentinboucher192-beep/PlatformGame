@@ -20074,6 +20074,11 @@
     "« Simuler un raid complet » : les mondes des groupes sont préparés en arrière-plan derrière la carte d'attente.": "\"Simulate a full raid\": the groups' worlds are prepared in the background behind the waiting card.",
     "Sauvegardes, succès, collection et réponses gardées de Cosmic Online sont écrits en arrière-plan ; ADMINISTRATION indique les fichiers en attente d'écriture.": "Saves, achievements, the collection and kept Cosmic Online answers are written in the background; ADMINISTRATION shows the files waiting to be written.",
     "Collection : les durées des musiques et « Enregistrer en image (PNG) » ne figent plus l'écran ; les musiques se chargent en arrière-plan.": "Collection: music lengths and \"Save as image (PNG)\" no longer freeze the screen; music loads in the background.",
-    "Rapports de performance : la mémoire est détaillée (images, surfaces de dessin, pixels en attente, tas, réponses en ligne, raid simulé, reste non détaillé, écran) et chaque partie du rendu est nommée.": "Performance reports: memory is broken down (images, render targets, pending pixels, heap, online answers, simulated raid, unaccounted remainder, screen) and each part of rendering is named."
+    "Rapports de performance : la mémoire est détaillée (images, surfaces de dessin, pixels en attente, tas, réponses en ligne, raid simulé, reste non détaillé, écran) et chaque partie du rendu est nommée.": "Performance reports: memory is broken down (images, render targets, pending pixels, heap, online answers, simulated raid, unaccounted remainder, screen) and each part of rendering is named.",
+    "Aucun groupe n'avait encore commencé {0} : votre groupe y va, depuis son début.": "No group had started {0} yet: your group goes there, from its start.",
+    "EN ROUTE · {0} a fini {1}, son gardien à terre : aucun groupe n'a encore commencé {2}, il y va": "ON THE WAY · {0} finished {1}, its guardian down: no group has started {2} yet, it goes there",
+    "Tous les mondes sont pris : votre groupe regarde les autres jusqu'à la chute des six gardiens, un appel à l'aide ou la fin du raid.": "Every world is taken: your group watches the others until the six guardians fall, a call for help or the end of the raid.",
+    "UN MONDE LIBRE — votre groupe repart": "A FREE WORLD — your group sets off again",
+    "{0} a fini son monde : aucun groupe n'avait encore commencé {1}, il y va.": "{0} finished its world: no group had started {1} yet, it goes there."
   }
 }

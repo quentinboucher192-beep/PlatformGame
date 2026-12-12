@@ -26,8 +26,10 @@
 //   storage: nothing comes from a game) and goes on from it (`prelude`): the objectives, the boss's health and phase, the
 //   checkpoints, the monsters dead or alive, the mechanisms. Each wiped instance is its own call (wiped groups served in
 //   the order of their wipes; a wiped relief is called in turn, never the instance it relieved). The same rules in the
-//   Horloger: a group whose world's guardian fell spectates; it relieves a wiped group even while other groups play in
-//   that world; nobody finished: the place waits. A wiped group never comes back.
+//   Horloger: a finished group relieves a wiped one even while other groups play in that world; nobody finished: the place waits. A
+//   wiped group never comes back. Horloger 7: a group whose world's guardian fell goes first, whole, to a world no group
+//   of the event has started yet (raidHorloger.ts sendToFreeWorld: the first in the order of the hours, at its guardian's
+//   fall or at its next join); it spectates (and answers the calls) only once every world is taken.
 
 import { requireAuth } from "./auth";
 import { ask } from "./coop";
@@ -49,7 +51,7 @@ import {
     type Catalog,
 } from "./raidMap";
 import { heartOpenIn } from "./raidHeart";
-import { finalOpenIn, worldFinished, worldMasks } from "./raidHorloger";
+import { finalOpenIn, sendToFreeWorld, sentByServer, worldFinished, worldMasks } from "./raidHorloger";
 import { isFinal, isHorlogerBranch } from "./raidHorlogerCatalog";
 import { raidState } from "./raids";
 import { requireEntry } from "./raidWorld";
@@ -289,10 +291,18 @@ export async function answerCalls(db: D1Database, eventId: string, clanId: strin
     const done = await doneOf(db, eventId);
     if (heartOpenIn(done)) return 0;
     const rows = (await clanInstancesOf(db, eventId, clanId)) as unknown as WipeInstanceRow[];
+    const now = nowIso();
+    let free = await finishedGroups(db, eventId, rows, done);
+    // Horloger 7 (docs/HORLOGER.md §22): a group that finished its world goes first to a world no group has started yet (the
+    // earliest finished first, each to the first such world in the order of the hours); only the groups left once every
+    // world is taken spectate, and answer the calls below.
+    if (free.some((i) => isHorlogerBranch(i.branch))) {
+        const left: WipeInstanceRow[] = [];
+        for (const g of free) if (!isHorlogerBranch(g.branch) || !(await sendToFreeWorld(db, eventId, g as never, null, now))) left.push(g);
+        free = left;
+    }
     const calls = await callsOf(db, eventId, rows, done);
     if (!calls.length) return 0;
-    const free = await finishedGroups(db, eventId, rows, done);
-    const now = nowIso();
     let n = 0;
     for (const call of calls) {
         // The earliest finished group that can go (the Horloger: a group already with an instance in that world cannot have a
@@ -311,10 +321,14 @@ export async function answerCalls(db: D1Database, eventId: string, clanId: strin
 
 /**
  * §42: answerCalls for every clan with a group in `branch` (its Gigaboss just validated: each clan's group there finished).
- * Horloger 6: also when a world's guardian falls (raidZones.ts « world_boss »).
+ * Horloger 6: also when a world's guardian falls (raidZones.ts « world_boss »); Horloger 7: its groups first sent to the
+ * worlds no group has started yet, the clans in the order they entered that world (then their id: always the same order).
  */
 export async function answerCallsAfterFall(db: D1Database, eventId: string, branch: string): Promise<void> {
-    const clans = await db.prepare("SELECT DISTINCT clan_id FROM raid_instances WHERE event_id = ?1 AND branch = ?2").bind(eventId, branch).all<{ clan_id: string }>();
+    const clans = await db
+        .prepare("SELECT clan_id FROM raid_instances WHERE event_id = ?1 AND branch = ?2 GROUP BY clan_id ORDER BY MIN(created_at), clan_id")
+        .bind(eventId, branch)
+        .all<{ clan_id: string }>();
     for (const c of clans.results) await answerCalls(db, eventId, c.clan_id);
 }
 
@@ -438,6 +452,8 @@ export async function watchTargets(ctx: Ctx): Promise<Response> {
                   branch_name: nameOf(cur?.branch ?? inst.branch),
                   start_zone: cur?.start_zone ?? 0,
                   relieves_group: cur?.relieves ? (rows.find((i) => i.id === cur.relieves)?.group_no ?? null) : null,
+                  // Horloger 7: the server sent it to a world no group had started (it had finished another one).
+                  free_world: !!cur && !cur.relieves && isHorlogerBranch(cur.branch) && !isFinal(cur.branch) && sentByServer(rows as never, cur as never, worldMasks(done)),
               }
             : null,
         calls: calls.map((c) => ({ group: c.group, part: partOf(c.branch), branch_name: nameOf(c.branch), zone: c.zone, zone_name: zoneName(c.branch, c.zone), since: c.since })),
