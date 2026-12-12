@@ -69,6 +69,18 @@ La campagne et les records restent ainsi identiques pour tous les joueurs.
   bas), **répartir** à intervalles égaux (horizontalement, verticalement), **grouper /
   dégrouper** (un clic sur un objet groupé sélectionne tout le groupe, Alt+clic l'objet
   seul), supprimer, dupliquer.
+* **Bibliothèque : dossiers** – dans la BIBLIOTHÈQUE (colonne de droite), les longues catégories rangent leurs
+  éléments en **dossiers** : *Jeu* par sorte d'objet (Gameplay, Interactifs, Lumières & effets), *Ennemis* par
+  famille (Créature terrestre, Robot, Créature volante…, puis Boss), *Décors* par monde (Sylvanox, Pyralis,
+  Glacior, Les Confins, L'Horloger, Asterion), *Favoris* par catégorie ; les autres catégories, courtes, restent
+  à plat. Chaque dossier a son en-tête (▸ fermé, ▾ ouvert, son nom, son nombre d'éléments), qui l'ouvre ou le
+  ferme d'un clic, avec Entrée ou A à la manette (il se rejoint au clavier et à la manette comme les lignes) ;
+  dedans, les éléments sont dans l'ordre alphabétique. Une recherche montre ouverts tous les dossiers qui ont un
+  résultat (elle ne cache jamais rien), un dossier vide n'est pas affiché, un élément choisi ailleurs ouvre son
+  dossier. L'état des dossiers est gardé d'une session à l'autre, liste par liste, dans `editor/folders.json`
+  (à côté des favoris, `editor/favorites.json`) ; un fichier illisible ou faux les rouvre tous. Les mêmes
+  dossiers rangent la liste de l'éditeur d'ennemis et celle d'ADMINISTRATION › Ennemis (code :
+  `ui/widgets/FolderList.*`, test : `tests/test_folder_list.cpp`).
 * **Horlogerie (simulation 23)** – la catégorie de la bibliothèque (la huitième des neuf : Plateformes,
   Terrain, Pièges, Jeu, Zones, Ennemis, Décors, Horlogerie, Favoris) range les dix-huit mécanismes de
   l'Échappement (engrenage, balancier, échappement, remontoir, champ temporel, liane éclair, bourgeon,
@@ -177,7 +189,8 @@ Le format des fichiers d'une entité (`enemy.json`, `animation.json`, sa planche
 `.cenemy` des entités créées par un admin : [ENEMY_FORMAT.md](ENEMY_FORMAT.md). Une entité créée en ligne
 est en lecture seule ici, comme une native (*Dupliquer pour modifier*).
 
-* **Liste** des ennemis (officiels, utilisateur, importés) avec Nouveau, Dupliquer,
+* **Liste** des ennemis (officiels, utilisateur, importés), rangée en dossiers par famille puis *Boss*
+  (comme la bibliothèque de l'éditeur de niveaux : *Bibliothèque : dossiers* ci-dessus), avec Nouveau, Dupliquer,
   Supprimer (créations utilisateur uniquement, avec confirmation).
 * **Aperçu animé** : choix de l'animation, lecture / pause, rejouer ; option
   « Afficher hitbox et portées » (détection, attaque, abandon de poursuite).

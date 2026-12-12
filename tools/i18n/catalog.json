@@ -5836,6 +5836,7 @@
    "where": [
     "data/raids/asterion.json",
     "game/content/AssetCatalog.cpp",
+    "game/levels/DecorAtlas.cpp",
     "game/online/Gifts.cpp",
     "game/online/Raids.cpp",
     "game/online/Raids.h",
@@ -8308,6 +8309,12 @@
    "fr": "Aucun rapport de ce type.",
    "where": [
     "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun rapport de lenteur ni de blocage. Les rapports de plantage restent toujours actifs.",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
    ]
   },
   {
@@ -11494,7 +11501,8 @@
     "ui/online/RaidHud.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/NotificationsScene.cpp",
-    "ui/screens/StatisticsScene.cpp"
+    "ui/screens/StatisticsScene.cpp",
+    "ui/widgets/FolderList.cpp"
    ]
   },
   {
@@ -11922,12 +11930,6 @@
    "fr": "bouton supplémentaire",
    "where": [
     "engine/input/InputTypes.cpp"
-   ]
-  },
-  {
-   "fr": "boutons",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -17763,12 +17765,6 @@
   },
   {
    "fr": "Choisit encore…",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
-   ]
-  },
-  {
-   "fr": "Choisit encore… (s'amuse avec Nova)",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
    ]
@@ -39542,7 +39538,8 @@
    "fr": "Glacior",
    "where": [
     "data/music/tracks.json",
-    "data/planets/glacior.json"
+    "data/planets/glacior.json",
+    "game/levels/DecorAtlas.cpp"
    ]
   },
   {
@@ -46853,6 +46850,7 @@
     "data/raids/horloger_body.json",
     "data/raids/horloger_sheets.json",
     "game/content/AssetCatalog.cpp",
+    "game/levels/DecorAtlas.cpp",
     "game/online/Raids.cpp",
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -56249,7 +56247,8 @@
     "data/levels/confins_05.json",
     "data/levels/confins_06.json",
     "data/music/tracks.json",
-    "data/planets/confins.json"
+    "data/planets/confins.json",
+    "game/levels/DecorAtlas.cpp"
    ]
   },
   {
@@ -59837,12 +59836,6 @@
    "fr": "Marcher",
    "where": [
     "game/tutorial/Tutorial.cpp"
-   ]
-  },
-  {
-   "fr": "marcher",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -65837,6 +65830,12 @@
    ]
   },
   {
+   "fr": "Nouveau réglage « Surveillance des performances » (Paramètres › Graphismes), désactivé par défaut : il active les rapports de lenteur et de blocage. Les rapports de plantage restent toujours actifs.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Nouveau « Classement mondial » (fiche d'un événement mondial) : la progression mondiale (objectifs, zones, gigaboss vaincus), le classement de tous les clans, des groupes et des joueurs dans chaque catégorie (contribution, dégâts, dégâts évités, soutien, objectifs, temps, sauvetages, progression), et la page de votre clan. Ce qui attend encore la majorité de son instance est affiché à part, « en attente de validation », et ne compte jamais comme final.",
    "where": [
     "data/news/changelog.json"
@@ -67943,12 +67942,6 @@
    "fr": "Ou bien",
    "where": [
     "ui/screens/DeviceLostUi.cpp"
-   ]
-  },
-  {
-   "fr": "ou clic sur Nova : jouer avec lui",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -70253,6 +70246,12 @@
    ]
   },
   {
+   "fr": "Pas encore téléchargées",
+   "where": [
+    "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
    "fr": "Pas encore vaincu.",
    "where": [
     "ui/screens/CollectionScene.cpp"
@@ -71677,6 +71676,12 @@
    "fr": "Performance non envoyée",
    "where": [
     "game/online/OnlineService.cpp"
+   ]
+  },
+  {
+   "fr": "Performances : la mesure de la mémoire se fait sur un fil à part, plus jamais sur celui du jeu (fini l'à-coup toutes les 5 secondes sur un PC à court de mémoire).",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -77500,7 +77505,8 @@
    "fr": "Pyralis",
    "where": [
     "data/music/tracks.json",
-    "data/planets/pyralis.json"
+    "data/planets/pyralis.json",
+    "game/levels/DecorAtlas.cpp"
    ]
   },
   {
@@ -79602,6 +79608,12 @@
    "fr": "Rapports : « Copier le rapport » (presse-papiers) et « Exporter » (un .zip avec le rapport, sa version lisible et son minidump), au clavier, à la manette et à la souris ; rien de secret n'y figure (jetons, mots de passe, adresses retirés).",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Rapports de lenteur et de blocage enregistrés sur cet ordinateur. Les rapports de plantage restent toujours actifs.",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
    ]
   },
   {
@@ -87046,6 +87058,18 @@
    ]
   },
   {
+   "fr": "Salon coop : on ne déplace plus son Nova pendant l'attente ; les touches, la manette et la souris ne servent plus qu'aux boutons du salon. « Prêt » fait toujours tourner Nova avec des étincelles.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Salon coop : un écran figé quelques secondes (une image très longue, la fenêtre déplacée) ne perd plus sa place ; le jeu garde la connexion au relais pendant l'attente (fini « La connexion au relais est perdue »).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Salon en équipe",
    "where": [
     "game/online/OnlineService.cpp"
@@ -87617,12 +87641,6 @@
    ]
   },
   {
-   "fr": "sauter",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
-   ]
-  },
-  {
    "fr": "Sauter 1 000 fois.",
    "where": [
     "data/achievements/achievements.json"
@@ -88105,12 +88123,6 @@
     "data/enemies/astrarque.json",
     "data/enemies/echo_forge_core.json",
     "data/enemies/forge_core.json"
-   ]
-  },
-  {
-   "fr": "se baisser",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -93166,12 +93178,6 @@
    ]
   },
   {
-   "fr": "sur Nova : jouer avec lui",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
-   ]
-  },
-  {
    "fr": "sur place",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -93315,6 +93321,12 @@
    ]
   },
   {
+   "fr": "Surveillance des performances",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
    "fr": "Survivant",
    "where": [
     "data/achievements/achievements.json"
@@ -93438,7 +93450,8 @@
    "fr": "Sylvanox",
    "where": [
     "data/music/tracks.json",
-    "data/planets/sylvanox.json"
+    "data/planets/sylvanox.json",
+    "game/levels/DecorAtlas.cpp"
    ]
   },
   {
@@ -97609,12 +97622,6 @@
    "fr": "Tourne en sens inverse de cette roue, au rapport de leurs dents",
    "where": [
     "game/levels/ObjectTypes.cpp"
-   ]
-  },
-  {
-   "fr": "tourner",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -104052,7 +104059,8 @@
     "ui/screens/ReplayCompareSetupScene.cpp",
     "ui/screens/RoomSpectateScene.cpp",
     "ui/screens/SpectateScene.cpp",
-    "ui/studio/StudioDoc.cpp"
+    "ui/studio/StudioDoc.cpp",
+    "ui/widgets/FolderList.cpp"
    ]
   },
   {
@@ -108603,6 +108611,7 @@
   {
    "fr": "{0} / {1} Mo",
    "where": [
+    "engine/core/Application.cpp",
     "ui/screens/NotificationsScene.cpp"
    ]
   },
@@ -118890,12 +118899,6 @@
    "fr": "◆ Relique",
    "where": [
     "ui/widgets/HeartSheetView.cpp"
-   ]
-  },
-  {
-   "fr": "◆ TU CONTRÔLES NOVA",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {

@@ -16,6 +16,7 @@
 #include "game/online/OnlineSession.h"
 #include "ui/screens/AdminEnemiesParts.h"
 #include "ui/screens/Navigation.h"
+#include "ui/widgets/FolderList.h"
 
 namespace cosmic {
 
@@ -36,6 +37,11 @@ std::string stamp(const std::string& iso) {
     std::snprintf(b, sizeof b, "%02d/%02d/%04d · %02d:%02d", m.tm_mday, m.tm_mon + 1, m.tm_year + 1900, m.tm_hour, m.tm_min);
     return b;
 }
+
+/// The list's folders (ui/widgets/FolderList.h): its id in the folders' file, and the folder of an entity this game
+/// does not have yet (made online, still downloading), after the others.
+const char* const kFolderList = "admin.enemies";
+const char* const kNotDownloaded = "Pas encore téléchargées";
 
 std::string who(const Json& by) { return by.is_object() ? jstr(by, "username", "un compte supprimé") : std::string("un admin"); }
 
@@ -127,6 +133,11 @@ std::vector<std::string> AdminEnemies::listed() const {
             if (jfield(e, "created", Json()).is_object()) made.insert(jstr(e, "enemy_id"));
     for (const std::string& id : made) out.push_back(id);
     return out;
+}
+
+std::string AdminEnemies::folderOf(const std::string& id) const {
+    const EnemyDefinition* d = g_.content.enemy(id);
+    return d ? folders::enemyFolder(*d) : std::string(kNotDownloaded);
 }
 
 bool AdminEnemies::taken(const std::string& id) const {
@@ -388,18 +399,52 @@ void AdminEnemies::drawList(const Rect& r) {
         ui.label("Aucune entité dans ce jeu.", {r.center().x, r.y + ui.s(40)}, 18, ui.theme().textDim, Align::Center, FontFace::Body, VAlign::Middle);
         return;
     }
-    const float rowH = ui.s(76), gap = ui.s(6);
-    ui.beginScroll("list", r, static_cast<float>(ids.size()) * (rowH + gap));
+    // Filed in folders by category (ui/widgets/FolderList.h): each family, « Boss », those not downloaded yet; alphabetical
+    // inside each (the names as shown). An entity selected from elsewhere (ADMINISTRATION › Assets) opens its folder.
+    auto isCreated = [&](const std::string& id, const Json* srv) {
+        return g_.content.isCreatedEnemy(id) || (srv && jfield(*srv, "created", Json()).is_object());
+    };
+    if (selected_ != revealed_) {
+        revealed_ = selected_;
+        if (!selected_.empty()) folders::setOpen(kFolderList, folderOf(selected_), true);
+    }
+    std::vector<folders::Entry> entries;
+    entries.reserve(ids.size());
+    for (size_t i = 0; i < ids.size(); ++i) {
+        const EnemyDefinition* d = g_.content.enemy(ids[i]);
+        const Json* srv = serverRow(ids[i]);
+        const std::string name = d ? d->name : srv ? jstr(*srv, "name", ids[i]) : ids[i];
+        entries.push_back({folderOf(ids[i]), isCreated(ids[i], srv) ? name : i18n::tr(name), static_cast<int>(i)});
+    }
+    static const std::vector<std::string> order = [] {
+        std::vector<std::string> o = folders::enemyFolderOrder();
+        o.push_back(kNotDownloaded);
+        return o;
+    }();
+    const std::vector<folders::Row> rows = folders::arrange(entries, order, [](const std::string& f) { return folders::isOpen(kFolderList, f); }, false);
+    const float rowH = ui.s(76), headH = ui.s(40), gap = ui.s(6);
+    ui.beginScroll("list", r, folders::contentHeight(rows, headH, rowH, gap));
     float yy = r.y - ui.scrollOffset();
     const float w = r.w - ui.s(16);
     const float editW = ui.text().measure("Modifier", FontFace::Bold, ui.s(16)).x + ui.s(36);
     const float histW = ui.text().measure("Historique", FontFace::Bold, ui.s(16)).x + ui.s(36);
-    for (const std::string& id : ids) {
+    for (const folders::Row& fr : rows) {
+        if (fr.header) {
+            // The folder's header: a stop like the rows (off screen too), opened or closed by a click, Entrée or A.
+            const Rect hr{r.x, yy, w, headH};
+            yy += headH + gap;
+            folders::HeaderOptions ho;
+            ho.visible = !(hr.bottom() < r.y || hr.y > r.bottom());
+            ho.size = 17;
+            if (folders::header(ui, "fold" + fr.folder, hr, fr.folder, fr.count, fr.open, ho)) folders::setOpen(kFolderList, fr.folder, !fr.open);
+            continue;
+        }
+        const std::string& id = ids[static_cast<size_t>(fr.index)];
         Rect row{r.x, yy, w, rowH};
         yy += rowH + gap;
         const EnemyDefinition* d = g_.content.enemy(id);
         const Json* srv = serverRow(id);
-        const bool created = g_.content.isCreatedEnemy(id) || (srv && jfield(*srv, "created", Json()).is_object());
+        const bool created = isCreated(id, srv);
         const bool sel = id == selected_;
         // Off screen: only its stops are registered (keyboard / gamepad reach every row).
         float bh = ui.s(40), by = row.center().y - bh * 0.5f;

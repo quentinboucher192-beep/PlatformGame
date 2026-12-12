@@ -72,6 +72,18 @@ const std::vector<std::string>& DecorAtlas::builtinAtlases() {
     return a;
 }
 
+std::string DecorAtlas::worldOf(const std::string& atlasJson) {
+    const size_t slash = atlasJson.find_last_of("/\\");
+    std::string stem = slash == std::string::npos ? atlasJson : atlasJson.substr(slash + 1);
+    if (const size_t dot = stem.rfind('.'); dot != std::string::npos) stem.erase(dot);
+    if (const std::string tail = "_decor"; stem.size() > tail.size() && stem.compare(stem.size() - tail.size(), tail.size(), tail) == 0)
+        stem.erase(stem.size() - tail.size());
+    static const std::map<std::string, std::string> names = {{"sylvanox", "Sylvanox"},     {"pyralis", "Pyralis"},       {"glacior", "Glacior"},
+                                                             {"confins", "Les Confins"}, {"horloger", "L'Horloger"}, {"asterion", "Asterion"}};
+    auto it = names.find(stem);
+    return it != names.end() ? it->second : stem;
+}
+
 DecorAtlas& DecorAtlas::shared(ResourceManager& res) {
     // Global, shared by every world (those of the machine's search load their levels on several
     // threads, each in its own arena): on the normal heap, loaded once under a lock.

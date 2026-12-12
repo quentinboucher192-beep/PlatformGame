@@ -638,3 +638,9 @@ desktop={0}x{1} scale={2} window_px={3}x{4}
 {0}+{1}+{2} pin={3} fonts={4}
 HeapSummary
 fin de la session
+# Les mondes des atlas de décor (DecorAtlas::worldOf : leurs identifiants, jamais montrés) ; la ligne « Mémoire » du journal (Application.cpp)
+glacior
+pyralis
+confins
+non mesuré
+textures {0} Mo (+ textes {1}, cibles {2}, terrain {3}), pixels décodés {4} Mo, sons {5} Mo

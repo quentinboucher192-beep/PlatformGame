@@ -7,7 +7,10 @@
 Les entités natives (ennemis et boss livrés avec le jeu, `data/enemies`) sont en lecture seule
 dans l'éditeur d'ennemis du joueur (EN LIGNE › ATELIER). Un compte admin les modifie dans
 ADMINISTRATION › **Ennemis** et publie une **révision** de leur définition, sans mise à jour du
-jeu.
+jeu. La liste de l'onglet est rangée en **dossiers** par catégorie (chaque famille, *Boss*, *Pas encore
+téléchargées* pour une entité créée en ligne que ce jeu n'a pas encore), dans l'ordre alphabétique à
+l'intérieur ; chaque dossier s'ouvre ou se ferme par son en-tête (clic, Entrée, A), son état gardé d'une
+session à l'autre ([../EDITORS.md](../EDITORS.md), *Bibliothèque : dossiers*).
 
 Code : `server/src/enemyRevisions.ts` (routes), `server/migrations/0088_enemy_revisions.sql`,
 `server/src/enemyCatalog.json` (copie des entités natives, `node scripts/enemies-catalog.mjs`),
