@@ -9,7 +9,7 @@
 
 import { env, SELF, abortAllDurableObjects, runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
-import { FLAG_STANDBY, FLAG_VACANT, HISTORY_CHUNK, MAX_RAID_PLAYERS, Msg, decodeHistory, emptyFrame, encodeHistory, readFrames, type Frame } from "../src/coop";
+import { FEATURE_RESUME, FLAG_STANDBY, FLAG_VACANT, HISTORY_CHUNK, MAX_RAID_PLAYERS, Msg, decodeHistory, emptyFrame, encodeHistory, readFrames, type Frame } from "../src/coop";
 import { api, freshIp, registerPlayer, seedAll, type TestPlayer } from "./helpers";
 import { raidGroups } from "./raidGroups";
 
@@ -383,6 +383,51 @@ describe("raids phase 7: the relay of an instance under real conditions", () => 
         expect(again.of(Msg.End)).toHaveLength(0);
         games[1]!.ws.close();
         again.ws.close();
+    });
+
+    it("2.144: a link lost comes back with the world it kept: RESUME, only the steps from its own, then its return", async () => {
+        const players = await clanOf("KEPT", 3);
+        const inst = await instanceFor(players);
+        const games = await Promise.all(players.map((p) => connect(p, inst)));
+        const delay = await startAll(games);
+        expect(games[2]!.of(Msg.Welcome)[0]![3]! & FEATURE_RESUME).toBeTruthy();
+        await play(games, delay, 120);
+        await until(() => games[2]!.frames().length >= 120);
+        const go = games[2]!.of(Msg.Go)[0]!;
+        let at = 11;
+        for (let k = 0; k < 2; ++k) at += 1 + go[at]!;
+        const attempt = new TextDecoder().decode(go.subarray(at + 1, at + 1 + go[at]!));
+        const kept = games[2]!.frames().length; // the step its world reached
+        games[2]!.ws.close();
+        await until(async () => (await status(inst)).seats[games[2]!.seat()].absent === true);
+        await play(games.slice(0, 2), 120, 240);
+        await until(() => games[0]!.frames().length >= 240);
+        const resume = (from: number, att: string) => {
+            const name = new TextEncoder().encode("Test");
+            const a = new TextEncoder().encode(att);
+            return Uint8Array.from([Msg.Hello, 1, 255, name.length, ...name, 0, 3, ...u32(from), ...u32(from + delay), a.length, ...a]);
+        };
+        // Another attempt: refused (END « no resume »), never the history instead.
+        const wrong = await connect(players[2]!, inst);
+        wrong.send(resume(kept, "00000000-0000-4000-8000-000000000000"));
+        await until(() => wrong.of(Msg.End).length === 1);
+        expect(wrong.of(Msg.End)[0]![1]).toBe(8);
+        expect(wrong.of(Msg.Frames)).toHaveLength(0);
+        // Its own: RESUME (a raid's: the gap played, then REJOIN), GO, the frames from its step only.
+        const back = await connect(players[2]!, inst);
+        back.send(resume(kept, attempt));
+        await until(() => back.of(Msg.Resume).length === 1 && back.frames().length >= 240);
+        const r = back.of(Msg.Resume)[0]!;
+        expect(new DataView(r.buffer, r.byteOffset).getUint32(1, true)).toBe(kept);
+        expect(r[5]).toBe(0);
+        const firsts = back.of(Msg.Frames).map((m) => new DataView(m.buffer, m.byteOffset).getUint32(1, true));
+        expect(Math.min(...firsts)).toBe(kept);
+        const mine = back.frames(), theirs = games[0]!.frames();
+        for (let t = kept; t < 240; ++t) expect(mine[t]).toEqual(theirs[t]);
+        back.send(catchupDone(back.frames().length - 1));
+        await until(() => back.rejoinOf(back.seat()) > 0);
+        expect(back.seat()).toBe(games[2]!.seat());
+        for (const g of [games[0]!, games[1]!, back]) g.ws.close();
     });
 
     it("the session decides who plays: a forged player header or another account in HELLO changes nothing", async () => {

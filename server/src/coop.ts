@@ -99,6 +99,23 @@ export const INVITE_TTL_MS = 2 * 3600 * 1000;
 
 /** 2.131: WELCOME's feature of a team room: it starts the same level again for the same team (AGAIN). */
 export const FEATURE_AGAIN = 2;
+/**
+ * 2.144 (docs/COOP.md « Partie suspendue », docs/RAIDS.md « Retour avec le monde gardé »): the room gives the steps from a
+ * step on to a game that kept its world (HELLO's resume), holds a team's game while a seat is away (HOLD) and settles it
+ * (SETTLE); CAPS is understood. Every room says it.
+ */
+export const FEATURE_RESUME = 4;
+/** 2.144: a test's room: its lobby before the start, the players come after it wait for TEST_RELAUNCH (WAITING_SEAT). */
+export const FEATURE_RELAUNCH = 8;
+/** 2.144: CAPS — the game shows a held game and keeps its world while a seat is away. */
+export const CAPS_HOLD = 1;
+export const HOLD_LOST = 0;
+export const HOLD_LEFT = 1;
+export const RESUME_IN_PLAY = 1;
+/** 2.144: how long a team's game waits for a held seat before settling it (its player's game keeps its world as long). */
+export const HOLD_MS = 60_000;
+/** 2.144: WELCOME's seat of a test's invited player come after its start: no seat, no history, the next launch. */
+export const WAITING_SEAT = 0xfd;
 
 export const Msg = {
     Hello: 1,
@@ -122,13 +139,25 @@ export const Msg = {
     ChatSend: CHAT_SEND, // 2.95 (raidChat.ts)
     /** 2.131: game → room: u8 on (after its RESULT); room → games: u8 players, u8 asked (a bit per seat), u8 gone. */
     Again: 23,
+    /** 2.144: game → room, right after WELCOME (FEATURE_RESUME): u8 caps (CAPS_HOLD). */
+    Caps: 24,
+    /** 2.144: game → room: u8 seat — « Continuer sans lui »: the held seat settled at once (the same step for everyone). */
+    Settle: 25,
+    /** 2.144: room → games: u8 n, n × (u8 seat, u8 reason, u16 seconds left): the seats the team's steps wait for. */
+    Hold: 26,
+    /** 2.144: room → game, before GO: u32 the first step of its frames (its kept world's), u8 RESUME_IN_PLAY or 0. */
+    Resume: 27,
+    /** 2.144: game → room (a test's administrator): the test again from step 0, the waiting players seated. */
+    TestRelaunch: 28,
 } as const;
 /** 2.80 (2.79's orders to the simulated players): the kinds of an order (raid::bots::OrderKind, Follow .. Mark). */
 export const ORDER_KINDS = 6;
 /** 2.80: Removed — an administrator's test: the administrator removed this player (raidTests.ts). */
 /** 2.80: Rules — the game plays another version of the rules of cooperation than the room (it must be updated). */
 /** 2.121: Cancelled — the host cancelled this player's invitation (coopRooms.ts): out of the room's lobby. */
-export const EndReason = { Finished: 0, HostLeft: 1, TooLong: 2, Refused: 3, Removed: 4, Rules: 5, Cancelled: 6 } as const;
+/** 2.144: Settled — the team went on without this player (their held seat settled): no return. NoResume — the steps from
+ * the kept world's step cannot be given (another attempt, a seat no longer theirs): never the whole history instead. */
+export const EndReason = { Finished: 0, HostLeft: 1, TooLong: 2, Refused: 3, Removed: 4, Rules: 5, Cancelled: 6, Settled: 7, NoResume: 8 } as const;
 /** 2.80: the rules of cooperation a HELLO without them says (a game before 2.80: 3 at most). */
 export const RULES_BEFORE_280 = 3;
 
@@ -299,6 +328,20 @@ interface Seat {
     /** 2.131: its game reported the end of the attempt (RESULT), and asks for the same level again (AGAIN). */
     done: boolean;
     again: boolean;
+    /** 2.144: its game shows a held game and keeps its world (CAPS). */
+    caps: boolean;
+    /** 2.144: away, the team's steps wait for it (HOLD) from heldAt for HOLD_MS; settled: standby frames, no return. */
+    held: boolean;
+    settled: boolean;
+    holdReason: number;
+    heldAt: number;
+}
+
+/** 2.144: what a game that kept its world asks in its HELLO (after the rules). */
+interface ResumeAsk {
+    from: number;
+    inputsFrom: number;
+    attempt: string;
 }
 
 /** 2.65: what makes a room a raid instance (raidZones.ts). */
@@ -319,6 +362,8 @@ export interface RaidRoomInfo {
 
 /** 2.75: the seat a watching socket is told (WELCOME): it never holds one (NetCoopLink::kWatcherSeat). */
 export const WATCHER_SEAT = 0xfe;
+/** 2.144: the socket handler's mark of a test's waiting player (no seat yet: waitLaunch). */
+const WAITING = -2;
 
 /**
  * A friend's spectator (spectateRooms.ts, docs/online/API.md §8.7 ter): a watch key the Worker gives after checking the
@@ -485,6 +530,8 @@ export class CoopRoom extends DurableObject<Bindings> {
     private testLast = "";
     // 2.80: the administrator's orders to the simulated players (2.79), each given from a step (in order).
     private testOrders: Uint8Array[] = [];
+    /** 2.144: a test's invited players come after its start: they wait for its next launch (no history ever). */
+    private waiting = new Map<WebSocket, { playerId: string; name: string }>();
     // 2.74 (raids): the parts of the history already stored, the restarts survived, the member
     // writes in order (an « absent » never overtakes the « back » that follows it).
     private savedChunks = 0;
@@ -550,6 +597,21 @@ export class CoopRoom extends DurableObject<Bindings> {
                 this.info.invited = this.info.invited.filter((p) => p !== body.player_id);
                 this.testPlaces.delete(body.player_id);
                 this.testSeatOf.delete(body.player_id);
+                for (const [w, p] of [...this.waiting]) {
+                    if (p.playerId !== body.player_id) continue;
+                    this.waiting.delete(w); // 2.144: waiting for the next launch: out too
+                    this.endTo(w, EndReason.Removed);
+                }
+                if (!this.started) {
+                    // 2.144: in the test's lobby: out of it at once.
+                    const k = this.seats.findIndex((x, i) => i > 0 && x.playerId === body.player_id);
+                    if (k > 0) {
+                        const ws = this.seats[k]!.ws;
+                        this.seats[k]!.ws = null;
+                        if (ws) this.endTo(ws, EndReason.Removed);
+                        this.disconnected(k);
+                    }
+                }
                 const k = this.seats.findIndex((x, i) => i > 0 && x.playerId === body.player_id && !x.vacant);
                 if (k > 0 && this.started) {
                     const ws = this.seats[k]!.ws;
@@ -559,6 +621,23 @@ export class CoopRoom extends DurableObject<Bindings> {
                     this.flush();
                     if (ws) this.endTo(ws, EndReason.Removed);
                 }
+                return Response.json(this.status());
+            }
+            case "/test-config": {
+                // 2.144 (raidTests.ts, the Worker checked the administrator): the test's settings changed in its lobby: its
+                // fingerprint and title; every game waiting in it builds the test again (LOBBY's hash), its « prêt » again.
+                const body = (await request.json()) as { hash: string; title: string; rev?: number };
+                if (!this.info?.test || this.info.test.ended || this.started) return Response.json({ error: "started" }, { status: 409 });
+                // Its level id names the settings' revision (« raid_test:<rev> »): a game that built older ones sees it at the GO.
+                const rev = Number.isInteger(body.rev) && body.rev! > 0 ? body.rev! : 0;
+                this.info.level = {
+                    ...this.info.level,
+                    id: rev > 0 ? `raid_test:${rev}` : "raid_test",
+                    hash: String(body.hash).slice(0, 64),
+                    title: String(body.title).slice(0, 64),
+                };
+                for (const s of this.seats) s.ready = false;
+                this.lobby();
                 return Response.json(this.status());
             }
             case "/test-end": {
@@ -636,6 +715,9 @@ export class CoopRoom extends DurableObject<Bindings> {
                 return Response.json({ ok: true });
             case "/friend-socket":
                 return this.friendSocket(request);
+            case "/test/settle": // tests (2.144): the held seats as the alarm checks them, at a given time
+                this.settleHeld(Number(url.searchParams.get("now") ?? Date.now()));
+                return Response.json(this.status());
             case "/test/poll": // tests: the silences as the alarm checks them
                 this.poll(Number(url.searchParams.get("now") ?? Date.now()));
                 return Response.json(this.status());
@@ -682,7 +764,9 @@ export class CoopRoom extends DurableObject<Bindings> {
             visibility: this.info?.visibility ?? "private", // 2.121
             next: this.next,
             // 2.69: `ping` (ms, -1 unknown): the latency each game measured, for the raids' live panel (raidWorld.ts).
-            seats: this.seats.map((s, i) => ({ seat: i, player_id: s.playerId, name: s.name, connected: s.ws !== null && !s.absent, absent: s.absent, vacant: s.vacant, ping: s.rtt })),
+            seats: this.seats.map((s, i) => ({ seat: i, player_id: s.playerId, name: s.name, connected: s.ws !== null && !s.absent, absent: s.absent, vacant: s.vacant, ping: s.rtt, ready: s.ready, held: s.held })),
+            // 2.144: a test's invited players come after its start, waiting for its next launch.
+            waiting: [...this.waiting.values()].map((w) => ({ player_id: w.playerId, name: w.name })),
             raid: this.info?.raid
                 ? { mask: this.raidMask, states: this.raidStates.length, heart: this.raidHeart, restores: this.restores, stored: this.storedSteps }
                 : null,
@@ -754,6 +838,12 @@ export class CoopRoom extends DurableObject<Bindings> {
         server.addEventListener("message", (ev) => {
             if (typeof ev.data === "string") return this.drop(server, seat);  // binary messages only
             const bytes = ArrayBuffer.isView(ev.data) ? new Uint8Array(ev.data.buffer, ev.data.byteOffset, ev.data.byteLength) : new Uint8Array(ev.data as ArrayBuffer);
+            if (seat === WAITING) {
+                // 2.144: a test's waiting player, seated by a relaunch (its socket found on a seat), else still waiting.
+                const own = this.seats.findIndex((x) => x.ws === server);
+                if (own < 0) return this.waitingMessage(server, bytes);
+                seat = own;
+            }
             if (seat < 0) {
                 seat = this.hello(server, playerId, name, bytes);
                 return;
@@ -765,6 +855,7 @@ export class CoopRoom extends DurableObject<Bindings> {
             this.received(seat, server, bytes);
         });
         const gone = () => {
+            if (this.waiting.delete(server)) this.lobby(); // 2.144
             const own = this.seats.findIndex((x) => x.ws === server);
             if (own >= 0) this.disconnected(own);
         };
@@ -824,6 +915,9 @@ export class CoopRoom extends DurableObject<Bindings> {
         if (r.ok && r.at < r.b.length) r.str(64); // the account it says: online, the session's own is used
         // 2.80: the rules of cooperation the game plays (kCoopSimulationVersion; none before 2.80).
         const rules = r.ok && r.at < r.b.length ? r.u8() : RULES_BEFORE_280;
+        // 2.144: a game that kept its world: the step of its world, its next input, its attempt (never trusted: checked).
+        let ask: ResumeAsk | null = null;
+        if (r.ok && r.at < r.b.length) ask = { from: r.u32(), inputsFrom: r.u32(), attempt: r.str(64) };
         if (type !== Msg.Hello || !r.end() || protocol !== PROTOCOL) {
             this.endTo(ws, EndReason.Refused);
             return -1;
@@ -843,8 +937,8 @@ export class CoopRoom extends DurableObject<Bindings> {
             return -1;
         }
         const test = this.info!.test;
-        if (test && (test.ended || (!this.started && playerId !== this.info!.host))) {
-            // 2.80: a test's invited players join it once started (its administrator starts it at once).
+        if (test && (test.ended || (!this.started && playerId !== this.info!.host && !this.info!.invited.includes(playerId)))) {
+            // 2.80: only its administrator and the players who accepted (2.144: they wait in its lobby before the start).
             this.endTo(ws, EndReason.Refused);
             return -1;
         }
@@ -863,6 +957,29 @@ export class CoopRoom extends DurableObject<Bindings> {
                 /* closed */
             }
             this.flush();
+        }
+        if (this.started && test && playerId !== this.info!.host && !(seat >= 0 && ask && this.seats[seat]!.absent)) {
+            // 2.144: a test's invited player come after its start (or back without the world they played): never the
+            // history; they wait for the next launch (its administrator relaunches the test with them).
+            return this.waitLaunch(ws, playerId, name);
+        }
+        const own = seat >= 0 ? this.seats[seat]! : null;
+        if (ask && (!this.started || !own || !own.absent || ask.attempt !== this.attempt || ask.from > this.next || ask.inputsFrom > this.next + MAX_AHEAD)) {
+            // 2.144: the steps from the kept world's step cannot be given: never the whole history instead.
+            this.endTo(ws, EndReason.NoResume);
+            return -1;
+        }
+        if (this.started && seat >= 0 && this.seats[seat]!.settled) {
+            this.endTo(ws, EndReason.Settled); // 2.144: the team went on without this player
+            return -1;
+        }
+        if (this.started && seat >= 0 && this.seats[seat]!.held && !ask) {
+            this.endTo(ws, EndReason.NoResume); // 2.144: a held seat comes back with its kept world only
+            return -1;
+        }
+        if (this.started && test && playerId === this.info!.host && seat >= 0 && !ask) {
+            this.endTo(ws, EndReason.NoResume); // 2.144: the administrator's test goes on in their kept world only
+            return -1;
         }
         if (this.started && (this.info!.raid || test) && seat < 0) {
             // 2.65 (raids): a late join takes a vacant seat (vacant frames until its REJOIN). 2.80: a test
@@ -903,6 +1020,7 @@ export class CoopRoom extends DurableObject<Bindings> {
         s.ws = ws;
         s.name = name;
         s.lastSeen = Date.now();
+        s.holdReason = HOLD_LOST;
         // The host always has the first seat.
         if (!this.started && playerId === this.info!.host && seat !== 0) {
             this.seats.splice(seat, 1);
@@ -917,6 +1035,10 @@ export class CoopRoom extends DurableObject<Bindings> {
         if (features) o.u8(features);
         this.send(ws, o.done());
         this.chatWelcome(ws);
+        if (this.started && ask) {
+            this.resumeSeat(ws, seat, ask); // 2.144: only the steps from its kept world's
+            return seat;
+        }
         if (this.started) {
             this.send(ws, this.goMessage());
             this.flush();
@@ -933,6 +1055,177 @@ export class CoopRoom extends DurableObject<Bindings> {
             this.lobby();
         }
         return seat;
+    }
+
+    /**
+     * 2.144: a game back with the world it kept (docs/RAIDS.md « Retour avec le monde gardé », docs/COOP.md « Partie
+     * suspendue »): GO, the states in force from its step, then only the steps from it. A held seat (a team room) is in
+     * play at once, its steps up to its first input neutral (lost with the link: the same for everyone); any other
+     * catches the gap up off its main thread, then CATCHUP_DONE and REJOIN as before.
+     */
+    private resumeSeat(ws: WebSocket, seat: number, ask: ResumeAsk) {
+        const s = this.seats[seat]!;
+        const inPlay = s.held;
+        const o = new Out();
+        o.u8(Msg.Resume);
+        o.u32(ask.from);
+        o.u8(inPlay ? RESUME_IN_PLAY : 0);
+        this.send(ws, o.done());
+        this.send(ws, this.goMessage());
+        const from = ask.from;
+        // The state in force at its step (re-dated to it) and the later ones.
+        this.raidStates.forEach(([t, m, h], i) => {
+            const later = t > from;
+            const current = !later && (i + 1 === this.raidStates.length || this.raidStates[i + 1]![0] > from);
+            if (later || current) this.send(ws, this.raidStateMessage(later ? t : from, m, h));
+        });
+        this.testStates.forEach(([t, b], i) => {
+            const later = t > from;
+            const current = !later && (i + 1 === this.testStates.length || this.testStates[i + 1]![0] > from);
+            if (later) this.send(ws, b);
+            else if (current) {
+                const c = b.slice();
+                new DataView(c.buffer).setUint32(1, from, true);
+                this.send(ws, c);
+            }
+        });
+        for (const b of this.testOrders) if (new DataView(b.buffer, b.byteOffset).getUint32(1, true) >= from) this.send(ws, b);
+        if (inPlay) {
+            s.held = false;
+            s.absent = false;
+            s.rejoinAt = 0;
+            for (let t = this.next; t < ask.inputsFrom; ++t) {
+                const k = t - this.next;
+                while (s.pending.length <= k) s.pending.push(null);
+                if (!s.pending[k]) s.pending[k] = emptyFrame();
+            }
+            void this.writeMember(seat, s.playerId, true, false);
+            this.sendHold();
+        }
+        this.flush();
+        for (let t = from; t < this.flushed; t += MAX_BATCH) this.send(ws, this.framesMessage(t, Math.min(MAX_BATCH, this.flushed - t)));
+        if (this.info!.test) this.lobby();
+        this.sendAgain();
+    }
+
+    /** 2.144: a test's invited player come after its start: they wait for its next launch (TEST_RELAUNCH). */
+    private waitLaunch(ws: WebSocket, playerId: string, name: string): number {
+        for (const [w, p] of this.waiting) if (p.playerId === playerId && w !== ws) this.endTo(w, EndReason.Refused);
+        for (const [w, p] of [...this.waiting]) if (p.playerId === playerId && w !== ws) this.waiting.delete(w);
+        if (this.waiting.size >= MAX_RAID_PLAYERS) {
+            this.endTo(ws, EndReason.Refused);
+            return -1;
+        }
+        this.waiting.set(ws, { playerId, name });
+        const o = new Out();
+        o.u8(Msg.Welcome);
+        o.u8(WAITING_SEAT);
+        o.u8(PROTOCOL);
+        o.u8(this.features(ws));
+        this.send(ws, o.done());
+        this.chatWelcome(ws);
+        this.lobby();
+        return WAITING;
+    }
+
+    /** 2.144: a waiting socket's message: its pings answered, LEAVE closes it; nothing else counts (never a step). */
+    waitingMessage(ws: WebSocket, bytes: Uint8Array) {
+        if (bytes[0] === Msg.Ping && bytes.length === 7) {
+            const r = new In(bytes);
+            r.u8();
+            const o = new Out();
+            o.u8(Msg.Pong);
+            o.u32(r.u32());
+            this.send(ws, o.done());
+            return;
+        }
+        if (bytes[0] !== Msg.Leave) return;
+        this.waiting.delete(ws);
+        try {
+            ws.close(1000, "left");
+        } catch {
+            /* closed */
+        }
+        this.lobby();
+    }
+
+    /**
+     * 2.144: the administrator relaunches the test: every computer from step 0 with the same settings (a new attempt),
+     * the players who waited seated on free seats (their groups as the administrator placed them), the absent ones
+     * freed. Never the history: everyone starts again together.
+     */
+    private relaunch() {
+        if (!this.info?.test || !this.started || this.info.test.ended) return;
+        for (const s of this.seats) {
+            if (!s.ws) {
+                s.vacant = true;
+                s.playerId = "";
+            }
+        }
+        for (const [w, p] of this.waiting) {
+            const k = this.seats.findIndex((x, i) => i > 0 && x.vacant && !x.ws);
+            if (k < 0) {
+                this.endTo(w, EndReason.Refused);
+                continue;
+            }
+            const s = this.seats[k]!;
+            s.playerId = p.playerId;
+            s.name = p.name;
+            s.ws = w;
+            s.vacant = false;
+            s.lastSeen = Date.now();
+            s.ready = true;
+        }
+        this.waiting.clear();
+        for (const s of this.seats) {
+            s.absent = s.vacant;
+            s.absentFrom = 0;
+            s.absentAt = 0;
+            s.rejoinAt = 0;
+            s.pending = [];
+            s.done = false;
+            s.again = false;
+            s.held = false;
+            s.settled = false;
+        }
+        this.testSeatOf.clear();
+        this.testOrders = [];
+        this.welcomeAll();
+        this.lobby();
+        this.launch(this.seats.filter((s) => !s.vacant).length);
+    }
+
+    /** 2.144: HOLD to every game: the seats the team's steps wait for, and the seconds before each is settled. */
+    private sendHold(now = Date.now()) {
+        const held = this.seats.map((s, i) => ({ s, i })).filter(({ s }) => s.held);
+        const o = new Out();
+        o.u8(Msg.Hold);
+        o.u8(held.length);
+        for (const { s, i } of held) {
+            o.u8(i);
+            o.u8(s.holdReason);
+            o.u16(Math.max(0, Math.ceil((HOLD_MS - (now - s.heldAt)) / 1000)));
+        }
+        this.sendAll(o.done());
+    }
+
+    /** 2.144: a team room whose every game keeps its world holds its steps for an absent seat (never a raid's, a test's). */
+    private holds(): boolean {
+        if (!this.info || this.info.raid || this.info.test || !this.started) return false;
+        return this.seats.every((s) => s.vacant || s.settled || s.caps);
+    }
+
+    /** 2.144: the held seat settled: standby frames from the step the team waited at (the same for every game). */
+    private settle(k: number) {
+        const s = this.seats[k];
+        if (!s || !s.held) return;
+        s.held = false;
+        s.settled = true;
+        s.pending = [];
+        s.absentFrom = this.next;
+        this.sendHold();
+        this.flush();
+        this.sendAgain();
     }
 
     private addSeat(playerId: string, name: string): number {
@@ -952,6 +1245,11 @@ export class CoopRoom extends DurableObject<Bindings> {
             vacant: false,
             done: false,
             again: false,
+            caps: false,
+            held: false,
+            settled: false,
+            holdReason: HOLD_LOST,
+            heldAt: 0,
         });
         return this.seats.length - 1;
     }
@@ -961,6 +1259,8 @@ export class CoopRoom extends DurableObject<Bindings> {
         let f = 0;
         if (ws && this.chatPeers.has(ws)) f |= FEATURE_CHAT;
         if (this.info && !this.info.raid && !this.info.test) f |= FEATURE_AGAIN;
+        f |= FEATURE_RESUME; // 2.144
+        if (this.info?.test) f |= FEATURE_RELAUNCH;
         return f;
     }
 
@@ -1012,7 +1312,8 @@ export class CoopRoom extends DurableObject<Bindings> {
             }
             case Msg.Ready: {
                 const on = r.u8();
-                if (!r.end() || this.started) return this.drop(ws, seat);
+                if (!r.end()) return this.drop(ws, seat);
+                if (this.started) return; // 2.144: a game ready just as it started (a race): nothing
                 s.ready = on !== 0;
                 this.lobby();
                 return;
@@ -1089,7 +1390,28 @@ export class CoopRoom extends DurableObject<Bindings> {
                 // 2.95: the raid's chat (never a step); a malformed one closes the socket like any other.
                 if (!this.chat(ws, bytes)) return this.drop(ws, seat);
                 return;
+            case Msg.Caps: {
+                const c = r.u8();
+                if (!r.end()) return this.drop(ws, seat);
+                s.caps = (c & CAPS_HOLD) !== 0; // 2.144
+                return;
+            }
+            case Msg.Settle: {
+                // 2.144: « Continuer sans lui »: any player in play settles a held seat at once (a race with its return or
+                // the room's own settling: nothing then).
+                const who = r.u8();
+                if (!r.end() || !this.started || who >= this.players || who === seat) return this.drop(ws, seat);
+                if (this.seats[who]?.held) this.settle(who);
+                return;
+            }
+            case Msg.TestRelaunch: {
+                // 2.144: the administrator of a test only (its seat 0, its own account).
+                if (!r.end() || !this.info?.test || !this.started || seat !== 0 || s.playerId !== this.info.host) return this.drop(ws, seat);
+                this.relaunch();
+                return;
+            }
             case Msg.Leave:
+                s.holdReason = HOLD_LEFT; // 2.144: « Quitter »: the same wait, told as a departure
                 return this.drop(ws, seat);
             default:
                 return this.drop(ws, seat);
@@ -1141,7 +1463,9 @@ export class CoopRoom extends DurableObject<Bindings> {
         this.delay = Math.min(15, Math.max(3, Math.ceil((worst + 16) / (1000 / 120))));
         this.attempt = crypto.randomUUID();
         this.history = [];
-        for (let t = 0; t < this.delay; ++t) for (let k = 0; k < this.players; ++k) this.history.push(k < held ? emptyFrame() : { ...emptyFrame(), flags: FLAG_VACANT });
+        // 2.144: a relaunched test's free seats anywhere (never only the last ones).
+        for (let t = 0; t < this.delay; ++t)
+            for (let k = 0; k < this.players; ++k) this.history.push(k < held && !this.seats[k]?.vacant ? emptyFrame() : { ...emptyFrame(), flags: FLAG_VACANT });
         this.next = this.delay;
         this.flushed = 0;
         this.savedChunks = 0;
@@ -1204,6 +1528,8 @@ export class CoopRoom extends DurableObject<Bindings> {
             s.absentAt = 0;
             s.rejoinAt = 0;
             s.pending = [];
+            s.held = false;
+            s.settled = false;
         }
         this.players = this.seats.length;
         this.launch(this.seats.length);
@@ -1290,10 +1616,11 @@ export class CoopRoom extends DurableObject<Bindings> {
         o.u8(Msg.End);
         o.u8(reason);
         const end = o.done();
-        for (const s of this.seats) {
-            if (!s.ws) continue;
-            const ws = s.ws;
-            s.ws = null; // its close event must not count it again
+        const sockets = [...this.seats.map((s) => s.ws), ...this.waiting.keys()]; // 2.144: the waiting players too
+        for (const s of this.seats) s.ws = null; // their close events must not count them again
+        this.waiting.clear();
+        for (const ws of sockets) {
+            if (!ws) continue;
             this.send(ws, end);
             try {
                 ws.close(1000, "ended");
@@ -1437,6 +1764,7 @@ export class CoopRoom extends DurableObject<Bindings> {
                 // 2.65 (raids): 60 s of absence free the seat (the simulation counts the same). 2.80: a test too.
                 if ((raid || test) && s.absent && !s.vacant && s.rejoinAt === 0 && this.next - s.absentFrom > STANDBY_LIMIT_TICKS) this.freeSeat(k);
                 if (!this.started) return; // 2.80: a test ended (its administrator's seat freed)
+                if (s.held) complete = false; // 2.144: the team waits for it (HOLD)
                 if (s.absent && (s.rejoinAt === 0 || this.next < s.rejoinAt)) continue;
                 if (!s.pending[0]) complete = false;
             }
@@ -1504,6 +1832,9 @@ export class CoopRoom extends DurableObject<Bindings> {
     /** The seat's player is absent from the first step not given yet (the same for everyone). */
     private markAbsent(seat: number) {
         const s = this.seats[seat]!;
+        // 2.144 (docs/COOP.md « Partie suspendue »): a team room whose every game keeps its world waits for the player (no
+        // step without their input, the inputs already here kept) for HOLD_MS, then settles the seat.
+        const hold = !s.absent && !s.settled && !s.vacant && this.holds();
         if (!s.absent) {
             s.absent = true;
             s.absentFrom = this.next;
@@ -1512,10 +1843,14 @@ export class CoopRoom extends DurableObject<Bindings> {
         }
         if (s.vacant) s.playerId = ""; // 2.74: a vacant seat taken, left before its step of return: free again
         s.rejoinAt = 0;
-        s.pending = [];
+        if (hold) {
+            s.held = true;
+            s.heldAt = Date.now();
+        } else s.pending = [];
         s.ws = null;
         s.done = false; // 2.131: a player who left asks nothing (coming back, its game ends the attempt again)
         s.again = false;
+        if (hold) this.sendHold();
     }
 
     private disconnected(seat: number) {
@@ -1535,7 +1870,15 @@ export class CoopRoom extends DurableObject<Bindings> {
         else this.sendAgain(); // 2.131: the others see this player left (their « Rejouer » cannot be answered)
     }
 
+    /** 2.144: a held seat not back within HOLD_MS: settled (the team goes on without it). */
+    settleHeld(now: number) {
+        this.seats.forEach((s, i) => {
+            if (this.started && s.held && now - s.heldAt >= HOLD_MS) this.settle(i);
+        });
+    }
+
     poll(now: number) {
+        this.settleHeld(now);
         this.seats.forEach((s, i) => {
             if (s.ws && now - s.lastSeen > SILENCE_MS) {
                 const ws = s.ws;
@@ -1742,6 +2085,11 @@ export class CoopRoom extends DurableObject<Bindings> {
                 vacant: s.vacant,
                 done: false,
                 again: false,
+                caps: false,
+                held: false,
+                settled: false,
+                holdReason: HOLD_LOST,
+                heldAt: 0,
             }));
             this.started = true;
             this.restores++;
@@ -1765,7 +2113,9 @@ export class CoopRoom extends DurableObject<Bindings> {
             version: this.info?.level.version ?? 0,
             size: this.info?.level.size ?? 0,
             started: this.started,
-            seats: this.seats.map((s, i) => ({ seat: i, name: s.name, account: s.playerId, ready: s.ready || i === 0 || !!this.info?.raid, ping: s.rtt, connected: s.ws !== null })),
+            seats: this.seats.map((s, i) => ({ seat: i, name: s.name, account: s.playerId, ready: s.ready || (this.info?.test ? s.playerId === this.info.host : i === 0) || !!this.info?.raid, ping: s.rtt, connected: s.ws !== null })),
+            // 2.144: a test's players waiting for its next launch (their names: the administrator's « Relancer avec »).
+            ...(this.info?.test ? { waiting: [...this.waiting.values()].map((w) => ({ name: w.name, account: w.playerId })) } : {}),
             // 2.121 (coopRooms.ts): public or private.
             visibility: this.info?.visibility ?? "private",
         };
@@ -1778,6 +2128,7 @@ export class CoopRoom extends DurableObject<Bindings> {
             return o;
         };
         const o = encode(data);
+        for (const w of this.waiting.keys()) this.send(w, o); // 2.144: a test's waiting players see it too
         const host = this.info && !this.info.raid && !this.info.test ? this.seats.find((s) => s.playerId === this.info!.host && s.ws) : undefined;
         if (!host) return this.sendAll(o);
         // 2.121: the players invited, to the host only (who cancels an invitation; the others never see whom).

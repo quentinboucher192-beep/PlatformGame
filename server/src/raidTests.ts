@@ -18,6 +18,12 @@
 //   seats; a group full of real players refuses another one.
 // * Version: an invited game must have the test's fingerprint (the game's version, the rules of the
 //   simulation and of the titan): another one is refused with a clear message.
+// * 2.144 (migration 0312): the test exists from the first invitation sent from its settings, in its LOBBY (started_at
+//   NULL): its invitations arrive at once and last until the launch (LOBBY_TTL_MS at most); the players who accept wait
+//   in its lobby (their game builds the test and says « prêt »), everyone starts at step 0 when the administrator
+//   launches it (/launch). A player who accepts after the launch waits for the next one (the administrator relaunches
+//   the test with them, coop.ts TEST_RELAUNCH): never the history. A lobby whose settings were left (no sign of
+//   life from them for LOBBY_IDLE_MS) ends, and in any case LOBBY_TTL_MS after its creation.
 // * A test never counts: no raid instance, no member, no report (raidZones.ts refuses any report that
 //   names a test), no contribution, reward, ranking or progress of the titan.
 
@@ -33,6 +39,14 @@ import { Validator, likePrefix, normalizeUsername, paging, queryString } from ".
 import { HORLOGER_RAID } from "./raidHorlogerCatalog";
 import { stampInvited } from "./invitationPulse";
 
+/** 2.144: an invitation sent while the test waits in its lobby lasts until the launch, this long at most; a lobby ends
+ * this long after its creation if not launched. */
+export const LOBBY_TTL_MS = 30 * 60 * 1000;
+/** 2.144: a lobby whose administrator gave no sign of life as long (their settings poll it every 3 s: closed, left)
+ * ends, its invitations with it. */
+export const LOBBY_IDLE_MS = 3 * 60 * 1000;
+/** 2.144: the administrator's sign of life is written at most this often. */
+const ACTIVE_WRITE_MS = 60 * 1000;
 /** An invitation is valid this long (or until the test ends). */
 export const INVITE_TTL_MS = 3 * 60 * 1000;
 /** Real players invited at once at most (the relay's seats, the administrator's aside). */
@@ -63,6 +77,11 @@ interface TestRow {
     status: "open" | "ended";
     created_at: string;
     ended_at: string | null;
+    /** 2.144 (migration 0312): launched (NULL: in its lobby), and the administrator's last sign of life in it. */
+    started_at?: string | null;
+    active_at?: string | null;
+    /** 2.144: the revision of its settings (each change in its lobby raises it; its relay's level id « raid_test:<rev> »). */
+    config_rev?: number;
 }
 
 interface InvitationRow {
@@ -110,6 +129,10 @@ function testJson(t: TestRow) {
         status: t.status,
         created_at: t.created_at,
         ended_at: t.ended_at,
+        // 2.144: still in its lobby (before « Lancer »), or when it was launched.
+        lobby: t.status === "open" && !t.started_at,
+        started_at: t.started_at ?? null,
+        config_rev: t.config_rev ?? 0,
     };
 }
 
@@ -189,7 +212,24 @@ function readConfig(mode: Mode, raw: unknown, fail: (m: string) => never): { con
 
 async function testOf(ctx: Ctx, id: string): Promise<TestRow | null> {
     if (!ID_RE.test(id)) return null;
-    return await ctx.env.DB.prepare("SELECT * FROM raid_tests WHERE id = ?1").bind(id).first<TestRow>();
+    const t = await ctx.env.DB.prepare("SELECT * FROM raid_tests WHERE id = ?1").bind(id).first<TestRow>();
+    // 2.144: a lobby its administrator left (their settings closed without ending it) or too old ends.
+    if (
+        t &&
+        t.status === "open" &&
+        !t.started_at &&
+        (Date.parse(t.active_at ?? t.created_at) < Date.now() - LOBBY_IDLE_MS || Date.parse(t.created_at) < Date.now() - LOBBY_TTL_MS)
+    ) {
+        await endTestNow(ctx, t.id);
+        return { ...t, status: "ended", ended_at: nowIso() };
+    }
+    return t;
+}
+
+/** 2.144: the administrator's sign of life in the test's lobby (written at most once a minute). */
+async function stampActive(ctx: Ctx, t: TestRow): Promise<void> {
+    if (t.status !== "open" || t.started_at || Date.parse(t.active_at ?? t.created_at) > Date.now() - ACTIVE_WRITE_MS) return;
+    await ctx.env.DB.prepare("UPDATE raid_tests SET active_at = ?2 WHERE id = ?1").bind(t.id, nowIso()).run();
 }
 
 /** The administrator's own test, still open (another administrator's does not exist for them). */
@@ -247,7 +287,8 @@ async function checkRoom(ctx: Ctx, t: TestRow, group: number, except: string): P
 
 /**
  * POST /admin/raid-tests {mode: "zone" | "raid", config, fingerprint}: a relayed test, its relay made
- * at once (the administrator starts it on their seat). An older open test of the same administrator ends.
+ * at once. An older open test of the same administrator ends. 2.144: made at the first invitation sent from the
+ * test's settings: it waits in its lobby until the administrator launches it (/launch).
  */
 export async function create(ctx: Ctx): Promise<Response> {
     const auth = await requireAdminRole(ctx);
@@ -270,8 +311,8 @@ export async function create(ctx: Ctx): Promise<Response> {
     const now = nowIso();
     await db
         .prepare(
-            `INSERT INTO raid_tests (id, admin_id, mode, config, fingerprint, groups, seats, status, created_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 'open', ?8)`,
+            `INSERT INTO raid_tests (id, admin_id, mode, config, fingerprint, groups, seats, status, created_at, active_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 'open', ?8, ?8)`,
         )
         .bind(id, me, mode, JSON.stringify(config), fingerprint, groups, seats, now)
         .run();
@@ -291,29 +332,152 @@ export async function get(ctx: Ctx): Promise<Response> {
     const auth = await requireAdminRole(ctx);
     const t = await testOf(ctx, ctx.params.testId ?? "");
     if (!t || t.admin_id !== auth.player.id) throw Errors.notFound("RAID_TEST_NOT_FOUND", "Test introuvable.");
+    await stampActive(ctx, t);
+    return json(ctx, await testView(ctx, t, true));
+}
+
+/** 2.144: where the test's real players are now, as its relay says (its lobby, its game, those waiting for a launch). */
+interface RoomView {
+    started: boolean;
+    places: { player_id: string; group: number; game_seat: number; connected: boolean; absent: boolean }[];
+    lobby: { player_id: string; connected: boolean; ready: boolean }[];
+    waiting: string[];
+}
+
+async function roomView(ctx: Ctx, t: TestRow): Promise<RoomView> {
+    const out: RoomView = { started: false, places: [], lobby: [], waiting: [] };
+    if (t.status !== "open") return out;
+    const st = await ask<{
+        started: boolean;
+        seats: { seat: number; player_id: string; connected: boolean; absent: boolean; vacant: boolean; ready?: boolean }[];
+        waiting?: { player_id: string }[];
+        test: { places: { seat: number; player_id: string; group: number; game_seat: number }[] } | null;
+    }>(ctx.env, t.id, "/status");
+    out.started = !!st.started;
+    out.places = (st.test?.places ?? [])
+        .filter((p) => p.player_id && p.group !== TEST_NONE)
+        .map((p) => {
+            const s = st.seats.find((x) => x.seat === p.seat);
+            return { player_id: p.player_id, group: p.group, game_seat: p.game_seat, connected: !!s?.connected, absent: !!s?.absent };
+        });
+    if (!st.started) out.lobby = st.seats.filter((s) => s.player_id).map((s) => ({ player_id: s.player_id, connected: s.connected, ready: !!s.ready }));
+    out.waiting = (st.waiting ?? []).map((w) => w.player_id);
+    return out;
+}
+
+/**
+ * The test and its invitations as its administrator sees them (`admin`), or as one of its players sees them: never an
+ * account id of another player then, only their names, groups and states.
+ */
+async function testView(ctx: Ctx, t: TestRow, admin: boolean) {
     const now = nowIso();
     const rows = await invitationsOf(ctx, t.id);
-    let places: { player_id: string; group: number; game_seat: number; connected: boolean; absent: boolean }[] = [];
-    if (t.status === "open") {
-        const st = await ask<{
-            seats: { seat: number; player_id: string; connected: boolean; absent: boolean; vacant: boolean }[];
-            test: { places: { seat: number; player_id: string; group: number; game_seat: number }[] } | null;
-        }>(ctx.env, t.id, "/status");
-        places = (st.test?.places ?? [])
-            .filter((p) => p.player_id && p.group !== TEST_NONE)
-            .map((p) => {
-                const s = st.seats.find((x) => x.seat === p.seat);
-                return { player_id: p.player_id, group: p.group, game_seat: p.game_seat, connected: !!s?.connected, absent: !!s?.absent };
-            });
-    }
-    return json(ctx, {
-        server_time: now,
-        test: testJson(t),
-        invitations: rows.map((r) => {
-            const where = places.find((p) => p.player_id === r.player_id);
-            return { ...invitationJson(r, now), playing: where ? { group: where.group, seat: where.game_seat, connected: where.connected && !where.absent } : null };
-        }),
+    const room = await roomView(ctx, t);
+    const invitations = rows.map((r) => {
+        const where = room.places.find((p) => p.player_id === r.player_id);
+        const inLobby = room.lobby.find((p) => p.player_id === r.player_id);
+        const base = invitationJson(r, now);
+        const live = {
+            playing: where ? { group: where.group, seat: where.game_seat, connected: where.connected && !where.absent } : null,
+            // 2.144: in the lobby (its game connected, the test built and its images loaded: « prêt »), or waiting for the
+            // next launch (accepted after it).
+            lobby: inLobby ? { connected: inLobby.connected, ready: inLobby.ready } : null,
+            waiting: room.waiting.includes(r.player_id),
+        };
+        return admin
+            ? { ...base, ...live }
+            : { player: { username: base.player.username }, group: base.group, status: base.status, ...live };
     });
+    const adminName = admin ? "" : ((await ctx.env.DB.prepare("SELECT username FROM players WHERE id = ?1").bind(t.admin_id).first<{ username: string }>())?.username ?? "");
+    const adminLobby = room.lobby.find((p) => p.player_id === t.admin_id);
+    return {
+        server_time: now,
+        test: {
+            ...testJson(t),
+            ...(admin ? {} : { admin: { username: adminName, connected: !!adminLobby?.connected || room.places.some((p) => p.player_id === t.admin_id && p.connected) } }),
+            raid: raidOfTest(t.mode, JSON.parse(t.config) as Record<string, unknown>),
+            started: room.started || !!t.started_at,
+        },
+        invitations,
+    };
+}
+
+/**
+ * POST /admin/raid-tests/{testId}/config {mode, config, fingerprint}: 2.144, the test's settings changed while it waits
+ * in its lobby: the games waiting in it build it again (its relay's LOBBY carries the new fingerprint). Refused once
+ * launched, or when its invited players no longer fit its groups.
+ */
+export async function config(ctx: Ctx): Promise<Response> {
+    const auth = await requireAdminRole(ctx);
+    const me = auth.player.id;
+    const t = await ownOpenTest(ctx, me);
+    await rateLimit(ctx, RULES.adminWrite, "player:" + me);
+    if (t.started_at) throw Errors.conflict("RAID_TEST_STARTED", "Ce test est déjà lancé : ses réglages ne changent plus.");
+    const body = await readJsonObject(ctx);
+    const v = new Validator(body, ["mode", "config", "fingerprint"]);
+    const mode = v.oneOf("mode", ["zone", "raid"] as const);
+    const fingerprint = v.str("fingerprint", { min: 8, max: 64, pattern: FINGERPRINT_RE });
+    v.done();
+    const read = readConfig(mode!, body.config, (m) => {
+        v.fail("config", m);
+        v.done();
+        throw new Error("unreachable");
+    });
+    const now = nowIso();
+    const live = (await invitationsOf(ctx, t.id)).filter((r) => {
+        const st = statusOf(r, now);
+        return st === "pending" || st === "accepted";
+    });
+    for (const r of live) {
+        const g = r.group_no < read.groups ? r.group_no : 0;
+        if (live.filter((x) => (x.group_no < read.groups ? x.group_no : 0) === g).length > read.seats - 1)
+            throw Errors.conflict("RAID_TEST_GROUP_FULL", "Ces réglages n'ont plus assez de joueurs simulés à remplacer pour les joueurs invités.");
+    }
+    const db = ctx.env.DB;
+    await db
+        .prepare(
+            "UPDATE raid_tests SET mode = ?2, config = ?3, fingerprint = ?4, groups = ?5, seats = ?6, active_at = ?7, config_rev = config_rev + 1 WHERE id = ?1",
+        )
+        .bind(t.id, mode, JSON.stringify(read.config), fingerprint, read.groups, read.seats, now)
+        .run();
+    for (const r of live)
+        if (r.group_no >= read.groups) {
+            await db.prepare("UPDATE raid_test_invitations SET group_no = 0 WHERE test_id = ?1 AND player_id = ?2").bind(t.id, r.player_id).run();
+            await ask(ctx.env, t.id, "/test-place", { player_id: r.player_id, group: 0, invincible: r.invincible === 1 });
+        }
+    const after = (await testOf(ctx, t.id))!;
+    await ask(ctx.env, t.id, "/test-config", {
+        hash: fingerprint,
+        title: raidOfTest(mode!, read.config) === HORLOGER_RAID ? "Test de L'Horloger" : "Test d'Asterion",
+        rev: after.config_rev ?? 0,
+    });
+    return json(ctx, await testView(ctx, after, true));
+}
+
+/**
+ * POST /admin/raid-tests/{testId}/launch {fingerprint}: 2.144, the administrator launches the test waiting in its lobby
+ * (their game then starts its relay: every game in the lobby at step 0). Its invitations not answered yet last
+ * INVITE_TTL_MS from now (an invitation accepted after the launch waits for the next one).
+ */
+export async function launch(ctx: Ctx): Promise<Response> {
+    const auth = await requireAdminRole(ctx);
+    const me = auth.player.id;
+    const t = await ownOpenTest(ctx, me);
+    await rateLimit(ctx, RULES.adminWrite, "player:" + me);
+    const body = await readJsonObject(ctx);
+    const v = new Validator(body, ["fingerprint"]);
+    const fingerprint = v.str("fingerprint", { min: 8, max: 64, pattern: FINGERPRINT_RE })!;
+    v.done();
+    if (fingerprint !== t.fingerprint) throw Errors.conflict("RAID_TEST_CHANGED", "Les réglages du test ont changé : relancez-le depuis ses réglages.");
+    if (!t.started_at) {
+        const now = nowIso();
+        const until = new Date(Date.now() + INVITE_TTL_MS).toISOString();
+        await ctx.env.DB.batch([
+            ctx.env.DB.prepare("UPDATE raid_tests SET started_at = ?2 WHERE id = ?1 AND started_at IS NULL").bind(t.id, now),
+            ctx.env.DB.prepare("UPDATE raid_test_invitations SET expires_at = ?2 WHERE test_id = ?1 AND status = 'pending' AND expires_at > ?2").bind(t.id, until),
+        ]);
+    }
+    return json(ctx, await testView(ctx, (await testOf(ctx, t.id))!, true));
 }
 
 /**
@@ -400,7 +564,14 @@ export async function invite(ctx: Ctx): Promise<Response> {
     if (presence !== "online" && presence !== "away") throw Errors.conflict("PLAYER_OFFLINE", "Ce joueur n'est plus connecté.");
     await checkRoom(ctx, t, group, target);
     const now = nowIso();
-    const expires = new Date(Date.now() + INVITE_TTL_MS).toISOString();
+    // 2.144: in the test's lobby an invitation lasts until the launch (LOBBY_TTL_MS at most). A test its relay started
+    // without /launch (a game before 2.144 starts it at once) is launched.
+    let started = !!t.started_at;
+    if (!started && (await ask<{ started: boolean }>(ctx.env, t.id, "/status")).started) {
+        started = true;
+        await db.prepare("UPDATE raid_tests SET started_at = ?2 WHERE id = ?1 AND started_at IS NULL").bind(t.id, now).run();
+    }
+    const expires = new Date(Date.now() + (started ? INVITE_TTL_MS : LOBBY_TTL_MS)).toISOString();
     // Once per player and test: again after a refusal, a cancellation or an expiry, never over a valid one.
     const res = await db
         .prepare(
@@ -624,7 +795,7 @@ export async function accept(ctx: Ctx): Promise<Response> {
         );
     const room = await ask<{ exists: boolean; started: boolean; test: { ended: boolean } | null }>(ctx.env, t.id, "/status");
     if (!room.exists || !room.test || room.test.ended) throw Errors.conflict("RAID_TEST_ENDED", "Ce test est terminé.");
-    if (!room.started) throw Errors.conflict("RAID_TEST_NOT_STARTED", "Le test n'a pas encore commencé : réessayez dans un instant.");
+    // 2.144: before the launch too (its lobby): the player waits in it and starts with everyone.
     await ctx.env.DB.prepare("UPDATE raid_test_invitations SET status = 'accepted', answered_at = ?3 WHERE test_id = ?1 AND player_id = ?2 AND status IN ('pending', 'accepted')")
         .bind(t.id, me, now)
         .run();
@@ -632,9 +803,40 @@ export async function accept(ctx: Ctx): Promise<Response> {
     await ask(ctx.env, t.id, "/test-place", { player_id: me, group: inv.group_no, invincible: inv.invincible === 1 });
     const admin = await ctx.env.DB.prepare("SELECT username FROM players WHERE id = ?1").bind(t.admin_id).first<{ username: string }>();
     return json(ctx, {
-        test: { ...testJson(t), admin: { id: t.admin_id, username: admin?.username ?? "" } },
+        test: { ...testJson(t), admin: { id: t.admin_id, username: admin?.username ?? "" }, started: room.started || !!t.started_at },
         invitation: invitationJson({ ...inv, status: "accepted", answered_at: now }, now),
     });
+}
+
+/**
+ * GET /raid-tests/{testId}/lobby: 2.144, the test I accepted as its waiting room shows it — its raid and settings, its
+ * administrator, the players invited (their names, groups and states, never their accounts), whether it started.
+ */
+export async function lobby(ctx: Ctx): Promise<Response> {
+    const auth = await requireAuth(ctx);
+    const me = auth.player.id;
+    await rateLimit(ctx, RULES.reads, "player:" + me);
+    const { t, inv } = await myInvitation(ctx, me);
+    if (inv.status !== "accepted") throw Errors.notFound("RAID_TEST_INVITATION_NOT_FOUND", "Invitation introuvable.");
+    const view = await testView(ctx, t, false);
+    return json(ctx, { ...view, me: { group: inv.group_no, invincible: inv.invincible === 1 } });
+}
+
+/** POST /raid-tests/{testId}/leave: 2.144, I leave the test I accepted (its lobby, its waiting room): the administrator sees it. */
+export async function leave(ctx: Ctx): Promise<Response> {
+    const auth = await requireAuth(ctx);
+    const me = auth.player.id;
+    await rateLimit(ctx, RULES.raidWrite, "player:" + me);
+    const t = await testOf(ctx, ctx.params.testId ?? "");
+    if (!t) throw Errors.notFound("RAID_TEST_INVITATION_NOT_FOUND", "Invitation introuvable.");
+    const res = await ctx.env.DB.prepare(
+        "UPDATE raid_test_invitations SET status = 'declined', answered_at = ?3 WHERE test_id = ?1 AND player_id = ?2 AND status IN ('pending', 'accepted')",
+    )
+        .bind(t.id, me, nowIso())
+        .run();
+    if (!res.meta.changes) throw Errors.notFound("RAID_TEST_INVITATION_NOT_FOUND", "Invitation introuvable.");
+    if (t.status === "open") await ask(ctx.env, t.id, "/test-kick", { player_id: me });
+    return json(ctx, { left: true });
 }
 
 /** POST /raid-tests/{testId}/decline: I decline (the administrator sees it). */

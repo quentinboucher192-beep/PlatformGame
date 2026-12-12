@@ -5,7 +5,7 @@
 
 import { env, SELF } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
-import { ACTION_MASK, EndReason, FLAG_STANDBY, Msg, canonical, emptyFrame, readFrames, writeFrames, type Frame } from "../src/coop";
+import { ACTION_MASK, CAPS_HOLD, EndReason, FEATURE_RESUME, FLAG_STANDBY, Msg, RESUME_IN_PLAY, canonical, emptyFrame, readFrames, writeFrames, type Frame } from "../src/coop";
 import { COOP_SIMULATION_VERSION } from "../src/coopRace";
 import { EXIT, LEVEL_HASH, SPAWN, api, freshIp, registerPlayer, seedAll, type TestPlayer } from "./helpers";
 import { LH, PNG, octet, publish, zip } from "./publish";
@@ -513,3 +513,152 @@ describe("coop: a community EXTRÊME level (2.63.5)", () => {
         expect(board.body.data.ranking).toEqual([]);
     });
 });
+
+// ------------------------------------------------------------------ 2.144: a held game (docs/COOP.md « Partie suspendue »)
+
+const caps = () => new Bytes().u8(Msg.Caps).u8(CAPS_HOLD).done();
+const settleSeat = (seat: number) => new Bytes().u8(Msg.Settle).u8(seat).done();
+/** HELLO of a game that kept its world: its step, the first step it sends inputs for, its attempt. */
+const helloResume = (from: number, inputsFrom: number, attempt: string) =>
+    new Bytes().u8(Msg.Hello).u8(1).u8(255).str("Test").str("").u8(COOP_SIMULATION_VERSION).u32(from).u32(inputsFrom).str(attempt).done();
+/** The last HOLD a game received: [seat, reason, seconds left] each. */
+function holdOf(g: Game): [number, number, number][] {
+    const m = g.of(Msg.Hold).at(-1);
+    if (!m) return [];
+    const out: [number, number, number][] = [];
+    for (let k = 0; k < m[1]!; ++k) out.push([m[2 + k * 4]!, m[3 + k * 4]!, m[4 + k * 4]! | (m[5 + k * 4]! << 8)]);
+    return out;
+}
+const steps = (g: Game) => {
+    const m = g.of(Msg.Frames).at(-1);
+    if (!m) return 0;
+    const v = new DataView(m.buffer, m.byteOffset, m.byteLength);
+    return v.getUint32(1, true) + v.getUint16(5, true);
+};
+
+/** A team of `n` friends of Nova (every game says CAPS: they keep their world), started, the first steps played. */
+async function heldTeam(n: 2 | 3) {
+    const names = ["Nova", "Lyra", "Orion"].slice(0, n);
+    const players = [] as TestPlayer[];
+    for (const name of names) players.push(await registerPlayer(name));
+    for (const p of players.slice(1)) await befriend(players[0]!, p);
+    const room = await roomOf(players[0]!);
+    for (const p of players.slice(1)) await api("POST", `${V}/coop/rooms/${room}/invite`, { token: players[0]!.token, body: { player_id: p.id } });
+    const games: Game[] = [];
+    for (const p of players) {
+        const g = await connect(p, room);
+        g.send(helloRules(COOP_SIMULATION_VERSION));
+        await settle();
+        expect(g.of(Msg.Welcome).at(-1)![3]! & FEATURE_RESUME).toBe(FEATURE_RESUME);
+        g.send(caps());
+        games.push(g);
+    }
+    for (const g of games.slice(1)) g.send(ready());
+    await settle();
+    games[0]!.send(start());
+    await settle();
+    const go = games[0]!.of(Msg.Go)[0]!;
+    const delay = go[10]!;
+    for (const g of games) g.send(input(delay, [RIGHT, RIGHT]));
+    await settle();
+    return { players, room, games, delay, attempt: attemptOf(go) };
+}
+
+describe("coop: a held game — the team waits 60 s for a player who left, then goes on without them (2.144)", () => {
+    it("drop and return within 60 s: no step without them, then only the steps from their kept world (none to catch up)", async () => {
+        const { players, room, games, delay, attempt } = await heldTeam(2);
+        const [a, b] = games as [Game, Game];
+        const kept = steps(b);
+        expect(kept).toBe(delay + 2);
+        b.ws.close();
+        await settle();
+        // The others are told who is missing and why, and nothing goes on without them.
+        expect(holdOf(a)).toEqual([[1, 0, 60]]);
+        a.send(input(delay + 2, [RIGHT, RIGHT, RIGHT]));
+        await settle();
+        expect(steps(a)).toBe(kept);
+        // Back within 60 s with the world they kept: RESUME before GO, no frame before their step, the team in play at once.
+        const c = await connect(players[1]!, room);
+        c.send(helloResume(kept, delay + 2, attempt));
+        await settle();
+        const resume = c.of(Msg.Resume)[0]!;
+        expect(new DataView(resume.buffer, resume.byteOffset).getUint32(1, true)).toBe(kept);
+        expect(resume[5]).toBe(RESUME_IN_PLAY);
+        expect(c.of(Msg.Go)).toHaveLength(1);
+        expect(c.frames(2).filter((f) => f).length).toBe(0); // zero steps to catch up
+        expect(holdOf(a)).toEqual([]);
+        c.send(input(delay + 2, [RIGHT, RIGHT, RIGHT]));
+        await settle();
+        expect(steps(a)).toBe(delay + 5);
+        expect(c.frames(2).slice(kept)).toEqual(a.frames(2).slice(kept));
+        expect(c.frames(2)[kept]![1]).toEqual(RIGHT); // its own inputs, never a standby frame
+    });
+
+    it("after 60 s the seat is settled at the step the team waited at, the same for every game; no return then", async () => {
+        const { players, room, games, delay, attempt } = await heldTeam(3);
+        const [a, b, c] = games as [Game, Game, Game];
+        const stopped = steps(b);
+        b.ws.close();
+        await settle();
+        a.send(input(delay + 2, [RIGHT, RIGHT, RIGHT, RIGHT]));
+        c.send(input(delay + 2, [RIGHT, RIGHT, RIGHT, RIGHT]));
+        await settle();
+        expect(steps(a)).toBe(stopped);
+        expect(holdOf(c)).toEqual([[1, 0, 60]]);
+        await stubPoll(room, Date.now() + 61_000);
+        await settle();
+        const fa = a.frames(3);
+        const fc = c.frames(3);
+        expect(fa.length).toBe(stopped + 4);
+        expect(fc.slice(0, fa.length)).toEqual(fa);
+        expect(fa[stopped - 1]![1]!.flags).toBe(0);
+        for (let t = stopped; t < fa.length; ++t) expect(fa[t]![1]!.flags).toBe(FLAG_STANDBY);
+        // Too late: their game is told this game can no longer be rejoined.
+        const late = await connect(players[1]!, room);
+        late.send(helloResume(stopped, stopped + 1, attempt));
+        await settle();
+        expect(late.of(Msg.End)[0]?.[1]).toBe(EndReason.Settled);
+    });
+
+    it("« Quitter » waits the same; « Continuer sans lui » settles at once for everyone; a wrong attempt is never given the history", async () => {
+        const { players, room, games, delay } = await heldTeam(3);
+        const [a, b, c] = games as [Game, Game, Game];
+        const stopped = steps(b);
+        b.send(new Bytes().u8(Msg.Leave).done());
+        await settle();
+        expect(holdOf(a)).toEqual([[1, 1, 60]]); // left (not a lost link)
+        a.send(input(delay + 2, [RIGHT, RIGHT]));
+        c.send(input(delay + 2, [RIGHT, RIGHT]));
+        await settle();
+        expect(steps(a)).toBe(stopped);
+        // A game of the room never settles its own seat, nor a seat that is not held (no effect then).
+        c.send(settleSeat(1));
+        await settle();
+        expect(holdOf(a)).toEqual([]);
+        const fa = a.frames(3);
+        expect(fa.length).toBe(stopped + 2);
+        expect(fa[stopped]![1]!.flags).toBe(FLAG_STANDBY);
+        expect(c.frames(3).slice(0, fa.length)).toEqual(fa);
+        // Another attempt (or a step not given yet): refused, never the whole history instead.
+        const wrong = await connect(players[1]!, room);
+        wrong.send(helloResume(stopped, stopped + 1, "00000000-0000-4000-8000-000000000000"));
+        await settle();
+        expect(wrong.of(Msg.End)[0]?.[1]).toBe(EndReason.NoResume);
+        expect(wrong.of(Msg.Frames)).toHaveLength(0);
+    });
+
+    it("a room where a game cannot keep its world keeps the standby frames (a game before 2.144 is never held)", async () => {
+        const { a, b, delay } = await startedPair();
+        b.ws.close();
+        await settle();
+        a.send(input(delay + 2, [RIGHT, RIGHT]));
+        await settle();
+        expect(a.of(Msg.Hold)).toHaveLength(0);
+        expect(a.frames(2)[delay + 2]![1]!.flags).toBe(FLAG_STANDBY);
+    });
+});
+
+async function stubPoll(room: string, now: number): Promise<void> {
+    const res = await env.COOP_ROOMS.get(env.COOP_ROOMS.idFromName(room)).fetch(`https://coop/test/settle?now=${now}`);
+    expect(res.status).toBe(200);
+}

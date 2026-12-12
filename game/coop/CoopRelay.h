@@ -58,6 +58,11 @@ public:
     /// 2.131: the attempt this relay plays (a new one at each « Rejouer » of the whole team).
     const std::string& attempt() const { return attempt_; }
     bool vacant(int seat) const { return seat >= 0 && seat < kSeats && seats_[seat].vacant; }
+    /// 2.144: a seat whose away player the team's steps wait for (HOLD), and one settled (no return).
+    bool held(int seat) const { return seat >= 0 && seat < kSeats && seats_[seat].held; }
+    bool settled(int seat) const { return seat >= 0 && seat < kSeats && seats_[seat].settled; }
+    /// 2.144: the attempt its GO named (a return names it).
+    const std::string& attemptId() const { return attempt_; }
     /// The lobby as JSON (also what LOBBY carries).
     std::string lobbyJson() const;
 
@@ -77,13 +82,24 @@ private:
         bool vacant = false;    // 2.65 (raids): nobody holds it (Vacant frames)
         bool done = false;      // 2.131: its game ended the attempt (RESULT)
         bool again = false;     // 2.131: it asks for the same level again (AGAIN)
+        bool caps = false;      // 2.144: its game shows a held game and keeps its world (CAPS)
+        bool held = false;      // 2.144: away, the team's steps wait for it (HOLD) until heldAt + kHoldMs
+        bool settled = false;   // 2.144: its seat settled (standby frames): no return
+        uint8_t holdReason = coopnet::kHoldLost;
+        uint32_t heldAt = 0;
         std::deque<InputFrame> pending;  // inputs for steps next_, next_ + 1...
         std::deque<bool> have;
     };
     int maxSeats() const { return raid_ ? coopnet::kMaxPlayers : coopnet::kMaxCoopPlayers; }
     void hello(int conn, coopnet::Reader& r, uint32_t now);
     void input(int seat, coopnet::Reader& r);
-    void markAbsent(int seat);
+    void markAbsent(int seat, uint32_t nowMs = 0, uint8_t reason = coopnet::kHoldLost);
+    /// 2.144: a team room whose every game keeps its world holds the steps for an absent seat.
+    bool holds() const;
+    /// 2.144: the held seat settled now (standby frames from the step the game stopped at), HOLD told again.
+    void settle(int seat);
+    void sendHold(uint32_t nowMs);
+    void resumeSeat(int conn, int seat, const coopnet::ResumeAsk& ask);
     void broadcastLobby();
     void startGame();
     /// 2.131: a new attempt for the seats held (the delay, the attempt, the first empty steps, GO).
@@ -91,7 +107,7 @@ private:
     /// 2.131: what AGAIN tells every seat, and the new attempt once every seat asked.
     void sendAgain();
     void rematch();
-    uint8_t features() const { return raid_ ? 0 : coopnet::kFeatureAgain; }
+    uint8_t features() const { return static_cast<uint8_t>((raid_ ? 0 : coopnet::kFeatureAgain) | coopnet::kFeatureResume); }
     void sendHistory(int conn);
     void flush();
     void drop(int conn);
@@ -113,6 +129,7 @@ private:
     uint32_t next_ = 0;
     std::vector<InputFrame> history_;  // every step given, players frames each
     uint32_t flushed_ = 0;             // steps already sent
+    uint32_t now_ = 0;                 // 2.144: the last clock given (poll, received)
     bool raid_ = false;
     uint32_t raidMask_ = 0;
     struct RaidStateEntry {

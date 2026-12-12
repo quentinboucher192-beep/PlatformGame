@@ -1521,7 +1521,7 @@ void OnlineService::noteTestInvitations(const Json& list) {
         const std::string what = mode == "zone" ? "une zone" : mode == "raid" ? "raid complet simulé" : jstr(j, "title", "administration");
         notifyInvitation(raids::horlogerTest(j) ? "Invitation à un test de L'Horloger" : "Invitation à un test d'Asterion",
                          (admin.empty() ? std::string("Un administrateur") : admin) + " vous invite (" + what +
-                             ") : répondez sous 3 minutes dans COOPÉRATION (Invitations reçues) ou NOTIFICATIONS.");
+                             ") : répondez dans COOPÉRATION (Invitations reçues) ou NOTIFICATIONS.");
     }
 }
 

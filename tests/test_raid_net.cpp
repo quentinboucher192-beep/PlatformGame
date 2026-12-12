@@ -531,7 +531,16 @@ ReturnRun playReturn(bool worker) {
 class StagedTransport : public CoopTransport {
 public:
     bool connect(std::string&) override { return true; }
-    bool send(const std::vector<uint8_t>&) override { return true; }
+    bool send(const std::vector<uint8_t>& m) override {
+        std::lock_guard<std::mutex> lock(m_);
+        sent_.push_back(m);
+        return true;
+    }
+    /// 2.144: what the game sent so far.
+    std::vector<std::vector<uint8_t>> sent() {
+        std::lock_guard<std::mutex> lock(m_);
+        return sent_;
+    }
     bool receive(std::deque<std::vector<uint8_t>>& out, int waitMs) override {
         {
             std::lock_guard<std::mutex> lock(m_);
@@ -552,9 +561,118 @@ public:
 private:
     std::mutex m_;
     std::deque<std::vector<uint8_t>> q_;
+    std::vector<std::vector<uint8_t>> sent_;
 };
 
 }  // namespace
+
+TEST_CASE("raid net (2.144): a return with the world kept asks for its step; only the frames from it, never the history") {
+    auto batch = [](uint32_t first, int n) {
+        std::vector<InputFrame> f(static_cast<size_t>(8 * n));
+        return framesMsg(first, f.data(), static_cast<uint16_t>(n), 8);
+    };
+    const ResumeAsk ask{600, 606, "test"};
+    {
+        auto staged = std::make_unique<StagedTransport>();
+        StagedTransport& t = *staged;
+        NetCoopLink link(std::move(staged), "Nova");
+        link.setResume(ask);
+        link.start();
+        t.give(welcome(2, kFeatureResume));
+        t.give(resume(600, 0));
+        t.give(go(raidGo()));
+        t.give(batch(600, 10));
+        pump(link, [&] { return link.available() == 610u; });
+        // Its HELLO named the kept world (its step, its next input, the attempt), then CAPS.
+        const auto sent = t.sent();
+        CHECK(!sent.empty());
+        if (!sent.empty()) CHECK(sent[0] == helloResume(255, "Nova", "", ask));
+        CHECK(std::any_of(sent.begin(), sent.end(), [](const std::vector<uint8_t>& m) { return m == caps(kCapsHold); }));
+        CHECK(link.resumed());
+        CHECK(link.resumedFrom() == 600u);
+        CHECK(link.joinedLate());  // a raid's return: the gap off the main thread, then REJOIN
+        std::vector<InputFrame> f;
+        CHECK(!link.frameFor(599, f));
+        CHECK(link.frameFor(600, f));
+        CHECK(f.size() == 8u);
+        CHECK(link.frameFor(609, f));
+        link.close();
+    }
+    {
+        // A GO of another attempt (the test relaunched meanwhile): never taken for the kept world.
+        auto staged = std::make_unique<StagedTransport>();
+        StagedTransport& t = *staged;
+        NetCoopLink link(std::move(staged), "Nova");
+        link.setResume(ResumeAsk{600, 606, "autre"});
+        link.start();
+        t.give(welcome(2, kFeatureResume));
+        t.give(resume(600, 0));
+        t.give(go(raidGo()));
+        t.give(batch(600, 10));
+        pump(link, [&] { return false; });
+        CHECK(!link.go().has_value());
+        CHECK(link.available() == 600u);
+        link.close();
+    }
+    {
+        // A team's held game: the seats it waits for, their reason and time; « Continuer sans lui » for another seat only.
+        auto staged = std::make_unique<StagedTransport>();
+        StagedTransport& t = *staged;
+        NetCoopLink link(std::move(staged), "Nova");
+        link.start();
+        t.give(welcome(0, kFeatureResume));
+        t.give(hold({HoldSeat{1, kHoldLeft, 42}}));
+        pump(link, [&] { return !link.holds().empty(); });
+        CHECK(link.holds().size() == 1u);
+        CHECK(link.holds()[0].reason == kHoldLeft);
+        CHECK(link.holdSecondsLeft(1) <= 42);
+        CHECK(link.holdSecondsLeft(1) >= 40);
+        CHECK(link.holdSecondsLeft(0) == -1);
+        link.settle(1);
+        link.settle(0);  // never its own
+        pump(link, [&] { return false; });
+        const auto sent = t.sent();
+        CHECK(std::count(sent.begin(), sent.end(), settle(1)) == 1);
+        CHECK(std::count(sent.begin(), sent.end(), settle(0)) == 0);
+        t.give(hold({}));
+        pump(link, [&] { return link.holds().empty(); });
+        CHECK(link.holds().empty());
+        link.close();
+    }
+    {
+        // A test's player come after its launch: waiting, no seat, no step; seated by « Relancer avec », its GO from 0.
+        auto staged = std::make_unique<StagedTransport>();
+        StagedTransport& t = *staged;
+        NetCoopLink link(std::move(staged), "Nova");
+        link.start();
+        t.give(welcome(kWaitingSeat, kFeatureResume | kFeatureRelaunch));
+        t.give(lobby("{\"seats\":[]}"));
+        pump(link, [&] { return link.waitingLaunch(); });
+        CHECK(link.waitingLaunch());
+        CHECK(link.seat() == -1);
+        t.give(welcome(3, kFeatureResume | kFeatureRelaunch));
+        t.give(go(raidGo()));
+        t.give(batch(0, 10));
+        pump(link, [&] { return link.available() == 10u; });
+        CHECK(!link.waitingLaunch());
+        CHECK(link.seat() == 3);
+        CHECK(!link.joinedLate());
+        // The administrator relaunches again: a new attempt from step 0, the old steps dropped (the screen is rebuilt).
+        GoInfo again = raidGo();
+        again.attempt = "test-2";
+        t.give(go(again));
+        CoopRestart r;
+        pump(link, [&] { return link.takeRestart(r); });
+        CHECK(r.attemptId == "test-2");
+        CHECK(link.available() == 0u);
+        CHECK(link.relaunchSupported());
+        link.relaunch();  // only the administrator's seat (0) relaunches
+        pump(link, [&] { return false; });
+        const auto sent = t.sent();
+        CHECK(std::count(sent.begin(), sent.end(), testRelaunch()) == 0);
+        link.close();
+    }
+}
 
 TEST_CASE("raid net (2.142): a catch-up ends with the relay's whole history, never with what came so far; its return said at the live edge") {
     // The rules of RaidGameScene's catch-up (raid::catchup), off the main thread.

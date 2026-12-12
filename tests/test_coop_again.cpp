@@ -154,7 +154,10 @@ TEST_CASE("coop again: never trusted — a malformed AGAIN, one in the lobby or 
         w.relay.setLevel("raid_branch", std::string(64, 'b'), "Raid");
         w.relay.connected(1, 0);
         w.send(1, hello(255, "Nova"));
-        CHECK(w.of(1, Msg::Welcome).back().size() == 3);  // a raid's relay: no features byte (no « Rejouer »)
+        // A raid's relay: no « Rejouer » (2.144: its features byte says only kFeatureResume, the return with the world kept).
+        CHECK(w.of(1, Msg::Welcome).back().size() == 4);
+        CHECK((w.of(1, Msg::Welcome).back()[3] & coopnet::kFeatureAgain) == 0);
+        CHECK((w.of(1, Msg::Welcome).back()[3] & coopnet::kFeatureResume) != 0);
         w.send(1, start(1));
         CHECK(w.relay.started());
         const uint8_t delay = w.of(1, Msg::Go).at(0)[10];

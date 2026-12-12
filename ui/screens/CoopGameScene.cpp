@@ -22,6 +22,9 @@
 #include "engine/input/InputScript.h"
 #include "engine/input/LocalPad.h"
 #include "game/GameServices.h"
+#include "game/coop/CoopTransport.h"
+#include "game/coop/NetCoopLink.h"
+#include "game/coop/NetSocket.h"
 #include "game/cosmetics/SuitRecolor.h"
 #include "game/gameplay/GameRenderer.h"
 #include "game/gameplay/GameWorld.h"
@@ -85,7 +88,7 @@ public:
     ~CoopGameScene() override {
         stopWorker_ = true;
         if (worker_.joinable()) worker_.join();
-        releaseInput();
+        if (!wasKept_) releaseInput();  // 2.144: a kept game freed later leaves the input of the screen shown then alone
     }
 
     /// Player 1's controls back on the input, every pad free again (leaving the game).
@@ -152,6 +155,12 @@ public:
     }
 
     void onEnter() override {
+        // 2.144: back from the rejoin window with the world it kept: nothing to build again, nothing to catch up.
+        if (world_) {
+            resumeEnter();
+            return;
+        }
+        g_.keptGame.reset();  // 2.144: another game starts: the one kept for its rejoin window is freed (one world in memory)
         // 2.132: what the reports tell of this run (DiagState.h).
         diag::setContext("mode", setup_.mode == CoopSetup::Mode::SamePc ? "coop_same_pc" : "coop_online");
         diag::setContext("players", static_cast<int64_t>(setup_.seats.size()));
@@ -377,7 +386,7 @@ public:
     // ------------------------------------------------------------------ simulation
 
     void fixedUpdate(float dt) override {
-        if (!world_ || ended_) return;
+        if (!world_ || ended_ || reconnecting_) return;  // 2.144: the world waits as it is while its link comes back
         if (catching_) {
             if (workerDone_) finishCatchUp();
             return;
@@ -660,13 +669,25 @@ public:
         }
         info.deviceNotes = deviceNotes();
         hud_.setTeam(info);
-        if (!link_->endReason().empty() && !ended_) {
-            ended_ = true;
-            aborted_ = link_->endReason();
-            g_.ui.setFocus("coopend/lobby");
+        updateReconnect();
+        if (!link_->endReason().empty() && !ended_ && !reconnecting_) {
+            NetCoopLink* net = netLink();
+            if (net && net->connectionLost() && keepable()) {
+                startReconnect();  // 2.144: the world kept, the team waits (HOLD): back with only the steps from it
+            } else {
+                ended_ = true;
+                aborted_ = link_->endReason();
+                g_.ui.setFocus("coopend/lobby");
+            }
+        }
+        // 2.144: a player of the team away (HOLD): the card's first « Continuer sans … » takes the focus once.
+        if (NetCoopLink* net = netLink(); net && !ended_) {
+            const bool held = !net->holds().empty();
+            if (held && !holdShown_ && !paused_) g_.ui.setFocus("coop/hold/settle0");
+            holdShown_ = held;
         }
         // Pause: Échap, or Start on any local gamepad (not while a device is missing, nor under a window of its own).
-        if (!ended_ && !choiceOpen_ && !unplug_.paused() && g_.app.topScene() == this) {
+        if (!ended_ && !choiceOpen_ && !unplug_.paused() && !reconnecting_ && g_.app.topScene() == this) {
             int opener = keyboardSeat();
             bool toggle = g_.app.input().menuPressed(Action::Pause);
             for (size_t k = 0; k < pads_.size(); ++k)
@@ -951,6 +972,11 @@ public:
             drawUnplug();
             return;
         }
+        if (reconnecting_ && !ended_) {
+            drawReconnect();  // 2.144
+            return;
+        }
+        if (!ended_ && !unplug_.paused()) drawHold();  // 2.144: a player of the team away: the game waits for them
         if (paused_ && !ended_) drawPause();
         if (ended_) drawEnd();
     }
@@ -1520,6 +1546,12 @@ public:
         g_.app.replaceTop(makeCoopGame(g_, again, std::make_unique<LocalCoopLink>(static_cast<int>(again.seats.size()))), 0.3f);
     }
     void backToLobby() {
+        // 2.144 (docs/COOP.md « Partie suspendue »): a network game left while it goes on: its world is kept for the rejoin
+        // window (the team waits for this player, HOLD), the lobby offers « Revenir dans la partie ».
+        if (!keepMe_ && (keepable() || (reconnecting_ && !ended_))) {
+            keepForRejoin();
+            return;
+        }
         CoopSetup previous = setup_;
         if (ended_ && aborted_.empty()) {
             // An attempt that is over (finished or the whole team down) has no relay to come back into: the lobby offers
@@ -1529,6 +1561,231 @@ public:
         }
         g_.app.switchScene(makeCoopLobby(g_, std::move(previous)), 0.3f);
     }
+
+    // ------------------------------------------------------------ 2.144: a held game (docs/COOP.md « Partie suspendue »)
+
+    NetCoopLink* netLink() const { return dynamic_cast<NetCoopLink*>(link_.get()); }
+
+    /// Whether this game keeps its world when its player leaves or loses the link: a network game going on, its relay
+    /// keeping the steps for it (kFeatureResume), never the PC that hosts on the local network (its relay goes with it).
+    bool keepable() const {
+        const NetCoopLink* net = netLink();
+        if (!net || setup_.mode == CoopSetup::Mode::SamePc || setup_.localSeat < 0 || ended_ || catching_ || !world_) return false;
+        if (setup_.mode == CoopSetup::Mode::Lan && (setup_.address.empty() || setup_.address == "127.0.0.1")) return false;
+        if (setup_.mode == CoopSetup::Mode::Online && setup_.roomId.empty()) return false;
+        return net->resumeSupported() && net->go().has_value();
+    }
+
+    std::string keptKey() const { return setup_.mode == CoopSetup::Mode::Online ? "online:" + setup_.roomId : "lan:" + setup_.address; }
+
+public:
+    /// What this game asks its relay when it comes back: the steps from its world's, its next input, its attempt.
+    coopnet::ResumeAsk resumeAsk() const {
+        coopnet::ResumeAsk a;
+        a.from = tick_;
+        a.inputsFrom = sentUpTo_ == UINT32_MAX ? tick_ + static_cast<uint32_t>(setup_.inputDelay) : sentUpTo_ + 1;
+        a.attempt = setup_.attemptId;
+        return a;
+    }
+
+    /// The link back (its GO came with RESUME): the game goes on from its world's step.
+    void adopt(std::unique_ptr<NetCoopLink> link) {
+        link_ = std::move(link);
+        reconnecting_ = false;
+        back_.reset();
+        holdShown_ = false;
+        if (link_->joinedLate()) startCatchUp();  // a room that gave standby frames meanwhile: the gap, off the main thread
+    }
+
+    void onDiscard(std::unique_ptr<Scene>& self) override {
+        if (!keepMe_) return;
+        keepMe_ = false;
+        wasKept_ = true;
+        g_.keptGame = std::move(self);  // kept for its rejoin window (main.cpp frees it after; one world at most)
+    }
+
+private:
+    void keepForRejoin() {
+        const uint64_t now = SDL_GetTicks();
+        g_.keptGame.reset();
+        g_.keptGameKey = keptKey();
+        g_.keptGameSeat = setup_.localSeat;
+        // The relay's wait (kHoldMs) from now, and a margin: never freed here while the relay still waits for it.
+        g_.keptGameUntil = reconnecting_ ? keptUntil_ : now + coopnet::kHoldMs + 5000;
+        keepMe_ = true;
+        reconnecting_ = false;
+        back_.reset();
+        paused_ = false;
+        if (NetCoopLink* net = netLink()) net->close();  // LEAVE: the others see this player left (the same wait)
+        CoopSetup previous = setup_;
+        g_.app.switchScene(makeCoopLobby(g_, std::move(previous)), 0.3f);
+    }
+
+    void resumeEnter() {
+        diag::setContext("mode", "coop_online");
+        diag::setContext("players", static_cast<int64_t>(setup_.seats.size()));
+        if (const LevelEntry* e = g_.content.level(setup_.levelId); e && !e->assetRoot.empty() && !mounted_) {
+            g_.app.resources().pushMount(e->assetRoot);
+            mounted_ = true;
+        }
+        reloadKeys();
+    }
+
+    void startCatchUp() {
+        catching_ = true;
+        workerDone_ = false;
+        catchUpFailed_ = false;
+        world_->setQuiet(true);
+        try {
+            worker_ = std::thread(COSMIC_THREAD_BODY([this] { catchUp(); }));
+        } catch (const std::exception& e) {
+            Log::warn("Rattrapage de la partie impossible : {}", e.what());
+            catchUpFailed_ = true;
+            workerDone_ = true;
+        }
+    }
+
+    /// The link died while the game goes on: the world waits as it is, a new link asks for the steps from its step
+    /// (every 2 s while the relay still waits for this player).
+    void startReconnect() {
+        reconnecting_ = true;
+        paused_ = false;
+        keptUntil_ = SDL_GetTicks() + coopnet::kHoldMs + 5000;
+        retryAt_ = 0;
+        reconnectNote_.clear();
+        g_.ui.setFocus("coop/lost/lobby");
+    }
+
+    void updateReconnect() {
+        if (!reconnecting_ || ended_) return;
+        const uint64_t now = SDL_GetTicks();
+        if (back_) {
+            back_->update(0.0f);
+            if (back_->go() && back_->resumed()) {
+                adopt(std::move(back_));
+                return;
+            }
+            const int code = back_->endCode();
+            if (code == static_cast<int>(coopnet::EndReason::Settled) || code == static_cast<int>(coopnet::EndReason::NoResume)) {
+                giveUp(back_->endReason());  // the team went on: this game can no longer be rejoined
+                return;
+            }
+            const bool lanRefused = setup_.mode == CoopSetup::Mode::Lan && !back_->error().empty();
+            if (lanRefused) {
+                giveUp("Le PC qui héberge la partie ne répond plus : cette partie ne peut plus être rejointe.");
+                return;
+            }
+            if (!back_->error().empty() || !back_->endReason().empty()) {
+                back_.reset();
+                retryAt_ = now + 2000;
+            }
+        }
+        if (now >= keptUntil_) {
+            giveUp("La liaison n'est pas revenue à temps : l'équipe a continué sans vous, cette partie ne peut plus être rejointe.");
+            return;
+        }
+        if (!back_ && !connectingBack_ && now >= retryAt_) connectBack();
+    }
+
+    void connectBack() {
+        const coopnet::ResumeAsk ask = resumeAsk();
+        const std::string name = setup_.seats[static_cast<size_t>(setup_.localSeat)].name;
+        const std::string account = g_.online.loggedIn() ? g_.online.playerId() : std::string();
+        const auto seat = static_cast<uint8_t>(setup_.localSeat);
+        if (setup_.mode == CoopSetup::Mode::Lan) {
+            back_ = std::make_unique<NetCoopLink>(makeLanTransport(setup_.address, net::kLanPort), name, seat, account);
+            back_->setResume(ask);
+            back_->start();
+            return;
+        }
+        connectingBack_ = true;
+        const std::string room = setup_.roomId;
+        g_.online.freshAccess([this, ask, name, account, seat, room, life = std::weak_ptr<int>(life_)](const std::string& token, const std::string& url) {
+            if (life.expired()) return;
+            connectingBack_ = false;
+            if (!reconnecting_ || ended_) return;
+            if (token.empty() || url.empty()) {
+                retryAt_ = SDL_GetTicks() + 2000;
+                return;
+            }
+            back_ = std::make_unique<NetCoopLink>(makeWebSocketTransport(url + "/api/v1/coop/rooms/" + room + "/socket", token), name, seat, account);
+            back_->setResume(ask);
+            back_->start();
+        });
+    }
+
+    void giveUp(const std::string& why) {
+        reconnecting_ = false;
+        back_.reset();
+        ended_ = true;
+        aborted_ = why;
+        g_.ui.setFocus("coopend/lobby");
+    }
+
+    /// « Liaison perdue »: the world as it stopped, the countdown of the relay's wait, « Retour au salon » (the world kept
+    /// for « Revenir dans la partie » there).
+    void drawReconnect() {
+        UIContext& ui = g_.ui;
+        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 10, 170});
+        const uint64_t now = SDL_GetTicks();
+        const int left = now >= keptUntil_ ? 0 : static_cast<int>((keptUntil_ - now + 999) / 1000);
+        Rect box = centred(ui.s(720), ui.s(270));
+        ui.panel(box, true, 16);
+        const float pad = ui.s(32);
+        const std::string title = "Liaison perdue";
+        ui.label(title, {box.center().x, box.y + ui.s(44)}, ui.fitFont(title, FontFace::Title, 34, box.w - 2 * pad), ui.theme().warm, Align::Center,
+                 FontFace::Title, VAlign::Middle);
+        const std::string l1 = "Reconnexion au relais… (" + std::to_string(left) + " s)";
+        ui.label(l1, {box.center().x, box.y + ui.s(96)}, ui.fitFont(l1, FontFace::Body, 22, box.w - 2 * pad), ui.theme().text, Align::Center, FontFace::Body,
+                 VAlign::Middle);
+        const std::string l2 = "La partie est suspendue pour toute l'équipe : vous reprenez exactement où vous étiez.";
+        ui.label(l2, {box.center().x, box.y + ui.s(136)}, ui.fitFont(l2, FontFace::Body, 18, box.w - 2 * pad), ui.theme().textDim, Align::Center,
+                 FontFace::Body, VAlign::Middle);
+        const Rect b{box.center().x - ui.s(170), box.bottom() - ui.s(84), ui.s(340), ui.s(56)};
+        if (ui.button("coop/lost/lobby", b, "Retour au salon") || ui.backPressed()) backToLobby();
+    }
+
+    /// The players of the team away (HOLD): who, why, the seconds before the team goes on without them, and « Continuer
+    /// sans … » (through the relay: every game settles the seat at the same step).
+    void drawHold() {
+        NetCoopLink* net = netLink();
+        if (!net || net->holds().empty()) return;
+        UIContext& ui = g_.ui;
+        const auto& holds = net->holds();
+        const float pad = ui.s(28), rowH = ui.s(52), btnW = ui.s(300);
+        Rect box = centred(ui.s(760), ui.s(118) + rowH * static_cast<float>(holds.size()));
+        box.y = ui.s(110);
+        ui.panel(box, true, 16);
+        const std::string title = "Partie suspendue";
+        ui.label(title, {box.center().x, box.y + ui.s(36)}, ui.fitFont(title, FontFace::Title, 30, box.w - 2 * pad), ui.theme().warm, Align::Center,
+                 FontFace::Title, VAlign::Middle);
+        const std::string sub = "L'équipe attend : personne ne bouge, le chrono est arrêté.";
+        ui.label(sub, {box.center().x, box.y + ui.s(72)}, ui.fitFont(sub, FontFace::Body, 17, box.w - 2 * pad), ui.theme().textDim, Align::Center,
+                 FontFace::Body, VAlign::Middle);
+        float y = box.y + ui.s(100);
+        int k = 0;
+        for (const coopnet::HoldSeat& h : holds) {
+            const std::string who = h.seat < setup_.seats.size() ? setup_.seats[h.seat].name : std::string("Joueur");
+            const int left = std::max(0, net->holdSecondsLeft(h.seat));
+            const std::string why = (h.reason == coopnet::kHoldLeft ? who + " a quitté la partie" : who + " a perdu la liaison") + " · reprise sans lui dans " +
+                                    std::to_string(left) + " s";
+            const Rect text{box.x + pad, y, box.w - 3 * pad - btnW, rowH - ui.s(8)};
+            ui.label(why, {text.x, text.y + text.h * 0.5f}, ui.fitFont(why, FontFace::Body, 18, text.w), ui.theme().text, Align::Left, FontFace::Body,
+                     VAlign::Middle);
+            const std::string label = "Continuer sans " + who;
+            const Rect b{box.right() - pad - btnW, y, btnW, rowH - ui.s(8)};
+            UIContext::ButtonStyle bs;
+            bs.small = true;  // the button fits its text to its width itself
+            if (ui.button("coop/hold/settle" + std::to_string(k), b, label, bs)) net->settle(h.seat);
+            y += rowH;
+            ++k;
+        }
+    }
+
+    std::unique_ptr<NetCoopLink> back_;  // 2.144: the link coming back (its GO with RESUME not come yet)
+    bool reconnecting_ = false, connectingBack_ = false, keepMe_ = false, holdShown_ = false, wasKept_ = false;
+    uint64_t keptUntil_ = 0, retryAt_ = 0;
+    std::string reconnectNote_;
 
     GameServices& g_;
     CoopSetup setup_;
@@ -1608,6 +1865,20 @@ public:
 
 std::unique_ptr<Scene> makeCoopGame(GameServices& g, CoopSetup setup, std::unique_ptr<CoopLink> link) {
     return std::make_unique<CoopGameScene>(g, std::move(setup), std::move(link));
+}
+
+bool keptCoopGame(GameServices& g, const std::string& key, int seat, coopnet::ResumeAsk* ask) {
+    auto* kept = dynamic_cast<CoopGameScene*>(g.keptGame.get());
+    if (!kept || g.keptGameKey != key || g.keptGameSeat != seat || SDL_GetTicks() >= g.keptGameUntil) return false;
+    if (ask) *ask = kept->resumeAsk();
+    return true;
+}
+
+std::unique_ptr<Scene> resumeCoopGame(GameServices& g, std::unique_ptr<NetCoopLink> link) {
+    auto* kept = dynamic_cast<CoopGameScene*>(g.keptGame.get());
+    if (!kept || !link) return nullptr;
+    kept->adopt(std::move(link));
+    return std::move(g.keptGame);
 }
 
 std::unique_ptr<Scene> makeCoopCapture(GameServices& g, CoopCapture capture) {

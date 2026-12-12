@@ -3,6 +3,7 @@
 // same frames to everyone, decides the standby frames of an absent player alone, takes a game
 // back from a step it chooses), and the team replay (format 5) that plays the team's run again.
 
+#include <algorithm>
 #include <map>
 #include <vector>
 
@@ -183,6 +184,204 @@ TEST_CASE("coop net: an absent player gets standby frames, then comes back at a 
     CHECK(f[at - 1][1].flags == InputFrame::Standby);
     CHECK(f[at][1] == right());
     CHECK(!w.relay.absent(1));
+}
+
+namespace {
+
+/// 2.144: the seats a HOLD names (seat, reason, seconds left).
+std::vector<HoldSeat> holdOf(Wire& w, int conn) {
+    std::vector<HoldSeat> h;
+    const auto all = w.of(conn, Msg::Hold);
+    if (!all.empty()) CHECK(readHold(all.back().data() + 1, all.back().size() - 1, h));
+    return h;
+}
+
+/// A started team of `n` games (conns 1..n, seats 0..n−1), each saying it keeps its world (CAPS); its input delay.
+uint8_t heldTeam(Wire& w, int n, bool caps = true) {
+    w.relay.setLevel("sylvanox_01", std::string(64, 'a'), "Test");
+    for (int c = 1; c <= n; ++c) {
+        w.relay.connected(c, 0);
+        w.send(c, hello(255, "J" + std::to_string(c)));
+    }
+    for (int c = 2; c <= n; ++c) w.send(c, ready(true));
+    w.send(1, start(static_cast<uint8_t>(n)));
+    CHECK(w.relay.started());
+    if (caps)
+        for (int c = 1; c <= n; ++c) w.send(c, coopnet::caps(kCapsHold));
+    return w.of(1, Msg::Go)[0][10];
+}
+
+}  // namespace
+
+TEST_CASE("coop net (2.144): a player away holds the team; back within 60 s with their world, zero steps to catch up") {
+    // The level's two worlds: A stays connected, B loses its link and keeps its world meanwhile.
+    ContentDatabase content;
+    content.reload();
+    ResourceManager res;
+    AudioSystem audio;
+    res.init(nullptr, &audio);
+    auto level = content.loadLevel("sylvanox_01");
+    CHECK(level.has_value());
+    if (!level) return;
+    WorldServices sv{res, audio, content, nullptr, 0.0f, 1.0f};
+    auto makeWorld = [&] {
+        auto w = std::make_unique<GameWorld>(sv, WorldMode::Play);
+        w->setTeamSize(2);
+        w->setKeysPerSlot(true);
+        w->load(*level);
+        w->seedGameplay(levelSeed("sylvanox_01"));
+        return w;
+    };
+    auto worldA = makeWorld(), worldB = makeWorld();
+    uint32_t tickA = 0, tickB = 0;
+    auto play = [](GameWorld& world, uint32_t& tick, const std::vector<std::vector<InputFrame>>& f) {
+        for (; tick < f.size() && f[tick].size() == 2; ++tick) stepTeam(world, f[tick].data(), 2, kSimDt);
+    };
+    Wire w;
+    const uint8_t delay = heldTeam(w, 2);
+    std::vector<InputFrame> a(30, right()), b(20, right());
+    w.send(1, input(delay, a.data(), a.size()), 0);
+    w.send(2, input(delay, b.data(), b.size()), 0);
+    const uint32_t given = static_cast<uint32_t>(delay) + 20;
+    CHECK(w.frames(1, 2).size() == given);
+    play(*worldA, tickA, w.frames(1, 2));
+    play(*worldB, tickB, w.frames(2, 2));
+    CHECK(tickB == given);
+    // B goes silent: the team's steps wait (no standby frame for anyone), its seat held, told with its reason and time.
+    for (uint32_t t = 1000; t <= 5000; t += 1000) {
+        w.send(1, ping(t, 20), t);
+        w.relay.poll(t);
+    }
+    CHECK(w.relay.absent(1));
+    CHECK(w.relay.held(1));
+    CHECK(w.frames(1, 2).size() == given);
+    const auto h = holdOf(w, 1);
+    CHECK(h.size() == 1u);
+    if (!h.empty()) {
+        CHECK(h[0].seat == 1);
+        CHECK(h[0].reason == kHoldLost);
+        CHECK(h[0].secondsLeft <= 60);
+        CHECK(h[0].secondsLeft >= 55);
+    }
+    // A's world waits too (nothing to play), B's kept: both at the same step.
+    play(*worldA, tickA, w.frames(1, 2));
+    CHECK(tickA == tickB);
+    // B comes back 30 s later with its world (its step, its next input): RESUME in play, GO, and no step before its own.
+    w.relay.connected(3, 30000);
+    w.send(3, helloResume(1, "J2", "", ResumeAsk{tickB, given, w.relay.attemptId()}), 30000);
+    CHECK(w.relay.seatOf(3) == 1);
+    const auto rs = w.of(3, Msg::Resume);
+    CHECK(rs.size() == 1u);
+    if (!rs.empty()) {
+        Reader r{rs[0].data() + 1, rs[0].data() + rs[0].size()};
+        CHECK(r.u32() == tickB);
+        CHECK(r.u8() == kResumeInPlay);
+    }
+    CHECK(w.of(3, Msg::Go).size() == 1u);
+    CHECK(!w.relay.held(1));
+    CHECK(!w.relay.absent(1));
+    {
+        // Zero catch-up: not one frame before the kept world's step reaches B.
+        size_t before = 0;
+        const auto fb = w.frames(3, 2);
+        for (uint32_t t = 0; t < std::min<size_t>(fb.size(), tickB); ++t) before += fb[t].size();
+        CHECK(before == 0u);
+    }
+    // The team plays on (inputs in step, never more than kMaxAhead ahead): the same frames for both, the same world.
+    std::vector<InputFrame> chunk(30, right());
+    for (uint32_t k = 0, nextA = delay + 30u, nextB = given; k < 8; ++k, nextA += 30, nextB += 30) {
+        w.send(3, input(nextB, chunk.data(), chunk.size()), 30000);
+        w.send(1, input(nextA, chunk.data(), chunk.size()), 30000);
+    }
+    CHECK(w.closed == std::vector<int>{2});  // only B's lost link (closed by the relay's silence check)
+    play(*worldA, tickA, w.frames(1, 2));
+    play(*worldB, tickB, w.frames(3, 2));
+    CHECK(tickA > given + 100);
+    CHECK(tickA == tickB);
+    CHECK(simulationStateHash(*worldA) == simulationStateHash(*worldB));
+    // No step of the hold made a standby frame for B.
+    const auto fa = w.frames(1, 2);
+    for (uint32_t t = 0; t < fa.size(); ++t) CHECK(fa[t][1].flags == 0);
+}
+
+TEST_CASE("coop net (2.144): 60 s without the player: their seat settled at the same step for every game, no return") {
+    Wire w;
+    const uint8_t delay = heldTeam(w, 3);
+    std::vector<InputFrame> a(10, right());
+    for (int c = 1; c <= 3; ++c) w.send(c, input(delay, a.data(), a.size()), 0);
+    const uint32_t given = static_cast<uint32_t>(delay) + 10;
+    CHECK(w.frames(1, 3).size() == given);
+    uint32_t t = 1000;
+    for (; t <= 80000 && !w.relay.settled(2); t += 1000) {
+        w.send(1, ping(t, 20), t);
+        w.send(2, ping(t, 20), t);
+        w.relay.poll(t);
+        if (t < 60000) CHECK(w.frames(1, 3).size() == given);  // held: the steps wait
+    }
+    CHECK(w.relay.settled(2));
+    CHECK(t >= 60000);
+    // The others go on: standby frames for the settled seat from the step the game stopped at, the same on both.
+    std::vector<InputFrame> more(20, right());
+    w.send(1, input(given, more.data(), more.size()), t);
+    w.send(2, input(given, more.data(), more.size()), t);
+    const auto f1 = w.frames(1, 3), f2 = w.frames(2, 3);
+    CHECK(f1 == f2);
+    CHECK(f1.size() == given + 20);
+    CHECK(f1[given - 1][2].flags == 0);
+    CHECK(f1[given][2].flags == InputFrame::Standby);
+    // Its game comes back too late: told it can no longer rejoin (END Settled), never a history.
+    w.relay.connected(4, t);
+    w.send(4, helloResume(2, "J3", "", ResumeAsk{given, given, w.relay.attemptId()}), t);
+    const auto e = w.of(4, Msg::End);
+    CHECK(e.size() == 1u);
+    if (!e.empty()) CHECK(e[0][1] == static_cast<uint8_t>(EndReason::Settled));
+    CHECK(w.frames(4, 3).empty());
+}
+
+TEST_CASE("coop net (2.144): « Quitter » holds the team too; « Continuer sans lui » settles the seat at once for everyone") {
+    Wire w;
+    const uint8_t delay = heldTeam(w, 2);
+    std::vector<InputFrame> a(10, right());
+    w.send(1, input(delay, a.data(), a.size()), 0);
+    w.send(2, input(delay, a.data(), a.size()), 0);
+    const uint32_t given = static_cast<uint32_t>(delay) + 10;
+    w.send(2, leave(), 500);
+    CHECK(w.relay.held(1));
+    const auto h = holdOf(w, 1);
+    CHECK(h.size() == 1u);
+    if (!h.empty()) CHECK(h[0].reason == kHoldLeft);
+    // Only another seat settles it: a game settling itself or a seat out of the team breaks the protocol (closed).
+    for (const uint8_t bad : {uint8_t{0}, uint8_t{7}}) {
+        Wire x;
+        heldTeam(x, 2);
+        x.send(2, leave(), 500);
+        CHECK(x.relay.held(1));
+        x.send(1, settle(bad), 600);
+        CHECK(std::find(x.closed.begin(), x.closed.end(), 1) != x.closed.end());
+        CHECK(!x.relay.settled(1));
+    }
+    CHECK(w.relay.held(1));
+    w.send(1, settle(1), 700);
+    CHECK(w.relay.settled(1));
+    CHECK(holdOf(w, 1).empty());
+    std::vector<InputFrame> more(5, right());
+    w.send(1, input(given, more.data(), more.size()), 700);
+    const auto f = w.frames(1, 2);
+    CHECK(f.size() == given + 5);
+    CHECK(f[given][1].flags == InputFrame::Standby);
+}
+
+TEST_CASE("coop net (2.144): a game that never said CAPS keeps the standby frames of before (no hold)") {
+    Wire w;
+    const uint8_t delay = heldTeam(w, 2, false);
+    std::vector<InputFrame> a(10, right()), b(4, InputFrame{});
+    w.send(1, input(delay, a.data(), a.size()), 0);
+    w.send(2, input(delay, b.data(), b.size()), 0);
+    w.send(1, ping(2000, 20), 2000);
+    w.relay.poll(4000);
+    CHECK(w.relay.absent(1));
+    CHECK(!w.relay.held(1));
+    CHECK(w.frames(1, 2).size() == static_cast<size_t>(delay) + 10);
 }
 
 TEST_CASE("coop net: a team replay (format 5) is read back and plays the team's run again exactly") {

@@ -335,6 +335,8 @@ route("GET", `${V}/raid-tests/invitations`, (ctx) => raidTests.invitations(ctx))
 route("POST", `${V}/raid-tests/{testId}/accept`, (ctx) => raidTests.accept(ctx));
 route("POST", `${V}/raid-tests/{testId}/decline`, (ctx) => raidTests.decline(ctx));
 route("GET", `${V}/raid-tests/{testId}/socket`, (ctx) => raidTests.socket(ctx));
+route("GET", `${V}/raid-tests/{testId}/lobby`, (ctx) => raidTests.lobby(ctx)); // 2.144: the waiting room
+route("POST", `${V}/raid-tests/{testId}/leave`, (ctx) => raidTests.leave(ctx));
 // 2.68 (phase 3): the results of an event (validated tables only) and the rewards to claim.
 route("GET", `${V}/raids/events/{eventId}/results`, (ctx) => raidZones.eventResults(ctx));
 // The « Contributions » of the raid being played (raidContributions.ts): my clan's groups, every boss (validated data only).
@@ -550,6 +552,8 @@ route("PATCH", `${V}/admin/raid-tests/{testId}/invitations/{playerId}`, (ctx) =>
 route("DELETE", `${V}/admin/raid-tests/{testId}/invitations/{playerId}`, (ctx) => raidTests.cancel(ctx));
 route("POST", `${V}/admin/raid-tests/{testId}/seat`, (ctx) => raidTests.seat(ctx));
 route("POST", `${V}/admin/raid-tests/{testId}/end`, (ctx) => raidTests.end(ctx));
+route("POST", `${V}/admin/raid-tests/{testId}/config`, (ctx) => raidTests.config(ctx)); // 2.144: its lobby's settings
+route("POST", `${V}/admin/raid-tests/{testId}/launch`, (ctx) => raidTests.launch(ctx));
 // 2.77.4 (raidReviews.ts): every review of an event, a comment masked or restored (Journal).
 route("GET", `${V}/admin/raids/{eventId}/reviews`, (ctx) => raidReviews.adminListReviews(ctx));
 route("POST", `${V}/admin/raids/{eventId}/reviews/{reviewId}/moderate`, (ctx) => raidReviews.adminModerateReview(ctx));

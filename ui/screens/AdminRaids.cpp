@@ -14,6 +14,7 @@
 #include "game/raid/RaidCatalog.h"
 #include "game/raid/RaidRun.h"
 #include "game/raid/RaidSimulation.h"
+#include "game/raid/RaidTestRelay.h"
 #include "game/online/Clans.h"
 #include "game/online/Raids.h"
 #include "ui/online/RaidTestGuests.h"
@@ -120,7 +121,9 @@ AdminRaids::AdminRaids(GameServices& g, std::function<void(const std::string&, b
     reviews_.say = [this](const std::string& m, bool error) { say_(m, error); };
 }
 
-AdminRaids::~AdminRaids() = default;
+AdminRaids::~AdminRaids() {
+    if (guests_) guests_->endLobby();  // 2.144: the settings closed without « Lancer »: the test's lobby ends
+}
 
 std::vector<std::string> raidPosterChips(const raid::CatalogEntry& e) {
     std::vector<std::string> out;
@@ -313,10 +316,14 @@ std::string AdminRaids::guestsRow(const Rect& r, bool fullRaid, bool enabled) {
     }
     guests_->setShape(groups, seats);
     guests_->setDefaultGroup(0);
-    if (!enabled) guests_->setChosen({});  // nobody invited to what cannot take them
+    if (!enabled) {
+        guests_->endLobby();  // 2.144: nobody invited to what cannot take them
+        guests_->setChosen({});
+    }
+    if (!guests_->isOpen()) guests_->update(g_.app.frameTime() / 1000.0f);  // 2.144: the lobby's states and settings (else drawModal)
     const std::string n = guests_->summary();
     const std::string label = !enabled  ? std::string("Inviter des joueurs : choisissez d'abord une partie dans « Branche »")
-                              : n.empty() ? std::string("Inviter des joueurs connectés… (le test passe alors par le serveur)")
+                              : n.empty() ? std::string("Inviter des joueurs connectés… (l'invitation part tout de suite)")
                                           : "Joueurs invités · " + n;
     UIContext::ButtonStyle bs;
     bs.enabled = enabled;
@@ -972,6 +979,21 @@ void AdminRaids::drawZoneTest(const Rect& r, const raid::CatalogEntry* tested) {
     y = difficultyRow({x, y, w, rowH}) + gap;  // titan 13
     // 2.80: invited players (the test then goes through the server); a hub's local test invites nobody (its parts are each
     // launched from it, alone): a part chosen in « Branche » does.
+    if (b) {
+        // 2.144: the settings as the test's screen sends them (its lobby on the server follows them).
+        raid::RelayedTestConfig c;
+        c.branch = b->id;
+        c.zone = zoneId;
+        c.players = 1 + testPlayers_;
+        c.startPhase = giga ? testPhase_ + 1 : 1;
+        c.parts = testParts_;
+        c.relics = testRelics_;
+        c.skill = testSkill_;
+        c.difficulty = testDifficulty_ + 1;
+        c.invincible = g_.settings.gameplay.adminInvincible;
+        c.botsInvincible = simBotsInvincible_;
+        guests_->setConfig(c.mode(), c.toJson());
+    }
     noteTest({x, y, w, rowH}, guestsRow({x, y, w, rowH}, false, !atHub), AdminTestLayout::kButton);
     y += rowH + gap;
     {
@@ -988,7 +1010,9 @@ void AdminRaids::drawZoneTest(const Rect& r, const raid::CatalogEntry* tested) {
     }
     UIContext::ButtonStyle bs;
     bs.primary = true;
-    const std::string launch = "Lancer le test";
+    // 2.144: the invited players who accepted, and those whose game is ready (the test may start before all are).
+    const int accepted = guests_->acceptedCount();
+    const std::string launch = accepted > 0 ? "Lancer le test · " + std::to_string(guests_->readyCount()) + "/" + std::to_string(accepted) + " prêts" : std::string("Lancer le test");
     bs.fontSize = ui.fitFont(launch, FontFace::Bold, 18, w - ui.s(24));
     noteTest({x, y, w, rowH}, launch, AdminTestLayout::kButton);
     if (cframe::button(ui, "launch", {x, y, w, rowH}, launch, bs)) {
@@ -1008,7 +1032,8 @@ void AdminRaids::drawZoneTest(const Rect& r, const raid::CatalogEntry* tested) {
             t.parts = testParts_;  // 2.74 (phase 6): the heart's test only
             t.relics = testRelics_;
             t.guests = guests_->chosen();  // 2.80: invited with the launch (the test then goes through the server)
-            guests_->setChosen({});
+            const RaidTestGuests::Lobby lobby = guests_->handOver();  // 2.144: its lobby, launched by its screen
+            t.lobby = {lobby.testId, lobby.mode, lobby.config, lobby.rev};
             g_.app.pushScene(makeRaidTest(g_, t));
         }
     }
@@ -1095,14 +1120,29 @@ void AdminRaids::drawSim(const Rect& r, bool capture) {
         y += rowH + gap;
     }
     if (!capture) {
+        // 2.144: the settings as the simulation's screen sends them (its lobby on the server follows them).
+        raid::RelayedTestConfig c;
+        c.fullRaid = true;
+        c.raid = tested ? tested->id : c.raid;
+        c.raidPlayers = simPlayers_;
+        c.fullGroups = true;
+        c.skill = testSkill_;
+        c.difficulty = testDifficulty_ + 1;
+        c.invincible = g_.settings.gameplay.adminInvincible;
+        c.botsInvincible = simBotsInvincible_;
+        guests_->setConfig(c.mode(), c.toJson());
         noteTest({x, y, w, rowH}, guestsRow({x, y, w, rowH}, true), AdminTestLayout::kButton);  // 2.80
         y += rowH + gap;
     }
     UIContext::ButtonStyle bs;
     bs.primary = true;
-    bs.fontSize = std::max(ui.fitFont("Lancer la simulation", FontFace::Bold, 17, w - ui.s(20), 0.7f), 12.0f / ui.s(1.0f));
-    noteTest({x, y, w, rowH}, "Lancer la simulation", AdminTestLayout::kButton);
-    if (cframe::button(ui, "launch", {x, y, w, rowH}, "Lancer la simulation", bs) && !capture) {
+    // 2.144: the invited players who accepted, and those whose game is ready (the simulation may start before all are).
+    const int accepted = capture ? 0 : guests_->acceptedCount();
+    const std::string launch = accepted > 0 ? "Lancer la simulation · " + std::to_string(guests_->readyCount()) + "/" + std::to_string(accepted) + " prêts"
+                                            : std::string("Lancer la simulation");
+    bs.fontSize = std::max(ui.fitFont(launch, FontFace::Bold, 17, w - ui.s(20), 0.7f), 12.0f / ui.s(1.0f));
+    noteTest({x, y, w, rowH}, launch, AdminTestLayout::kButton);
+    if (cframe::button(ui, "launch", {x, y, w, rowH}, launch, bs) && !capture) {
         RaidSimSetup s;
         s.raid = tested ? tested->id : s.raid;
         s.players = simPlayers_;  // §41: the administrator's place counted
@@ -1113,7 +1153,8 @@ void AdminRaids::drawSim(const Rect& r, bool capture) {
         s.invincible = g_.settings.gameplay.adminInvincible;
         s.botsInvincible = simBotsInvincible_;
         s.guests = guests_->chosen();  // 2.80: invited with the launch, each in their group (the raid then ×1, by the server)
-        guests_->setChosen({});
+        const RaidTestGuests::Lobby lobby = guests_->handOver();  // 2.144: its lobby, launched by its screen
+        s.lobby = {lobby.testId, lobby.mode, lobby.config, lobby.rev};
         g_.app.pushScene(makeRaidSim(g_, s));
     }
     y += rowH + ui.s(10);

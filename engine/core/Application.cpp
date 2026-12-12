@@ -96,6 +96,23 @@ void Application::replaceTop(std::unique_ptr<Scene> scene, float fade) {
     pending_.push_back({PendingOp::ReplaceTop, std::move(scene), fade});
 }
 
+void Application::discard(std::unique_ptr<Scene> scene) {
+    if (Scene* s = scene.get()) s->onDiscard(scene);
+}
+
+void Application::discardAll() {
+    std::vector<std::unique_ptr<Scene>> gone;
+    gone.swap(scenes_);
+    for (auto it = gone.rbegin(); it != gone.rend(); ++it) discard(std::move(*it));
+}
+
+void Application::discardTop() {
+    if (scenes_.empty()) return;
+    std::unique_ptr<Scene> top = std::move(scenes_.back());
+    scenes_.pop_back();
+    discard(std::move(top));
+}
+
 void Application::applyPending() {
     // Fades delay switch / replace operations: the swap happens at full black.
     if (fadeState_ != Fade::None) return;
@@ -125,7 +142,7 @@ void Application::applyPending() {
             case PendingOp::Pop:
                 if (!scenes_.empty()) {
                     scenes_.back()->onExit();
-                    scenes_.pop_back();
+                    discardTop();
                     if (!scenes_.empty()) scenes_.back()->onResume();
                     // A « Retour » from a screen that replaced the whole stack: back to the
                     // root screen (main menu) instead of an empty stack, which would end the game.
@@ -150,10 +167,10 @@ void Application::applyPending() {
                 }
                 if (op.kind == PendingOp::Switch) {
                     for (auto it = scenes_.rbegin(); it != scenes_.rend(); ++it) (*it)->onExit();
-                    scenes_.clear();
+                    discardAll();
                 } else if (!scenes_.empty()) {
                     scenes_.back()->onExit();
-                    scenes_.pop_back();
+                    discardTop();
                 }
                 if (op.scene) {
                     op.scene->attach(this);
@@ -255,10 +272,10 @@ void Application::run() {
             if (fadeState_ == Fade::Out && fadeT_ >= fadeDur_) {
                 if (fadeKind_ == PendingOp::Switch) {
                     for (auto it = scenes_.rbegin(); it != scenes_.rend(); ++it) (*it)->onExit();
-                    scenes_.clear();
+                    discardAll();
                 } else if (!scenes_.empty()) {
                     scenes_.back()->onExit();
-                    scenes_.pop_back();
+                    discardTop();
                 }
                 if (fadeTarget_) {
                     PERF_SCOPE("Changement d'écran");

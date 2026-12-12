@@ -7,10 +7,12 @@
 
 #include "engine/core/Scene.h"
 #include "game/coop/CoopLink.h"
+#include "game/coop/CoopProtocol.h"
 
 namespace cosmic {
 
 class GameServices;
+class NetCoopLink;
 
 /// The game of a team: `link` gives the team frames (LocalCoopLink on one PC).
 std::unique_ptr<Scene> makeCoopGame(GameServices& g, CoopSetup setup, std::unique_ptr<CoopLink> link);
@@ -21,5 +23,11 @@ std::unique_ptr<Scene> makeCoopLobby(GameServices& g, std::optional<CoopSetup> p
 /// 0305: the lobby joining at once the online room `roomId` a friend invited this player to (the pause's « Invitation
 /// reçue »: the run left for it).
 std::unique_ptr<Scene> makeCoopRoomJoin(GameServices& g, const std::string& roomId);
+/// 2.144 (docs/COOP.md « Partie suspendue »): the network game this computer left (« Quitter », a lost link) is kept with
+/// its world for its rejoin window: whether it is the game of relay `key` ("online:<room>", "lan:<address>") on `seat`,
+/// still in its window, and what its link back asks (`ask`: the steps from its world's step only).
+bool keptCoopGame(GameServices& g, const std::string& key, int seat, coopnet::ResumeAsk* ask);
+/// The kept game back with `link` (its GO came with RESUME): the scene to show, nullptr when there is none.
+std::unique_ptr<Scene> resumeCoopGame(GameServices& g, std::unique_ptr<NetCoopLink> link);
 
 }  // namespace cosmic

@@ -423,6 +423,13 @@ struct RaidTestGuest {
     int group = 0;           // the group of the whole raid's simulation (0: a zone)
     bool invincible = false;
 };
+/// 2.144 (docs/RAIDS.md « Tester avec des joueurs invités »): the test opened on the server from its settings (its lobby: the
+/// invited players wait there for « Lancer »): its id, the settings the server has and their revision. Empty: none.
+struct RaidTestLobby {
+    std::string testId, mode;
+    Json config;
+    int rev = 0;
+};
 /// 2.68: an administrator's test of a raid (ADMINISTRATION › Raids › « Tester Asterion »): a
 /// branch of the catalog (raid::Branch::all) and one of its zones, solo and local, never reported
 /// (no consensus, branch state, ranking, contribution nor reward), invincible when asked, the
@@ -462,6 +469,8 @@ struct RaidTestSetup {
     uint32_t ruleSeed = 0;
     /// 2.80: the players invited (none: the test stays local and offline).
     std::vector<RaidTestGuest> guests;
+    /// 2.144: its lobby open on the server (the test then goes through it, launched by its screen).
+    RaidTestLobby lobby;
 };
 std::unique_ptr<Scene> makeRaidTest(GameServices& g, RaidTestSetup setup);
 /// 2.77: « Simuler un raid complet » (ADMINISTRATION › Raids › Tester Asterion, docs/RAIDS.md §21): the
@@ -481,6 +490,8 @@ struct RaidSimSetup {
     int panel = -1;        // captures: the raid's panel open on that tab (0 groups … 3 titan's map)
     /// 2.80: the players invited, each in a group (none: the simulation stays local and offline).
     std::vector<RaidTestGuest> guests;
+    /// 2.144: its lobby open on the server (the simulation then goes through it, launched by its screen).
+    RaidTestLobby lobby;
 };
 std::unique_ptr<Scene> makeRaidSim(GameServices& g, RaidSimSetup setup);
 /// 2.80 (docs/RAIDS.md « Tester avec des joueurs invités »): an invited player joins an administrator's test they accepted (the server's
@@ -489,6 +500,8 @@ struct RaidTestJoin {
     std::string testId, mode, fingerprint, adminName;
     Json config;
     int group = 0;
+    int rev = 0;           // 2.144: the revision of its settings (its relay's GO names it: « raid_test:<rev> »)
+    bool started = false;  // 2.144: launched already (this player waits for the next launch), else in its lobby
 };
 std::unique_ptr<Scene> makeRaidTestJoin(GameServices& g, RaidTestJoin join);
 /// 2.80: the invitations to an administrator's test still to answer (accept, decline), over the current screen.

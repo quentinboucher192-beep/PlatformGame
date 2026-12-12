@@ -91,6 +91,13 @@ public:
     MeasureStore measures;
     /// The keys the player chose for the powers of a level (2.31, saves/power_keys.json).
     PowerKeyOverrides powerKeyOverrides;
+    // 2.144 (docs/COOP.md « Partie suspendue »): one network coop game kept for its rejoin window (the scene itself, its
+    // world as it stopped; never more than one: memory), keyed by its relay; freed after its window (main.cpp) or when
+    // another game starts.
+    std::unique_ptr<Scene> keptGame;
+    std::string keptGameKey;
+    int keptGameSeat = -1;
+    uint64_t keptGameUntil = 0;  // SDL ms
     /// 2.65: the power keys of players 2 and 3 on one computer (saves/power_keys_j2.json, _j3.json).
     std::array<PowerKeyOverrides, 2> coopPowerKeys;
     /// The power keys of local player `player` (0: player 1, `powerKeyOverrides`), and saving them.

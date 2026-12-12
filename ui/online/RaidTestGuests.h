@@ -14,7 +14,13 @@
 //   seat, never one more) or the test already has its 7 invited players.
 //
 // Everything is real: each change goes to the server at once (once the test exists), whose answer is
-// shown; the states are read again every 3 s. Keyboard, gamepad (every control takes the focus, the
+// shown; the states are read again every 3 s.
+//
+// 2.144 (the test's lobby): from the settings, the first invitation opens the test on the server (setConfig: its
+// settings then follow each change, POST /config), so the invitations leave at once; the invited players accept and
+// wait in its lobby (« prêt » once their game built the test), « Lancer » hands it to its screen (handOver), leaving the
+// settings ends it (endLobby). In the test, a player who accepted after its launch waits for the next one: their row
+// offers « Relancer avec <nom> » (takeRelaunch: the test again from step 0, with them). Keyboard, gamepad (every control takes the focus, the
 // lists scroll to it, Échap / B closes) and mouse. Every text is measured into its room (layout(), checked
 // at 1280 × 720 and 1920 × 1080 in French and in English by tests/test_raid_test_guests.cpp).
 
@@ -45,6 +51,9 @@ public:
         bool seen = false;    // 0305: the invited player's game has read it (its server's `seen_at`)
         bool playing = false, connected = false;
         bool busy = false;    // a request about it is under way
+        /// 2.144: its game in the test's lobby (connected), the test built there (« prêt »), or accepted after the launch
+        /// (waiting for the next one).
+        bool lobby = false, ready = false, waiting = false;
     };
     /// A connected player offered by the picker.
     struct Candidate {
@@ -65,6 +74,26 @@ public:
     std::vector<RaidTestGuest> chosen() const;
     /// The test exists on the server: every invitation not sent yet leaves now, each change goes at once.
     void attach(const std::string& testId);
+    /// 2.144, the settings: the test's settings now (`mode`, the `config` of POST /admin/raid-tests). The first invitation
+    /// then opens the test on the server (its lobby), each change after follows (POST /config, a second after the last).
+    void setConfig(const std::string& mode, const Json& config);
+    /// 2.144: the settings left without « Lancer »: the test waiting in its lobby ends (its invitations cancelled).
+    void endLobby();
+    /// 2.144, « Lancer »: the test open from the settings, handed to its screen (nothing when none); this window starts
+    /// over for the next test.
+    struct Lobby {
+        std::string testId, mode;
+        Json config;  // the settings the server has (the screen sends its own first when they differ)
+        int rev = 0;
+    };
+    Lobby handOver();
+    /// 2.144: the invited players who accepted and wait for the launch, and those of them ready (« 2/3 prêts »).
+    int acceptedCount() const;
+    int readyCount() const;
+    /// 2.144: « Relancer avec <nom> » pressed (once).
+    bool takeRelaunch();
+    /// Whether the test was launched (the server's word; before: its lobby).
+    bool started() const { return started_; }
     const std::string& testId() const { return testId_; }
     const std::vector<Guest>& guests() const { return guests_; }
     /// The invitations not over (chosen, waiting, accepted): what the test's settings and the pause tell.
@@ -118,6 +147,8 @@ private:
     bool roomFor(int group, const std::string& except, std::string* why) const;
     void merge(const Json& data);
     void say(const std::string& text, bool error);
+    void openTest();
+    void sendConfig();
 
     GameServices& g_;
     std::shared_ptr<int> life_ = std::make_shared<int>(0);
@@ -140,6 +171,13 @@ private:
     int defaultGroup_ = 0;
     std::string status_;
     bool statusError_ = false;
+    // 2.144: the test opened from its settings.
+    std::string mode_;
+    Json config_, sentConfig_;
+    std::string sentMode_;
+    bool configured_ = false, opening_ = false, configBusy_ = false, started_ = false, relaunch_ = false;
+    float configIn_ = -1.0f;
+    int rev_ = 0;
 };
 
 }  // namespace cosmic

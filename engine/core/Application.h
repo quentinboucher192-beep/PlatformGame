@@ -128,6 +128,10 @@ private:
         float fade = 0.35f;
     };
     void applyPending();
+    /// 2.144: the scenes leaving the stack go through Scene::onDiscard (one may keep itself), then are destroyed.
+    static void discard(std::unique_ptr<Scene> scene);
+    void discardAll();
+    void discardTop();
     void processEvents();
     void renderFrame(float alpha);
     void saveScreenshot(const std::string& path);

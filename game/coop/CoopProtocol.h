@@ -74,6 +74,16 @@ enum class Msg : uint8_t {
                       // u8 on (1: this player wants the same level again with the same team, 0: cancelled), after its RESULT;
                       // relay → game: u8 players, u8 asked (a bit per seat), u8 gone (a bit per seat no longer connected).
                       // Every seat asking: the relay starts a new attempt itself (GO again: a new attempt, the same seats).
+    // 2.144 (docs/COOP.md « Partie suspendue », docs/RAIDS.md « Retour avec le monde gardé »): only with a relay whose
+    // WELCOME said kFeatureResume (an older relay would take them for protocol errors).
+    Caps = 24,        // game → relay: u8 caps (kCapsHold), right after WELCOME: what this game understands
+    Settle = 25,      // game → relay: u8 seat — « Continuer sans lui » (a held seat settled now, the same step everywhere)
+    Hold = 26,        // relay → game: u8 n, n × (u8 seat, u8 reason (kHoldLost, kHoldLeft), u16 seconds left): the seats
+                      // the steps wait for (a team room whose games all keep their world); n = 0: nobody, the game goes on
+    Resume = 27,      // relay → game, before GO: u32 the first step of this connection's frames (the hello's resumeFrom),
+                      // u8 kResumeInPlay (a held seat, back in play at once) or 0 (a raid's return: catch-up, REJOIN)
+    TestRelaunch = 28,// game → relay (a test's administrator, kFeatureRelaunch): the test again from step 0 for every
+                      // computer, the players waiting for it seated (a new attempt: WELCOME, GO)
 };
 
 /// 2.95: WELCOME's features (a relay before 2.95 sends none: its games never send a chat message, which it
@@ -82,6 +92,24 @@ constexpr uint8_t kFeatureChat = 1;
 /// 2.131: the relay starts the same level again for the same team (AGAIN); a relay before 2.131 sends none (its games
 /// go back to the lobby, as before).
 constexpr uint8_t kFeatureAgain = 2;
+/// 2.144: the relay gives the steps from a step on to a game that kept its world (HELLO's resume), holds a team room's
+/// game while a seat is away (HOLD) and settles it (SETTLE); CAPS is understood.
+constexpr uint8_t kFeatureResume = 4;
+/// 2.144 (a test's room): its invited players wait in its lobby before the start, those coming after it wait for the
+/// next launch (kWaitingSeat, no history ever), and its administrator relaunches it (TEST_RELAUNCH).
+constexpr uint8_t kFeatureRelaunch = 8;
+/// 2.144, CAPS: this game shows a held game (HOLD) and keeps its world while a seat is away.
+constexpr uint8_t kCapsHold = 1;
+/// 2.144, HOLD's reasons and RESUME's mode.
+constexpr uint8_t kHoldLost = 0;
+constexpr uint8_t kHoldLeft = 1;
+constexpr uint8_t kResumeInPlay = 1;
+/// 2.144: how long a team room's game waits for a held seat (HOLD) before settling it (standby frames from the step it
+/// stopped at, the same for everyone): its player's game keeps its world as long.
+constexpr uint32_t kHoldMs = 60000;
+/// 2.144: the seat a test's relay gives in WELCOME to an invited player come after the start: it waits for the next
+/// launch (TEST_RELAUNCH), never the history.
+constexpr uint8_t kWaitingSeat = 0xFD;
 /// 2.95: a chat message's bytes on the wire at most (200 characters), and CHAT_LINE's flags.
 constexpr size_t kChatMaxBytes = 1024;
 constexpr uint8_t kChatNotice = 1;   // the relay's own words to this player (a message refused: why)
@@ -101,7 +129,9 @@ struct RoomLevel {
 /// 2.80: Removed — an administrator's test: its administrator removed this player.
 /// 2.80: Rules — the game plays another version of the rules of cooperation than the room (mixed versions
 /// would not play the same run: the game has to be updated).
-enum class EndReason : uint8_t { Finished = 0, HostLeft = 1, TooLong = 2, Refused = 3, Removed = 4, Rules = 5, Cancelled = 6 };  // 6 (2.121): invitation cancelled
+enum class EndReason : uint8_t { Finished = 0, HostLeft = 1, TooLong = 2, Refused = 3, Removed = 4, Rules = 5, Cancelled = 6, Settled = 7, NoResume = 8 };
+// 6 (2.121): invitation cancelled. 2.144: 7 the team went on without this player (their held seat settled), 8 the steps
+// from the kept world's step cannot be given (another attempt, a seat no longer theirs): never the whole history instead.
 /// 2.80: the rules of cooperation a HELLO without them says (a game before 2.80).
 constexpr uint8_t kRulesBefore280 = 3;
 
@@ -191,6 +221,24 @@ struct Reader {
 /// online relay uses the session's own; the ranking asks each player to confirm anyway).
 /// 2.80: then the rules of cooperation this game plays (`rules`, kCoopSimulationVersion by default).
 std::vector<uint8_t> hello(uint8_t wantedSeat, const std::string& name, const std::string& account = {}, int rules = -1);
+/// 2.144: a game that kept its world comes back (a relay that said kFeatureResume only): after the rules, u32 the step
+/// of its world (`from`: the frames from it), u32 the first step it sends inputs for, str the attempt it plays.
+struct ResumeAsk {
+    uint32_t from = 0, inputsFrom = 0;
+    std::string attempt;
+};
+std::vector<uint8_t> helloResume(uint8_t wantedSeat, const std::string& name, const std::string& account, const ResumeAsk& ask, int rules = -1);
+std::vector<uint8_t> caps(uint8_t caps);
+std::vector<uint8_t> settle(uint8_t seat);
+std::vector<uint8_t> testRelaunch();
+struct HoldSeat {
+    uint8_t seat = 0, reason = kHoldLost;
+    uint16_t secondsLeft = 0;
+};
+std::vector<uint8_t> hold(const std::vector<HoldSeat>& seats);
+/// HOLD's content (after its type byte); false when malformed (a seat past kMaxPlayers, more than kMaxPlayers).
+bool readHold(const uint8_t* data, size_t size, std::vector<HoldSeat>& out);
+std::vector<uint8_t> resume(uint32_t from, uint8_t mode);
 std::vector<uint8_t> input(uint32_t firstTick, const InputFrame* frames, size_t count);
 std::vector<uint8_t> ping(uint32_t clockMs, uint16_t lastRoundTripMs);
 std::vector<uint8_t> ready(bool on);

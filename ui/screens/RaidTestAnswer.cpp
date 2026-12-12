@@ -75,6 +75,8 @@ void answer(GameServices& g, const std::shared_ptr<int>& life, const Json& inv, 
                       j.config = t.value("config", Json::object());
                       j.adminName = jstr(t.value("admin", Json::object()), "username");
                       j.group = jget<int>(r.data.value("invitation", Json::object()), "group", 0);
+                      j.rev = jget<int>(t, "config_rev", 0);  // 2.144
+                      j.started = jget<bool>(t, "started", true);
                       done(std::string(), std::move(j));
                   }));
 }

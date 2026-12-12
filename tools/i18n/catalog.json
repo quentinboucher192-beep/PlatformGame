@@ -2157,13 +2157,25 @@
    ]
   },
   {
-   "fr": "acceptée · arrive",
+   "fr": "acceptée · en chargement",
    "where": [
     "ui/online/RaidTestGuests.cpp"
    ]
   },
   {
    "fr": "acceptée · en jeu",
+   "where": [
+    "ui/online/RaidTestGuests.cpp"
+   ]
+  },
+  {
+   "fr": "acceptée · hors ligne",
+   "where": [
+    "ui/online/RaidTestGuests.cpp"
+   ]
+  },
+  {
+   "fr": "acceptée · prêt",
    "where": [
     "ui/online/RaidTestGuests.cpp"
    ]
@@ -2680,7 +2692,31 @@
    ]
   },
   {
+   "fr": "Administrateur : {0}",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "administrateur : {0}",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Administrateur : {0} · connecté",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Administrateur : {0} · pas encore dans le test",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Administrateur du test",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -4367,7 +4403,8 @@
     "game/online/HttpTransport.cpp",
     "game/online/HttpTransportWinHttp.cpp",
     "game/online/OnlineClient.cpp",
-    "ui/online/RaidTestGuests.cpp"
+    "ui/online/RaidTestGuests.cpp",
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -5793,7 +5830,8 @@
     "game/online/Gifts.cpp",
     "game/online/Raids.cpp",
     "game/online/Raids.h",
-    "ui/screens/AdminScene.cpp"
+    "ui/screens/AdminScene.cpp",
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -6275,6 +6313,12 @@
    ]
   },
   {
+   "fr": "Asterion · raid complet simulé",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Asterion · Torse · Antre de Heartbreaker",
    "where": [
     "data/raids/asterion/torse/zone_8.json"
@@ -6332,6 +6376,12 @@
    "fr": "Asterion · Torse · Vestiaire de l'antre",
    "where": [
     "data/raids/asterion/torse/armory_lair.json"
+   ]
+  },
+  {
+   "fr": "Asterion · une zone",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -6746,6 +6796,13 @@
    "fr": "Attend la plateforme mobile",
    "where": [
     "game/raid/nav/Intent.cpp"
+   ]
+  },
+  {
+   "fr": "attend le prochain lancement",
+   "where": [
+    "ui/online/RaidTestGuests.cpp",
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -8799,7 +8856,7 @@
    ]
   },
   {
-   "fr": "Aucune invitation à un test en attente (elles durent 3 minutes).",
+   "fr": "Aucune invitation à un test en attente.",
    "where": [
     "ui/screens/RaidTestInviteScene.cpp"
    ]
@@ -15085,6 +15142,12 @@
    ]
   },
   {
+   "fr": "Ce serveur ne relance pas un test : mettez-le à jour.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Ce serveur ne transporte pas encore le chat des raids : rien n'est envoyé.",
    "where": [
     "game/raid/RaidChat.cpp"
@@ -15133,9 +15196,33 @@
    ]
   },
   {
+   "fr": "Ce test a changé pendant votre attente : acceptez une nouvelle invitation.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ce test a changé pendant votre attente et n'a pas pu être relu : {0}",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ce test est déjà lancé : ses réglages ne changent plus.",
+   "where": [
+    "server/src/raidTests.ts"
+   ]
+  },
+  {
    "fr": "Ce test est terminé.",
    "where": [
     "server/src/raidTests.ts"
+   ]
+  },
+  {
+   "fr": "Ce test ne peut plus être rejoint : le monde gardé sur cet ordinateur n'est plus le sien.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -15391,6 +15478,12 @@
    "fr": "Ces récompenses étaient déjà récupérées.",
    "where": [
     "ui/screens/ClanRaids.cpp"
+   ]
+  },
+  {
+   "fr": "Ces réglages n'ont plus assez de joueurs simulés à remplacer pour les joueurs invités.",
+   "where": [
+    "server/src/raidTests.ts"
    ]
   },
   {
@@ -15756,6 +15849,24 @@
    "fr": "Cette partie n'est plus regardable.",
    "where": [
     "server/src/spectateRooms.ts"
+   ]
+  },
+  {
+   "fr": "Cette partie ne peut plus être rejointe : elle a changé depuis votre départ.",
+   "where": [
+    "game/coop/NetCoopLink.cpp"
+   ]
+  },
+  {
+   "fr": "Cette partie ne peut plus être rejointe : elle n'est plus gardée sur ce PC.",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "Cette partie ne peut plus être rejointe : plus de 60 s se sont écoulées, ou elle a été fermée.",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -16717,6 +16828,12 @@
    "fr": "Chargement de la fiche du raid…",
    "where": [
     "ui/screens/RaidRecapScene.cpp"
+   ]
+  },
+  {
+   "fr": "Chargement de la liste…",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -21260,6 +21377,7 @@
   {
    "fr": "Continuer sans {0}",
    "where": [
+    "ui/screens/CoopGameScene.cpp",
     "ui/screens/DeviceLostUi.cpp"
    ]
   },
@@ -31373,6 +31491,12 @@
    ]
   },
   {
+   "fr": "en chargement",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "En combat",
    "where": [
     "ui/online/ContribBoard.cpp"
@@ -34681,6 +34805,7 @@
    "where": [
     "ui/online/RaidTestGuests.cpp",
     "ui/screens/ProjectsScene.cpp",
+    "ui/screens/RaidGameScene.cpp",
     "ui/screens/RaidTestAnswer.cpp"
    ]
   },
@@ -40168,7 +40293,8 @@
     "game/online/RaidRecap.cpp",
     "game/raid/RaidSimulation.cpp",
     "ui/online/ContribTable.cpp",
-    "ui/screens/AdminRaids.cpp"
+    "ui/screens/AdminRaids.cpp",
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -41684,7 +41810,8 @@
     "ui/online/OnlineWidgets.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/AdminTas.cpp",
-    "ui/screens/MainMenuScene.cpp"
+    "ui/screens/MainMenuScene.cpp",
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -44267,9 +44394,21 @@
    ]
   },
   {
+   "fr": "invitation envoyée",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Invitation envoyée : le joueur la verra dans ses notifications et dans PROJETS → Invitations.",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Invitation envoyée à {0} : elle vaut jusqu'au lancement du test.",
+   "where": [
+    "ui/online/RaidTestGuests.cpp"
    ]
   },
   {
@@ -44445,7 +44584,7 @@
    ]
   },
   {
-   "fr": "Inviter des joueurs connectés… (le test passe alors par le serveur)",
+   "fr": "Inviter des joueurs connectés… (l'invitation part tout de suite)",
    "where": [
     "ui/screens/AdminRaids.cpp"
    ]
@@ -45077,6 +45216,7 @@
     "ui/online/OnlineWidgets.cpp",
     "ui/online/RaidHud.cpp",
     "ui/screens/AdminScene.cpp",
+    "ui/screens/CoopGameScene.cpp",
     "ui/screens/CoopLobbyScene.cpp",
     "ui/screens/DownloadedReplaysUi.cpp",
     "ui/screens/RaidResultsScene.cpp",
@@ -45301,6 +45441,18 @@
    ]
   },
   {
+   "fr": "JOUEURS DU TEST",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Joueurs du test",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "JOUEURS INSCRITS",
    "where": [
     "ui/screens/RaidRosterScene.cpp"
@@ -45310,6 +45462,12 @@
    "fr": "Joueurs inscrits",
    "where": [
     "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "JOUEURS INVITÉS",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -46594,7 +46752,8 @@
     "data/raids/horloger_body.json",
     "data/raids/horloger_sheets.json",
     "game/content/AssetCatalog.cpp",
-    "game/online/Raids.cpp"
+    "game/online/Raids.cpp",
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -46852,6 +47011,12 @@
    ]
   },
   {
+   "fr": "L'Horloger · raid complet simulé",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "L'Horloger · Ruines d'Aethra · Arène d'essai du Pèlerin",
    "where": [
     "data/raids/essais/pelerin/zone_1.json"
@@ -46861,6 +47026,12 @@
    "fr": "L'Horloger · Serre d'Avant · Arène d'essai du Jardinier",
    "where": [
     "data/raids/essais/jardinier/zone_1.json"
+   ]
+  },
+  {
+   "fr": "L'Horloger · une zone",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -47368,6 +47539,18 @@
     "data/levels/glacior_04.json",
     "data/levels/pyralis_04.json",
     "data/levels/sylvanox_04.json"
+   ]
+  },
+  {
+   "fr": "L'équipe a continué sans vous : cette partie ne peut plus être rejointe.",
+   "where": [
+    "game/coop/NetCoopLink.cpp"
+   ]
+  },
+  {
+   "fr": "L'équipe attend : personne ne bouge, le chrono est arrêté.",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
    ]
   },
   {
@@ -48685,6 +48868,18 @@
    ]
   },
   {
+   "fr": "La liaison avec le test n'est pas revenue en 60 s : un joueur simulé a repris votre place, ce test ne peut plus être rejoint.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "La liaison n'est pas revenue à temps : l'équipe a continué sans vous, cette partie ne peut plus être rejointe.",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
    "fr": "La Liche : elle se téléporte entre les quatre autels de sa crypte (l'autel suivant s'illumine avant qu'elle n'y apparaisse), trace des runes funestes sur le sol où vous vous tenez (armées, elles éclatent sous vos pieds : sautez-les ou passez entre deux), lance son Maléfice (un cercle de runes se referme autour de vous : restez dedans et vos sauts s'alourdissent quelques secondes), dresse des murs d'os, appelle ses spectres, et son dernier sort doit être survécu. Rester sous elle ou à côté ne protège pas.",
    "where": [
     "data/news/changelog.json"
@@ -49206,6 +49401,12 @@
    ]
   },
   {
+   "fr": "La partie est suspendue pour toute l'équipe : vous reprenez exactement où vous étiez.",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
    "fr": "La partie est terminée",
    "where": [
     "ui/screens/SpectateScene.cpp"
@@ -49236,6 +49437,12 @@
    "where": [
     "ui/screens/CoopGameScene.cpp",
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "La partie quittée ne peut plus être rejointe (plus de 60 s, ou fermée).",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -49393,6 +49600,12 @@
    "fr": "La première heure",
    "where": [
     "data/enemies/forgeron_fourneau.json"
+   ]
+  },
+  {
+   "fr": "La première invitation ouvre le test sur le serveur : elle part tout de suite, le joueur attend dans son salon que vous le lanciez (sans invité, le test reste local). Un joueur invité prend la place d'un joueur simulé. Un test ne compte jamais.",
+   "where": [
+    "ui/online/RaidTestGuests.cpp"
    ]
   },
   {
@@ -50285,6 +50498,12 @@
    ]
   },
   {
+   "fr": "Lancer la simulation · {0}/{1} prêts",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
    "fr": "Lancer le défi",
    "where": [
     "ui/screens/ChallengesScene.cpp"
@@ -50298,6 +50517,12 @@
   },
   {
    "fr": "Lancer le test",
+   "where": [
+    "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "Lancer le test · {0}/{1} prêts",
    "where": [
     "ui/screens/AdminRaids.cpp"
    ]
@@ -53389,6 +53614,12 @@
    ]
   },
   {
+   "fr": "Le PC qui héberge la partie ne répond plus : cette partie ne peut plus être rejointe.",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Le perchoir des vents !",
    "where": [
     "data/levels/sylvanox_02.json"
@@ -54716,9 +54947,27 @@
    ]
   },
   {
-   "fr": "Le test n'a pas encore commencé : réessayez dans un instant.",
+   "fr": "Le test n'a pas pu être lancé : {0}",
    "where": [
-    "server/src/raidTests.ts"
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Le test n'a pas pu être ouvert sur le serveur : réponse illisible.",
+   "where": [
+    "ui/online/RaidTestGuests.cpp"
+   ]
+  },
+  {
+   "fr": "Le test n'a pas pu être ouvert sur le serveur : {0}",
+   "where": [
+    "ui/online/RaidTestGuests.cpp"
+   ]
+  },
+  {
+   "fr": "Le test repart du début avec {0}.",
+   "where": [
+    "ui/online/RaidTestGuests.cpp"
    ]
   },
   {
@@ -56550,18 +56799,6 @@
    ]
   },
   {
-   "fr": "Les invitations partent au lancement : le test passe alors par le serveur (sans invité, il reste local et hors ligne). Un joueur invité prend la place d'un joueur simulé de son groupe. Un test ne compte jamais.",
-   "where": [
-    "ui/online/RaidTestGuests.cpp"
-   ]
-  },
-  {
-   "fr": "Les invitations partent dès que le test commence ; il ne compte jamais (ni record, ni contribution, ni récompense).",
-   "where": [
-    "ui/screens/RaidGameScene.cpp"
-   ]
-  },
-  {
    "fr": "Les invitations à un test nomment le bon raid : Asterion ou L'Horloger.",
    "where": [
     "data/news/changelog.json"
@@ -56577,6 +56814,18 @@
    "fr": "Les joueurs en combat gardent leur partie : leur nouvelle place compte à leur prochaine entrée.",
    "where": [
     "ui/screens/RaidRosterScene.cpp"
+   ]
+  },
+  {
+   "fr": "Les joueurs invités du salon commencent avec vous, au même pas ; un test ne compte jamais (ni record, ni contribution, ni récompense).",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Les joueurs invités, leur groupe et leur état",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -57228,6 +57477,12 @@
    ]
   },
   {
+   "fr": "Les réglages du test ont changé : relancez-le depuis ses réglages.",
+   "where": [
+    "server/src/raidTests.ts"
+   ]
+  },
+  {
    "fr": "les réglages « {0} » du niveau",
    "where": [
     "editors/level_editor/LevelEditorLive.cpp"
@@ -57801,6 +58056,12 @@
    "fr": "LIAISON PERDUE",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Liaison perdue",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
    ]
   },
   {
@@ -61279,6 +61540,7 @@
     "game/online/OnlineRecord.cpp",
     "game/online/OnlineService.cpp",
     "game/online/Raids.cpp",
+    "ui/online/RaidTestGuests.cpp",
     "ui/screens/AdminRaids.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/AdminScene.cpp",
@@ -67733,6 +67995,12 @@
    ]
   },
   {
+   "fr": "Ouverture du test sur le serveur…",
+   "where": [
+    "ui/online/RaidTestGuests.cpp"
+   ]
+  },
+  {
    "fr": "Ouverture…",
    "where": [
     "ui/screens/DownloadedReplaysUi.cpp"
@@ -69015,6 +69283,12 @@
    ]
   },
   {
+   "fr": "Partie en cours : vous entrerez au prochain lancement de l'administrateur, qui est prévenu (jamais en rattrapant la partie).",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "partie inconnue du titan : {0}",
    "where": [
     "game/raid/RaidSheets.cpp"
@@ -69084,6 +69358,12 @@
    "fr": "Partie suivante",
    "where": [
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Partie suspendue",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
    ]
   },
   {
@@ -71264,6 +71544,12 @@
    "fr": "personne",
    "where": [
     "ui/screens/RaidRecapScene.cpp"
+   ]
+  },
+  {
+   "fr": "Personne d'autre n'est invité pour l'instant.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -76209,6 +76495,12 @@
    ]
   },
   {
+   "fr": "Préparation du test sur cet ordinateur (le monde et ses images)…",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "PRÉPARER UNE MIGRATION",
    "where": [
     "ui/screens/OnlineMigration.cpp"
@@ -76406,7 +76698,8 @@
   {
    "fr": "prêt",
    "where": [
-    "ui/screens/AdminEnemiesDialogs.cpp"
+    "ui/screens/AdminEnemiesDialogs.cpp",
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -76419,6 +76712,12 @@
    "fr": "Prêt : cliquez pour lancer l'installation (le jeu se ferme).",
    "where": [
     "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
+   "fr": "Prêt : le test commence pour tous, au même instant, dès que l'administrateur le lance.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -77415,6 +77714,7 @@
     "ui/screens/BossStoryScene.cpp",
     "ui/screens/MainMenuScene.cpp",
     "ui/screens/ProjectsScene.cpp",
+    "ui/screens/RaidGameScene.cpp",
     "ui/screens/RoomSpectateScene.cpp",
     "ui/screens/SocialScene.cpp"
    ]
@@ -79738,6 +80038,12 @@
    ]
   },
   {
+   "fr": "Reconnexion au relais… ({0} s)",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Reconnexions",
    "where": [
     "ui/screens/AdminRaids.cpp"
@@ -80410,7 +80716,8 @@
    "fr": "refusée",
    "where": [
     "ui/online/RaidTestGuests.cpp",
-    "ui/screens/RaidEventScene.cpp"
+    "ui/screens/RaidEventScene.cpp",
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -80891,6 +81198,12 @@
    "fr": "RELAIS ACTIVÉ",
    "where": [
     "data/levels/sylvanox_01.json"
+   ]
+  },
+  {
+   "fr": "Relancer avec {0}",
+   "where": [
+    "ui/online/RaidTestGuests.cpp"
    ]
   },
   {
@@ -83060,7 +83373,7 @@
    ]
   },
   {
-   "fr": "Revenir dans la partie",
+   "fr": "Revenir dans la partie ({0} s)",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
    ]
@@ -85318,6 +85631,18 @@
    ]
   },
   {
+   "fr": "RÉSEAU · Liaison rétablie : la partie reprend où vous l'aviez laissée",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "RÉSEAU · Liaison rétablie : le test reprend où vous l'aviez laissé",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "RÉSEAU · Liaison rétablie : retour dans l'instance",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -86425,6 +86750,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "SALLE D'ATTENTE DU TEST",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -95550,7 +95881,7 @@
    ]
   },
   {
-   "fr": "Test avec joueurs invités : ouverture sur le serveur…",
+   "fr": "Test avec joueurs invités : lancement sur le serveur…",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -99240,7 +99571,7 @@
    ]
   },
   {
-   "fr": "Un administrateur vous invite ({0}) : répondez sous 3 minutes dans COOPÉRATION (Invitations reçues) ou NOTIFICATIONS.",
+   "fr": "Un administrateur vous invite ({0}) : répondez dans COOPÉRATION (Invitations reçues) ou NOTIFICATIONS.",
    "where": [
     "game/online/OnlineService.cpp"
    ]
@@ -99959,7 +100290,7 @@
    ]
   },
   {
-   "fr": "Un joueur invité prend la place d'un joueur simulé de son groupe ; il a 3 minutes pour accepter. Vous changez son groupe et « Invincible » pendant le test, pour tous les ordinateurs au même pas. Un test ne compte jamais.",
+   "fr": "Un joueur invité prend la place d'un joueur simulé de son groupe. Avant le lancement, il attend dans le salon du test ; après, il attend le suivant (« Relancer avec … »). Groupe et « Invincible » changent à tout moment. Un test ne compte jamais.",
    "where": [
     "ui/online/RaidTestGuests.cpp"
    ]
@@ -105535,6 +105866,18 @@
    ]
   },
   {
+   "fr": "Votre place : dans la zone, à la place d'un joueur simulé",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Votre place : {0}, à la place d'un joueur simulé",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Votre pseudo",
    "where": [
     "ui/screens/AdminCreations.cpp",
@@ -108780,9 +109123,21 @@
    ]
   },
   {
+   "fr": "{0} a perdu la liaison · reprise sans lui dans {1} s",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} a programmé un raid du clan : {1}",
    "where": [
     "server/src/notifications.ts"
+   ]
+  },
+  {
+   "fr": "{0} a quitté la partie · reprise sans lui dans {1} s",
+   "where": [
+    "ui/screens/CoopGameScene.cpp"
    ]
   },
   {
@@ -108971,6 +109326,18 @@
    "where": [
     "ui/screens/BossStatsScene.cpp",
     "ui/widgets/GigabossStatsView.cpp"
+   ]
+  },
+  {
+   "fr": "{0} attend le prochain lancement : « Relancer avec {1} » dans la pause, Joueurs invités",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} attend(ent) le prochain lancement",
+   "where": [
+    "ui/online/RaidTestGuests.cpp"
    ]
   },
   {
@@ -109779,6 +110146,12 @@
    ]
   },
   {
+   "fr": "{0} en chargement",
+   "where": [
+    "ui/online/RaidTestGuests.cpp"
+   ]
+  },
+  {
    "fr": "{0} en jeu",
    "where": [
     "ui/online/RaidTestGuests.cpp"
@@ -110456,6 +110829,12 @@
    "fr": "{0} invitation reçue",
    "where": [
     "ui/screens/ClanScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} invitation(s) en route",
+   "where": [
+    "ui/online/RaidTestGuests.cpp"
    ]
   },
   {
@@ -111552,6 +111931,12 @@
    ]
   },
   {
+   "fr": "{0} prêt(s)",
+   "where": [
+    "ui/online/RaidTestGuests.cpp"
+   ]
+  },
+  {
    "fr": "{0} pts",
    "where": [
     "game/online/Clans.cpp",
@@ -112428,7 +112813,7 @@
    ]
   },
   {
-   "fr": "{0} vous invite ({1}) : répondez sous 3 minutes dans COOPÉRATION (Invitations reçues) ou NOTIFICATIONS.",
+   "fr": "{0} vous invite ({1}) : répondez dans COOPÉRATION (Invitations reçues) ou NOTIFICATIONS.",
    "where": [
     "game/online/OnlineService.cpp"
    ]

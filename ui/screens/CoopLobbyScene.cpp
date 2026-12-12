@@ -387,6 +387,8 @@ public:
 
     void joinNet(std::unique_ptr<CoopTransport> transport, uint8_t wantedSeat = 255) {
         link_ = std::make_unique<NetCoopLink>(std::move(transport), myName(), wantedSeat, g_.online.loggedIn() ? g_.online.playerId() : std::string());
+        if (resuming_ && resumeAsk_) link_->setResume(*resumeAsk_);  // 2.144: the kept game's steps only
+        resumeAsk_.reset();
         if (host_) link_->keepAlive(host_);
         link_->start();
         netError_.clear();
@@ -394,6 +396,7 @@ public:
     }
 
     void leaveNet() {
+        resuming_ = false;
         link_.reset();
         host_.reset();
         roomId_.clear();
@@ -590,6 +593,11 @@ public:
             return;
         }
         if (!link_->endReason().empty()) {
+            // 2.144: the kept game refused (the team went on, or the game changed): it can no longer be rejoined.
+            if (resuming_) {
+                g_.keptGame.reset();
+                resuming_ = false;
+            }
             netError_ = link_->endReason();
             leaveNet();
             return;
@@ -603,7 +611,47 @@ public:
             }
         }
         followRoomLevel();
+        if (link_->go() && link_->resumed()) {
+            resumeKept();  // 2.144: back into the game kept with its world (only the steps from it)
+            return;
+        }
         if (link_->go()) startNetGame();
+    }
+
+    /// 2.144: the game left within its rejoin window, back with the world it kept.
+    void resumeKept() {
+        resuming_ = false;
+        if (searching_) search_.stop();
+        searching_ = false;
+        host_.reset();
+        std::unique_ptr<Scene> scene = resumeCoopGame(g_, std::move(link_));
+        if (!scene) {
+            netError_ = "Cette partie ne peut plus être rejointe : elle n'est plus gardée sur ce PC.";
+            leaveNet();
+            return;
+        }
+        g_.app.switchScene(std::move(scene), 0.3f);
+    }
+
+    /// 2.144: the key of the game just left (its relay), as the kept game is filed.
+    std::string previousKey() const {
+        if (!previous_) return {};
+        return previous_->mode == CoopSetup::Mode::Online ? "online:" + previous_->roomId : "lan:" + previous_->address;
+    }
+
+    /// 2.144: « Revenir dans la partie » with the seconds left, or why the game just left can no longer be rejoined.
+    bool rejoinRow(UIContext& ui, const Rect& r) {
+        if (!previous_ || previous_->localSeat < 0) return false;
+        if (keptCoopGame(g_, previousKey(), previous_->localSeat, nullptr)) {
+            const uint64_t now = SDL_GetTicks();
+            const int left = g_.keptGameUntil > now ? static_cast<int>((g_.keptGameUntil - now) / 1000) : 0;
+            UIContext::ButtonStyle bs;
+            bs.enabled = !link_ && !busy_;
+            return cframe::button(ui, "rejoin", r, "Revenir dans la partie (" + std::to_string(left) + " s)", bs);
+        }
+        const std::string t = "La partie quittée ne peut plus être rejointe (plus de 60 s, ou fermée).";
+        ui.label(t, {r.x, r.center().y}, ui.fitFont(t, FontFace::Body, 16, r.w), Color{185, 191, 230, 255}, Align::Left, FontFace::Body, VAlign::Middle);
+        return false;
     }
 
     void startNetGame() {
@@ -659,9 +707,17 @@ public:
         g_.app.switchScene(makeCoopGame(g_, std::move(s), std::move(link_)), 0.4f);
     }
 
-    /// Back into the network game just left (within 60 s): the same seat.
+    /// Back into the network game just left (within 60 s): the same seat. 2.144: only with the world this computer kept
+    /// (its steps from its own, never the whole history again); without it, the game can no longer be rejoined.
     void rejoin() {
         if (!previous_ || previous_->localSeat < 0) return;
+        coopnet::ResumeAsk ask;
+        if (!keptCoopGame(g_, previousKey(), previous_->localSeat, &ask)) {
+            netError_ = "Cette partie ne peut plus être rejointe : plus de 60 s se sont écoulées, ou elle a été fermée.";
+            return;
+        }
+        resumeAsk_ = ask;
+        resuming_ = true;
         const uint8_t seat = static_cast<uint8_t>(previous_->localSeat);
         if (previous_->mode == CoopSetup::Mode::Online && !previous_->roomId.empty()) connectRoom(previous_->roomId, seat);
         else if (!previous_->address.empty()) {
@@ -1378,7 +1434,7 @@ public:
         if (cframe::button(ui, "host", {left.x + in, y, w, ui.s(48)}, "Héberger la partie", ps)) hostLan();
         y += ui.s(60);
         if (previous_ && previous_->mode == CoopSetup::Mode::Lan && previous_->localSeat >= 0 && !previous_->address.empty() &&
-            cframe::button(ui, "rejoin", {left.x + in, y, w, ui.s(48)}, "Revenir dans la partie"))
+            rejoinRow(ui, {left.x + in, y, w, ui.s(48)}))
             rejoin();
         y = card(right, "Parties du réseau local", "");
         const float rw = right.w - in * 2.0f;
@@ -1439,7 +1495,7 @@ public:
             createRoom();
         y += ui.s(60);
         if (previous_ && previous_->mode == CoopSetup::Mode::Online && previous_->localSeat >= 0 && !previous_->roomId.empty() &&
-            y + ui.s(48) <= left.bottom() - in && cframe::button(ui, "rejoin", {left.x + in, y, w, ui.s(48)}, "Revenir dans la partie"))
+            y + ui.s(48) <= left.bottom() - in && rejoinRow(ui, {left.x + in, y, w, ui.s(48)}))
             rejoin();
         // The right card: « Invitations reçues » or « Salons publics » (each counted).
         cframe::panel(ui, right, false, 14);
@@ -1822,6 +1878,8 @@ public:
     GameServices& g_;
     cframe::Backdrop bg_;  // 2.83: the planets of the main menu
     std::optional<CoopSetup> previous_;
+    bool resuming_ = false;                       // 2.144: the link asks for the kept game's steps
+    std::optional<coopnet::ResumeAsk> resumeAsk_;
     std::future<std::vector<CoopLevel>> levelsFuture_;
     LevelPreloader preload_{g_.content};  // 2.143: the level chosen, read ahead
     std::vector<CoopLevel> levels_;

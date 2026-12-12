@@ -88,6 +88,66 @@ std::vector<uint8_t> hello(uint8_t wantedSeat, const std::string& name, const st
     return o;
 }
 
+std::vector<uint8_t> helloResume(uint8_t wantedSeat, const std::string& name, const std::string& account, const ResumeAsk& ask, int rules) {
+    auto o = hello(wantedSeat, name, account, rules);
+    Writer w{o};
+    w.u32(ask.from);
+    w.u32(ask.inputsFrom);
+    w.str(ask.attempt, 64);
+    return o;
+}
+
+std::vector<uint8_t> caps(uint8_t c) {
+    auto o = msg(Msg::Caps);
+    Writer{o}.u8(c);
+    return o;
+}
+
+std::vector<uint8_t> settle(uint8_t seat) {
+    auto o = msg(Msg::Settle);
+    Writer{o}.u8(seat);
+    return o;
+}
+
+std::vector<uint8_t> testRelaunch() { return msg(Msg::TestRelaunch); }
+
+std::vector<uint8_t> hold(const std::vector<HoldSeat>& seats) {
+    auto o = msg(Msg::Hold);
+    Writer w{o};
+    const size_t n = std::min<size_t>(seats.size(), kMaxPlayers);
+    w.u8(static_cast<uint8_t>(n));
+    for (size_t i = 0; i < n; ++i) {
+        w.u8(seats[i].seat);
+        w.u8(seats[i].reason);
+        w.u16(seats[i].secondsLeft);
+    }
+    return o;
+}
+
+bool readHold(const uint8_t* data, size_t size, std::vector<HoldSeat>& out) {
+    Reader r{data, data + size};
+    const uint8_t n = r.u8();
+    if (!r.ok || n > kMaxPlayers) return false;
+    out.clear();
+    for (uint8_t i = 0; i < n; ++i) {
+        HoldSeat h;
+        h.seat = r.u8();
+        h.reason = r.u8();
+        h.secondsLeft = r.u16();
+        if (!r.ok || h.seat >= kMaxPlayers || h.reason > kHoldLeft || h.secondsLeft > 600) return false;
+        out.push_back(h);
+    }
+    return r.done();
+}
+
+std::vector<uint8_t> resume(uint32_t from, uint8_t mode) {
+    auto o = msg(Msg::Resume);
+    Writer w{o};
+    w.u32(from);
+    w.u8(mode);
+    return o;
+}
+
 std::vector<uint8_t> input(uint32_t firstTick, const InputFrame* frames, size_t count) {
     auto o = msg(Msg::Input);
     Writer w{o};
