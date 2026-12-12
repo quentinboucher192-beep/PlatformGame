@@ -1,4 +1,10 @@
 {
+  "2.146.1": [
+    "Salon coop : un écran figé quelques secondes (une image très longue, la fenêtre déplacée) ne perd plus sa place ; le jeu garde la connexion au relais pendant l'attente (fini « La connexion au relais est perdue »).",
+    "Salon coop : on ne déplace plus son Nova pendant l'attente ; les touches, la manette et la souris ne servent plus qu'aux boutons du salon. « Prêt » fait toujours tourner Nova avec des étincelles.",
+    "Performances : la mesure de la mémoire se fait sur un fil à part, plus jamais sur celui du jeu (fini l'à-coup toutes les 5 secondes sur un PC à court de mémoire).",
+    "Nouveau réglage « Surveillance des performances » (Paramètres › Graphismes), désactivé par défaut : il active les rapports de lenteur et de blocage. Les rapports de plantage restent toujours actifs."
+  ],
   "2.146.0": [
     "Salon coop (réseau local et en ligne) : chaque carte montre Nova sur une plateforme à la couleur du joueur, avec son costume actif (le vôtre, et celui des autres lu sur leur profil en ligne) ; le même costume est porté pendant la partie.",
     "Pendant l'attente, cliquez sur votre Nova (ou atteignez-le au clavier ou à la manette) pour le faire marcher, sauter, se baisser et tourner sur lui-même ; les autres joueurs le voient bouger. Échap ou B rend les boutons.",
