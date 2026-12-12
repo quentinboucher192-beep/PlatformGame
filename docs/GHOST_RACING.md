@@ -78,13 +78,14 @@ un enchaînement, et depuis une startpos : voir plus bas). Les pouvoirs des
 tablettes placées avant le départ sur la route sont donnés (les derniers si les
 emplacements manquent). Le fantôme part du moment où il est passé à ce point. Le segment
 recommence tout seul ; R (ou Vue à la manette) recommence à tout moment.
-**Aucun record, aucune progression, rien n'est envoyé en ligne.**
+**Aucun record officiel, aucune progression, rien n'est envoyé en ligne** ; les temps comptent dans votre SOB personnelle (2.91, départs lancés et arrêtés compris depuis 2.146.2).
 
 2.117 : l'entraînement d'un segment N ≥ 2 commence par un **départ lancé**, comme les points de
 passage lancés de Trackmania : la dernière seconde avant son point de passage, rejouée par votre
 meilleur temps du segment N − 1, puis Nova est à vous au point, dans l'état exact de cette course ;
 le temps part là (voir « Départ lancé (2.117) »). Le segment 1 part du départ du niveau. De 2.95 à
 2.117, l'essai partait du début du segment N − 1, joué en entier comme « élan » non compté.
+2.146.2 : le temps d'un départ lancé ou arrêté **compte dans la SOB** (voir « Règles d'un segment »).
 
 ### Commandes
 
@@ -149,15 +150,26 @@ gardant ses blessures) ramenaient Nova au point d'avant : en repassant, elle all
    du départ du niveau). Même chose pour un enchaînement k..m (k entré après avoir joué k − 1).
    Les courses complètes et vos courses vérifiées en ligne partent du départ : tout y compte. Un
    point sauté (jamais allumé) : le segment qui suit ne compte pas.
-3. **Départ lancé (2.117).** L'entraînement du segment N ≥ 2, ou d'un enchaînement k..m (k ≥ 2),
-   part de son point de passage par un départ lancé (ou, sans lui, un départ arrêté) : ce premier
-   segment n'est **jamais** compté — ni meilleur temps, ni SOB, ni segment d'or, ni « SEGMENT
-   D'OR » —, c'est un temps d'entraînement ; dans un enchaînement k..m, les segments k + 1..m
-   (entrés en jouant k en entier) comptent, l'enchaînement k..m lui-même non (il contient k). Le
-   passage d'un tel essai part de ce point (`BestPassage::From::Checkpoint`) : la règle 2 l'applique
-   d'elle-même. De 2.95 à 2.117, le segment N − 1 était joué en entier comme « élan » non compté
-   (`BestPassage::countFrom`, que plus aucun écran n'utilise).
-4. **Startpos** (voir « Startpos sur le tracé de la SOB ») : l'état de départ est réel ; le segment
+3. **Départ lancé ou arrêté (2.117 ; compté depuis 2.146.2).** L'entraînement du segment N ≥ 2,
+   ou d'un enchaînement k..m (k ≥ 2), part de son point de passage par un départ lancé (ou, sans
+   lui, un départ arrêté). **Ce premier segment compte** — meilleur temps, SOB, segment d'or,
+   « SEGMENT D'OR » —, comme les suivants et l'enchaînement k..m lui-même : entraîner une section
+   sert justement à améliorer sa SOB. Son temps part du franchissement du point (la main au départ
+   lancé, dont le chronomètre est celui du replay ; 0 au départ arrêté) ; un départ lancé dont le
+   point n'est jamais franchi ne compte rien. De 2.117 à 2.146.1, ce premier segment n'était jamais
+   compté (« temps d'entraînement ») ; de 2.95 à 2.117, le segment N − 1 était joué en entier comme
+   « élan » non compté.
+4. **Ce qui ne compte jamais (2.146.2).** Un essai **Invincible** (administrateurs), et les segments
+   où Nova tient un **pouvoir que la route ne donne pas encore** : les pouvoirs donnés au départ
+   (choisis, ou ceux du replay d'un départ lancé) doivent être des pouvoirs de départ du niveau ou
+   des tablettes placées avant ce point sur la route. Sinon, rien ne compte avant le premier point
+   où la route les a tous donnés (`firstFairBoundary`, `game/ghost/TrainingSegments.h`, passé au
+   magasin comme `BestPassage::countFrom`) ; un pouvoir que le niveau ne donne pas avant son dernier
+   point : rien ne compte. Dans un enchaînement, les segments après la tablette comptent. L'écran
+   d'avant la course le dit (« choisis · hors SOB » et une phrase sous les références), la fin de
+   l'essai aussi (« Pouvoir pas encore obtenu ici : … »). Les anciens records restent (aucune remise
+   à zéro : `"rules": 2` ne change pas).
+5. **Startpos** (voir « Startpos sur le tracé de la SOB ») : l'état de départ est réel ; le segment
    où elle se trouve ne compte jamais (partiel), le suivant entré compte.
 
 `PersonalBests::counted` donne les plages qu'un essai compte (ce qu'`add` enregistre et ce que
@@ -186,8 +198,8 @@ fichier `saves/bests.json`). Toutes les sources s'y rejoignent :
 | Source (étiquette) | Ce qui compte |
 |---|---|
 | **Partie** | chaque course depuis le départ du niveau, terminée ou non : tout ce qu'elle a traversé en entier |
-| **Entraînement** | l'entraînement d'un segment (« Répéter un segment ») ; 2.117 : le segment 1 seulement (les autres partent d'un départ lancé, jamais comptés) |
-| **Enchaînement** | l'entraînement de plusieurs segments à la suite (ex. zone 1 → 2) ; 2.117 : sauf son premier segment s'il part d'un départ lancé |
+| **Entraînement** | l'entraînement d'un segment (« Répéter un segment »), départ lancé ou arrêté compris (2.146.2 ; de 2.117 à 2.146.1 : le segment 1 seulement) |
+| **Enchaînement** | l'entraînement de plusieurs segments à la suite (ex. zone 1 → 2), tous ses segments et l'enchaînement lui-même (2.146.2) |
 | **StartPos** | après une startpos (sur le tracé de la SOB, 2.95), chaque segment **entré** ensuite |
 | **En ligne** | les courses du joueur vérifiées en ligne (jamais comptées deux fois) |
 
@@ -288,15 +300,15 @@ segment d'avant (`game/ghost/LaunchedStart.h`, `ui/screens/GameScene.cpp`).
    bouton, le stick hors de son repos) ; s'il tient déjà quelque chose, ses entrées s'appliquent
    aussitôt. Tout passe par `InputFrame` : le replay de l'essai (celui de la SOB jusque-là, la seconde
    lancée, puis le joueur) se rejoue à l'identique depuis le même départ.
-4. **Ce qui compte.** Le segment entré par un départ lancé ne compte jamais : un temps d'entraînement
-   (« TEMPS D'ENTRAÎNEMENT » en fin d'essai, « Ce segment (non compté) », « non compté » dans les temps
-   de passage) ; dans un enchaînement k..m, les segments suivants comptent (« Règles d'un segment »,
-   règle 3).
+4. **Ce qui compte.** 2.146.2 : le segment entré par un départ lancé compte, depuis la main
+   (« Règles d'un segment », règles 3 et 4) ; de 2.117 à 2.146.1, c'était un temps d'entraînement
+   jamais compté. « TEMPS D'ENTRAÎNEMENT », « Ce segment (non compté) » et « non compté » dans les
+   temps de passage ne restent que pour un essai Invincible ou un pouvoir donné avant sa tablette.
 5. **Replis.** Segment 1, ou enchaînement depuis le départ du niveau : le départ du niveau, comme une
    course. Segment N − 1 sans meilleur temps, meilleur temps sans replay, replay qui ne se rejoue plus
    (une autre simulation) ou entraînement « Invincible » : **départ arrêté** au point (sa réapparition,
    les pouvoirs du segment), dit à l'écran d'avant la course et en jeu (« Pas encore de meilleur temps
-   sur A → B : départ arrêté à B »…) ; son premier segment ne compte pas non plus.
+   sur A → B : départ arrêté à B »…) ; son premier segment compte aussi (2.146.2), depuis 0.
 6. **Recommencer** (R, Vue à la manette, et le nouvel essai automatique) refait le départ lancé : le
    replay rejoué jusqu'à la seconde lancée, jamais le segment d'avant par le joueur. Une startpos
    active (posée par F5, choisie par F6 / F7 ou « Partir de SP n ») reste le départ de « Recommencer »,
@@ -442,12 +454,14 @@ segment »), `ui/screens/ChainTrainingScene.cpp` :
   son passage rejoint la SOB unique, avec son replay exact (une seule fois).
 * **Segment d'or** (entraînement, enchaînement, startpos) : dès qu'un segment **que les règles
   comptent** bat son meilleur, un bandeau « SEGMENT D'OR · −0,055 s » le dit, avec la SOB recalculée
-  aussitôt (jamais pour le segment d'un départ lancé ou arrêté, 2.117).
+  aussitôt (2.146.2 : aussi pour le segment d'un départ lancé ou arrêté ; jamais pour un essai
+  Invincible ni avant la tablette d'un pouvoir donné trop tôt).
 * **Départ lancé** (2.117, ci-dessus) : pendant la seconde lancée, le bandeau « DÉPART LANCÉ » et son
   compte à rebours, l'étiquette « ENTRAÎNEMENT · DÉPART LANCÉ » (« DÉPART ARRÊTÉ » au repli) ; puis
-  « À VOUS ! », « Ce segment (non compté) » et son temps depuis le point ; en fin d'essai « TEMPS
-  D'ENTRAÎNEMENT » et « Départ lancé : temps d'entraînement, jamais compté dans la SOB ». Une entrée non
-  vue (passée avant une chute plus loin) : « Entrée du segment non vue : essai non compté ».
+  « À VOUS ! », « Ce segment » et son temps depuis le point (2.146.2 : compté dans la SOB) ; « Ce
+  segment (non compté) », « TEMPS D'ENTRAÎNEMENT » et la raison (« Invincible : … », « Pouvoir pas
+  encore obtenu ici : … ») seulement quand il ne compte pas. Une entrée non vue (passée avant une
+  chute plus loin) : « Entrée du segment non vue : essai non compté ».
 * **Enchaînement** : un panneau « TEMPS DE PASSAGE · ESSAI n » donne chaque segment franchi,
   son temps et son écart au meilleur de ce segment (donc à la SOB unique), le segment en
   cours, l'écart cumulé à la SOB du début de l'essai, le **meilleur possible à l'arrivée**

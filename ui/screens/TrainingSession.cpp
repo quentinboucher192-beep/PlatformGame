@@ -13,6 +13,7 @@
 #include "game/gameplay/InputFrame.h"
 #include "game/ghost/GhostRace.h"
 #include "game/ghost/StartPosStore.h"
+#include "game/ghost/TrainingSegments.h"
 #include "game/levels/LevelData.h"
 #include "ui/widgets/Glyphs.h"
 #include "ui/widgets/UIContext.h"
@@ -57,11 +58,13 @@ void TrainingSession::begin(GameServices& g, const LevelData& level, Setup s) {
     exitAt_ = -1.0f;
     segmentsOut_.clear();
     committed_ = false;
+    fairFrom_ = -2;
     goldGain_ = 0.0f;
     for (const LevelObject& o : level.objects)
         if (o.type == "checkpoint") labels_[o.id] = o.propStr("label");
     if (auto r = g.bests.route(s_.levelKey)) route_ = *r;
     sobAtStart_ = s_.levelKey.empty() ? -1.0f : g.bests.sob(s_.levelKey);
+    computeFairness(false);  // on the objects' x until the route's track is known
     // The route of the level (the checkpoints' order, where a StartPos lies): off the main thread.
     trackFuture_ = COSMIC_ASYNC([l = level, &content = g.content] { return buildProgressTrack(l, content); });
 }
@@ -70,7 +73,10 @@ void TrainingSession::collectTrack() {
     auto track = takeIfReady(trackFuture_, "Parcours du niveau");
     if (!track) return;
     track_ = std::move(*track);
-    if (!track_.valid() || !level_) return;
+    if (!track_.valid() || !level_) {
+        computeFairness(false);  // on the objects' x (the route known before, or none)
+        return;
+    }
     std::vector<std::pair<float, std::string>> cps;
     for (const LevelObject& o : level_->objects)
         if (o.type == "checkpoint") {
@@ -87,6 +93,42 @@ void TrainingSession::collectTrack() {
         if (!known || *known != ids) g_->bests.setRoute(s_.levelKey, ids);
     }
     route_ = std::move(ids);
+    computeFairness(true);
+}
+
+void TrainingSession::computeFairness(bool onTrack) {
+    fairFrom_ = 0;
+    if (!level_ || !s_.training) return;  // a run from the level's start: given nothing
+    // The powers this attempt was given at its start (its replay's setup: chosen, or the tablets
+    // before its checkpoint; a launched start's, that replay's own; a StartPos's).
+    const std::vector<std::string>& given = s_.start.startPos ? s_.start.startPos->powers : s_.start.powers;
+    if (given.empty()) return;
+    // Places along the route, as the training screen orders them (GhostSetupScene: the route's
+    // fraction, the objects' x when it could not be computed).
+    auto place = [&](Vec2 p) { return onTrack && track_.valid() ? track_.fractionAt(p) : p.x; };
+    std::map<std::string, float> cps;
+    std::vector<std::pair<float, std::string>> tablets;
+    for (const LevelObject& o : level_->objects) {
+        if (o.type == "checkpoint") cps[o.id] = place(o.rect.bottomCenter());
+        else if (o.type == "power_unlock") tablets.push_back({place(o.rect.center()), o.propStr("power", "dash")});
+    }
+    std::vector<float> at;
+    for (const std::string& id : route_) {
+        auto it = cps.find(id);
+        at.push_back(it != cps.end() ? it->second : at.empty() ? 0.0f : at.back());
+    }
+    fairFrom_ = firstFairBoundary(given, level_->startPowers, at, tablets);
+}
+
+int TrainingSession::startIndex() const {
+    if (s_.from.empty() || fromStartPos()) return 0;
+    auto it = std::find(route_.begin(), route_.end(), s_.from);
+    return it == route_.end() ? -1 : static_cast<int>(it - route_.begin()) + 1;
+}
+
+std::vector<PersonalBests::Span> TrainingSession::countedSpans(float exitTime) const {
+    if (!g_ || !countsAny()) return {};
+    return g_->bests.counted(s_.levelKey, passage(exitTime));
 }
 
 BestSource TrainingSession::source() const {
@@ -142,8 +184,8 @@ void TrainingSession::resolve(bool wait) {
 BestPassage TrainingSession::passage(float exitTime) const {
     BestPassage p;
     // Where it started: a StartPos, a training's checkpoint, the level's start. 2.117: a launched
-    // start (or a standing one) starts at its checkpoint: the segment from it is not entered by
-    // playing the one before (never counted), the next ones are (PersonalBests::counted).
+    // start (or a standing one) starts at its checkpoint; 2.146.2: the segment from it counts
+    // (PersonalBests::counted), from its crossing (a launched start's hand-off).
     const std::string start = s_.training ? s_.from : std::string{};
     if (fromStartPos()) {
         p.from = BestPassage::From::Elsewhere;
@@ -155,14 +197,21 @@ BestPassage TrainingSession::passage(float exitTime) const {
     }
     p.checkpoints = crossed_;
     p.exitTime = exitTime > 0.0f ? exitTime : -1.0f;
+    // A launched start whose checkpoint was never crossed (the time never started): nothing.
+    if (launched() && !seen_.count(s_.from)) {
+        p.checkpoints.clear();
+        p.exitTime = -1.0f;
+    }
+    // 2.146.2: Nova held a power the route only gives further: only from there.
+    if (fairFrom_ > 0 && fairFrom_ <= static_cast<int>(route_.size())) p.countFrom = route_[static_cast<size_t>(fairFrom_ - 1)];
     return p;
 }
 
 void TrainingSession::onCrossed(const std::string& id, float t, bool exit) {
-    if (!g_ || s_.levelKey.empty() || !s_.counts) return;
+    if (!g_ || !countsAny()) return;
     // The segment that ends here, when the rules count it (entered by playing the one before it
-    // whole; 2.117: never the one a launched start enters): the shortest range that ends here.
-    const std::vector<PersonalBests::Span> spans = g_->bests.counted(s_.levelKey, passage(exit ? t : -1.0f));
+    // whole, or 2.146.2 from the training's checkpoint): the shortest range that ends here.
+    const std::vector<PersonalBests::Span> spans = countedSpans(exit ? t : -1.0f);
     const PersonalBests::Span* seg = nullptr;
     for (const PersonalBests::Span& sp : spans)
         if (sp.range.second == (exit ? std::string{} : id) && std::abs(sp.end - t) < 1e-4f && (!seg || sp.start > seg->start)) seg = &sp;
@@ -213,7 +262,7 @@ PersonalBests::Added TrainingSession::commit(float exitTime, const std::vector<u
     committed_ = true;
     if (measuresDirty_) g_->measures.save();
     measuresDirty_ = false;
-    if (!s_.counts || s_.levelKey.empty()) return out;
+    if (!countsAny()) return out;
     BestAttempt a;
     a.passage = passage(exitTime);
     a.source = source();
@@ -701,8 +750,8 @@ void TrainingSession::drawChainPanel(UIContext& ui, const GameWorld& w, std::vec
     const int a = pos(s_.from, true), b = pos(s_.to, false);
     if (a < 0 || b <= a + 1) return;
     auto boundary = [&](int k) { return k <= 0 || k > n ? std::string{} : route_[static_cast<size_t>(k - 1)]; };
-    // The rows: the segments of the enchaînement (the last six when there are more). 2.117: the
-    // first one, entered by a launched (or standing) start, is a practice time: never counted.
+    // The rows: the segments of the enchaînement (the last six when there are more). 2.146.2: each
+    // counts, but those before the tablet of a power given ahead of the route (fairFrom_).
     struct Row {
         int index;
         std::string from, to;
@@ -710,12 +759,12 @@ void TrainingSession::drawChainPanel(UIContext& ui, const GameWorld& w, std::vec
         bool current = false, gold = false, has = false, first = false, counts = false;
     };
     // What this attempt counts so far (the rules): only those rows compare with their best.
-    const std::vector<PersonalBests::Span> spans = g_->bests.counted(s_.levelKey, passage(-1.0f));
+    const std::vector<PersonalBests::Span> spans = countedSpans(-1.0f);
     auto counted = [&](const std::string& f, const std::string& t) {
         return std::any_of(spans.begin(), spans.end(), [&](const PersonalBests::Span& sp) { return sp.range.first == f && sp.range.second == t; });
     };
     const float entry = entryTime();
-    const int counting = firstCounts() ? a : a + 1;  // the first row that may count
+    const int counting = !countsAny() ? b : std::max(a, fairFrom_);  // the first row that may count
     std::vector<Row> rows;
     float t0 = std::max(0.0f, entry), cumGap = 0.0f;
     bool t0Known = entry >= 0.0f, cumKnown = true;

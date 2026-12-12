@@ -8311,6 +8311,12 @@
    ]
   },
   {
+   "fr": "Aucun rapport de lenteur ni de blocage. Les rapports de plantage restent toujours actifs.",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
    "fr": "Aucun rapport pour l'instant.",
    "where": [
     "ui/screens/AdminReports.cpp"
@@ -11925,12 +11931,6 @@
    ]
   },
   {
-   "fr": "boutons",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
-   ]
-  },
-  {
    "fr": "Boutons de la fiche : « Tableau des contributions » (celui du clan, raid entier puis zone par zone), « Carte du titan », « Revoir le film de victoire », « Fiche de l'événement » et « Noter ce raid » quand vous l'avez joué. Tout vient du serveur, des seules données validées par les groupes ; ce qui attend encore sa majorité est dit « en attente de validation ». Seuls les membres du clan voient ses fiches.",
    "where": [
     "data/news/changelog.json"
@@ -15154,7 +15154,7 @@
    ]
   },
   {
-   "fr": "Ce segment n'a encore jamais été parcouru en entier : son premier essai fera sa référence.",
+   "fr": "Ce segment n'a encore jamais été parcouru en entier : son premier essai fera sa référence.{0}",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
    ]
@@ -17522,6 +17522,12 @@
    ]
   },
   {
+   "fr": "choisis · hors SOB",
+   "where": [
+    "ui/screens/GhostSetupScene.cpp"
+   ]
+  },
+  {
    "fr": "Choisissez au moins une récompense et un joueur.",
    "where": [
     "ui/screens/AdminGifts.cpp"
@@ -17768,12 +17774,6 @@
    ]
   },
   {
-   "fr": "Choisit encore… (s'amuse avec Nova)",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
-   ]
-  },
-  {
    "fr": "choisit un pouvoir",
    "where": [
     "game/gameplay/HudTeam.cpp",
@@ -17848,7 +17848,7 @@
    ]
   },
   {
-   "fr": "Chrono à {0} ; le premier segment ne compte pas, les suivants oui.",
+   "fr": "Chrono à {0} ; chaque segment compte dans votre SOB.",
    "where": [
     "ui/screens/ChainTrainingScene.cpp"
    ]
@@ -30265,25 +30265,13 @@
    ]
   },
   {
-   "fr": "Départ arrêté : le premier segment ne compte pas, les suivants oui",
-   "where": [
-    "ui/screens/GameScene.cpp"
-   ]
-  },
-  {
-   "fr": "Départ arrêté : temps d'entraînement, jamais compté dans la SOB",
-   "where": [
-    "ui/screens/GameScene.cpp"
-   ]
-  },
-  {
    "fr": "Départ arrêté à {0}",
    "where": [
     "ui/screens/GameScene.cpp"
    ]
   },
   {
-   "fr": "Départ arrêté à {0} : le meilleur de {1} → {2} n'a pas de replay. Temps d'entraînement : ce segment ne compte jamais.",
+   "fr": "Départ arrêté à {0} : le meilleur de {1} → {2} n'a pas de replay. Ce segment compte dans votre SOB.{3}",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
    ]
@@ -30295,7 +30283,7 @@
    ]
   },
   {
-   "fr": "Départ arrêté à {0} : {1} → {2} n'a pas encore de meilleur temps. Temps d'entraînement : ce segment ne compte jamais.",
+   "fr": "Départ arrêté à {0} : {1} → {2} n'a pas encore de meilleur temps. Ce segment compte dans votre SOB.{3}",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
    ]
@@ -30338,7 +30326,7 @@
    ]
   },
   {
-   "fr": "Départ lancé : la dernière seconde de votre meilleur temps sur {0} → {1} se rejoue seule (état exact de cette course, pouvoirs compris ; vos commandes ignorées), puis Nova est à vous à {2}. Temps d'entraînement : ce segment ne compte jamais.",
+   "fr": "Départ lancé : la dernière seconde de votre meilleur temps sur {0} → {1} se rejoue seule (état exact de cette course, pouvoirs compris ; vos commandes ignorées), puis Nova est à vous à {2}. Ce segment compte dans votre SOB.",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
    ]
@@ -30347,18 +30335,6 @@
    "fr": "Départ lancé : la dernière seconde de votre meilleur temps sur {0} → {1} se rejoue seule, vos commandes ignorées.",
    "where": [
     "ui/screens/ChainTrainingScene.cpp"
-   ]
-  },
-  {
-   "fr": "Départ lancé : le premier segment ne compte pas, les suivants oui",
-   "where": [
-    "ui/screens/GameScene.cpp"
-   ]
-  },
-  {
-   "fr": "Départ lancé : temps d'entraînement, jamais compté dans la SOB",
-   "where": [
-    "ui/screens/GameScene.cpp"
    ]
   },
   {
@@ -44453,6 +44429,12 @@
    ]
   },
   {
+   "fr": "Invincible : temps d'entraînement, non compté dans la SOB",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
    "fr": "Invincible désactivé",
    "where": [
     "ui/screens/GameScene.cpp"
@@ -54695,7 +54677,7 @@
    ]
   },
   {
-   "fr": "Le segment recommence dès son arrivée. Aucun record, aucune progression, rien n'est envoyé en ligne.",
+   "fr": "Le segment recommence dès son arrivée. Ses temps comptent dans votre SOB ; rien n'est envoyé en ligne.{0}",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
    ]
@@ -59837,12 +59819,6 @@
    "fr": "Marcher",
    "where": [
     "game/tutorial/Tutorial.cpp"
-   ]
-  },
-  {
-   "fr": "marcher",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -65332,6 +65308,12 @@
    ]
   },
   {
+   "fr": "non mesuré",
+   "where": [
+    "engine/core/Application.cpp"
+   ]
+  },
+  {
    "fr": "Non résolu",
    "where": [
     "ui/screens/AdminReports.cpp"
@@ -65832,6 +65814,12 @@
   },
   {
    "fr": "Nouveau réglage dans les paramètres en ligne : « Mes amis peuvent me regarder jouer » (activé par défaut). Le décocher, masquer sa présence ou bloquer un joueur arrête aussitôt toute diffusion ; rien de la partie n'est conservé par le serveur.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Nouveau réglage « Surveillance des performances » (Paramètres › Graphismes), désactivé par défaut : il active les rapports de lenteur et de blocage. Les rapports de plantage restent toujours actifs.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -67943,12 +67931,6 @@
    "fr": "Ou bien",
    "where": [
     "ui/screens/DeviceLostUi.cpp"
-   ]
-  },
-  {
-   "fr": "ou clic sur Nova : jouer avec lui",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -71677,6 +71659,12 @@
    "fr": "Performance non envoyée",
    "where": [
     "game/online/OnlineService.cpp"
+   ]
+  },
+  {
+   "fr": "Performances : la mesure de la mémoire se fait sur un fil à part, plus jamais sur celui du jeu (fini l'à-coup toutes les 5 secondes sur un PC à court de mémoire).",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -75490,9 +75478,27 @@
    ]
   },
   {
+   "fr": "Pouvoir pas encore obtenu ici : les segments avant sa tablette ne comptent pas",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Pouvoir pas encore obtenu ici : temps d'entraînement, non compté dans la SOB",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
    "fr": "Pouvoir pris (s)",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Pouvoir que la route ne donne pas : non compté dans la SOB",
+   "where": [
+    "ui/screens/GameScene.cpp"
    ]
   },
   {
@@ -79602,6 +79608,12 @@
    "fr": "Rapports : « Copier le rapport » (presse-papiers) et « Exporter » (un .zip avec le rapport, sa version lisible et son minidump), au clavier, à la manette et à la souris ; rien de secret n'y figure (jetons, mots de passe, adresses retirés).",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Rapports de lenteur et de blocage enregistrés sur cet ordinateur. Les rapports de plantage restent toujours actifs.",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
    ]
   },
   {
@@ -87046,6 +87058,18 @@
    ]
   },
   {
+   "fr": "Salon coop : on ne déplace plus son Nova pendant l'attente ; les touches, la manette et la souris ne servent plus qu'aux boutons du salon. « Prêt » fait toujours tourner Nova avec des étincelles.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Salon coop : un écran figé quelques secondes (une image très longue, la fenêtre déplacée) ne perd plus sa place ; le jeu garde la connexion au relais pendant l'attente (fini « La connexion au relais est perdue »).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Salon en équipe",
    "where": [
     "game/online/OnlineService.cpp"
@@ -87617,12 +87641,6 @@
    ]
   },
   {
-   "fr": "sauter",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
-   ]
-  },
-  {
    "fr": "Sauter 1 000 fois.",
    "where": [
     "data/achievements/achievements.json"
@@ -88105,12 +88123,6 @@
     "data/enemies/astrarque.json",
     "data/enemies/echo_forge_core.json",
     "data/enemies/forge_core.json"
-   ]
-  },
-  {
-   "fr": "se baisser",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -93166,12 +93178,6 @@
    ]
   },
   {
-   "fr": "sur Nova : jouer avec lui",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
-   ]
-  },
-  {
    "fr": "sur place",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -93312,6 +93318,12 @@
    "fr": "Surveillance",
    "where": [
     "game/enemies/EnemyDefinition.cpp"
+   ]
+  },
+  {
+   "fr": "Surveillance des performances",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
    ]
   },
   {
@@ -94593,6 +94605,12 @@
   },
   {
    "fr": "TEMPS D'ENTRAÎNEMENT  {0}",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Temps d'entraînement, non compté dans la SOB",
    "where": [
     "ui/screens/GameScene.cpp"
    ]
@@ -96589,6 +96607,12 @@
    ]
   },
   {
+   "fr": "textures {0} Mo (+ textes {1}, cibles {2}, terrain {3}), pixels décodés {4} Mo, sons {5} Mo",
+   "where": [
+    "engine/core/Application.cpp"
+   ]
+  },
+  {
    "fr": "Thaïlande",
    "where": [
     "data/online/countries.json",
@@ -97609,12 +97633,6 @@
    "fr": "Tourne en sens inverse de cette roue, au rapport de leurs dents",
    "where": [
     "game/levels/ObjectTypes.cpp"
-   ]
-  },
-  {
-   "fr": "tourner",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -100868,6 +100886,12 @@
    "fr": "Un point à chaque date où l'un des deux a changé · la bande = temps gagnable (PB − SOB)",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
+   ]
+  },
+  {
+   "fr": "Un pouvoir choisi n'est pas encore obtenu ici : ce segment ne comptera pas dans la SOB.",
+   "where": [
+    "ui/screens/GhostSetupScene.cpp"
    ]
   },
   {
@@ -108603,6 +108627,7 @@
   {
    "fr": "{0} / {1} Mo",
    "where": [
+    "engine/core/Application.cpp",
     "ui/screens/NotificationsScene.cpp"
    ]
   },
@@ -118890,12 +118915,6 @@
    "fr": "◆ Relique",
    "where": [
     "ui/widgets/HeartSheetView.cpp"
-   ]
-  },
-  {
-   "fr": "◆ TU CONTRÔLES NOVA",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {

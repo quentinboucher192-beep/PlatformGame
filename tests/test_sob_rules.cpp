@@ -13,6 +13,7 @@
 #include "game/ghost/GhostStore.h"
 #include "game/ghost/KeptReplays.h"
 #include "game/ghost/PersonalBests.h"
+#include "game/ghost/TrainingSegments.h"
 #include "game/online/Replay.h"
 #include "game/records/PlayStats.h"
 #include "tests/TestFramework.h"
@@ -60,7 +61,7 @@ size_t filesIn(const fs::path& dir) {
 
 }  // namespace
 
-TEST_CASE("segment rules: a death inside a segment is part of its time; a range entered from where an attempt appeared never counts") {
+TEST_CASE("segment rules: a death inside a segment is part of its time; 2.146.2: a training's start checkpoint counts") {
     PersonalBests b;
     b.setRoute(kKey, kRoute);
     // A run from the level's start that fell in a → b (its chronometer kept running): a → b is the
@@ -69,14 +70,26 @@ TEST_CASE("segment rules: a death inside a segment is part of its time; a range 
     CHECK_NEAR(b.record(kKey, "", "a")->best, 10.0f, 1e-4);
     CHECK_NEAR(b.record(kKey, "a", "b")->best, 21.0f, 1e-4);
     CHECK(added.newBests.size() == 3);  // start → a, a → b, start → b
-    // A section training that appears at a (a standing start, no run-up): a → b is not entered as
-    // in a run — never counted, whatever its time.
+    // A section training that starts at a (a standing start): 2.146.2, a → b counts — training a
+    // segment improves its best (2.117 – 2.146.1: never counted).
     added = b.add(kKey, attempt(BestPassage::From::Checkpoint, "a", {{"b", 4.0f}, {"c", 9.0f}}, -1.0f, BestSource::Training, "2026-11-27 10:05"));
-    CHECK_NEAR(b.record(kKey, "a", "b")->best, 21.0f, 1e-4);
-    CHECK(b.record(kKey, "a", "b")->passages == 1);
-    CHECK(b.record(kKey, "a", "c") == nullptr);
+    CHECK_NEAR(b.record(kKey, "a", "b")->best, 4.0f, 1e-4);
+    CHECK(b.record(kKey, "a", "b")->passages == 2);
+    CHECK_NEAR(b.record(kKey, "a", "c")->best, 9.0f, 1e-4);
     // b → c was entered after playing a → b whole in that attempt: it counts.
     CHECK_NEAR(b.record(kKey, "b", "c")->best, 5.0f, 1e-4);
+    CHECK(added.newBests.size() == 3);
+    // A launched start: its chronometer is the replay's; the segment runs from the hand-off at a
+    // (its crossing), never from 0.
+    added = b.add(kKey, attempt(BestPassage::From::Checkpoint, "a", {{"a", 40.0f}, {"b", 43.5f}}, -1.0f, BestSource::Training, "2026-11-27 10:06"));
+    CHECK_NEAR(b.record(kKey, "a", "b")->best, 3.5f, 1e-4);
+    CHECK(added.newBests.size() == 1);
+    // 2.146.2: powers ahead of the route (countFrom: where the route gives them): nothing before it.
+    BestAttempt ahead = attempt(BestPassage::From::Checkpoint, "a", {{"b", 1.0f}, {"c", 2.0f}}, -1.0f, BestSource::Training, "2026-11-27 10:07");
+    ahead.passage.countFrom = std::string("b");
+    added = b.add(kKey, ahead);
+    CHECK_NEAR(b.record(kKey, "a", "b")->best, 3.5f, 1e-4);  // not 1.0: Nova held a power a run gets only at b
+    CHECK_NEAR(b.record(kKey, "b", "c")->best, 1.0f, 1e-4);
     CHECK(added.newBests.size() == 1);
     // A checkpoint skipped (never lit): the segment after it was not entered by a whole one: no range.
     PersonalBests s;
@@ -295,4 +308,17 @@ TEST_CASE("segment rules: nothing of before comes back — old segment and train
     const PlayStatsData merged = mergePlayStats(mine, theirs, store.today());
     CHECK(merged.runs.at("sylvanox_02").segment("", "p")->best < 0.0f);
     CHECK_NEAR(merged.runs.at("sylvanox_02").segment("p", "q")->best, 17.0f, 1e-3);
+}
+
+TEST_CASE("segment rules (2.146.2): the first boundary where a training's powers are ones a run holds") {
+    const std::vector<std::string> start = {"dash"};
+    const std::vector<float> cps = {0.2f, 0.5f, 0.8f};  // checkpoints 1..3 along the route
+    const std::vector<std::pair<float, std::string>> tablets = {{0.1f, "wave"}, {0.5f, "shield"}, {0.6f, "glide"}};
+    CHECK(firstFairBoundary({}, start, cps, tablets) == 0);
+    CHECK(firstFairBoundary({"dash"}, start, cps, tablets) == 0);          // a start power
+    CHECK(firstFairBoundary({"wave"}, start, cps, tablets) == 1);          // its tablet before checkpoint 1
+    CHECK(firstFairBoundary({"shield"}, start, cps, tablets) == 2);        // right at checkpoint 2: held there
+    CHECK(firstFairBoundary({"wave", "glide"}, start, cps, tablets) == 3);  // the furthest one decides
+    CHECK(firstFairBoundary({"grapple"}, start, cps, tablets) == -1);      // never given by the level
+    CHECK(firstFairBoundary({"glide"}, start, {0.2f, 0.5f}, tablets) == -1);  // only after the last checkpoint
 }

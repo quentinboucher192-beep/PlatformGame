@@ -562,7 +562,7 @@ TEST_CASE("training screens: segment N ≥ 2 starts with a launched start: that 
     CHECK(ls && ls->launching());
     if (!ls) return;
     const TrainingSession& s = game->trainingSession();
-    CHECK(s.launched() && s.inLaunch() && !s.firstCounts() && !s.chain());
+    CHECK(s.launched() && s.inLaunch() && s.firstCounts() && !s.chain());  // 2.146.2: it counts
     CHECK(s.entryTime() < 0.0f);  // the time has not started
     CHECK(game->world()->timer().elapsed() >= ref.chrono - kLaunchSeconds - 0.05f && game->world()->timer().elapsed() < ref.chrono);
     CHECK(game->world()->checkpointId() == "o63");
@@ -747,7 +747,7 @@ TEST_CASE("training screens: a launched start's fallbacks: segment 1 from the le
         CHECK(!game->preparing() && !game->launchedStart());
         CHECK(game->standingReason() == LaunchMissing::NoBest);
         const TrainingSession& s = game->trainingSession();
-        CHECK(s.standing() && !s.launched() && !s.firstCounts());
+        CHECK(s.standing() && !s.launched() && s.firstCounts());  // 2.146.2: it counts
         CHECK(s.entryTime() == 0.0f);
         CHECK(game->world()->checkpointId() == "o410");  // its checkpoint, its respawn
         CHECK((game->world()->player().feet() - checkpointFeet(*level, "o410")).length() < 48.0f);
@@ -775,7 +775,7 @@ TEST_CASE("training screens: a launched start's fallbacks: segment 1 from the le
     }
 }
 
-TEST_CASE("training session: a launched start's segment never counts; in an enchaînement k..m, the segments after k do") {
+TEST_CASE("training session (2.146.2): a launched or standing start's segment counts, as an enchaînement's; never with a power ahead of the route") {
     Rig rig(1280, 720, Language::French);
     GameServices& g = *rig.g;
     auto level = g.content.loadLevel("sylvanox_01");
@@ -783,8 +783,9 @@ TEST_CASE("training session: a launched start's segment never counts; in an ench
     if (!level) return;
     // Les Ruines Suspendues: Seuil des Anciens (o63), Canopée brisée (o140), Jardins gardés (o206),
     // Ponts suspendus (o252)… A level version of its own (nothing else counted there).
-    const std::string key = GhostStore::levelKey("sylvanox_01", std::string(64, 'l'));
-    auto attempt = [&](const std::string& from, const std::string& to, bool launched, const std::function<void(TrainingSession&)>& play) {
+    std::string key = GhostStore::levelKey("sylvanox_01", std::string(64, 'l'));
+    auto attempt = [&](const std::string& from, const std::string& to, bool launched, const std::function<void(TrainingSession&)>& play,
+                       std::vector<std::string> powers = {}) {
         GameWorld w(WorldServices{g.app.resources(), g.app.audio(), g.content, nullptr, 0.0f, 0.7f}, WorldMode::Play);
         w.setKeysPerSlot(true);
         w.load(*level);
@@ -798,6 +799,9 @@ TEST_CASE("training session: a launched start's segment never counts; in an ench
         ss.from = from;
         ss.to = to;
         ss.launched = launched;
+        ss.start.checkpointId = from;
+        ss.start.powers = std::move(powers);
+        ss.start.powersChosen = !ss.start.powers.empty();
         s.begin(g, *level, ss);
         CHECK(waitFor(rig, [&] {
             s.afterStep(w);
@@ -808,42 +812,47 @@ TEST_CASE("training session: a launched start's segment never counts; in an ench
     };
     // One segment from a launched start (Canopée brisée → Jardins gardés): a checkpoint of that run's
     // in its last second (none here but Seuil, lit long before), the hand-off at Canopée (41 s), the
-    // end at Jardins (55 s): 14 s of practice, never counted.
+    // end at Jardins (55 s): 14 s from the hand-off, counted.
     auto added = attempt("o140", "o206", true, [&](TrainingSession& s) {
         CHECK(s.inLaunch() && s.entryTime() < 0.0f);
+        CHECK(s.firstCounts() && !s.powersAhead());
         s.onCheckpoint("o63", 40.5f);  // that run's, in the launched second: not the attempt's
         s.onCheckpoint("o140", 41.0f);
         CHECK(!s.inLaunch() && std::abs(s.entryTime() - 41.0f) < 1e-4f);
         s.onCheckpoint("o206", 55.0f);
         CHECK(std::abs(s.rangeTime(55.0f) - 14.0f) < 1e-4f);
     });
+    CHECK(added.newBests.size() == 1);
+    if (const auto* r = g.bests.record(key, "o140", "o206")) CHECK(std::abs(r->best - 14.0f) < 1e-4f && r->source == BestSource::Training);
+    else CHECK(false);
+    CHECK(g.bests.record(key, "o63", "o140") == nullptr);  // the launched second: never
+    // A launched start whose checkpoint was never crossed (the time never started): nothing.
+    added = attempt("o140", "o206", true, [&](TrainingSession& s) { s.onCheckpoint("o206", 30.0f); });
     CHECK(added.newBests.empty());
-    CHECK(g.bests.record(key, "o140", "o206") == nullptr);
-    CHECK(g.bests.record(key, "o63", "o140") == nullptr);
-    // An enchaînement Canopée → Ponts suspendus from a launched start: its first segment does not
-    // count, nor the whole range (it holds it); Jardins → Ponts, entered by playing the one before, does.
+    // An enchaînement Canopée → Ponts suspendus from a launched start: every segment and range counts.
     added = attempt("o140", "o252", true, [&](TrainingSession& s) {
         s.onCheckpoint("o140", 41.0f);
-        s.onCheckpoint("o206", 55.0f);
-        s.onCheckpoint("o252", 70.0f);
+        s.onCheckpoint("o206", 54.5f);
+        s.onCheckpoint("o252", 69.5f);
     });
-    CHECK(g.bests.record(key, "o140", "o206") == nullptr);
-    CHECK(g.bests.record(key, "o140", "o252") == nullptr);
-    CHECK(g.bests.record(key, "o206", "o252") != nullptr);
+    if (const auto* r = g.bests.record(key, "o140", "o206")) CHECK(std::abs(r->best - 13.5f) < 1e-4f && r->source == BestSource::Chain);
+    if (const auto* r = g.bests.record(key, "o140", "o252")) CHECK(std::abs(r->best - 28.5f) < 1e-4f);
+    else CHECK(false);
     if (const auto* r = g.bests.record(key, "o206", "o252")) CHECK(std::abs(r->best - 15.0f) < 1e-4f && r->source == BestSource::Chain);
-    CHECK(added.newBests.size() == 1);
-    // The same from a standing start (no launched start): the same rule.
+    else CHECK(false);
+    CHECK(added.newBests.size() == 3);
+    // The same from a standing start (no launched start): the same rule, from 0.
     added = attempt("o140", "o311", false, [&](TrainingSession& s) {
-        CHECK(s.standing() && s.entryTime() == 0.0f);
+        CHECK(s.standing() && s.entryTime() == 0.0f && s.firstCounts());
         s.onCheckpoint("o206", 13.0f);
         s.onCheckpoint("o252", 27.0f);
         s.onCheckpoint("o311", 40.0f);
     });
-    CHECK(g.bests.record(key, "o140", "o206") == nullptr);
+    if (const auto* r = g.bests.record(key, "o140", "o206")) CHECK(std::abs(r->best - 13.0f) < 1e-4f);
     if (const auto* r = g.bests.record(key, "o206", "o252")) CHECK(std::abs(r->best - 14.0f) < 1e-4f);
     CHECK(g.bests.record(key, "o252", "o311") != nullptr);
     CHECK(g.bests.record(key, "o206", "o311") != nullptr);
-    CHECK(g.bests.record(key, "o140", "o311") == nullptr);
+    CHECK(g.bests.record(key, "o140", "o311") != nullptr);
     // From the level's start (segment 1, enchaînement 1..2): everything counts, as a run.
     added = attempt("", "o140", false, [&](TrainingSession& s) {
         CHECK(s.firstCounts());
@@ -853,6 +862,34 @@ TEST_CASE("training session: a launched start's segment never counts; in an ench
     CHECK(g.bests.record(key, "", "o63") != nullptr);
     CHECK(g.bests.record(key, "o63", "o140") != nullptr);
     CHECK(g.bests.record(key, "", "o140") != nullptr);
+    // Powers chosen ahead of the route: Onde (its tablet after Canopée) and Bouclier (before
+    // Jardins) from Canopée — nothing counts before Jardins, where a run holds both.
+    key = GhostStore::levelKey("sylvanox_01", std::string(64, 'p'));
+    added = attempt(
+        "o140", "o252", false,
+        [&](TrainingSession& s) {
+            CHECK(s.powersAhead() && !s.firstCounts() && s.countsAny());
+            s.onCheckpoint("o206", 9.0f);
+            s.onCheckpoint("o252", 20.0f);
+        },
+        {"wave", "shield"});
+    CHECK(g.bests.record(key, "o140", "o206") == nullptr);
+    CHECK(g.bests.record(key, "o140", "o252") == nullptr);
+    if (const auto* r = g.bests.record(key, "o206", "o252")) CHECK(std::abs(r->best - 11.0f) < 1e-4f);
+    else CHECK(false);
+    // The same powers from Jardins: a run holds them there, it counts.
+    added = attempt("o206", "o252", false, [&](TrainingSession& s) {
+        CHECK(!s.powersAhead() && s.firstCounts());
+        s.onCheckpoint("o252", 10.5f);
+    }, {"wave", "shield"});
+    if (const auto* r = g.bests.record(key, "o206", "o252")) CHECK(std::abs(r->best - 10.5f) < 1e-4f);
+    // A power this level never gives: nothing counts.
+    added = attempt("o206", "o252", false, [&](TrainingSession& s) {
+        CHECK(s.powersAhead() && !s.countsAny());
+        s.onCheckpoint("o252", 5.0f);
+    }, {"grapple"});
+    CHECK(added.newBests.empty());
+    if (const auto* r = g.bests.record(key, "o206", "o252")) CHECK(std::abs(r->best - 10.5f) < 1e-4f);
 }
 
 TEST_CASE("training screens: the launched start's banner, the tag, the references and the splits clear of each other and of the HUD, 1280 x 720 and 1920 x 1080, French and English") {

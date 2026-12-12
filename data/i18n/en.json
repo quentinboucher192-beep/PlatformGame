@@ -20208,6 +20208,24 @@
     "Salon coop : un écran figé quelques secondes (une image très longue, la fenêtre déplacée) ne perd plus sa place ; le jeu garde la connexion au relais pendant l'attente (fini « La connexion au relais est perdue »).": "Coop lobby: a screen frozen for a few seconds (a very long frame, the window being moved) no longer loses its place; the game keeps the connection to the relay while waiting (no more \"The connection to the relay was lost\").",
     "Salon coop : on ne déplace plus son Nova pendant l'attente ; les touches, la manette et la souris ne servent plus qu'aux boutons du salon. « Prêt » fait toujours tourner Nova avec des étincelles.": "Coop lobby: you no longer move your Nova while waiting; the keys, the gamepad and the mouse only work the lobby's buttons. \"Ready\" still makes Nova spin with sparkles.",
     "Performances : la mesure de la mémoire se fait sur un fil à part, plus jamais sur celui du jeu (fini l'à-coup toutes les 5 secondes sur un PC à court de mémoire).": "Performance: the memory is measured on a thread of its own, never on the game's (no more hitch every 5 seconds on a PC short of memory).",
-    "Nouveau réglage « Surveillance des performances » (Paramètres › Graphismes), désactivé par défaut : il active les rapports de lenteur et de blocage. Les rapports de plantage restent toujours actifs.": "New \"Performance monitoring\" setting (Settings › Graphics), off by default: it turns on the slowness and freeze reports. Crash reports always stay on."
+    "Nouveau réglage « Surveillance des performances » (Paramètres › Graphismes), désactivé par défaut : il active les rapports de lenteur et de blocage. Les rapports de plantage restent toujours actifs.": "New \"Performance monitoring\" setting (Settings › Graphics), off by default: it turns on the slowness and freeze reports. Crash reports always stay on.",
+    "Ce segment n'a encore jamais été parcouru en entier : son premier essai fera sa référence.{0}": "This segment has never been run in full yet: its first attempt will set its reference.{0}",
+    "Chrono à {0} ; chaque segment compte dans votre SOB.": "Timer starts at {0}; every segment counts in your SOB.",
+    "Départ arrêté à {0} : le meilleur de {1} → {2} n'a pas de replay. Ce segment compte dans votre SOB.{3}": "Standing start at {0}: the best of {1} → {2} has no replay. This segment counts in your SOB.{3}",
+    "Départ arrêté à {0} : le meilleur de {1} → {2} n'a pas de replay. Ce segment compte dans votre SOB.": "Standing start at {0}: the best of {1} → {2} has no replay. This segment counts in your SOB.",
+    "Départ arrêté à {0} : {1} → {2} n'a pas encore de meilleur temps. Ce segment compte dans votre SOB.{3}": "Standing start at {0}: {1} → {2} has no best time yet. This segment counts in your SOB.{3}",
+    "Départ arrêté à {0} : {1} → {2} n'a pas encore de meilleur temps. Ce segment compte dans votre SOB.": "Standing start at {0}: {1} → {2} has no best time yet. This segment counts in your SOB.",
+    "Départ lancé : la dernière seconde de votre meilleur temps sur {0} → {1} se rejoue seule (état exact de cette course, pouvoirs compris ; vos commandes ignorées), puis Nova est à vous à {2}. Ce segment compte dans votre SOB.": "Launched start: the last second of your best time on {0} → {1} replays by itself (that run's exact state, powers included; your inputs ignored), then Nova is yours at {2}. This segment counts in your SOB.",
+    "Invincible : temps d'entraînement, non compté dans la SOB": "Invincible: practice time, not counted in the SOB",
+    "Le segment recommence dès son arrivée. Ses temps comptent dans votre SOB ; rien n'est envoyé en ligne.{0}": "The segment starts again as soon as it is finished. Its times count in your SOB; nothing is sent online.{0}",
+    "Le segment recommence dès son arrivée. Ses temps comptent dans votre SOB ; rien n'est envoyé en ligne.": "The segment starts again as soon as it is finished. Its times count in your SOB; nothing is sent online.",
+    "Pouvoir pas encore obtenu ici : les segments avant sa tablette ne comptent pas": "Power not obtained here yet: the segments before its tablet do not count",
+    "Pouvoir pas encore obtenu ici : temps d'entraînement, non compté dans la SOB": "Power not obtained here yet: practice time, not counted in the SOB",
+    "Pouvoir que la route ne donne pas : non compté dans la SOB": "A power the route does not give: not counted in the SOB",
+    "Temps d'entraînement, non compté dans la SOB": "Practice time, not counted in the SOB",
+    "Un pouvoir choisi n'est pas encore obtenu ici : ce segment ne comptera pas dans la SOB.": "A chosen power is not obtained here yet: this segment will not count in the SOB.",
+    "choisis · hors SOB": "chosen · outside the SOB",
+    "non mesuré": "not measured",
+    "textures {0} Mo (+ textes {1}, cibles {2}, terrain {3}), pixels décodés {4} Mo, sons {5} Mo": "textures {0} MB (+ texts {1}, targets {2}, terrain {3}), decoded pixels {4} MB, sounds {5} MB"
   }
 }

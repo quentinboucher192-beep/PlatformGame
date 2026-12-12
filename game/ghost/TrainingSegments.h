@@ -40,4 +40,15 @@ std::vector<std::string> checkpointsOfTrack(const GhostTrack& track, const std::
 /// them is unknown (< 0) or when there is none.
 float sumOfBest(const std::vector<float>& bestSegments);
 
+/// 2.146.2 — the powers an attempt was given at its start (a section training's, chosen or the
+/// route's) are ones a run holds at boundary k of the route (0 = the level's start, k = its k-th
+/// checkpoint) when each is a start power of the level or a tablet placed on the route before that
+/// boundary. The first such boundary (the next ones are too: the route only gives more): its
+/// segments, and those after it, may count in the Sum of Best; the ones before it never do (Nova
+/// held a power the run does not have there yet). `checkpointsAt`: the places of the route's
+/// checkpoints along it (in order), `tablets`: (place, power). -1: none (a power the level never
+/// gives before its last checkpoint).
+int firstFairBoundary(const std::vector<std::string>& given, const std::vector<std::string>& startPowers,
+                      const std::vector<float>& checkpointsAt, const std::vector<std::pair<float, std::string>>& tablets);
+
 }  // namespace cosmic

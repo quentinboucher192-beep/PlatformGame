@@ -276,7 +276,7 @@ void GameScene::onEnter() {
         ss.to = opt_.trainingEnd;
         ss.startPosId = opt_.trainingStartPos ? opt_.trainingStartPosId : 0;
         if (opt_.training) ss.start = trainingStart();
-        ss.launched = opt_.training && !opt_.trainingStartPos && launchReplay_ != nullptr;  // 2.117: its first segment never counts
+        ss.launched = opt_.training && !opt_.trainingStartPos && launchReplay_ != nullptr;  // 2.117 (2.146.2: its first segment counts)
         static std::map<std::string, int> attempts;  // this session's attempts, per range (« ESSAI n »)
         if (opt_.training) ss.attempt = ++attempts[ss.levelKey + "|" + ss.from + "|" + ss.to];
         session_.begin(g_, level_, std::move(ss));
@@ -2065,8 +2065,7 @@ void GameScene::trainingSegmentDone() {
         const PersonalBests::Range range{opt_.trainingCheckpoint, opt_.trainingEnd};
         trainingNewBest_ = std::find(added.newBests.begin(), added.newBests.end(), range) != added.newBests.end();
         // The statistics' segment times (they travel with the copy of the progression): the range
-        // when the rules count it (from the level's start; 2.117: never a launched or standing start's
-        // first segment, a practice time).
+        // when the rules count it (2.146.2: from a launched or standing start too).
         if (playStats_ && !session_.chain() && session_.firstCounts()) playStats_->noteTrainingSegment(opt_.trainingCheckpoint, opt_.trainingEnd, t);
     }
     segmentBanner_ = 3.0f;
@@ -2359,13 +2358,17 @@ void GameScene::drawTrainingBanner() {
             lines.push_back({(session_.chain() ? "Record de l'enchaînement " : "Meilleur segment ") + formatGhostTime(trainingBestBefore_) + " (" +
                                  formatGhostDelta(segmentTime_ - trainingBestBefore_) + ")",
                              th.textDim, false});
-        // 2.117: a launched or standing start: a practice time (its first segment never counts).
-        if (!opt_.trainingStartPos && !session_.firstCounts())
-            lines.push_back({session_.chain() ? (session_.launched() ? "Départ lancé : le premier segment ne compte pas, les suivants oui"
-                                                                     : "Départ arrêté : le premier segment ne compte pas, les suivants oui")
-                                              : (session_.launched() ? "Départ lancé : temps d'entraînement, jamais compté dans la SOB"
-                                                                     : "Départ arrêté : temps d'entraînement, jamais compté dans la SOB"),
-                             th.warm, false});
+        // 2.146.2: a training counts in the Sum of Best (launched and standing starts included);
+        // when it does not, why.
+        if (!opt_.trainingStartPos && !session_.firstCounts()) {
+            std::string why = world_->invincible()                        ? "Invincible : temps d'entraînement, non compté dans la SOB"
+                              : session_.powersAhead() && session_.fairFrom() < 0 ? "Pouvoir que la route ne donne pas : non compté dans la SOB"
+                              : session_.powersAhead() && session_.chain()
+                                  ? "Pouvoir pas encore obtenu ici : les segments avant sa tablette ne comptent pas"
+                              : session_.powersAhead() ? "Pouvoir pas encore obtenu ici : temps d'entraînement, non compté dans la SOB"
+                                                       : "Temps d'entraînement, non compté dans la SOB";
+            lines.push_back({why, th.warm, false});
+        }
         std::string refs;
         if (opt_.trainingPbSegment > 0.0f && !session_.chain() && !opt_.trainingStartPos)
             refs = std::string("Dans mon record ") + formatGhostDelta(segmentTime_ - opt_.trainingPbSegment);
@@ -2501,7 +2504,7 @@ void GameScene::drawTrainingRefs(const Rect& tagRect, const Rect& banner) {
     if (const PersonalBests::Record* rec = g_.bests.record(levelKey(), opt_.trainingCheckpoint, opt_.trainingEnd); rec && rec->best > 0.0f)
         bestLabel += " · " + i18n::tr(bestSourceLabel(rec->source));  // translated first: its context is never shown
     // And this attempt, from its entry (2.117: a launched start's hand-off; nothing in the launched
-    // second). A launched or standing start's segment is a practice time, never counted: said so.
+    // second). 2.146.2: it counts, but when nothing does or Nova holds a power ahead of the route.
     const float now = world_->timer().elapsed(), entry = session_.entryTime();
     float mine = -1.0f;
     if (segmentBanner_ > 0.0f) mine = segmentTime_;

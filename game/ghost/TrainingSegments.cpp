@@ -67,4 +67,26 @@ float sumOfBest(const std::vector<float>& bestSegments) {
     return static_cast<float>(sum);
 }
 
+int firstFairBoundary(const std::vector<std::string>& given, const std::vector<std::string>& startPowers,
+                      const std::vector<float>& checkpointsAt, const std::vector<std::pair<float, std::string>>& tablets) {
+    // Where each power given is first held on the route: 0 for a start power, else the place of its
+    // first tablet (a power without either: never).
+    constexpr float kNever = 1e30f;
+    float need = -1.0f;  // the furthest of these places
+    for (const std::string& id : given) {
+        if (std::find(startPowers.begin(), startPowers.end(), id) != startPowers.end()) continue;
+        float at = kNever;
+        for (const auto& [place, power] : tablets)
+            if (power == id && std::isfinite(place)) at = std::min(at, place);
+        need = std::max(need, at);
+    }
+    if (need < 0.0f) return 0;
+    // The first boundary at or after it (a tablet right at a checkpoint is held there, as the
+    // training's powers count it: GhostSetupScene::tabletsBefore).
+    constexpr float kEps = 1e-4f;
+    for (size_t k = 0; k < checkpointsAt.size(); ++k)
+        if (need <= checkpointsAt[k] + kEps) return static_cast<int>(k) + 1;
+    return -1;
+}
+
 }  // namespace cosmic

@@ -15,8 +15,10 @@
 //  * 2.117: a training of a range starting at a checkpoint starts there by a launched start
 //    (game/ghost/LaunchedStart.h: the last second of the replay holding the best of the segment
 //    before, played by that run's inputs; the time from the checkpoint) or, without it, a standing
-//    start. Its first segment never counts (a practice time); the ones after it, entered by
-//    playing that one whole, do.
+//    start. 2.146.2: its first segment counts too (from 2.117 to 2.146.1 it never did): training a
+//    segment improves its best and the Sum of Best — except an attempt that counts nothing
+//    (« Invincible »…) and the segments where Nova holds a power the route does not give yet
+//    (chosen powers, before their tablet: powersAhead()).
 //  * In training: F5 to F8 (or View held + the d-pad) ask for a mark at the next step (the
 //    frame's mark flags: InputFrame::PlaceStartPos…); after the step the world gives Nova's state
 //    back (GameWorld::takeMarks) and the StartPos or the measure point is kept (StartPosStore,
@@ -28,6 +30,7 @@
 // Display and saves only: nothing here changes the simulation (the marks are read after the
 // step; the start of an attempt is SectionTrainingStart, applied by the run and its replay).
 
+#include <algorithm>
 #include <future>
 #include <map>
 #include <optional>
@@ -88,9 +91,18 @@ public:
     /// 2.117: a standing start at the checkpoint `from` (no launched start: no replay of the best of
     /// the segment before).
     bool standing() const { return s_.training && !s_.from.empty() && !fromStartPos() && !s_.launched; }
-    /// 2.117: the first segment of the range counts (entered from the level's start). A launched or
-    /// standing start never counts it (a practice time); the segments after it count.
-    bool firstCounts() const { return s_.training && s_.from.empty() && !fromStartPos(); }
+    /// The first segment of the range counts: from the level's start, or (2.146.2) from its
+    /// checkpoint by a launched or standing start, when the attempt counts at all and Nova's powers
+    /// are ones a run holds there (never from a StartPos: it lies inside a segment).
+    bool firstCounts() const { return s_.training && !fromStartPos() && countsAny() && !powersAhead(); }
+    /// 2.146.2: something of this attempt may count (« Invincible », a test… : nothing).
+    bool countsAny() const { return s_.counts && !s_.levelKey.empty() && fairFrom_ != -1; }
+    /// 2.146.2: Nova was given a power the route does not give yet where the attempt starts (chosen
+    /// ones, before their tablet): the segments before that tablet's never count.
+    bool powersAhead() const { return fairFrom_ == -1 || fairFrom_ > std::max(0, startIndex()); }
+    /// 2.146.2: the route's place (0 the level's start, k its k-th checkpoint) from which this
+    /// attempt's segments may count (-2 while the route is computed, -1 never).
+    int fairFrom() const { return fairFrom_; }
     /// An attempt from a StartPos (2.95: on the SOB path, its replay played up to it).
     bool fromStartPos() const { return s_.startPosId > 0 || s_.start.startPos.has_value(); }
     /// The chronometer when the attempt entered the range trained (0 from a standing start or the
@@ -157,6 +169,12 @@ private:
     void onCrossed(const std::string& id, float t, bool exit);
     /// What the attempt crossed so far (its passage for PersonalBests).
     BestPassage passage(float exitTime) const;
+    /// The ranges it counts so far (none when it counts nothing).
+    std::vector<PersonalBests::Span> countedSpans(float exitTime) const;
+    /// 2.146.2: where its powers are ones a run holds (fairFrom_), once the route is known.
+    void computeFairness(bool onTrack);
+    /// The route's place of the training's start checkpoint (0 the level's start, -1 off the route).
+    int startIndex() const;
     /// The first free place among `candidates` (the least covered when none is free).
     static Rect placeClear(const std::vector<Rect>& candidates, const std::vector<Rect>& keep, float margin);
     void drawStartPosPanel(UIContext& ui, std::vector<Rect>& keep);
@@ -187,6 +205,7 @@ private:
     float exitAt_ = -1.0f;               // the exit reached (its chronometer)
     std::vector<std::pair<PersonalBests::Range, float>> segmentsOut_;
     bool committed_ = false;
+    int fairFrom_ = -2;  // 2.146.2: computeFairness()
     float sobAtStart_ = -1.0f;
     float goldGain_ = 0.0f;                         // gold segments of this attempt (seconds gained on the SOB)
     std::map<PersonalBests::Range, float> atStart_;  // the bests the attempt compares with

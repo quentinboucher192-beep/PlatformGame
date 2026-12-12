@@ -467,7 +467,7 @@ private:
                       " n'a pas de meilleur temps rejouable.",
             from_ > 0 && why == LaunchMissing::None ? std::string("Pouvoirs : ceux de cette course (son état exact).")
                                                     : std::string("Pouvoirs : ceux du départ et des tablettes d'avant (ou ceux choisis pour ce passage)."),
-            from_ > 0 ? "Chrono à " + boundaryName(from_) + " ; le premier segment ne compte pas, les suivants oui."
+            from_ > 0 ? "Chrono à " + boundaryName(from_) + " ; chaque segment compte dans votre SOB."
                       : std::string("Chrono au départ ; chaque point traversé donne un temps de passage."),
             "Fin à " + boundaryName(to_) + ", puis l'essai recommence seul (R ou Vue)."};
         for (int k = 0; k < 4; ++k) {

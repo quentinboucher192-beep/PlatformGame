@@ -147,7 +147,13 @@ std::vector<Boundary> boundariesOf(const BestPassage& p) {
             whole = false;
             break;
         }
-        if (bs.size() == 1 && bs[0].kind == 1 && bs[0].id == id) continue;  // the start checkpoint itself
+        if (bs.size() == 1 && bs[0].kind == 1 && bs[0].id == id) {
+            // The start checkpoint itself: crossed then (2.146.2: a launched start's hand-off, its
+            // chronometer being that replay's; a standing start's, at 0).
+            bs[0].t = t;
+            prev = t;
+            continue;
+        }
         if (std::any_of(bs.begin(), bs.end(), [&](const Boundary& b) { return b.kind == 1 && b.id == id; })) {
             whole = false;  // reached twice: not a run through the route
             break;
@@ -167,8 +173,11 @@ std::vector<Boundary> boundariesOf(const BestPassage& p) {
 ///    crossed right after the one before it on the route), or from the level's start when the
 ///    attempt began there, or first entered after a StartPos (an attempt from one plays on from
 ///    the real state of the SOB's replay there: the segment it lies in never counts, the next
-///    one entered does) — never from where a training appeared (its checkpoint);
-///  * never in a training's run-up (before `countFrom`);
+///    one entered does), or (2.146.2) from the checkpoint a section training starts at, by a
+///    launched start (the real state of the replay of the segment before) or a standing one (its
+///    respawn there): training a segment is how its best is improved;
+///  * never before `countFrom` (2.146.2: the first boundary where the powers the training gave
+///    are ones a run holds; 2.95 – 2.117: a training's run-up);
 ///  * checkpoints unknown (an old run): only the whole run, from the start to the exit.
 std::vector<std::pair<size_t, size_t>> countedSpans(const std::vector<Boundary>& bs, const BestPassage& p, const std::vector<std::string>* route) {
     std::vector<std::pair<size_t, size_t>> out;
@@ -201,9 +210,10 @@ std::vector<std::pair<size_t, size_t>> countedSpans(const std::vector<Boundary>&
     if (first < 0) return out;  // its run-up ends off the route: nothing to count
     for (size_t i = 0; i + 1 < bs.size(); ++i) {
         if (pos[i] < first) continue;
-        // Entered whole: from the level's start, right after the boundary before it, or the first
-        // one crossed after a StartPos (on the SOB path: the real state of a run there).
-        const bool entered = bs[i].kind == 0 || (i == 0 && p.from == BestPassage::From::Elsewhere) ||
+        // Entered whole: from the level's start, right after the boundary before it, the first
+        // one crossed after a StartPos (on the SOB path: the real state of a run there), or the
+        // checkpoint a training starts at (2.146.2).
+        const bool entered = bs[i].kind == 0 || (i == 0 && p.from != BestPassage::From::LevelStart) ||
                              (i >= 1 && pos[i - 1] >= 0 && pos[i - 1] == pos[i] - 1);
         if (!entered) continue;
         for (size_t j = i + 1; j < bs.size(); ++j) {

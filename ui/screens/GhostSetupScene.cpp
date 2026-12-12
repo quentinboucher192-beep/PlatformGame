@@ -1595,7 +1595,10 @@ private:
         }
         float x = row.x + ls.x + ui.s(14);
         const float tf = fz(ui, 14);
-        std::string tag = levelPowers_.empty() ? "ce niveau n'en donne aucun" : powersCustom_ ? "choisis" : "par défaut";
+        std::string tag = levelPowers_.empty()        ? "ce niveau n'en donne aucun"
+                          : !powersCustom_             ? "par défaut"
+                          : powersAhead(startIdx_)     ? "choisis · hors SOB"  // 2.146.2
+                                                       : "choisis";
         float tagW = ui.text().measure(tag, FontFace::Body, ui.s(tf)).x;
         float room = right - x - tagW - ui.s(12);
         const float ic = std::min(row.h - ui.s(8), ui.s(30));
@@ -1710,26 +1713,38 @@ private:
         return why;
     }
 
+    /// 2.146.2: the powers chosen hold one the route does not give yet at the start of segment `k`
+    /// (before its tablet): the attempt counts nothing in the Sum of Best there.
+    bool powersAhead(int k) const {
+        if (!powersCustom_ || chosenPowers_.empty()) return false;
+        std::vector<float> at;
+        for (const Checkpoint& c : checkpoints_) at.push_back(c.at);
+        const int fair = firstFairBoundary(chosenPowers_, level_.startPowers, at, tablets_);
+        return fair < 0 || fair > k;
+    }
+
     /// Under the references: what the training is, or why this segment has no reference.
     std::string trainingNote(int n) const {
         if (n <= 1) return "Ce niveau n'a pas de point de sauvegarde : le segment va du départ à l'arrivée.";
         const std::string from = segFrom(startIdx_), to = segTo(startIdx_);
+        // 2.146.2: a training counts in the Sum of Best, but with a power the route does not give yet.
+        const std::string ahead = powersAhead(startIdx_) ? " Un pouvoir choisi n'est pas encore obtenu ici : ce segment ne comptera pas dans la SOB." : "";
         if (startIdx_ == 0) {
-            if (refs_.anyRun && refs_.bestOf(from, to) < 0.0f) return "Ce segment n'a encore jamais été parcouru en entier : son premier essai fera sa référence.";
-            return "Le segment recommence dès son arrivée. Aucun record, aucune progression, rien n'est envoyé en ligne.";
+            if (refs_.anyRun && refs_.bestOf(from, to) < 0.0f) return "Ce segment n'a encore jamais été parcouru en entier : son premier essai fera sa référence." + ahead;
+            return "Le segment recommence dès son arrivée. Ses temps comptent dans votre SOB ; rien n'est envoyé en ligne." + ahead;
         }
         // 2.117: a launched start (the last second of the best of the segment before), else a
-        // standing start; either way a practice time, never counted.
+        // standing start; 2.146.2: either way the segment counts in the Sum of Best.
         const std::string a = pointName(startIdx_ - 1), b = pointName(startIdx_);
         switch (launchOf(startIdx_)) {
             case LaunchMissing::None:
                 return "Départ lancé : la dernière seconde de votre meilleur temps sur " + a + " → " + b +
                        " se rejoue seule (état exact de cette course, pouvoirs compris ; vos commandes ignorées), puis Nova est à vous à " + b +
-                       ". Temps d'entraînement : ce segment ne compte jamais.";
+                       ". Ce segment compte dans votre SOB.";
             case LaunchMissing::NoReplay:
-                return "Départ arrêté à " + b + " : le meilleur de " + a + " → " + b + " n'a pas de replay. Temps d'entraînement : ce segment ne compte jamais.";
+                return "Départ arrêté à " + b + " : le meilleur de " + a + " → " + b + " n'a pas de replay. Ce segment compte dans votre SOB." + ahead;
             default:
-                return "Départ arrêté à " + b + " : " + a + " → " + b + " n'a pas encore de meilleur temps. Temps d'entraînement : ce segment ne compte jamais.";
+                return "Départ arrêté à " + b + " : " + a + " → " + b + " n'a pas encore de meilleur temps. Ce segment compte dans votre SOB." + ahead;
         }
     }
 
