@@ -638,7 +638,10 @@ public:
         s.inputDelay = go.delay;
         s.roomId = roomId_;
         s.address = mode_ == 1 ? (host_ ? std::string("127.0.0.1") : joinAddress_) : std::string();
-        const Json seats = link_->lobby().value("seats", Json::array());
+        // 2.143.1: a player back in a game already started can get GO before the room's description (LOBBY): the
+        // lobby is then still null, and reading it threw (json type_error 306) — the names wait for their defaults.
+        const Json& lobby = link_->lobby();
+        const Json seats = lobby.is_object() ? jget<Json>(lobby, "seats", Json::array()) : Json::array();
         for (int i = 0; i < go.players; ++i) {
             CoopSeat seat;
             seat.name = "Joueur " + std::to_string(i + 1);
