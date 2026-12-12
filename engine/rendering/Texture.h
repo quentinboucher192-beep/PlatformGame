@@ -2,6 +2,8 @@
 
 #include <SDL3/SDL.h>
 
+#include <atomic>
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <utility>
@@ -11,29 +13,103 @@ namespace cosmic {
 /// RAII owner of an SDL_Texture.
 class Texture {
 public:
+    /// 2.143 (docs/PERFORMANCE.md « Mémoire et chargements »): who gives its pixels to a texture handed out without them
+    /// (ResourceManager: an image file is read when the texture is first drawn, not when a world asks for it). Main thread.
+    class PixelSource {
+    public:
+        virtual void givePixels(const Texture& t) = 0;
+
+    protected:
+        ~PixelSource() = default;
+    };
+
+    /// 2.143 (the reports): what some textures are for, told by their source — the texts drawn (TextRenderer's cache,
+    /// « <text> ») and the terrain's chunks (TerrainRenderer, « <terrain> »): how many live and what they weigh.
+    enum class Kind : uint8_t { Other, Text, Terrain, Count };
+
     Texture(SDL_Texture* handle, int w, int h, std::string source = {})
-        : handle_(handle), width_(w), height_(h), source_(std::move(source)) {}
+        : handle_(handle), usedAt_(useClock_.load(std::memory_order_relaxed)), width_(w), height_(h), source_(std::move(source)),
+          kind_(kindOf(source_)) {
+        if (kind_ != Kind::Other) tally(+1);
+    }
     ~Texture() {
         if (handle_) SDL_DestroyTexture(handle_);
+        if (kind_ != Kind::Other) tally(-1);
     }
     Texture(const Texture&) = delete;
     Texture& operator=(const Texture&) = delete;
 
-    SDL_Texture* sdl() const { return handle_; }
+    /// Its SDL texture. 2.143: one handed out without its pixels gets them here, at its first use (a draw), from its
+    /// PixelSource (main thread only; elsewhere, or while they cannot be read, nullptr: nothing is drawn).
+    SDL_Texture* sdl() const {
+        if (!handle_ && pixels_) pixels_->givePixels(*this);
+        usedAt_ = useClock_.load(std::memory_order_relaxed);
+        return handle_;
+    }
+    /// Whether it holds its pixels now (never reads them).
+    bool loaded() const { return handle_ != nullptr; }
+    /// 2.143: when it was last used (sdl(): a draw), on the clock the application sets each frame (whole seconds).
+    uint32_t usedAt() const { return usedAt_; }
+    void touch() const { usedAt_ = useClock_.load(std::memory_order_relaxed); }
+    static void setUseClock(uint32_t seconds) { useClock_.store(seconds, std::memory_order_relaxed); }
+    static uint32_t useClock() { return useClock_.load(std::memory_order_relaxed); }
+    /// 2.143, ResourceManager only (main thread, between two frames): its pixels given back to the memory (it keeps its
+    /// size; they are read again from its file when it is next drawn, through its PixelSource).
+    void dropPixels() const {
+        if (handle_) SDL_DestroyTexture(handle_);
+        handle_ = nullptr;
+    }
     /// 2.126: a texture asked for off the main thread (a world built by a loading's worker, ui/screens/LoadingScreen.h)
     /// is made there without its pixels, its size read from its file; the main thread gives it the pixels of `made`
     /// (ResourceManager::finishDeferred) before it is ever drawn. Only the main thread calls it.
     void adopt(Texture& made) { std::swap(handle_, made.handle_); }
+    /// 2.143, ResourceManager only (main thread): its pixels come from `s` at its first use (nullptr: no longer; they
+    /// are then given by adopt()).
+    void setPixelSource(PixelSource* s) const { pixels_ = s; }
+    PixelSource* pixelSource() const { return pixels_; }
     int width() const { return width_; }
     int height() const { return height_; }
     const std::string& source() const { return source_; }
+    /// About what its pixels weigh (width × height × 4: what the graphics card keeps).
+    uint64_t bytes() const { return static_cast<uint64_t>(width_ > 0 ? width_ : 0) * static_cast<uint64_t>(height_ > 0 ? height_ : 0) * 4u; }
+    /// The textures of a kind alive now (any thread) and what they weigh.
+    static uint64_t liveBytes(Kind k) {
+        const int64_t b = live_[static_cast<size_t>(k)].bytes.load(std::memory_order_relaxed);
+        return b > 0 ? static_cast<uint64_t>(b) : 0u;
+    }
+    static size_t liveCount(Kind k) {
+        const int64_t n = live_[static_cast<size_t>(k)].count.load(std::memory_order_relaxed);
+        return n > 0 ? static_cast<size_t>(n) : 0u;
+    }
 
 private:
-    SDL_Texture* handle_ = nullptr;
+    static Kind kindOf(const std::string& source) {
+        if (source == "<text>") return Kind::Text;
+        if (source == "<terrain>") return Kind::Terrain;
+        return Kind::Other;
+    }
+    void tally(int64_t sign) const {
+        Live& l = live_[static_cast<size_t>(kind_)];
+        l.count.fetch_add(sign, std::memory_order_relaxed);
+        l.bytes.fetch_add(sign * static_cast<int64_t>(bytes()), std::memory_order_relaxed);
+    }
+    struct Live {
+        std::atomic<int64_t> count{0}, bytes{0};
+    };
+
+    mutable SDL_Texture* handle_ = nullptr;
+    mutable PixelSource* pixels_ = nullptr;
+    mutable uint32_t usedAt_ = 0;
     int width_ = 0;
     int height_ = 0;
     std::string source_;
+    Kind kind_ = Kind::Other;
+    static Live live_[static_cast<size_t>(Kind::Count)];
+    static std::atomic<uint32_t> useClock_;
 };
+
+inline Texture::Live Texture::live_[static_cast<size_t>(Texture::Kind::Count)];
+inline std::atomic<uint32_t> Texture::useClock_{0};
 
 using TexturePtr = std::shared_ptr<Texture>;
 

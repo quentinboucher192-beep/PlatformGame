@@ -49,7 +49,9 @@ public:
     void beginFrame(Color clear);
     void present();
 
-    TexturePtr createTarget(int w, int h, bool linearFilter);
+    /// A texture to draw into; `source` names it (« <target> »; 2.143: « <terrain> » for the terrain's chunks, counted
+    /// apart in the reports: Texture::Kind).
+    TexturePtr createTarget(int w, int h, bool linearFilter, const char* source = "<target>");
     TexturePtr textureFromSurface(SDL_Surface* surface, const std::string& source, bool pixelArt);
     void setTarget(const TexturePtr& target);  // nullptr = window
     const TexturePtr& glowTexture() const { return glow_; }

@@ -85,7 +85,7 @@ void Renderer::present() {
     SDL_RenderPresent(renderer_);
 }
 
-TexturePtr Renderer::createTarget(int w, int h, bool linearFilter) {
+TexturePtr Renderer::createTarget(int w, int h, bool linearFilter, const char* source) {
     SDL_Texture* t = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, w, h);
     if (!t) {
         Log::error("Render target {}x{} creation failed: {}", w, h, SDL_GetError());
@@ -93,7 +93,7 @@ TexturePtr Renderer::createTarget(int w, int h, bool linearFilter) {
     }
     SDL_SetTextureScaleMode(t, linearFilter ? SDL_SCALEMODE_LINEAR : SDL_SCALEMODE_PIXELART);
     SDL_SetTextureBlendMode(t, SDL_BLENDMODE_BLEND);
-    return std::make_shared<Texture>(t, w, h, "<target>");
+    return std::make_shared<Texture>(t, w, h, source ? source : "<target>");
 }
 
 TexturePtr Renderer::textureFromSurface(SDL_Surface* surface, const std::string& source, bool pixelArt) {

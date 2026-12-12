@@ -427,7 +427,7 @@ void GameWorld::regroupMember(int i, int toward) {
     m.offFrame = 0.0f;
     ++m.regrouped;
     particles_.emit("teleport_in", p.center(), 1.0f);
-    playSound("sounds/teleport.wav", p.center(), 0.6f);
+    playSound("sounds/teleport_in.wav", p.center(), 0.6f);  // 2.143: « teleport.wav » never existed (« Sound not found »)
 }
 
 // 2.77 (rules of cooperation 3): the places a soul may wait on.

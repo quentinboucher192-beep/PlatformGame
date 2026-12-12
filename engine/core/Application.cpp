@@ -291,6 +291,10 @@ void Application::run() {
             }
             audio_.updateLoops();
             if (onUpdate) onUpdate(static_cast<float>(dt));
+            // 2.143 (docs/PERFORMANCE.md « Mémoire et chargements »): what a screen prefetched (a raid zone being entered),
+            // decoded by the workers meanwhile, given to the graphics card a few at a time before this frame is drawn.
+            resources_.pumpPrefetch(kPrefetchMsPerFrame);
+            audio_.pumpPrefetch();
         }
 
         renderFrame(alpha);
@@ -298,11 +302,18 @@ void Application::run() {
         // closed a while ago, that nothing holds any more, released (sooner when they weigh a lot: a PC short of
         // memory failed to decode the next one). The app's time, not the wall clock: the same in a headless run.
         resourceClock_ += dt;
+        Texture::setUseClock(static_cast<uint32_t>(resourceClock_));  // 2.143: when each image is drawn (Texture::usedAt)
         if (resourceClock_ >= resourceReleaseAt_) {
             resourceReleaseAt_ = resourceClock_ + 1.0;
             const double grace = textureBytes_ > kHeavyTextureBytes ? kShortTextureGrace : kTextureGrace;
-            if (size_t n = resources_.releaseUnused(resourceClock_, grace))
+            // 2.143: an image still held but not drawn for a while (a raid zone left, a world never shown) gives its
+            // pixels back (read again when it is next drawn); sooner when the images weigh a lot.
+            const double idle = textureBytes_ > kHeavyTextureBytes / 2 ? kShortIdlePixels : kIdlePixels;
+            const size_t dropped = resources_.pixelsDropped();
+            if (size_t n = resources_.releaseUnused(resourceClock_, grace, idle))
                 Log::info("Ressources libérées : {} (inutilisées depuis {} s)", n, static_cast<int>(grace));
+            if (const size_t d = resources_.pixelsDropped() - dropped)
+                Log::info("Images rendues à la mémoire : {} (non dessinées depuis {} s)", d, static_cast<int>(idle));
         }
         if (const uint64_t t = SDL_GetTicksNS(); t - diagAtNs_ >= 1'000'000'000ull) {
             diagAtNs_ = t;
@@ -317,21 +328,22 @@ void Application::run() {
 void Application::publishDiagnostics() {
     // What the reports tell of the game's budgets (docs/PERFORMANCE.md « Ce qu'un rapport contient »): kept in the
     // context's fixed slots, read by a crash handler, the watchdog or a report without asking this thread.
-    const ResourceManager::Budget b = resources_.budget(4);
+    const ResourceManager::Budget b = resources_.budget(8);
     textureBytes_ = b.textureBytes;
     diag::setContext("textures", static_cast<int64_t>(b.textures));
     diag::setContext("texture_mb", static_cast<int64_t>(b.textureBytes >> 20));
+    // 2.143: the other holders of memory — textures handed out never drawn (no pixels), the terrain's chunks, the
+    // texts' textures, the sounds.
+    diag::setContext("textures_waiting", static_cast<int64_t>(b.waiting));
+    diag::setContext("terrain_chunks", static_cast<int64_t>(Texture::liveCount(Texture::Kind::Terrain)));
+    diag::setContext("terrain_mb", static_cast<int64_t>(Texture::liveBytes(Texture::Kind::Terrain) >> 20));
+    diag::setContext("text_mb", static_cast<int64_t>(Texture::liveBytes(Texture::Kind::Text) >> 20));
     diag::setContext("animations", static_cast<int64_t>(b.animations));
     diag::setContext("sounds", static_cast<int64_t>(audio_.cachedSounds()));
+    diag::setContext("sound_mb", static_cast<int64_t>(audio_.cachedBytes() >> 20));
     diag::setContext("draw_calls", renderer_.drawCallsLastFrame());
     diag::setContext("fps", static_cast<int64_t>(fps_ + 0.5f));
-    std::string top;
-    for (const ResourceManager::Budget::Item& i : b.biggest) {
-        const std::string item = i.name + " " + std::to_string(i.w) + "x" + std::to_string(i.h);
-        if (top.size() + item.size() + 2 > 110) break;  // whole names only (a slot holds 111 characters)
-        top += (top.empty() ? "" : ", ") + item;
-    }
-    diag::setContext("top_textures", top);
+    diag::setContext("top_textures", topTexturesText(b.biggest, 239));
     diag::setContext("settings", "fps_limit=" + std::to_string(fpsLimit_) + " fullscreen=" + (fullscreen_ ? "1" : "0") +
                                      " window=" + std::to_string(renderer_.width()) + "x" + std::to_string(renderer_.height()) +
                                      " lang=" + (i18n::language() == Language::English ? "en" : "fr"));
@@ -348,6 +360,19 @@ void Application::publishDiagnostics() {
         memoryNotedNs_ = now;
         reports::noteMemory("périodique");
     }
+}
+
+std::string Application::topTexturesText(const std::vector<ResourceManager::Budget::Item>& biggest, size_t room) {
+    // « sprites/enemies/titanus_p2.png 4096x1792 28 Mo, … »: the largest first, whole items only (a slot of the context
+    // holds `room` characters); the size in Mo rounded to the nearest.
+    std::string top;
+    for (const ResourceManager::Budget::Item& i : biggest) {
+        const std::string item = i.name + " " + std::to_string(i.w) + "x" + std::to_string(i.h) + " " +
+                                 std::to_string((i.bytes() + (1u << 19)) >> 20) + " Mo";
+        if (top.size() + item.size() + 2 > room) break;
+        top += (top.empty() ? "" : ", ") + item;
+    }
+    return top;
 }
 
 void Application::paceFrame() {

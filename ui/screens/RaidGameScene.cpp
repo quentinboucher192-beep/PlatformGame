@@ -112,6 +112,7 @@
 #include "ui/online/ContribTable.h"
 #include "ui/screens/BossStoryScene.h"
 #include "game/content/BossStories.h"
+#include "game/content/WorldAssets.h"
 #include "game/raid/Horloger.h"
 #include "engine/core/Paths.h"
 #include "ui/online/RaidMenu.h"
@@ -1256,6 +1257,26 @@ public:
         }
         powerKeys_ = levelPowerKeys(w.level(), g_.content, g_.settings.input, &g_.powerKeyOverrides);
         g_.app.input().consumePlayerInput();
+        prefetchZone(w);
+    }
+
+    /// 2.143 (docs/PERFORMANCE.md « Mémoire et chargements »), display only: the zone now shown — its enemies' and
+    /// bosses' sheets, its decor, its tiles, its sounds — read by the workers while its first frames are drawn (the
+    /// arena's transition hides its first 0.4 s), not one by one in the fight when each appears; the transitions of the
+    /// arenas its passages lead to too. A world never shown here (another zone, another group) is never read.
+    void prefetchZone(const GameWorld& w) {
+        ResourceManager& res = g_.app.resources();
+        prefetchAssets(res, levelAssets(g_.content, res, w.level()));
+        phaseSheetsAsked_.clear();
+        prefetchNextPhases(res, w, phaseSheetsAsked_);
+        if (const raid::ZoneRules* zr = run_->rulesOf(run_->focusedZone()))
+            for (const raid::Passage& p : zr->passages) {
+                const LevelData* to = run_->branch().level(p.arrival());
+                const raid::ZoneRules* toRules = run_->branch().zoneRules(p.arrival());
+                if (!to || !toRules || !toRules->gigaboss.present) continue;
+                const std::string sheet = ArenaTransition::sheetOf(arenaStyleOfObject(*to, toRules->gigaboss.boss));
+                if (auto j = sheet.empty() ? std::nullopt : res.json(sheet)) res.prefetchTexture(jstr(*j, "texture"), false);
+            }
     }
 
     void fixedUpdate(float dt) override {
@@ -1485,6 +1506,11 @@ public:
         GameWorld& w = run_->world();
         w.update(dt);
         hud_.update(w, dt);
+        // 2.143: the sheet of each boss's next phase read ahead (its look changes at once when the phase comes).
+        if ((phaseCheck_ -= dt) <= 0.0f) {
+            phaseCheck_ = 0.25f;
+            prefetchNextPhases(g_.app.resources(), w, phaseSheetsAsked_);
+        }
         if (local_ >= 0 && local_ < w.teamSize()) applyPowerSlotKeys(g_.app.input(), w.playerAt(local_), powerKeys_);
         Hud::TeamInfo info;
         for (int i = 0; i < w.teamSize(); ++i) {
@@ -4295,7 +4321,9 @@ public:
         n.table = table;
         n.raidSeconds = run_ ? static_cast<float>(run_->tick()) / static_cast<float>(kSimHz) : 0.0f;
         overlay_.notices.push(std::move(n));
-        if (sound) g_.app.audio().playSound(sound, 0.85f);
+        // 2.143: an asset path (« sounds/checkpoint.wav »), found where every sound is (ResourceManager::soundPath):
+        // handed as it was to the mixer, it was never found (« Cannot load audio sounds/boss_phase_clear.wav »).
+        if (sound) g_.app.resources().playSound(sound, 0.85f);
     }
 
     /// 2.75.5: the gigaboss of the zone fell (a part of the titan): a notification; « Résultats du raid »
@@ -5472,6 +5500,9 @@ public:
     WorldView view_;
     AnimationSetPtr vents_;     // 2.68: the sheet of its vents
     std::map<std::string, AnimationSetPtr> markSheets_;  // raid « L'Horloger »: the marks' own sheets (BossMark::sheet)
+    // 2.143 (display only): the bosses' next phases' sheets prefetched in the zone shown, checked 4 times a second.
+    std::set<std::string> phaseSheetsAsked_;
+    float phaseCheck_ = 0.0f;
 
     std::string ventsPath_;     // 2.69: whose (each gigaboss its own: rules().fx)
     float waiting_ = 0.0f, clock_ = 0.0f;

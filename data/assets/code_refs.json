@@ -832,6 +832,7 @@
   },
   "sounds/teleport_in.wav": {
    "game/enemies/LicheAttacks.cpp": 1,
+   "game/gameplay/GameWorldTeam.cpp": 1,
    "game/powers/Powers.cpp": 1,
    "game/powers/PowersNew.cpp": 1
   },

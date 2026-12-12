@@ -158,11 +158,19 @@ private:
     void paceFrame();
     /// 2.132: once a second, what the reports tell of the game's resources and memory (DiagState.h).
     void publishDiagnostics();
+public:
+    /// 2.143 (the reports' « top_textures »): the largest textures, « path WxH N Mo », whole items within `room` characters.
+    static std::string topTexturesText(const std::vector<ResourceManager::Budget::Item>& biggest, size_t room);
+private:
     uint64_t diagAtNs_ = 0, memoryNotedNs_ = 0;
     /// The release of unused textures (ResourceManager::releaseUnused): its clock (the app's time) and next pass.
     double resourceClock_ = 0.0, resourceReleaseAt_ = 0.0;
     uint64_t textureBytes_ = 0;  // what the textures weighed at the last publishDiagnostics()
     static constexpr double kTextureGrace = 60.0, kShortTextureGrace = 10.0;
+    /// 2.143: an image still held but not drawn for this long gives its pixels back (ResourceManager::releaseUnused).
+    static constexpr double kIdlePixels = 45.0, kShortIdlePixels = 15.0;
+    /// 2.143: about this many milliseconds per frame giving prefetched images to the graphics card (at least one).
+    static constexpr double kPrefetchMsPerFrame = 3.0;
     static constexpr uint64_t kHeavyTextureBytes = 512ull << 20;
 };
 

@@ -18,6 +18,10 @@ données (niveaux, ennemis…) et des règles du jeu.
 Le test « asset catalogue: code_refs.json is up to date » (tests/test_asset_catalog.cpp)
 refait la même lecture et échoue si ce fichier n'est pas à jour.
 
+2.143 : un son nommé par le code qui n'existe pas (une chaîne « sounds/….wav », uiSound("…"))
+fait échouer le script (et le test « every sound named by the code exists ») : il ne jouait
+jamais (« Sound not found: sounds/teleport.wav »).
+
 Le même lancement met à jour (ou vérifie) data/assets/asset_versions.json, la version où chaque
 asset est apparu (tools/assets/asset_versions.py) : après une fusion qui apporte des assets, le
 lancement habituel leur donne leur pastille « NOUVEAU ».
@@ -119,11 +123,27 @@ def literals(src):
         i += 1
 
 
-def scan(assets):
-    refs = {}
-    by_name = {}
-    for a in sorted(assets):
-        by_name.setdefault(a.rsplit("/", 1)[-1], []).append(a)
+SOUND_EXTENSIONS = (".wav", ".ogg", ".mp3", ".flac")
+
+
+def missing_sounds(assets):
+    """(literal, source file) of each sound the code names that is not installed (same rules as the test)."""
+    out = []
+    for path, rel in code_files():
+        with open(path, encoding="utf-8") as fh:
+            src = fh.read()
+        for lit, ident, paren in literals(src):
+            name = None
+            if lit.startswith("sounds/") and lit.endswith(SOUND_EXTENSIONS) and " " not in lit:
+                name = lit
+            elif ident == "uiSound" and paren and lit and "/" not in lit and "." not in lit:
+                name = "sounds/" + lit + ".wav"
+            if name and name not in assets:
+                out.append((name, rel))
+    return sorted(set(out))
+
+
+def code_files():
     files = []
     for d in CODE_DIRS:
         for root, _dirs, names in os.walk(os.path.join(ROOT, d)):
@@ -131,10 +151,20 @@ def scan(assets):
                 if f.endswith((".cpp", ".h")):
                     files.append(os.path.join(root, f))
     files += [os.path.join(ROOT, f) for f in CODE_FILES]
+    out = []
     for path in sorted(files):
         rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
-        if rel in EXCLUDED:
-            continue
+        if rel not in EXCLUDED:
+            out.append((path, rel))
+    return out
+
+
+def scan(assets):
+    refs = {}
+    by_name = {}
+    for a in sorted(assets):
+        by_name.setdefault(a.rsplit("/", 1)[-1], []).append(a)
+    for path, rel in code_files():
         with open(path, encoding="utf-8") as fh:
             src = fh.read()
         for lit, ident, paren in literals(src):
@@ -166,7 +196,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="vérifie sans écrire")
     args = ap.parse_args()
-    text = render(scan(installed_assets()))
+    assets = installed_assets()
+    text = render(scan(assets))
+    # 2.143: a sound the code plays that is not installed never plays: an error, whatever the mode.
+    missing = missing_sounds(assets)
+    for name, rel in missing:
+        print("Son introuvable : %s (nommé par %s)" % (name, rel))
     old = None
     if os.path.exists(OUT):
         with open(OUT, encoding="utf-8") as fh:
@@ -179,12 +214,12 @@ def main():
             print("data/assets/code_refs.json n'est pas à jour : lancez python3 tools/assets/code_refs.py")
             return 1
         print("data/assets/code_refs.json est à jour.")
-        return versions
+        return 1 if missing else versions
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(text)
     print("data/assets/code_refs.json : %d assets nommés par le code." % len(json.loads(text)["refs"]))
-    return versions
+    return 1 if missing else versions
 
 
 if __name__ == "__main__":

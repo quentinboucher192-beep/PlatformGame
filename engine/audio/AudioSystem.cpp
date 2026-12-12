@@ -1,9 +1,14 @@
 #include "engine/audio/AudioSystem.h"
 
 #include <algorithm>
+#include <chrono>
+#include <filesystem>
+#include <system_error>
 
 #include "engine/core/Log.h"
+#include "engine/core/Paths.h"
 #include "engine/core/Perf.h"
+#include "engine/core/Tasks.h"
 
 namespace cosmic {
 
@@ -40,6 +45,10 @@ bool AudioSystem::init() {
 }
 
 void AudioSystem::shutdown() {
+    // 2.143: the sounds still loading (each waited for: a few milliseconds), then destroyed with the cache.
+    for (Loading& l : loading_)
+        if (auto a = takeWaiting(l.audio, "Chargement d'un son")) keep(l.path, *a, l.predecode);
+    loading_.clear();
     if (mixer_) {
         MIX_StopAllTracks(mixer_, 0);
         for (auto* t : effectTracks_) MIX_DestroyTrack(t);
@@ -59,6 +68,8 @@ void AudioSystem::shutdown() {
         loops_.clear();
         for (auto& [p, a] : cache_) MIX_DestroyAudio(a);
         cache_.clear();
+        bytes_.clear();
+        cachedBytes_ = 0;
         MIX_DestroyMixer(mixer_);
         mixer_ = nullptr;
     }
@@ -69,11 +80,70 @@ MIX_Audio* AudioSystem::load(const std::string& path, bool predecode) {
     if (!mixer_ || path.empty()) return nullptr;
     auto it = cache_.find(path);
     if (it != cache_.end()) return it->second;
+    // 2.143: being loaded by a worker (prefetch): that loading only is waited for.
+    for (auto l = loading_.begin(); l != loading_.end(); ++l) {
+        if (l->path != path) continue;
+        PERF_SCOPE("Chargement d'un son");
+        std::optional<MIX_Audio*> got = takeWaiting(l->audio, "Chargement d'un son");
+        const bool pre = l->predecode;
+        loading_.erase(l);
+        if (got && *got) {
+            keep(path, *got, pre);
+            return *got;
+        }
+        break;  // failed there: loaded here (and told) as before
+    }
     PERF_SCOPE("Chargement d'un son");
     MIX_Audio* a = MIX_LoadAudio(mixer_, path.c_str(), predecode);
     if (!a) Log::warn("Cannot load audio {}: {}", path, SDL_GetError());
-    cache_[path] = a;
+    keep(path, a, predecode);
     return a;
+}
+
+void AudioSystem::keep(const std::string& path, MIX_Audio* a, bool predecode) {
+    if (auto old = cache_.find(path); old != cache_.end()) {  // loaded twice meanwhile: the first one kept
+        if (a && a != old->second) MIX_DestroyAudio(a);
+        return;
+    }
+    cache_[path] = a;
+    // What it weighs: decoded, its frames; else its file, kept in memory as it is (SDL_mixer's « precache »).
+    uint64_t bytes = 0;
+    if (a) {
+        SDL_AudioSpec spec{};
+        const Sint64 frames = MIX_GetAudioDuration(a);
+        if (predecode && frames > 0 && MIX_GetAudioFormat(a, &spec)) bytes = static_cast<uint64_t>(frames) * static_cast<uint64_t>(SDL_AUDIO_FRAMESIZE(spec));
+        if (bytes == 0) {
+            std::error_code ec;
+            const auto size = std::filesystem::file_size(Paths::fromUtf8(path), ec);
+            if (!ec) bytes = static_cast<uint64_t>(size);
+        }
+    }
+    bytes_[path] = bytes;
+    cachedBytes_ += bytes;
+}
+
+void AudioSystem::prefetch(const std::string& path, bool predecode) {
+    if (!mixer_ || path.empty() || cache_.count(path)) return;
+    for (const Loading& l : loading_)
+        if (l.path == path) return;
+    MIX_Mixer* mixer = mixer_;
+    Loading l;
+    l.path = path;
+    l.predecode = predecode;
+    l.audio = COSMIC_ASYNC([mixer, path, predecode] { return MIX_LoadAudio(mixer, path.c_str(), predecode); });
+    loading_.push_back(std::move(l));
+}
+
+size_t AudioSystem::pumpPrefetch() {
+    for (auto l = loading_.begin(); l != loading_.end();) {
+        if (!l->audio.valid() || l->audio.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+            if (auto a = takeIfReady(l->audio, "Chargement d'un son"); a && *a) keep(l->path, *a, l->predecode);
+            l = loading_.erase(l);  // failed: loaded (and told) when it is played, as before
+        } else {
+            ++l;
+        }
+    }
+    return loading_.size();
 }
 
 float AudioSystem::busGain(AudioBus bus) const {
@@ -310,6 +380,10 @@ void AudioSystem::clearCache() {
         if (!inUse) {
             // MIX_DestroyAudio is safe while tracks play: SDL_mixer refcounts audio.
             if (it->second) MIX_DestroyAudio(it->second);
+            if (auto b = bytes_.find(it->first); b != bytes_.end()) {
+                cachedBytes_ -= std::min(cachedBytes_, b->second);
+                bytes_.erase(b);
+            }
             it = cache_.erase(it);
         } else {
             ++it;

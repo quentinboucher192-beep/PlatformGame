@@ -8,6 +8,7 @@
 #include <cctype>
 #include <chrono>
 #include <cstdio>
+#include <cstring>
 #include <fstream>
 #include <map>
 #include <memory>
@@ -72,7 +73,10 @@ const AssetUse* useOf(const AssetEntry& e, AssetUseKind kind, const std::string&
 /// The same reading as tools/assets/code_refs.py: ordinary string literals equal to an asset
 /// path, uiSound("<name>") → sounds/<name>.wav, sheetOf("<name>") → animations/<name>.json, a
 /// bare file name only one asset has; comments and raw strings skipped.
-std::map<std::string, std::map<std::string, int>> scanCodeRefs(const fs::path& root, const std::set<std::string>& assets) {
+/// 2.143: `missingSounds` (if given) gets « sound (source file) » for each sound the code names that is not installed: a
+/// literal « sounds/….wav » (or .ogg…), uiSound("<name>") (tools/assets/code_refs.py, missing_sounds).
+std::map<std::string, std::map<std::string, int>> scanCodeRefs(const fs::path& root, const std::set<std::string>& assets,
+                                                               std::set<std::string>* missingSounds = nullptr) {
     std::map<std::string, std::map<std::string, int>> refs;
     std::map<std::string, std::vector<std::string>> byName;  // file name → the assets having it
     for (const std::string& a : assets) byName[a.substr(a.rfind('/') + 1)].push_back(a);
@@ -129,6 +133,19 @@ std::map<std::string, std::map<std::string, int>> scanCodeRefs(const fs::path& r
                     if (b != byName.end() && b->second.size() == 1) name = b->second.front();
                 }
                 if (!name.empty()) ++refs[name][rel];
+                if (missingSounds) {
+                    auto endsWith = [&](const char* t) {
+                        const size_t k = std::strlen(t);
+                        return lit.size() >= k && lit.compare(lit.size() - k, k, t) == 0;
+                    };
+                    std::string sound;
+                    if (lit.rfind("sounds/", 0) == 0 && lit.find(' ') == std::string::npos &&
+                        (endsWith(".wav") || endsWith(".ogg") || endsWith(".mp3") || endsWith(".flac")))
+                        sound = lit;
+                    else if (lastId == "uiSound" && paren && !lit.empty() && lit.find('/') == std::string::npos && lit.find('.') == std::string::npos)
+                        sound = "sounds/" + lit + ".wav";
+                    if (!sound.empty() && !assets.count(sound)) missingSounds->insert(sound + " (" + rel + ")");
+                }
                 i = j + 1;
                 lastId.clear();
                 paren = false;
@@ -576,6 +593,21 @@ TEST_CASE("asset catalogue: code_refs.json is up to date with the code") {
     if (scanned != stored) std::printf("  data/assets/code_refs.json n'est pas à jour : python3 tools/assets/code_refs.py\n");
     CHECK(scanned == stored);
     CHECK(stored.count("sounds/ui_move.wav"));
+}
+
+TEST_CASE("asset catalogue: every sound named by the code exists") {
+    // 2.143: « Sound not found: sounds/teleport.wav » (a regrouped player's sound, never installed).
+    const fs::path root = Paths::installDir();
+    if (!fs::exists(root / "engine") || !fs::exists(root / "tools" / "assets")) return;  // sources not here (installed game)
+    std::set<std::string> assets;
+    for (const AssetEntry& e : catalog().assets()) assets.insert(e.path);
+    std::set<std::string> missing;
+    scanCodeRefs(root, assets, &missing);
+    for (const std::string& m : missing) std::printf("  son introuvable : %s\n", m.c_str());
+    CHECK(missing.empty());
+    // The regroup's sound is the arrival of a teleport (the file that exists).
+    CHECK(assets.count("sounds/teleport_in.wav"));
+    CHECK(!assets.count("sounds/teleport.wav"));
 }
 
 TEST_CASE("asset catalogue: the preview track plays a file loaded off the main thread, alone") {
