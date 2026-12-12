@@ -41,10 +41,12 @@
 // raid::CatalogEntry::Simulation): its parts with a gigaboss in parallel (the six worlds), then its final branch (the final
 // route, la Montée, and l'Innommé). Its groups are of 8 complete (the last the rest), spread over the worlds in the order of
 // the hours; a world is shared (what a group does there counts for every group in it, its guardian's health is ONE for every
-// instance that fights it: each instance's largest part kept, the others' given to each, as « world_boss »); Horloger 6: the
-// same rules between the groups as Asterion's — a group whose world's guardian fell spectates (kSpectateAfter later), a
-// wiped group never comes back, a finished group relieves a wiped one in its very instance (even while other groups still
-// play in that world), nobody finished: the place waits; the six guardians fallen, every group still playing climbs
+// instance that fights it: each instance's largest part kept, the others' given to each, as « world_boss »); Horloger 7: a
+// group whose world's guardian fell first goes (kSpectateAfter later) to a world NO group has started yet (the first in the
+// order of the hours: freeWorld()), and spectates only once every world is taken (started, being played or finished); then
+// Horloger 6's rules, as Asterion's — a wiped group never comes back, a spectating group relieves a wiped one in its very
+// instance (even while other groups still play in that world), nobody finished: the place waits; the six guardians
+// fallen, every group still playing climbs
 // the final route, each in its own instance, l'Innommé's phases in the order the worlds were repaired, its health shared;
 // its fall is the victory, 120 min the raid's length (the catalogue's format).
 //
@@ -250,6 +252,10 @@ public:
     void leavePlace();
     /// §42: the groups still playing (neither wiped nor spectating), in their order: what a spectator can watch.
     std::vector<int> playing() const;
+    /// Horloger 7 (docs/HORLOGER.md §22): the first world, in the order of the hours (the catalogue's), that no group has
+    /// started yet and whose guardian stands; -1 when every world is taken (started, being played or finished), or for a
+    /// raid whose groups keep their part (Asterion). A group that finished its world goes there before it spectates.
+    int freeWorld() const;
     /// §42: how long after its gigaboss's fall a finished group's players spectate (they see the fall first).
     static constexpr uint32_t kSpectateAfter = 5u * static_cast<uint32_t>(kSimHz);
 
@@ -273,7 +279,8 @@ private:
     /// Titan 23 / Horloger 6: `g` (a finished group) takes over the instance of `wiped` exactly as it was left.
     void relieveGroup(Group& g, Group& wiped);
     int indexOf(const Group& g) const;
-    /// §41: the waiting groups sent where the rules allow: to replace a wiped group, nothing else.
+    /// §41: the waiting groups sent where the rules allow: to replace a wiped group, nothing else; Horloger 7: first to a
+    /// world no group has started yet (freeWorld()).
     void dispatch();
     Group* longestWaiting();
     int startZone(int branch) const;

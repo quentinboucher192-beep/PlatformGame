@@ -64,7 +64,7 @@ tr = A.tr
 
 # Raise when a world, its missions or the rules of the raid change how it plays: every game of an instance must have the
 # same (the relay's GO carries « <world revision>.<horloger revision> »).
-HORLOGER_REVISION = 6  # 1: the skeleton (the Dôme, la Serre d'Avant and its four missions, the sealed arenas and route)
+HORLOGER_REVISION = 7  # 1: the skeleton (the Dôme, la Serre d'Avant and its four missions, the sealed arenas and route)
 # 2: the floors and the finite foes (docs/HORLOGER.md §17): an enemy only aims at and hits a player of its floor; a mission's
 # waves come once (sized for the players in play), a slain enemy never comes back (loops, ambushes, summoners)
 # 3: the seven arenas and their seven vestiaires redone after the owner's validated board « Arènes de l'Horloger »
@@ -77,6 +77,8 @@ HORLOGER_REVISION = 6  # 1: the skeleton (the Dôme, la Serre d'Avant and its fo
 # 6: the same rules between the groups as Asterion's (docs/HORLOGER.md §22, docs/RAIDS.md « Le groupe de relève reprend tout
 # tel quel »): a group whose world's guardian fell spectates, a wiped group never comes back, a finished group relieves a
 # wiped one in its very instance (even while other groups play in that world); no world changes
+# 7: a group whose world's guardian fell goes first to a world no group has started yet (the first in the order of the hours)
+# and spectates only once every world is taken (docs/HORLOGER.md §22); no world changes
 WORLD_REVISION = 3  # 2: the Serre d'Avant's arena opens on the Gardener's fight (its health shared: « world_boss »); 3: its arena
 # and vestiaire of the board (HORLOGER_REVISION 3)
 # Each world's own revision (its map and its guardian's arena: « <world revision>.<HORLOGER_REVISION> » in the relay's GO).

@@ -2145,8 +2145,8 @@ Joueurs du raid (vous compris) et la ligne des groupes, Niveau, Difficulté, Vit
 (admin), Joueurs simulés invincibles, Inviter…, Lancer la simulation, puis le texte qui le décrit (mesuré, coupé au panneau).
 Le bloc `simulation` du catalogue dit la forme du raid : Asterion, 14 à 56 joueurs, **un groupe par branche** (inchangé,
 `"finished": "wait"`) ; l'Horloger, **8 à 56 joueurs en groupes de 8 complets, le dernier le reste** (48 par défaut : 6 groupes
-de 8 ; 52 : 6 de 8 et un de 4), `"finished": "move"` (Horloger 6 : ce mot ne marque plus qu'un raid dont les parties sont
-partagées entre les groupes ; les règles entre les groupes sont celles d'Asterion, ci-dessous).
+de 8 ; 52 : 6 de 8 et un de 4), `"finished": "move"` (un raid dont les parties sont partagées entre les groupes ; Horloger 7 :
+un groupe fini va d'abord dans un monde que personne n'a commencé, puis les règles d'Asterion, ci-dessous).
 
 Pour l'Horloger, `raid::RaidSimulation` (la même que pour Asterion) joue **tout le raid en local** :
 
@@ -2156,12 +2156,13 @@ Pour l'Horloger, `raid::RaidSimulation` (la même que pour Asterion) joue **tout
   instance, `GigabossRoutine::sharedOwn`, donnée aux autres comme le ferait le serveur) ;
 * un monde réparé : « Monde réparé (n / 6) : {gardien} s'éveille » ; son gardien à terre : « {monde} : son gardien,
   {gardien}, est à terre (n / 6 gardiens) » (des textes justes pour chaque gardien, la Sentinelle comme le Jardinier) ;
-  **Horloger 6** (docs/RAIDS.md §55, les mêmes règles qu'Asterion) : quelques secondes plus tard, les joueurs du groupe qui l'a
-  abattu deviennent **spectateurs** (« SPECTATEURS · … a fini le monde … ») ; il ne part plus de lui-même vers un autre monde
-  (avant : « EN ROUTE · … », le monde où jouaient le moins de groupes) ;
-* un groupe **éliminé** regarde jusqu'à la fin du raid, sans retour ; sa place attend ; le groupe fini le plus tôt la
-  **reprend telle quelle**, dans la même instance (« APPEL À L'AIDE · … reprend sa place : tout y reste comme il l'a laissé »),
-  **même si d'autres groupes jouent encore dans ce monde** ; aucun groupe fini : la place attend ;
+  **Horloger 7** (ci-dessous, « Un monde libre d'abord ») : quelques secondes plus tard, le groupe qui l'a abattu part vers un
+  monde qu'**aucun groupe n'a encore commencé** (« EN ROUTE · … a fini …, son gardien à terre : aucun groupe n'a encore
+  commencé …, il y va ») ; s'il n'en reste aucun, ses joueurs deviennent **spectateurs** (« SPECTATEURS · … a fini le
+  monde … », les règles d'Asterion, docs/RAIDS.md §55) ;
+* un groupe **éliminé** regarde jusqu'à la fin du raid, sans retour ; sa place attend ; un groupe fini **spectateur** (tous
+  les mondes pris) la **reprend telle quelle**, dans la même instance (« APPEL À L'AIDE · … reprend sa place : tout y reste
+  comme il l'a laissé »), **même si d'autres groupes jouent encore dans ce monde** ; aucun : la place attend ;
 * les six gardiens tombés, **tous les groupes gravissent la Montée**, puis l'atelier et **l'Innommé**, ses six premières
   phases dans l'ordre où les mondes ont été réparés (`RaidRun::setWorldOrder`) ; sa vie est **une seule pour tous** (les parts
   de toutes les instances additionnées) ; sa chute est la victoire ; **120 min** (le format du catalogue) écoulées avant, la
@@ -2172,6 +2173,38 @@ Pour l'Horloger, `raid::RaidSimulation` (la même que pour Asterion) joue **tout
 * comme pour Asterion : rien n'est envoyé, aucun résultat, aucune récompense ; même commandes, même raid (l'empreinte
   d'Asterion ne change pas : ce qui est propre au raid 2 n'y entre qu'en mode « move »).
 
+### Un monde libre d'abord (`HORLOGER_REVISION` 7)
+
+Avec l'Horloger 6, un groupe qui avait abattu le gardien de son monde devenait spectateur aussitôt : avec moins de groupes que
+de mondes (16 joueurs : 2 groupes pour 6 mondes), les quatre autres mondes n'étaient jamais commencés et le raid ne pouvait
+pas finir. Désormais :
+
+| Un groupe a abattu le gardien de son monde | Ce qui se passe |
+|---|---|
+| Un monde qu'**aucun groupe n'a commencé** reste (aucune instance de l'événement, quel que soit le clan ; son gardien debout) | le groupe entier y va, dans une instance neuve, depuis le début du monde : **le premier dans l'ordre des heures** (le catalogue) ; plusieurs groupes finis en même temps : le plus tôt fini d'abord, chacun le suivant |
+| **Tous les mondes sont pris** (commencés, en jeu ou finis) | ses joueurs deviennent **spectateurs** ; ils reprennent la place d'un groupe éliminé (la relève telle quelle de l'Horloger 6) |
+
+Tant qu'un monde libre reste, un groupe fini ne relève personne : il va d'abord dans ce monde ; la place du groupe éliminé
+attend un spectateur. Un groupe éliminé ne revient jamais. Asterion ne change pas (ses groupes gardent leur branche).
+
+* **Le serveur** (`server/src/raidHorloger.ts`) : `freeWorldOf` (le premier monde sans aucune instance dans l'événement, son
+  gardien debout) et `sendToFreeWorld` : l'instance du groupe y est créée **seulement si ce monde n'a encore aucune instance**
+  et si le groupe n'en a pas de plus récente (deux groupes finis au même moment prennent deux mondes ; jamais deux mondes pour
+  une même chute), ses placements suivent (journal « monde_libre »). Le serveur l'envoie lui-même à la chute du gardien
+  (`raidWipe.ts answerCalls`, avant les appels à l'aide, les clans dans l'ordre où ils sont entrés dans ce monde) et au
+  prochain `…/horloger/worlds/{monde}/join` d'un de ses joueurs ; un joueur d'un groupe envoyé quelque part (relève ou monde
+  libre) y entre quel que soit le monde demandé. `GET …/watch` le dit (`group.free_world`). Aucune migration.
+* **Le jeu** : un groupe fini voit « UN MONDE LIBRE — votre groupe repart » (« Aucun groupe n'avait encore commencé … ») et
+  rejoint ce monde par la route du Dôme ; tous les mondes pris, « MONDE TERMINÉ — vous devenez spectateurs ».
+* **La simulation** (`raid::RaidSimulation::freeWorld`, `dispatch`) : les mêmes règles, `kSpectateAfter` (5 s) après la chute
+  vue par ses joueurs ; l'administrateur assis dans le groupe part avec lui.
+* **Versions** : `HORLOGER_REVISION` **7** (`tools/levelgen/raid_horloger.py`, `data/raids/horloger/horloger.json`,
+  `server/src/raidHorloger.json`) ; aucun monde ne change ; `kSimulationVersion`, `kRankingGeneration`,
+  `kCoopSimulationVersion` et `TITAN_REVISION` inchangés.
+* **Tests** : `tests/test_raid_sim_rules.cpp` (« Horloger 7 » : 2 groupes, 6 mondes — la Forge d'abord, puis le Cadran pris,
+  l'autre groupe spectateur qui relève le groupe éliminé), `server/test/raidRelief.test.ts` (le monde libre par `join` et à
+  la chute, deux groupes dans deux mondes, la relève seulement quand tous les mondes sont pris).
+
 ### Mesure
 
 `COSMIC_RAID_SIM_BENCH=1 COSMIC_RAID_SIM_RAID=horloger COSMIC_RAID_SIM_PLAYERS=48 COSMIC_RAID_SIM_SKILL=2
@@ -2181,7 +2214,7 @@ le raid joué de bout en bout, **victoire en 44:14 de jeu** (19 min 24 s de calc
 la Forge, les plus longs, aidés par les groupes finis) ; la Montée ouverte à 40:04, les six groupes dans l'atelier vers 41:10,
 l'Innommé à 25 / 50 / 75 % à 42:30 / 43:04 / 43:34, vaincu à 44:14 ; 135 sauvetages du test (un joueur simulé coincé remis
 sur son chemin). Cette mesure date des règles de l'Horloger 5 (les groupes finis allaient aider ailleurs) ; elle n'a pas été
-refaite avec celles de l'Horloger 6. Avec 16 joueurs (2 groupes, la Serre et le Glacier), la Serre est réparée en 23:27 et son groupe entre dans
+refaite avec celles de l'Horloger 6 ni de l'Horloger 7. Avec 16 joueurs (2 groupes, la Serre et le Glacier), la Serre est réparée en 23:27 et son groupe entre dans
 l'arène du Jardinier à 24:07. Des joueurs simulés **qui peuvent tomber** n'ont pas été mesurés sur le raid entier (le §21
 mesure chaque monde seul).
 

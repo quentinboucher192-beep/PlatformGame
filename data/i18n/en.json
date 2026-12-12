@@ -20148,6 +20148,11 @@
     "{0} prêt(s)": "{0} ready",
     "Aucune invitation à un test en attente.": "No test invitation waiting.",
     "Un administrateur vous invite ({0}) : répondez dans COOPÉRATION (Invitations reçues) ou NOTIFICATIONS.": "An administrator invites you ({0}): answer in CO-OP (Invitations received) or NOTIFICATIONS.",
-    "{0} vous invite ({1}) : répondez dans COOPÉRATION (Invitations reçues) ou NOTIFICATIONS.": "{0} invites you ({1}): answer in CO-OP (Invitations received) or NOTIFICATIONS."
+    "{0} vous invite ({1}) : répondez dans COOPÉRATION (Invitations reçues) ou NOTIFICATIONS.": "{0} invites you ({1}): answer in CO-OP (Invitations received) or NOTIFICATIONS.",
+    "Aucun groupe n'avait encore commencé {0} : votre groupe y va, depuis son début.": "No group had started {0} yet: your group goes there, from its start.",
+    "EN ROUTE · {0} a fini {1}, son gardien à terre : aucun groupe n'a encore commencé {2}, il y va": "ON THE WAY · {0} finished {1}, its guardian down: no group has started {2} yet, it goes there",
+    "Tous les mondes sont pris : votre groupe regarde les autres jusqu'à la chute des six gardiens, un appel à l'aide ou la fin du raid.": "Every world is taken: your group watches the others until the six guardians fall, a call for help or the end of the raid.",
+    "UN MONDE LIBRE — votre groupe repart": "A FREE WORLD — your group sets off again",
+    "{0} a fini son monde : aucun groupe n'avait encore commencé {1}, il y va.": "{0} finished its world: no group had started {1} yet, it goes there."
   }
 }

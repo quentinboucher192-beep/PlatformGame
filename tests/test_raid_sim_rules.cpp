@@ -792,9 +792,9 @@ TEST_CASE("raid simulation (raid 2): the catalogue's groups — groups of 8 comp
     CHECK(sim.seated() && sim.viewed() == 0);
 }
 
-TEST_CASE("raid simulation (Horloger 6): a world's guardian fallen, its group spectates (never another world on its own); it relieves a wiped group, even while others play in that world") {
+TEST_CASE("raid simulation (Horloger 6): every world started (seven groups), a world's guardian fallen, its group spectates (never another world on its own); it relieves a wiped group, even while others play in that world") {
     // docs/HORLOGER.md §22: the same rules between the groups as Asterion's. Before (Horloger 5), a group whose guardian fell went
-    // to the world with the fewest groups.
+    // to the world with the fewest groups; Horloger 7: to a world nobody started, when one is left (none here).
     Svc s;
     raid::SimSetup setup;
     setup.raid = "horloger";
@@ -845,6 +845,96 @@ TEST_CASE("raid simulation (Horloger 6): a world's guardian fallen, its group sp
     CHECK(sim.group(0).wiped);
     CHECK(!sim.join(0));
     CHECK(!sim.heartOpen());
+}
+
+TEST_CASE("raid simulation (Horloger 7): two groups, six worlds — a finished group takes a world nobody started (the order of the hours), spectates once every world is taken, then relieves a wiped group") {
+    // docs/HORLOGER.md §22. Before (Horloger 6), a group whose guardian fell spectated at once: with fewer groups than worlds,
+    // the worlds nobody had started were never played and the raid could not end.
+    Svc s;
+    auto indexOf = [](const raid::RaidSimulation& sim, const char* part) {
+        for (size_t b = 0; b < sim.branches().size(); ++b)
+            if (sim.branches()[b]->part == part) return static_cast<int>(b);
+        return -1;
+    };
+    {
+        // Several worlds nobody started: the first in the order of the hours (la Forge, not les Ruines nor le Cadran).
+        raid::SimSetup setup;
+        setup.raid = "horloger";
+        setup.players = 16;  // two groups of 8: la Serre (group 1), le Glacier (group 2)
+        setup.minutes = 0;
+        setup.given = {"horloger_serre"};
+        raid::RaidSimulation sim(s.ws(), setup);
+        CHECK(sim.begin());
+        CHECK(sim.groups().size() == 2u);
+        const int forge = indexOf(sim, "horloger_forge");
+        CHECK(sim.group(0).branch == indexOf(sim, "horloger_serre") && sim.group(1).branch == indexOf(sim, "horloger_glacier"));
+        CHECK(sim.freeWorld() == forge);
+        // Its players see the fall first: neither gone nor spectating before kSpectateAfter.
+        for (int t = 0; t < 4 * kSimHz; ++t) sim.step(InputFrame{});
+        CHECK(sim.group(0).waiting && !sim.group(0).spectating && sim.group(0).moves == 0);
+        for (int t = 0; t < 3 * kSimHz; ++t) sim.step(InputFrame{});
+        CHECK(sim.group(0).branch == forge);
+        CHECK(sim.group(0).moves == 1);
+        CHECK(!sim.group(0).waiting && !sim.group(0).spectating && sim.group(0).relieves == 0);
+        CHECK(sim.group(1).branch == indexOf(sim, "horloger_glacier") && sim.group(1).moves == 0);
+        CHECK(sim.freeWorld() == indexOf(sim, "horloger_ruines"));
+        CHECK(sim.seated() && sim.viewed() == 0);  // the administrator went with their group
+        bool told = false;
+        for (const auto& e : sim.feed()) {
+            told = told || e.text.find("EN ROUTE · Groupe 1 a fini") == 0;
+            CHECK(e.text.find("SPECTATEURS") == std::string::npos);
+        }
+        CHECK(told);
+    }
+    // Every world but le Cadran given as finished: both groups finished from the start, one world nobody started.
+    raid::SimSetup setup;
+    setup.raid = "horloger";
+    setup.players = 16;
+    setup.minutes = 0;
+    setup.invincible = false;
+    setup.given = {"horloger_serre", "horloger_glacier", "horloger_forge", "horloger_ruines", "horloger_archives"};
+    raid::RaidSimulation sim(s.ws(), setup);
+    CHECK(sim.begin());
+    const int cadran = indexOf(sim, "horloger_cadran");
+    CHECK(cadran >= 0);
+    CHECK(sim.freeWorld() == cadran);
+    sim.watch(0);
+    for (int t = 0; t < 7 * kSimHz; ++t) sim.step(InputFrame{});
+    // Group 1 (finished first: the lowest id) takes le Cadran; then every world is taken: group 2 spectates where it is.
+    CHECK(sim.group(0).branch == cadran);
+    CHECK(sim.group(0).moves == 1);
+    CHECK(!sim.group(0).waiting && !sim.group(0).spectating);
+    CHECK(sim.freeWorld() == -1);
+    CHECK(sim.group(1).branch == indexOf(sim, "horloger_glacier"));
+    CHECK(sim.group(1).moves == 0);
+    CHECK(sim.group(1).waiting && sim.group(1).spectating);
+    bool sent = false, spect = false;
+    for (const auto& e : sim.feed()) {
+        sent = sent || e.text.find("EN ROUTE · Groupe 1 a fini") == 0;
+        spect = spect || e.text.find("SPECTATEURS · Groupe 2 a fini le monde") == 0;
+        CHECK(e.text.find("SPECTATEURS · Groupe 1") == std::string::npos);
+    }
+    CHECK(sent);
+    CHECK(spect);
+    // Group 1 wiped in le Cadran: group 2, spectating, relieves it in its very instance.
+    raid::TestSession* wipedSession = sim.group(0).session.get();
+    wipeGroup(sim, 0);
+    for (int k = 0; k < 2 * kSimHz && !sim.group(0).wiped; ++k) sim.step(InputFrame{});
+    CHECK(sim.group(0).wiped);
+    for (int k = 0; k < kSimHz; ++k) sim.step(InputFrame{});
+    const raid::RaidSimulation::Group& g = sim.group(1);
+    CHECK(g.branch == cadran);
+    CHECK(g.relieves == 1);
+    CHECK(sim.group(0).relievedBy == 2);
+    CHECK(!g.waiting && !g.spectating);
+    CHECK(g.session.get() == wipedSession);  // the same instance, taken over
+    CHECK(g.session->run().reliefs() == 1);
+    CHECK(sim.vacancies().empty());
+    // A wiped group never plays again.
+    for (int k = 0; k < 2 * kSimHz; ++k) sim.step(InputFrame{});
+    CHECK(sim.group(0).wiped);
+    CHECK(!sim.join(0));
+    CHECK(sim.outcome() == raid::RaidSimulation::Outcome::Running);
 }
 
 TEST_CASE("raid simulation (titan 23): a wiped group never comes back; nobody finished: its place waits; the first finished group relieves it later, in the order of the wipes") {

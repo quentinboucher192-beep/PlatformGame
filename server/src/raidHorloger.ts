@@ -142,6 +142,87 @@ export function worldFinished(branch: string, masks: Map<string, number>): boole
     return bossState(c, masks.get(c.id) ?? 0) === "tombe";
 }
 
+/**
+ * Horloger 7 (docs/HORLOGER.md §22): the first world, in the order of the hours (the catalogue's), that NO group of the
+ * event has started yet — no instance there, of any clan — and whose guardian stands; null when every world is taken
+ * (started, being played or finished) or the final route is open. A group that finished its world goes there before it
+ * spectates (sendToFreeWorld).
+ */
+export async function freeWorldOf(db: D1Database, eventId: string, masks: Map<string, number>): Promise<WorldCatalog | null> {
+    if (finalOpenIn(masks)) return null;
+    const started = new Set(
+        (await db.prepare("SELECT DISTINCT branch FROM raid_instances WHERE event_id = ?1").bind(eventId).all<{ branch: string }>()).results.map((r) => r.branch),
+    );
+    for (const w of HORLOGER.worlds) {
+        const c = worldCatalog(w.id);
+        if (!c || !w.open || started.has(c.id) || bossState(c, masks.get(c.id) ?? 0) === "tombe") continue;
+        return c;
+    }
+    return null;
+}
+
+/**
+ * Horloger 7 (docs/HORLOGER.md §22): group `from` (its newest instance, in a world whose guardian fell) goes whole to a
+ * world no group has started yet (freeWorldOf: the first in the order of the hours), in a fresh instance of its own made
+ * there (never where any group already is: two groups finishing at once take two worlds), its placements following it
+ * (journaled « monde_libre »: `by` the player who asked, null the server); its players' games join it at their next look.
+ * The group's instance now (this one, or the one a concurrent call already gave it), or null when every world is taken:
+ * then the group spectates (and relieves the wiped groups of its clan, raidWipe.ts answerCalls).
+ */
+export async function sendToFreeWorld(db: D1Database, eventId: string, from: InstanceRow, by: string | null, now: string): Promise<InstanceRow | null> {
+    if (!isHorlogerBranch(from.branch) || isFinal(from.branch) || from.wiped_zone != null) return null;
+    for (let k = 0; k < HORLOGER.worlds.length; ++k) {
+        const masks = worldMasks(await doneOf(db, eventId));
+        if (!worldFinished(from.branch, masks)) return null;
+        const c = await freeWorldOf(db, eventId, masks);
+        if (!c) return null;
+        // Made only while that world has no instance at all and the group has no newer one (once per finished instance).
+        await db
+            .prepare(
+                `INSERT OR IGNORE INTO raid_instances (id, event_id, clan_id, group_no, branch, zone, players, created_at, updated_at)
+                 SELECT ?1, ?2, ?3, ?4, ?5, ?6, 0, ?7, ?7
+                 WHERE NOT EXISTS (SELECT 1 FROM raid_instances WHERE event_id = ?2 AND branch = ?5)
+                   AND NOT EXISTS (SELECT 1 FROM raid_instances WHERE event_id = ?2 AND clan_id = ?3 AND group_no = ?4 AND id != ?8 AND created_at >= ?9)`,
+            )
+            .bind(crypto.randomUUID(), eventId, from.clan_id, from.group_no, c.id, c.start_zone, now, from.id, from.created_at ?? now)
+            .run();
+        const rows = (
+            await db
+                .prepare("SELECT * FROM raid_instances WHERE event_id = ?1 AND clan_id = ?2 AND group_no = ?3 ORDER BY created_at, id LIMIT 50")
+                .bind(eventId, from.clan_id, from.group_no)
+                .all<InstanceRow>()
+        ).results;
+        const cur = rows[rows.length - 1];
+        if (cur && cur.id !== from.id) {
+            if (cur.branch === c.id)
+                // The whole group goes: its placements follow it there (journaled), each player's game moves at its next look.
+                await db.batch([
+                    db
+                        .prepare(
+                            `INSERT INTO raid_placement_log (event_id, player_id, from_instance, to_instance, by_player, reason, created_at)
+                             SELECT ?1, player_id, ?2, ?3, ?4, 'monde_libre', ?5 FROM raid_placements WHERE event_id = ?1 AND instance_id = ?2`,
+                        )
+                        .bind(eventId, from.id, cur.id, by, now),
+                    db
+                        .prepare("UPDATE raid_placements SET instance_id = ?3, branch = ?4, updated_at = ?5 WHERE event_id = ?1 AND instance_id = ?2")
+                        .bind(eventId, from.id, cur.id, cur.branch, now),
+                ]);
+            return cur.wiped_zone == null ? cur : null;
+        }
+        // That world taken by another group meanwhile: the next one.
+    }
+    return null;
+}
+
+/**
+ * Horloger 7: whether group `group`'s newest instance was given by the server — a relief, or a world no group had started
+ * (the group had finished a world before it): its players join it whatever world they ask.
+ */
+export function sentByServer(rows: InstanceRow[], newest: InstanceRow, masks: Map<string, number>): boolean {
+    if (newest.relieves) return true;
+    return rows.some((r) => r.id !== newest.id && r.group_no === newest.group_no && isHorlogerBranch(r.branch) && !isFinal(r.branch) && worldFinished(r.branch, masks));
+}
+
 /** RAID_STATE's u32 for an instance in a world's arena: the part of the OTHER instances, its phase (5: fallen). */
 export async function worldBossPackFor(db: D1Database, eventId: string, world: string, instanceId: string): Promise<number> {
     const c = worldCatalog(world);
@@ -328,8 +409,10 @@ export async function joinWorld(ctx: Ctx): Promise<Response> {
     await requireEntry(db, e, me);
     const part = ctx.params.part ?? "";
     // Horloger 6 (docs/HORLOGER.md §22), the same rules as Asterion's groups: a player whose group was wiped only watches for
-    // the rest of the raid; a group whose world's guardian fell spectates (the final route open: it climbs it); a group the
-    // server sent to relieve a wiped one plays that instance, whatever world is asked.
+    // the rest of the raid; a group the server sent somewhere (to relieve a wiped one; Horloger 7: to a world no group had
+    // started) plays that instance, whatever world is asked. Horloger 7: a group whose world's guardian fell goes first to a
+    // world no group of the event has started yet (the first in the order of the hours); it spectates only once every world
+    // is taken (the final route open: it climbs it).
     const spect = await spectatorOf(db, e.id, me);
     if (spect) return spectatorAnswer(ctx, e, spect, me);
     {
@@ -346,8 +429,14 @@ export async function joinWorld(ctx: Ctx): Promise<Response> {
             const newest = rows[rows.length - 1];
             if (newest && newest.wiped_zone != null && !isFinal(newest.branch)) return enter(ctx, e as never, newest as never, me, true);
             if (newest && !isFinal(newest.branch)) {
-                if (worldFinished(newest.branch, masks)) return enter(ctx, e as never, newest as never, me, true, true);
-                if (newest.relieves && newest.branch !== part && (await putIn(db, e.id, reg.clan_id, me, newest as never, null, "choix")))
+                if (worldFinished(newest.branch, masks)) {
+                    const sent = await sendToFreeWorld(db, e.id, newest, me, now);
+                    if (!sent) return enter(ctx, e as never, newest as never, me, true, true);
+                    if (!(await putIn(db, e.id, reg.clan_id, me, sent as never, null, "choix")))
+                        throw Errors.conflict("INSTANCE_FULL", "Votre groupe a déjà 8 joueurs dans ce monde.");
+                    return enter(ctx, e as never, sent as never, me);
+                }
+                if (sentByServer(rows, newest, masks) && newest.branch !== part && (await putIn(db, e.id, reg.clan_id, me, newest as never, null, "choix")))
                     return enter(ctx, e as never, newest as never, me);
             }
         }

@@ -5293,14 +5293,15 @@ Les mêmes règles entre les groupes pour Asterion et pour l'Horloger (docs/HORL
 | Situation | Ce qui se passe |
 |---|---|
 | Un groupe entièrement à terre (rapport « wipe » accepté) | ses joueurs sont **spectateurs jusqu'à la fin du raid** ; ils ne rejouent jamais, ni dans ce monde ni ailleurs (`raid_spectators` ; l'Horloger : `joinWorld` les renvoie aussi en spectateurs) |
-| Un groupe qui a abattu son boss (Asterion : le Gigaboss de sa branche ; l'Horloger : le gardien de son monde) avant la chute des sept (des six) | ses joueurs deviennent **spectateurs** (§42) ; l'Horloger : il ne part plus de lui-même vers un autre monde |
+| Un groupe qui a abattu son boss (Asterion : le Gigaboss de sa branche ; l'Horloger : le gardien de son monde) avant la chute des sept (des six) | ses joueurs deviennent **spectateurs** (§42). L'Horloger (`HORLOGER_REVISION` **7**, docs/HORLOGER.md §22) : il va d'abord dans un monde qu'**aucun groupe n'a encore commencé** (le premier dans l'ordre des heures) ; spectateur seulement quand tous les mondes sont pris |
 | Un groupe éliminé alors qu'un groupe a fini | le groupe fini le plus tôt **reprend sa place** : la même instance, tout tel qu'il l'a laissé (ci-dessous) ; les groupes éliminés servis dans l'ordre de leur élimination. L'Horloger : même si d'autres groupes jouent encore dans ce monde |
-| Aucun groupe fini | la place **attend** ; le premier groupe qui finit y va |
+| Aucun groupe fini | la place **attend** ; le premier groupe qui finit y va (l'Horloger 7 : une fois tous les mondes pris) |
 
 Les conditions de fin du raid ne changent pas (victoire à la chute du Cœur / de l'Innommé ; défaite au temps écoulé ou quand
-tous les groupes sont éliminés). Une conséquence à connaître : un groupe ne commence plus un second monde de l'Horloger de
-lui-même (il n'en change que pour une relève ou pour la route finale) ; un clan qui a moins de groupes que de mondes compte
-sur les autres clans pour les mondes où il ne joue pas.
+tous les groupes sont éliminés). Avec l'Horloger 6, un groupe fini ne commençait plus d'autre monde : moins de groupes que de
+mondes, et le raid ne pouvait plus finir. **L'Horloger 7** corrige ce point : un groupe fini va d'abord dans un monde que
+personne n'a commencé (docs/HORLOGER.md §22, « Un monde libre d'abord ») ; il ne devient spectateur, et ne reprend la place
+d'un groupe éliminé, qu'une fois tous les mondes pris.
 
 ### Le groupe de relève reprend tout tel quel
 
