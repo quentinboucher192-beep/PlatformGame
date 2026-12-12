@@ -107,7 +107,9 @@ private:
     /// 2.131: what AGAIN tells every seat, and the new attempt once every seat asked.
     void sendAgain();
     void rematch();
-    uint8_t features() const { return static_cast<uint8_t>((raid_ ? 0 : coopnet::kFeatureAgain) | coopnet::kFeatureResume); }
+    uint8_t features() const {
+        return static_cast<uint8_t>((raid_ ? 0 : coopnet::kFeatureAgain | coopnet::kFeatureLevelCheck) | coopnet::kFeatureResume);
+    }
     void sendHistory(int conn);
     void flush();
     void drop(int conn);

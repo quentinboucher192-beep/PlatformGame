@@ -147,6 +147,7 @@ void NetCoopLink::handle(const std::vector<uint8_t>& msg) {
             if (r.ok && (features & kFeatureResume) && !resumeSupported_) post(coopnet::caps(kCapsHold));
             resumeSupported_ = (features & kFeatureResume) != 0;
             relaunchSupported_ = (features & kFeatureRelaunch) != 0;
+            levelCheckSupported_ = (features & kFeatureLevelCheck) != 0;  // 2.145
             if (r.ok && seat == kWatcherSeat) {  // 2.75: a spectator's socket (no seat, no input)
                 seat_ = -1;
                 watcher_ = true;
@@ -357,7 +358,7 @@ void NetCoopLink::handle(const std::vector<uint8_t>& msg) {
     }
 }
 
-void NetCoopLink::setReady(bool on) { post(coopnet::ready(on)); }
+void NetCoopLink::setReady(bool on, const std::string& hash) { post(coopnet::ready(on, levelCheckSupported_ ? hash : std::string{})); }
 
 void NetCoopLink::sendChat(uint8_t channel, const std::string& text) {
     if (connected_ && chatSupported_ && channel <= 1 && !text.empty()) post(coopnet::chatSend(channel, text));
@@ -368,7 +369,9 @@ std::vector<coopnet::ChatLineMsg> NetCoopLink::takeChat() {
     out.swap(chat_);
     return out;
 }
-void NetCoopLink::startGame(int players) { post(coopnet::start(static_cast<uint8_t>(players))); }
+void NetCoopLink::startGame(int players, const std::string& hash) {
+    post(coopnet::start(static_cast<uint8_t>(players), levelCheckSupported_ ? hash : std::string{}));
+}
 
 void NetCoopLink::requestPackage() {
     if (askingPackage_ || go_) return;

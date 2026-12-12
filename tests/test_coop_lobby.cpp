@@ -14,11 +14,17 @@
 //   and apart from the others; then the lobby drawn on this PC and online (signed out): no crash.
 // * 0305 (§ 15): who may change an online room's level before its start (its host, an administrator seated in it),
 //   and the body of PATCH /coop/rooms/{id} that does it.
+// * 2.145 (§ 17): a level kept by its key whatever the list (read again, in another order, a community level updated);
+//   the picker's search (accents and capitals aside; EXTRÊME a tag, never a gate); in the lobby itself the shoulders
+//   change the mode and never the level, the picker opens on the current level, takes every input while open, chooses
+//   with the keyboard and remembers the choice for the next time.
 
 #include <SDL3/SDL.h>
 
+#include <algorithm>
 #include <cstdio>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -29,6 +35,7 @@
 #include "game/content/ContentDatabase.h"
 #include "game/coop/CoopLevels.h"
 #include "game/coop/CoopLink.h"
+#include "game/levels/LevelTimer.h"
 #include "game/progression/Progression.h"
 #include "tests/TestFramework.h"
 #include "ui/screens/CoopBoards.h"
@@ -52,6 +59,22 @@ bool apart(const Rect& a, const Rect& b) { return a.empty() || b.empty() || !a.i
 void report(bool ok, const char* what, const Vec2& size) {
     if (!ok) std::printf("  %s en %.0f x %.0f (%s)\n", what, size.x, size.y, i18n::language() == Language::English ? "EN" : "FR");
     CHECK(ok);
+}
+
+/// A key pressed and released (the menus read it as a pressed key).
+void pressKey(Application& app, SDL_Scancode sc, SDL_Keycode key) {
+    SDL_Event down{};
+    down.type = SDL_EVENT_KEY_DOWN;
+    down.key.scancode = sc;
+    down.key.key = key;
+    down.key.down = true;
+    SDL_PushEvent(&down);
+    app.runFrames(2);
+    SDL_Event up = down;
+    up.type = SDL_EVENT_KEY_UP;
+    up.key.down = false;
+    SDL_PushEvent(&up);
+    app.runFrames(1);
 }
 
 const std::string kA = "11111111-1111-4111-8111-111111111111";
@@ -95,19 +118,34 @@ TEST_CASE("coop (2.121): every campaign level, planet by planet, locked as in so
     CHECK(lockOf(levels[1]).find("terminez d'abord") != std::string::npos);
     CHECK(firstOpenCoopLevel(levels, false, lockOf) == 0);
     CHECK(firstOpenCoopLevel(levels, true, lockOf) == -1);
-    // The picker: a heading per planet, then its levels, the locked ones with their reason, never chosen.
-    const auto rows = coopPickRows(levels, false, lockOf);
-    int headings = 0, open = 0;
+    // The picker (2.145: one list): « Campagne », a heading per planet, then its levels, the locked ones with their
+    // reason, never chosen; « Communauté » after it, with a note while none is installed.
+    const auto rows = coopPickRows(levels, std::string(), lockOf);
+    int planets = 0, groups = 0, open = 0;
     for (const CoopPickRow& r : rows) {
-        headings += r.heading ? 1 : 0;
-        if (!r.heading && !r.locked) ++open;
-        if (!r.heading) CHECK(r.sub.find(r.extreme ? "EXTRÊME" : "au temps") != std::string::npos);
+        planets += r.kind == CoopPickRow::Kind::Planet ? 1 : 0;
+        groups += r.kind == CoopPickRow::Kind::Group ? 1 : 0;
+        if (r.kind != CoopPickRow::Kind::Level) {
+            CHECK(r.level == -1);
+            continue;
+        }
+        if (!r.locked) ++open;
+        CHECK(r.sub.find(r.extreme ? "EXTRÊME" : "au temps") != std::string::npos);
+        CHECK(r.key == coopLevelKey(levels[static_cast<size_t>(r.level)]));
         if (r.locked) CHECK(r.sub.find(" · ") != std::string::npos);
     }
-    CHECK(headings == static_cast<int>(content.campaignPlanets().size()));
-    CHECK(rows.front().heading);
-    CHECK(rows[1].level == 0 && !rows[1].locked);
-    CHECK(rows[2].level == 1 && rows[2].locked);
+    CHECK(planets == static_cast<int>(content.campaignPlanets().size()));
+    CHECK(groups == 2);
+    CHECK(rows.size() >= 5u);
+    if (rows.size() < 5u) return;
+    CHECK(rows[0].kind == CoopPickRow::Kind::Group);
+    CHECK(rows[0].title == "Campagne");
+    CHECK(rows[1].kind == CoopPickRow::Kind::Planet);
+    CHECK(rows[2].level == 0 && !rows[2].locked);
+    CHECK(rows[3].level == 1 && rows[3].locked);
+    CHECK(rows.back().kind == CoopPickRow::Kind::Note);
+    CHECK(rows[rows.size() - 2].kind == CoopPickRow::Kind::Group);
+    CHECK(rows[rows.size() - 2].title == "Communauté");
     // Open: the first level of each planet already open, nothing else.
     int planetsOpen = 0;
     for (const PlanetData* p : content.campaignPlanets()) planetsOpen += prog.planetUnlocked(*p, content) ? 1 : 0;
@@ -126,6 +164,83 @@ TEST_CASE("coop (2.121): every campaign level, planet by planet, locked as in so
     CHECK(closed >= 1);
     prog.unlockAll = true;
     for (const CoopLevel& l : levels) CHECK(lockOf(l).empty());
+}
+
+TEST_CASE("coop lobby (2.145): a level kept by its key whatever the list; the search; EXTRÊME a tag, never a gate") {
+    ContentDatabase content;
+    content.reload();
+    std::vector<CoopLevel> levels = findCoopLevels(content, Json::object(), {});
+    CHECK(levels.size() >= 3u);
+    if (levels.size() < 3u) return;
+    CoopLevel tower;
+    tower.id = "cl_tower";
+    tower.name = "Tour de Cristal";
+    tower.author = "Capitaine_Nebuleuse";
+    tower.community = true;
+    tower.communityId = kA;
+    tower.version = 3;
+    tower.extreme = true;
+    levels.push_back(tower);
+    // Its key: the campaign's by its id, the community's by its online id and its version.
+    CHECK(coopLevelKey(levels[0]) == "campaign:" + levels[0].id);
+    CHECK(coopLevelKey(tower) == "community:" + kA + ":3");
+    const std::string second = coopLevelKey(levels[1]);
+    CHECK(findCoopLevel(levels, second) == 1);
+    CHECK(findCoopLevel(levels, levels[1].id) == 1);  // asked by its id on this PC (a game just played)
+    CHECK(findCoopLevel(levels, "campaign:inconnu_99") == -1);
+    CHECK(findCoopLevel(levels, "") == -1);
+    // The list read again in another order, a level installed before the others: the same level (never the same row).
+    std::vector<CoopLevel> again = levels;
+    CoopLevel other = tower;
+    other.id = "cl_other";
+    other.communityId = kB;
+    other.name = "Autre";
+    other.extreme = false;
+    again.insert(again.begin(), other);
+    std::reverse(again.begin() + 1, again.end());
+    const int at = findCoopLevel(again, second);
+    CHECK(at >= 0);
+    if (at >= 0) CHECK(again[static_cast<size_t>(at)].id == levels[1].id);
+    CHECK(findCoopLevel(again, coopLevelKey(tower)) >= 0 && again[static_cast<size_t>(findCoopLevel(again, coopLevelKey(tower)))].id == "cl_tower");
+    // A community level updated since it was chosen: its newest version here.
+    std::vector<CoopLevel> updated = levels;
+    updated.back().version = 4;
+    CHECK(findCoopLevel(updated, coopLevelKey(tower)) == static_cast<int>(updated.size()) - 1);
+    // The search: accents and capitals aside, every word — the name, the planet, the author, the source, « EXTRÊME ».
+    CHECK(coopSearchFold("ÉCHOS Œuvre Ça") == "echos oeuvre ca");
+    CHECK(coopLevelMatches(tower, ""));
+    CHECK(coopLevelMatches(tower, "cristal"));
+    CHECK(coopLevelMatches(tower, "TOUR  crist"));
+    CHECK(coopLevelMatches(tower, "nebuleuse"));
+    CHECK(coopLevelMatches(tower, "communaute"));
+    CHECK(coopLevelMatches(tower, "extreme"));
+    CHECK(!coopLevelMatches(tower, "cristal campagne"));
+    CHECK(coopLevelMatches(levels[0], levels[0].planet));
+    CHECK(coopLevelMatches(levels[0], "campagne"));
+    // EXTRÊME is a tag: every level is in the list; the search « EXTRÊME » shows only them, in their groups.
+    Progression prog;
+    prog.unlockAll = true;
+    auto lockOf = [&](const CoopLevel& l) { return coopLockReason(l, prog, content); };
+    int shown = 0;
+    for (const CoopPickRow& r : coopPickRows(levels, std::string(), lockOf)) shown += r.kind == CoopPickRow::Kind::Level ? 1 : 0;
+    CHECK(shown == static_cast<int>(levels.size()));
+    int extreme = 0, plain = 0;
+    bool towerShown = false;
+    for (const CoopPickRow& r : coopPickRows(levels, "EXTRÊME", lockOf)) {
+        CHECK(r.kind != CoopPickRow::Kind::Note);  // a search shows no note
+        if (r.kind != CoopPickRow::Kind::Level) continue;
+        if (r.extreme) ++extreme;
+        else ++plain;
+        if (r.key == coopLevelKey(tower)) {
+            towerShown = true;
+            CHECK(r.author == tower.author);
+            CHECK(r.sub.rfind("version 3 · ", 0) == 0);
+        }
+    }
+    CHECK(extreme >= 2);
+    CHECK(plain == 0);
+    CHECK(towerShown);
+    CHECK(coopPickRows(levels, "zzzz introuvable", lockOf).empty());
 }
 
 TEST_CASE("coop boards (2.121): EXTRÊME by progression, the others by time, a community level by its version") {
@@ -378,11 +493,25 @@ TEST_CASE("coop lobby (2.121): its texts and the server's new ones in English (i
     content.reload();
     const auto levels = findCoopLevels(content, Json::object(), {});
     Progression prog;
-    for (const CoopPickRow& r : coopPickRows(levels, false, [&](const CoopLevel& l) { return coopLockReason(l, prog, content); }))
-        texts.push_back(r.heading ? r.title : r.sub);
+    for (const CoopPickRow& r : coopPickRows(levels, std::string(), [&](const CoopLevel& l) { return coopLockReason(l, prog, content); }))
+        texts.push_back(r.kind == CoopPickRow::Kind::Level ? r.sub : r.title);
     texts.push_back(coopModeLabel(true));
     texts.push_back(coopModeLabel(false));
     texts.push_back("version 3 · " + std::string(coopModeLabel(false)));
+    // 2.145: the banner and the level picker.
+    for (const char* t : {"Choisir le niveau", "Choisir ce niveau", "Changement du niveau…", "NIVEAU DU SALON", "NIVEAU CHOISI", "CHOISI PAR L'HÔTE",
+                          "Quand il change de niveau, redites « Prêt ».", "Pour toute l'équipe : chacun redit « Prêt » après un changement.",
+                          "Le niveau choisi devient celui du salon pour toute l'équipe ; chacun redit « Prêt ».",
+                          "Rechercher : nom, planète, auteur, EXTRÊME…", "actuel", "Annuler", "Niveaux en ligne…", "Niveau du salon", " · par ",
+                          "Aucun niveau ne correspond à la recherche.", "Aperçu indisponible", "Communauté", "Campagne", kCoopNoCommunity})
+        texts.push_back(t);
+    texts.push_back("Communauté · version " + std::to_string(3));
+    texts.push_back("Verrouillé : planète pas encore ouverte");
+    texts.push_back("Difficulté 3,5/5 · Record solo " + LevelTimer::format(83.45f));
+    for (const CoopLevel& l : levels) {
+        texts.push_back("Campagne · " + l.planet);
+        if (!l.bosses.empty()) texts.push_back("Boss : " + l.bosses.front());
+    }
     coopboard::Ref ref;
     ref.size = 3;
     texts.push_back(coopboard::bestLine(ref, Json{{"ranking", Json::array()}}));
@@ -400,4 +529,108 @@ TEST_CASE("coop lobby (2.121): its texts and the server's new ones in English (i
     CHECK(found.empty());
     i18n::stopAudit();
     i18n::setLanguage(Language::French);
+}
+
+TEST_CASE("coop lobby (2.145): the level chosen stays chosen — the shoulders, the picker, a window that takes every input") {
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
+    Application app;
+    AppConfig cfg;
+    cfg.headless = true;
+    cfg.width = 1280;
+    cfg.height = 720;
+    cfg.vsync = false;
+    CHECK(app.init(cfg));
+    {
+        GameServices g(app);
+        g.loadAll();
+        g.progression.unlockAll = true;
+        g.progression.coopLevel.clear();
+        app.pushScene(std::make_unique<Blank>());
+        auto view = [&]() -> CoopLobbyView {
+            const Scene* top = app.topScene();
+            const std::optional<CoopLobbyView> v = top ? coopLobbyView(*top) : std::nullopt;
+            return v ? *v : CoopLobbyView{};
+        };
+        auto open = [&] {
+            const Scene* before = app.topScene();
+            app.switchScene(makeCoopLobby(g));
+            for (int i = 0; i < 600 && (app.topScene() == before || !view().loaded); ++i) app.runFrames(1);
+            app.runFrames(40);  // the fade over: the lobby takes the keys
+        };
+        open();
+        CHECK(view().loaded);
+        const std::string first = view().chosen;
+        CHECK(first.rfind("campaign:", 0) == 0);
+        // The shoulders (E, Q: the next, the previous tab) change where the team plays, never the level — before 2.145 they
+        // turned the level panel's « Campagne / Communauté » too, and the level went with them.
+        pressKey(app, SDL_SCANCODE_E, SDLK_E);
+        CHECK(view().mode == 1);
+        CHECK(view().chosen == first);
+        pressKey(app, SDL_SCANCODE_Q, SDLK_Q);
+        CHECK(view().mode == 0);
+        CHECK(view().chosen == first);
+        // « Choisir le niveau » (Entrée on it): the picker opens on the current level.
+        g.ui.setFocus("coop/level");
+        pressKey(app, SDL_SCANCODE_RETURN, SDLK_RETURN);
+        CHECK(view().picking);
+        CHECK(view().looked == first);
+        // Behind it nothing reacts: the shoulders leave the mode as it is.
+        pressKey(app, SDL_SCANCODE_E, SDLK_E);
+        CHECK(view().mode == 0);
+        CHECK(view().picking);
+        // Down: the next level looked at (the choice unchanged); Entrée chooses it, the picker closes, the choice kept.
+        pressKey(app, SDL_SCANCODE_DOWN, SDLK_DOWN);
+        const std::string next = view().looked;
+        CHECK(!next.empty());
+        CHECK(next != first);
+        CHECK(view().chosen == first);
+        pressKey(app, SDL_SCANCODE_RETURN, SDLK_RETURN);
+        CHECK(!view().picking);
+        CHECK(view().chosen == next);
+        CHECK(g.progression.coopLevel == next);
+        // Échap in the picker: nothing changes.
+        g.ui.setFocus("coop/level");
+        pressKey(app, SDL_SCANCODE_RETURN, SDLK_RETURN);
+        CHECK(view().picking);
+        pressKey(app, SDL_SCANCODE_DOWN, SDLK_DOWN);
+        pressKey(app, SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+        CHECK(!view().picking);
+        CHECK(view().chosen == next);
+        // The lobby opened again: the level chosen last.
+        open();
+        CHECK(view().chosen == next);
+        // Drawn with the picker open and closed, 1280 × 720 and 1920 × 1080, French and English: nothing breaks; in English
+        // nothing is left in French (the i18n audit of every text drawn: the banner, the picker, its preview).
+        std::vector<i18n::AuditFinding> found;
+        for (const Language lang : {Language::French, Language::English}) {
+            i18n::setLanguage(lang);
+            if (lang == Language::English) {
+                CHECK(i18n::tr("Choisir le niveau") == "Choose the level");  // the dictionary is the game's
+                i18n::startAudit();
+            }
+            for (const Vec2 size : {Vec2{1280, 720}, Vec2{1920, 1080}}) {
+                app.setWindowSize(static_cast<int>(size.x), static_cast<int>(size.y));
+                app.renderer().refreshOutputSize();
+                app.runFrames(2);
+                if (!view().picking) {
+                    g.ui.setFocus("coop/level");
+                    pressKey(app, SDL_SCANCODE_RETURN, SDLK_RETURN);
+                }
+                CHECK(view().picking);
+                pressKey(app, SDL_SCANCODE_DOWN, SDLK_DOWN);  // another level's preview
+                app.runFrames(3);
+                pressKey(app, SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+                CHECK(!view().picking);
+                app.runFrames(3);
+            }
+            if (lang == Language::English) {
+                found = i18n::auditFindings();
+                i18n::stopAudit();
+            }
+        }
+        for (const i18n::AuditFinding& f : found) std::fprintf(stderr, "  i18n audit: %s · %s\n", f.reason.c_str(), f.text.c_str());
+        CHECK(found.empty());
+        i18n::setLanguage(Language::French);
+    }
+    app.shutdown();
 }

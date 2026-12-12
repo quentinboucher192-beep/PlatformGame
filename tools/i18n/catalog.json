@@ -887,13 +887,13 @@
    ]
   },
   {
-   "fr": "2 ou 3 joueurs sur les niveaux EXTRÊME.",
+   "fr": "2 ou 3 joueurs sur tous les niveaux du jeu.",
    "where": [
     "ui/screens/MainMenuScene.cpp"
    ]
   },
   {
-   "fr": "2 ou 3 joueurs · niveaux EXTRÊME",
+   "fr": "2 ou 3 joueurs · tous les niveaux",
    "where": [
     "ui/screens/MainMenuScene.cpp"
    ]
@@ -2611,6 +2611,7 @@
   {
    "fr": "actuel",
    "where": [
+    "ui/screens/CoopLobbyScene.cpp",
     "ui/screens/GhostSetupScene.cpp",
     "ui/screens/ReplayScene.cpp",
     "ui/screens/TasRevisions.cpp"
@@ -4309,6 +4310,7 @@
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/ClanScene.cpp",
     "ui/screens/ContentManagerScene.cpp",
+    "ui/screens/CoopLobbyScene.cpp",
     "ui/screens/GhostSetupScene.cpp",
     "ui/screens/HudEditorScene.cpp",
     "ui/screens/LoadingScreen.cpp",
@@ -4673,6 +4675,7 @@
    "fr": "Aperçu indisponible",
    "where": [
     "ui/screens/ChallengesScene.cpp",
+    "ui/screens/CoopLobbyScene.cpp",
     "ui/screens/GhostSetupScene.cpp",
     "ui/screens/OnlineRankingScene.cpp",
     "ui/screens/TasSheetScene.cpp"
@@ -8077,9 +8080,9 @@
    ]
   },
   {
-   "fr": "Aucun niveau de la communauté installé : choisissez-en un dans NIVEAUX EN LIGNE, puis « Jouer en coop ».",
+   "fr": "Aucun niveau de la communauté installé : dans NIVEAUX EN LIGNE, « Jouer en coop… » sur un niveau l'ajoute ici.",
    "where": [
-    "ui/screens/CoopLobbyScene.cpp"
+    "game/coop/CoopLevels.h"
    ]
   },
   {
@@ -8116,6 +8119,7 @@
   {
    "fr": "Aucun niveau ne correspond à la recherche.",
    "where": [
+    "ui/screens/CoopLobbyScene.cpp",
     "ui/screens/PlayerProfileScene.cpp"
    ]
   },
@@ -11574,6 +11578,12 @@
    ]
   },
   {
+   "fr": "Boss : {0}",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
    "fr": "boss battu",
    "where": [
     "ui/screens/OnlineMigration.cpp"
@@ -13412,6 +13422,8 @@
   {
    "fr": "Campagne",
    "where": [
+    "game/coop/CoopLevels.cpp",
+    "game/coop/CoopLevels.h",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminEnemiesDelete.cpp",
     "ui/screens/AdminScene.cpp",
@@ -13444,6 +13456,12 @@
    "fr": "Campagne : les arènes des 7 giga-boss refaites d'après la maquette validée, chacune sous sa propre voûte — la gueule du dragon de Pyrrhax, la géode des runes du Monolithe, la coque retournée du Kraken, le nid de cendres du Phénix, la crypte des noms de la Liche, la halle aux dents de scie du Titan, le cœur d'étoile mourante de Singularis.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Campagne · {0}",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -16288,12 +16306,6 @@
    ]
   },
   {
-   "fr": "Changer de niveau…",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
-   ]
-  },
-  {
    "fr": "Changer de planète",
    "where": [
     "ui/screens/PlanetMapScene.cpp"
@@ -17406,6 +17418,12 @@
    ]
   },
   {
+   "fr": "CHOISI PAR L'HÔTE",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
    "fr": "Choisi par un admin : remplace le tirage « {0} ».",
    "where": [
     "ui/screens/AdminCalendar.cpp"
@@ -17431,9 +17449,21 @@
    ]
   },
   {
+   "fr": "Choisir ce niveau",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
    "fr": "Choisir la musique du menu principal dans le juke-box.",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Choisir le niveau",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -17452,12 +17482,6 @@
    "fr": "Choisir un autre fichier…",
    "where": [
     "ui/studio/StudioImport.cpp"
-   ]
-  },
-  {
-   "fr": "Choisir un niveau",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -19910,28 +19934,17 @@
    "fr": "Communauté",
    "where": [
     "data/achievements/achievements.json",
+    "game/coop/CoopLevels.cpp",
+    "game/coop/CoopLevels.h",
     "ui/screens/AdminEnemiesDelete.cpp",
     "ui/screens/ChallengeUi.cpp",
-    "ui/screens/CoopLobbyParts.cpp",
-    "ui/screens/CoopLobbyScene.cpp"
+    "ui/screens/CoopLobbyParts.cpp"
    ]
   },
   {
    "fr": "Communauté v{0}",
    "where": [
     "ui/screens/CoopLobbyParts.cpp"
-   ]
-  },
-  {
-   "fr": "Communauté · par un joueur · version {0}",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
-   ]
-  },
-  {
-   "fr": "Communauté · par {0} · version {1}",
-   "where": [
-    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -27006,6 +27019,12 @@
    "fr": "difficulté différente de celle de l'événement",
    "where": [
     "server/src/raidZones.ts"
+   ]
+  },
+  {
+   "fr": "Difficulté {0}",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -49345,7 +49364,7 @@
    ]
   },
   {
-   "fr": "La page d'un clan : ses membres et leur rôle (leur présence seulement pour les membres du clan, et si le joueur la partage), sa meilleure équipe sur chaque niveau EXTRÊME (Solo pour l'instant, la coopération Duo et Trio arrive bientôt), les candidatures (chef et officiers) et la discussion du clan, aussi dans SOCIAL.",
+   "fr": "La page d'un clan : ses membres et leur rôle (leur présence seulement pour les membres du clan, et si le joueur la partage), sa meilleure équipe sur chaque niveau EXTRÊME (Solo, Duo ou Trio), les candidatures (chef et officiers) et la discussion du clan, aussi dans SOCIAL.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -53491,6 +53510,12 @@
    "fr": "Le niveau a changé depuis votre record de {0}",
    "where": [
     "game/progression/NewsCenter.cpp"
+   ]
+  },
+  {
+   "fr": "Le niveau choisi devient celui du salon pour toute l'équipe ; chacun redit « Prêt ».",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -63934,7 +63959,6 @@
   {
    "fr": "NIVEAU",
    "where": [
-    "ui/screens/CoopLobbyScene.cpp",
     "ui/screens/GhostSetupScene.cpp",
     "ui/screens/OnlineRankingScene.cpp"
    ]
@@ -64003,6 +64027,12 @@
    "fr": "niveau attendu : {0}",
    "where": [
     "server/src/tas.ts"
+   ]
+  },
+  {
+   "fr": "NIVEAU CHOISI",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -64100,6 +64130,12 @@
    "fr": "niveau du défi invalide",
    "where": [
     "game/online/DailyChallenges.cpp"
+   ]
+  },
+  {
+   "fr": "NIVEAU DU SALON",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -64595,7 +64631,6 @@
   {
    "fr": "Niveaux de la communauté",
    "where": [
-    "ui/screens/CoopLobbyScene.cpp",
     "ui/screens/OnlineLevelsScene.cpp"
    ]
   },
@@ -68646,7 +68681,8 @@
    "where": [
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/ChallengesScene.cpp",
-    "ui/screens/CoopLobbyParts.cpp"
+    "ui/screens/CoopLobbyParts.cpp",
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -74293,7 +74329,7 @@
    ]
   },
   {
-   "fr": "Points d'un clan : la somme, sur chaque niveau EXTRÊME, du meilleur résultat vérifié par le serveur de ses membres (Solo pour l'instant ; la coopération Duo et Trio arrive bientôt).",
+   "fr": "Points d'un clan : la somme, sur chaque niveau EXTRÊME, du meilleur résultat vérifié par le serveur de ses membres, en Solo, en Duo ou en Trio (une équipe dont tous les joueurs sont du clan).",
    "where": [
     "ui/screens/ClanScene.cpp"
    ]
@@ -74356,7 +74392,7 @@
    ]
   },
   {
-   "fr": "Points du clan : la meilleure équipe du clan sur chaque niveau EXTRÊME, vérifiée par le serveur. Solo pour l'instant : la coopération Duo et Trio arrive bientôt.",
+   "fr": "Points du clan : la meilleure équipe du clan sur chaque niveau EXTRÊME (Solo, Duo ou Trio), vérifiée par le serveur.",
    "where": [
     "ui/screens/ClanScene.cpp"
    ]
@@ -75130,6 +75166,12 @@
    "fr": "Pour tous les joueurs",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Pour toute l'équipe : chacun redit « Prêt » après un changement.",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -77611,6 +77653,12 @@
    ]
   },
   {
+   "fr": "Quand il change de niveau, redites « Prêt ».",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
    "fr": "Quand il est touché",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
@@ -79984,6 +80032,12 @@
    ]
   },
   {
+   "fr": "Rechercher : nom, planète, auteur, EXTRÊME…",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
    "fr": "Rechercher un clan",
    "where": [
     "ui/screens/ClanScene.cpp"
@@ -80259,6 +80313,12 @@
    "fr": "Record refusé",
    "where": [
     "game/online/OnlineService.cpp"
+   ]
+  },
+  {
+   "fr": "Record solo {0}",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -103680,6 +103740,12 @@
    "fr": "Verrouillé : terminez les planètes {0}",
    "where": [
     "game/content/CreaturePlaces.cpp"
+   ]
+  },
+  {
+   "fr": "Verrouillé : {0}",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {

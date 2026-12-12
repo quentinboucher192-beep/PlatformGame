@@ -259,7 +259,14 @@ void drawPlanetHeading(UIContext& ui, const Rect& r, const std::string& planet) 
     if (lx < r.right() - ui.s(10)) ui.r().fillRect({lx, r.center().y, r.right() - lx, std::max(1.0f, ui.s(1.0f))}, Color{57, 67, 122, 255});
 }
 
-bool drawLevelRow(UIContext& ui, const std::string& name, const Rect& r, const CoopPickRow& row, bool selected, bool theirs) {
+Rect levelRowTag(UIContext& ui, const Rect& r, const std::string& tag) {
+    if (tag.empty()) return {};
+    const float w = ui.text().measure(tag, FontFace::Bold, ui.s(13)).x + ui.s(18);
+    const float h = ui.s(24);
+    return {r.right() - ui.s(12) - w, r.y + r.h * 0.3f - h * 0.5f, w, h};
+}
+
+bool drawLevelRow(UIContext& ui, const std::string& name, const Rect& r, const CoopPickRow& row, bool selected, bool theirs, const std::string& tag) {
     bool hovered = false, clicked = false;
     if (!row.locked) clicked = ui.hotspot(name, r, &hovered);
     const bool lit = !row.locked && (hovered || ui.focused(name));
@@ -279,7 +286,15 @@ bool drawLevelRow(UIContext& ui, const std::string& name, const Rect& r, const C
         x += lw + ui.s(10);
     }
     const float room = r.right() - ui.s(12) - x;
-    line(ui, row.title, {x, r.y + r.h * 0.3f}, 20, room, row.locked ? ui.theme().textDim : ui.theme().text, FontFace::Bold, theirs);
+    // 2.145: the tag at the right of the first line, the name shortened before it.
+    const Rect tagRect = levelRowTag(ui, r, tag);
+    if (!tagRect.empty()) {
+        rr.fillRoundedRect(tagRect, ui.s(8), ui.theme().accent.withAlpha(60));
+        rr.drawRoundedRect(tagRect, ui.s(8), ui.theme().accent, std::max(1.0f, ui.s(1.0f)));
+        ui.label(tag, tagRect.center(), 13, ui.theme().text, Align::Center, FontFace::Bold, VAlign::Middle);
+    }
+    const float nameRoom = tagRect.empty() ? room : tagRect.x - ui.s(10) - x;
+    line(ui, row.title, {x, r.y + r.h * 0.3f}, 20, nameRoom, row.locked ? ui.theme().textDim : ui.theme().text, FontFace::Bold, theirs);
     // The second line: « par <author> · » (a community level), then its version, mode, lock.
     float sx = x;
     if (!row.author.empty()) {

@@ -786,8 +786,8 @@ private:
     void drawRanking(const Rect& body) {
         UIContext& ui = g_.ui;
         static const char* kRule =
-            "Points d'un clan : la somme, sur chaque niveau EXTRÊME, du meilleur résultat vérifié par le serveur de ses membres (Solo pour "
-            "l'instant ; la coopération Duo et Trio arrive bientôt).";
+            "Points d'un clan : la somme, sur chaque niveau EXTRÊME, du meilleur résultat vérifié par le serveur de ses membres, en Solo, "
+            "en Duo ou en Trio (une équipe dont tous les joueurs sont du clan).";
         const float noteH = ui.text().measureWrapped(kRule, FontFace::Body, ui.s(15), body.w - ui.s(8)).y;
         ui.labelWrapped(kRule, {body.x + ui.s(4), body.y}, body.w - ui.s(8), 15, ui.theme().textDim);
         float y = body.y + noteH + ui.s(12);
@@ -1063,8 +1063,7 @@ private:
         panel(ui, r, ui.theme().border);
         float y = sectionTitle(ui, r, "MEILLEURES ÉQUIPES DU CLAN", clans::pointsLabel(jget<double>(c, "points", 0.0)), kGold);
         static const char* kNote =
-            "Points du clan : la meilleure équipe du clan sur chaque niveau EXTRÊME, vérifiée par le serveur. Solo pour l'instant : la "
-            "coopération Duo et Trio arrive bientôt.";
+            "Points du clan : la meilleure équipe du clan sur chaque niveau EXTRÊME (Solo, Duo ou Trio), vérifiée par le serveur.";
         const float nw = r.w - ui.s(32);
         const float nh = ui.text().measureWrapped(kNote, FontFace::Body, ui.s(13), nw).y;
         Rect view{r.x + ui.s(10), y, r.w - ui.s(20), r.bottom() - ui.s(12) - y - nh - ui.s(10)};

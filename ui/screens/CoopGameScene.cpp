@@ -1,4 +1,4 @@
-// 2.62: a team plays an EXTRÊME level (docs/COOP.md): 2 or 3 players in one world, on one PC
+// 2.62: a team plays a level (docs/COOP.md; every level since 2.121): 2 or 3 players in one world, on one PC
 // (keyboard / first gamepad for player 1, a gamepad each for the others), on the local
 // network or online (a relay orders the inputs: CoopLink). The simulation only ever sees the
 // team frames (one InputFrame per player), the same on every computer.

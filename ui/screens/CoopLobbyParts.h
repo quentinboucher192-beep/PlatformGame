@@ -5,7 +5,7 @@
 // a tab bar (the lobby's tab bars already answer the gamepad's shoulders) —, a room's line (an invitation,
 // a public room), an administrator's invitation to a test of a raid with « Accepter et rejoindre » /
 // « Refuser », a friend's line of « Inviter un ami » with « Annuler l'invitation », and the lines of the
-// level picker (a planet's heading, a level, locked or not). Every text is measured, fitted or shortened,
+// level picker (a planet's heading, a level, locked or not, 2.145: the current one tagged « actuel »). Every text is measured, fitted or shortened,
 // and placed one after the other: nothing overlaps.
 
 #include <string>
@@ -96,8 +96,12 @@ struct FriendRow {
 FriendRow friendRow(UIContext& ui, const Rect& row, bool invited);
 
 /// The level picker: a planet's heading, a level's line (locked: dimmed, its reason, never chosen). True when chosen.
+/// 2.145: `tag` (« actuel »): a pill at the right of its first line (the name shortened before it, never under it).
 void drawPlanetHeading(UIContext& ui, const Rect& r, const std::string& planet);
-bool drawLevelRow(UIContext& ui, const std::string& name, const Rect& r, const CoopPickRow& row, bool selected, bool theirs);
+bool drawLevelRow(UIContext& ui, const std::string& name, const Rect& r, const CoopPickRow& row, bool selected, bool theirs,
+                  const std::string& tag = {});
+/// 2.145: where drawLevelRow puts its tag (empty without one) and how much room its name keeps.
+Rect levelRowTag(UIContext& ui, const Rect& r, const std::string& tag);
 
 // ------------------------------------------------------------------ implementation of the template
 

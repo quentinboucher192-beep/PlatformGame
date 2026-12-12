@@ -46,9 +46,14 @@ public:
     bool watcher() const { return watcher_; }
     /// What the relay says of the lobby (seats, level, ready), null before it said anything.
     const Json& lobby() const { return lobby_; }
-    void setReady(bool on);
-    /// The host starts the game (everybody ready).
-    void startGame(int players);
+    /// 2.145: `hash` — the fingerprint of the level this game is ready for (sent to a relay that checks it only,
+    /// kFeatureLevelCheck: a READY for a level the room left meanwhile keeps the seat not ready).
+    void setReady(bool on, const std::string& hash = {});
+    /// The host starts the game (everybody ready). 2.145: `hash` — the level the host sees (a relay that checks it
+    /// starts nothing when the room's level is another one).
+    void startGame(int players, const std::string& hash = {});
+    /// 2.145: the relay checks the level of READY and START (kFeatureLevelCheck).
+    bool levelCheckSupported() const { return levelCheckSupported_; }
     /// 2.63.5 (local network): asks the PC that hosts for its community level's package, part
     /// after part (each part asks the next one); package() tells how far it went.
     void requestPackage();
@@ -209,6 +214,7 @@ private:
     bool restart_ = false;                                   // 2.131: a new attempt started (GO again), not taken yet
     std::optional<coopnet::ResumeAsk> resumeAsk_;            // 2.144: setResume
     bool resumeSupported_ = false, relaunchSupported_ = false;
+    bool levelCheckSupported_ = false;  // 2.145
     bool resumed_ = false, resumeInPlay_ = false, waitingLaunch_ = false;
     uint32_t base_ = 0;                                      // 2.144: the first step of frames_ (a resumed link's)
     std::vector<coopnet::HoldSeat> holds_;                   // 2.144: HOLD (main thread)

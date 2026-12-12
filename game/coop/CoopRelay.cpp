@@ -14,6 +14,10 @@ using namespace coopnet;
 
 void CoopRelay::setLevel(const std::string& id, const std::string& hash, const std::string& title, const std::string& source, int version) {
     if (started_) return;
+    // 2.145: another level — nobody is ready for it yet (each seat says « Prêt » again, as in an online room since 2.140):
+    // before, a guest stayed « prêt » for the level before and the host could start one the guest did not have.
+    if (id != level_ || hash != hash_)
+        for (auto& seat : seats_) seat.ready = false;
     level_ = id;
     hash_ = hash;
     title_ = title;
@@ -179,14 +183,24 @@ void CoopRelay::received(int conn, const uint8_t* data, size_t size, uint32_t no
         }
         case Msg::Ready: {
             const uint8_t on = r.u8();
+            // 2.145 (kFeatureLevelCheck): the level this game is ready for — another one than the room's (changed
+            // meanwhile) leaves the seat not ready, and the LOBBY tells it again.
+            const bool tagged = !r.done();
+            const std::string level = tagged ? r.str(64) : std::string{};
             if (!r.done() || started_) return drop(conn);
-            s.ready = on != 0;
+            s.ready = on != 0 && (!tagged || level == hash_);
             broadcastLobby();
             break;
         }
         case Msg::Start: {
             r.u8();
+            const bool tagged = !r.done();  // 2.145: the level the host starts
+            const std::string level = tagged ? r.str(64) : std::string{};
             if (!r.done() || started_ || (seat != 0 && !raid_)) return drop(conn);  // 2.65: any seat of a raid
+            if (tagged && level != hash_) {
+                broadcastLobby();  // another level than the room's: nothing starts, the host sees the room's level
+                break;
+            }
             startGame();
             break;
         }

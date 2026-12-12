@@ -27,6 +27,7 @@ Json Progression::toJson() const {
     return {{"completedLevels", std::vector<std::string>(completed_.begin(), completed_.end())},
             {"lastPlanet", lastPlanet},
             {"lastLevel", lastLevel},
+            {"coopLevel", coopLevel},
             {"playTimeSeconds", playTimeSeconds},
             {"levelPlayTime", levelPlayTime_},
             {"introSeen", introSeen},
@@ -49,6 +50,7 @@ void Progression::fromJson(const Json& j) {
     for (const auto& id : jget<std::vector<std::string>>(j, "completedLevels", {})) completed_.insert(id);
     lastPlanet = jstr(j, "lastPlanet", "sylvanox");
     lastLevel = jstr(j, "lastLevel");
+    coopLevel = jstr(j, "coopLevel").substr(0, 128);  // 2.145
     playTimeSeconds = jget<double>(j, "playTimeSeconds", 0.0);
     levelPlayTime_.clear();
     if (j.contains("levelPlayTime") && j["levelPlayTime"].is_object())

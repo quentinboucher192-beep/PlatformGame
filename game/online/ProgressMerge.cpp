@@ -88,6 +88,8 @@ Json mergeProgressJson(const Json& mine, const Json& theirs) {
     out["asterionIntroEvents"] = unionStrings(mine.value("asterionIntroEvents", Json::array()), theirs.value("asterionIntroEvents", Json::array()));
     if (!out.contains("lastPlanet")) out["lastPlanet"] = theirs.value("lastPlanet", Json("sylvanox"));
     if (!out.contains("lastLevel")) out["lastLevel"] = theirs.value("lastLevel", Json(""));
+    // 2.145: the level last chosen for the co-op, this side's (the other's when this side never chose one).
+    if (jstr(out, "coopLevel").empty() && !jstr(theirs, "coopLevel").empty()) out["coopLevel"] = theirs.value("coopLevel", Json(""));
     return out;
 }
 

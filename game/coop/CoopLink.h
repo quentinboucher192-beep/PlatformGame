@@ -34,7 +34,7 @@ struct CoopSetup {
     enum class Mode { SamePc, Lan, Online };
     Mode mode = Mode::SamePc;
     std::string levelId;
-    /// 2.63.5: a community level (EXTRÊME): its Cosmic Online id and published version (its
+    /// 2.63.5: a community level (2.121: EXTRÊME or not): its Cosmic Online id and published version (its
     /// Duo / Trio boards); "" for a level of the campaign.
     std::string communityId;
     int communityVersion = 0;

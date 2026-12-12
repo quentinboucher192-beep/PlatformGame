@@ -170,9 +170,12 @@ mieux notés, amis…) ; **PROJETS** permet de créer un niveau à plusieurs, en
 
 ## Coopération à deux ou trois
 
-Les niveaux EXTRÊME se jouent aussi à **2 ou 3 joueurs** : **sur un même PC** (une manette par joueur en
-plus du clavier), **en réseau local** (sans compte ni serveur) ou **en ligne** avec vos amis. Une vie
-chacun, pas de coups entre alliés, des joueurs qui **se traversent** (les autres dessinés en
+**Tous les niveaux** — la campagne planète par planète, ceux de la communauté, EXTRÊME ou non — se jouent
+aussi à **2 ou 3 joueurs** : **sur un même PC** (une manette par joueur en plus du clavier), **en réseau local**
+(sans compte ni serveur) ou **en ligne** avec vos amis. Le niveau s'affiche en grand en haut du salon pour toute
+l'équipe (aperçu, planète ou auteur, difficulté, votre record solo) ; **« Choisir le niveau »** ouvre une seule
+liste avec une recherche, et le jeu retient le dernier choix. Une vie chacun, pas de coups entre alliés, des
+joueurs qui **se traversent** (les autres dessinés en
 semi-transparence), **2 réanimations** par tentative — un joueur tombé ne revient qu'une fois relevé, sans
 déplacer les autres : un allié **maintient « Interagir » 2 s** près de son âme, posée sur son **dernier endroit
 sûr** (même mort dans la lave ou le vide, on peut le rejoindre) —, une caméra commune et des classements **Duo** et
@@ -1118,7 +1121,7 @@ de GeoNames (CC BY 4.0, © GeoNames), générés par `tools/globegen`.
 * **Page d'un clan** : membres et rôles (la **présence** seulement pour les membres du clan, et si le joueur la
   partage déjà : pastille en ligne, absent ou hors ligne, membres « en ligne » d'abord et **« X/Y en ligne »** en
   tête de la liste depuis la 2.72 ; les inscrits d'un raid du clan aussi), **meilleure équipe du clan sur chaque
-  niveau EXTRÊME** (Solo pour l'instant, la coopération Duo et Trio arrive bientôt), candidatures (chef et
+  niveau EXTRÊME** (Solo, Duo ou Trio), candidatures (chef et
   officiers) et **discussion du clan** (un groupe de SOCIAL qui suit ses membres).
 
 **Nouveau dans la version 2.73.0** :

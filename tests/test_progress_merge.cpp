@@ -22,6 +22,18 @@ TEST_CASE("progress merge: completed levels united, play time summed, this compu
     CHECK(m["introSeen"].get<bool>());
 }
 
+TEST_CASE("progress merge (2.145): the co-op level chosen last — this computer's, the other's when none here") {
+    Json mine = {{"completedLevels", Json::array()}, {"coopLevel", "campaign:glacior_02"}};
+    Json theirs = {{"completedLevels", Json::array()}, {"coopLevel", "campaign:sylvanox_03"}};
+    CHECK(mergeProgressJson(mine, theirs)["coopLevel"] == "campaign:glacior_02");
+    mine.erase("coopLevel");
+    CHECK(mergeProgressJson(mine, theirs)["coopLevel"] == "campaign:sylvanox_03");
+    mine["coopLevel"] = "";
+    CHECK(mergeProgressJson(mine, theirs)["coopLevel"] == "campaign:sylvanox_03");
+    CHECK(!mergeProgressJson(mine, Json{{"completedLevels", Json::array()}}).contains("coopLevel") ||
+          mergeProgressJson(mine, Json{{"completedLevels", Json::array()}})["coopLevel"] == "");
+}
+
 TEST_CASE("progress merge: the best time of a level with its splits, only against the same version") {
     LevelRecord a;
     a.attempts = 5;
