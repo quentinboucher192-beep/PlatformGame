@@ -21562,6 +21562,12 @@
    ]
   },
   {
+   "fr": "Coopération : le choix du niveau est fiable — flèches et manette fonctionnent dans le salon, les gâchettes ne changent plus le niveau, « Prêt » est remis à zéro quand le niveau change, et une partie ne démarre jamais sur un autre niveau que celui affiché.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Coopération : le HUD reprend les cœurs, l'énergie et les pouvoirs du solo (en ligne, votre propre HUD du solo, les coéquipiers à droite) ; raids : les cœurs dans le panneau du groupe.",
    "where": [
     "data/news/changelog.json"
@@ -21569,6 +21575,12 @@
   },
   {
    "fr": "Coopération : le niveau choisi est lu à l'avance dans le salon, la partie démarre plus vite.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Coopération : le niveau s'affiche en grand en haut du salon pour toute l'équipe (aperçu, planète ou auteur, difficulté, votre record solo) ; « Choisir le niveau » ouvre une seule liste avec recherche, et le jeu retient le dernier choix.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -42061,6 +42073,12 @@
    ]
   },
   {
+   "fr": "HUD des raids plus léger : ses icônes ne demandent plus au disque où sont leurs fichiers à chaque image, et la taille des textes est gardée au lieu d'être recalculée.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "HUD réduit à l'essentiel",
    "where": [
     "ui/screens/CoopGameScene.cpp"
@@ -56824,6 +56842,12 @@
    ]
   },
   {
+   "fr": "Les images préchargées d'1 Mo ou plus partent vers la carte graphique en morceaux mesurés : jamais plusieurs gros envois dans la même image.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les images vides prennent celles de Nova (une combinaison doit les avoir toutes).",
    "where": [
     "ui/studio/StudioFrise.cpp"
@@ -57740,6 +57764,12 @@
    "fr": "Les tentatives ne se commentent que sur les niveaux de la campagne.",
    "where": [
     "server/src/workshop.ts"
+   ]
+  },
+  {
+   "fr": "Les textes qui réservaient la coopération aux niveaux EXTRÊME sont corrigés (menu, page des clans : Solo, Duo et Trio comptent).",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -60751,6 +60781,12 @@
   },
   {
    "fr": "Menu principal redessiné : planètes en parallaxe qui défilent toutes les 15 s avec un saut hyperespace, titre chromé et néon avec Nova en orbite, plaques de cockpit (Continuer avec bannière et progression), rangée d'icônes à badges, carte holographique avec un aperçu animé de chaque entrée (vraies données seulement), Nova qui court et saute ; respecte le tremblement d'écran et la qualité des particules.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Menu principal sans à-coup : polices lues une fois en mémoire, textes préparés au fil de l'apparition des plaques et gardés pour le retour d'une partie.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -79493,6 +79529,12 @@
   },
   {
    "fr": "Rapports de performance : la mémoire est détaillée (images, surfaces de dessin, pixels en attente, tas, réponses en ligne, raid simulé, reste non détaillé, écran) et chaque partie du rendu est nommée.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Rapports de performance : « Rendu : partie non détaillée », l'envoi à la carte graphique séparé de l'attente de l'écran, et les défauts de page de chaque saccade.",
    "where": [
     "data/news/changelog.json"
    ]

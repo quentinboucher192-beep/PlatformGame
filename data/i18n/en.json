@@ -20168,6 +20168,13 @@
     "Quand il change de niveau, redites « Prêt ».": "When the level changes, say \"Ready\" again.",
     "Rechercher : nom, planète, auteur, EXTRÊME…": "Search: name, planet, author, EXTREME…",
     "Record solo {0}": "Solo record {0}",
-    "Verrouillé : {0}": "Locked: {0}"
+    "Verrouillé : {0}": "Locked: {0}",
+    "Coopération : le niveau s'affiche en grand en haut du salon pour toute l'équipe (aperçu, planète ou auteur, difficulté, votre record solo) ; « Choisir le niveau » ouvre une seule liste avec recherche, et le jeu retient le dernier choix.": "Co-op: the level is shown large at the top of the lobby for the whole team (preview, planet or author, difficulty, your solo record); \"Choose the level\" opens a single list with a search, and the game remembers your last choice.",
+    "Coopération : le choix du niveau est fiable — flèches et manette fonctionnent dans le salon, les gâchettes ne changent plus le niveau, « Prêt » est remis à zéro quand le niveau change, et une partie ne démarre jamais sur un autre niveau que celui affiché.": "Co-op: choosing the level is reliable — arrows and gamepad work in the lobby, the shoulder buttons no longer change the level, \"Ready\" is reset when the level changes, and a game never starts on a level other than the one shown.",
+    "Les textes qui réservaient la coopération aux niveaux EXTRÊME sont corrigés (menu, page des clans : Solo, Duo et Trio comptent).": "Texts that limited co-op to EXTREME levels are fixed (menu, clan page: Solo, Duo and Trio all count).",
+    "HUD des raids plus léger : ses icônes ne demandent plus au disque où sont leurs fichiers à chaque image, et la taille des textes est gardée au lieu d'être recalculée.": "Lighter raid HUD: its icons no longer ask the disk where their files are at every frame, and text sizes are kept instead of measured again.",
+    "Les images préchargées d'1 Mo ou plus partent vers la carte graphique en morceaux mesurés : jamais plusieurs gros envois dans la même image.": "Preloaded images of 1 MB or more go to the graphics card in measured pieces: never several large uploads in the same frame.",
+    "Menu principal sans à-coup : polices lues une fois en mémoire, textes préparés au fil de l'apparition des plaques et gardés pour le retour d'une partie.": "Smoother main menu: fonts read once into memory, texts prepared as the plates appear and kept for the return from a game.",
+    "Rapports de performance : « Rendu : partie non détaillée », l'envoi à la carte graphique séparé de l'attente de l'écran, et les défauts de page de chaque saccade.": "Performance reports: \"Render: unmeasured part\", submitting to the graphics card apart from waiting for the screen, and each hitch's page faults."
   }
 }

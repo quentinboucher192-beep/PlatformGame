@@ -1,4 +1,13 @@
 {
+  "2.145.0": [
+    "Coopération : le niveau s'affiche en grand en haut du salon pour toute l'équipe (aperçu, planète ou auteur, difficulté, votre record solo) ; « Choisir le niveau » ouvre une seule liste avec recherche, et le jeu retient le dernier choix.",
+    "Coopération : le choix du niveau est fiable — flèches et manette fonctionnent dans le salon, les gâchettes ne changent plus le niveau, « Prêt » est remis à zéro quand le niveau change, et une partie ne démarre jamais sur un autre niveau que celui affiché.",
+    "Les textes qui réservaient la coopération aux niveaux EXTRÊME sont corrigés (menu, page des clans : Solo, Duo et Trio comptent).",
+    "HUD des raids plus léger : ses icônes ne demandent plus au disque où sont leurs fichiers à chaque image, et la taille des textes est gardée au lieu d'être recalculée.",
+    "Les images préchargées d'1 Mo ou plus partent vers la carte graphique en morceaux mesurés : jamais plusieurs gros envois dans la même image.",
+    "Menu principal sans à-coup : polices lues une fois en mémoire, textes préparés au fil de l'apparition des plaques et gardés pour le retour d'une partie.",
+    "Rapports de performance : « Rendu : partie non détaillée », l'envoi à la carte graphique séparé de l'attente de l'écran, et les défauts de page de chaque saccade."
+  ],
   "2.144.0": [
     "L'Horloger : un groupe qui a vaincu le gardien de son monde part d'abord dans un monde que personne n'a commencé ; il ne devient spectateur, et ne relève un groupe tombé, que lorsque tous les mondes sont pris. Un groupe tombé ne revient jamais.",
     "Tests de raid : les invitations partent dès les réglages ; les invités acceptent avant le lancement, attendent dans la « Salle d'attente du test » et disent « prêt » ; « Lancer · 2/3 prêts » démarre tout le monde au pas 0, sans rattrapage.",
