@@ -74,7 +74,7 @@ const raid::Branch& branchOf(const char* part) {
     return *b;
 }
 
-/// Player 0 walks into the passage of the zone loaded towards `to` (one step): the instance follows.
+/// Player 0 walks into the passage of the zone loaded towards `to` and presses « Interagir » there (one step): the instance follows.
 bool walkTo(raid::RaidRun& run, std::vector<InputFrame>& frame, int to, uint32_t mask) {
     // 2.78: each player changes zone alone: every player in play here walks into the passage, one after the other.
     const int from = run.zone();
@@ -114,7 +114,11 @@ bool walkTo(raid::RaidRun& run, std::vector<InputFrame>& frame, int to, uint32_t
             run.step(frame.data(), static_cast<int>(frame.size()), mask);
         }
         w->playerAt(seat).teleportTo({p->rect.center().x, p->rect.bottom()});
-        run.step(frame.data(), static_cast<int>(frame.size()), mask);
+        // Titan 22 (docs/RAIDS.md §54): taken with « Interagir » pressed in it.
+        auto press = frame;
+        press[static_cast<size_t>(seat)].held |= 1u << static_cast<int>(Action::Interact);
+        press[static_cast<size_t>(seat)].pressed |= 1u << static_cast<int>(Action::Interact);
+        run.step(press.data(), static_cast<int>(press.size()), mask);
         if (run.zoneOf(seat) != to) return false;
     }
     return run.zone() == to;

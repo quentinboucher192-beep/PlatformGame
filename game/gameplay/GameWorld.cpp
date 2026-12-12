@@ -1154,8 +1154,8 @@ void GameWorld::onEnemyKilled(Enemy& e) {
         m.text = e.def().bossTitle.empty() ? e.def().name : e.def().bossTitle;
         m.subtitle = "VAINCU";
         m.duration = 3.0f;
-        message(m);
-        flash({255, 255, 255, 255}, 0.4f);
+        messageAt(m, e.box, &e);  // 2.142.2: on the screens that see it, or whose player is in its arena (a team)
+        if (concernsHere(e.box, &e)) flash({255, 255, 255, 255}, 0.4f);
         restoreLevelMusic();
         lockedZone_.reset();
         bossZone_.reset();
@@ -1284,6 +1284,19 @@ bool GameWorld::shakeConcerns(const Rect* area, const Enemy* from) const {
     return false;
 }
 
+bool GameWorld::seenHere(const Rect& area) const {
+    if (team_.empty()) return true;  // alone: as before
+    const Rect a = area.w > 0.0f || area.h > 0.0f ? area : Rect{area.x - 1.0f, area.y - 1.0f, 2.0f, 2.0f};
+    return camera_.lastVisibleArea().expanded(kSeenMargin).intersects(a);
+}
+
+bool GameWorld::seenBy(const Player& p) const {
+    if (team_.empty()) return true;
+    for (size_t i = 0; i < team_.size(); ++i)
+        if (team_[i].player == &p) return shakesFor(static_cast<int>(i));
+    return false;
+}
+
 void GameWorld::flash(Color c, float duration) {
     flash_ = c;
     flashTimer_ = flashDuration_ = duration;
@@ -1302,7 +1315,8 @@ void GameWorld::rumble(float low, float high, int ms) {
 void GameWorld::message(WorldMessage msg) {
     // Replace a message of the same style (keeps the screen readable).
     for (auto& m : messages_)
-        if (m.style == msg.style && m.player == msg.player && msg.style != WorldMessage::Style::Hint) {  // 2.84: not another player's
+        // 2.84: not another player's; 2.142.2: one out of view never replaces one shown here.
+        if (m.style == msg.style && m.player == msg.player && m.offView == msg.offView && msg.style != WorldMessage::Style::Hint) {
             m = msg;
             return;
         }
@@ -1700,7 +1714,7 @@ void GameWorld::startBoss(Enemy& boss) {
     m.text = boss.def().bossTitle.empty() ? boss.def().name : boss.def().bossTitle;
     m.subtitle = boss.def().description;
     m.duration = 3.2f;
-    message(m);
+    messageAt(m, boss.box, &boss);  // 2.142.2: on the screens that see it, or whose player is in its arena (a team)
     shakeAt(boss.box, 0.5f, &boss);  // 2.129: the fight starts for everyone (the world's, weak in a team)
     if (!boss.objectId().empty()) emit(boss.objectId(), "bossStart");
 }

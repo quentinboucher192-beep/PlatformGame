@@ -529,6 +529,7 @@ void JardinierRoutine::stepBrambles(GameWorld& w, Gigaboss& g, Enemy& b, int pha
         d.source = {side == 0 ? left_ - 40.0f : right_ + 40.0f, r.center().y};  // thrown out of them, toward the middle
         d.knockback = 240.0f;
         d.ignoreShield = true;  // no shield keeps out the thorns one stands in
+        d.lasting = true;       // 2.142.2: no red flash
         w.hurtPlayersByBoss(r, d, &b, &brambleName_);
         if (ticks_ % 24 == static_cast<uint32_t>(side * 12))
             w.particles().emit("spores", {side == 0 ? r.right() : r.x, floor_ - brambleH_ * 0.5f}, 0.5f);

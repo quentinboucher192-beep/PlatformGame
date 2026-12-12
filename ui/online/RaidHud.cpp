@@ -14,6 +14,7 @@
 #include "game/levels/LevelTimer.h"
 #include "saves/Settings.h"
 #include "ui/online/RaidWidgets.h"
+#include "ui/widgets/Glyphs.h"
 #include "ui/widgets/UIContext.h"
 
 namespace cosmic::raidhud {
@@ -443,6 +444,42 @@ void drawGroup(UIContext& ui, const Rect& r, float k, const Group& g) {
         y += rowH;
     }
     fit(ui, g.footer, {x, r.bottom() - pad - footerH * 0.5f}, 12 * k, iw, kGold);
+}
+
+Rect drawPassagePrompt(UIContext& ui, const Rect& over, const std::string& text, const std::vector<Rect>& avoid) {
+    const float margin = ui.s(16), pad = ui.s(10), gap = ui.s(8);
+    const float room = std::max(ui.s(60), ui.screenW() - margin * 2.0f);
+    // drawHint's parts: the key, a gap, its text (Body, 0.62 of the key's height), measured before anything is drawn.
+    const auto width = [&](float h) {
+        return Glyphs::measureAction(ui, Action::Interact, h) + h * 0.3f + ui.text().measure(text, FontFace::Body, h * 0.62f).x + pad * 2.0f;
+    };
+    float h = ui.s(30);
+    float w = width(h);
+    if (w > room) {
+        h = std::max(ui.s(16), h * room / w);
+        w = width(h);
+    }
+    if (w > room) return {};  // never past the screen
+    const float bh = h + ui.s(12);
+    const float x = std::clamp(over.center().x - w * 0.5f, margin, std::max(margin, ui.screenW() - margin - w));
+    for (const float want : {over.y - bh - gap, over.bottom() + gap}) {
+        const Rect box{x, std::clamp(want, margin, std::max(margin, ui.screenH() - margin - bh)), w, bh};
+        if (std::any_of(avoid.begin(), avoid.end(), [&](const Rect& a) { return a.intersects(box); })) continue;
+        ui.r().fillRoundedRect(box, ui.s(10), Color{6, 10, 22, 200});
+        ui.r().drawRoundedRect(box, ui.s(10), kGold.withAlpha(160), ui.s(1.5f));
+        Glyphs::drawHint(ui, Action::Interact, text, {box.x + pad, box.center().y}, h);
+        return box;
+    }
+    return {};
+}
+
+std::vector<Line> unfinished(const std::vector<Line>& here, const std::vector<Line>& after, const std::string& allDone) {
+    std::vector<Line> out;
+    for (const std::vector<Line>* part : {&here, &after})
+        for (const Line& l : *part)
+            if (l.mark != kDoneMark) out.push_back(l);
+    if (out.empty()) out.push_back({"·", allDone, kDim});
+    return out;
 }
 
 void drawObjectives(UIContext& ui, const Rect& r, float k, const std::string& title, const std::vector<Line>& lines) {

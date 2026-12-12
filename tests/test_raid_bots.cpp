@@ -472,10 +472,11 @@ TEST_CASE("cooperation 3 (2.77): a soul never waits in a passage; a revival neve
     w.playerAt(1).teleportTo(w.playerAt(0).feet());
     for (int t = 0; t < 30; ++t) step();
     CHECK(run.zoneSerial() == serial);
-    // Walked into it: it goes (2.78: alone, seat 0 stays where it is; the passage works as before).
+    // Walked into it and « Interagir » pressed there (titan 22, docs/RAIDS.md §54): it goes (2.78: alone, seat 0 stays
+    // where it is).
     const int here = run.zoneOf(1);
     w.playerAt(1).teleportTo(passage.center());
-    for (int t = 0; t < 60 && run.zoneOf(1) == here; ++t) step();
+    for (int t = 0; t < 60 && run.zoneOf(1) == here; ++t) step({InputFrame{}, interact()});
     CHECK(run.zoneOf(1) != here);
     CHECK(run.zoneOf(0) == here);
 }

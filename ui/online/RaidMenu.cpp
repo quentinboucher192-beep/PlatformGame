@@ -46,6 +46,12 @@ void Notices::push(Notice n) {
     }
 }
 
+void Notices::record(Notice n) {
+    n.shownAt = -1.0f;
+    journal_.push_back(std::move(n));
+    if (journal_.size() > kJournalMax) journal_.erase(journal_.begin());
+}
+
 void Notices::update(float clock) {
     queue_.erase(std::remove_if(queue_.begin(), queue_.end(), [&](const Notice& q) { return q.shownAt >= 0.0f && clock - q.shownAt >= kShow; }),
                  queue_.end());

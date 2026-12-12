@@ -317,7 +317,9 @@ bool Player::hurt(GameWorld& w, const DamageInfo& dmg) {
     }
     w.stats().damageTaken += amount;
     hurtFlash_ = 0.25f;
-    w.flash({255, 60, 90, 255}, 0.18f);
+    // 2.142.2 (display only): the screen goes red for a blow, never for an aura's touch (DamageInfo::lasting), and in a team
+    // only on the screen of the player hurt (another's blow: their own screen).
+    if (!dmg.lasting && w.seenBy(*this)) w.flash({255, 60, 90, 255}, 0.18f);
     w.shakeBy(*this, 0.35f);  // 2.129: what happens to it (its view only, in a team)
     w.hitStop(0.06f);
     w.rumble(0.7f, 0.9f, 220);

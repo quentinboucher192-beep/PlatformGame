@@ -127,7 +127,14 @@ struct Driver {
         plan.best = &best;
         plan.noProgress = &noProgress;
         plan.mayLeave = mayLeave;
-        const nav::Pad pad = navi.steer(run.world(), kSeat, plan, prevHeld);
+        nav::Pad pad = navi.steer(run.world(), kSeat, plan, prevHeld);
+        // Titan 22 / Horloger 5 (docs/RAIDS.md §54): in the passage it leaves by, « Interagir » pressed (as TestBots::drive).
+        if (mayLeave && !(prevHeld & (1u << static_cast<int>(Action::Interact))))
+            for (const Passage& p : run.rules().passages)
+                if (p.rect.intersects(run.world().playerAt(kSeat).box)) {
+                    pad.held |= 1u << static_cast<int>(Action::Interact);
+                    break;
+                }
         ++tick;
         return frameOf(pad, prevHeld);
     }

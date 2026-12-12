@@ -19989,6 +19989,9 @@
     "Aperçu d'un niveau": "Level preview",
     "Aperçu d'un niveau gardé sur le disque": "Level preview kept on disk",
     "Images de la Terre": "Earth images",
-    "Lecture du niveau choisi": "Reading the chosen level"
+    "Lecture du niveau choisi": "Reading the chosen level",
+    "Tout est fait dans cette zone : avancez vers les passages.": "Everything is done in this zone: head for the passages.",
+    "Tout est fait : plus rien à finir dans cette branche.": "All done: nothing left to finish in this branch.",
+    "Passer vers": "Go to"
   }
 }

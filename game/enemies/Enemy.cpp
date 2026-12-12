@@ -349,9 +349,9 @@ void Enemy::fixedUpdate(GameWorld& w, float dt) {
             m.text = "Le gardien entre en rage !";
             m.subtitle = "Rage";
             m.duration = 2.0f;
-            w.message(m);
+            w.messageAt(m, box);  // 2.142.2: on the screens that see it (a team)
             w.playSound("sounds/boss_roar.wav", box.center(), 1.0f);
-            w.flash({255, 60, 40, 255}, 0.2f);
+            w.flashAt(box, {255, 60, 40, 255}, 0.2f);
             w.shakeAt(box, 0.5f, this);  // 2.129: its rage, for everyone (weak in a team)
             w.particles().emit("boss_phase", box.center(), 1.5f);
             // The level may answer (2.33: the arena of Singularis closes in).
@@ -753,9 +753,10 @@ void Enemy::enterPhase(GameWorld& w, int next) {
     attack_ = nullptr;
     playClip("roar", true);
     w.playSound("sounds/boss_roar.wav", box.center(), 1.0f);
-    w.playSound("sounds/boss_phase.wav", 0.9f);
+    // 2.142.2 (display only): its new phase's notice — its sound, its flash, its title — on the screens that see it (a team).
+    if (w.seenHere(box)) w.playSound("sounds/boss_phase.wav", 0.9f);
     w.shakeAt(box, 0.7f, this);  // 2.129: its new phase, for everyone (weak in a team, where it is seen or in its arena)
-    w.flash({255, 77, 109, 255}, 0.25f);
+    w.flashAt(box, {255, 77, 109, 255}, 0.25f);
     w.particles().emit("boss_phase", box.center(), 2.0f);
     if (!ph.enterText.empty()) {
         WorldMessage m;
@@ -763,7 +764,7 @@ void Enemy::enterPhase(GameWorld& w, int next) {
         m.text = ph.enterText;
         m.subtitle = ph.name;
         m.duration = 2.5f;
-        w.message(m);
+        w.messageAt(m, box);
     }
     if (ph.summonOnEnter) {
         for (const auto& a : def_.attacks)
@@ -1103,10 +1104,10 @@ void Enemy::beginLastStand(GameWorld& w) {
     state_ = EnemyState::PhaseTransition;
     stateTimer_ = 1.8f;
     playClip("roar", true);
-    w.playSound("sounds/boss_phase.wav", 1.0f);
+    if (w.seenHere(box)) w.playSound("sounds/boss_phase.wav", 1.0f);  // 2.142.2: on the screens that see it (a team)
     w.playSound(def_.alertSound, box.center(), 1.0f);
     w.shakeAt(box, 0.9f, this);  // 2.129: its last stand, for everyone (weak in a team)
-    w.flash({255, 255, 255, 255}, 0.35f);
+    w.flashAt(box, {255, 255, 255, 255}, 0.35f);
     w.particles().emit("boss_phase", box.center(), 2.5f);
     if (!def_.finalText.empty()) {
         WorldMessage m;
@@ -1114,7 +1115,7 @@ void Enemy::beginLastStand(GameWorld& w) {
         m.text = def_.finalText;
         m.subtitle = def_.name;
         m.duration = 2.6f;
-        w.message(m);
+        w.messageAt(m, box);
     }
     if (!objectId_.empty()) w.emit(objectId_, "bossLastStand");
 }

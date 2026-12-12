@@ -231,7 +231,7 @@ void Enemy::beginWard(GameWorld& w, int next) {
     const Color soul = lightColor();
     w.playSound("sounds/boss_phase.wav", 0.9f);
     w.playSound("sounds/summon.wav", box.center(), 1.0f, 0.6f);
-    w.flash({170, 240, 255, 255}, 0.25f);
+    w.flashAt(box, {170, 240, 255, 255}, 0.25f);
     w.shake(0.6f);
     w.particles().emit("boss_phase", box.center(), 2.0f);
     w.particles().emit("rune_glow", altars_[static_cast<size_t>(best)] + Vec2{0.0f, -20.0f}, 3.0f, {}, &soul);
@@ -240,7 +240,7 @@ void Enemy::beginWard(GameWorld& w, int next) {
     m.text = "La Liche cache son âme dans son phylactère !";
     m.subtitle = "Brisez le phylactère";
     m.duration = 3.0f;
-    w.message(m);  // then, while the crystal stands, the HUD says so (Hud::drawStatus)
+    w.messageAt(m, box);  // then, while the crystal stands, the HUD says so (Hud::drawStatus)
     if (!objectId_.empty()) w.emit(objectId_, "bossWard");
 }
 
@@ -254,7 +254,7 @@ void Enemy::stepWard(GameWorld& w) {
     if (state_ == EnemyState::TeleportOut || state_ == EnemyState::TeleportIn) {
         altarNext_ = -1;  // its teleport is cut short: it shows where it stands
     }
-    w.flash({255, 120, 110, 255}, 0.35f);
+    w.flashAt(box, {255, 120, 110, 255}, 0.35f);
     w.shake(0.9f);
     w.rumble(0.8f, 0.6f, 300);
     w.playSound("sounds/ice_shatter.wav", box.center(), 1.0f, 0.6f);
@@ -377,7 +377,7 @@ void Enemy::licheEnd(GameWorld& w, bool cut) {
             w.damagePlayer(dmg);
         }
         w.particles().emit("boss_phase", p.center(), 0.6f);
-        w.flash({150, 80, 230, 255}, 0.15f);
+        w.flashAt(box, {150, 80, 230, 255}, 0.15f);
     });
 }
 

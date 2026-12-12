@@ -704,6 +704,16 @@ niveau choisi devient celui du salon pour tous ses joueurs. En réseau local rie
   l'hôte, un administrateur assis — jamais un invité, un spectateur, le réseau local, un salon commencé — ; le corps
   envoyé, campagne ou communauté avec sa version).
 
+## 16. Ce qui concerne votre écran (2.142.2, affichage seulement)
+
+Dans une équipe (coopération ou raid), un message du monde lié à un endroit — la phase, la rage ou la chute d'un boss,
+une embuscade qui commence ou se termine — ne s'affiche que sur l'écran qui voit cet endroit (`GameWorld::seenHere` :
+la dernière vue dessinée, 48 pixels de marge ; le début d'un combat de boss et sa chute aussi pour le joueur qui est dans
+son arène). Son son et son éclair suivent la même règle. L'éclair rouge d'un coup ne colore que l'écran du joueur touché,
+et jamais pour le contact d'une aura (le cœur d'une aura d'aimant, un cercle de feu, une marée de lave, un mur ou une haie
+de ronces : `DamageInfo::lasting`). Seul, rien ne change. Rien de tout cela n'entre dans la simulation : les empreintes ne
+changent pas.
+
 ---
 
 [← Retour à l'accueil (README)](../README.md)

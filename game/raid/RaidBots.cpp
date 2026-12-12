@@ -1417,7 +1417,16 @@ void TestBots::plan(RaidRun& run, uint32_t seats, bool adminActive) {
         said.push_back(view_.phase.empty() ? "Combat de " + bossName : view_.phase);
     }
     // ------------------------------------------------------------------ the armory's tablets
-    if (Branch::isArmory(run.zone()))  // 2.78: the lair's armory too
+    // 2.142.2: a real player already on the « Prêts » plate never waits for a simulated player's power: they all go to the
+    // plate with what they carry (the plate takes only the players on it, it needs every one in play here).
+    bool readyWaits = false;
+    for (const CoopPlate& c : run.rules().coops) {
+        bool group = false;
+        for (const Passage& pa : run.rules().passages) group = group || pa.plate == c.id;
+        for (int o = 0; group && o < n; ++o)
+            if (!((seats >> o) & 1u) && playing(w, o) && c.rect.intersects(w.playerAt(o).box)) readyWaits = true;
+    }
+    if (Branch::isArmory(run.zone()) && !readyWaits)  // 2.78: the lair's armory too
         for (int s : drivers) {
             if (busy[static_cast<size_t>(s)]) continue;
             const std::string want = wishOf(s);
@@ -3414,6 +3423,14 @@ InputFrame TestBots::drive(RaidRun& run, int seat, Bot& b) {
         held |= 1u << kJump;
         --b.jumpHold;
     }
+    // Titan 22 / Horloger 5 (docs/RAIDS.md « Les portes se passent avec Interagir »): a passage is taken with « Interagir »;
+    // in the one it leaves by, it presses it (a press, released the next step: pressed again until it is gone).
+    if (b.task == Task::Exit && b.act == Enter && !(b.prevHeld & (1u << kInteract)))
+        for (const Passage& p : run.rules().passages)
+            if (p.rect.intersects(me.box)) {
+                held |= 1u << kInteract;
+                break;
+            }
     if (b.attackCool > 0) --b.attackCool;
     f.held = held;
     f.pressed = held & ~b.prevHeld;

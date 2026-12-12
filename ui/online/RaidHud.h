@@ -102,6 +102,17 @@ Pill ambushPill(UIContext& ui, const Rect& over, int left, int total, float scre
 /// screen's height, else just over the titles, else just under them; nullopt when no place is free (the title says it).
 std::optional<Rect> arenaIntroBox(float screenW, float screenH, float bw, float bh, float gap, const std::vector<Rect>& titles,
                                   const std::vector<Rect>& panels);
+/// 2.142.2: the mark of a line already done (« OK »): the panels of what is left to do never show it.
+inline constexpr const char* kDoneMark = "OK";
+/// 2.142.2, « Objectifs » and « Ce qu'il reste à faire »: only what is not finished (a line marked kDoneMark goes), the
+/// lines of the zone the player is in (`here`) first, then the others (`after`: where the group is, the branch's other
+/// zones); nothing left: one line, `allDone`. Display only.
+std::vector<Line> unfinished(const std::vector<Line>& here, const std::vector<Line>& after, const std::string& allDone);
+/// Titan 22 / Horloger 5 (docs/RAIDS.md « Les portes se passent avec Interagir »): the prompt over a passage that changes
+/// zone, while this player stands in it: the key bound to « Interagir » (keyboard or pad, as in use) and `text`, measured
+/// (smaller when the screen is narrow, never past it), over the passage (`over`: on the screen), else under it, never over
+/// `avoid` (the HUD's panels); its box (empty: no room, not drawn).
+Rect drawPassagePrompt(UIContext& ui, const Rect& over, const std::string& text, const std::vector<Rect>& avoid);
 /// The objectives: each line wrapped (3 lines at most), what does not fit counted in a last line.
 void drawObjectives(UIContext& ui, const Rect& r, float k, const std::string& title, const std::vector<Line>& lines);
 /// The alerts from the top of `r` (2 lines each); the boxes drawn (for the arrows to keep clear).

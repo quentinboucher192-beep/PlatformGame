@@ -68,6 +68,13 @@ void stepN(raid::RaidRun& run, int players, int n, uint32_t mask, InputFrame f =
     }
 }
 
+/// Titan 22 / Horloger 5 (docs/RAIDS.md §54): one step with « Interagir » pressed by seat 0 (a passage is taken with it).
+void pressIn(raid::RaidRun& run, int players, uint32_t mask) {
+    auto fr = seats(players);
+    fr[0].held = fr[0].pressed = 1u << static_cast<int>(Action::Interact);
+    run.step(fr.data(), static_cast<int>(fr.size()), mask);
+}
+
 InputFrame right() {
     InputFrame f;
     f.held = 1u << static_cast<int>(Action::MoveRight);
@@ -109,7 +116,7 @@ int intoLair(raid::RaidRun& run, int players, uint32_t mask) {
     stepN(run, players, 2, mask);
     run.worldOf(7)->playerAt(0).teleportTo({toLair->rect.center().x, toLair->rect.bottom() - 1.0f});
     int steps = 0;
-    for (; steps < 20 && run.zoneOf(0) != raid::kLairArmory; ++steps) stepN(run, players, 1, mask);
+    for (; steps < 20 && run.zoneOf(0) != raid::kLairArmory; ++steps) pressIn(run, players, mask);
     CHECK(run.zoneOf(0) == raid::kLairArmory);
     const raid::ZoneRules& ar = *run.rulesOf(raid::kLairArmory);
     run.worldOf(raid::kLairArmory)->playerAt(0).teleportTo({ar.coops[0].rect.center().x, ar.coops[0].rect.bottom() - 1.0f});
@@ -307,19 +314,19 @@ TEST_CASE("entry films: the group's first arrival in Pyroclast's lair holds it f
     const raid::Passage* back = passageTo(run, 8, 7);
     if (back) {
         run.worldOf(8)->playerAt(0).teleportTo({back->rect.center().x, back->rect.bottom() - 1.0f});
-        for (int t = 0; t < 20 && run.zoneOf(0) == 8; ++t) stepN(run, 2, 1, arm.mask);
+        for (int t = 0; t < 20 && run.zoneOf(0) == 8; ++t) pressIn(run, 2, arm.mask);
         CHECK(run.zoneOf(0) == 7);
-        // The vestiaire's « Prêts » plate opened its door once for the instance: now its passage is walked into.
+        // The vestiaire's « Prêts » plate opened its door once for the instance: now its passage is taken with « Interagir ».
         const raid::Passage* toArmory = passageTo(run, 7, 8);
         if (run.zoneOf(0) == 7 && toArmory) {
             run.worldOf(7)->playerAt(0).teleportTo({toArmory->rect.center().x, toArmory->rect.bottom() - 1.0f});
-            for (int t = 0; t < 20 && run.zoneOf(0) == 7; ++t) stepN(run, 2, 1, arm.mask);
+            for (int t = 0; t < 20 && run.zoneOf(0) == 7; ++t) pressIn(run, 2, arm.mask);
         }
         const raid::Passage* again = run.zoneOf(0) == raid::kLairArmory ? passageTo(run, raid::kLairArmory, 8) : nullptr;
         CHECK(again != nullptr);
         if (again) {
             run.worldOf(raid::kLairArmory)->playerAt(0).teleportTo({again->rect.center().x, again->rect.bottom() - 1.0f});
-            for (int t = 0; t < 20 && run.zoneOf(0) == raid::kLairArmory; ++t) stepN(run, 2, 1, arm.mask);
+            for (int t = 0; t < 20 && run.zoneOf(0) == raid::kLairArmory; ++t) pressIn(run, 2, arm.mask);
             CHECK(run.zoneOf(0) == 8);
             CHECK(run.entryHold(8) == nullptr);
         }

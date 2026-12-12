@@ -230,6 +230,7 @@ void ThornWallEntity::onPlayerStay(GameWorld& w, float /*dt*/) {
     DamageInfo d;
     d.amount = static_cast<float>(std::max(1, obj_.prop<int>("damage", 1)));
     d.type = DamageType::Hazard;
+    d.lasting = true;  // 2.142.2: thorns one stands in (no red flash)
     // Pushed out ahead of it (the way it comes).
     d.source = w.player().center() - (dir_.x != 0.0f || dir_.y != 0.0f ? dir_ : Vec2{1.0f, 0.0f}) * 12.0f;
     d.knockback = 200.0f;

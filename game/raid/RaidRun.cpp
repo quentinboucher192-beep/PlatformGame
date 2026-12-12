@@ -542,8 +542,8 @@ void RaidRun::setCameraFollow(int index) {
     for (auto& z : zones_) z->world->setCameraFollow(index);
 }
 
-void RaidRun::alert(std::string text, Alert::Kind kind, int zone, int seat) {
-    alerts_.push_back({std::move(text), kind, tick_, zone, seat});
+void RaidRun::alert(std::string text, Alert::Kind kind, int zone, int seat, const Rect& at, int by) {
+    alerts_.push_back({std::move(text), kind, tick_, zone, seat, at, by});
     if (alerts_.size() > 32) alerts_.erase(alerts_.begin());
 }
 
@@ -723,14 +723,15 @@ void RaidRun::updateCoops(ZoneWorld& z, std::vector<std::pair<int, int>>& moves)
                 }
             }
         }
-        alert("GROUPE · " + (c.message.empty() ? c.label : c.message), Alert::Kind::Group, z.zone);
+        alert("GROUPE · " + (c.message.empty() ? c.label : c.message), Alert::Kind::Group, z.zone, -1, c.rect);  // 2.142.2: its place
     }
 }
 
 void RaidRun::reachedCheckpoint(ZoneWorld& z, const std::string& id) {
     if (id == z.lastCheckpoint || std::find(z.rules->checkpoints.begin(), z.rules->checkpoints.end(), id) == z.rules->checkpoints.end()) return;
     z.lastCheckpoint = id;
-    alert("GROUPE · Point de contrôle atteint", Alert::Kind::Group, z.zone);
+    const LevelEntity* cp = z.world->entity(id);
+    alert("GROUPE · Point de contrôle atteint", Alert::Kind::Group, z.zone, -1, cp ? cp->box : Rect{});  // 2.142.2: its place
     // 2.75: nobody comes back at a checkpoint: a player down gets up only when a teammate revives them,
     // near their soul (before, the players down got up here); nobody else is moved.
 }
@@ -922,7 +923,11 @@ void RaidRun::pullSequence(ZoneWorld& z, const std::string& source, int who) {
 
 void RaidRun::accomplish(ZoneWorld& z, const ObjectiveInfo& info, const std::string& trigger, int who, uint32_t tick) {
     local_ |= 1u << info.index;
-    alert("GROUPE · Objectif accompli : " + info.label, Alert::Kind::Group, z.zone);
+    Rect at;  // 2.142.2 (display only): where it was done, and by whom (the HUD's alert on the screens that see it)
+    for (const ZoneObjective& zo : z.rules->objectives)
+        if (zo.index == info.index)
+            if (const LevelEntity* e = z.world->entity(zo.source)) at = e->box;
+    alert("GROUPE · Objectif accompli : " + info.label, Alert::Kind::Group, z.zone, -1, at, who);
     // 2.68: an action of one player (a generator hit, a relic taken) is theirs; a fight won
     // (an arena cleared, a guardian or the gigaboss down) is everyone's in play (in that zone).
     contrib_.objective(*z.world, trigger == "activate" || trigger == "collected" ? who : -1);
@@ -1123,11 +1128,14 @@ void RaidRun::keepSoulsOffPassages(ZoneWorld& z) {
     }
 }
 
-void RaidRun::checkPassages(ZoneWorld& z, std::vector<std::pair<int, int>>& moves) {
+void RaidRun::checkPassages(ZoneWorld& z, std::vector<std::pair<int, int>>& moves, const InputFrame* frames, int count) {
     GameWorld& w = *z.world;
     // 2.77: a player takes a passage by walking into it, never by coming into play inside it (revived,
     // back from an absence, reappearing): they must step out of it first. 2.78: each player who walks into
-    // an open passage changes zone alone; the others stay.
+    // an open passage changes zone alone; the others stay. Titan 22 / Horloger 5 (docs/RAIDS.md « Les portes se passent
+    // avec Interagir »): walking into it is not enough any more: a player in an open passage takes it by pressing
+    // « Interagir » (its frame, as every choice: the replays stay exact); walking into a locked one still says why.
+    constexpr uint32_t kInteractBit = 1u << static_cast<int>(Action::Interact);
     const uint8_t inPlayBefore = z.inPlayBefore;
     z.inPlayBefore = seatsInPlay(z);
     uint8_t taken = 0;
@@ -1141,20 +1149,20 @@ void RaidRun::checkPassages(ZoneWorld& z, std::vector<std::pair<int, int>>& move
             if (m.presence != P::Playing || !pl.alive() || pl.respawning() || !p.rect.intersects(pl.box)) continue;
             const uint8_t bit = static_cast<uint8_t>(1u << i);
             inside |= bit;
-            if ((z.insidePassage[k] & bit) || !(inPlayBefore & bit) || (taken & bit)) continue;
-            if (!passageOpen(p)) {
-                locked = true;
-                continue;
-            }
+            if (!(inPlayBefore & bit) || (taken & bit)) continue;
+            const bool walkedIn = !(z.insidePassage[k] & bit);
+            bool open = passageOpen(p);
             // 2.78: a passage of the group only opens with its plate (the players on it take it together).
-            if (!p.plate.empty()) {
+            if (open && !p.plate.empty()) {
                 bool done = false;
                 for (size_t c = 0; c < z.rules->coops.size(); ++c) done = done || (z.rules->coops[c].id == p.plate && z.coopDone[c]);
-                if (!done) {
-                    locked = true;
-                    continue;
-                }
+                open = done;
             }
+            if (!open) {
+                locked = locked || walkedIn;  // told once, as it walks in
+                continue;
+            }
+            if (i >= count || (frames[i].pressed & kInteractBit) == 0) continue;  // « Interagir » pressed in it at this step
             taken |= bit;
             moves.emplace_back(i, static_cast<int>(k));
         }
@@ -1447,7 +1455,7 @@ void RaidRun::step(const InputFrame* frames, int count, uint32_t branchMask, con
         for (auto& zp : zones_) {
             if (zp->heldNow) continue;  // titan 20 / Horloger 4: held at this step (nobody moved there)
             groupMoves.clear();
-            checkPassages(*zp, groupMoves);
+            checkPassages(*zp, groupMoves, frames, count);
             for (const auto& mv : groupMoves) moves.push_back({zp->zone, mv});
         }
         std::stable_sort(moves.begin(), moves.end(), [](const auto& a, const auto& b) {

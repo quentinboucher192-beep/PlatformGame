@@ -309,8 +309,8 @@ void Enemy::beginAshes(GameWorld& w, int next) {
     emberTimer_ = 0.5f;
     playClip("death", true);
     w.playSound("sounds/boss_roar_fire.wav", box.center(), 1.0f, 0.8f);
-    w.playSound("sounds/boss_phase.wav", 0.9f);
-    w.flash({255, 190, 120, 255}, 0.3f);
+    if (w.seenHere(box)) w.playSound("sounds/boss_phase.wav", 0.9f);  // 2.142.2: on the screens that see it (a team)
+    w.flashAt(box, {255, 190, 120, 255}, 0.3f);
     w.shake(0.6f);
     w.particles().emit("boss_phase", box.center(), 2.0f);
     WorldMessage m;
@@ -318,7 +318,7 @@ void Enemy::beginAshes(GameWorld& w, int next) {
     m.text = "Le Phénix se consume…";
     m.subtitle = def_.phases[static_cast<size_t>(phase_)].name;
     m.duration = 2.4f;
-    w.message(m);
+    w.messageAt(m, box);
     if (!objectId_.empty()) w.emit(objectId_, "bossAshes");
 }
 
@@ -392,7 +392,7 @@ void Enemy::stepAshes(GameWorld& w, float dt) {
                     dmg.knockback = 320.0f;
                     w.damagePlayer(dmg);
                 });
-                w.flash({255, 240, 200, 255}, 0.4f);
+                w.flashAt(box, {255, 240, 200, 255}, 0.4f);
                 w.shake(0.8f);
                 w.rumble(0.8f, 0.6f, 300);
                 w.particles().emit("boss_phase", heart, 2.5f);
