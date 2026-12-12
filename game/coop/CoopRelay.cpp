@@ -1,6 +1,7 @@
 #include "game/coop/CoopRelay.h"
 
 #include <algorithm>
+#include <optional>
 
 #include "engine/core/Json.h"
 #include "game/gameplay/GameWorld.h"
@@ -40,13 +41,15 @@ int CoopRelay::seatOf(int conn) const {
 
 void CoopRelay::connected(int conn, uint32_t /*nowMs*/) { waiting_.push_back(conn); }
 
-void CoopRelay::disconnected(int conn, uint32_t /*nowMs*/) {
+void CoopRelay::disconnected(int conn, uint32_t nowMs) {
+    if (nowMs != 0) now_ = nowMs;
     waiting_.erase(std::remove(waiting_.begin(), waiting_.end(), conn), waiting_.end());
     const int s = seatOf(conn);
     if (s < 0) return;
     if (started_) {
-        markAbsent(s);
+        markAbsent(s, now_, seats_[s].holdReason);
         sendAgain();  // 2.131: the others see that this player left (their « Rejouer » cannot be answered)
+        flush();
         return;
     }
     // In the lobby: the place is free again, the next ones move up (seats 0 .. n-1 filled).
@@ -86,18 +89,59 @@ void CoopRelay::pushRaidState() {
     sendAll(raidStateMsg(e));
 }
 
-void CoopRelay::markAbsent(int seat) {
+bool CoopRelay::holds() const {
+    if (raid_ || !started_) return false;
+    for (int k = 0; k < players_; ++k)
+        if (!seats_[k].vacant && !seats_[k].settled && !seats_[k].caps) return false;
+    return true;
+}
+
+void CoopRelay::markAbsent(int seat, uint32_t nowMs, uint8_t reason) {
     Seat& s = seats_[seat];
+    // 2.144 (docs/COOP.md « Partie suspendue »): a team room whose every game keeps its world waits for it: no step without
+    // its input for kHoldMs (its inputs already here kept), then the seat is settled (standby frames from that step).
+    const bool hold = !s.absent && !s.settled && holds();
     if (!s.absent) {
         s.absent = true;
         s.absentFrom = next_;
     }
     s.rejoinAt = 0;
-    s.pending.clear();
-    s.have.clear();
+    if (hold) {
+        s.held = true;
+        s.heldAt = nowMs;
+        s.holdReason = reason;
+    } else {
+        s.pending.clear();
+        s.have.clear();
+    }
     s.conn = -1;
     s.done = false;  // 2.131: a player who left asks nothing (coming back, it ends the attempt again)
     s.again = false;
+    if (hold) sendHold(nowMs);
+}
+
+void CoopRelay::settle(int seat) {
+    Seat& s = seats_[seat];
+    if (!s.held) return;
+    s.held = false;
+    s.settled = true;
+    s.pending.clear();
+    s.have.clear();
+    // The step the team waited at: standby frames from it (flush), the same for every game.
+    s.absentFrom = next_;
+    sendHold(now_);
+    flush();
+}
+
+void CoopRelay::sendHold(uint32_t nowMs) {
+    std::vector<HoldSeat> h;
+    for (int k = 0; k < players_; ++k) {
+        const Seat& s = seats_[k];
+        if (!s.held) continue;
+        const uint32_t gone = nowMs - s.heldAt;
+        h.push_back({static_cast<uint8_t>(k), s.holdReason, static_cast<uint16_t>(gone >= kHoldMs ? 0 : (kHoldMs - gone + 999) / 1000)});
+    }
+    sendAll(hold(h));
 }
 
 void CoopRelay::received(int conn, const uint8_t* data, size_t size, uint32_t nowMs) {
@@ -107,6 +151,7 @@ void CoopRelay::received(int conn, const uint8_t* data, size_t size, uint32_t no
     }
     Reader r{data + 1, data + size};
     const auto type = static_cast<Msg>(data[0]);
+    now_ = nowMs;
     const bool waiting = std::find(waiting_.begin(), waiting_.end(), conn) != waiting_.end();
     if (waiting) {
         if (type != Msg::Hello) {
@@ -200,7 +245,23 @@ void CoopRelay::received(int conn, const uint8_t* data, size_t size, uint32_t no
             rematch();
             break;
         }
+        case Msg::Caps: {
+            // 2.144: what this game understands (a held game shown, its world kept).
+            const uint8_t c = r.u8();
+            if (!r.done()) return drop(conn);
+            s.caps = (c & kCapsHold) != 0;
+            break;
+        }
+        case Msg::Settle: {
+            // 2.144: « Continuer sans lui »: any player in play settles a held seat at once (a race with its return or
+            // with the relay's own settling: nothing then).
+            const uint8_t who = r.u8();
+            if (!r.done() || !started_ || who >= players_ || who == seat) return drop(conn);
+            if (seats_[who].held) settle(who);
+            break;
+        }
         case Msg::Leave:
+            s.holdReason = kHoldLeft;  // 2.144: « Quitter »: the same wait, told as a departure
             return drop(conn);
         default:
             return drop(conn);
@@ -230,6 +291,8 @@ void CoopRelay::rematch() {
         s.absent = false;
         s.absentFrom = 0;
         s.rejoinAt = 0;
+        s.held = false;
+        s.settled = false;
         s.pending.clear();
         s.have.clear();
     }
@@ -245,6 +308,15 @@ void CoopRelay::hello(int conn, Reader& r, uint32_t now) {
     uint8_t rules = kRulesBefore280;
     if (r.ok && r.p != r.end) account = r.str(64);
     if (r.ok && r.p != r.end) rules = r.u8();
+    // 2.144: a game that kept its world: the step of its world, its next input, its attempt.
+    std::optional<ResumeAsk> ask;
+    if (r.ok && r.p != r.end) {
+        ResumeAsk a;
+        a.from = r.u32();
+        a.inputsFrom = r.u32();
+        a.attempt = r.str(64);
+        ask = a;
+    }
     if (!r.done() || protocol != kProtocol) {
         send_(conn, end(EndReason::Refused));
         return drop(conn);
@@ -262,9 +334,17 @@ void CoopRelay::hello(int conn, Reader& r, uint32_t now) {
         if (wanted < maxSeats() && seats_[wanted].conn < 0 && (wanted == 0 || seats_[wanted - 1].conn >= 0)) seat = wanted;
         for (int k = 0; k < maxSeats() && seat < 0; ++k)
             if (seats_[k].conn < 0) seat = k;
+    } else if (wanted < players_ && seats_[wanted].settled && seats_[wanted].conn < 0) {
+        send_(conn, end(EndReason::Settled));  // 2.144: the team went on without this player
+        if (close_) close_(conn);
+        return;
+    } else if (wanted < players_ && seats_[wanted].held && seats_[wanted].conn < 0 && !ask) {
+        send_(conn, end(EndReason::NoResume));  // 2.144: a held seat comes back with its kept world only
+        if (close_) close_(conn);
+        return;
     } else if (wanted < players_ && seats_[wanted].absent && seats_[wanted].conn < 0) {
         seat = wanted;  // coming back: its own seat, still in standby until it caught up
-    } else if (raid_) {
+    } else if (raid_ && !ask) {
         // 2.65 (raids): a late join takes a vacant seat (its frames stay vacant until its REJOIN).
         for (int k = 0; k < players_ && seat < 0; ++k)
             if (seats_[k].vacant && seats_[k].conn < 0) seat = k;
@@ -274,12 +354,23 @@ void CoopRelay::hello(int conn, Reader& r, uint32_t now) {
         if (close_) close_(conn);
         return;
     }
+    if (ask && (!started_ || ask->attempt != attempt_ || ask->from > next_ || ask->inputsFrom > next_ + kMaxAhead)) {
+        // 2.144: never the whole history instead of the steps asked: that game cannot come back.
+        send_(conn, end(EndReason::NoResume));
+        if (close_) close_(conn);
+        return;
+    }
     Seat& s = seats_[seat];
     s.conn = conn;
     s.name = name;
     s.account = account;
     s.lastSeen = now;
+    s.holdReason = kHoldLost;
     send_(conn, welcome(static_cast<uint8_t>(seat), features()));
+    if (ask) {
+        resumeSeat(conn, seat, *ask);
+        return;
+    }
     if (started_) {
         GoInfo g{seed_, static_cast<uint8_t>(players_), static_cast<uint8_t>(delay_), level_, hash_, attempt_};
         send_(conn, go(g));
@@ -288,6 +379,48 @@ void CoopRelay::hello(int conn, Reader& r, uint32_t now) {
         sendHistory(conn);
     } else {
         broadcastLobby();
+    }
+}
+
+void CoopRelay::resumeSeat(int conn, int seat, const ResumeAsk& ask) {
+    Seat& s = seats_[seat];
+    const bool inPlay = s.held;
+    send_(conn, resume(ask.from, inPlay ? kResumeInPlay : 0));
+    GoInfo g{seed_, static_cast<uint8_t>(players_), static_cast<uint8_t>(delay_), level_, hash_, attempt_};
+    send_(conn, go(g));
+    // The branch's states from the kept world's step: the one in force then (given at that step), the later ones.
+    for (size_t i = 0; i < raidStates_.size(); ++i) {
+        const bool later = raidStates_[i].tick > ask.from;
+        const bool current = !later && (i + 1 == raidStates_.size() || raidStates_[i + 1].tick > ask.from);
+        if (!later && !current) continue;
+        RaidStateEntry e = raidStates_[i];
+        if (current) e.tick = ask.from;
+        send_(conn, raidStateMsg(e));
+    }
+    if (inPlay) {
+        // A held seat: back in play at once. Its steps up to the first input its game sends are neutral (inputs lost
+        // with the link), decided here, the same for everyone.
+        s.held = false;
+        s.absent = false;
+        s.rejoinAt = 0;
+        for (uint32_t t = next_; t < ask.inputsFrom; ++t) {
+            const uint32_t k = t - next_;
+            if (s.pending.size() <= k) {
+                s.pending.resize(k + 1);
+                s.have.resize(k + 1, false);
+            }
+            if (!s.have[k]) {
+                s.pending[k] = InputFrame{};
+                s.have[k] = true;
+            }
+        }
+        sendHold(now_);
+    }
+    flush();
+    // Only the steps from the kept world's (in full batches but the last, as the history).
+    for (uint32_t t = ask.from; t < flushed_; t += kMaxBatch) {
+        const uint32_t n = std::min<uint32_t>(kMaxBatch, flushed_ - t);
+        send_(conn, framesMsg(t, &history_[static_cast<size_t>(t) * static_cast<size_t>(players_)], n, players_));
     }
 }
 
@@ -378,6 +511,10 @@ void CoopRelay::sendHistory(int conn) {
 }
 
 void CoopRelay::poll(uint32_t nowMs) {
+    now_ = nowMs;
+    // 2.144: a held seat not back within kHoldMs: settled (the team goes on without it).
+    for (int k = 0; k < players_ && started_; ++k)
+        if (seats_[k].held && nowMs - seats_[k].heldAt >= kHoldMs) settle(k);
     for (int k = 0; k < kSeats; ++k) {
         Seat& s = seats_[k];
         if (s.conn < 0) continue;
@@ -408,6 +545,7 @@ void CoopRelay::flush() {
         bool complete = true;
         for (int k = 0; k < players_ && complete; ++k) {
             Seat& s = seats_[k];
+            if (s.held) complete = false;  // 2.144: the team waits for it (HOLD)
             if (s.absent && (s.rejoinAt == 0 || next_ < s.rejoinAt)) continue;
             if (s.pending.empty() || !s.have.front()) complete = false;
         }

@@ -292,6 +292,44 @@ voulu.
   annonce qu'il est à jour (`CATCHUP_DONE`). Le relais choisit le pas de retour
   `R = dernier pas diffusé + D + 1` et le diffuse (`REJOIN`) ; à partir de `R`, les trames du
   siège portent à nouveau ses entrées. Un retour au-delà de 60 s de veille est refusé.
+  2.144 : dans une partie d'équipe dont chaque jeu le sait (`CAPS`), l'absence n'est plus de la veille
+  mais une **partie suspendue** (ci-dessous) : aucun pas, aucun rattrapage.
+
+### Partie suspendue (2.144)
+
+Quand la liaison d'un joueur tombe, ou qu'il clique **« Quitter »**, la partie **s'arrête pour toute l'équipe, 60 s
+au plus** :
+
+* **Le relais n'avance plus** : il ne donne plus aucun pas tant que le siège est **tenu** (`HOLD`), et n'injecte rien
+  pour lui — ni veille, ni trame vide. Chaque autre écran le dit sur la carte **« Partie suspendue »** : qui manque, la
+  raison (« a perdu la liaison », « a quitté la partie »), le compte à rebours (« reprise sans lui dans 42 s »), et un
+  vrai bouton **« Continuer sans <nom> »** (clavier, manette, souris). Personne ne voit « Liaison perdue ».
+* **Le joueur parti garde son monde** : son écran montre **« Liaison perdue »** (ou il revient au salon après
+  « Quitter »), son monde reste en mémoire — **un seul**, gardé par `GameServices::keptGame` (la scène entière, par
+  `Scene::onDiscard`), libéré à la fin de la fenêtre ou dès qu'une autre partie commence. Il se reconnecte de lui-même
+  (toutes les 2 s) ; au salon, **« Revenir dans la partie (42 s) »** le ramène. Le jeu redemande sa place avec son pas
+  (`HELLO` étendu : le pas de son monde, celui de sa prochaine entrée, la tentative du `GO`) ; le relais vérifie (sa
+  place, tenue ; la même tentative ; ce pas déjà donné) et répond `RESUME` (en jeu) puis `GO` : **tout le monde reprend
+  au même pas, avec zéro trame à rattraper** (les pas entre le dernier donné et sa prochaine entrée, s'il y en a, sont
+  remplis d'une trame neutre, la même pour tous).
+* **Après 60 s, ou « Continuer sans <nom> »** (`SETTLE`, accepté seulement d'un autre siège de l'équipe) : le relais
+  **règle le siège au pas où ses trames se sont arrêtées** — ses trames sont la veille de toujours depuis ce pas, la
+  même pour tous — et la partie reprend aussitôt sans lui (la simulation le compte parti au bout de ses 60 s de veille,
+  comme avant). Son jeu, s'il revient, l'apprend (`END` 7 : « L'équipe a continué sans vous : cette partie ne peut
+  plus être rejointe. ») et libère le monde gardé ; jamais un retour depuis le pas 0.
+* **Le chrono et les records** : le temps d'une partie est celui de la simulation (`GameWorld::timer`, les pas joués) ;
+  pendant la suspension aucun pas n'est joué, donc **aucun temps n'est compté pour personne** — exactement comme une
+  pause en solo. Un joueur suspendu ne joue pas non plus : la pause ne donne aucun avantage (personne ne peut bouger, ni
+  préparer quoi que ce soit dans le monde, ni le voir avancer). Le replay d'équipe enregistre les mêmes pas que ceux
+  joués : il reste exact et vérifiable comme avant.
+* **Versions** : `WELCOME` annonce `kFeatureResume` ; un jeu 2.144 répond `CAPS` (`kCapsHold`). Le relais ne suspend que si
+  **chaque** jeu de l'équipe l'a dit ; sinon (un jeu plus ancien), la veille d'avant. Un jeu n'envoie le `HELLO` étendu
+  qu'à un relais qui l'annonce. Sur un même PC rien ne change ; en réseau local, l'hôte qui part arrête son relais (la
+  partie s'arrête pour tous, comme avant).
+* Tests : `server/test/coop.test.ts` (« a held game… » : retour dans les 60 s sans trame à rattraper, réglage après
+  60 s au même pas pour trois jeux, « Quitter » puis « Continuer sans lui », un jeu sans `CAPS`) et
+  `tests/test_coop_net.cpp` (le relais du réseau local : même monde, même empreinte au retour, zéro trame avant son pas ;
+  le réglage au même pas pour tous ; `SETTLE`).
 
 ### Messages (binaires, little-endian)
 
@@ -308,7 +346,7 @@ tout drapeau autre que `SkipCinematic`/`Standby`, tout choix hors de 1 … 8 et 
 
 | Type | Sens | Contenu |
 |---|---|---|
-| 1 `HELLO` | jeu → relais | `u8 protocole (1)`, `u8 siège voulu (255 : libre ; un retour : le sien)`, chaîne `nom` (u8 longueur + UTF-8, ≤ 24), chaîne `compte` facultative (≤ 64), puis (2.80) `u8 règles` (`kCoopSimulationVersion` ; absent avant 2.80 : 3). Un salon joue les règles de son premier joueur (l'hôte ; sur le réseau local, celles du PC qui héberge) : un jeu d'une autre version est refusé (`END` 5 « règles », « mettez le jeu à jour »). Un raid vérifie lui-même sa version (empreinte de `GO`, `TITAN_REVISION`). |
+| 1 `HELLO` | jeu → relais | `u8 protocole (1)`, `u8 siège voulu (255 : libre ; un retour : le sien)`, chaîne `nom` (u8 longueur + UTF-8, ≤ 24), chaîne `compte` facultative (≤ 64), puis (2.80) `u8 règles` (`kCoopSimulationVersion` ; absent avant 2.80 : 3), puis (2.144, un retour avec son monde, à un relais `kFeatureResume` seulement) `u32 pas`, `u32 prochaine entrée`, chaîne `tentative`. Un salon joue les règles de son premier joueur (l'hôte ; sur le réseau local, celles du PC qui héberge) : un jeu d'une autre version est refusé (`END` 5 « règles », « mettez le jeu à jour »). Un raid vérifie lui-même sa version (empreinte de `GO`, `TITAN_REVISION`). |
 | 2 `INPUT` | jeu → relais | `u32 premier pas`, `u8 n (1 … 32)`, `n` entrées |
 | 3 `PING` | jeu → relais | `u32 horloge du jeu (ms)`, `u16 dernier aller-retour mesuré (0xFFFF : aucun)` |
 | 4 `READY` | jeu → relais | `u8 prêt (0/1)` (salon) |
@@ -322,9 +360,14 @@ tout drapeau autre que `SkipCinematic`/`Standby`, tout choix hors de 1 … 8 et 
 | 13 `FRAMES` | relais → jeu | `u32 premier pas`, `u16 n`, puis pour chaque siège ses `n` entrées compactes |
 | 14 `PONG` | relais → jeu | `u32 horloge du jeu renvoyée` |
 | 15 `REJOIN` | relais → jeu | `u8 siège`, `u32 pas de retour` |
-| 16 `END` | relais → jeu | `u8 raison` (0 fin normale, 1 hôte parti, 2 trop long, 3 refusé, 4 retiré d'un test, 5 autres règles de coopération : 2.80, 6 invitation annulée par l'hôte : 2.121) |
+| 16 `END` | relais → jeu | `u8 raison` (0 fin normale, 1 hôte parti, 2 trop long, 3 refusé, 4 retiré d'un test, 5 autres règles de coopération : 2.80, 6 invitation annulée par l'hôte : 2.121, 7 siège réglé sans lui et 8 retour impossible : 2.144) |
 | 23 `AGAIN` | jeu → relais | (2.131) `u8 (1 : rejouer, 0 : annulé)`, après son `RESULT` (avant : ignoré) ; jamais dans un raid ni au salon |
 | 23 `AGAIN` | relais → jeu | (2.131) `u8 joueurs`, `u8 demandé` (un bit par siège), `u8 parti` (un bit par siège qui n'est plus connecté) |
+| 24 `CAPS` | jeu → relais | (2.144) `u8` (1 : il garde son monde et montre une partie suspendue), après `WELCOME` si le relais annonce `kFeatureResume` (4) |
+| 25 `SETTLE` | jeu → relais | (2.144) `u8 siège` : « Continuer sans lui » (un siège tenu, jamais le sien) |
+| 26 `HOLD` | relais → jeu | (2.144) `u8 n`, puis `n` × (`u8 siège`, `u8 raison` 0 liaison perdue / 1 parti, `u16 secondes restantes`) : les sièges que l'équipe attend |
+| 27 `RESUME` | relais → jeu | (2.144) `u32 pas`, `u8 mode` (1 : en jeu tout de suite ; 0 : un retour de raid, rattrapage puis `REJOIN`), avant son `GO` |
+| 28 `TEST_RELAUNCH` | jeu → relais | (2.144) l'administrateur d'un test relance (place 0 seulement, `kFeatureRelaunch` 8) |
 
 Le relais refuse (et ferme) tout message mal formé : type inconnu, longueur incohérente,
 siège invalide, entrée avec des bits hors des actions enregistrées (21 bits), drapeau autre

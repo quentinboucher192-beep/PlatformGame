@@ -70,7 +70,7 @@ void NetCoopLink::run() {
         threadDone_ = true;
         return;
     }
-    transport_->send(hello(wantedSeat_, name_, account_));
+    transport_->send(resumeAsk_ ? helloResume(wantedSeat_, name_, account_, *resumeAsk_) : hello(wantedSeat_, name_, account_));
     std::deque<std::vector<uint8_t>> got, out;
     while (!stop_) {
         got.clear();
@@ -143,14 +143,25 @@ void NetCoopLink::handle(const std::vector<uint8_t>& msg) {
             const uint8_t features = r.ok && r.p != r.end ? r.u8() : 0;
             chatSupported_ = (features & kFeatureChat) != 0;
             againSupported_ = (features & kFeatureAgain) != 0;
+            // 2.144: a relay that keeps the steps for a kept world: this game says it shows a held game (once).
+            if (r.ok && (features & kFeatureResume) && !resumeSupported_) post(coopnet::caps(kCapsHold));
+            resumeSupported_ = (features & kFeatureResume) != 0;
+            relaunchSupported_ = (features & kFeatureRelaunch) != 0;
             if (r.ok && seat == kWatcherSeat) {  // 2.75: a spectator's socket (no seat, no input)
                 seat_ = -1;
                 watcher_ = true;
                 connected_ = true;
                 break;
             }
+            if (r.ok && seat == kWaitingSeat) {  // 2.144: a test's player come after its start: the next launch
+                seat_ = -1;
+                waitingLaunch_ = true;
+                connected_ = true;
+                break;
+            }
             if (!r.ok || seat >= kMaxPlayers) return;
             seat_ = seat;
+            waitingLaunch_ = false;  // 2.144: seated by a relaunch
             connected_ = true;
             break;
         }
@@ -170,7 +181,7 @@ void NetCoopLink::handle(const std::vector<uint8_t>& msg) {
             g.attempt = r.str(64);
             if (!r.ok || g.players < 2 || g.players > kMaxPlayers || g.delay > 30) return;
             if (g.seed == 0) g.seed = levelSeed(g.level);
-            if (go_ && againSupported_ && g.attempt != go_->attempt) {
+            if (go_ && (againSupported_ || relaunchSupported_) && g.attempt != go_->attempt) {
                 // 2.131: every player asked « Rejouer »: the relay starts a new attempt of the same level for the same
                 // team (never another level nor other seats). Its steps from the first: nothing of the last one stays.
                 if (g.players != go_->players || g.level != go_->level || g.hash != go_->hash) return;
@@ -178,6 +189,7 @@ void NetCoopLink::handle(const std::vector<uint8_t>& msg) {
                     std::lock_guard<std::mutex> lock(framesMutex_);
                     frames_.clear();
                     ticks_ = 0;
+                    base_ = 0;
                     raidStates_.clear();
                     raidHearts_.clear();
                     testSeats_.clear();
@@ -191,14 +203,44 @@ void NetCoopLink::handle(const std::vector<uint8_t>& msg) {
                 backlog_.reset();
                 draining_ = false;
                 again_ = CoopAgain{};
+                resumed_ = false;
+                holds_.clear();
                 go_ = g;
                 restart_ = true;
+                break;
+            }
+            if (resumed_) {
+                // 2.144: back with the kept world: only the steps from it (RESUME came first). A held seat plays at once;
+                // a raid's return plays the gap off the main thread, then REJOIN.
+                if (go_ || (resumeAsk_ && g.attempt != resumeAsk_->attempt)) return;
+                joinedLate_ = !resumeInPlay_;
+                go_ = g;
                 break;
             }
             // A game that comes once the game started: it has frames to play again first.
             // (A game in the lobby always had its LOBBY first; one coming back gets GO at once.)
             joinedLate_ = !go_.has_value() && !sawLobby_;
             go_ = g;
+            break;
+        }
+        case Msg::Resume: {
+            // 2.144: the answer to this link's resume, before GO: its frames from the kept world's step.
+            const uint32_t from = r.u32();
+            const uint8_t mode = r.u8();
+            if (!r.done() || !resumeAsk_ || go_ || from != resumeAsk_->from) return;
+            std::lock_guard<std::mutex> lock(framesMutex_);
+            frames_.clear();
+            base_ = ticks_ = from;
+            resumed_ = true;
+            resumeInPlay_ = mode == kResumeInPlay;
+            break;
+        }
+        case Msg::Hold: {
+            // 2.144: the seats the team's steps wait for (never trusted: bounded, shown as said).
+            std::vector<HoldSeat> h;
+            if (!readHold(msg.data() + 1, msg.size() - 1, h)) return;
+            holds_ = std::move(h);
+            holdsAt_ = static_cast<uint32_t>(SDL_GetTicks());
             break;
         }
         case Msg::Frames: {
@@ -304,7 +346,9 @@ void NetCoopLink::handle(const std::vector<uint8_t>& msg) {
                          : reason == EndReason::Removed ? "L'administrateur vous a retiré du test."  // 2.80
                          : reason == EndReason::Rules   ? "Ce salon joue avec une autre version des règles de coopération : mettez le jeu à jour pour jouer ensemble."
                          : reason == EndReason::Cancelled ? "L'hôte a annulé votre invitation."  // 2.121
-                                                        : "La partie est terminée.";
+                         : reason == EndReason::Settled   ? "L'équipe a continué sans vous : cette partie ne peut plus être rejointe."  // 2.144
+                         : reason == EndReason::NoResume  ? "Cette partie ne peut plus être rejointe : elle a changé depuis votre départ."
+                                                          : "La partie est terminée.";
             endCode_ = static_cast<int>(reason);
             break;
         }
@@ -337,6 +381,21 @@ void NetCoopLink::catchupDone(uint32_t tick) {
 }
 
 void NetCoopLink::result(uint32_t ticks) { post(coopnet::result(ticks)); }
+
+int NetCoopLink::holdSecondsLeft(int seat) const {
+    const uint32_t gone = (static_cast<uint32_t>(SDL_GetTicks()) - holdsAt_) / 1000u;
+    for (const HoldSeat& h : holds_)
+        if (h.seat == seat) return h.secondsLeft > gone ? static_cast<int>(h.secondsLeft - gone) : 0;
+    return -1;
+}
+
+void NetCoopLink::settle(int seat) {
+    if (resumeSupported_ && connected_ && seat >= 0 && seat < kMaxPlayers && seat != seat_) post(coopnet::settle(static_cast<uint8_t>(seat)));
+}
+
+void NetCoopLink::relaunch() {
+    if (relaunchSupported_ && connected_ && seat_ == 0) post(coopnet::testRelaunch());
+}
 
 void NetCoopLink::askAgain(bool on) {
     if (againSupported() && connected_ && go_ && endReason_.empty()) post(coopnet::again(on));
@@ -377,9 +436,10 @@ void NetCoopLink::sendInputs() {
 
 bool NetCoopLink::frameFor(uint32_t tick, std::vector<InputFrame>& out) {
     std::lock_guard<std::mutex> lock(framesMutex_);
-    if (!go_ || tick >= ticks_) return false;
+    if (!go_ || tick >= ticks_ || tick < base_) return false;
     const size_t n = go_->players;
-    out.assign(frames_.begin() + static_cast<std::ptrdiff_t>(tick * n), frames_.begin() + static_cast<std::ptrdiff_t>((tick + 1) * n));
+    const size_t at = static_cast<size_t>(tick - base_);  // 2.144: a resumed link's frames start at base_
+    out.assign(frames_.begin() + static_cast<std::ptrdiff_t>(at * n), frames_.begin() + static_cast<std::ptrdiff_t>((at + 1) * n));
     return true;
 }
 

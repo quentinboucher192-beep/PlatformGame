@@ -791,9 +791,14 @@ tournent à chaque compilation (serveur : vitest dans Miniflare, avec le vrai Wo
   (`NetCoopLink::connectionLost`, distinct d'un refus du relais) déclenche des essais tout de suite, puis 1, 2, 4 et 8 s
   après, puis toutes les 8 s, pendant les 60 s où le relais garde la place. Le monde reste affiché, figé, sous la carte
   « LIAISON PERDUE » (message mesuré, compte à rebours, « Retour à la carte de la branche » au clavier, à la manette et à
-  la souris) ; chaque essai est un retour (nouveau monde, historique rejoué hors du fil principal, « Liaison rétablie :
-  rattrapage de la partie (n %) ») ; après 60 s : « La liaison avec le relais n'a pas pu être rétablie en 60 s : votre
-  place a été libérée… ». Un refus du relais (place reprise, instance pleine) est dit tel quel.
+  la souris) ; chaque essai est un retour ; après 60 s : « La liaison avec le relais n'a pas pu être rétablie en 60 s :
+  votre place a été libérée… ». Un refus du relais (place reprise, instance pleine) est dit tel quel. **2.144 (retour
+  avec le monde gardé)** : le monde figé est **gardé** ; le jeu demande au relais **les seules trames depuis son pas**
+  (`coopnet::helloResume` : ce pas, le pas de sa prochaine entrée et la tentative du GO, seulement à un relais qui
+  annonce `kFeatureResume`), le relais vérifie (sa place, absente ; la même tentative ; un pas dans son histoire) et
+  répond `RESUME` puis les trames depuis ce pas, jouées hors du fil principal, puis `CATCHUP_DONE`/`REJOIN` comme
+  ci-dessous : **jamais l'historique depuis le pas 0**. Un relais plus ancien : le retour d'avant (nouveau monde,
+  historique rejoué).
 * **Retour sans attente ni rembobinage** (2.142, `raid::catchup` dans `game/raid/Reconnect.h`,
   `NetCoopLink::historyComplete`, `NetCoopLink::draining`) : signalé par un administrateur — un joueur invité dans son test perd sa liaison,
   revient, et **tout le monde se fige** pendant que sa partie est **rejouée en accéléré** sur son écran. Cause : le
@@ -2506,11 +2511,21 @@ ouvre une fenêtre en deux colonnes, au clavier, à la manette et à la souris :
   présence masquée n'est pas proposée), cherchés par leur nom, défilés, page après page ; jamais soi-même, jamais un
   joueur bloqué dans un sens ou dans l'autre, jamais un joueur déjà invité ; « ADMIN » ou « JOUEUR » à côté du nom ;
 * à gauche, **les joueurs invités** : leur nom, leur rôle, leur **groupe** (le raid complet : un groupe ou un renfort ;
-  par défaut celui de l'administrateur), leur case **« Invincible »**, l'**état de l'invitation** (« invité au
-  lancement », « en attente · 2:31 », « acceptée · en jeu », « acceptée · absent », « refusée », « expirée »,
-  « annulée ») et son action (retirer, annuler, retirer du test, réinviter).
+  par défaut celui de l'administrateur), leur case **« Invincible »**, l'**état de l'invitation** (« en attente ·
+  29:31 », « reçue par son jeu · … », « acceptée · en chargement », « acceptée · prêt », « acceptée · hors ligne »,
+  « acceptée · en jeu », « acceptée · absent », « attend le prochain lancement », « refusée », « expirée »,
+  « annulée ») et son action (annuler, retirer du test, réinviter, **« Relancer avec <nom> »**).
 
-Choisis dans les réglages, les joueurs sont invités **au lancement** : le test passe alors par le serveur. Un joueur
+**Le salon du test (2.144)** : la **première invitation** choisie dans les réglages **ouvre le test sur le serveur**
+(`POST /admin/raid-tests`, avec les réglages affichés) et **part tout de suite** — l'invité la reçoit en quelques
+secondes (le pouls de la 0305), sans attendre « Lancer ». Le test attend alors dans son **salon** : chaque changement
+des réglages le suit (`POST /admin/raid-tests/{id}/config`, une seconde après le dernier ; refusé si ses invités n'y
+tiennent plus), les états se relisent toutes les 3 s, et le bouton dit **« Lancer le test · 2/3 prêts »** (les invités
+acceptés, et ceux dont le jeu a construit le test et chargé ses images). L'administrateur peut lancer sans attendre
+tout le monde : un invité encore en chargement fait seulement attendre le premier pas. Quitter les réglages sans lancer
+**termine le salon** (`POST …/end`, ses invitations annulées) ; un salon sans signe de vie de ses réglages pendant
+**3 minutes** se termine aussi (le jeu fermé), et au plus tard **30 minutes** après son ouverture. Une invitation du
+salon vaut jusqu'au lancement (30 minutes au plus) ; celles encore sans réponse au lancement gardent 3 minutes. Un joueur
 invité **remplace un joueur simulé de son groupe, jamais un de plus** : un groupe de N places (« Joueurs simulés (sans
 vous) » + 1 pour une zone, « Joueurs par groupe (vous compris) » pour le raid complet) reçoit au plus N − 1 joueurs
 invités, et un test 7 au plus (les places du relais, celle de l'administrateur à part). Il faut donc au moins un joueur
@@ -2523,8 +2538,28 @@ suite, même en pleine partie** (0305, ci-dessous). En haut de NOTIFICATIONS, **
 d'Asterion : répondre »** — ou **« … à un test de L'Horloger : répondre »** : chaque texte nomme **le raid du test**,
 en français comme en anglais — (et la notification, « Répondre à l'invitation ») ouvre la fenêtre qui dit qui invite,
 quel test (le raid, la branche et la zone, ou les groupes du raid complet et le sien), s'il sera invincible et le temps
-qui reste : **« Accepter et rejoindre »** ou **« Refuser »**. Une invitation dure **3 minutes**, ou jusqu'à la fin du
-test ; l'administrateur voit chaque réponse.
+qui reste : **« Accepter et rejoindre »** ou **« Refuser »**. Une invitation du salon vaut jusqu'au lancement ; une
+invitation envoyée après dure **3 minutes**, ou jusqu'à la fin du test ; l'administrateur voit chaque réponse. Accepter
+vérifie l'empreinte (ci-dessous) avant tout.
+
+**La salle d'attente du test (2.144)** : l'invité qui accepte avant le lancement entre dans **« Salle d'attente du
+test »** : le raid et le type de test, l'administrateur (connecté ou pas encore), sa propre place (son groupe), et la
+liste des invités avec leur groupe et leur état (`GET /raid-tests/{id}/lobby`, toutes les 3 s : les noms seulement,
+jamais l'identifiant d'un autre joueur). Pendant l'attente, son jeu **construit le test** à partir des réglages et
+**charge ses images** (`prefetchRuntime`), puis dit **« prêt »** au relais ; si l'administrateur change les réglages,
+le test est reconstruit (leur révision, `config_rev`, que le **GO** du relais redit : `raid_test:<rev>` — un jeu qui
+aurait construit d'anciens réglages le voit et reconstruit avant le premier pas). **« Quitter »** le dit au serveur
+(`POST /raid-tests/{id}/leave` : l'invitation passe à « refusée », sa place se libère). Au lancement, **tous commencent
+avec l'administrateur au pas 0** : aucun rattrapage. Dans la pause du test, l'invité a **« Joueurs du test »** : la même
+liste, en lecture seule.
+
+**Accepter après le lancement (2.144)** : l'invité n'entre plus dans une partie en cours en rejouant son histoire. Sa
+salle d'attente dit **« Partie en cours : vous entrerez au prochain lancement de l'administrateur »** ; l'administrateur
+en est prévenu (une note, et son état « attend le prochain lancement » dans la fenêtre des invités de la pause) et y
+trouve un vrai bouton **« Relancer avec <nom> »** (clavier, manette, souris) : le relais (`TEST_RELAUNCH`, seule la
+place 0 de l'administrateur le peut) assoit chaque joueur en attente à la place d'un joueur simulé de son groupe et
+**repart du pas 0 pour tous les ordinateurs, avec les mêmes réglages** (un nouveau GO ; chaque jeu reconstruit son
+monde, sa liaison gardée). Aucun état de partie ne voyage.
 
 Le raid d'un test (`raidOfTest` côté serveur, `raids::horlogerTest` côté jeu) : le champ `raid` de l'invitation s'il
 est là ; sinon le raid choisi dans les réglages d'un raid complet simulé ; sinon la branche de la zone (une branche
@@ -2563,11 +2598,13 @@ joue avec une autre version du jeu ou de ses règles : mettez le jeu à jour… 
 
 ### Un test relayé (`server/src/raidTests.ts`, `game/raid/RaidTestRelay`)
 
-Au lancement avec des invités, le jeu de l'administrateur ouvre le test sur le serveur (`POST /admin/raid-tests` :
-ses réglages vérifiés champ par champ et récrits, son empreinte), se connecte à **son relais** — un `CoopRoom` marqué
-comme test, l'administrateur sur la place 0 — et le démarre, puis les invitations partent. Un invité qui accepte reçoit
-les réglages, **construit le même test** (`raid::buildZoneTest`, `raid::buildRaidSimulation`), se connecte, **rattrape**
-les pas déjà joués (hors de l'affichage, avec une barre) puis prend sa place au pas que le relais choisit (REJOIN).
+Le test existe sur le serveur dès sa première invitation (son salon, ci-dessus ; ses réglages vérifiés champ par champ
+et récrits, son empreinte). À **« Lancer »**, le jeu de l'administrateur envoie d'abord ses réglages s'ils diffèrent de
+ceux du serveur, appelle `POST /admin/raid-tests/{id}/launch` (l'empreinte vérifiée : `RAID_TEST_CHANGED` sinon), se
+connecte à **son relais** — un `CoopRoom` marqué comme test, l'administrateur sur la place 0 — et le démarre : chaque
+jeu du salon reçoit le GO et les pas **depuis le pas 0**. Un invité **construit le même test** (`raid::buildZoneTest`,
+`raid::buildRaidSimulation`) à partir des réglages ; il ne rattrape jamais l'histoire d'un test en cours (2.144 : il
+attend le prochain lancement).
 
 * **Les joueurs simulés sont calculés par chaque ordinateur**, de la même façon (ils sont déterministes) : le relais ne
   transporte que les entrées des vrais joueurs (8 places au plus). L'administrateur ne fait donc pas attendre les
@@ -2582,7 +2619,7 @@ les pas déjà joués (hors de l'affichage, avec une barre) puis prend sa place 
   (`RaidRun::setInvincibleSeats`, `GameWorld::setInvincibleSeats` : la règle d'« Invincible » de l'administrateur, pour
   chaque place cochée) changent à ce pas.
 * **Absent ou parti** (2.142) : un invité absent (liaison coupée, entrées « en attente », puis le temps de son
-  rattrapage) garde sa place : **son personnage l'attend, caché, là où il était** (la veille d'un vrai raid :
+  retour) garde sa place : **son personnage l'attend, caché, là où il était** (la veille d'un vrai raid :
   intouchable, ignoré de tous ; `TestSession::awaySeats`), son joueur simulé ne le joue pas, et revenu dans les 60 s il
   **réapparaît à cette même place** (`GameWorld::setReturnInPlace`, réservé aux tests : un vrai raid le ramène près de
   l'allié le plus proche). Tout passe par les trames du relais (veille, puis entrées), donc au même pas sur chaque
@@ -2622,6 +2659,10 @@ une instance, et **tout rapport qui nomme un test est refusé** (`RAID_TEST_REPO
 | `DELETE …/invitations/{joueur}` | son administrateur | annule, retire du test |
 | `POST /admin/raid-tests/{id}/seat` | son administrateur | sa propre place dans le raid complet |
 | `POST /admin/raid-tests/{id}/end` | son administrateur | termine le test |
+| `POST /admin/raid-tests/{id}/config` | son administrateur | 2.144 : les réglages du salon (refusé une fois lancé) ; `config_rev` + 1 |
+| `POST /admin/raid-tests/{id}/launch` | son administrateur | 2.144 : lance le salon (même empreinte) |
+| `GET /raid-tests/{id}/lobby` | un invité qui a accepté | 2.144 : le salon (noms, groupes, états), lecture limitée |
+| `POST /raid-tests/{id}/leave` | l'invité | 2.144 : « Quitter » le salon ou l'attente du prochain lancement |
 | `GET /raid-tests/invitations` | joueur | ses invitations à répondre (aussi dans `GET /social/unread`) ; marque `seen_at` |
 | `GET /invitations/pulse` | joueur | l'heure de sa dernière invitation reçue (0305) ; limité en mémoire, sans écriture |
 | `POST /raid-tests/{id}/accept`, `…/decline` | l'invité | répond (accepter : la même empreinte) |
@@ -2629,13 +2670,14 @@ une instance, et **tout rapport qui nomme un test est refusé** (`RAID_TEST_REPO
 
 ### Limites
 
-* Une liaison perdue en cours de test n'est pas reprise automatiquement. L'invité revient par NOTIFICATIONS (« Revenir
-  dans le test d'Asterion (ou de L'Horloger) que vous avez accepté », tant que le test dure) : il rattrape la partie et retrouve sa place s'il
-  revient dans les 60 s, sinon une place d'un joueur simulé de son groupe. Depuis la 2.142, ce retour ne fige plus
-  personne et n'est plus rejoué à l'écran (§15, « Retour sans attente ni rembobinage ») : les autres continuent, il
-  rattrape derrière sa barre puis reprend son personnage là où il l'avait laissé. L'administrateur qui perd la sienne plus de
-  60 s termine le test pour tous ; il le relance.
-* Rejoindre tard un long raid complet demande de rejouer tous ses pas (la barre du rattrapage le dit).
+* **Retour avec le monde gardé (2.144)** : une liaison perdue en cours de test (ou de raid, §15) **garde le monde figé
+  sous « Liaison perdue »** et se reconnecte d'elle-même pendant les 60 s où le relais garde la place. Le jeu demande au
+  relais **les seules trames depuis le pas de son monde** (`HELLO` étendu : ce pas, le pas de sa prochaine entrée, la
+  tentative ; un relais qui l'annonce par `kFeatureResume`), les joue hors du fil principal (comme le rattrapage de la
+  2.142) puis reprend sa place (REJOIN). Le relais vérifie tout : la place doit être celle de ce joueur, absente, la
+  tentative la même, les pas dans l'histoire (sinon `END` : « Cette partie ne peut plus être rejointe… »). **Jamais
+  depuis le pas 0** ; le monde gardé perdu (60 s passées, test relancé), le jeu dit clairement que le test ne peut plus
+  être rejoint. L'administrateur qui perd la sienne plus de 60 s termine le test pour tous ; il le relance.
 
 ### Tests
 
@@ -2649,7 +2691,13 @@ une instance, et **tout rapport qui nomme un test est refusé** (`RAID_TEST_REPO
   part 2 s puis revient, « Invincible » coché en cours) et le raid complet (un invité dans un autre groupe,
   l'administrateur qui change de groupe puis regarde) ; la place de l'invité est bien la sienne.
 * `tests/test_raid_test_guests.cpp` : la fenêtre des invités mesurée en 1280 × 720 et 1920 × 1080, en français et en
-  anglais (chaque partie dans la fenêtre, rien ne se chevauche, chaque libellé de bouton ou de case à sa taille).
+  anglais (chaque partie dans la fenêtre, rien ne se chevauche, chaque libellé de bouton ou de case à sa taille), avec
+  les états du salon et « Relancer avec <nom> » (2.144).
+* 2.144 : `server/test/raidTestLobby.test.ts` (les invitations du salon et leur durée, la vue d'un invité sans
+  identifiant d'un autre, « prêt », les réglages changés seulement par l'administrateur et leur révision redite par le
+  GO, le lancement : GO et pas depuis 0 pour le salon ; accepter après le lancement : attente, « Relancer avec »,
+  tous au pas 0 ; le retour d'un invité depuis son pas gardé, une mauvaise tentative refusée) ;
+  `server/test/raidTests.test.ts` (le relais d'un test passe par le salon).
 * 0305 : `server/test/invitationPulse.test.ts` (le pouls marqué à chaque invitation, même notifications coupées ;
   `seen_at` ; le raid nommé ; la limite) ; `tests/test_invitations.cpp` (le pouls côté jeu, un serveur ancien, le nom du
   raid, le bandeau placé hors des zones à éviter et mesuré en français et en anglais, la fenêtre INVITATIONS REÇUES
@@ -2661,7 +2709,10 @@ une instance, et **tout rapport qui nomme un test est refusé** (`RAID_TEST_REPO
 Aucune règle d'une partie ne change : `kSimulationVersion`, `kRankingGeneration`, `TITAN_REVISION` et les empreintes de
 référence restent les mêmes (« Invincible » existait pour la place de l'administrateur ; la même règle vaut pour chaque
 place cochée d'un test). Le protocole du relais garde sa version : TEST_SEATS n'est envoyé que par le relais d'un test,
-où seul un jeu 2.80 se connecte.
+où seul un jeu 2.80 se connecte. 2.144 : les ajouts sont annoncés par des bits de `WELCOME` (`kFeatureResume`,
+`kFeatureRelaunch`) ; un jeu ne les envoie (`HELLO` étendu, `CAPS`, `TEST_RELAUNCH`) qu'à un relais qui les annonce, et
+un relais plus ancien ne les annonce pas : chacun garde le comportement d'avant (migration **0312** : `started_at`,
+`active_at`, `config_rev`).
 
 ## 31. « Après Asterion » : le film du monde d'après, regardé ensemble (2.81)
 

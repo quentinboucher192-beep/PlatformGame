@@ -71,6 +71,29 @@ TEST_CASE("raid test guests (2.80): the invited players' window measured — 128
         }
         guests[2].connected = false;
         {
+            // 2.144: the lobby's states (its game connected, the test built: « prêt »; offline), and a player accepted after
+            // the launch: « Relancer avec <nom> », their long name shortened on the button (whole on the row).
+            RaidTestGuests::Guest x;
+            x.name = "Capitaine_Nebuleuse";
+            x.status = "accepted";
+            x.lobby = true;
+            x.ready = true;
+            guests.push_back(x);
+            CHECK(RaidTestGuests::stateText(x, 1000) == "acceptée · prêt");
+            x.ready = false;
+            guests.push_back(x);
+            CHECK(RaidTestGuests::stateText(x, 1000) == "acceptée · en chargement");
+            x.lobby = false;
+            guests.push_back(x);
+            CHECK(RaidTestGuests::stateText(x, 1000) == "acceptée · hors ligne");
+            x.waiting = true;
+            guests.push_back(x);
+            CHECK(RaidTestGuests::stateText(x, 1000) == "attend le prochain lancement");
+            CHECK(RaidTestGuests::actionText(x) == "Relancer avec Capitaine_N…");
+            x.name = "Lea";
+            CHECK(RaidTestGuests::actionText(x) == "Relancer avec Lea");
+        }
+        {
             // 0305: a pending invitation its player's game has read (the server's seen_at): said so, with its time left.
             RaidTestGuests::Guest x;
             x.name = "Capitaine_Nebuleuse";

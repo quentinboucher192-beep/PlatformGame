@@ -305,7 +305,7 @@ TEST_CASE("invitations (0305): the banner measured — its title, text and hint 
         n.kind = OnlineService::Notification::Kind::Friend;
         n.invitation = true;
         n.title = "Invitation à un test de L'Horloger";
-        n.text = "Capitaine_Nebuleuse vous invite (raid complet simulé) : répondez sous 3 minutes dans COOPÉRATION (Invitations reçues) ou "
+        n.text = "Capitaine_Nebuleuse vous invite (raid complet simulé) : répondez dans COOPÉRATION (Invitations reçues) ou "
                  "NOTIFICATIONS.";
         for (const Language lang : {Language::French, Language::English}) {
             i18n::setLanguage(lang);

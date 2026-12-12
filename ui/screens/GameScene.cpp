@@ -73,6 +73,7 @@ GameScene::~GameScene() {
 }
 
 void GameScene::onEnter() {
+    g_.keptGame.reset();  // 2.144: another game starts: the coop game kept for its rejoin window is freed (memory)
     PERF_SCOPE("Chargement du niveau");
     // 2.132: what the reports tell of this run (DiagState.h).
     diag::setContext("mode", opt_.tutorial         ? "tutorial"

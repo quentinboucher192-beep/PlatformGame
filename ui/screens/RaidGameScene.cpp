@@ -166,6 +166,7 @@ public:
     RaidGameScene(GameServices& g, RaidTestSetup t) : g_(g), test_(true), testSetup_(std::move(t)) {
         entry_.clanTag = "TEST";
         entry_.group = 1;
+        lobby_ = testSetup_.lobby;  // 2.144
         if (!testSetup_.capture) invited(testSetup_.guests);  // 2.80
     }
     /// 2.77: « Simuler un raid complet » (local, every branch and the heart, never anything sent).
@@ -176,12 +177,14 @@ public:
         entry_.group = 1;
         testSetup_.capture = s.capture;
         testSetup_.invincible = s.invincible;
+        lobby_ = s.lobby;  // 2.144
         if (!s.capture) invited(s.guests);  // 2.80
     }
     /// 2.80: an invited player joins the administrator's test they accepted (its settings, the server's copy).
     RaidGameScene(GameServices& g, RaidTestJoin j) : g_(g), test_(true) {
         entry_.clanTag = "TEST";
         entry_.group = 1;
+        join_ = j;  // 2.144: built again from it (its settings changed in the lobby, the test relaunched)
         relay_.on = true;
         relay_.testId = j.testId;
         relay_.fingerprint = j.fingerprint;
@@ -211,13 +214,37 @@ public:
         simSetup_.background = 1;
     }
 
-    /// 2.80: the players chosen in the test's settings: the test goes through the server (else it stays local).
+    /// 2.80: the players chosen in the test's settings: the test goes through the server (else it stays local). 2.144: or
+    /// its lobby opened from the settings (the invitations already sent).
     void invited(const std::vector<RaidTestGuest>& guests) {
-        if (guests.empty()) return;
+        if (guests.empty() && lobby_.testId.empty()) return;
         relay_.on = true;
         relay_.admin = true;
         guests_ = std::make_unique<RaidTestGuests>(g_);
         guests_->setChosen(guests);
+    }
+
+    /// 2.144: the same test built again on this computer from step 0 — the administrator relaunched it (« Relancer avec »), or
+    /// its settings changed in its lobby — its link to the relay (and the administrator's window of invited players) carried
+    /// over: nothing of the last world stays, nothing is sent again.
+    std::unique_ptr<RaidGameScene> rebuilt(std::optional<RaidTestJoin> join = std::nullopt) {
+        std::unique_ptr<RaidGameScene> next;
+        if (!relay_.admin) next = std::make_unique<RaidGameScene>(g_, join ? *join : join_);
+        else if (simMode_) next = std::make_unique<RaidGameScene>(g_, simSetup_);
+        else next = std::make_unique<RaidGameScene>(g_, testSetup_);
+        next->relay_.on = true;
+        next->relay_.admin = relay_.admin;
+        next->relay_.testId = relay_.testId;
+        next->relay_.carried = true;
+        next->relay_.startSent = true;
+        next->relay_.readySent = false;
+        next->lobby_ = RaidTestLobby{};
+        stopWorker_ = true;
+        if (worker_.joinable()) worker_.join();
+        next->link_ = std::move(link_);
+        if (guests_) next->guests_ = std::move(guests_);
+        handedOver_ = true;
+        return next;
     }
 
     ~RaidGameScene() override {
@@ -259,6 +286,7 @@ public:
     }
 
     void onEnter() override {
+        g_.keptGame.reset();  // 2.144: another game starts: the coop game kept for its rejoin window is freed (memory)
         diag::setContext("mode", simMode_ ? "raid_test" : "raid");  // 2.132: for the reports (DiagState.h)
         diag::setContext("sim_step", int64_t{0});
         branch_ = raid::Branch::builtin(entry_.branch);
@@ -310,19 +338,25 @@ public:
                 else fail_ = "Connectez-vous à Cosmic Online pour combattre dans le raid.";
                 return;
             }
-            stopCatchUp();
+            // 2.144: a return with the world kept at its step (the relay said it can): only the steps since it come.
+            const bool keep = reconnect_.active() && resumeOk_ && run_ && run_ == ownRun_.get() && !catchUpFailed_;
+            stopCatchUp(keep);
+            std::optional<coopnet::ResumeAsk> ask;
+            if (keep && run_) ask = coopnet::ResumeAsk{tick_, sentUpTo_ == UINT32_MAX ? tick_ : sentUpTo_ + 1, goAttempt_};
             if (link_) link_->close();
             // 2.75: a spectator's socket only watches (?watch=1: never a seat; the server decides anyway).
             const bool watch = entry_.spectator || watchSeat_ >= 0;
             link_ = std::make_unique<NetCoopLink>(makeWebSocketTransport(url + "/api/v1/raids/instances/" + entry_.instanceId + "/socket" + (watch ? "?watch=1" : ""), token),
                                                   g_.online.username(), 255, g_.online.playerId());
+            if (ask && !watch) link_->setResume(*ask);
             link_->start();
             fresh_ = reconnect_.active();
         });
     }
 
-    /// 2.74: stops a catch-up under way (its thread reads the link and the world).
-    void stopCatchUp() {
+    /// 2.74: stops a catch-up under way (its thread reads the link and the world). 2.144: `keep`, a reconnection with the
+    /// world kept: a catch-up stopped leaves it at its step (every step before it played), to go on from there.
+    void stopCatchUp(bool keep = false) {
         if (worker_.joinable()) {
             stopWorker_ = true;
             worker_.join();
@@ -330,7 +364,9 @@ public:
         stopWorker_ = false;
         workerDone_ = false;
         rejoinDue_ = false;  // 2.142: a new link says its own return
-        if (catching_) {
+        if (catching_ && keep) {
+            catching_ = false;  // the world stays quiet at its step: the return's catch-up goes on from it
+        } else if (catching_) {
             // An unfinished catch-up: its world was never shown; the next GO makes a new one.
             catching_ = false;
             run_ = nullptr;
@@ -408,8 +444,29 @@ public:
             fail_ = "Ce raid se joue avec une autre version de la branche : mettez le jeu à jour.";
             return;
         }
+        if (reconnect_.active() && run_ && run_ == ownRun_.get() && link_->resumed()) {
+            // 2.144: back with the world kept at its step (frozen meanwhile): only the steps played since come, off the main
+            // thread and quiet, then its return (REJOIN); never the history from step 0.
+            reconnect_.back();
+            fresh_ = false;
+            rejoining_ = true;
+            waiting_ = 0.0f;
+            progress_ = tick_;
+            local_ = link_->seat();
+            note("RÉSEAU · Liaison rétablie : la partie reprend où vous l'aviez laissée", kGreen);
+            if (link_->joinedLate()) {
+                catching_ = true;
+                run_->setQuiet(true);
+                startWorker([this] { catchUp(); });
+            } else {
+                rejoining_ = false;
+                zoneReady();
+            }
+            return;
+        }
         if (reconnect_.active()) {
-            // 2.74: back after a lost link: a new world, the whole history replayed (never the old one).
+            // 2.74: back after a lost link: a new world, the whole history replayed (never the old one). 2.144: only when
+            // the relay cannot resume (a server before it) or no world was kept.
             reconnect_.back();
             fresh_ = false;
             rejoining_ = true;
@@ -422,6 +479,8 @@ public:
             note("RÉSEAU · Liaison rétablie : retour dans l'instance", kGreen);
         }
         local_ = link_->seat();
+        resumeOk_ = link_->resumeSupported();  // 2.144: a lost link comes back with the world kept
+        goAttempt_ = go.attempt;
         ResourceManager& res = g_.app.resources();
         WorldServices ws{res, g_.app.audio(), g_.content, &g_.app.input(), g_.settings.graphics.screenShake,
                          g_.settings.graphics.particleQuality == 0 ? 0.4f : g_.settings.graphics.particleQuality == 1 ? 0.7f : 1.0f};
@@ -642,7 +701,225 @@ public:
 
     // ------------------------------------------------------------------ 2.80: the test relayed to invited players
 
-    bool guestsOpen() const { return guests_ && guests_->isOpen(); }
+    /// The administrator's window of the invited players, or (2.144) an invited player's « Joueurs du test » (read only).
+    bool guestsOpen() const { return (guests_ && guests_->isOpen()) || playersOpen_; }
+
+    // ------------------------------------------------------------------ 2.144: the test's lobby (an invited player)
+
+    /// The test as its players see it (GET /raid-tests/{id}/lobby: the administrator, the invited players' names, groups and
+    /// states), every 3 s while this player waits in its lobby or reads « Joueurs du test » in the pause.
+    void pollTestLobby(float dt) {
+        lobbyPollIn_ -= dt;
+        if (lobbyPollIn_ > 0.0f || lobbyBusy_ || relay_.testId.empty() || handedOver_) return;
+        lobbyPollIn_ = 3.0f;
+        lobbyBusy_ = true;
+        g_.online.get("/api/v1/raid-tests/" + relay_.testId + "/lobby", OnlineService::guard(life_, [this](const ApiResult& r) {
+                          lobbyBusy_ = false;
+                          if (!r.ok || r.fromCache || handedOver_) return;
+                          lobbyView_ = r.data;
+                          if (!relay_.started) followLobby(false);
+                      }),
+                      false);
+    }
+
+    /// Its settings changed in the lobby (their revision): the test built again from them, the link carried (« prêt » again
+    /// once built). `forced`: the relay's GO named other settings than this game's.
+    void followLobby(bool forced) {
+        const Json t = lobbyView_.value("test", Json::object());
+        const Json me = lobbyView_.value("me", Json::object());
+        if (me.is_object() && me.contains("group")) {
+            join_.group = std::max(0, jget<int>(me, "group", join_.group));
+            if (!relay_.started) relay_.shown = join_.group;
+        }
+        const int rev = jget<int>(t, "config_rev", join_.rev);
+        if ((rev == join_.rev && !forced) || g_.app.topScene() != this) return;
+        if (rev == join_.rev || !t.contains("config")) {
+            fail_ = "Ce test a changé pendant votre attente : acceptez une nouvelle invitation.";
+            return;
+        }
+        RaidTestJoin j = join_;
+        j.mode = jstr(t, "mode", j.mode);
+        j.config = t.value("config", j.config);
+        j.fingerprint = jstr(t, "fingerprint", j.fingerprint);
+        j.rev = rev;
+        g_.app.replaceTop(rebuilt(j), 0.2f);
+    }
+
+    /// 2.144: GO named other settings than those built here: the lobby read now, the test built again from it.
+    void refetchLobby() {
+        relay_.refetching = true;
+        g_.online.get("/api/v1/raid-tests/" + relay_.testId + "/lobby", OnlineService::guard(life_, [this](const ApiResult& r) {
+                          if (handedOver_) return;
+                          relay_.refetching = false;
+                          if (!r.ok) {
+                              fail_ = "Ce test a changé pendant votre attente et n'a pas pu être relu : " + r.message;
+                              return;
+                          }
+                          lobbyView_ = r.data;
+                          followLobby(true);
+                      }),
+                      false);
+    }
+
+    /// 2.144, the administrator: a player who accepted after the launch waits for the next one: told once (the pause's
+    /// window of invited players relaunches the test with them).
+    void noteWaiting() {
+        std::set<std::string> now;
+        const Json lobby = link_->lobby();
+        if (lobby.is_object())
+            for (const Json& w : lobby.value("waiting", Json::array())) {
+                const std::string account = jstr(w, "account"), name = jstr(w, "name");
+                if (account.empty()) continue;
+                now.insert(account);
+                if (!waitingNoted_.count(account)) note(name + " attend le prochain lancement : « Relancer avec " + name + " » dans la pause, Joueurs invités", kGold);
+            }
+        waitingNoted_ = std::move(now);
+    }
+
+    /// The state of an invited player as the test's players read it (French).
+    static std::string rosterState(const Json& inv) {
+        const std::string st = jstr(inv, "status");
+        if (st == "pending") return "invitation envoyée";
+        if (st == "declined") return "refusée";
+        if (st == "expired") return "expirée";
+        if (st == "cancelled") return "annulée";
+        if (st != "accepted") return st;
+        if (jget<bool>(inv, "waiting", false)) return "attend le prochain lancement";
+        const Json playing = inv.value("playing", Json());
+        if (playing.is_object()) return jget<bool>(playing, "connected", false) ? "en jeu" : "hors ligne";
+        const Json lobby = inv.value("lobby", Json());
+        if (lobby.is_object() && jget<bool>(lobby, "connected", false)) return jget<bool>(lobby, "ready", false) ? "prêt" : "en chargement";
+        return "hors ligne";
+    }
+
+    std::string rosterGroup(int g) const {
+        if (!relay_.config.fullRaid) return {};
+        if (sim_ && g >= 0 && g < static_cast<int>(sim_->groups().size())) return sim_->groups()[static_cast<size_t>(g)]->name;
+        return "Groupe " + std::to_string(g + 1);
+    }
+
+    /// The invited players' list in `area` (scrolled when it is too short): each name, their group (the whole raid), their
+    /// state; read only.
+    void drawRoster(const Rect& area) {
+        UIContext& ui = g_.ui;
+        const Json list = lobbyView_.value("invitations", Json::array());
+        if (!list.is_array() || list.empty()) {
+            const auto lines = wrap(ui, lobbyView_.is_object() ? "Personne d'autre n'est invité pour l'instant." : "Chargement de la liste…", FontFace::Body, 15,
+                                    area.w, 2);
+            drawLines(ui, lines, {area.x, area.y + ui.s(4)}, 15, ui.s(21), kDim);
+            return;
+        }
+        const float rowH = ui.s(38), gap = ui.s(6);
+        ui.beginScroll("roster", area, static_cast<float>(list.size()) * (rowH + gap));
+        float y = area.y - ui.scrollOffset();
+        for (const Json& inv : list) {
+            const Rect row{area.x, y, area.w - ui.s(14), rowH};
+            y += rowH + gap;
+            if (row.bottom() < area.y || row.y > area.bottom()) continue;
+            ui.r().fillRoundedRect(row, ui.s(8), Color{22, 28, 60, 255});
+            const float pad = ui.s(10), in = row.w - pad * 2;
+            const std::string state = rosterState(inv);
+            const std::string group = rosterGroup(jget<int>(inv, "group", 0));
+            const float stateW = std::min(in * 0.38f, textW(ui, state, 13, FontFace::Bold) + ui.s(22));
+            const Rect pill{row.right() - pad - stateW, row.y + ui.s(5), stateW, rowH - ui.s(10)};
+            const float groupW = group.empty() ? 0.0f : std::min(in * 0.25f, textW(ui, group, 14) + ui.s(12));
+            const Rect gr{pill.x - ui.s(8) - groupW, row.y, groupW, rowH};
+            const Rect name{row.x + pad, row.y, std::max(0.0f, (group.empty() ? pill.x : gr.x) - ui.s(8) - row.x - pad), rowH};
+            {
+                i18n::Verbatim words;  // the player's own name
+                fit(ui, jstr(inv.value("player", Json::object()), "username"), {name.x, name.center().y}, 15, name.w, kText, FontFace::Bold, Align::Left, true);
+            }
+            if (!group.empty()) fit(ui, group, {gr.x, gr.center().y}, 14, gr.w, kDim);
+            const bool good = state == "prêt" || state == "en jeu";
+            ui.r().fillRoundedRect(pill, ui.s(8), good ? Color{30, 92, 64, 255} : Color{70, 60, 30, 255});
+            fit(ui, state, pill.center(), 13, pill.w - ui.s(14), good ? kGreen : kGold, FontFace::Bold, Align::Center);
+        }
+        ui.endScroll();
+    }
+
+    /// 2.144 (docs/RAIDS.md « Tester avec des joueurs invités »): « Salle d'attente du test »: an invited player who accepted
+    /// waits here for the administrator's « Lancer » (their game builds the test meanwhile and says « prêt »), or, the test
+    /// launched before they came, for its next launch (« Partie en cours »). Every line measured into the box.
+    void drawTestLobby() {
+        UIContext& ui = g_.ui;
+        const float W = ui.screenW(), H = ui.screenH();
+        const Rect box{W * 0.5f - std::min(ui.s(760), W - ui.s(32)) * 0.5f, H * 0.5f - std::min(ui.s(620), H - ui.s(32)) * 0.5f, std::min(ui.s(760), W - ui.s(32)),
+                       std::min(ui.s(620), H - ui.s(32))};
+        ui.panel(box, true, 16);
+        const float pad = ui.s(28), x = box.x + pad, w = box.w - pad * 2;
+        float y = box.y + ui.s(22);
+        fit(ui, "SALLE D'ATTENTE DU TEST", {x, y + ui.s(18)}, 26, w, kGold, FontFace::Title);
+        y += ui.s(46);
+        const Json t = lobbyView_.value("test", Json::object());
+        const bool horloger = jstr(t, "raid") == "horloger" || (branch_ && branch_->horloger()) || relay_.config.raid == "horloger";
+        const std::string kind = std::string(horloger ? "L'Horloger" : "Asterion") + " · " + (relay_.config.fullRaid ? "raid complet simulé" : "une zone");
+        fit(ui, kind, {x, y + ui.s(11)}, 18, w, kText, FontFace::Bold);
+        y += ui.s(28);
+        const Json admin = t.value("admin", Json::object());
+        const std::string adminName = jstr(admin, "username", relay_.adminName);
+        const std::string who = adminName.empty() ? std::string("Administrateur du test")
+                                                  : "Administrateur : " + adminName + (jget<bool>(admin, "connected", false) ? " · connecté" : " · pas encore dans le test");
+        fit(ui, who, {x, y + ui.s(10)}, 15, w, kDim);
+        y += ui.s(24);
+        const std::string group = rosterGroup(join_.group);
+        fit(ui, group.empty() ? std::string("Votre place : dans la zone, à la place d'un joueur simulé") : "Votre place : " + group + ", à la place d'un joueur simulé",
+            {x, y + ui.s(10)}, 15, w, kDim);
+        y += ui.s(30);
+        std::string line;
+        Color c = kText;
+        if (!fail_.empty()) {
+            line = fail_;
+            c = kDanger;
+        } else if (link_ && link_->waitingLaunch()) {
+            line = "Partie en cours : vous entrerez au prochain lancement de l'administrateur, qui est prévenu (jamais en rattrapant la partie).";
+            c = kGold;
+        } else if (connecting_ || !link_ || link_->connecting()) {
+            line = "Connexion au test…";
+        } else if (relay_.readySent) {
+            line = "Prêt : le test commence pour tous, au même instant, dès que l'administrateur le lance.";
+            c = kGreen;
+        } else {
+            line = "Préparation du test sur cet ordinateur (le monde et ses images)…";
+        }
+        const auto lines = wrap(ui, line, FontFace::Bold, 16, w, 3);
+        y += drawLines(ui, lines, {x, y}, 16, ui.s(23), c, FontFace::Bold) + ui.s(12);
+        fit(ui, "JOUEURS INVITÉS", {x, y + ui.s(10)}, 15, w, kText, FontFace::Bold);
+        y += ui.s(28);
+        const float bh = ui.s(50), by = box.bottom() - ui.s(22) - bh;
+        drawRoster({x, y, w, std::max(0.0f, by - ui.s(14) - y)});
+        const std::string quit = "Quitter";
+        const float bw = std::min(w, std::max(ui.s(240), textW(ui, quit, 20, FontFace::Bold) + ui.s(60)));
+        UIContext::ButtonStyle bs;
+        bs.fontSize = ui.fitFont(quit, FontFace::Bold, 20, bw - ui.s(24), 0.6f);
+        if (ui.button("lobby/quit", {box.center().x - bw * 0.5f, by, bw, bh}, quit, bs) || ui.backPressed()) leave();
+    }
+
+    /// 2.144: « Joueurs du test » (an invited player's pause): the same list, read only, over the test (which goes on).
+    void drawPlayersWindow() {
+        UIContext& ui = g_.ui;
+        const float W = ui.screenW(), H = ui.screenH();
+        const float bw = std::min(ui.s(700), W - ui.s(32)), bhh = std::min(ui.s(520), H - ui.s(32));
+        const Rect box{(W - bw) * 0.5f, (H - bhh) * 0.5f, bw, bhh};
+        ui.r().fillRect({0, 0, W, H}, Color{2, 4, 12, 160});
+        ui.panel(box, true, 16);
+        const float pad = ui.s(26), x = box.x + pad, w = box.w - pad * 2;
+        const std::string close = "Fermer";
+        const float cw = std::min(w * 0.35f, std::max(ui.s(130), textW(ui, close, 18, FontFace::Bold) + ui.s(40)));
+        const Rect cr{box.right() - pad - cw, box.y + ui.s(16), cw, ui.s(44)};
+        fit(ui, "JOUEURS DU TEST", {x, cr.center().y}, 24, cr.x - ui.s(16) - x, kGold, FontFace::Title);
+        ui.pushId("players");
+        UIContext::ButtonStyle cs;
+        cs.small = true;
+        cs.fontSize = ui.fitFont(close, FontFace::Bold, 18, cw - ui.s(20), 0.55f);
+        const bool closeNow = ui.button("close", cr, close, cs);
+        float y = cr.bottom() + ui.s(12);
+        const std::string adminName = jstr(lobbyView_.value("test", Json::object()).value("admin", Json::object()), "username", relay_.adminName);
+        if (!adminName.empty()) fit(ui, "Administrateur : " + adminName, {x, y + ui.s(10)}, 15, w, kDim);
+        y += ui.s(30);
+        drawRoster({x, y, w, std::max(0.0f, box.bottom() - pad - y)});
+        ui.popId();
+        if (closeNow || ui.backPressed()) playersOpen_ = false;
+    }
 
     /// The administrator's window of the invited players (from the pause): the test's groups, their own group first.
     void openGuests() {
@@ -669,11 +946,16 @@ public:
                 fail_ = "Ce test se joue avec une autre version du jeu ou de ses règles : mettez le jeu à jour.";
                 return;
             }
-            connectRelay();
+            if (!relay_.carried) connectRelay();  // 2.144: a rebuilt test keeps its link
             return;
         }
         relay_.fingerprint = raid::testFingerprint();
         guests_->setShape(groupNames(), relay_.config.seatsPerGroup());
+        if (relay_.carried) return;  // 2.144: relaunched: the relay's GO is already here
+        if (!lobby_.testId.empty()) {
+            launchLobby();  // 2.144: opened from the settings, its invited players waiting in its lobby
+            return;
+        }
         g_.online.send("POST", "/api/v1/admin/raid-tests",
                        {{"mode", relay_.config.mode()}, {"config", relay_.config.toJson()}, {"fingerprint", relay_.fingerprint}},
                        OnlineService::guard(life_, [this](const ApiResult& r) {
@@ -688,19 +970,108 @@ public:
                        }));
     }
 
+    /// 2.144: the test opened from its settings: the settings this screen plays sent first when the server has others (its
+    /// lobby's games build them again), then « Lancer » (POST /launch), then its relay started at step 0 for everyone.
+    void launchLobby() {
+        relay_.testId = lobby_.testId;
+        guests_->attach(relay_.testId);  // the invited players' states at once (the pause's window)
+        auto launch = [this] {
+            g_.online.send("POST", "/api/v1/admin/raid-tests/" + relay_.testId + "/launch", {{"fingerprint", relay_.fingerprint}},
+                           OnlineService::guard(life_, [this](const ApiResult& r) {
+                               if (!r.ok) {
+                                   fail_ = "Le test n'a pas pu être lancé : " + r.message;
+                                   return;
+                               }
+                               connectRelay();
+                           }));
+        };
+        if (lobby_.mode == relay_.config.mode() && lobby_.config == relay_.config.toJson()) return launch();
+        g_.online.send("POST", "/api/v1/admin/raid-tests/" + relay_.testId + "/config",
+                       {{"mode", relay_.config.mode()}, {"config", relay_.config.toJson()}, {"fingerprint", relay_.fingerprint}},
+                       OnlineService::guard(life_, [this, launch](const ApiResult& r) {
+                           if (!r.ok) {
+                               fail_ = "Le test n'a pas pu être lancé : " + r.message;
+                               return;
+                           }
+                           launch();
+                       }));
+    }
+
+    /// The test's relay (2.144: during a reconnection, a return with the world kept at its step).
     void connectRelay() {
         connecting_ = true;
         g_.online.freshAccess([this, life = std::weak_ptr<int>(life_)](const std::string& token, const std::string& url) {
             if (life.expired()) return;
             connecting_ = false;
             if (token.empty() || url.empty()) {
+                if (reconnect_.active()) return reconnect_.failed(clock_);  // offline for now: the next attempt
                 fail_ = "Connectez-vous à Cosmic Online pour jouer un test avec des joueurs invités.";
                 return;
             }
+            std::optional<coopnet::ResumeAsk> ask;
+            if (reconnect_.active()) {
+                stopCatchUp(true);  // the world kept where it is (a catch-up under way stopped at its step)
+                if (run_ && relay_.started) ask = coopnet::ResumeAsk{tick_, sentUpTo_ == UINT32_MAX ? tick_ : sentUpTo_ + 1, goAttempt_};
+            }
+            if (link_) link_->close();
             link_ = std::make_unique<NetCoopLink>(makeWebSocketTransport(url + "/api/v1/raid-tests/" + relay_.testId + "/socket", token), g_.online.username(),
                                                   255, g_.online.playerId());
+            if (ask) link_->setResume(*ask);
             link_->start();
+            fresh_ = reconnect_.active();
         });
+    }
+
+    /// 2.144: the link died during the test (no END): connected again by itself during the 60 s the relay keeps the seat,
+    /// the world kept at its step (frozen meanwhile): only the steps since come (off the main thread), never step 0.
+    void updateRelayReconnect() {
+        if (reconnect_.expired(clock_)) {
+            reconnect_.back();
+            stopCatchUp();
+            ended_ = true;
+            endReason_ = "La liaison avec le test n'est pas revenue en 60 s : un joueur simulé a repris votre place, ce test ne peut plus être rejoint.";
+            g_.ui.setFocus("raidgame/end/map");
+            return;
+        }
+        if (fresh_ && link_) {
+            if (link_->go()) {
+                reconnect_.back();
+                fresh_ = false;
+                if (!link_->resumed()) {
+                    ended_ = true;
+                    endReason_ = "Ce test ne peut plus être rejoint : le monde gardé sur cet ordinateur n'est plus le sien.";
+                    g_.ui.setFocus("raidgame/end/map");
+                    return;
+                }
+                relay_.seat = link_->seat();
+                note("RÉSEAU · Liaison rétablie : le test reprend où vous l'aviez laissé", kGreen);
+                if (link_->joinedLate()) {
+                    // The steps played meanwhile, from the world's own step, off the main thread, quiet.
+                    rejoining_ = true;
+                    catching_ = true;
+                    setQuietAll(true);
+                    stopWorker_ = false;
+                    workerDone_ = false;
+                    progress_ = tick_;
+                    startWorker([this] { relayCatchUp(); });
+                }
+                return;
+            }
+            if (!link_->endReason().empty() && !link_->connectionLost()) {
+                // The relay refused this return (the seat freed, the test over or relaunched).
+                reconnect_.back();
+                fresh_ = false;
+                ended_ = true;
+                endReason_ = link_->endReason();
+                g_.ui.setFocus("raidgame/end/map");
+                return;
+            }
+            if (!link_->error().empty() || link_->connectionLost()) {
+                reconnect_.failed(clock_);
+                fresh_ = false;
+            }
+        }
+        if (!connecting_ && !fresh_ && reconnect_.due(clock_)) connectRelay();
     }
 
     void updateRelay(float dt) {
@@ -711,8 +1082,35 @@ public:
                 guests_->setShape(groupNames(), relay_.config.seatsPerGroup());
             }
         }
+        if (!relay_.admin && relay_.on && !relay_.started) pollTestLobby(dt);  // 2.144: the waiting room's list
+        else if (!relay_.admin && playersOpen_) pollTestLobby(dt);           // the pause's
         if (!link_) return;
         link_->update(dt);
+        // 2.144: the link died during the test (no END): back with the world kept (updateRelayReconnect).
+        if (relay_.started && !ended_ && !reconnect_.active() && link_->connectionLost() && run_ && relay_.resumeOk) {
+            reconnect_.lost(clock_);
+            g_.ui.setFocus("raidgame/reconnect/map");
+        }
+        if (reconnect_.active()) return updateRelayReconnect();
+        if (relay_.started && !ended_) {
+            // 2.144: the administrator relaunched the test (« Relancer avec »): built again from step 0, its link carried.
+            CoopRestart again;
+            if (g_.app.topScene() == this && link_->takeRestart(again)) {  // (a screen over it: once it is back on top)
+                g_.app.replaceTop(rebuilt(), 0.2f);
+                return;
+            }
+            if (relay_.admin) noteWaiting();
+            if (relay_.admin && guests_ && guests_->takeRelaunch()) {
+                if (link_->relaunchSupported()) link_->relaunch();
+                else note("Ce serveur ne relance pas un test : mettez-le à jour.", kDanger);
+            }
+        }
+        if (!relay_.admin && !relay_.started && !relay_.readySent && fail_.empty() && link_->connected() && link_->lobby().is_object() && run_ &&
+            g_.app.resources().prefetchPending() == 0) {
+            // 2.144: the test built here and its images loaded: « prêt » in the lobby (the administrator sees « 2/3 prêts »).
+            link_->setReady(true);
+            relay_.readySent = true;
+        }
         // The administrator starts the test's relay on their seat (0) as soon as it answers; nobody else may.
         if (relay_.admin && !relay_.startSent && link_->connected() && link_->seat() == 0 && !link_->go() && link_->lobby().is_object()) {
             link_->startGame(raid::kMaxInstancePlayers);
@@ -751,8 +1149,19 @@ public:
             link_->close();
             return;
         }
+        if (!relay_.admin) {
+            // 2.144: the settings this game built must be the relay's (« raid_test:<rev> »): changed meanwhile, the test is
+            // built again from them (the link carried, its steps from 0 kept).
+            const std::string want = join_.rev > 0 ? "raid_test:" + std::to_string(join_.rev) : std::string("raid_test");
+            if (go.level != want && go.level.rfind("raid_test:", 0) == 0) {
+                if (!relay_.refetching && g_.app.topScene() == this) refetchLobby();
+                return;
+            }
+        }
         relay_.started = true;
         relay_.seat = link_->seat();
+        relay_.resumeOk = link_->resumeSupported();  // 2.144: a lost link comes back with the world kept
+        goAttempt_ = go.attempt;
         tick_ = 0;
         sentUpTo_ = UINT32_MAX;
         if (!relay_.admin) watchSeat_ = 0;  // the administrator's seat watched until this player has theirs
@@ -893,7 +1302,7 @@ public:
             if (workerDone_) finishRelayCatchUp();
             return;
         }
-        if (!relay_.started || ended_ || !run_ || !link_) return;
+        if (!relay_.started || ended_ || !run_ || !link_ || reconnect_.active()) return;  // 2.144: frozen while the link comes back
         sayRejoin();  // 2.142
         int steps = raid::catchup::pace(tick_, link_->available(), link_->inputDelay(), rejoinDue_);
         // 2.78's budget of an online raid: a few steps at most in one image (at least one), never a wait.
@@ -1310,6 +1719,7 @@ public:
     }
 
     void fixedUpdate(float dt) override {
+        if (handedOver_) return;  // 2.144
         // 2.84 (display only): this computer's seat — a power picked up by another player (a bot included) is
         // celebrated on theirs only; watching without a seat, everything is shown.
         if (run_ && !catching_) run_->world().viewers = local_ >= 0 && local_ < 64 ? 1ull << local_ : ~0ull;
@@ -1475,6 +1885,7 @@ public:
     }
 
     void update(float dt) override {
+        if (handedOver_) return;  // 2.144: rebuilt (its link carried to the new screen)
         clock_ += dt;
         noteOwnFall();                    // 2.142: the pause's « Contributions » (« vaincu à … »)
         overlay_.notices.update(clock_);  // 2.75.5: each notification goes by itself
@@ -1725,6 +2136,12 @@ public:
         Renderer& r = ui.r();
         ui.pushId("raidgame");
         bannerOk_ = false;  // 0305: set again at the end of a frame of play
+        if (handedOver_) {  // 2.144: rebuilt: the new screen comes (its fade)
+            r.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{11, 10, 28, 255});
+            ui.popId();
+            ui.end();
+            return;
+        }
         if (!run_ || catching_ || (relay_.on && !relay_.started)) {  // 2.80: a relayed test before its first step
             r.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{11, 10, 28, 255});
             drawWaiting();
@@ -1805,7 +2222,8 @@ public:
             if (sim_ && simPanel_ >= 0 && !paused_) drawSimPanel();                                                       // 2.77
             if (paused_ && !ended_) drawPause();
             if (ended_) drawEnd();
-            if (guestsOpen() && !ended_) guests_->draw();  // 2.80: the invited players (over the game, which goes on)
+            if (guests_ && guests_->isOpen() && !ended_) guests_->draw();  // 2.80: the invited players (over the game, which goes on)
+            if (playersOpen_ && !ended_) drawPlayersWindow();  // 2.144: an invited player's « Joueurs du test »
             if (sim_) drawSimBanner();  // 2.77: « TEST LOCAL — rien n'est envoyé », over everything
             // 0305: where an invitation's banner may go (OnlineToasts, drawn after this scene): off what this frame drew.
             bannerOk_ = !paused_ && !ended_ && !bigMap_ && !overlay_.menu.isOpen() && !wheel_.open && simPanel_ < 0 && !guestsOpen() &&
@@ -3270,6 +3688,7 @@ public:
     /// Before the game: connecting, the instance's lobby (« Lancer »), the catch-up.
     void drawWaiting() {
         UIContext& ui = g_.ui;
+        if (relay_.on && !relay_.admin && !relay_.started && !catching_ && !simBuilt_) return drawTestLobby();  // 2.144
         const float W = ui.screenW(), H = ui.screenH();
         const Rect box{W * 0.5f - std::min(ui.s(330), W * 0.45f), H * 0.5f - ui.s(170), std::min(ui.s(660), W * 0.9f), ui.s(340)};
         ui.panel(box, true, 16);
@@ -3290,9 +3709,9 @@ public:
             line = "Le test a déjà commencé : rattrapage de la partie (" + std::to_string(std::min<uint32_t>(100, progress_ * 100 / total)) + " %)";
             sub = "Votre ordinateur rejoue chaque pas du test (les joueurs simulés compris) ; vous prenez votre place dès qu'il est à jour.";
         } else if (relay_.on) {
-            line = relay_.admin ? std::string("Test avec joueurs invités : ouverture sur le serveur…")
+            line = relay_.admin ? std::string("Test avec joueurs invités : lancement sur le serveur…")
                                 : (relay_.adminName.empty() ? std::string("Connexion au test…") : "Connexion au test de " + relay_.adminName + "…");
-            sub = relay_.admin ? "Les invitations partent dès que le test commence ; il ne compte jamais (ni record, ni contribution, ni récompense)."
+            sub = relay_.admin ? "Les joueurs invités du salon commencent avec vous, au même pas ; un test ne compte jamais (ni record, ni contribution, ni récompense)."
                                : "Un test ne compte jamais : ni record, ni contribution, ni récompense, ni progression du raid.";
         } else if (entry_.spectator && !run_ && link_ && link_->watcher() && !link_->go()) {
             // 2.75: back after the group was wiped (§42: or finished its branch), its game over: a player of the other groups.
@@ -3359,6 +3778,9 @@ public:
                 // (a simulated player takes their seat back).
                 if (relay_.admin && !relay_.testId.empty())
                     g_.online.send("POST", "/api/v1/admin/raid-tests/" + relay_.testId + "/end", Json::object(), [](const ApiResult&) {});
+                // 2.144: an invited player leaving its lobby (or waiting for its next launch): the server and the administrator know.
+                if (!relay_.admin && !relay_.started && !relay_.testId.empty())
+                    g_.online.send("POST", "/api/v1/raid-tests/" + relay_.testId + "/leave", Json::object(), [](const ApiResult&) {});
                 stopCatchUp();
                 if (link_) link_->close();
             }
@@ -5304,10 +5726,11 @@ public:
         // 0305: an invitation waiting (another test, a friend's room, a clan's raid): answered from here.
         std::string invLabel, invSub;
         const bool invitation = invitationRow(g_, invLabel, invSub) && pauseMenu_.invitation(invLabel, invSub);
-        bool raidMenu = false, guests = false;
+        bool raidMenu = false, guests = false, players = false;
         if (pauseMenu_.tab() == 0) {
             // « Groupe »: its players (their hearts, « À TERRE », their zone, how far in this one), then its two rows.
-            pauseMenu_.reserveRows(guests_ ? 2 : 1);
+            const bool roster = relay_.on && !relay_.admin;  // 2.144: an invited player's « Joueurs du test »
+            pauseMenu_.reserveRows(guests_ || roster ? 2 : 1);
             if (run_) pauseMenu_.members(pauseMembers());
             // 2.77: the groups (join, watch), the contributions, the world's events, the titan's map; §42: the menu's sections.
             raidMenu = pauseMenu_.row({"raidmenu", "Menu du raid",
@@ -5318,6 +5741,8 @@ public:
                 const std::string n = guests_->summary();
                 guests = pauseMenu_.row({"guests", n.empty() ? "Inviter des joueurs" : "Joueurs invités", n.empty() ? "Pour tester ce raid avec eux" : n,
                                          "coop", Color{190, 150, 255, 255}});
+            } else if (roster) {
+                players = pauseMenu_.row({"players", "Joueurs du test", "Les joueurs invités, leur groupe et leur état", "coop", Color{190, 150, 255, 255}});
             }
         } else if (pauseMenu_.tab() == 1) {
             // 2.142: « Contributions »: every boss of the raid (its sprite, its life), each player's numbers there, every group.
@@ -5388,6 +5813,10 @@ public:
         } else if (guests) {
             paused_ = false;
             openGuests();
+        } else if (players) {
+            paused_ = false;
+            playersOpen_ = true;  // 2.144: read only, its list read again now
+            lobbyPollIn_ = 0.0f;
         } else if (leaveNow) {
             leave();
         } else if (invitation) {
@@ -5454,7 +5883,10 @@ public:
         ui.r().fillRoundedRect(bar, ui.s(4), Color{40, 30, 50, 255});
         ui.r().fillRoundedRect({bar.x, bar.y, bar.w * std::clamp(p, 0.0f, 1.0f), bar.h}, ui.s(4), kOrange);
         ui.pushId("reconnect");
-        if (ui.button("map", {box.x + ui.s(40), box.bottom() - ui.s(74), box.w - ui.s(80), ui.s(54)}, "Retour à la carte de la branche") || ui.backPressed()) leave();
+        const std::string back = test_ ? "Quitter le test" : "Retour à la carte de la branche";
+        UIContext::ButtonStyle bs;
+        bs.fontSize = ui.fitFont(back, FontFace::Bold, 22, box.w - ui.s(110), 0.6f);
+        if (ui.button("map", {box.x + ui.s(40), box.bottom() - ui.s(74), box.w - ui.s(80), ui.s(54)}, back, bs) || ui.backPressed()) leave();
         ui.popId();
     }
 
@@ -5587,9 +6019,23 @@ public:
         raid::RelayedTestConfig config;
         int seat = -1;   // this computer's seat on the relay (the administrator: 0)
         int shown = 0;   // the whole raid: the group watched while not placed in one
+        bool carried = false;     // 2.144: rebuilt with the link of the screen before (relaunched, settings changed)
+        bool readySent = false;   // 2.144: « prêt » said in the lobby (the test built, its images loaded)
+        bool refetching = false;  // 2.144: GO named newer settings: the lobby read again
+        bool resumeOk = false;    // 2.144: the relay resumes a lost link with the world kept
         std::array<std::string, coopnet::kMaxPlayers> names;  // the real player of each relay seat (last known)
     } relay_;
     std::unique_ptr<RaidTestGuests> guests_;  // 2.80: the administrator's invited players
+    RaidTestLobby lobby_;                     // 2.144: the administrator's test opened from its settings (its lobby)
+    RaidTestJoin join_;                       // 2.144: an invited player's test (built again from it)
+    Json lobbyView_;                          // 2.144: GET /raid-tests/{id}/lobby (the waiting room, « Joueurs du test »)
+    float lobbyPollIn_ = 0.0f;
+    bool lobbyBusy_ = false;
+    bool playersOpen_ = false;                // 2.144: « Joueurs du test » open (an invited player's pause)
+    bool handedOver_ = false;                 // 2.144: rebuilt, its link carried to the new screen
+    std::set<std::string> waitingNoted_;      // 2.144: the players waiting for the next launch, told to the administrator
+    std::string goAttempt_;                   // 2.144: the attempt of the relay's GO (a return names it)
+    bool resumeOk_ = false;                   // 2.144: a raid's relay resumes a lost link with the world kept
     coopnet::TestSeats tableSeen_;            // 2.80: the places at the last step played
     uint32_t awayBits_ = 0;                   // 2.80: the relay seats whose player is away (2.142: their character waits where it was)
     std::pair<int, int> boundPlace_{0, 0};    // the whole raid: the group shown and this computer's seat in it

@@ -764,6 +764,8 @@ int main(int argc, char** argv) {
         game.ratings.poll();
         game.news.poll(game.content, game.records, COSMIC_VERSION_STRING);
         game.online.update(dt);
+        // 2.144: the coop game kept for its rejoin window is freed once the window is over (its relay went on without it).
+        if (game.keptGame && SDL_GetTicks() >= game.keptGameUntil) game.keptGame.reset();
         // 2.132: the state of Cosmic Online for the reports, once a second (DiagState.h; no account name, no address).
         if (static uint64_t onlineAt = 0; SDL_GetTicksNS() - onlineAt >= 1'000'000'000ull) {
             onlineAt = SDL_GetTicksNS();

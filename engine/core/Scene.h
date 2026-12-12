@@ -1,5 +1,7 @@
 #pragma once
 
+#include <memory>
+
 #include <SDL3/SDL.h>
 
 #include <vector>
@@ -18,6 +20,9 @@ public:
 
     virtual void onEnter() {}
     virtual void onExit() {}
+    /// 2.144: the scene leaves the stack for good (after onExit); `self` owns it. A scene may move itself elsewhere
+    /// (a coop game kept for its rejoin window, docs/COOP.md « Partie suspendue »): left as is, it is destroyed.
+    virtual void onDiscard(std::unique_ptr<Scene>& /*self*/) {}
     /// Called when the scene above this one was removed.
     virtual void onResume() {}
     virtual void handleEvent(const SDL_Event& /*e*/) {}

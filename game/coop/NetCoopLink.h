@@ -27,6 +27,9 @@ public:
     NetCoopLink(std::unique_ptr<CoopTransport> transport, std::string name, uint8_t wantedSeat = 255, std::string account = {});
     ~NetCoopLink() override;
 
+    /// 2.144: this game kept its world (a lost link, « Quitter » in a team's game): it asks for the steps from `ask.from`
+    /// only (never the whole history). Before start(); sent only to a relay that said kFeatureResume on the last link.
+    void setResume(const coopnet::ResumeAsk& ask) { resumeAsk_ = ask; }
     void start();
     void close();
     /// Something that must live as long as the connection (the relay of this PC, LanHost).
@@ -56,6 +59,24 @@ public:
     const std::optional<coopnet::GoInfo>& go() const { return go_; }
     /// This game joined a game already started: it plays the steps given so far again first.
     bool joinedLate() const override { return joinedLate_; }
+    /// 2.144: the relay keeps the steps for a game that kept its world (RESUME from a step), holds a team's game while a
+    /// seat is away and settles it (kFeatureResume); a test's relay relaunches it (kFeatureRelaunch).
+    bool resumeSupported() const { return resumeSupported_; }
+    bool relaunchSupported() const { return relaunchSupported_; }
+    /// 2.144: the relay answered this link's resume: its frames start at resumedFrom() (the kept world's step), never 0.
+    bool resumed() const { return resumed_; }
+    uint32_t resumedFrom() const { return base_; }
+    /// 2.144: a test's invited player come after its start: no seat, no history, the next launch waited for.
+    bool waitingLaunch() const { return waitingLaunch_; }
+    /// 2.144 (HOLD): the seats the team's steps wait for, and when it was said (SDL ms): their countdown goes on here.
+    const std::vector<coopnet::HoldSeat>& holds() const { return holds_; }
+    uint32_t holdsAt() const { return holdsAt_; }
+    /// The seconds left before the relay settles `seat` (-1: not held).
+    int holdSecondsLeft(int seat) const;
+    /// 2.144: « Continuer sans lui »: the held seat settled by the relay at once (the same step on every computer).
+    void settle(int seat);
+    /// 2.144: a test's administrator relaunches it from step 0 (the waiting players seated).
+    void relaunch();
 
     // --------------------------------------------------------------- game
     void pushLocal(uint32_t tick, const std::vector<std::pair<int, InputFrame>>& frames) override;
@@ -186,6 +207,12 @@ private:
     bool againSupported_ = false;                            // 2.131
     CoopAgain again_;                                        // 2.131: what the relay said of « Rejouer »
     bool restart_ = false;                                   // 2.131: a new attempt started (GO again), not taken yet
+    std::optional<coopnet::ResumeAsk> resumeAsk_;            // 2.144: setResume
+    bool resumeSupported_ = false, relaunchSupported_ = false;
+    bool resumed_ = false, resumeInPlay_ = false, waitingLaunch_ = false;
+    uint32_t base_ = 0;                                      // 2.144: the first step of frames_ (a resumed link's)
+    std::vector<coopnet::HoldSeat> holds_;                   // 2.144: HOLD (main thread)
+    uint32_t holdsAt_ = 0;
     std::vector<coopnet::ChatLineMsg> chat_;                 // 2.95: lines not taken yet (main thread)
     std::vector<std::pair<uint32_t, uint32_t>> testOrders_;  // 2.80: (step, order), in order (framesMutex_)
 };

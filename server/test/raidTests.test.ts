@@ -6,7 +6,7 @@
 
 import { env, SELF } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
-import { EndReason, Msg, TEST_NONE } from "../src/coop";
+import { EndReason, Msg, TEST_NONE, WAITING_SEAT } from "../src/coop";
 import { INVITE_TTL_MS } from "../src/raidTests";
 import { api, freshIp, registerPlayer, seedAll, type TestPlayer } from "./helpers";
 
@@ -41,7 +41,6 @@ async function createTest(a: TestPlayer, mode: "zone" | "raid" = "zone", config:
 const u32 = (v: number) => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
 const hello = () => Uint8Array.from([Msg.Hello, 1, 255, 4, ...new TextEncoder().encode("Test")]);
 const start = () => Uint8Array.from([Msg.Start, 8]);
-const catchupDone = (t: number) => Uint8Array.from([Msg.CatchupDone, ...u32(t)]);
 /** INPUT: `n` empty frames from step `first` (one byte each: nothing changes). */
 const idle = (first: number, n: number) => Uint8Array.from([Msg.Input, ...u32(first), n, ...Array.from({ length: n }, () => 0)]);
 
@@ -279,28 +278,32 @@ describe("2.80: the relay of a test", () => {
         expect(again.body.data.invitations.map((x: { status: string }) => x.status)).toEqual(["accepted"]);
         // A player who did not accept never reaches the relay.
         expect((await socketOf(q, test)).status).toBe(404);
-        // The invited game: the history, its catch-up, then its seat from the step the relay chose.
+        // 2.144: accepted once the test runs: the invited game waits for the next launch (never the history)...
         const gp = await connect(p, test);
         gp.send(hello());
-        await until(() => gp.seat() > 0);
-        await until(() => gp.of(Msg.Go).length === 1 && gp.tables().length >= 1);
-        expect(gp.tables()[0]!.step).toBe(0); // the history of the tables, before the frames
-        gp.send(catchupDone(ga.count()));
-        await until(() => gp.of(Msg.Rejoin).length >= 1);
-        const back = new DataView(gp.of(Msg.Rejoin)[0]!.buffer).getUint32(2, true);
-        await play([{ g: ga, from: 0 }, { g: gp, from: back }], 200, back + 100, ga);
-        await until(() => ga.tables().length === 2);
-        const joined = ga.tables()[1]!;
-        expect(joined.step).toBe(back);
+        await until(() => gp.seat() === WAITING_SEAT);
+        expect(gp.of(Msg.Go)).toHaveLength(0);
+        expect(gp.of(Msg.Frames)).toHaveLength(0);
+        await until(async () => (await api("GET", `${V}/admin/raid-tests/${test}`, { token: a.token })).body.data.invitations[0].waiting === true);
+        // ...the administrator relaunches it with them: every game from step 0 (a new attempt), their seat taken at once.
+        ga.send(Uint8Array.from([Msg.TestRelaunch]));
+        await until(() => gp.seat() > 0 && gp.of(Msg.Go).length === 1 && ga.of(Msg.Go).length === 2);
+        await until(() => gp.tables().length >= 1 && ga.tables().length >= 2);
+        const joined = ga.tables().at(-1)!;
+        expect(joined.step).toBe(0);
         expect(joined.seats[gp.seat()]).toEqual([0, 1, 0]); // group 0, the first simulated player's seat, not invincible
+        expect(gp.tables()[0]).toEqual(joined);
+        const back = 0;
+        await play([{ g: ga, from: 0 }, { g: gp, from: 0 }], 0, 100, ga);
         // « Invincible » ticked by the administrator: at the first step not given yet, for every game.
         const given = ga.count();
+        const seen = ga.tables().length;
         expect((await api("PATCH", `${V}/admin/raid-tests/${test}/invitations/${p.id}`, { token: a.token, body: { invincible: true } })).status).toBe(200);
-        await until(() => ga.tables().length === 3 && gp.tables().length === 3);
-        const inv = ga.tables()[2]!;
+        await until(() => ga.tables().length === seen + 1 && gp.tables().length === 2);
+        const inv = ga.tables().at(-1)!;
         expect(inv.step).toBeGreaterThanOrEqual(given);
         expect(inv.seats[gp.seat()]).toEqual([0, 1, 1]);
-        expect(gp.tables()[2]).toEqual(inv);
+        expect(gp.tables()[1]).toEqual(inv);
         // The player cannot do it themselves.
         expect((await api("PATCH", `${V}/admin/raid-tests/${test}/invitations/${p.id}`, { token: p.token, body: { invincible: false } })).status).toBe(404);
         // 2.79's orders (the wheel): the administrator's, given from a step to every game; an order out of bounds closes
@@ -318,8 +321,8 @@ describe("2.80: the relay of a test", () => {
         expect((await api("DELETE", `${V}/admin/raid-tests/${test}/invitations/${p.id}`, { token: a.token })).status).toBe(200);
         await until(() => gp.endReason() === EndReason.Removed);
         await play([{ g: ga, from: 0 }], back + 100, back + 200, ga);
-        await until(() => ga.tables().length === 4);
-        expect(ga.tables()[3]!.seats[gp.seat()]).toEqual([TEST_NONE, 0, 0]);
+        await until(() => ga.tables().length === seen + 2);
+        expect(ga.tables().at(-1)!.seats[gp.seat()]).toEqual([TEST_NONE, 0, 0]);
         expect((await socketOf(p, test)).status).toBe(404);
         // Nothing of a raid was written.
         expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM raid_instance_members").first<{ n: number }>())?.n).toBe(0);
@@ -355,30 +358,30 @@ describe("2.80: the relay of a test", () => {
         await online(p);
         // §41: 21 players over the seven groups of a real raid (3 each).
         const test = await createTest(a, "raid", { skill: 1, invincible: false, bots_invincible: false, players: 21, full_groups: true });
-        const ga = await adminStarts(a, test);
-        await until(() => ga.tables().length === 1);
-        expect(ga.tables()[0]!.seats[0]).toEqual([0, 0, 0]);
-        await play([{ g: ga, from: 0 }], 0, 100, ga);
-        // Group 3 (index 2), invincible; a group past the raid's groups and reinforcements is refused.
+        // 2.144: invited from the test's settings, before its launch. Group 3 (index 2), invincible; a group past the raid's
+        // groups and reinforcements is refused.
         expect((await api("POST", `${V}/admin/raid-tests/${test}/invitations`, { token: a.token, body: { player_id: p.id, group: 30 } })).status).toBe(400);
         expect((await api("POST", `${V}/admin/raid-tests/${test}/invitations`, { token: a.token, body: { player_id: p.id, group: 2, invincible: true } })).status).toBe(201);
         expect((await api("POST", `${V}/raid-tests/${test}/accept`, { token: p.token, body: { fingerprint: FP } })).status).toBe(200);
+        // The invited game waits in the test's lobby; the administrator launches: both from step 0, no catch-up.
         const gp = await connect(p, test);
         gp.send(hello());
-        await until(() => gp.seat() > 0 && gp.of(Msg.Go).length === 1);
-        gp.send(catchupDone(ga.count()));
-        await until(() => gp.of(Msg.Rejoin).length >= 1);
-        const back = new DataView(gp.of(Msg.Rejoin)[0]!.buffer).getUint32(2, true);
-        await play([{ g: ga, from: 0 }, { g: gp, from: back }], 100, back + 60, ga);
-        await until(() => ga.tables().length === 2);
-        expect(ga.tables()[1]!.seats[gp.seat()]).toEqual([2, 1, 1]);
+        await until(() => gp.seat() >= 0 && gp.of(Msg.Lobby).length >= 1);
+        const ga = await adminStarts(a, test);
+        await until(() => gp.seat() === 1 && gp.of(Msg.Go).length === 1);
+        await until(() => ga.tables().length === 1 && gp.tables().length === 1);
+        expect(ga.tables()[0]!.step).toBe(0);
+        expect(ga.tables()[0]!.seats[0]).toEqual([0, 0, 0]);
+        expect(ga.tables()[0]!.seats[gp.seat()]).toEqual([2, 1, 1]);
+        expect(gp.tables()[0]).toEqual(ga.tables()[0]);
+        await play([{ g: ga, from: 0 }, { g: gp, from: 0 }], 0, 100, ga);
         // The administrator watches (leaves their place), then joins group 2.
         expect((await api("POST", `${V}/admin/raid-tests/${test}/seat`, { token: a.token, body: { group: -1 } })).status).toBe(200);
-        await until(() => ga.tables().length === 3);
-        expect(ga.tables()[2]!.seats[0]).toEqual([TEST_NONE, 0, 0]);
+        await until(() => ga.tables().length === 2);
+        expect(ga.tables()[1]!.seats[0]).toEqual([TEST_NONE, 0, 0]);
         expect((await api("POST", `${V}/admin/raid-tests/${test}/seat`, { token: a.token, body: { group: 1 } })).status).toBe(200);
-        await until(() => gp.tables().length === 4);
-        expect(gp.tables()[3]!.seats[0]).toEqual([1, 0, 0]);
+        await until(() => gp.tables().length === 3);
+        expect(gp.tables()[2]!.seats[0]).toEqual([1, 0, 0]);
         // An invited player never gives an order (2.79's wheel is the administrator's): their link is closed.
         gp.send(Uint8Array.from([Msg.TestOrder, 1, 0, 0, 0, 0]));
         await until(() => gp.closed);

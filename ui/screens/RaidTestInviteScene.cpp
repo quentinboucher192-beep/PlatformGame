@@ -2,7 +2,7 @@
 // or L'Horloger) still to answer, over the screen they were opened from (NOTIFICATIONS: its strip, or the notification
 // « Répondre à l'invitation »). Each one says who invites, which test (one zone of a branch, or the whole raid simulated:
 // its groups), where this player would play (the seat of a simulated player; the group), whether the administrator made
-// them invincible and the time left (3 minutes). « Accepter et rejoindre » checks this game's fingerprint with the server
+// them invincible and the time left (until the launch in the test's lobby, 2.144; else 3 minutes). « Accepter et rejoindre » checks this game's fingerprint with the server
 // (the same version and rules as the test, else a clear message), then joins the test in place of this window
 // (RaidGameScene); « Refuser » tells the administrator. A test never counts.
 //
@@ -262,7 +262,7 @@ public:
         if (cards.empty()) {
             const std::string none = !loaded_ ? "Chargement des invitations…"
                                      : all_   ? "Aucune invitation en attente."
-                                              : "Aucune invitation à un test en attente (elles durent 3 minutes).";
+                                              : "Aucune invitation à un test en attente.";
             const auto lines = wrap(ui, none, FontFace::Body, 17, list.w, 3);
             drawLines(ui, lines, {list.x, list.y + ui.s(12)}, 17, ui.s(24), kText);
         } else {
