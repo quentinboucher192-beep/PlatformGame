@@ -96,9 +96,18 @@ utilisateur » dans le [README](../README.md)). Il en existe quatre sortes :
 | Sorte | Fichier | Quand |
 |---|---|---|
 | **Performance** | `performance_<date>_<n>.json` | Sur demande : « Générer un rapport de performance » dans ADMINISTRATION › Rapports. |
-| **Lenteur** | `slow_…json` | Écrit seul à la fin d'une session qui a eu un arrêt ou au moins 3 saccades. Les 5 premières secondes, le temps que le jeu démarre, ne comptent pas. |
-| **Blocage** | `hang_…json` | Le jeu ne répond plus depuis 5 s (voir plus bas). Le rapport est marqué « résolu » quand le jeu reprend. |
+| **Lenteur** | `slow_…json` | Avec la surveillance des performances : écrit seul à la fin d'une session qui a eu un arrêt ou au moins 3 saccades. Les 5 premières secondes, le temps que le jeu démarre, ne comptent pas. |
+| **Blocage** | `hang_…json` | Avec la surveillance des performances : le jeu ne répond plus depuis 5 s (voir plus bas). Le rapport est marqué « résolu » quand le jeu reprend. |
 | **Plantage** | `crash_…json` (+ `.dmp` sous Windows) | Après un plantage, ou une session qui ne s'est pas fermée normalement, au lancement suivant. |
+
+### Surveillance des performances (2.146.1)
+
+Le réglage **« Surveillance des performances »** (Paramètres › Graphismes, **désactivé par défaut**) décide des
+rapports de lenteur et de blocage : désactivé, la surveillance des blocages ne tourne pas, aucune session ne finit sur
+un rapport de lenteur et le résumé du tas (« tas » des rapports, `heap_mb`) n'est pas mesuré. Il prend effet tout de
+suite (`diag::setMonitoring`). Les **rapports de plantage ne dépendent jamais de lui** : toujours actifs, ils ne se
+désactivent pas. Ce qu'un plantage raconte (l'écran, les dernières actions, la mémoire du processus, les ressources)
+reste donc mesuré. Le rapport de performance sur demande (ADMINISTRATION › Rapports) reste possible.
 
 Chaque rapport porte son format (`"format": "cosmic.report"`), sa sorte, sa date (UTC), la version du jeu, un
 **résumé en français** (« 143 images/s en moyenne · 2 saccades · Chargement du niveau : 412 ms ») et l'ordinateur
@@ -163,6 +172,13 @@ Un **rapport de plantage** ajoute :
   fichier vide n'est jamais gardé.
 
 ## Mémoire et chargements
+
+**Mesure de la mémoire (2.146.1)** : ce qui interroge le système sur la mémoire (la mémoire du processus, le résumé du
+tas — `HeapSummary` sous Windows —, le tas rendu au système) passe par un fil à lui (`SystemProbe`), jamais par le fil
+principal : sur un PC à court de mémoire, le résumé du tas coûtait au fil principal 10 à 56 ms toutes les 5 s
+(« Mesure de la mémoire » dans les rapports de la 2.145.2). Le fil principal demande une mesure toutes les 5 s et lit
+la dernière finie, sans jamais l'attendre ; la ligne « Mémoire (écran) » du journal, à chaque changement d'écran, est
+écrite par ce fil (celle de la fin de la session, avant que le jeu se ferme).
 
 Depuis 2.143, une image du jeu ne tient sa place en mémoire (celle de la carte graphique, partagée avec le système
 sur un portable) que lorsqu'elle est dessinée :
@@ -438,7 +454,7 @@ jeu (ses actions en cours, de l'extérieur vers l'intérieur, avec leur durée),
 images et le fil des événements. Elle **n'arrête jamais le jeu**. Quand les images reviennent, le rapport devient
 « Bloqué 7,3 s, puis le jeu a repris ». Une pause de tout le programme (ordinateur en veille, débogueur) n'est pas un
 blocage : la surveillance qui se réveille très en retard recommence son compte. La surveillance ne tourne pas dans
-les parties sans fenêtre.
+les parties sans fenêtre, ni quand « Surveillance des performances » est désactivée (2.146.1).
 
 ## Plantages
 

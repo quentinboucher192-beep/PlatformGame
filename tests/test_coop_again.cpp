@@ -175,6 +175,7 @@ namespace {
 struct Hub {
     std::mutex m;
     std::map<int, std::deque<std::vector<uint8_t>>> boxes;
+    uint32_t nowMs = 0;  // 2.146.1: the relay's clock (its silences), under m
     CoopRelay relay{[this](int c, const std::vector<uint8_t>& b) { boxes[c].push_back(b); }, [](int) {}};
 };
 
@@ -183,12 +184,12 @@ public:
     HubTransport(Hub& hub, int conn) : hub_(hub), conn_(conn) {}
     bool connect(std::string&) override {
         std::lock_guard<std::mutex> lock(hub_.m);
-        hub_.relay.connected(conn_, 0);
+        hub_.relay.connected(conn_, hub_.nowMs);
         return true;
     }
     bool send(const std::vector<uint8_t>& msg) override {
         std::lock_guard<std::mutex> lock(hub_.m);
-        if (!closed_) hub_.relay.received(conn_, msg.data(), msg.size(), 0);
+        if (!closed_) hub_.relay.received(conn_, msg.data(), msg.size(), hub_.nowMs);
         return true;
     }
     bool receive(std::deque<std::vector<uint8_t>>& out, int waitMs) override {
@@ -203,7 +204,7 @@ public:
     }
     void close() override {
         std::lock_guard<std::mutex> lock(hub_.m);
-        if (!closed_) hub_.relay.disconnected(conn_, 0);
+        if (!closed_) hub_.relay.disconnected(conn_, hub_.nowMs);
         closed_ = true;
     }
 
@@ -299,4 +300,48 @@ TEST_CASE("coop again: the games' links take the new attempt (GO again): its ste
     lyra.close();
     CHECK(pumpAll({&nova}, [&] { return nova.again().goneSeat(1); }));
     nova.close();
+}
+
+TEST_CASE("coop net (2.146.1): a screen frozen 4 s in the lobby keeps its seat — the link's thread says it is still there") {
+    // The report of the 12/12: « La connexion au relais est perdue » in the lobby of the local network. The relay forgets
+    // a seat silent for kSilenceMs (3 s); the PINGs came from the screen only (NetCoopLink::update), and a screen frozen
+    // longer (a long frame, the window dragged on Windows) lost its seat, the host's too.
+    Hub hub;
+    {
+        std::lock_guard<std::mutex> lock(hub.m);
+        hub.relay.setLevel("sylvanox_01", std::string(64, 'a'), "Test");
+    }
+    NetCoopLink nova(std::make_unique<HubTransport>(hub, 1), "Nova");
+    nova.start();
+    CHECK(pumpAll({&nova}, [&] { return nova.connected(); }));  // the host first: Lyra's thread never takes seat 0
+    NetCoopLink lyra(std::make_unique<HubTransport>(hub, 2), "Lyra");
+    lyra.start();
+    CHECK(pumpAll({&nova, &lyra}, [&] { return nova.connected() && lyra.connected() && lyra.seat() == 1; }));
+    auto seats = [&] { return nova.lobby().is_object() ? nova.lobby().value("seats", Json::array()).size() : size_t{0}; };
+    CHECK(pumpAll({&nova, &lyra}, [&] { return seats() == 2; }));
+    // Lyra's screen frozen 4 s (no update()), the relay's clock running and its silences checked (LanHost, each loop).
+    const auto t0 = std::chrono::steady_clock::now();
+    auto elapsed = [&] {
+        return static_cast<uint32_t>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count());
+    };
+    while (elapsed() < 4000) {
+        nova.update(1.0f / 120.0f);
+        {
+            std::lock_guard<std::mutex> lock(hub.m);
+            hub.nowMs = 1 + elapsed();
+            hub.relay.poll(hub.nowMs);
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    }
+    for (int i = 0; i < 20; ++i) {
+        nova.update(1.0f / 120.0f);
+        lyra.update(1.0f / 120.0f);
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+    CHECK(seats() == 2);  // still in the room for the host
+    CHECK(lyra.connected());
+    CHECK(lyra.seat() == 1);
+    CHECK(lyra.error().empty());
+    // The thread's PINGs (clock 0) are no round trip: none of 4 s told.
+    CHECK(lyra.pingMs(1) < 1000);
 }

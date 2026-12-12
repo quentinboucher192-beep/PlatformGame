@@ -37,6 +37,7 @@
 #include "engine/core/I18n.h"
 #include "engine/core/Paths.h"
 #include "engine/core/Perf.h"
+#include "engine/core/SystemProbe.h"
 #include "engine/core/PerfReport.h"
 #include "engine/core/ReportExtras.h"
 #include "engine/core/Reports.h"
@@ -1302,4 +1303,29 @@ TEST_CASE("ADMINISTRATION > Rapports: « Courbe en direct » fits at 1280 x 720 
     }
     h.reset();
     reports::setDirectory({});
+}
+
+TEST_CASE("memory probe (2.146.1): the system asked about the memory by a thread of its own — measures in order, one waiting at most, never on the caller") {
+    SystemProbe probe;
+    CHECK(probe.latest().serial == 0);  // nothing measured yet
+    const std::thread::id caller = std::this_thread::get_id();
+    std::atomic<bool> elsewhere{false};
+    std::atomic<int> order{0}, firstAt{-1}, secondAt{-1};
+    CHECK(probe.post([&] {
+        elsewhere = std::this_thread::get_id() != caller;
+        firstAt = order++;
+    }));
+    probe.request(false);
+    probe.request(false);  // the first still waits: nothing more asked
+    CHECK(probe.post([&] { secondAt = order++; }));
+    probe.drain();
+    CHECK(elsewhere.load());
+    CHECK(firstAt.load() == 0);
+    CHECK(secondAt.load() == 1);
+    const SystemProbe::Result r = probe.latest();
+    CHECK(r.serial == 1);       // the two requests made one measure
+    CHECK(!r.heap.valid);       // the heap only when asked (« Surveillance des performances »)
+    probe.request(true);
+    probe.drain();
+    CHECK(probe.latest().serial == 2);
 }

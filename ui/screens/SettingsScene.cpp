@@ -3,6 +3,7 @@
 #include <cmath>
 #include <format>
 
+#include "engine/core/Diagnostics.h"
 #include "engine/core/Easing.h"
 #include "game/GameServices.h"
 #include "ui/widgets/CosmicFrame.h"
@@ -229,6 +230,17 @@ private:
         ui.slider("shake", r, "Tremblements d'écran", working_.graphics.screenShake, 0.0f, 1.5f, 0.1f, "%.1f");
         next();
         ui.toggle("fps", r, "Afficher les FPS", working_.graphics.showFps);
+        next();
+        // 2.146.1 (docs/PERFORMANCE.md): the reports of slowness and of hangs, off by default; the crash reports always.
+        if (ui.toggle("monitoring", r, "Surveillance des performances", working_.graphics.perfMonitoring))
+            diag::setMonitoring(working_.graphics.perfMonitoring);
+        const std::string note = working_.graphics.perfMonitoring
+                                     ? "Rapports de lenteur et de blocage enregistrés sur cet ordinateur. Les rapports de plantage restent toujours actifs."
+                                     : "Aucun rapport de lenteur ni de blocage. Les rapports de plantage restent toujours actifs.";
+        const float noteY = r.bottom() + ui.s(6), noteW = r.w - ui.s(20);
+        // Only when it fits under the switch, inside the page (never over the buttons under it).
+        if (noteY + ui.text().measureWrapped(note, FontFace::Body, ui.s(16), noteW).y <= c.bottom())
+            ui.labelWrapped(note, {r.x + ui.s(10), noteY}, noteW, 16, ui.theme().textDim);
     }
 
     void audio(const Rect& c) {

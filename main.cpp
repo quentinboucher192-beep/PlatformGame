@@ -578,6 +578,9 @@ int main(int argc, char** argv) {
     const std::vector<fs::path> crashReports = diag::start(diagOptions);
 
     Settings initial = SettingsStore::load();
+    // 2.146.1: « Surveillance des performances » (off by default): the watchdog and the « lenteur » report with it only;
+    // the crash reports above stay on whatever it says.
+    diag::setMonitoring(initial.graphics.perfMonitoring);
     applyInstallerLanguage(initial, Paths::installDir() / "language.ini");  // saved by loadAll
     i18n::setLanguage(settingsLanguage(initial));
     const std::optional<Language> langArg = i18n::parse(value("--lang"));
@@ -1210,7 +1213,7 @@ int main(int argc, char** argv) {
         const Json report = perf::reportJson(perf::monitor().snapshot(perf::nowNs()), reports::Kind::Performance, "manual");
         if (!FileUtil::writeTextAtomic(Paths::fromUtf8(pr), report.dump(1))) Log::error("Rapport de performance : écriture impossible ({})", pr);
     }
-    app.logMemory("fin de la session");  // 2.143.1: where the memory was at the end (the reports keep the log)
+    app.logMemory("fin de la session", true);  // 2.143.1: where the memory was at the end (the reports keep the log)
     game.playStats.flush();  // 2.54: the statistics written by their worker, before the game closes
     game.progression.save();
     game.records.save();

@@ -813,21 +813,18 @@ pourquoi pas.
 
 Dans un salon **en réseau local ou en ligne**, chaque carte de joueur montre, de haut en bas et sans rien superposer :
 « JOUEUR n », le nom, « vous » / le ping et « hôte », l'état (« Prêt » / « Pas encore prêt »), puis **Nova sur une
-plateforme à la couleur du joueur**, et en bas les touches (votre carte) ou ce que fait le joueur (« Prêt à partir »,
-« Choisit encore… », « … (s'amuse avec Nova) »). Tout est mesuré : le texte du bas d'abord, Nova prend la place qui
-reste entre lui et l'état, ses sauts restent dans la carte (`LobbyNova::update`, plafond par carte).
+plateforme à la couleur du joueur**, et en bas, sur la carte des autres, ce que fait le joueur (« Prêt à partir »,
+« Choisit encore… »). Tout est mesuré : le texte du bas d'abord, Nova prend la place qui reste entre lui et l'état
+(`LobbyNova::update`, plafond par carte).
 
 * **Le costume actif de chaque joueur** : le vôtre (`cosmeticLook("suit")`), celui des autres lu par le serveur sur
   leur profil (`cosmeticsOf`, champ `suit` de chaque place du `LOBBY` ; rien pour un profil privé ou sans costume :
   les couleurs de la place). Le même costume est porté **pendant la partie** (`coopSeatSkin`, `CoopSeat::suit`). En
   réseau local il n'y a pas de serveur : les couleurs de chaque place, comme avant.
-* **Jouer avec Nova pendant l'attente** (affichage seulement, jamais un pas de la simulation : aucune règle ni empreinte
-  ne change) : cliquer sur son Nova, ou l'atteindre au clavier / à la manette et valider. Ensuite les touches de jeu
-  du joueur : marcher, sauter (double saut), se baisser, l'attaque pour **tourner sur lui-même**. Échap / B rend les
-  boutons (cette pression ne fait rien d'autre) ; un clic ailleurs aussi. Pendant ce temps les boutons ne réagissent
-  pas. Les autres jeux voient ce Nova bouger : message `POSE` (29), au plus toutes les 80 ms, un saut ou un tour tout
-  de suite ; le relais le transmet aux seuls jeux qui l'affichent, **20 par seconde au plus** par joueur, plus rien
-  une fois la partie lancée, et met dehors un jeu qui envoie un `POSE` mal formé.
+* **Plus de déplacement de Nova dans le salon (2.146.1, choix du propriétaire)** : en 2.146.0, on pouvait faire marcher,
+  sauter et tourner son Nova pendant l'attente ; pendant ce temps les touches ne servaient qu'à lui. C'est retiré : les
+  touches, la manette et la souris ne servent plus qu'aux boutons du salon. Le message `POSE` (29) reste connu du relais
+  et du serveur (un jeu de la 2.146.0 en envoie encore) ; ce jeu n'en envoie plus et ignore ceux qu'il reçoit.
 * **« Prêt » fait tourner Nova** et lance des étincelles à la couleur du joueur, sur tous les écrans.
 * **L'hôte aussi peut être « pas prêt »** : un jeu de la 2.146 dit `kCapsLobby` (2) dans `CAPS` ; le relais d'un
   salon d'équipe (`kFeatureLobby` = 32 dans `WELCOME`, jamais un raid ni un test) ne compte alors l'hôte prêt que
@@ -836,8 +833,13 @@ reste entre lui et l'état, ses sauts restent dans la carte (`LobbyNova::update`
   prêt l'arrête. Il n'y a plus de bouton « Lancer ». Le départ est décidé par le relais (alarme du salon en ligne,
   `CoopRelay::poll` en réseau local), jamais par un jeu.
 * **Compatibilité** : un hôte d'avant la 2.146 (sans `kCapsLobby`) garde l'ancienne règle (prêt d'office,
-  « Lancer ») ; un relais d'avant (sans `kFeatureLobby`) aussi, et ce jeu ne lui envoie aucun `POSE`. Le salon sur un
-  même PC n'a pas encore ce jeu d'attente.
+  « Lancer ») ; un relais d'avant (sans `kFeatureLobby`) aussi. Le salon sur un même PC n'a pas ces cartes animées.
+* **La place gardée pendant un gel de l'écran (2.146.1)** : le relais (et le serveur en ligne) met dehors une place
+  silencieuse depuis `coopnet::kSilenceMs` (3 s). Jusqu'ici seul l'écran envoyait les `PING` (toutes les 500 ms) : un
+  écran figé plus de 3 s (une image très longue, la fenêtre déplacée) perdait sa place, « La connexion au relais est
+  perdue ». Dans le salon, le fil réseau de `NetCoopLink` envoie lui-même un `PING` quand rien n'est parti depuis
+  `kKeepAliveMs` (1 s), tant que l'écran a donné signe de vie depuis moins de `kKeepAliveMaxMs` (20 s) ; jamais en
+  partie. Ce `PING` porte l'horloge 0 : son `PONG` ne compte pas dans la mesure du ping.
 * Vérifié par `tests/test_coop_net.cpp` (relais du réseau local : hôte pas prêt d'office, compte à rebours, annulé
   par un « plus prêt », départ ; `POSE` transmis, limité, refusé mal formé ; Nova : sauts, plafond, accroupi, tour,
   envois espacés) et `server/test/coop.test.ts` (« coop: the lobby » : même règle en ligne, ancien hôte, costumes,

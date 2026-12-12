@@ -114,6 +114,10 @@ public:
     /// it too (a history of a whole number of batches while nobody plays). Read by the catch-up's thread.
     bool historyComplete() const { return historyComplete_.load(); }
     static constexpr uint32_t kHistoryQuietMs = 1500;
+    /// 2.146.1: the lobby's seat kept by the link's thread after this long without anything sent (the relay forgets a
+    /// seat silent for coopnet::kSilenceMs), for a screen frozen at most kKeepAliveMaxMs (then the seat goes, as before).
+    static constexpr uint32_t kKeepAliveMs = 1000;
+    static constexpr uint32_t kKeepAliveMaxMs = 20000;
     /// 2.142: steps arriving faster than a game plays them (the steps given while the history came, still on their way
     /// over a slow link): this game is still behind the relay, by more than the steps it has.
     bool draining() const { return draining_.load(); }
@@ -192,6 +196,12 @@ private:
     std::mutex queueMutex_;
     std::deque<std::vector<uint8_t>> inbox_, outbox_;
     std::string threadError_;  // set by the thread (queueMutex_)
+    // 2.146.1 (docs/COOP.md § 18): in the lobby, the link's thread keeps the seat itself (a PING when nothing went for
+    // kKeepAliveMs): a screen frozen a few seconds (a long frame, the window dragged) no longer loses its seat to the
+    // relay's silence (kSilenceMs). Never in a game, never once the screen has not looked for kKeepAliveMaxMs.
+    std::atomic<bool> keepAlive_{false};
+    std::atomic<uint32_t> updatedAt_{0};   // SDL ticks of the screen's last update()
+    std::atomic<int> sharedRtt_{-1};       // rttMs_, for the thread's PING
 
     bool connected_ = false;
     std::string error_, endReason_;

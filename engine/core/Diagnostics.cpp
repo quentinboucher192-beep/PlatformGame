@@ -1,5 +1,7 @@
 #include "engine/core/Diagnostics.h"
 
+#include <atomic>
+
 #include <mutex>
 
 #include "engine/core/CrashGuard.h"
@@ -26,6 +28,10 @@ std::optional<fs::path> g_hangFile;
 Json g_hangReport;
 double g_hangSeconds = 5.0;
 bool g_started = false;
+// 2.146.1 (« Surveillance des performances », off by default): the watchdog's hang reports, the « lenteur » report of a
+// session and the heap's summary only while it is on; the crash reports always (crash::install, never turned off).
+std::atomic<bool> g_monitoring{false};
+bool g_watchdogAllowed = false;  // Options::watchdog (off for the automated checks)
 
 /// 2.132: the main thread's stack at the moment of the hang (taken from this thread: Windows suspends it the time to
 /// read its context, Linux asks it by a signal), its functions named, its registers.
@@ -76,6 +82,14 @@ void onRecover(uint64_t blockedNs) {
     g_hangFile.reset();
 }
 
+void startWatchdog() {
+    Watchdog::Options wo;
+    wo.hangSeconds = g_hangSeconds;
+    g_watchdog.onHang = onHang;
+    g_watchdog.onRecover = onRecover;
+    g_watchdog.start(wo, [] { return perf::monitor().lastTickNs(); }, [] { return perf::nowNs(); });
+}
+
 }  // namespace
 
 std::vector<fs::path> start(const Options& o) {
@@ -94,14 +108,9 @@ std::vector<fs::path> start(const Options& o) {
         for (const fs::path& f : found) Log::warn("Session précédente terminée anormalement : rapport {}", Paths::toUtf8(f.filename()));
         if (!crash::install(reports::directory())) Log::warn("Rapports de plantage indisponibles (dossier des rapports en lecture seule ?)");
     }
-    if (o.watchdog) {
-        g_hangSeconds = o.hangSeconds;
-        Watchdog::Options wo;
-        wo.hangSeconds = o.hangSeconds;
-        g_watchdog.onHang = onHang;
-        g_watchdog.onRecover = onRecover;
-        g_watchdog.start(wo, [] { return perf::monitor().lastTickNs(); }, [] { return perf::nowNs(); });
-    }
+    g_hangSeconds = o.hangSeconds;
+    g_watchdogAllowed = o.watchdog;
+    if (o.watchdog && g_monitoring) startWatchdog();  // else when the setting turns it on (setMonitoring)
     g_started = true;
     return found;
 }
@@ -132,11 +141,21 @@ void setFpsLimit(int fpsLimit) {
     reports::setSystemInfo(s);
 }
 
+void setMonitoring(bool on) {
+    if (g_monitoring.exchange(on) == on) return;
+    Log::info("Surveillance des performances : {}", on ? "activée" : "désactivée");
+    if (!g_started || !g_watchdogAllowed) return;
+    if (on) startWatchdog();
+    else g_watchdog.stop();
+}
+
+bool monitoring() { return g_monitoring.load(); }
+
 void finish(bool sessionReport) {
     if (!g_started) return;
     g_started = false;
     g_watchdog.stop();
-    if (sessionReport && perf::onMainThread()) {
+    if (sessionReport && g_monitoring && perf::onMainThread()) {
         const perf::Snapshot snap = perf::monitor().snapshot(perf::nowNs());
         if (snap.noteworthy()) {
             Json report = perf::reportJson(snap, reports::Kind::Slow, "session_end");

@@ -72,6 +72,7 @@ void NetCoopLink::run() {
     }
     transport_->send(resumeAsk_ ? helloResume(wantedSeat_, name_, account_, *resumeAsk_) : hello(wantedSeat_, name_, account_));
     std::deque<std::vector<uint8_t>> got, out;
+    uint32_t sentAt = static_cast<uint32_t>(SDL_GetTicks());
     while (!stop_) {
         got.clear();
         const bool open = transport_->receive(got, 4);
@@ -80,7 +81,16 @@ void NetCoopLink::run() {
             for (auto& m : got) inbox_.push_back(std::move(m));
             out.swap(outbox_);
         }
+        const uint32_t now = static_cast<uint32_t>(SDL_GetTicks());
         for (auto& m : out) transport_->send(m);
+        if (!out.empty()) {
+            sentAt = now;
+        } else if (keepAlive_ && now - sentAt > kKeepAliveMs && now - updatedAt_.load() < kKeepAliveMaxMs) {
+            // 2.146.1: the screen sends nothing (frozen): the seat kept. Its clock 0: no round trip measured from it.
+            const int rtt = sharedRtt_.load();
+            transport_->send(ping(0, rtt < 0 ? 0xFFFF : static_cast<uint16_t>(std::min(rtt, 60000))));
+            sentAt = now;
+        }
         out.clear();
         if (!open) {
             std::lock_guard<std::mutex> lock(queueMutex_);
@@ -125,6 +135,9 @@ void NetCoopLink::update(float /*dt*/) {
         backlog_.sample(now, available());
         draining_ = backlog_.draining();
     }
+    updatedAt_ = now;
+    keepAlive_ = connected_ && !go_ && endReason_.empty();
+    sharedRtt_ = rttMs_;
     if (connected_ && now - lastPing_ > 500) {
         lastPing_ = now;
         post(ping(now, rttMs_ < 0 ? 0xFFFF : static_cast<uint16_t>(std::min(rttMs_, 60000))));
@@ -336,7 +349,8 @@ void NetCoopLink::handle(const std::vector<uint8_t>& msg) {
         }
         case Msg::Pong: {
             const uint32_t clock = r.u32();
-            if (r.ok) rttMs_ = static_cast<int>(static_cast<uint32_t>(SDL_GetTicks()) - clock);
+            // 2.146.1: clock 0 is the thread's PING (the seat kept while the screen was frozen): not a round trip.
+            if (r.ok && clock != 0) rttMs_ = static_cast<int>(static_cast<uint32_t>(SDL_GetTicks()) - clock);
             break;
         }
         case Msg::Rejoin: {

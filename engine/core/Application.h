@@ -11,6 +11,7 @@
 #include "engine/audio/AudioSystem.h"
 #include "engine/core/FramePacer.h"
 #include "engine/core/Scene.h"
+#include "engine/core/SystemProbe.h"
 #include "engine/input/InputManager.h"
 #include "engine/rendering/Renderer.h"
 #include "engine/rendering/Text.h"
@@ -171,6 +172,10 @@ private:
     /// 2.145.2: publishDiagnostics' calls; the system's measures (heap, memory, display) every kSystemDiagEvery of them.
     uint64_t diagCalls_ = 0;
     static constexpr uint64_t kSystemDiagEvery = 5;
+    /// 2.146.1 (docs/PERFORMANCE.md « Mesure de la mémoire »): the process's memory and the heap's summary measured by
+    /// a thread of their own (SystemProbe.h), never by this one; publishDiagnostics() reads each new measure once.
+    SystemProbe probe_;
+    uint64_t probeSerial_ = 0;
     /// The release of unused textures (ResourceManager::releaseUnused): its clock (the app's time) and next pass.
     double resourceClock_ = 0.0, resourceReleaseAt_ = 0.0;
     uint64_t textureBytes_ = 0;  // what the textures weighed at the last publishDiagnostics()
@@ -193,7 +198,9 @@ private:
     void trimHeapSoon();
 public:
     /// 2.143.1: a line of the log telling where the memory is (at each screen switch: the reports keep the last lines).
-    void logMemory(const char* where);
+    /// 2.146.1: what the system says measured and written by the probe's thread (SystemProbe.h), unless `now` (the end
+    /// of the session: written before the game closes).
+    void logMemory(const char* where, bool now = false);
 private:
     /// 2.143: about this many milliseconds per frame giving prefetched images to the graphics card (at least one).
     static constexpr double kPrefetchMsPerFrame = 3.0;

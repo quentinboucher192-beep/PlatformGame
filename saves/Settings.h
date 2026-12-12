@@ -28,6 +28,10 @@ struct GraphicsSettings {
     int particleQuality = 2;  // 0 low, 1 medium, 2 high
     float screenShake = 1.0f;
     bool showFps = false;
+    /// 2.146.1 (docs/PERFORMANCE.md « Surveillance des performances »): the reports of slowness and of hangs, and the
+    /// heap's measure behind them (diag::setMonitoring). Off by default, as the owner asked; the crash reports never
+    /// depend on it (always on).
+    bool perfMonitoring = false;
 };
 
 struct GameplaySettings {

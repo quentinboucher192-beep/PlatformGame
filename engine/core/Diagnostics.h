@@ -8,6 +8,8 @@
 //   · the watchdog writes a hang report when no frame starts for a while, and marks it resolved
 //     when the game comes back (Watchdog.h);
 //   · at a clean end, a « lenteur » report when the session had stalls or hitches (PerfReport.h).
+// 2.146.1: the watchdog and the « lenteur » report only with « Surveillance des performances » (setMonitoring, off by
+// default); the crash reports always.
 // Nothing is sent anywhere: the reports stay on this computer.
 
 #include <optional>
@@ -31,6 +33,11 @@ std::vector<fs::path> start(const Options& o);
 void describeSystem(const reports::SystemInfo& info);
 /// The « Images par seconde » setting changed (the reports tell it).
 void setFpsLimit(int fpsLimit);
+/// 2.146.1: « Surveillance des performances » (Paramètres › Graphismes, off by default): on, the watchdog writes its
+/// hang reports, a session with hitches ends with a « lenteur » report and the heap's summary is measured (by a worker,
+/// Application). Off, none of them. The crash reports never depend on it: always on.
+void setMonitoring(bool on);
+bool monitoring();
 /// A clean end: the watchdog stopped, the session's « lenteur » report written when worth it
 /// (`sessionReport`), the marker removed.
 void finish(bool sessionReport);

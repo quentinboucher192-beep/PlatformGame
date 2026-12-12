@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "engine/core/DiagState.h"
+#include "engine/core/Diagnostics.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Log.h"
 #include "engine/core/MemoryHolders.h"
@@ -370,33 +371,43 @@ void Application::run() {
 
 void Application::trimHeapSoon() {
     // 2.143.1: what was freed (textures' pixels, a world, a cache) given back to the system by a worker, at most every
-    // kTrimEverySeconds, when the heap keeps enough of it unused; never twice at once.
+    // kTrimEverySeconds, when the heap keeps enough of it unused; never twice at once. 2.146.1: the heap's summary read
+    // by the probe's thread too (SystemProbe.h), never by this one.
     if (resourceClock_ < trimAt_ || trimming_->load()) return;
-    const sysinfo::Heap h = sysinfo::heap();
-    if (!h.valid || h.committed < h.used + kTrimFreeBytes) return;
     trimAt_ = resourceClock_ + kTrimEverySeconds;
     trimming_->store(true);
-    std::thread(COSMIC_THREAD_BODY([flag = trimming_] {
-        sysinfo::trimHeap();
+    const bool posted = probe_.post([flag = trimming_] {
+        const sysinfo::Heap h = sysinfo::heap();
+        if (h.valid && h.committed >= h.used + kTrimFreeBytes) sysinfo::trimHeap();
         flag->store(false);
-    })).detach();
+    });
+    if (!posted) trimming_->store(false);
 }
 
-void Application::logMemory(const char* where) {
-    const sysinfo::Memory m = sysinfo::memory();
-    const sysinfo::Heap h = sysinfo::heap();
+void Application::logMemory(const char* where, bool now) {
+    // What this thread holds (the textures, the sounds, the holders the game registered — memory::addHolder: the online
+    // answers kept, a raid's worlds…), counted here; what the system says (the process's memory, the heap's summary)
+    // measured by the probe's thread, which writes the line (2.146.1: never a call to the system on this thread).
     const ResourceManager::Budget b = resources_.budget(0);
-    // The holders the game registered (memory::addHolder: the online answers kept, a raid's worlds…), by their report key.
     std::string held;
     for (const memory::Held& x : memory::measureHolders()) {
         held += ", " + std::string(x.key) + " " + std::to_string(x.measure.bytes >> 20);
         if (x.countKey && x.measure.count >= 0) held += " (" + std::to_string(x.measure.count) + ")";
     }
-    Log::info("Mémoire ({}) : engagée {} Mo, travail {} Mo, tas {} / {} Mo, textures {} Mo (+ textes {}, cibles {}, terrain {}), pixels décodés {} Mo, "
-              "sons {} Mo, libre {} Mo{}",
-              where, m.commit >> 20, m.workingSet >> 20, h.used >> 20, h.committed >> 20, Texture::liveBytes(Texture::Kind::Image) >> 20,
-              Texture::liveBytes(Texture::Kind::Text) >> 20, Texture::liveBytes(Texture::Kind::Target) >> 20,
-              Texture::liveBytes(Texture::Kind::Terrain) >> 20, b.decodedBytes >> 20, audio_.cachedBytes() >> 20, m.availPhys >> 20, held);
+    std::string ours = "textures " + std::to_string(Texture::liveBytes(Texture::Kind::Image) >> 20) + " Mo (+ textes " +
+                       std::to_string(Texture::liveBytes(Texture::Kind::Text) >> 20) + ", cibles " +
+                       std::to_string(Texture::liveBytes(Texture::Kind::Target) >> 20) + ", terrain " +
+                       std::to_string(Texture::liveBytes(Texture::Kind::Terrain) >> 20) + "), pixels décodés " +
+                       std::to_string(b.decodedBytes >> 20) + " Mo, sons " + std::to_string(audio_.cachedBytes() >> 20) + " Mo";
+    auto write = [where = std::string(where), ours = std::move(ours), held = std::move(held), heap = now || diag::monitoring()] {
+        const sysinfo::Memory m = sysinfo::memory();
+        const sysinfo::Heap h = heap ? sysinfo::heap() : sysinfo::Heap{};
+        const std::string tas = h.valid ? std::to_string(h.used >> 20) + " / " + std::to_string(h.committed >> 20) + " Mo" : "non mesuré";
+        Log::info("Mémoire ({}) : engagée {} Mo, travail {} Mo, tas {}, {}, libre {} Mo{}", where, m.commit >> 20, m.workingSet >> 20, tas, ours,
+                  m.availPhys >> 20, held);
+    };
+    if (now) write();
+    else probe_.post(std::move(write));
 }
 
 void Application::publishDiagnostics() {
@@ -430,9 +441,17 @@ void Application::publishDiagnostics() {
     // 2.145.2: what asks the system (the heap's summary, the process's memory, the display) every kSystemDiagEvery
     // calls only (about 5 s): measured each second, it cost a slow PC a frame of 25 to 90 ms each time (reports of
     // the 12/12, « Boucle : hors des phases » every second in coop and in raid). The first call measures everything.
+    // 2.146.1 (docs/PERFORMANCE.md « Mesure de la mémoire »): measured by the probe's thread (SystemProbe.h), never by
+    // this one (the heap's summary still cost a PC short of memory 10 to 56 ms every 5 s); each new measure published
+    // once, a second after it was asked at most. The heap's summary only while « Surveillance des performances » is on.
     const bool system = diagCalls_++ % kSystemDiagEvery == 0;
-    const sysinfo::Heap h = system ? sysinfo::heap() : sysinfo::Heap{};
+    if (system) probe_.request(diag::monitoring());
+    const SystemProbe::Result probed = probe_.latest();
+    const bool fresh = probed.serial != probeSerial_;
+    probeSerial_ = probed.serial;
+    const sysinfo::Heap h = fresh ? probed.heap : sysinfo::Heap{};
     if (h.valid) diag::setContext("heap_mb", std::to_string(h.used >> 20) + " / " + std::to_string(h.committed >> 20));
+    else if (fresh) diag::clearContext("heap_mb");  // not measured (the monitoring off): never a stale figure
     {
         // A holder gone (its screen left): its keys leave the context too, never a stale weight.
         static std::vector<const char*> published;  // main thread only
@@ -464,7 +483,7 @@ void Application::publishDiagnostics() {
     diag::setContext("settings", "fps_limit=" + std::to_string(fpsLimit_) + " fullscreen=" + (fullscreen_ ? "1" : "0") +
                                      " window=" + std::to_string(renderer_.width()) + "x" + std::to_string(renderer_.height()) +
                                      " lang=" + (i18n::language() == Language::English ? "en" : "fr"));
-    const sysinfo::Memory m = system ? sysinfo::memory() : sysinfo::Memory{};
+    const sysinfo::Memory m = fresh ? probed.memory : sysinfo::Memory{};
     if (m.valid) {
         diag::setContext("mem_working_mb", static_cast<int64_t>(m.workingSet >> 20));
         diag::setContext("mem_commit_mb", static_cast<int64_t>(m.commit >> 20));
@@ -475,6 +494,8 @@ void Application::publishDiagnostics() {
             uint64_t known = h.committed;
             for (int k = 0; k < static_cast<int>(Texture::Kind::Count); ++k) known += Texture::liveBytes(static_cast<Texture::Kind>(k));
             diag::setContext("mem_other_mb", static_cast<int64_t>(m.commit > known ? (m.commit - known) >> 20 : 0));
+        } else {
+            diag::clearContext("mem_other_mb");
         }
         // 2.143.1: short of memory (a PC whose RAM is 85 % used, or with less than 1,5 Go free): images released sooner.
         lowMemory_ = (m.loadPercent >= 0 && m.loadPercent >= kLowMemoryLoad) || (m.availPhys > 0 && m.availPhys < kLowMemoryFree);
@@ -484,7 +505,7 @@ void Application::publishDiagnostics() {
     if (memoryNotedNs_ == 0) memoryNotedNs_ = now;
     if (now - memoryNotedNs_ >= 300'000'000'000ull) {
         memoryNotedNs_ = now;
-        reports::noteMemory("périodique");
+        probe_.post([] { reports::noteMemory("périodique"); });  // 2.146.1: by the probe's thread
     }
 }
 

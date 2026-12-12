@@ -659,6 +659,7 @@ void GameServices::applySettings() {
             diag::setFpsLimit(settings.graphics.fpsLimit);  // what the reports tell
         }
     }
+    diag::setMonitoring(settings.graphics.perfMonitoring);  // 2.146.1: « Surveillance des performances »
     app.debugOverlay = app.debugOverlay && settings.gameplay.debugMode;
     progression.unlockAll = settings.gameplay.unlockAll;
     playStats.enabled = settings.gameplay.recordStats;

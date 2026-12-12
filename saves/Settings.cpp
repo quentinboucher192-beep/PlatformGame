@@ -33,7 +33,8 @@ Json Settings::toJson() const {
                      {"dynamicLighting", graphics.dynamicLighting},
                      {"particleQuality", graphics.particleQuality},
                      {"screenShake", graphics.screenShake},
-                     {"showFps", graphics.showFps}};
+                     {"showFps", graphics.showFps},
+                     {"perfMonitoring", graphics.perfMonitoring}};
     j["audio"] = {{"master", audio.master}, {"music", audio.music}, {"effects", audio.effects}, {"ambience", audio.ambience}};
     j["gameplay"] = {{"showTimer", gameplay.showTimer},
                      {"showInputHints", gameplay.showInputHints},
@@ -96,6 +97,7 @@ Settings Settings::fromJson(const Json& j) {
         s.graphics.particleQuality = std::clamp(jget<int>(g, "particleQuality", 2), 0, 2);
         s.graphics.screenShake = std::clamp(jget<float>(g, "screenShake", 1.0f), 0.0f, 1.5f);
         s.graphics.showFps = jget<bool>(g, "showFps", false);
+        s.graphics.perfMonitoring = jget<bool>(g, "perfMonitoring", false);
     }
     if (j.contains("audio")) {
         const Json& a = j["audio"];
