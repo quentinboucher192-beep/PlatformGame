@@ -1,4 +1,17 @@
 {
+  "2.143.0": [
+    "Raids : un groupe éliminé regarde jusqu'à la fin du raid et ne revient plus ; un groupe qui a fini son boss devient spectateur.",
+    "Raids : le premier groupe qui a fini son boss reprend la place d'un groupe éliminé, tout tel qu'il l'a laissé (ennemis, objectifs, point de passage) ; dans l'Horloger, même si d'autres groupes jouent encore ce monde.",
+    "L'Horloger : un groupe qui a fini son monde n'est plus envoyé dans un autre monde ; il regarde, prêt à répondre à un appel à l'aide.",
+    "Raids : une tablette n'attend plus un humain quand votre personnage est piloté par l'IA ; l'IA choisit elle-même, et une touche vous rend la main.",
+    "Les images ne sont plus jamais lues au moment d'être dessinées : une image pas encore prête apparaît une ou deux images plus tard au lieu de figer le jeu.",
+    "Les grandes images (planches des boss) partent vers la carte graphique par morceaux, sans à-coup.",
+    "Raids : les images de la zone affichée, des phases à venir de ses boss, de Nova, des tirs, des effets et de l'interface restent en mémoire jusqu'à la zone suivante ; moins de libérations et de relectures quand la mémoire ne manque pas.",
+    "« Simuler un raid complet » : les mondes des groupes sont préparés en arrière-plan derrière la carte d'attente.",
+    "Sauvegardes, succès, collection et réponses gardées de Cosmic Online sont écrits en arrière-plan ; ADMINISTRATION indique les fichiers en attente d'écriture.",
+    "Collection : les durées des musiques et « Enregistrer en image (PNG) » ne figent plus l'écran ; les musiques se chargent en arrière-plan.",
+    "Rapports de performance : la mémoire est détaillée (images, surfaces de dessin, pixels en attente, tas, réponses en ligne, raid simulé, reste non détaillé, écran) et chaque partie du rendu est nommée."
+  ],
   "2.142.2": [
     "Raids : les panneaux « Objectifs » et « Ce qu'il reste à faire » ne montrent plus que ce qui reste à faire, ce qui concerne votre zone d'abord ; une seule ligne quand tout est fait.",
     "Raids : les portes qui changent de zone se passent avec Interagir ; une bulle montre la touche (clavier ou manette) et la destination.",

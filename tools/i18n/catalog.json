@@ -18947,6 +18947,12 @@
    ]
   },
   {
+   "fr": "Collection : les durées des musiques et « Enregistrer en image (PNG) » ne figent plus l'écran ; les musiques se chargent en arrière-plan.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Collection : pastilles sur le Vestiaire, la Route des étoiles, chaque catégorie et chaque nouvelle récompense ; Guide des pouvoirs : sur chaque fiche au cadre pointillé doré et sur le bouton de page qui y mène.",
    "where": [
     "data/news/changelog.json"
@@ -46628,6 +46634,12 @@
    ]
   },
   {
+   "fr": "L'Horloger : un groupe qui a fini son monde n'est plus envoyé dans un autre monde ; il regarde, prêt à répondre à un appel à l'aide.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "L'Horloger : « Simuler un raid complet » joue tout le raid en local — groupes de 8 sur les six mondes, un groupe qui a fini part aider un autre monde, puis tous montent vers l'Innommé.",
    "where": [
     "data/news/changelog.json"
@@ -56335,6 +56347,12 @@
    ]
   },
   {
+   "fr": "Les grandes images (planches des boss) partent vers la carte graphique par morceaux, sans à-coup.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les gravats remontent du sol ! Restez en hauteur",
    "where": [
     "data/raids/horloger/ruines/zone_1.json"
@@ -56481,6 +56499,12 @@
    "where": [
     "game/cosmetics/CreationImages.cpp",
     "server/src/creationAssets.ts"
+   ]
+  },
+  {
+   "fr": "Les images ne sont plus jamais lues au moment d'être dessinées : une image pas encore prête apparaît une ou deux images plus tard au lieu de figer le jeu.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -78435,6 +78459,12 @@
    ]
   },
   {
+   "fr": "Raids : le premier groupe qui a fini son boss reprend la place d'un groupe éliminé, tout tel qu'il l'a laissé (ennemis, objectifs, point de passage) ; dans l'Horloger, même si d'autres groupes jouent encore ce monde.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Raids : le temps du raid se compte à rebours (rouge dans la dernière minute) ; plus de plateformes dans les antres et l'arène du Cœur ; ouvrir le menu (Tab) en courant ne fait plus défiler ses onglets ; les Gigaboss et le Cœur rééquilibrés (environ 10 min pour un bon groupe de 8 à 3 / 5) ; la difficulté d'un événement (1 à 5) change vraiment leur vie et leurs dégâts, affichés à côté du choix (titan 13).",
    "where": [
     "data/news/changelog.json"
@@ -78448,6 +78478,12 @@
   },
   {
    "fr": "Raids : les images d'une zone sont préparées en arrière-plan à son entrée ; plus de saccade quand un ennemi, un boss ou une nouvelle phase apparaît.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Raids : les images de la zone affichée, des phases à venir de ses boss, de Nova, des tirs, des effets et de l'interface restent en mémoire jusqu'à la zone suivante ; moins de libérations et de relectures quand la mémoire ne manque pas.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -78543,6 +78579,12 @@
    ]
   },
   {
+   "fr": "Raids : un groupe éliminé regarde jusqu'à la fin du raid et ne revient plus ; un groupe qui a fini son boss devient spectateur.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Raids : un joueur qui revient après une coupure ne fige plus la partie des autres et n'est plus rejoué en accéléré : il rattrape derrière sa barre puis reprend au direct.",
    "where": [
     "data/news/changelog.json"
@@ -78556,6 +78598,12 @@
   },
   {
    "fr": "Raids : un vestiaire de l'antre, entre l'expédition et l'arène du Gigaboss (et avant le Cœur) : ajustez vos pouvoirs pour le boss, puis tous les joueurs présents sur la plaque « Prêts » partent ensemble. Dans la zone d'avant, un indicateur donne la distance jusqu'au passage le long du parcours (« Passage vers l'antre : 124 m »), sa direction et s'il est ouvert ; il se place dans l'éditeur du HUD, onglet « Raids ».",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Raids : une tablette n'attend plus un humain quand votre personnage est piloté par l'IA ; l'IA choisit elle-même, et une touche vous rend la main.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -79043,6 +79091,12 @@
   },
   {
    "fr": "Rapports : « Copier le rapport » (presse-papiers) et « Exporter » (un .zip avec le rapport, sa version lisible et son minidump), au clavier, à la manette et à la souris ; rien de secret n'y figure (jetons, mots de passe, adresses retirés).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Rapports de performance : la mémoire est détaillée (images, surfaces de dessin, pixels en attente, tas, réponses en ligne, raid simulé, reste non détaillé, écran) et chaque partie du rendu est nommée.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -87155,6 +87209,12 @@
   },
   {
    "fr": "Sauvegardes : la copie complète ne s'arrête plus sur « délai dépassé » (le jeu attend jusqu'à 10 minutes, la vérification et l'import aussi) ; une barre de progression montre son avancement réel, table par table puis fichier par fichier, avec un bouton « Actualiser ».",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Sauvegardes, succès, collection et réponses gardées de Cosmic Online sont écrits en arrière-plan ; ADMINISTRATION indique les fichiers en attente d'écriture.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -113884,6 +113944,12 @@
    "fr": "« Réessayer en entraînement » : réapparition sur place après une chute, hors classements",
    "where": [
     "ui/screens/ResultsScene.cpp"
+   ]
+  },
+  {
+   "fr": "« Simuler un raid complet » : les mondes des groupes sont préparés en arrière-plan derrière la carte d'attente.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
