@@ -765,8 +765,8 @@ export class CoopRoom extends DurableObject<Bindings> {
             next: this.next,
             // 2.69: `ping` (ms, -1 unknown): the latency each game measured, for the raids' live panel (raidWorld.ts).
             seats: this.seats.map((s, i) => ({ seat: i, player_id: s.playerId, name: s.name, connected: s.ws !== null && !s.absent, absent: s.absent, vacant: s.vacant, ping: s.rtt, ready: s.ready, held: s.held })),
-            // 2.144: a test's invited players come after its start, waiting for its next launch.
-            waiting: [...this.waiting.values()].map((w) => ({ player_id: w.playerId, name: w.name })),
+            // 2.144: a test's invited players come after its start, waiting for its next launch (a test only: a coop room's status is unchanged).
+            ...(this.info?.test ? { waiting: [...this.waiting.values()].map((w) => ({ player_id: w.playerId, name: w.name })) } : {}),
             raid: this.info?.raid
                 ? { mask: this.raidMask, states: this.raidStates.length, heart: this.raidHeart, restores: this.restores, stored: this.storedSteps }
                 : null,

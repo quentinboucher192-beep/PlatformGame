@@ -5,7 +5,7 @@
 
 import { env, SELF } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
-import { Msg } from "../src/coop";
+import { FEATURE_RELAUNCH, FEATURE_RESUME, Msg } from "../src/coop";
 import {
     Bucket,
     CHAT_LINE,
@@ -224,7 +224,7 @@ describe("raid chat: the relays of an event", () => {
         const a = await Promise.all(aube.map((p) => connect(p, instA, "", { "x-chat-label": "[FAUX]·9", "x-chat-member": "1" })));
         const b = await Promise.all(nuit.map((p) => connect(p, instB)));
         // WELCOME says the relay carries the chat.
-        for (const g of [...a, ...b]) expect(g.welcome()![3]).toBe(FEATURE_CHAT);
+        for (const g of [...a, ...b]) expect(g.welcome()![3]).toBe(FEATURE_CHAT | FEATURE_RESUME); // 2.144: the return to the same step
         // « Groupe »: the three of AUBE, never NUIT; the author's account and name from the session (not « Faux nom »).
         a[1]!.send(chatSend(0, "  On   attaque\tle golem ?\u0007 "));
         await until(() => a.every((g) => g.lines().length >= 1));
@@ -341,17 +341,20 @@ describe("raid chat: an administrator's test with invited players (one room)", (
             expect(res.status).toBe(101);
             return new Game(res.webSocket!);
         };
-        const ga = await open(a);
-        ga.hello();
-        await until(() => !!ga.welcome());
-        expect(ga.welcome()![3]).toBe(FEATURE_CHAT);
-        ga.send(Uint8Array.from([Msg.Start, 8]));
-        await until(() => ga.got.some((m) => m[0] === Msg.Go));
+        // 2.144: the invitation leaves from the settings; the player accepts and waits in the test's lobby, then « Lancer »
+        // starts everyone at step 0 (a player accepting after the launch would wait for the next one, raidTestLobby.test.ts).
         expect((await api("POST", `${V}/admin/raid-tests/${test}/invitations`, { token: a.token, body: { player_id: p.id, group: 2 } })).status).toBe(201);
         expect((await api("POST", `${V}/raid-tests/${test}/accept`, { token: p.token, body: { fingerprint: FP } })).status).toBe(200);
         const gp = await open(p);
         gp.hello();
         await until(() => !!gp.welcome());
+        expect((await api("POST", `${V}/admin/raid-tests/${test}/launch`, { token: a.token, body: { fingerprint: FP } })).status).toBe(200);
+        const ga = await open(a);
+        ga.hello();
+        await until(() => !!ga.welcome());
+        expect(ga.welcome()![3]).toBe(FEATURE_CHAT | FEATURE_RESUME | FEATURE_RELAUNCH); // 2.144: a test can be relaunched
+        ga.send(Uint8Array.from([Msg.Start, 8]));
+        await until(() => ga.got.some((m) => m[0] === Msg.Go) && gp.got.some((m) => m[0] === Msg.Go));
         // Not the same group: « Groupe » never crosses, « Raid » reaches the whole test (its room alone).
         ga.send(chatSend(0, "Groupe 1, à vous."));
         ga.send(chatSend(1, "Tout le monde : on commence."));
