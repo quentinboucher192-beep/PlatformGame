@@ -1633,10 +1633,10 @@ public:
                                   const int id = jget<int>(z, "id", 0);
                                   if (retake_.count(id) && jget<bool>(z, "finished", false))
                                       notify("ZONE REPRISE · " + jstr(z, "name"), "Terminée par le groupe de renfort " + jstr(z, "finished_by", "?") + ".", kGreen,
-                                             raidmenu::Section::Zones, "sounds/boss_phase_clear.wav");
+                                             raidmenu::Section::Zones, "sounds/boss_phase_clear.wav", false, id != run_->zone());  // 2.142.2
                                   else if (branchRead_ && !retake_.count(id) && out.count(id) && !(run_ && run_->wipedZone() == id))  // own wipe: told already
                                       notify("ZONE À REPRENDRE · " + jstr(z, "name"), out[id] + " est tombé : un groupe qui a fini sa zone peut la reprendre.", kDanger,
-                                             raidmenu::Section::Remaining, "sounds/enemy_alert.wav");
+                                             raidmenu::Section::Remaining, "sounds/enemy_alert.wav", false, id != run_->zone());  // 2.142.2
                               }
                           branchRead_ = true;
                           retake_ = std::move(out);
@@ -1780,6 +1780,7 @@ public:
             fps_.layout(ui, g_.settings.graphics.showFps, fpsTaken());  // 2.132
             drawRaidHud(w);
             drawArmoryLabels(w, view);  // 2.77: the names of the armory's powers
+            drawPassagePrompt(w, view);  // titan 22 / Horloger 5: « Interagir » takes a passage
             drawArrows(w, view);  // first: the bubbles keep off them
             if (test_ && !paused_ && !ended_ && !overlay_.menu.isOpen()) drawBotThoughts(w, view);  // 2.79
             fps_.draw(ui);  // 2.132: over the game and its HUD, under the map, the menus and the pause
@@ -2731,9 +2732,10 @@ public:
     }
 
     /// 2.77: in an armory, the name of each power over its tablet (its icon and cost when there is room;
-    /// raidhud::armoryLabels), never over the HUD (display only).
+    /// raidhud::armoryLabels), never over the HUD (display only). 2.142.2: the lair's armory too (the Horloger's vestiaires,
+    /// Asterion's before each arena): they had none.
     void drawArmoryLabels(GameWorld& w, const WorldView& view) {
-        if (!run_ || run_->zone() != 0) return;
+        if (!run_ || !raid::Branch::isArmory(run_->zone())) return;
         auto labels = raidhud::armoryLabels(g_.ui, w, view);
         labels.erase(std::remove_if(labels.begin(), labels.end(),
                                     [&](const raidhud::ArmoryLabel& l) {
@@ -2743,6 +2745,24 @@ public:
                                     }),
                      labels.end());
         raidhud::drawArmoryLabels(g_.ui, labels);
+    }
+
+    /// Titan 22 / Horloger 5 (docs/RAIDS.md « Les portes se passent avec Interagir »): standing in an open passage that changes
+    /// zone, the key of « Interagir » and where it leads, over it (raidhud::drawPassagePrompt; display only: the press goes
+    /// through this player's frame, RaidRun::checkPassages).
+    void drawPassagePrompt(GameWorld& w, const WorldView& view) {
+        if (!run_ || spectating() || paused_ || ended_ || local_ < 0 || local_ >= w.teamSize()) return;
+        if (w.member(local_).presence != GameWorld::Presence::Playing) return;
+        const Player& me = w.playerAt(local_);
+        if (!me.alive() || me.respawning()) return;
+        for (const raid::Passage& p : run_->rules().passages) {
+            if (!p.rect.intersects(me.box) || !run_->passageOpen(p) || (!p.plate.empty() && !run_->plateDone(p.plate))) continue;
+            const raid::ZoneInfo* to = branch_->zone(p.arrival());
+            const std::string text = i18n::keep(i18n::tr("Passer vers") + " " + i18n::tr(to ? std::string(to->name) : std::string("?")));
+            const Rect box = raidhud::drawPassagePrompt(g_.ui, view.toScreen(p.rect), text, hudRects_);
+            if (!box.empty()) hudRects_.push_back(box);
+            return;
+        }
     }
 
     // ------------------------------------------------------------------ 2.75: the spectator mode
@@ -4332,8 +4352,9 @@ public:
                kGreen, raidmenu::Section::Zones, "sounds/boss_phase_clear.wav", true);
     }
 
-    /// 2.75.5: a notification (its sound, the journal with its time in the raid).
-    void notify(std::string title, std::string text, Color c, raidmenu::Section section, const char* sound, bool table = false) {
+    /// 2.75.5: a notification (its sound, the journal with its time in the raid). 2.142.2: `elsewhere` (what happens off this
+    /// player's screen: another zone, another group): in the journal only, without its sound.
+    void notify(std::string title, std::string text, Color c, raidmenu::Section section, const char* sound, bool table = false, bool elsewhere = false) {
         raidmenu::Notice n;
         n.title = std::move(title);
         n.text = std::move(text);
@@ -4341,6 +4362,10 @@ public:
         n.section = section;
         n.table = table;
         n.raidSeconds = run_ ? static_cast<float>(run_->tick()) / static_cast<float>(kSimHz) : 0.0f;
+        if (elsewhere) {
+            overlay_.notices.record(std::move(n));
+            return;
+        }
         overlay_.notices.push(std::move(n));
         // 2.143: an asset path (« sounds/checkpoint.wav »), found where every sound is (ResourceManager::soundPath):
         // handed as it was to the mixer, it was never found (« Cannot load audio sounds/boss_phase_clear.wav »).
@@ -4383,9 +4408,10 @@ public:
             for (const raid::ZoneInfo& z : branch_->zones)
                 if (z.id > 0 && z.id < 32 && z.id != run_->zone() && ((zones & ~seenZones_) >> z.id) & 1u)
                     notify("BRANCHE · Zone terminée : " + z.name, "Validée par le serveur pour toute la branche.", kGreen, raidmenu::Section::Zones,
-                           "sounds/checkpoint.wav");
+                           "sounds/checkpoint.wav", false, true);  // 2.142.2: another zone (the journal only)
             for (const raid::EffectInfo& e : branch_->effects)
-                if (raid::Branch::on(links & ~seenLinks_, e)) notify("TITAN", e.label, kViolet, raidmenu::Section::Titan, "sounds/portal.wav");
+                if (raid::Branch::on(links & ~seenLinks_, e))  // 2.142.2: on the screen when it acts in this zone, else the journal
+                    notify("TITAN", e.label, kViolet, raidmenu::Section::Titan, "sounds/portal.wav", false, !e.inZone(run_->zone()));
         }
         seenZones_ = zones;
         seenLinks_ = links;
@@ -4836,23 +4862,23 @@ public:
     /// validated; « en attente de validation » when only this group did it), its ambushes and co-op
     /// plates, then each zone of the branch still to finish with what it misses (to take back first).
     std::vector<raidhud::Line> remainingLines(GameWorld& w) {
-        std::vector<raidhud::Line> lines;
+        // 2.142.2: only what is left to do (nothing finished), this zone's first (raidhud::unfinished).
+        std::vector<raidhud::Line> lines, after;
         const Color todo{255, 176, 74, 255};
         const raid::ZoneGoals here = raid::zoneGoals(*branch_, run_->zone(), run_->validated(), run_->localDone());
-        // 2.78: where each player of the group is (each one changes zone alone).
-        if (const std::string where = groupWhere(); !where.empty()) lines.push_back({"i", where, kSky});
-        if (here.finished) lines.push_back({"OK", "Zone terminée", kGreen});
+        // 2.78: where each player of the group is (each one changes zone alone): after this zone's lines.
+        if (const std::string where = groupWhere(); !where.empty()) after.push_back({"i", where, kSky});
         // Raid 2: the world's missions first (their progress, what they wait for); not again among the zone's requirements.
         std::vector<std::string> missionLabels;
         for (const raid::MissionRules& m : run_->rules().missions) missionLabels.push_back(m.label);
-        for (raidhud::Line& l : horlogerview::missionLines(*run_, w)) lines.push_back(std::move(l));
+        const Vec2 me = local_ >= 0 && local_ < w.teamSize() ? w.playerAt(local_).center() : w.level().bounds.center();
+        for (raidhud::Line& l : horlogerview::missionLines(*run_, w, &me)) lines.push_back(std::move(l));
         if (const auto fell = retake_.find(run_->zone()); fell != retake_.end() && !here.finished)
             lines.push_back({"!", "Zone à reprendre : " + fell->second + " est tombé ici, finissez-la à sa place", kDanger});
         for (const raid::Requirement& r : here.items) {
             if (r.access) continue;  // the group is in it
             if (std::find(missionLabels.begin(), missionLabels.end(), r.text) != missionLabels.end()) continue;  // raid 2: listed above
-            if (r.done) lines.push_back({r.pending ? "…" : "OK", r.text + (r.pending ? " · validation du serveur en attente" : ""), r.pending ? kGold : kGreen});
-            else lines.push_back({r.progress.empty() ? (r.optional ? "◆" : "→") : r.progress, r.text, r.optional ? kViolet : todo});
+            if (!r.done) lines.push_back({r.progress.empty() ? (r.optional ? "◆" : "→") : r.progress, r.text, r.optional ? kViolet : todo});
         }
         // The zone's ambushes that are not an objective themselves (in the level's order), its plates.
         std::vector<const CombatZoneEntity*> fights;
@@ -4868,15 +4894,15 @@ public:
         for (size_t i = 0; i < fights.size(); ++i) {
             const CombatZoneEntity* c = fights[i];
             const std::string name = fights.size() > 1 ? "Embuscade " + std::to_string(i + 1) + " sur " + std::to_string(fights.size()) : std::string("Embuscade");
-            if (c->cleared()) lines.push_back({"OK", name + " : nettoyée", kGreen});
-            else if (c->started()) lines.push_back({std::to_string(c->wavesDone()) + " / " + std::to_string(c->waveCount()), name + " : vague en cours", kViolet});
+            if (c->cleared()) continue;
+            if (c->started()) lines.push_back({std::to_string(c->wavesDone()) + " / " + std::to_string(c->waveCount()), name + " : vague en cours", kViolet});
             else lines.push_back({"→", name + " : à venir", todo});
         }
         for (size_t k = 0; k < run_->rules().coops.size(); ++k) {
             const raid::RaidRun::CoopView v = run_->coop(k);
             const std::string& label = run_->rules().coops[k].label;
-            if (v.done) lines.push_back({"OK", label, kGreen});
-            else if (v.ambush) lines.push_back({"!", label + " — " + raid::Branch::ambushesLeftText({v.ambushLeft, v.ambushTotal}), kViolet});  // titan 12
+            if (v.done) continue;
+            if (v.ambush) lines.push_back({"!", label + " — " + raid::Branch::ambushesLeftText({v.ambushLeft, v.ambushTotal}), kViolet});  // titan 12
             else if (v.needEchoes > 0)  // la Forge: a vanne (its player, then its echo a turn later)
                 lines.push_back({std::to_string(std::min(v.on, std::max(0, v.need)) + std::min(v.echoes, v.needEchoes)) + " / " + std::to_string(std::max(1, v.need) + v.needEchoes),
                                  label + " : un joueur et son écho sur la plaque", todo});
@@ -4909,10 +4935,10 @@ public:
                               i18n::keep(i18n::tr(g.name) + colon + i18n::tr(miss) + (g.optional ? " " + i18n::tr("(facultatif)") : "")),
                               g.optional ? kViolet : g.reachable ? kSky : kDim});
         }
-        lines.push_back({"", retake.empty() && branch.empty() ? "BRANCHE · toutes les autres zones sont terminées" : "BRANCHE · ce qu'il manque", kSky});
-        for (auto& l : retake) lines.push_back(std::move(l));
-        for (auto& l : branch) lines.push_back(std::move(l));
-        return lines;
+        if (!retake.empty() || !branch.empty()) after.push_back({"", "BRANCHE · ce qu'il manque", kSky});
+        for (auto& l : retake) after.push_back(std::move(l));
+        for (auto& l : branch) after.push_back(std::move(l));
+        return raidhud::unfinished(lines, after, "Tout est fait : plus rien à finir dans cette branche.");
     }
 
     /// 2.72: the objectives' lines (the zone's, its locked passages, its mechanisms, the links of the
@@ -4923,8 +4949,9 @@ public:
         for (const raid::ZoneObjective& zo : run_->rules().objectives) {
             const raid::ObjectiveInfo& o = branch_->objectives[static_cast<size_t>(zo.index)];
             const bool done = raid::Branch::done(mask, o.index);
-            std::string mark = done ? "OK" : o.optional ? "◆" : "→";
-            Color c = done ? kGreen : o.optional ? kViolet : Color{255, 176, 74, 255};
+            if (done) continue;  // 2.142.2: only what is left to do
+            std::string mark = o.optional ? "◆" : "→";
+            const Color c = o.optional ? kViolet : Color{255, 176, 74, 255};
             if (!o.pair.empty()) {
                 int n = 0, total = 0;
                 for (const auto& x : branch_->objectives)
@@ -4932,7 +4959,7 @@ public:
                         ++total;
                         n += raid::Branch::done(mask, x.index);
                     }
-                if (!done) mark = std::to_string(n) + " / " + std::to_string(total);
+                mark = std::to_string(n) + " / " + std::to_string(total);
             }
             lines.push_back({mark, o.label, c});
         }
@@ -4955,16 +4982,14 @@ public:
         for (size_t k = 0; k < run_->rules().coops.size(); ++k) {
             const raid::RaidRun::CoopView v = run_->coop(k);
             const std::string& label = run_->rules().coops[k].label;
-            if (v.done) lines.push_back({"OK", label + " : en marche", kGreen});
-            else if (v.ambush) lines.push_back({"!", label + " — " + raid::Branch::ambushesLeftText({v.ambushLeft, v.ambushTotal}), kViolet});  // titan 12
+            if (v.done) continue;  // 2.142.2: only what is left to do
+            if (v.ambush) lines.push_back({"!", label + " — " + raid::Branch::ambushesLeftText({v.ambushLeft, v.ambushTotal}), kViolet});  // titan 12
             else if (v.needEchoes > 0)  // la Forge: a vanne
                 lines.push_back({std::to_string(v.on + std::min(v.echoes, v.needEchoes)) + " / " + std::to_string(v.need + v.needEchoes),
                                  label + " : un joueur et son écho sur la plaque", kGold});
             else if (v.need > 0) lines.push_back({std::to_string(v.on) + " / " + std::to_string(v.need), label + " : joueurs ensemble sur la plaque", kGold});
         }
         // 2.68: what the other branches of the titan did here (a link on in this zone).
-        for (const raid::EffectInfo& e : branch_->effects)
-            if (e.kind != "open" && e.inZone(run_->zone()) && raid::Branch::on(mask, e)) lines.push_back({"◊", e.label, kGreen});
         if (!run_->rules().sealedLabel.empty()) lines.push_back({"■", run_->rules().sealedLabel, kGold});
         if (const CombatZoneEntity* amb = w.activeAmbush()) {
             // 2.68: the ambush under way (its storeys, its waves, the enemies left: violet arrows too).
@@ -4979,8 +5004,10 @@ public:
             gigabossLines(w, marks, texts, colors);
             for (size_t i = 0; i < marks.size(); ++i) lines.push_back({marks[i], texts[i], colors[i]});
         }
-        if (lines.empty()) lines.push_back({"·", "Aucun objectif dans cette zone : avancez vers les passages.", kDim});
-        return lines;
+        // 2.142.2: only what is left to do (a gigaboss's « OK » lines go too).
+        const bool any = !run_->rules().objectives.empty() || !run_->rules().coops.empty() || !lines.empty();
+        return raidhud::unfinished(lines, {}, any ? "Tout est fait dans cette zone : avancez vers les passages."
+                                                  : "Aucun objectif dans cette zone : avancez vers les passages.");
     }
 
     /// 2.75.5: the simulation's alerts now told as notifications (a zone finished, the titan, the world,
@@ -4995,8 +5022,10 @@ public:
         std::vector<raidhud::Line> show;
         for (const raid::Alert& a : run_->alerts()) {
             if (run_->tick() - a.tick >= 8 * 120 || toldAsNotice(a.text)) continue;
-            // 2.78: what happens in another zone stays there; who changes zone is told to everyone.
-            if (a.zone != 0 && a.zone != run_->zone() && a.seat < 0) continue;
+            // 2.78: what happens in another zone stays there. 2.142.2: who changes zone, only when it is this player or
+            // when they come into this zone; a plate, an objective, a checkpoint only on a screen that sees it (or its doer's).
+            if (a.zone != 0 && a.zone != run_->zone() && a.seat != local_) continue;
+            if (!a.at.empty() && a.by != local_ && !run_->world().seenHere(a.at)) continue;
             const std::string text = a.seat >= 0 ? i18n::keep(seatName(a.seat) + " · " + i18n::tr(a.text)) : a.text;
             show.push_back({"", text, a.kind == raid::Alert::Kind::Branch ? kGreen : a.kind == raid::Alert::Kind::Danger ? kDanger : kGold});
         }

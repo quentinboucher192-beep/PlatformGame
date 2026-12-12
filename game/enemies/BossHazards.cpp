@@ -343,6 +343,7 @@ void BossHazards::fixedUpdate(GameWorld& w, float dt) {
                 DamageInfo dmg;
                 dmg.amount = pl.damage;
                 dmg.type = DamageType::Contact;
+                dmg.lasting = true;  // 2.142.2: a pull's core (no red flash)
                 dmg.source = pl.center;
                 dmg.knockback = 240.0f;
                 w.damagePlayer(dmg);
@@ -372,6 +373,7 @@ void BossHazards::fixedUpdate(GameWorld& w, float dt) {
             DamageInfo dmg;
             dmg.amount = f.damage;
             dmg.type = DamageType::Hazard;
+            dmg.lasting = true;  // 2.142.2: its tide (no red flash)
             dmg.source = {cx, p.box.bottom() + 24.0f};
             dmg.knockback = 120.0f;
             bool hurt = w.damagePlayer(dmg);
@@ -397,6 +399,7 @@ void BossHazards::fixedUpdate(GameWorld& w, float dt) {
                 DamageInfo dmg;
                 dmg.amount = wl.damage;
                 dmg.type = DamageType::Contact;
+                dmg.lasting = true;  // 2.142.2: its wall of thorns (no red flash)
                 dmg.source = {wl.rect.center().x, p.center().y};
                 dmg.knockback = 200.0f;
                 w.damagePlayer(dmg);
@@ -445,6 +448,7 @@ void BossHazards::fixedUpdate(GameWorld& w, float dt) {
             DamageInfo dmg;
             dmg.amount = c.damage;
             dmg.type = DamageType::Contact;
+            dmg.lasting = true;  // 2.142.2: a burning circle (no red flash)
             dmg.source = {c.area.center().x, p.center().y + 6.0f};  // out of it by the nearest side
             dmg.knockback = 150.0f;
             if (w.damagePlayer(dmg)) w.particles().emit("fire_burst", p.center(), 0.8f);

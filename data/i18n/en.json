@@ -19995,6 +19995,9 @@
     "Mémoire des sons (Mo)": "Sound memory (MB)",
     "Mémoire des textes (Mo)": "Text memory (MB)",
     "Mémoire du terrain (Mo)": "Terrain memory (MB)",
-    "Textures sans leurs pixels (non dessinées)": "Textures without their pixels (not drawn)"
+    "Textures sans leurs pixels (non dessinées)": "Textures without their pixels (not drawn)",
+    "Tout est fait dans cette zone : avancez vers les passages.": "Everything is done in this zone: head for the passages.",
+    "Tout est fait : plus rien à finir dans cette branche.": "All done: nothing left to finish in this branch.",
+    "Passer vers": "Go to"
   }
 }

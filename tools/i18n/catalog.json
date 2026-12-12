@@ -11972,12 +11972,6 @@
    ]
   },
   {
-   "fr": "BRANCHE · toutes les autres zones sont terminées",
-   "where": [
-    "ui/screens/RaidGameScene.cpp"
-   ]
-  },
-  {
    "fr": "BRANCHE · Zone terminée : {0}",
    "where": [
     "game/raid/RaidRun.cpp",
@@ -66545,8 +66539,7 @@
     "game/raid/PelerinRoutine.cpp",
     "game/raid/TitanusRoutine.cpp",
     "game/raid/VoidwormRoutine.cpp",
-    "ui/online/HorlogerView.cpp",
-    "ui/screens/HudEditorScene.cpp",
+    "ui/online/RaidHud.h",
     "ui/screens/RaidBranchScene.cpp",
     "ui/screens/RaidGameScene.cpp",
     "ui/screens/RaidTitanScene.cpp",
@@ -70518,6 +70511,12 @@
    "fr": "Passer le didacticiel ?",
    "where": [
     "ui/screens/TutorialScenes.cpp"
+   ]
+  },
+  {
+   "fr": "Passer vers",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -80353,12 +80352,6 @@
   },
   {
    "fr": "Registre : transcrit par un autre groupe, chaque levier à son heure",
-   "where": [
-    "ui/online/HorlogerView.cpp"
-   ]
-  },
-  {
-   "fr": "Registre ouvert",
    "where": [
     "ui/online/HorlogerView.cpp"
    ]
@@ -96909,6 +96902,18 @@
    ]
   },
   {
+   "fr": "Tout est fait : plus rien à finir dans cette branche.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Tout est fait dans cette zone : avancez vers les passages.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Tout est synchronisé",
    "where": [
     "ui/screens/OnlineRankingScene.cpp"
@@ -102200,12 +102205,6 @@
    ]
   },
   {
-   "fr": "Vaincre le golem gardien",
-   "where": [
-    "ui/screens/HudEditorScene.cpp"
-   ]
-  },
-  {
    "fr": "Vaincre le Jardinier",
    "where": [
     "data/raids/essais/jardinier/branch.json"
@@ -106774,12 +106773,6 @@
    ]
   },
   {
-   "fr": "Zone terminée",
-   "where": [
-    "ui/screens/RaidGameScene.cpp"
-   ]
-  },
-  {
    "fr": "zone terminée",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -107815,12 +107808,6 @@
    ]
   },
   {
-   "fr": "{0} : en marche",
-   "where": [
-    "ui/screens/RaidGameScene.cpp"
-   ]
-  },
-  {
    "fr": "{0} : en vérification",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -108005,12 +107992,6 @@
    "fr": "{0} : modifié (seuls les objets de l'entité peuvent être retirés)",
    "where": [
     "server/src/enemyDeletion.ts"
-   ]
-  },
-  {
-   "fr": "{0} : nettoyée",
-   "where": [
-    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -112634,12 +112615,6 @@
    "where": [
     "game/online/Raids.cpp",
     "ui/online/ContribBoard.cpp"
-   ]
-  },
-  {
-   "fr": "{0} · validation du serveur en attente",
-   "where": [
-    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {

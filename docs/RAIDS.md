@@ -5193,6 +5193,45 @@ hors du panneau) et dans un raid simulé (tous ses groupes) ; le bouton du Dôme
 de la pause d'un raid, en français et en anglais. `server/test/raidContributions.test.ts` : ce que voit un membre du clan, ce
 qui reste privé, 404 pour un inconnu.
 
+## 54. Les portes se passent avec Interagir (`TITAN_REVISION` 22, `HORLOGER_REVISION` 5)
+
+Un passage qui fait changer de zone (la porte d'une zone, le retour, la porte du vestiaire après la plaque « Prêts »)
+ne se prend plus en marchant dedans : le joueur qui s'y tient appuie sur **Interagir** (la touche du clavier ou le
+bouton de la manette qu'il a choisis dans *Paramètres › Contrôles*). Au-dessus du passage, tant qu'il s'y tient et
+qu'il est ouvert, une bulle mesurée montre la touche réellement liée et la destination (« [E] Passer vers la Veine »,
+« [X] Passer vers… » à la manette) ; elle ne passe jamais sous un panneau du HUD (plus petite sur un écran étroit,
+jamais hors de l'écran).
+
+* **La règle** (`RaidRun::checkPassages`) : l'appui (`InputFrame::pressed`, bit `Interact`) passe par la trame du
+  joueur, comme tout choix pendant une partie : les replays restent exacts, tous les jeux de l'instance décident au même
+  pas. Tenir la touche en entrant ne suffit pas (il faut un nouvel appui dans le passage). Un passage verrouillé dit
+  toujours pourquoi, une fois, à l'entrée.
+* **La plaque « Prêts »** du vestiaire reste une plaque : tenue par les joueurs qu'il faut, elle emmène ceux qui sont
+  dessus, sans touche. Ceux qui arrivent après, quand sa porte est ouverte, la passent avec Interagir.
+* **Les joueurs simulés** appuient eux aussi sur Interagir dans le passage par lequel ils sortent (`TestBots::drive`) :
+  le test complet du raid et l'administrateur AFK joué par l'IA avancent comme avant.
+* **Les portes qui attendent tout le monde** (règles de coopération 4, `passagesWait`) sont des portes du niveau (une
+  arène qui se referme derrière le groupe) : elles ne changent pas de zone et ne demandent aucune touche ; rien ne change
+  pour elles.
+* Une règle du déroulement change : `TITAN_REVISION` passe à **22** et `HORLOGER_REVISION` à **5** (le relais
+  n'assemble que des jeux de la même révision ; le serveur la lit dans `raidTitan.json` et `raidHorloger.json`).
+
+### Ce qui concerne votre écran (affichage seulement)
+
+En raid comme en coopération, ce qui arrive dans le monde ne s'annonce que sur l'écran qui le voit (docs/COOP.md,
+« Ce qui concerne votre écran ») : la phase d'un boss hors de l'écran ne donne ni titre, ni son de phase, ni éclair ;
+une alerte d'objectif, de plaque ou de point de contrôle n'apparaît que si sa place est dans la vue (ou pour le joueur qui
+l'a fait) ; une zone terminée ailleurs, une zone à reprendre ou reprise, un lien du titan qui agit dans une autre zone
+vont au **journal** du menu du raid sans notification à l'écran. Les panneaux « Objectifs » et « Ce qu'il reste à faire »
+ne listent que ce qui reste à faire (plus de lignes « OK »), ceux de la zone du joueur d'abord (pour l'Horloger, les
+missions de son étage d'abord). Les vestiaires d'avant l'arène (tous ceux de l'Horloger, ceux d'Asterion avant chaque
+antre) montrent le nom de chaque pouvoir au-dessus de sa tablette, comme le premier vestiaire d'Asterion.
+
+### Tests
+
+`tests/test_raid_zones.cpp` (« a passage is taken with « Interagir » »), `tests/test_raid_screen.cpp` (les lignes qui
+restent, le filtre de l'écran, l'éclair rouge), `tests/test_raid_bots.cpp` (le vestiaire, l'administrateur AFK).
+
 ---
 
 [← Retour à l'accueil (README)](../README.md)

@@ -40,8 +40,9 @@ struct RepairBar {
 RepairBar repairBar(const raid::RaidRun& run);
 void drawRepairBar(UIContext& ui, const Rect& r, float k, const RepairBar& b);
 
-/// The missions of the zone shown, as lines of « Ce qu'il reste à faire » (their progress, what they wait for).
-std::vector<raidhud::Line> missionLines(const raid::RaidRun& run, const GameWorld& w);
+/// The missions of the zone shown, as lines of « Ce qu'il reste à faire » (their progress, what they wait for). 2.142.2: only
+/// those not done (none left: no line, not even the repair's), those of the floor of `me` (the player's place) first.
+std::vector<raidhud::Line> missionLines(const raid::RaidRun& run, const GameWorld& w, const Vec2* me = nullptr);
 /// The pill drawn over a point of the world (its text measured, smaller then shortened, kept in the screen, never under the
 /// HUD's panels nor over another pill: under its point or a step higher, else not drawn); its box (empty: not drawn).
 Rect pillOver(UIContext& ui, const Rect& over, const std::string& text, Color fill, Color ink);

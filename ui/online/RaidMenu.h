@@ -61,6 +61,9 @@ public:
     static constexpr size_t kJournalMax = 400;
 
     void push(Notice n);
+    /// 2.142.2: a notification about what happens off this player's screen (another zone, another group): in the journal
+    /// only, never on the screen.
+    void record(Notice n);
     /// Drops those shown long enough (`clock`: this computer's seconds).
     void update(float clock);
     /// The first ones in line (kMaxShown at most): on screen when the HUD has room for them.

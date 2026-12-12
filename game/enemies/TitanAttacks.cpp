@@ -269,14 +269,14 @@ void Enemy::beginStall(GameWorld& w, int next) {
     w.playSound("sounds/boss_phase.wav", 0.9f);
     w.playSound("sounds/mech_alarm.wav", box.center(), 1.0f, 0.6f);
     w.shake(0.6f);
-    w.flash({255, 200, 120, 255}, 0.2f);
+    w.flashAt(box, {255, 200, 120, 255}, 0.2f);
     for (const Vec2& s : valveSpots_) w.particles().emit("steam_burst", s + Vec2{0.0f, -12.0f}, 1.2f);
     WorldMessage m;
     m.style = WorldMessage::Style::Boss;
     m.text = "Le Titan cale !";
     m.subtitle = "Tournez les vannes";
     m.duration = 3.0f;
-    w.message(m);  // then, while it is stalled, the HUD says what is left (Hud::drawStatus)
+    w.messageAt(m, box);  // then, while it is stalled, the HUD says what is left (Hud::drawStatus)
     if (!objectId_.empty()) w.emit(objectId_, "bossStall");
 }
 
@@ -319,13 +319,13 @@ void Enemy::endStall(GameWorld& w, bool burst) {
         w.particles().emit("explosion", box.center() + Vec2{0.0f, -box.h * 0.15f}, 2.5f);
         w.particles().emit("steam_burst", box.center(), 2.0f);
         w.playSound("sounds/bomb_explode.wav", box.center(), 1.0f, 0.7f);
-        w.flash({255, 220, 160, 255}, 0.35f);
+        w.flashAt(box, {255, 220, 160, 255}, 0.35f);
         w.shake(1.0f);
         w.rumble(0.9f, 0.7f, 400);
         WorldMessage m;
         m.text = "Surpression : sa chaudière explose !";
         m.duration = 2.6f;
-        w.message(m);
+        w.messageAt(m, box);
     } else {
         // It restarts on its own: a pressure wave runs along the floor both ways (jump it).
         w.shake(0.8f);
@@ -349,7 +349,7 @@ void Enemy::endStall(GameWorld& w, bool burst) {
         WorldMessage m;
         m.text = "Le Titan redémarre : sautez l'onde !";
         m.duration = 2.4f;
-        w.message(m);
+        w.messageAt(m, box);
     }
     enterPhase(w, stallNext_);
 }

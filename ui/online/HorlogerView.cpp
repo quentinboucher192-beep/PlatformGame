@@ -444,36 +444,42 @@ void drawRepairBar(UIContext& ui, const Rect& r, float k, const RepairBar& b) {
     fit(ui, b.sub, {x, lineY}, 12 * k, w, kDim);
 }
 
-std::vector<raidhud::Line> missionLines(const raid::RaidRun& run, const GameWorld& w) {
+std::vector<raidhud::Line> missionLines(const raid::RaidRun& run, const GameWorld& w, const Vec2* me) {
     std::vector<raidhud::Line> out;
     const raid::Missions* ms = run.missions();
     const raid::ZoneRules& rules = run.rules();
     if (!ms || rules.missions.empty()) return out;
     const uint32_t mask = run.mask();
-    out.push_back({"", "RÉPARATION · " + std::to_string(run.repair()) + " % · les missions de ce monde", kSky});
+    // 2.142.2: only what is left to do; the missions of the player's floor first (the world's floors), then the others.
+    const int myFloor = me && w.floored() ? w.floorAt(*me) : -1;
+    std::vector<raidhud::Line> near, far;
     for (size_t k = 0; k < rules.missions.size(); ++k) {
         const raid::MissionRules& m = rules.missions[k];
         const raid::Missions::View v = ms->view(m, k, w, mask);
+        if (v.done) continue;
         const std::string name = shortLabel(m.label);
+        std::vector<raidhud::Line>& to = myFloor >= 0 && w.floorAt(m.target.center()) == myFloor ? near : far;
         // Its name and its count each translated, the line kept as it is.
-        if (v.done) out.push_back({"OK", name, kGreen});
-        else if (!v.available)
-            out.push_back({"!",
-                           i18n::keep(i18n::tr(name) + " — " +
-                                      i18n::tr(raid::Branch::ambushesLeftText({raid::Missions::ambushesLeft(m, mask), static_cast<int>(m.ambushIndex.size())}))),
-                           kViolet});
+        if (!v.available)
+            to.push_back({"!",
+                          i18n::keep(i18n::tr(name) + " — " +
+                                     i18n::tr(raid::Branch::ambushesLeftText({raid::Missions::ambushesLeft(m, mask), static_cast<int>(m.ambushIndex.size())}))),
+                          kViolet});
         else
-            out.push_back({std::to_string(static_cast<int>(v.progress * 100.0f)) + " %", i18n::keep(i18n::tr(name) + " · " + i18n::tr(v.count)),
-                           Color{255, 176, 74, 255}});
+            to.push_back({std::to_string(static_cast<int>(v.progress * 100.0f)) + " %", i18n::keep(i18n::tr(name) + " · " + i18n::tr(v.count)),
+                          Color{255, 176, 74, 255}});
     }
     // Les Archives Figées: their registers (not missions: the way on along their wing).
     for (size_t k = 0; k < rules.sequences.size(); ++k) {
         const raid::RaidRun::SequenceView v = run.sequence(k);
-        if (!v.rules) continue;
-        if (v.open) out.push_back({"OK", "Registre ouvert", kGreen});
-        else if (v.shared) out.push_back({std::to_string(v.step) + " / 3", "Registre : transcrit par un autre groupe, chaque levier à son heure", kGreen});
-        else out.push_back({std::to_string(v.step) + " / 3", "Registre : lire son livre, puis chaque levier à son heure", Color{255, 176, 74, 255}});
+        if (!v.rules || v.open) continue;
+        if (v.shared) far.push_back({std::to_string(v.step) + " / 3", "Registre : transcrit par un autre groupe, chaque levier à son heure", kGreen});
+        else far.push_back({std::to_string(v.step) + " / 3", "Registre : lire son livre, puis chaque levier à son heure", Color{255, 176, 74, 255}});
     }
+    if (near.empty() && far.empty()) return out;
+    out.push_back({"", "RÉPARATION · " + std::to_string(run.repair()) + " % · les missions de ce monde", kSky});
+    for (raidhud::Line& l : near) out.push_back(std::move(l));
+    for (raidhud::Line& l : far) out.push_back(std::move(l));
     return out;
 }
 

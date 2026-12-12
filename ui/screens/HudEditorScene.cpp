@@ -1001,8 +1001,7 @@ private:
                                      {"Passage vers l'antre : 124 m · Exemple", "fermé — Embuscades restantes : 2 sur 4", false, {1.0f, 0.0f}});
         if (shown(RE::Remaining))  // 2.75
             raidhud::drawObjectives(ui, at(RE::Remaining), k(RE::Remaining), "CE QU'IL RESTE À FAIRE · Exemple",
-                                    {{"OK", "Vaincre le golem gardien", kGreen},
-                                     {"1 / 2", "Allumer le générateur ouest · 1 générateur sur 2", Color{255, 176, 74, 255}},
+                                    {{"1 / 2", "Allumer le générateur ouest · 1 générateur sur 2", Color{255, 176, 74, 255}},
                                      {"2 / 4", "Embuscade 2 sur 4 : vague en cours", Color{201, 168, 255, 255}},
                                      {"", "BRANCHE · ce qu'il manque", kSky},
                                      {"!", "Coude-forge : zone à reprendre ([AUBE]·2 est tombé) · Fermer le soufflet est (1 / 2)", Color{255, 74, 74, 255}},

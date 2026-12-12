@@ -354,6 +354,7 @@ bool EnemyMechanics::step(Enemy& e, GameWorld& w, float dt) {
                 dmg.type = DamageType::Contact;
                 dmg.source = c;
                 dmg.knockback = 220.0f;
+                dmg.lasting = true;  // 2.142.2: an aura's core (no red flash)
                 if (w.damagePlayer(dmg)) m.coreGuard = kCoreGuard;
             }
         });

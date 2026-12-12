@@ -90,9 +90,23 @@ std::vector<InputFrame> seats(int players, std::vector<InputFrame> held = {}) {
     return held;
 }
 
+/// Titan 22 / Horloger 5: the seats put in a passage by into(): they press « Interagir » at the next step (stepN).
+std::vector<int>& pressing() {
+    static std::vector<int> seatsIn;
+    return seatsIn;
+}
+
 void stepN(raid::RaidRun& run, int players, int n, uint32_t mask = 0, std::vector<InputFrame> held = {}) {
     for (int t = 0; t < n; ++t) {
         auto f = seats(players, held);
+        if (t == 0) {
+            for (int seat : pressing())
+                if (seat < players) {
+                    f[static_cast<size_t>(seat)].held |= 1u << static_cast<int>(Action::Interact);
+                    f[static_cast<size_t>(seat)].pressed |= 1u << static_cast<int>(Action::Interact);
+                }
+            pressing().clear();
+        }
         run.step(f.data(), static_cast<int>(f.size()), mask);
     }
 }
@@ -105,11 +119,13 @@ const raid::Passage* passageTo(const raid::RaidRun& run, int zone, int to) {
     return nullptr;
 }
 
-/// Puts a seat inside a passage of its zone (it takes it at the next step, walking in).
+/// Puts a seat inside a passage of its zone (it takes it at the next step: titan 22 / Horloger 5, « Interagir » pressed in
+/// it, which the next stepN does).
 void into(raid::RaidRun& run, int seat, const raid::Passage& p) {
     GameWorld* w = run.worldOf(run.zoneOf(seat));
     CHECK(w != nullptr);
     w->playerAt(seat).teleportTo({p.rect.center().x, p.rect.bottom() - 1.0f});
+    pressing().push_back(seat);
 }
 
 void killSeat(GameWorld& w, int i) {
@@ -720,6 +736,10 @@ TEST_CASE("raid zones (2.78): the simulated players follow the same rule (each o
     for (raid::TestSession* x : {&a, &b}) {
         const raid::Passage* p = passageTo(x->run(), 1, 3);
         x->run().worldOf(1)->playerAt(0).teleportTo({p->rect.center().x, p->rect.bottom() - 1.0f});
+        // Titan 22 (docs/RAIDS.md §54): « Interagir » pressed in it.
+        InputFrame press;
+        press.held = press.pressed = 1u << static_cast<int>(Action::Interact);
+        x->step(press);
     }
     for (int k = 0; k < 600; ++k) {
         a.step(InputFrame{});
@@ -1159,4 +1179,31 @@ TEST_CASE("2.78 raids: a player down with no ally in their zone, allies elsewher
     d.others = true;
     b = downed::downBanner(d);
     CHECK(b.lines[0] == "Un allié doit maintenir Interagir 2 s près de votre âme");
+}
+
+TEST_CASE("raid zones (titan 22 / Horloger 5): a passage is taken with « Interagir », never by walking into it; a locked one says why") {
+    Svc s;
+    raid::RaidRun run(s.ws(), bras(), raid::kMaxInstancePlayers);
+    CHECK(run.begin(0, 1));
+    stepN(run, 2, 60);
+    beatAmbushes(run, 2, 1);  // titan 9: the Épaule's ways on wait for its guard
+    const raid::Passage* toVeine = passageTo(run, 1, 3);
+    CHECK(toVeine != nullptr);
+    if (!toVeine) return;
+    CHECK(run.passageOpen(*toVeine));
+    GameWorld& w1 = *run.worldOf(1);
+    // Standing in it (walked in, staying there) without the key: still in the Épaule.
+    w1.playerAt(0).teleportTo({toVeine->rect.center().x, toVeine->rect.bottom() - 1.0f});
+    stepN(run, 2, 120);
+    CHECK(run.zoneOf(0) == 1);
+    // « Interagir » held but pressed before (no new press at this step): nothing either.
+    std::vector<InputFrame> held(raid::kMaxInstancePlayers);
+    held[0] = interact();  // held only (its press was earlier)
+    stepN(run, 2, 30, 0, held);
+    CHECK(run.zoneOf(0) == 1);
+    // Pressed in it: the Veine, alone (the other seat stays).
+    into(run, 0, *toVeine);
+    stepN(run, 2, 1);
+    CHECK(run.zoneOf(0) == 3);
+    CHECK(run.zoneOf(1) == 1);
 }

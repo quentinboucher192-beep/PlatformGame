@@ -314,7 +314,7 @@ TEST_CASE("raid lockstep: through the relay in raid mode, 2 and 8 games get the 
     }
 }
 
-TEST_CASE("raid zones: a passage takes the player who walks into it to the neighbour (2.78: alone), keeping hearts and powers") {
+TEST_CASE("raid zones: a passage takes the player who presses « Interagir » in it to the neighbour (2.78: alone), keeping hearts and powers") {
     Services s;
     raid::RaidRun run(s.ws(), branch(), raid::kMaxInstancePlayers);
     // Titan 9: the Épaule's guard beaten (an ambush: its ways on wait for it), in the branch's state.
@@ -324,6 +324,13 @@ TEST_CASE("raid zones: a passage takes the player who walks into it to the neigh
     std::vector<InputFrame> frame(raid::kMaxInstancePlayers);
     for (int k = 3; k < raid::kMaxInstancePlayers; ++k) frame[static_cast<size_t>(k)].flags = InputFrame::Vacant;
     for (int t = 0; t < 120; ++t) run.step(frame.data(), static_cast<int>(frame.size()), entry);
+    // Titan 22 (docs/RAIDS.md §54): a passage is taken with « Interagir » pressed in it (the seat's frame).
+    auto pressIn = [&](int seat, uint32_t m) {
+        auto f = frame;
+        f[static_cast<size_t>(seat)].held |= 1u << static_cast<int>(Action::Interact);
+        f[static_cast<size_t>(seat)].pressed |= 1u << static_cast<int>(Action::Interact);
+        run.step(f.data(), static_cast<int>(f.size()), m);
+    };
     GameWorld& w = run.world();
     // Before the passage: player 2 hurt, player 3 without its shield.
     w.playerAt(1).health = 2;
@@ -338,7 +345,7 @@ TEST_CASE("raid zones: a passage takes the player who walks into it to the neigh
     // 2.78: each player walks in on their own; each one changes zone alone.
     for (int k = 0; k < 3; ++k) {
         run.worldOf(1)->playerAt(k).teleportTo({gate.center().x, gate.bottom()});
-        run.step(frame.data(), static_cast<int>(frame.size()), entry);
+        pressIn(k, entry);
         CHECK(run.zoneOf(k) == 3);
         for (int o = k + 1; o < 3; ++o) CHECK(run.zoneOf(o) == 1);
     }
@@ -372,7 +379,7 @@ TEST_CASE("raid zones: a passage takes the player who walks into it to the neigh
     run.step(frame.data(), static_cast<int>(frame.size()), open);
     CHECK(run.passageOpen(*shortcut));
     run.world().playerAt(0).teleportTo({shortcut->rect.center().x, shortcut->rect.bottom()});
-    run.step(frame.data(), static_cast<int>(frame.size()), open);
+    pressIn(0, open);
     CHECK(run.zoneOf(0) == 6);
     CHECK(run.zone() == 6);
     CHECK(run.zoneOf(1) == 3);

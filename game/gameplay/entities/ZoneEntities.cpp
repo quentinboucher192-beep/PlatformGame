@@ -165,8 +165,8 @@ void CombatZoneEntity::onPlayerEnter(GameWorld& w) {
         m.text = "Embuscade !";
         m.subtitle = "Éliminez tous les ennemis";
         m.duration = 2.0f;
-        w.message(m);
-        w.playSound("sounds/enemy_alert.wav", 0.9f, 0.8f);
+        w.messageAt(m, box);  // 2.142.2: on the screens that see it (a team)
+        if (w.seenHere(box)) w.playSound("sounds/enemy_alert.wav", 0.9f, 0.8f);
     }
     startWave(w, 0);
     w.emit(id(), "start");
@@ -202,8 +202,8 @@ void CombatZoneEntity::fixedUpdate(GameWorld& w, float dt) {
         m.style = WorldMessage::Style::Title;
         m.text = "Zone sécurisée";
         m.duration = 1.8f;
-        w.message(m);
-        w.playSound("sounds/checkpoint.wav", 0.8f, 0.8f);
+        w.messageAt(m, box);  // 2.142.2: on the screens that see it (a team)
+        if (w.seenHere(box)) w.playSound("sounds/checkpoint.wav", 0.8f, 0.8f);
     }
     w.emit(id(), "cleared");
 }

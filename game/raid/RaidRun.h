@@ -120,6 +120,10 @@ struct Alert {
     uint32_t tick = 0;
     int zone = 0;
     int seat = -1;
+    /// 2.142.2 (display only): where it happened (a plate, an objective, a checkpoint; empty: the zone's, the branch's) and
+    /// who did it (-1: nobody alone): the HUD shows it only on a screen that sees it, or to the player who did it.
+    Rect at;
+    int by = -1;
 };
 
 class RaidRun {
@@ -253,6 +257,12 @@ public:
         int echoes = 0, needEchoes = 0;
     };
     CoopView coop(size_t index) const;
+    /// Titan 22 / Horloger 5: whether the plate `id` of the focused zone is done (a passage of the group opens with it).
+    bool plateDone(const std::string& id) const {
+        for (size_t k = 0; k < rules().coops.size(); ++k)
+            if (rules().coops[k].id == id) return coop(k).done;
+        return false;
+    }
     /// Titan 12: an ambush gate of the zone (rules().gates): its ambushes still to beat out of all of them (0 left:
     /// open), what its pill and the maps say while it is shut.
     Branch::AmbushCount gate(size_t index) const;
@@ -419,8 +429,9 @@ private:
     void reachedCheckpoint(ZoneWorld& z, const std::string& id);
     void updateMagma(ZoneWorld& z);
     float magmaIn(const ZoneWorld& z) const;
-    /// 2.78: who walked into an open passage of the zone this step: (seat, passage index).
-    void checkPassages(ZoneWorld& z, std::vector<std::pair<int, int>>& moves);
+    /// 2.78: who walked into an open passage of the zone this step: (seat, passage index). Titan 22 / Horloger 5: who, in an
+    /// open passage, pressed « Interagir » in its frame of this step (`frames`: the instance's, by seat).
+    void checkPassages(ZoneWorld& z, std::vector<std::pair<int, int>>& moves, const InputFrame* frames, int count);
     /// 2.77: a soul never waits in a passage or a door (a revival there would take the player to another
     /// zone): it is moved to the nearest safe floor of this zone, outside every one of them.
     void keepSoulsOffPassages(ZoneWorld& z);
@@ -442,7 +453,7 @@ private:
     /// 2.75: the zones finished since the last step (once each): alert, and for those a player of the
     /// instance is in, their table and their report.
     void checkFinished(bool initial);
-    void alert(std::string text, Alert::Kind kind, int zone = 0, int seat = -1);
+    void alert(std::string text, Alert::Kind kind, int zone = 0, int seat = -1, const Rect& at = {}, int by = -1);
     /// 2.78: seats newly held whose zone has nobody else to join go to the zone of the lowest seat in play.
     void placeJoiners(const InputFrame* frames, int count);
     /// 2.78: the zone of each seat, 0 for a free one (Report::seats).

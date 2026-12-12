@@ -82,6 +82,9 @@ struct WorldMessage {
     /// 2.84 (display only): the team member it is for (a power picked up, a power left): shown only on the
     /// computer of that player (GameWorld::viewers); -1: for everyone.
     int player = -1;
+    /// 2.142.2 (display only): about something out of this computer's view when it was said (GameWorld::messageAt: a boss's
+    /// phase out of the screen, an ambush elsewhere): never shown here. A team only; alone, always false.
+    bool offView = false;
     float duration = 3.0f;
     float age = 0.0f;
 };
@@ -274,7 +277,15 @@ public:
     /// All bits (the default): everything is shown (alone, the editor, a test).
     uint64_t viewers = ~0ull;
     bool viewing(int member) const { return member < 0 || member >= 64 || ((viewers >> member) & 1ull) != 0; }
-    bool shownHere(const WorldMessage& m) const { return viewing(m.player); }
+    bool shownHere(const WorldMessage& m) const { return viewing(m.player) && !m.offView; }
+    /// 2.142.2 (display only, never part of the simulation; docs/COOP.md « Ce qui concerne votre écran »): whether what
+    /// happens at `area` concerns this computer's screen. Alone: always (as before). A team (a raid, a co-op): only when it is
+    /// in the last view drawn here (kSeenMargin around it). Its notices (a boss's phase, its sound, its flash) follow it.
+    bool seenHere(const Rect& area) const;
+    static constexpr float kSeenMargin = 48.0f;
+    /// 2.142.2 (display only): whether `p` is a player of this computer (or the one its camera follows): what happens to
+    /// them (the red flash of a blow) shows here. Alone: always.
+    bool seenBy(const Player& p) const;
     /// Lasting effects of the guardians' attacks (2.19): pulls, frozen ground, lava tide,
     /// walls of thorns. Part of the simulation; cleared when the player respawns.
     BossHazards& hazards() { return hazards_; }
@@ -682,8 +693,23 @@ public:
     /// What the enemies aim at: the decoy while there is one, else Nova's centre.
     Vec2 enemyAim() const;
     void flash(Color c, float duration);
+    /// 2.142.2 (display only): a flash for something at `area`: only where it is seen (seenHere).
+    void flashAt(const Rect& area, Color c, float duration) {
+        if (seenHere(area)) flash(c, duration);
+    }
     void rumble(float low, float high, int ms);
     void message(WorldMessage msg);
+    /// 2.142.2 (display only): a message about something at `area` (a boss's phase, an ambush): on the screens that see it
+    /// only (WorldMessage::offView elsewhere; alone: as message()). `arenaOf`: also where a player of this computer is in
+    /// that enemy's arena (its fight starting, its fall).
+    void messageAt(WorldMessage msg, const Rect& area, const Enemy* arenaOf = nullptr) {
+        msg.offView = !concernsHere(area, arenaOf);
+        message(std::move(msg));
+    }
+    /// seenHere(area), or (`arenaOf`) a player of this computer in that enemy's arena. Display only.
+    bool concernsHere(const Rect& area, const Enemy* arenaOf = nullptr) const {
+        return seenHere(area) || (arenaOf && !team_.empty() && shakeConcerns(&area, arenaOf));
+    }
     void hint(const std::string& text, float duration = 3.5f, int player = -1);
     /// 2.131 (display only, docs/COOP.md « Une indication pour toute l'équipe »): whether a notice of the level that a
     /// player's passing gives — a sign's hint, a gate's, the sealed portal's, an event's message on a player's entry —

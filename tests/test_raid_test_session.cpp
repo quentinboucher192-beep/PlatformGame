@@ -145,6 +145,17 @@ TEST_CASE("raid zones (2.72): a zone keeps what was done in it when the group co
             if (test) session.step(InputFrame{});
             else real.step(frames.data(), static_cast<int>(frames.size()), 0);
         };
+        // Titan 22 (docs/RAIDS.md §54): a passage is taken with « Interagir » pressed in it.
+        auto pressIn = [&] {
+            InputFrame f;
+            f.held = f.pressed = 1u << static_cast<int>(Action::Interact);
+            if (test) session.step(f);
+            else {
+                auto fr = frames;
+                fr[0] = f;
+                real.step(fr.data(), static_cast<int>(fr.size()), 0);
+            }
+        };
         step();
         GameWorld& w = run.world();
         // The generator hit (its objective), a lava stalker beaten, the health orb taken.
@@ -167,7 +178,7 @@ TEST_CASE("raid zones (2.72): a zone keeps what was done in it when the group co
         CHECK(out != nullptr);
         if (!out) continue;
         run.world().playerAt(0).teleportTo({out->rect.center().x, out->rect.bottom()});
-        step();
+        pressIn();
         CHECK(run.zone() == 1);
         CHECK(run.memory().count(3) == 1);
         for (int k = 0; k < 30; ++k) step();
@@ -189,7 +200,7 @@ TEST_CASE("raid zones (2.72): a zone keeps what was done in it when the group co
         CHECK(back != nullptr);
         if (!back) continue;
         run.world().playerAt(0).teleportTo({back->rect.center().x, back->rect.bottom()});
-        step();
+        pressIn();
         CHECK(run.zone() == 3);
         step();
         GameWorld& v = run.world();
