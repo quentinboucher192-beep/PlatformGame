@@ -1,9 +1,10 @@
 #pragma once
 
-// 2.62: cooperation on the EXTRÊME levels (docs/COOP.md): the lobby and the game of a team.
+// 2.62: cooperation (docs/COOP.md): the lobby and the game of a team — every level since 2.121.
 
 #include <memory>
 #include <optional>
+#include <string>
 
 #include "engine/core/Scene.h"
 #include "game/coop/CoopLink.h"
@@ -23,6 +24,17 @@ std::unique_ptr<Scene> makeCoopLobby(GameServices& g, std::optional<CoopSetup> p
 /// 0305: the lobby joining at once the online room `roomId` a friend invited this player to (the pause's « Invitation
 /// reçue »: the run left for it).
 std::unique_ptr<Scene> makeCoopRoomJoin(GameServices& g, const std::string& roomId);
+/// 2.145 (tests): what the lobby shows — its levels read, the level chosen (its key, coopLevelKey), where the team plays
+/// (0 this PC, 1 the local network, 2 online), the level picker open and the level looked at in it. Nothing when `scene`
+/// is not the lobby.
+struct CoopLobbyView {
+    bool loaded = false;
+    std::string chosen;
+    int mode = 0;
+    bool picking = false;
+    std::string looked;
+};
+std::optional<CoopLobbyView> coopLobbyView(const Scene& scene);
 /// 2.144 (docs/COOP.md « Partie suspendue »): the network game this computer left (« Quitter », a lost link) is kept with
 /// its world for its rejoin window: whether it is the game of relay `key` ("online:<room>", "lan:<address>") on `seat`,
 /// still in its window, and what its link back asks (`ask`: the steps from its world's step only).

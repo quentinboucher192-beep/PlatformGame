@@ -43,8 +43,9 @@ enum class Msg : uint8_t {
                       // before 2.80: 3 at most); a room plays its host's, another game is refused (End Rules)
     Input = 2,        // game → relay: u32 first tick, u8 n, n frames
     Ping = 3,         // game → relay: u32 game clock (ms), u16 its last round trip (0xFFFF: none)
-    Ready = 4,        // game → relay: u8 ready
-    Start = 5,        // game → relay (host, lobby): u8 players
+    Ready = 4,        // game → relay: u8 ready, [str level's fingerprint (2.145, kFeatureLevelCheck): ready for that level only]
+    Start = 5,        // game → relay (host, lobby): u8 players, [str level's fingerprint (2.145, kFeatureLevelCheck): the level
+                      // the host sees; another one: no start]
     CatchupDone = 6,  // game → relay: u32 last step simulated
     Leave = 7,        // game → relay
     Result = 8,       // game → relay: u32 steps of the attempt (its end: the online relay notes the inputs played).
@@ -98,6 +99,11 @@ constexpr uint8_t kFeatureResume = 4;
 /// 2.144 (a test's room): its invited players wait in its lobby before the start, those coming after it wait for the
 /// next launch (kWaitingSeat, no history ever), and its administrator relaunches it (TEST_RELAUNCH).
 constexpr uint8_t kFeatureRelaunch = 8;
+/// 2.145 (docs/COOP.md § 17): a team room checks the level of READY and START — each says the fingerprint of the level its
+/// game sees: a READY for another level than the room's (a level changed meanwhile) leaves its seat not ready, a START
+/// for another level starts nothing (the LOBBY is told again). A relay before 2.145 says nothing: its games send both
+/// without it, as before.
+constexpr uint8_t kFeatureLevelCheck = 16;
 /// 2.144, CAPS: this game shows a held game (HOLD) and keeps its world while a seat is away.
 constexpr uint8_t kCapsHold = 1;
 /// 2.144, HOLD's reasons and RESUME's mode.
@@ -241,8 +247,10 @@ bool readHold(const uint8_t* data, size_t size, std::vector<HoldSeat>& out);
 std::vector<uint8_t> resume(uint32_t from, uint8_t mode);
 std::vector<uint8_t> input(uint32_t firstTick, const InputFrame* frames, size_t count);
 std::vector<uint8_t> ping(uint32_t clockMs, uint16_t lastRoundTripMs);
-std::vector<uint8_t> ready(bool on);
-std::vector<uint8_t> start(uint8_t players);
+/// 2.145: `hash` (non-empty: a relay that said kFeatureLevelCheck only) — the fingerprint of the level this game is ready
+/// for, or that the host starts.
+std::vector<uint8_t> ready(bool on, const std::string& hash = {});
+std::vector<uint8_t> start(uint8_t players, const std::string& hash = {});
 std::vector<uint8_t> catchupDone(uint32_t tick);
 std::vector<uint8_t> leave();
 std::vector<uint8_t> welcome(uint8_t seat, uint8_t features = 0);

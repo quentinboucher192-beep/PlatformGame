@@ -166,15 +166,19 @@ std::vector<uint8_t> ping(uint32_t clockMs, uint16_t lastRoundTripMs) {
     return o;
 }
 
-std::vector<uint8_t> ready(bool on) {
+std::vector<uint8_t> ready(bool on, const std::string& hash) {
     auto o = msg(Msg::Ready);
-    Writer{o}.u8(on ? 1 : 0);
+    Writer w{o};
+    w.u8(on ? 1 : 0);
+    if (!hash.empty()) w.str(hash, 64);  // 2.145
     return o;
 }
 
-std::vector<uint8_t> start(uint8_t players) {
+std::vector<uint8_t> start(uint8_t players, const std::string& hash) {
     auto o = msg(Msg::Start);
-    Writer{o}.u8(players);
+    Writer w{o};
+    w.u8(players);
+    if (!hash.empty()) w.str(hash, 64);  // 2.145
     return o;
 }
 

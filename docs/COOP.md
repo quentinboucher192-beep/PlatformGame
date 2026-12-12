@@ -1,13 +1,15 @@
 [← Retour à l'accueil (README)](../README.md)
 
-# Coopération à 2 ou 3 joueurs (niveaux EXTRÊME, 2.63)
+# Coopération à 2 ou 3 joueurs (tous les niveaux)
 
 Ce document fixe l'architecture, les formats, les règles et la sécurité de la coopération.
 **2.121** : la coopération se joue sur **tous les niveaux** — la campagne et la communauté, EXTRÊME ou non —,
 sur un même PC, en réseau local ou en ligne (§ 12) ; les niveaux qui ne sont pas EXTRÊME ont des classements
 Duo et Trio **au temps** (§ 13) ; les salons en ligne sont publics ou privés, une invitation est unique et
 s'annule (§ 14). **0305** : une invitation est montrée tout de suite, même en pleine partie (§ 14), et le niveau
-d'un salon en ligne se change avant la partie par son hôte ou un administrateur présent (§ 15).
+d'un salon en ligne se change avant la partie par son hôte ou un administrateur présent (§ 15). **2.145** : le
+niveau s'affiche en grand en haut du salon pour tous, « Choisir le niveau » ouvre une seule liste (recherche,
+niveau actuel marqué) et le choix ne se perd plus (§ 17).
 Il a été écrit **avant** le code et sert de référence aux quatre étapes :
 
 1. le cœur de la simulation (N joueurs dans `GameWorld`) et le HUD d'équipe ;
@@ -349,12 +351,12 @@ tout drapeau autre que `SkipCinematic`/`Standby`, tout choix hors de 1 … 8 et 
 | 1 `HELLO` | jeu → relais | `u8 protocole (1)`, `u8 siège voulu (255 : libre ; un retour : le sien)`, chaîne `nom` (u8 longueur + UTF-8, ≤ 24), chaîne `compte` facultative (≤ 64), puis (2.80) `u8 règles` (`kCoopSimulationVersion` ; absent avant 2.80 : 3), puis (2.144, un retour avec son monde, à un relais `kFeatureResume` seulement) `u32 pas`, `u32 prochaine entrée`, chaîne `tentative`. Un salon joue les règles de son premier joueur (l'hôte ; sur le réseau local, celles du PC qui héberge) : un jeu d'une autre version est refusé (`END` 5 « règles », « mettez le jeu à jour »). Un raid vérifie lui-même sa version (empreinte de `GO`, `TITAN_REVISION`). |
 | 2 `INPUT` | jeu → relais | `u32 premier pas`, `u8 n (1 … 32)`, `n` entrées |
 | 3 `PING` | jeu → relais | `u32 horloge du jeu (ms)`, `u16 dernier aller-retour mesuré (0xFFFF : aucun)` |
-| 4 `READY` | jeu → relais | `u8 prêt (0/1)` (salon) |
-| 5 `START` | jeu → relais | (hôte seulement, salon) `u8 nombre de joueurs` |
+| 4 `READY` | jeu → relais | `u8 prêt (0/1)` (salon), puis (2.145, à un relais `kFeatureLevelCheck` seulement) chaîne `empreinte` du niveau pour lequel le joueur est prêt : une autre que celle du salon laisse la place « pas prête » (§ 17) |
+| 5 `START` | jeu → relais | (hôte seulement, salon) `u8 nombre de joueurs`, puis (2.145, `kFeatureLevelCheck`) chaîne `empreinte` du niveau que l'hôte voit : une autre ne lance rien, le `LOBBY` est redit (§ 17) |
 | 6 `CATCHUP_DONE` | jeu → relais | `u32 dernier pas simulé` |
 | 7 `LEAVE` | jeu → relais | — (le joueur quitte : absent tout de suite) |
 | 8 `RESULT` | jeu → relais | `u32 pas de la tentative` (en ligne : le relais note l'empreinte des entrées de ces pas ; 2.131 : le siège peut demander « Rejouer ». Avant 2.131, le relais du réseau local prenait ce message pour une erreur et coupait la connexion à la fin de chaque partie) |
-| 10 `WELCOME` | relais → jeu | `u8 siège`, `u8 protocole`, puis (2.95) `u8 fonctions` facultatif : 1 la discussion d'un raid, 2 « Rejouer » (2.131, un salon d'équipe) |
+| 10 `WELCOME` | relais → jeu | `u8 siège`, `u8 protocole`, puis (2.95) `u8 fonctions` facultatif : 1 la discussion d'un raid, 2 « Rejouer » (2.131, un salon d'équipe), 4 partie suspendue et 8 relance d'un test (2.144), 16 niveau vérifié de `READY` et `START` (2.145, un salon d'équipe, en ligne ou en réseau local) |
 | 11 `LOBBY` | relais → jeu | JSON (UTF-8) : sièges (nom, prêt, liaison en ms, connecté), niveau, hôte ; 2.121, en ligne : `visibility` (`public` / `private`) et, à l'hôte seulement, `invited` (les joueurs invités, pour « Annuler l'invitation ») |
 | 12 `GO` | relais → jeu | `u64 graine`, `u8 joueurs`, `u8 D`, chaîne `niveau`, chaîne `empreinte`, chaîne `tentative` (UUID) |
 | 13 `FRAMES` | relais → jeu | `u32 premier pas`, `u16 n`, puis pour chaque siège ses `n` entrées compactes |
@@ -542,15 +544,17 @@ Depuis 2.121, les autres niveaux ont des classements Duo et Trio **au temps** (�
 2.121 : tous les niveaux de la communauté (EXTRÊME ou non) se jouent en coopération, avec les mêmes règles de
 version (§ 12) ; ce paragraphe reste vrai pour chacun.
 
-* **Le salon** propose « Campagne / Communauté ». La communauté, ce sont les niveaux installés depuis
-  NIVEAUX EN LIGNE qui sont EXTRÊME, à une vie, et dont la copie est **la version publiée** (son empreinte de
+* **Le salon** proposait « Campagne / Communauté » (2.145 : une seule liste, « Choisir le niveau », § 17). La
+  communauté, ce sont les niveaux installés depuis NIVEAUX EN LIGNE (2.121 : EXTRÊME ou non) dont la copie est
+  **la version publiée** (son empreinte de
   jeu `fingerprintGameplay` est celle de la version) : titre, auteur, version (`game/coop/CoopLevels`). La page
   d'un niveau EXTRÊME de NIVEAUX EN LIGNE a « Jouer en coop » : elle télécharge la version courante si besoin
   et ouvre le salon sur ce niveau.
 * **Le niveau d'un salon** : `source` `campaign` (`id` = niveau du jeu) ou `community` (`id` = identifiant en
   ligne, `version` = version publiée), et son empreinte `hash`. Le LOBBY (JSON) donne `source`, `version` et, en
   ligne, `size` (taille du paquet). En ligne, `POST /coop/rooms` vérifie qu'un niveau de la communauté est
-  publié, EXTRÊME, et que `hash` est l'empreinte de cette version (sinon 409) ; le titre vient du serveur.
+  publié (2.121 : EXTRÊME ou non) et que `hash` est l'empreinte de cette version (sinon 409) ; le titre vient du
+  serveur (2.145 : celui d'un niveau de la campagne aussi, quand le serveur le connaît).
 * **Le même niveau pour tous** : un invité qui n'a pas le niveau dans cette version (même identifiant, même
   version, même empreinte) ne peut pas se dire « Prêt » ; il le reçoit d'abord, avec sa progression :
   * en ligne, depuis Cosmic Online (`GET /community/levels/{id}/package?version=N`, SHA-256 de l'en-tête
@@ -571,7 +575,7 @@ version (§ 12) ; ce paragraphe reste vrai pour chacun.
 ## 10. Jusqu'à 8 joueurs : les instances de raid (2.65, phase 2 des raids)
 
 La même pile sert les instances des raids de clan (docs/RAIDS.md) : `coopnet::kMaxPlayers` et
-`GameWorld::kMaxTeam` passent à **8**, la coopération des niveaux EXTRÊME reste à 2 ou 3
+`GameWorld::kMaxTeam` passent à **8**, la coopération d'un niveau reste à 2 ou 3
 (`coopnet::kMaxCoopPlayers` dans le relais du réseau local, `MAX_PLAYERS` du `CoopRoom`). Rien ne
 change pour une équipe de 2 ou 3 : mêmes règles, mêmes empreintes (`kCoopSimulationVersion` reste 1).
 
@@ -724,8 +728,9 @@ salon pas commencé, un jeu d'autres règles ; la fin dite quand le salon se vid
 ## 15. Changer le niveau d'un salon en ligne (0305)
 
 Dans un salon **en ligne** dont la partie n'a pas commencé, l'hôte **et tout administrateur du jeu assis dans le
-salon** ont « Changer de niveau… » (avec les onglets Campagne et Communauté) : la liste des niveaux s'ouvre, et le
-niveau choisi devient celui du salon pour tous ses joueurs. En réseau local rien ne change (le niveau suit l'hôte).
+salon** ont « Choisir le niveau » (2.145, § 17 ; avant : « Changer de niveau… » et les onglets Campagne et
+Communauté) : la liste des niveaux s'ouvre, et le niveau choisi devient celui du salon pour tous ses joueurs. En
+réseau local, le niveau suit le PC qui héberge (2.145 : chacun y redit « Prêt » aussi).
 
 * **Côté serveur** : `PATCH /coop/rooms/{salon}` avec `{level}` (le même objet qu'à la création : `source`, `id`,
   `hash`, `title`, `version` pour un niveau de la communauté), vérifié comme à la création (`readRoomLevel` : un
@@ -756,6 +761,53 @@ son arène). Son son et son éclair suivent la même règle. L'éclair rouge d'u
 et jamais pour le contact d'une aura (le cœur d'une aura d'aimant, un cercle de feu, une marée de lave, un mur ou une haie
 de ronces : `DamageInfo::lasting`). Seul, rien ne change. Rien de tout cela n'entre dans la simulation : les empreintes ne
 changent pas.
+
+## 17. Choisir le niveau : un seul bouton, le niveau en haut pour tous (2.145)
+
+Le niveau de l'équipe s'affiche **en grand, en haut du salon**, pour tout le monde : son aperçu (l'image du niveau,
+`LevelThumbnails`, celle de sa planète le temps qu'elle vienne), son nom, d'où il vient (« Campagne · planète »,
+« Communauté · version N · par auteur »), le badge EXTRÊME, sa difficulté calculée, **votre record solo**, ses boss,
+comment l'équipe est classée. Dans un salon (réseau local ou en ligne), c'est **toujours le niveau du salon** — jamais
+le choix de ce PC pendant la connexion —, avec, s'il manque ici, comment il arrive (téléchargement, installation) ou
+pourquoi pas.
+
+* **« Choisir le niveau »** (à droite du bandeau) pour qui choisit : seul ou sur un même PC, toujours ; en réseau
+  local, le PC qui héberge ; en ligne, l'hôte ou un administrateur assis dans le salon (§ 15). Les autres voient
+  « Choisi par l'hôte » et son nom. Le bouton ouvre **une seule liste** : la campagne planète par planète (un niveau
+  verrouillé comme en solo, avec sa raison, jamais choisi), puis la communauté ; EXTRÊME est une **étiquette** de la
+  ligne, jamais une liste à part. Une **recherche** (nom, planète, auteur, « EXTRÊME », sans accents ni majuscules),
+  le niveau actuel **marqué « actuel » et sélectionné** à l'ouverture, et à droite le niveau regardé (aperçu, faits).
+  Une ligne choisie (A, Entrée, un clic) ou « Choisir ce niveau » le prend ; « Annuler », B ou Échap ferme sans rien
+  changer. Clavier, manette et souris ; la fenêtre ouverte prend **toutes les entrées** (rien derrière ne réagit).
+* **Le choix se garde** par sa clé (`coopLevelKey` : `campaign:<id>`, `community:<id en ligne>:<version>`), jamais
+  par sa ligne : une liste relue (un niveau installé) ne le déplace plus. Le jeu **retient le dernier choix**
+  (`Progression::coopLevel`, gardé par la migration de compte) et le reprend à l'ouverture du salon.
+* **Ce qui rendait le choix peu fiable**, corrigé :
+  * les gâchettes (LB / RB, Q / E) tournaient **deux barres d'onglets à la fois** : le mode et « Campagne /
+    Communauté », qui changeait le niveau (souvent pour aucun) — il n'y a plus qu'une barre ;
+  * parcourir « Communauté » changeait déjà le niveau, et revenir sur « Campagne » donnait son premier niveau ;
+  * le salon ne terminait jamais son image (`UIContext::end`) : **les flèches, la croix et le stick de la manette
+    ne déplaçaient pas le focus** — un niveau de la liste ne s'atteignait qu'à la souris ;
+  * la liste ouverte ne donnait pas le focus au niveau actuel (chemin d'identifiant faux) et laissait tout réagir
+    derrière elle : la flèche puis A pouvaient tomber sur « Retour » ;
+  * en réseau local, changer de niveau **ne remettait pas « Prêt » à zéro** : l'hôte pouvait lancer un niveau
+    que l'invité n'avait pas (l'invité était sorti de la partie). Le relais du PC qui héberge (`CoopRelay::setLevel`)
+    remet maintenant chaque place à « pas prête » quand le niveau change ;
+  * `READY` et `START` ne disaient pas pour quel niveau : un « Prêt » envoyé juste avant un changement, ou un
+    « Lancer » pendant le changement, valaient pour le nouveau niveau. Un relais qui annonce `kFeatureLevelCheck`
+    (16 ; les salons d'équipe, en ligne et en réseau local, jamais un raid ni un test) lit l'empreinte qu'ils
+    portent : un `READY` pour un autre niveau laisse la place « pas prête », un `START` pour un autre niveau ne lance
+    rien (le `LOBBY` est redit). Un jeu d'avant les envoie sans empreinte, lus comme avant ;
+  * le bouton « Prêt » montrait le dernier souhait du jeu, pas ce que dit le relais : il suit maintenant le `LOBBY` ;
+  * « Lancer » restait actif pendant un changement de niveau : il attend que le relais dise le nouveau niveau ;
+  * le titre d'un niveau de la campagne venait du jeu de l'hôte (invitations, salons publics, notifications) : le
+    serveur prend le nom de sa table `levels` quand il connaît le niveau (`readRoomLevel`).
+* Vérifié par `tests/test_coop_lobby.cpp` (clés, recherche, liste ; le salon lui-même : gâchettes, ouverture sur le
+  niveau actuel, flèches qui déplacent le focus, fenêtre qui prend les entrées, choix au clavier retenu, rien
+  laissé en français à l'audit en anglais), `tests/test_coop_net.cpp` (relais du réseau
+  local : « Prêt » remis à zéro, `READY` / `START` d'un autre niveau), `tests/test_progress_merge.cpp` et
+  `server/test/coopRoomLevel.test.ts` (salon en ligne : fonction annoncée, `READY` / `START` d'un autre niveau, titre
+  du serveur).
 
 ---
 

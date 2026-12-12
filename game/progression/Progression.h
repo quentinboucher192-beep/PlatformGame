@@ -38,6 +38,9 @@ public:
 
     std::string lastPlanet = "sylvanox";
     std::string lastLevel;
+    /// 2.145 (docs/COOP.md § 17): the level last chosen in « COOPÉRATION » (coopLevelKey: "campaign:<id>",
+    /// "community:<online id>:<version>"), chosen again when the lobby opens ("" : none yet).
+    std::string coopLevel;
     double playTimeSeconds = 0.0;
     /// Time played in one level (seconds, every session, finished or not).
     double levelPlayTime(const std::string& levelId) const {

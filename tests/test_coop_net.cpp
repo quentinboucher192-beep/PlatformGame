@@ -140,6 +140,61 @@ TEST_CASE("coop net: the relay orders the inputs and gives everyone the same fra
     CHECK(!w.closed.empty());
 }
 
+TEST_CASE("coop net (2.145): a level changed in the lobby — nobody ready for it yet; READY and START say their level") {
+    const std::string h1(64, 'a'), h2(64, 'b');
+    Wire w;
+    w.relay.setLevel("sylvanox_01", h1, "Test");
+    w.relay.connected(1, 0);
+    w.relay.connected(2, 0);
+    w.send(1, hello(255, "Nova"));
+    w.send(2, hello(255, "Lyra"));
+    auto readyOf = [&](int seat) {
+        const Json j = Json::parse(w.relay.lobbyJson());
+        for (const auto& s : j.value("seats", Json::array()))
+            if (s.value("seat", -1) == seat) return s.value("ready", false);
+        return false;
+    };
+    // A team's relay says it checks the level (WELCOME's features).
+    const auto welcome = w.of(2, Msg::Welcome);
+    CHECK(!welcome.empty() && welcome.back().size() >= 4u);
+    if (!welcome.empty() && welcome.back().size() >= 4u) CHECK((welcome.back()[3] & kFeatureLevelCheck) != 0);
+    w.send(2, ready(true));  // a game before 2.145: no level said, taken as before
+    CHECK(readyOf(1));
+    // The host changes the level: the guest was ready for the level before only (before 2.145 it stayed « prêt » here,
+    // and the host started a level the guest did not have: the guest was put out of the game).
+    w.relay.setLevel("sylvanox_02", h2, "Test 2");
+    CHECK(!readyOf(1));
+    w.send(1, start(2));
+    CHECK(!w.relay.started());
+    // The guest's READY for the level before (its game had not seen the change yet): not taken.
+    w.send(2, ready(true, h1));
+    CHECK(!readyOf(1));
+    CHECK(w.closed.empty());
+    w.send(2, ready(true, h2));
+    CHECK(readyOf(1));
+    // The same level given again (nothing changed): nobody loses « prêt ».
+    w.relay.setLevel("sylvanox_02", h2, "Test 2");
+    CHECK(readyOf(1));
+    // The host's START for the level before (its change not said by the relay yet): nothing starts, the lobby is told
+    // again; for the room's level, the game starts.
+    const size_t lobbies = w.of(1, Msg::Lobby).size();
+    w.send(1, start(2, h1));
+    CHECK(!w.relay.started());
+    CHECK(w.of(1, Msg::Lobby).size() > lobbies);
+    CHECK(w.closed.empty());
+    w.send(1, start(2, h2));
+    CHECK(w.relay.started());
+    // A READY or START too long for a fingerprint: refused, closed.
+    Wire bad;
+    bad.relay.setLevel("sylvanox_01", h1, "Test");
+    bad.relay.connected(1, 0);
+    bad.send(1, hello(255, "Nova"));
+    std::vector<uint8_t> m = ready(true, h1);
+    m[2] = 200;  // a length past the message
+    bad.send(1, m);
+    CHECK(!bad.closed.empty());
+}
+
 TEST_CASE("coop net: an absent player gets standby frames, then comes back at a step the relay chooses") {
     Wire w;
     w.relay.setLevel("sylvanox_01", std::string(64, 'a'), "Test");

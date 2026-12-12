@@ -98,8 +98,8 @@ Une instance = un groupe de 8 d'un clan (les groupes de la phase 1) sur la branc
 **toute la pile de la coopération** (docs/COOP.md) : le même protocole, le même `CoopRoom`
 (Durable Object) **en mode raid**, `GameWorld` à N joueurs, `stepTeam`.
 
-* **8 sièges** (`coopnet::kMaxPlayers = 8`, `GameWorld::kMaxTeam = 8`) ; la coopération des niveaux
-  EXTRÊME reste à 2 ou 3 (`kMaxCoopPlayers`), avec ses règles et ses empreintes :
+* **8 sièges** (`coopnet::kMaxPlayers = 8`, `GameWorld::kMaxTeam = 8`) ; la coopération sur un niveau
+  reste à 2 ou 3 (`kMaxCoopPlayers`), avec ses règles et ses empreintes :
   `kCoopSimulationVersion` ne change pas, `kSimulationVersion` et `kRankingGeneration` non plus.
 * **N'importe quel siège lance** l'instance (un joueur suffit) ; `GO` annonce toujours 8 joueurs.
 * **Siège libre** : drapeau `InputFrame::Vacant` (4), posé par le relais seulement (jamais accepté

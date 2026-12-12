@@ -1,10 +1,9 @@
-// 2.62: « COOPÉRATION », the lobby of a team (docs/COOP.md, mockup screen 1): the EXTRÊME level,
+// 2.62: « COOPÉRATION », the lobby of a team (docs/COOP.md, mockup screen 1): the level,
 // the 2 or 3 players, the rules of the team. On one PC: player 1 plays with the keyboard and
 // the mouse (and a gamepad if it chooses one), players 2 and 3 take a place by pressing Start
 // or A on their own gamepad, and leave it with B. Every text is measured and placed one after
 // the other (fitted, wrapped or shortened): nothing overlaps.
-// 2.63.5: « Campagne / Communauté »: the EXTRÊME community levels installed from Cosmic Online
-// too (docs/COOP.md § 9). A player of a room who does not have its level (or not that version)
+// 2.63.5: the community levels installed from Cosmic Online too (docs/COOP.md § 9). A player of a room who does not have its level (or not that version)
 // gets it before « Prêt »: downloaded from Cosmic Online, or sent by the PC that hosts on the
 // local network (bounded, SHA-256 checked off the main thread), then its fingerprint compared:
 // a game never starts with two versions of a level.
@@ -12,6 +11,13 @@
 // PC's progression: in a room, the host's), the community's —; a room public or private (« Salons
 // publics »); the host cancels an invitation; « Invitations reçues » shows each invitation once, and an
 // administrator's invitations to a test of a raid (« Accepter et rejoindre », « Refuser »).
+// 2.145 (docs/COOP.md § 17): the level at the top, for everyone — its preview, its name, where it comes from, its
+// difficulty and this player's solo record —, in a room always the room's (never this PC's choice); « Choisir le
+// niveau » for whoever chooses it opens ONE list (the campaign planet by planet, then the community; a search; the
+// current level marked), every other player sees who chooses. The choice is kept by its key (a list read again never
+// moves it), remembered for the next time (Progression::coopLevel), and a window open takes every input (nothing
+// behind it reacts: the shoulders, a click, the focus). « Prêt » is the relay's word; READY and START say the level
+// they are for (kFeatureLevelCheck): a level changed meanwhile never starts by mistake.
 
 #include <algorithm>
 #include <atomic>
@@ -26,12 +32,15 @@
 #include "engine/core/I18n.h"
 #include "engine/core/Tasks.h"
 #include "engine/input/LocalPad.h"
+#include "engine/rendering/Renderer.h"
 #include "game/GameServices.h"
 #include "game/coop/CoopLevels.h"
 #include "game/coop/LanHost.h"
 #include "game/coop/NetCoopLink.h"
 #include "game/coop/NetSocket.h"
+#include "game/levels/DifficultyRating.h"
 #include "game/levels/LevelPreload.h"
+#include "game/levels/LevelTimer.h"
 #include "game/online/LevelFingerprint.h"
 #include "game/cosmetics/SuitRecolor.h"
 #include "game/enemies/EnemyDefinition.h"
@@ -48,6 +57,8 @@
 #include "ui/online/RaidWidgets.h"
 #include "ui/screens/CoopLobbyParts.h"
 #include "ui/screens/RaidTestAnswer.h"
+#include "ui/screens/Thumbnail.h"
+#include "ui/widgets/ExtremeFrame.h"
 
 namespace cosmic {
 
@@ -128,6 +139,9 @@ public:
         }
     }
 
+    /// 2.145 (coopLobbyView): what it shows.
+    CoopLobbyView view() const { return {levelsLoaded_, chosenKey_, mode_, picking_, pickKey_}; }
+
     /// 0305 (makeCoopRoomJoin): the online room to join as soon as the lobby opens.
     void joinOnEnter(std::string room) { joinRoom_ = std::move(room); }
 
@@ -138,16 +152,12 @@ public:
         t_ += dt;
         anim_.update(dt);
         if (levelsFuture_.valid() && levelsFuture_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-            // The level chosen stays chosen when the list is read again (a level installed).
-            const std::string keep = levelsLoaded_ && chosenLevel() ? chosenLevel()->id : wantedLevel_;
             if (auto l = task::take(levelsFuture_, "Liste des niveaux de la coopération")) levels_ = std::move(*l);  // failed: as before
             levelsLoaded_ = true;
-            level_ = -1;
-            for (size_t i = 0; i < levels_.size(); ++i)
-                if (levels_[i].id == keep && lockOf(levels_[i]).empty()) level_ = static_cast<int>(i);  // 2.121: never a locked one
-            if (level_ >= 0) source_ = levels_[static_cast<size_t>(level_)].community ? 1 : 0;
-            else level_ = firstOfSource(source_);
+            resolveChoice();  // 2.145: the level chosen stays chosen when the list is read again (a level installed)
         }
+        if (picking_ && !canChooseLevel()) closePicker();  // 2.145: no longer this player's choice (the game started…)
+        if (inviting_ && !(link_ && mode_ == 2)) inviting_ = false;
         if (mode_ == 0) watchPads(dt);
         else g_.localTeam.clear();
         if (keysNoteTimer_ > 0.0f) keysNoteTimer_ -= dt;
@@ -159,7 +169,7 @@ public:
 
     /// 2.143: the level chosen here, or the room's once it is on this PC ("" : none yet).
     std::string levelToPreload() const {
-        if (link_ && showsRoomLevel()) return room_ == Room::Ready ? roomLocal_ : std::string{};
+        if (link_) return room_ == Room::Ready ? roomLocal_ : std::string{};
         const CoopLevel* l = chosenLevel();
         return l ? l->id : std::string{};
     }
@@ -176,12 +186,131 @@ public:
     /// 2.121: why a level is locked for this PC's player ("" : open), as the solo game locks it.
     std::string lockOf(const CoopLevel& l) const { return coopLockReason(l, g_.progression, g_.content); }
 
-    /// The first open level of a source (0: the campaign, 1: the community), -1 if none.
-    int firstOfSource(int source) const {
-        return firstOpenCoopLevel(levels_, source == 1, [this](const CoopLevel& l) { return lockOf(l); });
+    /// The first open level: the campaign's, else the community's (-1 if none).
+    int firstOpen() const {
+        const auto lock = [this](const CoopLevel& l) { return lockOf(l); };
+        const int campaign = firstOpenCoopLevel(levels_, false, lock);
+        return campaign >= 0 ? campaign : firstOpenCoopLevel(levels_, true, lock);
     }
-    int countOfSource(int source) const {
-        return static_cast<int>(std::count_if(levels_.begin(), levels_.end(), [source](const CoopLevel& l) { return l.community == (source == 1); }));
+
+    /// 2.145: the level chosen, found again by its key each time the list is read (a level installed never moves the
+    /// choice to another one): this session's choice, else the level asked for (a game just played, « Jouer en coop »),
+    /// else the last one chosen (the progression), else the first open level. Never a locked one (2.121).
+    void resolveChoice() {
+        level_ = -1;
+        for (const std::string& key : {chosenKey_, wantedLevel_, g_.progression.coopLevel}) {
+            if (key.empty()) continue;
+            const int i = findCoopLevel(levels_, key);
+            if (i >= 0 && lockOf(levels_[static_cast<size_t>(i)]).empty()) {
+                level_ = i;
+                break;
+            }
+        }
+        if (level_ < 0) level_ = firstOpen();
+        if (level_ >= 0) chosenKey_ = coopLevelKey(levels_[static_cast<size_t>(level_)]);
+    }
+
+    /// 2.145: this PC's choice (alone, on this PC, the local network's host: update() gives it to the relay), kept for
+    /// the next time.
+    void choose(int index) {
+        if (index < 0 || index >= static_cast<int>(levels_.size())) return;
+        level_ = index;
+        chosenKey_ = coopLevelKey(levels_[static_cast<size_t>(index)]);
+        if (g_.progression.coopLevel != chosenKey_) {
+            g_.progression.coopLevel = chosenKey_;
+            g_.progression.save();
+        }
+    }
+
+    /// 2.145: whether this player chooses the level: alone or on this PC, always; on the local network, the PC that
+    /// hosts (before the game); online, the room's host or an administrator seated in it (the server checks it again).
+    bool canChooseLevel() const {
+        if (!link_) return true;
+        if (mode_ == 2) return mayChangeRoomLevel();
+        const Json& lobby = link_->lobby();
+        return host_ != nullptr && !(lobby.is_object() && jget<bool>(lobby, "started", false));
+    }
+
+    /// 2.145: the same level for the relay (its title aside: a campaign level's is the server's).
+    static bool sameLevel(const coopnet::RoomLevel& a, const coopnet::RoomLevel& b) {
+        return a.source == b.source && a.id == b.id && a.hash == b.hash && a.version == b.version;
+    }
+
+    /// 2.145: a change of the level on its way: online, the server has not answered yet, or its LOBBY has not said the new
+    /// level yet; on the local network, this PC's relay has not said the level chosen yet.
+    bool levelChanging() const {
+        if (levelBusy_) return true;
+        if (wantedRoom_ && !sameLevel(*wantedRoom_, roomLevel_)) return true;
+        return host_ && link_ && link_->connected() && !roomLevel_.id.empty() && !sameLevel(hosted_, roomLevel_);
+    }
+
+    /// 2.145: what the relay says of this game's seat (« Prêt »), never what this game asked last.
+    bool readyInRoom() const {
+        if (!link_ || !link_->lobby().is_object()) return false;
+        for (const auto& s : link_->lobby().value("seats", Json::array()))
+            if (jget<int>(s, "seat", -1) == link_->seat()) return jget<bool>(s, "ready", false);
+        return false;
+    }
+
+    /// 2.145: the name of the room's host (the relay's word; "" before it said it).
+    std::string roomHostName() const {
+        if (!link_ || !link_->lobby().is_object()) return {};
+        for (const auto& s : link_->lobby().value("seats", Json::array()))
+            if (jget<int>(s, "seat", -1) == 0) return jstr(s, "name").substr(0, 24);
+        return {};
+    }
+
+    /// 2.145: the level the banner shows — this PC's choice, or in a room the room's (never this PC's choice while it
+    /// connects: `waiting` until the relay says it).
+    struct Shown {
+        const CoopLevel* level = nullptr;  // on this PC
+        bool room = false, waiting = false;
+    };
+    Shown shownLevel() const {
+        Shown s;
+        if (!link_) {
+            s.level = chosenLevel();
+            return s;
+        }
+        s.room = true;
+        s.waiting = roomLevel_.id.empty();
+        if (room_ == Room::Ready)
+            for (const CoopLevel& l : levels_)
+                if (l.id == roomLocal_) s.level = &l;
+        return s;
+    }
+
+    /// 2.145: the key of the level chosen now (the room's in a room, "" while it is not on this PC).
+    std::string currentKey() const {
+        if (!link_) return chosenKey_;
+        const Shown s = shownLevel();
+        return s.level ? coopLevelKey(*s.level) : std::string();
+    }
+
+    void openPicker() {
+        if (!canChooseLevel() || levels_.empty()) return;
+        picking_ = true;
+        pickQuery_.clear();
+        pickKey_ = currentKey();
+        if (pickKey_.empty()) pickKey_ = chosenKey_;
+        pickFocus_ = true;
+    }
+
+    void closePicker() {
+        picking_ = false;
+        pickQuery_.clear();
+        g_.ui.stopEditing();
+        focusChooser_ = true;  // back on « Choisir le niveau »
+    }
+
+    /// 2.145: the level picked (a line chosen, or « Choisir ce niveau »): online, the room's level for every player (the
+    /// server checks it; kept as this PC's choice once it took it); otherwise this PC's choice.
+    void confirmPick(const std::string& key) {
+        const int i = findCoopLevel(levels_, key);
+        if (i < 0 || !lockOf(levels_[static_cast<size_t>(i)]).empty() || !canChooseLevel()) return;
+        closePicker();
+        if (link_ && mode_ == 2) changeRoomLevel(levels_[static_cast<size_t>(i)]);
+        else choose(i);
     }
 
     // ------------------------------------------------------------------ network
@@ -242,10 +371,10 @@ public:
             room_ = Room::Checking;
             roomLocal_.clear();
             roomError_.clear();
-            if (ready_) {
-                ready_ = false;
-                link_->setReady(false);
-            }
+            wantedRoom_.reset();
+            // A relay says every seat not ready with the new level (2.145 on the local network, 0305 online); an older
+            // one is told (the relay's word, never this game's last wish).
+            if (link_->seat() > 0 && readyInRoom()) link_->setReady(false);
         }
         if (room_ == Room::Checking) resolveRoomLevel();
         if (room_ == Room::Fetching && fromHost_) followHostPackage();
@@ -392,7 +521,6 @@ public:
         if (host_) link_->keepAlive(host_);
         link_->start();
         netError_.clear();
-        ready_ = false;
     }
 
     void leaveNet() {
@@ -400,8 +528,9 @@ public:
         link_.reset();
         host_.reset();
         roomId_.clear();
-        ready_ = false;
         roomLevel_ = {};
+        wantedRoom_.reset();
+        levelBusy_ = false;
         ++roomGen_;
         room_ = Room::None;
         roomLocal_.clear();
@@ -500,9 +629,18 @@ public:
         if (rl == roomLevel_) return;
         levelBusy_ = true;
         netError_.clear();
-        g_.online.send("PATCH", "/api/v1/coop/rooms/" + roomId_, coopui::roomLevelPatch(rl), OnlineService::guard(life_, [this](const ApiResult& r) {
+        const std::string key = coopLevelKey(l);
+        g_.online.send("PATCH", "/api/v1/coop/rooms/" + roomId_, coopui::roomLevelPatch(rl), OnlineService::guard(life_, [this, key, rl](const ApiResult& r) {
                            levelBusy_ = false;
-                           if (!r.ok) netError_ = r.message.empty() ? "Changement de niveau impossible." : r.message;
+                           if (!r.ok) {
+                               netError_ = r.message.empty() ? "Changement de niveau impossible." : r.message;
+                               return;
+                           }
+                           // 2.145: « Changement du niveau… » until the relay says it (its LOBBY may come after this
+                           // answer); the room's level is this PC's choice too, for the next time.
+                           if (!sameLevel(rl, roomLevel_)) wantedRoom_ = rl;
+                           const int i = findCoopLevel(levels_, key);
+                           if (i >= 0 && lockOf(levels_[static_cast<size_t>(i)]).empty()) choose(i);
                        }));
     }
 
@@ -884,13 +1022,19 @@ public:
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
         const float W = ui.screenW(), H = ui.screenH();
         bg_.render(g_, 0.72f);
+        // 2.145: a window open (the level picker, « Inviter un ami ») takes every input: nothing behind it reacts (a click,
+        // the shoulders of a tab bar, the keyboard's or the gamepad's focus).
+        const bool modal = picking_ || inviting_;
+        const bool inputWas = ui.inputEnabled;
+        ui.inputEnabled = inputWas && !modal;
         const float pad = ui.s(28), gap = ui.s(16);
         float y = ui.s(22);
         ui.pushId("coop");
         // Header: title, « NOUVEAU », the line about the mode, « Retour » at the right.
         const float headH = ui.s(48);
         const Rect back{W - pad - ui.s(170), y + (headH - ui.s(44)) * 0.5f, ui.s(170), ui.s(44)};
-        if (cframe::back(ui, "back", back) || (ui.backPressed() && !choosingLevel_ && !inviting_ && !answering_)) {
+        if (cframe::back(ui, "back", back) || (ui.backPressed() && !modal && !answering_)) {
+            ui.inputEnabled = inputWas;
             leaveNet();
             ui.popId();
             g_.localTeam.clear();  // the keys screens are the solo game's again
@@ -908,17 +1052,25 @@ public:
                          VAlign::Middle);
             }
         }
-        y += headH + ui.s(16);
+        y += headH + ui.s(20);
+        // 2.145: the level, the full width, at the top; under it the team and the rules.
+        const Rect banner{pad, y, W - pad * 2.0f, std::clamp(H * 0.2f, ui.s(170), ui.s(220))};
+        drawBanner(banner);
+        y = banner.bottom() + gap;
         const float bodyH = H - y - ui.s(22);
-        const float colL = std::min(ui.s(380), W * 0.25f), colR = std::min(ui.s(400), W * 0.26f);
-        const Rect left{pad, y, colL, bodyH};
+        const float colR = std::min(ui.s(400), W * 0.24f);
         const Rect right{W - pad - colR, y, colR, bodyH};
-        const Rect center{left.right() + gap, y, right.x - gap - (left.right() + gap), bodyH};
-        drawLevel(left);
+        const Rect center{pad, y, right.x - gap - pad, bodyH};
         drawTeam(center);
         drawRules(right);
-        if (choosingLevel_) drawLevelList();
+        ui.inputEnabled = inputWas;
+        if (inviting_) drawInvite();
+        else if (picking_) drawPicker();
         ui.popId();
+        // 2.145: the frame ended here — the arrows, the gamepad's cross and stick move the focus (UIContext::end). The
+        // lobby never ended its frame before: the focus stayed where a click or a screen put it, a level of the list
+        // could not be reached without the mouse.
+        ui.end();
     }
 
     /// A small grey heading in capitals; returns the y under it.
@@ -928,129 +1080,217 @@ public:
         return y + ui.text().measure(t, FontFace::Bold, ui.s(14)).y + ui.s(10);
     }
 
-    /// A guest of a network room: the room's level (the host chooses it), and how it comes. 0305: online, everyone's (its
-    /// host's too: an administrator in the room may have changed it).
-    bool showsRoomLevel() const { return link_ && link_->connected() && (link_->seat() > 0 || mode_ == 2) && !roomLevel_.id.empty(); }
+    // ------------------------------------------------------------- 2.145: the level
 
-    void drawLevel(const Rect& box) {
-        UIContext& ui = g_.ui;
-        Renderer& r = ui.r();
-        cframe::panel(ui, box, false, 14);
-        const float in = ui.s(16), x = box.x + in, w = box.w - in * 2.0f;
-        float y = heading("NIVEAU", x, box.y + in);
-        const bool guest = showsRoomLevel();
-        const bool changer = guest && mayChangeRoomLevel();  // 0305: the host or an administrator in the online room
-        // « Changer de niveau… » at the bottom: in a room, the list's pick goes to the server (changeRoomLevel).
-        auto changeButton = [&] {
-            UIContext::ButtonStyle bs;
-            if (changer) bs.enabled = !levelBusy_ && countOfSource(source_) > 0;
-            // In an online room, the level is the room's; on the local network it follows the host.
-            else bs.enabled = countOfSource(source_) > 1 && !(link_ && mode_ == 2);
-            const std::string t = levelBusy_ ? "Changement du niveau…" : "Changer de niveau…";  // fitted by the button
-            if (cframe::button(ui, "level", {x, box.bottom() - in - ui.s(44), w, ui.s(44)}, t, bs)) {
-                choosingLevel_ = true;
-                int focus = level_;
-                if (changer)
-                    for (size_t i = 0; i < levels_.size(); ++i)
-                        if (levels_[i].id == roomLocal_) focus = static_cast<int>(i);
-                ui.setFocus("coop/levels/" + std::to_string(focus));
-            }
-        };
-        if (!guest || changer) {
-            // 2.63.5: the campaign's EXTRÊME levels or the community's installed ones (fixed in a room; 0305: its list, for
-            // whoever may change the online room's level).
-            const Rect tabs{x, y, w, ui.s(40)};
-            int src = source_;
-            if (cframe::tabs(ui, "source", tabs, {"Campagne", "Communauté"}, src) && src != source_ && (!link_ || changer)) {
-                source_ = src;
-                if (!link_) level_ = firstOfSource(source_);
-            }
-            ui.newBadge("source", tabs, "coop.community");  // « NOUVEAU » (2.63.5)
-            y = tabs.bottom() + ui.s(12);
+    /// What the banner and the picker say of a level: where it comes from (a community level's author apart: a player's
+    /// name, never translated), its difficulty, this player's solo record, its bosses, how a team is ranked on it.
+    struct LevelFacts {
+        std::string source, author, facts, mode;
+    };
+    LevelFacts factsOf(const CoopLevel& l) {
+        LevelFacts f;
+        if (l.community) {
+            f.source = "Communauté · version " + std::to_string(l.version);
+            f.author = l.author;
+        } else {
+            f.source = l.planet.empty() ? std::string("Campagne") : "Campagne · " + l.planet;
         }
-        const CoopLevel* shown = chosenLevel();
-        if (guest) {
-            shown = nullptr;
-            for (const CoopLevel& l : levels_)
-                if (l.id == roomLocal_ && room_ == Room::Ready) shown = &l;
-        }
-        if (!shown) {
-            if (guest) {
-                drawRoomLevelState(x, y, w);
-                if (changer) changeButton();
-                return;
-            }
-            const std::string m = !levelsLoaded_ ? "Recherche des niveaux…"
-                                  : source_ == 0
-                                      ? "Aucun niveau de la campagne ouvert."
-                                      : "Aucun niveau de la communauté installé : choisissez-en un dans NIVEAUX EN LIGNE, puis « Jouer en coop ».";
-            y += ui.labelWrapped(m, {x, y}, w, 17, ui.theme().textDim).y + ui.s(14);
-            if (levelsLoaded_ && source_ == 1 && !link_ && cframe::button(ui, "online", {x, y, w, ui.s(44)}, "Niveaux en ligne…")) {
-                leaveNet();
-                g_.app.switchScene(makeOnlineLevels(g_), 0.3f);
-            }
-            return;
-        }
-        const CoopLevel& l = *shown;
-        // The planet's picture with the EXTRÊME badge.
-        const Rect pic{x, y, w, std::min(ui.s(180), box.h * 0.26f)};
-        r.fillRoundedRect(pic, ui.s(10), Color{26, 18, 64, 255});
-        if (const PlanetData* p = g_.content.planet(l.planetId); p && !p->illustration.empty())
-            if (auto tex = g_.app.resources().texture(p->illustration, false)) {
-                const float s = std::min(pic.w / static_cast<float>(tex->width()), pic.h / static_cast<float>(tex->height())) * 0.9f;
-                const Vec2 sz{tex->width() * s, tex->height() * s};
-                r.drawTexture(*tex, nullptr, Rect::fromCenter(pic.center(), sz));
-            }
-        if (l.extreme) ui.extremeBadge({pic.x + ui.s(10), pic.y + ui.s(22)}, ui.s(26));  // 2.121: EXTRÊME levels only
-        y = pic.bottom() + ui.s(14);
-        {
-            std::optional<i18n::Verbatim> theirs;  // a community level's title: its author's words
-            if (l.community) theirs.emplace();
-            const float nameFs = ui.fitFont(l.name, FontFace::Bold, 22, w, 0.7f);
-            ui.label(ui.elide(l.name, FontFace::Bold, nameFs, w), {x, y}, nameFs, ui.theme().text, Align::Left, FontFace::Bold);
-            y += ui.text().measure(l.name, FontFace::Bold, ui.s(nameFs)).y + ui.s(8);
-        }
-        std::string detail = l.community ? "Communauté · par " + (l.author.empty() ? std::string("un joueur") : l.author) + " · version " +
-                                               std::to_string(l.version)
-                                         : l.planet;
+        std::vector<std::string> parts;
+        if (const LevelEntry* e = g_.content.level(l.id))
+            if (const DifficultyRating* d = g_.ratings.get(*e)) parts.push_back("Difficulté " + d->label());  // computed on a worker: later
+        if (const LevelRecord* rec = g_.records.get(l.id); rec && rec->bestTime > 0.0f) parts.push_back("Record solo " + LevelTimer::format(rec->bestTime));
         if (!l.bosses.empty()) {
-            detail += detail.empty() ? "" : " · ";
-            for (size_t i = 0; i < l.bosses.size(); ++i) detail += (i ? ", " : "") + l.bosses[i];
+            std::string b;
+            for (size_t i = 0; i < l.bosses.size(); ++i) b += (i ? ", " : "") + l.bosses[i];
+            parts.push_back("Boss : " + b);
         }
+        for (size_t i = 0; i < parts.size(); ++i) f.facts += (i ? " · " : "") + parts[i];
         // 2.121: how its Duo / Trio boards rank a team.
-        detail += l.extreme ? "\nEXTRÊME : mêmes règles qu'en solo, aucune vie de plus ; classée à la progression."
-                            : "\nClassée au temps en Duo ou en Trio quand l'équipe finit le niveau.";
-        y += ui.labelWrapped(detail, {x, y}, w, 16, Color{201, 211, 238, 255}).y + ui.s(12);
-        // How the game is ranked: never on one PC (an account opens only on its own computer,
-        // 2.47), on the network when every player has an account (docs/COOP.md § 6 and § 8).
-        const std::string rank = mode_ == 0 ? "Sur ce PC, la partie n'est pas classée (un compte ne s'ouvre que sur son propre ordinateur) : pour les classements Duo et Trio, jouez en réseau local ou en ligne."
-                                            : "Classée en Duo ou en Trio si chaque joueur est connecté à son compte et confirme la tentative.";
-        const Vec2 rs = ui.text().measureWrapped(rank, FontFace::Body, ui.s(15), w - ui.s(24));
-        const Rect rb{x, y, w, rs.y + ui.s(20)};
-        if (rb.bottom() + ui.s(56) < box.bottom()) {
-            r.fillRoundedRect(rb, ui.s(10), Color{28, 20, 54, 255});
-            r.drawRoundedRect(rb, ui.s(10), Color{166, 107, 255, 255}, ui.s(1));
-            ui.labelWrapped(rank, {x + ui.s(12), y + ui.s(10)}, w - ui.s(24), 15, Color{201, 179, 255, 255});
-            y = rb.bottom() + ui.s(12);
-        }
-        if (guest && !changer) return;  // the host chooses
-        changeButton();
+        f.mode = l.extreme ? "EXTRÊME : mêmes règles qu'en solo, aucune vie de plus ; classée à la progression."
+                           : "Classée au temps en Duo ou en Trio quand l'équipe finit le niveau.";
+        return f;
     }
 
-    /// The room's level not (yet) here: its title, how it comes (with its progress), or why not.
-    void drawRoomLevelState(float x, float y, float w) {
+    /// A line from (x, y): fitted (down to 75 %), then shortened; nothing drawn (false) when it would pass `bottom`.
+    bool textLine(const std::string& t, float x, float& y, float w, float bottom, float size, FontFace face, Color c, bool theirs = false) {
+        UIContext& ui = g_.ui;
+        if (t.empty() || w <= ui.s(20)) return false;
+        std::optional<i18n::Verbatim> words;
+        if (theirs) words.emplace();
+        const float fs = ui.fitFont(t, face, size, w, 0.75f);
+        const float h = ui.text().measure(t, face, ui.s(fs)).y;
+        if (y + h > bottom + 0.5f) return false;
+        ui.label(ui.elide(t, face, fs, w), {x, y}, fs, c, Align::Left, face);
+        y += h + ui.s(6);
+        return true;
+    }
+
+    /// A wrapped paragraph from (x, y); nothing drawn (false) when it would pass `bottom`.
+    bool textPara(const std::string& t, float x, float& y, float w, float bottom, float size, Color c) {
+        UIContext& ui = g_.ui;
+        if (t.empty() || w <= ui.s(20)) return false;
+        const float h = ui.text().measureWrapped(t, FontFace::Body, ui.s(size), w).y;
+        if (y + h > bottom + 0.5f) return false;
+        ui.labelWrapped(t, {x, y}, w, size, c);
+        y += h + ui.s(6);
+        return true;
+    }
+
+    /// Where a level comes from: « Campagne · Sylvanox », « Communauté · version 3 · par <author> » (the author's name
+    /// as written, shortened last).
+    bool sourceLine(const LevelFacts& f, float x, float& y, float w, float bottom, float size) {
+        UIContext& ui = g_.ui;
+        const Color c{201, 211, 238, 255};
+        if (f.author.empty()) return textLine(f.source, x, y, w, bottom, size, FontFace::Body, c);
+        const float h = ui.text().measure(f.source, FontFace::Body, ui.s(size)).y;
+        if (y + h > bottom + 0.5f) return false;
+        const float sw = std::min(ui.text().measure(f.source, FontFace::Body, ui.s(size)).x, w);
+        ui.label(ui.elide(f.source, FontFace::Body, size, w), {x, y}, size, c, Align::Left, FontFace::Body);
+        const std::string by = " · par ";
+        const float bw = ui.text().measure(by, FontFace::Body, ui.s(size)).x;
+        if (sw + bw + ui.s(40) < w) {
+            ui.label(by, {x + sw, y}, size, c, Align::Left, FontFace::Body);
+            i18n::Verbatim theirs;  // a player's name
+            ui.label(ui.elide(f.author, FontFace::Body, size, w - sw - bw), {x + sw + bw, y}, size, Color{255, 210, 122, 255}, Align::Left, FontFace::Body);
+        }
+        y += h + ui.s(6);
+        return true;
+    }
+
+    /// A level's preview (16:9): its picture (LevelThumbnails: made without a hitch, kept in the cache folder), its
+    /// planet's picture while it comes, the EXTRÊME badge.
+    void drawPreview(const Rect& pic, const CoopLevel* l, const std::string& planetId) {
         UIContext& ui = g_.ui;
         Renderer& r = ui.r();
-        {
-            i18n::Verbatim theirs;  // the title the host's level has
-            const std::string t = roomLevel_.title.empty() ? std::string("Niveau du salon") : roomLevel_.title;
-            const float fs = ui.fitFont(t, FontFace::Bold, 22, w, 0.7f);
-            ui.label(ui.elide(t, FontFace::Bold, fs, w), {x, y}, fs, ui.theme().text, Align::Left, FontFace::Bold);
-            y += ui.text().measure(t, FontFace::Bold, ui.s(fs)).y + ui.s(8);
+        r.fillRect(pic, Color{20, 30, 56, 255});
+        TexturePtr thumb = l ? thumbs_.get(l->id) : nullptr;
+        if (thumb) {
+            r.drawTexture(*thumb, nullptr, pic);
+        } else {
+            bool drawn = false;
+            if (const PlanetData* p = g_.content.planet(planetId); p && !p->illustration.empty())
+                if (auto tex = g_.app.resources().texture(p->illustration, false)) {
+                    const float k = std::min(pic.w / static_cast<float>(tex->width()), pic.h / static_cast<float>(tex->height())) * 0.9f;
+                    r.drawTexture(*tex, nullptr, Rect::fromCenter(pic.center(), {tex->width() * k, tex->height() * k}));
+                    drawn = true;
+                }
+            if (!drawn && (!l || thumbs_.state(l->id) == LevelThumbnails::State::Missing)) {
+                const std::string t = "Aperçu indisponible";
+                const float fs = ui.fitFont(t, FontFace::Body, 16, pic.w - ui.s(16), 0.6f);
+                ui.label(ui.elide(t, FontFace::Body, fs, pic.w - ui.s(16)), pic.center(), fs, ui.theme().textDim, Align::Center, FontFace::Body,
+                         VAlign::Middle);
+            }
         }
-        if (roomLevel_.community()) {
-            y += ui.labelWrapped("Communauté · version " + std::to_string(roomLevel_.version), {x, y}, w, 16, Color{201, 211, 238, 255}).y + ui.s(12);
+        r.drawRect(pic, ui.theme().border, ui.s(1));
+        if (l && l->extreme) ui.extremeBadge({pic.x + ui.s(10), pic.y + ui.s(20)}, ui.s(24));  // 2.121: EXTRÊME levels only
+    }
+
+    /// The planet of a campaign level (this PC's content), "" otherwise.
+    std::string planetOf(const CoopLevel* l, const coopnet::RoomLevel* room) const {
+        if (l) return l->community ? std::string() : l->planetId;
+        return room && !room->community() ? g_.content.campaignPlanetOf(room->id) : std::string();
+    }
+
+    /// 2.145 (docs/COOP.md § 17): the level the team plays, at the top for everyone: its preview, its name, where it comes
+    /// from, its difficulty and this player's solo record, how the team is ranked; « Choisir le niveau » for whoever
+    /// chooses it, or who chooses it. In a room, always the room's level (how it comes when this PC lacks it). Every text
+    /// measured and placed one under the other; what does not fit is left out (the least useful first).
+    void drawBanner(const Rect& box) {
+        UIContext& ui = g_.ui;
+        const Shown sh = shownLevel();
+        const CoopLevel* l = sh.level;
+        if (l && l->extreme) drawExtremeFrame(ui, box, 14, 0.7f, 12.0f);
+        else cframe::panel(ui, box, false, 14);
+        const float in = ui.s(16);
+        const float picH = box.h - in * 2.0f;
+        const Rect pic{box.x + in, box.y + in, std::min(picH * 16.0f / 9.0f, box.w * 0.24f), picH};
+        drawPreview(pic, l, planetOf(l, sh.room && !sh.waiting ? &roomLevel_ : nullptr));
+        const float actW = std::min(ui.s(340), box.w * 0.24f);
+        const Rect act{box.right() - in - actW, box.y + in, actW, box.h - in * 2.0f};
+        drawChooser(act);
+        // The texts between the preview and the action.
+        const float x = pic.right() + ui.s(22), w = act.x - ui.s(22) - x, bottom = box.bottom() - in;
+        float y = box.y + in;
+        textLine(sh.room ? "NIVEAU DU SALON" : "NIVEAU CHOISI", x, y, w, bottom, 14, FontFace::Bold, Color{143, 155, 189, 255});
+        if (l) {
+            textLine(l->name, x, y, w, bottom, 30, FontFace::Title, ui.theme().text, l->community);
+            const LevelFacts f = factsOf(*l);
+            sourceLine(f, x, y, w, bottom, 17);
+            textLine(f.facts, x, y, w, bottom, 16, FontFace::Body, ui.theme().warm);
+            if (sh.room && levelChanging()) textLine("Changement du niveau…", x, y, w, bottom, 15, FontFace::Body, ui.theme().accent);
+            textPara(f.mode, x, y, w, bottom, 15, Color{201, 211, 238, 255});
+            // How the game is ranked: never on one PC (an account opens only on its own computer, 2.47), on the network
+            // when every player has an account (docs/COOP.md § 6 and § 8).
+            textPara(mode_ == 0 ? "Sur ce PC, la partie n'est pas classée (un compte ne s'ouvre que sur son propre ordinateur) : pour les classements Duo et Trio, jouez en réseau local ou en ligne."
+                                : "Classée en Duo ou en Trio si chaque joueur est connecté à son compte et confirme la tentative.",
+                     x, y, w, bottom, 15, Color{201, 179, 255, 255});
+            return;
         }
+        if (sh.room) {
+            if (sh.waiting) {
+                textLine("Niveau du salon", x, y, w, bottom, 30, FontFace::Title, ui.theme().text);
+                textLine(link_->connected() ? "Recherche du niveau sur ce PC…" : "Connexion au relais…", x, y, w, bottom, 16, FontFace::Body,
+                         ui.theme().textDim);
+                return;
+            }
+            // The room's level, not (yet) on this PC: its title (the server's for a campaign level, its author's words for a
+            // community one), how it comes, or why not.
+            textLine(roomLevel_.title.empty() ? std::string("Niveau du salon") : roomLevel_.title, x, y, w, bottom, 30, FontFace::Title, ui.theme().text,
+                     roomLevel_.community());
+            if (roomLevel_.community()) textLine("Communauté · version " + std::to_string(roomLevel_.version), x, y, w, bottom, 17, FontFace::Body,
+                                                 Color{201, 211, 238, 255});
+            else if (const PlanetData* p = g_.content.planet(planetOf(nullptr, &roomLevel_)))
+                textLine("Campagne · " + p->name, x, y, w, bottom, 17, FontFace::Body, Color{201, 211, 238, 255});
+            drawRoomLevelState(x, y, w, bottom);
+            return;
+        }
+        textLine(!levelsLoaded_ ? "Recherche des niveaux…" : "Aucun niveau de la campagne ouvert.", x, y, w, bottom, 24, FontFace::Bold,
+                 ui.theme().textDim);
+    }
+
+    /// 2.145: « Choisir le niveau » for whoever chooses it; else who chooses it (the room's host).
+    void drawChooser(const Rect& a) {
+        UIContext& ui = g_.ui;
+        const Color note{185, 191, 230, 255};
+        if (canChooseLevel()) {
+            const bool changing = levelChanging();
+            const std::string t = changing ? "Changement du niveau…" : "Choisir le niveau";
+            const std::string n = link_ ? "Pour toute l'équipe : chacun redit « Prêt » après un changement." : std::string();
+            const float bh = std::min(ui.s(60), a.h);
+            const float nh = n.empty() ? 0.0f : ui.text().measureWrapped(n, FontFace::Body, ui.s(14), a.w).y;
+            const bool showNote = !n.empty() && bh + ui.s(10) + nh <= a.h;
+            const float total = bh + (showNote ? ui.s(10) + nh : 0.0f);
+            const Rect b{a.x, a.y + (a.h - total) * 0.5f, a.w, bh};
+            UIContext::ButtonStyle bs;
+            bs.enabled = levelsLoaded_ && !levels_.empty() && !changing;
+            bs.fontSize = ui.fitFont(t, FontFace::Bold, 22, b.w - ui.s(28), 0.6f);
+            if (focusChooser_) {
+                ui.setFocus("level");
+                focusChooser_ = false;
+            }
+            if (cframe::button(ui, "level", b, ui.elide(t, FontFace::Bold, bs.fontSize, b.w - ui.s(28)), bs)) openPicker();
+            ui.newBadge("level", b, "coop.community");  // « NOUVEAU » (2.63.5: the community's levels are in its list)
+            if (showNote) ui.labelWrapped(n, {a.x, b.bottom() + ui.s(10)}, a.w, 14, note);
+            return;
+        }
+        // Who chooses: the host of the room (its name, the relay's word).
+        const std::string host = roomHostName();
+        const std::string kicker = "CHOISI PAR L'HÔTE", hint = "Quand il change de niveau, redites « Prêt ».";
+        const float kh = ui.text().measure(kicker, FontFace::Bold, ui.s(14)).y;
+        const float nameH = host.empty() ? 0.0f : ui.text().measure(host, FontFace::Bold, ui.s(22)).y;
+        const float hh = ui.text().measureWrapped(hint, FontFace::Body, ui.s(14), a.w).y;
+        const float total = kh + ui.s(6) + (host.empty() ? 0.0f : nameH + ui.s(6)) + hh;
+        float y = a.y + std::max(0.0f, (a.h - total) * 0.5f);
+        const float bottom = a.bottom();
+        textLine(kicker, a.x, y, a.w, bottom, 14, FontFace::Bold, Color{143, 155, 189, 255});
+        textLine(host, a.x, y, a.w, bottom, 22, FontFace::Bold, ui.theme().text, true);
+        textPara(hint, a.x, y, a.w, bottom, 14, note);
+    }
+
+    /// The room's level not (yet) here: how it comes (with its progress), or why not.
+    void drawRoomLevelState(float x, float& y, float w, float bottom) {
+        UIContext& ui = g_.ui;
+        Renderer& r = ui.r();
         std::string what;
         Color c = Color{201, 211, 238, 255};
         float progress = -1.0f;
@@ -1077,8 +1317,8 @@ public:
                 break;
             default: break;
         }
-        if (!what.empty()) y += ui.labelWrapped(what, {x, y}, w, 15, c).y + ui.s(12);
-        if (room_ == Room::Fetching || room_ == Room::Installing) {
+        textPara(what, x, y, w, bottom - ui.s(18), 15, c);
+        if ((room_ == Room::Fetching || room_ == Room::Installing) && y + ui.s(12) <= bottom) {
             // The bar: what came of the package (a moving part while its size is unknown).
             const Rect bar{x, y, w, ui.s(12)};
             r.fillRoundedRect(bar, ui.s(6), Color{26, 36, 70, 255});
@@ -1089,6 +1329,7 @@ public:
                 const float k = std::fmod(t_ * 0.6f, 1.0f);
                 r.fillRoundedRect({bar.x + (bar.w - bar.w * 0.25f) * k, bar.y, bar.w * 0.25f, bar.h}, ui.s(6), ui.theme().accent);
             }
+            y = bar.bottom() + ui.s(6);
         }
     }
 
@@ -1133,7 +1374,7 @@ public:
         const float playW = std::min(box.w * 0.42f, std::max(ui.s(200), ui.text().measure(play, FontFace::Bold, ui.s(20)).x + ui.s(60)));
         UIContext::ButtonStyle ps;
         ps.primary = true;
-        ps.enabled = team_.count() >= 2 && ready && !levels_.empty();
+        ps.enabled = team_.count() >= 2 && ready && chosenLevel() != nullptr;
         ps.fontSize = ui.fitFont(play, FontFace::Bold, 20, playW - ui.s(24), 0.6f);
         const Rect playRect{box.right() - playW, rowY, playW, rowH};
         if (cframe::button(ui, "play", playRect, play, ps)) start();
@@ -1640,25 +1881,29 @@ public:
         UIContext::ButtonStyle ps;
         ps.primary = true;
         if (host) {
-            // 0305: online, the room's level here too (an administrator in the room may have changed it).
-            const bool levelHere = mode_ != 2 || room_ == Room::Ready;
-            ps.enabled = seats.size() >= 2 && ready >= static_cast<int>(seats.size()) && levelHere;
-            std::string t = "Lancer · " + std::to_string(ready) + " / " + std::to_string(seats.size()) + " prêts";
-            if (!levelHere)
-                t = room_ == Room::Fetching ? "Niveau en route…" : room_ == Room::Installing ? "Installation…" : room_ == Room::Failed ? "Niveau manquant" : "Vérification…";
-            if (cframe::button(ui, "start", {box.right() - bw, rowY, bw, rowH}, t, ps)) link_->startGame(static_cast<int>(seats.size()));
-        } else {
-            // 2.63.5: « Prêt » only once the room's level is here, in its version.
+            // 0305: online, the room's level here too (an administrator in the room may have changed it). 2.145: never while a
+            // change of the level is on its way; START says the level the host sees (a relay that checks it starts nothing
+            // for another one).
             const bool levelHere = room_ == Room::Ready;
-            ps.selected = ready_;
+            const bool changing = levelChanging();
+            ps.enabled = seats.size() >= 2 && ready >= static_cast<int>(seats.size()) && levelHere && !changing;
+            std::string t = "Lancer · " + std::to_string(ready) + " / " + std::to_string(seats.size()) + " prêts";
+            if (changing) t = "Changement du niveau…";
+            else if (!levelHere)
+                t = room_ == Room::Fetching ? "Niveau en route…" : room_ == Room::Installing ? "Installation…" : room_ == Room::Failed ? "Niveau manquant" : "Vérification…";
+            if (cframe::button(ui, "start", {box.right() - bw, rowY, bw, rowH}, t, ps) && ps.enabled)
+                link_->startGame(static_cast<int>(seats.size()), roomLevel_.hash);
+        } else {
+            // 2.63.5: « Prêt » only once the room's level is here, in its version. 2.145: the relay's word (what this game
+            // asked last may not have reached it, or be for a level the room left); READY says the level it is for.
+            const bool levelHere = room_ == Room::Ready;
+            const bool mine = readyInRoom();
+            ps.selected = mine;
             ps.enabled = levelHere;
-            std::string label = ready_ ? "Prêt · annuler" : "Je suis prêt";
+            std::string label = mine ? "Prêt · annuler" : "Je suis prêt";
             if (!levelHere)
                 label = room_ == Room::Fetching ? "Niveau en route…" : room_ == Room::Installing ? "Installation…" : room_ == Room::Failed ? "Niveau manquant" : "Vérification…";
-            if (cframe::button(ui, "ready", {box.right() - bw, rowY, bw, rowH}, label, ps) && levelHere) {
-                ready_ = !ready_;
-                link_->setReady(ready_);
-            }
+            if (cframe::button(ui, "ready", {box.right() - bw, rowY, bw, rowH}, label, ps) && levelHere) link_->setReady(!mine, roomLevel_.hash);
         }
         const float cardsH = rowY - ui.s(12) - y;
         const float cw = (box.w - ui.s(24)) / 3.0f;
@@ -1673,7 +1918,6 @@ public:
             if (!seat && host && mode_ == 2 && nextWaiting < waiting.size()) pending = waiting[nextWaiting++];
             drawNetSeat(i, {box.x + static_cast<float>(i) * (cw + ui.s(12)), y, cw, cardsH}, seat, host, pending);
         }
-        if (inviting_) drawInvite();
     }
 
     void drawNetSeat(int i, const Rect& c, const Json* seat, bool host, const std::string& pending = {}) {
@@ -1832,50 +2076,151 @@ public:
         ui.endScroll();
     }
 
-    /// 2.121: the levels of a source, as the solo game shows them: the campaign planet by planet (a heading each,
-    /// a level locked as in solo shown with its reason, never chosen), the community by name.
-    void drawLevelList() {
+    /// 2.145 (docs/COOP.md § 17): « Choisir le niveau » — ONE list: the campaign planet by planet (locked as in solo, with
+    /// its reason, never chosen), then the community's levels (EXTRÊME a tag of a line, never a list of its own); a search
+    /// (name, planet, author, « EXTRÊME »); the current level marked and focused; at the right the level looked at (the
+    /// focus of the keyboard or the gamepad, the mouse) with its preview. A line chosen (A, Entrée, a click) is the choice;
+    /// « Annuler » or B / Échap closes without changing anything. Every line named by its level's key (a list read again
+    /// never moves the focus to another level).
+    void drawPicker() {
         UIContext& ui = g_.ui;
         Renderer& r = ui.r();
-        r.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 10, 200});
-        const auto rows = coopPickRows(levels_, source_ == 1, [this](const CoopLevel& l) { return lockOf(l); });
-        const bool roomPick = showsRoomLevel() && mayChangeRoomLevel();  // 0305: a pick changes the online room's level
-        const float rowH = ui.s(64), headH = ui.s(40), gap = ui.s(8);
-        float contentH = 0.0f;
-        for (const CoopPickRow& row : rows) contentH += (row.heading ? headH : rowH) + gap;
-        const float W = std::min(ui.s(760), ui.screenW() - ui.s(40));
-        const float listH = std::min(ui.screenH() - ui.s(220), contentH);
-        const Rect box{(ui.screenW() - W) * 0.5f, (ui.screenH() - listH - ui.s(150)) * 0.5f, W, listH + ui.s(150)};
+        r.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 10, 215});
+        const float W = std::min(ui.s(1360), ui.screenW() - ui.s(48));
+        const float H = std::min(ui.s(920), ui.screenH() - ui.s(48));
+        const Rect box{(ui.screenW() - W) * 0.5f, (ui.screenH() - H) * 0.5f, W, H};
         cframe::panel(ui, box, true, 16);
-        const std::string title = source_ == 1 ? "Niveaux de la communauté" : "Choisir un niveau";
-        ui.label(title, {box.center().x, box.y + ui.s(36)}, ui.fitFont(title, FontFace::Title, 28, box.w - ui.s(48)), ui.theme().text, Align::Center,
-                 FontFace::Title, VAlign::Middle);
-        const Rect view{box.x + ui.s(24), box.y + ui.s(70), box.w - ui.s(48), listH};
-        ui.beginScroll("levellist", view, contentH);
-        float y = view.y - ui.scrollOffset();
-        ui.pushId("levels");
-        for (const CoopPickRow& row : rows) {
-            if (row.heading) {
-                coopui::drawPlanetHeading(ui, {view.x, y, view.w - ui.s(14), headH}, row.title);
-                y += headH + gap;
-                continue;
+        ui.pushId("picker");
+        const float in = ui.s(28);
+        float y = box.y + ui.s(20);
+        {
+            const std::string title = "Choisir le niveau";
+            const float fs = ui.fitFont(title, FontFace::Title, 30, box.w - in * 2.0f);
+            ui.label(title, {box.center().x, y}, fs, ui.theme().text, Align::Center, FontFace::Title);
+            y += ui.text().measure(title, FontFace::Title, ui.s(fs)).y + ui.s(10);
+        }
+        if (link_) textPara("Le niveau choisi devient celui du salon pour toute l'équipe ; chacun redit « Prêt ».", box.x + in, y, box.w - in * 2.0f,
+                            box.bottom(), 15, Color{201, 179, 255, 255});
+        const auto rows = coopPickRows(levels_, pickQuery_, [this](const CoopLevel& l) { return lockOf(l); });
+        const std::string current = currentKey();
+        bool listed = false;
+        for (const CoopPickRow& row : rows)
+            if (row.kind == CoopPickRow::Kind::Level && !row.locked && row.key == pickKey_) listed = true;
+        // The footer: « Niveaux en ligne… » (not in a room) at the left; « Annuler », « Choisir ce niveau » at the right.
+        const float footH = ui.s(52), footY = box.bottom() - ui.s(20) - footH;
+        const float colGap = ui.s(24);
+        const float listW = (box.w - in * 2.0f - colGap) * 0.56f;
+        const Rect listCol{box.x + in, y, listW, footY - ui.s(16) - y};
+        const Rect prevCol{listCol.right() + colGap, y, box.right() - in - (listCol.right() + colGap), listCol.h};
+        // The search (the list follows it from the next frame on).
+        if (pickFocus_ && !listed) {
+            ui.setFocus("search");
+            pickFocus_ = false;
+        }
+        const Rect field{listCol.x, listCol.y, listCol.w, ui.s(46)};
+        ui.textField("search", field, pickQuery_, "Rechercher : nom, planète, auteur, EXTRÊME…", 40);
+        const Rect view{listCol.x, field.bottom() + ui.s(12), listCol.w, std::max(ui.s(60), listCol.bottom() - field.bottom() - ui.s(12))};
+        const float groupH = ui.s(44), planetH = ui.s(38), rowH = ui.s(64), gap = ui.s(8), lineW = view.w - ui.s(14);
+        auto heightOf = [&](const CoopPickRow& row) {
+            switch (row.kind) {
+                case CoopPickRow::Kind::Group: return groupH;
+                case CoopPickRow::Kind::Planet: return planetH;
+                case CoopPickRow::Kind::Note: return ui.text().measureWrapped(row.title, FontFace::Body, ui.s(15), lineW - ui.s(12)).y + ui.s(12);
+                default: return rowH;
             }
-            const CoopLevel& l = levels_[static_cast<size_t>(row.level)];
-            const bool current = roomPick ? l.id == roomLocal_ : row.level == level_;
-            if (coopui::drawLevelRow(ui, std::to_string(row.level), {view.x, y, view.w - ui.s(14), rowH}, row, current, l.community) && !row.locked) {
-                if (roomPick) changeRoomLevel(l);  // 0305: the online room's level, for every player (the server checks it)
-                else level_ = row.level;
-                choosingLevel_ = false;
-                ui.setFocus("coop/level");
+        };
+        std::string picked;
+        if (rows.empty()) {
+            ui.labelWrapped("Aucun niveau ne correspond à la recherche.", {view.x, view.y}, view.w, 16, ui.theme().textDim);
+        } else {
+            float contentH = 0.0f;
+            for (const CoopPickRow& row : rows) contentH += heightOf(row) + gap;
+            ui.beginScroll("list", view, contentH);
+            float ry = view.y - ui.scrollOffset();
+            ui.pushId("levels");
+            for (const CoopPickRow& row : rows) {
+                const float h = heightOf(row);
+                const Rect rr{view.x, ry, lineW, h};
+                switch (row.kind) {
+                    case CoopPickRow::Kind::Group: {
+                        const float fs = ui.fitFont(row.title, FontFace::Title, 22, rr.w, 0.7f);
+                        ui.label(ui.elide(row.title, FontFace::Title, fs, rr.w), {rr.x + ui.s(4), rr.center().y}, fs, ui.theme().accent, Align::Left,
+                                 FontFace::Title, VAlign::Middle);
+                        break;
+                    }
+                    case CoopPickRow::Kind::Planet: coopui::drawPlanetHeading(ui, rr, row.title); break;
+                    case CoopPickRow::Kind::Note: ui.labelWrapped(row.title, {rr.x + ui.s(6), rr.y + ui.s(4)}, lineW - ui.s(12), 15, ui.theme().textDim); break;
+                    case CoopPickRow::Kind::Level: {
+                        const std::string name = "lv:" + row.key;
+                        if (pickFocus_ && row.key == pickKey_) {
+                            ui.setFocus(name);  // the current level, focused on opening (the list scrolls to it)
+                            pickFocus_ = false;
+                        }
+                        const bool theirs = levels_[static_cast<size_t>(row.level)].community;
+                        if (coopui::drawLevelRow(ui, name, rr, row, row.key == current, theirs, row.key == current ? "actuel" : ""))
+                            picked = row.key;
+                        if (!row.locked && ui.focused(name)) pickKey_ = row.key;  // looked at: the keyboard, the gamepad, the mouse
+                        break;
+                    }
+                }
+                ry += h + gap;
             }
-            y += rowH + gap;
+            ui.popId();
+            ui.endScroll();
+        }
+        drawPickPreview(prevCol, pickKey_);
+        // The footer.
+        UIContext::ButtonStyle cs;
+        const float bw = std::min(ui.s(300), (box.w - in * 2.0f - ui.s(24)) / 3.0f);
+        const Rect choose{box.right() - in - bw, footY, bw, footH};
+        const Rect cancel{choose.x - ui.s(12) - bw, footY, bw, footH};
+        cs.fontSize = ui.fitFont("Annuler", FontFace::Bold, 20, bw - ui.s(24), 0.6f);
+        const bool cancelled = cframe::button(ui, "cancel", cancel, "Annuler", cs);
+        const int at = findCoopLevel(levels_, pickKey_);
+        UIContext::ButtonStyle ps;
+        ps.primary = true;
+        ps.enabled = at >= 0 && lockOf(levels_[static_cast<size_t>(at)]).empty();
+        const std::string ct = "Choisir ce niveau";
+        ps.fontSize = ui.fitFont(ct, FontFace::Bold, 20, bw - ui.s(24), 0.6f);
+        if (cframe::button(ui, "choose", choose, ui.elide(ct, FontFace::Bold, ps.fontSize, bw - ui.s(24)), ps) && ps.enabled) picked = pickKey_;
+        bool online = false;
+        if (!link_) {
+            // Where the community's levels come from: NIVEAUX EN LIGNE (« Jouer en coop… » on a level brings it here).
+            UIContext::ButtonStyle os;
+            const std::string ot = "Niveaux en ligne…";
+            const float ow = std::min(bw, cancel.x - ui.s(24) - (box.x + in));
+            os.fontSize = ui.fitFont(ot, FontFace::Bold, 18, ow - ui.s(24), 0.6f);
+            if (ow > ui.s(120)) online = cframe::button(ui, "online", {box.x + in, footY, ow, footH}, ui.elide(ot, FontFace::Bold, os.fontSize, ow - ui.s(24)), os);
         }
         ui.popId();
-        ui.endScroll();
-        if (cframe::button(ui, "closelist", {box.center().x - ui.s(120), box.bottom() - ui.s(64), ui.s(240), ui.s(48)}, "Fermer") || ui.backPressed()) {
-            choosingLevel_ = false;
-            ui.setFocus("coop/level");
+        if (online) {
+            closePicker();
+            leaveNet();
+            g_.app.switchScene(makeOnlineLevels(g_), 0.3f);
+            return;
         }
+        if (!picked.empty()) confirmPick(picked);
+        else if (cancelled || ui.backPressed()) closePicker();
+    }
+
+    /// 2.145: the level looked at in the picker: its preview, its name, where it comes from, its difficulty, this
+    /// player's solo record, how a team is ranked on it, and why it is locked.
+    void drawPickPreview(const Rect& col, const std::string& key) {
+        UIContext& ui = g_.ui;
+        const int i = findCoopLevel(levels_, key);
+        if (i < 0) return;
+        const CoopLevel& l = levels_[static_cast<size_t>(i)];
+        const float picH = std::min(col.w * 9.0f / 16.0f, col.h * 0.48f);
+        const Rect pic{col.x, col.y, picH * 16.0f / 9.0f, picH};
+        drawPreview(pic, &l, planetOf(&l, nullptr));
+        float y = pic.bottom() + ui.s(14);
+        const float bottom = col.bottom();
+        textLine(l.name, col.x, y, col.w, bottom, 26, FontFace::Title, ui.theme().text, l.community);
+        const LevelFacts f = factsOf(l);
+        sourceLine(f, col.x, y, col.w, bottom, 16);
+        textLine(f.facts, col.x, y, col.w, bottom, 16, FontFace::Body, ui.theme().warm);
+        if (const std::string why = lockOf(l); !why.empty()) textPara("Verrouillé : " + why, col.x, y, col.w, bottom, 15, ui.theme().warm);
+        textPara(f.mode, col.x, y, col.w, bottom, 15, Color{201, 211, 238, 255});
     }
 
     GameServices& g_;
@@ -1888,7 +2233,7 @@ public:
     std::vector<CoopLevel> levels_;
     bool levelsLoaded_ = false;
     int level_ = -1;
-    int source_ = 0;  // 0: the campaign, 1: the community (2.63.5)
+    std::string chosenKey_;  // 2.145: the level chosen, by its key (coopLevelKey)
     std::string wantedLevel_;
     LocalTeamDevices team_;  // 2.65: who plays with what on this PC (player 1 first)
     std::map<SDL_JoystickID, std::unique_ptr<LocalPad>> watchers_;
@@ -1897,7 +2242,10 @@ public:
     float keysNoteTimer_ = 0.0f;
     AnimationSetPtr nova_;
     Animator anim_;
-    bool choosingLevel_ = false;
+    // 2.145: the level picker open, its search, the level looked at (its key), the focus to give on opening and on closing.
+    bool picking_ = false, pickFocus_ = false, focusChooser_ = false;
+    std::string pickQuery_, pickKey_;
+    LevelThumbnails thumbs_{g_, LevelThumbnails::defaultDir()};  // 2.145: the levels' previews (2.143)
     float t_ = 0.0f;
     // Network (local network, online).
     int mode_ = 0;  // 0: this PC, 1: the local network, 2: online
@@ -1928,6 +2276,7 @@ public:
     std::set<std::string> sending_;
     bool createPublic_ = false, visBusy_ = false, answering_ = false;
     bool levelBusy_ = false;  // 0305: a change of the room's level on its way
+    std::optional<coopnet::RoomLevel> wantedRoom_;  // 2.145: the level the server took, until the relay says it
     std::string joinRoom_;    // 0305: makeCoopRoomJoin
     int onlineList_ = 0;
     Json publicRooms_ = Json::array(), raidTests_ = Json::array();
@@ -1935,7 +2284,7 @@ public:
     int64_t skew_ = 0;
     float pubTimer_ = 0.0f;
     std::shared_ptr<int> life_ = std::make_shared<int>(0);
-    bool ready_ = false, busy_ = false, inviting_ = false;
+    bool busy_ = false, inviting_ = false;
     float invTimer_ = 0.0f;
 };
 
@@ -1945,6 +2294,11 @@ std::unique_ptr<Scene> makeCoopLobby(GameServices& g, std::optional<CoopSetup> p
     std::string wanted = level;
     if (wanted.empty() && previous) wanted = previous->levelId;
     return std::make_unique<CoopLobbyScene>(g, std::move(previous), std::move(wanted));
+}
+
+std::optional<CoopLobbyView> coopLobbyView(const Scene& scene) {
+    if (const auto* lobby = dynamic_cast<const CoopLobbyScene*>(&scene)) return lobby->view();
+    return std::nullopt;
 }
 
 std::unique_ptr<Scene> makeCoopRoomJoin(GameServices& g, const std::string& roomId) {

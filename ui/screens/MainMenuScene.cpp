@@ -174,7 +174,7 @@ public:
                                                       std::to_string(levelsAll) + " niveaux",
                                        "campaign", {94, 224, 255, 255}}});
         plates.push_back({"challenges", {"Défis", challengeSubtitle(), "challenges", {255, 112, 136, 255}}});
-        plates.push_back({"coop", {"Coopération", "2 ou 3 joueurs · niveaux EXTRÊME", "coop", {190, 150, 255, 255}}});
+        plates.push_back({"coop", {"Coopération", "2 ou 3 joueurs · tous les niveaux", "coop", {190, 150, 255, 255}}});
         {
             std::string onlineSub = g_.online.loggedIn() ? g_.online.username() : "compte requis";
             if (int n = g_.online.loggedIn() ? g_.online.pendingFriendRequests() : 0; n > 0)
@@ -342,7 +342,7 @@ private:
         } else if (id == "coop") {
             c.kicker = "Coopération";
             c.head = "Duo ou trio";
-            c.para = "2 ou 3 joueurs sur les niveaux EXTRÊME.";
+            c.para = "2 ou 3 joueurs sur tous les niveaux du jeu.";
         } else if (id == "online") {
             c.kicker = "COSMIC ONLINE";
             if (g_.online.loggedIn()) {

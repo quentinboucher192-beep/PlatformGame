@@ -1,6 +1,7 @@
-// Cooperation on the EXTRÊME levels (2.62, docs/COOP.md): the online relay of a team.
+// Cooperation (2.62, docs/COOP.md): the online relay of a team — every level since 2.121 (the campaign's and the
+// community's, EXTRÊME or not).
 //
-// A host creates a room for an EXTRÊME level and invites accepted friends (a « coop_invite »
+// A host creates a room for a level and invites accepted friends (a « coop_invite »
 // notification). Each game opens a WebSocket to the room (one Durable Object per room,
 // CoopRoom). The room is the relay of a game in lockstep: it orders the inputs of the
 // players, gives each step's team frame to everyone, and decides alone, the same for
@@ -107,6 +108,12 @@ export const FEATURE_AGAIN = 2;
 export const FEATURE_RESUME = 4;
 /** 2.144: a test's room: its lobby before the start, the players come after it wait for TEST_RELAUNCH (WAITING_SEAT). */
 export const FEATURE_RELAUNCH = 8;
+/**
+ * 2.145 (docs/COOP.md § 17): a team room checks the level of READY and START — each may end with str the fingerprint of the
+ * level its game sees; a READY for another level than the room's leaves its seat not ready, a START for another level
+ * starts nothing (the LOBBY is told again). Without it, both are read as before.
+ */
+export const FEATURE_LEVEL_CHECK = 16;
 /** 2.144: CAPS — the game shows a held game and keeps its world while a seat is away. */
 export const CAPS_HOLD = 1;
 export const HOLD_LOST = 0;
@@ -1254,14 +1261,19 @@ export class CoopRoom extends DurableObject<Bindings> {
         return this.seats.length - 1;
     }
 
-    /** WELCOME's features: 2.95 the chat (a raid's room, a test's), 2.131 AGAIN (a team room). */
+    /** WELCOME's features: 2.95 the chat (a raid's room, a test's), 2.131 AGAIN and 2.145 LEVEL_CHECK (a team room). */
     private features(ws: WebSocket | null): number {
         let f = 0;
         if (ws && this.chatPeers.has(ws)) f |= FEATURE_CHAT;
-        if (this.info && !this.info.raid && !this.info.test) f |= FEATURE_AGAIN;
+        if (this.info && !this.info.raid && !this.info.test) f |= FEATURE_AGAIN | FEATURE_LEVEL_CHECK;
         f |= FEATURE_RESUME; // 2.144
         if (this.info?.test) f |= FEATURE_RELAUNCH;
         return f;
+    }
+
+    /** 2.145: READY's and START's optional level (the fingerprint the game sees), null when the message has none. */
+    private levelOf(r: In): string | null {
+        return r.ok && r.at < r.b.length ? r.str(64) : null;
     }
 
     private welcomeAll() {
@@ -1312,16 +1324,24 @@ export class CoopRoom extends DurableObject<Bindings> {
             }
             case Msg.Ready: {
                 const on = r.u8();
+                // 2.145 (FEATURE_LEVEL_CHECK): the fingerprint of the level this game is ready for — a READY for
+                // another level than the room's (changed meanwhile, its LOBBY not seen yet) leaves the seat not ready.
+                const level = this.levelOf(r);
                 if (!r.end()) return this.drop(ws, seat);
                 if (this.started) return; // 2.144: a game ready just as it started (a race): nothing
-                s.ready = on !== 0;
+                s.ready = on !== 0 && (level === null || level === (this.info?.level.hash ?? ""));
                 this.lobby();
                 return;
             }
             case Msg.Start: {
                 r.u8();
+                const level = this.levelOf(r); // 2.145: the level the host starts
                 // 2.65: any seat starts a raid instance.
                 if (!r.end() || this.started || (seat !== 0 && !this.info?.raid)) return this.drop(ws, seat);
+                if (level !== null && level !== (this.info?.level.hash ?? "")) {
+                    this.lobby(); // another level than the room's: nothing starts, the host sees the room's level again
+                    return;
+                }
                 this.start();
                 return;
             }
@@ -2500,8 +2520,9 @@ export async function createRoom(ctx: Ctx): Promise<Response> {
 /**
  * The level of a team room as the game sends it ({source, id, hash, title, version?}), checked the same way
  * for a new room (createRoom) and a level changed in its lobby (coopRooms.ts updateRoom): a campaign level
- * by its id and fingerprint (EXTRÊME when that revision has a race), a community level published in that
- * version with that fingerprint (its title and package size from here, never from the game).
+ * by its id and fingerprint (EXTRÊME when that revision has a race; 2.145: its name from the server's levels when it
+ * knows it), a community level published in that version with that fingerprint (its title and package size from here,
+ * never from the game).
  */
 export async function readRoomLevel(ctx: Ctx, level: Record<string, unknown>): Promise<{ info: RoomLevel; extreme: boolean }> {
     const lv = new Validator(level, ["source", "id", "hash", "title", "version"]);
@@ -2530,10 +2551,16 @@ export async function readRoomLevel(ctx: Ctx, level: Record<string, unknown>): P
         info.size = row.package_size ?? 0;
     } else {
         // 2.121: a campaign level's revision with a race is EXTRÊME (ranked by progression; the others by time).
-        const rev = await ctx.env.DB.prepare("SELECT race IS NOT NULL AS extreme FROM level_versions WHERE level_id = ?1 AND content_hash = ?2")
+        // 2.145: its name from here when the server knows the level (invitations, public rooms, notifications and the
+        // lobby of a game that has not got it name it so), never the host's words; the game's title only otherwise.
+        const row = await ctx.env.DB.prepare(
+            `SELECT (SELECT name FROM levels WHERE id = ?1) AS name,
+                    (SELECT race IS NOT NULL FROM level_versions WHERE level_id = ?1 AND content_hash = ?2) AS extreme`,
+        )
             .bind(id, hash)
-            .first<{ extreme: number }>();
-        extreme = !!rev?.extreme;
+            .first<{ name: string | null; extreme: number | null }>();
+        extreme = !!row?.extreme;
+        if (row?.name) info.title = row.name.slice(0, 80);
     }
     return { info, extreme };
 }

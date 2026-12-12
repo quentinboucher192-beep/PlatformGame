@@ -3,10 +3,12 @@
 // The level is checked like a new room's; every seat says « prêt » again; the lobby, the invitations and the line of
 // the public rooms name the new level; the game launched plays it (its ranking too); the journal of the administration
 // keeps the change of an administrator in someone else's room.
+// 2.145 (docs/COOP.md § 17): READY and START may say the level their game sees (FEATURE_LEVEL_CHECK) — a READY or a START
+// for a level the room left is not taken; a campaign level's title is the server's, never the host's.
 
 import { env, SELF } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
-import { Msg } from "../src/coop";
+import { FEATURE_LEVEL_CHECK, Msg } from "../src/coop";
 import { LEVEL2_HASH, LEVEL_HASH, api, freshIp, registerPlayer, seedAll, type TestPlayer } from "./helpers";
 
 beforeEach(seedAll);
@@ -216,5 +218,64 @@ describe("0305: the level of a room changes in its lobby", () => {
         expect((await api("PATCH", `${V}/coop/rooms/${room}`, { token: host.token, body: { visibility: "public" } })).body.data.room.visibility).toBe("public");
         expect((await api("PATCH", `${V}/coop/rooms/${room}`, { token: host.token, body: {} })).status).toBe(400);
         expect((await api("PATCH", `${V}/coop/rooms/${room}`, { token: host.token, body: { name: "x" } })).status).toBe(400);
+    });
+});
+
+const enc = (text: string) => [...new TextEncoder().encode(text)];
+/** 2.145: READY / START that say the level their game sees. */
+const readyFor = (hash: string) => Uint8Array.from([Msg.Ready, 1, hash.length, ...enc(hash)]);
+const startFor = (hash: string) => Uint8Array.from([Msg.Start, 2, hash.length, ...enc(hash)]);
+
+describe("2.145: the level of READY and START, the server's name of a campaign level", () => {
+    it("a team room says it checks the level; a READY or a START for the level before the change is not taken", async () => {
+        const { host, room, h, g } = await lobbyOfTwo();
+        const welcome = g.of(Msg.Welcome).at(-1)!;
+        expect(welcome[3]! & FEATURE_LEVEL_CHECK).toBe(FEATURE_LEVEL_CHECK);
+        expect((await change(host, room, LEVEL2)).status).toBe(200);
+        await until(() => h.lobby()!.level === "test_02");
+        expect(h.lobby()!.seats[1]!.ready).toBe(false);
+        // The guest's game had not seen the change yet: « prêt » for the first level — the seat stays not ready.
+        let seen = h.of(Msg.Lobby).length;
+        g.send(readyFor(LEVEL_HASH));
+        await until(() => h.of(Msg.Lobby).length > seen);
+        expect(h.lobby()!.seats[1]!.ready).toBe(false);
+        // The host's START for the level before: nothing starts, the lobby is told again (the socket stays).
+        g.send(readyFor(LEVEL2_HASH));
+        await until(() => h.lobby()!.seats[1]!.ready);
+        seen = h.of(Msg.Lobby).length;
+        h.send(startFor(LEVEL_HASH));
+        await until(() => h.of(Msg.Lobby).length > seen);
+        await sleep(50);
+        expect(h.of(Msg.Go)).toHaveLength(0);
+        expect(h.ws.readyState).toBe(WebSocket.OPEN);
+        // For the room's level: GO plays it.
+        h.send(startFor(LEVEL2_HASH));
+        await until(() => h.of(Msg.Go).length > 0);
+        expect(new TextDecoder().decode(h.of(Msg.Go)[0]!)).toContain(LEVEL2_HASH);
+        h.ws.close();
+        g.ws.close();
+    });
+
+    it("a campaign level's title is the server's, never the host's (an unknown level keeps the game's)", async () => {
+        const host = await registerPlayer("Hote");
+        const guest = await registerPlayer("Invitee");
+        await befriend(host, guest);
+        const r = await api("POST", `${V}/coop/rooms`, { token: host.token, body: { level: { ...LEVEL1, title: "Titre forgé par l'hôte" } } });
+        expect(r.status, JSON.stringify(r.body)).toBe(201);
+        const room = r.body.data.room.id as string;
+        expect(r.body.data.room.level.title).toBe("Niveau test");
+        expect((await api("POST", `${V}/coop/rooms/${room}/invite`, { token: host.token, body: { player_id: guest.id } })).status).toBe(200);
+        expect((await api("GET", `${V}/coop/invitations`, { token: guest.token })).body.data.invitations[0]).toMatchObject({ room, title: "Niveau test" });
+        const h = await sit(host, room);
+        expect(h.lobby()!.title).toBe("Niveau test");
+        const c = await change(host, room, { ...LEVEL2, title: "Autre titre forgé" });
+        expect(c.body.data.room.level.title).toBe("Niveau test 2");
+        await until(() => h.lobby()!.title === "Niveau test 2");
+        const note = (await api("GET", `${V}/notifications`, { token: guest.token })).body.data.notifications.find((n: { kind: string }) => n.kind === "coop_invite");
+        expect(note.data.title).toBe("Niveau test 2");
+        // A campaign level this server does not know (a newer game's): its title as the game says it.
+        const u = await change(host, room, { source: "campaign", id: "zz_inconnu_01", hash: LEVEL_HASH, title: "Niveau d'une version plus récente" });
+        expect(u.body.data.room.level.title).toBe("Niveau d'une version plus récente");
+        h.ws.close();
     });
 });
