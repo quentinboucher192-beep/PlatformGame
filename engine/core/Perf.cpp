@@ -41,11 +41,12 @@ void copyText(char* dst, size_t cap, std::string_view s) {
     dst[n] = '\0';
 }
 float msOf(uint64_t ns) { return static_cast<float>(static_cast<double>(ns) / 1e6); }
-/// A phase of the loop on the action stack (its name, the literal of phaseName()): counted by its PhaseScope.
-bool isPhase(const char* name) {
+/// A phase of the loop on the action stack (its name, the literal of phaseName()): counted by its PhaseScope. Its index,
+/// -1 for an action.
+int phaseIndex(const char* name) {
     for (int i = 0; i < kPhaseCount; ++i)
-        if (name == phaseName(static_cast<Phase>(i))) return true;
-    return false;
+        if (name == phaseName(static_cast<Phase>(i))) return i;
+    return -1;
 }
 }  // namespace
 
@@ -117,6 +118,10 @@ void Monitor::reset(uint64_t ns) {
     current_ = {};
     currentSum_ = 0.0;
     candidateCount_ = 0;
+    for (auto& p : stackPhase_) p = -1;
+    for (auto& c : phaseChildNs_) c = 0;
+    outsideNs_ = 0;
+    lastFaults_ = 0;
     for (auto& s : actions_) s = Slot{};
     actionCount_ = 0;
     droppedNames_ = 0;
@@ -135,16 +140,29 @@ double Monitor::secondsAt(uint64_t ns) const {
     return ns > s ? static_cast<double>(ns - s) / 1e9 : 0.0;
 }
 
-void Monitor::tick(uint64_t ns) {
+void Monitor::tick(uint64_t ns, uint64_t pageFaults) {
     const uint64_t prev = lastTick_.load(std::memory_order_relaxed);
     lastTick_.store(ns, std::memory_order_relaxed);
+    // 2.145: the page faults of the frame that ends (the counter of the process: never going back, else unknown).
+    const uint64_t faults = pageFaults >= lastFaults_ && lastFaults_ != 0 ? pageFaults - lastFaults_ : 0;
+    lastFaults_ = pageFaults;
     if (prev == 0 || ns <= prev) {
         candidateCount_ = 0;
         for (auto& p : phaseNs_) p = 0;
+        outsideNs_ = 0;
         secondStart_ = ns;
         return;
     }
     const float ms = msOf(ns - prev);
+    float phaseMs[kPhaseCount];
+    uint64_t inPhases = 0;
+    for (int i = 0; i < kPhaseCount; ++i) {
+        phaseMs[i] = msOf(phaseNs_[i]);
+        inPhases += phaseNs_[i];
+    }
+    // 2.145: the frame's time outside the phases and outside any action (a scene pushed, the caches released): a culprit too.
+    if (ns - prev > inPhases + outsideNs_) addCandidate(kOutsidePhases, 0, msOf(ns - prev - inPhases - outsideNs_));
+    outsideNs_ = 0;
     frames_.fetch_add(1, std::memory_order_relaxed);
     totalMs_ += ms;
     worstMs_ = std::max(worstMs_, ms);
@@ -180,6 +198,8 @@ void Monitor::tick(uint64_t ns) {
         Event e;
         e.atS = secondsAt(prev);
         e.ms = ms;
+        for (int i = 0; i < kPhaseCount; ++i) e.phaseMs[i] = phaseMs[i];
+        e.pageFaults = static_cast<uint32_t>(std::min<uint64_t>(faults, UINT32_MAX));
         const int c = culpritOf(candidates_, candidateCount_);
         if (c >= 0) e.what = candidates_[c].name, e.whatMs = candidates_[c].ms;
         Label sc, lv;
@@ -212,6 +232,9 @@ void Monitor::enter(const char* name, uint64_t ns) {
     }
     stackName_[d].store(name, std::memory_order_relaxed);
     stackStart_[d].store(ns, std::memory_order_relaxed);
+    const int ph = name ? phaseIndex(name) : -1;
+    stackPhase_[d] = static_cast<int8_t>(ph);
+    if (ph >= 0) phaseChildNs_[ph] = 0;  // the actions measured inside this phase, from now
     depth_.store(d + 1, std::memory_order_release);
 }
 
@@ -225,9 +248,32 @@ void Monitor::leave(uint64_t ns) {
     const char* name = stackName_[d - 1].load(std::memory_order_relaxed);
     const uint64_t t0 = stackStart_[d - 1].load(std::memory_order_relaxed);
     depth_.store(d - 1, std::memory_order_release);
-    if (!name || isPhase(name)) return;  // a phase: counted by its PhaseScope
-    const float ms = ns > t0 ? msOf(ns - t0) : 0.0f;
-    if (ms >= kCandidateMs && candidateCount_ < kCandidates) candidates_[candidateCount_++] = {name, d - 1, ms};
+    const bool phase = stackPhase_[d - 1] >= 0;
+    // 2.145: what each phase (and the frame outside them) spent in measured actions: the rest is told apart.
+    const uint64_t dur = ns > t0 ? ns - t0 : 0;
+    if (d >= 2 && stackPhase_[d - 2] >= 0 && !phase) phaseChildNs_[stackPhase_[d - 2]] += dur;
+    else if (d == 1 && !phase) outsideNs_ += dur;
+    if (!name || phase) return;  // a phase: counted by its PhaseScope
+    record(name, msOf(dur), t0, ns, d - 1);
+}
+
+void Monitor::addCandidate(const char* name, int depth, float ms) {
+    if (ms >= kCandidateMs && candidateCount_ < kCandidates) candidates_[candidateCount_++] = {name, depth, ms};
+}
+
+void Monitor::endPhase(Phase p, uint64_t ns, uint64_t at) {
+    const int i = static_cast<int>(p);
+    const uint64_t rest = ns > phaseChildNs_[i] ? ns - phaseChildNs_[i] : 0;
+    phaseChildNs_[i] = 0;
+    // « Rendu » minus its measured parts: its own line among the actions (count, total, worst), and a culprit as its
+    // parts are (beside them). Another phase's own time (the wait of « Affichage à l'écran »…): a culprit, by its name.
+    // Not among the slow actions (a weak graphics card: at every frame); its slow frames are the hitches'.
+    if (p == Phase::Render) record(kRenderRest, msOf(rest), at > rest ? at - rest : at, at, 1, false);
+    else addCandidate(phaseName(p), 1, msOf(rest));
+}
+
+void Monitor::record(const char* name, float ms, uint64_t t0, uint64_t ns, int depth, bool events) {
+    addCandidate(name, depth, ms);
     ActionStat* a = actionFor(name);
     if (!a) return;
     ++a->count;
@@ -244,6 +290,7 @@ void Monitor::leave(uint64_t ns) {
     if (!slow) return;
     ++a->slow;
     if (ms >= kBlockingMs) ++a->blocking;
+    if (!events) return;
     Event e;
     e.atS = secondsAt(t0);
     e.ms = ms;
@@ -469,6 +516,7 @@ PhaseScope::~PhaseScope() {
     const uint64_t t = nowNs();
     monitor().leave(t);
     monitor().addPhase(phase_, t - t0_);
+    monitor().endPhase(phase_, t - t0_, t);  // 2.145: its part no action measured
 }
 
 void setScene(std::string_view name) {

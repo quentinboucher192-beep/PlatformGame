@@ -61,7 +61,13 @@ mesure :
 
 * **les images** : nombre, moyenne, histogramme (le 1 % et le 0,1 % les plus lents), les pires, les **saccades**
   (≥ 50 ms) et les **arrêts** (≥ 250 ms), chacun avec l'**action qui l'explique** (la plus profonde qui pèse au moins
-  la moitié de la plus longue de l'image), l'écran et le niveau ;
+  la moitié de la plus longue de l'image), l'écran et le niveau. Depuis 2.145, la part d'une phase qu'aucune action
+  ne mesure peut l'expliquer aussi, sous le nom de la phase (« Affichage à l'écran » : l'attente de la carte graphique
+  et de l'écran ; « Simulation (120 Hz) », « Mise à jour »…), celle de « Rendu » sous le nom « Rendu : partie non
+  détaillée », et le temps de l'image passé hors des phases sous « Boucle : hors des phases ». Chaque saccade porte
+  aussi le temps de chacune des phases de son image (`phases_ms`) et les **défauts de page** du jeu pendant cette
+  image (`page_faults` : Windows les compte tous, `PageFaultCount` ; Linux, ceux de `getrusage`) : des milliers
+  disent que le système rendait au jeu de la mémoire qu'il lui avait reprise, pas que le jeu travaillait ;
 * **les phases de la boucle** : événements, simulation (120 Hz), mise à jour, rendu, affichage à l'écran, attente
   de la limite d'images (moyenne et pire par image) ;
 * **les actions coûteuses**, marquées dans le code par `PERF_SCOPE("…")` : chargement du niveau, changement
@@ -197,11 +203,16 @@ dans « Rendu » qu'aucune action n'expliquait, et 860 Mo de mémoire engagée q
   pour le dire. Les vérifications automatiques (`--headless`), les tests et ce qui est dessiné une seule fois puis
   gardé (aperçus de niveaux, images du Studio, art des statistiques : `ResourceManager::DrawWaitScope`) attendent
   leurs pixels comme avant : leurs images sont exactes à leur image près.
-* **Les grandes images partent en morceaux** : une image d'au moins 4 Mo de pixels est convertie par son fil au
-  format de la carte graphique, puis envoyée par bandes de lignes d'1 Mo, toujours dans le budget de **3 ms par
-  image** (`sendPiece`) ; ses détenteurs la reçoivent avec le dernier morceau. Les mondes construits par un fil (un
-  raid simulé, un replay) reçoivent leurs images sans pixels, comme le fil principal, au lieu de toutes les décoder
-  d'un coup.
+* **Les grandes images partent en morceaux** : une image d'au moins 4 Mo de pixels (**1 Mo depuis 2.145**) est
+  convertie par son fil au format de la carte graphique, puis envoyée par bandes de lignes d'1 Mo au plus, toujours
+  dans le budget de **3 ms par image** (`sendPiece`) ; ses détenteurs la reçoivent avec le dernier morceau. Depuis
+  2.145, le jeu mesure le débit de ses envois (ms par Mo, moyenne glissante) : après le premier envoi d'une image,
+  le suivant n'est commencé que s'il doit finir dans ce qui reste du budget, et un morceau est réduit (jusqu'à
+  256 Ko) quand un morceau entier n'y tiendrait pas. Un rapport d'un portable (carte graphique intégrée, 670 Mo de
+  mémoire libre) montrait cinq envois de 8 à 14 ms à la suite (une planche de 1568 × 1344, des images de 2,5 et
+  3,4 Mo envoyées entières) : chacune part maintenant en morceaux, un par image au plus quand le débit est faible.
+  Les mondes construits par un fil (un raid simulé, un replay) reçoivent leurs images sans pixels, comme le fil
+  principal, au lieu de toutes les décoder d'un coup.
 * **La zone montrée est épinglée** (`prefetchTexture(…, pin)`, `pinTexture`) : ses images, celles des phases à venir
   de ses boss une fois lues, Nova et sa combinaison, les tirs, les effets, les icônes de l'interface, la minicarte et
   les contributions du raid (`prefetchRuntime`) ne sont ni libérées ni rendues à la mémoire avant la zone suivante
@@ -344,13 +355,71 @@ fichiers par le fil principal (120 à 185 ms chacune sur un PC dont l'antivirus 
 
 Les tests : `build/bin/cosmic_tests "main thread writes"` (`tests/test_main_thread_writes.cpp`).
 
+### Le HUD d'un raid (2.145)
+
+Un rapport (2.143.0, portable à carte graphique intégrée, plein écran 1920 × 1080, surtout en raid) donnait à « Rendu :
+interface du niveau » 1,18 ms par image en moyenne, 15,5 ms au pire. Ce qui se refaisait à chaque image :
+
+* **Où est chaque fichier** (`ResourceManager::resolve`) : chaque icône du HUD, à chaque image, demandait au système de
+  fichiers où était son fichier (une ou deux requêtes chacune, lentes sous Windows avec un antivirus) : 19 par image en
+  raid, 26 au menu principal. Le chemin trouvé est gardé 1 s pour les dossiers montés (`kResolveKeepNs`) ; un fichier
+  absent est toujours cherché à nouveau (un téléchargement, une image du Studio se voient tout de suite) ; rien n'est
+  gardé pour un monde construit dans une arène (la recherche de la machine). Une texture déjà faite est retrouvée sans
+  construire son chemin.
+* **La taille d'un texte** (`TextRenderer::measure`) : un texte ajusté à sa place (`fitFont`, `elide`, les lignes d'un
+  panneau) était mesuré par SDL_ttf plusieurs fois par image. Sa taille est gardée comme celle des textes à la ligne
+  (60 s après sa dernière mesure, 16 384 tailles au plus). La clé d'un texte s'écrit dans un tampon gardé : plus
+  d'allocation par texte dessiné.
+* Les panneaux du raid (groupe, minicarte, objectifs, discussion) ont leur ligne, « Rendu : interface du raid » ; ils
+  n'étaient comptés nulle part.
+
+Mesuré sans écran (rendu logiciel, `--raid-test forgeron:1:8`, valgrind), le HUD du niveau et du raid d'une image
+ordinaire : **3,09 → 2,56 millions d'instructions (− 17 %)**, et **1,42 → 0,88 million (− 38 %)** hors du tracé des
+formes par SDL (propre au rendu logiciel) ; les mesures de SDL_ttf (0,49 million par image) disparaissent ; les requêtes
+au système de fichiers passent de 19 par image à une par fichier et par seconde (11 525 → 506 sur 600 images, démarrage
+compris). La première image du HUD : 145 → 121 millions. Le gain sous Windows (requêtes de fichiers bien plus chères,
+pilote Direct3D) ne se mesure que par les rapports.
+
+### Le menu principal (2.145)
+
+Le même rapport donnait à « Menu principal : boutons » 37,5 et 51,6 ms à ses premières images, et 46,1 ms au retour
+d'une partie. Sa première image fabriquait d'un coup tous ses textes (41 textures), ouvrait seize tailles de police en
+relisant leur fichier et lisait dans ce fichier chaque caractère nouveau ; au retour, les textes, plus dessinés depuis
+plus de 60 s, étaient tous refaits dans la même image.
+
+* **Les polices** sont lues une fois en mémoire (quelques centaines de Ko, `Text.cpp`) : une taille ou un caractère
+  nouveau ne lit plus le disque.
+* **Un texte entièrement transparent** (une plaque avant qu'elle n'apparaisse) est seulement mesuré : sa texture est
+  faite quand il se montre. L'apparition échelonnée des plaques et des losanges répartit ce travail sur les images de
+  l'animation : 28 textures à la première image au lieu de 41.
+* **Les textes du menu** sont gardés 30 min après leur dernier dessin (`TextRenderer::KeepScope` ; 60 s pour les
+  autres écrans, et la limite de 48 Mo vaut toujours) : au retour d'une partie, ils sont prêts.
+* Ses icônes et ses images ne demandent plus où sont leurs fichiers à chaque image (voir le HUD d'un raid).
+
+Mesuré sans écran (valgrind), la première image des boutons hors de l'aperçu de la planète (que seul le mode sans
+écran décode sur-le-champ) : **14,1 → 10,3 millions d'instructions (− 27 %)** ; une image ordinaire : 0,97 → 0,89.
+
+Les tests : `build/bin/cosmic_tests "screen loading"`, `"memory budget"`, `"perf monitor"`.
+
 ### « Rendu » en détail
 
 Les rapports nomment les parties d'une image : « Rendu : décor de fond », « Rendu : terrain », « Rendu : objets du
-niveau », « Rendu : personnages et tirs », « Rendu : lumières », « Rendu : interface du niveau », « Rendu d'un texte »,
+niveau », « Rendu : personnages et tirs », « Rendu : lumières », « Rendu : interface du niveau », « Rendu : interface
+du raid » (2.145 : les panneaux d'un raid, groupe, minicarte, objectifs, discussion), « Rendu d'un texte »,
 « Ouverture d'une police », « Lecture des boîtes visibles d'une planche », « En ligne : lecture d'une réponse »,
 « Menu principal : décor animé », « Menu principal : boutons ». L'affichage à l'écran (`SDL_RenderPresent`) a sa
 propre phase.
+
+Depuis 2.145 :
+
+* **« Rendu : partie non détaillée »** est une ligne des actions comme les autres (nombre, total, pire) : ce que
+  « Rendu » a pris sans qu'aucune de ses parties ne le mesure. Elle dit d'un coup d'œil si une saccade du rendu vient
+  d'une partie nommée ou d'ailleurs (ses images lentes ne s'ajoutent pas aux actions lentes : sur une carte graphique
+  faible, elles le seraient toutes ; une saccade la nomme).
+* **« Rendu : envoi à la carte graphique »** : à la fin du rendu, les commandes de l'image sont données au pilote
+  (`SDL_FlushRenderer`), dans le rendu. « Affichage à l'écran » n'est plus que l'**attente** de la carte graphique
+  (le travail des images précédentes) et de l'écran (synchronisation verticale) : une carte graphique intégrée à la
+  peine se voit là, et non plus mêlée au travail du processeur.
 
 **Plein écran sur un écran 4K** : le plein écran du jeu est une fenêtre sans bord à la définition du bureau, en pixels
 réels (SDL3 déclare le jeu « per-monitor v2 » sous Windows) ; la taille de fenêtre des paramètres ne sert qu'en
@@ -449,6 +518,10 @@ curseur ; A / Entrée sur un bouton ; la molette fait défiler. Les textes sont 
 * Marquer une action coûteuse : `PERF_SCOPE("Chargement du niveau");` en tête du bloc. Le nom est une chaîne
   littérale en français, jamais construite à l'exécution, et reçoit sa traduction dans `data/i18n/en.json`
   (`python3 tools/i18n/extract.py --check`).
+* Mesurer sans interface (2.145) : `--perf-report <fichier.json>` écrit à la fin de la partie le rapport du moniteur
+  (images, phases, actions, saccades), par exemple `SDL_VIDEODRIVER=offscreen CosmicPlatformer --headless --raid-test
+  forgeron:1:8 --frames 1200 --perf-report raid.json` : la moyenne et le pire de « Rendu : interface du niveau » et
+  « Rendu : interface du raid » se comparent d'une version à l'autre (voir « Le HUD d'un raid »).
 * Lancer une tâche de fond : `COSMIC_ASYNC([…] { … })` (jamais `std::async` directement), et lire son résultat par
   `takeIfReady(future, "Ce que la tâche prépare")` (`WorkerResult.h`) ou `task::take` là où le jeu peut s'en passer ;
   le libellé, littéral et en français, reçoit sa traduction.

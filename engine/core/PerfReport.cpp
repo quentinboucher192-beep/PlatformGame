@@ -24,6 +24,16 @@ Json eventJson(const Event& e) {
         j["action"] = e.what;
         j["action_ms"] = r1(e.whatMs);
     }
+    // 2.145: a frame's phases (the time of each, in the order of phaseName) and its page faults, when known.
+    bool phases = false;
+    for (float p : e.phaseMs) phases = phases || p > 0.0f;
+    if (phases) {
+        Json ph = Json::object();
+        for (int i = 0; i < kPhaseCount; ++i)
+            if (e.phaseMs[i] > 0.0f) ph[phaseName(static_cast<Phase>(i))] = r1(e.phaseMs[i]);
+        j["phases_ms"] = ph;
+    }
+    if (e.pageFaults > 0) j["page_faults"] = e.pageFaults;
     return j;
 }
 

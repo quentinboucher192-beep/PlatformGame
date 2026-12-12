@@ -19,6 +19,8 @@
 //   --frames <n>            quit after n frames
 //   --shot <frame>:<file>   save a screenshot at a given frame (repeatable)
 //   --realtime              headless: frames paced at real time (checks against a server)
+//   --perf-report <file>    2.145: at the end, the performance monitor's report (frames, phases, actions) written
+//                           to that JSON file (headless measurements, docs/PERFORMANCE.md)
 //   --click <frame>:<x>,<y> left click at a screen position at a given frame (repeatable;
 //                           automated checks of the menus)
 //   --hover <frame>:<x>,<y> the mouse moved there without a click (tooltips in screenshots)
@@ -141,6 +143,7 @@
 #include "game/online/Replay.h"
 #include "engine/core/Log.h"
 #include "engine/core/Paths.h"
+#include "engine/core/PerfReport.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
 #include "game/content/ContentDatabase.h"
@@ -1202,6 +1205,11 @@ int main(int argc, char** argv) {
     // « Retour » from a screen that replaced the main menu never closes the game.
     app.setRootScene([&game] { return makeMainMenu(game); });
     app.run();
+    if (std::string pr = value("--perf-report"); !pr.empty() && perf::onMainThread()) {
+        // 2.145: the monitor's report of this run (headless measurements: what each action cost per frame).
+        const Json report = perf::reportJson(perf::monitor().snapshot(perf::nowNs()), reports::Kind::Performance, "manual");
+        if (!FileUtil::writeTextAtomic(Paths::fromUtf8(pr), report.dump(1))) Log::error("Rapport de performance : écriture impossible ({})", pr);
+    }
     app.logMemory("fin de la session");  // 2.143.1: where the memory was at the end (the reports keep the log)
     game.playStats.flush();  // 2.54: the statistics written by their worker, before the game closes
     game.progression.save();

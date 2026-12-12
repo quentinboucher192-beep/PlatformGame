@@ -69,6 +69,7 @@
 #include "engine/core/DiagState.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Log.h"
+#include "engine/core/Perf.h"
 #include "engine/core/Tasks.h"
 #include "engine/input/InputScript.h"
 #include "engine/rendering/Renderer.h"
@@ -3808,6 +3809,7 @@ public:
     /// 2.72: the raid's HUD at the places of the player's raid layout (RaidHudLayout), each element
     /// drawn into its area (ui/online/RaidHud); what is drawn is kept clear of the arrows.
     void drawRaidHud(GameWorld& w) {
+        PERF_SCOPE("Rendu : interface du raid");  // 2.145: the raid's panels (group, minimap, objectives, chat…), apart
         UIContext& ui = g_.ui;
         const RaidHudLayout& l = g_.settings.gameplay.raidHud;
         using E = RaidHudElement;

@@ -11,6 +11,7 @@
 #include "engine/core/Easing.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Perf.h"
+#include "engine/rendering/Text.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
 #include "game/tutorial/Tutorial.h"
@@ -137,6 +138,9 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        // 2.145 (docs/PERFORMANCE.md « Le menu principal »): its texts kept 30 min after their last draw (60 s for the
+        // others): back from a long game, they are ready, not all made again in the first frame (46 ms on a laptop).
+        TextRenderer::KeepScope keepTexts(ui.text(), kTextKeepSeconds);
         const cstyle::Motion mo = motion();
         const bool cont = canContinue();
         // ADMINISTRATION (2.40): only for an account with the admin role, never for the others.
@@ -744,6 +748,7 @@ private:
     std::string selId_;        // the entry the preview's animation started for, and when
     float selT_ = 0.0f;
     float t_ = 0.0f, dt_ = 0.0f;
+    static constexpr double kTextKeepSeconds = 30.0 * 60.0;
     bool confirmQuit_ = false;
     float idle_ = 0.0f;        // 2.63: seconds without any input (attract mode)
     uint64_t activity_ = 0;

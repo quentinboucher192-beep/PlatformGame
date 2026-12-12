@@ -70,6 +70,14 @@ struct ActionStat {
     Label worstScene, worstLevel;
 };
 
+/// 2.145: the part of « Rendu » no action measured (its own line among the actions: what the scenes draw outside the
+/// measured parts), and the time of a frame spent outside the loop's phases (a hitch's culprit only).
+inline constexpr const char* kRenderRest = "Rendu : partie non détaillée";
+inline constexpr const char* kOutsidePhases = "Boucle : hors des phases";
+/// 2.145: the commands of the frame given to the graphics card (SDL_FlushRenderer), apart from « Affichage à l'écran »,
+/// which is then only the wait for the screen (the graphics card's work behind, the vertical sync).
+inline constexpr const char* kRenderSubmit = "Rendu : envoi à la carte graphique";
+
 /// A frame or an action worth telling: a hitch, a worst frame, a slow action.
 struct Event {
     double atS = 0.0;
@@ -77,6 +85,10 @@ struct Event {
     const char* what = nullptr;  // the action (a hitch: the one that caused it; nullptr: none measured)
     float whatMs = 0.0f;
     Label scene, level;
+    /// 2.145, a frame: the time of each phase of the loop, and the page faults of the game meanwhile (Windows: soft and
+    /// hard together; Linux: both counts of getrusage) — a hitch caused by the system paging the game back in shows them.
+    float phaseMs[kPhaseCount] = {};
+    uint32_t pageFaults = 0;
 };
 
 struct Crumb {
@@ -146,10 +158,14 @@ public:
     void reset(uint64_t ns);
 
     // --------------------------------------------- main thread only (no allocation, no lock)
-    /// The start of a frame: the previous one (from the previous tick) is counted.
-    void tick(uint64_t ns);
+    /// The start of a frame: the previous one (from the previous tick) is counted. 2.145: `pageFaults`, the process's
+    /// page faults since its start (sysinfo::pageFaults; 0: unknown): a frame's are told with it.
+    void tick(uint64_t ns, uint64_t pageFaults = 0);
     /// Time spent in a phase of the loop during the current frame.
     void addPhase(Phase p, uint64_t ns);
+    /// 2.145 (PhaseScope): a phase of the loop ended after `ns`; the part of it no action measured becomes a culprit
+    /// a hitch may have (its name: the phase's; « Rendu » : kRenderRest, also counted as an action).
+    void endPhase(Phase p, uint64_t ns, uint64_t at);
     /// An action begins / ends (nested; the name: a string literal).
     void enter(const char* name, uint64_t ns);
     void leave(uint64_t ns);
@@ -230,6 +246,16 @@ private:
     // The actions measured during the current frame (a hitch's culprit).
     Candidate candidates_[kCandidates];
     int candidateCount_ = 0;
+    void addCandidate(const char* name, int depth, float ms);
+    /// 2.145: an action's time counted (count, total, worst, slow ones) without the stack; `events`: a slow one is also
+    /// listed among the slow actions (and a blocking one in the breadcrumbs).
+    void record(const char* name, float ms, uint64_t t0, uint64_t end, int depth, bool events = true);
+    // 2.145: what each level of the stack is (the index of a phase, -1: an action), the time the actions measured
+    // directly inside each phase during this frame, and the actions outside any phase.
+    int8_t stackPhase_[kStack] = {};
+    uint64_t phaseChildNs_[kPhaseCount] = {};
+    uint64_t outsideNs_ = 0;
+    uint64_t lastFaults_ = 0;
 
     Slot actions_[kActions];
     int actionCount_ = 0;

@@ -182,6 +182,64 @@ TEST_CASE("screen loading (2.143): text textures kept by time whatever the frame
     t.shutdown();
 }
 
+TEST_CASE("screen loading (2.145): a text measured once a frame is kept; one drawn wholly transparent is not rasterised until it shows; the main menu's texts are kept longer") {
+    Headless h;
+    TextRenderer t;
+    CHECK(t.init(h.app.renderer(), font("Orbitron.ttf"), font("ChakraPetch-Regular.ttf"), font("ChakraPetch-SemiBold.ttf")));
+    // Measured again and again (fitFont, elide): one size kept, the same each time.
+    const size_t sizes = t.cachedSizes();
+    const Vec2 a = t.measure("Objectif : vaincre le Forgeron", FontFace::Body, 18.0f);
+    for (int i = 0; i < 50; ++i) {
+        const Vec2 b = t.measure("Objectif : vaincre le Forgeron", FontFace::Body, 18.0f);
+        CHECK(b.x == a.x && b.y == a.y);
+    }
+    CHECK(a.x > 0.0f);
+    CHECK(t.cachedSizes() == sizes + 1);
+    // Drawn at opacity 0 (a plate before it appears): nothing made, the size of the texture it will have.
+    Renderer& r = h.app.renderer();
+    TextStyle st;
+    st.size = 18.0f;
+    const uint64_t made = t.texturesMade();
+    r.setOpacity(0.0f);
+    const Vec2 hidden = t.draw("Campagne", {0, 0}, st);
+    CHECK(t.texturesMade() == made);
+    r.setOpacity(1.0f);
+    const Vec2 shown = t.draw("Campagne", {0, 0}, st);
+    CHECK(t.texturesMade() == made + 1);
+    CHECK(hidden.x == shown.x && hidden.y == shown.y);
+    // Once made, drawn as any other (nothing made again).
+    r.setOpacity(0.0f);
+    t.draw("Campagne", {0, 0}, st);
+    r.setOpacity(1.0f);
+    CHECK(t.texturesMade() == made + 1);
+
+    // The main menu's texts (drawn under a KeepScope) are kept longer than the others: back from a long game, ready.
+    TextRenderer::CachePolicy p;
+    p.keepSeconds = 10.0;
+    t.setCachePolicy(p);
+    double now = 5000.0;
+    t.endFrameAt(now);
+    {
+        TextRenderer::KeepScope keep(t, 600.0);
+        t.draw("Coopération", {0, 0}, st);
+        t.measure("2 ou 3 joueurs", FontFace::Body, 18.0f);
+    }
+    t.draw("Classements", {0, 0}, st);  // after the scope: the policy's 10 s
+    const uint64_t before = t.texturesMade(), measured = t.cachedSizes();
+    t.endFrameAt(now += 120.0);
+    t.endFrameAt(now += 1.0);
+    t.draw("Coopération", {0, 0}, st);
+    CHECK(t.texturesMade() == before);  // kept
+    CHECK(t.cachedSizes() >= 1u);
+    t.draw("Classements", {0, 0}, st);
+    CHECK(t.texturesMade() == before + 1);  // released after 10 s, made again
+    t.endFrameAt(now += 700.0);
+    t.endFrameAt(now += 1.0);
+    CHECK(t.cachedTextures() == 0u);  // 600 s after its last draw: released too
+    CHECK(t.cachedSizes() < measured);
+    t.shutdown();
+}
+
 TEST_CASE("screen loading (2.143): the catalogue's EXTRÊME flag is the level's own") {
     ContentDatabase content;
     content.reload();

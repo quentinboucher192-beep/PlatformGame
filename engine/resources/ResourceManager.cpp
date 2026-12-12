@@ -41,7 +41,7 @@ struct ResourceManager::Prefetcher {
     }
 };
 
-ResourceManager::ResourceManager() = default;
+ResourceManager::ResourceManager() : cacheable_(heap::t_current == nullptr) {}
 
 ResourceManager::~ResourceManager() {
     stopPrefetch();
@@ -72,6 +72,7 @@ void ResourceManager::init(Renderer* renderer, AudioSystem* audio) {
     // sheets of the entities made online (docs/ENEMY_FORMAT.md) are always there too: every file is named after
     // its entity and its SHA-256 (animations/online/, sprites/enemies/online/), checked before it is kept.
     mounts_ = {Paths::assetsDir(), Paths::userDir() / "assets", Paths::userDir() / "online" / "enemy_assets"};
+    mountsChanged();
 }
 
 void ResourceManager::shutdown() {
@@ -107,11 +108,13 @@ void ResourceManager::stopPrefetch() {
 void ResourceManager::pushMount(const fs::path& root) {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     mounts_.push_back(root);
+    mountsChanged();
 }
 
 void ResourceManager::popMount() {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (mounts_.size() > kBaseMounts) mounts_.pop_back();
+    mountsChanged();
 }
 
 void ResourceManager::invalidateAnimation(const std::string& rel) {
@@ -122,9 +125,22 @@ void ResourceManager::invalidateAnimation(const std::string& rel) {
     }
 }
 
-std::optional<fs::path> ResourceManager::resolve(const std::string& rel) const {
+void ResourceManager::mountsChanged() {
+    // The paths found are kept by the mounts they were found with (a level's folder mounted around a call: the others'
+    // stay); the next lookup takes the map of these mounts (nothing allocated here: a world in an arena mounts too).
+    mountsDirty_ = true;
+    foundNow_ = nullptr;
+}
+
+bool ResourceManager::caching() const {
+    // Never in a world built inside an arena (the machine's search, docs/TAS.md « États sauvegardés »): its allocations
+    // must stay those of its steps, whatever the time.
+    return cacheable_ && heap::t_current == nullptr;
+}
+
+std::optional<fs::path> ResourceManager::lookUp(const std::string& rel) const {
     if (rel.empty() || !Paths::isSafeRelative(rel)) return std::nullopt;
-    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    ++fileLookups_;
     fs::path r = Paths::fromUtf8(Paths::normalizeSlashes(rel));
     std::error_code ec;
     // Native assets cannot be replaced: the installation folder is searched first, then the
@@ -138,6 +154,43 @@ std::optional<fs::path> ResourceManager::resolve(const std::string& rel) const {
         fs::path p = *it / r;
         if (fs::is_regular_file(p, ec)) return p;
     }
+    return std::nullopt;
+}
+
+const ResourceManager::Found* ResourceManager::find(const std::string& rel) const {
+    // 2.145 (docs/PERFORMANCE.md « Le HUD d'un raid »): a path found is kept kResolveKeepNs for these mounts. Before,
+    // every texture asked for (each icon of the HUD, at every frame) asked the file system where its file was.
+    const uint64_t now = SDL_GetTicksNS();
+    if (now - foundSince_ >= kResolveKeepNs) {
+        found_.clear();
+        foundNow_ = nullptr;
+        foundSince_ = now;
+    }
+    if (mountsDirty_) {
+        mountsKey_.clear();
+        for (const fs::path& m : mounts_) mountsKey_.append(Paths::toUtf8(m)).push_back('\n');
+        mountsDirty_ = false;
+    }
+    if (!foundNow_) foundNow_ = &found_[mountsKey_];
+    if (auto it = foundNow_->find(rel); it != foundNow_->end()) return &it->second;
+    std::optional<fs::path> hit = lookUp(rel);
+    if (!hit) return nullptr;  // never kept: a file written meanwhile (a download, the Studio) is found at once
+    Found f;
+    f.utf8 = Paths::toUtf8(*hit);
+    f.path = std::move(*hit);
+    return &foundNow_->insert_or_assign(rel, std::move(f)).first->second;
+}
+
+bool ResourceManager::exists(const std::string& rel) const {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    if (!caching()) return lookUp(rel).has_value();
+    return find(rel) != nullptr;
+}
+
+std::optional<fs::path> ResourceManager::resolve(const std::string& rel) const {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    if (!caching()) return lookUp(rel);
+    if (const Found* f = find(rel)) return f->path;
     return std::nullopt;
 }
 
@@ -237,7 +290,21 @@ TexturePtr ResourceManager::texture(const std::string& rel, bool pixelArt) {
         if (known) return textureOffThread(rel, pixelArt);
     }
     std::lock_guard<std::recursive_mutex> lock(mutex_);
-    auto path = resolve(rel);
+    std::optional<fs::path> path;
+    if (!caching()) {
+        path = lookUp(rel);
+    } else if (const Found* found = find(rel)) {
+        // 2.145: the texture already made, found without asking the file system nor building its key anew (an icon of
+        // the HUD, at every frame).
+        keyScratch_.assign(found->utf8).append(pixelArt ? "|p" : "|l");
+        if (auto it = textures_.find(keyScratch_); it != textures_.end()) {
+            if (auto used = textureUsed_.find(keyScratch_); used != textureUsed_.end()) used->second = clock_;
+            else textureUsed_[keyScratch_] = clock_;
+            if (!deferred_.empty() && !offThread()) fillDeferred(it->second);
+            return it->second;
+        }
+        path = found->path;
+    }
     if (!path) {
         heap::ArenaOutside normalHeap;  // what was warned is global: never in a savestate's arena (engine/core/ArenaHeap.h)
         static std::mutex warnedMutex;  // shared by every ResourceManager (one per world in the machine's search)
@@ -307,6 +374,12 @@ AnimationSetPtr ResourceManager::animation(const std::string& rel) {
     std::string key;
     {
         std::lock_guard<std::recursive_mutex> lock(mutex_);
+        if (caching())  // 2.145: one already read, found without a path built (a menu's Nova, at every frame)
+            if (const Found* f = find(rel))
+                if (auto it = animations_.find(f->utf8); it != animations_.end()) {
+                    animationUsed_[f->utf8] = clock_;
+                    return it->second;
+                }
         path = resolve(rel);
         if (!path) {
             Log::error("Animation not found: {}", rel);
@@ -765,7 +838,7 @@ bool ResourceManager::takePrefetched(const std::string& key, Decoded& out) {
     return false;
 }
 
-void ResourceManager::place(Decoded& d) {
+uint64_t ResourceManager::place(Decoded& d) {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (d.frameW > 0) {
         auto vc = visibleCells_.find(d.path);
@@ -781,18 +854,18 @@ void ResourceManager::place(Decoded& d) {
                 failedLoads_[d.key] = clock_;
                 lz->second.failedAt = clock_;
             }
-        return;
+        return 0;
     }
     if (it != textures_.end() && it->second && it->second->loaded()) {
         SDL_DestroySurface(d.surface);  // given its pixels meanwhile
         d.surface = nullptr;
-        return;
+        return 0;
     }
     for (const Upload& u : uploads_)
         if (u.key == d.key) {  // being sent already (decoded twice: its boxes asked later)
             SDL_DestroySurface(d.surface);
             d.surface = nullptr;
-            return;
+            return 0;
         }
     // 2.143.1: a large image (a boss's sheet: up to 28 Mo) is sent in pieces of rows, a few each frame (pumpPrefetch),
     // never whole in one frame; its texture gets its pixels with the last piece. Not for the checks (drawWaits_).
@@ -808,7 +881,7 @@ void ResourceManager::place(Decoded& d) {
         if (!tex) {
             if (surface) Log::error("Texture creation failed for {}: {}", d.rel, SDL_GetError());
             SDL_DestroySurface(surface);
-            return;  // tried again when it is drawn
+            return 0;  // tried again when it is drawn
         }
         SDL_SetTextureScaleMode(tex, d.pixelArt ? SDL_SCALEMODE_PIXELART : SDL_SCALEMODE_LINEAR);
         SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_BLEND);
@@ -816,28 +889,31 @@ void ResourceManager::place(Decoded& d) {
         if (d.wanted) uploads_.push_front(std::move(u));
         else uploads_.push_back(std::move(u));
         ++chunkedUploads_;
-        return;
+        return 0;
     }
+    const uint64_t bytes = Prefetcher::bytesOf(d.surface);
     TexturePtr made = renderer_->textureFromSurface(d.surface, d.rel, d.pixelArt);
     SDL_DestroySurface(d.surface);
     d.surface = nullptr;
-    if (!made) return;  // tried again when it is drawn
+    if (!made) return 0;  // tried again when it is drawn
     if (it != textures_.end() && it->second) {
         // Handed out already without its pixels: given them in place (every holder sees them).
         it->second->adopt(*made);
         it->second->setPixelSource(nullptr);
         lazy_.erase(it->second.get());
-        return;
+        return bytes;
     }
     // Not asked for yet: cached as it is (released after the grace when nobody takes it, releaseUnused).
     textures_[d.key] = made;
     textureUsed_[d.key] = clock_;
+    return bytes;
 }
 
-bool ResourceManager::sendPiece(Upload& u) {
+bool ResourceManager::sendPiece(Upload& u, uint64_t maxBytes, uint64_t& sent) {
     SDL_Surface* sf = u.surface;
     const int pitch = std::max(1, sf->pitch);
-    const int rows = std::max(1, std::min(sf->h - u.row, static_cast<int>(kPieceBytes / static_cast<uint64_t>(pitch))));
+    const int rows = std::max(1, std::min(sf->h - u.row, static_cast<int>(maxBytes / static_cast<uint64_t>(pitch))));
+    sent = static_cast<uint64_t>(rows) * static_cast<uint64_t>(pitch);
     const SDL_Rect rect{0, u.row, sf->w, rows};
     if (!SDL_UpdateTexture(u.texture, &rect, static_cast<const uint8_t*>(sf->pixels) + static_cast<size_t>(u.row) * static_cast<size_t>(pitch), pitch))
         Log::error("Texture update failed for {}: {}", u.rel, SDL_GetError());
@@ -939,10 +1015,16 @@ void ResourceManager::prefetchSound(const std::string& rel) {
 size_t ResourceManager::pumpPrefetch(double budgetMs) {
     if (offThread()) return 0;
     const uint64_t t0 = SDL_GetPerformanceCounter(), freq = std::max<uint64_t>(1, SDL_GetPerformanceFrequency());
+    auto msSince = [freq](uint64_t from) { return static_cast<double>(SDL_GetPerformanceCounter() - from) * 1000.0 / static_cast<double>(freq); };
+    constexpr double kMb = 1024.0 * 1024.0;
     // 2.143.1: within the budget, in this order: the pieces of an image drawn while it waits, a decoded image drawn
     // while it waited, the pieces of the image being sent, the next decoded image. At least one, whatever the budget.
+    // 2.145: after the first, the next one only when it should end within what is left of the budget (its bytes at the
+    // rate measured so far; a piece made smaller to fit): never several large uploads in a row in one frame.
     for (size_t n = 0;; ++n) {
-        if (n > 0 && static_cast<double>(SDL_GetPerformanceCounter() - t0) * 1000.0 >= budgetMs * static_cast<double>(freq)) break;
+        const double spent = msSince(t0);
+        if (n > 0 && spent >= budgetMs) break;
+        const double left = budgetMs - spent;
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         Decoded d;
         bool decoded = false;
@@ -950,6 +1032,9 @@ size_t ResourceManager::pumpPrefetch(double budgetMs) {
             Prefetcher& p = *prefetcher_;
             std::lock_guard<std::mutex> l(p.m);
             if (!p.done.empty() && (uploads_.empty() || p.done.front().wanted)) {
+                // A large one only gets its texture here (its pixels go in pieces): never held back.
+                const uint64_t bytes = Prefetcher::bytesOf(p.done.front().surface);
+                if (n > 0 && bytes < kChunkedBytes && uploadMsPerMb_ * static_cast<double>(bytes) / kMb > left) break;
                 d = std::move(p.done.front());
                 p.done.pop_front();
                 p.doneBytes -= std::min(p.doneBytes, Prefetcher::bytesOf(d.surface));
@@ -959,14 +1044,31 @@ size_t ResourceManager::pumpPrefetch(double budgetMs) {
         if (decoded) {
             prefetcher_->wake.notify_all();
             PERF_SCOPE("Envoi d'une texture préchargée");
-            place(d);
+            const uint64_t s0 = SDL_GetPerformanceCounter();
+            if (const uint64_t whole = place(d)) noteUpload(whole, msSince(s0));  // sent whole (a large one: pieces)
             continue;
         }
         if (uploads_.empty()) break;
+        uint64_t piece = kPieceBytes;
+        if (budgetMs > 0.0 && uploadMsPerMb_ > 0.0) {
+            const double fit = (n == 0 ? budgetMs : left) / uploadMsPerMb_ * kMb;
+            if (n > 0 && fit < static_cast<double>(kMinPieceBytes)) break;
+            piece = static_cast<uint64_t>(std::clamp(fit, static_cast<double>(kMinPieceBytes), static_cast<double>(kPieceBytes)));
+        }
         PERF_SCOPE("Envoi d'une texture préchargée");
-        if (sendPiece(uploads_.front())) uploads_.pop_front();
+        const uint64_t s0 = SDL_GetPerformanceCounter();
+        uint64_t sent = 0;
+        const bool last = sendPiece(uploads_.front(), piece, sent);
+        noteUpload(sent, msSince(s0));
+        if (last) uploads_.pop_front();
     }
     return prefetchPending();
+}
+
+void ResourceManager::noteUpload(uint64_t bytes, double ms) {
+    if (bytes < (64u << 10)) return;  // an icon: its cost is the call's, not its bytes'
+    const double sample = std::min(ms / (static_cast<double>(bytes) / (1024.0 * 1024.0)), 1000.0);
+    uploadMsPerMb_ = uploadMsPerMb_ > 0.0 ? uploadMsPerMb_ * 0.75 + sample * 0.25 : sample;
 }
 
 size_t ResourceManager::prefetchPending() const {
@@ -995,6 +1097,11 @@ void ResourceManager::clearCaches() {
     deferred_.clear();
     textures_.clear();
     animations_.clear();
+    {
+        heap::ArenaOutside normalHeap;  // 2.145: the paths found were kept on the normal heap (caching())
+        found_.clear();
+        foundNow_ = nullptr;
+    }
     textureUsed_.clear();
     animationUsed_.clear();
     failedLoads_.clear();

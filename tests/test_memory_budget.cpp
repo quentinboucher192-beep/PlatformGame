@@ -393,6 +393,43 @@ TEST_CASE("memory budget: a large image goes to the graphics card in pieces, a f
     app.shutdown();
 }
 
+TEST_CASE("memory budget (2.145): an image of 1 Mo or more goes in pieces too, each sized for the frame's budget, never two in a row past it") {
+    Application app;
+    CHECK(initHeadless(app));
+    ResourceManager& res = app.resources();
+    res.clearCaches();
+    res.setDrawWaits(false);
+    // 816 × 816 (2,5 Mo of pixels): sent whole before 2.145 (8 to 14 ms on a laptop's graphics card), in pieces now.
+    const size_t uploads = res.chunkedUploads(), pieces = res.piecesSent();
+    TexturePtr plasma = res.texture("sprites/objects/flood_plasma.png");
+    CHECK(plasma != nullptr && plasma->width() == 816 && plasma->height() == 816);
+    CHECK(plasma->sdl() == nullptr);  // drawn: queued
+    const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+    while (!plasma->loaded() && std::chrono::steady_clock::now() < end) {
+        res.pumpPrefetch(0.0);
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    CHECK(plasma->loaded());
+    CHECK(res.chunkedUploads() == uploads + 1);
+    CHECK(res.piecesSent() - pieces == 3);  // 816 rows of 3 264 bytes: 321 rows a piece
+    CHECK(res.uploadMsPerMb() > 0.0);        // the rate measured from them
+    // The rate known, a frame with almost no budget sends one piece, as small as allowed: 2048 × 1024 (8 Mo) goes in
+    // pieces of 256 Ko, one a frame.
+    TexturePtr earth = res.texture("online/earth_day.png", false);
+    CHECK(earth->sdl() == nullptr);
+    const size_t before = res.piecesSent();
+    const auto end2 = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+    while (!earth->loaded() && std::chrono::steady_clock::now() < end2) {
+        const size_t n = res.piecesSent();
+        res.pumpPrefetch(1e-6);
+        CHECK(res.piecesSent() <= n + 1);
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    CHECK(earth->loaded());
+    CHECK(res.piecesSent() - before == (8u << 20) / ResourceManager::kMinPieceBytes);
+    app.shutdown();
+}
+
 TEST_CASE("memory budget: the images of the zone shown are pinned: never released nor given back until the next zone") {
     Application app;
     CHECK(initHeadless(app));
