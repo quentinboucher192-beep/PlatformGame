@@ -1,4 +1,9 @@
 {
+  "2.145.2": [
+    "Plus de plantage en acceptant l'invitation à un test de raid : la salle d'attente du test ne lit plus la réponse du serveur avant son arrivée. Tous les écrans qui lisent une réponse du serveur ou du salon coop sont protégés de la même façon.",
+    "Moins de saccades : les mesures du système (mémoire, écrans) se font toutes les 5 secondes au lieu de chaque seconde, et les rapports de performance nomment la libération des ressources et la mesure de la mémoire.",
+    "Les aperçus des niveaux ne sont plus redessinés après chaque mise à jour du jeu : seuls ceux des niveaux modifiés le sont."
+  ],
   "2.145.1": [
     "Windows : un téléchargement coupé par le réseau avant la fin (l'installateur d'une mise à jour, par exemple) est bien signalé comme une erreur, au lieu d'être gardé comme un fichier complet."
   ],

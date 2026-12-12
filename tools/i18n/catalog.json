@@ -55902,6 +55902,12 @@
    ]
   },
   {
+   "fr": "Les aperçus des niveaux ne sont plus redessinés après chaque mise à jour du jeu : seuls ceux des niveaux modifiés le sont.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les Archives : deux registres à rejouer — leur livre montre trois mécanismes à actionner chacun à son heure ; rejoué par un groupe, le registre est transcrit pour les autres.",
    "where": [
     "data/news/changelog.json"
@@ -61995,6 +62001,12 @@
    "fr": "Moins de morts",
    "where": [
     "ui/screens/PlanetMapScene.cpp"
+   ]
+  },
+  {
+   "fr": "Moins de saccades : les mesures du système (mémoire, écrans) se font toutes les 5 secondes au lieu de chaque seconde, et les rapports de performance nomment la libération des ressources et la mesure de la mémoire.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -73699,6 +73711,12 @@
    "fr": "Plus de pièges de gravité : ses générateurs sont coupés.",
    "where": [
     "server/src/raidRewards.ts"
+   ]
+  },
+  {
+   "fr": "Plus de plantage en acceptant l'invitation à un test de raid : la salle d'attente du test ne lit plus la réponse du serveur avant son arrivée. Tous les écrans qui lisent une réponse du serveur ou du salon coop sont protégés de la même façon.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
