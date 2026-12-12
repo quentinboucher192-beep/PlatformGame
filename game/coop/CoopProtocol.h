@@ -85,6 +85,10 @@ enum class Msg : uint8_t {
                       // u8 kResumeInPlay (a held seat, back in play at once) or 0 (a raid's return: catch-up, REJOIN)
     TestRelaunch = 28,// game → relay (a test's administrator, kFeatureRelaunch): the test again from step 0 for every
                       // computer, the players waiting for it seated (a new attempt: WELCOME, GO)
+    // 2.146 (docs/COOP.md § 18, « Le salon d'attente »): only with a relay whose WELCOME said kFeatureLobby.
+    Pose = 29,        // game → relay (lobby): u8 flags (kPoseCrouch, kPoseLeft), i8 x (its Nova's place in its card,
+                      // -100..100), u8 event (kPoseJump, kPoseSpin, else 0); relay → the other games that said kCapsLobby:
+                      // u8 seat, then the same three bytes. Display only, never a step.
 };
 
 /// 2.95: WELCOME's features (a relay before 2.95 sends none: its games never send a chat message, which it
@@ -104,8 +108,22 @@ constexpr uint8_t kFeatureRelaunch = 8;
 /// for another level starts nothing (the LOBBY is told again). A relay before 2.145 says nothing: its games send both
 /// without it, as before.
 constexpr uint8_t kFeatureLevelCheck = 16;
+/// 2.146 (a team room, docs/COOP.md § 18): the relay counts the host's READY once its game said kCapsLobby (the host is no
+/// longer ready by itself), starts by itself kCountdownMs after every seat is ready (LOBBY's "countdown"; "auto": it will),
+/// relays POSE, and (online) its LOBBY says each seat's suit, read from its player's profile.
+constexpr uint8_t kFeatureLobby = 32;
 /// 2.144, CAPS: this game shows a held game (HOLD) and keeps its world while a seat is away.
 constexpr uint8_t kCapsHold = 1;
+/// 2.146, CAPS: this game has its host say « Prêt », shows the countdown and the others' POSE (kFeatureLobby).
+constexpr uint8_t kCapsLobby = 2;
+/// 2.146: from every seat ready to the start (a seat no longer ready, or gone, stops it).
+constexpr uint32_t kCountdownMs = 3000;
+/// 2.146, POSE: its flags and events; at most kMaxPosesPerSecond of one seat are relayed (the next ones ignored).
+constexpr uint8_t kPoseCrouch = 1;
+constexpr uint8_t kPoseLeft = 2;
+constexpr uint8_t kPoseJump = 1;
+constexpr uint8_t kPoseSpin = 2;
+constexpr int kMaxPosesPerSecond = 20;
 /// 2.144, HOLD's reasons and RESUME's mode.
 constexpr uint8_t kHoldLost = 0;
 constexpr uint8_t kHoldLeft = 1;
@@ -235,6 +253,9 @@ struct ResumeAsk {
 };
 std::vector<uint8_t> helloResume(uint8_t wantedSeat, const std::string& name, const std::string& account, const ResumeAsk& ask, int rules = -1);
 std::vector<uint8_t> caps(uint8_t caps);
+/// 2.146: a seat's Nova in the lobby (game → relay), and as the relay gives it (with its seat).
+std::vector<uint8_t> pose(uint8_t flags, int8_t x, uint8_t event);
+std::vector<uint8_t> poseOf(uint8_t seat, uint8_t flags, int8_t x, uint8_t event);
 std::vector<uint8_t> settle(uint8_t seat);
 std::vector<uint8_t> testRelaunch();
 struct HoldSeat {

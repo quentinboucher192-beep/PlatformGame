@@ -20,6 +20,7 @@
 // they are for (kFeatureLevelCheck): a level changed meanwhile never starts by mistake.
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -27,6 +28,7 @@
 #include <future>
 #include <map>
 #include <set>
+#include <utility>
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
@@ -36,6 +38,7 @@
 #include "game/GameServices.h"
 #include "game/coop/CoopLevels.h"
 #include "game/coop/LanHost.h"
+#include "game/coop/LobbyNova.h"
 #include "game/coop/NetCoopLink.h"
 #include "game/coop/NetSocket.h"
 #include "game/levels/DifficultyRating.h"
@@ -130,6 +133,10 @@ public:
         nova_ = g_.app.resources().animation("animations/nova.json");
         anim_.setSet(nova_);
         anim_.play("idle", true);
+        for (Animator& a : novaAnims_) {  // 2.146: each card's Nova its own clip
+            a.setSet(nova_);
+            a.play("idle", true);
+        }
         g_.ui.setFocus("coop/play");
         if (!joinRoom_.empty()) {
             // 0305: the pause's « Invitation reçue »: the run left for this room, joined at once (online).
@@ -162,9 +169,68 @@ public:
         else g_.localTeam.clear();
         if (keysNoteTimer_ > 0.0f) keysNoteTimer_ -= dt;
         updateNet(dt);
+        updateLobbyPlay(dt);
         // 2.143 (docs/PERFORMANCE.md « Écrans sans à-coup »): the level a game would play from here, read ahead by a worker
         // (the game takes it instead of reading its file when it opens).
         preload_.want(levelToPreload());
+    }
+
+    /// 2.146 (docs/COOP.md § 18): the cards' Novas — this player's moved by its keys (or its gamepad) while it plays
+    /// with it, the others' from the relay (POSE); a seat become ready spins with sparkles; the room's countdown.
+    void updateLobbyPlay(float dt) {
+        if (!link_ || !link_->connected() || link_->watcher() || mode_ == 0) {
+            playing_ = false;
+            countdownEnd_ = -1.0f;
+            return;
+        }
+        const int me = link_->seat();
+        if (link_->lobbyRevision() != lobbyRev_) {
+            lobbyRev_ = link_->lobbyRevision();
+            const Json& lobby = link_->lobby();
+            const int cd = jget<int>(lobby, "countdown", -1);
+            countdownEnd_ = cd >= 0 ? t_ + static_cast<float>(std::min(cd, 10000)) / 1000.0f : -1.0f;
+            std::array<int, 3> now{-1, -1, -1};
+            for (const auto& seat : jfield(lobby, "seats", Json::array())) {
+                const int k = jget<int>(seat, "seat", -1);
+                if (k >= 0 && k < 3) now[static_cast<size_t>(k)] = jget<bool>(seat, "ready", false) ? 1 : 0;
+            }
+            for (size_t k = 0; k < 3; ++k) {
+                if (seen_[k] == 0 && now[k] == 1) {  // « Prêt »: a whole turn and sparkles, on every computer
+                    burstAt_[k] = t_;
+                    novas_[k].spin();
+                }
+                if (now[k] < 0) novas_[k] = LobbyNova{};
+                seen_[k] = now[k];
+            }
+        }
+        for (const NetCoopLink::Pose& p : link_->takePoses())
+            if (p.seat >= 0 && p.seat < 3 && p.seat != me) {
+                novas_[static_cast<size_t>(p.seat)].remote(p.flags, p.x, p.event);
+                novas_[static_cast<size_t>(p.seat)].touch(t_);
+            }
+        if (me >= 0 && me < 3) {
+            LobbyNova& n = novas_[static_cast<size_t>(me)];
+            const InputManager& in = g_.app.input();
+            if (playing_ && in.menuPressed(Action::MenuBack)) {
+                playing_ = false;  // the buttons again (this press goes no further: render() reads backEaten_)
+                backEaten_ = true;
+            }
+            if (playing_ && !playFirstFrame_) {
+                const float move = (in.held(Action::MoveRight) ? 1.0f : 0.0f) - (in.held(Action::MoveLeft) ? 1.0f : 0.0f);
+                n.control(move, in.menuPressed(Action::Jump), in.held(Action::MoveDown), in.menuPressed(Action::Attack));
+            } else {
+                n.control(0.0f, false, false, false);
+            }
+            playFirstFrame_ = false;
+            uint8_t flags = 0, event = 0;
+            int8_t x = 0;
+            if (link_->lobbySupported() && n.poseToSend(t_, flags, x, event)) link_->sendPose(flags, x, event);
+        }
+        for (size_t k = 0; k < 3; ++k) {
+            novas_[k].update(dt, ceilings_[k]);
+            novaAnims_[k].play(novas_[k].clip());
+            novaAnims_[k].update(dt);
+        }
     }
 
     /// 2.143: the level chosen here, or the room's once it is on this PC ("" : none yet).
@@ -835,6 +901,7 @@ public:
                 if (jget<int>(j, "seat", -1) == i) {
                     seat.name = jstr(j, "name", seat.name).substr(0, 24);
                     seat.accountId = jstr(j, "account").substr(0, 64);  // checked by the server: each confirms
+                    seat.suit = jstr(j, "suit").substr(0, 64);          // 2.146: the relay's word (its profile's suit)
                 }
             seat.device = i == link_->seat() ? CoopSeat::Device::Keyboard : CoopSeat::Device::Remote;
             if (i == link_->seat()) seat.accountId = g_.online.loggedIn() ? g_.online.playerId() : "";
@@ -1033,7 +1100,12 @@ public:
         // Header: title, « NOUVEAU », the line about the mode, « Retour » at the right.
         const float headH = ui.s(48);
         const Rect back{W - pad - ui.s(170), y + (headH - ui.s(44)) * 0.5f, ui.s(170), ui.s(44)};
-        if (cframe::back(ui, "back", back) || (ui.backPressed() && !modal && !answering_)) {
+        // 2.146: Échap / B while playing with Nova gives the buttons back, nothing more (backEaten_).
+        const bool backEaten = std::exchange(backEaten_, false);
+        // A click away from this player's Nova gives the buttons back too (that click does nothing else).
+        if (playing_ && ui.mouseClicked({0, 0, W, H}) && !ui.mouseClicked(myStage_)) playing_ = false;
+        if (playing_) ui.inputEnabled = false;  // the keys move Nova: no button, no focus moves
+        if (cframe::back(ui, "back", back) || (ui.backPressed() && !modal && !answering_ && !backEaten)) {
             ui.inputEnabled = inputWas;
             leaveNet();
             ui.popId();
@@ -1067,10 +1139,12 @@ public:
         if (inviting_) drawInvite();
         else if (picking_) drawPicker();
         ui.popId();
+        if (playing_) ui.inputEnabled = false;  // 2.146: the arrows move Nova, not the focus (UIContext::end)
         // 2.145: the frame ended here — the arrows, the gamepad's cross and stick move the focus (UIContext::end). The
         // lobby never ended its frame before: the focus stayed where a click or a screen put it, a level of the list
         // could not be reached without the mouse.
         ui.end();
+        ui.inputEnabled = inputWas;
     }
 
     /// A small grey heading in capitals; returns the y under it.
@@ -1880,30 +1954,52 @@ public:
         }
         UIContext::ButtonStyle ps;
         ps.primary = true;
-        if (host) {
+        const bool levelHere = room_ == Room::Ready;
+        const std::string notHere = room_ == Room::Fetching     ? "Niveau en route…"
+                                    : room_ == Room::Installing ? "Installation…"
+                                    : room_ == Room::Failed     ? "Niveau manquant"
+                                                                : "Vérification…";
+        const float statusRight = box.right() - bw - ui.s(16);
+        if (host && !link_->lobbySupported()) {
+            // A relay before 2.146: the host is ready by itself and starts the game (« Lancer »).
             // 0305: online, the room's level here too (an administrator in the room may have changed it). 2.145: never while a
             // change of the level is on its way; START says the level the host sees (a relay that checks it starts nothing
             // for another one).
-            const bool levelHere = room_ == Room::Ready;
             const bool changing = levelChanging();
             ps.enabled = seats.size() >= 2 && ready >= static_cast<int>(seats.size()) && levelHere && !changing;
             std::string t = "Lancer · " + std::to_string(ready) + " / " + std::to_string(seats.size()) + " prêts";
             if (changing) t = "Changement du niveau…";
-            else if (!levelHere)
-                t = room_ == Room::Fetching ? "Niveau en route…" : room_ == Room::Installing ? "Installation…" : room_ == Room::Failed ? "Niveau manquant" : "Vérification…";
+            else if (!levelHere) t = notHere;
             if (cframe::button(ui, "start", {box.right() - bw, rowY, bw, rowH}, t, ps) && ps.enabled)
                 link_->startGame(static_cast<int>(seats.size()), roomLevel_.hash);
         } else {
             // 2.63.5: « Prêt » only once the room's level is here, in its version. 2.145: the relay's word (what this game
             // asked last may not have reached it, or be for a level the room left); READY says the level it is for.
-            const bool levelHere = room_ == Room::Ready;
+            // 2.146: the host too (a relay that has kFeatureLobby): the room starts by itself once everyone is ready.
             const bool mine = readyInRoom();
             ps.selected = mine;
-            ps.enabled = levelHere;
-            std::string label = mine ? "Prêt · annuler" : "Je suis prêt";
-            if (!levelHere)
-                label = room_ == Room::Fetching ? "Niveau en route…" : room_ == Room::Installing ? "Installation…" : room_ == Room::Failed ? "Niveau manquant" : "Vérification…";
-            if (cframe::button(ui, "ready", {box.right() - bw, rowY, bw, rowH}, label, ps) && levelHere) link_->setReady(!mine, roomLevel_.hash);
+            ps.enabled = levelHere && !(host && levelChanging());
+            std::string label = mine ? (link_->lobbySupported() ? "Plus prêt" : "Prêt · annuler") : "Je suis prêt";
+            if (!levelHere) label = notHere;
+            if (cframe::button(ui, "ready", {box.right() - bw, rowY, bw, rowH}, label, ps) && ps.enabled) link_->setReady(!mine, roomLevel_.hash);
+        }
+        // 2.146: between the two buttons, how far the team is from the start (the room's countdown once everyone is ready).
+        if (link_->lobbySupported()) {
+            const float sx = box.x + bw + ui.s(16), sw = statusRight - sx;
+            std::string t;
+            if (countdownEnd_ >= 0.0f) {
+                const int left = static_cast<int>(std::ceil(countdownEnd_ - t_));
+                t = left > 0 ? "Tout le monde est prêt — départ dans " + std::to_string(left) : std::string("Départ…");
+            } else if (seats.size() < 2) {
+                t = "En attente d'un autre joueur…";
+            } else {
+                t = std::to_string(ready) + " / " + std::to_string(seats.size()) + " prêts · départ automatique quand tout le monde est prêt";
+            }
+            if (sw > ui.s(80)) {
+                const Color c = countdownEnd_ >= 0.0f ? ui.theme().accent : Color{201, 211, 238, 255};
+                const float fs = ui.fitFont(t, FontFace::Bold, 16, sw, 0.7f);
+                ui.label(ui.elide(t, FontFace::Bold, fs, sw), {sx + sw * 0.5f, rowY + rowH * 0.5f}, fs, c, Align::Center, FontFace::Bold, VAlign::Middle);
+            }
         }
         const float cardsH = rowY - ui.s(12) - y;
         const float cw = (box.w - ui.s(24)) / 3.0f;
@@ -1929,6 +2025,15 @@ public:
         const float in = ui.s(14), w = c.w - in * 2.0f;
         float y = c.y + in;
         ui.label("JOUEUR " + std::to_string(i + 1), {c.x + in, y}, 13, Color{143, 155, 189, 255}, Align::Left, FontFace::Bold);
+        if (seat && playing_ && link_ && i == link_->seat()) {
+            // 2.146: this player's keys move its Nova (the room left after « JOUEUR n » only).
+            const std::string tag = "◆ TU CONTRÔLES NOVA";
+            const float room = w - ui.text().measure("JOUEUR " + std::to_string(i + 1), FontFace::Bold, ui.s(13)).x - ui.s(12);
+            if (room > ui.s(40)) {
+                const float tf = ui.fitFont(tag, FontFace::Bold, 12, room, 0.75f);
+                ui.label(ui.elide(tag, FontFace::Bold, tf, room), {c.right() - in, y}, tf, color, Align::Right, FontFace::Bold);
+            }
+        }
         y += ui.s(26);
         if (!seat) {
             if (host && mode_ == 2) {
@@ -1967,17 +2072,10 @@ public:
             if (ui.text().measureWrapped(t, FontFace::Body, ui.s(15), w).y <= c.bottom() - in - y) ui.labelWrapped(t, {c.x + in, y}, w, 15, Color{201, 211, 238, 255});
             return;
         }
-        const float spriteH = std::min(ui.s(150), (c.bottom() - y) * 0.4f);
-        if (nova_ && nova_->texture) {
-            TexturePtr suit = i == 0 ? nullptr : g_.suitTextures.get(g_.app.resources(), g_.app.renderer(), suitOf(i));
-            const Texture& tex = suit ? *suit : *nova_->texture;
-            const Rect src = anim_.sourceRect();
-            if (src.h > 0.0f) {
-                const float k = spriteH / src.h;
-                r.drawTexture(tex, &src, {c.center().x - src.w * k * 0.5f, y, src.w * k, spriteH});
-            }
-        }
-        y += spriteH + ui.s(10);
+        // 2.146 (docs/COOP.md § 18): the texts at the top (name, « vous · hôte », the state), Nova on its platform under
+        // them, the keys (this player's card) or what the player is doing (the others') at the bottom — one after the other.
+        const bool mineCard = link_ && i == link_->seat();
+        const bool play = link_ && link_->lobbySupported() && mode_ != 0;
         std::string name = jstr(*seat, "name", "Joueur").substr(0, 24);
         {
             i18n::Verbatim theirs;  // a player's name
@@ -1986,19 +2084,138 @@ public:
             y += ui.text().measure(name, FontFace::Bold, ui.s(fs)).y + ui.s(6);
         }
         const int ping = jget<int>(*seat, "ping", -1);
-        std::string detail = i == link_->seat() ? "vous" : (ping >= 0 ? std::to_string(ping) + " ms" : "liaison : mesure…");
+        std::string detail = mineCard ? "vous" : (ping >= 0 ? std::to_string(ping) + " ms" : "liaison : mesure…");
         if (i == 0) detail += " · hôte";
         const float fs = ui.fitFont(detail, FontFace::Body, 15, w, 0.75f);
         ui.label(ui.elide(detail, FontFace::Body, fs, w), {c.center().x, y}, fs, Color{201, 211, 238, 255}, Align::Center, FontFace::Body);
-        y += ui.s(28);
+        y += ui.text().measure(detail, FontFace::Body, ui.s(fs)).y + ui.s(8);
         const bool isReady = jget<bool>(*seat, "ready", false);
         const std::string state = isReady ? "Prêt" : "Pas encore prêt";
-        const float sw = ui.text().measure(state, FontFace::Bold, ui.s(15)).x + ui.s(24);
+        const float sw = std::min(w, ui.text().measure(state, FontFace::Bold, ui.s(15)).x + ui.s(24));
         const Rect pill{c.center().x - sw * 0.5f, y, sw, ui.s(28)};
         if (pill.bottom() < c.bottom() - in) {
             r.drawRoundedRect(pill, ui.s(14), isReady ? color : Color{143, 155, 189, 255}, ui.s(1.2f));
             ui.label(state, pill.center(), 15, isReady ? color : Color{143, 155, 189, 255}, Align::Center, FontFace::Bold, VAlign::Middle);
         }
+        y = pill.bottom() + ui.s(10);
+        // The bottom texts, measured first: Nova gets the room between them and the state.
+        const float hintsH = play ? drawCardFoot(i, seat, {c.x + in, 0.0f, w, 0.0f}, false) : 0.0f;
+        const float footY = c.bottom() - in - hintsH;
+        const Rect stage{c.x + in, y, w, std::max(0.0f, footY - ui.s(8) - y)};
+        if (mineCard) myStage_ = stage;
+        if (play && hintsH > 0.0f && footY > y) drawCardFoot(i, seat, {c.x + in, footY, w, hintsH}, true);
+        if (stage.h < ui.s(40)) return;
+        // The platform in the player's colour, Nova on it (the whole of its jumps inside the card: no text under it).
+        const LobbyNova& n = novas_[static_cast<size_t>(i)];
+        const float platH = ui.s(10);
+        const Rect plat{stage.x + ui.s(8), stage.bottom() - platH, stage.w - ui.s(16), platH};
+        r.fillRoundedRect(plat, platH * 0.5f, color.withAlpha(70));
+        r.drawRoundedRect(plat, platH * 0.5f, color, ui.s(1.5f));
+        const float spriteH = std::min(ui.s(130), (stage.h - platH) / 1.6f);
+        ceilings_[static_cast<size_t>(i)] = spriteH > 0.0f ? (stage.h - platH - spriteH) / spriteH : 0.0f;
+        if (mineCard && play && !playing_) {
+            // Clicked, or reached with the keys / the gamepad and confirmed: this player moves its Nova.
+            if (ui.hotspot("nova" + std::to_string(i), stage)) {
+                playing_ = true;
+                playFirstFrame_ = true;
+            }
+        }
+        if (mineCard && playing_) r.drawRoundedRect(stage, ui.s(10), color.withAlpha(140), ui.s(1.5f));
+        r.pushClip(stage);
+        if (nova_ && nova_->texture) {
+            const TexturePtr skin = coopSeatSkin(g_, i, mineCard ? g_.cosmeticLook("suit") : jstr(*seat, "suit").substr(0, 64));
+            const Texture& tex = skin ? *skin : *nova_->texture;
+            const Rect src = novaAnims_[static_cast<size_t>(i)].sourceRect();
+            if (src.h > 0.0f) {
+                const float k = spriteH / src.h, spriteW = src.w * k;
+                const float room = std::max(0.0f, (plat.w - spriteW) * 0.5f);
+                const float cx = plat.center().x + n.x * room;
+                const float top = plat.y + ui.s(2) - spriteH - n.y * spriteH;
+                // A turn on itself: its width follows the turn, its back shown half the way.
+                const float turn = std::cos(n.spinPhase() * 6.2831853f);
+                const float dw = spriteW * std::max(0.08f, std::fabs(turn));
+                r.drawTexture(tex, &src, {cx - dw * 0.5f, top, dw, spriteH}, Color::white(), BlendMode::Alpha, n.left != (turn < 0.0f));
+                // « Prêt »: sparkles in the player's colour around it.
+                const float b = t_ - burstAt_[static_cast<size_t>(i)];
+                if (b >= 0.0f && b < 0.9f) {
+                    const Vec2 o{cx, top + spriteH * 0.5f};
+                    for (int j = 0; j < 14; ++j) {
+                        const float ang = static_cast<float>(j) * 0.4488f + static_cast<float>(i);
+                        const float d = ui.s(30) + b * ui.s(150) * (0.7f + 0.3f * static_cast<float>(j % 3) / 2.0f);
+                        r.fillCircle({o.x + std::cos(ang) * d, o.y + std::sin(ang) * d * 0.8f}, ui.s(3.5f) * (1.0f - b * 0.6f),
+                                     color.withAlphaF(1.0f - b / 0.9f));
+                    }
+                }
+            }
+        }
+        r.popClip();
+    }
+
+    /// 2.146: the bottom of a card — this player's: the keys that move Nova (its own, keyboard or gamepad: the device in
+    /// use), or how to start playing with it; another player's: what they are doing. Measured into `area`'s width; drawn
+    /// only when `draw`. Returns the height it takes.
+    float drawCardFoot(int i, const Json* seat, const Rect& area, bool draw) {
+        UIContext& ui = g_.ui;
+        const float lineGap = ui.s(6);
+        if (link_ && i != link_->seat()) {
+            const bool isReady = seat && jget<bool>(*seat, "ready", false);
+            const bool busy = novas_[static_cast<size_t>(i)].idleFor(t_) < 3.0f;
+            const std::string t = isReady ? "Prêt à partir" : busy ? "Choisit encore… (s'amuse avec Nova)" : "Choisit encore…";
+            const float h = ui.text().measureWrapped(t, FontFace::Body, ui.s(14), area.w).y;
+            if (draw) ui.labelWrapped(t, {area.x, area.y}, area.w, 14, isReady ? coopColor(i) : Color{185, 191, 230, 255});
+            return h;
+        }
+        const InputManager& in = g_.app.input();
+        const bool pad = in.lastDevice() == InputDevice::Gamepad;
+        const auto key = [&](Action a) { return pad ? actionPadName(in.bindings(), a, in.gamepadStyle()) : actionKeyName(in.bindings(), a); };
+        struct Hint {
+            std::vector<std::string> keys;
+            std::string text;
+        };
+        std::vector<Hint> hints;
+        if (playing_) {
+            hints = {{{key(Action::MoveLeft), key(Action::MoveRight)}, "marcher"},
+                     {{key(Action::Jump)}, "sauter"},
+                     {{key(Action::MoveDown)}, "se baisser"},
+                     {{key(Action::Attack)}, "tourner"},
+                     {{key(Action::MenuBack)}, "boutons"}};
+        } else {
+            hints = {{{key(Action::MenuConfirm)}, ui.usingPointer() ? "ou clic sur Nova : jouer avec lui" : "sur Nova : jouer avec lui"}};
+        }
+        // Chips then their word, one after the other, onto the next line when the card is too narrow.
+        const float fsKey = 13, fsText = 13;
+        const float chipH = ui.s(22), chipPad = ui.s(7), gap = ui.s(5), itemGap = ui.s(12);
+        float x = area.x, y = area.y;
+        bool lineStarted = false;
+        for (const Hint& h : hints) {
+            float itemW = 0.0f;
+            for (const std::string& k : h.keys) itemW += ui.text().measure(k, FontFace::Bold, ui.s(fsKey)).x + chipPad * 2.0f + gap;
+            const float textW = std::min(area.w, ui.text().measure(h.text, FontFace::Body, ui.s(fsText)).x);
+            itemW += textW;
+            if (lineStarted && x + itemW > area.right()) {
+                x = area.x;
+                y += chipH + lineGap;
+            }
+            for (const std::string& k : h.keys) {
+                const float kw = std::min(area.right() - x, ui.text().measure(k, FontFace::Bold, ui.s(fsKey)).x + chipPad * 2.0f);
+                if (draw && kw > chipPad * 2.0f) {
+                    const Rect chip{x, y, kw, chipH};
+                    ui.r().fillRoundedRect(chip, ui.s(5), Color{38, 46, 84, 255});
+                    ui.r().drawRoundedRect(chip, ui.s(5), Color{96, 110, 168, 255}, ui.s(1));
+                    i18n::Verbatim keyName;  // a key's name, as the settings show it
+                    ui.label(ui.elide(k, FontFace::Bold, fsKey, kw - chipPad), chip.center(), fsKey, ui.theme().text, Align::Center, FontFace::Bold,
+                             VAlign::Middle);
+                }
+                x += kw + gap;
+            }
+            const float room = std::max(0.0f, area.right() - x);
+            if (draw && room > ui.s(12))
+                ui.label(ui.elide(h.text, FontFace::Body, fsText, room), {x, y + chipH * 0.5f}, fsText, Color{201, 211, 238, 255}, Align::Left,
+                         FontFace::Body, VAlign::Middle);
+            x += std::min(room, textW) + itemGap;
+            lineStarted = true;
+        }
+        return y + chipH - area.y;
     }
 
     void drawInvite() {
@@ -2044,11 +2261,6 @@ public:
         }
         if (cframe::button(ui, "closeinvite", {box.center().x - ui.s(120), box.bottom() - ui.s(64), ui.s(240), ui.s(48)}, "Fermer") || ui.backPressed())
             inviting_ = false;
-    }
-
-    static SuitColors suitOf(int seat) {
-        if (seat == 1) return {{255, 231, 240}, {255, 122, 184}, {255, 210, 122}};
-        return {{255, 243, 214}, {255, 210, 122}, {62, 230, 214}};
     }
 
     void drawRules(const Rect& box) {
@@ -2242,6 +2454,18 @@ public:
     float keysNoteTimer_ = 0.0f;
     AnimationSetPtr nova_;
     Animator anim_;
+    // 2.146 (docs/COOP.md § 18): the cards' Novas, their clips, the room above each platform (in Nova's heights), a seat's
+    // « Prêt » (its sparkles from then), the ready states read last (-1: nobody there), this player moving its Nova, the
+    // room's countdown (t_ when it starts by itself; -1: none), the LOBBY read last.
+    std::array<LobbyNova, 3> novas_{};
+    std::array<Animator, 3> novaAnims_{};
+    std::array<float, 3> ceilings_{0.6f, 0.6f, 0.6f};
+    std::array<float, 3> burstAt_{-10.0f, -10.0f, -10.0f};
+    std::array<int, 3> seen_{-1, -1, -1};
+    bool playing_ = false, playFirstFrame_ = false, backEaten_ = false;
+    Rect myStage_{};
+    float countdownEnd_ = -1.0f;
+    uint64_t lobbyRev_ = 0;
     // 2.145: the level picker open, its search, the level looked at (its key), the focus to give on opening and on closing.
     bool picking_ = false, pickFocus_ = false, focusChooser_ = false;
     std::string pickQuery_, pickKey_;

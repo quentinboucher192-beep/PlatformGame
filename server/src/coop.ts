@@ -39,6 +39,7 @@
 
 import { DurableObject } from "cloudflare:workers";
 import { requireAuth } from "./auth";
+import { cosmeticsOf } from "./cosmetics";
 import { toHex } from "./crypto";
 import { ApiError, Errors, json, log, nowIso, readJsonObject, type Bindings, type Ctx } from "./http";
 import { notify } from "./notifications";
@@ -114,8 +115,20 @@ export const FEATURE_RELAUNCH = 8;
  * starts nothing (the LOBBY is told again). Without it, both are read as before.
  */
 export const FEATURE_LEVEL_CHECK = 16;
+/**
+ * 2.146 (docs/COOP.md § 18, « Le salon d'attente »): a team room counts its host's READY once the host's game said CAPS_LOBBY
+ * (the host is no longer ready by itself), starts by itself COUNTDOWN_MS after every seat is ready (LOBBY's countdown), and gives
+ * each seat's POSE (its Nova in the lobby, never a step) to the games that said CAPS_LOBBY. Its LOBBY says each seat's suit.
+ */
+export const FEATURE_LOBBY = 32;
 /** 2.144: CAPS — the game shows a held game and keeps its world while a seat is away. */
 export const CAPS_HOLD = 1;
+/** 2.146: CAPS — the game has its host say « Prêt », shows the countdown and the others' POSE (FEATURE_LOBBY). */
+export const CAPS_LOBBY = 2;
+/** 2.146: from every seat ready to the start (a seat no longer ready, or gone, stops it). */
+export const COUNTDOWN_MS = 3000;
+/** 2.146: POSE messages of one seat per second at most (the next ones are ignored, never an error). */
+export const MAX_POSES_PER_SECOND = 20;
 export const HOLD_LOST = 0;
 export const HOLD_LEFT = 1;
 export const RESUME_IN_PLAY = 1;
@@ -156,6 +169,12 @@ export const Msg = {
     Resume: 27,
     /** 2.144: game → room (a test's administrator): the test again from step 0, the waiting players seated. */
     TestRelaunch: 28,
+    /**
+     * 2.146 (FEATURE_LOBBY): a seat's Nova in the lobby, display only. Game → room: u8 flags (1 crouched, 2 facing left),
+     * u8 x (its place in its card, as an int8 -100..100), u8 event (0 none, 1 a jump, 2 a spin). Room → the other games
+     * that said CAPS_LOBBY: u8 seat, then the same three bytes.
+     */
+    Pose: 29,
 } as const;
 /** 2.80 (2.79's orders to the simulated players): the kinds of an order (raid::bots::OrderKind, Follow .. Mark). */
 export const ORDER_KINDS = 6;
@@ -337,6 +356,11 @@ interface Seat {
     again: boolean;
     /** 2.144: its game shows a held game and keeps its world (CAPS). */
     caps: boolean;
+    /** 2.146: its game counts the host's « Prêt », shows the countdown and the POSE (CAPS_LOBBY). */
+    lobbyCaps: boolean;
+    /** 2.146: the suit its player's profile shows (cosmetics.ts: "" for a private profile), read at its arrival. */
+    suit: string;
+    poses: { start: number; count: number };
     /** 2.144: away, the team's steps wait for it (HOLD) from heldAt for HOLD_MS; settled: standby frames, no return. */
     held: boolean;
     settled: boolean;
@@ -513,6 +537,8 @@ export class CoopRoom extends DurableObject<Bindings> {
     private rules: number | null = null;
     private seats: Seat[] = [];
     private started = false;
+    /** 2.146: when the room starts by itself (every seat ready, FEATURE_LOBBY; the alarm starts it), 0 when not counting down. */
+    private countdownAt = 0;
     /** 2.75 (raids): sockets that watch the game (spectators): every message of the game, never a seat. */
     private watchers = new Set<WebSocket>();
     private players = 0;
@@ -737,6 +763,7 @@ export class CoopRoom extends DurableObject<Bindings> {
         const now = Date.now();
         this.poll(now);
         if (!this.started) this.syncRoom(); // 2.121: a public room's line stays fresh while somebody waits in it
+        if (!this.started && this.countdownAt && now >= this.countdownAt) this.countdownDone(); // 2.146: everyone ready long enough
         const raidGame = (!!this.info?.raid || !!this.info?.test) && this.started;
         if (raidGame) {
             // 2.74: nobody in play: the seats absent for 60 s on the clock are freed; once every seat is
@@ -758,7 +785,9 @@ export class CoopRoom extends DurableObject<Bindings> {
             await this.pollRaidState(false);
             await this.persist();
         }
-        if (this.seats.some((s) => s.ws) || raidGame) await this.ctx.storage.setAlarm(now + 1000);
+        // 2.146: a countdown's end on its time (not up to a second later).
+        const next = !this.started && this.countdownAt > now ? Math.min(now + 1000, this.countdownAt) : now + 1000;
+        if (this.seats.some((s) => s.ws) || raidGame) await this.ctx.storage.setAlarm(next);
     }
 
     status() {
@@ -1028,6 +1057,7 @@ export class CoopRoom extends DurableObject<Bindings> {
         s.name = name;
         s.lastSeen = Date.now();
         s.holdReason = HOLD_LOST;
+        if (!this.started && this.teamRoom() && playerId) void this.loadSuit(playerId); // 2.146
         // The host always has the first seat.
         if (!this.started && playerId === this.info!.host && seat !== 0) {
             this.seats.splice(seat, 1);
@@ -1253,6 +1283,9 @@ export class CoopRoom extends DurableObject<Bindings> {
             done: false,
             again: false,
             caps: false,
+            lobbyCaps: false,
+            suit: "",
+            poses: { start: 0, count: 0 },
             held: false,
             settled: false,
             holdReason: HOLD_LOST,
@@ -1265,10 +1298,53 @@ export class CoopRoom extends DurableObject<Bindings> {
     private features(ws: WebSocket | null): number {
         let f = 0;
         if (ws && this.chatPeers.has(ws)) f |= FEATURE_CHAT;
-        if (this.info && !this.info.raid && !this.info.test) f |= FEATURE_AGAIN | FEATURE_LEVEL_CHECK;
+        if (this.teamRoom()) f |= FEATURE_AGAIN | FEATURE_LEVEL_CHECK | FEATURE_LOBBY;
         f |= FEATURE_RESUME; // 2.144
         if (this.info?.test) f |= FEATURE_RELAUNCH;
         return f;
+    }
+
+    /** A team's room (2.63: neither a raid instance nor a test). */
+    private teamRoom(): boolean {
+        return !!this.info && !this.info.raid && !this.info.test;
+    }
+
+    /** 2.146: a seat counted ready — the host by itself unless its game says « Prêt » (CAPS_LOBBY); every seat of a raid's. */
+    private counted(s: Seat, i: number): boolean {
+        return s.ready || (this.info?.test ? s.playerId === this.info.host : i === 0 && !s.lobbyCaps) || !!this.info?.raid;
+    }
+
+    /**
+     * 2.146: a team room whose host's game says « Prêt » (CAPS_LOBBY) starts by itself COUNTDOWN_MS after every seat is ready
+     * and connected (two at least); a seat no longer ready, gone or come meanwhile stops the countdown (LOBBY tells it).
+     */
+    private armCountdown() {
+        const host = this.seats[0];
+        const all =
+            this.teamRoom() && !this.started && !!host?.lobbyCaps && this.seats.length >= 2 && this.seats.every((s, i) => s.ws !== null && this.counted(s, i));
+        if (!all) this.countdownAt = 0;
+        else if (!this.countdownAt) this.countdownAt = Date.now() + COUNTDOWN_MS;
+    }
+
+    /** 2.146: the countdown's end (the room's alarm, at its time): the start, if still everyone. */
+    private countdownDone() {
+        if (!this.countdownAt || this.started) return;
+        this.countdownAt = 0;
+        this.start();
+        if (!this.started) this.lobby();
+    }
+
+    /** 2.146: the suit a player's profile shows (none for a private one), for the lobby's cards and the game's players. */
+    private async loadSuit(playerId: string) {
+        try {
+            const suit = (await cosmeticsOf(this.env.DB, [playerId])).get(playerId)?.suit ?? "";
+            const s = this.seats.find((t) => t.playerId === playerId);
+            if (!s || s.suit === suit) return;
+            s.suit = suit;
+            if (!this.started) this.lobby();
+        } catch (err) {
+            log("warn", "coop_suit_failed", { error: err instanceof Error ? err.message : String(err) });
+        }
     }
 
     /** 2.145: READY's and START's optional level (the fingerprint the game sees), null when the message has none. */
@@ -1414,6 +1490,30 @@ export class CoopRoom extends DurableObject<Bindings> {
                 const c = r.u8();
                 if (!r.end()) return this.drop(ws, seat);
                 s.caps = (c & CAPS_HOLD) !== 0; // 2.144
+                s.lobbyCaps = (c & CAPS_LOBBY) !== 0 && this.teamRoom(); // 2.146
+                if (!this.started) this.lobby();
+                return;
+            }
+            case Msg.Pose: {
+                // 2.146: a seat's Nova in the lobby (display only, never a step), given to the other games that show it.
+                const flags = r.u8();
+                const x = r.u8();
+                const ev = r.u8();
+                if (!r.end() || !this.teamRoom()) return this.drop(ws, seat);
+                if (this.started) return; // sent as the game started: nothing
+                const now = Date.now();
+                if (now - s.poses.start >= 1000) s.poses = { start: now, count: 0 };
+                if (++s.poses.count > MAX_POSES_PER_SECOND) return;
+                const o = new Out();
+                o.u8(Msg.Pose);
+                o.u8(seat);
+                o.u8(flags & 3);
+                o.u8(x);
+                o.u8(ev <= 2 ? ev : 0);
+                const msg = o.done();
+                this.seats.forEach((t, k) => {
+                    if (k !== seat && t.lobbyCaps) this.send(t.ws, msg);
+                });
                 return;
             }
             case Msg.Settle: {
@@ -1462,7 +1562,8 @@ export class CoopRoom extends DurableObject<Bindings> {
         const test = !!this.info?.test; // 2.80: 8 seats like a raid instance, nothing else of one
         const connected = this.seats.filter((s) => s.ws);
         if (connected.length < (raid || test ? 1 : 2) || connected.length !== this.seats.length) return;
-        if (!raid && !test && !this.seats.every((s, i) => i === 0 || s.ready)) return;
+        if (!raid && !test && !this.seats.every((s, i) => this.counted(s, i))) return; // 2.146: the host too once it says « Prêt »
+        this.countdownAt = 0;
         const held = this.seats.length;
         this.started = true;
         // 2.65 (raids): always 8 seats; those nobody holds are vacant from the first step.
@@ -2106,6 +2207,9 @@ export class CoopRoom extends DurableObject<Bindings> {
                 done: false,
                 again: false,
                 caps: false,
+                lobbyCaps: false,
+                suit: "",
+                poses: { start: 0, count: 0 },
                 held: false,
                 settled: false,
                 holdReason: HOLD_LOST,
@@ -2125,6 +2229,7 @@ export class CoopRoom extends DurableObject<Bindings> {
     }
 
     private lobby() {
+        this.armCountdown(); // 2.146
         const data = {
             level: this.info?.level.id ?? "",
             hash: this.info?.level.hash ?? "",
@@ -2133,7 +2238,11 @@ export class CoopRoom extends DurableObject<Bindings> {
             version: this.info?.level.version ?? 0,
             size: this.info?.level.size ?? 0,
             started: this.started,
-            seats: this.seats.map((s, i) => ({ seat: i, name: s.name, account: s.playerId, ready: s.ready || (this.info?.test ? s.playerId === this.info.host : i === 0) || !!this.info?.raid, ping: s.rtt, connected: s.ws !== null })),
+            // 2.146: each seat's suit (its profile's, read here: never a game's word).
+            seats: this.seats.map((s, i) => ({ seat: i, name: s.name, account: s.playerId, ready: this.counted(s, i), ping: s.rtt, connected: s.ws !== null, ...(s.suit ? { suit: s.suit } : {}) })),
+            // 2.146: the room starts by itself (its host's game says « Prêt »), in `countdown` ms once everyone is ready.
+            ...(this.teamRoom() && this.seats[0]?.lobbyCaps ? { auto: true } : {}),
+            ...(this.countdownAt ? { countdown: Math.max(0, this.countdownAt - Date.now()) } : {}),
             // 2.144: a test's players waiting for its next launch (their names: the administrator's « Relancer avec »).
             ...(this.info?.test ? { waiting: [...this.waiting.values()].map((w) => ({ name: w.name, account: w.playerId })) } : {}),
             // 2.121 (coopRooms.ts): public or private.

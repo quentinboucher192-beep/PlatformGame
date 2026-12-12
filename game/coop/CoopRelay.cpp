@@ -264,6 +264,25 @@ void CoopRelay::received(int conn, const uint8_t* data, size_t size, uint32_t no
             const uint8_t c = r.u8();
             if (!r.done()) return drop(conn);
             s.caps = (c & kCapsHold) != 0;
+            s.lobbyCaps = (c & kCapsLobby) != 0 && !raid_;  // 2.146
+            broadcastLobby();
+            break;
+        }
+        case Msg::Pose: {
+            // 2.146: a seat's Nova in the lobby (display only, never a step), given to the other games that show it.
+            const uint8_t flags = r.u8();
+            const auto x = static_cast<int8_t>(r.u8());
+            const uint8_t ev = r.u8();
+            if (!r.done() || raid_) return drop(conn);
+            if (started_) break;  // sent as the game started: nothing
+            if (nowMs - s.posesFrom >= 1000) {
+                s.posesFrom = nowMs;
+                s.poses = 0;
+            }
+            if (++s.poses > kMaxPosesPerSecond) break;
+            const auto msg = poseOf(static_cast<uint8_t>(seat), flags, x, ev);
+            for (int k = 0; k < kSeats; ++k)
+                if (k != seat && seats_[k].conn >= 0 && seats_[k].lobbyCaps) send_(seats_[k].conn, msg);
             break;
         }
         case Msg::Settle: {
@@ -481,8 +500,9 @@ void CoopRelay::startGame() {
     if (n < (raid_ ? 1 : 2) || level_.empty()) return;
     if (!raid_)
         for (int k = 0; k < n; ++k)
-            if (!seats_[k].ready && k != 0) return;  // everybody ready (the host starts)
+            if (!counted(k)) return;  // everybody ready (2.146: the host too once its game says « Prêt »)
     started_ = true;
+    counting_ = false;
     // 2.65 (raids): always 8 seats; those nobody holds are vacant from the first step.
     players_ = raid_ ? coopnet::kMaxPlayers : n;
     for (int k = n; k < players_; ++k) {
@@ -524,8 +544,29 @@ void CoopRelay::sendHistory(int conn) {
     }
 }
 
+void CoopRelay::armCountdown() {
+    int n = 0;
+    bool all = !raid_ && !started_ && seats_[0].conn >= 0 && seats_[0].lobbyCaps && !level_.empty();
+    for (int k = 0; k < kSeats && all; ++k) {
+        if (seats_[k].conn < 0) continue;
+        ++n;
+        all = counted(k);
+    }
+    if (!all || n < 2) counting_ = false;
+    else if (!counting_) {
+        counting_ = true;
+        countdownAt_ = now_ + kCountdownMs;
+    }
+}
+
 void CoopRelay::poll(uint32_t nowMs) {
     now_ = nowMs;
+    // 2.146: everyone ready long enough: the room starts by itself (else the LOBBY says why not any more).
+    if (counting_ && !started_ && static_cast<int32_t>(nowMs - countdownAt_) >= 0) {
+        counting_ = false;
+        startGame();
+        if (!started_) broadcastLobby();
+    }
     // 2.144: a held seat not back within kHoldMs: settled (the team goes on without it).
     for (int k = 0; k < players_ && started_; ++k)
         if (seats_[k].held && nowMs - seats_[k].heldAt >= kHoldMs) settle(k);
@@ -604,13 +645,16 @@ std::string CoopRelay::lobbyJson() const {
         const Seat& s = seats_[k];
         if (s.conn < 0 && !started_) continue;
         if (s.vacant && s.conn < 0) continue;
-        seats.push_back({{"seat", k}, {"name", s.name}, {"account", s.account}, {"ready", s.ready || k == 0}, {"ping", s.rttMs},
+        seats.push_back({{"seat", k}, {"name", s.name}, {"account", s.account}, {"ready", counted(k)}, {"ping", s.rttMs},
                          {"connected", s.conn >= 0 && !s.absent}});
     }
-    return Json{{"level", level_},     {"hash", hash_},           {"title", title_},
-                {"source", source_},   {"version", version_},     {"size", package_ ? package_->size() : size_t{0}},
-                {"started", started_}, {"seats", seats}}
-        .dump();
+    Json j{{"level", level_},     {"hash", hash_},           {"title", title_},
+           {"source", source_},   {"version", version_},     {"size", package_ ? package_->size() : size_t{0}},
+           {"started", started_}, {"seats", seats}};
+    // 2.146: the room starts by itself (its host's game says « Prêt »), in "countdown" ms once everyone is ready.
+    if (!raid_ && seats_[0].conn >= 0 && seats_[0].lobbyCaps) j["auto"] = true;
+    if (counting_) j["countdown"] = static_cast<int64_t>(std::max<int32_t>(0, static_cast<int32_t>(countdownAt_ - now_)));
+    return j.dump();
 }
 
 void CoopRelay::sendAll(const std::vector<uint8_t>& bytes) {
@@ -620,6 +664,7 @@ void CoopRelay::sendAll(const std::vector<uint8_t>& bytes) {
 
 void CoopRelay::broadcastLobby() {
     if (started_) return;
+    armCountdown();  // 2.146
     sendAll(lobby(lobbyJson()));
 }
 

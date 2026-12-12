@@ -29,7 +29,7 @@ import {
     type WonRewards,
 } from "./challengeRewards";
 import { requireAuth } from "./auth";
-import { json, nowIso, readJsonObject, type Ctx } from "./http";
+import { json, nowIso, readJsonObject, type Bindings, type Ctx } from "./http";
 import { rateLimit, RULES } from "./ratelimit";
 import { Validator } from "./validate";
 
@@ -268,11 +268,16 @@ export interface BoardCosmetics {
  * then draws the simple frame and no title); its clan tag (2.66) is public, like the clan's page.
  */
 export async function boardCosmetics(ctx: Ctx, playerIds: Iterable<string>): Promise<Map<string, BoardCosmetics>> {
+    return cosmeticsOf(ctx.env.DB, playerIds);
+}
+
+/** 2.146: boardCosmetics from the database alone (a coop room reads its players' suits). */
+export async function cosmeticsOf(db: Bindings["DB"], playerIds: Iterable<string>): Promise<Map<string, BoardCosmetics>> {
     const ids = [...new Set(playerIds)];
     const out = new Map<string, BoardCosmetics>();
     for (let at = 0; at < ids.length; at += 90) {
         const chunk = ids.slice(at, at + 90);
-        const rows = await ctx.env.DB.prepare(
+        const rows = await db.prepare(
             `SELECT p.id, p.profile_visibility, kc.tag AS clan_tag, c.suit, c.frame, c.title, c.trail, t.text AS title_text, t.color AS title_color,
                     s.id AS server_suit, f.id AS server_frame, tr.id AS server_trail
              FROM players p LEFT JOIN player_cosmetics c ON c.player_id = p.id AND p.profile_visibility <> 'private'

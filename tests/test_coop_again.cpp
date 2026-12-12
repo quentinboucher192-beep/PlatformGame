@@ -246,14 +246,18 @@ TEST_CASE("coop again: the games' links take the new attempt (GO again): its ste
     CHECK(pumpAll({&nova, &lyra}, [&] { return lyra.connected() && lyra.seat() == 1; }));
     CHECK(nova.againSupported());
     CHECK(lyra.againSupported());
+    // 2.146 (docs/COOP.md § 18): the host's game says « Prêt » too (its relay no longer counts it ready by itself);
+    // everyone ready, its START is taken at once (else the room would start by itself after its countdown).
+    nova.setReady(true);
     lyra.setReady(true);
-    auto lyraReady = [&] {
+    auto bothReady = [&] {
         if (!nova.lobby().is_object()) return false;
+        int ready = 0;
         for (const auto& s : nova.lobby().value("seats", Json::array()))
-            if (jget<int>(s, "seat", -1) == 1 && s.value("ready", false)) return true;
-        return false;
+            if (s.value("ready", false)) ++ready;
+        return ready == 2;
     };
-    CHECK(pumpAll({&nova, &lyra}, lyraReady));
+    CHECK(pumpAll({&nova, &lyra}, bothReady));
     nova.startGame(2);
     CHECK(pumpAll({&nova, &lyra}, [&] { return nova.go().has_value() && lyra.go().has_value(); }));
     const std::string first = nova.go()->attempt;

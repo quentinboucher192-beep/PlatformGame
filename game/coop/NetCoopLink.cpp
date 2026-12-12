@@ -144,10 +144,13 @@ void NetCoopLink::handle(const std::vector<uint8_t>& msg) {
             chatSupported_ = (features & kFeatureChat) != 0;
             againSupported_ = (features & kFeatureAgain) != 0;
             // 2.144: a relay that keeps the steps for a kept world: this game says it shows a held game (once).
-            if (r.ok && (features & kFeatureResume) && !resumeSupported_) post(coopnet::caps(kCapsHold));
+            // 2.146: and, to a team room that has it, that its host says « Prêt » and it shows the lobby's Novas.
+            if (r.ok && (features & kFeatureResume) && !resumeSupported_)
+                post(coopnet::caps(static_cast<uint8_t>(kCapsHold | ((features & kFeatureLobby) ? kCapsLobby : 0))));
             resumeSupported_ = (features & kFeatureResume) != 0;
             relaunchSupported_ = (features & kFeatureRelaunch) != 0;
             levelCheckSupported_ = (features & kFeatureLevelCheck) != 0;  // 2.145
+            lobbySupported_ = (features & kFeatureLobby) != 0;            // 2.146
             if (r.ok && seat == kWatcherSeat) {  // 2.75: a spectator's socket (no seat, no input)
                 seat_ = -1;
                 watcher_ = true;
@@ -166,9 +169,21 @@ void NetCoopLink::handle(const std::vector<uint8_t>& msg) {
             connected_ = true;
             break;
         }
+        case Msg::Pose: {  // 2.146: another seat's Nova in the lobby
+            Pose p;
+            p.seat = r.u8();
+            p.flags = r.u8();
+            p.x = static_cast<int8_t>(r.u8());
+            p.event = r.u8();
+            if (r.ok && p.seat < kMaxPlayers && poses_.size() < 256) poses_.push_back(p);
+            break;
+        }
         case Msg::Lobby: {
             Json j = Json::parse(std::string(reinterpret_cast<const char*>(msg.data() + 1), msg.size() - 1), nullptr, false);
-            if (j.is_object()) lobby_ = std::move(j);  // never trusted: shown as read, bounded by the UI
+            if (j.is_object()) {
+                lobby_ = std::move(j);  // never trusted: shown as read, bounded by the UI
+                ++lobbyRevision_;       // 2.146
+            }
             sawLobby_ = true;
             break;
         }
@@ -359,6 +374,16 @@ void NetCoopLink::handle(const std::vector<uint8_t>& msg) {
 }
 
 void NetCoopLink::setReady(bool on, const std::string& hash) { post(coopnet::ready(on, levelCheckSupported_ ? hash : std::string{})); }
+
+void NetCoopLink::sendPose(uint8_t flags, int8_t x, uint8_t event) {
+    if (connected_ && lobbySupported_ && !watcher_ && seat_ >= 0) post(coopnet::pose(flags, x, event));
+}
+
+std::vector<NetCoopLink::Pose> NetCoopLink::takePoses() {
+    std::vector<Pose> out;
+    out.swap(poses_);
+    return out;
+}
 
 void NetCoopLink::sendChat(uint8_t channel, const std::string& text) {
     if (connected_ && chatSupported_ && channel <= 1 && !text.empty()) post(coopnet::chatSend(channel, text));

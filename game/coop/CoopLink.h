@@ -26,6 +26,7 @@ struct CoopSeat {
     int padNumber = 0;            // 2.65: its gamepad's stable number (DeviceRegistry: « n° 1 »)
     std::string accountId;        // its Cosmic Online account ("" : no account, never ranked)
     std::string accountToken;     // same PC: the access token of a player who signed in (memory only)
+    std::string suit;             // 2.146, online: the suit its profile shows (the relay's word; "" none: its seat's colours)
     Color color{62, 230, 214, 255};
 };
 

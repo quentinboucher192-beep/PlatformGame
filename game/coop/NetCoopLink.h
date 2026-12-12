@@ -54,6 +54,20 @@ public:
     void startGame(int players, const std::string& hash = {});
     /// 2.145: the relay checks the level of READY and START (kFeatureLevelCheck).
     bool levelCheckSupported() const { return levelCheckSupported_; }
+    /// 2.146 (kFeatureLobby): the host says « Prêt » too, the room starts by itself once everyone is, the Novas move.
+    bool lobbySupported() const { return lobbySupported_; }
+    /// 2.146: how many LOBBY messages came (a new one: its countdown read again, a « Prêt » seen).
+    uint64_t lobbyRevision() const { return lobbyRevision_; }
+    /// 2.146: this player's Nova in the lobby (a relay that said kFeatureLobby, before the start; display only).
+    void sendPose(uint8_t flags, int8_t x, uint8_t event);
+    /// 2.146: the other seats' Nova as the relay gave them since the last call (never trusted: bounded where shown).
+    struct Pose {
+        int seat = 0;
+        uint8_t flags = 0;
+        int8_t x = 0;
+        uint8_t event = 0;
+    };
+    std::vector<Pose> takePoses();
     /// 2.63.5 (local network): asks the PC that hosts for its community level's package, part
     /// after part (each part asks the next one); package() tells how far it went.
     void requestPackage();
@@ -215,6 +229,9 @@ private:
     std::optional<coopnet::ResumeAsk> resumeAsk_;            // 2.144: setResume
     bool resumeSupported_ = false, relaunchSupported_ = false;
     bool levelCheckSupported_ = false;  // 2.145
+    bool lobbySupported_ = false;       // 2.146
+    uint64_t lobbyRevision_ = 0;
+    std::vector<Pose> poses_;
     bool resumed_ = false, resumeInPlay_ = false, waitingLaunch_ = false;
     uint32_t base_ = 0;                                      // 2.144: the first step of frames_ (a resumed link's)
     std::vector<coopnet::HoldSeat> holds_;                   // 2.144: HOLD (main thread)

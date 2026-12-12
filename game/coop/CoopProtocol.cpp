@@ -103,6 +103,25 @@ std::vector<uint8_t> caps(uint8_t c) {
     return o;
 }
 
+std::vector<uint8_t> pose(uint8_t flags, int8_t x, uint8_t event) {
+    auto o = msg(Msg::Pose);
+    Writer w{o};
+    w.u8(flags & (kPoseCrouch | kPoseLeft));
+    w.u8(static_cast<uint8_t>(x));
+    w.u8(event <= kPoseSpin ? event : 0);
+    return o;
+}
+
+std::vector<uint8_t> poseOf(uint8_t seat, uint8_t flags, int8_t x, uint8_t event) {
+    auto o = msg(Msg::Pose);
+    Writer w{o};
+    w.u8(seat);
+    w.u8(flags & (kPoseCrouch | kPoseLeft));
+    w.u8(static_cast<uint8_t>(x));
+    w.u8(event <= kPoseSpin ? event : 0);
+    return o;
+}
+
 std::vector<uint8_t> settle(uint8_t seat) {
     auto o = msg(Msg::Settle);
     Writer{o}.u8(seat);

@@ -20182,6 +20182,22 @@
     "Windows : un téléchargement coupé par le réseau avant la fin (l'installateur d'une mise à jour, par exemple) est bien signalé comme une erreur, au lieu d'être gardé comme un fichier complet.": "Windows: a download cut by the network before its end (an update's installer, for instance) is now reported as an error instead of being kept as a complete file.",
     "Plus de plantage en acceptant l'invitation à un test de raid : la salle d'attente du test ne lit plus la réponse du serveur avant son arrivée. Tous les écrans qui lisent une réponse du serveur ou du salon coop sont protégés de la même façon.": "No more crash when accepting an invitation to a raid test: the test's waiting room no longer reads the server's answer before it arrives. Every screen reading an answer from the server or the coop lobby is protected the same way.",
     "Moins de saccades : les mesures du système (mémoire, écrans) se font toutes les 5 secondes au lieu de chaque seconde, et les rapports de performance nomment la libération des ressources et la mesure de la mémoire.": "Fewer stutters: system measurements (memory, displays) run every 5 seconds instead of every second, and performance reports name resource releasing and memory measurement.",
-    "Les aperçus des niveaux ne sont plus redessinés après chaque mise à jour du jeu : seuls ceux des niveaux modifiés le sont.": "Level previews are no longer redrawn after every game update: only those of changed levels are."
+    "Les aperçus des niveaux ne sont plus redessinés après chaque mise à jour du jeu : seuls ceux des niveaux modifiés le sont.": "Level previews are no longer redrawn after every game update: only those of changed levels are.",
+    "Choisit encore…": "Still choosing…",
+    "Choisit encore… (s'amuse avec Nova)": "Still choosing… (playing with Nova)",
+    "Départ…": "Starting…",
+    "En attente d'un autre joueur…": "Waiting for another player…",
+    "Plus prêt": "Not ready",
+    "Prêt à partir": "Ready to go",
+    "Tout le monde est prêt — départ dans {0}": "Everyone is ready — starting in {0}",
+    "ou clic sur Nova : jouer avec lui": "or click Nova: play with it",
+    "se baisser": "crouch",
+    "sur Nova : jouer avec lui": "on Nova: play with it",
+    "{0} / {1} prêts · départ automatique quand tout le monde est prêt": "{0} / {1} ready · starts automatically once everyone is ready",
+    "◆ TU CONTRÔLES NOVA": "◆ YOU CONTROL NOVA",
+    "boutons": "buttons",
+    "marcher": "walk",
+    "sauter": "jump",
+    "tourner": "spin"
   }
 }

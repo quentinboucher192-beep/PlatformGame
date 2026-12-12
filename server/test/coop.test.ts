@@ -3,9 +3,9 @@
 // frames of an absent player alone, takes a game back after it caught up), what it refuses
 // (bad bits, the Standby flag, unknown messages), and the session it notes for the ranking.
 
-import { env, SELF } from "cloudflare:test";
+import { env, runDurableObjectAlarm, SELF } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
-import { ACTION_MASK, CAPS_HOLD, EndReason, FEATURE_RESUME, FLAG_STANDBY, Msg, RESUME_IN_PLAY, canonical, emptyFrame, readFrames, writeFrames, type Frame } from "../src/coop";
+import { ACTION_MASK, CAPS_HOLD, CAPS_LOBBY, COUNTDOWN_MS, EndReason, FEATURE_LOBBY, FEATURE_RESUME, FLAG_STANDBY, Msg, RESUME_IN_PLAY, canonical, emptyFrame, readFrames, writeFrames, type Frame } from "../src/coop";
 import { COOP_SIMULATION_VERSION } from "../src/coopRace";
 import { EXIT, LEVEL_HASH, SPAWN, api, freshIp, registerPlayer, seedAll, type TestPlayer } from "./helpers";
 import { LH, PNG, octet, publish, zip } from "./publish";
@@ -662,3 +662,128 @@ async function stubPoll(room: string, now: number): Promise<void> {
     const res = await env.COOP_ROOMS.get(env.COOP_ROOMS.idFromName(room)).fetch(`https://coop/test/settle?now=${now}`);
     expect(res.status).toBe(200);
 }
+
+// ------------------------------------------------------------------ 2.146: the lobby (host « Prêt », start by itself, Nova's poses, suits)
+
+const lobbyOf = (g: Game) => JSON.parse(new TextDecoder().decode(g.of(Msg.Lobby).at(-1)!.subarray(1)));
+const unready = () => new Bytes().u8(Msg.Ready).u8(0).done();
+const pose = (flags: number, x: number, ev: number) => new Bytes().u8(Msg.Pose).u8(flags).u8(x).u8(ev).done();
+
+/** Host and guest in a room's lobby, both games saying CAPS_LOBBY (a 2.146 game) unless `oldHost`. */
+async function lobbyPair(oldHost = false) {
+    const nova = await registerPlayer("Nova");
+    const lyra = await registerPlayer("Lyra");
+    await befriend(nova, lyra);
+    const room = await roomOf(nova);
+    await api("POST", `${V}/coop/rooms/${room}/invite`, { token: nova.token, body: { player_id: lyra.id } });
+    const a = await connect(nova, room);
+    const b = await connect(lyra, room);
+    a.send(hello());
+    await settle();
+    b.send(hello());
+    await settle();
+    a.send(new Bytes().u8(Msg.Caps).u8(oldHost ? CAPS_HOLD : CAPS_HOLD | CAPS_LOBBY).done());
+    b.send(new Bytes().u8(Msg.Caps).u8(CAPS_HOLD | CAPS_LOBBY).done());
+    await settle();
+    return { nova, lyra, room, a, b };
+}
+
+describe("coop: the lobby — the host says « Prêt », the room starts by itself, each Nova moves (2.146)", () => {
+    it("a team room says FEATURE_LOBBY; a 2.146 host is no longer ready by itself, and nothing starts before everyone is", async () => {
+        const { a, b } = await lobbyPair();
+        expect(a.of(Msg.Welcome)[0]![3]! & FEATURE_LOBBY).toBe(FEATURE_LOBBY);
+        b.send(ready());
+        await settle();
+        let l = lobbyOf(a);
+        expect(l.auto).toBe(true);
+        expect(l.seats.map((s: { ready: boolean }) => s.ready)).toEqual([false, true]);
+        expect(l.countdown).toBeUndefined();
+        a.send(start()); // the old « Lancer »: the host is not ready, nothing starts
+        await settle();
+        expect(a.of(Msg.Go)).toHaveLength(0);
+    });
+
+    it("everyone ready: the countdown, then GO by itself; a seat no longer ready stops it", async () => {
+        const { room, a, b } = await lobbyPair();
+        const alarm = async () => {
+            // The games keep pinging (a silent socket is closed after SILENCE_MS), then the room's alarm comes.
+            for (let t = 0; t <= COUNTDOWN_MS; t += 700) {
+                a.send(ping(40));
+                b.send(ping(40));
+                await new Promise((r) => setTimeout(r, 700));
+            }
+            await runDurableObjectAlarm(env.COOP_ROOMS.get(env.COOP_ROOMS.idFromName(room)));
+            await settle();
+        };
+        b.send(ready());
+        a.send(ready());
+        await settle();
+        const l = lobbyOf(b);
+        expect(l.seats.every((s: { ready: boolean }) => s.ready)).toBe(true);
+        expect(l.countdown).toBeGreaterThan(COUNTDOWN_MS - 1000);
+        expect(l.countdown).toBeLessThanOrEqual(COUNTDOWN_MS);
+        // Lyra changes her mind: no countdown any more, and no start after it.
+        b.send(unready());
+        await settle();
+        expect(lobbyOf(a).countdown).toBeUndefined();
+        await alarm();
+        expect(a.of(Msg.Go)).toHaveLength(0);
+        // Ready again: the room starts by itself (its alarm), for both.
+        b.send(ready());
+        await settle();
+        expect(lobbyOf(a).countdown).toBeGreaterThan(0);
+        await alarm();
+        expect(a.of(Msg.Go)).toHaveLength(1);
+        expect(b.of(Msg.Go)).toHaveLength(1);
+    }, 15000);
+
+    it("a host's game before 2.146: ready by itself, it starts the game itself, never a countdown", async () => {
+        const { a, b } = await lobbyPair(true);
+        b.send(ready());
+        await settle();
+        const l = lobbyOf(b);
+        expect(l.auto).toBeUndefined();
+        expect(l.countdown).toBeUndefined();
+        expect(l.seats[0].ready).toBe(true);
+        a.send(start());
+        await settle();
+        expect(a.of(Msg.Go)).toHaveLength(1);
+    });
+
+    it("a seat's Nova goes to the others' games only (bounded), never after the start; a malformed POSE closes its socket", async () => {
+        const { a, b } = await lobbyPair();
+        a.send(pose(3, 0xce, 9)); // crouched, facing left, x = -50; an unknown event is none
+        await settle();
+        expect(a.of(Msg.Pose)).toHaveLength(0);
+        expect(Array.from(b.of(Msg.Pose)[0]!)).toEqual([Msg.Pose, 0, 3, 0xce, 0]);
+        for (let i = 0; i < 40; ++i) b.send(pose(0, 10, 1));
+        await settle();
+        expect(a.of(Msg.Pose).length).toBeLessThanOrEqual(20);
+        expect(a.of(Msg.Pose)[0]![1]).toBe(1);
+        b.send(new Bytes().u8(Msg.Pose).u8(0).done());
+        await settle();
+        expect(b.closed).toBe(true);
+    });
+
+    it("each seat's suit is its profile's, read by the room (none for a private profile)", async () => {
+        const nova = await registerPlayer("Nova");
+        const lyra = await registerPlayer("Lyra");
+        await befriend(nova, lyra);
+        const now = new Date().toISOString();
+        await env.DB.prepare("INSERT INTO player_cosmetics (player_id, suit, trail, frame, title, victory, updated_at) VALUES (?1, 'suit_givre', 'trail_none', 'frame_simple', 'title_none', 'victory_classic', ?2)").bind(nova.id, now).run();
+        await env.DB.prepare("INSERT INTO player_cosmetics (player_id, suit, trail, frame, title, victory, updated_at) VALUES (?1, 'suit_braise', 'trail_none', 'frame_simple', 'title_none', 'victory_classic', ?2)").bind(lyra.id, now).run();
+        await env.DB.prepare("UPDATE players SET profile_visibility = 'private' WHERE id = ?1").bind(lyra.id).run();
+        const room = await roomOf(nova);
+        await api("POST", `${V}/coop/rooms/${room}/invite`, { token: nova.token, body: { player_id: lyra.id } });
+        const a = await connect(nova, room);
+        const b = await connect(lyra, room);
+        a.send(hello());
+        await settle();
+        b.send(hello());
+        await settle();
+        await settle();
+        const l = lobbyOf(b);
+        expect(l.seats[0].suit).toBe("givre");
+        expect(l.seats[1].suit).toBeUndefined();
+    });
+});

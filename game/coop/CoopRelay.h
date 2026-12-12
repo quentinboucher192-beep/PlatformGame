@@ -83,6 +83,9 @@ private:
         bool done = false;      // 2.131: its game ended the attempt (RESULT)
         bool again = false;     // 2.131: it asks for the same level again (AGAIN)
         bool caps = false;      // 2.144: its game shows a held game and keeps its world (CAPS)
+        bool lobbyCaps = false; // 2.146: its game has its host say « Prêt », shows the countdown and POSE (CAPS)
+        uint32_t posesFrom = 0; // 2.146: the second its POSE are counted in, and how many
+        int poses = 0;
         bool held = false;      // 2.144: away, the team's steps wait for it (HOLD) until heldAt + kHoldMs
         bool settled = false;   // 2.144: its seat settled (standby frames): no return
         uint8_t holdReason = coopnet::kHoldLost;
@@ -108,8 +111,13 @@ private:
     void sendAgain();
     void rematch();
     uint8_t features() const {
-        return static_cast<uint8_t>((raid_ ? 0 : coopnet::kFeatureAgain | coopnet::kFeatureLevelCheck) | coopnet::kFeatureResume);
+        return static_cast<uint8_t>((raid_ ? 0 : coopnet::kFeatureAgain | coopnet::kFeatureLevelCheck | coopnet::kFeatureLobby) |
+                                    coopnet::kFeatureResume);
     }
+    /// 2.146: a seat counted ready — the host by itself unless its game says « Prêt » (kCapsLobby); every seat of a raid.
+    bool counted(int seat) const { return seats_[seat].ready || (seat == 0 && !seats_[seat].lobbyCaps) || raid_; }
+    /// 2.146: every seat ready (two at least) and the host's game says « Prêt »: the start in kCountdownMs (poll), else none.
+    void armCountdown();
     void sendHistory(int conn);
     void flush();
     void drop(int conn);
@@ -132,6 +140,8 @@ private:
     std::vector<InputFrame> history_;  // every step given, players frames each
     uint32_t flushed_ = 0;             // steps already sent
     uint32_t now_ = 0;                 // 2.144: the last clock given (poll, received)
+    bool counting_ = false;            // 2.146: the room starts by itself at countdownAt_ (every seat ready)
+    uint32_t countdownAt_ = 0;
     bool raid_ = false;
     uint32_t raidMask_ = 0;
     struct RaidStateEntry {

@@ -11925,6 +11925,12 @@
    ]
   },
   {
+   "fr": "boutons",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
    "fr": "Boutons de la fiche : « Tableau des contributions » (celui du clan, raid entier puis zone par zone), « Carte du titan », « Revoir le film de victoire », « Fiche de l'événement » et « Noter ce raid » quand vous l'avez joué. Tout vient du serveur, des seules données validées par les groupes ; ce qui attend encore sa majorité est dit « en attente de validation ». Seuls les membres du clan voient ses fiches.",
    "where": [
     "data/news/changelog.json"
@@ -17753,6 +17759,18 @@
    "fr": "Choisissez « Historique » sur un niveau pour voir ses révisions et revenir à l'une d'elles.",
    "where": [
     "ui/screens/AdminCampaign.cpp"
+   ]
+  },
+  {
+   "fr": "Choisit encore…",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "Choisit encore… (s'amuse avec Nova)",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -30378,6 +30396,12 @@
    ]
   },
   {
+   "fr": "Départ…",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
    "fr": "Dépassement",
    "where": [
     "data/achievements/achievements.json"
@@ -31395,6 +31419,12 @@
    "fr": "En attente d'envoi vers votre profil Cosmic Online.",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "En attente d'un autre joueur…",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -59810,6 +59840,12 @@
    ]
   },
   {
+   "fr": "marcher",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
    "fr": "Marches",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -67910,6 +67946,12 @@
    ]
   },
   {
+   "fr": "ou clic sur Nova : jouer avec lui",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
    "fr": "ou le dossier qui les contient ; chaque fichier va dans sa case",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
@@ -73811,6 +73853,12 @@
    ]
   },
   {
+   "fr": "Plus prêt",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
    "fr": "Plus que 5 minutes !",
    "where": [
     "data/levels/glacior_01.json",
@@ -76859,6 +76907,12 @@
   },
   {
    "fr": "Prêt · annuler",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "Prêt à partir",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
    ]
@@ -84318,6 +84372,7 @@
   {
    "fr": "run",
    "where": [
+    "game/coop/LobbyNova.cpp",
     "game/enemies/Enemy.cpp",
     "game/gameplay/entities/ClockworkTime.cpp",
     "game/ghost/Ghost.cpp",
@@ -87550,6 +87605,12 @@
    ]
   },
   {
+   "fr": "sauter",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
    "fr": "Sauter 1 000 fois.",
    "where": [
     "data/achievements/achievements.json"
@@ -88032,6 +88093,12 @@
     "data/enemies/astrarque.json",
     "data/enemies/echo_forge_core.json",
     "data/enemies/forge_core.json"
+   ]
+  },
+  {
+   "fr": "se baisser",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -93087,6 +93154,12 @@
    ]
   },
   {
+   "fr": "sur Nova : jouer avec lui",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
    "fr": "sur place",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -97527,6 +97600,12 @@
    ]
   },
   {
+   "fr": "tourner",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
    "fr": "Tournez les vannes",
    "where": [
     "game/enemies/TitanAttacks.cpp"
@@ -97852,6 +97931,12 @@
    "fr": "Tout le groupe était à terre en même temps : plus de réanimation, la zone attend un groupe qui a fini sa branche",
    "where": [
     "ui/screens/DownedView.cpp"
+   ]
+  },
+  {
+   "fr": "Tout le monde est prêt — départ dans {0}",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {
@@ -108546,6 +108631,12 @@
    ]
   },
   {
+   "fr": "{0} / {1} prêts · départ automatique quand tout le monde est prêt",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} / {1} reliques rapportées",
    "where": [
     "ui/screens/RaidRecapScene.cpp"
@@ -118781,6 +118872,12 @@
    "fr": "◆ Relique",
    "where": [
     "ui/widgets/HeartSheetView.cpp"
+   ]
+  },
+  {
+   "fr": "◆ TU CONTRÔLES NOVA",
+   "where": [
+    "ui/screens/CoopLobbyScene.cpp"
    ]
   },
   {

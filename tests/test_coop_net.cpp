@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <map>
+#include <string>
 #include <vector>
 
 #include "engine/audio/AudioSystem.h"
@@ -15,6 +16,7 @@
 #include "game/coop/CoopLevels.h"
 #include "game/coop/CoopProtocol.h"
 #include "game/coop/CoopRelay.h"
+#include "game/coop/LobbyNova.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/online/LevelFingerprint.h"
@@ -669,4 +671,151 @@ TEST_CASE("coop net: the host sends a community level's package, bounded and che
     // An offset beyond the package, or a request once the game started: the connection closes.
     w.send(2, packageAsk(static_cast<uint32_t>(package.size()) + 5));
     CHECK(!w.closed.empty());
+}
+
+TEST_CASE("coop net (2.146): the lobby — the host says « Prêt » too, the room starts by itself 3 s after everyone is") {
+    const std::string h(64, 'a');
+    Wire w;
+    w.relay.setLevel("sylvanox_01", h, "Test");
+    w.relay.connected(1, 10);
+    w.relay.connected(2, 10);
+    w.send(1, hello(255, "Nova"), 10);
+    w.send(2, hello(255, "Lyra"), 10);
+    const auto readyOf = [&](int seat) {
+        const Json j = Json::parse(w.relay.lobbyJson());
+        for (const auto& s : j.value("seats", Json::array()))
+            if (s.value("seat", -1) == seat) return s.value("ready", false);
+        return false;
+    };
+    const auto lobbyNow = [&] { return Json::parse(w.relay.lobbyJson()); };
+    const auto welcome = w.of(2, Msg::Welcome);
+    CHECK(!welcome.empty() && welcome.back().size() >= 4u);
+    if (!welcome.empty() && welcome.back().size() >= 4u) CHECK((welcome.back()[3] & kFeatureLobby) != 0);
+    // A host's game before 2.146 (no kCapsLobby): ready by itself, « Lancer », no countdown — as before.
+    CHECK(readyOf(0));
+    CHECK(!lobbyNow().contains("auto"));
+    w.send(2, ready(true, h), 20);
+    CHECK(!lobbyNow().contains("countdown"));
+    w.send(2, ready(false, h), 30);
+    // Both games of 2.146: the host is not ready until it says so; the room starts by itself.
+    w.send(1, caps(kCapsHold | kCapsLobby), 40);
+    w.send(2, caps(kCapsHold | kCapsLobby), 40);
+    CHECK(!readyOf(0));
+    CHECK(lobbyNow().value("auto", false));
+    w.send(2, ready(true, h), 100);
+    CHECK(!lobbyNow().contains("countdown"));
+    w.send(1, ready(true, h), 200);
+    CHECK(lobbyNow().contains("countdown"));
+    CHECK(lobbyNow().value("countdown", 0) <= static_cast<int>(kCountdownMs));
+    // Someone not ready any more: the countdown stops; ready again: it starts over from then.
+    w.send(2, ready(false, h), 1500);
+    CHECK(!lobbyNow().contains("countdown"));
+    w.send(2, ready(true, h), 2000);
+    w.send(1, ping(0, 0xFFFF), 4000);  // both games still there (never silent long enough to be put out)
+    w.send(2, ping(0, 0xFFFF), 4000);
+    w.relay.poll(2000 + kCountdownMs - 1);
+    CHECK(!w.relay.started());
+    w.relay.poll(2000 + kCountdownMs);
+    CHECK(w.relay.started());
+    CHECK(w.closed.empty());
+}
+
+TEST_CASE("coop net (2.146): POSE — a seat's Nova goes to the games that show it, 20 a second at most, never once started") {
+    const std::string h(64, 'a');
+    Wire w;
+    w.relay.setLevel("sylvanox_01", h, "Test");
+    for (int c = 1; c <= 3; ++c) w.relay.connected(c, 10);
+    w.send(1, hello(255, "Nova"), 10);
+    w.send(2, hello(255, "Lyra"), 10);
+    w.send(3, hello(255, "Orion"), 10);
+    w.send(1, caps(kCapsHold | kCapsLobby), 20);
+    w.send(2, caps(kCapsHold | kCapsLobby), 20);  // the third game shows no Nova: it gets none
+    w.send(2, pose(kPoseCrouch | kPoseLeft, -50, kPoseJump), 100);
+    const auto got = w.of(1, Msg::Pose);
+    CHECK(got.size() == 1u);
+    if (got.size() == 1u) {
+        CHECK(got[0].size() == 5u);
+        if (got[0].size() == 5u) {
+            CHECK(got[0][1] == 1);  // the seat it is from
+            CHECK(got[0][2] == (kPoseCrouch | kPoseLeft));
+            CHECK(static_cast<int8_t>(got[0][3]) == -50);
+            CHECK(got[0][4] == kPoseJump);
+        }
+    }
+    CHECK(w.of(2, Msg::Pose).empty());  // never back to its sender
+    CHECK(w.of(3, Msg::Pose).empty());
+    for (int i = 0; i < 30; ++i) w.send(2, pose(0, static_cast<int8_t>(i), 0), 200);
+    CHECK(w.of(1, Msg::Pose).size() == static_cast<size_t>(kMaxPosesPerSecond));
+    w.send(2, pose(0, 10, 0), 1200);  // a second later: again
+    CHECK(w.of(1, Msg::Pose).size() == static_cast<size_t>(kMaxPosesPerSecond) + 1u);
+    CHECK(w.closed.empty());
+    // Malformed: the game is put out.
+    std::vector<uint8_t> bad = pose(0, 0, 0);
+    bad.pop_back();
+    w.send(2, bad, 1300);
+    CHECK(!w.closed.empty());
+}
+
+TEST_CASE("coop lobby (2.146): Nova in the lobby — a jump, a double jump, the card's top, crouching, POSE sent sparingly") {
+    LobbyNova n;
+    n.control(0.0f, true, false, false);
+    CHECK(n.airborne());
+    for (int i = 0; i < 10; ++i) n.update(0.01f, 5.0f);
+    n.control(0.0f, true, false, false);
+    CHECK(n.jumps() == 2);
+    CHECK(std::string(n.clip()) == "double_jump");
+    n.control(0.0f, true, false, false);  // no third jump
+    CHECK(n.jumps() == 2);
+    for (int i = 0; i < 400; ++i) n.update(0.01f, 5.0f);
+    CHECK(!n.airborne());
+    CHECK(n.y == 0.0f);
+    // The card's top: never past it.
+    n.control(0.0f, true, false, false);
+    float top = 0.0f;
+    for (int i = 0; i < 200; ++i) {
+        n.update(0.01f, 0.2f);
+        top = std::max(top, n.y);
+    }
+    CHECK(top <= 0.2f + 1e-5f);
+    // Walking stops at the platform's edge; crouching stops it.
+    for (int i = 0; i < 100; ++i) {
+        n.control(1.0f, false, false, false);
+        n.update(0.05f, 1.0f);
+    }
+    CHECK(n.x == 1.0f);
+    CHECK(!n.left);
+    n.control(-1.0f, false, true, false);
+    n.update(0.1f, 1.0f);
+    CHECK(n.crouched);
+    CHECK(n.x == 1.0f);
+    CHECK(std::string(n.clip()) == "crouch");
+    // A turn on itself, over in kSpinTime.
+    n.control(0.0f, false, false, true);
+    CHECK(n.spinning());
+    for (int i = 0; i < 100; ++i) n.update(0.01f, 1.0f);
+    CHECK(!n.spinning());
+    // POSE: an event at once, a move at most every kSendEvery, nothing when nothing changed.
+    LobbyNova m;
+    uint8_t flags = 0, event = 0;
+    int8_t px = 0;
+    CHECK(!m.poseToSend(0.0f, flags, px, event));
+    m.control(0.0f, true, false, false);
+    CHECK(m.poseToSend(0.01f, flags, px, event));
+    CHECK(event == kPoseJump);
+    CHECK(!m.poseToSend(0.02f, flags, px, event));
+    m.control(1.0f, false, false, false);
+    m.update(0.1f, 1.0f);
+    CHECK(!m.poseToSend(0.05f, flags, px, event));  // too soon after the jump
+    CHECK(m.poseToSend(0.2f, flags, px, event));
+    CHECK(px > 0);
+    // Another player's Nova walks to where its player put it (a bad x is held in the platform).
+    LobbyNova o;
+    o.remote(kPoseLeft, -100, kPoseSpin);
+    CHECK(o.left);
+    CHECK(o.spinning());
+    for (int i = 0; i < 300; ++i) o.update(0.01f, 1.0f);
+    CHECK(o.x == -1.0f);
+    o.remote(0, static_cast<int8_t>(-128), 0);
+    for (int i = 0; i < 300; ++i) o.update(0.01f, 1.0f);
+    CHECK(o.x >= -1.0f);
 }

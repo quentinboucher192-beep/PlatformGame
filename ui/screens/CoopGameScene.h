@@ -14,6 +14,11 @@ namespace cosmic {
 
 class GameServices;
 class NetCoopLink;
+class Texture;
+
+/// 2.146: the sheet a seat's Nova wears — `look`, its player's suit (theirs online, this computer's own), when it is not
+/// the default one; else the seat's colours (player 1: Nova's own sheet, nullptr). The lobby's cards and the game the same.
+std::shared_ptr<Texture> coopSeatSkin(GameServices& g, int seat, const std::string& look);
 
 /// The game of a team: `link` gives the team frames (LocalCoopLink on one PC).
 std::unique_ptr<Scene> makeCoopGame(GameServices& g, CoopSetup setup, std::unique_ptr<CoopLink> link);

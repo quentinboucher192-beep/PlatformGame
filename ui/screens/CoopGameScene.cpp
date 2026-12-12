@@ -70,6 +70,18 @@ SuitColors seatSuit(int seat) {
     return c;
 }
 
+}  // namespace
+
+std::shared_ptr<Texture> coopSeatSkin(GameServices& g, int seat, const std::string& look) {
+    const CosmeticItem* plain = g.cosmetics.defaultItem("suit");
+    if (!look.empty() && !(plain && look == plain->look))
+        if (TexturePtr t = g.suitSheet(g.cosmetics.lookOr("suit", look))) return t;
+    if (seat <= 0) return nullptr;
+    return g.suitTextures.get(g.app.resources(), g.app.renderer(), seatSuit(seat));
+}
+
+namespace {
+
 class CoopGameScene : public Scene, public PowerChoiceHost {
 public:
     CoopGameScene(GameServices& g, CoopSetup setup, std::unique_ptr<CoopLink> link)
@@ -187,11 +199,11 @@ public:
         world_->load(level_);
         world_->seedGameplay(setup_.seed != 0 ? setup_.seed : levelSeed(setup_.levelId));
         Hud::warmUp(*world_);  // 2.129: where its bosses show (their floating bars sit on their heads), read while it loads
-        // Looks (display only): player 1 on this computer wears its suit, the others theirs.
+        // Looks (display only): this computer's player wears its suit (on one PC, player 1 only), 2.146 the others online
+        // theirs (their profile's, the relay's word); a default suit, or none known, the seat's colours.
         for (int i = 0; i < n; ++i) {
-            TexturePtr t;
-            if (i == 0 && setup_.local(0)) t = g_.suitSheet(g_.cosmeticLook("suit"));
-            else if (i > 0) t = g_.suitTextures.get(res, g_.app.renderer(), seatSuit(i));
+            const bool mine = setup_.local(i) && (setup_.mode != CoopSetup::Mode::SamePc || i == 0);
+            const TexturePtr t = coopSeatSkin(g_, i, mine ? g_.cosmeticLook("suit") : setup_.seats[static_cast<size_t>(i)].suit);
             suits_.push_back(t);
             world_->playerAt(i).skin = t ? t.get() : nullptr;
         }
