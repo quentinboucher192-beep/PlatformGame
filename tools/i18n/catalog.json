@@ -21388,6 +21388,12 @@
    ]
   },
   {
+   "fr": "Coop en ligne : revenir dans une partie déjà commencée ne fait plus planter le jeu (la description du salon pouvait arriver après le départ).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "COOPÉRATION",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"

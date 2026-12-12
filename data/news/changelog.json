@@ -1,4 +1,7 @@
 {
+  "2.143.1": [
+    "Coop en ligne : revenir dans une partie déjà commencée ne fait plus planter le jeu (la description du salon pouvait arriver après le départ)."
+  ],
   "2.143.0": [
     "Raids : un groupe éliminé regarde jusqu'à la fin du raid et ne revient plus ; un groupe qui a fini son boss devient spectateur.",
     "Raids : le premier groupe qui a fini son boss reprend la place d'un groupe éliminé, tout tel qu'il l'a laissé (ennemis, objectifs, point de passage) ; dans l'Horloger, même si d'autres groupes jouent encore ce monde.",
