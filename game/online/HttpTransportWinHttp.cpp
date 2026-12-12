@@ -339,6 +339,10 @@ private:
             total += read;
             if (rq.received) rq.received->store(static_cast<size_t>(total));
         }
+        // 2.145.1: WinHTTP ends a body cut by the server (connection closed before its announced length) like a
+        // complete one; never half an installer kept as a whole one (curl reports CURLE_PARTIAL_FILE).
+        if (const int64_t announced = contentLength(res.headers); announced > 0 && total < static_cast<uint64_t>(announced))
+            return fail(NetError::Other, "réponse incomplète");
         res.status = static_cast<int>(status);
         return res;
     }

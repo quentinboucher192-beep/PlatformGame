@@ -85652,6 +85652,12 @@
    ]
   },
   {
+   "fr": "réponse incomplète",
+   "where": [
+    "game/online/HttpTransportWinHttp.cpp"
+   ]
+  },
+  {
    "fr": "réponse invalide",
    "where": [
     "game/coop/CoopTransport.cpp"
