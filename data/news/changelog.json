@@ -1,4 +1,9 @@
 {
+  "2.146.2": [
+    "SOB : l'entraînement d'une section compte enfin. Départ lancé ou départ arrêté, le temps de la section améliore votre meilleur segment et votre SOB (« SEGMENT D'OR » en direct) ; dans un enchaînement, chaque segment amélioré compte aussi. Fini « temps d'entraînement, jamais compté dans la SOB ».",
+    "SOB : ne comptent pas un essai Invincible, ni les segments où Nova tient un pouvoir que la route ne donne pas encore (un pouvoir choisi avant sa tablette) ; l'écran d'avant la course l'annonce (« choisis · hors SOB ») et la fin de l'essai dit pourquoi.",
+    "Éditeurs : la liste des ennemis (ADMINISTRATION › Ennemis, éditeur d'ennemis) et la bibliothèque de l'éditeur de niveaux (Ennemis par famille, Décors par monde, Jeu par sorte d'objet, Favoris par catégorie) sont rangées en dossiers, ouverts ou fermés d'un clic, avec Entrée ou A ; leur état est gardé d'une session à l'autre."
+  ],
   "2.146.1": [
     "Salon coop : un écran figé quelques secondes (une image très longue, la fenêtre déplacée) ne perd plus sa place ; le jeu garde la connexion au relais pendant l'attente (fini « La connexion au relais est perdue »).",
     "Salon coop : on ne déplace plus son Nova pendant l'attente ; les touches, la manette et la souris ne servent plus qu'aux boutons du salon. « Prêt » fait toujours tourner Nova avec des étincelles.",
