@@ -2742,6 +2742,12 @@
    ]
   },
   {
+   "fr": "ADMINISTRATION et les invitations aux tests de raid ne figent plus l'écran : les raids sont préparés en arrière-plan.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Administration › Assets : chaque nouvel asset porte la pastille « NOUVEAU » sur sa vignette ou sa ligne, jusqu'à ce qu'il reçoive le focus ou un clic ; ses dossiers du rangement, l'onglet Assets et l'entrée Administration la gardent tant qu'un asset en dessous est nouveau. La version d'apparition de chaque asset est calculée automatiquement (tools/assets/asset_versions.py, relancé avec code_refs.py).",
    "where": [
     "data/news/changelog.json"
@@ -18309,6 +18315,12 @@
    ]
   },
   {
+   "fr": "CLASSEMENTS s'ouvre sans se figer : globe, décors et aperçus des niveaux se chargent en arrière-plan, et les aperçus sont gardés sur le disque.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "CLASSEMENTS › NIVEAU : sur un niveau EXTRÊME, le panneau de droite montre la course à la vérification (Solo, Duo, Trio : rang, joueurs, meilleure progression, temps et date) tant que le niveau n'est pas vérifié ; ensuite ses records reviennent, la course restant au choix.",
    "where": [
     "data/news/changelog.json"
@@ -21372,6 +21384,12 @@
   },
   {
    "fr": "Coopération : le HUD reprend les cœurs, l'énergie et les pouvoirs du solo (en ligne, votre propre HUD du solo, les coéquipiers à droite) ; raids : les cœurs dans le panneau du groupe.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Coopération : le niveau choisi est lu à l'avance dans le salon, la partie démarre plus vite.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -56114,6 +56132,12 @@
    ]
   },
   {
+   "fr": "Les dégâts d'une aura (aimant, cercle de feu, marée, ronces) ne font plus rougir l'écran ; l'éclair rouge d'un coup ne s'affiche que sur l'écran du joueur touché.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les eaux noires referment l'arène !",
    "where": [
     "data/levels/confins_03.json"
@@ -56624,6 +56648,12 @@
    ]
   },
   {
+   "fr": "Les NOTIFICATIONS et les longues listes défilent sans à-coup : les textes sont mesurés sans être dessinés.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les nouvelles règles de la simulation rendent incomparable votre record de {0}",
    "where": [
     "game/progression/NewsCenter.cpp"
@@ -56897,6 +56927,12 @@
    "fr": "Les rapports apparaissent ici : à la demande (« Générer un rapport de performance »), après une session qui a eu des saccades, quand le jeu ne répond plus pendant quelques secondes, ou après un plantage. Ils restent sur cet ordinateur : rien n'est envoyé.",
    "where": [
     "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Les rapports de performance détaillent la mémoire : plus grosses textures, terrain, textes et sons.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -57231,6 +57267,12 @@
    "fr": "Les siècles rongèrent sa chair jusqu'aux os. Dans le cristal, son âme brûlait encore, d'une flamme verte.",
    "where": [
     "data/stories/liche.json"
+   ]
+  },
+  {
+   "fr": "Les sons de fin de phase d'un boss, du point de contrôle et du regroupement d'équipe se font de nouveau entendre.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -77977,6 +78019,12 @@
    ]
   },
   {
+   "fr": "Raid et coopération : les annonces du monde (phase ou chute d'un boss, embuscade, objectif, plaque, point de contrôle) ne s'affichent plus que sur l'écran qui les voit ou pour le joueur concerné ; le reste va au journal.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "raid inconnu",
    "where": [
     "server/src/raidTests.ts",
@@ -78165,6 +78213,12 @@
    ]
   },
   {
+   "fr": "Raids : bien moins de mémoire utilisée ; le terrain n'est gardé qu'autour de la vue, et les images des zones quittées sont rendues à la mémoire.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Raids : chaque branche commence par un vestiaire où chacun prend les pouvoirs voulus pour le raid (une tablette par pouvoir, quatre au plus : la fenêtre de choix dit lequel laisser), puis tout le groupe sur la plaque « Prêts » ouvre la route.",
    "where": [
     "data/news/changelog.json"
@@ -78261,6 +78315,12 @@
    ]
   },
   {
+   "fr": "Raids : les images d'une zone sont préparées en arrière-plan à son entrée ; plus de saccade quand un ennemi, un boss ou une nouvelle phase apparaît.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Raids : les joueurs simulés contre Pyroclast tirent au-dessus de sa marée de magma, évitent la fosse de l'antichambre et ferment ses évents à tour de rôle quand ils sont peu nombreux.",
    "where": [
     "data/news/changelog.json"
@@ -78268,6 +78328,18 @@
   },
   {
    "fr": "Raids : les marques des gigaboss ne sont plus des rectangles ni des traits : zones en nappes animées (vent, gravité, sol fissuré, acide, chaleur, plasma, brume dorée), cibles en sceaux de runes qui se remplissent, regards et chaînes texturés, lumière de l'œil de Skullmaw, cisailles d'acier et cadran de laiton du Jardinier, flèche de Graviton.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Raids : les panneaux « Objectifs » et « Ce qu'il reste à faire » ne montrent plus que ce qui reste à faire, ce qui concerne votre zone d'abord ; une seule ligne quand tout est fait.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Raids : les portes qui changent de zone se passent avec Interagir ; une bulle montre la touche (clavier ou manette) et la destination.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -78334,6 +78406,12 @@
   },
   {
    "fr": "Raids : toujours sept groupes, un par branche (14 à 56 joueurs, liste d'attente au-delà) ; les paires se font par un même groupe à 3 s près ; un groupe ne quitte sa branche que pour remplacer un groupe éliminé ; défaite au bout de 60 min ou quand tous les groupes sont éliminés.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Raids : un joueur qui revient après une coupure ne fige plus la partie des autres et n'est plus rejoué en accéléré : il rattrape derrière sa barre puis reprend au direct.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -95514,6 +95592,12 @@
    ]
   },
   {
+   "fr": "Tests de raid avec invités : un invité absent garde sa place, son personnage l'attend là où il était et il y réapparaît à son retour.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Tests utiles seulement",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -99065,6 +99149,12 @@
    "fr": "Un boss ne laisse pas d'œuf : il a ses phases.",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Un boss qui change de phase hors de votre écran ne donne plus ni bannière ni son.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -103537,6 +103627,12 @@
   },
   {
    "fr": "Vestiaire des raids : les tablettes de pouvoir sont en hauteur, chacune sur son rebord, sur deux étages, avec le nom du pouvoir, son icône et son coût d'énergie au-dessus. On ne prend un pouvoir qu'en sautant dessus : traverser la salle au sol ne prend plus rien.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Vestiaires de l'Horloger et d'avant chaque antre d'Asterion : le nom de chaque pouvoir s'affiche au-dessus de sa tablette ; les joueurs simulés ne retiennent plus un joueur qui attend sur la plaque « Prêts ».",
    "where": [
     "data/news/changelog.json"
    ]

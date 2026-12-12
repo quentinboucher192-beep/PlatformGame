@@ -1,4 +1,22 @@
 {
+  "2.142.2": [
+    "Raids : les panneaux « Objectifs » et « Ce qu'il reste à faire » ne montrent plus que ce qui reste à faire, ce qui concerne votre zone d'abord ; une seule ligne quand tout est fait.",
+    "Raids : les portes qui changent de zone se passent avec Interagir ; une bulle montre la touche (clavier ou manette) et la destination.",
+    "Raid et coopération : les annonces du monde (phase ou chute d'un boss, embuscade, objectif, plaque, point de contrôle) ne s'affichent plus que sur l'écran qui les voit ou pour le joueur concerné ; le reste va au journal.",
+    "Un boss qui change de phase hors de votre écran ne donne plus ni bannière ni son.",
+    "Les dégâts d'une aura (aimant, cercle de feu, marée, ronces) ne font plus rougir l'écran ; l'éclair rouge d'un coup ne s'affiche que sur l'écran du joueur touché.",
+    "Vestiaires de l'Horloger et d'avant chaque antre d'Asterion : le nom de chaque pouvoir s'affiche au-dessus de sa tablette ; les joueurs simulés ne retiennent plus un joueur qui attend sur la plaque « Prêts ».",
+    "Raids : un joueur qui revient après une coupure ne fige plus la partie des autres et n'est plus rejoué en accéléré : il rattrape derrière sa barre puis reprend au direct.",
+    "Tests de raid avec invités : un invité absent garde sa place, son personnage l'attend là où il était et il y réapparaît à son retour.",
+    "Raids : les images d'une zone sont préparées en arrière-plan à son entrée ; plus de saccade quand un ennemi, un boss ou une nouvelle phase apparaît.",
+    "Raids : bien moins de mémoire utilisée ; le terrain n'est gardé qu'autour de la vue, et les images des zones quittées sont rendues à la mémoire.",
+    "Les sons de fin de phase d'un boss, du point de contrôle et du regroupement d'équipe se font de nouveau entendre.",
+    "Les NOTIFICATIONS et les longues listes défilent sans à-coup : les textes sont mesurés sans être dessinés.",
+    "CLASSEMENTS s'ouvre sans se figer : globe, décors et aperçus des niveaux se chargent en arrière-plan, et les aperçus sont gardés sur le disque.",
+    "Coopération : le niveau choisi est lu à l'avance dans le salon, la partie démarre plus vite.",
+    "ADMINISTRATION et les invitations aux tests de raid ne figent plus l'écran : les raids sont préparés en arrière-plan.",
+    "Les rapports de performance détaillent la mémoire : plus grosses textures, terrain, textes et sons."
+  ],
   "2.142.1": [
     "Invitations reçues en quelques secondes, même en pleine partie (tests de raid, salons coop, raids de clan) : un bandeau discret s'affiche sans cacher l'interface.",
     "Nouvelle ligne « Invitation reçue » dans la pause (solo, coop, raid) pour répondre sans attendre la fin de la partie.",
