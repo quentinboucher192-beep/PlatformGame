@@ -462,7 +462,7 @@ private:
     void loadAdmins() {
         g_.online.get("/api/v1/admin/players?limit=100&filter=admins", OnlineService::guard(life_, [this](const ApiResult& r) {
                           if (lostRole(r)) return;
-                          if (r.ok) admins_ = r.data.value("players", Json::array());
+                          if (r.ok) admins_ = jfield(r.data, "players", Json::array());
                       }),
                       false);
     }
@@ -477,7 +477,7 @@ private:
                           if (gen != logGen_) return;
                           if (lostRole(r)) return;
                           if (!r.ok) return say(r.message, true);
-                          Json list = r.data.value("entries", Json::array());
+                          Json list = jfield(r.data, "entries", Json::array());
                           if (!more) log_ = Json::array();
                           for (auto& e : list) log_.push_back(e);
                           logMore_ = jget<bool>(r.data, "has_more", false);

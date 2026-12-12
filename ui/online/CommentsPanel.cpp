@@ -101,7 +101,7 @@ void CommentsPanel::load(bool more) {
             }
             loadError_.clear();
             if (!more && r.data.contains("attempt")) subject_ = r.data["attempt"];
-            Json list = r.data.value("comments", Json::array());
+            Json list = jfield(r.data, "comments", Json::array());
             if (more)
                 for (auto& c : list) comments_.push_back(c);
             else
@@ -124,7 +124,7 @@ void CommentsPanel::loadReplies(const std::string& id) {
     g_.online.get(
         "/api/v1/community/comments/" + id + "/replies?limit=50", OnlineService::guard(life_, [this, id](const ApiResult& r) {
             if (!r.ok) return say(r.message, true);
-            replies_[id] = r.data.value("replies", Json::array());
+            replies_[id] = jfield(r.data, "replies", Json::array());
         }),
         false);
 }
@@ -185,8 +185,8 @@ void CommentsPanel::react(const std::string& id, const std::string& kind, const 
     auto cb = OnlineService::guard(life_, [this, id](const ApiResult& r) {
         if (!r.ok) return say(r.message, true);
         if (Json* c = find(id)) {
-            (*c)["reactions"] = r.data.value("reactions", Json::object());
-            (*c)["my_reaction"] = r.data.value("my_reaction", Json());
+            (*c)["reactions"] = jfield(r.data, "reactions", Json::object());
+            (*c)["my_reaction"] = jfield(r.data, "my_reaction", Json());
         }
     });
     if (remove) g_.online.send("DELETE", "/api/v1/community/comments/" + id + "/reaction", Json(), cb);

@@ -107,7 +107,7 @@ private:
                           }
                           runError_.clear();
                           run_data_ = r.data;
-                          const Json& rec = r.data.value("record", Json::object());
+                          const Json& rec = jfield(r.data, "record", Json::object());
                           if (std::string lid = jstr(rec, "level_id"); !lid.empty()) levelId_ = lid;
                       }));
     }

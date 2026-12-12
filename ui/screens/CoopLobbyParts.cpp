@@ -148,8 +148,8 @@ RoomLine invitationLine(const Json& v) {
 std::vector<std::string> waitingInvites(const Json& lobby) {
     std::vector<std::string> out;
     if (!lobby.is_object()) return out;
-    const Json seats = lobby.value("seats", Json::array());
-    for (const auto& j : lobby.value("invited", Json::array())) {
+    const Json seats = jfield(lobby, "seats", Json::array());
+    for (const auto& j : jfield(lobby, "invited", Json::array())) {
         if (!j.is_string() || !onlineId(j.get<std::string>())) continue;
         const std::string id = j.get<std::string>();
         bool seated = false;

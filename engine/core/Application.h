@@ -168,6 +168,9 @@ public:
     static std::string topTexturesText(const std::vector<ResourceManager::Budget::Item>& biggest, size_t room);
 private:
     uint64_t diagAtNs_ = 0, memoryNotedNs_ = 0;
+    /// 2.145.2: publishDiagnostics' calls; the system's measures (heap, memory, display) every kSystemDiagEvery of them.
+    uint64_t diagCalls_ = 0;
+    static constexpr uint64_t kSystemDiagEvery = 5;
     /// The release of unused textures (ResourceManager::releaseUnused): its clock (the app's time) and next pass.
     double resourceClock_ = 0.0, resourceReleaseAt_ = 0.0;
     uint64_t textureBytes_ = 0;  // what the textures weighed at the last publishDiagnostics()

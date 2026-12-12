@@ -306,7 +306,7 @@ private:
             false);
         if (listTab_ != 1)  // the counter of the "Invitations" tab
             g_.online.get("/api/v1/projects/invitations", OnlineService::guard(life_, [this](const ApiResult& r) {
-                              if (r.ok) invitationCount_ = static_cast<int>(r.data.value("invitations", Json::array()).size());
+                              if (r.ok) invitationCount_ = static_cast<int>(jfield(r.data, "invitations", Json::array()).size());
                           }),
                           false);
     }
@@ -329,7 +329,7 @@ private:
                               if (r.status == 404) selected_.clear();
                               return;
                           }
-                          detail_ = r.data.value("project", Json::object());
+                          detail_ = jfield(r.data, "project", Json::object());
                           for (int i = 0; i < 3; ++i)
                               if (jstr(detail_, "join_role") == kJoinRoles[i]) requestRole_ = i;
                           if (!manager() && detailTab_ >= 2 && detailTab_ <= 3) detailTab_ = 0;
@@ -381,7 +381,7 @@ private:
         g_.online.get("/api/v1/projects/" + id, OnlineService::guard(life_, [this, id](const ApiResult& r) {
                           polling_ = false;
                           if (id != selected_ || !r.ok) return;  // gone, or offline: what is shown stays
-                          Json fresh = r.data.value("project", Json::object());
+                          Json fresh = jfield(r.data, "project", Json::object());
                           bool changed = jstr(fresh, "stamp") != jstr(detail_, "stamp");
                           detail_ = std::move(fresh);
                           if (!member()) {  // removed from the project meanwhile
@@ -498,7 +498,7 @@ private:
                                return;
                            }
                            if (!r.ok) return say(r.message, true);
-                           const Json& saved = r.data.value("saved", Json::object());
+                           const Json& saved = jfield(r.data, "saved", Json::object());
                            links_.load();
                            links_.links[local]["revision"] = jget<int>(saved, "revision", 0);
                            links_.links[local]["local_hash"] = hash;
@@ -575,7 +575,7 @@ private:
             g_.online.send("POST", "/api/v1/projects/join", {{"key", key_}}, OnlineService::guard(life_, [this](const ApiResult& r) {
                                if (!r.ok) return say(r.message, true);
                                key_.clear();
-                               std::string id = jstr(r.data.value("project", Json::object()), "id");
+                               std::string id = jstr(jfield(r.data, "project", Json::object()), "id");
                                listTab_ = 0;
                                done(r, "Bienvenue dans le projet !");
                                open(id);
@@ -662,7 +662,7 @@ private:
         if (ui.button("acc" + id, {x, row.y + ui.s(68), bw, ui.s(38)}, "Accepter", a))
             g_.online.send("POST", "/api/v1/projects/invitations/" + id + "/accept", Json(), OnlineService::guard(life_, [this](const ApiResult& r) {
                                if (!r.ok) return say(r.message, true);
-                               std::string pid = jstr(r.data.value("project", Json::object()), "id");
+                               std::string pid = jstr(jfield(r.data, "project", Json::object()), "id");
                                listTab_ = 0;
                                done(r, "Bienvenue dans le projet !");
                                open(pid);
@@ -1103,7 +1103,7 @@ private:
         g_.online.get("/api/v1/players/search?q=" + urlEncode(name), OnlineService::guard(life_, [this, name](const ApiResult& r) {
                           if (!r.ok) return say(r.message, true);
                           std::string id;
-                          for (const auto& p : r.data.value("players", Json::array())) {
+                          for (const auto& p : jfield(r.data, "players", Json::array())) {
                               std::string u = jstr(p, "username");
                               if (u.size() == name.size() && std::equal(u.begin(), u.end(), name.begin(), [](char a, char b) {
                                       return std::tolower(static_cast<unsigned char>(a)) == std::tolower(static_cast<unsigned char>(b));
@@ -1475,7 +1475,7 @@ private:
                                working_ = false;
                                if (!r.ok) return say(r.message, true);
                                naming_ = false;
-                               say("Version « " + jstr(r.data.value("version", Json::object()), "name") + " » créée.", false);
+                               say("Version « " + jstr(jfield(r.data, "version", Json::object()), "name") + " » créée.", false);
                                loadTab();
                            }));
         } else if (ui.button("cancel", {box.right() - ui.s(210), box.bottom() - ui.s(70), ui.s(180), ui.s(46)}, "Annuler") || (ui.backPressed() && !ui.editingText())) {
@@ -1569,7 +1569,7 @@ private:
                            if (!r.ok) return say(r.message, true);
                            creating_ = false;
                            listTab_ = 0;
-                           std::string id = jstr(r.data.value("project", Json::object()), "id");
+                           std::string id = jstr(jfield(r.data, "project", Json::object()), "id");
                            done(r, "Projet créé : invitez des joueurs dans l'onglet Invitations.");
                            open(id);
                        }));
@@ -1616,7 +1616,7 @@ private:
             else if (what == "restore")
                 g_.online.send("POST", base + "/revisions/" + std::to_string(selectedRev_) + "/restore", Json::object(),
                                OnlineService::guard(life_, [this](const ApiResult& r) {
-                                   int n = jget<int>(r.data.value("saved", Json::object()), "revision", 0);
+                                   int n = jget<int>(jfield(r.data, "saved", Json::object()), "revision", 0);
                                    done(r, "Restauration enregistrée : révision " + std::to_string(n) + ".");
                                    if (r.ok) selectedRev_ = 0;
                                }));

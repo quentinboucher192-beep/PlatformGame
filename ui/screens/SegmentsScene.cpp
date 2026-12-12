@@ -75,7 +75,7 @@ private:
                 wrLoading_ = false;
                 return;
             }
-            wrCandidates_ = worldRecordCandidates(r.data.value("entries", Json::array()));
+            wrCandidates_ = worldRecordCandidates(jfield(r.data, "entries", Json::array()));
             tryWorldRecord(0);
         }));
     }

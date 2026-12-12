@@ -726,8 +726,8 @@ public:
     /// Its settings changed in the lobby (their revision): the test built again from them, the link carried (« prêt » again
     /// once built). `forced`: the relay's GO named other settings than this game's.
     void followLobby(bool forced) {
-        const Json t = lobbyView_.value("test", Json::object());
-        const Json me = lobbyView_.value("me", Json::object());
+        const Json t = jfield(lobbyView_, "test", Json::object());
+        const Json me = jfield(lobbyView_, "me", Json::object());
         if (me.is_object() && me.contains("group")) {
             join_.group = std::max(0, jget<int>(me, "group", join_.group));
             if (!relay_.started) relay_.shown = join_.group;
@@ -740,7 +740,7 @@ public:
         }
         RaidTestJoin j = join_;
         j.mode = jstr(t, "mode", j.mode);
-        j.config = t.value("config", j.config);
+        j.config = jfield(t, "config", j.config);
         j.fingerprint = jstr(t, "fingerprint", j.fingerprint);
         j.rev = rev;
         g_.app.replaceTop(rebuilt(j), 0.2f);
@@ -768,7 +768,7 @@ public:
         std::set<std::string> now;
         const Json lobby = link_->lobby();
         if (lobby.is_object())
-            for (const Json& w : lobby.value("waiting", Json::array())) {
+            for (const Json& w : jfield(lobby, "waiting", Json::array())) {
                 const std::string account = jstr(w, "account"), name = jstr(w, "name");
                 if (account.empty()) continue;
                 now.insert(account);
@@ -786,9 +786,9 @@ public:
         if (st == "cancelled") return "annulée";
         if (st != "accepted") return st;
         if (jget<bool>(inv, "waiting", false)) return "attend le prochain lancement";
-        const Json playing = inv.value("playing", Json());
+        const Json playing = jfield(inv, "playing", Json());
         if (playing.is_object()) return jget<bool>(playing, "connected", false) ? "en jeu" : "hors ligne";
-        const Json lobby = inv.value("lobby", Json());
+        const Json lobby = jfield(inv, "lobby", Json());
         if (lobby.is_object() && jget<bool>(lobby, "connected", false)) return jget<bool>(lobby, "ready", false) ? "prêt" : "en chargement";
         return "hors ligne";
     }
@@ -803,7 +803,7 @@ public:
     /// state; read only.
     void drawRoster(const Rect& area) {
         UIContext& ui = g_.ui;
-        const Json list = lobbyView_.value("invitations", Json::array());
+        const Json list = jfield(lobbyView_, "invitations", Json::array());
         if (!list.is_array() || list.empty()) {
             const auto lines = wrap(ui, lobbyView_.is_object() ? "Personne d'autre n'est invité pour l'instant." : "Chargement de la liste…", FontFace::Body, 15,
                                     area.w, 2);
@@ -828,7 +828,7 @@ public:
             const Rect name{row.x + pad, row.y, std::max(0.0f, (group.empty() ? pill.x : gr.x) - ui.s(8) - row.x - pad), rowH};
             {
                 i18n::Verbatim words;  // the player's own name
-                fit(ui, jstr(inv.value("player", Json::object()), "username"), {name.x, name.center().y}, 15, name.w, kText, FontFace::Bold, Align::Left, true);
+                fit(ui, jstr(jfield(inv, "player", Json::object()), "username"), {name.x, name.center().y}, 15, name.w, kText, FontFace::Bold, Align::Left, true);
             }
             if (!group.empty()) fit(ui, group, {gr.x, gr.center().y}, 14, gr.w, kDim);
             const bool good = state == "prêt" || state == "en jeu";
@@ -851,12 +851,12 @@ public:
         float y = box.y + ui.s(22);
         fit(ui, "SALLE D'ATTENTE DU TEST", {x, y + ui.s(18)}, 26, w, kGold, FontFace::Title);
         y += ui.s(46);
-        const Json t = lobbyView_.value("test", Json::object());
+        const Json t = jfield(lobbyView_, "test", Json::object());
         const bool horloger = jstr(t, "raid") == "horloger" || (branch_ && branch_->horloger()) || relay_.config.raid == "horloger";
         const std::string kind = std::string(horloger ? "L'Horloger" : "Asterion") + " · " + (relay_.config.fullRaid ? "raid complet simulé" : "une zone");
         fit(ui, kind, {x, y + ui.s(11)}, 18, w, kText, FontFace::Bold);
         y += ui.s(28);
-        const Json admin = t.value("admin", Json::object());
+        const Json admin = jfield(t, "admin", Json::object());
         const std::string adminName = jstr(admin, "username", relay_.adminName);
         const std::string who = adminName.empty() ? std::string("Administrateur du test")
                                                   : "Administrateur : " + adminName + (jget<bool>(admin, "connected", false) ? " · connecté" : " · pas encore dans le test");
@@ -914,7 +914,7 @@ public:
         cs.fontSize = ui.fitFont(close, FontFace::Bold, 18, cw - ui.s(20), 0.55f);
         const bool closeNow = ui.button("close", cr, close, cs);
         float y = cr.bottom() + ui.s(12);
-        const std::string adminName = jstr(lobbyView_.value("test", Json::object()).value("admin", Json::object()), "username", relay_.adminName);
+        const std::string adminName = jstr(jfield(jfield(lobbyView_, "test", Json::object()), "admin", Json::object()), "username", relay_.adminName);
         if (!adminName.empty()) fit(ui, "Administrateur : " + adminName, {x, y + ui.s(10)}, 15, w, kDim);
         y += ui.s(30);
         drawRoster({x, y, w, std::max(0.0f, box.bottom() - pad - y)});
@@ -960,7 +960,7 @@ public:
         g_.online.send("POST", "/api/v1/admin/raid-tests",
                        {{"mode", relay_.config.mode()}, {"config", relay_.config.toJson()}, {"fingerprint", relay_.fingerprint}},
                        OnlineService::guard(life_, [this](const ApiResult& r) {
-                           const std::string id = r.ok ? jstr(r.data.value("test", Json::object()), "id") : std::string();
+                           const std::string id = r.ok ? jstr(jfield(r.data, "test", Json::object()), "id") : std::string();
                            if (id.empty()) {
                                fail_ = "Le test avec joueurs invités n'a pas pu être ouvert sur le serveur : " +
                                        (r.ok ? std::string("réponse illisible.") : r.message);
@@ -1398,7 +1398,7 @@ public:
     std::string seatPlayer(int k) const {
         if (k == 0 && !relay_.adminName.empty()) return relay_.adminName;
         if (link_ && link_->lobby().is_object())
-            for (const auto& x : link_->lobby().value("seats", Json::array()))
+            for (const auto& x : jfield(link_->lobby(), "seats", Json::array()))
                 if (jget<int>(x, "seat", -1) == k && !jstr(x, "name").empty()) return jstr(x, "name");
         return k == 0 ? std::string("Administrateur") : std::string("Joueur invité");
     }
@@ -1618,7 +1618,7 @@ public:
         if (inst.empty() || entry_.eventId.empty()) return;
         g_.online.send("GET", "/api/v1/raids/instances/" + inst + "/watch", Json(), OnlineService::guard(life_, [this](const ApiResult& r) {
                            if (!r.ok) return;
-                           const Json o = r.data.value("outcome", Json());
+                           const Json o = jfield(r.data, "outcome", Json());
                            const std::string id = o.is_object() ? jstr(o, "id") : std::string();
                            if (id == "victoire" || id == "defaite_temps" || id == "defaite_groupes") raidOver(id);
                        }));
@@ -2044,13 +2044,13 @@ public:
         g_.online.get("/api/v1/raids/events/" + entry_.eventId + "/branches/" + entry_.branch, OnlineService::guard(life_, [this](const ApiResult& r) {
                           if (!r.ok) return;
                           std::map<int, std::string> out;
-                          if (const Json zones = r.data.value("zones", Json::array()); zones.is_array())
+                          if (const Json zones = jfield(r.data, "zones", Json::array()); zones.is_array())
                               for (const Json& z : zones)
                                   if (const std::string by = jstr(z, "retake_by"); !by.empty() && !jget<bool>(z, "finished", false))
                                       out[jget<int>(z, "id", 0)] = by;
                           // 2.75.1: a zone to take back now finished: a reinforcement group took it back (told once);
                           // 2.75.5: a notification, as a zone newly to take back (not those known at the first reading).
-                          if (const Json zones = r.data.value("zones", Json::array()); zones.is_array())
+                          if (const Json zones = jfield(r.data, "zones", Json::array()); zones.is_array())
                               for (const Json& z : zones) {
                                   const int id = jget<int>(z, "id", 0);
                                   if (retake_.count(id) && jget<bool>(z, "finished", false))
@@ -2075,7 +2075,7 @@ public:
                               if (!r.ok) eventAsked_ = false;  // asked again with the branch's map
                               return;
                           }
-                          const raids::Event e = raids::parseEvent(r.data.value("event", Json()));
+                          const raids::Event e = raids::parseEvent(jfield(r.data, "event", Json()));
                           if (e.endsAt <= 0) return;
                           const int64_t left = e.endsAt - raidui::nowUtc(r.fromCache ? 0 : raidui::skewOf(r.data));
                           raidEnd_ = raidSeconds() + static_cast<float>(left);
@@ -2124,7 +2124,7 @@ public:
         // 2.72: a test's simulated players (the seats beyond them are free).
         if (session_) return seat < session_->players() ? raid::TestSession::botName(seat) : "Place libre";
         if (link_ && link_->lobby().is_object())
-            for (const auto& s : link_->lobby().value("seats", Json::array()))
+            for (const auto& s : jfield(link_->lobby(), "seats", Json::array()))
                 if (jget<int>(s, "seat", -1) == seat && !jstr(s, "name").empty()) return jstr(s, "name");
         return "Joueur " + std::to_string(seat + 1);
     }
@@ -3339,7 +3339,7 @@ public:
         g_.online.send("GET", "/api/v1/raids/instances/" + ownInstance_ + "/watch", Json(), OnlineService::guard(life_, [this](const ApiResult& r) {
                            if (!r.ok) return;
                            std::vector<raidspec::Target> list;
-                           for (const auto& t : r.data.value("targets", Json::array())) {
+                           for (const auto& t : jfield(r.data, "targets", Json::array())) {
                                raidspec::Target x;
                                x.instance = jstr(t, "instance_id");
                                x.name = jstr(t, "name");
@@ -3373,19 +3373,19 @@ public:
     /// calls for help still open (told in the banner).
     void serverGroup(const Json& d) {
         callsLine_.clear();
-        if (const Json calls = d.value("calls", Json::array()); calls.is_array() && !calls.empty()) {
+        if (const Json calls = jfield(d, "calls", Json::array()); calls.is_array() && !calls.empty()) {
             const Json& c = calls.front();
             callsLine_ = "Appel à l'aide : Groupe " + std::to_string(jget<int>(c, "group", 0)) + " éliminé dans " + jstr(c, "zone_name") + " (" +
                          jstr(c, "branch_name") + ") · le premier groupe qui finit son boss reprend sa place telle quelle";
         }
-        const Json o = d.value("outcome", Json());
+        const Json o = jfield(d, "outcome", Json());
         const std::string outcome = o.is_object() ? jstr(o, "id") : std::string();
         if (outcome == "defaite_groupes" || outcome == "defaite_temps" || outcome == "victoire") {
             raidOver(outcome);  // §43
             return;
         }
         if (!finished_ || leaving_) return;
-        const Json g = d.value("group", Json());
+        const Json g = jfield(d, "group", Json());
         const std::string cur = g.is_object() ? jstr(g, "instance_id") : std::string();
         if (g.is_object() && jstr(g, "state") == "en_jeu" && !cur.empty() && cur != ownInstance_) {
             const int relieves = jget<int>(g, "relieves_group", 0);
@@ -3751,7 +3751,7 @@ public:
             lobby = true;
             int n = 0;
             if (link_->lobby().is_object())
-                for (const auto& s : link_->lobby().value("seats", Json::array())) n += jget<bool>(s, "connected", false) ? 1 : 0;
+                for (const auto& s : jfield(link_->lobby(), "seats", Json::array())) n += jget<bool>(s, "connected", false) ? 1 : 0;
             line = "Instance de " + group + " : " + std::to_string(n) + " / 8 joueurs connectés";
             sub = "Lancez le raid quand votre groupe est là : ceux qui arrivent ensuite rejoignent la partie en cours.";
         }

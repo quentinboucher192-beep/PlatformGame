@@ -67,7 +67,7 @@ void AdminCampaign::load() {
                       busy_ = false;
                       if (lostRole_(r)) return;
                       if (!r.ok) return say_(r.message, true);
-                      planets_ = r.data.value("planets", Json::array());
+                      planets_ = jfield(r.data, "planets", Json::array());
                       loaded_ = true;
                   }),
                   false);

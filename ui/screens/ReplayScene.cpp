@@ -315,8 +315,8 @@ public:
         netFraction_ = 0.02f;
         g_.online.get("/api/v1/records/" + recordId_, OnlineService::guard(life_, [this](const ApiResult& r) {
             if (!r.ok) return fail("Record introuvable : " + r.message);
-            const Json& rec = r.data.value("record", Json::object());
-            const Json& pl = r.data.value("player", Json::object());
+            const Json& rec = jfield(r.data, "record", Json::object());
+            const Json& pl = jfield(r.data, "player", Json::object());
             playerName_ = jstr(pl, "username");
             timeMs_ = jget<int64_t>(rec, "time_ms", 0);
             RunCategory c;
@@ -332,7 +332,7 @@ public:
             // 2.75.3: an administrator reads a record hidden from the others (a profile masked, an account
             // not active, a record or replay still pending or refused): marked all along, and a record that
             // is not verified never counts as one.
-            if (const Json& av = r.data.value("admin_view", Json()); av.is_object()) {
+            if (const Json& av = jfield(r.data, "admin_view", Json()); av.is_object()) {
                 adminNote_ = adminview::recordNote(av);
                 recordStatus_ = jstr(av, "status", jstr(rec, "verification_status"));
                 a_.meta.validated = adminview::countsAsVerified(recordStatus_);

@@ -278,7 +278,7 @@ private:
                               if (!alive.lock()) return;
                               --onlineBusy_;
                               if (!r.ok) return note(r.message);
-                              for (const Json& e : r.data.value("entries", Json::array())) {
+                              for (const Json& e : jfield(r.data, "entries", Json::array())) {
                                   if (!jget<bool>(e, "has_replay", false) || jget<bool>(e, "is_me", false)) continue;
                                   addRemote(e, jget<int>(e, "rank", 0) == 1 ? "world" : "record", true);
                               }
@@ -291,7 +291,7 @@ private:
                                   if (!alive.lock()) return;
                                   --onlineBusy_;
                                   if (!r.ok) return;
-                                  for (const Json& e : r.data.value("entries", Json::array()))
+                                  for (const Json& e : jfield(r.data, "entries", Json::array()))
                                       if (jget<bool>(e, "has_replay", false) && !jget<bool>(e, "is_me", false)) addRemote(e, "friend", true);
                                   applyPreselect();
                               });
@@ -304,7 +304,7 @@ private:
                               --onlineBusy_;
                               if (!r.ok) return note(r.message);
                               const std::set<std::string>& friends = g_.online.friendIds();
-                              for (const Json& e : r.data.value("entries", Json::array())) {
+                              for (const Json& e : jfield(r.data, "entries", Json::array())) {
                                   if (jget<bool>(e, "me", false)) continue;
                                   std::string pid = jstr(e.value("player", Json::object()), "id");
                                   if (jget<int>(e, "rank", 0) == 1) addRemote(e, "world", false);

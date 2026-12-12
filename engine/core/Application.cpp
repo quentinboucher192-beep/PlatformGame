@@ -338,6 +338,8 @@ void Application::run() {
         resourceClock_ += dt;
         Texture::setUseClock(static_cast<uint32_t>(resourceClock_));  // 2.143: when each image is drawn (Texture::usedAt)
         if (resourceClock_ >= resourceReleaseAt_) {
+            // 2.145.2: named in the reports (it ran outside the loop's phases: « Boucle : hors des phases »).
+            PERF_SCOPE("Ressources : libération des inutilisées");
             resourceReleaseAt_ = resourceClock_ + 1.0;
             // 2.143.1: kept longer while the computer has memory to spare (a texture released is read again when it is
             // next asked for: the « Ressources libérées » every few seconds of a PC with room), sooner when it has none.
@@ -357,6 +359,7 @@ void Application::run() {
         }
         if (const uint64_t t = SDL_GetTicksNS(); t - diagAtNs_ >= 1'000'000'000ull) {
             diagAtNs_ = t;
+            PERF_SCOPE("Mesure de la mémoire");  // 2.145.2: named in the reports, like the release above
             publishDiagnostics();
         }
         ++frame_;
@@ -424,7 +427,11 @@ void Application::publishDiagnostics() {
     diag::setContext("decoded_mb", static_cast<int64_t>((b.decodedBytes + b.boxesBytes) >> 20));
     diag::setContext("decoding", std::to_string(b.queued) + "+" + std::to_string(b.decoding) + "+" + std::to_string(b.sending) + " pin=" +
                                      std::to_string(b.pinned) + " fonts=" + std::to_string(text_.openFonts()));
-    const sysinfo::Heap h = sysinfo::heap();
+    // 2.145.2: what asks the system (the heap's summary, the process's memory, the display) every kSystemDiagEvery
+    // calls only (about 5 s): measured each second, it cost a slow PC a frame of 25 to 90 ms each time (reports of
+    // the 12/12, « Boucle : hors des phases » every second in coop and in raid). The first call measures everything.
+    const bool system = diagCalls_++ % kSystemDiagEvery == 0;
+    const sysinfo::Heap h = system ? sysinfo::heap() : sysinfo::Heap{};
     if (h.valid) diag::setContext("heap_mb", std::to_string(h.used >> 20) + " / " + std::to_string(h.committed >> 20));
     {
         // A holder gone (its screen left): its keys leave the context too, never a stale weight.
@@ -444,7 +451,7 @@ void Application::publishDiagnostics() {
     }
     // 2.143.1: what the screen is (a 4K panel at 200 %: the desktop's pixels, its scale, the window's pixels — what each
     // frame fills), the « window= » of the settings being what is drawn.
-    if (window_ && !config_.headless) {
+    if (system && window_ && !config_.headless) {
         const SDL_DisplayID d = SDL_GetDisplayForWindow(window_);
         const SDL_DisplayMode* mode = d ? SDL_GetDesktopDisplayMode(d) : nullptr;
         int pw = 0, ph = 0;
@@ -457,7 +464,7 @@ void Application::publishDiagnostics() {
     diag::setContext("settings", "fps_limit=" + std::to_string(fpsLimit_) + " fullscreen=" + (fullscreen_ ? "1" : "0") +
                                      " window=" + std::to_string(renderer_.width()) + "x" + std::to_string(renderer_.height()) +
                                      " lang=" + (i18n::language() == Language::English ? "en" : "fr"));
-    const sysinfo::Memory m = sysinfo::memory();
+    const sysinfo::Memory m = system ? sysinfo::memory() : sysinfo::Memory{};
     if (m.valid) {
         diag::setContext("mem_working_mb", static_cast<int64_t>(m.workingSet >> 20));
         diag::setContext("mem_commit_mb", static_cast<int64_t>(m.commit >> 20));

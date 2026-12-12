@@ -189,7 +189,7 @@ private:
                 loaded_ = true;
                 if (!r.ok) return say(r.message, true);
                 fromCache_ = r.fromCache;
-                Json list = r.data.value("levels", Json::array());
+                Json list = jfield(r.data, "levels", Json::array());
                 if (more)
                     for (auto& l : list) levels_.push_back(l);
                 else
@@ -211,7 +211,7 @@ private:
                 loaded_ = true;
                 if (!r.ok) return say(r.message, true);
                 fromCache_ = r.fromCache;
-                Json list = r.data.value("favorites", Json::array());
+                Json list = jfield(r.data, "favorites", Json::array());
                 if (more)
                     for (auto& l : list) levels_.push_back(l);
                 else
@@ -235,7 +235,7 @@ private:
                 busy_ = false;
                 loaded_ = true;
                 if (!r.ok) return say(r.message, true);
-                Json list = r.data.value("creators", Json::array());
+                Json list = jfield(r.data, "creators", Json::array());
                 if (more)
                     for (auto& l : list) levels_.push_back(l);
                 else

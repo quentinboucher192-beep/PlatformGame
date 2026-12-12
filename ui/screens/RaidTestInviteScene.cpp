@@ -75,7 +75,7 @@ public:
                           loaded_ = true;
                           if (!r.ok || r.fromCache) return;
                           skew_ = skewOf(r.data);
-                          list_ = r.data.value("invitations", Json::array());
+                          list_ = jfield(r.data, "invitations", Json::array());
                           g_.online.noteTestInvitations(list_);
                       }),
                       false);
@@ -160,7 +160,7 @@ public:
         const std::string timeT = raidtest::stateText(inv, now, &open);
         const float tw = std::min(cw * 0.4f, textW(ui, timeT, 14, FontFace::Bold) + ui.s(4));
         fit(ui, timeT, {card.right() - ui.s(16) - tw, card.y + ui.s(26)}, 14, tw, open ? kGold : kRed, FontFace::Bold);
-        const std::string admin = jstr(inv.value("admin", Json::object()), "username");
+        const std::string admin = jstr(jfield(inv, "admin", Json::object()), "username");
         fit(ui, admin.empty() ? std::string("Un administrateur") : admin, {cx, card.y + ui.s(26)}, 19, cw - tw - ui.s(16), kText, FontFace::Bold, Align::Left,
             !admin.empty());
         const auto what = wrap(ui, raidtest::describe(inv), FontFace::Body, 15, cw, 2);
@@ -185,7 +185,7 @@ public:
                                   " joueurs";
         const float tw = std::min(cw * 0.4f, textW(ui, count, 14, FontFace::Bold) + ui.s(4));
         fit(ui, count, {card.right() - ui.s(16) - tw, card.y + ui.s(26)}, 14, tw, kViolet, FontFace::Bold);
-        const std::string host = jstr(room.value("host", Json::object()), "username");
+        const std::string host = jstr(jfield(room, "host", Json::object()), "username");
         fit(ui, host.empty() ? std::string("Un ami") : host, {cx, card.y + ui.s(26)}, 19, cw - tw - ui.s(16), kText, FontFace::Bold, Align::Left,
             !host.empty());
         const std::string title = jstr(room, "title");
@@ -201,7 +201,7 @@ public:
     void clanCard(const Rect& card, const Json& n, bool focus) {
         UIContext& ui = g_.ui;
         const float cx = card.x + ui.s(16), cw = card.w - ui.s(32);
-        const Json d = n.value("data", Json::object());
+        const Json d = jfield(n, "data", Json::object());
         fit(ui, jstr(d, "event") == "call" ? "Raid de clan · inscription" : "Raid de clan · invitation", {cx, card.y + ui.s(26)}, 19, cw, kGold, FontFace::Bold);
         const auto text = wrap(ui, jstr(n, "text"), FontFace::Body, 15, cw, 3);
         drawLines(ui, text, {cx, card.y + ui.s(48)}, 15, ui.s(21), kDim);

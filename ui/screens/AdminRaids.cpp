@@ -343,7 +343,7 @@ void AdminRaids::load() {
                       if (gen != gen_) return;
                       if (lostRole_(r)) return;
                       if (!r.ok) return say_(r.message, true);
-                      events_ = r.data.value("events", Json::array());
+                      events_ = jfield(r.data, "events", Json::array());
                       if (!r.fromCache) skew_ = skewOf(r.data);
                       loaded_ = true;
                       // §52: an event deleted since (by another administrator) leaves the form.
@@ -582,7 +582,7 @@ void AdminRaids::action(const std::string& path, const Json& body, const std::st
                        }
                        confirm_ = false;
                        std::string text = done;
-                       if (const Json map = r.data.value("map", Json()); map.is_object())
+                       if (const Json map = jfield(r.data, "map", Json()); map.is_object())
                            text = jget<bool>(map, "ok", false)
                                       ? "Carte validée : " + std::to_string(jget<int>(map, "zones", 0)) + " zones, " + std::to_string(jget<int>(map, "bosses", 0)) +
                                             " antres de gigaboss, " + std::to_string(jget<int>(map, "fights", 0)) + " combat(s) prêt(s) (inscrit au Journal)."

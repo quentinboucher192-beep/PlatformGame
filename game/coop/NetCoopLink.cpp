@@ -459,7 +459,7 @@ std::string NetCoopLink::waitingFor() const {
 int NetCoopLink::pingMs(int seat) const {
     if (seat == seat_) return rttMs_;
     if (lobby_.is_object())
-        for (const auto& s : lobby_.value("seats", Json::array()))
+        for (const auto& s : jfield(lobby_, "seats", Json::array()))
             if (jget<int>(s, "seat", -1) == seat) return jget<int>(s, "ping", -1);
     return -1;
 }

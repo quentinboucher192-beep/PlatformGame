@@ -294,13 +294,13 @@ private:
             board_.error.clear();
             board_.fromCache = r.fromCache;
             board_.age = r.cacheAgeSeconds;
-            board_.board = r.data.value("board", Json());
-            Json entries = r.data.value("entries", Json::array());
+            board_.board = jfield(r.data, "board", Json());
+            Json entries = jfield(r.data, "entries", Json::array());
             if (more)
                 for (auto& e : entries) board_.entries.push_back(e);
             else
                 board_.entries = entries;
-            board_.me = r.data.value("me", Json());
+            board_.me = jfield(r.data, "me", Json());
             if (!levelOfBoard.empty() && !board_.entries.empty()) verifiedLevels_.insert(levelOfBoard);
             board_.total = jget<int>(r.meta, "total", static_cast<int>(board_.entries.size()));
             board_.nextOffset = r.meta.contains("next_offset") && r.meta["next_offset"].is_number() ? r.meta["next_offset"].get<int>() : -1;
@@ -345,7 +345,7 @@ private:
             std::string keepRecord = selected_ >= 0 && selected_ < static_cast<int>(markers_.size()) ? markers_[static_cast<size_t>(selected_)].recordId : "";
             markers_.clear();
             selected_ = -1;
-            for (const auto& m : r.data.value("records", Json::array()))
+            for (const auto& m : jfield(r.data, "records", Json::array()))
                 if (auto mk = GlobeMarker::fromJson(m)) markers_.push_back(*mk);
             for (size_t i = 0; i < markers_.size(); ++i)
                 if (!keepRecord.empty() && markers_[i].recordId == keepRecord) selected_ = static_cast<int>(i);

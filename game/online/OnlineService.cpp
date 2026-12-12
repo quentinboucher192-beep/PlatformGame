@@ -999,7 +999,7 @@ void OnlineService::syncStep() {
                 OnlineSubmission* sub = at->submission(cat);
                 if (r.ok && r.data.contains("record")) {
                     syncSentSomething_ = true;
-                    applyRecordJson(*at, r.data["record"], r.data.value("ranking", Json()));
+                    applyRecordJson(*at, r.data["record"], jfield(r.data, "ranking", Json()));
                     saveAttempts();
                     return syncStep();
                 }

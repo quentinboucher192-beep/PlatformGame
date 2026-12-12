@@ -38664,7 +38664,6 @@
     "game/online/RaidRecap.cpp",
     "game/online/Raids.cpp",
     "game/raid/RaidBranch.cpp",
-    "ui/online/ContribBoard.cpp",
     "ui/screens/AdminRaids.cpp",
     "ui/screens/RaidBranchScene.cpp",
     "ui/screens/RaidGameScene.cpp",
@@ -43138,7 +43137,6 @@
     "game/content/BossStories.cpp",
     "game/raid/RaidCatalog.cpp",
     "ui/screens/AdminReports.cpp",
-    "ui/screens/AdminScene.cpp",
     "ui/screens/ReplayScene.cpp",
     "ui/studio/Studio.cpp",
     "ui/studio/StudioImport.cpp"
@@ -61101,6 +61099,12 @@
    ]
   },
   {
+   "fr": "Mesure de la mémoire",
+   "where": [
+    "engine/core/Application.cpp"
+   ]
+  },
+  {
    "fr": "Mesure {0}",
    "where": [
     "ui/screens/TrainingMarksPanel.cpp",
@@ -61470,7 +61474,6 @@
    "where": [
     "game/GameServices.cpp",
     "game/raid/Horloger.cpp",
-    "game/raid/RaidCatalog.cpp",
     "game/raid/RaidSheets.cpp",
     "game/tas/TasAdvice.cpp",
     "ui/screens/DomeArt.cpp",
@@ -69585,9 +69588,7 @@
   {
    "fr": "parts",
    "where": [
-    "game/online/AsterionBody.cpp",
     "game/online/RaidRecap.cpp",
-    "game/raid/RaidCatalog.cpp",
     "game/raid/RaidTestRelay.cpp",
     "main.cpp",
     "ui/screens/AdminBackups.cpp"
@@ -74338,9 +74339,7 @@
    "where": [
     "game/online/Raids.cpp",
     "game/tas/TasCurve.cpp",
-    "game/tas/TasTraining.cpp",
     "ui/screens/AdminClans.cpp",
-    "ui/screens/AdminTas.cpp",
     "ui/screens/ClanScene.cpp",
     "ui/screens/OnlineRankingScene.cpp",
     "ui/screens/PlayerProfileScene.cpp"
@@ -80202,7 +80201,6 @@
   {
    "fr": "record",
    "where": [
-    "game/online/Raids.cpp",
     "game/progression/NewsCenter.cpp",
     "ui/screens/AdminTas.cpp",
     "ui/screens/GhostSetupScene.cpp",
@@ -82146,10 +82144,7 @@
    "fr": "replay",
    "where": [
     "game/ghost/GhostStore.cpp",
-    "game/ghost/PersonalBests.cpp",
-    "game/online/DailyChallenges.cpp",
     "game/tas/TasFile.cpp",
-    "ui/screens/AdminScene.cpp",
     "ui/screens/AdminTas.cpp",
     "ui/screens/CommunityPublishScene.cpp",
     "ui/screens/ReplayScene.cpp"
@@ -82817,6 +82812,12 @@
    "fr": "Ressource introuvable.",
    "where": [
     "server/src/http.ts"
+   ]
+  },
+  {
+   "fr": "Ressources : libération des inutilisées",
+   "where": [
+    "engine/core/Application.cpp"
    ]
   },
   {
@@ -84304,7 +84305,6 @@
     "game/ghost/Ghost.cpp",
     "game/ghost/KeptReplays.cpp",
     "game/ghost/PersonalBests.cpp",
-    "game/online/DailyChallenges.cpp",
     "game/player/PlayerActions.cpp",
     "game/raid/BibliothecaireRoutine.cpp",
     "game/tas/TasMemoryFile.cpp",
@@ -84357,12 +84357,10 @@
    "fr": "runs",
    "where": [
     "game/GameServices.cpp",
-    "game/ghost/PersonalBests.cpp",
     "game/online/DailyChallenges.cpp",
     "game/online/Spectate.cpp",
     "game/records/PlayStats.cpp",
     "game/records/PlayStatsViews.cpp",
-    "game/tas/TasOnline.cpp",
     "ui/screens/OnlineComputer.cpp",
     "ui/screens/StatisticsLevels.cpp"
    ]
@@ -89943,8 +89941,7 @@
   {
    "fr": "simulation",
    "where": [
-    "game/online/LevelFingerprint.cpp",
-    "game/raid/RaidCatalog.cpp"
+    "game/online/LevelFingerprint.cpp"
    ]
   },
   {

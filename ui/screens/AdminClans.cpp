@@ -64,7 +64,7 @@ void AdminClans::load(bool more) {
                       if (lostRole_(r)) return;
                       if (!r.ok) return say_(r.message, true);
                       if (!more) clans_ = Json::array();
-                      for (const auto& c : r.data.value("clans", Json::array())) clans_.push_back(c);
+                      for (const auto& c : jfield(r.data, "clans", Json::array())) clans_.push_back(c);
                       total_ = jget<int>(r.data, "total", 0);
                       more_ = jget<bool>(r.data, "has_more", false);
                       loaded_ = true;

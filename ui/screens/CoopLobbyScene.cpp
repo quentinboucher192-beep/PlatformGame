@@ -247,7 +247,7 @@ public:
     /// 2.145: what the relay says of this game's seat (« Prêt »), never what this game asked last.
     bool readyInRoom() const {
         if (!link_ || !link_->lobby().is_object()) return false;
-        for (const auto& s : link_->lobby().value("seats", Json::array()))
+        for (const auto& s : jfield(link_->lobby(), "seats", Json::array()))
             if (jget<int>(s, "seat", -1) == link_->seat()) return jget<bool>(s, "ready", false);
         return false;
     }
@@ -255,7 +255,7 @@ public:
     /// 2.145: the name of the room's host (the relay's word; "" before it said it).
     std::string roomHostName() const {
         if (!link_ || !link_->lobby().is_object()) return {};
-        for (const auto& s : link_->lobby().value("seats", Json::array()))
+        for (const auto& s : jfield(link_->lobby(), "seats", Json::array()))
             if (jget<int>(s, "seat", -1) == 0) return jstr(s, "name").substr(0, 24);
         return {};
     }
@@ -564,7 +564,7 @@ public:
                 netError_ = r.message.empty() ? "Création du salon impossible." : r.message;
                 return;
             }
-            roomId_ = jstr(r.data.value("room", Json::object()), "id");
+            roomId_ = jstr(jfield(r.data, "room", Json::object()), "id");
             connectRoom(roomId_, 255);
         }));
     }
@@ -648,7 +648,7 @@ public:
     std::vector<std::string> roomInvited() const {
         std::vector<std::string> out;
         if (!link_ || !link_->lobby().is_object()) return out;
-        for (const auto& j : link_->lobby().value("invited", Json::array()))
+        for (const auto& j : jfield(link_->lobby(), "invited", Json::array()))
             if (j.is_string() && onlineId(j.get<std::string>())) out.push_back(j.get<std::string>());
         return out;
     }
@@ -696,7 +696,7 @@ public:
                 invTimer_ = 5.0f;
                 g_.online.get("/api/v1/coop/invitations", OnlineService::guard(life_, [this](const ApiResult& r) {
                     if (!r.ok) return;
-                    invitations_ = r.data.value("invitations", Json::array());
+                    invitations_ = jfield(r.data, "invitations", Json::array());
                     // 2.121: an administrator's invitations to a test of a raid come with them.
                     if (const auto it = r.data.find("raid_tests"); it != r.data.end() && it->is_array()) {
                         raidTests_ = *it;
@@ -710,14 +710,14 @@ public:
             if (pubTimer_ <= 0.0f) {
                 pubTimer_ = 5.0f;
                 g_.online.get("/api/v1/coop/rooms/public", OnlineService::guard(life_, [this](const ApiResult& r) {
-                    if (r.ok) publicRooms_ = r.data.value("rooms", Json::array());
+                    if (r.ok) publicRooms_ = jfield(r.data, "rooms", Json::array());
                 }), false);
             }
         }
         if (mode_ == 2 && link_ && friends_.is_null() && g_.online.loggedIn()) {
             friends_ = Json::array();
             g_.online.get("/api/v1/friends", OnlineService::guard(life_, [this](const ApiResult& r) {
-                if (r.ok) friends_ = r.data.value("friends", Json::array());
+                if (r.ok) friends_ = jfield(r.data, "friends", Json::array());
             }));
         }
         // A level installed for a room: the content is read again once no search reads it.
@@ -1844,7 +1844,7 @@ public:
             ui.label(ui.elide(t, FontFace::Body, 15, box.w * 0.5f), {box.right(), box.y}, 15, ui.theme().accent, Align::Right, FontFace::Body);
         }
         const bool host = link_->seat() == 0;
-        const Json seats = lobby.value("seats", Json::array());
+        const Json seats = jfield(lobby, "seats", Json::array());
         int ready = 0;
         for (const auto& s : seats)
             if (jget<bool>(s, "ready", false)) ++ready;

@@ -82,7 +82,7 @@ void AdminEnemies::load() {
                       busy_ = false;
                       if (lostRole_(r)) return;
                       if (!r.ok) return say_(r.message, true);
-                      enemies_ = r.data.value("enemies", Json::array());
+                      enemies_ = jfield(r.data, "enemies", Json::array());
                       loaded_ = true;
                   }),
                   false);

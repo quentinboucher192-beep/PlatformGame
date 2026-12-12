@@ -313,8 +313,9 @@ rapports sur un PC à carte graphique intégrée et peu de mémoire) :
 * **CLASSEMENTS** : les deux images de la Terre sont décodées par une tâche de fond (le globe montre une sphère unie le
   temps de quelques images), comme les décors des planètes derrière lui et au menu principal. L'aperçu d'un niveau
   (`LevelThumbnails`, `ui/screens/Thumbnail.h`) est lu par une tâche de fond, dessiné au plus un par image, puis
-  gardé dans `<dossier utilisateur>/cache/thumbnails` (nommé d'après le contenu du niveau et la version du jeu) : la fois
-  suivante, il est seulement relu. Le badge **EXTRÊME** vient du catalogue du contenu (`LevelEntry::extreme`), sans
+  gardé dans `<dossier utilisateur>/cache/thumbnails` (nommé d'après le contenu du niveau et la version de l'image, `kPictureKind`,
+  jamais d'après celle du jeu : une mise à jour ne fait pas redessiner tous les aperçus) : la fois suivante, il est
+  seulement relu. Le badge **EXTRÊME** vient du catalogue du contenu (`LevelEntry::extreme`), sans
   relire tout le niveau.
 * **Coopération** : le salon lit à l'avance, par une tâche de fond, le niveau choisi (`game/levels/LevelPreload.h`) ;
   la partie le reprend s'il est toujours le contenu de son fichier (même fichier, même taille, même date

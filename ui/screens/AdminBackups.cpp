@@ -96,8 +96,8 @@ void AdminBackups::load() {
                       if (lostRole_(r)) return;
                       if (!r.ok) return say_(r.message, true);
                       loaded_ = true;
-                      list_ = r.data.value("backups", Json::array());
-                      openImports_ = r.data.value("imports", Json::array());
+                      list_ = jfield(r.data, "backups", Json::array());
+                      openImports_ = jfield(r.data, "imports", Json::array());
                       maintenance_ = r.data.contains("maintenance") ? r.data["maintenance"] : Json();
                   }),
                   false);

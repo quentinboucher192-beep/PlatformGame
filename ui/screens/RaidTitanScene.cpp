@@ -420,7 +420,7 @@ public:
                                statusError_ = true;
                                return;
                            }
-                           const Json i = r.data.value("instance", Json::object());
+                           const Json i = jfield(r.data, "instance", Json::object());
                            RaidEntry e;
                            e.eventId = eventId_;
                            e.branch = "coeur";
@@ -487,7 +487,7 @@ public:
                                statusError_ = true;
                                return;
                            }
-                           const Json i = r.data.value("instance", Json::object());
+                           const Json i = jfield(r.data, "instance", Json::object());
                            RaidEntry e;
                            e.eventId = eventId_;
                            e.branch = "bras_droit";

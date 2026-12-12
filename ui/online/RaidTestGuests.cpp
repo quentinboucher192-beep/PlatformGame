@@ -130,7 +130,7 @@ void RaidTestGuests::openTest() {
     g_.online.send("POST", "/api/v1/admin/raid-tests", {{"mode", mode}, {"config", config}, {"fingerprint", raid::testFingerprint()}},
                    OnlineService::guard(life_, [this, mode, config](const ApiResult& r) {
                        opening_ = false;
-                       const Json t = r.ok ? r.data.value("test", Json::object()) : Json::object();
+                       const Json t = r.ok ? jfield(r.data, "test", Json::object()) : Json::object();
                        const std::string id = jstr(t, "id");
                        if (id.empty()) {
                            for (Guest& x : guests_)
@@ -166,7 +166,7 @@ void RaidTestGuests::sendConfig() {
                        }
                        sentMode_ = mode;
                        sentConfig_ = config;
-                       rev_ = jget<int>(r.data.value("test", Json::object()), "config_rev", rev_);
+                       rev_ = jget<int>(jfield(r.data, "test", Json::object()), "config_rev", rev_);
                        merge(r.data);
                        if (mode != mode_ || config != config_) configIn_ = kConfigDelay;
                    }));
@@ -370,7 +370,7 @@ void RaidTestGuests::send(Guest& x) {
                        }
                        it->status = "pending";
                        it->seen = false;  // sent again: not read yet
-                       const Json inv = r.data.value("invitation", Json::object());
+                       const Json inv = jfield(r.data, "invitation", Json::object());
                        it->expires = raids::parseUtc(jstr(inv, "expires_at")).value_or(nowUtc(skew_) + 180);
                        say(started_ ? "Invitation envoyée à " + it->name + " : réponse attendue sous 3 minutes."
                                     : "Invitation envoyée à " + it->name + " : elle vaut jusqu'au lancement du test.",
@@ -450,7 +450,7 @@ void RaidTestGuests::patch(size_t index, bool group) {
                            load();  // what the server keeps
                            return;
                        }
-                       const Json inv = r.data.value("invitation", Json::object());
+                       const Json inv = jfield(r.data, "invitation", Json::object());
                        it->group = std::clamp(jget<int>(inv, "group", it->group), 0, static_cast<int>(groups_.size()) - 1);
                        it->invincible = jget<bool>(inv, "invincible", it->invincible);
                        say(group ? it->name + " : " + groups_[static_cast<size_t>(it->group)] + "."
@@ -490,7 +490,7 @@ void RaidTestGuests::search() {
                       total_ = jget<int>(r.data, "total", 0);
                       hasMore_ = jget<bool>(r.data, "has_more", false);
                       const std::string me = g_.online.playerId();
-                      for (const Json& p : r.data.value("players", Json::array())) {
+                      for (const Json& p : jfield(r.data, "players", Json::array())) {
                           Candidate c{jstr(p, "id"), jstr(p, "username"), jstr(p, "role") == "admin"};
                           if (c.id.empty() || c.id == me) continue;
                           const bool chosen = std::any_of(guests_.begin(), guests_.end(), [&](const Guest& x) {

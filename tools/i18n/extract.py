@@ -149,7 +149,7 @@ SKIP_CALLS = {
     "get", "post", "send", "del", "patch", "put",  # HTTP paths of OnlineService
     "pushId", "id", "focused", "setFocus", "setScroll", "editText",
     "newBadge", "isNew", "isNewFeature", "featureSeen",  # « NOUVEAU »: widget ids and novelty ids
-    "contains", "find", "rfind", "count", "erase", "starts_with", "ends_with", "jstr", "jget", "propStr", "propNum",
+    "contains", "find", "rfind", "count", "erase", "starts_with", "ends_with", "jstr", "jget", "jfield", "propStr", "propNum",
     "propBool", "param", "setHeader", "icon", "fromUtf8", "path",
 }
 # First argument only is a widget id / key (the second is shown).
@@ -521,7 +521,7 @@ def extract_cpp(path, words, out):
         name, arg, paren = enclosing_call(toks, a)
         base = name.split("::")[-1] if name else None
         if name and (name.startswith("Log::") or base in SKIP_CALLS and not (base in ID_FIRST_ARG and arg >= 1)):
-            if not (base in ("jstr", "jget", "value") and arg >= 2):  # jstr(j, "key", "défaut affiché")
+            if not (base in ("jstr", "jget", "jfield", "value") and arg >= 2):  # jstr(j, "key", "défaut affiché")
                 continue
         if base in ID_FIRST_ARG and arg == 0:
             continue

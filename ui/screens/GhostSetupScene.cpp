@@ -449,7 +449,7 @@ private:
                               if (!alive.lock()) return;
                               --onlineBusy_;
                               if (!r.ok) return note(r.message);
-                              for (const Json& e : r.data.value("entries", Json::array())) {
+                              for (const Json& e : jfield(r.data, "entries", Json::array())) {
                                   // 2.91: my own verified run joins my Sum of Best (« En ligne »).
                                   if (jget<bool>(e, "has_replay", false) && jget<bool>(e, "is_me", false))
                                       myOnline_.push_back({e, "/api/v1/records/" + jstr(e, "record_id") + "/replay"});
@@ -464,7 +464,7 @@ private:
                                   if (!alive.lock()) return;
                                   --onlineBusy_;
                                   if (!r.ok) return;
-                                  for (const Json& e : r.data.value("entries", Json::array()))
+                                  for (const Json& e : jfield(r.data, "entries", Json::array()))
                                       if (jget<bool>(e, "has_replay", false) && !jget<bool>(e, "is_me", false)) addRemote(e, "friend", true);
                               });
             }
@@ -476,7 +476,7 @@ private:
                               --onlineBusy_;
                               if (!r.ok) return note(r.message);
                               const std::set<std::string>& friends = g_.online.friendIds();
-                              for (const Json& e : r.data.value("entries", Json::array())) {
+                              for (const Json& e : jfield(r.data, "entries", Json::array())) {
                                   if (jget<bool>(e, "me", false)) {
                                       if (jget<bool>(e, "has_replay", false))  // 2.91: my verified run (« En ligne »)
                                           myOnline_.push_back({e, "/api/v1/community/records/" + jstr(e, "record_id") + "/replay"});

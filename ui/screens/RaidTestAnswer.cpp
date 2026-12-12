@@ -16,7 +16,7 @@ std::string testTitle(const Json& inv) { return raids::horlogerTest(inv) ? "Test
 std::string describe(const Json& inv) {
     const std::string mode = jstr(inv, "mode");
     const bool horloger = raids::horlogerTest(inv);
-    const auto c = raid::RelayedTestConfig::fromJson(mode, inv.value("config", Json::object()));
+    const auto c = raid::RelayedTestConfig::fromJson(mode, jfield(inv, "config", Json::object()));
     if (!c)
         return horloger ? "Un test de L'Horloger (réglages illisibles pour cette version du jeu : mettez-la à jour)."
                         : "Un test d'Asterion (réglages illisibles pour cette version du jeu : mettez-la à jour).";
@@ -67,14 +67,14 @@ void answer(GameServices& g, const std::shared_ptr<int>& life, const Json& inv, 
     g.online.send("POST", "/api/v1/raid-tests/" + id + "/accept", {{"fingerprint", raid::testFingerprint()}},
                   OnlineService::guard(life, [done](const ApiResult& r) {
                       if (!r.ok) return done(r.message.empty() ? std::string("Réponse impossible.") : r.message, std::nullopt);
-                      const Json t = r.data.value("test", Json::object());
+                      const Json t = jfield(r.data, "test", Json::object());
                       RaidTestJoin j;
                       j.testId = jstr(t, "id");
                       j.mode = jstr(t, "mode");
                       j.fingerprint = jstr(t, "fingerprint");
-                      j.config = t.value("config", Json::object());
-                      j.adminName = jstr(t.value("admin", Json::object()), "username");
-                      j.group = jget<int>(r.data.value("invitation", Json::object()), "group", 0);
+                      j.config = jfield(t, "config", Json::object());
+                      j.adminName = jstr(jfield(t, "admin", Json::object()), "username");
+                      j.group = jget<int>(jfield(r.data, "invitation", Json::object()), "group", 0);
                       j.rev = jget<int>(t, "config_rev", 0);  // 2.144
                       j.started = jget<bool>(t, "started", true);
                       done(std::string(), std::move(j));

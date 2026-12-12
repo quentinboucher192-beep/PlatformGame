@@ -169,7 +169,7 @@ private:
     void loadPrefs() {
         if (!g_.online.loggedIn()) return;
         g_.online.get("/api/v1/raids/prefs", OnlineService::guard(life_, [this](const ApiResult& r) {
-                          if (r.ok) prefs_ = r.data.value("prefs", Json());
+                          if (r.ok) prefs_ = jfield(r.data, "prefs", Json());
                       }));
     }
 

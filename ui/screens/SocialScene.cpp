@@ -205,7 +205,7 @@ private:
                 if (!r.fromCache) say(r.message, true);
                 return;
             }
-            convs_ = r.data.value("conversations", Json::array());
+            convs_ = jfield(r.data, "conversations", Json::array());
             convCache_ = r.fromCache;
             // The conversation on screen is being read: no counter on it.
             for (auto& c : convs_)
@@ -258,7 +258,7 @@ private:
     void loadBlocks() {
         if (!g_.online.loggedIn()) return;
         g_.online.get("/api/v1/social/blocks", OnlineService::guard(life_, [this](const ApiResult& r) {
-            if (r.ok) blocks_ = r.data.value("blocked", Json::array());
+            if (r.ok) blocks_ = jfield(r.data, "blocked", Json::array());
         }));
     }
 
@@ -320,7 +320,7 @@ private:
                     renameText_ = jstr(current_, "name");
                     modal_ = Modal::Members;
                 }
-                mergeMessages(r.data.value("messages", Json::array()), older, jget<bool>(r.data, "has_more", false));
+                mergeMessages(jfield(r.data, "messages", Json::array()), older, jget<bool>(r.data, "has_more", false));
             }),
             false);
     }
@@ -1013,7 +1013,7 @@ private:
             globeCache_ = r.fromCache;
             globeAge_ = r.cacheAgeSeconds;
             globeCountries_.clear();
-            for (const auto& c : r.data.value("countries", Json::array()))
+            for (const auto& c : jfield(r.data, "countries", Json::array()))
                 if (auto cc = GlobeCountryCount::fromJson(c)) globeCountries_.push_back(*cc);
             std::stable_sort(globeCountries_.begin(), globeCountries_.end(),
                              [](const GlobeCountryCount& a, const GlobeCountryCount& b) { return a.players > b.players; });

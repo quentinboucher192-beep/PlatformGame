@@ -154,7 +154,7 @@ void LiveSession::join() {
 void LiveSession::onJoin(const ApiResult& r) {
     joinBusy_ = false;
     if (!r.ok) return failed(r);
-    Json doc = r.data.value("doc", Json::object());
+    Json doc = jfield(r.data, "doc", Json::object());
     // My edits not confirmed yet (made offline) stay visible: they are sent again.
     for (auto& q : queue_) {
         LiveOps::apply(doc, q.op);
@@ -359,7 +359,7 @@ void LiveSession::flush() {
                          }
                          return failed(r);
                      }
-                     for (const auto& res : r.data.value("results", Json::array())) {
+                     for (const auto& res : jfield(r.data, "results", Json::array())) {
                          std::string id = jstr(res, "id");
                          auto it = std::find_if(queue_.begin(), queue_.end(), [&](const Queued& q) { return q.id == id; });
                          if (it == queue_.end()) continue;  // already confirmed by a heartbeat

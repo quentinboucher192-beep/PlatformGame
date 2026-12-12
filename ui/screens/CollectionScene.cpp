@@ -145,7 +145,7 @@ public:
         if (g_.collection.badgesChosen || !g_.online.usable() || !g_.online.loggedIn() || g_.online.playerId().empty()) return;
         g_.online.get("/api/v1/players/" + g_.online.playerId(), OnlineService::guard(life_, [this](const ApiResult& r) {
                           if (!r.ok || g_.collection.badgesChosen) return;
-                          const Json list = r.data.value("badges", Json());
+                          const Json list = jfield(r.data, "badges", Json());
                           if (!list.is_array() || list.empty()) return;
                           std::vector<std::string> ids;
                           for (const auto& b : list)

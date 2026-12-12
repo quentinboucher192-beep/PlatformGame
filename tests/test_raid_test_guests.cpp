@@ -197,3 +197,18 @@ TEST_CASE("raid test guests (2.80): the invited players' window measured — 128
     }
     app.shutdown();
 }
+
+TEST_CASE("raid test lobby (2.145.2): the waiting room read before the server's first answer, or from an answer cut short: never a crash") {
+    // The crash of the 12/12 (an invited player accepting): « Salle d'attente du test » drawn on its first frame read
+    // the lobby's answer still empty (null) with Json::value, which throws on a null. Every read of what the server or
+    // the relay sends goes through jfield (engine/core/Json.h): a null, an array or a missing key give the default.
+    for (const Json& lobby : {Json(), Json::array(), Json::object(), Json{{"test", nullptr}}, Json{{"test", Json::array()}}}) {
+        const Json t = jfield(lobby, "test", Json::object());
+        CHECK(jstr(jfield(t, "admin", Json::object()), "username", "x") == "x");
+        CHECK(jstr(jfield(jfield(lobby, "test", Json::object()), "admin", Json::object()), "username").empty());
+        int n = 0;
+        for (const Json& inv : jfield(lobby, "invitations", Json::array())) n += jfield(inv, "playing", Json()).is_object() ? 1 : 0;
+        CHECK(n == 0);
+        CHECK(!jfield(t, "config", Json::object()).contains("mode"));
+    }
+}

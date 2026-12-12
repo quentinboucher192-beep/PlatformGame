@@ -83,7 +83,7 @@ void ClanRaids::load() {
                       if (!r.fromCache) skew_ = skewOf(r.data);
                       unread_ = jget<int>(r.data, "unread", 0);
                       asterionfilm::noteOverview(g_, r.data);  // 2.81: an official « Asterion est tombé » unlocks the victory film
-                      if (!r.fromCache && g_.online.loggedIn()) rememberClaimed(r.data.value("rewards_claimed", Json::array()));
+                      if (!r.fromCache && g_.online.loggedIn()) rememberClaimed(jfield(r.data, "rewards_claimed", Json::array()));
                   }));
 }
 
@@ -113,7 +113,7 @@ void ClanRaids::claimRewards() {
                             : n == 1 ? "Récompense récupérée : elle est dans votre profil et le vestiaire."
                                      : "Ces récompenses étaient déjà récupérées.",
                             false);
-                       rememberClaimed(r.data.value("claimed_rewards", Json::array()));
+                       rememberClaimed(jfield(r.data, "claimed_rewards", Json::array()));
                        g_.challenges.refreshMine();  // the titles won (GET /players/me/rewards) follow
                        load();
                    }));
@@ -128,7 +128,7 @@ void ClanRaids::loadNotes() {
     const int gen = ++notesGen_;
     g_.online.get("/api/v1/notifications?filter=raids&limit=30", OnlineService::guard(life_, [this, gen](const ApiResult& r) {
                       if (gen != notesGen_ || !r.ok) return;
-                      notes_ = r.data.value("notifications", Json::array());
+                      notes_ = jfield(r.data, "notifications", Json::array());
                       // §52: an event deleted before its start says when it was to start, at this computer's time.
                       for (Json& n : notes_)
                           if (n.is_object()) n["text"] = raids::notificationText(n);
@@ -206,7 +206,7 @@ void ClanRaids::putPrefs(const Json& body) {
                            load();
                            return;
                        }
-                       data_["prefs"] = r.data.value("prefs", Json());
+                       data_["prefs"] = jfield(r.data, "prefs", Json());
                    }));
 }
 

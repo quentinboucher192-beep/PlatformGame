@@ -92,7 +92,9 @@ TexturePtr textureFromPng(GameServices& g, const std::vector<uint8_t>& png) {
 
 namespace {
 
-/// The picture's version: a change of what renderLevelThumbnailSurface draws (its size, its options) changes it.
+/// The picture's version: a change of what renderLevelThumbnailSurface draws (its size, its options, the look of the tiles
+/// it shows) changes it. 2.145.2: the only version in the picture's name (the game's own was there too: every update drew
+/// every preview again, 26 to 94 ms each on the main thread of a slow PC, in the coop lobby's list).
 constexpr const char* kPictureKind = "thumbnail-480x270-1";
 
 /// A worker: the level's file read; its picture decoded from the cache folder when it is there, else the level parsed.
@@ -155,7 +157,7 @@ std::string LevelThumbnails::fileName(const std::string& levelId, const std::vec
         for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull;
     };
     mix(levelBytes.data(), levelBytes.size());
-    const std::string version = std::string("|") + COSMIC_VERSION_STRING + "|" + kPictureKind;
+    const std::string version = std::string("|") + kPictureKind;
     mix(version.data(), version.size());
     char hex[17];
     std::snprintf(hex, sizeof hex, "%016llx", static_cast<unsigned long long>(h));

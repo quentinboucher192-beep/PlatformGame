@@ -108,7 +108,7 @@ public:
         // 2.80: an administrator's invitations to a test of a raid, read now (the strip at the top answers them).
         if (g_.online.loggedIn())
             g_.online.get("/api/v1/raid-tests/invitations", OnlineService::guard(life_, [this](const ApiResult& r) {
-                              if (r.ok && !r.fromCache) g_.online.noteTestInvitations(r.data.value("invitations", Json::array()));
+                              if (r.ok && !r.fromCache) g_.online.noteTestInvitations(jfield(r.data, "invitations", Json::array()));
                           }),
                           false);
         if (tab_ == 1) loadOnline(false);
@@ -278,7 +278,7 @@ private:
                 busy_ = false;
                 loaded_ = true;
                 if (!r.ok) return say(r.message, true);
-                Json list = r.data.value("notifications", Json::array());
+                Json list = jfield(r.data, "notifications", Json::array());
                 // §52: an event deleted before its start says when it was to start, at this computer's time.
                 for (Json& n : list)
                     if (n.is_object()) n["text"] = raids::notificationText(n);
@@ -295,7 +295,7 @@ private:
     void loadSettings() {
         g_.online.get("/api/v1/notifications/settings", OnlineService::guard(life_, [this](const ApiResult& r) {
                           if (!r.ok) return say(r.message, true);
-                          settings_ = r.data.value("settings", Json::object());
+                          settings_ = jfield(r.data, "settings", Json::object());
                       }),
                       false);
     }
@@ -602,7 +602,7 @@ private:
                 settings_[k.kind] = on;
                 g_.online.send("PUT", "/api/v1/notifications/settings", {{k.kind, on}}, OnlineService::guard(life_, [this](const ApiResult& r) {
                                    if (!r.ok) return say(r.message, true);
-                                   settings_ = r.data.value("settings", settings_);
+                                   settings_ = jfield(r.data, "settings", settings_);
                                    say("Réglage enregistré.", false);
                                }));
             }

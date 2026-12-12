@@ -115,7 +115,7 @@ private:
                               return;
                           }
                           w_ = raids::parseWorld(r.data);
-                          rememberClaimed(r.data.value("rewards_claimed", Json::array()));
+                          rememberClaimed(jfield(r.data, "rewards_claimed", Json::array()));
                           loaded_ = true;
                           error_.clear();
                       }),
@@ -147,7 +147,7 @@ private:
                            note_ = n > 0 ? (n > 1 ? std::to_string(n) + " récompenses récupérées : elles sont dans votre profil et le vestiaire."
                                                   : "Récompense récupérée : elle est dans votre profil et le vestiaire.")
                                          : "Déjà récupérées.";
-                           rememberClaimed(r.data.value("claimed_rewards", Json::array()));
+                           rememberClaimed(jfield(r.data, "claimed_rewards", Json::array()));
                            g_.challenges.refreshMine();  // the items won (GET /players/me/rewards) follow
                            load();
                        }));
