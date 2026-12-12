@@ -4710,19 +4710,31 @@
    ]
   },
   {
-   "fr": "Appel à l'aide : Groupe {0} éliminé dans {1} ({2}) · le premier groupe qui finit sa branche le remplace",
+   "fr": "Appel à l'aide : Groupe {0} éliminé dans {1} ({2}) · le premier groupe qui finit son boss reprend sa place telle quelle",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
-   "fr": "APPEL À L'AIDE · {0}, éliminé dans ? ({1}) : {2}, qui a fini sa branche, quitte le mode spectateur et le remplace dans cette zone",
+   "fr": "APPEL À L'AIDE · {0}, éliminé dans ? ({1}) : {2}, qui a fini sa branche, quitte le mode spectateur et reprend sa place : tout y reste comme il l'a laissé",
    "where": [
     "game/raid/RaidSimulation.cpp"
    ]
   },
   {
-   "fr": "APPEL À L'AIDE · {0}, éliminé dans {1} ({2}) : {3}, qui a fini sa branche, quitte le mode spectateur et le remplace dans cette zone",
+   "fr": "APPEL À L'AIDE · {0}, éliminé dans ? ({1}) : {2}, qui a fini son monde, quitte le mode spectateur et reprend sa place : tout y reste comme il l'a laissé",
+   "where": [
+    "game/raid/RaidSimulation.cpp"
+   ]
+  },
+  {
+   "fr": "APPEL À L'AIDE · {0}, éliminé dans {1} ({2}) : {3}, qui a fini sa branche, quitte le mode spectateur et reprend sa place : tout y reste comme il l'a laissé",
+   "where": [
+    "game/raid/RaidSimulation.cpp"
+   ]
+  },
+  {
+   "fr": "APPEL À L'AIDE · {0}, éliminé dans {1} ({2}) : {3}, qui a fini son monde, quitte le mode spectateur et reprend sa place : tout y reste comme il l'a laissé",
    "where": [
     "game/raid/RaidSimulation.cpp"
    ]
@@ -9688,6 +9700,12 @@
    "fr": "Avant la première étoile, il y avait une faim. Elle s'est forgé un corps de mondes brisés et s'est donné un nom : Asterion, le Dévoreur de mondes.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "avant la relève : ces pas sont ceux du groupe éliminé",
+   "where": [
+    "server/src/raidZones.ts"
    ]
   },
   {
@@ -31966,18 +31984,6 @@
    ]
   },
   {
-   "fr": "EN ROUTE · {0} a fini {1}, son gardien à terre : il rejoint {2} pour aider les groupes qui y jouent",
-   "where": [
-    "game/raid/RaidSimulation.cpp"
-   ]
-  },
-  {
-   "fr": "EN ROUTE · {0} a fini {1}, son gardien à terre : il rejoint {2}, où plus aucun groupe ne joue",
-   "where": [
-    "game/raid/RaidSimulation.cpp"
-   ]
-  },
-  {
    "fr": "En réponse à {0} : « {1} »",
    "where": [
     "editors/level_editor/LevelEditorChat.cpp"
@@ -40518,13 +40524,7 @@
    ]
   },
   {
-   "fr": "GROUPE ÉLIMINÉ · {0} dans {1} : ses joueurs regardent, la zone est à reprendre",
-   "where": [
-    "game/raid/RaidSimulation.cpp"
-   ]
-  },
-  {
-   "fr": "GROUPE ÉLIMINÉ · {0} dans {1} : ses joueurs regardent, les autres groupes finiront sans lui",
+   "fr": "GROUPE ÉLIMINÉ · {0} dans {1} : ses joueurs regardent jusqu'à la fin du raid, sa place attend une relève",
    "where": [
     "game/raid/RaidSimulation.cpp"
    ]
@@ -42670,7 +42670,7 @@
    ]
   },
   {
-   "fr": "Il remplace le Groupe {0}, éliminé : {1}, zone {2}.",
+   "fr": "Il remplace le Groupe {0}, éliminé : {1}. Tout y reste comme il l'a laissé ; vous arrivez à son dernier point de passage.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -57258,6 +57258,12 @@
    ]
   },
   {
+   "fr": "Les six gardiens sont tombés : votre groupe y monte, dans sa propre instance.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Les six gigaboss de l'Horloger sont dessinés : le Jardinier, le Colosse de givre, le Forgeron-fourneau, le Pèlerin, le Bibliothécaire et la Sentinelle. Les films « Le Balancier » et « Encore un tour » montrent maintenant leurs vraies silhouettes.",
    "where": [
     "data/news/changelog.json"
@@ -61809,6 +61815,18 @@
   },
   {
    "fr": "monde fini : il part en aider un autre dans quelques secondes",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "MONDE TERMINÉ — mode spectateur",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "MONDE TERMINÉ — vous devenez spectateurs",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -80890,6 +80908,12 @@
    ]
   },
   {
+   "fr": "RELÈVE · Un groupe qui a fini son boss reprend la place du groupe éliminé : tout reste comme il l'a laissé",
+   "where": [
+    "game/raid/RaidRun.cpp"
+   ]
+  },
+  {
    "fr": "Rembobinage",
    "where": [
     "data/raids/essais/forgeron/zone_1.json",
@@ -90796,6 +90820,12 @@
    ]
   },
   {
+   "fr": "SPECTATEURS · {0} a fini le monde {1} ({2} à terre) : ses joueurs regardent les autres groupes jusqu'à la chute des six gardiens, un appel à l'aide ou la fin du raid",
+   "where": [
+    "game/raid/RaidSimulation.cpp"
+   ]
+  },
+  {
    "fr": "Spectre",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -97035,7 +97065,7 @@
    ]
   },
   {
-   "fr": "Tout le groupe est à terre : la zone attend un groupe de renfort. Vous devenez spectateurs.",
+   "fr": "Tout le groupe est à terre : vous regardez jusqu'à la fin du raid. Un groupe qui a fini son boss reprendra votre place, tout tel que vous l'avez laissé.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -105025,6 +105055,12 @@
    ]
   },
   {
+   "fr": "VOTRE GROUPE A FINI SON MONDE",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "Votre groupe a été éliminé : vous ne pouvez plus que regarder les autres groupes.",
    "where": [
     "server/src/raidMap.ts"
@@ -105052,12 +105088,6 @@
    "fr": "Votre groupe attend dans sa branche (son Gigaboss est tombé) : il n'en part que pour remplacer un groupe éliminé.",
    "where": [
     "ui/screens/RaidTitanScene.cpp"
-   ]
-  },
-  {
-   "fr": "VOTRE GROUPE CHANGE DE MONDE",
-   "where": [
-    "ui/screens/RaidGameScene.cpp"
    ]
   },
   {
@@ -105098,6 +105128,12 @@
   },
   {
    "fr": "Votre groupe regarde les autres groupes jusqu'à la chute des sept Gigaboss, un appel à l'aide ou la fin du raid.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Votre groupe regarde les autres groupes jusqu'à la chute des six gardiens, un appel à l'aide ou la fin du raid.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -111356,6 +111392,12 @@
    ]
   },
   {
+   "fr": "{0} regarde les groupes encore en jeu jusqu'à la chute des six gardiens, un appel à l'aide ou la fin du raid.",
+   "where": [
+    "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} rejoint {1}, dans sa propre instance.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -111368,7 +111410,7 @@
    ]
   },
   {
-   "fr": "{0} remplace le Groupe {1}, éliminé : {2}.",
+   "fr": "{0} remplace le Groupe {1}, éliminé : {2}. Tout y reste comme il l'a laissé ; vous arrivez à son dernier point de passage.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
    ]

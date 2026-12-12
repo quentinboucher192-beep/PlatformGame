@@ -394,6 +394,9 @@ struct RaidEntry {
     /// Raid « L'Horloger », the final route: the worlds in the order they were repaired (the server's, its join answer's
     /// `instance.order`: their index in the order of the hours), l'Innommé's phases on every computer of the instance.
     std::vector<int> order;
+    /// Titan 23 / Horloger 6 (docs/RAIDS.md « Le groupe de relève reprend tout tel quel »): a relief instance replays the wiped
+    /// instance's steps first (`prelude` of them, the server's): its run is that group's, wiped, until the relief's first step.
+    uint32_t prelude = 0;
 };
 /// 2.75: the instance a join answered (POST …/join, …/retake): its fields, as RaidEntry keeps them.
 inline void readRaidEntry(RaidEntry& e, const Json& data) {
@@ -405,6 +408,7 @@ inline void readRaidEntry(RaidEntry& e, const Json& data) {
     e.startZone = jget<int>(i, "start_zone", 0);
     e.spectator = jget<bool>(data, "spectator", false);
     e.finished = jget<bool>(data, "finished", false);  // §42
+    e.prelude = static_cast<uint32_t>(std::max(0, jget<int>(i, "prelude", 0)));  // titan 23
     e.order.clear();
     for (const auto& k : i.value("order", Json::array()))
         if (k.is_number_integer() && k.get<int>() >= 0 && k.get<int>() < 6) e.order.push_back(k.get<int>());

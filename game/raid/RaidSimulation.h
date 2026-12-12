@@ -10,8 +10,10 @@
 //   place the administrator may take);
 // * §41 (the clan's rules): a group whose branch's gigaboss fell STAYS there, « en attente »; it never goes to
 //   help a group that is only slow or weakened. A waiting group leaves its branch only to REPLACE a group wiped
-//   elsewhere: it takes the zone back where that group fell (the zone of most of its players), with the branch's
-//   validated state (as the server's retake, raidWipe.ts: start_zone). Nobody waiting: the zone stays to take.
+//   elsewhere (titan 23, docs/RAIDS.md « Le groupe de relève reprend tout tel quel »): it takes over that group's very
+//   instance (its TestSession, RaidRun::relieve): every zone exactly as the wiped group left it (objectives, the boss's
+//   health and phase, checkpoints, monsters dead or alive, mechanisms), its players arriving at the last checkpoint.
+//   Nobody waiting: the place waits. A wiped group never plays again (its players spectate to the end of the raid).
 //   A pair of objectives (each branch's zone 4, the Torse's plates) is done by the group itself, split in two
 //   (RaidRun: both halves within 3 s);
 // * the end: the heart's fall is the victory; the raid lasts `minutes` (60, the standard raid): at its end with the
@@ -20,8 +22,9 @@
 // * the branch's state: what each group did, accepted at once for every group of the branch (as the
 //   server after the consensus), and the titan's links (an objective of one branch acting on another)
 //   computed from it like server/src/raidMap.ts statesOf;
-// * a group wiped (every player down at once): its players spectate, the zone is « à reprendre » until a
-//   waiting group replaces it (no new players ever come from nowhere);
+// * a group wiped (every player down at once): its players spectate for the rest of the raid, its place is « à
+//   reprendre » until a waiting group relieves it (no new players ever come from nowhere; wiped groups served in the
+//   order of their wipes, the group that finished first answering first);
 // * §42: a group whose gigaboss fell before the seven SPECTATES kSpectateAfter later: its instance no longer steps (nothing
 //   more is played there) and its players watch the groups still playing, until the seventh falls (the heart), a call for
 //   help (a group wiped: the finished group that has waited the longest replaces it there) or the raid's defeat. The
@@ -38,9 +41,10 @@
 // raid::CatalogEntry::Simulation): its parts with a gigaboss in parallel (the six worlds), then its final branch (the final
 // route, la Montée, and l'Innommé). Its groups are of 8 complete (the last the rest), spread over the worlds in the order of
 // the hours; a world is shared (what a group does there counts for every group in it, its guardian's health is ONE for every
-// instance that fights it: each instance's largest part kept, the others' given to each, as « world_boss »); a group whose
-// world's guardian fell goes, kSpectateAfter later, to the world not done yet that has the fewest groups (the worlds are
-// chosen in the Dôme: never a group idle while a world waits); the six guardians fallen, every group still playing climbs
+// instance that fights it: each instance's largest part kept, the others' given to each, as « world_boss »); Horloger 6: the
+// same rules between the groups as Asterion's — a group whose world's guardian fell spectates (kSpectateAfter later), a
+// wiped group never comes back, a finished group relieves a wiped one in its very instance (even while other groups still
+// play in that world), nobody finished: the place waits; the six guardians fallen, every group still playing climbs
 // the final route, each in its own instance, l'Innommé's phases in the order the worlds were repaired, its health shared;
 // its fall is the victory, 120 min the raid's length (the catalogue's format).
 //
@@ -121,9 +125,11 @@ public:
         int id = 0;               // 1-based, in the order they were formed
         std::string name;         // « Groupe 3 »
         int branch = 0;           // index in branches() (the heart: heartIndex())
-        std::unique_ptr<TestSession> session;
+        /// Its instance. Titan 23 / Horloger 6: a relief SHARES the wiped group's (the same instance taken over: its
+        /// spectators still see it, the relief plays it on).
+        std::shared_ptr<TestSession> session;
         bool wiped = false;       // its players spectate
-        /// §40: « en attente »: its branch's gigaboss fell; it stays there until a group is wiped (it replaces
+        /// §40: « en attente »: its branch's gigaboss fell; it stays there until a group is wiped (it relieves
         /// it) or the heart opens.
         bool waiting = false;
         uint32_t waitingSince = 0;  // the raid's step it began to wait at
@@ -131,6 +137,7 @@ public:
         /// they watch the groups still playing until the heart opens, a call for help or the raid's defeat.
         bool spectating = false;
         int relieves = 0;         // §40: the id of the wiped group it replaced (0: none)
+        int relievedBy = 0;       // titan 23: the id of the group that took over its instance (0: none)
         int seats = 1;            // §41: its places (2 to 8: the administrator's free place and the simulated players)
         int moves = 0;            // branches it went to after the first
         int heartBase = -1;       // tests started at a later phase: its part of the heart's health at that start (no damage)
@@ -263,6 +270,9 @@ private:
     Group& form(int branch, int zone, const std::string& name, uint32_t extraMask, int seats);
     void aggregate();
     void moveGroup(Group& g, int branch, int zone);
+    /// Titan 23 / Horloger 6: `g` (a finished group) takes over the instance of `wiped` exactly as it was left.
+    void relieveGroup(Group& g, Group& wiped);
+    int indexOf(const Group& g) const;
     /// §41: the waiting groups sent where the rules allow: to replace a wiped group, nothing else.
     void dispatch();
     Group* longestWaiting();
@@ -278,8 +288,6 @@ private:
     int sharedOthers(const Group& g) const;
     /// Raid 2: its groups formed (`moves`: groups of 8 over its `parts` worlds) and the raid's first lines.
     bool beginMoving(int parts);
-    /// Raid 2 (`moves`): the groups whose part fell go to the part not done yet with the fewest groups.
-    void dispatchMoves();
     /// Raid 2: the order of l'Innommé's phases (the worlds repaired, then the others in their order).
     std::vector<int> worldOrder() const;
 

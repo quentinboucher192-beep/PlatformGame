@@ -31,6 +31,7 @@
 import { requireAuth } from "./auth";
 import { ApiError, Errors, json, nowIso, readJsonObject, type Ctx } from "./http";
 import { enter, doneOf, maskOfIds, putIn, INSTANCE_SIZE, type Catalog } from "./raidMap";
+import { spectatorAnswer, spectatorOf } from "./raidWipe";
 import { rosterSplit, raidState, MAX_IN_PLAY } from "./raids";
 import { requireEntry, journal, insertNotifications } from "./raidWorld";
 import { packHeart } from "./raidHeart";
@@ -82,6 +83,8 @@ interface InstanceRow {
     wiped_zone?: number | null;
     start_zone?: number | null;
     relieves?: string | null;
+    prelude?: number | null;
+    created_at?: string;
 }
 
 async function eventOf(db: D1Database, id: string): Promise<EventRow> {
@@ -114,12 +117,38 @@ export async function bossTakenOf(db: D1Database, eventId: string, world: string
     return { total: Math.min(BOSS_UNITS, rows.reduce((n, r) => n + r.damage, 0)), rows };
 }
 
+/**
+ * Horloger 6 (docs/HORLOGER.md §22): the key of an instance's part of a shared health — a relief instance replays the wiped
+ * instance's game and goes on from it (its part counts what the wiped group took before), so the wiped instance and its
+ * reliefs keep ONE part: the first instance of the chain (followed through the reliefs that imported it, `prelude` > 0).
+ */
+export async function damageKeyOf(db: D1Database, instanceId: string): Promise<string> {
+    let id = instanceId;
+    for (let k = 0; k < 16; ++k) {
+        const r = await db.prepare("SELECT relieves, prelude FROM raid_instances WHERE id = ?1").bind(id).first<{ relieves: string | null; prelude: number | null }>();
+        if (!r?.relieves || !(r.prelude && r.prelude > 0)) return id;
+        id = r.relieves;
+    }
+    return id;
+}
+
+/**
+ * Horloger 6 (docs/HORLOGER.md §22): an instance's group FINISHED its world — its guardian fallen, the final route not open
+ * yet: its players spectate (as Asterion's groups whose Gigaboss fell) until a call for help or the final route.
+ */
+export function worldFinished(branch: string, masks: Map<string, number>): boolean {
+    const c = worldCatalog(branch);
+    if (!c || isFinal(c.id) || finalOpenIn(masks)) return false;
+    return bossState(c, masks.get(c.id) ?? 0) === "tombe";
+}
+
 /** RAID_STATE's u32 for an instance in a world's arena: the part of the OTHER instances, its phase (5: fallen). */
 export async function worldBossPackFor(db: D1Database, eventId: string, world: string, instanceId: string): Promise<number> {
     const c = worldCatalog(world);
     if (!c) return 0;
     const taken = await bossTakenOf(db, eventId, world);
-    const own = taken.rows.find((r) => r.instance_id === instanceId)?.damage ?? 0;
+    const key = await damageKeyOf(db, instanceId); // Horloger 6: a relief's part is its chain's
+    const own = taken.rows.find((r) => r.instance_id === key)?.damage ?? 0;
     const fallen = !!(await db.prepare("SELECT 1 AS x FROM horloger_boss_falls WHERE event_id = ?1 AND world = ?2").bind(eventId, world).first());
     const phase = fallen ? 5 : taken.total >= 7500 ? 4 : taken.total >= 5000 ? 3 : taken.total >= 2500 ? 2 : 1;
     return packHeart(Math.max(0, taken.total - own), phase, 0);
@@ -298,6 +327,31 @@ export async function joinWorld(ctx: Ctx): Promise<Response> {
     if (!reg) throw Errors.forbidden("RAID_NOT_REGISTERED", "Inscrivez-vous au raid pour y combattre.");
     await requireEntry(db, e, me);
     const part = ctx.params.part ?? "";
+    // Horloger 6 (docs/HORLOGER.md §22), the same rules as Asterion's groups: a player whose group was wiped only watches for
+    // the rest of the raid; a group whose world's guardian fell spectates (the final route open: it climbs it); a group the
+    // server sent to relieve a wiped one plays that instance, whatever world is asked.
+    const spect = await spectatorOf(db, e.id, me);
+    if (spect) return spectatorAnswer(ctx, e, spect, me);
+    {
+        const done = await doneOf(db, e.id);
+        const masks = worldMasks(done);
+        if (!(part === HORLOGER.final.id && finalOpenIn(masks))) {
+            const group = await groupOf(db, e.id, reg.clan_id, me);
+            const rows = (
+                await db
+                    .prepare("SELECT * FROM raid_instances WHERE event_id = ?1 AND clan_id = ?2 AND group_no = ?3 ORDER BY created_at, id LIMIT 50")
+                    .bind(e.id, reg.clan_id, group)
+                    .all<InstanceRow>()
+            ).results;
+            const newest = rows[rows.length - 1];
+            if (newest && newest.wiped_zone != null && !isFinal(newest.branch)) return enter(ctx, e as never, newest as never, me, true);
+            if (newest && !isFinal(newest.branch)) {
+                if (worldFinished(newest.branch, masks)) return enter(ctx, e as never, newest as never, me, true, true);
+                if (newest.relieves && newest.branch !== part && (await putIn(db, e.id, reg.clan_id, me, newest as never, null, "choix")))
+                    return enter(ctx, e as never, newest as never, me);
+            }
+        }
+    }
     let c: WorldCatalog | undefined;
     let extra: Record<string, unknown> = {};
     if (part === HORLOGER.final.id) {
@@ -355,13 +409,14 @@ export function bossReportProblem(c: WorldCatalog, zone: number, mask: number, d
 
 /** A part accepted for an instance: its largest kept; the fall once the parts reach its whole health. True when it fell now. */
 export async function storeBossDamage(db: D1Database, e: { id: string }, c: WorldCatalog, instanceId: string, damage: number, tick: number, now: string): Promise<boolean> {
+    const key = await damageKeyOf(db, instanceId); // Horloger 6: one part per chain of instances (a relief goes on with it)
     await db
         .prepare(
             `INSERT INTO horloger_boss_damage (event_id, world, instance_id, damage, tick, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
              ON CONFLICT (event_id, world, instance_id) DO UPDATE SET damage = MAX(damage, excluded.damage), tick = MAX(tick, excluded.tick),
                  updated_at = excluded.updated_at`,
         )
-        .bind(e.id, c.id, instanceId, damage, tick, now)
+        .bind(e.id, c.id, key, damage, tick, now)
         .run();
     const taken = await bossTakenOf(db, e.id, c.id);
     if (taken.total < BOSS_UNITS) return false;

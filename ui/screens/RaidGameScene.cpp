@@ -1036,7 +1036,7 @@ public:
             if (e.placed() && e.invincible()) s += " · invincible (choix de l'administrateur)";
             if (!relay_.adminName.empty()) s += " · administrateur : " + relay_.adminName;
         }
-        if (run_ && run_->wiped()) s += " · GROUPE ÉLIMINÉ — mode spectateur";
+        if (groupOut()) s += " · GROUPE ÉLIMINÉ — mode spectateur";
         if (waiting_ > 0.4f) s += " · en attente du réseau…";
         return s;
     }
@@ -1972,23 +1972,32 @@ public:
         const int home = simHome();
         if (home >= 0 && homeSeen_ < 0) {
             const raid::RaidSimulation::Group& g = sim_->group(home);
-            notify("VOTRE GROUPE A FINI SA BRANCHE", g.name + " regarde les groupes encore en jeu jusqu'à la chute des sept Gigaboss, un appel à l'aide ou la fin du raid.",
-                   kGreen, raidmenu::Section::Group, "sounds/checkpoint.wav");
+            if (sim_->moves())  // Horloger 6: a world finished, its group spectates as Asterion's
+                notify("VOTRE GROUPE A FINI SON MONDE", g.name + " regarde les groupes encore en jeu jusqu'à la chute des six gardiens, un appel à l'aide ou la fin du raid.",
+                       kGreen, raidmenu::Section::Group, "sounds/checkpoint.wav");
+            else
+                notify("VOTRE GROUPE A FINI SA BRANCHE", g.name + " regarde les groupes encore en jeu jusqu'à la chute des sept Gigaboss, un appel à l'aide ou la fin du raid.",
+                       kGreen, raidmenu::Section::Group, "sounds/checkpoint.wav");
         } else if (home < 0 && homeSeen_ >= 0 && place.second >= 0 && place.first == homeSeen_) {  // the same group, playing again
             const raid::RaidSimulation::Group& g = sim_->group(place.first);
-            notify(g.branch == sim_->heartIndex() ? std::string("LE CŒUR D'ASTERION EST OUVERT") : std::string("APPEL À L'AIDE — votre groupe repart"),
-                   g.branch == sim_->heartIndex() ? "Les sept Gigaboss sont tombés : " + g.name + " y va, dans sa propre instance."
-                                                  : g.name + " remplace le Groupe " + std::to_string(g.relieves) + ", éliminé : " + g.session->run().branch().name + ".",
-                   kGold, raidmenu::Section::Group, "sounds/portal.wav");
+            if (g.branch != sim_->heartIndex())  // titan 23 / Horloger 6: the wiped group's instance, exactly as it was left
+                notify("APPEL À L'AIDE — votre groupe repart",
+                       g.name + " remplace le Groupe " + std::to_string(g.relieves) + ", éliminé : " + g.session->run().branch().name +
+                           ". Tout y reste comme il l'a laissé ; vous arrivez à son dernier point de passage.",
+                       kGold, raidmenu::Section::Group, "sounds/portal.wav");
+            else if (!sim_->moves())
+                notify("LE CŒUR D'ASTERION EST OUVERT", "Les sept Gigaboss sont tombés : " + g.name + " y va, dans sa propre instance.", kGold,
+                       raidmenu::Section::Group, "sounds/portal.wav");
         }
         homeSeen_ = home;
         // Raid 2: this computer's group goes to another world (its guardian fell), or to the final route (the six fell).
         if (sim_->moves() && place.second >= 0) {
             const raid::RaidSimulation::Group& g = sim_->group(place.first);
-            if (place.first == partSeen_.first && g.branch != partSeen_.second && partSeen_.second >= 0) {
+            // Horloger 6: a group goes to another world only to relieve a wiped group (told above), or to the final route.
+            if (place.first == partSeen_.first && g.branch != partSeen_.second && partSeen_.second >= 0 && g.branch == sim_->heartIndex()) {
                 const std::string where = g.session->run().branch().name;
-                notify(g.branch == sim_->heartIndex() ? std::string("LA ROUTE FINALE EST OUVERTE") : std::string("VOTRE GROUPE CHANGE DE MONDE"),
-                       g.name + " rejoint " + where + ", dans sa propre instance.", kGold, raidmenu::Section::Group, "sounds/portal.wav");
+                notify("LA ROUTE FINALE EST OUVERTE", g.name + " rejoint " + where + ", dans sa propre instance.", kGold, raidmenu::Section::Group,
+                       "sounds/portal.wav");
             }
             partSeen_ = {place.first, g.branch};
         }
@@ -2767,8 +2776,13 @@ public:
 
     // ------------------------------------------------------------------ 2.75: the spectator mode
 
+    /// Titan 23 / Horloger 6: a relief instance's run replays the wiped group's game first: wiped until the relief's step (the
+    /// server's `prelude`), never this group's own wipe.
+    bool reliefPending() const { return run_ && entry_.prelude > 0 && run_->wiped() && run_->reliefs() == 0; }
+    /// This group was wiped (its players spectate for the rest of the raid).
+    bool groupOut() const { return run_ && run_->wiped() && !reliefPending(); }
     /// Whether this computer only watches: its group was wiped, or (§42) finished its branch, or it watches another group.
-    bool spectating() const { return run_ && !catching_ && (run_->wiped() || finished_ || (link_ && link_->watcher())); }
+    bool spectating() const { return run_ && !catching_ && (groupOut() || finished_ || (link_ && link_->watcher())); }
 
     /// §42: how long after the validated fall of the group's Gigaboss its players spectate (they see the fall first).
     static constexpr float kSpectateAfter = 5.0f;
@@ -2777,6 +2791,7 @@ public:
     /// game's word) while the Cœur is closed. Its players spectate kSpectateAfter later.
     void checkFinished() {
         if (finished_ || finishedAt_ >= 0.0f || test_ || !run_ || !branch_ || run_->heartBranch() || run_->wiped() || (link_ && link_->watcher())) return;
+        if (entry_.prelude > 0 && run_->tick() <= entry_.prelude) return;  // titan 23: the wiped group's steps replayed
         if (!ownInstance_.empty() && ownInstance_ != entry_.instanceId) return;  // watching another group
         int giga = -1;
         for (const raid::ObjectiveInfo& o : branch_->objectives)
@@ -2790,9 +2805,14 @@ public:
     void enterFinished() {
         finished_ = true;
         if (ownInstance_.empty()) ownInstance_ = entry_.instanceId;
-        notify("BRANCHE TERMINÉE — vous devenez spectateurs",
-               "Votre groupe regarde les autres groupes jusqu'à la chute des sept Gigaboss, un appel à l'aide ou la fin du raid.", kGreen,
-               raidmenu::Section::Group, "sounds/checkpoint.wav");
+        if (branch_ && branch_->horloger())  // Horloger 6: a world finished, its group spectates as Asterion's
+            notify("MONDE TERMINÉ — vous devenez spectateurs",
+                   "Votre groupe regarde les autres groupes jusqu'à la chute des six gardiens, un appel à l'aide ou la fin du raid.", kGreen,
+                   raidmenu::Section::Group, "sounds/checkpoint.wav");
+        else
+            notify("BRANCHE TERMINÉE — vous devenez spectateurs",
+                   "Votre groupe regarde les autres groupes jusqu'à la chute des sept Gigaboss, un appel à l'aide ou la fin du raid.", kGreen,
+                   raidmenu::Section::Group, "sounds/checkpoint.wav");
         spec_.fetchedAt = -100.0f;  // the groups to watch at once
         autoWatch_ = true;
     }
@@ -2879,7 +2899,7 @@ public:
         if (const Json calls = d.value("calls", Json::array()); calls.is_array() && !calls.empty()) {
             const Json& c = calls.front();
             callsLine_ = "Appel à l'aide : Groupe " + std::to_string(jget<int>(c, "group", 0)) + " éliminé dans " + jstr(c, "zone_name") + " (" +
-                         jstr(c, "branch_name") + ") · le premier groupe qui finit sa branche le remplace";
+                         jstr(c, "branch_name") + ") · le premier groupe qui finit son boss reprend sa place telle quelle";
         }
         const Json o = d.value("outcome", Json());
         const std::string outcome = o.is_object() ? jstr(o, "id") : std::string();
@@ -2893,24 +2913,32 @@ public:
         if (g.is_object() && jstr(g, "state") == "en_jeu" && !cur.empty() && cur != ownInstance_) {
             const int relieves = jget<int>(g, "relieves_group", 0);
             notify("APPEL À L'AIDE — votre groupe repart",
-                   relieves > 0 ? "Il remplace le Groupe " + std::to_string(relieves) + ", éliminé : " + jstr(g, "branch_name") + ", zone " +
-                                      std::to_string(jget<int>(g, "start_zone", 0)) + "."
+                   relieves > 0 ? "Il remplace le Groupe " + std::to_string(relieves) + ", éliminé : " + jstr(g, "branch_name") +
+                                      ". Tout y reste comme il l'a laissé ; vous arrivez à son dernier point de passage."
                                 : "Il reprend le jeu : " + jstr(g, "branch_name") + ".",
                    kGold, raidmenu::Section::Group, "sounds/portal.wav");
-            rejoin();
+            rejoin(jstr(g, "part"));
         } else if (jget<bool>(d, "heart_open", false)) {
             notify("LE CŒUR D'ASTERION EST OUVERT", "Les sept Gigaboss sont tombés : votre groupe y va, dans sa propre instance.", kGold,
                    raidmenu::Section::Titan, "sounds/portal.wav");
             rejoin();
+        } else if (jget<bool>(d, "final_open", false)) {  // Horloger 6: the six guardians fallen, its finished groups climb it
+            notify("LA ROUTE FINALE EST OUVERTE", "Les six gardiens sont tombés : votre groupe y monte, dans sa propre instance.", kGold,
+                   raidmenu::Section::Titan, "sounds/portal.wav");
+            rejoin(raid::kInnommePart);
         }
     }
 
     /// §42: this player's group plays again (a call for help answered with it, the Cœur): its instance as the server places
     /// it (a join), in a new screen. Still a spectator there (the state moved on meanwhile): it stays here.
-    void rejoin() {
+    /// Horloger 6: its join goes through the Dôme's route (`part`: the world the server sent the group to, or the final route).
+    void rejoin(const std::string& part = {}) {
         if (leaving_ || entry_.eventId.empty()) return;
         leaving_ = true;
-        g_.online.send("POST", "/api/v1/raids/events/" + entry_.eventId + "/join", Json::object(), OnlineService::guard(life_, [this](const ApiResult& r) {
+        const bool horloger = branch_ && (branch_->horloger() || branch_->part == raid::kInnommePart);
+        const std::string path = horloger ? "/api/v1/raids/events/" + entry_.eventId + "/horloger/worlds/" + (part.empty() ? ownBranch_ : part) + "/join"
+                                          : "/api/v1/raids/events/" + entry_.eventId + "/join";
+        g_.online.send("POST", path, Json::object(), OnlineService::guard(life_, [this](const ApiResult& r) {
                            if (!r.ok) {
                                leaving_ = false;
                                note("SERVEUR · " + r.message, kDanger);
@@ -3210,7 +3238,9 @@ public:
                                : "Un test ne compte jamais : ni record, ni contribution, ni récompense, ni progression du raid.";
         } else if (entry_.spectator && !run_ && link_ && link_->watcher() && !link_->go()) {
             // 2.75: back after the group was wiped (§42: or finished its branch), its game over: a player of the other groups.
-            line = finished_ ? "BRANCHE TERMINÉE — mode spectateur" : "GROUPE ÉLIMINÉ — mode spectateur";
+            line = !finished_ ? "GROUPE ÉLIMINÉ — mode spectateur"
+                   : branch_ && branch_->horloger() ? "MONDE TERMINÉ — mode spectateur"  // Horloger 6
+                                                    : "BRANCHE TERMINÉE — mode spectateur";
             sub = spec_.targets.empty() && clock_ - spec_.fetchedAt < 10.0f ? "Aucun autre groupe en jeu pour l'instant."
                                                                             : "Recherche d'un joueur d'un autre groupe à regarder…";
         } else if (reconnect_.active()) {
@@ -3516,7 +3546,7 @@ public:
             g.rows.push_back(std::move(row));
         }
         // 2.75: as many revivals as wanted; the whole group down: eliminated from the zone (spectators).
-        g.footer = run_ && run_->wiped() ? "GROUPE ÉLIMINÉ — mode spectateur"
+        g.footer = groupOut() ? "GROUPE ÉLIMINÉ — mode spectateur"
                                          : "Réanimations illimitées (" + std::to_string(revivals) + ") · tous à terre : groupe éliminé";
         return g;
     }
@@ -4334,7 +4364,9 @@ public:
     /// 2.75.1: the whole group down at this step (every computer of the instance): eliminated from the zone.
     /// 2.75.5: a notification (the spectator's band says the rest), never a card.
     void groupWiped() {
-        notify("GROUPE ÉLIMINÉ", "Tout le groupe est à terre : la zone attend un groupe de renfort. Vous devenez spectateurs.", kDanger,
+        notify("GROUPE ÉLIMINÉ",
+               "Tout le groupe est à terre : vous regardez jusqu'à la fin du raid. Un groupe qui a fini son boss reprendra votre place, tout tel que vous l'avez laissé.",
+               kDanger,
                raidmenu::Section::Group, "sounds/player_death.wav");
         branchAt_ = clock_;  // the branch's map again now (« zone à reprendre »)
     }
@@ -4444,7 +4476,7 @@ public:
         w.serverChat = link_ && link_->chatSupported();
         // 2.75: a spectator watching another group of the branch: that group's « Groupe » is not theirs.
         w.watchingOther = !test_ && !ownInstance_.empty() && ownInstance_ != entry_.instanceId;
-        w.eliminated = run_ && run_->wiped();
+        w.eliminated = groupOut();
         return w;
     }
 
@@ -5062,7 +5094,7 @@ public:
             // 2.75: the simulated players counted without the administrator (0 to 7).
             const int bots = std::max(0, testSetup_.players - 1);
             std::string t = "TEST ADMIN · non classé · vous + " + std::to_string(bots) + (bots > 1 ? " joueurs simulés" : " joueur simulé") +
-                            (run_ && run_->wiped() ? " · GROUPE ÉLIMINÉ — mode spectateur" : "") + (testSetup_.invincible ? " · invincible (vous)" : "");
+                            (groupOut() ? " · GROUPE ÉLIMINÉ — mode spectateur" : "") + (testSetup_.invincible ? " · invincible (vous)" : "");
             // 2.79: the keys of the order wheel and of the thoughts (said, each one its own part of the line).
             if (const std::string k = actionKey(g_.app.input(), Action::BotOrders); !k.empty()) t += " · " + k + " : ordres";
             if (const std::string k = actionKey(g_.app.input(), Action::BotThoughts); !k.empty()) t += " · " + k + " : pensées";

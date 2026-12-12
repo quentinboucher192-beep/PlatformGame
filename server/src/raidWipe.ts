@@ -21,12 +21,18 @@
 //   the wipe is accepted and when a Gigaboss is validated), as the simulated raid does (RaidSimulation::dispatch): the
 //   group that finished the earliest goes, whole, to a relief instance of the wiped zone. Their games see it at their next
 //   look and join it. The manual retake stays (the same rules).
+// * Titan 23 / Horloger 6 (docs/RAIDS.md « Le groupe de relève reprend tout tel quel », docs/HORLOGER.md §22): the relief
+//   takes EVERYTHING over as it was left — its relay replays the wiped instance's game (coop.ts /export, that relay's own
+//   storage: nothing comes from a game) and goes on from it (`prelude`): the objectives, the boss's health and phase, the
+//   checkpoints, the monsters dead or alive, the mechanisms. Each wiped instance is its own call (wiped groups served in
+//   the order of their wipes; a wiped relief is called in turn, never the instance it relieved). The same rules in the
+//   Horloger: a group whose world's guardian fell spectates; it relieves a wiped group even while other groups play in
+//   that world; nobody finished: the place waits. A wiped group never comes back.
 
 import { requireAuth } from "./auth";
 import { ask } from "./coop";
 import { Errors, json, nowIso, readJsonObject, type Ctx } from "./http";
 import {
-    CATALOGS,
     HEART,
     catalogById,
     catalogByPart,
@@ -43,6 +49,8 @@ import {
     type Catalog,
 } from "./raidMap";
 import { heartOpenIn } from "./raidHeart";
+import { finalOpenIn, worldFinished, worldMasks } from "./raidHorloger";
+import { isFinal, isHorlogerBranch } from "./raidHorlogerCatalog";
 import { raidState } from "./raids";
 import { requireEntry } from "./raidWorld";
 import { RULES, rateLimit } from "./ratelimit";
@@ -163,8 +171,12 @@ async function runningEvent(db: D1Database, id: string, now: string) {
     return e;
 }
 
-/** §42: whether an instance plays a branch whose Gigaboss is validated before the Cœur opened (its group finished: spectators). */
+/**
+ * §42: whether an instance plays a branch whose Gigaboss is validated before the Cœur opened (its group finished: spectators).
+ * Horloger 6: a world whose guardian fell before the final route opened.
+ */
 export function branchFinished(inst: { branch: string }, done: Map<string, Set<string>>): boolean {
+    if (isHorlogerBranch(inst.branch)) return worldFinished(inst.branch, worldMasks(done));
     const c = catalogById(inst.branch);
     if (!c || (HEART && c.id === HEART.id) || heartOpenIn(done)) return false;
     return gigabossFallen(c, statesOf(done));
@@ -175,9 +187,18 @@ export function branchFinished(inst: { branch: string }, done: Map<string, Set<s
  * earliest first (when that Gigaboss was validated, then the group's number): the candidates of the calls for help.
  */
 export async function finishedGroups(db: D1Database, eventId: string, rows: WipeInstanceRow[], done: Map<string, Set<string>>): Promise<WipeInstanceRow[]> {
-    if (heartOpenIn(done)) return [];
+    if (heartOpenIn(done) || finalOpenIn(worldMasks(done))) return [];
     const fin = (groupsInPlay(rows as never) as unknown as WipeInstanceRow[]).filter((i) => branchFinished(i, done));
     if (!fin.length) return [];
+    if (fin.some((i) => isHorlogerBranch(i.branch))) {
+        // Horloger 6: the earliest guardian's fall first (horloger_boss_falls), then the group's number.
+        const fell = new Map(
+            (
+                await db.prepare("SELECT world, fallen_at FROM horloger_boss_falls WHERE event_id = ?1").bind(eventId).all<{ world: string; fallen_at: string }>()
+            ).results.map((r) => [r.world, r.fallen_at]),
+        );
+        return fin.sort((a, b) => (fell.get(a.branch) ?? "").localeCompare(fell.get(b.branch) ?? "") || a.group_no - b.group_no);
+    }
     const gigas = fin.map((i) => catalogById(i.branch)?.objectives.find((o) => o.role === "gigaboss")?.id ?? "");
     const at = new Map(
         (
@@ -199,19 +220,26 @@ export interface CallForHelp {
 }
 
 /**
- * §42: the calls for help of a clan still open: in each branch whose Gigaboss stands and where the clan has no group in
- * play, the zone where one of its groups was wiped (the oldest, its first zone to take back). One per branch (one group per
- * branch). None once the Cœur opened.
+ * §42: the calls for help of a clan still open. Titan 23 / Horloger 6: each wiped instance nobody relieved yet (a wiped relief
+ * is called in turn, never the instance it relieved), where its branch's Gigaboss (its world's guardian) stands — Asterion:
+ * where the clan has no group in play (one group per branch); the Horloger: even while other groups play in that world.
+ * The oldest wipe first. None once the Cœur (the final route) opened.
  */
 export async function callsOf(db: D1Database, eventId: string, rows: WipeInstanceRow[], done: Map<string, Set<string>>): Promise<CallForHelp[]> {
-    if (heartOpenIn(done)) return [];
+    const masks = worldMasks(done);
+    if (heartOpenIn(done) || finalOpenIn(masks)) return [];
     const states = statesOf(done);
     const inPlay = groupsInPlay(rows as never);
     const out: CallForHelp[] = [];
-    for (const c of CATALOGS) {
-        if (gigabossFallen(c, states) || inPlay.some((i) => i.branch === c.id) || !rows.some((i) => i.branch === c.id && i.wiped_zone != null)) continue;
-        const z = (await zonesToRetake(db, eventId, c, states.get(c.id) ?? 0)).find((r) => !r.relieved_by && rows.some((i) => i.id === r.instance_id));
-        if (z) out.push({ group: z.group, branch: c.id, zone: z.zone, instance_id: z.instance_id, since: z.since });
+    for (const i of rows) {
+        if (i.wiped_zone == null || !i.wiped_at || rows.some((r) => r.relieves === i.id)) continue;
+        if (isHorlogerBranch(i.branch)) {
+            if (isFinal(i.branch) || worldFinished(i.branch, masks)) continue; // its guardian fell: nothing left to relieve
+        } else {
+            const c = catalogById(i.branch);
+            if (!c || (HEART && c.id === HEART.id) || gigabossFallen(c, states) || inPlay.some((p) => p.branch === c.id)) continue;
+        }
+        out.push({ group: i.group_no, branch: i.branch, zone: i.wiped_zone, instance_id: i.id, since: i.wiped_at });
     }
     return out.sort((a, b) => a.since.localeCompare(b.since) || a.group - b.group);
 }
@@ -267,14 +295,24 @@ export async function answerCalls(db: D1Database, eventId: string, clanId: strin
     const now = nowIso();
     let n = 0;
     for (const call of calls) {
-        const g = free.shift();
-        if (!g) break;
-        if (await relieve(db, eventId, g, call.branch, call.zone, call.instance_id, null, now)) ++n;
+        // The earliest finished group that can go (the Horloger: a group already with an instance in that world cannot have a
+        // second one there: the next one goes).
+        for (let k = 0; k < free.length; ++k) {
+            if (await relieve(db, eventId, free[k]!, call.branch, call.zone, call.instance_id, null, now)) {
+                free.splice(k, 1);
+                ++n;
+                break;
+            }
+        }
+        if (!free.length) break;
     }
     return n;
 }
 
-/** §42: answerCalls for every clan with a group in `branch` (its Gigaboss just validated: each clan's group there finished). */
+/**
+ * §42: answerCalls for every clan with a group in `branch` (its Gigaboss just validated: each clan's group there finished).
+ * Horloger 6: also when a world's guardian falls (raidZones.ts « world_boss »).
+ */
 export async function answerCallsAfterFall(db: D1Database, eventId: string, branch: string): Promise<void> {
     const clans = await db.prepare("SELECT DISTINCT clan_id FROM raid_instances WHERE event_id = ?1 AND branch = ?2").bind(eventId, branch).all<{ clan_id: string }>();
     for (const c of clans.results) await answerCalls(db, eventId, c.clan_id);
@@ -404,6 +442,8 @@ export async function watchTargets(ctx: Ctx): Promise<Response> {
             : null,
         calls: calls.map((c) => ({ group: c.group, part: partOf(c.branch), branch_name: nameOf(c.branch), zone: c.zone, zone_name: zoneName(c.branch, c.zone), since: c.since })),
         heart_open: heartOpenIn(done),
+        // Horloger 6: the final route open (its finished groups climb it, as Asterion's go to the Cœur).
+        final_open: finalOpenIn(worldMasks(done)),
         outcome: outcomeOf(e, nowIso(), done, mine ? (rows as never) : null),
     });
 }

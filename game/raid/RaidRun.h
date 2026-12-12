@@ -274,6 +274,20 @@ public:
     int wipedZone() const { return wiped_ ? wipedZone_ : 0; }
     const std::vector<int>& wipedZones() const { return wipedZones_; }
     uint32_t wipedTick() const { return wipedTick_; }
+    /// Titan 23 / Horloger 6 (docs/RAIDS.md « Le groupe de relève reprend tout tel quel »): a group that finished its boss
+    /// takes the place of a wiped group IN ITS GAME: the relief instance's relay gives the wiped instance's whole game, then
+    /// a step whose frames carry InputFrame::Relief. At that step a wiped run plays again: its zones stay exactly as the
+    /// group fell in them (objectives, plates, doors, checkpoints, the enemies beaten and those still standing with their
+    /// health, the bosses with their health and phase, the dangers), the souls of the wiped players are gone (their seats
+    /// free: the zone's start powers, every heart), and each zone waits, still (nothing of it steps), until a player of the
+    /// relief group is in it: they join at its last checkpoint. relieve(): the same from a test or the full raid's
+    /// simulation (the frames' flag does it in a real raid). reliefs(): how many times a group took this run over;
+    /// relievedNow(): at this very step; awaitingRelief(zone): the zone still waits for them.
+    void relieve();
+    int reliefs() const { return reliefs_; }
+    bool relievedNow() const { return relievedNow_; }
+    uint32_t reliefTick() const { return reliefTick_; }
+    bool awaitingRelief(int zone) const;
     /// 2.68: the last checkpoint reached in the focused zone (its players start again there), empty when none.
     const std::string& lastCheckpoint() const;
 
@@ -397,6 +411,10 @@ private:
         const EntryFilm* entry = nullptr;    // titan 20 / Horloger 4: the entry film holding it (null: none)
         uint32_t holdLeft = 0, holdTotal = 0;  // its steps left, its length
         bool heldNow = false;                  // held at this step (its rules after the worlds' steps wait too)
+        bool awaiting = false;                 // titan 23 / Horloger 6: taken over by a relief, no player of it here yet
+        bool frozenNow = false;                // still at this step for that (nothing of it steps, its rules wait)
+        /// Neither its world nor its rules step at this step (an entry film's hold, a relief awaited).
+        bool idle() const { return heldNow || frozenNow; }
     };
     ZoneWorld* zw(int zone);
     const ZoneWorld* zw(int zone) const;
@@ -496,6 +514,9 @@ private:
     int wipedZone_ = 0;                       // 2.78
     std::vector<int> wipedZones_;             // 2.78
     uint32_t wipedTick_ = 0;
+    int reliefs_ = 0;                         // titan 23 / Horloger 6: relieve()
+    bool relievedNow_ = false;
+    uint32_t reliefTick_ = 0;
     std::map<int, ZoneMemory> memory_;    // 2.72: what each zone left keeps
     std::vector<Report> reports_;
     std::vector<Alert> alerts_;

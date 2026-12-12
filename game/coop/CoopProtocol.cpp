@@ -11,8 +11,8 @@ namespace cosmic::coopnet {
 
 namespace {
 enum Bits : uint8_t { Held = 1, Pressed = 2, Released = 4, MoveX = 8, MoveY = 16, Flags = 32, Choice = 64 };
-// 2.65: Vacant (raids), set by the relay only like Standby.
-constexpr uint8_t kKnownFlags = InputFrame::SkipCinematic | InputFrame::Standby | InputFrame::Vacant;
+// 2.65: Vacant (raids), set by the relay only like Standby; titan 23 / Horloger 6: Relief (a relief instance's first step).
+constexpr uint8_t kKnownFlags = InputFrame::SkipCinematic | InputFrame::Standby | InputFrame::Vacant | InputFrame::Relief;
 
 bool validChoice(uint8_t c) { return c == 0 || c == InputFrame::kChoiceLeave || (c >= 1 && c <= 8); }
 }  // namespace

@@ -58,6 +58,10 @@ public:
     /// The branch's state of the test (the objectives done, RAID_STATE's u32).
     uint32_t branchState() const { return state_; }
     int players() const { return players_; }
+    /// Titan 23 / Horloger 6 (docs/RAIDS.md « Le groupe de relève reprend tout tel quel »): the instance taken over by
+    /// another group (« Simuler un raid complet »: a finished group relieving a wiped one): its seats are now that group's
+    /// (`players` of them), its simulated players think afresh; the run itself is left exactly as it is.
+    void setPlayers(int players);
     /// The frames of the last step (one per seat).
     const std::vector<InputFrame>& frames() const { return frames_; }
     /// « Joueur simulé N » (N = seat + 1): the names of the simulated players.

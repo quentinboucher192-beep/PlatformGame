@@ -53,6 +53,16 @@ const TestBots& TestSession::botsOf(int zone) const {
 
 bool TestSession::begin(int zone) { return run_.begin(state_, zone); }
 
+void TestSession::setPlayers(int players) {
+    players_ = std::clamp(players, 1, kMaxInstancePlayers);
+    bots_.clear();  // made again for the new seats (botsFor), each with a fresh mind
+    for (int& z : lastZone_) z = -2;
+    for (int& a : awaySteps_) a = 0;
+    humans_ = 0;
+    away_ = 0;
+    downBefore_ = 0;
+}
+
 std::string TestSession::botName(int seat) { return "Joueur simulé " + std::to_string(seat + 1); }
 
 uint64_t TestSession::hash() const {
@@ -77,8 +87,14 @@ void TestSession::step(const InputFrame& adminIn, const std::vector<std::pair<in
     const GameWorld* own = run_.worldOf(run_.zoneOf(0));
     // Titan 20 / Horloger 4: nor while their zone is held for an entry film (nobody plays then).
     const bool inPlay = own && own->teamSize() > 0 && own->member(0).presence == GameWorld::Presence::Playing && !run_.entryHold(run_.zoneOf(0));
-    if (adminSeated_ && inPlay)
-        afk_ = admin.held != 0 || admin.pressed != 0 || admin.moveX != 0 || admin.moveY != 0 || admin.choice != 0 ? 0 : std::min(afk_ + 1, kAfkSteps + 1);
+    // Titan 23 / Horloger 6 (docs/RAIDS.md « Une tablette sous pilote automatique »): set aside by a tablet its AI walked on,
+    // the seat stays on autopilot (neither counted nor reset): the AI answers the offer in its frame at the next step (take,
+    // replace or leave), never a window waiting for a human. A key pressed meanwhile gives the seat back to its player, whose
+    // choice window opens as for any player.
+    const bool aside = own && own->teamSize() > 0 && own->member(0).presence == GameWorld::Presence::Aside;
+    const bool touched = admin.held != 0 || admin.pressed != 0 || admin.moveX != 0 || admin.moveY != 0 || admin.choice != 0;
+    if (adminSeated_ && inPlay) afk_ = touched ? 0 : std::min(afk_ + 1, kAfkSteps + 1);
+    else if (adminSeated_ && aside) afk_ = touched ? 0 : afk_;
     else afk_ = 0;
     // 2.142: a real player away (their link lost: a standby frame in `scripted`) is not played by their simulated player:
     // their character waits hidden where it was. Never as long as the world's 60 s (kAwaySteps): their simulated player

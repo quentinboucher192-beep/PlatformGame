@@ -466,6 +466,10 @@ void RaidRun::leaveWorld(ZoneWorld& z, int seat) {
 void RaidRun::unloadEmpty() {
     for (size_t k = 0; k < zones_.size() && zones_.size() > 1;) {
         ZoneWorld& z = *zones_[k];
+        if (z.awaiting) {  // titan 23 / Horloger 6: kept exactly as it is until the relief group is in it
+            ++k;
+            continue;
+        }
         bool someone = false;
         for (int i = 0; i < z.world->teamSize() && i < kMaxInstancePlayers; ++i)
             someone = someone || (seatZone_[i] == z.zone && held(z.world->member(i).presence));
@@ -1185,12 +1189,20 @@ void RaidRun::checkPassages(ZoneWorld& z, std::vector<std::pair<int, int>>& move
 void RaidRun::step(const InputFrame* frames, int count, uint32_t branchMask, const HeartShared& heart) {
     if (zones_.empty()) return;
     wipedNow_ = false;
+    relievedNow_ = false;
     finishedNowAll_.clear();
     if (wiped_) {
-        // 2.75: a group wiped stays out of its zones: the steps go on (the relay still gives them), the
-        // worlds stay as they fell, nothing more is done nor reported.
-        ++tick_;
-        return;
+        // Titan 23 / Horloger 6: the relay of a relief instance marks its first step (InputFrame::Relief): the group of
+        // relief takes the wiped group's place in this very game (relieve), and the step goes on below.
+        bool relief = false;
+        for (int i = 0; i < count; ++i) relief = relief || (frames[i].flags & InputFrame::Relief) != 0;
+        if (!relief) {
+            // 2.75: a group wiped stays out of its zones: the steps go on (the relay still gives them), the
+            // worlds stay as they fell, nothing more is done nor reported.
+            ++tick_;
+            return;
+        }
+        relieve();
     }
     const size_t firstReport = reports_.size();
     placeJoiners(frames, count);
@@ -1215,6 +1227,19 @@ void RaidRun::step(const InputFrame* frames, int count, uint32_t branchMask, con
         GameWorld& w = *z.world;
         w.setQuiet(quiet_ || z.zone != shown);  // display only: the zone shown is heard, the others are silent
         z.heldNow = z.holdLeft > 0;
+        // Titan 23 / Horloger 6: a zone taken over by a relief stays exactly as it is (nothing of it steps) until a player
+        // of the relief group is in it (their frames no longer vacant): then it goes on from there.
+        z.frozenNow = false;
+        if (z.awaiting) {
+            bool someone = false;
+            for (int i = 0; i < count && i < kMaxInstancePlayers; ++i)
+                someone = someone || (seatZone_[i] == z.zone && !(frames[i].flags & InputFrame::Vacant));
+            if (someone) z.awaiting = false;
+            else {
+                z.frozenNow = true;
+                continue;
+            }
+        }
         if (z.heldNow) {
             // Titan 20 / Horloger 4: held for its gigaboss's entry film (startEntryHold): nothing of the zone steps, its
             // players' frames are not read, its rules wait (danger, gigaboss, missions, plates, passages).
@@ -1270,6 +1295,7 @@ void RaidRun::step(const InputFrame* frames, int count, uint32_t branchMask, con
     }
     ++tick_;
     for (auto& z : zones_) {
+        if (z->frozenNow) continue;  // titan 23 / Horloger 6: awaiting its relief, its clock stands still
         if (z->heldNow) {  // titan 20 / Horloger 4: a zone held keeps its own clock
             if (--z->holdLeft == 0) z->entry = nullptr;
             continue;
@@ -1289,7 +1315,7 @@ void RaidRun::step(const InputFrame* frames, int count, uint32_t branchMask, con
     std::vector<std::pair<int, int>> groupMoves;  // (seat, passage) per zone, in order
     std::vector<std::pair<int, std::pair<int, int>>> moves;  // zone → (seat, passage)
     for (auto& zp : zones_) {
-        if (zp->heldNow) continue;  // titan 20 / Horloger 4: held at this step
+        if (zp->idle()) continue;  // titan 20 / Horloger 4: held at this step (titan 23: or awaiting its relief)
         groupMoves.clear();
         updateCoops(*zp, groupMoves);
         for (const auto& mv : groupMoves) moves.push_back({zp->zone, mv});
@@ -1455,7 +1481,7 @@ void RaidRun::step(const InputFrame* frames, int count, uint32_t branchMask, con
         // 2.78: the players who walked into a passage, then those a plate of the group takes: each one
         // changes zone alone (the lowest zone, then the lowest seat first).
         for (auto& zp : zones_) {
-            if (zp->heldNow) continue;  // titan 20 / Horloger 4: held at this step (nobody moved there)
+            if (zp->idle()) continue;  // titan 20 / Horloger 4: held at this step (nobody moved there); titan 23: awaiting a relief
             groupMoves.clear();
             checkPassages(*zp, groupMoves, frames, count);
             for (const auto& mv : groupMoves) moves.push_back({zp->zone, mv});
@@ -1513,6 +1539,41 @@ void RaidRun::step(const InputFrame* frames, int count, uint32_t branchMask, con
     if (test_.on) reports_.clear();  // 2.68: an administrator's test never reports anything
 }
 
+// ------------------------------------------------------------------------------- titan 23 / Horloger 6: the relief
+
+void RaidRun::relieve() {
+    if (!wiped_) return;
+    // The group of relief takes this game where the wiped group left it: every zone loaded stays as it fell (nothing is
+    // loaded again, nothing starts again), its level back in play; the souls of the wiped players are gone (their seats
+    // free); each zone waits, still, for a player of the relief group (step: frozenNow), who joins at its last checkpoint.
+    wiped_ = false;
+    wipedZone_ = 0;
+    wipedZones_.clear();
+    ++reliefs_;
+    relievedNow_ = true;
+    reliefTick_ = tick_;
+    for (auto& zp : zones_) {
+        ZoneWorld& z = *zp;
+        GameWorld& w = *z.world;
+        w.resumeAfterWipe();
+        for (int i = 0; i < w.teamSize() && i < kMaxInstancePlayers; ++i) {
+            if (w.member(i).presence == P::Vacant) continue;
+            z.missions.release(w, i);  // raid 2: a piece carried drops where its carrier fell
+            w.vacateSeat(i);
+        }
+        for (uint8_t& b : z.insidePassage) b = 0;
+        z.inPlayBefore = 0;
+        z.restarted = false;
+        z.awaiting = true;
+    }
+    alert("RELÈVE · Un groupe qui a fini son boss reprend la place du groupe éliminé : tout reste comme il l'a laissé", Alert::Kind::Branch);
+}
+
+bool RaidRun::awaitingRelief(int zone) const {
+    const ZoneWorld* z = zw(zone);
+    return z && z->awaiting;
+}
+
 // ------------------------------------------------------------------------------- titan 20 / Horloger 4: the entry films
 
 const EntryFilm* RaidRun::entryFilmIn(const ZoneWorld& z) const {
@@ -1565,6 +1626,7 @@ uint64_t RaidRun::hash() const {
         for (size_t k = 0; k < z.seqStep.size(); ++k)  // Archives: the registers' mechanisms (none elsewhere)
             h = mix(h, 0x5345510000000000ULL | (static_cast<uint64_t>(k) << 32) | (static_cast<uint64_t>(z.seqStep[k]) << 24) | (z.seqWrong[k] & 0xFFFFFFu));
         if (z.holdLeft > 0) h = mix(h, 0x484F4C4400000000ULL | z.holdLeft);  // titan 20 / Horloger 4: held for its entry film
+        if (z.awaiting) h = mix(h, 0x52454C4945460000ULL | static_cast<uint32_t>(z.zone));  // titan 23 / Horloger 6: awaiting its relief
     }
     if (entrySeen_ != 0) h = mix(h, 0x454E545259000000ULL ^ entrySeen_);  // titan 20 / Horloger 4: the entry films played
     for (const MissionLog& l : missionLog_)  // raid 2: who did which mission
@@ -1579,6 +1641,7 @@ uint64_t RaidRun::hash() const {
     if (seed_ != 0) h = mix(h, 0x5345454400000000ULL | seed_);  // Archives: the registers' seed (0: the digest of before)
     if (heart_.pack() != 0) h = mix(h, 0x4845415254000000ULL | heart_.pack());  // 2.72: the heart's shared state (zero elsewhere)
     if (wiped_) h = mix(h, 0x5749504500000000ULL | wipedTick_);                  // 2.75: the group wiped
+    if (reliefs_ > 0) h = mix(h, 0x52454C0000000000ULL | (static_cast<uint64_t>(reliefs_) << 32) | reliefTick_);  // titan 23: taken over
     // 2.72: what the zones left keep.
     for (const auto& [zid, m] : memory_) {
         h = mix(h, 0x200u + static_cast<uint64_t>(zid));

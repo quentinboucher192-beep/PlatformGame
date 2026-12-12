@@ -284,6 +284,8 @@ interface InstanceRow {
     wiped_zone?: number | null;
     start_zone?: number | null;
     relieves?: string | null;
+    /** Titan 23 / Horloger 6 (0308): a relief instance's first own step (the wiped instance's steps replayed before it). */
+    prelude?: number | null;
 }
 
 async function eventOf(db: D1Database, id: string): Promise<EventRow> {
@@ -565,12 +567,25 @@ export async function groupPlace(db: D1Database, e: { id: string }, clanId: stri
 export async function enter(ctx: Ctx, e: EventRow, inst: InstanceRow, me: string, spectator = false, finished = false, extra: Record<string, unknown> = {}) {
     const c = catalogById(inst.branch);
     if (!c) throw Errors.notFound("INSTANCE_NOT_FOUND", "Ce groupe n'est plus en jeu.");
-    await ask(ctx.env, inst.id, "/create", {
+    // Titan 23 / Horloger 6 (docs/RAIDS.md « Le groupe de relève reprend tout tel quel »): a relief instance's relay replays the
+    // wiped instance's game first (its own relay's storage, never a game's word); `prelude` the step its own game begins at.
+    const made = await ask<{ prelude?: number }>(ctx.env, inst.id, "/create", {
         id: inst.id,
         host: me,
         level: { source: "raid", id: levelIdOf(c), hash: levelHashFor(c, e), title: (isHorlogerBranch(c.id) ? "L'Horloger · " : "Asterion · ") + c.name },
-        raid: { instance_id: inst.id, event_id: e.id, branch: c.id, revision: c.revision },
+        raid: { instance_id: inst.id, event_id: e.id, branch: c.id, revision: c.revision, ...(inst.relieves ? { relieves: inst.relieves } : {}) },
     });
+    const prelude = Math.max(0, Math.floor(Number(made?.prelude ?? 0)) || 0);
+    if (inst.relieves && prelude > 0 && !inst.prelude) {
+        // Its games begin where the wiped instance's began (the same steps replayed): its first zone is that one's.
+        await ctx.env.DB.prepare(
+            `UPDATE raid_instances SET prelude = ?2, start_zone = (SELECT w.start_zone FROM raid_instances w WHERE w.id = ?3) WHERE id = ?1 AND prelude IS NULL`,
+        )
+            .bind(inst.id, prelude, inst.relieves)
+            .run();
+        const w = await ctx.env.DB.prepare("SELECT start_zone FROM raid_instances WHERE id = ?1").bind(inst.id).first<{ start_zone: number | null }>();
+        inst = { ...inst, prelude, start_zone: w?.start_zone ?? null };
+    }
     const tag = await ctx.env.DB.prepare("SELECT tag FROM clans WHERE id = ?1").bind(inst.clan_id).first<{ tag: string }>();
     return json(ctx, {
         // 2.75 (raidWipe.ts): a spectator (their group wiped) only watches: a socket that never takes a seat.
@@ -581,6 +596,7 @@ export async function enter(ctx: Ctx, e: EventRow, inst: InstanceRow, me: string
             start_zone: inst.start_zone ?? 0, // a group taking a wiped zone again starts there (0: the armory, then the start zone)
             wiped_zone: inst.wiped_zone ?? null,
             relieves: inst.relieves ?? null,
+            prelude: inst.prelude ?? 0, // titan 23: the wiped instance's steps replayed first (0: none)
             id: inst.id,
             group: inst.group_no,
             clan_tag: tag?.tag ?? "",

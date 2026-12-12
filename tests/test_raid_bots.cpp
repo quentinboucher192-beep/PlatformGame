@@ -745,3 +745,61 @@ TEST_CASE("power names (2.81.2): every station of a campaign level named, measur
     }
     app.shutdown();
 }
+
+TEST_CASE("raid tablets (titan 23): a seat piloted by the AI never waits on a human at a tablet — its choice in its own frame; a human seat keeps its offer") {
+    // docs/RAIDS.md « Une tablette sous pilote automatique »: the administrator AFK (15 s without a key: the AI plays their seat)
+    // whose character reaches a tablet with every slot taken. Before, the seat set aside counted as « not in play » and the
+    // autopilot stopped at once: nobody answered, the scene opened its window and the game waited on a human.
+    Svc s;
+    for (const bool afk : {true, false}) {
+        raid::RaidRun::Test t;
+        t.on = true;
+        t.invincible = true;
+        t.players = 2;
+        raid::TestSession session(s.ws(), bras(), t);
+        session.setAdminSeated(true);
+        CHECK(session.begin(raid::RaidRun::kArmory));
+        // A human touches a key at every step (a harmless one: down, in place); AFK: nothing for 16 s.
+        InputFrame human;
+        human.moveY = 1;
+        const InputFrame admin = afk ? InputFrame{} : human;
+        for (int k = 0; k < 16 * kSimHz; ++k) session.step(admin);
+        CHECK(session.aiPlaysSeatZero() == afk);
+        // Seat 0's slots full, then onto a tablet whose power it does not carry: a choice is asked.
+        GameWorld& w = session.run().world();
+        Player& p = w.playerAt(0);
+        if (p.powers().empty())
+            if (const PowerDefinition* d = w.content().power("dash")) p.grantPower(*d);
+        p.setPowerSlots(static_cast<int>(p.powers().size()));
+        const LevelEntity* tablet = nullptr;
+        for (const auto& e : w.entities())
+            if (auto* u = dynamic_cast<const PowerUnlockEntity*>(e.get()); u && !e->removed && !p.hasPower(u->power()) && !tablet) tablet = e.get();
+        CHECK(tablet != nullptr);
+        if (!tablet) continue;
+        p.teleportTo({tablet->box.center().x, tablet->box.bottom()});
+        int offered = -1, aside = 0;
+        for (int k = 0; k < 4 * kSimHz; ++k) {
+            session.step(admin);
+            const bool set = w.member(0).presence == GameWorld::Presence::Aside;
+            if (set && offered < 0) offered = k;
+            if (set) {
+                ++aside;
+                CHECK(session.aiPlaysSeatZero() == afk);  // AI-piloted: the autopilot goes on while it waits; never for a human
+            }
+            if (afk && offered >= 0 && !set) break;
+        }
+        CHECK(offered >= 0);
+        if (afk) {
+            // Answered by the AI at the next step (take, replace or leave: in seat 0's own frame), never left to a window.
+            CHECK(aside <= 2);
+            CHECK(w.member(0).presence == GameWorld::Presence::Playing);
+            CHECK(w.powerOfferFor(0) == nullptr);
+            CHECK(session.autopilot());
+        } else {
+            // A human seat: the offer waits for the human's own choice (the scene opens its window), the others play on.
+            CHECK(w.member(0).presence == GameWorld::Presence::Aside);
+            CHECK(w.powerOfferFor(0) != nullptr);
+            CHECK(!session.autopilot());
+        }
+    }
+}

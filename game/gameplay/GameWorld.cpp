@@ -1654,6 +1654,14 @@ void GameWorld::failLevel(const std::string& reason) {
     forEachTeammate([](Player& p) { p.controlEnabled = false; });
 }
 
+void GameWorld::resumeAfterWipe() {
+    if (state_ != WorldState::Failed || !raidMode_) return;
+    state_ = WorldState::Playing;
+    failReason_.clear();
+    timer_.start();
+    forEachTeammate([](Player& p) { p.controlEnabled = true; });
+}
+
 CombatZoneEntity* GameWorld::activeAmbush() const {
     CombatZoneEntity* first = nullptr;
     for (CombatZoneEntity* z : ambushes_)

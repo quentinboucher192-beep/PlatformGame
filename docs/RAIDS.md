@@ -4408,6 +4408,8 @@ prend `COSMIC_GOAT_PLAYERS` (2 à 8 joueurs) et la sonde `COSMIC_GOAT_GENS` (`te
 un groupe finit avant tout le monde les joueurs dedans passent en spectateur (ils peuvent regarder les autres groupes)
 jusqu'à la tombée des 7 ou sur un appel à l'aide après la défaite d'un autre groupe ou la défaite totale ». Ces règles
 complètent le §41 (sept groupes, un par branche) ; le groupe « en attente » du §40 et du §41 devient **spectateur**.
+Titan 23 (§55) : le groupe envoyé en relève reprend la partie du groupe éliminé telle quelle, et un groupe éliminé reste
+spectateur jusqu'à la fin du raid.
 
 ### Plus de menu sur Tab : le menu du raid est dans la pause
 
@@ -5231,6 +5233,77 @@ antre) montrent le nom de chaque pouvoir au-dessus de sa tablette, comme le prem
 
 `tests/test_raid_zones.cpp` (« a passage is taken with « Interagir » »), `tests/test_raid_screen.cpp` (les lignes qui
 restent, le filtre de l'écran, l'éclair rouge), `tests/test_raid_bots.cpp` (le vestiaire, l'administrateur AFK).
+
+## 55. Éliminé : spectateur jusqu'à la fin ; un groupe fini reprend sa place telle quelle (`TITAN_REVISION` 23, `HORLOGER_REVISION` 6)
+
+Les mêmes règles entre les groupes pour Asterion et pour l'Horloger (docs/HORLOGER.md §22), dans un vrai raid comme dans
+« Simuler un raid complet » (`raid::RaidSimulation`) :
+
+| Situation | Ce qui se passe |
+|---|---|
+| Un groupe entièrement à terre (rapport « wipe » accepté) | ses joueurs sont **spectateurs jusqu'à la fin du raid** ; ils ne rejouent jamais, ni dans ce monde ni ailleurs (`raid_spectators` ; l'Horloger : `joinWorld` les renvoie aussi en spectateurs) |
+| Un groupe qui a abattu son boss (Asterion : le Gigaboss de sa branche ; l'Horloger : le gardien de son monde) avant la chute des sept (des six) | ses joueurs deviennent **spectateurs** (§42) ; l'Horloger : il ne part plus de lui-même vers un autre monde |
+| Un groupe éliminé alors qu'un groupe a fini | le groupe fini le plus tôt **reprend sa place** : la même instance, tout tel qu'il l'a laissé (ci-dessous) ; les groupes éliminés servis dans l'ordre de leur élimination. L'Horloger : même si d'autres groupes jouent encore dans ce monde |
+| Aucun groupe fini | la place **attend** ; le premier groupe qui finit y va |
+
+Les conditions de fin du raid ne changent pas (victoire à la chute du Cœur / de l'Innommé ; défaite au temps écoulé ou quand
+tous les groupes sont éliminés). Une conséquence à connaître : un groupe ne commence plus un second monde de l'Horloger de
+lui-même (il n'en change que pour une relève ou pour la route finale) ; un clan qui a moins de groupes que de mondes compte
+sur les autres clans pour les mondes où il ne joue pas.
+
+### Le groupe de relève reprend tout tel quel
+
+Avant, le groupe de relève jouait une instance neuve de la zone (l'état validé de la branche gardé, mais les monstres, la vie
+du boss et les mécanismes repartaient de zéro). Maintenant il reprend **la partie elle-même** :
+
+* **Le relais** (`server/src/coop.ts`) : l'instance de relève est créée avec l'instance éliminée qu'elle relève
+  (`raid.relieves`) ; son relais lit la partie de celle-ci **dans le stockage du relais éliminé** (`/export`, jamais la parole
+  d'un jeu : le relais d'une instance éliminée garde sa partie, `closeGame`), la reprend (les mêmes pas, le même retard, la même
+  tentative, les états de la branche donnés) et donne aux places libres, au premier pas qui est le sien, le drapeau
+  **`InputFrame::Relief`** (128, du relais seulement : `validClientFrame` le refuse d'un jeu). Le numéro de ce pas est le
+  `prelude` de l'instance (migration **0308_raid_relief_prelude.sql**), renvoyé avec l'entrée (`instance.prelude`).
+* **Les jeux** : chaque joueur de la relève arrive en retard (rattrapage hors du fil principal) : il rejoue les pas du groupe
+  éliminé, puis au pas `Relief`, `raid::RaidRun::relieve` lève l'élimination : chaque zone reste **exactement** telle qu'elle était
+  (objectifs, vie et phase du boss, points de passage, monstres morts ou vivants, mécanismes, minuteries), les âmes du groupe
+  éliminé disparaissent, et la zone reste **figée** (`awaitingRelief`) jusqu'à ce qu'un joueur de la relève y soit ; il y
+  arrive au dernier point de passage du groupe. Rien n'est inventé : c'est la même simulation, rejouée.
+* **Le serveur** : un rapport de la relève compte à partir de son `prelude` (un pas antérieur est refusé : « avant la
+  relève ») et son rythme se mesure sur ses propres pas ; le film d'entrée d'une arène n'est pas exigé une seconde fois ; la
+  part d'un gardien de l'Horloger reste **une seule** pour l'instance éliminée et ses relèves (`damageKeyOf`) : rien n'est
+  compté deux fois. La relève commence là où l'instance éliminée avait commencé (`start_zone` copié).
+* **Les appels** (`raidWipe.ts`) : chaque instance éliminée que personne n'a relevée est un appel (une relève éliminée est
+  appelée à son tour, jamais l'instance qu'elle relevait) ; le serveur y répond lui-même (`answerCalls`) quand une élimination
+  est acceptée, quand un Gigaboss est validé et, pour l'Horloger, quand un gardien tombe ; le groupe fini le plus tôt d'abord
+  (l'Horloger : le suivant si ce groupe a déjà une instance dans ce monde). Plus aucun appel une fois le Cœur (la route
+  finale) ouvert.
+* **L'écran** : « GROUPE ÉLIMINÉ » dit que les joueurs regardent jusqu'à la fin ; un groupe fini voit « MONDE TERMINÉ » dans
+  l'Horloger ; envoyé en relève, il rejoint par la bonne route (`…/horloger/worlds/{monde}/join` pour l'Horloger) ; la route
+  finale ouverte, les spectateurs d'un monde fini y montent (`final_open` de `GET …/watch`).
+
+### Une tablette sous pilote automatique
+
+Une tablette s'ouvre toute seule quand un joueur la touche, **sauf** quand son personnage est piloté par une IA
+(l'administrateur AFK dont un joueur simulé joue la place, une place jouée par son joueur simulé) : alors **aucune fenêtre ne
+s'ouvre** et rien n'attend un humain. L'IA choisit elle-même (prendre, remplacer — elle dit lequel — ou laisser) dans la trame
+de cette place (`InputFrame::choice`) : les replays restent exacts, et le joueur n'est mis de côté que le pas de sa décision.
+Avant, une place mise de côté par sa tablette comptait comme « hors jeu » pour le pilote automatique (`TestSession::step`
+remettait son compteur AFK à zéro) : le pilote s'arrêtait, la fenêtre de choix s'ouvrait et la partie attendait. Si un humain
+reprend la main (une touche), le comportement normal revient : la fenêtre s'ouvre pour lui. Toutes les tablettes de raid sont
+concernées (vestiaires d'Asterion et de ses antres, vestiaires de l'Horloger).
+
+### Versions
+
+Une règle du déroulement change (le jeu et le serveur doivent s'accorder) : `TITAN_REVISION` passe à **23** et
+`HORLOGER_REVISION` à **6** (générateurs, `data/raids`, copies du serveur). `kSimulationVersion` et `kRankingGeneration` ne
+changent pas (rien ne change hors des raids), ni les règles de coopération.
+
+### Tests
+
+`tests/test_raid_bots.cpp` (« a seat piloted by the AI never waits on a human at a tablet »), `tests/test_raid_sim_rules.cpp`
+(la relève sur Asterion et sur un monde de l'Horloger, figée puis reprise, les morts restent morts ; l'élimination sans
+retour ; le groupe fini spectateur et sa relève dans l'Horloger pendant qu'un autre groupe joue ce monde),
+`server/test/raidWipe.test.ts` et `server/test/raidRelay.test.ts` (le relais qui reprend la partie, les appels, la reprise
+refusée à un groupe fini, les rapports avant la relève).
 
 ---
 

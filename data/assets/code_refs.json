@@ -468,7 +468,7 @@
   "sounds/checkpoint.wav": {
    "game/gameplay/entities/InteractiveEntities.cpp": 2,
    "game/gameplay/entities/ZoneEntities.cpp": 1,
-   "ui/screens/RaidGameScene.cpp": 3
+   "ui/screens/RaidGameScene.cpp": 5
   },
   "sounds/collect_orb.wav": {
    "game/gameplay/entities/PickupEntities.cpp": 4
@@ -665,7 +665,7 @@
   "sounds/portal.wav": {
    "game/gameplay/GameWorld.cpp": 1,
    "game/gameplay/entities/InteractiveEntities.cpp": 1,
-   "ui/screens/RaidGameScene.cpp": 5
+   "ui/screens/RaidGameScene.cpp": 7
   },
   "sounds/pound_dive.wav": {
    "game/enemies/DragonAttacks.cpp": 2,

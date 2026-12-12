@@ -2145,7 +2145,8 @@ Joueurs du raid (vous compris) et la ligne des groupes, Niveau, Difficulté, Vit
 (admin), Joueurs simulés invincibles, Inviter…, Lancer la simulation, puis le texte qui le décrit (mesuré, coupé au panneau).
 Le bloc `simulation` du catalogue dit la forme du raid : Asterion, 14 à 56 joueurs, **un groupe par branche** (inchangé,
 `"finished": "wait"`) ; l'Horloger, **8 à 56 joueurs en groupes de 8 complets, le dernier le reste** (48 par défaut : 6 groupes
-de 8 ; 52 : 6 de 8 et un de 4), `"finished": "move"`.
+de 8 ; 52 : 6 de 8 et un de 4), `"finished": "move"` (Horloger 6 : ce mot ne marque plus qu'un raid dont les parties sont
+partagées entre les groupes ; les règles entre les groupes sont celles d'Asterion, ci-dessous).
 
 Pour l'Horloger, `raid::RaidSimulation` (la même que pour Asterion) joue **tout le raid en local** :
 
@@ -2155,8 +2156,12 @@ Pour l'Horloger, `raid::RaidSimulation` (la même que pour Asterion) joue **tout
   instance, `GigabossRoutine::sharedOwn`, donnée aux autres comme le ferait le serveur) ;
 * un monde réparé : « Monde réparé (n / 6) : {gardien} s'éveille » ; son gardien à terre : « {monde} : son gardien,
   {gardien}, est à terre (n / 6 gardiens) » (des textes justes pour chaque gardien, la Sentinelle comme le Jardinier) ;
-  quelques secondes plus tard, le groupe **va aider** le monde pas encore fini où jouent le moins de groupes
-  (« EN ROUTE · … ») : une nouvelle instance de ce monde, son état partagé (réparation, missions faites) ;
+  **Horloger 6** (docs/RAIDS.md §55, les mêmes règles qu'Asterion) : quelques secondes plus tard, les joueurs du groupe qui l'a
+  abattu deviennent **spectateurs** (« SPECTATEURS · … a fini le monde … ») ; il ne part plus de lui-même vers un autre monde
+  (avant : « EN ROUTE · … », le monde où jouaient le moins de groupes) ;
+* un groupe **éliminé** regarde jusqu'à la fin du raid, sans retour ; sa place attend ; le groupe fini le plus tôt la
+  **reprend telle quelle**, dans la même instance (« APPEL À L'AIDE · … reprend sa place : tout y reste comme il l'a laissé »),
+  **même si d'autres groupes jouent encore dans ce monde** ; aucun groupe fini : la place attend ;
 * les six gardiens tombés, **tous les groupes gravissent la Montée**, puis l'atelier et **l'Innommé**, ses six premières
   phases dans l'ordre où les mondes ont été réparés (`RaidRun::setWorldOrder`) ; sa vie est **une seule pour tous** (les parts
   de toutes les instances additionnées) ; sa chute est la victoire ; **120 min** (le format du catalogue) écoulées avant, la
@@ -2175,7 +2180,8 @@ le raid joué de bout en bout, **victoire en 44:14 de jeu** (19 min 24 s de calc
 32:11 (Forge) ; gardiens à terre de 29:33 (Jardinier) à 40:04 (Forgeron-fourneau) ; 8 trajets « EN ROUTE » (le Glacier et
 la Forge, les plus longs, aidés par les groupes finis) ; la Montée ouverte à 40:04, les six groupes dans l'atelier vers 41:10,
 l'Innommé à 25 / 50 / 75 % à 42:30 / 43:04 / 43:34, vaincu à 44:14 ; 135 sauvetages du test (un joueur simulé coincé remis
-sur son chemin). Avec 16 joueurs (2 groupes, la Serre et le Glacier), la Serre est réparée en 23:27 et son groupe entre dans
+sur son chemin). Cette mesure date des règles de l'Horloger 5 (les groupes finis allaient aider ailleurs) ; elle n'a pas été
+refaite avec celles de l'Horloger 6. Avec 16 joueurs (2 groupes, la Serre et le Glacier), la Serre est réparée en 23:27 et son groupe entre dans
 l'arène du Jardinier à 24:07. Des joueurs simulés **qui peuvent tomber** n'ont pas été mesurés sur le raid entier (le §21
 mesure chaque monde seul).
 

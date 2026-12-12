@@ -137,7 +137,7 @@ void RaidSimulation::readShared() {
     // others' instances at this step (raidHorloger.ts: RAID_STATE). Asterion's: none (their routines share nothing).
     for (const auto& gp : groups_) {
         const Group& g = *gp;
-        if (!g.session) continue;
+        if (!g.session || g.wiped) continue;  // titan 23: its part already kept (its relief plays on under the same key)
         const int own = sharedOwnOf(*g.session);
         if (own <= 0) continue;
         int& part = shared_[{g.branch, g.stint}];
@@ -356,6 +356,45 @@ void RaidSimulation::moveGroup(Group& g, int branch, int zone) {
     visited_[static_cast<size_t>(branch)] = 1;
 }
 
+int RaidSimulation::indexOf(const Group& g) const {
+    for (size_t i = 0; i < groups_.size(); ++i)
+        if (groups_[i].get() == &g) return static_cast<int>(i);
+    return -1;
+}
+
+void RaidSimulation::relieveGroup(Group& g, Group& wiped) {
+    // Titan 23 / Horloger 6 (docs/RAIDS.md « Le groupe de relève reprend tout tel quel »): the server's relief instance
+    // replays the wiped instance's steps and goes on from them; here the very same instance (its TestSession) is taken
+    // over. Nothing of it changes: its zones wait (frozen) until a player of the relief is there, who comes at the last
+    // checkpoint; its boss's scaling stays the wiped group's.
+    const int idx = indexOf(g);
+    const bool homeHere = home_ == idx || downHome_ == idx;
+    const bool seatedHere = (seated_ && viewed_ == idx) || homeHere;
+    if (g.session)
+        g.past.push_back({g.branch, g.session->run().contributions().raidTable(), g.session->run().finishes(), g.session->run().contributions().records(),
+                          g.session->run().missionLog()});  // 2.79: display only
+    g.session = wiped.session;
+    TestSession& s = *g.session;
+    s.run().relieve();
+    s.setPlayers(g.seats);  // its own players on the instance's seats
+    s.setAdminSeated(seatedHere);
+    g.stint = wiped.stint;  // the same instance: its part of a shared health goes on
+    if (homeHere) {
+        if (viewed_ != idx) group(viewed_).session->run().setQuiet(true);
+        viewed_ = idx;
+        seated_ = true;
+        home_ = -1;
+        downHome_ = -1;
+    }
+    s.run().setQuiet(group(viewed_).session.get() != &s);
+    g.branch = wiped.branch;
+    g.waiting = false;
+    g.spectating = false;
+    g.relieves = wiped.id;
+    wiped.relievedBy = g.id;
+    ++g.moves;
+}
+
 bool RaidSimulation::begin() {
     if (branches_.empty()) return false;
     const int seven = heart_ >= 0 ? heart_ : static_cast<int>(branches_.size());
@@ -571,6 +610,7 @@ void RaidSimulation::aggregate() {
     // What every group did, accepted for its branch (the consensus of a real instance, here at once).
     for (const auto& gp : groups_) {
         const Group& g = *gp;
+        if (g.wiped) continue;  // what it did was counted before its wipe (its relief's instance is counted with the relief)
         const uint32_t mine = g.session->run().localDone() & kObjectiveBits;
         uint32_t& d = done_[static_cast<size_t>(g.branch)];
         const uint32_t fresh = mine & ~d;
@@ -702,14 +742,11 @@ void RaidSimulation::aggregate() {
             event("GROUPE ÉLIMINÉ · " + g.name + " dans " + where + " : ses joueurs regardent, sa part du Cœur reste comptée", WorldEvent::Kind::Danger);
             continue;
         }
-        if (raid_.move) {
-            // Raid 2: nobody replaces it (a group that finished its world goes to the world with the fewest groups).
-            event("GROUPE ÉLIMINÉ · " + g.name + " dans " + where + " : ses joueurs regardent, les autres groupes finiront sans lui",
-                  WorldEvent::Kind::Danger);
-            continue;
-        }
+        // Titan 23 / Horloger 6: its players spectate to the end of the raid; its place waits for a finished group to relieve
+        // it, everything there kept as it is (both raids).
         retake_[{g.branch, zone}] = g.name;
-        event("GROUPE ÉLIMINÉ · " + g.name + " dans " + where + " : ses joueurs regardent, la zone est à reprendre", WorldEvent::Kind::Danger);
+        event("GROUPE ÉLIMINÉ · " + g.name + " dans " + where + " : ses joueurs regardent jusqu'à la fin du raid, sa place attend une relève",
+              WorldEvent::Kind::Danger);
         if (!gigabossDown(g.branch)) vacancies_.push_back({g.branch, zone, g.id, tick_});
     }
     // §40: a group whose branch's gigaboss fell stays there, waiting (it never leaves to help a group that is only slow).
@@ -721,14 +758,18 @@ void RaidSimulation::aggregate() {
         g.waitingSince = tick_;
         const Branch& br = *branches_[static_cast<size_t>(g.branch)];
         if (heart_ >= 0 && gigabossesDown() >= heart_) continue;  // the seventh: everyone goes to the heart at once
-        if (raid_.move) continue;  // raid 2: it goes to another world (dispatchMoves)
-        event("SPECTATEURS · " + g.name + " a fini la branche " + partName(br) + " (" + br.gigaboss +
-                  " tombé) : ses joueurs regardent les autres groupes jusqu'à la chute des sept, un appel à l'aide ou la fin du raid",
-              WorldEvent::Kind::Group);
+        if (raid_.move)  // Horloger 6: a world finished, its group spectates as Asterion's
+            event("SPECTATEURS · " + g.name + " a fini le monde " + partName(br) + " (" + br.gigaboss +
+                      " à terre) : ses joueurs regardent les autres groupes jusqu'à la chute des six gardiens, un appel à l'aide ou la fin du raid",
+                  WorldEvent::Kind::Group);
+        else
+            event("SPECTATEURS · " + g.name + " a fini la branche " + partName(br) + " (" + br.gigaboss +
+                      " tombé) : ses joueurs regardent les autres groupes jusqu'à la chute des sept, un appel à l'aide ou la fin du raid",
+                  WorldEvent::Kind::Group);
     }
     // §42: kSpectateAfter after the fall (seen by its players), the group's instance stops: they watch the others. The
     // administrator who played in it keeps their place there (home_) and watches another group meanwhile.
-    for (size_t i = 0; i < groups_.size() && !raid_.move; ++i) {
+    for (size_t i = 0; i < groups_.size(); ++i) {  // Horloger 6: both raids
         Group& g = *groups_[i];
         if (!g.waiting || g.spectating || g.wiped || tick_ < g.waitingSince + kSpectateAfter) continue;
         if (heart_ >= 0 && gigabossesDown() >= heart_) continue;  // the seventh: the heart opens below
@@ -799,33 +840,7 @@ void RaidSimulation::aggregate() {
         return;
     }
     // §40: the waiting groups where the rules send them (twice a second); raid 2: to the world that needs them most.
-    if (tick_ % 60 == 0) {
-        if (raid_.move)
-            dispatchMoves();
-        else
-            dispatch();
-    }
-}
-
-void RaidSimulation::dispatchMoves() {
-    if (heartOpen_) return;
-    // Raid 2 (docs/HORLOGER.md §22): kSpectateAfter after its guardian's fall (its players saw it), a group goes to the world
-    // not done yet that has the fewest groups playing (ties: the first in the order of the hours). The worlds are chosen in
-    // the Dôme: never a group idle while a world waits.
-    for (auto& gp : groups_) {
-        Group& g = *gp;
-        if (!g.waiting || g.wiped || g.branch == heart_ || tick_ < g.waitingSince + kSpectateAfter) continue;
-        int best = -1;
-        for (int b = 0; b < partCount(); ++b)
-            if (!gigabossDown(b) && (best < 0 || groupsPlaying(b) < groupsPlaying(best))) best = b;
-        if (best < 0) return;  // every world done: the final route opens (aggregate)
-        const Branch& from = *branches_[static_cast<size_t>(g.branch)];
-        const Branch& to = *branches_[static_cast<size_t>(best)];
-        event("EN ROUTE · " + g.name + " a fini " + partName(from) + ", son gardien à terre : il rejoint " + partName(to) +
-                  (groupsPlaying(best) > 0 ? " pour aider les groupes qui y jouent" : ", où plus aucun groupe ne joue"),
-              WorldEvent::Kind::Group);
-        moveGroup(g, best, startZone(best));
-    }
+    if (tick_ % 60 == 0) dispatch();  // Horloger 6: the same rules for both raids
 }
 
 RaidSimulation::Group* RaidSimulation::longestWaiting() {
@@ -840,32 +855,37 @@ RaidSimulation::Group* RaidSimulation::longestWaiting() {
 
 void RaidSimulation::dispatch() {
     if (heartOpen_) return;
-    // 1. A wiped group's place (oldest first): a waiting group replaces it where it fell, the branch's validated state
-    //    kept (as the server's retake: start_zone). Its branch fallen since: nothing to replace.
+    // A wiped group's place (in the order of the wipes): the finished group that has waited the longest relieves it in its
+    // very instance (titan 23 / Horloger 6: everything there exactly as it was left). Its part fallen since: nothing to do.
     for (auto it = vacancies_.begin(); it != vacancies_.end();) {
         if (gigabossDown(it->branch)) {
             it = vacancies_.erase(it);
             continue;
         }
-        // §41: never where a group still plays (one group per branch).
-        if (groupsPlaying(it->branch) > 0) {
+        // §41: never where a group still plays (Asterion: one group per branch). Horloger 6: a world is shared, the relief
+        // goes even while other groups play there.
+        if (!raid_.move && groupsPlaying(it->branch) > 0) {
             ++it;
             continue;
         }
         Group* w = longestWaiting();
-        if (!w) return;  // nobody waits yet: the place stays to take
+        if (!w) return;  // nobody finished yet: the place waits
+        Group* gone = nullptr;
+        for (const auto& g : groups_)
+            if (g->id == it->group) gone = g.get();
+        if (!gone || !gone->session) {
+            it = vacancies_.erase(it);
+            continue;
+        }
         const Branch& br = *branches_[static_cast<size_t>(it->branch)];
         const ZoneInfo* z = br.zone(it->zone);
-        std::string wiped = "?";
-        for (const auto& g : groups_)
-            if (g->id == it->group) wiped = g->name;
         // §42: the call for help of a wiped group, answered by the finished group that has waited the longest (spectating or
-        // not yet): its players stop watching and take the zone back.
-        event("APPEL À L'AIDE · " + wiped + ", éliminé dans " + (z ? z->name : std::string("?")) + " (" + partName(br) + ") : " + w->name +
-                  ", qui a fini sa branche, quitte le mode spectateur et le remplace dans cette zone",
+        // not yet): its players stop watching and take its place, where it was.
+        event("APPEL À L'AIDE · " + gone->name + ", éliminé dans " + (z ? z->name : std::string("?")) + " (" + partName(br) + ") : " + w->name +
+                  (raid_.move ? ", qui a fini son monde" : ", qui a fini sa branche") +
+                  ", quitte le mode spectateur et reprend sa place : tout y reste comme il l'a laissé",
               WorldEvent::Kind::World);
-        moveGroup(*w, it->branch, it->zone);
-        w->relieves = it->group;
+        relieveGroup(*w, *gone);
         it = vacancies_.erase(it);
     }
     // §41: nothing else (no branch nobody plays, no second group in a branch: always seven groups, one per branch).
@@ -889,13 +909,13 @@ uint64_t RaidSimulation::hash() const {
 
 int RaidSimulation::botDeaths() const {
     int k = 0;
-    for (const auto& g : groups_) k += g->session ? g->session->botDeaths() : 0;
+    for (const auto& g : groups_) k += g->session && !g->relievedBy ? g->session->botDeaths() : 0;  // a shared instance once
     return k;
 }
 
 int RaidSimulation::rescues() const {
     int k = 0;
-    for (const auto& g : groups_) k += g->session ? g->session->rescues() : 0;
+    for (const auto& g : groups_) k += g->session && !g->relievedBy ? g->session->rescues() : 0;
     return k;
 }
 

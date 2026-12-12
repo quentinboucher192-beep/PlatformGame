@@ -792,28 +792,173 @@ TEST_CASE("raid simulation (raid 2): the catalogue's groups — groups of 8 comp
     CHECK(sim.seated() && sim.viewed() == 0);
 }
 
-TEST_CASE("raid simulation (raid 2): a world's guardian fallen, its group goes to the world not done yet with the fewest groups") {
+TEST_CASE("raid simulation (Horloger 6): a world's guardian fallen, its group spectates (never another world on its own); it relieves a wiped group, even while others play in that world") {
+    // docs/HORLOGER.md §22: the same rules between the groups as Asterion's. Before (Horloger 5), a group whose guardian fell went
+    // to the world with the fewest groups.
     Svc s;
     raid::SimSetup setup;
     setup.raid = "horloger";
-    setup.players = 16;  // two groups: la Serre, le Glacier
+    setup.players = 56;  // seven groups of 8: la Serre has two (groups 1 and 7)
     setup.minutes = 0;
-    setup.given = {"horloger_serre"};
+    setup.given = {"horloger_glacier"};  // the Glacier's group (group 2) has nothing left to do from the start
     raid::RaidSimulation sim(s.ws(), setup);
     CHECK(sim.begin());
-    CHECK(sim.gigabossDown(0));
-    CHECK(sim.repairOrder() == std::vector<int>({0}));  // the world given whole: the first of l'Innommé's phases
+    CHECK(sim.gigabossDown(1));
+    CHECK(sim.repairOrder() == std::vector<int>({1}));  // the world given whole: the first of l'Innommé's phases
+    CHECK(sim.group(0).branch == 0 && sim.group(6).branch == 0);
+    sim.watch(0);
     for (int t = 0; t < 7 * kSimHz; ++t) sim.step(InputFrame{});
-    // Five seconds after the fall it saw, it leaves (never a spectator: the worlds are shared), to the first world nobody plays.
-    CHECK(sim.group(0).branch == 2);
-    CHECK(sim.group(0).moves == 1);
-    CHECK(!sim.group(0).waiting && !sim.group(0).spectating);
+    // Five seconds after the fall it saw, its players spectate: it stays where it is.
     CHECK(sim.group(1).branch == 1);
-    CHECK(sim.seated() && sim.viewed() == 0);  // the administrator moved with their group
+    CHECK(sim.group(1).moves == 0);
+    CHECK(sim.group(1).waiting && sim.group(1).spectating);
+    for (int k = 0; k < 7; ++k)
+        if (k != 1) CHECK(sim.group(k).moves == 0);
     bool told = false;
-    for (const auto& e : sim.feed()) told = told || e.text.find("EN ROUTE") != std::string::npos;
+    for (const auto& e : sim.feed()) {
+        told = told || e.text.find("SPECTATEURS · Groupe 2 a fini le monde") == 0;
+        CHECK(e.text.find("EN ROUTE") == std::string::npos);
+    }
     CHECK(told);
+    // Group 1 wiped in la Serre while group 7 still plays there: group 2 relieves it, in its very instance.
+    raid::TestSession* wipedSession = sim.group(0).session.get();
+    wipeGroup(sim, 0);
+    for (int k = 0; k < 2 * kSimHz && !sim.group(0).wiped; ++k) sim.step(InputFrame{});
+    CHECK(sim.group(0).wiped);
+    for (int k = 0; k < kSimHz; ++k) sim.step(InputFrame{});
+    const raid::RaidSimulation::Group& g = sim.group(1);
+    CHECK(g.branch == 0);
+    CHECK(g.relieves == 1);
+    CHECK(sim.group(0).relievedBy == 2);
+    CHECK(!g.waiting && !g.spectating);
+    CHECK(g.session.get() == wipedSession);  // the same instance, taken over
+    CHECK(!g.session->run().wiped());
+    CHECK(g.session->run().reliefs() == 1);
+    CHECK(g.session->players() == 8);
+    CHECK(sim.group(6).branch == 0 && !sim.group(6).wiped);  // the other group of la Serre plays on
+    CHECK(sim.vacancies().empty());
+    told = false;
+    for (const auto& e : sim.feed()) told = told || e.text.find("APPEL À L'AIDE · Groupe 1, éliminé dans") == 0;
+    CHECK(told);
+    // A wiped group never plays again: it stays wiped, its players spectators, whatever happens after.
+    for (int k = 0; k < 5 * kSimHz; ++k) sim.step(InputFrame{});
+    CHECK(sim.group(0).wiped);
+    CHECK(!sim.join(0));
     CHECK(!sim.heartOpen());
+}
+
+TEST_CASE("raid simulation (titan 23): a wiped group never comes back; nobody finished: its place waits; the first finished group relieves it later, in the order of the wipes") {
+    Svc s;
+    raid::SimSetup setup;
+    setup.players = 21;
+    setup.invincible = false;
+    raid::RaidSimulation sim(s.ws(), setup);
+    CHECK(sim.begin());
+    sim.watch(0);
+    for (int t = 0; t < kSimHz; ++t) sim.step(InputFrame{});
+    wipeGroup(sim, 3);
+    for (int t = 0; t < kSimHz; ++t) sim.step(InputFrame{});
+    wipeGroup(sim, 5);
+    for (int t = 0; t < 3 * kSimHz; ++t) sim.step(InputFrame{});
+    CHECK(sim.group(3).wiped && sim.group(5).wiped);
+    CHECK(sim.vacancies().size() == 2u);  // nobody finished: both places wait
+    CHECK(sim.vacancies().front().group == 4);  // the first wiped first
+    for (int k = 0; k < 7; ++k) CHECK(sim.group(k).moves == 0);
+    CHECK(!sim.join(3));  // never a seat in a wiped group again
+    CHECK(sim.outcome() == raid::RaidSimulation::Outcome::Running);
+}
+
+TEST_CASE("raid run (titan 23): a relief takes the wiped instance over exactly as it was left — frozen until one of its players is there, the dead stay dead, the objectives and the checkpoint kept; the relay's flag does the same") {
+    // docs/RAIDS.md « Le groupe de relève reprend tout tel quel »: Asterion's branch and a world of the Horloger.
+    Svc s;
+    for (const char* id : {"bras_droit", "horloger_serre"}) {
+        const raid::Branch* br = raid::Branch::builtin(id);
+        CHECK(br != nullptr);
+        if (!br) continue;
+        for (const bool byFlag : {false, true}) {
+            raid::RaidRun::Test t;
+            t.on = true;
+            t.invincible = false;
+            t.players = 4;
+            raid::TestSession session(s.ws(), *br, t);
+            session.setAdminSeated(false);
+            session.setBotsInvincible(true);
+            CHECK(session.begin(br->startZone));
+            for (int k = 0; k < 30 * kSimHz; ++k) session.step(InputFrame{});
+            raid::RaidRun& run = session.run();
+            // Wiped: every player down at once.
+            for (int z : run.zonesLoaded())
+                if (GameWorld* w = run.worldOf(z))
+                    for (int seat = 0; seat < w->teamSize(); ++seat)
+                        if (w->member(seat).presence == GameWorld::Presence::Playing) {
+                            GameWorld::PlayerScope sc(*w, seat);
+                            w->playerAt(seat).kill(*w);
+                        }
+            for (int k = 0; k < 4 * kSimHz && !run.wiped(); ++k) session.step(InputFrame{});
+            CHECK(run.wiped());
+            // From now on, the relief instance's relay: its seats vacant until a player of the relief joins.
+            std::vector<InputFrame> vacant(raid::kMaxInstancePlayers);
+            for (InputFrame& f : vacant) f.flags = InputFrame::Vacant;
+            if (!run.wiped()) continue;
+            const int zone = run.wipedZone() > 0 ? run.wipedZone() : run.zone();
+            GameWorld* w = run.worldOf(zone);
+            CHECK(w != nullptr);
+            if (!w) continue;
+            // What the zone holds when the group fell.
+            struct Foe {
+                uint32_t uid;
+                float hp, x, y;
+            };
+            auto foes = [&] {
+                std::vector<Foe> out;
+                for (const auto& e : w->enemies())
+                    if (e->alive()) out.push_back({e->uid(), e->hp(), e->box.x, e->box.y});
+                return out;
+            };
+            const std::vector<Foe> before = foes();
+            std::vector<uint32_t> dead;
+            for (const auto& e : w->enemies())
+                if (!e->alive()) dead.push_back(e->uid());
+            const uint32_t done = run.localDone();
+            const float clock = w->time();
+            const Vec2 checkpoint = w->respawnPoint();
+            // The relief: the relay's first step (its flag on every seat's frame), or RaidRun::relieve directly (the simulation).
+            if (byFlag) {
+                std::vector<InputFrame> first = vacant;
+                for (InputFrame& f : first) f.flags |= InputFrame::Relief;
+                run.step(first.data(), raid::kMaxInstancePlayers, session.branchState());
+                CHECK(run.relievedNow());
+            } else {
+                run.relieve();
+            }
+            CHECK(!run.wiped());
+            CHECK(run.reliefs() == 1);
+            CHECK(run.awaitingRelief(zone));
+            // Nobody of the relief there yet: nothing of the zone moves.
+            for (int k = 0; k < 2 * kSimHz; ++k) run.step(vacant.data(), raid::kMaxInstancePlayers, session.branchState());
+            CHECK(std::abs(w->time() - clock) < 1e-4f);
+            const std::vector<Foe> frozen = foes();
+            CHECK(frozen.size() == before.size());
+            for (size_t i = 0; i < frozen.size() && i < before.size(); ++i) {
+                CHECK(frozen[i].uid == before[i].uid);
+                CHECK(frozen[i].hp == before[i].hp);
+                CHECK(frozen[i].x == before[i].x && frozen[i].y == before[i].y);
+            }
+            CHECK(run.localDone() == done);
+            // A player of the relief takes seat 0: the zone goes on from there, the player at the last checkpoint.
+            std::vector<InputFrame> one = vacant;
+            one[0] = InputFrame{};
+            for (int k = 0; k < kSimHz; ++k) run.step(one.data(), raid::kMaxInstancePlayers, session.branchState());
+            CHECK(!run.awaitingRelief(zone));
+            CHECK(w->time() > clock);
+            CHECK(w->member(0).presence == GameWorld::Presence::Playing);
+            CHECK(std::abs(w->playerAt(0).feet().x - checkpoint.x) < 6.0f * 32.0f);
+            for (const auto& e : w->enemies())
+                if (e->alive()) CHECK(std::find(dead.begin(), dead.end(), e->uid()) == dead.end());  // the dead stay dead
+            CHECK((run.localDone() & done) == done);
+            CHECK(!run.wiped());
+        }
+    }
 }
 
 TEST_CASE("raid simulation (raid 2): the six guardians fallen, every group climbs the final route, l'Innommé's phases in the order of the repairs") {

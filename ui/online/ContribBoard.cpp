@@ -495,7 +495,9 @@ void fromSimulation(Model& m, const raid::RaidSimulation& sim, int mine, const s
         for (const auto& st : g.past)
             if (st.branch >= 0 && st.branch < static_cast<int>(branches.size()))
                 addInstance(m, gi, *branches[static_cast<size_t>(st.branch)], st.records, st.rows, st.missions, seats);
-        addRun(m, gi, g.session->run(), seats);
+        // Titan 23 / Horloger 6: a wiped group's instance taken over by its relief is shown once, with the relief (who held
+        // each seat, its own players first, is in the run's records).
+        if (g.relievedBy == 0) addRun(m, gi, g.session->run(), seats);
     }
     // Each part's life, as the simulation knows it (exactly).
     int down = 0;

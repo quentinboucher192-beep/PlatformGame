@@ -322,6 +322,7 @@ interface InstanceRow {
     started_at: string | null;
     wiped_zone?: number | null;  // 2.75 (raidWipe.ts): the group wiped there (spectators only)
     start_zone?: number | null;  // 2.75 (raidWipe.ts): where a retake begins (0 / null: the armory)
+    prelude?: number | null;     // titan 23 (raidWipe.ts): a relief's first own step (the wiped instance's replayed before)
 }
 
 async function eventOf(db: D1Database, id: string): Promise<EventRow> {
@@ -526,8 +527,13 @@ export async function report(ctx: Ctx): Promise<Response> {
     const state = raidState(e, now);
     if (state !== "en_cours" && !(state === "termine" && Date.parse(now) - Date.parse(e.ends_at) < 10 * 60000))
         return reject("le raid n'est pas en cours");
+    // Titan 23 / Horloger 6: a relief instance replays the wiped instance's steps first (`prelude`): nothing of them is its
+    // own (the wiped group's reports were its instance's), and only its own steps are measured against its clock.
+    const prelude = Math.max(0, inst.prelude ?? 0);
+    if (prelude > 0 && tick <= prelude) return reject("avant la relève : ces pas sont ceux du groupe éliminé");
     const started = inst.started_at ? Date.parse(inst.started_at) : NaN;
-    if (!Number.isFinite(started) || tick > Math.ceil(((Date.parse(now) - started) / 1000) * 120) + TICK_SLACK) return reject("pas impossible depuis le début de l'instance");
+    if (!Number.isFinite(started) || tick - prelude > Math.ceil(((Date.parse(now) - started) / 1000) * 120) + TICK_SLACK)
+        return reject("pas impossible depuis le début de l'instance");
     // 2.68: the instance's branch (any of the seven) and its state with the titan's links.
     const cat = catalogById(inst.branch) ?? (BRANCH as unknown as Catalog);
     if (zone > cat.zones.length) return reject("zone inconnue");
@@ -562,7 +568,8 @@ export async function report(ctx: Ctx): Promise<Response> {
         // the game holds the arena at the group's first arrival, from the instance's « zones » report of that arrival).
         const film = entryFilmOf(inst.branch);
         const bossZone = cat.zones.find((z) => (z as { boss?: boolean }).boss)?.id ?? 0;
-        if (film && zone === bossZone && inst.start_zone !== bossZone) {
+        // Titan 23: a relief goes on with the wiped instance's arena as it was (its film played in that instance, or not yet).
+        if (film && zone === bossZone && inst.start_zone !== bossZone && prelude === 0) {
             const rows = await db.prepare("SELECT value FROM raid_reports WHERE instance_id = ?1 AND report_key LIKE 's:%'").bind(id).all<{ value: string }>();
             const why = entryHoldProblem(film, inst.start_zone, bossZone, arrivalTick(rows.results.map((r) => r.value), bossZone), tick);
             if (why) return reject(why);
@@ -753,6 +760,8 @@ export async function report(ctx: Ctx): Promise<Response> {
                 await grantBossFall(db, e, world, now); // its rewards (docs/HORLOGER.md « Les récompenses de l'Horloger »)
                 const rooms = await db.prepare("SELECT id FROM raid_instances WHERE event_id = ?1 AND players > 0").bind(e.id).all<{ id: string }>();
                 ctx.exec.waitUntil(Promise.allSettled(rooms.results.map((r) => ask(ctx.env, r.id, "/raid-state"))));
+                // Horloger 6: its groups finished their world: the calls for help waiting are answered by them.
+                if (!isFinal(world.id)) await answerCallsAfterFall(db, e.id, inst.branch);
             }
         } else if (kind === "heart") {
             // 2.74 (phase 6): this instance's part (the highest accepted), the others told at a step; the fall

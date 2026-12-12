@@ -737,6 +737,15 @@ public:
     void reachExit(const LevelEntity& exitEntity);
     void failLevel(const std::string& reason);
     const std::string& failReason() const { return failReason_; }
+    /// Titan 23 / Horloger 6 (raids, docs/RAIDS.md « Le groupe de relève reprend tout tel quel »): a raid zone whose group
+    /// was wiped (failLevel) plays again as it is for the group that relieves it: the level back in play, the controls
+    /// given back; nothing else of the world changes (its enemies, bosses, mechanisms and checkpoint stay as they are).
+    void resumeAfterWipe();
+    /// Titan 23 / Horloger 6: a seat freed for the group of relief (its soul gone, the zone's start powers, every heart):
+    /// whoever takes it next joins as a late player does (near an ally in play, else at the last checkpoint).
+    void vacateSeat(int i) {
+        if (i >= 0 && i < teamSize()) vacateMember(i);
+    }
     void startBoss(Enemy& boss);
     Enemy* activeBoss() const { return boss_; }
     /// Arena of the boss fight in progress (the camera frames it), if any.

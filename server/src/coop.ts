@@ -85,6 +85,12 @@ export const FLAG_SKIP = 1;
 export const FLAG_STANDBY = 2;
 /** 2.65 (raids): a seat nobody holds; set by the relay only, like Standby. */
 export const FLAG_VACANT = 4;
+/**
+ * Titan 23 / Horloger 6 (raidWipe.ts, docs/RAIDS.md « Le groupe de relève reprend tout tel quel »): the first step a relief
+ * instance gives after the wiped instance's steps it replays (every seat's frame): from it the game goes on with the zones
+ * exactly as the wiped group left them. Set by the relay only (never accepted from a game).
+ */
+export const FLAG_RELIEF = 128;
 /** Messages of one socket per second at most (inputs come about 60 times a second). */
 export const MAX_MESSAGES_PER_SECOND = 200;
 export const MAX_MESSAGE_BYTES = 16 * 1024;
@@ -242,7 +248,7 @@ export function readFrames(r: In, count: number): Frame[] | null {
         };
         if (!r.ok) return null;
         if ((f.held | f.pressed | f.released) & ~ACTION_MASK) return null;
-        if (f.flags & ~(FLAG_SKIP | FLAG_STANDBY | FLAG_VACANT) || !validChoice(f.choice) || f.mx === -128 || f.my === -128) return null;
+        if (f.flags & ~(FLAG_SKIP | FLAG_STANDBY | FLAG_VACANT | FLAG_RELIEF) || !validChoice(f.choice) || f.mx === -128 || f.my === -128) return null;
         out.push(f);
         prev = f;
     }
@@ -303,6 +309,12 @@ export interface RaidRoomInfo {
     revision: number;
     /** 2.75 (raidWipe.ts): the group was wiped: no seat any more, its sockets only watch. */
     wiped?: boolean;
+    /**
+     * Titan 23 / Horloger 6: a relief instance (raidWipe.ts relieve): the wiped instance whose game it replays first (its
+     * relay's /export), and the step its own game begins at (FLAG_RELIEF on every seat's frame): 0 when nothing was imported.
+     */
+    relieves?: string;
+    reliefAt?: number;
 }
 
 /** 2.75: the seat a watching socket is told (WELCOME): it never holds one (NetCoopLink::kWatcherSeat). */
@@ -408,6 +420,41 @@ export function decodeHistory(bytes: Uint8Array, count: number, players: number)
     return out;
 }
 
+/**
+ * Titan 23 / Horloger 6: a wiped instance's game for its relief's relay (/export): u32 length of its JSON (players, delay,
+ * attempt, next, raidStates, raidMask, raidHeart), that JSON, then its whole history compact (encodeHistory).
+ */
+export function exportGame(game: SavedGame, history: Frame[]): Uint8Array {
+    const meta = new TextEncoder().encode(
+        JSON.stringify({ players: game.players, delay: game.delay, attempt: game.attempt, next: game.next, raidStates: game.raidStates, raidMask: game.raidMask, raidHeart: game.raidHeart ?? null }),
+    );
+    const steps = encodeHistory(history, 0, game.next, game.players);
+    const out = new Uint8Array(4 + meta.length + steps.length);
+    new DataView(out.buffer).setUint32(0, meta.length, true);
+    out.set(meta, 4);
+    out.set(steps, 4 + meta.length);
+    return out;
+}
+
+/** Titan 23 / Horloger 6: exportGame read back (null when malformed: the relief then starts a fresh instance). */
+export function importGame(bytes: Uint8Array): { game: SavedGame; history: Frame[] } | null {
+    try {
+        if (bytes.length < 4) return null;
+        const len = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(0, true);
+        if (4 + len > bytes.length) return null;
+        const m = JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + len))) as Partial<SavedGame>;
+        const players = Number(m.players), next = Number(m.next), delay = Number(m.delay);
+        if (!Number.isInteger(players) || players < 1 || players > MAX_RAID_PLAYERS || !Number.isInteger(next) || next < 1 || next >= MAX_TICKS) return null;
+        if (!Number.isInteger(delay) || delay < 0 || delay > 15 || typeof m.attempt !== "string" || !Array.isArray(m.raidStates)) return null;
+        const history = decodeHistory(bytes.subarray(4 + len), next, players);
+        if (!history) return null;
+        const game: SavedGame = { players, delay, attempt: m.attempt, next, seats: [], raidStates: m.raidStates, raidMask: Number(m.raidMask) >>> 0, raidHeart: m.raidHeart ?? null };
+        return { game, history };
+    } catch {
+        return null;
+    }
+}
+
 export class CoopRoom extends DurableObject<Bindings> {
     private info: RoomInfo | null = null;
     /** 2.80: the version of the rules of cooperation the room plays (its first player's: the host's). */
@@ -465,7 +512,7 @@ export class CoopRoom extends DurableObject<Bindings> {
         switch (url.pathname) {
             case "/create": {
                 const body = (await request.json()) as RoomInfo & { host_name: string };
-                if (this.info) return Response.json({ error: "exists" }, { status: 409 });
+                if (this.info) return Response.json({ error: "exists", prelude: this.info.raid?.reliefAt ?? 0 }, { status: 409 });
                 this.info = { id: body.id, host: body.host, level: body.level, invited: [], created: Date.now(), raid: body.raid, test: body.test };
                 if (!body.raid && !body.test) {
                     // 2.121 (coopRooms.ts): private unless the host chose public; its line in the list of the rooms.
@@ -473,9 +520,18 @@ export class CoopRoom extends DurableObject<Bindings> {
                     this.info.extreme = body.extreme === true;
                     this.syncRoom(true);
                 }
+                if (this.info.raid?.relieves) await this.importRelief(this.info.raid.relieves); // titan 23 / Horloger 6
                 if (this.info.raid) await this.ctx.storage.put("info", this.info); // 2.74: a raid room outlives its object
                 if (this.info.test) this.testPlaces.set(body.host, { group: 0, invincible: !!this.info.test.invincible }); // 2.80
-                return Response.json({ ok: true });
+                return Response.json({ ok: true, prelude: this.info.raid?.reliefAt ?? 0 });
+            }
+            case "/export": {
+                // Titan 23 / Horloger 6 (raidWipe.ts): a wiped instance's game, for the relay of the instance that relieves it
+                // (never routed from outside: the Worker's DO-to-DO request only). Its steps as the storage keeps them.
+                if (!this.info?.raid?.wiped) return Response.json({ error: "not wiped" }, { status: 409 });
+                const g = this.started && this.players > 0 ? { game: this.savedGame(this.next), history: this.history } : await this.storedGame();
+                if (!g || g.game.next < 1) return Response.json({ error: "no game" }, { status: 404 });
+                return new Response(exportGame(g.game, g.history), { headers: { "content-type": "application/octet-stream" } });
             }
             case "/test-place": {
                 // 2.80 (raidTests.ts, the Worker checked the administrator): a player's group and « Invincible »,
@@ -600,6 +656,12 @@ export class CoopRoom extends DurableObject<Bindings> {
             this.freeIdle(now);
             if (!this.started) return; // 2.80: a test ended by freeIdle
             if (this.seats.every((s) => s.vacant && !s.ws)) {
+                if (this.info?.raid?.reliefAt && !this.info.raid.wiped) {
+                    // Titan 23 / Horloger 6: a relief instance keeps its game (the wiped group's, then its own) for its players to
+                    // come back to, exactly where it is: stored, the alarm stops until a socket comes (never a fresh game).
+                    await this.persist();
+                    return;
+                }
                 if (this.info?.test) this.endTest(EndReason.HostLeft);
                 else await this.closeGame();
                 return;
@@ -1398,6 +1460,7 @@ export class CoopRoom extends DurableObject<Bindings> {
                     f = s.pending[0]!;
                 }
                 s.pending.shift();
+                if (raid && this.next === this.info?.raid?.reliefAt) f = { ...f, flags: f.flags | FLAG_RELIEF }; // titan 23: the relief begins
                 this.history.push(f);
             }
             if (taken && test) this.refreshTestTable(this.next); // 2.80: a player takes their seat at this step
@@ -1505,13 +1568,16 @@ export class CoopRoom extends DurableObject<Bindings> {
 
     /** 2.74 (raids): the instance's game is over (every seat free, nobody connected): memory and storage. */
     private async closeGame() {
+        // Titan 23 / Horloger 6: a wiped instance's game stays stored (its relief replays it: /export), the rest is forgotten.
+        const keep = !!this.info?.raid?.wiped;
+        if (keep && this.started) await this.persist().catch(() => undefined);
         this.forget();
         if (this.info?.raid && this.env.RAID_CHAT_ROOMS) // 2.95: its « Raid » lines go no more to this room
             await chatRoom(this.env, this.info.raid.event_id)
                 .fetch("https://raid-chat/leave", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ room: this.info.id }) })
                 .catch(() => undefined);
         try {
-            await this.ctx.storage.deleteAll();
+            if (!keep) await this.ctx.storage.deleteAll();
             if (this.info) await this.ctx.storage.put("info", this.info);
         } catch {
             /* the next start overwrites it */
@@ -1552,6 +1618,69 @@ export class CoopRoom extends DurableObject<Bindings> {
         if (tail > 0 && next !== this.storedSteps) entries["h:" + full] = encodeHistory(this.history, full * HISTORY_CHUNK, tail, this.players); // unchanged: not written again
         await this.ctx.storage.put(entries);
         this.storedSteps = next;
+    }
+
+    /** Titan 23 / Horloger 6: the game as the storage keeps it (its history decoded), null when none or damaged. */
+    private async storedGame(): Promise<{ game: SavedGame; history: Frame[] } | null> {
+        const game = (await this.ctx.storage.get("game")) as SavedGame | undefined;
+        if (!game || game.players < 1 || game.players > MAX_RAID_PLAYERS) return null;
+        const parts = Math.ceil(game.next / HISTORY_CHUNK);
+        const history: Frame[] = [];
+        for (let at = 0; at < parts; at += 100) {
+            const keys: string[] = [];
+            for (let c = at; c < Math.min(parts, at + 100); ++c) keys.push("h:" + c);
+            const got = await this.ctx.storage.get(keys);
+            for (let c = at; c < Math.min(parts, at + 100); ++c) {
+                const bytes = got.get("h:" + c);
+                const part = bytes instanceof Uint8Array ? decodeHistory(bytes, Math.min(HISTORY_CHUNK, game.next - c * HISTORY_CHUNK), game.players) : null;
+                if (!part) return null;
+                for (const f of part) history.push(f);
+            }
+        }
+        return { game, history };
+    }
+
+    /**
+     * Titan 23 / Horloger 6 (docs/RAIDS.md « Le groupe de relève reprend tout tel quel »): a relief instance's relay starts from
+     * the wiped instance's game: its steps (every computer of the relief replays them: the same zones, monsters, boss, timers),
+     * its seats all free (the relief's players take them as late joins), and FLAG_RELIEF on the first step it gives. Nothing
+     * comes from a game: the wiped relay's own storage. Nothing imported (no game stored): a fresh instance, as before.
+     */
+    private async importRelief(wiped: string): Promise<void> {
+        if (!this.info?.raid) return;
+        try {
+            const res = await stub(this.env, wiped).fetch("https://coop/export");
+            if (!res.ok) return;
+            const g = importGame(new Uint8Array(await res.arrayBuffer()));
+            if (!g) return;
+            const now = Date.now();
+            this.players = g.game.players;
+            this.delay = g.game.delay;
+            this.attempt = g.game.attempt;
+            this.history = g.history;
+            this.next = g.game.next;
+            this.flushed = g.game.next;
+            this.savedChunks = 0;
+            this.storedSteps = 0;
+            this.raidStates = g.game.raidStates.map(([t, m, h]) => [t, m, h ?? null] as [number, number, number | null]);
+            this.raidMask = g.game.raidMask;
+            this.raidHeart = g.game.raidHeart ?? null;
+            this.seats = [];
+            for (let k = 0; k < this.players; ++k) {
+                const s = this.seats[this.addSeat("", "")]!;
+                s.vacant = true;
+                s.absent = true;
+                s.absentFrom = this.next;
+                s.absentAt = now;
+            }
+            this.started = true;
+            this.info.raid.reliefAt = this.next;
+            await this.persist();
+            if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(now + 1000);
+            log("info", "coop_relief_imported", { room: this.info.id, from: wiped, steps: this.next });
+        } catch (err) {
+            log("error", "coop_relief_import_failed", { room: this.info.id, error: err instanceof Error ? err.message : String(err) });
+        }
     }
 
     /**

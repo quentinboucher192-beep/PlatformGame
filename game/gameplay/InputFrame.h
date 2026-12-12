@@ -28,6 +28,9 @@ struct InputFrame {
     /// attempt), a measure point placed here (A, then B). The world reads Nova's state after
     /// the step (GameWorld::noteMarks); nothing of the simulation changes: a run plays the same
     /// with or without them, and its replay keeps them (the flags byte is stored as it is).
+    /// Relief (titan 23 / Horloger 6, raids, docs/RAIDS.md « Le groupe de relève reprend tout tel quel »): set by the relay
+    /// only, on every seat's frame of the first step a relief instance gives after the wiped instance's game it took over
+    /// (RaidRun: the group of relief takes the wiped group's place, every zone exactly as it was); never from a game.
     enum Flag : uint8_t {
         SkipCinematic = 1,
         Standby = 2,
@@ -35,7 +38,8 @@ struct InputFrame {
         PlaceStartPos = 8,
         PrevStartPos = 16,
         NextStartPos = 32,
-        PlaceMeasure = 64
+        PlaceMeasure = 64,
+        Relief = 128
     };
     static constexpr uint8_t kMarkFlags = PlaceStartPos | PrevStartPos | NextStartPos | PlaceMeasure;
     /// Answer to a pending power offer (GameWorld::powerOffer): 1..8 replaces that slot,
