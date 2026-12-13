@@ -33,6 +33,14 @@ export const RULES = {
     backupCheck: { name: "backup_check", limit: 20, windowSeconds: 3600 },
     backupApply: { name: "backup_apply", limit: 600, windowSeconds: 3600 },
     reads: { name: "reads", limit: 300, windowSeconds: 60 },
+    // Site de gestion (site.ts): the login links made in the game (per account), the links opened (per IP), the
+    // favourites changed, the ZIPs of a folder (per account); the files and thumbnails of the asset pack, read by
+    // the dozen when a folder opens, counted in the isolate's memory per session (memoryLimit), never in D1.
+    siteLink: { name: "site_link", limit: 20, windowSeconds: 3600 },
+    siteLogin: { name: "site_login", limit: 30, windowSeconds: 900 },
+    siteWrite: { name: "site_write", limit: 600, windowSeconds: 3600 },
+    siteZip: { name: "site_zip", limit: 30, windowSeconds: 3600 },
+    siteBytes: { name: "site_bytes", limit: 2400, windowSeconds: 60 },
     accountDelete: { name: "account_delete", limit: 5, windowSeconds: 3600 },
     socialMessage: { name: "social_message", limit: 30, windowSeconds: 60 },
     socialGroup: { name: "social_group", limit: 10, windowSeconds: 3600 },

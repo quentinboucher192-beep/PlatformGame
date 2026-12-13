@@ -69,6 +69,8 @@ export const ADMIN_ACTIONS = {
     coop: ["admin_coop_level_changed"],
     // ADMINISTRATION › Modération (moderation.ts): a reported comment restored or removed, a record held for review verified or rejected.
     moderation: ["admin_comment_restored", "admin_comment_removed", "admin_record_verified", "admin_record_rejected"],
+    // Site de gestion (site.ts, docs/online/SITE.md): a login link made in the game, a session opened with it.
+    site: ["admin_site_link", "site_login"],
     // Backups (ADMINISTRATION › Sauvegardes, backups.ts): copies, downloads, imports. Never a passphrase.
     backup: [
         "backup_created",
@@ -99,9 +101,10 @@ const ALL_ADMIN_ACTIONS: readonly string[] = [
         ...ADMIN_ACTIONS.tas,
         ...ADMIN_ACTIONS.coop,
         ...ADMIN_ACTIONS.moderation,
+        ...ADMIN_ACTIONS.site,
     ]),
 ];
-const LOG_KINDS = ["all", "role", "challenge", "refused", "backup", "campaign", "creation", "enemy", "account", "clan", "raid", "gift", "tas", "coop", "moderation"] as const;
+export const LOG_KINDS = ["all", "role", "challenge", "refused", "backup", "campaign", "creation", "enemy", "account", "clan", "raid", "gift", "tas", "coop", "moderation", "site"] as const;
 
 const ID_RE = /^[A-Za-z0-9-]{8,64}$/;
 
@@ -242,6 +245,25 @@ export async function playerLevels(ctx: Ctx): Promise<Response> {
 }
 
 const PLAYER_COLUMNS = `p.*, (SELECT COUNT(*) FROM community_levels c WHERE c.author_id = p.id AND c.status = 'published') AS creations`;
+/** A player online (presence hidden or not): its presence seen since `?N` (onlineSince()). */
+const ONLINE_WHERE = "p.presence_state IS NOT NULL AND p.presence_at >= ?";
+const onlineSince = () => new Date(Date.now() - PRESENCE_TIMEOUT_MS).toISOString();
+const PLAYER_TOTALS_SQL = "SELECT COUNT(*) AS n, COALESCE(SUM(role = 'admin'), 0) AS a FROM players";
+const LATEST_CLIENT_SQL = "SELECT version FROM client_releases WHERE platform = 'windows' ORDER BY version_key DESC LIMIT 1";
+
+/**
+ * The server's figures of the Joueurs card of ADMINISTRATION › Tableau de bord (what GET /admin/players?filter=online
+ * gives it: every account, those online, the administrators, the latest Windows installer), for the site's
+ * « État du serveur » (site.ts): the same queries.
+ */
+export async function playerTotals(db: D1Database): Promise<{ players_total: number; online: number; admins_total: number; latest_client_version: string | null }> {
+    const [totals, online, latest] = await Promise.all([
+        db.prepare(PLAYER_TOTALS_SQL).first<{ n: number; a: number }>(),
+        db.prepare(`SELECT COUNT(*) AS n FROM players p WHERE ${ONLINE_WHERE}1`).bind(onlineSince()).first<{ n: number }>(),
+        db.prepare(LATEST_CLIENT_SQL).first<{ version: string }>(),
+    ]);
+    return { players_total: totals?.n ?? 0, online: online?.n ?? 0, admins_total: totals?.a ?? 0, latest_client_version: latest?.version ?? null };
+}
 
 /**
  * GET /admin/players?q=&filter=all|admins|online&limit=&offset=
@@ -261,12 +283,12 @@ export async function listPlayers(ctx: Ctx): Promise<Response> {
     }
     if (filter === "admins") where.push("p.role = 'admin'");
     if (filter === "online") {
-        binds.push(new Date(Date.now() - PRESENCE_TIMEOUT_MS).toISOString());
-        where.push(`p.presence_state IS NOT NULL AND p.presence_at >= ?${binds.length}`); // 2.75: hidden presences too (marked)
+        binds.push(onlineSince());
+        where.push(`${ONLINE_WHERE}${binds.length}`); // 2.75: hidden presences too (marked)
     }
     const cond = where.length ? "WHERE " + where.join(" AND ") : "";
     binds.push(page.limit + 1, page.offset);
-    const [rows, count, totals] = await Promise.all([
+    const [rows, count, totals, latest] = await Promise.all([
         ctx.env.DB.prepare(
             `SELECT ${PLAYER_COLUMNS} FROM players p ${cond}
              ORDER BY p.created_at DESC, p.id LIMIT ?${binds.length - 1} OFFSET ?${binds.length}`,
@@ -276,11 +298,9 @@ export async function listPlayers(ctx: Ctx): Promise<Response> {
         ctx.env.DB.prepare(`SELECT COUNT(*) AS n FROM players p ${cond}`)
             .bind(...binds.slice(0, -2))
             .first<{ n: number }>(),
-        ctx.env.DB.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(role = 'admin'), 0) AS a FROM players").first<{ n: number; a: number }>(),
+        ctx.env.DB.prepare(PLAYER_TOTALS_SQL).first<{ n: number; a: number }>(),
+        ctx.env.DB.prepare(LATEST_CLIENT_SQL).first<{ version: string }>(),
     ]);
-    const latest = await ctx.env.DB.prepare(
-        "SELECT version FROM client_releases WHERE platform = 'windows' ORDER BY version_key DESC LIMIT 1",
-    ).first<{ version: string }>();
     const list = rows.results.slice(0, page.limit);
     return json(ctx, {
         players: list.map(adminPlayerJson),
@@ -614,6 +634,14 @@ function moderationOfDetails(d: Record<string, unknown>) {
  */
 export async function listLog(ctx: Ctx): Promise<Response> {
     await requireAdminRole(ctx);
+    return json(ctx, await logEntries(ctx));
+}
+
+/**
+ * The Journal's page asked by `ctx.url` (kind, actor, limit, offset): shared by GET /admin/log (the game, its
+ * session's admin role) and GET /site/journal (the site de gestion, its session's admin role). No check here.
+ */
+export async function logEntries(ctx: Ctx) {
     const page = paging(ctx.url, 50, 100);
     const kind = queryEnum(ctx.url, "kind", LOG_KINDS, "all");
     const actor = queryString(ctx.url, "actor", ID_RE);
@@ -684,5 +712,5 @@ export async function listLog(ctx: Ctx): Promise<Response> {
             items: Array.isArray(d.items) ? (d.items as unknown[]).filter((x): x is string => typeof x === "string") : [],
         };
     });
-    return json(ctx, { entries, has_more: rows.results.length > page.limit, offset: page.offset });
+    return { entries, has_more: rows.results.length > page.limit, offset: page.offset };
 }

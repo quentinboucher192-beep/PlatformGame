@@ -58,8 +58,8 @@ const PART_TARGET_BYTES = 4 * 1024 * 1024;
 const STAGE_PARAM_BYTES = 900 * 1024;
 const STAGE_STATEMENTS_PER_BATCH = 4;
 
-/** R2 prefixes that are never part of a backup: game installers, the backups themselves, uploaded imports. */
-const EXCLUDED_R2_PREFIXES = ["releases/", "backups/", "imports/"];
+/** R2 prefixes that are never part of a backup: game installers, the backups themselves, uploaded imports, the asset packs (republished with the game). */
+const EXCLUDED_R2_PREFIXES = ["releases/", "backups/", "imports/", "assetpacks/"];
 const STAGE_PREFIX = "backup_stage__";
 const KEEP_AUDIT = "backup_keep__audit";
 const KEEP_SESSION = "backup_keep__session";
@@ -73,6 +73,8 @@ const EXCLUDED_TABLES: Record<string, string> = {
     backups: "Liste des copies de sauvegarde elle-même.",
     backup_imports: "Imports de sauvegarde en cours.",
     backup_import_parts: "Imports de sauvegarde en cours.",
+    site_sessions: "Sessions du site de gestion : jamais sauvegardées.",
+    site_login_links: "Liens de connexion au site de gestion (5 minutes, usage unique).",
 };
 
 const encoder = new TextEncoder();
@@ -880,7 +882,33 @@ function systemCtx(env: Bindings, exec: ExecutionContext): Ctx {
 /** GET /admin/backups — the copies (newest first), the retention, the maintenance and the open imports. */
 export async function listBackups(ctx: Ctx): Promise<Response> {
     await requireAdminRole(ctx);
-    const db = ctx.env.DB;
+    const { rows, imports, maintenance } = await backupLists(ctx.env.DB);
+    return json(ctx, {
+        backups: rows.map(backupJson),
+        retention: RETENTION,
+        maintenance: maintenance ? { active: true, import_id: maintenance.import_id, since: maintenance.since, expires_at: maintenance.expires_at } : null,
+        imports: imports.map(importJson),
+    });
+}
+
+/**
+ * What the Sauvegardes card of ADMINISTRATION › Tableau de bord reads of GET /admin/backups, for the site's
+ * « État du serveur » (site.ts): the latest copy ready, how many copies, one running, the imports left waiting,
+ * the maintenance.
+ */
+export async function backupSummary(db: D1Database) {
+    const { rows, imports, maintenance } = await backupLists(db);
+    const ready = rows.find((b) => b.status === "ready"); // newest first
+    return {
+        count: rows.length,
+        latest_ready: ready ? { id: ready.id, kind: ready.kind, created_at: ready.created_at } : null,
+        running: rows.some((b) => b.status === "running"),
+        imports_waiting: imports.length,
+        maintenance: maintenance ? { since: maintenance.since, expires_at: maintenance.expires_at } : null,
+    };
+}
+
+async function backupLists(db: D1Database) {
     const [rows, imports, maintenance] = await Promise.all([
         db
             .prepare(
@@ -899,12 +927,7 @@ export async function listBackups(ctx: Ctx): Promise<Response> {
             .all<ImportRow>(),
         readMaintenance(db),
     ]);
-    return json(ctx, {
-        backups: rows.results.map(backupJson),
-        retention: RETENTION,
-        maintenance: maintenance ? { active: true, import_id: maintenance.import_id, since: maintenance.since, expires_at: maintenance.expires_at } : null,
-        imports: imports.results.map(importJson),
-    });
+    return { rows: rows.results, imports: imports.results, maintenance };
 }
 
 /** POST /admin/backups — a server-side copy now (kind `manual`). */

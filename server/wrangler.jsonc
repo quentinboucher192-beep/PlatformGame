@@ -27,6 +27,12 @@
     "traces": { "enabled": true, "head_sampling_rate": 0.05 }
   },
   "triggers": { "crons": ["17 3 * * *", "* * * * *"] },
+  // Site de gestion (docs/online/SITE.md): the static files of site/, served by this Worker under /site/
+  // (src/index.ts serveSite, with the site's security headers). Every request reaches the Worker first: the
+  // files are never served at the root, and the /api/ routes are untouched. Inherited by every environment.
+  "assets": { "directory": "./site", "binding": "ASSETS", "run_worker_first": true, "html_handling": "auto-trailing-slash", "not_found_handling": "none" },
+  // The Worker version Cloudflare runs, shown by the site's « État du serveur » (not inherited: repeated below).
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "secrets": { "required": ["IP_HASH_SALT"] },
   "vars": {
     "ENVIRONMENT": "production",
@@ -69,6 +75,7 @@
         "traces": { "enabled": true, "head_sampling_rate": 0.2 }
       },
       "triggers": { "crons": ["17 3 * * *", "* * * * *"] },
+      "version_metadata": { "binding": "CF_VERSION_METADATA" },
       "secrets": { "required": ["IP_HASH_SALT"] },
       "vars": {
         "ENVIRONMENT": "staging",
@@ -98,6 +105,7 @@
       "workers_dev": false,
       // Locally the admin token (level registration, moderation) comes from .dev.vars too.
       "secrets": { "required": ["IP_HASH_SALT", "ADMIN_TOKEN"] },
+      "version_metadata": { "binding": "CF_VERSION_METADATA" },
       "vars": {
         "ENVIRONMENT": "development",
         // Local only: repeated test runs from 127.0.0.1 would hit the per-IP limits.
