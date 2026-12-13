@@ -37078,6 +37078,12 @@
    ]
   },
   {
+   "fr": "Favoris gardés sur le serveur, téléchargement d'un fichier ou d'un dossier entier en ZIP, Journal des actions des admins et page « État du serveur » (comptes, joueurs en ligne, version publiée).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Fendu",
    "where": [
     "data/enemies/monolithe.json"
@@ -56808,6 +56814,12 @@
    "fr": "Le signal vient du bastion, là-haut. Le dernier gardien m'attend.",
    "where": [
     "data/levels/glacior_02.json"
+   ]
+  },
+  {
+   "fr": "Le site est en lecture seule à cette étape : changer une texture arrive avec l'étape suivante.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -93141,6 +93153,12 @@
    ]
   },
   {
+   "fr": "Site de gestion (étape 1) : ADMINISTRATION › Assets et le Tableau de bord ont un bouton « Ouvrir le site de gestion », qui ouvre le site dans le navigateur avec un lien de connexion valable 5 minutes et une seule fois (« Copier le lien » s'il ne s'ouvre pas).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Site de gestion indisponible.",
    "where": [
     "server/src/index.ts"
@@ -96221,6 +96239,12 @@
    "fr": "Sur le nouvel ordinateur, connecté au nouveau compte : PARAMÈTRES EN LIGNE › Cet ordinateur › « Récupérer un ancien compte ».",
    "where": [
     "ui/screens/OnlineMigration.cpp"
+   ]
+  },
+  {
+   "fr": "Sur le site : les 1 563 fichiers du jeu rangés par dossiers comme dans le jeu (personnages, ennemis par monde, boss, décors par planète, interface, effets, musiques, sons…), recherche, filtres par type, aperçu, animations et sons lus dans la page, et à quoi sert chaque fichier.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
