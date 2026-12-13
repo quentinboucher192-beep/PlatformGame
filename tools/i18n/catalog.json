@@ -36,6 +36,7 @@
    "fr": "%Y-%m-%d %H:%M",
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp",
     "engine/core/FileUtil.cpp"
    ]
   },
@@ -76,6 +77,7 @@
   {
    "fr": "(copie)",
    "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
@@ -1695,6 +1697,18 @@
    ]
   },
   {
+   "fr": "a rejeté le record d'un compte supprimé sur {0}",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "a rejeté le record de {0} sur {1}",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "A rejoué à l'identique",
    "where": [
     "ui/screens/ReplayScene.cpp"
@@ -1779,8 +1793,15 @@
    ]
   },
   {
+   "fr": "a rétabli le commentaire d'un compte supprimé sur {0}",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "a rétabli le commentaire de {0} sur {1}",
    "where": [
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -1794,6 +1815,18 @@
    "fr": "a supprimé le brouillon de {0}",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "a supprimé le commentaire d'un compte supprimé sur {0}",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "a supprimé le commentaire de {0} sur {1}",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -1854,6 +1887,18 @@
    "fr": "a validé la carte de {0} : {1}",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "a validé le record d'un compte supprimé sur {0}",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "a validé le record de {0} sur {1}",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -1920,7 +1965,6 @@
   {
    "fr": "Abandonner",
    "where": [
-    "editors/level_editor/LevelEditorDialogs.cpp",
     "ui/screens/AdminBackups.cpp"
    ]
   },
@@ -2238,6 +2282,18 @@
    ]
   },
   {
+   "fr": "Accueil",
+   "where": [
+    "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
+   "fr": "accueil résumé vue d'ensemble chiffres",
+   "where": [
+    "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
    "fr": "Accès",
    "where": [
     "ui/screens/AdminReports.cpp",
@@ -2338,6 +2394,7 @@
    "fr": "actif",
    "where": [
     "game/gameplay/entities/HazardEntities.cpp",
+    "ui/screens/AdminScene.cpp",
     "ui/screens/PlayerProfileScene.cpp"
    ]
   },
@@ -2363,6 +2420,7 @@
     "game/raid/RaidBranch.cpp",
     "ui/online/RaidReviewsPanel.cpp",
     "ui/screens/AdminCampaign.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/NotificationsScene.cpp",
@@ -2437,6 +2495,12 @@
    ]
   },
   {
+   "fr": "Actions",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "Actions en cours",
    "where": [
     "ui/screens/AdminReports.cpp"
@@ -2477,6 +2541,7 @@
     "game/ghost/StartPosStore.cpp",
     "game/levels/DifficultyRating.cpp",
     "game/levels/ObjectTypes.cpp",
+    "ui/screens/AdminScene.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/StatisticsScene.cpp",
     "ui/screens/TrainingSession.cpp",
@@ -2575,6 +2640,12 @@
    ]
   },
   {
+   "fr": "Activité récente",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
    "fr": "Activé (levier, récepteur, obstacle détruit...)",
    "where": [
     "game/levels/EventSystem.cpp"
@@ -2604,7 +2675,9 @@
     "ui/screens/AdminBackups.cpp",
     "ui/screens/AdminCampaign.cpp",
     "ui/screens/AdminCreations.cpp",
+    "ui/screens/AdminDashboard.cpp",
     "ui/screens/AdminEnemies.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/OnlineRankingScene.cpp",
     "ui/screens/RaceScene.cpp"
@@ -2679,6 +2752,7 @@
    "where": [
     "editors/level_editor/LevelEditorLive.cpp",
     "editors/level_editor/LevelEditorScene.cpp",
+    "ui/screens/AdminDashboard.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/MainMenuScene.cpp",
     "ui/screens/PauseScene.cpp",
@@ -2734,6 +2808,7 @@
    "fr": "ADMINISTRATION",
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "ui/screens/AdminNav.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/OnlineMigration.cpp"
    ]
@@ -3072,6 +3147,7 @@
   {
    "fr": "admins",
    "where": [
+    "ui/screens/AdminDashboard.cpp",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -3168,6 +3244,7 @@
    "fr": "Affichage",
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/GhostSetupScene.cpp"
    ]
@@ -3214,7 +3291,9 @@
    "fr": "Afficher dans le dossier",
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp",
-    "editors/enemy_editor/EnemyEditorMenus.cpp"
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -3249,6 +3328,12 @@
    ]
   },
   {
+   "fr": "Afficher les noms des sections",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "Afficher les pensées",
    "where": [
     "ui/online/RaidBotsUi.cpp"
@@ -3278,6 +3363,12 @@
    "fr": "Afficher sur le profil",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Afficher tout",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -3333,7 +3424,8 @@
   {
    "fr": "Aide",
    "where": [
-    "editors/enemy_editor/EnemyEditorMenus.cpp"
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -3415,7 +3507,8 @@
   {
    "fr": "Aimanter",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -3629,24 +3722,34 @@
   {
    "fr": "Aligner en bas",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
   {
    "fr": "Aligner en haut",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aligner et répartir…",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
    "fr": "Aligner à droite",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
   {
    "fr": "Aligner à gauche",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
@@ -3679,6 +3782,24 @@
    "fr": "Aller à la fin",
    "where": [
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Aller à une section, ou rechercher un joueur par son pseudo.",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aller à…",
+   "where": [
+    "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
+   "fr": "Aller à… (Ctrl+K)",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -3921,6 +4042,24 @@
    "fr": "Analyse du parcours…",
    "where": [
     "editors/level_editor/LevelEditorTools.cpp"
+   ]
+  },
+  {
+   "fr": "Analyse du replay : conforme.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Analyse du replay : non conforme",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Analyse du replay : {0}",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -4324,6 +4463,7 @@
     "editors/level_editor/LevelEditorCampaign.cpp",
     "editors/level_editor/LevelEditorChat.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp",
     "editors/shared/EditorExplorer.cpp",
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp",
@@ -4336,6 +4476,7 @@
     "ui/screens/AdminEnemiesDelete.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/AdminGifts.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/AdminTasMap.cpp",
@@ -4673,7 +4814,8 @@
   {
    "fr": "Aperçu du cycle",
    "where": [
-    "editors/level_editor/LevelEditorCycle.cpp"
+    "editors/level_editor/LevelEditorCycle.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -5888,7 +6030,7 @@
   {
    "fr": "Assets",
    "where": [
-    "ui/screens/AdminScene.cpp"
+    "ui/screens/AdminNav.cpp"
    ]
   },
   {
@@ -7469,6 +7611,7 @@
     "game/online/HttpTransportNone.cpp",
     "game/online/OnlineService.h",
     "ui/screens/AdminCalendar.cpp",
+    "ui/screens/AdminScene.cpp",
     "ui/screens/BossTrainingScene.cpp",
     "ui/screens/GhostSetupScene.cpp",
     "ui/screens/PlanetMapScene.cpp",
@@ -7725,6 +7868,12 @@
    ]
   },
   {
+   "fr": "Aucun commentaire signalé.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Aucun compte n'est lié à cet ordinateur : le premier compte créé ou connecté ici le sera, et ne pourra plus servir ailleurs.",
    "where": [
     "ui/screens/OnlineComputer.cpp"
@@ -7767,6 +7916,12 @@
    ]
   },
   {
+   "fr": "Aucun défi en cours.",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
    "fr": "Aucun défi pour cette période.",
    "where": [
     "ui/screens/AdminCalendar.cpp"
@@ -7806,6 +7961,12 @@
    "fr": "Aucun entraînement de cette paire n'a laissé de candidate sur cet ordinateur.",
    "where": [
     "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "aucun entraînement en cours",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
    ]
   },
   {
@@ -8119,6 +8280,12 @@
    ]
   },
   {
+   "fr": "Aucun niveau : Fichier › Nouveau niveau",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Aucun niveau classé pour cette planète.",
    "where": [
     "server/src/leaderboards.ts"
@@ -8186,6 +8353,12 @@
    ]
   },
   {
+   "fr": "Aucun niveau importé",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Aucun niveau joué connu du serveur.",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -8208,6 +8381,12 @@
    "fr": "Aucun niveau ne l'utilise.",
    "where": [
     "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun niveau ouvert récemment",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -8398,6 +8577,12 @@
    ]
   },
   {
+   "fr": "Aucun rapport sur cet ordinateur.",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
    "fr": "Aucun recoin oublié",
    "where": [
     "data/achievements/achievements.json"
@@ -8417,6 +8602,12 @@
    ]
   },
   {
+   "fr": "Aucun record en attente de vérification.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Aucun record envoyé.",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
@@ -8432,6 +8623,18 @@
    "fr": "Aucun record pour l'instant.",
    "where": [
     "ui/screens/PlanetMapScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun record rejeté.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun record validé.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -8476,6 +8679,12 @@
     "server/src/coopRace.ts",
     "server/src/coopTimes.ts",
     "server/src/race.ts"
+   ]
+  },
+  {
+   "fr": "Aucun replay reçu : rien à regarder.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -8529,7 +8738,8 @@
   {
    "fr": "Aucun signalement",
    "where": [
-    "ui/online/RaidReviewsPanel.cpp"
+    "ui/online/RaidReviewsPanel.cpp",
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -8650,6 +8860,12 @@
    "fr": "Aucun événement mondial programmé pour l'instant. L'équipe du jeu publie les raids : chaque événement est annoncé ici et dans vos notifications, puis votre clan s'y inscrit.",
    "where": [
     "ui/screens/ClanRaids.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun événement mondial à venir.",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
    ]
   },
   {
@@ -8797,6 +9013,12 @@
    "fr": "Aucune copie pour l'instant.",
    "where": [
     "ui/screens/AdminBackups.cpp"
+   ]
+  },
+  {
+   "fr": "Aucune copie prête pour l'instant.",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
    ]
   },
   {
@@ -9176,6 +9398,12 @@
    ]
   },
   {
+   "fr": "Aucune section ne correspond.",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "Aucune session enregistrée.",
    "where": [
     "game/online/OnlineService.cpp"
@@ -9504,6 +9732,12 @@
    ]
   },
   {
+   "fr": "automatique",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
    "fr": "Autoriser les demandes d'amis",
    "where": [
     "ui/screens/OnlineSettingsScene.cpp"
@@ -9547,7 +9781,8 @@
    "fr": "autre",
    "where": [
     "engine/core/CrashGuard.cpp",
-    "ui/online/RaidReviewsPanel.cpp"
+    "ui/online/RaidReviewsPanel.cpp",
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -9950,6 +10185,12 @@
    "fr": "Avant un import",
    "where": [
     "ui/screens/AdminBackups.cpp"
+   ]
+  },
+  {
+   "fr": "avant un import",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
    ]
   },
   {
@@ -10712,6 +10953,12 @@
    ]
   },
   {
+   "fr": "Barre de menus : F10 ou Alt (flèches, Entrée, Échap) · Ctrl+Maj+P : palette de commandes · Ctrl+N : nouveau niveau · Ctrl+Maj+S : tout enregistrer",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
    "fr": "Barre de progression",
    "where": [
     "saves/HudLayout.cpp"
@@ -11144,6 +11391,7 @@
   {
    "fr": "Bibliothèque",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/AdminCreations.cpp",
     "ui/studio/Studio.cpp"
    ]
@@ -13102,6 +13350,7 @@
   {
    "fr": "Cadeaux",
    "where": [
+    "ui/screens/AdminNav.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/GiftsScene.cpp"
    ]
@@ -13459,12 +13708,6 @@
    ]
   },
   {
-   "fr": "Calendrier des défis",
-   "where": [
-    "ui/screens/AdminScene.cpp"
-   ]
-  },
-  {
    "fr": "Calendrier des défis : chaque case montre l'image du niveau du défi, avec un ruban de sa couleur (jour, semaine) et des balises sur ce qui le rend particulier : EXTRÊME, niveau de la communauté, nombre de cœurs, sans checkpoint, sans station. Le défi du mois aussi.",
    "where": [
     "data/news/changelog.json"
@@ -13474,6 +13717,12 @@
    "fr": "Calendrier des défis : chaque jour, semaine et mois avec votre palier et son état ; un défi passé se rejoue « hors délai » (classement « Depuis », sans compter pour la série) ; navigation au clavier, à la manette et à la souris.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "calendrier défis jour semaine mois récompenses paliers",
+   "where": [
+    "ui/screens/AdminNav.cpp"
    ]
   },
   {
@@ -13494,6 +13743,12 @@
    "fr": "calque",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Calque : {0}",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -13549,10 +13804,13 @@
   {
    "fr": "Campagne",
    "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "game/coop/CoopLevels.cpp",
     "game/coop/CoopLevels.h",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminEnemiesDelete.cpp",
+    "ui/screens/AdminNav.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/CoopLobbyScene.cpp",
     "ui/screens/MainMenuScene.cpp",
@@ -13835,6 +14093,12 @@
    ]
   },
   {
+   "fr": "Capturer la vignette",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Capturer la vignette (vue actuelle de l'éditeur)",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
@@ -13931,6 +14195,7 @@
   {
    "fr": "Carte",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/AdminTasMap.cpp",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/PauseScene.cpp",
@@ -14289,6 +14554,12 @@
    ]
   },
   {
+   "fr": "Ce commentaire n'existe plus : retiré de la liste.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Ce commentaire ne peut pas être épinglé.",
    "where": [
     "server/src/workshop.ts"
@@ -14419,6 +14690,12 @@
    "fr": "Ce défi vient de se terminer : la partie sera hors délai (classement « Depuis »).",
    "where": [
     "ui/screens/ChallengesScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ce fichier de la corbeille n'est pas un niveau lisible.",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -14704,6 +14981,12 @@
    ]
   },
   {
+   "fr": "Ce niveau a des modifications non enregistrées. Sans enregistrement, elles ne restent que dans la sauvegarde automatique.",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Ce niveau de la campagne n'est pas dans la même version sur ce PC : mettez le jeu à jour pour jouer ensemble.",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -14827,6 +15110,12 @@
    ]
   },
   {
+   "fr": "Ce niveau ne pourra plus être restauré.",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Ce niveau ne vous appartient pas.",
    "where": [
     "server/src/community.ts"
@@ -14848,6 +15137,12 @@
    "fr": "Ce nom de dossier n'est pas valable.",
    "where": [
     "editors/shared/EditorExplorer.cpp"
+   ]
+  },
+  {
+   "fr": "Ce nom est trop long (80 caractères au plus).",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -15140,6 +15435,12 @@
    "fr": "Ce record n'est pas en attente.",
    "where": [
     "server/src/admin.ts"
+   ]
+  },
+  {
+   "fr": "Ce record n'est plus en attente : retiré de la liste.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -15566,12 +15867,14 @@
   {
    "fr": "Centrer horizontalement",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
   {
    "fr": "Centrer verticalement",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
@@ -15627,6 +15930,12 @@
   },
   {
    "fr": "Ces modifications ne sont pas publiées. Le brouillon reste sur cet ordinateur : rouvrez le niveau depuis Administration › Campagne pour le reprendre.",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Ces niveaux ont des modifications non enregistrées :",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
    ]
@@ -15748,6 +16057,7 @@
   {
    "fr": "Cet ordinateur",
    "where": [
+    "ui/screens/AdminDashboard.cpp",
     "ui/screens/OnlineComputer.cpp",
     "ui/screens/OnlineSettingsScene.cpp"
    ]
@@ -17185,8 +17495,10 @@
     "ui/screens/AdminCampaign.cpp",
     "ui/screens/AdminClans.cpp",
     "ui/screens/AdminCreations.cpp",
+    "ui/screens/AdminDashboard.cpp",
     "ui/screens/AdminEnemies.cpp",
     "ui/screens/AdminGifts.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminRaids.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/AdminTasBest.cpp",
@@ -17489,6 +17801,12 @@
    ]
   },
   {
+   "fr": "Chercher un compte, voir sa fiche, changer son rôle, gérer son ordinateur ou migrer ses données.",
+   "where": [
+    "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
    "fr": "Chevalier de glace millénaire, gardien du bastion gelé. Sa lame de cristal fige tout ce qu'elle touche.",
    "where": [
     "data/enemies/glaciarch.json"
@@ -17769,6 +18087,12 @@
    ]
   },
   {
+   "fr": "Choisissez un joueur dans la liste : sa fiche s'affiche ici, avec ce que vous pouvez faire pour lui.",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "Choisissez un joueur dans la liste.",
    "where": [
     "ui/screens/RaidRosterScene.cpp"
@@ -17795,7 +18119,7 @@
   {
    "fr": "Choisissez un objet cible…",
    "where": [
-    "editors/level_editor/LevelEditorPanels.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -18234,8 +18558,13 @@
   {
    "fr": "Cinématiques",
    "where": [
-    "editors/level_editor/LevelEditorDialogs.cpp",
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Cinématiques…",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -18332,6 +18661,7 @@
   {
    "fr": "Clans",
    "where": [
+    "ui/screens/AdminNav.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/ClanScene.cpp",
     "ui/screens/RaidWorldScene.cpp"
@@ -18894,12 +19224,6 @@
    ]
   },
   {
-   "fr": "Clic sur un pseudo : son profil · « + » : ses derniers niveaux joués · Entrée sur le rôle : le changer",
-   "where": [
-    "ui/screens/AdminScene.cpp"
-   ]
-  },
-  {
    "fr": "Clic sur une zone : la retirer ou la reprendre",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -18909,6 +19233,12 @@
    "fr": "Clic, A ou Entrée sur une zone : la retirer ou la reprendre. À la main : glisser, ou A sur deux coins opposés ; flèches : le curseur.",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "Clic, Entrée ou A sur une ligne : sa fiche à droite · clic sur un pseudo : son profil",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -19019,6 +19349,7 @@
    "fr": "close",
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "game/enemies/BossHazards.cpp",
     "game/gameplay/entities/ClockworkMachines.cpp",
     "game/gameplay/entities/InteractiveEntities.cpp",
@@ -19026,7 +19357,8 @@
     "game/levels/EventSystem.cpp",
     "ui/screens/ArenaTransition.cpp",
     "ui/screens/OnlineMigration.cpp",
-    "ui/screens/ReplayScene.cpp"
+    "ui/screens/ReplayScene.cpp",
+    "ui/widgets/LineIcons.cpp"
    ]
   },
   {
@@ -19296,6 +19628,7 @@
   {
    "fr": "Coller",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
@@ -19319,7 +19652,8 @@
   {
    "fr": "Collisions",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -19779,6 +20113,18 @@
    ]
   },
   {
+   "fr": "combinaisons traînées cadres effets studio images",
+   "where": [
+    "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
+   "fr": "Combinaisons, traînées, cadres et effets de victoire créés sur le serveur, et le Studio de leurs images.",
+   "where": [
+    "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
    "fr": "Combinaisons, traînées, cadres, titres, effets de victoire et badges de profil.",
    "where": [
     "ui/screens/MainMenuScene.cpp"
@@ -19931,6 +20277,12 @@
    ]
   },
   {
+   "fr": "Commentaire gardé : signalements effacés (inscrit au Journal).",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Commentaire introuvable.",
    "where": [
     "server/src/workshop.ts"
@@ -19973,10 +20325,28 @@
    ]
   },
   {
+   "fr": "Commentaire rétabli : visible à nouveau, signalements effacés (inscrit au Journal).",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "commentaire signalé",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "Commentaire signalé. Merci.",
    "where": [
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp"
+   ]
+  },
+  {
+   "fr": "Commentaire supprimé (inscrit au Journal).",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -20058,6 +20428,30 @@
    ]
   },
   {
+   "fr": "Commentaires signalés",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "commentaires signalés",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Commentaires signalés ({0})",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Commentaires signalés et records à vérifier : rétablir, supprimer, valider ou rejeter ; chaque décision va au Journal.",
+   "where": [
+    "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
    "fr": "Commentaires sur les niveaux de la communauté : réponses, réactions (J'aime, J'adore, Drôle, Impressionnant, Pas utile), épinglage par le créateur, modification, suppression, signalement.",
    "where": [
     "data/news/changelog.json"
@@ -20107,6 +20501,7 @@
     "game/coop/CoopLevels.cpp",
     "game/coop/CoopLevels.h",
     "ui/screens/AdminEnemiesDelete.cpp",
+    "ui/screens/AdminNav.cpp",
     "ui/screens/ChallengeUi.cpp",
     "ui/screens/CoopLobbyParts.cpp"
    ]
@@ -20294,6 +20689,12 @@
    ]
   },
   {
+   "fr": "compte",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
    "fr": "Compte : {0}",
    "where": [
     "ui/screens/CommunityPublishScene.cpp"
@@ -20370,6 +20771,7 @@
   {
    "fr": "compte supprimé",
    "where": [
+    "ui/screens/AdminDashboard.cpp",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -20389,6 +20791,18 @@
    "fr": "Compte à rebours (s, 0 = non)",
    "where": [
     "editors/enemy_editor/EnemyEditorShots.cpp"
+   ]
+  },
+  {
+   "fr": "comptes",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
+   "fr": "comptes pseudo rôle admin ordinateur migration fiche",
+   "where": [
+    "ui/screens/AdminNav.cpp"
    ]
   },
   {
@@ -21498,6 +21912,12 @@
    ]
   },
   {
+   "fr": "Contenu du jeu",
+   "where": [
+    "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
    "fr": "Contenu décompressé trop volumineux",
    "where": [
     "packaging/PackageImporter.cpp"
@@ -21533,7 +21953,8 @@
   {
    "fr": "contenu inapproprié",
    "where": [
-    "ui/online/RaidReviewsPanel.cpp"
+    "ui/online/RaidReviewsPanel.cpp",
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -21864,6 +22285,12 @@
    ]
   },
   {
+   "fr": "Copie créée : {0}",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Copie créée : {0} — elle est à vous, modifiez-la librement.",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
@@ -21937,6 +22364,12 @@
    ]
   },
   {
+   "fr": "copie export import restauration",
+   "where": [
+    "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
    "fr": "Copie impossible : connectez-vous à Cosmic Online.",
    "where": [
     "ui/screens/OnlineComputer.cpp"
@@ -21987,6 +22420,7 @@
   {
    "fr": "Copier",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/AdminEnemies.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp"
    ]
@@ -22017,6 +22451,12 @@
    ]
   },
   {
+   "fr": "Copies complètes des données du serveur : créer, télécharger chiffré, importer.",
+   "where": [
+    "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
    "fr": "coque",
    "where": [
     "data/enemies/astrarque.json"
@@ -22026,6 +22466,12 @@
    "fr": "coquille",
    "where": [
     "data/enemies/singularis.json"
+   ]
+  },
+  {
+   "fr": "Corbeille",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -22431,6 +22877,7 @@
    "fr": "Cosmic Platformer {0}",
    "where": [
     "editors/level_editor/LevelEditorCampaign.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp",
     "editors/level_editor/LevelEditorScene.cpp",
     "packaging/PackageExporter.cpp"
    ]
@@ -22440,7 +22887,7 @@
    "where": [
     "data/levels/glacior_03.json",
     "editors/enemy_editor/EnemyEditorMenus.cpp",
-    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/MainMenuScene.cpp"
    ]
   },
@@ -22823,6 +23270,12 @@
    "fr": "Coupe caméra",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Couper",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -23248,6 +23701,12 @@
    ]
   },
   {
+   "fr": "Course du classement",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Course du vendredi",
    "where": [
     "ui/screens/SocialScene.cpp"
@@ -23257,6 +23716,12 @@
    "fr": "Course en cours de calcul : ses premières sections, jusqu'où elle va (pas encore de comparaison).",
    "where": [
     "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "Course en équipe",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -23372,6 +23837,7 @@
    "fr": "Course à la vérification",
    "where": [
     "game/online/OnlineService.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/OnlineRankingScene.cpp",
     "ui/screens/ResultsScene.cpp"
@@ -23989,6 +24455,7 @@
   {
    "fr": "Créations",
    "where": [
+    "ui/screens/AdminNav.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/PlayerProfileScene.cpp"
    ]
@@ -24257,9 +24724,28 @@
    ]
   },
   {
+   "fr": "Ctrl+A",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+C",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Ctrl+D",
    "where": [
-    "editors/enemy_editor/EnemyEditorMenus.cpp"
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+G",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -24269,21 +24755,36 @@
    ]
   },
   {
+   "fr": "Ctrl+K",
+   "where": [
+    "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+Maj+G",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Ctrl+Maj+P",
    "where": [
-    "editors/enemy_editor/EnemyEditorMenus.cpp"
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
    "fr": "Ctrl+Maj+S",
    "where": [
-    "editors/enemy_editor/EnemyEditorMenus.cpp"
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
    "fr": "Ctrl+N",
    "where": [
-    "editors/enemy_editor/EnemyEditorMenus.cpp"
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -24295,13 +24796,15 @@
   {
    "fr": "Ctrl+O",
    "where": [
-    "editors/enemy_editor/EnemyEditorMenus.cpp"
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
    "fr": "Ctrl+S",
    "where": [
-    "editors/enemy_editor/EnemyEditorMenus.cpp"
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -24323,21 +24826,36 @@
    ]
   },
   {
+   "fr": "Ctrl+V",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Ctrl+W",
    "where": [
-    "editors/enemy_editor/EnemyEditorMenus.cpp"
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+X",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
    "fr": "Ctrl+Y",
    "where": [
-    "editors/enemy_editor/EnemyEditorMenus.cpp"
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
    "fr": "Ctrl+Z",
    "where": [
-    "editors/enemy_editor/EnemyEditorMenus.cpp"
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -24347,7 +24865,7 @@
    ]
   },
   {
-   "fr": "Ctrl+Z / Ctrl+Y : annuler / rétablir · Ctrl+C / Ctrl+V / Ctrl+D : copier, coller, dupliquer · Ctrl+A : tout",
+   "fr": "Ctrl+Z / Ctrl+Y : annuler / rétablir · Ctrl+X / Ctrl+C / Ctrl+V / Ctrl+D : couper, copier, coller, dupliquer · Ctrl+A : tout",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
    ]
@@ -25206,6 +25724,12 @@
    ]
   },
   {
+   "fr": "Dans la corbeille",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Dans la Forge en Boucle, chaque coup de marteau revient.",
    "where": [
     "data/raids/entree_forgeron_fourneau.json"
@@ -25917,19 +26441,19 @@
   {
    "fr": "Depuis la sélection",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
    "fr": "Depuis la vue",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
    "fr": "Depuis le début",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/BossStoryScene.cpp"
    ]
   },
@@ -26033,6 +26557,7 @@
   {
    "fr": "Dernier",
    "where": [
+    "ui/screens/AdminDashboard.cpp",
     "ui/screens/TrainingSession.cpp"
    ]
   },
@@ -26289,6 +26814,12 @@
    ]
   },
   {
+   "fr": "Dernière copie prête",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
    "fr": "dernière entrée incomplète",
    "where": [
     "server/src/backups.ts"
@@ -26395,6 +26926,12 @@
    "fr": "Dernière vague",
    "where": [
     "data/enemies/kraken.json"
+   ]
+  },
+  {
+   "fr": "Dernière version publiée",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
    ]
   },
   {
@@ -26632,12 +27169,6 @@
    "fr": "Des lianes grimpent le long de l'écorce... Un rideau de plasma luit tout là-haut.",
    "where": [
     "data/levels/sylvanox_02.json"
-   ]
-  },
-  {
-   "fr": "Des modifications ne sont pas enregistrées.",
-   "where": [
-    "editors/level_editor/LevelEditorDialogs.cpp"
    ]
   },
   {
@@ -26931,6 +27462,12 @@
    "fr": "Dessinées par tous les jeux, sans mise à jour. À donner en récompense : Calendrier des défis › Récompenses.",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "Dessous : structure (par calque ou par type, filtre), historique (cliquez pour revenir à une étape), vérifier",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
    ]
   },
   {
@@ -27502,7 +28039,8 @@
   {
    "fr": "Disposition d'origine rétablie.",
    "where": [
-    "editors/enemy_editor/EnemyEditorMenus.cpp"
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -27620,6 +28158,18 @@
    ]
   },
   {
+   "fr": "divulgation",
+   "where": [
+    "ui/online/RaidReviewsPanel.cpp"
+   ]
+  },
+  {
+   "fr": "divulgation de la solution",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Divulgue la solution",
    "where": [
     "ui/online/CommentsPanel.cpp",
@@ -27733,6 +28283,12 @@
   },
   {
    "fr": "donner le rôle admin à {0}",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Donner le rôle admin…",
    "where": [
     "ui/screens/AdminScene.cpp"
    ]
@@ -28275,7 +28831,9 @@
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp",
     "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp",
     "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorPanels.cpp",
     "ui/screens/AdminEnemies.cpp",
     "ui/studio/Studio.cpp",
@@ -28306,7 +28864,8 @@
     "editors/enemy_editor/EnemyEditorFiles.cpp",
     "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorScene.cpp",
-    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorTools.cpp"
    ]
   },
@@ -28874,6 +29433,12 @@
    "fr": "Décision",
    "where": [
     "ui/screens/AdminTasMind.cpp"
+   ]
+  },
+  {
+   "fr": "décision d'un administrateur",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -29637,6 +30202,7 @@
    "fr": "Défi de la semaine",
    "where": [
     "ui/screens/AdminCalendar.cpp",
+    "ui/screens/AdminDashboard.cpp",
     "ui/screens/MainMenuScene.cpp",
     "ui/screens/SpectateScene.cpp"
    ]
@@ -29669,6 +30235,7 @@
    "fr": "Défi du jour",
    "where": [
     "ui/screens/AdminCalendar.cpp",
+    "ui/screens/AdminDashboard.cpp",
     "ui/screens/ChallengeRewardsUi.cpp",
     "ui/screens/MainMenuScene.cpp",
     "ui/screens/NotificationsScene.cpp",
@@ -29703,6 +30270,7 @@
    "fr": "Défi du mois",
    "where": [
     "ui/screens/AdminCalendar.cpp",
+    "ui/screens/AdminDashboard.cpp",
     "ui/screens/ChallengeRewardsUi.cpp",
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/MainMenuScene.cpp",
@@ -29925,6 +30493,8 @@
   {
    "fr": "Défis",
    "where": [
+    "ui/screens/AdminDashboard.cpp",
+    "ui/screens/AdminNav.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/MainMenuScene.cpp"
    ]
@@ -30006,6 +30576,7 @@
    "fr": "Dégrouper",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorPanels.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
@@ -30348,6 +30919,12 @@
    "fr": "déjà signalé avec une autre valeur",
    "where": [
     "server/src/raidZones.ts"
+   ]
+  },
+  {
+   "fr": "Déjà traité par un autre administrateur : retiré de la liste.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -30705,6 +31282,7 @@
    "fr": "Déplacer",
    "where": [
     "editors/level_editor/LevelEditorLive.cpp",
+    "editors/level_editor/LevelEditorScene.h",
     "editors/level_editor/LevelEditorViewport.cpp",
     "engine/input/InputTypes.cpp",
     "ui/studio/StudioCanvas.cpp"
@@ -30744,6 +31322,12 @@
    "fr": "Dépli",
    "where": [
     "ui/widgets/HitPartsView.cpp"
+   ]
+  },
+  {
+   "fr": "Déplier le panneau",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -30810,6 +31394,12 @@
    "fr": "Désynchronisé à {0} : ce replay vient d'une autre version du moteur",
    "where": [
     "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
+   "fr": "Désélectionner",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -31621,6 +32211,7 @@
   {
    "fr": "En attente",
    "where": [
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/CoopLobbyScene.cpp"
    ]
@@ -31681,6 +32272,12 @@
    "where": [
     "game/online/AdminView.cpp",
     "ui/screens/TasRevisions.cpp"
+   ]
+  },
+  {
+   "fr": "En attente de vérification.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -31999,6 +32596,7 @@
   {
    "fr": "en direct",
    "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
     "ui/screens/AdminTasBest.cpp"
    ]
   },
@@ -32011,19 +32609,19 @@
   {
    "fr": "En direct · révision {0} · opération {1}",
    "where": [
-    "editors/level_editor/LevelEditorPanels.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
    "fr": "En direct · révision {0} · opération {1} · lecture seule (lecteur)",
    "where": [
-    "editors/level_editor/LevelEditorPanels.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
    "fr": "En direct · révision {0} · opération {1} · lecture seule (testeur)",
    "where": [
-    "editors/level_editor/LevelEditorPanels.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -32203,6 +32801,7 @@
    "where": [
     "ui/online/OnlineWidgets.cpp",
     "ui/screens/AdminCampaign.cpp",
+    "ui/screens/AdminDashboard.cpp",
     "ui/screens/AdminEnemies.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/OnlineRankingScene.cpp"
@@ -32224,6 +32823,12 @@
    "fr": "En ligne : lecture d'une réponse",
    "where": [
     "game/online/OnlineTypes.cpp"
+   ]
+  },
+  {
+   "fr": "En ligne : présences masquées comprises.",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
    ]
   },
   {
@@ -32734,7 +33339,10 @@
     "game/progression/NewsCenter.cpp",
     "game/raid/RaidSheets.cpp",
     "packaging/PackageExporter.cpp",
-    "saves/HudLayout.cpp"
+    "saves/HudLayout.cpp",
+    "ui/screens/AdminNav.cpp",
+    "ui/screens/AdminScene.cpp",
+    "ui/widgets/LineIcons.cpp"
    ]
   },
   {
@@ -32906,6 +33514,7 @@
     "game/levels/ObjectTypes.cpp",
     "game/raid/BibliothecaireRoutine.cpp",
     "ui/online/RaidHud.cpp",
+    "ui/screens/AdminNav.cpp",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -33291,6 +33900,8 @@
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp",
     "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp",
     "ui/screens/AdminCalendar.cpp",
@@ -33299,12 +33910,6 @@
     "ui/screens/HudEditorScene.cpp",
     "ui/screens/OnlineSettingsScene.cpp",
     "ui/screens/RaidEventScene.cpp"
-   ]
-  },
-  {
-   "fr": "Enregistrer (Ctrl+S)",
-   "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
    ]
   },
   {
@@ -33317,12 +33922,6 @@
    "fr": "Enregistrer et fermer",
    "where": [
     "ui/studio/StudioImport.cpp"
-   ]
-  },
-  {
-   "fr": "Enregistrer et quitter",
-   "where": [
-    "editors/level_editor/LevelEditorDialogs.cpp"
    ]
   },
   {
@@ -33352,7 +33951,8 @@
   {
    "fr": "Enregistrer les modifications ?",
    "where": [
-    "editors/enemy_editor/EnemyEditorFiles.cpp"
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -33376,6 +33976,12 @@
    ]
   },
   {
+   "fr": "Enregistrer une copie",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Enregistrer · Ctrl+S",
    "where": [
     "ui/studio/Studio.cpp"
@@ -33396,8 +34002,13 @@
   {
    "fr": "Enregistré",
    "where": [
-    "editors/enemy_editor/EnemyEditorMenus.cpp",
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "enregistré",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -33415,7 +34026,8 @@
   {
    "fr": "Enregistré le {0}",
    "where": [
-    "editors/enemy_editor/EnemyEditorMenus.cpp"
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -33428,7 +34040,7 @@
    "fr": "Enregistré à {0}",
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp",
-    "editors/level_editor/LevelEditorPanels.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -33594,6 +34206,12 @@
    ]
   },
   {
+   "fr": "entités boss monstres publier importer",
+   "where": [
+    "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
    "fr": "Entités {0}  colliders {1}  chunks {2}",
    "where": [
     "ui/screens/GameScene.cpp"
@@ -33720,6 +34338,12 @@
    "fr": "Entraînement de boss : nouveau « Lieu d'apparition » — choisissez sur la carte de l'arène (souris, clavier, manette) l'endroit sûr où commencer, face au boss ; la carte suit la phase choisie.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "entraînement en cours : {0} ({1})",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
    ]
   },
   {
@@ -33889,6 +34513,7 @@
    "fr": "Entrée",
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp",
     "engine/input/InputTypes.cpp",
     "ui/screens/DeviceLostUi.cpp"
    ]
@@ -33969,6 +34594,12 @@
    "fr": "Entrée ou A : les résultats validés par le serveur, tous les groupes comptés.",
    "where": [
     "ui/online/RaidMenu.cpp"
+   ]
+  },
+  {
+   "fr": "Entrée ou A : ouvrir · ↑ ↓ : choisir · Échap ou B : fermer",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -34254,6 +34885,12 @@
    "fr": "Envoyer mes modifications",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Envoyer un cadeau…",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -35173,13 +35810,19 @@
     "data/achievements/achievements.json",
     "data/cosmetics/cosmetics.json",
     "editors/enemy_editor/EnemyEditorMenus.cpp",
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
    "fr": "Explorateur : Entrée ou double clic ouvre, clic du milieu dans un nouvel onglet, F2 renomme, Suppr supprime",
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Explorateur des fichiers (Ctrl+O : filtrer) : double-clic ou Entrée pour ouvrir, clic droit, touche Menu ou Maj+F10 : menu, F2 : renommer, glisser un niveau sur un dossier pour l'y ranger",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
    ]
   },
   {
@@ -35889,7 +36532,8 @@
   {
    "fr": "Fermer l'onglet",
    "where": [
-    "editors/enemy_editor/EnemyEditorMenus.cpp"
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -35981,6 +36625,12 @@
    "fr": "Fermé : {0}",
    "where": [
     "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
+   "fr": "fermé le {0} : données migrées vers un autre compte",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -36303,7 +36953,7 @@
    "fr": "Fichier",
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp",
-    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/AdminReports.cpp"
    ]
   },
@@ -36721,6 +37371,12 @@
    ]
   },
   {
+   "fr": "fichiers images sons ressources",
+   "where": [
+    "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
    "fr": "Fichiers manquants : {0}",
    "where": [
     "ui/screens/CommunityPublishScene.cpp"
@@ -36772,6 +37428,12 @@
    ]
   },
   {
+   "fr": "Fil inconnu",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "fil principal inconnu",
    "where": [
     "engine/core/StackTrace.cpp"
@@ -36798,7 +37460,7 @@
   {
    "fr": "Films",
    "where": [
-    "ui/screens/AdminScene.cpp",
+    "ui/screens/AdminNav.cpp",
     "ui/screens/CollectionScene.cpp"
    ]
   },
@@ -38574,6 +39236,7 @@
    "fr": "Garder",
    "where": [
     "ui/online/RaidReviewsPanel.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminRaids.cpp",
     "ui/screens/RaidEventScene.cpp"
    ]
@@ -40533,6 +41196,7 @@
    "fr": "Grille",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/AdminAssets.cpp",
     "ui/studio/StudioCanvas.cpp"
    ]
@@ -41140,6 +41804,7 @@
    "fr": "Grouper",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
@@ -41328,6 +41993,7 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/CoopGameScene.cpp",
     "ui/screens/PauseScene.cpp"
    ]
@@ -41556,7 +42222,8 @@
   {
    "fr": "harcèlement",
    "where": [
-    "ui/online/RaidReviewsPanel.cpp"
+    "ui/online/RaidReviewsPanel.cpp",
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -41887,6 +42554,12 @@
     "ui/screens/AdminCampaign.cpp",
     "ui/screens/AdminEnemies.cpp",
     "ui/screens/OnlineRankingScene.cpp"
+   ]
+  },
+  {
+   "fr": "historique actions refus",
+   "where": [
+    "ui/screens/AdminNav.cpp"
    ]
   },
   {
@@ -42441,6 +43114,12 @@
    ]
   },
   {
+   "fr": "Huit niveaux sont déjà ouverts : fermez un onglet pour en ouvrir un autre.",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Huit par huit, tous les clans frappèrent le cœur d'Asterion, au même instant.",
    "where": [
     "data/raids/asterion_victoire.json"
@@ -42660,6 +43339,7 @@
    "fr": "id",
    "where": [
     "editors/level_editor/LevelEditorChat.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp",
     "editors/level_editor/LevelEditorLive.cpp",
     "engine/core/CrashGuard.cpp",
     "engine/core/ReportExtras.cpp",
@@ -42714,6 +43394,7 @@
     "ui/screens/AdminEnemies.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/AdminGifts.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminRaids.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/AdminScene.cpp",
@@ -42781,6 +43462,7 @@
     "editors/enemy_editor/EnemyEditorFiles.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
@@ -43224,6 +43906,12 @@
    "fr": "Il plane au cœur de sa nébuleuse !",
    "where": [
     "data/enemies/phenix.json"
+   ]
+  },
+  {
+   "fr": "Il pourra être restauré depuis la Corbeille.",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -43949,6 +44637,13 @@
    ]
   },
   {
+   "fr": "Importés",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "impossible : {0}",
    "where": [
     "ui/screens/TasSheetScene.cpp"
@@ -43987,7 +44682,8 @@
   {
    "fr": "Impossible d'ouvrir le dossier : {0}",
    "where": [
-    "editors/enemy_editor/EnemyEditorScene.cpp"
+    "editors/enemy_editor/EnemyEditorScene.cpp",
+    "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
   {
@@ -44055,6 +44751,12 @@
    ]
   },
   {
+   "fr": "Impossible de dupliquer ce niveau : {0}",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Impossible de garder une copie des sauvegardes actuelles ({0}.json).",
    "where": [
     "game/online/ProgressMerge.cpp"
@@ -44064,6 +44766,18 @@
    "fr": "Impossible de joindre {0} sur le réseau local.",
    "where": [
     "game/coop/CoopTransport.cpp"
+   ]
+  },
+  {
+   "fr": "Impossible de lire ce niveau pour le renommer.",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
+   "fr": "Impossible de mettre ce niveau à la corbeille : {0}",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -44091,6 +44805,12 @@
    "fr": "Impulsion vers le haut",
    "where": [
     "game/raid/nav/Intent.cpp"
+   ]
+  },
+  {
+   "fr": "inactif",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -45842,8 +46562,9 @@
   {
    "fr": "Joueurs",
    "where": [
+    "ui/screens/AdminDashboard.cpp",
+    "ui/screens/AdminNav.cpp",
     "ui/screens/AdminReports.cpp",
-    "ui/screens/AdminScene.cpp",
     "ui/screens/RaidWorldScene.cpp"
    ]
   },
@@ -46081,7 +46802,7 @@
    "fr": "Journal",
    "where": [
     "ui/online/RaidMenu.cpp",
-    "ui/screens/AdminScene.cpp"
+    "ui/screens/AdminNav.cpp"
    ]
   },
   {
@@ -48626,6 +49347,12 @@
    "fr": "La coquille éclate : le sol s'effondre !",
    "where": [
     "data/enemies/singularis.json"
+   ]
+  },
+  {
+   "fr": "La corbeille est vide",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -51536,6 +52263,12 @@
    ]
   },
   {
+   "fr": "Le calendrier des défis du jour, de la semaine et du mois : niveau, règles, objectif, paliers et récompenses.",
+   "where": [
+    "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
    "fr": "Le canal Raid est très actif : attendez un instant.",
    "where": [
     "server/src/raidChat.ts"
@@ -51858,6 +52591,30 @@
    "where": [
     "data/raids/essais/pelerin/zone_1.json",
     "data/raids/horloger/ruines/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Le commentaire de {0} disparaît pour tout le monde (avec des réponses, il reste affiché comme « supprimé »). Le Journal garde la trace et un extrait.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Le commentaire disparaît pour tout le monde, après une confirmation. Inscrit au Journal.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Le commentaire redevient visible pour tous ; ses signalements sont effacés. Inscrit au Journal.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Le commentaire reste visible ; ses signalements sont effacés. Inscrit au Journal.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -53920,6 +54677,12 @@
    ]
   },
   {
+   "fr": "le niveau communautaire « {0} »",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Le niveau de ce défi n'est plus disponible.",
    "where": [
     "server/src/challenges.ts"
@@ -53971,6 +54734,12 @@
    "fr": "Le niveau est découpé en sections entre les points de contrôle. Un entraînement met tous les essayeurs sur la même section : le front, la première qui peut encore gagner du temps. Ce qu'ils trouvent est jugé à l'arrivée, puis adopté aussitôt ; le reste du niveau suit la meilleure course.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "le niveau officiel « {0} »",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -54261,6 +55030,12 @@
    "fr": "le plus rapide qui le fait finit {0} après",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Le plus récent",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
    ]
   },
   {
@@ -54745,6 +55520,24 @@
    ]
   },
   {
+   "fr": "Le record compte au classement : meilleurs temps, rangs et confiance du compte mis à jour. Inscrit au Journal.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Le record de {0} sur « {1} » ({2}, {3}) ne comptera pas au classement. Le Journal garde la trace et le motif.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Le record ne compte pas au classement, avec un motif si vous le voulez. Inscrit au Journal.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Le reflux",
    "where": [
     "data/enemies/voidworm.json",
@@ -54835,6 +55628,12 @@
     "server/src/coopTimes.ts",
     "server/src/race.ts",
     "server/src/records.ts"
+   ]
+  },
+  {
+   "fr": "Le replay envoyé avec ce record, même s'il n'est pas encore vérifié (marqué comme tel).",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -55071,6 +55870,12 @@
    "fr": "Le serveur a publié la révision {0} de « {1} » et {2}. Les jeux les téléchargent au démarrage ; un défi déjà commencé garde sa révision.",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp"
+   ]
+  },
+  {
+   "fr": "Le serveur a refusé la demande.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -55796,7 +56601,7 @@
    "fr": "lecteur",
    "where": [
     "editors/level_editor/LevelEditorLive.cpp",
-    "editors/level_editor/LevelEditorPanels.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorTools.cpp"
    ]
   },
@@ -56000,6 +56805,12 @@
    ]
   },
   {
+   "fr": "Lecture des rapports de cet ordinateur…",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
    "fr": "Lecture des rapports…",
    "where": [
     "ui/screens/AdminReports.cpp"
@@ -56117,7 +56928,14 @@
   {
    "fr": "Lecture seule",
    "where": [
-    "editors/enemy_editor/EnemyEditorMenus.cpp"
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "lecture seule",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -56711,6 +57529,12 @@
    ]
   },
   {
+   "fr": "Les courses de la machine améliorées sur cet ordinateur : entraîner, suivre la courbe, publier.",
+   "where": [
+    "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
    "fr": "Les creusets refroidissent. Le cœur mécanique est ouvert.",
    "where": [
     "data/levels/pyralis_03.json"
@@ -56973,6 +57797,12 @@
    "fr": "Les ennemis officiels ne peuvent pas être supprimés",
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp"
+   ]
+  },
+  {
+   "fr": "Les entités du jeu : publier une révision, créer, dupliquer, importer, exporter, supprimer.",
+   "where": [
+    "ui/screens/AdminNav.cpp"
    ]
   },
   {
@@ -57450,21 +58280,27 @@
    ]
   },
   {
+   "fr": "Les niveaux de la campagne et leurs révisions en ligne : modifier, publier, revenir à une révision.",
+   "where": [
+    "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
    "fr": "Les niveaux de la campagne gardent leurs records : leurs touches ne changent pas leur empreinte classée.",
    "where": [
     "data/news/changelog.json"
    ]
   },
   {
-   "fr": "Les niveaux des Confins sont désormais le combat du boss seul : « La Gueule du Dragon » commence directement par le choix des pouvoirs puis l'arène de Pyrrhax (nouvelle version du niveau : son classement repart de zéro).",
+   "fr": "Les niveaux de la corbeille seront supprimés définitivement.",
    "where": [
-    "data/news/changelog.json"
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
-   "fr": "Les niveaux officiels et importés sont protégés : l'éditeur en crée une copie modifiable.",
+   "fr": "Les niveaux des Confins sont désormais le combat du boss seul : « La Gueule du Dragon » commence directement par le choix des pouvoirs puis l'arène de Pyrrhax (nouvelle version du niveau : son classement repart de zéro).",
    "where": [
-    "editors/level_editor/LevelEditorDialogs.cpp"
+    "data/news/changelog.json"
    ]
   },
   {
@@ -58321,6 +59157,12 @@
    ]
   },
   {
+   "fr": "les {0} premiers",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Les âmes des morts referment l'arène !",
    "where": [
     "data/levels/confins_05.json"
@@ -58755,7 +59597,8 @@
   {
    "fr": "Liens",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -59542,6 +60385,12 @@
    ]
   },
   {
+   "fr": "Lu à {0} · chaque carte ouvre sa section (clic, Entrée ou A).",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
    "fr": "Lues sur tous les écrans, avant tout le reste : une touche du clavier seulement, jamais une touche des menus. Alt+Entrée bascule aussi le plein écran.",
    "where": [
     "ui/screens/SettingsScene.cpp"
@@ -59736,6 +60585,12 @@
    ]
   },
   {
+   "fr": "machine entraînement courses ia",
+   "where": [
+    "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
    "fr": "MACHINE · HORS CLASSEMENT",
    "where": [
     "ui/screens/GhostSetupScene.cpp",
@@ -59826,7 +60681,7 @@
   {
    "fr": "Main",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -59859,6 +60714,12 @@
    "fr": "Maintenance en cours : les joueurs ne peuvent rien modifier pendant l'import.",
    "where": [
     "ui/screens/AdminBackups.cpp"
+   ]
+  },
+  {
+   "fr": "Maintenance en cours : les joueurs ne peuvent rien modifier.",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
    ]
   },
   {
@@ -59950,6 +60811,12 @@
    "fr": "Maj G",
    "where": [
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Maj+{0}",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -60162,6 +61029,12 @@
    "fr": "Manuelle",
    "where": [
     "ui/screens/AdminBackups.cpp"
+   ]
+  },
+  {
+   "fr": "manuelle",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
    ]
   },
   {
@@ -60386,6 +61259,7 @@
   {
    "fr": "Masqué",
    "where": [
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/HudEditorScene.cpp",
     "ui/screens/OnlineAccountScene.cpp",
     "ui/screens/OnlineSettingsScene.cpp"
@@ -60452,6 +61326,12 @@
    "fr": "masquée aux amis · état réel : {0}",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
+   ]
+  },
+  {
+   "fr": "Masqués en attente",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -61325,6 +62205,8 @@
   {
    "fr": "Mes niveaux",
    "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/ContentManagerScene.cpp"
    ]
   },
@@ -61631,9 +62513,21 @@
    ]
   },
   {
+   "fr": "Mettre le niveau à la corbeille ?",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Mettre à jour et jouer (v{0})",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Mettre à la corbeille",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -62218,7 +63112,7 @@
    "fr": "Modifications non enregistrées",
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp",
-    "editors/level_editor/LevelEditorPanels.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/studio/Studio.cpp"
    ]
   },
@@ -62332,14 +63226,22 @@
   {
    "fr": "modifié",
    "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
     "ui/online/CommentsPanel.cpp",
-    "ui/online/RaidReviewsPanel.cpp"
+    "ui/online/RaidReviewsPanel.cpp",
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
    "fr": "modifié depuis l'envoi au serveur",
    "where": [
     "ui/studio/Studio.cpp"
+   ]
+  },
+  {
+   "fr": "Modifié le",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -62368,6 +63270,13 @@
    ]
   },
   {
+   "fr": "Modération",
+   "where": [
+    "ui/screens/AdminNav.cpp",
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "Modération : un administrateur voit tout du profil d'un joueur, même masqué ou d'un compte inactif : statistiques, temps de jeu, succès, tenue, badges et titre, abonnés et abonnements privés, brouillons et niveaux masqués par les signalements, meilleures progressions. Le serveur en décide depuis le rôle de sa session, jamais depuis un paramètre ; les autres joueurs gardent exactement leurs verrous.",
    "where": [
     "data/news/changelog.json"
@@ -62377,6 +63286,12 @@
    "fr": "Modération des avis : les règles des commentaires (filtres, limites, signalement : masqué après trois signalements). Dans ADMINISTRATION › Raids, l'onglet « Avis » montre tous les avis d'un événement, avec leurs signalements, et permet de masquer ou de rétablir un commentaire (inscrit au Journal) ; un commentaire masqué garde sa note.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "modération|Rétablir",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -63400,8 +64315,15 @@
     "game/enemies/BossAttackSheet.cpp",
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/SocialScene.cpp"
+   ]
+  },
+  {
+   "fr": "Motif (facultatif, 200 caractères au plus)",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -64260,7 +65182,8 @@
    "fr": "Ne pas enregistrer",
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp",
-    "editors/enemy_editor/EnemyEditorMenus.cpp"
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -64460,6 +65383,7 @@
    "fr": "Niveau",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "game/content/AssetCatalog.cpp",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminReports.cpp",
@@ -64526,6 +65450,12 @@
    "fr": "NIVEAU CHOISI",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "Niveau communautaire",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -64848,6 +65778,12 @@
    ]
   },
   {
+   "fr": "Niveau mis à la corbeille : {0}",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Niveau modifié",
    "where": [
     "ui/screens/NotificationsScene.cpp"
@@ -64885,6 +65821,12 @@
    ]
   },
   {
+   "fr": "Niveau officiel",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Niveau ou catégorie inconnus.",
    "where": [
     "server/src/tas.ts"
@@ -64912,6 +65854,12 @@
    "fr": "Niveau refusé : {0}",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "Niveau restauré : {0}",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -65195,6 +66143,12 @@
    ]
   },
   {
+   "fr": "Niveaux joués",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "Niveaux jumeaux",
    "where": [
     "ui/screens/LevelPowerKeysScene.cpp"
@@ -65213,6 +66167,12 @@
    ]
   },
   {
+   "fr": "Niveaux publiés",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "niveaux publiés",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
@@ -65222,6 +66182,12 @@
    "fr": "Niveaux publiés et projets, le créateur change ({0} · {1} projets)",
    "where": [
     "ui/screens/OnlineMigration.cpp"
+   ]
+  },
+  {
+   "fr": "niveaux révisions publier planètes",
+   "where": [
+    "ui/screens/AdminNav.cpp"
    ]
   },
   {
@@ -65336,6 +66302,12 @@
    "fr": "nom d'entrée invalide",
    "where": [
     "server/src/backupFormat.ts"
+   ]
+  },
+  {
+   "fr": "Nom d'une section ou pseudo d'un joueur",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -65912,6 +66884,7 @@
    "fr": "notes",
    "where": [
     "game/GameServices.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/ProjectsScene.cpp"
    ]
   },
@@ -66009,6 +66982,7 @@
   {
    "fr": "NOUVEAU",
    "where": [
+    "ui/screens/AdminScene.cpp",
     "ui/widgets/UIContext.cpp"
    ]
   },
@@ -66060,6 +67034,7 @@
    "fr": "Nouveau dossier",
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp",
     "editors/shared/EditorExplorer.cpp"
    ]
   },
@@ -66134,6 +67109,7 @@
    "fr": "Nouveau niveau",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp",
     "editors/level_editor/LevelEditorScene.cpp",
     "ui/screens/ContentManagerScene.cpp",
     "ui/screens/NotificationsScene.cpp"
@@ -66164,9 +67140,15 @@
    ]
   },
   {
+   "fr": "Nouveau niveau ici…",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Nouveau niveau…",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -67189,6 +68171,12 @@
    ]
   },
   {
+   "fr": "objets d'un niveau",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Objets des niveaux",
    "where": [
     "game/content/AssetCatalog.cpp"
@@ -67553,6 +68541,12 @@
    ]
   },
   {
+   "fr": "Offrir des récompenses du catalogue à des joueurs choisis ou à tous, et suivre les derniers envois.",
+   "where": [
+    "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
    "fr": "OK",
    "where": [
     "game/raid/ForgeronRoutine.cpp",
@@ -67875,6 +68869,12 @@
    ]
   },
   {
+   "fr": "Onglets : un niveau chacun (8 au plus) · Ctrl+Tab / Ctrl+Maj+Tab : suivant / précédent · Ctrl+W ou clic molette : fermer",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
    "fr": "onglet|Partie",
    "where": [
     "ui/screens/PauseScene.cpp"
@@ -68187,8 +69187,7 @@
    "fr": "Ordinateur",
    "where": [
     "engine/core/ReportExtras.cpp",
-    "ui/screens/AdminReports.cpp",
-    "ui/screens/AdminScene.cpp"
+    "ui/screens/AdminReports.cpp"
    ]
   },
   {
@@ -68207,6 +69206,12 @@
    "fr": "Ordinateur renommé « {0} ».",
    "where": [
     "ui/screens/OnlineComputer.cpp"
+   ]
+  },
+  {
+   "fr": "Ordinateur…",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -68418,9 +69423,21 @@
    ]
   },
   {
+   "fr": "Outil Main",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Outil main",
    "where": [
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Outil Sélection",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -68433,6 +69450,12 @@
    "fr": "Outil TAS : l'assemblage hors entraînement (--assemble) cherche depuis l'avance — une course arrivée plus tôt à un point de passage dans un autre état est continuée par la recherche jusqu'au suivant, puis raccordée à la meilleure course ; chaque course rendue est rejouée et vérifiée. Dans les entraînements, cette recherche reste éteinte par défaut (--research) : mesurée, elle n'y a pas encore payé son coût.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outils",
+   "where": [
+    "ui/screens/AdminNav.cpp"
    ]
   },
   {
@@ -68580,6 +69603,7 @@
    "fr": "Ouverture du dossier…",
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp",
     "ui/screens/AdminAssets.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/AdminReports.cpp",
@@ -68637,7 +69661,8 @@
   {
    "fr": "Ouvrir",
    "where": [
-    "editors/enemy_editor/EnemyEditorFiles.cpp"
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -68673,7 +69698,8 @@
   {
    "fr": "Ouvrir dans un nouvel onglet",
    "where": [
-    "editors/enemy_editor/EnemyEditorFiles.cpp"
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -68707,6 +69733,12 @@
    ]
   },
   {
+   "fr": "Ouvrir la modération",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "Ouvrir la session",
    "where": [
     "ui/screens/AdminRaids.cpp"
@@ -68716,6 +69748,12 @@
    "fr": "Ouvrir le cadeau",
    "where": [
     "ui/screens/GiftsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ouvrir le calendrier",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
    ]
   },
   {
@@ -68752,6 +69790,12 @@
    ]
   },
   {
+   "fr": "Ouvrir les raids",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
    "fr": "Ouvrir NIVEAUX EN LIGNE",
    "where": [
     "ui/screens/RoomSpectateScene.cpp",
@@ -68765,27 +69809,22 @@
    ]
   },
   {
-   "fr": "Ouvrir un niveau",
-   "where": [
-    "editors/level_editor/LevelEditorDialogs.cpp"
-   ]
-  },
-  {
-   "fr": "Ouvrir un niveau…",
-   "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
-   ]
-  },
-  {
    "fr": "Ouvrir une session de rattrapage ? Les joueurs absents découvrent le raid avec ses propres instances et gagnent des versions argentées ; le résultat officiel de l'événement ne change jamais. Tous les clans sont prévenus ; le Journal garde la trace.",
    "where": [
     "ui/screens/AdminRaids.cpp"
    ]
   },
   {
+   "fr": "Ouvrir ›",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
    "fr": "Ouvrir…",
    "where": [
-    "editors/enemy_editor/EnemyEditorMenus.cpp"
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -69045,7 +70084,8 @@
   {
    "fr": "Palette de commandes…",
    "where": [
-    "editors/enemy_editor/EnemyEditorMenus.cpp"
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -69511,6 +70551,12 @@
    "fr": "Paramètres du niveau",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Paramètres du niveau…",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -70382,6 +71428,12 @@
    ]
   },
   {
+   "fr": "Pas de vignette",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Pas de vignette.",
    "where": [
     "server/src/community.ts"
@@ -70703,6 +71755,12 @@
    "fr": "Pas encore terminé ({0} essais).",
    "where": [
     "ui/screens/PlanetMapScene.cpp"
+   ]
+  },
+  {
+   "fr": "pas encore tiré",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
    ]
   },
   {
@@ -72148,6 +73206,12 @@
    "fr": "Performance non envoyée",
    "where": [
     "game/online/OnlineService.cpp"
+   ]
+  },
+  {
+   "fr": "performance plantage blocage lenteur",
+   "where": [
+    "ui/screens/AdminNav.cpp"
    ]
   },
   {
@@ -76511,6 +77575,7 @@
    "fr": "Profil",
    "where": [
     "ui/screens/AdminCreations.cpp",
+    "ui/screens/AdminScene.cpp",
     "ui/screens/ClanScene.cpp",
     "ui/screens/OnlineRankingScene.cpp",
     "ui/screens/PlayerProfileScene.cpp",
@@ -76600,6 +77665,12 @@
    "fr": "Programmateur",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Programmer et publier les événements mondiaux des raids, les suivre en direct, tester un raid.",
+   "where": [
+    "ui/screens/AdminNav.cpp"
    ]
   },
   {
@@ -76918,6 +77989,7 @@
    "fr": "Propriétés",
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorPanels.cpp"
    ]
   },
@@ -77040,6 +78112,7 @@
    "fr": "Précédents",
    "where": [
     "ui/screens/AdminCalendar.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -77547,6 +78620,7 @@
   {
    "fr": "public",
    "where": [
+    "ui/screens/AdminScene.cpp",
     "ui/screens/CoopLobbyScene.cpp",
     "ui/screens/OnlineAccountScene.cpp",
     "ui/screens/OnlineSettingsScene.cpp",
@@ -77673,9 +78747,9 @@
    ]
   },
   {
-   "fr": "Publier la révision… (Ctrl+S)",
+   "fr": "Publier la révision…",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -77726,7 +78800,7 @@
     "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorPublish.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -78393,6 +79467,12 @@
    ]
   },
   {
+   "fr": "Qui a fait quoi et quand, refus du serveur compris ; gardé 6 mois, sans adresse IP ni e-mail.",
+   "where": [
+    "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
    "fr": "Qui est en ligne dans votre clan : dans CLANS › Membres, chaque membre porte la pastille de présence de SOCIAL (en ligne, absent, hors ligne), les membres en ligne passent en tête, et l'en-tête de la liste annonce « X/Y en ligne ».",
    "where": [
     "data/news/changelog.json"
@@ -78426,7 +79506,7 @@
   {
    "fr": "Quitter l'éditeur",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -78531,7 +79611,8 @@
   {
    "fr": "Quitter sans enregistrer",
    "where": [
-    "editors/enemy_editor/EnemyEditorMenus.cpp"
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorDialogs.cpp"
    ]
   },
   {
@@ -78755,6 +79836,12 @@
    ]
   },
   {
+   "fr": "Raccourci impossible, replay incohérent…",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Raccourci vers la Veine : actionnez le levier pour l'ouvrir à tous les groupes.",
    "where": [
     "data/raids/asterion/bras_droit/zone_6.json"
@@ -78776,6 +79863,12 @@
    "fr": "Raccourcis de l'éditeur d'entités",
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Raccourcis et aide",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -79362,6 +80455,8 @@
    "fr": "Raids",
    "where": [
     "engine/input/InputTypes.cpp",
+    "ui/screens/AdminDashboard.cpp",
+    "ui/screens/AdminNav.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/ClanScene.cpp",
     "ui/screens/HudEditorScene.cpp"
@@ -80115,7 +81210,7 @@
   {
    "fr": "Rapports",
    "where": [
-    "ui/screens/AdminScene.cpp"
+    "ui/screens/AdminNav.cpp"
    ]
   },
   {
@@ -80140,6 +81235,18 @@
    "fr": "Rapports de performance : « Rendu : partie non détaillée », l'envoi à la carte graphique séparé de l'attente de l'écran, et les défauts de page de chaque saccade.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Rapports de performance, de lenteur, de blocage et de plantage de cet ordinateur ; rien n'est envoyé.",
+   "where": [
+    "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
+   "fr": "Rapports du tableau de bord",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
    ]
   },
   {
@@ -80689,6 +81796,12 @@
    ]
   },
   {
+   "fr": "Rechercher le joueur",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "Rechercher un clan",
    "where": [
     "ui/screens/ClanScene.cpp"
@@ -80912,6 +82025,7 @@
    "where": [
     "server/src/admin.ts",
     "server/src/community.ts",
+    "server/src/moderation.ts",
     "server/src/records.ts",
     "server/src/workshop.ts"
    ]
@@ -80966,9 +82080,27 @@
    ]
   },
   {
+   "fr": "Record rejeté (inscrit au Journal).",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Record solo {0}",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "Record validé (inscrit au Journal).",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Record validé : n°{0} du classement (inscrit au Journal).",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -81007,6 +82139,12 @@
    "fr": "record à battre",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
+   ]
+  },
+  {
+   "fr": "record à vérifier",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -81133,6 +82271,24 @@
    ]
   },
   {
+   "fr": "Records à vérifier",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "records à vérifier",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Records à vérifier ({0})",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Records, meilleurs temps et replays ({0} · {1} meilleurs temps ; cible : {2})",
    "where": [
     "ui/screens/OnlineMigration.cpp"
@@ -81148,6 +82304,12 @@
    "fr": "Records, tentatives et replays non vérifiés (en attente, refusés) : visibles par les administrateurs pour la modération, toujours marqués (« Vu en tant qu'admin (en attente de vérification) » pendant la lecture) et jamais comptés comme records vérifiés. Un replay jamais envoyé ou incomplet, ou d'une autre version du niveau, reste indisponible avec sa raison.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "record|Valider",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -81455,6 +82617,8 @@
    "where": [
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminCreations.cpp",
+    "ui/screens/AdminDashboard.cpp",
+    "ui/screens/AdminScene.cpp",
     "ui/studio/Studio.cpp"
    ]
   },
@@ -81626,6 +82790,12 @@
    ]
   },
   {
+   "fr": "Regarder le replay",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Regarder un ami jouer : dans SOCIAL › Amis, « Regarder » apparaît à côté d'un ami en partie ; sa partie est rejouée en direct (à environ une seconde), avec sa caméra et son HUD. Seuls les amis acceptés peuvent regarder, et le joueur regardé n'en est jamais prévenu.",
    "where": [
     "data/news/changelog.json"
@@ -81727,6 +82897,36 @@
    "fr": "Reine vaincue",
    "where": [
     "data/levels/sylvanox_02.json"
+   ]
+  },
+  {
+   "fr": "Rejeter",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Rejeter ce record ?",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Rejeter…",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Rejeté",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Rejetés",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -82684,6 +83884,12 @@
    ]
   },
   {
+   "fr": "Renommer ou dissoudre un clan ; chaque action est inscrite au Journal.",
+   "where": [
+    "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
    "fr": "Renommer un clan",
    "where": [
     "ui/screens/AdminClans.cpp"
@@ -83011,6 +84217,12 @@
    ]
   },
   {
+   "fr": "replay non conforme",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Replay non conforme : {0}.",
    "where": [
     "game/online/OnlineCoop.cpp",
@@ -83108,6 +84320,12 @@
    "fr": "Replay refusé.",
    "where": [
     "game/online/DailyChallenges.cpp"
+   ]
+  },
+  {
+   "fr": "Replay reçu, pas encore analysé par le serveur.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -83442,7 +84660,7 @@
   {
    "fr": "Restauration",
    "where": [
-    "editors/level_editor/LevelEditorDialogs.cpp"
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -83497,6 +84715,7 @@
   {
    "fr": "Restaurer",
    "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
     "ui/screens/AdminCreations.cpp",
     "ui/screens/OnlineMigration.cpp",
     "ui/screens/ProjectsScene.cpp",
@@ -83529,9 +84748,9 @@
    ]
   },
   {
-   "fr": "Restaurer la sauvegarde auto.",
+   "fr": "Restaurer la sauvegarde automatique",
    "where": [
-    "editors/level_editor/LevelEditorDialogs.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -83544,6 +84763,12 @@
    "fr": "Restaurer…",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Restaurez d'abord ce niveau (clic droit › Restaurer).",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -83694,7 +84919,8 @@
   {
    "fr": "Retirer des récents",
    "where": [
-    "editors/enemy_editor/EnemyEditorFiles.cpp"
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -83735,6 +84961,12 @@
   },
   {
    "fr": "retirer le rôle admin à {0}",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Retirer le rôle admin…",
    "where": [
     "ui/screens/AdminScene.cpp"
    ]
@@ -84097,6 +85329,7 @@
   {
    "fr": "Retourner",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorViewport.cpp"
    ]
   },
@@ -84450,6 +85683,18 @@
    "fr": "Rien n'a encore été donné en récompense ici : Calendrier des défis › Récompenses.",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "Rien n'attend de décision.",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Rien n'est encore inscrit au Journal.",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
    ]
   },
   {
@@ -85482,6 +86727,7 @@
    "fr": "Récents",
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp",
     "ui/online/CommentsPanel.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/PlayerProfileScene.cpp"
@@ -85766,6 +87012,12 @@
    ]
   },
   {
+   "fr": "récompenses offrir envoyer colis",
+   "where": [
+    "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
    "fr": "Récompenses retirées de ce défi.",
    "where": [
     "ui/screens/AdminCalendar.cpp"
@@ -85822,11 +87074,24 @@
    ]
   },
   {
+   "fr": "Réduire",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Réduire le panneau",
+   "where": [
+    "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
    "fr": "Réessayer",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp",
     "editors/level_editor/LevelEditorCampaign.cpp",
     "ui/screens/AdminCalendar.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/OnlineRankingScene.cpp"
@@ -86005,7 +87270,8 @@
   {
    "fr": "Réinitialiser la disposition",
    "where": [
-    "editors/enemy_editor/EnemyEditorMenus.cpp"
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -86125,6 +87391,7 @@
   {
    "fr": "Répartir horizontalement",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
@@ -86137,6 +87404,7 @@
   {
    "fr": "Répartir verticalement",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
@@ -86236,6 +87504,7 @@
   {
    "fr": "Réponse",
    "where": [
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/NotificationsScene.cpp"
    ]
   },
@@ -86680,7 +87949,7 @@
    "fr": "Rétablir",
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp",
-    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/studio/StudioCanvas.cpp"
    ]
   },
@@ -86780,13 +88049,13 @@
   {
    "fr": "révision en cours",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
    "fr": "révision en ligne",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -86950,12 +88219,6 @@
    "fr": "Rôle des nouveaux membres",
    "where": [
     "ui/screens/ProjectsScene.cpp"
-   ]
-  },
-  {
-   "fr": "Rôle · ordinateur",
-   "where": [
-    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -88322,6 +89585,12 @@
    ]
   },
   {
+   "fr": "Sauvegarde automatique restaurée : enregistrez pour la garder.",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Sauvegarde automatique régulière dans le dossier utilisateur (levels/autosave).",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
@@ -88372,7 +89641,8 @@
   {
    "fr": "Sauvegardes",
    "where": [
-    "ui/screens/AdminScene.cpp"
+    "ui/screens/AdminDashboard.cpp",
+    "ui/screens/AdminNav.cpp"
    ]
   },
   {
@@ -88955,7 +90225,8 @@
     "game/tas/TasCurve.cpp",
     "game/tas/TasProgress.cpp",
     "game/tas/TasTraining.cpp",
-    "main.cpp"
+    "main.cpp",
+    "ui/screens/AdminNav.cpp"
    ]
   },
   {
@@ -89453,6 +90724,25 @@
     "game/coop/CoopTransport.cpp",
     "game/tas/TasTraining.cpp",
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Serveur injoignable : la liste n'a pas pu être lue. Vérifiez la connexion, puis réessayez.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Serveur injoignable : rien n'a changé. Vérifiez la connexion, puis réessayez.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Serveur injoignable : rien n'a pu être lu.",
+   "where": [
+    "ui/screens/AdminDashboard.cpp",
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -90536,6 +91826,12 @@
    ]
   },
   {
+   "fr": "signalements commentaires records vérifier valider rejeter replay triche",
+   "where": [
+    "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
    "fr": "Signaler",
    "where": [
     "ui/online/CommentsPanel.cpp",
@@ -91524,6 +92820,12 @@
    ]
   },
   {
+   "fr": "Son onglet se ferme, ses modifications non enregistrées sont perdues. Il pourra être restauré depuis la Corbeille.",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Son phylactère est brisé : la Liche hurle de rage !",
    "where": [
     "data/enemies/liche.json"
@@ -92210,7 +93512,8 @@
    "fr": "spam",
    "where": [
     "ui/online/CommentsPanel.cpp",
-    "ui/online/RaidReviewsPanel.cpp"
+    "ui/online/RaidReviewsPanel.cpp",
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -93009,6 +94312,13 @@
    ]
   },
   {
+   "fr": "Structure",
+   "where": [
+    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "structure PNG invalide",
    "where": [
     "server/src/players.ts"
@@ -93264,6 +94574,7 @@
    "fr": "Suivants",
    "where": [
     "ui/screens/AdminCalendar.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -93435,6 +94746,8 @@
    "fr": "Suppr",
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/shared/EditorExplorer.cpp"
    ]
   },
@@ -93473,9 +94786,11 @@
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorPanels.cpp",
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/ContentManagerScene.cpp",
     "ui/screens/DownloadedReplaysUi.cpp",
@@ -93487,6 +94802,12 @@
    ]
   },
   {
+   "fr": "Supprimer ce commentaire ?",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Supprimer ce rapport ?",
    "where": [
     "ui/screens/AdminReports.cpp"
@@ -93495,13 +94816,26 @@
   {
    "fr": "Supprimer définitivement",
    "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
     "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
+   "fr": "Supprimer définitivement ?",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
    "fr": "Supprimer définitivement « {0} » et toutes ses révisions ? Les copies locales des membres restent sur leurs ordinateurs.",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Supprimer définitivement…",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -93595,6 +94929,12 @@
    ]
   },
   {
+   "fr": "Supprimer un niveau le met dans la corbeille de l'explorateur : Restaurer ou Supprimer définitivement",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
    "fr": "Supprimer votre avis sur cet événement ? Votre note et votre commentaire disparaissent ; vous pourrez en donner un nouveau.",
    "where": [
     "ui/online/RaidReviewsPanel.cpp"
@@ -93623,13 +94963,27 @@
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp",
     "editors/enemy_editor/EnemyEditorMenus.cpp",
-    "ui/screens/AdminEnemies.cpp"
+    "editors/level_editor/LevelEditorFiles.cpp",
+    "ui/screens/AdminEnemies.cpp",
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
    "fr": "Supprimé : {0}",
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp"
+   ]
+  },
+  {
+   "fr": "supprimé depuis",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Supprimé le",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -94015,7 +95369,14 @@
   {
    "fr": "suspendu",
    "where": [
+    "ui/screens/AdminScene.cpp",
     "ui/screens/PlayerProfileScene.cpp"
+   ]
+  },
+  {
+   "fr": "Suspendu : rien ne compte jusqu'à la reprise.",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
    ]
   },
   {
@@ -94205,6 +95566,12 @@
    ]
   },
   {
+   "fr": "Système : {0}",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
    "fr": "Système conquis",
    "where": [
     "data/achievements/achievements.json"
@@ -94303,7 +95670,7 @@
    "fr": "Sélection",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
-    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "engine/input/InputTypes.cpp",
     "ui/studio/StudioCanvas.cpp"
    ]
@@ -94471,6 +95838,12 @@
    "fr": "Tableau d'avant la 2.78 : les réanimations n'y étaient pas comptées.",
    "where": [
     "ui/online/ContribTable.cpp"
+   ]
+  },
+  {
+   "fr": "Tableau de bord",
+   "where": [
+    "ui/screens/AdminNav.cpp"
    ]
   },
   {
@@ -94887,6 +96260,8 @@
   {
    "fr": "TAS",
    "where": [
+    "ui/screens/AdminDashboard.cpp",
+    "ui/screens/AdminNav.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/AdminTasAbout.cpp",
     "ui/screens/AdminTasMind.cpp",
@@ -95208,7 +96583,8 @@
   {
    "fr": "temps au-delà de la limite du niveau",
    "where": [
-    "server/src/coopTimes.ts"
+    "server/src/coopTimes.ts",
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -95463,6 +96839,12 @@
    "fr": "temps impossible (sous le minimum du niveau)",
    "where": [
     "server/src/coopTimes.ts"
+   ]
+  },
+  {
+   "fr": "temps impossible pour ce niveau",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -96718,7 +98100,8 @@
    "fr": "test",
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp",
-    "editors/enemy_editor/EnemyEditorScene.cpp"
+    "editors/enemy_editor/EnemyEditorScene.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -97011,13 +98394,13 @@
    "fr": "Tester",
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp",
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
    "fr": "Tester ({0})",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -97103,7 +98486,7 @@
    "fr": "testeur",
    "where": [
     "editors/level_editor/LevelEditorLive.cpp",
-    "editors/level_editor/LevelEditorPanels.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorTools.cpp"
    ]
   },
@@ -97959,7 +99342,9 @@
     "game/tas/TasProgress.cpp",
     "ui/online/RaidTestGuests.cpp",
     "ui/screens/AdminClans.cpp",
+    "ui/screens/AdminDashboard.cpp",
     "ui/screens/AdminGifts.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/ClanScene.cpp",
     "ui/screens/OnlineRankingScene.cpp",
@@ -98097,7 +99482,6 @@
   {
    "fr": "Touches des pouvoirs",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp",
     "editors/level_editor/LevelEditorPowerKeys.cpp"
    ]
   },
@@ -98116,6 +99500,7 @@
   {
    "fr": "Touches des pouvoirs…",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/OnlineLevelsScene.cpp"
    ]
   },
@@ -98265,6 +99650,12 @@
    ]
   },
   {
+   "fr": "Tourner",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Tournez les vannes",
    "where": [
     "game/enemies/TitanAttacks.cpp"
@@ -98315,6 +99706,18 @@
    "fr": "Tous les essayeurs travaillent au même endroit",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Tous les fichiers installés du jeu, rangés en arbre, avec leur aperçu et ce qui les utilise (lecture seule).",
+   "where": [
+    "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
+   "fr": "Tous les films et présentations du jeu, à revoir quel que soit leur verrou.",
+   "where": [
+    "ui/screens/AdminNav.cpp"
    ]
   },
   {
@@ -98522,7 +99925,14 @@
   {
    "fr": "Tout enregistrer",
    "where": [
-    "editors/enemy_editor/EnemyEditorMenus.cpp"
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Tout enregistrer et quitter",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
    ]
   },
   {
@@ -98599,6 +100009,12 @@
    ]
   },
   {
+   "fr": "Tout le journal",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
    "fr": "Tout le monde est prêt — départ dans {0}",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -98608,6 +100024,7 @@
    "fr": "Tout le niveau",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/AdminTasMap.cpp"
    ]
   },
@@ -98676,6 +100093,12 @@
    "fr": "Tout réinitialiser",
    "where": [
     "ui/screens/HudEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Tout sélectionner",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -101094,6 +102517,12 @@
    ]
   },
   {
+   "fr": "un fil inconnu",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Un film regardé tous ensemble : le serveur fixe son heure de départ quand la chute est validée. Les joueurs de l'instance du Cœur le voient juste après le film de la victoire, et les membres en ligne des clans présents à la chute au même moment, grâce à une notification « Asterion est tombé — regarder le film avec votre clan ». Il n'est jamais lancé par-dessus un niveau : dans un niveau, la notification l'offre. Arrivé en retard, vous le prenez en cours, ou « Depuis le début » (R, Y, ou le bouton en haut de l'écran).",
    "where": [
     "data/news/changelog.json"
@@ -101358,6 +102787,12 @@
    "fr": "Un niveau a changé entre-temps, ou l'entité est déjà supprimée : rouvrez la fenêtre.",
    "where": [
     "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
+   "fr": "un niveau communautaire supprimé",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -101710,6 +103145,12 @@
    "fr": "Un seul exemple à la fois : cliquez ici, ou sélectionnez cette attaque, pour voir le sien.",
    "where": [
     "ui/widgets/BossSheetWidgets.cpp"
+   ]
+  },
+  {
+   "fr": "Un seul niveau à la fois ici (projet en direct ou révision de la campagne).",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -102089,6 +103530,12 @@
    ]
   },
   {
+   "fr": "Une copie est en cours.",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
    "fr": "Une copie, ouverte comme nouveau brouillon (jamais envoyée tant que vous ne l'envoyez pas).",
    "where": [
     "ui/studio/Studio.cpp"
@@ -102149,9 +103596,27 @@
    ]
   },
   {
+   "fr": "une course de {0} sur « {1} »",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "une course en équipe de {0} sur « {1} »",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Une course n'est jamais estimée : avant d'être écrite, elle est rejouée en entier, comme un replay. Aucun modèle de langage, aucun service en ligne : tout tourne sur cet ordinateur.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "une course à la vérification de {0} sur « {1} »",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -104325,6 +105790,12 @@
    ]
   },
   {
+   "fr": "Validé le {0}",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "validé par le serveur",
    "where": [
     "ui/online/ContribTable.cpp"
@@ -104334,6 +105805,12 @@
    "fr": "Validée par le serveur pour toute la branche.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Validés",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -104711,6 +106188,7 @@
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminCampaign.cpp",
     "ui/screens/AdminEnemiesDelete.cpp",
+    "ui/screens/AdminNav.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/ChallengeUi.cpp",
@@ -105367,9 +106845,33 @@
    ]
   },
   {
+   "fr": "Vider la corbeille",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
+   "fr": "Vider la corbeille ?",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
+   "fr": "Vider la corbeille…",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Vider la liste",
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp"
+   ]
+  },
+  {
+   "fr": "vidéos histoires didacticiel bande-annonce",
+   "where": [
+    "ui/screens/AdminNav.cpp"
    ]
   },
   {
@@ -105487,6 +106989,12 @@
    "fr": "Vignette capturée : {0}",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "vignette de l'explorateur",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -106061,6 +107569,7 @@
   {
    "fr": "Voir le profil",
    "where": [
+    "ui/screens/AdminScene.cpp",
     "ui/screens/ClanScene.cpp",
     "ui/screens/NotificationsScene.cpp"
    ]
@@ -106097,15 +107606,33 @@
    ]
   },
   {
+   "fr": "Voir les copies",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
    "fr": "Voir les défis",
    "where": [
     "ui/screens/NotificationsScene.cpp"
    ]
   },
   {
+   "fr": "Voir les joueurs",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
    "fr": "Voir les nouveaux",
    "where": [
     "ui/screens/AchievementsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Voir les rapports",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
    ]
   },
   {
@@ -106870,6 +108397,12 @@
    "fr": "Votre place : {0}, à la place d'un joueur simulé",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Votre propre rôle ne se change pas ici.",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -107877,6 +109410,12 @@
    ]
   },
   {
+   "fr": "Vue d'ensemble : joueurs, activité récente, événements, sauvegardes et cet ordinateur. Chaque carte ouvre sa section.",
+   "where": [
+    "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
    "fr": "v{0}  ·  {1} téléch.  ·  {2} favoris  ·  {3} commentaires",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
@@ -108027,6 +109566,12 @@
    ]
   },
   {
+   "fr": "Vérifier le niveau",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Vérifier les dépendances",
    "where": [
     "ui/screens/ContentManagerScene.cpp"
@@ -108166,6 +109711,12 @@
    "fr": "x 00 · y 00",
    "where": [
     "ui/studio/StudioCanvas.cpp"
+   ]
+  },
+  {
+   "fr": "x {0}  y {1}  (tuile {2}, {3})",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -108615,7 +110166,8 @@
    "fr": "Zones",
    "where": [
     "editors/level_editor/LevelEditorCycle.cpp",
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -108695,12 +110247,14 @@
   {
    "fr": "Zoom 100 %",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "engine/input/InputTypes.cpp"
    ]
   },
   {
    "fr": "Zoom arrière",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "engine/input/InputTypes.cpp",
     "ui/studio/StudioCanvas.cpp"
    ]
@@ -108708,6 +110262,7 @@
   {
    "fr": "Zoom avant",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "engine/input/InputTypes.cpp",
     "ui/studio/StudioCanvas.cpp"
    ]
@@ -108727,6 +110282,7 @@
   {
    "fr": "Zoom {0} %",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/studio/StudioCanvas.cpp"
    ]
   },
@@ -108883,45 +110439,9 @@
    ]
   },
   {
-   "fr": "{0}  ·  {1} objets  ·  {2} événements  ·  x {3}  y {4}  (tuile {5}, {6})  ·  zoom {7}%  ·  calque : {8}",
-   "where": [
-    "editors/level_editor/LevelEditorPanels.cpp"
-   ]
-  },
-  {
    "fr": "{0}  ·  {1} sans dégât",
    "where": [
     "ui/screens/BossStatsScene.cpp"
-   ]
-  },
-  {
-   "fr": "{0}  · enregistré",
-   "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
-   ]
-  },
-  {
-   "fr": "{0}  · lecture seule",
-   "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
-   ]
-  },
-  {
-   "fr": "{0}  · modifié",
-   "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
-   ]
-  },
-  {
-   "fr": "{0}  · révision en cours",
-   "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
-   ]
-  },
-  {
-   "fr": "{0}  · révision en ligne",
-   "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
    ]
   },
   {
@@ -110388,7 +111908,7 @@
   {
    "fr": "{0} avertissements",
    "where": [
-    "editors/level_editor/LevelEditorPanels.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -110437,6 +111957,30 @@
    "fr": "{0} blessent aussi pendant : {1}",
    "where": [
     "ui/widgets/HitPartsView.cpp"
+   ]
+  },
+  {
+   "fr": "{0} blocage",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
+   "fr": "{0} blocage non résolu",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
+   "fr": "{0} blocages",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
+   "fr": "{0} blocages non résolus",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
    ]
   },
   {
@@ -110509,6 +112053,18 @@
    "fr": "{0} bronze · {1} argent · {2} or (joueurs vérifiés)",
    "where": [
     "ui/screens/ChallengeUi.cpp"
+   ]
+  },
+  {
+   "fr": "{0} brouillon non publié",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
+   "fr": "{0} brouillons non publiés",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
    ]
   },
   {
@@ -110599,6 +112155,18 @@
    ]
   },
   {
+   "fr": "{0} clan inscrit · {1} joueur",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
+   "fr": "{0} clan inscrit · {1} joueurs",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
    "fr": "{0} clan sur le serveur",
    "where": [
     "ui/screens/AdminClans.cpp"
@@ -110610,6 +112178,18 @@
     "ui/screens/AdminRaids.cpp",
     "ui/screens/ClanRaids.cpp",
     "ui/screens/RaidEventScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} clans inscrits · {1} joueur",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
+   "fr": "{0} clans inscrits · {1} joueurs",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
    ]
   },
   {
@@ -110704,10 +112284,22 @@
    ]
   },
   {
+   "fr": "{0} commentaire signalé",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "{0} commentaires",
    "where": [
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} commentaires signalés",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -110759,6 +112351,18 @@
    ]
   },
   {
+   "fr": "{0} copie sur le serveur",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
+   "fr": "{0} copies sur le serveur",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
    "fr": "{0} coup",
    "where": [
     "ui/screens/StatisticsScene.cpp"
@@ -110771,9 +112375,21 @@
    ]
   },
   {
+   "fr": "{0} course en file d'attente",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
    "fr": "{0} course(s) publiée(s), {1} refusée(s).",
    "where": [
     "ui/screens/AdminTas.cpp"
+   ]
+  },
+  {
+   "fr": "{0} courses en file d'attente",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
    ]
   },
   {
@@ -111064,6 +112680,12 @@
    ]
   },
   {
+   "fr": "{0} défi à venir choisi par un admin",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
    "fr": "{0} défis (du jour, de la semaine ou du mois)",
    "where": [
     "ui/screens/ChallengeRewardsUi.cpp"
@@ -111091,6 +112713,12 @@
    "fr": "{0} défis {1}",
    "where": [
     "ui/screens/ChallengeRewardsUi.cpp"
+   ]
+  },
+  {
+   "fr": "{0} défis à venir choisis par un admin",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
    ]
   },
   {
@@ -111800,6 +113428,18 @@
    ]
   },
   {
+   "fr": "{0} import laissé en attente",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
+   "fr": "{0} imports laissés en attente",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
    "fr": "{0} imposé",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -112186,6 +113826,12 @@
    ]
   },
   {
+   "fr": "{0} lenteur",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
    "fr": "{0} lieu",
    "where": [
     "ui/screens/BossStatsScene.cpp"
@@ -112207,6 +113853,18 @@
    "fr": "{0} manque dans le paquet",
    "where": [
     "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "{0} masqué aux joueurs",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "{0} masqués aux joueurs",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -112747,6 +114405,8 @@
   {
    "fr": "{0} objet",
    "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
@@ -112765,6 +114425,8 @@
   {
    "fr": "{0} objets",
    "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
@@ -112891,6 +114553,18 @@
    ]
   },
   {
+   "fr": "{0} plantage",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
+   "fr": "{0} plantages",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
    "fr": "{0} planètes",
    "where": [
     "ui/screens/MainMenuScene.cpp"
@@ -113007,6 +114681,18 @@
    ]
   },
   {
+   "fr": "{0} rapport de performance",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
+   "fr": "{0} rapports de performance",
+   "where": [
+    "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
    "fr": "{0} rebond  ·  Carapace : dégâts reçus {1}  ·  Étourdi : dégâts reçus {2}",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -113019,9 +114705,27 @@
    ]
   },
   {
+   "fr": "{0} record en attente de vérification",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "{0} record rejeté",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "{0} record sur le globe",
    "where": [
     "ui/screens/OnlineRankingScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} record validé",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -113031,9 +114735,27 @@
    ]
   },
   {
+   "fr": "{0} records en attente de vérification",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "{0} records rejetés",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "{0} records sur le globe",
    "where": [
     "ui/screens/OnlineRankingScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} records validés",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -113486,13 +115208,15 @@
   {
    "fr": "{0} signalement",
    "where": [
-    "ui/online/RaidReviewsPanel.cpp"
+    "ui/online/RaidReviewsPanel.cpp",
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
    "fr": "{0} signalements",
    "where": [
-    "ui/online/RaidReviewsPanel.cpp"
+    "ui/online/RaidReviewsPanel.cpp",
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -113582,9 +115306,16 @@
    ]
   },
   {
+   "fr": "{0} sélectionné",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "{0} sélectionnés",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -113959,6 +115690,12 @@
    "fr": "{0} · affinage de la course",
    "where": [
     "ui/screens/AdminTasCurve.cpp"
+   ]
+  },
+  {
+   "fr": "{0} · ancienne (dernière : {1})",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -114607,12 +116344,6 @@
    ]
   },
   {
-   "fr": "{0} · {1} · planète {2}",
-   "where": [
-    "editors/level_editor/LevelEditorDialogs.cpp"
-   ]
-  },
-  {
    "fr": "{0} · {1} · scellée",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -114665,6 +116396,12 @@
    "fr": "{0} · {1}/3 · en cours",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} · à jour",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -114775,6 +116512,12 @@
    "fr": "{0} à {1} joueurs",
    "where": [
     "game/raid/RaidSheets.cpp"
+   ]
+  },
+  {
+   "fr": "{0} à {1} sur {2}",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -115602,6 +117345,12 @@
    ]
   },
   {
+   "fr": "« {0} » est parmi les joueurs choisis : choisissez les récompenses, puis « Envoyer ».",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "« {0} » et « {1} » se chevauchent : déplacez ou réduisez l'un des deux pour enregistrer.",
    "where": [
     "ui/screens/HudEditorScene.cpp"
@@ -115906,12 +117655,6 @@
    "fr": "À gagner jusqu'à la fin du défi.",
    "where": [
     "ui/screens/ChallengeRewardsUi.cpp"
-   ]
-  },
-  {
-   "fr": "À gauche : explorateur (par calque ou par type, filtre), historique (cliquez pour revenir à une étape), vérifier",
-   "where": [
-    "editors/level_editor/LevelEditorDialogs.cpp"
    ]
   },
   {
@@ -116763,6 +118506,7 @@
    "fr": "Échap",
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "engine/input/InputTypes.cpp"
    ]
   },
@@ -116808,6 +118552,7 @@
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp",
     "editors/enemy_editor/EnemyEditorScene.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
@@ -116815,6 +118560,12 @@
    "fr": "Échec de l'enregistrement de l'animation",
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Échec de l'enregistrement de {0}",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -117970,7 +119721,8 @@
   {
    "fr": "Édition",
    "where": [
-    "editors/enemy_editor/EnemyEditorMenus.cpp"
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -118008,7 +119760,7 @@
    "fr": "édition|Annuler",
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp",
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -118358,6 +120110,12 @@
    "fr": "Équiper une récompense de la Collection.",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "équipes tag renommer dissoudre",
+   "where": [
+    "ui/screens/AdminNav.cpp"
    ]
   },
   {
@@ -118956,8 +120714,8 @@
    "fr": "Événements",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
-    "editors/level_editor/LevelEditorLayout.cpp",
     "engine/core/Perf.cpp",
+    "ui/screens/AdminNav.cpp",
     "ui/screens/AdminRaids.cpp"
    ]
   },
@@ -118999,9 +120757,21 @@
    ]
   },
   {
+   "fr": "événements mondiaux direct tester avis",
+   "where": [
+    "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
    "fr": "événements non ordonnés",
    "where": [
     "server/src/replay.ts"
+   ]
+  },
+  {
+   "fr": "Événements…",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {

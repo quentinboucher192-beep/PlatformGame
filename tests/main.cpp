@@ -1,6 +1,8 @@
 #include <SDL3/SDL.h>
 
 #include <filesystem>
+#include <string>
+#include <vector>
 
 #include "engine/core/Log.h"
 #include "engine/core/Paths.h"
@@ -14,10 +16,26 @@ int main(int argc, char** argv) {
     cosmic::Paths::init(cosmic::Paths::toUtf8(tmp));
     cosmic::Log::setMinLevel(cosmic::LogLevel::Error);
 
-    std::string filter = argc > 1 ? argv[1] : "";
+    // The filter: a part of the tests' names; several separated by « | » (a test after another one, as in the full run).
+    std::vector<std::string> filters;
+    if (argc > 1) {
+        std::string f = argv[1];
+        for (size_t at = 0;;) {
+            const size_t bar = f.find('|', at);
+            filters.push_back(f.substr(at, bar == std::string::npos ? std::string::npos : bar - at));
+            if (bar == std::string::npos) break;
+            at = bar + 1;
+        }
+    }
+    auto wanted = [&filters](const std::string& name) {
+        if (filters.empty()) return true;
+        for (const std::string& f : filters)
+            if (name.find(f) != std::string::npos) return true;
+        return false;
+    };
     int passed = 0, failed = 0;
     for (auto& t : cosmic::test::registry()) {
-        if (!filter.empty() && std::string(t.name).find(filter) == std::string::npos) continue;
+        if (!wanted(t.name)) continue;
         try {
             t.fn();
             ++passed;
