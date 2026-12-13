@@ -510,6 +510,24 @@ local sans compte Cloudflare. Documentation complète : [docs/online/](docs/onli
 (vestiaire, route des étoiles, musiques, galerie, replays) · *Statistiques* (vos statistiques de jeu,
 et les fiches des boss) · *Paramètres* · *Quitter*.
 
+### Administration
+
+Réservée aux comptes administrateurs (le serveur vérifie le rôle à chaque demande ; aucune clé dans le jeu).
+Un panneau à gauche range les sections par thème : **Accueil** (*Tableau de bord*), **Communauté** (*Joueurs*,
+*Clans*, *Cadeaux*), **Contenu du jeu** (*Campagne*, *Ennemis*, *Créations*, *Assets*, *Films*), **Événements**
+(*Défis*, *Raids*) et **Outils** (*Journal*, *Sauvegardes*, *Rapports*, *TAS*). En haut, le fil
+« ADMINISTRATION › Communauté › Joueurs » et une ligne qui dit à quoi sert la section. Le **tableau de bord**
+ne montre que des chiffres réels (comptes, joueurs en ligne, admins, dernières actions du Journal, défis et raid
+en cours, dernière sauvegarde, rapports et entraînement TAS de cet ordinateur) et chaque carte ouvre sa section.
+Dans **Joueurs**, la ligne choisie ouvre la **fiche** du joueur à côté de la liste (compte, présence, pays,
+version du jeu, niveaux publiés) avec ses actions : profil, niveaux joués, rôle, ordinateur, migration des
+données, cadeau. **Aller à…** (Ctrl+K, ou le haut du panneau) trouve une section par son nom ou ses mots,
+accents et majuscules ignorés, ou cherche un joueur par son pseudo. Au clavier et à la manette : ↑ ↓ dans le
+panneau, → vers la section, LB / RB (Q / E) pour la section précédente ou suivante, Échap / B pour revenir. Le
+panneau se réduit à ses icônes (bouton en bas, et de lui-même sur une fenêtre étroite ou pour une section qui a
+besoin de place) ; ce choix et la dernière section ouverte sont gardés sur cet ordinateur
+(`admin/navigation.json`, affichage seulement).
+
 ### Menu pause
 
 Le même menu partout — campagne, entraînement, défis, test de l'éditeur, didacticiel, coopération et raids (2.113) :

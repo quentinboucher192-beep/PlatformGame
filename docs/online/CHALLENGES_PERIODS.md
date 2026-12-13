@@ -309,7 +309,7 @@ loin ») : le serveur les compte lui-même dans `challenge_runs`, le jeu affiche
 
 ## 7. Calendrier des défis de l'administration, objectif « Finir le niveau » (2.41.0)
 
-Pour les comptes `admin` seulement (écran ADMINISTRATION › Calendrier des défis du jeu). Pour
+Pour les comptes `admin` seulement (écran ADMINISTRATION › Événements › Défis du jeu). Pour
 tout autre compte ces routes n'existent pas (`404 NOT_FOUND`, comme une route inconnue) ; sans
 session : `401`. L'admin vient de la session, jamais d'une donnée du jeu. Chaque changement et
 chaque refus est inscrit au Journal (`audit_log`, sans IP).
@@ -354,7 +354,8 @@ Objectif d'un défi (`objective`, colonne de `challenges`, migration `0079_chall
 
 ### Côté jeu (2.41.0)
 
-- ADMINISTRATION › **Calendrier des défis** (entre « Joueurs » et « Journal ») : le mois (défi du
+- ADMINISTRATION › Événements › **Défis** (le calendrier des défis ; « Calendrier des défis » jusqu'à la refonte
+  de l'écran, `--admin calendar`) : le mois (défi du
   mois en tête, lundi → dimanche, colonne des semaines), chaque case avec l'image de son niveau et
   une pastille « tirage » (tiré par le serveur, remplaçable), « choisi » (par un admin), cadenas
   « en cours » / « passé » (lecture seule), « + choisir » et « tirage le JJ/MM » pour une période
@@ -374,7 +375,7 @@ Objectif d'un défi (`objective`, colonne de `challenges`, migration `0079_chall
 ## 8. Récompenses d'un défi, titres créés par un admin (2.43.0)
 
 Un admin donne à un défi **pas encore commencé** ses propres récompenses (ADMINISTRATION ›
-Calendrier des défis › « Récompenses ») : chacune est un élément du catalogue du jeu
+Défis › « Récompenses ») : chacune est un élément du catalogue du jeu
 (`src/cosmeticCatalog.json`, jamais un élément de départ) ou un **titre créé sur le serveur**
 (`server_titles`, porté sous l'id `srv:<n>` : aucune mise à jour du jeu), avec une condition sur
 les résultats de **ce** défi reçus à l'heure (`late = 0`) et **vérifiés** (`VERIFIED`) :

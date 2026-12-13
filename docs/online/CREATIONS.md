@@ -64,7 +64,7 @@ du jeu, bornes d'une traînée), et `server/test/creationsReserve.test.ts` envoi
 Un objet **exclusif** ne s'obtient qu'en récompense de défi : toute création du serveur (et les
 titres créés sur le serveur), et les objets du catalogue dont la condition est un résultat de défis
 (`CosmeticItem::challengeReward()`). Partout où il est dessiné comme objet (Vestiaire, écran des
-nouvelles récompenses, récompenses d'un défi dans Défis et à la fin d'un défi, Calendrier des défis
+nouvelles récompenses, récompenses d'un défi dans Défis et à la fin d'un défi, Défis (le calendrier)
 et Créations de l'administration), sa vignette porte une **aura** dorée qui pulse doucement, tenue
 dans la marge de la vignette (jamais sur le texte ni sur les voisines ; pas de réglage d'animations
 réduites dans le jeu, donc toujours affichée). Au survol ou au focus (clavier, manette), une
@@ -86,7 +86,7 @@ ligne, le jeu garde ce que son cache connaît, sinon « Exclusif aux défis ».
   chaque refus est inscrit au Journal (filtre « Créations ») avec les couleurs et le style.
 - Une création n'est jamais supprimée : archivée, elle n'est plus proposée comme récompense ;
   les joueurs qui l'ont gagnée la gardent. Son type ne change jamais.
-- Une création se gagne comme **récompense d'un défi** (Calendrier des défis › Récompenses ›
+- Une création se gagne comme **récompense d'un défi** (ADMINISTRATION › Défis › Récompenses ›
   « + Récompense du jeu », dans la catégorie de son type ; `reward_kind` son type, `reward_ref`
   sa référence), accordée comme les autres récompenses une heure après la fin du défi. Elle
   apparaît alors dans sa catégorie du Vestiaire et s'équipe. Le serveur n'accepte de l'équiper
@@ -166,7 +166,7 @@ paramétrique ci-dessus) : un éditeur d'images complet, pour les admins (`ui/st
 - **Enregistrer** (Ctrl+S) : un brouillon dans `<dossier utilisateur>/studio/brouillons/<id>/`
   (`doc.json`, `image.png`) ; les onglets ouverts sont rouverts la fois suivante
   (`studio/session.json`). **Envoyer au serveur** : la création (ses paramètres, comme
-  « Bibliothèque ») puis son image ; **Donner en récompense…** ouvre le Calendrier des défis.
+  « Bibliothèque ») puis son image ; **Donner en récompense…** ouvre ADMINISTRATION › Défis (le calendrier).
 
 **Images** (`server/src/creationAssets.ts`, migration **0119**, table `creation_images`, une
 image par création) :

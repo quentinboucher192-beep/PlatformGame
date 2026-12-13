@@ -119,7 +119,7 @@ niveau, « Recommencer » et celles de « Partout » comprises.
 | Souris : clic gauche (interface), molette (défiler, zoomer), boutons du milieu / droit en glisser (déplacer une vue) | Le pointeur ; tout bouton de la souris peut en plus servir à une commande |
 | Sticks et gâchettes analogiques (zoom et déplacement continus) | Commandes analogiques, pas des boutons |
 | Prendre une place à plusieurs sur un PC : A / Start d'une manette, Entrée du clavier | Un appareil s'annonce par sa touche de validation, avant qu'aucun réglage ne lui soit lié |
-| Administration | Aucun raccourci : boutons de l'interface seulement |
+| Administration : Ctrl+K (« Aller à… »), ↑ ↓ dans le panneau des sections, LB / RB et Q / E (section précédente / suivante), Échap / B (retour) | Raccourci de l'application (Ctrl) et touches des menus ; l'écran des administrateurs n'a pas de touche réglable |
 
 ---
 
