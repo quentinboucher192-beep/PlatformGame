@@ -198,6 +198,4 @@ vraies données (`asset: {path, revision, previous_revision, sha256, width, heig
   `openAssetUpdateIfDue` ;
 * `tests/test_asset_overrides.cpp` : tout ce qui précède, contre un faux serveur.
 
----
-
 [← Retour à l'accueil (README)](../README.md)

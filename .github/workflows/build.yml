@@ -29,6 +29,12 @@ jobs:
           $iscc = (Get-Command iscc.exe -ErrorAction SilentlyContinue).Source
           if (-not $iscc) { $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe" }
           & $iscc "/DStageDir=$PWD\build\stage" installer\CosmicPlatformer.iss
+      # 2.150: cosmic-assets.exe (the command-line tool of the site's assets) also as a file of its own in the
+      # artifact, next to the installer: the release script uploads it to R2 tools/cosmic-assets/<version>/
+      # cosmic-assets.exe for the site's « Télécharger cosmic-assets.exe (Windows) » (docs/online/SITE.md).
+      - name: cosmic-assets.exe next to the installer
+        shell: pwsh
+        run: Copy-Item build\stage\cosmic-assets.exe installer\Output\cosmic-assets.exe
       - uses: actions/upload-artifact@v4
         with:
           name: CosmicPlatformer-Setup
@@ -73,7 +79,7 @@ jobs:
             echo "$TAG est déjà publiée : rien à faire."
             exit 0
           fi
-          EXE=$(ls dist/*.exe | head -1)
+          EXE=$(ls dist/CosmicPlatformer-Setup-*.exe | head -1)  # the artifact also holds cosmic-assets.exe (2.150)
           PREV=$(gh release list --limit 1 --json tagName --jq '.[0].tagName // ""')
           if [ -n "$PREV" ]; then
             python3 tools/release/notes.py "$VER" --since "$PREV" --exe "$EXE" > notes.md

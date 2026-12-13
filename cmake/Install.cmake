@@ -2,6 +2,7 @@
 #
 #   <prefix>/CosmicPlatformer(.exe)
 #   <prefix>/cosmic_tas(.exe)        (ADMINISTRATION › TAS, when COSMIC_BUILD_TAS is on)
+#   <prefix>/cosmic-assets(.exe)     (the site's assets from the command line, when COSMIC_BUILD_ASSETS_TOOL is on)
 #   <prefix>/SDL3*.dll / libSDL3*.so
 #   <prefix>/assets/...
 #   <prefix>/data/...
@@ -21,6 +22,12 @@ endif()
 # every other player. The game itself never links its search nor its operator new.
 if(TARGET cosmic_tas)
     install(TARGETS cosmic_tas RUNTIME DESTINATION .)
+endif()
+
+# The command-line tool of the management site's assets (2.150, docs/online/API_KEYS.md): next to the game, which
+# never launches it. It holds no key: an administrator gives it one (cosmic-assets login), kept for their account only.
+if(TARGET cosmic-assets)
+    install(TARGETS cosmic-assets RUNTIME DESTINATION .)
 endif()
 
 if(NOT COSMIC_USE_SYSTEM_DEPS)

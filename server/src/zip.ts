@@ -2,6 +2,10 @@
 // directory only (no streaming, no ZIP64, no encryption), stored or deflated entries, hard
 // limits on sizes, entry counts and compression ratio, and path checks (no absolute path,
 // no "..", no backslash, no drive letter, no control character).
+// 2.150: and a small writer (writeStoredZip): the sheet of a texture for an image AI (assetTemplate.ts), a few
+// files held in memory, stored (its PNGs are compressed already).
+
+import { crc32 } from "./pngCheck";
 
 export class ZipError extends Error {}
 
@@ -95,5 +99,77 @@ export async function readEntry(data: Uint8Array, e: ZipEntry): Promise<Uint8Arr
         throw new ZipError("flux compressé corrompu");
     }
     if (at !== e.size) throw new ZipError("données décompressées tronquées");
+    return out;
+}
+
+// ------------------------------------------------------------------ writing (2.150)
+
+/** MS-DOS time and date of an instant (UTC), as ZIP headers keep them. */
+function dosStamp(d: Date): { time: number; date: number } {
+    const ok = !Number.isNaN(d.getTime()) && d.getUTCFullYear() >= 1980 && d.getUTCFullYear() <= 2107;
+    const t = ok ? d : new Date(Date.UTC(1980, 0, 1));
+    return {
+        time: (t.getUTCHours() << 11) | (t.getUTCMinutes() << 5) | Math.floor(t.getUTCSeconds() / 2),
+        date: ((t.getUTCFullYear() - 1980) << 9) | ((t.getUTCMonth() + 1) << 5) | t.getUTCDate(),
+    };
+}
+
+/**
+ * A ZIP of `files` (stored, UTF-8 names, CRC-32 of each file, no ZIP64: 4 GB at most), in this order. Each name
+ * must be a safe relative path (safeEntryName).
+ */
+export function writeStoredZip(files: { name: string; data: Uint8Array }[], when = new Date()): Uint8Array {
+    const enc = new TextEncoder();
+    const stamp = dosStamp(when);
+    const entries = files.map((f) => {
+        if (!safeEntryName(f.name)) throw new ZipError("nom de fichier refusé : " + f.name);
+        return { name: enc.encode(f.name), data: f.data, crc: crc32(f.data), offset: 0 };
+    });
+    const local = entries.reduce((n, e) => n + 30 + e.name.length + e.data.length, 0);
+    const central = entries.reduce((n, e) => n + 46 + e.name.length, 0);
+    const total = local + central + 22;
+    if (total > 0xffffffff || entries.length > 0xffff) throw new ZipError("archive trop grande");
+    const out = new Uint8Array(total);
+    const v = new DataView(out.buffer);
+    let at = 0;
+    for (const e of entries) {
+        e.offset = at;
+        v.setUint32(at, 0x04034b50, true);
+        v.setUint16(at + 4, 20, true);
+        v.setUint16(at + 6, 0x0800, true); // UTF-8 names
+        v.setUint16(at + 8, 0, true); // stored
+        v.setUint16(at + 10, stamp.time, true);
+        v.setUint16(at + 12, stamp.date, true);
+        v.setUint32(at + 14, e.crc, true);
+        v.setUint32(at + 18, e.data.length, true);
+        v.setUint32(at + 22, e.data.length, true);
+        v.setUint16(at + 26, e.name.length, true);
+        v.setUint16(at + 28, 0, true);
+        out.set(e.name, at + 30);
+        out.set(e.data, at + 30 + e.name.length);
+        at += 30 + e.name.length + e.data.length;
+    }
+    const cdOffset = at;
+    for (const e of entries) {
+        v.setUint32(at, 0x02014b50, true);
+        v.setUint16(at + 4, 20, true);
+        v.setUint16(at + 6, 20, true);
+        v.setUint16(at + 8, 0x0800, true);
+        v.setUint16(at + 10, 0, true);
+        v.setUint16(at + 12, stamp.time, true);
+        v.setUint16(at + 14, stamp.date, true);
+        v.setUint32(at + 16, e.crc, true);
+        v.setUint32(at + 20, e.data.length, true);
+        v.setUint32(at + 24, e.data.length, true);
+        v.setUint16(at + 28, e.name.length, true);
+        v.setUint32(at + 42, e.offset, true);
+        out.set(e.name, at + 46);
+        at += 46 + e.name.length;
+    }
+    v.setUint32(at, 0x06054b50, true);
+    v.setUint16(at + 8, entries.length, true);
+    v.setUint16(at + 10, entries.length, true);
+    v.setUint32(at + 12, at - cdOffset, true);
+    v.setUint32(at + 16, cdOffset, true);
     return out;
 }

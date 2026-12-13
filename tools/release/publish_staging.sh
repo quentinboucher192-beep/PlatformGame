@@ -45,7 +45,7 @@ if [ ! -f "$EXE" ]; then
     gh api "repos/${REPO}/actions/artifacts/${ART}/zip" > "$WORK/setup.zip"
     (cd "$WORK" && unzip -o setup.zip "CosmicPlatformer-Setup-${VER}.exe" > /dev/null)
 fi
-# 2.151 : l'outil cosmic-assets.exe est dans le même artefact (docs/online/API_KEYS.md) ; absent avant.
+# 2.150 : l'outil cosmic-assets.exe est dans le même artefact (docs/online/API_KEYS.md) ; absent avant.
 TOOL="$WORK/cosmic-assets.exe"
 [ -f "$TOOL" ] || [ ! -f "$WORK/setup.zip" ] || (cd "$WORK" && unzip -o setup.zip cosmic-assets.exe > /dev/null 2>&1) || true
 SHA=$(sha256sum "$EXE" | cut -d' ' -f1)

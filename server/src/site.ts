@@ -11,10 +11,20 @@
 // sessions (404, like the admin routes). Every request that changes something carries `X-Cosmic-Site: 1`
 // and the Worker's own Origin (no cross-site request can). Nothing here stores an IP or a location; the
 // Journal keeps its usual salted hash (auth.audit).
+//
+// Step 2 (2.149, assetOverrides.ts): textures replaced online. Step 4 (2.150, docs/online/API_KEYS.md): every asset
+// route also takes an API key (`Authorization: Bearer cpk_…`, apiKeys.ts) holding the right it needs (requireAccess:
+// read, comment, propose or publish; the CSRF headers belong to the cookie only), with one implementation per
+// action; the keys themselves are managed with the cookie only. Comments under an asset (assetComments.ts), the
+// sheet for an image AI (assetTemplate.ts) and the download of the command-line tool cosmic-assets.exe.
 
 import { logEntries, playerTotals, requireAdminRole, type Role } from "./adminRoles";
+import * as apiKeys from "./apiKeys";
+import type { KeyAuth, Right } from "./apiKeys";
+import * as comments from "./assetComments";
 import * as overrides from "./assetOverrides";
-import { loadCurrentPack, packInfo, serveFile, serveThumb, serveZip, currentPackRow, ZIP_MAX_BYTES, ZIP_MAX_FILES, type LoadedPack } from "./assetPack";
+import * as templates from "./assetTemplate";
+import { byteHeaders, dispositionOf, loadCurrentPack, packInfo, serveFile, serveThumb, serveZip, currentPackRow, ZIP_MAX_BYTES, ZIP_MAX_FILES, type LoadedPack } from "./assetPack";
 import { audit } from "./auth";
 import { backupSummary } from "./backups";
 import { randomToken, sha256Hex } from "./crypto";
@@ -34,8 +44,11 @@ const PATH_MAX = 300;
 
 export interface SiteAuth {
     player: PlayerRow;
+    /** The cookie's SHA-256; for an API key, "key:<its id>" (the per-session memory limits). */
     sessionHash: string;
     expiresAt: string;
+    /** 2.150: set when the request came with an API key (apiKeys.ts) instead of the cookie. */
+    key?: KeyAuth;
 }
 
 const notFound = () => new ApiError(404, "NOT_FOUND", "Route inconnue.");
@@ -89,6 +102,16 @@ export async function requireSite(ctx: Ctx): Promise<SiteAuth> {
     }
     const { site_expires_at, ...player } = row;
     return { player: player as PlayerRow, sessionHash: hash, expiresAt: site_expires_at };
+}
+
+/**
+ * 2.150: the site's session (cookie + CSRF, requireSite) OR an API key (`Authorization: Bearer cpk_…`, apiKeys.ts)
+ * holding `right`. A request that names a key is the key's alone (its cookie, if any, is not read; CSRF concerns
+ * cookies only). Both are re-checked on each request: the account still an active administrator, its role allowing
+ * the action. Every asset route of the site goes through here, so that each action has one implementation.
+ */
+export async function requireAccess(ctx: Ctx, right: Right): Promise<SiteAuth> {
+    return apiKeys.hasKey(ctx) ? apiKeys.requireKey(ctx, right) : requireSite(ctx);
 }
 
 /** The deployed server: its API version, its environment, the Worker version Cloudflare runs (when bound). */
@@ -219,7 +242,7 @@ function assetOf(ctx: Ctx, pack: LoadedPack) {
  * published_at, bytes, asset_count, dropped}); {pack: null, folders: [], assets: []} when none is published.
  */
 export async function manifest(ctx: Ctx): Promise<Response> {
-    await requireSite(ctx);
+    await requireAccess(ctx, "read");
     const pack = await loadCurrentPack(ctx.env);
     if (!pack) return json(ctx, { pack: null, folders: [], assets: [], zip: { max_bytes: ZIP_MAX_BYTES, max_files: ZIP_MAX_FILES } });
     const etag = `"m-${pack.row.sha256}"`;
@@ -239,7 +262,7 @@ export async function manifest(ctx: Ctx): Promise<Response> {
 
 /** GET /site/assets/file?path=…[&download=1] — the asset's bytes, read by range from pack.bin. */
 export async function file(ctx: Ctx): Promise<Response> {
-    const auth = await requireSite(ctx);
+    const auth = await requireAccess(ctx, "read");
     memoryLimit(ctx, RULES.siteBytes, auth.sessionHash);
     const pack = await loadCurrentPack(ctx.env);
     if (!pack) throw NO_PACK();
@@ -248,7 +271,7 @@ export async function file(ctx: Ctx): Promise<Response> {
 
 /** GET /site/assets/thumb?path=… — the asset's thumbnail (404 when it has none). */
 export async function thumb(ctx: Ctx): Promise<Response> {
-    const auth = await requireSite(ctx);
+    const auth = await requireAccess(ctx, "read");
     memoryLimit(ctx, RULES.siteBytes, auth.sessionHash);
     const pack = await loadCurrentPack(ctx.env);
     if (!pack) throw NO_PACK();
@@ -257,7 +280,7 @@ export async function thumb(ctx: Ctx): Promise<Response> {
 
 /** GET /site/assets/zip?folder=<folder id> — the folder and its sub-folders, a STORED ZIP (300 MB at most). */
 export async function zip(ctx: Ctx): Promise<Response> {
-    const auth = await requireSite(ctx);
+    const auth = await requireAccess(ctx, "read");
     await rateLimit(ctx, RULES.siteZip, "player:" + auth.player.id);
     const pack = await loadCurrentPack(ctx.env);
     if (!pack) throw NO_PACK();
@@ -272,49 +295,140 @@ export async function zip(ctx: Ctx): Promise<Response> {
 
 /** POST /site/assets/upload?path=… (the PNG as the body): checked, then revision n of the path, « proposed ». */
 export async function uploadAsset(ctx: Ctx): Promise<Response> {
-    return overrides.upload(ctx, await requireSite(ctx));
+    return overrides.upload(ctx, await requireAccess(ctx, "propose"));
 }
 
 /** GET /site/assets/revisions?path=… — the path's history, the original first. */
 export async function assetRevisions(ctx: Ctx): Promise<Response> {
-    return overrides.revisions(ctx, await requireSite(ctx));
+    return overrides.revisions(ctx, await requireAccess(ctx, "read"));
 }
 
 /** GET /site/assets/revision/file?id=…[&download=1] — the PNG of one revision. */
 export async function revisionFile(ctx: Ctx): Promise<Response> {
-    const auth = await requireSite(ctx);
+    const auth = await requireAccess(ctx, "read");
     memoryLimit(ctx, RULES.siteBytes, auth.sessionHash);
     return overrides.revisionFile(ctx, auth);
 }
 
 /** GET /site/assets/changes — « Modifiés et propositions ». */
 export async function assetChanges(ctx: Ctx): Promise<Response> {
-    return overrides.changes(ctx, await requireSite(ctx));
+    return overrides.changes(ctx, await requireAccess(ctx, "read"));
 }
 
 /** POST /site/assets/revision/try {id} — in my own game only. */
 export async function tryRevision(ctx: Ctx): Promise<Response> {
-    return overrides.tryRevision(ctx, await requireSite(ctx));
+    return overrides.tryRevision(ctx, await requireAccess(ctx, "publish"));
 }
 
 /** POST /site/assets/revision/end-trial {id} — my game shows what the players see again. */
 export async function endTrial(ctx: Ctx): Promise<Response> {
-    return overrides.endTrial(ctx, await requireSite(ctx));
+    return overrides.endTrial(ctx, await requireAccess(ctx, "publish"));
 }
 
 /** POST /site/assets/revision/publish {id} — for every player. */
 export async function publishRevision(ctx: Ctx): Promise<Response> {
-    return overrides.publish(ctx, await requireSite(ctx));
+    return overrides.publish(ctx, await requireAccess(ctx, "publish"));
 }
 
 /** POST /site/assets/revision/reject {id} — never served to the game. */
 export async function rejectRevision(ctx: Ctx): Promise<Response> {
-    return overrides.reject(ctx, await requireSite(ctx));
+    return overrides.reject(ctx, await requireAccess(ctx, "publish"));
 }
 
 /** POST /site/assets/restore-original {path} — the original again for everyone. */
 export async function restoreOriginal(ctx: Ctx): Promise<Response> {
-    return overrides.restoreOriginal(ctx, await requireSite(ctx));
+    return overrides.restoreOriginal(ctx, await requireAccess(ctx, "publish"));
+}
+
+// ------------------------------------------------------------------ 2.150: API keys (apiKeys.ts), comments, template, tool
+
+/** GET /site/keys — the account's keys (the site's session only: a key never manages keys). */
+export async function listKeys(ctx: Ctx): Promise<Response> {
+    return apiKeys.list(ctx, await requireSite(ctx));
+}
+
+/** POST /site/keys {name, rights, expires_in_days} — a new key, shown once in the answer. */
+export async function createKey(ctx: Ctx): Promise<Response> {
+    return apiKeys.create(ctx, await requireSite(ctx));
+}
+
+/** POST /site/keys/revoke {id} — one of the account's keys stops working at once. */
+export async function revokeKey(ctx: Ctx): Promise<Response> {
+    return apiKeys.revoke(ctx, await requireSite(ctx));
+}
+
+/** GET /site/keys/me — with an API key only: what that key is (cosmic-assets login checks it). */
+export async function keyMe(ctx: Ctx): Promise<Response> {
+    if (!apiKeys.hasKey(ctx)) throw Errors.unauthorized("API_KEY_REQUIRED", "Cette route demande une clé API (Authorization: Bearer cpk_…).");
+    return apiKeys.me(ctx, await apiKeys.requireKey(ctx, null), serverInfo(ctx));
+}
+
+/** GET /site/assets/comments?path=… — the « Avis » of an asset, newest first, with their replies. */
+export async function listComments(ctx: Ctx): Promise<Response> {
+    return comments.list(ctx, await requireAccess(ctx, "read"));
+}
+
+/** POST /site/assets/comments {path, text, parent?, revision_id?, images?} — a comment (never a decision). */
+export async function postComment(ctx: Ctx): Promise<Response> {
+    return comments.post(ctx, await requireAccess(ctx, "comment"));
+}
+
+/** POST /site/assets/comment-images (the PNG as the body) — a screenshot for a comment to come: its id. */
+export async function uploadCommentImage(ctx: Ctx): Promise<Response> {
+    return comments.uploadImage(ctx, await requireAccess(ctx, "comment"));
+}
+
+/** GET /site/assets/comment-images/file?id=… — a screenshot of a comment (private). */
+export async function commentImageFile(ctx: Ctx): Promise<Response> {
+    const auth = await requireAccess(ctx, "read");
+    memoryLimit(ctx, RULES.siteBytes, auth.sessionHash);
+    return comments.imageFile(ctx, auth);
+}
+
+/** GET /site/assets/template?path=… — « Pour une IA d'images »: the sheet (.zip) of a texture. */
+export async function assetTemplate(ctx: Ctx): Promise<Response> {
+    return templates.template(ctx, await requireAccess(ctx, "read"));
+}
+
+/** The R2 key of the command-line tool of a game version (the release script uploads it there). */
+export const toolKey = (version: string) => `tools/cosmic-assets/${version}/cosmic-assets.exe`;
+const VERSION_RE = /^\d{1,3}\.\d{1,3}\.\d{1,4}$/;
+
+/** The latest Windows release and whether its cosmic-assets.exe is in R2. */
+async function toolOf(ctx: Ctx): Promise<{ version: string | null; object: R2Object | null }> {
+    const version = await ctx.env.DB.prepare("SELECT version FROM client_releases WHERE platform = 'windows' ORDER BY version_key DESC LIMIT 1").first<string>("version");
+    if (!version || !VERSION_RE.test(version)) return { version: null, object: null };
+    return { version, object: await ctx.env.STORAGE.head(toolKey(version)).catch(() => null) };
+}
+
+/** GET /site/tools — whether cosmic-assets.exe can be downloaded: the latest game version, its size. */
+export async function tools(ctx: Ctx): Promise<Response> {
+    await requireSite(ctx);
+    const { version, object } = await toolOf(ctx);
+    return json(ctx, { cosmic_assets: { version, available: !!object, bytes: object?.size ?? null, file_name: "cosmic-assets.exe" } });
+}
+
+/**
+ * GET /site/tools/cosmic-assets.exe — the command-line tool of the latest published game version (R2
+ * tools/cosmic-assets/<version>/cosmic-assets.exe, uploaded by the release script); a clear 404 while it is not there.
+ */
+export async function toolDownload(ctx: Ctx): Promise<Response> {
+    const auth = await requireSite(ctx);
+    await rateLimit(ctx, RULES.siteZip, "player:" + auth.player.id);
+    const { version } = await toolOf(ctx);
+    if (!version) throw Errors.notFound("TOOL_NOT_PUBLISHED", "Aucune version du jeu n'est encore publiée : cosmic-assets.exe arrive avec la première.");
+    const obj = await ctx.env.STORAGE.get(toolKey(version)).catch(() => null);
+    if (!obj)
+        throw new ApiError(404, "TOOL_NOT_PUBLISHED", `cosmic-assets.exe n'est pas encore en ligne pour la version ${version} : il arrive avec la publication de cette version.`, { version });
+    return new Response(ctx.request.method === "HEAD" ? null : obj.body, {
+        headers: byteHeaders(ctx, {
+            "content-type": "application/vnd.microsoft.portable-executable",
+            "content-disposition": dispositionOf("attachment", "cosmic-assets.exe"),
+            "content-length": String(obj.size),
+            "cache-control": "private, no-store",
+            "x-cosmic-version": version,
+        }),
+    });
 }
 
 // ------------------------------------------------------------------ favourites
@@ -428,10 +542,11 @@ export async function status(ctx: Ctx): Promise<Response> {
     });
 }
 
-/** Expired links and sessions (the daily maintenance). */
+/** Expired links and sessions, and (2.150) the API keys revoked or expired a month ago (the daily maintenance). */
 export function pruneStatements(db: D1Database, now: string): D1PreparedStatement[] {
     return [
         db.prepare("DELETE FROM site_login_links WHERE expires_at < ?1").bind(now),
         db.prepare("DELETE FROM site_sessions WHERE expires_at < ?1").bind(now),
+        ...apiKeys.pruneStatements(db, Date.parse(now)),
     ];
 }
