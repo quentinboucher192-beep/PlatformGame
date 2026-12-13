@@ -11,6 +11,12 @@ publier.
 Les prompts sont en anglais : les IA d'images suivent en général plus précisément les consignes techniques
 en anglais. Les explications sont en français.
 
+Deux styles possibles :
+
+* **pixel art à la taille de l'original** (§ 1 à § 7) : le style actuel du jeu ;
+* **style lisse haute résolution** (§ 8, depuis la 2.151) : une texture 2 ou 4 fois plus détaillée, au
+  dessin net et lisse proche du vectoriel, que le jeu dessine à la taille de l'original.
+
 ## 1. La méthode, en 4 blocs
 
 Chaque demande se compose toujours de la même façon, dans cet ordre :
@@ -190,5 +196,76 @@ text, letters, logos, watermark, signature, frame or border, drop shadow on the 
   pixels carrés).
 * Les couleurs restent dans la palette de la planète.
 * Le même personnage est identique d'une image à l'autre de l'animation.
+
+## 8. Style lisse haute résolution (×2 / ×4, depuis la 2.151)
+
+Une texture remplacée peut être **2 ou 4 fois plus grande** que l'original, sur les deux côtés. Le jeu la
+dessine à la taille de l'original, avec un lissage adapté : un dessin net et lisse, proche du vectoriel,
+y gagne en finesse ; de gros pixels carrés n'y apportent rien. Les règles techniques sont dans
+[ASSET_SPEC.md](ASSET_SPEC.md) § 22 et [ASSET_OVERRIDES.md](ASSET_OVERRIDES.md) § 8.
+
+### 8.1 Choisir l'échelle
+
+* **×4** pour ce qui se voit de près : Nova, les ennemis, les boss, les objets, les icônes. À 1920 × 1080, un
+  pixel du jeu fait 4 × 4 pixels à l'écran, donc un ×4 est affiché pixel pour pixel.
+* **×2** pour les grandes images : fonds, illustrations des histoires, grandes planches. C'est deux fois moins
+  lourd que ×4 dans chaque sens ; le serveur refuse une image de plus de 8192 pixels de côté ou de plus de
+  16 777 216 pixels au total.
+* Téléchargez la fiche à la bonne échelle : sur le site, ou avec `cosmic-assets template <fichier> --scale 4`.
+  Son `gabarit.png` a alors la taille exacte attendue, avec une case par image de l'animation.
+* **Toute une famille à la même échelle** (tous les ennemis d'une planète, toute l'interface) : un ennemi
+  lisse à côté d'ennemis en pixel art se voit tout de suite.
+
+### 8.2 Bloc de style lisse (remplace le bloc du § 2)
+
+```text
+STYLE — "Cosmic Platformer HD" (keep exactly this style for every image):
+- Clean, smooth 2D game art for a side-scrolling platformer, crisp vector-like shapes with sharp,
+  anti-aliased edges. NOT pixel art: no visible square pixels, no dithering.
+- Flat colour areas with 2-3 tone cel shading and soft glows; gradients only for light and glow.
+- Clean dark outline (#0b0f1e or a darker shade of the local colour), about 1/32 of the character's height,
+  the same weight on every image of the family. Glowing parts have no outline on their lit side.
+- Light comes from the top-left. Shadows toward the bottom-right.
+- Mood: alien worlds at dusk, ancient technological ruins, bioluminescent glows (cyan, violet, amber).
+- Characters and enemies face RIGHT, side view, feet on the bottom of their cell, centred horizontally.
+- Readable silhouette when shrunk to a quarter of its size: big simple shapes first, details last.
+  Enemies look hostile (red / pink / amber accents, visible eyes).
+- Transparent background unless told otherwise.
+```
+
+Les blocs de palette du § 3 restent les mêmes : avec ce style, des nuances intermédiaires entre deux
+couleurs de la palette sont acceptées (dégradés de lumière, bords lissés).
+
+### 8.3 Adapter les gabarits du § 4
+
+Les gabarits du § 4 servent tels quels, en remplaçant les tailles :
+
+* `<W>x<H> game pixels (<8W>x<8H> px at 8x scale)` devient
+  `<kW>x<kH> pixels per frame` (k = 2 ou 4, la taille d'une case de `gabarit.png`) ;
+* demandez l'image **2 fois plus grande** que le gabarit, puis réduisez-la à sa taille exacte **avec
+  lissage** (« Lanczos » ou « bicubique » dans un logiciel d'images) : les bords restent nets et propres ;
+* fonds (§ 4.4) : `640x360 game pixels` devient `1280x720 pixels` à ×2 ; illustrations (§ 4.7) :
+  `960x540` devient `1920x1080` à ×2 ;
+* tuiles (§ 4.5) : l'échantillon de matière se demande toujours seul, à ×2 ou ×4 de 64 × 64.
+
+### 8.4 Bloc « à éviter » du style lisse (remplace celui du § 5)
+
+```text
+AVOID: pixel art, visible square pixels, dithering, blur, muddy soft focus, photorealism, 3D render,
+painterly brush strokes, noise, JPEG artefacts, text, letters, logos, watermark, signature, frame or border,
+drop shadow on the background, perspective views (top-down or 3/4), characters facing left, extra limbs,
+inconsistent sizes or line weights between frames.
+```
+
+### 8.5 Vérifications propres au style lisse
+
+* La taille est **exactement** celle de `gabarit.png` de la fiche ×2 ou ×4 (une image ×3 ou d'une autre taille
+  est refusée par le site et par le jeu) ; chaque image de l'animation reste dans sa case, rien ne dépasse.
+* Réduisez une copie à la taille de l'original : la silhouette doit rester lisible. Le jeu fait cette
+  réduction lui-même quand le joueur règle « Paramètres › Graphismes › Textures haute résolution » sur
+  Désactivées, ou en mode Auto quand la mémoire manque.
+* Le contour a la même épaisseur sur toutes les images de la famille.
+* Essayez toujours dans votre jeu (« Essayer d'abord dans mon jeu ») avant de publier : le site montre l'avant
+  et l'après à la même taille.
 
 [← Retour : Spécification des assets](ASSET_SPEC.md) · [Accueil (README)](../README.md)
