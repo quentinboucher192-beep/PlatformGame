@@ -694,7 +694,7 @@ TEST_CASE("asset overrides: a replaced image drawn at once, every holder of its 
     fs::remove_all(root);
 }
 
-TEST_CASE("asset overrides: the modal at 1280×720 and 1920×1080 (FR / EN), nothing overlaps, every text in its room") {
+TEST_CASE("asset overrides: the modal at 960×540, 1280×720 and 1920×1080 (FR / EN), nothing overlaps, every text in its room") {
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
     Application app;
     AppConfig cfg;
@@ -720,7 +720,7 @@ TEST_CASE("asset overrides: the modal at 1280×720 and 1920×1080 (FR / EN), not
 
         for (const Language lang : {Language::French, Language::English}) {
             i18n::setLanguage(lang);
-            for (const Vec2 size : {Vec2{1280, 720}, Vec2{1920, 1080}}) {
+            for (const Vec2 size : {Vec2{960, 540}, Vec2{1280, 720}, Vec2{1920, 1080}}) {
                 app.setWindowSize(static_cast<int>(size.x), static_cast<int>(size.y));
                 app.renderer().refreshOutputSize();
                 app.runFrames(1);
@@ -730,9 +730,16 @@ TEST_CASE("asset overrides: the modal at 1280×720 and 1920×1080 (FR / EN), not
                 const float W = ui.screenW(), H = ui.screenH();
                 CHECK(W == size.x && H == size.y);
                 const Rect screen{0, 0, W, H};
-                for (int stage = 0; stage < 3; ++stage) {
+                for (int stage = 0; stage < 4; ++stage) {
                     assetupdate::Texts t;
-                    t.title = stage == 2 ? "Essai de textures" : "Nouvelles textures";
+                    t.title = stage == 2 ? "Essai de textures" : stage == 3 ? "Nouvelles entités et textures" : "Nouvelles textures";
+                    if (stage == 3) {
+                        // 2.150: with entities too, two tabs over the body.
+                        t.tabs = {"Entités", "Textures"};
+                        t.tabBadges = {-14, -12};
+                        t.tab = 1;
+                    }
+                    t.note = "Affichage seulement : tes records et tes replays ne changent pas.";
                     t.subtitle = "L'équipe a modifié 12 textures. Le jeu reprend dès qu'elles sont copiées sur ton PC. Les essais sont visibles "
                                  "seulement par toi.";
                     t.counter = "2 sur 12 · gardien_des_cristaux_chantants_de_la_foret_profonde.png · Retour à l'original";
@@ -757,7 +764,12 @@ TEST_CASE("asset overrides: the modal at 1280×720 and 1920×1080 (FR / EN), not
                     const assetupdate::Layout L = assetupdate::layout(ui, t);
                     CHECK(inside(screen, L.panel));
                     for (const Rect& r : {L.icon, L.title, L.subtitle, L.card, L.list, L.note, L.step, L.amount, L.bar, L.footer}) CHECK(inside(L.panel, r));
-                    std::vector<Rect> top = {L.icon, L.title, L.subtitle, L.card, L.list, L.step, L.amount, L.bar, L.footer};
+                    std::vector<Rect> top = {L.icon, L.title, L.subtitle, L.card, L.list, L.note, L.step, L.amount, L.bar, L.footer};
+                    CHECK((L.tabs.w > 0) == (stage == 3));
+                    if (stage == 3) {
+                        CHECK(inside(L.panel, L.tabs));
+                        top.push_back(L.tabs);
+                    }
                     for (const Rect& b : L.buttons) {
                         CHECK(inside(L.panel, b));
                         top.push_back(b);
@@ -767,10 +779,10 @@ TEST_CASE("asset overrides: the modal at 1280×720 and 1920×1080 (FR / EN), not
                     for (const Rect& r : {L.counter, L.beforeLabel, L.afterLabel, L.beforeBox, L.afterBox, L.arrow, L.caption}) CHECK(inside(L.card, r));
                     CHECK(allApart({L.counter, L.beforeLabel, L.afterLabel, L.beforeBox, L.afterBox, L.arrow, L.caption}));
                     CHECK(L.beforeBox.h >= ui.s(80) && L.beforeBox.w >= ui.s(150));
-                    // The list: the selected row shown, each row inside, apart from the others and from the note.
+                    // The list: the selected row shown, each row inside, apart from the others.
                     CHECK(L.visibleRows >= 3);
                     CHECK(L.firstRow <= 9 && 9 < L.firstRow + L.visibleRows);
-                    std::vector<Rect> rows = {L.note};
+                    std::vector<Rect> rows;
                     for (const assetupdate::RowLayout& R : L.rows) {
                         CHECK(inside(L.list, R.box));
                         rows.push_back(R.box);
@@ -859,14 +871,7 @@ TEST_CASE("asset overrides: the service against a fake server — downloaded, ch
             for (int i = 0; i < n; ++i) {
                 g.online.update(0.02f);
                 sync.update();
-                if (sync.wantsScreen() && !g.assetUpdateShown) {
-                    std::vector<std::string> names;
-                    for (const Scene* s : app.sceneStack()) names.emplace_back(s->safeMomentName());
-                    if (assetovr::safeMoment(names, app.stackChangePending() || app.transitioning(), false)) {
-                        g.assetUpdateShown = true;
-                        app.pushScene(makeAssetUpdate(g));
-                    }
-                }
+                openAssetUpdateIfDue(g);  // as main.cpp: at a « moment sûr » only
                 std::this_thread::sleep_for(std::chrono::milliseconds(2));
                 app.runFrames(1);
             }
