@@ -44,6 +44,8 @@ tags:
 - {name: Clans, description: "Clans (2.66): one per player, 50 members, chief, officers, members; their discussion is a Social group; their points come from the verified EXTRÊME races"}
 - name: Administration
   description: 'Operators only: enabled when the ADMIN_TOKEN secret (>= 32 characters) is set, otherwise 404.'
+- name: Management site
+  description: 'The site de gestion served by the Worker under /site/ (docs/online/SITE.md): a sign-in link asked by the game, then a cookie session of 8 hours, the admin role re-checked on every request.'
 paths:
   /health:
     get:
@@ -3937,6 +3939,238 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '429': {$ref: '#/components/responses/RateLimited'}
         '500': {$ref: '#/components/responses/InternalError'}
+  /admin/site/link:
+    post:
+      tags: [Management site]
+      operationId: adminSiteLink
+      summary: 'Sign-in link to the management site (admin role; Journal: admin_site_link)'
+      description: 'Asked by the game (ADMINISTRATION › Assets › « Ouvrir le site de gestion ») with its session. The token is 32 random bytes (base64url, 43 characters), valid 5 minutes, once, for this account only; only its SHA-256 is stored. Without the admin role (or suspended) the route answers 404 NOT_FOUND like an unknown route. Rate limit: 20 links per hour per account. See docs/online/SITE.md.'
+      security:
+      - {bearerAuth: []}
+      requestBody:
+        required: false
+        description: 'Empty, or the JSON object `{}` (any field -> 400 VALIDATION_ERROR).'
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: false}
+      responses:
+        '200':
+          description: 'The link; the game opens it in the browser.'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - {$ref: '#/components/schemas/SuccessEnvelope'}
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      required: [url, expiresInSec]
+                      properties:
+                        url: {type: string, description: '`<Worker origin>/site/#login=<token>` (the token is in the fragment: never sent to a server by the browser).'}
+                        expiresInSec: {type: integer, const: 300}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {description: 'NOT_FOUND: no admin role (the route is hidden).'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /site/session:
+    post:
+      tags: [Management site]
+      operationId: siteSession
+      summary: 'Exchange a sign-in link for a site session (Journal: site_login)'
+      description: 'Requires `X-Cosmic-Site: 1` and an `Origin` equal to the Worker origin (403 CSRF_REJECTED). The link is checked (exists, not used, not expired, account still an active admin) and marked used atomically; the session lasts 8 hours. Rate limit: 30 attempts per 15 minutes per IP. No IP address or location is stored for the session.'
+      security: []
+      parameters:
+      - {name: X-Cosmic-Site, in: header, required: true, schema: {type: string, const: '1'}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [token]
+              properties:
+                token: {type: string, pattern: '^[A-Za-z0-9_-]{43}$'}
+      responses:
+        '200':
+          description: 'Signed in: same body as GET /site/me.'
+          headers:
+            Set-Cookie:
+              description: '`cosmic_site=<random>; HttpOnly; Secure; SameSite=Strict; Path=/api/v1/site; Max-Age=28800` (only its SHA-256 is stored).'
+              schema: {type: string}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SuccessEnvelope'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {description: 'LINK_INVALID (unknown token, or the account is no longer an active admin), LINK_USED, LINK_EXPIRED.'}
+        '403': {description: CSRF_REJECTED.}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /site/logout:
+    post:
+      tags: [Management site]
+      operationId: siteLogout
+      summary: End the site session
+      description: 'Requires `X-Cosmic-Site: 1` and the Worker `Origin`. Deletes the session and clears the cookie; answers 200 even without a session.'
+      security: [{siteCookie: []}, {}]
+      responses:
+        '200': {description: 'Signed out.', content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '403': {description: CSRF_REJECTED.}
+  /site/me:
+    get:
+      tags: [Management site]
+      operationId: siteMe
+      summary: The signed-in admin and the server
+      description: 'Every /site/* route below (and this one) requires the session cookie and re-checks the admin role on each request: no cookie -> 401 SITE_SESSION_REQUIRED, expired or unknown -> 401 SITE_SESSION_EXPIRED (cookie cleared), role lost or account suspended -> 404 NOT_FOUND (all its site sessions are deleted). Every non-GET request also requires `X-Cosmic-Site: 1` and the Worker `Origin` (403 CSRF_REJECTED).'
+      security: [{siteCookie: []}]
+      responses:
+        '200':
+          description: '`{player: {id, username, role}, environment, server: {api_version, environment, worker_version: {id, tag, uploaded_at} | null}, session: {expires_at}}`.'
+          content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+        '404': {description: 'NOT_FOUND: no admin role any more.'}
+  /site/assets/manifest:
+    get:
+      tags: [Management site]
+      operationId: siteAssetManifest
+      summary: Manifest of the current asset pack
+      description: 'The current pack is the asset_packs row with the latest published_at. Its manifest (R2 `assetpacks/<sha256>/manifest.json`) is checked against the row (format cosmic.asset_pack v1, packSha256, packBytes); invalid entries are dropped and counted in `pack.dropped`. Byte offsets are not sent. No pack published: `{pack: null, folders: [], assets: [], zip}`. ETag `"m-<sha256>"` (304 on If-None-Match).'
+      security: [{siteCookie: []}]
+      responses:
+        '200':
+          description: '`{pack: {sha256, game_version, published_at, bytes, asset_count, dropped} | null, folders: [{id, name, parent, order, count, bytes}], assets: [{path, name, folder, type, bytes, sha256, crc32, width, height, sheet, frames, clips, durationMs, uses, unused, thumb: {width, height} | null}], zip: {max_bytes, max_files}}`.'
+          content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}
+        '304': {description: Not modified.}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+        '503': {description: 'ASSET_PACK_UNAVAILABLE: the published row, its manifest or its pack does not match (message says which).'}
+  /site/assets/file:
+    get:
+      tags: [Management site]
+      operationId: siteAssetFile
+      summary: One asset's bytes (range read of pack.bin)
+      description: 'Only an exact `path` of the current manifest. Content-Type by extension, `X-Content-Type-Options: nosniff`, a sandboxing CSP, ETag = the asset SHA-256. `download=1` adds `Content-Disposition: attachment`. HTTP Range (one range) -> 206, unsatisfiable -> 416. Limit: 2400 reads per minute per session.'
+      security: [{siteCookie: []}]
+      parameters:
+      - {name: path, in: query, required: true, schema: {type: string, maxLength: 512}}
+      - {name: download, in: query, schema: {type: string, enum: ['1']}}
+      - {name: Range, in: header, schema: {type: string, example: 'bytes=0-1023'}}
+      responses:
+        '200': {description: 'The file.', content: {application/octet-stream: {schema: {type: string, format: binary}}}}
+        '206': {description: Partial content.}
+        '304': {description: Not modified.}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+        '404': {description: 'ASSET_NOT_FOUND.'}
+        '409': {description: 'NO_ASSET_PACK.'}
+        '416': {description: Range not satisfiable.}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /site/assets/thumb:
+    get:
+      tags: [Management site]
+      operationId: siteAssetThumb
+      summary: One asset's thumbnail
+      description: 'The thumbnail stored after the files in pack.bin (image type sniffed from its first bytes). With `v=<pack sha256>` the answer is cacheable for a year (`private, immutable`). 404 THUMB_NOT_FOUND when the asset has none.'
+      security: [{siteCookie: []}]
+      parameters:
+      - {name: path, in: query, required: true, schema: {type: string, maxLength: 512}}
+      - {name: v, in: query, schema: {type: string, pattern: '^[0-9a-f]{64}$'}}
+      responses:
+        '200': {description: 'The image.', content: {image/png: {schema: {type: string, format: binary}}}}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+        '404': {description: 'ASSET_NOT_FOUND, THUMB_NOT_FOUND.'}
+        '409': {description: 'NO_ASSET_PACK.'}
+  /site/assets/zip:
+    get:
+      tags: [Management site]
+      operationId: siteAssetZip
+      summary: A folder and its subfolders as a ZIP
+      description: 'STORED ZIP (no compression, CRC-32 from the manifest) streamed with an exact Content-Length, `Content-Disposition: attachment; filename="cosmic-assets-<folder>.zip"`. At most 300 MiB and 20000 files (413 ZIP_TOO_LARGE with a French message). Limit: 30 ZIPs per hour per session.'
+      security: [{siteCookie: []}]
+      parameters:
+      - {name: folder, in: query, required: true, schema: {type: string}}
+      responses:
+        '200': {description: 'The archive.', content: {application/zip: {schema: {type: string, format: binary}}}}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+        '404': {description: 'FOLDER_NOT_FOUND, FOLDER_EMPTY.'}
+        '409': {description: 'NO_ASSET_PACK.'}
+        '413': {description: 'ZIP_TOO_LARGE.'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /site/favorites:
+    get:
+      tags: [Management site]
+      operationId: siteFavorites
+      summary: The admin's favorite assets
+      description: '`{favorites: [{path, created_at}], missing: [{path, created_at}], max: 1000}`; `missing` = favorites whose path is no longer in the current manifest.'
+      security: [{siteCookie: []}]
+      responses:
+        '200': {description: OK., content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+    put:
+      tags: [Management site]
+      operationId: siteAddFavorite
+      summary: Add a favorite
+      description: 'The path must be in the current manifest; 1000 favorites at most per account (409 FAVORITES_FULL). Idempotent.'
+      security: [{siteCookie: []}]
+      parameters:
+      - {name: X-Cosmic-Site, in: header, required: true, schema: {type: string, const: '1'}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [path]
+              properties:
+                path: {type: string, minLength: 1, maxLength: 512}
+      responses:
+        '200': {description: OK., content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+        '403': {description: CSRF_REJECTED.}
+        '404': {description: 'ASSET_NOT_FOUND.'}
+        '409': {description: 'NO_ASSET_PACK, FAVORITES_FULL.'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+    delete:
+      tags: [Management site]
+      operationId: siteRemoveFavorite
+      summary: Remove a favorite
+      description: 'Also removes a favorite whose asset left the pack. 404 ASSET_NOT_FOUND when the path is neither a favorite nor in the manifest.'
+      security: [{siteCookie: []}]
+      parameters:
+      - {name: path, in: query, required: true, schema: {type: string, maxLength: 512}}
+      - {name: X-Cosmic-Site, in: header, required: true, schema: {type: string, const: '1'}}
+      responses:
+        '200': {description: OK., content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+        '403': {description: CSRF_REJECTED.}
+        '404': {description: 'ASSET_NOT_FOUND.'}
+  /site/journal:
+    get:
+      tags: [Management site]
+      operationId: siteJournal
+      summary: The admin Journal (same lines as ADMINISTRATION › Journal)
+      description: '`{entries: [{id, action, created_at, actor: {id, username}|null, target_type, target_id, details}], has_more, offset}`, newest first.'
+      security: [{siteCookie: []}]
+      parameters:
+      - {name: kind, in: query, schema: {type: string, enum: [all, role, challenge, refused, backup, campaign, creation, enemy, account, clan, raid, gift, tas, coop, moderation, site], default: all}}
+      - {name: actor, in: query, schema: {type: string, format: uuid}}
+      - {$ref: '#/components/parameters/Limit'}
+      - {name: offset, in: query, schema: {type: integer, minimum: 0}}
+      responses:
+        '200': {description: OK., content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+  /site/status:
+    get:
+      tags: [Management site]
+      operationId: siteStatus
+      summary: Server status read now
+      description: '`{server: {api_version, environment, worker_version: {id, tag, uploaded_at} | null, time}, database: {ok, query_ms}, asset_pack: {sha256, game_version, published_at, bytes, asset_count, dropped, published_count, storage: {pack_present, pack_size_matches, manifest_present}} | null, latest_release: {version, file_name, size, published_at} | null, players: {players_total, online, admins_total, latest_client_version}, moderation: {comments_reported, comments_hidden, records_pending}, backups: {count, latest_ready, running, imports_waiting, maintenance}}` — every figure is read at the request (a timed D1 query, an R2 head of both pack files), the same way as the game''s Tableau de bord.'
+      security: [{siteCookie: []}]
+      responses:
+        '200': {description: OK., content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
 components:
   securitySchemes:
     bearerAuth:
@@ -3944,6 +4178,11 @@ components:
       scheme: bearer
       bearerFormat: opaque
       description: Player access token from /auth/register, /auth/login or /auth/refresh. The header must match `^Bearer [A-Za-z0-9_-]{20,100}$` (else 401 INVALID_TOKEN).
+    siteCookie:
+      type: apiKey
+      in: cookie
+      name: cosmic_site
+      description: 'Session of the management site (POST /site/session): random, HttpOnly, Secure, SameSite=Strict, Path=/api/v1/site, 8 hours; only its SHA-256 is stored.'
     adminToken:
       type: http
       scheme: bearer
