@@ -66,6 +66,7 @@ import * as releases from "./releases";
 import * as site from "./site";
 import { SITE_FILES } from "./siteFiles.generated";
 import * as assetOverrides from "./assetOverrides";
+import * as comments from "./assetComments";
 import { CATEGORIES, MODES } from "./validate";
 
 
@@ -606,10 +607,24 @@ route("POST", `${V}/site/assets/revision/end-trial`, (ctx) => site.endTrial(ctx)
 route("POST", `${V}/site/assets/revision/publish`, (ctx) => site.publishRevision(ctx));
 route("POST", `${V}/site/assets/revision/reject`, (ctx) => site.rejectRevision(ctx));
 route("POST", `${V}/site/assets/restore-original`, (ctx) => site.restoreOriginal(ctx));
+// 2.151 (apiKeys.ts, assetComments.ts, assetTemplate.ts, docs/online/API_KEYS.md): the administrators' API keys (the
+// routes of the assets above also take `Authorization: Bearer cpk_…` with the right each needs), the comments under
+// an asset and their screenshots, the sheet for an image AI, and the command-line tool cosmic-assets.exe.
+route("GET", `${V}/site/keys`, (ctx) => site.listKeys(ctx));
+route("POST", `${V}/site/keys`, (ctx) => site.createKey(ctx));
+route("POST", `${V}/site/keys/revoke`, (ctx) => site.revokeKey(ctx));
+route("GET", `${V}/site/keys/me`, (ctx) => site.keyMe(ctx));
+route("GET", `${V}/site/assets/comments`, (ctx) => site.listComments(ctx));
+route("POST", `${V}/site/assets/comments`, (ctx) => site.postComment(ctx));
+route("POST", `${V}/site/assets/comment-images`, (ctx) => site.uploadCommentImage(ctx));
+route("GET", `${V}/site/assets/comment-images/file`, (ctx) => site.commentImageFile(ctx));
+route("GET", `${V}/site/assets/template`, (ctx) => site.assetTemplate(ctx));
+route("GET", `${V}/site/tools`, (ctx) => site.tools(ctx));
+route("GET", `${V}/site/tools/cosmic-assets.exe`, (ctx) => site.toolDownload(ctx));
 route("GET", `${V}/assets/overrides`, (ctx, viewer) => assetOverrides.gameOverrides(ctx, viewer), { viewer: true });
 route("GET", `${V}/assets/overrides/file`, (ctx, viewer) => assetOverrides.gameOverrideFile(ctx, viewer), { viewer: true });
 /** Read by the dozen when a folder of the site opens: their own limit per session (site.ts), not the per-IP one. */
-const OWN_READ_LIMIT = new Set([`${V}/health`, `${V}/invitations/pulse`, `${V}/site/assets/file`, `${V}/site/assets/thumb`, `${V}/site/assets/revision/file`]);
+const OWN_READ_LIMIT = new Set([`${V}/health`, `${V}/invitations/pulse`, `${V}/site/assets/file`, `${V}/site/assets/thumb`, `${V}/site/assets/revision/file`, `${V}/site/assets/comment-images/file`]);
 
 /** The site's pages: its CSP allows nothing but its own files and the API of this origin. */
 const SITE_HEADERS: Record<string, string> = {
@@ -792,6 +807,13 @@ async function maintenance(env: Bindings, exec: ExecutionContext): Promise<void>
     } catch (e) {
         log("error", "site_maintenance_failed", { error: e instanceof Error ? e.message : String(e) });
     }
+    // 2.151 (assetComments.ts): the screenshots uploaded but never attached to a comment, a day later.
+    let commentImages: number | null = null;
+    try {
+        commentImages = await comments.pruneOrphanImages(env, now);
+    } catch (e) {
+        log("error", "comment_images_maintenance_failed", { error: e instanceof Error ? e.message : String(e) });
+    }
     log("info", "maintenance", {
         deleted: results.map((r) => r.meta.changes),
         // 2.50: [expired migration codes, usernames freed]
@@ -799,8 +821,9 @@ async function maintenance(env: Bindings, exec: ExecutionContext): Promise<void>
         rechecked,
         challenge_runs_rechecked: challengeRuns,
         challenge_rewards_won: rewardsWon,
-        // [site login links, site sessions]
+        // [site login links, site sessions, API keys]
         site: siteDeleted,
+        comment_images: commentImages,
     });
 }
 

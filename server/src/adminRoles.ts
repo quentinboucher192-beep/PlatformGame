@@ -73,7 +73,19 @@ export const ADMIN_ACTIONS = {
     site: ["admin_site_link", "site_login"],
     // 2.149, « Textures » (assetOverrides.ts): a texture of the asset pack replaced from the site de gestion: a PNG
     // imported, tried in one's own game (and that trial ended), published for everyone, rejected, the original put back.
-    asset: ["admin_asset_uploaded", "admin_asset_trial", "admin_asset_trial_ended", "admin_asset_published", "admin_asset_rejected", "admin_asset_restored"],
+    // 2.151: a comment (« Avis ») posted under an asset, by an administrator or one of their API keys.
+    asset: [
+        "admin_asset_uploaded",
+        "admin_asset_trial",
+        "admin_asset_trial_ended",
+        "admin_asset_published",
+        "admin_asset_rejected",
+        "admin_asset_restored",
+        "admin_asset_commented",
+    ],
+    // 2.151, « Clés API » (apiKeys.ts): a key created or revoked on the site, a use of a key refused (a right it does
+    // not have, expired or revoked, its owner no longer an administrator; once an hour per key and reason). Never the key.
+    key: ["admin_key_created", "admin_key_revoked", "admin_key_refused"],
     // Backups (ADMINISTRATION › Sauvegardes, backups.ts): copies, downloads, imports. Never a passphrase.
     backup: [
         "backup_created",
@@ -106,9 +118,10 @@ const ALL_ADMIN_ACTIONS: readonly string[] = [
         ...ADMIN_ACTIONS.moderation,
         ...ADMIN_ACTIONS.site,
         ...ADMIN_ACTIONS.asset,
+        ...ADMIN_ACTIONS.key,
     ]),
 ];
-export const LOG_KINDS = ["all", "role", "challenge", "refused", "backup", "campaign", "creation", "enemy", "account", "clan", "raid", "gift", "tas", "coop", "moderation", "site", "asset"] as const;
+export const LOG_KINDS = ["all", "role", "challenge", "refused", "backup", "campaign", "creation", "enemy", "account", "clan", "raid", "gift", "tas", "coop", "moderation", "site", "asset", "key"] as const;
 
 const ID_RE = /^[A-Za-z0-9-]{8,64}$/;
 
@@ -616,6 +629,36 @@ function assetOfDetails(d: Record<string, unknown>) {
 }
 
 /**
+ * 2.151, « Clés API » (apiKeys.ts): the key an action was about, or the key it came through: its name, its last 4
+ * characters, its rights, its expiry, and for a refusal the right it lacked. Never the key itself (never stored).
+ */
+function keyOfDetails(d: Record<string, unknown>) {
+    const k = d.key;
+    if (!isObject(k) || typeof k.name !== "string") return null;
+    const str = (key: string) => (typeof k[key] === "string" ? (k[key] as string) : null);
+    return {
+        id: str("id"),
+        name: k.name,
+        last4: str("last4"),
+        rights: Array.isArray(k.rights) ? k.rights.filter((x): x is string => typeof x === "string").slice(0, 8) : [],
+        expires_at: str("expires_at"),
+        right: str("right"),
+    };
+}
+
+/** 2.151, « Avis » (assetComments.ts): the comment posted under an asset: its id, the one it answers, its screenshots, an excerpt. */
+function assetCommentOfDetails(d: Record<string, unknown>) {
+    const c = d.asset_comment;
+    if (!isObject(c) || typeof c.id !== "number") return null;
+    return {
+        id: c.id,
+        parent: typeof c.parent === "number" ? c.parent : null,
+        images: typeof c.images === "number" ? c.images : 0,
+        excerpt: typeof c.excerpt === "string" ? c.excerpt : "",
+    };
+}
+
+/**
  * What the Journal shows of a moderation decision (moderation.ts): the comment (where it was, an
  * excerpt, its reports) or the record (level, category, time). Only the keys the server writes.
  */
@@ -652,7 +695,7 @@ function moderationOfDetails(d: Record<string, unknown>) {
 }
 
 /**
- * GET /admin/log?kind=all|role|challenge|refused|backup|campaign|creation|enemy|account|clan|raid|gift|tas|coop|moderation|site|asset&actor=<player id>&limit=&offset=
+ * GET /admin/log?kind=all|role|challenge|refused|backup|campaign|creation|enemy|account|clan|raid|gift|tas|coop|moderation|site|asset|key&actor=<player id>&limit=&offset=
  * The administration's own actions, newest first: who (the admin's current username, or the
  * one written at the time when the account is gone), what, when. Never the IP hash.
  */
@@ -726,6 +769,10 @@ export async function logEntries(ctx: Ctx) {
             moderation: moderationOfDetails(d),
             // 2.149, « Textures »: {path, revision, previous_revision, sha256, width, height, bytes}; revision 0 = the original.
             asset: assetOfDetails(d),
+            // 2.151: the API key ({id, name, last4, rights, expires_at, right}) an action was about or came through.
+            key: keyOfDetails(d),
+            // 2.151, « Avis »: {id, parent, images, excerpt} of a comment posted under an asset.
+            asset_comment: assetCommentOfDetails(d),
             // A send of ADMINISTRATION › Cadeaux, or its unopened gifts withdrawn: {send_id, rewards [{kind, id, name}], wrap, recipients, gifts, skipped?, cancelled?, names?}.
             gift: isObject(d.gift) ? d.gift : null,
             // 2.75: the level of a replay watched by an administrator, and the lock it went through.

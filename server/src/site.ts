@@ -536,10 +536,11 @@ export async function status(ctx: Ctx): Promise<Response> {
     });
 }
 
-/** Expired links and sessions (the daily maintenance). */
+/** Expired links and sessions, and (2.151) the API keys revoked or expired a month ago (the daily maintenance). */
 export function pruneStatements(db: D1Database, now: string): D1PreparedStatement[] {
     return [
         db.prepare("DELETE FROM site_login_links WHERE expires_at < ?1").bind(now),
         db.prepare("DELETE FROM site_sessions WHERE expires_at < ?1").bind(now),
+        ...apiKeys.pruneStatements(db, Date.parse(now)),
     ];
 }
