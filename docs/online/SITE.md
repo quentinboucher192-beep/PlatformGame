@@ -385,9 +385,10 @@ Claude redessine des textures en dessin vectoriel, case par case, depuis le site
 
 * **Ouvrir** : Ctrl+clic sur des vignettes (dans n'importe quel dossier), puis « Redessiner avec Claude
   (N) » : N compte les PNG remplaçables de la sélection (non verrouillés ; une animation compte pour sa
-  planche). L'atelier remplace l'explorateur ; « Retour aux assets » le quitte (avec une confirmation si
-  des dessins n'ont pas été proposés ; fermer l'onglet le demande aussi). Les dessins ne vivent que dans
-  la page.
+  planche). L'atelier remplace l'explorateur ; « Retour aux assets » le ferme, sauf pendant un dessin :
+  Claude continue alors en arrière-plan, un bandeau en haut d'Assets donne l'avancée de chaque texture et
+  « Revenir à l'atelier » ; une sélection faite pendant ce temps s'ajoute à la file (« Ajouter à
+  l'atelier (N) »). Fermer l'onglet pendant un dessin demande confirmation.
 * **Découpage** : `GET /site/ai/plan` donne la grille des animations de la planche et les cases que leurs
   clips utilisent ; une image sans animation est coupée en carrés de sa hauteur (une bande d'icônes), ou
   de sa largeur si elle est debout, sinon gardée entière ; « Découpage en cases » change la taille tant

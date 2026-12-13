@@ -12,7 +12,7 @@
 
 import { clipsOf, loadImage, playClips } from "./anim.js";
 import { ApiError, api, errorText, fileUrl, revisionFileUrl, thumbUrl, zipUrl } from "./api.js";
-import { autoResume, closeAtelier, forgetWork, pendingOf, renderAtelier, savedWork, setAutoResume } from "./atelier.js";
+import { addToAtelier, atelierOpen, atelierRunning, atelierState, autoResume, closeAtelier, forgetWork, pendingOf, renderAtelier, savedWork, setAutoResume } from "./atelier.js";
 import { bulkBox, bulkInit, importDrop, importFiles, publishMany } from "./bulk.js";
 import { fill, fold, h, load, save } from "./dom.js";
 import { closeFiche, confirmAction, renderFiche } from "./fiche.js";
@@ -586,9 +586,9 @@ function pickBar(list, inMod) {
                 class: "button" + (inMod ? "" : " primary"),
                 disabled: !draw.length,
                 title: n && draw.length < n ? t("Seules les images PNG non verrouillées peuvent être redessinées.") : null,
-                onclick: () => openAtelier(draw),
+                onclick: () => (atelierOpen() ? addDrawings(draw) : openAtelier(draw)),
             },
-            t("Redessiner avec Claude ({0})", draw.length),
+            atelierOpen() ? t("Ajouter à l'atelier ({0})", draw.length) : t("Redessiner avec Claude ({0})", draw.length),
         ),
         inMod
             ? h(
@@ -632,6 +632,23 @@ function openAtelier(assets, resume = null) {
     }, resume);
 }
 
+/** The textures chosen, added to the atelier open behind: drawn after the others; shown at once if it no longer draws. */
+function addDrawings(assets) {
+    addToAtelier(assets);
+    clearPicks();
+    if (atelierRunning()) renderResume();
+    else showAtelier();
+}
+
+/** Back to the atelier drawing behind Assets (its band). */
+function showAtelier() {
+    clearInterval(resumeTimer);
+    fill(S.resumeBar);
+    S.explorer.hidden = true;
+    S.atelierBox.hidden = false;
+    window.scrollTo(0, 0);
+}
+
 // ------------------------------------------------------------------ a drawing of the atelier not finished: resume
 
 let resumeTimer = 0;
@@ -640,6 +657,7 @@ let resumeTimer = 0;
 function renderResume() {
     clearInterval(resumeTimer);
     if (!S?.resumeBar) return;
+    if (atelierOpen() && S.atelierBox.hidden) return renderBehind();
     const w = savedWork();
     const pending = pendingOf(w);
     if (!w || (!w.running && !pending.length)) return fill(S.resumeBar);
@@ -743,17 +761,48 @@ async function pollLocks() {
 document.addEventListener("visibilitychange", () => pollLocks());
 
 function hideAtelier() {
-    closeAtelier()?.then(pollLocks);
-    renderResume();
-    if (!S || S.atelierBox.hidden) return;
-    S.atelierBox.hidden = true;
-    fill(S.atelierBox);
-    S.explorer.hidden = !!S.fiche;
-    if (!S.fiche) {
-        renderTree();
-        renderGrid();
-        renderDetail();
+    // Claude still drawing: the atelier goes on behind Assets, its band at the top brings it back.
+    const behind = atelierRunning();
+    if (!behind) closeAtelier()?.then(pollLocks);
+    if (S && !S.atelierBox.hidden) {
+        S.atelierBox.hidden = true;
+        if (!behind) fill(S.atelierBox);
+        S.explorer.hidden = !!S.fiche;
+        if (!S.fiche) {
+            renderTree();
+            renderGrid();
+            renderDetail();
+        }
     }
+    renderResume();
+}
+
+/** The band of an atelier drawing behind Assets: where each texture is (every 2 s), and the way back to it. */
+function renderBehind() {
+    const head = h("p", {});
+    const line = h("p", { class: "dim small" });
+    const update = () => {
+        const st = atelierState();
+        if (!st || !S?.resumeBar?.isConnected || !S.atelierBox.hidden) {
+            clearInterval(resumeTimer);
+            if (!st) renderResume();
+            return;
+        }
+        head.textContent = st.running ? t("Atelier Claude : Claude dessine en arrière-plan.") : t("Atelier Claude : le dessin s'est arrêté ; reviens à l'atelier pour vérifier et proposer.");
+        line.textContent = st.text;
+    };
+    fill(
+        S.resumeBar,
+        h(
+            "div",
+            { class: "card resume-bar", role: "region", "aria-label": t("Atelier Claude") },
+            head,
+            line,
+            h("div", { class: "resume-actions" }, h("button", { type: "button", class: "button primary", onclick: showAtelier }, t("Revenir à l'atelier"))),
+        ),
+    );
+    update();
+    resumeTimer = setInterval(update, 2000);
 }
 
 function togglePick(path) {

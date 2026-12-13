@@ -4374,6 +4374,12 @@
    ]
   },
   {
+   "fr": "Ajouter à l'atelier ({0})",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "Ajouter à la création",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -7677,6 +7683,12 @@
    ]
   },
   {
+   "fr": "Atelier Claude : Claude dessine en arrière-plan.",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "Atelier Claude : des dessins gardés sur ce poste n'ont pas encore été proposés.",
    "where": [
     "server/site/assets.js"
@@ -7690,6 +7702,12 @@
   },
   {
    "fr": "Atelier Claude : le dessin a été interrompu avant la fin.",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
+   "fr": "Atelier Claude : le dessin s'est arrêté ; reviens à l'atelier pour vérifier et proposer.",
    "where": [
     "server/site/assets.js"
    ]
@@ -34427,6 +34445,7 @@
     "game/gameplay/entities/HazardEntities.cpp",
     "game/gameplay/entities/ZoneEntities.cpp",
     "game/online/AdminView.cpp",
+    "server/site/atelier.js",
     "ui/online/RaidTestGuests.cpp",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/RaidEventScene.cpp",
@@ -56396,12 +56415,6 @@
   },
   {
    "fr": "Le dessin de Claude",
-   "where": [
-    "server/site/atelier.js"
-   ]
-  },
-  {
-   "fr": "Le dessin en cours s'arrête. Les cases déjà dessinées restent gardées sur ce poste : le bandeau en haut des assets permet de reprendre.",
    "where": [
     "server/site/atelier.js"
    ]
@@ -83879,19 +83892,12 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
-    "server/site/atelier.js",
     "ui/screens/BossStoryScene.cpp",
     "ui/screens/MainMenuScene.cpp",
     "ui/screens/ProjectsScene.cpp",
     "ui/screens/RaidGameScene.cpp",
     "ui/screens/RoomSpectateScene.cpp",
     "ui/screens/SocialScene.cpp"
-   ]
-  },
-  {
-   "fr": "Quitter l'atelier ?",
-   "where": [
-    "server/site/atelier.js"
    ]
   },
   {
@@ -90110,6 +90116,12 @@
    "fr": "Revenir à cette révision",
    "where": [
     "ui/screens/AdminCampaign.cpp"
+   ]
+  },
+  {
+   "fr": "Revenir à l'atelier",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {

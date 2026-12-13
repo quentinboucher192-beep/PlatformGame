@@ -15,7 +15,7 @@
 import { loadImage } from "./anim.js";
 import { ApiError, api, errorText, fileUrl, uploadPng } from "./api.js";
 import { fill, h, load, save } from "./dom.js";
-import { checkText, confirmAction } from "./fiche.js";
+import { checkText } from "./fiche.js";
 import { N_, num, t, when } from "./i18n.js";
 
 const TURN_URL = "/api/v1/site/ai/turn";
@@ -1160,7 +1160,7 @@ function showActions() {
             ready ? t("Proposer la planche ({0} {0|case|cases} {0|dessinée|dessinées})", ready) : t("Proposer la planche"),
         ),
         h("button", { type: "button", class: "button ghost", disabled: !ready, onclick: () => downloadPng(it) }, t("Télécharger le PNG")),
-        it.proposed !== null ? h("button", { type: "button", class: "button ghost", onclick: () => leave(() => A.env.openFiche(it.path)) }, t("Ouvrir la fiche")) : null,
+        it.proposed !== null ? h("button", { type: "button", class: "button ghost", onclick: () => A.env.openFiche(it.path) }, t("Ouvrir la fiche")) : null,
     );
 }
 
@@ -1311,25 +1311,26 @@ function unloadGuard(ev) {
     }
 }
 
-/** Leaves the atelier (after a confirmation while Claude draws), then `then`. */
-async function leave(then) {
-    if (
-        A.running &&
-        !(await confirmAction(
-            t("Quitter l'atelier ?"),
-            t("Le dessin en cours s'arrête. Les cases déjà dessinées restent gardées sur ce poste : le bandeau en haut des assets permet de reprendre."),
-            t("Quitter"),
-            true,
-        ))
-    )
-        return;
-    closeAtelier();
-    then();
+/** The atelier is open, shown or drawing behind Assets (app.js does not reload the page then). */
+export const atelierOpen = () => A !== null;
+/** Claude draws: « Retour aux assets » leaves the atelier going on behind (assets.js), not closed. */
+export const atelierRunning = () => !!A?.running;
+
+/** Where each texture of the atelier is, for the band of Assets while it draws behind. */
+export function atelierState() {
+    return A && { running: A.running, text: A.items.map((it) => `${it.name} : ${it.plan ? progressOf(it) : t("en attente")}`).join(" · ") };
+}
+
+/** Textures added from Assets while the atelier is open: at the end of its queue, drawn in turn when it chains. */
+export function addToAtelier(assets) {
+    if (!A) return;
+    const known = new Set(A.items.map((it) => it.path));
+    A.items.push(...assets.filter((a) => !known.has(a.path)).map(newItem));
+    showQueue();
+    keepWork();
 }
 
 /** Stops what runs (a page that changes section, or the atelier left) and frees its textures (a promise). */
-/** The atelier is shown (app.js does not reload the page then). */
-export const atelierOpen = () => A !== null;
 
 export function closeAtelier() {
     if (!A) return;
@@ -1378,7 +1379,7 @@ export async function renderAtelier(box, assets, env, resume = null) {
         h(
             "div",
             { class: "atelier-head" },
-            h("button", { type: "button", class: "button ghost small", onclick: () => leave(env.back) }, "← " + t("Retour aux assets")),
+            h("button", { type: "button", class: "button ghost small", onclick: () => env.back() }, "← " + t("Retour aux assets")),
             h("h1", {}, t("Atelier Claude")),
             h(
                 "p",

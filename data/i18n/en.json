@@ -21719,6 +21719,11 @@
     "Le site a été mis à jour : la page se rechargera d'elle-même dès que rien de ce qui est en cours ne risque d'être perdu.": "The site has been updated: the page will reload by itself as soon as nothing in progress could be lost.",
     "Recharger maintenant": "Reload now",
     "ce poste": "this computer",
-    "{0} % du dessin fait": "{0}% of the drawing done"
+    "{0} % du dessin fait": "{0}% of the drawing done",
+    "Ajouter à l'atelier ({0})": "Add to the atelier ({0})",
+    "Atelier Claude : Claude dessine en arrière-plan.": "Claude atelier: Claude is drawing in the background.",
+    "Atelier Claude : le dessin s'est arrêté ; reviens à l'atelier pour vérifier et proposer.": "Claude atelier: the drawing has stopped; go back to the atelier to check and propose.",
+    "Revenir à l'atelier": "Back to the atelier",
+    "{chemin: 0 à 100} attendu, {0} chemins au plus": "{path: 0 to 100} expected, {0} paths at most"
   }
 }
