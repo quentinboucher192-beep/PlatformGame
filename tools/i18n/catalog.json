@@ -70298,6 +70298,12 @@
    ]
   },
   {
+   "fr": "Nouvel outil en ligne de commande cosmic-assets, installé à côté du jeu : lister, télécharger, proposer une texture et donner un avis avec une clé API.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Nouvel événement",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
@@ -70498,6 +70504,12 @@
    "fr": "Nouvelles entités natives",
    "where": [
     "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
+   "fr": "Nouvelles entités natives : quand l'équipe modifie un ennemi ou un boss du jeu, la fenêtre des nouveautés (la même que pour les textures, avec un onglet par type) liste les entités changées, leur catégorie et leur téléchargement, et s'ouvre dans les menus, jamais pendant une partie.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -95805,6 +95817,24 @@
    ]
   },
   {
+   "fr": "Site de gestion : avis sous une texture, avec jusqu'à 4 captures et des réponses ; un avis ne publie ni ne refuse rien.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Site de gestion : clés API (page « Clés API et outil ») pour confier à un script la lecture des assets, les avis ou les propositions ; une clé ne fait jamais plus que son rôle admin, et chaque création, refus et révocation va au Journal.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Site de gestion : « Pour une IA d'images » télécharge la fiche d'une texture (original, gabarit avec la grille, l'ancrage et la ligne du sol, couleurs de l'original, consignes en français et en anglais).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Site ouvert dans ton navigateur (lien valable {0})",
    "where": [
     "ui/screens/AdminSiteLink.cpp"
@@ -108261,6 +108291,12 @@
    "fr": "Une session de rattrapage ne se modifie pas : suspendez-la si besoin, puis ouvrez-en une autre après sa fin.",
    "where": [
     "server/src/raids.ts"
+   ]
+  },
+  {
+   "fr": "Une seule barre de progression ; après un échec, « Réessayer » ou « Jouer avec l'ancienne version » : le jeu reste jouable hors ligne. L'ancien écran « Nouveaux contenus » est remplacé par cette fenêtre.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -121320,6 +121356,12 @@
   },
   {
    "fr": "« Ce qu'il reste à faire » ne compte plus l'arène d'un gigaboss comme une « Embuscade » : seules les vraies embuscades y figurent.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "« Ce qui change » compare l'avant et l'après de l'entité choisie (points de vie, vitesse, dégâts et recharge de chaque attaque) et dit, niveau par niveau, si les records ont été gardés ou remis à zéro par l'administrateur.",
    "where": [
     "data/news/changelog.json"
    ]

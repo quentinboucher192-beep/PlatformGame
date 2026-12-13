@@ -1,4 +1,13 @@
 {
+  "2.150.0": [
+    "Nouvelles entités natives : quand l'équipe modifie un ennemi ou un boss du jeu, la fenêtre des nouveautés (la même que pour les textures, avec un onglet par type) liste les entités changées, leur catégorie et leur téléchargement, et s'ouvre dans les menus, jamais pendant une partie.",
+    "« Ce qui change » compare l'avant et l'après de l'entité choisie (points de vie, vitesse, dégâts et recharge de chaque attaque) et dit, niveau par niveau, si les records ont été gardés ou remis à zéro par l'administrateur.",
+    "Une seule barre de progression ; après un échec, « Réessayer » ou « Jouer avec l'ancienne version » : le jeu reste jouable hors ligne. L'ancien écran « Nouveaux contenus » est remplacé par cette fenêtre.",
+    "Site de gestion : clés API (page « Clés API et outil ») pour confier à un script la lecture des assets, les avis ou les propositions ; une clé ne fait jamais plus que son rôle admin, et chaque création, refus et révocation va au Journal.",
+    "Site de gestion : avis sous une texture, avec jusqu'à 4 captures et des réponses ; un avis ne publie ni ne refuse rien.",
+    "Site de gestion : « Pour une IA d'images » télécharge la fiche d'une texture (original, gabarit avec la grille, l'ancrage et la ligne du sol, couleurs de l'original, consignes en français et en anglais).",
+    "Nouvel outil en ligne de commande cosmic-assets, installé à côté du jeu : lister, télécharger, proposer une texture et donner un avis avec une clé API."
+  ],
   "2.149.0": [
     "Site de gestion (étape 2) : la fiche d'une texture montre l'avant et l'après (côte à côte, superposés avec un curseur, ou animés sur la planche), avec zoom et choix du fond. On y importe un PNG par glisser-déposer ou « Choisir un fichier… ».",
     "Le serveur vérifie chaque PNG importé (format, dimensions identiques à l'original, image complète, poids) et refuse les fichiers dont le jeu se sert comme donnée. Ensuite : « Essayer d'abord dans mon jeu », Publier, Refuser ou Revenir à l'original, avec l'historique de chaque texture et un dossier « Modifiés et propositions ».",
