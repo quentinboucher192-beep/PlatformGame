@@ -53,6 +53,12 @@
    ]
   },
   {
+   "fr": "(aucun niveau n'est republié avec cette version).",
+   "where": [
+    "game/online/EnemyChanges.cpp"
+   ]
+  },
+  {
    "fr": "(aucun)",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
@@ -72,6 +78,24 @@
    "where": [
     "ui/screens/GhostRun.cpp",
     "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
+   "fr": "(choix de l'administrateur), gardés dans les autres. Les anciens records restent archivés.",
+   "where": [
+    "game/online/EnemyChanges.cpp"
+   ]
+  },
+  {
+   "fr": "(choix de l'administrateur). Les anciens records restent archivés.",
+   "where": [
+    "game/online/EnemyChanges.cpp"
+   ]
+  },
+  {
+   "fr": "(choix de l'administrateur). Ton record et les classements restent valables.",
+   "where": [
+    "game/online/EnemyChanges.cpp"
    ]
   },
   {
@@ -683,6 +707,12 @@
    ]
   },
   {
+   "fr": "1 entité installée",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
    "fr": "1 essai",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -750,10 +780,22 @@
    ]
   },
   {
+   "fr": "1 texture mise à jour",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
    "fr": "1 utilisation",
    "where": [
     "ui/screens/AdminAssets.cpp",
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "1 valeur inchangée non affichée",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
@@ -3677,7 +3719,7 @@
   {
    "fr": "Affichage seulement : tes records et tes replays ne changent pas.",
    "where": [
-    "ui/screens/AssetUpdateScene.h"
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
@@ -4564,6 +4606,12 @@
    "fr": "anciennes couleurs {0}",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Anciennes versions seulement, gardées pour les défis et les versions des niveaux qui les jouent encore : rien ne change pour tes prochaines parties.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
@@ -5602,6 +5650,12 @@
    "fr": "Appât",
    "where": [
     "game/raid/bots/BotTypes.cpp"
+   ]
+  },
+  {
+   "fr": "APRÈS",
+   "where": [
+    "ui/screens/AssetUpdateScene.h"
    ]
   },
   {
@@ -9636,6 +9690,12 @@
    ]
   },
   {
+   "fr": "Aucune différence avec la version que tu avais.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
    "fr": "Aucune discussion pour l'instant. Ouvrez l'onglet « Amis » et choisissez « Écrire », ou créez un groupe avec plusieurs amis.",
    "where": [
     "ui/screens/SocialScene.cpp"
@@ -10652,6 +10712,12 @@
    "fr": "Avancez quand le faisceau éclaire votre chemin, et ne sautez jamais dans le noir.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "AVANT",
+   "where": [
+    "ui/screens/AssetUpdateScene.h"
    ]
   },
   {
@@ -12471,6 +12537,7 @@
     "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "game/content/AssetCatalog.cpp",
+    "game/online/EnemyChanges.cpp",
     "ui/online/RaidHud.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/NotificationsScene.cpp",
@@ -16038,6 +16105,12 @@
    ]
   },
   {
+   "fr": "CE QUI CHANGE",
+   "where": [
+    "ui/screens/AssetUpdateScene.h"
+   ]
+  },
+  {
    "fr": "Ce qui change dans ce défi",
    "where": [
     "ui/screens/ChallengesScene.cpp"
@@ -16683,6 +16756,12 @@
    "fr": "Ces réglages n'ont plus assez de joueurs simulés à remplacer pour les joueurs invités.",
    "where": [
     "server/src/raidTests.ts"
+   ]
+  },
+  {
+   "fr": "Ces valeurs ne changent pas : la nouvelle version change d'autres réglages (comportement, apparence…), non détaillés ici.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
@@ -26275,6 +26354,12 @@
    ]
   },
   {
+   "fr": "D'autres réglages changent aussi (comportement, apparence…), non détaillés ici.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
    "fr": "d'une plateforme à l'autre",
    "where": [
     "ui/screens/BossTrainingScene.cpp"
@@ -27028,12 +27113,6 @@
    "where": [
     "server/src/notifications.ts",
     "ui/screens/AdminScene.cpp"
-   ]
-  },
-  {
-   "fr": "De nouveaux ennemis ont été publiés sur Cosmic Online. Le jeu les télécharge et les vérifie : il sera jouable dès la fin, hors ligne aussi.",
-   "where": [
-    "ui/screens/ContentSyncScene.cpp"
    ]
   },
   {
@@ -34616,6 +34695,7 @@
     "editors/level_editor/LevelEditorCycle.cpp",
     "game/content/AssetCatalog.cpp",
     "game/levels/ObjectTypes.cpp",
+    "game/online/EnemyChanges.cpp",
     "game/raid/BibliothecaireRoutine.cpp",
     "server/site/journal.js",
     "ui/online/RaidHud.cpp",
@@ -35224,6 +35304,18 @@
    ]
   },
   {
+   "fr": "Entité créée en ligne",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
+   "fr": "entité créée en ligne",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
    "fr": "Entité créée en ligne : « Publier… » met en ligne une nouvelle révision, téléchargée par tous les jeux, et une nouvelle révision de chaque niveau de la campagne qui l'utilise, avec le choix des records pour chacun. Sa planche et ses clips restent les siens (un import les remplace). Les autres niveaux jouent sa révision en ligne.",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp"
@@ -35296,6 +35388,12 @@
    "where": [
     "game/enemies/EnemyPackage.cpp",
     "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "Entités",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
@@ -40869,6 +40967,12 @@
    ]
   },
   {
+   "fr": "gardés",
+   "where": [
+    "game/online/EnemyChanges.cpp"
+   ]
+  },
+  {
    "fr": "Gardés sur cet ordinateur : ils se regardent sans connexion et sans compte. On les télécharge depuis les classements en ligne, les défis et les courses à la vérification (« Télécharger » ou la flèche à côté de « Voir »).",
    "where": [
     "ui/screens/DownloadedReplaysUi.cpp"
@@ -46306,6 +46410,12 @@
    ]
   },
   {
+   "fr": "inchangés",
+   "where": [
+    "game/online/EnemyChanges.cpp"
+   ]
+  },
+  {
    "fr": "incompatible avec bounces, fuse, mine et sticky (il ne touche jamais le décor)",
    "where": [
     "game/enemies/EnemyPackage.cpp",
@@ -47808,7 +47918,6 @@
   {
    "fr": "Jouer hors ligne",
    "where": [
-    "ui/screens/ContentSyncScene.cpp",
     "ui/screens/OnlineAccountScene.cpp"
    ]
   },
@@ -50265,13 +50374,37 @@
    ]
   },
   {
+   "fr": "L'équipe a modifié une entité du jeu. Elle est téléchargée avant ta prochaine partie.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
    "fr": "L'équipe a modifié une texture. Le jeu reprend dès qu'elle est copiée sur ton PC.",
    "where": [
     "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
+   "fr": "L'équipe a modifié une texture. Le jeu reprend dès qu'elle est copiée sur ton PC. Les essais sont visibles seulement par toi.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
+   "fr": "L'équipe a modifié {0} entités du jeu. Elles sont téléchargées avant ta prochaine partie.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
    "fr": "L'équipe a modifié {0} textures. Le jeu reprend dès qu'elles sont copiées sur ton PC.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
+   "fr": "L'équipe a modifié {0} textures. Le jeu reprend dès qu'elles sont copiées sur ton PC. Les essais sont visibles seulement par toi.",
    "where": [
     "ui/screens/AssetUpdateScene.cpp"
    ]
@@ -57644,9 +57777,9 @@
    ]
   },
   {
-   "fr": "Le serveur ne répond plus depuis {0} s. Vous pouvez attendre, ou jouer hors ligne avec les contenus déjà installés : le reste sera téléchargé à la prochaine connexion.",
+   "fr": "Le serveur ne répond plus depuis {0} s.",
    "where": [
-    "ui/screens/ContentSyncScene.cpp"
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
@@ -58988,12 +59121,6 @@
    ]
   },
   {
-   "fr": "Les autres contenus sont installés. Ceux-ci ont été refusés (fichier abîmé ou non conforme) : le jeu reste jouable sans eux, et ils seront téléchargés de nouveau à la prochaine connexion.",
-   "where": [
-    "ui/screens/ContentSyncScene.cpp"
-   ]
-  },
-  {
    "fr": "Les autres continuent de jouer : vous restez immobile et à l'abri le temps de choisir. Un pouvoir remplacé reste sur la tablette : revenez le reprendre quand vous voulez.",
    "where": [
     "ui/screens/PowerChoiceScene.cpp"
@@ -59623,12 +59750,6 @@
    ]
   },
   {
-   "fr": "Les essais sont visibles seulement par toi.",
-   "where": [
-    "ui/screens/AssetUpdateScene.cpp"
-   ]
-  },
-  {
    "fr": "Les essayeurs démarrent avec le premier tour.",
    "where": [
     "ui/screens/AdminTasMind.cpp"
@@ -60131,6 +60252,30 @@
    ]
   },
   {
+   "fr": "Les nouvelles entités et textures sont installées.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
+   "fr": "Les nouvelles entités et textures sont installées. Celles qui ont été refusées gardent leur ancienne version.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
+   "fr": "Les nouvelles entités sont installées.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
+   "fr": "Les nouvelles entités sont installées. Celles qui ont été refusées gardent leur ancienne version.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
    "fr": "Les nouvelles règles de la simulation rendent incomparable votre record de {0}",
    "where": [
     "game/progression/NewsCenter.cpp"
@@ -60144,6 +60289,12 @@
   },
   {
    "fr": "Les nouvelles textures sont déjà utilisées. Celles qui ont été refusées gardent leur ancienne version.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
+   "fr": "Les nouvelles valeurs s'affichent dès qu'elle est installée.",
    "where": [
     "ui/screens/AssetUpdateScene.cpp"
    ]
@@ -67099,6 +67250,12 @@
    ]
   },
   {
+   "fr": "Ne ferme pas le jeu : l'installation se termine dans un instant.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
    "fr": "Ne ferme pas le jeu : la copie se termine dans un instant.",
    "where": [
     "ui/screens/AssetUpdateScene.cpp"
@@ -69200,12 +69357,6 @@
    ]
   },
   {
-   "fr": "Nouveaux contenus",
-   "where": [
-    "ui/screens/ContentSyncScene.h"
-   ]
-  },
-  {
    "fr": "Nouveaux niveaux : notifiés",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
@@ -69333,6 +69484,12 @@
    ]
   },
   {
+   "fr": "Nouvelle entité : elle n'existait pas dans ton jeu, rien à comparer.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
    "fr": "Nouvelle entité ici",
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp"
@@ -69455,6 +69612,24 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Nouvelles entités",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
+   "fr": "Nouvelles entités et textures",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
+   "fr": "Nouvelles entités natives",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
@@ -73928,6 +74103,18 @@
    ]
   },
   {
+   "fr": "Pas téléchargée : {0}",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
+   "fr": "Pas téléchargée.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
    "fr": "Pas un fichier PNG : sa signature manque.",
    "where": [
     "server/site/fiche.js",
@@ -78166,6 +78353,7 @@
     "editors/enemy_editor/EnemyEditorFiles.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
+    "game/online/EnemyChanges.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/BossStatsScene.cpp"
    ]
@@ -84383,6 +84571,7 @@
     "editors/level_editor/LevelEditorCampaign.cpp",
     "game/GameServices.cpp",
     "game/ghost/GhostStore.cpp",
+    "game/online/EnemyRevisions.cpp",
     "game/online/ProgressMerge.cpp",
     "game/records/Records.cpp",
     "ui/screens/AdminCampaign.cpp",
@@ -84437,6 +84626,18 @@
    "fr": "RECORDS DE TOUTES LES COMBINAISONS (SEGMENTS QUI SE SUIVENT)",
    "where": [
     "ui/screens/ChainTrainingScene.cpp"
+   ]
+  },
+  {
+   "fr": "Records des niveaux de la campagne :",
+   "where": [
+    "game/online/EnemyChanges.cpp"
+   ]
+  },
+  {
+   "fr": "Records des niveaux où il apparaît :",
+   "where": [
+    "game/online/EnemyChanges.cpp"
    ]
   },
   {
@@ -84926,6 +85127,18 @@
    "fr": "Refusée le {0} par {1} : jamais servie au jeu.",
    "where": [
     "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Refusée par les vérifications du jeu : {0}",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
+   "fr": "Refusée par les vérifications du jeu.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
@@ -85627,6 +85840,24 @@
     "data/raids/horloger/forge/zone_2.json",
     "data/raids/horloger_sheets.json",
     "game/raid/ForgeronRoutine.h"
+   ]
+  },
+  {
+   "fr": "remis à zéro",
+   "where": [
+    "game/online/EnemyChanges.cpp"
+   ]
+  },
+  {
+   "fr": "remis à zéro dans 1 niveau sur {0}",
+   "where": [
+    "game/online/EnemyChanges.cpp"
+   ]
+  },
+  {
+   "fr": "remis à zéro dans {0} niveaux sur {1}",
+   "where": [
+    "game/online/EnemyChanges.cpp"
    ]
   },
   {
@@ -100364,12 +100595,6 @@
    ]
   },
   {
-   "fr": "Terminé : 1 texture mise à jour",
-   "where": [
-    "ui/screens/AssetUpdateScene.cpp"
-   ]
-  },
-  {
    "fr": "terminé : aucun gain (raison)",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
@@ -100406,13 +100631,7 @@
    ]
   },
   {
-   "fr": "Terminé : {0} sur {1} textures mises à jour",
-   "where": [
-    "ui/screens/AssetUpdateScene.cpp"
-   ]
-  },
-  {
-   "fr": "Terminé : {0} textures mises à jour",
+   "fr": "Terminé : {0}",
    "where": [
     "ui/screens/AssetUpdateScene.cpp"
    ]
@@ -100674,9 +100893,21 @@
    ]
   },
   {
+   "fr": "Tes anciens replays et fantômes des niveaux concernés ne sont jamais rejoués avec la nouvelle version : ils sont marqués « autre version ».",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
    "fr": "Tes conseils",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Tes défis déjà tirés gardent l'ancienne version : ils restent exacts. Tes anciens replays et fantômes des niveaux concernés ne sont jamais rejoués avec la nouvelle : ils sont marqués « autre version ».",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
@@ -101207,7 +101438,8 @@
    "fr": "Textures",
    "where": [
     "server/site/journal.js",
-    "ui/screens/AdminScene.cpp"
+    "ui/screens/AdminScene.cpp",
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
@@ -103979,6 +104211,12 @@
    ]
   },
   {
+   "fr": "Tu peux attendre, réessayer ou jouer avec l'ancienne version : le jeu réessaiera plus tard, à un moment sûr.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
    "fr": "Tu peux lui donner des conseils",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
@@ -104198,6 +104436,12 @@
    ]
   },
   {
+   "fr": "Téléchargement : {0}…",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
    "fr": "Téléchargement de l'installateur : {0} / {1} Mo ({2} %)",
    "where": [
     "ui/screens/MainMenuScene.cpp"
@@ -104243,12 +104487,6 @@
    "fr": "Téléchargement de {0}…",
    "where": [
     "ui/screens/AssetUpdateScene.cpp"
-   ]
-  },
-  {
-   "fr": "Téléchargement des ennemis… {0} / {1}",
-   "where": [
-    "ui/screens/ContentSyncScene.cpp"
    ]
   },
   {
@@ -104398,18 +104636,6 @@
    "fr": "Téléchargement refusé.",
    "where": [
     "ui/screens/AdminBackups.cpp"
-   ]
-  },
-  {
-   "fr": "Téléchargement terminé : {0} fichier refusé",
-   "where": [
-    "ui/screens/ContentSyncScene.cpp"
-   ]
-  },
-  {
-   "fr": "Téléchargement terminé : {0} fichiers refusés",
-   "where": [
-    "ui/screens/ContentSyncScene.cpp"
    ]
   },
   {
@@ -106413,6 +106639,30 @@
    "fr": "Une entité a des modifications non enregistrées.",
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Une entité créée en ligne a changé. Elle est téléchargée avant ta prochaine partie.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
+   "fr": "Une entité et une texture ont changé. Tout est téléchargé avant ta prochaine partie.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
+   "fr": "Une entité et {0} textures ont changé. Tout est téléchargé avant ta prochaine partie.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
+   "fr": "Une entité n'a pas pu être téléchargée.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
@@ -109955,7 +110205,8 @@
    "fr": "Vitesse (px/s)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
-    "game/levels/ObjectTypes.cpp"
+    "game/levels/ObjectTypes.cpp",
+    "game/online/EnemyChanges.cpp"
    ]
   },
   {
@@ -112307,6 +112558,12 @@
    ]
   },
   {
+   "fr": "Vérification et installation des entités…",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
    "fr": "Vérification impossible : mémoire insuffisante. Réessayez.",
    "where": [
     "game/online/UpdateInstaller.cpp"
@@ -112333,6 +112590,7 @@
   {
    "fr": "Vérification…",
    "where": [
+    "ui/screens/AssetUpdateScene.cpp",
     "ui/screens/CoopLobbyScene.cpp",
     "ui/screens/NotificationsScene.cpp",
     "ui/screens/OnlineAccountScene.cpp"
@@ -113837,6 +114095,12 @@
    ]
   },
   {
+   "fr": "{0} : dégâts",
+   "where": [
+    "game/online/EnemyChanges.cpp"
+   ]
+  },
+  {
    "fr": "{0} : empreinte impossible",
    "where": [
     "game/online/LevelFingerprint.cpp"
@@ -114165,6 +114429,12 @@
    "fr": "{0} : poser une startpos · {1} / {2} : choisir · {3} : point de mesure (A puis B)",
    "where": [
     "ui/screens/TrainingSession.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : recharge",
+   "where": [
+    "game/online/EnemyChanges.cpp"
    ]
   },
   {
@@ -115665,6 +115935,42 @@
    "fr": "{0} ennemis sur le parcours",
    "where": [
     "game/levels/DifficultyRating.cpp"
+   ]
+  },
+  {
+   "fr": "{0} entités créées en ligne ont changé. Elles sont téléchargées avant ta prochaine partie.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} entités et une texture ont changé. Tout est téléchargé avant ta prochaine partie.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} entités et {1} textures ont changé. Tout est téléchargé avant ta prochaine partie.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} entités installées",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} entités n'ont pas pu être téléchargées.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} entités ont changé ({1} du jeu, {2} créées en ligne). Elles sont téléchargées avant ta prochaine partie.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
@@ -117439,6 +117745,7 @@
   {
    "fr": "{0} planètes",
    "where": [
+    "game/online/EnemyChanges.cpp",
     "ui/screens/MainMenuScene.cpp"
    ]
   },
@@ -118182,6 +118489,12 @@
    ]
   },
   {
+   "fr": "{0} sur {1} entités installées",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} sur {1} sélectionnée",
    "where": [
     "ui/screens/RewardsScene.cpp"
@@ -118197,6 +118510,12 @@
    "fr": "{0} sur {1} tentatives",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
+   ]
+  },
+  {
+   "fr": "{0} sur {1} textures mises à jour",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
@@ -118323,6 +118642,12 @@
    ]
   },
   {
+   "fr": "{0} textures mises à jour",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} textures modifiées ne sont plus dans le paquet actuel (le jeu ne les applique pas) :",
    "where": [
     "server/site/assets.js"
@@ -118414,6 +118739,12 @@
    "fr": "{0} vaincus",
    "where": [
     "ui/screens/RaidResultsScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} valeurs inchangées non affichées",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
@@ -124012,10 +124343,27 @@
    ]
   },
   {
+   "fr": "… et 1 autre changement",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
+   "fr": "… et 1 autre valeur",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
    "fr": "… et {0} autres",
    "where": [
-    "editors/level_editor/LevelEditorDeleted.cpp",
-    "ui/screens/ContentSyncScene.cpp"
+    "editors/level_editor/LevelEditorDeleted.cpp"
+   ]
+  },
+  {
+   "fr": "… et {0} autres changements",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
@@ -124024,6 +124372,12 @@
     "game/enemies/EnemyPackage.cpp",
     "ui/screens/AdminEnemies.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "… et {0} autres valeurs",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
