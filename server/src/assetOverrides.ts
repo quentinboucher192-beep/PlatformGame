@@ -19,6 +19,7 @@
 // Never trust the client: the administrator comes from the session only; a revision is named by its id, a file by
 // its hash, looked up in D1, and the R2 key always comes from the row (`assetoverrides/<sha256>.png`).
 
+import { actorDetails } from "./apiKeys";
 import { audit, type AuthInfo } from "./auth";
 import { byteHeaders, dispositionOf, loadCurrentPack, readRange, type LoadedPack, type PackAsset } from "./assetPack";
 import { sha256Hex } from "./crypto";
@@ -327,7 +328,7 @@ export async function upload(ctx: Ctx, auth: SiteAuth): Promise<Response> {
     if (!row) throw new ApiError(500, "INTERNAL_ERROR", "La révision n'a pas pu être enregistrée.");
     const revision = { id: row.id, path, revision: row.revision, status: "proposed" as const, sha256: sha, bytes: png.length, width: header!.width, height: header!.height };
     await audit(ctx, auth.player.id, "admin_asset_uploaded", {
-        by_username: auth.player.username,
+        ...actorDetails(auth),
         asset: journalAsset(revision, await liveRevision(ctx.env.DB, path)),
     });
     return json(ctx, { revision, checks }, { status: 201 });
@@ -372,6 +373,16 @@ async function servePng(ctx: Ctx, r: { sha256: string; r2_key: string; bytes: nu
  * proposal waiting, most recent first.
  */
 export async function changes(ctx: Ctx, auth: SiteAuth): Promise<Response> {
+    // 2.150: `since` (an ISO instant): only the proposals imported at or after it, and only the paths that have one
+    // (a scheduled task reads what is new since its last run).
+    const sinceRaw = ctx.url.searchParams.get("since");
+    let since: string | null = null;
+    if (sinceRaw !== null) {
+        const t = Date.parse(sinceRaw);
+        if (sinceRaw.length > 40 || !/^\d{4}-\d{2}-\d{2}T/.test(sinceRaw) || Number.isNaN(t))
+            throw Errors.validation([{ field: "since", message: "instant ISO 8601 attendu (ex. 2026-12-13T07:00:00Z)" }]);
+        since = new Date(t).toISOString();
+    }
     const db = ctx.env.DB;
     const [rows, trials, pack, gen] = await Promise.all([
         db.prepare(`${REVISION_SQL} WHERE r.status IN ('published', 'proposed') OR r.id IN (SELECT revision_id FROM asset_override_trials)`).all<RevisionRow>(),
@@ -427,6 +438,12 @@ export async function changes(ctx: Ctx, auth: SiteAuth): Promise<Response> {
         };
     });
     out.sort((a, b) => (a.updated_at < b.updated_at ? 1 : a.updated_at > b.updated_at ? -1 : a.path < b.path ? -1 : 1));
+    if (since !== null) {
+        const fresh = out
+            .map((c) => ({ ...c, proposals: c.proposals.filter((p) => p.created_at >= since!) }))
+            .filter((c) => c.proposals.length > 0);
+        return json(ctx, { generation: gen, since, changes: fresh });
+    }
     return json(ctx, { generation: gen, changes: out });
 }
 
@@ -459,7 +476,7 @@ export async function tryRevision(ctx: Ctx, auth: SiteAuth): Promise<Response> {
         bump(db, now, "EXISTS (SELECT 1 FROM asset_override_trials WHERE player_id = ?2 AND revision_id = ?3 AND created_at = ?1)", auth.player.id, id),
     ]);
     if (!res[0]!.meta.changes) throw Errors.conflict("REVISION_CHANGED", "Cette révision vient de changer : recharge la fiche.");
-    await audit(ctx, auth.player.id, "admin_asset_trial", { by_username: auth.player.username, asset: journalAsset(r, await liveRevision(db, r.path)) });
+    await audit(ctx, auth.player.id, "admin_asset_trial", { ...actorDetails(auth), asset: journalAsset(r, await liveRevision(db, r.path)) });
     return decided(ctx, auth, r.path);
 }
 
@@ -476,7 +493,7 @@ export async function endTrial(ctx: Ctx, auth: SiteAuth): Promise<Response> {
         db.prepare("DELETE FROM asset_override_trials WHERE player_id = ?1 AND revision_id = ?2").bind(auth.player.id, id),
     ]);
     if (!res[1]!.meta.changes) throw Errors.conflict("NO_TRIAL", "Tu n'essaies pas cette révision.");
-    await audit(ctx, auth.player.id, "admin_asset_trial_ended", { by_username: auth.player.username, asset: journalAsset(r, await liveRevision(db, r.path)) });
+    await audit(ctx, auth.player.id, "admin_asset_trial_ended", { ...actorDetails(auth), asset: journalAsset(r, await liveRevision(db, r.path)) });
     return decided(ctx, auth, r.path);
 }
 
@@ -516,7 +533,7 @@ export async function publish(ctx: Ctx, auth: SiteAuth): Promise<Response> {
         db.prepare(`DELETE FROM asset_override_trials WHERE revision_id = ?2 AND ${isLive}`).bind(now, id),
     ]);
     if (!res[1]!.meta.changes) throw Errors.conflict("REVISION_CHANGED", "Cette révision vient de changer : recharge la fiche.");
-    await audit(ctx, me.id, "admin_asset_published", { by_username: me.username, asset: journalAsset(r, previous) });
+    await audit(ctx, me.id, "admin_asset_published", { ...actorDetails(auth), asset: journalAsset(r, previous) });
     return decided(ctx, auth, r.path);
 }
 
@@ -543,7 +560,7 @@ export async function reject(ctx: Ctx, auth: SiteAuth): Promise<Response> {
         db.prepare("DELETE FROM asset_override_trials WHERE revision_id = ?1 AND EXISTS (SELECT 1 FROM asset_overrides WHERE id = ?1 AND status = 'rejected')").bind(id),
     ]);
     if (!res[0]!.meta.changes) throw Errors.conflict("REVISION_CHANGED", "Cette révision vient de changer : recharge la fiche.");
-    await audit(ctx, me.id, "admin_asset_rejected", { by_username: me.username, asset: journalAsset(r, await liveRevision(db, r.path)) });
+    await audit(ctx, me.id, "admin_asset_rejected", { ...actorDetails(auth), asset: journalAsset(r, await liveRevision(db, r.path)) });
     return decided(ctx, auth, r.path);
 }
 
@@ -579,7 +596,7 @@ export async function restoreOriginal(ctx: Ctx, auth: SiteAuth): Promise<Respons
     const pack = await loadCurrentPack(ctx.env);
     const asset = pack?.byPath.get(path);
     await audit(ctx, me.id, "admin_asset_restored", {
-        by_username: me.username,
+        ...actorDetails(auth),
         asset: { ...journalAsset({ path, revision: 0, sha256: asset?.sha256 || null, width: asset?.width ?? null, height: asset?.height ?? null, bytes: asset?.bytes ?? null }, previous), trials_ended: trialsEnded },
     });
     return decided(ctx, auth, path);

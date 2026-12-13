@@ -53,10 +53,50 @@ export async function api(method, path, body) {
  * 2.149: sends a PNG to replace the texture `path` (POST /assets/upload, the file as the body). The server answers
  * {revision, checks}; a file refused comes back as ApiError ASSET_CHECKS_FAILED with details.checks.
  */
-export async function uploadPng(path, file) {
+export function uploadPng(path, file) {
+    return sendPng(`${BASE}/assets/upload?path=${encodeURIComponent(path)}`, file);
+}
+
+/**
+ * 2.150: sends a screenshot for a comment (POST /assets/comment-images, the PNG as the body): {image: {id, …}}; a
+ * file refused comes back as ApiError COMMENT_IMAGE_REFUSED with details.checks.
+ */
+export function uploadCommentImage(file) {
+    return sendPng(`${BASE}/assets/comment-images`, file);
+}
+
+/** A file downloaded through fetch (its errors said by ApiError), then saved under `name` by the browser. */
+export async function download(url, name) {
     let res;
     try {
-        res = await fetch(`${BASE}/assets/upload?path=${encodeURIComponent(path)}`, {
+        res = await fetch(url, { credentials: "same-origin", cache: "no-cache" });
+    } catch {
+        throw new ApiError(0, "NETWORK", "");
+    }
+    if (!res.ok) {
+        let err = {};
+        try {
+            err = (await res.json()).error ?? {};
+        } catch {
+            // Not JSON: said by the code below.
+        }
+        throw new ApiError(res.status, err.code || `HTTP_${res.status}`, err.message || "", err.details);
+    }
+    const blob = await res.blob();
+    const href = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = href;
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(href), 60000);
+}
+
+async function sendPng(url, file) {
+    let res;
+    try {
+        res = await fetch(url, {
             method: "POST",
             headers: { accept: "application/json", "content-type": "image/png", "x-cosmic-site": "1" },
             body: file,
@@ -85,6 +125,10 @@ export const fileUrl = (path, download = false) => `${BASE}/assets/file?path=${q
 export const revisionFileUrl = (id, sha, download = false) => `${BASE}/assets/revision/file?id=${q(id)}&v=${q(sha ?? "")}${download ? "&download=1" : ""}`;
 export const thumbUrl = (path, packSha) => `${BASE}/assets/thumb?path=${q(path)}&v=${q(packSha)}`;
 export const zipUrl = (folder) => `${BASE}/assets/zip?folder=${q(folder)}`;
+/** 2.150: the sheet (.zip) of a texture for an image AI; a screenshot of a comment; the command-line tool. */
+export const templateUrl = (path) => `${BASE}/assets/template?path=${q(path)}`;
+export const commentImageUrl = (id) => `${BASE}/assets/comment-images/file?id=${q(id)}`;
+export const toolUrl = () => `${BASE}/tools/cosmic-assets.exe`;
 
 /** What to tell of an error, in the language in use. */
 export function errorText(e) {
@@ -144,6 +188,30 @@ export function errorText(e) {
             return t("Seules les images PNG peuvent être remplacées.");
         case "OVERRIDE_UNAVAILABLE":
             return t("Ce fichier est introuvable sur le serveur.");
+        case "API_KEYS_FULL":
+            return t("Déjà {0} clés actives : révoques-en une avant d'en créer une autre.", e.details?.max ?? 20);
+        case "API_KEY_RIGHT_NOT_ALLOWED":
+            return t("Ton rôle d'administrateur ne permet pas ce droit : une clé ne fait jamais plus que son rôle.");
+        case "API_KEY_NOT_FOUND":
+            return t("Clé introuvable (déjà révoquée ?).");
+        case "VALIDATION_ERROR":
+            return t("Valeurs refusées par le serveur : vérifie le formulaire.");
+        case "COMMENT_NOT_FOUND":
+            return t("L'avis auquel tu réponds n'existe plus.");
+        case "COMMENT_REPLY_DEPTH":
+            return t("On répond à un avis, pas à une réponse : réponds à l'avis d'origine.");
+        case "COMMENT_IMAGE_UNKNOWN":
+            return t("Une capture n'est plus disponible : renvoie-la.");
+        case "COMMENT_IMAGE_REFUSED":
+            return t("Capture refusée : il faut une image PNG de 2 Mo et 3840 × 2160 pixels au plus.");
+        case "PAYLOAD_TOO_LARGE":
+            return t("Fichier trop lourd.");
+        case "ASSET_TOO_LARGE":
+            return t("Cette image est trop grande pour une fiche.");
+        case "TOOL_NOT_PUBLISHED":
+            return e.details?.version
+                ? t("cosmic-assets.exe n'est pas encore en ligne pour la version {0} : il arrive avec la publication de cette version.", e.details.version)
+                : t("Aucune version du jeu n'est encore publiée : cosmic-assets.exe arrive avec la première.");
         default:
             return t("Refusé par le serveur ({0}).", e.code);
     }

@@ -82,6 +82,9 @@ export const CHECK_TEXTS = {
     sameAsOriginal: "Identique à l'original : rien à remplacer.",
     sameAsRevision: "Identique à la révision {0} de cet asset.",
     colorProfile: "Profil de couleur ({0}) ignoré par le jeu : il affiche les pixels tels quels, un navigateur peut les montrer un peu autrement.",
+    // 2.150: a screenshot of a comment (assetComments.ts).
+    captureTooBig: "Capture trop lourde : plus de 2 Mo.",
+    captureDimensions: "Capture de {0} × {1} pixels : {2} × {3} au plus.",
 } as const;
 export type CheckText = keyof typeof CHECK_TEXTS;
 
