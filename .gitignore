@@ -8,3 +8,4 @@ __pycache__/
 .vscode/
 *.user
 CMakeUserPresets.json
+texture_ai_out/

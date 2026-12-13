@@ -268,4 +268,46 @@ inconsistent sizes or line weights between frames.
 * Essayez toujours dans votre jeu (« Essayer d'abord dans mon jeu ») avant de publier : le site montre l'avant
   et l'après à la même taille.
 
+## 9. Faire dessiner Claude en vectoriel : `tools/texture_ai`
+
+Claude ne produit pas d'images en pixels, mais il écrit des dessins **SVG** (vectoriels). L'outil
+`tools/texture_ai/draw_textures.py` relie les deux clés :
+
+| Clé | Où la créer | Ce qu'elle fait dans l'outil | Où la ranger |
+|---|---|---|---|
+| Clé Cosmic | Site de gestion › Clés API et outil, droits « Lire et télécharger » et « Proposer une nouvelle version » ([online/API_KEYS.md](online/API_KEYS.md)) | télécharge la fiche de la texture, envoie la proposition | variable `COSMIC_ASSETS_KEY`, ou secret réseau de l'environnement pour l'hôte du serveur |
+| Clé Claude | Claude Console › Clés API | les dessins (c'est elle qui dépense les crédits) | variable `ANTHROPIC_API_KEY` |
+
+Pour chaque case de la planche (une icône, une image d'animation), l'outil :
+
+1. télécharge la fiche (`original.png`, palette) à l'échelle demandée (×4 par défaut) ;
+2. montre la case d'origine et la palette à Claude, avec le style lisse du § 8, et lui demande un SVG ;
+3. refuse un SVG qui contient une image, du texte, un script ou un lien externe, ou dont le cadre n'est pas
+   celui de la case ;
+4. le convertit en PNG à la taille exacte (`raster.cjs`, le Chromium de Playwright) et le **montre à Claude**,
+   qui le valide ou le corrige (`--review 1` par défaut) ;
+5. donne les deux premières cases réussies comme modèles aux suivantes, pour garder le même style ;
+6. assemble la planche, vérifie sa taille et, avec `--propose`, l'envoie comme **proposition**.
+
+Rien n'est publié par l'outil : sur le site, « Essayer d'abord dans mon jeu », puis publier ou refuser.
+
+```bash
+python3 tools/texture_ai/draw_textures.py ui/icons_medals.png --cell 32x32 --budget 3
+python3 tools/texture_ai/draw_textures.py ui/icons_medals.png --cell 32x32 --cells 0,1 --propose
+```
+
+* `--cell LxH` : la taille d'une case en pixels de l'original, pour les planches sans animation (icônes) ;
+  sinon la grille vient de la fiche, ou l'image entière est une seule case.
+* `--budget` (5 $ par défaut) : l'outil s'arrête avant l'appel qui dépasserait cette dépense **estimée** ;
+  réglez aussi une limite de dépense dans la Claude Console, qui fait foi.
+* `--model` : `claude-opus-5-5` par défaut (le plus soigné), `claude-sonnet-5-5` deux fois moins cher.
+* Les résultats vont dans `texture_ai_out/<nom>/` : un SVG et un PNG par case, la fiche et la planche.
+
+Ce que Claude dessine bien en SVG : icônes, interface, objets de décor, silhouettes des fonds. Moins bien :
+les personnages et les longues animations, où garder le même personnage d'une image à l'autre est difficile.
+
+Il faut Python 3 avec `pip install anthropic pillow`, et Node.js avec Playwright (déjà présents dans les
+sessions cloud de Claude Code). Dans une session cloud, la clé Claude ne peut pas être un secret réseau : elle
+va dans une variable d'environnement de l'environnement, que seule une nouvelle session voit.
+
 [← Retour : Spécification des assets](ASSET_SPEC.md) · [Accueil (README)](../README.md)
