@@ -1,6 +1,6 @@
 [← Retour : Cosmic Online](README.md) · [Accueil (README)](../../README.md)
 
-# Site de gestion (étape 1 : assets, journal, état du serveur ; étape 2 : textures remplacées ; étape 4 : clés API, avis, outil)
+# Site de gestion (étape 1 : assets, journal, état du serveur ; étape 2 : textures remplacées ; étape 4 : clés API, avis, outil ; étape 6 : haute résolution)
 
 Le **site de gestion** est une page web servie par le Worker Cosmic Online sous `/site/`
 (`https://<worker>/site/`). Il est réservé aux comptes **administrateurs** et ne s'ouvre que depuis
@@ -200,7 +200,8 @@ modèle et arguments pour la traduction du site) ; une seule échoue → 422 `AS
    (`cmake/Dependencies.cmake`) : gris 1/2/4/8/16 bits, RVB 8/16, palette 1/2/4/8, gris + alpha
    8/16, RVBA 8/16 ; 16 bits et entrelacement Adam7 acceptés (le jeu les lit ; 16 bits est signalé
    en information), un profil de couleur aussi (signalé : le jeu l'ignore) ;
-8. **mêmes largeur et hauteur** que l'original (la grille d'une planche ne change pas) ;
+8. **la taille** : celle de l'original (×1), ou depuis la 2.151 la même grille à **×2 ou ×4**
+   (exactement 2 ou 4 fois sa largeur et sa hauteur ; voir « Haute résolution ») ;
 9. les pixels : le flux IDAT décompressé entièrement (`DecompressionStream("deflate")`, zlib avec
    Adler-32) donne exactement le nombre d'octets attendu (un octet de filtre 0–4 par ligne, passes
    Adam7), jamais plus ni moins ;
@@ -215,7 +216,8 @@ ligne (`asset_overrides`, révision n + 1, `proposed`, avec le SHA-256 de l'orig
 * `GET /api/v1/assets/overrides` (session de jeu facultative) : `{generation, overrides: [{path,
   revision, sha256, bytes, width, height, baseSha256, trial, publishedAt, by}]}` ; les révisions
   publiées, et pour la session d'un admin actif ses propres essais (qui remplacent la révision
-  publiée du même chemin dans sa liste). `ETag` / `If-None-Match` → 304.
+  publiée du même chemin dans sa liste). `ETag` / `If-None-Match` → 304. Depuis la 2.151,
+  `?scales=1,2,4` (voir « Haute résolution ») : chaque entrée porte aussi `scale`.
 * `GET /api/v1/assets/overrides/file?sha=<sha256>` : le PNG d'une révision publiée
   (`public, max-age=31536000, immutable`) ou d'un essai de l'admin appelant (`private`, même durée) ;
   tout le reste (refusée, retirée, essai d'un autre) → 404 `OVERRIDE_NOT_FOUND`.
@@ -230,8 +232,8 @@ ligne (`asset_overrides`, révision n + 1, `proposed`, avec le SHA-256 de l'orig
 
 Type « Textures » (`kind=asset`) : `admin_asset_uploaded`, `admin_asset_trial`,
 `admin_asset_trial_ended`, `admin_asset_published`, `admin_asset_rejected`, `admin_asset_restored`,
-avec `asset: {path, revision, previous_revision, sha256, width, height, bytes}` (révision 0 =
-l'original ; un retour à l'original ajoute `trials_ended`).
+avec `asset: {path, revision, previous_revision, sha256, width, height, scale, bytes}` (révision 0 =
+l'original ; un retour à l'original ajoute `trials_ended` ; `scale` depuis la 2.151 : 1, 2 ou 4).
 
 ### Sauvegardes
 
@@ -289,6 +291,74 @@ Le détail (droits, refus, contrat HTTP d'une tâche planifiée, l'outil) est da
 * Les tables `api_keys` et `api_key_refusals` ne sont pas sauvegardées ; `asset_comments`,
   `asset_comment_images` et les fichiers R2 `assetcomments/` le sont.
 
+## Haute résolution ×2 / ×4 (étape 6, 2.151)
+
+Une texture remplacée peut être **2 ou 4 fois plus grande** que l'original, sur la même grille à
+l'échelle : le jeu la dessine à la taille de l'original, plus détaillée (voir
+[ASSET_OVERRIDES.md](../ASSET_OVERRIDES.md) pour le jeu). Affichage seulement, comme toute texture
+remplacée : ni la simulation, ni les replays, ni les records ne changent.
+
+**Échelles acceptées** (`pngCheck.ts` `allowedScales`) : ×1 toujours (la taille du jeu livré) ; ×2 et
+×4 seulement si les deux côtés restent à **8192 pixels** au plus et la surface à **16 777 216
+pixels** au plus (la limite de texture du jeu). Exemple : un original de 320 × 960 accepte 320 × 960
+(×1), 640 × 1920 (×2) et 1280 × 3840 (×4) ; un fond de 4096 × 16 n'accepte que ×1 et ×2. Le poids
+reste de 16 Mo au plus, à toutes les échelles. Un fichier verrouillé est refusé à toutes.
+
+**L'import** (`POST /site/assets/upload`, vérification « dimensions ») : ×1 → « Mêmes dimensions que
+l'original : L × H pixels » ; ×2 ou ×4 permis → « Résolution ×2 de l'original (acceptées : ×1, ×2 ou
+×4) » ; ×2 ou ×4 hors limites → « Résolution ×4 refusée : … dépasse les limites du jeu (8 192 pixels
+de côté, 16 777 216 pixels en tout) ; ce fichier accepte ×2 au plus » ; toute autre taille (×3, ×8,
+une autre forme, plus petite) → la liste des tailles que ce fichier accepte. La ligne de
+`asset_overrides` garde `scale` (migration `0327_asset_hires.sql`, 1 par défaut) ; `width` et
+`height` restent la taille réelle du PNG.
+
+**Sur le site** (`fiche.js`, `anim.js`, `assets.js`, `avis.js`) :
+
+* chaque révision dit « ×2 de l'original » ou « ×4 de l'original » (sous l'avant / après, dans
+  l'historique : « Taille de l'original (×1) » sinon) ;
+* l'avant / après (côte à côte, curseur superposé, animations) montre les deux versions **à la même
+  taille**, celle de l'original fois le zoom, à chaque zoom : une image agrandie garde des pixels nets,
+  une image réduite (un ×4 au zoom ×1) est lissée ; les clips d'une planche ×2 lisent chaque case à
+  ×2 ;
+* sous « Importer une nouvelle version » : « Tailles acceptées pour ce fichier : 320 × 960 (×1),
+  640 × 1920 (×2), 1 280 × 3 840 (×4) ; 16 Mo au plus » (`asset.accepted_sizes` de
+  `GET /site/assets/revisions`, `[{scale, width, height}]`, vide pour un fichier verrouillé) ;
+* la décision d'une révision ×2 / ×4 rappelle que seuls les jeux 2.151 ou plus récents la reçoivent ;
+* « Modifiés et propositions » et le panneau d'un asset : une pastille « ×2 » / « ×4 » (révision en
+  ligne ou proposée, détail au survol), l'échelle de la révision en ligne et des propositions ; la
+  vignette et l'aperçu d'une version ×2 / ×4 sont lissés (réduits) ;
+* « Pour une IA d'images » : le choix ×1 / ×2 / ×4 parmi les tailles acceptées ; la fiche
+  (`GET /site/assets/template?path=&scale=2|4`, `<nom>-fiche-x2.zip`) donne `gabarit.png` (chaque
+  trait épais d'un pixel de l'original) et `original.png` à cette taille (l'original agrandi sans
+  lissage ; une révision publiée ×4 réduite à ×2 en moyennant chaque carré, transparence comprise),
+  et `fiche.md` / `fiche.en.md` la taille à dessiner. Refus : 409 `SCALE_NOT_ALLOWED` (avec les
+  tailles acceptées), `ASSET_LOCKED` à ×2 / ×4 pour un fichier verrouillé ;
+* Journal : l'échelle (`asset.scale`) suit le chemin et la révision (« ×2 de l'original ») ; dans le
+  jeu, la ligne porte « ×2 » ou « ×4 ».
+
+**Pour le jeu** : `GET /api/v1/assets/overrides?scales=1,2,4` (le jeu 2.151) : chaque entrée porte
+`scale`. **Sans `scales`** (un jeu 2.149 ou 2.150), seules les révisions ×1 sont servies, sans `scale`,
+octet pour octet comme avant (même ETag : pas de nouveau téléchargement après le déploiement) ; un essai
+×2 / ×4 est écarté avant de remplacer quoi que ce soit, ce jeu garde donc la version ×1 publiée. Les
+`scales` inconnues sont ignorées (×1 toujours compris) ; l'ETag dépend des échelles demandées.
+`assetsGeneration` ne change pas.
+
+**L'outil** : `cosmic-assets template <chemin> --scale 2|4` (`<nom>-fiche-x2.zip`) ; `propose` envoie
+toute taille et affiche les vérifications du serveur, qui décide ; `list` dit « révision 3 en ligne
+(×2) ».
+
+Tests : `server/test/assetHires.test.ts` (import ×1 / ×2 / ×4 et refus, limites 8192 et 16 777 216,
+fichier verrouillé, liste du jeu avec et sans `scales`, ETag, essai ×4 d'un admin sur un ×1 publié,
+« Modifiés et propositions », Journal, fiche à ×2 / ×4, réduction et agrandissement, codec PNG) ;
+`assetOverrides.test.ts` (×3 et autre forme refusés) ; `tests/test_cosmic_assets.cpp` (`--scale`).
+
+### Livraison (2.151)
+
+* La migration **`0327_asset_hires.sql`** (colonne `scale` de `asset_overrides`) doit être appliquée
+  **avant** le déploiement du Worker de la 2.151 (`wrangler d1 migrations apply DB --remote`, par
+  environnement). Les révisions déjà importées valent ×1.
+* Le Worker 2.151 sert les jeux 2.149 et 2.150 comme avant (ils ne demandent pas `scales`).
+
 ## Fichiers et routes
 
 | Fichier | Rôle |
@@ -305,10 +375,11 @@ Le détail (droits, refus, contrat HTTP d'une tâche planifiée, l'outil) est da
 | `server/site/keys.js`, `avis.js` | (2.150) Page « Clés API et outil » ; cartes « Avis » et « Pour une IA d'images » |
 | `tools/cosmic_assets/` | (2.150) L'outil en ligne de commande `cosmic-assets` |
 | `server/migrations/0326_api_keys.sql` | `api_keys`, `api_key_refusals`, `asset_comments`, `asset_comment_images` |
+| `server/migrations/0327_asset_hires.sql` | (2.151) `asset_overrides.scale` : 1, 2 ou 4 |
 | `server/migrations/0321_site_assets.sql` | `asset_packs`, `site_login_links`, `site_sessions`, `site_favorites` |
 | `server/migrations/0323_asset_overrides.sql` | `asset_overrides`, `asset_override_trials`, `asset_override_state` |
 | `server/scripts/site-i18n.mjs` | Écrit l'anglais du site (`site/i18n.en.json`, `site/names.en.json`) depuis `data/i18n/en.json`, et `src/siteFiles.generated.ts` (les fichiers du site portés par le Worker) |
-| `server/test/site.test.ts`, `siteI18n.test.ts`, `assetOverrides.test.ts` (+ `png.ts`), `apiKeys.test.ts`, `assetComments.test.ts`, `assetTemplate.test.ts` (+ `siteFixture.ts`) ; `tests/test_cosmic_assets.cpp` | Tests |
+| `server/test/site.test.ts`, `siteI18n.test.ts`, `assetOverrides.test.ts` (+ `png.ts`), `apiKeys.test.ts`, `assetComments.test.ts`, `assetTemplate.test.ts` (+ `siteFixture.ts`), `assetHires.test.ts` (2.151) ; `tests/test_cosmic_assets.cpp` | Tests |
 
 Routes (détail dans [`server/openapi.yaml`](../../server/openapi.yaml), tag « Management site ») :
 `POST /api/v1/admin/site/link`, `POST /api/v1/site/session`, `POST /api/v1/site/logout`,
@@ -324,7 +395,8 @@ Routes (détail dans [`server/openapi.yaml`](../../server/openapi.yaml), tag « 
 seulement), `GET /api/v1/site/assets/changes?since=`, `GET|POST /api/v1/site/assets/comments`,
 `POST /api/v1/site/assets/comment-images`, `GET /api/v1/site/assets/comment-images/file?id=`,
 `GET /api/v1/site/assets/template?path=`, `GET /api/v1/site/tools`,
-`GET /api/v1/site/tools/cosmic-assets.exe`.
+`GET /api/v1/site/tools/cosmic-assets.exe` ; étape 6 : `GET /api/v1/site/assets/template?path=&scale=2|4`,
+`GET /api/v1/assets/overrides?scales=1,2,4`.
 
 Service des pages : le Worker porte lui-même les fichiers du site. Avant chaque `wrangler deploy`,
 `wrangler dev`, `npm run typecheck` et `vitest` (étape `build` de `wrangler.jsonc`, `vitest.config.ts`,

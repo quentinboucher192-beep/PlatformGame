@@ -4150,7 +4150,7 @@ paths:
       tags: [Management site]
       operationId: siteJournal
       summary: The admin Journal (same lines as ADMINISTRATION › Journal)
-      description: '`{entries: [{id, action, created_at, actor: {id, username}|null, target_type, target_id, details}], has_more, offset}`, newest first. Kind `asset` (2.149, « Textures »): admin_asset_uploaded, admin_asset_trial, admin_asset_trial_ended, admin_asset_published, admin_asset_rejected, admin_asset_restored, each with `asset: {path, revision, previous_revision, sha256, width, height, bytes}` (revision 0 = the original; a restore adds `trials_ended`).'
+      description: '`{entries: [{id, action, created_at, actor: {id, username}|null, target_type, target_id, details}], has_more, offset}`, newest first. Kind `asset` (2.149, « Textures »): admin_asset_uploaded, admin_asset_trial, admin_asset_trial_ended, admin_asset_published, admin_asset_rejected, admin_asset_restored, each with `asset: {path, revision, previous_revision, sha256, width, height, scale, bytes}` (revision 0 = the original; a restore adds `trials_ended`; 2.151: `scale` 1, 2 or 4, the revision''s resolution against the original''s, `width` and `height` the PNG''s own).'
       security: [{siteCookie: []}]
       parameters:
       - {name: kind, in: query, schema: {type: string, enum: [all, role, challenge, refused, backup, campaign, creation, enemy, account, clan, raid, gift, tas, coop, moderation, site, asset], default: all}}
@@ -4176,7 +4176,7 @@ paths:
       tags: [Management site]
       operationId: siteAssetUpload
       summary: Import a PNG to replace a texture (2.149)
-      description: 'The body is the PNG itself (`Content-Type: image/png` or `application/octet-stream`, else 415 UNSUPPORTED_MEDIA_TYPE), 16 MiB at most. Every check is made and answered as a list `checks: [{id, ok, text, template, args}]` (`text` in French; `template` and `args` let the site show it in its language): the path is in the current manifest, is an image and a readable PNG; it is not `locked` (the simulation or the replays read it); weight; PNG signature; IHDR first; every chunk whole with its CRC-32, up to IEND, nothing after; no APNG (acTL, fcTL, fdAT); a colour type and depth the game''s decoder reads (stb_image: grey 1/2/4/8/16, RGB 8/16, palette 1/2/4/8, grey+alpha 8/16, RGBA 8/16; 16 bits and Adam7 accepted, said as information); PLTE, tRNS and IDAT where the decoder wants them; no unknown critical chunk; the same width and height as the original; the IDAT stream inflated completely to exactly the expected number of bytes (filter bytes 0-4); different from the original and from every revision not rejected. One check failed: 422 ASSET_CHECKS_FAILED with `details.checks`, and nothing is stored. Else the file goes to R2 (`assetoverrides/<sha256>.png`), then its row: revision n+1 of the path, `proposed`. Journal: admin_asset_uploaded. Limit: 60 imports per hour per account.'
+      description: 'The body is the PNG itself (`Content-Type: image/png` or `application/octet-stream`, else 415 UNSUPPORTED_MEDIA_TYPE), 16 MiB at most. Every check is made and answered as a list `checks: [{id, ok, text, template, args}]` (`text` in French; `template` and `args` let the site show it in its language): the path is in the current manifest, is an image and a readable PNG; it is not `locked` (the simulation or the replays read it); weight; PNG signature; IHDR first; every chunk whole with its CRC-32, up to IEND, nothing after; no APNG (acTL, fcTL, fdAT); a colour type and depth the game''s decoder reads (stb_image: grey 1/2/4/8/16, RGB 8/16, palette 1/2/4/8, grey+alpha 8/16, RGBA 8/16; 16 bits and Adam7 accepted, said as information); PLTE, tRNS and IDAT where the decoder wants them; no unknown critical chunk; the size: the original''s (×1), or 2.151 the same grid at ×2 or ×4 (exactly 2 or 4 times its width and its height), a scale allowed only while both sides stay at most 8192 and width × height at most 16 777 216 (the refusal names the sizes the file accepts); the IDAT stream inflated completely to exactly the expected number of bytes (filter bytes 0-4); different from the original and from every revision not rejected. One check failed: 422 ASSET_CHECKS_FAILED with `details.checks`, and nothing is stored. Else the file goes to R2 (`assetoverrides/<sha256>.png`), then its row: revision n+1 of the path, `proposed`. Journal: admin_asset_uploaded. Limit: 60 imports per hour per account.'
       security: [{siteCookie: []}, {siteApiKey: []}]
       parameters:
       - {name: path, in: query, required: true, schema: {type: string, maxLength: 300}}
@@ -4186,7 +4186,7 @@ paths:
         content:
           image/png: {schema: {type: string, format: binary, maxLength: 16777216}}
       responses:
-        '201': {description: '`{revision: {id, path, revision, status: proposed, sha256, bytes, width, height}, checks}`.', content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '201': {description: '`{revision: {id, path, revision, status: proposed, sha256, bytes, width, height, scale}, checks}` (2.151: `scale` 1, 2 or 4).', content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
         '403': {description: CSRF_REJECTED.}
@@ -4198,7 +4198,7 @@ paths:
       tags: [Management site]
       operationId: siteAssetRevisions
       summary: The history of a texture
-      description: '`{path, asset: {name, type, locked, width, height, bytes, sha256} | null, live_revision, my_trial_revision, revisions, generation, max_bytes}`. `revisions` holds the original first (`{id: null, revision: 0, status: original, live, in_pack, sha256, bytes, width, height, game_version}`), then each revision ascending: `{id, path, revision, status, stored_status, sha256, bytes, width, height, base_sha256, base_matches, game_version, created_at, by, published_at, published_by, decided_at, decided_by, trials: [{player, since, mine}], mine_trial, checks}`. `stored_status` is proposed, published, retired or rejected; `status` is `trial` while an active administrator tries a proposed or retired revision. `base_matches` is false when the revision was made over another original (it can no longer be tried or published), null when the path left the pack. 404 ASSET_NOT_FOUND when the path is neither in the pack nor ever replaced.'
+      description: '`{path, asset: {name, type, locked, width, height, bytes, sha256, accepted_sizes} | null, live_revision, my_trial_revision, revisions, generation, max_bytes}`. 2.151: `accepted_sizes` is `[{scale, width, height}]`, the sizes an import may have (×1, and ×2 or ×4 within the game''s limits; empty for a locked file or one that is not a PNG). `revisions` holds the original first (`{id: null, revision: 0, status: original, live, in_pack, sha256, bytes, width, height, scale: 1, game_version}`), then each revision ascending: `{id, path, revision, status, stored_status, sha256, bytes, width, height, scale, base_sha256, base_matches, game_version, created_at, by, published_at, published_by, decided_at, decided_by, trials: [{player, since, mine}], mine_trial, checks}`. `stored_status` is proposed, published, retired or rejected; `status` is `trial` while an active administrator tries a proposed or retired revision. `base_matches` is false when the revision was made over another original (it can no longer be tried or published), null when the path left the pack. 404 ASSET_NOT_FOUND when the path is neither in the pack nor ever replaced.'
       security: [{siteCookie: []}, {siteApiKey: []}]
       parameters:
       - {name: path, in: query, required: true, schema: {type: string, maxLength: 300}}
@@ -4229,7 +4229,7 @@ paths:
       tags: [Management site]
       operationId: siteAssetChanges
       summary: « Modifiés et propositions »
-      description: '`{generation, changes: [{path, in_pack, locked, published: {id, revision, sha256, published_at, by, base_matches} | null, proposals: [{id, revision, created_at, by}], trials: [{id, revision, player, since, mine}], updated_at}]}`: every path with a published revision, a proposal waiting or a trial of an active administrator, most recent first. 2.150: with `since` (an ISO 8601 instant), `{generation, since, changes}` holds only the proposals imported at or after it, and only the paths that have one (a scheduled task reads what is new since its last run).'
+      description: '`{generation, changes: [{path, in_pack, locked, published: {id, revision, sha256, scale, published_at, by, base_matches} | null, proposals: [{id, revision, scale, created_at, by}], trials: [{id, revision, scale, player, since, mine}], updated_at}]}` (2.151: `scale` 1, 2 or 4): every path with a published revision, a proposal waiting or a trial of an active administrator, most recent first. 2.150: with `since` (an ISO 8601 instant), `{generation, since, changes}` holds only the proposals imported at or after it, and only the paths that have one (a scheduled task reads what is new since its last run).'
       security: [{siteCookie: []}, {siteApiKey: []}]
       parameters:
       - {name: since, in: query, schema: {type: string, format: date-time, maxLength: 40}}
@@ -4493,17 +4493,18 @@ paths:
       tags: [Management site]
       operationId: siteAssetTemplate
       summary: The sheet of a texture for an image AI (.zip, 2.150)
-      description: 'A STORED zip: `fiche.md`, `fiche.en.md`, `original.png` (the published revision when it was made over the current original, else the pack''s), `gabarit.png` (the grid of the frames, the anchor point and the ground line of each; the outline of a plain image), `palette.png` and `palette.txt` (the original''s colours). A locked file has its sheet too (it says it cannot be replaced). Right `read` for a key. 60 per hour per account.'
+      description: 'A STORED zip: `fiche.md`, `fiche.en.md`, `original.png` (the published revision when it was made over the current original, else the pack''s), `gabarit.png` (the grid of the frames, the anchor point and the ground line of each; the outline of a plain image), `palette.png` and `palette.txt` (the original''s colours). A locked file has its sheet too (it says it cannot be replaced). 2.151: `scale=2` or `4`, the sheet of a high-resolution texture: `gabarit.png` and `original.png` at that scale (the original enlarged with sharp pixels, or a published ×4 reduced, each square brought to its mean), `fiche.md` giving the size to draw; 409 SCALE_NOT_ALLOWED (`details.scales`) when the file does not accept it, ASSET_LOCKED for a locked file (its sheet exists at ×1 only). Right `read` for a key. 60 per hour per account.'
       security: [{siteCookie: []}, {siteApiKey: []}]
       parameters:
       - {name: path, in: query, required: true, schema: {type: string, maxLength: 300}}
+      - {name: scale, in: query, schema: {type: integer, enum: [1, 2, 4], default: 1}}
       responses:
-        '200': {description: 'The zip (`attachment; filename="<name>-fiche.zip"`).', content: {application/zip: {schema: {type: string, format: binary}}}}
+        '200': {description: 'The zip (`attachment; filename="<name>-fiche.zip"`, `<name>-fiche-x2.zip` or `-x4.zip` at ×2 or ×4).', content: {application/zip: {schema: {type: string, format: binary}}}}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED, API_KEY_INVALID, API_KEY_REVOKED, API_KEY_EXPIRED.'}
         '403': {description: 'API_KEY_RIGHT_MISSING, API_KEY_OWNER_NOT_ADMIN.'}
         '404': {description: 'ASSET_NOT_FOUND.'}
-        '409': {description: 'NO_ASSET_PACK, ASSET_NOT_IMAGE, ASSET_TOO_LARGE.'}
+        '409': {description: 'NO_ASSET_PACK, ASSET_NOT_IMAGE, ASSET_TOO_LARGE; 2.151: SCALE_NOT_ALLOWED, ASSET_LOCKED (at ×2 or ×4).'}
         '429': {$ref: '#/components/responses/RateLimited'}
   /site/tools:
     get:
@@ -4532,10 +4533,12 @@ paths:
       tags: [Management site]
       operationId: assetOverrides
       summary: The textures replaced online, for the game (2.149)
-      description: '`{generation, overrides: [{path, revision, sha256, bytes, width, height, baseSha256, trial, publishedAt, by}]}`: the published revisions; with the game session of an active administrator, their own trials too (a trial replaces the published revision of its path in that list, `trial: true`). The game applies a revision only over a shipped original whose SHA-256 is `baseSha256`, and checks the file (SHA-256, PNG size) before using it. ETag `"ao-<hex>"` (If-None-Match -> 304), `Cache-Control: private, no-cache`, `Vary: Authorization`.'
+      description: '`{generation, overrides: [{path, revision, sha256, bytes, width, height, baseSha256, trial, publishedAt, by}]}`: the published revisions; with the game session of an active administrator, their own trials too (a trial replaces the published revision of its path in that list, `trial: true`). The game applies a revision only over a shipped original whose SHA-256 is `baseSha256`, and checks the file (SHA-256, PNG size) before using it. 2.151: `scales` (the game 2.151 sends `1,2,4`) lists the resolutions the game draws; each entry then has `scale` (1, 2 or 4; `width` and `height` are the PNG''s own). Without it (a game 2.149 or 2.150), only the revisions at ×1, without `scale`, byte for byte as before; a trial at ×2 or ×4 is left out before it replaces anything, so such a game keeps the published ×1. ETag `"ao-<hex>"` (If-None-Match -> 304; a different one for each `scales`), `Cache-Control: private, no-cache`, `Vary: Authorization`.'
       security:
       - {}
       - {bearerAuth: []}
+      parameters:
+      - {name: scales, in: query, schema: {type: string, maxLength: 64, example: '1,2,4'}}
       responses:
         '200': {description: OK., content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
         '304': {description: Not modified.}

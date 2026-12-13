@@ -234,6 +234,13 @@ describe("Haute résolution › le jeu", () => {
         expect(c.published).toMatchObject({ revision: 1, scale: 2 });
         expect(c.proposals).toMatchObject([{ revision: 2, scale: 4 }]);
         expect((await journal("admin_asset_published"))[0]!.details.asset).toMatchObject({ path: NOVA, revision: 1, scale: 2, width: 128, height: 96, previous_revision: 0 });
+        // The Journal as the site and the game read it (GET …/journal): the scale too.
+        const log = await site("GET", "/journal?kind=asset", cookie);
+        expect(log.body.data.entries.map((e: any) => [e.action, e.asset.revision, e.asset.scale])).toEqual([
+            ["admin_asset_published", 1, 2],
+            ["admin_asset_uploaded", 2, 4],
+            ["admin_asset_uploaded", 1, 2],
+        ]);
         // Back to the original: the original's scale, 1.
         await site("POST", "/assets/restore-original", cookie, { body: { path: NOVA } });
         expect((await journal("admin_asset_restored"))[0]!.details.asset).toMatchObject({ revision: 0, scale: 1, previous_revision: 1 });
