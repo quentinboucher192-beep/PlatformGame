@@ -24480,6 +24480,12 @@
    ]
   },
   {
+   "fr": "cosmic-assets : template --scale 2|4 donne la fiche d'une texture haute résolution.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "cosmic-assets.exe n'est pas encore en ligne pour la version {0} : il arrive avec la publication de cette version.",
    "where": [
     "server/site/api.js",
@@ -49265,6 +49271,12 @@
    ]
   },
   {
+   "fr": "Journal d'ADMINISTRATION : une révision ×2 ou ×4 l'indique.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Journal de l'administration : chaque consultation de profil ou de replay normalement cachés y est notée, regroupée en une entrée par joueur tant qu'elles se suivent à moins d'une heure (« 3 consultations, la dernière le … », avec les verrous levés et les niveaux vus). Paramètres en ligne : l'explication de la confidentialité dit ce que voient les administrateurs.",
    "where": [
     "data/news/changelog.json"
@@ -61959,6 +61971,12 @@
    ]
   },
   {
+   "fr": "Les textures ×2 et ×4 sont lissées à la résolution de ton écran sans déborder sur l'image voisine, tuiles du terrain comprises ; les textures d'origine restent nettes au pixel près.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les tirs et les rayons des boss classiques partent de leur dessin : le poing du Thornwarden et de l'Archonte, leur cœur pour le rayon, la lance d'Aurorax, le chapeau de Mycélia, les yeux de Nyxara, l'œil de Pyrogyre, le marteau du Cœur du Creuset.",
    "where": [
     "data/news/changelog.json"
@@ -73838,6 +73856,12 @@
   },
   {
    "fr": "Paramètres › Graphismes › « Afficher les FPS » montre enfin les images par seconde partout où une partie se joue ou se regarde (seul, coop, raid, replay, spectateur…) : images par seconde de l'instant, temps d'une image et « 1 % bas », dans un coin libre de l'écran, sans jamais recouvrir un texte.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Paramètres › Graphismes › « Textures haute résolution » : Auto (tous leurs détails tant qu'elles tiennent dans 384 Mo, réduites à ×1 au-delà), Activées, ou Désactivées pour les PC à court de mémoire ; la mémoire qu'elles occupent s'affiche sous le réglage.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -95990,6 +96014,12 @@
    ]
   },
   {
+   "fr": "Site de gestion : chaque révision indique son échelle (×2, ×4), l'avant / après montre les deux versions à la même taille, l'import liste les tailles acceptées et la fiche pour une IA d'images se télécharge à ×2 ou ×4.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Site de gestion : clés API (page « Clés API et outil ») pour confier à un script la lecture des assets, les avis ou les propositions ; une clé ne fait jamais plus que son rôle admin, et chaque création, refus et révocation va au Journal.",
    "where": [
     "data/news/changelog.json"
@@ -102696,6 +102726,12 @@
    "fr": "Textures haute résolution",
    "where": [
     "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Textures haute résolution : une texture remplacée depuis le site de gestion peut être 2 ou 4 fois plus détaillée que l'original (la même grille à l'échelle) ; le jeu la dessine à la taille de l'original.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
