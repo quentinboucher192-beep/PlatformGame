@@ -177,14 +177,16 @@ et 1920 × 1080 en français et en anglais par `tests/test_asset_overrides.cpp` 
 ## 7. Journal d'ADMINISTRATION
 
 Les actions du site sur les textures (journal « Textures », `kind` « asset ») sont décrites avec leurs
-vraies données (`asset: {path, revision, previous_revision, sha256, width, height, bytes}`) :
+vraies données (`asset: {path, revision, previous_revision, sha256, width, height, scale, bytes}`).
+Depuis la 2.151, une révision haute résolution (`scale` 2 ou 4, voir
+[online/SITE.md](online/SITE.md) « Haute résolution ») ajoute « ×2 » ou « ×4 » après sa taille réelle :
 
 | Action | Ligne |
 |---|---|
-| `admin_asset_uploaded` | a proposé la révision N de `chemin` · L × H · poids |
-| `admin_asset_trial` | essaie la révision N de `chemin` dans son jeu · L × H · poids |
+| `admin_asset_uploaded` | a proposé la révision N de `chemin` · L × H · (×2 ou ×4) · poids |
+| `admin_asset_trial` | essaie la révision N de `chemin` dans son jeu · L × H · (×2 ou ×4) · poids |
 | `admin_asset_trial_ended` | a terminé l'essai de la révision N de `chemin` (fin sans décision) |
-| `admin_asset_published` | a publié la révision N de `chemin` · L × H · poids · remplace la révision M (ou l'original) |
+| `admin_asset_published` | a publié la révision N de `chemin` · L × H · (×2 ou ×4) · poids · remplace la révision M (ou l'original) |
 | `admin_asset_rejected` | a refusé la révision N de `chemin` · motif |
 | `admin_asset_restored` | a rendu l'original à `chemin` · révision M retirée |
 

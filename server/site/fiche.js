@@ -11,6 +11,10 @@
 //
 // 2.150 (avis.js): the « Avis » under the asset (comments, replies, screenshots; never a decision), the card « Pour
 // une IA d'images » (the sheet .zip) and, under the import, the command of the tool cosmic-assets that does the same.
+//
+// 2.151 (high resolution): a revision may be ×2 or ×4 of the original (the same grid at that scale; the server says
+// its `scale` and, for the asset, the sizes it accepts). Every view shows both versions at the same size, the
+// original's times the zoom: an image enlarged keeps sharp pixels, one made smaller (a ×4 at ×1) is smoothed.
 
 import { clipsOf, loadImage, playClips } from "./anim.js";
 import { ApiError, api, errorText, fileUrl, revisionFileUrl, uploadPng } from "./api.js";
@@ -62,7 +66,11 @@ const CHECK_TEMPLATES = new Set([
     N_("Format de couleur que le jeu ne lit pas (type {0}, {1} bits)."),
     N_("16 bits par canal : le jeu les affiche en 8 bits."),
     N_("Mêmes dimensions que l'original : {0} × {1} pixels"),
-    N_("Dimensions {0} × {1} : l'original mesure {2} × {3} pixels. Une texture remplacée garde exactement sa taille (la grille d'une planche ne change pas)."),
+    N_("Résolution ×{0} de l'original (acceptées : ×1, ×2 ou ×4)"),
+    N_("Dimensions {0} × {1} : ce fichier n'accepte que la taille de l'original, {2} × {3} pixels (×2 dépasserait {4} pixels de côté ou {5} pixels en tout)."),
+    N_("Dimensions {0} × {1} : tailles acceptées pour ce fichier : {2} × {3} (×1) ou {4} × {5} (×2), la même grille à l'échelle."),
+    N_("Dimensions {0} × {1} : tailles acceptées pour ce fichier : {2} × {3} (×1), {4} × {5} (×2) ou {6} × {7} (×4), la même grille à l'échelle."),
+    N_("Résolution ×{0} refusée : {1} × {2} pixels dépasse les limites du jeu ({3} pixels de côté, {4} pixels en tout) ; ce fichier accepte ×{5} au plus."),
     N_("Décompression complète : {0} octets de pixels, exactement la taille attendue"),
     N_("Données d'image illisibles : la décompression a échoué."),
     N_("Données d'image incomplètes : {0} octets décompressés pour {1} attendus."),
@@ -145,16 +153,30 @@ function srcOf(r, download = false) {
     return revisionFileUrl(r.id, r.sha256, download);
 }
 
-function sizeOf(r) {
+/** 2.151: the resolution of a version against the original's (1, 2 or 4; the original is ×1). */
+function scaleOf(r) {
+    return r && (r.scale === 2 || r.scale === 4) ? r.scale : 1;
+}
+
+/** The size of the PNG itself. */
+function pngSizeOf(r) {
     const w = r?.width ?? 0;
     const hh = r?.height ?? 0;
     return w > 0 && hh > 0 ? { w, h: hh } : null;
 }
 
+/** The size the version is drawn at: the original's (a ×2 or ×4 counts each square of 2 × 2 or 4 × 4 pixels as one). */
+function sizeOf(r) {
+    const s = pngSizeOf(r);
+    const k = scaleOf(r);
+    return s ? { w: s.w / k, h: s.h / k } : null;
+}
+
 function metaOf(r) {
     const parts = [];
-    const s = sizeOf(r);
+    const s = pngSizeOf(r);
     if (s) parts.push(`${num(s.w)} × ${num(s.h)} px`);
+    if (scaleOf(r) > 1) parts.push(t("×{0} de l'original", scaleOf(r)));
     if (r.bytes > 0) parts.push(bytes(r.bytes));
     if (r.id === null) {
         if (r.game_version) parts.push(t("version du jeu {0}", r.game_version));
@@ -281,7 +303,13 @@ function render() {
     renderDecision();
     renderHistory();
     if (F.aiBox)
-        renderAiCard(F.aiBox, { path: F.path, anims: animationsOfSheet(), locked: !!d.asset?.locked, failed: (e) => F.env.failed(e) });
+        renderAiCard(F.aiBox, {
+            path: F.path,
+            anims: animationsOfSheet(),
+            locked: !!d.asset?.locked,
+            accepted: Array.isArray(d.asset?.accepted_sizes) ? d.asset.accepted_sizes : [],
+            failed: (e) => F.env.failed(e),
+        });
     renderAvis(F.avisBox, {
         path: F.path,
         revisions: d.revisions,
@@ -431,15 +459,19 @@ function scaleFor(w, hh, room) {
     return Math.max(1, Math.min(8, Math.floor(usable / w), Math.max(1, Math.floor(480 / Math.max(1, hh)))));
 }
 
-/** Sizes the images of `stages` at the zoom chosen; again when the page changes width (zoom « Ajuster »). */
+/**
+ * Sizes the images of `stages` at the zoom chosen; again when the page changes width (zoom « Ajuster »). `size` is the
+ * original's (sizeOf), `k` the image's resolution: a ×2 or ×4 shown smaller than its own pixels is smoothed.
+ */
 function sizeStages(stages) {
     const apply = () => {
-        for (const { stage, img, size } of stages) {
+        for (const { stage, img, size, k = 1 } of stages) {
             if (!size) continue;
             const room = stage.clientWidth - 16;
             const s = scaleFor(size.w, size.h, room);
             img.style.width = `${Math.max(1, Math.round(size.w * s))}px`;
             img.style.height = `${Math.max(1, Math.round(size.h * s))}px`;
+            img.classList.toggle("pixelated", k === 1 || s >= k);
         }
     };
     apply();
@@ -460,7 +492,7 @@ function caption(side, r) {
 
 function picture(r, label) {
     const src = srcOf(r);
-    const img = src ? h("img", { src, alt: label, class: "pixelated", decoding: "async", draggable: "false" }) : null;
+    const img = src ? h("img", { src, alt: label, class: scaleOf(r) === 1 ? "pixelated" : "", decoding: "async", draggable: "false" }) : null;
     if (img) img.addEventListener("error", () => img.replaceWith(h("p", { class: "error small" }, t("L'image n'a pas pu être lue."))));
     return img;
 }
@@ -473,7 +505,7 @@ function sideBySide(body, before, after) {
         const img = picture(r, `${side} · ${labelOf(r)}`);
         if (img) stage.append(img);
         else stage.append(h("p", { class: "dim small" }, t("Pas de fichier pour cette version.")));
-        stages.push({ stage, img, size: sizeOf(r) });
+        stages.push({ stage, img, size: sizeOf(r), k: scaleOf(r) });
         return h("div", { class: "side-panel" }, caption(side, r), stage);
     };
     body.append(h("div", { class: "side-by-side" }, panel(t("Avant"), before), panel(t("Après"), after)));
@@ -530,11 +562,11 @@ function overlay(body, before, after) {
             range,
         ),
     );
-    // The size of the layer is the image's (both have the original's size): the « after » layer sits on it.
+    // The size of the layer is the original's (a ×2 or ×4 is drawn at it too): the « after » layer sits on it.
     const size = sizeOf(before) ?? sizeOf(after);
     const stages = [];
-    if (imgBefore) stages.push({ stage, img: imgBefore, size });
-    if (imgAfter) stages.push({ stage, img: imgAfter, size });
+    if (imgBefore) stages.push({ stage, img: imgBefore, size, k: scaleOf(before) });
+    if (imgAfter) stages.push({ stage, img: imgAfter, size, k: scaleOf(after) });
     sizeStages(stages);
     place();
 }
@@ -583,7 +615,7 @@ async function animations(body, anims, before, after) {
     const panel = (side, r, image) => {
         if (!r) return h("div", { class: "side-panel" }, h("p", { class: "stage-title" }, h("strong", {}, side)), h("p", { class: "dim small" }, t("(rien)")));
         const canvas = h("canvas", { width: fw * scale, height: fh * scale, class: "anim", role: "img", "aria-label": t("{0} · {1}, clip {2}", side, labelOf(r), clip.name) });
-        if (image) views.push({ canvas, image });
+        if (image) views.push({ canvas, image, k: scaleOf(r) });
         return h(
             "div",
             { class: "side-panel" },
@@ -685,7 +717,17 @@ function renderImport() {
         const file = ev.dataTransfer?.files?.[0];
         if (file && !F.upload?.busy) send(file);
     });
-    const size = d.asset.width > 0 ? t("PNG de {0} × {1} pixels, comme l'original ; 16 Mo au plus.", d.asset.width, d.asset.height) : t("PNG de la taille de l'original ; 16 Mo au plus.");
+    // 2.151: the sizes the server accepts for this file (×1, and ×2 or ×4 within the game's limits).
+    const accepted = (Array.isArray(d.asset.accepted_sizes) ? d.asset.accepted_sizes : []).filter((x) => x.width > 0 && x.height > 0);
+    const size = accepted.length
+        ? t("Tailles acceptées pour ce fichier : {0} ; 16 Mo au plus.", accepted.map((x) => `${num(x.width)} × ${num(x.height)} (×${x.scale})`).join(", "))
+        : d.asset.width > 0
+          ? t("PNG de {0} × {1} pixels, comme l'original ; 16 Mo au plus.", d.asset.width, d.asset.height)
+          : t("PNG de la taille de l'original ; 16 Mo au plus.");
+    const hires =
+        accepted.length > 1
+            ? h("p", { class: "dim small" }, t("×2 ou ×4 : la même image, plus détaillée, sur la même grille à l'échelle ; le jeu la dessine à la taille de l'original."))
+            : null;
     const result = [];
     if (F.upload?.message) result.push(h("p", { class: F.upload.bad ? "error" : "ok", role: F.upload.bad ? "alert" : null }, F.upload.message));
     if (F.upload?.checks?.length) result.push(checkList(F.upload.checks));
@@ -696,7 +738,7 @@ function renderImport() {
         h("p", { class: "dim small" }, t("Ou envoie-le avec l'outil en ligne de commande :")),
         h("pre", { class: "command", translate: "no" }, `cosmic-assets propose ${F.path} --file ${stem}_v${next}.png`),
     ];
-    fill(F.importBox, title, h("p", { class: "dim small" }, size), zone, tool, result);
+    fill(F.importBox, title, h("p", { class: "dim small" }, size), hires, zone, tool, result);
 }
 
 async function send(file) {
@@ -801,6 +843,11 @@ async function decide(route, body, done) {
     }
 }
 
+/** 2.151: who gets a ×2 or ×4 (a game of 2.149 or 2.150 only reads textures at the original's size). */
+function hiresNote(r) {
+    return t("×{0} de l'original : seuls les jeux 2.151 ou plus récents la reçoivent ; un jeu plus ancien l'ignore et garde la taille de l'original.", scaleOf(r));
+}
+
 function renderDecision() {
     const d = F.data;
     const r = F.after ? revisionOf(F.after) : null;
@@ -896,8 +943,10 @@ function renderDecision() {
             if (!applicable) notes.push(h("p", { class: "warn small" }, d.asset ? t("Cet asset ne peut pas être remplacé.") : t("Cet asset n'est plus dans le paquet d'assets actuel.")));
             else if (r.base_matches === false) notes.push(h("p", { class: "warn small" }, t("Faite sur un autre original (une autre version du jeu) : elle ne peut plus être essayée ni publiée.")));
             if (r.trials.length) notes.push(h("p", { class: "dim small" }, t("Essayée par : {0}", r.trials.map((x) => (x.mine ? t("moi") : named(x.player))).join(", "))));
+            if (scaleOf(r) > 1) notes.push(h("p", { class: "dim small" }, hiresNote(r)));
         } else if (r.stored_status === "published") {
             notes.push(h("p", {}, t("En ligne pour tous les joueurs depuis le {0} (par {1}).", when(r.published_at), named(r.published_by))));
+            if (scaleOf(r) > 1) notes.push(h("p", { class: "dim small" }, hiresNote(r)));
         } else if (r.stored_status === "rejected") {
             notes.push(h("p", {}, t("Refusée le {0} par {1} : jamais servie au jeu.", when(r.decided_at), named(r.decided_by))));
         }
@@ -953,6 +1002,7 @@ function renderHistory() {
         if (r.id === null) lines.push(h("span", { class: "dim small" }, r.game_version ? t("Livré avec la version {0} du jeu", r.game_version) : t("Livré avec le jeu")));
         else {
             lines.push(h("span", { class: "dim small" }, `${named(r.by)} · ${when(r.created_at)}`));
+            lines.push(h("span", { class: "dim small" }, scaleOf(r) > 1 ? t("×{0} de l'original", scaleOf(r)) : t("Taille de l'original (×1)")));
             if (r.stored_status === "published" && r.published_at) lines.push(h("span", { class: "dim small" }, t("Publiée le {0} par {1}", when(r.published_at), named(r.published_by))));
             else if (r.stored_status === "retired" && r.decided_at) lines.push(h("span", { class: "dim small" }, t("Retirée le {0} par {1}", when(r.decided_at), named(r.decided_by))));
             else if (r.stored_status === "rejected" && r.decided_at) lines.push(h("span", { class: "dim small" }, t("Refusée le {0} par {1}", when(r.decided_at), named(r.decided_by))));

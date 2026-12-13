@@ -114,6 +114,11 @@ même style) : [IA_IMAGES.md](../IA_IMAGES.md).
 
 Un fichier verrouillé (lu par la simulation) a aussi sa fiche : elle dit qu'il ne peut pas être remplacé.
 
+Depuis la 2.151, `&scale=2` ou `&scale=4` donne la fiche d'une texture **haute résolution** (la même grille à
+×2 ou ×4, voir [SITE.md](SITE.md) « Haute résolution ») : `gabarit.png` et `original.png` à cette taille,
+`fiche.md` et `fiche.en.md` disent la taille à dessiner. 409 `SCALE_NOT_ALLOWED` quand le fichier n'accepte
+pas cette échelle (la réponse dit les tailles acceptées), `ASSET_LOCKED` pour un fichier verrouillé.
+
 ## L'outil `cosmic-assets`
 
 Un exécutable en ligne de commande (`tools/cosmic_assets/`, cible CMake `cosmic-assets`), installé à
@@ -128,6 +133,7 @@ cosmic-assets status                        # nom, droits, expiration, compte (j
 cosmic-assets list "Personnages/Nova"       # sous-dossiers et assets d'un dossier (ou son identifiant)
 cosmic-assets get sprites/player/nova.png   # la révision publiée, sinon l'original (--original, --revision n)
 cosmic-assets template sprites/player/nova.png          # nova-fiche.zip
+cosmic-assets template sprites/player/nova.png --scale 2  # nova-fiche-x2.zip (haute résolution, 2.151)
 cosmic-assets propose sprites/player/nova.png --file nova_v3.png
 cosmic-assets comment sprites/player/nova.png --text "Les bords sont flous" --image capture.png --revision 3
 cosmic-assets comments sprites/player/nova.png          # les avis, avec leur numéro (pour --reply)

@@ -611,6 +611,7 @@ function coopOfDetails(d: Record<string, unknown>) {
 /**
  * 2.149, « Textures » (assetOverrides.ts): the texture an action was about: its path, the revision concerned (0 = the
  * original), the one that was live before, the file (hash, size, bytes); trials_ended for a return to the original.
+ * 2.151: its scale (1, 2 or 4: the resolution against the original's; width and height are the PNG's own).
  */
 function assetOfDetails(d: Record<string, unknown>) {
     const a = d.asset;
@@ -623,6 +624,7 @@ function assetOfDetails(d: Record<string, unknown>) {
         sha256: typeof a.sha256 === "string" ? a.sha256 : null,
         width: num("width"),
         height: num("height"),
+        scale: num("scale") ?? 1,
         bytes: num("bytes"),
         trials_ended: num("trials_ended"),
     };

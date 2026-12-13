@@ -168,6 +168,12 @@ function publishedOf(path) {
     return S.changes.get(path)?.published ?? null;
 }
 
+/** 2.151: the resolution of the published revision of `path` against the original's (1, 2 or 4). */
+function liveScale(path) {
+    const k = publishedOf(path)?.scale;
+    return k === 2 || k === 4 ? k : 1;
+}
+
 /** The image the players see for `path`: its published revision, else the file of the pack. */
 function liveImage(path, download = false) {
     const p = publishedOf(path);
@@ -200,6 +206,13 @@ function badgesOf(path) {
         const mine = c.trials.find((x) => x.mine);
         out.push(["trial", t("Essai"), mine ? t("Essai dans mon jeu : révision {0}", mine.revision) : t("Essai en cours")]);
     }
+    // 2.151: a high-resolution version, published or proposed (one badge per scale: « ×2 », « ×4 »).
+    for (const k of [2, 4]) {
+        const what = [];
+        if (c.published?.scale === k) what.push(t("révision {0} en ligne", c.published.revision));
+        for (const p of c.proposals) if (p.scale === k) what.push(t("révision {0} proposée", p.revision));
+        if (what.length) out.push(["hires", `×${k}`, t("×{0} de l'original : {1}", k, what.join(", "))]);
+    }
     return out;
 }
 
@@ -215,7 +228,9 @@ function badgeRow(path) {
 
 function thumbBox(a, cls) {
     const src = thumbSource(a);
-    const img = src ? h("img", { src, alt: "", loading: "lazy", decoding: "async", class: "pixelated" }) : null;
+    // A published ×2 or ×4 is made smaller in its thumbnail: smoothed, not pixelated.
+    const sharp = liveScale(a.type === "animation" ? a.sheet : a.path) === 1;
+    const img = src ? h("img", { src, alt: "", loading: "lazy", decoding: "async", class: sharp ? "pixelated" : "" }) : null;
     if (img) img.addEventListener("error", () => img.replaceWith(h("span", { class: "glyph", "aria-hidden": "true" }, GLYPH[a.type] ?? "•")));
     return h("span", { class: cls + " checker" }, img ?? h("span", { class: "glyph", "aria-hidden": "true" }, GLYPH[a.type] ?? "•"));
 }
@@ -520,8 +535,12 @@ function renderDetail() {
     if ((a.type === "sound" || a.type === "music") && a.durationMs > 0) facts.push(fact(t("Durée"), duration(a.durationMs)));
     facts.push(fact(t("Dossier"), trail(a.folder) || t("Tous les assets")));
     if (a.sha256) facts.push(fact(t("Empreinte SHA-256"), a.sha256.slice(0, 16) + "…", true));
-    if (published) facts.push(fact(t("En ligne"), t("Révision {0}, publiée le {1} par {2}", published.revision, when(published.published_at), published.by?.username ?? t("un compte supprimé"))));
-    if (change?.proposals.length) facts.push(fact(t("Propositions"), change.proposals.map((p) => t("révision {0}", p.revision)).join(", ")));
+    if (published) {
+        const text = t("Révision {0}, publiée le {1} par {2}", published.revision, when(published.published_at), published.by?.username ?? t("un compte supprimé"));
+        facts.push(fact(t("En ligne"), liveScale(a.path) > 1 ? `${text} · ${t("×{0} de l'original", liveScale(a.path))}` : text));
+    }
+    if (change?.proposals.length)
+        facts.push(fact(t("Propositions"), change.proposals.map((p) => (p.scale === 2 || p.scale === 4 ? t("révision {0} (×{1})", p.revision, p.scale) : t("révision {0}", p.revision))).join(", ")));
     if (a.locked) facts.push(fact(t("Verrouillé"), t("le jeu s'en sert comme donnée (simulation, replays ou table) : il ne peut pas être remplacé.")));
     const uses = a.uses.length
         ? h(
@@ -556,13 +575,17 @@ function renderDetail() {
     fillPreview(preview, a);
 }
 
-/** An image at a whole scale that fits the box (pixels kept sharp). */
-function sharpImage(src, w, h0, box) {
+/**
+ * An image at a whole scale that fits the box (pixels kept sharp). `w` × `h0` is the original's size; `k` (2.151) the
+ * image's resolution against it: a ×2 or ×4 is drawn at the original's size too, smoothed when made smaller.
+ */
+function sharpImage(src, w, h0, box, k = 1) {
     const img = h("img", { src, alt: "", class: "pixelated", decoding: "async" });
     if (w > 0 && h0 > 0) {
         const room = Math.max(64, box.clientWidth - 24 || 320);
         const scale = w <= room ? Math.max(1, Math.min(8, Math.floor(room / w), Math.floor(320 / h0))) : room / w;
         img.style.width = `${Math.round(w * scale)}px`;
+        if (k > 1 && scale < k) img.classList.remove("pixelated");
     }
     return img;
 }
@@ -571,7 +594,7 @@ function fillPreview(box, a) {
     const note = (text) => box.append(h("p", { class: "preview-note dim" }, text));
     switch (a.type) {
         case "image":
-            box.append(sharpImage(liveImage(a.path), a.width, a.height, box));
+            box.append(sharpImage(liveImage(a.path), a.width, a.height, box, liveScale(a.path)));
             return;
         case "animation":
             animationPreview(box, a);
@@ -642,14 +665,14 @@ async function animationPreview(box, a) {
     if (!box.isConnected) return;
     const { fw, fh, clips } = clipsOf(def, a);
     if (!img || !clips.length || fw <= 0 || fh <= 0) {
-        if (sheet) box.append(sharpImage(sheetSrc, sheet.width, sheet.height, box));
+        if (sheet) box.append(sharpImage(sheetSrc, sheet.width, sheet.height, box, liveScale(sheet.path)));
         box.append(h("p", { class: "preview-note dim" }, sheet ? t("Planche seule : les clips n'ont pas pu être lus.") : t("Planche introuvable dans le paquet.")));
         return;
     }
     const room = Math.max(64, box.clientWidth - 24 || 320);
     const scale = Math.max(1, Math.min(8, Math.floor(room / fw), Math.floor(280 / fh)));
     const canvas = h("canvas", { width: fw * scale, height: fh * scale, class: "anim", role: "img", "aria-label": t("Animation {0}", a.name) });
-    const player = playClips([{ canvas, image: img }], fw, fh, scale, clips[0]);
+    const player = playClips([{ canvas, image: img, k: liveScale(sheet.path) }], fw, fh, scale, clips[0]);
     let playing = true;
     const playButton = h("button", { type: "button", class: "ghost small", "aria-pressed": "false" }, t("Pause"));
     playButton.addEventListener("click", () => {

@@ -18,13 +18,18 @@
 //
 // Never trust the client: the administrator comes from the session only; a revision is named by its id, a file by
 // its hash, looked up in D1, and the R2 key always comes from the row (`assetoverrides/<sha256>.png`).
+//
+// 2.151 (« Haute résolution », docs/ASSET_OVERRIDES.md): a revision may be 2 or 4 times the original's size (its
+// `scale`, found by the import: the same grid in logical pixels, multiplied), within the GPU's limits
+// (pngCheck.ts allowedScales). The games before 2.151 never receive one whose scale is not 1: they keep the original of
+// that path. A game that draws them asks GET /assets/overrides?scales=1,2,4.
 
 import { actorDetails } from "./apiKeys";
 import { audit, type AuthInfo } from "./auth";
 import { byteHeaders, dispositionOf, loadCurrentPack, readRange, type LoadedPack, type PackAsset } from "./assetPack";
 import { sha256Hex } from "./crypto";
 import { ApiError, Errors, json, log, nowIso, readJsonObject, readLimited, type Ctx } from "./http";
-import { PNG_MAX_BYTES, check, checkPixels, checkPngStructure, crc32, pngHeader, type Check, type PngHeader } from "./pngCheck";
+import { PNG_MAX_BYTES, allowedScales, check, checkPixels, checkPngStructure, crc32, dimensionsCheck, isScale, pngHeader, type Check, type PngHeader, type Scale } from "./pngCheck";
 import { RULES, rateLimit } from "./ratelimit";
 import type { SiteAuth } from "./site";
 import { Validator } from "./validate";
@@ -48,6 +53,8 @@ interface RevisionRow {
     crc32: number;
     width: number;
     height: number;
+    /** 2.151: 1, 2 or 4 (the PNG is width × height, the original width / scale × height / scale). */
+    scale: number;
     base_sha256: string;
     pack_sha256: string;
     game_version: string;
@@ -162,6 +169,7 @@ function revisionJson(r: RevisionRow, trials: TrialRow[], me: string, baseSha: s
         bytes: r.bytes,
         width: r.width,
         height: r.height,
+        scale: r.scale,
         base_sha256: r.base_sha256,
         // Whether it still applies over the original of the current pack (null: the path left the pack).
         base_matches: baseSha === null ? null : r.base_sha256 === baseSha,
@@ -203,12 +211,23 @@ async function history(ctx: Ctx, path: string, me: string) {
         bytes: asset?.bytes ?? null,
         width: asset?.width ?? null,
         height: asset?.height ?? null,
+        scale: 1,
         game_version: pack?.gameVersion ?? null,
     };
     return {
         path,
         asset: asset
-            ? { name: asset.name, type: asset.type, locked: asset.locked, width: asset.width, height: asset.height, bytes: asset.bytes, sha256: baseSha }
+            ? {
+                  name: asset.name,
+                  type: asset.type,
+                  locked: asset.locked,
+                  width: asset.width,
+                  height: asset.height,
+                  bytes: asset.bytes,
+                  sha256: baseSha,
+                  // 2.151: the sizes an import may have (none for a file that may not be replaced).
+                  accepted_sizes: acceptedSizes(asset),
+              }
             : null,
         live_revision: published?.revision ?? 0,
         my_trial_revision: myTrial ? (rows.results.find((r) => r.id === myTrial.revision_id)?.revision ?? null) : null,
@@ -218,9 +237,18 @@ async function history(ctx: Ctx, path: string, me: string) {
     };
 }
 
-/** What the Journal keeps of an action on a texture (revision 0: the original). */
-function journalAsset(r: { path: string; revision: number; sha256: string | null; width: number | null; height: number | null; bytes: number | null }, previous: number) {
-    return { path: r.path, revision: r.revision, previous_revision: previous, sha256: r.sha256, width: r.width, height: r.height, bytes: r.bytes };
+/** The sizes a replacement of `asset` may have: [{scale, width, height}], ×1 first; none when it may not be replaced. */
+function acceptedSizes(asset: PackAsset): { scale: Scale; width: number; height: number }[] {
+    if (asset.locked || asset.type !== "image" || !/\.png$/i.test(asset.path) || !(asset.width > 0 && asset.height > 0)) return [];
+    return allowedScales(asset.width, asset.height).map((s) => ({ scale: s, width: asset.width * s, height: asset.height * s }));
+}
+
+/** What the Journal keeps of an action on a texture (revision 0: the original; 2.151: its scale, 1 for the original). */
+function journalAsset(
+    r: { path: string; revision: number; sha256: string | null; width: number | null; height: number | null; bytes: number | null; scale?: number },
+    previous: number,
+) {
+    return { path: r.path, revision: r.revision, previous_revision: previous, sha256: r.sha256, width: r.width, height: r.height, scale: r.scale ?? 1, bytes: r.bytes };
 }
 
 async function liveRevision(db: D1Database, path: string): Promise<number> {
@@ -280,24 +308,23 @@ export async function upload(ctx: Ctx, auth: SiteAuth): Promise<Response> {
     else checks.push(check("weight", true, "weightOk", Math.max(0.1, Math.round(bytes.length / 102.4) / 10)));
 
     let header: PngHeader | null = null;
+    let scale: Scale | null = null;
     if (bytes && bytes.length) {
         const report = checkPngStructure(bytes);
         checks.push(...report.checks);
         header = report.header;
         const want = original?.header;
         if (header && want) {
-            const same = header.width === want.width && header.height === want.height;
-            checks.push(
-                same
-                    ? check("dimensions", true, "dimensionsOk", header.width, header.height)
-                    : check("dimensions", false, "dimensionsBad", header.width, header.height, want.width, want.height),
-            );
-            // The pixels are inflated only for the original's size: never more than it calls for.
-            if (same && report.idat) checks.push(await checkPixels(header, report.idat));
+            // 2.151: ×1, or ×2 / ×4 of the original within the GPU's limits (the same grid at that scale).
+            const dims = dimensionsCheck(header, want);
+            checks.push(dims.check);
+            scale = dims.scale;
+            // The pixels are inflated only for an accepted size: never more than it calls for.
+            if (scale !== null && report.idat) checks.push(await checkPixels(header, report.idat));
         }
     }
     let sha = "";
-    if (bytes && header && original && checks.every((c) => c.ok)) {
+    if (bytes && header && original && scale !== null && checks.every((c) => c.ok)) {
         sha = await sha256Hex(bytes);
         const same = sha === original.sha256 ? 0 : await ctx.env.DB.prepare(
             "SELECT revision FROM asset_overrides WHERE path = ?1 AND sha256 = ?2 AND status <> 'rejected' ORDER BY revision LIMIT 1",
@@ -318,15 +345,15 @@ export async function upload(ctx: Ctx, auth: SiteAuth): Promise<Response> {
     if (!head || head.size !== png.length) await ctx.env.STORAGE.put(key, png, { httpMetadata: { contentType: "image/png" }, sha256: sha });
     const now = nowIso();
     const row = await ctx.env.DB.prepare(
-        `INSERT INTO asset_overrides (path, revision, status, sha256, r2_key, bytes, crc32, width, height, base_sha256, pack_sha256, game_version, checks,
+        `INSERT INTO asset_overrides (path, revision, status, sha256, r2_key, bytes, crc32, width, height, scale, base_sha256, pack_sha256, game_version, checks,
            created_at, created_by, created_by_username)
-         SELECT ?1, COALESCE(MAX(revision), 0) + 1, 'proposed', ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14 FROM asset_overrides WHERE path = ?1
+         SELECT ?1, COALESCE(MAX(revision), 0) + 1, 'proposed', ?2, ?3, ?4, ?5, ?6, ?7, ?15, ?8, ?9, ?10, ?11, ?12, ?13, ?14 FROM asset_overrides WHERE path = ?1
          RETURNING id, revision`,
     )
-        .bind(path, sha, key, png.length, crc32(png), header!.width, header!.height, original!.sha256, pack!.row.sha256, pack!.gameVersion, JSON.stringify(checks), now, auth.player.id, auth.player.username)
+        .bind(path, sha, key, png.length, crc32(png), header!.width, header!.height, original!.sha256, pack!.row.sha256, pack!.gameVersion, JSON.stringify(checks), now, auth.player.id, auth.player.username, scale)
         .first<{ id: number; revision: number }>();
     if (!row) throw new ApiError(500, "INTERNAL_ERROR", "La révision n'a pas pu être enregistrée.");
-    const revision = { id: row.id, path, revision: row.revision, status: "proposed" as const, sha256: sha, bytes: png.length, width: header!.width, height: header!.height };
+    const revision = { id: row.id, path, revision: row.revision, status: "proposed" as const, sha256: sha, bytes: png.length, width: header!.width, height: header!.height, scale: scale! };
     await audit(ctx, auth.player.id, "admin_asset_uploaded", {
         ...actorDetails(auth),
         asset: journalAsset(revision, await liveRevision(ctx.env.DB, path)),
@@ -421,15 +448,17 @@ export async function changes(ctx: Ctx, auth: SiteAuth): Promise<Response> {
                       id: e.published.id,
                       revision: e.published.revision,
                       sha256: e.published.sha256,
+                      scale: e.published.scale,
                       published_at: e.published.published_at,
                       by: person(e.published.published_by, e.published.published_name),
                       base_matches: asset ? !asset.sha256 || e.published.base_sha256 === asset.sha256 : null,
                   }
                 : null,
-            proposals: e.proposals.map((r) => ({ id: r.id, revision: r.revision, created_at: r.created_at, by: person(r.created_by, r.created_name) })),
+            proposals: e.proposals.map((r) => ({ id: r.id, revision: r.revision, scale: r.scale, created_at: r.created_at, by: person(r.created_by, r.created_name) })),
             trials: e.trials.map((t) => ({
                 id: t.revision_id,
                 revision: byId.get(t.revision_id)!.revision,
+                scale: byId.get(t.revision_id)!.scale,
                 player: { id: t.player_id, username: t.username },
                 since: t.created_at,
                 mine: t.player_id === auth.player.id,
@@ -611,6 +640,7 @@ interface LiveRow {
     bytes: number;
     width: number;
     height: number;
+    scale: number;
     base_sha256: string;
     at: string | null;
     by: string | null;
@@ -620,17 +650,38 @@ interface LiveRow {
 const triesOf = (viewer: AuthInfo | null) => (viewer && isActiveAdmin(viewer.player) ? viewer.player.id : null);
 
 /**
- * GET /assets/overrides — {generation, overrides: [{path, revision, sha256, bytes, width, height, baseSha256, trial,
- * publishedAt, by}]}: the published revisions; with the session of an administrator, their own trials too (a trial
- * replaces the published revision of its path). ETag of the answer (If-None-Match → 304).
+ * 2.151: the scales a game draws, from `?scales=1,2,4`. ×1 is always in; a value that is not 1, 2 or 4 is ignored
+ * (never an error: a newer game may know more). A game before 2.151 sends no `scales`: ×1 only, and its answer stays
+ * exactly that of 2.149/2.150 (no `scale` field, the same ETag), so that the deployment makes no game read it again.
+ * `key` names the variant in the ETag ("" without `scales`).
+ */
+export function scalesOf(raw: string | null): { scales: Set<number>; asked: boolean; key: string } {
+    const scales = new Set<number>([1]);
+    for (const part of (raw ?? "").slice(0, 64).split(",")) {
+        const v = /^\s*\d{1,2}\s*$/.test(part) ? Number(part) : NaN;
+        if (isScale(v)) scales.add(v);
+    }
+    const asked = raw !== null;
+    const sorted = [...scales].sort((a, b) => a - b);
+    return { scales, asked, key: asked ? `scales=${sorted.join(",")}\n` : "" };
+}
+
+/**
+ * GET /assets/overrides[?scales=1,2,4] — {generation, overrides: [{path, revision, sha256, bytes, width, height, scale,
+ * baseSha256, trial, publishedAt, by}]}: the published revisions; with the session of an administrator, their own
+ * trials too (a trial replaces the published revision of its path). 2.151: only the revisions whose scale the game
+ * draws (`scales`; ×1 alone without it): a game before 2.151 keeps the original of a path published at ×2 or ×4, and
+ * the published ×1 revision of a path where its administrator tries one at ×2. ETag of the answer and of the variant
+ * (If-None-Match → 304).
  */
 export async function gameOverrides(ctx: Ctx, viewer: AuthInfo | null): Promise<Response> {
     const db = ctx.env.DB;
     const admin = triesOf(viewer);
+    const variant = scalesOf(ctx.url.searchParams.get("scales"));
     const [published, trials, gen] = await Promise.all([
         db
             .prepare(
-                `SELECT r.path, r.revision, r.sha256, r.bytes, r.width, r.height, r.base_sha256, r.published_at AS at,
+                `SELECT r.path, r.revision, r.sha256, r.bytes, r.width, r.height, r.scale, r.base_sha256, r.published_at AS at,
                         COALESCE(p.username, r.published_by_username) AS by
                  FROM asset_overrides r LEFT JOIN players p ON p.id = r.published_by WHERE r.status = 'published'`,
             )
@@ -638,7 +689,7 @@ export async function gameOverrides(ctx: Ctx, viewer: AuthInfo | null): Promise<
         admin
             ? db
                   .prepare(
-                      `SELECT r.path, r.revision, r.sha256, r.bytes, r.width, r.height, r.base_sha256, t.created_at AS at, pl.username AS by
+                      `SELECT r.path, r.revision, r.sha256, r.bytes, r.width, r.height, r.scale, r.base_sha256, t.created_at AS at, pl.username AS by
                        FROM asset_override_trials t JOIN asset_overrides r ON r.id = t.revision_id JOIN players pl ON pl.id = t.player_id
                        WHERE t.player_id = ?1 AND r.status IN ('proposed', 'retired')`,
                   )
@@ -648,8 +699,9 @@ export async function gameOverrides(ctx: Ctx, viewer: AuthInfo | null): Promise<
         generation(db),
     ]);
     const byPath = new Map<string, LiveRow & { trial: boolean }>();
-    for (const r of published.results) byPath.set(r.path, { ...r, trial: false });
-    for (const r of trials.results) byPath.set(r.path, { ...r, trial: true });
+    const drawn = (r: LiveRow) => variant.scales.has(r.scale);
+    for (const r of published.results) if (drawn(r)) byPath.set(r.path, { ...r, trial: false });
+    for (const r of trials.results) if (drawn(r)) byPath.set(r.path, { ...r, trial: true });
     const overrides = [...byPath.values()]
         .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
         .map((r) => ({
@@ -659,13 +711,16 @@ export async function gameOverrides(ctx: Ctx, viewer: AuthInfo | null): Promise<
             bytes: r.bytes,
             width: r.width,
             height: r.height,
+            // Only for a game that asked `scales` (an old game's answer stays as it was).
+            ...(variant.asked ? { scale: r.scale } : {}),
             baseSha256: r.base_sha256,
             trial: r.trial,
             publishedAt: r.at,
             by: r.by,
         }));
     const data = JSON.stringify({ generation: gen, overrides });
-    const etag = `"ao-${(await sha256Hex(data)).slice(0, 40)}"`;
+    // The variant in the ETag: the two answers never share one, even when they hold the same revisions.
+    const etag = `"ao-${(await sha256Hex(variant.key + data)).slice(0, 40)}"`;
     const headers: Record<string, string> = {
         "content-type": "application/json; charset=utf-8",
         "x-content-type-options": "nosniff",

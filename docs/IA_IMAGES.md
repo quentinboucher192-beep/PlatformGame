@@ -180,11 +180,14 @@ text, letters, logos, watermark, signature, frame or border, drop shadow on the 
 
 ## 7. Vérifications avant `cosmic-assets propose`
 
-* La taille est **exactement** celle de l'original (le serveur refuse sinon) et la grille des images est la
-  même que dans `gabarit.png`.
+* La taille est **exactement** celle de `gabarit.png` : celle de l'original, ou depuis la 2.151 ×2 ou ×4
+  pour une texture haute résolution (fiche `--scale 2|4`, voir [online/SITE.md](online/SITE.md)
+  « Haute résolution ») ; le serveur refuse toute autre taille. La grille des images est la même que dans
+  `gabarit.png`.
 * Les pieds sont sur la ligne du sol du gabarit, le personnage regarde à droite.
 * Le fond est vraiment transparent (pas un damier dessiné, pas de blanc).
-* Pas de flou : un pixel du jeu = un carré net.
+* Pas de flou : un pixel du jeu = un carré net (à ×2 ou ×4, un dessin lisse et détaillé convient, sans gros
+  pixels carrés).
 * Les couleurs restent dans la palette de la planète.
 * Le même personnage est identique d'une image à l'autre de l'animation.
 
