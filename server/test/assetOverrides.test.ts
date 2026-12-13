@@ -245,7 +245,9 @@ describe("Textures › import", () => {
             ["palette without PLTE", NOVA, await makePng({ width: 32, height: 48, color: 3, seed: 11 }), "chunks", "Image à palette sans palette (PLTE)."],
             ["APNG", NOVA, await makePng({ width: 32, height: 48, seed: 11, before: [chunk("acTL", new Uint8Array(8))] }), "still"],
             ["a colour format the game cannot read", NOVA, await makePng({ width: 32, height: 48, color: 2, depth: 4, seed: 11 }), "format"],
-            ["another size", NOVA, await makePng({ width: 64, height: 96, seed: 11 }), "dimensions"],
+            // 2.151: ×2 and ×4 are accepted (assetHires.test.ts); ×3, or not the same multiple on both axes, is not.
+            ["another size", NOVA, await makePng({ width: 96, height: 144, seed: 11 }), "dimensions", "Dimensions {0} × {1} : tailles acceptées pour ce fichier : {2} × {3} (×1), {4} × {5} (×2) ou {6} × {7} (×4), la même grille à l'échelle."],
+            ["another shape", NOVA, await makePng({ width: 64, height: 48, seed: 11 }), "dimensions"],
             ["pixels missing", NOVA, await makePng({ width: 32, height: 48, raw: goodRaw.subarray(0, goodRaw.byteLength - 129) }), "pixels", "Données d'image incomplètes : {0} octets décompressés pour {1} attendus."],
             ["pixels in excess", NOVA, await makePng({ width: 32, height: 48, raw: concat(goodRaw, new Uint8Array(129)) }), "pixels", "Données d'image en trop : plus que les {0} octets attendus."],
             ["not zlib", NOVA, await makePng({ width: 32, height: 48, idat: new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]) }), "pixels", "Données d'image illisibles : la décompression a échoué."],
