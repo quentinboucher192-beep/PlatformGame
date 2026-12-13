@@ -5259,6 +5259,7 @@
     "editors/level_editor/LevelEditorFiles.cpp",
     "editors/shared/EditorExplorer.cpp",
     "server/site/avis.js",
+    "server/site/bulk.js",
     "server/site/fiche.js",
     "server/site/keys.js",
     "ui/online/CommentsPanel.cpp",
@@ -6064,6 +6065,18 @@
    ]
   },
   {
+   "fr": "archive abîmée",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
+   "fr": "archive de plus de {0}",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
    "fr": "Archive illisible : {0}",
    "where": [
     "packaging/PackageImporter.cpp"
@@ -6091,6 +6104,12 @@
    "fr": "Archive ZIP lisible",
    "where": [
     "packaging/PackageImporter.cpp"
+   ]
+  },
+  {
+   "fr": "archive ZIP64 : non prise en charge, refais-la en .zip ordinaire",
+   "where": [
+    "server/site/bulk.js"
    ]
   },
   {
@@ -6541,6 +6560,18 @@
    "where": [
     "ui/screens/AdminTas.cpp",
     "ui/widgets/AssetPreview.cpp"
+   ]
+  },
+  {
+   "fr": "Arrêter après la publication en cours",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
+   "fr": "Arrêter après les envois en cours",
+   "where": [
+    "server/site/bulk.js"
    ]
   },
   {
@@ -8527,9 +8558,21 @@
    ]
   },
   {
+   "fr": "Aucun asset de ce nom dans ce dossier.",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
    "fr": "Aucun asset inutilisé ici.",
    "where": [
     "ui/screens/AdminAssets.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun asset n'a encore deux versions : la fiche d'une image permet d'en importer une nouvelle version.",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -9343,6 +9386,12 @@
    "fr": "Aucun passage ne se détache encore (il en faut au moins 5 passages pour en juger).",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun PNG dans ce qui a été déposé.",
+   "where": [
+    "server/site/bulk.js"
    ]
   },
   {
@@ -10390,12 +10439,6 @@
    "where": [
     "ui/screens/ClanScene.cpp",
     "ui/screens/PlayerProfileScene.cpp"
-   ]
-  },
-  {
-   "fr": "Aucune texture remplacée ni proposée : la fiche d'une image permet d'en importer une nouvelle version.",
-   "where": [
-    "server/site/assets.js"
    ]
   },
   {
@@ -16146,6 +16189,12 @@
    ]
   },
   {
+   "fr": "ce navigateur ne sait pas décompresser un .zip : dépose les PNG eux-mêmes",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
    "fr": "Ce niveau ({0})",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
@@ -18421,6 +18470,12 @@
    ]
   },
   {
+   "fr": "Chaque PNG devient une nouvelle révision (une proposition) de l'asset du même nom : rien n'est publié. Le serveur vérifie chaque fichier à l'envoi.",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
    "fr": "Chaque point faible brisé lui retire {0} % de sa vie, et compte pour qui le brise.",
    "where": [
     "ui/widgets/GigabossStatsView.cpp"
@@ -19212,6 +19267,12 @@
    "fr": "Chiffres validés par le serveur (la majorité de chaque groupe), les groupes de votre clan.",
    "where": [
     "ui/screens/RaidContribScene.cpp"
+   ]
+  },
+  {
+   "fr": "chiffré par un mot de passe",
+   "where": [
+    "server/site/bulk.js"
    ]
   },
   {
@@ -22166,6 +22227,12 @@
    "fr": "Compléter avec Nova",
    "where": [
     "ui/studio/StudioFrise.cpp"
+   ]
+  },
+  {
+   "fr": "compression non prise en charge",
+   "where": [
+    "server/site/bulk.js"
    ]
   },
   {
@@ -26362,6 +26429,12 @@
    "fr": "Ctrl+C",
    "where": [
     "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+clic (ou Ctrl+Entrée) sur des vignettes pour les sélectionner.",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -33724,6 +33797,12 @@
    ]
   },
   {
+   "fr": "Elles attendent une décision : « Modifiés » les montre, avec « Publier la sélection » et « Tout publier ».",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
    "fr": "Elles ne dépendent pas du nombre d'étoiles : il faut le succès lui-même.",
    "where": [
     "ui/screens/CollectionScene.cpp"
@@ -34052,6 +34131,7 @@
   {
    "fr": "En attente",
    "where": [
+    "server/site/bulk.js",
     "server/site/fiche.js",
     "ui/screens/AdminModeration.cpp",
     "ui/screens/AssetUpdateScene.cpp",
@@ -34497,6 +34577,12 @@
    "where": [
     "ui/screens/ReplayGapView.cpp",
     "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
+   "fr": "En double : {0} remplace déjà cet asset.",
+   "where": [
+    "server/site/bulk.js"
    ]
   },
   {
@@ -36660,6 +36746,12 @@
    ]
   },
   {
+   "fr": "Envoi : {0} / {1}",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
    "fr": "Envoi au serveur : la définition et {0}, publiées ensemble…",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp"
@@ -36769,6 +36861,7 @@
     "editors/level_editor/LevelEditorCampaign.cpp",
     "editors/level_editor/LevelEditorChat.cpp",
     "server/site/avis.js",
+    "server/site/bulk.js",
     "server/site/fiche.js",
     "ui/online/CommentsPanel.cpp",
     "ui/screens/AdminCalendar.cpp",
@@ -37533,6 +37626,12 @@
    "fr": "et {0} autre clan",
    "where": [
     "ui/screens/BossStoryScene.cpp"
+   ]
+  },
+  {
+   "fr": "et {0} autres",
+   "where": [
+    "server/site/bulk.js"
    ]
   },
   {
@@ -38538,6 +38637,7 @@
     "editors/level_editor/LevelEditorPowerKeys.cpp",
     "game/levels/EventSystem.cpp",
     "server/site/avis.js",
+    "server/site/bulk.js",
     "ui/online/ContribTable.cpp",
     "ui/online/RaidMenu.cpp",
     "ui/online/RaidTestGuests.cpp",
@@ -39394,6 +39494,7 @@
   {
    "fr": "Fichier trop lourd : plus de 16 Mo.",
    "where": [
+    "server/site/bulk.js",
     "server/site/fiche.js",
     "server/src/pngCheck.ts"
    ]
@@ -39454,6 +39555,12 @@
    ]
   },
   {
+   "fr": "Fichier verrouillé : il ne peut pas être remplacé.",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
    "fr": "Fichier verrouillé : la fiche sert de référence, le fichier ne peut pas être remplacé.",
    "where": [
     "server/site/avis.js"
@@ -39482,6 +39589,7 @@
   {
    "fr": "Fichier vide.",
    "where": [
+    "server/site/bulk.js",
     "server/site/fiche.js",
     "server/src/pngCheck.ts",
     "ui/widgets/AssetPreview.cpp"
@@ -46428,6 +46536,12 @@
    ]
   },
   {
+   "fr": "illisible dans l'archive",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
    "fr": "Ils reprennent leurs rôles et leur tactique.",
    "where": [
     "ui/online/RaidBotsUi.cpp"
@@ -46890,6 +47004,12 @@
    ]
   },
   {
+   "fr": "Import : lecture des fichiers…",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
    "fr": "Import : {0}",
    "where": [
     "ui/screens/AdminBackups.cpp"
@@ -46911,6 +47031,12 @@
    "fr": "import d'une sauvegarde échoué",
    "where": [
     "server/site/journal.js"
+   ]
+  },
+  {
+   "fr": "Import dans « {0} »",
+   "where": [
+    "server/site/bulk.js"
    ]
   },
   {
@@ -46936,6 +47062,12 @@
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/ContentManagerScene.cpp"
+   ]
+  },
+  {
+   "fr": "Importer des PNG ou un .zip…",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -46982,6 +47114,18 @@
    ]
   },
   {
+   "fr": "Importer {0} fichier dans « {1} »",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
+   "fr": "Importer {0} fichiers dans « {1} »",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
    "fr": "Importer {0} image dans {1}",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -46991,6 +47135,18 @@
    "fr": "Importer {0} images dans {1}",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "Importer {0} révision",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
+   "fr": "Importer {0} révisions",
+   "where": [
+    "server/site/bulk.js"
    ]
   },
   {
@@ -51136,6 +51292,18 @@
    "where": [
     "server/site/api.js",
     "server/src/assetOverrides.ts"
+   ]
+  },
+  {
+   "fr": "L'original et 1 révision refusée ou retirée",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
+   "fr": "L'original et {0} révisions refusées ou retirées",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -59766,6 +59934,7 @@
     "game/online/LevelFingerprint.cpp",
     "main.cpp",
     "packaging/ZipArchive.cpp",
+    "server/site/bulk.js",
     "ui/screens/AdminTasBest.cpp",
     "ui/screens/ReplayScene.cpp"
    ]
@@ -59880,6 +60049,12 @@
    "fr": "Lenteur",
    "where": [
     "engine/core/Reports.cpp"
+   ]
+  },
+  {
+   "fr": "Les .zip sont ouverts ici, dans ce navigateur.",
+   "where": [
+    "server/site/bulk.js"
    ]
   },
   {
@@ -60070,6 +60245,12 @@
    "fr": "Les assets du jeu, dans ton navigateur.",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Les assets qui ont au moins deux versions (l'original et une révision en ligne, proposée, essayée, refusée ou retirée), rangés dans leurs dossiers, les plus récents d'abord. Leur fiche montre l'avant / après et les décisions.",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -61947,7 +62128,7 @@
    ]
   },
   {
-   "fr": "Les textures (images PNG) se remplacent depuis leur fiche ; les autres fichiers sont en lecture seule.",
+   "fr": "Les textures (images PNG) se remplacent depuis leur fiche, ou plusieurs à la fois : glisse des PNG, un dossier ou un .zip sur un dossier. Les autres fichiers sont en lecture seule.",
    "where": [
     "server/site/assets.js"
    ]
@@ -61960,12 +62141,6 @@
   },
   {
    "fr": "Les textures marquées « Modifié » montrent leur version publiée, celle que voient les joueurs (le ZIP la contient aussi).",
-   "where": [
-    "server/site/assets.js"
-   ]
-  },
-  {
-   "fr": "Les textures remplacées en ligne, essayées ou proposées, les plus récentes d'abord. Leur fiche montre l'avant / après et les décisions.",
    "where": [
     "server/site/assets.js"
    ]
@@ -66318,7 +66493,7 @@
    ]
   },
   {
-   "fr": "Modifiés et propositions",
+   "fr": "Modifiés",
    "where": [
     "server/site/assets.js"
    ]
@@ -69792,7 +69967,8 @@
   {
    "fr": "Non envoyé.",
    "where": [
-    "game/online/DailyChallenges.cpp"
+    "game/online/DailyChallenges.cpp",
+    "server/site/bulk.js"
    ]
   },
   {
@@ -72568,6 +72744,12 @@
    ]
   },
   {
+   "fr": "Ou glisse des PNG, un dossier ou un .zip sur la grille : chaque PNG remplace l'asset du même nom.",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "Ou glisse un PNG sur l'aperçu pour le remplacer.",
    "where": [
     "server/site/assets.js"
@@ -74526,6 +74708,12 @@
    ]
   },
   {
+   "fr": "Pas dans ce dossier : {0}. Dépose-le dans son dossier ou dans « Tous les assets ».",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
    "fr": "Pas de boss (facultatif)",
    "where": [
     "editors/level_editor/LevelEditorTools.cpp"
@@ -75206,6 +75394,12 @@
    ]
   },
   {
+   "fr": "pas un PNG",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
    "fr": "Pas un PNG transparent : ignorée",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -75215,6 +75409,12 @@
    "fr": "pas un replay exact (entrées absentes)",
    "where": [
     "server/src/tas.ts"
+   ]
+  },
+  {
+   "fr": "pas une archive .zip lisible",
+   "where": [
+    "server/site/bulk.js"
    ]
   },
   {
@@ -78597,6 +78797,12 @@
    ]
   },
   {
+   "fr": "plus de 16 Mo",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
    "fr": "plus de 2 réanimations",
    "where": [
     "server/src/coopRace.ts"
@@ -78697,6 +78903,12 @@
    "fr": "Plus de vies",
    "where": [
     "game/gameplay/GameWorld.cpp"
+   ]
+  },
+  {
+   "fr": "Plus de {0} PNG : seuls les {0} premiers sont pris.",
+   "where": [
+    "server/site/bulk.js"
    ]
   },
   {
@@ -78849,6 +79061,12 @@
    "fr": "Plus vite que moi",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Plusieurs assets portent ce nom ({0}) : dépose-le depuis son dossier.",
+   "where": [
+    "server/site/bulk.js"
    ]
   },
   {
@@ -81935,6 +82153,7 @@
   {
    "fr": "Prêt",
    "where": [
+    "server/site/bulk.js",
     "ui/screens/CoopLobbyScene.cpp"
    ]
   },
@@ -82126,6 +82345,12 @@
    ]
   },
   {
+   "fr": "Publication : {0} / {1}",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
    "fr": "publication d'une révision de l'entité « {0} » refusée : {1}",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -82135,6 +82360,12 @@
    "fr": "publication d'une révision de « {0} »",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Publication de plusieurs textures",
+   "where": [
+    "server/site/bulk.js"
    ]
   },
   {
@@ -82246,8 +82477,15 @@
    ]
   },
   {
+   "fr": "Publier la sélection ({0})",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "Publier pour tous les joueurs",
    "where": [
+    "server/site/bulk.js",
     "server/site/fiche.js",
     "server/site/keys.js"
    ]
@@ -82292,6 +82530,18 @@
    "fr": "Publier une révision de la campagne",
    "where": [
     "editors/level_editor/LevelEditorCampaign.cpp"
+   ]
+  },
+  {
+   "fr": "Publier {0} texture ?",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
+   "fr": "Publier {0} textures ?",
+   "where": [
+    "server/site/bulk.js"
    ]
   },
   {
@@ -86185,6 +86435,12 @@
    "fr": "Refusé par le serveur ({0}).",
    "where": [
     "server/site/api.js"
+   ]
+  },
+  {
+   "fr": "Refusé par le serveur : {0}",
+   "where": [
+    "server/site/bulk.js"
    ]
   },
   {
@@ -91950,14 +92206,27 @@
    ]
   },
   {
+   "fr": "Révision {0} en ligne pour tous les joueurs.",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
    "fr": "Révision {0} envoyée.",
    "where": [
     "ui/screens/ProjectsScene.cpp"
    ]
   },
   {
+   "fr": "Révision {0} importée (×{1}) : elle attend une décision.",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
    "fr": "Révision {0} importée : elle attend une décision.",
    "where": [
+    "server/site/bulk.js",
     "server/site/fiche.js"
    ]
   },
@@ -99773,6 +100042,12 @@
    ]
   },
   {
+   "fr": "Sélectionné :",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "Sénégal",
    "where": [
     "data/online/countries.json",
@@ -103972,6 +104247,12 @@
    ]
   },
   {
+   "fr": "Tous les joueurs verront la dernière proposition de chaque texture ; la révision en ligne aujourd'hui, s'il y en a une, est retirée et reste dans l'historique. Chaque publication va au Journal.",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
    "fr": "Tous les membres non inscrits ont déjà une invitation non lue.",
    "where": [
     "ui/screens/RaidEventScene.cpp"
@@ -104259,6 +104540,12 @@
    "fr": "Tout marquer lu",
    "where": [
     "ui/screens/ClanRaids.cpp"
+   ]
+  },
+  {
+   "fr": "Tout publier ({0})",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -106951,6 +107238,12 @@
    "where": [
     "server/src/accountMigration.ts",
     "server/src/backups.ts"
+   ]
+  },
+  {
+   "fr": "Un import ou une publication est déjà en cours : attends sa fin.",
+   "where": [
+    "server/site/bulk.js"
    ]
   },
   {
@@ -111298,6 +111591,12 @@
    ]
   },
   {
+   "fr": "Vider la sélection",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "vidéos histoires didacticiel bande-annonce",
    "where": [
     "ui/screens/AdminNav.cpp"
@@ -111932,6 +112231,12 @@
    "fr": "voir dans la Collection",
    "where": [
     "ui/screens/ChallengeRewardsUi.cpp"
+   ]
+  },
+  {
+   "fr": "Voir dans « Modifiés »",
+   "where": [
+    "server/site/bulk.js"
    ]
   },
   {
@@ -115114,6 +115419,12 @@
    ]
   },
   {
+   "fr": "{0} (révision {1})",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
    "fr": "{0} (vous)",
    "where": [
     "editors/level_editor/LevelEditorLive.cpp",
@@ -116341,10 +116652,22 @@
    ]
   },
   {
+   "fr": "{0} asset choisi n'a pas de proposition en attente : il ne change pas.",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
    "fr": "{0} assets",
    "where": [
     "server/site/assets.js",
     "ui/screens/AdminAssets.cpp"
+   ]
+  },
+  {
+   "fr": "{0} assets choisis n'ont pas de proposition en attente : ils ne changent pas.",
+   "where": [
+    "server/site/bulk.js"
    ]
   },
   {
@@ -117736,6 +118059,30 @@
    ]
   },
   {
+   "fr": "{0} fichier ignoré (pas un PNG)",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
+   "fr": "{0} fichier non importé",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
+   "fr": "{0} fichier reconnu",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
+   "fr": "{0} fichier refusé.",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
    "fr": "{0} fichier(s) manquant(s)",
    "where": [
     "packaging/PackageExporter.cpp"
@@ -117745,6 +118092,30 @@
    "fr": "{0} fichiers de replays remplacés restent sur le serveur.",
    "where": [
     "ui/screens/OnlineMigration.cpp"
+   ]
+  },
+  {
+   "fr": "{0} fichiers ignorés (pas des PNG)",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
+   "fr": "{0} fichiers non importés",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
+   "fr": "{0} fichiers reconnus",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
+   "fr": "{0} fichiers refusés.",
+   "where": [
+    "server/site/bulk.js"
    ]
   },
   {
@@ -119399,9 +119770,21 @@
    ]
   },
   {
+   "fr": "{0} refusée par le serveur.",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
    "fr": "{0} refusée.",
    "where": [
     "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "{0} refusées par le serveur.",
+   "where": [
+    "server/site/bulk.js"
    ]
   },
   {
@@ -119652,9 +120035,21 @@
    ]
   },
   {
+   "fr": "{0} révision importée.",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
    "fr": "{0} révisions de niveaux",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp"
+   ]
+  },
+  {
+   "fr": "{0} révisions importées.",
+   "where": [
+    "server/site/bulk.js"
    ]
   },
   {
@@ -119974,14 +120369,16 @@
   {
    "fr": "{0} sélectionné",
    "where": [
-    "editors/level_editor/LevelEditorMenus.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp",
+    "server/site/assets.js"
    ]
   },
   {
    "fr": "{0} sélectionnés",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp",
-    "editors/level_editor/LevelEditorMenus.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp",
+    "server/site/assets.js"
    ]
   },
   {
@@ -120089,6 +120486,12 @@
    ]
   },
   {
+   "fr": "{0} texture publiée pour tous les joueurs.",
+   "where": [
+    "server/site/bulk.js"
+   ]
+  },
+  {
    "fr": "{0} textures mises à jour",
    "where": [
     "ui/screens/AssetUpdateScene.cpp"
@@ -120098,6 +120501,12 @@
    "fr": "{0} textures modifiées ne sont plus dans le paquet actuel (le jeu ne les applique pas) :",
    "where": [
     "server/site/assets.js"
+   ]
+  },
+  {
+   "fr": "{0} textures publiées pour tous les joueurs.",
+   "where": [
+    "server/site/bulk.js"
    ]
   },
   {
@@ -120198,6 +120607,12 @@
    "fr": "{0} variations",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "{0} versions",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {

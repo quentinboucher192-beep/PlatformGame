@@ -4229,7 +4229,7 @@ paths:
       tags: [Management site]
       operationId: siteAssetChanges
       summary: « Modifiés et propositions »
-      description: '`{generation, changes: [{path, in_pack, locked, published: {id, revision, sha256, scale, published_at, by, base_matches} | null, proposals: [{id, revision, scale, created_at, by}], trials: [{id, revision, scale, player, since, mine}], updated_at}]}` (2.151: `scale` 1, 2 or 4): every path with a published revision, a proposal waiting or a trial of an active administrator, most recent first. 2.150: with `since` (an ISO 8601 instant), `{generation, since, changes}` holds only the proposals imported at or after it, and only the paths that have one (a scheduled task reads what is new since its last run).'
+      description: '`{generation, changes: [{path, in_pack, locked, published: {id, revision, sha256, scale, published_at, by, base_matches} | null, proposals: [{id, revision, scale, created_at, by}], trials: [{id, revision, scale, player, since, mine}], revisions, updated_at}]}` (2.151: `scale` 1, 2 or 4; `revisions`: the number of revisions besides the original): every path with at least one revision, whatever its state (« Modifiés » on the site: two versions or more), most recent first. 2.150: with `since` (an ISO 8601 instant), `{generation, since, changes}` holds only the proposals imported at or after it, and only the paths that have one (a scheduled task reads what is new since its last run).'
       security: [{siteCookie: []}, {siteApiKey: []}]
       parameters:
       - {name: since, in: query, schema: {type: string, format: date-time, maxLength: 40}}

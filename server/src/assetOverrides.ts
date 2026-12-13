@@ -396,8 +396,9 @@ async function servePng(ctx: Ctx, r: { sha256: string; r2_key: string; bytes: nu
 }
 
 /**
- * GET /site/assets/changes — « Modifiés et propositions »: every path with a published revision, a trial or a
- * proposal waiting, most recent first.
+ * GET /site/assets/changes — « Modifiés »: every path with at least one revision besides the original (whatever its
+ * state: published, proposed, tried, rejected or retired), with its published revision, its proposals waiting and its
+ * trials, most recent first.
  */
 export async function changes(ctx: Ctx, auth: SiteAuth): Promise<Response> {
     // 2.150: `since` (an ISO instant): only the proposals imported at or after it, and only the paths that have one
@@ -411,19 +412,29 @@ export async function changes(ctx: Ctx, auth: SiteAuth): Promise<Response> {
         since = new Date(t).toISOString();
     }
     const db = ctx.env.DB;
-    const [rows, trials, pack, gen] = await Promise.all([
+    const [rows, trials, pack, gen, counts] = await Promise.all([
         db.prepare(`${REVISION_SQL} WHERE r.status IN ('published', 'proposed') OR r.id IN (SELECT revision_id FROM asset_override_trials)`).all<RevisionRow>(),
         db.prepare(TRIAL_SQL).all<TrialRow>(),
         loadCurrentPack(ctx.env),
         generation(db),
+        // Every path with at least one revision (« Modifiés »: two versions or more, the original counted), whatever
+        // their state: a texture whose revisions were all rejected or retired is listed too.
+        db
+            .prepare("SELECT path, COUNT(*) AS n, MAX(MAX(created_at), MAX(COALESCE(decided_at, '')), MAX(COALESCE(published_at, ''))) AS last FROM asset_overrides GROUP BY path")
+            .all<{ path: string; n: number; last: string }>(),
     ]);
     const byId = new Map(rows.results.map((r) => [r.id, r]));
-    const paths = new Map<string, { published: RevisionRow | null; proposals: RevisionRow[]; trials: TrialRow[]; updated: string }>();
+    const paths = new Map<string, { published: RevisionRow | null; proposals: RevisionRow[]; trials: TrialRow[]; updated: string; revisions: number }>();
     const entry = (path: string) => {
         let e = paths.get(path);
-        if (!e) paths.set(path, (e = { published: null, proposals: [], trials: [], updated: "" }));
+        if (!e) paths.set(path, (e = { published: null, proposals: [], trials: [], updated: "", revisions: 0 }));
         return e;
     };
+    for (const c of counts.results) {
+        const e = entry(c.path);
+        e.revisions = c.n;
+        if (c.last > e.updated) e.updated = c.last;
+    }
     for (const r of rows.results) {
         if (r.status === "published") entry(r.path).published = r;
         else if (r.status === "proposed") entry(r.path).proposals.push(r);
@@ -463,6 +474,8 @@ export async function changes(ctx: Ctx, auth: SiteAuth): Promise<Response> {
                 since: t.created_at,
                 mine: t.player_id === auth.player.id,
             })),
+            // 2.151: the number of revisions besides the original (1 or more: « N versions » = revisions + 1).
+            revisions: e.revisions,
             updated_at: e.updated,
         };
     });
