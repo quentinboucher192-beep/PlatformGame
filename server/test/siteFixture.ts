@@ -12,7 +12,7 @@ import { concat, makePng } from "./png";
 export const V = "/api/v1";
 export const ORIGIN = "http://cosmic.test";
 export const SITE = { origin: ORIGIN, "x-cosmic-site": "1" };
-/** A sheet of 4 × 3 frames of 16 × 16 (animations/nova.json cuts it), the pivot (8, 15). */
+/** A sheet of 4 × 3 frames of 16 × 16 (animations/nova.json cuts it), the pivot (8, 12). */
 export const NOVA = "sprites/player/nova.png";
 export const NOVA_ANIM = "animations/nova.json";
 export const ICON = "sprites/ui/icon.png";
@@ -81,7 +81,7 @@ export const NOVA_ANIM_JSON = {
     texture: NOVA,
     frameWidth: 16,
     frameHeight: 16,
-    pivot: [8, 15],
+    pivot: [8, 12],
     clips: {
         idle: { row: 0, count: 2, fps: 6, loop: true },
         walk: { row: 1, start: 1, count: 3, fps: 12, loop: true },
