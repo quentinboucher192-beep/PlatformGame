@@ -472,6 +472,9 @@ TEST_CASE("memory budget: the report names every holder of memory (images, targe
     cfg.vsync = false;
     CHECK(app.init(cfg));
     const fs::path dir = fs::temp_directory_path() / ("cosmic_report_holders_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    // 2.146.1: the heap is measured only while « Surveillance des performances » is on (off by default).
+    const bool wasMonitoring = diag::monitoring();
+    diag::setMonitoring(true);
     {
         GameServices g(app);
         g.loadAll();
@@ -500,6 +503,7 @@ TEST_CASE("memory budget: the report names every holder of memory (images, targe
     app.runFrames(1);
     CHECK(!diag::contextJson().contains("online_cache_mb"));
     diag::resetState();
+    diag::setMonitoring(wasMonitoring);
     app.shutdown();
     std::error_code ec;
     fs::remove_all(dir, ec);
