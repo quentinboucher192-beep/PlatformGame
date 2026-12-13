@@ -23,8 +23,53 @@ export interface Check {
     args: (string | number)[];
 }
 
-/** At most this many bytes of PNG. */
+/** At most this many bytes of PNG (×1, ×2 and ×4 alike: 16 MiB was already the limit of 2.149). */
 export const PNG_MAX_BYTES = 16 * 1024 * 1024;
+
+// ------------------------------------------------------------------ 2.151: high resolution (×2, ×4)
+
+/** The resolutions a replacement may have over its original: exactly width·s × height·s, the same s on both axes. */
+export const SCALES = [1, 2, 4] as const;
+export type Scale = (typeof SCALES)[number];
+/** The GPU's and memory's limits of a ×2 or ×4 texture: each side, and its pixels (64 MiB once decoded in RGBA). */
+export const SCALE_MAX_SIDE = 8192;
+export const SCALE_MAX_PIXELS = 16_777_216;
+
+/**
+ * The scales an original of `w × h` accepts, ascending: ×1 always (the game already ships that size), ×2 and ×4 only
+ * when both sides stay ≤ SCALE_MAX_SIDE and the pixels ≤ SCALE_MAX_PIXELS. A larger scale needs every smaller one.
+ */
+export function allowedScales(w: number, h: number): Scale[] {
+    return SCALES.filter((s) => s === 1 || (w * s <= SCALE_MAX_SIDE && h * s <= SCALE_MAX_SIDE && w * s * (h * s) <= SCALE_MAX_PIXELS));
+}
+
+/** Whether `v` is one of SCALES. */
+export const isScale = (v: unknown): v is Scale => typeof v === "number" && (SCALES as readonly number[]).includes(v);
+
+/** The whole multiple of the original's size an image of `w × h` is (the same on both axes), or null. */
+export function multipleOf(w: number, h: number, ow: number, oh: number): number | null {
+    if (ow <= 0 || oh <= 0 || w % ow !== 0 || h % oh !== 0) return null;
+    const k = w / ow;
+    return k >= 1 && h / oh === k ? k : null;
+}
+
+/**
+ * The size check of an imported PNG against its original: ×1 (« Mêmes dimensions… »), ×2 or ×4 within the limits
+ * (« Résolution ×s… »); else refused, naming the sizes this file accepts. `scale`: the image's, when accepted.
+ */
+export function dimensionsCheck(header: { width: number; height: number }, original: { width: number; height: number }): { check: Check; scale: Scale | null } {
+    const { width: w, height: h } = header;
+    const { width: ow, height: oh } = original;
+    const allowed = allowedScales(ow, oh);
+    const k = multipleOf(w, h, ow, oh);
+    if (k === 1) return { check: check("dimensions", true, "dimensionsOk", w, h), scale: 1 };
+    if (k !== null && isScale(k) && allowed.includes(k)) return { check: check("dimensions", true, "dimensionsScaled", k), scale: k };
+    if (k !== null && isScale(k))
+        return { check: check("dimensions", false, "scaleTooBig", k, w, h, SCALE_MAX_SIDE, SCALE_MAX_PIXELS, allowed[allowed.length - 1]!), scale: null };
+    const sizes = allowed.flatMap((s) => [ow * s, oh * s]);
+    if (allowed.length === 1) return { check: check("dimensions", false, "dimensionsBad", w, h, ow, oh, SCALE_MAX_SIDE, SCALE_MAX_PIXELS), scale: null };
+    return { check: check("dimensions", false, allowed.length === 2 ? "dimensionsBad2" : "dimensionsBad4", w, h, ...sizes), scale: null };
+}
 
 const SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
@@ -72,7 +117,12 @@ export const CHECK_TEXTS = {
     formatBad: "Format de couleur que le jeu ne lit pas (type {0}, {1} bits).",
     depth16: "16 bits par canal : le jeu les affiche en 8 bits.",
     dimensionsOk: "Mêmes dimensions que l'original : {0} × {1} pixels",
-    dimensionsBad: "Dimensions {0} × {1} : l'original mesure {2} × {3} pixels. Une texture remplacée garde exactement sa taille (la grille d'une planche ne change pas).",
+    // 2.151: ×2 and ×4 of the original accepted (allowedScales); a size refused names those this file accepts.
+    dimensionsScaled: "Résolution ×{0} de l'original (acceptées : ×1, ×2 ou ×4)",
+    dimensionsBad: "Dimensions {0} × {1} : ce fichier n'accepte que la taille de l'original, {2} × {3} pixels (×2 dépasserait {4} pixels de côté ou {5} pixels en tout).",
+    dimensionsBad2: "Dimensions {0} × {1} : tailles acceptées pour ce fichier : {2} × {3} (×1) ou {4} × {5} (×2), la même grille à l'échelle.",
+    dimensionsBad4: "Dimensions {0} × {1} : tailles acceptées pour ce fichier : {2} × {3} (×1), {4} × {5} (×2) ou {6} × {7} (×4), la même grille à l'échelle.",
+    scaleTooBig: "Résolution ×{0} refusée : {1} × {2} pixels dépasse les limites du jeu ({3} pixels de côté, {4} pixels en tout) ; ce fichier accepte ×{5} au plus.",
     pixelsOk: "Décompression complète : {0} octets de pixels, exactement la taille attendue",
     pixelsUnreadable: "Données d'image illisibles : la décompression a échoué.",
     pixelsShort: "Données d'image incomplètes : {0} octets décompressés pour {1} attendus.",
@@ -98,7 +148,8 @@ export function check(id: string, ok: boolean, key: CheckText, ...args: (string 
     return { id, ok, text, template, args };
 }
 
-function frNumber(n: number): string {
+/** A number written the French way: « 16 777 216 », « 0,5 ». */
+export function frNumber(n: number): string {
     if (!Number.isInteger(n)) return String(n).replace(".", ",");
     return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f");
 }
