@@ -122228,7 +122228,7 @@
    ]
   },
   {
-   "fr": "{0} × {1} pixels · {2} cases de {3} × {4} à dessiner.",
+   "fr": "{0} × {1} pixels · {2} {2|case|cases} de {3} × {4} à dessiner.",
    "where": [
     "server/site/atelier.js"
    ]

@@ -21661,7 +21661,6 @@
     "viewBox différent de « 0 0 {0} {1} »": "viewBox other than \"0 0 {0} {1}\"",
     "{0} $": "${0}",
     "{0} × {1} pixels · grille des animations : cases de {2} × {3}, {4} à dessiner.": "{0} × {1} pixels · grid of the animations: frames of {2} × {3}, {4} to draw.",
-    "{0} × {1} pixels · {2} cases de {3} × {4} à dessiner.": "{0} × {1} pixels · {2} frames of {3} × {4} to draw.",
     "À dessiner": "To draw",
     "×1 (taille d'origine)": "×1 (original size)",
     "×{0} ({1} × {2})": "×{0} ({1} × {2})",
@@ -21687,6 +21686,7 @@
     "message {0} : image PNG en base64 attendue (2 Mo au plus)": "message {0}: base64 PNG image expected (2 MB at most)",
     "message {0} : texte invalide": "message {0}: invalid text",
     "message {0} invalide": "message {0} invalid",
-    "{0} images au plus": "{0} images at most"
+    "{0} images au plus": "{0} images at most",
+    "{0} × {1} pixels · {2} {2|case|cases} de {3} × {4} à dessiner.": "{0} × {1} pixels · {2} {2|frame|frames} of {3} × {4} to draw."
   }
 }

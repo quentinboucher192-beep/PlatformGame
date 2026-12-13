@@ -675,7 +675,7 @@ function showItem() {
             { class: "dim small" },
             plan.grid
                 ? t("{0} × {1} pixels · grille des animations : cases de {2} × {3}, {4} à dessiner.", plan.width, plan.height, it.fw, it.fh, it.cells.filter((c) => c.state !== "empty").length)
-                : t("{0} × {1} pixels · {2} cases de {3} × {4} à dessiner.", plan.width, plan.height, it.cells.filter((c) => c.state !== "empty").length, it.fw, it.fh),
+                : t("{0} × {1} pixels · {2} {2|case|cases} de {3} × {4} à dessiner.", plan.width, plan.height, it.cells.filter((c) => c.state !== "empty").length, it.fw, it.fh),
         ),
         h("div", { class: "setting-row" }, h("span", { class: "setting-label" }, t("Taille du dessin")), h("div", { class: "chips", role: "group", "aria-label": t("Taille du dessin") }, plan.scales.map(chip))),
         h("div", { class: "setting-row" }, h("label", { class: "setting-label", for: "atelier-effort" }, t("Soin de Claude")), effort),
