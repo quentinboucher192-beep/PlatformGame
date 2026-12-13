@@ -178,7 +178,7 @@ curl -s -H "$H" -H "Content-Type: application/json" \
 #    -> 201 {ok, data: {comment: {id, …}}}
 ```
 
-`since` absent : toute la liste « Modifiés et propositions ». Un avis ne publie ni ne refuse rien ; publier
+`since` absent : toute la liste « Modifiés » (2.151 : chaque chemin qui a au moins une révision, avec `revisions`, leur nombre, même toutes refusées ou retirées). Un avis ne publie ni ne refuse rien ; publier
 demande une clé `publish` (et une décision humaine).
 
 ## Sécurité

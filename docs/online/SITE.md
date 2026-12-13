@@ -15,7 +15,7 @@ et [API_KEYS.md](API_KEYS.md).
 
 | Section | Contenu |
 |---|---|
-| **Assets** | Arbre des dossiers (« Favoris » en premier, puis « Tous les assets » et « Modifiés et propositions »), recherche (nom, chemin, dossier, type, « utilisé par »), filtres par type, vignettes chargées à la demande avec une étoile (favori), fiche de l'asset : aperçu sur damier (images en pixels nets, animations jouées clip par clip, lecteur audio, police, texte), faits (type, taille, dimensions, images, durée, dossier, empreinte SHA-256), « Utilisé par », « Télécharger », « Télécharger le dossier (.zip) » ; pour une image, « Ouvrir la fiche » (avant / après, import, décisions, historique) et, pour un PNG remplaçable, « Remplacer par un PNG… » (ou un PNG glissé sur l'aperçu) : la fiche s'ouvre et y importe le fichier, comme une proposition |
+| **Assets** | Arbre des dossiers (« Favoris » en premier, puis « Tous les assets » et « Modifiés », dépliable en dossiers), recherche (nom, chemin, dossier, type, « utilisé par »), filtres par type, vignettes chargées à la demande avec une étoile (favori), fiche de l'asset : aperçu sur damier (images en pixels nets, animations jouées clip par clip, lecteur audio, police, texte), faits (type, taille, dimensions, images, durée, dossier, empreinte SHA-256), « Utilisé par », « Télécharger », « Télécharger le dossier (.zip) » ; pour une image, « Ouvrir la fiche » (avant / après, import, décisions, historique) et, pour un PNG remplaçable, « Remplacer par un PNG… » (ou un PNG glissé sur l'aperçu) : la fiche s'ouvre et y importe le fichier, comme une proposition ; des PNG, un dossier ou un .zip glissés sur un dossier deviennent des révisions des assets du même nom ; dans « Modifiés », Ctrl+clic, « Publier la sélection » et « Tout publier » |
 | **Clés API et outil** | (2.150) Créer une clé (nom, droits, expiration), la clé montrée une fois avec « Copier », « Tes clés » et « Révoquer », « Outil en ligne de commande » avec « Télécharger cosmic-assets.exe (Windows) » et ses commandes |
 | **Journal** | Le Journal des admins (les mêmes lignes que ADMINISTRATION › Journal), filtre par type d'action, pages |
 | **État du serveur** | Environnement, version de l'API et du Worker, heure du serveur, D1 (requête chronométrée), paquet d'assets actuel et présence de ses fichiers dans R2, dernière version publiée, joueurs (comptes, en ligne, admins), modération (ce qui attend), sauvegardes |
@@ -164,9 +164,29 @@ jeu) et le serveur refuse de le remplacer. Les parties, replays et records ne ch
   * **Historique** : de la plus récente à l'original, chaque version cliquable (elle passe en
     « après ») avec son état, qui l'a importée, publiée, retirée ou refusée, qui l'essaie, et
     « Télécharger ».
-* **« Modifiés et propositions »** (arbre) : les chemins avec une révision en ligne, un essai ou une
-  proposition en attente, les plus récents d'abord ; ceux qui ont quitté le paquet sont listés à
-  part. Les vignettes portent des pastilles « Modifié », « Proposition », « Essai ».
+* **« Modifiés »** (arbre ; « Modifiés et propositions » jusqu'à la 2.151) : tous les assets qui ont **au moins
+  deux versions**, l'original et une révision, quel que soit son état (en ligne, proposée, essayée, refusée ou
+  retirée), les plus récents d'abord ; ceux qui ont quitté le paquet sont listés à part. Il se déplie en
+  **les mêmes dossiers que l'arbre**, réduits à ceux qui contiennent un asset modifié, avec leur nombre
+  (sous-dossiers compris) ; chacun liste ses assets modifiés (adresse `#/assets?f=@modifies:<dossier>`). Les
+  vignettes portent des pastilles « Modifié », « Proposition », « Essai », « ×2 » / « ×4 », et « N versions »
+  quand aucune révision n'est en ligne ni en attente (toutes refusées ou retirées).
+* **Plusieurs fichiers à la fois** (2.151, `site/bulk.js`) :
+  * **Importer** : des PNG, un dossier ou un `.zip` glissés sur la grille d'un dossier (ou choisis avec
+    « Importer des PNG ou un .zip… »). Le `.zip` est ouvert dans le navigateur (fichiers stockés ou
+    compressés, ni ZIP64 ni mot de passe), seuls ses PNG sont envoyés. Chaque PNG va à **l'asset du même
+    nom** dans le dossier affiché et ses sous-dossiers (« Tous les assets » : tout le paquet) ; un suffixe
+    `_x2`, `_x4`, `@2x`, `@4x` est ignoré ; si deux assets portent ce nom, le chemin du fichier dans le `.zip`
+    ou le dossier départage (ses derniers dossiers), sinon il est écarté. La liste est montrée d'abord
+    (reconnus, non importés avec la raison : autre dossier, nom ambigu, verrouillé, plus de 16 Mo, en
+    double ; fichiers ignorés), puis « Importer N révisions » envoie chaque fichier par la route d'import
+    (trois à la fois) : une **proposition** par fichier, rien n'est publié, chaque refus du serveur est
+    dit ligne par ligne. Au plus 1 000 PNG par import, et la limite d'imports par heure s'applique.
+  * **Publier** : dans « Modifiés », **Ctrl+clic** (ou Ctrl+Entrée, Cmd sur Mac) sélectionne des vignettes
+    (la sélection reste d'un dossier de « Modifiés » à l'autre) ; « Publier la sélection (N) » et « Tout
+    publier (N) » (les assets de la vue, filtres compris) publient la **dernière proposition en attente**
+    de chacun, après une confirmation qui les nomme, l'une après l'autre par la route de publication (même
+    contrôle, même Journal) ; un asset sans proposition en attente ne change pas.
 * Une texture modifiée montre **sa version publiée** dans la vignette, l'aperçu (une note le dit),
   l'animation qui l'utilise et le ZIP du dossier ; le panneau offre « Télécharger la version
   publiée » et « Télécharger l'original ».
@@ -183,7 +203,7 @@ lot D1 (`REVISION_CHANGED` si une autre décision est passée avant).
 
 ### L'import et ses vérifications
 
-`POST /api/v1/site/assets/upload?path=…`, corps = le PNG (`image/png`), 16 Mo au plus, 60 imports
+`POST /api/v1/site/assets/upload?path=…`, corps = le PNG (`image/png`), 16 Mo au plus, 300 imports
 par heure et par compte. Toutes les vérifications sont faites et rendues en liste (texte français,
 modèle et arguments pour la traduction du site) ; une seule échoue → 422 `ASSET_CHECKS_FAILED` et
 **rien n'est enregistré** :

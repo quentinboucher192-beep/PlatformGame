@@ -201,6 +201,7 @@ table.log { width: 100%; border-collapse: collapse; }
 .badge { font-size: .72rem; font-weight: 600; line-height: 1.45; padding: 0 .45rem; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
 .state-published { color: var(--success); border-color: var(--success); }
 .state-proposed { color: var(--warm); border-color: var(--warm); }
+.state-versions { color: var(--dim); border-color: var(--dim); }
 .state-trial { color: var(--accent); border-color: var(--accent); }
 .state-retired { color: var(--dim); }
 .state-rejected { color: var(--danger); border-color: var(--danger); }
@@ -355,3 +356,27 @@ dialog.shot-dialog { max-width: min(96vw, 1400px); }
   .overlay-captions > :last-child { text-align: left; }
   .stage { max-height: 24rem; }
 }
+
+/* ---------------------------------------------------------------- several at once (2.151, bulk.js) */
+.browser.over { outline: 2px dashed var(--accent); outline-offset: 4px; border-radius: var(--radius); }
+.bulk { margin-bottom: 1rem; }
+.bulk h2 { margin: 0 0 .3rem; font-size: 1.1rem; overflow-wrap: anywhere; }
+.bulk h3 { margin: .8rem 0 .3rem; font-size: .95rem; }
+.bulk .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+.bulk-list { list-style: none; margin: 0; padding: 0; max-height: 18rem; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+.bulk-row { display: flex; flex-wrap: wrap; gap: .15rem 1rem; padding: .35rem .6rem; border-top: 1px solid var(--border); font-size: .88rem; }
+.bulk-row:first-child { border-top: 0; }
+.bulk-file { flex: 1 1 18rem; min-width: 0; overflow-wrap: anywhere; }
+.bulk-state { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+.bulk-state.ok { color: var(--success); }
+.bulk-state.bad { color: var(--danger); }
+.bulk-skipped { margin-top: .6rem; }
+.bulk-names { overflow-wrap: anywhere; }
+.pick-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0 0 .7rem; }
+.pick-help { flex: 1 1 14rem; min-width: 0; }
+.pick-mark {
+  display: none; position: absolute; top: .3rem; left: .3rem; width: 1.7rem; height: 1.7rem; border-radius: 999px;
+  background: var(--accent); color: var(--bg); font-weight: 700; align-items: center; justify-content: center; z-index: 1;
+}
+.tile.picked .pick-mark { display: flex; }
+.tile.picked .tile-open { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }

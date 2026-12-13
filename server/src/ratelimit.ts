@@ -41,8 +41,9 @@ export const RULES = {
     siteWrite: { name: "site_write", limit: 600, windowSeconds: 3600 },
     siteZip: { name: "site_zip", limit: 30, windowSeconds: 3600 },
     siteBytes: { name: "site_bytes", limit: 2400, windowSeconds: 60 },
-    // 2.149 (assetOverrides.ts): the PNG imported to replace a texture, 16 MiB at most each, checked whole (per account).
-    siteUpload: { name: "site_upload", limit: 60, windowSeconds: 3600 },
+    // 2.149 (assetOverrides.ts): the PNG imported to replace a texture, 16 MiB at most each, checked whole (per account);
+    // 2.151: 300 an hour, a .zip of a whole folder being sent file by file (site/bulk.js).
+    siteUpload: { name: "site_upload", limit: 300, windowSeconds: 3600 },
     // 2.150 (apiKeys.ts): keys created (per account); every call made with a key, a refused one too (per key); the
     // unknown or malformed keys (per address, failures only: assertUnderLimit / countFailure).
     apiKeyCreate: { name: "api_key_create", limit: 20, windowSeconds: 3600 },

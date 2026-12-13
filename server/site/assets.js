@@ -1,14 +1,17 @@
 // Assets: the game's asset pack as ADMINISTRATION › Assets shows it (the manifest's folders, in its order),
-// « Favoris » first, « Tous les assets » and « Modifiés et propositions » (2.149: the textures replaced online, tried
-// or proposed); a search (name, path, folder, users) and filters by type; the thumbnails (loaded as they come into
+// « Favoris » first, « Tous les assets » and « Modifiés » (2.149: the textures replaced online, tried or proposed;
+// 2.151: every asset with two versions or more, in the same folders as the tree, a branch each); a search (name, path, folder, users) and filters by type; the thumbnails (loaded as they come into
 // view) with a star each and the state of a replaced texture; the chosen asset's panel: its preview on a
 // checkerboard (an animation plays its clips), what is known of it, what uses it, its downloads, and for an image
 // its sheet (fiche.js: before / after, import, decisions, history). A replaced texture shows its published version
 // in the thumbnails, the preview and the downloads (the ZIP too), and says so. The folder, the asset and the sheet
-// are kept in the address (#/assets?f=…&a=…&v=fiche) and in this browser.
+// are kept in the address (#/assets?f=…&a=…&v=fiche) and in this browser. 2.151 (bulk.js): PNGs, a folder or a .zip
+// dropped on a folder become new revisions of the assets of the same name; in « Modifiés », Ctrl+clic chooses
+// textures, and « Publier la sélection » / « Tout publier » publish their last proposal.
 
 import { clipsOf, loadImage, playClips } from "./anim.js";
 import { ApiError, api, errorText, fileUrl, revisionFileUrl, thumbUrl, zipUrl } from "./api.js";
+import { bulkBox, bulkInit, importDrop, importFiles, publishMany } from "./bulk.js";
 import { fill, fold, h, load, save } from "./dom.js";
 import { closeFiche, renderFiche } from "./fiche.js";
 import { N_, bytes, num, t, tn, when } from "./i18n.js";
@@ -18,6 +21,13 @@ const FAV = "@favoris";
 const ALL = "@tous";
 const MOD = "@modifies";
 const SPECIAL = new Set([FAV, ALL, MOD]);
+/** A folder of « Modifiés »: "@modifies:<folder id>", the assets of that folder (and below) with two versions or more. */
+const MODP = MOD + ":";
+const modFolderOf = (key) => (typeof key === "string" && key.startsWith(MODP) ? key.slice(MODP.length) : null);
+/** A key of the tree that is not a folder of the manifest (no ZIP of its own). */
+const isSpecial = (key) => SPECIAL.has(key) || modFolderOf(key) !== null;
+/** A key that can be opened: a special entry, a folder of the manifest, or one of « Modifiés » that has assets. */
+const knownKey = (key) => SPECIAL.has(key) || S.folderById.has(key) || (modFolderOf(key) !== null && (S.modCount.get(modFolderOf(key)) ?? 0) > 0);
 const PAGE = 120;
 /** Images without a thumbnail shown as they are up to this size in the grid. */
 const RAW_THUMB_MAX = 512 * 1024;
@@ -139,7 +149,10 @@ function visible() {
     let list = S.manifest.assets;
     if (S.folder === FAV) list = list.filter((a) => S.favs.has(a.path));
     else if (S.folder === MOD) list = S.changeList.map((c) => S.byPath.get(c.path)).filter(Boolean);
-    else if (S.folder !== ALL) {
+    else if (modFolderOf(S.folder) !== null) {
+        const set = subtree(modFolderOf(S.folder));
+        list = S.changeList.map((c) => S.byPath.get(c.path)).filter((a) => a && set.has(a.folder));
+    } else if (S.folder !== ALL) {
         const set = subtree(S.folder);
         list = list.filter((a) => set.has(a.folder));
     }
@@ -213,6 +226,13 @@ function badgesOf(path) {
         for (const p of c.proposals) if (p.scale === k) what.push(t("révision {0} proposée", p.revision));
         if (what.length) out.push(["hires", `×${k}`, t("×{0} de l'original : {1}", k, what.join(", "))]);
     }
+    // 2.151: nothing online nor waiting, but other versions exist (refused or retired): « N versions ».
+    if (!out.length && c.revisions > 0)
+        out.push([
+            "versions",
+            t("{0} versions", c.revisions + 1),
+            c.revisions > 1 ? t("L'original et {0} révisions refusées ou retirées", c.revisions) : t("L'original et 1 révision refusée ou retirée"),
+        ]);
     return out;
 }
 
@@ -238,7 +258,7 @@ function thumbBox(a, cls) {
 // ------------------------------------------------------------------ tree
 
 function folderButton(key, label, count, depth) {
-    // The first entries (Favoris, Tous les assets, Modifiés et propositions) wrap rather than being cut.
+    // The first entries (Favoris, Tous les assets, Modifiés) wrap rather than being cut.
     const b = h(
         "button",
         { type: "button", class: "tree-folder", title: label, "aria-current": S.folder === key ? "true" : false, onclick: () => openFolder(key) },
@@ -249,15 +269,17 @@ function folderButton(key, label, count, depth) {
     return b;
 }
 
-function treeBranch(parent, depth) {
-    const kids = S.children.get(parent) ?? [];
+/** The folders under `parent`; `mod`: those of « Modifiés » (only the folders that hold a modified asset). */
+function treeBranch(parent, depth, mod = false) {
+    const kids = (S.children.get(parent) ?? []).filter((f) => !mod || (S.modCount.get(f.id) ?? 0) > 0);
     if (!kids.length) return null;
     return h(
         "ul",
         { class: "tree-list" },
         kids.map((f) => {
-            const sub = S.children.get(f.id)?.length > 0;
-            const open = S.open.has(f.id);
+            const key = mod ? MODP + f.id : f.id;
+            const sub = (S.children.get(f.id) ?? []).some((c) => !mod || (S.modCount.get(c.id) ?? 0) > 0);
+            const open = S.open.has(key);
             const name = tn(f.name);
             const toggle = sub
                 ? h(
@@ -268,17 +290,17 @@ function treeBranch(parent, depth) {
                           "aria-expanded": open ? "true" : "false",
                           "aria-label": open ? t("Replier {0}", name) : t("Déplier {0}", name),
                           onclick: () => {
-                              if (S.open.has(f.id)) S.open.delete(f.id);
-                              else S.open.add(f.id);
+                              if (S.open.has(key)) S.open.delete(key);
+                              else S.open.add(key);
                               renderTree();
                           },
                       },
                       open ? "▾" : "▸",
                   )
                 : h("span", { class: "tree-toggle-space", "aria-hidden": "true" });
-            const row = h("div", { class: "tree-row" }, toggle, folderButton(f.id, name, S.count.get(f.id) ?? 0, depth));
+            const row = h("div", { class: "tree-row" }, toggle, folderButton(key, name, (mod ? S.modCount : S.count).get(f.id) ?? 0, depth));
             row.style.setProperty("--depth", String(depth));
-            return h("li", {}, row, open ? treeBranch(f.id, depth + 1) : null);
+            return h("li", {}, row, open ? treeBranch(f.id, depth + 1, mod) : null);
         }),
     );
 }
@@ -292,28 +314,46 @@ function renderTree() {
             { class: "tree-list tree-top" },
             h("li", {}, h("div", { class: "tree-row" }, h("span", { class: "tree-toggle-space star-mark", "aria-hidden": "true" }, "★"), folderButton(FAV, t("Favoris"), favCount, 0))),
             h("li", {}, h("div", { class: "tree-row" }, h("span", { class: "tree-toggle-space", "aria-hidden": "true" }), folderButton(ALL, t("Tous les assets"), S.manifest.assets.length, 0))),
-            h(
-                "li",
-                {},
-                h(
-                    "div",
-                    { class: "tree-row" },
-                    h("span", { class: "tree-toggle-space mod-mark", "aria-hidden": "true" }, "◆"),
-                    folderButton(MOD, t("Modifiés et propositions"), S.changeList.length, 0),
-                ),
-            ),
+            modEntry(),
         ),
         treeBranch("", 0),
     );
 }
 
+/** « Modifiés »: unfolded, the folders of the tree that hold an asset with two versions or more. */
+function modEntry() {
+    const label = t("Modifiés");
+    const sub = (S.children.get("") ?? []).some((f) => (S.modCount.get(f.id) ?? 0) > 0);
+    const open = S.open.has(MOD);
+    const mark = sub
+        ? h(
+              "button",
+              {
+                  type: "button",
+                  class: "tree-toggle mod-mark",
+                  "aria-expanded": open ? "true" : "false",
+                  "aria-label": open ? t("Replier {0}", label) : t("Déplier {0}", label),
+                  onclick: () => {
+                      if (S.open.has(MOD)) S.open.delete(MOD);
+                      else S.open.add(MOD);
+                      renderTree();
+                  },
+              },
+              open ? "▾" : "▸",
+          )
+        : h("span", { class: "tree-toggle-space mod-mark", "aria-hidden": "true" }, "◆");
+    return h("li", {}, h("div", { class: "tree-row" }, mark, folderButton(MOD, label, S.changeList.length, 0)), sub && open ? treeBranch("", 1, true) : null);
+}
+
 function openFolder(key) {
     S.folder = key;
     S.limit = PAGE;
-    // Its parents open, to see where it is.
-    let id = S.folderById.get(key)?.parent;
+    // Its parents open, to see where it is (in « Modifiés » too).
+    const modId = modFolderOf(key);
+    if (modId !== null) S.open.add(MOD);
+    let id = S.folderById.get(modId ?? key)?.parent;
     while (id) {
-        S.open.add(id);
+        S.open.add(modId !== null ? MODP + id : id);
         id = S.folderById.get(id)?.parent;
     }
     remember();
@@ -342,28 +382,47 @@ function zipControl(folderId, label) {
 function renderGrid() {
     const list = visible();
     const shown = list.slice(0, S.limit);
-    const title = S.folder === FAV ? t("Favoris") : S.folder === ALL ? t("Tous les assets") : S.folder === MOD ? t("Modifiés et propositions") : trail(S.folder);
-    const replacedHere = S.folder !== MOD && list.some((a) => publishedOf(a.path));
+    const modId = modFolderOf(S.folder);
+    const title =
+        S.folder === FAV
+            ? t("Favoris")
+            : S.folder === ALL
+              ? t("Tous les assets")
+              : S.folder === MOD
+                ? t("Modifiés")
+                : modId !== null
+                  ? `${t("Modifiés")} › ${trail(modId)}`
+                  : trail(S.folder);
+    const inMod = S.folder === MOD || modId !== null;
+    // The choice of « Publier la sélection » is made in « Modifiés » and kept from one of its folders to another.
+    if (!inMod) S.picked.clear();
+    const replacedHere = !inMod && list.some((a) => publishedOf(a.path));
     const head = h(
         "div",
         { class: "grid-head" },
         h("h2", { class: "grid-title" }, title),
         h("span", { class: "dim" }, list.length > 1 ? t("{0} assets", list.length) : t("{0} asset", list.length)),
-        !SPECIAL.has(S.folder) ? zipControl(S.folder, t("Télécharger le dossier (.zip)")) : null,
+        !isSpecial(S.folder) ? zipControl(S.folder, t("Télécharger le dossier (.zip)")) : null,
+        S.folder !== FAV ? importControl() : null,
     );
     const intro =
-        S.folder === MOD
-            ? h("p", { class: "dim small grid-note" }, t("Les textures remplacées en ligne, essayées ou proposées, les plus récentes d'abord. Leur fiche montre l'avant / après et les décisions."))
+        inMod
+            ? h(
+                  "p",
+                  { class: "dim small grid-note" },
+                  t("Les assets qui ont au moins deux versions (l'original et une révision en ligne, proposée, essayée, refusée ou retirée), rangés dans leurs dossiers, les plus récents d'abord. Leur fiche montre l'avant / après et les décisions."),
+              )
             : replacedHere
               ? h("p", { class: "dim small grid-note" }, t("Les textures marquées « Modifié » montrent leur version publiée, celle que voient les joueurs (le ZIP la contient aussi)."))
               : null;
+    const picks = inMod && list.length ? pickBar(list) : null;
     let body;
     if (!list.length) {
         const empty =
             S.folder === FAV && !S.query && S.type === "all"
                 ? t("Aucun favori : l'étoile d'un asset l'ajoute ici.")
-                : S.folder === MOD && !S.query && S.type === "all"
-                  ? t("Aucune texture remplacée ni proposée : la fiche d'une image permet d'en importer une nouvelle version.")
+                : inMod && !S.query && S.type === "all"
+                  ? t("Aucun asset n'a encore deux versions : la fiche d'une image permet d'en importer une nouvelle version.")
                   : t("Aucun asset ne correspond.");
         body = h("p", { class: "dim empty" }, empty);
     } else {
@@ -372,12 +431,34 @@ function renderGrid() {
             { class: "grid", "aria-label": t("Assets du dossier") },
             shown.map((a) => {
                 const fav = S.favs.has(a.path);
+                const picked = inMod && S.picked.has(a.path);
                 return h(
                     "li",
-                    { class: "tile" + (S.asset === a.path ? " selected" : "") },
+                    { class: "tile" + (S.asset === a.path ? " selected" : "") + (picked ? " picked" : "") },
                     h(
                         "button",
-                        { type: "button", class: "tile-open", "aria-pressed": S.asset === a.path ? "true" : "false", title: a.path, onclick: () => openAsset(a.path) },
+                        {
+                            type: "button",
+                            class: "tile-open",
+                            "aria-pressed": S.asset === a.path ? "true" : "false",
+                            title: a.path,
+                            onclick: (ev) => {
+                                if (inMod && (ev.ctrlKey || ev.metaKey)) {
+                                    ev.preventDefault();
+                                    togglePick(a.path);
+                                } else openAsset(a.path);
+                            },
+                            onkeydown: inMod
+                                ? (ev) => {
+                                      if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) {
+                                          ev.preventDefault();
+                                          togglePick(a.path);
+                                      }
+                                  }
+                                : null,
+                        },
+                        h("span", { class: "pick-mark", "aria-hidden": "true" }, "✓"),
+                        h("span", { class: "sr-only pick-said" }, picked ? t("Sélectionné :") : ""),
                         thumbBox(a, "tile-thumb"),
                         h("span", { class: "tile-name", translate: "no" }, a.name),
                         h("span", { class: "tile-info" }, infoOf(a)),
@@ -445,7 +526,114 @@ function renderGrid() {
               ),
           )
         : null;
-    fill(S.grid, head, intro, body, more, missing, outside);
+    fill(S.grid, bulkBox(), head, intro, picks, body, more, missing, outside);
+}
+
+// ------------------------------------------------------------------ several at once (bulk.js)
+
+/** The proposal « Publier » would publish for `path`: its last one waiting (none for an asset out of the pack). */
+function lastProposal(path) {
+    const c = S.changes.get(path);
+    if (!c || c.locked || !S.byPath.has(path) || !c.proposals?.length) return null;
+    return c.proposals.reduce((best, p) => (!best || p.revision > best.revision ? p : best), null);
+}
+
+function toPublish(paths) {
+    const items = [];
+    let idle = 0;
+    for (const path of paths) {
+        const p = lastProposal(path);
+        if (p) items.push({ path, name: S.byPath.get(path).name, id: p.id, revision: p.revision });
+        else idle++;
+    }
+    return { items, idle };
+}
+
+/** « Modifiés »: what is chosen (Ctrl+clic) and the two ways of publishing. */
+function pickBar(list) {
+    const chosen = toPublish([...S.picked]);
+    const all = toPublish(list.map((a) => a.path));
+    const n = S.picked.size;
+    S.pickBar = h(
+        "div",
+        { class: "pick-bar" },
+        h(
+            "span",
+            { class: "dim small pick-help" },
+            n ? (n > 1 ? t("{0} sélectionnés", n) : t("{0} sélectionné", n)) : t("Ctrl+clic (ou Ctrl+Entrée) sur des vignettes pour les sélectionner."),
+        ),
+        n ? h("button", { type: "button", class: "button ghost small", onclick: clearPicks }, t("Vider la sélection")) : null,
+        h(
+            "button",
+            { type: "button", class: "button primary", disabled: !chosen.items.length, onclick: () => publishMany(chosen.items, chosen.idle) },
+            t("Publier la sélection ({0})", chosen.items.length),
+        ),
+        h("button", { type: "button", class: "button", disabled: !all.items.length, onclick: () => publishMany(all.items) }, t("Tout publier ({0})", all.items.length)),
+    );
+    return S.pickBar;
+}
+
+function togglePick(path) {
+    if (S.picked.has(path)) S.picked.delete(path);
+    else S.picked.add(path);
+    for (const tile of S.grid.querySelectorAll(".tile")) {
+        const b = tile.querySelector(".tile-open");
+        if (b?.getAttribute("title") !== path) continue;
+        tile.classList.toggle("picked", S.picked.has(path));
+        b.querySelector(".pick-said").textContent = S.picked.has(path) ? t("Sélectionné :") : "";
+    }
+    S.pickBar?.replaceWith(pickBar(visible()));
+}
+
+function clearPicks() {
+    S.picked.clear();
+    renderGrid();
+}
+
+/** Where an import looks for the assets named like its files: the folder shown and its sub-folders. */
+function importScope() {
+    const modId = modFolderOf(S.folder);
+    const id = modId ?? (isSpecial(S.folder) ? null : S.folder);
+    if (id === null || !S.folderById.has(id)) return { assets: S.manifest.assets, label: t("Tous les assets"), folder: null };
+    const set = subtree(id);
+    return { assets: S.manifest.assets.filter((a) => set.has(a.folder)), label: trail(id), folder: id };
+}
+
+function importControl() {
+    const input = h("input", { type: "file", multiple: true, accept: "image/png,.png,.zip,application/zip", class: "sr-only", tabindex: "-1", "aria-hidden": "true" });
+    input.addEventListener("change", () => {
+        const files = input.files ? [...input.files] : [];
+        input.value = "";
+        if (files.length) importFiles(files, importScope(), S.manifest.assets);
+    });
+    return [
+        h(
+            "button",
+            { type: "button", class: "button", title: t("Ou glisse des PNG, un dossier ou un .zip sur la grille : chaque PNG remplace l'asset du même nom."), onclick: () => input.click() },
+            t("Importer des PNG ou un .zip…"),
+        ),
+        input,
+    ];
+}
+
+/** PNGs, a folder or a .zip dropped on the grid: an import into the folder shown. */
+function dropToImport(zone) {
+    const files = (ev) => !!ev.dataTransfer && [...ev.dataTransfer.types].includes("Files");
+    zone.addEventListener("dragover", (ev) => {
+        if (!files(ev) || S.folder === FAV) return;
+        ev.preventDefault();
+        ev.dataTransfer.dropEffect = "copy";
+        zone.classList.add("over");
+    });
+    zone.addEventListener("dragleave", (ev) => {
+        if (!zone.contains(ev.relatedTarget)) zone.classList.remove("over");
+    });
+    zone.addEventListener("drop", (ev) => {
+        zone.classList.remove("over");
+        if (!files(ev) || S.folder === FAV) return;
+        ev.preventDefault();
+        importDrop(ev.dataTransfer, importScope(), S.manifest.assets);
+    });
 }
 
 function starButton(a, fav) {
@@ -785,9 +973,18 @@ function hideFiche() {
 function setChanges(data) {
     S.changeList = data.changes;
     S.changes = new Map(data.changes.map((c) => [c.path, c]));
+    // « Modifiés »: the number of its assets in each folder, its sub-folders counted (as the tree counts them).
+    S.modCount = new Map();
+    for (const c of data.changes) {
+        let id = S.byPath.get(c.path)?.folder;
+        while (id) {
+            S.modCount.set(id, (S.modCount.get(id) ?? 0) + 1);
+            id = S.folderById.get(id)?.parent;
+        }
+    }
 }
 
-/** « Modifiés et propositions » read again (after an import or a decision on a sheet). */
+/** « Modifiés » read again (after an import or a decision on a sheet). */
 async function refreshChanges() {
     try {
         setChanges(await api("GET", "/assets/changes"));
@@ -807,7 +1004,7 @@ function applyHash(st) {
     const fiche = st.fiche && known(st.asset);
     // The view first: what remember() writes depends on it.
     S.fiche = fiche;
-    if (st.folder && st.folder !== S.folder && (SPECIAL.has(st.folder) || S.folderById.has(st.folder))) openFolder(st.folder);
+    if (st.folder && st.folder !== S.folder && knownKey(st.folder)) openFolder(st.folder);
     if (st.asset !== S.asset && (!st.asset || known(st.asset))) {
         S.asset = st.asset;
         markSelected();
@@ -875,19 +1072,22 @@ export async function renderAssets(main, context) {
         open: new Set(),
         changes: new Map(),
         changeList: [],
+        modCount: new Map(),
+        picked: new Set(),
+        pickBar: null,
         fiche: false,
         fichePath: null,
         pushed: false,
     };
     setChanges(changes);
     const want = fromHash.folder ?? kept.folder;
-    if (SPECIAL.has(want) || S.folderById.has(want)) S.folder = want;
+    if (knownKey(want)) S.folder = want;
     const asset = fromHash.asset ?? (fromHash.folder ? null : kept.asset);
     const ficheAsset = fromHash.fiche && asset && (S.byPath.has(asset) || S.changes.has(asset)) ? asset : null;
     if (asset && S.byPath.has(asset)) S.asset = asset;
     if (ficheAsset) S.asset = ficheAsset;
     if (S.asset && S.byPath.has(S.asset) && S.folder === ALL && !fromHash.folder) S.folder = S.byPath.get(S.asset).folder || ALL;
-    if (!SPECIAL.has(S.folder) && !S.folderById.has(S.folder)) S.folder = ALL;
+    if (!knownKey(S.folder)) S.folder = ALL;
     S.fiche = !!ficheAsset;
 
     const pack = manifest.pack;
@@ -907,7 +1107,17 @@ export async function renderAssets(main, context) {
     S.tree = h("nav", { class: "tree", "aria-label": t("Dossiers") });
     S.grid = h("div", { class: "browser-grid" });
     S.detail = h("aside", { class: "detail card", "aria-label": t("Fiche de l'asset") });
+    let browser = null;
     S.status = h("p", { class: "status-line dim", role: "status" });
+    bulkInit({
+        say,
+        failed,
+        changed: refreshChanges,
+        unpick: (paths) => {
+            for (const p of paths) S?.picked.delete(p);
+        },
+        openModified: (folder) => openFolder(folder && (S.modCount.get(folder) ?? 0) > 0 ? MODP + folder : MOD),
+    });
     S.ficheBox = h("section", { class: "fiche", hidden: true, "aria-label": t("Fiche de la texture") });
     S.explorer = h(
         "section",
@@ -922,23 +1132,28 @@ export async function renderAssets(main, context) {
                 t("Paquet de la version {0} · publié le {1} · {2} assets · {3}", pack.game_version, when(pack.published_at), pack.asset_count, bytes(pack.bytes)),
             ),
             pack.dropped > 0 ? h("p", { class: "warn" }, t("{0} entrées du manifeste ont été écartées (chemin, taille ou position invalides).", pack.dropped)) : null,
-            h("p", { class: "dim small" }, t("Les textures (images PNG) se remplacent depuis leur fiche ; les autres fichiers sont en lecture seule.")),
+            h(
+                "p",
+                { class: "dim small" },
+                t("Les textures (images PNG) se remplacent depuis leur fiche, ou plusieurs à la fois : glisse des PNG, un dossier ou un .zip sur un dossier. Les autres fichiers sont en lecture seule."),
+            ),
         ),
         h(
             "div",
             { class: "assets-body" },
             h("details", { class: "tree-box card", open: true }, h("summary", {}, t("Dossiers")), S.tree),
-            h(
+            (browser = h(
                 "div",
                 { class: "browser" },
                 h("div", { class: "toolbar" }, h("label", { class: "sr-only", for: "asset-search" }, t("Rechercher")), search, typeChips()),
                 S.status,
                 S.grid,
-            ),
+            )),
             S.detail,
         ),
     );
     fill(main, S.explorer, S.ficheBox);
+    dropToImport(browser);
     // A phone starts with the folders folded.
     if (window.matchMedia("(max-width: 760px)").matches) S.tree.parentElement.open = false;
     openFolder(S.folder);

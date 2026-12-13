@@ -507,6 +507,23 @@ describe("Textures › essai, publication, refus, original", () => {
         expect(unread.body.data.assetsGeneration).toBe(await generation());
     });
 
+    it("« Modifiés »: a texture whose only revision was rejected is still listed, with its number of revisions", async () => {
+        const cookie = await siteLogin(await newAdmin("NovaAdmin"));
+        await publishPack();
+        const a = (await upload(cookie, ICON, await makePng({ width: 8, height: 8, seed: 91 }))).body.data.revision.id;
+        expect((await site("POST", "/assets/revision/reject", cookie, { body: { id: a } })).status).toBe(200);
+        let ch = (await site("GET", "/assets/changes", cookie)).body.data.changes;
+        expect(ch).toHaveLength(1);
+        expect(ch[0]).toMatchObject({ path: ICON, published: null, proposals: [], trials: [], revisions: 1 });
+        expect(ch[0].updated_at).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+        await upload(cookie, ICON, await makePng({ width: 8, height: 8, seed: 92 }));
+        ch = (await site("GET", "/assets/changes", cookie)).body.data.changes;
+        expect(ch[0]).toMatchObject({ path: ICON, published: null, proposals: [{ revision: 2 }], revisions: 2 });
+        // `since` keeps only the paths with a proposal imported since then (a scheduled task's contract).
+        const since = (await site("GET", "/assets/changes?since=2000-01-01T00:00:00Z", cookie)).body.data.changes;
+        expect(since.map((c: any) => [c.path, c.proposals.length])).toEqual([[ICON, 1]]);
+    });
+
     it("the game's list has an ETag (304 while nothing changed)", async () => {
         const cookie = await siteLogin(await newAdmin("NovaAdmin"));
         await publishPack();

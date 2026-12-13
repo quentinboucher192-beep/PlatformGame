@@ -795,8 +795,8 @@ function keepOrChoose(after) {
 
 // ------------------------------------------------------------------ decisions
 
-/** Asks before a decision: a modal dialog (Échap or « Annuler » cancels). */
-function confirmAction(title, text, confirmLabel, danger = false) {
+/** Asks before a decision: a modal dialog (Échap or « Annuler » cancels); `extra`: an element under the text. */
+export function confirmAction(title, text, confirmLabel, danger = false, extra = null) {
     return new Promise((resolve) => {
         const ok = h("button", { type: "button", class: danger ? "button danger" : "button primary" }, confirmLabel);
         const cancel = h("button", { type: "button", class: "button ghost" }, t("Annuler"));
@@ -805,6 +805,7 @@ function confirmAction(title, text, confirmLabel, danger = false) {
             { class: "confirm card", "aria-labelledby": "confirm-title" },
             h("h2", { id: "confirm-title" }, title),
             h("p", {}, text),
+            extra,
             h("div", { class: "actions" }, ok, cancel),
         );
         let answer = false;
