@@ -67,6 +67,23 @@ void texturesCard(UIContext& ui, const Texts& t, Layout& L) {
     L.captionShown = ui.elide(t.caption, FontFace::Body, L.captionSize, cw);
 }
 
+/// The height an entity's card needs to show everything (its values at their full size).
+float entityCardNeed(UIContext& ui, const EntityCard& e, float cardW) {
+    const float cpad = ui.s(16), cw = cardW - 2 * cpad;
+    float h = 2 * cpad + ui.s(19) * 1.3f + (e.category.empty() ? 0.0f : ui.s(13) * 1.4f) + ui.s(10) + ui.s(12) * 1.6f + ui.s(4);
+    if (!e.message.empty()) h += std::min(ui.s(14) * 1.35f * 3.0f, wrappedH(ui, e.message, 14, cw)) + ui.s(8);
+    h += ui.s(15) * 1.6f * static_cast<float>(e.stats.size());
+    if (!e.other.empty()) h += std::min(ui.s(13) * 1.35f * 2.0f, wrappedH(ui, e.other, 13, cw)) + ui.s(8);
+    if (!e.recordsHead.empty()) {
+        const float lh = ui.s(13) * 1.4f;
+        const bool oneLine = ui.text().measure(e.recordsHead, FontFace::Body, ui.s(13)).x + ui.s(6) +
+                                 ui.text().measure(e.recordsValue, FontFace::Bold, ui.s(13)).x <=
+                             cw;
+        h += ui.s(10) + (oneLine ? lh : 2.0f * lh) + ui.s(2) + std::min(ui.s(13) * 1.35f * 2.0f, wrappedH(ui, e.recordsTail, 13, cw));
+    }
+    return h + ui.s(8);
+}
+
 /// The entities' card: the name and category, « CE QUI CHANGE » (heading, message, values), the other changes and
 /// the records line at its bottom. The values that do not fit: the unchanged ones left out first, then the last
 /// changes (counted on the « more » line).
@@ -258,10 +275,17 @@ Layout layout(UIContext& ui, const Texts& t, int firstRow) {
     const float stepLineH = ui.s(16) * 1.4f, barH = ui.s(14);
     const float progressH = stepLineH + ui.s(8) + barH;
 
-    // The body takes what is left (420 at most, 220 at least).
+    // The body takes what is left (420 at most, 220 at least); an entity's card no taller than what it holds.
+    const float listW = std::clamp(inner * 0.34f, ui.s(250), ui.s(360));
+    const float cardW = inner - listW - gap;
+    float bodyMax = ui.s(420);
+    if (t.body == Body::Entities) {
+        const float listNeed = ui.s(52) * static_cast<float>(t.rows.size()) - ui.s(4);
+        bodyMax = std::clamp(std::max(entityCardNeed(ui, t.entity, cardW), listNeed), ui.s(220), ui.s(420));
+    }
     const float fixed = pad + headerH + gap + (tabsH > 0.0f ? tabsH + ui.s(12) : 0.0f) + gap + (noteH > 0.0f ? noteH + ui.s(10) : 0.0f) + progressH + gap +
                         footerH + pad;
-    const float bodyH = std::clamp(H - ui.s(32) - fixed, ui.s(220), ui.s(420));
+    const float bodyH = std::clamp(H - ui.s(32) - fixed, ui.s(220), bodyMax);
     const float ph = fixed + bodyH;
     L.panel = {std::round((W - pw) * 0.5f), std::round((H - ph) * 0.5f), pw, ph};
     const float x = L.panel.x + pad;
@@ -279,8 +303,6 @@ Layout layout(UIContext& ui, const Texts& t, int firstRow) {
     }
 
     // Body: the card at the left, the list at the right.
-    const float listW = std::clamp(inner * 0.34f, ui.s(250), ui.s(360));
-    const float cardW = inner - listW - gap;
     L.card = {x, y, cardW, bodyH};
     L.list = {x + cardW + gap, y, listW, bodyH};
     if (t.body == Body::Entities) entityCard(ui, t, L);
