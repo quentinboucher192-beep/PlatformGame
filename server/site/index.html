@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>COSMIC PLATFORMER · Gestion</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-t>Aller au contenu</a>
+<header class="top">
+  <div class="brand"><span class="brand-game">COSMIC PLATFORMER</span><span class="brand-sep" aria-hidden="true">·</span><span data-t>Gestion</span></div>
+  <span id="env" class="pill env" hidden></span>
+  <div class="top-end">
+    <button id="lang" class="ghost small" type="button" lang="en">EN</button>
+    <span id="account" class="account" hidden></span>
+    <button id="logout" class="ghost small" type="button" hidden data-t>site|Déconnexion</button>
+  </div>
+</header>
+<div class="layout">
+  <nav id="nav" class="nav" hidden data-t-aria-label="Sections du site">
+    <a href="#/assets" data-section="assets" data-t>Assets</a>
+    <a href="#/journal" data-section="journal" data-t>Journal</a>
+    <a href="#/status" data-section="status" data-t>État du serveur</a>
+  </nav>
+  <main id="main" tabindex="-1"><p class="dim" data-t>Chargement…</p></main>
+</div>
+<noscript><p class="noscript">Le site de gestion a besoin de JavaScript. / The management site needs JavaScript.</p></noscript>
+</body>
+</html>

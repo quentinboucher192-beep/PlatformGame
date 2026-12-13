@@ -30,6 +30,9 @@
   // Site de gestion (docs/online/SITE.md): the static files of site/, served by this Worker under /site/
   // (src/index.ts serveSite, with the site's security headers). Every request reaches the Worker first: the
   // files are never served at the root, and the /api/ routes are untouched. Inherited by every environment.
+  // Before every deploy and `wrangler dev`: the site's English dictionaries (site/*.en.json, git-ignored), written
+  // from data/i18n/en.json; the step fails when a site text has no English.
+  "build": { "command": "node scripts/site-i18n.mjs", "watch_dir": "site" },
   "assets": { "directory": "./site", "binding": "ASSETS", "run_worker_first": true, "html_handling": "auto-trailing-slash", "not_found_handling": "none" },
   // The Worker version Cloudflare runs, shown by the site's « État du serveur » (not inherited: repeated below).
   "version_metadata": { "binding": "CF_VERSION_METADATA" },

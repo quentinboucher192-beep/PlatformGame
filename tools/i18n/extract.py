@@ -4,7 +4,8 @@
 Le français reste la langue source : ce script relit tout ce que le jeu affiche — les
 chaînes du code (ui/, game/, engine/, editors/, packaging/, saves/, main.cpp), les données
 (data/ : niveaux, planètes, ennemis, boss, pouvoirs, succès, actualités, avatars, pays,
-conditions d'utilisation) et les messages du serveur Cosmic Online (server/src) — et écrit le
+conditions d'utilisation), les messages du serveur Cosmic Online (server/src) et les textes du site de
+gestion (server/site : t("…"), N_("…"), data-t) — et écrit le
 catalogue `tools/i18n/catalog.json`. Le dictionnaire `data/i18n/en.json` (français → anglais)
 doit donner une traduction à chaque texte du catalogue (vérifié par tests/test_i18n.cpp).
 
@@ -678,6 +679,35 @@ def extract_server(words, out):
                 add(out, s.strip(), rel, words)
 
 
+SITE_JS_TEXT = re.compile(r"""\b(?:t|N_)\(\s*(?:"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)')""")
+SITE_HTML_TEXT = re.compile(r"<[a-z][^>]*\sdata-t(?:\s[^>]*)?>([^<]+)<")
+SITE_HTML_ATTR = re.compile(r'\sdata-t-(?:aria-label|title|placeholder)="([^"]+)"')
+
+
+def extract_site(out):
+    """The site de gestion (server/site/, see docs/online/SITE.md): the literals given to t("…") or N_("…") in its
+    .js files, the texts marked data-t in its .html files (same rules as server/scripts/site-i18n-lib.mjs, which
+    writes the site's English from this dictionary)."""
+    site = os.path.join(ROOT, "server", "site")
+    for path in sorted(glob.glob(os.path.join(site, "*.js")) + glob.glob(os.path.join(site, "*.html"))):
+        rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+        with open(path, encoding="utf-8") as f:
+            src = f.read()
+        found = []
+        if path.endswith(".js"):
+            code = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
+            code = re.sub(r"(^|[^:\\])//[^\n]*", r"\1", code, flags=re.M)
+            for m in SITE_JS_TEXT.finditer(code):
+                found.append(unescape(m.group(1) if m.group(1) is not None else m.group(2)))
+        else:
+            unhtml = lambda x: x.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"').replace("&#39;", "'").replace("&amp;", "&")
+            found += [unhtml(m.group(1).strip()) for m in SITE_HTML_TEXT.finditer(src)]
+            found += [unhtml(m.group(1)) for m in SITE_HTML_ATTR.finditer(src)]
+        for text in found:
+            if text:
+                out.setdefault(text, {"where": set()})["where"].add(rel)
+
+
 def extract_releases(words, out):
     """2.76.2: the notes of the installers published (server/migrations/*_release_*.sql), line by
     line: their English (column notes_en, server/scripts/release-migration.mjs) is written from
@@ -741,6 +771,7 @@ def extract():
         extract_cpp(p, words, out)
     extract_data(words, out)
     extract_server(words, out)
+    extract_site(out)
     ignore = load_ignore()
     for k in list(out):
         if k in ignore or k.strip() != k and k.strip() in out:
