@@ -748,7 +748,10 @@ async function pollLocks() {
     try {
         const next = locksOf(await api("GET", "/ai/locks"));
         if (S !== s || JSON.stringify([...next]) === JSON.stringify([...S.aiLocks])) return;
+        // A ✎ gone: that drawing has just been proposed (or given up), « Modifiés » is read again.
+        const released = [...S.aiLocks.keys()].some((path) => !next.has(path));
         setLocks(next);
+        if (released) return void (await refreshChanges());
         renderTree();
         renderGrid();
         renderDetail();

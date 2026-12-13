@@ -425,7 +425,8 @@ Claude redessine des textures en dessin vectoriel, case par case, depuis le site
   dessinées et pas encore proposées, est **tenue** par la session de ce poste (`ai_locks`, 3 minutes,
   renouvelées chaque minute par `POST /site/ai/locks` et par chaque réponse ; libérée en quittant
   l'atelier ; chaque onglet ne relâche que les siennes, `release`). L'autre poste la voit marquée **✎**
-  dans Assets (sur la vignette et sur ses dossiers, relu toutes les 10 s et dès le retour sur l'onglet) et dans la file de l'atelier,
+  dans Assets (sur la vignette et sur ses dossiers, relu toutes les 10 s et dès le retour sur l'onglet ; un ✎ qui disparaît fait relire « Modifiés », où le dessin
+  proposé apparaît) et dans la file de l'atelier,
   ne peut pas la dessiner (409 `AI_TEXTURE_BUSY`, `details.by`, `details.since`, `details.key`) et la
   saute en enchaînant. Une **clé API** (droit `propose`) peut tenir une texture aussi
   (`POST /site/ai/locks {paths, release, progress}`) : un dessin fait hors du site (cosmic-assets, Claude
