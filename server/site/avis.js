@@ -2,12 +2,13 @@
 //  - « Avis »: what the administrators (or one of their API keys, shown « Automatique » with the key's name) think
 //    of the asset or of one of its revisions, newest first, with up to 4 screenshots each (thumbnails, enlarged on
 //    click) and one level of replies; a comment never publishes nor refuses anything;
-//  - « Pour une IA d'images »: the sheet (.zip) to give an image AI with a prompt (GET /assets/template).
+//  - « Pour une IA d'images »: the sheet (.zip) to give an image AI with a prompt (GET /assets/template); 2.151: at
+//    ×1, ×2 or ×4 of the original (the sizes the server accepts for the file), for a high-resolution texture.
 // Everything comes from the server; the text of a comment is shown as text, never as HTML.
 
 import { ApiError, api, commentImageUrl, download, errorText, templateUrl, uploadCommentImage } from "./api.js";
 import { fill, h } from "./dom.js";
-import { t, when } from "./i18n.js";
+import { num, t, when } from "./i18n.js";
 
 const MAX_IMAGES = 4;
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
@@ -18,7 +19,7 @@ let A = null;
 function state(path) {
     if (A?.path !== path) {
         for (const s of A?.shots ?? []) URL.revokeObjectURL(s.preview);
-        A = { path, draft: "", revision: "", shots: [], data: null, replyTo: null, replyDraft: "", busy: false };
+        A = { path, draft: "", revision: "", shots: [], data: null, replyTo: null, replyDraft: "", busy: false, aiScale: 1 };
     }
     return A;
 }
@@ -365,15 +366,20 @@ async function uploadShots(s, list) {
  * manifest's animations of this sheet), locked, failed(e)}.
  */
 export function renderAiCard(box, ctx) {
+    const st = state(ctx.path);
     const stem = (p) => p.slice(p.lastIndexOf("/") + 1).replace(/\.[^.]*$/, "").toLowerCase();
     const anims = [...ctx.anims].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
     const main = anims.find((a) => stem(a.path) === stem(ctx.path)) ?? anims[0];
     const clips = anims.filter((a) => main && a.width === main.width && a.height === main.height).reduce((n, a) => n + (a.clips?.length ?? 0), 0);
+    // 2.151: the sizes the server accepts for this file (none for a locked one: its sheet exists at ×1 only).
+    const sizes = (Array.isArray(ctx.accepted) ? ctx.accepted : []).filter((x) => [1, 2, 4].includes(x.scale) && x.width > 0 && x.height > 0);
+    if (!sizes.some((x) => x.scale === st.aiScale)) st.aiScale = 1;
+    const k = st.aiScale;
     const what =
         main && main.width > 0 && main.height > 0
             ? clips === 1
-                ? t("Le gabarit PNG (grille de {0} × {1}, point d'ancrage, ligne du sol), les couleurs de l'original et la liste de l'animation, à joindre à ton prompt.", main.width, main.height)
-                : t("Le gabarit PNG (grille de {0} × {1}, point d'ancrage, ligne du sol), les couleurs de l'original et la liste des {2} animations, à joindre à ton prompt.", main.width, main.height, clips)
+                ? t("Le gabarit PNG (grille de {0} × {1}, point d'ancrage, ligne du sol), les couleurs de l'original et la liste de l'animation, à joindre à ton prompt.", main.width * k, main.height * k)
+                : t("Le gabarit PNG (grille de {0} × {1}, point d'ancrage, ligne du sol), les couleurs de l'original et la liste des {2} animations, à joindre à ton prompt.", main.width * k, main.height * k, clips)
             : t("Le gabarit PNG (le contour de l'image), les couleurs de l'original et les règles à suivre, à joindre à ton prompt.");
     const status = h("p", { class: "status-line", role: "status" });
     const button = h("button", { type: "button", class: "button" }, t("Télécharger la fiche (.zip)"));
@@ -381,7 +387,7 @@ export function renderAiCard(box, ctx) {
         button.disabled = true;
         say(status, t("Préparation de la fiche…"));
         try {
-            await download(templateUrl(ctx.path), stem(ctx.path) + "-fiche.zip");
+            await download(templateUrl(ctx.path, k), stem(ctx.path) + (k > 1 ? `-fiche-x${k}.zip` : "-fiche.zip"));
             say(status, t("Fiche téléchargée : fiche.md (et fiche.en.md) explique tout, avec un prompt prêt à coller."));
         } catch (e) {
             if (e instanceof ApiError && e.sessionLost) return ctx.failed(e);
@@ -390,10 +396,36 @@ export function renderAiCard(box, ctx) {
             button.disabled = false;
         }
     });
+    let choice = null;
+    if (sizes.length > 1) {
+        const chips = sizes.map((x) =>
+            h(
+                "button",
+                {
+                    type: "button",
+                    class: "chip small",
+                    "aria-pressed": x.scale === k ? "true" : "false",
+                    "data-scale": String(x.scale),
+                    onclick: () => {
+                        st.aiScale = x.scale;
+                        renderAiCard(box, ctx);
+                        box.querySelector(`[data-scale="${x.scale}"]`)?.focus();
+                    },
+                },
+                `×${x.scale} · ${num(x.width)} × ${num(x.height)}`,
+            ),
+        );
+        choice = [
+            h("p", { class: "dim small", id: "ai-size-label" }, t("Taille de la fiche (les pixels de gabarit.png et de original.png) :")),
+            h("div", { class: "chips", role: "group", "aria-labelledby": "ai-size-label" }, chips),
+            k > 1 ? h("p", { class: "dim small" }, t("×{0} : la même grille à l'échelle, pour une image plus détaillée ; le jeu la dessine à la taille de l'original.", k)) : null,
+        ];
+    }
     fill(
         box,
         h("h2", { id: "ai-title" }, t("Pour une IA d'images")),
         h("p", {}, what),
+        choice,
         ctx.locked ? h("p", { class: "warn small" }, t("Fichier verrouillé : la fiche sert de référence, le fichier ne peut pas être remplacé.")) : null,
         h("div", { class: "actions" }, button),
         status,

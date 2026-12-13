@@ -169,6 +169,7 @@ Args parseArgs(const std::vector<std::string>& argv) {
         {"--image", {true, {"comment"}}},
         {"--revision", {true, {"get", "comment"}}},
         {"--reply", {true, {"comment"}}},
+        {"--scale", {true, {"template"}}},
         {"--force", {false, {"get", "template"}}},
         {"--original", {false, {"get"}}},
         {"--help", {false, {}}},
@@ -238,7 +239,11 @@ Args parseArgs(const std::vector<std::string>& argv) {
         else if (name == "--image") a.images.push_back(value);
         else if (name == "--revision") number(a.revision, 0);
         else if (name == "--reply") number(a.reply, 1);
-        else if (name == "--force") a.force = true;
+        else if (name == "--scale") {
+            const std::string v = trim(value);
+            if (v == "1" || v == "2" || v == "4") a.scale = v[0] - '0';
+            else if (!v.empty()) fail(kErrBadScale);
+        } else if (name == "--force") a.force = true;
         else if (name == "--original") a.original = true;
         else if (name == "--help" || name == "-h") help = true;
         else if (name == "--version") version = true;
@@ -572,11 +577,15 @@ std::string listingText(Lang lang, const Json& manifest, const std::string& fold
         const long long oa = num(*a, "order"), ob = num(*b, "order");
         return oa != ob ? oa < ob : str(*a, "name") < str(*b, "name");
     });
-    // Published revisions and pending proposals, by path.
-    std::map<std::string, std::pair<long long, size_t>> state;
+    // Published revisions (2.151: and their scale, ×2 or ×4 of the original) and pending proposals, by path.
+    struct State {
+        long long published = 0, scale = 1;
+        size_t proposals = 0;
+    };
+    std::map<std::string, State> state;
     for (const Json& c : arrayOf(changes, "changes")) {
         const Json pub = c.is_object() && c.contains("published") ? c["published"] : Json();
-        state[str(c, "path")] = {pub.is_object() ? num(pub, "revision") : 0, arrayOf(c, "proposals").size()};
+        state[str(c, "path")] = {pub.is_object() ? num(pub, "revision") : 0, pub.is_object() ? num(pub, "scale", 1) : 1, arrayOf(c, "proposals").size()};
     }
     std::vector<const Json*> assets;
     for (const Json& a : arrayOf(manifest, "assets"))
@@ -601,9 +610,12 @@ std::string listingText(Lang lang, const Json& manifest, const std::string& fold
             facts.push_back(bytesText(lang, num(*a, "bytes")));
             auto it = state.find(str(*a, "path"));
             if (it != state.end()) {
-                if (it->second.first > 0) facts.push_back(tr(lang, kListPublished, {std::to_string(it->second.first)}));
-                if (it->second.second == 1) facts.push_back(tr(lang, kListProposals1));
-                else if (it->second.second > 1) facts.push_back(tr(lang, kListProposalsN, {std::to_string(it->second.second)}));
+                const State& s = it->second;
+                if (s.published > 0)
+                    facts.push_back(s.scale == 2 || s.scale == 4 ? tr(lang, kListPublishedScaled, {std::to_string(s.published), std::to_string(s.scale)})
+                                                                 : tr(lang, kListPublished, {std::to_string(s.published)}));
+                if (s.proposals == 1) facts.push_back(tr(lang, kListProposals1));
+                else if (s.proposals > 1) facts.push_back(tr(lang, kListProposalsN, {std::to_string(s.proposals)}));
             }
             if (!str(*a, "locked").empty()) facts.push_back(tr(lang, kListLocked));
             std::string line;

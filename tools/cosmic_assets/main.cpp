@@ -391,9 +391,12 @@ private:
     }
 
     int templateZip(const Args& a, const std::string& path) {
-        const auto target = targetOf(a, stemOf(fileNameOf(path)) + "-fiche.zip");
+        // 2.151: --scale 2 or 4, the sheet at that resolution (the server says when the file does not accept it).
+        const std::string scaled = a.scale > 1 ? "-x" + std::to_string(a.scale) : std::string();
+        const auto target = targetOf(a, stemOf(fileNameOf(path)) + "-fiche" + scaled + ".zip");
         if (!target) return kLocal;
-        const int e = saved(call("GET", "/site/assets/template?path=" + q(path), {}, {}, 300000, kDownloadMax, *target), *target, t(kTemplateWhat));
+        const std::string route = "/site/assets/template?path=" + q(path) + (a.scale > 1 ? "&scale=" + std::to_string(a.scale) : std::string());
+        const int e = saved(call("GET", route, {}, {}, 300000, kDownloadMax, *target), *target, t(kTemplateWhat));
         if (e) return e;
         // The next step, unless the file may not be replaced (its sheet says so).
         const Reply h = call("GET", "/site/assets/revisions?path=" + q(path));

@@ -1,6 +1,9 @@
 // The animations of the game's sheets, shared by the explorer's preview (assets.js) and the « avant / après » of a
 // texture's sheet (fiche.js): an animation's JSON (frameWidth/frameHeight, clips by row, start, count, fps or
 // durations) read into clips, and their frames drawn on canvases, pixels kept sharp.
+//
+// 2.151: a sheet at ×2 or ×4 of the original (a high-resolution texture) has the same grid at that scale: its frame is
+// read k times larger and drawn at the size of the original's; smoothed when it is made smaller.
 
 export function loadImage(src) {
     return new Promise((resolve, reject) => {
@@ -32,8 +35,9 @@ export function clipsOf(def, a) {
 }
 
 /**
- * Plays `clip` of frames fw × fh, scaled by `scale`, on each canvas of `views` ([{canvas, image}]) — the same frame
- * on all of them. Returns {setClip(clip), setPlaying(bool)}; stops by itself when the canvases leave the page.
+ * Plays `clip` of frames fw × fh, scaled by `scale`, on each canvas of `views` ([{canvas, image, k}]) — the same frame
+ * on all of them; `k` (1, 2 or 4) is the image's resolution against the original's, its frames k·fw × k·fh. Returns
+ * {setClip(clip), setPlaying(bool)}; stops by itself when the canvases leave the page.
  */
 export function playClips(views, fw, fh, scale, firstClip) {
     let clip = firstClip;
@@ -42,11 +46,13 @@ export function playClips(views, fw, fh, scale, firstClip) {
     let last = 0;
     let playing = true;
     const draw = () => {
-        for (const { canvas, image } of views) {
+        for (const { canvas, image, k = 1 } of views) {
             const g = canvas.getContext("2d");
-            g.imageSmoothingEnabled = false;
+            // Enlarged: sharp pixels; made smaller (a ×2 or ×4 shown at the original's size): smoothed.
+            g.imageSmoothingEnabled = k > scale;
+            if (k > scale) g.imageSmoothingQuality = "high";
             g.clearRect(0, 0, canvas.width, canvas.height);
-            if (image) g.drawImage(image, (clip.start + frame) * fw, clip.row * fh, fw, fh, 0, 0, fw * scale, fh * scale);
+            if (image) g.drawImage(image, (clip.start + frame) * fw * k, clip.row * fh * k, fw * k, fh * k, 0, 0, fw * scale, fh * scale);
         }
     };
     const tick = (now) => {

@@ -432,7 +432,7 @@ describe("Haute résolution › PNG codec", () => {
         const trns = [255, 255, 0];
         const index = (x: number, y: number) => (x + 2 * y) % 4;
         const packed = new Uint8Array(H * 4);
-        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) packed[y * 4 + 1 + (x >> 2)] |= index(x, y) << (6 - 2 * (x & 3));
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) packed[y * 4 + 1 + (x >> 2)]! |= index(x, y) << (6 - 2 * (x & 3));
         const palette = await makePng({ width: W, height: H, color: 3, depth: 2, before: [chunk("PLTE", new Uint8Array(plte)), chunk("tRNS", new Uint8Array(trns))], raw: packed });
         const asRgba = (x: number, y: number) => {
             const i = index(x, y);

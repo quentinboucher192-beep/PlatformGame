@@ -125,8 +125,8 @@ export const fileUrl = (path, download = false) => `${BASE}/assets/file?path=${q
 export const revisionFileUrl = (id, sha, download = false) => `${BASE}/assets/revision/file?id=${q(id)}&v=${q(sha ?? "")}${download ? "&download=1" : ""}`;
 export const thumbUrl = (path, packSha) => `${BASE}/assets/thumb?path=${q(path)}&v=${q(packSha)}`;
 export const zipUrl = (folder) => `${BASE}/assets/zip?folder=${q(folder)}`;
-/** 2.150: the sheet (.zip) of a texture for an image AI; a screenshot of a comment; the command-line tool. */
-export const templateUrl = (path) => `${BASE}/assets/template?path=${q(path)}`;
+/** 2.150: the sheet (.zip) of a texture for an image AI (2.151: at ×2 or ×4); a screenshot of a comment; the tool. */
+export const templateUrl = (path, scale = 1) => `${BASE}/assets/template?path=${q(path)}${scale === 2 || scale === 4 ? `&scale=${scale}` : ""}`;
 export const commentImageUrl = (id) => `${BASE}/assets/comment-images/file?id=${q(id)}`;
 export const toolUrl = () => `${BASE}/tools/cosmic-assets.exe`;
 

@@ -99,7 +99,7 @@ TEST_CASE("cosmic-assets: chaque texte a son anglais dans data/i18n/en.json") {
     // The help in both languages: every command, the exit codes, the honest word on the key file.
     for (Lang lang : {Lang::Fr, Lang::En}) {
         const std::string help = helpText(lang, "https://serveur.example");
-        for (const char* c : {"login", "logout", "status", "list", "get <", "template <", "propose <", "comment <", "comments <", "--server", "--lang"})
+        for (const char* c : {"login", "logout", "status", "list", "get <", "template <", "--scale 2|4", "propose <", "comment <", "comments <", "--server", "--lang"})
             CHECK(contains(help, c));
         CHECK(contains(help, "https://serveur.example"));
         CHECK(contains(help, "COSMIC_ASSETS_KEY"));
@@ -189,6 +189,29 @@ TEST_CASE("cosmic-assets: la ligne de commande") {
     a = P({"comment", "--text", "x", "--", "-odd.png"});
     CHECK(a.error == nullptr && a.command == "comment" && a.positional == std::vector<std::string>{"-odd.png"} && a.text == "x");
     a = P({"comments", "sprites/a.png", "--force"});
+    CHECK(a.error == &kErrOptionNotFor);
+
+    // 2.151: the sheet of a high-resolution texture, ×2 or ×4 of the original (template only).
+    a = P({"template", "sprites/a.png"});
+    CHECK(!a.error && a.scale == 1);
+    a = P({"template", "sprites/a.png", "--scale", "2"});
+    CHECK(!a.error && a.scale == 2);
+    a = P({"template", "--scale=4", "sprites/a.png", "--out", "a.zip"});
+    CHECK(!a.error && a.scale == 4 && a.out == "a.zip");
+    a = P({"template", "sprites/a.png", "--scale", " 1 "});
+    CHECK(!a.error && a.scale == 1);
+    for (const char* bad : {"3", "8", "x2", "0", "-2"}) {
+        a = P({"template", "sprites/a.png", "--scale", bad});
+        CHECK(a.error == &kErrBadScale || a.error == &kErrUnknownOption);
+        CHECK(a.scale == 1);
+    }
+    a = P({"template", "sprites/a.png", "--scale"});
+    CHECK(a.error == &kErrMissingValue);
+    a = P({"template", "sprites/a.png", "--scale="});
+    CHECK(a.error == &kErrMissingValue);
+    a = P({"propose", "sprites/a.png", "--file", "a.png", "--scale", "2"});
+    CHECK(a.error == &kErrOptionNotFor && a.errorArgs == (std::vector<std::string>{"--scale", "propose"}));
+    a = P({"get", "sprites/a.png", "--scale", "2"});
     CHECK(a.error == &kErrOptionNotFor);
 }
 
@@ -345,6 +368,10 @@ TEST_CASE("cosmic-assets: les sorties") {
     const std::string nova = listingText(Lang::Fr, m, "characters/nova", changes);
     CHECK(contains(nova, "Personnages/Nova  (characters/nova)"));
     CHECK(contains(nova, "  sprites/player/nova.png  Image · 64×48 · 2,9 Ko · révision 3 en ligne · 2 propositions en attente"));
+    // 2.151: a published revision at ×2 or ×4 of the original says so.
+    const Json hires = Json::parse(R"({"changes":[{"path":"sprites/player/nova.png","published":{"revision":4,"scale":2},"proposals":[]}]})");
+    CHECK(contains(listingText(Lang::Fr, m, "characters/nova", hires), "  sprites/player/nova.png  Image · 64×48 · 2,9 Ko · révision 4 en ligne (×2)\n"));
+    CHECK(contains(listingText(Lang::En, m, "characters/nova", hires, &dict), "revision 4 live (×2)"));
     CHECK(contains(nova, "  animations/nova.json  Animation · 1\u202f000 o"));
     const std::string top = listingText(Lang::En, m, "characters", changes, &dict);
     CHECK(contains(top, "Characters  (characters)"));
