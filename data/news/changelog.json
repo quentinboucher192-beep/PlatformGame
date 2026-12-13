@@ -1,4 +1,10 @@
 {
+  "2.148.0": [
+    "Site de gestion (étape 1) : ADMINISTRATION › Assets et le Tableau de bord ont un bouton « Ouvrir le site de gestion », qui ouvre le site dans le navigateur avec un lien de connexion valable 5 minutes et une seule fois (« Copier le lien » s'il ne s'ouvre pas).",
+    "Sur le site : les 1 563 fichiers du jeu rangés par dossiers comme dans le jeu (personnages, ennemis par monde, boss, décors par planète, interface, effets, musiques, sons…), recherche, filtres par type, aperçu, animations et sons lus dans la page, et à quoi sert chaque fichier.",
+    "Favoris gardés sur le serveur, téléchargement d'un fichier ou d'un dossier entier en ZIP, Journal des actions des admins et page « État du serveur » (comptes, joueurs en ligne, version publiée).",
+    "Le site est en lecture seule à cette étape : changer une texture arrive avec l'étape suivante."
+  ],
   "2.147.0": [
     "ADMINISTRATION refaite : les 14 onglets laissent place à un panneau à gauche rangé par thème (Accueil, Communauté, Contenu du jeu, Événements, Outils), réductible à ses icônes ; en haut, le chemin (« ADMINISTRATION › Communauté › Joueurs ») et une ligne qui dit à quoi sert la section. La dernière section ouverte est gardée ; LB / RB passent d'une section à l'autre.",
     "ADMINISTRATION › Tableau de bord : comptes, joueurs en ligne, Journal récent, défis, raids, sauvegardes, modération et cet ordinateur, avec les vrais chiffres du serveur ; chaque carte ouvre sa section. « Aller à… » (Ctrl+K) trouve une section ou un joueur par son pseudo.",

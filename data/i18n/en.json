@@ -20803,6 +20803,10 @@
     "{0} octets": "{0} bytes",
     "État du serveur": "Server status",
     "a créé un lien de connexion au site de gestion": "made a login link to the management site",
-    "s'est connecté au site de gestion": "signed in to the management site"
+    "s'est connecté au site de gestion": "signed in to the management site",
+    "Site de gestion (étape 1) : ADMINISTRATION › Assets et le Tableau de bord ont un bouton « Ouvrir le site de gestion », qui ouvre le site dans le navigateur avec un lien de connexion valable 5 minutes et une seule fois (« Copier le lien » s'il ne s'ouvre pas).": "Management site (step 1): ADMINISTRATION › Assets and the Dashboard have an \"Open the management site\" button, which opens the site in the browser with a login link valid for 5 minutes and only once (\"Copy the link\" if it does not open).",
+    "Sur le site : les 1 563 fichiers du jeu rangés par dossiers comme dans le jeu (personnages, ennemis par monde, boss, décors par planète, interface, effets, musiques, sons…), recherche, filtres par type, aperçu, animations et sons lus dans la page, et à quoi sert chaque fichier.": "On the site: the game's 1,563 files sorted into folders as in the game (characters, enemies by world, bosses, scenery by planet, interface, effects, music, sounds…), search, filters by type, preview, animations and sounds played in the page, and what each file is used for.",
+    "Favoris gardés sur le serveur, téléchargement d'un fichier ou d'un dossier entier en ZIP, Journal des actions des admins et page « État du serveur » (comptes, joueurs en ligne, version publiée).": "Favorites kept on the server, download of a file or of a whole folder as a ZIP, the admins' action Log and a \"Server status\" page (accounts, players online, published version).",
+    "Le site est en lecture seule à cette étape : changer une texture arrive avec l'étape suivante.": "The site is read-only at this step: changing a texture comes with the next step."
   }
 }
