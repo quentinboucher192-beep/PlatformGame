@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import en from "../../data/i18n/en.json";
 import { namesDictionary, serialize, siteDictionary, siteStrings, slots } from "../scripts/site-i18n-lib.mjs";
+import { CHECK_TEXTS } from "../src/pngCheck";
 
 const files: Record<string, string> = Object.fromEntries(
     Object.entries(import.meta.glob("../site/*.{js,html}", { query: "?raw", import: "default", eager: true }) as Record<string, string>).map(
@@ -15,7 +16,7 @@ const strings = (en as { strings: Record<string, string> }).strings;
 
 describe("site de gestion : anglais", () => {
     it("trouve les textes du site", () => {
-        expect(Object.keys(files)).toEqual(expect.arrayContaining(["index.html", "app.js", "assets.js", "journal.js", "status.js", "i18n.js", "api.js"]));
+        expect(Object.keys(files)).toEqual(expect.arrayContaining(["index.html", "app.js", "assets.js", "fiche.js", "anim.js", "journal.js", "status.js", "i18n.js", "api.js"]));
         const texts = siteStrings(files);
         expect(texts.length).toBeGreaterThan(100);
         // t("…") in the scripts, data-t and data-t-aria-label in the page.
@@ -28,6 +29,12 @@ describe("site de gestion : anglais", () => {
         expect(badSlots, "anglais dont les emplacements {0}… diffèrent du français").toEqual([]);
         expect(dict["site|Déconnexion"]).toBe("Log out");
         expect(slots("Afficher plus ({0} de {1})")).toBe(slots(dict["Afficher plus ({0} de {1})"] ?? ""));
+    });
+
+    it("2.149 : chaque vérification d'un PNG importé (le texte du serveur) est connue du site, qui la traduit", () => {
+        const texts = new Set(siteStrings(files));
+        const unknown = Object.values(CHECK_TEXTS).filter((template) => !texts.has(template));
+        expect(unknown, "modèles de server/src/pngCheck.ts absents de server/site/fiche.js (CHECK_TEMPLATES)").toEqual([]);
     });
 
     it("les noms du jeu (dossiers, joueurs) se traduisent avec le même dictionnaire", () => {

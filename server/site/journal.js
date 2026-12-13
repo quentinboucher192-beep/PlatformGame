@@ -24,6 +24,7 @@ const KINDS = [
     ["moderation", N_("Modération")],
     ["backup", N_("Sauvegardes")],
     ["site", N_("Site de gestion")],
+    ["asset", N_("Textures")],
     ["refused", N_("Refus")],
 ];
 
@@ -86,6 +87,12 @@ const ACTIONS = {
     backup_import_abandoned: [N_("Sauvegarde"), N_("a abandonné l'import d'une sauvegarde")],
     admin_site_link: [N_("Site"), N_("a demandé un lien de connexion au site de gestion")],
     site_login: [N_("Site"), N_("Connexion au site de gestion")],
+    admin_asset_uploaded: [N_("Texture"), N_("a importé une nouvelle version d'une texture")],
+    admin_asset_trial: [N_("Texture"), N_("essaie une révision d'une texture dans son jeu")],
+    admin_asset_trial_ended: [N_("Texture"), N_("a arrêté l'essai d'une texture dans son jeu")],
+    admin_asset_published: [N_("Texture"), N_("a publié une révision d'une texture pour tous les joueurs")],
+    admin_asset_rejected: [N_("Texture"), N_("a refusé une révision d'une texture")],
+    admin_asset_restored: [N_("Texture"), N_("a remis l'original d'une texture")],
 };
 
 /** The name the entry is about (a level, an entity, a creation, a clan, an event, a title…), shown as written. */
@@ -93,6 +100,7 @@ function subjectOf(e) {
     const c = e.campaign;
     if (c) return [tn(c.level_name ?? c.level_id), c.version ? t("révision {0}", c.version) : null].filter(Boolean).join(" · ");
     if (e.enemy) return [tn(e.enemy.enemy_name ?? e.enemy.enemy_id), e.enemy.revision ? t("révision {0}", e.enemy.revision) : null].filter(Boolean).join(" · ");
+    if (e.asset?.path) return [e.asset.path, e.asset.revision > 0 ? t("révision {0}", e.asset.revision) : t("original")].join(" · ");
     if (e.creation?.name) return e.creation.name;
     if (e.clan) return e.clan.tag ? `[${e.clan.tag}] ${e.clan.name ?? ""}`.trim() : (e.clan.name ?? "");
     if (e.raid) return tn(e.raid.name ?? "");

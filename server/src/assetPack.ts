@@ -71,6 +71,8 @@ export interface PackAsset {
     durationMs: number;
     uses: PackUse[];
     unused: boolean;
+    /** Why the file may not be replaced ("simulation": the simulation or the replays read it); "" when it may. */
+    locked: string;
     thumb: { offset: number; length: number; width: number; height: number } | null;
 }
 
@@ -96,6 +98,16 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object
 const isCount = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
 const str = (v: unknown, max: number): string | null => (typeof v === "string" && v.length <= max && !CONTROL.test(v) ? v : null);
 const num = (v: unknown, def = 0): number => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : def);
+
+/**
+ * `locked` of a manifest entry (2.149, the game's catalog through pack_assets.py: "simulation" for a PNG the
+ * simulation or the replays read): its reason; a value that is there but not a plain word still locks the file.
+ */
+function lockedOf(v: unknown): string {
+    if (v === undefined || v === null || v === false || v === "") return "";
+    if (typeof v === "string" && /^[A-Za-z0-9_ -]{1,32}$/.test(v)) return v;
+    return "simulation";
+}
 
 /** The current pack (the row published last), null when none was published yet. */
 export async function currentPackRow(db: D1Database): Promise<PackRow | null> {
@@ -211,6 +223,7 @@ export function parseManifest(row: PackRow, text: string): LoadedPack {
             durationMs: Math.floor(num(a.durationMs)),
             uses,
             unused: a.unused === true,
+            locked: lockedOf(a.locked),
             thumb,
         };
         assets.push(asset);
@@ -237,6 +250,7 @@ export function parseManifest(row: PackRow, text: string): LoadedPack {
             durationMs: a.durationMs,
             uses: a.uses,
             unused: a.unused,
+            locked: a.locked,
             thumb: a.thumb ? { width: a.thumb.width, height: a.thumb.height } : null,
         })),
     });
@@ -317,7 +331,7 @@ export function contentTypeOf(path: string): string {
 }
 
 /** Headers of every byte served from the pack: never run as a page, never sniffed. */
-function byteHeaders(ctx: Ctx, extra: Record<string, string>): Headers {
+export function byteHeaders(ctx: Ctx, extra: Record<string, string>): Headers {
     const h = new Headers({
         "x-content-type-options": "nosniff",
         "referrer-policy": "no-referrer",
@@ -355,7 +369,7 @@ export function parseRange(header: string | null, size: number): [number, number
     return [start, end];
 }
 
-async function readRange(ctx: Ctx, pack: LoadedPack, offset: number, length: number): Promise<R2ObjectBody> {
+export async function readRange(ctx: Ctx, pack: LoadedPack, offset: number, length: number): Promise<R2ObjectBody> {
     let obj: R2ObjectBody | null;
     try {
         obj = await ctx.env.STORAGE.get(pack.row.pack_key, { range: { offset, length } });
@@ -455,23 +469,37 @@ function dosStamp(iso: string): { time: number; date: number } {
     };
 }
 
+/** 2.149: a texture replaced online (assetOverrides.ts): its published file in R2, its size and CRC-32. */
+export interface ZipOverride {
+    key: string;
+    bytes: number;
+    crc32: number;
+}
+
 interface ZipPlan {
-    entries: { asset: PackAsset; name: Uint8Array; headerOffset: number }[];
+    /** `source`: the R2 key of a texture replaced online (its published version), null for a file of pack.bin. */
+    entries: { asset: PackAsset; name: Uint8Array; headerOffset: number; source: string | null }[];
     /** Byte ranges of pack.bin read one after the other (neighbouring files together). */
     reads: { offset: number; end: number; entries: number[] }[];
     total: number;
     filesBytes: number;
 }
 
-/** Where each entry goes in the ZIP and which ranges of the pack hold them. */
-export function planZip(assets: PackAsset[]): ZipPlan {
+/**
+ * Where each entry goes in the ZIP and which ranges of the pack hold them. A path of `overrides` goes in with its
+ * published file (read from R2 after the pack's files), under the same name.
+ */
+export function planZip(assets: PackAsset[], overrides: ReadonlyMap<string, ZipOverride> = new Map()): ZipPlan {
     const entries: ZipPlan["entries"] = [];
     let at = 0;
     let filesBytes = 0;
     let central = 0;
-    for (const asset of assets) {
+    const replaced = assets.filter((a) => overrides.has(a.path));
+    for (const original of [...assets.filter((a) => !overrides.has(a.path)), ...replaced]) {
+        const o = overrides.get(original.path);
+        const asset = o ? { ...original, bytes: o.bytes, length: o.bytes, crc32: o.crc32 } : original;
         const name = encoder.encode(asset.path);
-        entries.push({ asset, name, headerOffset: at });
+        entries.push({ asset, name, headerOffset: at, source: o ? o.key : null });
         at += 30 + name.byteLength + asset.length;
         central += 46 + name.byteLength;
         filesBytes += asset.length;
@@ -479,6 +507,7 @@ export function planZip(assets: PackAsset[]): ZipPlan {
     const group = (gap: number) => {
         const reads: ZipPlan["reads"] = [];
         entries.forEach((e, i) => {
+            if (e.source) return;
             const last = reads[reads.length - 1];
             if (last && e.asset.offset >= last.end && e.asset.offset - last.end <= gap) {
                 last.entries.push(i);
@@ -590,6 +619,14 @@ async function writeZip(ctx: Ctx, pack: LoadedPack, plan: ZipPlan, writable: Wri
                 pos = e.asset.offset + e.asset.length;
             }
         }
+        // 2.149: the textures replaced online, last (their published file, read whole from R2).
+        for (const e of plan.entries) {
+            if (!e.source) continue;
+            await write(localHeader(e, stamp));
+            const obj = await ctx.env.STORAGE.get(e.source);
+            if (!obj || obj.size !== e.asset.length) throw new Error("replaced file missing or of another size: " + e.source);
+            await new ExactReader(obj.body.getReader() as ReadableStreamDefaultReader<Uint8Array>).take(e.asset.length, write);
+        }
         await write(centralDirectory(plan, stamp));
         await writer.close();
     } catch (e) {
@@ -599,10 +636,10 @@ async function writeZip(ctx: Ctx, pack: LoadedPack, plan: ZipPlan, writable: Wri
 }
 
 /** GET …/assets/zip: a STORED ZIP of the folder's files, streamed with its exact length. */
-export function serveZip(ctx: Ctx, pack: LoadedPack, folder: PackFolder): Response {
+export function serveZip(ctx: Ctx, pack: LoadedPack, folder: PackFolder, overrides: ReadonlyMap<string, ZipOverride> = new Map()): Response {
     const assets = assetsOfFolder(pack, folder.id);
     if (assets.length === 0) throw new ApiError(404, "FOLDER_EMPTY", "Ce dossier ne contient aucun asset.");
-    const plan = planZip(assets);
+    const plan = planZip(assets, overrides);
     if (plan.filesBytes > ZIP_MAX_BYTES || assets.length > ZIP_MAX_FILES) {
         const mb = Math.ceil(plan.filesBytes / (1024 * 1024));
         throw new ApiError(

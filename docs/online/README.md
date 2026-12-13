@@ -19,7 +19,7 @@ Le jeu reste entièrement jouable sans compte et sans Internet.
 | [RULES.md](RULES.md) | Catégories, validation des records, statuts, niveaux de confiance, limites de l'anti-triche |
 | [REPLAY_FORMAT.md](REPLAY_FORMAT.md) | Format binaire des replays (CPRP / CPRZ) et déterminisme du moteur |
 | [PRIVACY.md](PRIVACY.md) | Données personnelles, localisation, RGPD |
-| [SITE.md](SITE.md) | Site de gestion (compte admin, ouvert depuis le jeu) : assets du jeu, Journal, état du serveur ; connexion, sécurité, paquet d'assets à publier |
+| [SITE.md](SITE.md) | Site de gestion (compte admin, ouvert depuis le jeu) : assets du jeu, Journal, état du serveur ; textures remplacées en ligne (2.149) ; connexion, sécurité, paquet d'assets à publier |
 | [BACKUP.md](BACKUP.md) | Sauvegarde complète et restauration (compte admin) : copies, fichier chiffré `.cpbk`, import, restauration manuelle |
 | [CAMPAIGN_REVISIONS.md](CAMPAIGN_REVISIONS.md) | Révisions de la campagne publiées par un admin (2.45) : éditeur, étapes de la campagne, choix « Réinitialiser » / « Garder les records » et report des classements, routes, téléchargement par le jeu |
 | [ENEMY_REVISIONS.md](ENEMY_REVISIONS.md) | Entités natives (ennemis, boss) modifiées et publiées par un admin (2.46) |

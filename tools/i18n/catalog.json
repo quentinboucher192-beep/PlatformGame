@@ -181,7 +181,8 @@
   {
    "fr": "(rien)",
    "where": [
-    "engine/core/ReportExtras.cpp"
+    "engine/core/ReportExtras.cpp",
+    "server/site/fiche.js"
    ]
   },
   {
@@ -822,6 +823,13 @@
    ]
   },
   {
+   "fr": "16 bits par canal : le jeu les affiche en 8 bits.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
    "fr": "16 images au plus : seules les 16 premières seront prises.",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -1421,6 +1429,12 @@
    ]
   },
   {
+   "fr": "a arrêté l'essai d'une texture dans son jeu",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "a changé le niveau du salon d'un joueur : {0} → {1}",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -1694,6 +1708,12 @@
    ]
   },
   {
+   "fr": "a importé une nouvelle version d'une texture",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "a lancé l'import d'une sauvegarde",
    "where": [
     "server/site/journal.js"
@@ -1827,6 +1847,12 @@
    ]
   },
   {
+   "fr": "a publié une révision d'une texture pour tous les joueurs",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "a publié {0} : {1} joueur prévenu",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -1854,6 +1880,12 @@
    "fr": "a quitté le salon",
    "where": [
     "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "a refusé une révision d'une texture",
+   "where": [
+    "server/site/journal.js"
    ]
   },
   {
@@ -1925,6 +1957,12 @@
   },
   {
    "fr": "a remis en ligne une révision d'un niveau de la campagne",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
+   "fr": "a remis l'original d'une texture",
    "where": [
     "server/site/journal.js"
    ]
@@ -3581,6 +3619,7 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/level_editor/LevelEditorMenus.cpp",
+    "server/site/fiche.js",
     "ui/screens/AdminReports.cpp",
     "ui/screens/GhostSetupScene.cpp"
    ]
@@ -3589,6 +3628,13 @@
    "fr": "Affichage automatique à proximité",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Affichage seulement : la simulation et les replays ne lisent pas ce fichier, les records restent valables.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
    ]
   },
   {
@@ -3985,6 +4031,12 @@
    "fr": "Ajouté à vos favoris.",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ajuster",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -4570,6 +4622,7 @@
     "editors/enemy_editor/EnemyEditorScene.cpp",
     "game/content/AssetCatalog.cpp",
     "server/site/assets.js",
+    "server/site/fiche.js",
     "ui/screens/AdminEnemies.cpp",
     "ui/screens/CreatureArt.cpp"
    ]
@@ -4687,6 +4740,7 @@
    "fr": "Animations",
    "where": [
     "server/site/assets.js",
+    "server/site/fiche.js",
     "ui/screens/AdminAssets.cpp"
    ]
   },
@@ -4840,6 +4894,7 @@
     "editors/level_editor/LevelEditorDialogs.cpp",
     "editors/level_editor/LevelEditorFiles.cpp",
     "editors/shared/EditorExplorer.cpp",
+    "server/site/fiche.js",
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp",
     "ui/online/RaidTestGuests.cpp",
@@ -5100,6 +5155,12 @@
    "fr": "Aperçu : course",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "Aperçu : la révision {0} publiée, celle que voient les joueurs (la fiche montre l'original à côté).",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -5503,7 +5564,8 @@
   {
    "fr": "Après",
    "where": [
-    "game/tas/TasAdvice.cpp"
+    "game/tas/TasAdvice.cpp",
+    "server/site/fiche.js"
    ]
   },
   {
@@ -6103,6 +6165,24 @@
    ]
   },
   {
+   "fr": "Arrêter l'essai",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Arrêter l'essai ?",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Arrêter l'essai dans mon jeu",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "Arrêtez l'entraînement en cours pour oublier une configuration : il garde la mémoire et la réécrirait.",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
@@ -6403,9 +6483,17 @@
    ]
   },
   {
+   "fr": "Asset du paquet actuel : image PNG de {0} × {1} pixels",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
    "fr": "Assets",
    "where": [
     "server/site/assets.js",
+    "server/site/fiche.js",
     "server/site/index.html",
     "server/site/status.js",
     "ui/screens/AdminNav.cpp"
@@ -8839,7 +8927,9 @@
    "where": [
     "server/site/api.js",
     "server/site/assets.js",
+    "server/site/fiche.js",
     "server/site/status.js",
+    "server/src/pngCheck.ts",
     "server/src/site.ts"
    ]
   },
@@ -9514,6 +9604,13 @@
    ]
   },
   {
+   "fr": "Aucune donnée d'image (bloc IDAT).",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
    "fr": "Aucune entité dans ce jeu.",
    "where": [
     "ui/screens/AdminEnemies.cpp"
@@ -9890,6 +9987,12 @@
    ]
   },
   {
+   "fr": "Aucune texture remplacée ni proposée : la fiche d'une image permet d'en importer une nouvelle version.",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "Aucune traînée créée pour l'instant : « Nouvelle traînée » pour commencer.",
    "where": [
     "ui/screens/AdminCreations.cpp"
@@ -9899,6 +10002,12 @@
    "fr": "Aucune version nommée pour l'instant.",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aucune vérification enregistrée.",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -10499,6 +10608,18 @@
    "fr": "Avancez quand le faisceau éclaire votre chemin, et ne sautez jamais dans le noir.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Avant",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Avant / après",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -12037,6 +12158,20 @@
    ]
   },
   {
+   "fr": "Bloc critique inconnu « {0} » : le jeu refuserait l'image.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "Bloc de fin IEND invalide (il doit être vide).",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
    "fr": "Bloc de terrain",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -12052,6 +12187,27 @@
    "fr": "bloc {0} altéré, déplacé ou manquant",
    "where": [
     "server/src/backupFormat.ts"
+   ]
+  },
+  {
+   "fr": "Bloc « {0} » abîmé : CRC faux (octet {1}).",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "Bloc « {0} » mal placé : le jeu refuserait l'image.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "Bloc « {0} » répété.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
    ]
   },
   {
@@ -13632,6 +13788,12 @@
    ]
   },
   {
+   "fr": "C'est la version que voient les joueurs.",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "C'est le compte connecté : saisissez le pseudonyme de l'ANCIEN compte.",
    "where": [
     "server/src/accountMigration.ts",
@@ -14928,6 +15090,13 @@
    ]
   },
   {
+   "fr": "Ce chemin n'est pas dans le paquet d'assets actuel.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
    "fr": "Ce clan a trop de demandes en attente : réessayez plus tard.",
    "where": [
     "server/src/clans.ts"
@@ -15142,6 +15311,13 @@
    "fr": "Ce fichier de la corbeille n'est pas un niveau lisible.",
    "where": [
     "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
+   "fr": "Ce fichier est introuvable sur le serveur.",
+   "where": [
+    "server/site/api.js",
+    "server/src/assetOverrides.ts"
    ]
   },
   {
@@ -16453,6 +16629,19 @@
    ]
   },
   {
+   "fr": "Cet asset montre déjà l'original dans tous les jeux.",
+   "where": [
+    "server/site/api.js",
+    "server/src/assetOverrides.ts"
+   ]
+  },
+  {
+   "fr": "Cet asset n'a jamais été remplacé.",
+   "where": [
+    "server/src/assetOverrides.ts"
+   ]
+  },
+  {
    "fr": "Cet asset n'a pas de vignette.",
    "where": [
     "server/src/assetPack.ts"
@@ -16461,19 +16650,33 @@
   {
    "fr": "Cet asset n'est pas dans le paquet d'assets actuel.",
    "where": [
+    "server/src/assetOverrides.ts",
     "server/src/site.ts"
+   ]
+  },
+  {
+   "fr": "Cet asset n'est plus dans le paquet d'assets actuel : sa révision ne peut plus être essayée ni publiée.",
+   "where": [
+    "server/src/assetOverrides.ts"
    ]
   },
   {
    "fr": "Cet asset n'est plus dans le paquet d'assets actuel.",
    "where": [
-    "server/site/api.js"
+    "server/site/api.js",
+    "server/site/fiche.js"
    ]
   },
   {
    "fr": "Cet asset n'est plus installé.",
    "where": [
     "ui/screens/AdminAssets.cpp"
+   ]
+  },
+  {
+   "fr": "Cet asset ne peut pas être remplacé.",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -16915,15 +17118,40 @@
    ]
   },
   {
+   "fr": "Cette révision est déjà en ligne pour tous les joueurs.",
+   "where": [
+    "server/site/api.js",
+    "server/src/assetOverrides.ts"
+   ]
+  },
+  {
    "fr": "Cette révision est désactivée.",
    "where": [
     "server/src/campaignRevisions.ts"
    ]
   },
   {
+   "fr": "Cette révision n'existe plus.",
+   "where": [
+    "server/site/api.js"
+   ]
+  },
+  {
    "fr": "Cette révision ne se joue pas avec cette version du jeu : mettez le jeu à jour.",
    "where": [
     "ui/screens/AdminCampaign.cpp"
+   ]
+  },
+  {
+   "fr": "Cette révision vient de changer : la fiche est rechargée.",
+   "where": [
+    "server/site/api.js"
+   ]
+  },
+  {
+   "fr": "Cette révision vient de changer : recharge la fiche.",
+   "where": [
+    "server/src/assetOverrides.ts"
    ]
   },
   {
@@ -17203,6 +17431,12 @@
    "fr": "change d'étage avant la lame",
    "where": [
     "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "Change le fond sous les pixels transparents",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -18220,6 +18454,7 @@
   {
    "fr": "chemin d'asset attendu",
    "where": [
+    "server/src/assetOverrides.ts",
     "server/src/site.ts"
    ]
   },
@@ -18475,6 +18710,12 @@
    ]
   },
   {
+   "fr": "Choisir un fichier…",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "Choisir…",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp",
@@ -18497,6 +18738,30 @@
    "fr": "choisis ce qu'il veut dire",
    "where": [
     "ui/screens/AdminTasWords.cpp"
+   ]
+  },
+  {
+   "fr": "Choisis une version pour la comparer et décider ; republier une révision retirée la rétablit.",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Choisis une version « après » pour décider.",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Choisis une version « après » pour voir ses vérifications.",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Choisis une version à montrer.",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -19825,6 +20090,7 @@
    "fr": "Clips",
    "where": [
     "server/site/assets.js",
+    "server/site/fiche.js",
     "ui/screens/AdminAssets.cpp"
    ]
   },
@@ -21341,6 +21607,12 @@
    "fr": "comptes pseudo rôle admin ordinateur migration fiche",
    "where": [
     "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
+   "fr": "Compteur des textures remplacées : il ne fait que croître (relevé par chaque import).",
+   "where": [
+    "server/src/backups.ts"
    ]
   },
   {
@@ -25513,9 +25785,21 @@
    ]
   },
   {
+   "fr": "Curseur : avant à gauche, après à droite",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "Curseur dans la courbe",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Curseur superposé",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -25545,6 +25829,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Côte à côte",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -28440,6 +28730,13 @@
    ]
   },
   {
+   "fr": "Différent de l'original et des révisions déjà importées",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
    "fr": "Dim",
    "where": [
     "ui/screens/AdminCalendar.cpp"
@@ -28471,6 +28768,13 @@
    "where": [
     "game/levels/LevelData.cpp",
     "server/src/campaignRevisions.ts"
+   ]
+  },
+  {
+   "fr": "Dimensions {0} × {1} : l'original mesure {2} × {3} pixels. Une texture remplacée garde exactement sa taille (la grille d'une planche ne change pas).",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
    ]
   },
   {
@@ -28963,6 +29267,34 @@
    "fr": "données après la fin de la sauvegarde",
    "where": [
     "server/src/backups.ts"
+   ]
+  },
+  {
+   "fr": "Données d'image (IDAT) coupées par d'autres blocs.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "Données d'image en trop : plus que les {0} octets attendus.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "Données d'image illisibles : la décompression a échoué.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "Données d'image incomplètes : {0} octets décompressés pour {1} attendus.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
    ]
   },
   {
@@ -30024,6 +30356,7 @@
   {
    "fr": "Décision",
    "where": [
+    "server/site/fiche.js",
     "ui/screens/AdminTasMind.cpp"
    ]
   },
@@ -30063,6 +30396,13 @@
    "fr": "Décodage d'une image de création",
    "where": [
     "game/cosmetics/CreationImages.cpp"
+   ]
+  },
+  {
+   "fr": "Décompression complète : {0} octets de pixels, exactement la taille attendue",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
    ]
   },
   {
@@ -32443,6 +32783,12 @@
    ]
   },
   {
+   "fr": "Elle reste dans l'historique mais ne sera jamais servie au jeu ; les essais en cours s'arrêtent.",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "Elle s'ajoute à la progression de cet ordinateur : le meilleur de chaque côté est gardé (meilleurs temps, succès, statistiques, sans double compte) et le temps de jeu s'additionne. Les sauvegardes actuelles sont d'abord copiées dans le dossier saves.",
    "where": [
     "ui/screens/OnlineMigration.cpp"
@@ -32831,6 +33177,7 @@
   {
    "fr": "En attente",
    "where": [
+    "server/site/fiche.js",
     "ui/screens/AdminModeration.cpp",
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/CoopLobbyScene.cpp"
@@ -33406,6 +33753,8 @@
     "game/content/AssetCatalog.cpp",
     "game/ghost/PersonalBests.cpp",
     "game/online/OnlineTypes.cpp",
+    "server/site/assets.js",
+    "server/site/fiche.js",
     "ui/online/OnlineWidgets.cpp",
     "ui/screens/AdminGifts.cpp",
     "ui/screens/AdminScene.cpp",
@@ -33472,6 +33821,12 @@
     "ui/screens/GhostSetupScene.cpp",
     "ui/screens/ReplayCompareSetupScene.cpp",
     "ui/screens/StatisticsLevels.cpp"
+   ]
+  },
+  {
+   "fr": "En ligne pour tous les joueurs depuis le {0} (par {1}).",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -33766,6 +34121,34 @@
    "where": [
     "game/online/Replay.cpp",
     "server/src/replay.ts"
+   ]
+  },
+  {
+   "fr": "En-tête IHDR absent ou mal placé : il doit suivre la signature.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "En-tête IHDR abîmé : CRC faux.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "En-tête IHDR en premier : {0} × {1} pixels",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "En-tête IHDR invalide : méthode de compression, de filtre ou d'entrelacement inconnue.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
    ]
   },
   {
@@ -35395,6 +35778,12 @@
    ]
   },
   {
+   "fr": "Envoi de {0}…",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "Envoi du fichier…",
    "where": [
     "ui/screens/AdminBackups.cpp"
@@ -35466,6 +35855,7 @@
    "where": [
     "editors/level_editor/LevelEditorCampaign.cpp",
     "editors/level_editor/LevelEditorChat.cpp",
+    "server/site/fiche.js",
     "ui/online/CommentsPanel.cpp",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminCampaign.cpp",
@@ -35892,6 +36282,12 @@
    ]
   },
   {
+   "fr": "Essai",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "essai",
    "where": [
     "game/achievements/AchievementSuggestions.cpp",
@@ -35899,9 +36295,29 @@
    ]
   },
   {
+   "fr": "Essai arrêté : ton jeu montre ce que voient les joueurs.",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Essai dans mon jeu : révision {0}",
+   "where": [
+    "server/site/assets.js",
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "Essai déjà enregistré.",
    "where": [
     "server/src/challenges.ts"
+   ]
+  },
+  {
+   "fr": "Essai en cours",
+   "where": [
+    "server/site/assets.js",
+    "server/site/fiche.js"
    ]
   },
   {
@@ -35971,6 +36387,12 @@
    ]
   },
   {
+   "fr": "essaie une révision d'une texture dans son jeu",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "Essais",
    "where": [
     "ui/screens/AdminTas.cpp",
@@ -36024,6 +36446,24 @@
    "fr": "Essayage",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Essayer d'abord dans mon jeu",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Essayer dans mon jeu",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Essayer la révision {0} dans ton jeu ?",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -36082,6 +36522,12 @@
    "where": [
     "ui/screens/AdminTasAbout.cpp",
     "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
+   "fr": "Essayée par : {0}",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -36861,6 +37307,12 @@
    ]
   },
   {
+   "fr": "Faite sur un autre original (une autre version du jeu) : elle ne peut plus être essayée ni publiée.",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "Falaise de l'aqueduc",
    "where": [
     "data/levels/pyralis_02.json"
@@ -37075,6 +37527,12 @@
     "editors/level_editor/LevelEditorCycle.cpp",
     "server/site/assets.js",
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Favoris gardés sur le serveur, téléchargement d'un fichier ou d'un dossier entier en ZIP, Journal des actions des admins et page « État du serveur » (comptes, joueurs en ligne, version publiée).",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -37400,6 +37858,18 @@
    "fr": "Fiche de l'événement",
    "where": [
     "ui/screens/RaidRecapScene.cpp"
+   ]
+  },
+  {
+   "fr": "Fiche de la planche",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
+   "fr": "Fiche de la texture",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -37791,6 +38261,7 @@
   {
    "fr": "Fichier introuvable.",
    "where": [
+    "server/src/assetOverrides.ts",
     "server/src/community.ts",
     "server/src/enemyRevisions.ts",
     "server/src/releases.ts"
@@ -37873,11 +38344,31 @@
    ]
   },
   {
+   "fr": "Fichier refusé par les vérifications du serveur : rien n'a été enregistré.",
+   "where": [
+    "server/site/api.js"
+   ]
+  },
+  {
    "fr": "fichier tronqué",
    "where": [
     "game/online/Replay.cpp",
     "server/src/backupFormat.ts",
     "server/src/replay.ts"
+   ]
+  },
+  {
+   "fr": "Fichier tronqué : le bloc de fin IEND manque.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "Fichier tronqué : le bloc « {0} » dépasse la fin du fichier (octet {1}).",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
    ]
   },
   {
@@ -37936,6 +38427,13 @@
    ]
   },
   {
+   "fr": "Fichier trop lourd : plus de 16 Mo.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
    "fr": "Fichier trop petit pour être une sauvegarde Cosmic Online.",
    "where": [
     "server/src/backups.ts"
@@ -37972,6 +38470,20 @@
    ]
   },
   {
+   "fr": "Fichier verrouillé ({0}) : la simulation ou les replays le lisent, il ne peut pas être remplacé.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "Fichier verrouillé : la simulation ou les replays le lisent, il ne peut pas être remplacé.",
+   "where": [
+    "server/site/api.js",
+    "server/src/assetOverrides.ts"
+   ]
+  },
+  {
    "fr": "fichier vide",
    "where": [
     "game/cosmetics/CreationImages.cpp",
@@ -37987,6 +38499,8 @@
   {
    "fr": "Fichier vide.",
    "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts",
     "ui/widgets/AssetPreview.cpp"
    ]
   },
@@ -38142,6 +38656,13 @@
    "fr": "filtre",
    "where": [
     "ui/screens/GiftsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Filtre de ligne inconnu ({0}) dans les données d'image.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
    ]
   },
   {
@@ -38730,6 +39251,24 @@
    ]
   },
   {
+   "fr": "Fond : clair",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Fond : damier",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Fond : sombre",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "Fond uni → transparent",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -38959,6 +39498,13 @@
    ]
   },
   {
+   "fr": "Format de couleur que le jeu ne lit pas (type {0}, {1} bits).",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
    "fr": "format inconnu",
    "where": [
     "game/tas/TasFile.cpp",
@@ -38998,6 +39544,41 @@
     "server/src/leaderboards.ts",
     "server/src/levels.ts",
     "server/src/validate.ts"
+   ]
+  },
+  {
+   "fr": "Format lu par le jeu : gris avec transparence, {0} bits par canal",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "Format lu par le jeu : niveaux de gris, {0} bits",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "Format lu par le jeu : palette de {0} couleurs, {1} bits par pixel",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "Format lu par le jeu : RVB, {0} bits par canal",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "Format lu par le jeu : RVBA, {0} bits par canal",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
    ]
   },
   {
@@ -41338,6 +41919,12 @@
    ]
   },
   {
+   "fr": "Glisse un PNG ici",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "Glisser d'un bout à l'autre · clic droit : couleur 2",
    "where": [
     "ui/studio/StudioCanvas.cpp"
@@ -43221,6 +43808,7 @@
    "fr": "Historique",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp",
+    "server/site/fiche.js",
     "ui/screens/AdminCampaign.cpp",
     "ui/screens/AdminEnemies.cpp",
     "ui/screens/OnlineRankingScene.cpp"
@@ -43511,6 +44099,12 @@
    "fr": "Hors de vue (s)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Hors du paquet actuel",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -44286,9 +44880,23 @@
    ]
   },
   {
+   "fr": "Identique à l'original : rien à remplacer.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
    "fr": "Identique à l'éditeur.",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
+   "fr": "Identique à la révision {0} de cet asset.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
    ]
   },
   {
@@ -44898,6 +45506,13 @@
    ]
   },
   {
+   "fr": "Image fixe (pas d'APNG)",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
    "fr": "Image illisible.",
    "where": [
     "ui/studio/StudioSlicer.cpp"
@@ -45013,6 +45628,13 @@
    ]
   },
   {
+   "fr": "Image vide : 0 pixel de large ou de haut.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
    "fr": "Image vide.",
    "where": [
     "game/cosmetics/CreationImages.cpp"
@@ -45040,6 +45662,13 @@
    "fr": "Image à",
    "where": [
     "ui/screens/AdminReportsLive.cpp"
+   ]
+  },
+  {
+   "fr": "Image à palette sans palette (PLTE).",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
    ]
   },
   {
@@ -45279,6 +45908,12 @@
    ]
   },
   {
+   "fr": "Importer une nouvelle version",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "Importer une sauvegarde…",
    "where": [
     "ui/screens/AdminBackups.cpp"
@@ -45325,6 +45960,12 @@
    "fr": "Importé",
    "where": [
     "game/content/ContentDatabase.cpp"
+   ]
+  },
+  {
+   "fr": "importée par {0} le {1}",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -45650,6 +46291,12 @@
    "fr": "Infatigable",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Information :",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -49052,6 +49699,12 @@
    ]
   },
   {
+   "fr": "L'image n'a pas pu être lue.",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "L'import a échoué à l'étape « {0} » : rien n'a été remplacé.{1}",
    "where": [
     "server/src/backups.ts"
@@ -49334,6 +49987,26 @@
    "fr": "L'ordre des ennemis d'une arène, quand tu le lui conseilles.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "L'original a changé dans le paquet actuel (nouvelle version du jeu) : importe une nouvelle version faite sur l'original actuel.",
+   "where": [
+    "server/site/api.js",
+    "server/src/assetOverrides.ts"
+   ]
+  },
+  {
+   "fr": "L'original n'est pas un fichier PNG lisible : il ne peut pas être remplacé.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "L'original ne sera plus montré.",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -51687,6 +52360,12 @@
    ]
   },
   {
+   "fr": "La révision n'a pas pu être enregistrée.",
+   "where": [
+    "server/src/assetOverrides.ts"
+   ]
+  },
+  {
    "fr": "La révision {0} de cette entité n'est pas téléchargée : revenez à l'administration et actualisez, ou mettez le jeu à jour.",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -51723,9 +52402,21 @@
    ]
   },
   {
+   "fr": "La révision {0} est retirée (elle reste dans l'historique et pourra être republiée).",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "La révision {0} revient avec ses propres classements, tels qu'ils étaient. Ceux de la révision {1} restent archivés avec elle, jamais mélangés.",
    "where": [
     "ui/screens/AdminCampaign.cpp"
+   ]
+  },
+  {
+   "fr": "La révision {0}, en ligne aujourd'hui, sera retirée (elle reste dans l'historique).",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -51945,6 +52636,12 @@
    "fr": "La serre du Jardinier, assez grande pour huit joueurs : ses cisailles balaient l'arène, ses graines deviennent des lianes, ses ronces avancent depuis les murs, puis il accélère le temps de toute la serre.",
    "where": [
     "data/raids/essais/jardinier/zone_1.json"
+   ]
+  },
+  {
+   "fr": "la simulation ou les replays le lisent : il ne peut pas être remplacé.",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -53418,6 +54115,7 @@
   {
    "fr": "Le corps doit être l'image PNG (image/png).",
    "where": [
+    "server/src/assetOverrides.ts",
     "server/src/creationAssets.ts"
    ]
   },
@@ -53492,6 +54190,12 @@
    "fr": "Le créateur choisit les touches de son niveau dans l'éditeur (« Touches des pouvoirs ») ; le joueur peut les changer pour lui dans le choix du niveau (« Touches… », juste avant « Jouer ») et dans la pause (« Touches de ce niveau »).",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Le curseur compare deux versions : choisis-en une « avant » et une « après ».",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -54059,6 +54763,12 @@
    ]
   },
   {
+   "fr": "Le fichier doit être une image PNG.",
+   "where": [
+    "server/site/api.js"
+   ]
+  },
+  {
    "fr": "Le fichier du niveau n'est pas valide.",
    "where": [
     "server/src/campaignRevisions.ts"
@@ -54074,6 +54784,18 @@
    "fr": "Le fichier est effacé de cet ordinateur (et son minidump, s'il en a un).",
    "where": [
     "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Le fichier livré avec le jeu, dans son paquet d'assets (version {0}).",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Le fichier n'a pas passé les vérifications du serveur : rien n'a été enregistré.",
+   "where": [
+    "server/src/assetOverrides.ts"
    ]
   },
   {
@@ -56811,6 +57533,12 @@
    ]
   },
   {
+   "fr": "Le site est en lecture seule à cette étape : changer une texture arrive avec l'étape suivante.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Le soir où l'étoile du centre s'effondra, le contremaître lui confia les feux, jusqu'à leur retour.",
    "where": [
     "data/stories/titan.json"
@@ -57366,6 +58094,12 @@
    ]
   },
   {
+   "fr": "Le ZIP du dossier contient la version publiée.",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "le {0}",
    "where": [
     "ui/screens/ClanScene.cpp",
@@ -57422,6 +58156,7 @@
     "editors/enemy_editor/EnemyEditorScene.cpp",
     "editors/level_editor/LevelEditorCycle.cpp",
     "server/site/assets.js",
+    "server/site/fiche.js",
     "ui/screens/AdminTasBest.cpp",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/ReplayScene.cpp",
@@ -57514,6 +58249,12 @@
    ]
   },
   {
+   "fr": "Lecture de la fiche…",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "Lecture de la meilleure course",
    "where": [
     "ui/screens/AdminTasBest.cpp"
@@ -57571,6 +58312,12 @@
    "fr": "Lecture des chiffres en direct…",
    "where": [
     "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "Lecture des clips…",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -57765,7 +58512,6 @@
   {
    "fr": "Lecture seule : rien n'est modifié ici.",
    "where": [
-    "server/site/assets.js",
     "ui/screens/AdminAssets.cpp"
    ]
   },
@@ -58193,6 +58939,12 @@
    "fr": "Les clans présents à la chute d'Asterion.",
    "where": [
     "ui/screens/AsterionFilm.cpp"
+   ]
+  },
+  {
+   "fr": "Les clips de cette animation n'ont pas pu être lus.",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -58992,6 +59744,12 @@
    "fr": "Les joueurs simulés traversent les salles instables, se répartissent sur les cases de midi et battent la Sentinelle.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les joueurs voient la révision {0} à la place de l'original.",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -59842,9 +60600,27 @@
    ]
   },
   {
+   "fr": "Les textures (images PNG) se remplacent depuis leur fiche ; les autres fichiers sont en lecture seule.",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "Les textures inutilisées depuis une minute sont libérées, et une erreur en arrière-plan ne ferme plus le jeu.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les textures marquées « Modifié » montrent leur version publiée, celle que voient les joueurs (le ZIP la contient aussi).",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
+   "fr": "Les textures remplacées en ligne, essayées ou proposées, les plus récentes d'abord. Leur fiche montre l'avant / après et les décisions.",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -61032,6 +61808,18 @@
    "fr": "Livré",
    "where": [
     "ui/screens/AdminTasMind.cpp"
+   ]
+  },
+  {
+   "fr": "Livré avec la version {0} du jeu",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Livré avec le jeu",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -64082,6 +64870,12 @@
    ]
   },
   {
+   "fr": "Modifié",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "modifié",
    "where": [
     "editors/level_editor/LevelEditorFiles.cpp",
@@ -64109,9 +64903,21 @@
    ]
   },
   {
+   "fr": "Modifié · révision {0} en ligne",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "Modifiée le",
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp"
+   ]
+  },
+  {
+   "fr": "Modifiés et propositions",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -64159,6 +64965,12 @@
    "where": [
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "moi",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -65932,6 +66744,13 @@
    "fr": "même échelle (0 à 100 %) pour les deux courbes",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Mêmes dimensions que l'original : {0} × {1} pixels",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
    ]
   },
   {
@@ -70180,6 +70999,24 @@
    ]
   },
   {
+   "fr": "Original",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "original",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
+   "fr": "Original en ligne",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "Origine",
    "where": [
     "ui/screens/StatisticsScene.cpp"
@@ -70238,6 +71075,12 @@
    "fr": "Ossuaire oublié",
    "where": [
     "data/raids/asterion/crane/branch.json"
+   ]
+  },
+  {
+   "fr": "ou",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -70621,6 +71464,12 @@
    ]
   },
   {
+   "fr": "Ouvrir la fiche",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "Ouvrir la modération",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -70979,6 +71828,13 @@
    "fr": "Palette",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "Palette (PLTE) invalide pour ce format de couleur.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
    ]
   },
   {
@@ -72254,6 +73110,12 @@
    ]
   },
   {
+   "fr": "Pas de fichier pour cette version.",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "Pas de l'ombre",
    "where": [
     "data/enemies/echo_nyxara.json",
@@ -72788,6 +73650,13 @@
    "where": [
     "game/enemies/EnemyPackage.cpp",
     "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "Pas un fichier PNG : sa signature manque.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
    ]
   },
   {
@@ -73702,6 +74571,7 @@
     "editors/level_editor/LevelEditorCycle.cpp",
     "engine/input/InputTypes.cpp",
     "server/site/assets.js",
+    "server/site/fiche.js",
     "ui/screens/AdminTasBest.cpp",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/ReplayScene.cpp",
@@ -75256,6 +76126,12 @@
    ]
   },
   {
+   "fr": "Planche : la révision {0} publiée, celle que voient les joueurs.",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "planche de l'animation invalide",
    "where": [
     "game/online/EnemyRevisions.cpp"
@@ -76169,6 +77045,12 @@
    ]
   },
   {
+   "fr": "Plus aucun remplacement pour {0} : tous les jeux reprennent le fichier livré avec le jeu. {1} Les essais en cours s'arrêtent.",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "plus court que cycleSeconds attendu",
    "where": [
     "game/enemies/EnemyPackage.cpp",
@@ -76480,6 +77362,25 @@
    ]
   },
   {
+   "fr": "PNG animé (APNG, bloc « {0} ») : le jeu n'en montrerait que la première image ; enregistre une image fixe.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "PNG de la taille de l'original ; 16 Mo au plus.",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "PNG de {0} × {1} pixels, comme l'original ; 16 Mo au plus.",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "PNG exporté : {0}",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp"
@@ -76525,6 +77426,13 @@
    "fr": "Poids (probabilité)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Poids : {0} Ko, au plus 16 Mo",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
    ]
   },
   {
@@ -77658,6 +78566,12 @@
    ]
   },
   {
+   "fr": "Pour : {0} ({1})",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "Pour avoir apaisé la Liche des Catacombes.",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -78555,6 +79469,13 @@
    ]
   },
   {
+   "fr": "Profil de couleur ({0}) ignoré par le jeu : il affiche les pixels tels quels, un navigateur peut les montrer un peu autrement.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
    "fr": "Profil indisponible.",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
@@ -78925,6 +79846,18 @@
    "fr": "Proposer",
    "where": [
     "editors/level_editor/LevelEditorPowerKeys.cpp"
+   ]
+  },
+  {
+   "fr": "Proposition",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
+   "fr": "Propositions",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -79679,6 +80612,12 @@
    ]
   },
   {
+   "fr": "Publier : le serveur sert ce fichier à tous les jeux, qui le téléchargent en arrière-plan ; un jeu hors ligne le reçoit à sa prochaine connexion, et un jeu dont l'original diffère (autre version du jeu) garde le sien. Essayer : seul ton jeu le reçoit. Affichage seulement : les parties, les replays et les records ne changent pas. Chaque décision va au Journal.",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "Publier demande un compte (jouer n'en demande jamais).",
    "where": [
     "ui/screens/CommunityPublishScene.cpp"
@@ -79709,6 +80648,12 @@
    ]
   },
   {
+   "fr": "Publier la révision {0} ?",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "Publier la révision{0} de « {1} »",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp"
@@ -79718,6 +80663,12 @@
    "fr": "Publier la révision…",
    "where": [
     "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Publier pour tous les joueurs",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -79823,6 +80774,12 @@
    "fr": "Publiée le",
    "where": [
     "server/site/status.js"
+   ]
+  },
+  {
+   "fr": "Publiée le {0} par {1}",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -83573,6 +84530,18 @@
    ]
   },
   {
+   "fr": "Refuser la proposition",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Refuser la révision {0} ?",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "REFUSÉ",
    "where": [
     "game/online/OnlineTypes.cpp"
@@ -83628,6 +84597,12 @@
    ]
   },
   {
+   "fr": "Refusée",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "refusée",
    "where": [
     "ui/online/RaidTestGuests.cpp",
@@ -83657,6 +84632,18 @@
    "fr": "Refusée ici : une autre startpos est déjà à cet endroit (une seule par endroit).",
    "where": [
     "ui/screens/TrainingMarksPanel.cpp"
+   ]
+  },
+  {
+   "fr": "Refusée le {0} par {1}",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Refusée le {0} par {1} : jamais servie au jeu.",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -84682,6 +85669,12 @@
    ]
   },
   {
+   "fr": "Remplacé",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "Remplissez l'objectif de la loi tenue avant la fin du cycle, puis frappez tous ensemble pendant la fenêtre.",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -85591,6 +86584,24 @@
    ]
   },
   {
+   "fr": "Republier cette révision",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Republier la révision {0} ?",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Republier pour tous les joueurs",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "Repère",
    "where": [
     "ui/screens/AdminTasMind.cpp"
@@ -86058,6 +87069,18 @@
    ]
   },
   {
+   "fr": "Retirée",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Retirée le {0} par {1}",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "RETOUR",
    "where": [
     "ui/screens/OnlineNav.cpp"
@@ -86309,6 +87332,18 @@
    ]
   },
   {
+   "fr": "Retour à l'explorateur",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Retour à l'original : plus aucun remplacement pour cet asset.",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "Retour à l'éditeur",
    "where": [
     "ui/screens/PauseScene.cpp",
@@ -86460,6 +87495,18 @@
    "fr": "Revenir à cette révision",
    "where": [
     "ui/screens/AdminCampaign.cpp"
+   ]
+  },
+  {
+   "fr": "Revenir à l'original",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Revenir à l'original ?",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -89008,6 +90055,12 @@
    ]
   },
   {
+   "fr": "Réussi :",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "Réussir le défi de la semaine {0} semaines de suite.",
    "where": [
     "ui/screens/ChallengeRewardsUi.cpp"
@@ -89108,6 +90161,7 @@
   {
    "fr": "Révision introuvable.",
    "where": [
+    "server/src/assetOverrides.ts",
     "server/src/campaignRevisions.ts",
     "server/src/enemyRevisions.ts",
     "server/src/projects.ts"
@@ -89123,6 +90177,7 @@
   {
    "fr": "Révision {0}",
    "where": [
+    "server/site/fiche.js",
     "ui/screens/AdminCampaign.cpp",
     "ui/screens/AdminEnemies.cpp"
    ]
@@ -89130,6 +90185,7 @@
   {
    "fr": "révision {0}",
    "where": [
+    "server/site/assets.js",
     "server/site/journal.js",
     "ui/screens/AdminEnemies.cpp",
     "ui/screens/ProjectsScene.cpp"
@@ -89156,6 +90212,7 @@
   {
    "fr": "Révision {0} en ligne",
    "where": [
+    "server/site/assets.js",
     "ui/screens/AdminEnemies.cpp"
    ]
   },
@@ -89163,6 +90220,12 @@
    "fr": "Révision {0} envoyée.",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Révision {0} importée : elle attend une décision.",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -89194,6 +90257,12 @@
    "fr": "Révision {0} → révision {1}",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Révision {0}, publiée le {1} par {2}",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -92641,6 +93710,12 @@
    ]
   },
   {
+   "fr": "Seul ton jeu, connecté avec ce compte administrateur, la recevra ; les joueurs gardent ce qu'ils voient. Un essai d'une autre révision de cet asset est remplacé.",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "Seul un groupe en attente (le Gigaboss de sa branche est tombé) remplace un groupe éliminé : finissez d'abord votre branche.",
    "where": [
     "server/src/raidWipe.ts"
@@ -92662,6 +93737,13 @@
    "fr": "Seule une entité créée en ligne se supprime.",
    "where": [
     "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
+   "fr": "Seule une proposition en attente peut être refusée.",
+   "where": [
+    "server/site/api.js",
+    "server/src/assetOverrides.ts"
    ]
   },
   {
@@ -92687,6 +93769,21 @@
    "fr": "Seulement visuelles : rien ne change dans la partie.",
    "where": [
     "ui/screens/RewardsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Seules les images PNG peuvent être remplacées : cet asset est de type « {0} ».",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "Seules les images PNG peuvent être remplacées.",
+   "where": [
+    "server/site/api.js",
+    "server/site/fiche.js",
+    "server/src/assetOverrides.ts"
    ]
   },
   {
@@ -92947,6 +94044,12 @@
    ]
   },
   {
+   "fr": "Signature PNG",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "SIGSEGV",
    "where": [
     "engine/core/CrashGuard.cpp"
@@ -93138,6 +94241,12 @@
    "where": [
     "server/site/journal.js",
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Site de gestion (étape 1) : ADMINISTRATION › Assets et le Tableau de bord ont un bouton « Ouvrir le site de gestion », qui ouvre le site dans le navigateur avec un lien de connexion valable 5 minutes et une seule fois (« Copier le lien » s'il ne s'ouvre pas).",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -96221,6 +97330,12 @@
    "fr": "Sur le nouvel ordinateur, connecté au nouveau compte : PARAMÈTRES EN LIGNE › Cet ordinateur › « Récupérer un ancien compte ».",
    "where": [
     "ui/screens/OnlineMigration.cpp"
+   ]
+  },
+  {
+   "fr": "Sur le site : les 1 563 fichiers du jeu rangés par dossiers comme dans le jeu (personnages, ennemis par monde, boss, décors par planète, interface, effets, musiques, sons…), recherche, filtres par type, aperçu, animations et sons lus dans la page, et à quoi sert chaque fichier.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -99705,6 +100820,12 @@
    ]
   },
   {
+   "fr": "Texture",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "texture",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp",
@@ -99736,6 +100857,12 @@
    "fr": "Texture du rayon",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Textures",
+   "where": [
+    "server/site/journal.js"
    ]
   },
   {
@@ -100376,6 +101503,12 @@
    ]
   },
   {
+   "fr": "Ton jeu montrera de nouveau ce que voient les joueurs pour {0}.",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "Ton premier pouvoir : la Ruée",
    "where": [
     "game/tutorial/Tutorial.cpp"
@@ -100900,6 +102033,12 @@
    "fr": "tous les joueurs présents sur la plaque « Prêts »",
    "where": [
     "game/raid/RaidRun.cpp"
+   ]
+  },
+  {
+   "fr": "Tous les joueurs verront cette version de {0}. {1}",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -101857,6 +102996,13 @@
    ]
   },
   {
+   "fr": "Transparence (tRNS) invalide pour ce format : le jeu refuserait l'image.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
    "fr": "Traqueur",
    "where": [
     "data/enemies/stalker.json"
@@ -102457,6 +103603,13 @@
    ]
   },
   {
+   "fr": "Tu n'essaies pas cette révision.",
+   "where": [
+    "server/site/api.js",
+    "server/src/assetOverrides.ts"
+   ]
+  },
+  {
    "fr": "Tu peux lui donner des conseils",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
@@ -102604,6 +103757,13 @@
    "fr": "type d'opération inconnu",
    "where": [
     "server/src/live.ts"
+   ]
+  },
+  {
+   "fr": "Type de bloc invalide à l'octet {0}.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
    ]
   },
   {
@@ -102891,6 +104051,7 @@
    "fr": "Télécharger",
    "where": [
     "server/site/assets.js",
+    "server/site/fiche.js",
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/ReplayDownloadUi.cpp"
    ]
@@ -102905,6 +104066,12 @@
    "fr": "Télécharger (.exe, {0})",
    "where": [
     "ui/screens/NotificationsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Télécharger : {0}",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -102926,9 +104093,21 @@
    ]
   },
   {
+   "fr": "Télécharger l'original",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "Télécharger la copie du {0}",
    "where": [
     "ui/screens/AdminBackups.cpp"
+   ]
+  },
+  {
+   "fr": "Télécharger la version publiée",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -103435,6 +104614,8 @@
   {
    "fr": "un compte supprimé",
    "where": [
+    "server/site/assets.js",
+    "server/site/fiche.js",
     "ui/screens/AdminCampaign.cpp",
     "ui/screens/AdminEnemies.cpp",
     "ui/screens/AdminScene.cpp"
@@ -105302,6 +106483,13 @@
    "fr": "Une révision publiée sans changement majeur ne remet aucun classement à zéro : votre record local reste le même, comme les classements en ligne, et une actualité l'indique.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Une révision refusée n'est jamais servie au jeu.",
+   "where": [
+    "server/site/api.js",
+    "server/src/assetOverrides.ts"
    ]
   },
   {
@@ -107187,6 +108375,8 @@
    "fr": "Verrouillé",
    "where": [
     "game/content/CreaturePlaces.cpp",
+    "server/site/assets.js",
+    "server/site/fiche.js",
     "ui/online/RaidHud.cpp",
     "ui/screens/AchievementsScene.cpp",
     "ui/screens/FilmCatalog.cpp",
@@ -107550,6 +108740,12 @@
    "fr": "Version du jeu trop ancienne pour supprimer une entité.",
    "where": [
     "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
+   "fr": "version du jeu {0}",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -110729,6 +111925,12 @@
    ]
   },
   {
+   "fr": "Vérifications du serveur",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "Vérification…",
    "where": [
     "ui/screens/CoopLobbyScene.cpp",
@@ -111400,7 +112602,8 @@
   {
    "fr": "Zoom",
    "where": [
-    "editors/level_editor/LevelEditorDialogs.cpp"
+    "editors/level_editor/LevelEditorDialogs.cpp",
+    "server/site/fiche.js"
    ]
   },
   {
@@ -111632,6 +112835,12 @@
    "fr": "{0} %  ·  terminé",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} % d'avant",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -112261,6 +113470,12 @@
    "fr": "{0} : envoyer · {1} / {2} : canal · {3} : fermer · stick droit : défiler",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : essai dans ton jeu.",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -113178,6 +114393,13 @@
    "fr": "{0} blocages · {1} sauv. · {2} mécanismes",
    "where": [
     "game/online/Raids.cpp"
+   ]
+  },
+  {
+   "fr": "{0} blocs entiers, CRC justes, jusqu'à IEND",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
    ]
   },
   {
@@ -114184,6 +115406,12 @@
    "fr": "{0} est délié : sa prochaine connexion le liera de nouveau.",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} est en ligne pour tous les joueurs.",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -115686,6 +116914,13 @@
    ]
   },
   {
+   "fr": "{0} octets suivent la fin du PNG (IEND) : ils ne font pas partie de l'image.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
    "fr": "{0} onde de choc",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -115868,6 +117103,20 @@
    ]
   },
   {
+   "fr": "{0} proposition en attente",
+   "where": [
+    "server/site/assets.js",
+    "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "{0} propositions en attente",
+   "where": [
+    "server/site/assets.js",
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "{0} prêt(s)",
    "where": [
     "ui/online/RaidTestGuests.cpp"
@@ -115993,6 +117242,12 @@
    "fr": "{0} refusée : {1}",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} refusée.",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -116652,6 +117907,18 @@
    "fr": "{0} tentatives · {1} arrivées",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} texture modifiée n'est plus dans le paquet actuel (le jeu ne l'applique pas) :",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
+   "fr": "{0} textures modifiées ne sont plus dans le paquet actuel (le jeu ne les applique pas) :",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -117631,6 +118898,12 @@
    ]
   },
   {
+   "fr": "{0} · {1}, clip {2}",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "{0} · {1}/3 · en cours",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -117942,6 +119215,12 @@
    "fr": "{0}, principale {1}, secondaire {2}",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0}, à l'import du {1} :",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -120253,6 +121532,12 @@
    "fr": "ÉCHOS VAINCUS",
    "where": [
     "data/levels/noyau_01.json"
+   ]
+  },
+  {
+   "fr": "Échoué :",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {

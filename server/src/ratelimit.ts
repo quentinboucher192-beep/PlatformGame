@@ -41,6 +41,8 @@ export const RULES = {
     siteWrite: { name: "site_write", limit: 600, windowSeconds: 3600 },
     siteZip: { name: "site_zip", limit: 30, windowSeconds: 3600 },
     siteBytes: { name: "site_bytes", limit: 2400, windowSeconds: 60 },
+    // 2.149 (assetOverrides.ts): the PNG imported to replace a texture, 16 MiB at most each, checked whole (per account).
+    siteUpload: { name: "site_upload", limit: 60, windowSeconds: 3600 },
     accountDelete: { name: "account_delete", limit: 5, windowSeconds: 3600 },
     socialMessage: { name: "social_message", limit: 30, windowSeconds: 60 },
     socialGroup: { name: "social_group", limit: 10, windowSeconds: 3600 },

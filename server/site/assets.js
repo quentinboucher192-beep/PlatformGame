@@ -1,16 +1,23 @@
 // Assets: the game's asset pack as ADMINISTRATION › Assets shows it (the manifest's folders, in its order),
-// « Favoris » first and « Tous les assets »; a search (name, path, folder, users) and filters by type; the
-// thumbnails (loaded as they come into view) with a star each; the chosen asset's sheet: its preview on a
-// checkerboard (an animation plays its clips), what is known of it, what uses it, its downloads. The folder
-// and the asset chosen are kept in the address (#/assets?f=…&a=…) and in this browser.
+// « Favoris » first, « Tous les assets » and « Modifiés et propositions » (2.149: the textures replaced online, tried
+// or proposed); a search (name, path, folder, users) and filters by type; the thumbnails (loaded as they come into
+// view) with a star each and the state of a replaced texture; the chosen asset's panel: its preview on a
+// checkerboard (an animation plays its clips), what is known of it, what uses it, its downloads, and for an image
+// its sheet (fiche.js: before / after, import, decisions, history). A replaced texture shows its published version
+// in the thumbnails, the preview and the downloads (the ZIP too), and says so. The folder, the asset and the sheet
+// are kept in the address (#/assets?f=…&a=…&v=fiche) and in this browser.
 
-import { ApiError, api, errorText, fileUrl, thumbUrl, zipUrl } from "./api.js";
+import { clipsOf, loadImage, playClips } from "./anim.js";
+import { ApiError, api, errorText, fileUrl, revisionFileUrl, thumbUrl, zipUrl } from "./api.js";
 import { fill, fold, h, load, save } from "./dom.js";
+import { closeFiche, renderFiche } from "./fiche.js";
 import { N_, bytes, num, t, tn, when } from "./i18n.js";
 
 const KEY = "cosmic-site:assets";
 const FAV = "@favoris";
 const ALL = "@tous";
+const MOD = "@modifies";
+const SPECIAL = new Set([FAV, ALL, MOD]);
 const PAGE = 120;
 /** Images without a thumbnail shown as they are up to this size in the grid. */
 const RAW_THUMB_MAX = 512 * 1024;
@@ -45,14 +52,19 @@ let listening = false;
 function stateFromHash() {
     const q = location.hash.indexOf("?");
     const p = new URLSearchParams(q >= 0 ? location.hash.slice(q + 1) : "");
-    return { folder: p.get("f"), asset: p.get("a") };
+    return { folder: p.get("f"), asset: p.get("a"), fiche: p.get("v") === "fiche" };
 }
 
-function remember() {
+function hashOf(fiche) {
     const p = new URLSearchParams();
     p.set("f", S.folder);
     if (S.asset) p.set("a", S.asset);
-    history.replaceState(null, "", "#/assets?" + p.toString());
+    if (fiche && S.asset) p.set("v", "fiche");
+    return "#/assets?" + p.toString();
+}
+
+function remember() {
+    history.replaceState(null, "", hashOf(S.fiche));
     save(KEY, { folder: S.folder, asset: S.asset, type: S.type });
 }
 
@@ -126,6 +138,7 @@ function searchable(a) {
 function visible() {
     let list = S.manifest.assets;
     if (S.folder === FAV) list = list.filter((a) => S.favs.has(a.path));
+    else if (S.folder === MOD) list = S.changeList.map((c) => S.byPath.get(c.path)).filter(Boolean);
     else if (S.folder !== ALL) {
         const set = subtree(S.folder);
         list = list.filter((a) => set.has(a.folder));
@@ -150,8 +163,22 @@ function infoOf(a) {
     return bytes(a.bytes);
 }
 
+/** The published revision of `path` (a texture replaced online), else null. */
+function publishedOf(path) {
+    return S.changes.get(path)?.published ?? null;
+}
+
+/** The image the players see for `path`: its published revision, else the file of the pack. */
+function liveImage(path, download = false) {
+    const p = publishedOf(path);
+    return p ? revisionFileUrl(p.id, p.sha256, download) : fileUrl(path, download);
+}
+
 function thumbSource(a) {
     const sha = S.manifest.pack.sha256;
+    // A replaced texture: its published version (the pack's thumbnail is the original's).
+    const published = publishedOf(a.type === "animation" ? a.sheet : a.path);
+    if (published) return revisionFileUrl(published.id, published.sha256);
     if (a.thumb) return thumbUrl(a.path, sha);
     if (a.type === "image" && a.bytes <= RAW_THUMB_MAX) return fileUrl(a.path);
     if (a.type === "animation" && a.sheet) {
@@ -160,6 +187,30 @@ function thumbSource(a) {
         if (sheet && sheet.bytes <= RAW_THUMB_MAX) return fileUrl(sheet.path);
     }
     return null;
+}
+
+/** The state of a replaced texture, as small badges: published, proposals waiting, trials. */
+function badgesOf(path) {
+    const c = S.changes.get(path);
+    if (!c) return [];
+    const out = [];
+    if (c.published) out.push(["published", t("Modifié"), t("Révision {0} en ligne", c.published.revision)]);
+    if (c.proposals.length) out.push(["proposed", t("Proposition"), c.proposals.length > 1 ? t("{0} propositions en attente", c.proposals.length) : t("{0} proposition en attente", c.proposals.length)]);
+    if (c.trials.length) {
+        const mine = c.trials.find((x) => x.mine);
+        out.push(["trial", t("Essai"), mine ? t("Essai dans mon jeu : révision {0}", mine.revision) : t("Essai en cours")]);
+    }
+    return out;
+}
+
+function badgeRow(path) {
+    const list = badgesOf(path);
+    if (!list.length) return null;
+    return h(
+        "span",
+        { class: "badges" },
+        list.map(([kind, label, title]) => h("span", { class: "badge state-" + kind, title }, label, h("span", { class: "sr-only" }, " : " + title))),
+    );
 }
 
 function thumbBox(a, cls) {
@@ -172,10 +223,11 @@ function thumbBox(a, cls) {
 // ------------------------------------------------------------------ tree
 
 function folderButton(key, label, count, depth) {
+    // The first entries (Favoris, Tous les assets, Modifiés et propositions) wrap rather than being cut.
     const b = h(
         "button",
-        { type: "button", class: "tree-folder", "aria-current": S.folder === key ? "true" : false, onclick: () => openFolder(key) },
-        h("span", { class: "tree-label" }, label),
+        { type: "button", class: "tree-folder", title: label, "aria-current": S.folder === key ? "true" : false, onclick: () => openFolder(key) },
+        h("span", { class: SPECIAL.has(key) ? "tree-label wrap" : "tree-label" }, label),
         h("span", { class: "count" }, num(count)),
     );
     b.style.setProperty("--depth", String(depth));
@@ -225,6 +277,16 @@ function renderTree() {
             { class: "tree-list tree-top" },
             h("li", {}, h("div", { class: "tree-row" }, h("span", { class: "tree-toggle-space star-mark", "aria-hidden": "true" }, "★"), folderButton(FAV, t("Favoris"), favCount, 0))),
             h("li", {}, h("div", { class: "tree-row" }, h("span", { class: "tree-toggle-space", "aria-hidden": "true" }), folderButton(ALL, t("Tous les assets"), S.manifest.assets.length, 0))),
+            h(
+                "li",
+                {},
+                h(
+                    "div",
+                    { class: "tree-row" },
+                    h("span", { class: "tree-toggle-space mod-mark", "aria-hidden": "true" }, "◆"),
+                    folderButton(MOD, t("Modifiés et propositions"), S.changeList.length, 0),
+                ),
+            ),
         ),
         treeBranch("", 0),
     );
@@ -265,20 +327,29 @@ function zipControl(folderId, label) {
 function renderGrid() {
     const list = visible();
     const shown = list.slice(0, S.limit);
-    const title = S.folder === FAV ? t("Favoris") : S.folder === ALL ? t("Tous les assets") : trail(S.folder);
+    const title = S.folder === FAV ? t("Favoris") : S.folder === ALL ? t("Tous les assets") : S.folder === MOD ? t("Modifiés et propositions") : trail(S.folder);
+    const replacedHere = S.folder !== MOD && list.some((a) => publishedOf(a.path));
     const head = h(
         "div",
         { class: "grid-head" },
         h("h2", { class: "grid-title" }, title),
         h("span", { class: "dim" }, list.length > 1 ? t("{0} assets", list.length) : t("{0} asset", list.length)),
-        S.folder !== FAV && S.folder !== ALL ? zipControl(S.folder, t("Télécharger le dossier (.zip)")) : null,
+        !SPECIAL.has(S.folder) ? zipControl(S.folder, t("Télécharger le dossier (.zip)")) : null,
     );
+    const intro =
+        S.folder === MOD
+            ? h("p", { class: "dim small grid-note" }, t("Les textures remplacées en ligne, essayées ou proposées, les plus récentes d'abord. Leur fiche montre l'avant / après et les décisions."))
+            : replacedHere
+              ? h("p", { class: "dim small grid-note" }, t("Les textures marquées « Modifié » montrent leur version publiée, celle que voient les joueurs (le ZIP la contient aussi)."))
+              : null;
     let body;
     if (!list.length) {
         const empty =
             S.folder === FAV && !S.query && S.type === "all"
                 ? t("Aucun favori : l'étoile d'un asset l'ajoute ici.")
-                : t("Aucun asset ne correspond.");
+                : S.folder === MOD && !S.query && S.type === "all"
+                  ? t("Aucune texture remplacée ni proposée : la fiche d'une image permet d'en importer une nouvelle version.")
+                  : t("Aucun asset ne correspond.");
         body = h("p", { class: "dim empty" }, empty);
     } else {
         body = h(
@@ -295,6 +366,7 @@ function renderGrid() {
                         thumbBox(a, "tile-thumb"),
                         h("span", { class: "tile-name", translate: "no" }, a.name),
                         h("span", { class: "tile-info" }, infoOf(a)),
+                        badgeRow(a.path),
                     ),
                     starButton(a, fav),
                 );
@@ -337,7 +409,28 @@ function renderGrid() {
                   ),
               )
             : null;
-    fill(S.grid, head, body, more, missing);
+    const gone = S.folder === MOD ? S.changeList.filter((c) => !S.byPath.has(c.path)) : [];
+    const outside = gone.length
+        ? h(
+              "div",
+              { class: "missing card" },
+              h("p", {}, gone.length > 1 ? t("{0} textures modifiées ne sont plus dans le paquet actuel (le jeu ne les applique pas) :", gone.length) : t("{0} texture modifiée n'est plus dans le paquet actuel (le jeu ne l'applique pas) :", gone.length)),
+              h(
+                  "ul",
+                  {},
+                  gone.map((c) =>
+                      h(
+                          "li",
+                          {},
+                          h("code", { translate: "no" }, c.path),
+                          " ",
+                          h("button", { type: "button", class: "ghost small", onclick: () => openFiche(c.path) }, t("Ouvrir la fiche")),
+                      ),
+                  ),
+              ),
+          )
+        : null;
+    fill(S.grid, head, intro, body, more, missing, outside);
 }
 
 function starButton(a, fav) {
@@ -366,6 +459,8 @@ async function toggleFavorite(path) {
         renderTree();
         renderGrid();
         if (S.asset === path) renderDetail();
+        const a = S.byPath.get(path);
+        if (S.fiche && S.fichePath === path && a) S.ficheBox.querySelector(".fiche-title .star")?.replaceWith(starButton(a, S.favs.has(path)));
     } catch (e) {
         failed(e);
     }
@@ -383,15 +478,19 @@ async function removeMissing(path) {
 
 // ------------------------------------------------------------------ detail
 
-function openAsset(path) {
-    S.asset = path;
-    remember();
+function markSelected() {
     for (const tile of S.grid.querySelectorAll(".tile")) {
         const b = tile.querySelector(".tile-open");
-        const on = b?.getAttribute("title") === path;
+        const on = b?.getAttribute("title") === S.asset;
         tile.classList.toggle("selected", on);
         b?.setAttribute("aria-pressed", on ? "true" : "false");
     }
+}
+
+function openAsset(path) {
+    S.asset = path;
+    remember();
+    markSelected();
     renderDetail();
     // On a narrow screen the sheet is under the grid: bring it into view.
     if (window.matchMedia("(max-width: 1100px)").matches) S.detail.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -408,6 +507,8 @@ function renderDetail() {
         return;
     }
     const preview = h("div", { class: "preview checker" });
+    const published = a.type === "image" ? publishedOf(a.path) : null;
+    const change = S.changes.get(a.path);
     const facts = [fact(t("Type"), t(TYPE_LABEL[a.type])), fact(t("Taille"), bytes(a.bytes))];
     if (a.type === "image" && a.width > 0) facts.push(fact(t("Dimensions"), `${num(a.width)} × ${num(a.height)} px`));
     if (a.type === "animation") {
@@ -419,6 +520,9 @@ function renderDetail() {
     if ((a.type === "sound" || a.type === "music") && a.durationMs > 0) facts.push(fact(t("Durée"), duration(a.durationMs)));
     facts.push(fact(t("Dossier"), trail(a.folder) || t("Tous les assets")));
     if (a.sha256) facts.push(fact(t("Empreinte SHA-256"), a.sha256.slice(0, 16) + "…", true));
+    if (published) facts.push(fact(t("En ligne"), t("Révision {0}, publiée le {1} par {2}", published.revision, when(published.published_at), published.by?.username ?? t("un compte supprimé"))));
+    if (change?.proposals.length) facts.push(fact(t("Propositions"), change.proposals.map((p) => t("révision {0}", p.revision)).join(", ")));
+    if (a.locked) facts.push(fact(t("Verrouillé"), t("la simulation ou les replays le lisent : il ne peut pas être remplacé.")));
     const uses = a.uses.length
         ? h(
               "ul",
@@ -427,20 +531,27 @@ function renderDetail() {
           )
         : h("p", { class: "dim" }, a.unused ? t("Inutilisé : rien dans le jeu ne le nomme.") : t("Aucun usage connu."));
     const fav = S.favs.has(a.path);
+    const sheet = a.type === "animation" && a.sheet ? S.byPath.get(a.sheet) : null;
+    const actions = [];
+    if (a.type === "image") actions.push(h("button", { type: "button", class: "button primary", onclick: () => openFiche(a.path) }, t("Ouvrir la fiche")));
+    if (sheet?.type === "image") actions.push(h("button", { type: "button", class: "button", onclick: () => openFiche(sheet.path) }, t("Fiche de la planche")));
+    if (published) {
+        actions.push(h("a", { class: "button", href: liveImage(a.path, true), download: "" }, t("Télécharger la version publiée")));
+        actions.push(h("a", { class: "button ghost", href: fileUrl(a.path, true), download: a.name }, t("Télécharger l'original")));
+    } else actions.push(h("a", { class: a.type === "image" ? "button" : "button primary", href: fileUrl(a.path, true), download: a.name }, t("Télécharger")));
+    if (S.folderById.has(a.folder)) actions.push(zipControl(a.folder, t("Télécharger le dossier (.zip)")));
     fill(
         S.detail,
         h("div", { class: "detail-head" }, h("h2", { class: "detail-name", translate: "no" }, a.name), starButton(a, fav)),
         h("p", { class: "path", translate: "no" }, a.path),
+        badgeRow(a.path),
         preview,
+        published ? h("p", { class: "dim small" }, t("Aperçu : la révision {0} publiée, celle que voient les joueurs (la fiche montre l'original à côté).", published.revision)) : null,
         h("dl", { class: "facts" }, facts),
         h("h3", {}, t("Utilisé par")),
         uses,
-        h(
-            "div",
-            { class: "actions" },
-            h("a", { class: "button primary", href: fileUrl(a.path, true), download: a.name }, t("Télécharger")),
-            S.folderById.has(a.folder) ? zipControl(a.folder, t("Télécharger le dossier (.zip)")) : null,
-        ),
+        h("div", { class: "actions" }, actions),
+        published ? h("p", { class: "dim small" }, t("Le ZIP du dossier contient la version publiée.")) : null,
     );
     fillPreview(preview, a);
 }
@@ -460,7 +571,7 @@ function fillPreview(box, a) {
     const note = (text) => box.append(h("p", { class: "preview-note dim" }, text));
     switch (a.type) {
         case "image":
-            box.append(sharpImage(fileUrl(a.path), a.width, a.height, box));
+            box.append(sharpImage(liveImage(a.path), a.width, a.height, box));
             return;
         case "animation":
             animationPreview(box, a);
@@ -513,42 +624,16 @@ async function fontPreview(box, a) {
     }
 }
 
-function loadImage(src) {
-    return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = () => reject(new Error("image"));
-        img.src = src;
-    });
-}
-
-const int = (v, d = 0) => (Number.isInteger(v) && v >= 0 ? v : d);
-
-/** The animation's clips (its JSON: frameWidth/frameHeight, clips by row, start, count, fps or durations). */
-function clipsOf(def, a) {
-    const fw = int(def?.frameWidth, a.width) || a.width;
-    const fh = int(def?.frameHeight, a.height) || a.height;
-    const clips = [];
-    if (def && typeof def.clips === "object" && def.clips && !Array.isArray(def.clips))
-        for (const [name, c] of Object.entries(def.clips).slice(0, 200)) {
-            if (!c || typeof c !== "object") continue;
-            const count = Math.max(1, Math.min(1000, int(c.count, 1)));
-            const fps = typeof c.fps === "number" && c.fps > 0.1 ? c.fps : 10;
-            const durations = Array.from({ length: count }, (_v, i) =>
-                Array.isArray(c.durations) && typeof c.durations[i] === "number" && c.durations[i] > 0.001 ? c.durations[i] : 1 / fps,
-            );
-            clips.push({ name, row: int(c.row), start: int(c.start), durations, loop: c.loop !== false });
-        }
-    return { fw, fh, clips };
-}
-
 async function animationPreview(box, a) {
     const sheet = a.sheet ? S.byPath.get(a.sheet) : null;
+    // A replaced sheet: its published version, the one the players see.
+    const sheetSrc = sheet ? liveImage(sheet.path) : null;
+    const replaced = sheet ? publishedOf(sheet.path) : null;
     let def = null;
     let img = null;
     try {
         if (!sheet) throw new Error("sheet");
-        const [r, image] = await Promise.all([fetch(fileUrl(a.path), { credentials: "same-origin" }), loadImage(fileUrl(sheet.path))]);
+        const [r, image] = await Promise.all([fetch(fileUrl(a.path), { credentials: "same-origin" }), loadImage(sheetSrc)]);
         def = r.ok && a.bytes <= 1024 * 1024 ? await r.json() : null;
         img = image;
     } catch {
@@ -557,63 +642,112 @@ async function animationPreview(box, a) {
     if (!box.isConnected) return;
     const { fw, fh, clips } = clipsOf(def, a);
     if (!img || !clips.length || fw <= 0 || fh <= 0) {
-        if (sheet) box.append(sharpImage(fileUrl(sheet.path), sheet.width, sheet.height, box));
+        if (sheet) box.append(sharpImage(sheetSrc, sheet.width, sheet.height, box));
         box.append(h("p", { class: "preview-note dim" }, sheet ? t("Planche seule : les clips n'ont pas pu être lus.") : t("Planche introuvable dans le paquet.")));
         return;
     }
     const room = Math.max(64, box.clientWidth - 24 || 320);
     const scale = Math.max(1, Math.min(8, Math.floor(room / fw), Math.floor(280 / fh)));
     const canvas = h("canvas", { width: fw * scale, height: fh * scale, class: "anim", role: "img", "aria-label": t("Animation {0}", a.name) });
-    const g = canvas.getContext("2d");
-    let clip = clips[0];
-    let frame = 0;
-    let acc = 0;
-    let last = 0;
+    const player = playClips([{ canvas, image: img }], fw, fh, scale, clips[0]);
     let playing = true;
-    const draw = () => {
-        g.clearRect(0, 0, canvas.width, canvas.height);
-        g.imageSmoothingEnabled = false;
-        g.drawImage(img, (clip.start + frame) * fw, clip.row * fh, fw, fh, 0, 0, fw * scale, fh * scale);
-    };
-    const tick = (now) => {
-        if (!canvas.isConnected) return;
-        if (playing) {
-            acc += last ? (now - last) / 1000 : 0;
-            while (acc >= clip.durations[frame]) {
-                acc -= clip.durations[frame];
-                if (frame + 1 < clip.durations.length) frame++;
-                else if (clip.loop) frame = 0;
-                else {
-                    acc = 0;
-                    break;
-                }
-            }
-            draw();
-        }
-        last = now;
-        requestAnimationFrame(tick);
-    };
-    const playButton = h("button", { type: "button", class: "ghost small", "aria-pressed": "true" }, t("Pause"));
+    const playButton = h("button", { type: "button", class: "ghost small", "aria-pressed": "false" }, t("Pause"));
     playButton.addEventListener("click", () => {
         playing = !playing;
+        player.setPlaying(playing);
         playButton.textContent = playing ? t("Pause") : t("Lecture");
-        playButton.setAttribute("aria-pressed", playing ? "true" : "false");
+        playButton.setAttribute("aria-pressed", playing ? "false" : "true");
     });
-    const clipButtons = clips.map((c) => {
-        const b = h("button", { type: "button", class: "chip small", "aria-pressed": c === clip ? "true" : "false", translate: "no" }, c.name);
+    const clipButtons = clips.map((c, i) => {
+        const b = h("button", { type: "button", class: "chip small", "aria-pressed": i === 0 ? "true" : "false", translate: "no" }, c.name);
         b.addEventListener("click", () => {
-            clip = c;
-            frame = 0;
-            acc = 0;
+            player.setClip(c);
             for (const x of clipButtons) x.setAttribute("aria-pressed", x === b ? "true" : "false");
-            draw();
         });
         return b;
     });
     box.append(canvas);
-    box.after(h("div", { class: "clip-bar" }, playButton, h("div", { class: "chips", role: "group", "aria-label": t("Clips") }, clipButtons)));
-    draw();
-    requestAnimationFrame(tick);
+    box.after(
+        h("div", { class: "clip-bar" }, playButton, h("div", { class: "chips", role: "group", "aria-label": t("Clips") }, clipButtons)),
+        replaced ? h("p", { class: "dim small" }, t("Planche : la révision {0} publiée, celle que voient les joueurs.", replaced.revision)) : "",
+    );
+}
+
+// ------------------------------------------------------------------ sheet of a texture (fiche.js)
+
+/** Opens the sheet of `path` (a new entry of the browser's history: « Précédent » comes back here). */
+function openFiche(path) {
+    S.asset = path;
+    S.pushed = true;
+    location.hash = hashOf(true);
+}
+
+function showFiche(path) {
+    S.fiche = true;
+    S.fichePath = path;
+    S.explorer.hidden = true;
+    S.ficheBox.hidden = false;
+    window.scrollTo(0, 0);
+    renderFiche(S.ficheBox, path, {
+        manifest: S.manifest,
+        byPath: S.byPath,
+        trail,
+        starButton: (a) => starButton(a, S.favs.has(a.path)),
+        failed,
+        changed: refreshChanges,
+        back: () => {
+            if (S.pushed) history.back();
+            else location.hash = hashOf(false);
+        },
+    });
+}
+
+function hideFiche() {
+    closeFiche();
+    S.fiche = false;
+    S.fichePath = null;
+    S.pushed = false;
+    S.ficheBox.hidden = true;
+    fill(S.ficheBox);
+    S.explorer.hidden = false;
+    renderTree();
+    renderGrid();
+    renderDetail();
+}
+
+function setChanges(data) {
+    S.changeList = data.changes;
+    S.changes = new Map(data.changes.map((c) => [c.path, c]));
+}
+
+/** « Modifiés et propositions » read again (after an import or a decision on a sheet). */
+async function refreshChanges() {
+    try {
+        setChanges(await api("GET", "/assets/changes"));
+        if (!S.fiche) {
+            renderTree();
+            renderGrid();
+            renderDetail();
+        }
+    } catch (e) {
+        failed(e);
+    }
+}
+
+/** The address changed (a link, « Précédent », « Suivant »): the folder, the asset and the view it names. */
+function applyHash(st) {
+    const known = (p) => !!p && (S.byPath.has(p) || S.changes.has(p));
+    const fiche = st.fiche && known(st.asset);
+    // The view first: what remember() writes depends on it.
+    S.fiche = fiche;
+    if (st.folder && st.folder !== S.folder && (SPECIAL.has(st.folder) || S.folderById.has(st.folder))) openFolder(st.folder);
+    if (st.asset !== S.asset && (!st.asset || known(st.asset))) {
+        S.asset = st.asset;
+        markSelected();
+        if (!fiche) renderDetail();
+    }
+    if (fiche && (!S.ficheBox || S.ficheBox.hidden || S.fichePath !== st.asset)) showFiche(st.asset);
+    else if (!fiche && S.ficheBox && !S.ficheBox.hidden) hideFiche();
 }
 
 // ------------------------------------------------------------------ page
@@ -642,8 +776,9 @@ function typeChips() {
 
 export async function renderAssets(main, context) {
     ctx = context;
+    closeFiche();
     fill(main, h("p", { class: "dim" }, t("Lecture du paquet d'assets…")));
-    const [manifest, favorites] = await Promise.all([api("GET", "/assets/manifest"), api("GET", "/favorites")]);
+    const [manifest, favorites, changes] = await Promise.all([api("GET", "/assets/manifest"), api("GET", "/favorites"), api("GET", "/assets/changes")]);
     if (!manifest.pack) {
         fill(
             main,
@@ -671,13 +806,22 @@ export async function renderAssets(main, context) {
         type: typeof kept.type === "string" && (kept.type === "all" || kept.type in TYPE_CHIP) ? kept.type : "all",
         limit: PAGE,
         open: new Set(),
+        changes: new Map(),
+        changeList: [],
+        fiche: false,
+        fichePath: null,
+        pushed: false,
     };
+    setChanges(changes);
     const want = fromHash.folder ?? kept.folder;
-    if (want === FAV || want === ALL || S.folderById.has(want)) S.folder = want;
+    if (SPECIAL.has(want) || S.folderById.has(want)) S.folder = want;
     const asset = fromHash.asset ?? (fromHash.folder ? null : kept.asset);
+    const ficheAsset = fromHash.fiche && asset && (S.byPath.has(asset) || S.changes.has(asset)) ? asset : null;
     if (asset && S.byPath.has(asset)) S.asset = asset;
-    if (S.asset && S.folder === ALL && !fromHash.folder) S.folder = S.byPath.get(S.asset).folder || ALL;
-    if (S.folder !== FAV && S.folder !== ALL && !S.folderById.has(S.folder)) S.folder = ALL;
+    if (ficheAsset) S.asset = ficheAsset;
+    if (S.asset && S.byPath.has(S.asset) && S.folder === ALL && !fromHash.folder) S.folder = S.byPath.get(S.asset).folder || ALL;
+    if (!SPECIAL.has(S.folder) && !S.folderById.has(S.folder)) S.folder = ALL;
+    S.fiche = !!ficheAsset;
 
     const pack = manifest.pack;
     const search = h("input", {
@@ -697,52 +841,47 @@ export async function renderAssets(main, context) {
     S.grid = h("div", { class: "browser-grid" });
     S.detail = h("aside", { class: "detail card", "aria-label": t("Fiche de l'asset") });
     S.status = h("p", { class: "status-line dim", role: "status" });
-    fill(
-        main,
+    S.ficheBox = h("section", { class: "fiche", hidden: true, "aria-label": t("Fiche de la texture") });
+    S.explorer = h(
+        "section",
+        { class: "assets" },
         h(
-            "section",
-            { class: "assets" },
+            "div",
+            { class: "assets-head" },
+            h("h1", {}, t("Assets")),
+            h(
+                "p",
+                { class: "dim" },
+                t("Paquet de la version {0} · publié le {1} · {2} assets · {3}", pack.game_version, when(pack.published_at), pack.asset_count, bytes(pack.bytes)),
+            ),
+            pack.dropped > 0 ? h("p", { class: "warn" }, t("{0} entrées du manifeste ont été écartées (chemin, taille ou position invalides).", pack.dropped)) : null,
+            h("p", { class: "dim small" }, t("Les textures (images PNG) se remplacent depuis leur fiche ; les autres fichiers sont en lecture seule.")),
+        ),
+        h(
+            "div",
+            { class: "assets-body" },
+            h("details", { class: "tree-box card", open: true }, h("summary", {}, t("Dossiers")), S.tree),
             h(
                 "div",
-                { class: "assets-head" },
-                h("h1", {}, t("Assets")),
-                h(
-                    "p",
-                    { class: "dim" },
-                    t("Paquet de la version {0} · publié le {1} · {2} assets · {3}", pack.game_version, when(pack.published_at), pack.asset_count, bytes(pack.bytes)),
-                ),
-                pack.dropped > 0 ? h("p", { class: "warn" }, t("{0} entrées du manifeste ont été écartées (chemin, taille ou position invalides).", pack.dropped)) : null,
-                h("p", { class: "dim small" }, t("Lecture seule : rien n'est modifié ici.")),
+                { class: "browser" },
+                h("div", { class: "toolbar" }, h("label", { class: "sr-only", for: "asset-search" }, t("Rechercher")), search, typeChips()),
+                S.status,
+                S.grid,
             ),
-            h(
-                "div",
-                { class: "assets-body" },
-                h("details", { class: "tree-box card", open: true }, h("summary", {}, t("Dossiers")), S.tree),
-                h(
-                    "div",
-                    { class: "browser" },
-                    h("div", { class: "toolbar" }, h("label", { class: "sr-only", for: "asset-search" }, t("Rechercher")), search, typeChips()),
-                    S.status,
-                    S.grid,
-                ),
-                S.detail,
-            ),
+            S.detail,
         ),
     );
+    fill(main, S.explorer, S.ficheBox);
     // A phone starts with the folders folded.
     if (window.matchMedia("(max-width: 760px)").matches) S.tree.parentElement.open = false;
     openFolder(S.folder);
     renderDetail();
+    if (S.fiche) showFiche(S.asset);
     if (!listening) {
         listening = true;
         window.addEventListener("hashchange", () => {
             if (!S || !location.hash.startsWith("#/assets")) return;
-            const st = stateFromHash();
-            if (st.folder && st.folder !== S.folder && (st.folder === FAV || st.folder === ALL || S.folderById.has(st.folder))) openFolder(st.folder);
-            if (st.asset !== S.asset && (!st.asset || S.byPath.has(st.asset))) {
-                S.asset = st.asset;
-                renderDetail();
-            }
+            applyHash(stateFromHash());
         });
     }
 }
