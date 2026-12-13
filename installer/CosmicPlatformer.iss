@@ -5,6 +5,8 @@
 ; CosmicPlatformer.exe, cosmic_tas.exe, the SDL3 DLLs, assets\, data\, docs\ and licenses\.
 ; cosmic_tas.exe: the search of the machine's runs, launched by the game as a child process for an
 ; administrator (ADMINISTRATION › TAS, docs/TAS.md); no secret in it, harmless for the players.
+; cosmic-assets.exe (2.151): the command-line tool of the management site's assets (docs/online/API_KEYS.md),
+; never launched by the game; it holds no key until an administrator gives it one (cosmic-assets login).
 ; The executable is linked against the static MSVC runtime: no redistributable needed.
 
 #define MyAppName "Cosmic Platformer"
@@ -94,10 +96,12 @@ Name: "association"; Description: "{cm:TaskAssoc}"; GroupDescription: "{cm:Group
 Name: "links"; Description: "{cm:TaskLinks}"; GroupDescription: "{cm:GroupFiles}"
 
 [Files]
-Source: "{#StageDir}\*"; DestDir: "{app}"; Excludes: "cosmic_tas.exe"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#StageDir}\*"; DestDir: "{app}"; Excludes: "cosmic_tas.exe,cosmic-assets.exe"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; ADMINISTRATION › TAS: cosmic_tas.exe next to the game, named on its own line so that an installer
 ; built without it fails to compile (Inno Setup refuses a missing source file).
 Source: "{#StageDir}\cosmic_tas.exe"; DestDir: "{app}"; Flags: ignoreversion
+; 2.151: cosmic-assets.exe next to the game, on its own line for the same reason.
+Source: "{#StageDir}\cosmic-assets.exe"; DestDir: "{app}"; Flags: ignoreversion
 
 [INI]
 ; The language of the installation, for the game (Language=french or Language=english).
@@ -147,11 +151,13 @@ end;
 
 // 2.142: « DeleteFile failed; code 5 » on CosmicPlatformer.exe: the game was still running when the
 // files were copied (it closes itself after launching its installer, but may take a while, or hang).
-// Before copying: wait for it (and cosmic_tas.exe, its TAS child process) to end; if it does not,
-// offer to close it (taskkill), and stop with a clear message rather than failing on a file.
+// Before copying: wait for it (and cosmic_tas.exe, its TAS child process; 2.151: cosmic-assets.exe, the
+// command-line tool, which an agent may be running) to end; if it does not, offer to close it (taskkill),
+// and stop with a clear message rather than failing on a file.
 const
   GameExe = '{#MyAppExeName}';
   TasExe = 'cosmic_tas.exe';
+  AssetsExe = 'cosmic-assets.exe';
 
 function ProcessCount(const ExeName: String): Integer;
 var
@@ -170,7 +176,7 @@ end;
 
 function GameRunning(): Boolean;
 begin
-  Result := (ProcessCount(GameExe) > 0) or (ProcessCount(TasExe) > 0);
+  Result := (ProcessCount(GameExe) > 0) or (ProcessCount(TasExe) > 0) or (ProcessCount(AssetsExe) > 0);
 end;
 
 function WaitGameClosed(TimeoutMs: Integer): Boolean;
@@ -190,7 +196,7 @@ procedure CloseGame();
 var
   ResultCode: Integer;
 begin
-  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /T /IM ' + GameExe + ' /IM ' + TasExe, '', SW_HIDE,
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /T /IM ' + GameExe + ' /IM ' + TasExe + ' /IM ' + AssetsExe, '', SW_HIDE,
        ewWaitUntilTerminated, ResultCode);
 end;
 
