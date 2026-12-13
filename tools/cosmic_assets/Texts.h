@@ -42,9 +42,9 @@ struct Text {
       "Downloads the sheet for an image AI (.zip): original.png, gabarit.png (the template), the palette, fiche.md and "         \
       "fiche.en.md.")                                                                                                            \
     X(kHelpProposeSyntax, "propose <chemin> --file <png>", "propose <path> --file <png>")                                        \
-    X(kHelpPropose, "Propose une nouvelle révision de la texture : le serveur la vérifie, puis elle reste « proposée » jusqu'à "  \
-                    "ce qu'un administrateur la publie.",                                                                        \
-      "Proposes a new revision of the texture: the server checks it, then it stays \"proposed\" until an administrator "        \
+    X(kHelpPropose, "Propose une nouvelle révision de la texture : le serveur la vérifie, puis elle reste « en attente » "      \
+                    "jusqu'à ce qu'un administrateur la publie.",                                                                \
+      "Proposes a new revision of the texture: the server checks it, then it stays \"pending\" until an administrator "         \
       "publishes it.")                                                                                                           \
     X(kHelpCommentSyntax, "comment <chemin> --text \"<texte>\" [--image <png>]… [--revision <n>] [--reply <n° d'avis>]",         \
       "comment <path> --text \"<text>\" [--image <png>]… [--revision <n>] [--reply <comment no.>]")                             \
@@ -60,7 +60,7 @@ struct Text {
       "--server <address>   The server (default: the kept key's, else {0}).")                                                    \
     X(kHelpLang, "--lang fr|en         La langue des messages (par défaut : celle du système).",                                 \
       "--lang fr|en         The language of the messages (default: the system's).")                                              \
-    X(kHelpHelp, "--help, --version    Cette aide ; le numéro de l'outil.", "--help, --version    This help; the tool's number.")    \
+    X(kHelpHelp, "--help, --version    Cette aide ; la version de l'outil.", "--help, --version    This help; the tool's version.")    \
     X(kHelpKeyWindows, "La clé : chiffrée pour ton compte Windows (DPAPI) dans %APPDATA%\\CosmicPlatformer\\cosmic-assets.key.", \
       "The key: encrypted for your Windows account (DPAPI) in %APPDATA%\\CosmicPlatformer\\cosmic-assets.key.")                  \
     X(kHelpKeyPosix, "La clé : dans ~/.config/cosmic-platformer/cosmic-assets.key, protégée seulement par les droits du fichier " \
@@ -185,7 +185,7 @@ struct Text {
     X(kStatusOriginal, "Original", "Original")                                                                                   \
     X(kStatusProposed, "En attente", "Pending")                                                                                  \
     X(kStatusTrial, "Essai en cours", "Trial in progress")                                                                       \
-    X(kStatusPublished, "En ligne", "Live")                                                                                      \
+    X(kStatusPublished, "En ligne", "Online")                                                                                      \
     X(kStatusRetired, "Retirée", "Retired")                                                                                      \
     X(kStatusRejected, "Refusée", "Rejected")                                                                                    \
     X(kGetOriginal, "l'original du paquet", "the pack's original")                                                               \

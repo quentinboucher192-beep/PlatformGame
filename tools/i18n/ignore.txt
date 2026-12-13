@@ -658,3 +658,17 @@ If-None-Match
 notifications
 pseudo
 trial
+# 2.151 : mots anglais devenus « français » parce que les textes de cosmic-assets et des clés API (data/i18n/en.json)
+# citent ses options et ses en-têtes (--help, --server, --text, --reply, --lang fr|en, ~/.config, Authorization: Bearer…).
+authorization
+bearer
+config
+fr
+help
+key
+keys
+login
+reply
+server
+text
+via

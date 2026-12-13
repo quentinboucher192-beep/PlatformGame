@@ -85,13 +85,13 @@ export async function renderAvis(box, ctx) {
     s.box = box;
     s.ctx = ctx;
     if (!s.data) {
-        fill(box, h("h2", { id: "avis-title" }, t("Avis")), h("p", { class: "dim" }, t("Chargement…")));
+        fill(box, h("h2", { id: "avis-title" }, t("Avis ({0})", "…")), h("p", { class: "dim" }, t("Chargement…")));
         try {
             s.data = await api("GET", "/assets/comments?path=" + encodeURIComponent(ctx.path));
         } catch (e) {
             if (e instanceof ApiError && e.sessionLost) return ctx.failed(e);
             if (A !== s) return;
-            fill(box, h("h2", { id: "avis-title" }, t("Avis")), h("p", { class: "error", role: "alert" }, errorText(e)));
+            fill(box, h("h2", { id: "avis-title" }, t("Avis ({0})", "…")), h("p", { class: "error", role: "alert" }, errorText(e)));
             return;
         }
         if (A !== s) return;
@@ -111,7 +111,7 @@ function draw() {
     const items = d.comments.map((c) => commentItem(c, true));
     fill(
         s.box,
-        h("h2", { id: "avis-title" }, d.total ? t("Avis ({0})", d.total) : t("Avis")),
+        h("h2", { id: "avis-title" }, t("Avis ({0})", d.total)),
         form(),
         items.length ? h("ol", { class: "avis-list" }, items) : h("p", { class: "dim" }, t("Aucun avis pour l'instant.")),
         d.total > d.comments.length ? h("p", { class: "dim small" }, t("Les {0} avis les plus récents sont affichés.", d.comments.length)) : null,
