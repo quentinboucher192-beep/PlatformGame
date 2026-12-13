@@ -121,6 +121,20 @@ function levelsOf(r: RevisionRow): Record<string, unknown>[] {
     }
 }
 
+/**
+ * 2.150: the records choice of the campaign levels a revision republished, as the manifest gives it to the games (their
+ * modal « Nouvelles entités natives » says whether the records of the levels where the entity appears are reset or kept).
+ * A game before 2.150 ignores the field. An entity made online republishes no level: [].
+ */
+function recordsOf(r: RevisionRow): { level_id: string; records: "reset" | "keep" }[] {
+    const out: { level_id: string; records: "reset" | "keep" }[] = [];
+    for (const l of levelsOf(r)) {
+        if (typeof l.level_id !== "string" || (l.records !== "reset" && l.records !== "keep")) continue;
+        out.push({ level_id: l.level_id, records: l.records });
+    }
+    return out;
+}
+
 /** The entities made online (id -> their row). */
 async function creations(ctx: Ctx): Promise<Map<string, CreationRow>> {
     const rows = await ctx.env.DB.prepare("SELECT * FROM enemy_creations ORDER BY enemy_id").all<CreationRow>();
@@ -664,7 +678,8 @@ export async function publish(ctx: Ctx): Promise<Response> {
 
 /**
  * GET /enemies/revisions (public): every revision of every native entity, which the games
- * download and keep (a level revision plays the enemy revisions it is bound to).
+ * download and keep (a level revision plays the enemy revisions it is bound to). 2.150: each revision
+ * with the records choice of the campaign levels it republished (`levels`).
  */
 export async function manifest(ctx: Ctx): Promise<Response> {
     const [rows, made, assets, deleted] = await Promise.all([
@@ -697,6 +712,7 @@ export async function manifest(ctx: Ctx): Promise<Response> {
                     min_game_version: r.min_game_version,
                     path: filePath(id, r.revision),
                     ...(r.animation ? { animation: r.animation } : {}),
+                    levels: recordsOf(r),
                 })),
             };
         }),

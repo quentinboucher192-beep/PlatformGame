@@ -219,4 +219,37 @@ describe("enemy revisions (admin)", () => {
         expect(alone.body.data.revision).toBe(2);
         expect((await env.DB.prepare("SELECT current_version FROM levels WHERE id = 'test_01'").first<{ current_version: number }>())?.current_version).toBe(2);
     });
+
+    it("gives the games each revision's records choice of the levels it republished (2.150), never more", async () => {
+        const admin = await registerPlayer("NovaRider");
+        await makeAdmin(admin);
+        const first = await publish(admin, body([levelEntry("test_01", "reset", H1), levelEntry("test_02", "keep", H2)]));
+        expect(first.status, JSON.stringify(first.body)).toBe(201);
+        const alone = await publish(admin, body([], { base_revision: 1 }));
+        expect(alone.status, JSON.stringify(alone.body)).toBe(201);
+
+        const man = await api("GET", `${V}/enemies/revisions`);
+        expect(man.status).toBe(200);
+        const bomber = man.body.data.enemies.find((e: any) => e.enemy_id === "bomber");
+        expect(bomber.current).toBe(2);
+        // Only the level and the choice: the hashes, versions and carried bests stay in the administration.
+        expect(bomber.revisions[0].levels).toEqual([
+            { level_id: "test_01", records: "reset" },
+            { level_id: "test_02", records: "keep" },
+        ]);
+        expect(bomber.revisions[1].levels).toEqual([]);
+        // The fields a game before 2.150 reads are unchanged (it ignores `levels`).
+        expect(Object.keys(bomber.revisions[0]).sort()).toEqual(["animation", "levels", "min_game_version", "path", "revision", "sha256", "size"]);
+
+        // A row whose journal cannot be read (or holds something else) gives no choice rather than a guess.
+        await env.DB.prepare("UPDATE enemy_revisions SET levels = 'pas du JSON' WHERE enemy_id = 'bomber' AND revision = 1").run();
+        await env.DB.prepare(
+            `UPDATE enemy_revisions SET levels = '[{"level_id":"test_01","records":"maybe"},{"level_id":7,"records":"reset"},"x",{"level_id":"test_02","records":"keep"}]'
+             WHERE enemy_id = 'bomber' AND revision = 2`,
+        ).run();
+        const again = await api("GET", `${V}/enemies/revisions`);
+        const b2 = again.body.data.enemies.find((e: any) => e.enemy_id === "bomber");
+        expect(b2.revisions[0].levels).toEqual([]);
+        expect(b2.revisions[1].levels).toEqual([{ level_id: "test_02", records: "keep" }]);
+    });
 });
