@@ -272,11 +272,19 @@ TEST_CASE("high-res textures: a ×2 and a ×4 image drawn with the same logical 
         CHECK(copy.y == 8.0f);
         CHECK(copy.w == 12.0f);
         CHECK(copy.h == 16.0f);
+        // Enlarged: 12 texels on 30 pixels, 16 on 40: (N − n) / (2 (N − 1)) taken off each side.
         const SDL_FRect scaled = Renderer::texelRect({1, 2, 3, 4}, 4, 30, 40);
-        CHECK(scaled.x == 4.5f);
-        CHECK(scaled.y == 8.5f);
-        CHECK(scaled.w == 11.0f);
-        CHECK(scaled.h == 15.0f);
+        CHECK_NEAR(scaled.x, 4.0 + 18.0 / 58.0, 1e-4);
+        CHECK_NEAR(scaled.w, 12.0 - 18.0 / 29.0, 1e-4);
+        CHECK_NEAR(scaled.y, 8.0 + 24.0 / 78.0, 1e-4);
+        CHECK_NEAR(scaled.h, 16.0 - 24.0 / 39.0, 1e-4);
+        // The first pixel's centre half a texel inside the rectangle: nothing of the neighbouring frame read.
+        CHECK_NEAR(scaled.x + 0.5 * scaled.w / 30.0, 4.5, 1e-4);
+        // Reduced (720p: a ×4 image on 2.67 pixels per world pixel): exact, nothing beyond it is read anyway.
+        const SDL_FRect reduced = Renderer::texelRect({1, 2, 3, 4}, 4, 8, 10.7f);
+        CHECK(reduced.x == 4.0f);
+        CHECK(reduced.w == 12.0f);
+        CHECK(reduced.h == 16.0f);
         const SDL_FRect one = Renderer::texelRect({1, 2, 3, 4}, 1, 30, 40);
         CHECK(one.x == 1.0f);
         CHECK(one.w == 3.0f);

@@ -243,7 +243,7 @@ private:
             std::string note;
             switch (std::clamp(working_.graphics.hiresTextures, 0, 2)) {
                 case 0:
-                    note = std::format("Détails tant que ces images pèsent moins de {} Mo · en mémoire : {} Mo", res.hiresBudget() >> 20, usedMb);
+                    note = std::format("Avec leurs détails tant qu'elles pèsent moins de {} Mo en tout · en mémoire : {} Mo", res.hiresBudget() >> 20, usedMb);
                     break;
                 case 1: note = std::format("Toujours avec leurs détails · en mémoire : {} Mo", usedMb); break;
                 default: note = "Réduites à ×1 à leur lecture : moins de mémoire, moins de détails"; break;

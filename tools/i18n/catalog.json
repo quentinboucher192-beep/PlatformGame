@@ -11248,6 +11248,12 @@
    ]
   },
   {
+   "fr": "Avec leurs détails tant qu'elles pèsent moins de {0} Mo en tout · en mémoire : {1} Mo",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
    "fr": "Avec un compte",
    "where": [
     "ui/screens/ChallengesScene.cpp"
@@ -33148,12 +33154,6 @@
    "fr": "Désépingler",
    "where": [
     "ui/online/CommentsPanel.cpp"
-   ]
-  },
-  {
-   "fr": "Détails tant que ces images pèsent moins de {0} Mo · en mémoire : {1} Mo",
-   "where": [
-    "ui/screens/SettingsScene.cpp"
    ]
   },
   {

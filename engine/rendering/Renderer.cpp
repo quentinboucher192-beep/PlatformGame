@@ -115,20 +115,21 @@ SDL_FRect Renderer::texelRect(const Rect& src, int scale, float dstW, float dstH
     if (scale <= 1) return frect(src);
     const float k = static_cast<float>(scale);
     SDL_FRect s{src.x * k, src.y * k, src.w * k, src.h * k};
-    // A copy texel for pixel (a ×4 image at 4 screen pixels per world pixel, a tile into a chunk of its scale): every
-    // pixel samples a texel's centre, nothing of the neighbours. Otherwise the smooth filter reads half a texel beyond
-    // the rectangle: kept inside it.
-    const bool copy = std::abs(std::abs(dstW) - s.w) < 0.01f && std::abs(std::abs(dstH) - s.h) < 0.01f;
-    if (!copy) {
-        if (s.w >= 2.0f) {
-            s.x += 0.5f;
-            s.w -= 1.0f;
-        }
-        if (s.h >= 2.0f) {
-            s.y += 0.5f;
-            s.h -= 1.0f;
-        }
-    }
+    // Enlarged (more screen pixels than texels), the smooth filter of the first and last pixels would read up to half a
+    // texel beyond the rectangle (the neighbouring frame of a sheet: a line at its edge). Taken off each side: just what
+    // keeps those pixels' centres half a texel inside, d = (N − n) / (2 (N − 1)) for n texels on N pixels. A copy texel
+    // for pixel (a ×4 image at 4 screen pixels per world pixel, a tile into a chunk of its scale) or a reduction reads
+    // nothing outside: kept exact. Measured (docs/ASSET_OVERRIDES.md « Haute résolution »): half a texel taken off
+    // every scaled draw tripled the error of a ×4 sprite; this keeps it within 0.2 of the exact rectangle's (×2: 1.1).
+    auto inset = [](float& pos, float& len, float screen) {
+        screen = std::abs(screen);
+        if (len < 2.0f || screen <= len + 0.01f || screen <= 1.0f) return;
+        const float d = 0.5f * (screen - len) / (screen - 1.0f);
+        pos += d;
+        len -= 2.0f * d;
+    };
+    inset(s.x, s.w, dstW);
+    inset(s.y, s.h, dstH);
     return s;
 }
 

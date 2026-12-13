@@ -332,8 +332,9 @@ TexturePtr SuitTextureCache::get(ResourceManager& resources, Renderer& renderer,
     }
     if (!baseTried_) {
         baseTried_ = true;
-        auto path = resources.resolveDisplay("sprites/player/nova.png");  // 2.149: the replaced sheet when there is one
-        if (!path || !loadBase(*path, resources.displayScale("sprites/player/nova.png")))
+        const std::string nova = "sprites/player/nova.png";
+        auto path = resources.resolveDisplay(nova);  // 2.149: the replaced sheet when there is one
+        if (!path || !loadBase(*path, resources.displayScale(nova)))  // 2.151: a ×2 / ×4 sheet reduced to ×1
             Log::error("Combinaisons créées en ligne : sprites/player/nova.png illisible");
     }
     if (base_.empty()) return nullptr;

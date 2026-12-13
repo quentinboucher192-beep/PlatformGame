@@ -62,9 +62,9 @@ public:
     static SDL_ScaleMode scaleModeFor(bool pixelArt, int scale) {
         return pixelArt && scale <= 1 ? SDL_SCALEMODE_PIXELART : SDL_SCALEMODE_LINEAR;
     }
-    /// 2.151: a source rectangle in a texture's logical pixels → its texels (× its scale). A scaled draw (not a copy of
-    /// texel to pixel) of a texture above ×1 takes half a texel off each side: the smooth filter never reads the
-    /// neighbouring frame of a sheet (a line at a frame's edge).
+    /// 2.151: a source rectangle in a texture's logical pixels → its texels (× its scale). Enlarged on screen, a texture
+    /// above ×1 takes just enough off each side (at most half a texel) for the smooth filter never to read the
+    /// neighbouring frame of a sheet (a line at a frame's edge); a copy texel for pixel or a reduction stays exact.
     static SDL_FRect texelRect(const Rect& src, int scale, float dstW, float dstH);
     void setTarget(const TexturePtr& target);  // nullptr = window
     const TexturePtr& glowTexture() const { return glow_; }
