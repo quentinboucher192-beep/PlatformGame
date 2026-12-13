@@ -186,10 +186,10 @@ std::unique_ptr<Scene> makeTutorialRun(GameServices& g);
 /// 2.81: the tutorial replayed by an administrator (PlayOptions::tutorialReplay): nothing of it is kept.
 std::unique_ptr<Scene> makeTutorialReplay(GameServices& g);
 std::unique_ptr<Scene> makeMainMenu(GameServices& g);
-/// ADMINISTRATION (2.40, accounts with the admin role only). `open`: "log" for the Journal,
-/// "players:<search>[:confirm]", "calendar[:<YYYY-MM>[:<challenge id>[:objectif]]]" (2.41,
-/// « Calendrier des défis »), "campaign[:<level id>]" (2.45, « Campagne ») (automated screenshots);
-/// 2.63: "assets[:<asset path>]" (« Assets », that asset selected: the way back from a sheet).
+/// ADMINISTRATION (2.40, admin role only). `open`: "<section>[:<what>]", a section of adminnav::catalog() (none: the one
+/// opened last on this computer, else "dashboard"): "players:<search>[:confirm]", "calendar[:<YYYY-MM>[:<challenge id>
+/// [:objectif]]]" (« Défis »), "campaign[:<level id>]", "assets[:<asset path>]" (that asset selected: the way back from
+/// a sheet), "reports[:<file>]", "creations[:…]", "log", "gifts", "raids", "films", "clans", "backups", "enemies", "tas".
 std::unique_ptr<Scene> makeAdmin(GameServices& g, const std::string& open = {});
 std::unique_ptr<Scene> makePlanetMap(GameServices& g);
 /// `levelId`: the level selected on arrival (else the last one played). `fromBoss`: opened

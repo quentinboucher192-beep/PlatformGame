@@ -40,6 +40,9 @@ public:
     /// The tab is shown: the players and the sends are read (again with `force`).
     void enter(bool force = false);
     void draw(const Rect& inner);
+    /// ADMINISTRATION › Joueurs › « Envoyer un cadeau… »: that player among the chosen ones, « Choisis » shown (the
+    /// rewards and the message are still to choose, nothing is sent without « Envoyer »).
+    void choosePlayer(const std::string& id, const std::string& username);
 
     /// What may be given in a category (the tab's grid, in the catalogue's order): the items of the Collection
     /// (never a category's default, nor a souvenir of this computer), or the profile badges the server grants.

@@ -23,6 +23,7 @@
 #include "game/raid/RaidCatalog.h"
 #include "tests/TestFramework.h"
 #include "ui/online/RaidWidgets.h"
+#include "ui/screens/AdminNav.h"
 #include "ui/screens/AdminRaids.h"
 #include "ui/screens/Navigation.h"
 #include "ui/widgets/UIContext.h"
@@ -202,11 +203,8 @@ TEST_CASE("ADMINISTRATION > Raids (2.83): the raid's list, its poster and its fo
             r.app.renderer().refreshOutputSize();
             UIContext& ui = g.ui;
             ui.begin(r.app, 1.0f / 60.0f);
-            // The body of ADMINISTRATION as AdminScene places it (its tabs on their own line: the least room).
-            const float W = std::min(ui.screenW() - ui.s(96), ui.s(1760)), x0 = (ui.screenW() - W) * 0.5f;
-            const float bodyY = ui.s(36) + ui.s(52) + ui.s(22) + ui.s(52) + ui.s(16);
-            const Rect body{x0, bodyY, W, ui.screenH() - bodyY - ui.s(64)};
-            const Rect inner{body.x + ui.s(22), body.y + ui.s(18), body.w - ui.s(44), body.h - ui.s(36)};
+            // ADMINISTRATION's body for « raids », as AdminScene places it (its panel reduced when it needs the room).
+            const Rect inner = adminnav::sectionInner(ui, "raids");
             raids.draw(inner);
             ui.end();
             const AdminRaidsLayout& L = raids.lastLayout();
@@ -342,10 +340,8 @@ TEST_CASE("ADMINISTRATION > Raids (§52): « Supprimer l'événement » in each 
                     CHECK(raids.modal() == ask);
                     UIContext& ui = g.ui;
                     ui.begin(r.app, 1.0f / 60.0f);
-                    const float W = std::min(ui.screenW() - ui.s(96), ui.s(1760)), x0 = (ui.screenW() - W) * 0.5f;
-                    const float bodyY = ui.s(36) + ui.s(52) + ui.s(22) + ui.s(52) + ui.s(16);
-                    const Rect body{x0, bodyY, W, ui.screenH() - bodyY - ui.s(64)};
-                    const Rect inner{body.x + ui.s(22), body.y + ui.s(18), body.w - ui.s(44), body.h - ui.s(36)};
+                    // ADMINISTRATION's body for « raids », as AdminScene places it (its panel reduced when it needs the room).
+                    const Rect inner = adminnav::sectionInner(ui, "raids");
                     raids.draw(inner);
                     if (raids.modal()) raids.drawModal();
                     ui.end();

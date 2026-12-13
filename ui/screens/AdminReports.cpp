@@ -681,6 +681,7 @@ void AdminReports::draw(const Rect& inner) {
     layout_ = {};
     clip_ = {};
     tip_ = {};
+    liveKeys_ = false;  // set again by the live curve when it is drawn focused
     Rect area = inner;
     area_ = 0;
     drawToolbar(area);

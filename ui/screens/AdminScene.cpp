@@ -1,27 +1,21 @@
-// ADMINISTRATION (2.40): the screen of the accounts with the administrator role. It only exists
-// for them (the main menu shows no entry otherwise, and the server answers like an unknown
-// route to any other account, on every request). Three tabs:
-//   « Joueurs »: search by username, filter (all, admins, online), give or remove the role
-//                after a confirmation (never one's own, never the last admin: refused by the
-//                server), the admins always listed below;
-//   « Calendrier des défis » (2.41, AdminCalendar.cpp): the challenges of a month, the coming
-//                ones too; the challenge of a period that has not begun is chosen here (level,
-//                rules, objective and tiers) or put back to the server's draw;
-//   « Journal »: who did what and when, the server's refusals included; no IP, no e-mail;
-//   « Campagne » (2.45, AdminCampaign.cpp): the campaign levels and their revision online,
-//                edited in the game's editor and published without a game update;
-//   « Créations » (AdminCreations.cpp): the suits an administrator makes (a name, three
-//                colours, a live preview), given as rewards of the challenges; 2.59, the
-//                trails, avatar frames and victory effects (a style, two colours);
-//   « Assets » (2.63, AdminAssets.cpp): every file of assets/ sorted in a tree, searched,
-//                previewed, with who uses it (read only);
-//   « Films » (2.81, FilmCatalog.cpp): every mini-film and presentation of the game (the gigaboss stories, Asterion's
-//                three films, the trailer, the tutorial), each with its thumbnail, its length and where players see
-//                it, played whatever its lock; « Rejouer le didacticiel » replays it without touching anything.
-//                Local content: nothing is asked of the server.
-//   « Rapports » (AdminReports.cpp, docs/PERFORMANCE.md): the performance, slowness, hang and crash reports of this
-//                computer, previewed (frame times, slowest actions, stacks); a performance report written on demand.
-//                Local content: nothing is asked of the server, nothing is sent.
+// ADMINISTRATION (2.40): the screen of the accounts with the administrator role. It only exists for them (the main
+// menu shows no entry otherwise, and the server answers like an unknown route to any other account, on every request).
+// Its sections (AdminNav.h: the catalogue, the open strings, the layouts) are grouped in a side panel:
+//   Accueil         « Tableau de bord » (AdminDashboard.cpp): cards of real figures, each opening its section;
+//   Communauté      « Joueurs »: search by username, filter (all, admins, online), the sheet of the player chosen beside
+//                   the list (account, presence, country, game version, levels published) and its actions: profile,
+//                   levels played, role given or removed after a confirmation (never one's own, never the last admin:
+//                   refused by the server), computer (2.47), data moved (2.50), a gift; the admins always listed below;
+//                   « Clans » (2.66, AdminClans.cpp), « Cadeaux » (AdminGifts.cpp: rewards given to players);
+//   Contenu du jeu  « Campagne » (2.45), « Ennemis » (2.46), « Créations » (the suits, trails, avatar frames, victory
+//                   effects and their Studio), « Assets » (2.63, read only), « Films » (2.81, local content);
+//   Événements      « Défis » (2.41, AdminCalendar.cpp: the challenges' calendar), « Raids » (the world events);
+//   Outils          « Journal »: who did what and when, the server's refusals included; no IP, no e-mail;
+//                   « Sauvegardes », « Rapports » (this computer's reports, nothing sent), « TAS » (this computer's runs).
+// The header says where one is (« ADMINISTRATION › Communauté › Joueurs ») and what the section is for; « Aller à… »
+// (Ctrl+K) finds a section by its words, or a player by its pseudonym; LB / RB go to the previous / next section; the
+// panel shows its icons only when chosen, on a narrow window or for a section that needs the room (kept on this
+// computer with the section opened last: adminnav::NavState). Every section writes its messages on the same line.
 // The country, the last activity and the presence of a player appear only as they share them; 2.75: for moderation,
 // the presence and last activity with their real state when the player hides them (marked « masquée »), and a profile
 // that is not public (« profil masqué »): the server sends them to administrators only.
@@ -29,6 +23,7 @@
 #include <algorithm>
 #include <chrono>
 #include <ctime>
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -54,8 +49,10 @@
 #include "ui/online/RaidWidgets.h"
 #include "ui/screens/AdminCalendar.h"
 #include "ui/screens/AdminCreations.h"
+#include "ui/screens/AdminDashboard.h"
 #include "ui/screens/AdminEnemies.h"
 #include "ui/screens/AdminGifts.h"
+#include "ui/screens/AdminNav.h"
 #include "ui/screens/AdminTas.h"
 #include "ui/screens/GiftArt.h"
 #include "ui/screens/ChallengeRewardsUi.h"
@@ -63,54 +60,14 @@
 #include "ui/screens/FilmCatalog.h"
 #include "ui/screens/MenuBackground.h"
 #include "ui/screens/Navigation.h"
+#include "ui/widgets/LineIcons.h"
 
 namespace cosmic {
 
 namespace {
 
-std::tm localTmOf(const std::string& iso, bool* ok) {
-    std::tm tmv{};
-    auto t = parseIsoUtc(iso);
-    *ok = t.has_value();
-    if (!t) return tmv;
-    std::time_t tt = std::chrono::system_clock::to_time_t(*t);
-#ifdef _WIN32
-    localtime_s(&tmv, &tt);
-#else
-    localtime_r(&tt, &tmv);
-#endif
-    return tmv;
-}
-
-/// "02/10/2026" (local date of this computer).
-std::string dayText(const std::string& iso) {
-    bool ok = false;
-    std::tm t = localTmOf(iso, &ok);
-    if (!ok) return "—";
-    char buf[24];
-    std::snprintf(buf, sizeof buf, "%02d/%02d/%04d", t.tm_mday, t.tm_mon + 1, t.tm_year + 1900);
-    return buf;
-}
-
-/// "16/11 · 02:14" (local time), with the year when it is not this one.
-std::string stampText(const std::string& iso) {
-    bool ok = false;
-    std::tm t = localTmOf(iso, &ok);
-    if (!ok) return "—";
-    std::time_t now = std::time(nullptr);
-    std::tm n{};
-#ifdef _WIN32
-    localtime_s(&n, &now);
-#else
-    localtime_r(&now, &n);
-#endif
-    char buf[40];
-    if (t.tm_year == n.tm_year)
-        std::snprintf(buf, sizeof buf, "%02d/%02d · %02d:%02d", t.tm_mday, t.tm_mon + 1, t.tm_hour, t.tm_min);
-    else
-        std::snprintf(buf, sizeof buf, "%02d/%02d/%04d · %02d:%02d", t.tm_mday, t.tm_mon + 1, t.tm_year + 1900, t.tm_hour, t.tm_min);
-    return buf;
-}
+using adminnav::dayText;
+using adminnav::stampText;
 
 std::string presenceText(const std::string& p) {
     if (p == "online") return "en ligne";
@@ -121,12 +78,6 @@ std::string presenceText(const std::string& p) {
 
 const char* kFilters[] = {"all", "admins", "online"};
 const char* kKinds[] = {"all", "role", "challenge", "campaign", "creation", "enemy", "clan", "coop", "raid", "gift", "refused"};
-
-/// The tabs: Joueurs, Calendrier des défis (2.41), Journal, Sauvegardes, Campagne (2.44), Créations (2.45), Ennemis (2.46),
-/// Clans (2.66), Assets (2.63), Raids (the world events of the clan raids, phase 1), Films (2.81), Cadeaux (rewards given to players),
-/// TAS (the machine's runs improved on this computer, AdminTas.cpp), Rapports (the reports of this computer, AdminReports.cpp).
-constexpr int kTabPlayers = 0, kTabCalendar = 1, kTabLog = 2, kTabBackups = 3, kTabCampaign = 4, kTabCreations = 5, kTabEnemies = 6,
-              kTabClans = 7, kTabAssets = 8, kTabRaids = 9, kTabFilms = 10, kTabGifts = 11, kTabTas = 12, kTabReports = 13;
 
 /// "20/11" of "2026-11-20".
 std::string shortDate(const std::string& date) { return date.size() >= 10 ? date.substr(8, 2) + "/" + date.substr(5, 2) : date; }
@@ -156,57 +107,37 @@ public:
           films_(g, false),
           gifts_(g, [this](const std::string& m, bool e) { say(m, e); }, [this](const ApiResult& r) { return lostRole(r); }),
           tas_(g, [this](const std::string& m, bool e) { say(m, e); }, [this](const ApiResult& r) { return lostRole(r); }),
-          reports_(g, [this](const std::string& m, bool e) { say(m, e); }) {
-        if (open.rfind("tas", 0) == 0) tab_ = kTabTas;
-        // "reports[:<file>]": that report selected.
-        if (open.rfind("reports", 0) == 0) {
-            tab_ = kTabReports;
-            if (open.size() > 8) reports_.open(open.substr(8));
+          reports_(g, [this](const std::string& m, bool e) { say(m, e); }),
+          dashboard_(g, [this](const ApiResult& r) { return lostRole(r); }, [this](const Json& e) { return lineOf(e); }) {
+        bindSections();
+        nav_ = adminnav::NavState::load(adminnav::stateFile(), sections_);
+        // The open string (`--admin <open>`, the ways back from another screen): "<section>[:<what in it>]". None (or
+        // an unknown one): the section opened last on this computer, else the dashboard.
+        const adminnav::OpenString o = adminnav::parseOpen(open, sections_);
+        const std::string first = !o.section.empty() ? o.section : !nav_.section.empty() ? nav_.section : std::string("dashboard");
+        section_ = std::max(0, adminnav::indexOf(sections_, first));
+        if (o.section == "reports" && !o.arg.empty()) reports_.open(o.arg);      // "reports:<file>": that report selected
+        if (o.section == "creations" && !o.arg.empty()) creations_.open(o.arg);  // 2.59 "creations:<kind>[:new|:<id>]"
+        if (o.section == "assets" && !o.arg.empty()) assets_.open(o.arg);        // 2.63: the way back from a sheet
+        if (o.section == "campaign" && !o.arg.empty()) campaignSelect_ = o.arg;  // 2.45: that level's history open
+        if (o.section == "calendar" && !o.arg.empty()) calendar_.open(o.arg);    // "calendar:YYYY-MM[:<id>[:objectif]]"
+        if (o.section == "players" && !o.arg.empty()) {
+            // "players:<search>[:confirm]" (automated screenshots: the role's window open on the first result).
+            const size_t c = o.arg.find(':');
+            search_ = o.arg.substr(0, c);
+            autoConfirm_ = c != std::string::npos && o.arg.substr(c + 1) == "confirm";
+            autoSelect_ = true;
         }
-        if (open.rfind("gifts", 0) == 0) tab_ = kTabGifts;
-        if (open.rfind("raids", 0) == 0) tab_ = kTabRaids;
-        if (open.rfind("films", 0) == 0) tab_ = kTabFilms;  // 2.81 (the way back from the tutorial's replay)
-        if (open.rfind("clans", 0) == 0) tab_ = kTabClans;  // 2.66
-        if (open.rfind("backups", 0) == 0) tab_ = kTabBackups;
-        // "creations[:new]" (the editor opened on a new suit); 2.59 "creations:<kind>[:new|:<id>]".
-        if (open.rfind("creations", 0) == 0) {
-            tab_ = kTabCreations;
-            if (open.size() > 10) creations_.open(open.substr(10));
-        }
-        if (open.rfind("enemies", 0) == 0) tab_ = kTabEnemies;  // 2.46
-        // 2.63: "assets[:<asset path>]" (that asset selected: the way back from a sheet).
-        if (open.rfind("assets", 0) == 0) {
-            tab_ = kTabAssets;
-            if (open.size() > 7) assets_.open(open.substr(7));
-        }
-        // 2.61: the Studio's « Donner en récompense… »: the calendar, where a challenge to come
-        // gets its rewards (the creation is in the list of its kind there).
+        // 2.61: the Studio's « Donner en récompense… »: the challenges' calendar, where a challenge to come gets its
+        // rewards (the creation is in the list of its kind there).
         creations_.giveReward = [this](const std::string&, const std::string& name) {
-            tab_ = kTabCalendar;
-            calendar_.enter();
+            openSection(adminnav::indexOf(sections_, "calendar"));
             say("Choisissez un défi à venir, puis « Récompenses » : « " + name + " » est dans la liste des créations.", false);
         };
-        // 2.45: "campaign[:<level id>]" (that level's history open).
-        if (open.rfind("campaign", 0) == 0) {
-            tab_ = kTabCampaign;
-            if (open.size() > 9) campaignSelect_ = open.substr(9);
-        }
-        // Automated screenshots: "players[:<search>[:confirm]]", "calendar[:YYYY-MM[:<id>[:objectif]]]" or "log".
-        if (open.rfind("log", 0) == 0) tab_ = kTabLog;
-        if (open.rfind("calendar", 0) == 0) {
-            tab_ = kTabCalendar;
-            if (open.size() > 9) calendar_.open(open.substr(9));
-        }
-        if (open.rfind("players:", 0) == 0) {
-            std::string rest = open.substr(8);
-            size_t c = rest.find(':');
-            search_ = rest.substr(0, c);
-            autoConfirm_ = c != std::string::npos && rest.substr(c + 1) == "confirm";
-        }
     }
 
     void onEnter() override {
-        g_.ui.setFocus("admin/back");
+        g_.ui.setFocus("admin/nav/" + sections_[static_cast<size_t>(section_)].id);
         if (!g_.online.loggedIn()) return leave();
         if (g_.online.profile().is_null()) g_.online.refreshProfile();
         reloadAll();
@@ -215,16 +146,13 @@ public:
 
     void handleEvent(const SDL_Event& e) override {
         // Files dragged over the window (from their entry to their drop or their exit): « Ennemis »'s drop zone lit.
-        if (e.type == SDL_EVENT_DROP_BEGIN || e.type == SDL_EVENT_DROP_POSITION) enemies_.dragOver(tab_ == kTabEnemies);
+        if (e.type == SDL_EVENT_DROP_BEGIN || e.type == SDL_EVENT_DROP_POSITION) enemies_.dragOver(current() == "enemies");
         else if (e.type == SDL_EVENT_DROP_COMPLETE) enemies_.dragOver(false);
         // 2.61: a file dropped on the window goes to the Studio (Créations › Studio › Importer).
         if (e.type == SDL_EVENT_DROP_FILE && e.drop.data) {
             // An entity's files (a .cenemy, or its three files) dropped on « Ennemis »: imported.
-            if (tab_ == kTabEnemies) return enemies_.dropFile(e.drop.data);
-            if (tab_ != kTabCreations) {
-                tab_ = kTabCreations;
-                creations_.enter();
-            }
+            if (current() == "enemies") return enemies_.dropFile(e.drop.data);
+            if (current() != "creations") openSection(adminnav::indexOf(sections_, "creations"));
             creations_.dropFile(e.drop.data);
         }
     }
@@ -243,150 +171,551 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        // A focus given after the widgets of a frame were drawn (a window closed, a section opened): from this one.
+        if (!refocus_.empty()) {
+            ui.setFocus(refocus_);
+            refocus_.clear();
+        }
         bg_.render(g_, 0.6f);
-        const bool modal = !confirmId_.empty() || devicePlayer_.is_object() || calendar_.modal() || backups_.modal() || campaign_.modal() ||
-                           clans_.modal() || creations_.modal() || raids_.modal() || enemies_.modal() || reports_.modal();
+        const adminnav::Section& sec = sections_[static_cast<size_t>(section_)];
+        const Hooks& h = hooks_[static_cast<size_t>(section_)];
+        const bool modal = !confirmId_.empty() || devicePlayer_.is_object() || modalSection() >= 0;
+        const bool overlay = gotoOpen_ || drawer_;
         const bool top = g_.app.topScene() == this;
-        ui.inputEnabled = top && !modal;
-        // 2.41: wider (the calendar's eight columns and its editor side by side).
-        W_ = std::min(ui.screenW() - ui.s(96), ui.s(1760));
-        x0_ = (ui.screenW() - W_) * 0.5f;
-        float y = ui.s(36), hh = ui.s(52);
+        ui.inputEnabled = top && !modal && !overlay;
+        // The panel with its labels, or its icons only: chosen, on a narrow window, or for a section that needs the room.
+        const bool forced = adminnav::railNeeded(ui, sec);
+        const bool rail = nav_.collapsed || forced;
+        if (!rail) drawer_ = false;
+        const adminnav::FrameLayout F = adminnav::frameLayout(ui, rail);
+        navTip_ = {};
         ui.pushId("admin");
-        float backW = ui.s(170);
-        // 2.83: the title in chrome letters, never wider than the room beside « Retour ».
-        float titleW = cframe::title(ui, "ADMINISTRATION", {x0_, y + hh * 0.5f}, 40, Align::Left, VAlign::Middle, W_ - backW - ui.s(24)).x;
-        // 2.61: Esc / B first cancels what the Studio has under way (a selection, a shape...).
-        bool back = cframe::back(ui, "back", {x0_ + W_ - backW, y, backW, hh}) ||
-                    (!modal && !(tab_ == kTabCreations && creations_.capturesBack()) && !(tab_ == kTabTas && tas_.capturesBack()) &&
-                     !(tab_ == kTabEnemies && enemies_.capturesBack()) && ui.backPressed());
-        // The tabs after the title when they fit, else on the line below. Equal tabs, each as
-        // wide as its longest label needs (« Calendrier des défis »).
-        static const std::vector<std::string> kTabs = {"Joueurs", "Calendrier des défis", "Journal", "Sauvegardes", "Campagne", "Créations", "Ennemis",
-                                                       "Clans", "Assets", "Raids", "Films", "Cadeaux", "TAS", "Rapports"};
-        float tabW = 0.0f;
-        for (const std::string& t : kTabs) tabW = std::max(tabW, ui.text().measure(t, FontFace::Bold, ui.s(20)).x + ui.s(44));
-        float tabsW = tabW * static_cast<float>(kTabs.size()), tabsX = x0_ + titleW + ui.s(28);
-        float bodyY = y + hh + ui.s(22);
-        Rect tabsR{tabsX, y, tabsW, hh};
-        if (tabsX + tabsW > x0_ + W_ - backW - ui.s(20)) {
-            // On the line below, never wider than the screen's column (the labels then shrink to their tab).
-            tabW = std::min(tabW, W_ / static_cast<float>(kTabs.size()));
-            tabsW = tabW * static_cast<float>(kTabs.size());
-            tabsR = {x0_, bodyY, tabsW, hh};
-            bodyY += hh + ui.s(16);
-        }
-        int tab = tab_;
-        cframe::tabs(ui, "tabs", tabsR, kTabs, tab);
-        // 2.98: LB / RB belong to the TAS curve's own tabs while they have the focus (a click still changes tab).
-        if (tab_ == kTabTas && tas_.capturesTabs() && !ui.input().mousePressed(SDL_BUTTON_LEFT)) tab = tab_;
-        // « NOUVEAU » (2.41) on « Calendrier des défis » until it is opened.
-        Rect calTab{tabsR.x + tabW + ui.s(2), tabsR.y, tabW - ui.s(4), tabsR.h};
-        ui.newBadge("tabcal", calTab, "admin.tab.calendar", true, true);
-        Rect bakTab{tabsR.x + 3 * tabW + ui.s(2), tabsR.y, tabW - ui.s(4), tabsR.h};
-        ui.newBadge("tabbak", bakTab, "admin.tab.backups", true, true);
-        Rect campTab{tabsR.x + 4 * tabW + ui.s(2), tabsR.y, tabW - ui.s(4), tabsR.h};
-        ui.newBadge("tabcamp", campTab, "admin.tab.campaign", true, true);
-        Rect creaTab{tabsR.x + 5 * tabW + ui.s(2), tabsR.y, tabW - ui.s(4), tabsR.h};
-        ui.newBadge("tabcrea", creaTab, "admin.tab.creations", true, true);
-        Rect enTab{tabsR.x + kTabEnemies * tabW + ui.s(2), tabsR.y, tabW - ui.s(4), tabsR.h};
-        ui.newBadge("tabenemies", enTab, "admin.tab.enemies", true, true);
-        Rect clanTab{tabsR.x + kTabClans * tabW + ui.s(2), tabsR.y, tabW - ui.s(4), tabsR.h};
-        ui.newBadge("tabclans", clanTab, "admin.tab.clans", true, true);
-        Rect assetsTab{tabsR.x + kTabAssets * tabW + ui.s(2), tabsR.y, tabW - ui.s(4), tabsR.h};
-        ui.newBadge("tabassets", assetsTab, "admin.tab.assets", true, true);
-        Rect raidsTab{tabsR.x + kTabRaids * tabW + ui.s(2), tabsR.y, tabW - ui.s(4), tabsR.h};
-        ui.newBadge("tabraids", raidsTab, "admin.tab.raids", true, true);
-        Rect filmsTab{tabsR.x + kTabFilms * tabW + ui.s(2), tabsR.y, tabW - ui.s(4), tabsR.h};
-        ui.newBadge("tabfilms", filmsTab, "admin.tab.films", true, true);  // 2.81
-        if (tab != tab_) {
-            if (tab_ == kTabAssets) assets_.leave();  // its sound stops
-            tab_ = tab;
-            if (tab_ == kTabLog) loadLog(false);
-            if (tab_ == kTabBackups) {
-                if (ui.featureSeen && ui.isNew("admin.tab.backups")) ui.featureSeen("admin.tab.backups");
-                backups_.enter();
-            }
-            if (tab_ == kTabCalendar) {
-                if (ui.featureSeen && ui.isNew("admin.tab.calendar")) ui.featureSeen("admin.tab.calendar");
-                calendar_.enter();
-            }
-            if (tab_ == kTabCampaign) {
-                if (ui.featureSeen && ui.isNew("admin.tab.campaign")) ui.featureSeen("admin.tab.campaign");
-                campaign_.enter();
-            }
-            if (tab_ == kTabCreations) {
-                if (ui.featureSeen && ui.isNew("admin.tab.creations")) ui.featureSeen("admin.tab.creations");
-                creations_.enter();
-            }
-            if (tab_ == kTabEnemies) {
-                if (ui.featureSeen && ui.isNew("admin.tab.enemies")) ui.featureSeen("admin.tab.enemies");
-                enemies_.enter();
-            }
-            if (tab_ == kTabClans) {
-                if (ui.featureSeen && ui.isNew("admin.tab.clans")) ui.featureSeen("admin.tab.clans");
-                clans_.enter();
-            }
-            if (tab_ == kTabAssets) {
-                if (ui.featureSeen && ui.isNew("admin.tab.assets")) ui.featureSeen("admin.tab.assets");
-                assets_.enter();
-            }
-            if (tab_ == kTabRaids) {
-                if (ui.featureSeen && ui.isNew("admin.tab.raids")) ui.featureSeen("admin.tab.raids");
-                raids_.enter();
-            }
-            if (tab_ == kTabFilms && ui.featureSeen && ui.isNew("admin.tab.films")) ui.featureSeen("admin.tab.films");
-            if (tab_ == kTabGifts) gifts_.enter();
-            if (tab_ == kTabTas) tas_.enter();
-            if (tab_ == kTabReports) reports_.enter();
-        }
-        Rect body{x0_, bodyY, W_, ui.screenH() - bodyY - ui.s(64)};
-        if (tab_ == kTabCalendar) {
-            // Its own two panels: the month and the editor.
-            calendar_.draw(body);
+        drawCrumbs(F);
+        // Esc / B: back to the menu, once the section has nothing of its own to cancel (2.61: the Studio's selection…).
+        const bool back = cframe::back(ui, "back", F.back) || (!modal && !overlay && !(h.capturesBack && h.capturesBack()) && ui.backPressed());
+        // Ctrl+K: « Aller à… », from anywhere on the screen (a field being typed in included).
+        if (top && !modal && !gotoOpen_ && ui.input().ctrl() && ui.input().shortcutPressed(SDLK_K)) openGoto(true);
+        drawNav(F.panel, rail, forced, false);
+        if (h.ownFrame) {
+            if (h.draw) h.draw(F.body);  // its own panels (the calendar: the month and the editor)
         } else {
-            cframe::panel(ui, body, false, 14);
-            Rect inner{body.x + ui.s(22), body.y + ui.s(18), body.w - ui.s(44), body.h - ui.s(36)};
-            if (tab_ == kTabPlayers) drawPlayers(inner);
-            else if (tab_ == kTabBackups) backups_.draw(inner);
-            else if (tab_ == kTabCampaign) campaign_.draw(inner);
-            else if (tab_ == kTabCreations) creations_.draw(inner);
-            else if (tab_ == kTabEnemies) enemies_.draw(inner);
-            else if (tab_ == kTabClans) clans_.draw(inner);
-            else if (tab_ == kTabAssets) assets_.draw(inner);
-            else if (tab_ == kTabRaids) raids_.draw(inner);
-            else if (tab_ == kTabFilms) films_.draw(inner);  // 2.81
-            else if (tab_ == kTabGifts) gifts_.draw(inner);
-            else if (tab_ == kTabTas) tas_.draw(inner);
-            else if (tab_ == kTabReports) reports_.draw(inner);
-            else drawLog(inner);
+            cframe::panel(ui, F.body, false, 14);
+            if (h.draw) h.draw(adminnav::bodyInner(ui, F.body));
         }
-        drawStatus();
+        // LB / RB: the previous or next section, unless the section uses them now (the TAS's curve tabs, the live curve).
+        if (ui.acceptsInput() && !ui.editingText() && !(h.capturesTabs && h.capturesTabs()) && pending_ < 0) {
+            const int n = static_cast<int>(sections_.size());
+            if (ui.input().menuPressed(Action::MenuTabPrev)) pending_ = (section_ + n - 1) % n;
+            else if (ui.input().menuPressed(Action::MenuTabNext)) pending_ = (section_ + 1) % n;
+        }
+        drawStatus(F.status);
         ui.popId();
         ui.inputEnabled = top;
+        // The windows, over everything: the players' (role, computer), a section's, « Aller à… », the panel unfolded.
+        const int ms = modalSection();
         if (!confirmId_.empty()) drawConfirm();
         else if (devicePlayer_.is_object()) drawDevice();  // 2.47
-        else if (calendar_.modal()) calendar_.drawModal();
-        else if (backups_.modal()) backups_.drawModal();
-        else if (campaign_.modal()) campaign_.drawModal();
-        else if (clans_.modal()) clans_.drawModal();
-        else if (raids_.modal()) raids_.drawModal();
-        else if (creations_.modal()) creations_.drawModal();  // 2.61: the Studio's windows
-        else if (enemies_.modal()) enemies_.drawModal();      // ADMINISTRATION › Ennemis: create, import, export
-        else if (reports_.modal()) reports_.drawModal();      // « Supprimer ce rapport ? »
-        // 2.60: the tooltip of an exclusive item (the rewards of a challenge, the creations), over everything.
-        if (confirmId_.empty() && !devicePlayer_.is_object() && !creations_.modal()) {
-            if (tab_ == kTabCalendar) calendar_.drawTooltip();
-            else if (tab_ == kTabCreations) creations_.drawTooltip();
-            else if (tab_ == kTabTas) tas_.drawTooltip();  // the training curve's point or window
-            else if (tab_ == kTabReports && !reports_.modal()) reports_.drawTooltip();  // a chart's point, an action's row
-            else if (tab_ == kTabEnemies && !enemies_.modal()) enemies_.drawTooltip();  // why « Supprimer… » is greyed
+        else if (ms >= 0) hooks_[static_cast<size_t>(ms)].drawModal();
+        else if (gotoOpen_) drawGoto();
+        else if (drawer_) {
+            // The frame it opens in: drawn, but the click that opened it is not a click on it as well.
+            const bool first = drawerFirst_;
+            if (first) ui.inputEnabled = false;
+            drawNav({F.panel.x, F.panel.y, ui.s(272), F.panel.h}, false, false, true);
+            ui.inputEnabled = top;
+            drawerFirst_ = false;
+        }
+        // 2.60: the tooltip of the section (an exclusive item, a curve's point…), then the panel's, over everything.
+        if (confirmId_.empty() && !devicePlayer_.is_object() && !gotoOpen_ && !drawer_ && (ms < 0 || ms == section_)) {
+            const Hooks& now = hooks_[static_cast<size_t>(section_)];
+            if (now.drawTooltip) now.drawTooltip();
+            if (!navTip_.text.empty() && ms < 0) drawNavTip();
         }
         ui.end();
+        if (pending_ >= 0) {
+            const int next = pending_;
+            pending_ = -1;
+            openSection(next);
+        }
         if (back) g_.app.switchScene(makeMainMenu(g_), 0.3f);
     }
 
 private:
+    // ------------------------------------------------------------- sections
+    /// What ADMINISTRATION does with a section (adminnav::catalog()'s row of the same index).
+    struct Hooks {
+        std::function<void(bool)> enter;        // shown (everything read again with `true`)
+        std::function<void(const Rect&)> draw;  // its body: inside the frame's panel, or the whole body (ownFrame)
+        std::function<bool()> modal;            // a window of its own takes the input
+        std::function<void()> drawModal;
+        std::function<void()> drawTooltip;   // over everything, while no other window is open
+        std::function<bool()> capturesBack;  // Échap / B first cancels something of its own
+        std::function<bool()> capturesTabs;  // LB / RB are its own now
+        std::function<void()> leave;         // another section is opened (a sound stops…)
+        std::function<int()> badge;          // a count on its entry (something waits for an administrator), 0 none
+        bool ownFrame = false;               // draws its own panels in the body
+    };
+
+    /// Each section's hooks. A new section: its row in adminnav::catalog(), its hooks here, its card in the dashboard.
+    void bindSections() {
+        hooks_.assign(sections_.size(), Hooks{});
+        auto bind = [this](const char* id, Hooks h) {
+            const int i = adminnav::indexOf(sections_, id);
+            if (i >= 0) hooks_[static_cast<size_t>(i)] = std::move(h);
+        };
+        bind("dashboard", {.enter = [this](bool f) { dashboard_.enter(f); },
+                           .draw = [this](const Rect& r) { dashboard_.draw(r, [this](const std::string& id) { go(id); }); }});
+        // The players and the admins are read with the screen (reloadAll), not again at each visit.
+        bind("players", {.draw = [this](const Rect& r) { drawPlayers(r); }});
+        bind("clans", {.enter = [this](bool f) { clans_.enter(f); },
+                       .draw = [this](const Rect& r) { clans_.draw(r); },
+                       .modal = [this] { return clans_.modal(); },
+                       .drawModal = [this] { clans_.drawModal(); }});
+        bind("gifts", {.enter = [this](bool f) { gifts_.enter(f); }, .draw = [this](const Rect& r) { gifts_.draw(r); }});
+        bind("campaign", {.enter =
+                              [this](bool f) {
+                                  campaign_.enter(f, campaignSelect_);
+                                  campaignSelect_.clear();
+                              },
+                          .draw = [this](const Rect& r) { campaign_.draw(r); },
+                          .modal = [this] { return campaign_.modal(); },
+                          .drawModal = [this] { campaign_.drawModal(); }});
+        bind("enemies", {.enter = [this](bool f) { enemies_.enter(f); },
+                         .draw = [this](const Rect& r) { enemies_.draw(r); },
+                         .modal = [this] { return enemies_.modal(); },
+                         .drawModal = [this] { enemies_.drawModal(); },  // create, import, export
+                         .drawTooltip =
+                             [this] {
+                                 if (!enemies_.modal()) enemies_.drawTooltip();  // why « Supprimer… » is greyed
+                             },
+                         .capturesBack = [this] { return enemies_.capturesBack(); }});
+        bind("creations", {.enter = [this](bool f) { creations_.enter(f); },
+                           .draw = [this](const Rect& r) { creations_.draw(r); },
+                           .modal = [this] { return creations_.modal(); },
+                           .drawModal = [this] { creations_.drawModal(); },  // 2.61: the Studio's windows
+                           .drawTooltip =
+                               [this] {
+                                   if (!creations_.modal()) creations_.drawTooltip();
+                               },
+                           .capturesBack = [this] { return creations_.capturesBack(); }});
+        bind("assets", {.enter = [this](bool) { assets_.enter(); },
+                        .draw = [this](const Rect& r) { assets_.draw(r); },
+                        .leave = [this] { assets_.leave(); }});  // its sound stops
+        bind("films", {.draw = [this](const Rect& r) { films_.draw(r); }});  // 2.81
+        bind("calendar", {.enter = [this](bool f) { calendar_.enter(f); },
+                          .draw = [this](const Rect& r) { calendar_.draw(r); },
+                          .modal = [this] { return calendar_.modal(); },
+                          .drawModal = [this] { calendar_.drawModal(); },
+                          .drawTooltip = [this] { calendar_.drawTooltip(); },  // a challenge's rewards
+                          .ownFrame = true});
+        bind("raids", {.enter = [this](bool f) { raids_.enter(f); },
+                       .draw = [this](const Rect& r) { raids_.draw(r); },
+                       .modal = [this] { return raids_.modal(); },
+                       .drawModal = [this] { raids_.drawModal(); }});
+        bind("log", {.enter = [this](bool) { loadLog(false); }, .draw = [this](const Rect& r) { drawLog(r); }});
+        bind("backups", {.enter = [this](bool f) { backups_.enter(f); },
+                         .draw = [this](const Rect& r) { backups_.draw(r); },
+                         .modal = [this] { return backups_.modal(); },
+                         .drawModal = [this] { backups_.drawModal(); }});
+        bind("reports", {.enter = [this](bool f) { reports_.enter(f); },
+                         .draw = [this](const Rect& r) { reports_.draw(r); },
+                         .modal = [this] { return reports_.modal(); },
+                         .drawModal = [this] { reports_.drawModal(); },  // « Supprimer ce rapport ? »
+                         .drawTooltip =
+                             [this] {
+                                 if (!reports_.modal()) reports_.drawTooltip();  // a chart's point, an action's row
+                             },
+                         .capturesTabs = [this] { return reports_.capturesTabs(); }});
+        bind("tas", {.enter = [this](bool f) { tas_.enter(f); },
+                     .draw = [this](const Rect& r) { tas_.draw(r); },
+                     .drawTooltip = [this] { tas_.drawTooltip(); },  // the training curve's point or window
+                     .capturesBack = [this] { return tas_.capturesBack(); },
+                     .capturesTabs = [this] { return tas_.capturesTabs(); }});  // 2.98: the curve's own tabs
+    }
+
+    const std::string& current() const { return sections_[static_cast<size_t>(section_)].id; }
+
+    /// The section whose window is open (the current one first), -1 none.
+    int modalSection() const {
+        const Hooks& h = hooks_[static_cast<size_t>(section_)];
+        if (h.modal && h.modal()) return section_;
+        for (size_t i = 0; i < hooks_.size(); ++i)
+            if (hooks_[i].modal && hooks_[i].modal() && hooks_[i].drawModal) return static_cast<int>(i);
+        return -1;
+    }
+
+    /// Opens section `id` once this frame is drawn (a click, Entrée, A, LB / RB, a dashboard card).
+    void go(const std::string& id) {
+        const int i = adminnav::indexOf(sections_, id);
+        if (i >= 0) pending_ = i;
+    }
+
+    /// Section `i` shown now: the one left is told, its novelty seen, what it shows read, the choice kept.
+    void openSection(int i) {
+        if (i < 0 || i >= static_cast<int>(sections_.size())) return;
+        UIContext& ui = g_.ui;
+        drawer_ = false;
+        refocus_ = "admin/nav/" + sections_[static_cast<size_t>(i)].id;
+        if (i == section_) return;
+        if (hooks_[static_cast<size_t>(section_)].leave) hooks_[static_cast<size_t>(section_)].leave();
+        section_ = i;
+        const adminnav::Section& s = sections_[static_cast<size_t>(i)];
+        if (ui.featureSeen && ui.isNew(s.feature)) ui.featureSeen(s.feature);
+        if (hooks_[static_cast<size_t>(i)].enter) hooks_[static_cast<size_t>(i)].enter(false);
+        nav_.section = s.id;
+        nav_.save(adminnav::stateFile());
+    }
+
+    // ------------------------------------------------------------- the header
+    /// « ADMINISTRATION › Communauté › Joueurs », measured into the row beside « Retour », and the section's purpose under it.
+    void drawCrumbs(const adminnav::FrameLayout& F) {
+        UIContext& ui = g_.ui;
+        const adminnav::Section& s = sections_[static_cast<size_t>(section_)];
+        const std::string group = s.group == adminnav::Group::Home ? std::string() : std::string(adminnav::groupLabel(s.group));
+        const adminnav::CrumbsLayout C = adminnav::crumbsLayout(ui, F.header, group, s.label);
+        const float cy = F.header.center().y;
+        cframe::title(ui, "ADMINISTRATION", {C.title.x, cy}, C.titleSize, Align::Left, VAlign::Middle, F.header.w * 0.6f);
+        for (const Rect& r : C.seps) ui.label("›", {r.x, cy}, C.crumbSize, ui.theme().textDim, Align::Left, FontFace::Bold, VAlign::Middle);
+        if (C.group.w > 0.0f) ui.label(C.groupShown, {C.group.x, cy}, C.crumbSize, ui.theme().textDim, Align::Left, FontFace::Bold, VAlign::Middle);
+        ui.label(C.sectionShown, {C.section.x, cy}, C.crumbSize + 2.0f, ui.theme().accent, Align::Left, FontFace::Bold, VAlign::Middle);
+        const Rect& d = F.description;
+        const float fs = ui.fitFont(s.description, FontFace::Body, 16, d.w, 0.8f);
+        ui.label(ui.elide(s.description, FontFace::Body, fs, d.w), {d.x, d.center().y}, fs, ui.theme().textDim, Align::Left, FontFace::Body,
+                 VAlign::Middle);
+    }
+
+    // ------------------------------------------------------------- the panel
+    /// The panel (or, `drawer`, the panel unfolded over the body while the section needs the room): « Aller à… », the
+    /// groups and their sections, « Réduire le panneau ». ↑ ↓ go from one to the next (round), → into the section.
+    void drawNav(const Rect& area, bool rail, bool forced, bool drawer) {
+        UIContext& ui = g_.ui;
+        Renderer& rr = ui.r();
+        InputManager& in = ui.input();
+        if (drawer) {
+            // Over the body: a veil, the panel, everything else waits; a click outside, Échap or B folds it (not in the
+            // frame it opens in).
+            rr.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 150});
+            const bool outside = in.mousePressed(SDL_BUTTON_LEFT) && !area.contains(in.mousePos());
+            if (!drawerFirst_ && ui.acceptsInput() && (outside || ui.backPressed())) {
+                drawer_ = false;
+                refocus_ = "admin/nav/toggle";
+            }
+        }
+        std::vector<int> counts(sections_.size(), 0);
+        std::vector<float> badgeW(sections_.size(), 0.0f);
+        for (size_t i = 0; i < sections_.size(); ++i) {
+            counts[i] = hooks_[i].badge ? std::max(0, hooks_[i].badge()) : 0;
+            if (counts[i] > 0) badgeW[i] = rail ? 1.0f : countWidth(counts[i]);
+            else if (ui.isNew(sections_[i].feature)) badgeW[i] = rail ? 1.0f : ui.newPillWidth(true);
+        }
+        const adminnav::PanelLayout P = adminnav::panelLayout(ui, area, sections_, rail, badgeW);
+        rr.fillRoundedRect(area, ui.s(14), drawer ? Color{10, 16, 34, 250} : Color{8, 13, 30, 215});
+        rr.drawRoundedRect(area, ui.s(14), ui.theme().accent.withAlphaF(drawer ? 0.5f : 0.16f), std::max(1.0f, ui.s(1.0f)));
+        ui.pushId(drawer ? "drawer" : "nav");
+        // ↑ ↓ among the panel's stops, round (the focus set before they are drawn: seen this frame).
+        std::vector<std::string> stops{"goto"};
+        for (const adminnav::PanelRow& row : P.rows)
+            if (!row.header) stops.push_back(sections_[static_cast<size_t>(row.section)].id);
+        stops.push_back("toggle");
+        panelKeys(stops);
+
+        // « Aller à… »
+        {
+            bool hov = false;
+            if (ui.hotspot("goto", P.search, &hov)) openGoto(!in.padPressed(Action::MenuConfirm));
+            const bool foc = ui.focused("goto");
+            const Rect b = P.search.expanded(-ui.s(4));
+            rr.fillRoundedRect(b, ui.s(10), foc || hov ? Color{26, 40, 78, 255} : Color{15, 23, 48, 255});
+            rr.drawRoundedRect(b, ui.s(10), ui.theme().accent.withAlphaF(foc ? 0.9f : hov ? 0.5f : 0.25f), std::max(1.0f, ui.s(foc ? 1.5f : 1.0f)));
+            lineicon::draw(ui, "search", P.searchIcon, ui.theme().accent);
+            if (!rail) {
+                ui.label(P.searchShown, {P.searchText.x, P.search.center().y}, P.searchSize, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
+                if (!P.hintShown.empty())
+                    ui.label(P.hintShown, {P.searchHint.x, P.search.center().y}, P.hintSize, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
+            } else if (foc || hov) {
+                navTip_ = {P.search, "Aller à… (Ctrl+K)"};
+            }
+        }
+
+        // The groups and their sections.
+        const bool scroll = P.content > P.list.h + 0.5f;
+        if (scroll) ui.beginScroll("list", P.list, P.content);
+        const float off = scroll ? ui.scrollOffset() : 0.0f;
+        for (const adminnav::PanelRow& row : P.rows) {
+            Rect r = row.r;
+            r.y -= off;
+            if (row.header) {
+                if (rail) rr.fillRect({r.x + ui.s(16), r.center().y, r.w - ui.s(32), std::max(1.0f, ui.s(1.0f))}, ui.theme().accent.withAlphaF(0.18f));
+                else ui.label(row.labelShown, {row.label.x, r.center().y}, row.labelSize, ui.theme().textDim, Align::Left, FontFace::Bold, VAlign::Middle);
+                continue;
+            }
+            const size_t i = static_cast<size_t>(row.section);
+            const adminnav::Section& s = sections_[i];
+            bool hov = false;
+            if (ui.hotspot(s.id, r, &hov)) {
+                go(s.id);
+                if (drawer) drawer_ = false;
+            }
+            const bool foc = ui.focused(s.id), cur = static_cast<int>(i) == section_;
+            const Rect hl{r.x + ui.s(6), r.y + ui.s(1), r.w - ui.s(12), r.h - ui.s(2)};
+            if (cur) {
+                rr.fillRoundedRect(hl, ui.s(8), ui.theme().accent.withAlphaF(0.16f));
+                rr.fillRoundedRect({hl.x, hl.y + ui.s(7), ui.s(3), hl.h - ui.s(14)}, ui.s(1.5f), ui.theme().accent);
+            } else if (foc || hov) {
+                rr.fillRoundedRect(hl, ui.s(8), Color{255, 255, 255, 16});
+            }
+            if (foc) rr.drawRoundedRect(hl, ui.s(8), ui.theme().accent.withAlphaF(0.85f), std::max(1.0f, ui.s(1.5f)));
+            Rect icon = row.icon;
+            icon.y -= off;
+            lineicon::draw(ui, s.glyph, icon, cur ? ui.theme().accent : foc || hov ? ui.theme().text : ui.theme().textDim);
+            if (!rail)
+                ui.label(row.labelShown, {row.label.x, r.center().y}, row.labelSize, cur ? Color::white() : ui.theme().text, Align::Left, FontFace::Bold,
+                         VAlign::Middle);
+            // Its « NOUVEAU » until it is opened (or focused), or the count of what waits in it.
+            const bool fresh = ui.newBadge(s.id, r, s.feature, false, true);
+            Rect badge = row.badge;
+            badge.y -= off;
+            if (badge.w > 0.0f) {
+                if (counts[i] > 0) drawCount(badge, counts[i], rail);
+                else if (fresh && rail) rr.fillCircle(badge.center(), badge.w * 0.4f, Color{255, 196, 70, 255});
+                else if (fresh) ui.drawNewPill(badge.right(), r.center().y, true);
+            }
+            if (rail && (foc || hov)) {
+                std::string tip = s.label;
+                if (counts[i] > 0) tip += " · " + std::to_string(counts[i]);
+                else if (fresh) tip += " · NOUVEAU";
+                navTip_ = {r, tip};
+            }
+        }
+        if (scroll) ui.endScroll();
+
+        // « Réduire le panneau » / « Déplier le panneau » (kept on this computer), or the panel unfolded over the
+        // section that needs the room.
+        {
+            bool hov = false;
+            if (ui.hotspot("toggle", P.toggle, &hov)) {
+                if (drawer) {
+                    drawer_ = false;
+                    refocus_ = "admin/nav/toggle";
+                } else if (!rail) {
+                    nav_.collapsed = true;
+                    nav_.save(adminnav::stateFile());
+                } else if (!forced) {
+                    nav_.collapsed = false;
+                    nav_.save(adminnav::stateFile());
+                } else {
+                    drawer_ = true;
+                    drawerFirst_ = true;
+                    refocus_ = "drawer/" + current();  // its entries are seen from the next frame
+                }
+            }
+            const bool foc = ui.focused("toggle");
+            const Rect b = P.toggle.expanded(-ui.s(4));
+            if (foc || hov) rr.fillRoundedRect(b, ui.s(8), Color{255, 255, 255, 16});
+            if (foc) rr.drawRoundedRect(b, ui.s(8), ui.theme().accent.withAlphaF(0.85f), std::max(1.0f, ui.s(1.5f)));
+            const Color c = foc || hov ? ui.theme().text : ui.theme().textDim;
+            lineicon::draw(ui, rail ? "chevron_right" : "chevron_left", P.toggleIcon, c);
+            if (!rail)
+                ui.label(P.toggleShown, {P.toggleText.x, P.toggle.center().y}, P.toggleSize, c, Align::Left, FontFace::Body, VAlign::Middle);
+            else if (foc || hov)
+                navTip_ = {P.toggle, forced ? "Afficher les noms des sections" : "Déplier le panneau"};
+        }
+        ui.popId();
+    }
+
+    /// The room the count of an entry takes (its pill).
+    float countWidth(int n) {
+        UIContext& ui = g_.ui;
+        return std::max(ui.s(24), ui.text().measure(std::to_string(n), FontFace::Bold, ui.s(13)).x + ui.s(14));
+    }
+
+    /// What waits in a section: a red pill with its count (a dot when the panel shows its icons only).
+    void drawCount(const Rect& badge, int n, bool rail) {
+        UIContext& ui = g_.ui;
+        const Color red = ui.theme().danger;
+        if (rail) {
+            ui.r().fillCircle(badge.center(), badge.w * 0.45f, red);
+            return;
+        }
+        const float h = ui.s(22);
+        const Rect p{badge.right() - countWidth(n), badge.center().y - h * 0.5f, countWidth(n), h};
+        ui.r().fillRoundedRect(p, h * 0.5f, red);
+        i18n::Verbatim number;
+        ui.label(std::to_string(n), p.center(), 13, Color::white(), Align::Center, FontFace::Bold, VAlign::Middle);
+    }
+
+    /// ↑ ↓ in the panel: the stop before or after the focused one, round (→ and ← go on to the section as usual).
+    void panelKeys(const std::vector<std::string>& stops) {
+        UIContext& ui = g_.ui;
+        if (!ui.acceptsInput() || ui.editingText() || stops.empty()) return;
+        InputManager& in = ui.input();
+        const int dir = in.menuPressed(Action::MenuUp) ? -1 : in.menuPressed(Action::MenuDown) ? 1 : 0;
+        if (dir == 0) return;
+        const int n = static_cast<int>(stops.size());
+        for (int i = 0; i < n; ++i)
+            if (ui.focused(stops[static_cast<size_t>(i)])) {
+                ui.setFocus(stops[static_cast<size_t>((i + n + dir) % n)]);
+                ui.consumeNavigation(false, true);
+                g_.app.resources().playSound("sounds/ui_move.wav", 0.5f);
+                return;
+            }
+    }
+
+    /// The name of a reduced panel's entry (pointed at or focused), beside it, over everything.
+    void drawNavTip() {
+        UIContext& ui = g_.ui;
+        const float fs = 16.0f, padX = ui.s(12);
+        const float room = ui.screenW() - navTip_.at.right() - ui.s(20) - 2.0f * padX;
+        const std::string t = ui.elide(navTip_.text, FontFace::Bold, fs, room);
+        const float w = std::min(room, ui.text().measure(t, FontFace::Bold, ui.s(fs)).x) + 2.0f * padX, h = ui.s(34);
+        const Rect box{navTip_.at.right() + ui.s(10), navTip_.at.center().y - h * 0.5f, w, h};
+        ui.r().fillRoundedRect(box, ui.s(8), Color{14, 22, 46, 250});
+        ui.r().drawRoundedRect(box, ui.s(8), ui.theme().accent.withAlphaF(0.6f), std::max(1.0f, ui.s(1.0f)));
+        ui.label(t, {box.x + padX, box.center().y}, fs, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
+    }
+
+    // ------------------------------------------------------------- « Aller à… »
+    void openGoto(bool edit) {
+        gotoOpen_ = true;
+        gotoFirst_ = true;
+        gotoEdit_ = edit;
+        gotoQ_.clear();
+        gotoSel_ = 0;
+        gotoScroll_ = 0.0f;
+        drawer_ = false;
+        g_.ui.stopEditing();
+    }
+
+    void closeGoto(const std::string& focus = "admin/nav/goto") {
+        gotoOpen_ = false;
+        g_.ui.stopEditing();
+        refocus_ = focus;
+    }
+
+    /// « Aller à… » (Ctrl+K, the panel's first entry): a section by its name or its words, in French or as translated,
+    /// accents and capitals ignored; or « Rechercher le joueur » in Joueurs. ↑ ↓ (typing) or the focus choose, Entrée or
+    /// A opens, Échap, B or a click outside closes.
+    void drawGoto() {
+        UIContext& ui = g_.ui;
+        InputManager& in = ui.input();
+        const std::vector<adminnav::GotoResult> res = adminnav::gotoSearch(sections_, gotoQ_);
+        const int n = static_cast<int>(res.size());
+        gotoSel_ = std::clamp(gotoSel_, 0, std::max(0, n - 1));
+        const adminnav::GotoLayout L = adminnav::gotoLayout(ui, n);
+        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 185});
+        cframe::panel(ui, L.box, true, 18);
+        ui.pushId("goto");
+        // The frame it opens in: the click, Entrée or A that opened it does nothing more here.
+        const bool first = gotoFirst_;
+        if (first) {
+            gotoFirst_ = false;
+            if (gotoEdit_) ui.editText("q");
+            else if (n > 0) ui.setFocus("r0");
+        }
+        const bool typing = !first && ui.editingText();  // before the field: its Entrée ends the typing in its own call
+        {
+            const std::string intro = "Aller à une section, ou rechercher un joueur par son pseudo.";
+            const float fs = ui.fitFont(intro, FontFace::Body, 16, L.intro.w, 0.8f);
+            ui.label(ui.elide(intro, FontFace::Body, fs, L.intro.w), {L.intro.x, L.intro.center().y}, fs, ui.theme().textDim, Align::Left, FontFace::Body,
+                     VAlign::Middle);
+        }
+        const std::string before = gotoQ_;
+        ui.textField("q", L.field, gotoQ_, "Nom d'une section ou pseudo d'un joueur", 40);
+        if (gotoQ_ != before) gotoSel_ = 0;
+        int chosen = -1;
+        if (typing && n > 0) {
+            if (in.keyPressed(SDL_SCANCODE_DOWN)) gotoSel_ = std::min(n - 1, gotoSel_ + 1);
+            if (in.keyPressed(SDL_SCANCODE_UP)) gotoSel_ = std::max(0, gotoSel_ - 1);
+            if (in.keyPressed(SDL_SCANCODE_RETURN) || in.keyPressed(SDL_SCANCODE_KP_ENTER)) chosen = gotoSel_;
+            // The chosen row stays in view while typing.
+            const float y = static_cast<float>(gotoSel_) * L.rowH;
+            float& scroll = gotoScroll_;
+            if (y < scroll) scroll = y;
+            if (y + L.rowH > scroll + L.list.h) scroll = y + L.rowH - L.list.h;
+            ui.setScroll("list", scroll);
+        }
+        const bool scroll = L.content > L.list.h + 0.5f;
+        if (scroll) ui.beginScroll("list", L.list, L.content);
+        const float off = scroll ? ui.scrollOffset() : 0.0f;
+        if (!typing) gotoScroll_ = off;
+        if (n == 0) {
+            const std::string none = "Aucune section ne correspond.";
+            ui.label(ui.elide(none, FontFace::Body, 17, L.list.w), {L.list.x + ui.s(12), L.list.y + L.rowH * 0.5f}, 17, ui.theme().textDim, Align::Left,
+                     FontFace::Body, VAlign::Middle);
+        }
+        for (int i = 0; i < n; ++i) {
+            const Rect r{L.list.x, L.list.y + static_cast<float>(i) * L.rowH - off, L.list.w - (scroll ? ui.s(14) : 0.0f), L.rowH - ui.s(4)};
+            const std::string name = "r" + std::to_string(i);
+            bool hov = false;
+            if (ui.hotspot(name, r, &hov)) chosen = i;
+            if (ui.focused(name) || (hov && in.mouseMovedThisFrame())) gotoSel_ = i;
+            const bool sel = i == gotoSel_;
+            if (r.bottom() < L.list.y || r.y > L.list.bottom()) continue;
+            if (sel) {
+                ui.r().fillRoundedRect(r, ui.s(8), ui.theme().accent.withAlphaF(0.16f));
+                ui.r().drawRoundedRect(r, ui.s(8), ui.theme().accent.withAlphaF(0.7f), std::max(1.0f, ui.s(1.0f)));
+            }
+            const adminnav::GotoResult& g = res[static_cast<size_t>(i)];
+            const float is = ui.s(24), cy = r.center().y;
+            const Rect icon{r.x + ui.s(12), cy - is * 0.5f, is, is};
+            const float tx = icon.right() + ui.s(14), right = r.right() - ui.s(14);
+            if (g.section >= 0) {
+                const adminnav::Section& s = sections_[static_cast<size_t>(g.section)];
+                lineicon::draw(ui, s.glyph, icon, sel ? ui.theme().accent : ui.theme().textDim);
+                // Its group at the right when there is room for both, its label before it.
+                const std::string group = adminnav::groupLabel(s.group);
+                const float gw = ui.text().measure(group, FontFace::Body, ui.s(15)).x;
+                const bool showGroup = tx + ui.text().measure(s.label, FontFace::Bold, ui.s(18)).x + ui.s(20) + gw <= right;
+                const float room = (showGroup ? right - gw - ui.s(20) : right) - tx;
+                const float fs = ui.fitFont(s.label, FontFace::Bold, 18, room, 0.8f);
+                ui.label(ui.elide(s.label, FontFace::Bold, fs, room), {tx, cy}, fs, sel ? Color::white() : ui.theme().text, Align::Left, FontFace::Bold,
+                         VAlign::Middle);
+                if (showGroup) ui.label(group, {right, cy}, 15, ui.theme().textDim, Align::Right, FontFace::Body, VAlign::Middle);
+            } else {
+                lineicon::draw(ui, "players", icon, sel ? ui.theme().accent : ui.theme().textDim);
+                // « Rechercher le joueur » then the pseudonym as typed (never translated).
+                const std::string lead = "Rechercher le joueur";
+                const float lw = std::min((right - tx) * 0.6f, ui.text().measure(lead, FontFace::Body, ui.s(18)).x);
+                ui.label(ui.elide(lead, FontFace::Body, 18, lw + 1.0f), {tx, cy}, 18, ui.theme().text, Align::Left, FontFace::Body, VAlign::Middle);
+                const float px = tx + lw + ui.s(10), room = right - px;
+                if (room > ui.s(30)) {
+                    i18n::Verbatim typed;
+                    ui.label(ui.elide("« " + g.player + " »", FontFace::Bold, 18, room), {px, cy}, 18, ui.theme().accent, Align::Left, FontFace::Bold,
+                             VAlign::Middle);
+                }
+            }
+        }
+        if (scroll) ui.endScroll();
+        {
+            const std::string hint = "Entrée ou A : ouvrir · ↑ ↓ : choisir · Échap ou B : fermer";
+            const float fs = ui.fitFont(hint, FontFace::Body, 14, L.hint.w, 0.8f);
+            ui.label(ui.elide(hint, FontFace::Body, fs, L.hint.w), {L.hint.x, L.hint.center().y}, fs, ui.theme().textDim, Align::Left, FontFace::Body,
+                     VAlign::Middle);
+        }
+        const bool outside = !first && in.mousePressed(SDL_BUTTON_LEFT) && !L.box.contains(in.mousePos());
+        if (first) chosen = -1;
+        if (chosen >= 0 && chosen < n) {
+            const adminnav::GotoResult g = res[static_cast<size_t>(chosen)];
+            if (g.section >= 0) {
+                go(sections_[static_cast<size_t>(g.section)].id);
+                closeGoto("admin/nav/" + sections_[static_cast<size_t>(g.section)].id);
+            } else {
+                // Joueurs, searched for that pseudonym (the only player found is shown in the sheet).
+                search_ = g.player;
+                searchDirty_ = false;
+                filter_ = 0;
+                offset_ = 0;
+                autoSelect_ = true;
+                loadPlayers();
+                go("players");
+                closeGoto("admin/nav/players");
+            }
+        } else if (!first && ((typing && in.keyPressed(SDL_SCANCODE_ESCAPE)) || ui.backPressed() || outside)) {
+            closeGoto();
+        }
+        ui.popId();
+    }
+
     void leave() {
         if (left_) return;
         left_ = true;
@@ -409,29 +738,13 @@ private:
     void reloadAll() {
         loadPlayers();
         loadAdmins();
-        if (tab_ == kTabLog) loadLog(false);
-        if (tab_ == kTabCalendar) calendar_.enter(true);
-        if (tab_ == kTabBackups) backups_.enter(true);
-        if (tab_ == kTabCampaign) {
-            campaign_.enter(true, campaignSelect_);
-            campaignSelect_.clear();
-        }
-        if (tab_ == kTabCreations) creations_.enter(true);
-        if (tab_ == kTabEnemies) enemies_.enter(true);
-        if (tab_ == kTabClans) clans_.enter(true);
-        if (tab_ == kTabAssets) assets_.enter();
-        if (tab_ == kTabRaids) raids_.enter(true);
-        if (tab_ == kTabGifts) gifts_.enter(true);
-        if (tab_ == kTabTas) tas_.enter(true);
-        if (tab_ == kTabReports) reports_.enter(true);
+        const Hooks& h = hooks_[static_cast<size_t>(section_)];
+        if (h.enter) h.enter(true);
     }
 
     /// ADMINISTRATION › Assets › « Fiche » of a native enemy: its page in « Ennemis ».
     void showEnemy(const std::string& id) {
-        assets_.leave();
-        tab_ = kTabEnemies;
-        if (g_.ui.featureSeen && g_.ui.isNew("admin.tab.enemies")) g_.ui.featureSeen("admin.tab.enemies");
-        enemies_.enter();
+        openSection(adminnav::indexOf(sections_, "enemies"));
         enemies_.show(id);
     }
 
@@ -444,13 +757,27 @@ private:
                           if (gen != playersGen_) return;
                           busy_ = false;
                           if (lostRole(r)) return;
-                          if (!r.ok) return say(r.message, true);
+                          if (!r.ok) {
+                              // Nothing read yet: the list says why (the figures of before stay otherwise).
+                              if (!loadedPlayers_)
+                                  playersError_ = r.networkFailure() ? std::string("Serveur injoignable : rien n'a pu être lu.")
+                                                  : r.message.empty() ? std::string("Refusé par le serveur.") : r.message;
+                              return say(r.message, true);
+                          }
                           players_ = r.data;
                           loadedPlayers_ = true;
+                          playersError_.clear();
+                          refreshSelected();
+                          const Json rows = players_.value("players", Json::array());
+                          if (autoSelect_) {
+                              autoSelect_ = false;
+                              if (rows.is_array() && rows.size() == 1) select(rows[0], "r");
+                          }
                           if (autoConfirm_) {
                               autoConfirm_ = false;
-                              for (const auto& p : players_.value("players", Json::array()))
+                              for (const auto& p : rows)
                                   if (jstr(p, "id") != g_.online.playerId()) {
+                                      select(p, "r");
                                       askRole(p);
                                       break;
                                   }
@@ -462,7 +789,9 @@ private:
     void loadAdmins() {
         g_.online.get("/api/v1/admin/players?limit=100&filter=admins", OnlineService::guard(life_, [this](const ApiResult& r) {
                           if (lostRole(r)) return;
-                          if (r.ok) admins_ = jfield(r.data, "players", Json::array());
+                          if (!r.ok) return;
+                          admins_ = jfield(r.data, "players", Json::array());
+                          refreshSelected();
                       }),
                       false);
     }
@@ -510,13 +839,14 @@ private:
     }
 
     // ------------------------------------------------------------- Joueurs
-    // 2.51: « Version du jeu » (the version the player's game declared last).
-    static constexpr int kColumns = 8;
+    // The list (who, where, present or not, last seen, game version, role) and, beside it, the sheet of the player
+    // chosen in it: everything the server sends about the account, and what can be done for it.
+    static constexpr int kColumns = 6;
     struct Columns {
         float x[kColumns + 1];
     };
     Columns columns(const Rect& r) const {
-        static const float share[kColumns] = {0.20f, 0.10f, 0.09f, 0.12f, 0.11f, 0.11f, 0.09f, 0.18f};
+        static const float share[kColumns] = {0.33f, 0.13f, 0.16f, 0.15f, 0.13f, 0.10f};
         Columns c{};
         c.x[0] = r.x;
         for (int i = 0; i < kColumns; ++i) c.x[i + 1] = c.x[i] + r.w * share[i];
@@ -528,13 +858,14 @@ private:
         ui.pushId("players");
         float y = in.y, fh = ui.s(46);
         std::string before = search_;
-        ui.textField("search", {in.x, y, ui.s(420), fh}, search_, "Rechercher un pseudo (2 lettres au moins)", 20);
+        const float searchW = std::min(ui.s(420), in.w * 0.3f);
+        ui.textField("search", {in.x, y, searchW, fh}, search_, "Rechercher un pseudo (2 lettres au moins)", 20);
         if (search_ != before) {
             searchDirty_ = true;
             searchT_ = ui.time();
         }
         int filter = filter_;
-        float chipsRight = chips("filter", in.x + ui.s(436), y, fh, {"Tous", "Admins", "En ligne"}, filter);
+        float chipsRight = chips("filter", in.x + searchW + ui.s(16), y, fh, {"Tous", "Admins", "En ligne"}, filter, in.right() - ui.s(220));
         if (filter != filter_) {
             filter_ = filter;
             offset_ = 0;
@@ -547,27 +878,37 @@ private:
                 info = std::to_string(total) + (total > 1 ? " joueurs trouvés" : " joueur trouvé") + " sur " + std::to_string(all) + " · " +
                        std::to_string(adm) + (adm > 1 ? " admins" : " admin");
             } else {
-                info = "Chargement…";
+                info = playersError_.empty() ? "Chargement…" : playersError_;
             }
             float room = in.right() - chipsRight - ui.s(20);
             float fs = ui.fitFont(info, FontFace::Body, 16, room);
-            ui.label(ui.elide(info, FontFace::Body, fs, room), {in.right(), y + fh * 0.5f}, fs, ui.theme().textDim, Align::Right, FontFace::Body, VAlign::Middle);
+            ui.label(ui.elide(info, FontFace::Body, fs, room), {in.right(), y + fh * 0.5f}, fs, playersError_.empty() ? ui.theme().textDim : ui.theme().danger,
+                     Align::Right, FontFace::Body, VAlign::Middle);
         }
         y += fh + ui.s(14);
+
+        // The sheet at the right, the lists in what it leaves.
+        const float sheetW = std::clamp(in.w * 0.3f, ui.s(360), ui.s(460));
+        const Rect sheet{in.right() - sheetW, y, sheetW, in.bottom() - y};
+        const Rect left{in.x, y, sheet.x - ui.s(18) - in.x, in.bottom() - y};
+        drawSheet(sheet);
 
         // The admins, always listed at the bottom; the results above them.
         int nAdmins = static_cast<int>(admins_.size());
         float rowH = ui.s(52), gap = ui.s(6), pagerH = ui.s(44);
         float adminsH = ui.s(36) + std::min(3, std::max(1, nAdmins)) * (rowH + gap);
-        Rect results{in.x, y, in.w, in.bottom() - pagerH - ui.s(14) - adminsH - ui.s(10) - y};
-        drawHeader({results.x, results.y, results.w, ui.s(26)});
+        Rect results{left.x, y, left.w, left.bottom() - pagerH - ui.s(14) - adminsH - ui.s(10) - y};
+        drawHeader({results.x, results.y, results.w - ui.s(16), ui.s(26)});
         Rect list{results.x, results.y + ui.s(30), results.w, results.h - ui.s(30)};
         const Json& rows = players_.is_object() ? players_["players"] : Json();
         int n = rows.is_array() ? static_cast<int>(rows.size()) : 0;
-        if (n == 0)
-            ui.label(loadedPlayers_ ? "Aucun joueur ne correspond." : "Chargement…", {list.center().x, list.y + ui.s(40)}, 18, ui.theme().textDim,
-                     Align::Center, FontFace::Body, VAlign::Middle);
-        // 2.75: a row unfolds (its « + »): the player's latest levels under it, the rows after it lower.
+        if (n == 0) {
+            const std::string t = !playersError_.empty() ? playersError_ : loadedPlayers_ ? "Aucun joueur ne correspond." : "Chargement…";
+            const float fs = ui.fitFont(t, FontFace::Body, 18, list.w - ui.s(20), 0.8f);
+            ui.label(ui.elide(t, FontFace::Body, fs, list.w - ui.s(20)), {list.center().x, list.y + ui.s(40)}, fs,
+                     playersError_.empty() ? ui.theme().textDim : ui.theme().danger, Align::Center, FontFace::Body, VAlign::Middle);
+        }
+        // 2.75: the chosen player's latest levels unfold under its row (« Niveaux joués »), the rows after it lower.
         float listH = 0.0f;
         for (int i = 0; i < n; ++i) listH += rowH + gap + levelsHeight(rows[i], "r");
         ui.beginScroll("list", list, listH);
@@ -583,11 +924,15 @@ private:
 
         // Admins
         float ay = results.bottom() + ui.s(10);
-        ui.label("Admins", {in.x, ay + ui.s(14)}, 19, ui.theme().accent, Align::Left, FontFace::Bold, VAlign::Middle);
+        ui.label("Admins", {left.x, ay + ui.s(14)}, 19, ui.theme().accent, Align::Left, FontFace::Bold, VAlign::Middle);
         float aw = ui.text().measure("Admins", FontFace::Bold, ui.s(19)).x;
-        ui.label("toujours affichés ici, recherche ou pas", {in.x + aw + ui.s(14), ay + ui.s(14)}, 15, ui.theme().textDim, Align::Left,
-                 FontFace::Body, VAlign::Middle);
-        Rect alist{in.x, ay + ui.s(36), in.w, adminsH - ui.s(36)};
+        {
+            const std::string t = "toujours affichés ici, recherche ou pas";
+            const float room = left.w - aw - ui.s(14);
+            ui.label(ui.elide(t, FontFace::Body, 15, room), {left.x + aw + ui.s(14), ay + ui.s(14)}, 15, ui.theme().textDim, Align::Left, FontFace::Body,
+                     VAlign::Middle);
+        }
+        Rect alist{left.x, ay + ui.s(36), left.w, adminsH - ui.s(36)};
         float adminsListH = 0.0f;
         for (int i = 0; i < nAdmins; ++i) adminsListH += rowH + gap + levelsHeight(admins_[i], "a");
         ui.beginScroll("admins", alist, adminsListH);
@@ -602,21 +947,22 @@ private:
         ui.endScroll();
 
         // Pager
-        float py = in.bottom() - pagerH;
-        float bw = ui.s(170);
+        float py = left.bottom() - pagerH;
+        float bw = std::min(ui.s(170), left.w * 0.2f);
         UIContext::ButtonStyle st;
         st.small = true;
         st.enabled = offset_ > 0 && !busy_;
-        float hintRoom = in.w - 2 * bw - ui.s(40);
-        std::string hint = "Clic sur un pseudo : son profil · « + » : ses derniers niveaux joués · Entrée sur le rôle : le changer";
+        float hintRoom = left.w - 2 * bw - ui.s(40);
+        std::string hint = "Clic, Entrée ou A sur une ligne : sa fiche à droite · clic sur un pseudo : son profil";
         float hs = ui.fitFont(hint, FontFace::Body, 15, hintRoom);
-        ui.label(ui.elide(hint, FontFace::Body, hs, hintRoom), {in.x, py + pagerH * 0.5f}, hs, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
-        if (cframe::button(ui, "prev", {in.right() - 2 * bw - ui.s(10), py, bw, pagerH}, "Précédents", st)) {
+        ui.label(ui.elide(hint, FontFace::Body, hs, hintRoom), {left.x, py + pagerH * 0.5f}, hs, ui.theme().textDim, Align::Left, FontFace::Body,
+                 VAlign::Middle);
+        if (cframe::button(ui, "prev", {left.right() - 2 * bw - ui.s(10), py, bw, pagerH}, "Précédents", st)) {
             offset_ = std::max(0, offset_ - 50);
             loadPlayers();
         }
         st.enabled = jget<bool>(players_, "has_more", false) && !busy_;
-        if (cframe::button(ui, "next", {in.right() - bw, py, bw, pagerH}, "Suivants", st)) {
+        if (cframe::button(ui, "next", {left.right() - bw, py, bw, pagerH}, "Suivants", st)) {
             offset_ += 50;
             loadPlayers();
         }
@@ -626,13 +972,12 @@ private:
     void drawHeader(const Rect& r) {
         UIContext& ui = g_.ui;
         Columns c = columns(r);
-        static const char* titles[] = {"Joueur", "Pays", "Inscrit le", "Dernière activité", "Présence", "Version du jeu", "Créations",
-                                       "Rôle · ordinateur"};
+        static const char* titles[] = {"Joueur", "Pays", "Présence", "Dernière activité", "Version du jeu", "Rôle"};
         for (int i = 0; i < kColumns; ++i) {
             float room = c.x[i + 1] - c.x[i] - ui.s(14);
             std::string t = ui.elide(titles[i], FontFace::Bold, 14, room);
             ui.label(t, {c.x[i] + ui.s(12), r.y + r.h * 0.5f}, 14, ui.theme().textDim, Align::Left, FontFace::Bold, VAlign::Middle);
-            if (i == 5) {
+            if (i == 4) {
                 // 2.51: « NOUVEAU » after the title of the version column, only when it fits whole.
                 float tw = ui.text().measure(t, FontFace::Bold, ui.s(14)).x;
                 Rect tr{c.x[i] + ui.s(12), r.y, tw, r.h};
@@ -666,8 +1011,7 @@ private:
         const float vw = std::min(room, ui.text().measure(v, FontFace::Bold, ui.s(16)).x);
         const Color tagColor = old ? ui.theme().warm : ui.theme().accent;
         ui.label(ui.elide(v, FontFace::Bold, 16, room), {x, row.y + row.h * 0.5f}, 16, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
-        // The tag goes after the number only when it fits whole; otherwise it is left out (the
-        // tooltip still says it).
+        // The tag goes after the number only when it fits whole; otherwise it is left out (the sheet still says it).
         if (!tag.empty()) {
             const float tw = ui.text().measure(tag, FontFace::Bold, ui.s(12)).x + ui.s(12);
             Rect pr{x + vw + ui.s(6), row.y + row.h * 0.5f - ui.s(10), tw, ui.s(20)};
@@ -688,26 +1032,29 @@ private:
         return t + (versionNewer(latest, v) ? ", la dernière publiée est la " + latest + "." : ", c'est la dernière publiée.");
     }
 
+    /// A player's row: chosen (click, Entrée, A) its sheet is shown beside the list; its pseudonym and its avatar open
+    /// its profile (mouse).
     void drawPlayerRow(const Json& p, const Rect& row, const std::string& prefix) {
         UIContext& ui = g_.ui;
+        Renderer& rr = ui.r();
         std::string id = jstr(p, "id");
         bool me = id == g_.online.playerId();
         bool admin = jstr(p, "role") == "admin";
+        bool rowHov = false;
+        if (ui.hotspot("row" + prefix + id, row, &rowHov)) select(p, prefix);
+        const bool foc = ui.focused("row" + prefix + id), sel = id == selectedId_;
         Color bgc = admin ? Color{30, 26, 22, 235} : Color{18, 26, 50, 235};
-        ui.r().fillRoundedRect(row, ui.s(8), bgc);
-        Columns c = columns(row);
-        // 2.75: « + » unfolds the row (its latest levels played), « – » folds it; a button: click, Entrée, A.
-        const bool open = expanded_ == prefix + id;
-        {
-            UIContext::ButtonStyle ts;
-            ts.small = true;
-            ts.selected = open;
-            ts.fontSize = 18;
-            if (cframe::button(ui, "levels" + prefix + id, {row.x + ui.s(6), row.y + ui.s(9), ui.s(30), row.h - ui.s(18)}, open ? "–" : "+", ts)) toggleLevels(p, prefix);
+        if (rowHov || foc) bgc = admin ? Color{42, 36, 28, 245} : Color{26, 38, 72, 245};
+        rr.fillRoundedRect(row, ui.s(8), bgc);
+        if (sel) {
+            rr.fillRoundedRect(row, ui.s(8), ui.theme().accent.withAlphaF(0.12f));
+            rr.fillRoundedRect({row.x, row.y + ui.s(8), ui.s(3), row.h - ui.s(16)}, ui.s(1.5f), ui.theme().accent);
         }
+        if (foc) rr.drawRoundedRect(row, ui.s(8), ui.theme().accent.withAlphaF(0.85f), std::max(1.0f, ui.s(1.5f)));
+        Columns c = columns(row);
         // Player: avatar, name (opens the profile), « vous ».
         float av = row.h - ui.s(14);
-        Rect ar{row.x + ui.s(42), row.y + ui.s(7), av, av};
+        Rect ar{row.x + ui.s(12), row.y + ui.s(7), av, av};
         ui_.drawAvatar(jstr(p, "avatar", "avatar_01"), id, ar);
         std::string pres = jstr(p, "presence");
         if (pres == "online" || pres == "away" || pres == "hidden") {
@@ -719,59 +1066,215 @@ private:
         const bool profHidden = jget<bool>(p, "profile_hidden", false), presHidden = jget<bool>(p, "presence_hidden", false);
         const std::string tag = me ? "vous" : profHidden ? "profil masqué" : "";
         float pillW = tag.empty() ? 0.0f : ui.text().measure(i18n::tr(tag), FontFace::Bold, ui.s(13)).x + ui.s(18);
-        if (!tag.empty() && pillW > (c.x[1] - nx) * 0.55f) pillW = 0.0f;  // no room: the column says it instead
+        if (!tag.empty() && pillW > (c.x[1] - nx) * 0.55f) pillW = 0.0f;  // no room: the presence column says it instead
         float room = c.x[1] - nx - ui.s(10) - (pillW > 0.0f ? pillW + ui.s(8) : 0.0f);
-        std::string name = ui.elide(jstr(p, "username"), FontFace::Bold, 17, room);
-        float nw = ui.text().measure(name, FontFace::Bold, ui.s(17)).x;
+        std::string name;
+        float nw = 0.0f;
+        {
+            i18n::Verbatim pseudo;  // the pseudonym as its player chose it
+            name = ui.elide(jstr(p, "username"), FontFace::Bold, 17, room);
+            nw = ui.text().measure(name, FontFace::Bold, ui.s(17)).x;
+        }
         Rect nameR{nx, row.y, nw, row.h};
         bool hov = false;
         if (ui.mouseClick("name" + prefix + id, nameR, &hov)) g_.app.pushScene(makePlayerProfile(g_, id));
-        ui.label(name, {nx, row.y + row.h * 0.5f}, 17, hov ? ui.theme().accent : ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
+        {
+            i18n::Verbatim pseudo;
+            ui.label(name, {nx, row.y + row.h * 0.5f}, 17, hov ? ui.theme().accent : ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
+        }
         if (pillW > 0.0f) {
             const Color tc = me ? ui.theme().warm : ui.theme().textDim;
             Rect pr{nx + nw + ui.s(8), row.y + row.h * 0.5f - ui.s(11), pillW, ui.s(22)};
-            ui.r().fillRoundedRect(pr, ui.s(11), tc.withAlphaF(0.16f));
-            ui.r().drawRoundedRect(pr, ui.s(11), tc, ui.s(1));
+            rr.fillRoundedRect(pr, ui.s(11), tc.withAlphaF(0.16f));
+            rr.drawRoundedRect(pr, ui.s(11), tc, ui.s(1));
             ui.label(tag, {pr.center().x, pr.center().y}, 13, tc, Align::Center, FontFace::Bold, VAlign::Middle);
         }
         std::string country = jstr(p, "country_code");
         cell(c, 1, row, country.empty() ? "masqué" : ui_.countryName(country), country.empty() ? ui.theme().textDim : ui.theme().text);
-        cell(c, 2, row, dayText(jstr(p, "created_at")), ui.theme().text);
-        std::string seen = jstr(p, "last_seen_at");
-        // 2.76.2: the French text, translated whole when drawn (a translated piece in it stayed English in French terms).
-        cell(c, 3, row, seen.empty() ? "masquée" : OnlineUi::ageOf(seen) + (presHidden ? " · masquée" : ""), seen.empty() ? ui.theme().textDim : ui.theme().text);
         {
-            float dx = c.x[4] + ui.s(12);
+            float dx = c.x[2] + ui.s(12);
             drawPresenceDot(ui, {dx + ui.s(5), row.y + row.h * 0.5f}, ui.s(5), pres, 0.0f);
-            float r2 = c.x[5] - dx - ui.s(30);
+            float r2 = c.x[3] - dx - ui.s(30);
             // 2.75: the real state of a hidden presence, marked (the server sends it to administrators only).
             const std::string pt = std::string(presenceText(pres)) + (presHidden ? " · masquée" : "") + (profHidden && pillW <= 0.0f ? " · profil masqué" : "");
             ui.label(ui.elide(pt, FontFace::Body, 16, r2), {dx + ui.s(16), row.y + row.h * 0.5f}, 16,
                      pres == "hidden" || presHidden ? ui.theme().textDim : ui.theme().text, Align::Left, FontFace::Body, VAlign::Middle);
         }
-        drawVersionCell(c, 5, row, p);
-        int made = jget<int>(p, "creations", 0);
-        cell(c, 6, row, made == 0 ? "—" : std::to_string(made) + (made > 1 ? " niveaux" : " niveau"), made == 0 ? ui.theme().textDim : ui.theme().text);
-        // Role: a button (never one's own); 2.47: the computer the account is bound to.
-        const float colW = row.right() - c.x[7] - ui.s(16);
-        Rect rb{c.x[7] + ui.s(8), row.y + ui.s(8), std::min(ui.s(110), colW * 0.45f), row.h - ui.s(16)};
-        {
-            UIContext::ButtonStyle ds;
-            ds.small = true;
-            ds.fontSize = 15;
-            Rect db{rb.right() + ui.s(8), rb.y, std::max(0.0f, c.x[7] + ui.s(8) + colW - rb.right() - ui.s(8)), rb.h};
-            std::string label = ui.elide("Ordinateur", FontFace::Bold, 15, db.w - ui.s(16));
-            if (db.w > ui.s(60) && cframe::button(ui, "device" + prefix + id, db, label, ds)) openDevice(p);
+        std::string seen = jstr(p, "last_seen_at");
+        // 2.76.2: the French text, translated whole when drawn (a translated piece in it stayed English in French terms).
+        cell(c, 3, row, seen.empty() ? "masquée" : OnlineUi::ageOf(seen) + (presHidden ? " · masquée" : ""), seen.empty() ? ui.theme().textDim : ui.theme().text);
+        drawVersionCell(c, 4, row, p);
+        cell(c, 5, row, admin ? "admin" : "joueur", admin ? ui.theme().warm : ui.theme().text, admin ? FontFace::Bold : FontFace::Body);
+    }
+
+    /// The player whose sheet is shown (`prefix`: the list its row is in, for its levels unfolded under it).
+    void select(const Json& p, const std::string& prefix) {
+        const std::string id = jstr(p, "id");
+        if (!expanded_.empty() && expanded_ != prefix + id) expanded_.clear();
+        selectedId_ = id;
+        selected_ = p;
+        selPrefix_ = prefix;
+    }
+
+    /// The sheet's player as the lists read again know it (its role changed, its presence…).
+    void refreshSelected() {
+        if (selectedId_.empty()) return;
+        const Json& rows = players_.is_object() ? players_["players"] : Json();
+        if (rows.is_array())
+            for (const Json& p : rows)
+                if (jstr(p, "id") == selectedId_) {
+                    selected_ = p;
+                    return;
+                }
+        for (const Json& p : admins_)
+            if (jstr(p, "id") == selectedId_) {
+                selected_ = p;
+                return;
+            }
+    }
+
+    /// The sheet of the chosen player: who, the account's state, where it plays from, its game, what it published;
+    /// then what can be done (its profile, its levels played, its role, its computer, its data moved, a gift).
+    void drawSheet(const Rect& r) {
+        UIContext& ui = g_.ui;
+        Renderer& rr = ui.r();
+        rr.fillRoundedRect(r, ui.s(12), Color{12, 19, 40, 235});
+        rr.drawRoundedRect(r, ui.s(12), ui.theme().accent.withAlphaF(0.22f), std::max(1.0f, ui.s(1.0f)));
+        const float pad = ui.s(18);
+        const Rect in{r.x + pad, r.y + pad, r.w - 2.0f * pad, r.h - 2.0f * pad};
+        if (!selected_.is_object()) {
+            const std::string t = "Choisissez un joueur dans la liste : sa fiche s'affiche ici, avec ce que vous pouvez faire pour lui.";
+            ui.labelWrapped(t, {in.x, in.y + ui.s(6)}, in.w, 17, ui.theme().textDim);
+            return;
         }
-        if (me) {
-            ui.label("admin", {rb.x + ui.s(4), row.y + row.h * 0.5f}, 16, ui.theme().warm, Align::Left, FontFace::Bold, VAlign::Middle);
-        } else {
+        const Json& p = selected_;
+        const std::string id = jstr(p, "id"), name = jstr(p, "username");
+        const bool me = id == g_.online.playerId(), admin = jstr(p, "role") == "admin";
+        // The facts, a label and its value each.
+        struct Fact {
+            std::string label, value;
+            Color color;
+            bool verbatim = false;
+        };
+        std::vector<Fact> facts;
+        {
+            const std::string status = jstr(p, "account_status", "active"), closed = jstr(p, "closed_at");
+            if (!closed.empty()) facts.push_back({"Compte", "fermé le " + dayText(closed) + " : données migrées vers un autre compte", ui.theme().warm});
+            else if (status == "suspended") facts.push_back({"Compte", "suspendu", ui.theme().danger});
+            else if (status == "active") facts.push_back({"Compte", "actif", ui.theme().success});
+            else facts.push_back({"Compte", "inactif", ui.theme().textDim});
+            const std::string pres = jstr(p, "presence");
+            const bool presHidden = jget<bool>(p, "presence_hidden", false);
+            facts.push_back({"Présence", std::string(presenceText(pres)) + (presHidden ? " · masquée" : ""),
+                             pres == "online" ? ui.theme().success : ui.theme().text});
+            const std::string seen = jstr(p, "last_seen_at");
+            facts.push_back({"Dernière activité", seen.empty() ? "masquée" : OnlineUi::ageOf(seen), seen.empty() ? ui.theme().textDim : ui.theme().text});
+            const std::string country = jstr(p, "country_code");
+            facts.push_back({"Pays", country.empty() ? "masqué" : ui_.countryName(country), country.empty() ? ui.theme().textDim : ui.theme().text});
+            facts.push_back({"Inscrit le", dayText(jstr(p, "created_at")), ui.theme().text});
+            const std::string v = jstr(p, "client_version"), latest = jstr(players_, "latest_client_version");
+            if (v.empty()) facts.push_back({"Version du jeu", "inconnue", ui.theme().textDim});
+            else if (latest.empty()) facts.push_back({"Version du jeu", v, ui.theme().text, true});
+            else if (versionNewer(latest, v)) facts.push_back({"Version du jeu", v + " · ancienne (dernière : " + latest + ")", ui.theme().warm});
+            else facts.push_back({"Version du jeu", v + " · à jour", ui.theme().accent});
+            const int made = jget<int>(p, "creations", 0);
+            facts.push_back({"Niveaux publiés", made == 0 ? std::string("aucun") : std::to_string(made), made == 0 ? ui.theme().textDim : ui.theme().text});
+            facts.push_back({"Profil", jget<bool>(p, "profile_hidden", false) ? "masqué" : "public", ui.theme().text});
+        }
+        // The actions, one under the other.
+        struct SheetAction {
+            std::string id, label;
+            bool enabled = true, selected = false, danger = false;
+        };
+        std::vector<SheetAction> actions;
+        actions.push_back({"profile", "Voir le profil"});
+        actions.push_back({"levels", "Niveaux joués", true, expanded_ == selPrefix_ + id});
+        actions.push_back({"role", admin ? "Retirer le rôle admin…" : "Donner le rôle admin…", !me && !busyRole_, false, admin});
+        actions.push_back({"device", "Ordinateur…"});
+        if (g_.migration.available()) actions.push_back({"migrate", "Migrer les données…"});
+        const bool usable = jstr(p, "account_status", "active") == "active" && jstr(p, "closed_at").empty();
+        actions.push_back({"gift", "Envoyer un cadeau…", usable});
+
+        const float headH = ui.s(76), factH = ui.s(30), btnH = ui.s(44), btnGap = ui.s(8);
+        const float content = headH + ui.s(8) + static_cast<float>(facts.size()) * factH + ui.s(18) + ui.s(28) +
+                              static_cast<float>(actions.size()) * (btnH + btnGap) + (me ? ui.s(26) : 0.0f);
+        const bool scroll = content > in.h + 0.5f;
+        ui.pushId("sheet");
+        if (scroll) ui.beginScroll("view", in, content);
+        const float w = in.w - (scroll ? ui.s(16) : 0.0f);
+        float y = in.y - (scroll ? ui.scrollOffset() : 0.0f);
+        // Who: the avatar, the pseudonym, its role and tags.
+        {
+            const float av = ui.s(64);
+            const Rect ar{in.x, y + (headH - av) * 0.5f, av, av};
+            ui_.drawAvatar(jstr(p, "avatar", "avatar_01"), id, ar);
+            const float tx = ar.right() + ui.s(14), room = in.x + w - tx;
+            {
+                i18n::Verbatim pseudo;
+                const float fs = ui.fitFont(name, FontFace::Bold, 24, room, 0.7f);
+                ui.label(ui.elide(name, FontFace::Bold, fs, room), {tx, y + headH * 0.32f}, fs, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
+            }
+            std::string tags = admin ? "admin" : "joueur";
+            if (me) tags += " · vous";
+            if (jget<bool>(p, "profile_hidden", false)) tags += " · profil masqué";
+            const float fs = ui.fitFont(tags, FontFace::Bold, 15, room, 0.8f);
+            ui.label(ui.elide(tags, FontFace::Bold, fs, room), {tx, y + headH * 0.72f}, fs, admin ? ui.theme().warm : ui.theme().textDim, Align::Left,
+                     FontFace::Bold, VAlign::Middle);
+            y += headH + ui.s(8);
+        }
+        // The facts: the labels in a column as wide as the widest needs (at most 45 %), the values after.
+        {
+            float lw = 0.0f;
+            for (const Fact& f : facts) lw = std::max(lw, ui.text().measure(f.label, FontFace::Body, ui.s(15)).x);
+            lw = std::min(lw, w * 0.45f);
+            for (const Fact& f : facts) {
+                const float cy = y + factH * 0.5f;
+                ui.label(ui.elide(f.label, FontFace::Body, 15, lw), {in.x, cy}, 15, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
+                const float vx = in.x + lw + ui.s(14), room = in.x + w - vx;
+                i18n::Verbatim v(f.verbatim);
+                const float fs = ui.fitFont(f.value, FontFace::Bold, 15, room, 0.8f);
+                ui.label(ui.elide(f.value, FontFace::Bold, fs, room), {vx, cy}, fs, f.color, Align::Left, FontFace::Bold, VAlign::Middle);
+                y += factH;
+            }
+            y += ui.s(18);
+        }
+        ui.label("Actions", {in.x, y + ui.s(12)}, 16, ui.theme().accent, Align::Left, FontFace::Bold, VAlign::Middle);
+        y += ui.s(28);
+        for (const SheetAction& a : actions) {
             UIContext::ButtonStyle st;
             st.small = true;
-            st.selected = admin;
-            st.fontSize = 15;
-            st.enabled = !busyRole_;
-            if (cframe::button(ui, "role" + prefix + id, rb, admin ? "admin" : "joueur", st)) askRole(p);
+            st.enabled = a.enabled;
+            st.selected = a.selected;
+            st.danger = a.danger;
+            st.fontSize = ui.fitFont(a.label, FontFace::Bold, 17, w - ui.s(28), 0.7f);
+            if (cframe::button(ui, a.id, {in.x, y, w, btnH}, ui.elide(a.label, FontFace::Bold, st.fontSize, w - ui.s(28)), st)) sheetAction(a.id, p);
+            y += btnH + btnGap;
+        }
+        if (me) {
+            const std::string t = "Votre propre rôle ne se change pas ici.";
+            ui.label(ui.elide(t, FontFace::Body, 14, w), {in.x, y + ui.s(10)}, 14, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
+        }
+        if (scroll) ui.endScroll();
+        ui.popId();
+    }
+
+    void sheetAction(const std::string& action, const Json& p) {
+        const std::string id = jstr(p, "id");
+        if (action == "profile") {
+            g_.app.pushScene(makePlayerProfile(g_, id));
+        } else if (action == "levels") {
+            toggleLevels(p, selPrefix_);
+        } else if (action == "role") {
+            askRole(p);
+        } else if (action == "device") {
+            openDevice(p);
+        } else if (action == "migrate") {
+            g_.app.pushScene(makeAdminMigration(g_, p));  // 2.50: the data of this player moved to another account
+        } else if (action == "gift") {
+            // ADMINISTRATION › Cadeaux, the player among the chosen ones: the rewards and the message are still to choose.
+            gifts_.choosePlayer(id, jstr(p, "username"));
+            go("gifts");
+            say("« " + jstr(p, "username") + " » est parmi les joueurs choisis : choisissez les récompenses, puis « Envoyer ».", false);
         }
     }
 
@@ -1068,12 +1571,8 @@ private:
     }
 
     // ------------------------------------------------------------- Journal
-    /// A Journal entry as shown: its pill (kind) and its sentence.
-    struct LogLine {
-        std::string pill;
-        Color color;
-        std::string text;
-    };
+    /// A Journal entry as shown: its pill (kind) and its sentence (the dashboard's « Activité récente » too).
+    using LogLine = adminnav::LogLine;
 
     /// "du jour du 20/11", "de la semaine 48", "du mois de décembre 2026".
     static std::string periodPhrase(const Json& ch) {
@@ -1600,26 +2099,26 @@ private:
         ui.labelWrapped(l.text, {tx, ty}, room, 16, ui.theme().text);
     }
 
-    void drawStatus() {
+    /// The message line under the section, the same for every section (what was done, what the server refused), or
+    /// the files waiting for their writing thread.
+    void drawStatus(const Rect& r) {
         UIContext& ui = g_.ui;
         // 2.143.1 (docs/PERFORMANCE.md « Écritures sans à-coup »): the answers kept on disk and the saves are written by
         // threads of their own, never in a frame of this screen: while some wait (more than a moment), said here.
         const size_t writing = backgroundwrites::pending();
         if (writing == 0) writingSince_ = -1.0f;
         else if (writingSince_ < 0.0f) writingSince_ = ui.time();
+        const Vec2 c = r.center();
         if (status_.empty() || ui.time() - statusT_ > 6.0f) {
             if (writing == 0 || ui.time() - writingSince_ < 0.4f) return;
             const std::string line = "Enregistrement sur le disque : " + std::to_string(writing) + (writing > 1 ? " fichiers en attente" : " fichier en attente");
-            const float fs = ui.fitFont(line, FontFace::Body, 15, W_);
-            ui.label(ui.elide(line, FontFace::Body, fs, W_), {ui.screenW() * 0.5f, ui.screenH() - ui.s(34)}, fs, ui.theme().textDim, Align::Center,
-                     FontFace::Body, VAlign::Middle);
+            const float fs = ui.fitFont(line, FontFace::Body, 15, r.w);
+            ui.label(ui.elide(line, FontFace::Body, fs, r.w), c, fs, ui.theme().textDim, Align::Center, FontFace::Body, VAlign::Middle);
             return;
         }
-        float y = ui.screenH() - ui.s(34);
-        float room = W_;
-        float fs = ui.fitFont(status_, FontFace::Bold, 17, room);
-        ui.label(ui.elide(status_, FontFace::Bold, fs, room), {ui.screenW() * 0.5f, y}, fs, statusError_ ? ui.theme().danger : ui.theme().success,
-                 Align::Center, FontFace::Bold, VAlign::Middle);
+        const float fs = ui.fitFont(status_, FontFace::Bold, 17, r.w);
+        ui.label(ui.elide(status_, FontFace::Bold, fs, r.w), c, fs, statusError_ ? ui.theme().danger : ui.theme().success, Align::Center, FontFace::Bold,
+                 VAlign::Middle);
     }
 
     GameServices& g_;
@@ -1638,10 +2137,24 @@ private:
     AdminGifts gifts_;  // « Cadeaux »: rewards given to players
     AdminTas tas_;      // « TAS »: the machine's runs improved on this computer
     AdminReports reports_;  // « Rapports »: the performance, hang and crash reports of this computer
+    AdminDashboard dashboard_;  // « Tableau de bord »: the screen's home
+    std::vector<adminnav::Section> sections_ = adminnav::catalog();
+    std::vector<Hooks> hooks_;  // one per section
+    adminnav::NavState nav_;    // the section opened last, the panel reduced (this computer, display only)
     cframe::Backdrop bg_;
     std::shared_ptr<int> life_ = std::make_shared<int>(0);
-    float W_ = 0.0f, x0_ = 0.0f;
-    int tab_ = 0;
+    int section_ = 0, pending_ = -1;  // the section shown; the one to open once the frame is drawn (-1 none)
+    std::string refocus_;             // the focus to give at the next frame ("" none)
+    bool drawer_ = false, drawerFirst_ = false;  // the reduced panel unfolded over the body
+    struct NavTip {
+        Rect at;
+        std::string text;
+    } navTip_;  // the name of the reduced panel's entry pointed at
+    // « Aller à… »
+    bool gotoOpen_ = false, gotoFirst_ = false, gotoEdit_ = false;
+    std::string gotoQ_;
+    int gotoSel_ = 0;
+    float gotoScroll_ = 0.0f;
     bool left_ = false;
     // Joueurs
     std::string search_;
@@ -1649,6 +2162,10 @@ private:
     float searchT_ = 0.0f;
     int filter_ = 0, offset_ = 0, playersGen_ = 0;
     bool busy_ = false, busyRole_ = false, loadedPlayers_ = false, autoConfirm_ = false;
+    bool autoSelect_ = false;   // the only player found is shown in the sheet (« Aller à… », "players:<search>")
+    std::string playersError_;  // why nothing could be read (shown while nothing is)
+    std::string selectedId_, selPrefix_ = "r";  // the sheet's player; the list its row is in ("r" results, "a" admins)
+    Json selected_;
     Json players_ = Json::object();
     Json admins_ = Json::array();
     std::string confirmId_;

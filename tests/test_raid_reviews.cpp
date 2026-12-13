@@ -19,6 +19,7 @@
 #include "engine/rendering/Renderer.h"
 #include "game/GameServices.h"
 #include "game/online/RaidReviews.h"
+#include "ui/screens/AdminNav.h"
 #include "tests/TestFramework.h"
 #include "ui/online/RaidReviewsPanel.h"
 #include "ui/widgets/UIContext.h"
@@ -200,7 +201,7 @@ TEST_CASE("2.77.4 raid reviews layout: cards, summary and « Noter ce raid » me
                 const float leftW = (W - m - asideW - ui.s(18)) - m;
                 const float column = (leftW - 2 * ui.s(12)) * 0.4f;
                 const float cardW = (column - ui.s(28) + ui.s(6)) - ui.s(14);
-                const float adminIn = std::min(W - ui.s(96), ui.s(1760)) - ui.s(44);  // AdminScene: the body's inner rect
+                const float adminIn = adminnav::sectionInner(ui, "raids").w;  // ADMINISTRATION's body for « Raids »
                 const float adminW = (adminIn - std::min(ui.s(600), adminIn * 0.44f) - ui.s(18)) - ui.s(28) + ui.s(6) - ui.s(14);
                 for (const bool admin : {false, true}) {
                     const float w = admin ? adminW : cardW;

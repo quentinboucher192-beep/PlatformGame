@@ -247,6 +247,7 @@ void AdminReports::drawLiveCurve(const Rect& r) {
     perf::FrameHistory& h = perf::monitor().history();
     const double now = h.nowS();
     const charts::Pointing pt = charts::pointing(ui, "livecurve", r);
+    liveKeys_ = pt.keys;
     const float af = fz(ui, 13);
     const float lh = ui.text().measure("0", FontFace::Body, ui.s(af)).y;
     // The values of the y axis, measured (their widest gives the plot's left edge).

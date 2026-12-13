@@ -191,6 +191,15 @@ void AdminGifts::toggle(const Json& p) {
     confirm_ = false;
 }
 
+void AdminGifts::choosePlayer(const std::string& id, const std::string& username) {
+    if (id.empty()) return;
+    if (!isChosen(id)) chosen_.push_back({id, username});
+    allPlayers_ = false;
+    filter_ = 3;
+    confirm_ = false;
+    loadChosenOwned();
+}
+
 void AdminGifts::send() {
     if (sending_ || rewards_.empty() || (!allPlayers_ && chosen_.empty())) return;
     Json rewards = Json::array(), players = Json::array();

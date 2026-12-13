@@ -40,6 +40,7 @@
 #include "packaging/Sha256.h"
 #include "tests/TasFixtures.h"
 #include "tests/TestFramework.h"
+#include "ui/screens/AdminNav.h"
 #include "ui/screens/AdminTas.h"
 #include "ui/screens/Navigation.h"
 #include "ui/widgets/UIContext.h"
@@ -1040,11 +1041,8 @@ TEST_CASE("tas training: ADMINISTRATION > TAS fits at 1280 x 720 and 1920 x 1080
             r.app.renderer().refreshOutputSize();
             UIContext& ui = g.ui;
             ui.begin(r.app, 1.0f / 60.0f);
-            // The body of ADMINISTRATION as AdminScene places it (its tabs on their own line: the least room).
-            const float W = std::min(ui.screenW() - ui.s(96), ui.s(1760)), x0 = (ui.screenW() - W) * 0.5f;
-            const float bodyY = ui.s(36) + ui.s(52) + ui.s(22) + ui.s(52) + ui.s(16);
-            const Rect body{x0, bodyY, W, ui.screenH() - bodyY - ui.s(64)};
-            const Rect inner{body.x + ui.s(22), body.y + ui.s(18), body.w - ui.s(44), body.h - ui.s(36)};
+            // ADMINISTRATION's body for « tas », as AdminScene places it (its panel reduced when it needs the room).
+            const Rect inner = adminnav::sectionInner(ui, "tas");
             // The TAS's mind in its tab « IA » (pass 3), after the sections.
             bool mindTabNow = false;
             int mindTabIdx = -1;

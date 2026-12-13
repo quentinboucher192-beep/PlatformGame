@@ -82,6 +82,8 @@ public:
     /// The confirmation of « Supprimer » takes the input.
     bool modal() const { return !confirmDelete_.empty(); }
     void drawModal();
+    /// The live curve has the keyboard / gamepad focus: LB / RB are its own (its start, live), not ADMINISTRATION's.
+    bool capturesTabs() const { return liveKeys_; }
     /// The tooltip of a chart or of an action's row, over everything.
     void drawTooltip();
     const AdminReportsLayout& lastLayout() const { return layout_; }
@@ -179,6 +181,7 @@ private:
     std::vector<perf::HitchMark> liveMarks_;
     std::vector<Vec2> livePts_;
     int liveCursor_ = -1;          // the column the keyboard / gamepad points at (-1: the last one)
+    bool liveKeys_ = false;        // the live curve was focused in the frame drawn last (capturesTabs)
     bool liveDrag_ = false, overviewDrag_ = false;
     float dragFromX_ = 0.0f;
     double dragFromEnd_ = 0.0;

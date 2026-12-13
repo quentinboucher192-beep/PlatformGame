@@ -32,9 +32,11 @@
 //   --import <file.cplanet> open the import screen with this package (also: file as argument)
 //   --export <level> <file.cplanet> [--author <name>]
 //                           export a level and all its dependencies without opening a window
-//   --admin [players[:<search>[:confirm]]|calendar[:<YYYY-MM>[:<challenge id>[:objectif]]]|log|
-//            campaign[:<level id>]|creations[:new|:<kind>[:new|:<id>]]]
-//                           open ADMINISTRATION (Joueurs, Calendrier des défis, Journal, Campagne)
+//   --admin [dashboard|players[:<search>[:confirm]]|calendar[:<YYYY-MM>[:<challenge id>[:objectif]]]|log|
+//            campaign[:<level id>]|creations[:new|:<kind>[:new|:<id>]]|<section id>]
+//                           open ADMINISTRATION on a section (ui/screens/AdminNav.cpp: dashboard, players,
+//                           clans, gifts, campaign, enemies, creations, assets, films, calendar « Défis », raids,
+//                           log, backups, reports, tas; none: the section opened last, else the dashboard)
 //                           with an admin account (calendar: that month, that period in the
 //                           editor, its tab « Objectif et paliers »; campaign: that level's history;
 //                           creations: a kind's list (suit, trail, frame, victory), a new one, one
