@@ -19,6 +19,7 @@
 
 #include "engine/core/Application.h"
 #include "engine/core/DiagState.h"
+#include "engine/core/Diagnostics.h"
 #include "engine/core/Json.h"
 #include "engine/core/Scene.h"
 #include "game/GameServices.h"
@@ -472,18 +473,28 @@ TEST_CASE("memory budget: the report names every holder of memory (images, targe
     cfg.vsync = false;
     CHECK(app.init(cfg));
     const fs::path dir = fs::temp_directory_path() / ("cosmic_report_holders_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
-    // 2.146.1: the heap is measured only while « Surveillance des performances » is on (off by default).
+    // 2.146.1: the heap is measured only while « Surveillance des performances » is on (off by default; the settings
+    // read by loadAll apply theirs).
     const bool wasMonitoring = diag::monitoring();
-    diag::setMonitoring(true);
     {
         GameServices g(app);
         g.loadAll();
+        diag::setMonitoring(true);
         g.online.init(OnlineSettings{}, "http://127.0.0.1:9", std::make_unique<NoServer>(), dir);  // the answers' cache registers
         app.pushScene(std::make_unique<Blank>());
         app.runFrames(1);
         diag::resetState();
-        std::this_thread::sleep_for(std::chrono::milliseconds(1100));  // the context is published about once a second
-        app.runFrames(1);
+        // The context is published about once a second; the system's measures (the heap…) are asked every 5th
+        // publication (2.145.2) and published at the next one (2.146.1): up to about 7 s.
+        for (int i = 0; i < 8; ++i) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(1050));
+            app.runFrames(1);
+#if defined(__GLIBC__) || defined(_WIN32)
+            if (diag::contextJson().contains("heap_mb") && diag::contextJson().contains("mem_other_mb")) break;
+#else
+            break;
+#endif
+        }
         const Json ctx = diag::contextJson();
         std::string missing;
         for (const char* k : {"texture_mb", "images_mb", "target_mb", "text_mb", "terrain_mb", "decoded_mb", "decoding", "sound_mb",
