@@ -260,6 +260,7 @@ table.log { width: 100%; border-collapse: collapse; }
 }
 .dropzone p { margin: 0; }
 .dropzone.over { border-color: var(--accent); background: var(--panel-2); }
+.preview.over { outline: 2px dashed var(--accent); outline-offset: -4px; }
 .dropzone.busy { opacity: .6; }
 .note { margin-top: .9rem; }
 .history { list-style: none; margin: .5rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
