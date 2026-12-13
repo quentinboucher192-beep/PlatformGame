@@ -201,7 +201,6 @@ struct Text {
     X(kProposeDone, "Révision {0} de {1} proposée : elle reste « en attente » jusqu'à ce qu'un administrateur l'essaie et la "    \
                     "publie sur le site.",                                                                                       \
       "Revision {0} of {1} proposed: it stays \"pending\" until an administrator tries it and publishes it on the site.")        \
-    X(kProposeRefused, "Rien n'a été enregistré.", "Nothing was saved.")                                                         \
     /* comment, comments */                                                                                                      \
     X(kTextEmpty, "Le texte de l'avis est vide.", "The comment's text is empty.")                                                \
     X(kTextTooLong, "Le texte de l'avis a {1} caractères : {0} au plus.", "The comment's text has {1} characters: {0} at most.") \

@@ -424,11 +424,7 @@ private:
         if (int e = readPng(a.file, kPngMax, png)) return e;
         tell(t(kProposeSending, {a.file, bytesText(lang_, static_cast<long long>(png.size())), path}));
         const Reply r = call("POST", "/site/assets/upload?path=" + q(path), std::move(png), "image/png", 180000);
-        if (r.exit) {
-            const int e = fail(r);
-            if (!r.network && jstr(r.error, "code") == "ASSET_CHECKS_FAILED") tell(t(kProposeRefused));
-            return e;
-        }
+        if (r.exit) return fail(r);  // ASSET_CHECKS_FAILED: its message says nothing was saved, then every check
         say(t(kProposeChecks));
         std::cout << checksText(lang_, jfield(r.data, "checks", Json::array()), dict_);
         const Json rev = jfield(r.data, "revision", Json::object());
