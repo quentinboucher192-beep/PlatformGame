@@ -868,6 +868,8 @@
    "editors/enemy_editor/EnemyEditorParts.cpp": 1,
    "editors/enemy_editor/EnemyEditorScene.cpp": 2,
    "editors/level_editor/LevelEditorPowerKeys.cpp": 1,
+   "editors/shared/EditorExplorer.cpp": 1,
+   "editors/shared/EditorShell.cpp": 1,
    "ui/online/OnlineToasts.cpp": 1,
    "ui/screens/AdminGifts.cpp": 1,
    "ui/screens/BossStoryScene.cpp": 4,
@@ -902,6 +904,7 @@
    "ui/screens/PlanetMapScene.cpp": 4
   },
   "sounds/ui_move.wav": {
+   "editors/shared/EditorExplorer.cpp": 1,
    "ui/screens/AchievementsScene.cpp": 2,
    "ui/screens/BossTrainingScene.cpp": 1,
    "ui/screens/OnlineRankingScene.cpp": 1,
@@ -912,6 +915,7 @@
    "ui/screens/TasHistoryScene.cpp": 1,
    "ui/screens/TasSheetScene.cpp": 1,
    "ui/studio/Studio.cpp": 2,
+   "ui/widgets/FolderList.cpp": 1,
    "ui/widgets/UIContext.cpp": 5
   },
   "sounds/updraft_loop.wav": {
