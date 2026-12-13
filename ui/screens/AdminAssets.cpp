@@ -171,6 +171,8 @@ void AdminAssets::draw(const Rect& in) {
     if (!cat_) cat_ = sharedAssetCatalog(g_.content);
     ui.pushId("assets");
     if (!cat_) {
+        // The header's « Ouvrir le site de gestion » already (the site does not wait for this computer's catalogue).
+        if (site_ && site_->available()) site_->drawButtons(ui, in.right(), in.y, ui.s(46), in.x);
         // Read on a worker thread: a turning arc meanwhile.
         const Vec2 c{in.center().x, in.center().y - ui.s(20)};
         const float a = ui.time() * 4.0f;
@@ -213,32 +215,48 @@ void AdminAssets::draw(const Rect& in) {
     ui.popId();
 }
 
+AdminAssets::ToolbarLayout AdminAssets::toolbarLayout(UIContext& ui, const Rect& r, int unusedCount, bool site, bool copy) {
+    ToolbarLayout T;
+    const std::string gridT = "Grille", listT = "Liste";
+    T.unusedLabel = "Inutilisés · " + std::to_string(unusedCount);
+    const float gw = ui.text().measure(gridT, FontFace::Bold, ui.s(16)).x + ui.s(30);
+    const float lw = ui.text().measure(listT, FontFace::Bold, ui.s(16)).x + ui.s(30);
+    const float uw = ui.text().measure(T.unusedLabel, FontFace::Bold, ui.s(16)).x + ui.s(30);
+    float x = r.right();
+    if (site) {
+        // The site's buttons first at the right; never into the room the others and the search's least need.
+        const float minLeft = r.x + ui.s(120) + ui.s(16) + uw + ui.s(16) + gw + ui.s(8) + lw + ui.s(16);
+        T.site = sitelink::buttonsLayout(ui, r.right(), r.y, r.h, minLeft, copy);
+        x = T.site.left - ui.s(16);
+    }
+    T.list = {x - lw, r.y, lw, r.h};
+    T.grid = {T.list.x - ui.s(8) - gw, r.y, gw, r.h};
+    T.unused = {T.grid.x - ui.s(16) - uw, r.y, uw, r.h};
+    T.search = {r.x, r.y, std::max(ui.s(120), T.unused.x - ui.s(16) - r.x), r.h};
+    return T;
+}
+
 void AdminAssets::drawToolbar(const Rect& r) {
     UIContext& ui = g_.ui;
     UIContext::ButtonStyle st;
     st.small = true;
     st.fontSize = 16;
-    // Right: « Grille » « Liste »; before them « Inutilisés · N »; the search takes the rest.
-    const std::string gridT = "Grille", listT = "Liste";
-    const float gw = ui.text().measure(gridT, FontFace::Bold, ui.s(16)).x + ui.s(30);
-    const float lw = ui.text().measure(listT, FontFace::Bold, ui.s(16)).x + ui.s(30);
-    float x = r.right() - lw;
+    // Right: « Ouvrir le site de gestion » (when offered), « Grille » « Liste »; before them « Inutilisés · N »; the
+    // search takes the rest.
+    const bool site = site_ && site_->available();
+    const ToolbarLayout T = toolbarLayout(ui, r, cat_->unusedCount(), site, site && site_->canCopy());
+    if (site) site_->drawButtons(ui, T.site);
     st.selected = !grid_;
-    if (cframe::button(ui, "list", {x, r.y, lw, r.h}, listT, st)) grid_ = false;
-    x -= ui.s(8) + gw;
+    if (cframe::button(ui, "list", T.list, "Liste", st)) grid_ = false;
     st.selected = grid_;
-    if (cframe::button(ui, "grid", {x, r.y, gw, r.h}, gridT, st)) grid_ = true;
-    const std::string unusedT = "Inutilisés · " + std::to_string(cat_->unusedCount());
-    const float uw = ui.text().measure(unusedT, FontFace::Bold, ui.s(16)).x + ui.s(30);
-    x -= ui.s(16) + uw;
+    if (cframe::button(ui, "grid", T.grid, "Grille", st)) grid_ = true;
     st.selected = unusedOnly_;
-    if (cframe::button(ui, "unused", {x, r.y, uw, r.h}, unusedT, st)) {
+    if (cframe::button(ui, "unused", T.unused, T.unusedLabel, st)) {
         unusedOnly_ = !unusedOnly_;
         dirty_ = true;
     }
-    const float sw = std::max(ui.s(120), x - ui.s(16) - r.x);
     const std::string placeholder = "Rechercher : nom, chemin, dossier, type, ennemi, niveau…";
-    ui.textField("search", {r.x, r.y, sw, r.h}, search_, ui.elide(placeholder, FontFace::Body, 20, sw - ui.s(24)), 80);
+    ui.textField("search", T.search, search_, ui.elide(placeholder, FontFace::Body, 20, T.search.w - ui.s(24)), 80);
 }
 
 void AdminAssets::drawTypes(const Rect& r) {

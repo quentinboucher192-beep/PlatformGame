@@ -54,7 +54,7 @@ struct Pen {
 const std::vector<std::string>& ids() {
     static const std::vector<std::string> v = {"dashboard", "players", "clans",   "gifts",   "campaign", "enemies",      "creations",
                                                "assets",    "films",   "calendar", "raids",   "log",      "backups",      "reports",
-                                               "tas",       "shield",  "search",  "chevron_left", "chevron_right", "close"};
+                                               "tas",       "shield",  "search",  "chevron_left", "chevron_right", "close", "site"};
     return v;
 }
 
@@ -108,6 +108,14 @@ void draw(UIContext& ui, const std::string& id, const Rect& box, Color c) {
     } else if (id == "assets") {
         pen.poly({{0.08f, 0.24f}, {0.38f, 0.24f}, {0.46f, 0.34f}, {0.92f, 0.34f}, {0.92f, 0.84f}, {0.08f, 0.84f}}, true);
         pen.line(0.08f, 0.44f, 0.92f, 0.44f);
+    } else if (id == "site") {
+        // A browser's window, an arrow leaving it (the management site opened outside the game).
+        pen.box(0.08f, 0.16f, 0.84f, 0.68f, 0.08f);
+        pen.line(0.08f, 0.34f, 0.92f, 0.34f);
+        pen.dot(0.19f, 0.25f, 0.035f);
+        pen.dot(0.29f, 0.25f, 0.035f);
+        pen.line(0.38f, 0.72f, 0.64f, 0.46f);
+        pen.poly({{0.46f, 0.46f}, {0.64f, 0.46f}, {0.64f, 0.64f}}, false);
     } else if (id == "films") {
         pen.box(0.08f, 0.20f, 0.84f, 0.60f, 0.08f);
         ui.r().fillTriangle(pen.p(0.42f, 0.36f), pen.p(0.42f, 0.64f), pen.p(0.66f, 0.50f), c);

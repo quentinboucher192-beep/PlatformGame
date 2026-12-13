@@ -5,7 +5,8 @@
 // follow the box's size (crisp at any scale). Unknown ids draw nothing.
 //
 //   dashboard, players, clans, gifts, campaign, enemies, creations, assets, films, calendar, raids, log,
-//   backups, reports, tas, shield (moderation), search, chevron_left, chevron_right, close.
+//   backups, reports, tas, shield (moderation), search, chevron_left, chevron_right, close, site (the management
+//   site, 2.148).
 
 #include <string>
 #include <vector>

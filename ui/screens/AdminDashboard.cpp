@@ -442,7 +442,10 @@ void AdminDashboard::draw(const Rect& in, const std::function<void(const std::st
         if (scrolls) r.w -= ui.s(14);  // the scroll bar's lane kept free
         const std::string id = "card" + card.section + std::to_string(i);
         bool hov = false;
-        if (ui.hotspot(id, r, &hov) && open) open(card.section);
+        if (ui.hotspot(id, r, &hov)) {
+            if (card.action) card.action();
+            else if (open) open(card.section);
+        }
         const bool focus = ui.focused(id);
         layout_.cards.push_back(r);
         layout_.sections.push_back(card.section);

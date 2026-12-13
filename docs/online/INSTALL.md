@@ -122,6 +122,7 @@ variables vers un serveur de production** : ce sont des comptes de test.
 | `--online-focus <pseudo>` | sélectionne le marqueur de ce joueur sur le globe |
 | `--online-open register[=pseudo]\|login\|settings\|friends\|profile:<pseudo>\|replay:<pseudo>` | ouvre la fenêtre correspondante (`register=Nom` préremplit le pseudonyme) |
 | `--online-manifest <fichier>` | écrit le manifeste des niveaux (sans fenêtre) |
+| `--asset-catalog <fichier>` | écrit le catalogue des assets (sans fenêtre), entrée de `tools/assets/pack_assets.py` ([ASSET_PACK.md](../ASSET_PACK.md)) |
 
 Avec `--headless --frames N --shot K:capture.png`, elles servent aux captures d'écran
 automatiques.

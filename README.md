@@ -518,7 +518,8 @@ Un panneau à gauche range les sections par thème : **Accueil** (*Tableau de bo
 (*Défis*, *Raids*) et **Outils** (*Journal*, *Sauvegardes*, *Rapports*, *TAS*). En haut, le fil
 « ADMINISTRATION › Communauté › Joueurs » et une ligne qui dit à quoi sert la section. Le **tableau de bord**
 ne montre que des chiffres réels (comptes, joueurs en ligne, admins, dernières actions du Journal, défis et raid
-en cours, dernière sauvegarde, rapports et entraînement TAS de cet ordinateur) et chaque carte ouvre sa section.
+en cours, dernière sauvegarde, rapports et entraînement TAS de cet ordinateur) et chaque carte ouvre sa section
+(la carte *Site de gestion*, elle, ouvre le site).
 Dans **Joueurs**, la ligne choisie ouvre la **fiche** du joueur à côté de la liste (compte, présence, pays,
 version du jeu, niveaux publiés) avec ses actions : profil, niveaux joués, rôle, ordinateur, migration des
 données, cadeau. **Aller à…** (Ctrl+K, ou le haut du panneau) trouve une section par son nom ou ses mots,
@@ -526,7 +527,9 @@ accents et majuscules ignorés, ou cherche un joueur par son pseudo. Au clavier 
 panneau, → vers la section, LB / RB (Q / E) pour la section précédente ou suivante, Échap / B pour revenir. Le
 panneau se réduit à ses icônes (bouton en bas, et de lui-même sur une fenêtre étroite ou pour une section qui a
 besoin de place) ; ce choix et la dernière section ouverte sont gardés sur cet ordinateur
-(`admin/navigation.json`, affichage seulement).
+(`admin/navigation.json`, affichage seulement). Pour un administrateur connecté, **« Ouvrir le site de gestion »** (en haut
+d'*Assets* et sur le tableau de bord) ouvre le site de gestion dans le navigateur par un lien à usage unique
+valable 5 minutes ([docs/ASSET_PACK.md](docs/ASSET_PACK.md)).
 
 ### Menu pause
 
@@ -751,6 +754,7 @@ L'exécutable est dans `build/bin/`. Installateur Windows : `installer\build_ins
 * [docs/EDITORS.md](docs/EDITORS.md) – guide des éditeurs
 * [docs/BUILDING.md](docs/BUILDING.md) – compilation, tests, installateur
 * [docs/ASSET_SPEC.md](docs/ASSET_SPEC.md) – contrat des assets (sprites, animations, tuiles, audio)
+* [docs/ASSET_PACK.md](docs/ASSET_PACK.md) – paquet des assets pour le site de gestion (`--asset-catalog`, `tools/assets/pack_assets.py`, vignettes, vérification) et « Ouvrir le site de gestion » (2.148)
 * [docs/I18N.md](docs/I18N.md) – langues (français / anglais) : choix, fonctionnement, ajouter une traduction
 * [docs/CONTROLES.md](docs/CONTROLES.md) – inventaire des touches et boutons : ce qui se règle dans Paramètres › Contrôles, ce qui reste fixe et pourquoi
 * [docs/GHOST_RACING.md](docs/GHOST_RACING.md) – fantômes, écarts, entraînement, succès, mode concentré (et leurs limites)

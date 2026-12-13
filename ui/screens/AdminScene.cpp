@@ -16,6 +16,8 @@
 // (Ctrl+K) finds a section by its words, or a player by its pseudonym; LB / RB go to the previous / next section; the
 // panel shows its icons only when chosen, on a narrow window or for a section that needs the room (kept on this
 // computer with the section opened last: adminnav::NavState). Every section writes its messages on the same line.
+// 2.148: « Ouvrir le site de gestion » (AdminSiteLink.h), in the header of « Assets » and as the dashboard's « Site de
+// gestion » card: the management site opened in the browser, signed in by a link of one use.
 // The country, the last activity and the presence of a player appear only as they share them; 2.75: for moderation,
 // the presence and last activity with their real state when the player hides them (marked « masquée »), and a profile
 // that is not public (« profil masqué »): the server sends them to administrators only.
@@ -54,6 +56,7 @@
 #include "ui/screens/AdminGifts.h"
 #include "ui/screens/AdminNav.h"
 #include "ui/screens/AdminModeration.h"
+#include "ui/screens/AdminSiteLink.h"
 #include "ui/screens/AdminTas.h"
 #include "ui/screens/GiftArt.h"
 #include "ui/screens/ChallengeRewardsUi.h"
@@ -110,7 +113,9 @@ public:
           tas_(g, [this](const std::string& m, bool e) { say(m, e); }, [this](const ApiResult& r) { return lostRole(r); }),
           reports_(g, [this](const std::string& m, bool e) { say(m, e); }),
           moderation_(g, [this](const std::string& m, bool e) { say(m, e); }, [this](const ApiResult& r) { return lostRole(r); }),
-          dashboard_(g, [this](const ApiResult& r) { return lostRole(r); }, [this](const Json& e) { return lineOf(e); }) {
+          dashboard_(g, [this](const ApiResult& r) { return lostRole(r); }, [this](const Json& e) { return lineOf(e); }),
+          site_(g, [this](const std::string& m, bool e) { say(m, e); }, [this](const ApiResult& r) { return lostRole(r); }) {
+        assets_.setSiteLink(&site_);
         bindSections();
         addModerationCard();
         nav_ = adminnav::NavState::load(adminnav::stateFile(), sections_);
@@ -175,6 +180,7 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        site_.update();  // 2.148: the browser's outcome (its own thread), the link's expiry
         // A focus given after the widgets of a frame were drawn (a window closed, a section opened): from this one.
         if (!refocus_.empty()) {
             ui.setFocus(refocus_);
@@ -370,7 +376,31 @@ private:
                                    t.pair("Masqués en attente", std::to_string(moderation_.commentsHidden()), th.textDim);
                            }};
             cards.insert(cards.begin() + std::min<size_t>(1, cards.size()), std::move(card));
+            // 2.148: « Site de gestion » (administrators, Cosmic Online reachable): the card opens the site itself; once the
+            // browser failed, it copies the link.
+            if (site_.available()) {
+                const bool copy = site_.canCopy();
+                AdminCard site{"assets", "Site de gestion", "site", copy ? sitelink::copyLabel() : site_.flow().busy() ? sitelink::busyLabel() : sitelink::openLabel(),
+                               1, [this](AdminCardText& t) { siteCard(t); }};
+                site.action = [this] {
+                    if (site_.canCopy()) site_.copy();
+                    else site_.start();
+                };
+                cards.push_back(std::move(site));
+            }
         };
+    }
+
+    /// The « Site de gestion » card's lines: what it is, then where the action stands (its message, as it is said).
+    void siteCard(AdminCardText& t) {
+        const auto& th = g_.ui.theme();
+        const sitelink::Flow& f = site_.flow();
+        t.line("Les assets du jeu, dans ton navigateur.", th.text, 16);
+        t.line("Connexion par un lien à usage unique, créé pour ton compte.", th.textDim, 14);
+        t.gap(6);
+        if (f.state() == sitelink::Flow::State::Asking) t.line("Création du lien…", th.textDim, 15);
+        else if (f.state() == sitelink::Flow::State::Opening) t.line("Ouverture du navigateur…", th.textDim, 15);
+        else if (!f.message().empty()) t.line(f.message(), f.messageIsError() ? th.danger : th.success, 15);
     }
 
     const std::string& current() const { return sections_[static_cast<size_t>(section_)].id; }
@@ -2185,6 +2215,7 @@ private:
     AdminReports reports_;  // « Rapports »: the performance, hang and crash reports of this computer
     AdminModeration moderation_;  // « Modération »: the reported comments, the records held for review
     AdminDashboard dashboard_;  // « Tableau de bord »: the screen's home
+    AdminSiteLink site_;        // 2.148: « Ouvrir le site de gestion » (the Assets' header, a dashboard's card)
     std::vector<adminnav::Section> sections_ = adminnav::catalog();
     std::vector<Hooks> hooks_;  // one per section
     adminnav::NavState nav_;    // the section opened last, the panel reduced (this computer, display only)

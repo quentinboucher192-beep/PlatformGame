@@ -725,6 +725,12 @@
    ]
   },
   {
+   "fr": "1 minute",
+   "where": [
+    "ui/screens/AdminSiteLink.cpp"
+   ]
+  },
+  {
    "fr": "1 saccade",
    "where": [
     "engine/core/PerfReport.cpp"
@@ -734,6 +740,12 @@
    "fr": "1 saut en l'air",
    "where": [
     "game/tas/TasMemoryFile.cpp"
+   ]
+  },
+  {
+   "fr": "1 seconde",
+   "where": [
+    "ui/screens/AdminSiteLink.cpp"
    ]
   },
   {
@@ -4235,6 +4247,7 @@
    "fr": "animation",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp",
+    "game/content/AssetCatalogJson.cpp",
     "game/enemies/EnemyDefinition.cpp",
     "game/enemies/EnemyPackage.cpp",
     "game/online/EnemyRevisions.cpp",
@@ -11883,6 +11896,7 @@
     "editors/level_editor/LevelEditorDialogs.cpp",
     "editors/level_editor/LevelEditorTools.cpp",
     "game/achievements/Achievements.cpp",
+    "game/content/AssetCatalogJson.cpp",
     "game/content/BossStories.cpp",
     "game/enemies/EnemyPackage.cpp",
     "game/gameplay/Hud.cpp",
@@ -19457,6 +19471,7 @@
    "where": [
     "engine/core/CrashGuard.cpp",
     "engine/core/Tasks.cpp",
+    "game/content/AssetCatalogJson.cpp",
     "game/online/OnlineGlobe.cpp",
     "game/online/OnlineService.cpp",
     "game/online/OnlineTypes.cpp",
@@ -21530,6 +21545,12 @@
    ]
   },
   {
+   "fr": "Connexion par un lien à usage unique, créé pour ton compte.",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "CONNEXION PERDUE",
    "where": [
     "ui/screens/RoomSpectateScene.cpp",
@@ -22458,6 +22479,7 @@
   {
    "fr": "Copier le lien",
    "where": [
+    "ui/screens/AdminSiteLink.cpp",
     "ui/screens/ProjectsScene.cpp"
    ]
   },
@@ -24437,6 +24459,12 @@
    "fr": "création du dossier impossible",
    "where": [
     "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "Création du lien…",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -44198,6 +44226,7 @@
   {
    "fr": "image",
    "where": [
+    "game/content/AssetCatalogJson.cpp",
     "game/content/BossStories.cpp",
     "game/raid/RaidCatalog.cpp",
     "ui/screens/AdminReports.cpp",
@@ -54623,6 +54652,18 @@
    ]
   },
   {
+   "fr": "Le navigateur ne s'est pas ouvert : « Copier le lien », puis colle-le dans ton navigateur.",
+   "where": [
+    "ui/screens/AdminSiteLink.cpp"
+   ]
+  },
+  {
+   "fr": "Le navigateur ne s'est pas ouvert et le lien a expiré : ouvre le site à nouveau.",
+   "where": [
+    "ui/screens/AdminSiteLink.cpp"
+   ]
+  },
+  {
    "fr": "LE NID DE CENDRES",
    "where": [
     "data/levels/confins_04.json"
@@ -55247,6 +55288,12 @@
    "fr": "Le premier suit le joueur (s)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Le presse-papiers a refusé le lien.",
+   "where": [
+    "ui/screens/AdminSiteLink.cpp"
    ]
   },
   {
@@ -55899,13 +55946,20 @@
   {
    "fr": "Le serveur a refusé la demande.",
    "where": [
-    "ui/screens/AdminModeration.cpp"
+    "ui/screens/AdminModeration.cpp",
+    "ui/screens/AdminSiteLink.cpp"
    ]
   },
   {
    "fr": "Le serveur a refusé une modification ({0}).",
    "where": [
     "editors/level_editor/LevelEditorLive.cpp"
+   ]
+  },
+  {
+   "fr": "Le serveur a répondu sans lien valable.",
+   "where": [
+    "ui/screens/AdminSiteLink.cpp"
    ]
   },
   {
@@ -57218,6 +57272,12 @@
    "fr": "Les arènes des giga-boss (Singularis, Pyrrhax, le Monolithe) offrent tous les pouvoirs du jeu. Aucun classement n'est remis à zéro : vos records restent valables, en ligne comme dans le jeu.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les assets du jeu, dans ton navigateur.",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -59571,6 +59631,12 @@
    ]
   },
   {
+   "fr": "Lien copié : colle-le dans la barre d'adresse de ton navigateur (une seule utilisation).",
+   "where": [
+    "ui/screens/AdminSiteLink.cpp"
+   ]
+  },
+  {
    "fr": "Lien copié : collez-le dans « Rejoindre » ou ouvrez-le sur un ordinateur où le jeu est installé.",
    "where": [
     "ui/screens/ProjectsScene.cpp"
@@ -59586,6 +59652,12 @@
    "fr": "lien du cœur illisible : {0}",
    "where": [
     "game/raid/RaidSheets.cpp"
+   ]
+  },
+  {
+   "fr": "Lien expiré : « Ouvrir le site de gestion » en crée un nouveau.",
+   "where": [
+    "ui/screens/AdminSiteLink.cpp"
    ]
   },
   {
@@ -69635,6 +69707,12 @@
    ]
   },
   {
+   "fr": "Ouverture du navigateur…",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "Ouverture du replay…",
    "where": [
     "ui/screens/DownloadedReplaysUi.cpp"
@@ -69649,6 +69727,7 @@
   {
    "fr": "Ouverture…",
    "where": [
+    "ui/screens/AdminSiteLink.cpp",
     "ui/screens/DownloadedReplaysUi.cpp"
    ]
   },
@@ -69799,6 +69878,12 @@
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/NotificationsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ouvrir le site de gestion",
+   "where": [
+    "ui/screens/AdminSiteLink.cpp"
    ]
   },
   {
@@ -74407,6 +74492,7 @@
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
     "game/achievements/Achievements.cpp",
+    "game/content/AssetCatalogJson.cpp",
     "game/content/ContentDatabase.cpp",
     "game/levels/LevelData.cpp",
     "packaging/PackageExporter.cpp",
@@ -90751,6 +90837,12 @@
    ]
   },
   {
+   "fr": "Serveur injoignable : aucun lien créé. Vérifie la connexion, puis réessaie.",
+   "where": [
+    "ui/screens/AdminSiteLink.cpp"
+   ]
+  },
+  {
    "fr": "Serveur injoignable : la liste n'a pas pu être lue. Vérifiez la connexion, puis réessayez.",
    "where": [
     "ui/screens/AdminModeration.cpp"
@@ -92068,6 +92160,18 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Site de gestion",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Site ouvert dans ton navigateur (lien valable {0})",
+   "where": [
+    "ui/screens/AdminSiteLink.cpp"
    ]
   },
   {
@@ -114021,6 +114125,12 @@
    ]
   },
   {
+   "fr": "{0} minutes",
+   "where": [
+    "ui/screens/AdminSiteLink.cpp"
+   ]
+  },
+  {
    "fr": "{0} missile verrouillé",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -115155,6 +115265,12 @@
    "fr": "{0} sauts précis ({1} au-dessus du vide)",
    "where": [
     "game/levels/DifficultyRating.cpp"
+   ]
+  },
+  {
+   "fr": "{0} secondes",
+   "where": [
+    "ui/screens/AdminSiteLink.cpp"
    ]
   },
   {

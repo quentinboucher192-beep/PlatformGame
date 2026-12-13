@@ -14,6 +14,7 @@
 // 2.69: a new asset (data/assets/asset_versions.json, game/progression/NewBadges.h) carries the
 // « NOUVEAU » pill on its tile or its row until it gets the focus or a click, and so do its
 // folders in the tree, the tab and the ADMINISTRATION entry while anything under them is new.
+// 2.148: « Ouvrir le site de gestion » at the right of the header (AdminSiteLink: the management site, signed in).
 
 #include <functional>
 #include <memory>
@@ -25,11 +26,13 @@
 #include "engine/core/Math.h"
 #include "engine/core/UrlOpener.h"
 #include "game/content/AssetCatalog.h"
+#include "ui/screens/AdminSiteLink.h"
 #include "ui/widgets/AssetPreview.h"
 
 namespace cosmic {
 
 class GameServices;
+class UIContext;
 
 class AdminAssets {
 public:
@@ -43,6 +46,18 @@ public:
     /// That asset selected (the way back from a sheet opened here, automated screenshots).
     void open(const std::string& path);
     void draw(const Rect& inner);
+    /// The screen's « Ouvrir le site de gestion » (AdminSiteLink), drawn at the right of the header when it is offered.
+    void setSiteLink(AdminSiteLink* site) { site_ = site; }
+
+    /// The header's row, measured (tests: nothing over anything at 1280 x 720 and 1920 x 1080, in French and in English):
+    /// from the right « Ouvrir le site de gestion » (with « Copier le lien » before it) when `site`, then « Liste »,
+    /// « Grille », « Inutilisés · N »; the search takes the rest.
+    struct ToolbarLayout {
+        Rect search, unused, grid, list;
+        sitelink::ButtonsLayout site;  // site.open.w == 0: not shown
+        std::string unusedLabel;
+    };
+    static ToolbarLayout toolbarLayout(UIContext& ui, const Rect& row, int unusedCount, bool site, bool copy);
 
     // What the tab shows (checks, automated runs).
     void setSearch(const std::string& text) { search_ = text; }
@@ -104,6 +119,7 @@ private:
     int drawnItems_ = 0;
     bool badgesLinked_ = false;
     UrlOpener folderOpener_;  // « Ouvrir le dossier »: the file manager starts off the main thread
+    AdminSiteLink* site_ = nullptr;
 };
 
 }  // namespace cosmic

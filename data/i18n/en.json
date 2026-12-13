@@ -20624,6 +20624,24 @@
     "ADMINISTRATION › Modération (nouveau) : les commentaires signalés (motifs, auteur, lieu ; Rétablir ou Supprimer) et les records à vérifier (analyse du replay, Regarder le replay, Valider ou Rejeter avec un motif). Une pastille dit ce qui attend ; chaque décision est inscrite au Journal (puce « Modération »).": "ADMINISTRATION › Moderation (new): reported comments (reasons, author, place; Restore or Delete) and records to check (replay analysis, Watch the replay, Verify or Reject with a reason). A badge says what is waiting; every decision is written to the Log (\"Moderation\" chip).",
     "Éditeurs façon logiciel : barre de menus (Fichier, Édition, Affichage, Tester, Aide…) avec les vrais raccourcis, palette de commandes (Ctrl+Maj+P), panneaux redimensionnables et barre d'état.": "Editors like desktop software: a menu bar (File, Edit, View, Test, Help…) with the real shortcuts, a command palette (Ctrl+Shift+P), resizable panels and a status bar.",
     "Éditeur de niveaux : jusqu'à 8 niveaux ouverts en onglets, chacun avec son historique ; un explorateur (Mes niveaux et vos dossiers, Campagne par planète, Importés, Récents, Corbeille) avec vignettes, fiche du niveau et menu au clic droit ; F2 renomme. Un onglet modifié n'est jamais fermé sans « Enregistrer / Ne pas enregistrer / Annuler ».": "Level editor: up to 8 levels open in tabs, each with its own history; an explorer (My levels and your folders, Campaign by planet, Imported, Recent, Bin) with thumbnails, the level's sheet and a right-click menu; F2 renames. A modified tab is never closed without \"Save / Don't save / Cancel\".",
-    "Éditeur d'entités : un explorateur (Mes entités et vos dossiers, Créées en ligne, Natives par famille, Récents) avec vignettes animées et fiche de l'entité ; jusqu'à 8 entités ouvertes en onglets, chacune avec ses modifications et le rythme de ses images ; l'export se fait en arrière-plan.": "Entity editor: an explorer (My entities and your folders, Made online, Natives by family, Recent) with animated thumbnails and the entity's sheet; up to 8 entities open in tabs, each with its changes and the timing of its frames; exporting runs in the background."
+    "Éditeur d'entités : un explorateur (Mes entités et vos dossiers, Créées en ligne, Natives par famille, Récents) avec vignettes animées et fiche de l'entité ; jusqu'à 8 entités ouvertes en onglets, chacune avec ses modifications et le rythme de ses images ; l'export se fait en arrière-plan.": "Entity editor: an explorer (My entities and your folders, Made online, Natives by family, Recent) with animated thumbnails and the entity's sheet; up to 8 entities open in tabs, each with its changes and the timing of its frames; exporting runs in the background.",
+    "1 minute": "1 minute",
+    "1 seconde": "1 second",
+    "{0} minutes": "{0} minutes",
+    "{0} secondes": "{0} seconds",
+    "Connexion par un lien à usage unique, créé pour ton compte.": "Signed in by a single-use link, created for your account.",
+    "Création du lien…": "Creating the link…",
+    "Le navigateur ne s'est pas ouvert : « Copier le lien », puis colle-le dans ton navigateur.": "The browser did not open: \"Copy the link\", then paste it into your browser.",
+    "Le navigateur ne s'est pas ouvert et le lien a expiré : ouvre le site à nouveau.": "The browser did not open and the link has expired: open the site again.",
+    "Le presse-papiers a refusé le lien.": "The clipboard refused the link.",
+    "Le serveur a répondu sans lien valable.": "The server answered without a valid link.",
+    "Les assets du jeu, dans ton navigateur.": "The game's assets, in your browser.",
+    "Lien copié : colle-le dans la barre d'adresse de ton navigateur (une seule utilisation).": "Link copied: paste it into your browser's address bar (single use).",
+    "Lien expiré : « Ouvrir le site de gestion » en crée un nouveau.": "Link expired: \"Open the management site\" creates a new one.",
+    "Ouverture du navigateur…": "Opening the browser…",
+    "Ouvrir le site de gestion": "Open the management site",
+    "Serveur injoignable : aucun lien créé. Vérifie la connexion, puis réessaie.": "Server unreachable: no link created. Check the connection, then try again.",
+    "Site de gestion": "Management site",
+    "Site ouvert dans ton navigateur (lien valable {0})": "Site opened in your browser (link valid for {0})"
   }
 }

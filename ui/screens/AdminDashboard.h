@@ -72,6 +72,8 @@ struct AdminCard {
     std::string link;     // French, what the click does (« Tout le journal »); "" : « Ouvrir »
     int span = 1;         // the columns it wants (1 or 2)
     std::function<void(AdminCardText&)> body;
+    /// 2.148: what a click, Entrée or A does instead of opening `section` (« Site de gestion »: opens the site).
+    std::function<void()> action;
 };
 
 class AdminDashboard {

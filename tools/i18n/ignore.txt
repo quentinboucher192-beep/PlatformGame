@@ -649,3 +649,7 @@ entity
 explorer
 native
 export d'une entité
+# 2.148 : le catalogue des assets en JSON (son type « font », AssetCatalogJson.cpp), l'icône « site » et le champ « url » de la réponse du lien du site de gestion (AdminScene, AdminSiteLink)
+font
+site
+url
