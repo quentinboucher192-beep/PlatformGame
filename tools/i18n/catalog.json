@@ -35,6 +35,7 @@
   {
    "fr": "%Y-%m-%d %H:%M",
    "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
     "engine/core/FileUtil.cpp"
    ]
   },
@@ -1215,6 +1216,7 @@
   {
    "fr": "<dev>",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
@@ -2731,6 +2733,7 @@
   {
    "fr": "ADMINISTRATION",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/OnlineMigration.cpp"
    ]
@@ -2788,6 +2791,18 @@
    "fr": "ADMINISTRATION et les invitations aux tests de raid ne figent plus l'écran : les raids sont préparés en arrière-plan.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Administration · définition du jeu",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Administration · révision {0}",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
    ]
   },
   {
@@ -3152,6 +3167,7 @@
   {
    "fr": "Affichage",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/GhostSetupScene.cpp"
    ]
@@ -3195,8 +3211,16 @@
    ]
   },
   {
+   "fr": "Afficher dans le dossier",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Afficher hitbox et portées",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorScene.cpp"
    ]
   },
@@ -3304,6 +3328,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Aide",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
    ]
   },
   {
@@ -4094,6 +4124,7 @@
   {
    "fr": "animation introuvable : {0}",
    "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
     "game/enemies/EnemyPackage.cpp"
    ]
   },
@@ -4286,6 +4317,8 @@
    "fr": "Annuler",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp",
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorParts.cpp",
     "editors/enemy_editor/EnemyEditorPublish.cpp",
     "editors/level_editor/LevelEditorCampaign.cpp",
@@ -4376,6 +4409,7 @@
    "fr": "Annuler les modifications",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp",
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorPublish.cpp",
     "ui/screens/AdminCreations.cpp"
    ]
@@ -5628,6 +5662,24 @@
    ]
   },
   {
+   "fr": "Arène : ennemi vaincu, il revient",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Arène : Nova pilotée (Échap rend la main)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Arène : un clic dedans pilote Nova, Échap rend la main",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Arène d'essai de l'Innommé",
    "where": [
     "data/raids/essais/innomme/branch.json"
@@ -5684,6 +5736,7 @@
   {
    "fr": "Arène de test",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorScene.cpp"
    ]
   },
@@ -5718,6 +5771,12 @@
    ]
   },
   {
+   "fr": "Arène masquée",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Arène nettoyée",
    "where": [
     "game/levels/EventSystem.cpp"
@@ -5733,6 +5792,18 @@
    "fr": "arène neutre",
    "where": [
     "ui/screens/BossAttackPreview.cpp"
+   ]
+  },
+  {
+   "fr": "Arène prête",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Arène prête · joueur invulnérable",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
    ]
   },
   {
@@ -6666,6 +6737,8 @@
   {
    "fr": "Attaques",
    "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "ui/screens/BossStatsScene.cpp",
     "ui/widgets/BossSheetWidgets.cpp"
@@ -8812,6 +8885,18 @@
    ]
   },
   {
+   "fr": "Aucune entité ouverte",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Aucune entité ouverte récemment",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "aucune entrée attendue",
    "where": [
     "game/online/Spectate.cpp",
@@ -8991,6 +9076,12 @@
    "fr": "aucune plaque à tenir : le levier suffit",
    "where": [
     "game/raid/Missions.cpp"
+   ]
+  },
+  {
+   "fr": "Aucune pour l'instant (Ctrl+N)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp"
    ]
   },
   {
@@ -11503,6 +11594,8 @@
   {
    "fr": "Boss",
    "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "game/content/AssetCatalog.cpp",
     "ui/online/RaidHud.cpp",
@@ -11741,6 +11834,18 @@
    "fr": "boss à vaincre",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
+   ]
+  },
+  {
+   "fr": "Boss › Parties (où frapper)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Boss › Phases et réglages",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
    ]
   },
   {
@@ -12749,6 +12854,7 @@
   {
    "fr": "Butin",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
@@ -15800,6 +15906,12 @@
    ]
   },
   {
+   "fr": "Cette entité a des modifications non enregistrées.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Cette entité a été supprimée : elle ne se publie plus.",
    "where": [
     "server/src/enemyRevisions.ts"
@@ -15815,6 +15927,12 @@
    "fr": "Cette entité n'a pas d'animation.",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
+   "fr": "Cette entité n'est pas dans ce jeu.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
    ]
   },
   {
@@ -18900,6 +19018,7 @@
   {
    "fr": "close",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "game/enemies/BossHazards.cpp",
     "game/gameplay/entities/ClockworkMachines.cpp",
     "game/gameplay/entities/InteractiveEntities.cpp",
@@ -20565,12 +20684,6 @@
    "fr": "Confirmer la publication ?",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp"
-   ]
-  },
-  {
-   "fr": "Confirmer la suppression",
-   "where": [
-    "editors/enemy_editor/EnemyEditorScene.cpp"
    ]
   },
   {
@@ -22326,6 +22439,7 @@
    "fr": "COSMIC STUDIO",
    "where": [
     "data/levels/glacior_03.json",
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/level_editor/LevelEditorLayout.cpp",
     "ui/screens/MainMenuScene.cpp"
    ]
@@ -24087,6 +24201,13 @@
    ]
   },
   {
+   "fr": "Créée en ligne · lecture seule",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Créée le {0}",
    "where": [
     "ui/screens/AdminCreations.cpp"
@@ -24117,6 +24238,13 @@
    ]
   },
   {
+   "fr": "Créées en ligne",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Ctrl D",
    "where": [
     "engine/input/InputTypes.cpp"
@@ -24129,15 +24257,93 @@
    ]
   },
   {
+   "fr": "Ctrl+D",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Ctrl+G : grouper · Ctrl+Maj+G : dégrouper · Alt+clic : un seul objet d'un groupe · {0} : carte (clic pour s'y rendre)",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
    ]
   },
   {
+   "fr": "Ctrl+Maj+P",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+Maj+S",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+N",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+N : nouvelle entité · Ctrl+O : ouvrir (le filtre de l'explorateur)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+O",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+S",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+S : enregistrer · Ctrl+Maj+S : tout enregistrer · Ctrl+D : dupliquer",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Ctrl+S : enregistrer · {0} : tester depuis le départ (Maj : depuis la vue) · menu de Tester : depuis la sélection",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+Tab : onglet suivant · Ctrl+W : fermer l'onglet",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+W",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+Y",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+Z",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+Z / Ctrl+Y : annuler / rétablir",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
    ]
   },
   {
@@ -27294,6 +27500,12 @@
    ]
   },
   {
+   "fr": "Disposition d'origine rétablie.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Disposition des raids par défaut rétablie.",
    "where": [
     "ui/screens/HudEditorScene.cpp"
@@ -28061,7 +28273,8 @@
   {
    "fr": "Dupliquer",
    "where": [
-    "editors/enemy_editor/EnemyEditorScene.cpp",
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/level_editor/LevelEditorLayout.cpp",
     "editors/level_editor/LevelEditorPanels.cpp",
     "ui/screens/AdminEnemies.cpp",
@@ -28090,6 +28303,8 @@
   {
    "fr": "Dupliquer pour modifier",
    "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorScene.cpp",
     "editors/level_editor/LevelEditorLayout.cpp",
     "editors/level_editor/LevelEditorTools.cpp"
@@ -32512,6 +32727,7 @@
   {
    "fr": "enemies",
    "where": [
+    "editors/enemy_editor/EnemyEditorScene.h",
     "game/content/AssetCatalog.cpp",
     "game/levels/DifficultyRating.cpp",
     "game/online/LevelFingerprint.cpp",
@@ -33073,7 +33289,8 @@
   {
    "fr": "Enregistrer",
    "where": [
-    "editors/enemy_editor/EnemyEditorScene.cpp",
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp",
     "ui/screens/AdminCalendar.cpp",
@@ -33133,8 +33350,15 @@
    ]
   },
   {
+   "fr": "Enregistrer les modifications ?",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Enregistrer les parties",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorParts.cpp"
    ]
   },
@@ -33160,7 +33384,7 @@
   {
    "fr": "Enregistrer*",
    "where": [
-    "editors/enemy_editor/EnemyEditorScene.cpp"
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
    ]
   },
   {
@@ -33172,6 +33396,7 @@
   {
    "fr": "Enregistré",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/level_editor/LevelEditorLayout.cpp"
    ]
   },
@@ -33188,6 +33413,12 @@
    ]
   },
   {
+   "fr": "Enregistré le {0}",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "enregistré à côté du rapport",
    "where": [
     "ui/screens/AdminReports.cpp"
@@ -33196,6 +33427,7 @@
   {
    "fr": "Enregistré à {0}",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/level_editor/LevelEditorPanels.cpp"
    ]
   },
@@ -33257,6 +33489,12 @@
    ]
   },
   {
+   "fr": "Entité",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "ENTITÉ  ·  {0} sélectionnés",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp"
@@ -33295,6 +33533,7 @@
   {
    "fr": "Entité exportée",
    "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
@@ -33649,6 +33888,7 @@
   {
    "fr": "Entrée",
    "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
     "engine/input/InputTypes.cpp",
     "ui/screens/DeviceLostUi.cpp"
    ]
@@ -34932,7 +35172,14 @@
    "where": [
     "data/achievements/achievements.json",
     "data/cosmetics/cosmetics.json",
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/level_editor/LevelEditorLayout.cpp"
+   ]
+  },
+  {
+   "fr": "Explorateur : Entrée ou double clic ouvre, clic du milieu dans un nouvel onglet, F2 renomme, Suppr supprime",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
    ]
   },
   {
@@ -34963,13 +35210,22 @@
   {
    "fr": "export",
    "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "game/achievements/AchievementSuggestions.cpp",
     "ui/screens/AdminEnemies.cpp"
    ]
   },
   {
+   "fr": "Export en cours…",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Export impossible : {0}",
    "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
@@ -35021,6 +35277,13 @@
    "fr": "Exporter une planète (.cplanet).",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Exporter…",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
    ]
   },
   {
@@ -35116,6 +35379,12 @@
    "fr": "Exécutable",
    "where": [
     "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "F10 ou Alt : les menus · Ctrl+Maj+P : la palette de commandes",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
    ]
   },
   {
@@ -35574,6 +35843,8 @@
   {
    "fr": "Fermer",
    "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorPublish.cpp",
     "editors/level_editor/LevelEditorCampaign.cpp",
     "editors/level_editor/LevelEditorChat.cpp",
@@ -35613,6 +35884,12 @@
    "fr": "fermer",
    "where": [
     "ui/screens/GiftsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Fermer l'onglet",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
    ]
   },
   {
@@ -35820,6 +36097,12 @@
    ]
   },
   {
+   "fr": "Fiche de l'entité",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Fiche de l'événement",
    "where": [
     "ui/screens/RaidRecapScene.cpp"
@@ -36019,6 +36302,7 @@
   {
    "fr": "Fichier",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/level_editor/LevelEditorLayout.cpp",
     "ui/screens/AdminReports.cpp"
    ]
@@ -41042,6 +41326,7 @@
   {
    "fr": "Guide des pouvoirs",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
     "ui/screens/CoopGameScene.cpp",
     "ui/screens/PauseScene.cpp"
@@ -41133,6 +41418,7 @@
   {
    "fr": "Général",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
@@ -42149,6 +42435,12 @@
    ]
   },
   {
+   "fr": "Huit entités sont déjà ouvertes : fermez un onglet pour en ouvrir une autre.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Huit par huit, tous les clans frappèrent le cœur d'Asterion, au même instant.",
    "where": [
     "data/raids/asterion_victoire.json"
@@ -42208,6 +42500,7 @@
   {
    "fr": "IA",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "ui/online/RaidChatUi.cpp",
     "ui/screens/AdminTasMap.cpp"
@@ -42485,6 +42778,7 @@
   {
    "fr": "Identifiant",
    "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp"
@@ -43688,6 +43982,12 @@
    "fr": "Impossible d'initialiser le jeu. Consultez cosmic.log dans le dossier utilisateur.",
    "where": [
     "main.cpp"
+   ]
+  },
+  {
+   "fr": "Impossible d'ouvrir le dossier : {0}",
+   "where": [
+    "editors/enemy_editor/EnemyEditorScene.cpp"
    ]
   },
   {
@@ -45270,6 +45570,7 @@
   {
    "fr": "Jouer dans l'arène",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorScene.cpp"
    ]
   },
@@ -45451,6 +45752,7 @@
   {
    "fr": "Joueur invulnérable",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorScene.cpp"
    ]
   },
@@ -52139,6 +52441,12 @@
    ]
   },
   {
+   "fr": "Le dossier de ses fichiers n'a pas pu être écrit :",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Le dossier est vide pour l'instant :\n{0}",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -53723,6 +54031,12 @@
    "fr": "Le paquet .cenemy, et un dossier de ses trois fichiers (enemy.json, animation.json, sprite.png) qui s'importe tel quel, sont écrits dans le dossier des exports :",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Le paquet de l'entité (à importer dans un autre jeu) :",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp"
    ]
   },
   {
@@ -55559,6 +55873,12 @@
    ]
   },
   {
+   "fr": "Lecture de l'animation",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Lecture de l'aperçu…",
    "where": [
     "ui/screens/OnlineMigration.cpp"
@@ -55792,6 +56112,12 @@
    "where": [
     "game/ghost/GhostStore.cpp",
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Lecture seule",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
    ]
   },
   {
@@ -56646,7 +56972,7 @@
   {
    "fr": "Les ennemis officiels ne peuvent pas être supprimés",
    "where": [
-    "editors/enemy_editor/EnemyEditorScene.cpp"
+    "editors/enemy_editor/EnemyEditorFiles.cpp"
    ]
   },
   {
@@ -57361,6 +57687,12 @@
    "fr": "Les profondeurs",
    "where": [
     "data/music/tracks.json"
+   ]
+  },
+  {
+   "fr": "Les propriétés de l'entité ouverte s'affichent ici.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
    ]
   },
   {
@@ -60978,6 +61310,13 @@
    ]
   },
   {
+   "fr": "Mes entités",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Mes fantômes",
    "where": [
     "ui/screens/GhostOptionsScene.cpp"
@@ -61859,6 +62198,7 @@
   {
    "fr": "Modifications annulées",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorPublish.cpp"
    ]
   },
@@ -61877,6 +62217,7 @@
   {
    "fr": "Modifications non enregistrées",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/level_editor/LevelEditorPanels.cpp",
     "ui/studio/Studio.cpp"
    ]
@@ -61908,6 +62249,7 @@
   {
    "fr": "Modifications non publiées",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorPublish.cpp"
    ]
   },
@@ -62004,6 +62346,12 @@
    "fr": "modifié {0}",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Modifiée le",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp"
    ]
   },
   {
@@ -63823,7 +64171,16 @@
   {
    "fr": "Native · lecture seule",
    "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
+   "fr": "Natives",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
    ]
   },
   {
@@ -63897,6 +64254,13 @@
    "fr": "Ne le donnez à personne : avec le mot de passe de {0}, il donne toutes ses données. Une fois la migration faite, ce compte est fermé.",
    "where": [
     "ui/screens/OnlineMigration.cpp"
+   ]
+  },
+  {
+   "fr": "Ne pas enregistrer",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
    ]
   },
   {
@@ -65649,12 +66013,6 @@
    ]
   },
   {
-   "fr": "Nouveau",
-   "where": [
-    "editors/enemy_editor/EnemyEditorScene.cpp"
-   ]
-  },
-  {
    "fr": "Nouveau : l'écran Statistiques (menu principal), calculé à partir de vos vraies parties et gardé sur cet ordinateur. Vue d'ensemble sur 7, 30 ou 90 jours (temps de jeu, taux d'esquive, précision, morts par heure, comparés à la période précédente), étoiles de succès et morts par heure jour après jour.",
    "where": [
     "data/news/changelog.json"
@@ -65701,6 +66059,7 @@
   {
    "fr": "Nouveau dossier",
    "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
     "editors/shared/EditorExplorer.cpp"
    ]
   },
@@ -66029,8 +66388,16 @@
   {
    "fr": "Nouvelle entité",
    "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/AdminEnemiesParts.h"
+   ]
+  },
+  {
+   "fr": "Nouvelle entité ici",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp"
    ]
   },
   {
@@ -68137,6 +68504,12 @@
    ]
   },
   {
+   "fr": "Ouverte dans un onglet",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "ouverte · l'Innommé attend",
    "where": [
     "ui/screens/DomeArt.cpp"
@@ -68146,6 +68519,12 @@
    "fr": "ouverte · l'Innommé repoussé",
    "where": [
     "ui/screens/DomeArt.cpp"
+   ]
+  },
+  {
+   "fr": "Ouverte · modifications non enregistrées",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp"
    ]
   },
   {
@@ -68200,6 +68579,7 @@
   {
    "fr": "Ouverture du dossier…",
    "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
     "ui/screens/AdminAssets.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/AdminReports.cpp",
@@ -68249,6 +68629,18 @@
    ]
   },
   {
+   "fr": "Ouvrez une entité dans l'explorateur (double clic, Entrée ou A), ou créez-en une.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ouvrir",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "ouvrir",
    "where": [
     "ui/screens/GiftsScene.cpp"
@@ -68276,6 +68668,12 @@
    "fr": "Ouvrir dans le lecteur de replays",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
+   "fr": "Ouvrir dans un nouvel onglet",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp"
    ]
   },
   {
@@ -68382,6 +68780,12 @@
    "fr": "Ouvrir une session de rattrapage ? Les joueurs absents découvrent le raid avec ses propres instances et gagnent des versions argentées ; le résultat officiel de l'événement ne change jamais. Tous les clans sont prévenus ; le Journal garde la trace.",
    "where": [
     "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "Ouvrir…",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
    ]
   },
   {
@@ -68636,6 +69040,12 @@
    "fr": "Palette : {0}",
    "where": [
     "ui/studio/StudioCanvas.cpp"
+   ]
+  },
+  {
+   "fr": "Palette de commandes…",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
    ]
   },
   {
@@ -69658,6 +70068,12 @@
    ]
   },
   {
+   "fr": "Parties non enregistrées",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Parties non enregistrées (Boss › Parties)",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp"
@@ -69690,6 +70106,7 @@
   {
    "fr": "parts",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "game/online/RaidRecap.cpp",
     "game/raid/RaidTestRelay.cpp",
     "main.cpp",
@@ -72201,6 +72618,7 @@
   {
    "fr": "Phases",
    "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
     "game/enemies/BossAttackSheet.cpp",
     "ui/screens/BossStatsScene.cpp",
     "ui/screens/BossTrainingScene.cpp",
@@ -72856,6 +73274,7 @@
   {
    "fr": "planche introuvable : {0}",
    "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
     "game/enemies/EnemyPackage.cpp"
    ]
   },
@@ -74552,6 +74971,7 @@
   {
    "fr": "Points de vie",
    "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
@@ -75619,6 +76039,7 @@
    "fr": "Pouvoirs",
    "where": [
     "data/achievements/achievements.json",
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "game/content/AssetCatalog.cpp",
     "game/raid/RaidBots.cpp",
@@ -76496,6 +76917,7 @@
   {
    "fr": "Propriétés",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/level_editor/LevelEditorPanels.cpp"
    ]
   },
@@ -77301,8 +77723,8 @@
   {
    "fr": "Publier…",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorPublish.cpp",
-    "editors/enemy_editor/EnemyEditorScene.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
     "editors/level_editor/LevelEditorLayout.cpp"
    ]
@@ -77991,7 +78413,7 @@
   {
    "fr": "Quitter",
    "where": [
-    "editors/enemy_editor/EnemyEditorScene.cpp",
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
     "ui/screens/BossStoryScene.cpp",
     "ui/screens/MainMenuScene.cpp",
@@ -78010,6 +78432,7 @@
   {
    "fr": "Quitter l'éditeur ?",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp"
    ]
   },
@@ -78108,13 +78531,13 @@
   {
    "fr": "Quitter sans enregistrer",
    "where": [
-    "editors/enemy_editor/EnemyEditorScene.cpp"
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
    ]
   },
   {
    "fr": "Quitter sans publier",
    "where": [
-    "editors/enemy_editor/EnemyEditorScene.cpp"
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
    ]
   },
   {
@@ -78338,9 +78761,21 @@
    ]
   },
   {
+   "fr": "Raccourcis clavier…",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Raccourcis de l'éditeur",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Raccourcis de l'éditeur d'entités",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
    ]
   },
   {
@@ -81458,6 +81893,12 @@
    ]
   },
   {
+   "fr": "Rejouer l'animation",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Rejouer la séquence du registre du deuxième étage (Ouest)",
    "where": [
     "data/raids/horloger/archives/branch.json"
@@ -82220,6 +82661,7 @@
   {
    "fr": "Renommer",
    "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
     "editors/shared/EditorExplorer.cpp",
     "engine/input/InputTypes.cpp",
     "ui/screens/AdminClans.cpp",
@@ -82263,6 +82705,12 @@
    "fr": "Renommée : le nouveau nom part au serveur avec « Envoyer au serveur ».",
    "where": [
     "ui/studio/Studio.cpp"
+   ]
+  },
+  {
+   "fr": "Renommée : {0}",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp"
    ]
   },
   {
@@ -82313,6 +82761,7 @@
   {
    "fr": "replay",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "game/ghost/GhostStore.cpp",
     "game/tas/TasFile.cpp",
     "ui/screens/AdminTas.cpp",
@@ -83243,6 +83692,12 @@
    ]
   },
   {
+   "fr": "Retirer des récents",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Retirer du profil",
    "where": [
     "ui/screens/CollectionScene.cpp"
@@ -83354,8 +83809,8 @@
    "fr": "Retour",
    "where": [
     "data/raids/horloger_sheets.json",
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorPublish.cpp",
-    "editors/enemy_editor/EnemyEditorScene.cpp",
     "engine/input/InputTypes.cpp",
     "game/levels/ObjectTypes.cpp",
     "ui/screens/AchievementsScene.cpp",
@@ -84073,6 +84528,12 @@
    "fr": "rien à modifier",
    "where": [
     "server/src/clans.ts"
+   ]
+  },
+  {
+   "fr": "Rien à publier",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
    ]
   },
   {
@@ -85020,6 +85481,7 @@
   {
    "fr": "Récents",
    "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
     "ui/online/CommentsPanel.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/PlayerProfileScene.cpp"
@@ -85532,6 +85994,18 @@
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp",
     "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Réinitialiser l'arène",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Réinitialiser la disposition",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
    ]
   },
   {
@@ -86097,6 +86571,7 @@
   {
    "fr": "Résistances",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "ui/screens/BossStatsScene.cpp"
    ]
   },
@@ -86204,6 +86679,7 @@
   {
    "fr": "Rétablir",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/level_editor/LevelEditorLayout.cpp",
     "ui/studio/StudioCanvas.cpp"
    ]
@@ -89258,6 +89734,12 @@
    ]
   },
   {
+   "fr": "Ses modifications non enregistrées sont perdues.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Ses ondes de choc courent au sol : sautez par-dessus (les plateformes protègent).",
    "where": [
     "game/raid/TitanusRoutine.cpp"
@@ -89413,6 +89895,12 @@
    "fr": "Ses tirs vous suivent un moment.",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Ses trois fichiers :",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp"
    ]
   },
   {
@@ -90930,6 +91418,12 @@
    "fr": "Son explosion allume les autres",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Son fichier est supprimé. Les niveaux qui la placent ne la font plus apparaître.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp"
    ]
   },
   {
@@ -92940,6 +93434,7 @@
   {
    "fr": "Suppr",
    "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
     "editors/shared/EditorExplorer.cpp"
    ]
   },
@@ -92976,7 +93471,7 @@
   {
    "fr": "Supprimer",
    "where": [
-    "editors/enemy_editor/EnemyEditorScene.cpp",
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
     "editors/level_editor/LevelEditorPanels.cpp",
     "ui/online/CommentsPanel.cpp",
@@ -93013,6 +93508,12 @@
    "fr": "Supprimer et retirer en ligne",
    "where": [
     "ui/screens/ContentManagerScene.cpp"
+   ]
+  },
+  {
+   "fr": "Supprimer l'entité ?",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp"
    ]
   },
   {
@@ -93120,13 +93621,15 @@
   {
    "fr": "Supprimer…",
    "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "ui/screens/AdminEnemies.cpp"
    ]
   },
   {
    "fr": "Supprimé : {0}",
    "where": [
-    "editors/enemy_editor/EnemyEditorScene.cpp"
+    "editors/enemy_editor/EnemyEditorFiles.cpp"
    ]
   },
   {
@@ -93851,6 +94354,12 @@
    "fr": "Sélectionnez un objet dans la vue, ou choisissez un élément dans la bibliothèque puis cliquez (ou tracez un rectangle) pour le placer.\n\n{0} : liste des raccourcis.",
    "where": [
     "editors/level_editor/LevelEditorPanels.cpp"
+   ]
+  },
+  {
+   "fr": "Sélectionnez une entité dans l'explorateur.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp"
    ]
   },
   {
@@ -96208,6 +96717,7 @@
   {
    "fr": "test",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorScene.cpp"
    ]
   },
@@ -96500,6 +97010,7 @@
   {
    "fr": "Tester",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/level_editor/LevelEditorLayout.cpp"
    ]
   },
@@ -96512,6 +97023,7 @@
   {
    "fr": "Tester : {0}",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorScene.cpp"
    ]
   },
@@ -97497,6 +98009,12 @@
    ]
   },
   {
+   "fr": "Touche Menu, Maj+F10 ou Y de la manette : le menu de la ligne choisie",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Touche retirée de «",
    "where": [
     "ui/screens/SettingsScene.cpp"
@@ -97999,6 +98517,12 @@
    "fr": "Tout en or",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Tout enregistrer",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
    ]
   },
   {
@@ -101402,6 +101926,12 @@
    ]
   },
   {
+   "fr": "Une autre entité ouverte porte cet identifiant : fermez son onglet ou changez d'identifiant",
+   "where": [
+    "editors/enemy_editor/EnemyEditorScene.cpp"
+   ]
+  },
+  {
    "fr": "Une autre révision vient d'être publiée : rouvrez le niveau.",
    "where": [
     "server/src/campaignRevisions.ts"
@@ -101676,6 +102206,12 @@
    "fr": "Une des quatre plaques d'armure du torse : tant qu'il en reste une, rien ne blesse Heartbreaker. Elles repoussent si elles ne tombent pas ensemble.",
    "where": [
     "data/enemies/heartbreaker_plaque.json"
+   ]
+  },
+  {
+   "fr": "Une entité a des modifications non enregistrées.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
    ]
   },
   {
@@ -102537,12 +103073,6 @@
    "fr": "Uniquement le pays que vous choisissez, si vous le choisissez. Sur le globe, vous apparaissez au centre de ce pays : jamais de position GPS, jamais d'adresse. Vous pouvez la masquer à tout moment.",
    "where": [
     "ui/screens/OnlineAccountScene.cpp"
-   ]
-  },
-  {
-   "fr": "up",
-   "where": [
-    "editors/shared/EditorExplorer.cpp"
    ]
   },
   {
@@ -104837,6 +105367,12 @@
    ]
   },
   {
+   "fr": "Vider la liste",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Vie de l'instance selon le groupe",
    "where": [
     "ui/widgets/GigabossStatsView.cpp"
@@ -106032,6 +106568,13 @@
    "fr": "Votre dernier tableau est en attente de validation ({0} rapport(s) reçu(s)) : il compte dès que la majorité de votre instance l'a confirmé.",
    "where": [
     "ui/screens/RaidResultsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Votre entité",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
    ]
   },
   {
@@ -110678,6 +111221,12 @@
    ]
   },
   {
+   "fr": "{0} entités ont des modifications non enregistrées.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "{0} envoi(s) en attente",
    "where": [
     "ui/screens/OnlineRankingScene.cpp"
@@ -112431,6 +112980,7 @@
   {
    "fr": "{0} PV",
    "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
     "ui/online/ContribTable.cpp",
     "ui/widgets/GigabossStatsView.cpp"
    ]
@@ -113432,6 +113982,7 @@
   {
    "fr": "{0} · Boss",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "ui/screens/AdminEnemies.cpp"
    ]
   },
@@ -113610,12 +114161,6 @@
    ]
   },
   {
-   "fr": "{0} · natif",
-   "where": [
-    "editors/enemy_editor/EnemyEditorScene.cpp"
-   ]
-  },
-  {
    "fr": "{0} · niveau {1} sur {2}",
    "where": [
     "ui/screens/MainMenuScene.cpp"
@@ -113661,12 +114206,6 @@
    "fr": "{0} · Pause › Startpos et mesures",
    "where": [
     "ui/screens/GameScene.cpp"
-   ]
-  },
-  {
-   "fr": "{0} · personnalisé",
-   "where": [
-    "editors/enemy_editor/EnemyEditorScene.cpp"
    ]
   },
   {
@@ -116223,6 +116762,7 @@
   {
    "fr": "Échap",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "engine/input/InputTypes.cpp"
    ]
   },
@@ -116266,6 +116806,7 @@
   {
    "fr": "Échec de l'enregistrement",
    "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp",
     "editors/enemy_editor/EnemyEditorScene.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
@@ -117306,12 +117847,6 @@
    ]
   },
   {
-   "fr": "ÉDITEUR D'ENNEMIS",
-   "where": [
-    "editors/enemy_editor/EnemyEditorScene.cpp"
-   ]
-  },
-  {
    "fr": "Éditeur d'ennemis",
    "where": [
     "ui/screens/ContentManagerScene.cpp"
@@ -117360,12 +117895,6 @@
    ]
   },
   {
-   "fr": "ÉDITEUR D'ENNEMIS · ADMINISTRATION",
-   "where": [
-    "editors/enemy_editor/EnemyEditorScene.cpp"
-   ]
-  },
-  {
    "fr": "Éditeur d'entités : les entités natives ont le même bandeau « lecture seule » que les niveaux de la campagne, avec « Dupliquer pour modifier ».",
    "where": [
     "data/news/changelog.json"
@@ -117392,7 +117921,7 @@
   {
    "fr": "Éditeur de niveaux",
    "where": [
-    "editors/enemy_editor/EnemyEditorScene.cpp",
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "engine/input/InputTypes.cpp"
    ]
   },
@@ -117439,6 +117968,12 @@
    ]
   },
   {
+   "fr": "Édition",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Édition en direct",
    "where": [
     "editors/level_editor/LevelEditorLive.cpp",
@@ -117472,6 +118007,7 @@
   {
    "fr": "édition|Annuler",
    "where": [
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/level_editor/LevelEditorLayout.cpp"
    ]
   },

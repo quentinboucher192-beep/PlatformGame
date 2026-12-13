@@ -148,6 +148,9 @@ public:
         std::function<bool(const Item& item, const std::string& name)> rename;
         /// The small picture of an item, asked only for the rows in sight (nullptr: its glyph).
         std::function<TexturePtr(const Item& item)> thumbnail;
+        /// The same for a picture that is a part of its texture (an animation's first frame on its sheet): `src` set to
+        /// that part. Asked first when given; nullptr: `thumbnail`, then the glyph.
+        std::function<TexturePtr(const Item& item, Rect& src)> thumbnailPart;
         /// A short message for the player (a name refused…), French.
         std::function<void(const std::string& message)> notify;
     };

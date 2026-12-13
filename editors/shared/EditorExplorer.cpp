@@ -928,12 +928,16 @@ void View::draw(UIContext& ui, EditorShell& shell, const Rect& r, const std::vec
             } else {
                 // Thumbnail (or glyph), name and detail on two lines, a dot when open in a tab.
                 const Rect thumb{x, rr.y + ui.s(6), ui.s(58), rr.h - ui.s(12)};
-                TexturePtr tex = visible && cb.thumbnail ? cb.thumbnail(*item) : nullptr;
+                Rect part{};
+                TexturePtr tex = visible && cb.thumbnailPart ? cb.thumbnailPart(*item, part) : nullptr;
+                const bool sub = tex && part.w > 0.0f && part.h > 0.0f;
+                if (!tex && visible && cb.thumbnail) tex = cb.thumbnail(*item);
                 if (tex && tex->width() > 0 && tex->height() > 0) {
                     ui.r().fillRoundedRect(thumb, ui.s(4), Color{6, 10, 22, 255});
-                    const float k = std::min(thumb.w / static_cast<float>(tex->width()), thumb.h / static_cast<float>(tex->height()));
-                    const float w = static_cast<float>(tex->width()) * k, h = static_cast<float>(tex->height()) * k;
-                    ui.r().drawTexture(*tex, nullptr, {thumb.center().x - w * 0.5f, thumb.center().y - h * 0.5f, w, h});
+                    const float tw = sub ? part.w : static_cast<float>(tex->width()), th = sub ? part.h : static_cast<float>(tex->height());
+                    const float k = std::min(thumb.w / tw, thumb.h / th);
+                    const float w = tw * k, h = th * k;
+                    ui.r().drawTexture(*tex, sub ? &part : nullptr, {thumb.center().x - w * 0.5f, thumb.center().y - h * 0.5f, w, h});
                     ui.r().drawRoundedRect(thumb, ui.s(4), ui.theme().border, std::max(1.0f, ui.s(1)));
                 } else {
                     itemGlyph(ui, thumb, item->accent.a ? item->accent : ui.theme().accent);

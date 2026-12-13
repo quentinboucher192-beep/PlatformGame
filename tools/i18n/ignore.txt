@@ -644,3 +644,8 @@ pyralis
 confins
 non mesuré
 textures {0} Mo (+ textes {1}, cibles {2}, terrain {3}), pixels décodés {4} Mo, sons {5} Mo
+# L'éditeur d'ennemis dans la coque des éditeurs : identifiants de menus, de panneaux et de sections (jamais montrés), le nom d'un travail pour le journal
+entity
+explorer
+native
+export d'une entité

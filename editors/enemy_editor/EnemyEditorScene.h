@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <future>
 #include <map>
 #include <memory>
@@ -7,9 +8,12 @@
 #include <vector>
 
 #include "editors/enemy_editor/EnemyEditAccess.h"
+#include "editors/shared/EditorExplorer.h"
 #include "editors/shared/EditorHistory.h"
+#include "editors/shared/EditorShell.h"
 #include "engine/animation/Animation.h"
 #include "engine/core/Scene.h"
+#include "engine/core/UrlOpener.h"
 #include "engine/rendering/Text.h"
 #include "game/enemies/EnemyDefinition.h"
 #include "game/enemies/EnemyPackage.h"
@@ -31,6 +35,11 @@ class UIContext;
 /// read-only there (2.45, EnemyEditAccess): « Dupliquer pour modifier » makes the player's copy.
 /// In ADMINISTRATION › Ennemis (`admin`), one native's definition is edited and published online
 /// with the campaign levels that use it (EnemyEditorPublish.cpp).
+///
+/// The editors' shell (editors/shared/EditorShell.h, docs/EDITORS.md « Éditeur d'ennemis »): a menu bar
+/// (EnemyEditorMenus.cpp), the entities open in tabs, each keeping its whole state, and an explorer of the
+/// entities (« Mes entités » in the player's folders, « Natives » by family, « Récents ») with the card of the
+/// one selected (EnemyEditorFiles.cpp), resizable panels and a status bar. The administration keeps one entity.
 class EnemyEditorScene : public Scene {
 public:
     explicit EnemyEditorScene(GameServices& g, std::string startId = {}, int startTab = 0, bool admin = false, int adminBase = 0)
@@ -81,6 +90,51 @@ public:
     };
     static DevLayout devLayout(UIContext& ui, const Rect& r, int file, size_t problems, bool retouch);
 
+    /// The panels and the editor's own texts as drawn last (tests: nothing overlaps, everything inside the window).
+    struct ShellLayout {
+        Rect bar, menus, tabs, left, explorer, info, center, banner, preview, previewStage, previewControls, arenaBar, arena, props, status;
+        std::vector<Rect> barButtons;    // the top bar's buttons (and its quick tools)
+        std::vector<Rect> arenaButtons;  // the arena's bar
+        std::vector<Rect> infoLines;     // the card's picture and its lines
+        struct Text {
+            std::string text;
+            Rect r;
+            float px = 0.0f;
+            FontFace face = FontFace::Body;
+            bool verbatim = false;  // the player's own words
+        };
+        std::vector<Text> texts;  // drawn by the editor itself (the card, the empty view, the bars' labels)
+    };
+    const ShellLayout& shellLayout() const { return shellLayout_; }
+    /// The arena's bar: its four controls in one row when they fit `w` (pixels), else two; `height` the room they take.
+    static std::vector<Rect> arenaBarLayout(UIContext& ui, float x, float y, float w, float& height);
+
+    // ---- the entities open in tabs (EnemyEditorFiles.cpp); tests drive them through these
+    /// Opens the entity `id`: its tab when it is open; else in the tab shown when it holds no change (and `newTab` is
+    /// false), else in a new tab (8 at most). `reveal`: shown in the explorer (opened from elsewhere than it).
+    bool openEntity(const std::string& id, bool newTab, bool reveal = true);
+    int docCount() const { return static_cast<int>(docs_.size()); }
+    int activeDoc() const { return activeDoc_; }
+    std::string docId(int k) const;
+    bool docDirty(int k) const;
+    void switchDoc(int k);
+    /// Closes tab `k`, asking first (« Enregistrer », « Ne pas enregistrer », « Annuler ») when it has changes.
+    void closeDoc(int k);
+    /// The answers of that question.
+    void saveAndClose(const std::string& id);
+    void discardAndClose(const std::string& id);
+    bool anyDirty() const;
+    /// The fps of the clip shown, changed as the « Images / s » slider does (tests: an animation edit in a tab).
+    void setPreviewFps(float fps);
+    float previewFps() const;
+    EditorShell& editorShell() { return shell_; }
+    const std::vector<explorer::Item>& explorerItems() const { return items_; }
+    /// The explorer's « Renommer » (the name shown, written at once; an open tab takes it without its other changes
+    /// being saved), « Supprimer… » (asked first) and what its « Supprimer » does.
+    bool renameEntity(const std::string& id, const std::string& name);
+    void askDelete(const std::string& id);
+    void deleteEntityNow(const std::string& id);
+
 private:
     struct Dev;
     std::shared_ptr<Dev> dev_;  // created when the tab is first shown
@@ -90,9 +144,10 @@ private:
     /// named after its SHA-256, the animation pointing at it). False when it cannot be written.
     bool devWriteSheet();
     void select(const std::string& id);
-    void newEnemy(bool duplicate);
+    /// « Nouvelle entité » (`folder`: one of the player's folders of « Mes entités », "" its root), or « Dupliquer »
+    /// the entity shown: written at once, opened.
+    void newEnemy(bool duplicate, const std::string& folder = {});
     void saveEnemy();
-    void deleteEnemy();
     void resetArena();
     void changed();
     void loadAnimation();
@@ -107,7 +162,78 @@ private:
     EnemyEditAccess access() const;
     /// « Dupliquer pour modifier »: the player's own copy of the selected entity, selected.
     void duplicateToEdit();
+    /// The player's copy of `id` (its working definition when it is open), written and opened.
+    void duplicateEntity(const std::string& id);
     void quit();
+    /// Leaves the editor (`go`), asking first when an entity has changes not saved.
+    void leave(std::function<void()> go);
+
+    // ---- the shell (EnemyEditorMenus.cpp)
+    std::vector<shell::Menu> buildMenus();
+    std::vector<shell::PaletteEntry> paletteEntries();
+    void drawTopBar(const Rect& r, const std::vector<shell::Menu>& menus, bool back);
+    void drawDocTabs(const Rect& r);
+    void drawStatus(const Rect& r);
+    void drawEmpty(const Rect& center, const Rect& props);
+    void drawToast(const Rect& over);
+    /// Ctrl+S: Boss › Parties' rules, « Publier… » or « Enregistrer » (the one that applies).
+    void saveMain();
+    void undo();
+    void redo();
+    void showShortcuts();
+    void setTab(int tab, bool parts = false);
+    void testAttack();
+    bool hasDoc() const { return !selectedId_.empty(); }
+    bool multiDoc() const { return !admin_; }
+
+    // ---- documents and explorer (EnemyEditorFiles.cpp)
+    /// An entity open in a tab, while another one is shown (the one shown lives in the editor's own members).
+    struct Doc {
+        std::string id;
+        EnemyDefinition work;
+        bool dirty = false;
+        EditorHistory history;
+        AnimationSetPtr anim;
+        bool animDirty = false;
+        bool animInCache = false;  // its timings were changed in the shared animation cache: put back there when shown
+        std::string animPath;
+        fs::path animMount;
+        int previewClip = 0;
+        bool previewPlaying = true;
+        float previewSpeed = 1.0f;
+        int tab = 0;
+        bool bossParts = false;
+        int selectedAttack = 0, selectedPhase = 0;
+        std::shared_ptr<Dev> dev;
+        std::string lastSaved;
+    };
+    static constexpr size_t kMaxDocs = 8;
+    void stashDoc();
+    void restoreDoc(int k);
+    void closeDocNow(int k);
+    /// No entity open any more (the last tab closed).
+    void clearDoc();
+    int docOf(const std::string& id) const;
+    std::string docName(int k) const;
+    const EnemyDefinition* docDefinition(const std::string& id) const;
+    void saveAll();
+    void rebuildItems();
+    std::vector<explorer::Section> sections() const;
+    void drawLeftColumn(const Rect& r);
+    void drawExplorer(const Rect& r);
+    void drawInfo(const Rect& r);
+    void explorerMenu(const explorer::Row& row, const explorer::Item* item, std::vector<shell::MenuItem>& menu);
+    void exportEntity(const std::string& id);
+    void updateExport();
+    fs::path folderOf(const std::string& id) const;
+    void showInFolder(const fs::path& folder);
+    void focusExplorer();
+    /// The first frame of its animation (its idle clip, else its first row) on its sheet: `src` set to it.
+    TexturePtr firstFrame(const EnemyDefinition& d, Rect& src);
+    /// The animation `animPath_` as the shared cache has it (its mount pushed around the call).
+    AnimationSetPtr cachedAnimation();
+    /// When the file of the entity shown was last written ("" : unknown).
+    std::string savedAt(const std::string& id) const;
 
     // ADMINISTRATION › Ennemis (EnemyEditorPublish.cpp): the native's definition published
     // online with the campaign levels that use it, each with its choice about the records.
@@ -130,9 +256,8 @@ private:
     void drawPublish();
     void drawAdminPanel(const Rect& r);
 
-    void drawList(const Rect& r);
     void drawPreview(const Rect& r);
-    void drawArena(const Rect& r, float alpha);
+    void drawArena(const Rect& bar, const Rect& r, float alpha);
     void drawProperties(const Rect& r);
     void tabGeneral(float x, float& y, float w);
     void tabBehaviour(float x, float& y, float w);
@@ -158,7 +283,6 @@ private:
     GameServices& g_;
     EnemyDefinition work_;
     std::string selectedId_;
-    std::string revealed_;  // the entity whose folder of the list was opened when it was selected (ui/widgets/FolderList.h)
     bool dirty_ = false;
     EditorHistory history_;
     AnimationSetPtr anim_;
@@ -188,7 +312,6 @@ private:
     std::string message_;
     bool messageError_ = false;
     float messageTimer_ = 0.0f;
-    bool confirmDelete_ = false;
     float respawnTimer_ = 0.0f;
     // ADMINISTRATION › Ennemis
     bool admin_ = false;
@@ -206,6 +329,22 @@ private:
     std::string partsChosen_;     // the part whose rules are shown
     float contentH_ = 0.0f;       // the height of the tab drawn last (its scroll)
     PartsLayout partsLayout_;
+    // The shell (docs/EDITORS.md « Éditeur d'ennemis »)
+    EditorShell shell_;
+    shell::DocTabs docTabs_;
+    shell::LayoutStore layout_{"enemies"};
+    explorer::View explorer_{"enemies"};
+    std::vector<explorer::Item> items_;
+    std::vector<Doc> docs_;   // the tabs (the one shown: its state in the members above)
+    int activeDoc_ = 0;
+    std::string lastSaved_;   // when the entity shown was last written (FileUtil::nowString form)
+    std::string infoId_;      // the entity the card shows (the explorer's selection; "": the one shown)
+    std::string revealId_;    // shown in the explorer at its next frame
+    std::string stampId_, stamp_;  // the card's « Modifiée le » and the entity it was read for
+    float stampTime_ = 0.0f;
+    UrlOpener opener_;
+    std::future<EnemyExport> exporting_;
+    ShellLayout shellLayout_;
     std::shared_ptr<int> life_ = std::make_shared<int>(0);
 };
 
