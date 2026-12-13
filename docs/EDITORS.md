@@ -276,9 +276,68 @@ Le format des fichiers d'une entité (`enemy.json`, `animation.json`, sa planche
 `.cenemy` des entités créées par un admin : [ENEMY_FORMAT.md](ENEMY_FORMAT.md). Une entité créée en ligne
 est en lecture seule ici, comme une native (*Dupliquer pour modifier*).
 
-* **Liste** des ennemis (officiels, utilisateur, importés), rangée en dossiers par famille puis *Boss*
-  (comme la bibliothèque de l'éditeur de niveaux : *Bibliothèque : dossiers* ci-dessus), avec Nouveau, Dupliquer,
-  Supprimer (créations utilisateur uniquement, avec confirmation).
+### La fenêtre
+
+L'éditeur d'ennemis partage la coque de l'éditeur de niveaux (`editors/shared/EditorShell.h`) : même barre
+de menus, mêmes onglets, même explorateur, même barre d'état, mêmes poignées entre les panneaux.
+
+* **Barre de menus** (souris, F10 ou Alt puis flèches, manette) — chaque commande appelle la vraie fonction de
+  l'éditeur et affiche son vrai raccourci :
+  * *Fichier* : Nouvelle entité (Ctrl+N), Ouvrir… (Ctrl+O : le filtre de l'explorateur), Enregistrer (Ctrl+S),
+    Tout enregistrer (Ctrl+Maj+S), Dupliquer / Dupliquer pour modifier (Ctrl+D), Exporter… (le paquet `.cenemy`
+    et le dossier de ses trois fichiers, dans le dossier des exports, écrits en arrière-plan), Afficher dans le
+    dossier, Supprimer…, Fermer l'onglet (Ctrl+W), Éditeur de niveaux, Quitter (Échap) ;
+  * *Édition* : Annuler (Ctrl+Z), Rétablir (Ctrl+Y) — l'historique de l'entité affichée ;
+  * *Affichage* : Explorateur, Fiche de l'entité, Propriétés, Arène de test, Afficher hitbox et portées,
+    Palette de commandes… (Ctrl+Maj+P), Réinitialiser la disposition ;
+  * *Entité* : les onglets des propriétés (Général … Boss, *Boss › Parties* pour un boss qui en a, *&lt;dev&gt;*) ;
+  * *Tester* : Jouer dans l'arène, Réinitialiser l'arène, Joueur invulnérable, *Tester : <attaque>* pour chaque
+    attaque, lecture et relecture de l'animation ;
+  * *Aide* : Raccourcis clavier…, Guide des pouvoirs, Palette de commandes….
+
+  À droite de la barre : Annuler / Rétablir, *Enregistrer* (« Enregistrer* » quand l'entité a des modifications)
+  et *Quitter*.
+* **Onglets** : jusqu'à huit entités ouvertes à la fois, chacune avec tout son état (ses modifications, son
+  historique, le rythme de ses images, l'onglet de propriétés affiché, l'attaque et la phase choisies, son
+  onglet *&lt;dev&gt;*). Seul l'onglet affiché garde ses rythmes d'images dans le cache des animations (l'arène les
+  joue) : en changeant d'onglet, ils sont mis de côté puis rendus, si bien que deux entités qui partagent une
+  planche (une native et votre copie) ne se mélangent jamais. Ctrl+Tab / Ctrl+Maj+Tab passent d'un onglet à
+  l'autre, Ctrl+W, la croix ou le clic du milieu ferment. Une entité ouverte depuis l'explorateur remplace
+  l'onglet affiché s'il n'a aucune modification, sinon elle s'ouvre à côté. Fermer un onglet modifié demande
+  *Enregistrer*, *Ne pas enregistrer* ou *Annuler* ; quitter l'éditeur avec des modifications propose *Tout
+  enregistrer*, *Ne pas enregistrer* ou *Annuler*.
+* **Explorateur** (à gauche, largeur réglable) : un filtre (accents et majuscules ignorés, aussi par
+  identifiant), puis
+  * *Mes entités* — vos entités, rangées dans **vos dossiers** (virtuels : `editor/explorer.json`, aucun fichier
+    ne bouge sur le disque) : *Nouveau dossier*, renommer (F2), supprimer (un dossier non vide demande d'abord,
+    ses entités remontent au dossier parent), glisser-déposer à la souris ou *Déplacer vers…* au clavier et à
+    la manette ;
+  * *Créées en ligne* (s'il y en a) et *Natives* — en lecture seule, rangées par famille puis *Boss* ;
+  * *Récents* — les dernières entités ouvertes.
+
+  Chaque ligne montre la première image de l'animation de l'entité (son clip *idle*, sinon la première ligne de
+  sa planche ; chargée seulement pour les lignes visibles), son nom et une seconde ligne (famille, *Boss*, PV) ;
+  un point marque les entités ouvertes dans un onglet. Double clic, Entrée ou A ouvre ; le clic du milieu ouvre
+  dans un nouvel onglet ; clic droit, touche Menu, Maj+F10 ou Y ouvre le **menu contextuel** : Ouvrir, Ouvrir
+  dans un nouvel onglet, Renommer (le nom affiché, écrit aussitôt), Dupliquer (*Dupliquer pour modifier* pour
+  une native ou une entité créée en ligne : la copie se range dans le dossier de l'original), Exporter…,
+  Déplacer vers…, Retirer des récents, Afficher dans le dossier, Supprimer… (vos entités seulement, avec
+  confirmation : son fichier est supprimé, les niveaux qui la placent ne la font plus apparaître), Nouvelle
+  entité ici, Nouveau dossier. Suppr supprime aussi l'entité choisie (avec la même confirmation).
+* **Fiche de l'entité** (sous l'explorateur, poignée pour sa hauteur) : l'entité choisie dans l'explorateur, en
+  plus grand, avec son nom, son identifiant, sa famille, ses points de vie, son nombre d'attaques (et de phases
+  pour un boss), ce qu'on peut en faire et si elle est ouverte ou modifiée — les valeurs de l'onglet ouvert,
+  modifications comprises.
+* **Barre d'état** : nom, identifiant, famille, *Votre entité* / *Native · lecture seule* / *Créée en ligne ·
+  lecture seule* ; à droite, l'état de l'arène et « Modifications non enregistrées » ou « Enregistré à HH:MM ».
+* Les tailles des panneaux (explorateur, fiche, propriétés, aperçu au-dessus de l'arène) et ceux qui sont
+  affichés sont gardés (`editor/layout.json`) ; *Affichage › Réinitialiser la disposition* revient à
+  l'origine. Sans entité ouverte (tous les onglets fermés), le centre propose *Nouvelle entité* et *Ouvrir…*.
+* **ADMINISTRATION › Ennemis** ouvre l'éditeur sur une seule entité, sans onglets ni explorateur : le panneau
+  de publication à gauche, *Publier…* (Ctrl+S) dans la barre et dans *Fichier*, *Retour* (Échap).
+
+### L'entité
+
 * **Aperçu animé** : choix de l'animation, lecture / pause, rejouer ; option
   « Afficher hitbox et portées » (détection, attaque, abandon de poursuite).
 * **Propriétés** en onglets :
@@ -345,10 +404,12 @@ est en lecture seule ici, comme une native (*Dupliquer pour modifier*).
     nouvelle révision). Une native, et une entité créée en ligne hors administration, restent en
     lecture seule ; leur planche et leurs clips ne changent pas ici (une entité créée en ligne :
     un import avec *Remplacer* les remplace).
-* **Arène de test** : l'ennemi évolue avec sa vraie IA ; *Jouer dans l'arène* donne le
-  contrôle du joueur (Échap pour le rendre), *Réinitialiser*, *Tester : <attaque>* force
-  l'attaque sélectionnée.
-* Enregistrer : Ctrl+S ; Annuler / Rétablir : Ctrl+Z / Ctrl+Y.
+* **Arène de test** : l'ennemi évolue avec sa vraie IA ; *Jouer dans l'arène* (ou un clic dans
+  l'arène) donne le contrôle du joueur (Échap pour le rendre), *Réinitialiser*, *Tester : <attaque>* force
+  l'attaque sélectionnée. Ses boutons tiennent sur une ligne, ou deux quand le milieu est étroit ; une poignée
+  règle la hauteur de l'aperçu au-dessus d'elle. Masquée (*Affichage › Arène de test*), elle ne tourne plus.
+* Enregistrer : Ctrl+S ; Tout enregistrer : Ctrl+Maj+S ; Annuler / Rétablir : Ctrl+Z / Ctrl+Y ;
+  *Aide › Raccourcis clavier…* les rappelle tous.
 
 Les ennemis créés apparaissent immédiatement dans la bibliothèque de l'éditeur de niveaux.
 
