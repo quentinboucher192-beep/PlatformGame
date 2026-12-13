@@ -33,7 +33,6 @@
 #include "packaging/ZipArchive.h"
 #include "tests/TestFramework.h"
 #include "ui/screens/AdminEnemies.h"
-#include "ui/screens/ContentSyncScene.h"
 #include "ui/widgets/CodeView.h"
 #include "ui/widgets/UIContext.h"
 
@@ -630,9 +629,16 @@ TEST_CASE("Entities made online: downloaded and checked, a refused file reported
     std::string finished = "-";
     sync.begin(jobsFor(store, todo), refs, store.manifestAssets(), [&](const std::string& e) { finished = e; });
     CHECK(sync.filesTotal() == 6);
-    // A level being played: nothing starts.
+    // 2.150: the modal is due, nothing starts before it is open (open()), nor while a level is played.
+    CHECK(sync.state() == EnemySync::State::Waiting && sync.wantsScreen());
+    sync.update(0.1f, true, content, store);
+    CHECK(sync.state() == EnemySync::State::Waiting && fetched == 0);
+    sync.open();
     sync.update(0.1f, false, content, store);
-    CHECK(sync.state() == EnemySync::State::Waiting && fetched == 0 && !sync.wantsScreen());
+    CHECK(sync.state() == EnemySync::State::Waiting && fetched == 0);
+    CHECK(sync.entities().size() == 2);
+    if (sync.entities().size() != 2) return;
+    CHECK(sync.entities()[0].created && sync.entities()[0].name == "Réseau net_mob_a" && !sync.entities()[0].before);
     for (int i = 0; i < 600 && sync.state() != EnemySync::State::Finished; ++i) {
         sync.update(0.016f, true, content, store);
         std::this_thread::sleep_for(std::chrono::milliseconds(5));
@@ -643,7 +649,12 @@ TEST_CASE("Entities made online: downloaded and checked, a refused file reported
     CHECK(!content.isCreatedEnemy("net_mob_b"));  // hp 0: refused
     CHECK(sync.errors().size() == 1 && sync.errors()[0].find("net_mob_b") != std::string::npos && sync.errors()[0].find("hp") != std::string::npos);
     CHECK(finished.find("net_mob_b") != std::string::npos);
-    CHECK(sync.wantsScreen() && sync.offlineAllowed());  // the failure is shown until read
+    // A refused file is not a failure: nothing to retry, the end is shown until read (« Continuer »).
+    CHECK(sync.wantsScreen() && !sync.offlineAllowed());
+    CHECK(sync.entityStep(sync.entities()[0]) == EnemySync::Step::Installed);
+    CHECK(sync.entityStep(sync.entities()[1]) == EnemySync::Step::Refused);
+    CHECK(sync.entityError(sync.entities()[1]).find("hp") != std::string::npos);
+    CHECK_NEAR(sync.fraction(), 1.0f, 1e-6f);
     sync.acknowledge();
     CHECK(!sync.wantsScreen());
     // Usable at once: its animation and sheet are assets of the game now.
@@ -653,7 +664,7 @@ TEST_CASE("Entities made online: downloaded and checked, a refused file reported
     CHECK(store.missingAssets().size() == 2);  // net_mob_b's files were never kept
 }
 
-TEST_CASE("Entities made online: a stalled download offers « Jouer hors ligne », a failed one too") {
+TEST_CASE("Entities made online: a stalled download offers « Réessayer » and « Jouer avec l'ancienne version », a failed one too") {
     ContentDatabase content;
     content.reload();
     const fs::path root = Paths::userDir() / "sync_stall";
@@ -663,7 +674,7 @@ TEST_CASE("Entities made online: a stalled download offers « Jouer hors ligne �
     auto todo = store.applyManifest(net.manifest, "https://test", content, "2.103.0");
     const EnemyRefs refs = EnemyRefs::ofGame(content);
     {
-        // The server never answers: 30 s without progress, then « Jouer hors ligne ».
+        // The server never answers: 30 s without progress, then « Jouer avec l'ancienne version ».
         EnemySync sync;
         sync.assetsDir = store.assetsDir();
         std::vector<std::function<void(const HttpResponse&)>> waiting;
@@ -672,6 +683,7 @@ TEST_CASE("Entities made online: a stalled download offers « Jouer hors ligne �
         };
         bool finished = false;
         sync.begin(jobsFor(store, todo), refs, store.manifestAssets(), [&](const std::string&) { finished = true; });
+        sync.open();
         sync.update(0.0f, true, content, store);
         CHECK(sync.state() == EnemySync::State::Running && sync.wantsScreen() && waiting.size() == 1);
         for (int i = 0; i < 29; ++i) sync.update(1.0f, true, content, store);
@@ -687,21 +699,34 @@ TEST_CASE("Entities made online: a stalled download offers « Jouer hors ligne �
         CHECK(!content.isCreatedEnemy("net_mob_a"));
     }
     {
-        // Every download fails: each reported, the screen offers « Jouer hors ligne ».
+        // Every download fails: each reported, the modal offers « Réessayer » (asked again) or the old version.
         EnemySync sync;
         sync.assetsDir = store.assetsDir();
+        int asked = 0;
         sync.fetch = [&](const std::string&, size_t, std::shared_ptr<std::atomic<size_t>>, std::function<void(const HttpResponse&)> done) {
+            ++asked;
             HttpResponse h;
             h.status = 500;
             done(h);
         };
         sync.begin(jobsFor(store, todo), refs, store.manifestAssets(), {});
-        for (int i = 0; i < 10 && sync.state() != EnemySync::State::Finished; ++i) sync.update(0.016f, true, content, store);
-        CHECK(sync.state() == EnemySync::State::Finished);
+        sync.open();
+        for (int i = 0; i < 10 && sync.state() != EnemySync::State::Failed; ++i) sync.update(0.016f, true, content, store);
+        CHECK(sync.state() == EnemySync::State::Failed);
         CHECK(sync.errors().size() == 2 && sync.wantsScreen() && sync.offlineAllowed());
         CHECK(sync.errors()[0].find("téléchargement impossible (500)") != std::string::npos);
+        CHECK(sync.entityStep(sync.entities()[0]) == EnemySync::Step::Failed);
+        // « Réessayer »: the failed revisions asked again (they fail again here).
+        const int before = asked;
+        sync.retry();
+        CHECK(sync.state() == EnemySync::State::Running);
+        for (int i = 0; i < 10 && sync.state() != EnemySync::State::Failed; ++i) sync.update(0.016f, true, content, store);
+        CHECK(sync.state() == EnemySync::State::Failed);
+        CHECK(asked > before);
+        CHECK(sync.errors().size() == 2);
         sync.playOffline();
         CHECK(!sync.wantsScreen());
+        CHECK(sync.state() == EnemySync::State::Finished);
     }
 }
 
@@ -865,37 +890,12 @@ TEST_CASE("Enemy package: the panel and the windows at 1280×720 and 1920×1080 
                     CHECK(allApart(parts));
                     CHECK(L.warnings.h >= ui.s(22) * 7);
                 }
-                // « Nouveaux contenus »: downloading, then failed with its button.
-                for (int stage = 0; stage < 2; ++stage) {
-                    contentsync::Texts t;
-                    t.status = stage == 0 ? "Téléchargement des ennemis… 3 / 7" : "Téléchargement terminé : 6 fichiers refusés";
-                    t.current = "Gardien des Cristaux Chantants de la Forêt Profonde d'Aethra";
-                    t.info = "Le serveur ne répond plus depuis 31 s. Vous pouvez attendre, ou jouer hors ligne avec les contenus déjà installés : le reste sera "
-                             "téléchargé à la prochaine connexion.";
-                    if (stage == 1)
-                        for (const auto& p : problems) t.errors.push_back("Gardien des Cristaux : " + p);
-                    t.button = "Jouer hors ligne";
-                    t.fraction = 0.43f;
-                    const contentsync::Layout S = contentsync::layout(ui, t);
-                    CHECK(inside(screen, S.panel));
-                    for (const Rect& r : {S.title, S.status, S.bar, S.current, S.info, S.errors, S.button}) CHECK(inside(S.panel, r));
-                    CHECK(allApart({S.title, S.status, S.bar, S.current, S.info, S.errors, S.button}));
-                    CHECK(ui.text().measure(t.title, FontFace::Bold, ui.s(S.titleSize)).x <= S.title.w + 0.5f);
-                    CHECK(ui.text().measure(S.statusShown, FontFace::Body, ui.s(S.statusSize)).x <= S.status.w + 0.5f);
-                    {
-                        i18n::Verbatim v;
-                        CHECK(ui.text().measure(S.currentShown, FontFace::Body, ui.s(S.currentSize)).x <= S.current.w + 0.5f);
-                    }
-                    CHECK(ui.text().measureWrapped(t.info, FontFace::Body, ui.s(S.infoSize), S.info.w).y <= S.info.h + 0.5f);
-                    for (const auto& l : S.errorLines) CHECK(ui.text().measure(l, FontFace::Body, ui.s(S.errorSize)).x <= S.errors.w + 0.5f);
-                    CHECK(ui.text().measure(t.button, FontFace::Bold, ui.s(S.buttonSize)).x <= S.button.w - ui.s(20));
-                }
                 ui.end();
             }
         }
         i18n::setLanguage(Language::French);
         // The tab drawn for real (offline: nothing is sent): a native's code, then a package dropped on the
-        // window, read, checked and previewed; the blocking screen's drawing.
+        // window, read, checked and previewed.
         app.setWindowSize(1280, 720);
         app.renderer().refreshOutputSize();
         UIContext& ui = g.ui;
@@ -958,13 +958,6 @@ TEST_CASE("Enemy package: the panel and the windows at 1280×720 and 1920×1080 
             for (int i = 0; i < 2; ++i) frame();
             CHECK(tab.importStep() == 1 && ui.navigable("enemiesimport/ok"));
         }
-        contentsync::Texts t;
-        t.status = "Téléchargement des ennemis… 1 / 3";
-        t.button = "Jouer hors ligne";
-        app.runFrames(1);
-        ui.begin(app, 1.0f / 60.0f);
-        CHECK(!contentsync::draw(ui, t));
-        ui.end();
     }
     app.shutdown();
 }

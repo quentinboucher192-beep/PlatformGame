@@ -17,13 +17,14 @@ Une entité, ce sont **trois fichiers** :
 Dans ADMINISTRATION › **Ennemis** : *Créer nouveau*, *Dupliquer*, *Importer…*, *Exporter*, *Supprimer…*, et le code brut
 de l'entité sélectionnée (*Copier*, *Modifier le code* → *Appliquer*). Toute entité créée, dupliquée ou
 importée est vérifiée par le jeu, **publiée en ligne d'abord** (le serveur la vérifie de nouveau avec les
-mêmes règles), puis **téléchargée par chaque jeu** à sa connexion (écran « Nouveaux contenus »). Les entités
+mêmes règles), puis **téléchargée par chaque jeu** à sa connexion, au moment sûr suivant (fenêtre « Nouvelles entités »,
+[online/ENEMY_REVISIONS.md](online/ENEMY_REVISIONS.md) § 6). Les entités
 natives (livrées avec le jeu) restent en lecture seule : leurs révisions se publient depuis leur éditeur
 ([online/ENEMY_REVISIONS.md](online/ENEMY_REVISIONS.md)).
 
 Code : `game/enemies/EnemyDefinition.*` (le parseur), `game/enemies/EnemyPackage.*` (les règles, le paquet),
 `game/online/EnemyRevisions.*` et `game/online/EnemySync.*` (téléchargement), `ui/screens/AdminEnemies*`
-(l'onglet), `ui/screens/ContentSyncScene.*` (l'écran bloquant), `server/src/enemyFormat.ts` et
+(l'onglet), `ui/screens/AssetUpdateScene.*` (la fenêtre bloquante, commune avec les textures), `server/src/enemyFormat.ts` et
 `server/src/enemyFormat.json` (les mêmes règles côté serveur), `server/src/enemyRevisions.ts` (routes) ; les mécaniques
 facultatives (§ 2.3) : `game/enemies/EnemyEgg.cpp`, `game/enemies/EnemyMechanics*.cpp`.
 
@@ -1132,16 +1133,19 @@ déjà créée en ligne (`animations/online/…`).
   (`enemy_creations`, `enemy_assets`, `enemy_revisions` ; migration `0260_enemy_creations.sql`) et au
   Journal (« Ennemis » : `admin_enemy_created`, `admin_enemy_published`).
 * **Manifeste public** `GET /enemies/revisions` : chaque entité (natives révisées et entités créées, avec
-  `created: true` et leur nom), chaque révision (SHA-256, taille, chemin, animation) et la liste `assets` des
-  animations et planches (`GET /enemies/assets/{animation|sprite}/<nom>`, avec `x-content-sha256`).
+  `created: true` et leur nom), chaque révision (SHA-256, taille, chemin, animation ; 2.150 : `levels`, le
+  choix des records des niveaux de la campagne republiés) et la liste `assets` des animations et planches
+  (`GET /enemies/assets/{animation|sprite}/<nom>`, avec `x-content-sha256`).
 * **Téléchargement** : à son lancement, à son retour en ligne et toutes les 30 minutes, le jeu compare le
-  manifeste avec ce qu'il a (identifiants et SHA-256). S'il lui manque quelque chose, l'écran bloquant
-  **« Nouveaux contenus »** (« Téléchargement des ennemis… 3 / 7 », une barre) s'affiche — jamais pendant un
-  niveau : il attend que le joueur en sorte. Les fichiers arrivent par le fil réseau, chaque révision est
-  vérifiée sur un fil de travail (SHA-256, puis toutes les règles du § 5), donnée au jeu entre deux images.
-  Un fichier refusé est signalé et sauté, le reste s'installe ; après un échec ou 30 s sans progrès,
-  **« Jouer hors ligne »** ferme l'écran (le jeu garde ce qu'il a ; le reste est retéléchargé à la connexion
-  suivante). Hors ligne, tout ce qui a été téléchargé reste jouable
+  manifeste avec ce qu'il a (identifiants et SHA-256). S'il lui manque quelque chose, la fenêtre bloquante
+  **« Nouvelles entités »** (2.150, la même que celle des textures : chaque entité, ce qui change, une barre ;
+  [online/ENEMY_REVISIONS.md](online/ENEMY_REVISIONS.md) § 6) s'ouvre au moment sûr suivant — jamais pendant
+  un niveau, ni sur ses résultats : elle attend un menu, et rien n'est téléchargé avant. Les fichiers
+  arrivent par le fil réseau, chaque révision est vérifiée sur un fil de travail (SHA-256, puis toutes les
+  règles du § 5), donnée au jeu entre deux images. Un fichier refusé est signalé et sauté, le reste
+  s'installe ; après un échec ou 30 s sans progrès, **« Réessayer »** ou **« Jouer avec l'ancienne
+  version »** (le jeu garde ce qu'il a ; le reste est retéléchargé à la lecture suivante du manifeste). Hors
+  ligne, tout ce qui a été téléchargé reste jouable
   (`<dossier utilisateur>/online/enemies`, `<dossier utilisateur>/online/enemy_assets`, vérifiés par leur
   SHA-256 au démarrage).
 * **Niveaux et records** : une entité créée en ligne s'utilise dans l'éditeur de niveaux et dans les niveaux

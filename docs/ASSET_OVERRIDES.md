@@ -132,12 +132,21 @@ fenêtre est remise si `ui/app_icon.png` change.
 ## 6. Le « moment sûr » et la fenêtre « Nouvelles textures »
 
 La fenêtre (`ui/screens/AssetUpdateScene`) ne s'ouvre qu'à un **moment sûr** (`assetovr::safeMoment`,
-appelé par `main.cpp`) : chaque écran de la pile est l'un de ceux-ci (`Scene::safeMomentName`) —
-menu principal, carte des planètes, niveaux d'une planète, paramètres, succès, collection,
-notifications, ADMINISTRATION (sauf la page TAS) — aucun changement d'écran en cours, aucune partie à
-plusieurs gardée pour y revenir, aucun texte en cours de saisie. Donc **jamais** pendant un niveau (même
-en pause), un raid, une partie en coopération, un salon, un replay ou un fantôme regardé, un film, une
-histoire, le TAS ou un éditeur.
+via `GameServices::atSafeMoment` et `openAssetUpdateIfDue`, appelés par `main.cpp`) : chaque écran de la
+pile est l'un de ceux-ci (`Scene::safeMomentName`) — menu principal, carte des planètes, niveaux d'une
+planète, paramètres, succès, collection, notifications, ADMINISTRATION (sauf la page TAS) — aucun
+changement d'écran en cours, aucune partie à plusieurs gardée pour y revenir, aucun texte en cours de
+saisie. Donc **jamais** pendant un niveau (même en pause), un raid, une partie en coopération, un salon,
+un replay ou un fantôme regardé, un film, une histoire, le TAS ou un éditeur. L'écran des résultats d'un
+niveau n'en est pas un non plus : le monde du niveau continue de tourner sous lui ; la fenêtre attend le
+menu suivant.
+
+2.150 : c'est **la même fenêtre** que celle des entités changées en ligne (« Nouvelles entités
+natives », [online/ENEMY_REVISIONS.md](online/ENEMY_REVISIONS.md) § 6). Quand les deux arrivent
+ensemble : titre « Nouvelles entités et textures », deux onglets (« Entités », « Textures », chacun
+avec son nombre ; Q / E, LB / RB ou un clic), chacun sa carte et sa liste ; **une** barre (les octets
+des deux) et **un** pied de fenêtre ; « Continuer » quand tout est installé, « Réessayer » et « Jouer
+avec l'ancienne version » si l'un des deux a échoué.
 
 La fenêtre est **bloquante** (rien dessous ne réagit ; les notifications attendent) :
 
@@ -160,8 +169,9 @@ La fenêtre est **bloquante** (rien dessous ne réagit ; les notifications atten
   et le téléchargement) : « Réessayer » relit d'abord la liste, la fenêtre revient avec la nouvelle.
 
 Clavier (flèches, Entrée, Échap), manette (croix, A, B) et souris ; tout est mesuré (titre ajusté,
-textes coupés ou repliés dans leur place) ; vérifié à 1280 × 720 et 1920 × 1080 en français et en
-anglais par `tests/test_asset_overrides.cpp`.
+textes coupés ou repliés dans leur place) ; vérifié à 960 × 540 (la plus petite fenêtre), 1280 × 720
+et 1920 × 1080 en français et en anglais par `tests/test_asset_overrides.cpp` (et, pour les entités,
+`tests/test_enemy_update_modal.cpp`).
 
 ## 7. Journal d'ADMINISTRATION
 
@@ -184,7 +194,8 @@ vraies données (`asset: {path, revision, previous_revision, sha256, width, heig
 * `game/online/AssetOverrideSync.{h,cpp}` : le service (démarrage, détection, téléchargements, copie,
   application) ;
 * `engine/resources/ResourceManager` : `setDisplayOverrides`, `resolveDisplay`, `reloadsPending` ;
-* `ui/screens/AssetUpdateScene.{h,cpp}` : la fenêtre ;
+* `ui/screens/AssetUpdateScene.{h,cpp}` : la fenêtre (textures et, depuis 2.150, entités) et
+  `openAssetUpdateIfDue` ;
 * `tests/test_asset_overrides.cpp` : tout ce qui précède, contre un faux serveur.
 
 [← Retour à l'accueil (README)](../README.md)

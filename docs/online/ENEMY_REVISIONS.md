@@ -16,7 +16,9 @@ Code : `server/src/enemyRevisions.ts` (routes), `server/migrations/0088_enemy_re
 `server/src/enemyCatalog.json` (copie des entités natives, `node scripts/enemies-catalog.mjs`),
 `game/online/EnemyRevisions.*` (révisions gardées par le jeu), `game/online/EnemyPublication.*`
 (préparation des niveaux), `editors/enemy_editor/EnemyEditAccess.*` (lecture seule),
-`editors/enemy_editor/EnemyEditorPublish.cpp` (publication), `ui/screens/AdminEnemies.*` (onglet).
+`editors/enemy_editor/EnemyEditorPublish.cpp` (publication), `ui/screens/AdminEnemies.*` (onglet),
+`game/online/EnemySync.*` (téléchargement), `game/online/EnemyChanges.*` et `ui/screens/AssetUpdateScene.*`
+(la fenêtre « Nouvelles entités natives », § 6).
 
 ## 1. Une révision d'entité = une révision de chaque niveau qui l'utilise
 
@@ -86,7 +88,7 @@ reportés).
 | GET | `/admin/enemies` | `{ enemies: [{ enemy_id, name, current: { revision, published_by, published_at } \| null, revisions }] }` |
 | GET | `/admin/enemies/{id}/revisions` | `{ enemy_id, current_revision, next_revision, current_revisions, levels: [{ level_id, name, planet_id, version, next_version, content_hash, bests }], revisions: [{ revision, is_current, sha256, size, published_by, published_at, levels }] }` |
 | POST | `/admin/enemies/{id}/revisions` | `{ definition, base_revision, game_version, levels: [{ level_id, base_version, records, level_file, manifest, rating? }] }` → `201 { enemy_id, revision, sha256, size, path, levels: [{ level_id, version, content_hash, records, carried_bests, file }] }` |
-| GET | `/enemies/revisions` (public) | `{ format: "cosmic.enemy_revisions", enemies: [{ enemy_id, current, revisions: [{ revision, sha256, size, min_game_version, path }] }] }` |
+| GET | `/enemies/revisions` (public) | `{ format: "cosmic.enemy_revisions", enemies: [{ enemy_id, current, revisions: [{ revision, sha256, size, min_game_version, path, levels: [{ level_id, records: "reset"\|"keep" }] }] }] }` (`levels`, 2.150 : le choix des records de chaque niveau republié, § 6 ; un jeu d'avant l'ignore) |
 | GET | `/enemies/{id}/revisions/{revision}/file` (public) | la définition, en-têtes `x-content-sha256`, `x-enemy-revision` ; `404 REVISION_NOT_FOUND` |
 | POST | `/admin/enemies` | `{ definition, animation?, sprite? (base64), base_revision, origin, game_version }` → `201 { enemy_id, revision, sha256, size, path, animation, assets }` : une entité créée en ligne (ci-dessous) |
 | GET | `/admin/enemies/{id}/usage` | où une entité créée en ligne est utilisée : `{ campaign: [{ level_id, name, version, next_version, content_hash, objects, bests }], community: [{ level_id, title, author, version, next_version, level_hash, objects, extreme }], used_by: [{ enemy_id, name }] }` ; une native : `409 NATIVE_ENTITY` |
@@ -103,7 +105,7 @@ ADMINISTRATION › Ennemis crée aussi des entités **qui ne sont pas dans le je
 les contient, définition collée) ; *Exporter* écrit le paquet et un dossier de ses trois fichiers. Chacune est vérifiée par le
 jeu puis par le serveur avec les mêmes règles ([../ENEMY_FORMAT.md](../ENEMY_FORMAT.md)), publiée en ligne
 (`POST /admin/enemies`, tables `enemy_creations` et `enemy_assets`, migration `0260_enemy_creations.sql`)
-avec son animation et sa planche, puis téléchargée par chaque jeu (écran « Nouveaux contenus »). Elle a des
+avec son animation et sa planche, puis téléchargée par chaque jeu (fenêtre « Nouvelles entités », § 6). Elle a des
 révisions comme une native (sa révision 1 est sa création ; *Remplacer*, *Modifier le code* et *Publier…*
 depuis son éditeur ajoutent les suivantes) ; les niveaux non liés jouent sa révision actuelle, une révision
 de la campagne liée (`metadata.enemyRevisions`) garde la sienne. Son identifiant n'est jamais celui d'une
@@ -114,6 +116,53 @@ native (`409 NATIVE_ENTITY`) ni pris deux fois (`409 ENEMY_EXISTS`). Le manifest
 migration `0252_enemy_deletions.sql`) : ses révisions et ses fichiers restent, le manifeste ne la liste plus et
 donne la liste `deleted`, et chaque niveau (campagne modifiée en ligne, communauté) qui la place reçoit une
 nouvelle version sans ses objets dans le même lot, ses anciennes versions intactes. Journal : `admin_enemy_deleted`.
+
+## 6. La fenêtre « Nouvelles entités natives » (2.150)
+
+Ce que le jeu télécharge des entités (natives modifiées, entités créées en ligne) passe par **la même
+fenêtre** que les textures remplacées ([../ASSET_OVERRIDES.md](../ASSET_OVERRIDES.md) § 6,
+`ui/screens/AssetUpdateScene`) ; l'ancien écran « Nouveaux contenus » (`ContentSyncScene`) n'existe plus.
+
+**Quand.** Au même **moment sûr** que les textures (`GameServices::atSafeMoment`, `openAssetUpdateIfDue`) :
+un menu de la liste (menu principal, carte des planètes, niveaux d'une planète, paramètres, succès,
+collection, notifications, ADMINISTRATION hors TAS), rien en cours. Jamais pendant un niveau, un raid,
+une partie en coopération, un replay, un film, le TAS ou un éditeur ; pas non plus sur les résultats d'un
+niveau (le monde du niveau tourne encore dessous) : la fenêtre attend le menu suivant. Rien n'est
+téléchargé avant qu'elle soit ouverte (`EnemySync::open`), et une révision n'est donnée au contenu
+qu'à un moment sûr (aucun niveau joué). Le jeu reste jouable sans compte et sans Internet.
+
+**Ce qu'elle montre.** Titre « Nouvelles entités natives » (« Nouvelles entités » avec une entité créée en
+ligne ; « Nouvelles entités et textures » avec des textures : deux onglets), « L'équipe a modifié N
+entités du jeu… ». À droite, la liste : nom, catégorie (« Ennemis · Sylvanox », « Boss · Glacior » : la
+planète des niveaux de la campagne républiés avec elle), état (« En attente », un pourcentage,
+« Vérification… », une coche une fois installée, « Refusé », « Échec »). À gauche, l'entité choisie :
+
+* **CE QUI CHANGE** (`enemychanges::compare`) : points de vie, vitesse (px/s), puis les dégâts et la
+  recharge (secondes) de chaque attaque, appariées par leur identifiant, **avant** (la définition jouée
+  jusque-là : la plus récente révision gardée, sinon celle du jeu) → **après** (la révision installée).
+  Les valeurs changées sont mises en avant, les autres plus pâles ; si tout ne tient pas, les valeurs
+  inchangées sont laissées de côté d'abord (comptées : « 17 valeurs inchangées non affichées »). Les
+  nombres sont lus dans les définitions, jamais calculés ni devinés. Une entité créée en ligne nouvelle
+  pour ce jeu n'a pas d'« avant » : la fenêtre le dit (« rien à comparer »). D'autres réglages changés
+  (comportement, apparence…) sont signalés sans détail ;
+* **Records des niveaux où il apparaît** : « remis à zéro », « gardés » ou « remis à zéro dans 2 niveaux
+  sur 5 » (le choix de l'administrateur à la publication, donné par le manifeste : `levels`). Remis à
+  zéro, les anciens classements restent archivés par le serveur ; gardés, le record et les classements
+  restent valables. Un serveur d'avant 2.150 ne donne pas ce choix : la ligne n'est pas affichée.
+
+Sous la carte, ce qui reste exact, vérifié dans le code : les **défis déjà tirés** gardent la version de
+leurs niveaux, donc l'ancienne définition (§ 2) ; un **replay** ou un **fantôme** d'une autre version
+d'un niveau n'est jamais rejoué avec la nouvelle (refusé seul, sa trajectoire enregistrée dans une
+comparaison, marqué « autre version »). Une entité créée en ligne peut changer un niveau de la communauté
+qui n'est lié à aucune révision : la phrase sur les défis n'est alors pas écrite.
+
+**La suite.** Une barre (les octets reçus de toutes les révisions, puis la vérification sur un fil de
+travail : SHA-256, et pour une entité créée en ligne toutes les règles d'un import) et un pied de
+fenêtre. « Continuer » quand tout est installé (une révision refusée garde l'ancienne version). Un
+téléchargement raté (réseau, serveur) ou 30 s sans progrès : « Réessayer » (les révisions ratées sont
+redemandées) ou « Jouer avec l'ancienne version » (ce qui est installé reste ; la prochaine lecture du
+manifeste réessaie). Clavier, manette et souris ; mise en page mesurée, vérifiée de 960 × 540 à
+1920 × 1080 en français et en anglais (`tests/test_enemy_update_modal.cpp`).
 
 ---
 
