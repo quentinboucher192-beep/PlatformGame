@@ -700,7 +700,7 @@ function renderResume() {
     tick();
 }
 
-const LOCK_POLL_MS = 30_000;
+const LOCK_POLL_MS = 10_000;
 let lockTimer = 0;
 const locksOf = (r) => new Map((r.locks ?? []).map((l) => [l.path, l]));
 
@@ -732,6 +732,9 @@ async function pollLocks() {
         // The next one tries again.
     }
 }
+
+// Back on the tab: the ✎ at once, not at the next tick.
+document.addEventListener("visibilitychange", () => pollLocks());
 
 function hideAtelier() {
     closeAtelier()?.then(pollLocks);

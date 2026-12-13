@@ -19,6 +19,19 @@ export class ApiError extends Error {
     }
 }
 
+let writes = 0;
+/** A change on its way to the server: app.js does not reload the page then (a new version of the site). */
+export const writing = () => writes > 0;
+async function counted(url, init) {
+    if (init.method === "GET") return fetch(url, init);
+    writes++;
+    try {
+        return await fetch(url, init);
+    } finally {
+        writes--;
+    }
+}
+
 /** Calls `method path` (relative to /api/v1/site) with an optional JSON body; the envelope's data. */
 export async function api(method, path, body) {
     const headers = { accept: "application/json" };
@@ -26,7 +39,7 @@ export async function api(method, path, body) {
     if (body !== undefined) headers["content-type"] = "application/json";
     let res;
     try {
-        res = await fetch(BASE + path, {
+        res = await counted(BASE + path, {
             method,
             headers,
             body: body === undefined ? undefined : JSON.stringify(body),
@@ -96,7 +109,7 @@ export async function download(url, name) {
 async function sendPng(url, file) {
     let res;
     try {
-        res = await fetch(url, {
+        res = await counted(url, {
             method: "POST",
             headers: { accept: "application/json", "content-type": "image/png", "x-cosmic-site": "1" },
             body: file,

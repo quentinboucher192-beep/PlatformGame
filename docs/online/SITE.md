@@ -424,7 +424,7 @@ Claude redessine des textures en dessin vectoriel, case par case, depuis le site
   dessinées et pas encore proposées, est **tenue** par la session de ce poste (`ai_locks`, 3 minutes,
   renouvelées chaque minute par `POST /site/ai/locks` et par chaque réponse ; libérée en quittant
   l'atelier ; chaque onglet ne relâche que les siennes, `release`). L'autre poste la voit marquée **✎**
-  dans Assets (sur la vignette et sur ses dossiers, relu toutes les 30 s) et dans la file de l'atelier,
+  dans Assets (sur la vignette et sur ses dossiers, relu toutes les 10 s et dès le retour sur l'onglet) et dans la file de l'atelier,
   ne peut pas la dessiner (409 `AI_TEXTURE_BUSY`, `details.by`, `details.since`, `details.key`) et la
   saute en enchaînant. Une **clé API** (droit `propose`) peut tenir une texture aussi
   (`POST /site/ai/locks {paths, release}`) : un dessin fait hors du site (cosmic-assets, Claude Code) est
@@ -461,6 +461,7 @@ Claude redessine des textures en dessin vectoriel, case par case, depuis le site
 | `server/src/site.ts` | Connexion, sessions, CSRF, routes du site |
 | `server/src/assetPack.ts` | Lecture et vérification du manifeste, fichiers, vignettes, ZIP |
 | `server/src/index.ts` | `serveSite` : `/site/*` depuis `src/siteFiles.generated.ts`, en-têtes de sécurité |
+| `server/scripts/site-i18n.mjs` | Traductions du site, puis `src/siteFiles.generated.ts` ; écrit la **version du site** (empreinte de tous ses fichiers) dans `index.html` (`<meta name="site-version">`) et dans `/site/version.json`. Une page ouverte relit `version.json` chaque minute et au retour sur l'onglet : à une nouvelle version, elle se recharge seule (sans Ctrl+F5) si rien ne risque d'être perdu — personne ne s'en sert depuis 20 s ou l'onglet est caché, ni atelier ouvert, ni import ou envoi en cours, ni clé affichée une seule fois, ni dialogue, ni texte tapé — sinon un bandeau le dit, avec « Recharger maintenant » |
 | `server/src/assetOverrides.ts` | Textures remplacées : import, révisions, décisions, routes du jeu, compteur |
 | `server/src/pngCheck.ts` | Vérifications d'un PNG importé (structure, format, pixels) |
 | `server/src/apiKeys.ts` | (2.150) Clés API : création, révocation, vérification à chaque requête, refus au Journal |

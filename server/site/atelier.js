@@ -1318,6 +1318,9 @@ async function leave(then) {
 }
 
 /** Stops what runs (a page that changes section, or the atelier left) and frees its textures (a promise). */
+/** The atelier is shown (app.js does not reload the page then). */
+export const atelierOpen = () => A !== null;
+
 export function closeAtelier() {
     if (!A) return;
     A.abort?.abort();

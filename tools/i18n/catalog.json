@@ -59444,6 +59444,12 @@
    ]
   },
   {
+   "fr": "Le site a été mis à jour : la page se rechargera d'elle-même dès que rien de ce qui est en cours ne risque d'être perdu.",
+   "where": [
+    "server/site/app.js"
+   ]
+  },
+  {
    "fr": "Le site est en lecture seule à cette étape : changer une texture arrive avec l'étape suivante.",
    "where": [
     "data/news/changelog.json"
@@ -86038,6 +86044,12 @@
    "fr": "Rechargement du niveau d'un replay",
    "where": [
     "game/ghost/ReplayPlayback.cpp"
+   ]
+  },
+  {
+   "fr": "Recharger maintenant",
+   "where": [
+    "server/site/app.js"
    ]
   },
   {

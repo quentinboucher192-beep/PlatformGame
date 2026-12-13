@@ -2,10 +2,12 @@
 // header (environment, account, language, Déconnexion), the sections (Assets, Journal, État du serveur, and since
 // 2.150 Clés API et outil) by the address's hash (#/assets, #/journal, #/status, #/keys).
 
-import { ApiError, api, errorText } from "./api.js";
+import { ApiError, api, errorText, writing } from "./api.js";
 import { h, fill } from "./dom.js";
 import { initI18n, switchLanguage, t, translatePage, language, N_ } from "./i18n.js";
 import { renderAssets } from "./assets.js";
+import { atelierOpen } from "./atelier.js";
+import { bulkBusy } from "./bulk.js";
 import { renderJournal } from "./journal.js";
 import { renderKeys } from "./keys.js";
 import { renderStatus } from "./status.js";
@@ -117,5 +119,48 @@ async function start() {
     window.addEventListener("hashchange", route);
     await route();
 }
+
+// ------------------------------------------------------------------ a new version of the site
+// Each deploy writes its version into index.html and version.json (scripts/site-i18n.mjs): an open page sees a new one
+// by itself and reloads as soon as nothing would be lost, so nobody needs Ctrl+F5; until then a banner says so.
+const VERSION = document.querySelector('meta[name="site-version"]')?.content ?? "dev";
+const VERSION_POLL_MS = 60_000;
+const IDLE_MS = 20_000; // not under the hands of someone using the page
+let lastUse = Date.now();
+let updateBar = null;
+
+/** Nothing would be lost: no drawing, import or sending going on, no key shown once, no question, nothing typed. */
+function canReload() {
+    if (!document.hidden && Date.now() - lastUse < IDLE_MS) return false;
+    if (atelierOpen() || bulkBusy() || writing() || document.querySelector("dialog[open], .key-value")) return false;
+    for (const el of document.querySelectorAll("textarea, input")) {
+        if (el.type === "file" ? el.files?.length : el.tagName === "TEXTAREA" ? el.value.trim() : el.type === "text" && !el.readOnly && el.value !== el.defaultValue) return false;
+    }
+    return true;
+}
+
+async function checkVersion() {
+    if (VERSION === "dev") return; // server/site/ served as it is (tests): no version
+    try {
+        const res = await fetch("version.json", { cache: "no-cache" });
+        if (!res.ok || (await res.json()).version === VERSION) return;
+    } catch {
+        return; // The next check tries again.
+    }
+    if (canReload()) location.reload();
+    else if (!updateBar) {
+        updateBar = h(
+            "section",
+            { class: "card warn-card update-bar", role: "status" },
+            h("p", {}, t("Le site a été mis à jour : la page se rechargera d'elle-même dès que rien de ce qui est en cours ne risque d'être perdu.")),
+            h("button", { type: "button", class: "button primary", onclick: () => location.reload() }, t("Recharger maintenant")),
+        );
+        document.querySelector(".layout").before(updateBar);
+    }
+}
+
+for (const ev of ["pointerdown", "keydown", "wheel"]) window.addEventListener(ev, () => (lastUse = Date.now()), { passive: true, capture: true });
+document.addEventListener("visibilitychange", checkVersion);
+setInterval(checkVersion, VERSION_POLL_MS);
 
 start();
