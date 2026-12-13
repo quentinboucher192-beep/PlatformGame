@@ -2869,6 +2869,12 @@
    ]
   },
   {
+   "fr": "ADMINISTRATION refaite : les 14 onglets laissent place à un panneau à gauche rangé par thème (Accueil, Communauté, Contenu du jeu, Événements, Outils), réductible à ses icônes ; en haut, le chemin (« ADMINISTRATION › Communauté › Joueurs ») et une ligne qui dit à quoi sert la section. La dernière section ouverte est gardée ; LB / RB passent d'une section à l'autre.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Administration · définition du jeu",
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp"
@@ -2983,6 +2989,18 @@
    ]
   },
   {
+   "fr": "ADMINISTRATION › Joueurs : une fiche à côté de la liste réunit les actions d'un joueur (profil, niveaux joués, rôle, ordinateur, migration, cadeau).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "ADMINISTRATION › Modération (nouveau) : les commentaires signalés (motifs, auteur, lieu ; Rétablir ou Supprimer) et les records à vérifier (analyse du replay, Regarder le replay, Valider ou Rejeter avec un motif). Une pastille dit ce qui attend ; chaque décision est inscrite au Journal (puce « Modération »).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "ADMINISTRATION › Raids : onglet « En direct » avec de vrais chiffres (joueurs connectés, instances avec leur zone, leurs joueurs et la latence mesurée par les jeux, gigaboss vaincus, reconnexions, rapports refusés) et le journal des actions et des anomalies ; « Suspendre » / « Reprendre » l'événement (le temps suspendu lui est rendu) ; « Valider la carte » (vérifiée par le serveur, exigée pour publier) ; « Session de rattrapage » ; réglage de l'arrivée en retard. Chaque action va au Journal.",
    "where": [
     "data/news/changelog.json"
@@ -3044,6 +3062,12 @@
   },
   {
    "fr": "ADMINISTRATION › Rapports : nouvelle « Courbe en direct » des images de toute la session depuis le lancement, à faire défiler et zoomer à la souris, au clavier et à la manette, avec les saccades et les arrêts marqués et toutes les valeurs au survol.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "ADMINISTRATION › Tableau de bord : comptes, joueurs en ligne, Journal récent, défis, raids, sauvegardes, modération et cet ordinateur, avec les vrais chiffres du serveur ; chaque carte ouvre sa section. « Aller à… » (Ctrl+K) trouve une section ou un joueur par son pseudo.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -119652,6 +119676,12 @@
    ]
   },
   {
+   "fr": "Éditeur d'entités : un explorateur (Mes entités et vos dossiers, Créées en ligne, Natives par famille, Récents) avec vignettes animées et fiche de l'entité ; jusqu'à 8 entités ouvertes en onglets, chacune avec ses modifications et le rythme de ses images ; l'export se fait en arrière-plan.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Éditeur de HUD : nouvel onglet « Raids », une disposition à part de celle des niveaux. Placez, redimensionnez, affichez ou masquez la minimap, le panneau du groupe (8 joueurs), les objectifs et la progression de la branche, la barre du gigaboss, les alertes, les contributions, le badge « TEST ADMIN », votre vie et vos pouvoirs, et activez ou non les flèches hors écran. L'aperçu montre un exemple de raid à 8 joueurs (signalé comme exemple, jamais en jeu) ; deux éléments ne se chevauchent jamais.",
    "where": [
     "data/news/changelog.json"
@@ -119674,6 +119704,12 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp",
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Éditeur de niveaux : jusqu'à 8 niveaux ouverts en onglets, chacun avec son historique ; un explorateur (Mes niveaux et vos dossiers, Campagne par planète, Importés, Récents, Corbeille) avec vignettes, fiche du niveau et menu au clic droit ; F2 renomme. Un onglet modifié n'est jamais fermé sans « Enregistrer / Ne pas enregistrer / Annuler ».",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -119714,6 +119750,12 @@
   },
   {
    "fr": "Éditeurs : la liste des ennemis (ADMINISTRATION › Ennemis, éditeur d'ennemis) et la bibliothèque de l'éditeur de niveaux (Ennemis par famille, Décors par monde, Jeu par sorte d'objet, Favoris par catégorie) sont rangées en dossiers, ouverts ou fermés d'un clic, avec Entrée ou A ; leur état est gardé d'une session à l'autre.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeurs façon logiciel : barre de menus (Fichier, Édition, Affichage, Tester, Aide…) avec les vrais raccourcis, palette de commandes (Ctrl+Maj+P), panneaux redimensionnables et barre d'état.",
    "where": [
     "data/news/changelog.json"
    ]

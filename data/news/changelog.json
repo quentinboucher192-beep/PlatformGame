@@ -1,4 +1,13 @@
 {
+  "2.147.0": [
+    "ADMINISTRATION refaite : les 14 onglets laissent place à un panneau à gauche rangé par thème (Accueil, Communauté, Contenu du jeu, Événements, Outils), réductible à ses icônes ; en haut, le chemin (« ADMINISTRATION › Communauté › Joueurs ») et une ligne qui dit à quoi sert la section. La dernière section ouverte est gardée ; LB / RB passent d'une section à l'autre.",
+    "ADMINISTRATION › Tableau de bord : comptes, joueurs en ligne, Journal récent, défis, raids, sauvegardes, modération et cet ordinateur, avec les vrais chiffres du serveur ; chaque carte ouvre sa section. « Aller à… » (Ctrl+K) trouve une section ou un joueur par son pseudo.",
+    "ADMINISTRATION › Joueurs : une fiche à côté de la liste réunit les actions d'un joueur (profil, niveaux joués, rôle, ordinateur, migration, cadeau).",
+    "ADMINISTRATION › Modération (nouveau) : les commentaires signalés (motifs, auteur, lieu ; Rétablir ou Supprimer) et les records à vérifier (analyse du replay, Regarder le replay, Valider ou Rejeter avec un motif). Une pastille dit ce qui attend ; chaque décision est inscrite au Journal (puce « Modération »).",
+    "Éditeurs façon logiciel : barre de menus (Fichier, Édition, Affichage, Tester, Aide…) avec les vrais raccourcis, palette de commandes (Ctrl+Maj+P), panneaux redimensionnables et barre d'état.",
+    "Éditeur de niveaux : jusqu'à 8 niveaux ouverts en onglets, chacun avec son historique ; un explorateur (Mes niveaux et vos dossiers, Campagne par planète, Importés, Récents, Corbeille) avec vignettes, fiche du niveau et menu au clic droit ; F2 renomme. Un onglet modifié n'est jamais fermé sans « Enregistrer / Ne pas enregistrer / Annuler ».",
+    "Éditeur d'entités : un explorateur (Mes entités et vos dossiers, Créées en ligne, Natives par famille, Récents) avec vignettes animées et fiche de l'entité ; jusqu'à 8 entités ouvertes en onglets, chacune avec ses modifications et le rythme de ses images ; l'export se fait en arrière-plan."
+  ],
   "2.146.2": [
     "SOB : l'entraînement d'une section compte enfin. Départ lancé ou départ arrêté, le temps de la section améliore votre meilleur segment et votre SOB (« SEGMENT D'OR » en direct) ; dans un enchaînement, chaque segment amélioré compte aussi. Fini « temps d'entraînement, jamais compté dans la SOB ».",
     "SOB : ne comptent pas un essai Invincible, ni les segments où Nova tient un pouvoir que la route ne donne pas encore (un pouvoir choisi avant sa tablette) ; l'écran d'avant la course l'annonce (« choisis · hors SOB ») et la fin de l'essai dit pourquoi.",
