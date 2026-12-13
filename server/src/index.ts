@@ -12,7 +12,7 @@ import * as friends from "./friends";
 import * as invitationPulse from "./invitationPulse";
 import * as gifts from "./gifts";
 import * as globe from "./globe";
-import { ApiError, errorResponse, json, log, type Bindings, type Ctx } from "./http";
+import { API_VERSION, ApiError, errorResponse, json, log, type Bindings, type Ctx } from "./http";
 import * as boards from "./leaderboards";
 import * as creators from "./creators";
 import * as achievements from "./achievements";
@@ -63,9 +63,9 @@ import * as social from "./social";
 import * as community from "./community";
 import * as records from "./records";
 import * as releases from "./releases";
+import * as site from "./site";
 import { CATEGORIES, MODES } from "./validate";
 
-const API_VERSION = "1.0.0";
 
 type Handler = (ctx: Ctx, viewer: AuthInfo | null) => Promise<Response>;
 
@@ -577,6 +577,63 @@ route("POST", `${V}/admin/creations/{creationId}/archive`, (ctx) => creations.ar
 route("GET", `${V}/admin/creations/images`, (ctx) => creationAssets.adminImages(ctx));
 route("PUT", `${V}/admin/creations/{creationId}/image`, (ctx) => creationAssets.putCreationImage(ctx));
 
+// Site de gestion (site.ts, docs/online/SITE.md): the login link asked by the game (its session, the admin role),
+// then the site's own session (cookie cosmic_site) for everything else. The site's pages: serveSite below.
+route("POST", `${V}/admin/site/link`, (ctx) => site.createLink(ctx));
+route("POST", `${V}/site/session`, (ctx) => site.createSession(ctx));
+route("POST", `${V}/site/logout`, (ctx) => site.logout(ctx));
+route("GET", `${V}/site/me`, (ctx) => site.me(ctx));
+route("GET", `${V}/site/assets/manifest`, (ctx) => site.manifest(ctx));
+route("GET", `${V}/site/assets/file`, (ctx) => site.file(ctx));
+route("GET", `${V}/site/assets/thumb`, (ctx) => site.thumb(ctx));
+route("GET", `${V}/site/assets/zip`, (ctx) => site.zip(ctx));
+route("GET", `${V}/site/favorites`, (ctx) => site.listFavorites(ctx));
+route("PUT", `${V}/site/favorites`, (ctx) => site.addFavorite(ctx));
+route("DELETE", `${V}/site/favorites`, (ctx) => site.removeFavorite(ctx));
+route("GET", `${V}/site/journal`, (ctx) => site.journal(ctx));
+route("GET", `${V}/site/status`, (ctx) => site.status(ctx));
+/** Read by the dozen when a folder of the site opens: their own limit per session (site.ts), not the per-IP one. */
+const OWN_READ_LIMIT = new Set([`${V}/health`, `${V}/invitations/pulse`, `${V}/site/assets/file`, `${V}/site/assets/thumb`]);
+
+/** The site's pages: its CSP allows nothing but its own files and the API of this origin. */
+const SITE_HEADERS: Record<string, string> = {
+    "content-security-policy":
+        "default-src 'self'; img-src 'self' blob: data:; media-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "no-referrer",
+    "x-frame-options": "DENY",
+    "cross-origin-opener-policy": "same-origin",
+    "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()",
+    "cache-control": "no-cache",
+};
+
+/**
+ * GET /site/… : the static files of server/site/ (Workers Static Assets, binding ASSETS, every request reaching
+ * this Worker first), with the site's security headers. /site redirects to /site/.
+ */
+async function serveSite(request: Request, env: Bindings, url: URL): Promise<Response> {
+    if (url.pathname === "/site") return new Response(null, { status: 308, headers: { location: "/site/" + url.search } });
+    if (request.method !== "GET" && request.method !== "HEAD")
+        return new Response("Méthode non autorisée.", { status: 405, headers: { ...SITE_HEADERS, allow: "GET, HEAD", "content-type": "text/plain; charset=utf-8" } });
+    let res: Response | null = null;
+    if (env.ASSETS) {
+        const inner = new URL(url.pathname.slice("/site".length) + url.search, url.origin);
+        const headers = new Headers();
+        for (const h of ["if-none-match", "if-modified-since", "accept", "accept-encoding", "range"]) {
+            const v = request.headers.get(h);
+            if (v !== null) headers.set(h, v);
+        }
+        res = await env.ASSETS.fetch(new Request(inner, { method: request.method, headers, redirect: "manual" }));
+    }
+    if (!res) return new Response("Site de gestion indisponible.", { status: 404, headers: { ...SITE_HEADERS, "content-type": "text/plain; charset=utf-8" } });
+    const out = new Response(res.body, res);
+    for (const [k, v] of Object.entries(SITE_HEADERS)) out.headers.set(k, v);
+    // A redirect of the assets (index.html → /) stays under /site/.
+    const loc = out.headers.get("location");
+    if (loc && loc.startsWith("/") && !loc.startsWith("/site/")) out.headers.set("location", "/site" + loc);
+    return out;
+}
+
 function match(method: string, path: string): { route: Route; params: Record<string, string> } | "method" | null {
     let pathMatched = false;
     for (const r of routes) {
@@ -600,6 +657,7 @@ function edgeCacheSeconds(env: Bindings): number {
 
 async function handle(request: Request, env: Bindings, exec: ExecutionContext, requestId: string): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname === "/site" || url.pathname.startsWith("/site/")) return serveSite(request, env, url);
     const m = match(request.method, url.pathname);
     if (m === null) throw new ApiError(404, "NOT_FOUND", "Route inconnue.");
     if (m === "method") throw new ApiError(405, "METHOD_NOT_ALLOWED", "Méthode non autorisée pour cette route.");
@@ -624,8 +682,7 @@ async function handle(request: Request, env: Bindings, exec: ExecutionContext, r
     // The health check must work even when D1 (which stores the counters) is down. The invitations' pulse,
     // asked every few seconds, is bounded in memory instead (invitationPulse.ts): one D1 write per pulse
     // would cost a thousand times its read.
-    if (request.method === "GET" && m.route.template !== `${V}/health` && m.route.template !== `${V}/invitations/pulse`)
-        await rateLimit(ctx, RULES.reads, ctx.ip);
+    if (request.method === "GET" && !OWN_READ_LIMIT.has(m.route.template)) await rateLimit(ctx, RULES.reads, ctx.ip);
     const viewer = m.route.viewer ? await optionalAuth(ctx) : null;
     const response = await m.route.handler(ctx, viewer);
     if (cache && response.status === 200) {
@@ -720,6 +777,13 @@ async function maintenance(env: Bindings, exec: ExecutionContext): Promise<void>
     } catch (e) {
         log("error", "coop_rooms_maintenance_failed", { error: e instanceof Error ? e.message : String(e) });
     }
+    // Site de gestion (site.ts): the login links and sessions expired.
+    let siteDeleted: number[] | null = null;
+    try {
+        siteDeleted = (await env.DB.batch(site.pruneStatements(env.DB, iso(now)))).map((r) => r.meta.changes);
+    } catch (e) {
+        log("error", "site_maintenance_failed", { error: e instanceof Error ? e.message : String(e) });
+    }
     log("info", "maintenance", {
         deleted: results.map((r) => r.meta.changes),
         // 2.50: [expired migration codes, usernames freed]
@@ -727,6 +791,8 @@ async function maintenance(env: Bindings, exec: ExecutionContext): Promise<void>
         rechecked,
         challenge_runs_rechecked: challengeRuns,
         challenge_rewards_won: rewardsWon,
+        // [site login links, site sessions]
+        site: siteDeleted,
     });
 }
 

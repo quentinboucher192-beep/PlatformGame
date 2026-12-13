@@ -20,8 +20,8 @@ const RECORD_ID_RE = /^[0-9a-f-]{36}$/;
 /** What the Journal keeps of a comment's text (the whole text stays in its thread until removed). */
 const EXCERPT = 160;
 
-/** The counts of the moderation: the badge of the menu and the dashboard of ADMINISTRATION. */
-async function summaryOf(db: D1Database) {
+/** The counts of the moderation: the badge of the menu and the dashboard of ADMINISTRATION (and the site's « État du serveur »). */
+export async function summaryOf(db: D1Database) {
     const [comments, pending] = await Promise.all([reportedCommentCounts(db), countRecords(db, "PENDING")]);
     return { comments_reported: comments.reported, comments_hidden: comments.hidden, records_pending: pending };
 }

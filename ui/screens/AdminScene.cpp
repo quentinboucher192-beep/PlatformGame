@@ -1785,6 +1785,9 @@ private:
                     "a publié la course de la machine de " + (level && !level->name.empty() ? level->name : levelId) + " (" + catText + ") : " +
                         formatRunTime(jget<int64_t>(tas, "time_ms", 0)) + (prev > 0 ? " (avant : " + formatRunTime(prev) + ")" : std::string())};
         }
+        // 2.148 (site.ts): the site de gestion — a one-time login link made from this screen, a session opened with it.
+        if (action == "admin_site_link") return {"Site", ui.theme().accent, "a créé un lien de connexion au site de gestion"};
+        if (action == "site_login") return {"Site", ui.theme().accent, "s'est connecté au site de gestion"};
         // 0305 (coopRooms.ts): an administrator seated in someone else's online room changed its level before the game.
         if (const Json coop = jfield(e, "coop", Json()); coop.is_object() && action == "admin_coop_level_changed") {
             auto title = [](const Json& l) { return l.is_object() ? "« " + jstr(l, "title", jstr(l, "id", "?")) + " »" : std::string("« ? »"); };

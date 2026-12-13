@@ -13,7 +13,14 @@ export type Bindings = Env & {
     /** Gifts (tests only): players per step of a send, steps per request (src/gifts.ts). */
     GIFT_STEP_PLAYERS?: string;
     GIFT_STEPS_PER_REQUEST?: string;
+    /** The site de gestion's static files (wrangler.jsonc `assets`, server/site/), served under /site/ (site.ts). */
+    ASSETS?: Fetcher;
+    /** The Worker version Cloudflare runs (wrangler.jsonc `version_metadata`): the site's « État du serveur ». */
+    CF_VERSION_METADATA?: WorkerVersionMetadata;
 };
+
+/** Version of this REST API (GET /health, /meta, the site de gestion's « État du serveur »). */
+export const API_VERSION = "1.0.0";
 
 export interface Ctx {
     request: Request;

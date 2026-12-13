@@ -1397,6 +1397,24 @@
    ]
   },
   {
+   "fr": "a abandonné l'import d'une sauvegarde",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
+   "fr": "a annulé un événement mondial",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
+   "fr": "a archivé une création",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "a archivé {0} {1}",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -1406,6 +1424,12 @@
    "fr": "a changé le niveau du salon d'un joueur : {0} → {1}",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "a changé le niveau du salon de {0}",
+   "where": [
+    "server/site/journal.js"
    ]
   },
   {
@@ -1421,6 +1445,12 @@
    ]
   },
   {
+   "fr": "a choisi un défi du calendrier",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "A combattu l'Innommé (1 minute validée dans la Montée et son atelier) jusqu'à ce qu'il soit repoussé",
    "where": [
     "server/src/raidHorlogerRewards.ts"
@@ -1430,6 +1460,18 @@
    "fr": "A combattu le Cœur d'Asterion (1 minute validée dans son arène) jusqu'à sa chute validée",
    "where": [
     "server/src/raidHeartRewards.ts"
+   ]
+  },
+  {
+   "fr": "a commencé l'envoi d'une sauvegarde à importer",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
+   "fr": "a consulté le profil de {0}",
+   "where": [
+    "server/site/journal.js"
    ]
   },
   {
@@ -1447,6 +1489,7 @@
   {
    "fr": "a consulté les derniers niveaux joués de {0}",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -1454,6 +1497,12 @@
    "fr": "a créé en ligne l'entité « {0} » ({1}) {2}",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "a créé le brouillon d'un événement mondial",
+   "where": [
+    "server/site/journal.js"
    ]
   },
   {
@@ -1469,9 +1518,39 @@
    ]
   },
   {
+   "fr": "a créé un lien de connexion au site de gestion",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "a créé un titre",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
+   "fr": "a créé une création",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
+   "fr": "a créé une entité en ligne",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "a créé {0} {1} ({2})",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "a demandé un lien de connexion au site de gestion",
+   "where": [
+    "server/site/journal.js"
    ]
   },
   {
@@ -1487,14 +1566,22 @@
    ]
   },
   {
+   "fr": "a dissous un clan",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "a donné le rôle admin à {0}",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminScene.cpp"
    ]
   },
   {
    "fr": "a délié {0} de son ordinateur",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -1520,6 +1607,18 @@
    "fr": "A en retard sur B à cet instant",
    "where": [
     "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
+   "fr": "a envoyé des cadeaux",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
+   "fr": "a envoyé l'image d'une création",
+   "where": [
+    "server/site/journal.js"
    ]
   },
   {
@@ -1571,9 +1670,21 @@
    ]
   },
   {
+   "fr": "a fait une sauvegarde",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "a fait une sauvegarde complète avant une migration ({0})",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "a fixé les récompenses d'un défi",
+   "where": [
+    "server/site/journal.js"
    ]
   },
   {
@@ -1583,9 +1694,22 @@
    ]
   },
   {
+   "fr": "a lancé l'import d'une sauvegarde",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "a lié {0} à un nouvel ordinateur",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "a masqué le commentaire d'un joueur sur un événement mondial",
+   "where": [
+    "server/site/journal.js"
    ]
   },
   {
@@ -1595,9 +1719,27 @@
    ]
   },
   {
+   "fr": "a migré les données d'un compte",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "a migré les données de {0} vers {1}",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "a modifié un événement mondial",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
+   "fr": "a modifié une création",
+   "where": [
+    "server/site/journal.js"
    ]
   },
   {
@@ -1616,6 +1758,12 @@
    "fr": "a nommé {0} premier admin (mise en service)",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "a ouvert une session de rattrapage",
+   "where": [
+    "server/site/journal.js"
    ]
   },
   {
@@ -1655,6 +1803,30 @@
    ]
   },
   {
+   "fr": "a publié un événement mondial",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
+   "fr": "a publié une course de la machine",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
+   "fr": "a publié une révision d'un niveau de la campagne",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
+   "fr": "a publié une révision d'une entité",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "a publié {0} : {1} joueur prévenu",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -1687,6 +1859,7 @@
   {
    "fr": "a regardé un replay de {0}",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -1721,6 +1894,12 @@
    ]
   },
   {
+   "fr": "a rejeté un record",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "A rejoué à l'identique",
    "where": [
     "ui/screens/ReplayScene.cpp"
@@ -1745,6 +1924,18 @@
    ]
   },
   {
+   "fr": "a remis en ligne une révision d'un niveau de la campagne",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
+   "fr": "a remis un défi au tirage",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "a remplacé le Groupe {0}",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -1754,6 +1945,18 @@
    "fr": "a remplacé les données de {0} par celles de {1}",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "a renommé un clan",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
+   "fr": "a repris un événement mondial",
+   "where": [
+    "server/site/journal.js"
    ]
   },
   {
@@ -1769,6 +1972,12 @@
    ]
   },
   {
+   "fr": "a restauré une création",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "a restauré {0} {1}",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -1777,7 +1986,14 @@
   {
    "fr": "a retiré le rôle admin à {0}",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "a retiré les cadeaux non ouverts d'un envoi",
+   "where": [
+    "server/site/journal.js"
    ]
   },
   {
@@ -1799,6 +2015,12 @@
    ]
   },
   {
+   "fr": "a récupéré les données d'un compte avec un code de migration",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "a récupéré les données de {0} avec un code de migration",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -1811,10 +2033,22 @@
    ]
   },
   {
+   "fr": "a rétabli le commentaire d'un joueur sur un événement mondial",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "a rétabli le commentaire de {0} sur {1}",
    "where": [
     "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "a rétabli un commentaire signalé",
+   "where": [
+    "server/site/journal.js"
    ]
   },
   {
@@ -1842,6 +2076,24 @@
    ]
   },
   {
+   "fr": "a supprimé un commentaire signalé",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
+   "fr": "a supprimé un événement mondial",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
+   "fr": "a supprimé une entité",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "a supprimé {0} avant son début : {1} joueur prévenu",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -1857,6 +2109,12 @@
    "fr": "a supprimé {0}, terminé : récompenses gardées",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "a suspendu un événement mondial",
+   "where": [
+    "server/site/journal.js"
    ]
   },
   {
@@ -1896,6 +2154,12 @@
    ]
   },
   {
+   "fr": "a téléchargé une sauvegarde",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "a validé la carte de {0} : {1}",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -1914,9 +2178,27 @@
    ]
   },
   {
+   "fr": "a validé un record",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
+   "fr": "a vérifié la carte d'un événement mondial",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "a vérifié la carte de {0} : refusée",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "a vérifié une sauvegarde à importer",
+   "where": [
+    "server/site/journal.js"
    ]
   },
   {
@@ -2419,6 +2701,7 @@
   {
    "fr": "Action",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminReports.cpp",
     "ui/screens/AdminScene.cpp"
    ]
@@ -2462,6 +2745,18 @@
    "fr": "Action non autorisée.",
    "where": [
     "server/src/http.ts"
+   ]
+  },
+  {
+   "fr": "action refusée par le serveur",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
+   "fr": "action sur les sauvegardes refusée",
+   "where": [
+    "server/site/journal.js"
    ]
   },
   {
@@ -2684,6 +2979,7 @@
   {
    "fr": "Actualiser",
    "where": [
+    "server/site/status.js",
     "ui/screens/AdminBackups.cpp",
     "ui/screens/AdminCampaign.cpp",
     "ui/screens/AdminCreations.cpp",
@@ -2755,6 +3051,8 @@
   {
    "fr": "Admin",
    "where": [
+    "server/site/app.js",
+    "server/site/journal.js",
     "ui/screens/AdminScene.cpp",
     "ui/screens/PlayerProfileScene.cpp"
    ]
@@ -2764,6 +3062,7 @@
    "where": [
     "editors/level_editor/LevelEditorLive.cpp",
     "editors/level_editor/LevelEditorScene.cpp",
+    "server/site/status.js",
     "ui/screens/AdminDashboard.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/MainMenuScene.cpp",
@@ -3183,6 +3482,7 @@
   {
    "fr": "admins",
    "where": [
+    "server/site/status.js",
     "ui/screens/AdminDashboard.cpp",
     "ui/screens/AdminScene.cpp"
    ]
@@ -3396,6 +3696,12 @@
    ]
   },
   {
+   "fr": "Afficher plus ({0} de {1})",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "Afficher sur le profil",
    "where": [
     "ui/screens/CollectionScene.cpp"
@@ -3580,9 +3886,21 @@
    ]
   },
   {
+   "fr": "Ajouter aux favoris",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "Ajouter aux favoris ({0})",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ajouter aux favoris : {0}",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -3655,6 +3973,12 @@
    "fr": "Ajouter à la palette",
    "where": [
     "ui/studio/StudioCanvas.cpp"
+   ]
+  },
+  {
+   "fr": "Ajouté aux favoris.",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -3806,6 +4130,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Aller au contenu",
+   "where": [
+    "server/site/index.html"
    ]
   },
   {
@@ -4239,6 +4569,7 @@
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp",
     "game/content/AssetCatalog.cpp",
+    "server/site/assets.js",
     "ui/screens/AdminEnemies.cpp",
     "ui/screens/CreatureArt.cpp"
    ]
@@ -4323,6 +4654,12 @@
    ]
   },
   {
+   "fr": "Animation {0}",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "animation.json : animation illisible.",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp"
@@ -4349,6 +4686,7 @@
   {
    "fr": "Animations",
    "where": [
+    "server/site/assets.js",
     "ui/screens/AdminAssets.cpp"
    ]
   },
@@ -6067,7 +6405,16 @@
   {
    "fr": "Assets",
    "where": [
+    "server/site/assets.js",
+    "server/site/index.html",
+    "server/site/status.js",
     "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
+   "fr": "Assets du dossier",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -7708,6 +8055,7 @@
   {
    "fr": "Aucun asset ne correspond.",
    "where": [
+    "server/site/assets.js",
     "ui/screens/AdminAssets.cpp"
    ]
   },
@@ -8043,6 +8391,12 @@
    ]
   },
   {
+   "fr": "Aucun favori : l'étoile d'un asset l'ajoute ici.",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "Aucun favori : l'étoile à droite d'un élément l'ajoute ici.",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp"
@@ -8124,6 +8478,12 @@
    "fr": "Aucun groupe n'y est entré pour l'instant : rien de compté.",
    "where": [
     "ui/online/ContribTable.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun installateur publié.",
+   "where": [
+    "server/site/status.js"
    ]
   },
   {
@@ -8472,6 +8832,15 @@
    "fr": "Aucun package installé.",
    "where": [
     "ui/screens/ContentManagerScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun paquet d'assets n'est encore publié.",
+   "where": [
+    "server/site/api.js",
+    "server/site/assets.js",
+    "server/site/status.js",
+    "server/src/site.ts"
    ]
   },
   {
@@ -8864,6 +9233,12 @@
    ]
   },
   {
+   "fr": "Aucun usage connu.",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "Aucun écart de 0,010 s ou plus avec le TAS actuel le long de la course.",
    "where": [
     "ui/screens/AdminTasBest.cpp"
@@ -9055,6 +9430,7 @@
   {
    "fr": "Aucune copie prête pour l'instant.",
    "where": [
+    "server/site/status.js",
     "ui/screens/AdminDashboard.cpp"
    ]
   },
@@ -9771,6 +10147,7 @@
   {
    "fr": "automatique",
    "where": [
+    "server/site/status.js",
     "ui/screens/AdminDashboard.cpp"
    ]
   },
@@ -9808,6 +10185,8 @@
    "fr": "Autre",
    "where": [
     "game/records/PlayStatsRecorder.cpp",
+    "server/site/assets.js",
+    "server/site/journal.js",
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
@@ -9905,6 +10284,7 @@
    "fr": "Autres",
    "where": [
     "game/content/AssetCatalog.cpp",
+    "server/site/assets.js",
     "ui/screens/FilmCatalog.cpp"
    ]
   },
@@ -10227,6 +10607,7 @@
   {
    "fr": "avant un import",
    "where": [
+    "server/site/status.js",
     "ui/screens/AdminDashboard.cpp"
    ]
   },
@@ -11127,6 +11508,12 @@
    "fr": "Basculer",
    "where": [
     "game/levels/EventSystem.cpp"
+   ]
+  },
+  {
+   "fr": "Base de données (D1)",
+   "where": [
+    "server/site/status.js"
    ]
   },
   {
@@ -13327,6 +13714,7 @@
   {
    "fr": "Cadeau",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminScene.cpp",
     "ui/screens/NotificationsScene.cpp"
    ]
@@ -13388,6 +13776,7 @@
   {
    "fr": "Cadeaux",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminNav.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/GiftsScene.cpp"
@@ -13846,6 +14235,7 @@
     "editors/level_editor/LevelEditorMenus.cpp",
     "game/coop/CoopLevels.cpp",
     "game/coop/CoopLevels.h",
+    "server/site/journal.js",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminEnemiesDelete.cpp",
     "ui/screens/AdminNav.cpp",
@@ -14665,6 +15055,24 @@
    ]
   },
   {
+   "fr": "Ce dossier n'est pas dans le paquet d'assets actuel.",
+   "where": [
+    "server/src/site.ts"
+   ]
+  },
+  {
+   "fr": "Ce dossier ne contient aucun asset.",
+   "where": [
+    "server/src/assetPack.ts"
+   ]
+  },
+  {
+   "fr": "Ce dossier pèse {0} Mo pour {1} fichiers : un ZIP est limité à {2} Mo et {3} fichiers. Téléchargez un sous-dossier ou les fichiers un par un.",
+   "where": [
+    "server/src/assetPack.ts"
+   ]
+  },
+  {
    "fr": "Ce défi a changé : cette partie était sur son ancienne version, elle ne compte pas.",
    "where": [
     "game/online/DailyChallenges.cpp"
@@ -14952,6 +15360,42 @@
    ]
   },
   {
+   "fr": "Ce lien de connexion a déjà servi : ouvrez-en un nouveau depuis le jeu.",
+   "where": [
+    "server/src/site.ts"
+   ]
+  },
+  {
+   "fr": "Ce lien de connexion a déjà servi.",
+   "where": [
+    "server/site/api.js"
+   ]
+  },
+  {
+   "fr": "Ce lien de connexion a expiré (5 minutes) : ouvrez-en un nouveau depuis le jeu.",
+   "where": [
+    "server/src/site.ts"
+   ]
+  },
+  {
+   "fr": "Ce lien de connexion a expiré (il ne vaut que 5 minutes).",
+   "where": [
+    "server/site/api.js"
+   ]
+  },
+  {
+   "fr": "Ce lien de connexion n'est pas valable : ouvrez-en un nouveau depuis le jeu.",
+   "where": [
+    "server/src/site.ts"
+   ]
+  },
+  {
+   "fr": "Ce lien de connexion n'est pas valable.",
+   "where": [
+    "server/site/api.js"
+   ]
+  },
+  {
    "fr": "Ce monde de l'Horloger n'existe pas.",
    "where": [
     "server/src/raidHorloger.ts"
@@ -14998,6 +15442,12 @@
    "fr": "ce n'est pas une image PNG",
    "where": [
     "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "Ce navigateur ne lit pas ce son.",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -16003,6 +16453,24 @@
    ]
   },
   {
+   "fr": "Cet asset n'a pas de vignette.",
+   "where": [
+    "server/src/assetPack.ts"
+   ]
+  },
+  {
+   "fr": "Cet asset n'est pas dans le paquet d'assets actuel.",
+   "where": [
+    "server/src/site.ts"
+   ]
+  },
+  {
+   "fr": "Cet asset n'est plus dans le paquet d'assets actuel.",
+   "where": [
+    "server/site/api.js"
+   ]
+  },
+  {
    "fr": "Cet asset n'est plus installé.",
    "where": [
     "ui/screens/AdminAssets.cpp"
@@ -16402,6 +16870,12 @@
    "fr": "Cette partie ne vous appartient pas.",
    "where": [
     "server/src/challenges.ts"
+   ]
+  },
+  {
+   "fr": "Cette police n'a pas pu être chargée.",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -17525,6 +17999,9 @@
    "fr": "Chargement…",
    "where": [
     "editors/level_editor/LevelEditorChat.cpp",
+    "server/site/index.html",
+    "server/site/journal.js",
+    "server/site/status.js",
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp",
     "ui/online/RatingWidgets.cpp",
@@ -17738,6 +18215,12 @@
    "where": [
     "game/enemies/EnemyPackage.cpp",
     "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "chemin d'asset attendu",
+   "where": [
+    "server/src/site.ts"
    ]
   },
   {
@@ -18097,6 +18580,7 @@
   {
    "fr": "Choisissez un asset : son aperçu, ce que l'on sait de lui et ce qui l'utilise apparaissent ici.",
    "where": [
+    "server/site/assets.js",
     "ui/screens/AdminAssets.cpp"
    ]
   },
@@ -18639,6 +19123,7 @@
    "fr": "Clan",
    "where": [
     "game/online/RaidRecap.cpp",
+    "server/site/journal.js",
     "ui/screens/AdminClans.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/NotificationsScene.cpp",
@@ -18699,6 +19184,7 @@
   {
    "fr": "Clans",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminNav.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/ClanScene.cpp",
@@ -19338,6 +19824,7 @@
   {
    "fr": "Clips",
    "where": [
+    "server/site/assets.js",
     "ui/screens/AdminAssets.cpp"
    ]
   },
@@ -20372,6 +20859,7 @@
   {
    "fr": "commentaire signalé",
    "where": [
+    "server/site/status.js",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -20475,6 +20963,7 @@
   {
    "fr": "commentaires signalés",
    "where": [
+    "server/site/status.js",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -20722,6 +21211,7 @@
   {
    "fr": "Compte",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminScene.cpp",
     "ui/screens/OnlineAccountScene.cpp",
     "ui/screens/PlayerProfileScene.cpp"
@@ -20730,6 +21220,7 @@
   {
    "fr": "compte",
    "where": [
+    "server/site/status.js",
     "ui/screens/AdminDashboard.cpp"
    ]
   },
@@ -20810,6 +21301,7 @@
   {
    "fr": "compte supprimé",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminDashboard.cpp",
     "ui/screens/AdminScene.cpp"
    ]
@@ -20833,8 +21325,15 @@
    ]
   },
   {
+   "fr": "Comptes",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "comptes",
    "where": [
+    "server/site/status.js",
     "ui/screens/AdminDashboard.cpp"
    ]
   },
@@ -21459,6 +21958,19 @@
    ]
   },
   {
+   "fr": "Connexion au site de gestion",
+   "where": [
+    "server/site/app.js",
+    "server/site/journal.js"
+   ]
+  },
+  {
+   "fr": "Connexion au site de gestion requise.",
+   "where": [
+    "server/src/site.ts"
+   ]
+  },
+  {
    "fr": "Connexion au test de {0}…",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -21645,6 +22157,7 @@
    "where": [
     "editors/level_editor/LevelEditorLive.cpp",
     "game/online/OnlineTypes.cpp",
+    "server/site/app.js",
     "ui/screens/CoopLobbyScene.cpp",
     "ui/screens/HorlogerDome.cpp"
    ]
@@ -22151,6 +22664,7 @@
   {
    "fr": "Coop",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -22500,6 +23014,12 @@
    "fr": "Copies complètes des données du serveur : créer, télécharger chiffré, importer.",
    "where": [
     "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
+   "fr": "Copies sur le serveur",
+   "where": [
+    "server/site/status.js"
    ]
   },
   {
@@ -22926,6 +23446,12 @@
     "editors/level_editor/LevelEditorFiles.cpp",
     "editors/level_editor/LevelEditorScene.cpp",
     "packaging/PackageExporter.cpp"
+   ]
+  },
+  {
+   "fr": "COSMIC PLATFORMER · Gestion",
+   "where": [
+    "server/site/app.js"
    ]
   },
   {
@@ -24439,6 +24965,7 @@
   {
    "fr": "Création",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminScene.cpp",
     "ui/studio/StudioCanvas.cpp"
    ]
@@ -24507,6 +25034,7 @@
   {
    "fr": "Créations",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminNav.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/PlayerProfileScene.cpp"
@@ -26868,6 +27396,7 @@
   {
    "fr": "Dernière copie prête",
    "where": [
+    "server/site/status.js",
     "ui/screens/AdminDashboard.cpp"
    ]
   },
@@ -26983,6 +27512,7 @@
   {
    "fr": "Dernière version publiée",
    "where": [
+    "server/site/status.js",
     "ui/screens/AdminDashboard.cpp"
    ]
   },
@@ -27926,6 +28456,7 @@
   {
    "fr": "Dimensions",
    "where": [
+    "server/site/assets.js",
     "ui/screens/AdminAssets.cpp"
    ]
   },
@@ -28416,6 +28947,7 @@
    "fr": "Données",
    "where": [
     "game/content/AssetCatalog.cpp",
+    "server/site/assets.js",
     "ui/screens/AdminAssets.cpp",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminCreations.cpp"
@@ -28511,6 +29043,7 @@
   {
    "fr": "Dossier",
    "where": [
+    "server/site/assets.js",
     "ui/screens/AdminAssets.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp"
    ]
@@ -28549,6 +29082,12 @@
    "fr": "Dossier « Images à importer » du jeu, surveillé : déposez-y vos PNG, ou glissez un fichier dans la fenêtre.",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "Dossiers",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -28932,6 +29471,7 @@
    "where": [
     "game/enemies/BossAttackSheet.cpp",
     "game/powers/PowerStats.cpp",
+    "server/site/assets.js",
     "ui/screens/AdminAssets.cpp",
     "ui/screens/AdminCreations.cpp",
     "ui/screens/AdminTas.cpp",
@@ -29558,6 +30098,7 @@
   {
    "fr": "Déconnecté.",
    "where": [
+    "server/site/app.js",
     "ui/screens/OnlineSettingsScene.cpp"
    ]
   },
@@ -30192,6 +30733,7 @@
   {
    "fr": "Défi",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminScene.cpp",
     "ui/screens/PauseScene.cpp"
    ]
@@ -30545,6 +31087,7 @@
   {
    "fr": "Défis",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminDashboard.cpp",
     "ui/screens/AdminNav.cpp",
     "ui/screens/AdminScene.cpp",
@@ -30980,6 +31523,12 @@
    ]
   },
   {
+   "fr": "Déjà {0} favoris : retires-en avant d'en ajouter.",
+   "where": [
+    "server/site/api.js"
+   ]
+  },
+  {
    "fr": "Délai avant chute (s)",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -31383,6 +31932,12 @@
    ]
   },
   {
+   "fr": "Déplier {0}",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "Désaccordé",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -31537,6 +32092,13 @@
    "where": [
     "ui/screens/RaidGameScene.cpp",
     "ui/screens/RaidTitanScene.cpp"
+   ]
+  },
+  {
+   "fr": "Développement",
+   "where": [
+    "server/site/app.js",
+    "server/site/status.js"
    ]
   },
   {
@@ -32219,6 +32781,12 @@
    ]
   },
   {
+   "fr": "Empreinte SHA-256",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "Empreinte SHA-256 incorrecte : {0}",
    "where": [
     "packaging/PackageImporter.cpp"
@@ -32524,6 +33092,7 @@
    "fr": "En cours",
    "where": [
     "game/online/Raids.cpp",
+    "server/site/status.js",
     "server/src/raidMap.ts",
     "ui/screens/PlayerProfileScene.cpp"
    ]
@@ -32851,6 +33420,7 @@
   {
    "fr": "en ligne",
    "where": [
+    "server/site/status.js",
     "ui/online/OnlineWidgets.cpp",
     "ui/screens/AdminCampaign.cpp",
     "ui/screens/AdminDashboard.cpp",
@@ -32880,6 +33450,7 @@
   {
    "fr": "En ligne : présences masquées comprises.",
    "where": [
+    "server/site/status.js",
     "ui/screens/AdminDashboard.cpp"
    ]
   },
@@ -33483,6 +34054,7 @@
    "where": [
     "game/content/AssetCatalog.cpp",
     "game/levels/ObjectTypes.cpp",
+    "server/site/journal.js",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -33565,6 +34137,7 @@
     "game/content/AssetCatalog.cpp",
     "game/levels/ObjectTypes.cpp",
     "game/raid/BibliothecaireRoutine.cpp",
+    "server/site/journal.js",
     "ui/online/RaidHud.cpp",
     "ui/screens/AdminNav.cpp",
     "ui/screens/AdminScene.cpp"
@@ -34779,6 +35352,12 @@
    ]
   },
   {
+   "fr": "Environnement",
+   "where": [
+    "server/site/status.js"
+   ]
+  },
+  {
    "fr": "Envoi",
    "where": [
     "ui/screens/ChallengesScene.cpp"
@@ -35064,6 +35643,12 @@
    "fr": "Erreur du serveur.",
    "where": [
     "game/online/OnlineTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Erreur inattendue du site.",
+   "where": [
+    "server/site/api.js"
    ]
   },
   {
@@ -36488,6 +37073,7 @@
    "fr": "Favoris",
    "where": [
     "editors/level_editor/LevelEditorCycle.cpp",
+    "server/site/assets.js",
     "ui/screens/OnlineLevelsScene.cpp"
    ]
   },
@@ -36796,6 +37382,12 @@
    "fr": "Fiche d'un raid : les inscrits de votre clan portent aussi leur pastille de présence dans leur groupe, et « INSCRITS DU CLAN » annonce combien sont en ligne. Une présence masquée (« Montrer ma présence à mes amis » décoché) apparaît hors ligne ; seuls les membres du clan la voient.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Fiche de l'asset",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -37332,6 +37924,12 @@
    ]
   },
   {
+   "fr": "Fichier trop long pour un aperçu : télécharge-le.",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "Fichier trop lourd ({0}, 8 Mo au plus)",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -37402,6 +38000,12 @@
    "fr": "Fichiers : {0}",
    "where": [
     "server/src/backups.ts"
+   ]
+  },
+  {
+   "fr": "Fichiers dans R2",
+   "where": [
+    "server/site/status.js"
    ]
   },
   {
@@ -37550,6 +38154,12 @@
    "fr": "Filtrer le pays",
    "where": [
     "ui/screens/OnlineRankingScene.cpp"
+   ]
+  },
+  {
+   "fr": "Filtrer par type",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -39538,6 +40148,7 @@
   {
    "fr": "Gardé 6 mois · ni adresse IP ni e-mail",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -39643,6 +40254,7 @@
   {
    "fr": "Gestion",
    "where": [
+    "server/site/index.html",
     "ui/screens/ClanScene.cpp"
    ]
   },
@@ -42527,6 +43139,12 @@
    ]
   },
   {
+   "fr": "Heure du serveur",
+   "where": [
+    "server/site/status.js"
+   ]
+  },
+  {
    "fr": "Heure juste",
    "where": [
     "data/raids/horloger/cadran/zone_1.json",
@@ -44220,7 +44838,8 @@
   {
    "fr": "Image",
    "where": [
-    "game/content/AssetCatalog.cpp"
+    "game/content/AssetCatalog.cpp",
+    "server/site/assets.js"
    ]
   },
   {
@@ -44440,6 +45059,7 @@
   {
    "fr": "Images",
    "where": [
+    "server/site/assets.js",
     "ui/screens/AdminAssets.cpp"
    ]
   },
@@ -44591,6 +45211,18 @@
    ]
   },
   {
+   "fr": "import d'une sauvegarde terminé",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
+   "fr": "import d'une sauvegarde échoué",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "Import interrompu (aucune nouvelle depuis 15 minutes) : rien n'a été remplacé.",
    "where": [
     "server/src/backups.ts"
@@ -44681,6 +45313,12 @@
    "fr": "Imports de sauvegarde en cours.",
    "where": [
     "server/src/backups.ts"
+   ]
+  },
+  {
+   "fr": "Imports en attente",
+   "where": [
+    "server/site/status.js"
    ]
   },
   {
@@ -45183,6 +45821,12 @@
    ]
   },
   {
+   "fr": "Installateur",
+   "where": [
+    "server/site/status.js"
+   ]
+  },
+  {
    "fr": "Installateur : attend la fermeture du jeu avant de remplacer ses fichiers, sinon propose de le fermer (plus d'erreur « Accès refusé », code 5).",
    "where": [
     "data/news/changelog.json"
@@ -45443,6 +46087,7 @@
   {
    "fr": "Inutilisé : rien dans le jeu ne le nomme.",
    "where": [
+    "server/site/assets.js",
     "ui/screens/AdminAssets.cpp"
    ]
   },
@@ -46270,6 +46915,12 @@
    ]
   },
   {
+   "fr": "joignable · requête en {0} ms",
+   "where": [
+    "server/site/status.js"
+   ]
+  },
+  {
    "fr": "Jointure de Dreadfang",
    "where": [
     "data/enemies/dreadfang_jointure.json"
@@ -46615,6 +47266,7 @@
   {
    "fr": "Joueurs",
    "where": [
+    "server/site/status.js",
     "ui/screens/AdminDashboard.cpp",
     "ui/screens/AdminNav.cpp",
     "ui/screens/AdminReports.cpp",
@@ -46854,6 +47506,8 @@
   {
    "fr": "Journal",
    "where": [
+    "server/site/index.html",
+    "server/site/journal.js",
     "ui/online/RaidMenu.cpp",
     "ui/screens/AdminNav.cpp"
    ]
@@ -47350,6 +48004,12 @@
    "fr": "L'aorte cosmique d'Asterion, qui mène à son cœur : une longue expédition sur trois étages, embuscades géantes, écluses et monte-charge à plusieurs.",
    "where": [
     "data/raids/asterion/coeur/zone_1.json"
+   ]
+  },
+  {
+   "fr": "L'aperçu n'a pas pu être lu.",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -52751,7 +53411,8 @@
   {
    "fr": "Le corps doit être du JSON (application/json).",
    "where": [
-    "server/src/http.ts"
+    "server/src/http.ts",
+    "server/src/site.ts"
    ]
   },
   {
@@ -54076,6 +54737,12 @@
    ]
   },
   {
+   "fr": "Le jeu ouvre ce site avec un lien personnel, valable 5 minutes et une seule fois. Il faut un compte administrateur.",
+   "where": [
+    "server/site/app.js"
+   ]
+  },
+  {
    "fr": "Le jeu reste jouable sans compte.",
    "where": [
     "ui/screens/MainMenuScene.cpp"
@@ -54345,9 +55012,39 @@
    ]
   },
   {
+   "fr": "Le manifeste du paquet d'assets est illisible.",
+   "where": [
+    "server/src/assetPack.ts"
+   ]
+  },
+  {
+   "fr": "Le manifeste du paquet d'assets est introuvable sur le serveur.",
+   "where": [
+    "server/src/assetPack.ts"
+   ]
+  },
+  {
+   "fr": "Le manifeste du paquet d'assets est trop volumineux.",
+   "where": [
+    "server/src/assetPack.ts"
+   ]
+  },
+  {
+   "fr": "Le manifeste du paquet d'assets n'a pas le format attendu.",
+   "where": [
+    "server/src/assetPack.ts"
+   ]
+  },
+  {
    "fr": "Le manifeste ne correspond pas au fichier du niveau.",
    "where": [
     "server/src/campaignRevisions.ts"
+   ]
+  },
+  {
+   "fr": "Le manifeste ne correspond pas au paquet publié.",
+   "where": [
+    "server/src/assetPack.ts"
    ]
   },
   {
@@ -54868,9 +55565,33 @@
    ]
   },
   {
+   "fr": "Le paquet d'assets est introuvable sur le serveur.",
+   "where": [
+    "server/src/assetPack.ts"
+   ]
+  },
+  {
+   "fr": "Le paquet d'assets ne peut pas être lu pour l'instant.",
+   "where": [
+    "server/site/api.js"
+   ]
+  },
+  {
+   "fr": "Le paquet d'assets publié est mal enregistré.",
+   "where": [
+    "server/src/assetPack.ts"
+   ]
+  },
+  {
    "fr": "Le paquet de l'entité (à importer dans un autre jeu) :",
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp"
+   ]
+  },
+  {
+   "fr": "Le paquet est publié avec chaque version du jeu ; il apparaîtra ici après la prochaine publication.",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -56700,6 +57421,7 @@
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp",
     "editors/level_editor/LevelEditorCycle.cpp",
+    "server/site/assets.js",
     "ui/screens/AdminTasBest.cpp",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/ReplayScene.cpp",
@@ -56937,6 +57659,12 @@
    ]
   },
   {
+   "fr": "Lecture du paquet d'assets…",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "lecture du paquet impossible",
    "where": [
     "ui/screens/AdminEnemiesDelete.cpp"
@@ -57037,6 +57765,7 @@
   {
    "fr": "Lecture seule : rien n'est modifié ici.",
    "where": [
+    "server/site/assets.js",
     "ui/screens/AdminAssets.cpp"
    ]
   },
@@ -57118,6 +57847,12 @@
    "fr": "Les 26 morceaux du juke-box débloqués.",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Les 400 premières lignes sur {0}.",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -57839,6 +58574,12 @@
    "fr": "Les débris entrent en orbite !",
    "where": [
     "data/levels/noyau_03.json"
+   ]
+  },
+  {
+   "fr": "Les décisions se prennent dans le jeu : ADMINISTRATION › Modération.",
+   "where": [
+    "server/site/status.js"
    ]
   },
   {
@@ -59705,6 +60446,12 @@
    ]
   },
   {
+   "fr": "Liens de connexion au site de gestion (5 minutes, usage unique).",
+   "where": [
+    "server/src/backups.ts"
+   ]
+  },
+  {
    "fr": "Liens du titan actifs : {0} / {1}",
    "where": [
     "ui/screens/RaidTitanScene.cpp"
@@ -60481,6 +61228,12 @@
    ]
   },
   {
+   "fr": "Lu à {0}",
+   "where": [
+    "server/site/status.js"
+   ]
+  },
+  {
    "fr": "Lu à {0} · chaque carte ouvre sa section (clic, Entrée ou A).",
    "where": [
     "ui/screens/AdminDashboard.cpp"
@@ -60815,6 +61568,7 @@
   {
    "fr": "Maintenance en cours : les joueurs ne peuvent rien modifier.",
    "where": [
+    "server/site/status.js",
     "ui/screens/AdminDashboard.cpp"
    ]
   },
@@ -61115,6 +61869,12 @@
    ]
   },
   {
+   "fr": "manquants : le paquet ne peut pas être lu",
+   "where": [
+    "server/site/status.js"
+   ]
+  },
+  {
    "fr": "manteau",
    "where": [
     "data/enemies/jardinier.json",
@@ -61130,6 +61890,7 @@
   {
    "fr": "manuelle",
    "where": [
+    "server/site/status.js",
     "ui/screens/AdminDashboard.cpp"
    ]
   },
@@ -61427,6 +62188,7 @@
   {
    "fr": "Masqués en attente",
    "where": [
+    "server/site/status.js",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -63368,6 +64130,8 @@
   {
    "fr": "Modération",
    "where": [
+    "server/site/journal.js",
+    "server/site/status.js",
     "ui/screens/AdminNav.cpp",
     "ui/screens/AdminScene.cpp"
    ]
@@ -64438,6 +65202,7 @@
   {
    "fr": "motif : {0}",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -64613,6 +65378,7 @@
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
     "game/content/AssetCatalog.cpp",
+    "server/site/assets.js",
     "ui/screens/SettingsScene.cpp"
    ]
   },
@@ -64656,6 +65422,7 @@
    "fr": "Musiques",
    "where": [
     "game/content/AssetCatalog.cpp",
+    "server/site/assets.js",
     "ui/screens/AdminAssets.cpp",
     "ui/screens/CollectionScene.cpp"
    ]
@@ -65120,6 +65887,12 @@
   },
   {
    "fr": "Méthode non autorisée pour cette route.",
+   "where": [
+    "server/src/index.ts"
+   ]
+  },
+  {
+   "fr": "Méthode non autorisée.",
    "where": [
     "server/src/index.ts"
    ]
@@ -66724,6 +67497,12 @@
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/OnlineRankingScene.cpp",
     "ui/screens/PauseMenu.cpp"
+   ]
+  },
+  {
+   "fr": "non communiquée par Cloudflare",
+   "where": [
+    "server/site/status.js"
    ]
   },
   {
@@ -69744,6 +70523,12 @@
    ]
   },
   {
+   "fr": "Ouvre le jeu : ADMINISTRATION › Assets › Ouvrir le site de gestion",
+   "where": [
+    "server/site/app.js"
+   ]
+  },
+  {
    "fr": "Ouvrez une création : elle se voit ici comme dans le jeu.",
    "where": [
     "ui/studio/StudioFrise.cpp"
@@ -70041,6 +70826,12 @@
    ]
   },
   {
+   "fr": "pack.bin plus court que son manifeste",
+   "where": [
+    "server/src/assetPack.ts"
+   ]
+  },
+  {
    "fr": "package",
    "where": [
     "ui/screens/AdminEnemiesDelete.cpp",
@@ -70119,6 +70910,12 @@
    "fr": "Page suspendue",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Page {0}",
+   "where": [
+    "server/site/journal.js"
    ]
   },
   {
@@ -70347,6 +71144,18 @@
    ]
   },
   {
+   "fr": "Paquet d'assets",
+   "where": [
+    "server/site/status.js"
+   ]
+  },
+  {
+   "fr": "Paquet de la version {0} · publié le {1} · {2} assets · {3}",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "paquet impossible : {0}",
    "where": [
     "ui/screens/AdminEnemiesDelete.cpp"
@@ -70374,6 +71183,12 @@
    "fr": "paquet trop grand (au plus 16 Mio)",
    "where": [
     "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "Paquets publiés",
+   "where": [
+    "server/site/status.js"
    ]
   },
   {
@@ -71308,6 +72123,12 @@
    "fr": "Pas d'aperçu : l'animation ou la planche ne se lit pas.",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Pas d'aperçu pour ce type de fichier.",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -72880,6 +73701,7 @@
     "editors/enemy_editor/EnemyEditorScene.cpp",
     "editors/level_editor/LevelEditorCycle.cpp",
     "engine/input/InputTypes.cpp",
+    "server/site/assets.js",
     "ui/screens/AdminTasBest.cpp",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/ReplayScene.cpp",
@@ -74422,6 +75244,7 @@
    "fr": "Planche",
    "where": [
     "editors/enemy_editor/EnemyEditorParts.cpp",
+    "server/site/assets.js",
     "ui/screens/AdminAssets.cpp"
    ]
   },
@@ -74452,6 +75275,12 @@
    ]
   },
   {
+   "fr": "Planche introuvable dans le paquet.",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "Planche remplacée ({0} × {1}) : « Enregistrer » l'écrit avec l'animation.",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp"
@@ -74461,6 +75290,12 @@
    "fr": "Planche retouchée : « Enregistrer » l'écrit avec l'animation.",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
+   "fr": "Planche seule : les clips n'ont pas pu être lus.",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -76200,13 +77035,15 @@
   {
    "fr": "Police",
    "where": [
-    "game/content/AssetCatalog.cpp"
+    "game/content/AssetCatalog.cpp",
+    "server/site/assets.js"
    ]
   },
   {
    "fr": "Polices",
    "where": [
     "game/content/AssetCatalog.cpp",
+    "server/site/assets.js",
     "ui/screens/AdminAssets.cpp"
    ]
   },
@@ -77682,6 +78519,13 @@
    ]
   },
   {
+   "fr": "Production",
+   "where": [
+    "server/site/app.js",
+    "server/site/status.js"
+   ]
+  },
+  {
    "fr": "Profil",
    "where": [
     "ui/screens/AdminCreations.cpp",
@@ -78209,6 +79053,7 @@
   {
    "fr": "Précédent",
    "where": [
+    "server/site/journal.js",
     "ui/screens/PowerGuideScene.cpp"
    ]
   },
@@ -78387,6 +79232,13 @@
    ]
   },
   {
+   "fr": "Préproduction",
+   "where": [
+    "server/site/app.js",
+    "server/site/status.js"
+   ]
+  },
+  {
    "fr": "Présence",
    "where": [
     "ui/screens/AdminScene.cpp",
@@ -78555,6 +79407,12 @@
    "fr": "présente",
    "where": [
     "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
+   "fr": "présents",
+   "where": [
+    "server/site/status.js"
    ]
   },
   {
@@ -78944,6 +79802,12 @@
    ]
   },
   {
+   "fr": "Publié le",
+   "where": [
+    "server/site/status.js"
+   ]
+  },
+  {
    "fr": "Publié sans vérification : la course la fera",
    "where": [
     "ui/screens/CommunityPublishScene.cpp"
@@ -78953,6 +79817,12 @@
    "fr": "Publiée en ligne, mais pas installée ici ({0}) : elle le sera à la prochaine connexion.",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Publiée le",
+   "where": [
+    "server/site/status.js"
    ]
   },
   {
@@ -79447,6 +80317,7 @@
   {
    "fr": "Quand",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -80168,6 +81039,7 @@
    "fr": "Raid",
    "where": [
     "game/raid/RaidChat.cpp",
+    "server/site/journal.js",
     "ui/screens/AdminRaids.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/NotificationsScene.cpp",
@@ -80565,6 +81437,7 @@
    "fr": "Raids",
    "where": [
     "engine/input/InputTypes.cpp",
+    "server/site/journal.js",
     "ui/screens/AdminDashboard.cpp",
     "ui/screens/AdminNav.cpp",
     "ui/screens/AdminScene.cpp",
@@ -81889,6 +82762,7 @@
   {
    "fr": "Rechercher",
    "where": [
+    "server/site/assets.js",
     "ui/screens/ClanScene.cpp",
     "ui/studio/Studio.cpp"
    ]
@@ -81897,6 +82771,12 @@
    "fr": "Rechercher : nom, chemin, dossier, type, ennemi, niveau…",
    "where": [
     "ui/screens/AdminAssets.cpp"
+   ]
+  },
+  {
+   "fr": "Rechercher : nom, chemin, dossier, utilisé par…",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -82254,6 +83134,7 @@
   {
    "fr": "record à vérifier",
    "where": [
+    "server/site/status.js",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -82389,6 +83270,7 @@
   {
    "fr": "records à vérifier",
    "where": [
+    "server/site/status.js",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -82667,6 +83549,7 @@
   {
    "fr": "Refus",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -82720,6 +83603,12 @@
    "fr": "Refusé : un joueur vient d'obtenir un résultat sur ce défi.",
    "where": [
     "ui/screens/AdminCalendar.cpp"
+   ]
+  },
+  {
+   "fr": "Refusé par le serveur ({0}).",
+   "where": [
+    "server/site/api.js"
    ]
   },
   {
@@ -84576,6 +85465,12 @@
    ]
   },
   {
+   "fr": "Replier {0}",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "Repos",
    "where": [
     "ui/screens/CreatureArt.cpp",
@@ -84711,6 +85606,13 @@
    "fr": "requête impossible",
    "where": [
     "game/online/HttpTransportWinHttp.cpp"
+   ]
+  },
+  {
+   "fr": "Requête refusée : elle ne vient pas du site de gestion.",
+   "where": [
+    "server/site/api.js",
+    "server/src/site.ts"
    ]
   },
   {
@@ -84991,6 +85893,7 @@
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
     "editors/level_editor/LevelEditorLayout.cpp",
+    "server/site/assets.js",
     "ui/online/RaidTestGuests.cpp",
     "ui/screens/AdminAssets.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
@@ -85023,7 +85926,14 @@
   {
    "fr": "Retirer des favoris",
    "where": [
+    "server/site/assets.js",
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Retirer des favoris : {0}",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -85139,6 +86049,12 @@
    "fr": "Retiré de vos favoris.",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Retiré des favoris.",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -85714,6 +86630,7 @@
   {
    "fr": "Rien d'inscrit pour ces filtres.",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -85798,6 +86715,7 @@
   {
    "fr": "Rien n'attend de décision.",
    "where": [
+    "server/site/status.js",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -86193,7 +87111,8 @@
    "fr": "Route inconnue.",
    "where": [
     "server/src/adminRoles.ts",
-    "server/src/index.ts"
+    "server/src/index.ts",
+    "server/src/site.ts"
    ]
   },
   {
@@ -88211,6 +89130,7 @@
   {
    "fr": "révision {0}",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminEnemies.cpp",
     "ui/screens/ProjectsScene.cpp"
    ]
@@ -88304,6 +89224,7 @@
    "fr": "Rôle",
    "where": [
     "editors/enemy_editor/EnemyEditorParts.cpp",
+    "server/site/journal.js",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -88334,6 +89255,7 @@
   {
    "fr": "Rôles",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -88407,6 +89329,12 @@
    "fr": "S'envole",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "s'est connecté au site de gestion",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -89679,6 +90607,7 @@
   {
    "fr": "Sauvegarde",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -89749,8 +90678,16 @@
    ]
   },
   {
+   "fr": "sauvegarde échouée",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "Sauvegardes",
    "where": [
+    "server/site/journal.js",
+    "server/site/status.js",
     "ui/screens/AdminDashboard.cpp",
     "ui/screens/AdminNav.cpp"
    ]
@@ -90475,6 +91412,12 @@
    ]
   },
   {
+   "fr": "Sections du site",
+   "where": [
+    "server/site/index.html"
+   ]
+  },
+  {
    "fr": "sections {0} à {1}",
    "where": [
     "ui/screens/AdminTas.cpp"
@@ -90823,6 +91766,7 @@
   {
    "fr": "Serveur",
    "where": [
+    "server/site/status.js",
     "ui/online/RaidChatUi.cpp",
     "ui/screens/AdminBackups.cpp",
     "ui/screens/OnlineSettingsScene.cpp"
@@ -90857,6 +91801,7 @@
   {
    "fr": "Serveur injoignable : rien n'a pu être lu.",
    "where": [
+    "server/site/api.js",
     "ui/screens/AdminDashboard.cpp",
     "ui/screens/AdminScene.cpp"
    ]
@@ -90924,6 +91869,7 @@
   {
    "fr": "Service temporairement indisponible.",
    "where": [
+    "server/site/api.js",
     "server/src/index.ts"
    ]
   },
@@ -91486,6 +92432,12 @@
    ]
   },
   {
+   "fr": "Session du site de gestion expirée : ouvrez un nouveau lien depuis le jeu.",
+   "where": [
+    "server/src/site.ts"
+   ]
+  },
+  {
    "fr": "Session expirée : reconnectez-vous.",
    "where": [
     "server/src/auth.ts"
@@ -91508,6 +92460,12 @@
    "fr": "Session révoquée.",
    "where": [
     "server/src/auth.ts"
+   ]
+  },
+  {
+   "fr": "Session terminée : ouvre un nouveau lien depuis le jeu.",
+   "where": [
+    "server/site/api.js"
    ]
   },
   {
@@ -91534,6 +92492,12 @@
    "fr": "Sessions de rattrapage : après l'événement officiel, les joueurs absents découvrent le raid avec leurs propres instances (un membre s'inscrit, son clan avec lui) et gagnent la combinaison « Écorce d'Asterion » argentée ; le résultat officiel ne change jamais.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Sessions du site de gestion : jamais sauvegardées.",
+   "where": [
+    "server/src/backups.ts"
    ]
   },
   {
@@ -92163,15 +93127,35 @@
    ]
   },
   {
+   "fr": "Site",
+   "where": [
+    "server/site/journal.js",
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "Site de gestion",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Site de gestion indisponible.",
+   "where": [
+    "server/src/index.ts"
    ]
   },
   {
    "fr": "Site ouvert dans ton navigateur (lien valable {0})",
    "where": [
     "ui/screens/AdminSiteLink.cpp"
+   ]
+  },
+  {
+   "fr": "site|Déconnexion",
+   "where": [
+    "server/site/index.html"
    ]
   },
   {
@@ -92565,7 +93549,8 @@
    "fr": "Son",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
-    "game/content/AssetCatalog.cpp"
+    "game/content/AssetCatalog.cpp",
+    "server/site/assets.js"
    ]
   },
   {
@@ -93048,6 +94033,7 @@
    "fr": "Sons",
    "where": [
     "game/content/AssetCatalog.cpp",
+    "server/site/assets.js",
     "ui/screens/AdminAssets.cpp"
    ]
   },
@@ -94676,6 +95662,7 @@
   {
    "fr": "Suivant",
    "where": [
+    "server/site/journal.js",
     "ui/screens/GiftsScene.cpp",
     "ui/screens/PowerGuideScene.cpp"
    ]
@@ -95689,6 +96676,7 @@
   {
    "fr": "Système",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminReports.cpp",
     "ui/screens/AdminScene.cpp"
    ]
@@ -96216,6 +97204,8 @@
   {
    "fr": "Taille",
    "where": [
+    "server/site/assets.js",
+    "server/site/status.js",
     "ui/screens/AdminAssets.cpp",
     "ui/screens/AdminBackups.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
@@ -96261,6 +97251,12 @@
    "fr": "Taille de la fenêtre",
    "where": [
     "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "taille différente de celle publiée",
+   "where": [
+    "server/site/status.js"
    ]
   },
   {
@@ -96388,6 +97384,7 @@
   {
    "fr": "TAS",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminDashboard.cpp",
     "ui/screens/AdminNav.cpp",
     "ui/screens/AdminScene.cpp",
@@ -98659,6 +99656,7 @@
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
     "game/levels/ObjectTypes.cpp",
+    "server/site/assets.js",
     "ui/screens/AdminCalendar.cpp"
    ]
   },
@@ -98692,6 +99690,12 @@
    "fr": "texte ou couleur invalide",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Textes",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -99803,6 +100807,7 @@
    "fr": "Tous les assets",
    "where": [
     "game/content/AssetCatalog.cpp",
+    "server/site/assets.js",
     "ui/screens/AdminAssets.cpp"
    ]
   },
@@ -100009,6 +101014,7 @@
   {
    "fr": "Tout",
    "where": [
+    "server/site/assets.js",
     "ui/screens/AdminAssets.cpp",
     "ui/screens/AdminTasMap.cpp"
    ]
@@ -100284,6 +101290,7 @@
   {
    "fr": "Toutes les actions",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -101293,6 +102300,12 @@
    ]
   },
   {
+   "fr": "Trop de requêtes : réessaie dans un instant.",
+   "where": [
+    "server/site/api.js"
+   ]
+  },
+  {
    "fr": "Trop de requêtes, réessayez plus tard.",
    "where": [
     "server/src/ratelimit.ts"
@@ -101314,6 +102327,12 @@
    "fr": "Trop loin pour l'Onde ! Maintenez Attaque pour charger, relâchez pour toucher le récepteur.",
    "where": [
     "data/levels/pyralis_02.json"
+   ]
+  },
+  {
+   "fr": "Trop lourd pour un ZIP : {0} (au plus {1}). Télécharge un sous-dossier.",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -101533,6 +102552,7 @@
     "editors/level_editor/LevelEditorLayout.cpp",
     "game/enemies/BossAttackSheet.cpp",
     "game/levels/ObjectTypes.cpp",
+    "server/site/assets.js",
     "ui/screens/AdminAssets.cpp",
     "ui/screens/AdminBackups.cpp"
    ]
@@ -101554,6 +102574,12 @@
     "ui/screens/AdminAssets.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Type d'action",
+   "where": [
+    "server/site/journal.js"
    ]
   },
   {
@@ -101864,6 +102890,7 @@
   {
    "fr": "Télécharger",
    "where": [
+    "server/site/assets.js",
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/ReplayDownloadUi.cpp"
    ]
@@ -101902,6 +102929,12 @@
    "fr": "Télécharger la copie du {0}",
    "where": [
     "ui/screens/AdminBackups.cpp"
+   ]
+  },
+  {
+   "fr": "Télécharger le dossier (.zip)",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -103660,6 +104693,7 @@
   {
    "fr": "Une copie est en cours.",
    "where": [
+    "server/site/status.js",
     "ui/screens/AdminDashboard.cpp"
    ]
   },
@@ -103940,6 +104974,7 @@
   {
    "fr": "Une image",
    "where": [
+    "server/site/assets.js",
     "ui/screens/AdminAssets.cpp"
    ]
   },
@@ -104895,6 +105930,7 @@
   {
    "fr": "Utilisé par",
    "where": [
+    "server/site/assets.js",
     "ui/screens/AdminAssets.cpp"
    ]
   },
@@ -106272,6 +107308,7 @@
    "fr": "Version",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
+    "server/site/status.js",
     "ui/screens/AdminReports.cpp",
     "ui/screens/ContentManagerScene.cpp",
     "ui/screens/NotificationsScene.cpp"
@@ -106388,6 +107425,12 @@
    ]
   },
   {
+   "fr": "Version de l'API",
+   "where": [
+    "server/site/status.js"
+   ]
+  },
+  {
    "fr": "Version de la simulation",
    "where": [
     "ui/screens/AdminReports.cpp",
@@ -106450,6 +107493,7 @@
   {
    "fr": "Version du jeu",
    "where": [
+    "server/site/status.js",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -106542,6 +107586,12 @@
    "fr": "Version du projet gardée",
    "where": [
     "editors/level_editor/LevelEditorLive.cpp"
+   ]
+  },
+  {
+   "fr": "Version du Worker",
+   "where": [
+    "server/site/status.js"
    ]
   },
   {
@@ -108756,6 +109806,12 @@
    "fr": "Vous avez déjà {0} candidatures en attente : retirez-en une d'abord.",
    "where": [
     "server/src/clans.ts"
+   ]
+  },
+  {
+   "fr": "Vous avez déjà {0} favoris : retirez-en avant d'en ajouter.",
+   "where": [
+    "server/src/site.ts"
    ]
   },
   {
@@ -111971,8 +113027,15 @@
    ]
   },
   {
+   "fr": "{0} asset",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "{0} assets",
    "where": [
+    "server/site/assets.js",
     "ui/screens/AdminAssets.cpp"
    ]
   },
@@ -112983,6 +114046,12 @@
    ]
   },
   {
+   "fr": "{0} entrées du manifeste ont été écartées (chemin, taille ou position invalides).",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "{0} envoi(s) en attente",
    "where": [
     "ui/screens/OnlineRankingScene.cpp"
@@ -113262,9 +114331,21 @@
    ]
   },
   {
+   "fr": "{0} favori n'est plus dans le paquet actuel :",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "{0} favoris",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} favoris ne sont plus dans le paquet actuel :",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -113336,6 +114417,7 @@
   {
    "fr": "{0} fois",
    "where": [
+    "server/site/journal.js",
     "ui/screens/AdminTasMemory.cpp"
    ]
   },
@@ -113356,6 +114438,7 @@
    "fr": "{0} Go",
    "where": [
     "engine/core/SystemStats.cpp",
+    "server/site/i18n.js",
     "ui/screens/AdminBackups.cpp",
     "ui/screens/AdminReports.cpp"
    ]
@@ -113915,6 +114998,7 @@
    "where": [
     "engine/core/SystemStats.cpp",
     "game/content/AssetCatalog.cpp",
+    "server/site/i18n.js",
     "ui/screens/AdminBackups.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/ContentManagerScene.cpp",
@@ -114147,6 +115231,7 @@
    "where": [
     "engine/core/SystemStats.cpp",
     "game/content/AssetCatalog.cpp",
+    "server/site/i18n.js",
     "ui/screens/AdminBackups.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/ContentManagerScene.cpp",
@@ -114586,6 +115671,18 @@
    "fr": "{0} objets, {1} ennemis, {2} pouvoirs",
    "where": [
     "ui/screens/ContentManagerScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} octet",
+   "where": [
+    "server/site/i18n.js"
+   ]
+  },
+  {
+   "fr": "{0} octets",
+   "where": [
+    "server/site/i18n.js"
    ]
   },
   {
@@ -115155,7 +116252,8 @@
    "fr": "{0} s",
    "where": [
     "data/raids/asterion_sheets.json",
-    "data/raids/horloger_sheets.json"
+    "data/raids/horloger_sheets.json",
+    "server/site/assets.js"
    ]
   },
   {
@@ -120366,6 +121464,13 @@
     "ui/screens/AdminTas.cpp",
     "ui/screens/OnlineSettingsScene.cpp",
     "ui/screens/RaidEventScene.cpp"
+   ]
+  },
+  {
+   "fr": "État du serveur",
+   "where": [
+    "server/site/index.html",
+    "server/site/status.js"
    ]
   },
   {
