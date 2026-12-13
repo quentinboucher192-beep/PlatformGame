@@ -7677,6 +7677,24 @@
    ]
   },
   {
+   "fr": "Atelier Claude : dessins terminés",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Atelier Claude : refusé, je relance",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Atelier Claude arrêté",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "ATELIER DE L'HORLOGER",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -9943,6 +9961,12 @@
    "fr": "Aucune candidature ni invitation pour ce clan.",
    "where": [
     "server/src/clans.ts"
+   ]
+  },
+  {
+   "fr": "Aucune case n'a été dessinée.",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -17893,6 +17917,12 @@
    "where": [
     "server/src/challenges.ts",
     "server/src/records.ts"
+   ]
+  },
+  {
+   "fr": "Cette texture est en cours de dessin sur un autre poste.",
+   "where": [
+    "server/src/aiDraw.ts"
    ]
   },
   {
@@ -34684,6 +34714,18 @@
    "fr": "En cours d'exploration.",
    "where": [
     "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "En cours de dessin par Claude sur ce poste",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
+   "fr": "En cours de dessin par Claude sur un autre poste ({0})",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -63607,6 +63649,12 @@
    "fr": "liste de récompenses attendue (une au moins)",
    "where": [
     "server/src/gifts.ts"
+   ]
+  },
+  {
+   "fr": "liste de {0} chemins au plus attendue",
+   "where": [
+    "server/src/aiDraw.ts"
    ]
   },
   {
@@ -103611,6 +103659,12 @@
    ]
   },
   {
+   "fr": "Texture en cours de dessin sur un autre poste ({0}, depuis {1}) : attends qu'il ait fini, ou choisis une autre texture.",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Textures",
    "where": [
     "server/site/journal.js",
@@ -120026,6 +120080,12 @@
    ]
   },
   {
+   "fr": "{0} Nouvel essai automatique dans {1} s ({2}/{3}).",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "{0} nouvelle",
    "where": [
     "ui/studio/Studio.cpp"
@@ -121445,6 +121505,12 @@
    "fr": "{0} zones, {1} antres de gigaboss, {2} combat(s) prêt(s), {3} liens",
    "where": [
     "server/src/raidWorld.ts"
+   ]
+  },
+  {
+   "fr": "{0} {0|case dessinée|cases dessinées} : vérifie, puis « Proposer la planche ».",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -127357,6 +127423,12 @@
    "fr": "◊ ouvert par une autre branche",
    "where": [
     "ui/screens/RaidBranchScene.cpp"
+   ]
+  },
+  {
+   "fr": "✎ sur un autre poste ({0})",
+   "where": [
+    "server/site/atelier.js"
    ]
   }
  ]

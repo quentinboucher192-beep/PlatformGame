@@ -9,10 +9,12 @@
 //   GET  /site/ai/status          is a key configured, the model, the day's spending and its ceiling
 //   GET  /site/ai/plan?path=…     the cells of a texture (the grid of its animations), its accepted scales
 //   POST /site/ai/turn            {path, effort, messages} → text/event-stream: start, thinking, text, fallback, done | error
+//   GET  /site/ai/locks           the textures being drawn, and by whom (a session of the site: one computer)
+//   POST /site/ai/locks {paths}   this session holds `paths` (renewed), and releases its other textures
 
 import { loadCurrentPack, type PackAsset } from "./assetPack";
 import { animationsOf, planSheet } from "./assetTemplate";
-import { ApiError, Errors, json, log, nowIso, readLimited, type Ctx } from "./http";
+import { ApiError, Errors, json, log, nowIso, readJsonObject, readLimited, type Ctx } from "./http";
 import { allowedScales } from "./pngCheck";
 import { RULES, rateLimit } from "./ratelimit";
 import type { SiteAuth } from "./site";
@@ -28,6 +30,9 @@ const MAX_TOKENS = 16000;
 const EFFORTS = ["low", "medium", "high"] as const;
 type Effort = (typeof EFFORTS)[number];
 const DEFAULT_BUDGET_USD = 10;
+/** A texture stays held this long after its last renewal (an answer of Claude, or the atelier's renewal each minute). */
+const LOCK_SECONDS = 180;
+const LOCKS_MAX = 200;
 
 // What a browser may send: a conversation about one frame (its pictures, the SVGs already drawn as models).
 const BODY_MAX = 12 * 1024 * 1024;
@@ -141,6 +146,50 @@ export async function plan(ctx: Ctx, _auth: SiteAuth): Promise<Response> {
     });
 }
 
+// ------------------------------------------------------------------ who is drawing what (table ai_locks)
+
+/** Claims `paths` for this session: free ones, lapsed ones and its own (renewed); another session's stay its. */
+function claimStatement(ctx: Ctx, auth: SiteAuth, paths: string[]): D1PreparedStatement {
+    const now = new Date();
+    return ctx.env.DB.prepare(
+        `INSERT INTO ai_locks (path, session, player_id, since, expires_at)
+         SELECT value, ?1, ?2, ?3, ?4 FROM json_each(?5) WHERE true
+         ON CONFLICT (path) DO UPDATE SET session = excluded.session, player_id = excluded.player_id, expires_at = excluded.expires_at,
+             since = CASE WHEN ai_locks.session = excluded.session THEN ai_locks.since ELSE excluded.since END
+         WHERE ai_locks.session = excluded.session OR ai_locks.expires_at <= excluded.since`,
+    ).bind(auth.sessionHash, auth.player.id, now.toISOString(), new Date(now.getTime() + LOCK_SECONDS * 1000).toISOString(), JSON.stringify(paths));
+}
+
+const LOCK_LIST = `SELECT l.path, l.session, l.since, p.username FROM ai_locks l LEFT JOIN players p ON p.id = l.player_id WHERE l.expires_at > ?1 ORDER BY l.path`;
+
+function lockList(rows: { path: string; session: string; since: string; username: string | null }[], auth: SiteAuth) {
+    return rows.map((r) => ({ path: r.path, by: r.username ?? "", since: r.since, mine: r.session === auth.sessionHash }));
+}
+
+/** GET /site/ai/locks — {locks: [{path, by, since, mine}]}: `mine`, held by this session of the site. */
+export async function locks(ctx: Ctx, auth: SiteAuth): Promise<Response> {
+    const { results } = await ctx.env.DB.prepare(LOCK_LIST).bind(nowIso()).all<{ path: string; session: string; since: string; username: string | null }>();
+    return json(ctx, { locks: lockList(results, auth) });
+}
+
+/** POST /site/ai/locks {paths} — this session holds `paths` (those of the pack; another session's stay its) and releases its others. */
+export async function holdLocks(ctx: Ctx, auth: SiteAuth): Promise<Response> {
+    await rateLimit(ctx, RULES.siteWrite, "player:" + auth.player.id);
+    const raw = (await readJsonObject(ctx, 128 * 1024)).paths;
+    if (!Array.isArray(raw) || raw.length > LOCKS_MAX || !raw.every((p) => str(p, 512)))
+        throw Errors.validation([{ field: "paths", message: `liste de ${LOCKS_MAX} chemins au plus attendue` }]);
+    const pack = await loadCurrentPack(ctx.env);
+    const paths = [...new Set(raw as string[])].filter((p) => pack?.byPath.has(p));
+    const now = nowIso();
+    const db = ctx.env.DB;
+    const out = await db.batch([
+        db.prepare("DELETE FROM ai_locks WHERE expires_at <= ?1 OR (session = ?2 AND path NOT IN (SELECT value FROM json_each(?3)))").bind(now, auth.sessionHash, JSON.stringify(paths)),
+        claimStatement(ctx, auth, paths),
+        db.prepare(LOCK_LIST).bind(now),
+    ]);
+    return json(ctx, { locks: lockList(out[2]!.results as { path: string; session: string; since: string; username: string | null }[], auth) });
+}
+
 // ------------------------------------------------------------------ the conversation sent by the browser
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
@@ -182,19 +231,6 @@ function cleanMessages(raw: unknown): Message[] {
     });
     if (out[out.length - 1]!.role !== "user") throw bad("le dernier message est celui de l'administrateur");
     return out;
-}
-
-/**
- * The blocks to replay on the next turn: after a fallback in the middle of an answer, the thinking before the last
- * `fallback` block is left out (the block itself stays where it was: the API checks the thinking around it).
- */
-function echoable(blocks: Block[]): Block[] {
-    const list = blocks.filter((b) => isObj(b) && ["text", "thinking", "redacted_thinking", "fallback"].includes(String(b.type)));
-    let last = -1;
-    list.forEach((b, i) => {
-        if (b.type === "fallback") last = i;
-    });
-    return list.filter((b, i) => !(i < last && (b.type === "thinking" || b.type === "redacted_thinking")));
 }
 
 interface Usage {
@@ -239,10 +275,9 @@ async function upstreamError(res: Response): Promise<ApiError> {
 }
 
 /**
- * POST /site/ai/turn {path, effort?, messages} — one answer of Claude, streamed (text/event-stream). Events: `start`
- * {model}; `thinking` {} (Claude thinks before writing); `text` {text} (a piece of its answer); `fallback` {model}
- * (another model takes over after a refusal); then `done` {content (to replay unchanged next time), stop_reason,
- * model, usage, cost_usd, spent_usd, limit_usd} or `error` {code, message, cost_usd, spent_usd}.
+ * POST /site/ai/turn {path, effort?, messages} — one answer of Claude, streamed (text/event-stream): the Messages
+ * API's own events, as they come (the page puts the answer together and replays its blocks unchanged), then `done`
+ * {stop_reason, model, usage, cost_usd, spent_usd, limit_usd} or `failed` {code, message, cost_usd, spent_usd, limit_usd}.
  */
 export async function turn(ctx: Ctx, auth: SiteAuth): Promise<Response> {
     const key = env(ctx).ANTHROPIC_API_KEY;
@@ -268,6 +303,15 @@ export async function turn(ctx: Ctx, auth: SiteAuth): Promise<Response> {
         throw Errors.validation([{ field: "effort", message: "low, medium ou high" }]);
     })();
     const messages = cleanMessages(body.messages);
+    // Another computer drawing this texture keeps it; each answer renews this session's hold.
+    const db = ctx.env.DB;
+    const held = await db.batch([
+        claimStatement(ctx, auth, [asset.path]),
+        db.prepare("SELECT l.session, l.since, p.username FROM ai_locks l LEFT JOIN players p ON p.id = l.player_id WHERE l.path = ?1").bind(asset.path),
+    ]);
+    const holder = held[1]!.results[0] as { session: string; since: string; username: string | null } | undefined;
+    if (holder && holder.session !== auth.sessionHash)
+        throw new ApiError(409, "AI_TEXTURE_BUSY", "Cette texture est en cours de dessin sur un autre poste.", { by: holder.username ?? "", since: holder.since });
     const limit = budgetLimit(ctx);
     const spent = await spentToday(ctx);
     if (spent >= limit)
@@ -302,71 +346,51 @@ export async function turn(ctx: Ctx, auth: SiteAuth): Promise<Response> {
     const writer = writable.getWriter();
     const enc = new TextEncoder();
     let open = true;
-    const send = async (event: string, data: unknown) => {
+    const write = async (bytes: Uint8Array) => {
         if (!open) return;
         try {
-            await writer.write(enc.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+            await writer.write(bytes);
         } catch {
             open = false; // The page was closed: the answer is still read to its end and counted.
         }
     };
+    const send = (event: string, data: unknown) => write(enc.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+    // Claude's events go to the page as they come, unread: the page puts the answer together. Reading each of them
+    // here cost more than the 10 ms of CPU of a request on Cloudflare's free plan (« Worker exceeded CPU time limit »).
     const pump = (async () => {
-        const blocks: Block[] = [];
-        let model = AI_MODEL;
-        let usage: Usage = {};
-        let stop: string | null = null;
+        const reader = upstream.body!.getReader();
+        const dec = new TextDecoder();
+        let raw = "";
         let failed: string | null = null;
-        let thinking = false;
-        const reader = upstream.body!.pipeThrough(new TextDecoderStream()).getReader();
-        let buf = "";
         try {
             for (;;) {
                 const { done, value } = await reader.read();
                 if (done) break;
-                buf += value;
-                let cut: number;
-                while ((cut = buf.indexOf("\n\n")) >= 0) {
-                    const chunk = buf.slice(0, cut);
-                    buf = buf.slice(cut + 2);
-                    const data = chunk
-                        .split("\n")
-                        .filter((l) => l.startsWith("data:"))
-                        .map((l) => l.slice(5).trimStart())
-                        .join("\n");
-                    if (!data) continue;
-                    let ev: Record<string, any>;
-                    try {
-                        ev = JSON.parse(data);
-                    } catch {
-                        continue;
-                    }
-                    if (ev.type === "message_start") {
-                        model = typeof ev.message?.model === "string" ? ev.message.model : model;
-                        usage = { ...(ev.message?.usage ?? {}) };
-                        await send("start", { model });
-                    } else if (ev.type === "content_block_start" && isObj(ev.content_block) && typeof ev.index === "number") {
-                        blocks[ev.index] = { ...ev.content_block };
-                        if (ev.content_block.type === "thinking" && !thinking) {
-                            thinking = true;
-                            await send("thinking", {});
-                        }
-                        if (ev.content_block.type === "fallback") await send("fallback", { model: (ev.content_block.to as { model?: string })?.model ?? "" });
-                    } else if (ev.type === "content_block_delta" && typeof ev.index === "number" && isObj(blocks[ev.index]) && isObj(ev.delta)) {
-                        const b = blocks[ev.index]!;
-                        const d = ev.delta;
-                        if (d.type === "text_delta" && typeof d.text === "string") {
-                            b.text = String(b.text ?? "") + d.text;
-                            await send("text", { text: d.text });
-                        } else if (d.type === "thinking_delta" && typeof d.thinking === "string") b.thinking = String(b.thinking ?? "") + d.thinking;
-                        else if (d.type === "signature_delta" && typeof d.signature === "string") b.signature = String(b.signature ?? "") + d.signature;
-                    } else if (ev.type === "message_delta") {
-                        if (typeof ev.delta?.stop_reason === "string") stop = ev.delta.stop_reason;
-                        if (isObj(ev.usage)) usage = { ...usage, ...(ev.usage as Usage) };
-                    } else if (ev.type === "error") failed = String(ev.error?.message ?? ev.error?.type ?? "erreur").slice(0, 300);
-                }
+                raw += dec.decode(value, { stream: true });
+                await write(value);
             }
+            raw += dec.decode();
         } catch {
-            failed ??= "le flux s'est interrompu";
+            failed = "le flux s'est interrompu";
+        }
+        // Then only the few events that say the model, the cost and the end.
+        let model = AI_MODEL;
+        let usage: Usage = {};
+        let stop: string | null = null;
+        for (const [, name, data] of raw.matchAll(/^event: (message_start|message_delta|error)\r?\ndata: (.*)$/gm)) {
+            let ev: Record<string, any>;
+            try {
+                ev = JSON.parse(data!);
+            } catch {
+                continue;
+            }
+            if (name === "message_start") {
+                model = typeof ev.message?.model === "string" ? ev.message.model : model;
+                usage = { ...(ev.message?.usage ?? {}) };
+            } else if (name === "message_delta") {
+                if (typeof ev.delta?.stop_reason === "string") stop = ev.delta.stop_reason;
+                if (isObj(ev.usage)) usage = { ...usage, ...(ev.usage as Usage) };
+            } else failed = String(ev.error?.message ?? ev.error?.type ?? "erreur").slice(0, 300);
         }
         const cost = costOf(model, usage);
         const t = totals(usage);
@@ -381,10 +405,9 @@ export async function turn(ctx: Ctx, auth: SiteAuth): Promise<Response> {
             log("error", "ai_usage_not_recorded", { error: String(e), cost });
         }
         const spentNow = Math.round((spent + cost) * 10000) / 10000;
-        if (failed) await send("error", { code: "AI_STREAM_FAILED", message: `Claude s'est interrompu : ${failed}`, cost_usd: cost, spent_usd: spentNow, limit_usd: limit });
+        if (failed) await send("failed", { code: "AI_STREAM_FAILED", message: `Claude s'est interrompu : ${failed}`, cost_usd: cost, spent_usd: spentNow, limit_usd: limit });
         else
             await send("done", {
-                content: echoable(blocks),
                 stop_reason: stop,
                 model,
                 usage: { input_tokens: t.input, output_tokens: t.output, cache_read_input_tokens: t.cacheRead, cache_creation_input_tokens: t.cacheWrite },

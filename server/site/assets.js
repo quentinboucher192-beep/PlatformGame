@@ -212,9 +212,12 @@ function thumbSource(a) {
 
 /** The state of a replaced texture, as small badges: published, proposals waiting, trials. */
 function badgesOf(path) {
-    const c = S.changes.get(path);
-    if (!c) return [];
     const out = [];
+    // A texture Claude draws in the atelier (GET /ai/locks): not to be drawn on two computers at once.
+    const l = S.aiLocks.get(path);
+    if (l) out.push(["drawing", "✎", l.mine ? t("En cours de dessin par Claude sur ce poste") : t("En cours de dessin par Claude sur un autre poste ({0})", l.by || "?")]);
+    const c = S.changes.get(path);
+    if (!c) return out;
     if (c.published) out.push(["published", t("Modifié"), t("Révision {0} en ligne", c.published.revision)]);
     if (c.proposals.length) out.push(["proposed", t("Proposition"), c.proposals.length > 1 ? t("{0} propositions en attente", c.proposals.length) : t("{0} proposition en attente", c.proposals.length)]);
     if (c.trials.length) {
@@ -229,7 +232,7 @@ function badgesOf(path) {
         if (what.length) out.push(["hires", `×${k}`, t("×{0} de l'original : {1}", k, what.join(", "))]);
     }
     // 2.151: nothing online nor waiting, but other versions exist (refused or retired): « N versions ».
-    if (!out.length && c.revisions > 0)
+    if (out.every(([kind]) => kind === "drawing") && c.revisions > 0)
         out.push([
             "versions",
             t("{0} versions", c.revisions + 1),
@@ -617,8 +620,27 @@ function openAtelier(assets) {
     });
 }
 
+const LOCK_POLL_MS = 30_000;
+let lockTimer = 0;
+const locksOf = (r) => new Map((r.locks ?? []).map((l) => [l.path, l]));
+
+/** The ✎ badges again, while the explorer is shown: another computer may have started or finished a texture. */
+async function pollLocks() {
+    if (!S?.grid?.isConnected || S.explorer.hidden || document.hidden) return;
+    const s = S;
+    try {
+        const next = locksOf(await api("GET", "/ai/locks"));
+        if (S !== s || JSON.stringify([...next]) === JSON.stringify([...S.aiLocks])) return;
+        S.aiLocks = next;
+        renderGrid();
+        renderDetail();
+    } catch {
+        // The next one tries again.
+    }
+}
+
 function hideAtelier() {
-    closeAtelier();
+    closeAtelier()?.then(pollLocks);
     if (!S || S.atelierBox.hidden) return;
     S.atelierBox.hidden = true;
     fill(S.atelierBox);
@@ -1102,7 +1124,12 @@ export async function renderAssets(main, context) {
     closeFiche();
     closeAtelier();
     fill(main, h("p", { class: "dim" }, t("Lecture du paquet d'assets…")));
-    const [manifest, favorites, changes] = await Promise.all([api("GET", "/assets/manifest"), api("GET", "/favorites"), api("GET", "/assets/changes")]);
+    const [manifest, favorites, changes, locks] = await Promise.all([
+        api("GET", "/assets/manifest"),
+        api("GET", "/favorites"),
+        api("GET", "/assets/changes"),
+        api("GET", "/ai/locks").catch(() => ({ locks: [] })), // Only the ✎ badges are missing without it.
+    ]);
     if (!manifest.pack) {
         fill(
             main,
@@ -1138,8 +1165,11 @@ export async function renderAssets(main, context) {
         fiche: false,
         fichePath: null,
         pushed: false,
+        aiLocks: locksOf(locks),
     };
     setChanges(changes);
+    clearInterval(lockTimer);
+    lockTimer = setInterval(pollLocks, LOCK_POLL_MS);
     const want = fromHash.folder ?? kept.folder;
     if (knownKey(want)) S.folder = want;
     const asset = fromHash.asset ?? (fromHash.folder ? null : kept.asset);

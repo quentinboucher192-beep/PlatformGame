@@ -7,12 +7,14 @@
 // la planche » assembles the sheet (the frames not drawn keep the original, enlarged with sharp pixels) and sends it
 // through the import (POST /assets/upload): a proposal, with every check of an import; nothing is published here.
 // The drawings live in this page only: they are lost when it is left before being proposed (the page warns).
+// Three frames are drawn at once (the first of a sheet alone: it becomes the model of the others). A texture being
+// drawn is held by this session of the site (GET/POST /ai/locks): another computer sees it, and cannot draw it.
 
 import { loadImage } from "./anim.js";
 import { ApiError, api, errorText, fileUrl, uploadPng } from "./api.js";
 import { fill, h } from "./dom.js";
 import { checkText, confirmAction } from "./fiche.js";
-import { N_, num, t } from "./i18n.js";
+import { N_, num, t, when } from "./i18n.js";
 
 const TURN_URL = "/api/v1/site/ai/turn";
 const SVGNS = "http://www.w3.org/2000/svg";
@@ -23,6 +25,9 @@ const B64_MAX = 1_900_000;
 const SVG_MAX = 200_000;
 /** The first frames drawn of a sheet, given as models to the next ones (in characters, at most). */
 const REFS_MAX = 40_000;
+const PARALLEL = 3;
+/** The textures held are renewed this often (the server lets a hold lapse after 3 minutes). */
+const HOLD_MS = 60_000;
 const EFFORTS = [
     ["low", N_("Rapide")],
     ["medium", N_("Normal")],
@@ -240,8 +245,55 @@ function firstPrompt(item, cell, extra) {
     return content;
 }
 
-/** One answer of Claude about `cell`, read as it comes (the chat shows it live). */
+/** Waits `ms`, or less when « Arrêter » is pressed. */
+function pause(ms) {
+    return new Promise((resolve, reject) => {
+        const signal = A.abort.signal;
+        const stop = () => {
+            clearTimeout(id);
+            reject(new DOMException("", "AbortError"));
+        };
+        const id = setTimeout(() => {
+            signal.removeEventListener("abort", stop);
+            resolve();
+        }, ms);
+        signal.addEventListener("abort", stop, { once: true });
+    });
+}
+
+/** Refusals that pass (the network, the server or Claude busy, a cut answer): asked again after these waits (seconds). */
+const RETRY_WAITS = [10, 20, 40, 60, 60];
+const PASSING = new Set(["NETWORK", "RATE_LIMITED", "AI_RATE_LIMITED", "AI_UNAVAILABLE", "AI_UNREACHABLE", "AI_STREAM_FAILED"]);
+const passing = (e) => e instanceof ApiError && (PASSING.has(e.code) || (/^HTTP_/.test(e.code) && (e.status === 0 || e.status >= 500)));
+
+/** One answer of Claude about `cell`, asked again (with a notification) after a refusal that passes. */
 async function ask(item, cell) {
+    for (let attempt = 0; ; attempt++) {
+        try {
+            return await askOnce(item, cell);
+        } catch (e) {
+            if (!passing(e) || attempt >= RETRY_WAITS.length) throw e;
+            const wait = Math.min(120, Number(e.retryAfter) > 0 ? Number(e.retryAfter) : RETRY_WAITS[attempt]);
+            const text = t("{0} Nouvel essai automatique dans {1} s ({2}/{3}).", aiErrorText(e), wait, attempt + 1, RETRY_WAITS.length);
+            note(cell, text, "bad");
+            notify(t("Atelier Claude : refusé, je relance"), text, "atelier-retry");
+            await pause(wait * 1000);
+        }
+    }
+}
+
+/** One answer of Claude about `cell`, read as it comes (the chat shows it live). */
+/**
+ * The blocks to replay on the next turn, unchanged: after a fallback in the middle of an answer, the thinking before
+ * the last `fallback` block is left out (the block itself stays where it was: the API checks the thinking around it).
+ */
+function echoable(blocks) {
+    const list = blocks.filter((b) => b && ["text", "thinking", "redacted_thinking", "fallback"].includes(b.type));
+    const last = list.findLastIndex((b) => b.type === "fallback");
+    return list.filter((b, i) => !(i < last && (b.type === "thinking" || b.type === "redacted_thinking")));
+}
+
+async function askOnce(item, cell) {
     let res;
     try {
         res = await fetch(TURN_URL, {
@@ -263,16 +315,21 @@ async function ask(item, cell) {
         } catch {
             // Not JSON: said by the status.
         }
-        throw new ApiError(res.status, err.code || `HTTP_${res.status}`, err.message || "", err.details);
+        const e = new ApiError(res.status, err.code || `HTTP_${res.status}`, err.message || "", err.details);
+        e.retryAfter = res.headers.get("retry-after");
+        throw e;
     }
     const live = { text: "", phase: "start", model: "" };
-    A.live = { cell, live };
-    showLive();
+    cell.live = live;
+    liveOf(cell);
+    const blocks = []; // The answer, put together from the Messages API's own events (the server passes them on).
     const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
     let buf = "";
     try {
         for (;;) {
-            const { done, value } = await reader.read();
+            const { done, value } = await reader.read().catch((e) => {
+                throw e?.name === "AbortError" ? e : new ApiError(0, "NETWORK", "");
+            });
             if (done) break;
             buf += value;
             let cutAt;
@@ -288,37 +345,57 @@ async function ask(item, cell) {
                 } catch {
                     continue;
                 }
-                if (name === "thinking") live.phase = "thinking";
-                else if (name === "text") {
-                    live.phase = "writing";
-                    live.text += String(data.text ?? "");
-                } else if (name === "fallback") live.model = String(data.model ?? "");
-                else if (name === "done" || name === "error") {
+                if (name === "content_block_start" && data.content_block && typeof data.index === "number") {
+                    const b = { ...data.content_block };
+                    blocks[data.index] = b;
+                    if (b.type === "thinking") live.phase = "thinking";
+                    else if (b.type === "fallback") live.model = String(b.to?.model ?? "");
+                } else if (name === "content_block_delta" && blocks[data.index] && data.delta) {
+                    const b = blocks[data.index];
+                    const d = data.delta;
+                    if (d.type === "text_delta") {
+                        b.text = (b.text ?? "") + d.text;
+                        live.phase = "writing";
+                        live.text += d.text;
+                    } else if (d.type === "thinking_delta") b.thinking = (b.thinking ?? "") + d.thinking;
+                    else if (d.type === "signature_delta") b.signature = (b.signature ?? "") + d.signature;
+                    else continue;
+                } else if (name === "done" || name === "failed") {
                     A.budget = { spent_usd: data.spent_usd, limit_usd: data.limit_usd };
                     const cost = Number(data.cost_usd) || 0;
                     cell.cost += cost;
                     item.cost += cost;
                     A.cost += cost;
                     showBudget();
-                    if (name === "error") throw new ApiError(0, data.code || "AI_STREAM_FAILED", data.message || "");
-                    cell.messages.push({ role: "assistant", content: data.content });
-                    const text = data.content
+                    if (name === "failed") throw new ApiError(0, data.code || "AI_STREAM_FAILED", data.message || "");
+                    const content = echoable(blocks);
+                    cell.messages.push({ role: "assistant", content });
+                    const text = content
                         .filter((b) => b.type === "text")
                         .map((b) => b.text)
                         .join("");
                     return { text, stop: data.stop_reason, cost, fallback: live.model };
-                }
-                showLive();
+                } else continue;
+                liveOf(cell);
             }
         }
     } finally {
-        A.live = null;
-        showLive();
+        cell.live = null;
+        liveOf(cell);
     }
     throw new ApiError(0, "AI_STREAM_FAILED", "");
 }
 
-const note = (cell, text, cls = "note") => cell.log.push({ who: cls, text });
+/** The chat follows `cell` only when it shows it (several frames are drawn at once). */
+const chatOf = (cell) => A.chat?.cell === cell && showChat();
+const liveOf = (cell) => A.chat?.cell === cell && showLive();
+
+function log(cell, entry) {
+    cell.log.push(entry);
+    chatOf(cell);
+}
+
+const note = (cell, text, cls = "note") => log(cell, { who: cls, text });
 
 /**
  * Claude's turns on `cell` until a frame is drawn (and reviewed when `review`): an SVG refused is sent back once with
@@ -332,7 +409,7 @@ async function turns(item, cell, review) {
     for (let round = 0; round < 4; round++) {
         const r = await ask(item, cell);
         const svg = extractSvg(r.text);
-        cell.log.push({ who: "claude", text: r.text, svg: !!svg, cost: r.cost, fallback: r.fallback });
+        log(cell, { who: "claude", text: r.text, svg: !!svg, cost: r.cost, fallback: r.fallback });
         if (r.stop === "refusal") {
             note(cell, t("Claude a refusé de dessiner cette case."), "bad");
             break;
@@ -363,7 +440,10 @@ async function turns(item, cell, review) {
         cell.view = png.toDataURL("image/png");
         cell.log.at(-1).view = cell.view;
         cell.state = "done";
+        item.proposed = null; // A new drawing: not proposed yet.
+        A.drawnNow++;
         showCell(cell);
+        chatOf(cell);
         if (reviewed) break;
         reviewed = true;
         const fw = item.fw * item.scale;
@@ -377,8 +457,7 @@ async function turns(item, cell, review) {
         g.drawImage(item.img, cell.col * item.fw, cell.row * item.fh, item.fw, item.fh, 0, 0, fw * k, fh * k);
         g.drawImage(png, fw * k + 16, 0, fw * k, fh * k);
         cell.messages.push({ role: "user", content: [imageBlock(side), { type: "text", text: REVIEW(fw, fh) }] });
-        cell.log.push({ who: "auto", text: t("Relecture : Claude compare son dessin à l'original."), view: side.toDataURL("image/png") });
-        showChat();
+        log(cell, { who: "auto", text: t("Relecture : Claude compare son dessin à l'original."), view: side.toDataURL("image/png") });
     }
     if (cell.state === "work") cell.state = cell.png ? "done" : "error";
     showCell(cell);
@@ -405,37 +484,43 @@ async function drawCell(item, cell, extra = "") {
 async function talk(item, cell, text) {
     if (!cell.messages.length || cell.messages.at(-1).role !== "assistant") return drawCell(item, cell, text);
     cell.messages.push({ role: "user", content: text });
-    cell.log.push({ who: "me", text });
     follow(item, cell);
+    log(cell, { who: "me", text });
     await turns(item, cell, false);
 }
 
 /** Errors that stop everything (the key, the budget, the session, the network); the others fail one frame. */
 const fatal = (e) => !(e instanceof ApiError) || !["AI_REQUEST_REFUSED", "AI_STREAM_FAILED", "VALIDATION_ERROR"].includes(e.code);
 
+/** Runs `job` on `cell`: "ok" (drawn or failed alone), "skip" (the texture is drawn on another computer), "stop". */
 async function guarded(item, cell, job) {
     try {
         await job();
-        return true;
+        return "ok";
     } catch (e) {
         if (cell.state === "work") cell.state = cell.png ? "done" : "error";
         showCell(cell);
         if (e?.name === "AbortError") {
             note(cell, t("Arrêté."), "bad");
-            showChat();
-            return false;
+            return "stop";
         }
         note(cell, e instanceof ApiError ? aiErrorText(e) : t("Erreur inattendue du site."), "bad");
-        showChat();
         if (e instanceof ApiError && e.sessionLost) {
             A.env.failed(e);
-            return false;
+            return "stop";
+        }
+        if (e instanceof ApiError && e.code === "AI_TEXTURE_BUSY") {
+            item.busy = { by: e.details?.by ?? "", since: e.details?.since ?? "" };
+            showQueue();
+            if (item === A.items[A.current]) showItem();
+            return "skip";
         }
         if (fatal(e)) {
-            say(aiErrorText(e), true);
-            return false;
+            A.stopped = aiErrorText(e);
+            say(A.stopped, true);
+            return "stop";
         }
-        return true;
+        return "ok";
     }
 }
 
@@ -457,23 +542,91 @@ function aiErrorText(e) {
             return t("Claude ne répond pas pour l'instant : réessaie dans un moment.");
         case "AI_STREAM_FAILED":
             return t("Claude s'est interrompu au milieu de sa réponse.");
+        case "AI_TEXTURE_BUSY":
+            return busyText(e.details ?? {});
         default:
             return errorText(e);
     }
 }
 
-/** Runs `job` alone (one answer at a time), then shows the page again. */
-async function exclusive(job) {
+const busyText = ({ by, since }) =>
+    t("Texture en cours de dessin sur un autre poste ({0}, depuis {1}) : attends qu'il ait fini, ou choisis une autre texture.", by || "?", since ? when(since) : "…");
+
+// ------------------------------------------------------------------ two computers
+
+/** The textures this page holds: a frame being drawn, or drawn and not proposed yet. */
+const held = () => A.items.filter((it) => it.cells?.some((c) => c.state === "work") || (drawn(it).length && it.proposed === null)).map((it) => it.path);
+
+/** The textures another computer draws: marked, and not drawn here. */
+function setLocks(list) {
+    const other = new Map(list.filter((l) => !l.mine).map((l) => [l.path, l]));
+    let current = false;
+    let changed = false;
+    for (const it of A.items) {
+        const l = other.get(it.path);
+        if ((l?.since ?? null) === (it.busy?.since ?? null)) continue;
+        it.busy = l ? { by: l.by, since: l.since } : null;
+        changed = true;
+        current ||= it === item();
+    }
+    if (!changed) return;
+    showQueue();
+    if (current && (item().plan || item().error)) showItem();
+}
+
+/** Renews this page's holds (and drops the others of this session), then marks the textures held elsewhere. */
+async function hold() {
+    if (!A) return;
+    const box = A.box;
+    try {
+        const r = await api("POST", "/ai/locks", { paths: held() });
+        if (A?.box === box) setLocks(r.locks);
+    } catch (e) {
+        if (e instanceof ApiError && e.sessionLost && A?.box === box) A.env.failed(e);
+        // Otherwise the next one, in a minute, tries again.
+    }
+}
+
+/** Windows (the browser's) notifications: asked for once, in the click that starts drawing. */
+function askNotifications() {
+    try {
+        if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
+    } catch {
+        // No notifications in this browser: the page says everything anyway.
+    }
+}
+
+function notify(title, body, tag) {
+    try {
+        if ("Notification" in window && Notification.permission === "granted") new Notification(title, { body, tag, lang: document.documentElement.lang });
+    } catch {
+        // Not shown: the page says it.
+    }
+}
+
+/** Runs `job` alone (Claude's answers of one run at a time), then shows the page again (and notifies the end of a run). */
+async function exclusive(job, notifyEnd = false) {
     if (A.running) return;
+    if (notifyEnd) askNotifications();
     A.running = true;
     A.abort = new AbortController();
+    A.drawnNow = 0;
+    A.stopped = null;
     showActions();
     try {
         await job();
     } finally {
-        A.running = false;
-        A.live = null;
-        if (A.box.isConnected) {
+        // A is null once the atelier is left (closeAtelier) in the middle of the job.
+        if (A) A.running = false;
+        if (A?.box.isConnected) {
+            if (notifyEnd && !A.abort.signal.aborted)
+                notify(
+                    A.stopped ? t("Atelier Claude arrêté") : t("Atelier Claude : dessins terminés"),
+                    A.stopped ??
+                        (A.drawnNow ? t("{0} {0|case dessinée|cases dessinées} : vérifie, puis « Proposer la planche ».", A.drawnNow) : t("Aucune case n'a été dessinée.")),
+                    "atelier-end",
+                );
+            hold();
             showActions();
             showQueue();
             showChat();
@@ -490,16 +643,36 @@ function runAll() {
             if (i !== A.current) {
                 if (!A.chain) break;
                 await prepare(item);
-                if (item.error || !drawable(item).length) continue;
+                if (item.error || item.busy || !drawable(item).length) continue;
                 await select(i);
             }
-            for (const cell of drawable(item)) {
-                if (!A.box.isConnected || A.abort.signal.aborted) return;
-                if (!(await guarded(item, cell, () => drawCell(item, cell)))) return;
-            }
+            if (item.busy) continue;
+            if ((await drawAll(item)) === "stop") return;
         }
         say(t("Terminé : vérifie les cases, parle à Claude d'une case si besoin, puis « Proposer la planche »."));
-    });
+    }, true);
+}
+
+/** The frames left of `item`, PARALLEL at once; the first alone while none is drawn (it is the model of the others). */
+async function drawAll(item) {
+    const list = drawable(item);
+    let next = 0;
+    let end = null;
+    const going = () => !end && A.box.isConnected && !A.abort.signal.aborted;
+    const worker = async () => {
+        while (going() && next < list.length) {
+            const cell = list[next++];
+            const r = await guarded(item, cell, () => drawCell(item, cell));
+            if (r !== "ok") end = r;
+        }
+    };
+    if (!drawn(item).length && list.length) {
+        const first = list[next++];
+        const r = await guarded(item, first, () => drawCell(item, first));
+        if (r !== "ok") end = r;
+    }
+    await Promise.all(Array.from({ length: PARALLEL }, worker));
+    return end ?? (going() ? "ok" : "stop");
 }
 
 function runOne(item, cell, job) {
@@ -548,6 +721,7 @@ async function propose(item) {
         A.running = false;
         showActions();
         showQueue();
+        hold();
     }
 }
 
@@ -603,6 +777,7 @@ function showBudget() {
 
 function progressOf(item) {
     if (item.error) return t("indisponible");
+    if (item.busy) return t("✎ sur un autre poste ({0})", item.busy.by || "?");
     if (!item.plan) return "…";
     const todo = item.cells.filter((c) => c.state !== "empty");
     const done = todo.filter((c) => c.state === "done" || c.state === "keep");
@@ -726,7 +901,8 @@ function showItem() {
         it.cells.map((cell) => h("li", {}, (cell.el = cellCard(it, cell)))),
     );
     A.actions = h("div", { class: "atelier-actions" });
-    fill(A.main, settings, A.actions, A.cellList);
+    const busy = it.busy ? h("div", { class: "card warn-card", role: "status" }, h("p", {}, busyText(it.busy))) : null;
+    fill(A.main, busy, settings, A.actions, A.cellList);
     showActions();
     if (!A.chat || A.chat.item !== it) {
         const first = it.cells.find((c) => c.state !== "empty");
@@ -782,7 +958,7 @@ function showActions() {
             ? h("button", { type: "button", class: "button", onclick: () => A.abort.abort() }, t("Arrêter"))
             : h(
                   "button",
-                  { type: "button", class: "button primary", disabled: A.running || !A.configured || !left, onclick: runAll },
+                  { type: "button", class: "button primary", disabled: A.running || !A.configured || !left || !!it.busy, onclick: runAll },
                   left > 1 ? t("Dessiner les {0} cases", left) : left === 1 ? t("Dessiner la case restante") : t("Toutes les cases sont dessinées"),
               ),
         A.items.length > 1
@@ -804,14 +980,14 @@ function showActions() {
     );
 }
 
+/** The chat shows `cell`, unless it shows a frame still being drawn (several at once: it stays on that one). */
 function follow(it, cell) {
-    if (item() !== it) return;
-    if (A.chat?.cell !== cell) {
-        const before = A.chat?.cell;
-        A.chat = { item: it, cell };
-        if (before) showCell(before);
-        showCell(cell);
-    }
+    const shown = A.chat?.cell;
+    if (item() !== it || shown === cell) return chatOf(cell);
+    if (shown && shown.state === "work" && it.cells.includes(shown)) return;
+    A.chat = { item: it, cell };
+    if (shown) showCell(shown);
+    showCell(cell);
     showChat();
 }
 
@@ -858,6 +1034,7 @@ function showChat() {
         return;
     }
     const { item: it, cell } = chat;
+    const typing = A.chatInput && document.activeElement === A.chatInput;
     A.chatLog = h("ol", { class: "chat-log", "aria-live": "polite" }, cell.log.map(bubble));
     A.liveBox = h("div", { class: "chat-live" });
     const input = h("textarea", { id: "atelier-say", rows: 3, maxlength: 4000, placeholder: t("Ex. : rends le cristal plus lumineux") });
@@ -916,16 +1093,17 @@ function showChat() {
     );
     showLive();
     A.chatLog.scrollTop = A.chatLog.scrollHeight;
+    if (typing) input.focus();
 }
 
 function showLive() {
     if (!A.liveBox?.isConnected) return;
-    const l = A.live;
-    if (!l || l.cell !== A.chat?.cell) {
+    const live = A.chat?.cell?.live;
+    if (!live) {
         fill(A.liveBox);
         return;
     }
-    const [words, svgLength] = answerText(l.live.text);
+    const [words, svgLength] = answerText(live.text);
     fill(
         A.liveBox,
         h(
@@ -933,8 +1111,8 @@ function showLive() {
             { class: "msg-who small" },
             "Claude",
             " · ",
-            h("span", { class: "dim" }, l.live.phase === "writing" ? t("écrit…") : t("réfléchit…")),
-            l.live.model ? h("span", { class: "dim" }, " · " + t("répondu par {0}", l.live.model)) : null,
+            h("span", { class: "dim" }, live.phase === "writing" ? t("écrit…") : t("réfléchit…")),
+            live.model ? h("span", { class: "dim" }, " · " + t("répondu par {0}", live.model)) : null,
         ),
         words ? h("p", { class: "msg-text" }, words) : null,
         svgLength ? h("p", { class: "dim small" }, t("Dessin SVG : {0} caractères", svgLength)) : null,
@@ -955,12 +1133,14 @@ async function leave(then) {
     then();
 }
 
-/** Stops what runs (a page that changes section, or the atelier left). */
+/** Stops what runs (a page that changes section, or the atelier left) and frees its textures (a promise). */
 export function closeAtelier() {
     if (!A) return;
     A.abort?.abort();
+    clearInterval(A.holdTimer);
     window.removeEventListener("beforeunload", unloadGuard);
     A = null;
+    return api("POST", "/ai/locks", { paths: [] }).catch(() => {}); // Freed now rather than in 3 minutes.
 }
 
 /**
@@ -969,7 +1149,7 @@ export function closeAtelier() {
  */
 export async function renderAtelier(box, assets, env) {
     closeAtelier();
-    A = { box, env, items: assets.map(newItem), current: 0, running: false, abort: null, chain: true, cost: 0, budget: null, configured: false, chat: null, live: null };
+    A = { box, env, items: assets.map(newItem), current: 0, running: false, abort: null, chain: true, cost: 0, budget: null, configured: false, chat: null, holdTimer: setInterval(hold, HOLD_MS) };
     window.addEventListener("beforeunload", unloadGuard);
     A.status = h("p", { class: "status-line dim", role: "status" });
     A.budgetLine = h("p", { class: "dim small" });
@@ -1003,6 +1183,7 @@ export async function renderAtelier(box, assets, env) {
         A.configured = st.configured;
         A.budget = st.budget;
         showBudget();
+        hold();
         if (!st.configured)
             fill(
                 missing,

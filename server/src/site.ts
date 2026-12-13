@@ -399,6 +399,14 @@ export async function aiTurn(ctx: Ctx): Promise<Response> {
     return ai.turn(ctx, await requireSite(ctx));
 }
 
+export async function aiLocks(ctx: Ctx): Promise<Response> {
+    return ai.locks(ctx, await requireSite(ctx));
+}
+
+export async function aiHoldLocks(ctx: Ctx): Promise<Response> {
+    return ai.holdLocks(ctx, await requireSite(ctx));
+}
+
 /** GET /site/assets/template?path=… — « Pour une IA d'images »: the sheet (.zip) of a texture. */
 export async function assetTemplate(ctx: Ctx): Promise<Response> {
     return templates.template(ctx, await requireAccess(ctx, "read"));

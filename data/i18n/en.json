@@ -21687,6 +21687,18 @@
     "message {0} : texte invalide": "message {0}: invalid text",
     "message {0} invalide": "message {0} invalid",
     "{0} images au plus": "{0} images at most",
-    "{0} × {1} pixels · {2} {2|case|cases} de {3} × {4} à dessiner.": "{0} × {1} pixels · {2} {2|frame|frames} of {3} × {4} to draw."
+    "{0} × {1} pixels · {2} {2|case|cases} de {3} × {4} à dessiner.": "{0} × {1} pixels · {2} {2|frame|frames} of {3} × {4} to draw.",
+    "Atelier Claude : dessins terminés": "Claude workshop: drawings finished",
+    "Atelier Claude : refusé, je relance": "Claude workshop: refused, trying again",
+    "Atelier Claude arrêté": "Claude workshop stopped",
+    "Aucune case n'a été dessinée.": "No frame was drawn.",
+    "En cours de dessin par Claude sur ce poste": "Being drawn by Claude on this computer",
+    "En cours de dessin par Claude sur un autre poste ({0})": "Being drawn by Claude on another computer ({0})",
+    "Texture en cours de dessin sur un autre poste ({0}, depuis {1}) : attends qu'il ait fini, ou choisis une autre texture.": "Texture being drawn on another computer ({0}, since {1}): wait until it is done, or choose another texture.",
+    "{0} Nouvel essai automatique dans {1} s ({2}/{3}).": "{0} Trying again automatically in {1} s ({2}/{3}).",
+    "{0} {0|case dessinée|cases dessinées} : vérifie, puis « Proposer la planche ».": "{0} {0|frame drawn|frames drawn}: check them, then \"Propose the sheet\".",
+    "✎ sur un autre poste ({0})": "✎ on another computer ({0})",
+    "Cette texture est en cours de dessin sur un autre poste.": "This texture is being drawn on another computer.",
+    "liste de {0} chemins au plus attendue": "a list of at most {0} paths expected"
   }
 }

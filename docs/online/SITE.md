@@ -396,12 +396,25 @@ Claude redessine des textures en dessin vectoriel, case par case, depuis le site
   défaut ; changer de taille redessine les cases depuis leur SVG, sans rappeler Claude), soin de Claude
   (`effort` low / medium / high), relecture (un appel de plus par case : Claude voit son rendu à côté de
   l'original et répond « OK » ou corrige), consignes pour toute la planche.
-* **Dessiner** : une case à la fois. Claude reçoit la case agrandie en pixels nets sur fond sombre, la
+* **Dessiner** : trois cases à la fois (la première d'une planche seule : elle sert de modèle aux autres) ;
+  la discussion reste sur la case qu'elle montre tant que celle-ci se dessine. Claude reçoit la case agrandie en pixels nets sur fond sombre, la
   palette de l'original, les deux premiers SVG déjà acceptés de la planche (même trait, même lumière) et
   les consignes. Le navigateur vérifie chaque SVG (une seule racine `<svg>`, `viewBox="0 0 L H"` de la
   case, liste d'éléments permis, ni `on…`, ni référence externe, ni `data:`, 200 000 caractères au plus)
   et le dessine comme **image** (jamais comme page) ; un SVG refusé est renvoyé une fois avec la raison.
   « Enchaîner avec les textures suivantes » continue sur la file ; « Arrêter » coupe la réponse en cours.
+* **Relances** : un refus qui passe (réseau coupé, serveur ou Claude occupé : 429, 5xx, réponse
+  interrompue) est redemandé tout seul après 10, 20, 40, 60 puis 60 s (ou le `retry-after` du serveur),
+  avec une note dans la discussion de la case. Les **notifications Windows** du navigateur (permission
+  demandée au premier « Dessiner ») disent chaque relance et la fin d'une série : « dessins terminés »
+  (avec le nombre de cases) ou « arrêté » (avec la raison).
+* **Deux postes** : chaque poste a sa propre session du site (même compte possible) ; une seule clé
+  Claude, celle du serveur, sert à tous. Une texture dont une case se dessine, ou qui a des cases
+  dessinées et pas encore proposées, est **tenue** par la session de ce poste (`ai_locks`, 3 minutes,
+  renouvelées chaque minute par `POST /site/ai/locks` et par chaque réponse ; libérée en quittant
+  l'atelier). L'autre poste la voit marquée **✎** dans Assets (relu toutes les 30 s) et dans la file de
+  l'atelier, ne peut pas la dessiner (409 `AI_TEXTURE_BUSY`, `details.by`, `details.since`) et la saute
+  en enchaînant.
 * **Discussion** : une case choisie montre sa conversation ; la réponse s'écrit en direct (le SVG est
   résumé à sa longueur, le dessin montré dessous) ; un message (Entrée envoie, Maj+Entrée va à la ligne)
   demande une correction à Claude, qui garde la conversation de la case ; « Redessiner cette case »
@@ -414,13 +427,16 @@ Claude redessine des textures en dessin vectoriel, case par case, depuis le site
   SVG, format des réponses) et la longueur des réponses sont ceux du serveur. `POST /site/ai/turn`
   reconstruit la conversation champ par champ (rôles alternés ; texte et PNG en base64 de l'administrateur,
   60 messages, 16 images de 2 Mo au plus ; seuls les blocs de Claude reviennent) et relaie la réponse en
-  `text/event-stream` (`start`, `thinking`, `text`, `fallback`, `done` | `error`). Un refus du modèle passe
+  `text/event-stream` : les événements de l'API Messages tels qu'ils arrivent, **sans les lire** (la page
+  assemble la réponse ; les lire un à un dépassait les 10 ms de CPU d'une requête de l'offre gratuite de
+  Workers : « Worker exceeded CPU time limit »), puis `done` | `failed` (coût, dépense du jour) ; le
+  serveur ne lit que `message_start`, `message_delta` et `error`, à la fin. Un refus du modèle passe
   au modèle de repli du serveur d'Anthropic (`fallback`). Chaque réponse est comptée dans `ai_usage`
   (jetons et coût estimé, jamais la conversation) ; le plafond du jour (`AI_DAILY_BUDGET_USD`, 10 $ par
   défaut, jour UTC) est vérifié avant chaque appel (409 `AI_BUDGET_REACHED`). Session du site seulement
   (pas de clé API), 600 réponses par heure et par compte. La dépense affichée est une estimation ; la
   facture réelle est dans la Claude Console.
-* **Livraison** : appliquer la migration **`0329_ai_usage.sql`** avant le Worker ; sans le secret, l'atelier
+* **Livraison** : appliquer les migrations **`0329_ai_usage.sql`** et **`0330_ai_locks.sql`** avant le Worker ; sans le secret, l'atelier
   s'ouvre et explique comment l'ajouter. Tests : `server/test/aiDraw.test.ts` (Claude simulé).
 
 ## Fichiers et routes
@@ -440,6 +456,7 @@ Claude redessine des textures en dessin vectoriel, case par case, depuis le site
 | `server/site/bulk.js` | (2.151) Import de plusieurs PNG ou d'un .zip, publication groupée |
 | `server/site/atelier.js`, `server/src/aiDraw.ts` | (2.152) Atelier Claude : page, et relais vers Claude avec plafond de dépense |
 | `server/migrations/0329_ai_usage.sql` | (2.152) `ai_usage` : jetons et coût estimé de chaque réponse de Claude |
+| `server/migrations/0330_ai_locks.sql` | (2.152) `ai_locks` : textures tenues par la session d'un poste dans l'atelier |
 | `tools/cosmic_assets/` | (2.150) L'outil en ligne de commande `cosmic-assets` |
 | `server/migrations/0326_api_keys.sql` | `api_keys`, `api_key_refusals`, `asset_comments`, `asset_comment_images` |
 | `server/migrations/0327_asset_hires.sql` | (2.151) `asset_overrides.scale` : 1, 2 ou 4 |
@@ -464,7 +481,7 @@ seulement), `GET /api/v1/site/assets/changes?since=`, `GET|POST /api/v1/site/ass
 `GET /api/v1/site/assets/template?path=`, `GET /api/v1/site/tools`,
 `GET /api/v1/site/tools/cosmic-assets.exe` ; étape 6 : `GET /api/v1/site/assets/template?path=&scale=2|4`,
 `GET /api/v1/assets/overrides?scales=1,2,4` ; 2.152 : `GET /api/v1/site/ai/status`,
-`GET /api/v1/site/ai/plan?path=`, `POST /api/v1/site/ai/turn`.
+`GET /api/v1/site/ai/plan?path=`, `POST /api/v1/site/ai/turn`, `GET`/`POST /api/v1/site/ai/locks`.
 
 Service des pages : le Worker porte lui-même les fichiers du site. Avant chaque `wrangler deploy`,
 `wrangler dev`, `npm run typecheck` et `vitest` (étape `build` de `wrangler.jsonc`, `vitest.config.ts`,

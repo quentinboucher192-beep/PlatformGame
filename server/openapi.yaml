@@ -4536,7 +4536,7 @@ paths:
       tags: [Management site]
       operationId: siteAiTurn
       summary: Atelier Claude — one answer of Claude, streamed (2.152)
-      description: 'Body `{path, effort?: low|medium|high (medium), messages}`: the conversation about a frame, rebuilt field by field (alternating, the administrator first and last; 60 messages, 24 blocks each, 16 PNG images in base64 of 2 MB each at most; Claude''s own blocks text, thinking, redacted_thinking and fallback replayed as `done.content` gave them). The model, the system prompt and the answer length are the server''s. Answer: `text/event-stream`, events `start` {model}, `thinking` {}, `text` {text}, `fallback` {model}, then `done` {content, stop_reason, model, usage, cost_usd, spent_usd, limit_usd} or `error` {code: AI_STREAM_FAILED, message, cost_usd, spent_usd, limit_usd}. Each answer is counted in ai_usage (tokens and estimated cost, never the conversation). Nothing is imported nor published here: the site proposes the drawn sheet through POST /site/assets/upload. 600 per hour per account.'
+      description: 'Body `{path, effort?: low|medium|high (medium), messages}`: the conversation about a frame, rebuilt field by field (alternating, the administrator first and last; 60 messages, 24 blocks each, 16 PNG images in base64 of 2 MB each at most; Claude''s own blocks text, thinking, redacted_thinking and fallback replayed unchanged). The model, the system prompt and the answer length are the server''s. Answer: `text/event-stream`, the Messages API''s own events as they come, unread (the page puts the answer together), then `done` {stop_reason, model, usage, cost_usd, spent_usd, limit_usd} or `failed` {code: AI_STREAM_FAILED, message, cost_usd, spent_usd, limit_usd}. The texture is held by this session (ai_locks, 3 minutes). Each answer is counted in ai_usage (tokens and estimated cost, never the conversation). Nothing is imported nor published here: the site proposes the drawn sheet through POST /site/assets/upload. 600 per hour per account.'
       security: [{siteCookie: []}]
       parameters:
       - {name: X-Cosmic-Site, in: header, required: true, schema: {type: string, const: '1'}}
@@ -4547,11 +4547,36 @@ paths:
         '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
         '403': {description: CSRF_REJECTED.}
         '404': {description: 'ASSET_NOT_FOUND.'}
-        '409': {description: 'NO_ASSET_PACK, ASSET_NOT_IMAGE, ASSET_LOCKED; AI_BUDGET_REACHED (`details.spent_usd`, `details.limit_usd`).'}
+        '409': {description: 'NO_ASSET_PACK, ASSET_NOT_IMAGE, ASSET_LOCKED; AI_BUDGET_REACHED (`details.spent_usd`, `details.limit_usd`); AI_TEXTURE_BUSY: another session (another computer) draws it (`details.by`, `details.since`).'}
         '415': {description: UNSUPPORTED_MEDIA_TYPE.}
         '429': {description: 'RATE_LIMITED; AI_RATE_LIMITED (Claude''s own limit).'}
         '502': {description: 'AI_KEY_REFUSED: the Worker''s key was refused.'}
         '503': {description: 'AI_NOT_CONFIGURED (no secret ANTHROPIC_API_KEY), AI_UNAVAILABLE, AI_UNREACHABLE.'}
+  /site/ai/locks:
+    get:
+      tags: [Management site]
+      operationId: siteAiLocks
+      summary: Atelier Claude — the textures being drawn, on every computer (2.152)
+      description: '`{locks: [{path, by, since, mine}]}`: the holds not lapsed; `mine` when this session holds it.'
+      security: [{siteCookie: []}]
+      responses:
+        '200': {description: OK., content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+    post:
+      tags: [Management site]
+      operationId: siteAiHoldLocks
+      summary: Atelier Claude — renews this session's holds (2.152)
+      description: 'Body `{paths}` (200 paths at most): the textures of the pack this session holds for 3 more minutes, unless another session holds them; its other holds are dropped (`[]` frees them all). Answer as GET.'
+      security: [{siteCookie: []}]
+      parameters:
+      - {name: X-Cosmic-Site, in: header, required: true, schema: {type: string, const: '1'}}
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [paths], properties: {paths: {type: array, maxItems: 200, items: {type: string, maxLength: 512}}}}}}}
+      responses:
+        '200': {description: OK., content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '400': {description: VALIDATION_ERROR.}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+        '403': {description: CSRF_REJECTED.}
+        '429': {$ref: '#/components/responses/RateLimited'}
   /site/tools:
     get:
       tags: [Management site]

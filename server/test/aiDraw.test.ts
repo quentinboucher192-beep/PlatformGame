@@ -20,7 +20,7 @@ const PIXEL = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QD
 
 beforeEach(async () => {
     await seedAll();
-    await env.DB.batch(["ai_usage", "asset_packs", "site_sessions", "site_login_links"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
+    await env.DB.batch(["ai_usage", "ai_locks", "asset_packs", "site_sessions", "site_login_links"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
 });
 
 afterEach(() => {
@@ -198,7 +198,7 @@ describe("Atelier Claude › état et plan", () => {
 // ------------------------------------------------------------------ a turn
 
 describe("Atelier Claude › un tour", () => {
-    it("streams Claude's answer, replays its blocks unchanged, counts its cost; the key and the system prompt are the server's", async () => {
+    it("passes Claude's events on as they come, counts their cost, takes its blocks back unchanged; the key and the system prompt are the server's", async () => {
         const admin = await newAdmin("AtelierTurn");
         const cookie = await siteLogin(admin);
         await publishPack();
@@ -206,13 +206,11 @@ describe("Atelier Claude › un tour", () => {
         const res = await turn(cookie, { path: NOVA, effort: "high", messages: first() });
         expect(res.status).toBe(200);
         const list = await events(res);
-        expect(list.map(([e]) => e)).toEqual(["start", "thinking", "text", "text", "done"]);
-        expect(list.filter(([e]) => e === "text").map(([, d]) => d.text).join("")).toBe("J'ai redessiné le cristal.\n" + SVG);
+        // The API's own events, unread (the page puts the answer together), then the server's `done`.
+        expect(list.slice(0, -1).map(([, d]) => d)).toEqual(ANSWER);
+        expect(list.at(-1)![0]).toBe("done");
         const done = list.at(-1)![1];
-        expect(done.content).toEqual([
-            { type: "thinking", thinking: "", signature: "sig-1" },
-            { type: "text", text: "J'ai redessiné le cristal.\n" + SVG },
-        ]);
+        expect(done.content).toBeUndefined();
         // 1000 × 4 $ + 500 × 20 $ + 2000 × 0,20 $ per million tokens.
         expect(done.cost_usd).toBeCloseTo(0.0144, 6);
         expect(done).toMatchObject({ stop_reason: "end_turn", model: "claude-opus-5-5", spent_usd: 0.0144, limit_usd: 1 });
@@ -233,13 +231,17 @@ describe("Atelier Claude › un tour", () => {
         expect(status.body.data.budget.spent_usd).toBeCloseTo(0.0144, 6);
 
         // The next turn replays the answer as it came back.
-        const next = await turn(cookie, { path: NOVA, messages: [...first(), { role: "assistant", content: done.content }, { role: "user", content: "Plus de lueur cyan." }] });
+        const content = [
+            { type: "thinking", thinking: "", signature: "sig-1" },
+            { type: "text", text: "J'ai redessiné le cristal.\n" + SVG },
+        ];
+        const next = await turn(cookie, { path: NOVA, messages: [...first(), { role: "assistant", content }, { role: "user", content: "Plus de lueur cyan." }] });
         await events(next);
-        expect(calls[1]!.body.messages[1]).toEqual({ role: "assistant", content: done.content });
+        expect(calls[1]!.body.messages[1]).toEqual({ role: "assistant", content });
         expect(calls[1]!.body.output_config).toEqual({ effort: "medium" });
     });
 
-    it("a refusal handed to another model: the `fallback` event, the thinking before it left out, each attempt billed at its model's price", async () => {
+    it("a refusal handed to another model: the `fallback` block passed on, each attempt billed at its model's price", async () => {
         const cookie = await siteLogin(await newAdmin("AtelierFallback"));
         await publishPack();
         mockClaude(() =>
@@ -266,10 +268,8 @@ describe("Atelier Claude › un tour", () => {
             ]),
         );
         const list = await events(await turn(cookie, { path: NOVA, messages: first() }));
-        expect(list.map(([e]) => e)).toEqual(["start", "thinking", "fallback", "text", "done"]);
-        expect(list[2]![1]).toEqual({ model: "claude-opus-4-8" });
+        expect(list.find(([, d]) => d.content_block?.type === "fallback")![1].content_block.to).toEqual({ model: "claude-opus-4-8" });
         const done = list.at(-1)![1];
-        expect(done.content.map((b: any) => b.type)).toEqual(["fallback", "text"]);
         // (1000 × 4 + 100 × 20) + (1000 × 5 + 200 × 25), per million.
         expect(done.cost_usd).toBeCloseTo(0.016, 6);
         expect(done.usage).toMatchObject({ input_tokens: 2000, output_tokens: 300 });
@@ -355,8 +355,50 @@ describe("Atelier Claude › un tour", () => {
             ]),
         );
         const list = await events(await turn(cookie, { path: NOVA, messages: first() }));
-        expect(list.map(([e]) => e)).toEqual(["start", "text", "error"]);
-        expect(list.at(-1)![1]).toMatchObject({ code: "AI_STREAM_FAILED", cost_usd: 0.00202 });
+        expect(list.map(([e]) => e).slice(-2)).toEqual(["error", "failed"]);
+        expect(list.at(-1)![1]).toMatchObject({ code: "AI_STREAM_FAILED", message: "Claude s'est interrompu : Overloaded", cost_usd: 0.00202 });
         expect(await env.DB.prepare("SELECT stop_reason FROM ai_usage").first("stop_reason")).toBe("error");
+    });
+});
+
+// ------------------------------------------------------------------ two computers
+
+describe("Atelier Claude › deux postes", () => {
+    it("a texture drawn on one computer is held: the other sees who draws it and cannot draw it until it is released or lapses", async () => {
+        const alice = await newAdmin("AtelierAlice");
+        const a = await siteLogin(alice);
+        const b = await siteLogin(await newAdmin("AtelierBob"));
+        await publishPack();
+        const calls = mockClaude(() => sse(ANSWER));
+        await events(await turn(a, { path: NOVA, messages: first() }));
+        const seen = async (cookie: string) => (await site("GET", "/ai/locks", cookie)).body.data.locks;
+        expect(await seen(a)).toMatchObject([{ path: NOVA, by: "AtelierAlice", mine: true }]);
+        expect(await seen(b)).toMatchObject([{ path: NOVA, by: "AtelierAlice", mine: false }]);
+
+        let res = await turn(b, { path: NOVA, messages: first() });
+        expect(res.status).toBe(409);
+        const err = ((await res.json()) as any).error;
+        expect(err.code).toBe("AI_TEXTURE_BUSY");
+        expect(err.details.by).toBe("AtelierAlice");
+        expect(calls).toHaveLength(1);
+        // Another texture is free; the holder's renewal (its list) keeps its own and lets the others go.
+        await events(await turn(b, { path: ICON, messages: first() }));
+        const held = await site("POST", "/ai/locks", b, { paths: [ICON, NOVA, "sprites/none.png"] });
+        expect(held.status, JSON.stringify(held.body)).toBe(200);
+        expect(held.body.data.locks.map((l: any) => [l.path, l.mine])).toEqual([
+            [NOVA, false],
+            [ICON, true],
+        ]);
+        await site("POST", "/ai/locks", a, { paths: [] });
+        expect((await seen(b)).map((l: any) => l.path)).toEqual([ICON]);
+        res = await turn(b, { path: NOVA, messages: first() });
+        expect(res.status).toBe(200);
+        await events(res);
+        // A hold lapses: the other computer takes the texture.
+        await env.DB.prepare("UPDATE ai_locks SET expires_at = '2000-01-01T00:00:00.000Z'").run();
+        expect(await seen(a)).toEqual([]);
+        await events(await turn(a, { path: NOVA, messages: first() }));
+        expect((await seen(b)).find((l: any) => l.path === NOVA)).toMatchObject({ by: "AtelierAlice", mine: false });
+        expect((await site("POST", "/ai/locks", a, { paths: "x" })).status).toBe(400);
     });
 });
