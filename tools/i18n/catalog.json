@@ -3305,6 +3305,12 @@
    ]
   },
   {
+   "fr": "Activées",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
    "fr": "Actualiser",
    "where": [
     "server/site/status.js",
@@ -10599,12 +10605,19 @@
    ]
   },
   {
+   "fr": "Auto",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
    "fr": "auto",
    "where": [
     "game/gameplay/entities/InteractiveEntities.cpp",
     "game/levels/CampaignPipeline.cpp",
     "game/levels/ObjectTypes.cpp",
-    "game/online/DailyChallenges.cpp"
+    "game/online/DailyChallenges.cpp",
+    "saves/Settings.cpp"
    ]
   },
   {
@@ -33090,6 +33103,12 @@
    ]
   },
   {
+   "fr": "Désactivées",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
    "fr": "Désherbeur",
    "where": [
     "data/achievements/achievements.json"
@@ -33129,6 +33148,12 @@
    "fr": "Désépingler",
    "where": [
     "ui/online/CommentsPanel.cpp"
+   ]
+  },
+  {
+   "fr": "Détails tant que ces images pèsent moins de {0} Mo · en mémoire : {1} Mo",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
    ]
   },
   {
@@ -46391,6 +46416,18 @@
    ]
   },
   {
+   "fr": "Image de {0} × {1} : trop grande pour une texture ×{2} (8192 pixels de côté et 16 777 216 pixels au plus).",
+   "where": [
+    "game/content/AssetOverrides.cpp"
+   ]
+  },
+  {
+   "fr": "Image de {0} × {1} : une texture de remplacement mesure ×1, ×2 ou ×4 de l'original ({2} × {3}).",
+   "where": [
+    "game/content/AssetOverrides.cpp"
+   ]
+  },
+  {
    "fr": "Image de {0} × {1} au lieu de {2} × {3}.",
    "where": [
     "game/content/AssetOverrides.cpp"
@@ -46589,6 +46626,12 @@
    "fr": "image {0} / {1} · {2} s",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
+   "fr": "Image ×{0} de l'original, annoncée ×{1}.",
+   "where": [
+    "game/content/AssetOverrides.cpp"
    ]
   },
   {
@@ -50689,12 +50732,6 @@
   },
   {
    "fr": "L'image d'origine de cette version du jeu n'est pas celle que remplace ce fichier.",
-   "where": [
-    "game/content/AssetOverrides.cpp"
-   ]
-  },
-  {
-   "fr": "L'image d'origine mesure {0} × {1} : une texture de remplacement doit garder sa taille.",
    "where": [
     "game/content/AssetOverrides.cpp"
    ]
@@ -90683,6 +90720,12 @@
    ]
   },
   {
+   "fr": "Réduites à ×1 à leur lecture : moins de mémoire, moins de détails",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
    "fr": "Réessayer",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp",
@@ -102502,6 +102545,12 @@
    ]
   },
   {
+   "fr": "Textures haute résolution",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
    "fr": "Textures remplacées (comparaison)",
    "where": [
     "game/online/AssetOverrideSync.cpp"
@@ -102529,6 +102578,12 @@
    "fr": "Textures sans leurs pixels (non dessinées)",
    "where": [
     "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "textures {0} Mo (dont ×2 / ×4 {1} ; + textes {2}, cibles {3}, terrain {4}), pixels décodés {5} Mo, sons {6} Mo",
+   "where": [
+    "engine/core/Application.cpp"
    ]
   },
   {
@@ -103503,6 +103558,12 @@
    "fr": "toujours affichés ici, recherche ou pas",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Toujours avec leurs détails · en mémoire : {0} Mo",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
    ]
   },
   {
@@ -121973,6 +122034,12 @@
    "fr": "· r{0}",
    "where": [
     "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
+   "fr": "· réduites à ×1 : {0}",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
    ]
   },
   {

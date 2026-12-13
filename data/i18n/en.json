@@ -21446,6 +21446,18 @@
     "Site de gestion : clés API (page « Clés API et outil ») pour confier à un script la lecture des assets, les avis ou les propositions ; une clé ne fait jamais plus que son rôle admin, et chaque création, refus et révocation va au Journal.": "Management site: API keys (page \"API keys and tool\") to let a script read the assets, comment or propose; a key never does more than its admin role, and every creation, refusal and revocation goes to the Log.",
     "Site de gestion : avis sous une texture, avec jusqu'à 4 captures et des réponses ; un avis ne publie ni ne refuse rien.": "Management site: comments under a texture, with up to 4 screenshots and replies; a comment neither publishes nor rejects anything.",
     "Site de gestion : « Pour une IA d'images » télécharge la fiche d'une texture (original, gabarit avec la grille, l'ancrage et la ligne du sol, couleurs de l'original, consignes en français et en anglais).": "Management site: \"For an image AI\" downloads a texture's sheet (original, template with the grid, anchor and ground line, the original's colours, instructions in French and English).",
-    "Nouvel outil en ligne de commande cosmic-assets, installé à côté du jeu : lister, télécharger, proposer une texture et donner un avis avec une clé API.": "New command-line tool cosmic-assets, installed next to the game: list, download, propose a texture and comment with an API key."
+    "Nouvel outil en ligne de commande cosmic-assets, installé à côté du jeu : lister, télécharger, proposer une texture et donner un avis avec une clé API.": "New command-line tool cosmic-assets, installed next to the game: list, download, propose a texture and comment with an API key.",
+    "Activées": "On",
+    "Auto": "Auto",
+    "Désactivées": "Off",
+    "Détails tant que ces images pèsent moins de {0} Mo · en mémoire : {1} Mo": "Detailed while these images weigh under {0} MB · in memory: {1} MB",
+    "Image de {0} × {1} : trop grande pour une texture ×{2} (8192 pixels de côté et 16 777 216 pixels au plus).": "Image of {0} × {1}: too large for a ×{2} texture (at most 8192 pixels a side and 16,777,216 pixels).",
+    "Image de {0} × {1} : une texture de remplacement mesure ×1, ×2 ou ×4 de l'original ({2} × {3}).": "Image of {0} × {1}: a replacement texture is ×1, ×2 or ×4 the original ({2} × {3}).",
+    "Image ×{0} de l'original, annoncée ×{1}.": "Image ×{0} the original, announced as ×{1}.",
+    "Réduites à ×1 à leur lecture : moins de mémoire, moins de détails": "Reduced to ×1 when read: less memory, less detail",
+    "Textures haute résolution": "High-resolution textures",
+    "Toujours avec leurs détails · en mémoire : {0} Mo": "Always detailed · in memory: {0} MB",
+    "textures {0} Mo (dont ×2 / ×4 {1} ; + textes {2}, cibles {3}, terrain {4}), pixels décodés {5} Mo, sons {6} Mo": "textures {0} MB (of which ×2 / ×4 {1}; + texts {2}, targets {3}, terrain {4}), decoded pixels {5} MB, sounds {6} MB",
+    "· réduites à ×1 : {0}": "· reduced to ×1: {0}"
   }
 }

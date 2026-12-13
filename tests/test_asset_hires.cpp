@@ -21,7 +21,6 @@
 #include <vector>
 
 #include "engine/core/Application.h"
-#include "engine/core/FileUtil.h"
 #include "engine/core/Json.h"
 #include "engine/core/Paths.h"
 #include "engine/resources/HighRes.h"
@@ -78,7 +77,7 @@ SDL_Surface* enlarged(SDL_Surface* src, int k) {
 /// The installed image `rel` enlarged `k` times, written to `file`.
 void writeEnlarged(const std::string& rel, int k, const fs::path& file) {
     SDL_Surface* src = rgbaOf(IMG_Load(Paths::toUtf8(Paths::assetsDir() / Paths::fromUtf8(rel)).c_str()));
-    REQUIRE(src);
+    CHECK(src);
     SDL_Surface* big = enlarged(src, k);
     fs::create_directories(file.parent_path());
     CHECK(IMG_SavePNG(big, Paths::toUtf8(file).c_str()));
@@ -137,7 +136,7 @@ bool drain(ResourceManager& res) {
 
 assetovr::FileFacts factsOf(const fs::path& f) {
     auto x = assetovr::readFacts(f);
-    REQUIRE(x.has_value());
+    CHECK(x.has_value());
     return *x;
 }
 
@@ -192,7 +191,7 @@ TEST_CASE("high-res textures: ×1, ×2 and ×4 accepted, the same on both axes, 
     const assetovr::ServerList list = assetovr::readServerList(data);
     CHECK(list.ok);
     CHECK(list.skipped == 4);
-    REQUIRE(list.overrides.size() == 3);
+    CHECK(list.overrides.size() == 3);
     CHECK(list.overrides[0].path == "sprites/a.png");
     CHECK(list.overrides[0].scale == 1);
     CHECK(list.overrides[1].scale == 2);
@@ -235,7 +234,7 @@ TEST_CASE("high-res textures: ×1, ×2 and ×4 accepted, the same on both axes, 
         std::vector<std::string> skipped;
         Entry three = entryFor(path, x3, original, 1);
         const auto kept = assetovr::applicable({entryFor(path, x2, original, 2)}, assets, cache, &skipped);
-        REQUIRE(kept.size() == 1);
+        CHECK(kept.size() == 1);
         CHECK(kept[0].scale == 2);
         CHECK(assetovr::applicable({three}, assets, cache, &skipped).empty());
         CHECK(skipped == std::vector<std::string>{path});
@@ -248,14 +247,14 @@ TEST_CASE("high-res textures: ×1, ×2 and ×4 accepted, the same on both axes, 
         e.file = assetovr::Store::fileName(e.path, e.sha256);
         idx.entries = {e};
         const assetovr::Index back = assetovr::indexFromJson(assetovr::toJson(idx));
-        REQUIRE(back.entries.size() == 1);
+        CHECK(back.entries.size() == 1);
         CHECK(back.entries[0].scale == 4);
         Json old = assetovr::toJson(idx);
         old["files"][0].erase("scale");
         old["files"][0]["width"] = 16;
         old["files"][0]["height"] = 8;
         const assetovr::Index before = assetovr::indexFromJson(old);
-        REQUIRE(before.entries.size() == 1);
+        CHECK(before.entries.size() == 1);
         CHECK(before.entries[0].scale == 1);
         const auto files = assetovr::displayFiles(assetovr::Store(root / "store"), back.entries);
         CHECK(files.at(path).scale == 4);
@@ -287,7 +286,7 @@ TEST_CASE("high-res textures: a ×2 and a ×4 image drawn with the same logical 
     }
 
     Application app;
-    REQUIRE(initHeadless(app));
+    CHECK(initHeadless(app));
     Renderer& r = app.renderer();
     ResourceManager& res = app.resources();
     res.clearCaches();
@@ -299,7 +298,7 @@ TEST_CASE("high-res textures: a ×2 and a ×4 image drawn with the same logical 
     writeEnlarged(rel, 4, x4);
 
     TexturePtr held = res.texture(rel);
-    REQUIRE(held);
+    CHECK(held);
     CHECK(held->width() == 80);
     CHECK(held->height() == 16);
     // The picture of the original enlarged by the window (4 screen pixels per logical pixel), whole and a frame of it.
@@ -311,7 +310,6 @@ TEST_CASE("high-res textures: a ×2 and a ×4 image drawn with the same logical 
     CHECK(painted(one4) > 0);
 
     for (const int k : {2, 4}) {
-        INFO("×" << k);
         const auto changed = res.setDisplayOverrides({{rel, hires::DisplayFile(k == 2 ? x2 : x4, k)}});
         CHECK(changed == std::vector<std::string>{rel});
         CHECK(res.texture(rel) == held);  // the same texture: every holder sees it
@@ -343,17 +341,17 @@ TEST_CASE("high-res textures: a ×2 and a ×4 image drawn with the same logical 
 
 TEST_CASE("high-res textures: an animation's frames, pivot and visible boxes unchanged by a ×2 sheet, drawn in the same place") {
     Application app;
-    REQUIRE(initHeadless(app));
+    CHECK(initHeadless(app));
     Renderer& r = app.renderer();
     ResourceManager& res = app.resources();
     res.clearCaches();
     res.setHiresMode(hires::Mode::On);
     const fs::path root = freshDir("anim");
     AnimationSetPtr set = res.animation("animations/arena_doors.json");
-    REQUIRE(set);
-    REQUIRE(set->texture);
+    CHECK(set);
+    CHECK(set->texture);
     const AnimationClip* clip = set->clip("skullmaw_opening");
-    REQUIRE(clip);
+    CHECK(clip);
     const Rect src = set->frameRect(*clip, 2);
     const Vec2 pivot = set->pivot;
     const int w = set->texture->width(), h = set->texture->height();
@@ -423,7 +421,7 @@ TEST_CASE("high-res textures: « Textures haute résolution » — Auto, Activé
         put(2, 1, 200, 200, 200, 255);
         put(3, 1, 100, 100, 100, 255);
         SDL_Surface* d = ResourceManager::downscaleArea(s, 2);
-        REQUIRE(d);
+        CHECK(d);
         CHECK(d->w == 2);
         CHECK(d->h == 1);
         const uint8_t* p = static_cast<const uint8_t*>(d->pixels);
@@ -451,7 +449,7 @@ TEST_CASE("high-res textures: « Textures haute résolution » — Auto, Activé
     }
 
     Application app;
-    REQUIRE(initHeadless(app));
+    CHECK(initHeadless(app));
     Renderer& r = app.renderer();
     ResourceManager& res = app.resources();
     res.clearCaches();
@@ -507,12 +505,12 @@ TEST_CASE("high-res textures: « Textures haute résolution » — Auto, Activé
 
 TEST_CASE("high-res textures: Auto's budget — never passed, even by images read side by side; room again once released") {
     Application app;
-    REQUIRE(initHeadless(app));
+    CHECK(initHeadless(app));
     ResourceManager& res = app.resources();
     res.clearCaches();
     res.setHiresMode(hires::Mode::Auto);
     const fs::path root = freshDir("budget");
-    const std::vector<std::string> rels = {"textures/fx/dust.png", "textures/fx/smoke.png", "textures/fx/ring.png"};
+    const std::vector<std::string> rels = {"textures/fx/particle.png", "textures/fx/spark.png", "textures/fx/star.png"};  // 8 × 8 each
     ResourceManager::DisplayOverrides files;
     uint64_t one = 0;
     for (const std::string& rel : rels) {
@@ -520,7 +518,7 @@ TEST_CASE("high-res textures: Auto's budget — never passed, even by images rea
         writeEnlarged(rel, 4, f);
         files[rel] = hires::DisplayFile(f, 4);
         int w = 0, h = 0;
-        REQUIRE(ResourceManager::pngSize(f, w, h));
+        CHECK(ResourceManager::pngSize(f, w, h));
         one = std::max<uint64_t>(one, static_cast<uint64_t>(w) * static_cast<uint64_t>(h) * 4u);
     }
     res.setDisplayOverrides(files);
@@ -538,16 +536,16 @@ TEST_CASE("high-res textures: Auto's budget — never passed, even by images rea
         at1 += t->scale() == 1 ? 1 : 0;
         CHECK(t->width() * t->scale() == t->pixelWidth());
     }
-    CHECK(at4 >= 1);
-    CHECK(at1 >= 1);
+    CHECK(at4 == 2);
+    CHECK(at1 == 1);
     CHECK(Texture::hiresBytes() - base <= res.hiresBudget() - base);
     CHECK(res.budget().hires == static_cast<size_t>(at4));
     CHECK(res.budget().reduced == static_cast<size_t>(at1));
     // A ×4 image released: its room comes back; one reduced, read again (its pixels given back), gets its ×4.
     TexturePtr reduced, big;
     for (const TexturePtr& t : held) (t->scale() == 1 ? reduced : big) = t;
-    REQUIRE(reduced);
-    REQUIRE(big);
+    CHECK(reduced);
+    CHECK(big);
     big->dropPixels();
     CHECK(Texture::hiresBytes() - base <= one);
     res.setHiresMode(hires::Mode::Off);  // what was decided is forgotten…
@@ -569,7 +567,7 @@ TEST_CASE("high-res textures: Auto's budget — never passed, even by images rea
 
 TEST_CASE("high-res textures: the terrain's chunks baked at the tile set's scale, no finer than the screen, within their weight") {
     Application app;
-    REQUIRE(initHeadless(app));
+    CHECK(initHeadless(app));
     Renderer& r = app.renderer();
     ResourceManager& res = app.resources();
     res.clearCaches();
@@ -586,7 +584,7 @@ TEST_CASE("high-res textures: the terrain's chunks baked at the tile set's scale
     auto view = [&](TerrainRenderer& t, float x, float scale) {
         return shot(r, 320, 180, [&] {
             WorldView v;
-            v.topLeft = {x, 150.0f};
+            v.topLeft = {x, 170.0f};
             v.scale = scale;
             v.screenW = 320;
             v.screenH = 180;
@@ -608,7 +606,6 @@ TEST_CASE("high-res textures: the terrain's chunks baked at the tile set's scale
     res.setDisplayOverrides({{tiles, hires::DisplayFile(x4, 4)}});
     TerrainRenderer fine;
     fine.build(r, res, level);
-    view(fine, 100.0f, 4.0f);  // the tile set read at its first draw: the chunk baked again at the next
     const auto after4 = view(fine, 100.0f, 4.0f);
     CHECK(worst(after4, before4) <= 2);  // the same picture (a sharp ×4 of the tiles, copied texel for texel)
     CHECK(fine.chunkCount() > 0);
@@ -620,9 +617,12 @@ TEST_CASE("high-res textures: the terrain's chunks baked at the tile set's scale
     CHECK(half.chunkCount() > 0);
     CHECK(half.chunkBytes() == half.chunkCount() * 576ull * 576ull * 4ull);
     // Along the whole ground: never more than a layer's weight (the chunks in view always kept).
-    fine.setClockForTests(10.0);
-    for (int i = 0; i < 40; ++i) view(fine, i * 256.0f, 4.0f);
-    CHECK(fine.chunkBytes() <= TerrainRenderer::kMaxChunkBytesPerLayer);
+    for (int i = 0; i < 40; ++i) {
+        fine.setClockForTests(10.0 + 0.01 * i);  // within the time a chunk out of view is kept: only the weight releases
+        view(fine, i * 256.0f, 4.0f);
+        CHECK(fine.chunkBytes() <= TerrainRenderer::kMaxChunkBytesPerLayer);
+    }
+    CHECK(fine.chunkCount() > 2);
     fine.clear();
     half.clear();
     res.setDisplayOverrides({});
@@ -633,7 +633,7 @@ TEST_CASE("high-res textures: the terrain's chunks baked at the tile set's scale
 
 TEST_CASE("high-res textures: a ×2 file held on this computer, checked and drawn at start, offline") {
     Application app;
-    REQUIRE(initHeadless(app));
+    CHECK(initHeadless(app));
     ResourceManager& res = app.resources();
     res.clearCaches();
     res.setHiresMode(hires::Mode::On);
@@ -648,26 +648,17 @@ TEST_CASE("high-res textures: a ×2 file held on this computer, checked and draw
     Entry e = entryFor(rel, x2, installed, 2);
     e.file = assetovr::Store::fileName(e.path, e.sha256);
     fs::copy_file(x2, store.fileOf(e));
-    // A ×3 of another path, held by a damaged index: set aside at start.
-    const std::string rel3 = "textures/fx/smoke.png";
+    // A ×3 of another path (announced ×1, its index readable): refused by the checks at start, its original kept.
+    const std::string rel3 = "textures/fx/spark.png";
     writeEnlarged(rel3, 3, x3);
     Entry e3 = entryFor(rel3, x3, *res.resolve(rel3), 1);
     e3.file = assetovr::Store::fileName(e3.path, e3.sha256);
     fs::copy_file(x3, store.fileOf(e3));
     assetovr::Index idx;
     idx.generation = 4;
-    idx.entries = {e3, e};
-    std::sort(idx.entries.begin(), idx.entries.end(), [](const Entry& a, const Entry& b) { return a.path < b.path; });
-    Json j = assetovr::toJson(idx);
-    REQUIRE(store.save(assetovr::indexFromJson(j)));
-    {
-        // The ×3 never passes the index's own reading (its size is no multiple of a scale it may have): forced in.
-        Json raw = FileUtil::loadJsonIfExists(store.indexFile()).value_or(Json());
-        if (raw["files"].size() == 1) {
-            raw["files"].push_back(assetovr::toJson(idx)["files"][0]);
-            FileUtil::writeTextAtomic(store.indexFile(), raw.dump(1));
-        }
-    }
+    idx.entries = {e, e3};
+    CHECK(store.save(idx));
+    CHECK(store.load().entries.size() == 2);
     TexturePtr held = res.texture(rel);
     AssetOverrideSync sync;
     AssetOverrideSync::Hooks hooks;
@@ -677,9 +668,11 @@ TEST_CASE("high-res textures: a ×2 file held on this computer, checked and draw
         sync.update();
         std::this_thread::sleep_for(std::chrono::milliseconds(2));
     }
-    REQUIRE(sync.started());
-    REQUIRE(sync.held().size() == 1);
+    CHECK(sync.started());
+    CHECK(sync.held().size() == 1);
     CHECK(sync.held()[0].scale == 2);
+    CHECK(sync.startRefused().size() == 1);
+    CHECK(sync.startRefused()[0].first.path == rel3);
     CHECK(res.resolveDisplay(rel) == store.fileOf(sync.held()[0]));
     CHECK(res.displayScale(rel) == 2);
     CHECK(res.resolveDisplay(rel3) == *res.resolve(rel3));  // the ×3 refused: the original kept
