@@ -214,7 +214,168 @@ std::optional<fs::path> ResourceManager::resolveDisplay(const std::string& rel) 
     return displayPath(rel);
 }
 
+int ResourceManager::scaleOf(const std::string& rel) const {
+    const Found* o = overrideOf(rel);
+    return o ? o->scale : 1;
+}
+
+int ResourceManager::displayScale(const std::string& rel) const {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    return scaleOf(rel);
+}
+
+// ------------------------------------------------------------------- 2.151: high-resolution replacements
+
+SDL_Surface* ResourceManager::downscaleArea(SDL_Surface* src, int factor) {
+    if (!src || factor < 1) return nullptr;
+    SDL_Surface* in = src->format == SDL_PIXELFORMAT_RGBA32 ? src : SDL_ConvertSurface(src, SDL_PIXELFORMAT_RGBA32);
+    if (!in) return nullptr;
+    const int w = in->w / factor, h = in->h / factor;
+    SDL_Surface* out = w > 0 && h > 0 ? SDL_CreateSurface(w, h, SDL_PIXELFORMAT_RGBA32) : nullptr;
+    if (out && SDL_LockSurface(in)) {
+        if (SDL_LockSurface(out)) {
+            const auto* sp = static_cast<const uint8_t*>(in->pixels);
+            auto* dp = static_cast<uint8_t*>(out->pixels);
+            const uint32_t n = static_cast<uint32_t>(factor * factor);
+            for (int y = 0; y < h; ++y) {
+                uint8_t* d = dp + static_cast<size_t>(y) * static_cast<size_t>(out->pitch);
+                for (int x = 0; x < w; ++x, d += 4) {
+                    // The colours weighed by their opacity (a transparent texel's colour counts for nothing), the
+                    // opacity averaged: a smooth edge keeps its colour, never a dark fringe.
+                    uint32_t r = 0, g = 0, b = 0, a = 0;
+                    for (int j = 0; j < factor; ++j) {
+                        const uint8_t* q = sp + static_cast<size_t>(y * factor + j) * static_cast<size_t>(in->pitch) + static_cast<size_t>(x * factor) * 4;
+                        for (int i = 0; i < factor; ++i, q += 4) {
+                            r += q[0] * q[3];
+                            g += q[1] * q[3];
+                            b += q[2] * q[3];
+                            a += q[3];
+                        }
+                    }
+                    if (a == 0) {
+                        d[0] = d[1] = d[2] = d[3] = 0;
+                        continue;
+                    }
+                    d[0] = static_cast<uint8_t>((r + a / 2) / a);
+                    d[1] = static_cast<uint8_t>((g + a / 2) / a);
+                    d[2] = static_cast<uint8_t>((b + a / 2) / a);
+                    d[3] = static_cast<uint8_t>((a + n / 2) / n);
+                }
+            }
+            SDL_UnlockSurface(out);
+        } else {
+            SDL_DestroySurface(out);
+            out = nullptr;
+        }
+        SDL_UnlockSurface(in);
+    } else if (out) {
+        SDL_DestroySurface(out);
+        out = nullptr;
+    }
+    if (in != src) SDL_DestroySurface(in);
+    return out;
+}
+
+SDL_Surface* ResourceManager::decodeAt(const std::string& path, int fileScale, int keep) {
+    SDL_Surface* s = IMG_Load(path.c_str());
+    if (!s || fileScale <= 1 || keep >= fileScale || keep < 1) return s;
+    // Off, or beyond Auto's budget: the ×2 / ×4 file read at ×1 here (a worker in the game), once.
+    SDL_Surface* reduced = downscaleArea(s, fileScale / keep);
+    SDL_DestroySurface(s);
+    return reduced;
+}
+
+uint64_t ResourceManager::fileBytes(const std::string& key, const std::string& path, int fileScale) const {
+    if (auto it = textures_.find(key); it != textures_.end() && it->second)
+        return static_cast<uint64_t>(it->second->width()) * static_cast<uint64_t>(it->second->height()) * static_cast<uint64_t>(fileScale * fileScale) * 4u;
+    int w = 0, h = 0;
+    if (pngSize(Paths::fromUtf8(path), w, h)) return static_cast<uint64_t>(w) * static_cast<uint64_t>(h) * 4u;
+    return 0;
+}
+
+int ResourceManager::decideScale(const std::string& key, int fileScale, uint64_t bytes) {
+    if (fileScale <= 1 || hiresMode_ == hires::Mode::Off) return 1;
+    if (hiresMode_ == hires::Mode::On) return fileScale;
+    if (hiresReserved_.count(key)) return fileScale;  // decided already for a job of the same file
+    // Auto: the high-resolution images holding pixels, those being read, and this one, within the budget.
+    if (Texture::hiresBytes() + hiresReservedBytes_ + bytes > hiresBudget_) return 1;
+    hiresReserved_[key] = bytes;
+    hiresReservedBytes_ += bytes;
+    return fileScale;
+}
+
+void ResourceManager::releaseReserve(const std::string& key) {
+    auto it = hiresReserved_.find(key);
+    if (it == hiresReserved_.end()) return;
+    hiresReservedBytes_ -= std::min(hiresReservedBytes_, it->second);
+    hiresReserved_.erase(it);
+}
+
+ResourceManager::Decoded ResourceManager::makeJob(const std::string& key, const std::string& path, const std::string& rel, bool pixelArt,
+                                                  int fileScale) {
+    Decoded job;
+    job.key = key;
+    job.path = path;
+    job.rel = rel;
+    job.pixelArt = pixelArt;
+    job.scale = std::max(1, fileScale);
+    job.keep = job.scale > 1 ? decideScale(key, job.scale, fileBytes(key, path, job.scale)) : 1;
+    job.epoch = hiresEpoch_;
+    return job;
+}
+
+void ResourceManager::setHiresMode(hires::Mode mode) {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    if (mode == hiresMode_) return;
+    hiresMode_ = mode;
+    // What was decided before is no longer: the jobs under way are not given (hiresEpoch_), and every texture of a ×2 / ×4
+    // file whose pixels are not at the scale the mode now gives is read again in place (Auto: those reduced to ×1 get
+    // their chance again; those already at their own scale stay).
+    ++hiresEpoch_;
+    hiresReserved_.clear();
+    hiresReservedBytes_ = 0;
+    std::vector<std::pair<std::string, TexturePtr>> redo;
+    for (const auto& [key, t] : textures_) {
+        const size_t bar = key.rfind('|');
+        if (!t || bar == std::string::npos) continue;
+        auto fs = fileScale_.find(key.substr(0, bar));
+        if (fs == fileScale_.end() || fs->second <= 1) continue;
+        if (!t->loaded()) {
+            forgetDecoded(key);  // read when it is next drawn, at the new mode's scale
+            continue;
+        }
+        const bool own = t->scale() > 1;
+        const bool stays = mode == hires::Mode::Off ? !own : own;
+        if (!stays) redo.emplace_back(key, t);
+    }
+    for (const auto& [key, t] : redo) {
+        const size_t bar = key.rfind('|');
+        const std::string file = key.substr(0, bar);
+        reloadInPlace(t, key, file, t->source(), key.compare(bar, std::string::npos, "|p") == 0, fileScale_[file]);
+    }
+    if (!redo.empty()) Log::info("Textures haute résolution : {} image(s) relue(s)", redo.size());
+}
+
+void ResourceManager::setHiresBudget(uint64_t bytes) {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    hiresBudget_ = bytes;
+}
+
+size_t ResourceManager::reducedTextures() const {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    size_t n = 0;
+    for (const auto& [key, t] : textures_) {
+        if (!t || !t->loaded() || t->scale() > 1) continue;
+        const size_t bar = key.rfind('|');
+        if (bar == std::string::npos) continue;
+        auto fs = fileScale_.find(key.substr(0, bar));
+        if (fs != fileScale_.end() && fs->second > 1) ++n;
+    }
+    return n;
+}
+
 void ResourceManager::forgetDecoded(const std::string& key) {
+    releaseReserve(key);  // 2.151: what it held of Auto's budget
     for (auto it = uploads_.begin(); it != uploads_.end();) {
         if (it->key != key) {
             ++it;
@@ -249,7 +410,7 @@ void ResourceManager::forgetDecoded(const std::string& key) {
 }
 
 void ResourceManager::reloadInPlace(const TexturePtr& t, const std::string& key, const std::string& path, const std::string& rel,
-                                    bool pixelArt) {
+                                    bool pixelArt, int scale) {
     if (!t || t == missing_) return;
     // Made off this thread and waiting for the old file's pixels (finishDeferred): read from the new file instead.
     for (auto it = deferred_.begin(); it != deferred_.end();) {
@@ -262,17 +423,14 @@ void ResourceManager::reloadInPlace(const TexturePtr& t, const std::string& key,
     }
     const bool held = t->loaded();
     if (held) t->dropPixels();
+    // 2.151: its logical size stays (a ×2 / ×4 file is the original's size times its scale): nothing drawn moves.
+    t->expectScale(scale);
     t->setPixelSource(this);
-    lazy_[t.get()] = Lazy{t, key, path, rel, pixelArt, -1.0};
+    lazy_[t.get()] = Lazy{t, key, path, rel, pixelArt, -1.0, scale};
     if (!held || !renderer_ || offThread()) return;
     // Shown until now: its new pixels decoded at once by a worker (given by pumpPrefetch, or by its next draw).
     reloading_.insert(key);
-    Decoded job;
-    job.key = key;
-    job.path = path;
-    job.rel = rel;
-    job.pixelArt = pixelArt;
-    queueDecode(std::move(job));
+    queueDecode(makeJob(key, path, rel, pixelArt, scale));
 }
 
 std::vector<std::string> ResourceManager::setDisplayOverrides(DisplayOverrides files) {
@@ -294,7 +452,12 @@ std::vector<std::string> ResourceManager::setDisplayOverrides(DisplayOverrides f
         heap::ArenaOutside normalHeap;  // kept like the paths found (never in a savestate's arena)
         overrides_ = std::move(files);
         overrideFound_.clear();
-        for (const auto& [rel, file] : overrides_) overrideFound_[rel] = Found{file, Paths::toUtf8(file)};
+        fileScale_.clear();
+        for (const auto& [rel, file] : overrides_) {
+            const int scale = hires::known(file.scale) ? file.scale : 1;
+            overrideFound_[rel] = Found{file.file, Paths::toUtf8(file.file), scale};
+            if (scale > 1) fileScale_[Paths::toUtf8(file.file)] = scale;
+        }
         found_.clear();
         foundNow_ = nullptr;
     }
@@ -324,9 +487,9 @@ std::vector<std::string> ResourceManager::setDisplayOverrides(DisplayOverrides f
             failedLoads_.erase(newKey);
             // Another texture filed under the new file already (none in practice): its pixels read again too.
             if (auto it = textures_.find(newKey); it != textures_.end() && it->second && it->second != t)
-                reloadInPlace(it->second, newKey, after, rel, pixelArt);
+                reloadInPlace(it->second, newKey, after, rel, pixelArt, scaleOf(rel));
             if (t) {
-                reloadInPlace(t, newKey, after, rel, pixelArt);
+                reloadInPlace(t, newKey, after, rel, pixelArt, scaleOf(rel));
                 textures_[newKey] = t;
                 textureUsed_[newKey] = clock_;
             }
@@ -391,7 +554,7 @@ bool ResourceManager::fillDeferred(const TexturePtr& t) {
         if (it->texture != t) continue;
         Deferred d = std::move(*it);
         deferred_.erase(it);
-        if (TexturePtr made = renderer_->textureFromSurface(d.surface, d.source, d.pixelArt)) d.texture->adopt(*made);
+        if (TexturePtr made = renderer_->textureFromSurface(d.surface, d.source, d.pixelArt, d.scale)) d.texture->adopt(*made);
         SDL_DestroySurface(d.surface);
         return true;
     }
@@ -404,10 +567,12 @@ TexturePtr ResourceManager::textureOffThread(const std::string& rel, bool pixelA
     // pixels (finishDeferred) before it is drawn.
     std::optional<fs::path> path;
     std::string key;
+    int fileScale = 1, keep = 1;
     {
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         path = displayPath(rel);
         if (!path) return texture(rel, pixelArt);  // missing: the usual warning and checkerboard
+        fileScale = scaleOf(rel);
         key = Paths::toUtf8(*path) + (pixelArt ? "|p" : "|l");
         if (auto it = textures_.find(key); it != textures_.end()) {
             textureUsed_[key] = clock_;
@@ -419,16 +584,25 @@ TexturePtr ResourceManager::textureOffThread(const std::string& rel, bool pixelA
         // then sent to the graphics card in one frame (finishDeferred); each one is read when it is first drawn, or before
         // by the prefetch.
         int w = 0, h = 0;
-        if (lazyTextures_ && renderer_ && pngSize(*path, w, h)) {
-            TexturePtr t = std::make_shared<Texture>(nullptr, w, h, rel);
+        const bool sized = pngSize(*path, w, h);
+        if (sized && fileScale > 1 && (w % fileScale != 0 || h % fileScale != 0)) fileScale = 1;  // never from a checked file
+        if (lazyTextures_ && renderer_ && sized) {
+            // 2.151: a ×2 / ×4 file: the original's logical size, its pixels read at the scale decided when drawn.
+            TexturePtr t = std::make_shared<Texture>(nullptr, w / fileScale, h / fileScale, rel, fileScale);
             t->setPixelSource(this);
-            lazy_[t.get()] = Lazy{t, key, Paths::toUtf8(*path), rel, pixelArt, -1.0};
+            lazy_[t.get()] = Lazy{t, key, Paths::toUtf8(*path), rel, pixelArt, -1.0, fileScale};
             textures_[key] = t;
             textureUsed_[key] = clock_;
             return t;
         }
+        // Read now (not lazily): its scale decided now, nothing reserved (the tests that read every image at once).
+        keep = fileScale;
+        if (fileScale > 1 && sized) {
+            keep = decideScale(key, fileScale, static_cast<uint64_t>(w) * static_cast<uint64_t>(h) * 4u);
+            releaseReserve(key);
+        }
     }
-    SDL_Surface* s = IMG_Load(Paths::toUtf8(*path).c_str());
+    SDL_Surface* s = decodeAt(Paths::toUtf8(*path), fileScale, keep);
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (auto it = textures_.find(key); it != textures_.end()) {  // made meanwhile by another thread
         if (s) SDL_DestroySurface(s);
@@ -440,8 +614,9 @@ TexturePtr ResourceManager::textureOffThread(const std::string& rel, bool pixelA
         return missingTexture();
     }
     failedLoads_.erase(key);
-    TexturePtr t = std::make_shared<Texture>(nullptr, s->w, s->h, rel);
-    deferred_.push_back({t, s, pixelArt, rel});
+    if (keep > 1 && (s->w % keep != 0 || s->h % keep != 0)) keep = 1;
+    TexturePtr t = std::make_shared<Texture>(nullptr, s->w / keep, s->h / keep, rel, keep);
+    deferred_.push_back({t, s, pixelArt, rel, keep});
     textures_[key] = t;
     textureUsed_[key] = clock_;
     return t;
@@ -458,8 +633,10 @@ TexturePtr ResourceManager::texture(const std::string& rel, bool pixelArt) {
     }
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     std::optional<fs::path> path;
+    int fileScale = 1;  // 2.151: a replacement's scale over the original
     if (!caching()) {
         path = displayPath(rel);
+        fileScale = scaleOf(rel);
     } else if (const Found* found = overrideOf(rel) ? overrideOf(rel) : find(rel)) {
         // 2.145: the texture already made, found without asking the file system nor building its key anew (an icon of
         // the HUD, at every frame).
@@ -471,6 +648,7 @@ TexturePtr ResourceManager::texture(const std::string& rel, bool pixelArt) {
             return it->second;
         }
         path = found->path;
+        fileScale = found->scale;
     }
     if (!path) {
         heap::ArenaOutside normalHeap;  // what was warned is global: never in a savestate's arena (engine/core/ArenaHeap.h)
@@ -497,21 +675,26 @@ TexturePtr ResourceManager::texture(const std::string& rel, bool pixelArt) {
     // 2.143: a PNG handed out at once, its size read from its header; its pixels when it is first drawn (givePixels),
     // or before by the prefetch. Nothing in the simulation reads a texture (only its drawing does).
     int w = 0, h = 0;
-    if (lazyTextures_ && pngSize(*path, w, h)) {
-        TexturePtr t = std::make_shared<Texture>(nullptr, w, h, rel);
+    const bool sized = pngSize(*path, w, h);
+    if (sized && fileScale > 1 && (w % fileScale != 0 || h % fileScale != 0)) fileScale = 1;  // never from a checked file
+    if (lazyTextures_ && sized) {
+        // 2.151: a ×2 / ×4 file keeps the original's logical size; its pixels are read at the scale decided when drawn.
+        TexturePtr t = std::make_shared<Texture>(nullptr, w / fileScale, h / fileScale, rel, fileScale);
         t->setPixelSource(this);
-        lazy_[t.get()] = Lazy{t, key, Paths::toUtf8(*path), rel, pixelArt, -1.0};
+        lazy_[t.get()] = Lazy{t, key, Paths::toUtf8(*path), rel, pixelArt, -1.0, fileScale};
         textures_[key] = t;
         textureUsed_[key] = clock_;
         return t;
     }
     PERF_SCOPE("Chargement d'une texture");
-    SDL_Surface* s = IMG_Load(Paths::toUtf8(*path).c_str());
+    const int keep = fileScale > 1 && sized ? decideScale(key, fileScale, static_cast<uint64_t>(w) * static_cast<uint64_t>(h) * 4u) : 1;
+    SDL_Surface* s = decodeAt(Paths::toUtf8(*path), fileScale, keep);
+    releaseReserve(key);
     if (!s) {
         noteFailedLoad(key, rel);
         return missingTexture();
     }
-    TexturePtr t = renderer_->textureFromSurface(s, rel, pixelArt);
+    TexturePtr t = renderer_->textureFromSurface(s, rel, pixelArt, keep);
     SDL_DestroySurface(s);
     if (!t) {
         noteFailedLoad(key, rel);
@@ -592,11 +775,17 @@ size_t ResourceManager::deferredCount() const {
     return deferred_.size();
 }
 
-ResourceManager::VisibleCells ResourceManager::readVisibleCells(SDL_Surface* loaded, int frameW, int frameH) {
+ResourceManager::VisibleCells ResourceManager::readVisibleCells(SDL_Surface* loaded, int frameW, int frameH, int scale) {
     VisibleCells vc;
     vc.frameW = frameW;
     vc.frameH = frameH;
     if (!loaded || frameW <= 0 || frameH <= 0) return vc;
+    // 2.151: a ×2 / ×4 sheet read at its scale: its frames that many texels on each side, the boxes told in the frame's
+    // logical pixels (the texels seen, rounded outward).
+    const int k = std::max(1, scale);
+    const int logicalW = frameW, logicalH = frameH;
+    frameW *= k;
+    frameH *= k;
     // 2.143.1: a sheet decoded as RGBA already (the worker converts the large ones) is read as it is, not copied.
     SDL_Surface* s = loaded->format == SDL_PIXELFORMAT_RGBA32 ? loaded : SDL_ConvertSurface(loaded, SDL_PIXELFORMAT_RGBA32);
     if (!s) return vc;
@@ -617,9 +806,12 @@ ResourceManager::VisibleCells ResourceManager::readVisibleCells(SDL_Surface* loa
                         y1 = std::max(y1, y);
                     }
             }
-            if (x1 >= x0 && y1 >= y0)
-                vc.cells[static_cast<size_t>(cy * cols + cx)] = {static_cast<float>(x0), static_cast<float>(y0), static_cast<float>(x1 - x0 + 1),
-                                                                static_cast<float>(y1 - y0 + 1)};
+            if (x1 >= x0 && y1 >= y0) {
+                const int lx0 = x0 / k, ly0 = y0 / k;
+                const int lx1 = std::min(logicalW, (x1 + k) / k), ly1 = std::min(logicalH, (y1 + k) / k);
+                vc.cells[static_cast<size_t>(cy * cols + cx)] = {static_cast<float>(lx0), static_cast<float>(ly0), static_cast<float>(lx1 - lx0),
+                                                                static_cast<float>(ly1 - ly0)};
+            }
         }
     if (s != loaded) SDL_DestroySurface(s);
     return vc;
@@ -634,11 +826,7 @@ Rect ResourceManager::visibleBox(const AnimationSet& set, const Rect& src) {
         // 2.143.1: in the game, never here (a boss's sheet of 4096 × 1792 read and copied at a draw: up to seconds on a
         // PC short of memory, counted by no action): a worker reads them with the sheet; empty (the whole frame) meanwhile.
         if (!drawWaits_ && renderer_ && !offThread()) {
-            Decoded job;
-            job.key = set.textureFile + "|p";  // as animation() asks for its sheet
-            job.path = set.textureFile;
-            job.rel = set.texturePath;
-            job.pixelArt = true;
+            Decoded job = makeJob(set.textureFile + "|p", set.textureFile, set.texturePath, true, scaleOf(set.texturePath));  // as animation() asks for its sheet
             job.frameW = set.frameWidth;
             job.frameH = set.frameHeight;
             queueDecode(std::move(job));
@@ -646,7 +834,7 @@ Rect ResourceManager::visibleBox(const AnimationSet& set, const Rect& src) {
         }
         PERF_SCOPE("Lecture des boîtes visibles d'une planche");
         SDL_Surface* loaded = IMG_Load(set.textureFile.c_str());
-        it = visibleCells_.insert_or_assign(set.textureFile, readVisibleCells(loaded, set.frameWidth, set.frameHeight)).first;
+        it = visibleCells_.insert_or_assign(set.textureFile, readVisibleCells(loaded, set.frameWidth, set.frameHeight, scaleOf(set.texturePath))).first;
         if (loaded) SDL_DestroySurface(loaded);
     }
     const VisibleCells& vc = it->second;
@@ -728,11 +916,19 @@ ResourceManager::Budget ResourceManager::budget(size_t top) const {
         }
         const uint64_t bytes = t->bytes();
         b.textureBytes += bytes;
+        if (t->scale() > 1) {
+            ++b.hires;
+            b.hiresBytes += bytes;
+        } else if (!fileScale_.empty()) {
+            const size_t bar = name.rfind('|');
+            if (bar != std::string::npos)
+                if (auto fs = fileScale_.find(name.substr(0, bar)); fs != fileScale_.end() && fs->second > 1) ++b.reduced;
+        }
         if (top == 0) continue;
         // The `top` largest, kept sorted (a few entries: an insertion).
         auto at = std::find_if(b.biggest.begin(), b.biggest.end(), [&](const Budget::Item& i) { return i.bytes() < bytes; });
         if (at == b.biggest.end() && b.biggest.size() >= top) continue;
-        b.biggest.insert(at, {t->source().empty() ? name : t->source(), t->width(), t->height()});
+        b.biggest.insert(at, {t->source().empty() ? name : t->source(), t->pixelWidth(), t->pixelHeight()});
         if (b.biggest.size() > top) b.biggest.pop_back();
     }
     return b;
@@ -790,8 +986,12 @@ size_t ResourceManager::releaseUnused(double nowSeconds, double graceSeconds, do
             for (const Deferred& d : deferred_) waiting = waiting || d.texture == t;
             if (waiting) continue;
             t->dropPixels();
+            // 2.151: read again at the scale decided then (a ×2 / ×4 file: Auto's budget may have room again).
+            const auto fs = fileScale_.find(key.substr(0, bar));
+            const int scale = fs == fileScale_.end() ? 1 : fs->second;
+            t->expectScale(scale);
             t->setPixelSource(this);
-            lazy_[t.get()] = Lazy{t, key, key.substr(0, bar), t->source(), key.compare(bar, std::string::npos, "|p") == 0, -1.0};
+            lazy_[t.get()] = Lazy{t, key, key.substr(0, bar), t->source(), key.compare(bar, std::string::npos, "|p") == 0, -1.0, scale};
             ++pixelsDropped_;
         }
     }
@@ -837,24 +1037,28 @@ void ResourceManager::givePixels(const Texture& t) {
         // 2.143.1 (the game): never read nor waited for here. A worker decodes it (first in its queue: drawn now), the
         // next frames give it to the graphics card (pumpPrefetch, within its budget); nothing is drawn meanwhile.
         if (hurry(l.key)) return;
-        Decoded job;
-        job.key = l.key;
-        job.path = l.path;
-        job.rel = l.rel;
-        job.pixelArt = l.pixelArt;
+        Decoded job = makeJob(l.key, l.path, l.rel, l.pixelArt, l.scale);
         job.wanted = true;
         queueDecode(std::move(job), true);
         return;
     }
     // Automated checks, tests: the draw waits for its decoding (a capture is exact at its frame).
     Decoded d;
-    const bool prefetched = takePrefetched(l.key, d);
+    bool prefetched = takePrefetched(l.key, d);
+    if (prefetched && d.epoch != hiresEpoch_) {  // 2.151: decided before a change of « Textures haute résolution »
+        SDL_DestroySurface(d.surface);
+        d.surface = nullptr;
+        prefetched = false;
+    }
     std::optional<perf::Scope> scope;
     scope.emplace(prefetched ? "Envoi d'une texture préchargée" : "Chargement d'une texture");
-    SDL_Surface* s = prefetched ? d.surface : IMG_Load(l.path.c_str());
+    // 2.151: a ×2 / ×4 file read at the scale decided (its own, or reduced to ×1).
+    const int keep = prefetched ? d.keep : decideScale(l.key, l.scale, fileBytes(l.key, l.path, l.scale));
+    SDL_Surface* s = prefetched ? d.surface : decodeAt(l.path, l.scale, keep);
     if (prefetched && d.frameW > 0 && !visibleCells_.count(d.path)) visibleCells_.emplace(d.path, std::move(d.cells));
-    TexturePtr made = s ? renderer_->textureFromSurface(s, l.rel, l.pixelArt) : nullptr;
+    TexturePtr made = s ? renderer_->textureFromSurface(s, l.rel, l.pixelArt, keep) : nullptr;
     if (s) SDL_DestroySurface(s);
+    releaseReserve(l.key);
     if (!made) {
         noteFailedLoad(l.key, l.rel);
         l.failedAt = clock_;
@@ -892,7 +1096,8 @@ void ResourceManager::queueDecode(Decoded job, bool urgent) {
                         p.busy.insert(d.key);
                     }
                     try {
-                        d.surface = IMG_Load(d.path.c_str());
+                        // 2.151: a ×2 / ×4 file reduced to ×1 here when so decided (Off, beyond Auto's budget).
+                        d.surface = decodeAt(d.path, d.scale, d.keep);
                         // 2.143.1: a large image converted here to the format its pieces are sent in (no copy on the
                         // main thread); its visible boxes read from it as it is.
                         if (d.surface && Prefetcher::bytesOf(d.surface) >= kChunkedBytes && d.surface->format != p.format) {
@@ -900,7 +1105,7 @@ void ResourceManager::queueDecode(Decoded job, bool urgent) {
                             SDL_DestroySurface(d.surface);
                             d.surface = c;
                         }
-                        if (d.surface && d.frameW > 0) d.cells = readVisibleCells(d.surface, d.frameW, d.frameH);
+                        if (d.surface && d.frameW > 0) d.cells = readVisibleCells(d.surface, d.frameW, d.frameH, d.keep);
                     } catch (...) {  // out of memory: this one is read again when it is drawn
                         task::noteFailureQuietly(__FILE__, __LINE__);
                         if (d.surface) SDL_DestroySurface(d.surface);
@@ -1012,8 +1217,15 @@ uint64_t ResourceManager::place(Decoded& d) {
         auto vc = visibleCells_.find(d.path);
         if (vc == visibleCells_.end() || vc->second.frameW != d.frameW || vc->second.frameH != d.frameH) visibleCells_.insert_or_assign(d.path, std::move(d.cells));
     }
+    if (d.epoch != hiresEpoch_) {
+        // 2.151: decided before « Textures haute résolution » changed: not given (a texture drawn meanwhile asks again).
+        SDL_DestroySurface(d.surface);
+        d.surface = nullptr;
+        return 0;
+    }
     auto it = textures_.find(d.key);
     if (!d.surface) {
+        releaseReserve(d.key);
         // Not decoded (out of memory, a damaged file): a texture drawn meanwhile asks again a few seconds later
         // (givePixels), never at every frame.
         if (it != textures_.end() && it->second)
@@ -1027,6 +1239,7 @@ uint64_t ResourceManager::place(Decoded& d) {
     if (it != textures_.end() && it->second && it->second->loaded()) {
         SDL_DestroySurface(d.surface);  // given its pixels meanwhile
         d.surface = nullptr;
+        releaseReserve(d.key);
         return 0;
     }
     for (const Upload& u : uploads_)
@@ -1049,20 +1262,23 @@ uint64_t ResourceManager::place(Decoded& d) {
         if (!tex) {
             if (surface) Log::error("Texture creation failed for {}: {}", d.rel, SDL_GetError());
             SDL_DestroySurface(surface);
+            releaseReserve(d.key);
             return 0;  // tried again when it is drawn
         }
-        SDL_SetTextureScaleMode(tex, d.pixelArt ? SDL_SCALEMODE_PIXELART : SDL_SCALEMODE_LINEAR);
+        const int scale = d.keep > 1 && surface->w % d.keep == 0 && surface->h % d.keep == 0 ? d.keep : 1;
+        SDL_SetTextureScaleMode(tex, Renderer::scaleModeFor(d.pixelArt, scale));
         SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_BLEND);
-        Upload u{d.key, d.rel, d.pixelArt, surface, tex, 0, d.wanted};
+        Upload u{d.key, d.rel, d.pixelArt, surface, tex, 0, d.wanted, scale};
         if (d.wanted) uploads_.push_front(std::move(u));
         else uploads_.push_back(std::move(u));
         ++chunkedUploads_;
         return 0;
     }
     const uint64_t bytes = Prefetcher::bytesOf(d.surface);
-    TexturePtr made = renderer_->textureFromSurface(d.surface, d.rel, d.pixelArt);
+    TexturePtr made = renderer_->textureFromSurface(d.surface, d.rel, d.pixelArt, d.keep);
     SDL_DestroySurface(d.surface);
     d.surface = nullptr;
+    releaseReserve(d.key);  // its bytes, if they are above ×1, now counted by Texture::hiresBytes
     if (!made) return 0;  // tried again when it is drawn
     if (it != textures_.end() && it->second) {
         // Handed out already without its pixels: given them in place (every holder sees them).
@@ -1090,11 +1306,12 @@ bool ResourceManager::sendPiece(Upload& u, uint64_t maxBytes, uint64_t& sent) {
     ++piecesSent_;
     if (u.row < sf->h) return false;
     // The last piece: its texture given to every holder (or cached when nobody asked yet).
-    TexturePtr made = std::make_shared<Texture>(u.texture, sf->w, sf->h, u.rel);
+    TexturePtr made = std::make_shared<Texture>(u.texture, sf->w / u.scale, sf->h / u.scale, u.rel, u.scale);
     u.texture = nullptr;
     SDL_DestroySurface(u.surface);
     u.surface = nullptr;
     failedLoads_.erase(u.key);
+    releaseReserve(u.key);
     auto it = textures_.find(u.key);
     if (it != textures_.end() && it->second) {
         if (!it->second->loaded()) {
@@ -1115,6 +1332,7 @@ void ResourceManager::dropUploads() {
     for (Upload& u : uploads_) {
         if (u.texture) SDL_DestroyTexture(u.texture);
         SDL_DestroySurface(u.surface);
+        releaseReserve(u.key);
     }
     uploads_.clear();
 }
@@ -1127,12 +1345,7 @@ void ResourceManager::prefetchTexture(const std::string& rel, bool pixelArt, boo
     const std::string key = Paths::toUtf8(*path) + (pixelArt ? "|p" : "|l");
     if (pin) pinned_.insert(key);
     if (auto it = textures_.find(key); it != textures_.end() && it->second && it->second->loaded()) return;
-    Decoded job;
-    job.key = key;
-    job.path = Paths::toUtf8(*path);
-    job.rel = rel;
-    job.pixelArt = pixelArt;
-    queueDecode(std::move(job));
+    queueDecode(makeJob(key, Paths::toUtf8(*path), rel, pixelArt, scaleOf(rel)));
 }
 
 void ResourceManager::prefetchAnimation(const std::string& rel, bool pin) {
@@ -1148,11 +1361,7 @@ void ResourceManager::prefetchAnimation(const std::string& rel, bool pin) {
     const bool boxesKnown = cells != visibleCells_.end() && cells->second.frameW == set->frameWidth && cells->second.frameH == set->frameHeight;
     const auto it = textures_.find(key);
     if (boxesKnown && it != textures_.end() && it->second && it->second->loaded()) return;
-    Decoded job;
-    job.key = key;
-    job.path = Paths::toUtf8(*path);
-    job.rel = set->texturePath;
-    job.pixelArt = true;
+    Decoded job = makeJob(key, Paths::toUtf8(*path), set->texturePath, true, scaleOf(set->texturePath));
     if (!boxesKnown) {
         job.frameW = set->frameWidth;
         job.frameH = set->frameHeight;
@@ -1278,6 +1487,8 @@ void ResourceManager::clearCaches() {
     soundPaths_.clear();
     visibleCells_.clear();
     reloading_.clear();
+    hiresReserved_.clear();
+    hiresReservedBytes_ = 0;
 }
 
 }  // namespace cosmic

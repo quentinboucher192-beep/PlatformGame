@@ -34,7 +34,8 @@ Json Settings::toJson() const {
                      {"particleQuality", graphics.particleQuality},
                      {"screenShake", graphics.screenShake},
                      {"showFps", graphics.showFps},
-                     {"perfMonitoring", graphics.perfMonitoring}};
+                     {"perfMonitoring", graphics.perfMonitoring},
+                     {"hiresTextures", graphics.hiresTextures == 1 ? "on" : graphics.hiresTextures == 2 ? "off" : "auto"}};
     j["audio"] = {{"master", audio.master}, {"music", audio.music}, {"effects", audio.effects}, {"ambience", audio.ambience}};
     j["gameplay"] = {{"showTimer", gameplay.showTimer},
                      {"showInputHints", gameplay.showInputHints},
@@ -98,6 +99,9 @@ Settings Settings::fromJson(const Json& j) {
         s.graphics.screenShake = std::clamp(jget<float>(g, "screenShake", 1.0f), 0.0f, 1.5f);
         s.graphics.showFps = jget<bool>(g, "showFps", false);
         s.graphics.perfMonitoring = jget<bool>(g, "perfMonitoring", false);
+        // 2.151: « auto » (the default, a file written before it too), « on », « off ».
+        const std::string hires = jstr(g, "hiresTextures", "auto");
+        s.graphics.hiresTextures = hires == "on" ? 1 : hires == "off" ? 2 : 0;
     }
     if (j.contains("audio")) {
         const Json& a = j["audio"];

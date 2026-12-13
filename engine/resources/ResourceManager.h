@@ -15,6 +15,7 @@
 #include "engine/core/Json.h"
 #include "engine/core/Paths.h"
 #include "engine/rendering/Renderer.h"
+#include "engine/resources/HighRes.h"
 
 namespace cosmic {
 
@@ -54,7 +55,9 @@ public:
     /// AssetOverrides.h). It comes before the installed file for the textures and the sheets of the animations
     /// (texture(), animation(), the prefetch, the pins, visibleBox); resolve() and exists() still give the installed file
     /// (a level's export, an entity's publication never take a replacement). The simulation never reads an image's pixels.
-    using DisplayOverrides = std::map<std::string, fs::path>;
+    /// 2.151: with its scale over the original (×1, ×2, ×4; docs/ASSET_OVERRIDES.md « Haute résolution »): a texture of a
+    /// ×2 / ×4 file keeps the original's logical size (its pixels / its scale), every source rectangle stays the same.
+    using DisplayOverrides = std::map<std::string, hires::DisplayFile>;
     /// Replaces the whole table (the owner's thread, between two frames). Every texture already handed out for a path
     /// whose file changed gets the new file's pixels in place — its holders (a world, a scene, an animation's sheet, a
     /// pinned image) see them at their next draw: its pixels are given back and read again from the new file (queued for
@@ -64,6 +67,26 @@ public:
     const DisplayOverrides& displayOverrides() const { return overrides_; }
     /// The file drawn for `rel`: its replacement when there is one, else the installed one (resolve()).
     std::optional<fs::path> resolveDisplay(const std::string& rel) const;
+    /// 2.151: the scale of that file over the original (1 without a replacement, or for a ×1 one).
+    int displayScale(const std::string& rel) const;
+
+    /// 2.151, « Paramètres › Graphismes › Textures haute résolution »: what a ×2 / ×4 file gives — its own pixels (On;
+    /// Auto while the high-resolution images holding pixels, Texture::hiresBytes, and those being read stay within the
+    /// budget), or its pixels reduced to ×1 when they are read (Off; Auto beyond the budget), by an area filter on the
+    /// worker that decodes it. A change reads again, in place, the textures it concerns. The owner's thread.
+    void setHiresMode(hires::Mode mode);
+    hires::Mode hiresMode() const { return hiresMode_; }
+    /// Auto's budget in bytes (hires::kAutoBudgetBytes; the tests set their own).
+    void setHiresBudget(uint64_t bytes);
+    uint64_t hiresBudget() const { return hiresBudget_; }
+    /// The textures of ×2 / ×4 files holding pixels reduced to ×1 now (Off, or beyond Auto's budget).
+    size_t reducedTextures() const;
+    /// 2.151: `s` (any format) reduced `factor` times on each side, each pixel the average of its factor × factor
+    /// (colours weighed by their opacity: no dark fringe on a smooth edge). A new RGBA32 surface (the caller frees it),
+    /// nullptr when it cannot be. Any thread.
+    static SDL_Surface* downscaleArea(SDL_Surface* s, int factor);
+    /// A PNG's size read from its header (false: not a PNG). Any thread.
+    static bool pngSize(const fs::path& file, int& w, int& h);
     /// Raised by each change of the replacements (what keeps pixels read from a file, a recoloured suit, reads it again).
     uint64_t displayEpoch() const { return displayEpoch_; }
     /// The textures of these paths that held their pixels when setDisplayOverrides() changed their file and do not
@@ -170,6 +193,9 @@ public:
         /// being sent in pieces, a world's worker's), the jobs queued or decoding, the visible boxes kept, the pinned.
         uint64_t decodedBytes = 0, boxesBytes = 0;
         size_t queued = 0, decoding = 0, sending = 0, pinned = 0;
+        /// 2.151: the textures holding ×2 / ×4 pixels and what they weigh; those of ×2 / ×4 files reduced to ×1.
+        uint64_t hiresBytes = 0;
+        size_t hires = 0, reduced = 0;
         struct Item {
             std::string name;
             int w = 0, h = 0;
@@ -217,6 +243,7 @@ private:
         SDL_Surface* surface = nullptr;  // its pixels, decoded off the owner's thread
         bool pixelArt = true;
         std::string source;
+        int scale = 1;                   // 2.151: of its pixels
     };
     std::vector<Deferred> deferred_;
     bool fillDeferred(const TexturePtr& t);  // the owner's thread, under the lock
@@ -229,6 +256,7 @@ private:
     struct Found {
         fs::path path;
         std::string utf8;  // Paths::toUtf8(path): the caches' keys start with it
+        int scale = 1;     // 2.151: a replacement's scale over the original
     };
     using FoundMap = std::unordered_map<std::string, Found>;
     mutable std::unordered_map<std::string, FoundMap> found_;  // by mountsKey_
@@ -256,8 +284,27 @@ private:
     const Found* overrideOf(const std::string& rel) const;
     /// Where `rel` is drawn from: its replacement, else find() (caching()) or lookUp(). Under the lock.
     std::optional<fs::path> displayPath(const std::string& rel) const;
+    /// 2.151: the scale of the file drawn for `rel` (under the lock).
+    int scaleOf(const std::string& rel) const;
     /// A texture handed out given the pixels of `path` in place (setDisplayOverrides): its own dropped, read again.
-    void reloadInPlace(const TexturePtr& t, const std::string& key, const std::string& path, const std::string& rel, bool pixelArt);
+    void reloadInPlace(const TexturePtr& t, const std::string& key, const std::string& path, const std::string& rel, bool pixelArt,
+                       int scale = 1);
+    // 2.151: « Textures haute résolution ». The scale a ×2 / ×4 file's pixels are read at is chosen when they are asked
+    // for (decideScale, the owner's thread): its own when the mode allows it, its bytes then reserved until its texture
+    // holds them (or the job is dropped), so that images read side by side never pass the budget together.
+    hires::Mode hiresMode_ = hires::Mode::Auto;
+    uint64_t hiresBudget_ = hires::kAutoBudgetBytes;
+    std::unordered_map<std::string, uint64_t> hiresReserved_;  // by cache key
+    uint64_t hiresReservedBytes_ = 0;
+    uint64_t hiresEpoch_ = 0;  // a change of the mode or of the budget: what was decoded before it is not given
+    std::unordered_map<std::string, int> fileScale_;  // a replacement's file (utf8) → its scale (above 1 only)
+    /// The scale to read `key` at: `fileScale` (its bytes at that scale: `bytes`, reserved) or 1. Under the lock.
+    int decideScale(const std::string& key, int fileScale, uint64_t bytes);
+    void releaseReserve(const std::string& key);
+    /// The bytes of `path` at its own scale (a texture handed out already: its size, else its file's header).
+    uint64_t fileBytes(const std::string& key, const std::string& path, int fileScale) const;
+    /// IMG_Load, reduced from `fileScale` to `keep` when they differ (any thread).
+    static SDL_Surface* decodeAt(const std::string& path, int fileScale, int keep);
     /// What the prefetch and the uploads hold for `key` (a file no longer drawn), forgotten.
     void forgetDecoded(const std::string& key);
     std::unordered_map<std::string, TexturePtr> textures_;
@@ -278,7 +325,8 @@ private:
         std::vector<Rect> cells;  // row by row, in the frame's pixels
     };
     std::unordered_map<std::string, VisibleCells> visibleCells_;
-    static VisibleCells readVisibleCells(SDL_Surface* loaded, int frameW, int frameH);
+    /// 2.151: `scale`: texels per logical pixel of `loaded` (the boxes are in the frame's logical pixels).
+    static VisibleCells readVisibleCells(SDL_Surface* loaded, int frameW, int frameH, int scale = 1);
     TexturePtr missing_;
 
     // 2.143: the textures handed out without their pixels (by the texture's address; a texture gone is forgotten).
@@ -287,6 +335,7 @@ private:
         std::string key, path, rel;
         bool pixelArt = true;
         double failedAt = -1.0;  // its decoding failed then (tried again kRetryFailedSeconds later)
+        int scale = 1;           // 2.151: of its file over the original
     };
     std::unordered_map<const Texture*, Lazy> lazy_;
     bool lazyTextures_ = true;
@@ -305,6 +354,7 @@ private:
         SDL_Texture* texture = nullptr;  // the graphics card's, filled row by row
         int row = 0;                     // the next row to send
         bool wanted = false;             // drawn while it waits: sent first
+        int scale = 1;                   // 2.151: of its pixels
     };
     std::deque<Upload> uploads_;
     // One piece of `maxBytes` at most (`sent`: its bytes); true when it was the last (the texture given to its holders).
@@ -314,7 +364,6 @@ private:
     void noteUpload(uint64_t bytes, double ms);
     void dropUploads();
     SDL_PixelFormat uploadFormat_ = SDL_PIXELFORMAT_RGBA32;
-    static bool pngSize(const fs::path& file, int& w, int& h);
     // What a prefetch decodes and gives back (the workers never touch the caches).
     struct Decoded {
         std::string key, path, rel;
@@ -323,7 +372,13 @@ private:
         int frameW = 0, frameH = 0;  // an animation's sheet: its visible boxes read too
         SDL_Surface* surface = nullptr;
         VisibleCells cells;
+        // 2.151: the scale of its file over the original, the one its pixels are kept at (decideScale), and when it was
+        // decided (hiresEpoch_: a result decided before a change is not given).
+        int scale = 1, keep = 1;
+        uint64_t epoch = 0;
     };
+    /// A job for `key` (its file `path` at `fileScale`), its scale decided.
+    Decoded makeJob(const std::string& key, const std::string& path, const std::string& rel, bool pixelArt, int fileScale);
     struct Prefetcher;  // its queue and its workers (ResourceManager.cpp)
     std::unique_ptr<Prefetcher> prefetcher_;
     /// `urgent`: drawn now (2.143.1): to the front of the queue (or of what waits to be sent).

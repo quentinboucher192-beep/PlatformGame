@@ -50,9 +50,22 @@ public:
     void present();
 
     /// A texture to draw into; `source` names it (« <target> »; 2.143: « <terrain> » for the terrain's chunks, counted
-    /// apart in the reports: Texture::Kind).
-    TexturePtr createTarget(int w, int h, bool linearFilter, const char* source = "<target>");
-    TexturePtr textureFromSurface(SDL_Surface* surface, const std::string& source, bool pixelArt);
+    /// apart in the reports: Texture::Kind). 2.151: `scale` texels per logical pixel (w × h logical; what is drawn into it
+    /// is in its texels).
+    TexturePtr createTarget(int w, int h, bool linearFilter, const char* source = "<target>", int scale = 1);
+    /// 2.151 (docs/ASSET_OVERRIDES.md « Haute résolution »): `scale` > 1 — the surface is that many texels per logical
+    /// pixel (a ×2 / ×4 replacement): its texture's logical size is the surface's divided by it, and it is filtered
+    /// smoothly (scaleModeFor), whatever `pixelArt`.
+    TexturePtr textureFromSurface(SDL_Surface* surface, const std::string& source, bool pixelArt, int scale = 1);
+    /// The filter of an image: PIXELART for pixel art at ×1 (sharp texels, their edges smoothed when enlarged by a
+    /// fraction), LINEAR for a smooth image and for any ×2 / ×4 one (measured: docs/ASSET_OVERRIDES.md « Filtrage »).
+    static SDL_ScaleMode scaleModeFor(bool pixelArt, int scale) {
+        return pixelArt && scale <= 1 ? SDL_SCALEMODE_PIXELART : SDL_SCALEMODE_LINEAR;
+    }
+    /// 2.151: a source rectangle in a texture's logical pixels → its texels (× its scale). Enlarged on screen, a texture
+    /// above ×1 takes just enough off each side (at most half a texel) for the smooth filter never to read the
+    /// neighbouring frame of a sheet (a line at a frame's edge); a copy texel for pixel or a reduction stays exact.
+    static SDL_FRect texelRect(const Rect& src, int scale, float dstW, float dstH);
     void setTarget(const TexturePtr& target);  // nullptr = window
     const TexturePtr& glowTexture() const { return glow_; }
 

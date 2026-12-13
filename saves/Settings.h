@@ -32,6 +32,10 @@ struct GraphicsSettings {
     /// heap's measure behind them (diag::setMonitoring). Off by default, as the owner asked; the crash reports never
     /// depend on it (always on).
     bool perfMonitoring = false;
+    /// 2.151 (docs/ASSET_OVERRIDES.md « Haute résolution »): « Textures haute résolution » — what a texture replaced by a
+    /// ×2 / ×4 file gives: 0 Auto (as it is within a memory budget, else reduced to ×1), 1 Activées (always as it is),
+    /// 2 Désactivées (always reduced to ×1 when read). hires::Mode; display only.
+    int hiresTextures = 0;
 };
 
 struct GameplaySettings {

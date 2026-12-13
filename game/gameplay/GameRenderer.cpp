@@ -178,7 +178,14 @@ const Texture* GameRenderer::outlineOf(Renderer& r, const AnimationSet& set) {
     if (it == outlines_.end()) {
         TexturePtr made;
         SDL_Surface* loaded = IMG_Load(set.textureFile.c_str());
-        SDL_Surface* s = loaded ? SDL_ConvertSurface(loaded, SDL_PIXELFORMAT_RGBA32) : nullptr;
+        // 2.151: a ×2 / ×4 sheet (docs/ASSET_OVERRIDES.md « Haute résolution ») outlined at the sheet's logical size, the
+        // outline drawn with the same frame rectangles as the sprite (its scale over the texture's logical size).
+        const int factor = loaded && set.texture && set.texture->width() > 0 ? loaded->w / set.texture->width() : 1;
+        SDL_Surface* s = nullptr;
+        if (loaded && factor > 1 && loaded->w == set.texture->width() * factor && loaded->h == set.texture->height() * factor)
+            s = ResourceManager::downscaleArea(loaded, factor);
+        else if (loaded)
+            s = SDL_ConvertSurface(loaded, SDL_PIXELFORMAT_RGBA32);
         if (loaded) SDL_DestroySurface(loaded);
         if (s && SDL_LockSurface(s)) {
             std::vector<uint8_t> px(static_cast<size_t>(s->w) * static_cast<size_t>(s->h) * 4);

@@ -253,6 +253,7 @@ enregistrés, par exemple `raid_sim_mb 7 (7)`) :
 | `images_mb` | toutes les images sur la carte graphique, celles des écrans (aperçus…) comprises |
 | `target_mb` | les surfaces où l'on dessine (lumières, transitions, captures) |
 | `terrain_mb`, `text_mb`, `sound_mb` | le terrain cuit, les textes, les sons |
+| `hires_mb`, `hires_textures`, `hires_reduced` | 2.151 : les images tenues à ×2 / ×4, leur nombre, celles de fichiers ×2 / ×4 réduites à ×1 ([ASSET_OVERRIDES.md](ASSET_OVERRIDES.md) « Haute résolution ») |
 | `decoded_mb` | les pixels décodés pas encore envoyés, et les boîtes visibles gardées |
 | `decoding` | les images en file, en cours de décodage, en cours d'envoi ; les épinglées ; les polices ouvertes |
 | `heap_mb` | le tas : utilisé / gardé par le jeu (`mallinfo2`, `HeapSummary`) |

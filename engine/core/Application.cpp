@@ -394,7 +394,8 @@ void Application::logMemory(const char* where, bool now) {
         held += ", " + std::string(x.key) + " " + std::to_string(x.measure.bytes >> 20);
         if (x.countKey && x.measure.count >= 0) held += " (" + std::to_string(x.measure.count) + ")";
     }
-    std::string ours = "textures " + std::to_string(Texture::liveBytes(Texture::Kind::Image) >> 20) + " Mo (+ textes " +
+    std::string ours = "textures " + std::to_string(Texture::liveBytes(Texture::Kind::Image) >> 20) + " Mo (dont ×2 / ×4 " +
+                       std::to_string(Texture::hiresBytes() >> 20) + " ; + textes " +
                        std::to_string(Texture::liveBytes(Texture::Kind::Text) >> 20) + ", cibles " +
                        std::to_string(Texture::liveBytes(Texture::Kind::Target) >> 20) + ", terrain " +
                        std::to_string(Texture::liveBytes(Texture::Kind::Terrain) >> 20) + "), pixels décodés " +
@@ -423,6 +424,10 @@ void Application::publishDiagnostics() {
     diag::setContext("terrain_chunks", static_cast<int64_t>(Texture::liveCount(Texture::Kind::Terrain)));
     diag::setContext("terrain_mb", static_cast<int64_t>(Texture::liveBytes(Texture::Kind::Terrain) >> 20));
     diag::setContext("text_mb", static_cast<int64_t>(Texture::liveBytes(Texture::Kind::Text) >> 20));
+    // 2.151 (docs/ASSET_OVERRIDES.md « Haute résolution »): the images held at ×2 / ×4, those of such files reduced to ×1.
+    diag::setContext("hires_mb", static_cast<int64_t>(b.hiresBytes >> 20));
+    diag::setContext("hires_textures", static_cast<int64_t>(b.hires));
+    diag::setContext("hires_reduced", static_cast<int64_t>(b.reduced));
     diag::setContext("animations", static_cast<int64_t>(b.animations));
     diag::setContext("sounds", static_cast<int64_t>(audio_.cachedSounds()));
     diag::setContext("sound_mb", static_cast<int64_t>(audio_.cachedBytes() >> 20));

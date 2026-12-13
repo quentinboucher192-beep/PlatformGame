@@ -4,6 +4,7 @@
 #include <format>
 
 #include "engine/core/Diagnostics.h"
+#include "engine/resources/ResourceManager.h"
 #include "engine/core/Easing.h"
 #include "game/GameServices.h"
 #include "ui/widgets/CosmicFrame.h"
@@ -228,6 +229,34 @@ private:
         ui.toggle("lighting", r, "Éclairage dynamique", working_.graphics.dynamicLighting);
         next();
         ui.cycle("particles", r, "Qualité des particules", working_.graphics.particleQuality, {"Basse", "Moyenne", "Haute"});
+        next();
+        // 2.151 (docs/ASSET_OVERRIDES.md « Haute résolution »): the textures replaced by ×2 / ×4 files — as they are within a
+        // memory budget (Auto), always, or reduced to ×1 when read. Applied at once (the images concerned read again).
+        if (ui.cycle("hires", r, "Textures haute résolution", working_.graphics.hiresTextures, {"Auto", "Activées", "Désactivées"}))
+            g_.app.resources().setHiresMode(static_cast<hires::Mode>(std::clamp(working_.graphics.hiresTextures, 0, 2)));
+        {
+            // What it does now, with the real figures (the images holding ×2 / ×4 pixels, those reduced to ×1): one line
+            // under the switch, only when it fits with the three rows after it inside the page.
+            ResourceManager& res = g_.app.resources();
+            const uint64_t usedMb = (Texture::hiresBytes() + (1u << 19)) >> 20;
+            const size_t reduced = res.reducedTextures();
+            std::string note;
+            switch (std::clamp(working_.graphics.hiresTextures, 0, 2)) {
+                case 0:
+                    note = std::format("Avec leurs détails tant qu'elles pèsent moins de {} Mo en tout · en mémoire : {} Mo", res.hiresBudget() >> 20, usedMb);
+                    break;
+                case 1: note = std::format("Toujours avec leurs détails · en mémoire : {} Mo", usedMb); break;
+                default: note = "Réduites à ×1 à leur lecture : moins de mémoire, moins de détails"; break;
+            }
+            if (reduced > 0) note += std::format(" · réduites à ×1 : {}", reduced);
+            const float noteW = r.w - ui.s(20), noteSize = 16.0f;
+            const float noteH = ui.text().measureWrapped(note, FontFace::Body, ui.s(noteSize), noteW).y;
+            const float noteY = r.bottom() + ui.s(4);
+            if (noteY + noteH + ui.s(8) + 3.0f * row() <= c.bottom()) {
+                ui.labelWrapped(note, {r.x + ui.s(10), noteY}, noteW, noteSize, ui.theme().textDim);
+                r.y += noteH + ui.s(8);
+            }
+        }
         next();
         ui.slider("shake", r, "Tremblements d'écran", working_.graphics.screenShake, 0.0f, 1.5f, 0.1f, "%.1f");
         next();

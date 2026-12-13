@@ -85,26 +85,52 @@ void Renderer::present() {
     SDL_RenderPresent(renderer_);
 }
 
-TexturePtr Renderer::createTarget(int w, int h, bool linearFilter, const char* source) {
-    SDL_Texture* t = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, w, h);
+TexturePtr Renderer::createTarget(int w, int h, bool linearFilter, const char* source, int scale) {
+    scale = std::max(1, scale);
+    SDL_Texture* t = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, w * scale, h * scale);
     if (!t) {
-        Log::error("Render target {}x{} creation failed: {}", w, h, SDL_GetError());
+        Log::error("Render target {}x{} creation failed: {}", w * scale, h * scale, SDL_GetError());
         return nullptr;
     }
     SDL_SetTextureScaleMode(t, linearFilter ? SDL_SCALEMODE_LINEAR : SDL_SCALEMODE_PIXELART);
     SDL_SetTextureBlendMode(t, SDL_BLENDMODE_BLEND);
-    return std::make_shared<Texture>(t, w, h, source ? source : "<target>");
+    return std::make_shared<Texture>(t, w, h, source ? source : "<target>", scale);
 }
 
-TexturePtr Renderer::textureFromSurface(SDL_Surface* surface, const std::string& source, bool pixelArt) {
+TexturePtr Renderer::textureFromSurface(SDL_Surface* surface, const std::string& source, bool pixelArt, int scale) {
+    // 2.151: a scale the surface is not a whole multiple of (never from the checked files): drawn as it is (×1).
+    if (scale > 1 && (surface->w % scale != 0 || surface->h % scale != 0)) scale = 1;
+    scale = std::max(1, scale);
     SDL_Texture* t = SDL_CreateTextureFromSurface(renderer_, surface);
     if (!t) {
         Log::error("Texture creation failed for {}: {}", source, SDL_GetError());
         return nullptr;
     }
-    SDL_SetTextureScaleMode(t, pixelArt ? SDL_SCALEMODE_PIXELART : SDL_SCALEMODE_LINEAR);
+    SDL_SetTextureScaleMode(t, scaleModeFor(pixelArt, scale));
     SDL_SetTextureBlendMode(t, SDL_BLENDMODE_BLEND);
-    return std::make_shared<Texture>(t, surface->w, surface->h, source);
+    return std::make_shared<Texture>(t, surface->w / scale, surface->h / scale, source, scale);
+}
+
+SDL_FRect Renderer::texelRect(const Rect& src, int scale, float dstW, float dstH) {
+    if (scale <= 1) return frect(src);
+    const float k = static_cast<float>(scale);
+    SDL_FRect s{src.x * k, src.y * k, src.w * k, src.h * k};
+    // Enlarged (more screen pixels than texels), the smooth filter of the first and last pixels would read up to half a
+    // texel beyond the rectangle (the neighbouring frame of a sheet: a line at its edge). Taken off each side: just what
+    // keeps those pixels' centres half a texel inside, d = (N − n) / (2 (N − 1)) for n texels on N pixels. A copy texel
+    // for pixel (a ×4 image at 4 screen pixels per world pixel, a tile into a chunk of its scale) or a reduction reads
+    // nothing outside: kept exact. Measured (docs/ASSET_OVERRIDES.md « Haute résolution »): half a texel taken off
+    // every scaled draw tripled the error of a ×4 sprite; this keeps it within 0.2 of the exact rectangle's (×2: 1.1).
+    auto inset = [](float& pos, float& len, float screen) {
+        screen = std::abs(screen);
+        if (len < 2.0f || screen <= len + 0.01f || screen <= 1.0f) return;
+        const float d = 0.5f * (screen - len) / (screen - 1.0f);
+        pos += d;
+        len -= 2.0f * d;
+    };
+    inset(s.x, s.w, dstW);
+    inset(s.y, s.h, dstH);
+    return s;
 }
 
 void Renderer::setTarget(const TexturePtr& target) {
@@ -148,7 +174,8 @@ void Renderer::drawTexture(const Texture& tex, const Rect* src, const Rect& dst,
     SDL_SetTextureAlphaMod(t, faded(tint.a));
     SDL_SetTextureBlendMode(t, toSdl(blend));
     SDL_FRect s;
-    if (src) s = frect(*src);
+    // 2.151: the source in the texture's logical pixels, drawn from its texels (× its scale: a ×2 / ×4 replacement).
+    if (src) s = texelRect(*src, tex.scale(), dst.w, dst.h);
     SDL_FRect d = frect(dst);
     int flip = SDL_FLIP_NONE;
     if (flipX) flip |= SDL_FLIP_HORIZONTAL;
@@ -171,9 +198,12 @@ void Renderer::drawNineSlice(const Texture& tex, const Rect& src, float border, 
     SDL_SetTextureColorMod(t, tint.r, tint.g, tint.b);
     SDL_SetTextureAlphaMod(t, faded(tint.a));
     SDL_SetTextureBlendMode(t, SDL_BLENDMODE_BLEND);
-    SDL_FRect s = frect(src);
+    // 2.151: the source and its border in texels (× the texture's scale), the corners drawn at the same size.
+    const float k = static_cast<float>(tex.scale());
+    SDL_FRect s{src.x * k, src.y * k, src.w * k, src.h * k};
     SDL_FRect d = frect(dst);
-    SDL_RenderTexture9Grid(renderer_, t, &s, border, border, border, border, borderScale, &d);
+    SDL_RenderTexture9Grid(renderer_, t, &s, border * k, border * k, border * k, border * k,
+                           (borderScale > 0.0f ? borderScale : 1.0f) / k, &d);
     ++drawCalls_;
 }
 

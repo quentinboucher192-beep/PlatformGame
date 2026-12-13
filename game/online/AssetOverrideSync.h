@@ -4,7 +4,7 @@
 //   · At start, what this computer holds (<user folder>/asset_overrides, game/content/AssetOverrides.h) is checked on a
 //     worker thread (SHA-256, PNG size, the original's SHA-256) and drawn — offline too, without an account.
 //   · Detection: with an account, `assetsGeneration` of GET /social/unread (OnlineService, every 30 s) — a change and
-//     the list is read again; without one, GET /api/v1/assets/overrides at start and back to the main menu, at most every
+//     the list is read again; without one, GET /api/v1/assets/overrides?scales=1,2,4 at start and back to the main menu, at most every
 //     5 minutes, with If-None-Match (304: nothing to do). The list is read with the session when there is one: an
 //     administrator gets their own trials. It is compared with what is held on a worker (the originals' SHA-256 kept
 //     by size and date): only a real difference (new, changed, removed, trial added or ended) makes an update.
@@ -35,7 +35,9 @@ class ResourceManager;
 
 class AssetOverrideSync {
 public:
-    static constexpr const char* kListRoute = "/api/v1/assets/overrides";
+    /// 2.151: `scales=1,2,4` — this game draws the ×2 / ×4 replacements (docs/ASSET_OVERRIDES.md « Haute résolution »);
+    /// without it (2.149, 2.150) the server leaves them out, and those games keep the original of such a path.
+    static constexpr const char* kListRoute = "/api/v1/assets/overrides?scales=1,2,4";
     static constexpr const char* kFileRoute = "/api/v1/assets/overrides/file?sha=";
     /// Without an account: the list read at most this often (start, back to the main menu).
     static constexpr double kPollSeconds = 300.0;

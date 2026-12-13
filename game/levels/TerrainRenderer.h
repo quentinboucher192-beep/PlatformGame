@@ -42,6 +42,13 @@ public:
     static constexpr size_t kMaxPrebaked = 96;
     /// Chunks next to the view baked ahead at most per layer drawn (the camera's way).
     static constexpr int kAheadPerDraw = 2;
+    /// 2.151 (docs/ASSET_OVERRIDES.md « Haute résolution »): a chunk holding a ×2 / ×4 tile set is baked at that scale (no
+    /// finer than the screen shows the world): 288 × 288 texels at ×1, 1152 × 1152 (5,3 Mo) at ×4. What a layer's chunks
+    /// may weigh: beyond it, nothing is baked ahead and the least recently drawn are released (never one in view). The
+    /// 160 chunks of ×1 weigh 53 Mo: unchanged for them.
+    static constexpr uint64_t kMaxChunkBytesPerLayer = 128ull << 20;
+    /// bakeSome() stops at this weight too (96 chunks of ×1: 32 Mo).
+    static constexpr uint64_t kMaxPrebakedBytes = 64ull << 20;
 
     /// Lays the tiles out; each chunk is baked when it is first drawn (render()).
     void build(Renderer& r, ResourceManager& res, const LevelData& level);
@@ -59,8 +66,9 @@ public:
     void render(Renderer& r, const std::string& layerId);
     void clear();
     const Tileset* tileset(const std::string& material) const;
-    /// Chunks baked and held now.
+    /// Chunks baked and held now, and what they weigh (2.151).
     size_t chunkCount() const;
+    uint64_t chunkBytes() const;
     /// Chunks of the level that have something to draw (baked or not).
     size_t chunkSlots() const;
     /// Tests: the clock of render() (seconds; < 0: the real one).
@@ -74,8 +82,10 @@ private:
     };
     void loadTilesets(ResourceManager& res);
     struct Layer;  // a layer's tiles and one-way platforms, laid out (TerrainRenderer.cpp)
-    void bake(Renderer& r, const Layer& layer, Chunk& c);
+    /// `viewScale`: screen pixels per world pixel where it is drawn (2.151: the finest a chunk is baked at).
+    void bake(Renderer& r, const Layer& layer, Chunk& c, float viewScale);
     double now() const;
+    float viewScale_ = 0.0f;  // 2.151: of the last view drawn (0: none yet)
     std::map<std::string, std::shared_ptr<Layer>> layers_;
     std::vector<std::pair<std::string, std::pair<int, int>>> todo_;  // chunks bakeSome bakes ahead (layer, cx, cy)
     std::map<std::string, Tileset> tilesets_;

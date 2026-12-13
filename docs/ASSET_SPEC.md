@@ -11,7 +11,8 @@ To have an image AI redraw an asset in this style, see the prompt guide [IA_IMAG
 
 All art is **pixel art**, drawn at 1x (one texel = one world pixel). The world camera shows
 480x270 world pixels at zoom 1 and is scaled to the window with the `PIXELART` scale mode.
-Tiles are 16x16. All sprites face **right**; the engine mirrors them horizontally.
+Tiles are 16x16. All sprites face **right**; the engine mirrors them horizontally. Since 2.151, a
+texture replaced from the management site may be 2 or 4 times larger (§ 22, « Haute résolution »).
 
 ## 1. Art direction — planet Sylvanox
 
@@ -622,6 +623,24 @@ cables 12 × 10.7) and stretched by their level.
     asterion_treillis (pivot top, laid end to end), asterion_banniere (pivot top);
   * Cœur: asterion_traine (anim 8: a star drawn toward the door), asterion_coeur again.
 * Not here: the iris of the doors (the themed doors' own work).
+
+## 22. 2.151: haute résolution (×2 / ×4 replacement textures)
+
+A texture replaced from the management site ([ASSET_OVERRIDES.md](ASSET_OVERRIDES.md) § 8) may be **2 or 4 times
+larger** than the file described here, the same factor on both axes: smooth art made at the screen's resolution (at
+1920 × 1080 one world pixel is 4 screen pixels, so a ×4 image is copied texel for pixel).
+
+* **Everything else in this document is unchanged**: frame sizes, grids, pivots, tile size and hitparts are still
+  counted in the original's pixels (a ×4 sheet of Nova is 1280 × 3840 with 128 × 128 texel frames, still 32 × 32
+  frames for the JSON). Draw the ×k image as the original enlarged k times, each frame in its own k × k cell, nothing
+  outside it (the neighbouring frame shows at the edges when the image is enlarged on screen).
+* **Accepted**: ×1, ×2, ×4 only; above ×1, both sides at most 8192 and at most 16,777,216 pixels (the giant gigaboss
+  sheets stay ×1). A ×3 or a size that is not an exact multiple is refused by the site and by the game.
+* **Drawn** with the `LINEAR` scale mode (×1 keeps `PIXELART`): measured best for smooth art at 720p to 1440p.
+* **Memory**: a ×4 image weighs 16 times the original. « Paramètres › Graphismes › Textures haute résolution »
+  (Auto, the default, within a budget; Activées; Désactivées) may reduce it to ×1 when it is read.
+* Kept at ×1: the sprites' outline, the suits created online (recoloured from Nova's sheet reduced to ×1), level
+  thumbnails.
 
 ---
 

@@ -54,8 +54,9 @@ Json suitColorsToJson(const SuitColors& c);
 /// recoloured keeping their lightness, as recolor() of nova_suits.py (suit_mix 0.55).
 void recolorSuitPixels(const uint8_t* src, uint8_t* dst, size_t count, const SuitColors& c);
 
-/// Reads an image file into RGBA8 pixels (rows one after the other, 4 bytes per pixel).
-bool loadRgbaImage(const fs::path& file, std::vector<uint8_t>& pixels, int& w, int& h);
+/// Reads an image file into RGBA8 pixels (rows one after the other, 4 bytes per pixel). 2.151: `reduce` > 1 — a ×2 / ×4
+/// file read at ×1 (ResourceManager::downscaleArea).
+bool loadRgbaImage(const fs::path& file, std::vector<uint8_t>& pixels, int& w, int& h, int reduce = 1);
 
 /// "srvsuit:<n>" (n from 1, at most 10 digits): a suit created on Cosmic Online. Its look in
 /// the game is this reference too.
@@ -102,8 +103,9 @@ public:
     /// 2.149: Nova's sheet read again at the next get() (its texture replaced from the management site,
     /// docs/ASSET_OVERRIDES.md): the suits already made are dropped.
     void reset();
-    /// Reads Nova's sheet (done by get() on first use, from the assets).
-    bool loadBase(const fs::path& novaSheet);
+    /// Reads Nova's sheet (done by get() on first use, from the assets). 2.151: `scale`: of a ×2 / ×4 replacement, read at
+    /// ×1 (the 24 suits kept would weigh 450 Mo at ×4; docs/ASSET_OVERRIDES.md « Haute résolution »).
+    bool loadBase(const fs::path& novaSheet, int scale = 1);
     /// The sheet recoloured toward `c` (RGBA8; empty before loadBase): the same pixels as
     /// recolorSuitPixels() on the whole sheet, computed once per distinct colour.
     std::vector<uint8_t> pixels(const SuitColors& c) const;
