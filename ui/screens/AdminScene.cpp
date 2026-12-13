@@ -355,7 +355,7 @@ private:
     void addModerationCard() {
         dashboard_.addCards = [this](std::vector<AdminCard>& cards) {
             AdminCard card{"moderation", "Modération", "shield", "Ouvrir la modération", 1, [this](AdminCardText& t) {
-                               const Theme& th = g_.ui.theme();
+                               const auto& th = g_.ui.theme();
                                if (moderation_.pending() < 0) {
                                    if (!moderation_.summaryError().empty()) t.line(moderation_.summaryError(), th.danger, 15);
                                    else t.line("Chargement…", th.textDim);
@@ -367,7 +367,7 @@ private:
                                          c + r > 0 ? th.danger : th.accent);
                                if (c + r == 0) t.line("Rien n'attend de décision.", th.textDim, 14);
                                else if (moderation_.commentsHidden() > 0)
-                                   t.line(fmt("Masqués en attente : {0}", moderation_.commentsHidden()), th.textDim, 14);
+                                   t.pair("Masqués en attente", std::to_string(moderation_.commentsHidden()), th.textDim);
                            }};
             cards.insert(cards.begin() + std::min<size_t>(1, cards.size()), std::move(card));
         };

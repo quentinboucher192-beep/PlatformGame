@@ -20435,7 +20435,7 @@
     "{0} à {1} sur {2}": "{0} to {1} of {2}",
     "Serveur injoignable : la liste n'a pas pu être lue. Vérifiez la connexion, puis réessayez.": "Server unreachable: the list could not be read. Check the connection, then try again.",
     "Commentaires signalés et records à vérifier : rétablir, supprimer, valider ou rejeter ; chaque décision va au Journal.": "Reported comments and records to check: restore, delete, verify or reject; every decision goes to the Log.",
-    "Masqués en attente : {0}": "Hidden, awaiting a decision: {0}",
+    "Masqués en attente": "Hidden, awaiting a decision",
     "Ouvrir la modération": "Open moderation",
     "Rien n'attend de décision.": "Nothing awaits a decision.",
     "commentaire signalé": "reported comment",
