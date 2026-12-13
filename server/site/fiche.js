@@ -68,6 +68,8 @@ const CHECK_TEMPLATES = new Set([
     N_("Identique à l'original : rien à remplacer."),
     N_("Identique à la révision {0} de cet asset."),
     N_("Profil de couleur ({0}) ignoré par le jeu : il affiche les pixels tels quels, un navigateur peut les montrer un peu autrement."),
+    N_("Capture trop lourde : plus de 2 Mo."),
+    N_("Capture de {0} × {1} pixels : {2} × {3} au plus."),
 ]);
 /** Checks that only inform (shown « i », not « ✓ »). */
 const INFO_CHECKS = new Set(["unlocked", "depth16", "color_profile"]);
