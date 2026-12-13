@@ -69,6 +69,15 @@ public:
         return false;
     }
     bool transitioning() const { return fadeState_ != Fade::None; }
+    /// 2.149: the scenes of the stack, the bottom one first (the « moment sûr » of the texture updates reads their
+    /// names, Scene::safeMomentName), and whether a change of the stack waits for the next frame.
+    std::vector<const Scene*> sceneStack() const {
+        std::vector<const Scene*> out;
+        out.reserve(scenes_.size());
+        for (const auto& s : scenes_) out.push_back(s.get());
+        return out;
+    }
+    bool stackChangePending() const { return !pending_.empty() || fadeTarget_ != nullptr; }
     /// The screen shown when a « Retour » takes away the last scene (the main menu): only
     /// quit() closes the game, never an empty stack.
     void setRootScene(std::function<std::unique_ptr<Scene>()> make) { rootScene_ = std::move(make); }

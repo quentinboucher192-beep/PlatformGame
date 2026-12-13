@@ -332,7 +332,7 @@ TexturePtr SuitTextureCache::get(ResourceManager& resources, Renderer& renderer,
     }
     if (!baseTried_) {
         baseTried_ = true;
-        auto path = resources.resolve("sprites/player/nova.png");
+        auto path = resources.resolveDisplay("sprites/player/nova.png");  // 2.149: the replaced sheet when there is one
         if (!path || !loadBase(*path)) Log::error("Combinaisons créées en ligne : sprites/player/nova.png illisible");
     }
     if (base_.empty()) return nullptr;
@@ -354,6 +354,15 @@ TexturePtr SuitTextureCache::get(ResourceManager& resources, Renderer& renderer,
 void SuitTextureCache::clear() {
     lru_.clear();
     byKey_.clear();
+}
+
+void SuitTextureCache::reset() {
+    clear();
+    base_.clear();
+    distinct_.clear();
+    indexOf_.clear();
+    w_ = h_ = 0;
+    baseTried_ = false;
 }
 
 }  // namespace cosmic

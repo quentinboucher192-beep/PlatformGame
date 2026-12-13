@@ -40,6 +40,8 @@ void drawStars(UIContext& ui, int count, float time, float diff) {
 
 class PlanetMapScene : public Scene {
 public:
+    // 2.149: a « moment sûr » for the modal « Nouvelles textures » (assetovr::safeScreens).
+    const char* safeMomentName() const override { return "planet_map"; }
     explicit PlanetMapScene(GameServices& g) : g_(g) {}
 
     void onEnter() override {
@@ -294,6 +296,8 @@ private:
 
 class LevelSelectScene : public Scene {
 public:
+    // 2.149: a « moment sûr » for the modal « Nouvelles textures » (assetovr::safeScreens).
+    const char* safeMomentName() const override { return "level_select"; }
     LevelSelectScene(GameServices& g, std::string planet, std::string level, std::string fromBoss, std::string fromAsset = {})
         : g_(g), planetId_(std::move(planet)), levelId_(std::move(level)), fromBoss_(std::move(fromBoss)), fromAsset_(std::move(fromAsset)) {}
 

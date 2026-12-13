@@ -154,6 +154,10 @@ public:
     const std::string& openConversation() const { return openConversation_; }
     /// A screen that loaded GET /social/unread itself shares the answer.
     void noteUnread(const Json& data);
+    /// 2.149 (docs/ASSET_OVERRIDES.md): the counter of the textures replaced on the server (`assetsGeneration` of the
+    /// unread answer: raised by every publication, trial, end of a trial, return to an original), as last read; -1 while
+    /// unknown (logged out, an older server). The game reads the list again when it differs from the one it last saw.
+    int64_t assetsGeneration() const { return assetsGeneration_; }
     /// 2.80 (docs/RAIDS.md « Tester avec des joueurs invités »): the invitations to an administrator's test of Asterion still to answer
     /// (read with the unread messages, every 30 s, or by the screen that answers them); each new one is
     /// told once by a toast. Entries as the server writes them (raidTests.ts pendingJson).
@@ -325,6 +329,10 @@ public:
     /// (HttpRequest::downloadTo). The answer's `file` names it once complete (a 2xx status); nothing is left at `to` otherwise.
     void getFile(const std::string& path, const std::filesystem::path& to, std::function<void(const HttpResponse&)> cb, size_t maxBytes,
                  std::shared_ptr<std::atomic<size_t>> received = nullptr);
+    /// 2.149: GET of a JSON route with `If-None-Match: etag` (none when empty) and the session when logged in (renewed
+    /// first when about to expire; without it when that fails): the raw answer — 304 when nothing changed, else its status,
+    /// its JSON (`parsed`, read by the network thread) and its `etag` header. Never cached.
+    void getConditional(const std::string& path, const std::string& etag, std::function<void(const HttpResponse&)> cb);
     /// POST of a JSON body whose answer is a file (the encrypted backups, ADMINISTRATION ›
     /// Sauvegardes): the session is renewed first when needed; errors come back as JSON. `downloadTo` (optional): the
     /// file is written there by the network thread (HttpRequest::downloadTo), never held in memory.
@@ -449,6 +457,7 @@ private:
     int unreadRevision_ = 0;
     std::map<std::string, int> unreadByConversation_;
     std::set<std::string> unreadGroupIds_;  // which of them are groups
+    int64_t assetsGeneration_ = -1;          // 2.149
     Json testInvites_ = Json::array();       // 2.80
     std::set<std::string> testInvitesTold_;  // 2.80: the invitations told (once each: the test and when it was sent)
     // 0305: the invitations' pulse (GET /invitations/pulse), the rooms that invite, the clans' raids that invite.

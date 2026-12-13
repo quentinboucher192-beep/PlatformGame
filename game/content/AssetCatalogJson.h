@@ -18,7 +18,9 @@
 //                    "clips": [ { "name", "frames", "seconds", "loop" } ], "durationMs", "sampleRate", "channels",
 //                    "uses": [ { "kind" (the game's French label: « Boss », « Niveau »…), "kindId" ("boss", "level"…),
 //                                "id", "name", "literal", "count" } ],
-//                    "unused" } … ]                        in the order of the tree too.
+//                    "unused",
+//                    "locked" (2.149: why the management site may never replace it — "simulation", "data" —, else null;
+//                              docs/ASSET_OVERRIDES.md) } … ]   in the order of the tree too.
 //   }
 
 #include <cstdint>

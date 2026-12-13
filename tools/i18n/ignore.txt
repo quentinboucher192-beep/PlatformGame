@@ -653,3 +653,8 @@ export d'une entité
 font
 site
 url
+<aperçu de texture>
+If-None-Match
+notifications
+pseudo
+trial

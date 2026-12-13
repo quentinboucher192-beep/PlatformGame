@@ -68,6 +68,8 @@ float drawStarRow(Renderer& r, Vec2 left, float size, int stars, Color on, Color
 
 class AchievementsScene : public Scene {
 public:
+    // 2.149: a « moment sûr » for the modal « Nouvelles textures » (assetovr::safeScreens).
+    const char* safeMomentName() const override { return "achievements"; }
     explicit AchievementsScene(GameServices& g, bool fromPause = false) : g_(g), fromPause_(fromPause) {}
 
     void onEnter() override {

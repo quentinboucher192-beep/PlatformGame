@@ -22,6 +22,7 @@
 #include "game/ghost/TrainingSegments.h"
 #include "game/levels/RatingService.h"
 #include "game/online/AccountMigration.h"
+#include "game/online/AssetOverrideSync.h"
 #include "game/online/CampaignRevisions.h"
 #include "game/records/KeptRecords.h"
 #include "game/online/EnemyRevisions.h"
@@ -295,6 +296,11 @@ public:
     EnemySync enemySync;
     /// The blocking screen of enemySync is on the stack (set by the screen itself).
     bool contentSyncShown = false;
+    /// 2.149 (docs/ASSET_OVERRIDES.md): the textures replaced from the management site (<user folder>/asset_overrides),
+    /// drawn instead of the installed ones; an update is shown by its modal (ui/screens/AssetUpdateScene) at a « moment sûr ».
+    AssetOverrideSync assetOverrides;
+    /// That modal is on the stack (set by the screen itself).
+    bool assetUpdateShown = false;
     OnlineState lastOnlineState_ = OnlineState::Idle;
     /// Every revision of those runs (docs/TAS.md « Historique des TAS »): the history of each level and
     /// category, the revisions of the installed version downloaded after the current runs and played

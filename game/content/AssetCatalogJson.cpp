@@ -6,6 +6,7 @@
 #include <nlohmann/json.hpp>
 
 #include "game/content/AssetCatalog.h"
+#include "game/content/AssetOverrides.h"
 
 namespace cosmic {
 
@@ -119,6 +120,10 @@ bool writeAssetCatalogJson(const AssetCatalog& cat, std::ostream& out, const std
         }
         o["uses"] = std::move(uses);
         o["unused"] = a.unused();
+        // 2.149 (docs/ASSET_OVERRIDES.md): an image the management site may never replace, and why ("simulation": read by
+        // the deterministic simulation or the replays; "data": read as data, never drawn); null for every other file.
+        if (const char* why = assetovr::lockedReason(a.path)) o["locked"] = why;
+        else o["locked"] = nullptr;
         al.push_back(std::move(o));
     }
     j["assets"] = std::move(al);

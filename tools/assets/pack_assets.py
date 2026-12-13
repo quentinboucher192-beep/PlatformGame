@@ -10,7 +10,8 @@ Ce script assemble ce que la publication d'une version envoie au serveur :
                    vignettes (PNG 96 × 96 transparents, une seule fois chacune) ;
   · manifest.json  « cosmic.asset_pack » version 1 : les dossiers (ordre de l'arbre), chaque asset avec
                    sa place dans pack.bin (offset, length), son SHA-256, son CRC-32 (zlib), ses
-                   mesures, ses utilisations et sa vignette ;
+                   mesures, ses utilisations, sa vignette et « locked » (2.149 : la raison pour laquelle
+                   le site ne peut jamais le remplacer, sinon null) ;
   · pack.json      {sha256, bytes, assets, gameVersion} pour le script de publication.
 
 Le catalogue vient du jeu lui-même (le même qu'ADMINISTRATION › Assets) :
@@ -327,6 +328,9 @@ def build(catalog_path, assets_dir, game_version, out_dir, quiet=False):
             "durationMs": a.get("durationMs", 0),
             "uses": [{"kind": u["kind"], "name": u["name"], "count": u["count"]} for u in a.get("uses", [])],
             "unused": bool(a.get("unused", False)),
+            # 2.149 (docs/ASSET_OVERRIDES.md) : une image que le site de gestion ne remplace jamais, et pourquoi
+            # (« simulation », « data ») ; null pour les autres. Le serveur refuse un remplacement, le jeu l'ignore.
+            "locked": a.get("locked") if isinstance(a.get("locked"), str) and a.get("locked") else None,
             "thumb": e["thumb"],
         })
     sha_hex = pack_sha.hexdigest()

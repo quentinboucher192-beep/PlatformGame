@@ -101,6 +101,8 @@ private:
 
 class MainMenuScene : public Scene {
 public:
+    // 2.149: a « moment sûr » for the modal « Nouvelles textures » (assetovr::safeScreens).
+    const char* safeMomentName() const override { return "main_menu"; }
     explicit MainMenuScene(GameServices& g) : g_(g) {}
     void onEnter() override {
         g_.playMusic(g_.menuMusic());
@@ -108,11 +110,13 @@ public:
         sel_ = canContinue() ? "continue" : "campaign";
         g_.ui.setFocus("main/" + sel_);
         activity_ = g_.app.input().activityCount();
+        g_.assetOverrides.noteMainMenu();  // 2.149: the replaced textures' list read again (at most every 5 minutes)
     }
     void onResume() override {
         g_.playMusic(g_.menuMusic());
         idle_ = 0.0f;  // 2.63: back from a screen (or from the trailer): a new minute to wait
         activity_ = g_.app.input().activityCount();
+        g_.assetOverrides.noteMainMenu();
     }
     void update(float dt) override {
         t_ += dt;

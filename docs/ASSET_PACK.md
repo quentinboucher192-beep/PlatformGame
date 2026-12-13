@@ -56,7 +56,9 @@ vérification 0,5 s : environ 21 s en tout.
   `name`, `type` (`image`, `animation`, `sound`, `music`, `font`, `data`), `folder` (clé), `bytes`,
   `width`, `height`, `sheet`, `frames`, `clips` (`name`, `frames`, `seconds` arrondi à la milliseconde,
   `loop`), `durationMs`, `sampleRate`, `channels`, `uses` (`kind` : le libellé français de l'écran,
-  `kindId` : un mot stable, `id`, `name`, `literal`, `count`) et `unused`.
+  `kindId` : un mot stable, `id`, `name`, `literal`, `count`), `unused` et `locked` (2.149 : pourquoi le
+  site de gestion ne peut jamais remplacer ce fichier — `"simulation"`, `"data"` —, sinon `null` ; voir
+  [ASSET_OVERRIDES.md](ASSET_OVERRIDES.md)).
 
 ## 3. Le manifeste (`cosmic.asset_pack`, version 1)
 
@@ -77,6 +79,7 @@ vérification 0,5 s : environ 21 s en tout.
     "durationMs": 0,
     "uses": [ {"kind": "Moteur du jeu", "name": "Chargé à chaque partie", "count": 1} ],
     "unused": false,
+    "locked": null,
     "thumb": {"offset": 144180804, "length": 535, "width": 96, "height": 96}
   } ]
 }
@@ -93,6 +96,10 @@ vérification 0,5 s : environ 21 s en tout.
     du fichier seul.
   * `uses[].kind` est le libellé français de l'écran (« Boss », « Niveau », « Code du jeu »…).
   * `thumb` : la vignette dans `pack.bin`, ou `null` pour les sons, musiques, polices et données.
+  * `locked` (2.149) : repris du catalogue — `"simulation"` (une image lue par la simulation ou les
+    replays : aucune aujourd'hui), `"data"` (une image lue comme des données, jamais dessinée :
+    `online/earth_countries.png`, la carte des pays du globe), sinon `null`. Le serveur refuse tout
+    remplacement d'un fichier verrouillé ; le jeu l'ignore aussi ([ASSET_OVERRIDES.md](ASSET_OVERRIDES.md)).
 * `pack.json` : `{"sha256", "bytes", "assets", "gameVersion"}` pour le script de publication.
 
 `pack.bin` : chaque fichier, mis bout à bout dans l'ordre du manifeste, puis les vignettes. Une vignette

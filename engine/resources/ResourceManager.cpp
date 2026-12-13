@@ -194,6 +194,173 @@ std::optional<fs::path> ResourceManager::resolve(const std::string& rel) const {
     return std::nullopt;
 }
 
+// ------------------------------------------------------------------- 2.149: images replaced for the display
+
+const ResourceManager::Found* ResourceManager::overrideOf(const std::string& rel) const {
+    if (overrideFound_.empty()) return nullptr;
+    auto it = overrideFound_.find(rel);
+    return it == overrideFound_.end() ? nullptr : &it->second;
+}
+
+std::optional<fs::path> ResourceManager::displayPath(const std::string& rel) const {
+    if (const Found* o = overrideOf(rel)) return o->path;
+    if (!caching()) return lookUp(rel);
+    if (const Found* f = find(rel)) return f->path;
+    return std::nullopt;
+}
+
+std::optional<fs::path> ResourceManager::resolveDisplay(const std::string& rel) const {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    return displayPath(rel);
+}
+
+void ResourceManager::forgetDecoded(const std::string& key) {
+    for (auto it = uploads_.begin(); it != uploads_.end();) {
+        if (it->key != key) {
+            ++it;
+            continue;
+        }
+        if (it->texture) SDL_DestroyTexture(it->texture);
+        SDL_DestroySurface(it->surface);
+        it = uploads_.erase(it);
+    }
+    if (!prefetcher_) return;
+    Prefetcher& p = *prefetcher_;
+    std::lock_guard<std::mutex> l(p.m);
+    for (auto it = p.queue.begin(); it != p.queue.end();) {
+        if (it->key != key) {
+            ++it;
+            continue;
+        }
+        SDL_DestroySurface(it->surface);
+        it = p.queue.erase(it);
+    }
+    for (auto it = p.done.begin(); it != p.done.end();) {
+        if (it->key != key) {
+            ++it;
+            continue;
+        }
+        p.doneBytes -= std::min(p.doneBytes, Prefetcher::bytesOf(it->surface));
+        SDL_DestroySurface(it->surface);
+        it = p.done.erase(it);
+    }
+    // A worker on it now: its result lands in `done` under a key no texture is filed under any more; cached as it is
+    // and released after the grace (its pixels are still those of its own file).
+}
+
+void ResourceManager::reloadInPlace(const TexturePtr& t, const std::string& key, const std::string& path, const std::string& rel,
+                                    bool pixelArt) {
+    if (!t || t == missing_) return;
+    // Made off this thread and waiting for the old file's pixels (finishDeferred): read from the new file instead.
+    for (auto it = deferred_.begin(); it != deferred_.end();) {
+        if (it->texture != t) {
+            ++it;
+            continue;
+        }
+        SDL_DestroySurface(it->surface);
+        it = deferred_.erase(it);
+    }
+    const bool held = t->loaded();
+    if (held) t->dropPixels();
+    t->setPixelSource(this);
+    lazy_[t.get()] = Lazy{t, key, path, rel, pixelArt, -1.0};
+    if (!held || !renderer_ || offThread()) return;
+    // Shown until now: its new pixels decoded at once by a worker (given by pumpPrefetch, or by its next draw).
+    reloading_.insert(key);
+    Decoded job;
+    job.key = key;
+    job.path = path;
+    job.rel = rel;
+    job.pixelArt = pixelArt;
+    queueDecode(std::move(job));
+}
+
+std::vector<std::string> ResourceManager::setDisplayOverrides(DisplayOverrides files) {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    std::vector<std::string> changed;
+    for (const auto& [rel, file] : overrides_) {
+        auto it = files.find(rel);
+        if (it == files.end() || it->second != file) changed.push_back(rel);
+    }
+    for (const auto& [rel, file] : files)
+        if (!overrides_.count(rel)) changed.push_back(rel);
+    if (changed.empty()) return changed;
+    std::sort(changed.begin(), changed.end());
+    // The file each changed path was drawn from until now.
+    std::unordered_map<std::string, std::string> before;
+    for (const std::string& rel : changed)
+        if (std::optional<fs::path> p = displayPath(rel)) before[rel] = Paths::toUtf8(*p);
+    {
+        heap::ArenaOutside normalHeap;  // kept like the paths found (never in a savestate's arena)
+        overrides_ = std::move(files);
+        overrideFound_.clear();
+        for (const auto& [rel, file] : overrides_) overrideFound_[rel] = Found{file, Paths::toUtf8(file)};
+        found_.clear();
+        foundNow_ = nullptr;
+    }
+    ++displayEpoch_;
+    for (const std::string& rel : changed) {
+        const std::optional<fs::path> now = displayPath(rel);
+        const std::string after = now ? Paths::toUtf8(*now) : std::string();
+        auto b = before.find(rel);
+        const std::string was = b == before.end() ? std::string() : b->second;
+        for (const bool pixelArt : {true, false}) {
+            const char* suffix = pixelArt ? "|p" : "|l";
+            const std::string oldKey = was + suffix, newKey = after + suffix;
+            TexturePtr t;
+            if (!was.empty()) {
+                forgetDecoded(oldKey);
+                failedLoads_.erase(oldKey);
+                if (auto it = textures_.find(oldKey); it != textures_.end()) {
+                    t = it->second;
+                    textures_.erase(it);
+                    textureUsed_.erase(oldKey);
+                }
+            }
+            if (after.empty()) {  // no file at all now (the original gone): left as it was
+                if (t) textures_[oldKey] = t;
+                continue;
+            }
+            failedLoads_.erase(newKey);
+            // Another texture filed under the new file already (none in practice): its pixels read again too.
+            if (auto it = textures_.find(newKey); it != textures_.end() && it->second && it->second != t)
+                reloadInPlace(it->second, newKey, after, rel, pixelArt);
+            if (t) {
+                reloadInPlace(t, newKey, after, rel, pixelArt);
+                textures_[newKey] = t;
+                textureUsed_[newKey] = clock_;
+            }
+            if (pinned_.erase(oldKey)) pinned_.insert(newKey);
+        }
+        // The visible boxes and the sheets of the animations follow the file now drawn.
+        if (!was.empty()) visibleCells_.erase(was);
+        if (!after.empty()) visibleCells_.erase(after);
+        for (auto& [key, set] : animations_)
+            if (set && set->texturePath == rel) set->textureFile = after;
+    }
+    return changed;
+}
+
+size_t ResourceManager::reloadsPending(const std::vector<std::string>& rels) const {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    size_t n = 0;
+    for (const std::string& rel : rels) {
+        const std::optional<fs::path> p = displayPath(rel);
+        if (!p) continue;
+        const std::string file = Paths::toUtf8(*p);
+        for (const char* suffix : {"|p", "|l"}) {
+            const std::string key = file + suffix;
+            if (!reloading_.count(key)) continue;
+            auto it = textures_.find(key);
+            if (it == textures_.end() || !it->second || it->second->loaded()) continue;  // given its pixels, or gone
+            auto lz = lazy_.find(it->second.get());
+            if (lz != lazy_.end() && lz->second.failedAt >= 0.0) continue;  // unreadable: not waited for
+            ++n;
+        }
+    }
+    return n;
+}
+
 TexturePtr ResourceManager::missingTexture() {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (missing_ || !renderer_) return missing_;
@@ -239,7 +406,7 @@ TexturePtr ResourceManager::textureOffThread(const std::string& rel, bool pixelA
     std::string key;
     {
         std::lock_guard<std::recursive_mutex> lock(mutex_);
-        path = resolve(rel);
+        path = displayPath(rel);
         if (!path) return texture(rel, pixelArt);  // missing: the usual warning and checkerboard
         key = Paths::toUtf8(*path) + (pixelArt ? "|p" : "|l");
         if (auto it = textures_.find(key); it != textures_.end()) {
@@ -285,15 +452,15 @@ TexturePtr ResourceManager::texture(const std::string& rel, bool pixelArt) {
         bool known = false;
         {
             std::lock_guard<std::recursive_mutex> lock(mutex_);
-            known = resolve(rel).has_value();
+            known = displayPath(rel).has_value();
         }
         if (known) return textureOffThread(rel, pixelArt);
     }
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     std::optional<fs::path> path;
     if (!caching()) {
-        path = lookUp(rel);
-    } else if (const Found* found = find(rel)) {
+        path = displayPath(rel);
+    } else if (const Found* found = overrideOf(rel) ? overrideOf(rel) : find(rel)) {
         // 2.145: the texture already made, found without asking the file system nor building its key anew (an icon of
         // the HUD, at every frame).
         keyScratch_.assign(found->utf8).append(pixelArt ? "|p" : "|l");
@@ -401,7 +568,7 @@ AnimationSetPtr ResourceManager::animation(const std::string& rel) {
     animationUsed_[key] = clock_;
     if (auto it = animations_.find(key); it != animations_.end()) return it->second;  // made meanwhile by another thread
     if (!set->texture && offThread()) waitingTexture_.push_back(set);  // 2.62: finishDeferred()
-    if (auto file = resolve(set->texturePath)) set->textureFile = Paths::toUtf8(*file);
+    if (auto file = displayPath(set->texturePath)) set->textureFile = Paths::toUtf8(*file);
     animations_[key] = set;
     return set;
 }
@@ -694,6 +861,7 @@ void ResourceManager::givePixels(const Texture& t) {
         return;
     }
     failedLoads_.erase(l.key);
+    reloading_.erase(l.key);
     // Never a const texture really (made by make_shared above): its pixels given in place, every holder sees them.
     const_cast<Texture&>(t).adopt(*made);
     t.setPixelSource(nullptr);
@@ -901,6 +1069,7 @@ uint64_t ResourceManager::place(Decoded& d) {
         it->second->adopt(*made);
         it->second->setPixelSource(nullptr);
         lazy_.erase(it->second.get());
+        reloading_.erase(d.key);
         return bytes;
     }
     // Not asked for yet: cached as it is (released after the grace when nobody takes it, releaseUnused).
@@ -933,6 +1102,7 @@ bool ResourceManager::sendPiece(Upload& u, uint64_t maxBytes, uint64_t& sent) {
             it->second->setPixelSource(nullptr);
             lazy_.erase(it->second.get());
         }
+        reloading_.erase(u.key);
         return true;
     }
     textures_[u.key] = made;
@@ -952,7 +1122,7 @@ void ResourceManager::dropUploads() {
 void ResourceManager::prefetchTexture(const std::string& rel, bool pixelArt, bool pin) {
     if (!renderer_ || offThread() || rel.empty()) return;
     std::lock_guard<std::recursive_mutex> lock(mutex_);
-    auto path = resolve(rel);
+    auto path = displayPath(rel);
     if (!path) return;
     const std::string key = Paths::toUtf8(*path) + (pixelArt ? "|p" : "|l");
     if (pin) pinned_.insert(key);
@@ -970,7 +1140,7 @@ void ResourceManager::prefetchAnimation(const std::string& rel, bool pin) {
     AnimationSetPtr set = animation(rel);  // its JSON (a few kilobytes); its sheet handed out without its pixels
     if (!set || set->texturePath.empty()) return;
     std::lock_guard<std::recursive_mutex> lock(mutex_);
-    auto path = resolve(set->texturePath);
+    auto path = displayPath(set->texturePath);
     if (!path) return;
     const std::string key = Paths::toUtf8(*path) + "|p";  // as animation() asks for it
     if (pin) pinned_.insert(key);
@@ -993,7 +1163,7 @@ void ResourceManager::prefetchAnimation(const std::string& rel, bool pin) {
 void ResourceManager::pinTexture(const std::string& rel, bool pixelArt) {
     if (rel.empty()) return;
     std::lock_guard<std::recursive_mutex> lock(mutex_);
-    if (auto path = resolve(rel)) pinned_.insert(Paths::toUtf8(*path) + (pixelArt ? "|p" : "|l"));
+    if (auto path = displayPath(rel)) pinned_.insert(Paths::toUtf8(*path) + (pixelArt ? "|p" : "|l"));
 }
 
 void ResourceManager::unpinAll() {
@@ -1107,6 +1277,7 @@ void ResourceManager::clearCaches() {
     failedLoads_.clear();
     soundPaths_.clear();
     visibleCells_.clear();
+    reloading_.clear();
 }
 
 }  // namespace cosmic

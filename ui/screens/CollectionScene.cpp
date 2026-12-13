@@ -113,6 +113,8 @@ constexpr int kTabCount = 5;
 
 class CollectionScene : public Scene {
 public:
+    // 2.149: a « moment sûr » for the modal « Nouvelles textures » (assetovr::safeScreens).
+    const char* safeMomentName() const override { return "collection"; }
     CollectionScene(GameServices& g, int tab, std::string select = {})
         : g_(g), tab_(std::clamp(tab, 0, kTabCount - 1)), online_(g), select_(std::move(select)), replays_(g) {}
 

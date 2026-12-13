@@ -1,6 +1,7 @@
 #pragma once
 
 #include <deque>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -22,7 +23,8 @@ class AudioSystem;
 /// Loads and caches textures, animations, sounds and JSON from a stack of mount points.
 /// Relative asset paths ("sprites/player/nova.png") are resolved against the mounts from
 /// the most recent to the oldest, except that the installed (native) assets always win:
-/// the user folder and packages can add files but never replace a native one.
+/// the user folder and packages can add files but never replace a native one. 2.149: only the images replaced by
+/// the management site, checked by the game (setDisplayOverrides), are drawn instead of the installed ones.
 /// Imported level packages push their own assets folder so a level always finds the
 /// exact files it was exported with.
 /// 2.143 (docs/PERFORMANCE.md « Mémoire et chargements »): an image (PNG) asked for on the main thread is handed out at
@@ -46,6 +48,27 @@ public:
 
     std::optional<fs::path> resolve(const std::string& rel) const;
     bool exists(const std::string& rel) const;
+
+    /// 2.149 (docs/ASSET_OVERRIDES.md): images replaced for the display only — an asset path (« sprites/player/nova.png »)
+    /// → the file drawn instead (a replacement kept in the user folder and checked by the game, game/content/
+    /// AssetOverrides.h). It comes before the installed file for the textures and the sheets of the animations
+    /// (texture(), animation(), the prefetch, the pins, visibleBox); resolve() and exists() still give the installed file
+    /// (a level's export, an entity's publication never take a replacement). The simulation never reads an image's pixels.
+    using DisplayOverrides = std::map<std::string, fs::path>;
+    /// Replaces the whole table (the owner's thread, between two frames). Every texture already handed out for a path
+    /// whose file changed gets the new file's pixels in place — its holders (a world, a scene, an animation's sheet, a
+    /// pinned image) see them at their next draw: its pixels are given back and read again from the new file (queued for
+    /// the prefetch at once when it held them); what was decoded, sent in pieces or read from the old file (visible boxes)
+    /// is forgotten. Returns the asset paths whose file changed (added, changed, removed).
+    std::vector<std::string> setDisplayOverrides(DisplayOverrides files);
+    const DisplayOverrides& displayOverrides() const { return overrides_; }
+    /// The file drawn for `rel`: its replacement when there is one, else the installed one (resolve()).
+    std::optional<fs::path> resolveDisplay(const std::string& rel) const;
+    /// Raised by each change of the replacements (what keeps pixels read from a file, a recoloured suit, reads it again).
+    uint64_t displayEpoch() const { return displayEpoch_; }
+    /// The textures of these paths that held their pixels when setDisplayOverrides() changed their file and do not
+    /// hold the new ones yet (decoding, being sent): the update waits for 0 before « Continuer ».
+    size_t reloadsPending(const std::vector<std::string>& rels) const;
     /// 2.145 (docs/PERFORMANCE.md « Le HUD d'un raid »): where a file was found is kept this long for the mounts in force
     /// (a file added or removed meanwhile is seen after it at most); a file not found is always looked for again.
     static constexpr uint64_t kResolveKeepNs = 1'000'000'000ull;
@@ -222,6 +245,21 @@ private:
     std::optional<fs::path> lookUp(const std::string& rel) const;
     /// Where `rel` is (kept), nullptr when not found. Valid until the next lookup. Under the lock, caching() only.
     const Found* find(const std::string& rel) const;
+    // 2.149: the replacements drawn instead of the installed files (setDisplayOverrides), the same as Found entries.
+    DisplayOverrides overrides_;
+    std::unordered_map<std::string, Found> overrideFound_;
+    uint64_t displayEpoch_ = 0;
+    // The keys given new pixels that held their pixels then (reloadsPending). A key names a file whose bytes never
+    // change (an installed file, or a replacement named after its SHA-256): what was decoded for a key stays right.
+    std::unordered_set<std::string> reloading_;
+    /// The replacement of `rel`, nullptr when it has none. Under the lock.
+    const Found* overrideOf(const std::string& rel) const;
+    /// Where `rel` is drawn from: its replacement, else find() (caching()) or lookUp(). Under the lock.
+    std::optional<fs::path> displayPath(const std::string& rel) const;
+    /// A texture handed out given the pixels of `path` in place (setDisplayOverrides): its own dropped, read again.
+    void reloadInPlace(const TexturePtr& t, const std::string& key, const std::string& path, const std::string& rel, bool pixelArt);
+    /// What the prefetch and the uploads hold for `key` (a file no longer drawn), forgotten.
+    void forgetDecoded(const std::string& key);
     std::unordered_map<std::string, TexturePtr> textures_;
     std::unordered_map<std::string, AnimationSetPtr> animations_;
     // When each cached texture / animation was last asked for or seen held (releaseUnused's clock, the same keys).

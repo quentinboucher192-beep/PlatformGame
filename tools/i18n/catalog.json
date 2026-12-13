@@ -1779,6 +1779,12 @@
    ]
   },
   {
+   "fr": "a proposé la révision {0} de {1}",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "a publié la course de la machine de {0} ({1}) : {2}",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -1792,6 +1798,12 @@
   },
   {
    "fr": "a publié la révision {0} de l'entité « {1} »",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "a publié la révision {0} de {1}",
    "where": [
     "ui/screens/AdminScene.cpp"
    ]
@@ -1854,6 +1866,12 @@
    "fr": "a quitté le salon",
    "where": [
     "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "a refusé la révision {0} de {1}",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -1943,6 +1961,12 @@
   },
   {
    "fr": "a remplacé les données de {0} par celles de {1}",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "a rendu l'original à {0}",
    "where": [
     "ui/screens/AdminScene.cpp"
    ]
@@ -2149,6 +2173,12 @@
   },
   {
    "fr": "a tenté de {0} : refusé, le rôle avait changé entre-temps",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "a terminé l'essai de la révision {0} de {1}",
    "where": [
     "ui/screens/AdminScene.cpp"
    ]
@@ -3062,6 +3092,7 @@
    "where": [
     "editors/level_editor/LevelEditorLive.cpp",
     "editors/level_editor/LevelEditorScene.cpp",
+    "game/content/AssetOverrides.cpp",
     "server/site/status.js",
     "ui/screens/AdminDashboard.cpp",
     "ui/screens/AdminScene.cpp",
@@ -3595,6 +3626,12 @@
    "fr": "Affichage seulement : les fantômes ne touchent jamais à la partie.",
    "where": [
     "ui/screens/GhostOptionsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Affichage seulement : tes records et tes replays ne changent pas.",
+   "where": [
+    "ui/screens/AssetUpdateScene.h"
    ]
   },
   {
@@ -5169,6 +5206,12 @@
    ]
   },
   {
+   "fr": "Aperçu d'une texture",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
    "fr": "Aperçu de l'asset choisi : image sur damier, animation qui défile (clip, images par seconde), son et musique à l'écoute (la musique du menu attend, puis reprend), police et texte ; taille, dimensions, images et clips, durée.",
    "where": [
     "data/news/changelog.json"
@@ -5503,7 +5546,8 @@
   {
    "fr": "Après",
    "where": [
-    "game/tas/TasAdvice.cpp"
+    "game/tas/TasAdvice.cpp",
+    "ui/screens/AssetUpdateScene.h"
    ]
   },
   {
@@ -10502,6 +10546,12 @@
    ]
   },
   {
+   "fr": "Avant",
+   "where": [
+    "ui/screens/AssetUpdateScene.h"
+   ]
+  },
+  {
    "fr": "avant : {0}",
    "where": [
     "ui/screens/AdminScene.cpp",
@@ -15145,6 +15195,12 @@
    ]
   },
   {
+   "fr": "Ce fichier n'est pas une image PNG.",
+   "where": [
+    "game/content/AssetOverrides.cpp"
+   ]
+  },
+  {
    "fr": "ce fichier n'est pas une sauvegarde Cosmic Online (.cpbk)",
    "where": [
     "server/src/backupFormat.ts"
@@ -15154,6 +15210,12 @@
    "fr": "Ce fichier n'est pas une sauvegarde Cosmic Online valide : {0}.",
    "where": [
     "server/src/backups.ts"
+   ]
+  },
+  {
+   "fr": "Ce fichier n'est plus proposé par le serveur.",
+   "where": [
+    "game/online/AssetOverrideSync.cpp"
    ]
   },
   {
@@ -20109,7 +20171,9 @@
    "fr": "collection",
    "where": [
     "game/GameServices.cpp",
+    "game/content/AssetOverrides.cpp",
     "game/online/ProgressMerge.cpp",
+    "ui/screens/CollectionScene.cpp",
     "ui/screens/MainMenuScene.cpp",
     "ui/screens/OnlineNav.cpp",
     "ui/widgets/CosmicStyle.cpp"
@@ -22537,6 +22601,7 @@
    "fr": "Continuer",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
+    "ui/screens/AssetUpdateScene.cpp",
     "ui/screens/MainMenuScene.cpp",
     "ui/screens/OnlineComputer.cpp",
     "ui/screens/RaidEndScene.cpp"
@@ -22935,6 +23000,12 @@
    ]
   },
   {
+   "fr": "Copie impossible dans le dossier du joueur.",
+   "where": [
+    "game/content/AssetOverrides.cpp"
+   ]
+  },
+  {
    "fr": "Copie impossible.",
    "where": [
     "game/ghost/GhostStore.cpp"
@@ -23020,6 +23091,12 @@
    "fr": "Copies sur le serveur",
    "where": [
     "server/site/status.js"
+   ]
+  },
+  {
+   "fr": "Copié",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
@@ -23403,6 +23480,18 @@
    "fr": "Cosmic Online indisponible : seuls les défis gardés sur ce PC sont montrés.",
    "where": [
     "ui/screens/ChallengesScene.cpp"
+   ]
+  },
+  {
+   "fr": "Cosmic Online n'est pas disponible : les nouvelles textures ne peuvent pas être téléchargées.",
+   "where": [
+    "game/online/AssetOverrideSync.cpp"
+   ]
+  },
+  {
+   "fr": "Cosmic Online n'est pas disponible.",
+   "where": [
+    "game/online/AssetOverrideSync.cpp"
    ]
   },
   {
@@ -32832,6 +32921,7 @@
    "fr": "En attente",
    "where": [
     "ui/screens/AdminModeration.cpp",
+    "ui/screens/AssetUpdateScene.cpp",
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/CoopLobbyScene.cpp"
    ]
@@ -35892,10 +35982,22 @@
    ]
   },
   {
+   "fr": "Essai",
+   "where": [
+    "game/content/AssetOverrides.cpp"
+   ]
+  },
+  {
    "fr": "essai",
    "where": [
     "game/achievements/AchievementSuggestions.cpp",
     "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "Essai de textures",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
@@ -35968,6 +36070,12 @@
    "fr": "ESSAI · SERRE D'AVANT",
    "where": [
     "data/raids/essais/jardinier/branch.json"
+   ]
+  },
+  {
+   "fr": "essaie la révision {0} de {1} dans son jeu",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -37078,6 +37186,12 @@
    ]
   },
   {
+   "fr": "Favoris gardés sur le serveur, téléchargement d'un fichier ou d'un dossier entier en ZIP, Journal des actions des admins et page « État du serveur » (comptes, joueurs en ligne, version publiée).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Fendu",
    "where": [
     "data/enemies/monolithe.json"
@@ -37740,6 +37854,12 @@
    ]
   },
   {
+   "fr": "Fichier illisible.",
+   "where": [
+    "game/content/AssetOverrides.cpp"
+   ]
+  },
+  {
    "fr": "fichier impossible à remplacer",
    "where": [
     "game/online/HttpTransport.cpp"
@@ -38190,6 +38310,12 @@
    "fr": "fin de fichier inattendue",
    "where": [
     "server/src/backups.ts"
+   ]
+  },
+  {
+   "fr": "Fin de l'essai",
+   "where": [
+    "game/content/AssetOverrides.cpp"
    ]
   },
   {
@@ -38910,6 +39036,7 @@
     "engine/core/Reports.cpp",
     "game/GameServices.cpp",
     "game/achievements/Achievements.cpp",
+    "game/content/AssetOverrides.cpp",
     "game/content/ContentDatabase.cpp",
     "game/cosmetics/CreationImages.cpp",
     "game/enemies/EnemyPackage.cpp",
@@ -44868,6 +44995,12 @@
    ]
   },
   {
+   "fr": "Image de {0} × {1} au lieu de {2} × {3}.",
+   "where": [
+    "game/content/AssetOverrides.cpp"
+   ]
+  },
+  {
    "fr": "Image de « {0} » non téléchargée (illisible) : ses paramètres sont dessinés à la place.",
    "where": [
     "ui/studio/Studio.cpp"
@@ -45393,6 +45526,13 @@
    "fr": "Impossible d'écrire la copie.",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Impossible d'écrire la liste des textures dans le dossier du joueur.",
+   "where": [
+    "game/content/AssetOverrides.cpp",
+    "game/online/AssetOverrideSync.cpp"
    ]
   },
   {
@@ -46959,6 +47099,12 @@
    "fr": "Jouer (hors délai)",
    "where": [
     "ui/screens/ChallengesScene.cpp"
+   ]
+  },
+  {
+   "fr": "Jouer avec l'ancienne version",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
@@ -49046,6 +49192,24 @@
    ]
   },
   {
+   "fr": "L'image d'origine de cette version du jeu n'est pas celle que remplace ce fichier.",
+   "where": [
+    "game/content/AssetOverrides.cpp"
+   ]
+  },
+  {
+   "fr": "L'image d'origine mesure {0} × {1} : une texture de remplacement doit garder sa taille.",
+   "where": [
+    "game/content/AssetOverrides.cpp"
+   ]
+  },
+  {
+   "fr": "L'image d'origine n'est pas installée sur ce PC.",
+   "where": [
+    "game/content/AssetOverrides.cpp"
+   ]
+  },
+  {
    "fr": "L'image est vide : dessinez au moins une image.",
    "where": [
     "ui/studio/StudioDoc.cpp"
@@ -49429,6 +49593,18 @@
    "fr": "L'équipe a continué sans vous : cette partie ne peut plus être rejointe.",
    "where": [
     "game/coop/NetCoopLink.cpp"
+   ]
+  },
+  {
+   "fr": "L'équipe a modifié une texture. Le jeu reprend dès qu'elle est copiée sur ton PC.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
+   "fr": "L'équipe a modifié {0} textures. Le jeu reprend dès qu'elles sont copiées sur ton PC.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
@@ -50042,6 +50218,12 @@
    "fr": "La copie de sécurité faite juste avant ({0}) permet de revenir à l'état précédent.",
    "where": [
     "server/src/backups.ts"
+   ]
+  },
+  {
+   "fr": "La copie des textures a échoué.",
+   "where": [
+    "game/online/AssetOverrideSync.cpp"
    ]
   },
   {
@@ -50828,6 +51010,12 @@
    "fr": "La Liche veille toujours sur sa crypte. Elle a oublié son propre nom… mais pas un seul des leurs.",
    "where": [
     "data/stories/liche.json"
+   ]
+  },
+  {
+   "fr": "La liste des textures a changé entre-temps : réessaie dans un instant.",
+   "where": [
+    "game/online/AssetOverrideSync.cpp"
    ]
   },
   {
@@ -54089,6 +54277,24 @@
    ]
   },
   {
+   "fr": "Le fichier reçu est plus lourd que celui annoncé.",
+   "where": [
+    "game/online/AssetOverrideSync.cpp"
+   ]
+  },
+  {
+   "fr": "Le fichier reçu n'a pas la taille annoncée.",
+   "where": [
+    "game/content/AssetOverrides.cpp"
+   ]
+  },
+  {
+   "fr": "Le fichier reçu n'est pas celui annoncé (empreinte SHA-256 différente).",
+   "where": [
+    "game/content/AssetOverrides.cpp"
+   ]
+  },
+  {
    "fr": "Le fichier reçu ne correspond pas à l'empreinte SHA-256 annoncée : envoyez-le de nouveau.",
    "where": [
     "server/src/backups.ts"
@@ -56690,6 +56896,12 @@
    ]
   },
   {
+   "fr": "Le serveur a répondu {0}.",
+   "where": [
+    "game/online/AssetOverrideSync.cpp"
+   ]
+  },
+  {
    "fr": "Le serveur accorde ces récompenses une heure après la fin du défi, d'après les seules parties vérifiées reçues à l'heure, et les annonce par une notification ; la fiche du défi les montre avant et après.",
    "where": [
     "data/news/changelog.json"
@@ -56705,6 +56917,12 @@
    "fr": "Le serveur n'accepte que les récompenses débloquées par les succès déclarés par votre jeu ; un profil privé ne montre ni tenue, ni cadre, ni titre (cadre simple dans les classements). Le cadre et le titre ne sont qu'un affichage : ils n'entrent pas dans la vérification des records.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Le serveur ne répond pas.",
+   "where": [
+    "game/online/AssetOverrideSync.cpp"
    ]
   },
   {
@@ -56808,6 +57026,12 @@
    "fr": "Le signal vient du bastion, là-haut. Le dernier gardien m'attend.",
    "where": [
     "data/levels/glacior_02.json"
+   ]
+  },
+  {
+   "fr": "Le site est en lecture seule à cette étape : changer une texture arrive avec l'étape suivante.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -58651,6 +58875,12 @@
    ]
   },
   {
+   "fr": "Les essais sont visibles seulement par toi.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
    "fr": "Les essayeurs démarrent avec le premier tour.",
    "where": [
     "ui/screens/AdminTasMind.cpp"
@@ -59150,6 +59380,18 @@
    "fr": "Les nouvelles règles de la simulation rendent incomparable votre record de {0}",
    "where": [
     "game/progression/NewsCenter.cpp"
+   ]
+  },
+  {
+   "fr": "Les nouvelles textures sont déjà utilisées.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
+   "fr": "Les nouvelles textures sont déjà utilisées. Celles qui ont été refusées gardent leur ancienne version.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
@@ -63733,6 +63975,12 @@
    ]
   },
   {
+   "fr": "Mise à jour de l'affichage…",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
    "fr": "Mise à jour du jeu : une barre de progression montre où en est le téléchargement de l'installateur (Mo reçus / total), le téléchargement n'est plus coupé au bout de 90 s sur une connexion lente (il ne s'arrête que si plus rien n'arrive pendant 60 s), et le message dit la vraie raison d'un échec (connexion trop lente, pas de connexion au serveur, erreur du serveur).",
    "where": [
     "data/news/changelog.json"
@@ -64106,6 +64354,12 @@
    "fr": "modifié {0}",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Modifiée",
+   "where": [
+    "game/content/AssetOverrides.cpp"
    ]
   },
   {
@@ -66027,6 +66281,12 @@
    "fr": "Ne cède qu'à un événement",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Ne ferme pas le jeu : la copie se termine dans un instant.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
@@ -68211,6 +68471,12 @@
    ]
   },
   {
+   "fr": "Nouvelle",
+   "where": [
+    "game/content/AssetOverrides.cpp"
+   ]
+  },
+  {
    "fr": "nouvelle",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -68386,6 +68652,13 @@
    "fr": "NOUVELLES RÉCOMPENSES",
    "where": [
     "ui/screens/RewardsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Nouvelles textures",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp",
+    "ui/screens/AssetUpdateScene.h"
    ]
   },
   {
@@ -79220,6 +79493,12 @@
    ]
   },
   {
+   "fr": "Préparation…",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
    "fr": "PRÉPARER UNE MIGRATION",
    "where": [
     "ui/screens/OnlineMigration.cpp"
@@ -83583,6 +83862,7 @@
    "where": [
     "game/online/DailyChallenges.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
+    "ui/screens/AssetUpdateScene.cpp",
     "ui/screens/ChallengesScene.cpp"
    ]
   },
@@ -84599,6 +84879,18 @@
    "fr": "Rempart gelé",
    "where": [
     "data/enemies/frost_bulwark.json"
+   ]
+  },
+  {
+   "fr": "remplace l'original",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "remplace la révision {0}",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -86309,6 +86601,12 @@
    ]
   },
   {
+   "fr": "Retour à l'original",
+   "where": [
+    "game/content/AssetOverrides.cpp"
+   ]
+  },
+  {
    "fr": "Retour à l'éditeur",
    "where": [
     "ui/screens/PauseScene.cpp",
@@ -86541,6 +86839,12 @@
    "fr": "Revoir mon meilleur replay",
    "where": [
     "ui/screens/ChallengesScene.cpp"
+   ]
+  },
+  {
+   "fr": "Reçu",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
@@ -88122,6 +88426,7 @@
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminTasMemory.cpp",
+    "ui/screens/AssetUpdateScene.cpp",
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/OnlineRankingScene.cpp"
    ]
@@ -88969,6 +89274,12 @@
    ]
   },
   {
+   "fr": "Rétabli",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
    "fr": "Rétabli : {0}.",
    "where": [
     "ui/studio/Studio.cpp"
@@ -89188,6 +89499,12 @@
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp",
     "editors/level_editor/LevelEditorCampaign.cpp"
+   ]
+  },
+  {
+   "fr": "révision {0} retirée",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -90159,6 +90476,12 @@
    "fr": "Sans glissade",
    "where": [
     "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Sans Internet, le jeu garde l'ancienne version et réessaiera plus tard, à un moment sûr.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
@@ -93138,6 +93461,12 @@
    "where": [
     "server/site/journal.js",
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Site de gestion (étape 1) : ADMINISTRATION › Assets et le Tableau de bord ont un bouton « Ouvrir le site de gestion », qui ouvre le site dans le navigateur avec un lien de connexion valable 5 minutes et une seule fois (« Copier le lien » s'il ne s'ouvre pas).",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -96224,6 +96553,12 @@
    ]
   },
   {
+   "fr": "Sur le site : les 1 563 fichiers du jeu rangés par dossiers comme dans le jeu (personnages, ennemis par monde, boss, décors par planète, interface, effets, musiques, sons…), recherche, filtres par type, aperçu, animations et sons lus dans la page, et à quoi sert chaque fichier.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Sur le tracé",
    "where": [
     "ui/screens/TrainingMarksPanel.cpp"
@@ -98924,6 +99259,12 @@
    ]
   },
   {
+   "fr": "Terminé : 1 texture mise à jour",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
    "fr": "terminé : aucun gain (raison)",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
@@ -98957,6 +99298,18 @@
    "fr": "terminé : réessayée au prochain entraînement",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Terminé : {0} sur {1} textures mises à jour",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
+   "fr": "Terminé : {0} textures mises à jour",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
@@ -99720,6 +100073,7 @@
     "game/online/EnemyRevisions.cpp",
     "packaging/DependencyCollector.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
+    "ui/screens/AssetUpdateScene.cpp",
     "ui/screens/RaidGameScene.cpp",
     "ui/widgets/CosmicStyle.cpp",
     "ui/widgets/CosmicStyle2.cpp"
@@ -99739,9 +100093,39 @@
    ]
   },
   {
+   "fr": "Textures",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "Textures chargées",
    "where": [
     "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Textures remplacées (comparaison)",
+   "where": [
+    "game/online/AssetOverrideSync.cpp"
+   ]
+  },
+  {
+   "fr": "Textures remplacées (copie)",
+   "where": [
+    "game/online/AssetOverrideSync.cpp"
+   ]
+  },
+  {
+   "fr": "Textures remplacées (nettoyage)",
+   "where": [
+    "game/online/AssetOverrideSync.cpp"
+   ]
+  },
+  {
+   "fr": "Textures remplacées (vérification)",
+   "where": [
+    "game/online/AssetOverrideSync.cpp"
    ]
   },
   {
@@ -102711,6 +103095,12 @@
    ]
   },
   {
+   "fr": "Téléchargement de {0}…",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
    "fr": "Téléchargement des ennemis… {0} / {1}",
    "where": [
     "ui/screens/ContentSyncScene.cpp"
@@ -102786,6 +103176,12 @@
    "fr": "Téléchargement impossible : pas de connexion au serveur.",
    "where": [
     "game/online/UpdateInstaller.cpp"
+   ]
+  },
+  {
+   "fr": "Téléchargement impossible : vérifie ta connexion à Internet.",
+   "where": [
+    "game/online/AssetOverrideSync.cpp"
    ]
   },
   {
@@ -102885,6 +103281,12 @@
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/ReplayCompareSetupScene.cpp",
     "ui/screens/ReplayDownloadUi.cpp"
+   ]
+  },
+  {
+   "fr": "Téléchargement… {0} / {1}",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
@@ -103663,6 +104065,12 @@
    "fr": "Un ennemi différent porte déjà cet identifiant",
    "where": [
     "packaging/PackageImporter.cpp"
+   ]
+  },
+  {
+   "fr": "Un essai de texture, visible seulement par toi. Le jeu reprend dès qu'il est copié sur ton PC.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
@@ -107323,6 +107731,7 @@
     "engine/core/ReportExtras.cpp",
     "game/GameServices.cpp",
     "game/achievements/Achievements.cpp",
+    "game/content/AssetOverrides.cpp",
     "game/content/BossStories.cpp",
     "game/content/ContentDatabase.cpp",
     "game/coop/CoopLevels.cpp",
@@ -110711,6 +111120,12 @@
    ]
   },
   {
+   "fr": "Vérification et copie sur ton PC…",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
    "fr": "Vérification impossible : mémoire insuffisante. Réessayez.",
    "where": [
     "game/online/UpdateInstaller.cpp"
@@ -113335,6 +113750,12 @@
    "where": [
     "server/src/clans.ts",
     "server/src/gifts.ts"
+   ]
+  },
+  {
+   "fr": "{0} changements d'essai, visibles seulement par toi. Le jeu reprend dès qu'ils sont copiés sur ton PC.",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {
@@ -116502,6 +116923,7 @@
   {
    "fr": "{0} sur {1}",
    "where": [
+    "ui/screens/AssetUpdateScene.cpp",
     "ui/screens/StatisticsBoss.cpp",
     "ui/screens/StatisticsLevels.cpp",
     "ui/screens/StatisticsScene.cpp"
@@ -118727,6 +119149,12 @@
    ]
   },
   {
+   "fr": "· r{0}",
+   "where": [
+    "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
    "fr": "· {0} : {1} ms",
    "where": [
     "engine/core/PerfReport.cpp"
@@ -119782,7 +120210,8 @@
   {
    "fr": "Échec",
    "where": [
-    "game/tas/TasTraining.cpp"
+    "game/tas/TasTraining.cpp",
+    "ui/screens/AssetUpdateScene.cpp"
    ]
   },
   {

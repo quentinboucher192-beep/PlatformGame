@@ -19,6 +19,8 @@ const std::vector<std::pair<int, int>> kResolutions = {{1280, 720}, {1600, 900},
 
 class SettingsScene : public Scene {
 public:
+    // 2.149: a « moment sûr » for the modal « Nouvelles textures » (assetovr::safeScreens).
+    const char* safeMomentName() const override { return "settings"; }
     SettingsScene(GameServices& g, bool overlay, int tab, int player) : g_(g), overlay_(overlay), startTab_(tab), player_(player) {}
 
     bool isOverlay() const override { return overlay_; }
