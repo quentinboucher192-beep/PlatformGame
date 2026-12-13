@@ -1,13 +1,17 @@
 #pragma once
 
 #include <future>
+#include <map>
 #include <memory>
 #include <optional>
 #include <set>
 #include <string>
 #include <vector>
 
+#include "editors/shared/EditorExplorer.h"
 #include "editors/shared/EditorHistory.h"
+#include "editors/shared/EditorShell.h"
+#include "engine/core/UrlOpener.h"
 #include "game/online/LiveSession.h"
 #include "editors/shared/PropertyEditor.h"
 #include "engine/core/Scene.h"
@@ -16,6 +20,9 @@
 #include "game/levels/CampaignPipeline.h"
 #include "game/enemies/DeletedEnemies.h"
 #include "game/levels/LevelData.h"
+#include "engine/input/InputTypes.h"
+
+struct SDL_Surface;
 
 namespace cosmic {
 
@@ -24,7 +31,9 @@ class UIContext;
 
 /// Integrated level editor: layered object placement with snapping, selection,
 /// move / resize / rotate, copy-paste, undo / redo, asset library, property panel,
-/// layers, events, cinematics, level settings, instant test play and autosave.
+/// layers, events, cinematics, level settings, instant test play and autosave. A small
+/// desktop program (docs/EDITORS.md): menu bar, file explorer, several levels in tabs,
+/// resizable panels and a status bar (editors/shared/EditorShell.h, EditorExplorer.h).
 class LevelEditorScene : public Scene {
 public:
     LevelEditorScene(GameServices& g, std::string levelId);
@@ -47,9 +56,8 @@ public:
 private:
     enum class Tool { Select, Place, Pan };
     enum class Drag { None, Move, Resize, BoxSelect, Pan, Create };
-    enum class Modal { None, Open, New, Settings, Events, Cinematics, Help, ConfirmQuit, PowerKeys, Publish, DeletedEnemies };
-    enum class LeftTab { Explorer, History, Check };
-    enum class Menu { None, File, Test };
+    enum class Modal { None, New, Settings, Events, Cinematics, Help, ConfirmQuit, PowerKeys, Publish, DeletedEnemies };
+    enum class LeftTab { Explorer, History, Check };  // « Structure » (layers and objects), « Historique », « Vérifier »
     struct Issue {
         std::string text;
         std::string objectId;  // to select / frame ("" = level-wide)
@@ -57,7 +65,8 @@ private:
     };
 
     // ---- document
-    void openLevel(const std::string& id);
+    /// Reads the level into the shown tab (false, nothing changed, when it cannot be read).
+    bool openLevel(const std::string& id);
     void newLevel(const std::string& id, const std::string& name);
     void loadDocument(const LevelData& level, bool builtinSource);
     bool save();
@@ -94,8 +103,7 @@ private:
     void handleShortcuts();
     void drawViewport(const Rect& viewport, float alpha);
     void drawOverlays(const Rect& viewport);
-    void drawToolbar(const Rect& r);
-    void drawMenus();
+    void drawToolbar(const Rect& r, const std::vector<shell::Menu>& menus);
     void drawLeftPanel(const Rect& r);
     /// Layers as a tree with their objects (search, select, frame), and the active layer's settings.
     void drawExplorer(const Rect& r);
@@ -137,7 +145,6 @@ private:
     void drawProperties(const Rect& r);
     void drawStatus(const Rect& r);
     void drawModal();
-    void modalOpen(const Rect& r);
     void modalNew(const Rect& r);
     void modalSettings(const Rect& r);
     void modalEvents(const Rect& r);
@@ -187,6 +194,26 @@ public:
     GameWorld* previewWorld() { return world_.get(); }
 
 public:
+    /// Tests: the tabs and the files from the outside (LevelEditorFiles.cpp).
+    bool openTab(const std::string& id, bool newTab) { return openInTab(id, newTab); }
+    int tabCount() const { return static_cast<int>(docs_.size()); }
+    int shownTab() const { return activeDoc_; }
+    void showTab(int index) { switchDoc(index); }
+    void closeTab(int index) { closeDoc(index); }
+    const LevelData& shownLevel() const { return level_; }
+    bool shownDirty() const { return dirty_; }
+    const std::set<std::string>& shownSelection() const { return selection_; }
+    bool questionOpen() const { return shell_.confirm.isOpen(); }
+    /// Tests: `ids` selected and moved by `delta` (an edit, as a drag would make it).
+    void moveForTest(const std::set<std::string>& ids, Vec2 delta) {
+        selection_ = ids;
+        moveSelection(delta);
+        markChanged("Déplacer");
+    }
+    void trashForTest(const std::string& id) { trashLevel(id); }
+    void restoreForTest(const std::string& file) { restoreFromTrash(file); }
+
+public:
     /// Tests: the objects removed when the level was opened (empty: none), and that notice open.
     const std::vector<RemovedEnemyObject>& removedObjects() const { return removedObjects_; }
     bool deletedNoticeOpen() const { return modal_ == Modal::DeletedEnemies; }
@@ -201,6 +228,92 @@ public:
                                                    const std::vector<std::string>& lines);
 
 private:
+    // ---- the shell (docs/EDITORS.md « Interface des éditeurs »): LevelEditorFiles.cpp (tabs, explorer, files),
+    // LevelEditorMenus.cpp (menu bar, toolbar, status bar)
+    /// One open level (a tab). The shown tab's state lives in the members of the scene (level_, history_, cam_…);
+    /// the others' here, kept whole while another one is shown.
+    struct Doc {
+        LevelData level;
+        bool builtinSource = false, readOnly = false, dirty = false, autosaveAvailable = false, mounted = false;
+        std::string readOnlySource, assetRoot, lastSaved, activeLayer = "gameplay";
+        fs::path mountRoot;
+        EditorHistory history{};
+        std::set<std::string> selection, explorerOpen;
+        EditorCamera cam;
+        int groupCounter = 0;
+    };
+    static constexpr size_t kMaxDocs = 8;
+    /// Several levels in tabs: not in a live project nor in a campaign revision (one document there).
+    bool multiDoc() const { return liveProject_.empty() && !campaignMode_; }
+    void stashDoc();
+    void restoreDoc(int index);
+    void switchDoc(int index);
+    /// The tab a level opens in: the shown one when it holds no change (and `newTab` is false), else a new one.
+    bool takeSlot(bool newTab);
+    /// Opens a level from the explorer (its tab when it is already open).
+    bool openInTab(const std::string& id, bool newTab);
+    int docOf(const std::string& levelId) const;
+    const LevelData& docLevel(int index) const { return index == activeDoc_ ? level_ : docs_[static_cast<size_t>(index)].level; }
+    bool docDirty(int index) const { return index == activeDoc_ ? dirty_ : docs_[static_cast<size_t>(index)].dirty; }
+    /// Closes a tab, asked first when it holds changes (Enregistrer / Ne pas enregistrer / Annuler).
+    void closeDoc(int index);
+    void closeDocNow(int index);
+    bool anyDirty() const;
+    /// Saves every tab holding changes (the shown one with save()); false when one could not be.
+    bool saveAll();
+    void autosaveLevel(const LevelData& level) const;
+    /// « Quitter l'éditeur »: asked first when a tab holds changes.
+    void requestQuit();
+    void leaveEditor();
+    void openNewDialog();
+    void focusExplorer();
+    void cutSelection();
+    void restoreAutosave();
+    /// The menus (built each frame: every item calls the editor's own function, with its real shortcut).
+    std::vector<shell::Menu> buildMenus();
+    std::vector<shell::PaletteEntry> paletteFiles();
+    void drawDocTabs(const Rect& r);
+    void drawLeftColumn(const Rect& r);
+    void drawFileExplorer(const Rect& r);
+    void drawFilePreview(const Rect& r, const explorer::Item& item);
+    void rebuildItems();
+    void fileMenu(const explorer::Row& row, const explorer::Item* item, std::vector<shell::MenuItem>& menu);
+    bool renameLevel(const std::string& id, const std::string& name);
+    /// A copy of a level as the player's (new id, its thumbnail too): its id ("" when it failed).
+    std::string duplicateLevelFile(const std::string& id);
+    void trashLevel(const std::string& id);
+    void restoreFromTrash(const std::string& file);
+    void deleteFromTrash(const std::string& file);
+    void showInFolder(const fs::path& folder);
+    /// The small picture of a file (decoded off the main thread, kept; nullptr until it is there or when none).
+    TexturePtr thumbnailOf(const fs::path& png);
+    std::string keyText(Action a) const;
+    /// Zoom and centre to see the whole level.
+    void fitLevel();
+    EditorShell shell_;
+    shell::DocTabs docTabs_;
+    shell::LayoutStore layout_{"levels"};
+    explorer::View explorer_{"levels"};
+    std::vector<explorer::Section> sections_;
+    std::vector<explorer::Item> items_;
+    bool itemsDirty_ = true;
+    std::vector<Doc> docs_;
+    int activeDoc_ = 0;
+    fs::path mountRoot_;
+    std::string revealedFile_;     // the explorer's item to show once its list is built again ("mine:<id>")
+    std::string newFolderTarget_;  // « Nouveau niveau ici »: the folder of « Mes niveaux » the new level goes to
+    bool layerSettingsOpen_ = false;  // « Calque actif » under the structure's tree
+    UrlOpener opener_;
+    struct Thumb {
+        TexturePtr tex;
+        std::future<SDL_Surface*> job;
+        bool done = false;
+    };
+    std::map<std::string, Thumb> thumbs_;  // by file (UTF-8)
+    std::map<std::string, std::future<int>> countJobs_;
+    std::map<std::string, int> counts_;    // objects of a file (-1: unreadable)
+    Vec2 lastMouseWorld_;
+
     std::string powerKeyCapture_;  // the power whose key (or button) is being captured
     bool powerKeyCapturePad_ = false;
     float powerKeyCaptureTimer_ = 0.0f;
@@ -277,8 +390,6 @@ private:
     bool snapOn_ = true;   // "Aimanter": positions on the grid
     int gridIndex_ = 1;    // 8, 16, 32
     bool overlayLinks_ = true, overlayZones_ = true, overlayCollisions_ = false;
-    Menu menu_ = Menu::None;
-    Rect menuAnchor_;
     bool libraryOpen_ = true, entityOpen_ = true;
     std::set<std::string> explorerOpen_;  // expanded layers ("type:<type>" when grouped by type)
     int explorerGroup_ = 0;               // 0 by layer, 1 by type

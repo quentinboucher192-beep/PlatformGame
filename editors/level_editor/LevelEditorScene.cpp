@@ -1,4 +1,5 @@
-// Level editor: document management, history, preview world, test play, frame layout.
+// Level editor: document management, history, preview world, test play, frame layout (the menu bar, the tabs, the
+// explorer over the structure on the left, the view, the library and the entity on the right, the status bar).
 
 #include "editors/level_editor/LevelEditorScene.h"
 
@@ -10,13 +11,14 @@
 #include "engine/core/Log.h"
 #include "engine/core/Perf.h"
 #include "game/GameServices.h"
-#include "engine/core/FileUtil.h"
 #include "packaging/Sha256.h"
 #include "ui/online/OnlineWidgets.h"
 #include "ui/screens/Navigation.h"
 #include "ui/screens/Thumbnail.h"
 
 namespace cosmic {
+
+std::string editorFileDate(const fs::path& p);  // LevelEditorFiles.cpp
 
 std::unique_ptr<Scene> makeLevelEditor(GameServices& g, const std::string& levelId) {
     return std::make_unique<LevelEditorScene>(g, levelId);
@@ -51,8 +53,18 @@ void LevelEditorScene::goLive(const std::string& projectId, const std::string& r
 void LevelEditorScene::onEnter() {
     g_.app.audio().stopMusic(500);
     g_.app.audio().stopAmbience(500);
+    // The shell: one tab (the level asked for), the panels' sizes and the explorer's folders as the player left them
+    // (read once here: small files, never trusted).
+    docs_.assign(1, Doc{});
+    activeDoc_ = 0;
+    layout_.load();
+    explorer_.load();
     if (!requestedId_.empty() && g_.content.level(requestedId_)) {
         openLevel(requestedId_);
+        if (multiDoc()) {
+            explorer_.store().touchRecent(requestedId_);
+            explorer_.save();
+        }
         if (campaignMode_) {
             // ADMINISTRATION › Campagne (2.45): the campaign level itself, editable; it is
             // published as a new revision, never saved as a player level.
@@ -62,8 +74,9 @@ void LevelEditorScene::onEnter() {
             flash("Révision de la campagne : vos modifications seront publiées en ligne (Fichier › Publier la révision…).");
         }
     } else {
+        // No level: an empty one (written only once saved) and the explorer's filter, to find one or start.
         loadDocument(LevelData::makeEmpty("nouveau_niveau", "Nouveau niveau", "sylvanox"), false);
-        modal_ = Modal::Open;
+        focusExplorer();
     }
     loadFavorites();
     explorerOpen_.insert(activeLayer_);
@@ -110,7 +123,7 @@ void LevelEditorScene::onEnter() {
         explorerGroup_ = 1;
         g_.onlineOpen.clear();
     } else if (o == "menu-test") {
-        menu_ = Menu::Test;
+        shell_.menuBar.openMenu(4, false);  // « Tester »
         g_.onlineOpen.clear();
     } else if (o == "favorites") {
         libraryCategory_ = 8;
@@ -167,7 +180,7 @@ void LevelEditorScene::onEnter() {
     if (o == "settings") modal_ = Modal::Settings;
     if (o == "events") modal_ = Modal::Events;
     if (o == "cinematics") modal_ = Modal::Cinematics;
-    if (o == "open") modal_ = Modal::Open;
+    if (o == "open") focusExplorer();  // Fichier › Ouvrir…: the explorer's filter
     if (o == "powerkeys") modal_ = Modal::PowerKeys;
     if (o == "check" || o == "history" || o == "objects" || o == "duplicate" || o == "settings" || o == "events" ||
         o == "cinematics" || o == "open" || o == "powerkeys")
@@ -195,8 +208,13 @@ void LevelEditorScene::onExit() {
         }
     }
     if (dirty_) autosave();
+    // The other tabs holding changes: kept in their autosaves too (written behind).
+    for (int k = 0; k < static_cast<int>(docs_.size()); ++k)
+        if (k != activeDoc_ && docs_[static_cast<size_t>(k)].dirty && !docs_[static_cast<size_t>(k)].readOnly) autosaveLevel(docs_[static_cast<size_t>(k)].level);
     if (mounted_) g_.app.resources().popMount();
     mounted_ = false;
+    explorer_.save();
+    layout_.saveIfChanged(g_.ui);
     g_.app.input().stopTextInput(g_.app.window());
 }
 
@@ -216,7 +234,7 @@ void LevelEditorScene::flash(const std::string& msg, bool error) {
 
 // ================================================================== document
 
-void LevelEditorScene::openLevel(const std::string& id) {
+bool LevelEditorScene::openLevel(const std::string& id) {
     PERF_SCOPE("Éditeur : ouverture du niveau");
     // Another level opened from the campaign editing: it is edited as usual (a copy).
     if (campaignMode_ && id != requestedId_) {
@@ -227,20 +245,24 @@ void LevelEditorScene::openLevel(const std::string& id) {
     auto lvl = g_.content.loadLevel(id, &err);
     if (!lvl) {
         flash("Impossible d'ouvrir le niveau : " + err, true);
-        return;
+        return false;
     }
     const LevelEntry* e = g_.content.level(id);
     if (mounted_) g_.app.resources().popMount();
     mounted_ = false;
     assetRoot_.clear();
+    mountRoot_.clear();
     if (e && !e->assetRoot.empty()) {
         assetRoot_ = Paths::toUtf8(e->assetRoot);
+        mountRoot_ = e->assetRoot;  // pushed again when its tab is shown again
         g_.app.resources().pushMount(e->assetRoot);
         mounted_ = true;
     }
     bool builtin = e && e->source != ContentSource::User;
     readOnlySource_ = builtin && e ? (e->source == ContentSource::Package ? e->packageId : std::string{}) : std::string{};
     loadDocument(*lvl, builtin);
+    // « Enregistré à … » in the status bar: the player's file as it is on the disk.
+    lastSaved_ = !builtin && e ? editorFileDate(e->path) : std::string{};
     // Entities deleted by an administrator: their objects removed once from the player's own level, its file saved
     // without them, and said (« N objets retirés : entité supprimée », LevelEditorDeleted.cpp).
     removedObjects_.clear();
@@ -261,6 +283,7 @@ void LevelEditorScene::openLevel(const std::string& id) {
     fs::path auto_ = Paths::autosaveDir() / (FileUtil::slugify(level_.id) + ".json");
     std::error_code ec;
     autosaveAvailable_ = e && FileUtil::exists(auto_) && fs::last_write_time(auto_, ec) > fs::last_write_time(e->path, ec);
+    return true;
 }
 
 void LevelEditorScene::newLevel(const std::string& id, const std::string& name) {
@@ -269,12 +292,27 @@ void LevelEditorScene::newLevel(const std::string& id, const std::string& name) 
         flash("Cet identifiant existe déjà", true);
         return;
     }
+    // In the tab shown when it holds no change, else in a new one (8 at most).
+    if (!takeSlot(false)) return;
     if (mounted_) g_.app.resources().popMount();
     mounted_ = false;
     assetRoot_.clear();
+    mountRoot_.clear();
+    readOnlySource_.clear();
     loadDocument(LevelData::makeEmpty(sid, name.empty() ? sid : name, "sylvanox"), false);
+    explorerOpen_ = {activeLayer_};
+    autosaveAvailable_ = false;
     dirty_ = true;
     save();
+    if (multiDoc()) {
+        // « Nouveau niveau ici »: in that folder of « Mes niveaux »; shown in the explorer.
+        if (!newFolderTarget_.empty()) explorer_.store().setFolder("mine", "mine:" + sid, newFolderTarget_);
+        newFolderTarget_.clear();
+        explorer_.store().touchRecent(sid);
+        explorer_.save();
+        revealedFile_ = "mine:" + sid;
+    }
+    rebuildPreview();
 }
 
 void LevelEditorScene::loadDocument(const LevelData& level, bool builtinSource) {
@@ -323,6 +361,7 @@ bool LevelEditorScene::save() {
     }
     dirty_ = false;
     lastSaved_ = FileUtil::nowString();
+    itemsDirty_ = true;  // the explorer shows the new date (and a new level)
     std::error_code ec;
     fs::remove(Paths::autosaveDir() / (FileUtil::slugify(level_.id) + ".json"), ec);
     autosaveAvailable_ = false;
@@ -412,6 +451,9 @@ void LevelEditorScene::captureThumbnail() {
         flash("Impossible d'écrire " + Paths::toUtf8(file), true);
         return;
     }
+    // The explorer's picture of this level: decoded again (unless it is being decoded right now).
+    if (auto t = thumbs_.find(Paths::toUtf8(file)); t != thumbs_.end() && !t->second.job.valid()) thumbs_.erase(t);
+    itemsDirty_ = true;
     markChanged("Vignette");
     flash("Vignette capturée : " + Paths::toUtf8(file));
 }
@@ -673,6 +715,8 @@ Vec2 LevelEditorScene::snapPoint(Vec2 p, float grid) const {
 
 void LevelEditorScene::update(float dt) {
     time_ += dt;
+    // « Afficher dans le dossier »: the system's answer (off the main thread), said when it failed.
+    if (const auto opened = opener_.poll(); opened && !*opened) flash("Impossible d'ouvrir le dossier : " + opener_.error(), true);
     if (live_) updateLive(dt);
     if (campaignMode_) updatePublish();
     if (messageTimer_ > 0) messageTimer_ -= dt;
@@ -699,15 +743,25 @@ void LevelEditorScene::render(float alpha) {
     Renderer& r = ui.r();
     float W = ui.screenW(), H = ui.screenH();
     r.fillRect({0, 0, W, H}, {8, 10, 20, 255});
-    // Fixed panels: top bar, EXPLORATEUR (left), BIBLIOTHÈQUE / ENTITÉ (right), the view with
-    // its header and, for a multiple selection, its table.
-    float top = ui.s(62), status = ui.s(34), left = ui.s(340), right = ui.s(430), headerH = ui.s(40);
+    bool modal = modal_ != Modal::None || !conflicts_.empty();
+    // The shell (docs/EDITORS.md « Interface »): the menus, built from the editor's state; F10 / Alt, the context-menu
+    // keys and the palette are read first, so that what they open takes this frame's input.
+    const std::vector<shell::Menu> menus = buildMenus();
+    if (!modal) shell_.beginFrame(ui, menus);
+    const bool overlay = shell_.overlayOpen();
+    // The menu bar, the tabs over the view and the right column, the explorer over the structure on the left, the
+    // view with its header and, for a multiple selection, its table, the library and the entity on the right, the
+    // status bar. The columns' widths are the player's (handles between them, kept in editor/layout.json).
+    const float top = ui.s(50), tabsH = ui.s(34), status = ui.s(30), headerH = ui.s(40);
+    const float units = W / ui.scale(), minCanvas = 420.0f;
+    const bool leftShown = (multiDoc() && layout_.shown("panel.explorer", true)) || layout_.shown("panel.structure", true);
+    const float rightU = layout_.size("right", 430.0f, 300.0f, std::max(300.0f, units - minCanvas - (leftShown ? 240.0f : 0.0f)));
+    const float leftU = leftShown ? layout_.size("left", 340.0f, 240.0f, std::max(240.0f, units - minCanvas - rightU)) : 0.0f;
+    const float left = ui.s(leftU), right = ui.s(rightU);
     float tableH = selection_.size() >= 2 ? std::min(ui.s(236), ui.s(76) + static_cast<float>(selection_.size()) * ui.s(28)) : 0.0f;
-    Rect center{left, top, W - left - right, H - top - status};
+    Rect center{left, top + tabsH, W - left - right, H - top - tabsH - status};
     viewport_ = {center.x, center.y + headerH, center.w, center.h - headerH - tableH};
 
-    bool modal = modal_ != Modal::None || !conflicts_.empty();
-    bool menu = menu_ != Menu::None;
     // The chat of a live project: on the right of the view, over its whole height (the map of
     // the level steps aside meanwhile; clicks there are the chat's).
     chatRect_ = {};
@@ -715,22 +769,35 @@ void LevelEditorScene::render(float alpha) {
         float cw = std::min(ui.s(420), viewport_.w * 0.45f);
         chatRect_ = {viewport_.right() - ui.s(10) - cw, viewport_.y + ui.s(10), cw, viewport_.h - ui.s(20)};
     }
-    ui.inputEnabled = !modal && !menu;
+    // A menu, the palette or a question open: what is under it takes no input.
+    ui.inputEnabled = !modal && !overlay;
     drawViewport(viewport_, alpha);
-    if (!modal && !menu) {
+    if (!modal && !overlay) {
         handleViewport(viewport_);
         handleShortcuts();
     }
     drawChat();
     drawCanvasHeader({center.x, center.y, center.w, headerH});
     if (tableH > 0.0f) drawSelectionTable({center.x, viewport_.bottom(), center.w, tableH});
-    drawToolbar({0, 0, W, top});
-    drawLeftPanel({0, top, left, H - top - status});
-    drawRightPanel({W - right, top, right, H - top - status});
+    drawToolbar({0, 0, W, top}, menus);
+    drawDocTabs({left, top, W - left, tabsH});
+    if (leftShown) {
+        drawLeftColumn({0, top, left, H - top - status});
+        float v = leftU;
+        if (shell_.splitter(ui, "left", {left - ui.s(4), top, ui.s(8), H - top - status}, true, v, 240.0f,
+                            std::max(240.0f, units - minCanvas - rightU)))
+            layout_.setSize("left", v);
+    }
+    drawRightPanel({W - right, top + tabsH, right, H - top - tabsH - status});
+    {
+        float v = rightU;
+        if (shell_.splitter(ui, "right", {W - right - ui.s(4), top + tabsH, ui.s(8), H - top - tabsH - status}, true, v, 300.0f,
+                            std::max(300.0f, units - minCanvas - leftU), -1.0f))
+            layout_.setSize("right", v);
+    }
     drawStatus({0, H - status, W, status});
-    ui.inputEnabled = !modal;
-    if (menu && !modal) drawMenus();
     ui.inputEnabled = true;
+    modal = modal_ != Modal::None || !conflicts_.empty();  // a button of a panel may have opened a dialog
     if (!conflicts_.empty()) drawConflicts();
     else if (modal) drawModal();
     if (messageTimer_ > 0.0f) {
@@ -739,8 +806,15 @@ void LevelEditorScene::render(float alpha) {
         st.color = messageError_ ? ui.theme().danger : ui.theme().text;
         st.align = Align::Center;
         st.valign = VAlign::Middle;
-        Vec2 sz = ui.text().measure(message_, FontFace::Body, st.size);
+        // Never wider than the screen (a long path is shortened with « … »), centred on the view.
+        std::string shown = message_;
+        Vec2 sz = ui.text().measure(shown, FontFace::Body, st.size);
+        if (sz.x > W - ui.s(80)) {
+            shown = ui.elide(message_, FontFace::Body, 22, W - ui.s(80));
+            sz = ui.text().measure(shown, FontFace::Body, st.size);
+        }
         Rect bg = Rect::fromCenter({viewport_.center().x, viewport_.bottom() - ui.s(40)}, {sz.x + ui.s(40), ui.s(44)});
+        bg.x = std::clamp(bg.x, ui.s(10), std::max(ui.s(10), W - ui.s(10) - bg.w));
         if (modal && bg.intersects(modalRect_)) {  // never over a dialog: in the band below it
             bg = Rect::fromCenter({W * 0.5f, (modalRect_.bottom() + H) * 0.5f}, bg.size());
         } else {
@@ -754,11 +828,16 @@ void LevelEditorScene::render(float alpha) {
             }
             // Nor over the chat: in the part of the view on its left.
             if (chatRect_.w > 0.0f && bg.intersects(chatRect_)) bg.x = std::max(viewport_.x + ui.s(10), chatRect_.x - ui.s(10) - bg.w);
+            // Stepping aside from the map may have brought it onto a dialog: in the band below the dialog then.
+            if (modal && bg.intersects(modalRect_)) bg = Rect::fromCenter({W * 0.5f, (modalRect_.bottom() + H) * 0.5f}, bg.size());
         }
         r.fillRoundedRect(bg, ui.s(10), {6, 10, 24, 225});
-        ui.text().draw(message_, bg.center(), st);
+        ui.text().draw(shown, bg.center(), st);
     }
+    // Last, over everything (the messages included): the open menu, the context menu, the palette, a question.
+    if (!modal) shell_.drawOverlays(ui, menus, shell_.palette.isOpen() ? paletteFiles() : std::vector<shell::PaletteEntry>{});
     liveFeedRect_ = {};  // computed again by the next frame's live overlay
+    layout_.saveIfChanged(ui);  // the panels' sizes, written behind once the handle is let go
     ui.end();
 }
 

@@ -28,6 +28,36 @@ sont ceux de la campagne. Ils sont utilisables dans tous vos niveaux mais jamais
 
 La campagne et les records restent ainsi identiques pour tous les joueurs.
 
+## Interface des éditeurs
+
+Les éditeurs se présentent comme un petit logiciel (`editors/shared/EditorShell.h`,
+`editors/shared/EditorExplorer.h`, tests : `tests/test_editor_shell.cpp`) :
+
+* **Barre de menus** – chaque menu déroule ses commandes avec leur raccourci aligné à droite ;
+  une commande impossible à ce moment est grisée. Souris ; clavier : **F10** ou **Alt** seul
+  ouvre la barre, les flèches passent d'un menu et d'une commande à l'autre, Entrée choisit,
+  Échap ferme ; manette : les titres se rejoignent comme tout bouton, A ouvre et choisit, B ferme.
+* **Onglets** – un document par onglet, avec son nom (raccourci par « … » s'il est trop long),
+  « ● » tant qu'il a des modifications non enregistrées et « × » pour le fermer (clic molette
+  aussi). Ctrl+Tab / Ctrl+Maj+Tab passent à l'onglet suivant / précédent, Ctrl+W ferme ; quand
+  ils ne tiennent pas tous, des flèches font défiler la rangée.
+* **Explorateur** – une arborescence : sections, puis vos **dossiers** (imbriqués), puis les
+  éléments, chacun avec sa vignette ou son pictogramme et une seconde ligne d'informations.
+  Le filtre ignore accents et majuscules ; l'état ouvert / fermé des dossiers est gardé.
+  Double-clic, Entrée ou A ouvre ; clic droit, touche Menu, Maj+F10 ou Y ouvre le menu
+  contextuel ; **F2** renomme sur place ; glisser un élément sur un dossier l'y range, et
+  *Déplacer vers…* fait de même au clavier et à la manette. Les dossiers sont **virtuels** :
+  ils sont rangés dans `editor/explorer.json` du dossier utilisateur (relu sans jamais lui faire
+  confiance, écrit hors du fil principal) et ne déplacent jamais un fichier sur le disque.
+  Supprimer un dossier non vide demande confirmation ; ce qu'il contient remonte d'un niveau.
+* **Panneaux** – les poignées entre les colonnes (et entre deux panneaux superposés) se
+  glissent à la souris, ou se rejoignent puis se règlent aux flèches ; les tailles ont un
+  minimum et sont gardées dans `editor/layout.json`. Le menu *Affichage* montre ou cache les
+  panneaux et *Réinitialiser la disposition* rend celle d'origine.
+* **Palette de commandes** (Ctrl+Maj+P) – toutes les commandes des menus, et les fichiers,
+  trouvées en tapant quelques lettres (sans accents ni majuscules).
+* **Barre d'état** – en bas, ce qui concerne le document affiché.
+
 ## Éditeur de niveaux
 
 <p align="center"><img src="media/level_editor.png" width="820" alt="Éditeur de niveaux : Les Ruines Suspendues, la bibliothèque d'objets et les calques"></p>
@@ -39,20 +69,62 @@ La campagne et les records restent ainsi identiques pour tous les joueurs.
   **Dupliquer pour modifier** : la copie (`<id>_copie`, révision 1, auteur = votre
   pseudonyme si vous êtes connecté, `duplicatedFrom` dans les métadonnées) devient un de vos
   niveaux, modifiable et enregistrable.
-* **Barre d'outils** : Ouvrir, Nouveau, Enregistrer (ou *Dupliquer* en lecture seule),
-  Annuler, Rétablir, outil Sélection, outil Main, grille (8 / 16 / 32 px ou désactivée),
-  zoom − / +, *Niveau* (paramètres, difficulté calculée, vignette), *Événements*,
-  *Cinématiques*, *Touches des pouvoirs*, *Tester (F5)*, *Tester (vue)*, aide, Quitter.
-* **Panneau gauche** :
-  * *Biblio.* – onglets Terrain, Jeu, Ennemis, Décors, **recherche** (sans accents ni
-    majuscules), **vignettes** (texture de l'objet, première image de l'animation de
-    l'ennemi, sprite du décor) ; variantes prêtes à l'emploi (matériaux, barrières de
-    pouvoir, liquides…).
-  * *Calques* – ordre, visibilité, verrouillage, renommage, création, suppression,
-    déplacement de la sélection vers un calque.
-  * *Objets* – liste de tous les objets avec **filtre** (identifiant, type, ennemi, groupe,
-    calque, nom de point de passage) ; clic : sélection et cadrage, Maj+clic : ajout.
-  * *Histor.* – toutes les étapes de l'historique (annuler / rétablir) : un clic revient
+* **Barre de menus** (voir *Interface des éditeurs*) ; chaque commande appelle la fonction de
+  l'éditeur et affiche son vrai raccourci (ceux de Paramètres › Contrôles compris) :
+  * *Fichier* – Nouveau niveau (Ctrl+N), Ouvrir… (Ctrl+O : le filtre de l'explorateur),
+    Enregistrer (Ctrl+S ; *Publier la révision…* pour une révision de la campagne), Tout
+    enregistrer (Ctrl+Maj+S), Enregistrer une copie (*Dupliquer pour modifier* en lecture
+    seule), Restaurer la sauvegarde automatique, Capturer la vignette, Afficher dans le dossier,
+    Fermer l'onglet (Ctrl+W), Quitter l'éditeur ;
+  * *Édition* – Annuler, Rétablir, Couper, Copier, Coller, Dupliquer, Supprimer, Tout
+    sélectionner, Désélectionner, Grouper, Dégrouper, *Aligner et répartir…*, Tourner,
+    Retourner, outils Sélection et Main ;
+  * *Affichage* – panneaux Explorateur, Structure, Bibliothèque, Propriétés, Carte ; Grille,
+    Aimanter, surcouches Liens, Zones, Collisions ; Zoom avant / arrière, Zoom 100 %, *Tout le
+    niveau* ; palette de commandes ; *Réinitialiser la disposition* ;
+  * *Niveau* – Paramètres du niveau…, Événements…, Cinématiques…, Touches des pouvoirs…, Aperçu
+    du cycle, Vérifier le niveau ;
+  * *Tester* – depuis le début (F5), depuis la vue (Maj+F5), depuis la sélection ;
+  * *Aide* – raccourcis et aide (F1), Guide des pouvoirs, palette de commandes.
+* **Barre d'outils**, à droite des menus : Annuler, Rétablir, outils Sélection et Main, puis
+  *Publier…* (révision de la campagne) et *Tester (F5)* ; en édition en direct, la discussion et
+  les membres présents.
+* **Onglets** – jusqu'à **8 niveaux ouverts**. Chacun garde tout son état : niveau,
+  historique, sélection, caméra, calque actif, modifications non enregistrées, lecture seule,
+  provenance, dernier enregistrement ; la vue est reconstruite pour l'onglet affiché. *Ouvrir*
+  remplace l'onglet affiché s'il n'a aucune modification, sinon le niveau s'ouvre dans un nouvel
+  onglet (*Ouvrir dans un nouvel onglet* : toujours). Fermer un onglet modifié demande
+  *Enregistrer* / *Ne pas enregistrer* (les modifications restent dans la sauvegarde
+  automatique) / *Annuler* ; quitter l'éditeur liste les niveaux modifiés et propose *Tout
+  enregistrer et quitter*, *Quitter sans enregistrer* ou *Annuler*. L'édition en direct et la
+  révision d'un niveau de la campagne (ADMINISTRATION › Campagne) restent à un seul document :
+  pas d'onglets ni d'explorateur, *Nouveau* et *Ouvrir* y sont grisés.
+* **Explorateur des fichiers** (colonne de gauche, au-dessus de la structure, une poignée entre
+  les deux) :
+  * *Mes niveaux* – vos niveaux, rangés dans vos dossiers (*Nouveau dossier*, renommer,
+    supprimer) ; seconde ligne : planète et date de modification ;
+  * *Campagne* – par planète, dans l'ordre du jeu, en lecture seule ;
+  * *Importés* – par package, en lecture seule ;
+  * *Récents* – les derniers niveaux ouverts ;
+  * *Corbeille* – les niveaux supprimés (fichiers déplacés dans `levels/trash/`, avec leur
+    vignette) : *Restaurer* (sous un nouvel identifiant si l'ancien est repris), *Supprimer
+    définitivement…*, *Vider la corbeille…*.
+
+  Chaque ligne montre la vignette `<id>.thumb.png` quand elle existe (lue hors du fil principal,
+  gardée en mémoire). Sous l'arbre, la fiche de l'élément choisi : grande vignette, nom,
+  identifiant, provenance et planète, date de modification et nombre d'objets (lu hors du fil
+  principal). Menu contextuel : Ouvrir, Ouvrir dans un nouvel onglet, Renommer (le nom affiché ;
+  F2), Dupliquer, Déplacer vers…, Supprimer… (vos niveaux seulement : vers la corbeille), Nouveau
+  niveau ici…, Nouveau dossier, Afficher dans le dossier ; un niveau en lecture seule n'offre que
+  ce qui est permis (*Dupliquer pour modifier*). **Ctrl+O** donne le filtre.
+* **Structure** (sous l'explorateur ; seule dans la colonne pour l'édition en direct et une
+  révision de la campagne) :
+  * *Structure* – les calques en arbre avec leurs objets, **par calque** ou **par type**, avec
+    **filtre** (identifiant, type, ennemi, groupe) ; visibilité et verrou de chaque calque ;
+    clic : sélection et cadrage, Maj+clic : ajout. Dessous, *Calque actif* (replié au départ,
+    un clic l'ouvre) : renommage, devant le joueur, nouveau calque, suppression, déplacement de
+    la sélection vers ce calque.
+  * *Historique* – toutes les étapes de l'historique (annuler / rétablir) : un clic revient
     directement à une étape.
   * *Vérifier* – contrôles immédiats (départ, sortie, points de passage, objets hors
     limites, ennemis introuvables, références de leviers / récepteurs / arènes / événements
@@ -63,7 +135,10 @@ La campagne et les records restent ainsi identiques pour tous les joueurs.
   et la **carte** (M) : tout le niveau en miniature (terrain, dangers, ennemis, boss,
   départ, sortie, points de passage, sélection), le cadre de la vue ; clic ou glisser pour
   s'y rendre.
-* **Panneau droit** – propriétés de l'objet sélectionné (position, taille, rotation,
+* **Panneau droit** – la **BIBLIOTHÈQUE** (catégories, **recherche** sans accents ni majuscules,
+  **vignettes** : texture de l'objet, première image de l'animation de l'ennemi, sprite du
+  décor ; variantes prêtes à l'emploi : matériaux, barrières de pouvoir, liquides…) puis
+  l'**ENTITÉ** : propriétés de l'objet sélectionné (position, taille, rotation,
   miroir, calque et propriétés propres au type) et **Tester ici** (partie lancée depuis cet
   objet) ; pour une sélection multiple : **aligner** (gauche, centre, droite, haut, centre,
   bas), **répartir** à intervalles égaux (horizontalement, verticalement), **grouper /
@@ -103,7 +178,11 @@ La campagne et les records restent ainsi identiques pour tous les joueurs.
   Le curseur couvre le plus long cycle du niveau (deux fois, de 10 s à 2 min). *Fermer* rend la
   vue telle que le niveau place tout. Le panneau se tient à côté de la carte (au-dessus quand la
   place manque) ; ses textes sont mesurés (tests/test_clockwork_editor.cpp).
-* **Vignette** (*Niveau* → *Capturer la vignette*) : la vue actuelle de l'éditeur devient
+* **Barre d'état** – position du pointeur dans le niveau (et sa tuile), zoom, nombre d'objets,
+  de sélectionnés, calque actif, avertissements (un clic les montre) et l'état de
+  l'enregistrement : « Enregistré à 23:41 » (un autre jour : « Enregistré le … ») ou
+  « Modifications non enregistrées ».
+* **Vignette** (*Fichier* → *Capturer la vignette*) : la vue actuelle de l'éditeur devient
   l'image du niveau (`<id>.thumb.png` à côté du fichier, point de vue gardé dans
   `metadata.thumbnailFocus`).
 
@@ -120,20 +199,26 @@ La campagne et les records restent ainsi identiques pour tous les joueurs.
 | Zoom | Molette (Origine : 100 %) |
 | Décaler la sélection | Alt + flèches |
 | Annuler / Rétablir | Ctrl+Z / Ctrl+Y |
-| Copier / Coller / Dupliquer / Tout sélectionner | Ctrl+C / Ctrl+V / Ctrl+D / Ctrl+A |
-| Supprimer | Suppr |
+| Couper / Copier / Coller / Dupliquer / Tout sélectionner | Ctrl+X / Ctrl+C / Ctrl+V / Ctrl+D / Ctrl+A |
+| Supprimer | Suppr (dans l'explorateur : l'élément choisi) |
 | Rotation | R / Maj+R (pas de 15°) |
 | Miroir | F |
 | Grille | G |
 | Outils Sélection / Main | V / H |
-| Enregistrer | Ctrl+S |
+| Nouveau niveau / Ouvrir (filtre de l'explorateur) | Ctrl+N / Ctrl+O |
+| Enregistrer / Tout enregistrer | Ctrl+S / Ctrl+Maj+S |
+| Onglet suivant / précédent / fermer | Ctrl+Tab / Ctrl+Maj+Tab / Ctrl+W (ou clic molette sur l'onglet) |
+| Barre de menus | F10 ou Alt |
+| Menu contextuel (explorateur) | Clic droit, touche Menu, Maj+F10 ; manette : Y |
+| Renommer (explorateur) | F2 |
+| Palette de commandes | Ctrl+Maj+P |
 | Tester depuis le départ / depuis la vue | F5 / Maj+F5 |
 | Grouper / dégrouper | Ctrl+G / Ctrl+Maj+G |
 | Carte | M |
 | Aperçu du cycle (Horlogerie) : ouvrir / fermer, lecture / pause, reculer / avancer (Maj : 1 s) | T, K, J / L |
 | Aide | F1 |
 
-### Paramètres du niveau (bouton *Niveau*)
+### Paramètres du niveau (menu *Niveau*)
 
 Nom, description, planète, auteur, difficulté, musiques (niveau, boss, ambiance), couleur
 d'ambiance et de fond, limites, altitude de chute mortelle, zoom de caméra, pouvoirs de
@@ -179,7 +264,9 @@ dans le test.
 *Tester (F5)* lance le niveau en cours (sans l'enregistrer) depuis le départ ; *Tester ici*
 fait apparaître le joueur au centre de la vue. Échap → *Retour à l'éditeur* revient
 exactement à l'état précédent. Une sauvegarde automatique est écrite régulièrement dans
-`levels/autosave/` ; l'éditeur propose de la récupérer après un arrêt inattendu.
+`levels/autosave/`, une par niveau (un onglet modifié laissé derrière un autre est aussi écrit,
+hors du fil principal) ; *Fichier › Restaurer la sauvegarde automatique* la reprend quand elle
+est plus récente que le fichier, par exemple après un arrêt inattendu.
 
 ## Éditeur d'ennemis
 

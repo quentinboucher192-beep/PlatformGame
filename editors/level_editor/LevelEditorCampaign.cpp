@@ -39,7 +39,6 @@ void LevelEditorScene::openPublish() {
         modal_ = Modal::Publish;
         return;
     }
-    menu_ = Menu::None;
     modal_ = Modal::Publish;
     campaign_->step = 0;
     campaign_->records = -1;

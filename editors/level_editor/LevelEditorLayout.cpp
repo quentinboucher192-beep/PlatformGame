@@ -1,7 +1,6 @@
-// Level editor layout (the approved "fixed panels" design): top bar (file menu, undo,
-// tools, modes, test menu), left EXPLORATEUR (layers and their objects as a tree, history,
-// checks), right column (BIBLIOTHÈQUE and ENTITÉ, each folding), a header above the view
-// (breadcrumb, grid, snapping, zoom, overlays) and, under the view, the table of a multiple
+// Level editor layout (the approved "fixed panels" design): left STRUCTURE (layers and their
+// objects as a tree, history, checks; under the file explorer, LevelEditorFiles.cpp), right
+// column (BIBLIOTHÈQUE and ENTITÉ, each folding), a header above the view (breadcrumb, grid, snapping, zoom, overlays) and, under the view, the table of a multiple
 // selection. Every text is measured to fit its box.
 
 #include <algorithm>
@@ -44,183 +43,6 @@ void star(Renderer& r, Vec2 c, float rad, Color col) {
 
 }  // namespace
 
-// ------------------------------------------------------------------ top bar
-
-void LevelEditorScene::drawToolbar(const Rect& r) {
-    UIContext& ui = g_.ui;
-    ui.r().fillGradientV(r, {18, 26, 50, 255}, {12, 16, 32, 255});
-    ui.r().fillRect({r.x, r.bottom() - 1, r.w, 1}, ui.theme().border);
-    float x = r.x + ui.s(14), y = r.y + ui.s(9), h = r.h - ui.s(18);
-    ui.pushId("tb");
-    // Brand and document.
-    const float brandW = ui.s(232);
-    ui.label("COSMIC STUDIO", {x, r.y + ui.s(19)}, ui.fitFont("COSMIC STUDIO", FontFace::Title, 15, brandW), ui.theme().accent, Align::Left, FontFace::Title,
-             VAlign::Middle);
-    std::string doc = level_.name + (campaignMode_ ? (dirty_ ? "  · révision en cours" : "  · révision en ligne")
-                                     : readOnly_  ? "  · lecture seule"
-                                     : dirty_     ? "  · modifié"
-                                                  : "  · enregistré");
-    ui.label(doc, {x, r.y + ui.s(43)}, ui.fitFont(doc, FontFace::Body, 15, brandW), dirty_ ? ui.theme().warm : ui.theme().textDim, Align::Left,
-             FontFace::Body, VAlign::Middle);
-    x += brandW + ui.s(12);
-    auto btn = [&](const char* id, const std::string& label, float w, bool primary = false, bool enabled = true, bool selected = false) {
-        UIContext::ButtonStyle st;
-        st.small = true;
-        st.fontSize = 18;
-        st.primary = primary;
-        st.enabled = enabled;
-        st.selected = selected;
-        Rect b{x, y, ui.s(w), h};
-        bool c = ui.button(id, b, label, st);
-        x += ui.s(w) + ui.s(6);
-        return c;
-    };
-    auto gap = [&] { x += ui.s(10); };
-    {
-        Rect fb{x, y, ui.s(112), h};
-        if (btn("file", "Fichier    ", 112, false, true, menu_ == Menu::File)) {
-            menu_ = menu_ == Menu::File ? Menu::None : Menu::File;
-            menuAnchor_ = fb;
-        }
-        arrow(ui.r(), {fb.right() - ui.s(18), fb.center().y}, ui.s(5), true, ui.theme().text);
-        if (menu_ == Menu::File) menuAnchor_ = fb;
-    }
-    gap();
-    // "\x1F" "contexte|texte": « Annuler » here is Undo, not Cancel (see engine/core/I18n.cpp).
-    if (btn("undo", "\x1F" "édition|Annuler", 92, false, history_.canUndo())) applyJson(history_.undo());
-    if (btn("redo", "Rétablir", 96, false, history_.canRedo())) applyJson(history_.redo());
-    gap();
-    if (btn("sel", "Sélection", 104, false, true, tool_ == Tool::Select)) tool_ = Tool::Select;
-    if (btn("pan", "Main", 70, false, true, tool_ == Tool::Pan)) tool_ = Tool::Pan;
-    gap();
-    if (btn("settings", "Niveau", 86)) {
-        modal_ = Modal::Settings;
-        g_.ratings.requestDraft(level_);  // computed on a worker thread, shown in the dialog
-    }
-    if (btn("events", "Événements", 124)) modal_ = Modal::Events;
-    if (btn("cine", "Cinématiques", 136)) modal_ = Modal::Cinematics;
-    {
-        // « Touches des pouvoirs » (2.31): the keys of the level's powers.
-        const std::string label = "Touches des pouvoirs";
-        const float w = (ui.text().measure(label, FontFace::Bold, ui.s(18)).x + ui.s(30)) / ui.s(1.0f);
-        Rect kb{x, y, ui.s(w), h};
-        if (btn("powerkeys", label, w)) modal_ = Modal::PowerKeys;
-        ui.newBadge("powerkeys", kb, "editor.power_keys");  // « NOUVEAU » (2.31)
-    }
-    // Right: test (with its menu), help; between them, live editing presence.
-    float presenceX = x + ui.s(10);
-    x = r.right() - ui.s(14) - ui.s(40) - ui.s(6) - ui.s(36) - ui.s(2) - ui.s(128);
-    if (campaignMode_) {
-        // ADMINISTRATION › Campagne (2.45): « Publier… » in sight (also Fichier, Ctrl+S).
-        const std::string label = "Publier…";
-        float pw = ui.text().measure(label, FontFace::Bold, ui.s(18)).x + ui.s(36);
-        if (presenceX + pw <= x - ui.s(16)) {
-            UIContext::ButtonStyle st;
-            st.small = true;
-            st.fontSize = 18;
-            st.primary = true;
-            if (ui.button("publish", {x - ui.s(16) - pw, y, pw, h}, label, st)) openPublish();
-        }
-    }
-    if (live_) {
-        // The chat button (with its unread counter), then the members.
-        float cw = std::min(ui.s(160), (x - presenceX - ui.s(16)) * 0.4f);
-        drawChatToggle({presenceX, y, cw, h});
-        presenceX += cw + ui.s(12);
-        drawPresence({presenceX, r.y + ui.s(4), x - presenceX - ui.s(16), r.h - ui.s(8)});
-    }
-    {
-        UIContext::ButtonStyle st;
-        st.small = true;
-        st.primary = true;
-        // 2.93: the key of « Tester le niveau » as the player set it (F5 by default), never past the button.
-        const SDL_Scancode testKey = g_.app.input().bindings().keyOf(Action::EditorTest);
-        const std::string testLabel = testKey != SDL_SCANCODE_UNKNOWN ? "Tester (" + keyName(testKey) + ")" : std::string("Tester");
-        st.fontSize = ui.fitFont(testLabel, FontFace::Bold, 18, ui.s(128) - ui.s(16), 0.6f);
-        if (ui.button("test", {x, y, ui.s(128), h}, ui.elide(testLabel, FontFace::Bold, st.fontSize, ui.s(128) - ui.s(16)), st)) testPlay(false);
-        Rect mb{x + ui.s(130), y, ui.s(36), h};
-        st.selected = menu_ == Menu::Test;
-        if (ui.button("testmenu", mb, "", st)) {
-            menu_ = menu_ == Menu::Test ? Menu::None : Menu::Test;
-            menuAnchor_ = {x, y, ui.s(166), h};
-        }
-        arrow(ui.r(), mb.center(), ui.s(5), true, ui.theme().text);
-        if (menu_ == Menu::Test) menuAnchor_ = {x, y, ui.s(166), h};
-        x += ui.s(172);
-    }
-    if (btn("help", "?", 40)) modal_ = Modal::Help;
-    ui.popId();
-}
-
-void LevelEditorScene::drawMenus() {
-    if (menu_ == Menu::None) return;
-    UIContext& ui = g_.ui;
-    struct Item {
-        const char* id;
-        std::string label;
-        bool enabled;
-        bool danger;
-    };
-    std::vector<Item> items;
-    if (menu_ == Menu::File) {
-        items = {{"open", "Ouvrir un niveau…", true, false},
-                 {"new", "Nouveau niveau…", true, false},
-                 {"save",
-                  campaignMode_ ? std::string("Publier la révision… (Ctrl+S)")
-                                : readOnly_ ? "Dupliquer pour modifier" : (dirty_ ? "Enregistrer (Ctrl+S)" : "Enregistré"),
-                  campaignMode_ || readOnly_ || dirty_, false},
-                 {"quit", "Quitter l'éditeur", true, true}};
-    } else {
-        LevelObject* po = primary();
-        items = {{"start", "Depuis le début", true, false}, {"view", "Depuis la vue", true, false}, {"sel", "Depuis la sélection", po != nullptr, false}};
-    }
-    float w = std::max(menuAnchor_.w, ui.s(250)), ih = ui.s(42);
-    Rect box{menuAnchor_.x, menuAnchor_.bottom() + ui.s(4), w, ih * items.size() + ui.s(12)};
-    if (box.right() > ui.screenW() - ui.s(8)) box.x = ui.screenW() - ui.s(8) - box.w;
-    ui.r().fillRoundedRect(box.expanded(ui.s(2)), ui.s(10), Color{2, 4, 12, 160});
-    ui.r().fillRoundedRect(box, ui.s(10), Color{14, 20, 42, 252});
-    ui.r().drawRoundedRect(box, ui.s(10), ui.theme().accent.withAlphaF(0.5f), ui.s(1.2f));
-    ui.pushId("menu");
-    bool chosen = false;
-    for (size_t i = 0; i < items.size(); ++i) {
-        UIContext::ButtonStyle st;
-        st.small = true;
-        st.fontSize = 17;
-        st.align = Align::Left;
-        st.enabled = items[i].enabled;
-        st.danger = items[i].danger;
-        Rect ir{box.x + ui.s(6), box.y + ui.s(6) + i * ih, box.w - ui.s(12), ih - ui.s(4)};
-        if (!ui.button(items[i].id, ir, items[i].label, st)) continue;
-        chosen = true;
-        std::string id = items[i].id;
-        if (menu_ == Menu::File) {
-            if (id == "open") modal_ = Modal::Open;
-            else if (id == "new") {
-                modal_ = Modal::New;
-                newId_.clear();
-                newName_.clear();
-            } else if (id == "save") {
-                if (readOnly_) duplicateForEditing();
-                else save();
-            } else if (id == "quit") {
-                if (dirty_) modal_ = Modal::ConfirmQuit;
-                else if (campaignMode_) g_.app.popScene();  // back to ADMINISTRATION › Campagne
-                else g_.app.switchScene(makeEditorExit(g_, level_.id));
-            }
-        } else {
-            if (id == "start") testPlay(false);
-            else if (id == "view") testPlay(true);
-            else if (LevelObject* po = primary())
-                testFrom(po->type == "solid" || po->type == "oneway" ? Vec2{po->rect.center().x, po->rect.y} : po->rect.bottomCenter());
-        }
-    }
-    ui.popId();
-    // A click anywhere else, or Échap, closes the menu.
-    InputManager& in = g_.app.input();
-    if (chosen || ui.backPressed() || (in.mousePressed(SDL_BUTTON_LEFT) && !box.contains(in.mousePos()) && !menuAnchor_.contains(in.mousePos())))
-        menu_ = Menu::None;
-}
-
 // --------------------------------------------------------------- left panel
 
 void LevelEditorScene::drawLeftPanel(const Rect& r) {
@@ -230,7 +52,7 @@ void LevelEditorScene::drawLeftPanel(const Rect& r) {
     const int warnings = static_cast<int>(issues_.size());
     int tab = static_cast<int>(leftTab_);
     ui.tabs("lefttabs", {r.x + ui.s(8), r.y + ui.s(8), r.w - ui.s(16), ui.s(40)},
-            {"Explorateur", "Historique", warnings > 0 ? "Vérifier (" + std::to_string(warnings) + ")" : std::string("Vérifier")}, tab);
+            {"Structure", "Historique", warnings > 0 ? "Vérifier (" + std::to_string(warnings) + ")" : std::string("Vérifier")}, tab);
     leftTab_ = static_cast<LeftTab>(tab);
     Rect c{r.x + ui.s(10), r.y + ui.s(58), r.w - ui.s(20), r.h - ui.s(68)};
     ui.pushId("left");
@@ -270,8 +92,11 @@ void LevelEditorScene::drawExplorer(const Rect& r) {
         if (ui.button("bytype", {r.x + hw + ui.s(6), r.y, hw, ui.s(30)}, "Par type", st)) explorerGroup_ = 1;
     }
     ui.textField("search", {r.x, r.y + ui.s(36), r.w, ui.s(40)}, outlinerSearch_, "Filtrer : id, type, ennemi, groupe…", 40);
-    const float settingsH = explorerGroup_ == 0 ? ui.s(258) : 0.0f;
-    Rect list{r.x, r.y + ui.s(84), r.w, r.h - ui.s(84) - settingsH};
+    // The active layer's settings under the tree, folding (« Calque actif »); the tree keeps at least three rows.
+    float settingsH = 0.0f;
+    if (explorerGroup_ == 0)
+        settingsH = layerSettingsOpen_ ? std::clamp(r.h - ui.s(84) - ui.s(116), ui.s(44), ui.s(258)) : ui.s(44);
+    Rect list{r.x, r.y + ui.s(84), r.w, std::max(0.0f, r.h - ui.s(84) - settingsH)};
     if (explorerGroup_ == 1) {
         // Objects grouped by type, the most numerous first.
         const std::string q = foldLower(outlinerSearch_);
@@ -439,28 +264,51 @@ void LevelEditorScene::drawExplorer(const Rect& r) {
 void LevelEditorScene::drawLayerSettings(const Rect& r) {
     UIContext& ui = g_.ui;
     ui.r().fillRect({r.x, r.y - ui.s(4), r.w, 1}, ui.theme().border);
-    float y = r.y + ui.s(4);
     LevelLayer* al = nullptr;
     for (auto& l : level_.layers)
         if (l.id == activeLayer_) al = &l;
+    {
+        // The header folds the settings (folded at first: the tree gets the room).
+        const Rect hr{r.x, r.y, r.w, ui.s(32)};
+        UIContext::ButtonStyle hs;
+        hs.small = true;
+        hs.align = Align::Left;
+        hs.fontSize = 15;
+        // « Calque actif : <name> » (a default layer's name translated, as in the tree), elided to the row.
+        const std::string sep = i18n::language() == Language::French ? " : " : ": ";
+        const std::string shown = i18n::tr("Calque actif") + (al ? sep + i18n::tr(al->name) : std::string());
+        i18n::Verbatim words(true);
+        if (ui.button("lfold", hr, "      " + ui.elide(shown, FontFace::Bold, 15, hr.w - ui.s(40)), hs)) layerSettingsOpen_ = !layerSettingsOpen_;
+        arrow(ui.r(), {hr.x + ui.s(14), hr.center().y}, ui.s(5), layerSettingsOpen_, ui.theme().accent);
+    }
+    if (!layerSettingsOpen_) return;
+    // The body, scrolled when the column is too short for it.
+    const Rect body{r.x, r.y + ui.s(38), r.w, r.h - ui.s(38)};
+    if (body.h < ui.s(40)) return;
+    const float contentH = (al ? ui.s(92) : 0.0f) + ui.s(46) + ui.s(42);
+    ui.beginScroll("lsettings", body, contentH);
+    const float inner = contentH > body.h ? body.w - ui.s(14) : body.w;
+    const Rect c{body.x, body.y, inner, body.h};
+    float y = c.y - ui.scrollOffset();
+    struct ScrollEnd {
+        UIContext& ui;
+        ~ScrollEnd() { ui.endScroll(); }
+    } scrollEnd{ui};
     if (al) {
-        std::string head = "Calque actif";
-        ui.label(head, {r.x, y + ui.s(12)}, 15, ui.theme().accent, Align::Left, FontFace::Bold, VAlign::Middle);
-        y += ui.s(28);
         std::string name = al->name;
-        if (ui.textField("lname", {r.x, y, r.w, ui.s(40)}, name)) {
+        if (ui.textField("lname", {c.x, y, c.w, ui.s(40)}, name)) {
             al->name = name;
             markChanged("Renommer le calque");
         }
         y += ui.s(46);
-        if (ui.toggle("lfg", {r.x, y, r.w, ui.s(40)}, "Devant le joueur", al->foreground)) markChanged("Calque avant-plan");
+        if (ui.toggle("lfg", {c.x, y, c.w, ui.s(40)}, "Devant le joueur", al->foreground)) markChanged("Calque avant-plan");
         y += ui.s(46);
     }
-    float bw = (r.w - ui.s(6)) / 2.0f;
+    float bw = (c.w - ui.s(6)) / 2.0f;
     UIContext::ButtonStyle st;
     st.small = true;
     st.fontSize = 15;
-    if (ui.button("ladd", {r.x, y, bw, ui.s(40)}, "Nouveau calque", st)) {
+    if (ui.button("ladd", {c.x, y, bw, ui.s(40)}, "Nouveau calque", st)) {
         LevelLayer l;
         int n = static_cast<int>(level_.layers.size()) + 1;
         l.id = "layer_" + std::to_string(n);
@@ -475,7 +323,7 @@ void LevelEditorScene::drawLayerSettings(const Rect& r) {
     d.danger = true;
     bool used = al && std::any_of(level_.objects.begin(), level_.objects.end(), [&](const auto& o) { return o.layer == al->id; });
     d.enabled = al && !used && level_.layers.size() > 1;
-    if (ui.button("ldel", {r.x + bw + ui.s(6), y, bw, ui.s(40)}, "Supprimer le calque", d) && al) {
+    if (ui.button("ldel", {c.x + bw + ui.s(6), y, bw, ui.s(40)}, "Supprimer le calque", d) && al) {
         std::string gone = al->id;
         level_.layers.erase(std::remove_if(level_.layers.begin(), level_.layers.end(), [&](const auto& l) { return l.id == gone; }), level_.layers.end());
         activeLayer_ = level_.layers.front().id;
@@ -485,13 +333,12 @@ void LevelEditorScene::drawLayerSettings(const Rect& r) {
     y += ui.s(46);
     UIContext::ButtonStyle mv = st;
     mv.enabled = !selection_.empty() && !readOnly_;
-    if (ui.button("tolayer", {r.x, y, r.w, ui.s(40)}, "Mettre la sélection dans ce calque", mv)) {
+    if (ui.button("tolayer", {c.x, y, c.w, ui.s(40)}, "Mettre la sélection dans ce calque", mv)) {
         for (auto& o : level_.objects)
             if (selection_.count(o.id)) o.layer = activeLayer_;
         markChanged("Changer de calque");
     }
 }
-
 
 // ------------------------------------------------------------------ library
 
@@ -761,7 +608,15 @@ void LevelEditorScene::drawCanvasHeader(const Rect& r) {
     const float h = r.h - ui.s(10), y = r.y + ui.s(5);
     // Right to left: overlays, zoom, grid and snapping (measured first).
     float x = r.right() - ui.s(8);
+    // A narrow view keeps the breadcrumb's room: the buttons that no longer fit are left out (all of them are also
+    // in the Affichage menu), the first one missing ends the row.
+    const float limit = r.x + ui.s(150);
+    bool full = false;
     auto small = [&](const std::string& id, const std::string& label, float w, bool selected, bool enabled = true) {
+        if (full || x - ui.s(w) < limit) {
+            full = true;
+            return false;
+        }
         x -= ui.s(w);
         UIContext::ButtonStyle st;
         st.small = true;
@@ -777,13 +632,7 @@ void LevelEditorScene::drawCanvasHeader(const Rect& r) {
     if (small("ovlink", "Liens", 58, overlayLinks_)) overlayLinks_ = !overlayLinks_;
     if (small("ovgrid", "Grille", 62, gridOn_)) gridOn_ = !gridOn_;
     x -= ui.s(10);
-    if (small("fit", "Tout le niveau", 118, false)) {
-        // The whole level in the view.
-        float base = viewport_.h / 270.0f;
-        float zx = viewport_.w / (base * std::max(1.0f, level_.bounds.w)), zy = viewport_.h / (base * std::max(1.0f, level_.bounds.h));
-        cam_.zoom = std::clamp(std::min(zx, zy) * 0.95f, 0.05f, 8.0f);
-        cam_.center = level_.bounds.center();
-    }
+    if (small("fit", "Tout le niveau", 118, false)) fitLevel();
     if (small("zin", "+", 30, false)) cam_.zoomAt(viewport_, viewport_.center(), 1.25f);
     char zl[16];
     std::snprintf(zl, sizeof zl, "%.0f %%", cam_.zoom * 100.0f);
@@ -796,7 +645,7 @@ void LevelEditorScene::drawCanvasHeader(const Rect& r) {
             gridIndex_ = i;
             snapOn_ = true;
         }
-    float right = x - ui.s(8);
+    const float right = x - ui.s(8);
     // Breadcrumb in what is left.
     std::string crumb = "Niveau";
     if (const LevelLayer* l = level_.findLayer(activeLayer_)) crumb += "  ›  " + l->name;
