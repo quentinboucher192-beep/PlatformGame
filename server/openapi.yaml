@@ -4035,7 +4035,7 @@ paths:
       operationId: siteAssetManifest
       summary: Manifest of the current asset pack
       description: 'The current pack is the asset_packs row with the latest published_at. Its manifest (R2 `assetpacks/<sha256>/manifest.json`) is checked against the row (format cosmic.asset_pack v1, packSha256, packBytes); invalid entries are dropped and counted in `pack.dropped`. Byte offsets are not sent. No pack published: `{pack: null, folders: [], assets: [], zip}`. ETag `"m-<sha256>"` (304 on If-None-Match).'
-      security: [{siteCookie: []}]
+      security: [{siteCookie: []}, {siteApiKey: []}]
       responses:
         '200':
           description: '`{pack: {sha256, game_version, published_at, bytes, asset_count, dropped} | null, folders: [{id, name, parent, order, count, bytes}], assets: [{path, name, folder, type, bytes, sha256, crc32, width, height, sheet, frames, clips, durationMs, uses, unused, thumb: {width, height} | null, locked}], zip: {max_bytes, max_files}}` (`locked`: a non-empty reason when the simulation or the replays read the file, which may then not be replaced).'
@@ -4049,7 +4049,7 @@ paths:
       operationId: siteAssetFile
       summary: One asset's bytes (range read of pack.bin)
       description: 'Only an exact `path` of the current manifest. Content-Type by extension, `X-Content-Type-Options: nosniff`, a sandboxing CSP, ETag = the asset SHA-256. `download=1` adds `Content-Disposition: attachment`. HTTP Range (one range) -> 206, unsatisfiable -> 416. Limit: 2400 reads per minute per session.'
-      security: [{siteCookie: []}]
+      security: [{siteCookie: []}, {siteApiKey: []}]
       parameters:
       - {name: path, in: query, required: true, schema: {type: string, maxLength: 512}}
       - {name: download, in: query, schema: {type: string, enum: ['1']}}
@@ -4070,7 +4070,7 @@ paths:
       operationId: siteAssetThumb
       summary: One asset's thumbnail
       description: 'The thumbnail stored after the files in pack.bin (image type sniffed from its first bytes). With `v=<pack sha256>` the answer is cacheable for a year (`private, immutable`). 404 THUMB_NOT_FOUND when the asset has none.'
-      security: [{siteCookie: []}]
+      security: [{siteCookie: []}, {siteApiKey: []}]
       parameters:
       - {name: path, in: query, required: true, schema: {type: string, maxLength: 512}}
       - {name: v, in: query, schema: {type: string, pattern: '^[0-9a-f]{64}$'}}
@@ -4085,7 +4085,7 @@ paths:
       operationId: siteAssetZip
       summary: A folder and its subfolders as a ZIP
       description: 'STORED ZIP (no compression, CRC-32 from the manifest) streamed with an exact Content-Length; a texture replaced online is written as its published revision (2.149), `Content-Disposition: attachment; filename="cosmic-assets-<folder>.zip"`. At most 300 MiB and 20000 files (413 ZIP_TOO_LARGE with a French message). Limit: 30 ZIPs per hour per session.'
-      security: [{siteCookie: []}]
+      security: [{siteCookie: []}, {siteApiKey: []}]
       parameters:
       - {name: folder, in: query, required: true, schema: {type: string}}
       responses:
@@ -4177,7 +4177,7 @@ paths:
       operationId: siteAssetUpload
       summary: Import a PNG to replace a texture (2.149)
       description: 'The body is the PNG itself (`Content-Type: image/png` or `application/octet-stream`, else 415 UNSUPPORTED_MEDIA_TYPE), 16 MiB at most. Every check is made and answered as a list `checks: [{id, ok, text, template, args}]` (`text` in French; `template` and `args` let the site show it in its language): the path is in the current manifest, is an image and a readable PNG; it is not `locked` (the simulation or the replays read it); weight; PNG signature; IHDR first; every chunk whole with its CRC-32, up to IEND, nothing after; no APNG (acTL, fcTL, fdAT); a colour type and depth the game''s decoder reads (stb_image: grey 1/2/4/8/16, RGB 8/16, palette 1/2/4/8, grey+alpha 8/16, RGBA 8/16; 16 bits and Adam7 accepted, said as information); PLTE, tRNS and IDAT where the decoder wants them; no unknown critical chunk; the same width and height as the original; the IDAT stream inflated completely to exactly the expected number of bytes (filter bytes 0-4); different from the original and from every revision not rejected. One check failed: 422 ASSET_CHECKS_FAILED with `details.checks`, and nothing is stored. Else the file goes to R2 (`assetoverrides/<sha256>.png`), then its row: revision n+1 of the path, `proposed`. Journal: admin_asset_uploaded. Limit: 60 imports per hour per account.'
-      security: [{siteCookie: []}]
+      security: [{siteCookie: []}, {siteApiKey: []}]
       parameters:
       - {name: path, in: query, required: true, schema: {type: string, maxLength: 300}}
       - {name: X-Cosmic-Site, in: header, required: true, schema: {type: string, const: '1'}}
@@ -4199,7 +4199,7 @@ paths:
       operationId: siteAssetRevisions
       summary: The history of a texture
       description: '`{path, asset: {name, type, locked, width, height, bytes, sha256} | null, live_revision, my_trial_revision, revisions, generation, max_bytes}`. `revisions` holds the original first (`{id: null, revision: 0, status: original, live, in_pack, sha256, bytes, width, height, game_version}`), then each revision ascending: `{id, path, revision, status, stored_status, sha256, bytes, width, height, base_sha256, base_matches, game_version, created_at, by, published_at, published_by, decided_at, decided_by, trials: [{player, since, mine}], mine_trial, checks}`. `stored_status` is proposed, published, retired or rejected; `status` is `trial` while an active administrator tries a proposed or retired revision. `base_matches` is false when the revision was made over another original (it can no longer be tried or published), null when the path left the pack. 404 ASSET_NOT_FOUND when the path is neither in the pack nor ever replaced.'
-      security: [{siteCookie: []}]
+      security: [{siteCookie: []}, {siteApiKey: []}]
       parameters:
       - {name: path, in: query, required: true, schema: {type: string, maxLength: 300}}
       responses:
@@ -4213,7 +4213,7 @@ paths:
       operationId: siteAssetRevisionFile
       summary: The PNG of one revision (any status)
       description: 'The site shows every revision, a rejected one included (the game never gets it: see /assets/overrides/file). ETag = its SHA-256, `private, max-age=31536000, immutable` (the site adds `v=<sha256>` to the address). `download=1`: attachment named `<name>-r<revision>.png`. 503 OVERRIDE_UNAVAILABLE when its R2 object is missing.'
-      security: [{siteCookie: []}]
+      security: [{siteCookie: []}, {siteApiKey: []}]
       parameters:
       - {name: id, in: query, required: true, schema: {type: integer, minimum: 1}}
       - {name: v, in: query, schema: {type: string}}
@@ -4229,8 +4229,10 @@ paths:
       tags: [Management site]
       operationId: siteAssetChanges
       summary: « Modifiés et propositions »
-      description: '`{generation, changes: [{path, in_pack, locked, published: {id, revision, sha256, published_at, by, base_matches} | null, proposals: [{id, revision, created_at, by}], trials: [{id, revision, player, since, mine}], updated_at}]}`: every path with a published revision, a proposal waiting or a trial of an active administrator, most recent first.'
-      security: [{siteCookie: []}]
+      description: '`{generation, changes: [{path, in_pack, locked, published: {id, revision, sha256, published_at, by, base_matches} | null, proposals: [{id, revision, created_at, by}], trials: [{id, revision, player, since, mine}], updated_at}]}`: every path with a published revision, a proposal waiting or a trial of an active administrator, most recent first. 2.151: with `since` (an ISO 8601 instant), `{generation, since, changes}` holds only the proposals imported at or after it, and only the paths that have one (a scheduled task reads what is new since its last run).'
+      security: [{siteCookie: []}, {siteApiKey: []}]
+      parameters:
+      - {name: since, in: query, schema: {type: string, format: date-time, maxLength: 40}}
       responses:
         '200': {description: OK., content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
         '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
@@ -4240,7 +4242,7 @@ paths:
       operationId: siteAssetTry
       summary: Try a revision in my own game only
       description: 'A proposed or retired revision, over the original of the current pack, on a path not locked: the calling administrator''s game gets it in /assets/overrides (one trial per administrator and per path: an earlier trial of the path is replaced). Raises `generation`. Answer: the history (same body as GET /site/assets/revisions). Journal: admin_asset_trial.'
-      security: [{siteCookie: []}]
+      security: [{siteCookie: []}, {siteApiKey: []}]
       parameters:
       - {name: X-Cosmic-Site, in: header, required: true, schema: {type: string, const: '1'}}
       requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/AssetRevisionId'}}}}
@@ -4258,7 +4260,7 @@ paths:
       operationId: siteAssetEndTrial
       summary: Stop my trial of a revision
       description: 'My game shows again what the players see; the revision keeps its status. Raises `generation`. Answer: the history. Journal: admin_asset_trial_ended.'
-      security: [{siteCookie: []}]
+      security: [{siteCookie: []}, {siteApiKey: []}]
       parameters:
       - {name: X-Cosmic-Site, in: header, required: true, schema: {type: string, const: '1'}}
       requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/AssetRevisionId'}}}}
@@ -4276,7 +4278,7 @@ paths:
       operationId: siteAssetPublish
       summary: Publish a revision for every player
       description: 'A proposed or retired revision (publishing a retired one again brings it back), over the original of the current pack, on a path not locked. In one D1 batch: the revision published before becomes `retired`, this one `published` (one published revision per path: unique index), its trials end, `generation` is raised. Answer: the history. Journal: admin_asset_published (`previous_revision`).'
-      security: [{siteCookie: []}]
+      security: [{siteCookie: []}, {siteApiKey: []}]
       parameters:
       - {name: X-Cosmic-Site, in: header, required: true, schema: {type: string, const: '1'}}
       requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/AssetRevisionId'}}}}
@@ -4294,7 +4296,7 @@ paths:
       operationId: siteAssetReject
       summary: Reject a proposal
       description: 'Only a proposed revision (tried or not): `rejected`, never served to the game; its trials end (`generation` raised when there were some). Answer: the history. Journal: admin_asset_rejected.'
-      security: [{siteCookie: []}]
+      security: [{siteCookie: []}, {siteApiKey: []}]
       parameters:
       - {name: X-Cosmic-Site, in: header, required: true, schema: {type: string, const: '1'}}
       requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/AssetRevisionId'}}}}
@@ -4312,7 +4314,7 @@ paths:
       operationId: siteAssetRestoreOriginal
       summary: Back to the original for everyone
       description: 'No replacement any more for the path: its published revision becomes `retired` (it stays in the history and can be published again) and every trial of the path ends; `generation` raised. 404 ASSET_NOT_FOUND when the path was never replaced, 409 ALREADY_ORIGINAL when nothing was live or tried. Answer: the history. Journal: admin_asset_restored (revision 0, `trials_ended`).'
-      security: [{siteCookie: []}]
+      security: [{siteCookie: []}, {siteApiKey: []}]
       parameters:
       - {name: X-Cosmic-Site, in: header, required: true, schema: {type: string, const: '1'}}
       requestBody:
@@ -4332,6 +4334,198 @@ paths:
         '403': {description: CSRF_REJECTED.}
         '404': {description: 'ASSET_NOT_FOUND.'}
         '409': {description: 'ALREADY_ORIGINAL.'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /site/keys:
+    get:
+      tags: [Management site]
+      operationId: siteKeysList
+      summary: My API keys (2.151)
+      description: '`{keys: [{id, name, last4, masked, rights, created_at, expires_at, last_used_at, state}], rights, rights_allowed, expiries, max, name_max}`. The site''s session only: a key never manages keys. docs/online/API_KEYS.md.'
+      security: [{siteCookie: []}]
+      responses:
+        '200': {description: OK., content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+    post:
+      tags: [Management site]
+      operationId: siteKeysCreate
+      summary: Create an API key, shown once (2.151)
+      description: 'The key (`cpk_` + 43 base64url characters) is in this answer only; the server keeps its SHA-256 and last 4 characters. A right the owner''s role does not allow: 403 API_KEY_RIGHT_NOT_ALLOWED. 20 valid keys per account at most (409 API_KEYS_FULL), 20 creations per hour. Journal: admin_key_created.'
+      security: [{siteCookie: []}]
+      parameters:
+      - {name: X-Cosmic-Site, in: header, required: true, schema: {type: string, const: '1'}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name, rights, expires_in_days]
+              properties:
+                name: {type: string, minLength: 1, maxLength: 60}
+                rights: {type: array, minItems: 1, items: {type: string, enum: [read, comment, propose, publish]}}
+                expires_in_days: {type: integer, enum: [30, 90, 365]}
+      responses:
+        '201': {description: '`{key: "cpk_…", api_key: {id, name, last4, masked, rights, created_at, expires_at, last_used_at, state}}`.', content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+        '403': {description: 'CSRF_REJECTED, API_KEY_RIGHT_NOT_ALLOWED.'}
+        '409': {description: 'API_KEYS_FULL.'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /site/keys/revoke:
+    post:
+      tags: [Management site]
+      operationId: siteKeysRevoke
+      summary: Revoke one of my API keys (2.151)
+      description: 'It stops working at once. Journal: admin_key_revoked.'
+      security: [{siteCookie: []}]
+      parameters:
+      - {name: X-Cosmic-Site, in: header, required: true, schema: {type: string, const: '1'}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [id]
+              properties:
+                id: {type: string, format: uuid}
+      responses:
+        '200': {description: '`{revoked}`.', content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+        '403': {description: CSRF_REJECTED.}
+        '404': {description: 'API_KEY_NOT_FOUND.'}
+  /site/keys/me:
+    get:
+      tags: [Management site]
+      operationId: siteKeyMe
+      summary: What the calling API key is (2.151)
+      description: 'With an API key only (401 API_KEY_REQUIRED otherwise): `{key: {id, name, last4, masked, rights, expires_at}, player: {id, username}, server: {api_version, environment, worker_version}}`, never the key. `cosmic-assets login` checks a key with it.'
+      security: [{siteApiKey: []}]
+      responses:
+        '200': {description: OK., content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '401': {description: 'API_KEY_REQUIRED, API_KEY_INVALID, API_KEY_REVOKED, API_KEY_EXPIRED.'}
+        '403': {description: 'API_KEY_OWNER_NOT_ADMIN.'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /site/assets/comments:
+    get:
+      tags: [Management site]
+      operationId: siteAssetComments
+      summary: The comments (« Avis ») of an asset (2.151)
+      description: '`{path, comments: [{id, path, parent_id, revision: {id, revision} | null, text, created_at, author: {id, username}, automatic, key: {name} | null, images: [{id, width, height, bytes, sha256}], replies: [...]}], total, max_text, max_images, max_image_bytes, max_image_width, max_image_height}`, newest first (200 at most). Right `read` for a key.'
+      security: [{siteCookie: []}, {siteApiKey: []}]
+      parameters:
+      - {name: path, in: query, required: true, schema: {type: string, maxLength: 300}}
+      responses:
+        '200': {description: OK., content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED, API_KEY_INVALID, API_KEY_REVOKED, API_KEY_EXPIRED.'}
+        '403': {description: 'API_KEY_RIGHT_MISSING, API_KEY_OWNER_NOT_ADMIN.'}
+        '404': {description: 'ASSET_NOT_FOUND.'}
+    post:
+      tags: [Management site]
+      operationId: siteAssetCommentPost
+      summary: Comment on an asset (2.151)
+      description: 'Plain text, 1 to 4000 characters; `parent` makes it a reply (one level: 409 COMMENT_REPLY_DEPTH); `revision_id` a revision of this path; `images` the ids of screenshots sent before by the same account (409 COMMENT_IMAGE_UNKNOWN otherwise). A comment never changes a revision''s status. Through a key: `automatic` and `key.name`. Right `comment` for a key. 120 per hour per account. Journal: admin_asset_commented.'
+      security: [{siteCookie: []}, {siteApiKey: []}]
+      parameters:
+      - {name: X-Cosmic-Site, in: header, description: 'With the cookie only.', schema: {type: string, const: '1'}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [path, text]
+              properties:
+                path: {type: string, minLength: 1, maxLength: 300}
+                text: {type: string, minLength: 1, maxLength: 4000}
+                parent: {type: integer, minimum: 1}
+                revision_id: {type: integer, minimum: 1}
+                images: {type: array, maxItems: 4, items: {type: integer, minimum: 1}}
+      responses:
+        '201': {description: '`{comment}` (the shape of GET).', content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED, API_KEY_INVALID, API_KEY_REVOKED, API_KEY_EXPIRED.'}
+        '403': {description: 'CSRF_REJECTED, API_KEY_RIGHT_MISSING, API_KEY_OWNER_NOT_ADMIN.'}
+        '404': {description: 'ASSET_NOT_FOUND, COMMENT_NOT_FOUND, REVISION_NOT_FOUND.'}
+        '409': {description: 'COMMENT_REPLY_DEPTH, COMMENT_IMAGE_UNKNOWN.'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /site/assets/comment-images:
+    post:
+      tags: [Management site]
+      operationId: siteAssetCommentImage
+      summary: Send a screenshot for a comment to come (2.151)
+      description: 'The body is the PNG (`image/png`), 2 MB and 3840 x 2160 pixels at most, checked as an import (structure, a format the game reads, pixels inflated completely): 422 COMMENT_IMAGE_REFUSED with `details.checks`. Kept privately in R2 `assetcomments/<sha256>.png`; one never attached to a comment is removed after a day. Right `comment` for a key. 120 per hour per account.'
+      security: [{siteCookie: []}, {siteApiKey: []}]
+      parameters:
+      - {name: X-Cosmic-Site, in: header, description: 'With the cookie only.', schema: {type: string, const: '1'}}
+      requestBody:
+        required: true
+        content:
+          image/png: {schema: {type: string, format: binary, maxLength: 2097152}}
+      responses:
+        '201': {description: '`{image: {id, width, height, bytes, sha256}}`.', content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED, API_KEY_INVALID, API_KEY_REVOKED, API_KEY_EXPIRED.'}
+        '403': {description: 'CSRF_REJECTED, API_KEY_RIGHT_MISSING, API_KEY_OWNER_NOT_ADMIN.'}
+        '415': {description: 'UNSUPPORTED_MEDIA_TYPE.'}
+        '422': {description: 'COMMENT_IMAGE_REFUSED.'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /site/assets/comment-images/file:
+    get:
+      tags: [Management site]
+      operationId: siteAssetCommentImageFile
+      summary: A screenshot of a comment (2.151)
+      description: 'Private (`private, max-age=31536000, immutable`, ETag = its SHA-256). Right `read` for a key.'
+      security: [{siteCookie: []}, {siteApiKey: []}]
+      parameters:
+      - {name: id, in: query, required: true, schema: {type: integer, minimum: 1}}
+      responses:
+        '200': {description: 'The PNG.', content: {image/png: {schema: {type: string, format: binary}}}}
+        '304': {description: Not modified.}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED, API_KEY_INVALID, API_KEY_REVOKED, API_KEY_EXPIRED.'}
+        '404': {description: 'COMMENT_IMAGE_NOT_FOUND.'}
+  /site/assets/template:
+    get:
+      tags: [Management site]
+      operationId: siteAssetTemplate
+      summary: The sheet of a texture for an image AI (.zip, 2.151)
+      description: 'A STORED zip: `fiche.md`, `fiche.en.md`, `original.png` (the published revision when it was made over the current original, else the pack''s), `gabarit.png` (the grid of the frames, the anchor point and the ground line of each; the outline of a plain image), `palette.png` and `palette.txt` (the original''s colours). A locked file has its sheet too (it says it cannot be replaced). Right `read` for a key. 60 per hour per account.'
+      security: [{siteCookie: []}, {siteApiKey: []}]
+      parameters:
+      - {name: path, in: query, required: true, schema: {type: string, maxLength: 300}}
+      responses:
+        '200': {description: 'The zip (`attachment; filename="<name>-fiche.zip"`).', content: {application/zip: {schema: {type: string, format: binary}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED, API_KEY_INVALID, API_KEY_REVOKED, API_KEY_EXPIRED.'}
+        '403': {description: 'API_KEY_RIGHT_MISSING, API_KEY_OWNER_NOT_ADMIN.'}
+        '404': {description: 'ASSET_NOT_FOUND.'}
+        '409': {description: 'NO_ASSET_PACK, ASSET_NOT_IMAGE, ASSET_TOO_LARGE.'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /site/tools:
+    get:
+      tags: [Management site]
+      operationId: siteTools
+      summary: Whether cosmic-assets.exe can be downloaded (2.151)
+      description: '`{cosmic_assets: {version, available, bytes, file_name}}`: the latest Windows release and whether R2 holds `tools/cosmic-assets/<version>/cosmic-assets.exe`.'
+      security: [{siteCookie: []}]
+      responses:
+        '200': {description: OK., content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+  /site/tools/cosmic-assets.exe:
+    get:
+      tags: [Management site]
+      operationId: siteToolDownload
+      summary: The command-line tool of the latest game version (2.151)
+      description: 'From R2 `tools/cosmic-assets/<version>/cosmic-assets.exe` (uploaded by the release script); 404 TOOL_NOT_PUBLISHED (`details.version`) while it is not there. Header `x-cosmic-version`.'
+      security: [{siteCookie: []}]
+      responses:
+        '200': {description: 'The executable.', content: {application/vnd.microsoft.portable-executable: {schema: {type: string, format: binary}}}}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+        '404': {description: 'TOOL_NOT_PUBLISHED.'}
         '429': {$ref: '#/components/responses/RateLimited'}
   /assets/overrides:
     get:
@@ -4375,6 +4569,11 @@ components:
       in: cookie
       name: cosmic_site
       description: 'Session of the management site (POST /site/session): random, HttpOnly, Secure, SameSite=Strict, Path=/api/v1/site, 8 hours; only its SHA-256 is stored.'
+    siteApiKey:
+      type: http
+      scheme: bearer
+      bearerFormat: cpk_
+      description: 'API key of the management site (2.151, docs/online/API_KEYS.md): `Authorization: Bearer cpk_…`, created on the site with rights (read, comment, propose, publish) and an expiry; never more than its owner''s admin role, checked on each request. No CSRF header with a key.'
     adminToken:
       type: http
       scheme: bearer

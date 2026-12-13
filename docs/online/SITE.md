@@ -1,17 +1,22 @@
-[← Retour à Cosmic Online](README.md)
+[← Retour : Cosmic Online](README.md) · [Accueil (README)](../../README.md)
 
-# Site de gestion (étape 1 : assets, journal, état du serveur ; étape 2 : textures remplacées)
+# Site de gestion (étape 1 : assets, journal, état du serveur ; étape 2 : textures remplacées ; étape 4 : clés API, avis, outil)
 
 Le **site de gestion** est une page web servie par le Worker Cosmic Online sous `/site/`
 (`https://<worker>/site/`). Il est réservé aux comptes **administrateurs** et ne s'ouvre que depuis
 le jeu : ADMINISTRATION › Assets › « Ouvrir le site de gestion ». Il montre les assets du jeu
 publiés avec chaque version, le Journal des admins et l'état réel du serveur. Depuis l'étape 2
 (2.149), il **remplace les textures** (les images PNG du paquet) sans nouvel installateur : voir
-[Textures remplacées](#textures-remplacées-étape-2-2149) ; tout le reste y est en lecture seule.
+[Textures remplacées](#textures-remplacées-étape-2-2149) ; tout le reste y est en lecture seule. Depuis
+l'étape 4 (2.151), des **clés API** ouvrent les mêmes routes d'asset à un script, à l'outil en ligne de
+commande `cosmic-assets` ou à une tâche planifiée, un asset reçoit des **avis** (avec captures) et une
+texture a sa **fiche pour une IA d'images** : voir [Clés API, avis, outil](#clés-api-avis-fiche-pour-une-ia-dimages-outil-étape-4-2151)
+et [API_KEYS.md](API_KEYS.md).
 
 | Section | Contenu |
 |---|---|
 | **Assets** | Arbre des dossiers (« Favoris » en premier, puis « Tous les assets » et « Modifiés et propositions »), recherche (nom, chemin, dossier, type, « utilisé par »), filtres par type, vignettes chargées à la demande avec une étoile (favori), fiche de l'asset : aperçu sur damier (images en pixels nets, animations jouées clip par clip, lecteur audio, police, texte), faits (type, taille, dimensions, images, durée, dossier, empreinte SHA-256), « Utilisé par », « Télécharger », « Télécharger le dossier (.zip) » ; pour une image, « Ouvrir la fiche » (avant / après, import, décisions, historique) |
+| **Clés API et outil** | (2.151) Créer une clé (nom, droits, expiration), la clé montrée une fois avec « Copier », « Tes clés » et « Révoquer », « Lier une clé à Claude », « Outil en ligne de commande » avec « Télécharger cosmic-assets.exe (Windows) » et ses commandes |
 | **Journal** | Le Journal des admins (les mêmes lignes que ADMINISTRATION › Journal), filtre par type d'action, pages |
 | **État du serveur** | Environnement, version de l'API et du Worker, heure du serveur, D1 (requête chronométrée), paquet d'assets actuel et présence de ses fichiers dans R2, dernière version publiée, joueurs (comptes, en ligne, admins), modération (ce qui attend), sauvegardes |
 
@@ -241,6 +246,49 @@ La migration **`0323_asset_overrides.sql`** (après la `0322` de la 2.148) doit 
 **avant** le déploiement du Worker de la 2.149 (`wrangler d1 migrations apply DB --remote`, par
 environnement). Rien d'autre à envoyer : les fichiers remplacés arrivent par le site.
 
+## Clés API, avis, fiche pour une IA d'images, outil (étape 4, 2.151)
+
+Le détail (droits, refus, contrat HTTP d'une tâche planifiée, l'outil) est dans [API_KEYS.md](API_KEYS.md).
+
+* **Clés API** (page « Clés API et outil ») : `cpk_…`, montrée une fois ; droits `read`, `comment`,
+  `propose`, `publish` ; 30 jours, 90 jours ou 1 an ; le serveur n'en garde que l'empreinte SHA-256 et les
+  4 derniers caractères. Chaque route d'asset accepte le cookie + CSRF **ou** `Authorization: Bearer
+  cpk_…` avec le droit qu'elle demande (`site.ts` `requireAccess`, une seule implémentation par action) ;
+  une clé ne fait jamais plus que le rôle admin de son propriétaire, revérifié à chaque requête. Journal :
+  type « Clés API » (`admin_key_created`, `admin_key_revoked`, `admin_key_refused`).
+* **Avis** (carte « Avis » sous la fiche) : texte de 1 à 4 000 caractères, réponses sur un niveau, 4
+  captures PNG au plus (2 Mo, 3840 × 2160), privées dans R2 `assetcomments/<sha256>.png` ; un avis par une
+  clé porte « Automatique » et « via la clé « nom » ». Un avis ne change jamais l'état d'une révision.
+  Journal : `admin_asset_commented` (type « Textures »).
+* **Fiche pour une IA d'images** (carte « Pour une IA d'images » › « Télécharger la fiche (.zip) ») :
+  `original.png`, `gabarit.png` (grille, ancrage, ligne du sol), `palette.png` + `palette.txt` (« Couleurs
+  de l'original »), `fiche.md` et `fiche.en.md`. Sous l'import, la commande `cosmic-assets propose …` à
+  copier.
+* **`cosmic-assets`** : outil en ligne de commande (login, list, get, template, propose, comment…),
+  installé à côté du jeu et téléchargeable sur la page « Clés API et outil ».
+* **« Modifiés et propositions »** accepte `?since=<instant ISO 8601>` : seulement les propositions
+  importées depuis cet instant (pour une tâche planifiée).
+
+### Livraison (2.151)
+
+* La migration **`0326_api_keys.sql`** doit être appliquée **avant** le déploiement du Worker de la 2.151
+  (`wrangler d1 migrations apply DB --remote`, par environnement).
+* **L'outil** : la CI copie `cosmic-assets.exe` à part dans l'artefact Windows `CosmicPlatformer-Setup`, à
+  côté de `CosmicPlatformer-Setup-<version>.exe`. Le script de publication l'envoie dans R2 (bucket des
+  fichiers de l'environnement) sous la clé **`tools/cosmic-assets/<version>/cosmic-assets.exe`**, par
+  exemple :
+
+  ```bash
+  npx wrangler r2 object put "<bucket>/tools/cosmic-assets/2.151.0/cosmic-assets.exe" \
+      --file cosmic-assets.exe --content-type application/vnd.microsoft.portable-executable --remote --env staging
+  ```
+
+  Le site propose celui de la **dernière version Windows publiée** (`client_releases`) ; tant qu'il n'est
+  pas dans R2, le bouton n'est pas affiché et la route répond 404 `TOOL_NOT_PUBLISHED`. Le préfixe `tools/`
+  n'est pas sauvegardé (il revient avec chaque version).
+* Les tables `api_keys` et `api_key_refusals` ne sont pas sauvegardées ; `asset_comments`,
+  `asset_comment_images` et les fichiers R2 `assetcomments/` le sont.
+
 ## Fichiers et routes
 
 | Fichier | Rôle |
@@ -251,10 +299,16 @@ environnement). Rien d'autre à envoyer : les fichiers remplacés arrivent par l
 | `server/src/index.ts` | `serveSite` : `/site/*` depuis `src/siteFiles.generated.ts`, en-têtes de sécurité |
 | `server/src/assetOverrides.ts` | Textures remplacées : import, révisions, décisions, routes du jeu, compteur |
 | `server/src/pngCheck.ts` | Vérifications d'un PNG importé (structure, format, pixels) |
+| `server/src/apiKeys.ts` | (2.151) Clés API : création, révocation, vérification à chaque requête, refus au Journal |
+| `server/src/assetComments.ts` | (2.151) Avis sous un asset et leurs captures |
+| `server/src/assetTemplate.ts`, `pngCodec.ts`, `zip.ts` | (2.151) Fiche pour une IA d'images : gabarit, palette, fiche FR/EN, zip |
+| `server/site/keys.js`, `avis.js` | (2.151) Page « Clés API et outil » ; cartes « Avis » et « Pour une IA d'images » |
+| `tools/cosmic_assets/` | (2.151) L'outil en ligne de commande `cosmic-assets` |
+| `server/migrations/0326_api_keys.sql` | `api_keys`, `api_key_refusals`, `asset_comments`, `asset_comment_images` |
 | `server/migrations/0321_site_assets.sql` | `asset_packs`, `site_login_links`, `site_sessions`, `site_favorites` |
 | `server/migrations/0323_asset_overrides.sql` | `asset_overrides`, `asset_override_trials`, `asset_override_state` |
 | `server/scripts/site-i18n.mjs` | Écrit l'anglais du site (`site/i18n.en.json`, `site/names.en.json`) depuis `data/i18n/en.json`, et `src/siteFiles.generated.ts` (les fichiers du site portés par le Worker) |
-| `server/test/site.test.ts`, `siteI18n.test.ts`, `assetOverrides.test.ts` (+ `png.ts`) | Tests |
+| `server/test/site.test.ts`, `siteI18n.test.ts`, `assetOverrides.test.ts` (+ `png.ts`), `apiKeys.test.ts`, `assetComments.test.ts`, `assetTemplate.test.ts` (+ `siteFixture.ts`) ; `tests/test_cosmic_assets.cpp` | Tests |
 
 Routes (détail dans [`server/openapi.yaml`](../../server/openapi.yaml), tag « Management site ») :
 `POST /api/v1/admin/site/link`, `POST /api/v1/site/session`, `POST /api/v1/site/logout`,
@@ -265,7 +319,12 @@ Routes (détail dans [`server/openapi.yaml`](../../server/openapi.yaml), tag « 
 `GET /api/v1/site/assets/revisions?path=`, `GET /api/v1/site/assets/revision/file?id=&download=1`,
 `GET /api/v1/site/assets/changes`, `POST /api/v1/site/assets/revision/try|end-trial|publish|reject`
 `{id}`, `POST /api/v1/site/assets/restore-original {path}`, et pour le jeu
-`GET /api/v1/assets/overrides`, `GET /api/v1/assets/overrides/file?sha=`.
+`GET /api/v1/assets/overrides`, `GET /api/v1/assets/overrides/file?sha=` ; étape 4 :
+`GET|POST /api/v1/site/keys`, `POST /api/v1/site/keys/revoke {id}`, `GET /api/v1/site/keys/me` (clé
+seulement), `GET /api/v1/site/assets/changes?since=`, `GET|POST /api/v1/site/assets/comments`,
+`POST /api/v1/site/assets/comment-images`, `GET /api/v1/site/assets/comment-images/file?id=`,
+`GET /api/v1/site/assets/template?path=`, `GET /api/v1/site/tools`,
+`GET /api/v1/site/tools/cosmic-assets.exe`.
 
 Service des pages : le Worker porte lui-même les fichiers du site. Avant chaque `wrangler deploy`,
 `wrangler dev`, `npm run typecheck` et `vitest` (étape `build` de `wrangler.jsonc`, `vitest.config.ts`,
@@ -299,3 +358,5 @@ curl -s -X POST http://127.0.0.1:8787/api/v1/admin/site/link \
 Sans paquet publié, la section Assets le dit ; pour essayer avec un paquet, envoyer les deux
 fichiers avec `wrangler r2 object put … --local --env dev` et la ligne `asset_packs` avec
 `wrangler d1 execute DB --local --env dev`.
+
+[← Retour : Cosmic Online](README.md) · [Accueil (README)](../../README.md)

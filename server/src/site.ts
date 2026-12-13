@@ -11,6 +11,12 @@
 // sessions (404, like the admin routes). Every request that changes something carries `X-Cosmic-Site: 1`
 // and the Worker's own Origin (no cross-site request can). Nothing here stores an IP or a location; the
 // Journal keeps its usual salted hash (auth.audit).
+//
+// Step 2 (2.149, assetOverrides.ts): textures replaced online. Step 4 (2.151, docs/online/API_KEYS.md): every asset
+// route also takes an API key (`Authorization: Bearer cpk_…`, apiKeys.ts) holding the right it needs (requireAccess:
+// read, comment, propose or publish; the CSRF headers belong to the cookie only), with one implementation per
+// action; the keys themselves are managed with the cookie only. Comments under an asset (assetComments.ts), the
+// sheet for an image AI (assetTemplate.ts) and the download of the command-line tool cosmic-assets.exe.
 
 import { logEntries, playerTotals, requireAdminRole, type Role } from "./adminRoles";
 import * as apiKeys from "./apiKeys";
