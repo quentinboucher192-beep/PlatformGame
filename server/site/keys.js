@@ -1,6 +1,6 @@
-// « Clés API et outil » (2.151, docs/online/API_KEYS.md): the account's API keys — created with a name, rights and
+// « Clés API et outil » (2.150, docs/online/API_KEYS.md): the account's API keys — created with a name, rights and
 // an expiry, the key shown once (only its fingerprint stays on the server), listed, revoked after a confirmation —
-// how to link one to an assistant without pasting it in a chat, and the command-line tool cosmic-assets.exe
+// and the command-line tool cosmic-assets.exe
 // (downloaded from the server when the latest game version brought it, its commands).
 
 import { ApiError, api, errorText, toolUrl } from "./api.js";
@@ -15,8 +15,6 @@ const RIGHTS = {
     publish: [N_("Publier pour tous les joueurs"), N_("Publier")],
 };
 const EXPIRIES = { 30: N_("30 jours"), 90: N_("90 jours"), 365: N_("1 an") };
-/** The key of « Lier une clé à Claude »: read and comment, nothing more. */
-const ASSISTANT_KEY = { name: N_("Claude — avis automatique"), rights: ["read", "comment"], days: 90 };
 
 let K = null;
 
@@ -93,14 +91,6 @@ function renderCreate() {
         h("div", { class: "actions" }, submit),
         status,
     );
-    K.prefill = (preset) => {
-        name.value = t(preset.name);
-        for (const b of form.querySelectorAll('input[type="checkbox"]')) b.checked = !b.disabled && preset.rights.includes(b.value);
-        expiry.value = String(preset.days);
-        say(status, t("Formulaire prêt : vérifie-le, puis « Créer la clé »."));
-        K.createCard.scrollIntoView({ block: "start" });
-        name.focus();
-    };
     form.addEventListener("submit", async (ev) => {
         ev.preventDefault();
         const rights = [...form.querySelectorAll('input[type="checkbox"]:checked')].map((b) => b.value);
@@ -252,23 +242,7 @@ function renderList() {
     );
 }
 
-// ------------------------------------------------------------------ an assistant, the tool
-
-function renderAssistant() {
-    const prepare = h("button", { type: "button", class: "button" }, t("Préparer cette clé"));
-    prepare.addEventListener("click", () => K.prefill(ASSISTANT_KEY));
-    fill(
-        K.assistantCard,
-        h("h2", {}, t("Lier une clé à Claude")),
-        h(
-            "ol",
-            { class: "steps" },
-            h("li", {}, t("Crée une clé « Lire + Commenter »."), " ", prepare),
-            h("li", {}, t("Dans ta session Claude, je t'ouvre le formulaire sécurisé : tu y colles la clé, jamais dans le chat. Elle est ajoutée à mes requêtes vers ton serveur, je ne la vois pas.")),
-            h("li", {}, t("Une tâche planifiée relève les nouvelles propositions toutes les heures et publie mon avis sous l'asset, avec des captures en jeu.")),
-        ),
-    );
-}
+// ------------------------------------------------------------------ the tool
 
 /** The tool's commands, each with what it does. */
 const COMMANDS = [
@@ -330,7 +304,6 @@ export async function renderKeys(main, ctx) {
     K.createCard = h("section", { class: "card", "aria-labelledby": "create-title" });
     K.createdBox = h("section", { class: "card key-created", "aria-labelledby": "created-title", hidden: true });
     K.listCard = h("section", { class: "card", "aria-labelledby": "list-title" });
-    K.assistantCard = h("section", { class: "card" });
     K.toolCard = h("section", { class: "card" });
     fill(
         main,
@@ -343,13 +316,12 @@ export async function renderKeys(main, ctx) {
                 "div",
                 { class: "keys-body" },
                 h("div", { class: "keys-main" }, K.createCard, K.createdBox, K.listCard),
-                h("div", { class: "keys-side" }, K.assistantCard, K.toolCard),
+                h("div", { class: "keys-side" }, K.toolCard),
             ),
         ),
     );
     renderCreate();
     renderCreated();
     renderList();
-    renderAssistant();
     await renderTool();
 }

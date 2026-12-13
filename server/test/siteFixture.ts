@@ -1,4 +1,4 @@
-// Shared by the tests of the site de gestion's step 4 (2.151: API keys, comments, the sheet for an image AI, the
+// Shared by the tests of the site de gestion's step 4 (2.150: API keys, comments, the sheet for an image AI, the
 // command-line tool's download): an administrator and their site session, an API key, and a small asset pack
 // (real PNG originals, one sheet cut by an animation JSON, a plain image, a locked one, a sound).
 
@@ -129,7 +129,7 @@ const FOLDERS = [
 ];
 
 /** Publishes the fixture pack (the animation JSON of the sheet can be replaced); its SHA-256. */
-export async function publishPack(anim: unknown = NOVA_ANIM_JSON, gameVersion = "2.151.0"): Promise<string> {
+export async function publishPack(anim: unknown = NOVA_ANIM_JSON, gameVersion = "2.150.0"): Promise<string> {
     const entries = await files(anim);
     let at = 0;
     const assets: any[] = [];

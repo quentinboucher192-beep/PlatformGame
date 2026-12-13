@@ -19,8 +19,8 @@ Le jeu reste entièrement jouable sans compte et sans Internet.
 | [RULES.md](RULES.md) | Catégories, validation des records, statuts, niveaux de confiance, limites de l'anti-triche |
 | [REPLAY_FORMAT.md](REPLAY_FORMAT.md) | Format binaire des replays (CPRP / CPRZ) et déterminisme du moteur |
 | [PRIVACY.md](PRIVACY.md) | Données personnelles, localisation, RGPD |
-| [SITE.md](SITE.md) | Site de gestion (compte admin, ouvert depuis le jeu) : assets du jeu, Journal, état du serveur ; textures remplacées en ligne (2.149) ; clés API, avis, outil `cosmic-assets` (2.151) ; connexion, sécurité, paquet d'assets à publier |
-| [API_KEYS.md](API_KEYS.md) | Clés API du site de gestion (2.151) : droits, refus, Journal ; avis sous un asset ; fiche pour une IA d'images ; l'outil `cosmic-assets` ; contrat HTTP d'une tâche planifiée |
+| [SITE.md](SITE.md) | Site de gestion (compte admin, ouvert depuis le jeu) : assets du jeu, Journal, état du serveur ; textures remplacées en ligne (2.149) ; clés API, avis, outil `cosmic-assets` (2.150) ; connexion, sécurité, paquet d'assets à publier |
+| [API_KEYS.md](API_KEYS.md) | Clés API du site de gestion (2.150) : droits, refus, Journal ; avis sous un asset ; fiche pour une IA d'images ; l'outil `cosmic-assets` ; contrat HTTP d'une tâche planifiée |
 | [BACKUP.md](BACKUP.md) | Sauvegarde complète et restauration (compte admin) : copies, fichier chiffré `.cpbk`, import, restauration manuelle |
 | [CAMPAIGN_REVISIONS.md](CAMPAIGN_REVISIONS.md) | Révisions de la campagne publiées par un admin (2.45) : éditeur, étapes de la campagne, choix « Réinitialiser » / « Garder les records » et report des classements, routes, téléchargement par le jeu |
 | [ENEMY_REVISIONS.md](ENEMY_REVISIONS.md) | Entités natives (ennemis, boss) modifiées et publiées par un admin (2.46) |

@@ -20262,12 +20262,6 @@
    ]
   },
   {
-   "fr": "Claude — avis automatique",
-   "where": [
-    "server/site/keys.js"
-   ]
-  },
-  {
    "fr": "Clavicule",
    "where": [
     "data/raids/asterion/torse/branch.json"
@@ -25975,12 +25969,6 @@
    ]
   },
   {
-   "fr": "Crée une clé « Lire + Commenter ».",
-   "where": [
-    "server/site/keys.js"
-   ]
-  },
-  {
    "fr": "Créer",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
@@ -27350,12 +27338,6 @@
    "fr": "Dans stats.json, à côté de vos autres sauvegardes. Écrit à la fin de chaque tentative (une chute, la fin ou l'abandon d'une partie) et à la fermeture du jeu, sur un fil secondaire (jamais pendant que vous jouez), par écriture atomique (fichier temporaire puis remplacement), comme les records.",
    "where": [
     "ui/screens/StatisticsScene.cpp"
-   ]
-  },
-  {
-   "fr": "Dans ta session Claude, je t'ouvre le formulaire sécurisé : tu y colles la clé, jamais dans le chat. Elle est ajoutée à mes requêtes vers ton serveur, je ne la vois pas.",
-   "where": [
-    "server/site/keys.js"
    ]
   },
   {
@@ -40421,12 +40403,6 @@
    "fr": "Forme de l'emblème",
    "where": [
     "ui/screens/ClanScene.cpp"
-   ]
-  },
-  {
-   "fr": "Formulaire prêt : vérifie-le, puis « Créer la clé ».",
-   "where": [
-    "server/site/keys.js"
    ]
   },
   {
@@ -62325,12 +62301,6 @@
    ]
   },
   {
-   "fr": "Lier une clé à Claude",
-   "where": [
-    "server/site/keys.js"
-   ]
-  },
-  {
    "fr": "Lier {0}",
    "where": [
     "editors/level_editor/LevelEditorViewport.cpp"
@@ -81405,12 +81375,6 @@
    "fr": "Préparation…",
    "where": [
     "ui/screens/AssetUpdateScene.cpp"
-   ]
-  },
-  {
-   "fr": "Préparer cette clé",
-   "where": [
-    "server/site/keys.js"
    ]
   },
   {
@@ -108264,12 +108228,6 @@
    "fr": "Une traînée porte déjà ce nom : choisissez-en un autre.",
    "where": [
     "server/src/creations.ts"
-   ]
-  },
-  {
-   "fr": "Une tâche planifiée relève les nouvelles propositions toutes les heures et publie mon avis sous l'asset, avec des captures en jeu.",
-   "where": [
-    "server/site/keys.js"
    ]
   },
   {

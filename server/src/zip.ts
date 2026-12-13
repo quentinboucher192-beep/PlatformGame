@@ -2,7 +2,7 @@
 // directory only (no streaming, no ZIP64, no encryption), stored or deflated entries, hard
 // limits on sizes, entry counts and compression ratio, and path checks (no absolute path,
 // no "..", no backslash, no drive letter, no control character).
-// 2.151: and a small writer (writeStoredZip): the sheet of a texture for an image AI (assetTemplate.ts), a few
+// 2.150: and a small writer (writeStoredZip): the sheet of a texture for an image AI (assetTemplate.ts), a few
 // files held in memory, stored (its PNGs are compressed already).
 
 import { crc32 } from "./pngCheck";
@@ -102,7 +102,7 @@ export async function readEntry(data: Uint8Array, e: ZipEntry): Promise<Uint8Arr
     return out;
 }
 
-// ------------------------------------------------------------------ writing (2.151)
+// ------------------------------------------------------------------ writing (2.150)
 
 /** MS-DOS time and date of an instant (UTC), as ZIP headers keep them. */
 function dosStamp(d: Date): { time: number; date: number } {

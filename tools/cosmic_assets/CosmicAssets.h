@@ -1,6 +1,6 @@
 #pragma once
 
-// cosmic-assets (2.151, docs/online/API_KEYS.md): the command-line tool of the site de gestion's assets, for an
+// cosmic-assets (2.150, docs/online/API_KEYS.md): the command-line tool of the site de gestion's assets, for an
 // administrator and the agents that run commands. It talks to the Cosmic Online server with an API key
 // (`Authorization: Bearer cpk_…`), never with a password or a game session: login (the key, asked without echo,
 // checked by the server, kept on this computer), logout, list, get, template, propose, comment, status.

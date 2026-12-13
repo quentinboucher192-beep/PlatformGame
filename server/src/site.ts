@@ -12,7 +12,7 @@
 // and the Worker's own Origin (no cross-site request can). Nothing here stores an IP or a location; the
 // Journal keeps its usual salted hash (auth.audit).
 //
-// Step 2 (2.149, assetOverrides.ts): textures replaced online. Step 4 (2.151, docs/online/API_KEYS.md): every asset
+// Step 2 (2.149, assetOverrides.ts): textures replaced online. Step 4 (2.150, docs/online/API_KEYS.md): every asset
 // route also takes an API key (`Authorization: Bearer cpk_…`, apiKeys.ts) holding the right it needs (requireAccess:
 // read, comment, propose or publish; the CSRF headers belong to the cookie only), with one implementation per
 // action; the keys themselves are managed with the cookie only. Comments under an asset (assetComments.ts), the
@@ -47,7 +47,7 @@ export interface SiteAuth {
     /** The cookie's SHA-256; for an API key, "key:<its id>" (the per-session memory limits). */
     sessionHash: string;
     expiresAt: string;
-    /** 2.151: set when the request came with an API key (apiKeys.ts) instead of the cookie. */
+    /** 2.150: set when the request came with an API key (apiKeys.ts) instead of the cookie. */
     key?: KeyAuth;
 }
 
@@ -105,7 +105,7 @@ export async function requireSite(ctx: Ctx): Promise<SiteAuth> {
 }
 
 /**
- * 2.151: the site's session (cookie + CSRF, requireSite) OR an API key (`Authorization: Bearer cpk_…`, apiKeys.ts)
+ * 2.150: the site's session (cookie + CSRF, requireSite) OR an API key (`Authorization: Bearer cpk_…`, apiKeys.ts)
  * holding `right`. A request that names a key is the key's alone (its cookie, if any, is not read; CSRF concerns
  * cookies only). Both are re-checked on each request: the account still an active administrator, its role allowing
  * the action. Every asset route of the site goes through here, so that each action has one implementation.
@@ -340,7 +340,7 @@ export async function restoreOriginal(ctx: Ctx): Promise<Response> {
     return overrides.restoreOriginal(ctx, await requireAccess(ctx, "publish"));
 }
 
-// ------------------------------------------------------------------ 2.151: API keys (apiKeys.ts), comments, template, tool
+// ------------------------------------------------------------------ 2.150: API keys (apiKeys.ts), comments, template, tool
 
 /** GET /site/keys — the account's keys (the site's session only: a key never manages keys). */
 export async function listKeys(ctx: Ctx): Promise<Response> {
@@ -542,7 +542,7 @@ export async function status(ctx: Ctx): Promise<Response> {
     });
 }
 
-/** Expired links and sessions, and (2.151) the API keys revoked or expired a month ago (the daily maintenance). */
+/** Expired links and sessions, and (2.150) the API keys revoked or expired a month ago (the daily maintenance). */
 export function pruneStatements(db: D1Database, now: string): D1PreparedStatement[] {
     return [
         db.prepare("DELETE FROM site_login_links WHERE expires_at < ?1").bind(now),

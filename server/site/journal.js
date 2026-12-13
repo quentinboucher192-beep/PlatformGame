@@ -116,7 +116,7 @@ function keyText(k) {
 
 /** The name the entry is about (a level, an entity, a creation, a clan, an event, a title…), shown as written. */
 function subjectOf(e) {
-    // 2.151: a comment under a texture (its path and an excerpt), a key (created, revoked, refused).
+    // 2.150: a comment under a texture (its path and an excerpt), a key (created, revoked, refused).
     if (e.asset_comment && e.asset?.path)
         return [e.asset.path, e.asset.revision > 0 ? t("révision {0}", e.asset.revision) : null, `« ${e.asset_comment.excerpt} »`].filter(Boolean).join(" · ");
     if (e.key && e.action.startsWith("admin_key_")) return [keyText(e.key), e.key.rights?.length ? e.key.rights.map((r) => t(RIGHT_NAMES[r] ?? r)).join(" · ") : null].filter(Boolean).join(" · ");

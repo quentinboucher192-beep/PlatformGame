@@ -61,7 +61,7 @@ const STAGE_STATEMENTS_PER_BATCH = 4;
 
 /**
  * R2 prefixes that are never part of a backup: game installers, the backups themselves, uploaded imports, the asset
- * packs (republished with the game), the command-line tool cosmic-assets.exe (2.151, uploaded with each version).
+ * packs (republished with the game), the command-line tool cosmic-assets.exe (2.150, uploaded with each version).
  */
 const EXCLUDED_R2_PREFIXES = ["releases/", "backups/", "imports/", "assetpacks/", "tools/"];
 const STAGE_PREFIX = "backup_stage__";
@@ -81,7 +81,7 @@ const EXCLUDED_TABLES: Record<string, string> = {
     site_login_links: "Liens de connexion au site de gestion (5 minutes, usage unique).",
     // 2.149 (assetOverrides.ts): the counter only grows, so that a game never takes a restored state for one it saw.
     asset_override_state: "Compteur des textures remplacées : il ne fait que croître (relevé par chaque import).",
-    // 2.151 (apiKeys.ts): a restored copy must never bring back a key revoked since; each one creates its keys again.
+    // 2.150 (apiKeys.ts): a restored copy must never bring back a key revoked since; each one creates its keys again.
     api_keys: "Clés API des administrateurs : jamais sauvegardées (une clé révoquée ne doit pas revenir). Après une restauration, chacun recrée ses clés.",
     api_key_refusals: "Dernier refus noté au Journal par clé API (limite d'une entrée par heure).",
 };

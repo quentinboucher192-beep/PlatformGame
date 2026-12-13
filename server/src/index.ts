@@ -607,7 +607,7 @@ route("POST", `${V}/site/assets/revision/end-trial`, (ctx) => site.endTrial(ctx)
 route("POST", `${V}/site/assets/revision/publish`, (ctx) => site.publishRevision(ctx));
 route("POST", `${V}/site/assets/revision/reject`, (ctx) => site.rejectRevision(ctx));
 route("POST", `${V}/site/assets/restore-original`, (ctx) => site.restoreOriginal(ctx));
-// 2.151 (apiKeys.ts, assetComments.ts, assetTemplate.ts, docs/online/API_KEYS.md): the administrators' API keys (the
+// 2.150 (apiKeys.ts, assetComments.ts, assetTemplate.ts, docs/online/API_KEYS.md): the administrators' API keys (the
 // routes of the assets above also take `Authorization: Bearer cpk_…` with the right each needs), the comments under
 // an asset and their screenshots, the sheet for an image AI, and the command-line tool cosmic-assets.exe.
 route("GET", `${V}/site/keys`, (ctx) => site.listKeys(ctx));
@@ -807,7 +807,7 @@ async function maintenance(env: Bindings, exec: ExecutionContext): Promise<void>
     } catch (e) {
         log("error", "site_maintenance_failed", { error: e instanceof Error ? e.message : String(e) });
     }
-    // 2.151 (assetComments.ts): the screenshots uploaded but never attached to a comment, a day later.
+    // 2.150 (assetComments.ts): the screenshots uploaded but never attached to a comment, a day later.
     let commentImages: number | null = null;
     try {
         commentImages = await comments.pruneOrphanImages(env, now);

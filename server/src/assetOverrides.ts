@@ -373,7 +373,7 @@ async function servePng(ctx: Ctx, r: { sha256: string; r2_key: string; bytes: nu
  * proposal waiting, most recent first.
  */
 export async function changes(ctx: Ctx, auth: SiteAuth): Promise<Response> {
-    // 2.151: `since` (an ISO instant): only the proposals imported at or after it, and only the paths that have one
+    // 2.150: `since` (an ISO instant): only the proposals imported at or after it, and only the paths that have one
     // (a scheduled task reads what is new since its last run).
     const sinceRaw = ctx.url.searchParams.get("since");
     let since: string | null = null;

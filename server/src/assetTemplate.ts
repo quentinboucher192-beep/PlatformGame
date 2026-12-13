@@ -1,4 +1,4 @@
-// « Pour une IA d'images » (2.151, docs/online/SITE.md): GET /site/assets/template?path=… — the sheet of a PNG of
+// « Pour une IA d'images » (2.150, docs/online/SITE.md): GET /site/assets/template?path=… — the sheet of a PNG of
 // the asset pack, a ZIP to give an image AI (or a person) with a prompt, so that what comes back fits the game:
 //   original.png   the version the players see: the published revision when there is one (made on the current
 //                  original), otherwise the pack's original;

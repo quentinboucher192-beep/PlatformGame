@@ -24,7 +24,7 @@ if(TARGET cosmic_tas)
     install(TARGETS cosmic_tas RUNTIME DESTINATION .)
 endif()
 
-# The command-line tool of the management site's assets (2.151, docs/online/API_KEYS.md): next to the game, which
+# The command-line tool of the management site's assets (2.150, docs/online/API_KEYS.md): next to the game, which
 # never launches it. It holds no key: an administrator gives it one (cosmic-assets login), kept for their account only.
 if(TARGET cosmic-assets)
     install(TARGETS cosmic-assets RUNTIME DESTINATION .)

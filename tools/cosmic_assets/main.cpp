@@ -1,4 +1,4 @@
-// cosmic-assets (2.151): the command-line tool of the management site's assets (docs/online/API_KEYS.md).
+// cosmic-assets (2.150): the command-line tool of the management site's assets (docs/online/API_KEYS.md).
 // Every call goes to the site's asset routes with the API key (Authorization: Bearer cpk_…): the server decides what
 // the key may do (its rights, never more than its owner's admin role); the tool only asks and shows the answer.
 

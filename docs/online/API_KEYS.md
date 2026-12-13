@@ -1,11 +1,11 @@
 [← Retour : Cosmic Online](README.md) · [Accueil (README)](../../README.md)
 
-# Clés API, avis et outil `cosmic-assets` (étape 4, 2.151)
+# Clés API, avis et outil `cosmic-assets` (étape 4, 2.150)
 
 Le site de gestion ([SITE.md](SITE.md)) s'utilise dans un navigateur, avec la session ouverte depuis le
-jeu. Depuis la 2.151, un administrateur peut aussi confier **une partie** de ce qu'il fait sur les assets à
-un script, à l'outil en ligne de commande `cosmic-assets` ou à une tâche planifiée (par exemple Claude qui
-relève les nouvelles propositions et donne son avis sous l'asset), avec une **clé API**. Une clé ne fait
+jeu. Depuis la 2.150, un administrateur peut aussi confier **une partie** de ce qu'il fait sur les assets à
+un script, à l'outil en ligne de commande `cosmic-assets` ou à une tâche planifiée (qui relève par exemple les
+nouvelles propositions et donne son avis sous l'asset), avec une **clé API**. Une clé ne fait
 jamais plus que le rôle administrateur de son propriétaire, et chaque usage refusé va au Journal.
 
 ## Créer une clé
@@ -185,7 +185,7 @@ demande une clé `publish` (et une décision humaine).
 ## Livraison
 
 * Migration **`0326_api_keys.sql`** (`api_keys`, `api_key_refusals`, `asset_comments`,
-  `asset_comment_images`), à appliquer **avant** le déploiement du Worker de la 2.151
+  `asset_comment_images`), à appliquer **avant** le déploiement du Worker de la 2.150
   (`wrangler d1 migrations apply DB --remote`, par environnement).
 * L'outil de chaque version : la CI le copie à part dans l'artefact Windows `CosmicPlatformer-Setup`
   (`cosmic-assets.exe` à côté de l'installateur) ; le script de publication l'envoie dans R2 sous

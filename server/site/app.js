@@ -1,6 +1,6 @@
 // Site de gestion of COSMIC PLATFORMER (docs/online/SITE.md): the login with the link made in the game, the
 // header (environment, account, language, Déconnexion), the sections (Assets, Journal, État du serveur, and since
-// 2.151 Clés API et outil) by the address's hash (#/assets, #/journal, #/status, #/keys).
+// 2.150 Clés API et outil) by the address's hash (#/assets, #/journal, #/status, #/keys).
 
 import { ApiError, api, errorText } from "./api.js";
 import { h, fill } from "./dom.js";

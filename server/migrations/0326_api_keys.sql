@@ -1,4 +1,4 @@
--- Site de gestion, étape 4 (2.151, docs/online/API_KEYS.md, docs/online/SITE.md): the API keys of the
+-- Site de gestion, étape 4 (2.150, docs/online/API_KEYS.md, docs/online/SITE.md): the API keys of the
 -- administrators (« Clés API et outil »), the comments under an asset (« Avis ») and their screenshots.
 --
 -- A key is `cpk_` + 32 random bytes (base64url), shown once at its creation; only its SHA-256 (hex) is stored,

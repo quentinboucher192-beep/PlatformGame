@@ -4229,7 +4229,7 @@ paths:
       tags: [Management site]
       operationId: siteAssetChanges
       summary: « Modifiés et propositions »
-      description: '`{generation, changes: [{path, in_pack, locked, published: {id, revision, sha256, published_at, by, base_matches} | null, proposals: [{id, revision, created_at, by}], trials: [{id, revision, player, since, mine}], updated_at}]}`: every path with a published revision, a proposal waiting or a trial of an active administrator, most recent first. 2.151: with `since` (an ISO 8601 instant), `{generation, since, changes}` holds only the proposals imported at or after it, and only the paths that have one (a scheduled task reads what is new since its last run).'
+      description: '`{generation, changes: [{path, in_pack, locked, published: {id, revision, sha256, published_at, by, base_matches} | null, proposals: [{id, revision, created_at, by}], trials: [{id, revision, player, since, mine}], updated_at}]}`: every path with a published revision, a proposal waiting or a trial of an active administrator, most recent first. 2.150: with `since` (an ISO 8601 instant), `{generation, since, changes}` holds only the proposals imported at or after it, and only the paths that have one (a scheduled task reads what is new since its last run).'
       security: [{siteCookie: []}, {siteApiKey: []}]
       parameters:
       - {name: since, in: query, schema: {type: string, format: date-time, maxLength: 40}}
@@ -4339,7 +4339,7 @@ paths:
     get:
       tags: [Management site]
       operationId: siteKeysList
-      summary: My API keys (2.151)
+      summary: My API keys (2.150)
       description: '`{keys: [{id, name, last4, masked, rights, created_at, expires_at, last_used_at, state}], rights, rights_allowed, expiries, max, name_max}`. The site''s session only: a key never manages keys. docs/online/API_KEYS.md.'
       security: [{siteCookie: []}]
       responses:
@@ -4348,7 +4348,7 @@ paths:
     post:
       tags: [Management site]
       operationId: siteKeysCreate
-      summary: Create an API key, shown once (2.151)
+      summary: Create an API key, shown once (2.150)
       description: 'The key (`cpk_` + 43 base64url characters) is in this answer only; the server keeps its SHA-256 and last 4 characters. A right the owner''s role does not allow: 403 API_KEY_RIGHT_NOT_ALLOWED. 20 valid keys per account at most (409 API_KEYS_FULL), 20 creations per hour. Journal: admin_key_created.'
       security: [{siteCookie: []}]
       parameters:
@@ -4376,7 +4376,7 @@ paths:
     post:
       tags: [Management site]
       operationId: siteKeysRevoke
-      summary: Revoke one of my API keys (2.151)
+      summary: Revoke one of my API keys (2.150)
       description: 'It stops working at once. Journal: admin_key_revoked.'
       security: [{siteCookie: []}]
       parameters:
@@ -4401,7 +4401,7 @@ paths:
     get:
       tags: [Management site]
       operationId: siteKeyMe
-      summary: What the calling API key is (2.151)
+      summary: What the calling API key is (2.150)
       description: 'With an API key only (401 API_KEY_REQUIRED otherwise): `{key: {id, name, last4, masked, rights, expires_at}, player: {id, username}, server: {api_version, environment, worker_version}}`, never the key. `cosmic-assets login` checks a key with it.'
       security: [{siteApiKey: []}]
       responses:
@@ -4413,7 +4413,7 @@ paths:
     get:
       tags: [Management site]
       operationId: siteAssetComments
-      summary: The comments (« Avis ») of an asset (2.151)
+      summary: The comments (« Avis ») of an asset (2.150)
       description: '`{path, comments: [{id, path, parent_id, revision: {id, revision} | null, text, created_at, author: {id, username}, automatic, key: {name} | null, images: [{id, width, height, bytes, sha256}], replies: [...]}], total, max_text, max_images, max_image_bytes, max_image_width, max_image_height}`, newest first (200 at most). Right `read` for a key.'
       security: [{siteCookie: []}, {siteApiKey: []}]
       parameters:
@@ -4427,7 +4427,7 @@ paths:
     post:
       tags: [Management site]
       operationId: siteAssetCommentPost
-      summary: Comment on an asset (2.151)
+      summary: Comment on an asset (2.150)
       description: 'Plain text, 1 to 4000 characters; `parent` makes it a reply (one level: 409 COMMENT_REPLY_DEPTH); `revision_id` a revision of this path; `images` the ids of screenshots sent before by the same account (409 COMMENT_IMAGE_UNKNOWN otherwise). A comment never changes a revision''s status. Through a key: `automatic` and `key.name`. Right `comment` for a key. 120 per hour per account. Journal: admin_asset_commented.'
       security: [{siteCookie: []}, {siteApiKey: []}]
       parameters:
@@ -4458,7 +4458,7 @@ paths:
     post:
       tags: [Management site]
       operationId: siteAssetCommentImage
-      summary: Send a screenshot for a comment to come (2.151)
+      summary: Send a screenshot for a comment to come (2.150)
       description: 'The body is the PNG (`image/png`), 2 MB and 3840 x 2160 pixels at most, checked as an import (structure, a format the game reads, pixels inflated completely): 422 COMMENT_IMAGE_REFUSED with `details.checks`. Kept privately in R2 `assetcomments/<sha256>.png`; one never attached to a comment is removed after a day. Right `comment` for a key. 120 per hour per account.'
       security: [{siteCookie: []}, {siteApiKey: []}]
       parameters:
@@ -4478,7 +4478,7 @@ paths:
     get:
       tags: [Management site]
       operationId: siteAssetCommentImageFile
-      summary: A screenshot of a comment (2.151)
+      summary: A screenshot of a comment (2.150)
       description: 'Private (`private, max-age=31536000, immutable`, ETag = its SHA-256). Right `read` for a key.'
       security: [{siteCookie: []}, {siteApiKey: []}]
       parameters:
@@ -4492,7 +4492,7 @@ paths:
     get:
       tags: [Management site]
       operationId: siteAssetTemplate
-      summary: The sheet of a texture for an image AI (.zip, 2.151)
+      summary: The sheet of a texture for an image AI (.zip, 2.150)
       description: 'A STORED zip: `fiche.md`, `fiche.en.md`, `original.png` (the published revision when it was made over the current original, else the pack''s), `gabarit.png` (the grid of the frames, the anchor point and the ground line of each; the outline of a plain image), `palette.png` and `palette.txt` (the original''s colours). A locked file has its sheet too (it says it cannot be replaced). Right `read` for a key. 60 per hour per account.'
       security: [{siteCookie: []}, {siteApiKey: []}]
       parameters:
@@ -4509,7 +4509,7 @@ paths:
     get:
       tags: [Management site]
       operationId: siteTools
-      summary: Whether cosmic-assets.exe can be downloaded (2.151)
+      summary: Whether cosmic-assets.exe can be downloaded (2.150)
       description: '`{cosmic_assets: {version, available, bytes, file_name}}`: the latest Windows release and whether R2 holds `tools/cosmic-assets/<version>/cosmic-assets.exe`.'
       security: [{siteCookie: []}]
       responses:
@@ -4519,7 +4519,7 @@ paths:
     get:
       tags: [Management site]
       operationId: siteToolDownload
-      summary: The command-line tool of the latest game version (2.151)
+      summary: The command-line tool of the latest game version (2.150)
       description: 'From R2 `tools/cosmic-assets/<version>/cosmic-assets.exe` (uploaded by the release script); 404 TOOL_NOT_PUBLISHED (`details.version`) while it is not there. Header `x-cosmic-version`.'
       security: [{siteCookie: []}]
       responses:
@@ -4573,7 +4573,7 @@ components:
       type: http
       scheme: bearer
       bearerFormat: cpk_
-      description: 'API key of the management site (2.151, docs/online/API_KEYS.md): `Authorization: Bearer cpk_…`, created on the site with rights (read, comment, propose, publish) and an expiry; never more than its owner''s admin role, checked on each request. No CSRF header with a key.'
+      description: 'API key of the management site (2.150, docs/online/API_KEYS.md): `Authorization: Bearer cpk_…`, created on the site with rights (read, comment, propose, publish) and an expiry; never more than its owner''s admin role, checked on each request. No CSRF header with a key.'
     adminToken:
       type: http
       scheme: bearer

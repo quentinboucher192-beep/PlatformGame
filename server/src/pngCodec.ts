@@ -1,4 +1,4 @@
-// PNG in the Worker, for the sheet of a texture « Pour une IA d'images » (assetTemplate.ts, 2.151):
+// PNG in the Worker, for the sheet of a texture « Pour une IA d'images » (assetTemplate.ts, 2.150):
 //   - colorsOf(): the colours a PNG really shows, read row by row (the IDAT stream inflated by
 //     DecompressionStream, each row unfiltered against the previous one, every colour format and Adam7), never the
 //     whole image in memory: a 3840 × 2560 sheet costs two rows;

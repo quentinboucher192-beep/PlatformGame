@@ -1,4 +1,4 @@
-// API keys of the site de gestion (2.151, docs/online/API_KEYS.md): « Clés API et outil ». An administrator
+// API keys of the site de gestion (2.150, docs/online/API_KEYS.md): « Clés API et outil ». An administrator
 // creates a key on the site (cookie session + CSRF) with some rights and an expiry; a script, the command-line
 // tool `cosmic-assets` or a scheduled task then calls the site's asset routes over plain HTTPS with
 // `Authorization: Bearer cpk_…` instead of the cookie (site.ts requireAccess: one implementation per action).

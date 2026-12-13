@@ -1,4 +1,4 @@
-// The sheet of a texture, 2.151 (docs/online/SITE.md « Avis » and « Pour une IA d'images »):
+// The sheet of a texture, 2.150 (docs/online/SITE.md « Avis » and « Pour une IA d'images »):
 //  - « Avis »: what the administrators (or one of their API keys, shown « Automatique » with the key's name) think
 //    of the asset or of one of its revisions, newest first, with up to 4 screenshots each (thumbnails, enlarged on
 //    click) and one level of replies; a comment never publishes nor refuses anything;

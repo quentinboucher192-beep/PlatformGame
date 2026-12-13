@@ -5,7 +5,7 @@
 ; CosmicPlatformer.exe, cosmic_tas.exe, the SDL3 DLLs, assets\, data\, docs\ and licenses\.
 ; cosmic_tas.exe: the search of the machine's runs, launched by the game as a child process for an
 ; administrator (ADMINISTRATION › TAS, docs/TAS.md); no secret in it, harmless for the players.
-; cosmic-assets.exe (2.151): the command-line tool of the management site's assets (docs/online/API_KEYS.md),
+; cosmic-assets.exe (2.150): the command-line tool of the management site's assets (docs/online/API_KEYS.md),
 ; never launched by the game; it holds no key until an administrator gives it one (cosmic-assets login).
 ; The executable is linked against the static MSVC runtime: no redistributable needed.
 
@@ -100,7 +100,7 @@ Source: "{#StageDir}\*"; DestDir: "{app}"; Excludes: "cosmic_tas.exe,cosmic-asse
 ; ADMINISTRATION › TAS: cosmic_tas.exe next to the game, named on its own line so that an installer
 ; built without it fails to compile (Inno Setup refuses a missing source file).
 Source: "{#StageDir}\cosmic_tas.exe"; DestDir: "{app}"; Flags: ignoreversion
-; 2.151: cosmic-assets.exe next to the game, on its own line for the same reason.
+; 2.150: cosmic-assets.exe next to the game, on its own line for the same reason.
 Source: "{#StageDir}\cosmic-assets.exe"; DestDir: "{app}"; Flags: ignoreversion
 
 [INI]
@@ -151,7 +151,7 @@ end;
 
 // 2.142: « DeleteFile failed; code 5 » on CosmicPlatformer.exe: the game was still running when the
 // files were copied (it closes itself after launching its installer, but may take a while, or hang).
-// Before copying: wait for it (and cosmic_tas.exe, its TAS child process; 2.151: cosmic-assets.exe, the
+// Before copying: wait for it (and cosmic_tas.exe, its TAS child process; 2.150: cosmic-assets.exe, the
 // command-line tool, which an agent may be running) to end; if it does not, offer to close it (taskkill),
 // and stop with a clear message rather than failing on a file.
 const

@@ -73,7 +73,7 @@ export const ADMIN_ACTIONS = {
     site: ["admin_site_link", "site_login"],
     // 2.149, « Textures » (assetOverrides.ts): a texture of the asset pack replaced from the site de gestion: a PNG
     // imported, tried in one's own game (and that trial ended), published for everyone, rejected, the original put back.
-    // 2.151: a comment (« Avis ») posted under an asset, by an administrator or one of their API keys.
+    // 2.150: a comment (« Avis ») posted under an asset, by an administrator or one of their API keys.
     asset: [
         "admin_asset_uploaded",
         "admin_asset_trial",
@@ -83,7 +83,7 @@ export const ADMIN_ACTIONS = {
         "admin_asset_restored",
         "admin_asset_commented",
     ],
-    // 2.151, « Clés API » (apiKeys.ts): a key created or revoked on the site, a use of a key refused (a right it does
+    // 2.150, « Clés API » (apiKeys.ts): a key created or revoked on the site, a use of a key refused (a right it does
     // not have, expired or revoked, its owner no longer an administrator; once an hour per key and reason). Never the key.
     key: ["admin_key_created", "admin_key_revoked", "admin_key_refused"],
     // Backups (ADMINISTRATION › Sauvegardes, backups.ts): copies, downloads, imports. Never a passphrase.
@@ -629,7 +629,7 @@ function assetOfDetails(d: Record<string, unknown>) {
 }
 
 /**
- * 2.151, « Clés API » (apiKeys.ts): the key an action was about, or the key it came through: its name, its last 4
+ * 2.150, « Clés API » (apiKeys.ts): the key an action was about, or the key it came through: its name, its last 4
  * characters, its rights, its expiry, and for a refusal the right it lacked. Never the key itself (never stored).
  */
 function keyOfDetails(d: Record<string, unknown>) {
@@ -646,7 +646,7 @@ function keyOfDetails(d: Record<string, unknown>) {
     };
 }
 
-/** 2.151, « Avis » (assetComments.ts): the comment posted under an asset: its id, the one it answers, its screenshots, an excerpt. */
+/** 2.150, « Avis » (assetComments.ts): the comment posted under an asset: its id, the one it answers, its screenshots, an excerpt. */
 function assetCommentOfDetails(d: Record<string, unknown>) {
     const c = d.asset_comment;
     if (!isObject(c) || typeof c.id !== "number") return null;
@@ -769,9 +769,9 @@ export async function logEntries(ctx: Ctx) {
             moderation: moderationOfDetails(d),
             // 2.149, « Textures »: {path, revision, previous_revision, sha256, width, height, bytes}; revision 0 = the original.
             asset: assetOfDetails(d),
-            // 2.151: the API key ({id, name, last4, rights, expires_at, right}) an action was about or came through.
+            // 2.150: the API key ({id, name, last4, rights, expires_at, right}) an action was about or came through.
             key: keyOfDetails(d),
-            // 2.151, « Avis »: {id, parent, images, excerpt} of a comment posted under an asset.
+            // 2.150, « Avis »: {id, parent, images, excerpt} of a comment posted under an asset.
             asset_comment: assetCommentOfDetails(d),
             // A send of ADMINISTRATION › Cadeaux, or its unopened gifts withdrawn: {send_id, rewards [{kind, id, name}], wrap, recipients, gifts, skipped?, cancelled?, names?}.
             gift: isObject(d.gift) ? d.gift : null,

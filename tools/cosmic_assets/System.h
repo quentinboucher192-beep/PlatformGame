@@ -1,6 +1,6 @@
 #pragma once
 
-// cosmic-assets (2.151): what touches the system. The key kept on this computer (Windows: DPAPI, encrypted for the
+// cosmic-assets (2.150): what touches the system. The key kept on this computer (Windows: DPAPI, encrypted for the
 // Windows account; elsewhere: a file readable by its owner only, 0600, NOT encrypted), the secret read without echo,
 // the system's language, the program's folder, UTF-8 in and out of the Windows console.
 

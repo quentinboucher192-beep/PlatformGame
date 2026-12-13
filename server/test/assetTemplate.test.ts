@@ -1,4 +1,4 @@
-// Site de gestion, step 4 (2.151, assetTemplate.ts, pngCodec.ts, docs/online/SITE.md « Pour une IA d'images »): the
+// Site de gestion, step 4 (2.150, assetTemplate.ts, pngCodec.ts, docs/online/SITE.md « Pour une IA d'images »): the
 // sheet (.zip) of a texture — a valid ZIP of valid PNGs, the gabarit drawn from the animation JSON of the sheet (grid,
 // anchor, ground line; nothing invented when the JSON defines no pivot), the colours of the original, the fiche in
 // French and English, a locked file — and the download of the command-line tool cosmic-assets.exe.
@@ -100,7 +100,7 @@ describe("Pour une IA d'images › the sheet", () => {
             "seulement visuel",
             "cosmic-assets propose sprites/player/nova.png --file nova_v2.png",
             "Redessine cette planche de sprites",
-            "l'original du jeu 2.151.0",
+            "l'original du jeu 2.150.0",
         ])
             expect(fr, s).toContain(s);
         expect(fr).not.toContain("verrouillé");
@@ -246,20 +246,20 @@ describe("cosmic-assets.exe", () => {
         expect(none.body.error.code).toBe("TOOL_NOT_PUBLISHED");
         expect((await site("GET", "/tools", cookie)).body.data.cosmic_assets).toEqual({ version: null, available: false, bytes: null, file_name: "cosmic-assets.exe" });
         await release("2.150.0", 2150000);
-        await release("2.151.0", 2151000);
+        await release("2.150.1", 2150001);
         const missing = await site("GET", "/tools/cosmic-assets.exe", cookie);
         expect(missing.status).toBe(404);
-        expect(missing.body.error).toMatchObject({ code: "TOOL_NOT_PUBLISHED", details: { version: "2.151.0" } });
-        expect(missing.body.error.message).toContain("2.151.0");
+        expect(missing.body.error).toMatchObject({ code: "TOOL_NOT_PUBLISHED", details: { version: "2.150.1" } });
+        expect(missing.body.error.message).toContain("2.150.1");
         const exe = new Uint8Array([0x4d, 0x5a, 1, 2, 3]);
         await env.STORAGE.put("tools/cosmic-assets/2.150.0/cosmic-assets.exe", new Uint8Array([0x4d, 0x5a]));
-        await env.STORAGE.put("tools/cosmic-assets/2.151.0/cosmic-assets.exe", exe);
+        await env.STORAGE.put("tools/cosmic-assets/2.150.1/cosmic-assets.exe", exe);
         const info = await site("GET", "/tools", cookie);
-        expect(info.body.data.cosmic_assets).toEqual({ version: "2.151.0", available: true, bytes: 5, file_name: "cosmic-assets.exe" });
+        expect(info.body.data.cosmic_assets).toEqual({ version: "2.150.1", available: true, bytes: 5, file_name: "cosmic-assets.exe" });
         const ok = await site("GET", "/tools/cosmic-assets.exe", cookie);
         expect(ok.status).toBe(200);
         expect(ok.headers.get("content-disposition")).toContain("cosmic-assets.exe");
-        expect(ok.headers.get("x-cosmic-version")).toBe("2.151.0");
+        expect(ok.headers.get("x-cosmic-version")).toBe("2.150.1");
         expect(bytesOf(ok.body)).toEqual(exe);
         // The site's session only (a key does not download the tool), never without one.
         const { key } = await createKey(cookie, ["read"]);

@@ -1,4 +1,4 @@
-// cosmic-assets (2.151, tools/cosmic_assets, docs/online/API_KEYS.md): the command-line tool of the site's assets
+// cosmic-assets (2.150, tools/cosmic_assets, docs/online/API_KEYS.md): the command-line tool of the site's assets
 // without its HTTP calls. Its texts and their English in data/i18n/en.json; the command line (options anywhere,
 // --name=value, the options a command does not take, the errors); the server's address (https, http only towards
 // this computer, no path); the key's shape and its file (round trip, refused contents, 0600 and a 0700 folder on
@@ -60,7 +60,7 @@ fs::path freshDir(const char* name) {
 
 Json manifest() {
     return Json::parse(R"({
-        "pack": {"game_version": "2.151.0", "asset_count": 4},
+        "pack": {"game_version": "2.150.0", "asset_count": 4},
         "folders": [
             {"id": "characters", "name": "Personnages", "parent": "", "order": 1, "count": 3, "bytes": 5000},
             {"id": "characters/nova", "name": "Nova", "parent": "characters", "order": 0, "count": 2, "bytes": 4000},
@@ -337,7 +337,7 @@ TEST_CASE("cosmic-assets: les sorties") {
     const Json changes = Json::parse(R"({"changes":[{"path":"sprites/player/nova.png","published":{"revision":3},"proposals":[{"id":9},{"id":10}]},
         {"path":"sprites/kraken.png","published":null,"proposals":[{"id":4}]}]})");
     const std::string root = listingText(Lang::Fr, m, "", changes);
-    CHECK(contains(root, "Paquet d'assets du jeu 2.151.0 : 4 assets."));
+    CHECK(contains(root, "Paquet d'assets du jeu 2.150.0 : 4 assets."));
     CHECK(contains(root, "Racine du paquet d'assets"));
     CHECK(contains(root, "  Personnages/  (3 assets, 4,9 Ko)"));
     CHECK(contains(root, "  Éléments/  (1 asset, 1,9 Mo)"));

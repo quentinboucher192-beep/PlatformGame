@@ -1824,7 +1824,7 @@ private:
             if (action == "admin_asset_restored")
                 return {"Textures", ui.theme().warm,
                         line(std::format("a rendu l'original à {}", path), prev > 0 ? std::vector<std::string>{std::format("révision {} retirée", prev)} : std::vector<std::string>{})};
-            // 2.151 (assetComments.ts): a comment (« Avis ») under the texture, on the site or through an API key; it
+            // 2.150 (assetComments.ts): a comment (« Avis ») under the texture, on the site or through an API key; it
             // never publishes nor refuses anything.
             if (action == "admin_asset_commented") {
                 std::vector<std::string> more;
@@ -1835,7 +1835,7 @@ private:
                         line(rev > 0 ? std::format("a donné un avis sur la révision {} de {}", rev, path) : std::format("a donné un avis sur {}", path), more)};
             }
         }
-        // 2.151 (apiKeys.ts, docs/online/API_KEYS.md): an API key of the management site created or revoked by its
+        // 2.150 (apiKeys.ts, docs/online/API_KEYS.md): an API key of the management site created or revoked by its
         // owner, or one of its uses refused (once an hour per key and reason). The Journal never holds the key itself.
         if (const Json k = jfield(e, "key", Json()); k.is_object() && action.rfind("admin_key_", 0) == 0) {
             const std::string name = jstr(k, "name", "?"), masked = "cpk_••••" + jstr(k, "last4", "????");

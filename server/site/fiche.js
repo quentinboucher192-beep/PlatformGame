@@ -9,7 +9,7 @@
 // Everything shown comes from the server (GET /site/assets/revisions); every decision is the server's to accept
 // (it checks the status, the original, the lock) and answers with the history as it is after it.
 //
-// 2.151 (avis.js): the « Avis » under the asset (comments, replies, screenshots; never a decision), the card « Pour
+// 2.150 (avis.js): the « Avis » under the asset (comments, replies, screenshots; never a decision), the card « Pour
 // une IA d'images » (the sheet .zip) and, under the import, the command of the tool cosmic-assets that does the same.
 
 import { clipsOf, loadImage, playClips } from "./anim.js";
@@ -689,7 +689,7 @@ function renderImport() {
     const result = [];
     if (F.upload?.message) result.push(h("p", { class: F.upload.bad ? "error" : "ok", role: F.upload.bad ? "alert" : null }, F.upload.message));
     if (F.upload?.checks?.length) result.push(checkList(F.upload.checks));
-    // 2.151: the same import with the command-line tool (« Clés API et outil »), the next file name suggested.
+    // 2.150: the same import with the command-line tool (« Clés API et outil »), the next file name suggested.
     const next = Math.max(0, ...d.revisions.map((r) => r.revision ?? 0)) + 2;
     const stem = F.path.slice(F.path.lastIndexOf("/") + 1).replace(/\.png$/i, "");
     const tool = [

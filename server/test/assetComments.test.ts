@@ -1,4 +1,4 @@
-// Site de gestion, step 4 (2.151, assetComments.ts, docs/online/SITE.md « Avis »): the comments under an asset.
+// Site de gestion, step 4 (2.150, assetComments.ts, docs/online/SITE.md « Avis »): the comments under an asset.
 // Text limits (plain text, 1 to 4000 characters), replies one level deep, the screenshots (checked PNGs, 4 at most,
 // private), a comment through a key shown « Automatique » with the key's name, the Journal, and a comment never
 // changing a revision's status.

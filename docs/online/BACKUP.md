@@ -42,7 +42,7 @@ Ne sont **pas** sauvegardées (et un import ne les touche pas) :
 | `rate_limits` | Compteurs temporaires de limitation des requêtes. |
 | `server_state` | État du serveur (drapeau de maintenance). |
 | `backups`, `backup_imports`, `backup_import_parts` | La mécanique des sauvegardes elle-même (la liste des copies survit à un import). |
-| `api_keys`, `api_key_refusals` | (2.151) Clés API des administrateurs ([API_KEYS.md](API_KEYS.md)) : une clé révoquée ne doit pas revenir avec une restauration. Après une restauration, chacun recrée ses clés. |
+| `api_keys`, `api_key_refusals` | (2.150) Clés API des administrateurs ([API_KEYS.md](API_KEYS.md)) : une clé révoquée ne doit pas revenir avec une restauration. Après une restauration, chacun recrée ses clés. |
 | `sqlite_*`, `_cf_*`, `d1_migrations` | Tables internes de SQLite / D1. |
 
 Tout le reste est inclus : joueurs, **empreintes** des mots de passe (`player_credentials`,
@@ -66,9 +66,9 @@ Les fichiers des joueurs vers lesquels pointe la base. Préfixes utilisés aujou
 
 La copie prend **tous les préfixes de premier niveau du bucket sauf** `releases/`
 (installateurs du jeu, republiés par la procédure de version), `assetpacks/` (paquets d'assets,
-republiés avec le jeu), `tools/` (2.151 : l'outil `cosmic-assets.exe` de chaque version),
+republiés avec le jeu), `tools/` (2.150 : l'outil `cosmic-assets.exe` de chaque version),
 `backups/` et `imports/` : un préfixe ajouté plus tard est donc sauvegardé lui aussi (comme
-`assetoverrides/` et, en 2.151, `assetcomments/`, les captures des avis). Chaque fichier est listé avec sa taille,
+`assetoverrides/` et, en 2.150, `assetcomments/`, les captures des avis). Chaque fichier est listé avec sa taille,
 son SHA-256, son type et ses métadonnées.
 
 ## 2. Copies côté serveur

@@ -143,7 +143,7 @@ if(COSMIC_BUILD_TAS)
 endif()
 
 # ------------------------------------------------------- cosmic-assets (the site's assets)
-# 2.151 (docs/online/API_KEYS.md): the command-line tool of the management site's assets, with an API key
+# 2.150 (docs/online/API_KEYS.md): the command-line tool of the management site's assets, with an API key
 # (login, list, get, template, propose, comment). Installed next to the game (cmake/Install.cmake) and copied on its
 # own by the CI next to the installer, for the site's download (R2 tools/cosmic-assets/<version>/cosmic-assets.exe,
 # docs/online/SITE.md). Only the game's HTTP client and nlohmann/json: no SDL, no other dependency.

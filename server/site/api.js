@@ -58,7 +58,7 @@ export function uploadPng(path, file) {
 }
 
 /**
- * 2.151: sends a screenshot for a comment (POST /assets/comment-images, the PNG as the body): {image: {id, …}}; a
+ * 2.150: sends a screenshot for a comment (POST /assets/comment-images, the PNG as the body): {image: {id, …}}; a
  * file refused comes back as ApiError COMMENT_IMAGE_REFUSED with details.checks.
  */
 export function uploadCommentImage(file) {
@@ -125,7 +125,7 @@ export const fileUrl = (path, download = false) => `${BASE}/assets/file?path=${q
 export const revisionFileUrl = (id, sha, download = false) => `${BASE}/assets/revision/file?id=${q(id)}&v=${q(sha ?? "")}${download ? "&download=1" : ""}`;
 export const thumbUrl = (path, packSha) => `${BASE}/assets/thumb?path=${q(path)}&v=${q(packSha)}`;
 export const zipUrl = (folder) => `${BASE}/assets/zip?folder=${q(folder)}`;
-/** 2.151: the sheet (.zip) of a texture for an image AI; a screenshot of a comment; the command-line tool. */
+/** 2.150: the sheet (.zip) of a texture for an image AI; a screenshot of a comment; the command-line tool. */
 export const templateUrl = (path) => `${BASE}/assets/template?path=${q(path)}`;
 export const commentImageUrl = (id) => `${BASE}/assets/comment-images/file?id=${q(id)}`;
 export const toolUrl = () => `${BASE}/tools/cosmic-assets.exe`;

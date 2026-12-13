@@ -1,6 +1,6 @@
 #pragma once
 
-// The texts of cosmic-assets (2.151): each one in French, then its English. The English of each French text is
+// The texts of cosmic-assets (2.150): each one in French, then its English. The English of each French text is
 // also in data/i18n/en.json (the game's dictionary, CLAUDE.md « Tout nouveau texte passe par la traduction »):
 // tests/test_cosmic_assets.cpp checks that the two agree. The tool prints the English when the system's language
 // is not French (or with --lang en).

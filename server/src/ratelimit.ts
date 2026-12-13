@@ -43,12 +43,12 @@ export const RULES = {
     siteBytes: { name: "site_bytes", limit: 2400, windowSeconds: 60 },
     // 2.149 (assetOverrides.ts): the PNG imported to replace a texture, 16 MiB at most each, checked whole (per account).
     siteUpload: { name: "site_upload", limit: 60, windowSeconds: 3600 },
-    // 2.151 (apiKeys.ts): keys created (per account); every call made with a key, a refused one too (per key); the
+    // 2.150 (apiKeys.ts): keys created (per account); every call made with a key, a refused one too (per key); the
     // unknown or malformed keys (per address, failures only: assertUnderLimit / countFailure).
     apiKeyCreate: { name: "api_key_create", limit: 20, windowSeconds: 3600 },
     apiKey: { name: "api_key", limit: 1200, windowSeconds: 3600 },
     apiKeyBad: { name: "api_key_bad", limit: 30, windowSeconds: 900 },
-    // 2.151 (assetComments.ts, assetTemplate.ts): the comments under an asset and their screenshots (per account),
+    // 2.150 (assetComments.ts, assetTemplate.ts): the comments under an asset and their screenshots (per account),
     // the sheets for an image AI (a PNG decoded and two drawn: per account).
     siteComment: { name: "site_comment", limit: 120, windowSeconds: 3600 },
     siteCommentImage: { name: "site_comment_image", limit: 120, windowSeconds: 3600 },
