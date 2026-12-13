@@ -574,6 +574,18 @@
    ]
   },
   {
+   "fr": "- `original.png` : l'image actuelle (×{0} de l'original) réduite à ×{1}, chaque carré de {2} × {2} pixels ramené à sa moyenne, à redessiner.",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
+   "fr": "- `original.png` : l'image actuelle agrandie ×{0} sans lissage (chaque pixel devient un carré de {0} × {0}), à redessiner.",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
    "fr": "- `original.png` : l'image actuelle, à redessiner.",
    "where": [
     "server/src/assetTemplate.ts"
@@ -664,6 +676,12 @@
    ]
   },
   {
+   "fr": "- original.png : la révision {0}, publiée pour tous les joueurs (×{1} de l'original)",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
    "fr": "- Ou avec l'outil en ligne de commande :",
    "where": [
     "server/src/assetTemplate.ts"
@@ -712,6 +730,18 @@
    ]
   },
   {
+   "fr": "- Taille : {0} × {1} pixels, ×{2} de l'original ({3} × {4} pixels)",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
+   "fr": "- Tailles acceptées à l'import : {0}",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
    "fr": "- Version du jeu : {0}",
    "where": [
     "engine/core/ReportExtras.cpp"
@@ -727,6 +757,12 @@
    "fr": "- {0} s : {1}",
    "where": [
     "engine/core/ReportExtras.cpp"
+   ]
+  },
+  {
+   "fr": "- À ×{0}, chaque trait de `gabarit.png` a l'épaisseur d'un pixel de l'original ({0} pixels).",
+   "where": [
+    "server/src/assetTemplate.ts"
    ]
   },
   {
@@ -967,6 +1003,12 @@
    ]
   },
   {
+   "fr": "1, 2 ou 4 attendu",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
    "fr": "1, imposée par le mode EXTRÊME",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
@@ -974,6 +1016,12 @@
   },
   {
    "fr": "1. Exactement la même taille : {0} × {1} pixels, en PNG.",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
+   "fr": "1. Exactement {0} × {1} pixels, en PNG : ×{2} de l'original, la même grille à cette échelle.",
    "where": [
     "server/src/assetTemplate.ts"
    ]
@@ -29493,7 +29541,21 @@
    ]
   },
   {
-   "fr": "Dimensions {0} × {1} : l'original mesure {2} × {3} pixels. Une texture remplacée garde exactement sa taille (la grille d'une planche ne change pas).",
+   "fr": "Dimensions {0} × {1} : ce fichier n'accepte que la taille de l'original, {2} × {3} pixels (×2 dépasserait {4} pixels de côté ou {5} pixels en tout).",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "Dimensions {0} × {1} : tailles acceptées pour ce fichier : {2} × {3} (×1) ou {4} × {5} (×2), la même grille à l'échelle.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "Dimensions {0} × {1} : tailles acceptées pour ce fichier : {2} × {3} (×1), {4} × {5} (×2) ou {6} × {7} (×4), la même grille à l'échelle.",
    "where": [
     "server/site/fiche.js",
     "server/src/pngCheck.ts"
@@ -39355,6 +39417,12 @@
    ]
   },
   {
+   "fr": "Fichier verrouillé : il ne peut pas être remplacé, sa fiche existe seulement à la taille de l'original (×1).",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
    "fr": "Fichier verrouillé : la fiche sert de référence, le fichier ne peut pas être remplacé.",
    "where": [
     "server/site/avis.js"
@@ -44431,6 +44499,12 @@
    ]
   },
   {
+   "fr": "Haute résolution : un pixel de l'original vaut {0} × {0} pixels ici ; dessine les détails à cette résolution, sans gros pixels carrés.",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
    "fr": "Hauteur",
    "where": [
     "data/raids/horloger_sheets.json",
@@ -46424,6 +46498,12 @@
    "fr": "Image entièrement transparente : rien à découper.",
    "where": [
     "ui/studio/StudioSlicer.cpp"
+   ]
+  },
+  {
+   "fr": "image entrelacée trop grande",
+   "where": [
+    "server/src/pngCodec.ts"
    ]
   },
   {
@@ -52885,6 +52965,12 @@
    "fr": "La mémoire garde chaque passage résolu, pour tous les niveaux.",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "la même fiche à ×2 de l'original (haute résolution)",
+   "where": [
+    "server/site/keys.js"
    ]
   },
   {
@@ -91462,6 +91548,26 @@
    ]
   },
   {
+   "fr": "Résolution ×{0} de l'original (acceptées : ×1, ×2 ou ×4)",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "Résolution ×{0} refusée : {1} × {2} pixels dépasse les limites du jeu ({3} pixels de côté, {4} pixels en tout) ; ce fichier accepte ×{5} au plus.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "Résolution ×{0} trop grande pour cet asset (limites du jeu : {1} pixels de côté, {2} pixels en tout). Tailles acceptées : {3}.",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
    "fr": "Résultat",
    "where": [
     "ui/screens/AdminTasMap.cpp",
@@ -91740,6 +91846,12 @@
    ]
   },
   {
+   "fr": "révision {0} (×{1})",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "Révision {0} de « {1} » publiée : chaque jeu la télécharge à sa connexion.",
    "where": [
     "ui/screens/AdminEnemies.cpp"
@@ -91750,6 +91862,12 @@
    "where": [
     "server/site/assets.js",
     "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
+   "fr": "révision {0} en ligne",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -91780,6 +91898,12 @@
    "fr": "Révision {0} par {1}, {2} : « {3} »",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "révision {0} proposée",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -99966,9 +100090,21 @@
    ]
   },
   {
+   "fr": "Taille de l'original (×1)",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "Taille de la fenêtre",
    "where": [
     "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Taille de la fiche (les pixels de gabarit.png et de original.png) :",
+   "where": [
+    "server/site/avis.js"
    ]
   },
   {
@@ -100009,6 +100145,18 @@
    "fr": "Taille incorrecte : {0}",
    "where": [
     "packaging/PackageImporter.cpp"
+   ]
+  },
+  {
+   "fr": "taille qui ne se divise pas",
+   "where": [
+    "server/src/pngCodec.ts"
+   ]
+  },
+  {
+   "fr": "Tailles acceptées pour ce fichier : {0} ; 16 Mo au plus.",
+   "where": [
+    "server/site/fiche.js"
    ]
   },
   {
@@ -121187,6 +121335,12 @@
    ]
   },
   {
+   "fr": "{0}. Haute résolution : le jeu dessine cette image à la taille de l'original (un pixel de l'original = {1} × {1} pixels ici) ; un dessin lisse et détaillé convient, sans gros pixels carrés.",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
    "fr": "{0}. L'original est opaque (aucun pixel transparent) : le résultat l'est aussi.",
    "where": [
     "server/src/assetTemplate.ts"
@@ -122036,9 +122190,21 @@
    ]
   },
   {
+   "fr": "×2 ou ×4 : la même image, plus détaillée, sur la même grille à l'échelle ; le jeu la dessine à la taille de l'original.",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
    "fr": "×4 (accéléré)",
    "where": [
     "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "×{0} : la même grille à l'échelle, pour une image plus détaillée ; le jeu la dessine à la taille de l'original.",
+   "where": [
+    "server/site/avis.js"
    ]
   },
   {
@@ -122051,6 +122217,26 @@
    "fr": "×{0} dalles fragiles",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
+   ]
+  },
+  {
+   "fr": "×{0} de l'original",
+   "where": [
+    "server/site/assets.js",
+    "server/site/fiche.js",
+    "server/site/journal.js"
+   ]
+  },
+  {
+   "fr": "×{0} de l'original : seuls les jeux 2.151 ou plus récents la reçoivent ; un jeu plus ancien l'ignore et garde la taille de l'original.",
+   "where": [
+    "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "×{0} de l'original : {1}",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {

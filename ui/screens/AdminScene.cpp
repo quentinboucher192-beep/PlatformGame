@@ -1798,10 +1798,13 @@ private:
             const std::string path = jstr(a, "path", "?");
             const int rev = jget<int>(a, "revision", 0), prev = jget<int>(a, "previous_revision", 0);
             const int w = jget<int>(a, "width", 0), h = jget<int>(a, "height", 0);
+            // 2.151: a high-resolution revision (×2 or ×4 of the original; width and height are its PNG's own).
+            const int scale = jget<int>(a, "scale", 1);
             const int64_t bytes = jget<int64_t>(a, "bytes", 0);
             // The pieces after the sentence, each translated on its own (« · » between them).
             std::vector<std::string> facts;
             if (w > 0 && h > 0) facts.push_back(std::format("{} × {}", w, h));
+            if (scale == 2 || scale == 4) facts.push_back(std::format("×{}", scale));
             if (bytes > 0) facts.push_back(formatBytes(static_cast<uint64_t>(bytes)));
             auto line = [](std::string head, const std::vector<std::string>& more) {
                 for (const std::string& m : more) head += " · " + m;

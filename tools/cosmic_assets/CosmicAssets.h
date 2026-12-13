@@ -55,6 +55,7 @@ struct Args {
     std::vector<std::string> images;
     long long revision = -1;  // get / comment --revision <n> (a revision's number as the site shows it; 0: the original)
     long long reply = 0;      // comment --reply <comment no.>
+    int scale = 1;           // template --scale 2|4 (2.151): the sheet of a high-resolution texture
     bool force = false;      // get / template: replace an existing file
     bool original = false;   // get: the pack's original even when a revision is published
     /// Empty when the line holds; else what is wrong (French and English, by the language of the caller).

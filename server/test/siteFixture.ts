@@ -91,7 +91,7 @@ export const NOVA_ANIM_JSON = {
 
 export let ORIGINALS: Record<string, Uint8Array> = {};
 
-interface FixtureFile {
+export interface FixtureFile {
     path: string;
     folder: string;
     type: string;
@@ -128,9 +128,9 @@ const FOLDERS = [
     { id: "sounds", name: "Sons", parent: "", order: 3 },
 ];
 
-/** Publishes the fixture pack (the animation JSON of the sheet can be replaced); its SHA-256. */
-export async function publishPack(anim: unknown = NOVA_ANIM_JSON, gameVersion = "2.150.0"): Promise<string> {
-    const entries = await files(anim);
+/** Publishes the fixture pack (the animation JSON of the sheet can be replaced; 2.151: more files after it); its SHA-256. */
+export async function publishPack(anim: unknown = NOVA_ANIM_JSON, gameVersion = "2.150.0", more: FixtureFile[] = []): Promise<string> {
+    const entries = [...(await files(anim)), ...more];
     let at = 0;
     const assets: any[] = [];
     for (const f of entries) {

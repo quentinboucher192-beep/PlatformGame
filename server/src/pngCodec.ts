@@ -1,12 +1,14 @@
 // PNG in the Worker, for the sheet of a texture « Pour une IA d'images » (assetTemplate.ts, 2.150):
-//   - colorsOf(): the colours a PNG really shows, read row by row (the IDAT stream inflated by
+//   - walkRows(): every row of a PNG as RGBA 8 bits, read row by row (the IDAT stream inflated by
 //     DecompressionStream, each row unfiltered against the previous one, every colour format and Adam7), never the
-//     whole image in memory: a 3840 × 2560 sheet costs two rows;
+//     whole image in memory: a 3840 × 2560 sheet costs two rows; colorsOf(): the colours it really shows;
+//   - 2.151: decodeRows() (the rows in the image's order) and rescalePng(): a sheet at ×1, ×2 or ×4 of its original
+//     (a crisp enlargement, or a mean of each square);
 //   - encodePng(): a PNG drawn row by row (RGBA 8 bits, filter 0, the rows deflated by CompressionStream "deflate",
 //     CRC-32 of pngCheck.ts), then checked by pngCheck.ts like any imported file.
 // The file read is first checked by pngCheck.ts (structure and format): only what the game's decoder reads.
 
-import { checkPixels, checkPngStructure, crc32, rowPlan, type PngHeader } from "./pngCheck";
+import { checkPixels, checkPngStructure, crc32, pngHeader, rowPlan, type PngHeader } from "./pngCheck";
 
 const SIGNATURE = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const CHANNELS: Record<number, number> = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 };
@@ -103,10 +105,16 @@ function unfilter(row: Uint8Array, prev: Uint8Array, bpp: number): void {
 }
 
 /**
- * The colours of a PNG (checked by pngCheck.ts first: a file the game does not read is refused). `maxPixels`
- * bounds the work (the asset pack's largest sheets are 10 megapixels).
+ * Every row of a PNG checked by pngCheck.ts first (a file the game does not read is refused), in the order of the
+ * file (Adam7: pass after pass), each brought to RGBA 8 bits the way the game's decoder does (16 bits to 8, grey and
+ * palette expanded, the tRNS colour of a grey or RGB image transparent): `visit(pass, row, rgba, width)`, `rgba` reused
+ * from one row to the next. Never the whole image in memory. `maxPixels` bounds the work. Answers the header.
  */
-export async function colorsOf(bytes: Uint8Array, maxPixels = 40_000_000): Promise<ColorScan> {
+export async function walkRows(
+    bytes: Uint8Array,
+    maxPixels: number,
+    visit: (pass: number, row: number, rgba: Uint8Array, width: number) => void,
+): Promise<PngHeader> {
     const report = checkPngStructure(bytes);
     const h = report.header;
     if (!h || !report.idat || report.checks.some((c) => !c.ok)) throw new PngError("PNG illisible");
@@ -122,36 +130,6 @@ export async function colorsOf(bytes: Uint8Array, maxPixels = 40_000_000): Promi
     const keyGrey = h.color === 0 && trns && trns.length >= 2 ? (trns[0]! << 8) | trns[1]! : -1;
     const keyRgb = h.color === 2 && trns && trns.length >= 6 ? [(trns[0]! << 8) | trns[1]!, (trns[2]! << 8) | trns[3]!, (trns[4]! << 8) | trns[5]!] : null;
 
-    const scan: ColorScan = {
-        width: h.width,
-        height: h.height,
-        visible: 0,
-        transparent: 0,
-        exact: new Map(),
-        weight: new Float64Array(32768),
-        sumR: new Float64Array(32768),
-        sumG: new Float64Array(32768),
-        sumB: new Float64Array(32768),
-    };
-    const add = (r: number, g: number, b: number, a: number) => {
-        if (a === 0) {
-            scan.transparent++;
-            return;
-        }
-        scan.visible++;
-        const bin = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
-        scan.weight[bin] = scan.weight[bin]! + a;
-        scan.sumR[bin] = scan.sumR[bin]! + r * a;
-        scan.sumG[bin] = scan.sumG[bin]! + g * a;
-        scan.sumB[bin] = scan.sumB[bin]! + b * a;
-        if (scan.exact) {
-            const k = (r << 16) | (g << 8) | b;
-            const was = scan.exact.get(k);
-            if (was !== undefined) scan.exact.set(k, was + a);
-            else if (scan.exact.size >= 32) scan.exact = null;
-            else scan.exact.set(k, a);
-        }
-    };
     /** Sample i of a row of samples of `depth` bits (the filter byte excluded). */
     const sample = (row: Uint8Array, i: number): number => {
         switch (h.depth) {
@@ -167,13 +145,20 @@ export async function colorsOf(bytes: Uint8Array, maxPixels = 40_000_000): Promi
         }
     };
     const to8 = (v: number) => (h.depth === 16 ? v >> 8 : h.depth === 8 ? v : Math.round((v * 255) / maxSample));
-    const pixels = (row: Uint8Array, w: number) => {
+    let out = new Uint8Array(widths[0]! * 4);
+    const toRgba = (row: Uint8Array, w: number) => {
+        const set = (x: number, r: number, g: number, b: number, a: number) => {
+            out[4 * x] = r;
+            out[4 * x + 1] = g;
+            out[4 * x + 2] = b;
+            out[4 * x + 3] = a;
+        };
         for (let x = 0; x < w; x++) {
             switch (h.color) {
                 case 0: {
                     const v = sample(row, x);
                     const g = to8(v);
-                    add(g, g, g, v === keyGrey ? 0 : 255);
+                    set(x, g, g, g, v === keyGrey ? 0 : 255);
                     break;
                 }
                 case 2: {
@@ -181,25 +166,24 @@ export async function colorsOf(bytes: Uint8Array, maxPixels = 40_000_000): Promi
                     const g = sample(row, 3 * x + 1);
                     const b = sample(row, 3 * x + 2);
                     const transparent = keyRgb !== null && r === keyRgb[0] && g === keyRgb[1] && b === keyRgb[2];
-                    add(to8(r), to8(g), to8(b), transparent ? 0 : 255);
+                    set(x, to8(r), to8(g), to8(b), transparent ? 0 : 255);
                     break;
                 }
                 case 3: {
                     const i = sample(row, x);
                     const p = plte && 3 * i + 2 < plte.length ? 3 * i : -1;
                     const a = trns && i < trns.length ? trns[i]! : 255;
-                    if (p < 0) add(0, 0, 0, 255);
-                    else add(plte![p]!, plte![p + 1]!, plte![p + 2]!, a);
+                    if (p < 0) set(x, 0, 0, 0, 255);
+                    else set(x, plte![p]!, plte![p + 1]!, plte![p + 2]!, a);
                     break;
                 }
                 case 4: {
                     const g = to8(sample(row, 2 * x));
-                    add(g, g, g, to8(sample(row, 2 * x + 1)));
+                    set(x, g, g, g, to8(sample(row, 2 * x + 1)));
                     break;
                 }
-                default: {
-                    add(to8(sample(row, 4 * x)), to8(sample(row, 4 * x + 1)), to8(sample(row, 4 * x + 2)), to8(sample(row, 4 * x + 3)));
-                }
+                default:
+                    set(x, to8(sample(row, 4 * x)), to8(sample(row, 4 * x + 1)), to8(sample(row, 4 * x + 2)), to8(sample(row, 4 * x + 3)));
             }
         }
     };
@@ -234,7 +218,8 @@ export async function colorsOf(bytes: Uint8Array, maxPixels = 40_000_000): Promi
                 i += take;
                 if (filled < row.length) continue;
                 unfilter(row, prev, bpp);
-                pixels(row, widths[pass]!);
+                toRgba(row, widths[pass]!);
+                visit(pass, rowInPass, out, widths[pass]!);
                 filled = 0;
                 [row, prev] = [prev, row];
                 if (++rowInPass === plan[pass]!.rows) {
@@ -242,6 +227,7 @@ export async function colorsOf(bytes: Uint8Array, maxPixels = 40_000_000): Promi
                     if (++pass < plan.length) {
                         row = new Uint8Array(plan[pass]!.length);
                         prev = new Uint8Array(plan[pass]!.length);
+                        out = new Uint8Array(widths[pass]! * 4);
                     }
                 }
             }
@@ -253,7 +239,154 @@ export async function colorsOf(bytes: Uint8Array, maxPixels = 40_000_000): Promi
     }
     await writing;
     if (pass < plan.length) throw new PngError("données d'image incomplètes");
+    return h;
+}
+
+/**
+ * The colours of a PNG (checked by pngCheck.ts first: a file the game does not read is refused). `maxPixels`
+ * bounds the work (the asset pack's largest sheets are 10 megapixels).
+ */
+export async function colorsOf(bytes: Uint8Array, maxPixels = 40_000_000): Promise<ColorScan> {
+    const scan: ColorScan = {
+        width: 0,
+        height: 0,
+        visible: 0,
+        transparent: 0,
+        exact: new Map(),
+        weight: new Float64Array(32768),
+        sumR: new Float64Array(32768),
+        sumG: new Float64Array(32768),
+        sumB: new Float64Array(32768),
+    };
+    const add = (r: number, g: number, b: number, a: number) => {
+        if (a === 0) {
+            scan.transparent++;
+            return;
+        }
+        scan.visible++;
+        const bin = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+        scan.weight[bin] = scan.weight[bin]! + a;
+        scan.sumR[bin] = scan.sumR[bin]! + r * a;
+        scan.sumG[bin] = scan.sumG[bin]! + g * a;
+        scan.sumB[bin] = scan.sumB[bin]! + b * a;
+        if (scan.exact) {
+            const k = (r << 16) | (g << 8) | b;
+            const was = scan.exact.get(k);
+            if (was !== undefined) scan.exact.set(k, was + a);
+            else if (scan.exact.size >= 32) scan.exact = null;
+            else scan.exact.set(k, a);
+        }
+    };
+    const h = await walkRows(bytes, maxPixels, (_pass, _row, px, w) => {
+        for (let x = 0; x < w; x++) add(px[4 * x]!, px[4 * x + 1]!, px[4 * x + 2]!, px[4 * x + 3]!);
+    });
+    scan.width = h.width;
+    scan.height = h.height;
     return scan;
+}
+
+/** Adam7's passes: first column and row, steps (rowPlan's order, passes of an image too small left out). */
+function passGeometry(h: PngHeader): [number, number, number, number][] {
+    if (h.interlace === 0) return [[0, 0, 1, 1]];
+    const all: [number, number, number, number][] = [
+        [0, 0, 8, 8],
+        [4, 0, 8, 8],
+        [0, 4, 4, 8],
+        [2, 0, 4, 4],
+        [0, 2, 2, 4],
+        [1, 0, 2, 2],
+        [0, 1, 1, 2],
+    ];
+    return all.filter(([x0, y0]) => h.width > x0 && h.height > y0);
+}
+
+/**
+ * 2.151: the rows of a PNG in the image's order, RGBA 8 bits: `row(y, rgba)` (`rgba` reused). A plain PNG is read row
+ * by row (never whole); an interlaced one (Adam7) is put together first, so it may hold `maxInterlacedPixels` at most.
+ */
+export async function decodeRows(
+    bytes: Uint8Array,
+    limits: { maxPixels: number; maxInterlacedPixels: number },
+    row: (y: number, rgba: Uint8Array) => void,
+): Promise<PngHeader> {
+    const head = checkPngStructure(bytes).header;
+    if (!head) throw new PngError("PNG illisible");
+    if (head.interlace === 0) return walkRows(bytes, limits.maxPixels, (_pass, y, px) => row(y, px));
+    if (head.width * head.height > Math.min(limits.maxPixels, limits.maxInterlacedPixels)) throw new PngError("image entrelacée trop grande");
+    const whole = new Uint8Array(head.width * head.height * 4);
+    const geometry = passGeometry(head);
+    const h = await walkRows(bytes, limits.maxPixels, (pass, r, px, w) => {
+        const [x0, y0, dx, dy] = geometry[pass]!;
+        const at = (y0 + r * dy) * head.width;
+        for (let i = 0; i < w; i++) whole.set(px.subarray(4 * i, 4 * i + 4), 4 * (at + x0 + i * dx));
+    });
+    for (let y = 0; y < h.height; y++) row(y, whole.subarray(y * h.width * 4, (y + 1) * h.width * 4));
+    return h;
+}
+
+/**
+ * 2.151: a PNG drawn at scale `from` of its original, brought to scale `to` (1, 2 or 4) of the same original: as it
+ * is when the same; larger, each pixel becomes a square of to/from pixels (a crisp enlargement, nothing invented);
+ * smaller, each square of from/to pixels becomes their mean (alpha-weighted, so a transparent pixel lends no colour).
+ * The result is checked like any imported file (encodePng). `maxPixels` bounds the image read.
+ */
+export async function rescalePng(bytes: Uint8Array, from: number, to: number, maxPixels: number): Promise<Uint8Array> {
+    if (from === to) return bytes;
+    // An interlaced image is put together in memory: 64 MiB at most (16 megapixels).
+    const limits = { maxPixels, maxInterlacedPixels: 16 * 1024 * 1024 };
+    const head = pngHeader(bytes);
+    if (!head) throw new PngError("PNG illisible");
+    const { width: w, height: h } = head;
+    if (to > from) {
+        const u = to / from;
+        const src = new Uint8Array(w * h * 4);
+        await decodeRows(bytes, limits, (y, px) => src.set(px, y * w * 4));
+        // Each source row widened once, then copied to its u rows.
+        const src32 = new Uint32Array(src.buffer);
+        const wide = new Uint8Array(w * u * 4);
+        const wide32 = new Uint32Array(wide.buffer);
+        let made = -1;
+        return encodePng(w * u, h * u, (y, out) => {
+            const sy = Math.floor(y / u);
+            if (sy !== made) {
+                for (let x = 0; x < w; x++) wide32.fill(src32[sy * w + x]!, x * u, (x + 1) * u);
+                made = sy;
+            }
+            out.set(wide);
+        });
+    }
+    const k = from / to;
+    if (w % k !== 0 || h % k !== 0) throw new PngError("taille qui ne se divise pas");
+    const dw = w / k;
+    const dh = h / k;
+    const dst = new Uint8Array(dw * dh * 4);
+    // Per destination pixel of the row being made: the sums of r·a, g·a, b·a and a.
+    const sums = new Float64Array(dw * 4);
+    const n = k * k;
+    await decodeRows(bytes, limits, (y, px) => {
+        for (let x = 0; x < w; x++) {
+            const a = px[4 * x + 3]!;
+            if (!a) continue;
+            const d = 4 * Math.floor(x / k);
+            sums[d] = sums[d]! + px[4 * x]! * a;
+            sums[d + 1] = sums[d + 1]! + px[4 * x + 1]! * a;
+            sums[d + 2] = sums[d + 2]! + px[4 * x + 2]! * a;
+            sums[d + 3] = sums[d + 3]! + a;
+        }
+        if ((y + 1) % k !== 0) return;
+        const at = ((y + 1) / k - 1) * dw * 4;
+        for (let d = 0; d < dw * 4; d += 4) {
+            const a = sums[d + 3]!;
+            if (a > 0) {
+                dst[at + d] = Math.round(sums[d]! / a);
+                dst[at + d + 1] = Math.round(sums[d + 1]! / a);
+                dst[at + d + 2] = Math.round(sums[d + 2]! / a);
+                dst[at + d + 3] = Math.round(a / n);
+            }
+        }
+        sums.fill(0);
+    });
+    return encodePng(dw, dh, (y, out) => out.set(dst.subarray(y * dw * 4, (y + 1) * dw * 4)));
 }
 
 /** One colour of a palette: its RGB and its share of the visible image (0 to 1). */

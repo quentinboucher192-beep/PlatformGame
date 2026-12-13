@@ -123,7 +123,11 @@ function subjectOf(e) {
     const c = e.campaign;
     if (c) return [tn(c.level_name ?? c.level_id), c.version ? t("révision {0}", c.version) : null].filter(Boolean).join(" · ");
     if (e.enemy) return [tn(e.enemy.enemy_name ?? e.enemy.enemy_id), e.enemy.revision ? t("révision {0}", e.enemy.revision) : null].filter(Boolean).join(" · ");
-    if (e.asset?.path) return [e.asset.path, e.asset.revision > 0 ? t("révision {0}", e.asset.revision) : t("original")].join(" · ");
+    // 2.151: a revision at ×2 or ×4 of the original says so.
+    if (e.asset?.path)
+        return [e.asset.path, e.asset.revision > 0 ? t("révision {0}", e.asset.revision) : t("original"), e.asset.scale === 2 || e.asset.scale === 4 ? t("×{0} de l'original", e.asset.scale) : null]
+            .filter(Boolean)
+            .join(" · ");
     if (e.creation?.name) return e.creation.name;
     if (e.clan) return e.clan.tag ? `[${e.clan.tag}] ${e.clan.name ?? ""}`.trim() : (e.clan.name ?? "");
     if (e.raid) return tn(e.raid.name ?? "");

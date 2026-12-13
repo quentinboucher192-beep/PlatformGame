@@ -36,11 +36,14 @@ struct Text {
                 "l'original ; --revision <n> : la révision n. --force remplace un fichier existant.", \
       "Downloads an asset: the published revision when there is one, else the pack's original; --original: the original; " \
       "--revision <n>: revision n. --force replaces an existing file.") \
-    X(kHelpTemplateSyntax, "template <chemin> [--out <fichier.zip>] [--force]", "template <path> [--out <file.zip>] [--force]") \
+    X(kHelpTemplateSyntax, "template <chemin> [--scale 2|4] [--out <fichier.zip>] [--force]", \
+      "template <path> [--scale 2|4] [--out <file.zip>] [--force]") \
     X(kHelpTemplate, "Télécharge la fiche pour une IA d'images (.zip) : original.png, gabarit.png, la palette, fiche.md et " \
-                     "fiche.en.md.", \
+                     "fiche.en.md. --scale 2 ou 4 : la fiche d'une texture haute résolution, ×2 ou ×4 de l'original (si le " \
+                     "fichier l'accepte), que propose envoie ensuite telle quelle.", \
       "Downloads the sheet for an image AI (.zip): original.png, gabarit.png (the template), the palette, fiche.md and " \
-      "fiche.en.md.") \
+      "fiche.en.md. --scale 2 or 4: the sheet of a high-resolution texture, ×2 or ×4 of the original (when the file " \
+      "accepts it), which propose then sends as it is.") \
     X(kHelpProposeSyntax, "propose <chemin> --file <png>", "propose <path> --file <png>") \
     X(kHelpPropose, "Propose une nouvelle révision de la texture : le serveur la vérifie, puis elle reste « en attente » " \
                     "jusqu'à ce qu'un administrateur la publie.", \
@@ -87,6 +90,8 @@ struct Text {
     X(kErrMissingValue, "L'option {0} attend une valeur.", "Option {0} expects a value.") \
     X(kErrBadNumber, "L'option {0} attend un nombre entier positif.", "Option {0} expects a positive whole number.") \
     X(kErrBadLang, "--lang attend fr ou en.", "--lang expects fr or en.") \
+    X(kErrBadScale, "--scale attend 1, 2 ou 4 (la résolution par rapport à l'original).", \
+      "--scale expects 1, 2 or 4 (the resolution against the original).") \
     X(kErrNeedPath, "La commande {0} attend le chemin de l'asset (ex. sprites/player/nova.png).", \
       "The {0} command expects the asset's path (e.g. sprites/player/nova.png).") \
     X(kErrTooManyArgs, "Trop d'arguments pour la commande {0} : {1}.", "Too many arguments for the {0} command: {1}.") \
@@ -178,6 +183,7 @@ struct Text {
     X(kListAssetCount1, "1 asset", "1 asset") \
     X(kListAssetCountN, "{0} assets", "{0} assets") \
     X(kListPublished, "révision {0} en ligne", "revision {0} live") \
+    X(kListPublishedScaled, "révision {0} en ligne (×{1})", "revision {0} live (×{1})") \
     X(kListProposals1, "1 proposition en attente", "1 pending proposal") \
     X(kListProposalsN, "{0} propositions en attente", "{0} pending proposals") \
     X(kListLocked, "ne se remplace pas", "cannot be replaced") \

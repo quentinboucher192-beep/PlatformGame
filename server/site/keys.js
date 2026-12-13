@@ -250,6 +250,7 @@ const COMMANDS = [
     ['cosmic-assets list "Personnages/Nova"', N_("les assets d'un dossier du site")],
     ["cosmic-assets get sprites/player/nova.png", N_("télécharge le fichier (la version publiée)")],
     ["cosmic-assets template sprites/player/nova.png", N_("fiche pour IA d'images")],
+    ["cosmic-assets template sprites/player/nova.png --scale 2", N_("la même fiche à ×2 de l'original (haute résolution)")],
     ["cosmic-assets propose sprites/player/nova.png --file nova_v3.png", N_("propose une nouvelle version, vérifiée par le serveur")],
     ['cosmic-assets comment sprites/player/nova.png --text "…" --image capture.png', N_("donne un avis, avec des captures")],
 ];
