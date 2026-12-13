@@ -4547,7 +4547,7 @@ paths:
         '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
         '403': {description: CSRF_REJECTED.}
         '404': {description: 'ASSET_NOT_FOUND.'}
-        '409': {description: 'NO_ASSET_PACK, ASSET_NOT_IMAGE, ASSET_LOCKED; AI_BUDGET_REACHED (`details.spent_usd`, `details.limit_usd`); AI_TEXTURE_BUSY: another session (another computer) draws it (`details.by`, `details.since`).'}
+        '409': {description: 'NO_ASSET_PACK, ASSET_NOT_IMAGE, ASSET_LOCKED; AI_BUDGET_REACHED (`details.spent_usd`, `details.limit_usd`); AI_TEXTURE_BUSY: another session (another computer) or an API key draws it (`details.by`, `details.since`, `details.key`).'}
         '415': {description: UNSUPPORTED_MEDIA_TYPE.}
         '429': {description: 'RATE_LIMITED; AI_RATE_LIMITED (Claude''s own limit).'}
         '502': {description: 'AI_KEY_REFUSED: the Worker''s key was refused.'}
@@ -4557,8 +4557,8 @@ paths:
       tags: [Management site]
       operationId: siteAiLocks
       summary: Atelier Claude — the textures being drawn, on every computer (2.152)
-      description: '`{locks: [{path, by, since, mine}]}`: the holds not lapsed; `mine` when this session holds it.'
-      security: [{siteCookie: []}]
+      description: '`{locks: [{path, by, since, mine, key}]}`: the holds not lapsed; `mine` when this session (or this API key) holds it, `key` when an API key holds it. A key needs the right `read`.'
+      security: [{siteCookie: []}, {siteApiKey: []}]
       responses:
         '200': {description: OK., content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
         '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
@@ -4566,11 +4566,9 @@ paths:
       tags: [Management site]
       operationId: siteAiHoldLocks
       summary: Atelier Claude — renews this session's holds (2.152)
-      description: 'Body `{paths}` (200 paths at most): the textures of the pack this session holds for 3 more minutes, unless another session holds them; its other holds are dropped (`[]` frees them all). Answer as GET.'
-      security: [{siteCookie: []}]
-      parameters:
-      - {name: X-Cosmic-Site, in: header, required: true, schema: {type: string, const: '1'}}
-      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [paths], properties: {paths: {type: array, maxItems: 200, items: {type: string, maxLength: 512}}}}}}}
+      description: 'Body `{paths, release?}` (200 paths each at most): the textures of the pack this session (or API key, right `propose`) holds for 3 more minutes, unless another holds them; `release`, the holds it lets go (only those: two tabs of one session each keep theirs). Answer as GET. The header X-Cosmic-Site is for the site''s session only.'
+      security: [{siteCookie: []}, {siteApiKey: []}]
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [paths], properties: {paths: {type: array, maxItems: 200, items: {type: string, maxLength: 512}}, release: {type: array, maxItems: 200, items: {type: string, maxLength: 512}}}}}}}
       responses:
         '200': {description: OK., content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
         '400': {description: VALIDATION_ERROR.}

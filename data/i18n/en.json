@@ -21699,6 +21699,22 @@
     "{0} {0|case dessinée|cases dessinées} : vérifie, puis « Proposer la planche ».": "{0} {0|frame drawn|frames drawn}: check them, then \"Propose the sheet\".",
     "✎ sur un autre poste ({0})": "✎ on another computer ({0})",
     "Cette texture est en cours de dessin sur un autre poste.": "This texture is being drawn on another computer.",
-    "liste de {0} chemins au plus attendue": "a list of at most {0} paths expected"
+    "liste de {0} chemins au plus attendue": "a list of at most {0} paths expected",
+    "Atelier Claude : des dessins gardés sur ce poste n'ont pas encore été proposés.": "Claude workshop: drawings kept on this computer have not been proposed yet.",
+    "Atelier Claude : le dessin a été interrompu avant la fin.": "Claude workshop: the drawing was interrupted before the end.",
+    "Ce navigateur n'a plus de place pour garder les dessins : propose la planche pour ne pas les perdre.": "This browser has no room left to keep the drawings: propose the sheet so as not to lose them.",
+    "Dessin retrouvé sur ce poste. La discussion d'avant n'est pas gardée : un message repart de ce dessin.": "Drawing found on this computer. The earlier conversation is not kept: a message starts again from this drawing.",
+    "Le dessin en cours s'arrête. Les cases déjà dessinées restent gardées sur ce poste : le bandeau en haut des assets permet de reprendre.": "The drawing in progress stops. The frames already drawn stay kept on this computer: the band at the top of the assets lets you resume.",
+    "Le dessin s'est arrêté : {0}": "The drawing stopped: {0}",
+    "Les dessins gardés sur ce poste et pas encore proposés seront effacés.": "The drawings kept on this computer and not proposed yet will be erased.",
+    "Oublier ces dessins": "Forget these drawings",
+    "Oublier ces dessins ?": "Forget these drawings?",
+    "Pas de reprise automatique : cette erreur ne passera pas toute seule.": "No automatic resume: this error will not go away by itself.",
+    "Relancer automatiquement": "Restart automatically",
+    "Reprendre où ça en était": "Resume where it left off",
+    "Reprise automatique dans {0} s.": "Resuming automatically in {0} s.",
+    "{0} (clé API)": "{0} (API key)",
+    "{0} : {1} {1|case dessinée|cases dessinées}": "{0}: {1} {1|frame drawn|frames drawn}",
+    "{0} {0|texture en cours|textures en cours} de dessin par Claude": "{0} {0|texture|textures} being drawn by Claude"
   }
 }

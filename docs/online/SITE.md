@@ -408,13 +408,27 @@ Claude redessine des textures en dessin vectoriel, case par case, depuis le site
   avec une note dans la discussion de la case. Les **notifications Windows** du navigateur (permission
   demandée au premier « Dessiner ») disent chaque relance et la fin d'une série : « dessins terminés »
   (avec le nombre de cases) ou « arrêté » (avec la raison).
+* **Rien n'est perdu** : chaque case dessinée est gardée tout de suite dans le navigateur (localStorage,
+  avec les réglages de sa texture) : un plantage, un onglet fermé ou un redémarrage ne perd rien ; rouvrir
+  la texture remet ses dessins (sans la discussion d'avant : un message repart du dessin). Quitter
+  l'atelier ne demande confirmation que pendant un dessin.
+* **Reprendre** : une série arrêtée (refus qui ne passe pas après les relances) montre un bandeau en
+  haut de l'atelier, « Reprendre où ça en était » ; un travail non fini (plantage pendant une série, ou
+  dessins pas encore proposés) montre un bandeau en haut d'Assets : « Reprendre où ça en était » (rouvre
+  la file, remet les dessins, dessine les cases restantes), « Oublier ces dessins ». « Relancer
+  automatiquement » (gardé dans le navigateur) relance seul : après 60 s dans l'atelier (15 min quand le
+  plafond du jour est atteint ; jamais pour une clé absente ou refusée), après 20 s dans Assets quand une
+  série a été coupée par un plantage. La notification « arrêté » n'est pas répétée pour la même erreur.
 * **Deux postes** : chaque poste a sa propre session du site (même compte possible) ; une seule clé
   Claude, celle du serveur, sert à tous. Une texture dont une case se dessine, ou qui a des cases
   dessinées et pas encore proposées, est **tenue** par la session de ce poste (`ai_locks`, 3 minutes,
   renouvelées chaque minute par `POST /site/ai/locks` et par chaque réponse ; libérée en quittant
-  l'atelier). L'autre poste la voit marquée **✎** dans Assets (relu toutes les 30 s) et dans la file de
-  l'atelier, ne peut pas la dessiner (409 `AI_TEXTURE_BUSY`, `details.by`, `details.since`) et la saute
-  en enchaînant.
+  l'atelier ; chaque onglet ne relâche que les siennes, `release`). L'autre poste la voit marquée **✎**
+  dans Assets (sur la vignette et sur ses dossiers, relu toutes les 30 s) et dans la file de l'atelier,
+  ne peut pas la dessiner (409 `AI_TEXTURE_BUSY`, `details.by`, `details.since`, `details.key`) et la
+  saute en enchaînant. Une **clé API** (droit `propose`) peut tenir une texture aussi
+  (`POST /site/ai/locks {paths, release}`) : un dessin fait hors du site (cosmic-assets, Claude Code) est
+  marqué ✎ « (clé API) » de la même façon.
 * **Discussion** : une case choisie montre sa conversation ; la réponse s'écrit en direct (le SVG est
   résumé à sa longueur, le dessin montré dessous) ; un message (Entrée envoie, Maj+Entrée va à la ligne)
   demande une correction à Claude, qui garde la conversation de la case ; « Redessiner cette case »

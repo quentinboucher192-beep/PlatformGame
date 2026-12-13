@@ -381,7 +381,7 @@ describe("Atelier Claude › deux postes", () => {
         expect(err.code).toBe("AI_TEXTURE_BUSY");
         expect(err.details.by).toBe("AtelierAlice");
         expect(calls).toHaveLength(1);
-        // Another texture is free; the holder's renewal (its list) keeps its own and lets the others go.
+        // Another texture is free; a renewal keeps its list and lets go only what it releases.
         await events(await turn(b, { path: ICON, messages: first() }));
         const held = await site("POST", "/ai/locks", b, { paths: [ICON, NOVA, "sprites/none.png"] });
         expect(held.status, JSON.stringify(held.body)).toBe(200);
@@ -390,6 +390,8 @@ describe("Atelier Claude › deux postes", () => {
             [ICON, true],
         ]);
         await site("POST", "/ai/locks", a, { paths: [] });
+        expect((await seen(b)).map((l: any) => l.path)).toEqual([NOVA, ICON]);
+        await site("POST", "/ai/locks", a, { paths: [], release: [NOVA] });
         expect((await seen(b)).map((l: any) => l.path)).toEqual([ICON]);
         res = await turn(b, { path: NOVA, messages: first() });
         expect(res.status).toBe(200);
@@ -400,5 +402,23 @@ describe("Atelier Claude › deux postes", () => {
         await events(await turn(a, { path: NOVA, messages: first() }));
         expect((await seen(b)).find((l: any) => l.path === NOVA)).toMatchObject({ by: "AtelierAlice", mine: false });
         expect((await site("POST", "/ai/locks", a, { paths: "x" })).status).toBe(400);
+        expect((await site("POST", "/ai/locks", a, { paths: [], release: [1] })).status).toBe(400);
+    });
+
+    it("a drawing made outside the site, with an API key, is held and marked like the atelier's", async () => {
+        const cookie = await siteLogin(await newAdmin("AtelierKey"));
+        await publishPack();
+        const made = await site("POST", "/keys", cookie, { name: "Claude Code", rights: ["read", "propose"], expires_in_days: 30 });
+        expect(made.status, JSON.stringify(made.body)).toBe(201);
+        const key = { authorization: `Bearer ${made.body.data.key}` };
+        const held = await api("POST", `${V}/site/ai/locks`, { body: { paths: [ICON] }, headers: key });
+        expect(held.status, JSON.stringify(held.body)).toBe(200);
+        expect(held.body.data.locks).toMatchObject([{ path: ICON, by: "AtelierKey", mine: true, key: true }]);
+        expect((await site("GET", "/ai/locks", cookie)).body.data.locks).toMatchObject([{ path: ICON, mine: false, key: true }]);
+        // A key without the right to propose sees the holds, and holds nothing.
+        const reader = await site("POST", "/keys", cookie, { name: "Lecture", rights: ["read"], expires_in_days: 30 });
+        expect((await api("POST", `${V}/site/ai/locks`, { body: { paths: [NOVA] }, headers: { authorization: `Bearer ${reader.body.data.key}` } })).status).toBe(403);
+        await api("POST", `${V}/site/ai/locks`, { body: { paths: [], release: [ICON] }, headers: key });
+        expect((await site("GET", "/ai/locks", cookie)).body.data.locks).toEqual([]);
     });
 });

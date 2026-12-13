@@ -9,10 +9,12 @@
 // The drawings live in this page only: they are lost when it is left before being proposed (the page warns).
 // Three frames are drawn at once (the first of a sheet alone: it becomes the model of the others). A texture being
 // drawn is held by this session of the site (GET/POST /ai/locks): another computer sees it, and cannot draw it.
+// Each drawing is also kept in this browser (localStorage) as it comes: a crash, a closed tab or a reboot loses
+// nothing; the drawings come back when the texture is opened again, and Assets offers to resume (savedWork).
 
 import { loadImage } from "./anim.js";
 import { ApiError, api, errorText, fileUrl, uploadPng } from "./api.js";
-import { fill, h } from "./dom.js";
+import { fill, h, load, save } from "./dom.js";
 import { checkText, confirmAction } from "./fiche.js";
 import { N_, num, t, when } from "./i18n.js";
 
@@ -151,6 +153,97 @@ function paletteOf(img) {
         .join(" ");
 }
 
+// ------------------------------------------------------------------ the work kept in this browser
+
+const WORK = "cosmic-site:atelier";
+const AUTO = "cosmic-site:atelier-auto";
+
+/** The work kept here: {v, at, running (a run was going), stopped, queue [{path, name}], current, items {path: …}}. */
+export function savedWork() {
+    const w = load(WORK);
+    return w && w.v === 1 && w.items && typeof w.items === "object" && Array.isArray(w.queue) ? w : null;
+}
+
+/** The textures of `w` with drawings not proposed yet: [{path, name, drawn}]. */
+export function pendingOf(w) {
+    return Object.entries(w?.items ?? {})
+        .filter(([, x]) => x && x.proposed === null && x.svgs && Object.keys(x.svgs).length)
+        .map(([path, x]) => ({ path, name: String(x.name ?? path), drawn: Object.keys(x.svgs).length }));
+}
+
+export function forgetWork() {
+    try {
+        localStorage.removeItem(WORK);
+    } catch {
+        // Nothing kept.
+    }
+}
+
+export const autoResume = () => load(AUTO) === true;
+export const setAutoResume = (on) => save(AUTO, !!on);
+
+/** Keeps the drawings of the page (merged with the textures kept before and not opened now). */
+function keepWork() {
+    if (!A) return;
+    const items = { ...(savedWork()?.items ?? {}) };
+    for (const it of A.items) {
+        if (!it.plan) continue; // Not read yet: what was kept of it stays.
+        const svgs = {};
+        for (const c of it.cells) if (c.svg && c.png) svgs[c.k] = c.svg;
+        const keep = it.cells.filter((c) => c.state === "keep").map((c) => c.k);
+        if (!Object.keys(svgs).length && !keep.length) delete items[it.path];
+        else items[it.path] = { name: it.name, fw: it.fw, fh: it.fh, scale: it.scale, effort: it.effort, review: it.review, notes: it.notes, proposed: it.proposed, svgs, keep };
+    }
+    const work = {
+        v: 1,
+        at: new Date().toISOString(),
+        running: !!(A.running && A.inRun && !A.abort?.signal.aborted),
+        stopped: A.stopped ?? null,
+        queue: A.items.map((it) => ({ path: it.path, name: it.name })),
+        current: item()?.path ?? null,
+        items,
+    };
+    try {
+        if (!work.running && !pendingOf(work).length) localStorage.removeItem(WORK);
+        else localStorage.setItem(WORK, JSON.stringify(work));
+    } catch {
+        say(t("Ce navigateur n'a plus de place pour garder les dessins : propose la planche pour ne pas les perdre."), true);
+    }
+}
+
+/** The drawings of `item` kept here, back in their frames (its conversation is not kept: Claude starts from the drawing). */
+async function restore(item) {
+    const s = A.saved?.items?.[item.path];
+    if (!s) return;
+    if (EFFORTS.some(([v]) => v === s.effort)) item.effort = s.effort;
+    item.review = s.review !== false;
+    item.notes = typeof s.notes === "string" ? s.notes : "";
+    if (item.plan.scales.includes(s.scale)) item.scale = s.scale;
+    const { width: w, height: hh } = item.plan;
+    if (!item.plan.grid && (s.fw !== item.fw || s.fh !== item.fh) && Number.isInteger(s.fw) && Number.isInteger(s.fh) && s.fw > 0 && s.fh > 0 && !(w % s.fw) && !(hh % s.fh))
+        cut(item, s.fw, s.fh, null);
+    item.proposed = Number.isInteger(s.proposed) ? s.proposed : null;
+    for (const cell of item.cells) {
+        const svg = s.svgs?.[cell.k];
+        if (cell.state === "empty") continue;
+        if (typeof svg === "string" && !checkSvg(svg, item.fw, item.fh))
+            try {
+                cell.png = await rasterize(svg, item.fw * item.scale, item.fh * item.scale);
+                cell.svg = svg;
+                cell.view = cell.png.toDataURL("image/png");
+                cell.state = "done";
+                cell.messages = [
+                    { role: "user", content: firstPrompt(item, cell) },
+                    { role: "assistant", content: [{ type: "text", text: "```svg\n" + svg + "\n```" }] },
+                ];
+                cell.log = [{ who: "auto", text: t("Dessin retrouvé sur ce poste. La discussion d'avant n'est pas gardée : un message repart de ce dessin."), view: cell.view }];
+            } catch {
+                // Not drawable any more: to draw again.
+            }
+        if (s.keep?.includes(cell.k)) cell.state = "keep";
+    }
+}
+
 // ------------------------------------------------------------------ the textures and their frames
 
 function newItem(asset) {
@@ -173,6 +266,7 @@ function prepare(item) {
                 const side = w > hh && w % hh === 0 ? hh : hh > w && hh % w === 0 ? w : 0;
                 cut(item, side || w, side || hh, null);
             }
+            await restore(item);
         } catch (e) {
             item.error = e;
         }
@@ -209,7 +303,6 @@ function cut(item, fw, fh, used) {
 
 const drawable = (item) => item.cells.filter((c) => c.state === "wait" || c.state === "error");
 const drawn = (item) => item.cells.filter((c) => c.png && c.state === "done");
-const unsent = () => A?.items.some((it) => drawn(it).length && it.proposed === null);
 
 // ------------------------------------------------------------------ talking to Claude
 
@@ -294,6 +387,7 @@ function echoable(blocks) {
 }
 
 async function askOnce(item, cell) {
+    A.touched.add(item.path); // Held by the server from this answer on.
     let res;
     try {
         res = await fetch(TURN_URL, {
@@ -442,6 +536,7 @@ async function turns(item, cell, review) {
         cell.state = "done";
         item.proposed = null; // A new drawing: not proposed yet.
         A.drawnNow++;
+        keepWork();
         showCell(cell);
         chatOf(cell);
         if (reviewed) break;
@@ -510,12 +605,13 @@ async function guarded(item, cell, job) {
             return "stop";
         }
         if (e instanceof ApiError && e.code === "AI_TEXTURE_BUSY") {
-            item.busy = { by: e.details?.by ?? "", since: e.details?.since ?? "" };
+            item.busy = { by: byOf(e.details ?? {}), since: e.details?.since ?? "" };
             showQueue();
             if (item === A.items[A.current]) showItem();
             return "skip";
         }
         if (fatal(e)) {
+            A.stopCode = e instanceof ApiError ? e.code : "PAGE";
             A.stopped = aiErrorText(e);
             say(A.stopped, true);
             return "stop";
@@ -549,6 +645,9 @@ function aiErrorText(e) {
     }
 }
 
+/** Who holds a texture: an account, or an API key of that account (a drawing made outside the site). */
+const byOf = (l) => (l.key ? t("{0} (clé API)", l.by || "?") : l.by || "?");
+
 const busyText = ({ by, since }) =>
     t("Texture en cours de dessin sur un autre poste ({0}, depuis {1}) : attends qu'il ait fini, ou choisis une autre texture.", by || "?", since ? when(since) : "…");
 
@@ -565,7 +664,7 @@ function setLocks(list) {
     for (const it of A.items) {
         const l = other.get(it.path);
         if ((l?.since ?? null) === (it.busy?.since ?? null)) continue;
-        it.busy = l ? { by: l.by, since: l.since } : null;
+        it.busy = l ? { by: byOf(l), since: l.since } : null;
         changed = true;
         current ||= it === item();
     }
@@ -578,8 +677,11 @@ function setLocks(list) {
 async function hold() {
     if (!A) return;
     const box = A.box;
+    const paths = held();
+    const release = [...A.touched].filter((p) => !paths.includes(p));
+    A.touched = new Set(paths);
     try {
-        const r = await api("POST", "/ai/locks", { paths: held() });
+        const r = await api("POST", "/ai/locks", { paths, release });
         if (A?.box === box) setLocks(r.locks);
     } catch (e) {
         if (e instanceof ApiError && e.sessionLost && A?.box === box) A.env.failed(e);
@@ -609,17 +711,25 @@ async function exclusive(job, notifyEnd = false) {
     if (A.running) return;
     if (notifyEnd) askNotifications();
     A.running = true;
+    A.inRun = notifyEnd;
     A.abort = new AbortController();
     A.drawnNow = 0;
     A.stopped = null;
+    A.stopCode = null;
     showActions();
+    showBanner();
+    keepWork();
     try {
         await job();
     } finally {
         // A is null once the atelier is left (closeAtelier) in the middle of the job.
         if (A) A.running = false;
         if (A?.box.isConnected) {
-            if (notifyEnd && !A.abort.signal.aborted)
+            keepWork();
+            // A run stopped after a refusal that is not the same as the last one: said once, not every relaunch.
+            const said = A.stopped && A.stopCode === A.lastStopCode;
+            if (A.stopped) A.lastStopCode = A.stopCode;
+            if (notifyEnd && !A.abort.signal.aborted && !said)
                 notify(
                     A.stopped ? t("Atelier Claude arrêté") : t("Atelier Claude : dessins terminés"),
                     A.stopped ??
@@ -630,8 +740,69 @@ async function exclusive(job, notifyEnd = false) {
             showActions();
             showQueue();
             showChat();
+            if (notifyEnd) showBanner();
         }
     }
+}
+
+// ------------------------------------------------------------------ a run stopped: resume
+
+/** Seconds before an automatic resume after `code` (0: it will not pass by itself). */
+const resumeWait = (code) => (["AI_NOT_CONFIGURED", "AI_KEY_REFUSED"].includes(code) ? 0 : code === "AI_BUDGET_REACHED" ? 900 : 60);
+
+/** The band at the top after a run stopped: « Reprendre où ça en était », and the automatic resume (a countdown). */
+function showBanner() {
+    if (!A?.banner) return;
+    clearInterval(A.countdown);
+    if (A.running || !A.stopped) return fill(A.banner);
+    const auto = autoResume();
+    const wait = resumeWait(A.stopCode);
+    const line = h("span", { class: "small", role: "status" });
+    fill(
+        A.banner,
+        h(
+            "div",
+            { class: "card warn-card resume-bar", role: "alert" },
+            h("p", {}, t("Le dessin s'est arrêté : {0}", A.stopped)),
+            h(
+                "div",
+                { class: "resume-actions" },
+                h("button", { type: "button", class: "button primary", disabled: !A.configured, onclick: () => runAll() }, t("Reprendre où ça en était")),
+                h(
+                    "label",
+                    { class: "setting-check" },
+                    h("input", {
+                        type: "checkbox",
+                        checked: auto,
+                        onchange: (ev) => {
+                            setAutoResume(ev.currentTarget.checked);
+                            showBanner();
+                        },
+                    }),
+                    " ",
+                    t("Relancer automatiquement"),
+                ),
+                line,
+            ),
+        ),
+    );
+    if (!auto) return;
+    if (!wait) {
+        line.textContent = t("Pas de reprise automatique : cette erreur ne passera pas toute seule.");
+        return;
+    }
+    let left = wait;
+    const tick = () => {
+        if (!A?.banner?.isConnected) return clearInterval(A?.countdown);
+        if (left <= 0) {
+            clearInterval(A.countdown);
+            runAll();
+            return;
+        }
+        line.textContent = t("Reprise automatique dans {0} s.", left--);
+    };
+    A.countdown = setInterval(tick, 1000);
+    tick();
 }
 
 /** « Dessiner » : the frames left of the texture shown, then (when chosen) of the next ones. */
@@ -710,6 +881,7 @@ async function propose(item) {
         if (!blob) throw new Error("png");
         const r = await uploadPng(item.path, blob);
         item.proposed = r.revision.revision;
+        keepWork();
         say(t("Planche proposée : révision {0} de {1}. Ouvre sa fiche pour l'essayer dans ton jeu, puis la publier.", r.revision.revision, item.name));
         A.env.changed();
     } catch (e) {
@@ -751,6 +923,7 @@ async function rescale(item, k) {
             }
     } finally {
         A.running = false;
+        keepWork();
         showItem();
     }
 }
@@ -832,7 +1005,7 @@ function showItem() {
         );
     const effort = h(
         "select",
-        { id: "atelier-effort", onchange: (ev) => (it.effort = ev.currentTarget.value) },
+        { id: "atelier-effort", onchange: (ev) => ((it.effort = ev.currentTarget.value), keepWork()) },
         EFFORTS.map(([v, label]) => h("option", { value: v, selected: it.effort === v }, t(label))),
     );
     const fw = h("input", { type: "number", min: 1, max: plan.width, value: it.fw, disabled: locked, class: "num", "aria-label": t("Largeur d'une case") });
@@ -841,6 +1014,7 @@ function showItem() {
     const notes = h("textarea", { id: "atelier-notes", rows: 2, maxlength: 2000, placeholder: t("Ex. : plus de lueur cyan, contour plus fin…") });
     notes.value = it.notes;
     notes.addEventListener("input", () => (it.notes = notes.value));
+    notes.addEventListener("change", keepWork);
     const settings = h(
         "div",
         { class: "atelier-settings card" },
@@ -888,7 +1062,7 @@ function showItem() {
         h(
             "label",
             { class: "setting-check" },
-            h("input", { type: "checkbox", checked: it.review, onchange: (ev) => (it.review = ev.currentTarget.checked) }),
+            h("input", { type: "checkbox", checked: it.review, onchange: (ev) => ((it.review = ev.currentTarget.checked), keepWork()) }),
             " ",
             t("Relecture : Claude compare chaque dessin à l'original et le corrige (un appel de plus par case)"),
         ),
@@ -1072,6 +1246,7 @@ function showChat() {
                     disabled: A.running,
                     onclick: () => {
                         cell.state = cell.state === "keep" ? (cell.png ? "done" : "wait") : "keep";
+                        keepWork();
                         showCell(cell);
                         showChat();
                     },
@@ -1120,15 +1295,24 @@ function showLive() {
 }
 
 function unloadGuard(ev) {
-    if (A && A.box.isConnected && (A.running || unsent())) {
+    if (A && A.box.isConnected && A.running) {
         ev.preventDefault();
         ev.returnValue = "";
     }
 }
 
-/** Leaves the atelier (after a confirmation when drawings would be lost), then `then`. */
+/** Leaves the atelier (after a confirmation while Claude draws), then `then`. */
 async function leave(then) {
-    if ((A.running || unsent()) && !(await confirmAction(t("Quitter l'atelier ?"), t("Les dessins qui n'ont pas été proposés seront perdus."), t("Quitter"), true))) return;
+    if (
+        A.running &&
+        !(await confirmAction(
+            t("Quitter l'atelier ?"),
+            t("Le dessin en cours s'arrête. Les cases déjà dessinées restent gardées sur ce poste : le bandeau en haut des assets permet de reprendre."),
+            t("Quitter"),
+            true,
+        ))
+    )
+        return;
     closeAtelier();
     then();
 }
@@ -1137,19 +1321,38 @@ async function leave(then) {
 export function closeAtelier() {
     if (!A) return;
     A.abort?.abort();
+    keepWork(); // Aborted: kept as a work to resume, no more as a run going on.
     clearInterval(A.holdTimer);
+    clearInterval(A.countdown);
     window.removeEventListener("beforeunload", unloadGuard);
+    const release = [...A.touched];
     A = null;
-    return api("POST", "/ai/locks", { paths: [] }).catch(() => {}); // Freed now rather than in 3 minutes.
+    return api("POST", "/ai/locks", { paths: [], release }).catch(() => {}); // Freed now rather than in 3 minutes.
 }
 
 /**
  * The atelier for `assets` (images of the pack that may be replaced) in `box`. env: {failed(e), changed(), back(),
- * openFiche(path)}.
+ * openFiche(path)}; resume: {current} to draw on from that texture (the work kept here, savedWork).
  */
-export async function renderAtelier(box, assets, env) {
+export async function renderAtelier(box, assets, env, resume = null) {
     closeAtelier();
-    A = { box, env, items: assets.map(newItem), current: 0, running: false, abort: null, chain: true, cost: 0, budget: null, configured: false, chat: null, holdTimer: setInterval(hold, HOLD_MS) };
+    A = {
+        box,
+        env,
+        items: assets.map(newItem),
+        current: 0,
+        running: false,
+        abort: null,
+        chain: true,
+        cost: 0,
+        budget: null,
+        configured: false,
+        chat: null,
+        touched: new Set(),
+        saved: savedWork(),
+        holdTimer: setInterval(hold, HOLD_MS),
+    };
+    A.banner = h("div", {});
     window.addEventListener("beforeunload", unloadGuard);
     A.status = h("p", { class: "status-line dim", role: "status" });
     A.budgetLine = h("p", { class: "dim small" });
@@ -1171,6 +1374,7 @@ export async function renderAtelier(box, assets, env) {
             ),
             A.budgetLine,
         ),
+        A.banner,
         missing,
         A.queue,
         A.status,
@@ -1202,5 +1406,9 @@ export async function renderAtelier(box, assets, env) {
         if (e instanceof ApiError && e.sessionLost) return env.failed(e);
         say(errorText(e), true);
     }
-    await select(0);
+    // « Reprendre » (Assets): the texture where it was, its drawings back (restore), then the frames left.
+    await select(Math.max(0, A.items.findIndex((it) => it.path === resume?.current)));
+    if (A?.box !== box) return;
+    hold();
+    if (resume && A.configured) runAll();
 }

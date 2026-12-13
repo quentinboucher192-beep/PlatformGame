@@ -399,12 +399,13 @@ export async function aiTurn(ctx: Ctx): Promise<Response> {
     return ai.turn(ctx, await requireSite(ctx));
 }
 
+// The holds, with a key too: a drawing made outside the site (cosmic-assets, Claude Code) is marked ✎ like the atelier's.
 export async function aiLocks(ctx: Ctx): Promise<Response> {
-    return ai.locks(ctx, await requireSite(ctx));
+    return ai.locks(ctx, await requireAccess(ctx, "read"));
 }
 
 export async function aiHoldLocks(ctx: Ctx): Promise<Response> {
-    return ai.holdLocks(ctx, await requireSite(ctx));
+    return ai.holdLocks(ctx, await requireAccess(ctx, "propose"));
 }
 
 /** GET /site/assets/template?path=… — « Pour une IA d'images »: the sheet (.zip) of a texture. */

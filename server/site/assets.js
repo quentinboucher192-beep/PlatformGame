@@ -12,10 +12,10 @@
 
 import { clipsOf, loadImage, playClips } from "./anim.js";
 import { ApiError, api, errorText, fileUrl, revisionFileUrl, thumbUrl, zipUrl } from "./api.js";
-import { closeAtelier, renderAtelier } from "./atelier.js";
+import { autoResume, closeAtelier, forgetWork, pendingOf, renderAtelier, savedWork, setAutoResume } from "./atelier.js";
 import { bulkBox, bulkInit, importDrop, importFiles, publishMany } from "./bulk.js";
 import { fill, fold, h, load, save } from "./dom.js";
-import { closeFiche, renderFiche } from "./fiche.js";
+import { closeFiche, confirmAction, renderFiche } from "./fiche.js";
 import { N_, bytes, num, t, tn, when } from "./i18n.js";
 
 const KEY = "cosmic-site:assets";
@@ -215,7 +215,7 @@ function badgesOf(path) {
     const out = [];
     // A texture Claude draws in the atelier (GET /ai/locks): not to be drawn on two computers at once.
     const l = S.aiLocks.get(path);
-    if (l) out.push(["drawing", "✎", l.mine ? t("En cours de dessin par Claude sur ce poste") : t("En cours de dessin par Claude sur un autre poste ({0})", l.by || "?")]);
+    if (l) out.push(["drawing", "✎", l.mine ? t("En cours de dessin par Claude sur ce poste") : t("En cours de dessin par Claude sur un autre poste ({0})", l.key ? t("{0} (clé API)", l.by || "?") : l.by || "?")]);
     const c = S.changes.get(path);
     if (!c) return out;
     if (c.published) out.push(["published", t("Modifié"), t("Révision {0} en ligne", c.published.revision)]);
@@ -263,11 +263,16 @@ function thumbBox(a, cls) {
 // ------------------------------------------------------------------ tree
 
 function folderButton(key, label, count, depth) {
+    // ✎: textures of this folder (or below) being drawn by Claude (the atelier, or a key).
+    const drawing = key === ALL ? S.aiLocks.size : key === FAV || key === MOD ? 0 : (S.lockCount.get(key.startsWith(MODP) ? key.slice(MODP.length) : key) ?? 0);
+    const what = drawing ? t("{0} {0|texture en cours|textures en cours} de dessin par Claude", drawing) : "";
     // The first entries (Favoris, Tous les assets, Modifiés) wrap rather than being cut.
     const b = h(
         "button",
-        { type: "button", class: "tree-folder", title: label, "aria-current": S.folder === key ? "true" : false, onclick: () => openFolder(key) },
+        { type: "button", class: "tree-folder", title: drawing ? `${label} · ${what}` : label, "aria-current": S.folder === key ? "true" : false, onclick: () => openFolder(key) },
         h("span", { class: SPECIAL.has(key) ? "tree-label wrap" : "tree-label" }, label),
+        drawing ? h("span", { class: "drawing-mark", "aria-hidden": "true" }, "✎") : null,
+        drawing ? h("span", { class: "sr-only" }, what) : null,
         h("span", { class: "count" }, num(count)),
     );
     b.style.setProperty("--depth", String(depth));
@@ -604,8 +609,9 @@ function drawable(paths) {
 
 // ------------------------------------------------------------------ Atelier Claude (atelier.js)
 
-function openAtelier(assets) {
+function openAtelier(assets, resume = null) {
     if (!assets.length) return;
+    clearInterval(resumeTimer);
     S.explorer.hidden = true;
     S.atelierBox.hidden = false;
     window.scrollTo(0, 0);
@@ -617,12 +623,99 @@ function openAtelier(assets) {
             hideAtelier();
             openFiche(path);
         },
-    });
+    }, resume);
+}
+
+// ------------------------------------------------------------------ a drawing of the atelier not finished: resume
+
+let resumeTimer = 0;
+
+/** The band at the top of Assets: the work of the atelier kept in this browser (a crash, a tab closed, a run left). */
+function renderResume() {
+    clearInterval(resumeTimer);
+    if (!S?.resumeBar) return;
+    const w = savedWork();
+    const pending = pendingOf(w);
+    if (!w || (!w.running && !pending.length)) return fill(S.resumeBar);
+    const paths = [...new Set([...w.queue.map((q) => q.path), ...pending.map((p) => p.path)])];
+    const assets = drawable(paths);
+    const auto = autoResume();
+    const line = h("span", { class: "small", role: "status" });
+    const resume = () => openAtelier(assets, { current: w.current });
+    fill(
+        S.resumeBar,
+        h(
+            "div",
+            { class: "card warn-card resume-bar", role: "region", "aria-label": t("Atelier Claude") },
+            h("p", {}, w.running ? t("Atelier Claude : le dessin a été interrompu avant la fin.") : t("Atelier Claude : des dessins gardés sur ce poste n'ont pas encore été proposés.")),
+            pending.length ? h("p", { class: "dim small" }, pending.map((p) => t("{0} : {1} {1|case dessinée|cases dessinées}", p.name, p.drawn)).join(" · ")) : null,
+            h(
+                "div",
+                { class: "resume-actions" },
+                h("button", { type: "button", class: "button primary", disabled: !assets.length, onclick: resume }, t("Reprendre où ça en était")),
+                h(
+                    "button",
+                    {
+                        type: "button",
+                        class: "button ghost",
+                        onclick: async () => {
+                            if (!(await confirmAction(t("Oublier ces dessins ?"), t("Les dessins gardés sur ce poste et pas encore proposés seront effacés."), t("Oublier"), true))) return;
+                            forgetWork();
+                            renderResume();
+                        },
+                    },
+                    t("Oublier ces dessins"),
+                ),
+                h(
+                    "label",
+                    { class: "setting-check" },
+                    h("input", {
+                        type: "checkbox",
+                        checked: auto,
+                        onchange: (ev) => {
+                            setAutoResume(ev.currentTarget.checked);
+                            renderResume();
+                        },
+                    }),
+                    " ",
+                    t("Relancer automatiquement"),
+                ),
+                line,
+            ),
+        ),
+    );
+    // A run cut by a crash starts again by itself when chosen (20 s to change one's mind).
+    if (!auto || !w.running || !assets.length) return;
+    let left = 20;
+    const tick = () => {
+        if (!S?.resumeBar?.isConnected || S.explorer.hidden) return clearInterval(resumeTimer);
+        if (left <= 0) {
+            clearInterval(resumeTimer);
+            resume();
+            return;
+        }
+        line.textContent = t("Reprise automatique dans {0} s.", left--);
+    };
+    resumeTimer = setInterval(tick, 1000);
+    tick();
 }
 
 const LOCK_POLL_MS = 30_000;
 let lockTimer = 0;
 const locksOf = (r) => new Map((r.locks ?? []).map((l) => [l.path, l]));
+
+/** The holds, and how many of them each folder holds (its sub-folders counted, as the tree counts). */
+function setLocks(map) {
+    S.aiLocks = map;
+    S.lockCount = new Map();
+    for (const path of map.keys()) {
+        let id = S.byPath.get(path)?.folder;
+        while (id) {
+            S.lockCount.set(id, (S.lockCount.get(id) ?? 0) + 1);
+            id = S.folderById.get(id)?.parent;
+        }
+    }
+}
 
 /** The ✎ badges again, while the explorer is shown: another computer may have started or finished a texture. */
 async function pollLocks() {
@@ -631,7 +724,8 @@ async function pollLocks() {
     try {
         const next = locksOf(await api("GET", "/ai/locks"));
         if (S !== s || JSON.stringify([...next]) === JSON.stringify([...S.aiLocks])) return;
-        S.aiLocks = next;
+        setLocks(next);
+        renderTree();
         renderGrid();
         renderDetail();
     } catch {
@@ -641,6 +735,7 @@ async function pollLocks() {
 
 function hideAtelier() {
     closeAtelier()?.then(pollLocks);
+    renderResume();
     if (!S || S.atelierBox.hidden) return;
     S.atelierBox.hidden = true;
     fill(S.atelierBox);
@@ -1165,8 +1260,8 @@ export async function renderAssets(main, context) {
         fiche: false,
         fichePath: null,
         pushed: false,
-        aiLocks: locksOf(locks),
     };
+    setLocks(locksOf(locks));
     setChanges(changes);
     clearInterval(lockTimer);
     lockTimer = setInterval(pollLocks, LOCK_POLL_MS);
@@ -1210,9 +1305,11 @@ export async function renderAssets(main, context) {
     });
     S.ficheBox = h("section", { class: "fiche", hidden: true, "aria-label": t("Fiche de la texture") });
     S.atelierBox = h("section", { class: "atelier", hidden: true, "aria-label": t("Atelier Claude") });
+    S.resumeBar = h("div", {});
     S.explorer = h(
         "section",
         { class: "assets" },
+        S.resumeBar,
         h(
             "div",
             { class: "assets-head" },
@@ -1244,6 +1341,7 @@ export async function renderAssets(main, context) {
         ),
     );
     fill(main, S.explorer, S.ficheBox, S.atelierBox);
+    renderResume();
     dropToImport(browser);
     // A phone starts with the folders folded.
     if (window.matchMedia("(max-width: 760px)").matches) S.tree.parentElement.open = false;

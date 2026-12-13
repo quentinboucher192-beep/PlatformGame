@@ -204,6 +204,11 @@ table.log { width: 100%; border-collapse: collapse; }
 .state-versions { color: var(--dim); border-color: var(--dim); }
 .state-trial { color: var(--accent); border-color: var(--accent); }
 .state-drawing { color: #b48cff; border-color: #b48cff; }
+.drawing-mark { color: #b48cff; flex: 0 0 auto; font-size: .85rem; }
+.resume-bar { margin: 0 0 .8rem; }
+.resume-bar p { margin: 0 0 .4rem; }
+.resume-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; }
+.resume-actions .setting-check { margin: 0; }
 .state-retired { color: var(--dim); }
 .state-rejected { color: var(--danger); border-color: var(--danger); }
 .danger { background: var(--danger); border-color: var(--danger); color: var(--bg); font-weight: 600; }

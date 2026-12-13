@@ -163,27 +163,34 @@ function claimStatement(ctx: Ctx, auth: SiteAuth, paths: string[]): D1PreparedSt
 const LOCK_LIST = `SELECT l.path, l.session, l.since, p.username FROM ai_locks l LEFT JOIN players p ON p.id = l.player_id WHERE l.expires_at > ?1 ORDER BY l.path`;
 
 function lockList(rows: { path: string; session: string; since: string; username: string | null }[], auth: SiteAuth) {
-    return rows.map((r) => ({ path: r.path, by: r.username ?? "", since: r.since, mine: r.session === auth.sessionHash }));
+    return rows.map((r) => ({ path: r.path, by: r.username ?? "", since: r.since, mine: r.session === auth.sessionHash, key: r.session.startsWith("key:") }));
 }
 
-/** GET /site/ai/locks — {locks: [{path, by, since, mine}]}: `mine`, held by this session of the site. */
+/** GET /site/ai/locks — {locks: [{path, by, since, mine, key}]}: `mine`, held by this session; `key`, by an API key. */
 export async function locks(ctx: Ctx, auth: SiteAuth): Promise<Response> {
     const { results } = await ctx.env.DB.prepare(LOCK_LIST).bind(nowIso()).all<{ path: string; session: string; since: string; username: string | null }>();
     return json(ctx, { locks: lockList(results, auth) });
 }
 
-/** POST /site/ai/locks {paths} — this session holds `paths` (those of the pack; another session's stay its) and releases its others. */
+/**
+ * POST /site/ai/locks {paths, release?} — this session holds `paths` (those of the pack; another session's stay its)
+ * and lets `release` go (only those: two tabs of one session each hold their own textures).
+ */
 export async function holdLocks(ctx: Ctx, auth: SiteAuth): Promise<Response> {
     await rateLimit(ctx, RULES.siteWrite, "player:" + auth.player.id);
-    const raw = (await readJsonObject(ctx, 128 * 1024)).paths;
-    if (!Array.isArray(raw) || raw.length > LOCKS_MAX || !raw.every((p) => str(p, 512)))
-        throw Errors.validation([{ field: "paths", message: `liste de ${LOCKS_MAX} chemins au plus attendue` }]);
+    const body = await readJsonObject(ctx, 256 * 1024);
+    const list = (field: string, raw: unknown): string[] => {
+        if (!Array.isArray(raw) || raw.length > LOCKS_MAX || !raw.every((p) => str(p, 512)))
+            throw Errors.validation([{ field, message: `liste de ${LOCKS_MAX} chemins au plus attendue` }]);
+        return [...new Set(raw as string[])];
+    };
     const pack = await loadCurrentPack(ctx.env);
-    const paths = [...new Set(raw as string[])].filter((p) => pack?.byPath.has(p));
+    const paths = list("paths", body.paths).filter((p) => pack?.byPath.has(p));
+    const release = list("release", body.release ?? []).filter((p) => !paths.includes(p));
     const now = nowIso();
     const db = ctx.env.DB;
     const out = await db.batch([
-        db.prepare("DELETE FROM ai_locks WHERE expires_at <= ?1 OR (session = ?2 AND path NOT IN (SELECT value FROM json_each(?3)))").bind(now, auth.sessionHash, JSON.stringify(paths)),
+        db.prepare("DELETE FROM ai_locks WHERE expires_at <= ?1 OR (session = ?2 AND path IN (SELECT value FROM json_each(?3)))").bind(now, auth.sessionHash, JSON.stringify(release)),
         claimStatement(ctx, auth, paths),
         db.prepare(LOCK_LIST).bind(now),
     ]);
@@ -311,7 +318,7 @@ export async function turn(ctx: Ctx, auth: SiteAuth): Promise<Response> {
     ]);
     const holder = held[1]!.results[0] as { session: string; since: string; username: string | null } | undefined;
     if (holder && holder.session !== auth.sessionHash)
-        throw new ApiError(409, "AI_TEXTURE_BUSY", "Cette texture est en cours de dessin sur un autre poste.", { by: holder.username ?? "", since: holder.since });
+        throw new ApiError(409, "AI_TEXTURE_BUSY", "Cette texture est en cours de dessin sur un autre poste.", { by: holder.username ?? "", since: holder.since, key: holder.session.startsWith("key:") });
     const limit = budgetLimit(ctx);
     const spent = await spentToday(ctx);
     if (spent >= limit)
