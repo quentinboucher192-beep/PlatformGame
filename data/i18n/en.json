@@ -21479,6 +21479,7 @@
     "template <chemin> [--scale 2|4] [--out <fichier.zip>] [--force]": "template <path> [--scale 2|4] [--out <file.zip>] [--force]",
     "Télécharge la fiche pour une IA d'images (.zip) : original.png, gabarit.png, la palette, fiche.md et fiche.en.md. --scale 2 ou 4 : la fiche d'une texture haute résolution, ×2 ou ×4 de l'original (si le fichier l'accepte), que propose envoie ensuite telle quelle.": "Downloads the sheet for an image AI (.zip): original.png, gabarit.png (the template), the palette, fiche.md and fiche.en.md. --scale 2 or 4: the sheet of a high-resolution texture, ×2 or ×4 of the original (when the file accepts it), which propose then sends as it is.",
     "--scale attend 1, 2 ou 4 (la résolution par rapport à l'original).": "--scale expects 1, 2 or 4 (the resolution against the original).",
-    "révision {0} en ligne (×{1})": "revision {0} live (×{1})"
+    "révision {0} en ligne (×{1})": "revision {0} live (×{1})",
+    "la même fiche à ×2 de l'original (haute résolution)": "the same sheet at ×2 the original (high resolution)"
   }
 }

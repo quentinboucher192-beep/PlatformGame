@@ -52968,6 +52968,12 @@
    ]
   },
   {
+   "fr": "la même fiche à ×2 de l'original (haute résolution)",
+   "where": [
+    "server/site/keys.js"
+   ]
+  },
+  {
    "fr": "La même heure",
    "where": [
     "data/raids/essais/sentinelle/zone_1.json",
