@@ -6,6 +6,9 @@ This document is the contract between the asset generators (`tools/assetgen/`) a
 engine code. Every path below is relative to `assets/`. The engine loads exactly these
 files; changing a name, frame size or frame count requires updating the matching JSON.
 
+To have an image AI redraw an asset in this style, see the prompt guide [IA_IMAGES.md](IA_IMAGES.md)
+(French, prompts in English).
+
 All art is **pixel art**, drawn at 1x (one texel = one world pixel). The world camera shows
 480x270 world pixels at zoom 1 and is scaled to the window with the `PIXELART` scale mode.
 Tiles are 16x16. All sprites face **right**; the engine mirrors them horizontally.

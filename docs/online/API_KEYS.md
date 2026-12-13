@@ -109,6 +109,9 @@ Sur la fiche d'un PNG : **« Pour une IA d'images »** › « Télécharger la f
 | `gabarit.png` | Mêmes dimensions : la grille des images de la planche (cases utilisées plus marquées), le point d'ancrage et la ligne du sol de chaque case ; pour une image simple, son contour |
 | `palette.png`, `palette.txt` | « Couleurs de l'original » : les couleurs les plus présentes et leur part (`#rrggbb  12.5%`). Le jeu n'a pas de palette par planète : c'est celle de l'image |
 
+Les prompts à joindre à la fiche (style commun, palettes, gabarits par type d'asset, plusieurs IA dans le
+même style) : [IA_IMAGES.md](../IA_IMAGES.md).
+
 Un fichier verrouillé (lu par la simulation) a aussi sa fiche : elle dit qu'il ne peut pas être remplacé.
 
 ## L'outil `cosmic-assets`
