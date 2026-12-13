@@ -231,7 +231,7 @@ async function assertApplicable(ctx: Ctx, r: RevisionRow): Promise<void> {
     const pack = await loadCurrentPack(ctx.env);
     const asset = pack?.byPath.get(r.path);
     if (!pack || !asset) throw Errors.conflict("ASSET_NOT_IN_PACK", "Cet asset n'est plus dans le paquet d'assets actuel : sa révision ne peut plus être essayée ni publiée.");
-    if (asset.locked) throw Errors.conflict("ASSET_LOCKED", "Fichier verrouillé : la simulation ou les replays le lisent, il ne peut pas être remplacé.");
+    if (asset.locked) throw Errors.conflict("ASSET_LOCKED", "Fichier verrouillé : le jeu s'en sert comme donnée (simulation, replays ou table), il ne peut pas être remplacé.");
     if (asset.type !== "image") throw Errors.conflict("ASSET_NOT_IMAGE", "Seules les images PNG peuvent être remplacées.");
     const base = asset.sha256 || (await originalOf(ctx, pack, asset)).sha256;
     if (r.base_sha256 !== base)

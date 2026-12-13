@@ -100,6 +100,8 @@ std::string sizeText(int64_t bytes) {
 
 class NotificationsScene : public Scene {
 public:
+    // 2.149: a « moment sûr » for the modal « Nouvelles textures » (assetovr::safeScreens).
+    const char* safeMomentName() const override { return "notifications"; }
     explicit NotificationsScene(GameServices& g, int tab) : g_(g), ui_(g), tab_(tab) {}
 
     void onEnter() override {

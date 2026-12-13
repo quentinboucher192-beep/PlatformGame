@@ -125,6 +125,9 @@ void checkStructure(const Json& j) {
         total += bytes;
         CHECK(a.at("unused").is_boolean());
         unused += a.at("unused").get<bool>() ? 1 : 0;
+        // 2.149: « locked » always written: null, or why the management site may never replace the file.
+        CHECK(a.at("locked").is_null() || a.at("locked").is_string());
+        CHECK((jstr(a, "path") == "online/earth_countries.png") == (a.at("locked").is_string() && a.at("locked").get<std::string>() == "data"));
         // Every field of an entry is there, with its kind.
         for (const char* k : {"path", "name", "type", "folder", "sheet"}) CHECK(a.at(k).is_string());
         for (const char* k : {"bytes", "width", "height", "frames", "durationMs", "sampleRate", "channels"}) CHECK(a.at(k).is_number_integer());

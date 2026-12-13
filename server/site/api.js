@@ -139,7 +139,7 @@ export function errorText(e) {
         case "ASSET_NOT_IN_PACK":
             return t("Cet asset n'est plus dans le paquet d'assets actuel.");
         case "ASSET_LOCKED":
-            return t("Fichier verrouillé : la simulation ou les replays le lisent, il ne peut pas être remplacé.");
+            return t("Fichier verrouillé : le jeu s'en sert comme donnée (simulation, replays ou table), il ne peut pas être remplacé.");
         case "ASSET_NOT_IMAGE":
             return t("Seules les images PNG peuvent être remplacées.");
         case "OVERRIDE_UNAVAILABLE":

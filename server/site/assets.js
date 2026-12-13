@@ -522,7 +522,7 @@ function renderDetail() {
     if (a.sha256) facts.push(fact(t("Empreinte SHA-256"), a.sha256.slice(0, 16) + "…", true));
     if (published) facts.push(fact(t("En ligne"), t("Révision {0}, publiée le {1} par {2}", published.revision, when(published.published_at), published.by?.username ?? t("un compte supprimé"))));
     if (change?.proposals.length) facts.push(fact(t("Propositions"), change.proposals.map((p) => t("révision {0}", p.revision)).join(", ")));
-    if (a.locked) facts.push(fact(t("Verrouillé"), t("la simulation ou les replays le lisent : il ne peut pas être remplacé.")));
+    if (a.locked) facts.push(fact(t("Verrouillé"), t("le jeu s'en sert comme donnée (simulation, replays ou table) : il ne peut pas être remplacé.")));
     const uses = a.uses.length
         ? h(
               "ul",

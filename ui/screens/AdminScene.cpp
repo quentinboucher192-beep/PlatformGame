@@ -26,6 +26,7 @@
 #include <chrono>
 #include <ctime>
 #include <functional>
+#include <format>
 #include <memory>
 #include <string>
 #include <vector>
@@ -34,6 +35,7 @@
 #include "engine/core/I18n.h"
 #include "game/levels/LevelTimer.h"
 #include "game/GameServices.h"
+#include "game/content/AssetCatalog.h"
 #include "game/online/AdminView.h"
 #include "game/online/Clans.h"
 #include "game/online/OnlineSession.h"
@@ -99,6 +101,8 @@ std::string tierTimeText(int64_t ms) {
 
 class AdminScene : public Scene {
 public:
+    // 2.149: a « moment sûr » for the modal « Nouvelles textures » (assetovr::safeScreens), but on the TAS page.
+    const char* safeMomentName() const override { return current() == "tas" ? "" : "admin"; }
     AdminScene(GameServices& g, std::string open)
         : g_(g), ui_(g), calendar_(g, ui_, [this](const std::string& m, bool e) { say(m, e); }, [this](const ApiResult& r) { return lostRole(r); }),
           backups_(g, [this](const std::string& m, bool e) { say(m, e); }, [this](const ApiResult& r) { return lostRole(r); }),
@@ -1788,6 +1792,39 @@ private:
         // 2.148 (site.ts): the site de gestion — a one-time login link made from this screen, a session opened with it.
         if (action == "admin_site_link") return {"Site", ui.theme().accent, "a créé un lien de connexion au site de gestion"};
         if (action == "site_login") return {"Site", ui.theme().accent, "s'est connecté au site de gestion"};
+        // 2.149 (docs/ASSET_OVERRIDES.md): a texture replaced from the management site — proposed, tried by an
+        // administrator in their own game, published to every player, refused, or given back its original.
+        if (const Json a = jfield(e, "asset", Json()); a.is_object() && action.rfind("admin_asset_", 0) == 0) {
+            const std::string path = jstr(a, "path", "?");
+            const int rev = jget<int>(a, "revision", 0), prev = jget<int>(a, "previous_revision", 0);
+            const int w = jget<int>(a, "width", 0), h = jget<int>(a, "height", 0);
+            const int64_t bytes = jget<int64_t>(a, "bytes", 0);
+            // The pieces after the sentence, each translated on its own (« · » between them).
+            std::vector<std::string> facts;
+            if (w > 0 && h > 0) facts.push_back(std::format("{} × {}", w, h));
+            if (bytes > 0) facts.push_back(formatBytes(static_cast<uint64_t>(bytes)));
+            auto line = [](std::string head, const std::vector<std::string>& more) {
+                for (const std::string& m : more) head += " · " + m;
+                return head;
+            };
+            if (action == "admin_asset_uploaded") return {"Textures", ui.theme().accent, line(std::format("a proposé la révision {} de {}", rev, path), facts)};
+            if (action == "admin_asset_trial")
+                return {"Textures", ui.theme().warm, line(std::format("essaie la révision {} de {} dans son jeu", rev, path), facts)};
+            // The trial ended without a decision (the site's « Terminer l'essai »): the administrator's game back to
+            // the published version, or to the original.
+            if (action == "admin_asset_trial_ended")
+                return {"Textures", ui.theme().textDim, std::format("a terminé l'essai de la révision {} de {}", rev, path)};
+            if (action == "admin_asset_published") {
+                facts.push_back(prev > 0 ? std::format("remplace la révision {}", prev) : std::string("remplace l'original"));
+                return {"Textures", ui.theme().success, line(std::format("a publié la révision {} de {}", rev, path), facts)};
+            }
+            if (action == "admin_asset_rejected")
+                return {"Textures", ui.theme().danger,
+                        line(std::format("a refusé la révision {} de {}", rev, path), reason.empty() ? std::vector<std::string>{} : std::vector<std::string>{"motif : " + reason})};
+            if (action == "admin_asset_restored")
+                return {"Textures", ui.theme().warm,
+                        line(std::format("a rendu l'original à {}", path), prev > 0 ? std::vector<std::string>{std::format("révision {} retirée", prev)} : std::vector<std::string>{})};
+        }
         // 0305 (coopRooms.ts): an administrator seated in someone else's online room changed its level before the game.
         if (const Json coop = jfield(e, "coop", Json()); coop.is_object() && action == "admin_coop_level_changed") {
             auto title = [](const Json& l) { return l.is_object() ? "« " + jstr(l, "title", jstr(l, "id", "?")) + " »" : std::string("« ? »"); };

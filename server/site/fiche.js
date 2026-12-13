@@ -22,7 +22,7 @@ const CHECK_TEMPLATES = new Set([
     N_("Seules les images PNG peuvent être remplacées : cet asset est de type « {0} »."),
     N_("L'original n'est pas un fichier PNG lisible : il ne peut pas être remplacé."),
     N_("Affichage seulement : la simulation et les replays ne lisent pas ce fichier, les records restent valables."),
-    N_("Fichier verrouillé ({0}) : la simulation ou les replays le lisent, il ne peut pas être remplacé."),
+    N_("Fichier verrouillé ({0}) : le jeu s'en sert comme donnée (simulation, replays ou table), il ne peut pas être remplacé."),
     N_("Poids : {0} Ko, au plus 16 Mo"),
     N_("Fichier trop lourd : plus de 16 Mo."),
     N_("Fichier vide."),
@@ -590,7 +590,7 @@ function renderChecks() {
     }
     if (r.id === null) {
         const lines = [h("p", {}, F.data.asset ? t("Le fichier livré avec le jeu, dans son paquet d'assets (version {0}).", r.game_version ?? "—") : t("Cet asset n'est plus dans le paquet d'assets actuel."))];
-        if (F.data.asset?.locked) lines.push(h("p", { class: "warn" }, t("Fichier verrouillé ({0}) : la simulation ou les replays le lisent, il ne peut pas être remplacé.", F.data.asset.locked)));
+        if (F.data.asset?.locked) lines.push(h("p", { class: "warn" }, t("Fichier verrouillé ({0}) : le jeu s'en sert comme donnée (simulation, replays ou table), il ne peut pas être remplacé.", F.data.asset.locked)));
         fill(F.checksBox, title, lines);
         return;
     }
@@ -621,7 +621,7 @@ function renderImport() {
         return;
     }
     if (d.asset.locked) {
-        fill(F.importBox, title, h("p", { class: "warn" }, t("Fichier verrouillé ({0}) : la simulation ou les replays le lisent, il ne peut pas être remplacé.", d.asset.locked)));
+        fill(F.importBox, title, h("p", { class: "warn" }, t("Fichier verrouillé ({0}) : le jeu s'en sert comme donnée (simulation, replays ou table), il ne peut pas être remplacé.", d.asset.locked)));
         return;
     }
     const input = h("input", { type: "file", accept: "image/png,.png", class: "sr-only", id: "fiche-file", tabindex: "-1" });

@@ -822,6 +822,33 @@ void OnlineService::fetchBinary(const std::string& path, std::filesystem::path t
         go(true);
 }
 
+void OnlineService::getConditional(const std::string& path, const std::string& etag, std::function<void(const HttpResponse&)> cb) {
+    if (!usable()) {
+        HttpResponse r;
+        r.error = NetError::Unsupported;
+        cb(r);
+        return;
+    }
+    // 2.149 (docs/ASSET_OVERRIDES.md): a small JSON list read in the background (the textures replaced). With the session
+    // when there is one (an administrator also gets their trials), the access token renewed first if it is about to
+    // expire (else read without it). Not counted in the online state: a quiet reading, which says nothing to the player.
+    auto go = [this, path, etag, cb](bool withSession) {
+        HttpRequest rq;
+        rq.url = config_.serverUrl + path;
+        rq.headers.push_back({"Accept", "application/json"});
+        rq.headers.push_back({"X-Cosmic-Client", "CosmicPlatformer/" COSMIC_VERSION_STRING});
+        if (!etag.empty()) rq.headers.push_back({"If-None-Match", etag});
+        if (withSession && loggedIn() && !tokens_.accessToken.empty()) rq.headers.push_back({"Authorization", "Bearer " + tokens_.accessToken});
+        rq.timeoutMs = 15000;
+        rq.maxResponseBytes = 2u << 20;
+        client_->send(std::move(rq), [cb](const HttpResponse& r) { cb(r); });
+    };
+    if (loggedIn() && tokens_.accessExpiring())
+        withRefresh([go](const ApiResult& r) { go(r.ok); });
+    else
+        go(true);
+}
+
 void OnlineService::postForBinary(const std::string& path, const Json& body, std::function<void(const HttpResponse&)> cb, size_t maxBytes,
                                   int timeoutMs, std::filesystem::path downloadTo) {
     auto go = [this, path, body, cb, maxBytes, timeoutMs, downloadTo]() {
@@ -1441,6 +1468,9 @@ void OnlineService::noteConversationRead(const std::string& conversationId) {
 void OnlineService::noteUnread(const Json& data) {
     const std::string me = tokens_.playerId;
     if (me.empty() || !data.is_object()) return;
+    // 2.149: the counter of the textures replaced on the server (an older server sends none: -1, the list read as without
+    // an account).
+    if (const Json g = jfield(data, "assetsGeneration"); g.is_number_integer()) assetsGeneration_ = std::max<int64_t>(0, g.get<int64_t>());
     const int oldTotal = unreadMessages_;
     unreadMessages_ = std::max(0, jget<int>(data, "total", 0));
     // Split and per-conversation counts (an older server sends only the total).

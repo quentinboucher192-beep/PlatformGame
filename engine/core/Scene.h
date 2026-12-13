@@ -51,6 +51,11 @@ public:
     /// While this scene is on top, the mouse pointer is hidden (a level being played); it comes
     /// back as soon as a menu (pause, results...) is on top or the scene shows its own menu.
     virtual bool hidesCursor() const { return false; }
+    /// 2.149 (docs/ASSET_OVERRIDES.md « Moment sûr »): a menu where the game's textures may be replaced now, by its
+    /// name in the whitelist (assetovr::safeScreens()); "" for every other screen (a level even paused, a raid, a team's
+    /// game or room, a replay, a ghost, a film, a story, the TAS, an editor…). The modal « Nouvelles textures » opens
+    /// only while every scene of the stack gives a name of that list.
+    virtual const char* safeMomentName() const { return ""; }
 
     void attach(Application* app) { app_ = app; }
     Application& app() { return *app_; }

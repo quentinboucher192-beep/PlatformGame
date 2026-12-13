@@ -131,6 +131,7 @@
 #include <cstdio>
 #include <map>
 #include <SDL3/SDL_main.h>
+#include <SDL3_image/SDL_image.h>
 
 #include <cstdlib>
 #include <set>
@@ -164,6 +165,7 @@
 #include "ui/screens/ReplayCompareNav.h"
 #include "ui/screens/TasCatalog.h"
 #include "ui/screens/TasUi.h"
+#include "ui/screens/AssetUpdateScene.h"
 #include "ui/screens/ContentSyncScene.h"
 #include "ui/screens/AsterionFilm.h"
 #include "ui/screens/HorlogerDome.h"
@@ -708,6 +710,28 @@ int main(int argc, char** argv) {
     // The suits created on Cosmic Online by an administrator (their colours: the list kept on
     // this computer at once, read again from the server like the campaign revisions).
     game.startServerSuits(!has("--headless") || has("--realtime"));
+    // 2.149 (docs/ASSET_OVERRIDES.md): the textures replaced from the management site. What this computer holds is checked
+    // on a worker and drawn at once (offline too, without an account); the server's list read when Cosmic Online is on and
+    // the window is real. An update waits for a « moment sûr » (below) and its modal.
+    {
+        AssetOverrideSync::Hooks hooks;
+        hooks.online = &game.online;
+        hooks.resources = &app.resources();
+        hooks.reloaded = [&game, &app](const std::vector<std::string>& paths) {
+            for (const std::string& p : paths) {
+                // What keeps pixels of its own reads them again: the suits made online (from Nova's sheet), the window's icon.
+                if (p == "sprites/player/nova.png") game.suitTextures.reset();
+                if (p == "ui/app_icon.png" && app.window())
+                    if (auto file = app.resources().resolveDisplay(p))
+                        if (SDL_Surface* icon = IMG_Load(Paths::toUtf8(*file).c_str())) {
+                            SDL_SetWindowIcon(app.window(), icon);
+                            SDL_DestroySurface(icon);
+                        }
+            }
+        };
+        game.assetOverrides.start(Paths::userDir() / "asset_overrides", Paths::assetsDir(), std::move(hooks),
+                                  !has("--headless") || has("--realtime"));
+    }
     // Daily challenges: the cached ones at once (offline), the current one asked for when
     // Cosmic Online is on (public, nothing personal sent).
     game.challenges.init(game.online, Paths::savesDir() / "challenges");
@@ -826,6 +850,18 @@ int main(int argc, char** argv) {
         if (game.enemySync.wantsScreen() && !game.contentSyncShown && !app.anySceneHoldsNotifications() && app.topScene()) {
             game.contentSyncShown = true;
             app.pushScene(makeContentSync(game));
+        }
+        // 2.149: « Nouvelles textures » only at a « moment sûr »: every scene of the stack a menu of assetovr::safeScreens
+        // (never a level, even paused, a raid, a coop game or its rejoin window, a replay, a film, the TAS, an editor), nothing
+        // being typed.
+        game.assetOverrides.update();
+        if (game.assetOverrides.wantsScreen() && !game.assetUpdateShown && !game.contentSyncShown && !game.ui.editingText() && app.topScene()) {
+            std::vector<std::string> stack;
+            for (const Scene* sc : app.sceneStack()) stack.emplace_back(sc->safeMomentName());
+            if (assetovr::safeMoment(stack, app.stackChangePending() || app.transitioning(), game.keptGame != nullptr)) {
+                game.assetUpdateShown = true;
+                app.pushScene(makeAssetUpdate(game));
+            }
         }
         game.updateServerSuits(dt);
         game.updates.update();

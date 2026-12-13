@@ -36,7 +36,7 @@ export const CHECK_TEXTS = {
     assetType: "Seules les images PNG peuvent être remplacées : cet asset est de type « {0} ».",
     assetNotPng: "L'original n'est pas un fichier PNG lisible : il ne peut pas être remplacé.",
     unlockedOk: "Affichage seulement : la simulation et les replays ne lisent pas ce fichier, les records restent valables.",
-    locked: "Fichier verrouillé ({0}) : la simulation ou les replays le lisent, il ne peut pas être remplacé.",
+    locked: "Fichier verrouillé ({0}) : le jeu s'en sert comme donnée (simulation, replays ou table), il ne peut pas être remplacé.",
     weightOk: "Poids : {0} Ko, au plus 16 Mo",
     weightTooBig: "Fichier trop lourd : plus de 16 Mo.",
     weightEmpty: "Fichier vide.",

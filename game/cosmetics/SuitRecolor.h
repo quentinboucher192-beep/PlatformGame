@@ -99,6 +99,9 @@ public:
     static constexpr size_t kMaxTextures = 24;
     TexturePtr get(ResourceManager& resources, Renderer& renderer, const SuitColors& c);
     void clear();
+    /// 2.149: Nova's sheet read again at the next get() (its texture replaced from the management site,
+    /// docs/ASSET_OVERRIDES.md): the suits already made are dropped.
+    void reset();
     /// Reads Nova's sheet (done by get() on first use, from the assets).
     bool loadBase(const fs::path& novaSheet);
     /// The sheet recoloured toward `c` (RGBA8; empty before loadBase): the same pixels as
