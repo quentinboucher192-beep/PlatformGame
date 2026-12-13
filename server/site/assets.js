@@ -7,10 +7,12 @@
 // in the thumbnails, the preview and the downloads (the ZIP too), and says so. The folder, the asset and the sheet
 // are kept in the address (#/assets?f=…&a=…&v=fiche) and in this browser. 2.151 (bulk.js): PNGs, a folder or a .zip
 // dropped on a folder become new revisions of the assets of the same name; in « Modifiés », Ctrl+clic chooses
-// textures, and « Publier la sélection » / « Tout publier » publish their last proposal.
+// textures, and « Publier la sélection » / « Tout publier » publish their last proposal. 2.152 (atelier.js): Ctrl+clic
+// in every folder, and « Redessiner avec Claude » opens the textures chosen in the Atelier Claude.
 
 import { clipsOf, loadImage, playClips } from "./anim.js";
 import { ApiError, api, errorText, fileUrl, revisionFileUrl, thumbUrl, zipUrl } from "./api.js";
+import { closeAtelier, renderAtelier } from "./atelier.js";
 import { bulkBox, bulkInit, importDrop, importFiles, publishMany } from "./bulk.js";
 import { fill, fold, h, load, save } from "./dom.js";
 import { closeFiche, renderFiche } from "./fiche.js";
@@ -394,8 +396,6 @@ function renderGrid() {
                   ? `${t("Modifiés")} › ${trail(modId)}`
                   : trail(S.folder);
     const inMod = S.folder === MOD || modId !== null;
-    // The choice of « Publier la sélection » is made in « Modifiés » and kept from one of its folders to another.
-    if (!inMod) S.picked.clear();
     const replacedHere = !inMod && list.some((a) => publishedOf(a.path));
     const head = h(
         "div",
@@ -415,7 +415,7 @@ function renderGrid() {
             : replacedHere
               ? h("p", { class: "dim small grid-note" }, t("Les textures marquées « Modifié » montrent leur version publiée, celle que voient les joueurs (le ZIP la contient aussi)."))
               : null;
-    const picks = inMod && list.length ? pickBar(list) : null;
+    const picks = list.length || S.picked.size ? pickBar(list, inMod) : null;
     let body;
     if (!list.length) {
         const empty =
@@ -431,7 +431,7 @@ function renderGrid() {
             { class: "grid", "aria-label": t("Assets du dossier") },
             shown.map((a) => {
                 const fav = S.favs.has(a.path);
-                const picked = inMod && S.picked.has(a.path);
+                const picked = S.picked.has(a.path);
                 return h(
                     "li",
                     { class: "tile" + (S.asset === a.path ? " selected" : "") + (picked ? " picked" : "") },
@@ -443,19 +443,17 @@ function renderGrid() {
                             "aria-pressed": S.asset === a.path ? "true" : "false",
                             title: a.path,
                             onclick: (ev) => {
-                                if (inMod && (ev.ctrlKey || ev.metaKey)) {
+                                if (ev.ctrlKey || ev.metaKey) {
                                     ev.preventDefault();
                                     togglePick(a.path);
                                 } else openAsset(a.path);
                             },
-                            onkeydown: inMod
-                                ? (ev) => {
-                                      if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) {
-                                          ev.preventDefault();
-                                          togglePick(a.path);
-                                      }
-                                  }
-                                : null,
+                            onkeydown: (ev) => {
+                                if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) {
+                                    ev.preventDefault();
+                                    togglePick(a.path);
+                                }
+                            },
                         },
                         h("span", { class: "pick-mark", "aria-hidden": "true" }, "✓"),
                         h("span", { class: "sr-only pick-said" }, picked ? t("Sélectionné :") : ""),
@@ -549,10 +547,14 @@ function toPublish(paths) {
     return { items, idle };
 }
 
-/** « Modifiés »: what is chosen (Ctrl+clic) and the two ways of publishing. */
-function pickBar(list) {
+/**
+ * What is chosen (Ctrl+clic, kept from one folder to another): « Redessiner avec Claude » everywhere, and in
+ * « Modifiés » the two ways of publishing.
+ */
+function pickBar(list, inMod) {
     const chosen = toPublish([...S.picked]);
     const all = toPublish(list.map((a) => a.path));
+    const draw = drawable([...S.picked]);
     const n = S.picked.size;
     S.pickBar = h(
         "div",
@@ -565,12 +567,67 @@ function pickBar(list) {
         n ? h("button", { type: "button", class: "button ghost small", onclick: clearPicks }, t("Vider la sélection")) : null,
         h(
             "button",
-            { type: "button", class: "button primary", disabled: !chosen.items.length, onclick: () => publishMany(chosen.items, chosen.idle) },
-            t("Publier la sélection ({0})", chosen.items.length),
+            {
+                type: "button",
+                class: "button" + (inMod ? "" : " primary"),
+                disabled: !draw.length,
+                title: n && draw.length < n ? t("Seules les images PNG non verrouillées peuvent être redessinées.") : null,
+                onclick: () => openAtelier(draw),
+            },
+            t("Redessiner avec Claude ({0})", draw.length),
         ),
-        h("button", { type: "button", class: "button", disabled: !all.items.length, onclick: () => publishMany(all.items) }, t("Tout publier ({0})", all.items.length)),
+        inMod
+            ? h(
+                  "button",
+                  { type: "button", class: "button primary", disabled: !chosen.items.length, onclick: () => publishMany(chosen.items, chosen.idle) },
+                  t("Publier la sélection ({0})", chosen.items.length),
+              )
+            : null,
+        inMod ? h("button", { type: "button", class: "button", disabled: !all.items.length, onclick: () => publishMany(all.items) }, t("Tout publier ({0})", all.items.length)) : null,
     );
     return S.pickBar;
+}
+
+/** The textures of `paths` that Claude may redraw: PNG images not locked (an animation: its sheet), once each. */
+function drawable(paths) {
+    const out = new Map();
+    for (const path of paths) {
+        let a = S.byPath.get(path);
+        if (a?.type === "animation" && a.sheet) a = S.byPath.get(a.sheet);
+        if (a && a.type === "image" && /\.png$/i.test(a.path) && !a.locked) out.set(a.path, a);
+    }
+    return [...out.values()];
+}
+
+// ------------------------------------------------------------------ Atelier Claude (atelier.js)
+
+function openAtelier(assets) {
+    if (!assets.length) return;
+    S.explorer.hidden = true;
+    S.atelierBox.hidden = false;
+    window.scrollTo(0, 0);
+    renderAtelier(S.atelierBox, assets, {
+        failed,
+        changed: refreshChanges,
+        back: hideAtelier,
+        openFiche: (path) => {
+            hideAtelier();
+            openFiche(path);
+        },
+    });
+}
+
+function hideAtelier() {
+    closeAtelier();
+    if (!S || S.atelierBox.hidden) return;
+    S.atelierBox.hidden = true;
+    fill(S.atelierBox);
+    S.explorer.hidden = !!S.fiche;
+    if (!S.fiche) {
+        renderTree();
+        renderGrid();
+        renderDetail();
+    }
 }
 
 function togglePick(path) {
@@ -582,7 +639,7 @@ function togglePick(path) {
         tile.classList.toggle("picked", S.picked.has(path));
         b.querySelector(".pick-said").textContent = S.picked.has(path) ? t("Sélectionné :") : "";
     }
-    S.pickBar?.replaceWith(pickBar(visible()));
+    S.pickBar?.replaceWith(pickBar(visible(), S.folder === MOD || modFolderOf(S.folder) !== null));
 }
 
 function clearPicks() {
@@ -1000,6 +1057,8 @@ async function refreshChanges() {
 
 /** The address changed (a link, « Précédent », « Suivant »): the folder, the asset and the view it names. */
 function applyHash(st) {
+    // The atelier does not change the address: a new one (« Précédent », a link) leaves it.
+    if (!S.atelierBox.hidden) hideAtelier();
     const known = (p) => !!p && (S.byPath.has(p) || S.changes.has(p));
     const fiche = st.fiche && known(st.asset);
     // The view first: what remember() writes depends on it.
@@ -1041,6 +1100,7 @@ function typeChips() {
 export async function renderAssets(main, context) {
     ctx = context;
     closeFiche();
+    closeAtelier();
     fill(main, h("p", { class: "dim" }, t("Lecture du paquet d'assets…")));
     const [manifest, favorites, changes] = await Promise.all([api("GET", "/assets/manifest"), api("GET", "/favorites"), api("GET", "/assets/changes")]);
     if (!manifest.pack) {
@@ -1119,6 +1179,7 @@ export async function renderAssets(main, context) {
         openModified: (folder) => openFolder(folder && (S.modCount.get(folder) ?? 0) > 0 ? MODP + folder : MOD),
     });
     S.ficheBox = h("section", { class: "fiche", hidden: true, "aria-label": t("Fiche de la texture") });
+    S.atelierBox = h("section", { class: "atelier", hidden: true, "aria-label": t("Atelier Claude") });
     S.explorer = h(
         "section",
         { class: "assets" },
@@ -1152,7 +1213,7 @@ export async function renderAssets(main, context) {
             S.detail,
         ),
     );
-    fill(main, S.explorer, S.ficheBox);
+    fill(main, S.explorer, S.ficheBox, S.atelierBox);
     dropToImport(browser);
     // A phone starts with the folders folded.
     if (window.matchMedia("(max-width: 760px)").matches) S.tree.parentElement.open = false;

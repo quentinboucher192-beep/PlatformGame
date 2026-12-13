@@ -673,3 +673,5 @@ server
 text
 via
 scale
+add
+workers

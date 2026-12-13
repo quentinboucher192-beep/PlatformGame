@@ -19,6 +19,7 @@
 // sheet for an image AI (assetTemplate.ts) and the download of the command-line tool cosmic-assets.exe.
 
 import { logEntries, playerTotals, requireAdminRole, type Role } from "./adminRoles";
+import * as ai from "./aiDraw";
 import * as apiKeys from "./apiKeys";
 import type { KeyAuth, Right } from "./apiKeys";
 import * as comments from "./assetComments";
@@ -383,6 +384,19 @@ export async function commentImageFile(ctx: Ctx): Promise<Response> {
     const auth = await requireAccess(ctx, "read");
     memoryLimit(ctx, RULES.siteBytes, auth.sessionHash);
     return comments.imageFile(ctx, auth);
+}
+
+/** Atelier Claude (aiDraw.ts): the site's session only (an API key never spends the Claude credit). */
+export async function aiStatus(ctx: Ctx): Promise<Response> {
+    return ai.status(ctx, await requireSite(ctx));
+}
+
+export async function aiPlan(ctx: Ctx): Promise<Response> {
+    return ai.plan(ctx, await requireSite(ctx));
+}
+
+export async function aiTurn(ctx: Ctx): Promise<Response> {
+    return ai.turn(ctx, await requireSite(ctx));
 }
 
 /** GET /site/assets/template?path=… — « Pour une IA d'images »: the sheet (.zip) of a texture. */

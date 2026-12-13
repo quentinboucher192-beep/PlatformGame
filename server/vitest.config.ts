@@ -28,6 +28,9 @@ export default defineConfig(async () => {
                         // Gifts: small steps, so that a send of a few hundred players goes on over several requests.
                         GIFT_STEP_PLAYERS: "100",
                         GIFT_STEPS_PER_REQUEST: "2",
+                        // Atelier Claude (aiDraw.ts): a key that only the tests' mocked fetch sees, a 1 $ day.
+                        ANTHROPIC_API_KEY: "test-claude-key",
+                        AI_DAILY_BUDGET_USD: "1",
                     },
                 },
             }),

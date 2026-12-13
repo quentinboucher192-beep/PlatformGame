@@ -16,6 +16,8 @@ Règles :
 |---|---|---|---|
 | `IP_HASH_SALT` | oui | sel des empreintes d'adresses IP (limitation de débit, journal d'audit) : aucune IP n'est stockée en clair | aléatoire, ≥ 32 caractères |
 | `ADMIN_TOKEN` | non | active les routes `/api/v1/admin/*` (enregistrement des niveaux, modération). Sans lui (ou s'il fait moins de 32 caractères) ces routes répondent 404 | aléatoire, ≥ 32 caractères, comparé en temps constant |
+| `ANTHROPIC_API_KEY` | non | (2.152) l'Atelier Claude du site de gestion ([SITE.md](SITE.md#atelier-claude-2152)) : le Worker appelle Claude avec cette clé, jamais envoyée au navigateur. Sans elle, l'atelier le dit et ne dessine pas | une clé de la Claude Console (`sk-ant-api…`), à révoquer dans la Console |
+| `AI_DAILY_BUDGET_USD` | non | (2.152) plafond de dépense estimée de l'atelier par jour UTC, en dollars (10 sans lui). En secret plutôt qu'en variable du tableau de bord, qu'un `wrangler deploy` effacerait | un nombre, ex. `5` |
 
 Création / rotation :
 
@@ -24,6 +26,11 @@ openssl rand -hex 32 | npx wrangler secret put IP_HASH_SALT --env staging
 openssl rand -hex 32 | npx wrangler secret put ADMIN_TOKEN --env staging
 npx wrangler secret list --env staging
 ```
+
+La clé Claude se saisit sans passer par un terminal partagé ni une discussion : tableau de bord
+Cloudflare › Workers & Pages › le Worker (`cosmic-online-staging`) › Settings › Variables and Secrets ›
+Add, type **Secret**, nom `ANTHROPIC_API_KEY` (ou `npx wrangler secret put ANTHROPIC_API_KEY --env staging`,
+qui la demande sans l'afficher).
 
 (sans `--env` pour la production). Changer `IP_HASH_SALT` remet simplement à zéro les
 compteurs de limitation en cours. Changer `ADMIN_TOKEN` invalide immédiatement l'ancien jeton

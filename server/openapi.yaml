@@ -4506,6 +4506,52 @@ paths:
         '404': {description: 'ASSET_NOT_FOUND.'}
         '409': {description: 'NO_ASSET_PACK, ASSET_NOT_IMAGE, ASSET_TOO_LARGE; 2.151: SCALE_NOT_ALLOWED, ASSET_LOCKED (at ×2 or ×4).'}
         '429': {$ref: '#/components/responses/RateLimited'}
+  /site/ai/status:
+    get:
+      tags: [Management site]
+      operationId: siteAiStatus
+      summary: Atelier Claude — is it ready (2.152)
+      description: '`{configured, model, efforts, max_tokens, budget: {day, limit_usd, spent_usd}}`: whether the Worker has the secret ANTHROPIC_API_KEY (never the key itself), the model, the day''s estimated spending (UTC day, table ai_usage) and its ceiling (AI_DAILY_BUDGET_USD, 10 by default). The site''s session only: an API key cannot use the atelier.'
+      security: [{siteCookie: []}]
+      responses:
+        '200': {description: OK., content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+  /site/ai/plan:
+    get:
+      tags: [Management site]
+      operationId: siteAiPlan
+      summary: Atelier Claude — the frames of a texture (2.152)
+      description: '`{path, width, height, scales, grid: {frame_width, frame_height, cols, rows} | null, cells, animations, configured, model, budget}`: the grid of the animations that cut the sheet and the cells their clips use (all of them when no clip says); `grid` null for a plain image (the site lets the administrator cut it).'
+      security: [{siteCookie: []}]
+      parameters:
+      - {name: path, in: query, required: true, schema: {type: string, maxLength: 512}}
+      responses:
+        '200': {description: OK., content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+        '404': {description: 'ASSET_NOT_FOUND.'}
+        '409': {description: 'NO_ASSET_PACK, ASSET_NOT_IMAGE, ASSET_LOCKED.'}
+  /site/ai/turn:
+    post:
+      tags: [Management site]
+      operationId: siteAiTurn
+      summary: Atelier Claude — one answer of Claude, streamed (2.152)
+      description: 'Body `{path, effort?: low|medium|high (medium), messages}`: the conversation about a frame, rebuilt field by field (alternating, the administrator first and last; 60 messages, 24 blocks each, 16 PNG images in base64 of 2 MB each at most; Claude''s own blocks text, thinking, redacted_thinking and fallback replayed as `done.content` gave them). The model, the system prompt and the answer length are the server''s. Answer: `text/event-stream`, events `start` {model}, `thinking` {}, `text` {text}, `fallback` {model}, then `done` {content, stop_reason, model, usage, cost_usd, spent_usd, limit_usd} or `error` {code: AI_STREAM_FAILED, message, cost_usd, spent_usd, limit_usd}. Each answer is counted in ai_usage (tokens and estimated cost, never the conversation). Nothing is imported nor published here: the site proposes the drawn sheet through POST /site/assets/upload. 600 per hour per account.'
+      security: [{siteCookie: []}]
+      parameters:
+      - {name: X-Cosmic-Site, in: header, required: true, schema: {type: string, const: '1'}}
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [path, messages], properties: {path: {type: string, maxLength: 512}, effort: {type: string, enum: [low, medium, high]}, messages: {type: array, minItems: 1, maxItems: 60, items: {type: object}}}}}}}
+      responses:
+        '200': {description: 'The stream.', content: {text/event-stream: {schema: {type: string}}}}
+        '400': {description: 'VALIDATION_ERROR; AI_REQUEST_REFUSED (Claude refused the request).'}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+        '403': {description: CSRF_REJECTED.}
+        '404': {description: 'ASSET_NOT_FOUND.'}
+        '409': {description: 'NO_ASSET_PACK, ASSET_NOT_IMAGE, ASSET_LOCKED; AI_BUDGET_REACHED (`details.spent_usd`, `details.limit_usd`).'}
+        '415': {description: UNSUPPORTED_MEDIA_TYPE.}
+        '429': {description: 'RATE_LIMITED; AI_RATE_LIMITED (Claude''s own limit).'}
+        '502': {description: 'AI_KEY_REFUSED: the Worker''s key was refused.'}
+        '503': {description: 'AI_NOT_CONFIGURED (no secret ANTHROPIC_API_KEY), AI_UNAVAILABLE, AI_UNREACHABLE.'}
   /site/tools:
     get:
       tags: [Management site]

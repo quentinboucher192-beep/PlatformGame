@@ -593,7 +593,7 @@ async function referenceOf(ctx: Ctx, pack: LoadedPack, asset: PackAsset): Promis
 }
 
 /** The animation JSONs of the pack that cut this image into frames (their `sheet`), parsed. */
-async function animationsOf(ctx: Ctx, pack: LoadedPack, path: string): Promise<TemplateAnim[]> {
+export async function animationsOf(ctx: Ctx, pack: LoadedPack, path: string): Promise<TemplateAnim[]> {
     const files = pack.assets
         .filter((a) => a.type === "animation" && a.sheet === path && a.length > 0 && a.length <= ANIM_JSON_MAX)
         .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))

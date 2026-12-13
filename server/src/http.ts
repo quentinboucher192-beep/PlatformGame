@@ -15,6 +15,9 @@ export type Bindings = Env & {
     GIFT_STEPS_PER_REQUEST?: string;
     /** The Worker version Cloudflare runs (wrangler.jsonc `version_metadata`): the site's « État du serveur ». */
     CF_VERSION_METADATA?: WorkerVersionMetadata;
+    /** Atelier Claude (aiDraw.ts): the Claude Console key (a secret; the atelier is off without it), the daily ceiling in dollars. */
+    ANTHROPIC_API_KEY?: string;
+    AI_DAILY_BUDGET_USD?: string;
 };
 
 /** Version of this REST API (GET /health, /meta, the site de gestion's « État du serveur »). */

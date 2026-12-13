@@ -15,7 +15,7 @@ et [API_KEYS.md](API_KEYS.md).
 
 | Section | Contenu |
 |---|---|
-| **Assets** | Arbre des dossiers (« Favoris » en premier, puis « Tous les assets » et « Modifiés », dépliable en dossiers), recherche (nom, chemin, dossier, type, « utilisé par »), filtres par type, vignettes chargées à la demande avec une étoile (favori), fiche de l'asset : aperçu sur damier (images en pixels nets, animations jouées clip par clip, lecteur audio, police, texte), faits (type, taille, dimensions, images, durée, dossier, empreinte SHA-256), « Utilisé par », « Télécharger », « Télécharger le dossier (.zip) » ; pour une image, « Ouvrir la fiche » (avant / après, import, décisions, historique) et, pour un PNG remplaçable, « Remplacer par un PNG… » (ou un PNG glissé sur l'aperçu) : la fiche s'ouvre et y importe le fichier, comme une proposition ; des PNG, un dossier ou un .zip glissés sur un dossier deviennent des révisions des assets du même nom ; dans « Modifiés », Ctrl+clic, « Publier la sélection » et « Tout publier » |
+| **Assets** | Arbre des dossiers (« Favoris » en premier, puis « Tous les assets » et « Modifiés », dépliable en dossiers), recherche (nom, chemin, dossier, type, « utilisé par »), filtres par type, vignettes chargées à la demande avec une étoile (favori), fiche de l'asset : aperçu sur damier (images en pixels nets, animations jouées clip par clip, lecteur audio, police, texte), faits (type, taille, dimensions, images, durée, dossier, empreinte SHA-256), « Utilisé par », « Télécharger », « Télécharger le dossier (.zip) » ; pour une image, « Ouvrir la fiche » (avant / après, import, décisions, historique) et, pour un PNG remplaçable, « Remplacer par un PNG… » (ou un PNG glissé sur l'aperçu) : la fiche s'ouvre et y importe le fichier, comme une proposition ; des PNG, un dossier ou un .zip glissés sur un dossier deviennent des révisions des assets du même nom ; Ctrl+clic dans tous les dossiers, « Redessiner avec Claude » (l'Atelier Claude) et, dans « Modifiés », « Publier la sélection » et « Tout publier » |
 | **Clés API et outil** | (2.150) Créer une clé (nom, droits, expiration), la clé montrée une fois avec « Copier », « Tes clés » et « Révoquer », « Outil en ligne de commande » avec « Télécharger cosmic-assets.exe (Windows) » et ses commandes |
 | **Journal** | Le Journal des admins (les mêmes lignes que ADMINISTRATION › Journal), filtre par type d'action, pages |
 | **État du serveur** | Environnement, version de l'API et du Worker, heure du serveur, D1 (requête chronométrée), paquet d'assets actuel et présence de ses fichiers dans R2, dernière version publiée, joueurs (comptes, en ligne, admins), modération (ce qui attend), sauvegardes |
@@ -182,8 +182,8 @@ jeu) et le serveur refuse de le remplacer. Les parties, replays et records ne ch
     double ; fichiers ignorés), puis « Importer N révisions » envoie chaque fichier par la route d'import
     (trois à la fois) : une **proposition** par fichier, rien n'est publié, chaque refus du serveur est
     dit ligne par ligne. Au plus 1 000 PNG par import, et la limite d'imports par heure s'applique.
-  * **Publier** : dans « Modifiés », **Ctrl+clic** (ou Ctrl+Entrée, Cmd sur Mac) sélectionne des vignettes
-    (la sélection reste d'un dossier de « Modifiés » à l'autre) ; « Publier la sélection (N) » et « Tout
+  * **Publier** : **Ctrl+clic** (ou Ctrl+Entrée, Cmd sur Mac) sélectionne des vignettes, dans tous les
+    dossiers depuis la 2.152 (la sélection reste d'un dossier à l'autre) ; dans « Modifiés », « Publier la sélection (N) » et « Tout
     publier (N) » (les assets de la vue, filtres compris) publient la **dernière proposition en attente**
     de chacun, après une confirmation qui les nomme, l'une après l'autre par la route de publication (même
     contrôle, même Journal) ; un asset sans proposition en attente ne change pas.
@@ -379,6 +379,50 @@ fichier verrouillé, liste du jeu avec et sans `scales`, ETag, essai ×4 d'un ad
   environnement). Les révisions déjà importées valent ×1.
 * Le Worker 2.151 sert les jeux 2.149 et 2.150 comme avant (ils ne demandent pas `scales`).
 
+## Atelier Claude (2.152)
+
+Claude redessine des textures en dessin vectoriel, case par case, depuis le site, en direct.
+
+* **Ouvrir** : Ctrl+clic sur des vignettes (dans n'importe quel dossier), puis « Redessiner avec Claude
+  (N) » : N compte les PNG remplaçables de la sélection (non verrouillés ; une animation compte pour sa
+  planche). L'atelier remplace l'explorateur ; « Retour aux assets » le quitte (avec une confirmation si
+  des dessins n'ont pas été proposés ; fermer l'onglet le demande aussi). Les dessins ne vivent que dans
+  la page.
+* **Découpage** : `GET /site/ai/plan` donne la grille des animations de la planche et les cases que leurs
+  clips utilisent ; une image sans animation est coupée en carrés de sa hauteur (une bande d'icônes), ou
+  de sa largeur si elle est debout, sinon gardée entière ; « Découpage en cases » change la taille tant
+  que rien n'est dessiné. Les cases vides (transparentes) sont sautées.
+* **Réglages** : taille du dessin (×1, ×2, ×4 parmi celles que le fichier accepte, la plus grande par
+  défaut ; changer de taille redessine les cases depuis leur SVG, sans rappeler Claude), soin de Claude
+  (`effort` low / medium / high), relecture (un appel de plus par case : Claude voit son rendu à côté de
+  l'original et répond « OK » ou corrige), consignes pour toute la planche.
+* **Dessiner** : une case à la fois. Claude reçoit la case agrandie en pixels nets sur fond sombre, la
+  palette de l'original, les deux premiers SVG déjà acceptés de la planche (même trait, même lumière) et
+  les consignes. Le navigateur vérifie chaque SVG (une seule racine `<svg>`, `viewBox="0 0 L H"` de la
+  case, liste d'éléments permis, ni `on…`, ni référence externe, ni `data:`, 200 000 caractères au plus)
+  et le dessine comme **image** (jamais comme page) ; un SVG refusé est renvoyé une fois avec la raison.
+  « Enchaîner avec les textures suivantes » continue sur la file ; « Arrêter » coupe la réponse en cours.
+* **Discussion** : une case choisie montre sa conversation ; la réponse s'écrit en direct (le SVG est
+  résumé à sa longueur, le dessin montré dessous) ; un message (Entrée envoie, Maj+Entrée va à la ligne)
+  demande une correction à Claude, qui garde la conversation de la case ; « Redessiner cette case »
+  repart de zéro ; « Garder l'original pour cette case ».
+* **Proposer la planche** : l'original agrandi en pixels nets, chaque case dessinée à sa place, envoyé par
+  la route d'import (`POST /site/assets/upload`) : une **proposition** avec toutes les vérifications d'un
+  import, à essayer puis publier depuis sa fiche. « Télécharger le PNG » donne la même planche.
+* **Serveur** (`server/src/aiDraw.ts`) : la clé est le secret `ANTHROPIC_API_KEY` du Worker
+  ([SECRETS.md](SECRETS.md)), jamais envoyée au navigateur ; le modèle, le prompt système (style HD, règles
+  SVG, format des réponses) et la longueur des réponses sont ceux du serveur. `POST /site/ai/turn`
+  reconstruit la conversation champ par champ (rôles alternés ; texte et PNG en base64 de l'administrateur,
+  60 messages, 16 images de 2 Mo au plus ; seuls les blocs de Claude reviennent) et relaie la réponse en
+  `text/event-stream` (`start`, `thinking`, `text`, `fallback`, `done` | `error`). Un refus du modèle passe
+  au modèle de repli du serveur d'Anthropic (`fallback`). Chaque réponse est comptée dans `ai_usage`
+  (jetons et coût estimé, jamais la conversation) ; le plafond du jour (`AI_DAILY_BUDGET_USD`, 10 $ par
+  défaut, jour UTC) est vérifié avant chaque appel (409 `AI_BUDGET_REACHED`). Session du site seulement
+  (pas de clé API), 600 réponses par heure et par compte. La dépense affichée est une estimation ; la
+  facture réelle est dans la Claude Console.
+* **Livraison** : appliquer la migration **`0329_ai_usage.sql`** avant le Worker ; sans le secret, l'atelier
+  s'ouvre et explique comment l'ajouter. Tests : `server/test/aiDraw.test.ts` (Claude simulé).
+
 ## Fichiers et routes
 
 | Fichier | Rôle |
@@ -393,6 +437,9 @@ fichier verrouillé, liste du jeu avec et sans `scales`, ETag, essai ×4 d'un ad
 | `server/src/assetComments.ts` | (2.150) Avis sous un asset et leurs captures |
 | `server/src/assetTemplate.ts`, `pngCodec.ts`, `zip.ts` | (2.150) Fiche pour une IA d'images : gabarit, palette, fiche FR/EN, zip |
 | `server/site/keys.js`, `avis.js` | (2.150) Page « Clés API et outil » ; cartes « Avis » et « Pour une IA d'images » |
+| `server/site/bulk.js` | (2.151) Import de plusieurs PNG ou d'un .zip, publication groupée |
+| `server/site/atelier.js`, `server/src/aiDraw.ts` | (2.152) Atelier Claude : page, et relais vers Claude avec plafond de dépense |
+| `server/migrations/0329_ai_usage.sql` | (2.152) `ai_usage` : jetons et coût estimé de chaque réponse de Claude |
 | `tools/cosmic_assets/` | (2.150) L'outil en ligne de commande `cosmic-assets` |
 | `server/migrations/0326_api_keys.sql` | `api_keys`, `api_key_refusals`, `asset_comments`, `asset_comment_images` |
 | `server/migrations/0327_asset_hires.sql` | (2.151) `asset_overrides.scale` : 1, 2 ou 4 |
@@ -416,7 +463,8 @@ seulement), `GET /api/v1/site/assets/changes?since=`, `GET|POST /api/v1/site/ass
 `POST /api/v1/site/assets/comment-images`, `GET /api/v1/site/assets/comment-images/file?id=`,
 `GET /api/v1/site/assets/template?path=`, `GET /api/v1/site/tools`,
 `GET /api/v1/site/tools/cosmic-assets.exe` ; étape 6 : `GET /api/v1/site/assets/template?path=&scale=2|4`,
-`GET /api/v1/assets/overrides?scales=1,2,4`.
+`GET /api/v1/assets/overrides?scales=1,2,4` ; 2.152 : `GET /api/v1/site/ai/status`,
+`GET /api/v1/site/ai/plan?path=`, `POST /api/v1/site/ai/turn`.
 
 Service des pages : le Worker porte lui-même les fichiers du site. Avant chaque `wrangler deploy`,
 `wrangler dev`, `npm run typecheck` et `vitest` (étape `build` de `wrangler.jsonc`, `vitest.config.ts`,

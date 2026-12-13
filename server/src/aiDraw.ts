@@ -1,0 +1,411 @@
+// Atelier Claude (site de gestion, docs/online/SITE.md « Atelier Claude »): the site's administrators have Claude
+// redraw textures of the asset pack as SVG, live, from the site. The Claude key is a secret of this Worker
+// (ANTHROPIC_API_KEY), never sent to a browser nor written anywhere; the system prompt, the model, the length of an
+// answer and the checks of a conversation are this file's. Each call is counted (table ai_usage: tokens and estimated
+// cost, never the conversation) and a daily ceiling (AI_DAILY_BUDGET_USD, 10 $ by default, a UTC day) is checked
+// before every call. The browser renders the SVG as an image (never as a page), shows it, and proposes the finished
+// sheet through the import (POST /site/assets/upload): every check of an import applies, nothing is published here.
+//
+//   GET  /site/ai/status          is a key configured, the model, the day's spending and its ceiling
+//   GET  /site/ai/plan?path=…     the cells of a texture (the grid of its animations), its accepted scales
+//   POST /site/ai/turn            {path, effort, messages} → text/event-stream: start, thinking, text, fallback, done | error
+
+import { loadCurrentPack, type PackAsset } from "./assetPack";
+import { animationsOf, planSheet } from "./assetTemplate";
+import { ApiError, Errors, json, log, nowIso, readLimited, type Ctx } from "./http";
+import { allowedScales } from "./pngCheck";
+import { RULES, rateLimit } from "./ratelimit";
+import type { SiteAuth } from "./site";
+
+export const AI_MODEL = "claude-opus-5-5";
+const API_URL = "https://api.anthropic.com/v1/messages";
+const API_VERSION = "2023-06-01";
+// Server-side fallback when the model declines (refusal), and thinking blocks that no longer match the conversation
+// dropped rather than refused (a conversation replayed by the browser).
+const BETAS = "server-side-fallback-2026-07-01,thinking-binding-controls-2026-08-01";
+/** The longest answer: an SVG of a frame and a sentence (at most 0,32 $ of output with Opus 5.5). */
+const MAX_TOKENS = 16000;
+const EFFORTS = ["low", "medium", "high"] as const;
+type Effort = (typeof EFFORTS)[number];
+const DEFAULT_BUDGET_USD = 10;
+
+// What a browser may send: a conversation about one frame (its pictures, the SVGs already drawn as models).
+const BODY_MAX = 12 * 1024 * 1024;
+const MESSAGES_MAX = 60;
+const BLOCKS_MAX = 24;
+const IMAGES_MAX = 16;
+const IMAGE_B64_MAX = 2 * 1024 * 1024;
+const TEXT_MAX = 300_000;
+const SMALL_MAX = 200;
+const B64_RE = /^[A-Za-z0-9+/]+={0,2}$/;
+
+/** Dollars per million tokens (input, output, cache read, cache write): an estimate; the bill is the Console's. */
+const PRICES: Record<string, [number, number, number, number]> = {
+    "claude-opus-5-5": [4, 20, 0.2, 5],
+    "claude-opus-5": [5, 25, 0.5, 6.25],
+    "claude-opus-4-8": [5, 25, 0.5, 6.25],
+    "claude-sonnet-5-5": [2, 10, 0.1, 2.5],
+    "claude-sonnet-5": [2, 10, 0.2, 2.5],
+};
+
+const SYSTEM = `You redraw textures of "Cosmic Platformer", a 2D side-scrolling platformer, as SVG, one frame at a time, for the game's administrators on its management site. They see your answers live and may write to you, usually in French.
+
+STYLE — "Cosmic Platformer HD" (keep exactly this style for every frame of a sheet):
+- Clean, smooth 2D game art, crisp vector-like shapes with sharp anti-aliased edges. NOT pixel art: no square pixels, no dithering.
+- Flat colour areas with 2-3 tone cel shading and soft glows; gradients only for light and glow.
+- Clean dark outline (#0b0f1e or a darker shade of the local colour), the same weight on every frame of a sheet. Glowing parts have no outline on their lit side.
+- Light comes from the top-left; shadows toward the bottom-right.
+- Mood: alien worlds at dusk, ancient technological ruins, bioluminescent glows (cyan, violet, amber).
+- Keep the original's composition, silhouette, colours and meaning: same subject, same place in the frame, same anchor (feet on the same row for characters), readable when shrunk to the original size.
+
+SVG RULES (the file is checked and rejected otherwise):
+- One <svg> element with xmlns="http://www.w3.org/2000/svg" and viewBox="0 0 W H", W x H being the frame size in ORIGINAL pixels given in the request; nothing drawn outside the viewBox.
+- Only shapes, paths, gradients, filters (feGaussianBlur for glows), <g>, <use>, <defs>, <clipPath>, <mask>.
+- No <image>, no <text>, no <script>, no <foreignObject>, no animation, no event attributes, no external or data: references.
+- Transparent background: no full-frame background rectangle unless the original has one.
+
+ANSWER FORMAT:
+- When you draw or correct a frame: one short sentence in French saying what you drew or changed, then the complete SVG in a single \`\`\`svg code block. Never a partial SVG.
+- When you are shown your render next to the original and it is good: reply exactly OK.
+- When the administrator only asks a question: answer briefly in French, without SVG.`;
+
+type Block = Record<string, unknown>;
+interface Message {
+    role: "user" | "assistant";
+    content: string | Block[];
+}
+
+const env = (ctx: Ctx) => ctx.env;
+
+function budgetLimit(ctx: Ctx): number {
+    const raw = env(ctx).AI_DAILY_BUDGET_USD;
+    const v = raw === undefined || raw === "" ? NaN : Number(raw);
+    return Number.isFinite(v) && v >= 0 ? v : DEFAULT_BUDGET_USD;
+}
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+async function spentToday(ctx: Ctx): Promise<number> {
+    const row = await ctx.env.DB.prepare("SELECT COALESCE(SUM(cost_usd), 0) AS s FROM ai_usage WHERE day = ?1").bind(today()).first<{ s: number }>();
+    return Math.round((row?.s ?? 0) * 10000) / 10000;
+}
+
+async function budget(ctx: Ctx) {
+    return { day: today(), limit_usd: budgetLimit(ctx), spent_usd: await spentToday(ctx) };
+}
+
+/** GET /site/ai/status */
+export async function status(ctx: Ctx, _auth: SiteAuth): Promise<Response> {
+    return json(ctx, { configured: !!env(ctx).ANTHROPIC_API_KEY, model: AI_MODEL, efforts: EFFORTS, max_tokens: MAX_TOKENS, budget: await budget(ctx) });
+}
+
+/** The texture a conversation is about: a PNG of the current pack that may be replaced. */
+async function replaceable(ctx: Ctx, path: string): Promise<PackAsset> {
+    if (!path || path.length > 512) throw Errors.validation([{ field: "path", message: "chemin d'asset attendu" }]);
+    const pack = await loadCurrentPack(ctx.env);
+    if (!pack) throw Errors.conflict("NO_ASSET_PACK", "Aucun paquet d'assets n'est encore publié.");
+    const asset = pack.byPath.get(path);
+    if (!asset) throw Errors.notFound("ASSET_NOT_FOUND", "Cet asset n'est pas dans le paquet d'assets actuel.");
+    if (asset.type !== "image" || !/\.png$/i.test(path)) throw Errors.conflict("ASSET_NOT_IMAGE", "Seules les images PNG peuvent être redessinées.");
+    if (asset.locked)
+        throw Errors.conflict("ASSET_LOCKED", "Fichier verrouillé : le jeu s'en sert comme donnée (simulation, replays ou table), il ne peut pas être remplacé.");
+    if (!(asset.width > 0 && asset.height > 0)) throw Errors.conflict("ASSET_NOT_IMAGE", "Les dimensions de cette image sont inconnues.");
+    return asset;
+}
+
+/**
+ * GET /site/ai/plan?path=… — the frames of a texture: the grid of the animations that cut it (assetTemplate.ts
+ * planSheet) and the cells their clips use; a plain image is one cell (the site lets the administrator cut it).
+ */
+export async function plan(ctx: Ctx, _auth: SiteAuth): Promise<Response> {
+    const asset = await replaceable(ctx, ctx.url.searchParams.get("path") ?? "");
+    const pack = (await loadCurrentPack(ctx.env))!;
+    const sheet = planSheet(asset.path, asset.width, asset.height, await animationsOf(ctx, pack, asset.path));
+    const grid = sheet.grid;
+    let cells: number[] = [];
+    if (grid) {
+        for (let k = 0; k < sheet.used.length; k++) if (sheet.used[k]) cells.push(k);
+        if (!cells.length) cells = Array.from({ length: grid.cols * grid.rows }, (_, k) => k);
+    }
+    return json(ctx, {
+        path: asset.path,
+        width: asset.width,
+        height: asset.height,
+        scales: allowedScales(asset.width, asset.height),
+        grid: grid ? { frame_width: grid.frameWidth, frame_height: grid.frameHeight, cols: grid.cols, rows: grid.rows } : null,
+        cells,
+        animations: sheet.drawn.map((a) => a.path),
+        configured: !!env(ctx).ANTHROPIC_API_KEY,
+        model: AI_MODEL,
+        budget: await budget(ctx),
+    });
+}
+
+// ------------------------------------------------------------------ the conversation sent by the browser
+
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+const str = (v: unknown, max: number): v is string => typeof v === "string" && v.length <= max;
+
+/** A conversation rebuilt field by field: only text and PNG images from the administrator, only Claude's own blocks back. */
+function cleanMessages(raw: unknown): Message[] {
+    const bad = (message: string) => Errors.validation([{ field: "messages", message }]);
+    if (!Array.isArray(raw) || raw.length < 1 || raw.length > MESSAGES_MAX) throw bad(`1 à ${MESSAGES_MAX} messages attendus`);
+    let images = 0;
+    const out: Message[] = raw.map((m, i) => {
+        if (!isObj(m)) throw bad(`message ${i} invalide`);
+        const role: Message["role"] = i % 2 === 0 ? "user" : "assistant";
+        if (m.role !== role) throw bad("les messages alternent, de l'administrateur d'abord");
+        if (typeof m.content === "string") {
+            if (role !== "user" || !m.content.trim() || m.content.length > TEXT_MAX) throw bad(`message ${i} : texte invalide`);
+            return { role, content: m.content };
+        }
+        if (!Array.isArray(m.content) || m.content.length < 1 || m.content.length > BLOCKS_MAX) throw bad(`message ${i} : contenu invalide`);
+        const content = m.content.map((b): Block => {
+            if (!isObj(b)) throw bad(`message ${i} : bloc invalide`);
+            if (b.type === "text" && str(b.text, TEXT_MAX)) return { type: "text", text: b.text };
+            if (role === "user" && b.type === "image" && isObj(b.source)) {
+                const s = b.source;
+                if (s.type !== "base64" || s.media_type !== "image/png" || !str(s.data, IMAGE_B64_MAX) || !B64_RE.test(s.data)) throw bad(`message ${i} : image PNG en base64 attendue (2 Mo au plus)`);
+                if (++images > IMAGES_MAX) throw bad(`${IMAGES_MAX} images au plus`);
+                return { type: "image", source: { type: "base64", media_type: "image/png", data: s.data } };
+            }
+            if (role === "assistant" && b.type === "thinking" && str(b.thinking, TEXT_MAX) && str(b.signature, TEXT_MAX))
+                return { type: "thinking", thinking: b.thinking, signature: b.signature };
+            if (role === "assistant" && b.type === "redacted_thinking" && str(b.data, TEXT_MAX)) return { type: "redacted_thinking", data: b.data };
+            if (role === "assistant" && b.type === "fallback" && isObj(b.from) && isObj(b.to)) {
+                const side = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([, v]) => str(v, SMALL_MAX)));
+                return { type: "fallback", from: side(b.from), to: side(b.to) };
+            }
+            throw bad(`message ${i} : bloc « ${String(b.type).slice(0, 40)} » refusé`);
+        });
+        return { role, content };
+    });
+    if (out[out.length - 1]!.role !== "user") throw bad("le dernier message est celui de l'administrateur");
+    return out;
+}
+
+/**
+ * The blocks to replay on the next turn: after a fallback in the middle of an answer, the thinking before the last
+ * `fallback` block is left out (the block itself stays where it was: the API checks the thinking around it).
+ */
+function echoable(blocks: Block[]): Block[] {
+    const list = blocks.filter((b) => isObj(b) && ["text", "thinking", "redacted_thinking", "fallback"].includes(String(b.type)));
+    let last = -1;
+    list.forEach((b, i) => {
+        if (b.type === "fallback") last = i;
+    });
+    return list.filter((b, i) => !(i < last && (b.type === "thinking" || b.type === "redacted_thinking")));
+}
+
+interface Usage {
+    input_tokens?: number;
+    output_tokens?: number;
+    cache_read_input_tokens?: number;
+    cache_creation_input_tokens?: number;
+    iterations?: (Usage & { model?: string })[];
+}
+
+const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : 0);
+
+function costOf(model: string, usage: Usage): number {
+    const one = (m: string, u: Usage) => {
+        const [i, o, cr, cw] = PRICES[m] ?? PRICES[AI_MODEL]!;
+        return (n(u.input_tokens) * i + n(u.output_tokens) * o + n(u.cache_read_input_tokens) * cr + n(u.cache_creation_input_tokens) * cw) / 1e6;
+    };
+    // Every attempt is billed (a declined one included), each at its own model's price.
+    const parts = Array.isArray(usage.iterations) && usage.iterations.length ? usage.iterations.map((u) => one(u.model ?? model, u)) : [one(model, usage)];
+    return Math.round(parts.reduce((a, b) => a + b, 0) * 1e6) / 1e6;
+}
+
+function totals(usage: Usage) {
+    const list = Array.isArray(usage.iterations) && usage.iterations.length ? usage.iterations : [usage];
+    const sum = (k: keyof Usage) => list.reduce((a, u) => a + n(u[k]), 0);
+    return { input: sum("input_tokens"), output: sum("output_tokens"), cacheRead: sum("cache_read_input_tokens"), cacheWrite: sum("cache_creation_input_tokens") };
+}
+
+async function upstreamError(res: Response): Promise<ApiError> {
+    let message = "";
+    try {
+        const body = (await res.json()) as { error?: { message?: string } };
+        message = String(body?.error?.message ?? "").slice(0, 300);
+    } catch {
+        // Not JSON: said by the status alone.
+    }
+    if (res.status === 401 || res.status === 403)
+        return new ApiError(502, "AI_KEY_REFUSED", "Clé Claude refusée : vérifie le secret ANTHROPIC_API_KEY du Worker (une clé de la Claude Console, « sk-ant-api… »).");
+    if (res.status === 429) return new ApiError(429, "AI_RATE_LIMITED", "Trop de demandes à Claude pour l'instant : réessaie dans une minute.", undefined, { "retry-after": res.headers.get("retry-after") ?? "60" });
+    if (res.status === 400 || res.status === 413) return new ApiError(400, "AI_REQUEST_REFUSED", `Claude a refusé la demande : ${message || "requête invalide"}`);
+    return new ApiError(503, "AI_UNAVAILABLE", `Claude ne répond pas pour l'instant (${res.status}) : réessaie dans un moment.`, undefined, { "retry-after": "30" });
+}
+
+/**
+ * POST /site/ai/turn {path, effort?, messages} — one answer of Claude, streamed (text/event-stream). Events: `start`
+ * {model}; `thinking` {} (Claude thinks before writing); `text` {text} (a piece of its answer); `fallback` {model}
+ * (another model takes over after a refusal); then `done` {content (to replay unchanged next time), stop_reason,
+ * model, usage, cost_usd, spent_usd, limit_usd} or `error` {code, message, cost_usd, spent_usd}.
+ */
+export async function turn(ctx: Ctx, auth: SiteAuth): Promise<Response> {
+    const key = env(ctx).ANTHROPIC_API_KEY;
+    if (!key)
+        throw new ApiError(
+            503,
+            "AI_NOT_CONFIGURED",
+            "Clé Claude absente : ajoute le secret ANTHROPIC_API_KEY au Worker (Cloudflare › Workers › ce serveur › Paramètres › Variables et secrets).",
+        );
+    await rateLimit(ctx, RULES.siteAi, "player:" + auth.player.id);
+    const type = ctx.request.headers.get("content-type") ?? "";
+    if (!type.toLowerCase().startsWith("application/json")) throw new ApiError(415, "UNSUPPORTED_MEDIA_TYPE", "Le corps doit être du JSON (application/json).");
+    let body: unknown;
+    try {
+        body = JSON.parse(new TextDecoder().decode(await readLimited(ctx.request, BODY_MAX)));
+    } catch (e) {
+        if (e instanceof ApiError) throw e;
+        throw Errors.validation([{ field: "body", message: "JSON invalide" }]);
+    }
+    if (!isObj(body)) throw Errors.validation([{ field: "body", message: "objet JSON attendu" }]);
+    const asset = await replaceable(ctx, typeof body.path === "string" ? body.path : "");
+    const effort: Effort = body.effort === undefined ? "medium" : (EFFORTS as readonly unknown[]).includes(body.effort) ? (body.effort as Effort) : (() => {
+        throw Errors.validation([{ field: "effort", message: "low, medium ou high" }]);
+    })();
+    const messages = cleanMessages(body.messages);
+    const limit = budgetLimit(ctx);
+    const spent = await spentToday(ctx);
+    if (spent >= limit)
+        throw new ApiError(409, "AI_BUDGET_REACHED", `Plafond du jour atteint : ${spent.toFixed(2)} $ dépensés sur ${limit.toFixed(2)} $. Il repart à minuit (UTC).`, {
+            spent_usd: spent,
+            limit_usd: limit,
+        });
+
+    let upstream: Response;
+    try {
+        upstream = await fetch(API_URL, {
+            method: "POST",
+            headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": API_VERSION, "anthropic-beta": BETAS },
+            body: JSON.stringify({
+                model: AI_MODEL,
+                max_tokens: MAX_TOKENS,
+                system: SYSTEM,
+                messages,
+                stream: true,
+                thinking: { type: "adaptive", block_binding: { prefix_mismatch_behavior: "drop_block" } },
+                output_config: { effort },
+                cache_control: { type: "ephemeral" },
+                fallbacks: "default",
+            }),
+        });
+    } catch {
+        throw new ApiError(503, "AI_UNREACHABLE", "Claude est injoignable depuis le serveur : réessaie dans un moment.", undefined, { "retry-after": "30" });
+    }
+    if (!upstream.ok || !upstream.body) throw await upstreamError(upstream);
+
+    const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
+    const writer = writable.getWriter();
+    const enc = new TextEncoder();
+    let open = true;
+    const send = async (event: string, data: unknown) => {
+        if (!open) return;
+        try {
+            await writer.write(enc.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+        } catch {
+            open = false; // The page was closed: the answer is still read to its end and counted.
+        }
+    };
+    const pump = (async () => {
+        const blocks: Block[] = [];
+        let model = AI_MODEL;
+        let usage: Usage = {};
+        let stop: string | null = null;
+        let failed: string | null = null;
+        let thinking = false;
+        const reader = upstream.body!.pipeThrough(new TextDecoderStream()).getReader();
+        let buf = "";
+        try {
+            for (;;) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                buf += value;
+                let cut: number;
+                while ((cut = buf.indexOf("\n\n")) >= 0) {
+                    const chunk = buf.slice(0, cut);
+                    buf = buf.slice(cut + 2);
+                    const data = chunk
+                        .split("\n")
+                        .filter((l) => l.startsWith("data:"))
+                        .map((l) => l.slice(5).trimStart())
+                        .join("\n");
+                    if (!data) continue;
+                    let ev: Record<string, any>;
+                    try {
+                        ev = JSON.parse(data);
+                    } catch {
+                        continue;
+                    }
+                    if (ev.type === "message_start") {
+                        model = typeof ev.message?.model === "string" ? ev.message.model : model;
+                        usage = { ...(ev.message?.usage ?? {}) };
+                        await send("start", { model });
+                    } else if (ev.type === "content_block_start" && isObj(ev.content_block) && typeof ev.index === "number") {
+                        blocks[ev.index] = { ...ev.content_block };
+                        if (ev.content_block.type === "thinking" && !thinking) {
+                            thinking = true;
+                            await send("thinking", {});
+                        }
+                        if (ev.content_block.type === "fallback") await send("fallback", { model: (ev.content_block.to as { model?: string })?.model ?? "" });
+                    } else if (ev.type === "content_block_delta" && typeof ev.index === "number" && isObj(blocks[ev.index]) && isObj(ev.delta)) {
+                        const b = blocks[ev.index]!;
+                        const d = ev.delta;
+                        if (d.type === "text_delta" && typeof d.text === "string") {
+                            b.text = String(b.text ?? "") + d.text;
+                            await send("text", { text: d.text });
+                        } else if (d.type === "thinking_delta" && typeof d.thinking === "string") b.thinking = String(b.thinking ?? "") + d.thinking;
+                        else if (d.type === "signature_delta" && typeof d.signature === "string") b.signature = String(b.signature ?? "") + d.signature;
+                    } else if (ev.type === "message_delta") {
+                        if (typeof ev.delta?.stop_reason === "string") stop = ev.delta.stop_reason;
+                        if (isObj(ev.usage)) usage = { ...usage, ...(ev.usage as Usage) };
+                    } else if (ev.type === "error") failed = String(ev.error?.message ?? ev.error?.type ?? "erreur").slice(0, 300);
+                }
+            }
+        } catch {
+            failed ??= "le flux s'est interrompu";
+        }
+        const cost = costOf(model, usage);
+        const t = totals(usage);
+        try {
+            await ctx.env.DB.prepare(
+                `INSERT INTO ai_usage (day, created_at, player_id, path, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_usd, stop_reason)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)`,
+            )
+                .bind(today(), nowIso(), auth.player.id, asset.path, model, t.input, t.output, t.cacheRead, t.cacheWrite, cost, failed ? "error" : stop)
+                .run();
+        } catch (e) {
+            log("error", "ai_usage_not_recorded", { error: String(e), cost });
+        }
+        const spentNow = Math.round((spent + cost) * 10000) / 10000;
+        if (failed) await send("error", { code: "AI_STREAM_FAILED", message: `Claude s'est interrompu : ${failed}`, cost_usd: cost, spent_usd: spentNow, limit_usd: limit });
+        else
+            await send("done", {
+                content: echoable(blocks),
+                stop_reason: stop,
+                model,
+                usage: { input_tokens: t.input, output_tokens: t.output, cache_read_input_tokens: t.cacheRead, cache_creation_input_tokens: t.cacheWrite },
+                cost_usd: cost,
+                spent_usd: spentNow,
+                limit_usd: limit,
+            });
+        if (open)
+            try {
+                await writer.close();
+            } catch {
+                // Already closed by the page.
+            }
+    })();
+    ctx.exec.waitUntil(pump);
+    return new Response(readable, {
+        headers: {
+            "content-type": "text/event-stream; charset=utf-8",
+            "cache-control": "no-store",
+            "x-content-type-options": "nosniff",
+            "x-request-id": ctx.requestId,
+        },
+    });
+}

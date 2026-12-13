@@ -997,6 +997,12 @@
    ]
   },
   {
+   "fr": "1 à {0} messages attendus",
+   "where": [
+    "server/src/aiDraw.ts"
+   ]
+  },
+  {
    "fr": "1 à {0} opérations",
    "where": [
     "server/src/live.ts"
@@ -6558,6 +6564,7 @@
   {
    "fr": "Arrêter",
    "where": [
+    "server/site/atelier.js",
     "ui/screens/AdminTas.cpp",
     "ui/widgets/AssetPreview.cpp"
    ]
@@ -6621,6 +6628,12 @@
    "where": [
     "ui/screens/AdminReports.cpp",
     "ui/screens/AdminReportsLive.cpp"
+   ]
+  },
+  {
+   "fr": "Arrêté.",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -7657,6 +7670,13 @@
    ]
   },
   {
+   "fr": "Atelier Claude",
+   "where": [
+    "server/site/assets.js",
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "ATELIER DE L'HORLOGER",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -8120,6 +8140,12 @@
    "fr": "Attraction (px/s, max 140)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "attribut {0} interdit",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -9365,6 +9391,7 @@
     "server/site/assets.js",
     "server/site/fiche.js",
     "server/site/status.js",
+    "server/src/aiDraw.ts",
     "server/src/assetTemplate.ts",
     "server/src/pngCheck.ts",
     "server/src/site.ts"
@@ -10546,6 +10573,12 @@
    "fr": "AUJOURD'HUI",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aujourd'hui : {0} sur {1} autorisés",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -15491,6 +15524,18 @@
    ]
   },
   {
+   "fr": "Case {0}",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Cases de la planche",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Cases sûres",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -17236,6 +17281,7 @@
   {
    "fr": "Cet asset n'est pas dans le paquet d'assets actuel.",
    "where": [
+    "server/src/aiDraw.ts",
     "server/src/assetComments.ts",
     "server/src/assetOverrides.ts",
     "server/src/assetTemplate.ts",
@@ -17625,6 +17671,12 @@
    "fr": "Cette notion ne s'apprend pas.",
    "where": [
     "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "cette page : {0}",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -19105,6 +19157,7 @@
   {
    "fr": "chemin d'asset attendu",
    "where": [
+    "server/src/aiDraw.ts",
     "server/src/assetComments.ts",
     "server/src/assetOverrides.ts",
     "server/src/assetTemplate.ts",
@@ -19397,6 +19450,12 @@
    "fr": "choisis ce qu'il veut dire",
    "where": [
     "ui/screens/AdminTasWords.cpp"
+   ]
+  },
+  {
+   "fr": "Choisis une case pour parler à Claude de son dessin.",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -20469,6 +20528,66 @@
    ]
   },
   {
+   "fr": "Claude a refusé de dessiner cette case.",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Claude a refusé la demande (conversation trop longue ou image refusée) : redessine la case.",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Claude a refusé la demande : {0}",
+   "where": [
+    "server/src/aiDraw.ts"
+   ]
+  },
+  {
+   "fr": "Claude dessine… Tu peux suivre chaque case dans la discussion.",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Claude est injoignable depuis le serveur : réessaie dans un moment.",
+   "where": [
+    "server/src/aiDraw.ts"
+   ]
+  },
+  {
+   "fr": "Claude ne répond pas pour l'instant ({0}) : réessaie dans un moment.",
+   "where": [
+    "server/src/aiDraw.ts"
+   ]
+  },
+  {
+   "fr": "Claude ne répond pas pour l'instant : réessaie dans un moment.",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Claude redessine chaque case en dessin vectoriel (SVG) dans le style HD du jeu ; tu suis en direct et tu peux lui parler de chaque case. Rien n'est publié : « Proposer la planche » l'envoie comme une proposition, à essayer puis publier depuis sa fiche.",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Claude s'est interrompu : {0}",
+   "where": [
+    "server/src/aiDraw.ts"
+   ]
+  },
+  {
+   "fr": "Claude s'est interrompu au milieu de sa réponse.",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Clavicule",
    "where": [
     "data/raids/asterion/torse/branch.json"
@@ -20845,6 +20964,24 @@
    "fr": "clé API « {0} » ({1}) refusée : son compte n'est plus administrateur",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Clé Claude absente : ajoute le secret ANTHROPIC_API_KEY au Worker (Cloudflare › Workers › ce serveur › Paramètres › Variables et secrets).",
+   "where": [
+    "server/src/aiDraw.ts"
+   ]
+  },
+  {
+   "fr": "Clé Claude refusée : vérifie le secret ANTHROPIC_API_KEY du Worker (une clé de la Claude Console, « sk-ant-api… »).",
+   "where": [
+    "server/src/aiDraw.ts"
+   ]
+  },
+  {
+   "fr": "Clé Claude refusée par Anthropic : vérifie le secret ANTHROPIC_API_KEY du serveur.",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -23442,6 +23579,12 @@
    ]
   },
   {
+   "fr": "Consignes pour toute la planche (facultatif)",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "CONSTANCE",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
@@ -25653,6 +25796,12 @@
    ]
   },
   {
+   "fr": "coût de cette case : {0}",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "CP{0}",
    "where": [
     "game/tas/TasProgress.cpp",
@@ -27438,6 +27587,12 @@
    ]
   },
   {
+   "fr": "Dans Cloudflare : Workers & Pages › le Worker de ce serveur › Settings › Variables and Secrets › Add : type « Secret », nom ANTHROPIC_API_KEY, valeur : une clé de la Claude Console (« sk-ant-api… »). Ne la colle jamais dans une discussion.",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Dans l'arène",
    "where": [
     "ui/screens/BossTrainingScene.cpp"
@@ -29193,9 +29348,51 @@
    ]
   },
   {
+   "fr": "Dessin SVG : {0} caractères",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Dessine la case {0} : {1}",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Dessine la case {0}.",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Dessine une bouche d'aération en bas de la zone",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Dessiner cette case",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Dessiner la case restante",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Dessiner les {0} cases",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Dessinée",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -29705,7 +29902,14 @@
   {
    "fr": "Discussion",
    "where": [
-    "editors/level_editor/LevelEditorChat.cpp"
+    "editors/level_editor/LevelEditorChat.cpp",
+    "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Discussion avec Claude",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -29730,6 +29934,12 @@
    "fr": "Discussion indisponible.",
    "where": [
     "ui/screens/ClanScene.cpp"
+   ]
+  },
+  {
+   "fr": "Discussion · case {0}",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -31685,9 +31895,21 @@
    ]
   },
   {
+   "fr": "Découpage en cases",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "DÉCOUPE",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "Découper",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -34501,6 +34723,12 @@
    ]
   },
   {
+   "fr": "En cours…",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "En cœurs perdus, pour un niveau aux dégâts × 1.",
    "where": [
     "ui/widgets/HitPartsView.cpp"
@@ -35207,6 +35435,12 @@
    "fr": "ENCHAÎNEMENT · {0} → {1}",
    "where": [
     "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Enchaîner avec les textures suivantes",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -36538,6 +36772,12 @@
    ]
   },
   {
+   "fr": "Entrée : envoyer · Maj+Entrée : nouvelle ligne",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Entrée : envoyer · {0} : canal · Échap : fermer · /g, /r",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -36783,6 +37023,12 @@
    ]
   },
   {
+   "fr": "Envoi de la planche…",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Envoi de {0}…",
    "where": [
     "server/site/fiche.js"
@@ -36885,6 +37131,7 @@
    "fr": "Envoyer",
    "where": [
     "editors/level_editor/LevelEditorChat.cpp",
+    "server/site/atelier.js",
     "ui/online/RaidChatUi.cpp",
     "ui/screens/AdminGifts.cpp",
     "ui/screens/ClanScene.cpp",
@@ -37051,7 +37298,8 @@
   {
    "fr": "Erreur inattendue du site.",
    "where": [
-    "server/site/api.js"
+    "server/site/api.js",
+    "server/site/atelier.js"
    ]
   },
   {
@@ -37575,6 +37823,12 @@
    ]
   },
   {
+   "fr": "estimation ; la facture réelle est dans la Claude Console",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Estoc de la grande aiguille",
    "where": [
     "data/enemies/sentinelle_cadran.json"
@@ -37693,6 +37947,18 @@
    "fr": "ex. : essaie le double saut maintenu longtemps sur le premier et pas longtemps sur le deuxième",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Ex. : plus de lueur cyan, contour plus fin…",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Ex. : rends le cristal plus lumineux",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -39570,6 +39836,7 @@
    "fr": "Fichier verrouillé : le jeu s'en sert comme donnée (simulation, replays ou table), il ne peut pas être remplacé.",
    "where": [
     "server/site/api.js",
+    "server/src/aiDraw.ts",
     "server/src/assetOverrides.ts"
    ]
   },
@@ -41604,6 +41871,12 @@
    "fr": "Garder en mode concentré",
    "where": [
     "ui/screens/HudEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Garder l'original pour cette case",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -44669,6 +44942,12 @@
    ]
   },
   {
+   "fr": "Hauteur d'une case",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Hauteur de chute",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -46664,6 +46943,12 @@
    ]
   },
   {
+   "fr": "Image envoyée à Claude",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Image fixe (pas d'APNG)",
    "where": [
     "server/site/fiche.js",
@@ -47474,6 +47759,7 @@
   {
    "fr": "indisponible",
    "where": [
+    "server/site/atelier.js",
     "ui/screens/AdminScene.cpp",
     "ui/screens/MainMenuScene.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
@@ -48692,6 +48978,12 @@
    ]
   },
   {
+   "fr": "Je redemande un SVG corrigé.",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Je retiens cette configuration (obstacle de {0} px à {1} px, élan {2} px/s) : {3} s d'avance.",
    "where": [
     "game/tas/TasProgress.cpp"
@@ -49493,6 +49785,7 @@
     "game/online/LevelFingerprint.cpp",
     "game/tas/TasFile.cpp",
     "game/tas/TasProgress.cpp",
+    "server/src/aiDraw.ts",
     "server/src/campaignRevisions.ts",
     "server/src/enemyFormat.ts",
     "server/src/enemyRevisions.ts",
@@ -50082,6 +50375,12 @@
    "fr": "L'ASTRARQUE",
    "where": [
     "data/enemies/astrarque.json"
+   ]
+  },
+  {
+   "fr": "L'atelier",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -51003,6 +51302,12 @@
    ]
   },
   {
+   "fr": "L'image originale n'a pas pu être lue.",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "L'import a échoué à l'étape « {0} » : rien n'a été remplacé.{1}",
    "where": [
     "server/src/backups.ts"
@@ -51908,6 +52213,12 @@
    ]
   },
   {
+   "fr": "La case doit diviser l'image ({0} × {1}).",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "La cave du rempart : un cœur de cristal !",
    "where": [
     "data/levels/glacior_03.json"
@@ -52007,6 +52318,18 @@
    "fr": "La clé",
    "where": [
     "server/site/keys.js"
+   ]
+  },
+  {
+   "fr": "La clé Claude n'est pas installée sur le serveur : l'atelier ne peut pas encore dessiner.",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "La clé Claude n'est pas installée sur le serveur.",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -53626,6 +53949,12 @@
    ]
   },
   {
+   "fr": "la racine n'est pas un élément <svg> de l'espace SVG",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "la recherche (faisceau)",
    "where": [
     "game/tas/TasCurve.cpp"
@@ -54600,6 +54929,12 @@
    ]
   },
   {
+   "fr": "Largeur d'une case",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Largeur de l'œuf",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -55502,6 +55837,7 @@
   {
    "fr": "Le corps doit être du JSON (application/json).",
    "where": [
+    "server/src/aiDraw.ts",
     "server/src/http.ts",
     "server/src/site.ts"
    ]
@@ -55962,6 +56298,12 @@
    ]
   },
   {
+   "fr": "le dernier message est celui de l'administrateur",
+   "where": [
+    "server/src/aiDraw.ts"
+   ]
+  },
+  {
    "fr": "Le Dernier Quart",
    "where": [
     "data/stories/titan.json",
@@ -55978,6 +56320,12 @@
    "fr": "Le dernier relais... Après lui, toute la galaxie sera reliée. On y va.",
    "where": [
     "data/levels/glacior_03.json"
+   ]
+  },
+  {
+   "fr": "Le dessin de Claude",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -56293,6 +56641,12 @@
    "fr": "Le fleuve est trop large pour sauter. Il me faut un radeau.",
    "where": [
     "data/levels/pyralis_02.json"
+   ]
+  },
+  {
+   "fr": "le flux s'est interrompu",
+   "where": [
+    "server/src/aiDraw.ts"
    ]
   },
   {
@@ -57517,6 +57871,12 @@
    "fr": "Le navigateur ne s'est pas ouvert et le lien a expiré : ouvre le site à nouveau.",
    "where": [
     "ui/screens/AdminSiteLink.cpp"
+   ]
+  },
+  {
+   "fr": "le navigateur ne sait pas dessiner ce SVG",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -59752,6 +60112,12 @@
    ]
   },
   {
+   "fr": "Lecture de la texture…",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Lecture de ma course",
    "where": [
     "ui/screens/TasSheetScene.cpp"
@@ -60665,6 +61031,12 @@
    ]
   },
   {
+   "fr": "Les dessins qui n'ont pas été proposés seront perdus.",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Les deux",
    "where": [
     "ui/screens/ReplayScene.cpp"
@@ -60740,6 +61112,12 @@
    "fr": "Les deux yeux sont crevés : la Voûte crânienne s'ouvre",
    "where": [
     "data/raids/asterion/crane/branch.json"
+   ]
+  },
+  {
+   "fr": "Les dimensions de cette image sont inconnues.",
+   "where": [
+    "server/src/aiDraw.ts"
    ]
   },
   {
@@ -61286,6 +61664,12 @@
    "fr": "les meilleurs temps du défi, avec leur palier.",
    "where": [
     "ui/screens/ChallengesScene.cpp"
+   ]
+  },
+  {
+   "fr": "les messages alternent, de l'administrateur d'abord",
+   "where": [
+    "server/src/aiDraw.ts"
    ]
   },
   {
@@ -63563,6 +63947,12 @@
    ]
   },
   {
+   "fr": "low, medium ou high",
+   "where": [
+    "server/src/aiDraw.ts"
+   ]
+  },
+  {
    "fr": "LS",
    "where": [
     "engine/input/InputTypes.cpp"
@@ -65540,6 +65930,48 @@
    "fr": "Message trop long : 200 caractères au plus.",
    "where": [
     "server/src/raidChat.ts"
+   ]
+  },
+  {
+   "fr": "message {0} : bloc invalide",
+   "where": [
+    "server/src/aiDraw.ts"
+   ]
+  },
+  {
+   "fr": "message {0} : bloc « {1} » refusé",
+   "where": [
+    "server/src/aiDraw.ts"
+   ]
+  },
+  {
+   "fr": "message {0} : contenu invalide",
+   "where": [
+    "server/src/aiDraw.ts"
+   ]
+  },
+  {
+   "fr": "message {0} : image PNG en base64 attendue (2 Mo au plus)",
+   "where": [
+    "server/src/aiDraw.ts"
+   ]
+  },
+  {
+   "fr": "message {0} : texte invalide",
+   "where": [
+    "server/src/aiDraw.ts"
+   ]
+  },
+  {
+   "fr": "message {0} invalide",
+   "where": [
+    "server/src/aiDraw.ts"
+   ]
+  },
+  {
+   "fr": "Message à Claude",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -69959,6 +70391,12 @@
    ]
   },
   {
+   "fr": "Non dessinée",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Non découvert",
    "where": [
     "game/online/AsterionBody.cpp"
@@ -70030,6 +70468,12 @@
    "fr": "Non, je le fais",
    "where": [
     "ui/screens/TutorialScenes.cpp"
+   ]
+  },
+  {
+   "fr": "Normal",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -71437,6 +71881,7 @@
   {
    "fr": "objet JSON attendu",
    "where": [
+    "server/src/aiDraw.ts",
     "server/src/campaignRevisions.ts",
     "server/src/devices.ts",
     "server/src/enemyDeletion.ts",
@@ -72665,6 +73110,12 @@
    ]
   },
   {
+   "fr": "Original gardé",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Origine",
    "where": [
     "ui/screens/StatisticsScene.cpp"
@@ -73138,7 +73589,8 @@
   {
    "fr": "Ouvrir la fiche",
    "where": [
-    "server/site/assets.js"
+    "server/site/assets.js",
+    "server/site/atelier.js"
    ]
   },
   {
@@ -74886,6 +75338,12 @@
    ]
   },
   {
+   "fr": "pas de SVG dans la réponse",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Pas de TAS pour cette version du niveau.",
    "where": [
     "ui/screens/ReplayGapSources.cpp"
@@ -75060,6 +75518,12 @@
    "fr": "Pas encore de course : la première que l'entraînement vérifie (ou ses premières sections) s'affiche ici.",
    "where": [
     "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "Pas encore de discussion : « Dessiner cette case », ou écris à Claude ce que tu veux.",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -77806,6 +78270,18 @@
    ]
   },
   {
+   "fr": "Plafond du jour atteint : {0} $ dépensés sur {1} $. Il repart à minuit (UTC).",
+   "where": [
+    "server/src/aiDraw.ts"
+   ]
+  },
+  {
+   "fr": "Plafond du jour atteint : {0} dépensés sur {1}. Il repart à minuit (UTC).",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "plages d'entrées incohérentes",
    "where": [
     "game/online/Replay.cpp",
@@ -77868,6 +78344,12 @@
    "fr": "Planche introuvable dans le paquet.",
    "where": [
     "server/site/assets.js"
+   ]
+  },
+  {
+   "fr": "Planche proposée : révision {0} de {1}. Ouvre sa fiche pour l'essayer dans ton jeu, puis la publier.",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -81627,6 +82109,18 @@
    ]
   },
   {
+   "fr": "Proposer la planche",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Proposer la planche ({0} {0|case|cases} {0|dessinée|dessinées})",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Proposer une nouvelle version",
    "where": [
     "server/site/keys.js"
@@ -81642,6 +82136,12 @@
    "fr": "Propositions",
    "where": [
     "server/site/assets.js"
+   ]
+  },
+  {
+   "fr": "proposée (révision {0})",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -83264,12 +83764,19 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
+    "server/site/atelier.js",
     "ui/screens/BossStoryScene.cpp",
     "ui/screens/MainMenuScene.cpp",
     "ui/screens/ProjectsScene.cpp",
     "ui/screens/RaidGameScene.cpp",
     "ui/screens/RoomSpectateScene.cpp",
     "ui/screens/SocialScene.cpp"
+   ]
+  },
+  {
+   "fr": "Quitter l'atelier ?",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -84814,6 +85321,12 @@
    ]
   },
   {
+   "fr": "Rapide",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Rappel : {0} commence dans {1}",
    "where": [
     "server/src/notifications.ts"
@@ -86150,6 +86663,18 @@
    ]
   },
   {
+   "fr": "Redessiner avec Claude ({0})",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
+   "fr": "Redessiner cette case",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Redimensionner",
    "where": [
     "editors/level_editor/LevelEditorViewport.cpp"
@@ -87047,6 +87572,18 @@
    "fr": "Relations",
    "where": [
     "editors/level_editor/LevelEditorPanels.cpp"
+   ]
+  },
+  {
+   "fr": "Relecture : Claude compare chaque dessin à l'original et le corrige (un appel de plus par case)",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Relecture : Claude compare son dessin à l'original.",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -89103,6 +89640,12 @@
    ]
   },
   {
+   "fr": "Retour aux assets",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Retour aux défis",
    "where": [
     "ui/screens/ChallengesScene.cpp",
@@ -91135,6 +91678,12 @@
    ]
   },
   {
+   "fr": "réfléchit…",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "référence (PB, SOB)",
    "where": [
     "ui/screens/ReplayScene.cpp"
@@ -91180,6 +91729,12 @@
    "fr": "Référence de l'écart",
    "where": [
     "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
+   "fr": "référence externe interdite",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -91519,6 +92074,12 @@
    "fr": "Répondre à l'invitation",
    "where": [
     "ui/screens/NotificationsScene.cpp"
+   ]
+  },
+  {
+   "fr": "répondu par {0}",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -95805,6 +96366,18 @@
    ]
   },
   {
+   "fr": "Seules les images PNG non verrouillées peuvent être redessinées.",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
+   "fr": "Seules les images PNG peuvent être redessinées.",
+   "where": [
+    "server/src/aiDraw.ts"
+   ]
+  },
+  {
    "fr": "Seules les images PNG peuvent être remplacées : cet asset est de type « {0} ».",
    "where": [
     "server/site/fiche.js",
@@ -96510,9 +97083,21 @@
    ]
   },
   {
+   "fr": "Soigné",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Soin",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Soin de Claude",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -99711,6 +100296,24 @@
    ]
   },
   {
+   "fr": "SVG mal formé",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "SVG refusé : {0}.",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "SVG trop long",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Swim",
    "where": [
     "game/player/Player.cpp"
@@ -100471,6 +101074,12 @@
    "fr": "taille différente de celle publiée",
    "where": [
     "server/site/status.js"
+   ]
+  },
+  {
+   "fr": "Taille du dessin",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -102186,6 +102795,12 @@
    ]
   },
   {
+   "fr": "Terminé : vérifie les cases, parle à Claude d'une case si besoin, puis « Proposer la planche ».",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Terminé : {0}",
    "where": [
     "ui/screens/AssetUpdateScene.cpp"
@@ -103058,6 +103673,12 @@
    ]
   },
   {
+   "fr": "Textures à redessiner",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Thaïlande",
    "where": [
     "data/online/countries.json",
@@ -103597,6 +104218,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Toi",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -104651,6 +105278,12 @@
    ]
   },
   {
+   "fr": "Toutes les cases sont dessinées",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Toutes les catégories",
    "where": [
     "ui/screens/AdminTas.cpp"
@@ -105614,6 +106247,13 @@
    ]
   },
   {
+   "fr": "Trop de demandes à Claude pour l'instant : réessaie dans une minute.",
+   "where": [
+    "server/site/atelier.js",
+    "server/src/aiDraw.ts"
+   ]
+  },
+  {
    "fr": "Trop de fichiers dans l'archive",
    "where": [
     "packaging/PackageImporter.cpp"
@@ -106367,6 +107007,12 @@
    "fr": "Télécharger le dossier (.zip)",
    "where": [
     "server/site/assets.js"
+   ]
+  },
+  {
+   "fr": "Télécharger le PNG",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -109370,6 +110016,12 @@
    ]
   },
   {
+   "fr": "Utiliser le dessin de Claude",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Utiliser Leurre holographique 300 fois.",
    "where": [
     "data/achievements/achievements.json"
@@ -111543,6 +112195,12 @@
    ]
   },
   {
+   "fr": "Vide",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "vide",
    "where": [
     "ui/studio/StudioFrise.cpp"
@@ -111693,6 +112351,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "viewBox différent de « 0 0 {0} {1} »",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -115218,6 +115882,12 @@
    ]
   },
   {
+   "fr": "{0} $",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "{0} %  ·  terminé",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
@@ -118352,6 +119022,12 @@
    "fr": "{0} images / s (rythme du jeu)",
    "where": [
     "ui/studio/StudioFrise.cpp"
+   ]
+  },
+  {
+   "fr": "{0} images au plus",
+   "where": [
+    "server/src/aiDraw.ts"
    ]
   },
   {
@@ -121546,6 +122222,18 @@
    ]
   },
   {
+   "fr": "{0} × {1} pixels · grille des animations : cases de {2} × {3}, {4} à dessiner.",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "{0} × {1} pixels · {2} cases de {3} × {4} à dessiner.",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "{0} × {1} px",
    "where": [
     "ui/screens/AdminAssets.cpp",
@@ -122708,6 +123396,12 @@
    ]
   },
   {
+   "fr": "×1 (taille d'origine)",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "×1 (temps réel)",
    "where": [
     "ui/screens/AdminRaids.cpp"
@@ -122729,6 +123423,12 @@
    "fr": "×4 (accéléré)",
    "where": [
     "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "×{0} ({1} × {2})",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -122822,6 +123522,12 @@
    "fr": "À choisir dans la liste",
    "where": [
     "ui/screens/ReplayCompareSetupScene.cpp"
+   ]
+  },
+  {
+   "fr": "À dessiner",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {
@@ -124788,6 +125494,12 @@
    ]
   },
   {
+   "fr": "écrit…",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Éditer",
    "where": [
     "ui/screens/ContentManagerScene.cpp"
@@ -125081,6 +125793,12 @@
    "fr": "éliminé · ses joueurs regardent",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "élément <{0}> interdit",
+   "where": [
+    "server/site/atelier.js"
    ]
   },
   {

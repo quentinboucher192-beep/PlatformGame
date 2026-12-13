@@ -54,6 +54,8 @@ export const RULES = {
     siteComment: { name: "site_comment", limit: 120, windowSeconds: 3600 },
     siteCommentImage: { name: "site_comment_image", limit: 120, windowSeconds: 3600 },
     siteTemplate: { name: "site_template", limit: 60, windowSeconds: 3600 },
+    // 2.152 (aiDraw.ts): the turns asked of Claude in the Atelier (per account; the dollars have their own ceiling).
+    siteAi: { name: "site_ai", limit: 600, windowSeconds: 3600 },
     accountDelete: { name: "account_delete", limit: 5, windowSeconds: 3600 },
     socialMessage: { name: "social_message", limit: 30, windowSeconds: 60 },
     socialGroup: { name: "social_group", limit: 10, windowSeconds: 3600 },

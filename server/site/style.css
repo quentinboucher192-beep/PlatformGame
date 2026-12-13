@@ -380,3 +380,55 @@ dialog.shot-dialog { max-width: min(96vw, 1400px); }
 }
 .tile.picked .pick-mark { display: flex; }
 .tile.picked .tile-open { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+
+/* ---------------------------------------------------------------- Atelier Claude (2.152, atelier.js) */
+.atelier[hidden] { display: none; }
+.atelier-head { margin-bottom: .6rem; min-width: 0; }
+.atelier-head > .button { margin-bottom: .5rem; }
+.warn-card { border-color: var(--warm); margin-bottom: .7rem; }
+.atelier-queue { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0; }
+.queue-item { flex-direction: column; align-items: flex-start; gap: 0; max-width: 16rem; min-width: 0; text-align: left; }
+.queue-item.current { border-color: var(--accent); }
+.queue-name { font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.atelier-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem); gap: 1rem; align-items: start; }
+.atelier-main { min-width: 0; }
+.atelier-settings { display: flex; flex-direction: column; gap: .55rem; }
+.atelier-path { margin: 0; overflow-wrap: anywhere; font-family: var(--mono); font-size: 1rem; }
+.setting-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; min-width: 0; }
+.setting-label { color: var(--dim); font-size: .88rem; min-width: 9rem; }
+.setting-label.block { display: block; min-width: 0; }
+.setting-check { display: flex; align-items: flex-start; gap: .35rem; font-size: .9rem; min-width: 0; }
+.setting-check input { margin-top: .25rem; flex: 0 0 auto; }
+input.num { width: 5.5rem; background: var(--panel); border: 1px solid var(--border-2); border-radius: 8px; padding: .35rem .5rem; }
+.atelier-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .8rem 0; }
+.cells { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: .5rem; }
+.cell { width: 100%; flex-direction: column; align-items: stretch; gap: .2rem; padding: .45rem; min-width: 0; }
+.cell.chosen { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.cell-pics { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; }
+.cell-pic { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: var(--dim); }
+.cell-none { border: 1px dashed var(--border-2); }
+.cell-label { font-weight: 600; font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cell-state { color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.state-done .cell-state { color: var(--success); }
+.state-error .cell-state { color: var(--warm); }
+.state-work .cell-state { color: var(--accent); }
+.chat { position: sticky; top: 4rem; display: flex; flex-direction: column; gap: .5rem; max-height: calc(100vh - 5rem); min-width: 0; }
+.chat h2 { margin: 0; }
+.chat-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.chat-log { list-style: none; margin: 0; padding: 0; overflow-y: auto; min-height: 4rem; flex: 1 1 auto; display: flex; flex-direction: column; gap: .45rem; }
+.msg { border-radius: 8px; padding: .4rem .6rem; background: var(--panel-2); min-width: 0; }
+.msg-me { border-left: 3px solid var(--accent); }
+.msg-claude { border-left: 3px solid #b48cff; }
+.msg-auto, .msg-note { background: transparent; border: 1px dashed var(--border-2); }
+.msg-bad { background: transparent; border: 1px dashed var(--warm); color: var(--warm); }
+.msg-who { margin: 0 0 .15rem; font-weight: 600; }
+.msg-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.msg-pic { display: block; max-width: 100%; max-height: 12rem; margin-top: .3rem; border-radius: 4px; image-rendering: pixelated; }
+.chat-live:empty { display: none; }
+.chat-live { border-radius: 8px; padding: .4rem .6rem; border: 1px solid #b48cff; }
+.chat-send { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; }
+@media (max-width: 1100px) {
+  .atelier-body { grid-template-columns: minmax(0, 1fr); }
+  .chat { position: static; max-height: none; }
+  .chat-log { max-height: 26rem; }
+}
