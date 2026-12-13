@@ -4038,7 +4038,7 @@ paths:
       security: [{siteCookie: []}]
       responses:
         '200':
-          description: '`{pack: {sha256, game_version, published_at, bytes, asset_count, dropped} | null, folders: [{id, name, parent, order, count, bytes}], assets: [{path, name, folder, type, bytes, sha256, crc32, width, height, sheet, frames, clips, durationMs, uses, unused, thumb: {width, height} | null}], zip: {max_bytes, max_files}}`.'
+          description: '`{pack: {sha256, game_version, published_at, bytes, asset_count, dropped} | null, folders: [{id, name, parent, order, count, bytes}], assets: [{path, name, folder, type, bytes, sha256, crc32, width, height, sheet, frames, clips, durationMs, uses, unused, thumb: {width, height} | null, locked}], zip: {max_bytes, max_files}}` (`locked`: a non-empty reason when the simulation or the replays read the file, which may then not be replaced).'
           content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}
         '304': {description: Not modified.}
         '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
@@ -4084,7 +4084,7 @@ paths:
       tags: [Management site]
       operationId: siteAssetZip
       summary: A folder and its subfolders as a ZIP
-      description: 'STORED ZIP (no compression, CRC-32 from the manifest) streamed with an exact Content-Length, `Content-Disposition: attachment; filename="cosmic-assets-<folder>.zip"`. At most 300 MiB and 20000 files (413 ZIP_TOO_LARGE with a French message). Limit: 30 ZIPs per hour per session.'
+      description: 'STORED ZIP (no compression, CRC-32 from the manifest) streamed with an exact Content-Length; a texture replaced online is written as its published revision (2.149), `Content-Disposition: attachment; filename="cosmic-assets-<folder>.zip"`. At most 300 MiB and 20000 files (413 ZIP_TOO_LARGE with a French message). Limit: 30 ZIPs per hour per session.'
       security: [{siteCookie: []}]
       parameters:
       - {name: folder, in: query, required: true, schema: {type: string}}
@@ -4150,10 +4150,10 @@ paths:
       tags: [Management site]
       operationId: siteJournal
       summary: The admin Journal (same lines as ADMINISTRATION › Journal)
-      description: '`{entries: [{id, action, created_at, actor: {id, username}|null, target_type, target_id, details}], has_more, offset}`, newest first.'
+      description: '`{entries: [{id, action, created_at, actor: {id, username}|null, target_type, target_id, details}], has_more, offset}`, newest first. Kind `asset` (2.149, « Textures »): admin_asset_uploaded, admin_asset_trial, admin_asset_trial_ended, admin_asset_published, admin_asset_rejected, admin_asset_restored, each with `asset: {path, revision, previous_revision, sha256, width, height, bytes}` (revision 0 = the original; a restore adds `trials_ended`).'
       security: [{siteCookie: []}]
       parameters:
-      - {name: kind, in: query, schema: {type: string, enum: [all, role, challenge, refused, backup, campaign, creation, enemy, account, clan, raid, gift, tas, coop, moderation, site], default: all}}
+      - {name: kind, in: query, schema: {type: string, enum: [all, role, challenge, refused, backup, campaign, creation, enemy, account, clan, raid, gift, tas, coop, moderation, site, asset], default: all}}
       - {name: actor, in: query, schema: {type: string, format: uuid}}
       - {$ref: '#/components/parameters/Limit'}
       - {name: offset, in: query, schema: {type: integer, minimum: 0}}
@@ -4171,6 +4171,198 @@ paths:
       responses:
         '200': {description: OK., content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
         '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+  /site/assets/upload:
+    post:
+      tags: [Management site]
+      operationId: siteAssetUpload
+      summary: Import a PNG to replace a texture (2.149)
+      description: 'The body is the PNG itself (`Content-Type: image/png` or `application/octet-stream`, else 415 UNSUPPORTED_MEDIA_TYPE), 16 MiB at most. Every check is made and answered as a list `checks: [{id, ok, text, template, args}]` (`text` in French; `template` and `args` let the site show it in its language): the path is in the current manifest, is an image and a readable PNG; it is not `locked` (the simulation or the replays read it); weight; PNG signature; IHDR first; every chunk whole with its CRC-32, up to IEND, nothing after; no APNG (acTL, fcTL, fdAT); a colour type and depth the game''s decoder reads (stb_image: grey 1/2/4/8/16, RGB 8/16, palette 1/2/4/8, grey+alpha 8/16, RGBA 8/16; 16 bits and Adam7 accepted, said as information); PLTE, tRNS and IDAT where the decoder wants them; no unknown critical chunk; the same width and height as the original; the IDAT stream inflated completely to exactly the expected number of bytes (filter bytes 0-4); different from the original and from every revision not rejected. One check failed: 422 ASSET_CHECKS_FAILED with `details.checks`, and nothing is stored. Else the file goes to R2 (`assetoverrides/<sha256>.png`), then its row: revision n+1 of the path, `proposed`. Journal: admin_asset_uploaded. Limit: 60 imports per hour per account.'
+      security: [{siteCookie: []}]
+      parameters:
+      - {name: path, in: query, required: true, schema: {type: string, maxLength: 300}}
+      - {name: X-Cosmic-Site, in: header, required: true, schema: {type: string, const: '1'}}
+      requestBody:
+        required: true
+        content:
+          image/png: {schema: {type: string, format: binary, maxLength: 16777216}}
+      responses:
+        '201': {description: '`{revision: {id, path, revision, status: proposed, sha256, bytes, width, height}, checks}`.', content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+        '403': {description: CSRF_REJECTED.}
+        '415': {description: 'UNSUPPORTED_MEDIA_TYPE.'}
+        '422': {description: 'ASSET_CHECKS_FAILED: `error.details.checks` lists every check (`ok: false` for the failed ones).'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /site/assets/revisions:
+    get:
+      tags: [Management site]
+      operationId: siteAssetRevisions
+      summary: The history of a texture
+      description: '`{path, asset: {name, type, locked, width, height, bytes, sha256} | null, live_revision, my_trial_revision, revisions, generation, max_bytes}`. `revisions` holds the original first (`{id: null, revision: 0, status: original, live, in_pack, sha256, bytes, width, height, game_version}`), then each revision ascending: `{id, path, revision, status, stored_status, sha256, bytes, width, height, base_sha256, base_matches, game_version, created_at, by, published_at, published_by, decided_at, decided_by, trials: [{player, since, mine}], mine_trial, checks}`. `stored_status` is proposed, published, retired or rejected; `status` is `trial` while an active administrator tries a proposed or retired revision. `base_matches` is false when the revision was made over another original (it can no longer be tried or published), null when the path left the pack. 404 ASSET_NOT_FOUND when the path is neither in the pack nor ever replaced.'
+      security: [{siteCookie: []}]
+      parameters:
+      - {name: path, in: query, required: true, schema: {type: string, maxLength: 300}}
+      responses:
+        '200': {description: OK., content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+        '404': {description: 'ASSET_NOT_FOUND.'}
+  /site/assets/revision/file:
+    get:
+      tags: [Management site]
+      operationId: siteAssetRevisionFile
+      summary: The PNG of one revision (any status)
+      description: 'The site shows every revision, a rejected one included (the game never gets it: see /assets/overrides/file). ETag = its SHA-256, `private, max-age=31536000, immutable` (the site adds `v=<sha256>` to the address). `download=1`: attachment named `<name>-r<revision>.png`. 503 OVERRIDE_UNAVAILABLE when its R2 object is missing.'
+      security: [{siteCookie: []}]
+      parameters:
+      - {name: id, in: query, required: true, schema: {type: integer, minimum: 1}}
+      - {name: v, in: query, schema: {type: string}}
+      - {name: download, in: query, schema: {type: string, enum: ['1']}}
+      responses:
+        '200': {description: 'The PNG.', content: {image/png: {schema: {type: string, format: binary}}}}
+        '304': {description: Not modified.}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+        '404': {description: 'REVISION_NOT_FOUND.'}
+        '503': {description: 'OVERRIDE_UNAVAILABLE.'}
+  /site/assets/changes:
+    get:
+      tags: [Management site]
+      operationId: siteAssetChanges
+      summary: « Modifiés et propositions »
+      description: '`{generation, changes: [{path, in_pack, locked, published: {id, revision, sha256, published_at, by, base_matches} | null, proposals: [{id, revision, created_at, by}], trials: [{id, revision, player, since, mine}], updated_at}]}`: every path with a published revision, a proposal waiting or a trial of an active administrator, most recent first.'
+      security: [{siteCookie: []}]
+      responses:
+        '200': {description: OK., content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+  /site/assets/revision/try:
+    post:
+      tags: [Management site]
+      operationId: siteAssetTry
+      summary: Try a revision in my own game only
+      description: 'A proposed or retired revision, over the original of the current pack, on a path not locked: the calling administrator''s game gets it in /assets/overrides (one trial per administrator and per path: an earlier trial of the path is replaced). Raises `generation`. Answer: the history (same body as GET /site/assets/revisions). Journal: admin_asset_trial.'
+      security: [{siteCookie: []}]
+      parameters:
+      - {name: X-Cosmic-Site, in: header, required: true, schema: {type: string, const: '1'}}
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/AssetRevisionId'}}}}
+      responses:
+        '200': {description: 'The history.', content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+        '403': {description: CSRF_REJECTED.}
+        '404': {description: 'REVISION_NOT_FOUND.'}
+        '409': {description: 'REVISION_LIVE, REVISION_REJECTED, REVISION_CHANGED, ASSET_NOT_IN_PACK, ASSET_LOCKED, ASSET_NOT_IMAGE, ORIGINAL_CHANGED.'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /site/assets/revision/end-trial:
+    post:
+      tags: [Management site]
+      operationId: siteAssetEndTrial
+      summary: Stop my trial of a revision
+      description: 'My game shows again what the players see; the revision keeps its status. Raises `generation`. Answer: the history. Journal: admin_asset_trial_ended.'
+      security: [{siteCookie: []}]
+      parameters:
+      - {name: X-Cosmic-Site, in: header, required: true, schema: {type: string, const: '1'}}
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/AssetRevisionId'}}}}
+      responses:
+        '200': {description: 'The history.', content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+        '403': {description: CSRF_REJECTED.}
+        '404': {description: 'REVISION_NOT_FOUND.'}
+        '409': {description: 'NO_TRIAL.'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /site/assets/revision/publish:
+    post:
+      tags: [Management site]
+      operationId: siteAssetPublish
+      summary: Publish a revision for every player
+      description: 'A proposed or retired revision (publishing a retired one again brings it back), over the original of the current pack, on a path not locked. In one D1 batch: the revision published before becomes `retired`, this one `published` (one published revision per path: unique index), its trials end, `generation` is raised. Answer: the history. Journal: admin_asset_published (`previous_revision`).'
+      security: [{siteCookie: []}]
+      parameters:
+      - {name: X-Cosmic-Site, in: header, required: true, schema: {type: string, const: '1'}}
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/AssetRevisionId'}}}}
+      responses:
+        '200': {description: 'The history.', content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+        '403': {description: CSRF_REJECTED.}
+        '404': {description: 'REVISION_NOT_FOUND.'}
+        '409': {description: 'REVISION_LIVE, REVISION_REJECTED, REVISION_CHANGED, ASSET_NOT_IN_PACK, ASSET_LOCKED, ASSET_NOT_IMAGE, ORIGINAL_CHANGED.'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /site/assets/revision/reject:
+    post:
+      tags: [Management site]
+      operationId: siteAssetReject
+      summary: Reject a proposal
+      description: 'Only a proposed revision (tried or not): `rejected`, never served to the game; its trials end (`generation` raised when there were some). Answer: the history. Journal: admin_asset_rejected.'
+      security: [{siteCookie: []}]
+      parameters:
+      - {name: X-Cosmic-Site, in: header, required: true, schema: {type: string, const: '1'}}
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/AssetRevisionId'}}}}
+      responses:
+        '200': {description: 'The history.', content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+        '403': {description: CSRF_REJECTED.}
+        '404': {description: 'REVISION_NOT_FOUND.'}
+        '409': {description: 'REVISION_NOT_PENDING, REVISION_CHANGED.'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /site/assets/restore-original:
+    post:
+      tags: [Management site]
+      operationId: siteAssetRestoreOriginal
+      summary: Back to the original for everyone
+      description: 'No replacement any more for the path: its published revision becomes `retired` (it stays in the history and can be published again) and every trial of the path ends; `generation` raised. 404 ASSET_NOT_FOUND when the path was never replaced, 409 ALREADY_ORIGINAL when nothing was live or tried. Answer: the history. Journal: admin_asset_restored (revision 0, `trials_ended`).'
+      security: [{siteCookie: []}]
+      parameters:
+      - {name: X-Cosmic-Site, in: header, required: true, schema: {type: string, const: '1'}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [path]
+              properties:
+                path: {type: string, minLength: 1, maxLength: 300}
+      responses:
+        '200': {description: 'The history.', content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+        '403': {description: CSRF_REJECTED.}
+        '404': {description: 'ASSET_NOT_FOUND.'}
+        '409': {description: 'ALREADY_ORIGINAL.'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /assets/overrides:
+    get:
+      tags: [Management site]
+      operationId: assetOverrides
+      summary: The textures replaced online, for the game (2.149)
+      description: '`{generation, overrides: [{path, revision, sha256, bytes, width, height, baseSha256, trial, publishedAt, by}]}`: the published revisions; with the game session of an active administrator, their own trials too (a trial replaces the published revision of its path in that list, `trial: true`). The game applies a revision only over a shipped original whose SHA-256 is `baseSha256`, and checks the file (SHA-256, PNG size) before using it. ETag `"ao-<hex>"` (If-None-Match -> 304), `Cache-Control: private, no-cache`, `Vary: Authorization`.'
+      security:
+      - {}
+      - {bearerAuth: []}
+      responses:
+        '200': {description: OK., content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '304': {description: Not modified.}
+        '401': {$ref: '#/components/responses/InvalidOrExpiredToken'}
+  /assets/overrides/file:
+    get:
+      tags: [Management site]
+      operationId: assetOverrideFile
+      summary: The PNG of a replaced texture, for the game
+      description: 'Served only for a published revision (`public, max-age=31536000, immutable`) or a trial of the calling administrator (`private, max-age=31536000, immutable`); anything else, a rejected or retired file included, is 404 OVERRIDE_NOT_FOUND. ETag = the SHA-256 (304 on If-None-Match).'
+      security:
+      - {}
+      - {bearerAuth: []}
+      parameters:
+      - {name: sha, in: query, required: true, schema: {type: string, pattern: '^[0-9a-f]{64}$'}}
+      responses:
+        '200': {description: 'The PNG.', content: {image/png: {schema: {type: string, format: binary}}}}
+        '304': {description: Not modified.}
+        '401': {$ref: '#/components/responses/InvalidOrExpiredToken'}
+        '404': {description: 'OVERRIDE_NOT_FOUND.'}
+        '503': {description: 'OVERRIDE_UNAVAILABLE.'}
 components:
   securitySchemes:
     bearerAuth:
@@ -5097,10 +5289,17 @@ components:
         total_players: {type: integer, minimum: 0}
         total_countries: {type: integer, minimum: 0}
         generated_at: {type: string, format: date-time}
+    AssetRevisionId:
+      type: object
+      additionalProperties: false
+      required: [id]
+      properties:
+        id: {type: integer, minimum: 1, description: 'A revision of a replaced texture (GET /site/assets/revisions).'}
     SocialUnread:
       type: object
       required: [total, direct, groups, conversations, latest]
       properties:
+        assetsGeneration: {type: integer, minimum: 0, description: '2.149: the global counter of the textures replaced online (GET /assets/overrides), raised by every change of a live set (publish, trial set or ended, back to the original, a backup imported). When it differs from the last one seen, the game reads the list again.'}
         total: {type: integer, minimum: 0}
         direct: {type: integer, minimum: 0, description: Unread messages of the private conversations.}
         groups: {type: integer, minimum: 0, description: Unread messages of the groups.}

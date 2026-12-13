@@ -103,7 +103,7 @@ async function applyUntilDone(token: string, id: string, between?: (step: any, i
     throw new Error("apply never finished");
 }
 
-const NOT_COMPARED = new Set(["player_sessions", "rate_limits", "server_state", "backups", "backup_imports", "backup_import_parts", "d1_migrations", "sqlite_sequence"]);
+const NOT_COMPARED = new Set(["player_sessions", "rate_limits", "server_state", "asset_override_state", "backups", "backup_imports", "backup_import_parts", "d1_migrations", "sqlite_sequence"]);
 
 /** Every application table, row by row (the Journal without the backup entries, written after the copy). */
 async function dbSnapshot(): Promise<Record<string, unknown[]>> {
@@ -336,8 +336,9 @@ describe("backups: download and import", () => {
         expect(result.summary.files_written + result.summary.files_replaced + result.summary.files_unchanged).toBe(4);
         expect(result.summary.files_replaced).toBe(1); // the avatar changed after the copy
 
-        // Exactly the data of the copy.
+        // Exactly the data of the copy; the counter of the replaced textures (not saved) went up: every game reads the list again.
         expect(await dbSnapshot()).toEqual(before);
+        expect(await env.DB.prepare("SELECT generation FROM asset_override_state WHERE id = 1").first<number>("generation")).toBe(1);
         const filesAfter = await r2Snapshot();
         for (const [key, sig] of Object.entries(filesBefore)) expect(filesAfter[key], key).toBe(sig);
         expect(await env.STORAGE.head("releases/CosmicPlatformer-Setup-9.9.9.exe")).not.toBeNull();

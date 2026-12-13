@@ -65,6 +65,7 @@ import * as records from "./records";
 import * as releases from "./releases";
 import * as site from "./site";
 import { SITE_FILES } from "./siteFiles.generated";
+import * as assetOverrides from "./assetOverrides";
 import { CATEGORIES, MODES } from "./validate";
 
 
@@ -593,8 +594,22 @@ route("PUT", `${V}/site/favorites`, (ctx) => site.addFavorite(ctx));
 route("DELETE", `${V}/site/favorites`, (ctx) => site.removeFavorite(ctx));
 route("GET", `${V}/site/journal`, (ctx) => site.journal(ctx));
 route("GET", `${V}/site/status`, (ctx) => site.status(ctx));
+// 2.149 (assetOverrides.ts, docs/online/SITE.md « Textures remplacées »): a texture of the pack replaced from the site
+// (imported and checked, tried in one's own game, published, rejected, the original put back), and for the game the
+// published replacements (plus an administrator's own trials) and their files.
+route("POST", `${V}/site/assets/upload`, (ctx) => site.uploadAsset(ctx));
+route("GET", `${V}/site/assets/revisions`, (ctx) => site.assetRevisions(ctx));
+route("GET", `${V}/site/assets/revision/file`, (ctx) => site.revisionFile(ctx));
+route("GET", `${V}/site/assets/changes`, (ctx) => site.assetChanges(ctx));
+route("POST", `${V}/site/assets/revision/try`, (ctx) => site.tryRevision(ctx));
+route("POST", `${V}/site/assets/revision/end-trial`, (ctx) => site.endTrial(ctx));
+route("POST", `${V}/site/assets/revision/publish`, (ctx) => site.publishRevision(ctx));
+route("POST", `${V}/site/assets/revision/reject`, (ctx) => site.rejectRevision(ctx));
+route("POST", `${V}/site/assets/restore-original`, (ctx) => site.restoreOriginal(ctx));
+route("GET", `${V}/assets/overrides`, (ctx, viewer) => assetOverrides.gameOverrides(ctx, viewer), { viewer: true });
+route("GET", `${V}/assets/overrides/file`, (ctx, viewer) => assetOverrides.gameOverrideFile(ctx, viewer), { viewer: true });
 /** Read by the dozen when a folder of the site opens: their own limit per session (site.ts), not the per-IP one. */
-const OWN_READ_LIMIT = new Set([`${V}/health`, `${V}/invitations/pulse`, `${V}/site/assets/file`, `${V}/site/assets/thumb`]);
+const OWN_READ_LIMIT = new Set([`${V}/health`, `${V}/invitations/pulse`, `${V}/site/assets/file`, `${V}/site/assets/thumb`, `${V}/site/assets/revision/file`]);
 
 /** The site's pages: its CSP allows nothing but its own files and the API of this origin. */
 const SITE_HEADERS: Record<string, string> = {

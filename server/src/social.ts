@@ -2,6 +2,7 @@
 // game's notifications, blocks and reports. A player only ever sees the conversations they
 // belong to; the server always identifies the player from the session.
 
+import { generation as assetsGeneration } from "./assetOverrides";
 import { audit, requireAuth } from "./auth";
 import { Errors, json, nowIso, readJsonObject, type Ctx } from "./http";
 import { playerSummary, type PlayerRow } from "./model";
@@ -207,6 +208,8 @@ export async function unread(ctx: Ctx): Promise<Response> {
         // so that the game counts their 3 minutes by its clock.
         raid_test_invitations: await pendingSummary(ctx.env.DB, me),
         server_time: nowIso(),
+        // 2.149 (assetOverrides.ts): the textures replaced online changed when this differs from the last one seen.
+        assetsGeneration: await assetsGeneration(ctx.env.DB),
     });
 }
 

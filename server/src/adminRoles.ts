@@ -71,6 +71,9 @@ export const ADMIN_ACTIONS = {
     moderation: ["admin_comment_restored", "admin_comment_removed", "admin_record_verified", "admin_record_rejected"],
     // Site de gestion (site.ts, docs/online/SITE.md): a login link made in the game, a session opened with it.
     site: ["admin_site_link", "site_login"],
+    // 2.149, « Textures » (assetOverrides.ts): a texture of the asset pack replaced from the site de gestion: a PNG
+    // imported, tried in one's own game (and that trial ended), published for everyone, rejected, the original put back.
+    asset: ["admin_asset_uploaded", "admin_asset_trial", "admin_asset_trial_ended", "admin_asset_published", "admin_asset_rejected", "admin_asset_restored"],
     // Backups (ADMINISTRATION › Sauvegardes, backups.ts): copies, downloads, imports. Never a passphrase.
     backup: [
         "backup_created",
@@ -102,9 +105,10 @@ const ALL_ADMIN_ACTIONS: readonly string[] = [
         ...ADMIN_ACTIONS.coop,
         ...ADMIN_ACTIONS.moderation,
         ...ADMIN_ACTIONS.site,
+        ...ADMIN_ACTIONS.asset,
     ]),
 ];
-export const LOG_KINDS = ["all", "role", "challenge", "refused", "backup", "campaign", "creation", "enemy", "account", "clan", "raid", "gift", "tas", "coop", "moderation", "site"] as const;
+export const LOG_KINDS = ["all", "role", "challenge", "refused", "backup", "campaign", "creation", "enemy", "account", "clan", "raid", "gift", "tas", "coop", "moderation", "site", "asset"] as const;
 
 const ID_RE = /^[A-Za-z0-9-]{8,64}$/;
 
@@ -592,6 +596,26 @@ function coopOfDetails(d: Record<string, unknown>) {
 }
 
 /**
+ * 2.149, « Textures » (assetOverrides.ts): the texture an action was about: its path, the revision concerned (0 = the
+ * original), the one that was live before, the file (hash, size, bytes); trials_ended for a return to the original.
+ */
+function assetOfDetails(d: Record<string, unknown>) {
+    const a = d.asset;
+    if (!isObject(a) || typeof a.path !== "string") return null;
+    const num = (k: string) => (typeof a[k] === "number" ? (a[k] as number) : null);
+    return {
+        path: a.path,
+        revision: num("revision"),
+        previous_revision: num("previous_revision"),
+        sha256: typeof a.sha256 === "string" ? a.sha256 : null,
+        width: num("width"),
+        height: num("height"),
+        bytes: num("bytes"),
+        trials_ended: num("trials_ended"),
+    };
+}
+
+/**
  * What the Journal shows of a moderation decision (moderation.ts): the comment (where it was, an
  * excerpt, its reports) or the record (level, category, time). Only the keys the server writes.
  */
@@ -628,7 +652,7 @@ function moderationOfDetails(d: Record<string, unknown>) {
 }
 
 /**
- * GET /admin/log?kind=all|role|challenge|refused|backup|campaign|creation|enemy|account|clan|raid|gift|tas|coop|moderation&actor=<player id>&limit=&offset=
+ * GET /admin/log?kind=all|role|challenge|refused|backup|campaign|creation|enemy|account|clan|raid|gift|tas|coop|moderation|site|asset&actor=<player id>&limit=&offset=
  * The administration's own actions, newest first: who (the admin's current username, or the
  * one written at the time when the account is gone), what, when. Never the IP hash.
  */
@@ -700,6 +724,8 @@ export async function logEntries(ctx: Ctx) {
             coop: coopOfDetails(d),
             // ADMINISTRATION › Modération: {comment, record}, one of them (the other null).
             moderation: moderationOfDetails(d),
+            // 2.149, « Textures »: {path, revision, previous_revision, sha256, width, height, bytes}; revision 0 = the original.
+            asset: assetOfDetails(d),
             // A send of ADMINISTRATION › Cadeaux, or its unopened gifts withdrawn: {send_id, rewards [{kind, id, name}], wrap, recipients, gifts, skipped?, cancelled?, names?}.
             gift: isObject(d.gift) ? d.gift : null,
             // 2.75: the level of a replay watched by an administrator, and the lock it went through.

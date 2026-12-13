@@ -14,6 +14,7 @@
 // 404 for any other account).
 
 import { requireAdminRole } from "./adminRoles";
+import { bumpAfterImport } from "./assetOverrides";
 import { audit, type AuthInfo } from "./auth";
 import * as fmt from "./backupFormat";
 import { randomBytes, toHex } from "./crypto";
@@ -75,6 +76,8 @@ const EXCLUDED_TABLES: Record<string, string> = {
     backup_import_parts: "Imports de sauvegarde en cours.",
     site_sessions: "Sessions du site de gestion : jamais sauvegardées.",
     site_login_links: "Liens de connexion au site de gestion (5 minutes, usage unique).",
+    // 2.149 (assetOverrides.ts): the counter only grows, so that a game never takes a restored state for one it saw.
+    asset_override_state: "Compteur des textures remplacées : il ne fait que croître (relevé par chaque import).",
 };
 
 const encoder = new TextEncoder();
@@ -2079,6 +2082,8 @@ async function swap(a: ApplyContext): Promise<void> {
                  WHERE player_id IN (SELECT id FROM players WHERE role = 'admin' AND account_status = 'active')`,
             ),
         );
+    // 2.149: the textures replaced online may differ now; every game reads their list again (assetOverrides.ts).
+    if (schema.tables.has("asset_override_state")) stmts.push(bumpAfterImport(db, nowIso()));
     a.state.swapped = true;
     a.state.step = "finalize";
     stmts.push(stateStatement(a));

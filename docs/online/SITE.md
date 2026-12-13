@@ -1,16 +1,17 @@
 [← Retour à Cosmic Online](README.md)
 
-# Site de gestion (étape 1 : assets, journal, état du serveur)
+# Site de gestion (étape 1 : assets, journal, état du serveur ; étape 2 : textures remplacées)
 
 Le **site de gestion** est une page web servie par le Worker Cosmic Online sous `/site/`
 (`https://<worker>/site/`). Il est réservé aux comptes **administrateurs** et ne s'ouvre que depuis
-le jeu : ADMINISTRATION › Assets › « Ouvrir le site de gestion ». Il est en **lecture seule** :
-il montre les assets du jeu publiés avec chaque version, le Journal des admins et l'état réel du
-serveur ; les décisions restent dans le jeu.
+le jeu : ADMINISTRATION › Assets › « Ouvrir le site de gestion ». Il montre les assets du jeu
+publiés avec chaque version, le Journal des admins et l'état réel du serveur. Depuis l'étape 2
+(2.149), il **remplace les textures** (les images PNG du paquet) sans nouvel installateur : voir
+[Textures remplacées](#textures-remplacées-étape-2-2149) ; tout le reste y est en lecture seule.
 
 | Section | Contenu |
 |---|---|
-| **Assets** | Arbre des dossiers (« Favoris » en premier, puis « Tous les assets »), recherche (nom, chemin, dossier, type, « utilisé par »), filtres par type, vignettes chargées à la demande avec une étoile (favori), fiche de l'asset : aperçu sur damier (images en pixels nets, animations jouées clip par clip, lecteur audio, police, texte), faits (type, taille, dimensions, images, durée, dossier, empreinte SHA-256), « Utilisé par », « Télécharger », « Télécharger le dossier (.zip) » |
+| **Assets** | Arbre des dossiers (« Favoris » en premier, puis « Tous les assets » et « Modifiés et propositions »), recherche (nom, chemin, dossier, type, « utilisé par »), filtres par type, vignettes chargées à la demande avec une étoile (favori), fiche de l'asset : aperçu sur damier (images en pixels nets, animations jouées clip par clip, lecteur audio, police, texte), faits (type, taille, dimensions, images, durée, dossier, empreinte SHA-256), « Utilisé par », « Télécharger », « Télécharger le dossier (.zip) » ; pour une image, « Ouvrir la fiche » (avant / après, import, décisions, historique) |
 | **Journal** | Le Journal des admins (les mêmes lignes que ADMINISTRATION › Journal), filtre par type d'action, pages |
 | **État du serveur** | Environnement, version de l'API et du Worker, heure du serveur, D1 (requête chronométrée), paquet d'assets actuel et présence de ses fichiers dans R2, dernière version publiée, joueurs (comptes, en ligne, admins), modération (ce qui attend), sauvegardes |
 
@@ -131,24 +132,140 @@ Pour chaque version publiée (après la migration `0321` et le déploiement du W
 Les fichiers `assetpacks/` ne sont pas copiés par les sauvegardes du serveur (ils se reconstruisent
 depuis le dépôt) ; la table `asset_packs` l'est.
 
+## Textures remplacées (étape 2, 2.149)
+
+Une texture du paquet (fichier PNG de type `image`) peut être remplacée en ligne. **Affichage
+seulement** : la simulation déterministe ne lit jamais un fichier remplacé ; un PNG que la
+simulation ou les replays lisent est marqué `"locked": "simulation"` dans le manifeste (outil du
+jeu) et le serveur refuse de le remplacer. Les parties, replays et records ne changent donc pas.
+
+### Sur le site
+
+* **Fiche d'une texture** (panneau de l'explorateur › « Ouvrir la fiche », adresse
+  `#/assets?f=…&a=<chemin>&v=fiche`, « Retour à l'explorateur » ou « Précédent ») :
+  * **Avant / après** : deux listes (« Avant », « Après » : l'original ou une révision), en
+    « Côte à côte » (défilement lié) ou « Curseur superposé » (l'après recouvre l'avant à partir du
+    curseur, réglable à la souris ou au clavier), zoom « Ajuster » (échelle entière, pixels nets),
+    ×1, ×2, ×4, ×8, fond damier / sombre / clair. Pour une planche, « Animations » joue les clips du
+    manifeste (les animations dont `sheet` est ce fichier) sur les deux versions en même temps.
+  * **Vérifications du serveur** de la version « après » (celles enregistrées à l'import), et une
+    alerte quand la révision a été faite sur un autre original.
+  * **Importer une nouvelle version** : glisser-déposer un PNG ou « Choisir un fichier… » ; le
+    résultat (révision créée, ou la liste des vérifications avec celles qui échouent) s'affiche.
+  * **Décision** pour la version « après », chaque bouton avec une confirmation (Échap annule) :
+    « Publier pour tous les joueurs », « Essayer d'abord dans mon jeu » / « Arrêter l'essai dans mon
+    jeu », « Refuser la proposition », « Republier cette révision » (une révision retirée : c'est
+    ainsi qu'on rétablit une ancienne version), « Revenir à l'original ».
+  * **Historique** : de la plus récente à l'original, chaque version cliquable (elle passe en
+    « après ») avec son état, qui l'a importée, publiée, retirée ou refusée, qui l'essaie, et
+    « Télécharger ».
+* **« Modifiés et propositions »** (arbre) : les chemins avec une révision en ligne, un essai ou une
+  proposition en attente, les plus récents d'abord ; ceux qui ont quitté le paquet sont listés à
+  part. Les vignettes portent des pastilles « Modifié », « Proposition », « Essai ».
+* Une texture modifiée montre **sa version publiée** dans la vignette, l'aperçu (une note le dit),
+  l'animation qui l'utilise et le ZIP du dossier ; le panneau offre « Télécharger la version
+  publiée » et « Télécharger l'original ».
+
+### États d'une révision
+
+`proposed` (importée, en attente) → `published` (en ligne pour tous ; la révision publiée avant
+devient `retired`) → `retired` (gardée, republiable) ; `rejected` (refusée : jamais servie au jeu).
+« Essai » n'est pas un état stocké : une ligne `asset_override_trials` (un essai par admin et par
+chemin) sur une révision `proposed` ou `retired` ; l'API dit `status: "trial"` tant qu'un admin
+actif l'essaie (`stored_status` garde l'état réel). Une seule révision publiée par chemin (index
+unique partiel). Publier, essayer, refuser et revenir à l'original vérifient l'état dans le même
+lot D1 (`REVISION_CHANGED` si une autre décision est passée avant).
+
+### L'import et ses vérifications
+
+`POST /api/v1/site/assets/upload?path=…`, corps = le PNG (`image/png`), 16 Mo au plus, 60 imports
+par heure et par compte. Toutes les vérifications sont faites et rendues en liste (texte français,
+modèle et arguments pour la traduction du site) ; une seule échoue → 422 `ASSET_CHECKS_FAILED` et
+**rien n'est enregistré** :
+
+1. le chemin est dans le paquet actuel, de type image, et l'original est un PNG lisible ;
+2. il n'est pas verrouillé (`locked`) ;
+3. poids (non vide, 16 Mo au plus) ;
+4. signature PNG ; IHDR en premier (13 octets, CRC juste, méthodes connues, largeur et hauteur > 0) ;
+5. chaque bloc entier avec son CRC-32, jusqu'à IEND (vide), rien après ; types de blocs valides ;
+   pas de bloc critique inconnu ; PLTE, tRNS et IDAT là où le décodeur du jeu les veut ; IDAT d'un
+   seul tenant ;
+6. image fixe (pas d'APNG : `acTL`, `fcTL`, `fdAT`) ;
+7. format que le jeu lit : le jeu décode avec SDL3_image construit sur **stb_image**
+   (`cmake/Dependencies.cmake`) : gris 1/2/4/8/16 bits, RVB 8/16, palette 1/2/4/8, gris + alpha
+   8/16, RVBA 8/16 ; 16 bits et entrelacement Adam7 acceptés (le jeu les lit ; 16 bits est signalé
+   en information), un profil de couleur aussi (signalé : le jeu l'ignore) ;
+8. **mêmes largeur et hauteur** que l'original (la grille d'une planche ne change pas) ;
+9. les pixels : le flux IDAT décompressé entièrement (`DecompressionStream("deflate")`, zlib avec
+   Adler-32) donne exactement le nombre d'octets attendu (un octet de filtre 0–4 par ligne, passes
+   Adam7), jamais plus ni moins ;
+10. différent de l'original et de toute révision non refusée du chemin.
+
+Puis le fichier va dans R2 (`assetoverrides/<sha256>.png`, une seule copie par contenu), puis sa
+ligne (`asset_overrides`, révision n + 1, `proposed`, avec le SHA-256 de l'original remplacé
+`base_sha256`, le paquet et la version du jeu, et les vérifications).
+
+### Pour le jeu
+
+* `GET /api/v1/assets/overrides` (session de jeu facultative) : `{generation, overrides: [{path,
+  revision, sha256, bytes, width, height, baseSha256, trial, publishedAt, by}]}` ; les révisions
+  publiées, et pour la session d'un admin actif ses propres essais (qui remplacent la révision
+  publiée du même chemin dans sa liste). `ETag` / `If-None-Match` → 304.
+* `GET /api/v1/assets/overrides/file?sha=<sha256>` : le PNG d'une révision publiée
+  (`public, max-age=31536000, immutable`) ou d'un essai de l'admin appelant (`private`, même durée) ;
+  tout le reste (refusée, retirée, essai d'un autre) → 404 `OVERRIDE_NOT_FOUND`.
+* `GET /api/v1/social/unread` porte `assetsGeneration` : un compteur global (table
+  `asset_override_state`) relevé par chaque changement d'un ensemble en ligne (publication, essai
+  posé ou arrêté, retour à l'original, refus d'une révision essayée, import d'une sauvegarde) dans
+  le même lot D1 que le changement. Le jeu relit la liste quand il change.
+* Le jeu n'applique une révision que sur un original livré dont le SHA-256 est `baseSha256`, et
+  vérifie le fichier téléchargé (SHA-256, taille PNG) ; il ignore un chemin `locked`.
+
+### Journal
+
+Type « Textures » (`kind=asset`) : `admin_asset_uploaded`, `admin_asset_trial`,
+`admin_asset_trial_ended`, `admin_asset_published`, `admin_asset_rejected`, `admin_asset_restored`,
+avec `asset: {path, revision, previous_revision, sha256, width, height, bytes}` (révision 0 =
+l'original ; un retour à l'original ajoute `trials_ended`).
+
+### Sauvegardes
+
+Les tables `asset_overrides` et `asset_override_trials` **sont sauvegardées**, et les fichiers R2
+`assetoverrides/` avec elles (ils ne se reconstruisent pas depuis le dépôt). Le compteur
+`asset_override_state` ne l'est pas (table exclue : il ne fait que croître) ; l'import d'une
+sauvegarde le relève dans son dernier lot, pour que chaque jeu relise la liste.
+
+### Livraison
+
+La migration **`0323_asset_overrides.sql`** (après la `0322` de la 2.148) doit être appliquée
+**avant** le déploiement du Worker de la 2.149 (`wrangler d1 migrations apply DB --remote`, par
+environnement). Rien d'autre à envoyer : les fichiers remplacés arrivent par le site.
+
 ## Fichiers et routes
 
 | Fichier | Rôle |
 |---|---|
-| `server/site/` | Les pages : `index.html`, `style.css`, `app.js` (connexion, en-tête, sections), `assets.js`, `journal.js`, `status.js`, `api.js`, `i18n.js`, `dom.js` |
+| `server/site/` | Les pages : `index.html`, `style.css`, `app.js` (connexion, en-tête, sections), `assets.js`, `fiche.js` (fiche d'une texture), `anim.js` (clips des planches), `journal.js`, `status.js`, `api.js`, `i18n.js`, `dom.js` |
 | `server/src/site.ts` | Connexion, sessions, CSRF, routes du site |
 | `server/src/assetPack.ts` | Lecture et vérification du manifeste, fichiers, vignettes, ZIP |
 | `server/src/index.ts` | `serveSite` : `/site/*` depuis `src/siteFiles.generated.ts`, en-têtes de sécurité |
+| `server/src/assetOverrides.ts` | Textures remplacées : import, révisions, décisions, routes du jeu, compteur |
+| `server/src/pngCheck.ts` | Vérifications d'un PNG importé (structure, format, pixels) |
 | `server/migrations/0321_site_assets.sql` | `asset_packs`, `site_login_links`, `site_sessions`, `site_favorites` |
-| `server/scripts/site-i18n.mjs` | Écrit l'anglais du site (`site/i18n.en.json`, `site/names.en.json`) depuis `data/i18n/en.json` |
-| `server/test/site.test.ts`, `siteI18n.test.ts` | Tests |
+| `server/migrations/0323_asset_overrides.sql` | `asset_overrides`, `asset_override_trials`, `asset_override_state` |
+| `server/scripts/site-i18n.mjs` | Écrit l'anglais du site (`site/i18n.en.json`, `site/names.en.json`) depuis `data/i18n/en.json`, et `src/siteFiles.generated.ts` (les fichiers du site portés par le Worker) |
+| `server/test/site.test.ts`, `siteI18n.test.ts`, `assetOverrides.test.ts` (+ `png.ts`) | Tests |
 
 Routes (détail dans [`server/openapi.yaml`](../../server/openapi.yaml), tag « Management site ») :
 `POST /api/v1/admin/site/link`, `POST /api/v1/site/session`, `POST /api/v1/site/logout`,
 `GET /api/v1/site/me`, `GET /api/v1/site/assets/manifest`, `GET /api/v1/site/assets/file?path=&download=1`,
 `GET /api/v1/site/assets/thumb?path=&v=`, `GET /api/v1/site/assets/zip?folder=`,
 `GET|PUT|DELETE /api/v1/site/favorites`, `GET /api/v1/site/journal?kind=&limit=&offset=`,
-`GET /api/v1/site/status`.
+`GET /api/v1/site/status` ; étape 2 : `POST /api/v1/site/assets/upload?path=`,
+`GET /api/v1/site/assets/revisions?path=`, `GET /api/v1/site/assets/revision/file?id=&download=1`,
+`GET /api/v1/site/assets/changes`, `POST /api/v1/site/assets/revision/try|end-trial|publish|reject`
+`{id}`, `POST /api/v1/site/assets/restore-original {path}`, et pour le jeu
+`GET /api/v1/assets/overrides`, `GET /api/v1/assets/overrides/file?sha=`.
 
 Service des pages : le Worker porte lui-même les fichiers du site. Avant chaque `wrangler deploy`,
 `wrangler dev`, `npm run typecheck` et `vitest` (étape `build` de `wrangler.jsonc`, `vitest.config.ts`,

@@ -13,6 +13,7 @@
 // Journal keeps its usual salted hash (auth.audit).
 
 import { logEntries, playerTotals, requireAdminRole, type Role } from "./adminRoles";
+import * as overrides from "./assetOverrides";
 import { loadCurrentPack, packInfo, serveFile, serveThumb, serveZip, currentPackRow, ZIP_MAX_BYTES, ZIP_MAX_FILES, type LoadedPack } from "./assetPack";
 import { audit } from "./auth";
 import { backupSummary } from "./backups";
@@ -263,7 +264,57 @@ export async function zip(ctx: Ctx): Promise<Response> {
     const id = ctx.url.searchParams.get("folder") ?? "";
     const folder = id.length <= 200 ? pack.folders.find((f) => f.id === id) : undefined;
     if (!folder) throw Errors.notFound("FOLDER_NOT_FOUND", "Ce dossier n'est pas dans le paquet d'assets actuel.");
-    return serveZip(ctx, pack, folder);
+    // 2.149: a texture replaced online is in the ZIP in its published version (assetOverrides.ts).
+    return serveZip(ctx, pack, folder, await overrides.publishedFiles(ctx.env.DB));
+}
+
+// ------------------------------------------------------------------ textures replaced (2.149, assetOverrides.ts)
+
+/** POST /site/assets/upload?path=… (the PNG as the body): checked, then revision n of the path, « proposed ». */
+export async function uploadAsset(ctx: Ctx): Promise<Response> {
+    return overrides.upload(ctx, await requireSite(ctx));
+}
+
+/** GET /site/assets/revisions?path=… — the path's history, the original first. */
+export async function assetRevisions(ctx: Ctx): Promise<Response> {
+    return overrides.revisions(ctx, await requireSite(ctx));
+}
+
+/** GET /site/assets/revision/file?id=…[&download=1] — the PNG of one revision. */
+export async function revisionFile(ctx: Ctx): Promise<Response> {
+    const auth = await requireSite(ctx);
+    memoryLimit(ctx, RULES.siteBytes, auth.sessionHash);
+    return overrides.revisionFile(ctx, auth);
+}
+
+/** GET /site/assets/changes — « Modifiés et propositions ». */
+export async function assetChanges(ctx: Ctx): Promise<Response> {
+    return overrides.changes(ctx, await requireSite(ctx));
+}
+
+/** POST /site/assets/revision/try {id} — in my own game only. */
+export async function tryRevision(ctx: Ctx): Promise<Response> {
+    return overrides.tryRevision(ctx, await requireSite(ctx));
+}
+
+/** POST /site/assets/revision/end-trial {id} — my game shows what the players see again. */
+export async function endTrial(ctx: Ctx): Promise<Response> {
+    return overrides.endTrial(ctx, await requireSite(ctx));
+}
+
+/** POST /site/assets/revision/publish {id} — for every player. */
+export async function publishRevision(ctx: Ctx): Promise<Response> {
+    return overrides.publish(ctx, await requireSite(ctx));
+}
+
+/** POST /site/assets/revision/reject {id} — never served to the game. */
+export async function rejectRevision(ctx: Ctx): Promise<Response> {
+    return overrides.reject(ctx, await requireSite(ctx));
+}
+
+/** POST /site/assets/restore-original {path} — the original again for everyone. */
+export async function restoreOriginal(ctx: Ctx): Promise<Response> {
+    return overrides.restoreOriginal(ctx, await requireSite(ctx));
 }
 
 // ------------------------------------------------------------------ favourites
