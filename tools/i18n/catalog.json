@@ -1693,6 +1693,18 @@
    ]
   },
   {
+   "fr": "a rejeté le record d'un compte supprimé sur {0}",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "a rejeté le record de {0} sur {1}",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "A rejoué à l'identique",
    "where": [
     "ui/screens/ReplayScene.cpp"
@@ -1777,8 +1789,15 @@
    ]
   },
   {
+   "fr": "a rétabli le commentaire d'un compte supprimé sur {0}",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "a rétabli le commentaire de {0} sur {1}",
    "where": [
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -1792,6 +1811,18 @@
    "fr": "a supprimé le brouillon de {0}",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "a supprimé le commentaire d'un compte supprimé sur {0}",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "a supprimé le commentaire de {0} sur {1}",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -1852,6 +1883,18 @@
    "fr": "a validé la carte de {0} : {1}",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "a validé le record d'un compte supprimé sur {0}",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "a validé le record de {0} sur {1}",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -2361,6 +2404,7 @@
     "game/raid/RaidBranch.cpp",
     "ui/online/RaidReviewsPanel.cpp",
     "ui/screens/AdminCampaign.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/NotificationsScene.cpp",
@@ -2603,6 +2647,7 @@
     "ui/screens/AdminCampaign.cpp",
     "ui/screens/AdminCreations.cpp",
     "ui/screens/AdminEnemies.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/OnlineRankingScene.cpp",
     "ui/screens/RaceScene.cpp"
@@ -3257,6 +3302,12 @@
    ]
   },
   {
+   "fr": "Afficher tout",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Afficher un titre",
    "where": [
     "game/levels/EventSystem.cpp"
@@ -3894,6 +3945,24 @@
    ]
   },
   {
+   "fr": "Analyse du replay : conforme.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Analyse du replay : non conforme",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Analyse du replay : {0}",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Analyser le package",
    "where": [
     "ui/screens/ContentManagerScene.cpp"
@@ -4302,6 +4371,7 @@
     "ui/screens/AdminEnemiesDelete.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/AdminGifts.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/AdminTasMap.cpp",
@@ -7651,6 +7721,12 @@
    ]
   },
   {
+   "fr": "Aucun commentaire signalé.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Aucun compte n'est lié à cet ordinateur : le premier compte créé ou connecté ici le sera, et ne pourra plus servir ailleurs.",
    "where": [
     "ui/screens/OnlineComputer.cpp"
@@ -8343,6 +8419,12 @@
    ]
   },
   {
+   "fr": "Aucun record en attente de vérification.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Aucun record envoyé.",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
@@ -8358,6 +8440,18 @@
    "fr": "Aucun record pour l'instant.",
    "where": [
     "ui/screens/PlanetMapScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun record rejeté.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun record validé.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -8402,6 +8496,12 @@
     "server/src/coopRace.ts",
     "server/src/coopTimes.ts",
     "server/src/race.ts"
+   ]
+  },
+  {
+   "fr": "Aucun replay reçu : rien à regarder.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -8455,7 +8555,8 @@
   {
    "fr": "Aucun signalement",
    "where": [
-    "ui/online/RaidReviewsPanel.cpp"
+    "ui/online/RaidReviewsPanel.cpp",
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -9449,7 +9550,8 @@
    "fr": "autre",
    "where": [
     "engine/core/CrashGuard.cpp",
-    "ui/online/RaidReviewsPanel.cpp"
+    "ui/online/RaidReviewsPanel.cpp",
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -14176,6 +14278,12 @@
    ]
   },
   {
+   "fr": "Ce commentaire n'existe plus : retiré de la liste.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Ce commentaire ne peut pas être épinglé.",
    "where": [
     "server/src/workshop.ts"
@@ -15015,6 +15123,12 @@
    "fr": "Ce record n'est pas en attente.",
    "where": [
     "server/src/admin.ts"
+   ]
+  },
+  {
+   "fr": "Ce record n'est plus en attente : retiré de la liste.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -17050,6 +17164,7 @@
     "ui/screens/AdminCreations.cpp",
     "ui/screens/AdminEnemies.cpp",
     "ui/screens/AdminGifts.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminRaids.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/AdminTasBest.cpp",
@@ -19787,6 +19902,12 @@
    ]
   },
   {
+   "fr": "Commentaire gardé : signalements effacés (inscrit au Journal).",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Commentaire introuvable.",
    "where": [
     "server/src/workshop.ts"
@@ -19829,10 +19950,22 @@
    ]
   },
   {
+   "fr": "Commentaire rétabli : visible à nouveau, signalements effacés (inscrit au Journal).",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Commentaire signalé. Merci.",
    "where": [
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp"
+   ]
+  },
+  {
+   "fr": "Commentaire supprimé (inscrit au Journal).",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -19911,6 +20044,18 @@
    "fr": "Commentaires indisponibles : {0}",
    "where": [
     "ui/online/CommentsPanel.cpp"
+   ]
+  },
+  {
+   "fr": "Commentaires signalés",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Commentaires signalés ({0})",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -21395,7 +21540,8 @@
   {
    "fr": "contenu inapproprié",
    "where": [
-    "ui/online/RaidReviewsPanel.cpp"
+    "ui/online/RaidReviewsPanel.cpp",
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -23109,6 +23255,12 @@
    ]
   },
   {
+   "fr": "Course du classement",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Course du vendredi",
    "where": [
     "ui/screens/SocialScene.cpp"
@@ -23118,6 +23270,12 @@
    "fr": "Course en cours de calcul : ses premières sections, jusqu'où elle va (pas encore de comparaison).",
    "where": [
     "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "Course en équipe",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -23233,6 +23391,7 @@
    "fr": "Course à la vérification",
    "where": [
     "game/online/OnlineService.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/OnlineRankingScene.cpp",
     "ui/screens/ResultsScene.cpp"
@@ -27383,6 +27542,18 @@
    ]
   },
   {
+   "fr": "divulgation",
+   "where": [
+    "ui/online/RaidReviewsPanel.cpp"
+   ]
+  },
+  {
+   "fr": "divulgation de la solution",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Divulgue la solution",
    "where": [
     "ui/online/CommentsPanel.cpp",
@@ -28628,6 +28799,12 @@
    "fr": "Décision",
    "where": [
     "ui/screens/AdminTasMind.cpp"
+   ]
+  },
+  {
+   "fr": "décision d'un administrateur",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -30105,6 +30282,12 @@
    ]
   },
   {
+   "fr": "Déjà traité par un autre administrateur : retiré de la liste.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Délai avant chute (s)",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -31369,6 +31552,7 @@
   {
    "fr": "En attente",
    "where": [
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/CoopLobbyScene.cpp"
    ]
@@ -31429,6 +31613,12 @@
    "where": [
     "game/online/AdminView.cpp",
     "ui/screens/TasRevisions.cpp"
+   ]
+  },
+  {
+   "fr": "En attente de vérification.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -36445,6 +36635,12 @@
    ]
   },
   {
+   "fr": "Fil inconnu",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "fil principal inconnu",
    "where": [
     "engine/core/StackTrace.cpp"
@@ -38241,6 +38437,7 @@
    "fr": "Garder",
    "where": [
     "ui/online/RaidReviewsPanel.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminRaids.cpp",
     "ui/screens/RaidEventScene.cpp"
    ]
@@ -41221,7 +41418,8 @@
   {
    "fr": "harcèlement",
    "where": [
-    "ui/online/RaidReviewsPanel.cpp"
+    "ui/online/RaidReviewsPanel.cpp",
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -42372,6 +42570,7 @@
     "ui/screens/AdminEnemies.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/AdminGifts.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminRaids.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/AdminScene.cpp",
@@ -51504,6 +51703,30 @@
    ]
   },
   {
+   "fr": "Le commentaire de {0} disparaît pour tout le monde (avec des réponses, il reste affiché comme « supprimé »). Le Journal garde la trace et un extrait.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Le commentaire disparaît pour tout le monde, après une confirmation. Inscrit au Journal.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Le commentaire redevient visible pour tous ; ses signalements sont effacés. Inscrit au Journal.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Le commentaire reste visible ; ses signalements sont effacés. Inscrit au Journal.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Le compte cible est fermé ou suspendu.",
    "where": [
     "game/online/AccountMigration.cpp",
@@ -53557,6 +53780,12 @@
    ]
   },
   {
+   "fr": "le niveau communautaire « {0} »",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Le niveau de ce défi n'est plus disponible.",
    "where": [
     "server/src/challenges.ts"
@@ -53608,6 +53837,12 @@
    "fr": "Le niveau est découpé en sections entre les points de contrôle. Un entraînement met tous les essayeurs sur la même section : le front, la première qui peut encore gagner du temps. Ce qu'ils trouvent est jugé à l'arrivée, puis adopté aussitôt ; le reste du niveau suit la meilleure course.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "le niveau officiel « {0} »",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -54376,6 +54611,24 @@
    ]
   },
   {
+   "fr": "Le record compte au classement : meilleurs temps, rangs et confiance du compte mis à jour. Inscrit au Journal.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Le record de {0} sur « {1} » ({2}, {3}) ne comptera pas au classement. Le Journal garde la trace et le motif.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Le record ne compte pas au classement, avec un motif si vous le voulez. Inscrit au Journal.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Le reflux",
    "where": [
     "data/enemies/voidworm.json",
@@ -54466,6 +54719,12 @@
     "server/src/coopTimes.ts",
     "server/src/race.ts",
     "server/src/records.ts"
+   ]
+  },
+  {
+   "fr": "Le replay envoyé avec ce record, même s'il n'est pas encore vérifié (marqué comme tel).",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -54702,6 +54961,12 @@
    "fr": "Le serveur a publié la révision {0} de « {1} » et {2}. Les jeux les téléchargent au démarrage ; un défi déjà commencé garde sa révision.",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp"
+   ]
+  },
+  {
+   "fr": "Le serveur a refusé la demande.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -57934,6 +58199,12 @@
    ]
   },
   {
+   "fr": "les {0} premiers",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Les âmes des morts referment l'arène !",
    "where": [
     "data/levels/confins_05.json"
@@ -59999,6 +60270,7 @@
   {
    "fr": "Masqué",
    "where": [
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/HudEditorScene.cpp",
     "ui/screens/OnlineAccountScene.cpp",
     "ui/screens/OnlineSettingsScene.cpp"
@@ -61936,7 +62208,8 @@
    "fr": "modifié",
    "where": [
     "ui/online/CommentsPanel.cpp",
-    "ui/online/RaidReviewsPanel.cpp"
+    "ui/online/RaidReviewsPanel.cpp",
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -61965,6 +62238,12 @@
    ]
   },
   {
+   "fr": "Modération",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "Modération : un administrateur voit tout du profil d'un joueur, même masqué ou d'un compte inactif : statistiques, temps de jeu, succès, tenue, badges et titre, abonnés et abonnements privés, brouillons et niveaux masqués par les signalements, meilleures progressions. Le serveur en décide depuis le rôle de sa session, jamais depuis un paramètre ; les autres joueurs gardent exactement leurs verrous.",
    "where": [
     "data/news/changelog.json"
@@ -61974,6 +62253,12 @@
    "fr": "Modération des avis : les règles des commentaires (filtres, limites, signalement : masqué après trois signalements). Dans ADMINISTRATION › Raids, l'onglet « Avis » montre tous les avis d'un événement, avec leurs signalements, et permet de masquer ou de rétablir un commentaire (inscrit au Journal) ; un commentaire masqué garde sa note.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "modération|Rétablir",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -62997,8 +63282,15 @@
     "game/enemies/BossAttackSheet.cpp",
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/SocialScene.cpp"
+   ]
+  },
+  {
+   "fr": "Motif (facultatif, 200 caractères au plus)",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -64110,6 +64402,12 @@
    ]
   },
   {
+   "fr": "Niveau communautaire",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "niveau créé avec une version plus récente du jeu",
    "where": [
     "game/levels/LevelData.cpp"
@@ -64463,6 +64761,12 @@
    "fr": "Niveau non installé : replay illisible ici.",
    "where": [
     "ui/screens/OnlineThreadScene.cpp"
+   ]
+  },
+  {
+   "fr": "Niveau officiel",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -65493,6 +65797,7 @@
    "fr": "notes",
    "where": [
     "game/GameServices.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/ProjectsScene.cpp"
    ]
   },
@@ -76551,6 +76856,7 @@
    "fr": "Précédents",
    "where": [
     "ui/screens/AdminCalendar.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -78262,6 +78568,12 @@
    "fr": "raccourci fermé (le levier est dans le Tibia)",
    "where": [
     "data/raids/asterion/jambe_gauche/branch.json"
+   ]
+  },
+  {
+   "fr": "Raccourci impossible, replay incohérent…",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -80404,6 +80716,7 @@
    "where": [
     "server/src/admin.ts",
     "server/src/community.ts",
+    "server/src/moderation.ts",
     "server/src/records.ts",
     "server/src/workshop.ts"
    ]
@@ -80458,9 +80771,27 @@
    ]
   },
   {
+   "fr": "Record rejeté (inscrit au Journal).",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Record solo {0}",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "Record validé (inscrit au Journal).",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Record validé : n°{0} du classement (inscrit au Journal).",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -80625,6 +80956,18 @@
    ]
   },
   {
+   "fr": "Records à vérifier",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Records à vérifier ({0})",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Records, meilleurs temps et replays ({0} · {1} meilleurs temps ; cible : {2})",
    "where": [
     "ui/screens/OnlineMigration.cpp"
@@ -80640,6 +80983,12 @@
    "fr": "Records, tentatives et replays non vérifiés (en attente, refusés) : visibles par les administrateurs pour la modération, toujours marqués (« Vu en tant qu'admin (en attente de vérification) » pendant la lecture) et jamais comptés comme records vérifiés. Un replay jamais envoyé ou incomplet, ou d'une autre version du niveau, reste indisponible avec sa raison.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "record|Valider",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -81118,6 +81467,12 @@
    ]
   },
   {
+   "fr": "Regarder le replay",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Regarder un ami jouer : dans SOCIAL › Amis, « Regarder » apparaît à côté d'un ami en partie ; sa partie est rejouée en direct (à environ une seconde), avec sa caméra et son HUD. Seuls les amis acceptés peuvent regarder, et le joueur regardé n'en est jamais prévenu.",
    "where": [
     "data/news/changelog.json"
@@ -81219,6 +81574,36 @@
    "fr": "Reine vaincue",
    "where": [
     "data/levels/sylvanox_02.json"
+   ]
+  },
+  {
+   "fr": "Rejeter",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Rejeter ce record ?",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Rejeter…",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Rejeté",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Rejetés",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -82488,6 +82873,12 @@
    ]
   },
   {
+   "fr": "replay non conforme",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Replay non conforme : {0}.",
    "where": [
     "game/online/OnlineCoop.cpp",
@@ -82585,6 +82976,12 @@
    "fr": "Replay refusé.",
    "where": [
     "game/online/DailyChallenges.cpp"
+   ]
+  },
+  {
+   "fr": "Replay reçu, pas encore analysé par le serveur.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -85286,11 +85683,18 @@
    ]
   },
   {
+   "fr": "Réduire",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Réessayer",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp",
     "editors/level_editor/LevelEditorCampaign.cpp",
     "ui/screens/AdminCalendar.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/OnlineRankingScene.cpp"
@@ -85688,6 +86092,7 @@
   {
    "fr": "Réponse",
    "where": [
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/NotificationsScene.cpp"
    ]
   },
@@ -88906,6 +89311,18 @@
    ]
   },
   {
+   "fr": "Serveur injoignable : la liste n'a pas pu être lue. Vérifiez la connexion, puis réessayez.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Serveur injoignable : rien n'a changé. Vérifiez la connexion, puis réessayez.",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Serveur injoignable : réessayez plus tard.",
    "where": [
     "ui/screens/AdminBackups.cpp"
@@ -90296,6 +90713,18 @@
    ]
   },
   {
+   "fr": "SOB : l'entraînement d'une section compte enfin. Départ lancé ou départ arrêté, le temps de la section améliore votre meilleur segment et votre SOB (« SEGMENT D'OR » en direct) ; dans un enchaînement, chaque segment amélioré compte aussi. Fini « temps d'entraînement, jamais compté dans la SOB ».",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "SOB : ne comptent pas un essai Invincible, ni les segments où Nova tient un pouvoir que la route ne donne pas encore (un pouvoir choisi avant sa tablette) ; l'écran d'avant la course l'annonce (« choisis · hors SOB ») et la fin de l'essai dit pourquoi.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "SOB : un segment se chronomètre depuis sa première entrée — une réapparition ne le fait plus jamais partir (fini le segment de boss en 22 s des Ruines Suspendues) — et ne compte qu'après le segment d'avant joué en entier ; l'entraînement d'un segment part du précédent (élan non compté) ; les startpos se posent sur le tracé de la SOB et partent de l'état réel de ce meilleur replay ; F5 à F8 répondent dans tout entraînement ; SOB remises à zéro, records gardés.",
    "where": [
     "data/news/changelog.json"
@@ -91630,7 +92059,8 @@
    "fr": "spam",
    "where": [
     "ui/online/CommentsPanel.cpp",
-    "ui/online/RaidReviewsPanel.cpp"
+    "ui/online/RaidReviewsPanel.cpp",
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -92684,6 +93114,7 @@
    "fr": "Suivants",
    "where": [
     "ui/screens/AdminCalendar.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -92889,6 +93320,7 @@
     "editors/level_editor/LevelEditorPanels.cpp",
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/ContentManagerScene.cpp",
     "ui/screens/DownloadedReplaysUi.cpp",
@@ -92897,6 +93329,12 @@
     "ui/screens/SocialScene.cpp",
     "ui/screens/TrainingMarksPanel.cpp",
     "ui/studio/StudioFrise.cpp"
+   ]
+  },
+  {
+   "fr": "Supprimer ce commentaire ?",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -93010,13 +93448,20 @@
   {
    "fr": "Supprimer…",
    "where": [
-    "ui/screens/AdminEnemies.cpp"
+    "ui/screens/AdminEnemies.cpp",
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
    "fr": "Supprimé : {0}",
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "supprimé depuis",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -94589,7 +95034,8 @@
   {
    "fr": "temps au-delà de la limite du niveau",
    "where": [
-    "server/src/coopTimes.ts"
+    "server/src/coopTimes.ts",
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -94844,6 +95290,12 @@
    "fr": "temps impossible (sous le minimum du niveau)",
    "where": [
     "server/src/coopTimes.ts"
+   ]
+  },
+  {
+   "fr": "temps impossible pour ce niveau",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -97338,6 +97790,7 @@
     "ui/online/RaidTestGuests.cpp",
     "ui/screens/AdminClans.cpp",
     "ui/screens/AdminGifts.cpp",
+    "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/ClanScene.cpp",
     "ui/screens/OnlineRankingScene.cpp",
@@ -100454,6 +100907,12 @@
    ]
   },
   {
+   "fr": "un fil inconnu",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Un film regardé tous ensemble : le serveur fixe son heure de départ quand la chute est validée. Les joueurs de l'instance du Cœur le voient juste après le film de la victoire, et les membres en ligne des clans présents à la chute au même moment, grâce à une notification « Asterion est tombé — regarder le film avec votre clan ». Il n'est jamais lancé par-dessus un niveau : dans un niveau, la notification l'offre. Arrivé en retard, vous le prenez en cours, ou « Depuis le début » (R, Y, ou le bouton en haut de l'écran).",
    "where": [
     "data/news/changelog.json"
@@ -100718,6 +101177,12 @@
    "fr": "Un niveau a changé entre-temps, ou l'entité est déjà supprimée : rouvrez la fenêtre.",
    "where": [
     "server/src/enemyDeletion.ts"
+   ]
+  },
+  {
+   "fr": "un niveau communautaire supprimé",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -101503,9 +101968,27 @@
    ]
   },
   {
+   "fr": "une course de {0} sur « {1} »",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "une course en équipe de {0} sur « {1} »",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "Une course n'est jamais estimée : avant d'être écrite, elle est rejouée en entier, comme un replay. Aucun modèle de langage, aucun service en ligne : tout tourne sur cet ordinateur.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "une course à la vérification de {0} sur « {1} »",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -103673,6 +104156,12 @@
    ]
   },
   {
+   "fr": "Validé le {0}",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "validé par le serveur",
    "where": [
     "ui/online/ContribTable.cpp"
@@ -103682,6 +104171,12 @@
    "fr": "Validée par le serveur pour toute la branche.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Validés",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -110039,10 +110534,22 @@
    ]
   },
   {
+   "fr": "{0} commentaire signalé",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "{0} commentaires",
    "where": [
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} commentaires signalés",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -111539,6 +112046,18 @@
    ]
   },
   {
+   "fr": "{0} masqué aux joueurs",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "{0} masqués aux joueurs",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "{0} meilleur temps · empreinte {1}",
    "where": [
     "ui/screens/AdminCampaign.cpp"
@@ -112347,9 +112866,27 @@
    ]
   },
   {
+   "fr": "{0} record en attente de vérification",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "{0} record rejeté",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "{0} record sur le globe",
    "where": [
     "ui/screens/OnlineRankingScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} record validé",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -112359,9 +112896,27 @@
    ]
   },
   {
+   "fr": "{0} records en attente de vérification",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "{0} records rejetés",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
    "fr": "{0} records sur le globe",
    "where": [
     "ui/screens/OnlineRankingScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} records validés",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -112814,13 +113369,15 @@
   {
    "fr": "{0} signalement",
    "where": [
-    "ui/online/RaidReviewsPanel.cpp"
+    "ui/online/RaidReviewsPanel.cpp",
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
    "fr": "{0} signalements",
    "where": [
-    "ui/online/RaidReviewsPanel.cpp"
+    "ui/online/RaidReviewsPanel.cpp",
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -114114,6 +114671,12 @@
    "fr": "{0} à {1} joueurs",
    "where": [
     "game/raid/RaidSheets.cpp"
+   ]
+  },
+  {
+   "fr": "{0} à {1} sur {2}",
+   "where": [
+    "ui/screens/AdminModeration.cpp"
    ]
   },
   {
@@ -117308,6 +117871,12 @@
    "fr": "Éditeur prolifique",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Éditeurs : la liste des ennemis (ADMINISTRATION › Ennemis, éditeur d'ennemis) et la bibliothèque de l'éditeur de niveaux (Ennemis par famille, Décors par monde, Jeu par sorte d'objet, Favoris par catégorie) sont rangées en dossiers, ouverts ou fermés d'un clic, avec Entrée ou A ; leur état est gardé d'une session à l'autre.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {

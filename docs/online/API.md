@@ -143,7 +143,7 @@ de `wrangler.jsonc`, plafonnée à 1 000) multiplie toutes les limites.
 | `profile_write` | 20 | 5 min | joueur | `PATCH /players/me`, `PUT /players/me/avatar` (compteur partagé) |
 | `friend_request` | 30 | 1 h | joueur | `POST /friends/request` |
 | `presence` | 6 | 1 min | joueur | `POST /presence` |
-| `admin_write` | 60 | 5 min | admin | `POST /admin/players/{playerId}/role` (2.40), `PUT` / `DELETE /admin/challenges/{challengeId}` (2.41, calendrier des défis : voir CHALLENGES_PERIODS.md §7), `PUT /admin/challenges/{challengeId}/rewards` et `POST /admin/titles` (2.43, §8), `POST /admin/campaign/{levelId}/revisions` et `…/revert` (2.45, [CAMPAIGN_REVISIONS.md](CAMPAIGN_REVISIONS.md)), `POST /admin/players/{playerId}/migrate` (2.50, qui compte aussi dans `backup_create` : il fait une sauvegarde complète) |
+| `admin_write` | 60 | 5 min | admin | `POST /admin/players/{playerId}/role` (2.40), `PUT` / `DELETE /admin/challenges/{challengeId}` (2.41, calendrier des défis : voir CHALLENGES_PERIODS.md §7), `PUT /admin/challenges/{challengeId}/rewards` et `POST /admin/titles` (2.43, §8), `POST /admin/campaign/{levelId}/revisions` et `…/revert` (2.45, [CAMPAIGN_REVISIONS.md](CAMPAIGN_REVISIONS.md)), `POST /admin/players/{playerId}/migrate` (2.50, qui compte aussi dans `backup_create` : il fait une sauvegarde complète), `POST /admin/moderation/comments/{commentId}` et `POST /admin/moderation/records/{recordId}/review` (ADMINISTRATION › Modération, §8.10 octies) |
 | *(salle du joueur, en mémoire)* | 25 | 10 s | joueur | `POST /spectate/broadcast` (2.36, compté par la salle `SpectateRoom`, pas dans D1) |
 | `spectate_room` | 60 | 1 min | joueur | `POST /spectate/{playerId}/room` (regarder un ami en raid ou en coopération : la clé renouvelée toutes les 4 s, §8.7 ter) |
 | `account_delete` | 5 | 1 h | joueur | `DELETE /players/me` |
@@ -1890,7 +1890,8 @@ sorte tant qu'elles se suivent à moins d'une heure ; `GET /admin/log` donne pou
 Modération des commentaires : `GET /admin/comments` (commentaires masqués ou signalés, avec
 les motifs, de tous les fils : `thread` vaut `community` — avec `level_id` — ou
 `level:<niveau officiel>` / `run:<record>`) et `POST /admin/comments/{id}/moderate { action:
-"restore" | "remove" }`.
+"restore" | "remove" }`. Les mêmes décisions, avec le rôle admin de la session et inscrites au
+Journal du jeu : §8.10 octies (`/admin/moderation/…`).
 
 
 Réservé aux opérateurs : actif seulement si le secret `ADMIN_TOKEN` (≥ 32 caractères, posé
@@ -2062,6 +2063,30 @@ level_version }`, genre `tas`). Le jeu relit `GET /tas` une minute après le dé
 les 20 minutes, ne télécharge que les courses de **sa** version du niveau plus rapides que les
 siennes, puis les autres révisions de sa version (l'historique), et **rejoue chacune** avant de
 l'afficher (rien de ce que dit le serveur n'est cru sur parole).
+
+### 8.10 octies Modération (rôle admin)
+
+ADMINISTRATION › Modération (`server/src/moderation.ts`, `ui/screens/AdminModeration.cpp`) : les
+commentaires signalés de tous les fils et les records retenus pour vérification, tranchés **depuis le
+jeu** par un administrateur actif (rôle lu dans la session : `404 NOT_FOUND` sinon, `401` sans
+session ; le jeton `ADMIN_TOKEN` n'y donne pas accès). Mêmes requêtes et mêmes règles que les
+routes à jeton `/admin/comments` et `/admin/records` (§8.10, fonctions partagées de `workshop.ts` et
+`admin.ts`), qui restent inchangées. Aucune migration. Écritures limitées par `admin_write`.
+
+| Méthode | Route | Corps / réponse |
+|---|---|---|
+| GET | `/admin/moderation/summary` | `{ comments_reported, comments_hidden, records_pending }` : les commentaires signalés (non supprimés), ceux d'entre eux masqués aux joueurs (3 signalements), les records `PENDING` (ceux qui attendent encore leur replay compris) |
+| GET | `/admin/moderation/comments` | `{ comments: [{ id, store: "community"\|"campaign", author: { id, username }, body, created_at, edited_at, reply, report_count, reasons: ["spam"\|"harassment"\|"inappropriate"\|"spoiler"\|"other", …], hidden, where }], total }` : masqués d'abord, puis les plus signalés ; 100 au plus (`total` les compte tous). `where` : `{ kind: "community"\|"level"\|"run"\|"race"\|"coop"\|"unknown", level_id, level_title, run_id, players: [noms] }` (le titre d'un niveau communautaire, le nom d'un niveau officiel, les joueurs d'une course, d'une course à la vérification ou d'une course en équipe) |
+| POST | `/admin/moderation/comments/{commentId}` | `{ action: "restore" \| "remove" }` → `{ action, changed, summary }`. `restore` : visible à nouveau, signalements effacés ; `remove` : supprimé comme par son auteur (avec des réponses, il reste « supprimé »). Déjà supprimé, ou rien à rétablir : `changed: false`, rien d'écrit. `404 COMMENT_NOT_FOUND`, `400 VALIDATION_ERROR` |
+| GET | `/admin/moderation/records?status=PENDING\|VERIFIED\|REJECTED&limit=&offset=` | `{ records: [{ id, player: { id, username, trust_level }, level_id, level_name, level_version, category, time_ms, deaths, damage_taken, collectibles, total_collectibles, created_at, verified_at, verification_status, notes, rejection_reason, replay: { id, status } \| null, analysis: { ok, reasons } \| null }], total, has_more, offset, status }` : `PENDING` du plus ancien (une file), les autres du plus récent ; 20 par page (50 au plus). `notes` : pourquoi il attend, ou la note de la décision. Le replay d'un record non vérifié se regarde avec `GET /records/{recordId}/replay` (servi à un admin, `x-admin-replay-status`, §8.10) |
+| POST | `/admin/moderation/records/{recordId}/review` | `{ decision: "VERIFIED" \| "REJECTED", reason? }` (`reason` : 200 caractères au plus, espaces des bords enlevés ; vide = aucun) → `{ record_id, verification_status, ranking, summary }` ; même effet que `POST /admin/records/{recordId}/review` (meilleurs temps, rangs, confiance ; un refus garde `reason`, ou `MODERATION`). `404 RECORD_NOT_FOUND`, `409 NOT_PENDING`, `400 VALIDATION_ERROR` |
+
+`summary` (dans chaque réponse d'écriture) redonne les trois nombres de `GET /admin/moderation/summary`.
+Journal (`GET /admin/log?kind=moderation`, puce « Modération ») : `admin_comment_restored`,
+`admin_comment_removed` (`moderation: { comment: { id, kind, level_id, level_title, players,
+excerpt (160 caractères), report_count, reasons }, record: null }`), `admin_record_verified`,
+`admin_record_rejected` (`moderation: { comment: null, record: { id, level_id, level_name, category,
+time_ms } }`, `reason` pour un refus motivé) ; `target` = l'auteur du commentaire ou du record.
 
 ## Annexe — format du replay (CPRZ / CPRP v1)
 
