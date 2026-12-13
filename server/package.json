@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "wrangler dev --env dev",
     "db:migrate:local": "wrangler d1 migrations apply cosmic-online-dev --local --env dev",
+    "pretypecheck": "node scripts/site-i18n.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "types": "wrangler types",

@@ -65,7 +65,7 @@ le jeu ouvre l'URL ────────────────────�
 ## Sécurité des pages
 
 Les pages (`server/site/` : HTML, CSS, modules JavaScript sans bibliothèque, sans police ni CDN
-extérieurs) passent toutes par le Worker (`run_worker_first`), qui ajoute :
+extérieurs) sont servies par le Worker, qui ajoute :
 `Content-Security-Policy: default-src 'self'; img-src 'self' blob: data:; media-src 'self';
 script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none';
 form-action 'none'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`,
@@ -138,7 +138,7 @@ depuis le dépôt) ; la table `asset_packs` l'est.
 | `server/site/` | Les pages : `index.html`, `style.css`, `app.js` (connexion, en-tête, sections), `assets.js`, `journal.js`, `status.js`, `api.js`, `i18n.js`, `dom.js` |
 | `server/src/site.ts` | Connexion, sessions, CSRF, routes du site |
 | `server/src/assetPack.ts` | Lecture et vérification du manifeste, fichiers, vignettes, ZIP |
-| `server/src/index.ts` | `serveSite` : `/site/*` par le binding `ASSETS`, en-têtes de sécurité |
+| `server/src/index.ts` | `serveSite` : `/site/*` depuis `src/siteFiles.generated.ts`, en-têtes de sécurité |
 | `server/migrations/0321_site_assets.sql` | `asset_packs`, `site_login_links`, `site_sessions`, `site_favorites` |
 | `server/scripts/site-i18n.mjs` | Écrit l'anglais du site (`site/i18n.en.json`, `site/names.en.json`) depuis `data/i18n/en.json` |
 | `server/test/site.test.ts`, `siteI18n.test.ts` | Tests |
@@ -150,9 +150,13 @@ Routes (détail dans [`server/openapi.yaml`](../../server/openapi.yaml), tag « 
 `GET|PUT|DELETE /api/v1/site/favorites`, `GET /api/v1/site/journal?kind=&limit=&offset=`,
 `GET /api/v1/site/status`.
 
-Service des pages : **Workers Static Assets** (`wrangler.jsonc` : `assets.directory = "./site"`,
-binding `ASSETS`, `run_worker_first: true`) ; le Worker retire le préfixe `/site` et ajoute les
-en-têtes. `/site` redirige vers `/site/`. Les fichiers sont envoyés à chaque `wrangler deploy`.
+Service des pages : le Worker porte lui-même les fichiers du site. Avant chaque `wrangler deploy`,
+`wrangler dev`, `npm run typecheck` et `vitest` (étape `build` de `wrangler.jsonc`, `vitest.config.ts`,
+CI), `scripts/site-i18n.mjs` écrit `src/siteFiles.generated.ts` (ignoré par git) : chaque fichier de
+`server/site/`, son type et son ETag. `serveSite` y répond (304 sur `If-None-Match`) et ajoute les
+en-têtes. `/site` et `/site/index.html` redirigent vers `/site/`. Pas de Workers Static Assets : son
+envoi séparé demande son propre jeton, que le proxy de l'environnement de livraison ne laisse pas passer
+(401 au déploiement de la 2.148.0).
 
 ## Traductions
 

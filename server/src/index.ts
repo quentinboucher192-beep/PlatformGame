@@ -64,6 +64,7 @@ import * as community from "./community";
 import * as records from "./records";
 import * as releases from "./releases";
 import * as site from "./site";
+import { SITE_FILES } from "./siteFiles.generated";
 import { CATEGORIES, MODES } from "./validate";
 
 
@@ -608,30 +609,22 @@ const SITE_HEADERS: Record<string, string> = {
 };
 
 /**
- * GET /site/… : the static files of server/site/ (Workers Static Assets, binding ASSETS, every request reaching
- * this Worker first), with the site's security headers. /site redirects to /site/.
+ * GET /site/… : the static files of server/site/, carried by the Worker itself (src/siteFiles.generated.ts, written by
+ * scripts/site-i18n.mjs before every deploy, `wrangler dev`, test and type check), with the site's security headers.
+ * /site redirects to /site/, which is index.html; /site/index.html too. ETag / If-None-Match → 304.
  */
-async function serveSite(request: Request, env: Bindings, url: URL): Promise<Response> {
-    if (url.pathname === "/site") return new Response(null, { status: 308, headers: { location: "/site/" + url.search } });
+function serveSite(request: Request, url: URL): Response {
+    if (url.pathname === "/site" || url.pathname === "/site/index.html")
+        return new Response(null, { status: 308, headers: { location: "/site/" + url.search } });
     if (request.method !== "GET" && request.method !== "HEAD")
         return new Response("Méthode non autorisée.", { status: 405, headers: { ...SITE_HEADERS, allow: "GET, HEAD", "content-type": "text/plain; charset=utf-8" } });
-    let res: Response | null = null;
-    if (env.ASSETS) {
-        const inner = new URL(url.pathname.slice("/site".length) + url.search, url.origin);
-        const headers = new Headers();
-        for (const h of ["if-none-match", "if-modified-since", "accept", "accept-encoding", "range"]) {
-            const v = request.headers.get(h);
-            if (v !== null) headers.set(h, v);
-        }
-        res = await env.ASSETS.fetch(new Request(inner, { method: request.method, headers, redirect: "manual" }));
-    }
-    if (!res) return new Response("Site de gestion indisponible.", { status: 404, headers: { ...SITE_HEADERS, "content-type": "text/plain; charset=utf-8" } });
-    const out = new Response(res.body, res);
-    for (const [k, v] of Object.entries(SITE_HEADERS)) out.headers.set(k, v);
-    // A redirect of the assets (index.html → /) stays under /site/.
-    const loc = out.headers.get("location");
-    if (loc && loc.startsWith("/") && !loc.startsWith("/site/")) out.headers.set("location", "/site" + loc);
-    return out;
+    const name = url.pathname === "/site/" ? "index.html" : url.pathname.slice("/site/".length);
+    const file = Object.prototype.hasOwnProperty.call(SITE_FILES, name) ? SITE_FILES[name] : undefined;
+    if (!file) return new Response("Page introuvable.", { status: 404, headers: { ...SITE_HEADERS, "content-type": "text/plain; charset=utf-8" } });
+    const headers = { ...SITE_HEADERS, "content-type": file.type, etag: file.etag };
+    const seen = request.headers.get("if-none-match");
+    if (seen && seen.split(",").some((t) => t.trim().replace(/^W\//, "") === file.etag)) return new Response(null, { status: 304, headers });
+    return new Response(request.method === "HEAD" ? null : file.body, { status: 200, headers });
 }
 
 function match(method: string, path: string): { route: Route; params: Record<string, string> } | "method" | null {
@@ -657,7 +650,7 @@ function edgeCacheSeconds(env: Bindings): number {
 
 async function handle(request: Request, env: Bindings, exec: ExecutionContext, requestId: string): Promise<Response> {
     const url = new URL(request.url);
-    if (url.pathname === "/site" || url.pathname.startsWith("/site/")) return serveSite(request, env, url);
+    if (url.pathname === "/site" || url.pathname.startsWith("/site/")) return serveSite(request, url);
     const m = match(request.method, url.pathname);
     if (m === null) throw new ApiError(404, "NOT_FOUND", "Route inconnue.");
     if (m === "method") throw new ApiError(405, "METHOD_NOT_ALLOWED", "Méthode non autorisée pour cette route.");

@@ -619,3 +619,40 @@ describe("Site de gestion › pages", () => {
         expect(health.status).toBe(200);
     });
 });
+
+describe("Site de gestion › pages", () => {
+    // The Worker carries the site's files itself (src/siteFiles.generated.ts, written by scripts/site-i18n.mjs).
+    it("serves /site/ and its files with the site's headers, an ETag (304) and 404 for anything else", async () => {
+        const page = await SELF.fetch(`${ORIGIN}/site/`);
+        expect(page.status).toBe(200);
+        expect(page.headers.get("content-type")).toBe("text/html; charset=utf-8");
+        expect(page.headers.get("content-security-policy")).toContain("default-src 'self'");
+        expect(page.headers.get("x-frame-options")).toBe("DENY");
+        expect(await page.text()).toContain("<html");
+        const js = await SELF.fetch(`${ORIGIN}/site/app.js`);
+        expect(js.status).toBe(200);
+        expect(js.headers.get("content-type")).toBe("text/javascript; charset=utf-8");
+        const etag = js.headers.get("etag")!;
+        expect(etag).toMatch(/^"[0-9a-f]{32}"$/);
+        await js.arrayBuffer();
+        const again = await SELF.fetch(`${ORIGIN}/site/app.js`, { headers: { "if-none-match": etag } });
+        expect(again.status).toBe(304);
+        const en = await SELF.fetch(`${ORIGIN}/site/i18n.en.json`);
+        expect(en.status).toBe(200);
+        expect(en.headers.get("content-type")).toBe("application/json; charset=utf-8");
+        await en.arrayBuffer();
+        for (const p of ["/site", "/site/index.html"]) {
+            const r = await SELF.fetch(`${ORIGIN}${p}`, { redirect: "manual" });
+            expect(r.status).toBe(308);
+            expect(r.headers.get("location")).toBe("/site/");
+        }
+        for (const p of ["/site/nope.js", "/site/../wrangler.jsonc", "/site/constructor", "/site/__proto__"]) {
+            const r = await SELF.fetch(`${ORIGIN}${p}`);
+            expect(r.status).toBe(404);
+            await r.arrayBuffer();
+        }
+        const post = await SELF.fetch(`${ORIGIN}/site/`, { method: "POST" });
+        expect(post.status).toBe(405);
+        await post.arrayBuffer();
+    });
+});

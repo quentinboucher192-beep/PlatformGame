@@ -133,6 +133,7 @@ jobs:
       - name: Install
         run: npm ci
       - name: Type check
-        run: npx tsc --noEmit
+        # The site's files carried by the Worker (src/siteFiles.generated.ts) are written first, as before a deploy.
+        run: node scripts/site-i18n.mjs && npx tsc --noEmit
       - name: Tests (Miniflare, no Cloudflare account)
         run: npx vitest run

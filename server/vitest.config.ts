@@ -1,9 +1,12 @@
 import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
+import { execFileSync } from "node:child_process";
 import { defineConfig } from "vitest/config";
 
 // Tests run inside the Workers runtime (Miniflare) with a local D1 database and R2 bucket:
 // no Cloudflare account and no network are needed.
 export default defineConfig(async () => {
+    // The site's files carried by the Worker (src/siteFiles.generated.ts) and its English, as before a deploy.
+    execFileSync(process.execPath, ["scripts/site-i18n.mjs"], { stdio: "inherit" });
     const migrations = await readD1Migrations("./migrations");
     return {
         plugins: [

@@ -8,3 +8,4 @@ coverage/
 # The site de gestion's English, generated from data/i18n/en.json by scripts/site-i18n.mjs (wrangler build step)
 site/i18n.en.json
 site/names.en.json
+src/siteFiles.generated.ts
