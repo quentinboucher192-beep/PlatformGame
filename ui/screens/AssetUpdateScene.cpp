@@ -183,7 +183,10 @@ void entityCard(UIContext& ui, const Texts& t, Layout& L) {
         } else {
             for (int i = 0; i < fit; ++i) shown.push_back(i);
             L.statsHidden = n - fit;
-            L.moreText = L.statsHidden == 1 ? std::string("… et 1 autre valeur") : std::format("… et {} autres valeurs", L.statsHidden);
+            if (e.comparable)  // every value changes: the last changes counted
+                L.moreText = L.statsHidden == 1 ? std::string("… et 1 autre changement") : std::format("… et {} autres changements", L.statsHidden);
+            else
+                L.moreText = L.statsHidden == 1 ? std::string("… et 1 autre valeur") : std::format("… et {} autres valeurs", L.statsHidden);
         }
     } else {
         L.statsHidden = n;
@@ -1102,8 +1105,11 @@ private:
         t.fraction = st.done() ? 1.0f : total > 0 ? static_cast<float>(static_cast<double>(done) / static_cast<double>(total)) : kinds > 0 ? sum / kinds : 0.0f;
         t.fraction = std::clamp(t.fraction, 0.0f, 1.0f);
         const int pct = static_cast<int>(std::lround(t.fraction * 100.0f));
-        t.amount = total > 0 ? formatBytes(static_cast<uint64_t>(done)) + " / " + formatBytes(static_cast<uint64_t>(total)) + std::format(" · {} %", pct)
-                             : std::format("{} %", pct);
+        // Each piece translated alone (« 1,2 Mo » → « 1.2 MB »), the whole kept as it is.
+        const std::string percent = i18n::tr(std::format("{} %", pct));
+        t.amount = total > 0 ? i18n::keep(i18n::tr(formatBytes(static_cast<uint64_t>(done))) + " / " + i18n::tr(formatBytes(static_cast<uint64_t>(total))) +
+                                          " · " + percent)
+                             : i18n::keep(percent);
 
         int installed = 0, refusedEnt = 0, failedEnt = 0;
         const Entity* downloading = nullptr;

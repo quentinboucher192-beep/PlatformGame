@@ -490,6 +490,7 @@ TEST_CASE("Entity updates: never in a level; at a « moment sûr » a changed na
         CHECK(!g.atSafeMoment());
         CHECK(!openAssetUpdateIfDue(g));
         app.popScene();
+        app.runFrames(1);  // the level gone (the modal not asked yet)
         // A team game kept for its rejoin window: not a « moment sûr » either.
         g.keptGame = std::make_unique<Menu>("");
         CHECK(!g.atSafeMoment() && !openAssetUpdateIfDue(g));
