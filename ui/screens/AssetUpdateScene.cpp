@@ -447,7 +447,8 @@ public:
             auto done = takeIfReady(job_, "Aperçu d'une texture");
             if (!done && job_.valid()) return;  // still decoding
             if (done && done->surface) {
-                if (TexturePtr t = r.textureFromSurface(done->surface.get(), "<aperçu de texture>", done->pixelArt)) pics_[done->key] = t;
+                // 2.151: a ×2 / ×4 file's picture at the original's logical size (the same room as before), smoothed.
+                if (TexturePtr t = r.textureFromSurface(done->surface.get(), "<aperçu de texture>", done->pixelArt, done->scale)) pics_[done->key] = t;
                 else failed_.insert(done->key);
             } else if (done) {
                 failed_.insert(done->key);
@@ -470,12 +471,17 @@ public:
             SDL_Surface* src = IMG_Load(key.c_str());
             if (!src) return d;
             std::shared_ptr<SDL_Surface> whole(src, SDL_DestroySurface);
+            // 2.151: its scale over the installed original (a ×2 / ×4 replacement): the frame cut at that scale.
+            int k = 1, ow = 0, oh = 0;
+            if (ResourceManager::pngSize(assets / Paths::fromUtf8(assetPath), ow, oh)) k = std::max(1, hires::scaleOf(src->w, src->h, ow, oh));
+            d.scale = k;
             auto f = frames->frames.find(assetPath);
             if (f == frames->frames.end()) {
                 d.surface = whole;
                 return d;
             }
-            SDL_Rect crop{static_cast<int>(f->second.x), static_cast<int>(f->second.y), static_cast<int>(f->second.w), static_cast<int>(f->second.h)};
+            SDL_Rect crop{static_cast<int>(f->second.x) * k, static_cast<int>(f->second.y) * k, static_cast<int>(f->second.w) * k,
+                          static_cast<int>(f->second.h) * k};
             crop.x = std::clamp(crop.x, 0, std::max(0, src->w - 1));
             crop.y = std::clamp(crop.y, 0, std::max(0, src->h - 1));
             crop.w = std::max(1, std::min(crop.w, src->w - crop.x));
@@ -497,6 +503,7 @@ private:
         std::string key;
         std::shared_ptr<SDL_Surface> surface;
         bool pixelArt = true;
+        int scale = 1;  // 2.151: of the file over the original
     };
     fs::path assetsDir_;
     std::shared_ptr<FrameIndex> frames_;
@@ -830,6 +837,7 @@ private:
         } else {
             const assetovr::Entry* e = it.change.entry ? &*it.change.entry : it.change.previous ? &*it.change.previous : nullptr;
             t.caption = it.change.path + (e ? std::format(" · {} × {}", e->width, e->height) : std::string());
+            if (e && e->scale > 1) t.caption += std::format(" · ×{}", e->scale);  // 2.151: a high-resolution file
             if (it.change.entry && it.change.entry->revision > 0) t.caption += std::format(" · r{}", it.change.entry->revision);
             t.caption = i18n::keep(t.caption);  // a path and numbers: as they are
         }

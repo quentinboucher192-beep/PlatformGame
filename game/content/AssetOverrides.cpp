@@ -72,9 +72,24 @@ std::vector<Entry> sorted(std::map<std::string, Entry> m) {
 }
 
 Json entryJson(const Entry& e) {
-    return Json{{"path", e.path},       {"revision", e.revision}, {"sha256", e.sha256}, {"baseSha256", e.baseSha256},
-                {"trial", e.trial},     {"date", e.date},         {"by", e.by},         {"bytes", e.bytes},
-                {"width", e.width},     {"height", e.height},     {"file", e.file}};
+    return Json{{"path", e.path},   {"revision", e.revision}, {"sha256", e.sha256}, {"baseSha256", e.baseSha256},
+                {"trial", e.trial}, {"date", e.date},         {"by", e.by},         {"bytes", e.bytes},
+                {"width", e.width}, {"height", e.height},     {"scale", e.scale},   {"file", e.file}};
+}
+
+/// 2.151: a scale read (absent: 1, as every list before it): 1, 2 or 4, the size a whole multiple of it, and above ×1
+/// within the limits (hires::allowed). nullopt otherwise.
+std::optional<int> scaleField(const Json& j, int w, int h) {
+    const Json v = jfield(j, "scale");
+    int s = 1;
+    if (!v.is_null()) {
+        if (!v.is_number_integer() && !v.is_number_unsigned()) return std::nullopt;
+        const int64_t x = v.get<int64_t>();
+        if (x != 1 && x != 2 && x != 4) return std::nullopt;
+        s = static_cast<int>(x);
+    }
+    if (w % s != 0 || h % s != 0 || !hires::allowed(w / s, h / s, s)) return std::nullopt;
+    return s;
 }
 
 }  // namespace
@@ -127,10 +142,16 @@ ServerList readServerList(const Json& data) {
             ++out.skipped;
             continue;
         }
+        const auto scale = scaleField(j, static_cast<int>(*w), static_cast<int>(*h));
+        if (!scale) {  // a scale the game does not take (×3, beyond the limits): the original is kept for this path
+            ++out.skipped;
+            continue;
+        }
         e.revision = static_cast<int>(*rev);
         e.bytes = static_cast<uint64_t>(*bytes);
         e.width = static_cast<int>(*w);
         e.height = static_cast<int>(*h);
+        e.scale = *scale;
         e.trial = trial.is_boolean() && trial.get<bool>();
         e.date = jstr(j, "publishedAt");
         e.by = authorOf(jfield(j, "by"));
@@ -305,12 +326,23 @@ std::string check(const Entry& e, const FileFacts* file, const FileFacts* origin
     if (file->width != e.width || file->height != e.height)
         return std::format("Image de {} × {} au lieu de {} × {}.", file->width, file->height, e.width, e.height);
     if (!original) return "L'image d'origine n'est pas installée sur ce PC.";
-    if (original->width != file->width || original->height != file->height)
-        return std::format("L'image d'origine mesure {} × {} : une texture de remplacement doit garder sa taille.",
-                           original->width, original->height);
+    // 2.151 (docs/ASSET_OVERRIDES.md « Haute résolution »): the original's size × 1, 2 or 4, the same on both axes (the
+    // original's size read from the installed file, never from the server).
+    const int s = hires::scaleOf(file->width, file->height, original->width, original->height);
+    if (s == 0) {
+        for (int k : hires::kScales)
+            if (static_cast<int64_t>(original->width) * k == file->width && static_cast<int64_t>(original->height) * k == file->height)
+                return std::format("Image de {} × {} : trop grande pour une texture ×{} (8192 pixels de côté et 16 777 216 pixels au plus).",
+                                   file->width, file->height, k);
+        return std::format("Image de {} × {} : une texture de remplacement mesure ×1, ×2 ou ×4 de l'original ({} × {}).", file->width,
+                           file->height, original->width, original->height);
+    }
+    if (s != e.scale) return std::format("Image ×{} de l'original, annoncée ×{}.", s, e.scale);
     if (original->sha256 != e.baseSha256) return "L'image d'origine de cette version du jeu n'est pas celle que remplace ce fichier.";
     return {};
 }
+
+int scaleOver(const Entry& e, const FileFacts& original) { return hires::scaleOf(e.width, e.height, original.width, original.height); }
 
 // ============================================================================ store
 
@@ -344,10 +376,13 @@ Index indexFromJson(const Json& j) {
             if (!replaceable(e.path) || !isHex64(e.sha256) || !isHex64(e.baseSha256) || !rev || !bytes || *bytes < 0 || !w || !h ||
                 *w < 1 || *w > kMaxSide || *h < 1 || *h > kMaxSide || e.file != Store::fileName(e.path, e.sha256) || m.count(e.path))
                 continue;
+            const auto scale = scaleField(f, static_cast<int>(*w), static_cast<int>(*h));
+            if (!scale) continue;
             e.revision = static_cast<int>(std::clamp<int64_t>(*rev, 0, INT32_MAX));
             e.bytes = static_cast<uint64_t>(*bytes);
             e.width = static_cast<int>(*w);
             e.height = static_cast<int>(*h);
+            e.scale = *scale;
             e.trial = jget<bool>(f, "trial", false);
             e.date = jstr(f, "date");
             e.by = jstr(f, "by");
@@ -409,7 +444,8 @@ std::vector<Entry> applicable(const std::vector<Entry>& server, const fs::path& 
     std::vector<Entry> out;
     for (const Entry& e : server) {
         const auto original = originals.facts(assetsDir, e.path);
-        if (original && original->sha256 == e.baseSha256 && original->width == e.width && original->height == e.height) {
+        // 2.151: the original's size × the scale announced (1, 2 or 4).
+        if (original && original->sha256 == e.baseSha256 && scaleOver(e, *original) == e.scale) {
             Entry k = e;
             k.file = Store::fileName(e.path, e.sha256);
             out.push_back(std::move(k));
@@ -461,9 +497,9 @@ CommitResult commit(const Store& store, const fs::path& assetsDir, const Index& 
     return out;
 }
 
-std::map<std::string, fs::path> displayFiles(const Store& store, const std::vector<Entry>& entries) {
-    std::map<std::string, fs::path> out;
-    for (const Entry& e : entries) out[e.path] = store.fileOf(e);
+std::map<std::string, hires::DisplayFile> displayFiles(const Store& store, const std::vector<Entry>& entries) {
+    std::map<std::string, hires::DisplayFile> out;
+    for (const Entry& e : entries) out[e.path] = hires::DisplayFile(store.fileOf(e), e.scale);
     return out;
 }
 

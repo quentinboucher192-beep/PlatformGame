@@ -672,6 +672,8 @@ void GameServices::applySettings() {
         }
     }
     diag::setMonitoring(settings.graphics.perfMonitoring);  // 2.146.1: « Surveillance des performances »
+    // 2.151: « Textures haute résolution » (the images already read at another scale read again in place).
+    app.resources().setHiresMode(static_cast<hires::Mode>(std::clamp(settings.graphics.hiresTextures, 0, 2)));
     app.debugOverlay = app.debugOverlay && settings.gameplay.debugMode;
     progression.unlockAll = settings.gameplay.unlockAll;
     playStats.enabled = settings.gameplay.recordStats;

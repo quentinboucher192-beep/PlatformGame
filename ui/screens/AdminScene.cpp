@@ -1802,6 +1802,8 @@ private:
             // The pieces after the sentence, each translated on its own (« · » between them).
             std::vector<std::string> facts;
             if (w > 0 && h > 0) facts.push_back(std::format("{} × {}", w, h));
+            // 2.151 (docs/ASSET_OVERRIDES.md « Haute résolution »): a file 2 or 4 times the original's size.
+            if (const int scale = jget<int>(a, "scale", 1); scale > 1) facts.push_back(std::format("×{}", scale));
             if (bytes > 0) facts.push_back(formatBytes(static_cast<uint64_t>(bytes)));
             auto line = [](std::string head, const std::vector<std::string>& more) {
                 for (const std::string& m : more) head += " · " + m;

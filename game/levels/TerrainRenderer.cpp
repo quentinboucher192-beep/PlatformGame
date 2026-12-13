@@ -84,6 +84,13 @@ size_t TerrainRenderer::chunkCount() const {
     return n;
 }
 
+uint64_t TerrainRenderer::chunkBytes() const {
+    uint64_t n = 0;
+    for (const auto& [k, v] : chunks_)
+        for (const Chunk& c : v) n += c.tex ? c.tex->bytes() : 0;
+    return n;
+}
+
 size_t TerrainRenderer::chunkSlots() const {
     size_t n = 0;
     for (const auto& [k, v] : chunks_) n += v.size();
@@ -196,13 +203,16 @@ void TerrainRenderer::prepare(ResourceManager& res, const LevelData& level) {
 
 size_t TerrainRenderer::pendingChunks() const {
     const size_t baked = chunkCount();
-    return baked >= kMaxPrebaked ? 0 : std::min(todo_.size(), kMaxPrebaked - baked);
+    if (baked >= kMaxPrebaked || chunkBytes() >= kMaxPrebakedBytes) return 0;  // 2.151: high-resolution chunks weigh more
+    return std::min(todo_.size(), kMaxPrebaked - baked);
 }
 
 size_t TerrainRenderer::bakeSome(Renderer& r, double budgetMs, const Rect* first) {
     const auto start = std::chrono::steady_clock::now();
     const float chunkPx = static_cast<float>(kChunkTiles * kTile);
     const double t = now();
+    // 2.151: before any view is drawn (a loading), the screen's scale at zoom 1 (Camera: 270 world pixels high).
+    const float viewScale = viewScale_ > 0.0f ? viewScale_ : static_cast<float>(r.height()) / 270.0f;
     size_t done = 0;
     while (pendingChunks() > 0) {
         if (budgetMs >= 0.0 && done > 0 &&
@@ -227,7 +237,7 @@ size_t TerrainRenderer::bakeSome(Renderer& r, double budgetMs, const Rect* first
         if (it != layers_.end() && list != chunks_.end())
             for (Chunk& ch : list->second)
                 if (ch.cx == c.first && ch.cy == c.second && !ch.tex) {
-                    bake(r, *it->second, ch);
+                    bake(r, *it->second, ch, viewScale);
                     ch.used = t;  // baked ahead: kept as if just drawn
                 }
         ++done;
@@ -235,12 +245,29 @@ size_t TerrainRenderer::bakeSome(Renderer& r, double budgetMs, const Rect* first
     return pendingChunks();
 }
 
-void TerrainRenderer::bake(Renderer& r, const Layer& layer, Chunk& chunk) {
+void TerrainRenderer::bake(Renderer& r, const Layer& layer, Chunk& chunk, float viewScale) {
     const Grid& g = layer.g;
     const int cx = chunk.cx, cy = chunk.cy;
     const int chunkPx = kChunkTiles * kTile;
     const int texSize = chunkPx + 2 * kMargin;
-    TexturePtr tex = r.createTarget(texSize, texSize, false, "<terrain>");
+    // 2.151 (docs/ASSET_OVERRIDES.md « Haute résolution »): the chunk's scale is that of the finest tile set it draws (a
+    // ×2 / ×4 replacement holding its own pixels; one reduced to ×1 counts ×1), no finer than the screen shows the world:
+    // its detail reaches the window, its pixel art stays exact (×1 tiles enlarged by whole texels). ×1: as before.
+    int scale = 1;
+    {
+        auto finer = [&](const TexturePtr& t) {
+            if (t) scale = std::max(scale, t->scale());
+        };
+        for (int ty = cy * kChunkTiles; ty < (cy + 1) * kChunkTiles; ++ty)
+            for (int tx = cx * kChunkTiles; tx < (cx + 1) * kChunkTiles; ++tx)
+                if (const uint8_t m = g.at(tx, ty))
+                    if (const Tileset* ts = tileset(kMaterials[m - 1])) finer(ts->texture);
+        for (const auto& p : layer.plats)
+            if (floorDiv(static_cast<int>(std::floor(p.rect.y / kTile)), kChunkTiles) == cy) finer(platforms_);
+        scale = std::clamp(scale, 1, std::max(1, static_cast<int>(std::ceil(viewScale - 0.01f))));
+    }
+    const float k = static_cast<float>(scale);
+    TexturePtr tex = r.createTarget(texSize, texSize, scale > 1, "<terrain>", scale);
     if (!tex) return;
     // 2.143.1: a tile set still waiting for its pixels (decoded by a worker, never at a draw) draws nothing: the chunk is
     // then not kept, baked again at its next draw (the same image once they are there).
@@ -261,7 +288,8 @@ void TerrainRenderer::bake(Renderer& r, const Layer& layer, Chunk& chunk) {
     auto draw = [&](const Tileset& ts, int col, int row, float wx, float wy) {
         Rect src{static_cast<float>(col * ts.tileSize), static_cast<float>(row * ts.tileSize),
                  static_cast<float>(ts.tileSize), static_cast<float>(ts.tileSize)};
-        r.drawTexture(*ts.texture, &src, {wx - ox, wy - oy, static_cast<float>(kTile), static_cast<float>(kTile)});
+        // In the chunk's texels (× its scale): a tile of its own scale is copied texel for texel.
+        r.drawTexture(*ts.texture, &src, {(wx - ox) * k, (wy - oy) * k, kTile * k, kTile * k});
     };
     // Pass 1: tiles + inner corners
     for (int ty = cy * kChunkTiles; ty < (cy + 1) * kChunkTiles; ++ty) {
@@ -314,7 +342,7 @@ void TerrainRenderer::bake(Renderer& r, const Layer& layer, Chunk& chunk) {
                 if (floorDiv(tx, kChunkTiles) != cx) continue;
                 int col = cols == 1 ? 1 : (i == 0 ? 0 : (i == cols - 1 ? 2 : 1));
                 Rect src{col * 16.0f, row * 16.0f, 16, 16};
-                r.drawTexture(*platforms_, &src, {p.rect.x + i * 16.0f - ox, p.rect.y - oy, 16, 16});
+                r.drawTexture(*platforms_, &src, {(p.rect.x + i * 16.0f - ox) * k, (p.rect.y - oy) * k, 16 * k, 16 * k});
             }
         }
     }
@@ -334,36 +362,47 @@ void TerrainRenderer::render(Renderer& r, const std::string& layerId) {
     // Next to the view: a chunk on each side, baked ahead a few at a time (the camera's way, no frame baking many).
     const Rect ahead = vis.expanded(chunkPx);
     const double t = now();
+    const float viewScale = r.view().scale;
+    viewScale_ = viewScale;
     int bakedAhead = 0;
     size_t held = 0;
+    uint64_t heldBytes = 0;  // 2.151: a ×4 chunk weighs 16 of ×1
+    for (const Chunk& c : it->second) heldBytes += c.tex ? c.tex->bytes() : 0;
     for (Chunk& c : it->second) {
         Rect world{c.cx * chunkPx - kMargin, c.cy * chunkPx - kMargin, chunkPx + 2 * kMargin, chunkPx + 2 * kMargin};
         if (world.intersects(vis)) {
             // In view: baked now if it is not (the same image as one baked ahead), then drawn.
-            if (!c.tex && layer != layers_.end()) bake(r, *layer->second, c);
+            if (!c.tex && layer != layers_.end()) {
+                bake(r, *layer->second, c, viewScale);
+                heldBytes += c.tex ? c.tex->bytes() : 0;
+            }
             if (c.tex) r.drawWorldTexture(*c.tex, nullptr, world);
             c.used = t;
         } else if (world.intersects(ahead)) {
-            if (!c.tex && layer != layers_.end() && bakedAhead < kAheadPerDraw) {
-                bake(r, *layer->second, c);
+            // Ahead only within the layer's weight (never baked to be released at once).
+            if (!c.tex && layer != layers_.end() && bakedAhead < kAheadPerDraw && heldBytes < kMaxChunkBytesPerLayer) {
+                bake(r, *layer->second, c, viewScale);
+                heldBytes += c.tex ? c.tex->bytes() : 0;
                 ++bakedAhead;
             }
             c.used = t;
         }
         held += c.tex ? 1 : 0;
     }
-    // Released: out of view for a while; beyond the bound, the least recently drawn first (never one in view or next
+    // Released: out of view for a while; beyond the bounds, the least recently drawn first (never one in view or next
     // to it: those were drawn just now).
     for (Chunk& c : it->second)
         if (c.tex && c.used < t && t - c.used > kKeepSeconds) {
+            heldBytes -= std::min(heldBytes, c.tex->bytes());
             c.tex.reset();
             --held;
         }
-    while (held > kMaxChunksPerLayer) {
+    while (held > kMaxChunksPerLayer || heldBytes > kMaxChunkBytesPerLayer) {
         Chunk* oldest = nullptr;
         for (Chunk& c : it->second)
             if (c.tex && c.used < t && (!oldest || c.used < oldest->used)) oldest = &c;
         if (!oldest) break;
+        heldBytes -= std::min(heldBytes, oldest->tex->bytes());
         oldest->tex.reset();
         --held;
     }

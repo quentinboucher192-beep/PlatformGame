@@ -182,10 +182,10 @@ bool isServerSuitRef(const std::string& ref) {
 
 // ------------------------------------------------------------------ images
 
-bool loadRgbaImage(const fs::path& file, std::vector<uint8_t>& pixels, int& w, int& h) {
+bool loadRgbaImage(const fs::path& file, std::vector<uint8_t>& pixels, int& w, int& h, int reduce) {
     SDL_Surface* s = IMG_Load(Paths::toUtf8(file).c_str());
     if (!s) return false;
-    SDL_Surface* rgba = SDL_ConvertSurface(s, SDL_PIXELFORMAT_RGBA32);
+    SDL_Surface* rgba = reduce > 1 ? ResourceManager::downscaleArea(s, reduce) : SDL_ConvertSurface(s, SDL_PIXELFORMAT_RGBA32);
     SDL_DestroySurface(s);
     if (!rgba) return false;
     w = rgba->w;
@@ -291,12 +291,12 @@ const ServerSuit* ServerSuitBook::find(const std::string& ref) const {
 
 // ------------------------------------------------------------------ textures
 
-bool SuitTextureCache::loadBase(const fs::path& novaSheet) {
+bool SuitTextureCache::loadBase(const fs::path& novaSheet, int scale) {
     baseTried_ = true;
     distinct_.clear();
     indexOf_.clear();
     clear();
-    if (!loadRgbaImage(novaSheet, base_, w_, h_)) {
+    if (!loadRgbaImage(novaSheet, base_, w_, h_, scale)) {
         base_.clear();
         return false;
     }
@@ -333,7 +333,8 @@ TexturePtr SuitTextureCache::get(ResourceManager& resources, Renderer& renderer,
     if (!baseTried_) {
         baseTried_ = true;
         auto path = resources.resolveDisplay("sprites/player/nova.png");  // 2.149: the replaced sheet when there is one
-        if (!path || !loadBase(*path)) Log::error("Combinaisons créées en ligne : sprites/player/nova.png illisible");
+        if (!path || !loadBase(*path, resources.displayScale("sprites/player/nova.png")))
+            Log::error("Combinaisons créées en ligne : sprites/player/nova.png illisible");
     }
     if (base_.empty()) return nullptr;
     std::vector<uint8_t> px = pixels(c);
