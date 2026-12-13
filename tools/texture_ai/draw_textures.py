@@ -8,7 +8,8 @@ Deux clés, chacune pour son rôle (docs/IA_IMAGES.md § 9) :
   * la clé Cosmic (site de gestion › Clés API et outil, droits « Lire » et « Proposer ») : la fiche de la
     texture (GET /api/v1/site/assets/template) et l'envoi de la proposition (POST /api/v1/site/assets/upload) ;
     variable COSMIC_ASSETS_KEY, ou ajoutée par le proxy de l'environnement (secret réseau de l'hôte du serveur) ;
-  * la clé Claude (Claude Console) : les dessins ; variable ANTHROPIC_API_KEY, lue par le SDK officiel.
+  * la clé Claude (Claude Console) : les dessins ; variable COSMIC_CLAUDE_KEY, sinon ANTHROPIC_API_KEY (une
+    session Claude Code dans le cloud ne transmet pas ANTHROPIC_API_KEY aux commandes : COSMIC_CLAUDE_KEY y arrive).
 
 Pour chaque case de la planche (une icône, une image d'animation) : Claude voit l'original et sa palette, écrit un
 SVG, l'outil le convertit en PNG à la taille exacte (raster.cjs, Chromium de Playwright), le montre à Claude qui
@@ -42,6 +43,8 @@ HERE = Path(__file__).resolve().parent
 
 # Prix en dollars par million de jetons (entrée, sortie, lecture du cache, écriture du cache) : une estimation,
 # la facture réelle est dans la Claude Console.
+# The Claude key: a name of its own first (a Claude Code session in the cloud keeps ANTHROPIC_API_KEY for itself).
+CLAUDE_KEY_VARS = ("COSMIC_CLAUDE_KEY", "ANTHROPIC_API_KEY")
 PRICES = {
     "claude-opus-5-5": (4.0, 20.0, 0.20, 5.0),
     "claude-sonnet-5-5": (2.0, 10.0, 0.10, 2.5),
@@ -182,10 +185,13 @@ class Claude:
             import anthropic
         except ImportError:
             die("Il manque le SDK de Claude : pip install anthropic", 5)
-        if not os.environ.get("ANTHROPIC_API_KEY"):
-            die("Clé Claude absente : la variable ANTHROPIC_API_KEY (Claude Console) n'est pas définie.", 3)
+        self.key_var = next((v for v in CLAUDE_KEY_VARS if os.environ.get(v)), None)
+        if not self.key_var:
+            die("Clé Claude absente : ni COSMIC_CLAUDE_KEY ni ANTHROPIC_API_KEY (Claude Console) n'est définie. Dans une "
+                "session Claude Code dans le cloud, range-la sous COSMIC_CLAUDE_KEY (ANTHROPIC_API_KEY n'y arrive pas "
+                "aux commandes), puis ouvre une nouvelle session.", 3)
         self.anthropic = anthropic
-        self.client = anthropic.Anthropic()
+        self.client = anthropic.Anthropic(api_key=os.environ[self.key_var])
         self.model, self.effort, self.budget = model, effort, budget
         self.spent = 0.0
         self.calls = 0
@@ -208,7 +214,7 @@ class Claude:
             with self.client.beta.messages.stream(**kwargs) as stream:
                 msg = stream.get_final_message()
         except self.anthropic.AuthenticationError:
-            die("Clé Claude refusée (ANTHROPIC_API_KEY) : vérifie-la dans la Claude Console.", 3)
+            die(f"Clé Claude refusée ({self.key_var}) : vérifie-la dans la Claude Console.", 3)
         except self.anthropic.APIStatusError as e:
             die(f"Erreur de l'API Claude : {e.status_code} {e.message}", 4)
         except self.anthropic.APIConnectionError:

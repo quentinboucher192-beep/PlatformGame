@@ -276,7 +276,11 @@ Claude ne produit pas d'images en pixels, mais il écrit des dessins **SVG** (ve
 | Clé | Où la créer | Ce qu'elle fait dans l'outil | Où la ranger |
 |---|---|---|---|
 | Clé Cosmic | Site de gestion › Clés API et outil, droits « Lire et télécharger » et « Proposer une nouvelle version » ([online/API_KEYS.md](online/API_KEYS.md)) | télécharge la fiche de la texture, envoie la proposition | variable `COSMIC_ASSETS_KEY`, ou secret réseau de l'environnement pour l'hôte du serveur |
-| Clé Claude | Claude Console › Clés API | les dessins (c'est elle qui dépense les crédits) | variable `ANTHROPIC_API_KEY` |
+| Clé Claude | Claude Console › Clés API | les dessins (c'est elle qui dépense les crédits) | variable `COSMIC_CLAUDE_KEY` (ou `ANTHROPIC_API_KEY` sur un PC) |
+
+Dans une session Claude Code dans le cloud, la variable `ANTHROPIC_API_KEY` de l'environnement n'arrive pas aux
+commandes (Claude Code la garde pour lui) : range la clé Claude sous **`COSMIC_CLAUDE_KEY`** (environnement ›
+Modifier › Variables d'environnement), puis ouvre une **nouvelle** session (les variables sont lues au démarrage).
 
 Pour chaque case de la planche (une icône, une image d'animation), l'outil :
 
