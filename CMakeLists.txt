@@ -142,6 +142,54 @@ if(COSMIC_BUILD_TAS)
     set_target_properties(cosmic_tas PROPERTIES INSTALL_RPATH "$ORIGIN" BUILD_WITH_INSTALL_RPATH OFF)
 endif()
 
+# ------------------------------------------------------- cosmic-assets (the site's assets)
+# 2.151 (docs/online/API_KEYS.md): the command-line tool of the management site's assets, with an API key
+# (login, list, get, template, propose, comment). Installed next to the game (cmake/Install.cmake) and copied on its
+# own by the CI next to the installer, for the site's download (R2 tools/cosmic-assets/<version>/cosmic-assets.exe,
+# docs/online/SITE.md). Only the game's HTTP client and nlohmann/json: no SDL, no other dependency.
+option(COSMIC_BUILD_ASSETS_TOOL "Build cosmic-assets, the command-line tool of the site's assets" ON)
+if(COSMIC_BUILD_ASSETS_TOOL)
+    # Its default server: the game's (data/online/config.json, its "environment"); installed with the game, the tool
+    # reads that file itself.
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/data/online/config.json)
+    file(READ ${CMAKE_SOURCE_DIR}/data/online/config.json _cosmic_online_config)
+    set(_cosmic_assets_server "")
+    string(JSON _cosmic_online_env ERROR_VARIABLE _cosmic_json_error GET "${_cosmic_online_config}" environment)
+    if(NOT _cosmic_json_error)
+        string(JSON _cosmic_assets_server ERROR_VARIABLE _cosmic_json_error GET "${_cosmic_online_config}" servers ${_cosmic_online_env})
+        if(_cosmic_json_error)
+            set(_cosmic_assets_server "")
+        endif()
+    endif()
+    add_executable(cosmic-assets
+        ${CMAKE_SOURCE_DIR}/tools/cosmic_assets/main.cpp
+        ${CMAKE_SOURCE_DIR}/tools/cosmic_assets/CosmicAssets.cpp
+        ${CMAKE_SOURCE_DIR}/tools/cosmic_assets/System.cpp
+        ${CMAKE_SOURCE_DIR}/game/online/HttpTransport.cpp
+        ${CMAKE_SOURCE_DIR}/game/online/HttpTransportCurl.cpp
+        ${CMAKE_SOURCE_DIR}/game/online/HttpTransportWinHttp.cpp
+        ${CMAKE_SOURCE_DIR}/game/online/HttpTransportNone.cpp)
+    target_include_directories(cosmic-assets PRIVATE ${CMAKE_SOURCE_DIR})
+    target_link_libraries(cosmic-assets PRIVATE nlohmann_json::nlohmann_json)
+    target_compile_definitions(cosmic-assets PRIVATE
+        COSMIC_VERSION_STRING="${PROJECT_VERSION}"
+        COSMIC_ASSETS_DEFAULT_SERVER="${_cosmic_assets_server}"
+        COSMIC_ASSETS_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+    cosmic_set_warnings(cosmic-assets)
+    if(WIN32)
+        target_link_libraries(cosmic-assets PRIVATE crypt32 shell32)  # DPAPI (the kept key), CommandLineToArgvW
+    endif()
+    if(COSMIC_ONLINE_HTTP)
+        if(WIN32)
+            target_compile_definitions(cosmic-assets PRIVATE COSMIC_HTTP_WINHTTP)
+            target_link_libraries(cosmic-assets PRIVATE winhttp)
+        elseif(CURL_FOUND)
+            target_compile_definitions(cosmic-assets PRIVATE COSMIC_HTTP_CURL)
+            target_link_libraries(cosmic-assets PRIVATE CURL::libcurl)
+        endif()
+    endif()
+endif()
+
 # ------------------------------------------------------------------------- executable
 set(COSMIC_EXE_SOURCES main.cpp)
 if(WIN32)

@@ -31,6 +31,8 @@ target_sources(cosmic_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/tas/Route.cpp)
 # The TAS's network (test_tas_value*.cpp: the perceptron, the features, the data, the training, the guide of the search).
 target_sources(cosmic_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/tas/Value.cpp ${CMAKE_SOURCE_DIR}/tools/tas/Features.cpp ${CMAKE_SOURCE_DIR}/tools/tas/ValueData.cpp
                                     ${CMAKE_SOURCE_DIR}/tools/tas/ValueGuide.cpp ${CMAKE_SOURCE_DIR}/tools/tas/ValueTrain.cpp)
+# 2.151 (test_cosmic_assets.cpp: the command-line tool of the site's assets without its HTTP calls).
+target_sources(cosmic_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/cosmic_assets/CosmicAssets.cpp ${CMAKE_SOURCE_DIR}/tools/cosmic_assets/System.cpp)
 # Arena heaps (savestates of the machine's search, docs/TAS.md): the tests redirect operator new too.
 target_link_libraries(cosmic_tests PRIVATE cosmic_game cosmic_heap_hooks)
 if(WIN32)
