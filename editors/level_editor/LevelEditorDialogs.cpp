@@ -1,4 +1,4 @@
-// Level editor dialogs: open / new, level settings, events, cinematics, help.
+// Level editor dialogs: new level, leaving with unsaved levels, level settings, events, cinematics, help.
 
 #include <algorithm>
 #include <format>
@@ -72,8 +72,14 @@ void LevelEditorScene::drawModal() {
         y = (ui.screenH() - h) * 0.5f;
     }
     if (modal_ == Modal::New || modal_ == Modal::ConfirmQuit) {
-        w = ui.s(760);
+        w = std::min(ui.screenW() - ui.s(60), ui.s(760));
         h = ui.s(400);
+        if (modal_ == Modal::ConfirmQuit && !campaignMode_) {
+            // One line per level holding changes (the tabs: 8 at most).
+            int n = 0;
+            for (int k = 0; k < static_cast<int>(docs_.size()); ++k) n += docDirty(k) ? 1 : 0;
+            h = std::min(ui.screenH() - ui.s(40), ui.s(300) + ui.s(30) * static_cast<float>(std::max(1, n)));
+        }
         y = (ui.screenH() - h) * 0.5f;
     }
     Rect m{(ui.screenW() - w) * 0.5f, y, w, h};
@@ -82,7 +88,6 @@ void LevelEditorScene::drawModal() {
     ui.pushId("modal");
     Rect c{m.x + ui.s(30), m.y + ui.s(24), m.w - ui.s(60), m.h - ui.s(48)};
     switch (modal_) {
-        case Modal::Open: modalOpen(c); break;
         case Modal::New: modalNew(c); break;
         case Modal::Settings: modalSettings(c); break;
         case Modal::Events: modalEvents(c); break;
@@ -108,20 +113,43 @@ void LevelEditorScene::drawModal() {
                 } else if (ui.button("cancelq", {c.right() - ui.s(170), by, ui.s(170), ui.s(56)}, "Annuler")) modal_ = Modal::None;
                 break;
             }
+            // The levels holding changes (every tab), then « Tout enregistrer et quitter », « Quitter sans enregistrer »
+            // (their changes stay in the autosaves) and « Annuler », measured to share the row.
             ui.label("Quitter l'éditeur ?", {c.x, c.y}, 30, ui.theme().text, Align::Left, FontFace::Bold);
-            ui.labelWrapped("Des modifications ne sont pas enregistrées.", {c.x, c.y + ui.s(60)}, c.w, 22, ui.theme().textDim);
-            float by = c.bottom() - ui.s(60);
+            float ty = c.y + ui.s(54);
+            ty += ui.labelWrapped("Ces niveaux ont des modifications non enregistrées :", {c.x, ty}, c.w, 20, ui.theme().textDim).y + ui.s(8);
+            const float by = c.bottom() - ui.s(56);
+            for (int k = 0; k < static_cast<int>(docs_.size()); ++k) {
+                if (!docDirty(k) || ty + ui.s(30) > by - ui.s(8)) continue;
+                const LevelData& l = docLevel(k);
+                i18n::Verbatim words(true);  // the levels' names, as written
+                const std::string line = "•  " + ui.elide(l.name.empty() ? l.id : l.name, FontFace::Body, 19, c.w - ui.s(30));
+                ui.label(line, {c.x + ui.s(6), ty + ui.s(14)}, 19, ui.theme().text, Align::Left, FontFace::Body, VAlign::Middle);
+                ty += ui.s(30);
+            }
+            const std::string labels[3] = {"Tout enregistrer et quitter", "Quitter sans enregistrer", "Annuler"};
+            float bw[3], total = ui.s(32);
+            float size = 20;
+            for (int i = 0; i < 3; ++i) total += ui.text().measure(labels[i], FontFace::Bold, ui.s(size)).x + ui.s(36);
+            if (total > c.w) size = std::max(13.0f, size * c.w / total);
+            for (int i = 0; i < 3; ++i) bw[i] = ui.text().measure(labels[i], FontFace::Bold, ui.s(size)).x + ui.s(36);
             UIContext::ButtonStyle p;
             p.primary = true;
-            if (ui.button("saveq", {c.x, by, ui.s(300), ui.s(56)}, "Enregistrer et quitter", p) && save())
-                g_.app.switchScene(makeEditorExit(g_, level_.id));
+            p.fontSize = size;
+            if (ui.button("saveq", {c.x, by, bw[0], ui.s(56)}, labels[0], p) && saveAll()) leaveEditor();
             UIContext::ButtonStyle d;
             d.danger = true;
-            if (ui.button("discard", {c.x + ui.s(316), by, ui.s(190), ui.s(56)}, "Abandonner", d)) {
-                autosave();
-                g_.app.switchScene(makeEditorExit(g_, level_.id));
+            d.fontSize = size;
+            if (ui.button("discard", {c.x + bw[0] + ui.s(16), by, bw[1], ui.s(56)}, labels[1], d)) {
+                for (int k = 0; k < static_cast<int>(docs_.size()); ++k)
+                    if (docDirty(k)) autosaveLevel(docLevel(k));
+                dirty_ = false;
+                for (Doc& doc : docs_) doc.dirty = false;
+                leaveEditor();
             }
-            if (ui.button("cancelq", {c.right() - ui.s(170), by, ui.s(170), ui.s(56)}, "Annuler")) modal_ = Modal::None;
+            UIContext::ButtonStyle q;
+            q.fontSize = size;
+            if (ui.button("cancelq", {c.right() - bw[2], by, bw[2], ui.s(56)}, labels[2], q)) modal_ = Modal::None;
             break;
         }
         case Modal::None: break;
@@ -130,42 +158,7 @@ void LevelEditorScene::drawModal() {
     if (ui.backPressed() && modal_ != Modal::None && !ui.editingText() && !ui.input().capturing()) modal_ = Modal::None;
 }
 
-// ====================================================================== open
-
-void LevelEditorScene::modalOpen(const Rect& c) {
-    UIContext& ui = g_.ui;
-    ui.label("Ouvrir un niveau", {c.x, c.y}, 30, ui.theme().text, Align::Left, FontFace::Bold);
-    ui.labelWrapped("Les niveaux officiels et importés sont protégés : l'éditeur en crée une copie modifiable.",
-                    {c.x, c.y + ui.s(44)}, c.w, 19, ui.theme().textDim);
-    Rect list{c.x, c.y + ui.s(90), c.w, c.h - ui.s(170)};
-    auto levels = g_.content.levels();
-    float rh = ui.s(64);
-    ui.beginScroll("openlist", list, levels.size() * (rh + ui.s(8)));
-    float y = list.y - ui.scrollOffset();
-    for (size_t i = 0; i < levels.size(); ++i) {
-        const LevelEntry* l = levels[i];
-        std::string sub = std::string(contentSourceLabel(l->source)) + " · " + l->id + " · planète " + l->planet;
-        if (ui.listItem("o" + std::to_string(i), {list.x, y, list.w - ui.s(14), rh}, l->name, false, sub)) {
-            openLevel(l->id);
-            modal_ = Modal::None;
-        }
-        y += rh + ui.s(8);
-    }
-    ui.endScroll();
-    float by = c.bottom() - ui.s(58);
-    UIContext::ButtonStyle p;
-    p.primary = true;
-    if (ui.button("tonew", {c.x, by, ui.s(280), ui.s(56)}, "Nouveau niveau", p)) modal_ = Modal::New;
-    if (autosaveAvailable_ &&
-        ui.button("restore", {c.x + ui.s(296), by, ui.s(380), ui.s(56)}, "Restaurer la sauvegarde auto.")) {
-        if (auto j = FileUtil::loadJson(Paths::autosaveDir() / (FileUtil::slugify(level_.id) + ".json"))) {
-            applyJson(*j);
-            markChanged("Restauration");
-        }
-        modal_ = Modal::None;
-    }
-    if (ui.button("close", {c.right() - ui.s(170), by, ui.s(170), ui.s(56)}, "Fermer")) modal_ = Modal::None;
-}
+// ======================================================================= new
 
 void LevelEditorScene::modalNew(const Rect& c) {
     UIContext& ui = g_.ui;
@@ -712,7 +705,7 @@ void LevelEditorScene::modalHelp(const Rect& c) {
         {"Terrain, liquides, zones : tracez un rectangle pour les créer", {}},
         {"Clic droit / molette enfoncée / Espace+glisser : déplacer la vue · molette : zoom · {0} : zoom 100 %", {k(Action::EditorZoomReset)}},
         {"{0} / flèches : déplacer la vue (Maj : plus vite) · Alt+flèches : décaler la sélection", {viewKeys}},
-        {"Ctrl+Z / Ctrl+Y : annuler / rétablir · Ctrl+C / Ctrl+V / Ctrl+D : copier, coller, dupliquer · Ctrl+A : tout", {}},
+        {"Ctrl+Z / Ctrl+Y : annuler / rétablir · Ctrl+X / Ctrl+C / Ctrl+V / Ctrl+D : couper, copier, coller, dupliquer · Ctrl+A : tout", {}},
         {"Suppr : supprimer · {0} (Maj : sens inverse) : rotation · {1} : miroir · {2} : aimanter à la grille · {3} : sélection · {4} : main",
          {k(Action::EditorRotate), k(Action::EditorFlip), k(Action::EditorSnap), k(Action::EditorSelect), k(Action::EditorPan)}},
         {"Ctrl+S : enregistrer · {0} : tester depuis le départ (Maj : depuis la vue) · menu de Tester : depuis la sélection", {k(Action::EditorTest)}},
@@ -720,22 +713,38 @@ void LevelEditorScene::modalHelp(const Rect& c) {
         {"Plusieurs objets sélectionnés : tableau sous la vue (calque, groupe, liens) ; aligner et répartir dans ENTITÉ", {}},
         {"Horlogerie : {0} aperçu du cycle · {1} lecture / pause · {2} / {3} : reculer / avancer (Maj : 1 s)",
          {k(Action::EditorCycle), k(Action::EditorCyclePlay), k(Action::EditorCycleBack), k(Action::EditorCycleForward)}},
-        {"À gauche : explorateur (par calque ou par type, filtre), historique (cliquez pour revenir à une étape), vérifier", {}},
+        {"Barre de menus : F10 ou Alt (flèches, Entrée, Échap) · Ctrl+Maj+P : palette de commandes · Ctrl+N : nouveau niveau · Ctrl+Maj+S : tout enregistrer", {}},
+        {"Onglets : un niveau chacun (8 au plus) · Ctrl+Tab / Ctrl+Maj+Tab : suivant / précédent · Ctrl+W ou clic molette : fermer", {}},
+        {"Explorateur des fichiers (Ctrl+O : filtrer) : double-clic ou Entrée pour ouvrir, clic droit, touche Menu ou Maj+F10 : menu, F2 : renommer, glisser un niveau sur un dossier pour l'y ranger", {}},
+        {"Dessous : structure (par calque ou par type, filtre), historique (cliquez pour revenir à une étape), vérifier", {}},
         {"À droite : bibliothèque (catégories, recherche, étoile = favori) et entité (propriétés, relations avec les autres objets)", {}},
         {"Au-dessus de la vue : taille de la grille, aimanter, zoom, « Tout le niveau », surcouches grille, liens, zones, collisions", {}},
         {"Niveaux de la campagne et importés : lecture seule, « Dupliquer » crée votre copie modifiable", {}},
+        {"Supprimer un niveau le met dans la corbeille de l'explorateur : Restaurer ou Supprimer définitivement", {}},
         {"Sauvegarde automatique régulière dans le dossier utilisateur (levels/autosave).", {}},
     };
-    float y = c.y + ui.s(60);
+    // The lines, measured first: scrolled when the screen is too short for them (above the buttons).
+    std::vector<std::string> shown;
+    float contentH = 0.0f;
+    const float textW = c.w - ui.s(16);
     for (const auto& [raw, keys] : lines) {
         std::string l = raw;
         for (size_t n = 0; n < keys.size(); ++n) {
             const std::string slot = "{" + std::to_string(n) + "}";
             if (size_t at = l.find(slot); at != std::string::npos) l.replace(at, slot.size(), keys[n]);
         }
-        Vec2 s = ui.labelWrapped(l, {c.x, y}, c.w, 19, ui.theme().text);
-        y += s.y + ui.s(10);
+        contentH += ui.text().measureWrapped(l, FontFace::Body, ui.s(19), textW).y + ui.s(10);
+        shown.push_back(std::move(l));
     }
+    const Rect area{c.x, c.y + ui.s(56), c.w, c.h - ui.s(56) - ui.s(70)};
+    ui.beginScroll("helplines", area, contentH);
+    float y = area.y - ui.scrollOffset();
+    for (const std::string& l : shown) {
+        const float lh = ui.text().measureWrapped(l, FontFace::Body, ui.s(19), textW).y;
+        if (y + lh >= area.y && y <= area.bottom()) ui.labelWrapped(l, {c.x, y}, textW, 19, ui.theme().text);
+        y += lh + ui.s(10);
+    }
+    ui.endScroll();
     const Rect guide{c.right() - ui.s(180) - ui.s(16) - ui.s(300), c.bottom() - ui.s(58), ui.s(300), ui.s(56)};
     bool openGuide = ui.button("guide", guide, "Guide des pouvoirs");
     ui.newBadge("guide", guide, "powers.guide");  // « NOUVEAU »: cards of the guide changed (2.25)

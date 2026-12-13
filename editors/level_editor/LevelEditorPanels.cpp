@@ -1,4 +1,4 @@
-// Level editor panels: toolbar, asset library, layers, object list, properties, status.
+// Level editor panels: the selected object's properties (ENTITÉ). The status bar is in LevelEditorMenus.cpp.
 
 #include <algorithm>
 #include <cmath>
@@ -228,38 +228,6 @@ void LevelEditorScene::drawProperties(const Rect& r) {
         if (po) testFrom(po->type == "solid" || po->type == "oneway" ? Vec2{po->rect.center().x, po->rect.y} : po->rect.bottomCenter());
     }
     ui.popId();
-}
-
-void LevelEditorScene::drawStatus(const Rect& r) {
-    UIContext& ui = g_.ui;
-    ui.r().fillRect(r, {6, 9, 20, 255});
-    Vec2 world = cam_.view(viewport_).toWorld(g_.app.input().mousePos());
-    std::string s = std::format("{}  ·  {} objets  ·  {} événements  ·  x {:.0f}  y {:.0f}  (tuile {}, {})  ·  zoom {:.0f}%  ·  calque : {}",
-                                level_.name + " [" + level_.id + "]", level_.objects.size(), level_.events.size(), world.x,
-                                world.y, static_cast<int>(std::floor(world.x / 16)), static_cast<int>(std::floor(world.y / 16)),
-                                cam_.zoom * 100, level_.findLayer(activeLayer_) ? level_.findLayer(activeLayer_)->name : "?");
-    std::string right = dirty_ ? "Modifications non enregistrées" : (lastSaved_.empty() ? "" : "Enregistré à " + lastSaved_);
-    if (live_) right = "En direct · révision " + std::to_string(live_->revision()) + " · opération " + std::to_string(live_->seq()) +
-                       (readOnly_ ? " · lecture seule (" + std::string(liveRole_ == "tester" ? "testeur" : "lecteur") + ")" : "");
-    if (!pickTarget_.empty()) right = "Choisissez un objet cible…";
-    Vec2 rs = ui.label(right, {r.right() - ui.s(14), r.center().y}, 17, dirty_ ? ui.theme().warm : ui.theme().textDim, Align::Right,
-                       FontFace::Body, VAlign::Middle);
-    float leftRoom = r.w - rs.x - ui.s(48);
-    // Problems found by the checks: a click opens them.
-    if (!issues_.empty()) {
-        int errors = 0;
-        for (const auto& is : issues_) errors += is.error ? 1 : 0;
-        std::string w = std::to_string(issues_.size()) + (issues_.size() > 1 ? " avertissements" : " avertissement");
-        float ww = ui.text().measure(w, FontFace::Bold, ui.s(15)).x + ui.s(24);
-        leftRoom -= ww + ui.s(14);
-        UIContext::ButtonStyle st;
-        st.small = true;
-        st.fontSize = 15;
-        st.danger = errors > 0;
-        if (ui.button("warnings", {r.right() - ui.s(28) - rs.x - ww, r.y + ui.s(4), ww, r.h - ui.s(8)}, w, st)) leftTab_ = LeftTab::Check;
-    }
-    ui.label(s, {r.x + ui.s(14), r.center().y}, ui.fitFont(s, FontFace::Body, 17, leftRoom), ui.theme().textDim, Align::Left, FontFace::Body,
-             VAlign::Middle);
 }
 
 }  // namespace cosmic

@@ -54,11 +54,13 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
     }
     if (!ui.editingText() && !in.ctrl()) {
         float speed = 600.0f / cam_.zoom * (g_.app.frameTime() / 1000.0f) * (in.shift() ? 2.5f : 1.0f);
-        if (in.keyDown(SDL_SCANCODE_LEFT) || in.keyDown(SDL_SCANCODE_A)) cam_.center.x -= speed;
-        if (in.keyDown(SDL_SCANCODE_RIGHT) || in.keyDown(SDL_SCANCODE_D)) cam_.center.x += speed;
-        if (in.keyDown(SDL_SCANCODE_UP) || in.keyDown(SDL_SCANCODE_W)) cam_.center.y -= speed;
-        if (in.keyDown(SDL_SCANCODE_DOWN) || in.keyDown(SDL_SCANCODE_S)) cam_.center.y += speed;
-        cam_.center += in.leftStick() * speed;
+        // The arrows (and the stick) are the file explorer's while it is focused: they move in its tree.
+        const bool arrows = !explorer_.ownsKeys();
+        if ((arrows && in.keyDown(SDL_SCANCODE_LEFT)) || in.keyDown(SDL_SCANCODE_A)) cam_.center.x -= speed;
+        if ((arrows && in.keyDown(SDL_SCANCODE_RIGHT)) || in.keyDown(SDL_SCANCODE_D)) cam_.center.x += speed;
+        if ((arrows && in.keyDown(SDL_SCANCODE_UP)) || in.keyDown(SDL_SCANCODE_W)) cam_.center.y -= speed;
+        if ((arrows && in.keyDown(SDL_SCANCODE_DOWN)) || in.keyDown(SDL_SCANCODE_S)) cam_.center.y += speed;
+        if (arrows) cam_.center += in.leftStick() * speed;
     }
 
     hovered_ = inside && drag_ == Drag::None ? objectAt(world) : hovered_;
@@ -226,7 +228,19 @@ void LevelEditorScene::handleShortcuts() {
             else applyJson(history_.undo());
         }
         if (in.shortcutPressed(SDLK_Y)) applyJson(history_.redo());
-        if (in.shortcutPressed(SDLK_S)) save();
+        if (in.shortcutPressed(SDLK_S)) {
+            if (in.shift() && multiDoc()) saveAll();  // « Tout enregistrer »
+            else save();
+        }
+        // The files (Fichier): a new level, the explorer's filter to open one; the tabs (Ctrl+Tab, Ctrl+Maj+Tab, Ctrl+W).
+        if (in.shortcutPressed(SDLK_N)) openNewDialog();
+        if (in.shortcutPressed(SDLK_O)) focusExplorer();
+        if (multiDoc()) {
+            const shell::DocTabs::Result tabs = shell::DocTabs::keys(ui, static_cast<int>(docs_.size()), activeDoc_);
+            if (tabs.close >= 0) closeDoc(tabs.close);
+            else if (tabs.activate >= 0) switchDoc(tabs.activate);
+        }
+        if (in.shortcutPressed(SDLK_X)) cutSelection();
         if (in.shortcutPressed(SDLK_C)) copySelection();
         if (in.shortcutPressed(SDLK_V)) paste(cam_.view(viewport_).toWorld(in.mousePos()));
         if (in.shortcutPressed(SDLK_D)) duplicateSelection();
@@ -238,7 +252,8 @@ void LevelEditorScene::handleShortcuts() {
         }
         return;
     }
-    if (in.keyPressed(SDL_SCANCODE_DELETE) || in.keyPressed(SDL_SCANCODE_BACKSPACE)) deleteSelection();
+    // The file explorer, focused, takes Suppr (its folders and levels) and the arrows.
+    if ((in.keyPressed(SDL_SCANCODE_DELETE) || in.keyPressed(SDL_SCANCODE_BACKSPACE)) && !explorer_.ownsKeys()) deleteSelection();
     if (in.keyPressed(SDL_SCANCODE_ESCAPE)) {
         if (tool_ == Tool::Place) tool_ = Tool::Select;
         else selection_.clear();

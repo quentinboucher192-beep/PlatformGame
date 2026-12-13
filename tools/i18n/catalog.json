@@ -35,6 +35,7 @@
   {
    "fr": "%Y-%m-%d %H:%M",
    "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
     "engine/core/FileUtil.cpp"
    ]
   },
@@ -75,6 +76,7 @@
   {
    "fr": "(copie)",
    "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
@@ -1918,7 +1920,6 @@
   {
    "fr": "Abandonner",
    "where": [
-    "editors/level_editor/LevelEditorDialogs.cpp",
     "ui/screens/AdminBackups.cpp"
    ]
   },
@@ -3152,6 +3153,7 @@
   {
    "fr": "Affichage",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/GhostSetupScene.cpp"
    ]
@@ -3192,6 +3194,13 @@
    "fr": "Afficher / masquer les infos",
    "where": [
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Afficher dans le dossier",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -3307,6 +3316,12 @@
    ]
   },
   {
+   "fr": "Aide",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "aide : {0}",
    "where": [
     "game/raid/RaidBots.cpp"
@@ -3385,7 +3400,8 @@
   {
    "fr": "Aimanter",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -3599,24 +3615,34 @@
   {
    "fr": "Aligner en bas",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
   {
    "fr": "Aligner en haut",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aligner et répartir…",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
    "fr": "Aligner à droite",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
   {
    "fr": "Aligner à gauche",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
@@ -4291,6 +4317,7 @@
     "editors/level_editor/LevelEditorCampaign.cpp",
     "editors/level_editor/LevelEditorChat.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp",
     "editors/shared/EditorExplorer.cpp",
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp",
@@ -4639,7 +4666,8 @@
   {
    "fr": "Aperçu du cycle",
    "where": [
-    "editors/level_editor/LevelEditorCycle.cpp"
+    "editors/level_editor/LevelEditorCycle.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -8046,6 +8074,12 @@
    ]
   },
   {
+   "fr": "Aucun niveau : Fichier › Nouveau niveau",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Aucun niveau classé pour cette planète.",
    "where": [
     "server/src/leaderboards.ts"
@@ -8113,6 +8147,12 @@
    ]
   },
   {
+   "fr": "Aucun niveau importé",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Aucun niveau joué connu du serveur.",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -8135,6 +8175,12 @@
    "fr": "Aucun niveau ne l'utilise.",
    "where": [
     "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun niveau ouvert récemment",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -10621,6 +10667,12 @@
    ]
   },
   {
+   "fr": "Barre de menus : F10 ou Alt (flèches, Entrée, Échap) · Ctrl+Maj+P : palette de commandes · Ctrl+N : nouveau niveau · Ctrl+Maj+S : tout enregistrer",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
    "fr": "Barre de progression",
    "where": [
     "saves/HudLayout.cpp"
@@ -11053,6 +11105,7 @@
   {
    "fr": "Bibliothèque",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/AdminCreations.cpp",
     "ui/studio/Studio.cpp"
    ]
@@ -13391,6 +13444,12 @@
    ]
   },
   {
+   "fr": "Calque : {0}",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Calque actif",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp"
@@ -13443,6 +13502,8 @@
   {
    "fr": "Campagne",
    "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "game/coop/CoopLevels.cpp",
     "game/coop/CoopLevels.h",
     "ui/screens/AdminCalendar.cpp",
@@ -13729,6 +13790,12 @@
    ]
   },
   {
+   "fr": "Capturer la vignette",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Capturer la vignette (vue actuelle de l'éditeur)",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
@@ -13825,6 +13892,7 @@
   {
    "fr": "Carte",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/AdminTasMap.cpp",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/PauseScene.cpp",
@@ -14316,6 +14384,12 @@
    ]
   },
   {
+   "fr": "Ce fichier de la corbeille n'est pas un niveau lisible.",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "ce fichier n'est pas une sauvegarde Cosmic Online (.cpbk)",
    "where": [
     "server/src/backupFormat.ts"
@@ -14598,6 +14672,12 @@
    ]
   },
   {
+   "fr": "Ce niveau a des modifications non enregistrées. Sans enregistrement, elles ne restent que dans la sauvegarde automatique.",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Ce niveau de la campagne n'est pas dans la même version sur ce PC : mettez le jeu à jour pour jouer ensemble.",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -14721,6 +14801,12 @@
    ]
   },
   {
+   "fr": "Ce niveau ne pourra plus être restauré.",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Ce niveau ne vous appartient pas.",
    "where": [
     "server/src/community.ts"
@@ -14742,6 +14828,12 @@
    "fr": "Ce nom de dossier n'est pas valable.",
    "where": [
     "editors/shared/EditorExplorer.cpp"
+   ]
+  },
+  {
+   "fr": "Ce nom est trop long (80 caractères au plus).",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -15460,12 +15552,14 @@
   {
    "fr": "Centrer horizontalement",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
   {
    "fr": "Centrer verticalement",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
@@ -15521,6 +15615,12 @@
   },
   {
    "fr": "Ces modifications ne sont pas publiées. Le brouillon reste sur cet ordinateur : rouvrez le niveau depuis Administration › Campagne pour le reprendre.",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Ces niveaux ont des modifications non enregistrées :",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
    ]
@@ -17677,7 +17777,7 @@
   {
    "fr": "Choisissez un objet cible…",
    "where": [
-    "editors/level_editor/LevelEditorPanels.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -18116,8 +18216,13 @@
   {
    "fr": "Cinématiques",
    "where": [
-    "editors/level_editor/LevelEditorDialogs.cpp",
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Cinématiques…",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -18900,6 +19005,7 @@
   {
    "fr": "close",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "game/enemies/BossHazards.cpp",
     "game/gameplay/entities/ClockworkMachines.cpp",
     "game/gameplay/entities/InteractiveEntities.cpp",
@@ -19177,6 +19283,7 @@
   {
    "fr": "Coller",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
@@ -19200,7 +19307,8 @@
   {
    "fr": "Collisions",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -21751,6 +21859,12 @@
    ]
   },
   {
+   "fr": "Copie créée : {0}",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Copie créée : {0} — elle est à vous, modifiez-la librement.",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
@@ -21874,6 +21988,7 @@
   {
    "fr": "Copier",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/AdminEnemies.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp"
    ]
@@ -21913,6 +22028,12 @@
    "fr": "coquille",
    "where": [
     "data/enemies/singularis.json"
+   ]
+  },
+  {
+   "fr": "Corbeille",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -22318,6 +22439,7 @@
    "fr": "Cosmic Platformer {0}",
    "where": [
     "editors/level_editor/LevelEditorCampaign.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp",
     "editors/level_editor/LevelEditorScene.cpp",
     "packaging/PackageExporter.cpp"
    ]
@@ -22326,7 +22448,7 @@
    "fr": "COSMIC STUDIO",
    "where": [
     "data/levels/glacior_03.json",
-    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/MainMenuScene.cpp"
    ]
   },
@@ -22709,6 +22831,12 @@
    "fr": "Coupe caméra",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Couper",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -24129,9 +24257,69 @@
    ]
   },
   {
+   "fr": "Ctrl+A",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+C",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+D",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+G",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Ctrl+G : grouper · Ctrl+Maj+G : dégrouper · Alt+clic : un seul objet d'un groupe · {0} : carte (clic pour s'y rendre)",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+Maj+G",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+Maj+P",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+Maj+S",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+N",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+O",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+S",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -24141,7 +24329,37 @@
    ]
   },
   {
-   "fr": "Ctrl+Z / Ctrl+Y : annuler / rétablir · Ctrl+C / Ctrl+V / Ctrl+D : copier, coller, dupliquer · Ctrl+A : tout",
+   "fr": "Ctrl+V",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+W",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+X",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+Y",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+Z",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+Z / Ctrl+Y : annuler / rétablir · Ctrl+X / Ctrl+C / Ctrl+V / Ctrl+D : couper, copier, coller, dupliquer · Ctrl+A : tout",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
    ]
@@ -25000,6 +25218,12 @@
    ]
   },
   {
+   "fr": "Dans la corbeille",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Dans la Forge en Boucle, chaque coup de marteau revient.",
    "where": [
     "data/raids/entree_forgeron_fourneau.json"
@@ -25711,19 +25935,19 @@
   {
    "fr": "Depuis la sélection",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
    "fr": "Depuis la vue",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
    "fr": "Depuis le début",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/BossStoryScene.cpp"
    ]
   },
@@ -26429,12 +26653,6 @@
    ]
   },
   {
-   "fr": "Des modifications ne sont pas enregistrées.",
-   "where": [
-    "editors/level_editor/LevelEditorDialogs.cpp"
-   ]
-  },
-  {
    "fr": "Des modifications ont été faites en direct depuis la dernière révision : rejoignez l'édition en direct pour les voir.",
    "where": [
     "server/src/projects.ts"
@@ -26725,6 +26943,12 @@
    "fr": "Dessinées par tous les jeux, sans mise à jour. À donner en récompense : Calendrier des défis › Récompenses.",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "Dessous : structure (par calque ou par type, filtre), historique (cliquez pour revenir à une étape), vérifier",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
    ]
   },
   {
@@ -27291,6 +27515,12 @@
    "fr": "Disponibles",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Disposition d'origine rétablie.",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -28062,7 +28292,9 @@
    "fr": "Dupliquer",
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp",
     "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorPanels.cpp",
     "ui/screens/AdminEnemies.cpp",
     "ui/studio/Studio.cpp",
@@ -28091,7 +28323,8 @@
    "fr": "Dupliquer pour modifier",
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp",
-    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorTools.cpp"
    ]
   },
@@ -29791,6 +30024,7 @@
    "fr": "Dégrouper",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorPanels.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
@@ -30490,6 +30724,7 @@
    "fr": "Déplacer",
    "where": [
     "editors/level_editor/LevelEditorLive.cpp",
+    "editors/level_editor/LevelEditorScene.h",
     "editors/level_editor/LevelEditorViewport.cpp",
     "engine/input/InputTypes.cpp",
     "ui/studio/StudioCanvas.cpp"
@@ -30595,6 +30830,12 @@
    "fr": "Désynchronisé à {0} : ce replay vient d'une autre version du moteur",
    "where": [
     "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
+   "fr": "Désélectionner",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -31784,6 +32025,7 @@
   {
    "fr": "en direct",
    "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
     "ui/screens/AdminTasBest.cpp"
    ]
   },
@@ -31796,19 +32038,19 @@
   {
    "fr": "En direct · révision {0} · opération {1}",
    "where": [
-    "editors/level_editor/LevelEditorPanels.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
    "fr": "En direct · révision {0} · opération {1} · lecture seule (lecteur)",
    "where": [
-    "editors/level_editor/LevelEditorPanels.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
    "fr": "En direct · révision {0} · opération {1} · lecture seule (testeur)",
    "where": [
-    "editors/level_editor/LevelEditorPanels.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -33074,6 +33316,8 @@
    "fr": "Enregistrer",
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp",
     "ui/screens/AdminCalendar.cpp",
@@ -33082,12 +33326,6 @@
     "ui/screens/HudEditorScene.cpp",
     "ui/screens/OnlineSettingsScene.cpp",
     "ui/screens/RaidEventScene.cpp"
-   ]
-  },
-  {
-   "fr": "Enregistrer (Ctrl+S)",
-   "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
    ]
   },
   {
@@ -33100,12 +33338,6 @@
    "fr": "Enregistrer et fermer",
    "where": [
     "ui/studio/StudioImport.cpp"
-   ]
-  },
-  {
-   "fr": "Enregistrer et quitter",
-   "where": [
-    "editors/level_editor/LevelEditorDialogs.cpp"
    ]
   },
   {
@@ -33133,6 +33365,12 @@
    ]
   },
   {
+   "fr": "Enregistrer les modifications ?",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Enregistrer les parties",
    "where": [
     "editors/enemy_editor/EnemyEditorParts.cpp"
@@ -33149,6 +33387,12 @@
    "where": [
     "ui/screens/SettingsScene.cpp",
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Enregistrer une copie",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -33170,9 +33414,9 @@
    ]
   },
   {
-   "fr": "Enregistré",
+   "fr": "enregistré",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -33188,6 +33432,12 @@
    ]
   },
   {
+   "fr": "Enregistré le {0}",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "enregistré à côté du rapport",
    "where": [
     "ui/screens/AdminReports.cpp"
@@ -33196,7 +33446,7 @@
   {
    "fr": "Enregistré à {0}",
    "where": [
-    "editors/level_editor/LevelEditorPanels.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -33649,6 +33899,7 @@
   {
    "fr": "Entrée",
    "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
     "engine/input/InputTypes.cpp",
     "ui/screens/DeviceLostUi.cpp"
    ]
@@ -34932,7 +35183,13 @@
    "where": [
     "data/achievements/achievements.json",
     "data/cosmetics/cosmetics.json",
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Explorateur des fichiers (Ctrl+O : filtrer) : double-clic ou Entrée pour ouvrir, clic droit, touche Menu ou Maj+F10 : menu, F2 : renommer, glisser un niveau sur un dossier pour l'y ranger",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
    ]
   },
   {
@@ -35616,6 +35873,12 @@
    ]
   },
   {
+   "fr": "Fermer l'onglet",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Fermer la valve basse (en même temps que la haute)",
    "where": [
     "data/raids/asterion/abdomen/branch.json"
@@ -36019,7 +36282,7 @@
   {
    "fr": "Fichier",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/AdminReports.cpp"
    ]
   },
@@ -40249,6 +40512,7 @@
    "fr": "Grille",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/AdminAssets.cpp",
     "ui/studio/StudioCanvas.cpp"
    ]
@@ -40856,6 +41120,7 @@
    "fr": "Grouper",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
@@ -41043,6 +41308,7 @@
    "fr": "Guide des pouvoirs",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/CoopGameScene.cpp",
     "ui/screens/PauseScene.cpp"
    ]
@@ -42149,6 +42415,12 @@
    ]
   },
   {
+   "fr": "Huit niveaux sont déjà ouverts : fermez un onglet pour en ouvrir un autre.",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Huit par huit, tous les clans frappèrent le cœur d'Asterion, au même instant.",
    "where": [
     "data/raids/asterion_victoire.json"
@@ -42367,6 +42639,7 @@
    "fr": "id",
    "where": [
     "editors/level_editor/LevelEditorChat.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp",
     "editors/level_editor/LevelEditorLive.cpp",
     "engine/core/CrashGuard.cpp",
     "engine/core/ReportExtras.cpp",
@@ -42487,6 +42760,7 @@
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
@@ -42930,6 +43204,12 @@
    "fr": "Il plane au cœur de sa nébuleuse !",
    "where": [
     "data/enemies/phenix.json"
+   ]
+  },
+  {
+   "fr": "Il pourra être restauré depuis la Corbeille.",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -43655,6 +43935,13 @@
    ]
   },
   {
+   "fr": "Importés",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "impossible : {0}",
    "where": [
     "ui/screens/TasSheetScene.cpp"
@@ -43688,6 +43975,12 @@
    "fr": "Impossible d'initialiser le jeu. Consultez cosmic.log dans le dossier utilisateur.",
    "where": [
     "main.cpp"
+   ]
+  },
+  {
+   "fr": "Impossible d'ouvrir le dossier : {0}",
+   "where": [
+    "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
   {
@@ -43755,6 +44048,12 @@
    ]
   },
   {
+   "fr": "Impossible de dupliquer ce niveau : {0}",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Impossible de garder une copie des sauvegardes actuelles ({0}.json).",
    "where": [
     "game/online/ProgressMerge.cpp"
@@ -43764,6 +44063,18 @@
    "fr": "Impossible de joindre {0} sur le réseau local.",
    "where": [
     "game/coop/CoopTransport.cpp"
+   ]
+  },
+  {
+   "fr": "Impossible de lire ce niveau pour le renommer.",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
+   "fr": "Impossible de mettre ce niveau à la corbeille : {0}",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -48324,6 +48635,12 @@
    "fr": "La coquille éclate : le sol s'effondre !",
    "where": [
     "data/enemies/singularis.json"
+   ]
+  },
+  {
+   "fr": "La corbeille est vide",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -55482,7 +55799,7 @@
    "fr": "lecteur",
    "where": [
     "editors/level_editor/LevelEditorLive.cpp",
-    "editors/level_editor/LevelEditorPanels.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorTools.cpp"
    ]
   },
@@ -55792,6 +56109,18 @@
    "where": [
     "game/ghost/GhostStore.cpp",
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Lecture seule",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "lecture seule",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -57130,15 +57459,15 @@
    ]
   },
   {
-   "fr": "Les niveaux des Confins sont désormais le combat du boss seul : « La Gueule du Dragon » commence directement par le choix des pouvoirs puis l'arène de Pyrrhax (nouvelle version du niveau : son classement repart de zéro).",
+   "fr": "Les niveaux de la corbeille seront supprimés définitivement.",
    "where": [
-    "data/news/changelog.json"
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
-   "fr": "Les niveaux officiels et importés sont protégés : l'éditeur en crée une copie modifiable.",
+   "fr": "Les niveaux des Confins sont désormais le combat du boss seul : « La Gueule du Dragon » commence directement par le choix des pouvoirs puis l'arène de Pyrrhax (nouvelle version du niveau : son classement repart de zéro).",
    "where": [
-    "editors/level_editor/LevelEditorDialogs.cpp"
+    "data/news/changelog.json"
    ]
   },
   {
@@ -58423,7 +58752,8 @@
   {
    "fr": "Liens",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -59494,7 +59824,7 @@
   {
    "fr": "Main",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -59618,6 +59948,12 @@
    "fr": "Maj G",
    "where": [
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Maj+{0}",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -60986,6 +61322,8 @@
   {
    "fr": "Mes niveaux",
    "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/ContentManagerScene.cpp"
    ]
   },
@@ -61292,9 +61630,21 @@
    ]
   },
   {
+   "fr": "Mettre le niveau à la corbeille ?",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Mettre à jour et jouer (v{0})",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Mettre à la corbeille",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -61877,7 +62227,7 @@
   {
    "fr": "Modifications non enregistrées",
    "where": [
-    "editors/level_editor/LevelEditorPanels.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/studio/Studio.cpp"
    ]
   },
@@ -61990,6 +62340,7 @@
   {
    "fr": "modifié",
    "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp"
    ]
@@ -61998,6 +62349,12 @@
    "fr": "modifié depuis l'envoi au serveur",
    "where": [
     "ui/studio/Studio.cpp"
+   ]
+  },
+  {
+   "fr": "Modifié le",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -63900,6 +64257,12 @@
    ]
   },
   {
+   "fr": "Ne pas enregistrer",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Ne pas faire",
    "where": [
     "game/tas/TasAdvice.cpp"
@@ -64096,6 +64459,7 @@
    "fr": "Niveau",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "game/content/AssetCatalog.cpp",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminReports.cpp",
@@ -64484,6 +64848,12 @@
    ]
   },
   {
+   "fr": "Niveau mis à la corbeille : {0}",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Niveau modifié",
    "where": [
     "ui/screens/NotificationsScene.cpp"
@@ -64548,6 +64918,12 @@
    "fr": "Niveau refusé : {0}",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "Niveau restauré : {0}",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -65701,6 +66077,7 @@
   {
    "fr": "Nouveau dossier",
    "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
     "editors/shared/EditorExplorer.cpp"
    ]
   },
@@ -65775,6 +66152,7 @@
    "fr": "Nouveau niveau",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp",
     "editors/level_editor/LevelEditorScene.cpp",
     "ui/screens/ContentManagerScene.cpp",
     "ui/screens/NotificationsScene.cpp"
@@ -65805,9 +66183,15 @@
    ]
   },
   {
+   "fr": "Nouveau niveau ici…",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Nouveau niveau…",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -66822,6 +67206,12 @@
    ]
   },
   {
+   "fr": "objets d'un niveau",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Objets des niveaux",
    "where": [
     "game/content/AssetCatalog.cpp"
@@ -67508,6 +67898,12 @@
    ]
   },
   {
+   "fr": "Onglets : un niveau chacun (8 au plus) · Ctrl+Tab / Ctrl+Maj+Tab : suivant / précédent · Ctrl+W ou clic molette : fermer",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
    "fr": "onglet|Partie",
    "where": [
     "ui/screens/PauseScene.cpp"
@@ -68051,9 +68447,21 @@
    ]
   },
   {
+   "fr": "Outil Main",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Outil main",
    "where": [
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Outil Sélection",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -68200,6 +68608,7 @@
   {
    "fr": "Ouverture du dossier…",
    "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
     "ui/screens/AdminAssets.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/AdminReports.cpp",
@@ -68249,6 +68658,12 @@
    ]
   },
   {
+   "fr": "Ouvrir",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "ouvrir",
    "where": [
     "ui/screens/GiftsScene.cpp"
@@ -68276,6 +68691,12 @@
    "fr": "Ouvrir dans le lecteur de replays",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
+   "fr": "Ouvrir dans un nouvel onglet",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -68367,21 +68788,15 @@
    ]
   },
   {
-   "fr": "Ouvrir un niveau",
-   "where": [
-    "editors/level_editor/LevelEditorDialogs.cpp"
-   ]
-  },
-  {
-   "fr": "Ouvrir un niveau…",
-   "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
-   ]
-  },
-  {
    "fr": "Ouvrir une session de rattrapage ? Les joueurs absents découvrent le raid avec ses propres instances et gagnent des versions argentées ; le résultat officiel de l'événement ne change jamais. Tous les clans sont prévenus ; le Journal garde la trace.",
    "where": [
     "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "Ouvrir…",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -68636,6 +69051,12 @@
    "fr": "Palette : {0}",
    "where": [
     "ui/studio/StudioCanvas.cpp"
+   ]
+  },
+  {
+   "fr": "Palette de commandes…",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -69101,6 +69522,12 @@
    "fr": "Paramètres du niveau",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Paramètres du niveau…",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -69962,6 +70389,12 @@
    "fr": "Pas de traînée derrière Nova.",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Pas de vignette",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -76496,6 +76929,7 @@
   {
    "fr": "Propriétés",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorPanels.cpp"
    ]
   },
@@ -77251,9 +77685,9 @@
    ]
   },
   {
-   "fr": "Publier la révision… (Ctrl+S)",
+   "fr": "Publier la révision…",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -77304,7 +77738,7 @@
     "editors/enemy_editor/EnemyEditorPublish.cpp",
     "editors/enemy_editor/EnemyEditorScene.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -78004,7 +78438,7 @@
   {
    "fr": "Quitter l'éditeur",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -78108,7 +78542,8 @@
   {
    "fr": "Quitter sans enregistrer",
    "where": [
-    "editors/enemy_editor/EnemyEditorScene.cpp"
+    "editors/enemy_editor/EnemyEditorScene.cpp",
+    "editors/level_editor/LevelEditorDialogs.cpp"
    ]
   },
   {
@@ -78341,6 +78776,12 @@
    "fr": "Raccourcis de l'éditeur",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Raccourcis et aide",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -82993,7 +83434,7 @@
   {
    "fr": "Restauration",
    "where": [
-    "editors/level_editor/LevelEditorDialogs.cpp"
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -83048,6 +83489,7 @@
   {
    "fr": "Restaurer",
    "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
     "ui/screens/AdminCreations.cpp",
     "ui/screens/OnlineMigration.cpp",
     "ui/screens/ProjectsScene.cpp",
@@ -83080,9 +83522,9 @@
    ]
   },
   {
-   "fr": "Restaurer la sauvegarde auto.",
+   "fr": "Restaurer la sauvegarde automatique",
    "where": [
-    "editors/level_editor/LevelEditorDialogs.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -83095,6 +83537,12 @@
    "fr": "Restaurer…",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Restaurez d'abord ce niveau (clic droit › Restaurer).",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -83240,6 +83688,12 @@
    "fr": "Retirer des favoris",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Retirer des récents",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -83642,6 +84096,7 @@
   {
    "fr": "Retourner",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorViewport.cpp"
    ]
   },
@@ -85020,6 +85475,7 @@
   {
    "fr": "Récents",
    "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
     "ui/online/CommentsPanel.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/PlayerProfileScene.cpp"
@@ -85535,6 +85991,12 @@
    ]
   },
   {
+   "fr": "Réinitialiser la disposition",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Réinitialiser le zoom",
    "where": [
     "ui/screens/AdminTasCurve.cpp"
@@ -85651,6 +86113,7 @@
   {
    "fr": "Répartir horizontalement",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
@@ -85663,6 +86126,7 @@
   {
    "fr": "Répartir verticalement",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
@@ -86204,7 +86668,7 @@
   {
    "fr": "Rétablir",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/studio/StudioCanvas.cpp"
    ]
   },
@@ -86304,13 +86768,13 @@
   {
    "fr": "révision en cours",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
    "fr": "révision en ligne",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -87843,6 +88307,12 @@
    "fr": "Sauvegarde automatique effectuée",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Sauvegarde automatique restaurée : enregistrez pour la garder.",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -91030,6 +91500,12 @@
    ]
   },
   {
+   "fr": "Son onglet se ferme, ses modifications non enregistrées sont perdues. Il pourra être restauré depuis la Corbeille.",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Son phylactère est brisé : la Liche hurle de rage !",
    "where": [
     "data/enemies/liche.json"
@@ -92515,6 +92991,13 @@
    ]
   },
   {
+   "fr": "Structure",
+   "where": [
+    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "structure PNG invalide",
    "where": [
     "server/src/players.ts"
@@ -92940,6 +93423,8 @@
   {
    "fr": "Suppr",
    "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/shared/EditorExplorer.cpp"
    ]
   },
@@ -92978,6 +93463,7 @@
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorPanels.cpp",
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp",
@@ -93000,13 +93486,26 @@
   {
    "fr": "Supprimer définitivement",
    "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
     "ui/screens/AdminEnemiesDelete.cpp"
+   ]
+  },
+  {
+   "fr": "Supprimer définitivement ?",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
    "fr": "Supprimer définitivement « {0} » et toutes ses révisions ? Les copies locales des membres restent sur leurs ordinateurs.",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Supprimer définitivement…",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -93094,6 +93593,12 @@
    ]
   },
   {
+   "fr": "Supprimer un niveau le met dans la corbeille de l'explorateur : Restaurer ou Supprimer définitivement",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
    "fr": "Supprimer votre avis sur cet événement ? Votre note et votre commentaire disparaissent ; vous pourrez en donner un nouveau.",
    "where": [
     "ui/online/RaidReviewsPanel.cpp"
@@ -93120,6 +93625,7 @@
   {
    "fr": "Supprimer…",
    "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
     "ui/screens/AdminEnemies.cpp"
    ]
   },
@@ -93127,6 +93633,12 @@
    "fr": "Supprimé : {0}",
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Supprimé le",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -93800,7 +94312,7 @@
    "fr": "Sélection",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
-    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "engine/input/InputTypes.cpp",
     "ui/studio/StudioCanvas.cpp"
    ]
@@ -96208,7 +96720,8 @@
   {
    "fr": "test",
    "where": [
-    "editors/enemy_editor/EnemyEditorScene.cpp"
+    "editors/enemy_editor/EnemyEditorScene.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -96500,13 +97013,13 @@
   {
    "fr": "Tester",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
    "fr": "Tester ({0})",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -96591,7 +97104,7 @@
    "fr": "testeur",
    "where": [
     "editors/level_editor/LevelEditorLive.cpp",
-    "editors/level_editor/LevelEditorPanels.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorTools.cpp"
    ]
   },
@@ -97579,7 +98092,6 @@
   {
    "fr": "Touches des pouvoirs",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp",
     "editors/level_editor/LevelEditorPowerKeys.cpp"
    ]
   },
@@ -97598,6 +98110,7 @@
   {
    "fr": "Touches des pouvoirs…",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/OnlineLevelsScene.cpp"
    ]
   },
@@ -97744,6 +98257,12 @@
    "fr": "Tourne en sens inverse de cette roue, au rapport de leurs dents",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Tourner",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -98002,6 +98521,18 @@
    ]
   },
   {
+   "fr": "Tout enregistrer",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Tout enregistrer et quitter",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
    "fr": "Tout est calculé à partir de vos vraies parties (campagne, défis, niveaux des joueurs), sur cet ordinateur, sans compte ni Internet. L'onglet se remplit au fil des parties.",
    "where": [
     "ui/screens/StatisticsScene.cpp"
@@ -98084,6 +98615,7 @@
    "fr": "Tout le niveau",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/AdminTasMap.cpp"
    ]
   },
@@ -98152,6 +98684,12 @@
    "fr": "Tout réinitialiser",
    "where": [
     "ui/screens/HudEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Tout sélectionner",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -101189,6 +101727,12 @@
    ]
   },
   {
+   "fr": "Un seul niveau à la fois ici (projet en direct ou révision de la campagne).",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "un seul pouvoir par essai",
    "where": [
     "game/tas/TasAdvice.cpp"
@@ -102537,12 +103081,6 @@
    "fr": "Uniquement le pays que vous choisissez, si vous le choisissez. Sur le globe, vous apparaissez au centre de ce pays : jamais de position GPS, jamais d'adresse. Vous pouvez la masquer à tout moment.",
    "where": [
     "ui/screens/OnlineAccountScene.cpp"
-   ]
-  },
-  {
-   "fr": "up",
-   "where": [
-    "editors/shared/EditorExplorer.cpp"
    ]
   },
   {
@@ -104837,6 +105375,24 @@
    ]
   },
   {
+   "fr": "Vider la corbeille",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
+   "fr": "Vider la corbeille ?",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
+   "fr": "Vider la corbeille…",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Vie de l'instance selon le groupe",
    "where": [
     "ui/widgets/GigabossStatsView.cpp"
@@ -104951,6 +105507,12 @@
    "fr": "Vignette capturée : {0}",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "vignette de l'explorateur",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -107484,6 +108046,12 @@
    ]
   },
   {
+   "fr": "Vérifier le niveau",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Vérifier les dépendances",
    "where": [
     "ui/screens/ContentManagerScene.cpp"
@@ -107623,6 +108191,12 @@
    "fr": "x 00 · y 00",
    "where": [
     "ui/studio/StudioCanvas.cpp"
+   ]
+  },
+  {
+   "fr": "x {0}  y {1}  (tuile {2}, {3})",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -108072,7 +108646,8 @@
    "fr": "Zones",
    "where": [
     "editors/level_editor/LevelEditorCycle.cpp",
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -108152,12 +108727,14 @@
   {
    "fr": "Zoom 100 %",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "engine/input/InputTypes.cpp"
    ]
   },
   {
    "fr": "Zoom arrière",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "engine/input/InputTypes.cpp",
     "ui/studio/StudioCanvas.cpp"
    ]
@@ -108165,6 +108742,7 @@
   {
    "fr": "Zoom avant",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "engine/input/InputTypes.cpp",
     "ui/studio/StudioCanvas.cpp"
    ]
@@ -108184,6 +108762,7 @@
   {
    "fr": "Zoom {0} %",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/studio/StudioCanvas.cpp"
    ]
   },
@@ -108340,45 +108919,9 @@
    ]
   },
   {
-   "fr": "{0}  ·  {1} objets  ·  {2} événements  ·  x {3}  y {4}  (tuile {5}, {6})  ·  zoom {7}%  ·  calque : {8}",
-   "where": [
-    "editors/level_editor/LevelEditorPanels.cpp"
-   ]
-  },
-  {
    "fr": "{0}  ·  {1} sans dégât",
    "where": [
     "ui/screens/BossStatsScene.cpp"
-   ]
-  },
-  {
-   "fr": "{0}  · enregistré",
-   "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
-   ]
-  },
-  {
-   "fr": "{0}  · lecture seule",
-   "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
-   ]
-  },
-  {
-   "fr": "{0}  · modifié",
-   "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
-   ]
-  },
-  {
-   "fr": "{0}  · révision en cours",
-   "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
-   ]
-  },
-  {
-   "fr": "{0}  · révision en ligne",
-   "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
    ]
   },
   {
@@ -109845,7 +110388,7 @@
   {
    "fr": "{0} avertissements",
    "where": [
-    "editors/level_editor/LevelEditorPanels.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -112198,6 +112741,8 @@
   {
    "fr": "{0} objet",
    "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
@@ -112216,6 +112761,8 @@
   {
    "fr": "{0} objets",
    "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp",
     "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
@@ -113032,9 +113579,16 @@
    ]
   },
   {
+   "fr": "{0} sélectionné",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "{0} sélectionnés",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorLayout.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -114065,12 +114619,6 @@
    "fr": "{0} · {1} · phase {2} / 3",
    "where": [
     "game/online/Raids.cpp"
-   ]
-  },
-  {
-   "fr": "{0} · {1} · planète {2}",
-   "where": [
-    "editors/level_editor/LevelEditorDialogs.cpp"
    ]
   },
   {
@@ -115370,12 +115918,6 @@
    ]
   },
   {
-   "fr": "À gauche : explorateur (par calque ou par type, filtre), historique (cliquez pour revenir à une étape), vérifier",
-   "where": [
-    "editors/level_editor/LevelEditorDialogs.cpp"
-   ]
-  },
-  {
    "fr": "À genou",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -116223,6 +116765,7 @@
   {
    "fr": "Échap",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "engine/input/InputTypes.cpp"
    ]
   },
@@ -116267,6 +116810,7 @@
    "fr": "Échec de l'enregistrement",
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp",
+    "editors/level_editor/LevelEditorFiles.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
@@ -116274,6 +116818,12 @@
    "fr": "Échec de l'enregistrement de l'animation",
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Échec de l'enregistrement de {0}",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -117439,6 +117989,12 @@
    ]
   },
   {
+   "fr": "Édition",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Édition en direct",
    "where": [
     "editors/level_editor/LevelEditorLive.cpp",
@@ -117472,7 +118028,7 @@
   {
    "fr": "édition|Annuler",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -118420,7 +118976,6 @@
    "fr": "Événements",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
-    "editors/level_editor/LevelEditorLayout.cpp",
     "engine/core/Perf.cpp",
     "ui/screens/AdminRaids.cpp"
    ]
@@ -118466,6 +119021,12 @@
    "fr": "événements non ordonnés",
    "where": [
     "server/src/replay.ts"
+   ]
+  },
+  {
+   "fr": "Événements…",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
