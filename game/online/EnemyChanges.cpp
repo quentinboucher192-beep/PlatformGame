@@ -114,8 +114,10 @@ Records records(const std::vector<EnemyLevelRecords>& levels, bool known) {
     else if (r.reset == 0) r.value = "gardés";
     else if (r.reset == 1) r.value = std::format("remis à zéro dans 1 niveau sur {}", n);
     else r.value = std::format("remis à zéro dans {} niveaux sur {}", r.reset, n);
-    r.tail = r.reset > 0 && r.keep > 0 ? "(choix de l'administrateur), gardés dans les autres." : "(choix de l'administrateur).";
-    r.tail += r.reset > 0 ? " Les anciens records restent archivés." : " Ton record et les classements restent valables.";
+    // Whole sentences (the dictionary translates them whole).
+    if (r.reset > 0 && r.keep > 0) r.tail = "(choix de l'administrateur), gardés dans les autres. Les anciens records restent archivés.";
+    else if (r.reset > 0) r.tail = "(choix de l'administrateur). Les anciens records restent archivés.";
+    else r.tail = "(choix de l'administrateur). Ton record et les classements restent valables.";
     return r;
 }
 

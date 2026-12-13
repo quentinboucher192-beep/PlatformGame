@@ -166,7 +166,6 @@
 #include "ui/screens/TasCatalog.h"
 #include "ui/screens/TasUi.h"
 #include "ui/screens/AssetUpdateScene.h"
-#include "ui/screens/ContentSyncScene.h"
 #include "ui/screens/AsterionFilm.h"
 #include "ui/screens/HorlogerDome.h"
 #include "ui/screens/HorlogerFilm.h"
@@ -846,23 +845,11 @@ int main(int argc, char** argv) {
         game.replayDownloads.update();
         game.challenges.update(dt);
         game.updateCampaignRevisions(dt);
-        // « Nouveaux contenus »: the blocking screen while entities are downloaded (never during a level).
-        if (game.enemySync.wantsScreen() && !game.contentSyncShown && !app.anySceneHoldsNotifications() && app.topScene()) {
-            game.contentSyncShown = true;
-            app.pushScene(makeContentSync(game));
-        }
-        // 2.149: « Nouvelles textures » only at a « moment sûr »: every scene of the stack a menu of assetovr::safeScreens
-        // (never a level, even paused, a raid, a coop game or its rejoin window, a replay, a film, the TAS, an editor), nothing
-        // being typed.
+        // 2.149 / 2.150: the update modal (« Nouvelles textures », « Nouvelles entités natives », ui/screens/AssetUpdateScene)
+        // only at a « moment sûr »: every scene of the stack a menu of assetovr::safeScreens (never a level, even paused, nor
+        // its results, a raid, a coop game or its rejoin window, a replay, a film, the TAS, an editor), nothing being typed.
         game.assetOverrides.update();
-        if (game.assetOverrides.wantsScreen() && !game.assetUpdateShown && !game.contentSyncShown && !game.ui.editingText() && app.topScene()) {
-            std::vector<std::string> stack;
-            for (const Scene* sc : app.sceneStack()) stack.emplace_back(sc->safeMomentName());
-            if (assetovr::safeMoment(stack, app.stackChangePending() || app.transitioning(), game.keptGame != nullptr)) {
-                game.assetUpdateShown = true;
-                app.pushScene(makeAssetUpdate(game));
-            }
-        }
+        openAssetUpdateIfDue(game);
         game.updateServerSuits(dt);
         game.updates.update();
         // The installer of a newer version started (Windows answered its permission window): the game closes for it.
