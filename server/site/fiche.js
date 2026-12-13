@@ -216,7 +216,8 @@ function choose(after) {
 
 /**
  * Shows the sheet of the texture `path` in `box`. `env`: {manifest, byPath, trail(folder), starButton(asset),
- * failed(e), changed() — the explorer reads « Modifiés et propositions » again —, back()}.
+ * failed(e), changed() — the explorer reads « Modifiés et propositions » again —, back(), importFile — a PNG to
+ * import at once (« Remplacer par un PNG… » in the explorer), or null}.
  */
 export async function renderFiche(box, path, env) {
     F = { path, env, box, data: null, mode: "side", zoom: "fit", bg: "checker", split: 50, upload: null, anim: null, observer: null };
@@ -235,6 +236,12 @@ export async function renderFiche(box, path, env) {
     if (F?.box !== box) return;
     choose(defaultAfter());
     render();
+    // A PNG chosen with « Remplacer par un PNG… » in the explorer's side panel: imported here, in view.
+    if (env.importFile && F.importBox) {
+        F.importBox.scrollIntoView({ block: "center" });
+        if (!F.importBox.querySelector(".dropzone")) return;   // not replaceable after all: the box says why
+        send(env.importFile);
+    }
 }
 
 /** Stops what the sheet keeps running (its observer); the animations stop when their canvases leave the page. */

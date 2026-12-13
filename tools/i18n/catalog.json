@@ -72568,6 +72568,12 @@
    ]
   },
   {
+   "fr": "Ou glisse un PNG sur l'aperçu pour le remplacer.",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "ou le dossier qui les contient ; chaque fichier va dans sa case",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
@@ -87296,6 +87302,12 @@
    "fr": "Remplacer le PNG…",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
+   "fr": "Remplacer par un PNG…",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {

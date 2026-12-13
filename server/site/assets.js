@@ -552,7 +552,9 @@ function renderDetail() {
     const fav = S.favs.has(a.path);
     const sheet = a.type === "animation" && a.sheet ? S.byPath.get(a.sheet) : null;
     const actions = [];
+    const replaceable = a.type === "image" && /\.png$/i.test(a.path) && !a.locked;
     if (a.type === "image") actions.push(h("button", { type: "button", class: "button primary", onclick: () => openFiche(a.path) }, t("Ouvrir la fiche")));
+    if (replaceable) actions.push(...replaceControls(a.path));
     if (sheet?.type === "image") actions.push(h("button", { type: "button", class: "button", onclick: () => openFiche(sheet.path) }, t("Fiche de la planche")));
     if (published) {
         actions.push(h("a", { class: "button", href: liveImage(a.path, true), download: "" }, t("Télécharger la version publiée")));
@@ -570,8 +572,10 @@ function renderDetail() {
         h("h3", {}, t("Utilisé par")),
         uses,
         h("div", { class: "actions" }, actions),
+        replaceable ? h("p", { class: "dim small" }, t("Ou glisse un PNG sur l'aperçu pour le remplacer.")) : null,
         published ? h("p", { class: "dim small" }, t("Le ZIP du dossier contient la version publiée.")) : null,
     );
+    if (replaceable) dropToReplace(preview, a.path);
     fillPreview(preview, a);
 }
 
@@ -696,6 +700,43 @@ async function animationPreview(box, a) {
     );
 }
 
+// ------------------------------------------------------------------ replace from the side panel
+
+/**
+ * « Remplacer par un PNG… » next to « Ouvrir la fiche »: the file chosen (or dropped on the preview) is imported on
+ * the texture's sheet (fiche.js), the same import as there, where its checks, the before / after and the decisions
+ * are shown. Nothing is published: an import is a proposal.
+ */
+function replaceControls(path) {
+    const input = h("input", { type: "file", accept: "image/png,.png", class: "sr-only", tabindex: "-1", "aria-hidden": "true" });
+    input.addEventListener("change", () => {
+        const file = input.files?.[0];
+        input.value = "";
+        if (file) replaceWith(path, file);
+    });
+    return [h("button", { type: "button", class: "button", onclick: () => input.click() }, t("Remplacer par un PNG…")), input];
+}
+
+function dropToReplace(zone, path) {
+    zone.addEventListener("dragover", (ev) => {
+        ev.preventDefault();
+        if (ev.dataTransfer) ev.dataTransfer.dropEffect = "copy";
+        zone.classList.add("over");
+    });
+    zone.addEventListener("dragleave", () => zone.classList.remove("over"));
+    zone.addEventListener("drop", (ev) => {
+        ev.preventDefault();
+        zone.classList.remove("over");
+        const file = ev.dataTransfer?.files?.[0];
+        if (file) replaceWith(path, file);
+    });
+}
+
+function replaceWith(path, file) {
+    S.importFile = { path, file };
+    openFiche(path);
+}
+
 // ------------------------------------------------------------------ sheet of a texture (fiche.js)
 
 /** Opens the sheet of `path` (a new entry of the browser's history: « Précédent » comes back here). */
@@ -711,7 +752,10 @@ function showFiche(path) {
     S.explorer.hidden = true;
     S.ficheBox.hidden = false;
     window.scrollTo(0, 0);
+    const importFile = S.importFile?.path === path ? S.importFile.file : null;
+    S.importFile = null;
     renderFiche(S.ficheBox, path, {
+        importFile,
         manifest: S.manifest,
         byPath: S.byPath,
         trail,
