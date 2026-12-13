@@ -120,6 +120,9 @@
 //                           with --level: save the replay of the run when the level is completed
 //   --online-manifest <file.json>
 //                           write the ranking manifest of the built-in levels (server seed)
+//   --asset-catalog <file.json>
+//                           write the catalogue of the installed assets (ADMINISTRATION › Assets) as JSON, without a
+//                           window, for tools/assets/pack_assets.py (the management site's asset pack, docs/ASSET_PACK.md)
 //   --keep-records <id,id…> before tools/levelgen changes these levels without a major change:
 //                           their current fingerprints go to data/levels/kept_records.json
 //                           (their records stay valid on the next version, 2.50)
@@ -131,6 +134,7 @@
 
 #include <cstdlib>
 #include <set>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -148,6 +152,8 @@
 #include "engine/core/PerfReport.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
+#include "game/content/AssetCatalog.h"
+#include "game/content/AssetCatalogJson.h"
 #include "game/content/ContentDatabase.h"
 #include "game/online/LevelFingerprint.h"
 #include "game/powers/PowerKeys.h"
@@ -216,6 +222,25 @@ int manifestFromCommandLine(const std::string& file) {
     Log::info("Manifeste en ligne : {} niveaux -> {}", manifest["levels"].size(), file);
     return 0;
 }
+/// `--asset-catalog <file>`: the catalogue of the installed assets (game/content/AssetCatalogJson.h), read on this thread
+/// (no window, no frame to keep), for tools/assets/pack_assets.py.
+int assetCatalogFromCommandLine(const std::string& file) {
+    ContentDatabase content;
+    content.reload();
+    const AssetCatalog cat = AssetCatalog::build(Paths::assetsDir(), Paths::dataDir(), content);
+    if (cat.assets().empty()) {
+        Log::error("Catalogue des assets vide : aucun fichier sous {}", Paths::toUtf8(Paths::assetsDir()));
+        return 2;
+    }
+    std::ostringstream out;
+    if (!writeAssetCatalogJson(cat, out, COSMIC_VERSION_STRING) || !FileUtil::writeTextAtomic(Paths::fromUtf8(file), out.str())) {
+        Log::error("Écriture impossible : {}", file);
+        return 3;
+    }
+    Log::info("Catalogue des assets : {} fichiers, {} dossiers -> {}", cat.assets().size(), cat.folders().size(), file);
+    return 0;
+}
+
 /// `--keep-records <id,id…>`: the current fingerprints (gameplay and ranked) of these campaign
 /// levels, added to data/levels/kept_records.json: their records stay valid on the version that
 /// tools/levelgen writes next (to run BEFORE regenerating them; the server links the same
@@ -568,6 +593,18 @@ int main(int argc, char** argv) {
 
     if (std::string m = value("--online-manifest"); !m.empty()) {
         int rc = manifestFromCommandLine(m);
+        Log::shutdown();
+        return rc;
+    }
+
+    if (has("--asset-catalog")) {
+        const std::string f = value("--asset-catalog");
+        int rc = 2;
+        if (f.empty()) {
+            Log::error("Usage : --asset-catalog <fichier.json>");
+        } else {
+            rc = assetCatalogFromCommandLine(f);
+        }
         Log::shutdown();
         return rc;
     }
