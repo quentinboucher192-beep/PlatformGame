@@ -222,9 +222,13 @@ TEST_CASE("cosmic-assets: le fichier de la clé") {
     CHECK(back && back->server == k.server && back->key == k.key);
     CHECK(!decodeKeyFile(""));
     CHECK(!decodeKeyFile("{}"));
-    CHECK(!decodeKeyFile(R"({"format":"cosmic.assets_key","formatVersion":2,"server":"https://a.example","key":")" + kKey + "\"}"));
-    CHECK(!decodeKeyFile(R"({"format":"cosmic.assets_key","formatVersion":1,"server":"http://a.example","key":")" + kKey + "\"}"));
-    CHECK(!decodeKeyFile(R"({"format":"cosmic.assets_key","formatVersion":1,"server":"https://a.example","key":"cpk_short"})"));
+    // Built outside CHECK: MSVC's preprocessor misreads a raw string with an odd number of quotes in a macro argument.
+    const std::string wrongVersion = std::string(R"({"format":"cosmic.assets_key","formatVersion":2,"server":"https://a.example","key":")") + kKey + "\"}";
+    const std::string plainHttp = std::string(R"({"format":"cosmic.assets_key","formatVersion":1,"server":"http://a.example","key":")") + kKey + "\"}";
+    const std::string shortKey = R"({"format":"cosmic.assets_key","formatVersion":1,"server":"https://a.example","key":"cpk_short"})";
+    CHECK(!decodeKeyFile(wrongVersion));
+    CHECK(!decodeKeyFile(plainHttp));
+    CHECK(!decodeKeyFile(shortKey));
 
     const fs::path dir = freshDir("cosmic-assets-key");
     const fs::path file = dir / "cosmic-platformer" / "cosmic-assets.key";
