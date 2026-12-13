@@ -8,9 +8,13 @@
 //
 // Everything shown comes from the server (GET /site/assets/revisions); every decision is the server's to accept
 // (it checks the status, the original, the lock) and answers with the history as it is after it.
+//
+// 2.151 (avis.js): the « Avis » under the asset (comments, replies, screenshots; never a decision), the card « Pour
+// une IA d'images » (the sheet .zip) and, under the import, the command of the tool cosmic-assets that does the same.
 
 import { clipsOf, loadImage, playClips } from "./anim.js";
 import { ApiError, api, errorText, fileUrl, revisionFileUrl, uploadPng } from "./api.js";
+import { closeAvis, renderAiCard, renderAvis } from "./avis.js";
 import { fill, h } from "./dom.js";
 import { N_, bytes, num, t, when } from "./i18n.js";
 
@@ -215,6 +219,7 @@ export async function renderFiche(box, path, env) {
 export function closeFiche() {
     F?.observer?.disconnect();
     F = null;
+    closeAvis();
 }
 
 function backBar() {
@@ -233,6 +238,8 @@ function render() {
     F.importBox = h("section", { class: "card fiche-import", "aria-labelledby": "import-title" });
     F.decision = h("section", { class: "card fiche-decision", "aria-labelledby": "decision-title" });
     F.historyBox = h("aside", { class: "card fiche-history", "aria-labelledby": "history-title" });
+    F.aiBox = isPng(d) ? h("section", { class: "card fiche-ai", "aria-labelledby": "ai-title" }) : null;
+    F.avisBox = h("section", { class: "card fiche-avis", "aria-labelledby": "avis-title" });
     F.status = h("p", { class: "status-line", role: "status" });
     const pills = [];
     if (d.live_revision > 0) pills.push(h("span", { class: "pill state-published" }, t("Modifié · révision {0} en ligne", d.live_revision)));
@@ -264,7 +271,7 @@ function render() {
         h(
             "div",
             { class: "fiche-body" },
-            h("div", { class: "fiche-main" }, F.compare, h("div", { class: "fiche-pair" }, F.checksBox, F.importBox), F.decision),
+            h("div", { class: "fiche-main" }, F.compare, h("div", { class: "fiche-pair" }, F.checksBox, F.importBox), F.decision, F.aiBox, F.avisBox),
             F.historyBox,
         ),
     );
@@ -273,6 +280,29 @@ function render() {
     renderImport();
     renderDecision();
     renderHistory();
+    if (F.aiBox)
+        renderAiCard(F.aiBox, { path: F.path, anims: animationsOfSheet(), locked: !!d.asset?.locked, failed: (e) => F.env.failed(e) });
+    renderAvis(F.avisBox, {
+        path: F.path,
+        revisions: d.revisions,
+        revisionLabel: (r) => `${labelOf(r)} · ${statusText(r)}`,
+        select: (key) => {
+            if (!revisionOf(key)) return;
+            choose(key);
+            renderCompare();
+            renderChecks();
+            renderDecision();
+            renderHistory();
+            F.compare.scrollIntoView({ block: "start" });
+            document.getElementById("fiche-after")?.focus({ preventScroll: true });
+        },
+        failed: (e) => F.env.failed(e),
+    });
+}
+
+/** A PNG of the current pack: it has a sheet for an image AI, and may be replaced unless locked. */
+function isPng(d) {
+    return !!d.asset && d.asset.type === "image" && /\.png$/i.test(F.path);
 }
 
 function say(text, bad = false) {
@@ -659,7 +689,14 @@ function renderImport() {
     const result = [];
     if (F.upload?.message) result.push(h("p", { class: F.upload.bad ? "error" : "ok", role: F.upload.bad ? "alert" : null }, F.upload.message));
     if (F.upload?.checks?.length) result.push(checkList(F.upload.checks));
-    fill(F.importBox, title, h("p", { class: "dim small" }, size), zone, result);
+    // 2.151: the same import with the command-line tool (« Clés API et outil »), the next file name suggested.
+    const next = Math.max(0, ...d.revisions.map((r) => r.revision ?? 0)) + 2;
+    const stem = F.path.slice(F.path.lastIndexOf("/") + 1).replace(/\.png$/i, "");
+    const tool = [
+        h("p", { class: "dim small" }, t("Ou envoie-le avec l'outil en ligne de commande :")),
+        h("pre", { class: "command", translate: "no" }, `cosmic-assets propose ${F.path} --file ${stem}_v${next}.png`),
+    ];
+    fill(F.importBox, title, h("p", { class: "dim small" }, size), zone, tool, result);
 }
 
 async function send(file) {

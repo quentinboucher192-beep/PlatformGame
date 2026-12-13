@@ -3,15 +3,69 @@
  "comment": "Textes français affichés par le jeu (généré par tools/i18n/extract.py : ne pas éditer).",
  "strings": [
   {
+   "fr": "# (aucune couleur visible / no visible colour)",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
+   "fr": "# Couleurs de l'original —",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
+   "fr": "# Fiche de « {0} » pour une IA d'images",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
    "fr": "# Rapport {0} — {1}",
    "where": [
     "engine/core/ReportExtras.cpp"
    ]
   },
   {
+   "fr": "## Autres données de cette image",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
+   "fr": "## Fichier verrouillé",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
+   "fr": "## Fichiers de la fiche",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
+   "fr": "## Prompt prêt à coller",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
+   "fr": "## Renvoyer le résultat",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
    "fr": "## Retrouver les fonctions\n\n- Windows : ouvrir le .dmp dans Visual Studio ou WinDbg avec CosmicPlatformer.pdb de la même version (son GUID et son âge ci-dessus) ; une adresse « CosmicPlatformer.exe+0x… » se lit `ln CosmicPlatformer+0x…` dans WinDbg.\n- Linux : `addr2line -f -C -e CosmicPlatformer 0x…` pour chaque « CosmicPlatformer+0x… » (le build-id ci-dessus désigne le binaire exact).",
    "where": [
     "engine/core/ReportExtras.cpp"
+   ]
+  },
+  {
+   "fr": "## Règles",
+   "where": [
+    "server/src/assetTemplate.ts"
    ]
   },
   {
@@ -109,6 +163,12 @@
    "fr": "(fermé le {0} après une migration)",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
+   ]
+  },
+  {
+   "fr": "(hors de l'image)",
+   "where": [
+    "server/src/assetTemplate.ts"
    ]
   },
   {
@@ -478,6 +538,36 @@
    ]
   },
   {
+   "fr": "- `gabarit.png` : même taille, transparent : la grille des cases (cyan, plus pâle pour une case qu'aucune animation n'utilise), le point d'ancrage de chaque image (croix rouge) et la ligne du sol (orange). À superposer, jamais à recopier.",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
+   "fr": "- `gabarit.png` : même taille, transparent : le contour de l'image.",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
+   "fr": "- `original.png` : l'image actuelle, à redessiner.",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
+   "fr": "- `palette.png`, `palette.txt` : les couleurs de l'original (32 au plus), avec la part de chacune.",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
+   "fr": "- `{0}` : cases de {1} × {2} pixels, {3} animations",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
    "fr": "- Bloqué : {0} s (seuil {1} s), le jeu a repris",
    "where": [
     "engine/core/ReportExtras.cpp"
@@ -508,15 +598,51 @@
    ]
   },
   {
+   "fr": "- Couleurs de l'original : {0} (palette.png, palette.txt)",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
    "fr": "- Déclencheur : {0}",
    "where": [
     "engine/core/ReportExtras.cpp"
    ]
   },
   {
+   "fr": "- Hors de la grille : {0} pixels à droite, {1} en bas (le jeu ne les affiche pas)",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
+   "fr": "- Image simple : aucune animation du jeu ne la découpe en cases",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
    "fr": "- Journal de sécurité : 180 jours.",
    "where": [
     "data/online/terms_fr.txt"
+   ]
+  },
+  {
+   "fr": "- original.png : l'original du jeu {0}",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
+   "fr": "- original.png : la révision {0}, publiée pour tous les joueurs",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
+   "fr": "- Ou avec l'outil en ligne de commande :",
+   "where": [
+    "server/src/assetTemplate.ts"
    ]
   },
   {
@@ -547,6 +673,12 @@
    "fr": "- Sessions : supprimées au plus tard 30 jours après leur expiration ou leur révocation.",
    "where": [
     "data/online/terms_fr.txt"
+   ]
+  },
+  {
+   "fr": "- Sur le site de gestion : ouvrir l'asset, puis glisser le PNG dans le cadre d'import.",
+   "where": [
+    "server/src/assetTemplate.ts"
    ]
   },
   {
@@ -787,6 +919,12 @@
    ]
   },
   {
+   "fr": "1. Exactement la même taille : {0} × {1} pixels, en PNG.",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
    "fr": "1. Le service",
    "where": [
     "data/online/terms_fr.txt"
@@ -976,9 +1114,21 @@
    ]
   },
   {
+   "fr": "2. La même grille : chaque image reste dans sa case de {0} × {1}, à la même place, sans déborder.",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
    "fr": "2. Le compte",
    "where": [
     "data/online/terms_fr.txt"
+   ]
+  },
+  {
+   "fr": "2. Le même cadrage : le sujet garde sa place et ses proportions dans l'image.",
+   "where": [
+    "server/src/assetTemplate.ts"
    ]
   },
   {
@@ -1035,6 +1185,12 @@
    "fr": "3. Données traitées",
    "where": [
     "data/online/terms_fr.txt"
+   ]
+  },
+  {
+   "fr": "3. Point d'ancrage et ligne du sol inchangés : les pieds restent au même point de chaque case.",
+   "where": [
+    "server/src/assetTemplate.ts"
    ]
   },
   {
@@ -5741,6 +5897,12 @@
    ]
   },
   {
+   "fr": "archive trop grande",
+   "where": [
+    "server/src/zip.ts"
+   ]
+  },
+  {
    "fr": "archive ZIP invalide (fin de répertoire introuvable)",
    "where": [
     "server/src/zip.ts"
@@ -8973,6 +9135,7 @@
     "server/site/assets.js",
     "server/site/fiche.js",
     "server/site/status.js",
+    "server/src/assetTemplate.ts",
     "server/src/pngCheck.ts",
     "server/src/site.ts"
    ]
@@ -10040,6 +10203,12 @@
    "fr": "Aucune traînée créée pour l'instant : « Nouvelle traînée » pour commencer.",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "Aucune version du jeu n'est encore publiée : cosmic-assets.exe arrive avec la première.",
+   "where": [
+    "server/src/site.ts"
    ]
   },
   {
@@ -14722,9 +14891,41 @@
    ]
   },
   {
+   "fr": "Capture de {0} × {1} pixels : {2} × {3} au plus.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "capture en double",
+   "where": [
+    "server/src/assetComments.ts"
+   ]
+  },
+  {
    "fr": "Capture impossible",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Capture introuvable.",
+   "where": [
+    "server/src/assetComments.ts"
+   ]
+  },
+  {
+   "fr": "Capture refusée : il faut une image PNG de 2 Mo et 3840 × 2160 pixels au plus.",
+   "where": [
+    "server/src/assetComments.ts"
+   ]
+  },
+  {
+   "fr": "Capture trop lourde : plus de 2 Mo.",
+   "where": [
+    "server/site/fiche.js",
+    "server/src/pngCheck.ts"
    ]
   },
   {
@@ -15362,7 +15563,8 @@
    "fr": "Ce fichier est introuvable sur le serveur.",
    "where": [
     "server/site/api.js",
-    "server/src/assetOverrides.ts"
+    "server/src/assetOverrides.ts",
+    "server/src/assetTemplate.ts"
    ]
   },
   {
@@ -15387,6 +15589,12 @@
    "fr": "Ce fichier n'est plus proposé par le serveur.",
    "where": [
     "game/online/AssetOverrideSync.cpp"
+   ]
+  },
+  {
+   "fr": "Ce fichier ne peut pas être remplacé ({0}) : le jeu s'en sert comme donnée (simulation, replays ou table). La fiche sert seulement de référence.",
+   "where": [
+    "server/src/assetTemplate.ts"
    ]
   },
   {
@@ -16620,6 +16828,12 @@
    ]
   },
   {
+   "fr": "Ces animations lisent aussi cette image avec une autre taille de case : le gabarit ne les dessine pas.",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
    "fr": "Ces cadeaux étaient déjà ouverts.",
    "where": [
     "ui/screens/AdminGifts.cpp"
@@ -16707,7 +16921,9 @@
   {
    "fr": "Cet asset n'est pas dans le paquet d'assets actuel.",
    "where": [
+    "server/src/assetComments.ts",
     "server/src/assetOverrides.ts",
+    "server/src/assetTemplate.ts",
     "server/src/site.ts"
    ]
   },
@@ -16928,6 +17144,30 @@
    ]
   },
   {
+   "fr": "Cette capture est introuvable sur le serveur.",
+   "where": [
+    "server/src/assetComments.ts"
+   ]
+  },
+  {
+   "fr": "Cette clé API a expiré : crée-en une nouvelle sur le site de gestion.",
+   "where": [
+    "server/src/apiKeys.ts"
+   ]
+  },
+  {
+   "fr": "Cette clé API a été révoquée : crée-en une nouvelle sur le site de gestion.",
+   "where": [
+    "server/src/apiKeys.ts"
+   ]
+  },
+  {
+   "fr": "Cette clé API n'a pas le droit demandé par cette action.",
+   "where": [
+    "server/src/apiKeys.ts"
+   ]
+  },
+  {
    "fr": "Cette clé d'envoi sert déjà à un autre envoi.",
    "where": [
     "server/src/gifts.ts"
@@ -17027,6 +17267,18 @@
    "fr": "Cette image",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "Cette image est trop grande pour une fiche.",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
+   "fr": "Cette image est trop lourde pour une fiche.",
+   "where": [
+    "server/src/assetTemplate.ts"
    ]
   },
   {
@@ -17154,6 +17406,12 @@
    "fr": "Cette roche fissurée cédera sous une Impulsion.",
    "where": [
     "game/gameplay/entities/PlatformEntities.cpp"
+   ]
+  },
+  {
+   "fr": "Cette route demande une clé API (Authorization: Bearer cpk_…).",
+   "where": [
+    "server/src/site.ts"
    ]
   },
   {
@@ -17711,6 +17969,12 @@
    "fr": "Chaque génération ajouta la sienne. Rune après rune, le caillou grandit… et se leva.",
    "where": [
     "data/stories/monolithe.json"
+   ]
+  },
+  {
+   "fr": "Chaque image reste dans sa case, à la même place, avec la même pose et le même cadrage ; gabarit.png montre la grille, le point d'ancrage (croix rouge) et la ligne du sol (orange) : les pieds restent sur cette ligne, au même point.",
+   "where": [
+    "server/src/assetTemplate.ts"
    ]
   },
   {
@@ -18511,7 +18775,9 @@
   {
    "fr": "chemin d'asset attendu",
    "where": [
+    "server/src/assetComments.ts",
     "server/src/assetOverrides.ts",
+    "server/src/assetTemplate.ts",
     "server/src/site.ts"
    ]
   },
@@ -20210,6 +20476,12 @@
    ]
   },
   {
+   "fr": "Clé API inconnue : vérifie-la, ou crée-en une sur le site de gestion (Clés API et outil).",
+   "where": [
+    "server/src/apiKeys.ts"
+   ]
+  },
+  {
    "fr": "Clé copiée dans le presse-papiers.",
    "where": [
     "ui/screens/ProjectsScene.cpp"
@@ -20231,6 +20503,12 @@
    "fr": "clé de document invalide",
    "where": [
     "server/src/live.ts"
+   ]
+  },
+  {
+   "fr": "Clé introuvable (déjà révoquée ?).",
+   "where": [
+    "server/src/apiKeys.ts"
    ]
   },
   {
@@ -23820,6 +24098,12 @@
    ]
   },
   {
+   "fr": "cosmic-assets.exe n'est pas encore en ligne pour la version {0} : il arrive avec la publication de cette version.",
+   "where": [
+    "server/src/site.ts"
+   ]
+  },
+  {
    "fr": "cosmic_tas est introuvable à côté du jeu : l'entraînement est impossible sur cet ordinateur.",
    "where": [
     "ui/screens/AdminTas.cpp"
@@ -24033,6 +24317,12 @@
    "where": [
     "ui/screens/AdminCreations.cpp",
     "ui/studio/StudioCanvas.cpp"
+   ]
+  },
+  {
+   "fr": "couleurs au plus, part de l'image visible /",
+   "where": [
+    "server/src/assetTemplate.ts"
    ]
   },
   {
@@ -29361,6 +29651,12 @@
    ]
   },
   {
+   "fr": "données d'image en trop",
+   "where": [
+    "server/src/pngCodec.ts"
+   ]
+  },
+  {
    "fr": "Données d'image en trop : plus que les {0} octets attendus.",
    "where": [
     "server/site/fiche.js",
@@ -29368,10 +29664,22 @@
    ]
   },
   {
+   "fr": "données d'image illisibles",
+   "where": [
+    "server/src/pngCodec.ts"
+   ]
+  },
+  {
    "fr": "Données d'image illisibles : la décompression a échoué.",
    "where": [
     "server/site/fiche.js",
     "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "données d'image incomplètes",
+   "where": [
+    "server/src/pngCodec.ts"
    ]
   },
   {
@@ -29650,6 +29958,12 @@
    "fr": "Dreadfang, les griffes qui déchirent. Sautez ses lames, libérez qui est cloué, tenez ses trois chaînes ensemble.",
    "where": [
     "data/raids/asterion/bras_gauche/zone_8.json"
+   ]
+  },
+  {
+   "fr": "droit en double",
+   "where": [
+    "server/src/apiKeys.ts"
    ]
   },
   {
@@ -35555,6 +35869,12 @@
    ]
   },
   {
+   "fr": "entre 1 et {0} caractères attendus",
+   "where": [
+    "server/src/assetComments.ts"
+   ]
+  },
+  {
    "fr": "entre A{0} et B{1}",
    "where": [
     "ui/screens/ReplayScene.cpp"
@@ -38775,6 +39095,12 @@
    ]
   },
   {
+   "fr": "filtre de ligne inconnu",
+   "where": [
+    "server/src/pngCodec.ts"
+   ]
+  },
+  {
    "fr": "Filtre de ligne inconnu ({0}) dans les données d'image.",
    "where": [
     "server/site/fiche.js",
@@ -39388,6 +39714,12 @@
    "fr": "Fond : sombre",
    "where": [
     "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Fond transparent, sans damier.",
+   "where": [
+    "server/src/assetTemplate.ts"
    ]
   },
   {
@@ -40552,6 +40884,12 @@
    "fr": "Garde de face (bloque devant)",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Garde des couleurs proches de palette.png.",
+   "where": [
+    "server/src/assetTemplate.ts"
    ]
   },
   {
@@ -45667,6 +46005,12 @@
    ]
   },
   {
+   "fr": "Image opaque, sans transparence.",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
    "fr": "image PNG abîmée (en-tête IHDR)",
    "where": [
     "game/enemies/EnemyPackage.cpp"
@@ -45724,6 +46068,12 @@
    "fr": "Image suivante de l'animation",
    "where": [
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "image trop grande",
+   "where": [
+    "server/src/pngCodec.ts"
    ]
   },
   {
@@ -46707,6 +47057,12 @@
    "fr": "Instances de {0} joueurs",
    "where": [
     "ui/screens/RaidSheetsScene.cpp"
+   ]
+  },
+  {
+   "fr": "instant ISO 8601 attendu (ex. 2026-12-13T07:00:00Z)",
+   "where": [
+    "server/src/assetOverrides.ts"
    ]
   },
   {
@@ -47701,6 +48057,12 @@
    "fr": "joignable · requête en {0} ms",
    "where": [
     "server/site/status.js"
+   ]
+  },
+  {
+   "fr": "Joins `original.png`, `gabarit.png` et `palette.png`, puis :",
+   "where": [
+    "server/src/assetTemplate.ts"
    ]
   },
   {
@@ -49037,6 +49399,18 @@
    "fr": "L'avant-poste est libéré. Le col vous attend.",
    "where": [
     "data/levels/glacior_01.json"
+   ]
+  },
+  {
+   "fr": "L'avis auquel tu réponds n'existe plus.",
+   "where": [
+    "server/src/assetComments.ts"
+   ]
+  },
+  {
+   "fr": "L'avis n'a pas pu être enregistré.",
+   "where": [
+    "server/src/assetComments.ts"
    ]
   },
   {
@@ -50698,6 +51072,12 @@
    ]
   },
   {
+   "fr": "La capture n'a pas pu être enregistrée.",
+   "where": [
+    "server/src/assetComments.ts"
+   ]
+  },
+  {
    "fr": "La carte agrandie de la zone et de la branche, et le menu du raid (ce qu'il reste à faire, zones terminées, journal, groupe, titan), pendant un raid : le groupe continue à jouer. Dans un test : la roue d'ordres aux joueurs simulés et leurs pensées.",
    "where": [
     "ui/screens/SettingsScene.cpp"
@@ -51214,6 +51594,12 @@
    "fr": "la fiche ne dit pas ce que dit la liste",
    "where": [
     "game/tas/TasOnline.cpp"
+   ]
+  },
+  {
+   "fr": "La fiche pour une IA d'images existe pour les images PNG seulement.",
+   "where": [
+    "server/src/assetTemplate.ts"
    ]
   },
   {
@@ -53911,6 +54297,12 @@
    ]
   },
   {
+   "fr": "Le changement est seulement visuel : les collisions, les déplacements et la simulation ne changent pas, les replays et les records restent valides.",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
    "fr": "Le chat n'est ouvert que pendant un raid.",
    "where": [
     "game/raid/RaidChat.cpp"
@@ -54220,6 +54612,12 @@
    ]
   },
   {
+   "fr": "Le compte de cette clé n'est plus administrateur : la clé ne sert plus.",
+   "where": [
+    "server/src/apiKeys.ts"
+   ]
+  },
+  {
    "fr": "Le compte ne sert que sur cet ordinateur. Sur un autre, créez un nouveau compte : un code préparé ici lui transfère toutes vos données.",
    "where": [
     "ui/screens/OnlineComputer.cpp"
@@ -54293,6 +54691,7 @@
   {
    "fr": "Le corps doit être l'image PNG (image/png).",
    "where": [
+    "server/src/assetComments.ts",
     "server/src/assetOverrides.ts",
     "server/src/creationAssets.ts"
    ]
@@ -57684,6 +58083,12 @@
    "fr": "Le serveur vérifie chaque tentative d'équipe avec les entrées et la trajectoire de chaque joueur.",
    "where": [
     "ui/screens/RaceScene.cpp"
+   ]
+  },
+  {
+   "fr": "Le serveur vérifie le fichier (format, taille, pixels) ; la nouvelle version reste « proposée » jusqu'à ce qu'un administrateur l'essaie puis la publie.",
+   "where": [
+    "server/src/assetTemplate.ts"
    ]
   },
   {
@@ -61601,6 +62006,12 @@
    ]
   },
   {
+   "fr": "Lignes et colonnes comptées à partir de 1, depuis le coin en haut à gauche.",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
    "fr": "Lignes {0}–{1} sur {2}",
    "where": [
     "ui/widgets/Charts.cpp"
@@ -61793,6 +62204,12 @@
    ]
   },
   {
+   "fr": "liste d'au plus {0} identifiants de captures",
+   "where": [
+    "server/src/assetComments.ts"
+   ]
+  },
+  {
    "fr": "liste d'entiers attendue",
    "where": [
     "server/src/coopRace.ts",
@@ -61858,6 +62275,12 @@
    "fr": "liste de contrôles invalide",
    "where": [
     "server/src/spectate.ts"
+   ]
+  },
+  {
+   "fr": "liste de droits attendue (au moins un)",
+   "where": [
+    "server/src/apiKeys.ts"
    ]
   },
   {
@@ -68289,6 +68712,12 @@
    ]
   },
   {
+   "fr": "nom de fichier refusé :",
+   "where": [
+    "server/src/zip.ts"
+   ]
+  },
+  {
    "fr": "Nom de l'effet (32 caractères au plus)",
    "where": [
     "ui/screens/AdminCreations.cpp"
@@ -70578,6 +71007,12 @@
    "fr": "On peut sauter au travers par dessous et descendre avec Bas + Saut.",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "On répond à un avis, pas à une réponse : réponds à l'avis d'origine.",
+   "where": [
+    "server/src/assetComments.ts"
    ]
   },
   {
@@ -77664,6 +78099,7 @@
   {
    "fr": "PNG illisible",
    "where": [
+    "server/src/pngCodec.ts",
     "ui/studio/StudioImport.cpp"
    ]
   },
@@ -77677,6 +78113,18 @@
    "fr": "PNG refusé : illisible.",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
+   "fr": "PNG écrit invalide",
+   "where": [
+    "server/src/pngCodec.ts"
+   ]
+  },
+  {
+   "fr": "PNG écrit invalide :",
+   "where": [
+    "server/src/pngCodec.ts"
    ]
   },
   {
@@ -77834,9 +78282,21 @@
    ]
   },
   {
+   "fr": "Point d'ancrage : ({0}, {1}) dans chaque case, à partir du coin en haut à gauche. Le jeu pose ce point sur les pieds : la ligne du sol passe à y = {1}.",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
    "fr": "Point d'ancrage : au centre",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "Point d'ancrage : non défini dans les données de cette animation (le jeu pose alors le milieu du bas de la case sur les pieds) ; le gabarit n'en dessine pas.",
+   "where": [
+    "server/src/assetTemplate.ts"
    ]
   },
   {
@@ -84575,6 +85035,18 @@
    ]
   },
   {
+   "fr": "Redessine cette image (original.png) dans le style décrit plus bas, en gardant exactement sa taille ({0} × {1} pixels) et son cadrage.",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
+   "fr": "Redessine cette planche de sprites (original.png) dans le style décrit plus bas, en gardant exactement son format : un PNG de {0} × {1} pixels découpé en cases de {2} × {3} pixels ({4} colonnes × {5} lignes).",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
    "fr": "Redimensionner",
    "where": [
     "editors/level_editor/LevelEditorViewport.cpp"
@@ -90469,6 +90941,12 @@
    "fr": "Révision inconnue.",
    "where": [
     "server/src/campaignRevisions.ts"
+   ]
+  },
+  {
+   "fr": "Révision introuvable pour cet asset.",
+   "where": [
+    "server/src/assetComments.ts"
    ]
   },
   {
@@ -96910,6 +97388,12 @@
    ]
   },
   {
+   "fr": "Style voulu : <décris-le ici>.",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
    "fr": "stéréo",
    "where": [
     "ui/screens/AdminAssets.cpp"
@@ -97631,6 +98115,12 @@
    "fr": "Sur la période choisie · touchent / lancées",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Sur le gabarit, il est dessiné en ({0}, {1}), dans la case.",
+   "where": [
+    "server/src/assetTemplate.ts"
    ]
   },
   {
@@ -101890,6 +102380,12 @@
    ]
   },
   {
+   "fr": "Ton rôle d'administrateur ne permet pas ce droit : une clé ne fait jamais plus que son rôle.",
+   "where": [
+    "server/src/apiKeys.ts"
+   ]
+  },
+  {
    "fr": "Tonga",
    "where": [
     "data/online/countries.json",
@@ -103969,6 +104465,12 @@
    "fr": "Trésors",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Tu as déjà {0} clés actives : révoques-en une avant d'en créer une autre.",
+   "where": [
+    "server/src/apiKeys.ts"
    ]
   },
   {
@@ -106177,6 +106679,12 @@
    "fr": "une capture est déjà en cours",
    "where": [
     "engine/core/StackTrace.cpp"
+   ]
+  },
+  {
+   "fr": "Une capture n'est plus disponible (déjà jointe, ou envoyée depuis un autre compte) : renvoie-la.",
+   "where": [
+    "server/src/assetComments.ts"
    ]
   },
   {
@@ -108466,6 +108974,7 @@
   {
    "fr": "valeur attendue : {0}",
    "where": [
+    "server/src/apiKeys.ts",
     "server/src/validate.ts"
    ]
   },
@@ -108496,7 +109005,8 @@
   {
    "fr": "valeurs attendues : {0}",
    "where": [
-    "server/src/accountMigration.ts"
+    "server/src/accountMigration.ts",
+    "server/src/apiKeys.ts"
    ]
   },
   {
@@ -117936,6 +118446,12 @@
    ]
   },
   {
+   "fr": "{0} s au total (durée par image)",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
    "fr": "{0} s avant chaque gel, son livre lance {1} pages-lames de chaque côté : elles coupent en vol, puis restent suspendues en escalier jusqu'à sa tête quand le temps se fige. À la reprise, elles repartent.",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -119660,9 +120176,27 @@
    ]
   },
   {
+   "fr": "{0}. Fond transparent : ce qui est transparent dans l'original le reste (pas de fond, pas de damier).",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
+   "fr": "{0}. L'original est opaque (aucun pixel transparent) : le résultat l'est aussi.",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
    "fr": "{0}. Le portail du puits s'ouvre.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0}. Pas de texte, de signature, de cadre ni de grille dans l'image rendue.",
+   "where": [
+    "server/src/assetTemplate.ts"
    ]
   },
   {
@@ -119771,6 +120305,18 @@
    "fr": "{0}re victoire contre ce boss · détails dans Statistiques",
    "where": [
     "ui/screens/ResultsScene.cpp"
+   ]
+  },
+  {
+   "fr": "| (aucune) | | | | | |",
+   "where": [
+    "server/src/assetTemplate.ts"
+   ]
+  },
+  {
+   "fr": "| Animation | Ligne | Images | Colonnes | Vitesse | Boucle |",
+   "where": [
+    "server/src/assetTemplate.ts"
    ]
   },
   {

@@ -25,6 +25,7 @@ const KINDS = [
     ["backup", N_("Sauvegardes")],
     ["site", N_("Site de gestion")],
     ["asset", N_("Textures")],
+    ["key", N_("Clés API")],
     ["refused", N_("Refus")],
 ];
 
@@ -93,10 +94,32 @@ const ACTIONS = {
     admin_asset_published: [N_("Texture"), N_("a publié une révision d'une texture pour tous les joueurs")],
     admin_asset_rejected: [N_("Texture"), N_("a refusé une révision d'une texture")],
     admin_asset_restored: [N_("Texture"), N_("a remis l'original d'une texture")],
+    admin_asset_commented: [N_("Texture"), N_("a donné un avis sur une texture")],
+    admin_key_created: [N_("Clé API"), N_("a créé une clé API")],
+    admin_key_revoked: [N_("Clé API"), N_("a révoqué une clé API")],
+    admin_key_refused: [N_("Clé API"), N_("utilisation d'une clé API refusée")],
 };
+
+/** Why a key was refused (apiKeys.ts RefusalReason). */
+const KEY_REFUSALS = {
+    right: N_("droit « {0} » absent de la clé"),
+    expired: N_("clé expirée"),
+    revoked: N_("clé révoquée"),
+    role: N_("le compte n'est plus administrateur"),
+};
+const RIGHT_NAMES = { read: N_("Lire"), comment: N_("Commenter"), propose: N_("Proposer"), publish: N_("Publier") };
+
+/** The key an entry is about or came through: its name and its last 4 characters, never the key. */
+function keyText(k) {
+    return `« ${k.name} » (cpk_••••${k.last4 ?? "????"})`;
+}
 
 /** The name the entry is about (a level, an entity, a creation, a clan, an event, a title…), shown as written. */
 function subjectOf(e) {
+    // 2.151: a comment under a texture (its path and an excerpt), a key (created, revoked, refused).
+    if (e.asset_comment && e.asset?.path)
+        return [e.asset.path, e.asset.revision > 0 ? t("révision {0}", e.asset.revision) : null, `« ${e.asset_comment.excerpt} »`].filter(Boolean).join(" · ");
+    if (e.key && e.action.startsWith("admin_key_")) return [keyText(e.key), e.key.rights?.length ? e.key.rights.map((r) => t(RIGHT_NAMES[r] ?? r)).join(" · ") : null].filter(Boolean).join(" · ");
     const c = e.campaign;
     if (c) return [tn(c.level_name ?? c.level_id), c.version ? t("révision {0}", c.version) : null].filter(Boolean).join(" · ");
     if (e.enemy) return [tn(e.enemy.enemy_name ?? e.enemy.enemy_id), e.enemy.revision ? t("révision {0}", e.enemy.revision) : null].filter(Boolean).join(" · ");
@@ -120,7 +143,10 @@ function rowOf(e) {
     const subject = subjectOf(e);
     const actor = e.actor ? (e.actor.username ?? t("compte supprimé")) : t("Système");
     const extra = [];
-    if (e.reason) extra.push(t("motif : {0}", e.reason));
+    if (e.action === "admin_key_refused" && KEY_REFUSALS[e.reason]) extra.push(t(KEY_REFUSALS[e.reason], t(RIGHT_NAMES[e.key?.right] ?? e.key?.right ?? "")));
+    else if (e.reason) extra.push(t("motif : {0}", e.reason));
+    // An action made through an API key (a script, the tool, a scheduled task): which key.
+    if (e.key && !e.action.startsWith("admin_key_")) extra.push(t("via la clé {0}", keyText(e.key)));
     if (e.count > 1) extra.push(t("{0} fois", e.count));
     return h(
         "tr",

@@ -1,16 +1,17 @@
 // Site de gestion of COSMIC PLATFORMER (docs/online/SITE.md): the login with the link made in the game, the
-// header (environment, account, language, Déconnexion), the sections (Assets, Journal, État du serveur) by the
-// address's hash (#/assets, #/journal, #/status).
+// header (environment, account, language, Déconnexion), the sections (Assets, Journal, État du serveur, and since
+// 2.151 Clés API et outil) by the address's hash (#/assets, #/journal, #/status, #/keys).
 
 import { ApiError, api, errorText } from "./api.js";
 import { h, fill } from "./dom.js";
 import { initI18n, switchLanguage, t, translatePage, language, N_ } from "./i18n.js";
 import { renderAssets } from "./assets.js";
 import { renderJournal } from "./journal.js";
+import { renderKeys } from "./keys.js";
 import { renderStatus } from "./status.js";
 
 const main = document.getElementById("main");
-const SECTIONS = { assets: renderAssets, journal: renderJournal, status: renderStatus };
+const SECTIONS = { assets: renderAssets, journal: renderJournal, status: renderStatus, keys: renderKeys };
 const ENVIRONMENTS = { production: N_("Production"), staging: N_("Préproduction"), development: N_("Développement") };
 let me = null;
 let current = null;
@@ -55,7 +56,7 @@ function header() {
 }
 
 function sectionOf(hash) {
-    const m = /^#\/(assets|journal|status)(?:\?|$)/.exec(hash);
+    const m = /^#\/(assets|journal|status|keys)(?:\?|$)/.exec(hash);
     return m ? m[1] : "assets";
 }
 

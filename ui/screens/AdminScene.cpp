@@ -1824,6 +1824,30 @@ private:
             if (action == "admin_asset_restored")
                 return {"Textures", ui.theme().warm,
                         line(std::format("a rendu l'original à {}", path), prev > 0 ? std::vector<std::string>{std::format("révision {} retirée", prev)} : std::vector<std::string>{})};
+            // 2.151 (assetComments.ts): a comment (« Avis ») under the texture, on the site or through an API key; it
+            // never publishes nor refuses anything.
+            if (action == "admin_asset_commented") {
+                std::vector<std::string> more;
+                if (const Json k = jfield(e, "key", Json()); k.is_object()) more.push_back(std::format("via la clé « {} »", jstr(k, "name", "?")));
+                const int shots = jget<int>(jfield(e, "asset_comment", Json()), "images", 0);
+                if (shots > 0) more.push_back(shots > 1 ? std::format("{} captures", shots) : std::string("1 capture"));
+                return {"Textures", ui.theme().accent,
+                        line(rev > 0 ? std::format("a donné un avis sur la révision {} de {}", rev, path) : std::format("a donné un avis sur {}", path), more)};
+            }
+        }
+        // 2.151 (apiKeys.ts, docs/online/API_KEYS.md): an API key of the management site created or revoked by its
+        // owner, or one of its uses refused (once an hour per key and reason). The Journal never holds the key itself.
+        if (const Json k = jfield(e, "key", Json()); k.is_object() && action.rfind("admin_key_", 0) == 0) {
+            const std::string name = jstr(k, "name", "?"), masked = "cpk_••••" + jstr(k, "last4", "????");
+            if (action == "admin_key_created") return {"Clés API", ui.theme().accent, std::format("a créé la clé API « {} » ({})", name, masked)};
+            if (action == "admin_key_revoked") return {"Clés API", ui.theme().warm, std::format("a révoqué la clé API « {} » ({})", name, masked)};
+            if (action == "admin_key_refused") {
+                if (reason == "expired") return {"Clés API", ui.theme().danger, std::format("clé API « {} » ({}) refusée : elle a expiré", name, masked)};
+                if (reason == "revoked") return {"Clés API", ui.theme().danger, std::format("clé API « {} » ({}) refusée : elle a été révoquée", name, masked)};
+                if (reason == "role")
+                    return {"Clés API", ui.theme().danger, std::format("clé API « {} » ({}) refusée : son compte n'est plus administrateur", name, masked)};
+                return {"Clés API", ui.theme().danger, std::format("clé API « {} » ({}) refusée : il lui manque le droit « {} »", name, masked, jstr(k, "right", "?"))};
+            }
         }
         // 0305 (coopRooms.ts): an administrator seated in someone else's online room changed its level before the game.
         if (const Json coop = jfield(e, "coop", Json()); coop.is_object() && action == "admin_coop_level_changed") {
