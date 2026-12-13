@@ -53,6 +53,7 @@
 #include "ui/screens/AdminEnemies.h"
 #include "ui/screens/AdminGifts.h"
 #include "ui/screens/AdminNav.h"
+#include "ui/screens/AdminModeration.h"
 #include "ui/screens/AdminTas.h"
 #include "ui/screens/GiftArt.h"
 #include "ui/screens/ChallengeRewardsUi.h"
@@ -77,7 +78,7 @@ std::string presenceText(const std::string& p) {
 }
 
 const char* kFilters[] = {"all", "admins", "online"};
-const char* kKinds[] = {"all", "role", "challenge", "campaign", "creation", "enemy", "clan", "coop", "raid", "gift", "refused"};
+const char* kKinds[] = {"all", "role", "challenge", "campaign", "creation", "enemy", "clan", "coop", "raid", "gift", "moderation", "refused"};
 
 /// "20/11" of "2026-11-20".
 std::string shortDate(const std::string& date) { return date.size() >= 10 ? date.substr(8, 2) + "/" + date.substr(5, 2) : date; }
@@ -108,8 +109,10 @@ public:
           gifts_(g, [this](const std::string& m, bool e) { say(m, e); }, [this](const ApiResult& r) { return lostRole(r); }),
           tas_(g, [this](const std::string& m, bool e) { say(m, e); }, [this](const ApiResult& r) { return lostRole(r); }),
           reports_(g, [this](const std::string& m, bool e) { say(m, e); }),
+          moderation_(g, [this](const std::string& m, bool e) { say(m, e); }, [this](const ApiResult& r) { return lostRole(r); }),
           dashboard_(g, [this](const ApiResult& r) { return lostRole(r); }, [this](const Json& e) { return lineOf(e); }) {
         bindSections();
+        addModerationCard();
         nav_ = adminnav::NavState::load(adminnav::stateFile(), sections_);
         // The open string (`--admin <open>`, the ways back from another screen): "<section>[:<what in it>]". None (or
         // an unknown one): the section opened last on this computer, else the dashboard.
@@ -117,6 +120,7 @@ public:
         const std::string first = !o.section.empty() ? o.section : !nav_.section.empty() ? nav_.section : std::string("dashboard");
         section_ = std::max(0, adminnav::indexOf(sections_, first));
         if (o.section == "reports" && !o.arg.empty()) reports_.open(o.arg);      // "reports:<file>": that report selected
+        if (o.section == "moderation" && !o.arg.empty()) moderation_.open(o.arg);  // "moderation:comments|records"
         if (o.section == "creations" && !o.arg.empty()) creations_.open(o.arg);  // 2.59 "creations:<kind>[:new|:<id>]"
         if (o.section == "assets" && !o.arg.empty()) assets_.open(o.arg);        // 2.63: the way back from a sheet
         if (o.section == "campaign" && !o.arg.empty()) campaignSelect_ = o.arg;  // 2.45: that level's history open
@@ -263,7 +267,11 @@ private:
             const int i = adminnav::indexOf(sections_, id);
             if (i >= 0) hooks_[static_cast<size_t>(i)] = std::move(h);
         };
-        bind("dashboard", {.enter = [this](bool f) { dashboard_.enter(f); },
+        bind("dashboard", {.enter =
+                               [this](bool f) {
+                                   dashboard_.enter(f);
+                                   if (f || moderation_.pending() < 0) moderation_.loadSummary();  // its card
+                               },
                            .draw = [this](const Rect& r) { dashboard_.draw(r, [this](const std::string& id) { go(id); }); }});
         // The players and the admins are read with the screen (reloadAll), not again at each visit.
         bind("players", {.draw = [this](const Rect& r) { drawPlayers(r); }});
@@ -271,6 +279,16 @@ private:
                        .draw = [this](const Rect& r) { clans_.draw(r); },
                        .modal = [this] { return clans_.modal(); },
                        .drawModal = [this] { clans_.drawModal(); }});
+        bind("moderation", {.enter = [this](bool f) { moderation_.enter(f); },
+                            .draw = [this](const Rect& r) { moderation_.draw(r); },
+                            .modal = [this] { return moderation_.modal(); },
+                            .drawModal = [this] { moderation_.drawModal(); },  // « Supprimer ce commentaire ? », « Rejeter ce record ? »
+                            .drawTooltip =
+                                [this] {
+                                    if (!moderation_.modal()) moderation_.drawTooltip();  // what each decision does
+                                },
+                            .capturesBack = [this] { return moderation_.capturesBack(); },
+                            .badge = [this] { return std::max(0, moderation_.pending()); }});  // what waits for a decision
         bind("gifts", {.enter = [this](bool f) { gifts_.enter(f); }, .draw = [this](const Rect& r) { gifts_.draw(r); }});
         bind("campaign", {.enter =
                               [this](bool f) {
@@ -331,6 +349,28 @@ private:
                      .drawTooltip = [this] { tas_.drawTooltip(); },  // the training curve's point or window
                      .capturesBack = [this] { return tas_.capturesBack(); },
                      .capturesTabs = [this] { return tas_.capturesTabs(); }});  // 2.98: the curve's own tabs
+    }
+
+    /// The dashboard's « Modération » card: what waits for a decision (the summary's counts, read with the dashboard).
+    void addModerationCard() {
+        dashboard_.addCards = [this](std::vector<AdminCard>& cards) {
+            AdminCard card{"moderation", "Modération", "shield", "Ouvrir la modération", 1, [this](AdminCardText& t) {
+                               const Theme& th = g_.ui.theme();
+                               if (moderation_.pending() < 0) {
+                                   if (!moderation_.summaryError().empty()) t.line(moderation_.summaryError(), th.danger, 15);
+                                   else t.line("Chargement…", th.textDim);
+                                   return;
+                               }
+                               const int c = moderation_.commentsReported(), r = moderation_.recordsPending();
+                               t.figures({{std::to_string(c), c > 1 ? "commentaires signalés" : "commentaire signalé"},
+                                          {std::to_string(r), r > 1 ? "records à vérifier" : "record à vérifier"}},
+                                         c + r > 0 ? th.danger : th.accent);
+                               if (c + r == 0) t.line("Rien n'attend de décision.", th.textDim, 14);
+                               else if (moderation_.commentsHidden() > 0)
+                                   t.line(fmt("Masqués en attente : {0}", moderation_.commentsHidden()), th.textDim, 14);
+                           }};
+            cards.insert(cards.begin() + std::min<size_t>(1, cards.size()), std::move(card));
+        };
     }
 
     const std::string& current() const { return sections_[static_cast<size_t>(section_)].id; }
@@ -738,6 +778,8 @@ private:
     void reloadAll() {
         loadPlayers();
         loadAdmins();
+        // The moderation's counts (its entry's badge, the dashboard's card), unless the section shown reads them itself.
+        if (current() != "moderation" && current() != "dashboard") moderation_.loadSummary();
         const Hooks& h = hooks_[static_cast<size_t>(section_)];
         if (h.enter) h.enter(true);
     }
@@ -750,7 +792,7 @@ private:
 
     void loadPlayers() {
         std::string path = std::string("/api/v1/admin/players?limit=50&filter=") + kFilters[filter_] + "&offset=" + std::to_string(offset_);
-        if (search_.size() >= 2) path += "&q=" + search_;
+        if (search_.size() >= 2) path += "&q=" + online::encodeQueryValue(search_);
         int gen = ++playersGen_;
         busy_ = true;
         g_.online.get(path, OnlineService::guard(life_, [this, gen](const ApiResult& r) {
@@ -1656,6 +1698,10 @@ private:
 
     LogLine lineOf(const Json& e) {
         UIContext& ui = g_.ui;
+        // ADMINISTRATION › Modération: a reported comment restored or removed, a held record validated or rejected.
+        bool removal = false;
+        if (std::string t = AdminModeration::journalText(e, &removal); !t.empty())
+            return {"Modération", removal ? ui.theme().danger : ui.theme().success, t};
         std::string action = jstr(e, "action");
         std::string target = e.contains("target") && e["target"].is_object() ? jstr(e["target"], "username", "un compte supprimé") : "";
         std::string reason = jstr(e, "reason");
@@ -2001,7 +2047,7 @@ private:
         ui.pushId("log");
         float y = in.y, fh = ui.s(46);
         int kind = kind_;
-        float kr = chips("kind", in.x, y, fh, {"Toutes les actions", "Rôles", "Défis", "Campagne", "Créations", "Ennemis", "Clans", "Coop", "Raids", "Cadeaux", "Refus"}, kind, in.right());
+        float kr = chips("kind", in.x, y, fh, {"Toutes les actions", "Rôles", "Défis", "Campagne", "Créations", "Ennemis", "Clans", "Coop", "Raids", "Cadeaux", "Modération", "Refus"}, kind, in.right());
         std::vector<std::string> who{"Tous"};
         for (const auto& a : admins_) who.push_back(jstr(a, "username"));
         int actor = std::min(actor_, static_cast<int>(who.size()) - 1);
@@ -2137,6 +2183,7 @@ private:
     AdminGifts gifts_;  // « Cadeaux »: rewards given to players
     AdminTas tas_;      // « TAS »: the machine's runs improved on this computer
     AdminReports reports_;  // « Rapports »: the performance, hang and crash reports of this computer
+    AdminModeration moderation_;  // « Modération »: the reported comments, the records held for review
     AdminDashboard dashboard_;  // « Tableau de bord »: the screen's home
     std::vector<adminnav::Section> sections_ = adminnav::catalog();
     std::vector<Hooks> hooks_;  // one per section

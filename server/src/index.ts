@@ -5,6 +5,7 @@ import * as admin from "./admin";
 import * as adminChallenges from "./adminChallenges";
 import * as adminRoles from "./adminRoles";
 import * as migration from "./accountMigration";
+import * as moderation from "./moderation";
 import * as backups from "./backups";
 import { login, logout, me, optionalAuth, refresh, register, releaseClosedUsernames, usernameAvailable, type AuthInfo } from "./auth";
 import * as friends from "./friends";
@@ -478,6 +479,12 @@ route("GET", `${V}/admin/players`, (ctx) => adminRoles.listPlayers(ctx));
 route("GET", `${V}/admin/players/{playerId}/levels`, (ctx) => adminRoles.playerLevels(ctx)); // 2.75
 route("POST", `${V}/admin/players/{playerId}/role`, (ctx) => adminRoles.setRole(ctx));
 route("GET", `${V}/admin/log`, (ctx) => adminRoles.listLog(ctx));
+// ADMINISTRATION › Modération (moderation.ts): the reported comments and the records held for review, with the role.
+route("GET", `${V}/admin/moderation/summary`, (ctx) => moderation.summary(ctx));
+route("GET", `${V}/admin/moderation/comments`, (ctx) => moderation.listComments(ctx));
+route("POST", `${V}/admin/moderation/comments/{commentId}`, (ctx) => moderation.moderate(ctx));
+route("GET", `${V}/admin/moderation/records`, (ctx) => moderation.listRecords(ctx));
+route("POST", `${V}/admin/moderation/records/{recordId}/review`, (ctx) => moderation.reviewRecord(ctx));
 // Backups of all the data (docs/online/BACKUP.md): server-side copies, encrypted download,
 // import in parts, check, apply step by step (maintenance meanwhile), abandon.
 route("GET", `${V}/admin/backups`, (ctx) => backups.listBackups(ctx));
