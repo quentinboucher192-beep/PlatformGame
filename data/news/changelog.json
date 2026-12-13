@@ -1,4 +1,10 @@
 {
+  "2.149.0": [
+    "Site de gestion (étape 2) : la fiche d'une texture montre l'avant et l'après (côte à côte, superposés avec un curseur, ou animés sur la planche), avec zoom et choix du fond. On y importe un PNG par glisser-déposer ou « Choisir un fichier… ».",
+    "Le serveur vérifie chaque PNG importé (format, dimensions identiques à l'original, image complète, poids) et refuse les fichiers dont le jeu se sert comme donnée. Ensuite : « Essayer d'abord dans mon jeu », Publier, Refuser ou Revenir à l'original, avec l'historique de chaque texture et un dossier « Modifiés et propositions ».",
+    "En jeu : une texture publiée est téléchargée en arrière-plan, vérifiée et copiée dans ton dossier, puis une fenêtre « Nouvelles textures » s'ouvre dans les menus (jamais pendant une partie) avec la progression et l'avant/après. Les textures changent sans relancer le jeu, et restent hors ligne.",
+    "En cas d'échec : « Réessayer » ou « Jouer avec l'ancienne version ». Un essai n'est visible que par l'admin qui l'a lancé. Le Journal d'ADMINISTRATION décrit chaque décision sur une texture."
+  ],
   "2.148.0": [
     "Site de gestion (étape 1) : ADMINISTRATION › Assets et le Tableau de bord ont un bouton « Ouvrir le site de gestion », qui ouvre le site dans le navigateur avec un lien de connexion valable 5 minutes et une seule fois (« Copier le lien » s'il ne s'ouvre pas).",
     "Sur le site : les 1 563 fichiers du jeu rangés par dossiers comme dans le jeu (personnages, ennemis par monde, boss, décors par planète, interface, effets, musiques, sons…), recherche, filtres par type, aperçu, animations et sons lus dans la page, et à quoi sert chaque fichier.",
