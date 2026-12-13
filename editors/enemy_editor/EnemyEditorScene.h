@@ -189,6 +189,7 @@ private:
     // ---- documents and explorer (EnemyEditorFiles.cpp)
     /// An entity open in a tab, while another one is shown (the one shown lives in the editor's own members).
     struct Doc {
+        Doc() = default;  // not an aggregate: `Doc{}` would copy-list-initialize the history's explicit constructor
         std::string id;
         EnemyDefinition work;
         bool dirty = false;
