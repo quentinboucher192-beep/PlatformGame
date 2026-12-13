@@ -215,7 +215,13 @@ function badgesOf(path) {
     const out = [];
     // A texture Claude draws in the atelier (GET /ai/locks): not to be drawn on two computers at once.
     const l = S.aiLocks.get(path);
-    if (l) out.push(["drawing", "✎", l.mine ? t("En cours de dessin par Claude sur ce poste") : t("En cours de dessin par Claude sur un autre poste ({0})", l.key ? t("{0} (clé API)", l.by || "?") : l.by || "?")]);
+    if (l) {
+        // Who draws (this computer, the API key's name or the account) and how far, as said by the one drawing.
+        const who = l.mine ? t("ce poste") : l.key ? l.key_name || t("{0} (clé API)", l.by || "?") : l.by || "?";
+        const done = Number.isInteger(l.progress) ? t("{0} %", l.progress) : "";
+        const title = l.mine ? t("En cours de dessin par Claude sur ce poste") : t("En cours de dessin par Claude sur un autre poste ({0})", who);
+        out.push(["drawing", done ? `✎ ${done} · ${who}` : `✎ ${who}`, done ? `${title} · ${t("{0} % du dessin fait", l.progress)}` : title]);
+    }
     const c = S.changes.get(path);
     if (!c) return out;
     if (c.published) out.push(["published", t("Modifié"), t("Révision {0} en ligne", c.published.revision)]);

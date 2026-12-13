@@ -198,7 +198,7 @@ table.log { width: 100%; border-collapse: collapse; }
 .grid-note { margin: -.4rem 0 .7rem; }
 .badges { display: flex; flex-wrap: wrap; gap: .25rem; min-width: 0; }
 .detail .badges { margin: -.3rem 0 .6rem; }
-.badge { font-size: .72rem; font-weight: 600; line-height: 1.45; padding: 0 .45rem; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.badge { font-size: .72rem; font-weight: 600; line-height: 1.45; padding: 0 .45rem; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .state-published { color: var(--success); border-color: var(--success); }
 .state-proposed { color: var(--warm); border-color: var(--warm); }
 .state-versions { color: var(--dim); border-color: var(--dim); }

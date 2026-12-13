@@ -16489,6 +16489,12 @@
    ]
   },
   {
+   "fr": "ce poste",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "ce pouvoir n'est pas porté là",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -116030,6 +116036,12 @@
    ]
   },
   {
+   "fr": "{0} %",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "{0} %  ·  terminé",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
@@ -116057,6 +116069,12 @@
    "fr": "{0} % de sa vie partagée ôtés · {1}",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} % du dessin fait",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -122849,6 +122867,12 @@
    "fr": "{0}re victoire contre ce boss · détails dans Statistiques",
    "where": [
     "ui/screens/ResultsScene.cpp"
+   ]
+  },
+  {
+   "fr": "{chemin: 0 à 100} attendu, {0} chemins au plus",
+   "where": [
+    "server/src/aiDraw.ts"
    ]
   },
   {

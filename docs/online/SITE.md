@@ -427,8 +427,10 @@ Claude redessine des textures en dessin vectoriel, case par case, depuis le site
   dans Assets (sur la vignette et sur ses dossiers, relu toutes les 10 s et dès le retour sur l'onglet) et dans la file de l'atelier,
   ne peut pas la dessiner (409 `AI_TEXTURE_BUSY`, `details.by`, `details.since`, `details.key`) et la
   saute en enchaînant. Une **clé API** (droit `propose`) peut tenir une texture aussi
-  (`POST /site/ai/locks {paths, release}`) : un dessin fait hors du site (cosmic-assets, Claude Code) est
-  marqué ✎ « (clé API) » de la même façon.
+  (`POST /site/ai/locks {paths, release, progress}`) : un dessin fait hors du site (cosmic-assets, Claude
+  Code) est marqué ✎ de la même façon. Le badge ✎ dit l'avancement et qui dessine : « ✎ 40 % · ce poste »,
+  « ✎ 40 % · <nom de la clé> » ou « ✎ 40 % · <compte> » (`progress` 0 à 100, dit par celui qui dessine :
+  l'atelier l'envoie après une case dessinée, au plus toutes les 30 s ; migration 0331).
 * **Discussion** : une case choisie montre sa conversation ; la réponse s'écrit en direct (le SVG est
   résumé à sa longueur, le dessin montré dessous) ; un message (Entrée envoie, Maj+Entrée va à la ligne)
   demande une correction à Claude, qui garde la conversation de la case ; « Redessiner cette case »

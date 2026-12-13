@@ -30,6 +30,7 @@ const REFS_MAX = 40_000;
 const PARALLEL = 3;
 /** The textures held are renewed this often (the server lets a hold lapse after 3 minutes). */
 const HOLD_MS = 60_000;
+const HOLD_PROGRESS_MS = 30_000;
 const EFFORTS = [
     ["low", N_("Rapide")],
     ["medium", N_("Normal")],
@@ -537,6 +538,7 @@ async function turns(item, cell, review) {
         item.proposed = null; // A new drawing: not proposed yet.
         A.drawnNow++;
         keepWork();
+        if (Date.now() - (A.lastHold ?? 0) > HOLD_PROGRESS_MS) hold(); // the % of the ✎, without spending the write limit
         showCell(cell);
         chatOf(cell);
         if (reviewed) break;
@@ -674,14 +676,22 @@ function setLocks(list) {
 }
 
 /** Renews this page's holds (and drops the others of this session), then marks the textures held elsewhere. */
+/** How far a texture is (0 to 100), shown next to its ✎ in Assets. */
+function percentOf(item) {
+    const todo = item.cells?.filter((c) => c.state !== "empty") ?? [];
+    return todo.length ? Math.round((100 * todo.filter((c) => c.state === "done" || c.state === "keep").length) / todo.length) : 0;
+}
+
 async function hold() {
     if (!A) return;
     const box = A.box;
     const paths = held();
     const release = [...A.touched].filter((p) => !paths.includes(p));
+    const progress = Object.fromEntries(A.items.filter((it) => paths.includes(it.path)).map((it) => [it.path, percentOf(it)]));
     A.touched = new Set(paths);
+    A.lastHold = Date.now();
     try {
-        const r = await api("POST", "/ai/locks", { paths, release });
+        const r = await api("POST", "/ai/locks", { paths, release, progress });
         if (A?.box === box) setLocks(r.locks);
     } catch (e) {
         if (e instanceof ApiError && e.sessionLost && A?.box === box) A.env.failed(e);

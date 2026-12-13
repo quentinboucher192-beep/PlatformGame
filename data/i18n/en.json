@@ -21717,6 +21717,8 @@
     "{0} : {1} {1|case dessinée|cases dessinées}": "{0}: {1} {1|frame drawn|frames drawn}",
     "{0} {0|texture en cours|textures en cours} de dessin par Claude": "{0} {0|texture|textures} being drawn by Claude",
     "Le site a été mis à jour : la page se rechargera d'elle-même dès que rien de ce qui est en cours ne risque d'être perdu.": "The site has been updated: the page will reload by itself as soon as nothing in progress could be lost.",
-    "Recharger maintenant": "Reload now"
+    "Recharger maintenant": "Reload now",
+    "ce poste": "this computer",
+    "{0} % du dessin fait": "{0}% of the drawing done"
   }
 }

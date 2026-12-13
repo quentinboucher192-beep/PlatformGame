@@ -418,7 +418,17 @@ describe("Atelier Claude › deux postes", () => {
         // A key without the right to propose sees the holds, and holds nothing.
         const reader = await site("POST", "/keys", cookie, { name: "Lecture", rights: ["read"], expires_in_days: 30 });
         expect((await api("POST", `${V}/site/ai/locks`, { body: { paths: [NOVA] }, headers: { authorization: `Bearer ${reader.body.data.key}` } })).status).toBe(403);
+        // Who draws (the key's name) and how far, next to the ✎; a progress out of 0 to 100 is refused.
+        await api("POST", `${V}/site/ai/locks`, { body: { paths: [ICON], progress: { [ICON]: 40, [NOVA]: 90 } }, headers: key });
+        expect((await site("GET", "/ai/locks", cookie)).body.data.locks).toEqual([expect.objectContaining({ path: ICON, key_name: "Claude Code", progress: 40 })]);
+        for (const progress of [{ [ICON]: 101 }, { [ICON]: 2.5 }, { [ICON]: "40" }, [40]])
+            expect((await api("POST", `${V}/site/ai/locks`, { body: { paths: [ICON], progress }, headers: key })).status).toBe(400);
         await api("POST", `${V}/site/ai/locks`, { body: { paths: [], release: [ICON] }, headers: key });
         expect((await site("GET", "/ai/locks", cookie)).body.data.locks).toEqual([]);
+        // Taken by another session once lapsed: its progress starts again unknown.
+        await site("POST", "/ai/locks", cookie, { paths: [ICON], progress: { [ICON]: 70 } });
+        await env.DB.prepare("UPDATE ai_locks SET expires_at = '2000-01-01T00:00:00.000Z'").run();
+        await api("POST", `${V}/site/ai/locks`, { body: { paths: [ICON] }, headers: key });
+        expect((await site("GET", "/ai/locks", cookie)).body.data.locks).toEqual([expect.objectContaining({ path: ICON, key: true, progress: null })]);
     });
 });

@@ -155,26 +155,41 @@ function claimStatement(ctx: Ctx, auth: SiteAuth, paths: string[]): D1PreparedSt
         `INSERT INTO ai_locks (path, session, player_id, since, expires_at)
          SELECT value, ?1, ?2, ?3, ?4 FROM json_each(?5) WHERE true
          ON CONFLICT (path) DO UPDATE SET session = excluded.session, player_id = excluded.player_id, expires_at = excluded.expires_at,
-             since = CASE WHEN ai_locks.session = excluded.session THEN ai_locks.since ELSE excluded.since END
+             since = CASE WHEN ai_locks.session = excluded.session THEN ai_locks.since ELSE excluded.since END,
+             progress = CASE WHEN ai_locks.session = excluded.session THEN ai_locks.progress ELSE NULL END
          WHERE ai_locks.session = excluded.session OR ai_locks.expires_at <= excluded.since`,
     ).bind(auth.sessionHash, auth.player.id, now.toISOString(), new Date(now.getTime() + LOCK_SECONDS * 1000).toISOString(), JSON.stringify(paths));
 }
 
-const LOCK_LIST = `SELECT l.path, l.session, l.since, p.username FROM ai_locks l LEFT JOIN players p ON p.id = l.player_id WHERE l.expires_at > ?1 ORDER BY l.path`;
+const LOCK_LIST = `SELECT l.path, l.session, l.since, l.progress, p.username, k.name AS key_name FROM ai_locks l
+    LEFT JOIN players p ON p.id = l.player_id LEFT JOIN api_keys k ON l.session = 'key:' || k.id WHERE l.expires_at > ?1 ORDER BY l.path`;
+type LockRow = { path: string; session: string; since: string; progress: number | null; username: string | null; key_name: string | null };
 
-function lockList(rows: { path: string; session: string; since: string; username: string | null }[], auth: SiteAuth) {
-    return rows.map((r) => ({ path: r.path, by: r.username ?? "", since: r.since, mine: r.session === auth.sessionHash, key: r.session.startsWith("key:") }));
+function lockList(rows: LockRow[], auth: SiteAuth) {
+    return rows.map((r) => ({
+        path: r.path,
+        by: r.username ?? "",
+        since: r.since,
+        mine: r.session === auth.sessionHash,
+        key: r.session.startsWith("key:"),
+        key_name: r.key_name,
+        progress: r.progress,
+    }));
 }
 
-/** GET /site/ai/locks — {locks: [{path, by, since, mine, key}]}: `mine`, held by this session; `key`, by an API key. */
+/**
+ * GET /site/ai/locks — {locks: [{path, by, since, mine, key, key_name, progress}]}: `mine`, held by this session; `key`,
+ * by an API key (`key_name`, its name); `progress`, 0 to 100 as said by the holder, or null.
+ */
 export async function locks(ctx: Ctx, auth: SiteAuth): Promise<Response> {
-    const { results } = await ctx.env.DB.prepare(LOCK_LIST).bind(nowIso()).all<{ path: string; session: string; since: string; username: string | null }>();
+    const { results } = await ctx.env.DB.prepare(LOCK_LIST).bind(nowIso()).all<LockRow>();
     return json(ctx, { locks: lockList(results, auth) });
 }
 
 /**
- * POST /site/ai/locks {paths, release?} — this session holds `paths` (those of the pack; another session's stay its)
- * and lets `release` go (only those: two tabs of one session each hold their own textures).
+ * POST /site/ai/locks {paths, release?, progress?} — this session holds `paths` (those of the pack; another session's
+ * stay its) and lets `release` go (only those: two tabs of one session each hold their own textures); `progress`
+ * {path: 0 to 100} says how far the drawing of its own textures is.
  */
 export async function holdLocks(ctx: Ctx, auth: SiteAuth): Promise<Response> {
     await rateLimit(ctx, RULES.siteWrite, "player:" + auth.player.id);
@@ -187,14 +202,21 @@ export async function holdLocks(ctx: Ctx, auth: SiteAuth): Promise<Response> {
     const pack = await loadCurrentPack(ctx.env);
     const paths = list("paths", body.paths).filter((p) => pack?.byPath.has(p));
     const release = list("release", body.release ?? []).filter((p) => !paths.includes(p));
+    const progress = body.progress ?? {};
+    const pct = (v: unknown) => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 100;
+    if (!isObj(progress) || Object.keys(progress).length > LOCKS_MAX || !Object.entries(progress).every(([p, v]) => p.length <= 512 && pct(v)))
+        throw Errors.validation([{ field: "progress", message: `{chemin: 0 à 100} attendu, ${LOCKS_MAX} chemins au plus` }]);
     const now = nowIso();
     const db = ctx.env.DB;
     const out = await db.batch([
         db.prepare("DELETE FROM ai_locks WHERE expires_at <= ?1 OR (session = ?2 AND path IN (SELECT value FROM json_each(?3)))").bind(now, auth.sessionHash, JSON.stringify(release)),
         claimStatement(ctx, auth, paths),
+        db
+            .prepare("UPDATE ai_locks SET progress = (SELECT value FROM json_each(?2) WHERE key = ai_locks.path) WHERE session = ?1 AND path IN (SELECT key FROM json_each(?2))")
+            .bind(auth.sessionHash, JSON.stringify(progress)),
         db.prepare(LOCK_LIST).bind(now),
     ]);
-    return json(ctx, { locks: lockList(out[2]!.results as { path: string; session: string; since: string; username: string | null }[], auth) });
+    return json(ctx, { locks: lockList(out[3]!.results as LockRow[], auth) });
 }
 
 // ------------------------------------------------------------------ the conversation sent by the browser
