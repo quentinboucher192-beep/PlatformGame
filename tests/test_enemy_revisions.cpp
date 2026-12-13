@@ -4,9 +4,12 @@
 // fingerprint), so an older level revision (replays, records, challenges) keeps its definition.
 
 #include "editors/enemy_editor/EnemyEditAccess.h"
+#include "engine/core/Paths.h"
 #include "game/content/ContentDatabase.h"
 #include "game/online/EnemyPublication.h"
+#include "game/online/EnemyRevisions.h"
 #include "game/online/LevelFingerprint.h"
+#include "packaging/Sha256.h"
 #include "tests/TestFramework.h"
 
 using namespace cosmic;
@@ -63,4 +66,43 @@ TEST_CASE("Enemy revisions: only the level revisions bound to a revision play it
     EnemyDefinition other = changed;
     other.id = "not_a_native_enemy";
     CHECK(!content.setEnemyRevision(1, other));
+}
+
+// 2.150 (« Nouvelles entités natives »): the public manifest gives each revision the records choice of the levels it
+// republished (`levels: [{level_id, records}]`). A game that does not know the field reads the rest as before: the
+// same revisions to download, a malformed list changing nothing.
+TEST_CASE("Enemy revisions: the manifest's records choices (`levels`) change nothing for a parser that ignores them") {
+    ContentDatabase content;
+    content.reload();
+    CHECK(content.isNativeEnemy("golem"));
+    auto manifest = [](const Json& levels, bool withLevels) {
+        Json revs = Json::array();
+        for (int r = 1; r <= 2; ++r) {
+            const std::string bytes = "{\"format\": \"cosmic.enemy\", \"id\": \"golem\", \"rev\": " + std::to_string(r) + "}";
+            Json rev = {{"revision", r},
+                        {"sha256", Sha256::hex(bytes)},
+                        {"size", bytes.size()},
+                        {"min_game_version", "2.0.0"},
+                        {"path", "/api/v1/enemies/golem/revisions/" + std::to_string(r) + "/file"}};
+            if (withLevels) rev["levels"] = levels;
+            revs.push_back(rev);
+        }
+        return Json{{"format", "cosmic.enemy_revisions"},
+                    {"enemies", Json::array({{{"enemy_id", "golem"}, {"current", 2}, {"revisions", revs}}})},
+                    {"deleted", Json::array()},
+                    {"assets", Json::array()}};
+    };
+    auto todoOf = [&](const Json& m, const std::string& dir) {
+        EnemyRevisionStore store(Paths::userDir() / dir);
+        std::vector<std::pair<std::string, int>> out;
+        for (const EnemyRevisionFile& f : store.applyManifest(m, "https://test", content, "2.150.0")) out.push_back({f.enemyId, f.revision});
+        return out;
+    };
+    const Json levels = Json::array({{{"level_id", "sylvanox_03"}, {"records", "reset"}}, {{"level_id", "glacior_02"}, {"records", "keep"}}});
+    const auto plain = todoOf(manifest(Json(), false), "rev_levels_plain");
+    CHECK(plain.size() == 2 && plain[0].first == "golem" && plain[1].second == 2);
+    CHECK(todoOf(manifest(levels, true), "rev_levels_listed") == plain);
+    // Malformed (another type, unknown entries): the same.
+    CHECK(todoOf(manifest(Json("reset"), true), "rev_levels_string") == plain);
+    CHECK(todoOf(manifest(Json::array({1, "x", Json::object(), {{"level_id", 5}, {"records", "maybe"}}}), true), "rev_levels_odd") == plain);
 }

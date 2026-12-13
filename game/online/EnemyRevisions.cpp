@@ -85,6 +85,21 @@ std::optional<EnemyRevisionFile> parseRevision(const std::string& enemyId, const
 }
 }  // namespace
 
+std::vector<EnemyLevelRecords> parseLevelRecords(const Json& revision, bool* listed) {
+    std::vector<EnemyLevelRecords> out;
+    const bool isList = revision.is_object() && revision.contains("levels") && revision["levels"].is_array();
+    if (listed) *listed = isList;
+    if (!isList) return out;
+    for (const Json& l : revision["levels"]) {
+        if (!l.is_object() || out.size() >= 200) continue;
+        const std::string id = jstr(l, "level_id"), records = jstr(l, "records");
+        if (!safeId(id) || (records != "reset" && records != "keep")) continue;
+        if (std::any_of(out.begin(), out.end(), [&](const EnemyLevelRecords& o) { return o.levelId == id; })) continue;
+        out.push_back({id, records == "reset"});
+    }
+    return out;
+}
+
 std::optional<EnemyDefinition> EnemyRevisionStore::parseDefinition(const ContentDatabase& content, const std::string& enemyId, const std::string& text,
                                                                    std::string* error) {
     auto fail = [&](const std::string& why) -> std::optional<EnemyDefinition> {
@@ -185,6 +200,8 @@ std::vector<EnemyRevisionFile> EnemyRevisionStore::applyManifest(const Json& dat
             if (!f) continue;
             f->created = made;
             f->name = jstr(e, "name", id);
+            f->current = cur;
+            f->levels = parseLevelRecords(r, &f->levelsListed);
             if (!f->minGameVersion.empty() && versionNewer(f->minGameVersion, gameVersion)) continue;  // made with a newer game
             auto it = files.find(key(id, f->revision));
             bool have = it != files.end() && jstr(*it, "sha256") == f->sha256;

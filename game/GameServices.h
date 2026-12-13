@@ -289,18 +289,20 @@ public:
     /// GET /enemies/revisions, every revision missing downloaded and checked. Offline, those
     /// kept on this computer are given to the content at start.
     EnemyRevisionStore enemyRevisions;
-    /// « Nouveaux contenus » (game/online/EnemySync.h): the entities this game misses or has in another version
-    /// (natives edited online, entities made online with their animation and sheet), downloaded and checked when
-    /// the game connects (at start, when it comes back online, every 30 minutes). The blocking screen
-    /// (ui/screens/ContentSyncScene) is shown meanwhile, never during a level.
+    /// « Nouvelles entités natives » (game/online/EnemySync.h): the entities this game misses or has in another version
+    /// (natives edited online, entities made online with their animation and sheet), found when the game connects (at
+    /// start, when it comes back online, every 30 minutes), downloaded and checked behind the update modal
+    /// (ui/screens/AssetUpdateScene, 2.150: the same as the textures'), only at a « moment sûr », never during a level.
     EnemySync enemySync;
-    /// The blocking screen of enemySync is on the stack (set by the screen itself).
-    bool contentSyncShown = false;
     /// 2.149 (docs/ASSET_OVERRIDES.md): the textures replaced from the management site (<user folder>/asset_overrides),
     /// drawn instead of the installed ones; an update is shown by its modal (ui/screens/AssetUpdateScene) at a « moment sûr ».
     AssetOverrideSync assetOverrides;
-    /// That modal is on the stack (set by the screen itself).
+    /// The update modal (textures and entities) is on the stack (set by the screen itself).
     bool assetUpdateShown = false;
+    /// 2.150: a « moment sûr » now (assetovr::safeMoment): every scene of the stack a menu of assetovr::safeScreens or
+    /// the update modal, no change of the stack under way, no team game kept for its rejoin window. The modal opens
+    /// only then, and the entities downloaded are installed only then (never during a level).
+    bool atSafeMoment() const;
     OnlineState lastOnlineState_ = OnlineState::Idle;
     /// Every revision of those runs (docs/TAS.md « Historique des TAS »): the history of each level and
     /// category, the revisions of the installed version downloaded after the current runs and played

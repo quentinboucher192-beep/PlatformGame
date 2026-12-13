@@ -241,9 +241,10 @@ void GameServices::updateCampaignRevisions(float dt) {
     if (campaignApplyPending_ && news.scanned()) applyCampaignRevisions();
     tasOnline.update(dt);
     tasTraining.update(dt);
-    // « Nouveaux contenus »: the entities downloaded are given to the content between two frames, never while a
-    // level is played (its world keeps the definitions it started with).
-    if (enemySync.update(dt, !app.anySceneHoldsNotifications(), content, enemyRevisions)) {
+    // « Nouvelles entités natives »: the entities downloaded are given to the content between two frames, only at a
+    // « moment sûr » (2.150: the update modal over a menu), never while a level is played (its world keeps the
+    // definitions it started with).
+    if (enemySync.update(dt, atSafeMoment(), content, enemyRevisions)) {
         online.fingerprints().clear();
         ratings.contentChanged();
     }
@@ -255,6 +256,12 @@ void GameServices::updateCampaignRevisions(float dt) {
     if (!campaignFetch_ || campaignRefreshing_ || !online.usable()) return;
     campaignTimer_ += dt;
     if (campaignTimer_ >= 30.0f * 60.0f) refreshCampaignRevisions();
+}
+
+bool GameServices::atSafeMoment() const {
+    std::vector<std::string> stack;
+    for (const Scene* sc : app.sceneStack()) stack.emplace_back(sc ? sc->safeMomentName() : "");
+    return assetovr::safeMoment(stack, app.stackChangePending() || app.transitioning(), keptGame != nullptr);
 }
 
 void GameServices::refreshCampaignRevisions(std::function<void(const std::string&)> done) {
@@ -275,7 +282,8 @@ void GameServices::refreshCampaignRevisions(std::function<void(const std::string
             enemyRevisions.save();
             enemyRevisions.applyTo(content, server, COSMIC_VERSION_STRING);
             // What is missing (an entity made online also needs its animation and its sheet): downloaded and
-            // checked behind the blocking « Nouveaux contenus » screen, then the campaign's manifest.
+            // checked behind the update modal (« Nouvelles entités natives », at a « moment sûr »), then the
+            // campaign's manifest.
             const auto assets = enemyRevisions.manifestAssets();
             std::set<std::string> missing;
             for (const EnemyAssetFile& a : enemyRevisions.missingAssets()) missing.insert(a.path);
@@ -296,13 +304,17 @@ void GameServices::refreshCampaignRevisions(std::function<void(const std::string
             EnemyRefs refs = EnemyRefs::ofGame(content, &app.resources());
             for (const EnemyRevisionFile& f : todo) refs.enemies.insert(f.enemyId);
             for (const auto& [id, name] : enemyRevisions.createdEnemies(server)) refs.enemies.insert(id);
-            enemySync.begin(std::move(jobs), std::move(refs), assets, [this, done, server](const std::string& errors) {
-                enemyRevisions.save();
-                enemyRevisions.applyTo(content, server, COSMIC_VERSION_STRING);
-                online.fingerprints().clear();
-                ratings.contentChanged();
-                fetchCampaignManifest(done, errors);
-            });
+            // The definitions played before the update are kept for the modal's « CE QUI CHANGE » (nothing installed yet).
+            enemySync.begin(
+                std::move(jobs), std::move(refs), assets,
+                [this, done, server](const std::string& errors) {
+                    enemyRevisions.save();
+                    enemyRevisions.applyTo(content, server, COSMIC_VERSION_STRING);
+                    online.fingerprints().clear();
+                    ratings.contentChanged();
+                    fetchCampaignManifest(done, errors);
+                },
+                &content);
         },
         false);
 }

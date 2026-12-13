@@ -16,6 +16,13 @@ namespace cosmic {
 
 class ContentDatabase;
 
+/// 2.150: a campaign level an entity revision republished, with the administrator's choice about its records
+/// (the manifest's `levels: [{level_id, records}]`; docs/online/ENEMY_REVISIONS.md).
+struct EnemyLevelRecords {
+    std::string levelId;
+    bool reset = true;  // "reset": new boards (the old ones archived); "keep": the bests carried over
+};
+
 /// A revision of a native enemy published online by an administrator (2.45, ADMINISTRATION ›
 /// Ennemis, docs/online/ENEMY_REVISIONS.md): its definition file, downloaded from Cosmic Online.
 struct EnemyRevisionFile {
@@ -30,7 +37,17 @@ struct EnemyRevisionFile {
     bool created = false;
     std::string name;       // its name (the manifest's)
     std::string animation;  // its animation (an asset of the game, or one of its own: animations/online/…)
+    /// 2.150 (the modal « Nouvelles entités natives »): the entity's current revision in the manifest, and the
+    /// records choice of the campaign levels this revision republished. `levelsListed`: the server gave the list
+    /// (a server before 2.150 does not: the choice is unknown, never guessed).
+    int current = 0;
+    std::vector<EnemyLevelRecords> levels;
+    bool levelsListed = false;
 };
+
+/// The `levels` of a manifest's revision (2.150): the well-formed entries (a campaign level's id, "reset" or "keep"),
+/// at most 200; `listed`: the field is a list. Anything else is skipped (a game before 2.150 ignores the field).
+std::vector<EnemyLevelRecords> parseLevelRecords(const Json& revision, bool* listed = nullptr);
 
 /// An animation or a sheet of an entity made online (named after the entity and its SHA-256), as the manifest
 /// lists it: kept in <user>/online/enemy_assets/<path>.
