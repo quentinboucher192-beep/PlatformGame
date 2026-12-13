@@ -44,10 +44,10 @@ enum class Mode : int {
 };
 
 /// Auto's budget: what the high-resolution textures holding their pixels may weigh together (their pixels × 4 bytes).
-/// Measured for 2.151 (docs/ASSET_OVERRIDES.md « Mémoire »): the heaviest scene of the game held 360 Mo of textures on
-/// the test machine; 512 Mo is where the game starts giving pixels back sooner (Application::kHeavyTextureBytes). 384 Mo
-/// is about twenty sheets of Nova at ×4 (18,75 Mo each), every tile set of a level at ×4 (1 Mo each) and its
-/// backgrounds at ×2.
+/// Measured for 2.151 (docs/ASSET_OVERRIDES.md « Haute résolution », 1920 × 1080): the heaviest scene of the game held
+/// 90 Mo of images at ×1 (a gigaboss zone of a raid; 219 Mo for Collection › Galerie, a menu); 512 Mo is where the game
+/// starts giving pixels back sooner (Application::kHeavyTextureBytes). 512 − 128 = 384 Mo: that scene and its ×2 / ×4
+/// images stay under it. About twenty sheets of Nova at ×4 (18,75 Mo each).
 constexpr uint64_t kAutoBudgetBytes = 384ull << 20;
 
 /// A file drawn instead of an installed image (ResourceManager::setDisplayOverrides) and its scale over the original.

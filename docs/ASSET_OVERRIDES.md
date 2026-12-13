@@ -306,7 +306,24 @@ dit ce qui est fait, avec les vrais chiffres (le budget, la mémoire des images 
 réduites), seulement si elle tient dans la page.
 
 **Le budget, mesuré sur la machine de développement** (Linux, 4 cœurs, 16 Go, `--headless`, rendu
-logiciel, 1920 × 1080) : MESURE_BUDGET
+logiciel `SDL_RENDER_DRIVER=software` : les images y sont dans la mémoire du jeu ; 1920 × 1080 ; ligne
+« Mémoire (fin de la session) » et pic de la mémoire résidente) :
+
+| Scène | Images | dont ×2 / ×4 | Pic résident |
+|---|---|---|---|
+| zone d'un gigaboss (`--raid-test bras_droit:8:4:2`, 600 images), ×1 | 90 Mo | — | 325 Mo |
+| *Collection › Galerie* (`--collection 3`), ×1 | 219 Mo | — | 415 Mo |
+| Sylvanox 1 (`--level sylvanox_01 --spawn 300,900`, 600 images), ×1 | 13 Mo | — | 235 Mo |
+| la même, 173 fichiers ×2 / ×4 gardés (1,34 Go décodés en tout), « Activées » | 37 Mo | 25 Mo | 266 Mo |
+| la même, « Auto » | 37 Mo | 25 Mo | 266 Mo |
+
+Une scène ne lit que ce qu'elle dessine (images lues au premier dessin, 2.143) : 173 remplacements
+(Nova, tuiles, décors, objets, tirs, effets, interface) n'ajoutent que 25 Mo au début de Sylvanox 1. La
+scène de jeu la plus lourde tient 90 Mo d'images à ×1 ; à 512 Mo (`Application::kHeavyTextureBytes`), le
+jeu rend plus tôt les pixels des images non dessinées. **384 Mo = 512 − 128** : la scène la plus lourde et
+ses images ×2 / ×4 restent sous ce seuil (environ vingt planches de Nova à ×4, de 18,75 Mo chacune).
+Le budget compte les pixels des textures, ce que garde la carte graphique (ou la mémoire partagée d'un
+portable) ; « Désactivées » reste le choix d'un PC à court de mémoire.
 
 Les rapports comptent `hires_mb`, `hires_textures`, `hires_reduced`
 ([PERFORMANCE.md](PERFORMANCE.md) « Mémoire et chargements ») ; la ligne « Mémoire » du journal dit
