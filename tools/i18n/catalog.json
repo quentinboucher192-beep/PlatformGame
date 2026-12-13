@@ -4291,6 +4291,7 @@
     "editors/level_editor/LevelEditorCampaign.cpp",
     "editors/level_editor/LevelEditorChat.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
+    "editors/shared/EditorExplorer.cpp",
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp",
     "ui/online/RaidTestGuests.cpp",
@@ -8687,6 +8688,12 @@
    "fr": "Aucune combinaison créée pour l'instant : « Nouvelle combinaison » pour commencer.",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "Aucune commande ne correspond.",
+   "where": [
+    "editors/shared/EditorShell.cpp"
    ]
   },
   {
@@ -14732,6 +14739,12 @@
    ]
   },
   {
+   "fr": "Ce nom de dossier n'est pas valable.",
+   "where": [
+    "editors/shared/EditorExplorer.cpp"
+   ]
+  },
+  {
    "fr": "Ce package est déjà installé",
    "where": [
     "packaging/PackageImporter.cpp"
@@ -14815,6 +14828,12 @@
    "fr": "Ce qu'elle optimise, et ce qu'elle ne fait jamais",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Ce qu'il contient retourne dans le dossier au-dessus. Aucun fichier n'est supprimé.",
+   "where": [
+    "editors/shared/EditorExplorer.cpp"
    ]
   },
   {
@@ -19651,6 +19670,12 @@
    "where": [
     "game/enemies/EnemyDefinition.cpp",
     "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "Commande ou fichier…",
+   "where": [
+    "editors/shared/EditorShell.cpp"
    ]
   },
   {
@@ -27707,6 +27732,12 @@
    ]
   },
   {
+   "fr": "Dossiers suivants…",
+   "where": [
+    "editors/shared/EditorExplorer.cpp"
+   ]
+  },
+  {
    "fr": "Double bond",
    "where": [
     "data/enemies/titanus.json"
@@ -30468,6 +30499,12 @@
    "fr": "Déplacer A / B",
    "where": [
     "ui/screens/TrainingMarksPanel.cpp"
+   ]
+  },
+  {
+   "fr": "Déplacer vers…",
+   "where": [
+    "editors/shared/EditorExplorer.cpp"
    ]
   },
   {
@@ -35082,6 +35119,12 @@
    ]
   },
   {
+   "fr": "F2",
+   "where": [
+    "editors/shared/EditorExplorer.cpp"
+   ]
+  },
+  {
    "fr": "face au TAS",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
@@ -36509,6 +36552,12 @@
    "fr": "Filtrer le pays",
    "where": [
     "ui/screens/OnlineRankingScene.cpp"
+   ]
+  },
+  {
+   "fr": "Filtrer…",
+   "where": [
+    "editors/shared/EditorExplorer.cpp"
    ]
   },
   {
@@ -43691,6 +43740,12 @@
     "ui/screens/ContentManagerScene.cpp",
     "ui/screens/CoopGameScene.cpp",
     "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Impossible de créer ce dossier (trop de dossiers ou trop profond).",
+   "where": [
+    "editors/shared/EditorExplorer.cpp"
    ]
   },
   {
@@ -65644,6 +65699,18 @@
    ]
   },
   {
+   "fr": "Nouveau dossier",
+   "where": [
+    "editors/shared/EditorExplorer.cpp"
+   ]
+  },
+  {
+   "fr": "Nouveau dossier ici",
+   "where": [
+    "editors/shared/EditorExplorer.cpp"
+   ]
+  },
+  {
    "fr": "Nouveau gardien : le Bibliothécaire — trois phases, le temps qui se fige et repart, ses pages-lames en marches jusqu'à sa tête, six bras et six règles qui se retournent contre lui ; sa vie est partagée par toutes les instances.",
    "where": [
     "data/news/changelog.json"
@@ -78277,6 +78344,12 @@
    ]
   },
   {
+   "fr": "Racine",
+   "where": [
+    "editors/shared/EditorExplorer.cpp"
+   ]
+  },
+  {
    "fr": "Racine traqueuse",
    "where": [
     "data/enemies/echo_mycelia.json",
@@ -82147,6 +82220,7 @@
   {
    "fr": "Renommer",
    "where": [
+    "editors/shared/EditorExplorer.cpp",
     "engine/input/InputTypes.cpp",
     "ui/screens/AdminClans.cpp",
     "ui/screens/OnlineComputer.cpp",
@@ -90296,6 +90370,18 @@
    ]
   },
   {
+   "fr": "SOB : l'entraînement d'une section compte enfin. Départ lancé ou départ arrêté, le temps de la section améliore votre meilleur segment et votre SOB (« SEGMENT D'OR » en direct) ; dans un enchaînement, chaque segment amélioré compte aussi. Fini « temps d'entraînement, jamais compté dans la SOB ».",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "SOB : ne comptent pas un essai Invincible, ni les segments où Nova tient un pouvoir que la route ne donne pas encore (un pouvoir choisi avant sa tablette) ; l'écran d'avant la course l'annonce (« choisis · hors SOB ») et la fin de l'essai dit pourquoi.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "SOB : un segment se chronomètre depuis sa première entrée — une réapparition ne le fait plus jamais partir (fini le segment de boss en 22 s des Ruines Suspendues) — et ne compte qu'après le segment d'avant joué en entier ; l'entraînement d'un segment part du précédent (élan non compté) ; les startpos se posent sur le tracé de la SOB et partent de l'état réel de ce meilleur replay ; F5 à F8 répondent dans tout entraînement ; SOB remises à zéro, records gardés.",
    "where": [
     "data/news/changelog.json"
@@ -92852,6 +92938,12 @@
    ]
   },
   {
+   "fr": "Suppr",
+   "where": [
+    "editors/shared/EditorExplorer.cpp"
+   ]
+  },
+  {
    "fr": "Suppr : supprimer · {0} (Maj : sens inverse) : rotation · {1} : miroir · {2} : aimanter à la grille · {3} : sélection · {4} : main",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
@@ -92957,6 +93049,24 @@
    "fr": "Supprimer le compte",
    "where": [
     "ui/screens/OnlineSettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Supprimer le dossier",
+   "where": [
+    "editors/shared/EditorExplorer.cpp"
+   ]
+  },
+  {
+   "fr": "Supprimer le dossier ?",
+   "where": [
+    "editors/shared/EditorExplorer.cpp"
+   ]
+  },
+  {
+   "fr": "Supprimer le dossier…",
+   "where": [
+    "editors/shared/EditorExplorer.cpp"
    ]
   },
   {
@@ -100358,6 +100468,12 @@
    ]
   },
   {
+   "fr": "Un dossier porte déjà ce nom ici.",
+   "where": [
+    "editors/shared/EditorExplorer.cpp"
+   ]
+  },
+  {
    "fr": "Un dragon d'obsidienne au feu vivant, gardien des Confins. Huit phases, huit flammes : ses écailles éclatent, le sol cède, et son dernier feu doit être survécu.",
    "where": [
     "data/enemies/pyrrhax.json"
@@ -102421,6 +102537,12 @@
    "fr": "Uniquement le pays que vous choisissez, si vous le choisissez. Sur le globe, vous apparaissez au centre de ce pays : jamais de position GPS, jamais d'adresse. Vous pouvez la masquer à tout moment.",
    "where": [
     "ui/screens/OnlineAccountScene.cpp"
+   ]
+  },
+  {
+   "fr": "up",
+   "where": [
+    "editors/shared/EditorExplorer.cpp"
    ]
   },
   {
@@ -117311,6 +117433,12 @@
    ]
   },
   {
+   "fr": "Éditeurs : la liste des ennemis (ADMINISTRATION › Ennemis, éditeur d'ennemis) et la bibliothèque de l'éditeur de niveaux (Ennemis par famille, Décors par monde, Jeu par sorte d'objet, Favoris par catégorie) sont rangées en dossiers, ouverts ou fermés d'un clic, avec Entrée ou A ; leur état est gardé d'une session à l'autre.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Édition en direct",
    "where": [
     "editors/level_editor/LevelEditorLive.cpp",
@@ -118689,6 +118817,12 @@
    "fr": "‰ du parcours attendus (médian ≤ max)",
    "where": [
     "server/src/tas.ts"
+   ]
+  },
+  {
+   "fr": "‹ Dossier parent",
+   "where": [
+    "editors/shared/EditorExplorer.cpp"
    ]
   },
   {

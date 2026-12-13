@@ -20230,6 +20230,24 @@
     "Pas encore téléchargées": "Not downloaded yet",
     "SOB : l'entraînement d'une section compte enfin. Départ lancé ou départ arrêté, le temps de la section améliore votre meilleur segment et votre SOB (« SEGMENT D'OR » en direct) ; dans un enchaînement, chaque segment amélioré compte aussi. Fini « temps d'entraînement, jamais compté dans la SOB ».": "SOB: practising a section finally counts. Launched or standing start, the section's time improves your best segment and your SOB (\"GOLD SEGMENT\" live); in a chain, every segment you improve counts too. No more \"practice time, never counted in the SOB\".",
     "SOB : ne comptent pas un essai Invincible, ni les segments où Nova tient un pouvoir que la route ne donne pas encore (un pouvoir choisi avant sa tablette) ; l'écran d'avant la course l'annonce (« choisis · hors SOB ») et la fin de l'essai dit pourquoi.": "SOB: an Invincible attempt does not count, nor do the segments where Nova holds a power the route does not give yet (a chosen power before its tablet); the screen before the race says so (\"chosen · outside the SOB\") and the end of the attempt says why.",
-    "Éditeurs : la liste des ennemis (ADMINISTRATION › Ennemis, éditeur d'ennemis) et la bibliothèque de l'éditeur de niveaux (Ennemis par famille, Décors par monde, Jeu par sorte d'objet, Favoris par catégorie) sont rangées en dossiers, ouverts ou fermés d'un clic, avec Entrée ou A ; leur état est gardé d'une session à l'autre.": "Editors: the enemy lists (ADMINISTRATION › Enemies, enemy editor) and the level editor's library (Enemies by family, Decor by world, Gameplay by kind of object, Favorites by category) are sorted into folders you open or close with a click, Enter or A; their state is kept between sessions."
+    "Éditeurs : la liste des ennemis (ADMINISTRATION › Ennemis, éditeur d'ennemis) et la bibliothèque de l'éditeur de niveaux (Ennemis par famille, Décors par monde, Jeu par sorte d'objet, Favoris par catégorie) sont rangées en dossiers, ouverts ou fermés d'un clic, avec Entrée ou A ; leur état est gardé d'une session à l'autre.": "Editors: the enemy lists (ADMINISTRATION › Enemies, enemy editor) and the level editor's library (Enemies by family, Decor by world, Gameplay by kind of object, Favorites by category) are sorted into folders you open or close with a click, Enter or A; their state is kept between sessions.",
+    "Aucune commande ne correspond.": "No command matches.",
+    "Ce nom de dossier n'est pas valable.": "This folder name is not valid.",
+    "Ce qu'il contient retourne dans le dossier au-dessus. Aucun fichier n'est supprimé.": "What it holds goes back to the folder above. No file is deleted.",
+    "Commande ou fichier…": "Command or file…",
+    "Dossiers suivants…": "More folders…",
+    "Déplacer vers…": "Move to…",
+    "F2": "F2",
+    "Filtrer…": "Filter…",
+    "Impossible de créer ce dossier (trop de dossiers ou trop profond).": "Cannot create this folder (too many folders or too deep).",
+    "Nouveau dossier": "New folder",
+    "Nouveau dossier ici": "New folder here",
+    "Racine": "Root",
+    "Suppr": "Del",
+    "Supprimer le dossier": "Delete the folder",
+    "Supprimer le dossier ?": "Delete the folder?",
+    "Supprimer le dossier…": "Delete the folder…",
+    "Un dossier porte déjà ce nom ici.": "A folder already has this name here.",
+    "‹ Dossier parent": "‹ Parent folder"
   }
 }
