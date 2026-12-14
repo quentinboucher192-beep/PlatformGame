@@ -33,6 +33,7 @@ namespace cosmic {
 
 class GameServices;
 class Renderer;
+class ResourceManager;
 struct AnimationSet;
 
 class AssetImageLoader {
@@ -61,13 +62,18 @@ public:
     size_t thumbnailsCached() const { return thumbs_.size(); }
     size_t pending() const;
     int thumbPx() const { return thumbPx_; }
+    /// 2.153: the images shown as the game draws them: a replacement published from the site (ResourceManager's display
+    /// files) instead of the installed file.
+    void useDisplayFiles(const ResourceManager* res) { res_ = res; }
 
     /// Internal: what the worker and the main thread share (requests, decoded pictures).
     struct Shared;
 
 private:
     static void work(std::shared_ptr<Shared> s);
-    void request(const std::string& key, const fs::path& file, const std::string& animJson, bool thumb);
+    void request(const std::string& key, const fs::path& file, const std::string& animJson, bool thumb, int scale = 1);
+    /// The file of `rel` drawn by the game and its scale over the installed one (the installed file, 1, without a replacement).
+    std::pair<fs::path, int> fileOf(const AssetCatalog& cat, const std::string& rel) const;
 
     std::shared_ptr<Shared> shared_;
     LruCache<std::string, TexturePtr> thumbs_;
@@ -75,6 +81,7 @@ private:
     std::unordered_map<std::string, uint64_t> asked_;  // key → the frame it was last asked
     uint64_t frame_ = 1;
     int thumbPx_;
+    const ResourceManager* res_ = nullptr;
 };
 
 class AssetPreview {

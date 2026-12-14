@@ -626,6 +626,22 @@ void AdminAssets::drawDetail(const Rect& r) {
     fact("Type", i18n::tr(assetTypeLabel(e->type)));
     fact("Taille", i18n::tr(formatBytes(e->bytes)));
     if (e->type == AssetType::Image && e->width > 0) fact("Dimensions", std::to_string(e->width) + " × " + std::to_string(e->height) + " px");
+    if (e->type == AssetType::Image || (e->type == AssetType::Animation && !e->sheet.empty())) {
+        // 2.153: the preview shows the file the game draws: a revision published from the site, or the installed one.
+        const std::string& rel = e->type == AssetType::Image ? e->path : e->sheet;
+        std::string version = i18n::tr("l'originale (installée)");
+        const auto& shown = g_.app.resources().displayOverrides();
+        if (auto it = shown.find(rel); it != shown.end())
+            for (const assetovr::Entry& o : g_.assetOverrides.held())
+                if (o.path == rel && Paths::toUtf8(it->second.file.filename()).find(o.sha256) != std::string::npos) {
+                    const std::string rev = std::to_string(o.revision);
+                    version = i18n::tr(o.scale > 1 ? "révision " + rev + " (×" + std::to_string(o.scale) + ")" : "révision " + rev);
+                    if (o.date.size() >= 10) version += " · " + o.date.substr(8, 2) + "/" + o.date.substr(5, 2) + "/" + o.date.substr(0, 4);
+                    if (!o.by.empty()) version += " · " + o.by;
+                    if (o.trial) version += " · " + i18n::tr("Essai");
+                }
+        fact("Version active", version);
+    }
     if (e->type == AssetType::Animation) {
         fact("Une image", std::to_string(e->width) + " × " + std::to_string(e->height) + " px");
         fact("Clips", std::to_string(e->clips.size()) + " · " + i18n::tr(e->frames == 1 ? std::string("1 image") : std::to_string(e->frames) + " images"));

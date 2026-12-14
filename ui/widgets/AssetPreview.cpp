@@ -21,6 +21,7 @@
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Log.h"
+#include "engine/resources/ResourceManager.h"
 #include "engine/core/Tasks.h"
 #include "engine/rendering/Renderer.h"
 #include "game/GameServices.h"
@@ -36,12 +37,14 @@ struct AssetImageLoader::Shared {
         fs::path file, animJson;  // animJson: the first frame of this animation (its sheet is `file`)
         bool thumb = true;
         int px = 128;
+        int scale = 1;  // the file over the installed one (a ×2 / ×4 replacement)
     };
     struct Done {
         std::string key;
         SDL_Surface* surface = nullptr;
         bool thumb = true;
         bool pixelArt = true;
+        int scale = 1;
     };
     std::mutex m;
     std::condition_variable cv;
@@ -69,13 +72,13 @@ Rect firstFrame(const AnimationSet& set) {
 
 /// On the worker: a picture decoded, cropped to an animation's first frame and scaled down
 /// to a thumbnail when asked.
-SDL_Surface* decodePicture(const fs::path& file, const fs::path& animJson, bool thumb, int px) {
+SDL_Surface* decodePicture(const fs::path& file, const fs::path& animJson, bool thumb, int px, int k) {
     SDL_Rect crop{0, 0, 0, 0};
     if (!animJson.empty()) {
         auto j = FileUtil::loadJson(animJson);
         if (!j) return nullptr;
         const Rect fr = firstFrame(*AnimationSet::fromJson(*j, Paths::toUtf8(animJson)));
-        crop = {static_cast<int>(fr.x), static_cast<int>(fr.y), static_cast<int>(fr.w), static_cast<int>(fr.h)};
+        crop = {static_cast<int>(fr.x) * k, static_cast<int>(fr.y) * k, static_cast<int>(fr.w) * k, static_cast<int>(fr.h) * k};
     }
     SDL_Surface* src = IMG_Load(Paths::toUtf8(file).c_str());
     if (!src) return nullptr;
@@ -126,7 +129,7 @@ void AssetImageLoader::work(std::shared_ptr<Shared> s) {
         }
         SDL_Surface* out = nullptr;
         try {
-            out = decodePicture(job.file, job.animJson, job.thumb, job.px);
+            out = decodePicture(job.file, job.animJson, job.thumb, job.px, job.scale);
         } catch (const std::exception&) {  // out of memory: this picture shown as unreadable, the others still decoded
             out = nullptr;
         }
@@ -137,7 +140,7 @@ void AssetImageLoader::work(std::shared_ptr<Shared> s) {
         }
         s->busy.erase(job.key);
         try {
-            if (out) s->done.push_back({job.key, out, job.thumb, pixelArtOf(job.path)});
+            if (out) s->done.push_back({job.key, out, job.thumb, pixelArtOf(job.path) && job.scale == 1, job.scale});
             else s->failed.insert(job.path);
         } catch (const std::exception&) {
             if (out) SDL_DestroySurface(out);
@@ -161,30 +164,38 @@ AssetImageLoader::~AssetImageLoader() {
     shared_->cv.notify_all();
 }
 
-void AssetImageLoader::request(const std::string& key, const fs::path& file, const std::string& animJson, bool thumb) {
+void AssetImageLoader::request(const std::string& key, const fs::path& file, const std::string& animJson, bool thumb, int scale) {
     asked_[key] = frame_;
-    const std::string path = key.substr(2);
+    const std::string path = key.substr(2, key.find('|', 2) - 2);  // « t:<path>|<file> »
     std::lock_guard<std::mutex> lock(shared_->m);
     if (shared_->busy.count(key) || shared_->failed.count(path)) return;
     shared_->busy.insert(key);
-    shared_->jobs.push_front({key, path, file, animJson.empty() ? fs::path() : Paths::fromUtf8(animJson), thumb, thumbPx_});
+    shared_->jobs.push_front({key, path, file, animJson.empty() ? fs::path() : Paths::fromUtf8(animJson), thumb, thumbPx_, scale});
     shared_->cv.notify_one();
+}
+
+std::pair<fs::path, int> AssetImageLoader::fileOf(const AssetCatalog& cat, const std::string& rel) const {
+    if (res_)
+        if (auto it = res_->displayOverrides().find(rel); it != res_->displayOverrides().end()) return {it->second.file, it->second.scale};
+    return {cat.root() / Paths::fromUtf8(rel), 1};
 }
 
 TexturePtr AssetImageLoader::thumbnail(const AssetCatalog& cat, const AssetEntry& e) {
     if (e.type != AssetType::Image && e.type != AssetType::Animation) return nullptr;
-    const std::string key = "t:" + e.path;
+    if (e.type == AssetType::Animation && e.sheet.empty()) return nullptr;
+    const auto [file, scale] = fileOf(cat, e.type == AssetType::Image ? e.path : e.sheet);
+    const std::string key = "t:" + e.path + "|" + Paths::toUtf8(file.filename());  // another file published: read again
     if (TexturePtr* t = thumbs_.get(key)) return *t;
-    if (e.type == AssetType::Image) request(key, cat.absolutePath(e), {}, true);
-    else if (!e.sheet.empty()) request(key, cat.root() / Paths::fromUtf8(e.sheet), Paths::toUtf8(cat.absolutePath(e)), true);
+    request(key, file, e.type == AssetType::Image ? std::string() : Paths::toUtf8(cat.absolutePath(e)), true, scale);
     return nullptr;
 }
 
 TexturePtr AssetImageLoader::picture(const AssetCatalog& cat, const std::string& imagePath) {
     if (imagePath.empty()) return nullptr;
-    const std::string key = "p:" + imagePath;
+    const auto [file, scale] = fileOf(cat, imagePath);
+    const std::string key = "p:" + imagePath + "|" + Paths::toUtf8(file.filename());
     if (TexturePtr* t = pictures_.get(key)) return *t;
-    request(key, cat.root() / Paths::fromUtf8(imagePath), {}, false);
+    request(key, file, {}, false, scale);
     return nullptr;
 }
 
@@ -234,7 +245,7 @@ void AssetImageLoader::pump(Renderer& r, int budget) {
         shared_->done.erase(shared_->done.begin(), shared_->done.begin() + static_cast<std::ptrdiff_t>(n));
     }
     for (Shared::Done& d : ready) {
-        TexturePtr t = r.textureFromSurface(d.surface, d.key, d.pixelArt);
+        TexturePtr t = r.textureFromSurface(d.surface, d.key, d.pixelArt, d.thumb ? 1 : d.scale);  // a picture keeps the installed size
         SDL_DestroySurface(d.surface);
         if (t) (d.thumb ? thumbs_ : pictures_).put(d.key, std::move(t));
     }
@@ -348,7 +359,7 @@ constexpr const char* kSpecimen = "COSMIC PLATFORMER · AaBbCcDdEeFfGg 012345678
 
 }  // namespace
 
-AssetPreview::AssetPreview(GameServices& g) : g_(g) {}
+AssetPreview::AssetPreview(GameServices& g) : g_(g) { images_.useDisplayFiles(&g.app.resources()); }
 
 AssetPreview::~AssetPreview() {
     stopAudio();

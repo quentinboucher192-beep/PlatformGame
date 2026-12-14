@@ -17,12 +17,14 @@
 #include <thread>
 
 #include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
 
 #include "engine/audio/AudioSystem.h"
 #include "engine/core/Application.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Paths.h"
+#include "engine/resources/HighRes.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
 #include "game/content/AssetCatalog.h"
@@ -745,5 +747,57 @@ TEST_CASE("asset catalogue: the Assets tab reads off the main thread, draws only
         CHECK(scene->tab.results().size() == cat.assets().size());
         CHECK(scene->tab.drawnItems() < static_cast<int>(cat.assets().size()) / 4);
         app.shutdown();  // the scenes first (they use the services)
+    }
+}
+
+TEST_CASE("asset catalogue (2.153): the Assets tab shows the image the game draws, a replacement from the site included") {
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
+    Application app;
+    AppConfig cfg;
+    cfg.headless = true;
+    cfg.width = 960;
+    cfg.height = 540;
+    cfg.vsync = false;
+    CHECK(app.init(cfg));
+    {
+        GameServices g(app);
+        g.loadAll();
+        auto owned = std::make_unique<AssetsTabScene>(g);
+        AssetsTabScene* scene = owned.get();
+        app.pushScene(std::move(owned));
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(60);
+        while (!scene->tab.catalog() && std::chrono::steady_clock::now() < deadline) app.runFrames(1);
+        CHECK(scene->tab.catalog() != nullptr);
+        const AssetCatalog& cat = *scene->tab.catalog();
+        const std::string rel = "ui/achievements/sun.png";
+        const AssetEntry* e = cat.find(rel);
+        CHECK(e && e->width > 0);
+        // A ×2 replacement drawn by the game: the preview reads it (its texture twice the pixels, the same size).
+        const fs::path file = fs::temp_directory_path() / ("cosmic_admin_assets_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count())) /
+                              "sun_x2.png";
+        fs::create_directories(file.parent_path());
+        SDL_Surface* s = SDL_CreateSurface(e->width * 2, e->height * 2, SDL_PIXELFORMAT_RGBA32);
+        SDL_FillSurfaceRect(s, nullptr, SDL_MapSurfaceRGBA(s, 255, 0, 0, 255));
+        CHECK(IMG_SavePNG(s, Paths::toUtf8(file).c_str()));
+        SDL_DestroySurface(s);
+        app.resources().setDisplayOverrides({{rel, hires::DisplayFile(file, 2)}});
+        scene->tab.open(rel);
+        auto shown = [&] {
+            TexturePtr t;
+            for (int i = 0; i < 600 && !t; ++i) {
+                app.runFrames(1);
+                t = scene->tab.preview().images().picture(cat, rel);
+            }
+            return t;
+        };
+        TexturePtr t = shown();
+        CHECK(t && t->scale() == 2 && t->pixelWidth() == e->width * 2 && t->width() == e->width);
+        // Withdrawn: the installed file again.
+        app.resources().setDisplayOverrides({});
+        t = shown();
+        CHECK(t && t->scale() == 1 && t->pixelWidth() == e->width);
+        std::error_code ec;
+        fs::remove_all(file.parent_path(), ec);
+        app.shutdown();
     }
 }

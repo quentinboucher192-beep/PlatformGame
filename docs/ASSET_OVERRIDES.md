@@ -109,8 +109,9 @@ fenêtre est remise si `ui/app_icon.png` change.
   sûr, et ces images sont refaites à leur prochaine création ;
 * les **morceaux de terrain** déjà cuits d'un monde ouvert (aucun monde n'est ouvert à un moment sûr :
   le niveau suivant les cuit avec les nouvelles tuiles) ;
-* **ADMINISTRATION › Assets** et le **Studio de créations** montrent toujours les fichiers **installés**
-  (ce sont les originaux qu'ils décrivent) ;
+* le **Studio de créations** montre toujours les fichiers **installés** (ce sont les originaux qu'il
+  décrit) ; **ADMINISTRATION › Assets** montre depuis 2.153 l'image **active** (le remplacement affiché,
+  ×2 / ×4 compris, ses vignettes rouvertes quand il change) et dit laquelle (« Version active ») ;
 * les polices et l'icône lues au démarrage hors `ResourceManager` (les polices ne sont pas des PNG) ;
 * une planche chargée hors du cache du `ResourceManager` par un éditeur ouvert (aucun éditeur n'est
   ouvert à un moment sûr).

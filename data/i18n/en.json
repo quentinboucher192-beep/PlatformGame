@@ -21737,6 +21737,9 @@
     "Choisir une planète la montre de près, avec le nom de chacun de ses succès et les fils vers ceux qu'ils ouvrent ; Échap revient à la vue d'ensemble.": "Choosing a planet shows it up close, with the name of each of its achievements and the threads to the ones they open; Esc goes back to the overview.",
     "« Visiter » : pilotez Nova entre les planètes (touches de déplacement, stick gauche, ou un clic pour y voler) ; la mission la plus proche s'affiche avec sa description et sa progression, et Valider la suit.": "“Visit”: pilot Nova between the planets (move keys, left stick, or a click to fly there); the nearest mission is shown with its description and progress, and Confirm follows it.",
     "Planètes, lunes et soleil sont de vrais globes qui tournent sur eux-mêmes, éclairés par le soleil ; les anneaux sont faits de bandes de poussière et chaque lune obtenue baigne dans un petit nuage d'étoiles.": "Planets, moons and the sun are real globes spinning on themselves, lit by the sun; the rings are bands of dust and each obtained moon floats in a small cloud of stars.",
+    "Version active": "Active version",
+    "l'originale (installée)": "the original (installed)",
+    "ADMINISTRATION › Assets montre la version active de chaque image (la révision publiée sur le site, ×2 et ×4 compris) et dit laquelle, au lieu de l'originale.": "ADMINISTRATION › Assets shows the active version of each image (the revision published on the site, ×2 and ×4 included) and says which one, instead of the original.",
     "Seulement l'affichage : les succès, les replays et les records ne changent pas.": "Display only: achievements, replays and records do not change."
   }
 }

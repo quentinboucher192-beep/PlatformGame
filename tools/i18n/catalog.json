@@ -3611,6 +3611,12 @@
    ]
   },
   {
+   "fr": "ADMINISTRATION › Assets montre la version active de chaque image (la révision publiée sur le site, ×2 et ×4 compris) et dit laquelle, au lieu de l'originale.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Administration › Calendrier des défis : nouvel onglet « Récompenses ». Un défi à venir peut donner des éléments de la Collection ou des titres créés sur le serveur (Or, Argent, Cyan ou Violet), selon le palier atteint, le Top N du classement final ou le niveau fini.",
    "where": [
     "data/news/changelog.json"
@@ -37661,7 +37667,8 @@
    "fr": "Essai",
    "where": [
     "game/content/AssetOverrides.cpp",
-    "server/site/assets.js"
+    "server/site/assets.js",
+    "ui/screens/AdminAssets.cpp"
    ]
   },
   {
@@ -51737,6 +51744,12 @@
    "fr": "L'original ne sera plus montré.",
    "where": [
     "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "l'originale (installée)",
+   "where": [
+    "ui/screens/AdminAssets.cpp"
    ]
   },
   {
@@ -92921,6 +92934,7 @@
    "where": [
     "server/site/assets.js",
     "server/site/journal.js",
+    "ui/screens/AdminAssets.cpp",
     "ui/screens/AdminEnemies.cpp",
     "ui/screens/ProjectsScene.cpp"
    ]
@@ -92940,7 +92954,8 @@
   {
    "fr": "révision {0} (×{1})",
    "where": [
-    "server/site/assets.js"
+    "server/site/assets.js",
+    "ui/screens/AdminAssets.cpp"
    ]
   },
   {
@@ -111771,6 +111786,12 @@
     "ui/screens/SpectateScene.cpp",
     "ui/studio/StudioDoc.cpp",
     "ui/widgets/FolderList.cpp"
+   ]
+  },
+  {
+   "fr": "Version active",
+   "where": [
+    "ui/screens/AdminAssets.cpp"
    ]
   },
   {
