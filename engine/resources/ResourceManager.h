@@ -79,6 +79,10 @@ public:
     /// Auto's budget in bytes (hires::kAutoBudgetBytes; the tests set their own).
     void setHiresBudget(uint64_t bytes);
     uint64_t hiresBudget() const { return hiresBudget_; }
+    /// 2.154: the largest texture side the graphics card holds (init: what the renderer says; hires::kCommonSide when it
+    /// says nothing; the tests set their own). A ×2 / ×4 file larger than that is read at the largest scale it holds.
+    void setMaxTextureSide(int side);
+    int maxTextureSide() const { return maxTextureSide_; }
     /// The textures of ×2 / ×4 files holding pixels reduced to ×1 now (Off, or beyond Auto's budget).
     size_t reducedTextures() const;
     /// 2.151: `s` (any format) reduced `factor` times on each side, each pixel the average of its factor × factor
@@ -298,11 +302,14 @@ private:
     uint64_t hiresReservedBytes_ = 0;
     uint64_t hiresEpoch_ = 0;  // a change of the mode or of the budget: what was decoded before it is not given
     std::unordered_map<std::string, int> fileScale_;  // a replacement's file (utf8) → its scale (above 1 only)
-    /// The scale to read `key` at: `fileScale` (its bytes at that scale: `bytes`, reserved) or 1. Under the lock.
-    int decideScale(const std::string& key, int fileScale, uint64_t bytes);
+    int maxTextureSide_ = hires::kCommonSide;
+    /// The scale to read `key` at, its file being `w` × `h` pixels at `fileScale`: that scale, or the largest one the card
+    /// holds (2.154), reserved; or 1 (Off, beyond Auto's budget). Under the lock.
+    int decideScale(const std::string& key, int fileScale, int w, int h);
     void releaseReserve(const std::string& key);
-    /// The bytes of `path` at its own scale (a texture handed out already: its size, else its file's header).
-    uint64_t fileBytes(const std::string& key, const std::string& path, int fileScale) const;
+    /// The pixels of `path` at its own scale, w × h (a texture handed out already: its size, else its file's header; 0 × 0
+    /// unknown).
+    std::pair<int, int> fileSize(const std::string& key, const std::string& path, int fileScale) const;
     /// IMG_Load, reduced from `fileScale` to `keep` when they differ (any thread).
     static SDL_Surface* decodeAt(const std::string& path, int fileScale, int keep);
     /// What the prefetch and the uploads hold for `key` (a file no longer drawn), forgotten.
