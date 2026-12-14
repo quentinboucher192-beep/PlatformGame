@@ -21740,6 +21740,13 @@
     "Version active": "Active version",
     "l'originale (installée)": "the original (installed)",
     "ADMINISTRATION › Assets montre la version active de chaque image (la révision publiée sur le site, ×2 et ×4 compris) et dit laquelle, au lieu de l'originale.": "ADMINISTRATION › Assets shows the active version of each image (the revision published on the site, ×2 and ×4 included) and says which one, instead of the original.",
-    "Seulement l'affichage : les succès, les replays et les records ne changent pas.": "Display only: achievements, replays and records do not change."
+    "Seulement l'affichage : les succès, les replays et les records ne changent pas.": "Display only: achievements, replays and records do not change.",
+    "Aucune révision : l'original reste à remplacer": "No revision: the original is still to be replaced",
+    "En cours de dessin, ou une révision proposée ou en essai": "Being drawn, or a revision proposed or on trial",
+    "Extension": "Extension",
+    "Non modifiés": "Not modified",
+    "Une révision est en ligne": "A revision is online",
+    "sans extension": "no extension",
+    "État des PNG": "PNG status"
   }
 }

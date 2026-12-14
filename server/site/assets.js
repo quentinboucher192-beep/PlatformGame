@@ -55,6 +55,12 @@ const TYPE_CHIP = {
     text: N_("Textes"),
     other: N_("Autres"),
 };
+// 2.153: where a PNG texture stands (the « État » chips), with what each one means.
+const STATE_CHIP = {
+    todo: [N_("Non modifiés"), N_("Aucune révision : l'original reste à remplacer")],
+    doing: [N_("En cours"), N_("En cours de dessin, ou une révision proposée ou en essai")],
+    done: [N_("Modifiés"), N_("Une révision est en ligne")],
+};
 const GLYPH = { sound: "♪", music: "♫", font: "Aa", data: "{ }", text: "TXT", other: "•", image: "▦", animation: "▶" };
 
 let S = null;
@@ -77,7 +83,7 @@ function hashOf(fiche) {
 
 function remember() {
     history.replaceState(null, "", hashOf(S.fiche));
-    save(KEY, { folder: S.folder, asset: S.asset, type: S.type });
+    save(KEY, { folder: S.folder, asset: S.asset, type: S.type, ext: S.ext, state: S.state });
 }
 
 function failed(e) {
@@ -147,7 +153,32 @@ function searchable(a) {
     return a._search;
 }
 
-function visible() {
+/** The extension of a file of the pack, in small letters (« png », « json »…), "" without one. */
+function extOf(a) {
+    const m = /\.([^./]+)$/.exec(a.path);
+    return m ? m[1].toLowerCase() : "";
+}
+
+/** Where a PNG texture stands (STATE_CHIP): « doing » (being drawn, or a revision proposed or tried), « done » (a
+ *  revision online), « todo » (nothing yet); null for a file the site does not replace. */
+function stateOf(a) {
+    if (a.type !== "image" || !/\.png$/i.test(a.path) || a.locked) return null;
+    const c = S.changes.get(a.path);
+    if (S.aiLocks.has(a.path) || c?.proposals.length || c?.trials.length) return "doing";
+    return c?.published ? "done" : "todo";
+}
+
+const CHIP_OF = { type: (a) => a.type, ext: extOf, state: stateOf };
+const chipsOn = () => S.type !== "all" || S.ext !== "all" || S.state !== "all";
+
+/** `list` through the chips (type, extension, state), but for the row `skip`: its own counts leave it aside. */
+function chipFilter(list, skip = null) {
+    for (const key of ["type", "ext", "state"]) if (key !== skip && S[key] !== "all") list = list.filter((a) => CHIP_OF[key](a) === S[key]);
+    return list;
+}
+
+/** The assets of the folder shown, through the search (the chips aside). */
+function inView() {
     let list = S.manifest.assets;
     if (S.folder === FAV) list = list.filter((a) => S.favs.has(a.path));
     else if (S.folder === MOD) list = S.changeList.map((c) => S.byPath.get(c.path)).filter(Boolean);
@@ -158,10 +189,13 @@ function visible() {
         const set = subtree(S.folder);
         list = list.filter((a) => set.has(a.folder));
     }
-    if (S.type !== "all") list = list.filter((a) => a.type === S.type);
     const words = fold(S.query).split(/\s+/).filter(Boolean);
     if (words.length) list = list.filter((a) => words.every((w) => searchable(a).includes(w)));
     return list;
+}
+
+function visible() {
+    return chipFilter(inView());
 }
 
 // ------------------------------------------------------------------ small texts
@@ -314,22 +348,40 @@ function treeBranch(parent, depth, mod = false) {
                       open ? "▾" : "▸",
                   )
                 : h("span", { class: "tree-toggle-space", "aria-hidden": "true" });
-            const row = h("div", { class: "tree-row" }, toggle, folderButton(key, name, (mod ? S.modCount : S.count).get(f.id) ?? 0, depth));
+            const row = h("div", { class: "tree-row" }, toggle, folderButton(key, name, (mod ? S.modCount : S.shownCount).get(f.id) ?? 0, depth));
             row.style.setProperty("--depth", String(depth));
             return h("li", {}, row, open ? treeBranch(f.id, depth + 1, mod) : null);
         }),
     );
 }
 
+/** The assets of each folder the chips let through, its sub-folders counted (as index() counts them all). */
+function chipCounts() {
+    const count = new Map();
+    for (const a of chipFilter(S.manifest.assets)) {
+        let id = a.folder;
+        const seen = new Set();
+        while (id && S.folderById.has(id) && !seen.has(id)) {
+            seen.add(id);
+            count.set(id, (count.get(id) ?? 0) + 1);
+            id = S.folderById.get(id).parent;
+        }
+    }
+    return count;
+}
+
 function renderTree() {
-    const favCount = S.manifest.assets.filter((a) => S.favs.has(a.path)).length;
+    // 2.153: the counts follow the chips (« .png » and « Non modifiés »: what is left to replace, folder by folder).
+    S.shownCount = chipsOn() ? chipCounts() : S.count;
+    const all = chipFilter(S.manifest.assets);
+    const favCount = all.filter((a) => S.favs.has(a.path)).length;
     fill(
         S.tree,
         h(
             "ul",
             { class: "tree-list tree-top" },
             h("li", {}, h("div", { class: "tree-row" }, h("span", { class: "tree-toggle-space star-mark", "aria-hidden": "true" }, "★"), folderButton(FAV, t("Favoris"), favCount, 0))),
-            h("li", {}, h("div", { class: "tree-row" }, h("span", { class: "tree-toggle-space", "aria-hidden": "true" }), folderButton(ALL, t("Tous les assets"), S.manifest.assets.length, 0))),
+            h("li", {}, h("div", { class: "tree-row" }, h("span", { class: "tree-toggle-space", "aria-hidden": "true" }), folderButton(ALL, t("Tous les assets"), all.length, 0))),
             modEntry(),
         ),
         treeBranch("", 0),
@@ -396,7 +448,9 @@ function zipControl(folderId, label) {
 }
 
 function renderGrid() {
-    const list = visible();
+    const base = inView();
+    const list = chipFilter(base);
+    renderChips(base);
     const shown = list.slice(0, S.limit);
     const modId = modFolderOf(S.folder);
     const title =
@@ -433,9 +487,9 @@ function renderGrid() {
     let body;
     if (!list.length) {
         const empty =
-            S.folder === FAV && !S.query && S.type === "all"
+            S.folder === FAV && !S.query && !chipsOn()
                 ? t("Aucun favori : l'étoile d'un asset l'ajoute ici.")
-                : inMod && !S.query && S.type === "all"
+                : inMod && !S.query && !chipsOn()
                   ? t("Aucun asset n'a encore deux versions : la fiche d'une image permet d'en importer une nouvelle version.")
                   : t("Aucun asset ne correspond.");
         body = h("p", { class: "dim empty" }, empty);
@@ -1253,26 +1307,53 @@ function applyHash(st) {
 
 // ------------------------------------------------------------------ page
 
-function typeChips() {
-    const present = new Set(S.manifest.assets.map((a) => a.type));
-    const chip = (value, label) =>
+/** One row of chips (`key`: type, ext, state) over `base`, the assets of the view: each chip with the number of those
+ *  the other rows let through that it would show. */
+function chipRow(key, label, entries, base) {
+    const pool = chipFilter(base, key);
+    const n = new Map();
+    for (const a of pool) n.set(CHIP_OF[key](a), (n.get(CHIP_OF[key](a)) ?? 0) + 1);
+    const chip = (value, text, title, count) =>
         h(
             "button",
             {
                 type: "button",
                 class: "chip",
-                "aria-pressed": S.type === value ? "true" : "false",
-                onclick: (ev) => {
-                    S.type = value;
+                title: title || null,
+                "aria-pressed": S[key] === value ? "true" : "false",
+                onclick: () => {
+                    S[key] = value;
                     S.limit = PAGE;
-                    for (const b of ev.currentTarget.parentElement.children) b.setAttribute("aria-pressed", b === ev.currentTarget ? "true" : "false");
                     remember();
+                    renderTree();
                     renderGrid();
                 },
             },
-            label,
+            text,
+            h("span", { class: "chip-count" }, num(count)),
         );
-    return h("div", { class: "chips", role: "group", "aria-label": t("Filtrer par type") }, chip("all", t("Tout")), Object.keys(TYPE_CHIP).filter((k) => present.has(k)).map((k) => chip(k, t(TYPE_CHIP[k]))));
+    return h(
+        "div",
+        { class: "chip-row" },
+        h("span", { class: "chip-label dim small", "aria-hidden": "true" }, label),
+        h(
+            "div",
+            { class: "chips", role: "group", "aria-label": label },
+            chip("all", t("Tout"), "", pool.length),
+            entries.map(([value, text, title]) => chip(value, text, title, n.get(value) ?? 0)),
+        ),
+    );
+}
+
+/** The chip rows, their counts following the folder, the search and the other rows. */
+function renderChips(base) {
+    const present = new Set(S.manifest.assets.map((a) => a.type));
+    fill(
+        S.chips,
+        chipRow("type", t("Type"), Object.keys(TYPE_CHIP).filter((k) => present.has(k)).map((k) => [k, t(TYPE_CHIP[k])]), base),
+        chipRow("ext", t("Extension"), S.exts.map((e) => [e, e ? "." + e : t("sans extension")]), base),
+        chipRow("state", t("État des PNG"), Object.entries(STATE_CHIP).map(([k, [text, title]]) => [k, t(text), t(title)]), base),
+    );
 }
 
 export async function renderAssets(main, context) {
@@ -1311,6 +1392,8 @@ export async function renderAssets(main, context) {
         asset: null,
         query: "",
         type: typeof kept.type === "string" && (kept.type === "all" || kept.type in TYPE_CHIP) ? kept.type : "all",
+        ext: "all",
+        state: typeof kept.state === "string" && kept.state in STATE_CHIP ? kept.state : "all",
         limit: PAGE,
         open: new Set(),
         changes: new Map(),
@@ -1322,6 +1405,11 @@ export async function renderAssets(main, context) {
         fichePath: null,
         pushed: false,
     };
+    // 2.153: the extensions of the pack, the most frequent first (its « Extension » chips).
+    const extCount = new Map();
+    for (const a of manifest.assets) extCount.set(extOf(a), (extCount.get(extOf(a)) ?? 0) + 1);
+    S.exts = [...extCount].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([e]) => e);
+    if (typeof kept.ext === "string" && extCount.has(kept.ext)) S.ext = kept.ext;
     setLocks(locksOf(locks));
     setChanges(changes);
     clearInterval(lockTimer);
@@ -1355,6 +1443,7 @@ export async function renderAssets(main, context) {
     S.detail = h("aside", { class: "detail card", "aria-label": t("Fiche de l'asset") });
     let browser = null;
     S.status = h("p", { class: "status-line dim", role: "status" });
+    S.chips = h("div", { class: "chip-rows" });
     bulkInit({
         say,
         failed,
@@ -1394,7 +1483,7 @@ export async function renderAssets(main, context) {
             (browser = h(
                 "div",
                 { class: "browser" },
-                h("div", { class: "toolbar" }, h("label", { class: "sr-only", for: "asset-search" }, t("Rechercher")), search, typeChips()),
+                h("div", { class: "toolbar" }, h("label", { class: "sr-only", for: "asset-search" }, t("Rechercher")), search, S.chips),
                 S.status,
                 S.grid,
             )),

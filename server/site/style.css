@@ -440,3 +440,8 @@ input.num { width: 5.5rem; background: var(--panel); border: 1px solid var(--bor
   .chat { position: static; max-height: none; }
   .chat-log { max-height: 26rem; }
 }
+/* 2.153: the chip rows of Assets (type, extension, state of the PNG), each chip with its count. */
+.chip-rows { display: flex; flex-direction: column; gap: .35rem; flex-basis: 100%; min-width: 0; }
+.chip-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .6rem; min-width: 0; }
+.chip-label { min-width: 7.5rem; }
+.chip-count { margin-left: .4rem; font-variant-numeric: tabular-nums; opacity: .75; }
