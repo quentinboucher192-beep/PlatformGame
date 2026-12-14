@@ -584,6 +584,8 @@ async function referenceOf(ctx: Ctx, pack: LoadedPack, asset: PackAsset): Promis
     if (live.base_sha256 !== base) return itself;
     // Never written otherwise by the import; read defensively: a size that is not its scale of the original.
     if (!head || !isScale(live.scale) || live.width !== head.width * live.scale || live.height !== head.height * live.scale) return itself;
+    // 2.154: a revision too large to be read in a Worker (a giant boss's sheet at ×2): the sheet is made from the original.
+    if (live.width * live.height > MAX_PIXELS) return itself;
     const obj = await ctx.env.STORAGE.get(live.r2_key).catch(() => null);
     if (!obj) {
         log("error", "asset_override_missing", { key: live.r2_key });

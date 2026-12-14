@@ -21450,7 +21450,7 @@
     "Auto": "Auto",
     "Désactivées": "Off",
     "Avec leurs détails tant qu'elles pèsent moins de {0} Mo en tout · en mémoire : {1} Mo": "With their detail while they weigh under {0} MB in all · in memory: {1} MB",
-    "Image de {0} × {1} : trop grande pour une texture ×{2} (8192 pixels de côté et 16 777 216 pixels au plus).": "Image of {0} × {1}: too large for a ×{2} texture (at most 8192 pixels a side and 16,777,216 pixels).",
+    "Image de {0} × {1} : trop grande pour une texture ×{2} (16 384 pixels de côté et 67 108 864 pixels au plus).": "Image of {0} × {1}: too large for a ×{2} texture (at most 16,384 pixels a side and 67,108,864 pixels).",
     "Image de {0} × {1} : une texture de remplacement mesure ×1, ×2 ou ×4 de l'original ({2} × {3}).": "Image of {0} × {1}: a replacement texture is ×1, ×2 or ×4 the original ({2} × {3}).",
     "Image ×{0} de l'original, annoncée ×{1}.": "Image ×{0} the original, announced as ×{1}.",
     "Réduites à ×1 à leur lecture : moins de mémoire, moins de détails": "Reduced to ×1 when read: less memory, less detail",
@@ -21747,6 +21747,9 @@
     "Non modifiés": "Not modified",
     "Une révision est en ligne": "A revision is online",
     "sans extension": "no extension",
-    "État des PNG": "PNG status"
+    "État des PNG": "PNG status",
+    "Textures haute résolution : les planches géantes des gigaboss, les aiguilles, le verre et le gardien du film de l'horloger et les jauges du dôme de raid acceptent maintenant leur version ×2 (16 384 pixels de côté et 67 108 864 pixels au plus, au lieu de 8192 et 16 777 216).": "High-resolution textures: the gigabosses' giant sheets, the hands, glass and guardian of the clockmaker's film and the raid dome's gauges now accept their ×2 version (at most 16,384 pixels a side and 67,108,864 pixels, instead of 8192 and 16,777,216).",
+    "Une carte graphique qui ne tient pas une texture aussi grande l'affiche à la plus grande échelle qu'elle tient (×2, sinon celle de l'original) ; en mode Auto, la mémoire réservée aux textures haute résolution ne change pas.": "A graphics card that cannot hold such a large texture shows it at the largest scale it holds (×2, otherwise the original's); in Auto mode, the memory set aside for high-resolution textures does not change.",
+    "Seulement l'affichage : les replays, les records et les parties en ligne ne changent pas.": "Display only: replays, records and online games do not change."
   }
 }

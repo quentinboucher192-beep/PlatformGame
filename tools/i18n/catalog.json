@@ -10438,6 +10438,12 @@
    ]
   },
   {
+   "fr": "Aucune révision : l'original reste à remplacer",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "Aucune révision ne correspond.",
    "where": [
     "ui/screens/ProjectsScene.cpp"
@@ -34726,6 +34732,7 @@
    "fr": "En cours",
    "where": [
     "game/online/Raids.cpp",
+    "server/site/assets.js",
     "server/site/status.js",
     "server/src/raidMap.ts",
     "ui/screens/PlayerProfileScene.cpp"
@@ -34797,6 +34804,12 @@
   },
   {
    "fr": "En cours de dessin par Claude sur un autre poste ({0})",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
+   "fr": "En cours de dessin, ou une révision proposée ou en essai",
    "where": [
     "server/site/assets.js"
    ]
@@ -38501,6 +38514,12 @@
    ]
   },
   {
+   "fr": "Extension",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "EXTRÊME",
    "where": [
     "ui/screens/ChallengeUi.cpp",
@@ -40161,12 +40180,6 @@
    "fr": "Filtrer le pays",
    "where": [
     "ui/screens/OnlineRankingScene.cpp"
-   ]
-  },
-  {
-   "fr": "Filtrer par type",
-   "where": [
-    "server/site/assets.js"
    ]
   },
   {
@@ -47011,7 +47024,7 @@
    ]
   },
   {
-   "fr": "Image de {0} × {1} : trop grande pour une texture ×{2} (8192 pixels de côté et 16 777 216 pixels au plus).",
+   "fr": "Image de {0} × {1} : trop grande pour une texture ×{2} (16 384 pixels de côté et 67 108 864 pixels au plus).",
    "where": [
     "game/content/AssetOverrides.cpp"
    ]
@@ -70586,6 +70599,12 @@
    ]
   },
   {
+   "fr": "Non modifiés",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "Non résolu",
    "where": [
     "ui/screens/AdminReports.cpp"
@@ -94018,6 +94037,12 @@
    ]
   },
   {
+   "fr": "sans extension",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "Sans faux pas",
    "where": [
     "data/achievements/achievements.json"
@@ -96568,6 +96593,12 @@
    "fr": "Seulement ce que vous avez déjà exploré · glisser, molette ou ← → pour la faire défiler",
    "where": [
     "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "Seulement l'affichage : les replays, les records et les parties en ligne ne changent pas.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -103873,6 +103904,12 @@
    ]
   },
   {
+   "fr": "Textures haute résolution : les planches géantes des gigaboss, les aiguilles, le verre et le gardien du film de l'horloger et les jauges du dôme de raid acceptent maintenant leur version ×2 (16 384 pixels de côté et 67 108 864 pixels au plus, au lieu de 8192 et 16 777 216).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Textures haute résolution : une texture remplacée depuis le site de gestion peut être 2 ou 4 fois plus détaillée que l'original (la même grille à l'échelle) ; le jeu la dessine à la taille de l'original.",
    "where": [
     "data/news/changelog.json"
@@ -108958,6 +108995,12 @@
    ]
   },
   {
+   "fr": "Une carte graphique qui ne tient pas une texture aussi grande l'affiche à la plus grande échelle qu'elle tient (×2, sinon celle de l'original) ; en mode Auto, la mémoire réservée aux textures haute résolution ne change pas.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Une chute de lave barre la route du second radeau : passez-la sous Bouclier.",
    "where": [
     "data/levels/pyralis_02.json"
@@ -109666,6 +109709,12 @@
    "fr": "une récompense",
    "where": [
     "server/src/notifications.ts"
+   ]
+  },
+  {
+   "fr": "Une révision est en ligne",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -126487,6 +126536,12 @@
     "ui/screens/AdminTas.cpp",
     "ui/screens/OnlineSettingsScene.cpp",
     "ui/screens/RaidEventScene.cpp"
+   ]
+  },
+  {
+   "fr": "État des PNG",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {

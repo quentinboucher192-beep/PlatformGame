@@ -1,4 +1,9 @@
 {
+  "2.154.0": [
+    "Textures haute résolution : les planches géantes des gigaboss, les aiguilles, le verre et le gardien du film de l'horloger et les jauges du dôme de raid acceptent maintenant leur version ×2 (16 384 pixels de côté et 67 108 864 pixels au plus, au lieu de 8192 et 16 777 216).",
+    "Une carte graphique qui ne tient pas une texture aussi grande l'affiche à la plus grande échelle qu'elle tient (×2, sinon celle de l'original) ; en mode Auto, la mémoire réservée aux textures haute résolution ne change pas.",
+    "Seulement l'affichage : les replays, les records et les parties en ligne ne changent pas."
+  ],
   "2.153.0": [
     "SUCCÈS devient un système d'étoiles : le soleil garde vos étoiles, chaque catégorie est une planète dont l'anneau se remplit avec ses étoiles, chaque succès une lune sur l'orbite de sa difficulté ; vue de côté, par le dessus, à tourner (glisser, stick droit) et à zoomer (molette, gâchettes, = et −).",
     "Planètes, lunes et soleil sont de vrais globes qui tournent sur eux-mêmes, éclairés par le soleil ; les anneaux sont faits de bandes de poussière et chaque lune obtenue baigne dans un petit nuage d'étoiles.",

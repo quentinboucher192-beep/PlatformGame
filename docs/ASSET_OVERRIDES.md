@@ -203,9 +203,14 @@ simulation ne lit aucune image (§ 1) : `kSimulationVersion`, replays, records e
 ### Échelles acceptées
 
 * **×1, ×2, ×4** (`engine/resources/HighRes.h`), et au-dessus de ×1 seulement si les deux côtés restent
-  **≤ 8192** et l'image **≤ 16 777 216 pixels** (64 Mo une fois décodée) : les limites des cartes
-  graphiques visées. Sur les 754 PNG du jeu, 706 permettent ×2 et 536 ×4 (les planches géantes des
-  gigaboss restent ×1). Un ×3, des facteurs différents en largeur et en hauteur, une taille qui n'est
+  **≤ 16 384** et l'image **≤ 67 108 864 pixels** (256 Mo une fois décodée ; 2.154, 8192 et
+  16 777 216 avant) : les cartes DirectX 11 tiennent 16 384 pixels de côté. Sur les 773 PNG du jeu, les
+  773 permettent ×2 (les planches géantes des gigaboss aussi) et 725 ×4. **Une carte qui tient moins**
+  (le moteur de rendu le dit : `SDL_PROP_RENDERER_MAX_TEXTURE_SIZE_NUMBER` ; 8192 s'il ne dit rien) lit
+  le fichier à la plus grande échelle qu'elle tient (un ×4 en ×2, sinon ×1 : la taille de l'original
+  tient toujours), réduit sur le fil qui le décode comme en mode « Désactivées »
+  (`ResourceManager::decideScale`). Les jeux d'avant 2.154 ignorent un élément hors de leurs limites
+  (compté dans `skipped`) et gardent l'original de ce chemin. Un ×3, des facteurs différents en largeur et en hauteur, une taille qui n'est
   pas un multiple de l'original : refusés.
 * **La liste du serveur** donne `scale` (1, 2 ou 4) ; `width` et `height` sont la vraie taille du PNG.
   Absent : 1 (tous les serveurs d'avant). Un élément d'échelle inconnue, d'une taille qui n'en est pas
@@ -220,8 +225,8 @@ simulation ne lit aucune image (§ 1) : `kSimulationVersion`, replays, records e
 **Vérifications** (`assetovr::check`, § 3) : la taille de l'original est lue dans le fichier installé, et le
 fichier reçu doit en être exactement ×1, ×2 ou ×4 — l'échelle annoncée. Les refus, dans la fenêtre
 « Nouvelles textures » : « Image de L × H : une texture de remplacement mesure ×1, ×2 ou ×4 de
-l'original (l × h). », « Image de L × H : trop grande pour une texture ×4 (8192 pixels de côté et
-16 777 216 pixels au plus). », « Image ×2 de l'original, annoncée ×4. ». `assetovr::applicable` écarte
+l'original (l × h). », « Image de L × H : trop grande pour une texture ×4 (16 384 pixels de côté et
+67 108 864 pixels au plus). », « Image ×2 de l'original, annoncée ×4. ». `assetovr::applicable` écarte
 de même un fichier dont l'échelle sur l'original installé n'est pas celle annoncée.
 
 ### Le dessin : un seul endroit change d'échelle

@@ -31,9 +31,13 @@ export const PNG_MAX_BYTES = 16 * 1024 * 1024;
 /** The resolutions a replacement may have over its original: exactly width·s × height·s, the same s on both axes. */
 export const SCALES = [1, 2, 4] as const;
 export type Scale = (typeof SCALES)[number];
-/** The GPU's and memory's limits of a ×2 or ×4 texture: each side, and its pixels (64 MiB once decoded in RGBA). */
-export const SCALE_MAX_SIDE = 8192;
-export const SCALE_MAX_PIXELS = 16_777_216;
+/**
+ * The GPU's and memory's limits of a ×2 or ×4 texture: each side, and its pixels (256 MiB once decoded in RGBA). 2.154:
+ * 16 384 and 67 108 864 (8192 and 16 777 216 before; engine/resources/HighRes.h): a giant boss's sheet takes ×2, and a
+ * graphics card holding less than a file's side reads it smaller. The games before 2.154 skip what is beyond their limits.
+ */
+export const SCALE_MAX_SIDE = 16_384;
+export const SCALE_MAX_PIXELS = 67_108_864;
 
 /**
  * The scales an original of `w × h` accepts, ascending: ×1 always (the game already ships that size), ×2 and ×4 only
