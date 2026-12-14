@@ -2821,6 +2821,25 @@
    ]
   },
   {
+   "fr": "Abyssale",
+   "where": [
+    "data/enemies/dragon_abysse.json"
+   ]
+  },
+  {
+   "fr": "Abyssale appelle sa couvée !",
+   "where": [
+    "data/enemies/dragon_abysse.json",
+    "data/enemies/echo_dragon_abysse.json"
+   ]
+  },
+  {
+   "fr": "ABYSSALE, LE DRAGON DES PROFONDEURS",
+   "where": [
+    "data/enemies/dragon_abysse.json"
+   ]
+  },
+  {
    "fr": "Abysse",
    "where": [
     "data/cosmetics/cosmetics.json",
@@ -8179,6 +8198,20 @@
    ]
   },
   {
+   "fr": "Atterrissage des trois souffles",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Atterrissage des ténèbres",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
    "fr": "Atterrissage embrasé",
    "where": [
     "data/enemies/pyrrhax.json"
@@ -10435,6 +10468,12 @@
    "where": [
     "ui/screens/RaidResultsScene.cpp",
     "ui/screens/RaidWorldScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aucune révision : l'original reste à remplacer",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -12747,6 +12786,8 @@
   {
    "fr": "Blizzard",
    "where": [
+    "data/enemies/dragon_givre.json",
+    "data/enemies/echo_dragon_givre.json",
     "data/enemies/echo_frost_hydra.json",
     "data/enemies/frost_hydra.json"
    ]
@@ -12930,6 +12971,12 @@
     "data/enemies/snow_stalker.json",
     "data/enemies/stalker.json",
     "game/enemies/EnemyDefinition.cpp"
+   ]
+  },
+  {
+   "fr": "Bond de l'éclair",
+   "where": [
+    "data/enemies/dragonnet_orage.json"
    ]
   },
   {
@@ -13394,6 +13441,13 @@
    ]
   },
   {
+   "fr": "Boules d'éclair",
+   "where": [
+    "data/enemies/dragon_orage.json",
+    "data/enemies/echo_dragon_orage.json"
+   ]
+  },
+  {
    "fr": "Boules de feu",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
@@ -13488,6 +13542,25 @@
    ]
   },
   {
+   "fr": "Braisard",
+   "where": [
+    "data/enemies/dragon_braise.json"
+   ]
+  },
+  {
+   "fr": "Braisard appelle sa couvée !",
+   "where": [
+    "data/enemies/dragon_braise.json",
+    "data/enemies/echo_dragon_braise.json"
+   ]
+  },
+  {
+   "fr": "BRAISARD, LE DRAGON DE LA FORGE",
+   "where": [
+    "data/enemies/dragon_braise.json"
+   ]
+  },
+  {
    "fr": "Braise",
    "where": [
     "data/cosmetics/cosmetics.json",
@@ -13499,6 +13572,8 @@
   {
    "fr": "Braises",
    "where": [
+    "data/enemies/dragon_braise.json",
+    "data/enemies/echo_dragon_braise.json",
     "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
@@ -13788,6 +13863,13 @@
    "fr": "bras tampon",
    "where": [
     "game/raid/BibliothecaireRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Brasier",
+   "where": [
+    "data/enemies/dragon_braise.json",
+    "data/enemies/echo_dragon_braise.json"
    ]
   },
   {
@@ -14230,6 +14312,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Bulle des abysses",
+   "where": [
+    "data/enemies/dragonnet_abysse.json"
    ]
   },
   {
@@ -14748,6 +14836,8 @@
   {
    "fr": "Cage de ronces",
    "where": [
+    "data/enemies/dragon_ronce.json",
+    "data/enemies/echo_dragon_ronce.json",
     "data/enemies/echo_mycelia.json",
     "data/enemies/mycelia.json",
     "game/enemies/EnemyDefinition.cpp"
@@ -25044,6 +25134,8 @@
   {
    "fr": "Coulée",
    "where": [
+    "data/enemies/dragon_braise.json",
+    "data/enemies/echo_dragon_braise.json",
     "data/enemies/echo_forge_core.json",
     "data/enemies/forge_core.json"
    ]
@@ -25295,6 +25387,13 @@
    ]
   },
   {
+   "fr": "Courant",
+   "where": [
+    "data/enemies/dragon_abysse.json",
+    "data/enemies/echo_dragon_abysse.json"
+   ]
+  },
+  {
    "fr": "Courant ascendant",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -25421,6 +25520,20 @@
    "fr": "Couronne ardente",
    "where": [
     "data/enemies/astrarque.json"
+   ]
+  },
+  {
+   "fr": "Couronne d'ombre",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Couronne d'étoiles noires",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -25892,6 +26005,58 @@
    ]
   },
   {
+   "fr": "Couvée d'orage",
+   "where": [
+    "data/enemies/dragon_orage.json",
+    "data/enemies/echo_dragon_orage.json",
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Couvée de braise",
+   "where": [
+    "data/enemies/dragon_braise.json",
+    "data/enemies/echo_dragon_braise.json",
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Couvée de givre",
+   "where": [
+    "data/enemies/dragon_givre.json",
+    "data/enemies/echo_dragon_givre.json",
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Couvée de ronce",
+   "where": [
+    "data/enemies/dragon_ronce.json",
+    "data/enemies/echo_dragon_ronce.json",
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Couvée des abysses",
+   "where": [
+    "data/enemies/dragon_abysse.json",
+    "data/enemies/echo_dragon_abysse.json",
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Couvée des cinq",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
    "fr": "coût de cette case : {0}",
    "where": [
     "server/site/atelier.js"
@@ -25950,7 +26115,16 @@
   {
    "fr": "Crachat de braise",
    "where": [
-    "data/enemies/pyrrhax.json"
+    "data/enemies/dragonnet_braise.json",
+    "data/enemies/pyrrhax.json",
+    "data/enemies/wyverne.json"
+   ]
+  },
+  {
+   "fr": "Crachat de braises",
+   "where": [
+    "data/enemies/dragon_braise.json",
+    "data/enemies/echo_dragon_braise.json"
    ]
   },
   {
@@ -25959,6 +26133,19 @@
     "data/enemies/burrower.json",
     "data/enemies/ice_burrower.json",
     "data/enemies/lava_burrower.json"
+   ]
+  },
+  {
+   "fr": "Crachat de venin",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Crachat gluant",
+   "where": [
+    "data/enemies/drake_grimpeur.json"
    ]
   },
   {
@@ -28631,7 +28818,9 @@
   {
    "fr": "Dernier piqué",
    "where": [
-    "data/enemies/pyrrhax.json"
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/pyrrhax.json",
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -28667,7 +28856,9 @@
   {
    "fr": "Dernier souffle",
    "where": [
+    "data/enemies/echo_tricephale.json",
     "data/enemies/pyrrhax.json",
+    "data/enemies/tricephale.json",
     "game/enemies/BossAttackSheet.cpp",
     "ui/screens/BossAttackPreview.cpp",
     "ui/screens/BossStatsScene.cpp",
@@ -30685,8 +30876,10 @@
   {
    "fr": "Double piqué",
    "where": [
+    "data/enemies/echo_tricephale.json",
     "data/enemies/phenix.json",
-    "data/enemies/pyrrhax.json"
+    "data/enemies/pyrrhax.json",
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -30724,9 +30917,52 @@
    ]
   },
   {
+   "fr": "Dragonnet d'orage",
+   "where": [
+    "data/enemies/dragonnet_orage.json"
+   ]
+  },
+  {
    "fr": "Dragonnet de braise",
    "where": [
-    "data/enemies/dragonnet.json"
+    "data/enemies/dragonnet.json",
+    "data/enemies/dragonnet_braise.json"
+   ]
+  },
+  {
+   "fr": "Dragonnet de givre",
+   "where": [
+    "data/enemies/dragonnet_givre.json"
+   ]
+  },
+  {
+   "fr": "Dragonnet de ronce",
+   "where": [
+    "data/enemies/dragonnet_ronce.json"
+   ]
+  },
+  {
+   "fr": "Dragonnet des abysses",
+   "where": [
+    "data/enemies/dragonnet_abysse.json"
+   ]
+  },
+  {
+   "fr": "Drake coureur",
+   "where": [
+    "data/enemies/drake_coureur.json"
+   ]
+  },
+  {
+   "fr": "Drake grimpeur",
+   "where": [
+    "data/enemies/drake_grimpeur.json"
+   ]
+  },
+  {
+   "fr": "Drake nageur",
+   "where": [
+    "data/enemies/drake_nageur.json"
    ]
   },
   {
@@ -34726,6 +34962,7 @@
    "fr": "En cours",
    "where": [
     "game/online/Raids.cpp",
+    "server/site/assets.js",
     "server/site/status.js",
     "server/src/raidMap.ts",
     "ui/screens/PlayerProfileScene.cpp"
@@ -34797,6 +35034,12 @@
   },
   {
    "fr": "En cours de dessin par Claude sur un autre poste ({0})",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
+   "fr": "En cours de dessin, ou une révision proposée ou en essai",
    "where": [
     "server/site/assets.js"
    ]
@@ -38501,6 +38744,12 @@
    ]
   },
   {
+   "fr": "Extension",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "EXTRÊME",
    "where": [
     "ui/screens/ChallengeUi.cpp",
@@ -40164,12 +40413,6 @@
    ]
   },
   {
-   "fr": "Filtrer par type",
-   "where": [
-    "server/site/assets.js"
-   ]
-  },
-  {
    "fr": "Filtrer…",
    "where": [
     "editors/shared/EditorExplorer.cpp"
@@ -40591,6 +40834,8 @@
   {
    "fr": "Floraison",
    "where": [
+    "data/enemies/dragon_ronce.json",
+    "data/enemies/echo_dragon_ronce.json",
     "data/enemies/echo_spore_queen.json",
     "data/enemies/spore_queen.json"
    ]
@@ -41114,6 +41359,13 @@
    ]
   },
   {
+   "fr": "Foudre",
+   "where": [
+    "data/enemies/dragon_orage.json",
+    "data/enemies/echo_dragon_orage.json"
+   ]
+  },
+  {
    "fr": "Foudre marine",
    "where": [
     "data/enemies/kraken.json"
@@ -41531,6 +41783,32 @@
    "fr": "Fuite sous (% PV)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Fulgor",
+   "where": [
+    "data/enemies/dragon_orage.json"
+   ]
+  },
+  {
+   "fr": "Fulgor appelle sa couvée !",
+   "where": [
+    "data/enemies/dragon_orage.json",
+    "data/enemies/echo_dragon_orage.json"
+   ]
+  },
+  {
+   "fr": "Fulgor déchaîne la tempête !",
+   "where": [
+    "data/enemies/dragon_orage.json",
+    "data/enemies/echo_dragon_orage.json"
+   ]
+  },
+  {
+   "fr": "FULGOR, LE DRAGON DES ORAGES",
+   "where": [
+    "data/enemies/dragon_orage.json"
    ]
   },
   {
@@ -42288,6 +42566,13 @@
    ]
   },
   {
+   "fr": "Gel",
+   "where": [
+    "data/enemies/dragon_givre.json",
+    "data/enemies/echo_dragon_givre.json"
+   ]
+  },
+  {
    "fr": "Gelé",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -42366,6 +42651,13 @@
    "fr": "Geysers d'acide",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Geysers de lave",
+   "where": [
+    "data/enemies/dragon_braise.json",
+    "data/enemies/echo_dragon_braise.json"
    ]
   },
   {
@@ -43193,6 +43485,32 @@
    ]
   },
   {
+   "fr": "Givrelle",
+   "where": [
+    "data/enemies/dragon_givre.json"
+   ]
+  },
+  {
+   "fr": "Givrelle appelle sa couvée !",
+   "where": [
+    "data/enemies/dragon_givre.json",
+    "data/enemies/echo_dragon_givre.json"
+   ]
+  },
+  {
+   "fr": "Givrelle déchaîne le blizzard !",
+   "where": [
+    "data/enemies/dragon_givre.json",
+    "data/enemies/echo_dragon_givre.json"
+   ]
+  },
+  {
+   "fr": "GIVRELLE, LA SENTINELLE DE CRISTAL",
+   "where": [
+    "data/enemies/dragon_givre.json"
+   ]
+  },
+  {
    "fr": "Givrite",
    "where": [
     "data/enemies/frost_mite.json"
@@ -43633,6 +43951,13 @@
    ]
   },
   {
+   "fr": "Gouffre",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
    "fr": "Gouffre ! Sautez, double sautez, puis Dash en plein vol.",
    "where": [
     "data/levels/sylvanox_01.json"
@@ -43654,6 +43979,13 @@
    "fr": "Graine de la Mère-Racine",
    "where": [
     "data/levels/aethra_01.json"
+   ]
+  },
+  {
+   "fr": "Grand fond",
+   "where": [
+    "data/enemies/dragon_abysse.json",
+    "data/enemies/echo_dragon_abysse.json"
    ]
   },
   {
@@ -44673,7 +45005,9 @@
    "where": [
     "data/enemies/astrarque.json",
     "data/enemies/cryowyrm.json",
+    "data/enemies/dragon_givre.json",
     "data/enemies/echo_cryowyrm.json",
+    "data/enemies/echo_dragon_givre.json",
     "data/enemies/echo_howling_wyrm.json",
     "data/enemies/howling_wyrm.json"
    ]
@@ -49143,6 +49477,12 @@
    ]
   },
   {
+   "fr": "Jet de bulles",
+   "where": [
+    "data/enemies/drake_nageur.json"
+   ]
+  },
+  {
    "fr": "Jet de magma",
    "where": [
     "game/raid/RaidBranch.h"
@@ -49165,6 +49505,13 @@
    "where": [
     "data/raids/essais/jardinier/zone_1.json",
     "data/raids/horloger/serre/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Jet des abysses",
+   "where": [
+    "data/enemies/dragon_abysse.json",
+    "data/enemies/echo_dragon_abysse.json"
    ]
   },
   {
@@ -50000,6 +50347,13 @@
    "fr": "Jump",
    "where": [
     "game/player/Player.cpp"
+   ]
+  },
+  {
+   "fr": "Jungle",
+   "where": [
+    "data/enemies/dragon_ronce.json",
+    "data/enemies/echo_dragon_ronce.json"
    ]
   },
   {
@@ -52647,6 +53001,13 @@
    ]
   },
   {
+   "fr": "La crinière de Braisard s'embrase !",
+   "where": [
+    "data/enemies/dragon_braise.json",
+    "data/enemies/echo_dragon_braise.json"
+   ]
+  },
+  {
    "fr": "la croissance",
    "where": [
     "game/raid/InnommeRoutine.cpp"
@@ -53206,6 +53567,13 @@
    "fr": "La jambe qui écrase tout",
    "where": [
     "data/raids/asterion_film.json"
+   ]
+  },
+  {
+   "fr": "La jungle de Ronceroi se referme !",
+   "where": [
+    "data/enemies/dragon_ronce.json",
+    "data/enemies/echo_dragon_ronce.json"
    ]
   },
   {
@@ -54652,6 +55020,20 @@
    "fr": "la Téléportation",
    "where": [
     "game/levels/CampaignPipeline.cpp"
+   ]
+  },
+  {
+   "fr": "La tête couronnée fait pleuvoir les étoiles noires !",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "La tête serpent crache son venin !",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -59196,6 +59578,12 @@
    ]
   },
   {
+   "fr": "Le roi des dragons de Drakonys, un dragon des ténèbres à trois têtes : la couronnée lance les sorts, la serpent crache le venin, la centrale souffle l'ombre. Huit phases, et sa couvée des cinq terres.",
+   "where": [
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
    "fr": "Le rouage caché au sommet des cheminées !",
    "where": [
     "data/levels/pyralis_03.json"
@@ -59527,6 +59915,13 @@
    "fr": "Le sol craque par endroits... Une Frappe sismique (Bas + Attaque en l'air) le briserait.",
    "where": [
     "data/levels/glacior_01.json"
+   ]
+  },
+  {
+   "fr": "Le sol cède sous ses trois têtes !",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -59899,6 +60294,19 @@
    "fr": "le trajet sera enregistré à sa prochaine utilisation",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
+   "fr": "Le Tricéphale appelle les dragonnets des cinq terres !",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "LE TRICÉPHALE, ROI DES DRAGONS",
+   "where": [
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -61351,6 +61759,13 @@
    ]
   },
   {
+   "fr": "Les eaux noires montent !",
+   "where": [
+    "data/enemies/dragon_abysse.json",
+    "data/enemies/echo_dragon_abysse.json"
+   ]
+  },
+  {
    "fr": "Les eaux noires referment l'arène !",
    "where": [
     "data/levels/confins_03.json"
@@ -62736,6 +63151,13 @@
    ]
   },
   {
+   "fr": "Les trois gueules soufflent ensemble !",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
    "fr": "Les trois mondes, une dernière fois.",
    "where": [
     "data/levels/noyau_02.json"
@@ -62745,6 +63167,13 @@
    "fr": "Les trois mécanismes à leur heure : le registre s'ouvre",
    "where": [
     "game/raid/RaidRun.cpp"
+   ]
+  },
+  {
+   "fr": "Les trois têtes du Tricéphale s'éveillent !",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -64977,6 +65406,13 @@
    "fr": "Marée montante",
    "where": [
     "data/enemies/kraken.json"
+   ]
+  },
+  {
+   "fr": "Marée noire",
+   "where": [
+    "data/enemies/dragon_abysse.json",
+    "data/enemies/echo_dragon_abysse.json"
    ]
   },
   {
@@ -67971,6 +68407,9 @@
    "fr": "Morsure",
    "where": [
     "data/enemies/burrower.json",
+    "data/enemies/drake_coureur.json",
+    "data/enemies/drake_grimpeur.json",
+    "data/enemies/drake_nageur.json",
     "data/enemies/ember_mite.json",
     "data/enemies/ember_weaver.json",
     "data/enemies/frost_mite.json",
@@ -67979,8 +68418,27 @@
     "data/enemies/ice_burrower.json",
     "data/enemies/lava_burrower.json",
     "data/enemies/weaver.json",
+    "data/enemies/wyverne.json",
     "ui/screens/CreatureArt.cpp",
     "ui/widgets/HitPartsView.cpp"
+   ]
+  },
+  {
+   "fr": "Morsure ardente",
+   "where": [
+    "data/enemies/dragonnet_braise.json"
+   ]
+  },
+  {
+   "fr": "Morsure de ronce",
+   "where": [
+    "data/enemies/dragonnet_ronce.json"
+   ]
+  },
+  {
+   "fr": "Morsure des abysses",
+   "where": [
+    "data/enemies/dragonnet_abysse.json"
    ]
   },
   {
@@ -67988,6 +68446,13 @@
    "where": [
     "data/enemies/echo_spore_queen.json",
     "data/enemies/spore_queen.json"
+   ]
+  },
+  {
+   "fr": "Morsure du serpent",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -67999,6 +68464,7 @@
   {
    "fr": "Morsure gelée",
    "where": [
+    "data/enemies/dragonnet_givre.json",
     "data/enemies/echo_frost_hydra.json",
     "data/enemies/frost_hydra.json"
    ]
@@ -70586,6 +71052,12 @@
    ]
   },
   {
+   "fr": "Non modifiés",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "Non résolu",
    "where": [
     "ui/screens/AdminReports.cpp"
@@ -71606,6 +72078,20 @@
    ]
   },
   {
+   "fr": "Nuit sans étoiles",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Nuit sans étoiles ! Les trois têtes se déchaînent !",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
    "fr": "Nul ne rallumera le relais. L'hiver des Anciens est éternel.",
    "where": [
     "data/levels/glacior_03.json"
@@ -71633,7 +72119,9 @@
    "fr": "Nuée",
    "where": [
     "data/enemies/cryowyrm.json",
+    "data/enemies/dragon_orage.json",
     "data/enemies/echo_cryowyrm.json",
+    "data/enemies/echo_dragon_orage.json",
     "data/enemies/echo_howling_wyrm.json",
     "data/enemies/echo_ignivore.json",
     "data/enemies/howling_wyrm.json",
@@ -71655,7 +72143,9 @@
   {
    "fr": "Nuées d'encre",
    "where": [
-    "data/enemies/kraken.json"
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/kraken.json",
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -72613,6 +73103,13 @@
    ]
   },
   {
+   "fr": "Onde des trois têtes",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
    "fr": "Onde du battement",
    "where": [
     "game/raid/HeartbreakerRoutine.cpp"
@@ -72744,6 +73241,8 @@
   {
    "fr": "Onde électrique",
    "where": [
+    "data/enemies/dragon_orage.json",
+    "data/enemies/echo_dragon_orage.json",
     "data/enemies/titan.json"
    ]
   },
@@ -73077,6 +73576,8 @@
   {
    "fr": "Orbes de givre",
    "where": [
+    "data/enemies/dragon_givre.json",
+    "data/enemies/echo_dragon_givre.json",
     "data/enemies/echo_frost_hydra.json",
     "data/enemies/frost_hydra.json"
    ]
@@ -73089,12 +73590,26 @@
    ]
   },
   {
+   "fr": "Orbes des grands fonds",
+   "where": [
+    "data/enemies/dragon_abysse.json",
+    "data/enemies/echo_dragon_abysse.json"
+   ]
+  },
+  {
    "fr": "Orbes du cœur",
    "where": [
     "data/enemies/archon_catacombs.json",
     "data/enemies/echo_archon_catacombs.json",
     "data/enemies/echo_thornwarden.json",
     "data/enemies/thornwarden.json"
+   ]
+  },
+  {
+   "fr": "Orbes du vide",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -75426,7 +75941,9 @@
    "fr": "Pas de l'ombre",
    "where": [
     "data/enemies/echo_nyxara.json",
+    "data/enemies/echo_tricephale.json",
     "data/enemies/nyxara.json",
+    "data/enemies/tricephale.json",
     "game/enemies/EnemyDefinition.cpp"
    ]
   },
@@ -78012,6 +78529,8 @@
    "fr": "Pics de glace",
    "where": [
     "data/enemies/colosse_givre.json",
+    "data/enemies/dragon_givre.json",
+    "data/enemies/echo_dragon_givre.json",
     "data/enemies/echo_frost_hydra.json",
     "data/enemies/echo_howling_wyrm.json",
     "data/enemies/frost_hydra.json",
@@ -78170,7 +78689,22 @@
     "data/enemies/howling_wyrm.json",
     "data/enemies/ignivore.json",
     "data/enemies/nightwing.json",
+    "data/enemies/wyverne.json",
     "ui/studio/StudioDoc.cpp"
+   ]
+  },
+  {
+   "fr": "Piqué de l'éclair",
+   "where": [
+    "data/enemies/dragon_orage.json",
+    "data/enemies/echo_dragon_orage.json"
+   ]
+  },
+  {
+   "fr": "Piqué des trois têtes",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -78338,6 +78872,7 @@
   {
    "fr": "Piétinement",
    "where": [
+    "data/enemies/drake_coureur.json",
     "data/enemies/titanus.json"
    ]
   },
@@ -79172,6 +79707,7 @@
   {
    "fr": "Plongeon",
    "where": [
+    "data/enemies/drake_nageur.json",
     "ui/screens/CreatureArt.cpp",
     "ui/widgets/HitPartsView.cpp"
    ]
@@ -79186,6 +79722,13 @@
    "fr": "Plongez sous la roche : maintenez Saut pour remonter à la surface.",
    "where": [
     "data/levels/glacior_02.json"
+   ]
+  },
+  {
+   "fr": "Plongée",
+   "where": [
+    "data/enemies/dragon_abysse.json",
+    "data/enemies/echo_dragon_abysse.json"
    ]
   },
   {
@@ -79263,6 +79806,13 @@
    ]
   },
   {
+   "fr": "Pluie d'étoiles noires",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
    "fr": "Pluie de braises",
    "where": [
     "data/enemies/astrarque.json",
@@ -79301,6 +79851,13 @@
    ]
   },
   {
+   "fr": "Pluie de la nuit",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
    "fr": "Pluie de magma",
    "where": [
     "data/enemies/pyroclast.json",
@@ -79330,6 +79887,8 @@
   {
    "fr": "Pluie de pollen",
    "where": [
+    "data/enemies/dragon_ronce.json",
+    "data/enemies/echo_dragon_ronce.json",
     "data/enemies/jardinier.json"
    ]
   },
@@ -79342,6 +79901,8 @@
   {
    "fr": "Pluie de scories",
    "where": [
+    "data/enemies/dragon_braise.json",
+    "data/enemies/echo_dragon_braise.json",
     "data/enemies/forgeron_fourneau.json"
    ]
   },
@@ -83377,6 +83938,13 @@
    ]
   },
   {
+   "fr": "Puits d'ombre",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
    "fr": "Puits de gravité",
    "where": [
     "data/raids/asterion/jambe_gauche/zone_2.json",
@@ -84332,6 +84900,8 @@
   {
    "fr": "Racine traqueuse",
    "where": [
+    "data/enemies/dragon_ronce.json",
+    "data/enemies/echo_dragon_ronce.json",
     "data/enemies/echo_mycelia.json",
     "data/enemies/mycelia.json",
     "data/enemies/mycelia_tendre.json",
@@ -84443,6 +85013,13 @@
    "where": [
     "data/enemies/echo_spore_queen.json",
     "data/enemies/spore_queen.json"
+   ]
+  },
+  {
+   "fr": "Rafale des ailes noires",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -85774,6 +86351,20 @@
    ]
   },
   {
+   "fr": "Rayon d'ombre",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Rayon d'orage",
+   "where": [
+    "data/enemies/dragon_orage.json",
+    "data/enemies/echo_dragon_orage.json"
+   ]
+  },
+  {
    "fr": "Rayon d'un rocher",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -86875,6 +87466,12 @@
    ]
   },
   {
+   "fr": "Reflet d'Abyssale, rappelé dans l'Arène des Échos. Il ne laisse aucun soin derrière lui.",
+   "where": [
+    "data/enemies/echo_dragon_abysse.json"
+   ]
+  },
+  {
    "fr": "Reflet de Archonte des Catacombes, rappelé par le cœur de l'étoile. Il ne laisse aucun soin derrière lui.",
    "where": [
     "data/enemies/echo_archon_catacombs.json"
@@ -86884,6 +87481,12 @@
    "fr": "Reflet de Aurorax, rappelé par le cœur de l'étoile. Il ne laisse aucun soin derrière lui.",
    "where": [
     "data/enemies/echo_aurorax.json"
+   ]
+  },
+  {
+   "fr": "Reflet de Braisard, rappelé dans l'Arène des Échos. Il ne laisse aucun soin derrière lui.",
+   "where": [
+    "data/enemies/echo_dragon_braise.json"
    ]
   },
   {
@@ -86902,6 +87505,18 @@
    "fr": "Reflet de Forgeron Primordial, rappelé par le cœur de l'étoile. Il ne laisse aucun soin derrière lui.",
    "where": [
     "data/enemies/echo_forge_core.json"
+   ]
+  },
+  {
+   "fr": "Reflet de Fulgor, rappelé dans l'Arène des Échos. Il ne laisse aucun soin derrière lui.",
+   "where": [
+    "data/enemies/echo_dragon_orage.json"
+   ]
+  },
+  {
+   "fr": "Reflet de Givrelle, rappelé dans l'Arène des Échos. Il ne laisse aucun soin derrière lui.",
+   "where": [
+    "data/enemies/echo_dragon_givre.json"
    ]
   },
   {
@@ -86953,6 +87568,12 @@
    ]
   },
   {
+   "fr": "Reflet de Ronceroi, rappelé dans l'Arène des Échos. Il ne laisse aucun soin derrière lui.",
+   "where": [
+    "data/enemies/echo_dragon_ronce.json"
+   ]
+  },
+  {
    "fr": "Reflet de Sentinelle Prime, rappelé par le cœur de l'étoile. Il ne laisse aucun soin derrière lui.",
    "where": [
     "data/enemies/echo_prime_sentinel.json"
@@ -86968,6 +87589,12 @@
    "fr": "Reflet de Wyrm Hurlante, rappelé par le cœur de l'étoile. Il ne laisse aucun soin derrière lui.",
    "where": [
     "data/enemies/echo_howling_wyrm.json"
+   ]
+  },
+  {
+   "fr": "Reflet du Tricéphale, rappelé dans l'Arène des Échos. Il ne laisse aucun soin derrière lui.",
+   "where": [
+    "data/enemies/echo_tricephale.json"
    ]
   },
   {
@@ -88181,6 +88808,13 @@
    "fr": "Remontée des gravats toutes les 75 s au premier étage, à l'est (jusqu'à la réparation)",
    "where": [
     "data/raids/horloger/ruines/branch.json"
+   ]
+  },
+  {
+   "fr": "Remous",
+   "where": [
+    "data/enemies/dragon_abysse.json",
+    "data/enemies/echo_dragon_abysse.json"
    ]
   },
   {
@@ -90636,6 +91270,25 @@
    ]
   },
   {
+   "fr": "Ronceroi",
+   "where": [
+    "data/enemies/dragon_ronce.json"
+   ]
+  },
+  {
+   "fr": "Ronceroi appelle sa couvée !",
+   "where": [
+    "data/enemies/dragon_ronce.json",
+    "data/enemies/echo_dragon_ronce.json"
+   ]
+  },
+  {
+   "fr": "RONCEROI, LE DRAGON DES RONCES",
+   "where": [
+    "data/enemies/dragon_ronce.json"
+   ]
+  },
+  {
    "fr": "Ronces",
    "where": [
     "data/raids/essais/jardinier/zone_1.json",
@@ -90660,7 +91313,9 @@
    "fr": "Ronces jaillissantes",
    "where": [
     "data/enemies/archon_catacombs.json",
+    "data/enemies/dragon_ronce.json",
     "data/enemies/echo_archon_catacombs.json",
+    "data/enemies/echo_dragon_ronce.json",
     "data/enemies/echo_spore_queen.json",
     "data/enemies/spore_queen.json"
    ]
@@ -90686,7 +91341,9 @@
   {
    "fr": "Ronde des piqués",
    "where": [
-    "data/enemies/pyrrhax.json"
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/pyrrhax.json",
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -91016,6 +91673,7 @@
   {
    "fr": "Ruée",
    "where": [
+    "data/enemies/drake_coureur.json",
     "game/tutorial/Tutorial.cpp",
     "ui/studio/StudioDoc.cpp"
    ]
@@ -91044,6 +91702,13 @@
     "data/powers/air_dash.json",
     "game/levels/ObjectTypes.cpp",
     "game/raid/nav/Intent.cpp"
+   ]
+  },
+  {
+   "fr": "Ruée de lave",
+   "where": [
+    "data/enemies/dragon_braise.json",
+    "data/enemies/echo_dragon_braise.json"
    ]
   },
   {
@@ -93344,6 +94009,13 @@
    ]
   },
   {
+   "fr": "Sa dernière ombre : survivez !",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
    "fr": "Sa dernière page tombe : sautez !",
    "where": [
     "data/enemies/bibliothecaire.json"
@@ -93855,6 +94527,20 @@
    ]
   },
   {
+   "fr": "Salve d'étincelles",
+   "where": [
+    "data/enemies/dragon_orage.json",
+    "data/enemies/echo_dragon_orage.json"
+   ]
+  },
+  {
+   "fr": "Salve de bulles",
+   "where": [
+    "data/enemies/dragon_abysse.json",
+    "data/enemies/echo_dragon_abysse.json"
+   ]
+  },
+  {
    "fr": "Salve de disques",
    "where": [
     "data/enemies/echo_prime_sentinel.json",
@@ -93870,6 +94556,8 @@
   {
    "fr": "Salve de spores",
    "where": [
+    "data/enemies/dragon_ronce.json",
+    "data/enemies/echo_dragon_ronce.json",
     "data/enemies/echo_mycelia.json",
     "data/enemies/echo_spore_queen.json",
     "data/enemies/mycelia.json",
@@ -94015,6 +94703,12 @@
     "server/src/records.ts",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/ChallengesScene.cpp"
+   ]
+  },
+  {
+   "fr": "sans extension",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -95779,6 +96473,13 @@
    ]
   },
   {
+   "fr": "Ses ailes noires déchaînent la tempête !",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
    "fr": "Ses anciens temps ne se comparent plus : oubliés.",
    "where": [
     "ui/screens/TrainingSession.cpp"
@@ -97324,6 +98025,13 @@
    ]
   },
   {
+   "fr": "Sol de givre",
+   "where": [
+    "data/enemies/dragon_givre.json",
+    "data/enemies/echo_dragon_givre.json"
+   ]
+  },
+  {
    "fr": "Sol fissuré (Frappe sismique)",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -98193,7 +98901,9 @@
    "fr": "Souffle de forge",
    "where": [
     "data/enemies/crucible_heart.json",
+    "data/enemies/dragon_braise.json",
     "data/enemies/echo_crucible_heart.json",
+    "data/enemies/echo_dragon_braise.json",
     "data/enemies/echo_magmaroth.json",
     "data/enemies/magmaroth.json"
    ]
@@ -98226,6 +98936,13 @@
    ]
   },
   {
+   "fr": "Souffle de pollen",
+   "where": [
+    "data/enemies/dragon_ronce.json",
+    "data/enemies/echo_dragon_ronce.json"
+   ]
+  },
+  {
    "fr": "Souffle du dragon",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -98236,7 +98953,9 @@
    "where": [
     "data/enemies/astrarque.json",
     "data/enemies/cryowyrm.json",
+    "data/enemies/dragon_givre.json",
     "data/enemies/echo_cryowyrm.json",
+    "data/enemies/echo_dragon_givre.json",
     "data/enemies/echo_howling_wyrm.json",
     "data/enemies/howling_wyrm.json"
    ]
@@ -98244,7 +98963,9 @@
   {
    "fr": "Souffle réfléchi",
    "where": [
-    "data/enemies/pyrrhax.json"
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/pyrrhax.json",
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -98705,7 +99426,9 @@
   {
    "fr": "Spirale du vide",
    "where": [
-    "data/enemies/graviton.json"
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/graviton.json",
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -98737,6 +99460,12 @@
    "fr": "Spore d'or",
    "where": [
     "data/levels/aethra_01.json"
+   ]
+  },
+  {
+   "fr": "Spore épineuse",
+   "where": [
+    "data/enemies/dragonnet_ronce.json"
    ]
   },
   {
@@ -99319,6 +100048,13 @@
    "fr": "STATISTIQUES › Boss : une catégorie « Raid Asterion » avec les sept Gigaboss et le Cœur, et les mêmes onglets que les autres boss. Leurs statistiques, « Où frapper » et vos combats (« Jamais affronté » tant que vous ne les avez pas combattus).",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Statue de givre",
+   "where": [
+    "data/enemies/dragon_givre.json",
+    "data/enemies/echo_dragon_givre.json"
    ]
   },
   {
@@ -102220,6 +102956,13 @@
    ]
   },
   {
+   "fr": "Tempête",
+   "where": [
+    "data/enemies/dragon_orage.json",
+    "data/enemies/echo_dragon_orage.json"
+   ]
+  },
+  {
    "fr": "Tempête d'ailes",
    "where": [
     "data/enemies/pyrrhax.json"
@@ -102229,6 +102972,13 @@
    "fr": "Tempête d'ailes : les blocs en orbite",
    "where": [
     "data/levels/confins_01.json"
+   ]
+  },
+  {
+   "fr": "Tempête d'ombre",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -104601,6 +105351,13 @@
    ]
   },
   {
+   "fr": "Tonnerre",
+   "where": [
+    "data/enemies/dragon_orage.json",
+    "data/enemies/echo_dragon_orage.json"
+   ]
+  },
+  {
    "fr": "tool invalide",
    "where": [
     "server/src/tas.ts"
@@ -104945,7 +105702,9 @@
    "fr": "Tourbillon",
    "where": [
     "data/enemies/cryowyrm.json",
+    "data/enemies/dragon_abysse.json",
     "data/enemies/echo_cryowyrm.json",
+    "data/enemies/echo_dragon_abysse.json",
     "data/enemies/echo_ignivore.json",
     "data/enemies/ignivore.json",
     "data/enemies/kraken.json"
@@ -104961,6 +105720,13 @@
    "fr": "Tourbillon d'ailes",
    "where": [
     "data/enemies/pyrrhax.json"
+   ]
+  },
+  {
+   "fr": "Tourbillon d'ombre",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -106349,6 +107115,12 @@
    ]
   },
   {
+   "fr": "Tricéphale",
+   "where": [
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
    "fr": "Trinité-et-Tobago",
    "where": [
     "data/online/countries.json",
@@ -106385,6 +107157,20 @@
    "fr": "Trois fichiers…",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Trois souffles",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Trois têtes",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -107910,9 +108696,45 @@
    ]
   },
   {
+   "fr": "Un dragon au long cou dont le dos est un buisson d'épines en fleurs. Ses racines traquent sa proie et ses spores empoisonnent l'air.",
+   "where": [
+    "data/enemies/dragon_ronce.json"
+   ]
+  },
+  {
    "fr": "Un dragon d'obsidienne au feu vivant, gardien des Confins. Huit phases, huit flammes : ses écailles éclatent, le sol cède, et son dernier feu doit être survécu.",
    "where": [
     "data/enemies/pyrrhax.json"
+   ]
+  },
+  {
+   "fr": "Un dragon de feu dressé et fier, à la crinière de flammes vivantes. Ses écailles sombres se fendent de lave ; il fonce sur sa proie et crache le feu de la forge.",
+   "where": [
+    "data/enemies/dragon_braise.json"
+   ]
+  },
+  {
+   "fr": "Un dragon jaune rayé de nuit qui vit dans les nuages d'orage. Ses ailes crépitent et il fond sur sa proie comme la foudre.",
+   "where": [
+    "data/enemies/dragon_orage.json"
+   ]
+  },
+  {
+   "fr": "Un dragon-anguille des grands fonds qui nage dans l'air. Son leurre brille dans le noir, et les eaux sombres montent à son appel.",
+   "where": [
+    "data/enemies/dragon_abysse.json"
+   ]
+  },
+  {
+   "fr": "Un drake bipède des plaines de Drakonys, plus rapide que le vent. Apprivoisé, il charge et mord.",
+   "where": [
+    "data/enemies/drake_coureur.json"
+   ]
+  },
+  {
+   "fr": "Un drake-gecko des falaises de ronces. Ses doigts en ventouses tiennent aux murs et aux plafonds : apprivoisé, il y emmène Nova.",
+   "where": [
+    "data/enemies/drake_grimpeur.json"
    ]
   },
   {
@@ -108249,6 +109071,12 @@
    ]
   },
   {
+   "fr": "Un mini-dragon des falaises de Drakonys. Apprivoisée, elle porte Nova d'un battement d'ailes au-dessus des gouffres.",
+   "where": [
+    "data/enemies/wyverne.json"
+   ]
+  },
+  {
    "fr": "UN MONDE LIBRE — votre groupe repart",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -108427,6 +109255,42 @@
    "fr": "Un petit de la couvée de Pyrrhax, né d'une écaille brûlante. Il crache des boules de feu.",
    "where": [
     "data/enemies/dragonnet.json"
+   ]
+  },
+  {
+   "fr": "Un petit dragon des canopées. Ses spores laissent une traînée de poison qui alourdit les sauts.",
+   "where": [
+    "data/enemies/dragonnet_ronce.json"
+   ]
+  },
+  {
+   "fr": "Un petit dragon des glaciers. Ses éclats de givre ralentissent qui les reçoit.",
+   "where": [
+    "data/enemies/dragonnet_givre.json"
+   ]
+  },
+  {
+   "fr": "Un petit dragon des grands fonds. Ses bulles ondulent dans l'air et ralentissent qui les touche.",
+   "where": [
+    "data/enemies/dragonnet_abysse.json"
+   ]
+  },
+  {
+   "fr": "Un petit dragon des pics foudroyés. Il lance des étincelles rapides et fond comme l'éclair.",
+   "where": [
+    "data/enemies/dragonnet_orage.json"
+   ]
+  },
+  {
+   "fr": "Un petit dragon des volcans de Drakonys. Il crache des boules de feu et fond sur sa proie.",
+   "where": [
+    "data/enemies/dragonnet_braise.json"
+   ]
+  },
+  {
+   "fr": "Un petit serpent de mer des lagons de Drakonys. Apprivoisé, il file sous l'eau avec Nova sur le dos.",
+   "where": [
+    "data/enemies/drake_nageur.json"
    ]
   },
   {
@@ -109188,6 +110052,12 @@
    ]
   },
   {
+   "fr": "Une dragonne de glace assise comme une statue, les ailes repliées en manteau de givre. Son souffle fige le sol et le sang.",
+   "where": [
+    "data/enemies/dragon_givre.json"
+   ]
+  },
+  {
    "fr": "Une entité a des modifications non enregistrées.",
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp"
@@ -109666,6 +110536,12 @@
    "fr": "une récompense",
    "where": [
     "server/src/notifications.ts"
+   ]
+  },
+  {
+   "fr": "Une révision est en ligne",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {
@@ -111480,6 +112356,13 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Venin et encre",
+   "where": [
+    "data/enemies/echo_tricephale.json",
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -115391,6 +116274,12 @@
    "where": [
     "data/achievements/achievements.json",
     "data/enemies/howling_wyrm.json"
+   ]
+  },
+  {
+   "fr": "Wyverne",
+   "where": [
+    "data/enemies/wyverne.json"
    ]
   },
   {
@@ -124975,6 +125864,12 @@
    ]
   },
   {
+   "fr": "Écho : Abyssale",
+   "where": [
+    "data/enemies/echo_dragon_abysse.json"
+   ]
+  },
+  {
    "fr": "Écho : Archonte des Catacombes",
    "where": [
     "data/enemies/echo_archon_catacombs.json"
@@ -124984,6 +125879,12 @@
    "fr": "Écho : Aurorax",
    "where": [
     "data/enemies/echo_aurorax.json"
+   ]
+  },
+  {
+   "fr": "Écho : Braisard",
+   "where": [
+    "data/enemies/echo_dragon_braise.json"
    ]
   },
   {
@@ -125002,6 +125903,18 @@
    "fr": "Écho : Forgeron Primordial",
    "where": [
     "data/enemies/echo_forge_core.json"
+   ]
+  },
+  {
+   "fr": "Écho : Fulgor",
+   "where": [
+    "data/enemies/echo_dragon_orage.json"
+   ]
+  },
+  {
+   "fr": "Écho : Givrelle",
+   "where": [
+    "data/enemies/echo_dragon_givre.json"
    ]
   },
   {
@@ -125053,6 +125966,12 @@
    ]
   },
   {
+   "fr": "Écho : Ronceroi",
+   "where": [
+    "data/enemies/echo_dragon_ronce.json"
+   ]
+  },
+  {
    "fr": "Écho : Sentinelle Prime",
    "where": [
     "data/enemies/echo_prime_sentinel.json"
@@ -125062,6 +125981,12 @@
    "fr": "Écho : Thornwarden",
    "where": [
     "data/enemies/echo_thornwarden.json"
+   ]
+  },
+  {
+   "fr": "Écho : Tricéphale",
+   "where": [
+    "data/enemies/echo_tricephale.json"
    ]
   },
   {
@@ -125135,15 +126060,39 @@
    ]
   },
   {
+   "fr": "ÉCHO — ABYSSALE, LE DRAGON DES PROFONDEURS",
+   "where": [
+    "data/enemies/echo_dragon_abysse.json"
+   ]
+  },
+  {
    "fr": "ÉCHO — AURORAX, LE MIROIR BORÉAL",
    "where": [
     "data/enemies/echo_aurorax.json"
    ]
   },
   {
+   "fr": "ÉCHO — BRAISARD, LE DRAGON DE LA FORGE",
+   "where": [
+    "data/enemies/echo_dragon_braise.json"
+   ]
+  },
+  {
    "fr": "ÉCHO — CRYOWYRM, LE SERPENT DES GLACES",
    "where": [
     "data/enemies/echo_cryowyrm.json"
+   ]
+  },
+  {
+   "fr": "ÉCHO — FULGOR, LE DRAGON DES ORAGES",
+   "where": [
+    "data/enemies/echo_dragon_orage.json"
+   ]
+  },
+  {
+   "fr": "ÉCHO — GIVRELLE, LA SENTINELLE DE CRISTAL",
+   "where": [
+    "data/enemies/echo_dragon_givre.json"
    ]
   },
   {
@@ -125189,6 +126138,12 @@
    ]
   },
   {
+   "fr": "ÉCHO — LE TRICÉPHALE, ROI DES DRAGONS",
+   "where": [
+    "data/enemies/echo_tricephale.json"
+   ]
+  },
+  {
    "fr": "ÉCHO — MAGMAROTH, LE MARTEAU DES PROFONDEURS",
    "where": [
     "data/enemies/echo_magmaroth.json"
@@ -125216,6 +126171,12 @@
    "fr": "ÉCHO — REINE SPORALE, CŒUR DE LA CANOPÉE",
    "where": [
     "data/enemies/echo_spore_queen.json"
+   ]
+  },
+  {
+   "fr": "ÉCHO — RONCEROI, LE DRAGON DES RONCES",
+   "where": [
+    "data/enemies/echo_dragon_ronce.json"
    ]
   },
   {
@@ -125360,7 +126321,10 @@
    "fr": "Éclats de givre",
    "where": [
     "data/enemies/cryowyrm.json",
+    "data/enemies/dragon_givre.json",
+    "data/enemies/dragonnet_givre.json",
     "data/enemies/echo_cryowyrm.json",
+    "data/enemies/echo_dragon_givre.json",
     "data/enemies/echo_howling_wyrm.json",
     "data/enemies/howling_wyrm.json",
     "data/raids/asterion/bras_gauche/zone_8.json",
@@ -126239,6 +127203,13 @@
    ]
   },
   {
+   "fr": "Épines",
+   "where": [
+    "data/enemies/dragon_ronce.json",
+    "data/enemies/echo_dragon_ronce.json"
+   ]
+  },
+  {
    "fr": "épines",
    "where": [
     "data/enemies/singularis.json",
@@ -126490,6 +127461,12 @@
    ]
   },
   {
+   "fr": "État des PNG",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "État du serveur",
    "where": [
     "server/site/index.html",
@@ -126556,6 +127533,7 @@
    "fr": "Étincelle",
    "where": [
     "data/achievements/achievements.json",
+    "data/enemies/dragonnet_orage.json",
     "ui/studio/StudioImport.cpp"
    ]
   },

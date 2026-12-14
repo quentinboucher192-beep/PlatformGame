@@ -10,8 +10,8 @@ ailes ouvertes ; boîte de collision 12x12 comme le dragonnet de Pyrrhax (x 10..
 import math
 
 from boss_c_common import Pose
-from drakonys_common import (C3, PAL, PI, TAU, Head, blob, bolt, crystal, eye, fin, flame, leaf, limb, motes,
-                             polar, spike, tube)
+from drakonys_common import (PAL, PI, TAU, Head, blob, bolt, crystal, eye, fin, finish, flame, glow_motes, leaf,
+                             limb, polar, spike, tube)
 from raster import TCanvas
 
 W, H = 32, 24
@@ -28,7 +28,7 @@ class Dragonlet:
 
     def __init__(self, kind):
         self.kind = kind
-        self.id = "dragonnet_" + kind
+        self.id = "dragonnet_" + NAMES[kind]
         self.pal = PAL[kind]
 
     def idle(self, n=6):
@@ -40,6 +40,9 @@ class Dragonlet:
         cv = TCanvas(W, H, rot=p.tilt, center=(16.0, 15.0), offset=(p.dx + 2.0, p.dy + 1.0))
         b = 0.6 * math.sin(p.t)
         wl = p.wing  # 1 ailes levées .. -0.5 baissées
+        sparks = {"feu": [(5, 9 + b), (24, 4)], "foudre": [(26, 7), (2, 9)], "glace": [(27, 18), (3, 4)],
+                  "plante": [(27, 19)], "eau": [(27, 17), (2, 6)]}[k]  # derrière le corps (repère du canevas)
+        glow_motes(cv, sparks, [pal.glow])
         # ---- aile lointaine
         self._wing(cv, b, wl, far=True)
         # ---- queue
@@ -63,16 +66,12 @@ class Dragonlet:
         self._wing(cv, b, wl, far=False)
         for pid in cv.part_line:  # contours intérieurs d'un seul ton
             cv.part_line[pid] = min(cv.part_line[pid], 1)
-        img = cv.render()
-        g = pal.hex["glow"]
-        sparks = {"feu": [(7, 10 + b), (28, 4)], "foudre": [(30, 7), (4, 10)], "glace": [(29, 19), (5, 5)],
-                  "plante": [(29, 20)], "eau": [(29, 18), (4, 7)]}[k]
-        motes(img, sparks, [C3(g[1]), C3(g[2])])
-        return img
+        return finish(self, cv)
 
     def _head(self, cv, c, p):
         pal, k = self.pal, self.kind
         Hd = Head(c, 0.1, 1.0, jaw=p.jaw, hinge=(0, 1.5))
+        self.mouth = (cv.T(Hd.L(6.5, 1.0)), Hd.a + p.tilt)
         L = Hd.L
         # corne / ornement derrière la tête
         if k == "feu":
@@ -166,6 +165,7 @@ class Dragonlet:
 
 
 KINDS = ["feu", "glace", "foudre", "plante", "eau"]
+NAMES = {"feu": "braise", "glace": "givre", "foudre": "orage", "plante": "ronce", "eau": "abysse"}  # leurs identifiants
 
 
 def concept_rows():

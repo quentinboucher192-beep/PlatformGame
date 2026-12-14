@@ -1,0 +1,149 @@
+{
+  "format": "cosmic.enemy",
+  "id": "drake_nageur",
+  "name": "Drake nageur",
+  "description": "Un petit serpent de mer des lagons de Drakonys. Apprivoisé, il file sous l'eau avec Nova sur le dos.",
+  "family": "ground",
+  "animation": "animations/drake_nageur.json",
+  "size": [
+    40,
+    28
+  ],
+  "scale": 1.0,
+  "hp": 11,
+  "contactDamage": 1,
+  "speed": 44,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 0.2,
+  "detectionRange": 200,
+  "attackRange": 220,
+  "loseRange": 420,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "bulles",
+      "name": "Jet de bulles",
+      "type": "spread",
+      "damage": 1,
+      "range": 220,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "bubble",
+      "projectileSpeed": 140,
+      "count": 3,
+      "spread": 12,
+      "origin": [
+        40,
+        -29
+      ],
+      "hitEffect": "splash_water"
+    },
+    {
+      "id": "morsure",
+      "name": "Morsure",
+      "type": "melee",
+      "damage": 1,
+      "range": 32,
+      "telegraph": 0.4,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 1.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 180
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 600,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.5
+      }
+    ]
+  },
+  "light": {
+    "color": "#7ad8ff",
+    "radius": 48
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "mount": {
+    "kind": "swimmer",
+    "tameRatio": 0.35,
+    "hp": 6,
+    "stamina": 100,
+    "staminaRegen": 35,
+    "effortCost": 10,
+    "effortSpeed": 260,
+    "speed": 1.0,
+    "jump": 1.0,
+    "seat": 0.54,
+    "attacks": [
+      {
+        "name": "Jet de bulles",
+        "kind": "breath",
+        "damage": 1,
+        "stamina": 12,
+        "cooldown": 0.6,
+        "range": 240,
+        "count": 3,
+        "spread": 12,
+        "speed": 280,
+        "projectile": "bubble",
+        "effect": "splash_water",
+        "sound": "sounds/story_bubbles.wav"
+      },
+      {
+        "name": "Plongeon",
+        "kind": "charge",
+        "damage": 2,
+        "stamina": 25,
+        "cooldown": 1.4,
+        "range": 160,
+        "count": 1,
+        "spread": 0,
+        "speed": 480,
+        "effect": "splash_water",
+        "sound": "sounds/dash.wav"
+      },
+      {
+        "name": "Morsure",
+        "kind": "bite",
+        "damage": 2,
+        "stamina": 5,
+        "cooldown": 0.35,
+        "range": 26,
+        "count": 1,
+        "spread": 0,
+        "effect": "hit_spark",
+        "sound": "sounds/slash_hit.wav"
+      }
+    ]
+  }
+}

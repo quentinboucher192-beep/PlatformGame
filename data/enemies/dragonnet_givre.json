@@ -1,0 +1,105 @@
+{
+  "format": "cosmic.enemy",
+  "id": "dragonnet_givre",
+  "name": "Dragonnet de givre",
+  "description": "Un petit dragon des glaciers. Ses éclats de givre ralentissent qui les reçoit.",
+  "family": "flying",
+  "animation": "animations/dragonnet_givre.json",
+  "size": [
+    12,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 1,
+  "speed": 58,
+  "chaseSpeedMultiplier": 1.3,
+  "flying": true,
+  "knockbackResist": 0.2,
+  "detectionRange": 240,
+  "attackRange": 220,
+  "loseRange": 480,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "eclats",
+      "name": "Éclats de givre",
+      "type": "spread",
+      "damage": 1,
+      "range": 220,
+      "telegraph": 0.65,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "ice_shard",
+      "projectileSpeed": 170,
+      "count": 3,
+      "spread": 14,
+      "origin": [
+        13,
+        -9
+      ],
+      "sound": "sounds/freeze.wav",
+      "hitEffect": "ice_burst",
+      "slow": 0.5,
+      "slowDuration": 1.4
+    },
+    {
+      "id": "morsure",
+      "name": "Morsure gelée",
+      "type": "lunge",
+      "damage": 1,
+      "range": 70,
+      "telegraph": 0.5,
+      "active": 0.35,
+      "recover": 0.6,
+      "cooldown": 3.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "slow": 0.5,
+      "slowDuration": 1.2,
+      "lungeSpeed": 230,
+      "minRange": 0,
+      "knockback": 200
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": 1.2
+  },
+  "rewards": {
+    "score": 340,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.5
+      }
+    ]
+  },
+  "light": {
+    "color": "#7ff6ff",
+    "radius": 48
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  }
+}

@@ -14,8 +14,8 @@ Déterministe."""
 import math
 
 from boss_c_common import Pose
-from drakonys_common import (CORE, LEATHER, PAL, PI, STRAP, TAU, Head, bezier, blob, belly_patch, fin, foot,
-                             kind_eye, limb, polar, spike, tube, wave, wing)
+from drakonys_common import (CORE, LEATHER, PAL, PI, STRAP, TAU, Head, bezier, blob, belly_patch, fin, finish, flap,
+                             foot, gait, kind_eye, limb, polar, spike, tube, wave, wing)
 from raster import TCanvas, paste
 
 
@@ -71,6 +71,10 @@ class Mount:
     def idle(self, n=6):
         return [self.draw(MPose(t=TAU * i / n)) for i in range(n)]
 
+    def snout(self, cv, Hd, x, p):
+        """Retient la gueule de l'image (après la pose) : là où partent ses tirs et ses souffles."""
+        self.mouth = (cv.T(Hd.L(x, 1.0)), Hd.a + p.tilt)
+
     def concept(self):
         p = MPose()
         img = self.draw(p)
@@ -82,8 +86,8 @@ class Mount:
 # ====================================================================== volant
 class Volant(Mount):
     """Mini-dragon ailé, turquoise au ventre crème, ailes orangées ; Nova sur ses épaules, devant les ailes."""
-    id, type = "monture_volant", "m_volant"
-    W, H = 80, 64
+    id, type = "wyverne", "m_volant"
+    W, H = 96, 64
     PIVOT = [40, 60]
     SEAT = (44, 33)
     OFF = (2.0, 0.0)
@@ -92,7 +96,8 @@ class Volant(Mount):
         pal = self.pal
         cv = self.canvas(p, (40.0, 40.0))
         b = 1.0 * math.sin(p.t)
-        self._wing(cv, b, far=True)
+        k = 1.0 - (p.wing - 0.6)  # wing : 0.6 au repos (la pose du concept), 1.9 rabattues
+        self._wing(cv, b, far=True, k=k)
         # queue terminée d'une petite nageoire en flèche
         tp = wave(bezier((32, 42 + b), (20, 48), (11, 46), (5, 39), 9), 1.2, p.t, k=3.0)
         n = len(tp)
@@ -112,17 +117,19 @@ class Volant(Mount):
         # cou et tête
         npts = bezier((52, 36 + b), (58, 34 + b), (60, 26 + b), (64, 22 + b), 7)
         tube(cv, npts, [6.0, 5.6, 5.0, 4.6, 4.2, 4.0, 3.8], pal.body, pal.belly, ventral=1, belly_from=0.3, scute=2.5)
-        self._head(cv, Head((64, 22 + b), 0.15, 1.0, jaw=p.jaw, hinge=(-1, 2)))
+        Hd = Head((64, 22 + b), 0.15, 1.0, jaw=p.jaw, hinge=(-1, 2))
+        self._head(cv, Hd)
+        self.snout(cv, Hd, 12, p)
         # pattes proches repliées
         limb(cv, [(34, 45 + b), (31, 51 + b)], [3.0, 2.2], pal.body)
         foot(cv, (31, 51.5 + b), 1.2, pal.body, pal.claw, toes=3, ln=2.2, r=1.0, spread=0.5, curl=0.4, claw_ln=1.6)
         limb(cv, [(52, 44 + b), (56, 48 + b)], [2.6, 2.0], pal.body)
         foot(cv, (56.5, 48.5 + b), 0.6, pal.body, pal.claw, toes=3, ln=2.0, r=0.9, spread=0.5, curl=0.5, claw_ln=1.5)
         saddle(cv, (self.SEAT[0], self.SEAT[1] + 2 + b), -0.12, 5.5, girth=(45, 47 + b))
-        self._wing(cv, b, far=False)
-        return cv.render()
+        self._wing(cv, b, far=False, k=k)
+        return finish(self, cv)
 
-    def _wing(self, cv, b, far):
+    def _wing(self, cv, b, far, k=1.0):
         pal = self.pal
         if far:
             sh, el, wr, tips, root = (36, 36 + b), (36, 20 + b), (34, 8 + b), [(24, 2), (18, 10)], (32, 40 + b)
@@ -131,6 +138,8 @@ class Volant(Mount):
             sh, el, wr = (34, 37 + b), (26, 22 + b), (20, 10 + b)
             tips, root = [(8, 4), (2, 16), (6, 28), (16, 36)], (28, 42 + b)
             m, bone = pal.memb, pal.body
+        if k != 1.0:
+            el, wr, root, *tips = flap([el, wr, root] + tips, sh, k)
         wing(cv, sh, el, wr, tips, root, m, bone, claw=pal.claw, bone_r=(2.2, 1.8, 1.4), finger_r=(1.0, 0.4),
              scallop=0.2)
 
@@ -158,8 +167,8 @@ class Volant(Mount):
 class Coureur(Mount):
     """Drake bipède sans ailes, orange sable rayé de brun : de longues pattes arrière de coureur, de petits
     bras, une queue de balancier ; Nova en selle au-dessus des hanches."""
-    id, type = "monture_coureur", "m_coureur"
-    W, H = 72, 64
+    id, type = "drake_coureur", "m_coureur"
+    W, H = 88, 64
     PIVOT = [34, 64]
     SEAT = (29, 30)
     OFF = (4.0, 0.0)
@@ -171,7 +180,7 @@ class Coureur(Mount):
         b = 0.8 * math.sin(p.t)
         G = 63.0
         # patte arrière lointaine
-        self._leg(cv, (26, 38 + b), far=True)
+        self._leg(cv, (26, 38 + b), far=True, st=(p.step, PI))
         # queue de balancier (droite, à l'horizontale)
         tp = wave(bezier((20, 36 + b), (12, 36), (6, 34), (1, 31), 8), 0.8, p.t, k=3.0)
         n = len(tp)
@@ -186,27 +195,31 @@ class Coureur(Mount):
         # cou et tête
         npts = bezier((40, 32 + b), (45, 28 + b), (46, 20 + b), (50, 16 + b), 7)
         tube(cv, npts, [5.5, 5.0, 4.6, 4.2, 4.0, 3.8, 3.6], pal.body, pal.belly, ventral=1, belly_from=0.3, scute=2.5)
-        self._head(cv, Head((50, 16 + b), 0.18, 1.0, jaw=p.jaw, hinge=(-1, 2)))
+        Hd = Head((50, 16 + b), 0.18, 1.0, jaw=p.jaw, hinge=(-1, 2))
+        self._head(cv, Hd)
+        self.snout(cv, Hd, 13, p)
         # petits bras
         limb(cv, [(41, 37 + b), (44, 41 + b), (47, 40 + b)], [2.0, 1.5, 1.2], pal.body)
         foot(cv, (47.5, 40 + b), 0.3, pal.body, pal.claw, toes=2, ln=1.6, r=0.8, spread=0.6, curl=0.8, claw_ln=1.4)
         # patte arrière proche
-        self._leg(cv, (25, 38 + b), far=False)
+        self._leg(cv, (25, 38 + b), far=False, st=(p.step, 0.0))
         saddle(cv, (self.SEAT[0], self.SEAT[1] + 2 + b), -0.12, 5.5, girth=(31, 43 + b))
         # crête de plumes-écailles sur la nuque
-        return cv.render()
+        return finish(self, cv)
 
-    def _leg(self, cv, hip, far):
+    def _leg(self, cv, hip, far, st=(None, 0.0)):
         pal = self.pal
         m = pal.far if far else pal.body
         ox = 4.0 if far else 0.0
+        fx, fy = gait(*st, stride=6.0, lift=6.0)  # une grande foulée de coureur
         hip = (hip[0] + ox, hip[1] - (1.5 if far else 0))
         cv.part()
         cv.tellipse((hip[0] + 1, hip[1] + 3), 6.5, 8, m, ang=-0.5)
-        knee = (hip[0] + 5, hip[1] + 10)
-        ankle = (hip[0] - 1, hip[1] + 19)
-        limb(cv, [knee, ankle, (hip[0] + 1, 61)], [3.4, 2.2, 1.8], m)
-        foot(cv, (hip[0] + 1.5, 61.5), 0.0, m, pal.claw, toes=3, ln=3.0, r=1.2, spread=0.45, curl=0.5, claw_ln=1.8)
+        knee = (hip[0] + 5 + fx * 0.3, hip[1] + 10 + fy * 0.3)
+        ankle = (hip[0] - 1 + fx * 0.7, hip[1] + 19 + fy * 0.8)
+        limb(cv, [knee, ankle, (hip[0] + 1 + fx, 61 + fy)], [3.4, 2.2, 1.8], m)
+        foot(cv, (hip[0] + 1.5 + fx, 61.5 + fy), 0.0 - 0.06 * fy, m, pal.claw, toes=3, ln=3.0, r=1.2, spread=0.45,
+             curl=0.5, claw_ln=1.8)
 
     def _head(self, cv, Hd):
         pal = self.pal
@@ -234,8 +247,8 @@ class Coureur(Mount):
 class Grimpeur(Mount):
     """Drake-gecko vert pomme tacheté de rose : bas et long, pattes écartées aux doigts en ventouses,
     collerette et crête roses, queue enroulée ; Nova couchée en selle sur son dos."""
-    id, type = "monture_grimpeur", "m_grimpeur"
-    W, H = 80, 48
+    id, type = "drake_grimpeur", "m_grimpeur"
+    W, H = 96, 48
     PIVOT = [38, 48]
     SEAT = (36, 30)
     LEAN = 0.2
@@ -246,8 +259,8 @@ class Grimpeur(Mount):
         b = 0.5 * math.sin(p.t)
         G = 46.5
         # pattes lointaines (écartées)
-        self._leg(cv, (50, 37 + b), (58, G), 0.3, far=True)
-        self._leg(cv, (26, 38 + b), (18, G), PI - 0.3, far=True)
+        self._leg(cv, (50, 37 + b), (58, G), 0.3, far=True, st=(p.step, PI))
+        self._leg(cv, (26, 38 + b), (18, G), PI - 0.3, far=True, st=(p.step, 0.0))
         # queue enroulée en spirale
         pts = [(22, 37 + b)]
         x, y, a = 22.0, 37.0 + b, PI - 0.15
@@ -271,16 +284,20 @@ class Grimpeur(Mount):
             cv.part()
             spike(cv, (x, 32 + b - 0.5 * (k % 2)), -1.9, 3.0, 1.3, pal.memb)
         # cou court et tête plate, collerette
-        self._head(cv, Head((57, 34 + b), 0.05, 1.0, jaw=p.jaw, hinge=(-1, 2)))
+        Hd = Head((57, 34 + b), 0.05, 1.0, jaw=p.jaw, hinge=(-1, 2))
+        self._head(cv, Hd)
+        self.snout(cv, Hd, 14, p)
         # pattes proches (écartées, ventouses)
-        self._leg(cv, (49, 39 + b), (56, G), 0.25, far=False)
-        self._leg(cv, (27, 40 + b), (19, G), PI - 0.25, far=False)
+        self._leg(cv, (49, 39 + b), (56, G), 0.25, far=False, st=(p.step, 0.0))
+        self._leg(cv, (27, 40 + b), (19, G), PI - 0.25, far=False, st=(p.step, PI))
         saddle(cv, (self.SEAT[0], self.SEAT[1] + 1.5 + b), 0.0, 5.0, girth=(37, 42 + b))
-        return cv.render()
+        return finish(self, cv)
 
-    def _leg(self, cv, top, ft, toe_ang, far):
+    def _leg(self, cv, top, ft, toe_ang, far, st=(None, 0.0)):
         pal = self.pal
         m = pal.far if far else pal.body
+        fx, fy = gait(*st, stride=3.0, lift=2.5)
+        ft = (ft[0] + fx, ft[1] + fy)
         if far:
             top, ft = (top[0] + 3, top[1] - 2), (ft[0] + 3, ft[1] - 1.5)
         knee = ((top[0] + ft[0]) / 2 + (2 if ft[0] > top[0] else -2), top[1] - 3)
@@ -313,8 +330,8 @@ class Grimpeur(Mount):
 class Nageur(Mount):
     """Petit serpent de mer bleu au ventre crème, nageoires et oreilles-nageoires orangées : le cou dressé
     devant, le dos ondulant ; Nova en selle derrière le cou."""
-    id, type = "monture_nageur", "m_nageur"
-    W, H = 88, 48
+    id, type = "drake_nageur", "m_nageur"
+    W, H = 104, 48
     PIVOT = [44, 48]
     SEAT = (46, 29)
     OFF = (5.0, 0.0)
@@ -350,11 +367,13 @@ class Nageur(Mount):
             q, r_ = body[i], body[i + 1]
             aa = math.atan2(r_[1] - q[1], r_[0] - q[0])
             cv.tdisc(polar(q, aa + PI / 2, radii[i] * 0.45), 0.8, pal.belly, flat=0.8, decal=True)
-        self._head(cv, Head((66, 15 + b * 0.3), -0.05, 1.0, jaw=p.jaw, hinge=(-1, 2)))
+        Hd = Head((66, 15 + b * 0.3), -0.05, 1.0, jaw=p.jaw, hinge=(-1, 2))
+        self._head(cv, Hd)
+        self.snout(cv, Hd, 11, p)
         # nageoire pectorale proche
         fin(cv, (52, 37), (46, 38), [(54, 45), (48, 47), (43, 44)], pal.memb, pal.far)
         saddle(cv, (self.SEAT[0], self.SEAT[1] + 2), -0.05, 5.0, girth=(46, 38.5))
-        return cv.render()
+        return finish(self, cv)
 
     def _head(self, cv, Hd):
         pal = self.pal

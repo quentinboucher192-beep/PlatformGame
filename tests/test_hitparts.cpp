@@ -148,7 +148,7 @@ TEST_CASE("hit parts (2.76.0): every boss has its parts for every frame of every
         }
     }
     std::printf("  %d boss, %zu feuilles, %d images\n", bosses, sheets.size(), frames);
-    CHECK(bosses == 56);  // classic bosses, the gigaboss of the campaign and of Asterion, their « échos », the Jardinier, the Colosse de givre, the Forgeron-fourneau, the Pèlerin, the Bibliothécaire, the Sentinelle and the Innommé (raid 2)
+    CHECK(bosses == 68);  // classic bosses, the gigaboss of the campaign and of Asterion, their « échos », the Jardinier, the Colosse de givre, the Forgeron-fourneau, the Pèlerin, the Bibliothécaire, the Sentinelle and the Innommé (raid 2), the five dragons of Drakonys, the Tricéphale and their échos (2.155)
     CHECK(missing == 0);
 }
 

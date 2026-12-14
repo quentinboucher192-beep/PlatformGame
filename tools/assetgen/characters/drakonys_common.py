@@ -64,14 +64,23 @@ TYPES = {
         claw=["#f2fbff", "#bcdcea", "#7ea6be"],
         glow=["#ffffff", "#ccfff4", "#6cf6e4", "#20c4c4", "#147a96"],
         eye=["#ffffff", "#fff8c0", "#ffe060", "#e8a020"]),
-    "tenebres": dict(
-        body=["#6e62a0", "#3a2f60", "#271f44", "#19132e", "#0e0a1a"],
-        belly=["#5a4c7c", "#3c325c", "#282040", "#18122a"],
-        memb=["#46345a", "#2e2242", "#1e162e", "#120c1e"],
-        horn=["#ece4d2", "#bcae98", "#7e7262", "#4a4238"],
-        claw=["#ece4d2", "#bcae98", "#7e7262"],
+    "tenebres": dict(  # 2.155 : plus sombre (une silhouette menaçante), les cornes d'os jauni
+        body=["#4e4476", "#2c2450", "#1c1636", "#110d22", "#080612"],
+        belly=["#43375e", "#2c2344", "#1c1630", "#100c1e"],
+        memb=["#36264a", "#221632", "#150e22", "#0a0614"],
+        horn=["#f2e8cc", "#c8b48e", "#8c7858", "#544632", "#2c2418"],
+        claw=["#f2e8cc", "#c8b48e", "#8c7858"],
         glow=["#fff0ff", "#f492ff", "#b850ff", "#7030c0", "#381270"],
         eye=["#ffffff", "#ffd0ff", "#f070ff", "#a830e0"]),
+    # Braisard (le dragon de feu mini-boss) : écailles rouge sombre fendues de lave, cornes de bronze
+    "braisard": dict(
+        body=["#d65a3a", "#a02c22", "#6c1820", "#420e1c", "#230714"],
+        belly=["#fffbe2", "#ffe27c", "#ffa83a", "#ff6a1e", "#c83c14"],
+        memb=["#fff2a8", "#ffc650", "#ff8a28", "#e0521a", "#9a2a14"],
+        horn=["#ffe6b4", "#e4a868", "#ac6a38", "#6e3c22", "#3e2014"],
+        claw=["#fff0d8", "#d8b48c", "#946c4c"],
+        glow=["#fffbe2", "#ffe27c", "#ffa83a", "#ff6a1e", "#c83c14"],
+        eye=["#ffffff", "#fff6b0", "#ffd040", "#ff8a1e"]),
     # montures (apprivoisées : pas d'yeux luisants, de bonnes couleurs franches)
     "m_volant": dict(
         body=["#a8f4ee", "#4ccac8", "#2a8ea4", "#1c5e7c", "#123850"],
@@ -213,6 +222,21 @@ class Head:
         return v * self.s
 
 
+def gait(step, phase, stride=3.5, lift=3.0):
+    """Le pied d'une patte qui marche : (dx, dy) au cycle `step` (None : posé), décalé de `phase`."""
+    if step is None:
+        return 0.0, 0.0
+    a = step + phase
+    return stride * math.cos(a), -lift * max(0.0, math.sin(a))
+
+
+def flap(pts, sh, k):
+    """Un battement d'aile vu de profil : les points écrasés verticalement autour de l'épaule `sh`
+    (k = 1 : l'aile au repos, 0 : à l'horizontale, < 0 : rabattue sous l'épaule)."""
+    kx = 0.82 + 0.18 * abs(k)
+    return [(sh[0] + (x - sh[0]) * kx, sh[1] + (y - sh[1]) * k) for (x, y) in pts]
+
+
 # ------------------------------------------------------------------ pièces
 def spike(cv, base, ang, ln, hw, m, curve=0.35, bevel=1.1, base_i=0.58):
     """Une épine courbe (base, angle, longueur, demi-largeur)."""
@@ -224,6 +248,61 @@ def spike(cv, base, ang, ln, hw, m, curve=0.35, bevel=1.1, base_i=0.58):
     mid = (base[0] + c * ln * 0.55 + nx * hw * curve, base[1] + s * ln * 0.55 + ny * hw * curve)
     cv.tpoly([b0, mid, tip, b1], m, bevel=bevel, base=base_i)
     return tip
+
+
+def horn(cv, base, ang, ln, w, bend, m, n=8):
+    """Une longue corne courbe (coordonnées du cadre) : partie de `ang`, elle tourne de `bend` jusqu'à sa
+    pointe ; effilée de `w` (demi-largeur à la base) à une pointe fine. Rend la pointe."""
+    pts, radii = [base], [w]
+    p, a, step = base, ang, ln / n
+    for i in range(1, n + 1):
+        a += bend / n
+        p = (p[0] + math.cos(a) * step, p[1] + math.sin(a) * step)
+        pts.append(p)
+        radii.append(0.4 + (w - 0.4) * (1 - i / n) ** 0.75)
+    cv.part()
+    cv.tchain(pts, radii, m)
+    return p
+
+
+def glow_motes(cv, pts, mats, r=0.7):
+    """Des étincelles dessinées sur le canevas (avant le corps : elles restent derrière lui)."""
+    cv.part(line=False)
+    for k, (x, y) in enumerate(pts):
+        cv.tdisc((math.floor(x) + 0.5, math.floor(y) + 0.5), r, mats[k % len(mats)], flat=0.9 - 0.25 * (k % 3))
+
+
+def finish(creature, cv):
+    """Rend le canevas d'une créature ; `creature.fx` (posé par drakonys_sheets) dessine d'abord ses effets
+    (souffle, éclat, lueurs) sur le même canevas, sans partie de coup : tout reste dessiné par le canevas."""
+    fx = getattr(creature, "fx", None)
+    if fx is not None:
+        cv.tag = None
+        fx(cv)
+    return cv.render()
+
+
+def local(cv, p, a=None):
+    """Le point `p` du cadre (et l'angle `a`) dans le repère du canevas posé (l'inverse de `cv.T`) : un effet
+    placé à la gueule de l'image se dessine ainsi sur le canevas de la créature, sans tenir compte de sa pose."""
+    x, y = p[0] - cv.t_off[0], p[1] - cv.t_off[1]
+    cx, cy = cv.t_c
+    if cv.t_rot:
+        c, s = math.cos(-cv.t_rot), math.sin(-cv.t_rot)
+        dx, dy = x - cx, y - cy
+        x, y = cx + dx * c - dy * s, cy + dx * s + dy * c
+    q = (cx + (x - cx) / cv.t_s[0], cy + (y - cy) / cv.t_s[1])
+    return q if a is None else (q, a - cv.t_rot)
+
+
+def ring_points(c, r0, r1, n, seed):
+    rng = np.random.default_rng(seed)
+    out = []
+    for _ in range(n):
+        a = rng.random() * TAU
+        d = r0 + (r1 - r0) * rng.random()
+        out.append((c[0] + math.cos(a) * d, c[1] + math.sin(a) * d))
+    return out
 
 
 def crystal(cv, base, ang, ln, wd, m, glow=None, g=0.6, facet=True):

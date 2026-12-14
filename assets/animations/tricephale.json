@@ -1,0 +1,20 @@
+{
+  "texture": "sprites/enemies/tricephale.png",
+  "frameWidth": 256,
+  "frameHeight": 192,
+  "pivot": [120, 178],
+  "clips": {
+    "idle": {"row": 0, "count": 8, "fps": 9, "loop": true},
+    "move": {"row": 1, "count": 8, "fps": 12, "loop": true},
+    "telegraph": {"row": 2, "count": 6, "durations": [0.1, 0.104, 0.116, 0.136, 0.164, 0.2], "loop": false},
+    "attack": {"row": 3, "count": 5, "durations": [0.05, 0.06, 0.18, 0.12, 0.14], "loop": false, "events": [{"frame": 1, "name": "fire"}]},
+    "telegraph_special": {"row": 4, "count": 6, "durations": [0.1, 0.104, 0.116, 0.136, 0.164, 0.2], "loop": false},
+    "special": {"row": 5, "count": 4, "fps": 14, "loop": true},
+    "summon": {"row": 6, "count": 6, "durations": [0.12, 0.1, 0.12, 0.12, 0.14, 0.16], "loop": false},
+    "perch": {"row": 7, "count": 4, "fps": 12, "loop": true},
+    "telegraph_dive": {"row": 8, "count": 6, "durations": [0.1, 0.104, 0.116, 0.136, 0.164, 0.2], "loop": false},
+    "dive": {"row": 9, "count": 4, "fps": 12, "loop": true},
+    "hurt": {"row": 10, "count": 2, "durations": [0.08, 0.14], "loop": false},
+    "death": {"row": 11, "count": 10, "durations": [0.14, 0.14, 0.12, 0.12, 0.16, 0.14, 0.14, 0.14, 0.16, 0.4], "loop": false}
+  }
+}

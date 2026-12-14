@@ -1,0 +1,259 @@
+{
+  "format": "cosmic.enemy",
+  "id": "echo_dragon_orage",
+  "name": "Écho : Fulgor",
+  "description": "Reflet de Fulgor, rappelé dans l'Arène des Échos. Il ne laisse aucun soin derrière lui.",
+  "family": "miniboss",
+  "animation": "animations/dragon_orage.json",
+  "size": [
+    60,
+    52
+  ],
+  "scale": 1.25,
+  "hp": 140,
+  "contactDamage": 2,
+  "speed": 62,
+  "chaseSpeedMultiplier": 1.25,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 420,
+  "attackRange": 420,
+  "loseRange": 2400,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 170,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "etincelles",
+      "name": "Salve d'étincelles",
+      "type": "spread",
+      "damage": 1,
+      "range": 460,
+      "telegraph": 0.6,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 260,
+      "count": 4,
+      "spread": 16,
+      "origin": [
+        61,
+        -36
+      ],
+      "sound": "sounds/enemy_shoot.wav",
+      "projectile": "solar_bolt",
+      "hitEffect": "charge_spark"
+    },
+    {
+      "id": "pique",
+      "name": "Piqué de l'éclair",
+      "type": "dive",
+      "damage": 2,
+      "range": 900,
+      "telegraph": 0.7,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 700,
+      "count": 1,
+      "radius": 220,
+      "burstInterval": 0.6,
+      "lead": 0.6,
+      "knockback": 320
+    },
+    {
+      "id": "rayon",
+      "name": "Rayon d'orage",
+      "type": "laser",
+      "damage": 2,
+      "range": 420,
+      "telegraph": 1.0,
+      "active": 1.4,
+      "recover": 1.0,
+      "cooldown": 5.5,
+      "telegraphAnim": "telegraph_special",
+      "attackAnim": "special",
+      "laserLength": 420,
+      "sweepDegrees": 100,
+      "origin": [
+        57,
+        -37
+      ],
+      "color": "#fff27a",
+      "beamTexture": "plasma",
+      "beamWidth": 16
+    },
+    {
+      "id": "foudre",
+      "name": "Foudre",
+      "type": "rain",
+      "damage": 1,
+      "range": 540,
+      "telegraph": 0.9,
+      "active": 0.3,
+      "recover": 0.8,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph_special",
+      "attackAnim": "summon",
+      "projectileSpeed": 320,
+      "count": 5,
+      "spread": 44,
+      "gravity": 600,
+      "rainHeight": 300,
+      "stagger": 0.12,
+      "lead": 0.6,
+      "projectile": "solar_bolt",
+      "hitEffect": "charge_spark"
+    },
+    {
+      "id": "onde",
+      "name": "Onde électrique",
+      "type": "ring",
+      "damage": 2,
+      "range": 700,
+      "telegraph": 0.8,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph_special",
+      "attackAnim": "special",
+      "projectileSpeed": 190,
+      "spread": 54,
+      "radius": 600,
+      "knockback": 220
+    },
+    {
+      "id": "boules",
+      "name": "Boules d'éclair",
+      "type": "projectile",
+      "damage": 1,
+      "range": 600,
+      "telegraph": 0.6,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "wave_orb",
+      "projectileSpeed": 150,
+      "count": 3,
+      "spread": 30,
+      "homing": 2.0,
+      "homingTime": 1.6,
+      "origin": [
+        61,
+        -36
+      ],
+      "hitEffect": "charge_spark"
+    },
+    {
+      "id": "appel",
+      "name": "Couvée d'orage",
+      "type": "summon",
+      "damage": 0,
+      "range": 600,
+      "telegraph": 0.9,
+      "active": 0.4,
+      "recover": 0.8,
+      "cooldown": 12,
+      "telegraphAnim": "summon",
+      "attackAnim": "summon",
+      "summonId": "dragonnet_orage",
+      "summonCount": 2,
+      "maxSummoned": 3
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.25
+  },
+  "rewards": {
+    "score": 7000,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#fff27a",
+    "radius": 120
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/wyrm_roar.wav",
+    "alert": "sounds/wyrm_roar.wav"
+  },
+  "boss": {
+    "title": "ÉCHO — FULGOR, LE DRAGON DES ORAGES",
+    "phases": [
+      {
+        "name": "Nuée",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "etincelles",
+          "pique",
+          "rayon"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0
+      },
+      {
+        "name": "Tonnerre",
+        "hpThreshold": 0.66,
+        "attacks": [
+          "foudre",
+          "pique",
+          "onde",
+          "appel"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.9,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Fulgor appelle sa couvée !",
+        "summonOnEnter": true
+      },
+      {
+        "name": "Tempête",
+        "hpThreshold": 0.33,
+        "attacks": [
+          "foudre",
+          "rayon",
+          "boules",
+          "pique",
+          "onde"
+        ],
+        "speedMultiplier": 1.2,
+        "cooldownMultiplier": 0.8,
+        "combo": 2,
+        "telegraphMultiplier": 0.85,
+        "enterText": "Fulgor déchaîne la tempête !"
+      }
+    ],
+    "barIcon": "portrait"
+  },
+  "variantOf": "dragon_orage",
+  "tint": "#a894ff",
+  "partsFromVersion": 17
+}

@@ -1861,6 +1861,136 @@
     "telegraph_dive",
     "telegraph_meteor"
    ],
+   "animations/dragon_abysse.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special"
+   ],
+   "animations/dragon_braise.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special"
+   ],
+   "animations/dragon_givre.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special"
+   ],
+   "animations/dragon_orage.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special"
+   ],
+   "animations/dragon_ronce.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_special"
+   ],
+   "animations/dragonnet_abysse.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
+   "animations/dragonnet_braise.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
+   "animations/dragonnet_givre.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
+   "animations/dragonnet_orage.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
+   "animations/dragonnet_ronce.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
+   "animations/drake_coureur.json": [
+    "attack",
+    "death",
+    "fall",
+    "hurt",
+    "idle",
+    "jump",
+    "run",
+    "telegraph",
+    "walk"
+   ],
+   "animations/drake_grimpeur.json": [
+    "attack",
+    "climb",
+    "death",
+    "fall",
+    "hurt",
+    "idle",
+    "jump",
+    "run",
+    "telegraph",
+    "walk"
+   ],
+   "animations/drake_nageur.json": [
+    "attack",
+    "death",
+    "fall",
+    "hurt",
+    "idle",
+    "jump",
+    "run",
+    "swim",
+    "telegraph",
+    "walk"
+   ],
    "animations/dreadfang.json": [
     "attack",
     "death",
@@ -2621,6 +2751,20 @@
     "hurt",
     "idle"
    ],
+   "animations/tricephale.json": [
+    "attack",
+    "death",
+    "dive",
+    "hurt",
+    "idle",
+    "move",
+    "perch",
+    "special",
+    "summon",
+    "telegraph",
+    "telegraph_dive",
+    "telegraph_special"
+   ],
    "animations/vanne.json": [
     "death",
     "hurt",
@@ -2667,6 +2811,18 @@
     "telegraph",
     "teleport_in",
     "teleport_out"
+   ],
+   "animations/wyverne.json": [
+    "attack",
+    "death",
+    "fall",
+    "fly",
+    "hurt",
+    "idle",
+    "jump",
+    "run",
+    "telegraph",
+    "walk"
    ]
   },
   "beam": [
