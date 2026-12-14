@@ -22,7 +22,7 @@ struct LevelData;
 /// Version of the simulation rules. Bump it whenever a code change can alter how a run
 /// plays out (physics, AI, damage, timers...), with the reference digests of
 /// tests/test_determinism.cpp.
-constexpr int kSimulationVersion = 23;  // 6: energy 150, time slow, magnet, air dash, plasma bomb (special button),
+constexpr int kSimulationVersion = 24;  // 6: energy 150, time slow, magnet, air dash, plasma bomb (special button),
                                        //    arena bosses keep their wounds when the player dies
                                        // 7: crouch in place (Down on the ground)
                                        // 8: energy costs by strength (charge shot = reference),
@@ -113,12 +113,17 @@ constexpr int kSimulationVersion = 23;  // 6: energy 150, time slow, magnet, air
                                        //    time fields and freezes scale the time of whatever is in them, the
                                        //    world hashes their state. Only additions: a level without any of them
                                        //    plays exactly as before (same digests); the rankings are kept
+                                       // 24: (2.155) « Domptable »: a weakened creature with a `mount` block is
+                                       //    tamed with Interact and ridden (its health first, its endurance,
+                                       //    its attacks; game/player/PlayerMount.cpp). Only additions: no level
+                                       //    of before holds one, they play exactly as before (same digests)
                                        //    (kRankingGeneration stays 9).
 /// 2.62: version of the rules of cooperation (docs/COOP.md): a team of 2 or 3 players in one
 /// world. It changes nothing for a solo run (kSimulationVersion and its digests are the same);
 /// a team's attempts carry it, and any change of the team rules (solid players, revivals,
 /// standby, the team's frame...) bumps it with the reference digests of tests/test_coop.cpp.
-constexpr int kCoopSimulationVersion = 6;  // 6 (2.124): the clockwork objects (simulation 23) in a team's
+constexpr int kCoopSimulationVersion = 7;  // 7 (2.155): the mounts (simulation 24), an older game refused (records
+                                           // kept). 6 (2.124): the clockwork objects (simulation 23) in a team's
                                            // world: an older game, which does not know them, is refused instead of
                                            // drifting apart (the records kept: the rules of the levels without them
                                            // are unchanged). 2 (2.75): the players pass through each other (no
@@ -168,7 +173,8 @@ constexpr int kCoopSimulationVersion = 6;  // 6 (2.124): the clockwork objects (
 ///   9 -> simulation 22 (2.112: each enemy draws from its own stream and each zone of a level waits for the
 ///        players: the choices of the enemies and the state of every zone met change, the earlier runs are not
 ///        comparable any more: every record and ranking starts again, as the player asked)
-///        and 23 (Horlogerie: only new objects; no earlier level holds one, its records stay comparable).
+///        and 23 (Horlogerie: only new objects; no earlier level holds one, its records stay comparable)
+///        and 24 (2.155, « Domptable »: only new creatures; no earlier level holds one, its records stay comparable).
 constexpr int kRankingGeneration = 9;
 /// The first version of the game of kRankingGeneration (bump it with it). Every fingerprint
 /// computed by an older game holds another generation: no game of this one can play or rank

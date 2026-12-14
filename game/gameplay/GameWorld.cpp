@@ -61,6 +61,7 @@ bool GameWorld::load(const LevelData& level) {
     entityById_.clear();
     enemies_.clear();
     pendingEnemies_.clear();
+    parked_.clear();
     projectiles_.clear();
     messages_.clear();
     teamNotices_.clear();
@@ -468,6 +469,7 @@ void GameWorld::update(float dt) {
             e->update(*this, dt * e->clockScale);  // a frozen enemy keeps its pose (2.112: one whose zone waits too; Horlogerie: one frozen in time)
         }
     for (auto& e : entities_) e->update(*this, dt);
+    for (ParkedMount& m : parked_) m.anim.update(dt);  // 2.155, display only
     for (auto& m : messages_) m.age += dt;
     messages_.erase(std::remove_if(messages_.begin(), messages_.end(), [](const auto& m) { return m.age >= m.duration; }),
                     messages_.end());

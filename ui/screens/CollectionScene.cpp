@@ -1622,6 +1622,21 @@ private:
         std::string desc = sel->known ? sel->desc : galTab_ == 0 ? "Pas encore atteinte." : galTab_ == 1 ? "Pas encore vaincu." : "Pas encore rencontrée.";
         Vec2 ds = ui.labelWrapped(desc, {dx, y}, dwid, fz(ui, 15), Color{185, 200, 218, 255});
         y += ds.y + ui.s(16);
+        if (sel->known && sel->def && sel->def->mount) {
+            // 2.155, « Domptable »: what it becomes once tamed (its category, its attacks), the value never over its name.
+            const EnemyMount& m = *sel->def->mount;
+            std::string names;
+            for (const MountAttack& a : m.attacks) names += (names.empty() ? "" : " · ") + a.name;
+            auto fact = [&](const std::string& k, const std::string& v) {
+                const float kw = ui.text().measure(k, FontFace::Body, ui.s(fz(ui, 14))).x;
+                ui.label(k, {dx, y}, fz(ui, 14), ui.theme().textDim);
+                ui.label(ui.elide(v, FontFace::Bold, fz(ui, 14), std::max(0.0f, dwid - kw - ui.s(12))), {dx + dwid, y}, fz(ui, 14), ui.theme().text,
+                         Align::Right, FontFace::Bold);
+                y += ui.s(24);
+            };
+            fact("Domptable", mountKindLabel(m.kind));
+            if (!names.empty()) fact("Attaques une fois domptée", names);
+        }
         if (sel->known && sel->boss) {
             const BossRecord* br = g_.bossStats.find(sel->id);
             if (br) {

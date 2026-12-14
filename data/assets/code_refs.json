@@ -532,6 +532,7 @@
   },
   "sounds/energy_low.wav": {
    "game/player/PlayerActions.cpp": 1,
+   "game/player/PlayerMount.cpp": 1,
    "game/powers/PowersCharged.cpp": 1,
    "game/powers/PowersExtra.cpp": 1
   },
@@ -602,7 +603,8 @@
    "game/enemies/PhoenixAttacks.cpp": 1
   },
   "sounds/jump.wav": {
-   "game/player/Player.cpp": 2
+   "game/player/Player.cpp": 2,
+   "game/player/PlayerMount.cpp": 1
   },
   "sounds/land.wav": {
    "game/enemies/Enemy.cpp": 1,
@@ -683,6 +685,7 @@
    "game/enemies/EnemyMechanics.cpp": 1,
    "game/gameplay/GameWorld.cpp": 2,
    "game/gameplay/entities/PickupEntities.cpp": 1,
+   "game/player/PlayerMount.cpp": 1,
    "ui/screens/ContentManagerScene.cpp": 1
   },
   "sounds/prism.wav": {
@@ -743,6 +746,8 @@
    "game/gameplay/GameWorld.cpp": 1
   },
   "sounds/slash.wav": {
+   "game/enemies/EnemyDefinition.h": 1,
+   "game/enemies/EnemyPackage.cpp": 1,
    "game/player/PlayerActions.cpp": 1,
    "game/raid/DreadfangRoutine.cpp": 1,
    "game/raid/JardinierRoutine.cpp": 3

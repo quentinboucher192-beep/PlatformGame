@@ -269,6 +269,9 @@ public:
     LevelEntity* entity(const std::string& id);
     std::vector<std::unique_ptr<Enemy>>& enemies() { return enemies_; }
     const std::vector<std::unique_ptr<Enemy>>& enemies() const { return enemies_; }
+    /// 2.155, « Domptable »: the creatures left standing by their riders (Player::dismount), for the rest of the level.
+    std::vector<ParkedMount>& parkedMounts() { return parked_; }
+    const std::vector<ParkedMount>& parkedMounts() const { return parked_; }
     std::vector<Projectile>& projectiles() { return projectiles_; }
     const std::vector<Projectile>& projectiles() const { return projectiles_; }
     std::vector<WorldMessage>& messages() { return messages_; }
@@ -962,6 +965,7 @@ private:
     std::vector<CombatZoneEntity*> ambushes_;  // 2.62.2 (load)
     std::unordered_map<std::string, LevelEntity*> entityById_;
     std::vector<std::unique_ptr<Enemy>> enemies_;
+    std::vector<ParkedMount> parked_;  // 2.155
     std::vector<std::unique_ptr<Enemy>> pendingEnemies_;
     std::vector<Projectile> projectiles_;
     std::vector<Projectile> pendingProjectiles_;

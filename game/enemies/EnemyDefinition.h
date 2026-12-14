@@ -378,6 +378,46 @@ struct EnemyPullAura {
     float coreDamage = 1.0f;
 };
 
+/// 2.155, « Domptable » (docs/ENEMY_FORMAT.md § 2.18; runtime: game/player/PlayerMount.cpp): weakened to `tameRatio`
+/// of its health, Nova tames it with Interact and rides it for the rest of the level. Its category says how it moves.
+enum class MountKind : uint8_t { Runner, Flyer, Climber, Swimmer, Count };
+const char* mountKindId(MountKind k);
+const char* mountKindLabel(MountKind k);  // « Coureur », « Volant »…
+MountKind mountKindFromId(const std::string& id);
+
+/// One attack of a mount (its keys: Attack, then the keys of the power slots 1 to 3, the powers resting while she rides).
+/// kind: "bite" (in front of it), "breath" (shots ahead), "charge" (a rush that strikes the lane ahead), "stomp" (around its feet).
+struct MountAttack {
+    std::string name = "Morsure";
+    std::string kind = "bite";
+    float damage = 2.0f;
+    float stamina = 10.0f;   // endurance it costs
+    float cooldown = 0.5f;   // s
+    float range = 28.0f;     // px: reach (bite), distance (breath, charge), radius (stomp)
+    float speed = 260.0f;    // px/s: its shots (breath), its rush (charge)
+    int count = 1;           // breath: shots at once
+    float spread = 12.0f;    // breath: degrees between them
+    std::string projectile = "fireball";  // breath: the clip of its shots
+    std::string effect = "hit_spark";     // where it lands
+    std::string sound = "sounds/slash.wav";
+};
+const char* mountAttackKindLabel(const std::string& kind);
+
+struct EnemyMount {
+    MountKind kind = MountKind::Runner;
+    float tameRatio = 0.35f;     // tameable at or under this share of its health
+    float hp = 6.0f;             // its health as a mount: the blows meant for Nova hit it first
+    float speed = 1.3f;          // × Nova's run speed
+    float jump = 1.15f;          // × Nova's jump speed
+    float stamina = 100.0f;      // its endurance
+    float staminaRegen = 35.0f;  // per second, at rest on the ground (in the water for a swimmer)
+    float effortCost = 30.0f;    // per second of flight (flyer) or of climbing (climber)
+    float effortSpeed = 170.0f;  // px/s: its rise (flyer), its climb (climber), its swim (swimmer)
+    float seat = 0.45f;          // where Nova sits: share of its height from its top
+    std::vector<MountAttack> attacks;  // at most kMaxAttacks
+    static constexpr size_t kMaxAttacks = 4;
+};
+
 /// Complete enemy archetype (data/enemies/<id>.json or the user's enemies folder).
 struct EnemyDefinition {
     std::string id;
@@ -447,6 +487,8 @@ struct EnemyDefinition {
     std::optional<EnemyArmor> armorPlates;
     std::optional<EnemyPhase> phase;
     std::optional<EnemyPullAura> pullAura;
+    /// 2.155: « Domptable »: absent for every enemy of before (their definitions and fingerprints unchanged).
+    std::optional<EnemyMount> mount;
     /// 2.109: reads and writes them (EnemyMechanicsJson.cpp), each written only when present.
     void readMechanics(const Json& j);
     void writeMechanics(Json& j) const;

@@ -2,6 +2,7 @@
 
 #include <cmath>
 
+#include "game/enemies/EnemyDefinition.h"
 #include "game/gameplay/GameWorld.h"
 
 namespace cosmic {
@@ -49,6 +50,7 @@ void Player::spawn(GameWorld& w, Vec2 feet, bool faceLeft, bool materialize) {
     invulnTimer_ = blowGuardTimer_ = hurtTimer_ = attackTimer_ = castTimer_ = 0.0f;
     curseTimer_ = 0.0f;  // 2.57: a curse never outlives a death
     returnStolenPower();  // 2.109: nor a stolen power
+    mount_.reset();       // 2.155: nor the creature she rode (it ran away)
     afterimages_.clear();
     shield_ = false;
     for (auto& p : powers_) p->cancel(*this, w);
@@ -263,6 +265,11 @@ void Player::fixedUpdate(GameWorld& w, const PlayerInput& inRaw, float dt) {
     tick(hurtFlash_);
     tick(slowTimer_);
     tick(curseTimer_);
+    if (mount_) {  // 2.155
+        for (float& c : mount_->cooldown) tick(c);
+        tick(mount_->attackPose);
+        tick(mount_->hurtFlash);
+    }
     if (stolenTimer_ > 0.0f) {  // 2.109: a stolen power comes back with its time
         stolenTimer_ = std::max(0.0f, stolenTimer_ - dt);
         if (stolenTimer_ <= 0.0f) returnStolenPower();
@@ -336,7 +343,7 @@ void Player::fixedUpdate(GameWorld& w, const PlayerInput& inRaw, float dt) {
 
     if (in.isPressed(Action::Jump)) jumpBufferTimer_ = cfg_.jumpBuffer;
 
-    if (controlEnabled) handlePowers(w, in, dt);
+    if (controlEnabled && !mount_) handlePowers(w, in, dt);  // 2.155: her powers rest while she rides
 
     if (state_ == PlayerState::Dash) {
         dashTimer_ -= dt;
@@ -365,7 +372,10 @@ void Player::fixedUpdate(GameWorld& w, const PlayerInput& inRaw, float dt) {
     }
 
     if (controlEnabled) {
-        handleAttack(w, in, dt);
+        if (mount_)
+            handleMountAttacks(w, in);
+        else
+            handleAttack(w, in, dt);
         handleInteract(w, in);
     }
 
@@ -383,7 +393,7 @@ void Player::fixedUpdate(GameWorld& w, const PlayerInput& inRaw, float dt) {
 void Player::stepMovement(GameWorld& w, const PlayerInput& in, float dt) {
     float mx = in.move.x;
     // Enter climbing
-    if (onLadder && controlEnabled && (in.move.y < -0.5f || (in.move.y > 0.5f && !grounded_)) &&
+    if (onLadder && controlEnabled && !mount_ && (in.move.y < -0.5f || (in.move.y > 0.5f && !grounded_)) &&
         attackTimer_ <= 0.0f) {
         state_ = PlayerState::Climb;
         vel = {};
@@ -392,7 +402,7 @@ void Player::stepMovement(GameWorld& w, const PlayerInput& in, float dt) {
         return;
     }
     // Enter slide (down while running on the ground)
-    if (grounded_ && controlEnabled && in.isPressed(Action::MoveDown) && std::abs(vel.x) > cfg_.maxRunSpeed * 0.55f &&
+    if (grounded_ && controlEnabled && !mount_ && in.isPressed(Action::MoveDown) && std::abs(vel.x) > cfg_.maxRunSpeed * 0.55f &&
         !inWater) {
         const Collider* ground = w.physics().groundBelow(box, moveOptions());
         bool onOneWay = ground && ground->kind == ColliderKind::OneWay;
@@ -418,7 +428,7 @@ void Player::stepMovement(GameWorld& w, const PlayerInput& in, float dt) {
     // through a one-way platform).
     {
         bool down = in.move.y > 0.5f && std::abs(mx) < 0.35f;
-        bool canCrouch = grounded_ && controlEnabled && down && !inWater && !onLadder && attackTimer_ <= 0.0f && jumpBufferTimer_ <= 0.0f;
+        bool canCrouch = grounded_ && controlEnabled && !mount_ && down && !inWater && !onLadder && attackTimer_ <= 0.0f && jumpBufferTimer_ <= 0.0f;
         if (state_ == PlayerState::Crouch) {
             bool stay = canCrouch;
             if (!stay) {
@@ -456,12 +466,14 @@ void Player::stepMovement(GameWorld& w, const PlayerInput& in, float dt) {
     // Horizontal
     float maxSpeed = cfg_.maxRunSpeed;
     if (gliding() && glideAirSpeed > 0.0f) maxSpeed = glideAirSpeed;
+    const bool swimmer = mount_ && mount_->def->mount->kind == MountKind::Swimmer;
+    if (mount_) maxSpeed *= mount_->def->mount->speed;  // 2.155
     float target = mx * maxSpeed;
     if (std::abs(mx) > 0.05f && std::abs(mx) < 0.6f) target = signf(mx) * std::max(cfg_.walkSpeed * std::abs(mx) / 0.6f, 20.0f);
     if (attackTimer_ > 0.0f && grounded_) target *= 0.35f;
     target *= speedMultiplier;
     if (slowTimer_ > 0.0f) target *= slowMultiplier_;
-    if (inWater) target *= 0.7f;
+    if (inWater && !swimmer) target *= 0.7f;
     float accel;
     if (grounded_) {
         if (std::abs(target) < 0.01f)
@@ -511,7 +523,8 @@ void Player::stepMovement(GameWorld& w, const PlayerInput& in, float dt) {
     // Wall slide
     wallDir_ = grounded_ ? 0 : wallDirection(w);
     bool pushingWall = wallDir_ != 0 && signf(mx) == static_cast<float>(wallDir_);
-    if (!grounded_ && wallDir_ != 0 && vel.y > 0.0f && pushingWall && !inWater) {
+    const bool clings = !mount_ || mount_->def->mount->kind == MountKind::Climber;  // 2.155: only a climber holds a wall
+    if (!grounded_ && wallDir_ != 0 && vel.y > 0.0f && pushingWall && !inWater && clings) {
         if (state_ != PlayerState::WallSlide) restoreAirJumps();
         state_ = PlayerState::WallSlide;
         vel.y = std::min(vel.y, cfg_.wallSlideSpeed);
@@ -524,6 +537,7 @@ void Player::stepMovement(GameWorld& w, const PlayerInput& in, float dt) {
     } else if (state_ == PlayerState::WallSlide) {
         state_ = PlayerState::Fall;
     }
+    if (mount_) stepMountEffort(w, in, dt);  // 2.155: its flight, its climb, its swim; its endurance back at rest
 
     // Drop through one-way platforms: Down + Jump
     if (grounded_ && jumpBufferTimer_ > 0.0f && in.move.y > 0.5f) {
@@ -559,7 +573,7 @@ void Player::stepMovement(GameWorld& w, const PlayerInput& in, float dt) {
 void Player::tryJump(GameWorld& w, const PlayerInput& in) {
     if (jumpBufferTimer_ <= 0.0f || !controlEnabled) return;
     if (grounded_ || coyoteTimer_ > 0.0f) {
-        vel.y = -cfg_.jumpVelocity() * curseSpeed();  // 2.57: heavier under the Liche's curse
+        vel.y = -cfg_.jumpVelocity() * curseSpeed() * (mount_ ? mount_->def->mount->jump : 1.0f);  // 2.57: heavier under the Liche's curse
         if (state_ == PlayerState::Slide) {
             setHitbox(cfg_.size);
             vel.x = facing * std::max(std::abs(vel.x), cfg_.maxRunSpeed * 1.1f);
@@ -577,6 +591,7 @@ void Player::tryJump(GameWorld& w, const PlayerInput& in) {
     // Wall jump only while sliding / falling along a wall: when rising against a wall
     // the jump button keeps its double-jump meaning (climbing ledges feels natural).
     int wd = state_ == PlayerState::WallSlide ? wallDir_ : (vel.y >= -20.0f ? wallDirection(w) : 0);
+    if (mount_ && mount_->def->mount->kind != MountKind::Climber) wd = 0;  // 2.155: only a climber kicks off a wall
     if (wd != 0 && !inWater && (state_ == PlayerState::WallSlide || airJumpsLeft_ == 0 || vel.y > 40.0f)) {
         vel = {-static_cast<float>(wd) * cfg_.wallJumpVelocity.x, cfg_.wallJumpVelocity.y * curseSpeed()};
         facing = -static_cast<float>(wd);
@@ -596,7 +611,7 @@ void Player::tryJump(GameWorld& w, const PlayerInput& in) {
         w.particles().emit("swim_bubbles", box.center(), 1.0f);
         return;
     }
-    if (airJumpsLeft_ > 0) {
+    if (airJumpsLeft_ > 0 && !mount_) {  // 2.155: no double jump on a creature (a flyer flies)
         bool extra = airJumpsLeft_ <= extraAirJumps_ && extraAirJumps_ > 0;
         --airJumpsLeft_;
         vel.y = -cfg_.doubleJumpVelocity() * curseSpeed();

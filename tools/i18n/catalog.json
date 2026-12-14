@@ -4370,6 +4370,7 @@
   {
    "fr": "Ajouter une attaque",
    "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
@@ -7772,6 +7773,30 @@
    ]
   },
   {
+   "fr": "Attaque 1",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Attaque 2",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Attaque 3",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Attaque 4",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Attaque absente",
    "where": [
     "editors/enemy_editor/EnemyEditorParts.cpp"
@@ -7907,6 +7932,12 @@
    "fr": "Attaques qui touchent sur attaques lancées",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Attaques une fois domptée",
+   "where": [
+    "ui/screens/CollectionScene.cpp"
    ]
   },
   {
@@ -15658,6 +15689,7 @@
   {
    "fr": "Catégorie",
    "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "ui/screens/OnlineThreadScene.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/TasHistoryScene.cpp",
@@ -18724,6 +18756,7 @@
     "data/enemies/echo_thornwarden.json",
     "data/enemies/thornwarden.json",
     "game/enemies/EnemyDefinition.cpp",
+    "game/enemies/EnemyMechanicsJson.cpp",
     "game/powers/PowerStats.cpp",
     "ui/screens/CreatureArt.cpp",
     "ui/studio/StudioDoc.cpp",
@@ -18733,7 +18766,9 @@
   {
    "fr": "charge",
    "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "game/enemies/EnemyDefinition.cpp",
+    "game/enemies/EnemyPackage.cpp",
     "game/powers/PowersExtra.cpp",
     "game/raid/AsterionHeartRoutine.cpp",
     "game/raid/SkullmawRoutine.cpp",
@@ -25370,6 +25405,7 @@
   {
    "fr": "Coureur",
    "where": [
+    "game/enemies/EnemyMechanicsJson.cpp",
     "game/raid/bots/BotTypes.cpp"
    ]
   },
@@ -29386,6 +29422,12 @@
    ]
   },
   {
+   "fr": "Descendre : au sol",
+   "where": [
+    "game/player/PlayerMount.cpp"
+   ]
+  },
+  {
    "fr": "Descente (px)",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -30182,6 +30224,7 @@
   {
    "fr": "Distance",
    "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "game/powers/PowerStats.cpp"
    ]
@@ -30342,6 +30385,37 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Domptable",
+   "where": [
+    "ui/screens/AdminEnemiesDialogs.cpp",
+    "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Domptable (monture)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Domptable sous (part des PV)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Domptage réussi : {0}",
+   "where": [
+    "game/player/PlayerMount.cpp"
+   ]
+  },
+  {
+   "fr": "Dompter",
+   "where": [
+    "game/gameplay/Hud.cpp"
    ]
   },
   {
@@ -32787,6 +32861,7 @@
    "where": [
     "data/raids/asterion_sheets.json",
     "data/raids/horloger_sheets.json",
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "game/enemies/BossAttackSheet.cpp",
     "game/levels/ObjectTypes.cpp",
@@ -33880,6 +33955,12 @@
    "fr": "Effet {0}",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Effet à l'impact",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -35674,7 +35755,21 @@
   {
    "fr": "Endurance",
    "where": [
-    "data/achievements/achievements.json"
+    "data/achievements/achievements.json",
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
+    "game/gameplay/Hud.cpp"
+   ]
+  },
+  {
+   "fr": "Endurance insuffisante",
+   "where": [
+    "game/player/PlayerMount.cpp"
+   ]
+  },
+  {
+   "fr": "Endurance rendue (/ s)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -37489,6 +37584,18 @@
    "fr": "Escalade",
    "where": [
     "ui/studio/StudioDoc.cpp"
+   ]
+  },
+  {
+   "fr": "Escalade (px/s)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Escalade : endurance / s",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -44010,6 +44117,12 @@
    "fr": "Grimpe à l'échelle",
    "where": [
     "game/raid/nav/Intent.cpp"
+   ]
+  },
+  {
+   "fr": "Grimpeur",
+   "where": [
+    "game/enemies/EnemyMechanicsJson.cpp"
    ]
   },
   {
@@ -62313,6 +62426,12 @@
    ]
   },
   {
+   "fr": "Les replays et les records d'avant sont gardés : aucun niveau existant n'a de créature domptable. En coopération, un jeu d'avant la 2.155 ne peut plus rejoindre une équipe.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les replays et records des versions précédentes restent valides et rejouables à l'identique.",
    "where": [
     "data/news/changelog.json"
@@ -67797,6 +67916,12 @@
    ]
   },
   {
+   "fr": "Monter",
+   "where": [
+    "game/gameplay/Hud.cpp"
+   ]
+  },
+  {
    "fr": "montez",
    "where": [
     "game/raid/RaidBranch.h"
@@ -67920,6 +68045,18 @@
    ]
   },
   {
+   "fr": "Monture",
+   "where": [
+    "game/gameplay/Hud.cpp"
+   ]
+  },
+  {
+   "fr": "Montures : une créature domptable, une fois affaiblie (sous une part de ses PV), se dompte avec Interagir et Nova la monte jusqu'à la fin du niveau. Quatre catégories : coureur (plus vite, plus haut), volant (vole tant qu'il a de l'endurance, puis plane), grimpeur (s'accroche aux murs et y grimpe) et nageur.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Montée de magma dans 3 s · montez !",
    "where": [
     "ui/screens/HudEditorScene.cpp"
@@ -67992,6 +68129,9 @@
     "data/enemies/ice_burrower.json",
     "data/enemies/lava_burrower.json",
     "data/enemies/weaver.json",
+    "game/enemies/EnemyDefinition.h",
+    "game/enemies/EnemyMechanicsJson.cpp",
+    "game/enemies/EnemyPackage.cpp",
     "ui/screens/CreatureArt.cpp",
     "ui/widgets/HitPartsView.cpp"
    ]
@@ -68938,6 +69078,18 @@
    "fr": "Nacre",
    "where": [
     "data/enemies/kraken.json"
+   ]
+  },
+  {
+   "fr": "Nage (px/s)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Nageur",
+   "where": [
+    "game/enemies/EnemyMechanicsJson.cpp"
    ]
   },
   {
@@ -70122,6 +70274,7 @@
   {
    "fr": "Nom",
    "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
     "game/levels/ObjectTypes.cpp",
@@ -75272,6 +75425,12 @@
    ]
   },
   {
+   "fr": "Pas assez de place pour monter",
+   "where": [
+    "game/player/PlayerMount.cpp"
+   ]
+  },
+  {
    "fr": "Pas atteint",
    "where": [
     "ui/online/ContribBoard.cpp"
@@ -78357,7 +78516,8 @@
   {
    "fr": "Piétinement",
    "where": [
-    "data/enemies/titanus.json"
+    "data/enemies/titanus.json",
+    "game/enemies/EnemyMechanicsJson.cpp"
    ]
   },
   {
@@ -80717,6 +80877,7 @@
    "where": [
     "data/raids/asterion_sheets.json",
     "data/raids/horloger_sheets.json",
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "game/enemies/BossAttackSheet.cpp",
     "game/powers/PowerStats.cpp"
    ]
@@ -82167,6 +82328,7 @@
    "fr": "projectile",
    "where": [
     "game/enemies/EnemyDefinition.cpp",
+    "game/enemies/EnemyMechanicsJson.cpp",
     "game/enemies/EnemyPackage.cpp",
     "game/gameplay/Damage.cpp"
    ]
@@ -83505,6 +83667,12 @@
    "fr": "PV de l'œuf",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "PV de la monture",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -86116,6 +86284,7 @@
   {
    "fr": "Recharge (s)",
    "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "game/levels/ObjectTypes.cpp"
    ]
   },
@@ -89591,6 +89760,12 @@
     "ui/screens/OnlineSettingsScene.cpp",
     "ui/screens/ProjectsScene.cpp",
     "ui/screens/SocialScene.cpp"
+   ]
+  },
+  {
+   "fr": "Retirer cette attaque",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -94307,6 +94482,12 @@
    ]
   },
   {
+   "fr": "Saut x",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Saut {0} images plus tard",
    "where": [
     "game/tas/TasAdvice.cpp"
@@ -95504,6 +95685,12 @@
    ]
   },
   {
+   "fr": "Selle (part de sa hauteur)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Sem. {0}",
    "where": [
     "ui/screens/AdminCalendar.cpp"
@@ -95816,9 +96003,21 @@
    ]
   },
   {
+   "fr": "Ses attaques (morsure, souffle, charge, piétinement) remplacent les coups et les pouvoirs de Nova : Attaque, puis les touches des pouvoirs 1 à 3. Interagir la fait descendre ; elle attend là, comme elle a été laissée.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "SES ATTAQUES SELON LES PARTIES TOMBÉES",
    "where": [
     "ui/widgets/HeartSheetView.cpp"
+   ]
+  },
+  {
+   "fr": "Ses attaques une fois domptée : Attaque, puis les touches des pouvoirs 1 à 3.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -98191,6 +98390,7 @@
   {
    "fr": "Souffle",
    "where": [
+    "game/enemies/EnemyMechanicsJson.cpp",
     "ui/screens/CreatureArt.cpp",
     "ui/widgets/HitPartsView.cpp"
    ]
@@ -100301,6 +100501,12 @@
    ]
   },
   {
+   "fr": "Sur sa monture, une barre de PV et une barre d'endurance : la monture encaisse les coups et les pièges à la place de Nova ; à 0, elle s'enfuit et Nova est éjectée, invulnérable un instant. Le vol, l'escalade et les attaques coûtent de l'endurance, qui revient au sol.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "sur un autre poste ({0})",
    "where": [
     "server/site/atelier.js"
@@ -100959,6 +101165,12 @@
    "fr": "T {0}° · S {1} % · V {2} %",
    "where": [
     "ui/studio/StudioCanvas.cpp"
+   ]
+  },
+  {
+   "fr": "Ta monture s'enfuit !",
+   "where": [
+    "game/player/PlayerMount.cpp"
    ]
   },
   {
@@ -104060,6 +104272,12 @@
    ]
   },
   {
+   "fr": "Tir (clip)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Tir chargé",
    "where": [
     "data/powers/charge_shot.json",
@@ -104127,6 +104345,12 @@
    "fr": "tirage {0}",
    "where": [
     "ui/screens/AdminCalendar.cpp"
+   ]
+  },
+  {
+   "fr": "Tirs",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -106847,6 +107071,7 @@
   {
    "fr": "Type",
    "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
     "editors/level_editor/LevelEditorLayout.cpp",
@@ -112880,6 +113105,7 @@
   {
    "fr": "Vitesse (px/s)",
    "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "game/levels/ObjectTypes.cpp",
     "game/online/EnemyChanges.cpp"
@@ -113370,6 +113596,18 @@
    ]
   },
   {
+   "fr": "Vol (px/s)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Vol : endurance / s",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Vol après le verrouillage (s)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -113385,6 +113623,12 @@
    "fr": "vol plané",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "Volant",
+   "where": [
+    "game/enemies/EnemyMechanicsJson.cpp"
    ]
   },
   {
@@ -124543,6 +124787,7 @@
   {
    "fr": "Écart (°)",
    "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
@@ -125957,6 +126202,12 @@
   },
   {
    "fr": "Éditeur d'entités : un explorateur (Mes entités et vos dossiers, Créées en ligne, Natives par famille, Récents) avec vignettes animées et fiche de l'entité ; jusqu'à 8 entités ouvertes en onglets, chacune avec ses modifications et le rythme de ses images ; l'export se fait en arrière-plan.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur d'entités : une section « Domptable (monture) » règle la catégorie, les PV, la vitesse, le saut, l'endurance et jusqu'à quatre attaques ; la fiche du bestiaire montre la catégorie et les attaques une fois domptée.",
    "where": [
     "data/news/changelog.json"
    ]

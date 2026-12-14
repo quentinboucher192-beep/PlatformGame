@@ -6,6 +6,7 @@
 #include "engine/core/DetMath.h"
 #include "engine/rendering/Renderer.h"
 #include "engine/resources/ResourceManager.h"
+#include "game/enemies/EnemyDefinition.h"
 #include "game/gameplay/AttackFx.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/WorldFx.h"
@@ -282,10 +283,14 @@ void Player::handleAttack(GameWorld& w, const PlayerInput& in, float dt) {
 void Player::handleInteract(GameWorld& w, const PlayerInput& in) {
     if (!in.isPressed(Action::Interact)) return;
     LevelEntity* e = w.nearestInteractable();
-    if (!e || !grounded_) return;
-    interactTimer_ = 0.3f;
-    anim.play("interact", true);
-    e->interact(w);
+    if (e && grounded_) {
+        interactTimer_ = 0.3f;
+        if (!mount_) anim.play("interact", true);
+        e->interact(w);
+        return;
+    }
+    // 2.155 (simulation 24): with nothing else to use, tame, ride or get off.
+    if (w.simulationVersion() >= kMountSimulation) handleMountInteract(w);
 }
 
 bool Player::hurt(GameWorld& w, const DamageInfo& dmg) {
@@ -308,6 +313,27 @@ bool Player::hurt(GameWorld& w, const DamageInfo& dmg) {
         hurtCarry += dmg.amount * w.level().damageFactor * w.hurtScale();
         amount = static_cast<int>(std::floor(hurtCarry + 1e-4f));
         hurtCarry = std::max(0.0f, hurtCarry - static_cast<float>(amount));
+    }
+    if (mount_) {
+        // 2.155: the creature she rides takes the blow first; at 0 it runs away and she is thrown up.
+        mount_->hp -= static_cast<float>(amount);
+        mount_->hurtFlash = 0.25f;
+        if (dmg.slow > 0.0f && dmg.slowDuration > 0.0f) applySlow(dmg.slow, dmg.slowDuration);
+        w.particles().emit("player_hit", center(), 0.8f);
+        w.shakeBy(*this, 0.25f);
+        w.hitStop(0.05f);
+        if (mount_->hp <= 0.0f) {
+            loseMount(w, true);
+            return true;
+        }
+        w.playSound(mount_->def->hurtSound, center(), 0.9f);
+        invulnTimer_ = cfg_.invulnerability;
+        if (state_ == PlayerState::Dash) endDash();
+        state_ = PlayerState::Hurt;
+        hurtTimer_ = 0.32f;
+        const float side = center().x >= dmg.source.x ? 1.0f : -1.0f;
+        vel = {side * cfg_.knockback.x * std::clamp(dmg.knockback / 160.0f, 0.3f, 2.0f), cfg_.knockback.y};
+        return true;
     }
     health -= amount;
     if (dmg.slow > 0.0f && dmg.slowDuration > 0.0f) {
@@ -347,6 +373,7 @@ void Player::kill(GameWorld& w) {
     if (w.coop() && w.setAside(*this)) return;  // rules of cooperation 5: choosing a power, set aside (invulnerable)
     if (w.rescueInvincible()) return;  // 2.51: an invincible Nova goes back to solid ground
     w.notePlayerKilled();              // 2.54: statistics only
+    loseMount(w, false);               // 2.155: the creature she rode runs away
     if (state_ == PlayerState::Slide || state_ == PlayerState::Climb) setHitbox(cfg_.size);
     state_ = PlayerState::Dead;
     deathTimer_ = 1.1f;
@@ -366,6 +393,13 @@ void Player::kill(GameWorld& w) {
 
 void Player::chooseAnimation() {
     if (!forcedAnim_.empty()) return;
+    if (mount_ && state_ != PlayerState::Dead && state_ != PlayerState::Hidden && state_ != PlayerState::Victory) {
+        // 2.155: seated on it: her « ride » clip when her sheet has one, else her rest; hurt, or cast for its attacks.
+        const char* clip = state_ == PlayerState::Hurt ? "hurt" : (mount_->attackPose > 0.0f ? "cast" : (anim.has("ride") ? "ride" : "idle"));
+        anim.play(clip);
+        anim.speed = 1.0f;
+        return;
+    }
     std::string clip;
     float speed = 1.0f;
     if (state_ != PlayerState::Dead && state_ != PlayerState::Respawn && state_ != PlayerState::Victory &&
@@ -434,6 +468,7 @@ void Player::onAnimEvent(GameWorld& w, const std::string& e) {
 }
 
 void Player::update(GameWorld& w, float dt) {
+    updateMountAnimation(dt);  // 2.155
     chooseAnimation();
     anim.update(dt, [&](const std::string& e) { onAnimEvent(w, e); });
 }
@@ -441,7 +476,8 @@ void Player::update(GameWorld& w, float dt) {
 void Player::render(RenderContext& ctx) const {
     if (state_ == PlayerState::Hidden || !anim.set() || !anim.set()->texture) return;
     const Texture& tex = skin ? *skin : *anim.set()->texture;
-    Vec2 f = renderFeet(ctx.alpha);
+    if (mount_) renderMount(ctx, renderFeet(ctx.alpha));  // 2.155: the creature under her
+    Vec2 f = spriteFeet(ctx.alpha);
     bool flip = facing < 0.0f;
 
     // Dash afterimages (additive, cyan)

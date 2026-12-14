@@ -85,6 +85,7 @@ const std::vector<F>& enemyFields() {
         {"armorPlates", T::Object, 0, 0, "armorPlates", false, false, ""},
         {"phase", T::Object, 0, 0, "phaseCycle", false, false, ""},  // (its schema: "phase" is a boss phase's)
         {"pullAura", T::Object, 0, 0, "pullAura", false, false, ""},
+        {"mount", T::Object, 0, 0, "mount", false, false, ""},  // 2.155, « Domptable » (§ 2.18)
         {"light", T::Object, 0, 0, "light", false, false, "{}"},
         {"tint", T::Color, 0, 0, "", false, false, "#ffffff"},
         {"variantOf", T::Enemy, 0, 0, "", false, true, "\"\""},
@@ -314,6 +315,31 @@ const std::map<std::string, std::vector<F>>& objects() {
           {"strength", T::Number, -140, 140, "", false, false, "50"},
           {"coreRadius", T::Number, 0, 400, "", false, false, "0"},
           {"coreDamage", T::Number, 0, 50, "", false, false, "1"}}},
+        {"mount",
+         {{"kind", T::Enum, 0, 0, "mountKind", false, false, "runner"},
+          {"tameRatio", T::Number, 0.05, 1, "", false, false, "0.35"},
+          {"hp", T::Number, 1, 1000, "", false, false, "6"},
+          {"speed", T::Number, 0.5, 3, "", false, false, "1.3"},
+          {"jump", T::Number, 0.5, 2, "", false, false, "1.15"},
+          {"stamina", T::Number, 10, 1000, "", false, false, "100"},
+          {"staminaRegen", T::Number, 0, 1000, "", false, false, "35"},
+          {"effortCost", T::Number, 0, 1000, "", false, false, "30"},
+          {"effortSpeed", T::Number, 20, 600, "", false, false, "170"},
+          {"seat", T::Number, 0, 1, "", false, false, "0.45"},
+          {"attacks", T::List, 0, 4, "mountAttack", false, false, "[]"}}},
+        {"mountAttack",
+         {{"name", T::String, 1, 80, "", false, false, "Morsure"},
+          {"kind", T::Enum, 0, 0, "mountAttackKind", false, false, "bite"},
+          {"damage", T::Number, 0, 50, "", false, false, "2"},
+          {"stamina", T::Number, 0, 1000, "", false, false, "10"},
+          {"cooldown", T::Number, 0.05, 30, "", false, false, "0.5"},
+          {"range", T::Number, 4, 600, "", false, false, "28"},
+          {"speed", T::Number, 20, 1200, "", false, false, "260"},
+          {"count", T::Int, 1, 7, "", false, false, "1"},
+          {"spread", T::Number, 0, 90, "", false, false, "12"},
+          {"projectile", T::Ref, 0, 0, "projectile", false, false, "fireball"},
+          {"effect", T::Ref, 0, 0, "effect", false, false, "hit_spark"},
+          {"sound", T::Ref, 0, 0, "sound", false, true, "sounds/slash.wav"}}},
         {"light", {{"color", T::Color, 0, 0, "", false, false, "#ff4d6d"}, {"radius", T::Number, 0, 1000, "", false, false, "30"}}},
         {"sounds",
          {{"hurt", T::Ref, 0, 0, "sound", false, true, "sounds/enemy_hurt.wav"},
@@ -360,6 +386,10 @@ const std::map<std::string, std::vector<EnumValue>>& enums() {
                      {"tentacle", "Tentacules (Cage)"},      {"ink", "Encre (CloudShot, Perch)"},  {"ash", "Cendre (CloudShot)"},
                      {"bone", "Os (Cage)"}};
         m["trail"] = {{"fire", "Feu"}, {"ice", "Glace (ralentit)"}, {"poison", "Poison (sauts alourdis)"}};
+        // 2.155: « Domptable »
+        for (int i = 0; i < static_cast<int>(MountKind::Count); ++i)
+            m["mountKind"].push_back({mountKindId(static_cast<MountKind>(i)), mountKindLabel(static_cast<MountKind>(i))});
+        for (const char* k : {"bite", "breath", "charge", "stomp"}) m["mountAttackKind"].push_back({k, mountAttackKindLabel(k)});
         return m;
     }();
     return e;

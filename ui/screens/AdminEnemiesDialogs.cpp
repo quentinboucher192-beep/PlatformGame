@@ -1014,6 +1014,7 @@ void AdminEnemies::drawImport() {
             if (d.armorPlates) m.push_back("Armure cassable");
             if (d.phase) m.push_back("Phase");
             if (d.pullAura) m.push_back("Aura d'aimant");
+            if (d.mount) m.push_back("Domptable");  // 2.155
             std::string joined;
             for (const char* s : m) joined += (joined.empty() ? "" : " · ") + std::string(s);
             if (!joined.empty()) facts.push_back({"Mécaniques", joined});

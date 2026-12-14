@@ -95,6 +95,13 @@ void GameRenderer::render(Renderer& r, ResourceManager& res, GameWorld& world, c
                 e->render(ctx);
                 renderFrozenEnemy(ctx, *e);  // Nova de givre (2.19)
             }
+        // 2.155: the creatures left standing by their riders (they wait to be ridden again).
+        for (const ParkedMount& m : world.parkedMounts()) {
+            if (!m.anim.set() || !m.anim.set()->texture) continue;
+            const Rect src = m.anim.sourceRect();
+            const Rect dst = m.anim.destRect(m.feet, m.facing < 0.0f, m.def->scale);
+            if (dst.intersects(vis)) r.drawWorldTexture(*m.anim.set()->texture, &src, dst, m.def->tint, BlendMode::Alpha, m.facing < 0.0f);
+        }
         renderDecoy(ctx, world);  // Leurre holographique (2.19)
         if (world.coop())
             drawTeam(ctx, world);  // 2.62: every player of the team, souls and ghosts
@@ -263,7 +270,7 @@ void GameRenderer::drawTeam(RenderContext& ctx, GameWorld& world) {
             if ((!mine || outlineOpaque_) && p.state() != PlayerState::Hidden && p.anim.set() && p.anim.set()->texture) {
                 if (const Texture* outline = outlineOf(ctx.r, *p.anim.set())) {
                     const Rect src = p.anim.sourceRect();
-                    const Rect dst = p.anim.destRect(p.renderFeet(ctx.alpha), p.facing < 0.0f);
+                    const Rect dst = p.anim.destRect(p.spriteFeet(ctx.alpha), p.facing < 0.0f);
                     ctx.r.drawWorldTexture(*outline, &src, dst, Color{c.r, c.g, c.b, kOtherPlayerOutlineAlpha}, BlendMode::Alpha,
                                            p.facing < 0.0f);
                 }

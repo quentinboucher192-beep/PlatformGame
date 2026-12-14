@@ -1024,6 +1024,23 @@ void Enemy::kill(GameWorld& w) {
     w.onEnemyKilled(*this);
 }
 
+bool Enemy::tameable() const {
+    return def_.mount && !def_.isBoss && alive() && state_ != EnemyState::Dormant && state_ != EnemyState::Egg &&
+           state_ != EnemyState::Fallen && mirrorOf_ == 0 && !lastStand_ && hpRatio() <= def_.mount->tameRatio + 1e-4f;
+}
+
+void Enemy::tame(GameWorld& w) {
+    if (state_ == EnemyState::Dead) return;
+    noRewards = true;
+    hp_ = 0.0f;
+    state_ = EnemyState::Dead;
+    deathTimer_ = 0.0f;  // gone this step: the player carries it now
+    attack_ = nullptr;
+    stage_ = Stage::None;
+    EnemyMechanics::onKilled(*this, w);
+    w.onEnemyKilled(*this);
+}
+
 void Enemy::onAnimEvent(GameWorld& w, const std::string& e) {
     if (e.rfind("sfx:", 0) == 0) w.playSound("sounds/" + e.substr(4) + ".wav", box.center(), 0.8f);
     if (e == "footstep" && grounded_ && hasTitan_ && def_.isBoss) {  // 2.58: the Titan's steps shake the foundry

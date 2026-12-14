@@ -1,4 +1,11 @@
 {
+  "2.155.0": [
+    "Montures : une créature domptable, une fois affaiblie (sous une part de ses PV), se dompte avec Interagir et Nova la monte jusqu'à la fin du niveau. Quatre catégories : coureur (plus vite, plus haut), volant (vole tant qu'il a de l'endurance, puis plane), grimpeur (s'accroche aux murs et y grimpe) et nageur.",
+    "Sur sa monture, une barre de PV et une barre d'endurance : la monture encaisse les coups et les pièges à la place de Nova ; à 0, elle s'enfuit et Nova est éjectée, invulnérable un instant. Le vol, l'escalade et les attaques coûtent de l'endurance, qui revient au sol.",
+    "Ses attaques (morsure, souffle, charge, piétinement) remplacent les coups et les pouvoirs de Nova : Attaque, puis les touches des pouvoirs 1 à 3. Interagir la fait descendre ; elle attend là, comme elle a été laissée.",
+    "Éditeur d'entités : une section « Domptable (monture) » règle la catégorie, les PV, la vitesse, le saut, l'endurance et jusqu'à quatre attaques ; la fiche du bestiaire montre la catégorie et les attaques une fois domptée.",
+    "Les replays et les records d'avant sont gardés : aucun niveau existant n'a de créature domptable. En coopération, un jeu d'avant la 2.155 ne peut plus rejoindre une équipe."
+  ],
   "2.154.0": [
     "Textures haute résolution : les planches géantes des gigaboss, les aiguilles, le verre et le gardien du film de l'horloger et les jauges du dôme de raid acceptent maintenant leur version ×2 (16 384 pixels de côté et 67 108 864 pixels au plus, au lieu de 8192 et 16 777 216).",
     "Une carte graphique qui ne tient pas une texture aussi grande l'affiche à la plus grande échelle qu'elle tient (×2, sinon celle de l'original) ; en mode Auto, la mémoire réservée aux textures haute résolution ne change pas.",

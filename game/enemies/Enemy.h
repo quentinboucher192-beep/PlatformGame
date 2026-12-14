@@ -60,6 +60,11 @@ public:
     void wake(GameWorld& w);
     void alert(GameWorld& w);
     void kill(GameWorld& w);
+    /// 2.155, « Domptable »: tamed by a player, it leaves the level at once to be ridden (game/player/PlayerMount.cpp): its end
+    /// counts as beaten (« killed », its arena, its pack) without a score, a drop, a death cry or a body.
+    void tame(GameWorld& w);
+    /// It can be tamed now: a mount, weakened to its share of health, alive, awake, neither a boss nor someone's echo.
+    bool tameable() const;
     /// Silent removal (arena reset): no death effect, no reward.
     void despawn() {
         state_ = EnemyState::Dead;

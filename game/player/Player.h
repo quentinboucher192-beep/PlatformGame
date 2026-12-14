@@ -1,6 +1,8 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
+#include <optional>
 #include <deque>
 #include <memory>
 #include <set>
@@ -16,7 +18,9 @@
 
 namespace cosmic {
 
+class Enemy;
 class GameWorld;
+struct EnemyDefinition;
 struct RenderContext;
 
 enum class PlayerState {
@@ -67,6 +71,34 @@ constexpr int kSlideInWallsSimulation = 20;
 /// standing box started inside the block and she ran through it (the TAS's mind found it).
 constexpr int kPowerStandUpSimulation = 21;
 constexpr float kDashBlowGuardSeconds = 0.15f;
+/// 2.155 (simulation 24), « Domptable » (game/player/PlayerMount.cpp): Interact tames a weakened creature that can be
+/// ridden (EnemyDefinition::mount), and she rides it for the rest of the level. A replay recorded before never tames.
+constexpr int kMountSimulation = 24;
+/// How far from her box she reaches a creature to tame or to ride (px).
+constexpr float kMountReach = 10.0f;
+
+/// 2.155: the creature she rides. Its health takes the blows meant for her; its endurance pays for its flight, its
+/// climb and its attacks. Simulation state (hashed while she rides), but its animation, which is display only.
+struct Mount {
+    std::shared_ptr<const EnemyDefinition> def;  // its own copy: the tamed creature leaves the level
+    float hp = 0.0f;
+    float stamina = 0.0f;
+    std::array<float, 4> cooldown{};  // EnemyMount::kMaxAttacks
+    float attackPose = 0.0f;          // display: its attack clip, her « cast » pose
+    float hurtFlash = 0.0f;           // display
+    bool exerting = false;            // its flight or climb this step (no endurance back)
+    Animator anim;                    // display only
+};
+
+/// 2.155: a creature a player left standing (GameWorld::parkedMounts): Interact rides it again, as it was left.
+struct ParkedMount {
+    std::shared_ptr<const EnemyDefinition> def;
+    float hp = 0.0f;
+    float stamina = 0.0f;
+    Vec2 feet;
+    float facing = 1.0f;
+    Animator anim;  // display only
+};
 
 /// The player character: state machine, precise platforming physics, melee combat,
 /// powers, health / energy and animation selection.
@@ -246,6 +278,29 @@ public:
     };
     Motion motion() const;
 
+    // ------------------------------------------------- mount (2.155, « Domptable »)
+    bool mounted() const { return mount_.has_value(); }
+    const Mount* mount() const { return mount_ ? &*mount_ : nullptr; }
+    /// Onto `def` (a creature just tamed, or one left standing) at its feet, with what it has left. false: no room for
+    /// the two of them there (she stays as she was).
+    bool mountUp(GameWorld& w, std::shared_ptr<const EnemyDefinition> shared, float hp, float stamina, Vec2 feet, float facing);
+    /// Off it (Interact): it stays standing where she leaves it (GameWorld::parkedMounts). A flyer anywhere, a swimmer
+    /// in the water or on the ground, the others on the ground. false: not here.
+    bool dismount(GameWorld& w);
+    /// Its health at 0 (`eject`: she is thrown up, out of reach for a while) or her death: it runs away for good.
+    void loseMount(GameWorld& w, bool eject);
+    /// The box of the two of them (her seated on it).
+    Vec2 mountedSize(const EnemyDefinition& def) const;
+    /// What Interact would ride or tame now (simulation 24): a creature left standing (index in
+    /// GameWorld::parkedMounts), else the nearest one weak enough to tame; neither: parked < 0 and no enemy.
+    struct MountTarget {
+        int parked = -1;
+        Enemy* enemy = nullptr;
+    };
+    MountTarget findMountTarget(const GameWorld& w) const;
+    /// Where her sprite stands (display): her feet, or her seat on the creature she rides.
+    Vec2 spriteFeet(float alpha) const;
+
     // ---------------------------------------------------- animation
     Animator anim;
     /// Suit (2.19 cosmetics): a recoloured copy of the animation set's sheet, same layout.
@@ -267,6 +322,14 @@ private:
     bool sharesExclusiveInput(const Power& owned, const PowerDefinition& def, const Power& created) const;
     void handleAttack(GameWorld& w, const PlayerInput& in, float dt);
     void handleInteract(GameWorld& w, const PlayerInput& in);
+    /// 2.155: tame, ride or get off (Interact with nothing else to use); true: done.
+    bool handleMountInteract(GameWorld& w);
+    void handleMountAttacks(GameWorld& w, const PlayerInput& in);
+    void mountAttack(GameWorld& w, size_t i);
+    /// Its flight (flyer), its climb (climber), its swim (swimmer) and its endurance back at rest; after the gravity.
+    void stepMountEffort(GameWorld& w, const PlayerInput& in, float dt);
+    void renderMount(RenderContext& ctx, Vec2 feet) const;
+    void updateMountAnimation(float dt);
     void moveAndCollide(GameWorld& w, float dt);
     void onLanded(GameWorld& w, float impactSpeed);
     void setHitbox(Vec2 size);
@@ -347,6 +410,7 @@ private:
     std::deque<Afterimage> afterimages_;
     float afterimageTimer_ = 0.0f;
 
+    std::optional<Mount> mount_;  // 2.155
     std::vector<std::unique_ptr<Power>> powers_;
     std::set<std::string> powersUsed_;
     GameWorld* world_ = nullptr;  // for animation event callbacks

@@ -22,6 +22,7 @@ struct RunStats {
     int totalEnemies = 0;
     int scoreBonus = 0;  // collectible / enemy values
     int damageTaken = 0;
+    int tamed = 0;  // 2.155: creatures tamed (achievements only, never read by the simulation)
     std::set<std::string> powersUsed;
     std::set<std::string> secretIds;
 

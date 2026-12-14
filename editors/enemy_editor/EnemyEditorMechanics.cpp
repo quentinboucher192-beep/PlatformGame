@@ -268,6 +268,86 @@ bool EnemyEditorScene::mechanicsFields(float x, float& y, float w) {
         c |= ui.numberField("m_au_cr", r.field("Rayon du cœur (0 = aucun)"), a.coreRadius, 2, 0, 400, "%.0f");
         c |= ui.numberField("m_au_cd", r.field("Dégâts du cœur"), a.coreDamage, 1, 0, 50, "%.0f");
     }
+
+    // 16. Domptable (2.155): Nova tames it weakened and rides it; its attacks once tamed
+    const bool mountWas = work_.mount.has_value();
+    c |= section(ui, "m_mount", x, y, w, "Domptable (monture)", work_.mount);
+    if (work_.mount) {
+        EnemyMount& m = *work_.mount;
+        if (!mountWas) m.attacks = {MountAttack{}};  // a new mount comes with a bite (a block without attacks has none)
+        {
+            std::vector<std::string> ids, shown;
+            for (int i = 0; i < static_cast<int>(MountKind::Count); ++i) {
+                ids.push_back(mountKindId(static_cast<MountKind>(i)));
+                shown.push_back(mountKindLabel(static_cast<MountKind>(i)));
+            }
+            std::string kind = mountKindId(m.kind);
+            if (cycleOf(ui, "m_mo_kind", {x, y, w, ui.s(46)}, "Catégorie", kind, ids, shown)) {
+                m.kind = mountKindFromId(kind);
+                c = true;
+            }
+            y += ui.s(54);
+        }
+        FieldRow r = rows();
+        c |= ui.numberField("m_mo_tame", r.field("Domptable sous (part des PV)"), m.tameRatio, 0.05f, 0.05f, 1, "%.2f");
+        c |= ui.numberField("m_mo_hp", r.field("PV de la monture"), m.hp, 1, 1, 1000, "%.0f");
+        c |= ui.numberField("m_mo_spd", r.field("Vitesse x"), m.speed, 0.05f, 0.5f, 3, "%.2f");
+        c |= ui.numberField("m_mo_jump", r.field("Saut x"), m.jump, 0.05f, 0.5f, 2, "%.2f");
+        c |= ui.numberField("m_mo_st", r.field("Endurance"), m.stamina, 5, 10, 1000, "%.0f");
+        c |= ui.numberField("m_mo_reg", r.field("Endurance rendue (/ s)"), m.staminaRegen, 1, 0, 1000, "%.0f");
+        if (m.kind == MountKind::Flyer || m.kind == MountKind::Climber)
+            c |= ui.numberField("m_mo_cost", r.field(m.kind == MountKind::Flyer ? "Vol : endurance / s" : "Escalade : endurance / s"), m.effortCost, 1, 0,
+                                1000, "%.0f");
+        if (m.kind != MountKind::Runner) {
+            const char* speed = m.kind == MountKind::Flyer ? "Vol (px/s)" : (m.kind == MountKind::Climber ? "Escalade (px/s)" : "Nage (px/s)");
+            c |= ui.numberField("m_mo_es", r.field(speed), m.effortSpeed, 5, 20, 600, "%.0f");
+        }
+        c |= ui.numberField("m_mo_seat", r.field("Selle (part de sa hauteur)"), m.seat, 0.05f, 0, 1, "%.2f");
+        y += ui.labelWrapped("Ses attaques une fois domptée : Attaque, puis les touches des pouvoirs 1 à 3.", {x, y}, w, 16, ui.theme().textDim).y +
+             ui.s(10);
+        static const std::vector<std::string> kKinds = {"bite", "breath", "charge", "stomp"};
+        std::vector<std::string> kindShown;
+        for (const auto& k : kKinds) kindShown.push_back(mountAttackKindLabel(k));
+        int remove = -1;
+        for (size_t i = 0; i < m.attacks.size(); ++i) {
+            MountAttack& a = m.attacks[i];
+            const std::string id = "m_mo_a" + std::to_string(i);
+            static const char* kTitles[EnemyMount::kMaxAttacks] = {"Attaque 1", "Attaque 2", "Attaque 3", "Attaque 4"};
+            ui.label(kTitles[i], {x, y}, 18, ui.theme().accent, Align::Left, FontFace::Bold);
+            y += ui.s(30);
+            FieldRow ar = rows();
+            c |= ui.textField(id + "_name", ar.field("Nom"), a.name, "", 40);
+            if (cycleOf(ui, id + "_kind", {x, y, w, ui.s(46)}, "Type", a.kind, kKinds, kindShown)) c = true;
+            y += ui.s(54);
+            FieldRow br = rows();
+            c |= ui.numberField(id + "_dmg", br.field("Dégâts"), a.damage, 0.5f, 0, 50, "%.1f");
+            c |= ui.numberField(id + "_st", br.field("Endurance"), a.stamina, 1, 0, 1000, "%.0f");
+            c |= ui.numberField(id + "_cd", br.field("Recharge (s)"), a.cooldown, 0.05f, 0.05f, 30, "%.2f");
+            c |= ui.numberField(id + "_rg", br.field(a.kind == "stomp" ? "Rayon" : (a.kind == "bite" ? "Portée" : "Distance")), a.range, 2, 4, 600, "%.0f");
+            if (a.kind == "breath" || a.kind == "charge") c |= ui.numberField(id + "_sp", br.field("Vitesse (px/s)"), a.speed, 10, 20, 1200, "%.0f");
+            if (a.kind == "breath") {
+                float count = static_cast<float>(a.count);
+                if (ui.numberField(id + "_n", br.field("Tirs"), count, 1, 1, 7, "%.0f")) {
+                    a.count = static_cast<int>(count);
+                    c = true;
+                }
+                c |= ui.numberField(id + "_spr", br.field("Écart (°)"), a.spread, 1, 0, 90, "%.0f");
+                c |= ui.textField(id + "_proj", br.field("Tir (clip)"), a.projectile, "fireball", 40);
+            }
+            c |= ui.textField(id + "_fx", br.field("Effet à l'impact"), a.effect, "hit_spark", 40);
+            if (ui.button(id + "_del", {x, y, w, ui.s(40)}, "Retirer cette attaque")) remove = static_cast<int>(i);
+            y += ui.s(48);
+        }
+        if (remove >= 0) {
+            m.attacks.erase(m.attacks.begin() + remove);
+            c = true;
+        }
+        if (m.attacks.size() < EnemyMount::kMaxAttacks && ui.button("m_mo_add", {x, y, w, ui.s(40)}, "Ajouter une attaque")) {
+            m.attacks.push_back(MountAttack{});
+            c = true;
+        }
+        if (m.attacks.size() < EnemyMount::kMaxAttacks) y += ui.s(48);
+    }
     return c;
 }
 

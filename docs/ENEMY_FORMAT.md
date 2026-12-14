@@ -151,6 +151,7 @@ prennent leur défaut. Nombres : finis, dans leur plage (sinon refusé, jamais r
 | `light` | objet | `{}` | *light* | `{color, radius}` : sa lumière |
 | `link` | objet | — | *link* | jumeaux liés : se relèvent l'un l'autre (§ 2.3) |
 | `loseRange` | nombre | `260` | 0 à 10000 | distance à laquelle il la perd (au moins `detectionRange`) |
+| `mount` | objet | — | *mount* | domptable : Nova la monte une fois affaiblie (§ 2.3) |
 | `movement` | liste | `patrol` | `movement` | déplacement au repos (liste plus bas) |
 | `name` **(obligatoire)** | texte | — | 1 à 80 car. | nom affiché (éditeurs, bestiaire, barre du boss) |
 | `needsLineOfSight` | booléen | `true` |  | doit la voir pour la repérer |
@@ -488,6 +489,50 @@ Dans `radius`, Nova est attirée (`strength` > 0) ou repoussée (< 0), toujours 
 | `strength` | nombre | `50` | -140 à 140 | attraction (px/s ; < 0 : repousse) |
 
 Exemple : `"pullAura": {"radius": 140, "strength": 60, "coreRadius": 14, "coreDamage": 1}`.
+
+#### Domptable (`mount`, 2.155)
+
+Affaiblie sous `tameRatio` de ses PV, Nova la dompte avec la touche Interagir : elle quitte le niveau (comptée
+vaincue, sans score ni objets) et Nova la monte jusqu'à la fin du niveau. Ses PV encaissent les coups et les pièges à
+la place de ceux de Nova ; à 0, elle s'enfuit et Nova est éjectée, invulnérable un instant. Son endurance paie le vol
+(`flyer`), l'escalade (`climber`) et ses attaques ; elle revient au sol (dans l'eau pour `swimmer`). À 0, un volant
+plane. Interagir la fait descendre (au sol, sauf un volant ; dans l'eau pour un nageur) : elle attend là, comme elle
+a été laissée. Sur elle, ni pouvoirs ni coups de Nova : ses attaques à la place (Attaque, puis les touches des
+pouvoirs 1 à 3). Pas de boss (`boss`) domptable. Les replays d'avant la 2.155 (simulation 24) ne domptent jamais.
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `attacks` | liste | `[]` | 0 à 4 *mountAttack* | ses attaques une fois domptée |
+| `effortCost` | nombre | `30` | 0 à 1000 | endurance par seconde de vol ou d'escalade |
+| `effortSpeed` | nombre | `170` | 20 à 600 | vitesse du vol, de l'escalade ou de la nage (px/s) |
+| `hp` | nombre | `6` | 1 à 1000 | ses PV une fois domptée |
+| `jump` | nombre | `1.15` | 0,5 à 2 | saut (× celui de Nova) |
+| `kind` | liste | `runner` | `runner`, `flyer`, `climber`, `swimmer` | coureur, volant, grimpeur (s'accroche aux murs), nageur |
+| `seat` | nombre | `0.45` | 0 à 1 | hauteur de la selle (part de sa hauteur sous Nova) |
+| `speed` | nombre | `1.3` | 0,5 à 3 | course (× celle de Nova) |
+| `stamina` | nombre | `100` | 10 à 1000 | endurance |
+| `staminaRegen` | nombre | `35` | 0 à 1000 | endurance rendue par seconde |
+| `tameRatio` | nombre | `0.35` | 0,05 à 1 | domptable sous cette part de ses PV |
+
+*mountAttack* :
+
+| Champ | Type | Défaut | Valeurs | Sens |
+|---|---|---|---|---|
+| `count` | entier | `1` | 1 à 7 | tirs du souffle |
+| `cooldown` | nombre | `0.5` | 0,05 à 30 | recharge (s) |
+| `damage` | nombre | `2` | 0 à 50 | dégâts |
+| `effect` | texte | `hit_spark` | un effet | effet à l'impact |
+| `kind` | liste | `bite` | `bite`, `breath`, `charge`, `stomp` | morsure (devant), souffle (tirs), charge (ruée), piétinement (autour) |
+| `name` | texte | `Morsure` | 1 à 80 car. | nom affiché (bestiaire) |
+| `projectile` | texte | `fireball` | un clip de tir | dessin du souffle |
+| `range` | nombre | `28` | 4 à 600 | portée (souffle, morsure), distance (charge) ou rayon (piétinement) |
+| `sound` | texte | `sounds/slash.wav` | un son | son |
+| `speed` | nombre | `260` | 20 à 1200 | vitesse des tirs (px/s) |
+| `spread` | nombre | `12` | 0 à 90 | écart entre les tirs (°) |
+| `stamina` | nombre | `10` | 0 à 1000 | endurance par attaque |
+
+Exemple : `"mount": {"kind": "flyer", "tameRatio": 0.4, "hp": 8, "stamina": 120, "effortCost": 35, "attacks":
+[{"name": "Souffle", "kind": "breath", "damage": 1, "stamina": 15, "count": 3, "range": 160}]}`.
 
 #### Les entités de démonstration
 

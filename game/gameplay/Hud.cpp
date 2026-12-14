@@ -6,6 +6,7 @@
 #include "engine/core/Application.h"
 #include "engine/core/Perf.h"
 #include "game/enemies/Enemy.h"
+#include "game/enemies/EnemyDefinition.h"
 #include "game/content/ContentDatabase.h"
 #include "game/gameplay/BossBadge.h"
 #include "game/gameplay/EnemyArrows.h"
@@ -294,6 +295,8 @@ void Hud::render(UIContext& ui, GameWorld& w, const WorldView& view, const Level
 
 namespace {
 int heartsOf(const GameWorld& w) { return w.player().maxHealth(); }
+/// 2.155: riding, the creature's health and endurance under the energy bar: their height (0 on foot).
+float mountRows(const Player& p, float s12, float s8) { return p.mounted() ? 2.0f * (s12 + s8) : 0.0f; }
 float heartSize(int hearts) { return hearts > 12 ? 30.0f : (hearts > 8 ? 36.0f : 44.0f); }
 int powerBoxes(const GameWorld& w) {
     return std::max(static_cast<int>(w.player().powers().size()), std::max(0, w.player().powerSlots()));
@@ -410,7 +413,7 @@ Rect Hud::area(UIContext& ui, const GameWorld& w, HudElement e, const Place& p) 
             float hs = S(heartSize(hearts));
             float heartsW = static_cast<float>(hearts) * (hs + S(4)) - S(4);
             float barW = S(4) + S(32) + S(260.0f * std::clamp(w.player().config().maxEnergy / 100.0f, 1.0f, 1.8f)) + S(2);
-            return {o.x - S(4), o.y - S(4), std::max(heartsW, barW) + S(8), hs + S(12) + S(16) + S(10)};
+            return {o.x - S(4), o.y - S(4), std::max(heartsW, barW) + S(8), hs + S(12) + S(16) + S(10) + mountRows(w.player(), S(12), S(8))};
         }
         case HudElement::Powers: {
             int n = powerBoxes(w);
@@ -477,7 +480,7 @@ Vec2 Hud::vitalsSize(UIContext& ui, const Player& p, float k) {
     const float hs = S(heartSize(hearts));
     const float heartsW = static_cast<float>(hearts) * (hs + S(4)) - S(4);
     const float barW = S(4) + S(32) + S(260.0f * std::clamp(p.config().maxEnergy / 100.0f, 1.0f, 1.8f)) + S(2);
-    return {std::max(heartsW, barW), hs + S(12) + S(16) + S(2)};
+    return {std::max(heartsW, barW), hs + S(12) + S(16) + S(2) + mountRows(p, S(12), S(8))};
 }
 
 Vec2 Hud::powersSize(UIContext& ui, const Player& p, float k, bool keys) {
@@ -526,6 +529,27 @@ void Hud::drawVitalsOf(UIContext& ui, const Player& p, float shownHealth, float 
     for (const auto& pw : p.powers()) {
         float c = pw->def().energyCost / p.config().maxEnergy;
         if (c > 0.02f && c < 1.0f) r.fillRect({frame.x + frame.w * c, frame.y, S(1.5f), frame.h}, {255, 255, 255, 60});
+    }
+    // 2.155: riding: the creature's health, then its endurance, each a bar after its name (measured: never under it).
+    if (const Mount* m = p.mount()) {
+        const EnemyMount& mm = *m->def->mount;
+        const float lh = S(12), fs = S(14);  // fs: pixels (measure); the label takes its logical size, 14 × k
+        const float labelW = std::max(ui.text().measure("Monture", FontFace::Bold, fs).x, ui.text().measure("Endurance", FontFace::Bold, fs).x);
+        const float bx = frame.x + labelW + S(10);
+        const float barW = std::max(S(40), frame.right() - bx);
+        float yy = frame.bottom() + S(2) + S(8);
+        auto bar = [&](const char* name, float ratio, Color a, Color b, bool low) {
+            ui.label(name, {frame.x, yy + lh * 0.5f}, 14.0f * k, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
+            const Rect fr{bx, yy, barW, lh};
+            r.fillRoundedRect(fr.expanded(S(2)), S(5), {6, 10, 22, 200});
+            const Rect fl{fr.x, fr.y, fr.w * std::clamp(ratio, 0.0f, 1.0f), fr.h};
+            r.fillRoundedRectGradient(fl, S(4), a, b);
+            if (low) r.fillRoundedRect(fl, S(4), Color{255, 77, 109, static_cast<uint8_t>(90 + 70 * std::sin(time_ * 8))});
+            r.drawRoundedRect(fr.expanded(S(2)), S(5), {255, 255, 255, 70}, S(1.2f));
+            yy += lh + S(8);
+        };
+        bar("Monture", m->hp / std::max(1.0f, mm.hp), {255, 150, 170, 255}, {214, 60, 96, 255}, m->hp <= mm.hp * 0.25f);
+        bar("Endurance", m->stamina / std::max(1.0f, mm.stamina), {255, 226, 120, 255}, {222, 150, 40, 255}, m->stamina < mm.stamina * 0.2f);
     }
 }
 
@@ -1196,8 +1220,22 @@ void Hud::drawInteractPrompt(UIContext& ui, GameWorld& w, const WorldView& view)
                 prompt = "Grappin";
             }
     }
-    if (!e) return;
-    Vec2 sp = view.toScreen({e->box.center().x, e->box.y - 10});
+    Rect at = e ? e->box : Rect{};
+    if (!e) {
+        // 2.155: a creature to ride again, or one weak enough to tame.
+        const Player::MountTarget t = player.findMountTarget(w);
+        if (t.parked >= 0) {
+            const ParkedMount& m = w.parkedMounts()[static_cast<size_t>(t.parked)];
+            at = Rect::fromBottomCenter(m.feet, m.def->size);
+            prompt = "Monter";
+        } else if (t.enemy) {
+            at = t.enemy->box;
+            prompt = "Dompter";
+        } else {
+            return;
+        }
+    }
+    Vec2 sp = view.toScreen({at.center().x, at.y - 10});
     float h = ui.s(34);
     TextStyle st = style(ui, 22, ui.theme().text, FontFace::Bold, Align::Left, VAlign::Middle);
     float tw = ui.text().measure(prompt, FontFace::Bold, st.size).x;

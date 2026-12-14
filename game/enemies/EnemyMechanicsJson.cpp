@@ -49,6 +49,37 @@ Json obj(const Json& j, const char* k) {
 
 }  // namespace
 
+const char* mountKindId(MountKind k) {
+    switch (k) {
+        case MountKind::Flyer: return "flyer";
+        case MountKind::Climber: return "climber";
+        case MountKind::Swimmer: return "swimmer";
+        default: return "runner";
+    }
+}
+
+const char* mountKindLabel(MountKind k) {
+    switch (k) {
+        case MountKind::Flyer: return "Volant";
+        case MountKind::Climber: return "Grimpeur";
+        case MountKind::Swimmer: return "Nageur";
+        default: return "Coureur";
+    }
+}
+
+MountKind mountKindFromId(const std::string& id) {
+    for (int i = 0; i < static_cast<int>(MountKind::Count); ++i)
+        if (id == mountKindId(static_cast<MountKind>(i))) return static_cast<MountKind>(i);
+    return MountKind::Runner;
+}
+
+const char* mountAttackKindLabel(const std::string& kind) {
+    if (kind == "breath") return "Souffle";
+    if (kind == "charge") return "Charge";
+    if (kind == "stomp") return "Piétinement";
+    return "Morsure";
+}
+
 void EnemyDefinition::readMechanics(const Json& j) {
     if (const Json o = obj(j, "enrage"); !o.is_null()) {
         EnemyEnrage e;
@@ -157,6 +188,39 @@ void EnemyDefinition::readMechanics(const Json& j) {
         a.coreDamage = num(o, "coreDamage", 1.0f, 0.0f, 50.0f);
         pullAura = a;
     }
+    if (const Json o = obj(j, "mount"); !o.is_null()) {
+        EnemyMount m;
+        m.kind = mountKindFromId(jstr(o, "kind", "runner"));
+        m.tameRatio = num(o, "tameRatio", 0.35f, 0.05f, 1.0f);
+        m.hp = num(o, "hp", 6.0f, 1.0f, 1000.0f);
+        m.speed = num(o, "speed", 1.3f, 0.5f, 3.0f);
+        m.jump = num(o, "jump", 1.15f, 0.5f, 2.0f);
+        m.stamina = num(o, "stamina", 100.0f, 10.0f, 1000.0f);
+        m.staminaRegen = num(o, "staminaRegen", 35.0f, 0.0f, 1000.0f);
+        m.effortCost = num(o, "effortCost", 30.0f, 0.0f, 1000.0f);
+        m.effortSpeed = num(o, "effortSpeed", 170.0f, 20.0f, 600.0f);
+        m.seat = num(o, "seat", 0.45f, 0.0f, 1.0f);
+        if (const auto it = o.find("attacks"); it != o.end() && it->is_array())
+            for (const Json& a : *it) {
+                if (!a.is_object() || m.attacks.size() >= EnemyMount::kMaxAttacks) continue;
+                MountAttack x;
+                x.name = jstr(a, "name", x.name);
+                x.kind = jstr(a, "kind", x.kind);
+                if (x.kind != "bite" && x.kind != "breath" && x.kind != "charge" && x.kind != "stomp") x.kind = "bite";
+                x.damage = num(a, "damage", 2.0f, 0.0f, 50.0f);
+                x.stamina = num(a, "stamina", 10.0f, 0.0f, 1000.0f);
+                x.cooldown = num(a, "cooldown", 0.5f, 0.05f, 30.0f);
+                x.range = num(a, "range", 28.0f, 4.0f, 600.0f);
+                x.speed = num(a, "speed", 260.0f, 20.0f, 1200.0f);
+                x.count = std::clamp(jget<int>(a, "count", 1), 1, 7);
+                x.spread = num(a, "spread", 12.0f, 0.0f, 90.0f);
+                x.projectile = jstr(a, "projectile", x.projectile);
+                x.effect = jstr(a, "effect", x.effect);
+                x.sound = jstr(a, "sound", x.sound);
+                m.attacks.push_back(x);
+            }
+        mount = m;
+    }
 }
 
 void EnemyDefinition::writeMechanics(Json& j) const {
@@ -190,6 +254,17 @@ void EnemyDefinition::writeMechanics(Json& j) const {
     if (phase) j["phase"] = {{"phaseSeconds", phase->phaseSeconds}, {"cycleSeconds", phase->cycleSeconds}, {"telegraph", phase->telegraph}};
     if (pullAura)
         j["pullAura"] = {{"radius", pullAura->radius}, {"strength", pullAura->strength}, {"coreRadius", pullAura->coreRadius}, {"coreDamage", pullAura->coreDamage}};
+    if (mount) {
+        Json attacks = Json::array();
+        for (const MountAttack& a : mount->attacks)
+            attacks.push_back({{"name", a.name},     {"kind", a.kind},         {"damage", a.damage},   {"stamina", a.stamina},
+                               {"cooldown", a.cooldown}, {"range", a.range},   {"speed", a.speed},     {"count", a.count},
+                               {"spread", a.spread}, {"projectile", a.projectile}, {"effect", a.effect}, {"sound", a.sound}});
+        j["mount"] = {{"kind", mountKindId(mount->kind)}, {"tameRatio", mount->tameRatio},     {"hp", mount->hp},
+                      {"speed", mount->speed},            {"jump", mount->jump},               {"stamina", mount->stamina},
+                      {"staminaRegen", mount->staminaRegen}, {"effortCost", mount->effortCost}, {"effortSpeed", mount->effortSpeed},
+                      {"seat", mount->seat},              {"attacks", attacks}};
+    }
 }
 
 }  // namespace cosmic

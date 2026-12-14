@@ -148,13 +148,13 @@ std::vector<InputFrame> framesOf(const TasManeuver& m) {
 }
 
 /// The resources' mount of a level (its own assets) while the clip loads, simulates and draws.
-struct Mount {
+struct ResourceMount {
     ResourceManager& res;
     bool on = false;
-    Mount(ResourceManager& r, const std::string& m) : res(r) {
+    ResourceMount(ResourceManager& r, const std::string& m) : res(r) {
         if (!m.empty()) res.pushMount(Paths::fromUtf8(m)), on = true;
     }
-    ~Mount() {
+    ~ResourceMount() {
         if (on) res.popMount();
     }
 };
@@ -1035,7 +1035,7 @@ void AdminTas::drawClip(const TasMemoryRecord& e, const Rect& r) {
             c.from = c.spot > static_cast<uint32_t>(kClipBefore) ? c.spot - kClipBefore : 0;
             c.to = std::min<uint32_t>(static_cast<uint32_t>(c.replay.inputs.size()), c.join + kClipAfter);
             if (const LevelEntry* le = g_.content.level(e.level)) c.mount = Paths::toUtf8(le->assetRoot);
-            Mount m(res, c.mount);
+            ResourceMount m(res, c.mount);
             WorldServices ws{res, g_.app.audio(), g_.content, nullptr, 0.0f, 1.0f};
             c.playback = std::make_unique<ReplayPlayback>(ws, c.level, c.replay);
             c.playback->world().silent = true;
@@ -1047,7 +1047,7 @@ void AdminTas::drawClip(const TasMemoryRecord& e, const Rect& r) {
     }
     if (c.state == 2 && c.playback) {
         // Played: the frames of the clip at its speed, looped; a jump (back, the start) simulated a little each frame.
-        Mount m(res, c.mount);
+        ResourceMount m(res, c.mount);
         ReplayPlayback& p = *c.playback;
         float wdt = 0.0f;
         if (p.seeking()) {
@@ -1136,7 +1136,7 @@ float AdminTas::drawClipControls(const Rect& r) {
         x += w[i] * k + after * k;
         return b;
     };
-    Mount m(res, c ? c->mount : std::string());
+    ResourceMount m(res, c ? c->mount : std::string());
     if (button("clip_start", next(0, g), labels[0], ready) && c) {
         c->playback->seekTick(c->from);
         c->acc = 0.0f;

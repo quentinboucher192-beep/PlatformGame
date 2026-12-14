@@ -134,6 +134,22 @@ uint64_t simulationStateHash(const GameWorld& w) {
         f.f32(p.stolenLeft());
         f.bytes(p.stolenPower().data(), p.stolenPower().size());
     }
+    // 2.155 (« Domptable »): only hashed while she rides or a creature waits, so the digests of runs without one are unchanged.
+    if (const Mount* m = p.mount()) {
+        f.bytes(m->def->id.data(), m->def->id.size());
+        f.f32(m->hp);
+        f.f32(m->stamina);
+        for (float c : m->cooldown) f.f32(c);
+    }
+    if (!w.parkedMounts().empty()) {
+        f.i32(static_cast<int32_t>(w.parkedMounts().size()));
+        for (const ParkedMount& m : w.parkedMounts()) {
+            f.f32(m.feet.x);
+            f.f32(m.feet.y);
+            f.f32(m.hp);
+            f.f32(m.stamina);
+        }
+    }
     std::vector<float> mech;
     f.i32(static_cast<int32_t>(w.enemies().size()));
     for (const auto& e : w.enemies()) {
