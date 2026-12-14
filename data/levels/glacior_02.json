@@ -92,8 +92,8 @@
   }
  },
  "startPowers": [
-  "grapple",
-  "dash"
+  "triple_jump",
+  "grapple"
  ],
  "cameraZoom": 1.0,
  "layers": [

@@ -391,7 +391,7 @@ TEST_CASE("trials: Glacior — the ice slope, the cracking bridges and the ice p
             aims.push_back(px + 1.0f);
         }
         aims.push_back(rx + 48.0f);
-        bool ok = hopRight(t, edges, rx + 47.0f, f, 2, false, 120 * 30, aims);
+        bool ok = hopRight(t, edges, rx + 47.0f, f, 1, true, 120 * 30, aims);  // 2.158: no triple jump at the start: the double jump and the glider
         std::printf("  pics : %d (x=%.1f y=%.1f)\n", ok, t.x(), t.y());
         CHECK(ok);
     }

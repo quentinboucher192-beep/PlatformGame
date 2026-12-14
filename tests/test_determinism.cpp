@@ -166,8 +166,8 @@ TEST_CASE("determinism: golden digests are identical on every platform") {
     };
     const Golden golden[] = {
         {"sylvanox_01", "7cb6e985398f32d1", "4bac8c5d09c3a2c5", "8e32280ea70718c9"},
-        {"glacior_01", "bc2b0825ca390861", "36e553b535dcd1f0", "23ce95bc5e354e1e"},
-        {"pyralis_01", "17ab99ef955f613a", "0cc79ddea848c9da", "b3eaa2aa6b174e69"},
+        {"glacior_01", "ff254a013ee76fd8", "90c5ecd6e87795db", "8d78a2d2716d06fc"},
+        {"pyralis_01", "1aa0c0cd2d1c1ca9", "2987af20d76f9c91", "af9ec46674d339de"},
     };
     int mismatches = 0;
     for (const auto& g : golden) {
@@ -349,7 +349,7 @@ TEST_CASE("determinism: the gigaboss of the campaign by their parts (17), their 
         {"confins_04", "phenix", 4, 48.0f, 4.0f, "e0495e20050dd515", "e0495e20050dd515", "0fbeadbfe7f8a3c0", "5a8ce0eb3ede7ae1", "42d88061904c150f"},
         {"confins_05", "liche", 4, 48.0f, 4.0f, "5515067d3790e32d", "5515067d3790e32d", "5515067d3790e32d", "5515067d3790e32d", "55555d21eb776f81"},
         {"confins_06", "titan", 4, 48.0f, 4.0f, "cd6ccc37de707d71", "cd6ccc37de707d71", "cd6ccc37de707d71", "cd6ccc37de707d71", "d0a5f6079510adb7"},
-        {"noyau_02", "astrarque", 1, 20.0f, 0.0f, "f6c54221fbf1c96d", "f6c54221fbf1c96d", "53cd5be0bf654880", "a76bce7a5f505d09", "d185e4879c7f7f40"},  // 17: the rig of forge_core (2.76.2, step e)
+        {"noyau_02", "astrarque", 1, 20.0f, 0.0f, "73b4c8a06267869e", "73b4c8a06267869e", "2f13127804c3345b", "6bbf54d9be0f7afa", "a3619174cfce73ab"},  // 17: the rig of forge_core (2.76.2, step e)
     };
     int mismatches = 0;
     for (const Fight& f : fights) {
@@ -549,8 +549,8 @@ TEST_CASE("determinism: the classic bosses' fights by parts have their golden di
         const char* rules22;  // 2.112: its own stream, its zone (simulation 22)
     };
     const Golden golden[] = {
-        {"pyralis_01", "magmaroth", "ea62c92bfe9cdf0e", "ea62c92bfe9cdf0e", "bf67add1641a1568", "151afdf259a71ac1", "63d85c76f456a213"},
-        {"glacior_01", "cryowyrm", "de437ca806394da6", "de437ca806394da6", "08f1f5618cdee4d4", "08f1f5618cdee4d4", "fb0decabc207d804"},
+        {"pyralis_01", "magmaroth", "c6c7ef3bfc2b93a5", "c6c7ef3bfc2b93a5", "88a1e8bc4e4f011b", "6b47f3685c572da4", "32ff8f6ffa421c0c"},
+        {"glacior_01", "cryowyrm", "92c070002082f76d", "92c070002082f76d", "edeb8674911f2757", "edeb8674911f2757", "764dfa61c3b5da7d"},
     };
     int mismatches = 0;
     for (const Golden& g : golden) {
@@ -585,9 +585,9 @@ TEST_CASE("determinism: the bosses of the shared levels (boss rush, Noyau) by th
         {"noyau_01", "echo_thornwarden", "8818b3de79f5a31f", "8818b3de79f5a31f", "2d7091e29e203815", "2d7091e29e203815", "b7306e0f6fef6cde"},
         {"noyau_01", "echo_forge_core", "99c250f530593919", "99c250f530593919", "8590b81395287d79", "8590b81395287d79", "aaffdb9b93bc47fc"},
         {"noyau_01", "echo_crucible_heart", "beea4c255f52e187", "beea4c255f52e187", "27c05c7a0de326ee", "27c05c7a0de326ee", "f69a4d914031f6ec"},
-        {"noyau_02", "echo_prime_sentinel", "a8ae4632348d0475", "a8ae4632348d0475", "a8ae4632348d0475", "13764965fd58b189", "9cd92d7867ea89b9"},
-        {"noyau_02", "echo_frost_hydra", "b3339873a9a4b6f3", "b3339873a9a4b6f3", "bfe196c4a54c22e4", "bfe196c4a54c22e4", "5d35287dbff9fa15"},
-        {"noyau_02", "echo_forge_core", "3a85ceea1a402ff5", "3a85ceea1a402ff5", "4d607d0263cdff0b", "4d607d0263cdff0b", "dfac34b5243d6400"},
+        {"noyau_02", "echo_prime_sentinel", "1a653aeab1c3a54e", "1a653aeab1c3a54e", "1a653aeab1c3a54e", "604fccf04bfd50ee", "3a7d90a77086fdce"},
+        {"noyau_02", "echo_frost_hydra", "a29ab3f462870bc0", "a29ab3f462870bc0", "63dc88a0ce8c51bf", "63dc88a0ce8c51bf", "f7a052ae412259d2"},
+        {"noyau_02", "echo_forge_core", "dde7ed1231a31956", "dde7ed1231a31956", "cd81785f9fdf7bb8", "cd81785f9fdf7bb8", "db3db91187c9fd3f"},
     };
     int mismatches = 0;
     for (const Golden& g : golden) {

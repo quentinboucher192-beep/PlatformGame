@@ -100,8 +100,8 @@
   }
  },
  "startPowers": [
-  "dash",
-  "grapple"
+  "wave",
+  "glide"
  ],
  "cameraZoom": 1.0,
  "layers": [
@@ -11158,37 +11158,6 @@
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
-    236.0,
-    274.0,
-    24.0,
-    24.0
-   ],
-   "props": {
-    "power": "wave",
-    "message": "",
-    "station": true
-   }
-  },
-  {
-   "id": "station_sign_1",
-   "type": "sign",
-   "layer": "gameplay",
-   "rect": [
-    180.0,
-    328.0,
-    24.0,
-    24.0
-   ],
-   "props": {
-    "text": "Station de pouvoirs. Pour la suite : l'Onde. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
-    "auto": true
-   }
-  },
-  {
-   "id": "station_2_1",
-   "type": "power_unlock",
-   "layer": "gameplay",
-   "rect": [
     1212.0,
     562.0,
     24.0,
@@ -11201,7 +11170,7 @@
    }
   },
   {
-   "id": "station_sign_2",
+   "id": "station_sign_1",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -11216,7 +11185,7 @@
    }
   },
   {
-   "id": "station_3_1",
+   "id": "station_2_1",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -11232,7 +11201,7 @@
    }
   },
   {
-   "id": "station_3_2",
+   "id": "station_2_2",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -11248,7 +11217,7 @@
    }
   },
   {
-   "id": "station_sign_3",
+   "id": "station_sign_2",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -11263,7 +11232,7 @@
    }
   },
   {
-   "id": "station_4_1",
+   "id": "station_3_1",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -11279,7 +11248,7 @@
    }
   },
   {
-   "id": "station_sign_4",
+   "id": "station_sign_3",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -11294,7 +11263,7 @@
    }
   },
   {
-   "id": "station_5_1",
+   "id": "station_4_1",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -11310,7 +11279,7 @@
    }
   },
   {
-   "id": "station_sign_5",
+   "id": "station_sign_4",
    "type": "sign",
    "layer": "gameplay",
    "rect": [

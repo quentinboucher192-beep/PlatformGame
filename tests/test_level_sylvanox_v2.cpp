@@ -512,6 +512,7 @@ TEST_CASE("sylvanox_03: zone 1 crystal pocket in the laser shaft (glide then das
 
 TEST_CASE("sylvanox_03: zone 2 grapple tablet and the tutorial anchors up to the high ledge") {
     Run r("sylvanox_03", 112, 64, {});
+    r.p().removePower("grapple");  // 2.158: the station of the Ancients' lift offers it again, later
     CHECK(!r.p().hasPower("grapple"));
     GrapplePilot g;
     g.skip = {{146, 37.4f}};

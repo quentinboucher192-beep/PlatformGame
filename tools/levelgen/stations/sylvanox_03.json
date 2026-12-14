@@ -113,26 +113,6 @@
   "stations": [
     {
       "mid": false,
-      "section": "",
-      "sign": [
-        192.0,
-        352.0
-      ],
-      "tablets": [
-        {
-          "center": [
-            248.0,
-            286.0
-          ],
-          "power": "wave"
-        }
-      ],
-      "upcoming": [
-        "wave"
-      ]
-    },
-    {
-      "mid": false,
       "section": "Portes englouties",
       "sign": [
         1168.0,

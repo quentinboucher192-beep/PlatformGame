@@ -140,10 +140,10 @@ START_POWERS = {
     # route asks for them; before every boss a ranged attack is carried or offered (BOSS_RANGED).
     "sylvanox_01": [],
     "sylvanox_02": ["dash", "wave"],
-    "sylvanox_03": ["dash", "grapple"],
+    "sylvanox_03": ["wave", "glide"],  # zone 2 teaches the grapple (its own tablet)
     "sylvanox_04": ["dash", "shield"],
     "glacior_01": ["dash", "ground_pound"],
-    "glacior_02": ["grapple", "dash"],
+    "glacior_02": ["triple_jump", "grapple"],  # the dive and the plasma alcove ask for the triple jump
     "glacior_03": ["triple_jump", "grapple"],
     "glacior_04": ["glide", "dash"],
     "pyralis_01": ["dash", "glide"],
