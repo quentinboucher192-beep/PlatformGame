@@ -3,7 +3,7 @@
 32x32 frames, pivot [16, 32], one clip per row: rows 0-18 = v1 clips,
 rows 19-25 = v2 abilities (glide, ground pound, charged shot, grapple),
 built in player_nova.py, row 26 = crouch (2.17), rows 27-29 = the strikes upwards
-and downwards (2.71)."""
+and downwards (2.71), rows 30-32 = seated on a mount (2.157)."""
 import math
 
 import numpy as np
@@ -475,6 +475,55 @@ def interact():
     return out
 
 
+# ------------------------------------------------------------------ riding (2.157)
+# Seated on a mount's saddle (rows 30-32): the hips where they are standing (row 26, the saddle under them in the game,
+# Player::spriteFeet), the near leg bent forward along its flank, the far one behind it (hidden by the near one), both
+# hands forward on its neck.
+RIDE_LEGS = dict(foot_f=(18.5, 29.5), foot_b=(17.5, 29.0), knee_f=1, knee_b=1, toe_f=0.55, toe_b=0.55)
+
+
+def ride():
+    out = []
+    bob = [0, 0, 1, 1]
+    for i in range(4):
+        b = bob[i]
+        out.append(Pose(hip=(15.5, 26), lean=0.14, bob=b, hand_f=(21.5, 25.5 + b), hand_b=(20.5, 25 + b), elbow_f=1, elbow_b=1,
+                        scarf_ang=3.0, scarf_curl=0.05, scarf_amp=0.28, scarf_phase=TAU * i / 4, **RIDE_LEGS))
+    return frames(out)
+
+
+def ride_cast():
+    """Its attack: she leans in and points it forward (same timings as cast)."""
+    ps = [
+        Pose(hip=(15.5, 26), lean=0.02, hand_f=(17, 22), hand_b=(20, 25), hand_glow=1.4, scarf_ang=2.9, scarf_phase=0,
+             **RIDE_LEGS),
+        Pose(hip=(15.5, 26), lean=0.3, hand_f=(24, 22), hand_b=(20.5, 25.5), scarf_ang=3.1, scarf_curl=0.02,
+             scarf_phase=1.2, scarf_len=7, **RIDE_LEGS),
+        Pose(hip=(15.5, 26), lean=0.26, hand_f=(23.5, 22.5), hand_b=(20.5, 25.5), scarf_ang=3.05, scarf_phase=2.4,
+             **RIDE_LEGS),
+        Pose(hip=(15.5, 26), lean=0.16, hand_f=(21.5, 25), hand_b=(20.5, 25), elbow_f=1, elbow_b=1, scarf_ang=3.0,
+             scarf_phase=3.6, **RIDE_LEGS),
+    ]
+    out = frames(ps)
+    FX.sparkle(out[1], 26, 21, 2, CYAN[3], CYAN[1])
+    return out
+
+
+def ride_hurt():
+    """Hit on it: thrown back in the saddle, then forward again (same timings as hurt)."""
+    ps = [
+        Pose(hip=(15.5, 26), lean=-0.32, head=(-1, 0), tilt=-0.3, hand_f=(20, 20), hand_b=(12, 21), scarf_ang=0.4,
+             scarf_curl=0.1, scarf_amp=0.3, scarf_phase=0, visor=M.RED_GLOW, **RIDE_LEGS),
+        Pose(hip=(15.5, 26), lean=-0.15, tilt=-0.15, hand_f=(21, 23), hand_b=(14, 23), scarf_ang=1.4, scarf_curl=0.15,
+             scarf_amp=0.3, scarf_phase=1.5, **RIDE_LEGS),
+        Pose(hip=(15.5, 26), lean=0.08, hand_f=(21.5, 25), hand_b=(20.5, 25), elbow_f=1, elbow_b=1, scarf_ang=2.6,
+             scarf_curl=0.12, scarf_phase=3.0, **RIDE_LEGS),
+    ]
+    out = frames(ps)
+    out[0] = FX.flash(out[0], amount=0.35)
+    return out
+
+
 def build():
     s = Sheet("sprites/player/nova.png", 32, 32, [16, 32])
     s.add("idle", idle(), fps=7, loop=True)
@@ -504,5 +553,9 @@ def build():
           events=[(2, "hit")])
     s.add("air_attack_up", air_attack_up(), durations=[0.04, 0.06, 0.08, 0.1], loop=False, events=[(1, "hit")])
     s.add("air_attack_down", air_attack_down(), durations=[0.04, 0.06, 0.08, 0.1], loop=False, events=[(2, "hit")])
+    # 2.157: seated on a mount (rows 30-32; Player::chooseAnimation, a sheet without them plays idle / cast / hurt)
+    s.add("ride", ride(), fps=6, loop=True)
+    s.add("ride_cast", ride_cast(), durations=[0.06, 0.06, 0.1, 0.12], loop=False)
+    s.add("ride_hurt", ride_hurt(), durations=[0.08, 0.1, 0.12], loop=False)
     s.save("animations/nova.json")
     return s

@@ -72643,6 +72643,12 @@
    ]
   },
   {
+   "fr": "Nova a ses propres poses en selle (assise, la jambe le long du flanc, les mains sur l'encolure ; une pour ses attaques et une quand elle est touchée), dans toutes ses combinaisons, au lieu de se tenir debout devant sa monture.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Nova de givre",
    "where": [
     "data/powers/frost_nova.json",
@@ -72671,12 +72677,6 @@
    "fr": "Nova rebondit sur sa tête",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
-   ]
-  },
-  {
-   "fr": "Nova s'assoit sur la selle de sa monture au lieu de se tenir devant elle.",
-   "where": [
-    "data/news/changelog.json"
    ]
   },
   {

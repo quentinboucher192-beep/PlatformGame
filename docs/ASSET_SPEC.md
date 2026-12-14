@@ -393,6 +393,9 @@ pixels from the feet, x mirrored with the facing).
   the helmet, a crescent over the head), `air_attack_up` 4 (`hit` f1, legs in the air), `air_attack_down` 4
   (`hit` f2, knees tucked, a crescent under the boots). A suit created online covers rows 0-26 only
   (320 × 864): it plays `attack` / `air_attack` instead.
+* `nova` rows 30-32 (2.157, seated on a mount, the hips at the standing height, the near leg bent along its
+  flank, the hands forward on its neck): `ride` 4 (loop), `ride_cast` 4 (its attack, timings of `cast`),
+  `ride_hurt` 3 (timings of `hurt`). A sheet or suit without them plays `idle` / `cast` / `hurt`.
 * `projectiles` rows 6-18 (16x16, drawn travelling right): `charge_shot`, `fireball`, `magma_glob`,
   `ember`, `ice_shard`, `frost_orb`, `bomb`, `acid_glob`, `web`, `spore_big`, `energy_disc`, `rock`,
   `grapple_hook`.

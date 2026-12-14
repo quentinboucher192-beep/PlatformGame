@@ -394,8 +394,14 @@ void Player::kill(GameWorld& w) {
 void Player::chooseAnimation() {
     if (!forcedAnim_.empty()) return;
     if (mount_ && state_ != PlayerState::Dead && state_ != PlayerState::Hidden && state_ != PlayerState::Victory) {
-        // 2.155: seated on it: her « ride » clip when her sheet has one, else her rest; hurt, or cast for its attacks.
-        const char* clip = state_ == PlayerState::Hurt ? "hurt" : (mount_->attackPose > 0.0f ? "cast" : (anim.has("ride") ? "ride" : "idle"));
+        // Seated on it (2.157: rows 30-32 of her sheet, « ride », its attack, a blow); a sheet or a suit without them
+        // (a suit created online covers 27 rows) plays her rest, cast and hurt. Display only.
+        auto seated = [&](const char* ride, const char* stand) {
+            const AnimationClip* c = anim.set() ? anim.set()->clip(ride) : nullptr;
+            return c && (!skin || (c->row + 1) * anim.set()->frameHeight <= skin->height()) ? ride : stand;
+        };
+        const char* clip = state_ == PlayerState::Hurt ? seated("ride_hurt", "hurt")
+                                                       : (mount_->attackPose > 0.0f ? seated("ride_cast", "cast") : seated("ride", "idle"));
         anim.play(clip);
         anim.speed = 1.0f;
         return;
