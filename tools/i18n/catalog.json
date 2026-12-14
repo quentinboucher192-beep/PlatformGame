@@ -106381,6 +106381,12 @@
    ]
   },
   {
+   "fr": "Touche : en selle",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
    "fr": "Touche : {0}",
    "where": [
     "editors/level_editor/LevelEditorPowerKeys.cpp"

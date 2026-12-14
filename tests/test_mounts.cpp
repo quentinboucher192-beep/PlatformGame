@@ -13,6 +13,7 @@
 
 #include "engine/audio/AudioSystem.h"
 #include "engine/core/Json.h"
+#include "engine/input/InputManager.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/content/ContentDatabase.h"
 #include "game/enemies/Enemy.h"
@@ -20,6 +21,7 @@
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/player/Player.h"
+#include "game/powers/PowerKeys.h"
 #include "tests/TestFramework.h"
 
 using namespace cosmic;
@@ -319,6 +321,36 @@ TEST_CASE("Mounts (2.155): its attacks cost endurance and hit what is in front; 
     r.press(Action::Attack);  // 10 left: not enough for 20
     CHECK(target->hp() == 6.0f);
     CHECK(r.p().mount()->stamina == 10.0f);
+}
+
+TEST_CASE("Mounts (2.157): riding without powers, each attack has a key and a button, free, gone once off it") {
+    Room r;
+    Json three = runner();
+    Json bite = three["attacks"][0];
+    three["attacks"] = Json::array({bite, bite, bite});
+    Enemy* e = r.spawn(creature("t_mount_keys", three), {420, 800});
+    r.wound(e, 2.0f);
+    InputManager in;
+    in.setBindings(InputBindings::defaults());
+    const PowerKeyMap none;
+    applyPowerSlotKeys(in, r.p(), none);
+    CHECK(in.bindings().keys[static_cast<size_t>(Action::PowerSlot1)][0] == SDL_SCANCODE_UNKNOWN);  // no power, not riding
+    r.press(Action::Interact);
+    REQUIRE(r.p().mounted());
+    applyPowerSlotKeys(in, r.p(), none);
+    const SDL_Scancode k1 = in.bindings().keys[static_cast<size_t>(Action::PowerSlot1)][0];
+    const SDL_Scancode k2 = in.bindings().keys[static_cast<size_t>(Action::PowerSlot2)][0];
+    CHECK(k1 != SDL_SCANCODE_UNKNOWN);
+    CHECK(k2 != SDL_SCANCODE_UNKNOWN);
+    CHECK(k1 != k2);
+    CHECK(baseCommandOfKey(in.bindings(), k1).empty());
+    CHECK(baseCommandOfKey(in.bindings(), k2).empty());
+    CHECK(in.bindings().pad[static_cast<size_t>(Action::PowerSlot2)][0].kind != PadBinding::Kind::None);
+    CHECK(in.bindings().keys[static_cast<size_t>(Action::PowerSlot3)][0] == SDL_SCANCODE_UNKNOWN);  // no fourth attack
+    r.p().dismount(*r.w);
+    REQUIRE(!r.p().mounted());
+    applyPowerSlotKeys(in, r.p(), none);
+    CHECK(in.bindings().keys[static_cast<size_t>(Action::PowerSlot2)][0] == SDL_SCANCODE_UNKNOWN);
 }
 
 TEST_CASE("Mounts (2.155): a replay of the rules of 23 never tames; the same run twice gives the same digests") {

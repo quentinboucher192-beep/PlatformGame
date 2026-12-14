@@ -5,6 +5,7 @@
 
 #include "engine/input/InputManager.h"
 #include "game/content/ContentDatabase.h"
+#include "game/enemies/EnemyDefinition.h"
 #include "game/levels/LevelData.h"
 #include "game/player/Player.h"
 #include "game/powers/Power.h"
@@ -370,6 +371,41 @@ std::vector<std::string> applyPowerSlotKeys(InputManager& in, const Player& play
                 }
             }
             slotPad[s] = chosen;
+        }
+    }
+    // 2.157: riding, the slots of its attacks (kMountAttackKeys) without a key power take the first free key and button
+    // (never a command's, another slot's nor one of this level's powers'): else an attack would have no key.
+    if (const Mount* mt = player.mount()) {
+        const size_t n = std::min(mt->def->mount->attacks.size(), EnemyMount::kMaxAttacks);
+        auto keyFree = [&](SDL_Scancode k) {
+            if (!baseCommandOfKey(in.bindings(), k).empty()) return false;
+            for (int o = 0; o < kPowerSlotKeys; ++o)
+                if (slotKey[o] == k) return false;
+            for (const auto& r : keys.powers)
+                if (r.key == k) return false;
+            return true;
+        };
+        auto padFree = [&](const PadBinding& f) {
+            if (!baseCommandOfPad(in.bindings(), f).empty()) return false;
+            for (int o = 0; o < kPowerSlotKeys; ++o)
+                if (slotPad[o] == f) return false;
+            return true;
+        };
+        for (size_t i = 0; i < n; ++i) {
+            const int s = powerSlotOf(kMountAttackKeys[i]);
+            if (s < 0) continue;  // Attack: a command of its own
+            if (slotKey[s] == SDL_SCANCODE_UNKNOWN)
+                for (SDL_Scancode k : kKeyFallback)
+                    if (keyFree(k)) {
+                        slotKey[s] = k;
+                        break;
+                    }
+            if (isNone(slotPad[s]))
+                for (const PadBinding& f : kPadFallback)
+                    if (padFree(f)) {
+                        slotPad[s] = f;
+                        break;
+                    }
         }
     }
     for (int s = 0; s < kPowerSlotKeys; ++s) in.setPowerSlotKey(s, slotKey[s], slotPad[s]);

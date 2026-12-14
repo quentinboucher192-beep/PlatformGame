@@ -11,6 +11,7 @@
 
 #include "game/GameServices.h"
 #include "game/enemies/EnemyDefinition.h"
+#include "engine/input/InputManager.h"
 #include "game/player/Player.h"
 #include "ui/screens/MenuBackground.h"
 #include "ui/screens/Navigation.h"
@@ -196,7 +197,7 @@ private:
         const int cols = n == 1 ? 1 : 2, rows = static_cast<int>((n + 1) / 2);
         const float gap = ui.s(16);
         const float cw = (r.w - gap * static_cast<float>(cols - 1)) / static_cast<float>(cols);
-        const float ch = (r.h - gap * static_cast<float>(rows - 1)) / static_cast<float>(rows);
+        const float ch = std::min(ui.s(240), (r.h - gap * static_cast<float>(rows - 1)) / static_cast<float>(rows));  // no empty half-card
         for (size_t i = 0; i < n; ++i) {
             const Rect c{r.x + static_cast<float>(i % 2) * (cw + gap), r.y + static_cast<float>(i / 2) * (ch + gap), cw, ch};
             drawAttack(ui, m.attacks[i], kMountAttackKeys[i], c);
@@ -210,8 +211,20 @@ private:
         const float ic = ui.s(56);
         ui.icon(kIcons, attackIcon(a.kind), 32, {x, y, ic, ic});
         // Its key at the top right, its name and kind between.
-        const float keyH = ui.s(36), kw = Glyphs::measureAction(ui, key, keyH);
-        Glyphs::drawAction(ui, key, {c.right() - pad - kw, y + keyH * 0.5f}, keyH);
+        // A slot key no power of hers gives: a free key, given when she rides (applyPowerSlotKeys).
+        const InputBindings& b = g_.app.input().bindings();
+        const size_t ki = static_cast<size_t>(key);
+        const bool bound = b.keys[ki][0] != SDL_SCANCODE_UNKNOWN || b.pad[ki][0].kind != PadBinding::Kind::None;
+        const float keyH = ui.s(36);
+        float kw = 0.0f;
+        if (bound) {
+            kw = Glyphs::measureAction(ui, key, keyH);
+            Glyphs::drawAction(ui, key, {c.right() - pad - kw, y + keyH * 0.5f}, keyH);
+        } else {
+            const std::string t = "Touche : en selle";
+            const float f = ui.fitFont(t, FontFace::Body, 16, w * 0.4f, 0.7f);
+            kw = ui.label(t, {c.right() - pad, y + keyH * 0.5f}, f, ui.theme().textDim, Align::Right, FontFace::Body, VAlign::Middle).x;
+        }
         const float tx = x + ic + ui.s(14), room = c.right() - pad - kw - ui.s(12) - tx;
         if (room > ui.s(40)) {
             const float f = ui.fitFont(a.name, FontFace::Bold, 24, room, 0.6f);
