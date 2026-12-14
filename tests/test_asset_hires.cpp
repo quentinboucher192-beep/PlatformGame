@@ -166,12 +166,14 @@ TEST_CASE("high-res textures: ×1, ×2 and ×4 accepted, the same on both axes, 
     CHECK(hires::scaleOf(32, 24, 16, 8) == 0);  // not the same on both axes
     CHECK(hires::scaleOf(33, 16, 16, 8) == 0);
     CHECK(hires::scaleOf(128, 64, 16, 8) == 0);  // ×8
-    // The graphics cards' limits: both sides at most 8192, at most 16 777 216 pixels (64 Mo in RGBA).
-    CHECK(hires::allowed(2048, 2048, 2));
-    CHECK(!hires::allowed(2048, 2048, 4));       // 8192 × 8192: 64 M pixels
-    CHECK(hires::allowed(1024, 4096, 2));        // 2048 × 8192: exactly 16 M
-    CHECK(!hires::allowed(320, 4100, 2));        // a side of 8200
-    CHECK(!hires::allowed(3840, 2560, 2));       // a giant boss's sheet: ×1 only
+    // 2.154: both sides at most 16384, at most 67 108 864 pixels (256 Mo in RGBA); 8192 and 16 777 216 before.
+    CHECK(hires::allowed(2048, 2048, 4));        // 8192 × 8192: exactly 64 M pixels
+    CHECK(!hires::allowed(2049, 2048, 4));
+    CHECK(hires::allowed(5664, 248, 2));         // the hour hand of the clockmaker's film: 11328 wide
+    CHECK(!hires::allowed(5664, 248, 4));        // 22656 wide
+    CHECK(!hires::allowed(320, 4100, 4));        // a side of 16400
+    CHECK(hires::allowed(3840, 2560, 2));        // a giant boss's sheet: ×2 (7680 × 5120)…
+    CHECK(!hires::allowed(3840, 2560, 4));       // …not ×4
     CHECK(hires::allowed(320, 960, 4));          // Nova: 1280 × 3840
     CHECK(hires::allowed(8000, 8000, 1));        // ×1 is never limited here
 
@@ -186,7 +188,7 @@ TEST_CASE("high-res textures: ×1, ×2 and ×4 accepted, the same on both axes, 
     };
     const Json data{{"generation", 9},
                      {"overrides", Json::array({item("sprites/a.png", 32, 16, Json()), item("sprites/b.png", 64, 32, 2), item("sprites/c.png", 128, 64, 4),
-                                                item("sprites/d.png", 48, 24, 3), item("sprites/e.png", 66, 32, 4), item("sprites/f.png", 8192, 8192, 4),
+                                                item("sprites/d.png", 48, 24, 3), item("sprites/e.png", 66, 32, 4), item("sprites/f.png", 16384, 16384, 4),
                                                 item("sprites/g.png", 64, 32, "2")})}};
     const assetovr::ServerList list = assetovr::readServerList(data);
     CHECK(list.ok);
@@ -468,6 +470,9 @@ TEST_CASE("high-res textures: « Textures haute résolution » — Auto, Activé
     TexturePtr held = res.texture(rel);
     auto picture = [&] { return shot(r, 320, 64, [&] { r.drawTexture(*held, nullptr, {0, 0, 320, 64}); }); };
     const auto original = picture();
+    // At ×2 the texture is filtered (linear): compared at its own size (160 × 32), where it is drawn texel for texel.
+    auto half = [&] { return shot(r, 160, 32, [&] { r.drawTexture(*held, nullptr, {0, 0, 160, 32}); }); };
+    const auto originalHalf = half();
     res.setDisplayOverrides({{rel, hires::DisplayFile(x4, 4)}});
     CHECK(drain(res));
 
@@ -504,6 +509,24 @@ TEST_CASE("high-res textures: « Textures haute résolution » — Auto, Activé
     CHECK(drain(res));
     picture();
     CHECK(held->scale() == 4);
+    // 2.154: a card that holds less than the file's side gets the largest scale it holds (×2 here), ×1 below that.
+    const int side = res.maxTextureSide();
+    CHECK(side >= hires::kCommonSide);
+    res.setMaxTextureSide(160);
+    res.setHiresMode(hires::Mode::Off);
+    res.setHiresMode(hires::Mode::On);
+    CHECK(drain(res));
+    CHECK(worst(half(), originalHalf) <= 2);
+    CHECK(held->scale() == 2);
+    CHECK(held->pixelWidth() == 160);
+    CHECK(held->width() == 80);
+    res.setMaxTextureSide(100);
+    res.setHiresMode(hires::Mode::Off);
+    res.setHiresMode(hires::Mode::Auto);
+    CHECK(drain(res));
+    picture();
+    CHECK(held->scale() == 1);
+    res.setMaxTextureSide(side);
     res.setDisplayOverrides({});
     held.reset();
     res.clearCaches();

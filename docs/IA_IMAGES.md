@@ -209,8 +209,8 @@ y gagne en finesse ; de gros pixels carrés n'y apportent rien. Les règles tech
 * **×4** pour ce qui se voit de près : Nova, les ennemis, les boss, les objets, les icônes. À 1920 × 1080, un
   pixel du jeu fait 4 × 4 pixels à l'écran, donc un ×4 est affiché pixel pour pixel.
 * **×2** pour les grandes images : fonds, illustrations des histoires, grandes planches. C'est deux fois moins
-  lourd que ×4 dans chaque sens ; le serveur refuse une image de plus de 8192 pixels de côté ou de plus de
-  16 777 216 pixels au total.
+  lourd que ×4 dans chaque sens ; le serveur refuse une image de plus de 16 384 pixels de côté ou de plus de
+  67 108 864 pixels au total (les planches géantes des gigaboss : ×2).
 * Téléchargez la fiche à la bonne échelle : sur le site, ou avec `cosmic-assets template <fichier> --scale 4`.
   Son `gabarit.png` a alors la taille exacte attendue, avec une case par image de l'animation.
 * **Toute une famille à la même échelle** (tous les ennemis d'une planète, toute l'interface) : un ennemi

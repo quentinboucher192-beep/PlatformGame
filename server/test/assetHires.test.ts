@@ -26,17 +26,17 @@ const DIMENSIONS_BAD2 = "Dimensions {0} × {1} : tailles acceptées pour ce fich
 const DIMENSIONS_BAD4 = "Dimensions {0} × {1} : tailles acceptées pour ce fichier : {2} × {3} (×1), {4} × {5} (×2) ou {6} × {7} (×4), la même grille à l'échelle.";
 const SCALE_TOO_BIG = "Résolution ×{0} refusée : {1} × {2} pixels dépasse les limites du jeu ({3} pixels de côté, {4} pixels en tout) ; ce fichier accepte ×{5} au plus.";
 
-/** 4096 × 16: ×2 is 8192 wide (the limit), ×4 would be 16 384. */
+/** 8192 × 16: ×2 is 16 384 wide (the limit), ×4 would be 32 768. */
 const WIDE = "sprites/backgrounds/wide.png";
-/** 2900 × 2900: ×2 would be 33,6 megapixels. */
+/** 4100 × 4100: ×2 would be 67,24 megapixels. */
 const HUGE = "sprites/backgrounds/huge.png";
 
 /** Two large originals (grey, 1 bit, all black: small to store) beside the fixture pack. */
 async function largeOriginals(): Promise<FixtureFile[]> {
     const grey = async (w: number, h: number) => makePng({ width: w, height: h, color: 0, depth: 1, raw: new Uint8Array(h * (1 + Math.ceil(w / 8))) });
     return [
-        { path: WIDE, folder: "ui", type: "image", data: await grey(4096, 16), extra: { width: 4096, height: 16 } },
-        { path: HUGE, folder: "ui", type: "image", data: await grey(2900, 2900), extra: { width: 2900, height: 2900 } },
+        { path: WIDE, folder: "ui", type: "image", data: await grey(8192, 16), extra: { width: 8192, height: 16 } },
+        { path: HUGE, folder: "ui", type: "image", data: await grey(4100, 4100), extra: { width: 4100, height: 4100 } },
     ];
 }
 
@@ -120,12 +120,12 @@ describe("Haute résolution › import", () => {
             ["×8", NOVA, await headerOnly(512, 384), DIMENSIONS_BAD4, [512, 384, 64, 48, 128, 96, 256, 192]],
             ["×2 wide, ×1 high", NOVA, await makePng({ width: 128, height: 48, seed: 5 }), DIMENSIONS_BAD4, [128, 48, 64, 48, 128, 96, 256, 192]],
             ["smaller", NOVA, await makePng({ width: 32, height: 24, seed: 6 }), DIMENSIONS_BAD4, [32, 24, 64, 48, 128, 96, 256, 192]],
-            // 4096 × 16: ×4 would be 16 384 pixels wide.
-            ["×4 too wide", WIDE, await headerOnly(16384, 64), SCALE_TOO_BIG, [4, 16384, 64, 8192, 16777216, 2]],
-            ["×3 of a ×2-at-most", WIDE, await headerOnly(12288, 48), DIMENSIONS_BAD2, [12288, 48, 4096, 16, 8192, 32]],
-            // 2900 × 2900: ×2 would be 33 640 000 pixels.
-            ["×2 too many pixels", HUGE, await headerOnly(5800, 5800), SCALE_TOO_BIG, [2, 5800, 5800, 8192, 16777216, 1]],
-            ["×3 of a ×1-only", HUGE, await headerOnly(8700, 8700), DIMENSIONS_BAD, [8700, 8700, 2900, 2900, 8192, 16777216]],
+            // 8192 × 16: ×4 would be 32 768 pixels wide.
+            ["×4 too wide", WIDE, await headerOnly(32768, 64), SCALE_TOO_BIG, [4, 32768, 64, 16384, 67108864, 2]],
+            ["×3 of a ×2-at-most", WIDE, await headerOnly(24576, 48), DIMENSIONS_BAD2, [24576, 48, 8192, 16, 16384, 32]],
+            // 4100 × 4100: ×2 would be 67 240 000 pixels.
+            ["×2 too many pixels", HUGE, await headerOnly(8200, 8200), SCALE_TOO_BIG, [2, 8200, 8200, 16384, 67108864, 1]],
+            ["×3 of a ×1-only", HUGE, await headerOnly(12300, 12300), DIMENSIONS_BAD, [12300, 12300, 4100, 4100, 16384, 67108864]],
         ];
         for (const [what, path, png, template, args] of cases) {
             const res = await upload(cookie, path, png);
@@ -136,10 +136,10 @@ describe("Haute résolution › import", () => {
             expect(res.body.error.details.checks.find((c: any) => c.id === "pixels"), what).toBeUndefined();
         }
         // The French text names the limits the French way.
-        const tooBig = failedCheck(await upload(cookie, WIDE, await headerOnly(16384, 64)), "dimensions");
-        expect(tooBig.text).toBe("Résolution ×4 refusée : 16 384 × 64 pixels dépasse les limites du jeu (8 192 pixels de côté, 16 777 216 pixels en tout) ; ce fichier accepte ×2 au plus.");
-        // ×2 at the very limit is accepted (8192 pixels wide).
-        const edge = await upload(cookie, WIDE, await makePng({ width: 8192, height: 32, color: 0, depth: 1, raw: new Uint8Array(32 * (1 + 1024)) }));
+        const tooBig = failedCheck(await upload(cookie, WIDE, await headerOnly(32768, 64)), "dimensions");
+        expect(tooBig.text).toBe("Résolution ×4 refusée : 32 768 × 64 pixels dépasse les limites du jeu (16 384 pixels de côté, 67 108 864 pixels en tout) ; ce fichier accepte ×2 au plus.");
+        // ×2 at the very limit is accepted (16 384 pixels wide).
+        const edge = await upload(cookie, WIDE, await makePng({ width: 16384, height: 32, color: 0, depth: 1, raw: new Uint8Array(32 * (1 + 2048)) }));
         expect(edge.status, JSON.stringify(edge.body)).toBe(201);
         expect(edge.body.data.revision.scale).toBe(2);
         // A locked file stays refused at every scale.
@@ -149,7 +149,7 @@ describe("Haute résolution › import", () => {
             expect(failedCheck(res, "unlocked")).toBeTruthy();
         }
         expect(await env.DB.prepare("SELECT COUNT(*) AS n FROM asset_overrides").first("n")).toBe(1);
-    });
+    }, 30_000); // 2.154: the large originals (16 384 wide, 16,8 megapixels) take a few seconds to pack
 });
 
 // ------------------------------------------------------------------ the game
@@ -386,11 +386,12 @@ describe("Haute résolution › fiche pour une IA d'images", () => {
         const wide = await template(cookie, WIDE, 4);
         expect(wide.status).toBe(409);
         expect(wide.body.error).toMatchObject({ code: "SCALE_NOT_ALLOWED", details: { scales: [1, 2] } });
-        expect(wide.body.error.message).toContain("4096 × 16 (×1), 8192 × 32 (×2)");
+        expect(wide.body.error.message).toContain("8192 × 16 (×1), 16384 × 32 (×2)");
         const ok = await template(cookie, WIDE, 2);
         expect(ok.status).toBe(200);
-        expect((await rgba((await unzip(ok.body))["gabarit.png"]!)).width).toBe(8192);
-        expect((await template(cookie, HUGE, 2)).body.error.code).toBe("SCALE_NOT_ALLOWED");
+        expect((await rgba((await unzip(ok.body))["gabarit.png"]!)).width).toBe(16384);
+        // An original beyond what a sheet reads (16 megapixels): none at any scale.
+        expect((await template(cookie, HUGE, 2)).body.error.code).toBe("ASSET_TOO_LARGE");
     });
 });
 

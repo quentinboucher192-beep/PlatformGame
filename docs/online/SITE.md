@@ -319,15 +319,17 @@ l'échelle : le jeu la dessine à la taille de l'original, plus détaillée (voi
 remplacée : ni la simulation, ni les replays, ni les records ne changent.
 
 **Échelles acceptées** (`pngCheck.ts` `allowedScales`) : ×1 toujours (la taille du jeu livré) ; ×2 et
-×4 seulement si les deux côtés restent à **8192 pixels** au plus et la surface à **16 777 216
-pixels** au plus (la limite de texture du jeu). Exemple : un original de 320 × 960 accepte 320 × 960
-(×1), 640 × 1920 (×2) et 1280 × 3840 (×4) ; un fond de 4096 × 16 n'accepte que ×1 et ×2. Le poids
+×4 seulement si les deux côtés restent à **16 384 pixels** au plus et la surface à **67 108 864
+pixels** au plus (la limite de texture du jeu ; 2.154, 8192 et 16 777 216 avant). Exemple : un original
+de 320 × 960 accepte 320 × 960 (×1), 640 × 1920 (×2) et 1280 × 3840 (×4) ; un fond de 8192 × 16 n'accepte
+que ×1 et ×2. La fiche pour une IA lit 16 mégapixels au plus : une révision en ligne plus grande (une
+planche de gigaboss en ×2) y est remplacée par l'original. Le poids
 reste de 16 Mo au plus, à toutes les échelles. Un fichier verrouillé est refusé à toutes.
 
 **L'import** (`POST /site/assets/upload`, vérification « dimensions ») : ×1 → « Mêmes dimensions que
 l'original : L × H pixels » ; ×2 ou ×4 permis → « Résolution ×2 de l'original (acceptées : ×1, ×2 ou
-×4) » ; ×2 ou ×4 hors limites → « Résolution ×4 refusée : … dépasse les limites du jeu (8 192 pixels
-de côté, 16 777 216 pixels en tout) ; ce fichier accepte ×2 au plus » ; toute autre taille (×3, ×8,
+×4) » ; ×2 ou ×4 hors limites → « Résolution ×4 refusée : … dépasse les limites du jeu (16 384 pixels
+de côté, 67 108 864 pixels en tout) ; ce fichier accepte ×2 au plus » ; toute autre taille (×3, ×8,
 une autre forme, plus petite) → la liste des tailles que ce fichier accepte. La ligne de
 `asset_overrides` garde `scale` (migration `0327_asset_hires.sql`, 1 par défaut) ; `width` et
 `height` restent la taille réelle du PNG.
@@ -367,7 +369,7 @@ octet pour octet comme avant (même ETag : pas de nouveau téléchargement aprè
 toute taille et affiche les vérifications du serveur, qui décide ; `list` dit « révision 3 en ligne
 (×2) ».
 
-Tests : `server/test/assetHires.test.ts` (import ×1 / ×2 / ×4 et refus, limites 8192 et 16 777 216,
+Tests : `server/test/assetHires.test.ts` (import ×1 / ×2 / ×4 et refus, limites 16 384 et 67 108 864,
 fichier verrouillé, liste du jeu avec et sans `scales`, ETag, essai ×4 d'un admin sur un ×1 publié,
 « Modifiés et propositions », Journal, fiche à ×2 / ×4, réduction et agrandissement, codec PNG) ;
 `assetOverrides.test.ts` (×3 et autre forme refusés) ; `tests/test_cosmic_assets.cpp` (`--scale`).

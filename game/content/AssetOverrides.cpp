@@ -332,7 +332,7 @@ std::string check(const Entry& e, const FileFacts* file, const FileFacts* origin
     if (s == 0) {
         for (int k : hires::kScales)
             if (static_cast<int64_t>(original->width) * k == file->width && static_cast<int64_t>(original->height) * k == file->height)
-                return std::format("Image de {} × {} : trop grande pour une texture ×{} (8192 pixels de côté et 16 777 216 pixels au plus).",
+                return std::format("Image de {} × {} : trop grande pour une texture ×{} (16 384 pixels de côté et 67 108 864 pixels au plus).",
                                    file->width, file->height, k);
         return std::format("Image de {} × {} : une texture de remplacement mesure ×1, ×2 ou ×4 de l'original ({} × {}).", file->width,
                            file->height, original->width, original->height);

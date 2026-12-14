@@ -13,10 +13,13 @@ namespace cosmic::hires {
 
 /// The scales a replacement may have: ×1, ×2, ×4 (the same on both axes).
 constexpr int kScales[] = {1, 2, 4};
-/// A scale above 1 only while both sides stay at most this (the graphics cards' smallest common limit)…
-constexpr int kMaxSide = 8192;
-/// …and its pixels at most this many (64 Mo once decoded in RGBA).
-constexpr int64_t kMaxPixels = 16'777'216;
+/// A scale above 1 only while both sides stay at most this (2.154: what the cards of DirectX 11 hold; 8192 before)…
+constexpr int kMaxSide = 16384;
+/// …and its pixels at most this many (2.154: 256 Mo once decoded in RGBA, a giant boss's sheet at ×2; 64 Mo before).
+constexpr int64_t kMaxPixels = 67'108'864;
+/// The largest side every card takes (an older one: no more). A card that says it holds less than a file's side reads
+/// that file at the largest scale it holds (ResourceManager::decideScale; ×1 always fits: the original's size).
+constexpr int kCommonSide = 8192;
 
 constexpr bool known(int s) { return s == 1 || s == 2 || s == 4; }
 

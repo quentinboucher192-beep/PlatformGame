@@ -67,6 +67,8 @@ void ResourceManager::init(Renderer* renderer, AudioSystem* audio) {
             }
             if (!rgba && argb) uploadFormat_ = SDL_PIXELFORMAT_ARGB32;
         }
+        // 2.154: what the card holds, for the ×2 / ×4 files larger than every card takes (decideScale).
+        setMaxTextureSide(static_cast<int>(SDL_GetNumberProperty(props, SDL_PROP_RENDERER_MAX_TEXTURE_SIZE_NUMBER, 0)));
     }
     // Installed (native) assets always win; the user folder and packages only add new files. The animations and
     // sheets of the entities made online (docs/ENEMY_FORMAT.md) are always there too: every file is named after
@@ -285,23 +287,32 @@ SDL_Surface* ResourceManager::decodeAt(const std::string& path, int fileScale, i
     return reduced;
 }
 
-uint64_t ResourceManager::fileBytes(const std::string& key, const std::string& path, int fileScale) const {
+std::pair<int, int> ResourceManager::fileSize(const std::string& key, const std::string& path, int fileScale) const {
     if (auto it = textures_.find(key); it != textures_.end() && it->second)
-        return static_cast<uint64_t>(it->second->width()) * static_cast<uint64_t>(it->second->height()) * static_cast<uint64_t>(fileScale * fileScale) * 4u;
+        return {static_cast<int>(it->second->width()) * fileScale, static_cast<int>(it->second->height()) * fileScale};
     int w = 0, h = 0;
-    if (pngSize(Paths::fromUtf8(path), w, h)) return static_cast<uint64_t>(w) * static_cast<uint64_t>(h) * 4u;
-    return 0;
+    if (pngSize(Paths::fromUtf8(path), w, h)) return {w, h};
+    return {0, 0};
 }
 
-int ResourceManager::decideScale(const std::string& key, int fileScale, uint64_t bytes) {
+void ResourceManager::setMaxTextureSide(int side) {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    maxTextureSide_ = side > 0 ? side : hires::kCommonSide;
+}
+
+int ResourceManager::decideScale(const std::string& key, int fileScale, int w, int h) {
     if (fileScale <= 1 || hiresMode_ == hires::Mode::Off) return 1;
-    if (hiresMode_ == hires::Mode::On) return fileScale;
-    if (hiresReserved_.count(key)) return fileScale;  // decided already for a job of the same file
+    // 2.154: a card that holds less than this file's side (an older one: 8192) takes it at the largest scale it holds.
+    int fit = fileScale;
+    while (fit > 1 && std::max(w, h) / (fileScale / fit) > maxTextureSide_) fit /= 2;
+    if (hiresMode_ == hires::Mode::On || fit == 1) return fit;
+    if (hiresReserved_.count(key)) return fit;  // decided already for a job of the same file
     // Auto: the high-resolution images holding pixels, those being read, and this one, within the budget.
+    const uint64_t bytes = static_cast<uint64_t>(w / (fileScale / fit)) * static_cast<uint64_t>(h / (fileScale / fit)) * 4u;
     if (Texture::hiresBytes() + hiresReservedBytes_ + bytes > hiresBudget_) return 1;
     hiresReserved_[key] = bytes;
     hiresReservedBytes_ += bytes;
-    return fileScale;
+    return fit;
 }
 
 void ResourceManager::releaseReserve(const std::string& key) {
@@ -319,7 +330,8 @@ ResourceManager::Decoded ResourceManager::makeJob(const std::string& key, const 
     job.rel = rel;
     job.pixelArt = pixelArt;
     job.scale = std::max(1, fileScale);
-    job.keep = job.scale > 1 ? decideScale(key, job.scale, fileBytes(key, path, job.scale)) : 1;
+    const auto [w, h] = fileSize(key, path, job.scale);
+    job.keep = job.scale > 1 ? decideScale(key, job.scale, w, h) : 1;
     job.epoch = hiresEpoch_;
     return job;
 }
@@ -598,7 +610,7 @@ TexturePtr ResourceManager::textureOffThread(const std::string& rel, bool pixelA
         // Read now (not lazily): its scale decided now, nothing reserved (the tests that read every image at once).
         keep = fileScale;
         if (fileScale > 1 && sized) {
-            keep = decideScale(key, fileScale, static_cast<uint64_t>(w) * static_cast<uint64_t>(h) * 4u);
+            keep = decideScale(key, fileScale, w, h);
             releaseReserve(key);
         }
     }
@@ -687,7 +699,7 @@ TexturePtr ResourceManager::texture(const std::string& rel, bool pixelArt) {
         return t;
     }
     PERF_SCOPE("Chargement d'une texture");
-    const int keep = fileScale > 1 && sized ? decideScale(key, fileScale, static_cast<uint64_t>(w) * static_cast<uint64_t>(h) * 4u) : 1;
+    const int keep = fileScale > 1 && sized ? decideScale(key, fileScale, w, h) : 1;
     SDL_Surface* s = decodeAt(Paths::toUtf8(*path), fileScale, keep);
     releaseReserve(key);
     if (!s) {
@@ -1053,7 +1065,8 @@ void ResourceManager::givePixels(const Texture& t) {
     std::optional<perf::Scope> scope;
     scope.emplace(prefetched ? "Envoi d'une texture préchargée" : "Chargement d'une texture");
     // 2.151: a ×2 / ×4 file read at the scale decided (its own, or reduced to ×1).
-    const int keep = prefetched ? d.keep : decideScale(l.key, l.scale, fileBytes(l.key, l.path, l.scale));
+    const auto [fw, fh] = prefetched ? std::pair<int, int>{} : fileSize(l.key, l.path, l.scale);
+    const int keep = prefetched ? d.keep : decideScale(l.key, l.scale, fw, fh);
     SDL_Surface* s = prefetched ? d.surface : decodeAt(l.path, l.scale, keep);
     if (prefetched && d.frameW > 0 && !visibleCells_.count(d.path)) visibleCells_.emplace(d.path, std::move(d.cells));
     TexturePtr made = s ? renderer_->textureFromSurface(s, l.rel, l.pixelArt, keep) : nullptr;

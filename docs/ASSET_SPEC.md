@@ -672,8 +672,8 @@ larger** than the file described here, the same factor on both axes: smooth art 
   counted in the original's pixels (a ×4 sheet of Nova is 1280 × 3840 with 128 × 128 texel frames, still 32 × 32
   frames for the JSON). Draw the ×k image as the original enlarged k times, each frame in its own k × k cell, nothing
   outside it (the neighbouring frame shows at the edges when the image is enlarged on screen).
-* **Accepted**: ×1, ×2, ×4 only; above ×1, both sides at most 8192 and at most 16,777,216 pixels (the giant gigaboss
-  sheets stay ×1). A ×3 or a size that is not an exact multiple is refused by the site and by the game.
+* **Accepted**: ×1, ×2, ×4 only; above ×1, both sides at most 16,384 and at most 67,108,864 pixels (2.154; 8192 and
+  16,777,216 before): the giant gigaboss sheets take ×2. A graphics card holding less reads the file at a smaller scale. A ×3 or a size that is not an exact multiple is refused by the site and by the game.
 * **Drawn** with the `LINEAR` scale mode (×1 keeps `PIXELART`): measured best for smooth art at 720p to 1440p.
 * **Memory**: a ×4 image weighs 16 times the original. « Paramètres › Graphismes › Textures haute résolution »
   (Auto, the default, within a budget; Activées; Désactivées) may reduce it to ×1 when it is read.
