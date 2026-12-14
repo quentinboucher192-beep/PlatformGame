@@ -2,7 +2,7 @@
   "format": "cosmic.enemy",
   "id": "dragon_abysse",
   "name": "Abyssale",
-  "description": "Un dragon-anguille des grands fonds qui nage dans l'air. Son leurre brille dans le noir, et les eaux sombres montent à son appel.",
+  "description": "Un dragon des mers au long corps de serpent, frangé de nageoires, qui nage dans l'air. Ses taches luisent dans le noir, et les eaux sombres montent à son appel.",
   "family": "miniboss",
   "animation": "animations/dragon_abysse.json",
   "size": [
@@ -44,8 +44,8 @@
       "spread": 14,
       "wave": 8,
       "origin": [
-        57,
-        -49
+        61,
+        -52
       ],
       "slow": 0.6,
       "slowDuration": 1.0,
@@ -70,8 +70,8 @@
       "homing": 1.8,
       "homingTime": 1.6,
       "origin": [
-        57,
-        -49
+        61,
+        -52
       ],
       "hitEffect": "splash_water"
     },
@@ -109,8 +109,8 @@
       "laserLength": 420,
       "sweepDegrees": 90,
       "origin": [
-        53,
-        -50
+        56,
+        -54
       ],
       "color": "#5ab4ff",
       "beamTexture": "plasma",

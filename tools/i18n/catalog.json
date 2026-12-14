@@ -108714,15 +108714,15 @@
    ]
   },
   {
-   "fr": "Un dragon jaune rayé de nuit qui vit dans les nuages d'orage. Ses ailes crépitent et il fond sur sa proie comme la foudre.",
+   "fr": "Un dragon des mers au long corps de serpent, frangé de nageoires, qui nage dans l'air. Ses taches luisent dans le noir, et les eaux sombres montent à son appel.",
    "where": [
-    "data/enemies/dragon_orage.json"
+    "data/enemies/dragon_abysse.json"
    ]
   },
   {
-   "fr": "Un dragon-anguille des grands fonds qui nage dans l'air. Son leurre brille dans le noir, et les eaux sombres montent à son appel.",
+   "fr": "Un dragon jaune rayé de nuit qui vit dans les nuages d'orage. Ses ailes crépitent et il fond sur sa proie comme la foudre.",
    "where": [
-    "data/enemies/dragon_abysse.json"
+    "data/enemies/dragon_orage.json"
    ]
   },
   {

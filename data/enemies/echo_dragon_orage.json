@@ -42,8 +42,8 @@
       "count": 4,
       "spread": 16,
       "origin": [
-        61,
-        -36
+        65,
+        -35
       ],
       "sound": "sounds/enemy_shoot.wav",
       "projectile": "solar_bolt",
@@ -83,8 +83,8 @@
       "laserLength": 420,
       "sweepDegrees": 100,
       "origin": [
-        57,
-        -37
+        61,
+        -36
       ],
       "color": "#fff27a",
       "beamTexture": "plasma",
@@ -148,8 +148,8 @@
       "homing": 2.0,
       "homingTime": 1.6,
       "origin": [
-        61,
-        -36
+        65,
+        -35
       ],
       "hitEffect": "charge_spark"
     },

@@ -44,8 +44,8 @@
       "spread": 14,
       "wave": 8,
       "origin": [
-        57,
-        -49
+        61,
+        -52
       ],
       "slow": 0.6,
       "slowDuration": 1.0,
@@ -70,8 +70,8 @@
       "homing": 1.8,
       "homingTime": 1.6,
       "origin": [
-        57,
-        -49
+        61,
+        -52
       ],
       "hitEffect": "splash_water"
     },
@@ -109,8 +109,8 @@
       "laserLength": 420,
       "sweepDegrees": 90,
       "origin": [
-        53,
-        -50
+        56,
+        -54
       ],
       "color": "#5ab4ff",
       "beamTexture": "plasma",

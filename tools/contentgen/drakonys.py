@@ -187,10 +187,10 @@ def mounts():
 # Les gueules (sprite, depuis les pieds) : à l'image du tir (attack), du souffle (special), du rugissement.
 MOUTHS = {
     "dragon_braise": ([63, -68], [59, -69], [54, -87]),
-    "dragon_givre": ([44, -66], [40, -67], [35, -82]),
-    "dragon_orage": ([61, -36], [57, -37], [56, -53]),
-    "dragon_ronce": ([60, -59], [56, -60], [52, -76]),
-    "dragon_abysse": ([57, -49], [53, -50], [51, -65]),
+    "dragon_givre": ([46, -65], [41, -66], [37, -82]),
+    "dragon_orage": ([65, -35], [61, -36], [60, -54]),
+    "dragon_ronce": ([63, -59], [58, -60], [55, -76]),
+    "dragon_abysse": ([61, -52], [56, -54], [54, -71]),
 }
 BOX = {"dragon_braise": (60, 60), "dragon_givre": (48, 64), "dragon_orage": (48, 42), "dragon_ronce": (56, 48),
        "dragon_abysse": (48, 46)}  # la boîte des planches (pixels du dessin), × l'échelle 1.25 en jeu
@@ -392,8 +392,8 @@ def dragon_abysse():
              "corps": {"role": "normal", "damage": 1, "hurtDuring": ["plongee"]},
              "nageoires": {"role": "normal", "damage": 1}}
     return miniboss("dragon_abysse", "Abyssale", "ABYSSALE, LE DRAGON DES PROFONDEURS",
-                    "Un dragon-anguille des grands fonds qui nage dans l'air. Son leurre brille dans le noir, et les "
-                    "eaux sombres montent à son appel.", 145, attacks, phases, parts, flying=True, movement="fly",
+                    "Un dragon des mers au long corps de serpent, frangé de nageoires, qui nage dans l'air. Ses "
+                    "taches luisent dans le noir, et les eaux sombres montent à son appel.", 145, attacks, phases, parts, flying=True, movement="fly",
                     reaction="keepDistance", speed=56, preferred=160, light="#5ab4ff", roar="sounds/wyrm_roar.wav",
                     mult={"charge_shot": 1.25})
 

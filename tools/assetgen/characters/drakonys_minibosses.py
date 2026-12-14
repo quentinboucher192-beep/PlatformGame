@@ -10,8 +10,15 @@
                     des cornes en éclair, la queue en lame d'éclair.
 * Ronce (plante)  : un dragon au long cou dressé, le dos un buisson fleuri, des bois de bois vivant,
                     des feuilles en guise d'ailes, la queue une liane épineuse terminée d'un bourgeon.
-* Abysse (eau)    : un dragon-anguille des grands fonds qui « nage » dans l'air, en S, de larges
-                    nageoires, une voile dorsale, un leurre lumineux au bout d'une antenne.
+* Abysse (eau)    : un dragon des mers au long corps de serpent qui nage dans l'air, en S, des
+                    crêtes-nageoires sur la tête et l'échine, deux ailes-nageoires palmées, deux pattes
+                    avant aux griffes palmées, des taches bioluminescentes, une large nageoire caudale.
+
+Les cinq partagent une tête de dragon (`dragon_head`) : un crâne en coin effilé vers le museau, une arcade
+lourde sur une orbite creuse et un œil en amande lumineux, une narine près du bout, une collerette de joue,
+des cornes qui partent de l'arrière du crâne, la mâchoire entrouverte et ses crocs ; le cou entre dans la
+joue. Chaque type y pose sa crête : cornes de bronze et crinière de flammes (Braise), couronne de cristaux
+(Givre), cornes en éclair fourchu (Orage), couronne de branches épineuses (Ronce), crêtes-nageoires (Abysse).
 
 Cadres 160x112 (128x112 comme frost_hydra, et la place de ses coups devant lui), pivot = le
 bas-centre de la boîte de collision (BOX), la dernière rangée de pixels est le sol (les volants planent
@@ -23,8 +30,8 @@ ailes, pattes, queue, et la partie propre au type. Déterministe."""
 import math
 
 from boss_c_common import Pose
-from drakonys_common import (MAW, PAL, PI, SOCKET, TAU, TYPES, Head, bezier, blob, bolt, belly_patch, crystal, eye,
-                             fin, finish, flame, flap, foot, gait, glow_motes, horn, leaf, lerp2, limb, mat, polar,
+from drakonys_common import (MAW, PAL, PI, SOCKET, TAU, TYPES, Head, bezier, blob, bolt, belly_patch, crystal, fin,
+                             finish, flame, flap, foot, gait, glow_motes, horn, leaf, lerp2, limb, mat, polar,
                              ring_points, spike, teeth, tube, wave, wing)
 from raster import TCanvas
 
@@ -60,6 +67,62 @@ class Miniboss:
     def snout(self, cv, Hd, x, p):
         """Retient la gueule de l'image (après la pose) : là où partent ses tirs et ses souffles."""
         self.mouth = (cv.T(Hd.L(x, 1.5)), Hd.a + p.tilt)
+
+
+# ====================================================================== la tête commune
+def dragon_head(cv, Hd, pal, *, brow, crest_far=None, crest_near=None, frill=None, maw=None, skull=None):
+    """La tête des cinq dragons (repère `Hd` : origine à la charnière, x vers le museau, museau en x = 28) :
+    un crâne en coin, haut derrière (la joue reçoit le cou) et effilé jusqu'au museau ; la mâchoire du bas
+    entrouverte, sa ligne de menton et ses crocs ; une narine près du bout ; une orbite creuse sous une
+    arcade lourde (`brow`) qui plonge vers le museau, un œil en amande lumineux. Chaque type y pose sa
+    crête (`crest_far` derrière le crâne, `crest_near` devant : des fonctions (cv, Hd)), sa collerette de
+    joue (`frill`, sinon trois épines de corne), l'intérieur de sa gueule (`maw`) et le décor de son crâne
+    (`skull` : une fonction (cv, masque du crâne))."""
+    L, JL, s = Hd.L, Hd.JL, Hd.s
+    if crest_far:
+        crest_far(cv, Hd)
+    if frill:
+        frill(cv, Hd)
+    else:
+        for y, a, ln in ((-1.5, PI - 0.12, 9), (2.0, PI - 0.45, 8), (5.0, PI - 0.85, 6.5)):
+            cv.part()
+            spike(cv, L(-6.5, y), Hd.ang(a), ln * s, 1.6 * s, pal.horn)
+    cv.part(line=False)
+    cv.tpoly([L(-3, 2.6), L(27, 2.0), JL(26, 3.0), JL(-3, 3.4)], MAW, flat=0.3)
+    if maw:
+        maw(cv, Hd)
+    # la mâchoire du bas : effilée vers l'avant, la ligne du menton
+    cv.part()
+    cv.tpoly([JL(-6.5, 3), JL(6, 3.4), JL(18, 3.0), JL(25, 2.6), JL(26.5, 3.4), JL(25, 5.0), JL(18, 6.4),
+              JL(9, 8.0), JL(1, 9.0), JL(-4, 8.4), JL(-6.5, 6.6)], pal.body, bevel=1.4, base=0.5)
+    belly_patch(cv, cv.pid == cv.cur, JL(9, 8.2), 13, 2.0, Hd.ang(Hd.ja), pal.belly, scute=2.5)
+    teeth(cv, Hd, (12, 17), 3.0, 2.0, down=False, jaw=True, w=0.7)
+    teeth(cv, Hd, (21,), 2.9, 3.2, down=False, jaw=True, w=0.9)
+    # le crâne : le front bombé derrière l'arcade, un creux devant elle, l'arête du nez bossue
+    cv.part()
+    cv.tpoly([L(-8, 1), L(-8.5, -3.5), L(-6, -8), L(-1, -10.8), L(5, -11), L(10, -9.6), L(14, -7.6), L(17.5, -6.4),
+              L(21, -6.0), L(24, -5.2), L(26.5, -3.6), L(28, -1.4), L(28.4, 0.8), L(27, 2.3), L(20, 2.6), L(10, 2.8),
+              L(2, 3.0), L(-2, 4.8), L(-5, 6.0), L(-7.5, 4.2)], pal.body, bevel=1.8, base=0.62)
+    mk = cv.pid == cv.cur
+    cv.part(line=False)
+    cv.tline(L(2, 2.7), L(27, 2.1), pal.dark, inten=0.25, decal=True)  # la lèvre
+    cv.tline(L(6, -2.8), L(-4, 0.4), pal.dark, inten=0.35, decal=True)  # l'arête de la joue
+    if skull:
+        skull(cv, mk)
+    teeth(cv, Hd, (9, 14, 19), 2.6, 2.0, down=True, w=0.7)
+    teeth(cv, Hd, (23.5,), 2.3, 3.8, down=True, w=1.0)
+    cv.part(line=False)
+    cv.tpoly([L(23.6, -3.0), L(26.2, -2.6), L(26.0, -1.8), L(23.9, -2.2)], SOCKET, flat=0.35)  # la narine
+    # l'orbite creuse, l'œil en amande, l'arcade par-dessus
+    cv.part(line=False)
+    cv.tellipse(L(10, -5.2), 3.8 * s, 2.3 * s, SOCKET, ang=Hd.ang(0.18), flat=0.4)
+    cv.tpoly([L(7, -5.0), L(9.2, -6.4), L(12.2, -5.9), L(13, -5.1), L(10.2, -4.4)], pal.eye, flat=0.56)
+    cv.tdisc(L(11, -5.4), 0.55 * s, pal.eye, flat=0.98)
+    cv.part()
+    cv.tpoly([L(-1, -10.4), L(6, -10.8), L(11, -9.5), L(16, -7.8), L(15.4, -5.9), L(12.5, -6.5), L(9, -7.1),
+              L(5.5, -7.7), L(1, -8.3)], brow, bevel=1.0, base=0.7)
+    if crest_near:
+        crest_near(cv, Hd)
 
 
 # ====================================================================== Braise (feu)
@@ -160,51 +223,31 @@ class Braise(Miniboss):
 
     def _head(self, cv, p, Hd):
         pal = self.pal
-        L, JL = Hd.L, Hd.JL
+        L, s = Hd.L, Hd.s
         gl = 0.5 + 0.3 * p.glow
-        # corne lointaine, en arrière
-        horn(cv, L(0, -10), Hd.ang(-3.1), 22, 2.2, 0.45, pal.horn_far)
-        # la gueule ouverte : des braises au fond
-        cv.part(line=False)
-        cv.tpoly([L(-3, 2), L(27, 1.5), JL(26, 3.5), JL(-3, 4)], MAW, flat=0.3)
-        cv.tpoly([L(-3, 2.2), L(16, 2.0), JL(15, 3.6), JL(-3, 3.8)], pal.glow, flat=0.5 + 0.2 * p.glow)
-        for k, (x, y) in enumerate(((4, 3), (9, 3.4), (13, 2.8))):
-            cv.tdisc(lerp2(L(x, y - 0.6), JL(x, y), 0.5), 0.6, pal.glow, flat=0.95 - 0.1 * k)
-        # mâchoire du bas, ses crocs
-        cv.part()
-        cv.tpoly([JL(-5, 2), JL(10, 3.6), JL(22, 3.4), JL(27, 1.8), JL(27.5, 5), JL(21, 8.5), JL(6, 9.5),
-                  JL(-5, 7.5)], pal.body, bevel=1.4, base=0.5)
-        belly_patch(cv, cv.pid == cv.cur, JL(12, 8.5), 13, 2.2, Hd.ang(Hd.ja), MAGMA, scute=2.5)
-        teeth(cv, Hd, (11, 15, 19, 23), 3.6, 2.8, down=False, jaw=True, w=0.8)
-        teeth(cv, Hd, (26,), 3.0, 4.2, down=False, jaw=True, w=1.0)
-        # crâne : allongé, le front haut
-        cv.part()
-        cv.tpoly([L(-7, -4), L(-4, -9.5), L(3, -11.5), L(11, -10.5), L(18, -7.5), L(24, -4.5), L(28, -2), L(29, 0.6),
-                  L(27, 2.2), L(16, 2.6), L(4, 2.8), L(-6, 3)], pal.body, bevel=1.8, base=0.62)
-        cv.part(line=False)
-        cv.tline(L(4, 2.4), L(26, 1.6), pal.glow, inten=gl, decal=True)  # les lèvres rougeoient
-        cv.tline(L(-4, -3), L(6, -8), pal.glow, inten=gl - 0.1, decal=True)  # une fente de lave sur la tempe
-        cv.tpx(L(26, -2.6), pal.glow, inten=gl + 0.15, decal=True)  # narine fumante
-        teeth(cv, Hd, (8, 12, 16, 20, 24), 2.8, 3.0, down=True, w=0.8)
-        teeth(cv, Hd, (27,), 2.4, 3.8, down=True, w=0.9)
-        # l'œil, étroit et ardent, sous une arcade lourde qui descend vers le museau
-        cv.part(line=False)
-        cv.tellipse(L(12.5, -5.3), 3.0, 1.4, SOCKET, ang=Hd.ang(0.25), flat=0.4)
-        cv.tellipse(L(12.5, -5.1), 2.5, 0.85, pal.eye, ang=Hd.ang(0.25), flat=0.75)
-        cv.tdisc(L(13.5, -4.9), 0.6, pal.eye, flat=0.98)
-        cv.part()  # l'arcade : une crête sombre qui plonge vers le museau
-        cv.tpoly([L(1, -11.8), L(18, -7.4), L(17, -5.0), L(10, -6.4), L(2, -8.8)], pal.dark, bevel=1.0, base=0.7)
-        # les cornes : longues, couchées en arrière, la pointe relevée
-        horn(cv, L(-3, -8), Hd.ang(-3.25), 26, 2.6, 0.5, pal.horn)
-        horn(cv, L(3, -10.5), Hd.ang(-3.0), 18, 2.0, 0.45, pal.horn)
-        cv.part(line=False)
-        cv.tline(L(-6, -10.5), L(-15, -12.5), pal.glow, inten=gl - 0.1, decal=True)
-        # petite corne de nez, pointes de joue
-        cv.part()
-        spike(cv, L(22, -7), Hd.ang(-1.35), 4.5, 1.6, pal.horn)
-        cv.part()
-        spike(cv, L(-4, 1), Hd.ang(PI - 0.2), 8, 1.6, pal.horn)
-        spike(cv, L(-2, 5), Hd.ang(PI - 0.6), 6, 1.4, pal.horn)
+
+        def far(cv, Hd):
+            horn(cv, L(-1, -9.5), Hd.ang(-3.1), 22 * s, 2.2 * s, 0.45, pal.horn_far)
+
+        def maw(cv, Hd):  # des braises au fond de la gueule
+            JL = Hd.JL
+            cv.tpoly([L(-3, 2.8), L(16, 2.3), JL(15, 3.2), JL(-3, 3.6)], pal.glow, flat=0.5 + 0.2 * p.glow)
+            for k, x in enumerate((4, 9, 13)):
+                cv.tdisc(lerp2(L(x, 2.4), JL(x, 3.3), 0.5), 0.6, pal.glow, flat=0.95 - 0.1 * k)
+
+        def skull(cv, mk):  # les lèvres rougeoient, une fente de lave sur la tempe, la narine fume
+            cv.tline(L(4, 2.6), L(26, 2.0), pal.glow, inten=gl, decal=True)
+            cv.tline(L(-4, -3), L(5, -8), pal.glow, inten=gl - 0.1, decal=True)
+            cv.tpx(L(25, -2.4), pal.glow, inten=gl + 0.15, decal=True)
+
+        def near(cv, Hd):  # les cornes de bronze couchées en arrière, une petite corne de nez
+            horn(cv, L(-4.5, -7.5), Hd.ang(-3.25), 26 * s, 2.6 * s, 0.5, pal.horn)
+            horn(cv, L(1, -9.8), Hd.ang(-3.0), 18 * s, 2.0 * s, 0.45, pal.horn)
+            cv.part(line=False)
+            cv.tline(L(-7, -10), L(-15, -12.5), pal.glow, inten=gl - 0.1, decal=True)
+            cv.part()
+            spike(cv, L(21, -5.2), Hd.ang(-1.35), 4.0 * s, 1.5 * s, pal.horn)
+        dragon_head(cv, Hd, pal, brow=pal.dark, crest_far=far, crest_near=near, maw=maw, skull=skull)
 
     def _leg_fore(self, cv, p, far):
         pal = self.pal
@@ -249,14 +292,15 @@ class Givre(Miniboss):
         cv.tag = "pattes"
         limb(cv, [(76, 76 + b), (78, 92), (77, GROUND - 3)], [5.0, 4.0, 3.2], pal.far)
         foot(cv, (78, GROUND - 2.5), 0.1, pal.far, pal.claw, toes=3, ln=3.5, r=1.6, spread=0.5, curl=0.5)
-        # ---- cou (derrière la tête), cristaux dorsaux du cou
+        # ---- cou (derrière la tête, il entre dans la joue), cristaux dorsaux du cou
         cv.tag = "cou"
-        npts = bezier((64, 66 + b), (60, 48 + b), (68, 36 + b), (80, 34 + b), 9)
+        Hd = Head((79, 35 + b), 0.22 + p.head, 1.0, jaw=0.2 + 0.8 * p.jaw, hinge=(-2, 3))
+        npts = bezier((64, 66 + b), (60, 48 + b), (66, 38 + b), Hd.L(-5, -0.5), 9)
         n = len(npts)
         for i in range(1, n - 1, 2):
             a = math.atan2(npts[i + 1][1] - npts[i][1], npts[i + 1][0] - npts[i][0])
             crystal(cv, polar(npts[i], a - PI / 2, 4.0), a - PI / 2 - 0.7, 9 - 0.5 * i, 1.8, pal.horn, pal.glow, g)
-        tube(cv, npts, [9.5 - 4.2 * i / (n - 1) for i in range(n)], pal.body, pal.belly, ventral=1, belly_from=0.3,
+        tube(cv, npts, [9.5 - 2.7 * i / (n - 1) for i in range(n)], pal.body, pal.belly, ventral=1, belly_from=0.3,
              scute=3.0, texture=4.5)
         # ---- torse dressé
         cv.tag = "corps"
@@ -276,9 +320,8 @@ class Givre(Miniboss):
         self._wing(cv, p, far=False, b=b)
         # ---- tête
         cv.tag = "tête"
-        Hd = Head((79, 35 + b), 0.22 + p.head, 1.0, jaw=p.jaw, hinge=(-2, 2.5))
         self._head(cv, p, Hd, g)
-        self.snout(cv, Hd, 25, p)
+        self.snout(cv, Hd, 27, p)
         # ---- queue enroulée devant les pattes
         cv.tag = "queue"
         tp = bezier((44, 104), (26, 112), (56, 114), (94, 108), 12)
@@ -316,34 +359,24 @@ class Givre(Miniboss):
 
     def _head(self, cv, p, Hd, g):
         pal = self.pal
-        L, JL = Hd.L, Hd.JL
-        # bois de cristal lointains
-        crystal(cv, L(-1, -7), Hd.ang(-2.5), 12, 2.0, pal.horn_far, None)
-        crystal(cv, L(-4, -4), Hd.ang(-2.9), 8, 1.6, pal.horn_far, None)
-        # mâchoire
-        cv.part()
-        cv.tpoly([JL(-4, 1.5), JL(10, 2.6), JL(22, 2.0), JL(22, 4.2), JL(11, 6.2), JL(-3, 6.0)], pal.body, bevel=1.4,
-                 base=0.52)
-        belly_patch(cv, cv.pid == cv.cur, JL(9, 6), 12, 2.0, Hd.ang(Hd.ja), pal.belly, scute=2.5)
-        teeth(cv, Hd, (12, 17), 2.4, 2.0, down=False, jaw=True, w=0.8)
-        # crâne fin, museau long
-        cv.part()
-        cv.tpoly([L(-6, -2.5), L(-2, -8), L(7, -9.5), L(15, -7), L(22, -3.5), L(25, -0.5), L(24, 2.0), L(16, 2.4),
-                  L(4, 2.6), L(-5, 2.6)], pal.body, bevel=1.8, base=0.62)
-        cv.part(line=False)
-        cv.tpx(L(22.5, -2.5), pal.dark, inten=0.2, decal=True)
-        teeth(cv, Hd, (10, 14, 19), 2.4, 2.2, down=True, w=0.8)
-        cv.part()
-        cv.tpoly([L(1, -9.5), L(13, -8.2), L(14, -5.2), L(3, -6.0)], pal.horn, bevel=1.0, base=0.7)  # arcade de givre
-        eye(cv, L(9.5, -4.4), 1.5, pal.eye, ang=Hd.a, fierce=0.0)
-        # bois de cristal proches : une branche maîtresse et ses rameaux
-        t0 = crystal(cv, L(0, -8), Hd.ang(-2.25), 15, 2.6, pal.horn, pal.glow, g)
-        crystal(cv, lerp2(L(0, -8), t0, 0.45), Hd.ang(-1.5), 8, 1.8, pal.horn, pal.glow, g)
-        crystal(cv, lerp2(L(0, -8), t0, 0.7), Hd.ang(-2.9), 7, 1.6, pal.horn, None)
-        crystal(cv, L(-4, -3), Hd.ang(-2.95), 10, 2.0, pal.horn, None)
-        # barbillons de givre sous la mâchoire
-        cv.part()
-        spike(cv, JL(2, 5.5), Hd.ang(Hd.ja + 2.4), 7, 1.4, pal.horn)
+        L, s = Hd.L, Hd.s
+        crown = ((-6.5, -6, -2.95, 10, 1.8), (-4, -8.6, -2.6, 13, 2.0), (-0.5, -10, -2.25, 15, 2.2),
+                 (3, -10.4, -1.95, 11, 1.8), (6.5, -10.4, -1.7, 7, 1.4))
+
+        def far(cv, Hd):
+            for x, y, a, ln, wd in crown[1:4]:
+                crystal(cv, L(x + 2, y - 0.5), Hd.ang(a + 0.25), ln * 0.8 * s, wd * s, pal.horn_far, None)
+
+        def frill(cv, Hd):  # des éclats de givre en collerette sur la joue
+            for y, a, ln in ((-1.5, PI - 0.15, 9), (2, PI - 0.5, 8), (5, PI - 0.9, 6)):
+                crystal(cv, L(-6.5, y), Hd.ang(a), ln * s, 1.6 * s, pal.horn, None, facet=False)
+
+        def near(cv, Hd):  # la couronne de cristal : des prismes en éventail sur l'arrière du crâne
+            for x, y, a, ln, wd in crown:
+                crystal(cv, L(x, y), Hd.ang(a), ln * s, wd * s, pal.horn, pal.glow, g)
+            cv.part()
+            spike(cv, Hd.JL(2, 7.5), Hd.ang(Hd.ja + 2.3), 7 * s, 1.4 * s, pal.horn)  # un barbillon de givre
+        dragon_head(cv, Hd, pal, brow=pal.horn, crest_far=far, crest_near=near, frill=frill)
 
 
 # ====================================================================== Orage (foudre)
@@ -403,18 +436,18 @@ class Orage(Miniboss):
         stripes(cv, mask, pal.horn, keep=bel)
         # ---- cou + tête
         cv.tag = "cou"
-        npts = bezier((82, 81 + b), (90, 78 + b), (94, 70 + b), (100, 66 + b), 8)
+        Hd = Head((99, 65 + b), 0.12 + p.head, 1.0, jaw=0.2 + 0.8 * p.jaw, hinge=(-2, 3))
+        npts = bezier((82, 81 + b), (88, 78 + b), (90, 72 + b), Hd.L(-5, -0.5), 8)
         n = len(npts)
         for i in range(1, n - 1, 2):  # crête d'épines-éclairs sur la nuque
             aa = math.atan2(npts[i + 1][1] - npts[i][1], npts[i + 1][0] - npts[i][0])
             cv.part()
             spike(cv, polar(npts[i], aa - PI / 2, 3.5), aa - PI / 2 - 0.9, 7 - 0.6 * i, 1.6, pal.horn)
-        tube(cv, npts, [8.0 - 3.2 * i / (n - 1) for i in range(n)], pal.body, pal.belly, ventral=1, belly_from=0.35,
+        tube(cv, npts, [8.4 - 1.8 * i / (n - 1) for i in range(n)], pal.body, pal.belly, ventral=1, belly_from=0.35,
              scute=2.8, stripes=(pal.horn, 6.0, 2.0))
         cv.tag = "tête"
-        Hd = Head((99, 65 + b), 0.12 + p.head, 1.0, jaw=p.jaw, hinge=(-2, 2.5))
         self._head(cv, p, Hd)
-        self.snout(cv, Hd, 23, p)
+        self.snout(cv, Hd, 27, p)
         # ---- pattes proches (repliées en vol)
         cv.tag = "pattes"
         cv.part()
@@ -469,30 +502,24 @@ class Orage(Miniboss):
 
     def _head(self, cv, p, Hd):
         pal = self.pal
-        L, JL = Hd.L, Hd.JL
-        # corne-éclair lointaine
-        bolt(cv, [L(-1, -6), L(-7, -10), L(-5, -13), L(-13, -18)], 1.6, pal.horn_far)
-        cv.part()
-        cv.tpoly([JL(-4, 1.5), JL(10, 2.6), JL(20, 2.2), JL(20, 4.6), JL(10, 6.4), JL(-3, 6.0)], pal.body, bevel=1.4,
-                 base=0.52)
-        belly_patch(cv, cv.pid == cv.cur, JL(8, 6), 12, 2.2, Hd.ang(Hd.ja), pal.belly, scute=2.5)
-        teeth(cv, Hd, (11, 16), 2.4, 2.0, down=False, jaw=True, w=0.8)
-        cv.part()
-        cv.tpoly([L(-6, -2), L(-2, -8), L(7, -9), L(15, -6.5), L(21, -3), L(23, 0), L(21, 2.2), L(14, 2.4),
-                  L(3, 2.6), L(-5, 2.6)], pal.body, bevel=1.8, base=0.62)
-        mk = cv.pid == cv.cur
-        stripes(cv, mk, pal.horn, step=6.0, w=1.6, ang=1.0)
-        cv.part(line=False)
-        cv.tpx(L(20.5, -2), pal.dark, inten=0.2, decal=True)
-        teeth(cv, Hd, (9, 13, 18), 2.4, 2.2, down=True, w=0.8)
-        cv.part()
-        cv.tpoly([L(1, -9), L(13, -7.5), L(14, -4.8), L(3, -5.6)], pal.horn, bevel=1.0, base=0.7)
-        eye(cv, L(9.5, -4.0), 1.5, pal.eye, ang=Hd.a, fierce=0.0)
-        # cornes-éclairs proches : zigzag, cœur électrique
-        bolt(cv, [L(0, -7), L(-6, -12), L(-3, -16), L(-12, -23), L(-10, -26)], 2.0, pal.horn, core=pal.glow)
-        bolt(cv, [L(-3, -3), L(-10, -4), L(-9, -7), L(-17, -8)], 1.5, pal.horn, core=pal.glow)
-        # barbillon d'éclair
-        bolt(cv, [JL(0, 5), JL(-4, 9), JL(-1, 10), JL(-5, 14)], 1.1, pal.horn)
+        L, s = Hd.L, Hd.s
+
+        def far(cv, Hd):
+            bolt(cv, [L(-2, -9), L(-8, -13), L(-6, -16), L(-13, -21), L(-11, -24)], 1.6 * s, pal.horn_far)
+            bolt(cv, [L(-6, -16), L(-1, -20), L(-3, -23)], 1.2 * s, pal.horn_far)
+
+        def skull(cv, mk):
+            stripes(cv, mk, pal.horn, step=6.0, w=1.6, ang=1.0)
+
+        def near(cv, Hd):  # des cornes en éclair fourchu au cœur électrique, un barbillon d'éclair
+            main = [L(-4.5, -7.5), L(-10, -11), L(-8, -14.5), L(-15, -19), L(-13, -22.5), L(-19, -27)]
+            bolt(cv, main, 2.0 * s, pal.horn, core=pal.glow)
+            bolt(cv, [main[2], L(-3, -18.5), L(-5, -21.5), L(0, -25)], 1.5 * s, pal.horn, core=pal.glow)
+            low = [L(-7, -3.5), L(-12.5, -4.5), L(-11.5, -7.5), L(-18, -8.5)]
+            bolt(cv, low, 1.5 * s, pal.horn, core=pal.glow)
+            bolt(cv, [low[1], L(-16, -1.5), L(-20, -2.5)], 1.1 * s, pal.horn, core=pal.glow)
+            bolt(cv, [Hd.JL(0, 7.5), Hd.JL(-4, 11), Hd.JL(-1, 12), Hd.JL(-5, 15.5)], 1.1 * s, pal.horn)
+        dragon_head(cv, Hd, pal, brow=pal.horn, crest_far=far, crest_near=near, skull=skull)
 
 
 # ====================================================================== Ronce (plante)
@@ -536,17 +563,17 @@ class Ronce(Miniboss):
         self._leg(cv, (40, 92 + b), (38, GROUND - 3), far=False, thigh=True, ph=(p.step, PI))
         # ---- cou (long, dressé) et tête
         cv.tag = "cou"
-        npts = bezier((72, 82 + b), (86, 74 + b), (80, 50 + b), (90 + sw * 0.5, 42 + b), 10)
+        Hd = Head((90 + sw * 0.5, 42 + b), 0.2 + p.head, 1.0, jaw=0.2 + 0.8 * p.jaw, hinge=(-2, 3))
+        npts = bezier((72, 82 + b), (86, 74 + b), (78, 54 + b), Hd.L(-5, -0.5), 10)
         n = len(npts)
         for i in range(1, n - 1, 2):  # petites feuilles le long de la nuque
             a = math.atan2(npts[i + 1][1] - npts[i][1], npts[i + 1][0] - npts[i][0])
             leaf(cv, polar(npts[i], a - PI / 2, 3.0), a - PI / 2 - 0.9, 8, 2.6, pal.memb, pal.dark)
-        tube(cv, npts, [9.0 - 3.6 * i / (n - 1) for i in range(n)], pal.body, pal.belly, ventral=1, belly_from=0.3,
+        tube(cv, npts, [9.0 - 2.2 * i / (n - 1) for i in range(n)], pal.body, pal.belly, ventral=1, belly_from=0.3,
              scute=3.0, texture=4.0)
         cv.tag = "tête"
-        Hd = Head((89 + sw * 0.5, 42 + b), 0.2 + p.head, 1.2, jaw=p.jaw, hinge=(-2, 2.5))
         self._head(cv, p, Hd)
-        self.snout(cv, Hd, 21, p)
+        self.snout(cv, Hd, 27, p)
         cv.tag = "pattes"
         self._leg(cv, (72, 90 + b), (72, GROUND - 3), far=False, ph=(p.step, 0.0))
         # ---- le buisson du dos : un tertre de mousse, des feuilles, des fleurs, des épines
@@ -603,48 +630,59 @@ class Ronce(Miniboss):
         limb(cv, [top, mid, ft], [6.0, 4.8, 4.2], m)
         foot(cv, (ft[0] + 1, ft[1] + 0.5), 0.1, m, pal.claw, toes=3, ln=3.6, r=2.0, spread=0.5, curl=0.5)
 
+    def _branch(self, cv, pts, radii, m, s, thorns=True):
+        """Une branche épineuse (coordonnées du cadre) : la chaîne de bois, une épine par segment, d'un côté
+        puis de l'autre."""
+        cv.part()
+        cv.tchain(pts, [r * s for r in radii], m)
+        if thorns:
+            for k, (a, b) in enumerate(zip(pts[:-1], pts[1:])):
+                d = math.atan2(b[1] - a[1], b[0] - a[0])
+                sg = 1 if k % 2 else -1
+                cv.part()
+                spike(cv, polar(lerp2(a, b, 0.5), d + sg * PI / 2, radii[k] * 0.6 * s), d + sg * 1.1, 2.8 * s,
+                      0.8 * s, m)
+        return pts[-1]
+
     def _head(self, cv, p, Hd):
         pal = self.pal
-        L, JL = Hd.L, Hd.JL
-        # bois lointain
-        cv.part()
-        cv.tchain([L(-1, -7), L(-6, -14), L(-4, -21)], [1.8, 1.3, 0.6], pal.horn_far)
-        # collerette de feuilles derrière la tête
-        for k, a in enumerate((-2.7, -3.1, 2.75, 2.35)):
-            leaf(cv, L(-4, 0), Hd.ang(a), 10 - k, 3.2, pal.memb, pal.dark)
-        cv.part()
-        cv.tpoly([JL(-4, 1.5), JL(9, 2.6), JL(18, 2.4), JL(18, 4.4), JL(9, 6.4), JL(-3, 6.0)], pal.body, bevel=1.4,
-                 base=0.52)
-        belly_patch(cv, cv.pid == cv.cur, JL(7, 6), 11, 2.2, Hd.ang(Hd.ja), pal.belly, scute=2.5)
-        cv.part()
-        cv.tpoly([L(-6, -2), L(-3, -8.5), L(6, -10), L(14, -7.5), L(19, -3.5), L(21, 0), L(19, 2.4), L(12, 2.6),
-                  L(2, 2.8), L(-5, 2.8)], pal.body, bevel=1.8, base=0.62)
-        cv.part(line=False)
-        cv.tpx(L(18, -2), pal.dark, inten=0.2, decal=True)
-        teeth(cv, Hd, (11, 16), 2.6, 1.8, down=True, w=0.7)
-        cv.part()
-        cv.tpoly([L(0, -9.5), L(12, -8), L(13, -5), L(2, -5.6)], pal.horn, bevel=1.0, base=0.66)
-        eye(cv, L(8.5, -4.2), 1.5, pal.eye, ang=Hd.a, fierce=0.0)
-        # bois de bois vivant : deux andouillers en arrière, des feuilles et un bourgeon aux pointes
-        cv.part()
-        main = [L(1, -9), L(-5, -15), L(-12, -17), L(-18, -23)]
-        cv.tchain(main, [2.4, 1.9, 1.4, 0.6], pal.horn)
-        cv.part()
-        cv.tchain([main[1], L(-3, -21), L(-6, -26)], [1.5, 1.1, 0.5], pal.horn)
-        leaf(cv, L(-6, -26), Hd.ang(-2.0), 6, 2.2, pal.memb, None)
-        leaf(cv, main[3], Hd.ang(-2.6), 6, 2.2, pal.memb, None)
-        cv.part()
-        cv.tdisc(L(-12, -17), 1.4, pal.glow_o, flat=0.62)
-        # crocs qui dépassent, épines de joue
-        teeth(cv, Hd, (17,), 2.4, 2.8, down=False, jaw=True, w=0.9)
-        cv.part()
-        spike(cv, L(-4, 1), Hd.ang(PI - 0.2), 7, 1.6, pal.horn)
+        L, s = Hd.L, Hd.s
+
+        def far(cv, Hd):
+            self._branch(cv, [L(-2, -9), L(-6, -15), L(-5, -21), L(-9, -26)], [1.8, 1.4, 1.0, 0.5], pal.horn_far, s)
+            self._branch(cv, [L(-6, -6), L(-12, -10), L(-17, -10), L(-21, -14)], [1.6, 1.2, 0.9, 0.4], pal.horn_far,
+                         s, thorns=False)
+
+        def frill(cv, Hd):  # une collerette de feuilles derrière la joue, une épine
+            for k, a in enumerate((-2.75, -3.1, 2.8, 2.4)):
+                leaf(cv, L(-6, 1), Hd.ang(a), (10 - k) * s, 3.2 * s, pal.memb, pal.dark)
+            cv.part()
+            spike(cv, L(-6.5, 3.5), Hd.ang(PI - 0.35), 7 * s, 1.6 * s, pal.horn)
+
+        def near(cv, Hd):  # la couronne de branches épineuses, des feuilles et des boutons aux pointes
+            b1 = [L(-5, -7), L(-10, -12), L(-12, -18), L(-17, -22.5)]
+            t1 = self._branch(cv, b1, [2.1, 1.7, 1.2, 0.5], pal.horn, s)
+            t1b = self._branch(cv, [b1[1], L(-16, -12.5), L(-21, -13.5)], [1.4, 1.0, 0.4], pal.horn, s)
+            b2 = [L(-1, -9.6), L(-3, -15), L(-1, -20), L(-4, -26)]
+            t2 = self._branch(cv, b2, [2.1, 1.7, 1.2, 0.5], pal.horn, s)
+            t2b = self._branch(cv, [b2[2], L(3, -23), L(4, -27)], [1.2, 0.9, 0.4], pal.horn, s)
+            t3 = self._branch(cv, [L(3, -10.2), L(6, -15), L(5, -19.5)], [1.6, 1.1, 0.4], pal.horn, s)
+            b4 = [L(-7, -3), L(-13, -5), L(-18, -4)]
+            t4 = self._branch(cv, b4, [1.8, 1.3, 0.5], pal.horn, s)
+            self._branch(cv, [b4[1], L(-15, -9), L(-19, -10.5)], [1.1, 0.8, 0.4], pal.horn, s, thorns=False)
+            for t, a in ((t1, -2.4), (t2b, -1.4), (t4, PI - 0.1)):
+                leaf(cv, t, Hd.ang(a), 6 * s, 2.2 * s, pal.memb, None)
+            for t in (t1b, t2, t3):
+                cv.part()
+                cv.tdisc(t, 1.4 * s, pal.glow_o, flat=0.62)
+        dragon_head(cv, Hd, pal, brow=pal.horn, crest_far=far, crest_near=near, frill=frill)
 
 
 # ====================================================================== Abysse (eau)
 class Abysse(Miniboss):
-    """Dragon-anguille des abysses qui nage dans l'air : corps en S, grandes nageoires pectorales en
-    éventail, voile dorsale, nageoire caudale fourchue, taches lumineuses, leurre au bout d'une antenne."""
+    """Dragon des mers qui nage dans l'air : un long corps de serpent en S, la tête de dragon frangée de
+    crêtes-nageoires, des crêtes le long de l'échine, deux ailes-nageoires palmées sur les épaules, deux
+    pattes avant aux griffes palmées, des taches bioluminescentes, une large nageoire caudale."""
     id, type = "dragon_abysse", "eau"
     BOX = (44, 66, 92, 112)
     OFF = (4.0, 0.0)
@@ -654,90 +692,104 @@ class Abysse(Miniboss):
         cv = self.canvas(p, center=(64.0, 80.0))
         glow_motes(cv, ring_points((60, 70), 16, 50, 14, 73 + int(p.t * 7)), [pal.glow])
         b = 1.6 * math.sin(p.t)
+        sw = math.sin(p.t + 0.8)  # les nageoires ondulent
+        Hd = Head((94, 50 + b), 0.12 + p.head, 1.0, jaw=0.2 + 0.8 * p.jaw, hinge=(-2, 3))
         from boss_a_common import chaikin
-        ctrl = [(92, 55), (81, 60), (71, 72), (67, 88), (58, 99), (44, 98), (35, 87), (30, 74), (23, 64), (16, 60)]
-        body = chaikin([(x, y + b * (1 - i / 9) - b * 0.4 * (i / 9)) for i, (x, y) in enumerate(ctrl)], 2)
+        ctrl = [(82, 60), (74, 72), (68, 87), (58, 98), (44, 99), (35, 91), (30, 80), (26, 72), (22, 67)]
+        body = chaikin([Hd.L(-5, 0)] + [(x, y + b * (1 - 1.4 * (i + 1) / 9)) for i, (x, y) in enumerate(ctrl)], 2)
         body = wave(body, 1.4, p.t, k=4.0)
         n = len(body)
-        radii = [10.0 - 7.6 * (i / (n - 1)) ** 1.0 for i in range(n)]
+
+        def rad(t):  # le cou entre dans la joue, la poitrine s'élargit, la queue s'effile
+            return 6.8 + 2.8 * math.sin(t / 0.2 * PI / 2) if t < 0.2 else 9.6 - 7.0 * ((t - 0.2) / 0.8) ** 0.9
+        radii = [rad(i / (n - 1)) for i in range(n)]
 
         def at(i, side, d):  # un point à `d` px du bord, côté dos (+1) ou ventre (-1)
             q, r = body[i], body[min(n - 1, i + 1)]
             a = math.atan2(r[1] - q[1], r[0] - q[0])
             return polar(q, a + side * PI / 2, radii[i] + d), a
-        # ---- voile dorsale (derrière le corps), du cou au creux du S
+        # ---- aile-nageoire lointaine, patte avant lointaine
         cv.tag = "nageoires"
-        k0, k1 = 3, 17
-        tips = []
-        for i in range(k0, k1, 2):
-            h = 9 * math.sin(PI * (i - k0 + 1) / (k1 - k0 + 1)) + 3
-            q, a = at(i, 1, h)
-            tips.append(polar(q, a + PI, 3.0))
-        fin(cv, at(k0 - 1, 1, -2)[0], at(k1, 1, -2)[0], tips, pal.memb_far, pal.far, scallop=0.35)
-        # ---- nageoire pectorale lointaine
-        fin(cv, (84, 62 + b), (80, 66 + b), [(72, 58 + b), (66, 64 + b), (68, 72 + b)], pal.memb_far, pal.far)
-        # ---- nageoire caudale fourchue
-        t0, t1 = body[-1], body[-4]
-        a = math.atan2(t0[1] - t1[1], t0[0] - t1[0])
-        fin(cv, polar(t0, a + PI / 2, 3.0), polar(t0, a - PI / 2, 3.0),
-            [polar(t0, a + 0.75, 16), polar(t0, a + 0.3, 10), polar(t0, a - 0.2, 10), polar(t0, a - 0.65, 17)],
-            pal.memb, pal.far, scallop=0.15)
-        # ---- le corps
+        self._finwing(cv, b, sw, far=True)
         cv.tag = "corps"
-        mask, u, vn = tube(cv, body, radii, pal.body, pal.belly, ventral=-1, belly_from=0.25, scute=3.0, texture=4.5)
-        # taches lumineuses le long du flanc
+        self._arm(cv, b, far=True)
+        # ---- les crêtes de l'échine (derrière le corps), en voiles séparées couchées vers la queue
+        cv.tag = "nageoires"
+        for t0, t1, h in ((0.06, 0.16, 6), (0.3, 0.42, 9), (0.46, 0.58, 8), (0.62, 0.72, 6), (0.76, 0.85, 4)):
+            i0, i1 = int(t0 * (n - 1)), int(t1 * (n - 1))
+            tips = []
+            for k in range(3):
+                q, a = at(i0 + (i1 - i0) * (k + 1) // 4, 1, h * (0.8 + 0.2 * math.sin(PI * (k + 1) / 4)))
+                tips.append(polar(q, a, h * 0.45 + 0.6 * sw))
+            fin(cv, at(i0, 1, -2)[0], at(i1, 1, -2)[0], tips, pal.memb, pal.far, scallop=0.35)
+        # ---- la large nageoire caudale, en éventail
+        t0, t1 = body[-1], body[-4]
+        a = math.atan2(t0[1] - t1[1], t0[0] - t1[0]) + 0.08 * sw
+        fin(cv, polar(t0, a + PI / 2, 3.0), polar(t0, a - PI / 2, 3.0),
+            [polar(t0, a + 1.05, 16), polar(t0, a + 0.5, 20), polar(t0, a, 17), polar(t0, a - 0.5, 20),
+             polar(t0, a - 1.05, 16)], pal.memb, pal.far, scallop=0.12)
+        # ---- le corps, ses taches bioluminescentes
+        cv.tag = "corps"
+        tube(cv, body, radii, pal.body, pal.belly, ventral=-1, belly_from=0.25, scute=3.0, texture=4.5)
         cv.part(line=False)
-        for i in range(2, n - 2):
+        for i in range(3, n - 3):
             q = body[i]
             a = math.atan2(body[i + 1][1] - q[1], body[i + 1][0] - q[0])
-            if i % 3 == 0:
-                cv.tdisc(polar(q, a + PI / 2, radii[i] * 0.35), 0.9 if i % 2 else 0.6, pal.glow, flat=0.75,
+            if i % 3 == 0:  # une ligne de taches le long du flanc, de plus en plus petites vers la queue
+                cv.tdisc(polar(q, a + PI / 2, radii[i] * 0.2), 0.5 + 0.4 * radii[i] / 9.6, pal.glow, flat=0.6,
                          decal=True)
-        # ---- tête et leurre
-        cv.tag = "tête"
-        Hd = Head((93, 55 + b), 0.1 + p.head, 1.0, jaw=max(p.jaw, 0.25), hinge=(-2, 2.5))
-        self._head(cv, p, Hd, b)
-        self.snout(cv, Hd, 24, p)
-        # ---- nageoire pectorale proche (grande, en éventail)
+        # ---- patte avant proche, aile-nageoire proche, tête
+        self._arm(cv, b, far=False)
         cv.tag = "nageoires"
-        fin(cv, (82, 64 + b), (76, 70 + b), [(62, 62 + b), (56, 70 + b), (58, 80 + b), (66, 84 + b)], pal.memb,
-            pal.far, scallop=0.3)
+        self._finwing(cv, b, sw, far=False)
+        cv.tag = "tête"
+        self._head(cv, p, Hd)
+        self.snout(cv, Hd, 27, p)
         return finish(self, cv)
 
-    def _head(self, cv, p, Hd, b):
+    def _finwing(self, cv, b, sw, far):
+        """Une aile-nageoire palmée sur l'épaule : des rayons osseux, la membrane festonnée entre eux."""
         pal = self.pal
-        L, JL = Hd.L, Hd.JL
-        # antenne et leurre (derrière le crâne : partent du front, en avant)
-        cv.part()
-        stalk = bezier(L(4, -8), L(8, -22), L(20, -26), L(24, -16), 8)
-        cv.tchain(stalk, [1.4, 1.2, 1.0, 0.9, 0.8, 0.8, 0.7, 0.7], pal.far)
-        cv.part()
-        cv.tdisc(stalk[-1], 3.4, pal.eye, flat=0.75)
-        cv.part(line=False)
-        cv.tdisc((stalk[-1][0] - 0.8, stalk[-1][1] - 0.8), 1.6, pal.eye, flat=0.97)
-        # mâchoire du bas : large, des aiguilles
-        cv.part()
-        cv.tpoly([JL(-5, 2), JL(10, 3), JL(22, 3), JL(24, 5), JL(14, 9), JL(-4, 8)], pal.body, bevel=1.4, base=0.52)
-        belly_patch(cv, cv.pid == cv.cur, JL(10, 8), 13, 2.6, Hd.ang(Hd.ja), pal.belly, scute=2.5)
-        if Hd.jaw > 0.05:
-            cv.part(line=False)
-            cv.tpoly([L(-2, 2), L(22, 1.5), JL(22, 3.5), JL(-2, 3.5)], pal.memb_far, flat=0.2)
-            cv.part(line=False)
-            cv.tdisc(L(1, 3), 1.6, pal.glow, flat=0.7)
-        teeth(cv, Hd, (6, 10, 14, 18, 21.5), 3.2, 3.0, down=False, jaw=True, w=0.6)
-        # crâne : large, front bombé
-        cv.part()
-        cv.tpoly([L(-7, -2), L(-4, -9), L(5, -11), L(14, -8.5), L(21, -4.5), L(24, -0.5), L(23, 2.0), L(14, 2.4),
-                  L(3, 2.6), L(-6, 3)], pal.body, bevel=1.8, base=0.62)
-        teeth(cv, Hd, (8, 12, 16, 20), 2.2, 3.2, down=True, w=0.6)
-        cv.part()
-        cv.tpoly([L(1, -10.5), L(13, -8.5), L(14, -5.6), L(3, -6.4)], pal.horn, bevel=1.0, base=0.62)
-        eye(cv, L(10, -4.6), 1.6, pal.eye, ang=Hd.a, fierce=0.0)
-        cv.part(line=False)
-        for q in (L(4, -3), L(16, -2), L(20, -5)):
-            cv.tpx(q, pal.glow, inten=0.8, decal=True)
-        # ouïes-nageoires derrière la tête
-        fin(cv, L(-4, -6), L(-4, 4), [L(-14, -10), L(-16, -2), L(-13, 6)], pal.memb, pal.far)
+        ox, oy = (8.0, -5.0) if far else (0.0, 0.0)
+
+        def P(x, y, k=0.0):
+            return (x + ox, y + oy + b + k * sw)
+        sh, el, wr = P(78, 62), P(73, 47), P(65, 37, 0.5)
+        tips = [P(52, 31, 1.5), P(44, 39, 2.0), P(42, 51, 2.0), P(48, 62, 1.5)]
+        wing(cv, sh, el, wr, tips, P(64, 70), pal.memb_far if far else pal.memb, pal.far if far else pal.body,
+             claw=pal.claw, bone_r=(2.6, 2.0, 1.5), finger_r=(1.2, 0.4), scallop=0.32,
+             veins=None if far else pal.glow, vein_i=0.55)
+
+    def _arm(self, cv, b, far):
+        """Une patte avant, ses griffes palmées (la palmure entre les doigts, sous eux)."""
+        pal = self.pal
+        m = pal.far if far else pal.body
+        ox, oy = (5.0, -3.0) if far else (0.0, 0.0)
+        top, mid, ank = (76 + ox, 75 + oy + b), (83 + ox, 83 + oy + b), (90 + ox, 86 + oy + b)
+        limb(cv, [top, mid, ank], [4.4, 3.4, 2.6], m, texture=None if far else 3.5)
+        ang, spread = 0.55, 0.42
+        tips = [polar(ank, ang + (k - 1.5) * spread, 6.2) for k in range(4)]
+        fin(cv, polar(ank, ang - PI / 2, 1.4), polar(ank, ang + PI / 2, 1.4), tips,
+            pal.memb_far if far else pal.memb, pal.far, scallop=0.3)
+        foot(cv, ank, ang, m, pal.claw, toes=4, ln=4.2, r=1.2, spread=spread, curl=0.35, claw_ln=2.4)
+
+    def _head(self, cv, p, Hd):
+        pal = self.pal
+        L = Hd.L
+
+        def crest(cv, Hd):  # la crête-nageoire du crâne (et sa jumelle lointaine) : de l'arcade à la nuque
+            fin(cv, L(8, -7), L(-3, -6), [L(7, -18), L(2, -21), L(-3, -19.5)], pal.memb_far, pal.far, scallop=0.3)
+            fin(cv, L(10, -8), L(-7, -5), [L(8, -15.5), L(4, -19.5), L(-1, -20.5), L(-6, -18), L(-11, -13.5)],
+                pal.memb, pal.far, scallop=0.32)
+
+        def frill(cv, Hd):  # des collerettes-nageoires sur la joue
+            fin(cv, L(-5, -4), L(-4, 6), [L(-14, -9), L(-17.5, -3), L(-16.5, 3), L(-12.5, 9)], pal.memb, pal.far,
+                scallop=0.3)
+
+        def skull(cv, mk):  # des taches lumineuses sur le crâne et la joue
+            for q in (L(3, -6.5), L(-3, -5), L(17, -4.2), L(21, -2.8), L(4, -0.5), L(-1, 1.5)):
+                cv.tpx(q, pal.glow, inten=0.85, decal=True)
+        dragon_head(cv, Hd, pal, brow=pal.dark, crest_far=crest, frill=frill, skull=skull)
 
 
 BOSSES = [Braise, Givre, Orage, Ronce, Abysse]

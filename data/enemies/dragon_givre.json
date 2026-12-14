@@ -43,8 +43,8 @@
       "count": 5,
       "spread": 12,
       "origin": [
-        44,
-        -66
+        46,
+        -65
       ],
       "sound": "sounds/freeze.wav",
       "hitEffect": "ice_burst",
@@ -69,8 +69,8 @@
       "spread": 22,
       "gravity": 420,
       "origin": [
-        44,
-        -66
+        46,
+        -65
       ],
       "projectileRadius": 6,
       "hitEffect": "ice_burst",
@@ -115,8 +115,8 @@
       "laserLength": 400,
       "sweepDegrees": 80,
       "origin": [
-        40,
-        -67
+        41,
+        -66
       ],
       "color": "#7ff6ff",
       "beamTexture": "frost",
