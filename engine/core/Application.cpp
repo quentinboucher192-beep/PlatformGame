@@ -564,9 +564,18 @@ void Application::renderFrame(float alpha) {
     if (onOverlay) onOverlay();
 
     if (fadeState_ != Fade::None) {
-        float a = fadeState_ == Fade::Out ? fadeT_ / fadeDur_ : 1.0f - fadeT_ / fadeDur_;
-        renderer_.fillRect({0, 0, static_cast<float>(renderer_.width()), static_cast<float>(renderer_.height())},
-                           Color{4, 6, 14, 255}.withAlphaF(std::clamp(a, 0.0f, 1.0f)));
+        float a = std::clamp(fadeState_ == Fade::Out ? fadeT_ / fadeDur_ : 1.0f - fadeT_ / fadeDur_, 0.0f, 1.0f);
+        a = a * a * (3.0f - 2.0f * a);  // 2.159: eased
+        const float w = static_cast<float>(renderer_.width()), h = static_cast<float>(renderer_.height());
+        renderer_.fillRect({0, 0, w, h}, Color{4, 6, 14, 255}.withAlphaF(a));
+        // 2.159: near full black, a light line opens across the middle (the jump to the next screen).
+        if (const float k = std::max(0.0f, a - 0.55f) / 0.45f; k > 0.0f) {
+            const float half = w * (0.08f + 0.42f * k), th = std::max(1.0f, h / 360.0f);
+            const Color c{120, 240, 255, static_cast<uint8_t>(150.0f * k)}, none{120, 240, 255, 0};
+            renderer_.fillGradientH({w * 0.5f - half, h * 0.5f - th * 0.5f, half, th}, none, c);
+            renderer_.fillGradientH({w * 0.5f, h * 0.5f - th * 0.5f, half, th}, c, none);
+            renderer_.drawGlow({w * 0.5f, h * 0.5f}, h * 0.06f * k, c.withAlphaF(0.35f * k));
+        }
     }
 
     for (auto it = scheduledScreenshots.begin(); it != scheduledScreenshots.end();) {

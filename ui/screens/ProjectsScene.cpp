@@ -1450,7 +1450,7 @@ private:
 
     void drawNaming() {
         UIContext& ui = g_.ui;
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 170});
+        ui.dim(Color{2, 4, 12, 170});
         Rect box{ui.screenW() * 0.5f - ui.s(340), ui.screenH() * 0.5f - ui.s(180), ui.s(680), ui.s(360)};
         ui.r().fillRoundedRect(box, ui.s(18), Color{9, 14, 32, 250});
         ui.r().drawRoundedRect(box, ui.s(18), ui.theme().accent.withAlphaF(0.55f), ui.s(1.5f));
@@ -1523,7 +1523,7 @@ private:
 
     void drawCreate() {
         UIContext& ui = g_.ui;
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 170});
+        ui.dim(Color{2, 4, 12, 170});
         Rect box{ui.screenW() * 0.5f - ui.s(360), ui.screenH() * 0.5f - ui.s(260), ui.s(720), ui.s(520)};
         ui.r().fillRoundedRect(box, ui.s(18), Color{9, 14, 32, 250});
         ui.r().drawRoundedRect(box, ui.s(18), ui.theme().accent.withAlphaF(0.55f), ui.s(1.5f));
@@ -1577,7 +1577,7 @@ private:
 
     void drawConfirm() {
         UIContext& ui = g_.ui;
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 170});
+        ui.dim(Color{2, 4, 12, 170});
         Rect box{ui.screenW() * 0.5f - ui.s(330), ui.screenH() * 0.5f - ui.s(130), ui.s(660), ui.s(260)};
         ui.r().fillRoundedRect(box, ui.s(18), Color{9, 14, 32, 250});
         ui.r().drawRoundedRect(box, ui.s(18), ui.theme().danger.withAlphaF(0.6f), ui.s(1.5f));

@@ -1541,7 +1541,7 @@ void AdminRaids::drawModal() {
         confirm_ = false;
         return;
     }
-    ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 175});
+    ui.dim(Color{2, 4, 12, 175});
     const float w = std::min(ui.screenW() - ui.s(40), ui.s(680)), tw = w - ui.s(60);
     const bool deleteKind = confirmKind_ == Confirm::Delete, suspendKind = confirmKind_ == Confirm::Suspend;
     const raids::Deletion del = raids::deletionOf(cur, parsedEvents(events_), nowUtc(skew_));

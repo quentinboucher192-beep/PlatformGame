@@ -696,7 +696,7 @@ private:
 
     void drawCaptureModal() {
         UIContext& ui = g_.ui;
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, {0, 0, 0, 150});
+        ui.dim(Color{0, 0, 0, 150});
         Rect m = Rect::fromCenter({ui.screenW() * 0.5f, ui.screenH() * 0.5f}, {std::min(ui.s(760), ui.screenW() - ui.s(40)), ui.s(240)});
         ui.panel(m, true, 16);
         const std::string title = (capPad_ ? "Nouveau bouton : " : "Nouvelle touche : ") + powerName(capPower_);

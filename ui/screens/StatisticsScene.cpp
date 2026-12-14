@@ -1605,7 +1605,7 @@ float StatisticsScene::drawData(float x, float y0, float w) {
 
 void StatisticsScene::drawConfirm() {
     UIContext& ui = g_.ui;
-    ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{0, 0, 0, 160});
+    ui.dim(Color{0, 0, 0, 160});
     Rect m = Rect::fromCenter({ui.screenW() * 0.5f, ui.screenH() * 0.5f}, {std::min(ui.screenW() - ui.s(40), ui.s(760)), ui.s(250)});
     cframe::panel(ui, m, true, 16);
     const std::string head = "Réinitialiser les statistiques ?";

@@ -703,7 +703,7 @@ private:
 
     void drawModal() {
         UIContext& ui = g_.ui;
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 175});
+        ui.dim(Color{2, 4, 12, 175});
         const float w = std::min(ui.screenW() - ui.s(40), ui.s(700)), tw = w - ui.s(60);
         std::string title, intro, okLabel;
         bool danger = false;

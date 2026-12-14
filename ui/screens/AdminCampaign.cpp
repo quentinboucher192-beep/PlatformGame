@@ -357,7 +357,7 @@ void AdminCampaign::drawModal() {
     if (const LevelEntry* e = g_.content.level(selected_)) name = e->name;
     const int cur = jget<int>(jfield(*l, "current", Json()), "version", 0);
     const std::string v = std::to_string(revertVersion_);
-    ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 185});
+    ui.dim(Color{2, 4, 12, 185});
     const float bw = std::min(ui.s(760), ui.screenW() - ui.s(48));
     const float pad = ui.s(32), w = bw - 2 * pad;
     const std::string title = "Revenir à la révision " + v + " ?";

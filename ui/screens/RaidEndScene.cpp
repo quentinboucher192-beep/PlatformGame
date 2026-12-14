@@ -51,7 +51,7 @@ public:
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
         bg_.render(g_, 0.6f);
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{8, 10, 26, 170});
+        ui.dim(Color{8, 10, 26, 170});
         ui.inputEnabled = g_.app.topScene() == this && !done_;
         ui.pushId("raidend");
         const bool victory = info_.outcome == "victoire";

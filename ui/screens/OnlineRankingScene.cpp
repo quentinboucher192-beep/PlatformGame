@@ -154,7 +154,7 @@ public:
         {
             const cstyle::Motion mo = cstyle::Motion::from(g_.settings.graphics.particleQuality, g_.settings.graphics.screenShake);
             backdrop_.render(ui, zoneB_.center(), zoneA_.right() + ui.s(40), cstyle::CosmicLayout::of(ui.screenW(), ui.screenH()).unit, mo);
-            ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{4, 6, 14, 90});  // the boards stay readable over it
+            ui.dim(Color{4, 6, 14, 90});  // the boards stay readable over it
         }
         // Under the profile (pushed over this screen) nothing here reacts.
         const bool top = g_.app.topScene() == this;

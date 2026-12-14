@@ -69,7 +69,7 @@ public:
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
         bg_.render(g_, 0.6f);
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{12, 10, 30, 160});
+        ui.dim(Color{12, 10, 30, 160});
         ui.inputEnabled = g_.app.topScene() == this;
         ui.pushId("world");
         bool back = false;

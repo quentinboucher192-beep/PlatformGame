@@ -286,7 +286,7 @@ private:
             sheet_ = -1;
             return;
         }
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 215});
+        ui.dim(Color{2, 4, 12, 215});
         float W = std::min(ui.screenW() - ui.s(80), ui.s(1500)), H = std::min(ui.screenH() - ui.s(80), ui.s(740));
         Rect box{(ui.screenW() - W) * 0.5f, (ui.screenH() - H) * 0.5f, W, H};
         ui.r().fillRoundedRect(box, ui.s(18), Color{9, 14, 32, 250});

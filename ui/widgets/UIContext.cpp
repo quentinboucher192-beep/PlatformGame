@@ -273,10 +273,42 @@ void UIContext::end() {
 
 // ================================================================ drawing
 
+void UIContext::shadow(const Rect& rc, float radius, float depth) {
+    Renderer& rr = r();
+    for (int i = 3; i >= 1; --i) {  // three soft layers, lower than the piece: it floats above the scene
+        const float g = depth * static_cast<float>(i) / 3.0f;
+        rr.fillRoundedRect({rc.x - g * 0.4f, rc.y + g * 0.45f, rc.w + g * 0.8f, rc.h + g * 0.55f}, radius + g * 0.5f, Color{0, 2, 8, 26});
+    }
+}
+
+void UIContext::dim(Color c) {
+    if (dimFrame_ != frame_ && dimFrame_ + 1 != frame_) dimStart_ = time_;  // a dialog that just opened
+    dimFrame_ = frame_;
+    const float k = std::clamp((time_ - dimStart_) / 0.16f, 0.0f, 1.0f), e = 1.0f - (1.0f - k) * (1.0f - k);
+    Renderer& rr = r();
+    const float w = screenW(), h = screenH(), v = std::min(w, h) * 0.22f;
+    rr.fillRect({0, 0, w, h}, c.withAlphaF(c.a / 255.0f * e));
+    // The edges darker: the eye goes to the dialog in the middle.
+    const Color edge{0, 0, 4, static_cast<uint8_t>(80.0f * e)}, none{0, 0, 4, 0};
+    rr.fillGradientV({0, 0, w, v}, edge, none);
+    rr.fillGradientV({0, h - v, w, v}, none, edge);
+    rr.fillGradientH({0, 0, v, h}, edge, none);
+    rr.fillGradientH({w - v, 0, v, h}, none, edge);
+}
+
 void UIContext::panel(const Rect& rc, bool highlight, float radius) {
     Renderer& rr = r();
     float rad = s(radius);
+    shadow(rc, rad, s(highlight ? 18.0f : 10.0f));
     rr.fillRoundedRectGradient(rc, rad, theme_.panelLight, theme_.panel);
+    // 2.159: glass: a light fading down from the top edge, and a lit line along that edge.
+    rr.fillRoundedRectGradient({rc.x + s(1), rc.y + s(1), rc.w - s(2), std::min(rc.h * 0.4f, s(90))}, rad, Color{190, 230, 255, 16}, Color{190, 230, 255, 0});
+    const float lw = std::max(1.0f, s(1.0f)), half = rc.w * 0.5f - rad;
+    if (half > 0.0f) {
+        const Color lit = theme_.accent.withAlpha(highlight ? 150 : 90), none = theme_.accent.withAlpha(0);
+        rr.fillGradientH({rc.x + rad, rc.y, half, lw}, none, lit);
+        rr.fillGradientH({rc.center().x, rc.y, half, lw}, lit, none);
+    }
     rr.drawRoundedRect(rc, rad, highlight ? theme_.accent.withAlpha(150) : theme_.border, std::max(1.0f, s(1.5f)));
 }
 
@@ -366,7 +398,17 @@ void UIContext::drawFrame(const Rect& rc, float hot, bool focusedNow, bool prima
     if (selected) base = Color::lerp(base, theme_.accent.withAlpha(235), 0.25f);
     Color top = Color::lerp(base, Color{40, 70, 110, 240}, hot * 0.7f);
     if (!enabled) top = base = Color{20, 22, 30, 180};
+    if (enabled) shadow(rc, rad, s(4.0f) + s(4.0f) * hot);  // 2.159: raised, a little more under the pointer
     rr.fillRoundedRectGradient(rc, rad, top, base);
+    // 2.159: glass: the upper half lit, brighter under the pointer or the focus.
+    rr.fillRoundedRectGradient({rc.x + s(1), rc.y + s(1), rc.w - s(2), rc.h * 0.5f}, rad,
+                               Color{200, 235, 255, static_cast<uint8_t>(enabled ? 16.0f + 22.0f * hot : 6.0f)}, Color{200, 235, 255, 0});
+    // The keyboard / gamepad focus breathes around the piece: easy to follow from the sofa.
+    if (focusedNow && enabled && !pointerMode_) {
+        const float p = 0.5f + 0.5f * std::sin(time_ * 4.5f), g = s(3.0f);
+        rr.drawRoundedRect({rc.x - g, rc.y - g, rc.w + 2.0f * g, rc.h + 2.0f * g}, rad + g, theme_.accent.withAlphaF(0.22f + 0.4f * p),
+                           std::max(1.0f, s(2.0f)));
+    }
     Color edge = danger ? theme_.danger : (primary ? theme_.accent : theme_.border);
     edge = Color::lerp(edge.withAlpha(primary ? 120 : 70), theme_.accent, hot);
     rr.drawRoundedRect(rc, rad, edge, std::max(1.0f, s(focusedNow ? 2.5f : 1.5f)));
@@ -465,6 +507,8 @@ bool UIContext::toggle(const std::string& name, const Rect& rc, const std::strin
     Rect track{rc.right() - s(84), rc.center().y - s(13), s(64), s(26)};
     r().fillRoundedRect(track, s(13), Color::lerp(Color{40, 50, 70, 255}, theme_.accent.withAlpha(readOnly ? 110 : 200), on));
     Vec2 knob{track.x + s(13) + (track.w - s(26)) * on, track.center().y};
+    if (!readOnly && on > 0.01f) r().drawGlow(knob, s(22), theme_.accent.withAlphaF(0.3f * on));
+    r().fillCircle({knob.x, knob.y + s(1.5f)}, s(10), Color{0, 4, 12, 110});  // 2.159: the knob's shadow
     r().fillCircle(knob, s(10), readOnly ? Color{150, 160, 175, 255} : Color::white());
     return clicked;
 }
@@ -508,8 +552,18 @@ bool UIContext::slider(const std::string& name, const Rect& rc, const std::strin
           Align::Left, FontFace::Body, VAlign::Middle);
     float k = maxV > minV ? (value - minV) / (maxV - minV) : 0.0f;
     r().fillRoundedRect(track, s(4), {40, 50, 70, 255});
-    r().fillRoundedRect({track.x, track.y, track.w * k, track.h}, s(4), readOnly ? theme_.accent.withAlpha(110) : theme_.accent);
-    r().fillCircle({track.x + track.w * k, track.center().y}, s(9) + s(3) * hot, readOnly ? Color{150, 160, 175, 255} : Color::white());
+    if (k > 0.0f) {  // 2.159: the filled part grows brighter towards the knob
+        const Rect fill{track.x, track.y, track.w * k, track.h};
+        if (readOnly) r().fillRoundedRect(fill, s(4), theme_.accent.withAlpha(110));
+        else {
+            r().fillRoundedRect(fill, s(4), Color::lerp(theme_.accent, Color{20, 60, 80, 255}, 0.45f));
+            r().fillGradientH({fill.x + s(4), fill.y, std::max(0.0f, fill.w - s(4)), fill.h}, theme_.accent.withAlpha(0), theme_.accent);
+        }
+    }
+    const Vec2 kn{track.x + track.w * k, track.center().y};
+    if (!readOnly) r().drawGlow(kn, s(20) + s(8) * hot, theme_.accent.withAlphaF(0.18f + 0.25f * hot));
+    r().fillCircle({kn.x, kn.y + s(1.5f)}, s(9) + s(3) * hot, Color{0, 4, 12, 110});
+    r().fillCircle(kn, s(9) + s(3) * hot, readOnly ? Color{150, 160, 175, 255} : Color::white());
     char buf[32];
     std::snprintf(buf, sizeof(buf), fmt, value);
     label(buf, {rc.right() - s(16), rc.center().y}, 20, theme_.textDim, Align::Right, FontFace::Body, VAlign::Middle);
@@ -562,8 +616,14 @@ bool UIContext::cycle(const std::string& name, const Rect& rc, const std::string
     label(t, {rc.x + s(20), rc.center().y}, fitFont(t, FontFace::Body, 22.0f, left.x - rc.x - s(28)), readOnly ? theme_.textDim : theme_.text,
           Align::Left, FontFace::Body, VAlign::Middle);
     if (!readOnly) {  // no arrows on a value that cannot change
-        label("<", left.center(), 24, Color::lerp(theme_.textDim, theme_.accent, hot), Align::Center, FontFace::Bold, VAlign::Middle);
-        label(">", right.center(), 24, Color::lerp(theme_.textDim, theme_.accent, hot), Align::Center, FontFace::Bold, VAlign::Middle);
+        // 2.159: drawn chevrons, pushed outwards for a moment when the value changes.
+        const Color ac = Color::lerp(theme_.textDim, theme_.accent, hot);
+        if (changedNow) anims_[wid ^ 0x2f6b1d3u] = 1.0f;
+        const float a = s(6.5f), nudge = s(4.0f) * anim(wid ^ 0x2f6b1d3u, false, 5.0f);
+        for (int side = -1; side <= 1; side += 2) {
+            const Vec2 c = (side < 0 ? left : right).center() + Vec2{side * nudge, 0.0f};
+            r().fillTriangle({c.x + side * a, c.y}, {c.x - side * a * 0.6f, c.y - a}, {c.x - side * a * 0.6f, c.y + a}, ac);
+        }
     }
     label(options[index], {(left.right() + right.x) * 0.5f, rc.center().y},
           fitFont(options[index], FontFace::Bold, 22.0f, right.x - left.right() - s(8), 0.5f),
@@ -897,6 +957,15 @@ bool UIContext::listItem(const std::string& name, const Rect& rc, const std::str
     Renderer& rr = r();
     Color bg = selected ? Color{30, 70, 90, 235} : Color{16, 24, 46, 200};
     rr.fillRoundedRect(rc, s(6), Color::lerp(bg, Color{36, 56, 96, 240}, hot * 0.6f));
+    // 2.159: glass, a lit bar at the left under the pointer or the focus (when the row has no colour of its
+    // own there), and the focus breathing around the row when it was reached with the keyboard or a gamepad.
+    rr.fillRoundedRectGradient({rc.x + s(1), rc.y + s(1), rc.w - s(2), rc.h * 0.5f}, s(6),
+                               Color{200, 235, 255, static_cast<uint8_t>(10.0f + 16.0f * hot)}, Color{200, 235, 255, 0});
+    if (!accent.a && hot > 0.01f) rr.fillRoundedRect({rc.x + s(4), rc.y + s(6), s(3), rc.h - s(12)}, s(1.5f), theme_.accent.withAlphaF(hot));
+    if (isFocus && !pointerMode_) {
+        const float p = 0.5f + 0.5f * std::sin(time_ * 4.5f);
+        rr.drawRoundedRect({rc.x - s(2), rc.y - s(2), rc.w + s(4), rc.h + s(4)}, s(8), theme_.accent.withAlphaF(0.2f + 0.35f * p), std::max(1.0f, s(1.5f)));
+    }
     if (selected || hot > 0.01f)
         rr.drawRoundedRect(rc, s(6), theme_.accent.withAlphaF(selected ? 0.8f : 0.5f * hot), std::max(1.0f, s(1.5f)));
     if (accent.a) rr.fillRoundedRect({rc.x + s(4), rc.y + s(6), s(4), rc.h - s(12)}, s(2), accent);
@@ -944,7 +1013,8 @@ bool UIContext::tabs(const std::string& name, const Rect& rc, const std::vector<
         float hot = anim(wid, hovered || i == active);
         Renderer& rr = r();
         rr.fillRoundedRect(tr, s(6), Color::lerp(Color{16, 22, 42, 220}, Color{28, 64, 84, 240}, i == active ? 1.0f : hot * 0.4f));
-        if (i == active) rr.fillRect({tr.x + s(8), tr.bottom() - s(3), tr.w - s(16), s(3)}, theme_.accent);
+        rr.fillRoundedRectGradient({tr.x + s(1), tr.y + s(1), tr.w - s(2), tr.h * 0.5f}, s(6),
+                                   Color{200, 235, 255, static_cast<uint8_t>(i == active ? 26 : 8.0f + 14.0f * hot)}, Color{200, 235, 255, 0});
         // The counter first (its own place at the right), then the label in what is left.
         int count = i < static_cast<int>(badges.size()) ? badges[static_cast<size_t>(i)] : 0;
         const bool urgent = count > 0;
@@ -962,6 +1032,16 @@ bool UIContext::tabs(const std::string& name, const Rect& rc, const std::vector<
         float fs = std::min(common, fitFont(labels[i], FontFace::Bold, 21.0f, room.w - s(10), 0.55f));
         std::string shown = elide(labels[i], FontFace::Bold, fs, room.w - s(8));
         label(shown, room.center(), fs, i == active ? Color::white() : theme_.textDim, Align::Center, FontFace::Bold, VAlign::Middle);
+    }
+    // 2.159: the active tab's underline slides from the tab left to the new one, a light rising from it.
+    float& at = anims_[id(name) ^ 0x7ab1e5u];
+    at += (static_cast<float>(active) - at) * std::min(1.0f, dt_ * 14.0f);
+    if (std::fabs(at - static_cast<float>(active)) < 0.002f) at = static_cast<float>(active);
+    const Rect under{rc.x + at * w + s(10), rc.bottom() - s(3), w - s(20), s(3)};
+    if (under.w > 0.0f) {
+        Renderer& rr = r();
+        rr.fillGradientV({under.x, under.y - s(7), under.w, s(7)}, theme_.accent.withAlpha(0), theme_.accent.withAlpha(46));
+        rr.fillRoundedRect(under, s(1.5f), theme_.accent);
     }
     if (changedNow) {
         app_->resources().playSound("sounds/ui_move.wav", 0.6f);
@@ -1007,6 +1087,12 @@ void UIContext::endScroll() {
     // the pointer; while the button stays down the content follows the pointer, also outside
     // the lane. No other widget reacts to that press (it owns the mouse until released).
     if (sc.content > sc.view.h) {
+        // 2.159: a shade at an edge with more behind it (the list goes on), and the bar's lane.
+        const float offNow = scrolls_[sc.id], maxOffNow = sc.content - sc.view.h, fade = std::min(s(22), sc.view.h * 0.15f);
+        const Color shade{0, 2, 8, 120}, none{0, 2, 8, 0};
+        if (offNow > 0.5f) r().fillGradientV({sc.view.x, sc.view.y, sc.view.w - s(12), fade}, shade, none);
+        if (offNow < maxOffNow - 0.5f) r().fillGradientV({sc.view.x, sc.view.bottom() - fade, sc.view.w - s(12), fade}, none, shade);
+        r().fillRoundedRect({sc.view.right() - s(6), sc.view.y, s(4), sc.view.h}, s(2), Color{200, 230, 255, 14});
         float k = sc.view.h / sc.content;
         float barH = std::max(s(30), sc.view.h * k);
         const float travel = std::max(1.0f, sc.view.h - barH);

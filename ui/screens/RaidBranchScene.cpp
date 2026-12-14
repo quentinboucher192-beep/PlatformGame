@@ -163,7 +163,7 @@ public:
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
         bg_.render(g_, 0.6f);
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{20, 8, 12, 150});
+        ui.dim(Color{20, 8, 12, 150});
         const bool top = g_.app.topScene() == this;
         ui.inputEnabled = top;
         ui.pushId("branch");

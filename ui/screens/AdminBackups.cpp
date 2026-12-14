@@ -530,7 +530,7 @@ void AdminBackups::drawImport(Rect& area) {
 
 void AdminBackups::drawModal() {
     UIContext& ui = g_.ui;
-    ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 185});
+    ui.dim(Color{2, 4, 12, 185});
     Rect box{ui.screenW() * 0.5f - ui.s(360), ui.screenH() * 0.5f - ui.s(190), ui.s(720), ui.s(380)};
     cframe::panel(ui, box, true, 18);
     ui.pushId("backups-dl");

@@ -704,7 +704,7 @@ private:
 
     void drawCaptureModal() {
         UIContext& ui = g_.ui;
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, {0, 0, 0, 150});
+        ui.dim(Color{0, 0, 0, 150});
         Rect m = Rect::fromCenter({ui.screenW() * 0.5f, ui.screenH() * 0.5f}, {ui.s(760), ui.s(240)});
         cframe::panel(ui, m, true, 16);
         const std::string title = std::string("Nouvelle commande : ") + actionLabel(captureAction_);

@@ -1058,7 +1058,7 @@ void AdminModeration::drawRecord(const Json& r, const RecordLayout& L, Vec2 o) {
 void AdminModeration::drawModal() {
     if (dialog_ == Dialog::None) return;
     UIContext& ui = g_.ui;
-    ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 175});
+    ui.dim(Color{2, 4, 12, 175});
     const bool remove = dialog_ == Dialog::RemoveComment;
     DialogTexts t;
     if (remove) {

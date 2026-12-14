@@ -39622,6 +39622,12 @@
    ]
   },
   {
+   "fr": "Fenêtres et modals : le fond s'assombrit en fondu, les bords plus sombres ; une liste montre une ombre en haut ou en bas tant qu'il reste du contenu à faire défiler.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Fermer",
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp",
@@ -65742,6 +65748,12 @@
    ]
   },
   {
+   "fr": "Manette et clavier : l'élément choisi est entouré d'un halo qui respire, facile à suivre depuis le canapé.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Manette PlayStation",
    "where": [
     "engine/input/Devices.cpp"
@@ -66941,6 +66953,12 @@
    "fr": "Menus",
    "where": [
     "data/music/tracks.json"
+   ]
+  },
+  {
+   "fr": "Menus plus beaux et plus lisibles : panneaux en verre avec une ombre douce et un reflet, boutons en relief qui s'éclairent au survol, onglets dont le soulignement glisse d'un onglet à l'autre, listes, interrupteurs, curseurs et sélecteurs retravaillés.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -72690,6 +72708,12 @@
    "fr": "Nova et niveaux",
    "where": [
     "game/content/AssetCatalog.cpp"
+   ]
+  },
+  {
+   "fr": "Nova et ses 22 combinaisons retrouvent leurs textures haute résolution ×4, perdues depuis l'ajout des poses de monte en 2.157.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -107872,6 +107896,12 @@
    "fr": "Transférez d'abord le projet à un autre membre, ou supprimez-le.",
    "where": [
     "server/src/projects.ts"
+   ]
+  },
+  {
+   "fr": "Transitions entre les écrans adoucies, avec une ligne de lumière au moment du passage.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {

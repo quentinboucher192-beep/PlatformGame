@@ -676,7 +676,7 @@ private:
         const int n = static_cast<int>(res.size());
         gotoSel_ = std::clamp(gotoSel_, 0, std::max(0, n - 1));
         const adminnav::GotoLayout L = adminnav::gotoLayout(ui, n);
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 185});
+        ui.dim(Color{2, 4, 12, 185});
         cframe::panel(ui, L.box, true, 18);
         ui.pushId("goto");
         // The frame it opens in: the click, Entrée or A that opened it does nothing more here.
@@ -1521,7 +1521,7 @@ private:
     void drawDevice() {
         UIContext& ui = g_.ui;
         const std::string name = jstr(devicePlayer_, "username");
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 185});
+        ui.dim(Color{2, 4, 12, 185});
         Rect box{ui.screenW() * 0.5f - ui.s(400), ui.screenH() * 0.5f - ui.s(290), ui.s(800), ui.s(580)};
         cframe::panel(ui, box, true, 18);
         ui.pushId("device");
@@ -1594,7 +1594,7 @@ private:
         UIContext& ui = g_.ui;
         bool grant = jstr(confirmPlayer_, "role") != "admin";
         std::string name = jstr(confirmPlayer_, "username");
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 185});
+        ui.dim(Color{2, 4, 12, 185});
         Rect box{ui.screenW() * 0.5f - ui.s(340), ui.screenH() * 0.5f - ui.s(190), ui.s(680), ui.s(380)};
         Color edge = grant ? ui.theme().warm : ui.theme().danger;
         cframe::panel(ui, box, true, 18);

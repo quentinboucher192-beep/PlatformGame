@@ -1444,7 +1444,7 @@ void AdminReports::exportReport() {
 void AdminReports::drawModal() {
     if (confirmDelete_.empty()) return;
     UIContext& ui = g_.ui;
-    ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 185});
+    ui.dim(Color{2, 4, 12, 185});
     const float w = std::min(ui.s(640), ui.screenW() - ui.s(40));
     float h = ui.s(250);
     Rect box{ui.screenW() * 0.5f - w * 0.5f, ui.screenH() * 0.5f - h * 0.5f, w, h};

@@ -601,7 +601,7 @@ public:
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
         bg_.render(g_, 0.6f);
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{8, 12, 28, 190});
+        ui.dim(Color{8, 12, 28, 190});
         const bool top = g_.app.topScene() == this;
         ui.inputEnabled = top && !reviews_.modal() && !contribOpen_;
         ui.pushId("recap");

@@ -2117,7 +2117,7 @@ public:
 
     void drawInvite() {
         UIContext& ui = g_.ui;
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 10, 200});
+        ui.dim(Color{2, 4, 10, 200});
         const float rowH = ui.s(58), gap = ui.s(8);
         const size_t n = friends_.is_array() ? friends_.size() : 0;
         const float W = std::min(ui.s(640), ui.screenW() - ui.s(40));

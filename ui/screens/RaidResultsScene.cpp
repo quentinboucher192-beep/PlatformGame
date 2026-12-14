@@ -119,7 +119,7 @@ public:
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
         bg_.render(g_, 0.6f);
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{12, 10, 30, 160});
+        ui.dim(Color{12, 10, 30, 160});
         const bool top = g_.app.topScene() == this;
         // 2.77.4: the review's editor over it answers alone; 2.78: the detailed table too.
         ui.inputEnabled = top && !reviews_.modal() && !contribOpen_;

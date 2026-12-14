@@ -486,7 +486,7 @@ void RaidReviewsPanel::draw(const Rect& r) {
 void RaidReviewsPanel::drawModal() {
     if (modal_ == Modal::None) return;
     UIContext& ui = g_.ui;
-    ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 175});
+    ui.dim(Color{2, 4, 12, 175});
     ui.pushId("reviews/editor");
     bool close = false;
     if (modal_ == Modal::Editor) {

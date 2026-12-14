@@ -59,6 +59,11 @@ public:
 
     // --------------------------------------------------------------- draw
     void panel(const Rect& r, bool highlight = false, float radius = 10.0f);
+    /// 2.159: a soft shadow under a raised piece (a panel, a dialog, a button), `depth` pixels deep.
+    void shadow(const Rect& r, float radius, float depth);
+    /// 2.159: the veil under a dialog: `c` over the whole screen, the edges darker, faded in over
+    /// its first 0.16 s (a veil not drawn on the previous frame starts again).
+    void dim(Color c);
     /// Font size (unscaled) at which `t` fits in `room` pixels, never below minScale * size.
     float fitFont(const std::string& t, FontFace face, float size, float room, float minScale = 0.55f);
     /// `t` shortened with « … » (on a character boundary) so that it fits `room` at `size`.
@@ -272,6 +277,8 @@ private:
     WidgetId followedFocus_ = 0;
     WidgetId lastFocus_ = 0;
     uint64_t frame_ = UINT64_MAX;
+    uint64_t dimFrame_ = UINT64_MAX - 1;  // 2.159: the last frame a veil was drawn, and when it appeared
+    float dimStart_ = 0.0f;
     int pillsDrawn_ = 0;  // 2.84: « NOUVEAU » pills drawn this frame
     bool ended_ = false;
 };

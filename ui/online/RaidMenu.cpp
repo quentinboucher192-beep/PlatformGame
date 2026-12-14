@@ -413,7 +413,7 @@ MenuAction drawMenu(UIContext& ui, Menu& m, const MenuData& d) {
     // Its keys move in the menu only: the focus never travels to its buttons (mouse only).
     ui.consumeNavigation(true, true);
     const MenuLayout L = layoutMenu(ui);
-    ui.r().fillRect({0.0f, 0.0f, ui.screenW(), ui.screenH()}, Color{2, 4, 10, 110});
+    ui.dim(Color{2, 4, 10, 110});
     // 2.79: opaque (the game goes on under it: nothing of it shows under its texts).
     ui.r().fillRoundedRect(L.panel, ui.s(16), Color{16, 22, 46, 255});
     ui.r().drawRoundedRect(L.panel, ui.s(16), ui.theme().accent.withAlpha(150), std::max(1.0f, ui.s(1.5f)));

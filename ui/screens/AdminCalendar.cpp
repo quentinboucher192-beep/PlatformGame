@@ -2074,7 +2074,7 @@ void AdminCalendar::drawModal() {
     if (itemPicker_) return drawItemPicker();
     if (!picker_) return;
     UIContext& ui = g_.ui;
-    ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 185});
+    ui.dim(Color{2, 4, 12, 185});
     std::vector<const PowerDefinition*> powers;
     for (const PowerDefinition* d : g_.content.powers())
         if (d && g_.content.isNativePower(d->id)) powers.push_back(d);

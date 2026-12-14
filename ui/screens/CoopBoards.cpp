@@ -132,7 +132,7 @@ public:
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
         const bool top = g_.app.topScene() == this;
         ui.inputEnabled = top;
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 10, 205});
+        ui.dim(Color{2, 4, 10, 205});
         const float W = std::min(ui.screenW() - ui.s(40), ui.s(1100)), H = std::min(ui.screenH() - ui.s(40), ui.s(860));
         const Rect box{(ui.screenW() - W) * 0.5f, (ui.screenH() - H) * 0.5f, W, H};
         ui.r().fillRoundedRect(box, ui.s(18), Color{9, 14, 32, 248});

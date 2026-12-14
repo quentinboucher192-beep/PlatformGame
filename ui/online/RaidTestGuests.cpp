@@ -653,7 +653,7 @@ void RaidTestGuests::draw() {
     const bool attached = !testId_.empty();
     const Layout L = layout(ui, attached);
     const int64_t now = nowUtc(skew_);
-    ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 180});
+    ui.dim(Color{2, 4, 12, 180});
     ui.r().fillRoundedRect(L.box, ui.s(18), Color{9, 14, 32, 250});
     ui.r().drawRoundedRect(L.box, ui.s(18), kGold, ui.s(1.5f));
     ui.pushId("raidtestguests");

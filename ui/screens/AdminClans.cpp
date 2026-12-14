@@ -176,7 +176,7 @@ void AdminClans::drawRow(const Json& c, const Rect& row) {
 
 void AdminClans::drawModal() {
     UIContext& ui = g_.ui;
-    ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 175});
+    ui.dim(Color{2, 4, 12, 175});
     const bool rename = mode_ == Mode::Rename;
     const std::string who = clans::tagged(jstr(target_, "name"), jstr(target_, "tag"));
     const float w = std::min(ui.screenW() - ui.s(40), ui.s(680)), tw = w - ui.s(60);

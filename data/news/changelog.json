@@ -1,4 +1,11 @@
 {
+  "2.159.0": [
+    "Menus plus beaux et plus lisibles : panneaux en verre avec une ombre douce et un reflet, boutons en relief qui s'éclairent au survol, onglets dont le soulignement glisse d'un onglet à l'autre, listes, interrupteurs, curseurs et sélecteurs retravaillés.",
+    "Manette et clavier : l'élément choisi est entouré d'un halo qui respire, facile à suivre depuis le canapé.",
+    "Fenêtres et modals : le fond s'assombrit en fondu, les bords plus sombres ; une liste montre une ombre en haut ou en bas tant qu'il reste du contenu à faire défiler.",
+    "Transitions entre les écrans adoucies, avec une ligne de lumière au moment du passage.",
+    "Nova et ses 22 combinaisons retrouvent leurs textures haute résolution ×4, perdues depuis l'ajout des poses de monte en 2.157."
+  ],
   "2.158.0": [
     "Plus de boss affronté avec le seul dash et l'attaque au corps à corps : avant chaque boss de la campagne, une attaque à distance est portée ou proposée par une station de pouvoirs (Onde énergétique, Tir chargé, Lame boomerang, Boomerang chargé ou Bombe plasma, selon le niveau).",
     "Les niveaux de la campagne commencent avec 2 pouvoirs au lieu de 4 (Les Ruines Suspendues gardent leur départ sans pouvoir, les arènes leurs pouvoirs) : les autres arrivent par les stations, au moment où le parcours les demande.",

@@ -161,6 +161,7 @@ Vec2 title(UIContext& ui, const std::string& text, Vec2 pos, float size, Align a
 
 void panel(UIContext& ui, const Rect& r, bool highlight, float radius) {
     const float u = unit(ui);
+    ui.shadow(r, 14.0f * u, (highlight ? 22.0f : 10.0f) * u);  // 2.159: lifted from the scene, a dialog the most
     // A dark base under the glass: the content stays readable over the planets (and a dialog
     // hides what is under it).
     ui.r().fillRoundedRect(r, 14.0f * u, Color{6, 10, 24, 255}.withAlpha(highlight ? 235 : 120));

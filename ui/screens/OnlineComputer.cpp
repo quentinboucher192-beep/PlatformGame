@@ -195,7 +195,7 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 200});
+        ui.dim(Color{2, 4, 12, 200});
         Rect box{ui.screenW() * 0.5f - ui.s(430), ui.screenH() * 0.5f - ui.s(250), ui.s(860), ui.s(500)};
         ui.r().fillRoundedRect(box, ui.s(18), Color{9, 14, 32, 250});
         ui.r().drawRoundedRect(box, ui.s(18), ui.theme().accent.withAlphaF(0.55f), ui.s(1.5f));

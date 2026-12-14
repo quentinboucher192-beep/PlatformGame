@@ -1923,7 +1923,7 @@ public:
         UIContext& ui = g_.ui;
         const UITheme& th = ui.theme();
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 10, 200});
+        ui.dim(Color{2, 4, 10, 200});
         const int cols = pick_.available.size() > 4 ? 3 : 2;
         const int rows = static_cast<int>((pick_.available.size() + cols - 1) / cols);
         const float cellH = ui.s(58), cgap = ui.s(10);

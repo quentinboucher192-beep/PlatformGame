@@ -1423,7 +1423,7 @@ private:
     // --------------------------------------------------------------- modals
     void drawModal() {
         UIContext& ui = g_.ui;
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 170});
+        ui.dim(Color{2, 4, 12, 170});
         if (modal_ == Modal::NewGroup) drawNewGroup();
         else if (modal_ == Modal::Members) drawMembers();
         else drawConfirm();

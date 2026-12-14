@@ -270,7 +270,7 @@ AdminEnemies::CreateLayout AdminEnemies::createLayout(UIContext& ui, const std::
 void AdminEnemies::drawCreate() {
     UIContext& ui = g_.ui;
     Created& c = *create_;
-    ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{0, 0, 0, 150});
+    ui.dim(Color{0, 0, 0, 150});
     const std::string message = !c.error.empty() ? c.error
                                 : c.sending      ? std::string("Publication en ligne…")
                                                  : "Elle joue cette animation en attendant qu'un import lui en donne une à elle. Elle est publiée en "
@@ -440,7 +440,7 @@ AdminEnemies::ExportLayout AdminEnemies::exportLayout(UIContext& ui, const std::
 void AdminEnemies::drawExport() {
     UIContext& ui = g_.ui;
     Export& e = *export_;
-    ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{0, 0, 0, 150});
+    ui.dim(Color{0, 0, 0, 150});
     std::vector<std::string> paths;
     if (!e.path.empty()) paths.push_back(e.path);
     if (!e.folder.empty()) paths.push_back(e.folder);
@@ -815,7 +815,7 @@ void AdminEnemies::drawImport() {
     UIContext& ui = g_.ui;
     pollImport();  // a file window answered (it may replace the window's state: read after)
     Import& im = *import_;
-    ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{0, 0, 0, 150});
+    ui.dim(Color{0, 0, 0, 150});
     ui.pushId("enemiesimport");
     if (im.step == 0) {
         const std::string message = im.readError;

@@ -38,7 +38,7 @@ std::string stamp(const std::string& iso) {
 
 /// The frame of the windows: a dark veil, a box centred, its title; returns the inside.
 Rect modalFrame(UIContext& ui, float w, float h, const std::string& kicker, const std::string& title, Color accent) {
-    ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 205});
+    ui.dim(Color{2, 4, 12, 205});
     w = std::min(w, ui.screenW() - ui.s(40));
     h = std::min(h, ui.screenH() - ui.s(40));
     Rect box{ui.screenW() * 0.5f - w * 0.5f, ui.screenH() * 0.5f - h * 0.5f, w, h};

@@ -1333,7 +1333,7 @@ public:
 
     void drawEnd() {
         UIContext& ui = g_.ui;
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 10, 190});
+        ui.dim(Color{2, 4, 10, 190});
         const int n = world_->teamSize();
         // 2.131: online and on the local network, « Rejouer » asks the relay for the same level again with the same team
         // (a toggle: every player asking starts it); who asked and who left is shown beside each player, and the line
@@ -1738,7 +1738,7 @@ private:
     /// for « Revenir dans la partie » there).
     void drawReconnect() {
         UIContext& ui = g_.ui;
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 10, 170});
+        ui.dim(Color{2, 4, 10, 170});
         const uint64_t now = SDL_GetTicks();
         const int left = now >= keptUntil_ ? 0 : static_cast<int>((keptUntil_ - now + 999) / 1000);
         Rect box = centred(ui.s(720), ui.s(270));

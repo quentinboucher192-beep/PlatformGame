@@ -294,7 +294,7 @@ void AdminEnemies::sendDelete() {
 void AdminEnemies::drawDelete() {
     UIContext& ui = g_.ui;
     Deletion& del = *delete_;
-    ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{0, 0, 0, 150});
+    ui.dim(Color{0, 0, 0, 150});
     const std::string title = "Supprimer « " + del.name + " » ?";
     const std::string confirm = "Tapez son identifiant « " + del.id + " » pour confirmer :";
     const Json usedBy = jfield(del.usage, "used_by", Json::array());

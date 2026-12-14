@@ -5908,7 +5908,7 @@ public:
 
     void drawEnd() {
         UIContext& ui = g_.ui;
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 10, 190});
+        ui.dim(Color{2, 4, 10, 190});
         Rect box = centred(ui.s(620), ui.s(260));
         ui.panel(box, true, 16);
         fit(ui, test_ ? "FIN DU TEST" : "FIN DE L'INSTANCE", {box.center().x, box.y + ui.s(44)}, 32, box.w - ui.s(48), kText, FontFace::Title, Align::Center);
