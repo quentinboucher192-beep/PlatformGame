@@ -1088,6 +1088,12 @@
    ]
   },
   {
+   "fr": "19 nouvelles particules dessinées : pétales, feuilles, flocons, gouttes, bulles, éclats, plumes, flammes, éclairs, runes, cœurs, engrenages, étoiles à quatre branches, bouffées, ondes de choc, traînées, débris, feux follets et confettis.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "19 POUVOIRS À DÉBLOQUER",
    "where": [
     "data/trailer/trailer.json"
@@ -1384,6 +1390,12 @@
    "fr": "60 images/s",
    "where": [
     "ui/widgets/AssetPreview.cpp"
+   ]
+  },
+  {
+   "fr": "63 nouveaux effets de particules (pluie, neige, pétales, éclats de glace et de verre, débris, éclairs, parade, bouclier brisé, étoiles d'étourdissement, cœurs de soin, confettis, feux d'artifice, rayons de déblocage, flammes de rage, aura de boss…), dans la liste des effets des éditeurs comme les autres.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -34992,6 +35004,12 @@
    ]
   },
   {
+   "fr": "En jeu : la rage d'un boss s'embrase et sa nouvelle phase vole en éclats ; un robot vaincu perd ses engrenages, un ennemi lourd ses débris ; un totem brisé, un ennemi étourdi, une parade, un slime qui se divise, la sortie, un cœur ramassé, un pouvoir débloqué, le saut mural, la nage, l'atterrissage lourd, le planeur, le ralenti du temps et les comètes d'Asterion ont leur nouvel effet.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "En jeu : une texture publiée est téléchargée en arrière-plan, vérifiée et copiée dans ton dossier, puis une fenêtre « Nouvelles textures » s'ouvre dans les menus (jamais pendant une partie) avec la progression et l'avant/après. Les textures changent sans relancer le jeu, et restent hors ligne.",
    "where": [
     "data/news/changelog.json"
@@ -61954,6 +61972,12 @@
    "fr": "Les paramètres de la combinaison prennent aussi ces couleurs (son apparence simple, sans image).",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "Les particules sont seulement visuelles : les replays, les records et les parties en ligne ne changent pas.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {

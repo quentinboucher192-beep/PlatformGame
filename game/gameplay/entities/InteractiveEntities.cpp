@@ -108,6 +108,7 @@ void ExitEntity::onPlayerEnter(GameWorld& w) {
         return;
     }
     w.particles().emit("portal_burst", box.center(), 1.5f);
+    w.particles().emit("confetti_gold", box.center(), 1.0f);
     w.reachExit(*this);
 }
 

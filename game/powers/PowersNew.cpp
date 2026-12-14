@@ -13,6 +13,7 @@ void TimeSlowPower::onActivate(Player& p, GameWorld& w) {
     w.playSound("sounds/teleport_in.wav", p.center(), 0.9f, 0.6f);
     w.flash(def_.color, 0.2f);
     w.particles().emit("teleport_out", p.center(), 1.4f);
+    w.particles().emit("time_stop_gears", p.center(), 1.0f);
     p.setCastPose(0.2f);
     w.rumble(0.2f, 0.2f, 120);
 }

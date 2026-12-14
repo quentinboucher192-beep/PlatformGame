@@ -43,6 +43,7 @@ void GlidePower::handleInput(Player& p, GameWorld& w, const PlayerInput& in, flo
     if (trailTimer_ <= 0.0f) {
         trailTimer_ = 0.08f;
         w.particles().emit("glide_trail", p.center() + Vec2{-p.facing * 6.0f, -8.0f}, 1.0f);
+        if (w.fxRng().chance(0.25f)) w.particles().emit("glide_feathers", p.center() + Vec2{-p.facing * 6.0f, -8.0f}, 1.0f);  // one trail tick in four
     }
 }
 

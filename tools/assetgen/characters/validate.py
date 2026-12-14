@@ -359,6 +359,13 @@ STATIC = {
     "textures/fx/dust.png": (80, 16), "textures/fx/slash.png": (192, 32), "textures/fx/hit.png": (120, 24),
     "textures/fx/explosion.png": (384, 48), "textures/fx/shield.png": (288, 48),
     "textures/fx/teleport.png": (256, 32), "textures/fx/warning.png": (16, 16),
+    "textures/fx/petal.png": (128, 32), "textures/fx/leaf.png": (128, 32), "textures/fx/snowflake.png": (32, 32),
+    "textures/fx/drop.png": (32, 32), "textures/fx/bubble.png": (32, 32), "textures/fx/shard.png": (32, 32),
+    "textures/fx/feather.png": (32, 32), "textures/fx/flame.png": (192, 32), "textures/fx/bolt.png": (128, 32),
+    "textures/fx/rune.png": (128, 32), "textures/fx/heart.png": (32, 32), "textures/fx/gear.png": (32, 32),
+    "textures/fx/star4.png": (32, 32), "textures/fx/puff.png": (192, 32), "textures/fx/shockwave.png": (64, 64),
+    "textures/fx/streak.png": (32, 32), "textures/fx/debris.png": (32, 32), "textures/fx/wisp.png": (128, 32),
+    "textures/fx/confetti.png": (128, 32),
     "ui/app_icon.png": (256, 256),
 }
 # Horlogerie (simulation 23): the sheets of the clockwork objects (a row per world) and their icons.

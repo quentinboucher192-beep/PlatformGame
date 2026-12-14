@@ -354,6 +354,7 @@ void Enemy::fixedUpdate(GameWorld& w, float dt) {
             w.flashAt(box, {255, 60, 40, 255}, 0.2f);
             w.shakeAt(box, 0.5f, this);  // 2.129: its rage, for everyone (weak in a team)
             w.particles().emit("boss_phase", box.center(), 1.5f);
+            w.particles().emit("boss_enrage_flames", box.center(), 1.5f);
             // The level may answer (2.33: the arena of Singularis closes in).
             if (!objectId_.empty()) w.emit(objectId_, "bossEnrage");
         }
@@ -758,6 +759,7 @@ void Enemy::enterPhase(GameWorld& w, int next) {
     w.shakeAt(box, 0.7f, this);  // 2.129: its new phase, for everyone (weak in a team, where it is seen or in its arena)
     w.flashAt(box, {255, 77, 109, 255}, 0.25f);
     w.particles().emit("boss_phase", box.center(), 2.0f);
+    w.particles().emit("phase_shatter", box.center(), 1.5f);
     if (!ph.enterText.empty()) {
         WorldMessage m;
         m.style = WorldMessage::Style::Boss;
@@ -1014,6 +1016,8 @@ void Enemy::kill(GameWorld& w) {
     playClip(anim_.has("death") ? "death" : "hurt", true);
     w.playSound(def_.deathSound, box.center(), 1.0f);
     w.particles().emit(def_.isBoss ? "boss_death" : "enemy_death", box.center(), def_.isBoss ? 2.5f : 1.0f);
+    if (def_.family == EnemyFamily::Robot) w.particles().emit("gear_burst", box.center(), 1.0f);
+    if (def_.family == EnemyFamily::Heavy) w.particles().emit("stone_debris", box.center(), 1.0f);
     w.shake(def_.isBoss ? 1.0f : 0.2f);  // 2.129: the blow that felled it shakes its player's view (else the world's, here)
     if (def_.isBoss) w.shakeWitnesses(box, 1.0f, this);  // a boss's fall: the others feel the world's weak part
     EnemyMechanics::onKilled(*this, w);  // 2.109: its blast, its pack, a stolen power given back, its twin

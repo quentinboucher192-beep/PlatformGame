@@ -248,6 +248,29 @@ White or near-white so they can be tinted at runtime unless noted.
 | `shield.png` | 288x48 | 6 frames 48x48 bubble (cyan, translucent) |
 | `teleport.png` | 256x32 | 8 frames 32x32 vertical light burst (cyan/violet) |
 | `warning.png` | 16x16 | red "!" alert icon for enemy telegraphs (coloured) |
+| `petal.png` | 128x32 | 4 frames 32x32 petal tumbling (face, half, edge-on, back) |
+| `leaf.png` | 128x32 | 4 frames 32x32 leaf with its vein, tumbling |
+| `snowflake.png` | 32x32 | six-branch crystal |
+| `drop.png` | 32x32 | water drop / streak, long axis along +x, head on the right (for `stretch`) |
+| `bubble.png` | 32x32 | thin ring with a highlight, nearly empty centre |
+| `shard.png` | 32x32 | crystal / glass shard, facets in several greys |
+| `feather.png` | 32x32 | feather (shaft and vanes) |
+| `flame.png` | 192x32 | 6 frames 32x32 flame lick thinning out, tip toward +x |
+| `bolt.png` | 128x32 | 4 frames 32x32 small electric arcs |
+| `rune.png` | 128x32 | 4 frames 32x32 arcane glyphs (line art, soft glow) |
+| `heart.png` | 32x32 | heart with soft shading, lobes toward +x |
+| `gear.png` | 32x32 | cog, 8 teeth and a hole |
+| `star4.png` | 32x32 | four-pointed twinkle, long thin rays |
+| `puff.png` | 192x32 | 6 frames 32x32 cloud puff appearing, swelling, thinning out |
+| `shockwave.png` | 64x64 | soft thick ring, bright outer edge |
+| `streak.png` | 32x32 | soft horizontal line fading at both ends (for `stretch`) |
+| `debris.png` | 32x32 | rock chunk, lit top-left face |
+| `wisp.png` | 128x32 | 4 frames 32x32 flickering soul flame, tip toward +x |
+| `confetti.png` | 128x32 | 4 frames 32x32 rectangle flipping (full, thin, full back) |
+
+The 32x32 frames are smooth (drawn 4 times finer, then averaged). An unstretched particle is drawn at a random rotation:
+`flame`, `wisp` and `heart` point their top toward +x and their presets set a tiny `stretch` (0.002) so they turn
+along their velocity and rise upright.
 
 ## 11. UI (`ui/`)
 
@@ -596,6 +619,21 @@ three others (`DecorAtlas::builtinAtlases`, `AssetCatalog`, `tools/levelgen/leve
   * Singularis: collapsed_heart (anim 4, glow), star_prominence (anim 4, glow), shell_seam (anim 4, glow).
 * Particles (`data/effects/effects.json`, display only): `embers_rose`, `bubbles_rising`, `golden_feathers`,
   `geode_dust`, `soul_motes`, `star_motes`.
+
+The particles of the §10 smooth textures (`data/effects/effects_extra.json`, display only), usable from `emitter`
+objects, level events and the editor:
+* ambiences (one slow particle per emitter tick): `aethra_petals`, `aethra_light_motes`, `sanctuary_glints`,
+  `rain_light`, `rain_heavy`, `cave_drips`, `waterfall_mist`, `leaves_swirl`, `pollen_drift`, `dust_motes`,
+  `sand_drift`, `snow_crystals`, `ice_glitter`, `cinders_swirl`, `void_wisps`, `soul_wisps`, `clock_gears_drift`,
+  `fog_bank`, `electric_crackle`, `bubbles_deep`, `feathers_drift`;
+* impacts and combat: `shock_ring`, `impact_star`, `crit_burst`, `ice_shatter`, `glass_shatter`, `stone_debris`,
+  `electric_zap`, `fire_lick`, `poison_puff`, `slime_splat`, `parry_flash`, `shield_shatter`, `stun_stars`,
+  `curse_wisps`, `heal_hearts`, `smoke_puff_big`, `spark_shower`, `gear_burst`, `rune_burst`, `water_drops`;
+* movement: `footstep_snow`, `footstep_leaves`, `footstep_splash`, `speed_lines`, `land_shockwave`, `wall_kick_puff`,
+  `glide_feathers`, `swim_bubbles`;
+* rewards and bosses: `heart_burst`, `confetti_gold`, `confetti_cyan`, `confetti_pink`, `unlock_rays`,
+  `firework_burst`, `firework_glitter`, `boss_enrage_flames`, `phase_shatter`, `arena_dust_fall`, `meteor_trail`,
+  `rift_sparks`, `time_stop_gears`, `boss_aura_wisps`.
 
 ## 21. 2.140: the props of Asterion's arenas
 

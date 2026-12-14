@@ -340,11 +340,313 @@ def warning():
     return outline_rgba(img, color=OUTLINE)
 
 
+# --- Smooth particle textures (data/effects/effects_extra.json): white/grey, drawn SS times finer then averaged.
+# An unstretched particle is drawn at a random rotation: the shapes that must stay upright (flame, wisp, heart) point
+# their top toward +x and their presets use a tiny `stretch` (0.002), so they turn along their velocity.
+SS = 4
+
+
+def _hi(w=32, h=32):
+    ys, xs = np.mgrid[0:h * SS, 0:w * SS]
+    return (xs + 0.5) / SS, (ys + 0.5) / SS
+
+
+def _smooth(a, v=1.0):
+    """Supersampled alpha and grey (0..1) -> antialiased RGBA (the grey averaged under the alpha)."""
+    a = np.clip(a, 0, 1)
+    h, w = a.shape[0] // SS, a.shape[1] // SS
+    am = a.reshape(h, SS, w, SS).mean((1, 3))
+    g = (a * v).reshape(h, SS, w, SS).mean((1, 3)) / np.maximum(am, 1e-6)
+    img = rgba_from(am)
+    img[..., :3] = np.clip(g * 255 + 0.5, 0, 255).astype(np.uint8)[..., None]
+    img[img[..., 3] == 0] = 0
+    return img
+
+
+def _sstep(e0, e1, x):
+    t = np.clip((x - e0) / (e1 - e0), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def _local(x, y, cx, cy, ang):
+    c, s = math.cos(ang), math.sin(ang)
+    return (x - cx) * c + (y - cy) * s, -(x - cx) * s + (y - cy) * c
+
+
+def _lines(x, y, segs):
+    """Distance to the nearest segment (x0, y0, x1, y1)."""
+    out = np.full(x.shape, 1e9)
+    for x0, y0, x1, y1 in segs:
+        dx, dy = x1 - x0, y1 - y0
+        t = np.clip(((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy), 0, 1)
+        out = np.minimum(out, np.hypot(x - x0 - t * dx, y - y0 - t * dy))
+    return out
+
+
+def _glow_line(d, width=0.8, glow=0.4, reach=1.8):
+    core = _sstep(width + 0.5, width - 0.3, d)
+    return np.maximum(core, glow * np.exp(-d / reach)), 0.72 + 0.28 * core
+
+
+def _facets(x, y, c, rim, greys):
+    """Polygon `rim` fanned from its inner point `c`, one grey per facet -> (alpha, grey)."""
+    a, v = np.zeros(x.shape), np.zeros(x.shape)
+    for i, g in enumerate(greys):
+        p, q = rim[i], rim[(i + 1) % len(rim)]
+        s = [(b[0] - e[0]) * (y - e[1]) - (b[1] - e[1]) * (x - e[0]) for e, b in ((c, p), (p, q), (q, c))]
+        m = ((s[0] >= 0) & (s[1] >= 0) & (s[2] >= 0)) | ((s[0] <= 0) & (s[1] <= 0) & (s[2] <= 0))
+        a[m], v[m] = 1, g
+    return a, v
+
+
+def _tumble(shape):
+    """4 phases of a flat shape flipping about its long axis: face, half, edge-on, back (darker)."""
+    x, y = _hi()
+    u, w = _local(x, y, 16, 16, -0.65)
+    return strip([_smooth(*shape(u, w, k, g)) for k, g in ((1.0, 1.0), (0.6, 0.88), (0.28, 0.8), (0.6, 0.72))])
+
+
+def petal():
+    def shape(u, w, k, g):
+        s = np.clip(u / 12.5, -1, 1)
+        hw = 9.0 * k * np.sqrt(1 - s * s) * (0.3 + 0.7 * (s + 1) / 2)
+        wc = w - 2.2 * (1 - k) * s * s  # curls when seen edge-on
+        a = (np.abs(wc) <= hw) & (np.hypot(u - 13.5, wc / max(k, 0.3)) > 3.4)  # notched tip
+        return a.astype(float), g * (0.82 + 0.18 * (s + 1) / 2 - 0.06 * np.exp(-(wc / 0.7) ** 2) * (s < 0.5))
+    return _tumble(shape)
+
+
+def leaf():
+    def shape(u, w, k, g):
+        s = np.clip(u / 11.5, -1, 1)
+        hw = 6.2 * k * (1 - s * s) ** 0.85 * (1 + 0.15 * s)
+        wc = w - 2.0 * (1 - k) * s * s
+        blade = (np.abs(wc) <= hw) & (np.abs(u) < 11.5)
+        stem = (np.abs(wc) < 0.6) & (u < -10) & (u > -14.5)
+        vein = 0.4 * np.exp(-(wc / 0.55) ** 2) * (k > 0.3) * (s < 0.9)
+        return (blade | stem).astype(float), np.where(stem, 0.6, g * (0.94 - vein - 0.1 * np.abs(wc) / 6.2))
+    return _tumble(shape)
+
+
+def snowflake():
+    x, y = _hi()
+    segs = []
+    for k in range(6):
+        a = TAU * k / 6 - TAU / 4
+        c, s = math.cos(a), math.sin(a)
+        segs.append((16, 16, 16 + 12.5 * c, 16 + 12.5 * s))
+        for r0, ln in ((5.5, 4.2), (9.5, 3.0)):
+            for side in (-1, 1):
+                b = a + side * TAU / 6
+                segs.append((16 + r0 * c, 16 + r0 * s, 16 + r0 * c + ln * math.cos(b), 16 + r0 * s + ln * math.sin(b)))
+    a, v = _glow_line(_lines(x, y, segs), 0.75, 0.35, 1.5)
+    hub = _sstep(3.0, 2.2, np.hypot(x - 16, y - 16))
+    return _smooth(np.maximum(a, hub), np.maximum(v, hub))
+
+
+def drop():
+    """Water drop / streak: long axis along +x, bright head on the right (for `stretch`)."""
+    x, y = _hi()
+    hx, r = 23.0, 5.0
+    t = np.clip((x - 3) / (hx - 3), 0, 1)
+    hw = np.where(x < hx, r * t ** 1.6, np.sqrt(np.clip(r * r - (x - hx) ** 2, 0, None)))
+    a = (np.abs(y - 16) <= hw) * np.where(x < hx, 0.25 + 0.75 * t ** 2, 1.0)
+    return _smooth(a, 0.78 + 0.22 * np.exp(-((x - hx - 1.5) ** 2 + (y - 14.2) ** 2) / 3))
+
+
+def bubble():
+    x, y = _hi()
+    r = np.hypot(x - 16, y - 16)
+    rim = _sstep(1.5, 0.5, np.abs(r - 13))
+    fill = (0.08 + 0.3 * _sstep(8, 13, r)) * (r < 13)
+    hl = np.maximum(_sstep(2.6, 1.4, np.hypot(x - 11, y - 10.5)), 0.6 * _sstep(1.5, 0.7, np.hypot(x - 21.5, y - 21)))
+    return _smooth(np.maximum.reduce([0.95 * rim, fill, hl]), 0.88 + 0.12 * hl)
+
+
+def shard():
+    x, y = _hi()
+    rim = [(3, 29), (11, 3), (28, 5), (23, 19)]
+    a, v = _facets(x, y, (15, 14), rim, (0.8, 1.0, 0.6, 0.48))
+    edge = (_lines(x, y, [(11, 3, 28, 5)]) < 0.7) & (a > 0)
+    return _smooth(a, np.where(edge, 1.0, v))
+
+
+def feather():
+    x, y = _hi()
+    u, w = _local(x, y, 16, 16, -math.pi / 4)
+    s = np.clip((u + 12) / 27, 0, 1)
+    w = w + 3.0 * s * s - 1.5  # a gentle bend
+    barb = u - np.abs(w) * 1.1
+    hw = 5.4 * np.sin(np.pi * s) ** 0.5 * np.where(w > 0, 1.0, 0.75) * (1 - 0.1 * (np.cos(barb * 2.0) > 0.7))
+    vane = (np.abs(w) <= hw) & (u > -12) & ~((np.abs(barb - 3.0) < 0.45) & (np.abs(w) > 1.4))  # a split in the vane
+    shaft = (np.abs(w) < 0.8 - 0.45 * s) & (u > -17) & (u < 15)
+    down = np.where(u < -6, 0.5, 0.95)  # fluffy near the quill
+    a = np.maximum(vane * down, shaft.astype(float))
+    v = np.where(shaft, 0.62, (0.78 + 0.22 * np.cos(barb * 2.0)) * (1 - 0.12 * np.abs(w) / 5.4))
+    return _smooth(a, v)
+
+
+def flame():
+    """6 frames of a flame lick rising and thinning out, its tip toward +x."""
+    x, y = _hi()
+
+    def lick(R, cx, cy, tip, amp, ph):
+        f = np.clip((x - cx) / (tip - cx), 0, 1)
+        yc = cy + amp * np.sin(f * 3.0 + ph) * f
+        hw = np.where(x < cx, np.sqrt(np.clip(R * R - (x - cx) ** 2, 0, None)),
+                      R * (1 - f) ** 1.3 * (1 + 0.22 * np.sin(f * 9 + ph * 1.7)))
+        d = np.abs(y - yc) / np.maximum(hw, 1e-3)
+        return _sstep(1.0, 0.55, d) * (hw > 0), d, f
+    frames = []
+    for i in range(6):
+        t = i / 5
+        R, cx, tip = 6.5 * (1 - 0.55 * t), 9 + 7 * t, min(30.0, 24 + 6 * t)
+        a, d, f = lick(R, cx, 16, tip, 1.5 + 2.5 * t, i * 1.1)
+        side, _, _ = lick(R * 0.45, cx + R * 0.6, 16 + R * 0.55 * (-1) ** i, tip - 5, 2.0, i * 1.9 + 2)
+        a = np.maximum(a, 0.85 * side) * (1 - 0.55 * t)
+        frames.append(_smooth(a, np.clip(1.05 - 0.5 * np.minimum(d, 1.2) ** 2 - 0.25 * f, 0.5, 1)))
+    return strip(frames)
+
+
+def bolt():
+    x, y = _hi()
+    rng = np.random.default_rng(11)
+    frames = []
+    for i in range(4):
+        n = 5 + i % 2
+        xs = np.linspace(5, 27, n + 1)
+        ys = np.clip(16 + rng.uniform(-6, 6, n + 1), 9, 23)
+        segs = [(xs[k], ys[k], xs[k + 1], ys[k + 1]) for k in range(n)]
+        if i % 2 == 0:  # a small fork
+            segs.append((xs[2], ys[2], xs[2] + 5, np.clip(ys[2] + rng.choice([-6, 6]), 8, 24)))
+        frames.append(_smooth(*_glow_line(_lines(x, y, segs), 0.6, 0.5, 1.4)))
+    return strip(frames)
+
+
+def rune():
+    x, y = _hi()
+
+    def ring_d(cx, cy, r):
+        return np.abs(np.hypot(x - cx, y - cy) - r)
+    glyphs = [
+        _lines(x, y, [(16, 6, 16, 26), (16, 15, 10, 8), (16, 15, 22, 8)]),
+        _lines(x, y, [(16, 6, 22, 12), (22, 12, 11, 26), (16, 6, 10, 12), (10, 12, 21, 26)]),
+        np.minimum(ring_d(16, 16, 7.5), _lines(x, y, [(16, 6, 16, 26)])),
+        np.minimum(_lines(x, y, [(16, 7, 25, 24), (25, 24, 7, 24), (7, 24, 16, 7)]), ring_d(16, 18.5, 2.3)),
+    ]
+    return strip([_smooth(*_glow_line(d, 0.75, 0.4, 1.6)) for d in glyphs])
+
+
+def heart():
+    """A heart, its lobes toward +x."""
+    x, y = _hi()
+    X, Y = (y - 16) / 11.5, (x - 14.5) / 11.5
+    a = ((X * X + Y * Y - 1) ** 3 - X * X * Y ** 3 <= 0).astype(float)
+    glint = np.exp(-(np.hypot(X + 0.45, Y - 0.55) / 0.16) ** 2)
+    return _smooth(a, np.clip(0.98 - 0.35 * (X * X + (Y - 0.25) ** 2) + 0.3 * glint, 0.62, 1))
+
+
+def gear():
+    x, y = _hi()
+    dx, dy = x - 16, y - 16
+    r = np.hypot(dx, dy)
+    tooth = np.clip(1.8 * np.cos(8 * np.arctan2(dy, dx)) + 0.6, 0, 1)
+    body = ((r <= 10.5 + 3.8 * tooth) & (r >= 4.2)).astype(float)
+    lit = -(dx + dy) / np.maximum(r, 1e-3) / math.sqrt(2)  # +1 toward the top left
+    v = 0.74 + 0.2 * lit - 0.22 * (np.abs(r - 7.8) < 0.6) - 0.3 * lit * (r < 5.2)  # groove, hole's lit rim
+    return _smooth(body, v)
+
+
+def star4():
+    x, y = _hi()
+    dx, dy = np.abs(x - 16), np.abs(y - 16)
+
+    def ray(along, across, ln, w):
+        return np.exp(-(across / w) ** 2) * np.clip(1 - along / ln, 0, 1) ** 2
+    a = np.maximum.reduce([ray(dx, dy, 15, 0.9), ray(dy, dx, 15, 0.9), 0.45 * ray((dx + dy) / 1.414, np.abs(dx - dy) / 1.414, 7, 0.8),
+                           np.exp(-(np.hypot(dx, dy) / 3.2) ** 2)])
+    return _smooth(np.clip(a * 1.2, 0, 1))
+
+
+def puff():
+    """A cloud puff appearing, swelling and thinning out: soft discs, each lit from the top left."""
+    x, y = _hi()
+    blobs = [(16, 15, 0.9), (9.5, 20, 0.7), (22.5, 20, 0.72), (16, 19, 1.0), (12, 14, 0.75), (20, 13.5, 0.8), (16, 10, 0.6)]
+    frames = []
+    for i, k in enumerate((0.9, 1.0, 1.0, 0.8, 0.5, 0.25)):
+        t = i / 5
+        s = 0.45 + 0.55 * min(1.0, t * 1.6)
+        a, v = np.zeros(x.shape), np.ones(x.shape)
+        for bx, by, br in blobs:
+            dx, dy = x - 16 - (bx - 16) * s, y - 16 - (by - 16) * s + 1.5 * t
+            r = br * 6.0 * s
+            m = _sstep(1.0, 0.7 - 0.4 * t, np.hypot(dx, dy) / r)
+            v = np.where(m > 0.5, 0.76 + 0.24 * np.clip(0.5 - (dx + dy) / (2.2 * r), 0, 1), v)
+            a = np.maximum(a, m)
+        frames.append(_smooth(a * k, v))
+    return strip(frames)
+
+
+def shockwave():
+    x, y = _hi(64, 64)
+    r = np.hypot(x - 32, y - 32)
+    a = np.where(r <= 29.5, np.clip((r - 12) / 17.5, 0, 1) ** 2.2, _sstep(31.5, 29.5, r))
+    return _smooth(a, 0.8 + 0.2 * (r > 27))
+
+
+def streak():
+    x, y = _hi()
+    u = np.clip((x - 2) / 28, 0, 1)
+    return _smooth(np.clip(1.3 * np.exp(-((y - 16) / 2.4) ** 2), 0, 1) * np.sin(np.pi * u) ** 0.7)
+
+
+def debris():
+    x, y = _hi()
+    rim = [(4, 15), (9, 6), (18, 4), (26, 9), (28, 18), (22, 26), (12, 27), (6, 22)]
+    c = (17.0, 17.5)
+    greys = []
+    for i in range(len(rim)):
+        mx, my = (rim[i][0] + rim[(i + 1) % len(rim)][0]) / 2, (rim[i][1] + rim[(i + 1) % len(rim)][1]) / 2
+        greys.append(0.62 + 0.33 * math.cos(math.atan2(my - c[1], mx - c[0]) + 3 * math.pi / 4))  # lit from the top left
+    return _smooth(*_facets(x, y, c, rim, greys))
+
+
+def wisp():
+    """4 frames of a flickering soul flame, its tip toward +x."""
+    x, y = _hi()
+    frames = []
+    for i in range(4):
+        ph = TAU * i / 4
+        f = np.clip((x - 11) / (18 + 1.5 * math.sin(ph)), 0, 1)
+        yc = 16 + 2.2 * np.sin(f * 4.2 + ph) * f
+        hw = np.where(x < 11, np.sqrt(np.clip(36 - (x - 11) ** 2, 0, None)), 6 * (1 - f) ** (0.9 + 0.3 * math.sin(ph)))
+        d = np.abs(y - yc) / np.maximum(hw, 1e-3)
+        core = np.exp(-np.hypot(x - 11.5, y - 16) ** 2 / 6)
+        a = np.maximum(0.88 * _sstep(1.0, 0.55, d) * (hw > 0), 0.3 * np.exp(-np.hypot(x - 12, y - 16) / 4))
+        frames.append(_smooth(np.maximum(a, core), np.clip(0.68 + 0.32 * np.maximum(core, 1 - d), 0, 1)))
+    return strip(frames)
+
+
+def confetti():
+    x, y = _hi()
+    u, w = _local(x, y, 16, 16, 0.35)
+    frames = []
+    for k, g in ((1.0, 1.0), (0.55, 0.86), (0.22, 0.75), (0.55, 0.68)):
+        m = (np.abs(u) <= 11.5) & (np.abs(w) <= 6.5 * k + 0.4)
+        frames.append(_smooth(m.astype(float), g * (0.9 + 0.1 * u / 11.5)))
+    return strip(frames)
+
+
 def build():
     out = {
         "glow.png": glow(), "particle.png": particle(), "spark.png": spark(), "star.png": star(),
         "ring.png": ring(), "smoke.png": smoke(), "dust.png": dust(), "slash.png": slash(), "hit.png": hit(),
         "explosion.png": explosion(), "shield.png": shield(), "teleport.png": teleport(), "warning.png": warning(),
+        "petal.png": petal(), "leaf.png": leaf(), "snowflake.png": snowflake(), "drop.png": drop(),
+        "bubble.png": bubble(), "shard.png": shard(), "feather.png": feather(), "flame.png": flame(), "bolt.png": bolt(),
+        "rune.png": rune(), "heart.png": heart(), "gear.png": gear(), "star4.png": star4(), "puff.png": puff(),
+        "shockwave.png": shockwave(), "streak.png": streak(), "debris.png": debris(), "wisp.png": wisp(),
+        "confetti.png": confetti(),
     }
     for name, img in out.items():
         save_png(img, "textures/fx/" + name)

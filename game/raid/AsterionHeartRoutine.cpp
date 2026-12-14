@@ -407,6 +407,7 @@ void AsterionHeartRoutine::stepBands(GameWorld& w, Gigaboss& g, Enemy& b, int ph
             strike(w, b, {cc.x - 1.0f, cc.y - 1.0f, 2.0f, 2.0f}, v.damage, 300.0f, v.comet ? chargeName_ : sweepName_);
         }
         if (v.t % 5 == 0) w.particles().emit(v.comet ? "portal_burst" : "fire_burst", {x, v.y - v.height * 0.5f}, 0.5f);
+        if (v.t % 5 == 0 && v.comet) w.particles().emit("meteor_trail", {x, v.y - v.height * 0.5f}, 1.5f);
     }
     std::erase_if(bands_, [&](const Band& v) { return v.warn <= 0 && (bandFront(v) < spanX0_ - 40.0f || bandFront(v) > spanX1_ + 40.0f); });
     const Vec2 heart = b.box.center();

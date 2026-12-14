@@ -295,6 +295,7 @@ bool EnemyMechanics::step(Enemy& e, GameWorld& w, float dt) {
             m.totemBroken = true;
             m.totemShown = false;
             w.particles().emit("crystal_shatter", e.center(), 1.0f);
+            w.particles().emit("shield_shatter", e.center(), 1.0f);  // its totem's protection broken
             w.playSound("sounds/shell_shatter.wav", e.center(), 1.0f);
             w.shake(0.3f);
             if (d.totem->stun > 0.0f) {
@@ -615,6 +616,7 @@ void EnemyMechanics::stun(Enemy& e, GameWorld& w, float seconds) {
     e.stateTimer_ = seconds;
     e.playClip(e.anim_.has("dizzy") ? "dizzy" : "hurt", true);
     w.particles().emit("hit_weak", e.center(), 1.0f);
+    w.particles().emit("stun_stars", {e.center().x, e.box.y}, 1.0f);
 }
 
 void EnemyMechanics::digest(const Enemy& e, std::vector<float>& out) {

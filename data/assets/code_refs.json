@@ -1097,6 +1097,21 @@
   "stories/horloger/filantes.png": {
    "ui/screens/DomeArt.cpp": 2
   },
+  "textures/fx/bolt.png": {
+   "packaging/DependencyCollector.cpp": 1
+  },
+  "textures/fx/bubble.png": {
+   "packaging/DependencyCollector.cpp": 1
+  },
+  "textures/fx/confetti.png": {
+   "packaging/DependencyCollector.cpp": 1
+  },
+  "textures/fx/debris.png": {
+   "packaging/DependencyCollector.cpp": 1
+  },
+  "textures/fx/drop.png": {
+   "packaging/DependencyCollector.cpp": 1
+  },
   "textures/fx/dust.png": {
    "packaging/DependencyCollector.cpp": 1,
    "ui/studio/StudioImport.cpp": 1
@@ -1105,24 +1120,54 @@
    "packaging/DependencyCollector.cpp": 1,
    "ui/studio/StudioImport.cpp": 1
   },
+  "textures/fx/feather.png": {
+   "packaging/DependencyCollector.cpp": 1
+  },
+  "textures/fx/flame.png": {
+   "packaging/DependencyCollector.cpp": 1
+  },
+  "textures/fx/gear.png": {
+   "packaging/DependencyCollector.cpp": 1
+  },
   "textures/fx/glow.png": {
+   "packaging/DependencyCollector.cpp": 1
+  },
+  "textures/fx/heart.png": {
    "packaging/DependencyCollector.cpp": 1
   },
   "textures/fx/hit.png": {
    "packaging/DependencyCollector.cpp": 1,
    "ui/studio/StudioImport.cpp": 1
   },
+  "textures/fx/leaf.png": {
+   "packaging/DependencyCollector.cpp": 1
+  },
   "textures/fx/particle.png": {
    "packaging/DependencyCollector.cpp": 1,
    "ui/studio/StudioImport.cpp": 1
+  },
+  "textures/fx/petal.png": {
+   "packaging/DependencyCollector.cpp": 1
+  },
+  "textures/fx/puff.png": {
+   "packaging/DependencyCollector.cpp": 1
   },
   "textures/fx/ring.png": {
    "game/gameplay/GameRenderer.cpp": 2,
    "packaging/DependencyCollector.cpp": 1,
    "ui/studio/StudioImport.cpp": 1
   },
+  "textures/fx/rune.png": {
+   "packaging/DependencyCollector.cpp": 1
+  },
+  "textures/fx/shard.png": {
+   "packaging/DependencyCollector.cpp": 1
+  },
   "textures/fx/shield.png": {
    "game/powers/Powers.cpp": 1,
+   "packaging/DependencyCollector.cpp": 1
+  },
+  "textures/fx/shockwave.png": {
    "packaging/DependencyCollector.cpp": 1
   },
   "textures/fx/slash.png": {
@@ -1132,6 +1177,9 @@
    "packaging/DependencyCollector.cpp": 1,
    "ui/studio/StudioImport.cpp": 1
   },
+  "textures/fx/snowflake.png": {
+   "packaging/DependencyCollector.cpp": 1
+  },
   "textures/fx/spark.png": {
    "packaging/DependencyCollector.cpp": 1,
    "ui/studio/StudioImport.cpp": 1
@@ -1140,12 +1188,21 @@
    "packaging/DependencyCollector.cpp": 1,
    "ui/studio/StudioImport.cpp": 1
   },
+  "textures/fx/star4.png": {
+   "packaging/DependencyCollector.cpp": 1
+  },
+  "textures/fx/streak.png": {
+   "packaging/DependencyCollector.cpp": 1
+  },
   "textures/fx/teleport.png": {
    "packaging/DependencyCollector.cpp": 1,
    "ui/studio/StudioImport.cpp": 1
   },
   "textures/fx/warning.png": {
    "game/enemies/EnemyAttacks.cpp": 1,
+   "packaging/DependencyCollector.cpp": 1
+  },
+  "textures/fx/wisp.png": {
    "packaging/DependencyCollector.cpp": 1
   },
   "textures/tiles/platforms.json": {

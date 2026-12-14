@@ -614,6 +614,7 @@ void EnemyShots::parry(GameWorld& w, Projectile& p, Vec2 from) {
     w.flash(Color{255, 250, 225, 140}, 0.08f);
     w.particles().emit("shield_hit", p.pos, 1.2f);
     w.particles().emit("block_sparks", p.pos, 1.0f);
+    w.particles().emit("parry_flash", p.pos, 1.0f);
     w.playSound("sounds/shield_block.wav", p.pos, 1.0f, 1.45f);
     w.playSound("sounds/slash_hit.wav", p.pos, 0.8f, 1.2f);
 }

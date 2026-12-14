@@ -133,6 +133,7 @@ void CollectibleEntity::onPlayerEnter(GameWorld& w) {
         p.heal(obj_.prop<int>("amount", 1));
         w.playSound("sounds/collect_orb.wav", box.center(), 0.8f, 0.9f);
         w.particles().emit("heal", p.center(), 1.0f);
+        w.particles().emit("heal_hearts", p.center(), 1.0f);
     } else if (t == "heart_container" && w.challenge()) {
         // A daily challenge sets the hearts of the run: the container gives nothing (2.32).
         w.playSound("sounds/collect_orb.wav", box.center(), 0.6f, 0.8f);
@@ -246,6 +247,7 @@ void PowerUnlockEntity::celebrate(GameWorld& w, const PowerDefinition& def, Vec2
     const bool here = w.viewing(who);
     if (here) w.playSound("sounds/power_unlock.wav", 1.0f);
     w.particles().emit("power_unlock", at, 1.5f);
+    w.particles().emit("unlock_rays", at, 1.5f);
     if (here) {
         w.flash(def.color, 0.35f);
         w.shakeMember(who, 0.25f);  // 2.129: the player who picked it up (alone: as always)

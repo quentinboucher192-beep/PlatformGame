@@ -1,4 +1,10 @@
 {
+  "2.152.0": [
+    "19 nouvelles particules dessinées : pétales, feuilles, flocons, gouttes, bulles, éclats, plumes, flammes, éclairs, runes, cœurs, engrenages, étoiles à quatre branches, bouffées, ondes de choc, traînées, débris, feux follets et confettis.",
+    "63 nouveaux effets de particules (pluie, neige, pétales, éclats de glace et de verre, débris, éclairs, parade, bouclier brisé, étoiles d'étourdissement, cœurs de soin, confettis, feux d'artifice, rayons de déblocage, flammes de rage, aura de boss…), dans la liste des effets des éditeurs comme les autres.",
+    "En jeu : la rage d'un boss s'embrase et sa nouvelle phase vole en éclats ; un robot vaincu perd ses engrenages, un ennemi lourd ses débris ; un totem brisé, un ennemi étourdi, une parade, un slime qui se divise, la sortie, un cœur ramassé, un pouvoir débloqué, le saut mural, la nage, l'atterrissage lourd, le planeur, le ralenti du temps et les comètes d'Asterion ont leur nouvel effet.",
+    "Les particules sont seulement visuelles : les replays, les records et les parties en ligne ne changent pas."
+  ],
   "2.151.0": [
     "Textures haute résolution : une texture remplacée depuis le site de gestion peut être 2 ou 4 fois plus détaillée que l'original (la même grille à l'échelle) ; le jeu la dessine à la taille de l'original.",
     "Paramètres › Graphismes › « Textures haute résolution » : Auto (tous leurs détails tant qu'elles tiennent dans 384 Mo, réduites à ×1 au-delà), Activées, ou Désactivées pour les PC à court de mémoire ; la mémoire qu'elles occupent s'affiche sous le réglage.",

@@ -1133,6 +1133,7 @@ void GameWorld::onEnemyKilled(Enemy& e) {
     // Splitting enemies (slimes) leave smaller ones behind (a minion's belong to its summoner).
     if (!e.vanishing && e.def().deathSpawnCount > 0 && !e.def().deathSpawnId.empty() && e.def().deathSpawnId != e.def().id) {
         particles_.emit("split_splash", e.center(), 1.0f);
+        particles_.emit("slime_splat", e.center(), 1.0f);
         playSound("sounds/slime_split.wav", e.center(), 0.9f);
         SpawnerScope spawning(*this, &e);  // 2.112: its children's streams come from its own
         for (int i = 0; i < e.def().deathSpawnCount; ++i) {

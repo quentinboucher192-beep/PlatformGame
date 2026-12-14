@@ -586,12 +586,14 @@ void Player::tryJump(GameWorld& w, const PlayerInput& in) {
         state_ = PlayerState::Jump;
         w.playSound("sounds/wall_jump.wav", box.center(), 0.75f);
         w.particles().emit("wall_dust", {wd > 0 ? box.right() : box.x, box.center().y}, 1.4f);
+        w.particles().emit("wall_kick_puff", {wd > 0 ? box.right() : box.x, box.center().y}, 1.0f, {-static_cast<float>(wd), 0.0f});
         return;
     }
     if (inWater) {
         vel.y = -cfg_.swimSpeed * 1.5f;
         jumpBufferTimer_ = 0.0f;
         w.particles().emit("bubbles", box.center(), 1.0f);
+        w.particles().emit("swim_bubbles", box.center(), 1.0f);
         return;
     }
     if (airJumpsLeft_ > 0) {
@@ -737,6 +739,7 @@ void Player::onLanded(GameWorld& w, float impactSpeed) {
         w.particles().emit("dust_land", box.bottomCenter(), k);
         w.playSound("sounds/land.wav", box.center(), 0.4f + 0.4f * k, w.fxRng().range(0.92f, 1.05f));
         if (impactSpeed > cfg_.maxFallSpeed * 0.95f) w.shakeBy(*this, 0.12f);  // 2.129: its own heavy landing
+        if (impactSpeed > cfg_.maxFallSpeed * 0.95f) w.particles().emit("land_shockwave", box.bottomCenter(), 1.0f);
     }
 }
 
