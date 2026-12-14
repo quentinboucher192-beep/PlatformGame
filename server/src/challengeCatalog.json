@@ -516,8 +516,8 @@
    "revision": 10,
    "slots": 4,
    "start_powers": [
-    "grapple",
-    "dash"
+    "triple_jump",
+    "grapple"
    ],
    "level_powers": [
     "charge_shot",
@@ -527,12 +527,13 @@
     "ground_pound",
     "shield",
     "teleport",
+    "triple_jump",
     "wave"
    ],
    "silver_ms": 480000,
    "gold_ms": 360000,
    "auto": true,
-   "content_hash": "f4cc11ccecee1e6e848c4cd59462af1059f303be67ab1b247ee1b37b79c0dfef"
+   "content_hash": "08d2c86b7ec590e52d226f3871896d746bff581cc8d47314a50e56ee0a40aaaf"
   },
   "glacior_03": {
    "name": "Le Bastion Gelé",
@@ -833,12 +834,13 @@
    "revision": 10,
    "slots": 4,
    "start_powers": [
-    "dash",
-    "grapple"
+    "wave",
+    "glide"
    ],
    "level_powers": [
     "charge_shot",
     "dash",
+    "glide",
     "grapple",
     "shield",
     "teleport",
@@ -847,7 +849,7 @@
    "silver_ms": 420000,
    "gold_ms": 330000,
    "auto": true,
-   "content_hash": "9a1a2e670d60a661cf23fb751f2d9dd1f245eef25de9687ed1865a70afa44f48"
+   "content_hash": "19d30d77726e794369cf708ec5de497c3740ed76bd473e086b60b0ae03cdee74"
   },
   "sylvanox_04": {
    "name": "Les Catacombes des Anciens",
