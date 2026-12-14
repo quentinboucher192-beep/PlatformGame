@@ -168,6 +168,7 @@
    "game/gameplay/GameWorldTeam.cpp": 1,
    "game/gameplay/entities/ClockworkTime.cpp": 1,
    "packaging/DependencyCollector.cpp": 1,
+   "ui/screens/AchievementsScene.cpp": 1,
    "ui/screens/AdminCreations.cpp": 1,
    "ui/screens/ChallengeRewardsUi.cpp": 1,
    "ui/screens/CollectionScene.cpp": 1,
@@ -874,6 +875,7 @@
    "editors/shared/EditorExplorer.cpp": 1,
    "editors/shared/EditorShell.cpp": 1,
    "ui/online/OnlineToasts.cpp": 1,
+   "ui/screens/AchievementsScene.cpp": 1,
    "ui/screens/AdminGifts.cpp": 1,
    "ui/screens/AssetUpdateScene.cpp": 2,
    "ui/screens/BossStoryScene.cpp": 4,
@@ -908,7 +910,7 @@
   },
   "sounds/ui_move.wav": {
    "editors/shared/EditorExplorer.cpp": 1,
-   "ui/screens/AchievementsScene.cpp": 2,
+   "ui/screens/AchievementsScene.cpp": 3,
    "ui/screens/AdminScene.cpp": 1,
    "ui/screens/BossTrainingScene.cpp": 1,
    "ui/screens/OnlineRankingScene.cpp": 1,
@@ -1215,6 +1217,12 @@
   },
   "textures/tiles/sanctum_stone.png": {
    "ui/screens/StatisticsScene.cpp": 1
+  },
+  "ui/achievements/moon.png": {
+   "ui/screens/AchievementsScene.cpp": 1
+  },
+  "ui/achievements/sun.png": {
+   "ui/screens/AchievementsScene.cpp": 1
   },
   "ui/ambush_arrow.png": {
    "game/gameplay/EnemyArrows.cpp": 1

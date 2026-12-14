@@ -979,6 +979,7 @@ int main(int argc, char** argv) {
         if (std::string a = value("--achievements"); !a.empty())
             game.onlineOpen = a == "list"          ? "ach-list"
                               : a == "suggestions" ? "ach-suggestions"  // 2.52: the Suggestions tab
+                              : a.rfind("visit", 0) == 0 ? "ach-" + a   // 2.153: a visit (visit:<id>: next to that moon)
                               : a.rfind("zoom:", 0) == 0 ? "ach-" + a
                                                          : "ach:" + a;
         app.pushScene(makeAchievements(game));

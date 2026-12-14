@@ -173,6 +173,66 @@ TEST_CASE("achievements (2.84): SUCCÈS shows what is new since the last visit, 
         }
 }
 
+void pressKey(Application& app, SDL_Scancode sc, SDL_Keycode key) {
+    SDL_Event down{};
+    down.type = SDL_EVENT_KEY_DOWN;
+    down.key.scancode = sc;
+    down.key.key = key;
+    down.key.down = true;
+    SDL_PushEvent(&down);
+    app.runFrames(2);
+    SDL_Event up = down;
+    up.type = SDL_EVENT_KEY_UP;
+    up.key.down = false;
+    SDL_PushEvent(&up);
+    app.runFrames(1);
+}
+
+TEST_CASE("achievements (2.153): the star system - whole, a planet, a visit - and Échap steps back before leaving") {
+    Rig rig(1280, 720, Language::French);
+    GameServices& g = *rig.g;
+    const auto& all = g.achievementCatalog.achievements();
+    CHECK(!all.empty());
+    if (all.empty()) return;
+    auto inAchievements = [&] { return std::string(rig.app.topScene()->safeMomentName()) == "achievements"; };
+    rig.app.pushScene(makeMainMenu(g));
+    rig.app.runFrames(2);
+    // The whole system: a stop per planet, and « Visiter ».
+    rig.app.switchScene(makeAchievements(g), 0.0f);
+    rig.app.runFrames(4);
+    CHECK(g.ui.navigable("ach/p0"));
+    CHECK(g.ui.navigable("ach/visit"));
+    CHECK(!g.ui.navigable("ach/n0"));
+    // A planet: its moons are the stops; Échap goes back to the whole system, still in SUCCÈS.
+    g.onlineOpen = "ach-zoom:" + all.front().id;
+    rig.app.switchScene(makeAchievements(g), 0.0f);
+    rig.app.runFrames(4);
+    CHECK(g.ui.navigable("ach/n0"));
+    CHECK(g.ui.navigable("ach/overview"));
+    CHECK(g.ui.focused("ach/n0"));
+    pressKey(rig.app, SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+    rig.app.runFrames(2);
+    CHECK(inAchievements());
+    CHECK(g.ui.navigable("ach/p0"));
+    CHECK(!g.ui.navigable("ach/n0"));
+    // A visit: the system is the stop (Valider follows the mission in reach); Échap ends it, then leaves.
+    g.onlineOpen = "ach-visit";
+    rig.app.switchScene(makeAchievements(g), 0.0f);
+    rig.app.runFrames(4);
+    CHECK(g.ui.focused("ach/fly"));
+    CHECK(g.ui.navigable("ach/endvisit"));
+    pressKey(rig.app, SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+    rig.app.runFrames(2);
+    CHECK(inAchievements());
+    CHECK(!g.ui.navigable("ach/fly"));
+    CHECK(g.ui.navigable("ach/visit"));
+    pressKey(rig.app, SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+    rig.app.runFrames(2);
+    if (!g.ui.navigable("ach/p0")) pressKey(rig.app, SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);  // from a planet: the whole system first
+    rig.app.runFrames(12);
+    CHECK(!inAchievements());
+}
+
 TEST_CASE("statistics (2.84): every level of the campaign and every boss with statistics are offered") {
     Rig rig(1280, 720, Language::French);
     GameServices& g = *rig.g;

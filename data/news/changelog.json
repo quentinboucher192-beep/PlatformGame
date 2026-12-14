@@ -1,4 +1,10 @@
 {
+  "2.153.0": [
+    "SUCCÈS devient un système d'étoiles : le soleil garde vos étoiles, chaque catégorie est une planète dont l'anneau se remplit avec ses étoiles, chaque succès une lune sur l'orbite de sa difficulté ; vue de côté, par le dessus, à tourner (glisser, stick droit) et à zoomer (molette, gâchettes, = et −).",
+    "Choisir une planète la montre de près, avec le nom de chacun de ses succès et les fils vers ceux qu'ils ouvrent ; Échap revient à la vue d'ensemble.",
+    "« Visiter » : pilotez Nova entre les planètes (touches de déplacement, stick gauche, ou un clic pour y voler) ; la mission la plus proche s'affiche avec sa description et sa progression, et Valider la suit.",
+    "Seulement l'affichage : les succès, les replays et les records ne changent pas."
+  ],
   "2.152.0": [
     "19 nouvelles particules dessinées : pétales, feuilles, flocons, gouttes, bulles, éclats, plumes, flammes, éclairs, runes, cœurs, engrenages, étoiles à quatre branches, bouffées, ondes de choc, traînées, débris, feux follets et confettis.",
     "63 nouveaux effets de particules (pluie, neige, pétales, éclats de glace et de verre, débris, éclairs, parade, bouclier brisé, étoiles d'étourdissement, cœurs de soin, confettis, feux d'artifice, rayons de déblocage, flammes de rage, aura de boss…), dans la liste des effets des éditeurs comme les autres.",

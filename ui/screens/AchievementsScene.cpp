@@ -1,6 +1,9 @@
-// Main menu → Succès: every achievement of the game on a spider web. Each category is a
-// sector of the web; the rings are the difficulty (1 star outside, 5 stars at the heart);
-// threads link an achievement to the ones it opens. A list view shows them all as text.
+// Main menu → Succès: every achievement of the game in a star system (2.153). The sun holds
+// the stars obtained; each category is a planet on its orbit, its ring filling up with its
+// stars; each achievement is a moon around it, on the ring of its difficulty (1 star next to
+// the planet, 5 outside); threads link an achievement to the ones it opens. Seen from the side,
+// above; a planet chosen is looked at closer; « Visiter » gives Nova to pilot between them, the
+// mission in reach shown. A list view shows them all as text.
 // Everything shown comes from the player's own saves (game/achievements/Achievements.h).
 
 #include <algorithm>
@@ -17,6 +20,7 @@
 #include "ui/widgets/CosmicFrame.h"
 #include "ui/screens/MenuBackground.h"
 #include "ui/screens/Navigation.h"
+#include "ui/screens/StatisticsArt.h"
 #include "ui/widgets/Glyphs.h"
 
 namespace cosmic {
@@ -66,6 +70,55 @@ float drawStarRow(Renderer& r, Vec2 left, float size, int stars, Color on, Color
     return step * 4.0f + size;
 }
 
+/// A point of the star system (world units).
+struct V3 {
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    V3 operator+(V3 o) const { return {x + o.x, y + o.y, z + o.z}; }
+    V3 operator-(V3 o) const { return {x - o.x, y - o.y, z - o.z}; }
+    V3 operator*(float k) const { return {x * k, y * k, z * k}; }
+};
+float dot3(V3 a, V3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+float len3(V3 a) { return std::sqrt(dot3(a, a)); }
+V3 norm3(V3 a) {
+    const float l = len3(a);
+    return l > 1e-6f ? a * (1.0f / l) : V3{0.0f, 0.0f, 1.0f};
+}
+V3 cross3(V3 a, V3 b) { return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x}; }
+
+/// The camera of the star system: it turns around `target` (yaw), looks down on it (pitch),
+/// from `dist`; a perspective of focal length `focal` (pixels).
+struct SystemCamera {
+    V3 target;
+    float yaw = 0.5f, pitch = 0.68f, dist = 300.0f;
+    V3 eye, fwd, right, up;
+    Vec2 center;
+    float focal = 600.0f;
+    void prepare(Vec2 c, float f) {
+        center = c;
+        focal = f;
+        eye = target + V3{std::cos(pitch) * std::sin(yaw), std::sin(pitch), std::cos(pitch) * std::cos(yaw)} * dist;
+        fwd = norm3(target - eye);
+        right = norm3(cross3(fwd, V3{0.0f, 1.0f, 0.0f}));
+        up = cross3(right, fwd);
+    }
+    /// Where `p` is on screen, its scale (pixels per world unit there) and depth; false behind the eye.
+    bool project(V3 p, Vec2& out, float& scale, float& depth) const {
+        const V3 v = p - eye;
+        depth = dot3(v, fwd);
+        if (depth < 0.5f) return false;
+        scale = focal / depth;
+        out = {center.x + dot3(v, right) * scale, center.y - dot3(v, up) * scale};
+        return true;
+    }
+    /// Where the ray under the screen point `s` meets the plane y = `h`; false when it does not.
+    bool onPlane(Vec2 s, float h, V3& out) const {
+        const V3 d = fwd + right * ((s.x - center.x) / focal) - up * ((s.y - center.y) / focal);
+        if (d.y > -1e-4f) return false;
+        out = eye + d * ((h - eye.y) / d.y);
+        return true;
+    }
+};
+
 class AchievementsScene : public Scene {
 public:
     // 2.149: a « moment sûr » for the modal « Nouvelles textures » (assetovr::safeScreens).
@@ -108,9 +161,22 @@ public:
             std::string id = g_.onlineOpen.substr(9);
             for (size_t i = 0; i < all.size(); ++i)
                 if (all[i].id == id) selected_ = static_cast<int>(i);
-            zoom_ = 2.4f;
             centerOn_ = selected_;
             g_.onlineOpen.clear();
+        } else if (g_.onlineOpen.rfind("ach-visit", 0) == 0) {  // --achievements visit[:<id>]: Nova next to the sun, or to that moon
+            const std::string id = g_.onlineOpen.size() > 10 ? g_.onlineOpen.substr(10) : "";
+            g_.onlineOpen.clear();
+            buildSystem();
+            mode_ = Mode::Visit;
+            nova_ = {0.0f, 0.0f, kSunR + 3.0f};
+            for (size_t i = 0; i < all.size(); ++i)
+                if (all[i].id == id) {
+                    selected_ = static_cast<int>(i);
+                    placeBodies();
+                    nova_ = moons_[i].p + V3{std::sin(kYaw), 0.0f, std::cos(kYaw)} * 0.7f;
+                }
+            g_.ui.setFocus("ach/fly");
+            return;
         } else if (g_.onlineOpen == "ach-list") {
             view_ = 1;
             g_.onlineOpen.clear();
@@ -124,12 +190,14 @@ public:
             g_.ui.setFocus("ach/l" + std::to_string(selected_));
             return;
         }
-        if (!fresh_.empty()) {  // 2.84: the first new one chosen, the web centred on it
+        if (!fresh_.empty()) {  // 2.84: the first new one chosen, its planet looked at
             freshAt_ = 0;
             selected_ = fresh_.front();
             centerOn_ = selected_;
         }
-        g_.ui.setFocus("ach/n" + std::to_string(selected_));
+        buildSystem();
+        if (centerOn_ >= 0) g_.ui.setFocus("ach/n" + std::to_string(selected_));
+        else g_.ui.setFocus("ach/p" + std::to_string(place_.empty() ? 0 : place_[static_cast<size_t>(selected_)].cat));
     }
 
     void onExit() override {
@@ -170,7 +238,7 @@ public:
         Rect tabs{back.x - ui.s(20) - ui.s(450), ui.s(30), ui.s(450), ui.s(46)};
         cframe::title(ui, "SUCCÈS", {m, ui.s(52)}, 40, Align::Left, VAlign::Middle, tabs.x - m - ui.s(20));
         int view = view_;
-        if (cframe::tabs(ui, "view", tabs, {"Toile", "Liste", "Suggestions"}, view)) {
+        if (cframe::tabs(ui, "view", tabs, {"Système", "Liste", "Suggestions"}, view)) {
             view_ = view;
             if (view_ == 2 && suggestionsStale_) computeSuggestions();  // opened again: up to date
         }
@@ -192,10 +260,9 @@ public:
         } else {
             const float bottom = H - ui.s(62);
             if (view_ == 0) {
-                float side = std::min(bottom - top, W * 0.56f);
-                Rect web{m, top, side, bottom - top};
-                drawWeb(web);
-                drawDetail({web.right() + ui.s(24), top, W - m - web.right() - ui.s(24), bottom - top});
+                const Rect sys{m, top, W - 2 * m - W * 0.4f - ui.s(24), bottom - top};
+                drawSystem(sys);
+                drawDetail({sys.right() + ui.s(24), top, W - m - sys.right() - ui.s(24), bottom - top});
             } else if (view_ == 1) {
                 drawList({m, top, W - 2 * m, bottom - top});
             } else {
@@ -208,12 +275,18 @@ public:
         }
         // Footer hints.
         float fy = H - ui.s(30), fx = m;
-        // On the web and in the list, Valider follows the achievement chosen (or stops).
-        fx += Glyphs::drawHint(ui, Action::MenuConfirm, view_ == 2 ? "Choisir" : "Suivre / ne plus suivre", {fx, fy}, ui.s(30)) + ui.s(36);
+        // On a planet, in a visit and in the list, Valider follows the achievement chosen (or stops).
+        const bool whole = view_ == 0 && mode_ == Mode::Overview;
+        fx += Glyphs::drawHint(ui, Action::MenuConfirm, view_ == 2 ? "Choisir" : whole ? "Voir la planète" : "Suivre / ne plus suivre", {fx, fy}, ui.s(30)) +
+              ui.s(36);
         if (view_ == 0) fx += Glyphs::drawHint(ui, Action::MenuTabNext, "Catégorie suivante", {fx, fy}, ui.s(30)) + ui.s(36);
-        fx += Glyphs::drawHint(ui, Action::MenuBack, "Retour", {fx, fy}, ui.s(30)) + ui.s(36);
+        const char* backText = view_ != 0 || whole ? "Retour" : mode_ == Mode::Visit ? "Terminer la visite" : "Vue d'ensemble";
+        fx += Glyphs::drawHint(ui, Action::MenuBack, backText, {fx, fy}, ui.s(30)) + ui.s(36);
         if (view_ == 0 && !cat.achievements().empty()) drawZoomControls(fx, fy);
-        if (leave || ui.backPressed()) {
+        // Back from a planet or a visit: to the whole system (the button « Retour » still leaves).
+        if (!leave && view_ == 0 && !whole && ui.backPressed()) {
+            stepBack();
+        } else if (leave || ui.backPressed()) {
             if (fromPause_) g_.app.popScene();  // back to the paused run
             else g_.app.switchScene(makeMainMenu(g_), 0.3f);
         }
@@ -313,7 +386,7 @@ private:
         if (!L.moreText.empty()) ui.label(L.moreText, {L.more.x, L.more.center().y}, L.chipFont, gold, Align::Left, FontFace::Bold, VAlign::Middle);
     }
 
-    /// 2.84: the `k`-th new unlock chosen (in turn), its node (web) or its row (list) focused; called in « ach ».
+    /// 2.84: the `k`-th new unlock chosen (in turn), its moon (system) or its row (list) focused; called in « ach ».
     void showFresh(size_t k) {
         if (fresh_.empty()) return;
         freshAt_ = static_cast<int>(k % fresh_.size());
@@ -369,146 +442,207 @@ private:
         }
     }
 
-    // ------------------------------------------------------------ the web
+    // ------------------------------------------------------------ the star system (2.153)
 
-    struct Node {
-        Vec2 p;
-        float r = 8.0f;
+    /// Where everything is (world units; the orbits' plane is x / z, y goes up): the sun at the
+    /// centre, a planet per category on its orbit, a moon per achievement around its planet, on
+    /// the ring of its difficulty (1 star next to the planet, 5 stars outside).
+    static constexpr float kSunR = 3.4f, kOrbit0 = 13.0f, kOrbitStep = 11.0f, kRing0 = 0.55f, kRingStep = 0.55f;
+    static constexpr float kNovaY = 0.6f;    // Nova flies a little above the plane
+    static constexpr float kNovaR = 0.12f;   // and is tiny: a planet is ten times her size
+    static constexpr float kReach = 3.0f;    // a moon this close to Nova: its mission is shown
+    static constexpr float kMinZoom = 0.4f, kMaxZoom = 4.0f;
+    static constexpr float kYaw = 0.5f, kPitch = 0.68f;  // the view on entering: from the side, above
+
+    enum class Mode { Overview, Planet, Visit };
+
+    struct Body {
+        V3 p;               // in the world
+        Vec2 s;             // on screen
+        float px = 0.0f;    // radius on screen
+        float depth = 0.0f;
+        bool seen = false;  // in front of the camera
+    };
+    struct MoonPlace {
+        int cat = 0, ring = 1, k = 0, n = 1;  // its planet, ring (= stars), rank on the ring, moons on the ring
     };
 
-    /// Heart of the web (radius / web radius) and the angle kept free at the top for the
-    /// rings' legend.
-    static constexpr float kHub = 0.30f, kLegend = 0.30f;
-    /// Radial offset of the two staggered rows of a crowded ring (in rings' widths).
-    static constexpr float kZig = 0.25f;
-
-    float ringMid(float hub, float band, int stars) const { return hub + band * (5.0f - static_cast<float>(stars)) + band * 0.5f; }
-    /// Node radius and the free space between two nodes at 100 % (the zoom scales them).
-    float nodeRadius(float band1) const { return std::min(g_.ui.s(9), band1 * 0.24f); }
-    float nodeGap() const { return g_.ui.s(5); }
-
-    /// Places every achievement on its ring (1 star outside, 5 stars next to the heart), in
-    /// its category's sector. Each sector is as wide as its most crowded ring needs (nodes
-    /// side by side, or on two staggered rows when the web is full), with a margin at its
-    /// edges on every ring: no node ever covers another one. Angles are those of 100 %, so the
-    /// zoom only scales the web.
-    void layout(Vec2 c, float R, float hub) {
+    void buildSystem() {
         const AchievementCatalog& cat = g_.achievementCatalog;
         const auto& all = cat.achievements();
-        const auto& cats = cat.categories();
-        nodes_.assign(all.size(), Node{});
-        sectors_.clear();
-        const float z = std::max(zoom_, 0.01f);
-        const float band = (R - hub) / 5.0f;
-        const float nr = nodeRadius(band / z), gap = nodeGap();
-        // Angle of one node and of the margin at a sector's edge, on the ring of `st` stars.
-        auto step1 = [&](int st) { return (2.0f * nr + gap) / (ringMid(hub, band, st) / z); };
-        auto pad1 = [&](int st) { return (nr + gap * 0.5f) / (ringMid(hub, band, st) / z); };
-        std::vector<std::array<int, 6>> count(cats.size(), std::array<int, 6>{});
-        std::vector<int> total(cats.size(), 0);
-        for (const auto& a : all)
-            for (size_t ci = 0; ci < cats.size(); ++ci)
-                if (cats[ci].id == a.category) {
-                    count[ci][static_cast<size_t>(std::clamp(a.stars, 1, 5))]++;
-                    total[ci]++;
-                }
-        const float span = 2.0f * kPi - kLegend;
-        std::vector<float> one(cats.size(), 0.0f), two(cats.size(), 0.0f);
-        float sumOne = 0.0f, sumTwo = 0.0f;
-        int all1 = 0;
-        for (size_t ci = 0; ci < cats.size(); ++ci) {
-            for (int st = 1; st <= 5; ++st) {
-                float n = static_cast<float>(count[ci][static_cast<size_t>(st)]);
-                if (n <= 0.0f) continue;
-                one[ci] = std::max(one[ci], n * step1(st) + 2.0f * pad1(st));
-                two[ci] = std::max(two[ci], std::max(1.0f, n * 0.5f) * step1(st) + 2.0f * pad1(st));
-            }
-            sumOne += one[ci];
-            sumTwo += two[ci];
-            all1 += total[ci];
+        const size_t nc = cat.categories().size();
+        place_.assign(all.size(), MoonPlace{});
+        planetR_.assign(nc, 1.0f);
+        std::vector<int> stars(nc, 0);
+        std::vector<std::array<int, 6>> count(nc, std::array<int, 6>{});
+        for (size_t i = 0; i < all.size(); ++i) {
+            const int ci = categoryIndex(all[i].category), st = std::clamp(all[i].stars, 1, 5);
+            place_[i] = {ci, st, count[static_cast<size_t>(ci)][static_cast<size_t>(st)]++, 1};
+            stars[static_cast<size_t>(ci)] += all[i].stars;
         }
-        // Side by side when everything fits, else crowded rings on two rows; what is left of
-        // the circle is shared by the number of achievements (too many: all shrink alike).
-        const bool rows2 = sumOne > span;
-        const std::vector<float>& need = rows2 ? two : one;
-        const float sum = rows2 ? sumTwo : sumOne;
-        float a = -kPi / 2.0f + kLegend * 0.5f;
-        for (size_t ci = 0; ci < cats.size(); ++ci) {
-            float w = sum <= span ? need[ci] + (span - sum) * static_cast<float>(total[ci]) / static_cast<float>(std::max(1, all1))
-                                  : need[ci] * span / std::max(sum, 0.001f);
-            sectors_.push_back(Sector{a, a + w, a, a + w});
-            const std::string& id = cats[ci].id;
-            for (int st = 1; st <= 5; ++st) {
-                std::vector<size_t> ring;
-                for (size_t i = 0; i < all.size(); ++i)
-                    if (all[i].category == id && all[i].stars == st) ring.push_back(i);
-                if (ring.empty()) continue;
-                const float mid = ringMid(hub, band, st);
-                const float lo = a + pad1(st), hi = a + w - pad1(st);
-                const float step = (hi - lo) / static_cast<float>(ring.size());
-                const bool zig = ring.size() > 1 && step * (mid / z) < 2.0f * nr + gap - 0.01f;
-                for (size_t k = 0; k < ring.size(); ++k) {
-                    float ang = lo + step * (static_cast<float>(k) + 0.5f);
-                    float rr = mid + (zig ? (k % 2 ? band * kZig : -band * kZig) : 0.0f);
-                    Node& n = nodes_[ring[k]];
-                    n.p = {c.x + std::cos(ang) * rr, c.y + std::sin(ang) * rr};
-                    n.r = nr * std::min(z, 2.2f);
-                }
-            }
-            a += w;
+        for (MoonPlace& m : place_) m.n = std::max(1, count[static_cast<size_t>(m.cat)][static_cast<size_t>(m.ring)]);
+        for (size_t ci = 0; ci < nc; ++ci) planetR_[ci] = std::clamp(0.95f + 0.55f * std::sqrt(static_cast<float>(stars[ci]) / 140.0f), 0.95f, 1.6f);
+        planets_.assign(nc, Body{});
+        moons_.assign(all.size(), Body{});
+        // Their faces (tools/assetgen/environment/achievements.py), lit here from the sun.
+        ResourceManager& res = g_.app.resources();
+        planetTex_.clear();
+        for (const AchievementCategory& k : cat.categories()) planetTex_.push_back(res.texture("ui/achievements/" + k.id + ".png", false));
+        sunTex_ = res.texture("ui/achievements/sun.png", false);
+        moonTex_ = res.texture("ui/achievements/moon.png", false);
+    }
+
+    float orbitR(size_t ci) const { return kOrbit0 + kOrbitStep * static_cast<float>(ci); }
+    float outerR() const { return orbitR(planets_.empty() ? 0 : planets_.size() - 1) + 5.0f; }
+    float ringR(size_t ci, int ring) const { return planetR_[ci] + kRing0 + kRingStep * static_cast<float>(ring); }
+    static float moonR(int stars) { return 0.17f + 0.03f * static_cast<float>(std::clamp(stars, 1, 5)); }
+
+    /// Planets and moons where they are at this moment (slow orbits, the inner ones faster).
+    void placeBodies() {
+        for (size_t ci = 0; ci < planets_.size(); ++ci) {
+            const float R = orbitR(ci);
+            const float a = static_cast<float>(ci) * 2.39996f + 0.03f * std::pow(kOrbit0 / R, 1.5f) * t_;
+            planets_[ci].p = {std::cos(a) * R, 0.0f, std::sin(a) * R};
+        }
+        for (size_t i = 0; i < moons_.size(); ++i) {
+            const MoonPlace& m = place_[i];
+            const size_t ci = static_cast<size_t>(m.cat);
+            const float rr = ringR(ci, m.ring);
+            const float a = static_cast<float>(m.k) * 2.0f * kPi / static_cast<float>(m.n) + static_cast<float>(m.ring) * 0.9f +
+                            static_cast<float>(ci) * 0.4f + t_ * 0.2f / static_cast<float>(m.ring);
+            moons_[i].p = planets_[ci].p + V3{std::cos(a) * rr, 0.0f, std::sin(a) * rr};
         }
     }
 
-    /// The mark of a new achievement on the web: a gold dot (the colour of the « NOUVEAU »
-    /// pills, explained in a corner of the web) at the node's upper right.
-    void newDot(const Node& n) {
+    /// The distance at which a circle of radius `R` around `c` (in the plane) fills the area.
+    float fitDist(V3 c, float R, const Rect& area, float focal) const {
+        SystemCamera k = cam_;
+        k.target = c;
+        k.dist = R * focal / (0.42f * std::max(1.0f, std::min(area.w, area.h)));
+        for (int it = 0; it < 4; ++it) {
+            k.prepare(area.center(), focal);
+            float worst = 0.0f;
+            for (int i = 0; i < 16; ++i) {
+                const float a = static_cast<float>(i) * kPi / 8.0f;
+                Vec2 s;
+                float sc = 0.0f, d = 0.0f;
+                if (!k.project(c + V3{std::cos(a) * R, 0.0f, std::sin(a) * R}, s, sc, d)) {
+                    worst = 2.0f;
+                    break;
+                }
+                worst = std::max({worst, std::abs(s.x - area.center().x) / (area.w * 0.46f), std::abs(s.y - area.center().y) / (area.h * 0.44f)});
+            }
+            if (worst <= 0.0f) break;
+            k.dist *= worst;
+        }
+        return k.dist;
+    }
+
+    /// The first achievement of a category still to get (else its first one).
+    int firstToGet(int ci) const {
+        const auto& all = g_.achievementCatalog.achievements();
+        int any = -1, locked = -1;
+        for (size_t i = 0; i < all.size(); ++i) {
+            if (place_[i].cat != ci) continue;
+            if (any < 0) any = static_cast<int>(i);
+            if (g_.achievements.unlocked(all[i].id)) continue;
+            if (g_.achievements.available(all[i])) return static_cast<int>(i);
+            if (locked < 0) locked = static_cast<int>(i);
+        }
+        return locked >= 0 ? locked : std::max(any, 0);
+    }
+
+    void enterPlanet(int ci) {
+        mode_ = Mode::Planet;
+        planet_ = ci;
+        if (place_[static_cast<size_t>(selected_)].cat != ci) selected_ = firstToGet(ci);
+        g_.ui.setFocus("n" + std::to_string(selected_));
+    }
+    void toOverview() {
+        mode_ = Mode::Overview;
+        g_.ui.setFocus("p" + std::to_string(place_[static_cast<size_t>(selected_)].cat));
+    }
+    /// « Visiter »: Nova appears next to the planet looked at (or to the sun), on the camera's side.
+    void startVisit() {
+        V3 from{0.0f, 0.0f, 0.0f};
+        float off = kSunR + 3.0f;
+        if (mode_ == Mode::Planet) {
+            from = planets_[static_cast<size_t>(planet_)].p;
+            off = planetR_[static_cast<size_t>(planet_)] + 1.6f;
+        }
+        V3 toCam = cam_.eye - from;
+        toCam.y = 0.0f;
+        nova_ = from + norm3(toCam) * off;
+        novaVel_ = {};
+        flying_ = false;
+        flyMoon_ = -1;
+        near_ = -1;
+        trail_.clear();
+        mode_ = Mode::Visit;
+        g_.ui.setFocus("fly");
+        g_.uiSound("ui_confirm", 0.5f);
+    }
+    /// The visit ends at the planet Nova is next to (else the whole system).
+    void endVisit() {
+        int best = -1;
+        float bestD = 1e9f;
+        for (size_t ci = 0; ci < planets_.size(); ++ci) {
+            V3 d = planets_[ci].p - nova_;
+            d.y = 0.0f;
+            const float dd = len3(d);
+            if (dd < ringR(ci, 5) + 2.5f && dd < bestD) {
+                bestD = dd;
+                best = static_cast<int>(ci);
+            }
+        }
+        if (best >= 0) enterPlanet(best);
+        else toOverview();
+    }
+    void stepBack() {
+        if (mode_ == Mode::Visit) endVisit();
+        else if (mode_ == Mode::Planet) toOverview();
+    }
+
+    /// The buttons at the top left of the system: « Vue d'ensemble », « Visiter » / « Terminer la visite ».
+    struct ModeButton {
+        std::string id, text;
+        Rect r;
+        bool primary = false;
+    };
+    std::vector<ModeButton> modeButtons(const Rect& area) const {
         UIContext& ui = g_.ui;
-        const float dr = std::max(ui.s(3.5f), 3.0f) * (0.9f + 0.1f * std::sin(t_ * 4.0f));
-        Vec2 p = n.p + Vec2{n.r * 0.72f, -n.r * 0.72f};
-        ui.r().fillCircle(p, dr, Color{255, 196, 70, 255});
-        ui.r().drawCircle(p, dr, Color{120, 60, 0, 220}, std::max(1.0f, ui.s(1.0f)));
-    }
-
-    void thread(Vec2 c, float r0, float a0, float a1, Color col, float thick) {
-        // A web thread between two spokes, sagging a little towards the centre.
-        Vec2 prev{c.x + std::cos(a0) * r0, c.y + std::sin(a0) * r0};
-        for (int i = 1; i <= 8; ++i) {
-            float t = static_cast<float>(i) / 8.0f;
-            float ang = a0 + (a1 - a0) * t;
-            float sag = 1.0f - 0.07f * std::sin(t * kPi);
-            Vec2 p{c.x + std::cos(ang) * r0 * sag, c.y + std::sin(ang) * r0 * sag};
-            g_.ui.r().drawLine(prev, p, col, thick);
-            prev = p;
+        std::vector<ModeButton> out;
+        if (mode_ == Mode::Planet) out.push_back({"overview", "Vue d'ensemble", {}, false});
+        if (mode_ == Mode::Visit) out.push_back({"endvisit", "Terminer la visite", {}, false});
+        else out.push_back({"visit", "Visiter", {}, true});
+        float x = area.x + ui.s(12);
+        for (ModeButton& b : out) {
+            const float w = std::min(ui.text().measure(b.text, FontFace::Bold, ui.s(fz(ui, 17))).x + ui.s(40), (area.right() - ui.s(12) - x));
+            b.r = {x, area.y + ui.s(14), std::max(w, ui.s(60)), ui.s(40)};
+            x = b.r.right() + ui.s(10);
         }
+        return out;
     }
 
-    /// Zoom around a screen point (the cursor, or the web's centre): that point stays put.
-    void zoomAt(float newZoom, Vec2 at, const Rect& area) {
-        newZoom = std::clamp(newZoom, kMinZoom, kMaxZoom);
-        Vec2 c0 = area.center();
-        Vec2 q = (at - c0 - pan_) / zoom_;
-        zoom_ = newZoom;
-        pan_ = at - c0 - q * zoom_;
-    }
-
-    void clampPan(float R0) {
-        float lim = R0 * zoom_;
-        if (zoom_ <= 1.0f) lim = 0.0f;
-        pan_.x = std::clamp(pan_.x, -lim, lim);
-        pan_.y = std::clamp(pan_.y, -lim, lim);
-    }
-
-    void webInput(const Rect& area, float R0) {
+    /// Rotation (drag, right stick), zoom (wheel, = and −, the triggers); returns a click on the
+    /// system itself (pressed and released there without moving).
+    bool cameraInput(const Rect& area, bool overUi, float dt) {
         UIContext& ui = g_.ui;
         InputManager& in = g_.app.input();
-        if (!ui.acceptsInput()) return;
-        Vec2 m = in.mousePos();
-        bool over = area.contains(m);
-        if (over && in.wheel() != 0.0f) zoomAt(zoom_ * (in.wheel() > 0.0f ? 1.18f : 1.0f / 1.18f), m, area);
-        // 2.93: « Zoom avant / arrière » (= and −, the keypad's + and − too: Paramètres › Contrôles › « Écrans »).
-        if (in.commandPressed(Action::ViewZoomIn)) zoomAt(zoom_ * 1.25f, area.center(), area);
-        if (in.commandPressed(Action::ViewZoomOut)) zoomAt(zoom_ / 1.25f, area.center(), area);
-        // Drag to move the web (from anywhere on it).
+        if (!ui.acceptsInput()) {
+            dragging_ = false;
+            return false;
+        }
+        const Vec2 m = in.mousePos();
+        const bool over = area.contains(m) && !overUi;
+        if (over && in.wheel() != 0.0f) zoom_ *= in.wheel() > 0.0f ? 1.15f : 1.0f / 1.15f;
+        if (in.commandPressed(Action::ViewZoomIn)) zoom_ *= 1.25f;
+        if (in.commandPressed(Action::ViewZoomOut)) zoom_ /= 1.25f;
+        zoom_ *= std::exp((in.rightTrigger() - in.leftTrigger()) * dt * 1.6f);
+        const Vec2 rs = in.rightStick();
+        cam_.yaw += rs.x * dt * 2.0f;
+        cam_.pitch -= rs.y * dt * 1.4f;
+        bool click = false;
         if (over && in.mousePressed(SDL_BUTTON_LEFT)) {
             dragging_ = true;
             dragMoved_ = 0.0f;
@@ -517,271 +651,618 @@ private:
         if (dragging_) {
             if (!in.mouseDown(SDL_BUTTON_LEFT)) {
                 dragging_ = false;
+                click = dragMoved_ <= ui.s(6) && over;
             } else {
-                Vec2 d = m - dragLast_;
+                const Vec2 d = m - dragLast_;
                 dragMoved_ += std::abs(d.x) + std::abs(d.y);
-                if (dragMoved_ > ui.s(6)) pan_ = pan_ + d;
+                if (dragMoved_ > ui.s(6)) {
+                    cam_.yaw -= d.x * 0.0055f;
+                    cam_.pitch += d.y * 0.004f;
+                }
                 dragLast_ = m;
             }
         }
-        clampPan(R0);
+        zoom_ = std::clamp(zoom_, kMinZoom, kMaxZoom);
+        cam_.pitch = std::clamp(cam_.pitch, 0.22f, 1.45f);
+        return click;
     }
 
-    void drawWeb(const Rect& area) {
+    /// The moon under a screen point (the nearest), -1: none.
+    int moonUnder(Vec2 m) const {
+        int best = -1;
+        float bestD = 1e9f;
+        for (size_t i = 0; i < moons_.size(); ++i) {
+            const Body& b = moons_[i];
+            if (!b.seen) continue;
+            const float d = (b.s - m).length();
+            if (d < std::max(b.px + g_.ui.s(4), g_.ui.s(12)) && d < bestD) {
+                bestD = d;
+                best = static_cast<int>(i);
+            }
+        }
+        return best;
+    }
+
+    /// Nova piloted (move keys, left stick: relative to the view), or flying to a point or a moon
+    /// clicked; the nearest moon in reach becomes the achievement shown.
+    void flyNova(float dt, bool clicked) {
+        InputManager& in = g_.app.input();
+        Vec2 mv = in.leftStick();
+        if (in.held(Action::MoveLeft)) mv.x -= 1.0f;
+        if (in.held(Action::MoveRight)) mv.x += 1.0f;
+        if (in.held(Action::MoveUp)) mv.y -= 1.0f;
+        if (in.held(Action::MoveDown)) mv.y += 1.0f;
+        const float ml = mv.length();
+        if (ml > 1.0f) mv = mv / ml;
+        if (ml > 0.15f) {
+            flying_ = false;
+            flyMoon_ = -1;
+        }
+        if (clicked) {
+            V3 p;
+            if (int hit = moonUnder(in.mousePos()); hit >= 0) {
+                flyMoon_ = hit;
+                flying_ = true;
+            } else if (cam_.onPlane(in.mousePos(), kNovaY, p)) {
+                flyTo_ = p;
+                flyMoon_ = -1;
+                flying_ = true;
+            }
+        }
+        const V3 fwd{-std::sin(cam_.yaw), 0.0f, -std::cos(cam_.yaw)}, right{std::cos(cam_.yaw), 0.0f, -std::sin(cam_.yaw)};
+        V3 acc = right * mv.x + fwd * (-mv.y);
+        if (flying_) {
+            V3 to = (flyMoon_ >= 0 ? moons_[static_cast<size_t>(flyMoon_)].p : flyTo_) - nova_;
+            to.y = 0.0f;
+            const float d = len3(to);
+            if (d < (flyMoon_ >= 0 ? 0.7f : 0.3f)) flying_ = false;
+            else acc = norm3(to) * std::min(1.0f, d / 4.0f);
+        }
+        novaVel_ = novaVel_ + acc * (38.0f * dt);
+        novaVel_ = novaVel_ * std::exp(-dt * 2.2f);
+        nova_ = nova_ + novaVel_ * dt;
+        nova_.y = 0.0f;
+        // Inside the system, never through the sun.
+        const float rr = std::hypot(nova_.x, nova_.z), maxR = outerR() + 6.0f, minR = kSunR + 1.2f;
+        if (rr > maxR) nova_ = nova_ * (maxR / rr);
+        else if (rr < minR) nova_ = rr > 1e-3f ? nova_ * (minR / rr) : V3{0.0f, 0.0f, minR};
+        trailT_ += dt;
+        if (trailT_ > 0.035f) {
+            trailT_ = 0.0f;
+            trail_.push_back(nova_);
+            if (trail_.size() > 16) trail_.erase(trail_.begin());
+        }
+        // The mission within reach.
+        int best = -1;
+        float bestD = kReach;
+        for (size_t i = 0; i < moons_.size(); ++i) {
+            V3 d = moons_[i].p - nova_;
+            d.y = 0.0f;
+            const float dd = len3(d);
+            if (dd < bestD) {
+                bestD = dd;
+                best = static_cast<int>(i);
+            }
+        }
+        if (best >= 0 && best != near_) {
+            selected_ = best;
+            g_.uiSound("ui_move", 0.3f);
+        }
+        near_ = best;
+    }
+
+    /// A sphere lit from `light` (a world direction), shaded vertex by vertex as the camera sees it;
+    /// its face `tex` (a disc filling the picture but a pixel of 128) tinted by `col`, else plain `col`.
+    void sphere(Vec2 c, float rad, Color col, V3 light, float ambient, const TexturePtr& tex = nullptr) {
+        Renderer& r = g_.ui.r();
+        if (rad < 2.5f) {
+            r.fillCircle(c, std::max(rad, 1.0f), col);
+            return;
+        }
+        const V3 L{dot3(light, cam_.right), dot3(light, cam_.up), -dot3(light, cam_.fwd)};
+        const int seg = rad > 40.0f ? 36 : rad > 12.0f ? 24 : 14;
+        const float fr[3] = {0.45f, 0.8f, 1.0f};
+        auto shade = [&](float u, float v) {
+            const float n = std::sqrt(std::max(0.0f, 1.0f - u * u - v * v));
+            const float k = ambient + (1.0f - ambient) * std::max(0.0f, u * L.x + v * L.y + n * L.z);
+            return SDL_FColor{col.r / 255.0f * k, col.g / 255.0f * k, col.b / 255.0f * k, col.a / 255.0f};
+        };
+        verts_.clear();
+        idx_.clear();
+        constexpr float kTexR = 63.0f / 128.0f;  // the disc's radius in its picture
+        verts_.push_back({{c.x, c.y}, shade(0.0f, 0.0f), {0.5f, 0.5f}});
+        for (float f : fr)
+            for (int i = 0; i < seg; ++i) {
+                const float a = static_cast<float>(i) * 2.0f * kPi / static_cast<float>(seg), u = std::cos(a) * f, v = std::sin(a) * f;
+                verts_.push_back({{c.x + u * rad, c.y - v * rad}, shade(u, v), {0.5f + u * kTexR, 0.5f - v * kTexR}});
+            }
+        for (int i = 0; i < seg; ++i) {
+            const int j = (i + 1) % seg;
+            idx_.insert(idx_.end(), {0, 1 + i, 1 + j});
+            for (int ring = 0; ring < 2; ++ring) {
+                const int a = 1 + ring * seg + i, b = 1 + ring * seg + j;
+                idx_.insert(idx_.end(), {a, b, a + seg, b, b + seg, a + seg});
+            }
+        }
+        r.drawGeometry(tex.get(), verts_, idx_, BlendMode::Alpha);
+    }
+
+    /// A circle of the plane (an orbit) as the camera sees it; `front` -1: all of it, 0: the half
+    /// behind `depth`, 1: the half in front (a planet's ring around its sphere); `lit` of it from
+    /// its start in `on`, the rest in `col`.
+    void planeCircle(V3 c, float R, Color col, float thick, int segs, int front = -1, float depth = 0.0f, float lit = 0.0f, Color on = {}) {
+        Vec2 prev;
+        float pd = 0.0f, sc = 0.0f;
+        bool prevSeen = cam_.project(c + V3{R, 0.0f, 0.0f}, prev, sc, pd);
+        for (int i = 1; i <= segs; ++i) {
+            const float a = static_cast<float>(i) * 2.0f * kPi / static_cast<float>(segs);
+            Vec2 s;
+            float d = 0.0f;
+            const bool seen = cam_.project(c + V3{std::cos(a) * R, 0.0f, std::sin(a) * R}, s, sc, d);
+            const bool behind = (d + pd) * 0.5f > depth;
+            if (seen && prevSeen && (front < 0 || (front == 0) == behind)) {
+                const bool isOn = static_cast<float>(i) <= lit * static_cast<float>(segs) + 0.01f;
+                g_.ui.r().drawLine(prev, s, isOn ? on : col, thick);
+            }
+            prev = s;
+            pd = d;
+            prevSeen = seen;
+        }
+    }
+
+    /// The mark of a new achievement: a gold dot (the colour of the « NOUVEAU » pills, explained
+    /// in a corner of the system) at the moon's upper right.
+    void newDot(Vec2 c, float rad) {
+        UIContext& ui = g_.ui;
+        const float dr = std::max(ui.s(3.5f), 3.0f) * (0.9f + 0.1f * std::sin(t_ * 4.0f));
+        const Vec2 p = c + Vec2{rad * 0.72f + dr * 0.5f, -rad * 0.72f - dr * 0.5f};
+        ui.r().fillCircle(p, dr, Color{255, 196, 70, 255});
+        ui.r().drawCircle(p, dr, Color{120, 60, 0, 220}, std::max(1.0f, ui.s(1.0f)));
+    }
+
+    /// A label placed next to `around` (below, above, right, left: the first free place inside
+    /// `area`, away from everything in `placed`); false when there is none.
+    bool placeLabel(const Rect& around, Vec2 sz, const Rect& area, std::vector<Rect>& placed, Rect& out) const {
+        const float g = g_.ui.s(4);
+        const Vec2 c = around.center();
+        const Rect cand[4] = {{c.x - sz.x * 0.5f, around.bottom() + g, sz.x, sz.y},
+                              {c.x - sz.x * 0.5f, around.y - g - sz.y, sz.x, sz.y},
+                              {around.right() + g, c.y - sz.y * 0.5f, sz.x, sz.y},
+                              {around.x - g - sz.x, c.y - sz.y * 0.5f, sz.x, sz.y}};
+        for (const Rect& b : cand) {
+            if (!area.containsRect(b)) continue;
+            bool hit = false;
+            for (const Rect& o : placed)
+                if (o.intersects(b)) {
+                    hit = true;
+                    break;
+                }
+            if (hit) continue;
+            placed.push_back(b.expanded(g_.ui.s(2)));
+            out = b;
+            return true;
+        }
+        return false;
+    }
+
+    void drawSystem(const Rect& area) {
         UIContext& ui = g_.ui;
         Renderer& r = ui.r();
+        InputManager& in = g_.app.input();
         const AchievementCatalog& cat = g_.achievementCatalog;
         const auto& all = cat.achievements();
-        const float labelRoom = ui.s(88);  // the category names around the web
-        const float R0 = std::min(area.w, area.h) * 0.5f - labelRoom;
-        webInput(area, R0);
-        float R = R0 * zoom_;
-        Vec2 c = area.center() + pan_;
-        float hub = R * kHub;
-        layout(c, R, hub);
-        // A node chosen with the keyboard, the gamepad or the list: brought into view.
-        if (centerOn_ >= 0 && centerOn_ < static_cast<int>(nodes_.size())) {
-            Vec2 p = nodes_[static_cast<size_t>(centerOn_)].p;
-            if (!area.expanded(-ui.s(40)).contains(p)) {
-                pan_ = pan_ + (area.center() - p);
-                clampPan(R0);
-                c = area.center() + pan_;
-                layout(c, R, hub);
-            }
+        const auto& cats = cat.categories();
+        if (place_.size() != all.size() || planetR_.size() != cats.size()) buildSystem();
+        if (cats.empty()) return;
+        const float dt = std::min(ui.dt(), 0.05f);
+        const std::vector<ModeButton> buttons = modeButtons(area);
+        bool overUi = false;
+        for (const ModeButton& b : buttons) overUi = overUi || b.r.contains(in.mousePos());
+        // A selection from elsewhere (keyboard, list, « Voir les nouveaux », LB / RB): its planet
+        // is looked at, or Nova flies to it.
+        if (centerOn_ >= 0 && centerOn_ < static_cast<int>(all.size())) {
+            const int i = centerOn_;
             centerOn_ = -1;
+            if (mode_ == Mode::Visit) {
+                flyMoon_ = i;
+                flying_ = true;
+                ui.setFocus("fly");  // Valider still follows the mission in reach
+            } else if (mode_ != Mode::Planet || planet_ != place_[static_cast<size_t>(i)].cat) {
+                mode_ = Mode::Planet;
+                planet_ = place_[static_cast<size_t>(i)].cat;
+                ui.setFocus("n" + std::to_string(i));
+            }
         }
+        placeBodies();
+        const bool clicked = cameraInput(area, overUi, dt);
+        if (mode_ == Mode::Visit) flyNova(dt, clicked);
+        // The camera eases to what is looked at.
+        const float focal = area.h * 2.0f;
+        V3 goal{0.0f, 0.0f, 0.0f};
+        float R = outerR();
+        if (mode_ == Mode::Planet) {
+            goal = planets_[static_cast<size_t>(planet_)].p;
+            R = ringR(static_cast<size_t>(planet_), 5) + 0.6f;
+        } else if (mode_ == Mode::Visit) {
+            goal = nova_;
+            R = 4.5f + 0.35f * len3(novaVel_);  // close to Nova, further back while she speeds
+        }
+        const float goalDist = fitDist(goal, R, area, focal) / zoom_;
+        const float k = camReady_ ? 1.0f - std::exp(-dt * 4.5f) : 1.0f;
+        camReady_ = true;
+        cam_.target = cam_.target + (goal - cam_.target) * k;
+        cam_.dist += (goalDist - cam_.dist) * k;
+        cam_.prepare(area.center(), focal);
+        // Everything on screen.
+        auto project = [&](Body& b, float radius) {
+            float sc = 0.0f;
+            b.seen = cam_.project(b.p, b.s, sc, b.depth);
+            b.px = radius * sc;
+        };
+        Body sun;
+        project(sun, kSunR);
+        sun.px = std::max(sun.px, ui.s(16));
+        for (size_t ci = 0; ci < planets_.size(); ++ci) {
+            project(planets_[ci], planetR_[ci]);
+            planets_[ci].px = std::max(planets_[ci].px, ui.s(8) * planetR_[ci]);  // seen from afar: still a planet, not a dot
+        }
+        for (size_t i = 0; i < moons_.size(); ++i) project(moons_[i], moonR(all[i].stars));
+        Body nova;
+        nova.p = nova_ + V3{0.0f, kNovaY, 0.0f};
+        project(nova, kNovaR);
+        const int selCat = place_[static_cast<size_t>(selected_)].cat;
+        const bool dragBlock = dragMoved_ > ui.s(6) && (dragging_ || in.mouseReleased(SDL_BUTTON_LEFT));
+
         r.pushClip(area);
-        float band = (R - hub) / 5.0f;
-        r.drawGlow(c, R * 1.1f, Color{40, 70, 140, 40}, BlendMode::Additive);
-        r.fillCircle(c, R + ui.s(6), Color{6, 10, 24, 150});
-        // Spokes (sector edges and centres) and the rings' threads.
-        std::vector<float> spokes;
-        for (const Sector& s : sectors_) {
-            spokes.push_back(s.e0);
-            spokes.push_back((s.a0 + s.a1) * 0.5f);
+        r.fillRoundedRect(area, ui.s(14), Color{4, 7, 20, 170});
+        // Orbits, then the moons' rings where they are big enough to be seen.
+        for (size_t ci = 0; ci < planets_.size(); ++ci) {
+            const bool on = static_cast<int>(ci) == selCat;
+            planeCircle({0.0f, 0.0f, 0.0f}, orbitR(ci), cats[ci].color.withAlpha(on ? 110 : 38), ui.s(on ? 1.6f : 1.0f), 120);
         }
-        spokes.push_back(-kPi / 2.0f + 2.0f * kPi);  // closes at the top (legend gap)
-        Color dim{170, 190, 230, 40};
-        for (float a : spokes) r.drawLine({c.x + std::cos(a) * hub, c.y + std::sin(a) * hub}, {c.x + std::cos(a) * R, c.y + std::sin(a) * R}, dim, ui.s(1));
-        for (int k = 0; k <= 5; ++k) {
-            float rr = hub + band * static_cast<float>(k);
-            for (size_t i = 0; i + 1 < spokes.size(); ++i) thread(c, rr, spokes[i], spokes[i + 1], dim, ui.s(1));
+        for (size_t ci = 0; ci < planets_.size(); ++ci) {
+            const Body& b = planets_[ci];
+            if (!b.seen || b.px / planetR_[ci] * ringR(ci, 1) < ui.s(16)) continue;
+            for (int ring = 1; ring <= 5; ++ring) planeCircle(b.p, ringR(ci, ring), Color{170, 190, 230, 30}, ui.s(1), 64);
         }
-        // Each category's spoke in its colour, brighter as it fills up.
-        for (size_t ci = 0; ci < sectors_.size(); ++ci) {
-            const AchievementCategory& k = cat.categories()[ci];
-            int have = g_.achievements.stars(cat, k.id), tot = 0;
-            for (const auto& a : all) tot += a.category == k.id ? a.stars : 0;
-            float f = tot > 0 ? static_cast<float>(have) / static_cast<float>(tot) : 0.0f;
-            float a = (sectors_[ci].a0 + sectors_[ci].a1) * 0.5f;
-            r.drawLine({c.x + std::cos(a) * hub, c.y + std::sin(a) * hub}, {c.x + std::cos(a) * R, c.y + std::sin(a) * R},
-                       k.color.withAlpha(static_cast<uint8_t>(50 + 150 * f)), ui.s(1.5f));
-        }
-        // The rings' legend in the free space at the top: 5 stars at the heart, 1 outside
-        // (smaller where the gap between the first and the last sector is narrow).
-        for (int st = 1; st <= 5; ++st) {
-            float mid = ringMid(hub, band, st);
-            Vec2 p{c.x, c.y - mid};
-            float room = kLegend * mid + nodeGap() * std::min(zoom_, 2.2f) - ui.s(4);
-            float sz = std::min({ui.s(9), band * 0.22f, room / (0.95f * static_cast<float>(st - 1) + 1.0f)});
-            for (int i = 0; i < st; ++i) drawStar(r, {p.x + (static_cast<float>(i) - (st - 1) * 0.5f) * sz * 0.95f, p.y}, sz * 0.5f, Color{255, 214, 90, 150}, true);
-        }
-        // Threads between an achievement and the ones it opens.
+        // Threads between an achievement and the ones it opens (those of the planet looked at, or of the mission in reach).
         for (size_t i = 0; i < all.size(); ++i)
             for (const std::string& req : all[i].after) {
                 const AchievementDef* d = cat.find(req);
                 if (!d) continue;
-                size_t j = static_cast<size_t>(d - all.data());
-                bool lit = g_.achievements.unlocked(all[i].id) && g_.achievements.unlocked(req);
-                Color col = colorOf(all[i].category);
-                r.drawLine(nodes_[j].p, nodes_[i].p, lit ? col.withAlpha(200) : col.withAlpha(55), lit ? ui.s(2.2f) : ui.s(1.1f));
+                const size_t j = static_cast<size_t>(d - all.data());
+                const bool shown = mode_ == Mode::Planet ? (place_[i].cat == planet_ || place_[j].cat == planet_)
+                                 : mode_ == Mode::Visit  ? (static_cast<int>(i) == near_ || static_cast<int>(j) == near_)
+                                                         : false;
+                if (!shown || !moons_[i].seen || !moons_[j].seen || !area.contains(moons_[i].s) || !area.contains(moons_[j].s)) continue;
+                const bool lit = g_.achievements.unlocked(all[i].id) && g_.achievements.unlocked(req);
+                const Color col = colorOf(all[i].category);
+                r.drawLine(moons_[j].s, moons_[i].s, lit ? col.withAlpha(190) : col.withAlpha(60), lit ? ui.s(2.0f) : ui.s(1.1f));
             }
-        // Nodes.
-        for (size_t i = 0; i < all.size(); ++i) {
-            const AchievementDef& a = all[i];
-            const Node& n = nodes_[i];
-            Color col = colorOf(a.category);
-            std::string id = "n" + std::to_string(i);
-            // The node and half the free space around it: two neighbours never share a point.
-            float hs = 2.0f * n.r + nodeGap() * std::min(zoom_, 2.2f) * 0.9f;
-            Rect hit = Rect::fromCenter(n.p, {hs, hs});
-            // Only the nodes in view can be pointed at or reached (a drag never selects).
-            // « NOUVEAU » (an achievement added by an update): seen on focus (pointed at) or a click.
-            const std::string feature = "ach." + a.id;
-            bool fresh = false;
-            if (area.contains(n.p) && !(dragging_ && dragMoved_ > ui.s(6))) {
-                // Valider (keyboard, gamepad) follows it; a click only chooses it (the detail
-                // panel has its own « Suivre » button).
-                if (ui.hotspot(id, hit) && !g_.app.input().mouseReleased(SDL_BUTTON_LEFT)) toggleTrack(a);
-                fresh = ui.newBadge(id, hit, feature, false);
+        // The bodies, the farthest first.
+        struct Item {
+            float depth;
+            int kind;  // 0 sun, 1 planet, 2 moon, 3 Nova
+            size_t i;
+        };
+        std::vector<Item> items;
+        items.reserve(moons_.size() + planets_.size() + 2);
+        if (sun.seen) items.push_back({sun.depth, 0, 0});
+        for (size_t ci = 0; ci < planets_.size(); ++ci)
+            if (planets_[ci].seen) items.push_back({planets_[ci].depth, 1, ci});
+        for (size_t i = 0; i < moons_.size(); ++i)
+            if (moons_[i].seen) items.push_back({moons_[i].depth, 2, i});
+        if (mode_ == Mode::Visit && nova.seen) items.push_back({nova.depth, 3, 0});
+        std::sort(items.begin(), items.end(), [](const Item& a, const Item& b) { return a.depth > b.depth; });
+        const V3 sunLight{0.0f, 0.35f, 0.0f};
+        Rect novaBox;
+        for (const Item& it : items) {
+            if (it.kind == 0) {
+                r.drawGlow(sun.s, sun.px * 5.0f, Color{255, 160, 50, 70}, BlendMode::Additive);
+                r.drawGlow(sun.s, sun.px * 2.3f, Color{255, 210, 120, 150}, BlendMode::Additive);
+                if (sunTex_) {
+                    sphere(sun.s, sun.px, Color::white(), sunLight, 1.0f, sunTex_);
+                } else {
+                    r.fillCircle(sun.s, std::max(sun.px, 2.0f), Color{255, 206, 110, 255});
+                    r.fillCircle(sun.s, sun.px * 0.8f, Color{255, 232, 170, 255});
+                }
+            } else if (it.kind == 1) {
+                const size_t ci = it.i;
+                const Body& b = planets_[ci];
+                const Color col = cats[ci].color;
+                int have = g_.achievements.stars(cat, cats[ci].id), tot = 0;
+                for (const auto& a : all) tot += a.category == cats[ci].id ? a.stars : 0;
+                const float f = tot > 0 ? static_cast<float>(have) / static_cast<float>(tot) : 0.0f;
+                // Its ring fills up with its stars: the half behind it first, the sphere, the half in front.
+                const float ringRad = planetR_[ci] + 0.32f, th = std::max(ui.s(1.5f), b.px * 0.09f);
+                r.drawGlow(b.s, b.px * 2.4f, col.withAlpha(60), BlendMode::Additive);
+                planeCircle(b.p, ringRad, Color{150, 160, 190, 70}, th, 48, 0, b.depth, f, col.withAlpha(235));
+                const TexturePtr& face = ci < planetTex_.size() ? planetTex_[ci] : moonTex_;
+                sphere(b.s, b.px, face ? Color::white() : col, norm3(sunLight - b.p), 0.2f, face);
+                planeCircle(b.p, ringRad, Color{150, 160, 190, 70}, th, 48, 1, b.depth, f, col.withAlpha(235));
+                if (mode_ == Mode::Overview && ui.focused("p" + std::to_string(ci))) {
+                    const float pulse = 1.0f + 0.1f * std::sin(t_ * 6.0f);
+                    r.drawCircle(b.s, (b.px * 1.5f + ui.s(6)) * pulse, Color::white(), ui.s(2));
+                }
+            } else if (it.kind == 2) {
+                const size_t i = it.i;
+                const AchievementDef& a = all[i];
+                const Body& b = moons_[i];
+                const Color col = colorOf(a.category);
+                const float rad = std::max(b.px, ui.s(1.6f));
+                const bool done = g_.achievements.unlocked(a.id), open = g_.achievements.available(a);
+                const V3 light = norm3(sunLight - b.p);
+                if (g_.achievements.isUnseen(a.id))  // 2.84: new since the last visit: a golden glow
+                    r.drawGlow(b.s, std::max(rad, ui.s(3)) * 3.6f, Color{255, 196, 70, static_cast<uint8_t>(120 + 60 * std::sin(t_ * 4.0f))},
+                               BlendMode::Additive);
+                if (done) {
+                    r.drawGlow(b.s, std::max(rad, ui.s(2)) * 2.8f, col.withAlpha(90), BlendMode::Additive);
+                    sphere(b.s, rad, col, light, 0.35f, moonTex_);
+                } else if (open) {
+                    sphere(b.s, rad, Color{112, 124, 160, 255}, light, 0.35f, moonTex_);
+                    if (rad > 3.0f) {
+                        r.drawCircle(b.s, rad, col.withAlpha(220), std::max(1.0f, ui.s(2.0f)));
+                        const AchievementProgress p = AchievementBook::progress(a, inputs_);
+                        const float pf = std::clamp(static_cast<float>(p.value) / static_cast<float>(std::max<int64_t>(1, p.target)), 0.0f, 1.0f);
+                        if (pf > 0.0f) r.drawArc(b.s, rad + ui.s(3), ui.s(2.0f), -kPi / 2.0f, -kPi / 2.0f + 2.0f * kPi * pf, col);
+                    }
+                } else {
+                    sphere(b.s, rad, Color{58, 60, 78, 255}, light, 0.3f, moonTex_);
+                    if (rad > 3.0f) r.drawCircle(b.s, rad, Color{120, 130, 160, 80}, std::max(1.0f, ui.s(1.0f)));
+                }
+                if (static_cast<int>(i) == selected_ && mode_ != Mode::Overview) {
+                    const float pulse = 1.0f + 0.12f * std::sin(t_ * 6.0f);
+                    r.drawCircle(b.s, (rad + ui.s(5)) * pulse, Color::white(), ui.s(2));
+                } else if (g_.achievements.isTracked(a.id) && rad > 3.0f) {
+                    r.drawCircle(b.s, rad + ui.s(3), ui.theme().accent, ui.s(1.6f));  // followed (2.52)
+                }
+                if (rad > 3.0f && (g_.achievements.isUnseen(a.id) || ui.isNew("ach." + a.id))) newDot(b.s, rad);
             } else {
-                fresh = ui.isNew(feature);
+                // Nova and her trail.
+                for (size_t t = 0; t < trail_.size(); ++t) {
+                    Vec2 s;
+                    float sc = 0.0f, d = 0.0f;
+                    if (!cam_.project(trail_[t] + V3{0.0f, kNovaY, 0.0f}, s, sc, d)) continue;
+                    const float f = static_cast<float>(t + 1) / static_cast<float>(trail_.size());
+                    r.drawGlow(s, std::max(ui.s(2), 0.8f * kNovaR * sc) * (0.5f + f), ui.theme().accent.withAlpha(static_cast<uint8_t>(90 * f)), BlendMode::Additive);
+                }
+                const float h = std::clamp(2.0f * nova.px, ui.s(30), ui.s(96));
+                const bool moving = len3(novaVel_) > 1.0f;
+                const float sx = dot3(novaVel_, cam_.right);
+                if (std::abs(sx) > 0.5f) novaLeft_ = sx < 0.0f;
+                novaBox = Rect::fromCenter(nova.s, {h, h});
+                r.drawGlow(nova.s, h * 0.7f, ui.theme().accent.withAlpha(50), BlendMode::Additive);
+                statsart::drawSpriteAt(g_, "animations/nova.json", moving ? "glide" : "idle", t_, novaBox, Color::white(), novaLeft_);
             }
-            if (ui.focused(id) && selected_ != static_cast<int>(i)) {
-                selected_ = static_cast<int>(i);
-                if (!g_.ui.usingPointer()) centerOn_ = selected_;
-            }
-            bool done = g_.achievements.unlocked(a.id);
-            bool open = g_.achievements.available(a);
-            if (g_.achievements.isUnseen(a.id)) {  // 2.84: new since the last visit: a golden glow and the gold dot
-                fresh = true;
-                r.drawGlow(n.p, n.r * 3.6f, Color{255, 196, 70, static_cast<uint8_t>(120 + 60 * std::sin(t_ * 4.0f))}, BlendMode::Additive);
-            }
-            if (done) {
-                r.drawGlow(n.p, n.r * 2.8f, col.withAlpha(90), BlendMode::Additive);
-                r.fillCircle(n.p, n.r, col);
-                r.fillCircle(n.p - Vec2{n.r * 0.3f, n.r * 0.3f}, n.r * 0.35f, Color{255, 255, 255, 110});
-            } else if (open) {
-                r.fillCircle(n.p, n.r, Color{12, 18, 38, 255});
-                r.drawCircle(n.p, n.r, col.withAlpha(200), ui.s(1.6f));
-                AchievementProgress p = AchievementBook::progress(a, inputs_);
-                float f = std::clamp(static_cast<float>(p.value) / static_cast<float>(std::max<int64_t>(1, p.target)), 0.0f, 1.0f);
-                if (f > 0.0f) r.drawArc(n.p, n.r - ui.s(2.5f), ui.s(2.2f), -kPi / 2.0f, -kPi / 2.0f + 2.0f * kPi * f, col);
-            } else {
-                r.fillCircle(n.p, n.r, Color{10, 12, 24, 255});
-                r.drawCircle(n.p, n.r, Color{120, 130, 160, 90}, ui.s(1.2f));
-            }
-            if (static_cast<int>(i) == selected_) {
-                float pulse = 1.0f + 0.12f * std::sin(t_ * 6.0f);
-                r.drawCircle(n.p, (n.r + ui.s(5)) * pulse, Color::white(), ui.s(2));
-            } else if (g_.achievements.isTracked(a.id)) {
-                r.drawCircle(n.p, n.r + ui.s(3), ui.theme().accent, ui.s(1.6f));  // followed (2.52)
-            }
-            if (fresh) newDot(n);
         }
-        // The heart: the stars obtained.
-        r.fillCircle(c, hub * 0.92f, Color{14, 20, 44, 240});
-        r.drawCircle(c, hub * 0.92f, Color{255, 214, 90, 160}, ui.s(2));
-        int stars = g_.achievements.stars(cat);
-        std::string sv = std::to_string(stars);
-        ui.label(sv, {c.x, c.y - hub * 0.12f}, ui.fitFont(sv, FontFace::Title, 30, hub * 1.4f), Color{255, 214, 90, 255}, Align::Center,
-                 FontFace::Title, VAlign::Middle);
-        std::string of = "sur " + std::to_string(cat.totalStars());
-        ui.label(of, {c.x, c.y + hub * 0.42f}, ui.fitFont(of, FontFace::Body, 13, hub * 1.4f), ui.theme().textDim, Align::Center, FontFace::Body,
-                 VAlign::Middle);
-        // What the gold dot means, in a corner of the web (while something is new).
+
+        // Keyboard, gamepad and mouse stops: the planets (whole system), the moons (a planet), the
+        // system itself (a visit: Valider follows the mission in reach).
+        const float minHit = ui.s(10);
+        auto hitSize = [&](const Body& b, const std::vector<Body>& others, size_t self, float want) {
+            float room = want;
+            for (size_t o = 0; o < others.size(); ++o)
+                if (o != self && others[o].seen) room = std::min(room, (others[o].s - b.s).length() * 0.95f);
+            return std::max(room, minHit);
+        };
+        auto underUi = [&](const Rect& hit) {
+            for (const ModeButton& bt : buttons)
+                if (bt.r.intersects(hit)) return true;
+            return false;
+        };
+        if (mode_ == Mode::Overview || mode_ == Mode::Planet) {
+            for (size_t ci = 0; ci < planets_.size(); ++ci) {
+                const Body& b = planets_[ci];
+                if (!b.seen || !area.contains(b.s)) continue;
+                const float hs = hitSize(b, planets_, ci, std::max(b.px * 2.6f, ui.s(34)));
+                const Rect hit = Rect::fromCenter(b.s, {hs, hs});
+                if (underUi(hit) || dragBlock) continue;
+                const std::string id = "p" + std::to_string(ci);
+                if (mode_ == Mode::Overview) {
+                    if (ui.hotspot(id, hit)) enterPlanet(static_cast<int>(ci));
+                    if (ui.focused(id) && selCat != static_cast<int>(ci)) selected_ = firstToGet(static_cast<int>(ci));
+                } else if (static_cast<int>(ci) != planet_ && ui.mouseClick(id, hit)) {
+                    enterPlanet(static_cast<int>(ci));
+                }
+            }
+        }
+        if (mode_ == Mode::Planet) {
+            for (size_t i = 0; i < all.size(); ++i) {
+                if (place_[i].cat != planet_) continue;
+                const Body& b = moons_[i];
+                if (!b.seen || !area.contains(b.s)) continue;
+                const float hs = hitSize(b, moons_, i, std::max(2.0f * b.px + ui.s(8), ui.s(22)));
+                const Rect hit = Rect::fromCenter(b.s, {hs, hs});
+                if (underUi(hit) || dragBlock) continue;
+                const std::string id = "n" + std::to_string(i);
+                // Valider (keyboard, gamepad) follows it; a click only chooses it (the detail panel
+                // has its own « Suivre » button).
+                if (ui.hotspot(id, hit) && !in.mouseReleased(SDL_BUTTON_LEFT)) toggleTrack(all[i]);
+                ui.newBadge(id, hit, "ach." + all[i].id, false);
+                if (ui.focused(id) && selected_ != static_cast<int>(i)) selected_ = static_cast<int>(i);
+            }
+        }
+        if (mode_ == Mode::Visit) {
+            const float top = buttons.empty() ? area.y : buttons.back().r.bottom() + ui.s(6);
+            if (ui.hotspot("fly", {area.x, top, area.w, area.bottom() - top}) && !in.mouseReleased(SDL_BUTTON_LEFT) && near_ >= 0)
+                toggleTrack(all[static_cast<size_t>(near_)]);
+            ui.consumeNavigation(true, true);  // the arrows pilot Nova
+        }
+
+        // Texts: nothing ever covers another one (each one where there is room, else not at all).
         std::vector<Rect> placed;
+        for (const ModeButton& b : buttons) placed.push_back({b.r.x, b.r.y - ui.newPillHeight(true), b.r.w + ui.s(8), b.r.h + ui.newPillHeight(true)});
+        if (mode_ == Mode::Visit && novaBox.w > 0.0f) placed.push_back(novaBox);
+        // What the gold dot means, in a corner (while something is new).
         if (ui.isNew("menu.achievements") || !fresh_.empty()) {
             const float ph = ui.newPillHeight(true), dotR = std::max(ui.s(4.5f), 3.5f);
-            Rect legend{area.x + ui.s(6), area.bottom() - ui.s(6) - ph, dotR * 2.0f + ui.s(8) + ui.newPillWidth(true), ph};
+            const Rect legend{area.x + ui.s(10), area.bottom() - ui.s(10) - ph, dotR * 2.0f + ui.s(8) + ui.newPillWidth(true), ph};
             r.fillCircle({legend.x + dotR, legend.center().y}, dotR, Color{255, 196, 70, 255});
             r.drawCircle({legend.x + dotR, legend.center().y}, dotR, Color{120, 60, 0, 220}, std::max(1.0f, ui.s(1.0f)));
             ui.drawNewPill(legend.right(), legend.center().y, true);
             placed.push_back(legend.expanded(ui.s(4)));
         }
-        // Category names around the web, kept apart (first: the names of the achievements make
-        // room for them, never the reverse).
-        for (size_t ci = 0; ci < sectors_.size(); ++ci) {
-            const AchievementCategory& k = cat.categories()[ci];
-            float a = (sectors_[ci].a0 + sectors_[ci].a1) * 0.5f;
-            int have = g_.achievements.stars(cat, k.id), tot = 0;
-            for (const auto& x : all) tot += x.category == k.id ? x.stars : 0;
-            std::string sub = std::to_string(have) + " / " + std::to_string(tot);
-            float fs = 16.0f;
-            Vec2 sz = ui.text().measure(k.name, FontFace::Bold, ui.s(fs));
-            Vec2 sz2 = ui.text().measure(sub, FontFace::Body, ui.s(fz(ui, 13)));
-            // « NOUVEAU » on a third line while one of its achievements is new (no wider: the
-            // names keep to the room left around the web); without it where it has no room.
-            bool catNew = ui.isNew("achievements.cat." + k.id);
-            auto place = [&](bool withPill, Rect& box) {
-                const float pillH = withPill ? ui.s(3) + ui.newPillHeight(true) : 0.0f;
-                float bw = std::max({sz.x, sz2.x + ui.s(16), withPill ? ui.newPillWidth(true) : 0.0f}), bh = sz.y + sz2.y + pillH;
-                float rr = R + ui.s(12);
-                for (int tries = 0; tries < 6; ++tries, rr += ui.s(10)) {
-                    Vec2 p{c.x + std::cos(a) * rr, c.y + std::sin(a) * rr};
-                    float cx = std::cos(a);
-                    float x = cx > 0.3f ? p.x : cx < -0.3f ? p.x - bw : p.x - bw * 0.5f;
-                    float y = std::sin(a) < -0.3f ? p.y - bh : std::sin(a) > 0.3f ? p.y : p.y - bh * 0.5f;
-                    // Inside the web's area (at 100 %: never cut by its edges).
-                    if (zoom_ <= 1.0f) {
-                        x = std::clamp(x, area.x, std::max(area.x, area.right() - bw));
-                        y = std::clamp(y, area.y, std::max(area.y, area.bottom() - bh));
-                    }
-                    box = {x, y, bw, bh};
-                    bool hit = false;
-                    for (const Rect& o : placed) hit = hit || o.intersects(box);
-                    if (!hit) return true;
-                }
-                return false;
+        // How Nova is piloted (a visit), at the bottom right.
+        if (mode_ == Mode::Visit) {
+            const std::string help = "Piloter Nova : touches de déplacement ou stick gauche · clic : y voler · glisser : tourner la vue";
+            float x0 = area.x + ui.s(10);
+            for (const Rect& p : placed)
+                if (p.bottom() > area.bottom() - ui.s(40) && p.right() > x0 && p.x < area.center().x) x0 = p.right() + ui.s(8);
+            const float room = area.right() - ui.s(10) - x0 - ui.s(16);
+            const float fs = fz(ui, ui.fitFont(help, FontFace::Body, 14, room, 0.75f));
+            const std::string shown = ui.elide(help, FontFace::Body, fs, room);
+            const Vec2 hs = ui.text().measure(shown, FontFace::Body, ui.s(fs));
+            const Rect hb{area.right() - ui.s(10) - hs.x - ui.s(16), area.bottom() - ui.s(10) - hs.y - ui.s(8), hs.x + ui.s(16), hs.y + ui.s(8)};
+            r.fillRoundedRect(hb, ui.s(6), Color{6, 10, 24, 200});
+            ui.label(shown, hb.center(), fs, ui.theme().textDim, Align::Center, FontFace::Body, VAlign::Middle);
+            placed.push_back(hb.expanded(ui.s(4)));
+        }
+        // The spheres keep their place: no name over a planet, nor over a moon of the planet looked at.
+        for (size_t ci = 0; ci < planets_.size(); ++ci)
+            if (planets_[ci].seen) placed.push_back(Rect::fromCenter(planets_[ci].s, Vec2{2.0f, 2.0f} * planets_[ci].px));
+        std::vector<size_t> moonNames;
+        if (mode_ != Mode::Overview) {
+            for (size_t i = 0; i < moons_.size(); ++i) {
+                const bool want = mode_ == Mode::Planet ? place_[i].cat == planet_ : [&] {
+                    V3 d = moons_[i].p - nova_;
+                    d.y = 0.0f;
+                    return len3(d) < 7.0f;
+                }();
+                if (!want || !moons_[i].seen || !area.contains(moons_[i].s)) continue;
+                moonNames.push_back(i);
+                placed.push_back(Rect::fromCenter(moons_[i].s, Vec2{2.0f, 2.0f} * std::max(moons_[i].px, ui.s(2))));
+            }
+        }
+        // The stars obtained, under the sun.
+        if (sun.seen && area.contains(sun.s)) {
+            const int stars = g_.achievements.stars(cat);
+            const std::string sv = std::to_string(stars), of = "sur " + std::to_string(cat.totalStars());
+            const float nf = fz(ui, 24), of2 = fz(ui, 13);
+            const Vec2 a = ui.text().measure(sv, FontFace::Bold, ui.s(nf)), b = ui.text().measure(of, FontFace::Body, ui.s(of2));
+            const Vec2 sz{std::max(a.x + ui.s(22), b.x) + ui.s(16), a.y + b.y + ui.s(8)};
+            const Rect around = Rect::fromCenter(sun.s, {sun.px * 2.0f, sun.px * 2.0f});
+            Rect box;
+            if (placeLabel(around, sz, area, placed, box)) {
+                r.fillRoundedRect(box, ui.s(8), Color{10, 14, 34, 215});
+                r.drawRoundedRect(box, ui.s(8), Color{255, 214, 90, 150}, std::max(1.0f, ui.s(1.2f)));
+                const float x = box.center().x - (a.x + ui.s(22)) * 0.5f;
+                drawStar(r, {x + ui.s(8), box.y + ui.s(4) + a.y * 0.5f}, ui.s(8), Color{255, 214, 90, 255}, true);
+                ui.label(sv, {x + ui.s(22), box.y + ui.s(4) + a.y * 0.5f}, nf, Color{255, 214, 90, 255}, Align::Left, FontFace::Bold, VAlign::Middle);
+                ui.label(of, {box.center().x, box.y + ui.s(4) + a.y}, of2, ui.theme().textDim, Align::Center, FontFace::Body);
+            }
+        }
+        // The planets' names (the one of the achievement shown first, then the nearest).
+        std::vector<size_t> order;
+        for (size_t ci = 0; ci < planets_.size(); ++ci)
+            if (planets_[ci].seen && area.contains(planets_[ci].s)) order.push_back(ci);
+        std::sort(order.begin(), order.end(), [&](size_t a, size_t b) {
+            if ((static_cast<int>(a) == selCat) != (static_cast<int>(b) == selCat)) return static_cast<int>(a) == selCat;
+            return planets_[a].depth < planets_[b].depth;
+        });
+        for (size_t ci : order) {
+            const AchievementCategory& kc = cats[ci];
+            const Body& b = planets_[ci];
+            int have = g_.achievements.stars(cat, kc.id), tot = 0;
+            for (const auto& x : all) tot += x.category == kc.id ? x.stars : 0;
+            const std::string sub = std::to_string(have) + " / " + std::to_string(tot);
+            const float nf = fz(ui, 16), sf = fz(ui, 13);
+            const Vec2 sz = ui.text().measure(kc.name, FontFace::Bold, ui.s(nf));
+            const Vec2 sz2 = ui.text().measure(sub, FontFace::Body, ui.s(sf));
+            // « NOUVEAU » on a third line while one of its achievements is new (where there is room for it).
+            const bool catNew = ui.isNew("achievements.cat." + kc.id);
+            const Rect around = Rect::fromCenter(b.s, Vec2{2.0f, 2.0f} * (b.px * 1.3f));
+            auto measureBox = [&](bool pill) {
+                return Vec2{std::max({sz.x, sz2.x + ui.s(16), pill ? ui.newPillWidth(true) : 0.0f}) + ui.s(10),
+                            sz.y + sz2.y + ui.s(6) + (pill ? ui.s(3) + ui.newPillHeight(true) : 0.0f)};
             };
             Rect box;
-            if (!(catNew && place(true, box))) {
-                catNew = false;
-                place(false, box);
-            }
-            placed.push_back(box.expanded(ui.s(3)));  // the names keep a margin off it (their backdrop too)
-            bool on = ci == static_cast<size_t>(categoryIndex(sel().category));
-            ui.label(k.name, {box.x + box.w * 0.5f, box.y}, fs, on ? k.color : k.color.withAlpha(200), Align::Center, FontFace::Bold);
-            if (catNew)
-                ui.drawNewPill(box.x + (box.w + ui.newPillWidth(true)) * 0.5f, box.y + sz.y + sz2.y + ui.s(3) + ui.newPillHeight(true) * 0.5f, true);
-            drawStar(ui.r(), {box.x + (box.w - sz2.x - ui.s(16)) * 0.5f + ui.s(6), box.y + sz.y + sz2.y * 0.5f}, ui.s(6), Color{255, 214, 90, 200}, true);
-            ui.label(sub, {box.x + (box.w - sz2.x - ui.s(16)) * 0.5f + ui.s(16), box.y + sz.y}, fz(ui, 13), ui.theme().textDim, Align::Left);
+            bool pill = catNew && placeLabel(around, measureBox(true), area, placed, box);
+            if (!pill && !placeLabel(around, measureBox(false), area, placed, box)) continue;
+            const bool on = static_cast<int>(ci) == selCat;
+            r.fillRoundedRect(box, ui.s(6), Color{6, 10, 24, static_cast<uint8_t>(on ? 215 : 170)});
+            ui.label(kc.name, {box.center().x, box.y + ui.s(3)}, nf, on ? kc.color : kc.color.withAlpha(210), Align::Center, FontFace::Bold);
+            const float sx = box.center().x - (sz2.x + ui.s(16)) * 0.5f;
+            drawStar(r, {sx + ui.s(6), box.y + ui.s(3) + sz.y + sz2.y * 0.5f}, ui.s(6), Color{255, 214, 90, 200}, true);
+            ui.label(sub, {sx + ui.s(16), box.y + ui.s(3) + sz.y}, sf, ui.theme().textDim, Align::Left);
+            if (pill) ui.drawNewPill(box.center().x + ui.newPillWidth(true) * 0.5f, box.bottom() - ui.s(3) - ui.newPillHeight(true) * 0.5f, true);
         }
-        // Zoomed in: each achievement's name next to its node (when there is room for it), a
-        // « NOUVEAU » after the name of a new one.
-        if (zoom_ >= 1.7f) {
-            for (const Node& n : nodes_) placed.push_back(Rect::fromCenter(n.p, {n.r * 2.0f, n.r * 2.0f}));
-            placed.push_back(Rect::fromCenter(c, {hub * 2.0f, hub * 2.0f}));
-            for (size_t i = 0; i < all.size(); ++i) {
-                const Node& n = nodes_[i];
-                if (!area.contains(n.p)) continue;
-                const float fs = std::max(13.0f, 11.5f / ui.s(1.0f));  // never below 11.5 px
-                Vec2 sz = ui.text().measure(all[i].name, FontFace::Body, ui.s(fs));
-                const bool fresh = ui.isNew("ach." + all[i].id) || g_.achievements.isUnseen(all[i].id);
-                const float nameW = sz.x;
-                if (fresh) {
-                    sz.x += ui.s(6) + ui.newPillWidth(true);
-                    sz.y = std::max(sz.y, ui.newPillHeight(true));
-                }
-                Rect cand[4] = {{n.p.x - sz.x * 0.5f, n.p.y + n.r + ui.s(3), sz.x, sz.y},
-                                {n.p.x - sz.x * 0.5f, n.p.y - n.r - ui.s(3) - sz.y, sz.x, sz.y},
-                                {n.p.x + n.r + ui.s(4), n.p.y - sz.y * 0.5f, sz.x, sz.y},
-                                {n.p.x - n.r - ui.s(4) - sz.x, n.p.y - sz.y * 0.5f, sz.x, sz.y}};
-                for (const Rect& b : cand) {
-                    if (!area.containsRect(b)) continue;
-                    bool hit = false;
-                    for (const Rect& o : placed)
-                        if (o.intersects(b)) {
-                            hit = true;
-                            break;
-                        }
-                    if (hit) continue;
-                    placed.push_back(b);
-                    r.fillRoundedRect(b.expanded(ui.s(2)), ui.s(3), Color{6, 10, 24, 190});
-                    bool done = g_.achievements.unlocked(all[i].id);
-                    ui.label(all[i].name, {b.x, b.center().y}, fs, done ? colorOf(all[i].category) : ui.theme().textDim, Align::Left, FontFace::Body,
-                             VAlign::Middle);
-                    if (fresh) ui.drawNewPill(b.x + nameW + ui.s(6) + ui.newPillWidth(true), b.center().y, true);
-                    break;
-                }
+        // The names of the moons (the planet looked at, or around Nova: the nearest first).
+        if (mode_ == Mode::Visit)
+            std::sort(moonNames.begin(), moonNames.end(), [&](size_t a, size_t b) {
+                V3 da = moons_[a].p - nova_, db = moons_[b].p - nova_;
+                da.y = db.y = 0.0f;
+                return len3(da) < len3(db);
+            });
+        else
+            std::sort(moonNames.begin(), moonNames.end(), [&](size_t a, size_t b) {
+                return (static_cast<int>(a) == selected_) != (static_cast<int>(b) == selected_) ? static_cast<int>(a) == selected_ : a < b;
+            });
+        for (size_t i : moonNames) {
+            const AchievementDef& a = all[i];
+            const Body& b = moons_[i];
+            const float fs = fz(ui, 13);
+            Vec2 sz = ui.text().measure(a.name, FontFace::Body, ui.s(fs));
+            const bool fresh = ui.isNew("ach." + a.id) || g_.achievements.isUnseen(a.id);
+            const float nameW = sz.x;
+            if (fresh) {
+                sz.x += ui.s(6) + ui.newPillWidth(true);
+                sz.y = std::max(sz.y, ui.newPillHeight(true));
             }
+            sz = sz + Vec2{ui.s(6), ui.s(4)};
+            const float rad = std::max(b.px, ui.s(2));
+            Rect box, around = Rect::fromCenter(b.s, {rad * 2.0f + ui.s(6), rad * 2.0f + ui.s(6)});
+            const bool on = static_cast<int>(i) == selected_;
+            if (on && mode_ == Mode::Visit && novaBox.w > 0.0f) {  // Nova hides its side: the name goes around both
+                const float x0 = std::min(around.x, novaBox.x), y0 = std::min(around.y, novaBox.y);
+                around = {x0, y0, std::max(around.right(), novaBox.right()) - x0, std::max(around.bottom(), novaBox.bottom()) - y0};
+            }
+            if (!placeLabel(around, sz, area, placed, box)) continue;
+            const bool done = g_.achievements.unlocked(a.id);
+            r.fillRoundedRect(box, ui.s(4), Color{6, 10, 24, static_cast<uint8_t>(on ? 225 : 190)});
+            if (on) r.drawRoundedRect(box, ui.s(4), Color{255, 255, 255, 120}, std::max(1.0f, ui.s(1.0f)));
+            ui.label(a.name, {box.x + ui.s(3), box.center().y}, fs, done ? colorOf(a.category) : on ? ui.theme().text : ui.theme().textDim, Align::Left,
+                     FontFace::Body, VAlign::Middle);
+            if (fresh) ui.drawNewPill(box.x + ui.s(3) + nameW + ui.s(6) + ui.newPillWidth(true), box.center().y, true);
         }
         r.popClip();
-        webArea_ = area;
+        // The buttons over the system.
+        for (const ModeButton& b : buttons) {
+            UIContext::ButtonStyle st;
+            st.small = true;
+            st.primary = b.primary;
+            st.fontSize = fz(ui, 17);
+            if (cframe::button(ui, b.id, b.r, b.text, st)) {
+                if (b.id == "visit") startVisit();
+                else if (b.id == "endvisit") endVisit();
+                else toOverview();
+            }
+            if (b.id == "visit") ui.newBadge(b.id, b.r, "achievements.visit", true, true);
+        }
     }
 
-    /// Zoom controls under the web (mouse, keyboard and gamepad), from `x` on the footer line.
+    /// Zoom controls under the system (mouse, keyboard and gamepad), from `x` on the footer line.
     void drawZoomControls(float x, float y) {
         UIContext& ui = g_.ui;
         UIContext::ButtonStyle st;
         st.small = true;
         st.fontSize = 22;
         float h = ui.s(40), bw = ui.s(44);
-        if (cframe::button(ui, "zoomout", {x, y - h * 0.5f, bw, h}, "−", st)) zoomAt(zoom_ / 1.25f, webArea_.center(), webArea_);
+        if (cframe::button(ui, "zoomout", {x, y - h * 0.5f, bw, h}, "−", st)) zoom_ = std::max(kMinZoom, zoom_ / 1.25f);
         x += bw + ui.s(8);
         char pct[16];
         std::snprintf(pct, sizeof pct, "%d %%", static_cast<int>(std::lround(zoom_ * 100.0f)));
         ui.label(pct, {x + ui.s(36), y}, fz(ui, 17), ui.theme().text, Align::Center, FontFace::Bold, VAlign::Middle);
         x += ui.s(72) + ui.s(8);
-        if (cframe::button(ui, "zoomin", {x, y - h * 0.5f, bw, h}, "+", st)) zoomAt(zoom_ * 1.25f, webArea_.center(), webArea_);
+        if (cframe::button(ui, "zoomin", {x, y - h * 0.5f, bw, h}, "+", st)) zoom_ = std::min(kMaxZoom, zoom_ * 1.25f);
         x += bw + ui.s(10);
         UIContext::ButtonStyle rs;
         rs.small = true;
         rs.fontSize = 17;
-        rs.enabled = zoom_ != 1.0f || pan_.x != 0.0f || pan_.y != 0.0f;
+        rs.enabled = zoom_ != 1.0f || cam_.yaw != kYaw || cam_.pitch != kPitch;
         if (cframe::button(ui, "zoomreset", {x, y - h * 0.5f, ui.s(130), h}, "Recentrer", rs)) {
             zoom_ = 1.0f;
-            pan_ = {};
+            cam_.yaw = kYaw;
+            cam_.pitch = kPitch;
         }
     }
 
@@ -800,7 +1281,7 @@ private:
             if (all[i].category == cs[static_cast<size_t>(ci)].id) {
                 selected_ = static_cast<int>(i);
                 centerOn_ = selected_;
-                g_.ui.setFocus("ach/n" + std::to_string(i));
+                g_.ui.setFocus("n" + std::to_string(i));
                 break;
             }
     }
@@ -930,7 +1411,7 @@ private:
             if (ui.mouseOver(row) && ui.acceptsInput() && g_.app.input().mousePressed(SDL_BUTTON_LEFT)) {
                 selected_ = static_cast<int>(i);
                 centerOn_ = selected_;
-                ui.setFocus("ach/n" + std::to_string(i));
+                ui.setFocus("n" + std::to_string(i));
             }
             hovered = static_cast<int>(i) == selected_;
             if (hovered) ui.r().fillRoundedRect(row, ui.s(6), col.withAlpha(36));
@@ -1241,11 +1722,6 @@ private:
         ui.endScroll();
     }
 
-    struct Sector {
-        float a0, a1;  // where its nodes go
-        float e0, e1;  // its edges
-    };
-
     GameServices& g_;
     bool fromPause_ = false;  // over a paused run: « Retour » goes back to it
     cframe::Backdrop bg_;
@@ -1256,21 +1732,33 @@ private:
     bool suggestionsStale_ = false;
     std::string flash_;
     float flashT_ = 0.0f;
-    std::vector<Node> nodes_;
-    std::vector<Sector> sectors_;
+    // 2.153: the star system (display only).
+    std::vector<MoonPlace> place_;
+    std::vector<float> planetR_;
+    std::vector<Body> planets_, moons_;
+    SystemCamera cam_;
+    bool camReady_ = false;
+    Mode mode_ = Mode::Overview;
+    int planet_ = 0;
+    V3 nova_, novaVel_, flyTo_;
+    bool flying_ = false, novaLeft_ = false;
+    int flyMoon_ = -1, near_ = -1;
+    std::vector<V3> trail_;
+    float trailT_ = 0.0f;
+    std::vector<TexturePtr> planetTex_;
+    TexturePtr sunTex_, moonTex_;
+    std::vector<SDL_Vertex> verts_;
+    std::vector<int> idx_;
     int selected_ = 0;
     int view_ = 0;
     std::vector<int> fresh_;  // 2.84: the unlocks new since the last visit (catalogue indices), oldest first
     int freshAt_ = -1;        // the one « Voir les nouveaux » showed last
-    // Zoom and position of the web (display only).
-    static constexpr float kMinZoom = 1.0f, kMaxZoom = 3.5f;
+    // Zoom and rotation of the system (display only).
     float zoom_ = 1.0f;
-    Vec2 pan_;
     bool dragging_ = false;
     float dragMoved_ = 0.0f;
     Vec2 dragLast_;
     int centerOn_ = -1;
-    Rect webArea_;
     float t_ = 0.0f;
     float refresh_ = 2.0f;
 };

@@ -1612,6 +1612,13 @@
    ]
   },
   {
+   "id": "achievements.visit",
+   "version": "2.153.0",
+   "parents": [
+    "menu.achievements"
+   ]
+  },
+  {
    "id": "pause.tracked_achievements",
    "version": "2.60.0"
   },

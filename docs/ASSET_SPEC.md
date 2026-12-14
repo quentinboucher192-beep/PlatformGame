@@ -680,6 +680,14 @@ larger** than the file described here, the same factor on both axes: smooth art 
 * Kept at ×1: the sprites' outline, the suits created online (recoloured from Nova's sheet reduced to ×1), level
   thumbnails.
 
+## 23. 2.153: the faces of the SUCCÈS star system
+
+Generator: `environment/achievements.py` (`--scale 4 --out DIR` for the ×4 versions).
+
+* `ui/achievements/<category>.png` (one per category of `data/achievements/achievements.json`), `sun.png`,
+  `moon.png`: 128x128, transparent, an unlit disc of radius 63 centred in the picture. The screen lights them
+  from the sun and tints the moons with their category's colour.
+
 ---
 
 [← Retour à l'accueil (README)](../README.md)

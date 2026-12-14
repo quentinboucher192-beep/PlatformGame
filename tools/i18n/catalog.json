@@ -19512,6 +19512,12 @@
    ]
   },
   {
+   "fr": "Choisir une planète la montre de près, avec le nom de chacun de ses succès et les fils vers ceux qu'ils ouvrent ; Échap revient à la vue d'ensemble.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Choisir…",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp",
@@ -78125,6 +78131,12 @@
    ]
   },
   {
+   "fr": "Piloter Nova : touches de déplacement ou stick gauche · clic : y voler · glisser : tourner la vue",
+   "where": [
+    "ui/screens/AchievementsScene.cpp"
+   ]
+  },
+  {
    "fr": "Pipette",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp",
@@ -96538,6 +96550,12 @@
    ]
   },
   {
+   "fr": "Seulement l'affichage : les succès, les replays et les records ne changent pas.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Seulement visuelles : rien ne change dans la partie.",
    "where": [
     "ui/screens/RewardsScene.cpp"
@@ -99472,6 +99490,12 @@
    ]
   },
   {
+   "fr": "SUCCÈS devient un système d'étoiles : le soleil garde vos étoiles, chaque catégorie est une planète dont l'anneau se remplit avec ses étoiles, chaque succès une lune sur l'orbite de sa difficulté ; vue de côté, par le dessus, à tourner (glisser, stick droit) et à zoomer (molette, gâchettes, = et −).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Succès du Boomerang chargé : « Maîtrise : Boomerang chargé » et « Virtuose : Boomerang chargé ».",
    "where": [
     "data/news/changelog.json"
@@ -100654,6 +100678,7 @@
    "fr": "Système",
    "where": [
     "server/site/journal.js",
+    "ui/screens/AchievementsScene.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/AdminScene.cpp"
    ]
@@ -102710,6 +102735,12 @@
    ]
   },
   {
+   "fr": "Terminer la visite",
+   "where": [
+    "ui/screens/AchievementsScene.cpp"
+   ]
+  },
+  {
    "fr": "Terminer Le Bosquet Englouti, premier niveau d'Aethra.",
    "where": [
     "data/achievements/achievements.json"
@@ -104421,8 +104452,7 @@
    "where": [
     "data/enemies/ember_weaver.json",
     "data/enemies/frost_weaver.json",
-    "data/enemies/weaver.json",
-    "ui/screens/AchievementsScene.cpp"
+    "data/enemies/weaver.json"
    ]
   },
   {
@@ -112708,6 +112738,12 @@
    ]
   },
   {
+   "fr": "Visiter",
+   "where": [
+    "ui/screens/AchievementsScene.cpp"
+   ]
+  },
+  {
    "fr": "Visiteur",
    "where": [
     "data/achievements/achievements.json"
@@ -113116,6 +113152,12 @@
    "fr": "Voir la fiche du clan",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
+   ]
+  },
+  {
+   "fr": "Voir la planète",
+   "where": [
+    "ui/screens/AchievementsScene.cpp"
    ]
   },
   {
@@ -115007,6 +115049,7 @@
   {
    "fr": "Vue d'ensemble",
    "where": [
+    "ui/screens/AchievementsScene.cpp",
     "ui/screens/StatisticsScene.cpp"
    ]
   },
@@ -123196,6 +123239,12 @@
   },
   {
    "fr": "« Statistiques » refondues : chaque onglet plus vivant, avec les vraies images du jeu (portraits des boss sur la bannière de leur planète, sprites des créatures, icônes des pouvoirs, aperçus réels des segments, carte de chaleur posée sur le vrai rendu du niveau) et des courbes plus lisibles, palette lisible par les daltoniens, infobulle à la souris, curseur au clavier et à la manette.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "« Visiter » : pilotez Nova entre les planètes (touches de déplacement, stick gauche, ou un clic pour y voler) ; la mission la plus proche s'affiche avec sa description et sa progression, et Valider la suit.",
    "where": [
     "data/news/changelog.json"
    ]
