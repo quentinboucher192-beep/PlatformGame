@@ -413,6 +413,8 @@ TEST_CASE("Entity updates: never in a level; at a « moment sûr » a changed na
     {
         GameServices g(app);
         g.loadAll();
+        g.settings.language = "fr";  // the texts checked are French: never the language an earlier test saved
+        g.applySettings();
         g.startCampaignRevisions(false);
         app.onSceneRender = [&g](bool covered) { g.ui.sceneInput = !covered; };
         std::vector<std::string> drawn;
