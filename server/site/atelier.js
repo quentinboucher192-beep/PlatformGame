@@ -962,7 +962,7 @@ function showBudget() {
 
 function progressOf(item) {
     if (item.error) return t("indisponible");
-    if (item.busy) return t("✎ sur un autre poste ({0})", item.busy.by || "?");
+    if (item.busy) return "✎ " + t("sur un autre poste ({0})", item.busy.by || "?"); // ✎ outside the text: the game's fonts lack it (the catalogue is checked)
     if (!item.plan) return "…";
     const todo = item.cells.filter((c) => c.state !== "empty");
     const done = todo.filter((c) => c.state === "done" || c.state === "keep");

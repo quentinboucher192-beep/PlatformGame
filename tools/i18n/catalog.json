@@ -100225,6 +100225,12 @@
    ]
   },
   {
+   "fr": "sur un autre poste ({0})",
+   "where": [
+    "server/site/atelier.js"
+   ]
+  },
+  {
    "fr": "Sur un cycle",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -127590,12 +127596,6 @@
    "fr": "◊ ouvert par une autre branche",
    "where": [
     "ui/screens/RaidBranchScene.cpp"
-   ]
-  },
-  {
-   "fr": "✎ sur un autre poste ({0})",
-   "where": [
-    "server/site/atelier.js"
    ]
   }
  ]

@@ -21697,7 +21697,7 @@
     "Texture en cours de dessin sur un autre poste ({0}, depuis {1}) : attends qu'il ait fini, ou choisis une autre texture.": "Texture being drawn on another computer ({0}, since {1}): wait until it is done, or choose another texture.",
     "{0} Nouvel essai automatique dans {1} s ({2}/{3}).": "{0} Trying again automatically in {1} s ({2}/{3}).",
     "{0} {0|case dessinée|cases dessinées} : vérifie, puis « Proposer la planche ».": "{0} {0|frame drawn|frames drawn}: check them, then \"Propose the sheet\".",
-    "✎ sur un autre poste ({0})": "✎ on another computer ({0})",
+    "sur un autre poste ({0})": "on another computer ({0})",
     "Cette texture est en cours de dessin sur un autre poste.": "This texture is being drawn on another computer.",
     "liste de {0} chemins au plus attendue": "a list of at most {0} paths expected",
     "Atelier Claude : des dessins gardés sur ce poste n'ont pas encore été proposés.": "Claude workshop: drawings kept on this computer have not been proposed yet.",
