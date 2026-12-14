@@ -421,8 +421,8 @@ Claude redessine des textures en dessin vectoriel, case par case, depuis le site
   plafond du jour est atteint ; jamais pour une clé absente ou refusée), après 20 s dans Assets quand une
   série a été coupée par un plantage. La notification « arrêté » n'est pas répétée pour la même erreur.
 * **Deux postes** : chaque poste a sa propre session du site (même compte possible) ; une seule clé
-  Claude, celle du serveur, sert à tous. Une texture dont une case se dessine, ou qui a des cases
-  dessinées et pas encore proposées, est **tenue** par la session de ce poste (`ai_locks`, 3 minutes,
+  Claude, celle du serveur, sert à tous. Une texture de la file de l'atelier pas encore proposée (en
+  cours ou **en attente**, les 200 premières), ou dont une case se dessine, est **tenue** par la session de ce poste (`ai_locks`, 3 minutes,
   renouvelées chaque minute par `POST /site/ai/locks` et par chaque réponse ; libérée en quittant
   l'atelier ; chaque onglet ne relâche que les siennes, `release`). L'autre poste la voit marquée **✎**
   dans Assets (sur la vignette et sur ses dossiers, relu toutes les 10 s et dès le retour sur l'onglet ; un ✎ qui disparaît fait relire « Modifiés », où le dessin

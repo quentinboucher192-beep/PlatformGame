@@ -7,8 +7,8 @@
 // la planche » assembles the sheet (the frames not drawn keep the original, enlarged with sharp pixels) and sends it
 // through the import (POST /assets/upload): a proposal, with every check of an import; nothing is published here.
 // The drawings live in this page only: they are lost when it is left before being proposed (the page warns).
-// Three frames are drawn at once (the first of a sheet alone: it becomes the model of the others). A texture being
-// drawn is held by this session of the site (GET/POST /ai/locks): another computer sees it, and cannot draw it.
+// Three frames are drawn at once (the first of a sheet alone: it becomes the model of the others). A texture of the
+// queue (being drawn or waiting) is held by this session of the site (GET/POST /ai/locks): another computer sees it, and cannot draw it.
 // Each drawing is also kept in this browser (localStorage) as it comes: a crash, a closed tab or a reboot loses
 // nothing; the drawings come back when the texture is opened again, and Assets offers to resume (savedWork).
 
@@ -656,7 +656,9 @@ const busyText = ({ by, since }) =>
 // ------------------------------------------------------------------ two computers
 
 /** The textures this page holds: a frame being drawn, or drawn and not proposed yet. */
-const held = () => A.items.filter((it) => it.cells?.some((c) => c.state === "work") || (drawn(it).length && it.proposed === null)).map((it) => it.path);
+// Every texture of the queue not yet proposed is held, waiting ones too: another computer, or a key, never redraws one
+// this computer is to draw. shortcut: the first 200 only (the server's LOCKS_MAX), raise it with the server if queues grow.
+const held = () => A.items.filter((it) => !it.error && (it.proposed === null || it.cells?.some((c) => c.state === "work"))).map((it) => it.path).slice(0, 200);
 
 /** The textures another computer draws: marked, and not drawn here. */
 function setLocks(list) {
