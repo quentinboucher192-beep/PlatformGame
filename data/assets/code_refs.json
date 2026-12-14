@@ -1218,7 +1218,10 @@
   "textures/tiles/sanctum_stone.png": {
    "ui/screens/StatisticsScene.cpp": 1
   },
-  "ui/achievements/moon.png": {
+  "ui/achievements/haze.png": {
+   "ui/screens/AchievementsScene.cpp": 1
+  },
+  "ui/achievements/ring.png": {
    "ui/screens/AchievementsScene.cpp": 1
   },
   "ui/achievements/sun.png": {

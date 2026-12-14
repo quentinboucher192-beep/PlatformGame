@@ -684,9 +684,13 @@ larger** than the file described here, the same factor on both axes: smooth art 
 
 Generator: `environment/achievements.py` (`--scale 4 --out DIR` for the ×4 versions).
 
-* `ui/achievements/<category>.png` (one per category of `data/achievements/achievements.json`), `sun.png`,
-  `moon.png`: 128x128, transparent, an unlit disc of radius 63 centred in the picture. The screen lights them
-  from the sun and tints the moons with their category's colour.
+* `ui/achievements/<category>.png` (one per category of `data/achievements/achievements.json`),
+  `moon_<category>.png` (the moons of that planet), `sun.png`: 128x128, transparent, an unlit disc of radius 63
+  centred in the picture. The screen lights them from the sun, turns each moon its own way and dims the moons
+  not obtained yet.
+* `ui/achievements/ring.png` (128x256): the planets' ring, across (x) from its inner edge to its outer one, along
+  (y) once around it, seamless top to bottom; nearly white, its alpha the ring's density. The screen tints it
+  with the planet's colour as far as its stars go, grey beyond.
 
 ---
 

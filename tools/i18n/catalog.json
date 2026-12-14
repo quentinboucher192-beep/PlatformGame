@@ -78804,6 +78804,12 @@
    ]
   },
   {
+   "fr": "Planètes, lunes et soleil sont de vrais globes qui tournent sur eux-mêmes, éclairés par le soleil ; les anneaux sont faits de bandes de poussière et chaque lune obtenue baigne dans un petit nuage d'étoiles.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Plaque basse",
    "where": [
     "game/raid/bots/TacticHeartbreaker.cpp"

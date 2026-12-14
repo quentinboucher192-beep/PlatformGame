@@ -1,13 +1,21 @@
 """The star system of SUCCÈS (2.153, ui/screens/AchievementsScene.cpp):
 
-  ui/achievements/<category>.png  128x128: a planet per category of data/achievements/achievements.json,
-                                  in its colour, each with its own world (oceans, gas bands, craters, ice,
-                                  lava, gems, mist, a terraformed grid, a patchwork)
-  ui/achievements/sun.png         128x128: the sun's disc (the game draws its glow)
-  ui/achievements/moon.png        128x128: a cratered moon, grey (the game tints it: obtained, open, locked)
+  ui/achievements/<category>.png  256x128: the map of a planet per category of
+                                  data/achievements/achievements.json, in its colour, each with its own
+                                  world (oceans, gas bands, craters, ice, lava, gems, mist, a terraformed
+                                  grid, a patchwork)
+  ui/achievements/moon_<category>.png  128x64: the map of that planet's moons, cratered, in its colours
+                                  (the game dims the ones not obtained yet)
+  ui/achievements/sun.png         256x128: the sun's map (the game draws its glow)
+  ui/achievements/ring.png        128x256: the planets' ring, across (x) from its inner edge to its outer one,
+                                  along (y) once around it (seamless); nearly white: the game tints it with the
+                                  planet's colour as its stars are won
+  ui/achievements/haze.png        256x64: four puffs of smoke side by side, white and soft (the game tints
+                                  them and lays a cluster of them around an obtained moon)
 
-Transparent around the disc, the disc unlit: the game lights each sphere from the sun as the camera
-turns. Smooth, without a palette (a planet looked at is drawn large), edges by coverage.
+Maps: longitude across (from -180° on the left, seamless left to right), latitude down (+90° on the first
+row), opaque and unlit: the game wraps each one on a globe, turns it and lights it from the sun as the
+camera moves. Smooth, without a palette (a planet looked at is drawn large).
 
     python3 achievements.py                       # writes the pictures into assets/
     python3 achievements.py --scale 4 --out DIR   # the same pictures 4 times finer (the ×4 versions)
@@ -22,38 +30,21 @@ from PIL import Image
 
 from helpers import ASSETS, REPO, Noise3, hex_arr, save_png, smoothstep
 
-S = 128
-SS = 3  # sub-samples per pixel and axis
+MAP = (256, 128)  # a globe's map, longitude across and latitude down
+MOON_MAP = (128, 64)
+SS = 2  # sub-samples per pixel and axis
 
 
-def disc(K):
-    """Sphere coordinates of every sub-sample of the picture at scale K (the disc leaves a pixel free)."""
-    n = S * K * SS
-    c = (np.arange(n, dtype=np.float32) + 0.5) / n * 2 - 1
-    yy, xx = np.meshgrid(c, c, indexing="ij")
-    r = (S / 2 - 1) / (S / 2)
-    dx, dy = xx / r, yy / r
-    d2 = dx * dx + dy * dy
-    nz = np.sqrt(np.clip(1 - d2, 0, 1))
-    return dx, dy, nz, d2 <= 1
-
-
-def rotate(x, y, z, tilt, spin):
-    c, s = math.cos(spin), math.sin(spin)
-    x, z = x * c + z * s, -x * s + z * c
-    c, s = math.cos(tilt), math.sin(tilt)
-    return x * c - y * s, x * s + y * c, z
-
-
-def reduce(rgb, inside, K):
-    """Box average of the sub-samples: colour over the disc, alpha = its coverage."""
-    n = S * K
-    w = inside.astype(np.float32).reshape(n, SS, n, SS)
-    cov = w.sum(axis=(1, 3))
-    c = (rgb * inside[..., None]).reshape(n, SS, n, SS, 3).sum(axis=(1, 3)) / np.maximum(cov, 1)[..., None]
-    img = np.zeros((n, n, 4), np.uint8)
-    img[..., :3] = np.clip(np.round(c), 0, 255)
-    img[..., 3] = np.round(cov / (SS * SS) * 255)
+def globe(world, colour, seed, K, size=MAP):
+    """The map of `world` at scale K: each sub-sample is a point of the unit sphere."""
+    w, h = size[0] * K * SS, size[1] * K * SS
+    lon = (np.arange(w, dtype=np.float32) + 0.5) / w * 2 * math.pi - math.pi
+    lat = math.pi / 2 - (np.arange(h, dtype=np.float32) + 0.5) / h * math.pi
+    la, lo = np.meshgrid(lat, lon, indexing="ij")
+    rgb = world(np.cos(la) * np.sin(lo), np.sin(la), np.cos(la) * np.cos(lo), colour, seed)
+    rgb = rgb.reshape(h // SS, SS, w // SS, SS, 3).mean(axis=(1, 3))
+    img = np.full((h // SS, w // SS, 4), 255, np.uint8)
+    img[..., :3] = np.clip(np.round(rgb), 0, 255)
     return img
 
 
@@ -236,26 +227,65 @@ WORLDS = {
 }
 
 
-def planet(world, colour, seed, K):
-    dx, dy, nz, inside = disc(K)
-    x, y, z = rotate(dx, dy, nz, 0.3 + 0.07 * (seed % 5), 0.5 + 0.9 * (seed % 7))
-    return reduce(world(x, y, z, colour, seed), inside, K)
+def sun_world(x, y, z, c, seed):
+    gran = Noise3(2401).fbm(x * 9, y * 9, z * 9, 5)
+    spots = smoothstep(0.7, 0.8, Noise3(2402).fbm(x * 2.5, y * 2.5, z * 2.5, 4)) * 0.35
+    t = 0.66 + (gran - 0.5) * 0.7 - spots
+    return ramp(t, [hex_arr([h])[0] for h in ("#c8741f", "#ffb347", "#ffd98a", "#fff6d0")])
 
 
-def sun(K):
-    dx, dy, nz, inside = disc(K)
-    gran = Noise3(2401).fbm(dx * 9, dy * 9, nz * 3, 5)
-    t = 0.3 + 0.7 * nz ** 0.45 + (gran - 0.5) * 0.4
-    stops = [hex_arr([h])[0] for h in ("#c8741f", "#ffb347", "#ffd98a", "#fff6d0")]
-    return reduce(ramp(t, stops), inside, K)
+def moon_world(x, y, z, c, seed):
+    """A moon of the planet in colour c: dust between grey and its colour, dark seas, many craters."""
+    dark, deep, mid, light = shades(c)
+    grey, white = np.array([150, 148, 152], np.float32), np.array([255, 255, 255], np.float32)
+    h = Noise3(seed).fbm(x * 3, y * 3, z * 3, 5)
+    seas = smoothstep(0.45, 0.6, Noise3(seed + 1).fbm(x * 1.6, y * 1.6, z * 1.6, 4))
+    t = np.clip(0.6 + (h - 0.5) * 0.5 - seas * 0.25 + craters(x, y, z, seed + 2, 30, 0.06, 0.28) * 0.3, 0, 1)
+    return ramp(t, [mix(dark, grey, 0.3), mix(deep, grey, 0.45), mix(mid, grey, 0.4), mix(light, white, 0.3)])
 
 
-def moon(K):
-    dx, dy, nz, inside = disc(K)
-    x, y, z = rotate(dx, dy, nz, 0.4, 1.1)
-    h = Noise3(77).fbm(x * 3, y * 3, z * 3, 5)
-    t = np.clip(0.62 + (h - 0.5) * 0.5 + craters(x, y, z, 78, 26, 0.07, 0.3) * 0.22, 0, 1)
-    return reduce(ramp(t, [np.array([120, 120, 128], np.float32), np.array([200, 200, 206], np.float32), np.array([245, 245, 250], np.float32)]), inside, K)
+RING = (128, 256)  # across, along
+
+
+def ring(K):
+    """The ring's density across it (a faint inner ring, a dense one, a gap, an outer ring split by a thin
+    gap, a lone ringlet), fine ringlets and clumps along it; its colour nearly white."""
+    w, h = RING[0] * K, RING[1] * K
+    u = (np.arange(w, dtype=np.float32) + 0.5) / w
+    a = (np.arange(h, dtype=np.float32) + 0.5) / h * 2 * math.pi
+    aa, uu = np.meshgrid(a, u, indexing="ij")
+    ca, sa = np.cos(aa), np.sin(aa)  # around the ring through the noise: the picture's ends meet
+    band = lambda lo, hi: smoothstep(lo - 0.03, lo + 0.03, uu) * (1 - smoothstep(hi - 0.03, hi + 0.03, uu))
+    d = 0.3 * band(0.03, 0.22) + 0.92 * band(0.25, 0.54) + 0.68 * band(0.61, 0.88) * (1 - 0.85 * np.exp(-(((uu - 0.78) / 0.01) ** 2)))
+    d += 0.6 * np.exp(-(((uu - 0.95) / 0.014) ** 2))
+    d *= 0.65 + 0.7 * Noise3(5150).fbm(uu * 40, ca * 0.6, sa * 0.6, 4)
+    d *= 0.86 + 0.28 * Noise3(5151).fbm(ca * 3, sa * 3, uu * 6, 3)
+    tone = Noise3(5152).fbm(uu * 12 + 3, ca, sa, 3)
+    rgb = ramp(tone, [np.array([196, 192, 186], np.float32), np.array([232, 229, 222], np.float32), np.array([255, 255, 255], np.float32)])
+    img = np.zeros((h, w, 4), np.uint8)
+    img[..., :3] = np.clip(np.round(rgb), 0, 255)
+    img[..., 3] = np.round(np.clip(d, 0, 1) * 255)
+    return img
+
+
+HAZE = 64  # a puff's side
+
+
+def haze(K):
+    """Four puffs of smoke: a frayed edge, curls inside, nothing at the frame's border."""
+    n = HAZE * K
+    c = (np.arange(n, dtype=np.float32) + 0.5) / n * 2 - 1
+    yy, xx = np.meshgrid(c, c, indexing="ij")
+    r = np.sqrt(xx * xx + yy * yy)
+    out = np.zeros((n, 4 * n, 4), np.uint8)
+    for i in range(4):
+        zz = np.full_like(xx, i * 3.0)
+        warp = Noise3(5200 + i).fbm(xx * 1.5 + 7, yy * 1.5, zz, 3)
+        fall = 1 - smoothstep(0.2, 0.85, r + (warp - 0.5) * 0.3)
+        dens = Noise3(5210 + i).fbm(xx * 2.5 + warp * 1.5, yy * 2.5 - warp, zz + 1, 5)
+        out[:, i * n:(i + 1) * n, :3] = 255
+        out[:, i * n:(i + 1) * n, 3] = np.round(np.clip(fall * (0.25 + smoothstep(0.3, 0.75, dens)), 0, 1) * 255)
+    return out
 
 
 def generate(K=1, out=None):
@@ -263,12 +293,20 @@ def generate(K=1, out=None):
     pics = {}
     for i, k in enumerate(cats):
         world = WORLDS.get(k["id"], WORLDS["voyage"])
-        pics[k["id"]] = planet(world, hex_arr([k["color"]])[0], 3100 + 17 * i, K)
-    pics["sun"] = sun(K)
-    pics["moon"] = moon(K)
+        pics[k["id"]] = globe(world, hex_arr([k["color"]])[0], 3100 + 17 * i, K)
+        pics["moon_" + k["id"]] = globe(moon_world, hex_arr([k["color"]])[0], 3300 + 17 * i, K, MOON_MAP)
+    pics["sun"] = globe(sun_world, None, 0, K)
+    pics["ring"] = ring(K)
+    pics["haze"] = haze(K)
     written = []
     for name, img in pics.items():
-        assert img.shape == (S * K, S * K, 4)
+        size = {"ring": RING, "haze": (4 * HAZE, HAZE)}.get(name, MOON_MAP if name.startswith("moon_") else MAP)
+        assert img.shape == (size[1] * K, size[0] * K, 4), name
+        if size in (MAP, MOON_MAP):  # a map's two edges meet: no seam on the globe
+            px = img[..., :3].astype(np.int32)
+            assert np.abs(px[:, 0] - px[:, -1]).mean() <= 2 * np.abs(np.diff(px, axis=1)).mean() + 2, name
+        if name == "haze":  # each puff fades out before its frame's border (no seam when enlarged)
+            assert img[0, :, 3].max() == 0 and img[-1, :, 3].max() == 0 and img[:, ::HAZE * K, 3].max() == 0
         if out:
             os.makedirs(out, exist_ok=True)
             path = os.path.join(out, name + ".png")

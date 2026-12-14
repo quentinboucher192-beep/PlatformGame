@@ -489,7 +489,10 @@ private:
         planetTex_.clear();
         for (const AchievementCategory& k : cat.categories()) planetTex_.push_back(res.texture("ui/achievements/" + k.id + ".png", false));
         sunTex_ = res.texture("ui/achievements/sun.png", false);
-        moonTex_ = res.texture("ui/achievements/moon.png", false);
+        moonTex_.clear();
+        for (const AchievementCategory& k : cat.categories()) moonTex_.push_back(res.texture("ui/achievements/moon_" + k.id + ".png", false));
+        ringTex_ = res.texture("ui/achievements/ring.png", false);
+        hazeTex_ = res.texture("ui/achievements/haze.png", false);
     }
 
     float orbitR(size_t ci) const { return kOrbit0 + kOrbitStep * static_cast<float>(ci); }
@@ -751,46 +754,50 @@ private:
         near_ = best;
     }
 
-    /// A sphere lit from `light` (a world direction), shaded vertex by vertex as the camera sees it;
-    /// its face `tex` (a disc filling the picture but a pixel of 128) tinted by `col`, else plain `col`.
-    void sphere(Vec2 c, float rad, Color col, V3 light, float ambient, const TexturePtr& tex = nullptr) {
+    /// A globe of radius `rad` at `c` as the camera sees it: its map `tex` (longitude across, latitude
+    /// down) wrapped on it and turned by `spin` about the vertical, lit from `light` (a world direction)
+    /// vertex by vertex, tinted by `col`; plain `col` without a map. The far side folds onto the rim.
+    void sphere(Vec2 c, float rad, Color col, V3 light, float ambient, const TexturePtr& tex = nullptr, float spin = 0.0f) {
         Renderer& r = g_.ui.r();
         if (rad < 2.5f) {
             r.fillCircle(c, std::max(rad, 1.0f), col);
             return;
         }
         const V3 L{dot3(light, cam_.right), dot3(light, cam_.up), -dot3(light, cam_.fwd)};
-        const int seg = rad > 40.0f ? 36 : rad > 12.0f ? 24 : 14;
-        const float fr[3] = {0.45f, 0.8f, 1.0f};
-        auto shade = [&](float u, float v) {
-            const float n = std::sqrt(std::max(0.0f, 1.0f - u * u - v * v));
-            const float k = ambient + (1.0f - ambient) * std::max(0.0f, u * L.x + v * L.y + n * L.z);
-            return SDL_FColor{col.r / 255.0f * k, col.g / 255.0f * k, col.b / 255.0f * k, col.a / 255.0f};
-        };
+        const int nl = rad > 40.0f ? 48 : rad > 12.0f ? 28 : 16, nb = nl / 2;  // meridians, parallels
         verts_.clear();
         idx_.clear();
-        constexpr float kTexR = 63.0f / 128.0f;  // the disc's radius in its picture
-        verts_.push_back({{c.x, c.y}, shade(0.0f, 0.0f), {0.5f, 0.5f}});
-        for (float f : fr)
-            for (int i = 0; i < seg; ++i) {
-                const float a = static_cast<float>(i) * 2.0f * kPi / static_cast<float>(seg), u = std::cos(a) * f, v = std::sin(a) * f;
-                verts_.push_back({{c.x + u * rad, c.y - v * rad}, shade(u, v), {0.5f + u * kTexR, 0.5f - v * kTexR}});
-            }
-        for (int i = 0; i < seg; ++i) {
-            const int j = (i + 1) % seg;
-            idx_.insert(idx_.end(), {0, 1 + i, 1 + j});
-            for (int ring = 0; ring < 2; ++ring) {
-                const int a = 1 + ring * seg + i, b = 1 + ring * seg + j;
-                idx_.insert(idx_.end(), {a, b, a + seg, b, b + seg, a + seg});
+        front_.clear();
+        for (int j = 0; j <= nb; ++j) {
+            const float lat = kPi * 0.5f - kPi * static_cast<float>(j) / static_cast<float>(nb);
+            for (int i = 0; i <= nl; ++i) {
+                const float lon = 2.0f * kPi * static_cast<float>(i) / static_cast<float>(nl) - kPi + spin;
+                const V3 n{std::cos(lat) * std::sin(lon), std::sin(lat), std::cos(lat) * std::cos(lon)};
+                float x = dot3(n, cam_.right), y = dot3(n, cam_.up), z = -dot3(n, cam_.fwd);
+                front_.push_back(z > 0.0f);
+                if (z < 0.0f) {  // behind: on the rim
+                    const float l = std::max(1e-4f, std::hypot(x, y));
+                    x /= l;
+                    y /= l;
+                    z = 0.0f;
+                }
+                const float k = ambient + (1.0f - ambient) * std::max(0.0f, x * L.x + y * L.y + z * L.z);
+                verts_.push_back({{c.x + x * rad, c.y - y * rad},
+                                  {col.r / 255.0f * k, col.g / 255.0f * k, col.b / 255.0f * k, col.a / 255.0f},
+                                  {static_cast<float>(i) / static_cast<float>(nl), static_cast<float>(j) / static_cast<float>(nb)}});
             }
         }
+        for (int j = 0; j < nb; ++j)
+            for (int i = 0; i < nl; ++i) {
+                const int a = j * (nl + 1) + i, b = a + 1, d = a + nl + 1, e = d + 1;
+                if (front_[static_cast<size_t>(a)] || front_[static_cast<size_t>(b)] || front_[static_cast<size_t>(d)] || front_[static_cast<size_t>(e)])
+                    idx_.insert(idx_.end(), {a, b, e, a, e, d});
+            }
         r.drawGeometry(tex.get(), verts_, idx_, BlendMode::Alpha);
     }
 
-    /// A circle of the plane (an orbit) as the camera sees it; `front` -1: all of it, 0: the half
-    /// behind `depth`, 1: the half in front (a planet's ring around its sphere); `lit` of it from
-    /// its start in `on`, the rest in `col`.
-    void planeCircle(V3 c, float R, Color col, float thick, int segs, int front = -1, float depth = 0.0f, float lit = 0.0f, Color on = {}) {
+    /// A circle of the plane (an orbit) as the camera sees it.
+    void planeCircle(V3 c, float R, Color col, float thick, int segs) {
         Vec2 prev;
         float pd = 0.0f, sc = 0.0f;
         bool prevSeen = cam_.project(c + V3{R, 0.0f, 0.0f}, prev, sc, pd);
@@ -799,14 +806,67 @@ private:
             Vec2 s;
             float d = 0.0f;
             const bool seen = cam_.project(c + V3{std::cos(a) * R, 0.0f, std::sin(a) * R}, s, sc, d);
-            const bool behind = (d + pd) * 0.5f > depth;
-            if (seen && prevSeen && (front < 0 || (front == 0) == behind)) {
-                const bool isOn = static_cast<float>(i) <= lit * static_cast<float>(segs) + 0.01f;
-                g_.ui.r().drawLine(prev, s, isOn ? on : col, thick);
-            }
+            if (seen && prevSeen) g_.ui.r().drawLine(prev, s, col, thick);
             prev = s;
-            pd = d;
             prevSeen = seen;
+        }
+    }
+
+    /// A planet's ring between `r0` and `r1` (its texture across it, once around along it): `front` 0
+    /// the half behind `depth`, 1 the half in front; `lit` of it from its start tinted `on`, the rest `off`.
+    void ringBand(V3 c, float r0, float r1, int front, float depth, float lit, Color off, Color on) {
+        constexpr int segs = 72;
+        verts_.clear();
+        idx_.clear();
+        for (int i = 0; i < segs; ++i) {
+            const float v0 = static_cast<float>(i) / segs, v1 = static_cast<float>(i + 1) / segs;
+            const float a0 = v0 * 2.0f * kPi, a1 = v1 * 2.0f * kPi;
+            const V3 p[4] = {c + V3{std::cos(a0) * r0, 0.0f, std::sin(a0) * r0}, c + V3{std::cos(a0) * r1, 0.0f, std::sin(a0) * r1},
+                             c + V3{std::cos(a1) * r1, 0.0f, std::sin(a1) * r1}, c + V3{std::cos(a1) * r0, 0.0f, std::sin(a1) * r0}};
+            const SDL_FPoint uv[4] = {{0.0f, v0}, {1.0f, v0}, {1.0f, v1}, {0.0f, v1}};
+            Vec2 s[4];
+            float dm = 0.0f, sc = 0.0f, d = 0.0f;
+            bool seen = true;
+            for (int k = 0; k < 4; ++k) {
+                seen = cam_.project(p[k], s[k], sc, d) && seen;
+                dm += d * 0.25f;
+            }
+            if (!seen || (dm > depth) != (front == 0)) continue;
+            const Color col = (v0 + v1) * 0.5f <= lit ? on : off;
+            const SDL_FColor fc{col.r / 255.0f, col.g / 255.0f, col.b / 255.0f, col.a / 255.0f};
+            const int base = static_cast<int>(verts_.size());
+            for (int k = 0; k < 4; ++k) verts_.push_back({{s[k].x, s[k].y}, fc, uv[k]});
+            idx_.insert(idx_.end(), {base, base + 1, base + 2, base, base + 2, base + 3});
+        }
+        if (!idx_.empty()) g_.ui.r().drawGeometry(ringTex_.get(), verts_, idx_, BlendMode::Alpha);
+    }
+
+    /// Around a moon: a cluster of smoke puffs and sparks of `col`, turning slowly (a glow when the moon
+    /// is a dot); `seed` keeps each moon's own.
+    void haze(Vec2 c, float rad, Color col, size_t seed, float alpha) {
+        Renderer& r = g_.ui.r();
+        if (!hazeTex_ || rad < 5.0f) {
+            r.drawGlow(c, std::max(rad, g_.ui.s(2)) * 2.8f, col.withAlpha(static_cast<uint8_t>(alpha)), BlendMode::Additive);
+            return;
+        }
+        auto fract = [](float x) { return x - std::floor(x); };
+        const float fw = static_cast<float>(hazeTex_->width()) / 4.0f, fh = static_cast<float>(hazeTex_->height());
+        const float sd = static_cast<float>(seed % 997);
+        const int n = rad > 14.0f ? 8 : 5;
+        for (int k = 0; k < n; ++k) {
+            const float h1 = fract(sd * 0.618034f + k * 0.381966f), h2 = fract(sd * 0.7548777f + k * 0.5698403f), h3 = fract(sd * 0.4142136f + k * 0.7320508f);
+            const float dir = k % 2 ? 1.0f : -1.0f;
+            const float a = k * 2.0f * kPi / n + h1 * 1.2f + dir * t_ * 0.12f, d = rad * (0.9f + 0.6f * h2), size = rad * (1.7f + 1.0f * h3);
+            const Rect src{fw * static_cast<float>((k + seed) % 4), 0.0f, fw, fh};
+            const uint8_t al = static_cast<uint8_t>(alpha * (0.6f + 0.4f * std::sin(t_ * 1.1f + h3 * 6.0f)));
+            r.drawTexture(*hazeTex_, &src, Rect::fromCenter(c + Vec2{std::cos(a), std::sin(a) * 0.8f} * d, {size, size}), col.withAlpha(al),
+                          BlendMode::Additive, false, false, h2 * 360.0f + dir * t_ * 10.0f);
+        }
+        const Color spark{static_cast<uint8_t>(std::min(255, col.r + 90)), static_cast<uint8_t>(std::min(255, col.g + 90)), static_cast<uint8_t>(std::min(255, col.b + 90)), 220};
+        for (int k = 0; k < n / 2 + 1; ++k) {
+            const float h = fract(sd * 0.3819660f + k * 0.6180340f);
+            const float a = h * 2.0f * kPi + t_ * (0.35f + 0.25f * h), d = rad * (1.3f + 0.9f * fract(h * 7.0f));
+            r.drawGlow(c + Vec2{std::cos(a), std::sin(a) * 0.8f} * d, std::max(g_.ui.s(1.8f), rad * 0.11f), spark, BlendMode::Additive);
         }
     }
 
@@ -961,7 +1021,7 @@ private:
                 r.drawGlow(sun.s, sun.px * 5.0f, Color{255, 160, 50, 70}, BlendMode::Additive);
                 r.drawGlow(sun.s, sun.px * 2.3f, Color{255, 210, 120, 150}, BlendMode::Additive);
                 if (sunTex_) {
-                    sphere(sun.s, sun.px, Color::white(), sunLight, 1.0f, sunTex_);
+                    sphere(sun.s, sun.px, Color::white(), cam_.fwd * -1.0f, 0.62f, sunTex_, t_ * 0.03f);  // darker at its rim
                 } else {
                     r.fillCircle(sun.s, std::max(sun.px, 2.0f), Color{255, 206, 110, 255});
                     r.fillCircle(sun.s, sun.px * 0.8f, Color{255, 232, 170, 255});
@@ -973,13 +1033,18 @@ private:
                 int have = g_.achievements.stars(cat, cats[ci].id), tot = 0;
                 for (const auto& a : all) tot += a.category == cats[ci].id ? a.stars : 0;
                 const float f = tot > 0 ? static_cast<float>(have) / static_cast<float>(tot) : 0.0f;
-                // Its ring fills up with its stars: the half behind it first, the sphere, the half in front.
-                const float ringRad = planetR_[ci] + 0.32f, th = std::max(ui.s(1.5f), b.px * 0.09f);
+                // Its ring fills up with its stars: the half behind it first, the sphere, the half in front
+                // (as large as the sphere drawn: a planet seen from afar keeps a size).
+                Vec2 rs;
+                float rsc = 0.0f, rd = 0.0f;
+                cam_.project(b.p, rs, rsc, rd);
+                const float e = b.px / std::max(1e-4f, planetR_[ci] * rsc), r0 = (planetR_[ci] + 0.12f) * e, r1 = (planetR_[ci] + 0.62f) * e;
+                const Color ringOff{150, 160, 190, 150}, ringOn = col.withAlpha(240);
                 r.drawGlow(b.s, b.px * 2.4f, col.withAlpha(60), BlendMode::Additive);
-                planeCircle(b.p, ringRad, Color{150, 160, 190, 70}, th, 48, 0, b.depth, f, col.withAlpha(235));
-                const TexturePtr& face = ci < planetTex_.size() ? planetTex_[ci] : moonTex_;
-                sphere(b.s, b.px, face ? Color::white() : col, norm3(sunLight - b.p), 0.2f, face);
-                planeCircle(b.p, ringRad, Color{150, 160, 190, 70}, th, 48, 1, b.depth, f, col.withAlpha(235));
+                ringBand(b.p, r0, r1, 0, b.depth, f, ringOff, ringOn);
+                const TexturePtr& face = planetTex_[ci];
+                sphere(b.s, b.px, face ? Color::white() : col, norm3(sunLight - b.p), 0.2f, face, static_cast<float>(ci) * 1.7f + t_ * 0.08f);
+                ringBand(b.p, r0, r1, 1, b.depth, f, ringOff, ringOn);
                 if (mode_ == Mode::Overview && ui.focused("p" + std::to_string(ci))) {
                     const float pulse = 1.0f + 0.1f * std::sin(t_ * 6.0f);
                     r.drawCircle(b.s, (b.px * 1.5f + ui.s(6)) * pulse, Color::white(), ui.s(2));
@@ -992,14 +1057,16 @@ private:
                 const float rad = std::max(b.px, ui.s(1.6f));
                 const bool done = g_.achievements.unlocked(a.id), open = g_.achievements.available(a);
                 const V3 light = norm3(sunLight - b.p);
-                if (g_.achievements.isUnseen(a.id))  // 2.84: new since the last visit: a golden glow
-                    r.drawGlow(b.s, std::max(rad, ui.s(3)) * 3.6f, Color{255, 196, 70, static_cast<uint8_t>(120 + 60 * std::sin(t_ * 4.0f))},
-                               BlendMode::Additive);
+                if (g_.achievements.isUnseen(a.id))  // 2.84: new since the last visit: a golden haze
+                    haze(b.s, rad * 1.25f, Color{255, 196, 70, 255}, i + 500, 140.0f + 50.0f * std::sin(t_ * 4.0f));
+                // Its face: its planet's moon, turned its own way; full colour once obtained, dimmed before.
+                const TexturePtr& face = moonTex_[static_cast<size_t>(place_[i].cat)];
+                const float spin = static_cast<float>(i) * 2.39996f + t_ * 0.2f;
                 if (done) {
-                    r.drawGlow(b.s, std::max(rad, ui.s(2)) * 2.8f, col.withAlpha(90), BlendMode::Additive);
-                    sphere(b.s, rad, col, light, 0.35f, moonTex_);
+                    haze(b.s, rad, col, i, 125.0f);
+                    sphere(b.s, rad, face && rad >= 2.5f ? Color::white() : col, light, 0.6f, face, spin);  // a dot: its colour
                 } else if (open) {
-                    sphere(b.s, rad, Color{112, 124, 160, 255}, light, 0.35f, moonTex_);
+                    sphere(b.s, rad, Color{150, 158, 185, 255}, light, 0.5f, face, spin);
                     if (rad > 3.0f) {
                         r.drawCircle(b.s, rad, col.withAlpha(220), std::max(1.0f, ui.s(2.0f)));
                         const AchievementProgress p = AchievementBook::progress(a, inputs_);
@@ -1007,7 +1074,7 @@ private:
                         if (pf > 0.0f) r.drawArc(b.s, rad + ui.s(3), ui.s(2.0f), -kPi / 2.0f, -kPi / 2.0f + 2.0f * kPi * pf, col);
                     }
                 } else {
-                    sphere(b.s, rad, Color{58, 60, 78, 255}, light, 0.3f, moonTex_);
+                    sphere(b.s, rad, Color{70, 72, 92, 255}, light, 0.45f, face, spin);
                     if (rad > 3.0f) r.drawCircle(b.s, rad, Color{120, 130, 160, 80}, std::max(1.0f, ui.s(1.0f)));
                 }
                 if (static_cast<int>(i) == selected_ && mode_ != Mode::Overview) {
@@ -1746,9 +1813,11 @@ private:
     std::vector<V3> trail_;
     float trailT_ = 0.0f;
     std::vector<TexturePtr> planetTex_;
-    TexturePtr sunTex_, moonTex_;
+    std::vector<TexturePtr> moonTex_;
+    TexturePtr sunTex_, ringTex_, hazeTex_;
     std::vector<SDL_Vertex> verts_;
     std::vector<int> idx_;
+    std::vector<char> front_;  // a globe's points facing the camera
     int selected_ = 0;
     int view_ = 0;
     std::vector<int> fresh_;  // 2.84: the unlocks new since the last visit (catalogue indices), oldest first
