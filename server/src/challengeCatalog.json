@@ -28,11 +28,10 @@
    "planet": "aethra",
    "order": 1,
    "last": false,
-   "revision": 9,
+   "revision": 10,
    "slots": 4,
    "start_powers": [
     "dash",
-    "wave",
     "grapple"
    ],
    "level_powers": [
@@ -44,40 +43,38 @@
    "silver_ms": 218000,
    "gold_ms": 162000,
    "auto": true,
-   "content_hash": "8cec7fc1d88e16823e0045f8e00e96160b3a759db18999048ed51b4f89bc644e"
+   "content_hash": "6017c6b447e6b052ccde871a5d7f8141192e1e218d716f08b0b231a360095605"
   },
   "aethra_02": {
    "name": "Le Lac aux Reflets",
    "planet": "aethra",
    "order": 2,
    "last": false,
-   "revision": 9,
+   "revision": 10,
    "slots": 4,
    "start_powers": [
     "glide",
-    "dash",
-    "triple_jump"
+    "dash"
    ],
    "level_powers": [
     "dash",
     "frost_nova",
     "glide",
-    "triple_jump"
+    "wave"
    ],
    "silver_ms": 224000,
    "gold_ms": 166000,
    "auto": true,
-   "content_hash": "b5296d88cf753ed6239cf6f9f31ec3a497fbe70c107303ebae8217e035c8b46d"
+   "content_hash": "dc187e3b09ae12d6bc59fefa5f21c570e566c16c0a06a974254b99100838b523"
   },
   "aethra_03": {
    "name": "La Caldeira",
    "planet": "aethra",
    "order": 3,
    "last": false,
-   "revision": 9,
+   "revision": 10,
    "slots": 4,
    "start_powers": [
-    "glide",
     "dash",
     "charge_shot"
    ],
@@ -91,30 +88,29 @@
    "silver_ms": 207000,
    "gold_ms": 154000,
    "auto": true,
-   "content_hash": "a57b516056fc280b3c98961669208cb57d66ca9e52c728c4e060dcf246994b6a"
+   "content_hash": "a7b96aa5a4f6327583529246ff1dad7192bb985518c2491be8590010c65d34dc"
   },
   "aethra_04": {
    "name": "L'Horizon des événements",
    "planet": "aethra",
    "order": 4,
    "last": true,
-   "revision": 9,
+   "revision": 10,
    "slots": 4,
    "start_powers": [
     "dash",
-    "grapple",
-    "glide"
+    "grapple"
    ],
    "level_powers": [
+    "boomerang_charge",
     "dash",
-    "glide",
     "grapple",
     "recall"
    ],
-   "silver_ms": 214000,
-   "gold_ms": 159000,
+   "silver_ms": 251000,
+   "gold_ms": 186000,
    "auto": true,
-   "content_hash": "495f448a626193acacc25153910a93f9d5e98adbc5cc02c04a5239603d443fbb"
+   "content_hash": "537baf1e5d687a14b7c19472a3efe73f7a83810cabfadbe1f5e7fcd8f4392dc2"
   },
   "confins_01": {
    "name": "La Gueule du Dragon",
@@ -355,127 +351,113 @@
    "planet": "drakonys",
    "order": 1,
    "last": false,
-   "revision": 9,
+   "revision": 10,
    "slots": 4,
    "start_powers": [
     "dash",
-    "glide",
-    "grapple",
-    "shield"
+    "glide"
    ],
    "level_powers": [
     "dash",
     "glide",
-    "grapple",
-    "shield"
+    "wave"
    ],
    "silver_ms": 175000,
    "gold_ms": 146000,
    "auto": true,
-   "content_hash": "e7afc0d0e9998db1cc3d7d6ae69614f8b3fae9444c694a1a146f665040a5f490"
+   "content_hash": "f851dc0d0ef86ba5964a45f86a03e2ff1d48ae13b9639a158522f415b27876a3"
   },
   "drakonys_02": {
    "name": "Le Col de Givre",
    "planet": "drakonys",
    "order": 2,
    "last": false,
-   "revision": 9,
+   "revision": 10,
    "slots": 4,
    "start_powers": [
     "dash",
-    "glide",
-    "triple_jump",
-    "grapple"
-   ],
-   "level_powers": [
-    "dash",
-    "glide",
-    "grapple",
     "triple_jump"
    ],
-   "silver_ms": 171000,
-   "gold_ms": 143000,
+   "level_powers": [
+    "charge_shot",
+    "dash",
+    "glide",
+    "triple_jump"
+   ],
+   "silver_ms": 176000,
+   "gold_ms": 147000,
    "auto": true,
-   "content_hash": "850ef7f3e5419227c08907fe674e5d115b527bfe9c67b3a28673c5dd78524844"
+   "content_hash": "b04ea0023aebdea86a941130c50cc2908dbc55aeef35ea136300dc09937876fa"
   },
   "drakonys_03": {
    "name": "Les Pics d'Orage",
    "planet": "drakonys",
    "order": 3,
    "last": false,
-   "revision": 9,
+   "revision": 10,
    "slots": 4,
    "start_powers": [
-    "dash",
     "glide",
-    "grapple",
-    "triple_jump"
+    "grapple"
    ],
    "level_powers": [
-    "dash",
+    "boomerang",
     "glide",
-    "grapple",
-    "triple_jump"
+    "grapple"
    ],
    "silver_ms": 157000,
    "gold_ms": 131000,
    "auto": true,
-   "content_hash": "e1fdc3944f896a7a8c62811c6a3a0986723726bc883e1318e9f9d3205dc26de7"
+   "content_hash": "c320e7e5e86fffe477a82e2888f080171c0661a8d25a6c2d687bfcd2a5769914"
   },
   "drakonys_04": {
    "name": "La Canopée des Ronces",
    "planet": "drakonys",
    "order": 4,
    "last": false,
-   "revision": 9,
+   "revision": 10,
    "slots": 4,
    "start_powers": [
-    "dash",
     "grapple",
-    "glide",
     "shield"
    ],
    "level_powers": [
-    "dash",
-    "glide",
     "grapple",
-    "shield"
+    "shield",
+    "wave"
    ],
-   "silver_ms": 164000,
-   "gold_ms": 137000,
+   "silver_ms": 169000,
+   "gold_ms": 141000,
    "auto": true,
-   "content_hash": "683383f4d5b4b30dc961af2d522babae7495c127cdb2ba49083678c06da6aee7"
+   "content_hash": "671cb55f78f940fc79f7c49fffc880bdd665734ea9f15bc38b80ab7ecb1ca594"
   },
   "drakonys_05": {
    "name": "Le Gouffre d'Abysse",
    "planet": "drakonys",
    "order": 5,
    "last": true,
-   "revision": 9,
+   "revision": 10,
    "slots": 4,
    "start_powers": [
     "dash",
-    "glide",
-    "grapple",
-    "shield"
+    "glide"
    ],
    "level_powers": [
     "dash",
     "glide",
-    "grapple",
-    "shield"
+    "plasma_bomb"
    ],
    "silver_ms": 151000,
    "gold_ms": 126000,
    "auto": true,
-   "content_hash": "a01ebcf836100dd53d53c8a0f25af5d9d75a9751f59d7c964e93b67e3eaee465"
+   "content_hash": "9a1aa5233e5122299460ad38ac19a71c3f410dcd7ca18265d0a2f9034eeccbd9"
   },
   "drakonys_06": {
    "name": "L'Arène des Échos draconiques",
    "planet": "drakonys",
    "order": 6,
    "last": false,
-   "revision": 9,
+   "revision": 10,
    "slots": 4,
    "start_powers": [
     "dash",
@@ -498,22 +480,21 @@
    "silver_ms": 738000,
    "gold_ms": 615000,
    "auto": false,
-   "content_hash": "742d39b172160e9dca231d6a38c342d5f90526803a7f413e290c5b4bae1bdbc1"
+   "content_hash": "6761473424339f9a6fb551b33de328fd95c5b72f34ae9a43c90ef1f4ff4640f8"
   },
   "glacior_01": {
    "name": "Les Plaines de Givre",
    "planet": "glacior",
    "order": 1,
    "last": false,
-   "revision": 9,
+   "revision": 10,
    "slots": 4,
    "start_powers": [
-    "ground_pound",
-    "glide",
-    "grapple",
-    "dash"
+    "dash",
+    "ground_pound"
    ],
    "level_powers": [
+    "charge_shot",
     "dash",
     "glide",
     "grapple",
@@ -525,50 +506,47 @@
    "silver_ms": 400000,
    "gold_ms": 300000,
    "auto": true,
-   "content_hash": "6f0e03f2dc71cd0a7d95a653bdd6c334336d34c776aecd9b3ac22056ec98ef8d"
+   "content_hash": "bb97d759ad41d100bab07f25d5f89bc766bcc555e9f169eaa8fa07d645851cd9"
   },
   "glacior_02": {
    "name": "Les Grottes de Cristal",
    "planet": "glacior",
    "order": 2,
    "last": false,
-   "revision": 9,
+   "revision": 10,
    "slots": 4,
    "start_powers": [
-    "triple_jump",
     "grapple",
-    "teleport",
     "dash"
    ],
    "level_powers": [
+    "charge_shot",
     "dash",
     "glide",
     "grapple",
     "ground_pound",
     "shield",
     "teleport",
-    "triple_jump",
     "wave"
    ],
    "silver_ms": 480000,
    "gold_ms": 360000,
    "auto": true,
-   "content_hash": "14f71e2cba530482ea8f3e327816a94892ed3fe1adde4ada475042ffcc215c05"
+   "content_hash": "f4cc11ccecee1e6e848c4cd59462af1059f303be67ab1b247ee1b37b79c0dfef"
   },
   "glacior_03": {
    "name": "Le Bastion Gelé",
    "planet": "glacior",
    "order": 3,
    "last": false,
-   "revision": 9,
+   "revision": 10,
    "slots": 4,
    "start_powers": [
     "triple_jump",
-    "grapple",
-    "ground_pound",
-    "glide"
+    "grapple"
    ],
    "level_powers": [
+    "charge_shot",
     "dash",
     "glide",
     "grapple",
@@ -581,31 +559,28 @@
    "silver_ms": 570000,
    "gold_ms": 430000,
    "auto": true,
-   "content_hash": "692c5cbcc27f3ce7b784c39864089eb690432ee23f7f3e2622f77095edb8ac2a"
+   "content_hash": "2229c81cd5c45d6443e978cf8e18bca342a4f8c1f0b31a0a8a34225280763c7f"
   },
   "glacior_04": {
    "name": "La Crevasse Hurlante",
    "planet": "glacior",
    "order": 4,
    "last": true,
-   "revision": 9,
+   "revision": 10,
    "slots": 4,
    "start_powers": [
     "glide",
-    "triple_jump",
-    "dash",
-    "shield"
+    "dash"
    ],
    "level_powers": [
+    "boomerang",
     "dash",
-    "glide",
-    "shield",
-    "triple_jump"
+    "glide"
    ],
    "silver_ms": 135000,
    "gold_ms": 100000,
    "auto": true,
-   "content_hash": "26ce0ef004e7d00aace65ac118527a9dc7ecaaa3edf01d24edd39ca400d9658a"
+   "content_hash": "beb78a4e9ee30e17c323fd12a7967ae96a97efc48a78fc824ad4ad3ca2b258e0"
   },
   "noyau_01": {
    "name": "L'Arène des Échos",
@@ -642,7 +617,7 @@
    "planet": "noyau",
    "order": 2,
    "last": true,
-   "revision": 9,
+   "revision": 10,
    "slots": 4,
    "start_powers": [
     "dash",
@@ -667,7 +642,7 @@
    "silver_ms": 360000,
    "gold_ms": 267000,
    "auto": true,
-   "content_hash": "58455b51f5d87d7390c18b6fdbe963e73bf36e80a7aa3397184aedb64e4a51f1"
+   "content_hash": "eb3bbbc867e52027244f6db1a209db8127aee104d4a2b5110cd573134bb7e15a"
   },
   "noyau_03": {
    "name": "Le Cœur d'une Étoile Mourante",
@@ -713,13 +688,11 @@
    "planet": "pyralis",
    "order": 1,
    "last": false,
-   "revision": 9,
+   "revision": 10,
    "slots": 4,
    "start_powers": [
-    "glide",
-    "grapple",
     "dash",
-    "shield"
+    "glide"
    ],
    "level_powers": [
     "dash",
@@ -727,25 +700,24 @@
     "grapple",
     "ground_pound",
     "shield",
-    "teleport"
+    "teleport",
+    "wave"
    ],
    "silver_ms": 420000,
    "gold_ms": 330000,
    "auto": true,
-   "content_hash": "26be39300b7f912a72d837040bb16c6c74b1252a3d5f1af7e73d3d3854ebf18a"
+   "content_hash": "d3fe6dfc063731f304943650e2ca34ea05cb8250a2a286d01ff73bf0bbc9377b"
   },
   "pyralis_02": {
    "name": "Le Fleuve de Lave",
    "planet": "pyralis",
    "order": 2,
    "last": false,
-   "revision": 9,
+   "revision": 10,
    "slots": 4,
    "start_powers": [
-    "ground_pound",
     "wave",
-    "glide",
-    "grapple"
+    "glide"
    ],
    "level_powers": [
     "charge_shot",
@@ -759,20 +731,18 @@
    "silver_ms": 460000,
    "gold_ms": 360000,
    "auto": true,
-   "content_hash": "4fbb15147374200c7a100e8deee1579312cb930439f7222424751027953f9110"
+   "content_hash": "b5fb2531451da548d02c8afa5ba057931b7ee7d6f09c8a9f25a819c832c248b9"
   },
   "pyralis_03": {
    "name": "La Fonderie Primordiale",
    "planet": "pyralis",
    "order": 3,
    "last": false,
-   "revision": 9,
+   "revision": 10,
    "slots": 4,
    "start_powers": [
     "grapple",
-    "shield",
-    "glide",
-    "teleport"
+    "glide"
    ],
    "level_powers": [
     "charge_shot",
@@ -787,31 +757,30 @@
    "silver_ms": 570000,
    "gold_ms": 450000,
    "auto": true,
-   "content_hash": "0765555e9c25fe87d05ebba8b04764673ce275676261d4dc711622b7cd8a32c4"
+   "content_hash": "2edf9309df11a1c9e9683c2c49010325f7d3f70aef36fbea7fc683913160b7d9"
   },
   "pyralis_04": {
    "name": "Le Creuset Profond",
    "planet": "pyralis",
    "order": 4,
    "last": true,
-   "revision": 9,
+   "revision": 10,
    "slots": 4,
    "start_powers": [
-    "glide",
-    "ground_pound",
-    "charge_shot",
-    "dash"
+    "dash",
+    "charge_shot"
    ],
    "level_powers": [
     "charge_shot",
     "dash",
     "glide",
-    "ground_pound"
+    "ground_pound",
+    "wave"
    ],
    "silver_ms": 121000,
    "gold_ms": 90000,
    "auto": true,
-   "content_hash": "8a1e7e609066837f14bd0889f148d8cf787edee7ba107782388a6d532a2bdbe5"
+   "content_hash": "7191b7ef28502419ad751e81c109925a7f82709069d74fdfe0f81f21568aeb10"
   },
   "sylvanox_01": {
    "name": "Les Ruines Suspendues",
@@ -838,18 +807,15 @@
    "planet": "sylvanox",
    "order": 2,
    "last": false,
-   "revision": 9,
+   "revision": 10,
    "slots": 4,
    "start_powers": [
-    "teleport",
-    "wave",
     "dash",
-    "impulse"
+    "wave"
    ],
    "level_powers": [
     "dash",
     "glide",
-    "impulse",
     "shield",
     "teleport",
     "wave"
@@ -857,24 +823,22 @@
    "silver_ms": 420000,
    "gold_ms": 330000,
    "auto": true,
-   "content_hash": "7b0654847f86fec4efbee5aa3953abb646f5eb13d260f1152a8a752fabd3910f"
+   "content_hash": "c7d94de0b60662befda88382f39feb2cd73da4a0221185f6a15624e401bf62f0"
   },
   "sylvanox_03": {
    "name": "Le Cœur de la Machine",
    "planet": "sylvanox",
    "order": 3,
    "last": false,
-   "revision": 9,
+   "revision": 10,
    "slots": 4,
    "start_powers": [
-    "wave",
     "dash",
-    "glide",
-    "teleport"
+    "grapple"
    ],
    "level_powers": [
+    "charge_shot",
     "dash",
-    "glide",
     "grapple",
     "shield",
     "teleport",
@@ -883,19 +847,17 @@
    "silver_ms": 420000,
    "gold_ms": 330000,
    "auto": true,
-   "content_hash": "f51214f68c63e80b482aa33c77a481ed524ff2acfd3565722797d91bf2742ce3"
+   "content_hash": "9a1a2e670d60a661cf23fb751f2d9dd1f245eef25de9687ed1865a70afa44f48"
   },
   "sylvanox_04": {
    "name": "Les Catacombes des Anciens",
    "planet": "sylvanox",
    "order": 4,
    "last": true,
-   "revision": 9,
+   "revision": 10,
    "slots": 4,
    "start_powers": [
     "dash",
-    "wave",
-    "grapple",
     "shield"
    ],
    "level_powers": [
@@ -904,10 +866,10 @@
     "shield",
     "wave"
    ],
-   "silver_ms": 120000,
-   "gold_ms": 89000,
+   "silver_ms": 160000,
+   "gold_ms": 119000,
    "auto": true,
-   "content_hash": "e84e617e94452b7355872c9b58263f28847ab27103aff7bb6d4483786fa2f6a8"
+   "content_hash": "f1ed4c8ece125af9ade6ad7c58b0ff8904909fa7405633a0221ac581a99dacc5"
   }
  }
 }

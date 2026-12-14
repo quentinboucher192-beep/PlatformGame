@@ -2095,8 +2095,9 @@ par niveau dans l'éditeur). Toucher la tablette d'un nouveau pouvoir quand tout
 ouvre un choix : remplacer un pouvoir porté (il reste sur la tablette, à reprendre quand vous
 voulez) ou laisser le nouveau. Les niveaux de la campagne partent avec 4 pouvoirs au plus et
 des **stations de pouvoirs** (tablettes en hauteur après certains checkpoints, avec un
-panneau) proposent ceux dont la suite a besoin : on ne peut jamais rester bloqué. Le choix
-fait partie du replay. Les niveaux créés ou importés restent dans l'Atelier, jamais dans la
+panneau) proposent ceux dont la suite a besoin : on ne peut jamais rester bloqué. Depuis la
+2.158, ils partent avec 2 pouvoirs (les arènes de boss avec 4) et une attaque à distance est
+toujours portée ou proposée avant chaque boss. Le choix fait partie du replay. Les niveaux créés ou importés restent dans l'Atelier, jamais dans la
 campagne.
 
 **Contenu de la version 2.2.0** : 3 planètes et 12 niveaux, chacun avec son boss. Le
