@@ -6,6 +6,13 @@
       "pad": {
         "button": "b"
       }
+    },
+    "wave": {
+      "key": "L",
+      "pad": {
+        "axis": "righttrigger",
+        "dir": 1
+      }
     }
   }
 }

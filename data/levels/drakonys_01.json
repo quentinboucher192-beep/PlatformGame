@@ -114,9 +114,7 @@
  },
  "startPowers": [
   "dash",
-  "glide",
-  "grapple",
-  "shield"
+  "glide"
  ],
  "cameraZoom": 1.0,
  "layers": [
@@ -4269,7 +4267,8 @@
     "faceLeft": true,
     "patrol": 96,
     "dormant": true,
-    "boss": true
+    "boss": true,
+    "needsPower": "wave|charge_shot|boomerang|boomerang_charge|plasma_bomb"
    }
   },
   {
@@ -4466,6 +4465,37 @@
    "props": {
     "material": "basalt"
    }
+  },
+  {
+   "id": "station_1_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    7788.0,
+    466.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "wave",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_1",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    7732.0,
+    520.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : l'Onde. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
   }
  ],
  "events": [
@@ -4597,7 +4627,7 @@
  },
  "metadata": {
   "generator": "tools/levelgen/drakonys.py",
-  "revision": 9,
+  "revision": 10,
   "rooms": [
    {
     "type": "gaps",
@@ -4676,10 +4706,11 @@
     "button": "b"
    }
   },
-  "shield": {
-   "key": "O",
+  "wave": {
+   "key": "L",
    "pad": {
-    "button": "leftshoulder"
+    "axis": "righttrigger",
+    "dir": 1
    }
   }
  }

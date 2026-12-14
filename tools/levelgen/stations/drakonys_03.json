@@ -61,5 +61,26 @@
     }
   ],
   "slots": 4,
-  "stations": []
+  "stations": [
+    {
+      "mid": false,
+      "section": "Nid d'Orage",
+      "sign": [
+        6512.0,
+        608.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            6568.0,
+            542.0
+          ],
+          "power": "boomerang"
+        }
+      ],
+      "upcoming": [
+        "boomerang"
+      ]
+    }
+  ]
 }

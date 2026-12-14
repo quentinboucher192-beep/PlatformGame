@@ -113,6 +113,46 @@
   "stations": [
     {
       "mid": false,
+      "section": "",
+      "sign": [
+        192.0,
+        352.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            248.0,
+            286.0
+          ],
+          "power": "wave"
+        }
+      ],
+      "upcoming": [
+        "wave"
+      ]
+    },
+    {
+      "mid": false,
+      "section": "Portes englouties",
+      "sign": [
+        1168.0,
+        640.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            1224.0,
+            574.0
+          ],
+          "power": "dash"
+        }
+      ],
+      "upcoming": [
+        "dash"
+      ]
+    },
+    {
+      "mid": false,
       "section": "Fonderie",
       "sign": [
         4744.0,
@@ -138,6 +178,46 @@
         "grapple",
         "shield",
         "teleport"
+      ]
+    },
+    {
+      "mid": false,
+      "section": "Cœur de la machine",
+      "sign": [
+        6416.0,
+        1184.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            6472.0,
+            1118.0
+          ],
+          "power": "charge_shot"
+        }
+      ],
+      "upcoming": [
+        "charge_shot"
+      ]
+    },
+    {
+      "mid": false,
+      "section": "Ascenseur des Anciens",
+      "sign": [
+        7416.0,
+        800.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            7472.0,
+            734.0
+          ],
+          "power": "grapple"
+        }
+      ],
+      "upcoming": [
+        "grapple"
       ]
     }
   ]

@@ -109,9 +109,7 @@
  },
  "startPowers": [
   "grapple",
-  "shield",
-  "glide",
-  "teleport"
+  "glide"
  ],
  "cameraZoom": 1.0,
  "layers": [
@@ -5511,7 +5509,8 @@
     "faceLeft": true,
     "patrol": 192,
     "dormant": true,
-    "boss": true
+    "boss": true,
+    "needsPower": "charge_shot|wave|boomerang|boomerang_charge|plasma_bomb"
    }
   },
   {
@@ -11375,13 +11374,29 @@
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
-    4916.0,
-    274.0,
+    3884.0,
+    818.0,
     24.0,
     24.0
    ],
    "props": {
-    "power": "dash",
+    "power": "shield",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_1_2",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    3940.0,
+    818.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "teleport",
     "message": "",
     "station": true
    }
@@ -11391,13 +11406,13 @@
    "type": "sign",
    "layer": "gameplay",
    "rect": [
-    4860.0,
-    328.0,
+    3828.0,
+    872.0,
     24.0,
     24.0
    ],
    "props": {
-    "text": "Station de pouvoirs. Pour la suite : le Dash, le Planeur, le Grappin. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "text": "Station de pouvoirs. Pour la suite : le Planeur, le Bouclier, la Téléportation. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
     "auto": true
    }
   },
@@ -11406,13 +11421,13 @@
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
-    5548.0,
-    338.0,
+    4916.0,
+    274.0,
     24.0,
     24.0
    ],
    "props": {
-    "power": "ground_pound",
+    "power": "dash",
     "message": "",
     "station": true
    }
@@ -11428,13 +11443,60 @@
     24.0
    ],
    "props": {
-    "power": "charge_shot",
+    "power": "grapple",
     "message": "",
     "station": true
    }
   },
   {
    "id": "station_sign_2",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    4860.0,
+    328.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : le Dash, le Planeur, le Grappin. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
+  },
+  {
+   "id": "station_3_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    5548.0,
+    338.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "ground_pound",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_3_2",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    4972.0,
+    274.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "charge_shot",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_3",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -11449,7 +11511,7 @@
    }
   },
   {
-   "id": "station_3_1",
+   "id": "station_4_1",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -11465,7 +11527,7 @@
    }
   },
   {
-   "id": "station_3_2",
+   "id": "station_4_2",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -11481,7 +11543,7 @@
    }
   },
   {
-   "id": "station_3_3",
+   "id": "station_4_3",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -11497,7 +11559,7 @@
    }
   },
   {
-   "id": "station_3_4",
+   "id": "station_4_4",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -11513,7 +11575,7 @@
    }
   },
   {
-   "id": "station_sign_3",
+   "id": "station_sign_4",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -11528,11 +11590,58 @@
    }
   },
   {
-   "id": "station_4_1",
+   "id": "station_5_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    7084.0,
+    466.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "charge_shot",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_5",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    8028.0,
+    616.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : le Tir chargé. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
+  },
+  {
+   "id": "station_6_1",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
     8308.0,
+    370.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "glide",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_6_2",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    8364.0,
     370.0,
     24.0,
     24.0
@@ -11544,12 +11653,12 @@
    }
   },
   {
-   "id": "station_4_2",
+   "id": "station_6_3",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
-    8364.0,
-    370.0,
+    8508.0,
+    306.0,
     24.0,
     24.0
    ],
@@ -11560,11 +11669,11 @@
    }
   },
   {
-   "id": "station_4_3",
+   "id": "station_6_4",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
-    8508.0,
+    8564.0,
     306.0,
     24.0,
     24.0
@@ -11576,11 +11685,11 @@
    }
   },
   {
-   "id": "station_4_4",
+   "id": "station_6_5",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
-    8564.0,
+    8652.0,
     306.0,
     24.0,
     24.0
@@ -11592,7 +11701,7 @@
    }
   },
   {
-   "id": "station_sign_4",
+   "id": "station_sign_6",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -11607,7 +11716,7 @@
    }
   },
   {
-   "id": "station_5_1",
+   "id": "station_7_1",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -11623,7 +11732,7 @@
    }
   },
   {
-   "id": "station_sign_5",
+   "id": "station_sign_7",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -11907,7 +12016,7 @@
  },
  "metadata": {
   "generator": "tools/levelgen/pyralis_03.py",
-  "revision": 9
+  "revision": 10
  },
  "killY": 1264,
  "maxPowers": 4,

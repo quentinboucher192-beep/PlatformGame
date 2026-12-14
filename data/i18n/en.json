@@ -22059,6 +22059,24 @@
     "saute": "jumps",
     "tenu : garde l'altitude": "held: keeps its altitude",
     "{0} d'endurance/s": "{0} stamina/s",
-    "Touche : en selle": "Key: when riding"
+    "Touche : en selle": "Key: when riding",
+    "Station de pouvoirs. Pour la suite : la Bombe plasma. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.": "Power station. Coming up: the Plasma Bomb. You carry at most 4 powers: the one you leave stays here.",
+    "Station de pouvoirs. Pour la suite : la Frappe sismique. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.": "Power station. Coming up: the Seismic Slam. You carry at most 4 powers: the one you leave stays here.",
+    "Station de pouvoirs. Pour la suite : la Lame boomerang. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.": "Power station. Coming up: the Boomerang Blade. You carry at most 4 powers: the one you leave stays here.",
+    "Station de pouvoirs. Pour la suite : le Boomerang chargé. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.": "Power station. Coming up: the Charged Boomerang. You carry at most 4 powers: the one you leave stays here.",
+    "Station de pouvoirs. Pour la suite : le Dash. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.": "Power station. Coming up: the Dash. You carry at most 4 powers: the one you leave stays here.",
+    "Station de pouvoirs. Pour la suite : le Grappin, la Frappe sismique. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.": "Power station. Coming up: the Grapple, the Seismic Slam. You carry at most 4 powers: the one you leave stays here.",
+    "Station de pouvoirs. Pour la suite : le Grappin, la Téléportation. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.": "Power station. Coming up: the Grapple, the Teleport. You carry at most 4 powers: the one you leave stays here.",
+    "Station de pouvoirs. Pour la suite : le Planeur, le Bouclier, la Téléportation. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.": "Power station. Coming up: the Glider, the Shield, the Teleport. You carry at most 4 powers: the one you leave stays here.",
+    "Station de pouvoirs. Pour la suite : le Planeur, le Grappin. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.": "Power station. Coming up: the Glider, the Grapple. You carry at most 4 powers: the one you leave stays here.",
+    "Station de pouvoirs. Pour la suite : le Tir chargé, le Bouclier. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.": "Power station. Coming up: the Charged Shot, the Shield. You carry at most 4 powers: the one you leave stays here.",
+    "Station de pouvoirs. Pour la suite : le Tir chargé. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.": "Power station. Coming up: the Charged Shot. You carry at most 4 powers: the one you leave stays here.",
+    "Canopée IV": "Canopy IV",
+    "Col IV": "Pass IV",
+    "Passage V": "Passage V",
+    "Les niveaux de la campagne commencent avec 2 pouvoirs au lieu de 4 (Les Ruines Suspendues gardent leur départ sans pouvoir, les arènes leurs pouvoirs) : les autres arrivent par les stations, au moment où le parcours les demande.": "Campaign levels start with 2 powers instead of 4 (The Hanging Ruins keep their start without powers, the arenas their powers): the others come from the stations, when the route asks for them.",
+    "Plus de plateformes dans Les Catacombes des Anciens et L'Horizon des événements (sauts au-dessus du vide et une escalade), un checkpoint de plus au Col de Givre, à la Canopée des Ronces et dans ces deux niveaux : plus aucun passage de plus de 132 cases sans checkpoint.": "More platforming in The Catacombs of the Ancients and The Event Horizon (jumps over the void and a climb), one more checkpoint in the Frost Pass, the Bramble Canopy and those two levels: no stretch longer than 132 tiles without a checkpoint any more.",
+    "Les records des 22 niveaux modifiés (tous sauf Les Ruines Suspendues, L'Arène des Échos, Le Cœur d'une Étoile Mourante et les Confins) repartent de zéro ; les anciens restent lisibles, jamais mélangés.": "The records of the 22 changed levels (all but The Hanging Ruins, The Echo Arena, The Heart of a Dying Star and the Confines) start over; the old ones stay readable, never mixed.",
+    "Plus de boss affronté avec le seul dash et l'attaque au corps à corps : avant chaque boss de la campagne, une attaque à distance est portée ou proposée par une station de pouvoirs (Onde énergétique, Tir chargé, Lame boomerang, Boomerang chargé ou Bombe plasma, selon le niveau).": "No more bosses fought with only the dash and the melee attack: before every campaign boss, a ranged attack is carried or offered by a power station (Energy Wave, Charged Shot, Boomerang Blade, Charged Boomerang or Plasma Bomb, depending on the level)."
   }
 }

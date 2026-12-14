@@ -12,7 +12,7 @@
       "reachable": true
     },
     {
-      "label": "Seuil I",
+      "label": "Le Seuil",
       "movement": [],
       "needs": [
         [
@@ -29,7 +29,7 @@
       "reachable": true
     },
     {
-      "label": "Galerie II",
+      "label": "Écho de Sylvanox : la Sentinelle",
       "movement": [],
       "needs": [],
       "pos": [
@@ -39,7 +39,7 @@
       "reachable": true
     },
     {
-      "label": "Croisée III",
+      "label": "Écho de Glacior",
       "movement": [],
       "needs": [
         [
@@ -53,7 +53,7 @@
       "reachable": true
     },
     {
-      "label": "Antre IV",
+      "label": "Écho de Glacior : l'Hydre",
       "movement": [],
       "needs": [],
       "pos": [
@@ -63,7 +63,7 @@
       "reachable": true
     },
     {
-      "label": "Passage V",
+      "label": "Écho de Pyralis",
       "movement": [],
       "needs": [
         [
@@ -77,7 +77,7 @@
       "reachable": true
     },
     {
-      "label": "Abîme VI",
+      "label": "Écho de Pyralis : le Forgeron",
       "movement": [],
       "needs": [],
       "pos": [
@@ -87,7 +87,7 @@
       "reachable": true
     },
     {
-      "label": "Sanctuaire VII",
+      "label": "La Couronne",
       "movement": [],
       "needs": [
         [
@@ -102,7 +102,7 @@
       "reachable": true
     },
     {
-      "label": "Porte VIII",
+      "label": "Le Cœur",
       "movement": [],
       "needs": [],
       "pos": [
@@ -116,7 +116,7 @@
   "stations": [
     {
       "mid": false,
-      "section": "Seuil I",
+      "section": "Le Seuil",
       "sign": [
         912.0,
         640.0
@@ -144,7 +144,27 @@
     },
     {
       "mid": false,
-      "section": "Croisée III",
+      "section": "Écho de Sylvanox : la Sentinelle",
+      "sign": [
+        3776.0,
+        640.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            3832.0,
+            574.0
+          ],
+          "power": "wave"
+        }
+      ],
+      "upcoming": [
+        "wave"
+      ]
+    },
+    {
+      "mid": false,
+      "section": "Écho de Glacior",
       "sign": [
         4904.0,
         416.0
@@ -164,15 +184,55 @@
     },
     {
       "mid": false,
-      "section": "Sanctuaire VII",
+      "section": "Écho de Glacior : l'Hydre",
       "sign": [
-        13968.0,
+        8352.0,
+        608.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            8408.0,
+            542.0
+          ],
+          "power": "wave"
+        }
+      ],
+      "upcoming": [
+        "wave"
+      ]
+    },
+    {
+      "mid": false,
+      "section": "Écho de Pyralis",
+      "sign": [
+        11704.0,
+        448.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            11760.0,
+            382.0
+          ],
+          "power": "glide"
+        }
+      ],
+      "upcoming": [
+        "glide"
+      ]
+    },
+    {
+      "mid": false,
+      "section": "Écho de Pyralis : le Forgeron",
+      "sign": [
+        13104.0,
         640.0
       ],
       "tablets": [
         {
           "center": [
-            14024.0,
+            13160.0,
             574.0
           ],
           "power": "wave"

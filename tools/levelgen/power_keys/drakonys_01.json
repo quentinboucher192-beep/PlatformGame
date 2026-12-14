@@ -7,10 +7,11 @@
         "button": "b"
       }
     },
-    "shield": {
-      "key": "O",
+    "wave": {
+      "key": "L",
       "pad": {
-        "button": "leftshoulder"
+        "axis": "righttrigger",
+        "dir": 1
       }
     }
   }

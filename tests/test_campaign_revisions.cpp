@@ -299,3 +299,27 @@ TEST_CASE("Campaign revisions: the manifest names the first game of its generati
     CHECK(jstr(m, "format") == "cosmic.online_manifest" && jget<int>(m, "ranking_generation", 0) == kRankingGeneration);
     CHECK(jstr(m, "ranking_since") == since && jstr(m, "game_version") == COSMIC_VERSION_STRING);
 }
+
+TEST_CASE("campaign (2.158): before every boss, a ranged attack is carried from the start or offered by a tablet") {
+    ContentDatabase content;
+    content.reload();
+    const std::set<std::string> ranged = {"wave", "charge_shot", "boomerang", "boomerang_charge", "plasma_bomb"};
+    int bosses = 0;
+    for (const LevelEntry* e : content.levels()) {
+        if (e->source != ContentSource::Builtin) continue;
+        auto level = content.loadLevel(e->id);
+        if (!level || level->powerSlots() <= 0) continue;
+        bool start = false;
+        for (const auto& p : level->startPowers) start = start || ranged.count(p) > 0;
+        for (const auto& b : level->objects) {
+            if (b.type != "enemy" || !b.prop<bool>("boss", false)) continue;
+            ++bosses;
+            bool offered = start;
+            for (const auto& o : level->objects)
+                offered = offered || (o.type == "power_unlock" && ranged.count(o.propStr("power", "dash")) && o.rect.x < b.rect.x);
+            if (!offered) std::printf("  %s : %s sans attaque à distance\n", e->id.c_str(), b.propStr("enemy").c_str());
+            CHECK(offered);
+        }
+    }
+    CHECK(bosses >= 30);
+}

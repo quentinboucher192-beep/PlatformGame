@@ -109,8 +109,7 @@
  },
  "startPowers": [
   "glide",
-  "dash",
-  "triple_jump"
+  "dash"
  ],
  "cameraZoom": 1.0,
  "layers": [
@@ -4599,7 +4598,8 @@
     "faceLeft": true,
     "patrol": 96,
     "dormant": true,
-    "boss": true
+    "boss": true,
+    "needsPower": "wave|charge_shot|boomerang|boomerang_charge|plasma_bomb"
    }
   },
   {
@@ -4756,6 +4756,37 @@
    ],
    "props": {
     "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "station_1_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    6588.0,
+    370.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "wave",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_1",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    6532.0,
+    424.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : l'Onde. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
    }
   }
  ],
@@ -4916,7 +4947,7 @@
  },
  "metadata": {
   "generator": "tools/levelgen/aethra.py",
-  "revision": 9,
+  "revision": 10,
   "rooms": [
    {
     "type": "garden",
@@ -4994,6 +5025,13 @@
    "key": "N",
    "pad": {
     "button": "rightshoulder"
+   }
+  },
+  "wave": {
+   "key": "L",
+   "pad": {
+    "axis": "righttrigger",
+    "dir": 1
    }
   }
  }

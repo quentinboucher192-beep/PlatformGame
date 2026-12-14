@@ -148,6 +148,27 @@
   "stations": [
     {
       "mid": false,
+      "section": "",
+      "sign": [
+        208.0,
+        896.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            264.0,
+            830.0
+          ],
+          "power": "grapple"
+        }
+      ],
+      "upcoming": [
+        "glide",
+        "grapple"
+      ]
+    },
+    {
+      "mid": false,
       "section": "Galerie engloutie",
       "sign": [
         2240.0,
@@ -291,6 +312,26 @@
     },
     {
       "mid": false,
+      "section": "Forge du Marteau",
+      "sign": [
+        7912.0,
+        800.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            7000.0,
+            638.0
+          ],
+          "power": "wave"
+        }
+      ],
+      "upcoming": [
+        "wave"
+      ]
+    },
+    {
+      "mid": false,
       "section": "Ascension du creuset",
       "sign": [
         8248.0,
@@ -301,6 +342,13 @@
           "center": [
             8304.0,
             350.0
+          ],
+          "power": "glide"
+        },
+        {
+          "center": [
+            7912.0,
+            734.0
           ],
           "power": "shield"
         }

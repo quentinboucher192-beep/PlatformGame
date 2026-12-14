@@ -61,5 +61,26 @@
     }
   ],
   "slots": 4,
-  "stations": []
+  "stations": [
+    {
+      "mid": false,
+      "section": "Porte du lac",
+      "sign": [
+        6544.0,
+        448.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            6600.0,
+            382.0
+          ],
+          "power": "wave"
+        }
+      ],
+      "upcoming": [
+        "wave"
+      ]
+    }
+  ]
 }

@@ -14,7 +14,7 @@
  "bounds": [
   0,
   0,
-  6928,
+  9200,
   896
  ],
  "ambientLight": "#a294c8",
@@ -91,26 +91,25 @@
   "mode": "limited",
   "limit": 900,
   "onExpire": "gameover",
-  "referenceTime": 159,
+  "referenceTime": 186,
   "challengeMaxDeaths": 0
  },
  "medals": {
   "bronze": {},
   "silver": {
-   "maxTime": 318
+   "maxTime": 372
   },
   "gold": {
-   "maxTime": 214
+   "maxTime": 251
   },
   "platinum": {
-   "maxTime": 159,
+   "maxTime": 186,
    "maxDeaths": 0
   }
  },
  "startPowers": [
   "dash",
-  "grapple",
-  "glide"
+  "grapple"
  ],
  "cameraZoom": 1.0,
  "layers": [
@@ -1463,7 +1462,7 @@
    "rect": [
     1904.0,
     608.0,
-    448.0,
+    96.0,
     288.0
    ],
    "props": {
@@ -1472,12 +1471,40 @@
   },
   {
    "id": "o84",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    1914.0,
+    570.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o85",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    1978.0,
+    570.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o86",
    "type": "solid",
    "layer": "terrain",
    "rect": [
     1904.0,
     0.0,
-    448.0,
+    160.0,
     384.0
    ],
    "props": {
@@ -1486,7 +1513,7 @@
    }
   },
   {
-   "id": "o85",
+   "id": "o87",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
@@ -1505,7 +1532,7 @@
    }
   },
   {
-   "id": "o86",
+   "id": "o88",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
@@ -1524,12 +1551,184 @@
    }
   },
   {
-   "id": "o87",
+   "id": "o89",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2000.0,
+    672.0,
+    64.0,
+    224.0
+   ],
+   "props": {
+    "material": "sanctum_stone",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o90",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    2000.0,
+    656.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o91",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2064.0,
+    608.0,
+    80.0,
+    288.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o92",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    2074.0,
+    570.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o93",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    2122.0,
+    570.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o94",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2064.0,
+    0.0,
+    160.0,
+    384.0
+   ],
+   "props": {
+    "material": "ancient_metal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o95",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2144.0,
+    672.0,
+    80.0,
+    224.0
+   ],
+   "props": {
+    "material": "sanctum_stone",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o96",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    2144.0,
+    656.0,
+    80.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o97",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2224.0,
+    576.0,
+    80.0,
+    320.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o98",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    2234.0,
+    538.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o99",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    2282.0,
+    538.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o100",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2224.0,
+    0.0,
+    192.0,
+    352.0
+   ],
+   "props": {
+    "material": "ancient_metal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o101",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
     2240.0,
-    384.0,
+    352.0,
     16.0,
     32.0
    ],
@@ -1543,12 +1742,12 @@
    }
   },
   {
-   "id": "o88",
+   "id": "o102",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
     2320.0,
-    384.0,
+    352.0,
     16.0,
     32.0
    ],
@@ -1562,279 +1761,46 @@
    }
   },
   {
-   "id": "o89",
-   "type": "laser",
-   "layer": "gameplay",
-   "rect": [
-    1904.0,
-    488.0,
-    224.0,
-    16.0
-   ],
-   "rotation": 90,
-   "props": {
-    "onTime": 1.3,
-    "offTime": 1.5,
-    "warnTime": 0.5,
-    "phase": 0.0,
-    "active": true
-   }
-  },
-  {
-   "id": "o90",
-   "type": "laser",
-   "layer": "gameplay",
-   "rect": [
-    2016.0,
-    488.0,
-    224.0,
-    16.0
-   ],
-   "rotation": 90,
-   "props": {
-    "onTime": 1.3,
-    "offTime": 1.5,
-    "warnTime": 0.5,
-    "phase": 0.9,
-    "active": true
-   }
-  },
-  {
-   "id": "o91",
-   "type": "laser",
-   "layer": "gameplay",
-   "rect": [
-    2128.0,
-    488.0,
-    224.0,
-    16.0
-   ],
-   "rotation": 90,
-   "props": {
-    "onTime": 1.3,
-    "offTime": 1.5,
-    "warnTime": 0.5,
-    "phase": 1.8,
-    "active": true
-   }
-  },
-  {
-   "id": "o92",
-   "type": "enemy",
-   "layer": "gameplay",
-   "rect": [
-    2280.0,
-    594.0,
-    16.0,
-    14.0
-   ],
-   "props": {
-    "enemy": "cryo_drone",
-    "faceLeft": true,
-    "patrol": 16,
-    "dormant": false,
-    "boss": false
-   }
-  },
-  {
-   "id": "o93",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    2048.0,
-    596.0,
-    16.0,
-    12.0
-   ],
-   "props": {
-    "sprite": "rock_small",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o94",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    2232.0,
-    560.0,
-    32.0,
-    48.0
-   ],
-   "props": {
-    "sprite": "crystal_big",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o95",
-   "type": "decor",
-   "layer": "bg_decor",
+   "id": "o103",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
     2304.0,
-    596.0,
-    16.0,
-    12.0
+    640.0,
+    112.0,
+    256.0
    ],
    "props": {
-    "sprite": "rock_small",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o96",
-   "type": "solid",
-   "layer": "terrain",
-   "rect": [
-    2352.0,
-    608.0,
-    256.0,
-    288.0
-   ],
-   "props": {
-    "material": "sanctum_stone"
-   }
-  },
-  {
-   "id": "o97",
-   "type": "solid",
-   "layer": "terrain",
-   "rect": [
-    2352.0,
-    0.0,
-    80.0,
-    384.0
-   ],
-   "props": {
-    "material": "ancient_metal",
+    "material": "sanctum_stone",
     "decorTop": false
-   }
-  },
-  {
-   "id": "o98",
-   "type": "solid",
-   "layer": "terrain",
-   "rect": [
-    2528.0,
-    0.0,
-    80.0,
-    384.0
-   ],
-   "props": {
-    "material": "ancient_metal",
-    "decorTop": false
-   }
-  },
-  {
-   "id": "o99",
-   "type": "solid",
-   "layer": "terrain",
-   "rect": [
-    2432.0,
-    0.0,
-    96.0,
-    304.0
-   ],
-   "props": {
-    "material": "ancient_metal",
-    "decorTop": false
-   }
-  },
-  {
-   "id": "o100",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2400.0,
-    528.0,
-    64.0,
-    16.0
-   ],
-   "props": {
-    "style": "tech_ledge"
-   }
-  },
-  {
-   "id": "o101",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2464.0,
-    448.0,
-    64.0,
-    16.0
-   ],
-   "props": {
-    "style": "tech_ledge"
-   }
-  },
-  {
-   "id": "o102",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    2448.0,
-    368.0,
-    64.0,
-    16.0
-   ],
-   "props": {
-    "style": "tech_ledge"
-   }
-  },
-  {
-   "id": "o103",
-   "type": "relic",
-   "layer": "gameplay",
-   "rect": [
-    2472.0,
-    336.0,
-    16.0,
-    16.0
-   ],
-   "props": {
-    "value": 1000,
-    "name": "Fragment d'horizon"
    }
   },
   {
    "id": "o104",
-   "type": "shard",
+   "type": "spikes",
    "layer": "gameplay",
    "rect": [
-    2410.0,
-    490.0,
-    12.0,
-    12.0
+    2304.0,
+    624.0,
+    112.0,
+    16.0
    ],
    "props": {
-    "value": 50
+    "damage": 3
    }
   },
   {
    "id": "o105",
-   "type": "shard",
-   "layer": "gameplay",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    2458.0,
-    450.0,
-    12.0,
-    12.0
+    2416.0,
+    576.0,
+    64.0,
+    320.0
    ],
    "props": {
-    "value": 50
+    "material": "sanctum_stone"
    }
   },
   {
@@ -1842,8 +1808,8 @@
    "type": "shard",
    "layer": "gameplay",
    "rect": [
-    2506.0,
-    410.0,
+    2426.0,
+    538.0,
     12.0,
     12.0
    ],
@@ -1853,25 +1819,40 @@
   },
   {
    "id": "o107",
-   "type": "secret_area",
+   "type": "shard",
    "layer": "gameplay",
    "rect": [
-    2432.0,
-    304.0,
-    96.0,
-    80.0
+    2458.0,
+    538.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "message": "Un sanctuaire caché dans la voûte !"
+    "value": 50
    }
   },
   {
    "id": "o108",
-   "type": "decor",
-   "layer": "fg_decor",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    81.6,
-    304.0,
+    2416.0,
+    0.0,
+    144.0,
+    352.0
+   ],
+   "props": {
+    "material": "ancient_metal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o109",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2512.0,
+    352.0,
     16.0,
     32.0
    ],
@@ -1881,16 +1862,102 @@
     "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
-    "sway": 1.0
+    "sway": 0.0
    }
   },
   {
-   "id": "o109",
-   "type": "decor",
-   "layer": "fg_decor",
+   "id": "o110",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    107.2,
-    304.0,
+    2480.0,
+    672.0,
+    80.0,
+    224.0
+   ],
+   "props": {
+    "material": "sanctum_stone",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o111",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    2480.0,
+    656.0,
+    80.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o112",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2560.0,
+    608.0,
+    80.0,
+    288.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o113",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    2570.0,
+    570.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o114",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    2618.0,
+    570.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o115",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2560.0,
+    0.0,
+    208.0,
+    352.0
+   ],
+   "props": {
+    "material": "ancient_metal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o116",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2656.0,
+    352.0,
     16.0,
     32.0
    ],
@@ -1900,16 +1967,121 @@
     "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
-    "sway": 1.0
+    "sway": 0.0
    }
   },
   {
-   "id": "o110",
-   "type": "decor",
-   "layer": "fg_decor",
+   "id": "o117",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    132.8,
-    304.0,
+    2640.0,
+    672.0,
+    128.0,
+    224.0
+   ],
+   "props": {
+    "material": "sanctum_stone",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o118",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    2640.0,
+    656.0,
+    128.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o119",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2768.0,
+    592.0,
+    96.0,
+    304.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o120",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    2778.0,
+    554.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o121",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    2842.0,
+    554.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o122",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2768.0,
+    0.0,
+    160.0,
+    352.0
+   ],
+   "props": {
+    "material": "ancient_metal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o123",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2784.0,
+    352.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_vine_short",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o124",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2864.0,
+    352.0,
     16.0,
     32.0
    ],
@@ -1919,52 +2091,110 @@
     "tint": "#ffffff",
     "animSpeed": 1.0,
     "glow": true,
-    "sway": 1.0
+    "sway": 0.0
    }
   },
   {
-   "id": "o111",
-   "type": "decor",
-   "layer": "fg_decor",
+   "id": "o125",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    158.4,
-    304.0,
-    16.0,
-    32.0
+    2864.0,
+    672.0,
+    64.0,
+    224.0
    ],
    "props": {
-    "sprite": "hanging_chain",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 1.0
+    "material": "sanctum_stone",
+    "decorTop": false
    }
   },
   {
-   "id": "o112",
+   "id": "o126",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    2864.0,
+    656.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o127",
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    2553.0,
-    598.0,
-    14.0,
-    10.0
+    2698.0,
+    500.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "glowmite",
-    "faceLeft": false,
-    "patrol": 32,
+    "enemy": "wisp",
+    "faceLeft": true,
+    "patrol": 48,
     "dormant": false,
     "boss": false
    }
   },
   {
-   "id": "o113",
+   "id": "o128",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2928.0,
+    608.0,
+    64.0,
+    288.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o129",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2928.0,
+    0.0,
+    64.0,
+    384.0
+   ],
+   "props": {
+    "material": "ancient_metal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o130",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    2364.0,
+    2944.0,
+    384.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_chain",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o131",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2940.0,
     584.0,
     24.0,
     24.0
@@ -1979,316 +2209,31 @@
    }
   },
   {
-   "id": "o114",
-   "type": "decor",
-   "layer": "bg_decor",
+   "id": "o132",
+   "type": "shard",
+   "layer": "gameplay",
    "rect": [
-    2496.0,
-    596.0,
-    16.0,
+    3002.0,
+    570.0,
+    12.0,
     12.0
    ],
    "props": {
-    "sprite": "rock_small",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o115",
-   "type": "solid",
-   "layer": "terrain",
-   "rect": [
-    2608.0,
-    608.0,
-    64.0,
-    288.0
-   ],
-   "props": {
-    "material": "sanctum_stone"
-   }
-  },
-  {
-   "id": "o116",
-   "type": "solid",
-   "layer": "terrain",
-   "rect": [
-    2608.0,
-    0.0,
-    608.0,
-    352.0
-   ],
-   "props": {
-    "material": "ancient_metal",
-    "decorTop": false
-   }
-  },
-  {
-   "id": "o117",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    2624.0,
-    352.0,
-    16.0,
-    32.0
-   ],
-   "props": {
-    "sprite": "hanging_chain",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o118",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    2704.0,
-    352.0,
-    16.0,
-    32.0
-   ],
-   "props": {
-    "sprite": "hanging_chain",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o119",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    2784.0,
-    352.0,
-    16.0,
-    32.0
-   ],
-   "props": {
-    "sprite": "hanging_chain",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o120",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    2944.0,
-    352.0,
-    16.0,
-    32.0
-   ],
-   "props": {
-    "sprite": "hanging_chain",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o121",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    3104.0,
-    352.0,
-    16.0,
-    32.0
-   ],
-   "props": {
-    "sprite": "hanging_chain",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o122",
-   "type": "solid",
-   "layer": "terrain",
-   "rect": [
-    2672.0,
-    672.0,
-    480.0,
-    224.0
-   ],
-   "props": {
-    "material": "sanctum_stone",
-    "decorTop": false
-   }
-  },
-  {
-   "id": "o123",
-   "type": "spikes",
-   "layer": "gameplay",
-   "rect": [
-    2672.0,
-    656.0,
-    480.0,
-    16.0
-   ],
-   "props": {
-    "damage": 3
-   }
-  },
-  {
-   "id": "o124",
-   "type": "grapple_point",
-   "layer": "gameplay",
-   "rect": [
-    2724.0,
-    484.0,
-    24.0,
-    24.0
-   ]
-  },
-  {
-   "id": "o125",
-   "type": "light",
-   "layer": "gameplay",
-   "rect": [
-    2728.0,
-    488.0,
-    16.0,
-    16.0
-   ],
-   "props": {
-    "color": "#ff7696",
-    "radius": 50,
-    "flicker": 0.1,
-    "bloom": true
-   }
-  },
-  {
-   "id": "o126",
-   "type": "grapple_point",
-   "layer": "gameplay",
-   "rect": [
-    2836.0,
-    484.0,
-    24.0,
-    24.0
-   ]
-  },
-  {
-   "id": "o127",
-   "type": "light",
-   "layer": "gameplay",
-   "rect": [
-    2840.0,
-    488.0,
-    16.0,
-    16.0
-   ],
-   "props": {
-    "color": "#ff7696",
-    "radius": 50,
-    "flicker": 0.1,
-    "bloom": true
-   }
-  },
-  {
-   "id": "o128",
-   "type": "grapple_point",
-   "layer": "gameplay",
-   "rect": [
-    2948.0,
-    484.0,
-    24.0,
-    24.0
-   ]
-  },
-  {
-   "id": "o129",
-   "type": "light",
-   "layer": "gameplay",
-   "rect": [
-    2952.0,
-    488.0,
-    16.0,
-    16.0
-   ],
-   "props": {
-    "color": "#ff7696",
-    "radius": 50,
-    "flicker": 0.1,
-    "bloom": true
-   }
-  },
-  {
-   "id": "o130",
-   "type": "grapple_point",
-   "layer": "gameplay",
-   "rect": [
-    3060.0,
-    484.0,
-    24.0,
-    24.0
-   ]
-  },
-  {
-   "id": "o131",
-   "type": "light",
-   "layer": "gameplay",
-   "rect": [
-    3064.0,
-    488.0,
-    16.0,
-    16.0
-   ],
-   "props": {
-    "color": "#ff7696",
-    "radius": 50,
-    "flicker": 0.1,
-    "bloom": true
-   }
-  },
-  {
-   "id": "o132",
-   "type": "sign",
-   "layer": "gameplay",
-   "rect": [
-    2628.0,
-    584.0,
-    24.0,
-    24.0
-   ],
-   "props": {
-    "text": "Grappin : enchaînez les ancrages.",
-    "auto": true
+    "value": 50
    }
   },
   {
    "id": "o133",
-   "type": "solid",
-   "layer": "terrain",
+   "type": "shard",
+   "layer": "gameplay",
    "rect": [
-    3152.0,
-    608.0,
-    64.0,
-    288.0
+    3034.0,
+    541.5555555555555,
+    12.0,
+    12.0
    ],
    "props": {
-    "material": "sanctum_stone"
+    "value": 50
    }
   },
   {
@@ -2296,8 +2241,8 @@
    "type": "shard",
    "layer": "gameplay",
    "rect": [
-    3226.0,
-    570.0,
+    3066.0,
+    541.5555555555555,
     12.0,
     12.0
    ],
@@ -2310,35 +2255,7 @@
    "type": "shard",
    "layer": "gameplay",
    "rect": [
-    3258.0,
-    541.5555555555555,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "value": 50
-   }
-  },
-  {
-   "id": "o136",
-   "type": "shard",
-   "layer": "gameplay",
-   "rect": [
-    3290.0,
-    541.5555555555555,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "value": 50
-   }
-  },
-  {
-   "id": "o137",
-   "type": "shard",
-   "layer": "gameplay",
-   "rect": [
-    3322.0,
+    3098.0,
     570.0,
     12.0,
     12.0
@@ -2348,11 +2265,11 @@
    }
   },
   {
-   "id": "o138",
+   "id": "o136",
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    3216.0,
+    2992.0,
     608.0,
     128.0,
     288.0
@@ -2362,11 +2279,11 @@
    }
   },
   {
-   "id": "o139",
+   "id": "o137",
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    3216.0,
+    2992.0,
     0.0,
     128.0,
     384.0
@@ -2377,11 +2294,11 @@
    }
   },
   {
-   "id": "o140",
+   "id": "o138",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    3312.0,
+    3008.0,
     384.0,
     16.0,
     32.0
@@ -2396,11 +2313,30 @@
    }
   },
   {
-   "id": "o141",
+   "id": "o139",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3088.0,
+    384.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_chain",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o140",
    "type": "checkpoint",
    "layer": "gameplay",
    "rect": [
-    3268.0,
+    3044.0,
     560.0,
     24.0,
     48.0
@@ -2410,11 +2346,11 @@
    }
   },
   {
-   "id": "o142",
+   "id": "o141",
    "type": "light",
    "layer": "gameplay",
    "rect": [
-    3272.0,
+    3048.0,
     520.0,
     16.0,
     16.0
@@ -2427,13 +2363,13 @@
    }
   },
   {
-   "id": "o143",
+   "id": "o142",
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    3344.0,
+    3120.0,
     608.0,
-    352.0,
+    448.0,
     288.0
    ],
    "props": {
@@ -2441,13 +2377,13 @@
    }
   },
   {
-   "id": "o144",
+   "id": "o143",
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    3344.0,
+    3120.0,
     0.0,
-    352.0,
+    448.0,
     384.0
    ],
    "props": {
@@ -2456,11 +2392,30 @@
    }
   },
   {
+   "id": "o144",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3216.0,
+    384.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_vine_short",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
    "id": "o145",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    3360.0,
+    3376.0,
     384.0,
     16.0,
     32.0
@@ -2476,1379 +2431,123 @@
   },
   {
    "id": "o146",
-   "type": "oneway",
-   "layer": "terrain",
+   "type": "decor",
+   "layer": "bg_decor",
    "rect": [
-    3408.0,
-    544.0,
-    80.0,
-    16.0
+    3456.0,
+    384.0,
+    16.0,
+    32.0
    ],
    "props": {
-    "style": "tech_ledge"
+    "sprite": "hanging_chain",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
    }
   },
   {
    "id": "o147",
-   "type": "oneway",
-   "layer": "terrain",
+   "type": "decor",
+   "layer": "bg_decor",
    "rect": [
-    3552.0,
-    496.0,
-    80.0,
-    16.0
+    3536.0,
+    384.0,
+    16.0,
+    32.0
    ],
    "props": {
-    "style": "tech_ledge"
+    "sprite": "hanging_chain",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
    }
   },
   {
    "id": "o148",
-   "type": "shard",
+   "type": "laser",
    "layer": "gameplay",
    "rect": [
-    3402.0,
-    506.0,
-    12.0,
-    12.0
+    3120.0,
+    488.0,
+    224.0,
+    16.0
    ],
+   "rotation": 90,
    "props": {
-    "value": 50
+    "onTime": 1.3,
+    "offTime": 1.5,
+    "warnTime": 0.5,
+    "phase": 0.0,
+    "active": true
    }
   },
   {
    "id": "o149",
-   "type": "shard",
+   "type": "laser",
    "layer": "gameplay",
    "rect": [
-    3428.6666666666665,
-    477.55555555555554,
-    12.0,
-    12.0
+    3232.0,
+    488.0,
+    224.0,
+    16.0
    ],
+   "rotation": 90,
    "props": {
-    "value": 50
+    "onTime": 1.3,
+    "offTime": 1.5,
+    "warnTime": 0.5,
+    "phase": 0.9,
+    "active": true
    }
   },
   {
    "id": "o150",
-   "type": "shard",
+   "type": "laser",
    "layer": "gameplay",
    "rect": [
-    3455.3333333333335,
-    477.55555555555554,
-    12.0,
-    12.0
+    3344.0,
+    488.0,
+    224.0,
+    16.0
    ],
+   "rotation": 90,
    "props": {
-    "value": 50
+    "onTime": 1.3,
+    "offTime": 1.5,
+    "warnTime": 0.5,
+    "phase": 1.8,
+    "active": true
    }
   },
   {
    "id": "o151",
-   "type": "shard",
-   "layer": "gameplay",
-   "rect": [
-    3482.0,
-    506.0,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "value": 50
-   }
-  },
-  {
-   "id": "o152",
-   "type": "shard",
-   "layer": "gameplay",
-   "rect": [
-    3546.0,
-    458.0,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "value": 50
-   }
-  },
-  {
-   "id": "o153",
-   "type": "shard",
-   "layer": "gameplay",
-   "rect": [
-    3572.6666666666665,
-    429.55555555555554,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "value": 50
-   }
-  },
-  {
-   "id": "o154",
-   "type": "shard",
-   "layer": "gameplay",
-   "rect": [
-    3599.3333333333335,
-    429.55555555555554,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "value": 50
-   }
-  },
-  {
-   "id": "o155",
-   "type": "shard",
-   "layer": "gameplay",
-   "rect": [
-    3626.0,
-    458.0,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "value": 50
-   }
-  },
-  {
-   "id": "o156",
-   "type": "shard",
-   "layer": "gameplay",
-   "rect": [
-    3370.0,
-    578.0,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "value": 50
-   }
-  },
-  {
-   "id": "o157",
-   "type": "shard",
-   "layer": "gameplay",
-   "rect": [
-    3442.0,
-    578.0,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "value": 50
-   }
-  },
-  {
-   "id": "o158",
-   "type": "shard",
-   "layer": "gameplay",
-   "rect": [
-    3514.0,
-    578.0,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "value": 50
-   }
-  },
-  {
-   "id": "o159",
-   "type": "shard",
-   "layer": "gameplay",
-   "rect": [
-    3586.0,
-    578.0,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "value": 50
-   }
-  },
-  {
-   "id": "o160",
-   "type": "shard",
-   "layer": "gameplay",
-   "rect": [
-    3658.0,
-    578.0,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "value": 50
-   }
-  },
-  {
-   "id": "o161",
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    3511.0,
-    596.0,
-    18.0,
-    12.0
-   ],
-   "props": {
-    "enemy": "stalker",
-    "faceLeft": false,
-    "patrol": 48,
-    "dormant": false,
-    "boss": false
-   }
-  },
-  {
-   "id": "o162",
-   "type": "enemy",
-   "layer": "gameplay",
-   "rect": [
-    3593.0,
-    422.0,
-    14.0,
-    10.0
-   ],
-   "props": {
-    "enemy": "nightwing",
-    "faceLeft": false,
-    "patrol": 48,
-    "dormant": false,
-    "boss": false
-   }
-  },
-  {
-   "id": "o163",
-   "type": "energy_orb",
-   "layer": "gameplay",
-   "rect": [
-    3586.0,
-    466.0,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "amount": 40
-   }
-  },
-  {
-   "id": "o164",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    3552.0,
-    596.0,
-    16.0,
-    12.0
-   ],
-   "props": {
-    "sprite": "rock_small",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o165",
-   "type": "solid",
-   "layer": "terrain",
-   "rect": [
-    3696.0,
-    608.0,
-    48.0,
-    288.0
-   ],
-   "props": {
-    "material": "sanctum_stone"
-   }
-  },
-  {
-   "id": "o166",
-   "type": "solid",
-   "layer": "terrain",
-   "rect": [
-    3696.0,
-    0.0,
-    688.0,
-    384.0
-   ],
-   "props": {
-    "material": "ancient_metal",
-    "decorTop": false
-   }
-  },
-  {
-   "id": "o167",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    3792.0,
-    384.0,
-    16.0,
-    32.0
-   ],
-   "props": {
-    "sprite": "hanging_vine_short",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o168",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    3872.0,
-    384.0,
-    16.0,
-    32.0
-   ],
-   "props": {
-    "sprite": "hanging_chain",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o169",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    4032.0,
-    384.0,
-    16.0,
-    32.0
-   ],
-   "props": {
-    "sprite": "hanging_vine_short",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o170",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    4112.0,
-    384.0,
-    16.0,
-    32.0
-   ],
-   "props": {
-    "sprite": "hanging_chain",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o171",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    4192.0,
-    384.0,
-    16.0,
-    32.0
-   ],
-   "props": {
-    "sprite": "hanging_chain",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o172",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    4272.0,
-    384.0,
-    16.0,
-    32.0
-   ],
-   "props": {
-    "sprite": "hanging_chain",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o173",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    4352.0,
-    384.0,
-    16.0,
-    32.0
-   ],
-   "props": {
-    "sprite": "hanging_vine_short",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o174",
-   "type": "solid",
-   "layer": "terrain",
-   "rect": [
-    3744.0,
-    672.0,
-    576.0,
-    224.0
-   ],
-   "props": {
-    "material": "sanctum_stone",
-    "decorTop": false
-   }
-  },
-  {
-   "id": "o175",
-   "type": "spikes",
-   "layer": "gameplay",
-   "rect": [
-    3744.0,
-    656.0,
-    576.0,
-    16.0
-   ],
-   "props": {
-    "damage": 3
-   }
-  },
-  {
-   "id": "o176",
-   "type": "laser",
-   "layer": "gameplay",
-   "rect": [
-    3616.0,
-    512.0,
-    272.0,
-    16.0
-   ],
-   "rotation": 90,
-   "props": {
-    "onTime": 1.0,
-    "offTime": 0.0,
-    "warnTime": 0.0,
-    "phase": 0.0,
-    "active": false,
-    "damage": 3
-   }
-  },
-  {
-   "id": "o177",
-   "type": "crumble_platform",
-   "layer": "gameplay",
-   "rect": [
-    3760.0,
-    608.0,
-    80.0,
-    16.0
-   ],
-   "props": {
-    "delay": 1.1,
-    "respawn": 2.0
-   }
-  },
-  {
-   "id": "o178",
-   "type": "laser",
-   "layer": "gameplay",
-   "rect": [
-    3712.0,
-    512.0,
-    272.0,
-    16.0
-   ],
-   "rotation": 90,
-   "props": {
-    "onTime": 1.0,
-    "offTime": 0.0,
-    "warnTime": 0.0,
-    "phase": 0.0,
-    "active": true,
-    "damage": 3
-   }
-  },
-  {
-   "id": "o179",
-   "type": "crumble_platform",
-   "layer": "gameplay",
-   "rect": [
-    3856.0,
-    608.0,
-    80.0,
-    16.0
-   ],
-   "props": {
-    "delay": 1.1,
-    "respawn": 2.0
-   }
-  },
-  {
-   "id": "o180",
-   "type": "laser",
-   "layer": "gameplay",
-   "rect": [
-    3808.0,
-    512.0,
-    272.0,
-    16.0
-   ],
-   "rotation": 90,
-   "props": {
-    "onTime": 1.0,
-    "offTime": 0.0,
-    "warnTime": 0.0,
-    "phase": 0.0,
-    "active": false,
-    "damage": 3
-   }
-  },
-  {
-   "id": "o181",
-   "type": "crumble_platform",
-   "layer": "gameplay",
-   "rect": [
-    3952.0,
-    608.0,
-    80.0,
-    16.0
-   ],
-   "props": {
-    "delay": 1.1,
-    "respawn": 2.0
-   }
-  },
-  {
-   "id": "o182",
-   "type": "laser",
-   "layer": "gameplay",
-   "rect": [
-    3904.0,
-    512.0,
-    272.0,
-    16.0
-   ],
-   "rotation": 90,
-   "props": {
-    "onTime": 1.0,
-    "offTime": 0.0,
-    "warnTime": 0.0,
-    "phase": 0.0,
-    "active": true,
-    "damage": 3
-   }
-  },
-  {
-   "id": "o183",
-   "type": "crumble_platform",
-   "layer": "gameplay",
-   "rect": [
-    4048.0,
-    608.0,
-    80.0,
-    16.0
-   ],
-   "props": {
-    "delay": 1.1,
-    "respawn": 2.0
-   }
-  },
-  {
-   "id": "o184",
-   "type": "laser",
-   "layer": "gameplay",
-   "rect": [
-    4000.0,
-    512.0,
-    272.0,
-    16.0
-   ],
-   "rotation": 90,
-   "props": {
-    "onTime": 1.0,
-    "offTime": 0.0,
-    "warnTime": 0.0,
-    "phase": 0.0,
-    "active": false,
-    "damage": 3
-   }
-  },
-  {
-   "id": "o185",
-   "type": "crumble_platform",
-   "layer": "gameplay",
-   "rect": [
-    4144.0,
-    608.0,
-    80.0,
-    16.0
-   ],
-   "props": {
-    "delay": 1.1,
-    "respawn": 2.0
-   }
-  },
-  {
-   "id": "o186",
-   "type": "laser",
-   "layer": "gameplay",
-   "rect": [
-    4096.0,
-    512.0,
-    272.0,
-    16.0
-   ],
-   "rotation": 90,
-   "props": {
-    "onTime": 1.0,
-    "offTime": 0.0,
-    "warnTime": 0.0,
-    "phase": 0.0,
-    "active": true,
-    "damage": 3
-   }
-  },
-  {
-   "id": "o187",
-   "type": "crumble_platform",
-   "layer": "gameplay",
-   "rect": [
-    4240.0,
-    608.0,
-    80.0,
-    16.0
-   ],
-   "props": {
-    "delay": 1.1,
-    "respawn": 2.0
-   }
-  },
-  {
-   "id": "o188",
-   "type": "lever",
-   "layer": "gameplay",
-   "rect": [
-    3800.0,
-    592.0,
-    16.0,
-    16.0
-   ],
-   "props": {
-    "targets": "o176,o180,o184,o178,o182,o186",
-    "oneShot": false
-   }
-  },
-  {
-   "id": "o189",
-   "type": "lever",
-   "layer": "gameplay",
-   "rect": [
-    3896.0,
-    592.0,
-    16.0,
-    16.0
-   ],
-   "props": {
-    "targets": "o176,o180,o184,o178,o182,o186",
-    "oneShot": false
-   }
-  },
-  {
-   "id": "o190",
-   "type": "lever",
-   "layer": "gameplay",
-   "rect": [
-    3992.0,
-    592.0,
-    16.0,
-    16.0
-   ],
-   "props": {
-    "targets": "o176,o180,o184,o178,o182,o186",
-    "oneShot": false
-   }
-  },
-  {
-   "id": "o191",
-   "type": "lever",
-   "layer": "gameplay",
-   "rect": [
-    4088.0,
-    592.0,
-    16.0,
-    16.0
-   ],
-   "props": {
-    "targets": "o176,o180,o184,o178,o182,o186",
-    "oneShot": false
-   }
-  },
-  {
-   "id": "o192",
-   "type": "lever",
-   "layer": "gameplay",
-   "rect": [
-    4184.0,
-    592.0,
-    16.0,
-    16.0
-   ],
-   "props": {
-    "targets": "o176,o180,o184,o178,o182,o186",
-    "oneShot": false
-   }
-  },
-  {
-   "id": "o193",
-   "type": "solid",
-   "layer": "terrain",
-   "rect": [
-    4320.0,
-    608.0,
-    64.0,
-    288.0
-   ],
-   "props": {
-    "material": "sanctum_stone"
-   }
-  },
-  {
-   "id": "o194",
-   "type": "enemy",
-   "layer": "gameplay",
-   "rect": [
-    4344.0,
+    3496.0,
     594.0,
     16.0,
     14.0
    ],
    "props": {
-    "enemy": "sentinel",
-    "faceLeft": true,
+    "enemy": "cryo_drone",
+    "faceLeft": false,
     "patrol": 16,
     "dormant": false,
     "boss": false
    }
   },
   {
-   "id": "o195",
-   "type": "enemy",
-   "layer": "gameplay",
-   "rect": [
-    4023.0,
-    468.0,
-    18.0,
-    12.0
-   ],
-   "props": {
-    "enemy": "bomber",
-    "faceLeft": false,
-    "patrol": 80,
-    "dormant": false,
-    "boss": false
-   }
-  },
-  {
-   "id": "o196",
-   "type": "sign",
-   "layer": "gameplay",
-   "rect": [
-    3700.0,
-    584.0,
-    24.0,
-    24.0
-   ],
-   "props": {
-    "text": "Chaque levier ouvre le rideau devant vous... et referme celui de derrière.",
-    "auto": true
-   }
-  },
-  {
-   "id": "o197",
-   "type": "shard",
-   "layer": "gameplay",
-   "rect": [
-    4394.0,
-    570.0,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "value": 50
-   }
-  },
-  {
-   "id": "o198",
-   "type": "shard",
-   "layer": "gameplay",
-   "rect": [
-    4426.0,
-    541.5555555555555,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "value": 50
-   }
-  },
-  {
-   "id": "o199",
-   "type": "shard",
-   "layer": "gameplay",
-   "rect": [
-    4458.0,
-    541.5555555555555,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "value": 50
-   }
-  },
-  {
-   "id": "o200",
-   "type": "shard",
-   "layer": "gameplay",
-   "rect": [
-    4490.0,
-    570.0,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "value": 50
-   }
-  },
-  {
-   "id": "o201",
-   "type": "solid",
-   "layer": "terrain",
-   "rect": [
-    4384.0,
-    608.0,
-    128.0,
-    288.0
-   ],
-   "props": {
-    "material": "sanctum_stone"
-   }
-  },
-  {
-   "id": "o202",
-   "type": "solid",
-   "layer": "terrain",
-   "rect": [
-    4384.0,
-    0.0,
-    128.0,
-    384.0
-   ],
-   "props": {
-    "material": "ancient_metal",
-    "decorTop": false
-   }
-  },
-  {
-   "id": "o203",
+   "id": "o152",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    4400.0,
-    384.0,
-    16.0,
-    32.0
-   ],
-   "props": {
-    "sprite": "hanging_chain",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o204",
-   "type": "checkpoint",
-   "layer": "gameplay",
-   "rect": [
-    4436.0,
-    560.0,
-    24.0,
-    48.0
-   ],
-   "props": {
-    "label": "Leviers"
-   }
-  },
-  {
-   "id": "o205",
-   "type": "light",
-   "layer": "gameplay",
-   "rect": [
-    4440.0,
-    520.0,
-    16.0,
-    16.0
-   ],
-   "props": {
-    "color": "#ff7696",
-    "radius": 80,
-    "flicker": 0.12,
-    "bloom": true
-   }
-  },
-  {
-   "id": "o206",
-   "type": "solid",
-   "layer": "terrain",
-   "rect": [
-    4512.0,
-    608.0,
-    96.0,
-    288.0
-   ],
-   "props": {
-    "material": "sanctum_stone"
-   }
-  },
-  {
-   "id": "o207",
-   "type": "solid",
-   "layer": "terrain",
-   "rect": [
-    4512.0,
-    0.0,
-    384.0,
-    384.0
-   ],
-   "props": {
-    "material": "ancient_metal",
-    "decorTop": false
-   }
-  },
-  {
-   "id": "o208",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    4528.0,
-    384.0,
-    16.0,
-    32.0
-   ],
-   "props": {
-    "sprite": "hanging_chain",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o209",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    4608.0,
-    384.0,
-    16.0,
-    32.0
-   ],
-   "props": {
-    "sprite": "hanging_chain",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o210",
-   "type": "solid",
-   "layer": "terrain",
-   "rect": [
-    4608.0,
-    672.0,
-    192.0,
-    224.0
-   ],
-   "props": {
-    "material": "sanctum_stone",
-    "decorTop": false
-   }
-  },
-  {
-   "id": "o211",
-   "type": "spikes",
-   "layer": "gameplay",
-   "rect": [
-    4608.0,
-    656.0,
-    192.0,
-    16.0
-   ],
-   "props": {
-    "damage": 3
-   }
-  },
-  {
-   "id": "o212",
-   "type": "shard",
-   "layer": "gameplay",
-   "rect": [
-    4634.0,
-    538.0,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "value": 50
-   }
-  },
-  {
-   "id": "o213",
-   "type": "shard",
-   "layer": "gameplay",
-   "rect": [
-    4698.0,
-    538.0,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "value": 50
-   }
-  },
-  {
-   "id": "o214",
-   "type": "shard",
-   "layer": "gameplay",
-   "rect": [
-    4762.0,
-    538.0,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "value": 50
-   }
-  },
-  {
-   "id": "o215",
-   "type": "sign",
-   "layer": "gameplay",
-   "rect": [
-    4548.0,
-    584.0,
-    24.0,
-    24.0
-   ],
-   "props": {
-    "text": "Saut, double saut, puis Dash au sommet.",
-    "auto": true
-   }
-  },
-  {
-   "id": "o216",
-   "type": "solid",
-   "layer": "terrain",
-   "rect": [
-    4800.0,
-    608.0,
-    96.0,
-    288.0
-   ],
-   "props": {
-    "material": "sanctum_stone"
-   }
-  },
-  {
-   "id": "o217",
-   "type": "solid",
-   "layer": "terrain",
-   "rect": [
-    4896.0,
-    608.0,
-    544.0,
-    288.0
-   ],
-   "props": {
-    "material": "sanctum_stone"
-   }
-  },
-  {
-   "id": "o218",
-   "type": "solid",
-   "layer": "terrain",
-   "rect": [
-    4896.0,
-    0.0,
-    544.0,
-    384.0
-   ],
-   "props": {
-    "material": "ancient_metal",
-    "decorTop": false
-   }
-  },
-  {
-   "id": "o219",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    4912.0,
-    384.0,
-    16.0,
-    32.0
-   ],
-   "props": {
-    "sprite": "hanging_chain",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o220",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    5072.0,
-    384.0,
-    16.0,
-    32.0
-   ],
-   "props": {
-    "sprite": "hanging_vine_short",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o221",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    5152.0,
-    384.0,
-    16.0,
-    32.0
-   ],
-   "props": {
-    "sprite": "hanging_vine_short",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o222",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    5232.0,
-    384.0,
-    16.0,
-    32.0
-   ],
-   "props": {
-    "sprite": "hanging_chain",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o223",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    5312.0,
-    384.0,
-    16.0,
-    32.0
-   ],
-   "props": {
-    "sprite": "hanging_vine_short",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o224",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    5392.0,
-    384.0,
-    16.0,
-    32.0
-   ],
-   "props": {
-    "sprite": "hanging_vine_short",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o225",
-   "type": "enemy",
-   "layer": "gameplay",
-   "rect": [
-    5017.0,
-    598.0,
-    14.0,
-    10.0
-   ],
-   "props": {
-    "enemy": "glowmite",
-    "faceLeft": false,
-    "patrol": 48,
-    "dormant": false,
-    "boss": false
-   }
-  },
-  {
-   "id": "o226",
-   "type": "enemy",
-   "layer": "gameplay",
-   "rect": [
-    5129.0,
-    598.0,
-    14.0,
-    10.0
-   ],
-   "props": {
-    "enemy": "glowmite",
-    "faceLeft": true,
-    "patrol": 48,
-    "dormant": false,
-    "boss": false
-   }
-  },
-  {
-   "id": "o227",
-   "type": "enemy",
-   "layer": "gameplay",
-   "rect": [
-    5241.0,
-    598.0,
-    14.0,
-    10.0
-   ],
-   "props": {
-    "enemy": "glowmite",
-    "faceLeft": false,
-    "patrol": 48,
-    "dormant": false,
-    "boss": false
-   }
-  },
-  {
-   "id": "o228",
-   "type": "enemy",
-   "layer": "gameplay",
-   "rect": [
-    5353.0,
-    598.0,
-    14.0,
-    10.0
-   ],
-   "props": {
-    "enemy": "glowmite",
-    "faceLeft": true,
-    "patrol": 48,
-    "dormant": false,
-    "boss": false
-   }
-  },
-  {
-   "id": "o229",
-   "type": "enemy",
-   "layer": "gameplay",
-   "rect": [
-    5175.0,
-    484.0,
-    18.0,
-    12.0
-   ],
-   "props": {
-    "enemy": "bomber",
-    "faceLeft": true,
-    "patrol": 64,
-    "dormant": false,
-    "boss": false
-   }
-  },
-  {
-   "id": "o230",
-   "type": "health_orb",
-   "layer": "gameplay",
-   "rect": [
-    4922.0,
-    578.0,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "amount": 2
-   }
-  },
-  {
-   "id": "o231",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    5036.0,
+    3196.0,
     576.0,
     24.0,
     32.0
@@ -3863,11 +2562,11 @@
    }
   },
   {
-   "id": "o232",
+   "id": "o153",
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    5440.0,
+    3568.0,
     608.0,
     256.0,
     288.0
@@ -3877,11 +2576,11 @@
    }
   },
   {
-   "id": "o233",
+   "id": "o154",
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    5440.0,
+    3568.0,
     0.0,
     80.0,
     384.0
@@ -3892,26 +2591,11 @@
    }
   },
   {
-   "id": "o234",
-   "type": "solid",
-   "layer": "terrain",
-   "rect": [
-    5616.0,
-    0.0,
-    80.0,
-    384.0
-   ],
-   "props": {
-    "material": "ancient_metal",
-    "decorTop": false
-   }
-  },
-  {
-   "id": "o235",
+   "id": "o155",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    5632.0,
+    3584.0,
     384.0,
     16.0,
     32.0
@@ -3926,11 +2610,26 @@
    }
   },
   {
-   "id": "o236",
+   "id": "o156",
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    5520.0,
+    3744.0,
+    0.0,
+    80.0,
+    384.0
+   ],
+   "props": {
+    "material": "ancient_metal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o157",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3648.0,
     0.0,
     96.0,
     304.0
@@ -3941,11 +2640,11 @@
    }
   },
   {
-   "id": "o237",
+   "id": "o158",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    5488.0,
+    3616.0,
     528.0,
     64.0,
     16.0
@@ -3955,11 +2654,11 @@
    }
   },
   {
-   "id": "o238",
+   "id": "o159",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    5552.0,
+    3680.0,
     448.0,
     64.0,
     16.0
@@ -3969,11 +2668,11 @@
    }
   },
   {
-   "id": "o239",
+   "id": "o160",
    "type": "oneway",
    "layer": "terrain",
    "rect": [
-    5536.0,
+    3664.0,
     368.0,
     64.0,
     16.0
@@ -3983,40 +2682,26 @@
    }
   },
   {
-   "id": "o240",
+   "id": "o161",
    "type": "relic",
    "layer": "gameplay",
    "rect": [
-    5544.0,
+    3688.0,
     336.0,
     16.0,
     16.0
    ],
    "props": {
     "value": 1000,
-    "name": "Poussière d'étoile éteinte"
+    "name": "Fragment d'horizon"
    }
   },
   {
-   "id": "o241",
-   "type": "heart_container",
-   "layer": "gameplay",
-   "rect": [
-    5576.0,
-    336.0,
-    16.0,
-    16.0
-   ],
-   "props": {
-    "hearts": 1
-   }
-  },
-  {
-   "id": "o242",
+   "id": "o162",
    "type": "shard",
    "layer": "gameplay",
    "rect": [
-    5498.0,
+    3626.0,
     490.0,
     12.0,
     12.0
@@ -4026,11 +2711,11 @@
    }
   },
   {
-   "id": "o243",
+   "id": "o163",
    "type": "shard",
    "layer": "gameplay",
    "rect": [
-    5546.0,
+    3674.0,
     450.0,
     12.0,
     12.0
@@ -4040,11 +2725,11 @@
    }
   },
   {
-   "id": "o244",
+   "id": "o164",
    "type": "shard",
    "layer": "gameplay",
    "rect": [
-    5594.0,
+    3722.0,
     410.0,
     12.0,
     12.0
@@ -4054,25 +2739,44 @@
    }
   },
   {
-   "id": "o245",
+   "id": "o165",
    "type": "secret_area",
    "layer": "gameplay",
    "rect": [
-    5520.0,
+    3648.0,
     304.0,
     96.0,
     80.0
    ],
    "props": {
-    "message": "Un cœur de cristal dormait dans la voûte !"
+    "message": "Un sanctuaire caché dans la voûte !"
    }
   },
   {
-   "id": "o246",
+   "id": "o166",
    "type": "decor",
    "layer": "fg_decor",
    "rect": [
     81.6,
+    304.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_vine_short",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 1.0
+   }
+  },
+  {
+   "id": "o167",
+   "type": "decor",
+   "layer": "fg_decor",
+   "rect": [
+    107.2,
     304.0,
     16.0,
     32.0
@@ -4087,26 +2791,7 @@
    }
   },
   {
-   "id": "o247",
-   "type": "decor",
-   "layer": "fg_decor",
-   "rect": [
-    107.2,
-    304.0,
-    16.0,
-    32.0
-   ],
-   "props": {
-    "sprite": "hanging_vine_short",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 1.0
-   }
-  },
-  {
-   "id": "o248",
+   "id": "o168",
    "type": "decor",
    "layer": "fg_decor",
    "rect": [
@@ -4116,7 +2801,7 @@
     32.0
    ],
    "props": {
-    "sprite": "hanging_vine_short",
+    "sprite": "hanging_chain",
     "alpha": 1.0,
     "tint": "#ffffff",
     "animSpeed": 1.0,
@@ -4125,7 +2810,7 @@
    }
   },
   {
-   "id": "o249",
+   "id": "o169",
    "type": "decor",
    "layer": "fg_decor",
    "rect": [
@@ -4144,17 +2829,17 @@
    }
   },
   {
-   "id": "o250",
+   "id": "o170",
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    5639.0,
-    596.0,
-    18.0,
-    12.0
+    3763.0,
+    574.0,
+    26.0,
+    34.0
    ],
    "props": {
-    "enemy": "stalker",
+    "enemy": "golem",
     "faceLeft": true,
     "patrol": 32,
     "dormant": false,
@@ -4162,17 +2847,17 @@
    }
   },
   {
-   "id": "o251",
+   "id": "o171",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    5452.0,
-    576.0,
+    3580.0,
+    584.0,
     24.0,
-    32.0
+    24.0
    ],
    "props": {
-    "sprite": "holo_glyph",
+    "sprite": "crystal_cluster",
     "alpha": 1.0,
     "tint": "#ffffff",
     "animSpeed": 1.0,
@@ -4181,17 +2866,17 @@
    }
   },
   {
-   "id": "o252",
+   "id": "o172",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    5516.0,
-    576.0,
-    24.0,
-    32.0
+    3712.0,
+    596.0,
+    16.0,
+    12.0
    ],
    "props": {
-    "sprite": "holo_glyph",
+    "sprite": "rock_small",
     "alpha": 1.0,
     "tint": "#ffffff",
     "animSpeed": 1.0,
@@ -4200,67 +2885,380 @@
    }
   },
   {
-   "id": "o253",
-   "type": "shard",
-   "layer": "gameplay",
-   "rect": [
-    5706.0,
-    570.0,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "value": 50
-   }
-  },
-  {
-   "id": "o254",
-   "type": "shard",
-   "layer": "gameplay",
-   "rect": [
-    5738.0,
-    541.5555555555555,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "value": 50
-   }
-  },
-  {
-   "id": "o255",
-   "type": "shard",
-   "layer": "gameplay",
-   "rect": [
-    5770.0,
-    541.5555555555555,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "value": 50
-   }
-  },
-  {
-   "id": "o256",
-   "type": "shard",
-   "layer": "gameplay",
-   "rect": [
-    5802.0,
-    570.0,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "value": 50
-   }
-  },
-  {
-   "id": "o257",
+   "id": "o173",
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    5696.0,
+    3824.0,
+    608.0,
+    64.0,
+    288.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o174",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3824.0,
+    0.0,
+    608.0,
+    352.0
+   ],
+   "props": {
+    "material": "ancient_metal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o175",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3840.0,
+    352.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_chain",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o176",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3920.0,
+    352.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_chain",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o177",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    4000.0,
+    352.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_chain",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o178",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    4080.0,
+    352.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_chain",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o179",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    4160.0,
+    352.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_vine_short",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o180",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    4320.0,
+    352.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_chain",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o181",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3888.0,
+    672.0,
+    480.0,
+    224.0
+   ],
+   "props": {
+    "material": "sanctum_stone",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o182",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    3888.0,
+    656.0,
+    480.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o183",
+   "type": "grapple_point",
+   "layer": "gameplay",
+   "rect": [
+    3940.0,
+    484.0,
+    24.0,
+    24.0
+   ]
+  },
+  {
+   "id": "o184",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    3944.0,
+    488.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ff7696",
+    "radius": 50,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o185",
+   "type": "grapple_point",
+   "layer": "gameplay",
+   "rect": [
+    4052.0,
+    484.0,
+    24.0,
+    24.0
+   ]
+  },
+  {
+   "id": "o186",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    4056.0,
+    488.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ff7696",
+    "radius": 50,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o187",
+   "type": "grapple_point",
+   "layer": "gameplay",
+   "rect": [
+    4164.0,
+    484.0,
+    24.0,
+    24.0
+   ]
+  },
+  {
+   "id": "o188",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    4168.0,
+    488.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ff7696",
+    "radius": 50,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o189",
+   "type": "grapple_point",
+   "layer": "gameplay",
+   "rect": [
+    4276.0,
+    484.0,
+    24.0,
+    24.0
+   ]
+  },
+  {
+   "id": "o190",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    4280.0,
+    488.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ff7696",
+    "radius": 50,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o191",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    3844.0,
+    584.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Grappin : enchaînez les ancrages.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o192",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4368.0,
+    608.0,
+    64.0,
+    288.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o193",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    4442.0,
+    570.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o194",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    4474.0,
+    541.5555555555555,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o195",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    4506.0,
+    541.5555555555555,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o196",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    4538.0,
+    570.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o197",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4432.0,
     608.0,
     128.0,
     288.0
@@ -4270,11 +3268,11 @@
    }
   },
   {
-   "id": "o258",
+   "id": "o198",
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    5696.0,
+    4432.0,
     0.0,
     128.0,
     384.0
@@ -4285,12 +3283,978 @@
    }
   },
   {
+   "id": "o199",
+   "type": "checkpoint",
+   "layer": "gameplay",
+   "rect": [
+    4484.0,
+    560.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "label": "Leviers"
+   }
+  },
+  {
+   "id": "o200",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    4488.0,
+    520.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ff7696",
+    "radius": 80,
+    "flicker": 0.12,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o201",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4560.0,
+    608.0,
+    352.0,
+    288.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o202",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4560.0,
+    0.0,
+    352.0,
+    384.0
+   ],
+   "props": {
+    "material": "ancient_metal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o203",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    4656.0,
+    384.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_chain",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o204",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    4736.0,
+    384.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_chain",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o205",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    4624.0,
+    544.0,
+    80.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o206",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    4768.0,
+    496.0,
+    80.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o207",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    4618.0,
+    506.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o208",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    4644.666666666667,
+    477.55555555555554,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o209",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    4671.333333333333,
+    477.55555555555554,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o210",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    4698.0,
+    506.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o211",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    4762.0,
+    458.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o212",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    4788.666666666667,
+    429.55555555555554,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o213",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    4815.333333333333,
+    429.55555555555554,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o214",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    4842.0,
+    458.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o215",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    4586.0,
+    578.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o216",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    4658.0,
+    578.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o217",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    4730.0,
+    578.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o218",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    4802.0,
+    578.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o219",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    4874.0,
+    578.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o220",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    4723.0,
+    574.0,
+    26.0,
+    34.0
+   ],
+   "props": {
+    "enemy": "golem",
+    "faceLeft": true,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o221",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    4810.0,
+    420.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "wisp",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o222",
+   "type": "energy_orb",
+   "layer": "gameplay",
+   "rect": [
+    4802.0,
+    466.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 40
+   }
+  },
+  {
+   "id": "o223",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    4704.0,
+    596.0,
+    16.0,
+    12.0
+   ],
+   "props": {
+    "sprite": "rock_small",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o224",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    4764.0,
+    576.0,
+    24.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "holo_glyph",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o225",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    4824.0,
+    560.0,
+    32.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "crystal_big",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o226",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4912.0,
+    608.0,
+    48.0,
+    288.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o227",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4912.0,
+    0.0,
+    688.0,
+    384.0
+   ],
+   "props": {
+    "material": "ancient_metal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o228",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    4928.0,
+    384.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_vine_short",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o229",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    5088.0,
+    384.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_vine_short",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o230",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    5168.0,
+    384.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_vine_short",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o231",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    5248.0,
+    384.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_vine_short",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o232",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    5328.0,
+    384.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_chain",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o233",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4960.0,
+    672.0,
+    576.0,
+    224.0
+   ],
+   "props": {
+    "material": "sanctum_stone",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o234",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    4960.0,
+    656.0,
+    576.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o235",
+   "type": "laser",
+   "layer": "gameplay",
+   "rect": [
+    4832.0,
+    512.0,
+    272.0,
+    16.0
+   ],
+   "rotation": 90,
+   "props": {
+    "onTime": 1.0,
+    "offTime": 0.0,
+    "warnTime": 0.0,
+    "phase": 0.0,
+    "active": false,
+    "damage": 3
+   }
+  },
+  {
+   "id": "o236",
+   "type": "crumble_platform",
+   "layer": "gameplay",
+   "rect": [
+    4976.0,
+    608.0,
+    80.0,
+    16.0
+   ],
+   "props": {
+    "delay": 1.1,
+    "respawn": 2.0
+   }
+  },
+  {
+   "id": "o237",
+   "type": "laser",
+   "layer": "gameplay",
+   "rect": [
+    4928.0,
+    512.0,
+    272.0,
+    16.0
+   ],
+   "rotation": 90,
+   "props": {
+    "onTime": 1.0,
+    "offTime": 0.0,
+    "warnTime": 0.0,
+    "phase": 0.0,
+    "active": true,
+    "damage": 3
+   }
+  },
+  {
+   "id": "o238",
+   "type": "crumble_platform",
+   "layer": "gameplay",
+   "rect": [
+    5072.0,
+    608.0,
+    80.0,
+    16.0
+   ],
+   "props": {
+    "delay": 1.1,
+    "respawn": 2.0
+   }
+  },
+  {
+   "id": "o239",
+   "type": "laser",
+   "layer": "gameplay",
+   "rect": [
+    5024.0,
+    512.0,
+    272.0,
+    16.0
+   ],
+   "rotation": 90,
+   "props": {
+    "onTime": 1.0,
+    "offTime": 0.0,
+    "warnTime": 0.0,
+    "phase": 0.0,
+    "active": false,
+    "damage": 3
+   }
+  },
+  {
+   "id": "o240",
+   "type": "crumble_platform",
+   "layer": "gameplay",
+   "rect": [
+    5168.0,
+    608.0,
+    80.0,
+    16.0
+   ],
+   "props": {
+    "delay": 1.1,
+    "respawn": 2.0
+   }
+  },
+  {
+   "id": "o241",
+   "type": "laser",
+   "layer": "gameplay",
+   "rect": [
+    5120.0,
+    512.0,
+    272.0,
+    16.0
+   ],
+   "rotation": 90,
+   "props": {
+    "onTime": 1.0,
+    "offTime": 0.0,
+    "warnTime": 0.0,
+    "phase": 0.0,
+    "active": true,
+    "damage": 3
+   }
+  },
+  {
+   "id": "o242",
+   "type": "crumble_platform",
+   "layer": "gameplay",
+   "rect": [
+    5264.0,
+    608.0,
+    80.0,
+    16.0
+   ],
+   "props": {
+    "delay": 1.1,
+    "respawn": 2.0
+   }
+  },
+  {
+   "id": "o243",
+   "type": "laser",
+   "layer": "gameplay",
+   "rect": [
+    5216.0,
+    512.0,
+    272.0,
+    16.0
+   ],
+   "rotation": 90,
+   "props": {
+    "onTime": 1.0,
+    "offTime": 0.0,
+    "warnTime": 0.0,
+    "phase": 0.0,
+    "active": false,
+    "damage": 3
+   }
+  },
+  {
+   "id": "o244",
+   "type": "crumble_platform",
+   "layer": "gameplay",
+   "rect": [
+    5360.0,
+    608.0,
+    80.0,
+    16.0
+   ],
+   "props": {
+    "delay": 1.1,
+    "respawn": 2.0
+   }
+  },
+  {
+   "id": "o245",
+   "type": "laser",
+   "layer": "gameplay",
+   "rect": [
+    5312.0,
+    512.0,
+    272.0,
+    16.0
+   ],
+   "rotation": 90,
+   "props": {
+    "onTime": 1.0,
+    "offTime": 0.0,
+    "warnTime": 0.0,
+    "phase": 0.0,
+    "active": true,
+    "damage": 3
+   }
+  },
+  {
+   "id": "o246",
+   "type": "crumble_platform",
+   "layer": "gameplay",
+   "rect": [
+    5456.0,
+    608.0,
+    80.0,
+    16.0
+   ],
+   "props": {
+    "delay": 1.1,
+    "respawn": 2.0
+   }
+  },
+  {
+   "id": "o247",
+   "type": "lever",
+   "layer": "gameplay",
+   "rect": [
+    5016.0,
+    592.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "targets": "o235,o239,o243,o237,o241,o245",
+    "oneShot": false
+   }
+  },
+  {
+   "id": "o248",
+   "type": "lever",
+   "layer": "gameplay",
+   "rect": [
+    5112.0,
+    592.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "targets": "o235,o239,o243,o237,o241,o245",
+    "oneShot": false
+   }
+  },
+  {
+   "id": "o249",
+   "type": "lever",
+   "layer": "gameplay",
+   "rect": [
+    5208.0,
+    592.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "targets": "o235,o239,o243,o237,o241,o245",
+    "oneShot": false
+   }
+  },
+  {
+   "id": "o250",
+   "type": "lever",
+   "layer": "gameplay",
+   "rect": [
+    5304.0,
+    592.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "targets": "o235,o239,o243,o237,o241,o245",
+    "oneShot": false
+   }
+  },
+  {
+   "id": "o251",
+   "type": "lever",
+   "layer": "gameplay",
+   "rect": [
+    5400.0,
+    592.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "targets": "o235,o239,o243,o237,o241,o245",
+    "oneShot": false
+   }
+  },
+  {
+   "id": "o252",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5536.0,
+    608.0,
+    64.0,
+    288.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o253",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5560.0,
+    594.0,
+    16.0,
+    14.0
+   ],
+   "props": {
+    "enemy": "sentinel",
+    "faceLeft": false,
+    "patrol": 16,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o254",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5239.0,
+    468.0,
+    18.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "bomber",
+    "faceLeft": false,
+    "patrol": 80,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o255",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    4916.0,
+    584.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Chaque levier ouvre le rideau devant vous... et referme celui de derrière.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o256",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5600.0,
+    608.0,
+    192.0,
+    288.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o257",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5600.0,
+    0.0,
+    288.0,
+    192.0
+   ],
+   "props": {
+    "material": "ancient_metal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o258",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    5616.0,
+    192.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_vine_short",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
    "id": "o259",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    5712.0,
-    384.0,
+    5856.0,
+    192.0,
     16.0,
     32.0
    ],
@@ -4305,16 +4269,189 @@
   },
   {
    "id": "o260",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    5616.0,
+    544.0,
+    80.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o261",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    5650.0,
+    514.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o262",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    5696.0,
+    480.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o263",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    5730.0,
+    450.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o264",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    5616.0,
+    416.0,
+    80.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o265",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    5650.0,
+    386.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o266",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    5696.0,
+    352.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o267",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    5730.0,
+    322.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o268",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5690.0,
+    452.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "wisp",
+    "faceLeft": false,
+    "patrol": 32,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o269",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5792.0,
+    352.0,
+    96.0,
+    544.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o270",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5888.0,
+    352.0,
+    64.0,
+    544.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o271",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5888.0,
+    0.0,
+    64.0,
+    128.0
+   ],
+   "props": {
+    "material": "ancient_metal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o272",
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    5792.0,
-    384.0,
-    16.0,
-    32.0
+    5900.0,
+    328.0,
+    24.0,
+    24.0
    ],
    "props": {
-    "sprite": "hanging_chain",
+    "sprite": "crystal_cluster",
     "alpha": 1.0,
     "tint": "#ffffff",
     "animSpeed": 1.0,
@@ -4323,12 +4460,116 @@
    }
   },
   {
-   "id": "o261",
+   "id": "o273",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    5962.0,
+    314.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o274",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    5994.0,
+    285.55555555555554,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o275",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    6026.0,
+    285.55555555555554,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o276",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    6058.0,
+    314.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o277",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5952.0,
+    352.0,
+    128.0,
+    544.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o278",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5952.0,
+    0.0,
+    128.0,
+    128.0
+   ],
+   "props": {
+    "material": "ancient_metal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o279",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    5968.0,
+    128.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_vine_short",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o280",
    "type": "checkpoint",
    "layer": "gameplay",
    "rect": [
-    5748.0,
-    560.0,
+    6004.0,
+    304.0,
     24.0,
     48.0
    ],
@@ -4337,12 +4578,12 @@
    }
   },
   {
-   "id": "o262",
+   "id": "o281",
    "type": "light",
    "layer": "gameplay",
    "rect": [
-    5752.0,
-    520.0,
+    6008.0,
+    264.0,
     16.0,
     16.0
    ],
@@ -4354,337 +4595,32 @@
    }
   },
   {
-   "id": "o263",
-   "type": "solid",
-   "layer": "terrain",
-   "rect": [
-    5824.0,
-    608.0,
-    832.0,
-    288.0
-   ],
-   "props": {
-    "material": "sanctum_stone"
-   }
-  },
-  {
-   "id": "o264",
-   "type": "solid",
-   "layer": "terrain",
-   "rect": [
-    5824.0,
-    0.0,
-    832.0,
-    288.0
-   ],
-   "props": {
-    "material": "ancient_metal",
-    "decorTop": false
-   }
-  },
-  {
-   "id": "o265",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    5920.0,
-    288.0,
-    16.0,
-    32.0
-   ],
-   "props": {
-    "sprite": "hanging_vine_short",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o266",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    6080.0,
-    288.0,
-    16.0,
-    32.0
-   ],
-   "props": {
-    "sprite": "hanging_vine_short",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o267",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    6240.0,
-    288.0,
-    16.0,
-    32.0
-   ],
-   "props": {
-    "sprite": "hanging_vine_short",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o268",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    6320.0,
-    288.0,
-    16.0,
-    32.0
-   ],
-   "props": {
-    "sprite": "hanging_chain",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o269",
-   "type": "solid",
-   "layer": "terrain",
-   "rect": [
-    5824.0,
-    288.0,
-    16.0,
-    192.0
-   ],
-   "props": {
-    "material": "crystal",
-    "decorTop": false
-   }
-  },
-  {
-   "id": "o270",
-   "type": "solid",
-   "layer": "terrain",
-   "rect": [
-    6640.0,
-    288.0,
-    16.0,
-    192.0
-   ],
-   "props": {
-    "material": "crystal",
-    "decorTop": false
-   }
-  },
-  {
-   "id": "o271",
-   "type": "door",
-   "layer": "gameplay",
-   "rect": [
-    5824.0,
-    480.0,
-    16.0,
-    128.0
-   ],
-   "props": {
-    "open": true
-   }
-  },
-  {
-   "id": "o272",
-   "type": "door",
-   "layer": "gameplay",
-   "rect": [
-    6640.0,
-    480.0,
-    16.0,
-    128.0
-   ],
-   "props": {
-    "open": false
-   }
-  },
-  {
-   "id": "o273",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    5936.0,
-    512.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "tech_ledge"
-   }
-  },
-  {
-   "id": "o274",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    6448.0,
-    512.0,
-    96.0,
-    16.0
-   ],
-   "props": {
-    "style": "tech_ledge"
-   }
-  },
-  {
-   "id": "o275",
-   "type": "oneway",
-   "layer": "terrain",
-   "rect": [
-    6176.0,
-    432.0,
-    128.0,
-    16.0
-   ],
-   "props": {
-    "style": "tech_ledge"
-   }
-  },
-  {
-   "id": "o276",
-   "type": "enemy",
-   "layer": "gameplay",
-   "rect": [
-    6406.0,
-    444.0,
-    52.0,
-    52.0
-   ],
-   "props": {
-    "enemy": "nyxara",
-    "faceLeft": true,
-    "patrol": 96,
-    "dormant": true,
-    "boss": true
-   }
-  },
-  {
-   "id": "o277",
-   "type": "combat_zone",
-   "layer": "gameplay",
-   "rect": [
-    5840.0,
-    288.0,
-    800.0,
-    320.0
-   ],
-   "props": {
-    "doors": "o271,o272",
-    "waves": "o276",
-    "lockCamera": false,
-    "music": "music/nyxara_boss.ogg",
-    "announce": false
-   }
-  },
-  {
-   "id": "o278",
-   "type": "health_orb",
-   "layer": "gameplay",
-   "rect": [
-    5882.0,
-    578.0,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "amount": 2
-   }
-  },
-  {
-   "id": "o279",
-   "type": "energy_orb",
-   "layer": "gameplay",
-   "rect": [
-    6234.0,
-    578.0,
-    12.0,
-    12.0
-   ],
-   "props": {
-    "amount": 40
-   }
-  },
-  {
-   "id": "o280",
-   "type": "light",
-   "layer": "gameplay",
-   "rect": [
-    6232.0,
-    344.0,
-    16.0,
-    16.0
-   ],
-   "props": {
-    "color": "#ff7696",
-    "radius": 140,
-    "flicker": 0.06,
-    "bloom": true
-   }
-  },
-  {
-   "id": "o281",
-   "type": "solid",
-   "layer": "terrain",
-   "rect": [
-    6656.0,
-    608.0,
-    256.0,
-    288.0
-   ],
-   "props": {
-    "material": "sanctum_stone"
-   }
-  },
-  {
    "id": "o282",
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    6656.0,
-    0.0,
-    256.0,
-    384.0
+    6080.0,
+    352.0,
+    96.0,
+    544.0
    ],
    "props": {
-    "material": "ancient_metal",
-    "decorTop": false
+    "material": "sanctum_stone"
    }
   },
   {
    "id": "o283",
-   "type": "decor",
-   "layer": "bg_decor",
+   "type": "solid",
+   "layer": "terrain",
    "rect": [
-    6672.0,
+    6080.0,
+    0.0,
     384.0,
-    16.0,
-    32.0
+    128.0
    ],
    "props": {
-    "sprite": "hanging_vine_short",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
+    "material": "ancient_metal",
+    "decorTop": false
    }
   },
   {
@@ -4692,13 +4628,13 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    6752.0,
-    384.0,
+    6096.0,
+    128.0,
     16.0,
     32.0
    ],
    "props": {
-    "sprite": "hanging_vine_short",
+    "sprite": "hanging_chain",
     "alpha": 1.0,
     "tint": "#ffffff",
     "animSpeed": 1.0,
@@ -4711,7 +4647,1201 @@
    "type": "decor",
    "layer": "bg_decor",
    "rect": [
-    6832.0,
+    6176.0,
+    128.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_vine_short",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o286",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    6256.0,
+    128.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_chain",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o287",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    6336.0,
+    128.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_chain",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o288",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    6176.0,
+    416.0,
+    192.0,
+    480.0
+   ],
+   "props": {
+    "material": "sanctum_stone",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o289",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    6176.0,
+    400.0,
+    192.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o290",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    6202.0,
+    282.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o291",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    6266.0,
+    282.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o292",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    6330.0,
+    282.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o293",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    6116.0,
+    328.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Saut, double saut, puis Dash au sommet.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o294",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    6368.0,
+    352.0,
+    96.0,
+    544.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o295",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    6464.0,
+    352.0,
+    544.0,
+    544.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o296",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    6464.0,
+    0.0,
+    544.0,
+    128.0
+   ],
+   "props": {
+    "material": "ancient_metal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o297",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    6480.0,
+    128.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_vine_short",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o298",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    6640.0,
+    128.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_vine_short",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o299",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    6800.0,
+    128.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_vine_short",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o300",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    6880.0,
+    128.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_chain",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o301",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    6583.0,
+    340.0,
+    18.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "stalker",
+    "faceLeft": true,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o302",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    6697.0,
+    342.0,
+    14.0,
+    10.0
+   ],
+   "props": {
+    "enemy": "glowmite",
+    "faceLeft": true,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o303",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    6803.0,
+    318.0,
+    26.0,
+    34.0
+   ],
+   "props": {
+    "enemy": "golem",
+    "faceLeft": true,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o304",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    6920.0,
+    328.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "enemy": "bulwark",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o305",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    6745.0,
+    230.0,
+    14.0,
+    10.0
+   ],
+   "props": {
+    "enemy": "nightwing",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o306",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    6490.0,
+    322.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 2
+   }
+  },
+  {
+   "id": "o307",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    6536.0,
+    304.0,
+    32.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "crystal_big",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o308",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7008.0,
+    352.0,
+    256.0,
+    544.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o309",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7008.0,
+    0.0,
+    80.0,
+    128.0
+   ],
+   "props": {
+    "material": "ancient_metal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o310",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7184.0,
+    0.0,
+    80.0,
+    128.0
+   ],
+   "props": {
+    "material": "ancient_metal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o311",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7088.0,
+    0.0,
+    96.0,
+    48.0
+   ],
+   "props": {
+    "material": "ancient_metal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o312",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    7056.0,
+    272.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o313",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    7120.0,
+    192.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o314",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    7104.0,
+    112.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o315",
+   "type": "relic",
+   "layer": "gameplay",
+   "rect": [
+    7112.0,
+    80.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "value": 1000,
+    "name": "Poussière d'étoile éteinte"
+   }
+  },
+  {
+   "id": "o316",
+   "type": "heart_container",
+   "layer": "gameplay",
+   "rect": [
+    7144.0,
+    80.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "hearts": 1
+   }
+  },
+  {
+   "id": "o317",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    7066.0,
+    234.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o318",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    7114.0,
+    194.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o319",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    7162.0,
+    154.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o320",
+   "type": "secret_area",
+   "layer": "gameplay",
+   "rect": [
+    7088.0,
+    48.0,
+    96.0,
+    80.0
+   ],
+   "props": {
+    "message": "Un cœur de cristal dormait dans la voûte !"
+   }
+  },
+  {
+   "id": "o321",
+   "type": "decor",
+   "layer": "fg_decor",
+   "rect": [
+    81.6,
+    48.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_chain",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 1.0
+   }
+  },
+  {
+   "id": "o322",
+   "type": "decor",
+   "layer": "fg_decor",
+   "rect": [
+    107.2,
+    48.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_vine_short",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 1.0
+   }
+  },
+  {
+   "id": "o323",
+   "type": "decor",
+   "layer": "fg_decor",
+   "rect": [
+    132.8,
+    48.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_vine_short",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 1.0
+   }
+  },
+  {
+   "id": "o324",
+   "type": "decor",
+   "layer": "fg_decor",
+   "rect": [
+    158.4,
+    48.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_vine_short",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 1.0
+   }
+  },
+  {
+   "id": "o325",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7203.0,
+    318.0,
+    26.0,
+    34.0
+   ],
+   "props": {
+    "enemy": "golem",
+    "faceLeft": true,
+    "patrol": 32,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o326",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    7016.0,
+    304.0,
+    32.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "crystal_big",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o327",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    7144.0,
+    304.0,
+    32.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "crystal_big",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o328",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    7208.0,
+    304.0,
+    32.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "crystal_big",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o329",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    7274.0,
+    314.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o330",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    7306.0,
+    285.55555555555554,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o331",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    7338.0,
+    285.55555555555554,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o332",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    7370.0,
+    314.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o333",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7264.0,
+    352.0,
+    128.0,
+    544.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o334",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7264.0,
+    0.0,
+    128.0,
+    128.0
+   ],
+   "props": {
+    "material": "ancient_metal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o335",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    7360.0,
+    128.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_chain",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o336",
+   "type": "checkpoint",
+   "layer": "gameplay",
+   "rect": [
+    7316.0,
+    304.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "label": "Passage V"
+   }
+  },
+  {
+   "id": "o337",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    7320.0,
+    264.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ff7696",
+    "radius": 80,
+    "flicker": 0.12,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o338",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7392.0,
+    352.0,
+    96.0,
+    544.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o339",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7392.0,
+    0.0,
+    144.0,
+    128.0
+   ],
+   "props": {
+    "material": "ancient_metal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o340",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    7488.0,
+    128.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_vine_short",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o341",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7488.0,
+    480.0,
+    48.0,
+    416.0
+   ],
+   "props": {
+    "material": "sanctum_stone",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o342",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    7488.0,
+    464.0,
+    48.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o343",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7536.0,
+    416.0,
+    96.0,
+    480.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o344",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7536.0,
+    0.0,
+    144.0,
+    192.0
+   ],
+   "props": {
+    "material": "ancient_metal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o345",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    7552.0,
+    192.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_vine_short",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o346",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7632.0,
+    544.0,
+    48.0,
+    352.0
+   ],
+   "props": {
+    "material": "sanctum_stone",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o347",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    7632.0,
+    528.0,
+    48.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o348",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7680.0,
+    480.0,
+    96.0,
+    416.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o349",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7680.0,
+    0.0,
+    144.0,
+    256.0
+   ],
+   "props": {
+    "material": "ancient_metal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o350",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    7776.0,
+    256.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_vine_short",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o351",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7776.0,
+    608.0,
+    48.0,
+    288.0
+   ],
+   "props": {
+    "material": "sanctum_stone",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o352",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    7776.0,
+    592.0,
+    48.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o353",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7824.0,
+    544.0,
+    96.0,
+    352.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o354",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7824.0,
+    0.0,
+    144.0,
+    320.0
+   ],
+   "props": {
+    "material": "ancient_metal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o355",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7920.0,
+    672.0,
+    48.0,
+    224.0
+   ],
+   "props": {
+    "material": "sanctum_stone",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o356",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    7920.0,
+    656.0,
+    48.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o357",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7968.0,
+    608.0,
+    128.0,
+    288.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o358",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7968.0,
+    0.0,
+    128.0,
+    384.0
+   ],
+   "props": {
+    "material": "ancient_metal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o359",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    7984.0,
+    384.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_vine_short",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o360",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    8064.0,
     384.0,
     16.0,
     32.0
@@ -4726,11 +5856,326 @@
    }
   },
   {
-   "id": "o286",
+   "id": "o361",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    8041.0,
+    598.0,
+    14.0,
+    10.0
+   ],
+   "props": {
+    "enemy": "glowmite",
+    "faceLeft": true,
+    "patrol": 32,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o362",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    8096.0,
+    608.0,
+    832.0,
+    288.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o363",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    8096.0,
+    0.0,
+    832.0,
+    288.0
+   ],
+   "props": {
+    "material": "ancient_metal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o364",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    8512.0,
+    288.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_chain",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o365",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    8672.0,
+    288.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_vine_short",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o366",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    8096.0,
+    288.0,
+    16.0,
+    192.0
+   ],
+   "props": {
+    "material": "crystal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o367",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    8912.0,
+    288.0,
+    16.0,
+    192.0
+   ],
+   "props": {
+    "material": "crystal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o368",
+   "type": "door",
+   "layer": "gameplay",
+   "rect": [
+    8096.0,
+    480.0,
+    16.0,
+    128.0
+   ],
+   "props": {
+    "open": true
+   }
+  },
+  {
+   "id": "o369",
+   "type": "door",
+   "layer": "gameplay",
+   "rect": [
+    8912.0,
+    480.0,
+    16.0,
+    128.0
+   ],
+   "props": {
+    "open": false
+   }
+  },
+  {
+   "id": "o370",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    8208.0,
+    512.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o371",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    8720.0,
+    512.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o372",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    8448.0,
+    432.0,
+    128.0,
+    16.0
+   ],
+   "props": {
+    "style": "tech_ledge"
+   }
+  },
+  {
+   "id": "o373",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    8678.0,
+    444.0,
+    52.0,
+    52.0
+   ],
+   "props": {
+    "enemy": "nyxara",
+    "faceLeft": true,
+    "patrol": 96,
+    "dormant": true,
+    "boss": true,
+    "needsPower": "boomerang_charge|wave|charge_shot|boomerang|plasma_bomb"
+   }
+  },
+  {
+   "id": "o374",
+   "type": "combat_zone",
+   "layer": "gameplay",
+   "rect": [
+    8112.0,
+    288.0,
+    800.0,
+    320.0
+   ],
+   "props": {
+    "doors": "o368,o369",
+    "waves": "o373",
+    "lockCamera": false,
+    "music": "music/nyxara_boss.ogg",
+    "announce": false
+   }
+  },
+  {
+   "id": "o375",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    8154.0,
+    578.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 2
+   }
+  },
+  {
+   "id": "o376",
+   "type": "energy_orb",
+   "layer": "gameplay",
+   "rect": [
+    8506.0,
+    578.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 40
+   }
+  },
+  {
+   "id": "o377",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    8504.0,
+    344.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ff7696",
+    "radius": 140,
+    "flicker": 0.06,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o378",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    8928.0,
+    608.0,
+    256.0,
+    288.0
+   ],
+   "props": {
+    "material": "sanctum_stone"
+   }
+  },
+  {
+   "id": "o379",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    8928.0,
+    0.0,
+    256.0,
+    384.0
+   ],
+   "props": {
+    "material": "ancient_metal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o380",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    8944.0,
+    384.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "sprite": "hanging_vine_short",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o381",
    "type": "exit",
    "layer": "gameplay",
    "rect": [
-    6796.0,
+    9068.0,
     544.0,
     40.0,
     64.0
@@ -4740,11 +6185,11 @@
    }
   },
   {
-   "id": "o287",
+   "id": "o382",
    "type": "light",
    "layer": "gameplay",
    "rect": [
-    6808.0,
+    9080.0,
     520.0,
     16.0,
     16.0
@@ -4757,11 +6202,11 @@
    }
   },
   {
-   "id": "o288",
+   "id": "o383",
    "type": "solid",
    "layer": "terrain",
    "rect": [
-    6912.0,
+    9184.0,
     0.0,
     16.0,
     896.0
@@ -4769,12 +6214,74 @@
    "props": {
     "material": "sanctum_stone"
    }
+  },
+  {
+   "id": "station_1_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    3180.0,
+    530.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "grapple",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_1",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    3124.0,
+    584.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : le Grappin. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
+  },
+  {
+   "id": "station_2_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    7452.0,
+    274.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "boomerang_charge",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_2",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    7396.0,
+    328.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : le Boomerang chargé. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
   }
  ],
  "events": [
   {
    "id": "ev1",
-   "source": "o276",
+   "source": "o373",
    "trigger": "bossPhase",
    "once": false,
    "actions": [
@@ -4788,7 +6295,7 @@
   },
   {
    "id": "ev2",
-   "source": "o276",
+   "source": "o373",
    "trigger": "bossDefeated",
    "once": true,
    "actions": [
@@ -4928,7 +6435,7 @@
  },
  "metadata": {
   "generator": "tools/levelgen/aethra.py",
-  "revision": 9,
+  "revision": 10,
   "rooms": [
    {
     "type": "garden",
@@ -4946,48 +6453,58 @@
     "floor": 38
    },
    {
-    "type": "lasers",
+    "type": "gaps",
     "x": 119,
     "floor": 38
    },
    {
+    "type": "lasers",
+    "x": 195,
+    "floor": 38
+   },
+   {
     "type": "secret",
-    "x": 147,
+    "x": 223,
     "floor": 38
    },
    {
     "type": "grapple",
-    "x": 163,
+    "x": 239,
     "floor": 38
    },
    {
     "type": "garden",
-    "x": 209,
+    "x": 285,
     "floor": 38
    },
    {
     "type": "lever_hall",
-    "x": 231,
+    "x": 307,
+    "floor": 38
+   },
+   {
+    "type": "climb",
+    "x": 350,
     "floor": 38
    },
    {
     "type": "dash_gap",
-    "x": 282,
-    "floor": 38
+    "x": 380,
+    "floor": 22
    },
    {
     "type": "gauntlet",
-    "x": 306,
-    "floor": 38
+    "x": 404,
+    "floor": 22
    },
    {
     "type": "secret_heart",
-    "x": 340,
-    "floor": 38
+    "x": 438,
+    "floor": 22
    },
    {
     "type": "boss",
-    "x": 364,
+    "x": 506,
     "floor": 38,
     "boss": "nyxara"
    }
@@ -4996,6 +6513,13 @@
  "killY": 880,
  "maxPowers": 4,
  "powerKeys": {
+  "boomerang_charge": {
+   "key": "B",
+   "pad": {
+    "axis": "righty",
+    "dir": -1
+   }
+  },
   "dash": {
    "key": "K",
    "pad": {

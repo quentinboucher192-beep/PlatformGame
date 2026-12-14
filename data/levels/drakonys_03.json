@@ -113,10 +113,8 @@
   }
  },
  "startPowers": [
-  "dash",
   "glide",
-  "grapple",
-  "triple_jump"
+  "grapple"
  ],
  "cameraZoom": 1.0,
  "layers": [
@@ -3426,7 +3424,8 @@
     "faceLeft": true,
     "patrol": 96,
     "dormant": true,
-    "boss": true
+    "boss": true,
+    "needsPower": "boomerang|wave|charge_shot|boomerang_charge|plasma_bomb"
    }
   },
   {
@@ -3585,6 +3584,37 @@
    "props": {
     "material": "snow_rock"
    }
+  },
+  {
+   "id": "station_1_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    6556.0,
+    530.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "boomerang",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_1",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    6500.0,
+    584.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : la Lame boomerang. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
   }
  ],
  "events": [
@@ -3716,7 +3746,7 @@
  },
  "metadata": {
   "generator": "tools/levelgen/drakonys.py",
-  "revision": 9,
+  "revision": 10,
   "rooms": [
    {
     "type": "gaps",
@@ -3777,10 +3807,10 @@
  "killY": 880,
  "maxPowers": 4,
  "powerKeys": {
-  "dash": {
-   "key": "K",
+  "boomerang": {
+   "key": "P",
    "pad": {
-    "button": "b"
+    "button": "leftshoulder"
    }
   }
  }

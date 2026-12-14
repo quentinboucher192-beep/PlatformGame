@@ -100,10 +100,8 @@
   }
  },
  "startPowers": [
-  "wave",
   "dash",
-  "glide",
-  "teleport"
+  "grapple"
  ],
  "cameraZoom": 1.0,
  "layers": [
@@ -5919,7 +5917,8 @@
     "faceLeft": true,
     "patrol": 128,
     "dormant": true,
-    "boss": true
+    "boss": true,
+    "needsPower": "charge_shot|wave|boomerang|boomerang_charge|plasma_bomb"
    }
   },
   {
@@ -11159,6 +11158,68 @@
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
+    236.0,
+    274.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "wave",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_1",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    180.0,
+    328.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : l'Onde. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
+  },
+  {
+   "id": "station_2_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    1212.0,
+    562.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "dash",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_2",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    1156.0,
+    616.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : le Dash. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
+  },
+  {
+   "id": "station_3_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
     5148.0,
     498.0,
     24.0,
@@ -11171,7 +11232,7 @@
    }
   },
   {
-   "id": "station_1_2",
+   "id": "station_3_2",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -11187,7 +11248,7 @@
    }
   },
   {
-   "id": "station_sign_1",
+   "id": "station_sign_3",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -11198,6 +11259,68 @@
    ],
    "props": {
     "text": "Station de pouvoirs. Pour la suite : le Grappin, le Bouclier, la Téléportation. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
+  },
+  {
+   "id": "station_4_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    6460.0,
+    1106.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "charge_shot",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_4",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    6404.0,
+    1160.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : le Tir chargé. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
+  },
+  {
+   "id": "station_5_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    7460.0,
+    722.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "grapple",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_5",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    7404.0,
+    776.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : le Grappin. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
     "auto": true
    }
   }
@@ -11463,7 +11586,7 @@
  },
  "metadata": {
   "generator": "tools/levelgen/sylvanox_03.py",
-  "revision": 9
+  "revision": 10
  },
  "killY": 1464,
  "maxPowers": 4,

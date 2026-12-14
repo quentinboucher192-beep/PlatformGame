@@ -115,6 +115,27 @@
   "stations": [
     {
       "mid": false,
+      "section": "Bouche des grottes",
+      "sign": [
+        1488.0,
+        768.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            1544.0,
+            702.0
+          ],
+          "power": "teleport"
+        }
+      ],
+      "upcoming": [
+        "grapple",
+        "teleport"
+      ]
+    },
+    {
+      "mid": false,
       "section": "Galerie scintillante",
       "sign": [
         4208.0,
@@ -126,11 +147,18 @@
             4264.0,
             830.0
           ],
-          "power": "shield"
+          "power": "dash"
         },
         {
           "center": [
             4600.0,
+            830.0
+          ],
+          "power": "shield"
+        },
+        {
+          "center": [
+            4656.0,
             830.0
           ],
           "power": "wave"
@@ -174,6 +202,26 @@
     },
     {
       "mid": false,
+      "section": "Caverne de l'Hydre",
+      "sign": [
+        7464.0,
+        960.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            6488.0,
+            830.0
+          ],
+          "power": "charge_shot"
+        }
+      ],
+      "upcoming": [
+        "charge_shot"
+      ]
+    },
+    {
+      "mid": false,
       "section": "Remontée",
       "sign": [
         7464.0,
@@ -186,6 +234,13 @@
             830.0
           ],
           "power": "glide"
+        },
+        {
+          "center": [
+            7568.0,
+            894.0
+          ],
+          "power": "teleport"
         }
       ],
       "upcoming": [

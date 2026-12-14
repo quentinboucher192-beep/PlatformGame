@@ -9340,6 +9340,37 @@
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
+    3820.0,
+    562.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "wave",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_2",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    3764.0,
+    616.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : l'Onde. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
+  },
+  {
+   "id": "station_3_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
     4948.0,
     338.0,
     24.0,
@@ -9352,7 +9383,7 @@
    }
   },
   {
-   "id": "station_sign_2",
+   "id": "station_sign_3",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -9367,11 +9398,73 @@
    }
   },
   {
-   "id": "station_3_1",
+   "id": "station_4_1",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
-    14012.0,
+    8396.0,
+    530.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "wave",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_4",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    8340.0,
+    584.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : l'Onde. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
+  },
+  {
+   "id": "station_5_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    11748.0,
+    370.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "glide",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_5",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    11692.0,
+    424.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : le Planeur. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
+  },
+  {
+   "id": "station_6_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    13148.0,
     562.0,
     24.0,
     24.0
@@ -9383,11 +9476,11 @@
    }
   },
   {
-   "id": "station_sign_3",
+   "id": "station_sign_6",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
-    13956.0,
+    13092.0,
     616.0,
     24.0,
     24.0
@@ -9509,7 +9602,7 @@
  },
  "metadata": {
   "generator": "tools/levelgen/stellar_core.py",
-  "revision": 9,
+  "revision": 10,
   "rooms": [
    {
     "type": "metronome",

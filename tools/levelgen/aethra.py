@@ -105,8 +105,8 @@ LEVELS = {
         "turret": ["sentinel", "cryo_drone"],
         "decor_ground": ["crystal_cluster", "holo_glyph", "rock_small", "crystal_big"],
         "decor_hang": ["hanging_chain", "hanging_vine_short"],
-        "rooms": ["garden", "metronome", "cp", "movers", "lasers", "secret", "grapple", "cp", "garden", "lever_hall", "cp",
-                  "dash_gap", "gauntlet", "secret_heart", "cp"],
+        "rooms": ["garden", "metronome", "cp", "movers", "gaps", "cp", "lasers", "secret", "grapple", "cp", "garden",
+                  "lever_hall", "climb", "cp", "dash_gap", "gauntlet", "secret_heart", "cp"],  # 2.158: + gaps and a climb (platforming)
         "relics": ["Fragment d'horizon", "Poussière d'étoile éteinte"], "victory": "L'HORIZON SE REFERME",
     },
 }

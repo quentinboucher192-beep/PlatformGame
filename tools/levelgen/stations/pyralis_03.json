@@ -165,6 +165,35 @@
   "stations": [
     {
       "mid": false,
+      "section": "Rideaux de plasma",
+      "sign": [
+        3840.0,
+        896.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            3896.0,
+            830.0
+          ],
+          "power": "shield"
+        },
+        {
+          "center": [
+            3952.0,
+            830.0
+          ],
+          "power": "teleport"
+        }
+      ],
+      "upcoming": [
+        "glide",
+        "shield",
+        "teleport"
+      ]
+    },
+    {
+      "mid": false,
       "section": "Cheminées ardentes",
       "sign": [
         4872.0,
@@ -177,6 +206,13 @@
             286.0
           ],
           "power": "dash"
+        },
+        {
+          "center": [
+            4984.0,
+            286.0
+          ],
+          "power": "grapple"
         }
       ],
       "upcoming": [
@@ -259,6 +295,26 @@
     },
     {
       "mid": false,
+      "section": "Antichambre du fourneau",
+      "sign": [
+        8040.0,
+        640.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            7096.0,
+            478.0
+          ],
+          "power": "charge_shot"
+        }
+      ],
+      "upcoming": [
+        "charge_shot"
+      ]
+    },
+    {
+      "mid": false,
       "section": "Falaise du creuset",
       "sign": [
         8264.0,
@@ -270,25 +326,32 @@
             8320.0,
             382.0
           ],
-          "power": "ground_pound"
+          "power": "glide"
         },
         {
           "center": [
             8376.0,
             382.0
           ],
-          "power": "wave"
+          "power": "ground_pound"
         },
         {
           "center": [
             8520.0,
             318.0
           ],
-          "power": "shield"
+          "power": "wave"
         },
         {
           "center": [
             8576.0,
+            318.0
+          ],
+          "power": "shield"
+        },
+        {
+          "center": [
+            8664.0,
             318.0
           ],
           "power": "glide"

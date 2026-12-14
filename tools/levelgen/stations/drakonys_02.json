@@ -18,11 +18,7 @@
     {
       "label": "Col I",
       "movement": [],
-      "needs": [
-        [
-          "glide"
-        ]
-      ],
+      "needs": [],
       "pos": [
         2048.0,
         544.0
@@ -32,10 +28,14 @@
     {
       "label": "Col II",
       "movement": [],
-      "needs": [],
+      "needs": [
+        [
+          "glide"
+        ]
+      ],
       "pos": [
-        4976.0,
-        608.0
+        3120.0,
+        288.0
       ],
       "reachable": true
     },
@@ -44,7 +44,17 @@
       "movement": [],
       "needs": [],
       "pos": [
-        6752.0,
+        5104.0,
+        608.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "Col IV",
+      "movement": [],
+      "needs": [],
+      "pos": [
+        6880.0,
         608.0
       ],
       "reachable": true
@@ -54,12 +64,53 @@
       "movement": [],
       "needs": [],
       "pos": [
-        7968.0,
+        8096.0,
         608.0
       ],
       "reachable": true
     }
   ],
   "slots": 4,
-  "stations": []
+  "stations": [
+    {
+      "mid": false,
+      "section": "",
+      "sign": [
+        408.0,
+        416.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            464.0,
+            350.0
+          ],
+          "power": "glide"
+        }
+      ],
+      "upcoming": [
+        "glide"
+      ]
+    },
+    {
+      "mid": false,
+      "section": "Nid de Givre",
+      "sign": [
+        8176.0,
+        608.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            8232.0,
+            542.0
+          ],
+          "power": "charge_shot"
+        }
+      ],
+      "upcoming": [
+        "charge_shot"
+      ]
+    }
+  ]
 }

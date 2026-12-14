@@ -109,9 +109,7 @@
  },
  "startPowers": [
   "glide",
-  "triple_jump",
-  "dash",
-  "shield"
+  "dash"
  ],
  "cameraZoom": 1.0,
  "layers": [
@@ -3243,7 +3241,8 @@
     "faceLeft": true,
     "patrol": 96,
     "dormant": true,
-    "boss": true
+    "boss": true,
+    "needsPower": "boomerang|wave|charge_shot|boomerang_charge|plasma_bomb"
    }
   },
   {
@@ -3387,6 +3386,37 @@
    "props": {
     "material": "snow_rock"
    }
+  },
+  {
+   "id": "station_1_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    6540.0,
+    530.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "boomerang",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_1",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    6484.0,
+    584.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : la Lame boomerang. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
   }
  ],
  "events": [],
@@ -3500,7 +3530,7 @@
  },
  "metadata": {
   "generator": "tools/levelgen/challenge.py",
-  "revision": 9,
+  "revision": 10,
   "rooms": [
    {
     "type": "updraft",
@@ -3552,16 +3582,16 @@
  "killY": 880,
  "maxPowers": 4,
  "powerKeys": {
+  "boomerang": {
+   "key": "P",
+   "pad": {
+    "button": "leftshoulder"
+   }
+  },
   "dash": {
    "key": "K",
    "pad": {
     "button": "b"
-   }
-  },
-  "shield": {
-   "key": "O",
-   "pad": {
-    "button": "leftshoulder"
    }
   }
  }

@@ -192,6 +192,26 @@
         "glide",
         "teleport"
       ]
+    },
+    {
+      "mid": false,
+      "section": "Lac de l'aurore",
+      "sign": [
+        7272.0,
+        832.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            7328.0,
+            766.0
+          ],
+          "power": "charge_shot"
+        }
+      ],
+      "upcoming": [
+        "charge_shot"
+      ]
     }
   ]
 }

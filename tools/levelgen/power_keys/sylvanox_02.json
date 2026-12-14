@@ -7,12 +7,6 @@
         "button": "b"
       }
     },
-    "impulse": {
-      "key": "I",
-      "pad": {
-        "button": "rightshoulder"
-      }
-    },
     "shield": {
       "key": "O",
       "pad": {

@@ -136,18 +136,20 @@ PLANETS["aethra"] = {
 # start set of each level (the other powers come from tablets and power stations).
 MAX_POWERS = 4
 START_POWERS = {
+    # 2.158: two powers at the start (sylvanox_01: none), the others from the stations as the
+    # route asks for them; before every boss a ranged attack is carried or offered (BOSS_RANGED).
     "sylvanox_01": [],
-    "sylvanox_02": ["teleport", "wave", "dash", "impulse"],
-    "sylvanox_03": ["wave", "dash", "glide", "teleport"],
-    "sylvanox_04": ["dash", "wave", "grapple", "shield"],
-    "glacior_01": ["ground_pound", "glide", "grapple", "dash"],
-    "glacior_02": ["triple_jump", "grapple", "teleport", "dash"],
-    "glacior_03": ["triple_jump", "grapple", "ground_pound", "glide"],
-    "glacior_04": ["glide", "triple_jump", "dash", "shield"],
-    "pyralis_01": ["glide", "grapple", "dash", "shield"],
-    "pyralis_02": ["ground_pound", "wave", "glide", "grapple"],
-    "pyralis_03": ["grapple", "shield", "glide", "teleport"],
-    "pyralis_04": ["glide", "ground_pound", "charge_shot", "dash"],
+    "sylvanox_02": ["dash", "wave"],
+    "sylvanox_03": ["dash", "grapple"],
+    "sylvanox_04": ["dash", "shield"],
+    "glacior_01": ["dash", "ground_pound"],
+    "glacior_02": ["grapple", "dash"],
+    "glacior_03": ["triple_jump", "grapple"],
+    "glacior_04": ["glide", "dash"],
+    "pyralis_01": ["dash", "glide"],
+    "pyralis_02": ["wave", "glide"],
+    "pyralis_03": ["grapple", "glide"],
+    "pyralis_04": ["dash", "charge_shot"],
     "noyau_01": ["dash", "wave", "shield", "charge_shot"],
     "noyau_02": ["dash", "wave", "shield", "grapple"],
     "noyau_03": ["dash", "grapple", "glide", "charge_shot"],  # 2.33: the rooms of the dying star
@@ -157,20 +159,35 @@ START_POWERS = {
     "confins_04": ["dash", "grapple", "glide", "charge_shot"],  # 2.56: the nest of ashes
     "confins_05": ["dash", "grapple", "glide", "charge_shot"],  # 2.57: the crypt of names
     "confins_06": ["dash", "grapple", "glide", "charge_shot"],  # 2.58: the drowned foundry
-    # Aethra (2.19): three powers, the fourth slot for the new power whose tablet waits at the
-    # start of the level.
-    "aethra_01": ["dash", "wave", "grapple"],
-    "aethra_02": ["glide", "dash", "triple_jump"],
-    "aethra_03": ["glide", "dash", "charge_shot"],
-    "aethra_04": ["dash", "grapple", "glide"],
+    # Aethra (2.19): the new power of the planet waits on its tablet at the start of the level.
+    "aethra_01": ["dash", "grapple"],
+    "aethra_02": ["glide", "dash"],
+    "aethra_03": ["dash", "charge_shot"],
+    "aethra_04": ["dash", "grapple"],
     # Drakonys (2.156): the planet of the dragons, platforming and speedrun; its mounts are optional.
-    "drakonys_01": ["dash", "glide", "grapple", "shield"],
-    "drakonys_02": ["dash", "glide", "triple_jump", "grapple"],
-    "drakonys_03": ["dash", "glide", "grapple", "triple_jump"],
-    "drakonys_04": ["dash", "grapple", "glide", "shield"],
-    "drakonys_05": ["dash", "glide", "grapple", "shield"],
+    "drakonys_01": ["dash", "glide"],
+    "drakonys_02": ["dash", "triple_jump"],
+    "drakonys_03": ["glide", "grapple"],
+    "drakonys_04": ["grapple", "shield"],
+    "drakonys_05": ["dash", "glide"],
     "drakonys_06": ["dash", "glide", "grapple", "charge_shot"],  # the arena of echoes: the tablets to choose from
 }
+
+# 2.158: the ranged attack the station offers before the boss of a level that starts without one
+# (CosmicPlatformer --plan-stations: `needsPower` "a|b..." of the boss, the first one offered).
+BOSS_RANGED = {
+    "sylvanox_03": "charge_shot", "sylvanox_04": "wave",
+    "glacior_01": "charge_shot", "glacior_02": "charge_shot", "glacior_03": "charge_shot", "glacior_04": "boomerang",
+    "pyralis_01": "wave", "pyralis_03": "charge_shot",
+    "aethra_02": "wave", "aethra_04": "boomerang_charge",
+    "drakonys_01": "wave", "drakonys_02": "charge_shot", "drakonys_03": "boomerang", "drakonys_04": "wave",
+    "drakonys_05": "plasma_bomb",
+}
+RANGED = ["wave", "charge_shot", "boomerang", "boomerang_charge", "plasma_bomb"]
+# 2.158: the levels whose start powers, stations or rooms changed: a new revision, fresh rankings.
+REVISED_2158 = {"sylvanox_02", "sylvanox_03", "sylvanox_04", "glacior_01", "glacior_02", "glacior_03", "glacior_04",
+                "pyralis_01", "pyralis_02", "pyralis_03", "pyralis_04", "aethra_01", "aethra_02", "aethra_03", "aethra_04",
+                "drakonys_01", "drakonys_02", "drakonys_03", "drakonys_04", "drakonys_05", "drakonys_06", "noyau_02"}
 
 
 def giga_powers(level_id):
@@ -645,6 +662,11 @@ class Level:
             return
         self.data["startPowers"] = list(START_POWERS[lid])
         self.data["maxPowers"] = MAX_POWERS
+        if lid in BOSS_RANGED:
+            first = BOSS_RANGED[lid]
+            for o in self.data["objects"]:
+                if o["type"] == "enemy" and o.get("props", {}).get("boss"):
+                    o["props"]["needsPower"] = "|".join([first] + [p for p in RANGED if p != first])
         plan = os.path.join(os.path.dirname(os.path.abspath(__file__)), "stations", lid + ".json")
         if not os.path.exists(plan):
             return
@@ -711,6 +733,8 @@ class Level:
         # 2.112: ranking generation 9 (simulation 22: each enemy draws from its own random stream, each zone
         # between two checkpoints waits for the players): a new revision of every campaign level, fresh rankings.
         meta["revision"] += 1
+        if self.data["id"] in REVISED_2158:
+            meta["revision"] += 1
         ids = [o["id"] for o in self.data["objects"]]
         assert len(ids) == len(set(ids)), "duplicate ids"
         with open(path, "w", encoding="utf-8") as f:

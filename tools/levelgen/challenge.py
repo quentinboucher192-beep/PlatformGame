@@ -36,8 +36,8 @@ THEMES = {
         "powers": ["dash", "wave", "shield", "impulse", "grapple"],
         # Signature: the Ancients' machinery (beat-synchronised lasers, timed doors, levers,
         # crystal walls broken mid-air, anchors between lasers).
-        "rooms": ["metronome", "timed_door", "cp", "anchors", "dash_walls", "cp", "lever_hall", "metronome_fast", "cp",
-                  "arena"],
+        "rooms": ["metronome", "timed_door", "cp", "anchors", "dash_walls", "cp", "gaps", "lever_hall", "cp",
+                  "metronome_fast", "climb", "cp", "arena"],  # 2.158: gaps and a climb, more platforming between the traps
     },
     "pyralis": {
         "id": "pyralis_04", "name": "Le Creuset Profond", "seed": 4402,

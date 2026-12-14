@@ -53,5 +53,26 @@
     }
   ],
   "slots": 4,
-  "stations": []
+  "stations": [
+    {
+      "mid": false,
+      "section": "Nid d'Abysse",
+      "sign": [
+        5952.0,
+        640.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            6008.0,
+            574.0
+          ],
+          "power": "plasma_bomb"
+        }
+      ],
+      "upcoming": [
+        "plasma_bomb"
+      ]
+    }
+  ]
 }

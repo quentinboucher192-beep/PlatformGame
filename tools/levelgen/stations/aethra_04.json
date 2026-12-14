@@ -14,11 +14,7 @@
     {
       "label": "Seuil",
       "movement": [],
-      "needs": [
-        [
-          "grapple"
-        ]
-      ],
+      "needs": [],
       "pos": [
         1328.0,
         608.0
@@ -28,9 +24,13 @@
     {
       "label": "Ancrages",
       "movement": [],
-      "needs": [],
+      "needs": [
+        [
+          "grapple"
+        ]
+      ],
       "pos": [
-        3280.0,
+        3056.0,
         608.0
       ],
       "reachable": true
@@ -40,7 +40,7 @@
       "movement": [],
       "needs": [],
       "pos": [
-        4448.0,
+        4496.0,
         608.0
       ],
       "reachable": true
@@ -50,12 +50,63 @@
       "movement": [],
       "needs": [],
       "pos": [
-        5760.0,
-        608.0
+        6016.0,
+        352.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "Passage V",
+      "movement": [],
+      "needs": [],
+      "pos": [
+        7328.0,
+        352.0
       ],
       "reachable": true
     }
   ],
   "slots": 4,
-  "stations": []
+  "stations": [
+    {
+      "mid": false,
+      "section": "Ancrages",
+      "sign": [
+        3136.0,
+        608.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            3192.0,
+            542.0
+          ],
+          "power": "grapple"
+        }
+      ],
+      "upcoming": [
+        "grapple"
+      ]
+    },
+    {
+      "mid": false,
+      "section": "Passage V",
+      "sign": [
+        7408.0,
+        352.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            7464.0,
+            286.0
+          ],
+          "power": "boomerang_charge"
+        }
+      ],
+      "upcoming": [
+        "boomerang_charge"
+      ]
+    }
+  ]
 }

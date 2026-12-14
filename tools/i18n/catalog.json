@@ -13166,6 +13166,7 @@
     "game/gameplay/HudBossTags.cpp",
     "game/gameplay/entities/ZoneEntities.cpp",
     "game/levels/DifficultyRating.cpp",
+    "game/levels/LevelAnalyzer.cpp",
     "game/levels/ObjectTypes.cpp",
     "game/online/AsterionBody.cpp",
     "game/online/RaidRecap.cpp",
@@ -15434,6 +15435,12 @@
   },
   {
    "fr": "Canopée III",
+   "where": [
+    "data/levels/drakonys_04.json"
+   ]
+  },
+  {
+   "fr": "Canopée IV",
    "where": [
     "data/levels/drakonys_04.json"
    ]
@@ -21521,6 +21528,12 @@
   },
   {
    "fr": "Col III",
+   "where": [
+    "data/levels/drakonys_02.json"
+   ]
+  },
+  {
+   "fr": "Col IV",
    "where": [
     "data/levels/drakonys_02.json"
    ]
@@ -62843,6 +62856,12 @@
    ]
   },
   {
+   "fr": "Les niveaux de la campagne commencent avec 2 pouvoirs au lieu de 4 (Les Ruines Suspendues gardent leur départ sans pouvoir, les arènes leurs pouvoirs) : les autres arrivent par les stations, au moment où le parcours les demande.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les niveaux de la campagne et leurs révisions en ligne : modifier, publier, revenir à une révision.",
    "where": [
     "ui/screens/AdminNav.cpp"
@@ -63243,6 +63262,12 @@
    "where": [
     "editors/level_editor/LevelEditorCampaign.cpp",
     "ui/screens/AdminCampaign.cpp"
+   ]
+  },
+  {
+   "fr": "Les records des 22 niveaux modifiés (tous sauf Les Ruines Suspendues, L'Arène des Échos, Le Cœur d'une Étoile Mourante et les Confins) repartent de zéro ; les anciens restent lisibles, jamais mélangés.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -77396,6 +77421,13 @@
    ]
   },
   {
+   "fr": "Passage V",
+   "where": [
+    "data/levels/aethra_04.json",
+    "data/levels/sylvanox_04.json"
+   ]
+  },
+  {
    "fr": "Passage verrouillé vers {0} : {1}.",
    "where": [
     "game/raid/RaidRun.cpp"
@@ -80770,6 +80802,12 @@
    ]
   },
   {
+   "fr": "Plus de boss affronté avec le seul dash et l'attaque au corps à corps : avant chaque boss de la campagne, une attaque à distance est portée ou proposée par une station de pouvoirs (Onde énergétique, Tir chargé, Lame boomerang, Boomerang chargé ou Bombe plasma, selon le niveau).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Plus de clans",
    "where": [
     "ui/screens/AdminClans.cpp",
@@ -80808,6 +80846,12 @@
   },
   {
    "fr": "Plus de plantage en acceptant l'invitation à un test de raid : la salle d'attente du test ne lit plus la réponse du serveur avant son arrivée. Tous les écrans qui lisent une réponse du serveur ou du salon coop sont protégés de la même façon.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Plus de plateformes dans Les Catacombes des Anciens et L'Horizon des événements (sauts au-dessus du vide et une escalade), un checkpoint de plus au Col de Givre, à la Canopée des Ronces et dans ces deux niveaux : plus aucun passage de plus de 132 cases sans checkpoint.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -100548,21 +100592,56 @@
   {
    "fr": "Station de pouvoirs. Pour la suite : l'Onde. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
    "where": [
+    "data/levels/aethra_01.json",
+    "data/levels/aethra_02.json",
     "data/levels/aethra_03.json",
+    "data/levels/drakonys_01.json",
+    "data/levels/drakonys_04.json",
     "data/levels/noyau_02.json",
-    "data/levels/pyralis_02.json"
+    "data/levels/pyralis_01.json",
+    "data/levels/pyralis_02.json",
+    "data/levels/pyralis_04.json",
+    "data/levels/sylvanox_02.json",
+    "data/levels/sylvanox_03.json",
+    "data/levels/sylvanox_04.json"
+   ]
+  },
+  {
+   "fr": "Station de pouvoirs. Pour la suite : la Bombe plasma. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+   "where": [
+    "data/levels/drakonys_05.json"
+   ]
+  },
+  {
+   "fr": "Station de pouvoirs. Pour la suite : la Frappe sismique. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+   "where": [
+    "data/levels/pyralis_02.json",
+    "data/levels/pyralis_04.json"
+   ]
+  },
+  {
+   "fr": "Station de pouvoirs. Pour la suite : la Lame boomerang. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+   "where": [
+    "data/levels/drakonys_03.json",
+    "data/levels/glacior_04.json"
    ]
   },
   {
    "fr": "Station de pouvoirs. Pour la suite : la Téléportation. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
    "where": [
-    "data/levels/pyralis_02.json"
+    "data/levels/pyralis_02.json",
+    "data/levels/sylvanox_02.json"
+   ]
+  },
+  {
+   "fr": "Station de pouvoirs. Pour la suite : le Boomerang chargé. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+   "where": [
+    "data/levels/aethra_04.json"
    ]
   },
   {
    "fr": "Station de pouvoirs. Pour la suite : le Bouclier. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
    "where": [
-    "data/levels/drakonys_06.json",
     "data/levels/pyralis_02.json",
     "data/levels/sylvanox_01.json",
     "data/levels/sylvanox_02.json"
@@ -100589,7 +100668,8 @@
   {
    "fr": "Station de pouvoirs. Pour la suite : le Dash, le Grappin. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
    "where": [
-    "data/levels/noyau_02.json"
+    "data/levels/noyau_02.json",
+    "data/levels/sylvanox_04.json"
    ]
   },
   {
@@ -100612,9 +100692,28 @@
    ]
   },
   {
+   "fr": "Station de pouvoirs. Pour la suite : le Dash. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+   "where": [
+    "data/levels/aethra_01.json",
+    "data/levels/sylvanox_03.json"
+   ]
+  },
+  {
    "fr": "Station de pouvoirs. Pour la suite : le Grappin, la Frappe sismique, le Dash, le Bouclier. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
    "where": [
     "data/levels/pyralis_01.json"
+   ]
+  },
+  {
+   "fr": "Station de pouvoirs. Pour la suite : le Grappin, la Frappe sismique. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+   "where": [
+    "data/levels/glacior_03.json"
+   ]
+  },
+  {
+   "fr": "Station de pouvoirs. Pour la suite : le Grappin, la Téléportation. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+   "where": [
+    "data/levels/glacior_02.json"
    ]
   },
   {
@@ -100638,7 +100737,9 @@
   {
    "fr": "Station de pouvoirs. Pour la suite : le Grappin. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
    "where": [
-    "data/levels/aethra_01.json"
+    "data/levels/aethra_01.json",
+    "data/levels/aethra_04.json",
+    "data/levels/sylvanox_03.json"
    ]
   },
   {
@@ -100667,6 +100768,12 @@
    ]
   },
   {
+   "fr": "Station de pouvoirs. Pour la suite : le Planeur, le Bouclier, la Téléportation. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+   "where": [
+    "data/levels/pyralis_03.json"
+   ]
+  },
+  {
    "fr": "Station de pouvoirs. Pour la suite : le Planeur, le Bouclier. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
    "where": [
     "data/levels/pyralis_01.json",
@@ -100686,12 +100793,20 @@
    ]
   },
   {
+   "fr": "Station de pouvoirs. Pour la suite : le Planeur, le Grappin. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+   "where": [
+    "data/levels/pyralis_01.json"
+   ]
+  },
+  {
    "fr": "Station de pouvoirs. Pour la suite : le Planeur. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
    "where": [
     "data/levels/aethra_03.json",
+    "data/levels/drakonys_02.json",
     "data/levels/glacior_01.json",
     "data/levels/noyau_02.json",
     "data/levels/pyralis_01.json",
+    "data/levels/pyralis_04.json",
     "data/levels/sylvanox_02.json"
    ]
   },
@@ -100699,6 +100814,23 @@
    "fr": "Station de pouvoirs. Pour la suite : le Tir chargé, la Frappe sismique. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
    "where": [
     "data/levels/pyralis_03.json"
+   ]
+  },
+  {
+   "fr": "Station de pouvoirs. Pour la suite : le Tir chargé, le Bouclier. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+   "where": [
+    "data/levels/drakonys_06.json"
+   ]
+  },
+  {
+   "fr": "Station de pouvoirs. Pour la suite : le Tir chargé. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+   "where": [
+    "data/levels/drakonys_02.json",
+    "data/levels/glacior_01.json",
+    "data/levels/glacior_02.json",
+    "data/levels/glacior_03.json",
+    "data/levels/pyralis_03.json",
+    "data/levels/sylvanox_03.json"
    ]
   },
   {

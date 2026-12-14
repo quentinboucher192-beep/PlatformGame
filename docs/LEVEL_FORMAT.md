@@ -51,6 +51,7 @@ L'éditeur de niveaux lit et écrit ce format ; le niveau officiel
 * Propriété `needsPower` (tout objet) : pouvoir que cet obstacle demande, pour le calcul des
   stations de pouvoirs (`CosmicPlatformer --plan-stations`), quand le type de l'objet ne le
   dit pas (chute de lave que seul le bouclier traverse, récepteur hors de portée de l'onde…).
+  Plusieurs pouvoirs au choix s'écrivent `"a|b"` : l'un d'eux suffit, le premier est proposé.
 
 ### Touches des pouvoirs (`powerKeys`, 2.31)
 
@@ -103,7 +104,10 @@ prévue est coupée à chaque checkpoint et, pour chaque section, les pouvoirs q
 obstacles (barrières, anneaux, courants d'air, récepteurs, `needsPower`) qui ne sont pas
 assurés à l'entrée sont proposés par des tablettes posées en hauteur après le checkpoint (un
 saut pour prendre celle qu'on veut), avec un panneau qui les annonce. Une section qui demande
-plus de pouvoirs à la suite que d'emplacements reçoit une station au milieu. Les pouvoirs
+plus de pouvoirs à la suite que d'emplacements reçoit une station au milieu. Depuis la 2.158, un
+boss (`"boss": true`) demande une attaque à distance (onde, tir chargé, boomerang, boomerang
+chargé ou bombe à plasma) : jamais de boss avec le seul dash et l'attaque au corps à corps ; son
+`needsPower` choisit laquelle est proposée (`BOSS_RANGED` de `levelkit.py`). Les pouvoirs
 des zones facultatives (reliques, cœurs) y sont aussi proposés, pour que tout reste
 récupérable.
 

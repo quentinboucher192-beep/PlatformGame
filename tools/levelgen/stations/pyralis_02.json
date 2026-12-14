@@ -142,6 +142,46 @@
   "stations": [
     {
       "mid": false,
+      "section": "",
+      "sign": [
+        336.0,
+        800.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            984.0,
+            798.0
+          ],
+          "power": "ground_pound"
+        }
+      ],
+      "upcoming": [
+        "ground_pound"
+      ]
+    },
+    {
+      "mid": false,
+      "section": "Quai du conduit",
+      "sign": [
+        2144.0,
+        864.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            2200.0,
+            798.0
+          ],
+          "power": "wave"
+        }
+      ],
+      "upcoming": [
+        "wave"
+      ]
+    },
+    {
+      "mid": false,
       "section": "Fleuve de lave",
       "sign": [
         5048.0,
@@ -235,6 +275,26 @@
       "upcoming": [
         "glide",
         "shield"
+      ]
+    },
+    {
+      "mid": false,
+      "section": "Lac de feu",
+      "sign": [
+        8552.0,
+        576.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            7608.0,
+            414.0
+          ],
+          "power": "wave"
+        }
+      ],
+      "upcoming": [
+        "wave"
       ]
     },
     {

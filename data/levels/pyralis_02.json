@@ -108,10 +108,8 @@
   }
  },
  "startPowers": [
-  "ground_pound",
   "wave",
-  "glide",
-  "grapple"
+  "glide"
  ],
  "cameraZoom": 1.0,
  "layers": [
@@ -10607,6 +10605,68 @@
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
+    972.0,
+    786.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "ground_pound",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_1",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    324.0,
+    776.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : la Frappe sismique. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
+  },
+  {
+   "id": "station_2_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    2188.0,
+    786.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "wave",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_2",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    2132.0,
+    840.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : l'Onde. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
+  },
+  {
+   "id": "station_3_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
     4092.0,
     786.0,
     24.0,
@@ -10619,7 +10679,7 @@
    }
   },
   {
-   "id": "station_sign_1",
+   "id": "station_sign_3",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -10634,7 +10694,7 @@
    }
   },
   {
-   "id": "station_2_1",
+   "id": "station_4_1",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -10650,7 +10710,7 @@
    }
   },
   {
-   "id": "station_sign_2",
+   "id": "station_sign_4",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -10665,7 +10725,7 @@
    }
   },
   {
-   "id": "station_3_1",
+   "id": "station_5_1",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -10681,7 +10741,7 @@
    }
   },
   {
-   "id": "station_3_2",
+   "id": "station_5_2",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -10697,7 +10757,7 @@
    }
   },
   {
-   "id": "station_3_3",
+   "id": "station_5_3",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -10713,7 +10773,7 @@
    }
   },
   {
-   "id": "station_sign_3",
+   "id": "station_sign_5",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -10728,7 +10788,7 @@
    }
   },
   {
-   "id": "station_4_1",
+   "id": "station_6_1",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -10744,7 +10804,7 @@
    }
   },
   {
-   "id": "station_sign_4",
+   "id": "station_sign_6",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -10759,7 +10819,38 @@
    }
   },
   {
-   "id": "station_5_1",
+   "id": "station_7_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    7596.0,
+    402.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "wave",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_7",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    8540.0,
+    552.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : l'Onde. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
+  },
+  {
+   "id": "station_8_1",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -10775,7 +10866,7 @@
    }
   },
   {
-   "id": "station_sign_5",
+   "id": "station_sign_8",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -11124,7 +11215,7 @@
  },
  "metadata": {
   "generator": "tools/levelgen/pyralis_02.py",
-  "revision": 9
+  "revision": 10
  },
  "killY": 1168,
  "maxPowers": 4,

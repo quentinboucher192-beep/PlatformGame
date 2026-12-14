@@ -7,10 +7,11 @@
         "button": "b"
       }
     },
-    "shield": {
-      "key": "O",
+    "plasma_bomb": {
+      "key": "H",
       "pad": {
-        "button": "leftshoulder"
+        "axis": "righty",
+        "dir": 1
       }
     }
   }

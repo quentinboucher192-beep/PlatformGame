@@ -3420,7 +3420,7 @@
     24.0
    ],
    "props": {
-    "text": "Station de pouvoirs. Pour la suite : le Bouclier. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "text": "Station de pouvoirs. Pour la suite : le Tir chargé, le Bouclier. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
     "auto": true
    }
   }
@@ -3673,7 +3673,7 @@
  },
  "metadata": {
   "generator": "tools/levelgen/drakonys.py",
-  "revision": 9,
+  "revision": 10,
   "rooms": [
    {
     "type": "echo",

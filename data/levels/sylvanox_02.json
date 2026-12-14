@@ -110,10 +110,8 @@
   }
  },
  "startPowers": [
-  "teleport",
-  "wave",
   "dash",
-  "impulse"
+  "wave"
  ],
  "cameraZoom": 1.0,
  "layers": [
@@ -10892,6 +10890,68 @@
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
+    1084.0,
+    722.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "teleport",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_1",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    196.0,
+    904.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : la Téléportation. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
+  },
+  {
+   "id": "station_2_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    1260.0,
+    722.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "wave",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_2",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    1204.0,
+    776.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : l'Onde. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
+  },
+  {
+   "id": "station_3_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
     4220.0,
     402.0,
     24.0,
@@ -10904,7 +10964,7 @@
    }
   },
   {
-   "id": "station_sign_1",
+   "id": "station_sign_3",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -10919,7 +10979,7 @@
    }
   },
   {
-   "id": "station_2_1",
+   "id": "station_4_1",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -10935,7 +10995,7 @@
    }
   },
   {
-   "id": "station_2_2",
+   "id": "station_4_2",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -10951,7 +11011,7 @@
    }
   },
   {
-   "id": "station_sign_2",
+   "id": "station_sign_4",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -10966,7 +11026,38 @@
    }
   },
   {
-   "id": "station_3_1",
+   "id": "station_5_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    7308.0,
+    850.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "wave",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_5",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    7252.0,
+    904.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : l'Onde. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
+  },
+  {
+   "id": "station_6_1",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -10982,7 +11073,7 @@
    }
   },
   {
-   "id": "station_sign_3",
+   "id": "station_sign_6",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -11244,7 +11335,7 @@
  },
  "metadata": {
   "generator": "tools/levelgen/sylvanox_02.py",
-  "revision": 9
+  "revision": 10
  },
  "killY": 1304,
  "maxPowers": 4,
@@ -11253,12 +11344,6 @@
    "key": "K",
    "pad": {
     "button": "b"
-   }
-  },
-  "impulse": {
-   "key": "I",
-   "pad": {
-    "button": "rightshoulder"
    }
   },
   "shield": {

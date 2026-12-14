@@ -234,12 +234,12 @@ LEVELS = [
      ["Serre I", "Serre II", "Serre III", "Nid de Braise"],
      "Braisard s'éteint dans un dernier souffle. La route s'ouvre."),
     ("givre", ["dash", "glide", "triple_jump", "grapple"], [
-        "ice_slope", "frail_bridges", "cp", "pen:drake_grimpeur", "cliff", "wind", "cp", "ice_peaks",
+        "ice_slope", "frail_bridges", "cp", "pen:drake_grimpeur", "cliff", "cp", "wind", "cp", "ice_peaks",
         "frail_bridges_fast", "cp", "gaps"],
      "Un col de glace vive entre deux pics : pentes glissantes, ponts qui cèdent, couloir des vents. "
      "Un drake grimpeur escalade les parois ; Givrelle, la dragonne de glace, attend au sommet.",
      "La glace ne retient personne : grimpez, ou glissez.",
-     ["Col I", "Col II", "Col III", "Nid de Givre"],
+     ["Col I", "Col II", "Col III", "Col IV", "Nid de Givre"],
      "Givrelle se brise en éclats. Le col est libre."),
     ("orage", ["dash", "glide", "grapple", "triple_jump"], [
         "gaps", "updraft", "cp", "pen:wyverne", "sky_chasm", "metronome", "cp", "anchors", "glide", "cp",
@@ -250,12 +250,12 @@ LEVELS = [
      ["Pic I", "Pic II", "Pic III", "Nid d'Orage"],
      "Fulgor se tait. Le ciel des pics s'apaise."),
     ("ronce", ["dash", "grapple", "glide", "shield"], [
-        "crumble", "movers", "cp", "pen:wyverne", "sky_chasm", "grapple", "cp", "spikes", "gaps", "climb", "cp",
+        "crumble", "movers", "cp", "pen:wyverne", "sky_chasm", "grapple", "cp", "spikes", "gaps", "cp", "climb", "cp",
         "glide"],
      "Une canopée de ronces géantes au-dessus d'un marais acide : ponts qui s'effritent, branches mobiles, "
      "épines. Une wyverne y niche ; Ronceroi, le dragon des ronces, règne sur la cime.",
      "Les ronces poussent plus vite que vous ne courez : ne vous arrêtez pas.",
-     ["Canopée I", "Canopée II", "Canopée III", "Nid de Ronce"],
+     ["Canopée I", "Canopée II", "Canopée III", "Canopée IV", "Nid de Ronce"],
      "Ronceroi retourne à la terre. La canopée s'ouvre."),
     ("abysse", ["dash", "glide", "grapple", "shield"], [
         "rafts", "crumble", "cp", "pen:drake_nageur", "flooded", "movers", "cp", "rafts_long", "gaps", "cp",

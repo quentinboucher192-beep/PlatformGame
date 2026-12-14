@@ -40,7 +40,17 @@
       "movement": [],
       "needs": [],
       "pos": [
-        5856.0,
+        4800.0,
+        640.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "Canopée IV",
+      "movement": [],
+      "needs": [],
+      "pos": [
+        5984.0,
         640.0
       ],
       "reachable": true
@@ -50,12 +60,33 @@
       "movement": [],
       "needs": [],
       "pos": [
-        6848.0,
+        6976.0,
         640.0
       ],
       "reachable": true
     }
   ],
   "slots": 4,
-  "stations": []
+  "stations": [
+    {
+      "mid": false,
+      "section": "Nid de Ronce",
+      "sign": [
+        7056.0,
+        640.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            7112.0,
+            574.0
+          ],
+          "power": "wave"
+        }
+      ],
+      "upcoming": [
+        "wave"
+      ]
+    }
+  ]
 }

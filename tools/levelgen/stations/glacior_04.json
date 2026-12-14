@@ -61,5 +61,26 @@
     }
   ],
   "slots": 4,
-  "stations": []
+  "stations": [
+    {
+      "mid": false,
+      "section": "Antre IV",
+      "sign": [
+        6496.0,
+        608.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            6552.0,
+            542.0
+          ],
+          "power": "boomerang"
+        }
+      ],
+      "upcoming": [
+        "boomerang"
+      ]
+    }
+  ]
 }

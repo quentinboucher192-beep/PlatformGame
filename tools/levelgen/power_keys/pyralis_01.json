@@ -19,6 +19,13 @@
         "axis": "lefttrigger",
         "dir": 1
       }
+    },
+    "wave": {
+      "key": "L",
+      "pad": {
+        "axis": "righttrigger",
+        "dir": 1
+      }
     }
   }
 }

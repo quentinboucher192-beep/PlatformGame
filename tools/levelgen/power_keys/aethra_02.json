@@ -12,6 +12,13 @@
       "pad": {
         "button": "rightshoulder"
       }
+    },
+    "wave": {
+      "key": "L",
+      "pad": {
+        "axis": "righttrigger",
+        "dir": 1
+      }
     }
   }
 }

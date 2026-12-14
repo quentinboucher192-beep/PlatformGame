@@ -120,6 +120,46 @@
   "stations": [
     {
       "mid": false,
+      "section": "",
+      "sign": [
+        208.0,
+        928.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            1096.0,
+            734.0
+          ],
+          "power": "teleport"
+        }
+      ],
+      "upcoming": [
+        "teleport"
+      ]
+    },
+    {
+      "mid": false,
+      "section": "Lisière sporale",
+      "sign": [
+        1216.0,
+        800.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            1272.0,
+            734.0
+          ],
+          "power": "wave"
+        }
+      ],
+      "upcoming": [
+        "wave"
+      ]
+    },
+    {
+      "mid": false,
       "section": "Cimes venteuses",
       "sign": [
         4176.0,
@@ -164,6 +204,26 @@
       "upcoming": [
         "dash",
         "glide"
+      ]
+    },
+    {
+      "mid": false,
+      "section": "Chambre noyée",
+      "sign": [
+        7264.0,
+        928.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            7320.0,
+            862.0
+          ],
+          "power": "wave"
+        }
+      ],
+      "upcoming": [
+        "wave"
       ]
     },
     {

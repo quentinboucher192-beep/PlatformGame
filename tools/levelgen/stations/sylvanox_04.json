@@ -48,7 +48,7 @@
       "movement": [],
       "needs": [],
       "pos": [
-        4400.0,
+        4960.0,
         640.0
       ],
       "reachable": true
@@ -58,12 +58,91 @@
       "movement": [],
       "needs": [],
       "pos": [
-        5072.0,
+        5968.0,
+        384.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "Passage V",
+      "movement": [],
+      "needs": [],
+      "pos": [
+        7344.0,
         640.0
       ],
       "reachable": true
     }
   ],
   "slots": 4,
-  "stations": []
+  "stations": [
+    {
+      "mid": false,
+      "section": "",
+      "sign": [
+        144.0,
+        640.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            200.0,
+            574.0
+          ],
+          "power": "wave"
+        }
+      ],
+      "upcoming": [
+        "wave"
+      ]
+    },
+    {
+      "mid": false,
+      "section": "Seuil I",
+      "sign": [
+        1568.0,
+        640.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            2152.0,
+            574.0
+          ],
+          "power": "grapple"
+        },
+        {
+          "center": [
+            2208.0,
+            574.0
+          ],
+          "power": "dash"
+        }
+      ],
+      "upcoming": [
+        "dash",
+        "grapple"
+      ]
+    },
+    {
+      "mid": false,
+      "section": "Passage V",
+      "sign": [
+        7424.0,
+        640.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            7480.0,
+            574.0
+          ],
+          "power": "wave"
+        }
+      ],
+      "upcoming": [
+        "wave"
+      ]
+    }
+  ]
 }

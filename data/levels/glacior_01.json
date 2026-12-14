@@ -108,10 +108,8 @@
   }
  },
  "startPowers": [
-  "ground_pound",
-  "glide",
-  "grapple",
-  "dash"
+  "dash",
+  "ground_pound"
  ],
  "cameraZoom": 1.0,
  "layers": [
@@ -6628,7 +6626,8 @@
     "faceLeft": true,
     "patrol": 192,
     "dormant": true,
-    "boss": true
+    "boss": true,
+    "needsPower": "charge_shot|wave|boomerang|boomerang_charge|plasma_bomb"
    }
   },
   {
@@ -10032,6 +10031,37 @@
     "text": "Station de pouvoirs. Pour la suite : le Planeur, la Téléportation. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
     "auto": true
    }
+  },
+  {
+   "id": "station_4_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    7316.0,
+    754.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "charge_shot",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_4",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    7260.0,
+    808.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : le Tir chargé. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
   }
  ],
  "events": [
@@ -10312,7 +10342,7 @@
  },
  "metadata": {
   "generator": "tools/levelgen/glacior_01.py",
-  "revision": 9
+  "revision": 10
  },
  "killY": 1176,
  "maxPowers": 4,

@@ -81,6 +81,46 @@
       "upcoming": [
         "grapple"
       ]
+    },
+    {
+      "mid": false,
+      "section": "Sous-bois",
+      "sign": [
+        4816.0,
+        352.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            4872.0,
+            286.0
+          ],
+          "power": "dash"
+        }
+      ],
+      "upcoming": [
+        "dash"
+      ]
+    },
+    {
+      "mid": false,
+      "section": "Porte du bosquet",
+      "sign": [
+        5984.0,
+        352.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            6040.0,
+            286.0
+          ],
+          "power": "wave"
+        }
+      ],
+      "upcoming": [
+        "wave"
+      ]
     }
   ]
 }

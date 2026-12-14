@@ -92,9 +92,7 @@
   }
  },
  "startPowers": [
-  "triple_jump",
   "grapple",
-  "teleport",
   "dash"
  ],
  "cameraZoom": 1.0,
@@ -7129,7 +7127,8 @@
     "faceLeft": true,
     "patrol": 192,
     "dormant": true,
-    "boss": true
+    "boss": true,
+    "needsPower": "charge_shot|wave|boomerang|boomerang_charge|plasma_bomb"
    }
   },
   {
@@ -12721,7 +12720,54 @@
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
+    1532.0,
+    690.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "teleport",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_1",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    1476.0,
+    744.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : le Grappin, la Téléportation. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
+  },
+  {
+   "id": "station_2_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
     4252.0,
+    818.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "dash",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_2_2",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    4588.0,
     818.0,
     24.0,
     24.0
@@ -12733,11 +12779,11 @@
    }
   },
   {
-   "id": "station_1_2",
+   "id": "station_2_3",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
-    4588.0,
+    4644.0,
     818.0,
     24.0,
     24.0
@@ -12749,7 +12795,7 @@
    }
   },
   {
-   "id": "station_sign_1",
+   "id": "station_sign_2",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -12764,7 +12810,7 @@
    }
   },
   {
-   "id": "station_2_1",
+   "id": "station_3_1",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -12780,7 +12826,7 @@
    }
   },
   {
-   "id": "station_2_2",
+   "id": "station_3_2",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -12796,7 +12842,7 @@
    }
   },
   {
-   "id": "station_sign_2",
+   "id": "station_sign_3",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -12811,7 +12857,38 @@
    }
   },
   {
-   "id": "station_3_1",
+   "id": "station_4_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    6476.0,
+    818.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "charge_shot",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_4",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    7452.0,
+    936.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : le Tir chargé. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
+  },
+  {
+   "id": "station_5_1",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -12827,7 +12904,23 @@
    }
   },
   {
-   "id": "station_sign_3",
+   "id": "station_5_2",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    7556.0,
+    882.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "teleport",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_5",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -13104,7 +13197,7 @@
  },
  "metadata": {
   "generator": "tools/levelgen/glacior_02.py",
-  "revision": 9
+  "revision": 10
  },
  "killY": 1368,
  "maxPowers": 4,

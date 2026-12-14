@@ -1,4 +1,10 @@
 {
+  "2.158.0": [
+    "Plus de boss affronté avec le seul dash et l'attaque au corps à corps : avant chaque boss de la campagne, une attaque à distance est portée ou proposée par une station de pouvoirs (Onde énergétique, Tir chargé, Lame boomerang, Boomerang chargé ou Bombe plasma, selon le niveau).",
+    "Les niveaux de la campagne commencent avec 2 pouvoirs au lieu de 4 (Les Ruines Suspendues gardent leur départ sans pouvoir, les arènes leurs pouvoirs) : les autres arrivent par les stations, au moment où le parcours les demande.",
+    "Plus de plateformes dans Les Catacombes des Anciens et L'Horizon des événements (sauts au-dessus du vide et une escalade), un checkpoint de plus au Col de Givre, à la Canopée des Ronces et dans ces deux niveaux : plus aucun passage de plus de 132 cases sans checkpoint.",
+    "Les records des 22 niveaux modifiés (tous sauf Les Ruines Suspendues, L'Arène des Échos, Le Cœur d'une Étoile Mourante et les Confins) repartent de zéro ; les anciens restent lisibles, jamais mélangés."
+  ],
   "2.157.0": [
     "Montures volantes (wyverne) pilotables : Saut tenu en vol garde l'altitude, Haut fait monter, Bas fait descendre ; Saut relâché, ses ailes freinent la chute (Bas seul pour piquer). Rappuyer sur Saut en pleine chute la rattrape aussitôt. Elle monte moins vite (140 px/s au lieu de 190). Les records des Pics d'Orage et de la Canopée des Ronces repartent de zéro, la coopération demande la même version.",
     "Sur une monture, la barre des pouvoirs laisse place à ses attaques : une icône par attaque avec sa touche, son coût d'endurance et sa recharge, puis son déplacement (vol, escalade ou nage). Les barres de la monture ne recouvrent plus les pouvoirs.",

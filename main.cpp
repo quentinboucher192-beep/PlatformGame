@@ -355,6 +355,11 @@ int planStationsFromCommandLine(const std::string& folder) {
         if (e->source != ContentSource::Builtin) continue;
         auto level = content.loadLevel(e->id);
         if (!level) continue;
+        // The stations of the previous plan are not part of the level's route (as prepareCampaignRevision):
+        // left in, their tablets would count as offered and the plan would drop them every other run.
+        std::erase_if(level->objects, [](const LevelObject& o) {
+            return (o.type == "power_unlock" && o.prop<bool>("station", false)) || (o.type == "sign" && o.id.rfind("station_sign_", 0) == 0);
+        });
         std::vector<std::string> preferred = level->startPowers;
         if (level->metadata.contains("corePowers"))
             for (const auto& p : level->metadata["corePowers"]) preferred.insert(preferred.begin(), p.get<std::string>());

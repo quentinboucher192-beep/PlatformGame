@@ -1,10 +1,10 @@
 {
   "level": "drakonys_03",
   "powerKeys": {
-    "dash": {
-      "key": "K",
+    "boomerang": {
+      "key": "P",
       "pad": {
-        "button": "b"
+        "button": "leftshoulder"
       }
     }
   }

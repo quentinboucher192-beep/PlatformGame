@@ -109,9 +109,7 @@
  },
  "startPowers": [
   "triple_jump",
-  "grapple",
-  "ground_pound",
-  "glide"
+  "grapple"
  ],
  "cameraZoom": 1.0,
  "layers": [
@@ -5504,7 +5502,8 @@
     "faceLeft": true,
     "patrol": 192,
     "dormant": true,
-    "boss": true
+    "boss": true,
+    "needsPower": "charge_shot|wave|boomerang|boomerang_charge|plasma_bomb"
    }
   },
   {
@@ -10486,7 +10485,54 @@
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
+    1404.0,
+    818.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "ground_pound",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_1",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    1348.0,
+    872.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : le Grappin, la Frappe sismique. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
+  },
+  {
+   "id": "station_2_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
     3860.0,
+    178.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "glide",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_2_2",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    3916.0,
     178.0,
     24.0,
     24.0
@@ -10498,7 +10544,7 @@
    }
   },
   {
-   "id": "station_sign_1",
+   "id": "station_sign_2",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -10513,7 +10559,7 @@
    }
   },
   {
-   "id": "station_2_1",
+   "id": "station_3_1",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -10529,7 +10575,7 @@
    }
   },
   {
-   "id": "station_2_2",
+   "id": "station_3_2",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -10545,7 +10591,7 @@
    }
   },
   {
-   "id": "station_sign_2",
+   "id": "station_sign_3",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -10560,7 +10606,7 @@
    }
   },
   {
-   "id": "station_3_1",
+   "id": "station_4_1",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -10576,7 +10622,7 @@
    }
   },
   {
-   "id": "station_3_2",
+   "id": "station_4_2",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -10592,7 +10638,7 @@
    }
   },
   {
-   "id": "station_3_3",
+   "id": "station_4_3",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -10608,7 +10654,7 @@
    }
   },
   {
-   "id": "station_3_4",
+   "id": "station_4_4",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -10624,7 +10670,7 @@
    }
   },
   {
-   "id": "station_sign_3",
+   "id": "station_sign_4",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -10639,7 +10685,7 @@
    }
   },
   {
-   "id": "station_4_1",
+   "id": "station_5_1",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -10655,7 +10701,7 @@
    }
   },
   {
-   "id": "station_4_2",
+   "id": "station_5_2",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -10671,7 +10717,7 @@
    }
   },
   {
-   "id": "station_sign_4",
+   "id": "station_sign_5",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -10682,6 +10728,37 @@
    ],
    "props": {
     "text": "Station de pouvoirs. Pour la suite : le Dash, le Planeur, le Grappin. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
+  },
+  {
+   "id": "station_6_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    6972.0,
+    722.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "charge_shot",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_6",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    6916.0,
+    776.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : le Tir chargé. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
     "auto": true
    }
   }
@@ -11027,7 +11104,7 @@
  },
  "metadata": {
   "generator": "tools/levelgen/glacior_03.py",
-  "revision": 9
+  "revision": 10
  },
  "killY": 1304,
  "maxPowers": 4,

@@ -114,9 +114,7 @@
  },
  "startPowers": [
   "dash",
-  "glide",
-  "grapple",
-  "shield"
+  "glide"
  ],
  "cameraZoom": 1.0,
  "layers": [
@@ -3557,7 +3555,8 @@
     "faceLeft": true,
     "patrol": 96,
     "dormant": true,
-    "boss": true
+    "boss": true,
+    "needsPower": "plasma_bomb|wave|charge_shot|boomerang|boomerang_charge"
    }
   },
   {
@@ -3754,6 +3753,37 @@
    "props": {
     "material": "nebula_rock"
    }
+  },
+  {
+   "id": "station_1_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    5996.0,
+    562.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "plasma_bomb",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_1",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    5940.0,
+    616.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : la Bombe plasma. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
   }
  ],
  "events": [
@@ -3885,7 +3915,7 @@
  },
  "metadata": {
   "generator": "tools/levelgen/drakonys.py",
-  "revision": 9,
+  "revision": 10,
   "rooms": [
    {
     "type": "rafts",
@@ -3952,10 +3982,11 @@
     "button": "b"
    }
   },
-  "shield": {
-   "key": "O",
+  "plasma_bomb": {
+   "key": "H",
    "pad": {
-    "button": "leftshoulder"
+    "axis": "righty",
+    "dir": 1
    }
   }
  }

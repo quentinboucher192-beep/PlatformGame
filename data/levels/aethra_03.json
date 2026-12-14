@@ -108,7 +108,6 @@
   }
  },
  "startPowers": [
-  "glide",
   "dash",
   "charge_shot"
  ],
@@ -4832,7 +4831,7 @@
  },
  "metadata": {
   "generator": "tools/levelgen/aethra.py",
-  "revision": 9,
+  "revision": 10,
   "rooms": [
    {
     "type": "garden",

@@ -108,10 +108,8 @@
   }
  },
  "startPowers": [
-  "glide",
-  "grapple",
   "dash",
-  "shield"
+  "glide"
  ],
  "cameraZoom": 1.0,
  "layers": [
@@ -6457,7 +6455,8 @@
     "faceLeft": true,
     "patrol": 192,
     "dormant": true,
-    "boss": true
+    "boss": true,
+    "needsPower": "wave|charge_shot|boomerang|boomerang_charge|plasma_bomb"
    }
   },
   {
@@ -11727,6 +11726,37 @@
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
+    252.0,
+    818.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "grapple",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_1",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    196.0,
+    872.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : le Planeur, le Grappin. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
+  },
+  {
+   "id": "station_2_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
     2316.0,
     930.0,
     24.0,
@@ -11739,7 +11769,7 @@
    }
   },
   {
-   "id": "station_sign_1",
+   "id": "station_sign_2",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -11754,7 +11784,7 @@
    }
   },
   {
-   "id": "station_2_1",
+   "id": "station_3_1",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -11770,7 +11800,7 @@
    }
   },
   {
-   "id": "station_2_2",
+   "id": "station_3_2",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -11786,7 +11816,7 @@
    }
   },
   {
-   "id": "station_2_3",
+   "id": "station_3_3",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -11802,7 +11832,7 @@
    }
   },
   {
-   "id": "station_sign_2",
+   "id": "station_sign_3",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -11817,7 +11847,7 @@
    }
   },
   {
-   "id": "station_3_1",
+   "id": "station_4_1",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -11833,7 +11863,7 @@
    }
   },
   {
-   "id": "station_sign_3",
+   "id": "station_sign_4",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -11848,7 +11878,7 @@
    }
   },
   {
-   "id": "station_4_1",
+   "id": "station_5_1",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -11864,7 +11894,7 @@
    }
   },
   {
-   "id": "station_4_2",
+   "id": "station_5_2",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -11880,7 +11910,7 @@
    }
   },
   {
-   "id": "station_4_3",
+   "id": "station_5_3",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -11896,7 +11926,7 @@
    }
   },
   {
-   "id": "station_4_4",
+   "id": "station_5_4",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -11912,7 +11942,7 @@
    }
   },
   {
-   "id": "station_sign_4",
+   "id": "station_sign_5",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -11927,7 +11957,7 @@
    }
   },
   {
-   "id": "station_5_1",
+   "id": "station_6_1",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
@@ -11943,7 +11973,7 @@
    }
   },
   {
-   "id": "station_sign_5",
+   "id": "station_sign_6",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -11958,12 +11988,59 @@
    }
   },
   {
-   "id": "station_6_1",
+   "id": "station_7_1",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    6988.0,
+    626.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "wave",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_sign_7",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    7900.0,
+    776.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Station de pouvoirs. Pour la suite : l'Onde. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+    "auto": true
+   }
+  },
+  {
+   "id": "station_8_1",
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
     8292.0,
     338.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "glide",
+    "message": "",
+    "station": true
+   }
+  },
+  {
+   "id": "station_8_2",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    7900.0,
+    722.0,
     24.0,
     24.0
    ],
@@ -11974,7 +12051,7 @@
    }
   },
   {
-   "id": "station_sign_6",
+   "id": "station_sign_8",
    "type": "sign",
    "layer": "gameplay",
    "rect": [
@@ -12274,7 +12351,7 @@
  },
  "metadata": {
   "generator": "tools/levelgen/pyralis_01.py",
-  "revision": 9
+  "revision": 10
  },
  "killY": 1136,
  "maxPowers": 4,
@@ -12295,6 +12372,13 @@
    "key": "U",
    "pad": {
     "axis": "lefttrigger",
+    "dir": 1
+   }
+  },
+  "wave": {
+   "key": "L",
+   "pad": {
+    "axis": "righttrigger",
     "dir": 1
    }
   }

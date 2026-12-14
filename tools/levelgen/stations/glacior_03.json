@@ -144,6 +144,27 @@
   "stations": [
     {
       "mid": false,
+      "section": "Pont des glaces",
+      "sign": [
+        1360.0,
+        896.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            1416.0,
+            830.0
+          ],
+          "power": "ground_pound"
+        }
+      ],
+      "upcoming": [
+        "grapple",
+        "ground_pound"
+      ]
+    },
+    {
+      "mid": false,
       "section": "Tour des vents",
       "sign": [
         3816.0,
@@ -153,6 +174,13 @@
         {
           "center": [
             3872.0,
+            190.0
+          ],
+          "power": "glide"
+        },
+        {
+          "center": [
+            3928.0,
             190.0
           ],
           "power": "teleport"
@@ -263,6 +291,26 @@
         "dash",
         "glide",
         "grapple"
+      ]
+    },
+    {
+      "mid": false,
+      "section": "Antichambre du trône",
+      "sign": [
+        6928.0,
+        800.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            6984.0,
+            734.0
+          ],
+          "power": "charge_shot"
+        }
+      ],
+      "upcoming": [
+        "charge_shot"
       ]
     }
   ]

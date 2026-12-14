@@ -725,6 +725,19 @@ std::vector<PowerSection> powerSections(const LevelData& level, const ContentDat
 /// one wanted (one choice window at a time).
 constexpr float kStationTabletHeight = 66.0f;
 
+/// 2.158: a boss is never fought with the dash and the melee attack alone: one of these is
+/// carried or offered by a station before it (the first one unless the level names others).
+static const std::vector<std::string> kRangedPowers = {"wave", "charge_shot", "boomerang", "boomerang_charge", "plasma_bomb"};
+
+/// `needsPower` of a level object: one power, or alternatives "a|b" (the first one is offered).
+static std::vector<std::string> alternatives(const std::string& s) {
+    std::vector<std::string> out;
+    size_t from = 0;
+    for (size_t bar; (bar = s.find('|', from)) != std::string::npos; from = bar + 1) out.push_back(s.substr(from, bar - from));
+    out.push_back(s.substr(from));
+    return out;
+}
+
 std::vector<PowerStation> planPowerStations(const LevelData& level, const ContentDatabase& content) {
     std::vector<PowerStation> stations;
     int slots = level.powerSlots();
@@ -792,7 +805,7 @@ std::vector<PowerStation> planPowerStations(const LevelData& level, const Conten
     };
     for (const auto& o : level.objects) {
         Event e;
-        if (!o.propStr("needsPower").empty()) e.needs = {o.propStr("needsPower")};  // set by the level designer
+        if (!o.propStr("needsPower").empty()) e.needs = alternatives(o.propStr("needsPower"));  // set by the level designer
         else if (o.type == "power_gate") {
             e.needs = {o.propStr("power")};
             if (e.needs.front() == "impulse") e.needs.push_back("plasma_bomb");  // the bomb breaks rock too
@@ -800,6 +813,7 @@ std::vector<PowerStation> planPowerStations(const LevelData& level, const Conten
         else if (o.type == "grapple_point") e.needs = {"grapple"};
         else if (o.type == "updraft") e.needs = {"glide"};
         else if (o.type == "receptor") e.needs = {"wave", "charge_shot"};
+        else if (o.type == "enemy" && o.prop<bool>("boss", false)) e.needs = kRangedPowers;
         else if (o.type == "damage_zone" && o.prop<bool>("shieldProtects", false)) e.needs = {"shield"}, e.optional = true;
         else if (o.type == "power_unlock") e.tablet = o.propStr("power");
         else continue;
