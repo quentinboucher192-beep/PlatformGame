@@ -183,7 +183,7 @@ TEST_CASE("Mounts (2.155): tamed only weak enough, counted as beaten, gone from 
     const Mount* m = r.p().mount();
     CHECK(m->hp == 3.0f && m->stamina == 50.0f);
     const Vec2 size = r.p().box.size();
-    CHECK(size.x == r.p().mountedSize(*m->def).x && size.y == r.p().mountedSize(*m->def).y);
+    CHECK(size.x == r.p().mountedSize(*m->def, true).x && size.y == r.p().mountedSize(*m->def, true).y);
     // faster on it: its speed × hers
     PlayerInput right;
     right.move.x = 1.0f;
@@ -259,6 +259,14 @@ TEST_CASE("Mounts (2.157): a flyer is steered on its endurance, glides without i
     CHECK(r.p().mount()->stamina < 40.0f);
     r.steps(30);  // let go: its wings slow its fall
     CHECK(r.p().vel.y > 0.0f && r.p().vel.y <= 151.0f);
+    PlayerInput again = jump;  // pressed again: it catches itself at once and holds its height
+    again.pressed[static_cast<int>(Action::Jump)] = true;
+    r.step(again);
+    r.steps(14, jump);
+    CHECK(std::abs(r.p().vel.y) < 1.0f);
+    const float caught = r.p().feet().y;
+    r.steps(20, jump);
+    CHECK(std::abs(r.p().feet().y - caught) < 1.0f);
     r.steps(150, up);  // its endurance spent: Jump held, it glides down
     CHECK(r.p().mount()->stamina == 0.0f);
     CHECK(r.p().vel.y > 0.0f && r.p().vel.y <= 61.0f);

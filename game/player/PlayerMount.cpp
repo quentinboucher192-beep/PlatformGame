@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 
 #include "engine/resources/ResourceManager.h"
 #include "game/enemies/Enemy.h"
@@ -28,13 +29,12 @@ AnimationSetPtr mountAnimation(GameWorld& w, const EnemyDefinition& d) {
     return set;
 }
 
-/// Its attacks' keys: Attack, then the keys of the power slots 1 to 3.
-constexpr Action kAttackKeys[EnemyMount::kMaxAttacks] = {Action::Attack, Action::PowerSlot1, Action::PowerSlot2, Action::PowerSlot3};
+static_assert(std::size(kMountAttackKeys) == EnemyMount::kMaxAttacks, "one key per attack");
 
 }  // namespace
 
-Vec2 Player::mountedSize(const EnemyDefinition& def) const {
-    const float h = def.size.y * (1.0f - def.mount->seat) + cfg_.size.y;
+Vec2 Player::mountedSize(const EnemyDefinition& def, bool seated) const {
+    const float h = seated ? def.size.y * def.mount->seat + cfg_.size.y - kSeatedDrop : def.size.y * (1.0f - def.mount->seat) + cfg_.size.y;
     return {std::max(def.size.x, cfg_.size.x), std::max(h, def.size.y)};
 }
 
@@ -42,7 +42,8 @@ bool Player::mountUp(GameWorld& w, std::shared_ptr<const EnemyDefinition> shared
     const EnemyDefinition& def = *shared;
     if (!def.mount || mount_) return false;
     const Rect before = box;
-    box = Rect::fromBottomCenter(at, mountedSize(def));
+    const bool seated = w.simulationVersion() >= kFlyerControlSimulation;
+    box = Rect::fromBottomCenter(at, mountedSize(def, seated));
     // Off the walls it would overlap where it stands (a creature flush against one); no room: she stays as she was.
     if (w.physics().overlapsSolid(box, moveOptions()) && !fitWiderHitbox(w, Rect::fromBottomCenter(at, cfg_.size))) {
         box = before;
@@ -54,6 +55,7 @@ bool Player::mountUp(GameWorld& w, std::shared_ptr<const EnemyDefinition> shared
     m.def = shared;
     m.hp = hp;
     m.stamina = std::min(stamina, def.mount->stamina);
+    m.seated = seated;
     m.anim.setSet(mountAnimation(w, def));
     m.anim.play("idle", true);
     mount_ = std::move(m);
@@ -136,7 +138,10 @@ Player::MountTarget Player::findMountTarget(const GameWorld& w) const {
 
 Vec2 Player::spriteFeet(float alpha) const {
     Vec2 f = renderFeet(alpha);
-    if (mount_) f.y -= mount_->def->size.y * (1.0f - mount_->def->mount->seat);
+    if (mount_) {
+        const EnemyDefinition& d = *mount_->def;
+        f.y -= mount_->seated ? d.size.y * d.mount->seat - kSeatedDrop : d.size.y * (1.0f - d.mount->seat);
+    }
     return f;
 }
 
@@ -167,12 +172,14 @@ void Player::stepMountEffort(GameWorld& w, const PlayerInput& in, float dt) {
         case MountKind::Flyer:
             if (w.simulationVersion() >= kFlyerControlSimulation) {
                 if (grounded_ || inWater) break;
-                const bool held = in.isHeld(Action::Jump) && jumpBufferTimer_ <= 0.0f;
+                // Jump held at once (no wait for the jump buffer: pressed again, it beats its wings again).
+                const bool held = in.isHeld(Action::Jump);
                 if (held && mt.stamina > 0.0f) {
                     // Steered on its endurance: Up climbs, Down comes down, else it holds its height (a jump rising
-                    // faster is never slowed).
+                    // faster is never slowed). Its wing beat outweighs Nova's falling gravity (×1.65) twice over: a
+                    // fall is caught within a fraction of a second.
                     const float target = in.move.y < -0.3f ? -m.effortSpeed : (in.move.y > 0.3f ? m.effortSpeed * 0.7f : 0.0f);
-                    if (vel.y > target) vel.y = approach(vel.y, target, 1400.0f * dt);
+                    if (vel.y > target) vel.y = approach(vel.y, target, 2600.0f * dt);
                     mt.stamina = std::max(0.0f, mt.stamina - m.effortCost * dt);
                     mt.exerting = true;
                     jumpCutAvailable_ = false;
@@ -226,7 +233,7 @@ void Player::stepMountEffort(GameWorld& w, const PlayerInput& in, float dt) {
 void Player::handleMountAttacks(GameWorld& w, const PlayerInput& in) {
     const EnemyMount& m = *mount_->def->mount;
     for (size_t i = 0; i < m.attacks.size() && i < EnemyMount::kMaxAttacks; ++i)
-        if (in.isPressed(kAttackKeys[i])) {
+        if (in.isPressed(kMountAttackKeys[i])) {
             mountAttack(w, i);
             return;  // one attack per step
         }

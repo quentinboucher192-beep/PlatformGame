@@ -499,7 +499,8 @@ la place de ceux de Nova ; à 0, elle s'enfuit et Nova est éjectée, invulnéra
 pilote (2.157, simulation 25) : Saut tenu en l'air garde l'altitude, Haut monte, Bas descend ; Saut relâché, ses ailes
 freinent la chute (Bas seul pour piquer). À 0, il plane. Interagir la fait descendre (au sol, sauf un volant ; dans l'eau pour un nageur) : elle attend là, comme elle
 a été laissée. Sur elle, ni pouvoirs ni coups de Nova : ses attaques à la place (Attaque, puis les touches des
-pouvoirs 1 à 3). Pas de boss (`boss`) domptable. Les replays d'avant la 2.155 (simulation 24) ne domptent jamais.
+pouvoirs 1 à 3) : le HUD montre alors ses attaques (icônes `ui/icons_mount.png`, touche, coût, recharge) au lieu des
+pouvoirs, et le menu pause son « Guide de la monture ». Pas de boss (`boss`) domptable. Les replays d'avant la 2.155 (simulation 24) ne domptent jamais.
 
 | Champ | Type | Défaut | Valeurs | Sens |
 |---|---|---|---|---|
@@ -509,7 +510,7 @@ pouvoirs 1 à 3). Pas de boss (`boss`) domptable. Les replays d'avant la 2.155 (
 | `hp` | nombre | `6` | 1 à 1000 | ses PV une fois domptée |
 | `jump` | nombre | `1.15` | 0,5 à 2 | saut (× celui de Nova) |
 | `kind` | liste | `runner` | `runner`, `flyer`, `climber`, `swimmer` | coureur, volant, grimpeur (s'accroche aux murs), nageur |
-| `seat` | nombre | `0.45` | 0 à 1 | hauteur de la selle (part de sa hauteur sous Nova) |
+| `seat` | nombre | `0.45` | 0 à 1 | hauteur de la selle, comptée depuis ses pattes (part de sa hauteur sous Nova, assise dessus depuis la 2.157) |
 | `speed` | nombre | `1.3` | 0,5 à 3 | course (× celle de Nova) |
 | `stamina` | nombre | `100` | 10 à 1000 | endurance |
 | `staminaRegen` | nombre | `35` | 0 à 1000 | endurance rendue par seconde |

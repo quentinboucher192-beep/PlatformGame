@@ -5,6 +5,7 @@
 //   --spawn <x>,<y>         with --level: start at this position (pixels), skipping the intro
 //   --pause                 with --level (or --raid-test, 2.113): open the pause menu once playing (screenshots)
 //   --boss-attack <id>      with --level: the active boss uses this attack whenever it can (screenshots)
+//   --ride <enemy id>       with --level: Nova starts riding this tameable creature (screenshots; never counts)
 //   --editor [<id>]         start in the level editor (--editor-help: with its help open)
 //   --tutorial              start the tutorial of the first launch at once (--tutorial-welcome: its welcome)
 //   --enemy-editor          start in the enemy editor (--enemy-parts: Boss › Parties open, 2.76.2)
@@ -96,6 +97,7 @@
 //   --online-focus <name>   with --online: select the globe marker of this player
 //   --online-open <what>    with --online: open register | login | settings |
 //                           profile:<name> | replay:<name> (automated screenshots)
+//                           (with --level --pause: powerkeys | mountguide)
 //   --online-server <url>   Cosmic Online server to use (else data/online/config.json)
 //   --clans [<clan id>]     open ONLINE › CLANS (on that clan's page)
 //   --raid-event <id>       with --clans (screenshots): the sheet of that raid event over it
@@ -922,6 +924,7 @@ int main(int argc, char** argv) {
         opt.openPause = has("--pause") || has("--pause-after");
         opt.pauseAfter = static_cast<float>(std::atof(value("--pause-after").c_str()));
         opt.forceBossAttack = value("--boss-attack");
+        opt.rideMount = value("--ride");
         opt.forceBossPhase = std::atoi(value("--boss-phase").c_str());
         // --training-from <checkpoint>: a section training from that checkpoint (automated checks;
         // "start" = from the level's start to its first checkpoint).

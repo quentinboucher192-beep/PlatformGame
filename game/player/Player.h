@@ -77,8 +77,15 @@ constexpr int kMountSimulation = 24;
 /// 2.157 (simulation 25): a flyer is steered. Jump held in the air holds its height, Up climbs, Down comes down;
 /// Jump let go, its wings slow its fall (Down alone dives). Before, held Jump only climbed and it fell like Nova.
 constexpr int kFlyerControlSimulation = 25;
+/// 2.157 (simulation 25): she sits on its saddle, `seat` of its height above its feet (docs/ENEMY_FORMAT.md), her hips
+/// on it and her legs along its flank: her box over it is her height less this. Before, the seat was counted from its
+/// top (she stood almost on the ground in front of a tall creature).
+constexpr float kSeatedDrop = 6.0f;
 /// How far from her box she reaches a creature to tame or to ride (px).
 constexpr float kMountReach = 10.0f;
+/// 2.155: the keys of a ridden creature's attacks: Attack, then the keys of the power slots 1 to 3 (2.157: its bar in
+/// the HUD shows them under its attacks).
+inline constexpr Action kMountAttackKeys[4] = {Action::Attack, Action::PowerSlot1, Action::PowerSlot2, Action::PowerSlot3};
 
 /// 2.155: the creature she rides. Its health takes the blows meant for her; its endurance pays for its flight, its
 /// climb and its attacks. Simulation state (hashed while she rides), but its animation, which is display only.
@@ -90,6 +97,7 @@ struct Mount {
     float attackPose = 0.0f;          // display: its attack clip, her « cast » pose
     float hurtFlash = 0.0f;           // display
     bool exerting = false;            // its flight or climb this step (no endurance back)
+    bool seated = false;              // 2.157 (simulation 25): on its saddle (kSeatedDrop), else as in simulation 24
     Animator anim;                    // display only
 };
 
@@ -293,7 +301,7 @@ public:
     /// Its health at 0 (`eject`: she is thrown up, out of reach for a while) or her death: it runs away for good.
     void loseMount(GameWorld& w, bool eject);
     /// The box of the two of them (her seated on it).
-    Vec2 mountedSize(const EnemyDefinition& def) const;
+    Vec2 mountedSize(const EnemyDefinition& def, bool seated) const;
     /// What Interact would ride or tame now (simulation 24): a creature left standing (index in
     /// GameWorld::parkedMounts), else the nearest one weak enough to tame; neither: parked < 0 and no enemy.
     struct MountTarget {

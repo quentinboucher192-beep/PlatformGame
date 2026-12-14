@@ -18,6 +18,7 @@
 namespace cosmic {
 
 struct ReplayData;
+struct EnemyDefinition;
 struct GameplaySettings;
 struct PreparedStart;
 
@@ -40,6 +41,8 @@ struct PlayOptions {
     float pauseAfter = 0.0f;  // screenshots: open the pause menu after this many seconds of play
     /// Automated screenshots: the active boss uses this attack whenever it can.
     std::string forceBossAttack;
+    /// Automated screenshots (2.157): Nova starts riding this creature (an enemy with a `mount` block); never counts.
+    std::string rideMount;
     /// Automated screenshots (2.33): the active boss jumps to this phase (1 = the first) as
     /// soon as its fight starts; one more than its phases = its last stand.
     int forceBossPhase = 0;
@@ -277,6 +280,8 @@ std::unique_ptr<Scene> makeChallengeStart(GameServices& g, const std::string& ch
 std::unique_ptr<Scene> makeChallengeRun(GameServices& g, const std::string& challengeId, bool practice);
 /// Help: every power of the player with a live example (pushed over the current screen).
 std::unique_ptr<Scene> makePowerGuide(GameServices& g, int page = 0);
+/// 2.157 (pause menu): the creatures Nova rides or can tame in this level, their attacks, keys and movement.
+std::unique_ptr<Scene> makeMountGuide(GameServices& g, std::vector<EnemyDefinition> defs);
 std::unique_ptr<Scene> makeLevelEditor(GameServices& g, const std::string& levelId);
 /// ADMINISTRATION › Campagne (2.45): a campaign level edited as a new revision, published online
 /// (« Publier la révision… ») from the revision `baseVersion` that is current on the server.

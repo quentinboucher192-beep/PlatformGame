@@ -556,6 +556,18 @@
    ]
   },
   {
+   "fr": "+{0}/s au sol",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
+   "fr": "+{0}/s dans l'eau",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
    "fr": "- - - verrouillé",
    "where": [
     "ui/screens/RaidBranchScene.cpp"
@@ -4650,6 +4662,12 @@
    "fr": "alliés relevés {0}",
    "where": [
     "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
+   "fr": "Allonge",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
    ]
   },
   {
@@ -11530,6 +11548,18 @@
    ]
   },
   {
+   "fr": "avec Saut : descend",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
+   "fr": "avec Saut : monte",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
    "fr": "Avec un compte",
    "where": [
     "ui/screens/ChallengesScene.cpp"
@@ -17823,6 +17853,12 @@
    ]
   },
   {
+   "fr": "Cette créature n'attaque pas.",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
    "fr": "Cette entité a des modifications non enregistrées.",
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp"
@@ -24036,6 +24072,18 @@
    ]
   },
   {
+   "fr": "contre un mur : descend",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
+   "fr": "contre un mur : grimpe",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
    "fr": "Contre-la-montre",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
@@ -26249,6 +26297,18 @@
    ]
   },
   {
+   "fr": "Crache un tir vers la direction visée, jusqu'à {0} px.",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
+   "fr": "Crache {0} tirs en éventail vers la direction visée, jusqu'à {1} px.",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
    "fr": "Crans par tour (0 = continu)",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -27977,6 +28037,24 @@
    "fr": "Dans l'arène : {0} {1} (en or) à tenir ensemble · le gigaboss en rouge",
    "where": [
     "ui/screens/RaidSheetsScene.cpp"
+   ]
+  },
+  {
+   "fr": "dans l'eau : plonge",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
+   "fr": "dans l'eau : remonte",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
+   "fr": "Dans l'eau, il nage dans toutes les directions à {0} px/s.",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
    ]
   },
   {
@@ -33238,7 +33316,8 @@
     "game/powers/PowerStats.cpp",
     "ui/online/ContribBoard.cpp",
     "ui/online/ContribTable.cpp",
-    "ui/online/RaidHud.cpp"
+    "ui/online/RaidHud.cpp",
+    "ui/screens/MountGuideScene.cpp"
    ]
   },
   {
@@ -33883,7 +33962,8 @@
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/BossStatsScene.cpp",
-    "ui/screens/CreatureArt.cpp"
+    "ui/screens/CreatureArt.cpp",
+    "ui/screens/MountGuideScene.cpp"
    ]
   },
   {
@@ -34430,6 +34510,12 @@
    "fr": "Effondrée",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Effort",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
    ]
   },
   {
@@ -35523,6 +35609,12 @@
    ]
   },
   {
+   "fr": "En l'air, il vole sur son endurance ; sans elle, il plane.",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
    "fr": "En lecture",
    "where": [
     "ui/screens/CollectionScene.cpp"
@@ -36127,7 +36219,8 @@
    "where": [
     "data/achievements/achievements.json",
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
-    "game/gameplay/Hud.cpp"
+    "game/gameplay/Hud.cpp",
+    "ui/screens/MountGuideScene.cpp"
    ]
   },
   {
@@ -41235,6 +41328,12 @@
    ]
   },
   {
+   "fr": "Fonce droit devant sur {0} px et frappe tout ce qu'il traverse.",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
    "fr": "fond",
    "where": [
     "ui/screens/DomeArt.cpp",
@@ -41777,6 +41876,12 @@
     "data/enemies/echo_archon_catacombs.json",
     "data/enemies/echo_thornwarden.json",
     "data/enemies/thornwarden.json"
+   ]
+  },
+  {
+   "fr": "Frappe le sol : touche tout ce qui l'entoure, jusqu'à {0} px de ses pattes.",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
    ]
   },
   {
@@ -45384,6 +45489,18 @@
    ]
   },
   {
+   "fr": "GUIDE DE LA MONTURE",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
+   "fr": "Guide de la monture",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "GUIDE DES POUVOIRS",
    "where": [
     "ui/screens/PowerGuideScene.cpp"
@@ -47165,6 +47282,12 @@
    "fr": "Il bat toutes les {0} s (phases 1 / 2 / 3) ; un battement sur {1} est fort : une onde de {2} px de haut court au sol de ses deux côtés jusqu'aux murs, à {3} px/s.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Il court et saute avec les touches de Nova.",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
    ]
   },
   {
@@ -66723,6 +66846,12 @@
    ]
   },
   {
+   "fr": "Menu pause, onglet Réglages : « Guide de la monture », ses points de vie, son endurance, son déplacement et chacune de ses attaques avec sa touche, son coût, sa recharge et sa portée.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Menu principal",
    "where": [
     "data/music/tracks.json",
@@ -68857,7 +68986,7 @@
    ]
   },
   {
-   "fr": "Montures volantes (wyverne) pilotables : Saut tenu en vol garde l'altitude, Haut fait monter, Bas fait descendre ; Saut relâché, ses ailes freinent la chute (Bas seul pour piquer). Elle monte moins vite (140 px/s au lieu de 190). Les records des Pics d'Orage et de la Canopée des Ronces repartent de zéro, la coopération demande la même version.",
+   "fr": "Montures volantes (wyverne) pilotables : Saut tenu en vol garde l'altitude, Haut fait monter, Bas fait descendre ; Saut relâché, ses ailes freinent la chute (Bas seul pour piquer). Rappuyer sur Saut en pleine chute la rattrape aussitôt. Elle monte moins vite (140 px/s au lieu de 190). Les records des Pics d'Orage et de la Canopée des Ronces repartent de zéro, la coopération demande la même version.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -68921,6 +69050,12 @@
    "fr": "Morceaux de terrain en mémoire",
    "where": [
     "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Mord juste devant lui, jusqu'à {0} px.",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
    ]
   },
   {
@@ -72536,6 +72671,12 @@
    "fr": "Nova rebondit sur sa tête",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Nova s'assoit sur la selle de sa monture au lieu de se tenir devant elle.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -81464,7 +81605,8 @@
     "editors/level_editor/LevelEditorDialogs.cpp",
     "game/online/EnemyChanges.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
-    "ui/screens/BossStatsScene.cpp"
+    "ui/screens/BossStatsScene.cpp",
+    "ui/screens/MountGuideScene.cpp"
    ]
   },
   {
@@ -81849,7 +81991,8 @@
     "data/raids/horloger_sheets.json",
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "game/enemies/BossAttackSheet.cpp",
-    "game/powers/PowerStats.cpp"
+    "game/powers/PowerStats.cpp",
+    "ui/screens/MountGuideScene.cpp"
    ]
   },
   {
@@ -82336,6 +82479,12 @@
    "where": [
     "data/cosmetics/cosmetics.json",
     "game/cosmetics/CreationLooks.cpp"
+   ]
+  },
+  {
+   "fr": "Poussé contre un mur, il s'y accroche et grimpe sur son endurance.",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
    ]
   },
   {
@@ -86918,6 +87067,7 @@
     "game/levels/ObjectTypes.cpp",
     "game/powers/PowerStats.cpp",
     "ui/screens/CreatureArt.cpp",
+    "ui/screens/MountGuideScene.cpp",
     "ui/widgets/HitPartsView.cpp"
    ]
   },
@@ -87276,7 +87426,8 @@
    "fr": "Recharge",
    "where": [
     "game/enemies/BossAttackSheet.cpp",
-    "game/powers/PowerStats.cpp"
+    "game/powers/PowerStats.cpp",
+    "ui/screens/MountGuideScene.cpp"
    ]
   },
   {
@@ -90999,6 +91150,7 @@
     "ui/screens/HorlogerDome.cpp",
     "ui/screens/LevelPowerKeysScene.cpp",
     "ui/screens/LoadingScreen.cpp",
+    "ui/screens/MountGuideScene.cpp",
     "ui/screens/OnlineAccountScene.cpp",
     "ui/screens/PowerGuideScene.cpp",
     "ui/screens/RaidContribScene.cpp",
@@ -93067,7 +93219,8 @@
   {
    "fr": "Récupération",
    "where": [
-    "game/enemies/BossAttackSheet.cpp"
+    "game/enemies/BossAttackSheet.cpp",
+    "ui/screens/MountGuideScene.cpp"
    ]
   },
   {
@@ -95488,6 +95641,12 @@
    ]
   },
   {
+   "fr": "Saut (Nova = 100 %)",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
    "fr": "Saut + double saut + Impulsion pour gravir la falaise.",
    "where": [
     "data/levels/sylvanox_01.json"
@@ -95634,6 +95793,12 @@
    "fr": "Saut, double saut, puis un troisième élan : visez la corniche.",
    "where": [
     "data/levels/glacior_01.json"
+   ]
+  },
+  {
+   "fr": "saute",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
    ]
   },
   {
@@ -97140,6 +97305,12 @@
    ]
   },
   {
+   "fr": "Ses attaques, ses touches et son déplacement",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "ses balayages traversent les étages",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -97378,6 +97549,12 @@
    "fr": "Ses plumes s'embrasent : les cendres pleuvent !",
    "where": [
     "data/enemies/phenix.json"
+   ]
+  },
+  {
+   "fr": "Ses points de vie encaissent les coups à la place de Nova ; à zéro, il s'enfuit. Interagir : descendre (au sol, sauf un volant) puis remonter. Les pouvoirs de Nova se reposent pendant qu'elle le monte. Son endurance revient au repos sur le sol (dans l'eau pour un nageur).",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
    ]
   },
   {
@@ -101710,6 +101887,12 @@
    ]
   },
   {
+   "fr": "Sur une monture, la barre des pouvoirs laisse place à ses attaques : une icône par attaque avec sa touche, son coût d'endurance et sa recharge, puis son déplacement (vol, escalade ou nage). Les barres de la monture ne recouvrent plus les pouvoirs.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "sur {0}",
    "where": [
     "ui/screens/AchievementsScene.cpp",
@@ -104002,6 +104185,12 @@
    "fr": "Tenté {0} fois, jamais terminé",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
+   ]
+  },
+  {
+   "fr": "tenu : garde l'altitude",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
    ]
   },
   {
@@ -114491,6 +114680,12 @@
    ]
   },
   {
+   "fr": "Vitesse (Nova = 100 %)",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
    "fr": "Vitesse (px/s)",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
@@ -119948,6 +120143,12 @@
    ]
   },
   {
+   "fr": "{0} d'endurance/s",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} d'entraînement",
    "where": [
     "ui/screens/SobMontageScene.cpp"
@@ -122324,7 +122525,8 @@
     "data/raids/asterion_sheets.json",
     "data/raids/horloger_sheets.json",
     "game/enemies/BossAttackSheet.cpp",
-    "game/raid/BossHitboxes.cpp"
+    "game/raid/BossHitboxes.cpp",
+    "ui/screens/MountGuideScene.cpp"
    ]
   },
   {

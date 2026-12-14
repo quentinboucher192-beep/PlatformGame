@@ -7,6 +7,8 @@
 #include "game/achievements/AchievementSuggestions.h"
 #include "game/ghost/GhostRace.h"
 #include "game/ghost/StartPosStore.h"
+#include "game/enemies/Enemy.h"
+#include "game/gameplay/GameWorld.h"
 #include "ui/screens/GameScene.h"
 #include "ui/screens/LevelPowerKeysScene.h"
 #include "ui/screens/Navigation.h"
@@ -24,6 +26,22 @@ constexpr Color kGold{255, 205, 110, 255};
 constexpr Color kViolet{190, 150, 255, 255};
 constexpr Color kGreen{110, 225, 150, 255};
 constexpr Color kAmber{255, 180, 74, 255};
+
+/// « Guide de la monture » (2.157): the creature she rides first, then the ones left standing, then the level's tameable ones.
+std::vector<EnemyDefinition> mountDefs(const GameWorld* w) {
+    std::vector<EnemyDefinition> out;
+    if (!w) return out;
+    auto add = [&](const EnemyDefinition& d) {
+        if (!d.mount) return;
+        for (const auto& m : out)
+            if (m.id == d.id) return;
+        out.push_back(d);
+    };
+    if (const Mount* m = w->player().mount()) add(*m->def);
+    for (const auto& p : w->parkedMounts()) add(*p.def);
+    for (const auto& e : w->enemies()) add(e->def());
+    return out;
+}
 
 float readable(UIContext& ui, float ref) { return std::max(ref, 11.5f / ui.scale()); }
 
@@ -64,6 +82,11 @@ void PauseScene::update(float dt) {
     if (!keysOpened_ && g_.onlineOpen.rfind("powerkeys", 0) == 0) {
         keysOpened_ = true;
         g_.app.pushScene(makeLevelPowerKeys(g_, game_.level(), game_.powerKeyExtra(), game_.carriedPowers()));
+    }
+    // … and --online-open mountguide the « Guide de la monture » (2.157).
+    if (!keysOpened_ && g_.onlineOpen == "mountguide") {
+        keysOpened_ = true;
+        if (auto m = mountDefs(game_.world()); !m.empty()) g_.app.pushScene(makeMountGuide(g_, std::move(m)));
     }
 }
 
@@ -405,7 +428,8 @@ void PauseScene::drawSettingsTab() {
     // « Touches de ce niveau » (2.31): when the level has powers used with a key of their own.
     const bool keys = !game_.powerKeys().powers.empty();
     const bool ghostOptions = ghosts && !game_.sectionTraining();  // a section training has them in « Segment »
-    menu_.reserveRows(1 + (ghosts ? 1 : 0) + (ghostOptions ? 1 : 0) + (keys ? 1 : 0) + 2);
+    std::vector<EnemyDefinition> mounts = mountDefs(game_.world());
+    menu_.reserveRows(1 + (ghosts ? 1 : 0) + (ghostOptions ? 1 : 0) + (keys ? 1 : 0) + (mounts.empty() ? 0 : 1) + 2);
     {
         // « Mode concentré »: the reduced HUD (also T / Partage in game). Its « › » (→ on the row, or a click) opens the
         // HUD editor on its « Mode concentré » tab, where the elements it keeps are chosen.
@@ -433,6 +457,10 @@ void PauseScene::drawSettingsTab() {
     if (keys && menu_.row({"levelkeys", "Touches de ce niveau", "Chaque pouvoir garde sa touche dans ce niveau", "settings", kCyan, "pause.level_keys"})) {
         resumeFocus_ = "pause/levelkeys";
         g_.app.pushScene(makeLevelPowerKeys(g_, game_.level(), game_.powerKeyExtra(), game_.carriedPowers()));
+    }
+    if (!mounts.empty() && menu_.row({"mountguide", "Guide de la monture", "Ses attaques, ses touches et son déplacement", "achievements", kViolet})) {
+        resumeFocus_ = "pause/mountguide";
+        g_.app.pushScene(makeMountGuide(g_, std::move(mounts)));
     }
     // « NOUVEAU » on the guide when cards of it changed (2.25), on the settings (menu.settings).
     if (menu_.row({"guide", "Guide des pouvoirs", "Chaque pouvoir expliqué, avec sa démonstration", "achievements", kViolet, "powers.guide"})) {

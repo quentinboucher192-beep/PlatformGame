@@ -101,6 +101,8 @@ enregistre une capture PNG au chemin donné (F12 en jeu écrit dans `screenshots
 utilisateur) ; `--input` rejoue des actions scriptées (identifiants d'`Action` : `jump`,
 `attack`, `interact`… ; depuis la 2.24 les pouvoirs se déclenchent par la touche de leur
 emplacement, `power_slot_1` à `power_slot_8`) ; `--user-dir` isole les données.
+`--ride <monture>` (2.157, ex. `--ride wyverne`) fait partir Nova sur cette monture (une
+créature domptable de `data/enemies`), en entraînement : la partie ne compte pour aucun record.
 
 ### Captures pour la documentation (2.70)
 

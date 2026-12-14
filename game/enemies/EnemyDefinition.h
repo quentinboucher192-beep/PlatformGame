@@ -413,7 +413,7 @@ struct EnemyMount {
     float staminaRegen = 35.0f;  // per second, at rest on the ground (in the water for a swimmer)
     float effortCost = 30.0f;    // per second of flight (flyer) or of climbing (climber)
     float effortSpeed = 170.0f;  // px/s: its rise (flyer), its climb (climber), its swim (swimmer)
-    float seat = 0.45f;          // where Nova sits: share of its height from its top
+    float seat = 0.45f;          // its saddle: share of its height under Nova (2.157; simulation 24 took it from its top)
     std::vector<MountAttack> attacks;  // at most kMaxAttacks
     static constexpr size_t kMaxAttacks = 4;
 };

@@ -1923,6 +1923,15 @@ void GameScene::update(float dt) {
         g_.app.pushScene(std::make_unique<PowerChoiceScene>(g_, *this));
         return;
     }
+    if (!opt_.rideMount.empty() && !world_->player().mounted()) {
+        // Screenshots (--ride): in the saddle at once; a capture never counts (as a training).
+        if (const EnemyDefinition* d = g_.content.enemy(opt_.rideMount); d && d->mount) {
+            world_->setTraining(true);
+            Player& p = world_->player();
+            p.mountUp(*world_, std::make_shared<const EnemyDefinition>(*d), d->mount->hp, d->mount->stamina, p.feet(), p.facing);
+        }
+        opt_.rideMount.clear();
+    }
     if (!opt_.forceBossAttack.empty())
         if (Enemy* b = world_->activeBoss(); b && b->alive() && (b->state() == EnemyState::Chase || b->state() == EnemyState::Alert ||
                                                                  b->state() == EnemyState::Idle || b->state() == EnemyState::Patrol ||

@@ -1323,6 +1323,10 @@
    "ui/screens/PlanetMapScene.cpp": 4,
    "ui/screens/ResultsScene.cpp": 2
   },
+  "ui/icons_mount.png": {
+   "game/gameplay/Hud.cpp": 1,
+   "ui/screens/MountGuideScene.cpp": 1
+  },
   "ui/icons_powers.png": {
    "editors/level_editor/LevelEditorPowerKeys.cpp": 1,
    "game/gameplay/Hud.cpp": 1,

@@ -298,9 +298,21 @@ int heartsOf(const GameWorld& w) { return w.player().maxHealth(); }
 /// 2.155: riding, the creature's health and endurance under the energy bar: their height (0 on foot).
 float mountRows(const Player& p, float s12, float s8) { return p.mounted() ? 2.0f * (s12 + s8) : 0.0f; }
 float heartSize(int hearts) { return hearts > 12 ? 30.0f : (hearts > 8 ? 36.0f : 44.0f); }
-int powerBoxes(const GameWorld& w) {
-    return std::max(static_cast<int>(w.player().powers().size()), std::max(0, w.player().powerSlots()));
+/// 2.157: riding, the power bar shows the creature's attacks, then its way of moving (flight, climb, swim; a runner
+/// only runs and jumps: no box for it).
+int mountBoxes(const Player& p) {
+    const Mount* m = p.mount();
+    if (!m) return 0;
+    const EnemyMount& mm = *m->def->mount;
+    return static_cast<int>(std::min(mm.attacks.size(), EnemyMount::kMaxAttacks)) + (mm.kind == MountKind::Runner ? 0 : 1);
 }
+int powerBoxes(const Player& p) {
+    if (p.mounted()) return mountBoxes(p);
+    return std::max(static_cast<int>(p.powers().size()), std::max(0, p.powerSlots()));
+}
+int powerBoxes(const GameWorld& w) { return powerBoxes(w.player()); }
+/// The slot counter after the powers (« 2 / 3 »), none while riding.
+bool slotCounter(const Player& p) { return !p.mounted() && p.powerSlots() > 0; }
 }  // namespace
 
 Hud::Place Hud::place(UIContext& ui, const GameWorld& w, const GameplaySettings& s, HudElement e) const {
@@ -316,7 +328,16 @@ Hud::Place Hud::place(UIContext& ui, const GameWorld& w, const GameplaySettings&
     }
     switch (e) {
         case HudElement::Vitals: p.o = {ui.s(40), ui.s(34)}; break;
-        case HudElement::Powers: p.o = {ui.s(40), ui.s(140)}; break;
+        case HudElement::Powers: {
+            p.o = {ui.s(40), ui.s(140)};
+            // 2.157: never under the vitals (taller while riding: the creature's health and endurance).
+            if (hudVisible(s, HudElement::Vitals)) {
+                const Rect v = area(ui, w, HudElement::Vitals, place(ui, w, s, HudElement::Vitals));
+                const Rect a = area(ui, w, e, p);
+                if (a.w > 0.0f && a.intersects(v)) p.o.y += v.bottom() - a.y + ui.s(4);
+            }
+            break;
+        }
         case HudElement::Collectibles: p.o = {W * 0.5f, ui.s(34)}; break;
         case HudElement::Timer: p.o = {W - ui.s(40), ui.s(30)}; break;
         case HudElement::Boss: p.o = {W * 0.5f, H - ui.s(86) * p.k}; break;
@@ -418,7 +439,7 @@ Rect Hud::area(UIContext& ui, const GameWorld& w, HudElement e, const Place& p) 
         case HudElement::Powers: {
             int n = powerBoxes(w);
             if (n <= 0) return {};
-            float textW = w.player().powerSlots() > 0 ? S(10) + ui.text().measure("8 / 8", FontFace::Bold, S(18)).x : 0.0f;
+            float textW = slotCounter(w.player()) ? S(10) + ui.text().measure("8 / 8", FontFace::Bold, S(18)).x : 0.0f;
             return {o.x - S(6), o.y - S(6), static_cast<float>(n) * S(72) - S(18) + textW + S(12), S(54) + S(36) + S(10)};
         }
         case HudElement::Collectibles: return {o.x - S(153), o.y - S(8), S(306), S(50)};
@@ -485,9 +506,9 @@ Vec2 Hud::vitalsSize(UIContext& ui, const Player& p, float k) {
 
 Vec2 Hud::powersSize(UIContext& ui, const Player& p, float k, bool keys) {
     auto S = [&](float v) { return ui.s(v) * k; };
-    const int n = std::max(static_cast<int>(p.powers().size()), std::max(0, p.powerSlots()));
+    const int n = powerBoxes(p);
     if (n <= 0) return {};
-    const float textW = p.powerSlots() > 0 ? S(10) + ui.text().measure("8 / 8", FontFace::Bold, S(18)).x : 0.0f;
+    const float textW = slotCounter(p) ? S(10) + ui.text().measure("8 / 8", FontFace::Bold, S(18)).x : 0.0f;
     return {static_cast<float>(n) * S(72) - S(18) + textW + S(4), S(54) + S(4) + (keys ? S(36) : S(4))};
 }
 
@@ -555,8 +576,80 @@ void Hud::drawVitalsOf(UIContext& ui, const Player& p, float shownHealth, float 
 
 void Hud::drawPowers(UIContext& ui, GameWorld& w, Vec2 o, float k) { drawPowersOf(ui, w.player(), o, k, true); }
 
+namespace {
+
+constexpr const char* kMountIcons = "ui/icons_mount.png";  // tools/assetgen/environment/ui_icons_mount.py
+int mountAttackIcon(const std::string& kind) { return kind == "charge" ? 1 : kind == "stomp" ? 2 : kind == "breath" ? 3 : 0; }
+
+/// 2.157: riding, in the place of the powers: its attacks (their icon by kind, cooldown, endurance cost, key), then its
+/// way of moving lit while it pays for it. Same boxes and pitch as the powers (Hud::powersSize measures both).
+void drawMountBar(UIContext& ui, const Player& p, Vec2 o, float k, bool keys) {
+    auto S = [&](float v) { return ui.s(v) * k; };
+    const Mount& mt = *p.mount();
+    const EnemyMount& mm = *mt.def->mount;
+    const float size = S(54), pitch = size + S(18), room = pitch - S(6);
+    Renderer& r = ui.r();
+    float x = o.x;
+    const float y = o.y;
+    auto keysUnder = [&](const std::vector<Action>& ks, const Rect& box) {
+        if (!keys) return;
+        float gh = S(28);
+        float kw = Glyphs::drawKeys(ui, ks, {0.0f, 0.0f}, gh, false);
+        if (kw > room) {
+            gh *= room / kw;
+            kw = Glyphs::drawKeys(ui, ks, {0.0f, 0.0f}, gh, false);
+        }
+        Glyphs::drawKeys(ui, ks, {box.center().x - kw * 0.5f, box.bottom() + S(22)}, gh);
+    };
+    const size_t n = std::min(mm.attacks.size(), EnemyMount::kMaxAttacks);
+    for (size_t i = 0; i < n; ++i) {
+        const MountAttack& a = mm.attacks[i];
+        const Rect box{x, y, size, size};
+        const float cd = a.cooldown > 0.0f ? std::clamp(mt.cooldown[i] / a.cooldown, 0.0f, 1.0f) : 0.0f;
+        const bool enough = mt.stamina + 1e-4f >= a.stamina;
+        r.fillRoundedRect(box.expanded(S(4)), S(10), {8, 12, 26, 210});
+        ui.icon(kMountIcons, mountAttackIcon(a.kind), 32, box, enough && cd <= 0.0f ? Color::white() : Color{110, 120, 140, 255});
+        if (cd > 0.0f) r.fillRect({box.x, box.y + box.h * (1.0f - cd), box.w, box.h * cd}, {0, 0, 0, 140});
+        if (!enough)
+            r.drawRoundedRect(box.expanded(S(4)), S(10), {255, 77, 109, 160}, S(2));
+        else if (cd <= 0.0f)
+            r.drawRoundedRect(box.expanded(S(4)), S(10), {255, 210, 90, 110}, S(1.5f));
+        // Its endurance cost in the lower right corner, on its own dark pill (fitted to half the box).
+        if (a.stamina > 0.0f) {
+            const std::string c = std::to_string(static_cast<int>(std::lround(a.stamina)));
+            const float fs = ui.fitFont(c, FontFace::Bold, 14.0f * k, box.w * 0.5f - S(6));
+            const Vec2 m = ui.text().measure(c, FontFace::Bold, ui.s(fs));
+            const Rect pill{box.right() - m.x - S(8), box.bottom() - m.y - S(2), m.x + S(8), m.y + S(2)};
+            r.fillRoundedRect(pill, S(5), {6, 10, 22, 220});
+            ui.text().draw(c, pill.center(), style(ui, fs, {255, 226, 120, 255}, FontFace::Bold, Align::Center, VAlign::Middle));
+        }
+        keysUnder({kMountAttackKeys[i]}, box);
+        x += pitch;
+    }
+    if (mm.kind == MountKind::Runner) return;
+    const Rect box{x, y, size, size};
+    const bool tired = mt.stamina <= 0.0f;
+    const int icon = mm.kind == MountKind::Flyer ? 4 : (mm.kind == MountKind::Climber ? 5 : 6);
+    r.fillRoundedRect(box.expanded(S(4)), S(10), {8, 12, 26, 210});
+    ui.icon(kMountIcons, icon, 32, box, tired ? Color{110, 120, 140, 255} : Color::white());
+    if (mt.exerting) {
+        r.drawRoundedRect(box.expanded(S(4)), S(10), {120, 200, 255, 230}, S(3));
+        r.drawGlow(box.center(), size, Color{120, 200, 255, 60});
+    } else {
+        r.drawRoundedRect(box.expanded(S(4)), S(10), tired ? Color{255, 77, 109, 160} : Color{57, 240, 216, 90}, S(1.5f));
+    }
+    // Its keys: Jump for a flyer (Up / Down steer it), toward the wall then Up / Down for a climber, the stick for a swimmer.
+    keysUnder(mm.kind == MountKind::Flyer ? std::vector<Action>{Action::Jump} : std::vector<Action>{Action::MoveUp, Action::MoveDown}, box);
+}
+
+}  // namespace
+
 void Hud::drawPowersOf(UIContext& ui, const Player& p, Vec2 o, float k, bool keys) {
     auto S = [&](float v) { return ui.s(v) * k; };
+    if (p.mounted()) {
+        drawMountBar(ui, p, o, k, keys);  // 2.157: her powers rest while she rides
+        return;
+    }
     if (p.powers().empty() && p.powerSlots() <= 0) return;
     float size = S(54);
     const float pitch = size + S(18);

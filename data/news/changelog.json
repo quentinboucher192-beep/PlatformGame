@@ -1,6 +1,9 @@
 {
   "2.157.0": [
-    "Montures volantes (wyverne) pilotables : Saut tenu en vol garde l'altitude, Haut fait monter, Bas fait descendre ; Saut relâché, ses ailes freinent la chute (Bas seul pour piquer). Elle monte moins vite (140 px/s au lieu de 190). Les records des Pics d'Orage et de la Canopée des Ronces repartent de zéro, la coopération demande la même version."
+    "Montures volantes (wyverne) pilotables : Saut tenu en vol garde l'altitude, Haut fait monter, Bas fait descendre ; Saut relâché, ses ailes freinent la chute (Bas seul pour piquer). Rappuyer sur Saut en pleine chute la rattrape aussitôt. Elle monte moins vite (140 px/s au lieu de 190). Les records des Pics d'Orage et de la Canopée des Ronces repartent de zéro, la coopération demande la même version.",
+    "Sur une monture, la barre des pouvoirs laisse place à ses attaques : une icône par attaque avec sa touche, son coût d'endurance et sa recharge, puis son déplacement (vol, escalade ou nage). Les barres de la monture ne recouvrent plus les pouvoirs.",
+    "Nova s'assoit sur la selle de sa monture au lieu de se tenir devant elle.",
+    "Menu pause, onglet Réglages : « Guide de la monture », ses points de vie, son endurance, son déplacement et chacune de ses attaques avec sa touche, son coût, sa recharge et sa portée."
   ],
   "2.156.0": [
     "Nouvelle planète : Drakonys, la planète des dragons, au-delà des Confins (ouverte une fois Sylvanox, Glacior et Pyralis terminées). Six niveaux tournés vers la plateforme et le contre-la-montre : Les Serres de Braise, Le Col de Givre, Les Pics d'Orage, La Canopée des Ronces, Le Gouffre d'Abysse et L'Arène des Échos draconiques.",
