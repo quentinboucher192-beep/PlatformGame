@@ -72,6 +72,14 @@ RIGS = {
     'mycelia': ('boss_c:mycelia', ['pied', 'visage', 'chapeau', 'racines']),
     'nyxara': ('boss_c:nyxara', ['sphère', 'yeux', 'anneau', 'tentacules']),
     'pyrogyre': ('boss_c:pyrogyre', ['soleil', 'œil', 'anneau', 'flammes']),
+    # 2.155, Drakonys (tools/assetgen/characters/drakonys_sheets.py) : les cinq dragons et le Tricéphale.
+    'dragon_braise': ('drakonys:dragon_braise', ['corps', 'tête', 'cou', 'ailes', 'pattes', 'queue', 'flammes']),
+    'dragon_givre': ('drakonys:dragon_givre', ['corps', 'tête', 'cou', 'ailes', 'pattes', 'queue']),
+    'dragon_orage': ('drakonys:dragon_orage', ['corps', 'tête', 'cou', 'ailes', 'pattes', 'queue']),
+    'dragon_ronce': ('drakonys:dragon_ronce', ['corps', 'tête', 'cou', 'ailes', 'pattes', 'queue', 'buisson']),
+    'dragon_abysse': ('drakonys:dragon_abysse', ['corps', 'tête', 'nageoires']),
+    'tricephale': ('drakonys:tricephale', ['corps', 'tête couronnée', 'tête centrale', 'tête serpent', 'cous', 'ailes',
+                                           'pattes', 'queue']),
 }
 
 
@@ -485,6 +493,8 @@ def rig_generate(name):
         importlib.import_module('boss_a_core').build_one(arg)
     elif mod == 'boss_c':
         importlib.import_module('boss_c_' + arg).build()
+    elif mod == 'drakonys':
+        importlib.import_module('drakonys_sheets').build(only=[arg])
     lab = captured[name].image()
     a, img = load_sheet(f'animations/{name}.json')
     if lab.shape != img.shape or not np.array_equal(lab[:, :, 3] > 0, img[:, :, 3] > 0):

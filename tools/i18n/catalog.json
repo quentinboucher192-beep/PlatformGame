@@ -2821,6 +2821,31 @@
    ]
   },
   {
+   "fr": "Abyssale",
+   "where": [
+    "data/enemies/dragon_abysse.json"
+   ]
+  },
+  {
+   "fr": "Abyssale appelle sa couvée !",
+   "where": [
+    "data/enemies/dragon_abysse.json",
+    "data/enemies/echo_dragon_abysse.json"
+   ]
+  },
+  {
+   "fr": "Abyssale sombre dans les eaux noires. Le gouffre est vaincu.",
+   "where": [
+    "data/levels/drakonys_05.json"
+   ]
+  },
+  {
+   "fr": "ABYSSALE, LE DRAGON DES PROFONDEURS",
+   "where": [
+    "data/enemies/dragon_abysse.json"
+   ]
+  },
+  {
    "fr": "Abysse",
    "where": [
     "data/cosmetics/cosmetics.json",
@@ -4656,6 +4681,12 @@
    "fr": "Alors elle se replia sur elle-même… et s'éveilla affamée. Plus rien ne s'éloignerait jamais d'elle.",
    "where": [
     "data/stories/singularis.json"
+   ]
+  },
+  {
+   "fr": "Alors il rassembla dans son arène les échos des cinq dragons, pour que nul défi ne lui échappe.",
+   "where": [
+    "data/stories/tricephale.json"
    ]
   },
   {
@@ -8207,6 +8238,18 @@
    "fr": "Atterrissage brûlant",
    "where": [
     "data/enemies/pyrrhax.json"
+   ]
+  },
+  {
+   "fr": "Atterrissage des trois souffles",
+   "where": [
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Atterrissage des ténèbres",
+   "where": [
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -12784,6 +12827,8 @@
   {
    "fr": "Blizzard",
    "where": [
+    "data/enemies/dragon_givre.json",
+    "data/enemies/echo_dragon_givre.json",
     "data/enemies/echo_frost_hydra.json",
     "data/enemies/frost_hydra.json"
    ]
@@ -12967,6 +13012,12 @@
     "data/enemies/snow_stalker.json",
     "data/enemies/stalker.json",
     "game/enemies/EnemyDefinition.cpp"
+   ]
+  },
+  {
+   "fr": "Bond de l'éclair",
+   "where": [
+    "data/enemies/dragonnet_orage.json"
    ]
   },
   {
@@ -13431,6 +13482,13 @@
    ]
   },
   {
+   "fr": "Boules d'éclair",
+   "where": [
+    "data/enemies/dragon_orage.json",
+    "data/enemies/echo_dragon_orage.json"
+   ]
+  },
+  {
    "fr": "Boules de feu",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
@@ -13525,6 +13583,31 @@
    ]
   },
   {
+   "fr": "Braisard",
+   "where": [
+    "data/enemies/dragon_braise.json"
+   ]
+  },
+  {
+   "fr": "Braisard appelle sa couvée !",
+   "where": [
+    "data/enemies/dragon_braise.json",
+    "data/enemies/echo_dragon_braise.json"
+   ]
+  },
+  {
+   "fr": "Braisard s'éteint dans un dernier souffle. La route s'ouvre.",
+   "where": [
+    "data/levels/drakonys_01.json"
+   ]
+  },
+  {
+   "fr": "BRAISARD, LE DRAGON DE LA FORGE",
+   "where": [
+    "data/enemies/dragon_braise.json"
+   ]
+  },
+  {
    "fr": "Braise",
    "where": [
     "data/cosmetics/cosmetics.json",
@@ -13536,6 +13619,8 @@
   {
    "fr": "Braises",
    "where": [
+    "data/enemies/dragon_braise.json",
+    "data/enemies/echo_dragon_braise.json",
     "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
@@ -13825,6 +13910,13 @@
    "fr": "bras tampon",
    "where": [
     "game/raid/BibliothecaireRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Brasier",
+   "where": [
+    "data/enemies/dragon_braise.json",
+    "data/enemies/echo_dragon_braise.json"
    ]
   },
   {
@@ -14267,6 +14359,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Bulle des abysses",
+   "where": [
+    "data/enemies/dragonnet_abysse.json"
    ]
   },
   {
@@ -14785,6 +14883,8 @@
   {
    "fr": "Cage de ronces",
    "where": [
+    "data/enemies/dragon_ronce.json",
+    "data/enemies/echo_dragon_ronce.json",
     "data/enemies/echo_mycelia.json",
     "data/enemies/mycelia.json",
     "game/enemies/EnemyDefinition.cpp"
@@ -15288,6 +15388,24 @@
    "fr": "Canopée des Spores, Arène des Échos, Cœur de l'Étoile",
    "where": [
     "data/music/tracks.json"
+   ]
+  },
+  {
+   "fr": "Canopée I",
+   "where": [
+    "data/levels/drakonys_04.json"
+   ]
+  },
+  {
+   "fr": "Canopée II",
+   "where": [
+    "data/levels/drakonys_04.json"
+   ]
+  },
+  {
+   "fr": "Canopée III",
+   "where": [
+    "data/levels/drakonys_04.json"
    ]
   },
   {
@@ -18719,6 +18837,12 @@
    ]
   },
   {
+   "fr": "Chaque région a son dragon mini-boss : Braisard (feu), Givrelle (glace), Fulgor (électrique), Ronceroi (plante) et Abyssale (eau). Tous les ennemis de la planète sont des dragons : cinq dragonnets, un par région.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Chaque section l'une après l'autre en commençant par le front, jusqu'à l'arrivée.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
@@ -20158,6 +20282,12 @@
    ]
   },
   {
+   "fr": "Cinq dragons, puis trois têtes. Une seule vie.",
+   "where": [
+    "data/levels/drakonys_06.json"
+   ]
+  },
+  {
    "fr": "Cinquième étage, est",
    "where": [
     "data/raids/horloger/archives/zone_1.json",
@@ -21339,6 +21469,24 @@
    "fr": "Col des blizzards",
    "where": [
     "data/levels/glacior_01.json"
+   ]
+  },
+  {
+   "fr": "Col I",
+   "where": [
+    "data/levels/drakonys_02.json"
+   ]
+  },
+  {
+   "fr": "Col II",
+   "where": [
+    "data/levels/drakonys_02.json"
+   ]
+  },
+  {
+   "fr": "Col III",
+   "where": [
+    "data/levels/drakonys_02.json"
    ]
   },
   {
@@ -25078,6 +25226,7 @@
    "fr": "Couloir des vents : planez, et surveillez les rayons de givre.",
    "where": [
     "data/levels/aethra_02.json",
+    "data/levels/drakonys_02.json",
     "data/levels/glacior_04.json",
     "data/levels/noyau_02.json"
    ]
@@ -25085,6 +25234,8 @@
   {
    "fr": "Coulée",
    "where": [
+    "data/enemies/dragon_braise.json",
+    "data/enemies/echo_dragon_braise.json",
     "data/enemies/echo_forge_core.json",
     "data/enemies/forge_core.json"
    ]
@@ -25336,6 +25487,13 @@
    ]
   },
   {
+   "fr": "Courant",
+   "where": [
+    "data/enemies/dragon_abysse.json",
+    "data/enemies/echo_dragon_abysse.json"
+   ]
+  },
+  {
    "fr": "Courant ascendant",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -25463,6 +25621,18 @@
    "fr": "Couronne ardente",
    "where": [
     "data/enemies/astrarque.json"
+   ]
+  },
+  {
+   "fr": "Couronne d'ombre",
+   "where": [
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Couronne d'étoiles noires",
+   "where": [
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -25934,6 +26104,52 @@
    ]
   },
   {
+   "fr": "Couvée d'orage",
+   "where": [
+    "data/enemies/dragon_orage.json",
+    "data/enemies/echo_dragon_orage.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Couvée de braise",
+   "where": [
+    "data/enemies/dragon_braise.json",
+    "data/enemies/echo_dragon_braise.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Couvée de givre",
+   "where": [
+    "data/enemies/dragon_givre.json",
+    "data/enemies/echo_dragon_givre.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Couvée de ronce",
+   "where": [
+    "data/enemies/dragon_ronce.json",
+    "data/enemies/echo_dragon_ronce.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Couvée des abysses",
+   "where": [
+    "data/enemies/dragon_abysse.json",
+    "data/enemies/echo_dragon_abysse.json",
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Couvée des cinq",
+   "where": [
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
    "fr": "coût de cette case : {0}",
    "where": [
     "server/site/atelier.js"
@@ -25992,7 +26208,16 @@
   {
    "fr": "Crachat de braise",
    "where": [
-    "data/enemies/pyrrhax.json"
+    "data/enemies/dragonnet_braise.json",
+    "data/enemies/pyrrhax.json",
+    "data/enemies/wyverne.json"
+   ]
+  },
+  {
+   "fr": "Crachat de braises",
+   "where": [
+    "data/enemies/dragon_braise.json",
+    "data/enemies/echo_dragon_braise.json"
    ]
   },
   {
@@ -26001,6 +26226,18 @@
     "data/enemies/burrower.json",
     "data/enemies/ice_burrower.json",
     "data/enemies/lava_burrower.json"
+   ]
+  },
+  {
+   "fr": "Crachat de venin",
+   "where": [
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Crachat gluant",
+   "where": [
+    "data/enemies/drake_grimpeur.json"
    ]
   },
   {
@@ -28673,7 +28910,8 @@
   {
    "fr": "Dernier piqué",
    "where": [
-    "data/enemies/pyrrhax.json"
+    "data/enemies/pyrrhax.json",
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -28710,6 +28948,7 @@
    "fr": "Dernier souffle",
    "where": [
     "data/enemies/pyrrhax.json",
+    "data/enemies/tricephale.json",
     "game/enemies/BossAttackSheet.cpp",
     "ui/screens/BossAttackPreview.cpp",
     "ui/screens/BossStatsScene.cpp",
@@ -29238,6 +29477,12 @@
    "fr": "des parties de la table {0} manquent",
    "where": [
     "server/src/backups.ts"
+   ]
+  },
+  {
+   "fr": "Des pics fendus par la foudre au-dessus d'un gouffre d'acide : courants ascendants, éclairs en rythme, ancrages dans le vide. Une wyverne vole par-dessus tout ; Fulgor, le dragon de la foudre, tonne au bout.",
+   "where": [
+    "data/levels/drakonys_03.json"
    ]
   },
   {
@@ -30766,7 +31011,8 @@
    "fr": "Double piqué",
    "where": [
     "data/enemies/phenix.json",
-    "data/enemies/pyrrhax.json"
+    "data/enemies/pyrrhax.json",
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -30804,9 +31050,120 @@
    ]
   },
   {
+   "fr": "DRAGON VAINCU",
+   "where": [
+    "data/levels/drakonys_01.json",
+    "data/levels/drakonys_02.json",
+    "data/levels/drakonys_03.json",
+    "data/levels/drakonys_04.json",
+    "data/levels/drakonys_05.json"
+   ]
+  },
+  {
+   "fr": "Dragon vaincu",
+   "where": [
+    "data/levels/drakonys_01.json",
+    "data/levels/drakonys_02.json",
+    "data/levels/drakonys_03.json",
+    "data/levels/drakonys_04.json",
+    "data/levels/drakonys_05.json"
+   ]
+  },
+  {
+   "fr": "Dragonnet d'orage",
+   "where": [
+    "data/enemies/dragonnet_orage.json"
+   ]
+  },
+  {
    "fr": "Dragonnet de braise",
    "where": [
-    "data/enemies/dragonnet.json"
+    "data/enemies/dragonnet.json",
+    "data/enemies/dragonnet_braise.json"
+   ]
+  },
+  {
+   "fr": "Dragonnet de givre",
+   "where": [
+    "data/enemies/dragonnet_givre.json"
+   ]
+  },
+  {
+   "fr": "Dragonnet de ronce",
+   "where": [
+    "data/enemies/dragonnet_ronce.json"
+   ]
+  },
+  {
+   "fr": "Dragonnet des abysses",
+   "where": [
+    "data/enemies/dragonnet_abysse.json"
+   ]
+  },
+  {
+   "fr": "Drake coureur",
+   "where": [
+    "data/enemies/drake_coureur.json"
+   ]
+  },
+  {
+   "fr": "Drake grimpeur",
+   "where": [
+    "data/enemies/drake_grimpeur.json"
+   ]
+  },
+  {
+   "fr": "Drake nageur",
+   "where": [
+    "data/enemies/drake_nageur.json"
+   ]
+  },
+  {
+   "fr": "Drakonys",
+   "where": [
+    "data/levels/drakonys_01.json",
+    "data/levels/drakonys_02.json",
+    "data/levels/drakonys_03.json",
+    "data/levels/drakonys_04.json",
+    "data/levels/drakonys_05.json",
+    "data/levels/drakonys_06.json",
+    "data/planets/drakonys.json"
+   ]
+  },
+  {
+   "fr": "Drakonys — L'Arène des Échos draconiques",
+   "where": [
+    "data/levels/drakonys_06.json"
+   ]
+  },
+  {
+   "fr": "Drakonys — La Canopée des Ronces",
+   "where": [
+    "data/levels/drakonys_04.json"
+   ]
+  },
+  {
+   "fr": "Drakonys — Le Col de Givre",
+   "where": [
+    "data/levels/drakonys_02.json"
+   ]
+  },
+  {
+   "fr": "Drakonys — Le Gouffre d'Abysse",
+   "where": [
+    "data/levels/drakonys_05.json"
+   ]
+  },
+  {
+   "fr": "Drakonys — Les Pics d'Orage",
+   "where": [
+    "data/levels/drakonys_03.json"
+   ]
+  },
+  {
+   "fr": "Drakonys — Les Serres de Braise",
+   "where": [
+    "data/levels/drakonys_01.json"
    ]
   },
   {
@@ -31801,6 +32158,12 @@
     "data/levels/confins_04.json",
     "data/levels/confins_05.json",
     "data/levels/confins_06.json",
+    "data/levels/drakonys_01.json",
+    "data/levels/drakonys_02.json",
+    "data/levels/drakonys_03.json",
+    "data/levels/drakonys_04.json",
+    "data/levels/drakonys_05.json",
+    "data/levels/drakonys_06.json",
     "data/levels/glacior_01.json",
     "data/levels/glacior_02.json",
     "data/levels/glacior_03.json",
@@ -31935,6 +32298,12 @@
     "data/levels/confins_04.json",
     "data/levels/confins_05.json",
     "data/levels/confins_06.json",
+    "data/levels/drakonys_01.json",
+    "data/levels/drakonys_02.json",
+    "data/levels/drakonys_03.json",
+    "data/levels/drakonys_04.json",
+    "data/levels/drakonys_05.json",
+    "data/levels/drakonys_06.json",
     "data/levels/glacior_01.json",
     "data/levels/glacior_02.json",
     "data/levels/glacior_03.json",
@@ -34041,6 +34410,7 @@
   {
    "fr": "Effondrement : le sol cède",
    "where": [
+    "data/levels/drakonys_06.json",
     "data/levels/noyau_03.json"
    ]
   },
@@ -36962,6 +37332,12 @@
    ]
   },
   {
+   "fr": "Entre deux éclairs, il n'y a que le vide : volez.",
+   "where": [
+    "data/levels/drakonys_03.json"
+   ]
+  },
+  {
    "fr": "Entrer dans l'arène",
    "where": [
     "ui/screens/BossTrainingScene.cpp"
@@ -37659,6 +38035,7 @@
   {
    "fr": "Escorte : un soin",
    "where": [
+    "data/levels/drakonys_06.json",
     "data/levels/noyau_03.json"
    ]
   },
@@ -40711,6 +41088,8 @@
   {
    "fr": "Floraison",
    "where": [
+    "data/enemies/dragon_ronce.json",
+    "data/enemies/echo_dragon_ronce.json",
     "data/enemies/echo_spore_queen.json",
     "data/enemies/spore_queen.json"
    ]
@@ -41234,6 +41613,13 @@
    ]
   },
   {
+   "fr": "Foudre",
+   "where": [
+    "data/enemies/dragon_orage.json",
+    "data/enemies/echo_dragon_orage.json"
+   ]
+  },
+  {
    "fr": "Foudre marine",
    "where": [
     "data/enemies/kraken.json"
@@ -41654,6 +42040,38 @@
    ]
   },
   {
+   "fr": "Fulgor",
+   "where": [
+    "data/enemies/dragon_orage.json"
+   ]
+  },
+  {
+   "fr": "Fulgor appelle sa couvée !",
+   "where": [
+    "data/enemies/dragon_orage.json",
+    "data/enemies/echo_dragon_orage.json"
+   ]
+  },
+  {
+   "fr": "Fulgor déchaîne la tempête !",
+   "where": [
+    "data/enemies/dragon_orage.json",
+    "data/enemies/echo_dragon_orage.json"
+   ]
+  },
+  {
+   "fr": "Fulgor se tait. Le ciel des pics s'apaise.",
+   "where": [
+    "data/levels/drakonys_03.json"
+   ]
+  },
+  {
+   "fr": "FULGOR, LE DRAGON DES ORAGES",
+   "where": [
+    "data/enemies/dragon_orage.json"
+   ]
+  },
+  {
    "fr": "Fumée",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -41916,6 +42334,12 @@
     "data/levels/confins_04.json",
     "data/levels/confins_05.json",
     "data/levels/confins_06.json",
+    "data/levels/drakonys_01.json",
+    "data/levels/drakonys_02.json",
+    "data/levels/drakonys_03.json",
+    "data/levels/drakonys_04.json",
+    "data/levels/drakonys_05.json",
+    "data/levels/drakonys_06.json",
     "data/levels/glacior_01.json",
     "data/levels/glacior_02.json",
     "data/levels/glacior_03.json",
@@ -42408,6 +42832,13 @@
    ]
   },
   {
+   "fr": "Gel",
+   "where": [
+    "data/enemies/dragon_givre.json",
+    "data/enemies/echo_dragon_givre.json"
+   ]
+  },
+  {
    "fr": "Gelé",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -42486,6 +42917,13 @@
    "fr": "Geysers d'acide",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Geysers de lave",
+   "where": [
+    "data/enemies/dragon_braise.json",
+    "data/enemies/echo_dragon_braise.json"
    ]
   },
   {
@@ -43313,6 +43751,38 @@
    ]
   },
   {
+   "fr": "Givrelle",
+   "where": [
+    "data/enemies/dragon_givre.json"
+   ]
+  },
+  {
+   "fr": "Givrelle appelle sa couvée !",
+   "where": [
+    "data/enemies/dragon_givre.json",
+    "data/enemies/echo_dragon_givre.json"
+   ]
+  },
+  {
+   "fr": "Givrelle déchaîne le blizzard !",
+   "where": [
+    "data/enemies/dragon_givre.json",
+    "data/enemies/echo_dragon_givre.json"
+   ]
+  },
+  {
+   "fr": "Givrelle se brise en éclats. Le col est libre.",
+   "where": [
+    "data/levels/drakonys_02.json"
+   ]
+  },
+  {
+   "fr": "GIVRELLE, LA SENTINELLE DE CRISTAL",
+   "where": [
+    "data/enemies/dragon_givre.json"
+   ]
+  },
+  {
    "fr": "Givrite",
    "where": [
     "data/enemies/frost_mite.json"
@@ -43355,6 +43825,7 @@
    "fr": "Glace vive : impossible de s'arrêter net.",
    "where": [
     "data/levels/aethra_02.json",
+    "data/levels/drakonys_02.json",
     "data/levels/glacior_04.json",
     "data/levels/noyau_02.json"
    ]
@@ -43753,6 +44224,12 @@
    ]
   },
   {
+   "fr": "Gouffre",
+   "where": [
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
    "fr": "Gouffre ! Sautez, double sautez, puis Dash en plein vol.",
    "where": [
     "data/levels/sylvanox_01.json"
@@ -43765,6 +44242,24 @@
    ]
   },
   {
+   "fr": "Gouffre I",
+   "where": [
+    "data/levels/drakonys_05.json"
+   ]
+  },
+  {
+   "fr": "Gouffre II",
+   "where": [
+    "data/levels/drakonys_05.json"
+   ]
+  },
+  {
+   "fr": "Gouffre III",
+   "where": [
+    "data/levels/drakonys_05.json"
+   ]
+  },
+  {
    "fr": "Graine d'aube",
    "where": [
     "data/levels/sylvanox_02.json"
@@ -43774,6 +44269,13 @@
    "fr": "Graine de la Mère-Racine",
    "where": [
     "data/levels/aethra_01.json"
+   ]
+  },
+  {
+   "fr": "Grand fond",
+   "where": [
+    "data/enemies/dragon_abysse.json",
+    "data/enemies/echo_dragon_abysse.json"
    ]
   },
   {
@@ -43881,6 +44383,7 @@
    "fr": "Grappin : d'ancrage en ancrage, entre deux tirs.",
    "where": [
     "data/levels/aethra_01.json",
+    "data/levels/drakonys_03.json",
     "data/levels/noyau_02.json",
     "data/levels/sylvanox_04.json"
    ]
@@ -43888,7 +44391,8 @@
   {
    "fr": "Grappin : enchaînez les ancrages.",
    "where": [
-    "data/levels/aethra_04.json"
+    "data/levels/aethra_04.json",
+    "data/levels/drakonys_04.json"
    ]
   },
   {
@@ -43999,6 +44503,7 @@
   {
    "fr": "Gravité : les débris en orbite",
    "where": [
+    "data/levels/drakonys_06.json",
     "data/levels/noyau_03.json"
    ]
   },
@@ -44799,7 +45304,9 @@
    "where": [
     "data/enemies/astrarque.json",
     "data/enemies/cryowyrm.json",
+    "data/enemies/dragon_givre.json",
     "data/enemies/echo_cryowyrm.json",
+    "data/enemies/echo_dragon_givre.json",
     "data/enemies/echo_howling_wyrm.json",
     "data/enemies/howling_wyrm.json"
    ]
@@ -46706,6 +47213,12 @@
    "fr": "Il faiblit ! Encore un effort !",
    "where": [
     "data/levels/glacior_03.json"
+   ]
+  },
+  {
+   "fr": "Il fallut des siècles. Mais un soir, les trois têtes frappèrent ensemble, et la montagne se fendit.",
+   "where": [
+    "data/stories/tricephale.json"
    ]
   },
   {
@@ -49269,6 +49782,12 @@
    ]
   },
   {
+   "fr": "Jet de bulles",
+   "where": [
+    "data/enemies/drake_nageur.json"
+   ]
+  },
+  {
    "fr": "Jet de magma",
    "where": [
     "game/raid/RaidBranch.h"
@@ -49291,6 +49810,13 @@
    "where": [
     "data/raids/essais/jardinier/zone_1.json",
     "data/raids/horloger/serre/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Jet des abysses",
+   "where": [
+    "data/enemies/dragon_abysse.json",
+    "data/enemies/echo_dragon_abysse.json"
    ]
   },
   {
@@ -50129,6 +50655,13 @@
    ]
   },
   {
+   "fr": "Jungle",
+   "where": [
+    "data/enemies/dragon_ronce.json",
+    "data/enemies/echo_dragon_ronce.json"
+   ]
+  },
+  {
    "fr": "Juré",
    "where": [
     "data/achievements/achievements.json"
@@ -50513,6 +51046,7 @@
   {
    "fr": "L'ARÈNE DES ÉCHOS",
    "where": [
+    "data/levels/drakonys_06.json",
     "data/levels/noyau_01.json"
    ]
   },
@@ -50533,6 +51067,24 @@
    "fr": "L'Arène des Échos : seize gardiens à la suite. Ni soin ni checkpoint, une seule vie. Choisissez vos quatre pouvoirs.",
    "where": [
     "data/levels/noyau_01.json"
+   ]
+  },
+  {
+   "fr": "L'Arène des Échos draconiques",
+   "where": [
+    "data/levels/drakonys_06.json"
+   ]
+  },
+  {
+   "fr": "L'Arène des Échos draconiques : cinq dragons à la suite, puis le Dragon à trois têtes. Ni soin ni checkpoint, une seule vie. Choisissez vos quatre pouvoirs.",
+   "where": [
+    "data/levels/drakonys_06.json"
+   ]
+  },
+  {
+   "fr": "L'Arène des Échos draconiques : les échos des cinq dragons à la suite, puis le Tricéphale, dragon à trois têtes en huit phases, avec son histoire racontée avant le combat.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -52066,6 +52618,7 @@
   {
    "fr": "L'étoile morte s'éteint. La sortie est ouverte.",
    "where": [
+    "data/levels/drakonys_06.json",
     "data/levels/noyau_03.json"
    ]
   },
@@ -52217,6 +52770,18 @@
    "fr": "L'œuf (à sa première mort)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "L'Œuf aux trois cœurs",
+   "where": [
+    "data/stories/tricephale.json"
+   ]
+  },
+  {
+   "fr": "L'œuf éclata : il en sortit un dragon à trois têtes, qui se disputaient tout, la proie comme le ciel.",
+   "where": [
+    "data/stories/tricephale.json"
    ]
   },
   {
@@ -52404,6 +52969,18 @@
    "fr": "La candidature a été retirée entre-temps.",
    "where": [
     "server/src/clans.ts"
+   ]
+  },
+  {
+   "fr": "LA CANOPÉE DES RONCES",
+   "where": [
+    "data/levels/drakonys_04.json"
+   ]
+  },
+  {
+   "fr": "La Canopée des Ronces",
+   "where": [
+    "data/levels/drakonys_04.json"
    ]
   },
   {
@@ -52770,6 +53347,13 @@
    "fr": "La Crevasse Hurlante",
    "where": [
     "data/levels/glacior_04.json"
+   ]
+  },
+  {
+   "fr": "La crinière de Braisard s'embrase !",
+   "where": [
+    "data/enemies/dragon_braise.json",
+    "data/enemies/echo_dragon_braise.json"
    ]
   },
   {
@@ -53155,6 +53739,12 @@
    ]
   },
   {
+   "fr": "La galerie est noyée : plongez.",
+   "where": [
+    "data/levels/drakonys_05.json"
+   ]
+  },
+  {
    "fr": "La galerie haute",
    "where": [
     "data/raids/asterion/bras_droit/zone_7.json"
@@ -53194,6 +53784,12 @@
    "fr": "La glace du souffle du Colosse de givre, qui tient un joueur gelé : ses alliés la brisent en la frappant pour le libérer.",
    "where": [
     "data/enemies/colosse_givre_glace.json"
+   ]
+  },
+  {
+   "fr": "La glace ne retient personne : grimpez, ou glissez.",
+   "where": [
+    "data/levels/drakonys_02.json"
    ]
   },
   {
@@ -53332,6 +53928,13 @@
    "fr": "La jambe qui écrase tout",
    "where": [
     "data/raids/asterion_film.json"
+   ]
+  },
+  {
+   "fr": "La jungle de Ronceroi se referme !",
+   "where": [
+    "data/enemies/dragon_ronce.json",
+    "data/enemies/echo_dragon_ronce.json"
    ]
   },
   {
@@ -54047,6 +54650,12 @@
    ]
   },
   {
+   "fr": "La planète des dragons",
+   "where": [
+    "data/planets/drakonys.json"
+   ]
+  },
+  {
    "fr": "La planète des sanctuaires",
    "where": [
     "data/planets/aethra.json"
@@ -54249,6 +54858,16 @@
    "fr": "La rouille rongea ses plaques, ses pistons s'usèrent, sa chaudière surchauffa. Jamais il ne s'arrêta.",
    "where": [
     "data/stories/titan.json"
+   ]
+  },
+  {
+   "fr": "La route des dragons continue.",
+   "where": [
+    "data/levels/drakonys_01.json",
+    "data/levels/drakonys_02.json",
+    "data/levels/drakonys_03.json",
+    "data/levels/drakonys_04.json",
+    "data/levels/drakonys_05.json"
    ]
   },
   {
@@ -54778,6 +55397,18 @@
    "fr": "la Téléportation",
    "where": [
     "game/levels/CampaignPipeline.cpp"
+   ]
+  },
+  {
+   "fr": "La tête couronnée fait pleuvoir les étoiles noires !",
+   "where": [
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "La tête serpent crache son venin !",
+   "where": [
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -55857,6 +56488,18 @@
    ]
   },
   {
+   "fr": "LE COL DE GIVRE",
+   "where": [
+    "data/levels/drakonys_02.json"
+   ]
+  },
+  {
+   "fr": "Le Col de Givre",
+   "where": [
+    "data/levels/drakonys_02.json"
+   ]
+  },
+  {
    "fr": "Le colis est vide",
    "where": [
     "ui/screens/GiftsScene.cpp"
@@ -56679,6 +57322,12 @@
    ]
   },
   {
+   "fr": "Le Dragon à trois têtes",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Le défi peut être un niveau de la campagne ou un niveau ONLINE LEVELS choisi par l'administrateur ; « Télécharger » l'installe depuis le défi, et son créateur est prévenu que son niveau est à l'honneur.",
    "where": [
     "data/news/changelog.json"
@@ -57299,9 +57948,27 @@
    ]
   },
   {
+   "fr": "LE GOUFFRE D'ABYSSE",
+   "where": [
+    "data/levels/drakonys_05.json"
+   ]
+  },
+  {
+   "fr": "Le Gouffre d'Abysse",
+   "where": [
+    "data/levels/drakonys_05.json"
+   ]
+  },
+  {
    "fr": "Le gouffre du gardien : grappin, vent, cristal et triple saut. Tout ce que vous avez appris.",
    "where": [
     "data/levels/glacior_03.json"
+   ]
+  },
+  {
+   "fr": "Le gouffre est plein d'eau noire : nagez vite, ou nagez avec lui.",
+   "where": [
+    "data/levels/drakonys_05.json"
    ]
   },
   {
@@ -58540,11 +59207,12 @@
   {
    "fr": "Le plasma referme l'arène !",
    "where": [
+    "data/levels/drakonys_06.json",
     "data/levels/noyau_03.json"
    ]
   },
   {
-   "fr": "Le platine sur les 25 niveaux.",
+   "fr": "Le platine sur les 31 niveaux.",
    "where": [
     "data/cosmetics/cosmetics.json"
    ]
@@ -58980,6 +59648,8 @@
    "fr": "Le radeau part quand vous montez : choisissez le bon moment.",
    "where": [
     "data/levels/aethra_03.json",
+    "data/levels/drakonys_01.json",
+    "data/levels/drakonys_05.json",
     "data/levels/noyau_02.json",
     "data/levels/pyralis_04.json"
    ]
@@ -59322,6 +59992,12 @@
    ]
   },
   {
+   "fr": "Le roi des dragons de Drakonys, un dragon des ténèbres à trois têtes : la couronnée lance les sorts, la serpent crache le venin, la centrale souffle l'ombre. Huit phases, et sa couvée des cinq terres.",
+   "where": [
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
    "fr": "Le rouage caché au sommet des cheminées !",
    "where": [
     "data/levels/pyralis_03.json"
@@ -59653,6 +60329,12 @@
    "fr": "Le sol craque par endroits... Une Frappe sismique (Bas + Attaque en l'air) le briserait.",
    "where": [
     "data/levels/glacior_01.json"
+   ]
+  },
+  {
+   "fr": "Le sol cède sous ses trois têtes !",
+   "where": [
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -60025,6 +60707,24 @@
    "fr": "le trajet sera enregistré à sa prochaine utilisation",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
+   "fr": "Le Tricéphale appelle les dragonnets des cinq terres !",
+   "where": [
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Le Tricéphale t'attend dans l'Arène des Échos. Ses trois gueules brillent déjà dans le noir.",
+   "where": [
+    "data/stories/tricephale.json"
+   ]
+  },
+  {
+   "fr": "LE TRICÉPHALE, ROI DES DRAGONS",
+   "where": [
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -61030,6 +61730,18 @@
    ]
   },
   {
+   "fr": "Les cinq dragons de Drakonys reviennent en échos, l'un après l'autre ; puis le Dragon à trois têtes sort des ténèbres. Aucun soin, aucun checkpoint : une seule vie.",
+   "where": [
+    "data/levels/drakonys_06.json"
+   ]
+  },
+  {
+   "fr": "Les cinq dragons vinrent tour à tour : braise, givre, orage, ronce et abysse. Chacun y laissa son écho.",
+   "where": [
+    "data/stories/tricephale.json"
+   ]
+  },
+  {
    "fr": "Les clans arrivent dans Cosmic Online (EN LIGNE › CLANS) : un clan par joueur, 50 membres au plus, un nom, un tag de 2 à 5 lettres ou chiffres unique (affiché entre crochets, [AUBE]), une devise et un emblème (une forme et deux couleurs).",
    "where": [
     "data/news/changelog.json"
@@ -61455,6 +62167,7 @@
   {
    "fr": "Les débris entrent en orbite !",
    "where": [
+    "data/levels/drakonys_06.json",
     "data/levels/noyau_03.json"
    ]
   },
@@ -61474,6 +62187,13 @@
    "fr": "Les dégâts d'une aura (aimant, cercle de feu, marée, ronces) ne font plus rougir l'écran ; l'éclair rouge d'un coup ne s'affiche que sur l'écran du joueur touché.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les eaux noires montent !",
+   "where": [
+    "data/enemies/dragon_abysse.json",
+    "data/enemies/echo_dragon_abysse.json"
    ]
   },
   {
@@ -61892,6 +62612,7 @@
    "fr": "Les lasers battent la mesure : un saut par temps, sans s'arrêter.",
    "where": [
     "data/levels/aethra_04.json",
+    "data/levels/drakonys_03.json",
     "data/levels/noyau_02.json",
     "data/levels/sylvanox_04.json"
    ]
@@ -62159,6 +62880,18 @@
    "fr": "Les pastilles NOUVEAU reviennent sur les icônes en losange (menu principal, carte des planètes).",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "LES PICS D'ORAGE",
+   "where": [
+    "data/levels/drakonys_03.json"
+   ]
+  },
+  {
+   "fr": "Les Pics d'Orage",
+   "where": [
+    "data/levels/drakonys_03.json"
    ]
   },
   {
@@ -62481,6 +63214,12 @@
    ]
   },
   {
+   "fr": "Les ronces poussent plus vite que vous ne courez : ne vous arrêtez pas.",
+   "where": [
+    "data/levels/drakonys_04.json"
+   ]
+  },
+  {
    "fr": "Les ruines",
    "where": [
     "data/music/tracks.json"
@@ -62699,6 +63438,24 @@
    ]
   },
   {
+   "fr": "LES SERRES DE BRAISE",
+   "where": [
+    "data/levels/drakonys_01.json"
+   ]
+  },
+  {
+   "fr": "Les Serres de Braise",
+   "where": [
+    "data/levels/drakonys_01.json"
+   ]
+  },
+  {
+   "fr": "Les serres de Drakonys fument encore : ponts de basalte, radeaux sur la lave, cheminées brûlantes. Un drake coureur file plus vite que vous ; Braisard, le dragon du feu, garde la sortie.",
+   "where": [
+    "data/levels/drakonys_01.json"
+   ]
+  },
+  {
    "fr": "Les sessions de connexion (player_sessions) ne sont pas sauvegardées : après une restauration, chaque joueur se reconnecte.",
    "where": [
     "server/src/backups.ts"
@@ -62868,6 +63625,12 @@
    ]
   },
   {
+   "fr": "Les trois gueules soufflent ensemble !",
+   "where": [
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
    "fr": "Les trois mondes, une dernière fois.",
    "where": [
     "data/levels/noyau_02.json"
@@ -62877,6 +63640,12 @@
    "fr": "Les trois mécanismes à leur heure : le registre s'ouvre",
    "where": [
     "game/raid/RaidRun.cpp"
+   ]
+  },
+  {
+   "fr": "Les trois têtes du Tricéphale s'éveillent !",
+   "where": [
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -62890,6 +63659,12 @@
    "where": [
     "data/enemies/skullmaw.json",
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Les ténèbres s'ouvrent : Tricéphale.",
+   "where": [
+    "data/levels/drakonys_06.json"
    ]
   },
   {
@@ -62969,6 +63744,12 @@
    "fr": "Les âmes perdues tourbillonnent autour d'elle !",
    "where": [
     "data/enemies/liche.json"
+   ]
+  },
+  {
+   "fr": "Les échos de Drakonys se sont tus.",
+   "where": [
+    "data/levels/drakonys_06.json"
    ]
   },
   {
@@ -65112,6 +65893,13 @@
    ]
   },
   {
+   "fr": "Marée noire",
+   "where": [
+    "data/enemies/dragon_abysse.json",
+    "data/enemies/echo_dragon_abysse.json"
+   ]
+  },
+  {
    "fr": "Masquer",
    "where": [
     "server/site/keys.js"
@@ -65287,6 +66075,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Maître des dragons",
+   "where": [
+    "data/achievements/achievements.json"
    ]
   },
   {
@@ -68057,6 +68851,12 @@
    ]
   },
   {
+   "fr": "Montures de Drakonys : drake coureur, wyverne (volant), drake grimpeur et drake nageur se domptent une fois affaiblis. Elles sont facultatives : chaque niveau a un passage plus rapide réservé à sa monture (gouffre à survoler, falaise à escalader, galerie noyée, dalles qui s'effondrent).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Montée de magma dans 3 s · montez !",
    "where": [
     "ui/screens/HudEditorScene.cpp"
@@ -68121,6 +68921,9 @@
    "fr": "Morsure",
    "where": [
     "data/enemies/burrower.json",
+    "data/enemies/drake_coureur.json",
+    "data/enemies/drake_grimpeur.json",
+    "data/enemies/drake_nageur.json",
     "data/enemies/ember_mite.json",
     "data/enemies/ember_weaver.json",
     "data/enemies/frost_mite.json",
@@ -68129,6 +68932,7 @@
     "data/enemies/ice_burrower.json",
     "data/enemies/lava_burrower.json",
     "data/enemies/weaver.json",
+    "data/enemies/wyverne.json",
     "game/enemies/EnemyDefinition.h",
     "game/enemies/EnemyMechanicsJson.cpp",
     "game/enemies/EnemyPackage.cpp",
@@ -68137,10 +68941,34 @@
    ]
   },
   {
+   "fr": "Morsure ardente",
+   "where": [
+    "data/enemies/dragonnet_braise.json"
+   ]
+  },
+  {
+   "fr": "Morsure de ronce",
+   "where": [
+    "data/enemies/dragonnet_ronce.json"
+   ]
+  },
+  {
+   "fr": "Morsure des abysses",
+   "where": [
+    "data/enemies/dragonnet_abysse.json"
+   ]
+  },
+  {
    "fr": "Morsure des trois têtes",
    "where": [
     "data/enemies/echo_spore_queen.json",
     "data/enemies/spore_queen.json"
+   ]
+  },
+  {
+   "fr": "Morsure du serpent",
+   "where": [
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -68152,6 +68980,7 @@
   {
    "fr": "Morsure gelée",
    "where": [
+    "data/enemies/dragonnet_givre.json",
     "data/enemies/echo_frost_hydra.json",
     "data/enemies/frost_hydra.json"
    ]
@@ -69364,6 +70193,36 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Nid d'Abysse",
+   "where": [
+    "data/levels/drakonys_05.json"
+   ]
+  },
+  {
+   "fr": "Nid d'Orage",
+   "where": [
+    "data/levels/drakonys_03.json"
+   ]
+  },
+  {
+   "fr": "Nid de Braise",
+   "where": [
+    "data/levels/drakonys_01.json"
+   ]
+  },
+  {
+   "fr": "Nid de Givre",
+   "where": [
+    "data/levels/drakonys_02.json"
+   ]
+  },
+  {
+   "fr": "Nid de Ronce",
+   "where": [
+    "data/levels/drakonys_04.json"
    ]
   },
   {
@@ -70917,7 +71776,7 @@
    ]
   },
   {
-   "fr": "Noter les 25 niveaux de la campagne en ligne.",
+   "fr": "Noter les 31 niveaux de la campagne en ligne.",
    "where": [
     "data/achievements/achievements.json"
    ]
@@ -71485,6 +72344,12 @@
    ]
   },
   {
+   "fr": "Nouvelle planète : Drakonys, la planète des dragons, au-delà des Confins (ouverte une fois Sylvanox, Glacior et Pyralis terminées). Six niveaux tournés vers la plateforme et le contre-la-montre : Les Serres de Braise, Le Col de Givre, Les Pics d'Orage, La Canopée des Ronces, Le Gouffre d'Abysse et L'Arène des Échos draconiques.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Nouvelle planète : Les Confins, au bord du système, ouverte dès le départ.",
    "where": [
     "data/news/changelog.json"
@@ -71778,6 +72643,18 @@
    ]
   },
   {
+   "fr": "Nuit sans étoiles",
+   "where": [
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Nuit sans étoiles ! Les trois têtes se déchaînent !",
+   "where": [
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
    "fr": "Nul ne rallumera le relais. L'hiver des Anciens est éternel.",
    "where": [
     "data/levels/glacior_03.json"
@@ -71805,7 +72682,9 @@
    "fr": "Nuée",
    "where": [
     "data/enemies/cryowyrm.json",
+    "data/enemies/dragon_orage.json",
     "data/enemies/echo_cryowyrm.json",
+    "data/enemies/echo_dragon_orage.json",
     "data/enemies/echo_howling_wyrm.json",
     "data/enemies/echo_ignivore.json",
     "data/enemies/howling_wyrm.json",
@@ -71827,7 +72706,8 @@
   {
    "fr": "Nuées d'encre",
    "where": [
-    "data/enemies/kraken.json"
+    "data/enemies/kraken.json",
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -72450,7 +73330,7 @@
    ]
   },
   {
-   "fr": "Obtenir l'or sur les 25 niveaux.",
+   "fr": "Obtenir l'or sur les 31 niveaux.",
    "where": [
     "data/achievements/achievements.json"
    ]
@@ -72528,7 +73408,7 @@
    ]
   },
   {
-   "fr": "Obtenir le platine sur les 25 niveaux.",
+   "fr": "Obtenir le platine sur les 31 niveaux.",
    "where": [
     "data/achievements/achievements.json"
    ]
@@ -72785,6 +73665,12 @@
    ]
   },
   {
+   "fr": "Onde des trois têtes",
+   "where": [
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
    "fr": "Onde du battement",
    "where": [
     "game/raid/HeartbreakerRoutine.cpp"
@@ -72916,6 +73802,8 @@
   {
    "fr": "Onde électrique",
    "where": [
+    "data/enemies/dragon_orage.json",
+    "data/enemies/echo_dragon_orage.json",
     "data/enemies/titan.json"
    ]
   },
@@ -73249,6 +74137,8 @@
   {
    "fr": "Orbes de givre",
    "where": [
+    "data/enemies/dragon_givre.json",
+    "data/enemies/echo_dragon_givre.json",
     "data/enemies/echo_frost_hydra.json",
     "data/enemies/frost_hydra.json"
    ]
@@ -73261,12 +74151,25 @@
    ]
   },
   {
+   "fr": "Orbes des grands fonds",
+   "where": [
+    "data/enemies/dragon_abysse.json",
+    "data/enemies/echo_dragon_abysse.json"
+   ]
+  },
+  {
    "fr": "Orbes du cœur",
    "where": [
     "data/enemies/archon_catacombs.json",
     "data/enemies/echo_archon_catacombs.json",
     "data/enemies/echo_thornwarden.json",
     "data/enemies/thornwarden.json"
+   ]
+  },
+  {
+   "fr": "Orbes du vide",
+   "where": [
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -75605,6 +76508,7 @@
    "where": [
     "data/enemies/echo_nyxara.json",
     "data/enemies/nyxara.json",
+    "data/enemies/tricephale.json",
     "game/enemies/EnemyDefinition.cpp"
    ]
   },
@@ -78181,6 +79085,24 @@
    ]
   },
   {
+   "fr": "Pic I",
+   "where": [
+    "data/levels/drakonys_03.json"
+   ]
+  },
+  {
+   "fr": "Pic II",
+   "where": [
+    "data/levels/drakonys_03.json"
+   ]
+  },
+  {
+   "fr": "Pic III",
+   "where": [
+    "data/levels/drakonys_03.json"
+   ]
+  },
+  {
    "fr": "Pics de cristal",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -78190,6 +79112,8 @@
    "fr": "Pics de glace",
    "where": [
     "data/enemies/colosse_givre.json",
+    "data/enemies/dragon_givre.json",
+    "data/enemies/echo_dragon_givre.json",
     "data/enemies/echo_frost_hydra.json",
     "data/enemies/echo_howling_wyrm.json",
     "data/enemies/frost_hydra.json",
@@ -78348,7 +79272,21 @@
     "data/enemies/howling_wyrm.json",
     "data/enemies/ignivore.json",
     "data/enemies/nightwing.json",
+    "data/enemies/wyverne.json",
     "ui/studio/StudioDoc.cpp"
+   ]
+  },
+  {
+   "fr": "Piqué de l'éclair",
+   "where": [
+    "data/enemies/dragon_orage.json",
+    "data/enemies/echo_dragon_orage.json"
+   ]
+  },
+  {
+   "fr": "Piqué des trois têtes",
+   "where": [
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -78516,6 +79454,7 @@
   {
    "fr": "Piétinement",
    "where": [
+    "data/enemies/drake_coureur.json",
     "data/enemies/titanus.json",
     "game/enemies/EnemyMechanicsJson.cpp"
    ]
@@ -78800,6 +79739,7 @@
    "fr": "Planeur dans les cheminées. Attention à la voûte.",
    "where": [
     "data/levels/aethra_03.json",
+    "data/levels/drakonys_01.json",
     "data/levels/noyau_02.json",
     "data/levels/pyralis_04.json"
    ]
@@ -79351,6 +80291,7 @@
   {
    "fr": "Plongeon",
    "where": [
+    "data/enemies/drake_nageur.json",
     "ui/screens/CreatureArt.cpp",
     "ui/widgets/HitPartsView.cpp"
    ]
@@ -79365,6 +80306,13 @@
    "fr": "Plongez sous la roche : maintenez Saut pour remonter à la surface.",
    "where": [
     "data/levels/glacior_02.json"
+   ]
+  },
+  {
+   "fr": "Plongée",
+   "where": [
+    "data/enemies/dragon_abysse.json",
+    "data/enemies/echo_dragon_abysse.json"
    ]
   },
   {
@@ -79442,6 +80390,12 @@
    ]
   },
   {
+   "fr": "Pluie d'étoiles noires",
+   "where": [
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
    "fr": "Pluie de braises",
    "where": [
     "data/enemies/astrarque.json",
@@ -79480,6 +80434,12 @@
    ]
   },
   {
+   "fr": "Pluie de la nuit",
+   "where": [
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
    "fr": "Pluie de magma",
    "where": [
     "data/enemies/pyroclast.json",
@@ -79509,6 +80469,8 @@
   {
    "fr": "Pluie de pollen",
    "where": [
+    "data/enemies/dragon_ronce.json",
+    "data/enemies/echo_dragon_ronce.json",
     "data/enemies/jardinier.json"
    ]
   },
@@ -79521,6 +80483,8 @@
   {
    "fr": "Pluie de scories",
    "where": [
+    "data/enemies/dragon_braise.json",
+    "data/enemies/echo_dragon_braise.json",
     "data/enemies/forgeron_fourneau.json"
    ]
   },
@@ -83558,6 +84522,12 @@
    ]
   },
   {
+   "fr": "Puits d'ombre",
+   "where": [
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
    "fr": "Puits de gravité",
    "where": [
     "data/raids/asterion/jambe_gauche/zone_2.json",
@@ -84519,6 +85489,8 @@
   {
    "fr": "Racine traqueuse",
    "where": [
+    "data/enemies/dragon_ronce.json",
+    "data/enemies/echo_dragon_ronce.json",
     "data/enemies/echo_mycelia.json",
     "data/enemies/mycelia.json",
     "data/enemies/mycelia_tendre.json",
@@ -84633,6 +85605,12 @@
    ]
   },
   {
+   "fr": "Rafale des ailes noires",
+   "where": [
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
    "fr": "Rafale des trois têtes",
    "where": [
     "data/enemies/echo_frost_hydra.json",
@@ -84666,6 +85644,7 @@
     "data/levels/confins_04.json",
     "data/levels/confins_05.json",
     "data/levels/confins_06.json",
+    "data/levels/drakonys_06.json",
     "data/levels/noyau_03.json"
    ]
   },
@@ -85961,6 +86940,19 @@
    ]
   },
   {
+   "fr": "Rayon d'ombre",
+   "where": [
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Rayon d'orage",
+   "where": [
+    "data/enemies/dragon_orage.json",
+    "data/enemies/echo_dragon_orage.json"
+   ]
+  },
+  {
    "fr": "Rayon d'un rocher",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -87063,6 +88055,12 @@
    ]
   },
   {
+   "fr": "Reflet d'Abyssale, rappelé dans l'Arène des Échos draconiques. Il ne laisse aucun soin derrière lui.",
+   "where": [
+    "data/enemies/echo_dragon_abysse.json"
+   ]
+  },
+  {
    "fr": "Reflet de Archonte des Catacombes, rappelé par le cœur de l'étoile. Il ne laisse aucun soin derrière lui.",
    "where": [
     "data/enemies/echo_archon_catacombs.json"
@@ -87072,6 +88070,12 @@
    "fr": "Reflet de Aurorax, rappelé par le cœur de l'étoile. Il ne laisse aucun soin derrière lui.",
    "where": [
     "data/enemies/echo_aurorax.json"
+   ]
+  },
+  {
+   "fr": "Reflet de Braisard, rappelé dans l'Arène des Échos draconiques. Il ne laisse aucun soin derrière lui.",
+   "where": [
+    "data/enemies/echo_dragon_braise.json"
    ]
   },
   {
@@ -87090,6 +88094,18 @@
    "fr": "Reflet de Forgeron Primordial, rappelé par le cœur de l'étoile. Il ne laisse aucun soin derrière lui.",
    "where": [
     "data/enemies/echo_forge_core.json"
+   ]
+  },
+  {
+   "fr": "Reflet de Fulgor, rappelé dans l'Arène des Échos draconiques. Il ne laisse aucun soin derrière lui.",
+   "where": [
+    "data/enemies/echo_dragon_orage.json"
+   ]
+  },
+  {
+   "fr": "Reflet de Givrelle, rappelé dans l'Arène des Échos draconiques. Il ne laisse aucun soin derrière lui.",
+   "where": [
+    "data/enemies/echo_dragon_givre.json"
    ]
   },
   {
@@ -87138,6 +88154,12 @@
    "fr": "Reflet de Reine Sporale, rappelé par le cœur de l'étoile. Il ne laisse aucun soin derrière lui.",
    "where": [
     "data/enemies/echo_spore_queen.json"
+   ]
+  },
+  {
+   "fr": "Reflet de Ronceroi, rappelé dans l'Arène des Échos draconiques. Il ne laisse aucun soin derrière lui.",
+   "where": [
+    "data/enemies/echo_dragon_ronce.json"
    ]
   },
   {
@@ -88369,6 +89391,13 @@
    "fr": "Remontée des gravats toutes les 75 s au premier étage, à l'est (jusqu'à la réparation)",
    "where": [
     "data/raids/horloger/ruines/branch.json"
+   ]
+  },
+  {
+   "fr": "Remous",
+   "where": [
+    "data/enemies/dragon_abysse.json",
+    "data/enemies/echo_dragon_abysse.json"
    ]
   },
   {
@@ -90830,6 +91859,31 @@
    ]
   },
   {
+   "fr": "Ronceroi",
+   "where": [
+    "data/enemies/dragon_ronce.json"
+   ]
+  },
+  {
+   "fr": "Ronceroi appelle sa couvée !",
+   "where": [
+    "data/enemies/dragon_ronce.json",
+    "data/enemies/echo_dragon_ronce.json"
+   ]
+  },
+  {
+   "fr": "Ronceroi retourne à la terre. La canopée s'ouvre.",
+   "where": [
+    "data/levels/drakonys_04.json"
+   ]
+  },
+  {
+   "fr": "RONCEROI, LE DRAGON DES RONCES",
+   "where": [
+    "data/enemies/dragon_ronce.json"
+   ]
+  },
+  {
    "fr": "Ronces",
    "where": [
     "data/raids/essais/jardinier/zone_1.json",
@@ -90854,7 +91908,9 @@
    "fr": "Ronces jaillissantes",
    "where": [
     "data/enemies/archon_catacombs.json",
+    "data/enemies/dragon_ronce.json",
     "data/enemies/echo_archon_catacombs.json",
+    "data/enemies/echo_dragon_ronce.json",
     "data/enemies/echo_spore_queen.json",
     "data/enemies/spore_queen.json"
    ]
@@ -90880,7 +91936,8 @@
   {
    "fr": "Ronde des piqués",
    "where": [
-    "data/enemies/pyrrhax.json"
+    "data/enemies/pyrrhax.json",
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -91210,6 +92267,7 @@
   {
    "fr": "Ruée",
    "where": [
+    "data/enemies/drake_coureur.json",
     "game/tutorial/Tutorial.cpp",
     "ui/studio/StudioDoc.cpp"
    ]
@@ -91238,6 +92296,13 @@
     "data/powers/air_dash.json",
     "game/levels/ObjectTypes.cpp",
     "game/raid/nav/Intent.cpp"
+   ]
+  },
+  {
+   "fr": "Ruée de lave",
+   "where": [
+    "data/enemies/dragon_braise.json",
+    "data/enemies/echo_dragon_braise.json"
    ]
   },
   {
@@ -93538,6 +94603,12 @@
    ]
   },
   {
+   "fr": "Sa dernière ombre : survivez !",
+   "where": [
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
    "fr": "Sa dernière page tombe : sautez !",
    "where": [
     "data/enemies/bibliothecaire.json"
@@ -94049,6 +95120,20 @@
    ]
   },
   {
+   "fr": "Salve d'étincelles",
+   "where": [
+    "data/enemies/dragon_orage.json",
+    "data/enemies/echo_dragon_orage.json"
+   ]
+  },
+  {
+   "fr": "Salve de bulles",
+   "where": [
+    "data/enemies/dragon_abysse.json",
+    "data/enemies/echo_dragon_abysse.json"
+   ]
+  },
+  {
    "fr": "Salve de disques",
    "where": [
     "data/enemies/echo_prime_sentinel.json",
@@ -94064,6 +95149,8 @@
   {
    "fr": "Salve de spores",
    "where": [
+    "data/enemies/dragon_ronce.json",
+    "data/enemies/echo_dragon_ronce.json",
     "data/enemies/echo_mycelia.json",
     "data/enemies/echo_spore_queen.json",
     "data/enemies/mycelia.json",
@@ -94532,7 +95619,9 @@
   {
    "fr": "Saut, double saut, puis Dash au sommet.",
    "where": [
-    "data/levels/aethra_04.json"
+    "data/levels/aethra_04.json",
+    "data/levels/drakonys_01.json",
+    "data/levels/drakonys_05.json"
    ]
   },
   {
@@ -95844,6 +96933,24 @@
    ]
   },
   {
+   "fr": "Serre I",
+   "where": [
+    "data/levels/drakonys_01.json"
+   ]
+  },
+  {
+   "fr": "Serre II",
+   "where": [
+    "data/levels/drakonys_01.json"
+   ]
+  },
+  {
+   "fr": "Serre III",
+   "where": [
+    "data/levels/drakonys_01.json"
+   ]
+  },
+  {
    "fr": "serres",
    "where": [
     "data/enemies/phenix.json"
@@ -95988,6 +97095,12 @@
    "fr": "Ses ailes déchirent l'aurore !",
    "where": [
     "data/enemies/phenix.json"
+   ]
+  },
+  {
+   "fr": "Ses ailes noires déchaînent la tempête !",
+   "where": [
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -97242,6 +98355,7 @@
   {
    "fr": "Singularis vaincu",
    "where": [
+    "data/levels/drakonys_06.json",
     "data/levels/noyau_03.json"
    ]
   },
@@ -97551,6 +98665,13 @@
    "fr": "soit {0} m · {1} m",
    "where": [
     "ui/screens/TrainingMarksPanel.cpp"
+   ]
+  },
+  {
+   "fr": "Sol de givre",
+   "where": [
+    "data/enemies/dragon_givre.json",
+    "data/enemies/echo_dragon_givre.json"
    ]
   },
   {
@@ -98424,7 +99545,9 @@
    "fr": "Souffle de forge",
    "where": [
     "data/enemies/crucible_heart.json",
+    "data/enemies/dragon_braise.json",
     "data/enemies/echo_crucible_heart.json",
+    "data/enemies/echo_dragon_braise.json",
     "data/enemies/echo_magmaroth.json",
     "data/enemies/magmaroth.json"
    ]
@@ -98457,6 +99580,13 @@
    ]
   },
   {
+   "fr": "Souffle de pollen",
+   "where": [
+    "data/enemies/dragon_ronce.json",
+    "data/enemies/echo_dragon_ronce.json"
+   ]
+  },
+  {
    "fr": "Souffle du dragon",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -98467,7 +99597,9 @@
    "where": [
     "data/enemies/astrarque.json",
     "data/enemies/cryowyrm.json",
+    "data/enemies/dragon_givre.json",
     "data/enemies/echo_cryowyrm.json",
+    "data/enemies/echo_dragon_givre.json",
     "data/enemies/echo_howling_wyrm.json",
     "data/enemies/howling_wyrm.json"
    ]
@@ -98475,7 +99607,8 @@
   {
    "fr": "Souffle réfléchi",
    "where": [
-    "data/enemies/pyrrhax.json"
+    "data/enemies/pyrrhax.json",
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -98936,7 +100069,8 @@
   {
    "fr": "Spirale du vide",
    "where": [
-    "data/enemies/graviton.json"
+    "data/enemies/graviton.json",
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -98968,6 +100102,12 @@
    "fr": "Spore d'or",
    "where": [
     "data/levels/aethra_01.json"
+   ]
+  },
+  {
+   "fr": "Spore épineuse",
+   "where": [
+    "data/enemies/dragonnet_ronce.json"
    ]
   },
   {
@@ -99239,6 +100379,7 @@
   {
    "fr": "Station de pouvoirs. Pour la suite : le Bouclier. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
    "where": [
+    "data/levels/drakonys_06.json",
     "data/levels/pyralis_02.json",
     "data/levels/sylvanox_01.json",
     "data/levels/sylvanox_02.json"
@@ -99553,6 +100694,13 @@
    ]
   },
   {
+   "fr": "Statue de givre",
+   "where": [
+    "data/enemies/dragon_givre.json",
+    "data/enemies/echo_dragon_givre.json"
+   ]
+  },
+  {
    "fr": "statut inconnu",
    "where": [
     "server/src/admin.ts"
@@ -99725,6 +100873,12 @@
   },
   {
    "fr": "SUCCÈS : en entrant, un bandeau « Nouveaux succès depuis votre dernière visite » les nomme (cliquez pour y aller, « Voir les nouveaux » les parcourt) ; chacun porte la pastille NOUVEAU et un halo doré ; le menu principal compte ceux à voir.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Succès : « Terre des dragons », « Maître des dragons » et « Le Dragon à trois têtes ». Les succès « tous les niveaux » (et le titre Chronomaître) demandent maintenant les 31 niveaux de la campagne ; un succès déjà obtenu reste acquis.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -100041,6 +101195,7 @@
    "fr": "Supernova : l'arène se resserre",
    "where": [
     "data/levels/confins_04.json",
+    "data/levels/drakonys_06.json",
     "data/levels/noyau_03.json"
    ]
   },
@@ -100365,6 +101520,12 @@
    "fr": "SUR CET ORDINATEUR, AVEC LE COMPTE {0}",
    "where": [
     "ui/screens/OnlineMigration.cpp"
+   ]
+  },
+  {
+   "fr": "Sur Drakonys, la route se court : le feu ne laisse pas le temps d'hésiter.",
+   "where": [
+    "data/levels/drakonys_01.json"
    ]
   },
   {
@@ -102463,6 +103624,13 @@
    ]
   },
   {
+   "fr": "Tempête",
+   "where": [
+    "data/enemies/dragon_orage.json",
+    "data/enemies/echo_dragon_orage.json"
+   ]
+  },
+  {
    "fr": "Tempête d'ailes",
    "where": [
     "data/enemies/pyrrhax.json"
@@ -102472,6 +103640,12 @@
    "fr": "Tempête d'ailes : les blocs en orbite",
    "where": [
     "data/levels/confins_01.json"
+   ]
+  },
+  {
+   "fr": "Tempête d'ombre",
+   "where": [
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -102963,6 +104137,12 @@
    ]
   },
   {
+   "fr": "Terminer L'Arène des Échos draconiques.",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Terminer L'Arène des Échos.",
    "where": [
     "data/achievements/achievements.json"
@@ -103060,13 +104240,13 @@
    ]
   },
   {
-   "fr": "Terminer les 25 niveaux de la campagne sans mourir.",
+   "fr": "Terminer les 31 niveaux de la campagne sans mourir.",
    "where": [
     "data/achievements/achievements.json"
    ]
   },
   {
-   "fr": "Terminer les 25 niveaux de la campagne.",
+   "fr": "Terminer les 31 niveaux de la campagne.",
    "where": [
     "data/achievements/achievements.json"
    ]
@@ -103097,6 +104277,18 @@
   },
   {
    "fr": "Terminer les 4 niveaux de Sylvanox.",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Terminer les 6 niveaux de Drakonys.",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Terminer Les Serres de Braise, sur Drakonys.",
    "where": [
     "data/achievements/achievements.json"
    ]
@@ -103382,6 +104574,12 @@
     "data/levels/confins_04.json",
     "data/levels/confins_05.json",
     "data/levels/confins_06.json",
+    "data/levels/drakonys_01.json",
+    "data/levels/drakonys_02.json",
+    "data/levels/drakonys_03.json",
+    "data/levels/drakonys_04.json",
+    "data/levels/drakonys_05.json",
+    "data/levels/drakonys_06.json",
     "data/levels/glacior_01.json",
     "data/levels/glacior_02.json",
     "data/levels/glacior_03.json",
@@ -103525,6 +104723,12 @@
    "fr": "Terrain, liquides, zones : tracez un rectangle pour les créer",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Terre des dragons",
+   "where": [
+    "data/achievements/achievements.json"
    ]
   },
   {
@@ -104862,6 +106066,13 @@
    ]
   },
   {
+   "fr": "Tonnerre",
+   "where": [
+    "data/enemies/dragon_orage.json",
+    "data/enemies/echo_dragon_orage.json"
+   ]
+  },
+  {
    "fr": "tool invalide",
    "where": [
     "server/src/tas.ts"
@@ -105206,7 +106417,9 @@
    "fr": "Tourbillon",
    "where": [
     "data/enemies/cryowyrm.json",
+    "data/enemies/dragon_abysse.json",
     "data/enemies/echo_cryowyrm.json",
+    "data/enemies/echo_dragon_abysse.json",
     "data/enemies/echo_ignivore.json",
     "data/enemies/ignivore.json",
     "data/enemies/kraken.json"
@@ -105222,6 +106435,12 @@
    "fr": "Tourbillon d'ailes",
    "where": [
     "data/enemies/pyrrhax.json"
+   ]
+  },
+  {
+   "fr": "Tourbillon d'ombre",
+   "where": [
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -106610,6 +107829,12 @@
    ]
   },
   {
+   "fr": "Tricéphale",
+   "where": [
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
    "fr": "Trinité-et-Tobago",
    "where": [
     "data/online/countries.json",
@@ -106646,6 +107871,18 @@
    "fr": "Trois fichiers…",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Trois souffles",
+   "where": [
+    "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Trois têtes",
+   "where": [
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -107978,6 +109215,12 @@
    ]
   },
   {
+   "fr": "Un col de glace vive entre deux pics : pentes glissantes, ponts qui cèdent, couloir des vents. Un drake grimpeur escalade les parois ; Givrelle, la dragonne de glace, attend au sommet.",
+   "where": [
+    "data/levels/drakonys_02.json"
+   ]
+  },
+  {
    "fr": "Un colis par joueur · emballage {0} · son contenu reste une surprise",
    "where": [
     "ui/screens/AdminGifts.cpp"
@@ -108172,9 +109415,63 @@
    ]
   },
   {
+   "fr": "Un dragon au long cou dont le dos est un buisson d'épines en fleurs. Ses racines traquent sa proie et ses spores empoisonnent l'air.",
+   "where": [
+    "data/enemies/dragon_ronce.json"
+   ]
+  },
+  {
    "fr": "Un dragon d'obsidienne au feu vivant, gardien des Confins. Huit phases, huit flammes : ses écailles éclatent, le sol cède, et son dernier feu doit être survécu.",
    "where": [
     "data/enemies/pyrrhax.json"
+   ]
+  },
+  {
+   "fr": "Un dragon de feu dressé et fier, à la crinière de flammes vivantes. Ses écailles sombres se fendent de lave ; il fonce sur sa proie et crache le feu de la forge.",
+   "where": [
+    "data/enemies/dragon_braise.json"
+   ]
+  },
+  {
+   "fr": "Un dragon des mers au long corps de serpent, frangé de nageoires, qui nage dans l'air. Ses taches luisent dans le noir, et les eaux sombres montent à son appel.",
+   "where": [
+    "data/enemies/dragon_abysse.json"
+   ]
+  },
+  {
+   "fr": "Un dragon jaune rayé de nuit qui vit dans les nuages d'orage. Ses ailes crépitent et il fond sur sa proie comme la foudre.",
+   "where": [
+    "data/enemies/dragon_orage.json"
+   ]
+  },
+  {
+   "fr": "Un drake bipède des plaines de Drakonys, plus rapide que le vent. Apprivoisé, il charge et mord.",
+   "where": [
+    "data/enemies/drake_coureur.json"
+   ]
+  },
+  {
+   "fr": "Un drake coureur sauvage ! Affaiblissez-le, puis Interagir pour le monter : il court plus vite que vous.",
+   "where": [
+    "data/levels/drakonys_01.json"
+   ]
+  },
+  {
+   "fr": "Un drake grimpeur sauvage ! Affaiblissez-le, puis Interagir pour le monter : il escalade les parois.",
+   "where": [
+    "data/levels/drakonys_02.json"
+   ]
+  },
+  {
+   "fr": "Un drake nageur sauvage ! Affaiblissez-le, puis Interagir pour le monter : il file sous l'eau.",
+   "where": [
+    "data/levels/drakonys_05.json"
+   ]
+  },
+  {
+   "fr": "Un drake-gecko des falaises de ronces. Ses doigts en ventouses tiennent aux murs et aux plafonds : apprivoisé, il y emmène Nova.",
+   "where": [
+    "data/enemies/drake_grimpeur.json"
    ]
   },
   {
@@ -108332,6 +109629,12 @@
    "fr": "Un golem de granit gravé de runes, plus ancien que les planètes, qui garde le cœur des Confins. Huit phases, huit lumières : sa cuirasse éclate, le magma monte, et son dernier séisme doit être survécu.",
    "where": [
     "data/enemies/monolithe.json"
+   ]
+  },
+  {
+   "fr": "Un gouffre noyé sous les falaises de cristal : radeaux, galeries inondées, eaux noires. Un drake nageur file sous l'eau ; Abyssale, la dragonne des eaux, attend au fond.",
+   "where": [
+    "data/levels/drakonys_05.json"
    ]
   },
   {
@@ -108508,6 +109811,18 @@
    "fr": "Un membre parti",
    "where": [
     "editors/level_editor/LevelEditorLive.cpp"
+   ]
+  },
+  {
+   "fr": "Un mini-dragon des falaises de Drakonys. Apprivoisée, elle porte Nova d'un battement d'ailes au-dessus des gouffres.",
+   "where": [
+    "data/enemies/wyverne.json"
+   ]
+  },
+  {
+   "fr": "Un monde de dragons au-delà des Confins : serres de braise, cols de givre, pics d'orage, canopées de ronces et gouffres noyés. Chaque région a son dragon ; les plus jeunes se laissent dompter et monter. Au fond des ténèbres, un dragon à trois têtes attend dans l'Arène des Échos draconiques.",
+   "where": [
+    "data/planets/drakonys.json"
    ]
   },
   {
@@ -108689,6 +110004,42 @@
    "fr": "Un petit de la couvée de Pyrrhax, né d'une écaille brûlante. Il crache des boules de feu.",
    "where": [
     "data/enemies/dragonnet.json"
+   ]
+  },
+  {
+   "fr": "Un petit dragon des canopées. Ses spores laissent une traînée de poison qui alourdit les sauts.",
+   "where": [
+    "data/enemies/dragonnet_ronce.json"
+   ]
+  },
+  {
+   "fr": "Un petit dragon des glaciers. Ses éclats de givre ralentissent qui les reçoit.",
+   "where": [
+    "data/enemies/dragonnet_givre.json"
+   ]
+  },
+  {
+   "fr": "Un petit dragon des grands fonds. Ses bulles ondulent dans l'air et ralentissent qui les touche.",
+   "where": [
+    "data/enemies/dragonnet_abysse.json"
+   ]
+  },
+  {
+   "fr": "Un petit dragon des pics foudroyés. Il lance des étincelles rapides et fond comme l'éclair.",
+   "where": [
+    "data/enemies/dragonnet_orage.json"
+   ]
+  },
+  {
+   "fr": "Un petit dragon des volcans de Drakonys. Il crache des boules de feu et fond sur sa proie.",
+   "where": [
+    "data/enemies/dragonnet_braise.json"
+   ]
+  },
+  {
+   "fr": "Un petit serpent de mer des lagons de Drakonys. Apprivoisé, il file sous l'eau avec Nova sur le dos.",
+   "where": [
+    "data/enemies/drake_nageur.json"
    ]
   },
   {
@@ -109202,6 +110553,12 @@
    ]
   },
   {
+   "fr": "Une canopée de ronces géantes au-dessus d'un marais acide : ponts qui s'effritent, branches mobiles, épines. Une wyverne y niche ; Ronceroi, le dragon des ronces, règne sur la cime.",
+   "where": [
+    "data/levels/drakonys_04.json"
+   ]
+  },
+  {
    "fr": "une capture est déjà en cours",
    "where": [
     "engine/core/StackTrace.cpp"
@@ -109453,6 +110810,12 @@
    "fr": "Une des quatre plaques d'armure du torse : tant qu'il en reste une, rien ne blesse Heartbreaker. Elles repoussent si elles ne tombent pas ensemble.",
    "where": [
     "data/enemies/heartbreaker_plaque.json"
+   ]
+  },
+  {
+   "fr": "Une dragonne de glace assise comme une statue, les ailes repliées en manteau de givre. Son souffle fige le sol et le sang.",
+   "where": [
+    "data/enemies/dragon_givre.json"
    ]
   },
   {
@@ -109801,6 +111164,12 @@
    "fr": "une nouvelle {0}",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "Une nuit, un œuf aux trois cœurs tomba au fond de la gorge la plus noire de Drakonys. Nul n'osa l'approcher.",
+   "where": [
+    "data/stories/tricephale.json"
    ]
   },
   {
@@ -110273,6 +111642,13 @@
    "fr": "Une voix lasse, presque tendre, murmura au titan :",
    "where": [
     "data/raids/asterion_tour.json"
+   ]
+  },
+  {
+   "fr": "Une wyverne sauvage ! Affaiblissez-la, puis Interagir pour la monter : elle vole tant que dure son endurance.",
+   "where": [
+    "data/levels/drakonys_03.json",
+    "data/levels/drakonys_04.json"
    ]
   },
   {
@@ -111397,7 +112773,7 @@
    ]
   },
   {
-   "fr": "Vaincre tous les ennemis des 25 niveaux de la campagne.",
+   "fr": "Vaincre tous les ennemis des 31 niveaux de la campagne.",
    "where": [
     "data/achievements/achievements.json"
    ]
@@ -111754,6 +113130,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Venin et encre",
+   "where": [
+    "data/enemies/tricephale.json"
    ]
   },
   {
@@ -115684,6 +117066,12 @@
    "where": [
     "data/achievements/achievements.json",
     "data/enemies/howling_wyrm.json"
+   ]
+  },
+  {
+   "fr": "Wyverne",
+   "where": [
+    "data/enemies/wyverne.json"
    ]
   },
   {
@@ -125179,6 +126567,12 @@
    ]
   },
   {
+   "fr": "Écho 1 / 5 : Braisard.",
+   "where": [
+    "data/levels/drakonys_06.json"
+   ]
+  },
+  {
    "fr": "Écho 10 / 16 : Ignivore.",
    "where": [
     "data/levels/noyau_01.json"
@@ -125227,9 +126621,21 @@
    ]
   },
   {
+   "fr": "Écho 2 / 5 : Givrelle.",
+   "where": [
+    "data/levels/drakonys_06.json"
+   ]
+  },
+  {
    "fr": "Écho 3 / 16 : Sentinelle Prime.",
    "where": [
     "data/levels/noyau_01.json"
+   ]
+  },
+  {
+   "fr": "Écho 3 / 5 : Fulgor.",
+   "where": [
+    "data/levels/drakonys_06.json"
    ]
   },
   {
@@ -125239,9 +126645,21 @@
    ]
   },
   {
+   "fr": "Écho 4 / 5 : Ronceroi.",
+   "where": [
+    "data/levels/drakonys_06.json"
+   ]
+  },
+  {
    "fr": "Écho 5 / 16 : Cryowyrm.",
    "where": [
     "data/levels/noyau_01.json"
+   ]
+  },
+  {
+   "fr": "Écho 5 / 5 : Abyssale.",
+   "where": [
+    "data/levels/drakonys_06.json"
    ]
   },
   {
@@ -125269,6 +126687,12 @@
    ]
   },
   {
+   "fr": "Écho : Abyssale",
+   "where": [
+    "data/enemies/echo_dragon_abysse.json"
+   ]
+  },
+  {
    "fr": "Écho : Archonte des Catacombes",
    "where": [
     "data/enemies/echo_archon_catacombs.json"
@@ -125278,6 +126702,12 @@
    "fr": "Écho : Aurorax",
    "where": [
     "data/enemies/echo_aurorax.json"
+   ]
+  },
+  {
+   "fr": "Écho : Braisard",
+   "where": [
+    "data/enemies/echo_dragon_braise.json"
    ]
   },
   {
@@ -125296,6 +126726,18 @@
    "fr": "Écho : Forgeron Primordial",
    "where": [
     "data/enemies/echo_forge_core.json"
+   ]
+  },
+  {
+   "fr": "Écho : Fulgor",
+   "where": [
+    "data/enemies/echo_dragon_orage.json"
+   ]
+  },
+  {
+   "fr": "Écho : Givrelle",
+   "where": [
+    "data/enemies/echo_dragon_givre.json"
    ]
   },
   {
@@ -125344,6 +126786,12 @@
    "fr": "Écho : Reine Sporale",
    "where": [
     "data/enemies/echo_spore_queen.json"
+   ]
+  },
+  {
+   "fr": "Écho : Ronceroi",
+   "where": [
+    "data/enemies/echo_dragon_ronce.json"
    ]
   },
   {
@@ -125429,15 +126877,39 @@
    ]
   },
   {
+   "fr": "ÉCHO — ABYSSALE, LE DRAGON DES PROFONDEURS",
+   "where": [
+    "data/enemies/echo_dragon_abysse.json"
+   ]
+  },
+  {
    "fr": "ÉCHO — AURORAX, LE MIROIR BORÉAL",
    "where": [
     "data/enemies/echo_aurorax.json"
    ]
   },
   {
+   "fr": "ÉCHO — BRAISARD, LE DRAGON DE LA FORGE",
+   "where": [
+    "data/enemies/echo_dragon_braise.json"
+   ]
+  },
+  {
    "fr": "ÉCHO — CRYOWYRM, LE SERPENT DES GLACES",
    "where": [
     "data/enemies/echo_cryowyrm.json"
+   ]
+  },
+  {
+   "fr": "ÉCHO — FULGOR, LE DRAGON DES ORAGES",
+   "where": [
+    "data/enemies/echo_dragon_orage.json"
+   ]
+  },
+  {
+   "fr": "ÉCHO — GIVRELLE, LA SENTINELLE DE CRISTAL",
+   "where": [
+    "data/enemies/echo_dragon_givre.json"
    ]
   },
   {
@@ -125513,6 +126985,12 @@
    ]
   },
   {
+   "fr": "ÉCHO — RONCEROI, LE DRAGON DES RONCES",
+   "where": [
+    "data/enemies/echo_dragon_ronce.json"
+   ]
+  },
+  {
    "fr": "ÉCHO — SENTINELLE PRIME, ŒIL DES ANCIENS",
    "where": [
     "data/enemies/echo_prime_sentinel.json"
@@ -125539,6 +127017,7 @@
   {
    "fr": "ÉCHOS VAINCUS",
    "where": [
+    "data/levels/drakonys_06.json",
     "data/levels/noyau_01.json"
    ]
   },
@@ -125654,7 +127133,10 @@
    "fr": "Éclats de givre",
    "where": [
     "data/enemies/cryowyrm.json",
+    "data/enemies/dragon_givre.json",
+    "data/enemies/dragonnet_givre.json",
     "data/enemies/echo_cryowyrm.json",
+    "data/enemies/echo_dragon_givre.json",
     "data/enemies/echo_howling_wyrm.json",
     "data/enemies/howling_wyrm.json",
     "data/raids/asterion/bras_gauche/zone_8.json",
@@ -126539,6 +128021,13 @@
    ]
   },
   {
+   "fr": "Épines",
+   "where": [
+    "data/enemies/dragon_ronce.json",
+    "data/enemies/echo_dragon_ronce.json"
+   ]
+  },
+  {
    "fr": "épines",
    "where": [
     "data/enemies/singularis.json",
@@ -126862,6 +128351,7 @@
    "fr": "Étincelle",
    "where": [
     "data/achievements/achievements.json",
+    "data/enemies/dragonnet_orage.json",
     "ui/studio/StudioImport.cpp"
    ]
   },

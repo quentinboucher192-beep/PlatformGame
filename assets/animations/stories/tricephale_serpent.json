@@ -1,0 +1,11 @@
+{
+  "texture": "stories/tricephale/serpent.png",
+  "frameWidth": 95,
+  "frameHeight": 75,
+  "pivot": [13, 41],
+  "clips": {
+    "idle": {"row": 0, "count": 6, "fps": 7, "loop": true},
+    "snap": {"row": 1, "count": 6, "durations": [0.14, 0.12, 0.06, 0.16, 0.14, 0.14], "loop": true},
+    "cry": {"row": 2, "count": 4, "fps": 10, "loop": true}
+  }
+}

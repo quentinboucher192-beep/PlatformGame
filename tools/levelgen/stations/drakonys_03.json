@@ -1,0 +1,65 @@
+{
+  "level": "drakonys_03",
+  "sections": [
+    {
+      "label": "",
+      "movement": [],
+      "needs": [
+        [
+          "glide"
+        ]
+      ],
+      "pos": [
+        64.0,
+        640.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "Pic I",
+      "movement": [],
+      "needs": [],
+      "pos": [
+        2240.0,
+        608.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "Pic II",
+      "movement": [],
+      "needs": [
+        [
+          "grapple"
+        ]
+      ],
+      "pos": [
+        3984.0,
+        608.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "Pic III",
+      "movement": [],
+      "needs": [],
+      "pos": [
+        5632.0,
+        608.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "Nid d'Orage",
+      "movement": [],
+      "needs": [],
+      "pos": [
+        6432.0,
+        608.0
+      ],
+      "reachable": true
+    }
+  ],
+  "slots": 4,
+  "stations": []
+}

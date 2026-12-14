@@ -76,9 +76,10 @@ TEST_CASE("boss places: each guardian in its campaign level, then its echo in L'
         CHECK(places.front().enemyId == d->id);
         CHECK(!places.front().planetId.empty());
         CHECK(places.front().levelNumber >= 1);
-        CHECK(hasPlace(places, "noyau_01", "echo_" + d->id));
+        // 2.156: the five dragons of Drakonys have theirs in L'Arène des Échos draconiques.
+        CHECK(hasPlace(places, d->id.rfind("dragon_", 0) == 0 ? "drakonys_06" : "noyau_01", "echo_" + d->id));
     }
-    CHECK(guardians == 16);
+    CHECK(guardians == 21);
     // The four guardians of Aethra: their Aethra level, and their echo in the arena.
     const char* aethra[4][2] = {{"mycelia", "aethra_01"}, {"aurorax", "aethra_02"}, {"pyrogyre", "aethra_03"}, {"nyxara", "aethra_04"}};
     for (auto& [boss, level] : aethra) {

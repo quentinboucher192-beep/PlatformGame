@@ -241,6 +241,150 @@
       "score": 5.0,
       "version": 2
     },
+    "drakonys_01": {
+      "components": {
+        "boss": 2.86,
+        "checkpoints": 0.95,
+        "enemies": 1.61,
+        "hazards": 3.79,
+        "healing": -0.04,
+        "jumps": 4.77,
+        "length": 0.82,
+        "timer": 0.0
+      },
+      "facts": {
+        "deadly_jumps": 8,
+        "enemies": 12,
+        "hazards": 27,
+        "heal_per_100_tiles": 0.37,
+        "longest_checkpoint_gap": 138.08,
+        "precise_jumps": 8
+      },
+      "raw": 14.75,
+      "route_tiles": 547.43,
+      "score": 3.5,
+      "version": 2
+    },
+    "drakonys_02": {
+      "components": {
+        "boss": 3.14,
+        "checkpoints": 1.12,
+        "enemies": 2.11,
+        "hazards": 1.04,
+        "healing": -0.04,
+        "jumps": 5.31,
+        "length": 0.87,
+        "timer": 0.0
+      },
+      "facts": {
+        "deadly_jumps": 10,
+        "enemies": 17,
+        "hazards": 10,
+        "heal_per_100_tiles": 0.34,
+        "longest_checkpoint_gap": 197.91,
+        "precise_jumps": 10
+      },
+      "raw": 13.55,
+      "route_tiles": 582.17,
+      "score": 3.0,
+      "version": 2
+    },
+    "drakonys_03": {
+      "components": {
+        "boss": 4.03,
+        "checkpoints": 0.86,
+        "enemies": 1.72,
+        "hazards": 3.68,
+        "healing": -0.05,
+        "jumps": 4.15,
+        "length": 0.72,
+        "timer": 0.0
+      },
+      "facts": {
+        "deadly_jumps": 6,
+        "enemies": 11,
+        "hazards": 22,
+        "heal_per_100_tiles": 0.42,
+        "longest_checkpoint_gap": 146.06,
+        "precise_jumps": 6
+      },
+      "raw": 15.1,
+      "route_tiles": 477.05,
+      "score": 3.5,
+      "version": 2
+    },
+    "drakonys_04": {
+      "components": {
+        "boss": 2.64,
+        "checkpoints": 0.98,
+        "enemies": 1.16,
+        "hazards": 3.01,
+        "healing": -0.05,
+        "jumps": 4.53,
+        "length": 0.76,
+        "timer": 0.0
+      },
+      "facts": {
+        "deadly_jumps": 7,
+        "enemies": 8,
+        "hazards": 21,
+        "heal_per_100_tiles": 0.4,
+        "longest_checkpoint_gap": 188.05,
+        "precise_jumps": 7
+      },
+      "raw": 13.04,
+      "route_tiles": 505.54,
+      "score": 3.0,
+      "version": 2
+    },
+    "drakonys_05": {
+      "components": {
+        "boss": 3.77,
+        "checkpoints": 0.77,
+        "enemies": 1.69,
+        "hazards": 3.15,
+        "healing": -0.06,
+        "jumps": 4.95,
+        "length": 0.64,
+        "timer": 0.0
+      },
+      "facts": {
+        "deadly_jumps": 7,
+        "enemies": 10,
+        "hazards": 23,
+        "heal_per_100_tiles": 0.47,
+        "longest_checkpoint_gap": 135.45,
+        "precise_jumps": 7
+      },
+      "raw": 14.92,
+      "route_tiles": 429.31,
+      "score": 3.5,
+      "version": 2
+    },
+    "drakonys_06": {
+      "components": {
+        "boss": 50.54,
+        "checkpoints": 4.44,
+        "enemies": 0.0,
+        "hazards": 3.4,
+        "healing": -0.33,
+        "jumps": 0.0,
+        "length": 0.66,
+        "timer": 0.0
+      },
+      "facts": {
+        "deadly_jumps": 0,
+        "enemies": 0,
+        "hazards": 18,
+        "heal_per_100_tiles": 2.72,
+        "longest_checkpoint_gap": 441.0,
+        "precise_jumps": 0
+      },
+      "raw": 58.71,
+      "route_tiles": 441.0,
+      "score": 5.0,
+      "version": 2
+    },
     "glacior_01": {
       "components": {
         "boss": 4.44,

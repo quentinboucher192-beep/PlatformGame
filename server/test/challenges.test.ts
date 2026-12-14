@@ -894,8 +894,8 @@ describe("periods (2.33)", () => {
                     .sort(),
             ]),
         );
-        expect(pools.monthly).toEqual(["aethra_04", "glacior_04", "noyau_02", "pyralis_04", "sylvanox_04"]);
-        expect(pools.weekly).toEqual(["aethra_03", "aethra_04", "glacior_03", "glacior_04", "noyau_02", "pyralis_03", "pyralis_04", "sylvanox_03", "sylvanox_04"]);
+        expect(pools.monthly).toEqual(["aethra_04", "drakonys_05", "glacior_04", "noyau_02", "pyralis_04", "sylvanox_04"]);
+        expect(pools.weekly).toEqual(["aethra_03", "aethra_04", "drakonys_03", "drakonys_04", "drakonys_05", "glacior_03", "glacior_04", "noyau_02", "pyralis_03", "pyralis_04", "sylvanox_03", "sylvanox_04"]);
         // The boss rush (EXTRÊME) is never drawn: only the administrator chooses it.
         for (const k of KINDS) expect(pools[k]).not.toContain("noyau_01");
         for (const kind of ["weekly", "monthly"] as const)

@@ -1,0 +1,257 @@
+{
+  "format": "cosmic.enemy",
+  "id": "echo_dragon_abysse",
+  "name": "Écho : Abyssale",
+  "description": "Reflet d'Abyssale, rappelé dans l'Arène des Échos draconiques. Il ne laisse aucun soin derrière lui.",
+  "family": "miniboss",
+  "animation": "animations/dragon_abysse.json",
+  "size": [
+    60,
+    58
+  ],
+  "scale": 1.25,
+  "hp": 145,
+  "contactDamage": 2,
+  "speed": 56,
+  "chaseSpeedMultiplier": 1.25,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 420,
+  "attackRange": 420,
+  "loseRange": 2400,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 160,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "bulles",
+      "name": "Salve de bulles",
+      "type": "spread",
+      "damage": 1,
+      "range": 460,
+      "telegraph": 0.7,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "bubble",
+      "projectileSpeed": 150,
+      "count": 4,
+      "spread": 14,
+      "wave": 8,
+      "origin": [
+        61,
+        -52
+      ],
+      "slow": 0.6,
+      "slowDuration": 1.0,
+      "hitEffect": "splash_water"
+    },
+    {
+      "id": "orbes",
+      "name": "Orbes des grands fonds",
+      "type": "projectile",
+      "damage": 1,
+      "range": 600,
+      "telegraph": 0.6,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "wave_orb",
+      "projectileSpeed": 140,
+      "count": 3,
+      "spread": 30,
+      "homing": 1.8,
+      "homingTime": 1.6,
+      "origin": [
+        61,
+        -52
+      ],
+      "hitEffect": "splash_water"
+    },
+    {
+      "id": "plongee",
+      "name": "Plongée",
+      "type": "dive",
+      "damage": 2,
+      "range": 900,
+      "telegraph": 0.7,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 640,
+      "count": 1,
+      "radius": 220,
+      "burstInterval": 0.6,
+      "lead": 0.6,
+      "knockback": 320
+    },
+    {
+      "id": "jet",
+      "name": "Jet des abysses",
+      "type": "laser",
+      "damage": 2,
+      "range": 420,
+      "telegraph": 1.0,
+      "active": 1.4,
+      "recover": 1.0,
+      "cooldown": 5.5,
+      "telegraphAnim": "telegraph_special",
+      "attackAnim": "special",
+      "laserLength": 420,
+      "sweepDegrees": 90,
+      "origin": [
+        56,
+        -54
+      ],
+      "color": "#5ab4ff",
+      "beamTexture": "plasma",
+      "beamWidth": 18,
+      "slow": 0.6,
+      "slowDuration": 1.2
+    },
+    {
+      "id": "tourbillon",
+      "name": "Tourbillon",
+      "type": "vortex",
+      "damage": 2,
+      "range": 700,
+      "telegraph": 0.8,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 7.0,
+      "telegraphAnim": "telegraph_special",
+      "attackAnim": "summon",
+      "pull": 100,
+      "duration": 2.4,
+      "knockback": 260
+    },
+    {
+      "id": "maree",
+      "name": "Marée noire",
+      "type": "flood",
+      "damage": 2,
+      "range": 2000,
+      "telegraph": 1.2,
+      "active": 0.5,
+      "recover": 0.6,
+      "cooldown": 11.0,
+      "telegraphAnim": "telegraph_special",
+      "attackAnim": "summon",
+      "duration": 4.5,
+      "height": 150,
+      "look": "tide"
+    },
+    {
+      "id": "appel",
+      "name": "Couvée des abysses",
+      "type": "summon",
+      "damage": 0,
+      "range": 600,
+      "telegraph": 0.9,
+      "active": 0.4,
+      "recover": 0.8,
+      "cooldown": 12,
+      "telegraphAnim": "summon",
+      "attackAnim": "summon",
+      "summonId": "dragonnet_abysse",
+      "summonCount": 2,
+      "maxSummoned": 3
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.25
+  },
+  "rewards": {
+    "score": 7000,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#5ab4ff",
+    "radius": 120
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/wyrm_roar.wav",
+    "alert": "sounds/wyrm_roar.wav"
+  },
+  "boss": {
+    "title": "ÉCHO — ABYSSALE, LE DRAGON DES PROFONDEURS",
+    "phases": [
+      {
+        "name": "Courant",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "bulles",
+          "orbes",
+          "plongee"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0
+      },
+      {
+        "name": "Remous",
+        "hpThreshold": 0.66,
+        "attacks": [
+          "bulles",
+          "tourbillon",
+          "jet",
+          "appel"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.9,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Abyssale appelle sa couvée !",
+        "summonOnEnter": true
+      },
+      {
+        "name": "Grand fond",
+        "hpThreshold": 0.33,
+        "attacks": [
+          "maree",
+          "jet",
+          "orbes",
+          "plongee",
+          "tourbillon"
+        ],
+        "speedMultiplier": 1.2,
+        "cooldownMultiplier": 0.8,
+        "combo": 2,
+        "telegraphMultiplier": 0.85,
+        "enterText": "Les eaux noires montent !"
+      }
+    ],
+    "barIcon": "portrait",
+    "enrageTime": 75
+  },
+  "variantOf": "dragon_abysse",
+  "tint": "#a894ff",
+  "partsFromVersion": 17
+}

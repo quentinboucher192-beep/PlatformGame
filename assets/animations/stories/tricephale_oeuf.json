@@ -1,0 +1,12 @@
+{
+  "texture": "stories/tricephale/oeuf.png",
+  "frameWidth": 40,
+  "frameHeight": 52,
+  "pivot": [20, 48],
+  "clips": {
+    "fall": {"row": 0, "count": 6, "fps": 12, "loop": true},
+    "pulse": {"row": 1, "count": 8, "fps": 7, "loop": true},
+    "crack": {"row": 2, "count": 6, "durations": [0.3, 0.25, 0.25, 0.2, 0.2, 0.3], "loop": false, "next": "fendu"},
+    "fendu": {"row": 3, "count": 4, "fps": 10, "loop": true}
+  }
+}

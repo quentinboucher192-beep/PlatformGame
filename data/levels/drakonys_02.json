@@ -1,0 +1,4740 @@
+{
+ "format": "cosmic.level",
+ "formatVersion": 1,
+ "id": "drakonys_02",
+ "name": "Le Col de Givre",
+ "description": "Un col de glace vive entre deux pics : pentes glissantes, ponts qui cèdent, couloir des vents. Un drake grimpeur escalade les parois ; Givrelle, la dragonne de glace, attend au sommet.",
+ "planet": "drakonys",
+ "author": "Cosmic Studio",
+ "version": "1.0",
+ "difficulty": 4,
+ "music": "music/glacior_level.ogg",
+ "bossMusic": "music/aurorax_boss.ogg",
+ "ambience": "music/glacior_ambience.ogg",
+ "bounds": [
+  0,
+  0,
+  9040,
+  896
+ ],
+ "ambientLight": "#8ca8cc",
+ "backgroundColor": "#0a1426",
+ "background": [
+  {
+   "texture": "backgrounds/glacior/sky.png",
+   "factor": [
+    0.0,
+    0.0
+   ],
+   "fill": true,
+   "tint": "#d8e8ff"
+  },
+  {
+   "texture": "backgrounds/glacior/far.png",
+   "factor": [
+    0.1,
+    0.05
+   ],
+   "offset": [
+    0,
+    -20
+   ],
+   "tint": "#d8e8ff"
+  },
+  {
+   "texture": "backgrounds/glacior/mid.png",
+   "factor": [
+    0.25,
+    0.12
+   ],
+   "offset": [
+    0,
+    10
+   ],
+   "tint": "#d8e8ff"
+  },
+  {
+   "texture": "backgrounds/glacior/abyss.png",
+   "factor": [
+    0.4,
+    0.3
+   ],
+   "offset": [
+    0,
+    210
+   ],
+   "fillBelow": "#c2dbef",
+   "tint": "#d8e8ff"
+  },
+  {
+   "texture": "backgrounds/glacior/near.png",
+   "factor": [
+    0.5,
+    0.25
+   ],
+   "offset": [
+    0,
+    60
+   ],
+   "tint": "#d8e8ff"
+  },
+  {
+   "texture": "backgrounds/glacior/fg_icicles.png",
+   "factor": [
+    1.15,
+    1.0
+   ],
+   "offset": [
+    0,
+    -330
+   ],
+   "foreground": true,
+   "tint": "#d8e8ffc0"
+  }
+ ],
+ "timer": {
+  "mode": "limited",
+  "limit": 572,
+  "onExpire": "gameover",
+  "referenceTime": 143,
+  "challengeMaxDeaths": 0
+ },
+ "medals": {
+  "bronze": {},
+  "silver": {
+   "maxTime": 228
+  },
+  "gold": {
+   "maxTime": 171
+  },
+  "platinum": {
+   "maxTime": 143,
+   "maxDeaths": 0
+  }
+ },
+ "startPowers": [
+  "dash",
+  "glide",
+  "triple_jump",
+  "grapple"
+ ],
+ "cameraZoom": 1.0,
+ "layers": [
+  {
+   "id": "bg_decor",
+   "name": "Décor arrière",
+   "order": 0,
+   "visible": true,
+   "locked": false
+  },
+  {
+   "id": "terrain",
+   "name": "Terrain",
+   "order": 10,
+   "visible": true,
+   "locked": false
+  },
+  {
+   "id": "gameplay",
+   "name": "Gameplay",
+   "order": 20,
+   "visible": true,
+   "locked": false
+  },
+  {
+   "id": "fg_decor",
+   "name": "Décor avant",
+   "order": 30,
+   "visible": true,
+   "locked": false,
+   "foreground": true
+  }
+ ],
+ "objects": [
+  {
+   "id": "o1",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    0.0,
+    640.0,
+    224.0,
+    256.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o2",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    0.0,
+    0.0,
+    224.0,
+    416.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o3",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    96.0,
+    416.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o4",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    0.0,
+    0.0,
+    16.0,
+    896.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o5",
+   "type": "player_start",
+   "layer": "gameplay",
+   "rect": [
+    59.0,
+    618.0,
+    10.0,
+    22.0
+   ]
+  },
+  {
+   "id": "o6",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    132.0,
+    616.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "La glace ne retient personne : grimpez, ou glissez.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o7",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    88.0,
+    552.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#ffd98a",
+    "radius": 90,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o8",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    224.0,
+    640.0,
+    64.0,
+    256.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o9",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    224.0,
+    0.0,
+    304.0,
+    288.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o10",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    236.0,
+    288.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o11",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    396.0,
+    288.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o12",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    480.0,
+    288.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o13",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    288.0,
+    704.0,
+    112.0,
+    192.0
+   ],
+   "props": {
+    "material": "snow_rock",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o14",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    288.0,
+    688.0,
+    112.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o15",
+   "type": "updraft",
+   "layer": "gameplay",
+   "rect": [
+    304.0,
+    320.0,
+    80.0,
+    368.0
+   ],
+   "props": {
+    "strength": 240,
+    "vent": true
+   }
+  },
+  {
+   "id": "o16",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    400.0,
+    416.0,
+    128.0,
+    480.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o17",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    458.0,
+    404.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "dragonnet_abysse",
+    "faceLeft": true,
+    "patrol": 32,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o18",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    528.0,
+    416.0,
+    64.0,
+    480.0
+   ],
+   "props": {
+    "material": "glacier_ice"
+   }
+  },
+  {
+   "id": "o19",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    592.0,
+    448.0,
+    64.0,
+    448.0
+   ],
+   "props": {
+    "material": "glacier_ice"
+   }
+  },
+  {
+   "id": "o20",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    656.0,
+    480.0,
+    64.0,
+    416.0
+   ],
+   "props": {
+    "material": "glacier_ice"
+   }
+  },
+  {
+   "id": "o21",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    720.0,
+    512.0,
+    64.0,
+    384.0
+   ],
+   "props": {
+    "material": "glacier_ice"
+   }
+  },
+  {
+   "id": "o22",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    784.0,
+    544.0,
+    64.0,
+    352.0
+   ],
+   "props": {
+    "material": "glacier_ice"
+   }
+  },
+  {
+   "id": "o23",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    528.0,
+    0.0,
+    640.0,
+    192.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o24",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    544.0,
+    192.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o25",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    700.0,
+    192.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o26",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    864.0,
+    192.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o27",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    940.0,
+    192.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o28",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1104.0,
+    192.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o29",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    848.0,
+    608.0,
+    160.0,
+    288.0
+   ],
+   "props": {
+    "material": "snow_rock",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o30",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    848.0,
+    592.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o31",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    922.0,
+    436.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "dragonnet_givre",
+    "faceLeft": true,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o32",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    1008.0,
+    544.0,
+    160.0,
+    352.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o33",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    1098.0,
+    532.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "dragonnet_givre",
+    "faceLeft": true,
+    "patrol": 32,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o34",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    532.0,
+    392.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Glace vive : impossible de s'arrêter net.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o35",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    1168.0,
+    544.0,
+    48.0,
+    352.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o36",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    1168.0,
+    0.0,
+    816.0,
+    320.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o37",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1340.0,
+    320.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o38",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1504.0,
+    320.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o39",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1584.0,
+    320.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o40",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1660.0,
+    320.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o41",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1744.0,
+    320.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o42",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    1820.0,
+    320.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o43",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    1216.0,
+    608.0,
+    720.0,
+    288.0
+   ],
+   "props": {
+    "material": "snow_rock",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o44",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    1216.0,
+    592.0,
+    720.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o45",
+   "type": "crumble_platform",
+   "layer": "gameplay",
+   "rect": [
+    1280.0,
+    544.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "delay": 0.3,
+    "respawn": 2.0,
+    "style": "ice"
+   }
+  },
+  {
+   "id": "o46",
+   "type": "crumble_platform",
+   "layer": "gameplay",
+   "rect": [
+    1376.0,
+    528.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "delay": 0.3,
+    "respawn": 2.0,
+    "style": "ice"
+   }
+  },
+  {
+   "id": "o47",
+   "type": "crumble_platform",
+   "layer": "gameplay",
+   "rect": [
+    1472.0,
+    544.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "delay": 0.3,
+    "respawn": 2.0,
+    "style": "ice"
+   }
+  },
+  {
+   "id": "o48",
+   "type": "crumble_platform",
+   "layer": "gameplay",
+   "rect": [
+    1568.0,
+    528.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "delay": 0.3,
+    "respawn": 2.0,
+    "style": "ice"
+   }
+  },
+  {
+   "id": "o49",
+   "type": "crumble_platform",
+   "layer": "gameplay",
+   "rect": [
+    1664.0,
+    544.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "delay": 0.3,
+    "respawn": 2.0,
+    "style": "ice"
+   }
+  },
+  {
+   "id": "o50",
+   "type": "crumble_platform",
+   "layer": "gameplay",
+   "rect": [
+    1760.0,
+    528.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "delay": 0.3,
+    "respawn": 2.0,
+    "style": "ice"
+   }
+  },
+  {
+   "id": "o51",
+   "type": "crumble_platform",
+   "layer": "gameplay",
+   "rect": [
+    1856.0,
+    544.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "delay": 0.3,
+    "respawn": 2.0,
+    "style": "ice"
+   }
+  },
+  {
+   "id": "o52",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    1514.0,
+    404.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "dragonnet_abysse",
+    "faceLeft": true,
+    "patrol": 96,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o53",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    1642.0,
+    436.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "dragonnet_abysse",
+    "faceLeft": false,
+    "patrol": 64,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o54",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    1936.0,
+    544.0,
+    48.0,
+    352.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o55",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    1984.0,
+    544.0,
+    128.0,
+    352.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o56",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    1984.0,
+    0.0,
+    128.0,
+    320.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o57",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2080.0,
+    320.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o58",
+   "type": "checkpoint",
+   "layer": "gameplay",
+   "rect": [
+    2036.0,
+    496.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "label": "Col I"
+   }
+  },
+  {
+   "id": "o59",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2040.0,
+    456.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#a8ecff",
+    "radius": 80,
+    "flicker": 0.12,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o60",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2112.0,
+    544.0,
+    320.0,
+    352.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o61",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2112.0,
+    0.0,
+    320.0,
+    320.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o62",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2208.0,
+    320.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o63",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    2148.0,
+    520.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Un drake grimpeur sauvage ! Affaiblissez-le, puis Interagir pour le monter : il escalade les parois.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o64",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2300.0,
+    526.0,
+    40.0,
+    18.0
+   ],
+   "props": {
+    "enemy": "drake_grimpeur",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o65",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2312.0,
+    424.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#a8ecff",
+    "radius": 100,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o66",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2288.0,
+    532.0,
+    16.0,
+    12.0
+   ],
+   "props": {
+    "sprite": "snow_rock_small",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o67",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2432.0,
+    544.0,
+    96.0,
+    352.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o68",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2432.0,
+    0.0,
+    144.0,
+    320.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o69",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2448.0,
+    320.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o70",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2524.0,
+    320.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o71",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2528.0,
+    672.0,
+    48.0,
+    224.0
+   ],
+   "props": {
+    "material": "snow_rock",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o72",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    2528.0,
+    656.0,
+    48.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o73",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2576.0,
+    608.0,
+    128.0,
+    288.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o74",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2576.0,
+    0.0,
+    128.0,
+    384.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o75",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2588.0,
+    384.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o76",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2672.0,
+    384.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o77",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2650.0,
+    596.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "dragonnet_givre",
+    "faceLeft": false,
+    "patrol": 32,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o78",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2704.0,
+    608.0,
+    192.0,
+    288.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o79",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2704.0,
+    0.0,
+    288.0,
+    128.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o80",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2800.0,
+    128.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o81",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2880.0,
+    128.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o82",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2720.0,
+    544.0,
+    80.0,
+    16.0
+   ],
+   "props": {
+    "style": "ice_ledge"
+   }
+  },
+  {
+   "id": "o83",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    2754.0,
+    514.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o84",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2800.0,
+    480.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "ice_ledge"
+   }
+  },
+  {
+   "id": "o85",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    2834.0,
+    450.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o86",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2720.0,
+    416.0,
+    80.0,
+    16.0
+   ],
+   "props": {
+    "style": "ice_ledge"
+   }
+  },
+  {
+   "id": "o87",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    2754.0,
+    386.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o88",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2800.0,
+    352.0,
+    96.0,
+    16.0
+   ],
+   "props": {
+    "style": "ice_ledge"
+   }
+  },
+  {
+   "id": "o89",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    2834.0,
+    322.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o90",
+   "type": "oneway",
+   "layer": "terrain",
+   "rect": [
+    2720.0,
+    320.0,
+    80.0,
+    16.0
+   ],
+   "props": {
+    "style": "ice_ledge"
+   }
+  },
+  {
+   "id": "o91",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    2794.0,
+    420.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "dragonnet_givre",
+    "faceLeft": false,
+    "patrol": 32,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o92",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2896.0,
+    288.0,
+    96.0,
+    608.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o93",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2992.0,
+    288.0,
+    64.0,
+    608.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o94",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2992.0,
+    0.0,
+    64.0,
+    64.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o95",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3008.0,
+    64.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o96",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3000.0,
+    240.0,
+    32.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "ice_crystal_big",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o97",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3056.0,
+    288.0,
+    96.0,
+    608.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o98",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3056.0,
+    0.0,
+    144.0,
+    64.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o99",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3072.0,
+    64.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o100",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3148.0,
+    64.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o101",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3152.0,
+    416.0,
+    48.0,
+    480.0
+   ],
+   "props": {
+    "material": "snow_rock",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o102",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    3152.0,
+    400.0,
+    48.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o103",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3200.0,
+    352.0,
+    96.0,
+    544.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o104",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3200.0,
+    0.0,
+    144.0,
+    128.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o105",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3296.0,
+    128.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o106",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3296.0,
+    480.0,
+    48.0,
+    416.0
+   ],
+   "props": {
+    "material": "snow_rock",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o107",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    3296.0,
+    464.0,
+    48.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o108",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3344.0,
+    416.0,
+    96.0,
+    480.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o109",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3344.0,
+    0.0,
+    144.0,
+    192.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o110",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3356.0,
+    192.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o111",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3440.0,
+    192.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o112",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3440.0,
+    544.0,
+    48.0,
+    352.0
+   ],
+   "props": {
+    "material": "snow_rock",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o113",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    3440.0,
+    528.0,
+    48.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o114",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3488.0,
+    480.0,
+    96.0,
+    416.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o115",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3488.0,
+    0.0,
+    144.0,
+    256.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o116",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3584.0,
+    608.0,
+    48.0,
+    288.0
+   ],
+   "props": {
+    "material": "snow_rock",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o117",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    3584.0,
+    592.0,
+    48.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o118",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3632.0,
+    544.0,
+    128.0,
+    352.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o119",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3632.0,
+    0.0,
+    128.0,
+    320.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o120",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3644.0,
+    320.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o121",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3706.0,
+    532.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "dragonnet_givre",
+    "faceLeft": false,
+    "patrol": 32,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o122",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3760.0,
+    544.0,
+    64.0,
+    352.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o123",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3760.0,
+    0.0,
+    736.0,
+    256.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o124",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    3772.0,
+    256.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o125",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    4092.0,
+    256.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o126",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    4176.0,
+    256.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o127",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    3824.0,
+    608.0,
+    576.0,
+    288.0
+   ],
+   "props": {
+    "material": "snow_rock",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o128",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    3824.0,
+    592.0,
+    576.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o129",
+   "type": "updraft",
+   "layer": "gameplay",
+   "rect": [
+    3872.0,
+    272.0,
+    64.0,
+    320.0
+   ],
+   "props": {
+    "strength": 210,
+    "vent": true
+   }
+  },
+  {
+   "id": "o130",
+   "type": "updraft",
+   "layer": "gameplay",
+   "rect": [
+    4048.0,
+    272.0,
+    64.0,
+    320.0
+   ],
+   "props": {
+    "strength": 210,
+    "vent": true
+   }
+  },
+  {
+   "id": "o131",
+   "type": "updraft",
+   "layer": "gameplay",
+   "rect": [
+    4224.0,
+    272.0,
+    64.0,
+    320.0
+   ],
+   "props": {
+    "strength": 210,
+    "vent": true
+   }
+  },
+  {
+   "id": "o132",
+   "type": "laser",
+   "layer": "gameplay",
+   "rect": [
+    3824.0,
+    440.0,
+    560.0,
+    16.0
+   ],
+   "props": {
+    "onTime": 1.0,
+    "offTime": 1.8,
+    "warnTime": 0.45,
+    "phase": 0.0,
+    "active": true,
+    "damage": 2
+   }
+  },
+  {
+   "id": "o133",
+   "type": "laser",
+   "layer": "gameplay",
+   "rect": [
+    3824.0,
+    344.0,
+    560.0,
+    16.0
+   ],
+   "props": {
+    "onTime": 1.0,
+    "offTime": 1.8,
+    "warnTime": 0.45,
+    "phase": 1.4,
+    "active": true,
+    "damage": 2
+   }
+  },
+  {
+   "id": "o134",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    4138.0,
+    388.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "dragonnet_givre",
+    "faceLeft": true,
+    "patrol": 80,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o135",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    3962.0,
+    484.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "dragonnet_givre",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o136",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4400.0,
+    480.0,
+    96.0,
+    416.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o137",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    3764.0,
+    520.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Couloir des vents : planez, et surveillez les rayons de givre.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o138",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4496.0,
+    480.0,
+    96.0,
+    416.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o139",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4496.0,
+    0.0,
+    144.0,
+    256.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o140",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4592.0,
+    608.0,
+    48.0,
+    288.0
+   ],
+   "props": {
+    "material": "snow_rock",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o141",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    4592.0,
+    592.0,
+    48.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o142",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4640.0,
+    544.0,
+    96.0,
+    352.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o143",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4640.0,
+    0.0,
+    144.0,
+    320.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o144",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4736.0,
+    672.0,
+    48.0,
+    224.0
+   ],
+   "props": {
+    "material": "snow_rock",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o145",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    4736.0,
+    656.0,
+    48.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o146",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4784.0,
+    608.0,
+    128.0,
+    288.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o147",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4784.0,
+    0.0,
+    128.0,
+    384.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o148",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    4800.0,
+    384.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o149",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    4858.0,
+    596.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "dragonnet_givre",
+    "faceLeft": false,
+    "patrol": 32,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o150",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4912.0,
+    608.0,
+    128.0,
+    288.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o151",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4912.0,
+    0.0,
+    128.0,
+    384.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o152",
+   "type": "checkpoint",
+   "layer": "gameplay",
+   "rect": [
+    4964.0,
+    560.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "label": "Col II"
+   }
+  },
+  {
+   "id": "o153",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    4968.0,
+    520.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#a8ecff",
+    "radius": 80,
+    "flicker": 0.12,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o154",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5040.0,
+    608.0,
+    64.0,
+    288.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o155",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5040.0,
+    0.0,
+    832.0,
+    352.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o156",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    5052.0,
+    352.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o157",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    5452.0,
+    352.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o158",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    5532.0,
+    352.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o159",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    5616.0,
+    352.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o160",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    5772.0,
+    352.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o161",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5104.0,
+    672.0,
+    672.0,
+    224.0
+   ],
+   "props": {
+    "material": "snow_rock",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o162",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    5104.0,
+    656.0,
+    672.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o163",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5184.0,
+    608.0,
+    32.0,
+    288.0
+   ],
+   "props": {
+    "material": "glacier_ice"
+   }
+  },
+  {
+   "id": "o164",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5296.0,
+    576.0,
+    32.0,
+    320.0
+   ],
+   "props": {
+    "material": "glacier_ice"
+   }
+  },
+  {
+   "id": "o165",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5306.0,
+    484.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "dragonnet_abysse",
+    "faceLeft": true,
+    "patrol": 32,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o166",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5392.0,
+    624.0,
+    32.0,
+    272.0
+   ],
+   "props": {
+    "material": "glacier_ice"
+   }
+  },
+  {
+   "id": "o167",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5504.0,
+    560.0,
+    32.0,
+    336.0
+   ],
+   "props": {
+    "material": "glacier_ice"
+   }
+  },
+  {
+   "id": "o168",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5600.0,
+    608.0,
+    32.0,
+    288.0
+   ],
+   "props": {
+    "material": "glacier_ice"
+   }
+  },
+  {
+   "id": "o169",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5610.0,
+    516.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "dragonnet_abysse",
+    "faceLeft": false,
+    "patrol": 32,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o170",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5712.0,
+    576.0,
+    32.0,
+    320.0
+   ],
+   "props": {
+    "material": "glacier_ice"
+   }
+  },
+  {
+   "id": "o171",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5776.0,
+    608.0,
+    96.0,
+    288.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o172",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5872.0,
+    608.0,
+    48.0,
+    288.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o173",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5872.0,
+    0.0,
+    816.0,
+    384.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o174",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    5884.0,
+    384.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o175",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    5964.0,
+    384.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o176",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    6044.0,
+    384.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o177",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    6128.0,
+    384.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o178",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    6208.0,
+    384.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o179",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    6288.0,
+    384.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o180",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    6528.0,
+    384.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o181",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    6604.0,
+    384.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o182",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5920.0,
+    672.0,
+    720.0,
+    224.0
+   ],
+   "props": {
+    "material": "snow_rock",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o183",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    5920.0,
+    656.0,
+    720.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o184",
+   "type": "crumble_platform",
+   "layer": "gameplay",
+   "rect": [
+    5984.0,
+    608.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "delay": 0.22,
+    "respawn": 2.0,
+    "style": "ice"
+   }
+  },
+  {
+   "id": "o185",
+   "type": "crumble_platform",
+   "layer": "gameplay",
+   "rect": [
+    6080.0,
+    592.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "delay": 0.22,
+    "respawn": 2.0,
+    "style": "ice"
+   }
+  },
+  {
+   "id": "o186",
+   "type": "crumble_platform",
+   "layer": "gameplay",
+   "rect": [
+    6176.0,
+    608.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "delay": 0.22,
+    "respawn": 2.0,
+    "style": "ice"
+   }
+  },
+  {
+   "id": "o187",
+   "type": "crumble_platform",
+   "layer": "gameplay",
+   "rect": [
+    6272.0,
+    592.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "delay": 0.22,
+    "respawn": 2.0,
+    "style": "ice"
+   }
+  },
+  {
+   "id": "o188",
+   "type": "crumble_platform",
+   "layer": "gameplay",
+   "rect": [
+    6368.0,
+    608.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "delay": 0.22,
+    "respawn": 2.0,
+    "style": "ice"
+   }
+  },
+  {
+   "id": "o189",
+   "type": "crumble_platform",
+   "layer": "gameplay",
+   "rect": [
+    6464.0,
+    592.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "delay": 0.22,
+    "respawn": 2.0,
+    "style": "ice"
+   }
+  },
+  {
+   "id": "o190",
+   "type": "crumble_platform",
+   "layer": "gameplay",
+   "rect": [
+    6560.0,
+    608.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "delay": 0.22,
+    "respawn": 2.0,
+    "style": "ice"
+   }
+  },
+  {
+   "id": "o191",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    6218.0,
+    468.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "dragonnet_abysse",
+    "faceLeft": false,
+    "patrol": 96,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o192",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    6346.0,
+    500.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "dragonnet_givre",
+    "faceLeft": true,
+    "patrol": 64,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o193",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    6640.0,
+    608.0,
+    48.0,
+    288.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o194",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    6688.0,
+    608.0,
+    128.0,
+    288.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o195",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    6688.0,
+    0.0,
+    128.0,
+    384.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o196",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    6704.0,
+    384.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o197",
+   "type": "checkpoint",
+   "layer": "gameplay",
+   "rect": [
+    6740.0,
+    560.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "label": "Col III"
+   }
+  },
+  {
+   "id": "o198",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6744.0,
+    520.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#a8ecff",
+    "radius": 80,
+    "flicker": 0.12,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o199",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    6816.0,
+    608.0,
+    96.0,
+    288.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o200",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    6826.0,
+    570.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o201",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    6890.0,
+    570.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o202",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    6816.0,
+    0.0,
+    160.0,
+    384.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o203",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    6912.0,
+    672.0,
+    64.0,
+    224.0
+   ],
+   "props": {
+    "material": "snow_rock",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o204",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    6912.0,
+    656.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o205",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    6976.0,
+    608.0,
+    80.0,
+    288.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o206",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    6986.0,
+    570.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o207",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    7034.0,
+    570.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o208",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    6976.0,
+    0.0,
+    160.0,
+    384.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o209",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    6992.0,
+    384.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o210",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    7068.0,
+    384.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o211",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7056.0,
+    672.0,
+    80.0,
+    224.0
+   ],
+   "props": {
+    "material": "snow_rock",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o212",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    7056.0,
+    656.0,
+    80.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o213",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7136.0,
+    576.0,
+    80.0,
+    320.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o214",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    7146.0,
+    538.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o215",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    7194.0,
+    538.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o216",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7136.0,
+    0.0,
+    192.0,
+    352.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o217",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    7152.0,
+    352.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o218",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7216.0,
+    640.0,
+    112.0,
+    256.0
+   ],
+   "props": {
+    "material": "snow_rock",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o219",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    7216.0,
+    624.0,
+    112.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o220",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7328.0,
+    576.0,
+    64.0,
+    320.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o221",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    7338.0,
+    538.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o222",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    7370.0,
+    538.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o223",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7328.0,
+    0.0,
+    144.0,
+    352.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o224",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    7344.0,
+    352.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o225",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    7424.0,
+    352.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o226",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7392.0,
+    672.0,
+    80.0,
+    224.0
+   ],
+   "props": {
+    "material": "snow_rock",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o227",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    7392.0,
+    656.0,
+    80.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o228",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7472.0,
+    608.0,
+    80.0,
+    288.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o229",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    7482.0,
+    570.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o230",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    7530.0,
+    570.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o231",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7472.0,
+    0.0,
+    208.0,
+    352.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o232",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    7488.0,
+    352.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o233",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    7644.0,
+    352.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o234",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7552.0,
+    672.0,
+    128.0,
+    224.0
+   ],
+   "props": {
+    "material": "snow_rock",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o235",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    7552.0,
+    656.0,
+    128.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o236",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7680.0,
+    592.0,
+    96.0,
+    304.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o237",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    7690.0,
+    554.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o238",
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    7754.0,
+    554.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "id": "o239",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7680.0,
+    0.0,
+    160.0,
+    352.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o240",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    7696.0,
+    352.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o241",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7776.0,
+    672.0,
+    64.0,
+    224.0
+   ],
+   "props": {
+    "material": "snow_rock",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o242",
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    7776.0,
+    656.0,
+    64.0,
+    16.0
+   ],
+   "props": {
+    "damage": 3
+   }
+  },
+  {
+   "id": "o243",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7610.0,
+    500.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "enemy": "dragonnet_givre",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false
+   }
+  },
+  {
+   "id": "o244",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7840.0,
+    608.0,
+    64.0,
+    288.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o245",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7840.0,
+    0.0,
+    64.0,
+    384.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o246",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    7856.0,
+    384.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o247",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7904.0,
+    608.0,
+    128.0,
+    288.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o248",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7904.0,
+    0.0,
+    128.0,
+    384.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o249",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    7916.0,
+    384.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o250",
+   "type": "checkpoint",
+   "layer": "gameplay",
+   "rect": [
+    7956.0,
+    560.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "label": "Nid de Givre"
+   }
+  },
+  {
+   "id": "o251",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    7960.0,
+    520.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#a8ecff",
+    "radius": 80,
+    "flicker": 0.12,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o252",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    8032.0,
+    608.0,
+    736.0,
+    288.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o253",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    8032.0,
+    0.0,
+    736.0,
+    320.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o254",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    8048.0,
+    320.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o255",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    8284.0,
+    320.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o256",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    8608.0,
+    320.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o257",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    8688.0,
+    320.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o258",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    8032.0,
+    320.0,
+    16.0,
+    160.0
+   ],
+   "props": {
+    "material": "frost_metal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o259",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    8752.0,
+    320.0,
+    16.0,
+    160.0
+   ],
+   "props": {
+    "material": "frost_metal",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o260",
+   "type": "door",
+   "layer": "gameplay",
+   "rect": [
+    8032.0,
+    480.0,
+    16.0,
+    128.0
+   ],
+   "props": {
+    "open": true
+   }
+  },
+  {
+   "id": "o261",
+   "type": "door",
+   "layer": "gameplay",
+   "rect": [
+    8752.0,
+    480.0,
+    16.0,
+    128.0
+   ],
+   "props": {
+    "open": false
+   }
+  },
+  {
+   "id": "o262",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    8514.0,
+    528.0,
+    60.0,
+    80.0
+   ],
+   "props": {
+    "enemy": "dragon_givre",
+    "faceLeft": true,
+    "patrol": 96,
+    "dormant": true,
+    "boss": true
+   }
+  },
+  {
+   "id": "o263",
+   "type": "combat_zone",
+   "layer": "gameplay",
+   "rect": [
+    8048.0,
+    320.0,
+    704.0,
+    288.0
+   ],
+   "props": {
+    "doors": "o260,o261",
+    "waves": "o262",
+    "lockCamera": false,
+    "music": "music/aurorax_boss.ogg",
+    "announce": false
+   }
+  },
+  {
+   "id": "o264",
+   "type": "health_orb",
+   "layer": "gameplay",
+   "rect": [
+    8090.0,
+    578.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "amount": 2
+   }
+  },
+  {
+   "id": "o265",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    8392.0,
+    376.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#a8ecff",
+    "radius": 120,
+    "flicker": 0.08,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o266",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    8768.0,
+    608.0,
+    256.0,
+    288.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o267",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    8768.0,
+    0.0,
+    256.0,
+    384.0
+   ],
+   "props": {
+    "material": "glacier_ice",
+    "decorTop": false
+   }
+  },
+  {
+   "id": "o268",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    8780.0,
+    384.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o269",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    8864.0,
+    384.0,
+    16.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "icicles",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o270",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    8940.0,
+    384.0,
+    24.0,
+    48.0
+   ],
+   "props": {
+    "sprite": "icicles_long",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o271",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    8820.0,
+    584.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "La route des dragons continue.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o272",
+   "type": "exit",
+   "layer": "gameplay",
+   "rect": [
+    8908.0,
+    544.0,
+    40.0,
+    64.0
+   ],
+   "props": {
+    "locked": false
+   }
+  },
+  {
+   "id": "o273",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    8920.0,
+    520.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#a8ecff",
+    "radius": 80,
+    "flicker": 0.12,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o274",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    9024.0,
+    0.0,
+    16.0,
+    896.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "seal_1",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4944.0,
+    -48.0,
+    48.0,
+    464.0
+   ],
+   "props": {
+    "material": "snow_rock",
+    "seal": true
+   }
+  }
+ ],
+ "events": [
+  {
+   "id": "ev1",
+   "source": "o262",
+   "trigger": "bossDefeated",
+   "once": true,
+   "actions": [
+    {
+     "type": "hint",
+     "params": {
+      "text": "Givrelle se brise en éclats. Le col est libre.",
+      "duration": 4
+     }
+    }
+   ],
+   "delay": 1.5,
+   "name": "Dragon vaincu"
+  }
+ ],
+ "intro": {
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+   {
+    "type": "fade",
+    "duration": 0.01,
+    "params": {
+     "to": 1
+    }
+   },
+   {
+    "type": "cut",
+    "duration": 0.01,
+    "params": {
+     "x": 96,
+     "y": 544
+    }
+   },
+   {
+    "type": "fade",
+    "duration": 1.4,
+    "wait": false,
+    "params": {
+     "to": 0
+    }
+   },
+   {
+    "type": "text",
+    "duration": 3.5,
+    "wait": false,
+    "params": {
+     "text": "LE COL DE GIVRE",
+     "subtitle": "Drakonys"
+    }
+   },
+   {
+    "type": "camera",
+    "duration": 4.0,
+    "params": {
+     "x": 960,
+     "y": 544,
+     "ease": "inOutSine"
+    }
+   },
+   {
+    "type": "text",
+    "duration": 3.0,
+    "wait": false,
+    "params": {
+     "text": "La glace ne retient personne : grimpez, ou glissez.",
+     "style": "caption"
+    }
+   },
+   {
+    "type": "camera",
+    "duration": 2.5,
+    "params": {
+     "start": true,
+     "ease": "inOutCubic"
+    }
+   }
+  ]
+ },
+ "outro": {
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+   {
+    "type": "zoom",
+    "duration": 1.4,
+    "wait": false,
+    "params": {
+     "zoom": 1.4
+    }
+   },
+   {
+    "type": "camera",
+    "duration": 1.4,
+    "params": {
+     "player": true
+    }
+   },
+   {
+    "type": "text",
+    "duration": 3.5,
+    "wait": false,
+    "params": {
+     "text": "DRAGON VAINCU",
+     "subtitle": "Drakonys — Le Col de Givre"
+    }
+   },
+   {
+    "type": "playerAnim",
+    "duration": 2.2,
+    "params": {
+     "anim": "victory"
+    }
+   },
+   {
+    "type": "fade",
+    "duration": 0.9,
+    "params": {
+     "to": 1
+    }
+   }
+  ]
+ },
+ "metadata": {
+  "generator": "tools/levelgen/drakonys.py",
+  "revision": 9,
+  "rooms": [
+   {
+    "type": "updraft",
+    "x": 14,
+    "floor": 40
+   },
+   {
+    "type": "ice_slope",
+    "x": 33,
+    "floor": 26,
+    "theme": "drakonys_givre"
+   },
+   {
+    "type": "frail_bridges",
+    "x": 73,
+    "floor": 34,
+    "theme": "drakonys_givre"
+   },
+   {
+    "type": "pen",
+    "x": 132,
+    "floor": 34,
+    "mount": "drake_grimpeur"
+   },
+   {
+    "type": "cliff",
+    "x": 169,
+    "floor": 38
+   },
+   {
+    "type": "wind",
+    "x": 235,
+    "floor": 34,
+    "theme": "drakonys_givre"
+   },
+   {
+    "type": "ice_peaks",
+    "x": 315,
+    "floor": 38,
+    "theme": "drakonys_givre"
+   },
+   {
+    "type": "frail_bridges_fast",
+    "x": 367,
+    "floor": 38,
+    "theme": "drakonys_givre"
+   },
+   {
+    "type": "gaps",
+    "x": 426,
+    "floor": 38,
+    "theme": "drakonys_givre"
+   },
+   {
+    "type": "boss",
+    "x": 502,
+    "floor": 38,
+    "boss": "dragon_givre"
+   }
+  ]
+ },
+ "killY": 880,
+ "maxPowers": 4,
+ "powerKeys": {
+  "dash": {
+   "key": "K",
+   "pad": {
+    "button": "b"
+   }
+  }
+ }
+}

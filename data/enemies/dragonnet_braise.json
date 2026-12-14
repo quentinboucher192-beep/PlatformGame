@@ -1,0 +1,99 @@
+{
+  "format": "cosmic.enemy",
+  "id": "dragonnet_braise",
+  "name": "Dragonnet de braise",
+  "description": "Un petit dragon des volcans de Drakonys. Il crache des boules de feu et fond sur sa proie.",
+  "family": "flying",
+  "animation": "animations/dragonnet_braise.json",
+  "size": [
+    12,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 1,
+  "speed": 58,
+  "chaseSpeedMultiplier": 1.3,
+  "flying": true,
+  "knockbackResist": 0.2,
+  "detectionRange": 240,
+  "attackRange": 220,
+  "loseRange": 480,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "crachat",
+      "name": "Crachat de braise",
+      "type": "projectile",
+      "damage": 1,
+      "range": 220,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 2.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "fireball",
+      "projectileSpeed": 150,
+      "origin": [
+        13,
+        -9
+      ],
+      "sound": "sounds/fireball.wav",
+      "hitEffect": "fire_burst"
+    },
+    {
+      "id": "morsure",
+      "name": "Morsure ardente",
+      "type": "lunge",
+      "damage": 1,
+      "range": 70,
+      "telegraph": 0.5,
+      "active": 0.35,
+      "recover": 0.6,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 230,
+      "minRange": 0,
+      "knockback": 200
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": 1.2
+  },
+  "rewards": {
+    "score": 340,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.5
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff9a5a",
+    "radius": 48
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  }
+}

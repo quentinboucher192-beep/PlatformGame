@@ -1,0 +1,134 @@
+{
+  "format": "cosmic.enemy",
+  "id": "drake_grimpeur",
+  "name": "Drake grimpeur",
+  "description": "Un drake-gecko des falaises de ronces. Ses doigts en ventouses tiennent aux murs et aux plafonds : apprivoisé, il y emmène Nova.",
+  "family": "ground",
+  "animation": "animations/drake_grimpeur.json",
+  "size": [
+    40,
+    18
+  ],
+  "scale": 1.0,
+  "hp": 11,
+  "contactDamage": 1,
+  "speed": 48,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 0.2,
+  "detectionRange": 200,
+  "attackRange": 200,
+  "loseRange": 420,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "glu",
+      "name": "Crachat gluant",
+      "type": "projectile",
+      "damage": 1,
+      "range": 200,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "sticky_glob",
+      "projectileSpeed": 150,
+      "origin": [
+        34,
+        -11
+      ],
+      "slow": 0.6,
+      "slowDuration": 1.2,
+      "hitEffect": "web_burst",
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "morsure",
+      "name": "Morsure",
+      "type": "melee",
+      "damage": 1,
+      "range": 30,
+      "telegraph": 0.4,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 1.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 180
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 600,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.5
+      }
+    ]
+  },
+  "light": {},
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "mount": {
+    "kind": "climber",
+    "tameRatio": 0.35,
+    "hp": 6,
+    "stamina": 110,
+    "staminaRegen": 35,
+    "effortCost": 20,
+    "effortSpeed": 150,
+    "speed": 1.15,
+    "jump": 1.05,
+    "seat": 0.92,
+    "attacks": [
+      {
+        "name": "Morsure",
+        "kind": "bite",
+        "damage": 2,
+        "stamina": 5,
+        "cooldown": 0.35,
+        "range": 26,
+        "count": 1,
+        "spread": 0,
+        "effect": "hit_spark",
+        "sound": "sounds/slash_hit.wav"
+      },
+      {
+        "name": "Crachat gluant",
+        "kind": "breath",
+        "damage": 1,
+        "stamina": 15,
+        "cooldown": 0.8,
+        "range": 220,
+        "count": 1,
+        "spread": 0,
+        "speed": 260,
+        "projectile": "sticky_glob",
+        "effect": "web_burst",
+        "sound": "sounds/spore_spit.wav"
+      }
+    ]
+  }
+}

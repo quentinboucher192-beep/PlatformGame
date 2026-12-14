@@ -1,0 +1,61 @@
+{
+  "level": "drakonys_01",
+  "sections": [
+    {
+      "label": "",
+      "movement": [],
+      "needs": [],
+      "pos": [
+        64.0,
+        640.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "Serre I",
+      "movement": [],
+      "needs": [],
+      "pos": [
+        1904.0,
+        640.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "Serre II",
+      "movement": [],
+      "needs": [
+        [
+          "glide"
+        ]
+      ],
+      "pos": [
+        3856.0,
+        640.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "Serre III",
+      "movement": [],
+      "needs": [],
+      "pos": [
+        5584.0,
+        544.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "Nid de Braise",
+      "movement": [],
+      "needs": [],
+      "pos": [
+        7664.0,
+        544.0
+      ],
+      "reachable": true
+    }
+  ],
+  "slots": 4,
+  "stations": []
+}

@@ -1,0 +1,65 @@
+{
+  "level": "drakonys_02",
+  "sections": [
+    {
+      "label": "",
+      "movement": [],
+      "needs": [
+        [
+          "glide"
+        ]
+      ],
+      "pos": [
+        64.0,
+        640.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "Col I",
+      "movement": [],
+      "needs": [
+        [
+          "glide"
+        ]
+      ],
+      "pos": [
+        2048.0,
+        544.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "Col II",
+      "movement": [],
+      "needs": [],
+      "pos": [
+        4976.0,
+        608.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "Col III",
+      "movement": [],
+      "needs": [],
+      "pos": [
+        6752.0,
+        608.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "Nid de Givre",
+      "movement": [],
+      "needs": [],
+      "pos": [
+        7968.0,
+        608.0
+      ],
+      "reachable": true
+    }
+  ],
+  "slots": 4,
+  "stations": []
+}

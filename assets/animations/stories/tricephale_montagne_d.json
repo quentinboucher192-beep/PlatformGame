@@ -1,0 +1,9 @@
+{
+  "texture": "stories/tricephale/montagne_d.png",
+  "frameWidth": 260,
+  "frameHeight": 200,
+  "pivot": [0, 0],
+  "clips": {
+    "idle": {"row": 0, "count": 4, "fps": 4, "loop": true}
+  }
+}

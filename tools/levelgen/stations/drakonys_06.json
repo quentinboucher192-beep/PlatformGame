@@ -1,0 +1,38 @@
+{
+  "level": "drakonys_06",
+  "sections": [
+    {
+      "label": "",
+      "movement": [],
+      "needs": [],
+      "pos": [
+        64.0,
+        640.0
+      ],
+      "reachable": true
+    }
+  ],
+  "slots": 4,
+  "stations": [
+    {
+      "mid": false,
+      "section": "",
+      "sign": [
+        144.0,
+        640.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            200.0,
+            574.0
+          ],
+          "power": "shield"
+        }
+      ],
+      "upcoming": [
+        "shield"
+      ]
+    }
+  ]
+}

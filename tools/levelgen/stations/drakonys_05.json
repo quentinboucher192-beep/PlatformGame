@@ -1,0 +1,57 @@
+{
+  "level": "drakonys_05",
+  "sections": [
+    {
+      "label": "",
+      "movement": [],
+      "needs": [],
+      "pos": [
+        64.0,
+        640.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "Gouffre I",
+      "movement": [],
+      "needs": [],
+      "pos": [
+        1616.0,
+        640.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "Gouffre II",
+      "movement": [],
+      "needs": [],
+      "pos": [
+        3216.0,
+        640.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "Gouffre III",
+      "movement": [],
+      "needs": [],
+      "pos": [
+        5360.0,
+        640.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "Nid d'Abysse",
+      "movement": [],
+      "needs": [],
+      "pos": [
+        5872.0,
+        640.0
+      ],
+      "reachable": true
+    }
+  ],
+  "slots": 4,
+  "stations": []
+}

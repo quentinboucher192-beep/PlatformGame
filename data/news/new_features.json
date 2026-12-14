@@ -2817,6 +2817,230 @@
     "collection.cat.victory",
     "collection.tab.route"
    ]
+  },
+  {
+   "id": "planet.drakonys",
+   "version": "2.156.0",
+   "parents": [
+    "menu.campaign"
+   ]
+  },
+  {
+   "id": "gallery.planet.drakonys",
+   "version": "2.156.0",
+   "parents": [
+    "gallery.tab.planets"
+   ]
+  },
+  {
+   "id": "level.drakonys_01",
+   "version": "2.156.0",
+   "parents": [
+    "planet.drakonys"
+   ]
+  },
+  {
+   "id": "level.drakonys_02",
+   "version": "2.156.0",
+   "parents": [
+    "planet.drakonys"
+   ]
+  },
+  {
+   "id": "level.drakonys_03",
+   "version": "2.156.0",
+   "parents": [
+    "planet.drakonys"
+   ]
+  },
+  {
+   "id": "level.drakonys_04",
+   "version": "2.156.0",
+   "parents": [
+    "planet.drakonys"
+   ]
+  },
+  {
+   "id": "level.drakonys_05",
+   "version": "2.156.0",
+   "parents": [
+    "planet.drakonys"
+   ]
+  },
+  {
+   "id": "level.drakonys_06",
+   "version": "2.156.0",
+   "parents": [
+    "planet.drakonys"
+   ]
+  },
+  {
+   "id": "gallery.creature.dragonnet_braise",
+   "version": "2.156.0",
+   "parents": [
+    "gallery.tab.creatures"
+   ]
+  },
+  {
+   "id": "gallery.creature.dragonnet_givre",
+   "version": "2.156.0",
+   "parents": [
+    "gallery.tab.creatures"
+   ]
+  },
+  {
+   "id": "gallery.creature.dragonnet_orage",
+   "version": "2.156.0",
+   "parents": [
+    "gallery.tab.creatures"
+   ]
+  },
+  {
+   "id": "gallery.creature.dragonnet_ronce",
+   "version": "2.156.0",
+   "parents": [
+    "gallery.tab.creatures"
+   ]
+  },
+  {
+   "id": "gallery.creature.dragonnet_abysse",
+   "version": "2.156.0",
+   "parents": [
+    "gallery.tab.creatures"
+   ]
+  },
+  {
+   "id": "gallery.creature.drake_coureur",
+   "version": "2.156.0",
+   "parents": [
+    "gallery.tab.creatures"
+   ]
+  },
+  {
+   "id": "gallery.creature.wyverne",
+   "version": "2.156.0",
+   "parents": [
+    "gallery.tab.creatures"
+   ]
+  },
+  {
+   "id": "gallery.creature.drake_grimpeur",
+   "version": "2.156.0",
+   "parents": [
+    "gallery.tab.creatures"
+   ]
+  },
+  {
+   "id": "gallery.creature.drake_nageur",
+   "version": "2.156.0",
+   "parents": [
+    "gallery.tab.creatures"
+   ]
+  },
+  {
+   "id": "boss.dragon_braise",
+   "version": "2.156.0",
+   "parents": [
+    "stats.bosses"
+   ]
+  },
+  {
+   "id": "gallery.boss.dragon_braise",
+   "version": "2.156.0",
+   "parents": [
+    "gallery.tab.bosses"
+   ]
+  },
+  {
+   "id": "boss.dragon_givre",
+   "version": "2.156.0",
+   "parents": [
+    "stats.bosses"
+   ]
+  },
+  {
+   "id": "gallery.boss.dragon_givre",
+   "version": "2.156.0",
+   "parents": [
+    "gallery.tab.bosses"
+   ]
+  },
+  {
+   "id": "boss.dragon_orage",
+   "version": "2.156.0",
+   "parents": [
+    "stats.bosses"
+   ]
+  },
+  {
+   "id": "gallery.boss.dragon_orage",
+   "version": "2.156.0",
+   "parents": [
+    "gallery.tab.bosses"
+   ]
+  },
+  {
+   "id": "boss.dragon_ronce",
+   "version": "2.156.0",
+   "parents": [
+    "stats.bosses"
+   ]
+  },
+  {
+   "id": "gallery.boss.dragon_ronce",
+   "version": "2.156.0",
+   "parents": [
+    "gallery.tab.bosses"
+   ]
+  },
+  {
+   "id": "boss.dragon_abysse",
+   "version": "2.156.0",
+   "parents": [
+    "stats.bosses"
+   ]
+  },
+  {
+   "id": "gallery.boss.dragon_abysse",
+   "version": "2.156.0",
+   "parents": [
+    "gallery.tab.bosses"
+   ]
+  },
+  {
+   "id": "boss.tricephale",
+   "version": "2.156.0",
+   "parents": [
+    "stats.bosses"
+   ]
+  },
+  {
+   "id": "gallery.boss.tricephale",
+   "version": "2.156.0",
+   "parents": [
+    "gallery.tab.bosses"
+   ]
+  },
+  {
+   "id": "ach.voyage_drakonys_first",
+   "version": "2.156.0",
+   "parents": [
+    "achievements.cat.voyage"
+   ]
+  },
+  {
+   "id": "ach.voyage_drakonys",
+   "version": "2.156.0",
+   "parents": [
+    "achievements.cat.voyage"
+   ]
+  },
+  {
+   "id": "ach.voyage_echoes_drakonys",
+   "version": "2.156.0",
+   "parents": [
+    "achievements.cat.voyage"
+   ]
   }
  ]
 }

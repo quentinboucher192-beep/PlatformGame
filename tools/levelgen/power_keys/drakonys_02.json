@@ -1,0 +1,11 @@
+{
+  "level": "drakonys_02",
+  "powerKeys": {
+    "dash": {
+      "key": "K",
+      "pad": {
+        "button": "b"
+      }
+    }
+  }
+}

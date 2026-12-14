@@ -1,0 +1,30 @@
+{
+  "format": "cosmic.planet",
+  "id": "drakonys",
+  "name": "Drakonys",
+  "subtitle": "La planète des dragons",
+  "description": "Un monde de dragons au-delà des Confins : serres de braise, cols de givre, pics d'orage, canopées de ronces et gouffres noyés. Chaque région a son dragon ; les plus jeunes se laissent dompter et monter. Au fond des ténèbres, un dragon à trois têtes attend dans l'Arène des Échos draconiques.",
+  "type": "alien",
+  "difficulty": 4,
+  "color": "#ffb04a",
+  "atmosphere": "#ff9a4a60",
+  "illustration": "ui/planets/drakonys.png",
+  "banner": "ui/planets/drakonys_banner.png",
+  "music": "music/planet_map.ogg",
+  "levels": [
+    "drakonys_01",
+    "drakonys_02",
+    "drakonys_03",
+    "drakonys_04",
+    "drakonys_05",
+    "drakonys_06"
+  ],
+  "unlock": "planets:sylvanox,glacior,pyralis",
+  "teaser": false,
+  "orbit": {
+    "radius": 640,
+    "speed": 0.009,
+    "phase": 5.1
+  },
+  "size": 1.05
+}

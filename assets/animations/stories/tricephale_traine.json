@@ -1,0 +1,9 @@
+{
+  "texture": "stories/tricephale/traine.png",
+  "frameWidth": 64,
+  "frameHeight": 80,
+  "pivot": [8, 72],
+  "clips": {
+    "burn": {"row": 0, "count": 4, "fps": 14, "loop": true}
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "format": "cosmic.enemy",
+  "id": "wyverne",
+  "name": "Wyverne",
+  "description": "Un mini-dragon des falaises de Drakonys. Apprivoisée, elle porte Nova d'un battement d'ailes au-dessus des gouffres.",
+  "family": "flying",
+  "animation": "animations/wyverne.json",
+  "size": [
+    32,
+    24
+  ],
+  "scale": 1.0,
+  "hp": 10,
+  "contactDamage": 1,
+  "speed": 70,
+  "chaseSpeedMultiplier": 1.4,
+  "flying": true,
+  "knockbackResist": 0.2,
+  "detectionRange": 240,
+  "attackRange": 240,
+  "loseRange": 420,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 120,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "crachat",
+      "name": "Crachat de braise",
+      "type": "projectile",
+      "damage": 1,
+      "range": 240,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "ember",
+      "projectileSpeed": 180,
+      "origin": [
+        37,
+        -28
+      ],
+      "sound": "sounds/fireball.wav",
+      "hitEffect": "fire_burst"
+    },
+    {
+      "id": "pique",
+      "name": "Piqué",
+      "type": "lunge",
+      "damage": 1,
+      "range": 120,
+      "telegraph": 0.5,
+      "active": 0.4,
+      "recover": 0.6,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 300,
+      "minRange": 20,
+      "knockback": 220
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 600,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.5
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffb070",
+    "radius": 48
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "mount": {
+    "kind": "flyer",
+    "tameRatio": 0.35,
+    "hp": 6,
+    "stamina": 120,
+    "staminaRegen": 30,
+    "effortCost": 25,
+    "effortSpeed": 190,
+    "speed": 1.25,
+    "jump": 1.1,
+    "seat": 0.79,
+    "attacks": [
+      {
+        "name": "Crachat de braise",
+        "kind": "breath",
+        "damage": 2,
+        "stamina": 15,
+        "cooldown": 0.6,
+        "range": 260,
+        "count": 1,
+        "spread": 0,
+        "speed": 320,
+        "projectile": "ember",
+        "effect": "fire_burst",
+        "sound": "sounds/fireball.wav"
+      },
+      {
+        "name": "Morsure",
+        "kind": "bite",
+        "damage": 2,
+        "stamina": 5,
+        "cooldown": 0.4,
+        "range": 26,
+        "count": 1,
+        "spread": 0,
+        "effect": "hit_spark",
+        "sound": "sounds/slash_hit.wav"
+      }
+    ]
+  }
+}

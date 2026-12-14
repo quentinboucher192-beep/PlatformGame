@@ -1,0 +1,61 @@
+{
+  "level": "drakonys_04",
+  "sections": [
+    {
+      "label": "",
+      "movement": [],
+      "needs": [],
+      "pos": [
+        64.0,
+        640.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "Canopée I",
+      "movement": [],
+      "needs": [
+        [
+          "grapple"
+        ]
+      ],
+      "pos": [
+        1328.0,
+        640.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "Canopée II",
+      "movement": [],
+      "needs": [],
+      "pos": [
+        3056.0,
+        640.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "Canopée III",
+      "movement": [],
+      "needs": [],
+      "pos": [
+        5856.0,
+        640.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "Nid de Ronce",
+      "movement": [],
+      "needs": [],
+      "pos": [
+        6848.0,
+        640.0
+      ],
+      "reachable": true
+    }
+  ],
+  "slots": 4,
+  "stations": []
+}

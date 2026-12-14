@@ -173,8 +173,13 @@ TEST_CASE("Enemy shots: the rules are read, written only when set, and the attac
     CHECK(g.toJson().value("fuse", 0.0f) == 2.5f);
     CHECK(AttackDef::fromJson(Json{{"id", "g"}, {"type", "arc"}, {"fuse", 99}}).shot.fuse == 10.0f);  // clamped as played
     // Every native entity reads and writes the same JSON as before (their fingerprints).
+    // 2.156: the dragons of Drakonys came with their rules (spores that leave a trail, bubbles that wave).
+    const auto drakonys = [](const std::string& id) {
+        return id.rfind("dragon_", 0) == 0 || id.rfind("echo_dragon_", 0) == 0 || id.rfind("dragonnet_", 0) == 0 || id == "tricephale";
+    };
     for (const EnemyDefinition* d : shotContent().enemies())
-        for (const AttackDef& a : d->attacks) CHECK(!a.shot.any());
+        if (!drakonys(d->id))
+            for (const AttackDef& a : d->attacks) CHECK(!a.shot.any());
 }
 
 // ===================================================================== 1. à retardement

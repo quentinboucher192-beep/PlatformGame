@@ -1,0 +1,6793 @@
+{
+ "format": "cosmic.boss_story",
+ "version": 2,
+ "comment": "Story of a giga boss (game/content/BossStories.h), told before the first fight against it. Version 2: each shot is an animated scene (« stage »: parallax layers, sprites moved by keyframes, glows, particles, camera, shakes, flashes), written by tools/assetgen/environment/story_tricephale_scene.py (edit it there); its image is the still rendered from the scene. A shot lasts max(4.5 s, 1.2 s + characters / 16); then the title card (3 s).",
+ "boss": "tricephale",
+ "title": "L'Œuf aux trois cœurs",
+ "color": "#b583ff",
+ "accent": "#9dff3a",
+ "clip": "summon",
+ "shots": [
+  {
+   "scene": "chute",
+   "image": "stories/tricephale_1.png",
+   "text": "Une nuit, un œuf aux trois cœurs tomba au fond de la gorge la plus noire de Drakonys. Nul n'osa l'approcher.",
+   "focus": [
+    0.5,
+    0.45
+   ],
+   "zoom": 1.04,
+   "particles": "none",
+   "glow": "#b583ff",
+   "stage": {
+    "size": [
+     960,
+     540
+    ],
+    "backdrop": "#04020a",
+    "camera": [
+     {
+      "t": 0.0,
+      "pos": [
+       560.0,
+       240.0
+      ],
+      "zoom": 1.04
+     },
+     {
+      "t": 2.6,
+      "pos": [
+       500.0,
+       320.0
+      ],
+      "zoom": 1.22
+     },
+     {
+      "t": 7.95,
+      "pos": [
+       480.0,
+       350.0
+      ],
+      "zoom": 1.5
+     }
+    ],
+    "elements": [
+     {
+      "id": "ciel",
+      "sprite": "animations/stories/tricephale_ciel_nuit.json",
+      "depth": 0.03,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -80.0,
+         -30.0
+        ],
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "etoiles",
+      "sprite": "animations/stories/tricephale_etoiles.json",
+      "depth": 0.08,
+      "drift": [
+       3.0,
+       0.0
+      ],
+      "repeat": true,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -80.0,
+         -20.0
+        ],
+        "alpha": 0.9,
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "astre1",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         239.3,
+         156.6
+        ],
+        "clip": "twinkle",
+        "offset": 0.898,
+        "scale": 1.5
+       }
+      ]
+     },
+     {
+      "id": "astre2",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         576.2,
+         74.6
+        ],
+        "clip": "twinkle",
+        "offset": 0.122,
+        "scale": 1.0
+       }
+      ]
+     },
+     {
+      "id": "astre3",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         393.4,
+         201.2
+        ],
+        "clip": "twinkle",
+        "offset": 0.305,
+        "scale": 1.5
+       }
+      ]
+     },
+     {
+      "id": "astre4",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         715.5,
+         78.0
+        ],
+        "clip": "twinkle",
+        "offset": 0.159,
+        "scale": 1.0
+       }
+      ]
+     },
+     {
+      "id": "astre5",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         366.4,
+         179.2
+        ],
+        "clip": "twinkle",
+        "offset": 1.074,
+        "scale": 1.5
+       }
+      ]
+     },
+     {
+      "id": "astre6",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         518.1,
+         209.3
+        ],
+        "clip": "twinkle",
+        "offset": 0.856,
+        "scale": 1.0
+       }
+      ]
+     },
+     {
+      "id": "nuages",
+      "sprite": "animations/stories/tricephale_nuages.json",
+      "depth": 0.12,
+      "drift": [
+       -7.0,
+       0.0
+      ],
+      "repeat": true,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -200.0,
+         90.0
+        ],
+        "alpha": 0.7,
+        "clip": "idle",
+        "offset": 0.3
+       }
+      ]
+     },
+     {
+      "id": "gorge_loin",
+      "sprite": "animations/stories/tricephale_gorge_loin.json",
+      "depth": 0.3,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -160.0,
+         -50.0
+        ],
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "brume",
+      "sprite": "animations/stories/tricephale_brume.json",
+      "depth": 0.42,
+      "drift": [
+       10.0,
+       0.0
+      ],
+      "repeat": true,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -160.0,
+         330.0
+        ],
+        "alpha": 0.7,
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "gorge",
+      "sprite": "animations/stories/tricephale_gorge.json",
+      "depth": 0.6,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -220.0,
+         -70.0
+        ],
+        "clip": "idle",
+        "offset": 0.25
+       }
+      ]
+     },
+     {
+      "id": "sol",
+      "sprite": "animations/stories/tricephale_sol.json",
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -280.0,
+         400.0
+        ],
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "comete",
+      "glow": "#e0b0ff",
+      "radius": 130.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         770.0,
+         -108.3
+        ]
+       },
+       {
+        "t": 0.3,
+        "pos": [
+         770.0,
+         -108.3
+        ]
+       },
+       {
+        "t": 2.6,
+        "pos": [
+         480.0,
+         394.0
+        ],
+        "ease": "linear"
+       },
+       {
+        "t": 2.9,
+        "alpha": 0.0,
+        "ease": "out"
+       }
+      ],
+      "pulse": [
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "id": "traine",
+      "sprite": "animations/stories/tricephale_traine.json",
+      "depth": 1.0,
+      "blend": "add",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         770.0,
+         -108.3
+        ],
+        "clip": "burn",
+        "scale": 1.7
+       },
+       {
+        "t": 0.3,
+        "pos": [
+         770.0,
+         -108.3
+        ]
+       },
+       {
+        "t": 2.6,
+        "pos": [
+         480.0,
+         394.0
+        ],
+        "ease": "linear"
+       },
+       {
+        "t": 2.85,
+        "alpha": 0.0,
+        "ease": "out"
+       }
+      ]
+     },
+     {
+      "id": "oeuf_chute",
+      "sprite": "animations/stories/tricephale_oeuf.json",
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         770.0,
+         -70.3
+        ],
+        "clip": "fall"
+       },
+       {
+        "t": 0.3,
+        "pos": [
+         770.0,
+         -70.3
+        ]
+       },
+       {
+        "t": 2.6,
+        "pos": [
+         480.0,
+         432.0
+        ],
+        "ease": "linear"
+       },
+       {
+        "t": 2.62,
+        "alpha": 0.0,
+        "ease": "step"
+       }
+      ]
+     },
+     {
+      "id": "impact",
+      "glow": "#c8a0ff",
+      "radius": 280.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         480.0,
+         412.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 2.6,
+        "alpha": 0.0
+       },
+       {
+        "t": 2.68,
+        "alpha": 0.9,
+        "ease": "out"
+       },
+       {
+        "t": 4.2,
+        "alpha": 0.3
+       },
+       {
+        "t": 7.95,
+        "alpha": 0.25
+       }
+      ],
+      "pulse": [
+       0.3,
+       2.2
+      ]
+     },
+     {
+      "id": "pierre1",
+      "sprite": "animations/stories/tricephale_grain.json",
+      "depth": 1.0,
+      "tint": "#8a7aa8",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         480.0,
+         432.0
+        ],
+        "alpha": 0.0,
+        "clip": "spin",
+        "scale": 1.49
+       },
+       {
+        "t": 2.59,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.6,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.95,
+        "pos": [
+         360.9,
+         359.1
+        ],
+        "ease": "out"
+       },
+       {
+        "t": 3.4,
+        "pos": [
+         281.5,
+         436.0
+        ],
+        "ease": "in"
+       }
+      ]
+     },
+     {
+      "id": "pierre2",
+      "sprite": "animations/stories/tricephale_grain.json",
+      "depth": 1.0,
+      "tint": "#8a7aa8",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         480.0,
+         432.0
+        ],
+        "alpha": 0.0,
+        "clip": "spin",
+        "scale": 1.5
+       },
+       {
+        "t": 2.59,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.6,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.95,
+        "pos": [
+         531.0,
+         340.7
+        ],
+        "ease": "out"
+       },
+       {
+        "t": 3.4,
+        "pos": [
+         565.0,
+         436.0
+        ],
+        "ease": "in"
+       }
+      ]
+     },
+     {
+      "id": "pierre3",
+      "sprite": "animations/stories/tricephale_grain.json",
+      "depth": 1.0,
+      "tint": "#8a7aa8",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         480.0,
+         432.0
+        ],
+        "alpha": 0.0,
+        "clip": "spin",
+        "scale": 1.4
+       },
+       {
+        "t": 2.59,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.6,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.95,
+        "pos": [
+         388.9,
+         306.1
+        ],
+        "ease": "out"
+       },
+       {
+        "t": 3.4,
+        "pos": [
+         328.2,
+         436.0
+        ],
+        "ease": "in"
+       }
+      ]
+     },
+     {
+      "id": "pierre4",
+      "sprite": "animations/stories/tricephale_grain.json",
+      "depth": 1.0,
+      "tint": "#8a7aa8",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         480.0,
+         432.0
+        ],
+        "alpha": 0.0,
+        "clip": "spin",
+        "scale": 1.45
+       },
+       {
+        "t": 2.59,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.6,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.95,
+        "pos": [
+         584.1,
+         358.6
+        ],
+        "ease": "out"
+       },
+       {
+        "t": 3.4,
+        "pos": [
+         653.5,
+         436.0
+        ],
+        "ease": "in"
+       }
+      ]
+     },
+     {
+      "id": "pierre5",
+      "sprite": "animations/stories/tricephale_grain.json",
+      "depth": 1.0,
+      "tint": "#8a7aa8",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         480.0,
+         432.0
+        ],
+        "alpha": 0.0,
+        "clip": "spin",
+        "scale": 1.32
+       },
+       {
+        "t": 2.59,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.6,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.95,
+        "pos": [
+         375.1,
+         366.8
+        ],
+        "ease": "out"
+       },
+       {
+        "t": 3.4,
+        "pos": [
+         305.2,
+         436.0
+        ],
+        "ease": "in"
+       }
+      ]
+     },
+     {
+      "id": "pierre6",
+      "sprite": "animations/stories/tricephale_grain.json",
+      "depth": 1.0,
+      "tint": "#8a7aa8",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         480.0,
+         432.0
+        ],
+        "alpha": 0.0,
+        "clip": "spin",
+        "scale": 1.59
+       },
+       {
+        "t": 2.59,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.6,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.95,
+        "pos": [
+         534.7,
+         308.5
+        ],
+        "ease": "out"
+       },
+       {
+        "t": 3.4,
+        "pos": [
+         571.2,
+         436.0
+        ],
+        "ease": "in"
+       }
+      ]
+     },
+     {
+      "id": "pierre7",
+      "sprite": "animations/stories/tricephale_grain.json",
+      "depth": 1.0,
+      "tint": "#8a7aa8",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         480.0,
+         432.0
+        ],
+        "alpha": 0.0,
+        "clip": "spin",
+        "scale": 1.58
+       },
+       {
+        "t": 2.59,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.6,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.95,
+        "pos": [
+         366.0,
+         308.3
+        ],
+        "ease": "out"
+       },
+       {
+        "t": 3.4,
+        "pos": [
+         290.0,
+         436.0
+        ],
+        "ease": "in"
+       }
+      ]
+     },
+     {
+      "id": "coeur1",
+      "glow": "#b583ff",
+      "radius": 40.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "alpha": 0.0,
+        "pos": [
+         470.0,
+         382.0
+        ]
+       },
+       {
+        "t": 2.6,
+        "alpha": 0.0
+       },
+       {
+        "t": 3.0,
+        "alpha": 0.6,
+        "ease": "out"
+       }
+      ],
+      "pulse": [
+       0.5,
+       1.0,
+       0.0
+      ]
+     },
+     {
+      "id": "coeur2",
+      "glow": "#ff5a8e",
+      "radius": 40.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "alpha": 0.0,
+        "pos": [
+         490.0,
+         392.0
+        ]
+       },
+       {
+        "t": 2.6,
+        "alpha": 0.0
+       },
+       {
+        "t": 3.0,
+        "alpha": 0.6,
+        "ease": "out"
+       }
+      ],
+      "pulse": [
+       0.5,
+       1.0,
+       0.3333333333333333
+      ]
+     },
+     {
+      "id": "coeur3",
+      "glow": "#9dff3a",
+      "radius": 40.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "alpha": 0.0,
+        "pos": [
+         478.0,
+         408.0
+        ]
+       },
+       {
+        "t": 2.6,
+        "alpha": 0.0
+       },
+       {
+        "t": 3.0,
+        "alpha": 0.6,
+        "ease": "out"
+       }
+      ],
+      "pulse": [
+       0.5,
+       1.0,
+       0.6666666666666666
+      ]
+     },
+     {
+      "id": "oeuf",
+      "sprite": "animations/stories/tricephale_oeuf.json",
+      "depth": 1.0,
+      "shadow": {
+       "alpha": 0.5,
+       "size": [
+        64.0,
+        10.2
+       ]
+      },
+      "keys": [
+       {
+        "t": 0.0,
+        "alpha": 0.0,
+        "pos": [
+         480.0,
+         432.0
+        ],
+        "clip": "pulse"
+       },
+       {
+        "t": 2.59,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.6,
+        "alpha": 1.0,
+        "ease": "step"
+       }
+      ]
+     },
+     {
+      "id": "dragonnet1",
+      "sprite": "animations/dragonnet_givre.json",
+      "depth": 1.0,
+      "shadow": {
+       "alpha": 0.4,
+       "size": [
+        40.0,
+        6.4
+       ]
+      },
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         1080.0,
+         432.0
+        ],
+        "clip": "move",
+        "flip": true,
+        "scale": 1.4
+       },
+       {
+        "t": 3.6,
+        "pos": [
+         1080.0,
+         432.0
+        ]
+       },
+       {
+        "t": 4.9,
+        "pos": [
+         700.0,
+         432.0
+        ],
+        "clip": "idle",
+        "ease": "out"
+       },
+       {
+        "t": 5.6,
+        "pos": [
+         700.0,
+         432.0
+        ],
+        "clip": "move",
+        "flip": false
+       },
+       {
+        "t": 6.8,
+        "pos": [
+         1100.0,
+         432.0
+        ],
+        "ease": "in"
+       }
+      ]
+     },
+     {
+      "id": "dragonnet2",
+      "sprite": "animations/dragonnet_ronce.json",
+      "depth": 1.0,
+      "shadow": {
+       "alpha": 0.4,
+       "size": [
+        40.0,
+        6.4
+       ]
+      },
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         1080.0,
+         432.0
+        ],
+        "clip": "move",
+        "flip": true,
+        "scale": 1.4
+       },
+       {
+        "t": 4.0,
+        "pos": [
+         1080.0,
+         432.0
+        ]
+       },
+       {
+        "t": 5.3,
+        "pos": [
+         800.0,
+         432.0
+        ],
+        "clip": "idle",
+        "ease": "out"
+       },
+       {
+        "t": 5.75,
+        "pos": [
+         800.0,
+         432.0
+        ],
+        "clip": "move",
+        "flip": false
+       },
+       {
+        "t": 6.95,
+        "pos": [
+         1100.0,
+         432.0
+        ],
+        "ease": "in"
+       }
+      ]
+     },
+     {
+      "id": "ciel_vif",
+      "particles": "stars",
+      "color": "#e8d8ff",
+      "area": [
+       0.0,
+       0.0,
+       960.0,
+       220.0
+      ],
+      "depth": 0.1,
+      "keys": [
+       {
+        "t": 0.0,
+        "alpha": 0.5
+       }
+      ]
+     },
+     {
+      "id": "poussiere",
+      "particles": "dust",
+      "color": "#a890c8",
+      "area": [
+       280.0,
+       340.0,
+       400.0,
+       110.0
+      ],
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "alpha": 0.0
+       },
+       {
+        "t": 2.6,
+        "alpha": 0.0
+       },
+       {
+        "t": 2.7,
+        "alpha": 1.0
+       },
+       {
+        "t": 7.95,
+        "alpha": 0.4
+       }
+      ]
+     },
+     {
+      "id": "etincelles",
+      "particles": "sparks",
+      "color": "#b583ff",
+      "area": [
+       400.0,
+       320.0,
+       160.0,
+       110.0
+      ],
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "alpha": 0.0
+       },
+       {
+        "t": 2.6,
+        "alpha": 0.0
+       },
+       {
+        "t": 2.9,
+        "alpha": 0.6
+       }
+      ]
+     },
+     {
+      "id": "avant",
+      "sprite": "animations/stories/tricephale_avant.json",
+      "depth": 1.35,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -420.0,
+         316.0
+        ],
+        "clip": "idle"
+       }
+      ]
+     }
+    ],
+    "shake": [
+     {
+      "from": 2.6,
+      "to": 3.3,
+      "amount": 7.0
+     }
+    ],
+    "flash": [
+     {
+      "t": 2.6,
+      "in": 0.05,
+      "out": 0.6,
+      "color": "#e8c8ff",
+      "alpha": 0.6
+     }
+    ],
+    "sfx": [
+     {
+      "sound": "sounds/story_amb_night.wav",
+      "t": 0.0,
+      "volume": 0.5,
+      "fade": 0.6,
+      "loop": true
+     },
+     {
+      "sound": "sounds/story_launch.wav",
+      "t": 0.5,
+      "volume": 0.5,
+      "pan": 0.5
+     },
+     {
+      "sound": "sounds/story_flame.wav",
+      "t": 1.2,
+      "volume": 0.4,
+      "pan": 0.3
+     },
+     {
+      "sound": "sounds/golem_slam.wav",
+      "t": 2.6,
+      "volume": 0.9,
+      "duck": true
+     },
+     {
+      "sound": "sounds/crumble.wav",
+      "t": 2.75,
+      "volume": 0.5
+     },
+     {
+      "sound": "sounds/story_heartbeat.wav",
+      "t": 5.5,
+      "volume": 0.6,
+      "at": [
+       480.0,
+       432.0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "scene": "echos",
+   "image": "stories/tricephale_2.png",
+   "text": "Les cinq dragons vinrent tour à tour : braise, givre, orage, ronce et abysse. Chacun y laissa son écho.",
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.04,
+   "particles": "none",
+   "glow": "#a894ff",
+   "stage": {
+    "size": [
+     960,
+     540
+    ],
+    "backdrop": "#04020a",
+    "camera": [
+     {
+      "t": 0.0,
+      "pos": [
+       480.0,
+       330.0
+      ],
+      "zoom": 1.22
+     },
+     {
+      "t": 7.637,
+      "pos": [
+       480.0,
+       296.0
+      ],
+      "zoom": 1.06
+     }
+    ],
+    "elements": [
+     {
+      "id": "ciel",
+      "sprite": "animations/stories/tricephale_ciel_nuit.json",
+      "depth": 0.03,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -80.0,
+         -30.0
+        ],
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "etoiles",
+      "sprite": "animations/stories/tricephale_etoiles.json",
+      "depth": 0.08,
+      "drift": [
+       3.0,
+       0.0
+      ],
+      "repeat": true,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -80.0,
+         -20.0
+        ],
+        "alpha": 0.9,
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "astre1",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         93.9,
+         173.3
+        ],
+        "clip": "twinkle",
+        "offset": 1.131,
+        "scale": 1.0
+       }
+      ]
+     },
+     {
+      "id": "astre2",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         86.1,
+         166.8
+        ],
+        "clip": "twinkle",
+        "offset": 1.162,
+        "scale": 1.0
+       }
+      ]
+     },
+     {
+      "id": "astre3",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         343.3,
+         45.3
+        ],
+        "clip": "twinkle",
+        "offset": 0.945,
+        "scale": 1.5
+       }
+      ]
+     },
+     {
+      "id": "astre4",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         552.2,
+         118.6
+        ],
+        "clip": "twinkle",
+        "offset": 0.071,
+        "scale": 1.5
+       }
+      ]
+     },
+     {
+      "id": "astre5",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         655.6,
+         20.3
+        ],
+        "clip": "twinkle",
+        "offset": 0.055,
+        "scale": 1.0
+       }
+      ]
+     },
+     {
+      "id": "astre6",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         491.4,
+         113.7
+        ],
+        "clip": "twinkle",
+        "offset": 0.136,
+        "scale": 1.5
+       }
+      ]
+     },
+     {
+      "id": "nuages",
+      "sprite": "animations/stories/tricephale_nuages.json",
+      "depth": 0.12,
+      "drift": [
+       -7.0,
+       0.0
+      ],
+      "repeat": true,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -200.0,
+         90.0
+        ],
+        "alpha": 0.7,
+        "clip": "idle",
+        "offset": 0.3
+       }
+      ]
+     },
+     {
+      "id": "gorge_loin",
+      "sprite": "animations/stories/tricephale_gorge_loin.json",
+      "depth": 0.3,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -160.0,
+         -50.0
+        ],
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "brume",
+      "sprite": "animations/stories/tricephale_brume.json",
+      "depth": 0.42,
+      "drift": [
+       10.0,
+       0.0
+      ],
+      "repeat": true,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -160.0,
+         330.0
+        ],
+        "alpha": 0.7,
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "gorge",
+      "sprite": "animations/stories/tricephale_gorge.json",
+      "depth": 0.6,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -220.0,
+         -70.0
+        ],
+        "clip": "idle",
+        "offset": 0.25
+       }
+      ]
+     },
+     {
+      "id": "sol",
+      "sprite": "animations/stories/tricephale_sol.json",
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -280.0,
+         400.0
+        ],
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "oeuf_lueur",
+      "glow": "#a070ff",
+      "radius": 160.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         480.0,
+         394.0
+        ],
+        "alpha": 0.4
+       }
+      ],
+      "pulse": [
+       0.4,
+       1.0
+      ]
+     },
+     {
+      "id": "coeur1",
+      "glow": "#b583ff",
+      "radius": 40.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "alpha": 0.6,
+        "pos": [
+         470.0,
+         382.0
+        ]
+       }
+      ],
+      "pulse": [
+       0.5,
+       1.0,
+       0.0
+      ]
+     },
+     {
+      "id": "coeur2",
+      "glow": "#ff5a8e",
+      "radius": 40.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "alpha": 0.6,
+        "pos": [
+         490.0,
+         392.0
+        ]
+       }
+      ],
+      "pulse": [
+       0.5,
+       1.0,
+       0.3333333333333333
+      ]
+     },
+     {
+      "id": "coeur3",
+      "glow": "#9dff3a",
+      "radius": 40.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "alpha": 0.6,
+        "pos": [
+         478.0,
+         408.0
+        ]
+       }
+      ],
+      "pulse": [
+       0.5,
+       1.0,
+       0.6666666666666666
+      ]
+     },
+     {
+      "id": "oeuf",
+      "sprite": "animations/stories/tricephale_oeuf.json",
+      "depth": 1.0,
+      "shadow": {
+       "alpha": 0.5,
+       "size": [
+        64.0,
+        10.2
+       ]
+      },
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         480.0,
+         432.0
+        ],
+        "clip": "pulse"
+       }
+      ]
+     },
+     {
+      "id": "braise",
+      "sprite": "animations/dragon_braise.json",
+      "depth": 1.0,
+      "shadow": {
+       "alpha": 0.45,
+       "size": [
+        110.0,
+        17.6
+       ]
+      },
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -160.0,
+         434.0
+        ],
+        "clip": "move",
+        "flip": false,
+        "scale": 0.55
+       },
+       {
+        "t": 0.2,
+        "pos": [
+         -160.0,
+         434.0
+        ]
+       },
+       {
+        "t": 1.1,
+        "pos": [
+         270.0,
+         434.0
+        ],
+        "clip": "summon",
+        "ease": "out"
+       },
+       {
+        "t": 1.8,
+        "pos": [
+         270.0,
+         434.0
+        ],
+        "clip": "move",
+        "flip": true
+       },
+       {
+        "t": 2.7,
+        "pos": [
+         -160.0,
+         434.0
+        ],
+        "ease": "in"
+       }
+      ]
+     },
+     {
+      "id": "souffle_braise",
+      "glow": "#ff7a2a",
+      "radius": 90.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         336.0,
+         334.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 1.1,
+        "alpha": 0.0
+       },
+       {
+        "t": 1.25,
+        "alpha": 0.9,
+        "ease": "out"
+       },
+       {
+        "t": 2.0,
+        "alpha": 0.0
+       }
+      ]
+     },
+     {
+      "id": "echo_lueur_braise",
+      "glow": "#a894ff",
+      "radius": 80.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         270.0,
+         374.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 1.35,
+        "alpha": 0.0
+       },
+       {
+        "t": 1.55,
+        "alpha": 0.8,
+        "ease": "out"
+       },
+       {
+        "t": 2.25,
+        "pos": [
+         250.0,
+         280.0
+        ],
+        "alpha": 0.4
+       }
+      ],
+      "pulse": [
+       0.35,
+       1.4,
+       0.0
+      ]
+     },
+     {
+      "id": "echo_braise",
+      "sprite": "animations/dragon_braise.json",
+      "depth": 1.0,
+      "blend": "add",
+      "tint": "#a894ff",
+      "pulse": [
+       0.35,
+       1.6,
+       0.0
+      ],
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         270.0,
+         434.0
+        ],
+        "alpha": 0.0,
+        "clip": "idle",
+        "flip": false,
+        "scale": 0.55,
+        "offset": 0.0
+       },
+       {
+        "t": 1.34,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 1.35,
+        "alpha": 0.25,
+        "ease": "step"
+       },
+       {
+        "t": 2.25,
+        "pos": [
+         250.0,
+         330.0
+        ],
+        "alpha": 0.6,
+        "scale": 0.45,
+        "ease": "out"
+       }
+      ]
+     },
+     {
+      "id": "givre",
+      "sprite": "animations/dragon_givre.json",
+      "depth": 1.0,
+      "shadow": {
+       "alpha": 0.45,
+       "size": [
+        110.0,
+        17.6
+       ]
+      },
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         1120.0,
+         434.0
+        ],
+        "clip": "move",
+        "flip": true,
+        "scale": 0.55
+       },
+       {
+        "t": 1.55,
+        "pos": [
+         1120.0,
+         434.0
+        ]
+       },
+       {
+        "t": 2.45,
+        "pos": [
+         700.0,
+         434.0
+        ],
+        "clip": "summon",
+        "ease": "out"
+       },
+       {
+        "t": 3.15,
+        "pos": [
+         700.0,
+         434.0
+        ],
+        "clip": "move",
+        "flip": false
+       },
+       {
+        "t": 4.05,
+        "pos": [
+         1120.0,
+         434.0
+        ],
+        "ease": "in"
+       }
+      ]
+     },
+     {
+      "id": "souffle_givre",
+      "glow": "#7ff6ff",
+      "radius": 90.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         634.0,
+         334.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 2.45,
+        "alpha": 0.0
+       },
+       {
+        "t": 2.6,
+        "alpha": 0.9,
+        "ease": "out"
+       },
+       {
+        "t": 3.35,
+        "alpha": 0.0
+       }
+      ]
+     },
+     {
+      "id": "echo_lueur_givre",
+      "glow": "#a894ff",
+      "radius": 80.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         700.0,
+         374.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 2.7,
+        "alpha": 0.0
+       },
+       {
+        "t": 2.9,
+        "alpha": 0.8,
+        "ease": "out"
+       },
+       {
+        "t": 3.6,
+        "pos": [
+         720.0,
+         272.0
+        ],
+        "alpha": 0.4
+       }
+      ],
+      "pulse": [
+       0.35,
+       1.4,
+       0.2
+      ]
+     },
+     {
+      "id": "echo_givre",
+      "sprite": "animations/dragon_givre.json",
+      "depth": 1.0,
+      "blend": "add",
+      "tint": "#a894ff",
+      "pulse": [
+       0.35,
+       1.6,
+       0.2
+      ],
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         700.0,
+         434.0
+        ],
+        "alpha": 0.0,
+        "clip": "idle",
+        "flip": true,
+        "scale": 0.55,
+        "offset": 0.2
+       },
+       {
+        "t": 2.69,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.7,
+        "alpha": 0.25,
+        "ease": "step"
+       },
+       {
+        "t": 3.6,
+        "pos": [
+         720.0,
+         322.0
+        ],
+        "alpha": 0.6,
+        "scale": 0.45,
+        "ease": "out"
+       }
+      ]
+     },
+     {
+      "id": "orage",
+      "sprite": "animations/dragon_orage.json",
+      "depth": 1.0,
+      "shadow": {
+       "alpha": 0.45,
+       "size": [
+        110.0,
+        17.6
+       ]
+      },
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -160.0,
+         438.0
+        ],
+        "clip": "move",
+        "flip": false,
+        "scale": 0.55
+       },
+       {
+        "t": 2.9,
+        "pos": [
+         -160.0,
+         438.0
+        ]
+       },
+       {
+        "t": 3.8,
+        "pos": [
+         350.0,
+         438.0
+        ],
+        "clip": "summon",
+        "ease": "out"
+       },
+       {
+        "t": 4.5,
+        "pos": [
+         350.0,
+         438.0
+        ],
+        "clip": "move",
+        "flip": true
+       },
+       {
+        "t": 5.4,
+        "pos": [
+         -160.0,
+         438.0
+        ],
+        "ease": "in"
+       }
+      ]
+     },
+     {
+      "id": "souffle_orage",
+      "glow": "#ffe27c",
+      "radius": 90.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         416.0,
+         338.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 3.8,
+        "alpha": 0.0
+       },
+       {
+        "t": 3.95,
+        "alpha": 0.9,
+        "ease": "out"
+       },
+       {
+        "t": 4.7,
+        "alpha": 0.0
+       }
+      ]
+     },
+     {
+      "id": "echo_lueur_orage",
+      "glow": "#a894ff",
+      "radius": 80.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         350.0,
+         378.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 4.05,
+        "alpha": 0.0
+       },
+       {
+        "t": 4.25,
+        "alpha": 0.8,
+        "ease": "out"
+       },
+       {
+        "t": 4.95,
+        "pos": [
+         360.0,
+         200.0
+        ],
+        "alpha": 0.4
+       }
+      ],
+      "pulse": [
+       0.35,
+       1.4,
+       0.4
+      ]
+     },
+     {
+      "id": "echo_orage",
+      "sprite": "animations/dragon_orage.json",
+      "depth": 1.0,
+      "blend": "add",
+      "tint": "#a894ff",
+      "pulse": [
+       0.35,
+       1.6,
+       0.4
+      ],
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         350.0,
+         438.0
+        ],
+        "alpha": 0.0,
+        "clip": "idle",
+        "flip": false,
+        "scale": 0.55,
+        "offset": 0.4
+       },
+       {
+        "t": 4.04,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 4.05,
+        "alpha": 0.25,
+        "ease": "step"
+       },
+       {
+        "t": 4.95,
+        "pos": [
+         360.0,
+         250.0
+        ],
+        "alpha": 0.6,
+        "scale": 0.45,
+        "ease": "out"
+       }
+      ]
+     },
+     {
+      "id": "ronce",
+      "sprite": "animations/dragon_ronce.json",
+      "depth": 1.0,
+      "shadow": {
+       "alpha": 0.45,
+       "size": [
+        110.0,
+        17.6
+       ]
+      },
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         1120.0,
+         438.0
+        ],
+        "clip": "move",
+        "flip": true,
+        "scale": 0.55
+       },
+       {
+        "t": 4.25,
+        "pos": [
+         1120.0,
+         438.0
+        ]
+       },
+       {
+        "t": 5.15,
+        "pos": [
+         620.0,
+         438.0
+        ],
+        "clip": "summon",
+        "ease": "out"
+       },
+       {
+        "t": 5.85,
+        "pos": [
+         620.0,
+         438.0
+        ],
+        "clip": "move",
+        "flip": false
+       },
+       {
+        "t": 6.75,
+        "pos": [
+         1120.0,
+         438.0
+        ],
+        "ease": "in"
+       }
+      ]
+     },
+     {
+      "id": "souffle_ronce",
+      "glow": "#ff8cd0",
+      "radius": 90.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         554.0,
+         338.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 5.15,
+        "alpha": 0.0
+       },
+       {
+        "t": 5.3,
+        "alpha": 0.9,
+        "ease": "out"
+       },
+       {
+        "t": 6.05,
+        "alpha": 0.0
+       }
+      ]
+     },
+     {
+      "id": "echo_lueur_ronce",
+      "glow": "#a894ff",
+      "radius": 80.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         620.0,
+         378.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 5.4,
+        "alpha": 0.0
+       },
+       {
+        "t": 5.6,
+        "alpha": 0.8,
+        "ease": "out"
+       },
+       {
+        "t": 6.3,
+        "pos": [
+         610.0,
+         194.0
+        ],
+        "alpha": 0.4
+       }
+      ],
+      "pulse": [
+       0.35,
+       1.4,
+       0.6000000000000001
+      ]
+     },
+     {
+      "id": "echo_ronce",
+      "sprite": "animations/dragon_ronce.json",
+      "depth": 1.0,
+      "blend": "add",
+      "tint": "#a894ff",
+      "pulse": [
+       0.35,
+       1.6,
+       0.6000000000000001
+      ],
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         620.0,
+         438.0
+        ],
+        "alpha": 0.0,
+        "clip": "idle",
+        "flip": true,
+        "scale": 0.55,
+        "offset": 0.6
+       },
+       {
+        "t": 5.39,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 5.4,
+        "alpha": 0.25,
+        "ease": "step"
+       },
+       {
+        "t": 6.3,
+        "pos": [
+         610.0,
+         244.0
+        ],
+        "alpha": 0.6,
+        "scale": 0.45,
+        "ease": "out"
+       }
+      ]
+     },
+     {
+      "id": "abysse",
+      "sprite": "animations/dragon_abysse.json",
+      "depth": 1.0,
+      "shadow": {
+       "alpha": 0.45,
+       "size": [
+        110.0,
+        17.6
+       ]
+      },
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -160.0,
+         440.0
+        ],
+        "clip": "move",
+        "flip": false,
+        "scale": 0.55
+       },
+       {
+        "t": 5.6,
+        "pos": [
+         -160.0,
+         440.0
+        ]
+       },
+       {
+        "t": 6.5,
+        "pos": [
+         190.0,
+         440.0
+        ],
+        "clip": "summon",
+        "ease": "out"
+       },
+       {
+        "t": 7.2,
+        "pos": [
+         190.0,
+         440.0
+        ],
+        "clip": "move",
+        "flip": true
+       },
+       {
+        "t": 7.637,
+        "pos": [
+         -160.0,
+         440.0
+        ],
+        "ease": "in"
+       }
+      ]
+     },
+     {
+      "id": "souffle_abysse",
+      "glow": "#6cf6e4",
+      "radius": 90.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         256.0,
+         340.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 6.5,
+        "alpha": 0.0
+       },
+       {
+        "t": 6.65,
+        "alpha": 0.9,
+        "ease": "out"
+       },
+       {
+        "t": 7.4,
+        "alpha": 0.0
+       }
+      ]
+     },
+     {
+      "id": "echo_lueur_abysse",
+      "glow": "#a894ff",
+      "radius": 80.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         190.0,
+         380.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 6.75,
+        "alpha": 0.0
+       },
+       {
+        "t": 6.95,
+        "alpha": 0.8,
+        "ease": "out"
+       },
+       {
+        "t": 7.637,
+        "pos": [
+         480.0,
+         136.0
+        ],
+        "alpha": 0.4
+       }
+      ],
+      "pulse": [
+       0.35,
+       1.4,
+       0.8
+      ]
+     },
+     {
+      "id": "echo_abysse",
+      "sprite": "animations/dragon_abysse.json",
+      "depth": 1.0,
+      "blend": "add",
+      "tint": "#a894ff",
+      "pulse": [
+       0.35,
+       1.6,
+       0.8
+      ],
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         190.0,
+         440.0
+        ],
+        "alpha": 0.0,
+        "clip": "idle",
+        "flip": false,
+        "scale": 0.55,
+        "offset": 0.8
+       },
+       {
+        "t": 6.74,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 6.75,
+        "alpha": 0.25,
+        "ease": "step"
+       },
+       {
+        "t": 7.637,
+        "pos": [
+         480.0,
+         186.0
+        ],
+        "alpha": 0.6,
+        "scale": 0.45,
+        "ease": "out"
+       }
+      ]
+     },
+     {
+      "id": "echos_vifs",
+      "particles": "sparks",
+      "color": "#a894ff",
+      "area": [
+       140.0,
+       140.0,
+       680.0,
+       260.0
+      ],
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "alpha": 0.3
+       },
+       {
+        "t": 7.637,
+        "alpha": 0.8
+       }
+      ]
+     },
+     {
+      "id": "poussiere",
+      "particles": "dust",
+      "color": "#8a7aa8",
+      "area": [
+       0.0,
+       380.0,
+       960.0,
+       80.0
+      ],
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "alpha": 0.5
+       }
+      ]
+     },
+     {
+      "id": "avant",
+      "sprite": "animations/stories/tricephale_avant.json",
+      "depth": 1.35,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -420.0,
+         316.0
+        ],
+        "clip": "idle"
+       }
+      ]
+     }
+    ],
+    "sfx": [
+     {
+      "sound": "sounds/story_amb_night.wav",
+      "t": 0.0,
+      "volume": 0.45,
+      "fade": 0.6,
+      "loop": true
+     },
+     {
+      "sound": "sounds/story_heartbeat.wav",
+      "t": 0.1,
+      "volume": 0.4,
+      "at": [
+       480.0,
+       432.0
+      ]
+     },
+     {
+      "sound": "sounds/story_wings.wav",
+      "t": 0.4,
+      "volume": 0.35,
+      "pan": -0.6
+     },
+     {
+      "sound": "sounds/fireball.wav",
+      "t": 1.15,
+      "volume": 0.45,
+      "pan": -0.6
+     },
+     {
+      "sound": "sounds/story_soul.wav",
+      "t": 1.35,
+      "volume": 0.4,
+      "pan": -0.3
+     },
+     {
+      "sound": "sounds/story_wings.wav",
+      "t": 1.75,
+      "volume": 0.35,
+      "pan": 0.6
+     },
+     {
+      "sound": "sounds/freeze.wav",
+      "t": 2.5,
+      "volume": 0.45,
+      "pan": 0.6
+     },
+     {
+      "sound": "sounds/story_soul.wav",
+      "t": 2.7,
+      "volume": 0.4,
+      "pan": 0.3
+     },
+     {
+      "sound": "sounds/story_wings.wav",
+      "t": 3.1,
+      "volume": 0.35,
+      "pan": -0.6
+     },
+     {
+      "sound": "sounds/teleport_in.wav",
+      "t": 3.85,
+      "volume": 0.45,
+      "pan": -0.6
+     },
+     {
+      "sound": "sounds/story_soul.wav",
+      "t": 4.05,
+      "volume": 0.4,
+      "pan": -0.3
+     },
+     {
+      "sound": "sounds/story_wings.wav",
+      "t": 4.45,
+      "volume": 0.35,
+      "pan": 0.6
+     },
+     {
+      "sound": "sounds/root_burst.wav",
+      "t": 5.2,
+      "volume": 0.45,
+      "pan": 0.6
+     },
+     {
+      "sound": "sounds/story_soul.wav",
+      "t": 5.4,
+      "volume": 0.4,
+      "pan": 0.3
+     },
+     {
+      "sound": "sounds/story_wings.wav",
+      "t": 5.8,
+      "volume": 0.35,
+      "pan": -0.6
+     },
+     {
+      "sound": "sounds/story_bubbles.wav",
+      "t": 6.55,
+      "volume": 0.45,
+      "pan": -0.6
+     },
+     {
+      "sound": "sounds/story_soul.wav",
+      "t": 6.75,
+      "volume": 0.4,
+      "pan": -0.3
+     }
+    ]
+   }
+  },
+  {
+   "scene": "eclosion",
+   "image": "stories/tricephale_3.png",
+   "text": "L'œuf éclata : il en sortit un dragon à trois têtes, qui se disputaient tout, la proie comme le ciel.",
+   "focus": [
+    0.5,
+    0.55
+   ],
+   "zoom": 1.04,
+   "particles": "none",
+   "glow": "#9dff3a",
+   "stage": {
+    "size": [
+     960,
+     540
+    ],
+    "backdrop": "#04020a",
+    "camera": [
+     {
+      "t": 0.0,
+      "pos": [
+       480.0,
+       360.0
+      ],
+      "zoom": 1.7
+     },
+     {
+      "t": 2.9,
+      "pos": [
+       480.0,
+       352.0
+      ],
+      "zoom": 1.85,
+      "ease": "in"
+     },
+     {
+      "t": 3.7,
+      "pos": [
+       480.0,
+       336.0
+      ],
+      "zoom": 1.66
+     },
+     {
+      "t": 7.512,
+      "pos": [
+       480.0,
+       322.0
+      ],
+      "zoom": 1.58
+     }
+    ],
+    "elements": [
+     {
+      "id": "ciel",
+      "sprite": "animations/stories/tricephale_ciel_nuit.json",
+      "depth": 0.03,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -80.0,
+         -30.0
+        ],
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "etoiles",
+      "sprite": "animations/stories/tricephale_etoiles.json",
+      "depth": 0.08,
+      "drift": [
+       3.0,
+       0.0
+      ],
+      "repeat": true,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -80.0,
+         -20.0
+        ],
+        "alpha": 0.9,
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "astre1",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         206.4,
+         171.1
+        ],
+        "clip": "twinkle",
+        "offset": 0.456,
+        "scale": 1.5
+       }
+      ]
+     },
+     {
+      "id": "astre2",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         456.2,
+         40.3
+        ],
+        "clip": "twinkle",
+        "offset": 0.326,
+        "scale": 1.0
+       }
+      ]
+     },
+     {
+      "id": "astre3",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         881.8,
+         10.2
+        ],
+        "clip": "twinkle",
+        "offset": 0.953,
+        "scale": 1.5
+       }
+      ]
+     },
+     {
+      "id": "astre4",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         166.2,
+         193.4
+        ],
+        "clip": "twinkle",
+        "offset": 0.78,
+        "scale": 1.5
+       }
+      ]
+     },
+     {
+      "id": "astre5",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         888.0,
+         161.6
+        ],
+        "clip": "twinkle",
+        "offset": 0.29,
+        "scale": 1.0
+       }
+      ]
+     },
+     {
+      "id": "astre6",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         667.0,
+         75.4
+        ],
+        "clip": "twinkle",
+        "offset": 0.59,
+        "scale": 1.5
+       }
+      ]
+     },
+     {
+      "id": "nuages",
+      "sprite": "animations/stories/tricephale_nuages.json",
+      "depth": 0.12,
+      "drift": [
+       -7.0,
+       0.0
+      ],
+      "repeat": true,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -200.0,
+         90.0
+        ],
+        "alpha": 0.7,
+        "clip": "idle",
+        "offset": 0.3
+       }
+      ]
+     },
+     {
+      "id": "gorge_loin",
+      "sprite": "animations/stories/tricephale_gorge_loin.json",
+      "depth": 0.3,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -160.0,
+         -50.0
+        ],
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "brume",
+      "sprite": "animations/stories/tricephale_brume.json",
+      "depth": 0.42,
+      "drift": [
+       10.0,
+       0.0
+      ],
+      "repeat": true,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -160.0,
+         330.0
+        ],
+        "alpha": 0.7,
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "gorge",
+      "sprite": "animations/stories/tricephale_gorge.json",
+      "depth": 0.6,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -220.0,
+         -70.0
+        ],
+        "clip": "idle",
+        "offset": 0.25
+       }
+      ]
+     },
+     {
+      "id": "sol",
+      "sprite": "animations/stories/tricephale_sol.json",
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -280.0,
+         400.0
+        ],
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "fentes",
+      "glow": "#f0d8ff",
+      "radius": 130.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         480.0,
+         375.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 0.8,
+        "alpha": 0.0
+       },
+       {
+        "t": 2.8,
+        "alpha": 0.7,
+        "ease": "in"
+       },
+       {
+        "t": 3.5,
+        "alpha": 0.0
+       }
+      ],
+      "pulse": [
+       0.5,
+       0.25
+      ]
+     },
+     {
+      "id": "eclosion",
+      "glow": "#d0a8ff",
+      "radius": 320.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         480.0,
+         375.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 2.9,
+        "alpha": 0.0
+       },
+       {
+        "t": 2.96,
+        "alpha": 0.7,
+        "ease": "out"
+       },
+       {
+        "t": 4.5,
+        "alpha": 0.3
+       },
+       {
+        "t": 7.512,
+        "alpha": 0.25
+       }
+      ],
+      "pulse": [
+       0.25,
+       1.8
+      ]
+     },
+     {
+      "id": "coeur1",
+      "glow": "#b583ff",
+      "radius": 54.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "alpha": 0.6,
+        "pos": [
+         465.0,
+         357.0
+        ]
+       },
+       {
+        "t": 2.6,
+        "alpha": 0.9
+       },
+       {
+        "t": 3.0,
+        "alpha": 0.0
+       }
+      ],
+      "pulse": [
+       0.5,
+       1.0,
+       0.0
+      ]
+     },
+     {
+      "id": "coeur2",
+      "glow": "#ff5a8e",
+      "radius": 54.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "alpha": 0.6,
+        "pos": [
+         495.0,
+         372.0
+        ]
+       },
+       {
+        "t": 2.6,
+        "alpha": 0.9
+       },
+       {
+        "t": 3.0,
+        "alpha": 0.0
+       }
+      ],
+      "pulse": [
+       0.5,
+       1.0,
+       0.3333333333333333
+      ]
+     },
+     {
+      "id": "coeur3",
+      "glow": "#9dff3a",
+      "radius": 54.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "alpha": 0.6,
+        "pos": [
+         477.0,
+         396.0
+        ]
+       },
+       {
+        "t": 2.6,
+        "alpha": 0.9
+       },
+       {
+        "t": 3.0,
+        "alpha": 0.0
+       }
+      ],
+      "pulse": [
+       0.5,
+       1.0,
+       0.6666666666666666
+      ]
+     },
+     {
+      "id": "oeuf",
+      "sprite": "animations/stories/tricephale_oeuf.json",
+      "depth": 1.0,
+      "shadow": {
+       "alpha": 0.5,
+       "size": [
+        66.0,
+        10.6
+       ]
+      },
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         480.0,
+         432.0
+        ],
+        "clip": "pulse",
+        "scale": 1.5
+       },
+       {
+        "t": 0.8,
+        "clip": "crack",
+        "rot": 0.0
+       },
+       {
+        "t": 1.0,
+        "rot": -5.0
+       },
+       {
+        "t": 1.15,
+        "rot": 5.0
+       },
+       {
+        "t": 1.3,
+        "rot": -5.0
+       },
+       {
+        "t": 1.45,
+        "rot": 5.0
+       },
+       {
+        "t": 1.9,
+        "rot": -7.5
+       },
+       {
+        "t": 2.05,
+        "rot": 7.5
+       },
+       {
+        "t": 2.2,
+        "rot": -7.5
+       },
+       {
+        "t": 2.35,
+        "rot": 7.5
+       },
+       {
+        "t": 2.6,
+        "rot": -7.5
+       },
+       {
+        "t": 2.75,
+        "rot": 0.0
+       },
+       {
+        "t": 2.89,
+        "alpha": 1.0
+       },
+       {
+        "t": 2.9,
+        "alpha": 0.0,
+        "ease": "step"
+       }
+      ]
+     },
+     {
+      "id": "couronnee",
+      "sprite": "animations/stories/tricephale_couronnee.json",
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         456.0,
+         448.0
+        ],
+        "scale": 0.2,
+        "clip": "cry",
+        "flip": true,
+        "rot": 10.0,
+        "alpha": 0.0
+       },
+       {
+        "t": 2.9,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.92,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 3.45,
+        "pos": [
+         456.0,
+         398.0
+        ],
+        "scale": 0.66,
+        "ease": "out"
+       },
+       {
+        "t": 3.9,
+        "clip": "idle",
+        "rot": 5.0
+       },
+       {
+        "t": 4.4,
+        "clip": "cry",
+        "rot": 25.0
+       },
+       {
+        "t": 5.0,
+        "clip": "snap",
+        "rot": -20.0,
+        "flip": false
+       },
+       {
+        "t": 5.8,
+        "clip": "idle",
+        "rot": -5.0,
+        "flip": true
+       },
+       {
+        "t": 6.7,
+        "clip": "snap",
+        "rot": 12.0,
+        "flip": true
+       }
+      ]
+     },
+     {
+      "id": "centrale",
+      "sprite": "animations/stories/tricephale_centrale.json",
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         480.0,
+         454.0
+        ],
+        "scale": 0.2,
+        "clip": "cry",
+        "flip": false,
+        "rot": -30.0,
+        "alpha": 0.0
+       },
+       {
+        "t": 2.9,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.92,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 3.45,
+        "pos": [
+         480.0,
+         404.0
+        ],
+        "scale": 0.66,
+        "ease": "out"
+       },
+       {
+        "t": 3.9,
+        "clip": "idle",
+        "rot": -25.0
+       },
+       {
+        "t": 4.3,
+        "clip": "snap",
+        "rot": 15.0,
+        "flip": true
+       },
+       {
+        "t": 5.0,
+        "clip": "cry",
+        "rot": 30.0,
+        "flip": true
+       },
+       {
+        "t": 5.9,
+        "clip": "snap",
+        "rot": -30.0,
+        "flip": false
+       },
+       {
+        "t": 6.7,
+        "clip": "snap",
+        "rot": -55.0,
+        "flip": false
+       }
+      ]
+     },
+     {
+      "id": "serpent",
+      "sprite": "animations/stories/tricephale_serpent.json",
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         506.0,
+         450.0
+        ],
+        "scale": 0.2,
+        "clip": "cry",
+        "flip": false,
+        "rot": -30.0,
+        "alpha": 0.0
+       },
+       {
+        "t": 2.9,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.92,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 3.45,
+        "pos": [
+         506.0,
+         400.0
+        ],
+        "scale": 0.66,
+        "ease": "out"
+       },
+       {
+        "t": 3.9,
+        "clip": "idle",
+        "rot": -20.0
+       },
+       {
+        "t": 5.6,
+        "clip": "snap",
+        "rot": 20.0,
+        "flip": true
+       },
+       {
+        "t": 6.3,
+        "clip": "idle",
+        "rot": 30.0,
+        "flip": true
+       },
+       {
+        "t": 6.7,
+        "clip": "snap",
+        "rot": -20.0,
+        "flip": false
+       }
+      ]
+     },
+     {
+      "id": "lueur_couronnee",
+      "glow": "#b583ff",
+      "radius": 60.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         416.0,
+         308.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 3.2,
+        "alpha": 0.0
+       },
+       {
+        "t": 3.7,
+        "alpha": 0.55,
+        "ease": "out"
+       }
+      ],
+      "pulse": [
+       0.4,
+       0.8,
+       0.0
+      ]
+     },
+     {
+      "id": "lueur_centrale",
+      "glow": "#ff5a8e",
+      "radius": 60.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         520.0,
+         314.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 3.2,
+        "alpha": 0.0
+       },
+       {
+        "t": 3.7,
+        "alpha": 0.55,
+        "ease": "out"
+       }
+      ],
+      "pulse": [
+       0.4,
+       0.8,
+       0.3333333333333333
+      ]
+     },
+     {
+      "id": "lueur_serpent",
+      "glow": "#9dff3a",
+      "radius": 60.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         546.0,
+         310.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 3.2,
+        "alpha": 0.0
+       },
+       {
+        "t": 3.7,
+        "alpha": 0.55,
+        "ease": "out"
+       }
+      ],
+      "pulse": [
+       0.4,
+       0.8,
+       0.6666666666666666
+      ]
+     },
+     {
+      "id": "coque",
+      "sprite": "animations/stories/tricephale_coque.json",
+      "depth": 1.0,
+      "shadow": {
+       "alpha": 0.5,
+       "size": [
+        66.0,
+        10.6
+       ]
+      },
+      "keys": [
+       {
+        "t": 0.0,
+        "alpha": 0.0,
+        "pos": [
+         480.0,
+         432.0
+        ],
+        "clip": "idle",
+        "scale": 1.5
+       },
+       {
+        "t": 2.89,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.9,
+        "alpha": 1.0,
+        "ease": "step"
+       }
+      ]
+     },
+     {
+      "id": "eclat1",
+      "sprite": "animations/stories/tricephale_eclat.json",
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         480.0,
+         375.0
+        ],
+        "alpha": 0.0,
+        "clip": "spin",
+        "scale": 1.6,
+        "offset": 0.093
+       },
+       {
+        "t": 2.89,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.9,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 3.25,
+        "pos": [
+         451.2,
+         262.1
+        ],
+        "ease": "out"
+       },
+       {
+        "t": 3.8,
+        "pos": [
+         427.6,
+         438.1
+        ],
+        "ease": "in"
+       },
+       {
+        "t": 4.7,
+        "alpha": 0.0
+       }
+      ]
+     },
+     {
+      "id": "eclat2",
+      "sprite": "animations/stories/tricephale_eclat.json",
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         480.0,
+         375.0
+        ],
+        "alpha": 0.0,
+        "clip": "spin",
+        "scale": 1.9,
+        "offset": 0.465
+       },
+       {
+        "t": 2.89,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.9,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 3.25,
+        "pos": [
+         574.8,
+         293.5
+        ],
+        "ease": "out"
+       },
+       {
+        "t": 3.8,
+        "pos": [
+         652.4,
+         434.9
+        ],
+        "ease": "in"
+       },
+       {
+        "t": 4.7,
+        "alpha": 0.0
+       }
+      ]
+     },
+     {
+      "id": "eclat3",
+      "sprite": "animations/stories/tricephale_eclat.json",
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         480.0,
+         375.0
+        ],
+        "alpha": 0.0,
+        "clip": "spin",
+        "scale": 1.72,
+        "offset": 0.559
+       },
+       {
+        "t": 2.89,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.9,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 3.25,
+        "pos": [
+         372.0,
+         260.4
+        ],
+        "ease": "out"
+       },
+       {
+        "t": 3.8,
+        "pos": [
+         283.6,
+         433.4
+        ],
+        "ease": "in"
+       },
+       {
+        "t": 4.7,
+        "alpha": 0.0
+       }
+      ]
+     },
+     {
+      "id": "eclat4",
+      "sprite": "animations/stories/tricephale_eclat.json",
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         480.0,
+         375.0
+        ],
+        "alpha": 0.0,
+        "clip": "spin",
+        "scale": 1.91,
+        "offset": 0.229
+       },
+       {
+        "t": 2.89,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.9,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 3.25,
+        "pos": [
+         544.3,
+         298.7
+        ],
+        "ease": "out"
+       },
+       {
+        "t": 3.8,
+        "pos": [
+         597.0,
+         433.3
+        ],
+        "ease": "in"
+       },
+       {
+        "t": 4.7,
+        "alpha": 0.0
+       }
+      ]
+     },
+     {
+      "id": "eclat5",
+      "sprite": "animations/stories/tricephale_eclat.json",
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         480.0,
+         375.0
+        ],
+        "alpha": 0.0,
+        "clip": "spin",
+        "scale": 1.25,
+        "offset": 0.115
+       },
+       {
+        "t": 2.89,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.9,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 3.25,
+        "pos": [
+         413.1,
+         253.9
+        ],
+        "ease": "out"
+       },
+       {
+        "t": 3.8,
+        "pos": [
+         358.3,
+         432.7
+        ],
+        "ease": "in"
+       },
+       {
+        "t": 4.7,
+        "alpha": 0.0
+       }
+      ]
+     },
+     {
+      "id": "eclat6",
+      "sprite": "animations/stories/tricephale_eclat.json",
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         480.0,
+         375.0
+        ],
+        "alpha": 0.0,
+        "clip": "spin",
+        "scale": 1.23,
+        "offset": 0.098
+       },
+       {
+        "t": 2.89,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.9,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 3.25,
+        "pos": [
+         536.1,
+         281.6
+        ],
+        "ease": "out"
+       },
+       {
+        "t": 3.8,
+        "pos": [
+         582.0,
+         433.1
+        ],
+        "ease": "in"
+       },
+       {
+        "t": 4.7,
+        "alpha": 0.0
+       }
+      ]
+     },
+     {
+      "id": "eclat7",
+      "sprite": "animations/stories/tricephale_eclat.json",
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         480.0,
+         375.0
+        ],
+        "alpha": 0.0,
+        "clip": "spin",
+        "scale": 1.84,
+        "offset": 0.497
+       },
+       {
+        "t": 2.89,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.9,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 3.25,
+        "pos": [
+         412.4,
+         265.2
+        ],
+        "ease": "out"
+       },
+       {
+        "t": 3.8,
+        "pos": [
+         357.1,
+         438.9
+        ],
+        "ease": "in"
+       },
+       {
+        "t": 4.7,
+        "alpha": 0.0
+       }
+      ]
+     },
+     {
+      "id": "eclat8",
+      "sprite": "animations/stories/tricephale_eclat.json",
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         480.0,
+         375.0
+        ],
+        "alpha": 0.0,
+        "clip": "spin",
+        "scale": 1.8,
+        "offset": 0.461
+       },
+       {
+        "t": 2.89,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.9,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 3.25,
+        "pos": [
+         536.3,
+         310.0
+        ],
+        "ease": "out"
+       },
+       {
+        "t": 3.8,
+        "pos": [
+         582.4,
+         435.6
+        ],
+        "ease": "in"
+       },
+       {
+        "t": 4.7,
+        "alpha": 0.0
+       }
+      ]
+     },
+     {
+      "id": "eclat9",
+      "sprite": "animations/stories/tricephale_eclat.json",
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         480.0,
+         375.0
+        ],
+        "alpha": 0.0,
+        "clip": "spin",
+        "scale": 1.5,
+        "offset": 0.2
+       },
+       {
+        "t": 2.89,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 2.9,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 3.25,
+        "pos": [
+         387.2,
+         268.8
+        ],
+        "ease": "out"
+       },
+       {
+        "t": 3.8,
+        "pos": [
+         311.2,
+         435.5
+        ],
+        "ease": "in"
+       },
+       {
+        "t": 4.7,
+        "alpha": 0.0
+       }
+      ]
+     },
+     {
+      "id": "etincelles",
+      "particles": "sparks",
+      "color": "#e0c0ff",
+      "area": [
+       360.0,
+       280.0,
+       240.0,
+       150.0
+      ],
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "alpha": 0.2
+       },
+       {
+        "t": 2.9,
+        "alpha": 0.2
+       },
+       {
+        "t": 3.0,
+        "alpha": 1.0
+       },
+       {
+        "t": 7.512,
+        "alpha": 0.5
+       }
+      ]
+     },
+     {
+      "id": "poussiere",
+      "particles": "dust",
+      "color": "#8a7aa8",
+      "area": [
+       300.0,
+       390.0,
+       360.0,
+       60.0
+      ],
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "alpha": 0.4
+       },
+       {
+        "t": 3.0,
+        "alpha": 0.9
+       },
+       {
+        "t": 7.512,
+        "alpha": 0.4
+       }
+      ]
+     },
+     {
+      "id": "avant",
+      "sprite": "animations/stories/tricephale_avant.json",
+      "depth": 1.35,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -420.0,
+         316.0
+        ],
+        "clip": "idle"
+       }
+      ]
+     }
+    ],
+    "shake": [
+     {
+      "from": 1.0,
+      "to": 1.45,
+      "amount": 2.0
+     },
+     {
+      "from": 1.9,
+      "to": 2.4,
+      "amount": 3.0
+     },
+     {
+      "from": 2.9,
+      "to": 3.5,
+      "amount": 7.0
+     },
+     {
+      "from": 6.7,
+      "to": 7.1,
+      "amount": 2.0
+     }
+    ],
+    "flash": [
+     {
+      "t": 2.9,
+      "in": 0.05,
+      "out": 0.7,
+      "color": "#f0d8ff",
+      "alpha": 0.55
+     }
+    ],
+    "sfx": [
+     {
+      "sound": "sounds/story_amb_cave.wav",
+      "t": 0.0,
+      "volume": 0.45,
+      "fade": 0.6,
+      "loop": true
+     },
+     {
+      "sound": "sounds/story_heartbeat.wav",
+      "t": 0.2,
+      "volume": 0.6,
+      "at": [
+       480.0,
+       432.0
+      ]
+     },
+     {
+      "sound": "sounds/story_egg_crack.wav",
+      "t": 0.8,
+      "volume": 0.6
+     },
+     {
+      "sound": "sounds/story_egg_crack.wav",
+      "t": 1.9,
+      "volume": 0.7,
+      "pitch": 0.9
+     },
+     {
+      "sound": "sounds/shell_shatter.wav",
+      "t": 2.9,
+      "volume": 0.8,
+      "duck": true
+     },
+     {
+      "sound": "sounds/bat_screech.wav",
+      "t": 3.4,
+      "volume": 0.4,
+      "pitch": 1.3
+     },
+     {
+      "sound": "sounds/slash.wav",
+      "t": 4.4,
+      "volume": 0.35,
+      "pan": -0.2
+     },
+     {
+      "sound": "sounds/slash.wav",
+      "t": 5.05,
+      "volume": 0.35,
+      "pan": -0.3
+     },
+     {
+      "sound": "sounds/bat_screech.wav",
+      "t": 5.6,
+      "volume": 0.35,
+      "pitch": 1.5,
+      "pan": 0.3
+     },
+     {
+      "sound": "sounds/slash.wav",
+      "t": 5.95,
+      "volume": 0.35,
+      "pan": 0.2
+     },
+     {
+      "sound": "sounds/slash.wav",
+      "t": 6.75,
+      "volume": 0.5,
+      "pitch": 0.8
+     }
+    ]
+   }
+  },
+  {
+   "scene": "ensemble",
+   "image": "stories/tricephale_4.png",
+   "text": "Il fallut des siècles. Mais un soir, les trois têtes frappèrent ensemble, et la montagne se fendit.",
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.04,
+   "particles": "none",
+   "glow": "#ff5a8e",
+   "stage": {
+    "size": [
+     960,
+     540
+    ],
+    "backdrop": "#160a26",
+    "camera": [
+     {
+      "t": 0.0,
+      "pos": [
+       360.0,
+       300.0
+      ],
+      "zoom": 1.32
+     },
+     {
+      "t": 2.2,
+      "pos": [
+       380.0,
+       300.0
+      ],
+      "zoom": 1.3
+     },
+     {
+      "t": 3.04,
+      "pos": [
+       470.0,
+       290.0
+      ],
+      "zoom": 1.18
+     },
+     {
+      "t": 3.85,
+      "pos": [
+       560.0,
+       280.0
+      ],
+      "zoom": 1.12
+     },
+     {
+      "t": 7.387,
+      "pos": [
+       520.0,
+       280.0
+      ],
+      "zoom": 1.06
+     }
+    ],
+    "elements": [
+     {
+      "id": "ciel",
+      "sprite": "animations/stories/tricephale_ciel_soir.json",
+      "depth": 0.03,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -80.0,
+         -30.0
+        ],
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "etoiles",
+      "sprite": "animations/stories/tricephale_etoiles.json",
+      "depth": 0.08,
+      "drift": [
+       3.0,
+       0.0
+      ],
+      "repeat": true,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -80.0,
+         -20.0
+        ],
+        "alpha": 0.35,
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "astre1",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         411.6,
+         59.3
+        ],
+        "clip": "twinkle",
+        "offset": 0.606,
+        "scale": 1.0
+       }
+      ]
+     },
+     {
+      "id": "astre2",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         703.6,
+         200.8
+        ],
+        "clip": "twinkle",
+        "offset": 1.169,
+        "scale": 1.5
+       }
+      ]
+     },
+     {
+      "id": "astre3",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         688.5,
+         163.8
+        ],
+        "clip": "twinkle",
+        "offset": 0.892,
+        "scale": 1.0
+       }
+      ]
+     },
+     {
+      "id": "nuages",
+      "sprite": "animations/stories/tricephale_nuages_soir.json",
+      "depth": 0.12,
+      "drift": [
+       -7.0,
+       0.0
+      ],
+      "repeat": true,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -200.0,
+         90.0
+        ],
+        "alpha": 0.7,
+        "clip": "idle",
+        "offset": 0.3
+       }
+      ]
+     },
+     {
+      "id": "soleil",
+      "glow": "#ff9a6a",
+      "radius": 300.0,
+      "depth": 0.05,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         780.0,
+         300.0
+        ],
+        "alpha": 0.5
+       }
+      ],
+      "pulse": [
+       0.15,
+       3.0
+      ]
+     },
+     {
+      "id": "pics_loin",
+      "sprite": "animations/stories/tricephale_pics_loin.json",
+      "depth": 0.25,
+      "tint": "#d0a0b8",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -240.0,
+         170.0
+        ],
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "faille",
+      "glow": "#ff8ad0",
+      "radius": 220.0,
+      "depth": 0.5,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         706.0,
+         250.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 3.55,
+        "alpha": 0.0
+       },
+       {
+        "t": 3.85,
+        "alpha": 0.95,
+        "ease": "out"
+       },
+       {
+        "t": 7.387,
+        "alpha": 0.75
+       }
+      ],
+      "pulse": [
+       0.3,
+       0.6
+      ]
+     },
+     {
+      "id": "montagne_g",
+      "sprite": "animations/stories/tricephale_montagne_g.json",
+      "depth": 0.5,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         440.0,
+         40.0
+        ],
+        "clip": "idle"
+       },
+       {
+        "t": 3.55,
+        "pos": [
+         440.0,
+         40.0
+        ]
+       },
+       {
+        "t": 4.95,
+        "pos": [
+         406.0,
+         54.0
+        ],
+        "ease": "out"
+       }
+      ]
+     },
+     {
+      "id": "montagne_d",
+      "sprite": "animations/stories/tricephale_montagne_d.json",
+      "depth": 0.5,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         440.0,
+         40.0
+        ],
+        "clip": "idle",
+        "offset": 0.5
+       },
+       {
+        "t": 3.55,
+        "pos": [
+         440.0,
+         40.0
+        ]
+       },
+       {
+        "t": 4.95,
+        "pos": [
+         474.0,
+         50.0
+        ],
+        "ease": "out"
+       }
+      ]
+     },
+     {
+      "id": "faille_pied",
+      "glow": "#b583ff",
+      "radius": 140.0,
+      "depth": 0.5,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         706.0,
+         420.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 3.55,
+        "alpha": 0.0
+       },
+       {
+        "t": 3.95,
+        "alpha": 0.7,
+        "ease": "out"
+       }
+      ],
+      "pulse": [
+       0.3,
+       0.9,
+       0.5
+      ]
+     },
+     {
+      "id": "eboulis1",
+      "sprite": "animations/stories/tricephale_grain.json",
+      "depth": 0.5,
+      "tint": "#7a5a7a",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         718.5,
+         145.1
+        ],
+        "alpha": 0.0,
+        "clip": "spin",
+        "scale": 1.23
+       },
+       {
+        "t": 4.23,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 4.24,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 5.34,
+        "pos": [
+         741.7,
+         430.0
+        ],
+        "ease": "in"
+       }
+      ]
+     },
+     {
+      "id": "eboulis2",
+      "sprite": "animations/stories/tricephale_grain.json",
+      "depth": 0.5,
+      "tint": "#7a5a7a",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         734.2,
+         191.6
+        ],
+        "alpha": 0.0,
+        "clip": "spin",
+        "scale": 1.43
+       },
+       {
+        "t": 4.015,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 4.025,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 5.125,
+        "pos": [
+         734.0,
+         430.0
+        ],
+        "ease": "in"
+       }
+      ]
+     },
+     {
+      "id": "eboulis3",
+      "sprite": "animations/stories/tricephale_grain.json",
+      "depth": 0.5,
+      "tint": "#7a5a7a",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         731.7,
+         126.4
+        ],
+        "alpha": 0.0,
+        "clip": "spin",
+        "scale": 1.33
+       },
+       {
+        "t": 3.705,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 3.715,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 4.815,
+        "pos": [
+         764.4,
+         430.0
+        ],
+        "ease": "in"
+       }
+      ]
+     },
+     {
+      "id": "eboulis4",
+      "sprite": "animations/stories/tricephale_grain.json",
+      "depth": 0.5,
+      "tint": "#7a5a7a",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         718.2,
+         125.7
+        ],
+        "alpha": 0.0,
+        "clip": "spin",
+        "scale": 1.55
+       },
+       {
+        "t": 3.716,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 3.726,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 4.826,
+        "pos": [
+         715.2,
+         430.0
+        ],
+        "ease": "in"
+       }
+      ]
+     },
+     {
+      "id": "eboulis5",
+      "sprite": "animations/stories/tricephale_grain.json",
+      "depth": 0.5,
+      "tint": "#7a5a7a",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         708.1,
+         131.7
+        ],
+        "alpha": 0.0,
+        "clip": "spin",
+        "scale": 1.25
+       },
+       {
+        "t": 3.684,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 3.694,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 4.794,
+        "pos": [
+         707.4,
+         430.0
+        ],
+        "ease": "in"
+       }
+      ]
+     },
+     {
+      "id": "eboulis6",
+      "sprite": "animations/stories/tricephale_grain.json",
+      "depth": 0.5,
+      "tint": "#7a5a7a",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         700.4,
+         169.6
+        ],
+        "alpha": 0.0,
+        "clip": "spin",
+        "scale": 1.22
+       },
+       {
+        "t": 4.368,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 4.378,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 5.478,
+        "pos": [
+         684.8,
+         430.0
+        ],
+        "ease": "in"
+       }
+      ]
+     },
+     {
+      "id": "eboulis7",
+      "sprite": "animations/stories/tricephale_grain.json",
+      "depth": 0.5,
+      "tint": "#7a5a7a",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         689.5,
+         280.4
+        ],
+        "alpha": 0.0,
+        "clip": "spin",
+        "scale": 1.5
+       },
+       {
+        "t": 3.967,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 3.977,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 5.077,
+        "pos": [
+         716.7,
+         430.0
+        ],
+        "ease": "in"
+       }
+      ]
+     },
+     {
+      "id": "eboulis8",
+      "sprite": "animations/stories/tricephale_grain.json",
+      "depth": 0.5,
+      "tint": "#7a5a7a",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         690.5,
+         210.4
+        ],
+        "alpha": 0.0,
+        "clip": "spin",
+        "scale": 1.58
+       },
+       {
+        "t": 4.051,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 4.061,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 5.161,
+        "pos": [
+         693.7,
+         430.0
+        ],
+        "ease": "in"
+       }
+      ]
+     },
+     {
+      "id": "brume",
+      "sprite": "animations/stories/tricephale_brume.json",
+      "depth": 0.62,
+      "drift": [
+       10.0,
+       0.0
+      ],
+      "repeat": true,
+      "tint": "#ffb0a0",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -160.0,
+         360.0
+        ],
+        "alpha": 0.6,
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "sol",
+      "sprite": "animations/stories/tricephale_sol.json",
+      "depth": 1.0,
+      "tint": "#e0b0c0",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -280.0,
+         400.0
+        ],
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "tricephale",
+      "sprite": "animations/stories/tricephale_tricephale.json",
+      "depth": 1.0,
+      "shadow": {
+       "alpha": 0.5,
+       "size": [
+        260.0,
+        41.6
+       ],
+       "light": [
+        780.0,
+        300.0
+       ]
+      },
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         232.0,
+         436.0
+        ],
+        "clip": "idle",
+        "scale": 0.72
+       },
+       {
+        "t": 2.2,
+        "clip": "strike"
+       }
+      ]
+     },
+     {
+      "id": "gueule_couronnee",
+      "glow": "#b583ff",
+      "radius": 50.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         337.8,
+         236.6
+        ],
+        "alpha": 0.45
+       },
+       {
+        "t": 2.2,
+        "pos": [
+         337.8,
+         236.6
+        ]
+       },
+       {
+        "t": 3.02,
+        "pos": [
+         322.3,
+         202.1
+        ],
+        "alpha": 0.9
+       },
+       {
+        "t": 3.08,
+        "pos": [
+         354.8,
+         271.4
+        ],
+        "alpha": 1.0,
+        "ease": "linear"
+       },
+       {
+        "t": 3.74,
+        "pos": [
+         324.5,
+         199.9
+        ],
+        "alpha": 0.7
+       }
+      ],
+      "pulse": [
+       0.35,
+       0.9,
+       0.0
+      ]
+     },
+     {
+      "id": "onde_couronnee",
+      "sprite": "animations/stories/tricephale_onde.json",
+      "depth": 1.0,
+      "blend": "add",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         354.8,
+         271.4
+        ],
+        "alpha": 0.0,
+        "clip": "violet",
+        "scale": 1.4
+       },
+       {
+        "t": 3.04,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 3.06,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 3.55,
+        "pos": [
+         690.0,
+         200.0
+        ],
+        "scale": 2.4,
+        "ease": "in"
+       },
+       {
+        "t": 3.61,
+        "alpha": 0.0,
+        "ease": "step"
+       }
+      ]
+     },
+     {
+      "id": "gueule_centrale",
+      "glow": "#ff5a8e",
+      "radius": 50.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         394.0,
+         305.8
+        ],
+        "alpha": 0.45
+       },
+       {
+        "t": 2.2,
+        "pos": [
+         394.0,
+         305.8
+        ]
+       },
+       {
+        "t": 3.02,
+        "pos": [
+         382.9,
+         254.0
+        ],
+        "alpha": 0.9
+       },
+       {
+        "t": 3.08,
+        "pos": [
+         402.8,
+         346.8
+        ],
+        "alpha": 1.0,
+        "ease": "linear"
+       },
+       {
+        "t": 3.74,
+        "pos": [
+         384.9,
+         250.6
+        ],
+        "alpha": 0.7
+       }
+      ],
+      "pulse": [
+       0.35,
+       0.9,
+       0.3333333333333333
+      ]
+     },
+     {
+      "id": "onde_centrale",
+      "sprite": "animations/stories/tricephale_onde.json",
+      "depth": 1.0,
+      "blend": "add",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         402.8,
+         346.8
+        ],
+        "alpha": 0.0,
+        "clip": "rose",
+        "scale": 1.4
+       },
+       {
+        "t": 3.04,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 3.06,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 3.55,
+        "pos": [
+         700.0,
+         290.0
+        ],
+        "scale": 2.4,
+        "ease": "in"
+       },
+       {
+        "t": 3.61,
+        "alpha": 0.0,
+        "ease": "step"
+       }
+      ]
+     },
+     {
+      "id": "gueule_serpent",
+      "glow": "#9dff3a",
+      "radius": 50.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         385.3,
+         372.1
+        ],
+        "alpha": 0.45
+       },
+       {
+        "t": 2.2,
+        "pos": [
+         385.3,
+         372.1
+        ]
+       },
+       {
+        "t": 3.02,
+        "pos": [
+         378.2,
+         332.2
+        ],
+        "alpha": 0.9
+       },
+       {
+        "t": 3.08,
+        "pos": [
+         391.8,
+         412.1
+        ],
+        "alpha": 1.0,
+        "ease": "linear"
+       },
+       {
+        "t": 3.74,
+        "pos": [
+         380.6,
+         329.6
+        ],
+        "alpha": 0.7
+       }
+      ],
+      "pulse": [
+       0.35,
+       0.9,
+       0.6666666666666666
+      ]
+     },
+     {
+      "id": "onde_serpent",
+      "sprite": "animations/stories/tricephale_onde.json",
+      "depth": 1.0,
+      "blend": "add",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         391.8,
+         412.1
+        ],
+        "alpha": 0.0,
+        "clip": "vert",
+        "scale": 1.4
+       },
+       {
+        "t": 3.04,
+        "alpha": 0.0,
+        "ease": "step"
+       },
+       {
+        "t": 3.06,
+        "alpha": 1.0,
+        "ease": "step"
+       },
+       {
+        "t": 3.55,
+        "pos": [
+         710.0,
+         380.0
+        ],
+        "scale": 2.4,
+        "ease": "in"
+       },
+       {
+        "t": 3.61,
+        "alpha": 0.0,
+        "ease": "step"
+       }
+      ]
+     },
+     {
+      "id": "braises",
+      "particles": "embers",
+      "color": "#ffb070",
+      "area": [
+       0.0,
+       120.0,
+       960.0,
+       300.0
+      ],
+      "depth": 0.4,
+      "keys": [
+       {
+        "t": 0.0,
+        "alpha": 0.5
+       }
+      ]
+     },
+     {
+      "id": "poussiere",
+      "particles": "dust",
+      "color": "#c8a0b0",
+      "area": [
+       540.0,
+       120.0,
+       340.0,
+       320.0
+      ],
+      "depth": 0.5,
+      "keys": [
+       {
+        "t": 0.0,
+        "alpha": 0.0
+       },
+       {
+        "t": 3.55,
+        "alpha": 0.0
+       },
+       {
+        "t": 3.75,
+        "alpha": 1.0
+       },
+       {
+        "t": 7.387,
+        "alpha": 0.6
+       }
+      ]
+     },
+     {
+      "id": "etincelles",
+      "particles": "sparks",
+      "color": "#ff5a8e",
+      "area": [
+       600.0,
+       150.0,
+       220.0,
+       280.0
+      ],
+      "depth": 0.5,
+      "keys": [
+       {
+        "t": 0.0,
+        "alpha": 0.0
+       },
+       {
+        "t": 3.55,
+        "alpha": 0.0
+       },
+       {
+        "t": 3.75,
+        "alpha": 0.9
+       }
+      ]
+     },
+     {
+      "id": "avant",
+      "sprite": "animations/stories/tricephale_avant.json",
+      "depth": 1.35,
+      "tint": "#c090a8",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -420.0,
+         316.0
+        ],
+        "clip": "idle"
+       }
+      ]
+     }
+    ],
+    "shake": [
+     {
+      "from": 3.04,
+      "to": 3.24,
+      "amount": 3.0
+     },
+     {
+      "from": 3.55,
+      "to": 4.55,
+      "amount": 9.0
+     }
+    ],
+    "flash": [
+     {
+      "t": 3.55,
+      "in": 0.06,
+      "out": 0.8,
+      "color": "#ffd0f0",
+      "alpha": 0.7
+     }
+    ],
+    "sfx": [
+     {
+      "sound": "sounds/story_amb_night.wav",
+      "t": 0.0,
+      "volume": 0.4,
+      "fade": 0.6,
+      "loop": true
+     },
+     {
+      "sound": "sounds/boss_roar.wav",
+      "t": 2.2,
+      "volume": 0.6
+     },
+     {
+      "sound": "sounds/golem_slam.wav",
+      "t": 3.04,
+      "volume": 0.7
+     },
+     {
+      "sound": "sounds/story_collapse.wav",
+      "t": 3.55,
+      "volume": 0.9,
+      "duck": true
+     },
+     {
+      "sound": "sounds/crumble.wav",
+      "t": 3.9,
+      "volume": 0.6,
+      "pan": 0.4
+     },
+     {
+      "sound": "sounds/wyrm_roar.wav",
+      "t": 4.6,
+      "volume": 0.6
+     }
+    ]
+   }
+  },
+  {
+   "scene": "arene",
+   "image": "stories/tricephale_5.png",
+   "text": "Alors il rassembla dans son arène les échos des cinq dragons, pour que nul défi ne lui échappe.",
+   "focus": [
+    0.5,
+    0.55
+   ],
+   "zoom": 1.04,
+   "particles": "none",
+   "glow": "#a894ff",
+   "stage": {
+    "size": [
+     960,
+     540
+    ],
+    "backdrop": "#04020a",
+    "camera": [
+     {
+      "t": 0.0,
+      "pos": [
+       480.0,
+       330.0
+      ],
+      "zoom": 1.4
+     },
+     {
+      "t": 7.137,
+      "pos": [
+       480.0,
+       290.0
+      ],
+      "zoom": 1.06
+     }
+    ],
+    "elements": [
+     {
+      "id": "ciel",
+      "sprite": "animations/stories/tricephale_ciel_nuit.json",
+      "depth": 0.03,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -80.0,
+         -30.0
+        ],
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "etoiles",
+      "sprite": "animations/stories/tricephale_etoiles.json",
+      "depth": 0.08,
+      "drift": [
+       3.0,
+       0.0
+      ],
+      "repeat": true,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -80.0,
+         -20.0
+        ],
+        "alpha": 0.9,
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "astre1",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         898.4,
+         72.1
+        ],
+        "clip": "twinkle",
+        "offset": 0.971,
+        "scale": 1.0
+       }
+      ]
+     },
+     {
+      "id": "astre2",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         609.7,
+         64.0
+        ],
+        "clip": "twinkle",
+        "offset": 0.912,
+        "scale": 1.0
+       }
+      ]
+     },
+     {
+      "id": "astre3",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         329.3,
+         132.5
+        ],
+        "clip": "twinkle",
+        "offset": 0.331,
+        "scale": 1.0
+       }
+      ]
+     },
+     {
+      "id": "astre4",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         249.2,
+         17.7
+        ],
+        "clip": "twinkle",
+        "offset": 0.786,
+        "scale": 1.5
+       }
+      ]
+     },
+     {
+      "id": "astre5",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         882.9,
+         131.3
+        ],
+        "clip": "twinkle",
+        "offset": 0.512,
+        "scale": 1.0
+       }
+      ]
+     },
+     {
+      "id": "astre6",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         307.8,
+         197.5
+        ],
+        "clip": "twinkle",
+        "offset": 0.813,
+        "scale": 1.0
+       }
+      ]
+     },
+     {
+      "id": "nuages",
+      "sprite": "animations/stories/tricephale_nuages.json",
+      "depth": 0.12,
+      "drift": [
+       -7.0,
+       0.0
+      ],
+      "repeat": true,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -200.0,
+         90.0
+        ],
+        "alpha": 0.7,
+        "clip": "idle",
+        "offset": 0.3
+       }
+      ]
+     },
+     {
+      "id": "pics_loin",
+      "sprite": "animations/stories/tricephale_pics_loin.json",
+      "depth": 0.25,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -240.0,
+         150.0
+        ],
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "arene",
+      "sprite": "animations/stories/tricephale_arene.json",
+      "depth": 0.5,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -320.0,
+         150.0
+        ],
+        "clip": "idle",
+        "offset": 0.2
+       }
+      ]
+     },
+     {
+      "id": "brume",
+      "sprite": "animations/stories/tricephale_brume.json",
+      "depth": 0.62,
+      "drift": [
+       10.0,
+       0.0
+      ],
+      "repeat": true,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -160.0,
+         360.0
+        ],
+        "alpha": 0.6,
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "sol",
+      "sprite": "animations/stories/tricephale_sol.json",
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -280.0,
+         400.0
+        ],
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "arene_lueur",
+      "glow": "#b583ff",
+      "radius": 280.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         480.0,
+         330.0
+        ],
+        "alpha": 0.3
+       }
+      ],
+      "pulse": [
+       0.3,
+       2.0
+      ]
+     },
+     {
+      "id": "pilier_braise",
+      "glow": "#a894ff",
+      "radius": 90.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         170.0,
+         334.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 2.0,
+        "alpha": 0.0
+       },
+       {
+        "t": 2.3,
+        "alpha": 0.65,
+        "ease": "out"
+       }
+      ],
+      "pulse": [
+       0.4,
+       1.3,
+       0.0
+      ]
+     },
+     {
+      "id": "echo_braise",
+      "sprite": "animations/dragon_braise.json",
+      "depth": 1.0,
+      "blend": "add",
+      "tint": "#a894ff",
+      "pulse": [
+       0.3,
+       1.6,
+       0.0
+      ],
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -160.0,
+         140.0
+        ],
+        "clip": "idle",
+        "flip": false,
+        "scale": 0.42,
+        "alpha": 0.0
+       },
+       {
+        "t": 1.0,
+        "pos": [
+         -160.0,
+         140.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 2.1,
+        "pos": [
+         170.0,
+         384.0
+        ],
+        "alpha": 0.75,
+        "clip": "summon",
+        "ease": "out"
+       },
+       {
+        "t": 2.9,
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "pilier_givre",
+      "glow": "#a894ff",
+      "radius": 90.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         790.0,
+         334.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 2.7,
+        "alpha": 0.0
+       },
+       {
+        "t": 3.0,
+        "alpha": 0.65,
+        "ease": "out"
+       }
+      ],
+      "pulse": [
+       0.4,
+       1.3,
+       0.2
+      ]
+     },
+     {
+      "id": "echo_givre",
+      "sprite": "animations/dragon_givre.json",
+      "depth": 1.0,
+      "blend": "add",
+      "tint": "#a894ff",
+      "pulse": [
+       0.3,
+       1.6,
+       0.2
+      ],
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         1120.0,
+         140.0
+        ],
+        "clip": "idle",
+        "flip": true,
+        "scale": 0.42,
+        "alpha": 0.0
+       },
+       {
+        "t": 1.7,
+        "pos": [
+         1120.0,
+         140.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 2.8,
+        "pos": [
+         790.0,
+         384.0
+        ],
+        "alpha": 0.75,
+        "clip": "summon",
+        "ease": "out"
+       },
+       {
+        "t": 3.6,
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "pilier_orage",
+      "glow": "#a894ff",
+      "radius": 90.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         300.0,
+         250.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 3.4,
+        "alpha": 0.0
+       },
+       {
+        "t": 3.7,
+        "alpha": 0.65,
+        "ease": "out"
+       }
+      ],
+      "pulse": [
+       0.4,
+       1.3,
+       0.4
+      ]
+     },
+     {
+      "id": "echo_orage",
+      "sprite": "animations/dragon_orage.json",
+      "depth": 1.0,
+      "blend": "add",
+      "tint": "#a894ff",
+      "pulse": [
+       0.3,
+       1.6,
+       0.4
+      ],
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -160.0,
+         300.0
+        ],
+        "clip": "idle",
+        "flip": false,
+        "scale": 0.42,
+        "alpha": 0.0
+       },
+       {
+        "t": 2.4,
+        "pos": [
+         -160.0,
+         300.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 3.5,
+        "pos": [
+         300.0,
+         300.0
+        ],
+        "alpha": 0.75,
+        "clip": "summon",
+        "ease": "out"
+       },
+       {
+        "t": 4.3,
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "pilier_ronce",
+      "glow": "#a894ff",
+      "radius": 90.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         660.0,
+         250.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 4.1,
+        "alpha": 0.0
+       },
+       {
+        "t": 4.4,
+        "alpha": 0.65,
+        "ease": "out"
+       }
+      ],
+      "pulse": [
+       0.4,
+       1.3,
+       0.6000000000000001
+      ]
+     },
+     {
+      "id": "echo_ronce",
+      "sprite": "animations/dragon_ronce.json",
+      "depth": 1.0,
+      "blend": "add",
+      "tint": "#a894ff",
+      "pulse": [
+       0.3,
+       1.6,
+       0.6000000000000001
+      ],
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         1120.0,
+         300.0
+        ],
+        "clip": "idle",
+        "flip": true,
+        "scale": 0.42,
+        "alpha": 0.0
+       },
+       {
+        "t": 3.1,
+        "pos": [
+         1120.0,
+         300.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 4.2,
+        "pos": [
+         660.0,
+         300.0
+        ],
+        "alpha": 0.75,
+        "clip": "summon",
+        "ease": "out"
+       },
+       {
+        "t": 5.0,
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "pilier_abysse",
+      "glow": "#a894ff",
+      "radius": 90.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         480.0,
+         146.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 4.8,
+        "alpha": 0.0
+       },
+       {
+        "t": 5.1,
+        "alpha": 0.65,
+        "ease": "out"
+       }
+      ],
+      "pulse": [
+       0.4,
+       1.3,
+       0.8
+      ]
+     },
+     {
+      "id": "echo_abysse",
+      "sprite": "animations/dragon_abysse.json",
+      "depth": 1.0,
+      "blend": "add",
+      "tint": "#a894ff",
+      "pulse": [
+       0.3,
+       1.6,
+       0.8
+      ],
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         480.0,
+         -140.0
+        ],
+        "clip": "idle",
+        "flip": false,
+        "scale": 0.42,
+        "alpha": 0.0
+       },
+       {
+        "t": 3.8,
+        "pos": [
+         480.0,
+         -140.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 4.9,
+        "pos": [
+         480.0,
+         196.0
+        ],
+        "alpha": 0.75,
+        "clip": "summon",
+        "ease": "out"
+       },
+       {
+        "t": 5.7,
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "tricephale",
+      "sprite": "animations/stories/tricephale_tricephale.json",
+      "depth": 1.0,
+      "shadow": {
+       "alpha": 0.5,
+       "size": [
+        220.0,
+        35.2
+       ]
+      },
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         480.0,
+         440.0
+        ],
+        "clip": "idle",
+        "scale": 0.6
+       },
+       {
+        "t": 0.8,
+        "clip": "roar"
+       },
+       {
+        "t": 2.6,
+        "clip": "idle"
+       },
+       {
+        "t": 6.0,
+        "clip": "roar"
+       }
+      ]
+     },
+     {
+      "id": "gueule_couronnee",
+      "glow": "#b583ff",
+      "radius": 46.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         568.1,
+         273.8
+        ],
+        "alpha": 0.45
+       },
+       {
+        "t": 0.8,
+        "pos": [
+         557.1,
+         243.3
+        ],
+        "alpha": 0.9
+       },
+       {
+        "t": 2.6,
+        "pos": [
+         568.1,
+         273.8
+        ],
+        "alpha": 0.5
+       },
+       {
+        "t": 6.0,
+        "pos": [
+         557.1,
+         243.3
+        ],
+        "alpha": 0.9
+       }
+      ],
+      "pulse": [
+       0.35,
+       1.0,
+       0.0
+      ]
+     },
+     {
+      "id": "gueule_centrale",
+      "glow": "#ff5a8e",
+      "radius": 46.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         615.0,
+         331.5
+        ],
+        "alpha": 0.45
+       },
+       {
+        "t": 0.8,
+        "pos": [
+         607.5,
+         285.5
+        ],
+        "alpha": 0.9
+       },
+       {
+        "t": 2.6,
+        "pos": [
+         615.0,
+         331.5
+        ],
+        "alpha": 0.5
+       },
+       {
+        "t": 6.0,
+        "pos": [
+         607.5,
+         285.5
+        ],
+        "alpha": 0.9
+       }
+      ],
+      "pulse": [
+       0.35,
+       1.0,
+       0.3333333333333333
+      ]
+     },
+     {
+      "id": "gueule_serpent",
+      "glow": "#9dff3a",
+      "radius": 46.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         607.7,
+         386.8
+        ],
+        "alpha": 0.45
+       },
+       {
+        "t": 0.8,
+        "pos": [
+         603.8,
+         351.3
+        ],
+        "alpha": 0.9
+       },
+       {
+        "t": 2.6,
+        "pos": [
+         607.7,
+         386.8
+        ],
+        "alpha": 0.5
+       },
+       {
+        "t": 6.0,
+        "pos": [
+         603.8,
+         351.3
+        ],
+        "alpha": 0.9
+       }
+      ],
+      "pulse": [
+       0.35,
+       1.0,
+       0.6666666666666666
+      ]
+     },
+     {
+      "id": "echos_vifs",
+      "particles": "sparks",
+      "color": "#a894ff",
+      "area": [
+       100.0,
+       140.0,
+       760.0,
+       300.0
+      ],
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "alpha": 0.3
+       },
+       {
+        "t": 7.137,
+        "alpha": 0.8
+       }
+      ]
+     },
+     {
+      "id": "poussiere",
+      "particles": "dust",
+      "color": "#8a7aa8",
+      "area": [
+       0.0,
+       390.0,
+       960.0,
+       80.0
+      ],
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "alpha": 0.5
+       }
+      ]
+     },
+     {
+      "id": "avant",
+      "sprite": "animations/stories/tricephale_avant.json",
+      "depth": 1.35,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -420.0,
+         316.0
+        ],
+        "clip": "idle"
+       }
+      ]
+     }
+    ],
+    "shake": [
+     {
+      "from": 0.8,
+      "to": 1.4,
+      "amount": 3.0
+     }
+    ],
+    "sfx": [
+     {
+      "sound": "sounds/story_amb_cave.wav",
+      "t": 0.0,
+      "volume": 0.45,
+      "fade": 0.6,
+      "loop": true
+     },
+     {
+      "sound": "sounds/wyrm_roar.wav",
+      "t": 0.8,
+      "volume": 0.7,
+      "duck": true
+     },
+     {
+      "sound": "sounds/story_soul.wav",
+      "t": 2.0,
+      "volume": 0.45,
+      "pan": -0.7
+     },
+     {
+      "sound": "sounds/story_soul.wav",
+      "t": 2.7,
+      "volume": 0.45,
+      "pan": 0.7
+     },
+     {
+      "sound": "sounds/story_soul.wav",
+      "t": 3.4,
+      "volume": 0.45,
+      "pan": -0.4
+     },
+     {
+      "sound": "sounds/story_soul.wav",
+      "t": 4.1,
+      "volume": 0.45,
+      "pan": 0.4
+     },
+     {
+      "sound": "sounds/story_soul.wav",
+      "t": 4.8,
+      "volume": 0.45,
+      "pan": 0.0
+     },
+     {
+      "sound": "sounds/boss_roar.wav",
+      "t": 6.0,
+      "volume": 0.5
+     }
+    ]
+   }
+  },
+  {
+   "scene": "attente",
+   "image": "stories/tricephale_6.png",
+   "text": "Le Tricéphale t'attend dans l'Arène des Échos. Ses trois gueules brillent déjà dans le noir.",
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.04,
+   "particles": "none",
+   "glow": "#b583ff",
+   "stage": {
+    "size": [
+     960,
+     540
+    ],
+    "backdrop": "#020106",
+    "camera": [
+     {
+      "t": 0.0,
+      "pos": [
+       520.0,
+       310.0
+      ],
+      "zoom": 1.06
+     },
+     {
+      "t": 4.8,
+      "pos": [
+       470.0,
+       290.0
+      ],
+      "zoom": 1.32
+     },
+     {
+      "t": 6.95,
+      "pos": [
+       460.0,
+       285.0
+      ],
+      "zoom": 1.4
+     }
+    ],
+    "elements": [
+     {
+      "id": "ciel",
+      "sprite": "animations/stories/tricephale_ciel_nuit.json",
+      "depth": 0.03,
+      "tint": "#5a5078",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -80.0,
+         -30.0
+        ],
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "etoiles",
+      "sprite": "animations/stories/tricephale_etoiles.json",
+      "depth": 0.08,
+      "drift": [
+       3.0,
+       0.0
+      ],
+      "repeat": true,
+      "tint": "#5a5078",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -80.0,
+         -20.0
+        ],
+        "alpha": 0.9,
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "astre1",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         58.6,
+         39.3
+        ],
+        "clip": "twinkle",
+        "offset": 1.13,
+        "scale": 1.0
+       }
+      ]
+     },
+     {
+      "id": "astre2",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         576.7,
+         137.7
+        ],
+        "clip": "twinkle",
+        "offset": 0.623,
+        "scale": 1.5
+       }
+      ]
+     },
+     {
+      "id": "astre3",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         429.2,
+         34.2
+        ],
+        "clip": "twinkle",
+        "offset": 0.1,
+        "scale": 1.0
+       }
+      ]
+     },
+     {
+      "id": "astre4",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         546.4,
+         123.7
+        ],
+        "clip": "twinkle",
+        "offset": 1.184,
+        "scale": 1.0
+       }
+      ]
+     },
+     {
+      "id": "astre5",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         538.8,
+         97.1
+        ],
+        "clip": "twinkle",
+        "offset": 0.987,
+        "scale": 1.0
+       }
+      ]
+     },
+     {
+      "id": "astre6",
+      "sprite": "animations/stories/tricephale_astre.json",
+      "depth": 0.08,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         678.0,
+         113.0
+        ],
+        "clip": "twinkle",
+        "offset": 0.505,
+        "scale": 1.0
+       }
+      ]
+     },
+     {
+      "id": "nuages",
+      "sprite": "animations/stories/tricephale_nuages.json",
+      "depth": 0.12,
+      "drift": [
+       -7.0,
+       0.0
+      ],
+      "repeat": true,
+      "tint": "#5a5078",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -200.0,
+         90.0
+        ],
+        "alpha": 0.7,
+        "clip": "idle",
+        "offset": 0.3
+       }
+      ]
+     },
+     {
+      "id": "pics_loin",
+      "sprite": "animations/stories/tricephale_pics_loin.json",
+      "depth": 0.25,
+      "tint": "#5a5078",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -240.0,
+         150.0
+        ],
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "arene",
+      "sprite": "animations/stories/tricephale_arene.json",
+      "depth": 0.5,
+      "tint": "#5a5078",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -320.0,
+         150.0
+        ],
+        "clip": "idle",
+        "offset": 0.2
+       }
+      ]
+     },
+     {
+      "id": "brume",
+      "sprite": "animations/stories/tricephale_brume.json",
+      "depth": 0.62,
+      "drift": [
+       10.0,
+       0.0
+      ],
+      "repeat": true,
+      "tint": "#5a5078",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -160.0,
+         360.0
+        ],
+        "alpha": 0.6,
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "sol",
+      "sprite": "animations/stories/tricephale_sol.json",
+      "depth": 1.0,
+      "tint": "#5a5078",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -280.0,
+         400.0
+        ],
+        "clip": "idle"
+       }
+      ]
+     },
+     {
+      "id": "echo_givre",
+      "sprite": "animations/dragon_givre.json",
+      "depth": 0.7,
+      "blend": "add",
+      "tint": "#a894ff",
+      "pulse": [
+       0.5,
+       1.8,
+       0.0
+      ],
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         150.0,
+         380.0
+        ],
+        "clip": "idle",
+        "flip": false,
+        "scale": 0.4,
+        "alpha": 0.3,
+        "offset": 0.0
+       }
+      ]
+     },
+     {
+      "id": "echo_orage",
+      "sprite": "animations/dragon_orage.json",
+      "depth": 0.7,
+      "blend": "add",
+      "tint": "#a894ff",
+      "pulse": [
+       0.5,
+       1.8,
+       0.3
+      ],
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         850.0,
+         300.0
+        ],
+        "clip": "idle",
+        "flip": true,
+        "scale": 0.4,
+        "alpha": 0.3,
+        "offset": 0.3
+       }
+      ]
+     },
+     {
+      "id": "echo_ronce",
+      "sprite": "animations/dragon_ronce.json",
+      "depth": 0.7,
+      "blend": "add",
+      "tint": "#a894ff",
+      "pulse": [
+       0.5,
+       1.8,
+       0.6
+      ],
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         240.0,
+         250.0
+        ],
+        "clip": "idle",
+        "flip": false,
+        "scale": 0.4,
+        "alpha": 0.3,
+        "offset": 0.6
+       }
+      ]
+     },
+     {
+      "id": "tricephale",
+      "sprite": "animations/stories/tricephale_tricephale.json",
+      "depth": 1.0,
+      "tint": "#6a6088",
+      "shadow": {
+       "alpha": 0.5,
+       "size": [
+        250.0,
+        40.0
+       ]
+      },
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         570.0,
+         440.0
+        ],
+        "clip": "idle",
+        "scale": 0.8,
+        "flip": true
+       },
+       {
+        "t": 4.8,
+        "clip": "roar"
+       }
+      ]
+     },
+     {
+      "id": "gueule_couronnee",
+      "glow": "#b583ff",
+      "radius": 60.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         452.5,
+         218.4
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 1.2,
+        "alpha": 0.0
+       },
+       {
+        "t": 1.6,
+        "alpha": 0.95,
+        "ease": "out"
+       },
+       {
+        "t": 4.8,
+        "pos": [
+         452.5,
+         218.4
+        ]
+       },
+       {
+        "t": 5.0,
+        "pos": [
+         467.2,
+         177.7
+        ]
+       }
+      ],
+      "pulse": [
+       0.35,
+       1.1,
+       0.0
+      ]
+     },
+     {
+      "id": "halo_couronnee",
+      "glow": "#b583ff",
+      "radius": 170.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         452.5,
+         218.4
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 1.2,
+        "alpha": 0.0
+       },
+       {
+        "t": 1.8,
+        "alpha": 0.3,
+        "ease": "out"
+       },
+       {
+        "t": 4.8,
+        "pos": [
+         452.5,
+         218.4
+        ]
+       },
+       {
+        "t": 5.0,
+        "pos": [
+         467.2,
+         177.7
+        ],
+        "alpha": 0.4
+       }
+      ],
+      "pulse": [
+       0.3,
+       2.2,
+       0.0
+      ]
+     },
+     {
+      "id": "gueule_centrale",
+      "glow": "#ff5a8e",
+      "radius": 60.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         390.0,
+         295.3
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 2.0,
+        "alpha": 0.0
+       },
+       {
+        "t": 2.4,
+        "alpha": 0.95,
+        "ease": "out"
+       },
+       {
+        "t": 4.8,
+        "pos": [
+         390.0,
+         295.3
+        ]
+       },
+       {
+        "t": 5.0,
+        "pos": [
+         400.1,
+         234.0
+        ]
+       }
+      ],
+      "pulse": [
+       0.35,
+       1.1,
+       0.3333333333333333
+      ]
+     },
+     {
+      "id": "halo_centrale",
+      "glow": "#ff5a8e",
+      "radius": 170.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         390.0,
+         295.3
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 2.0,
+        "alpha": 0.0
+       },
+       {
+        "t": 2.6,
+        "alpha": 0.3,
+        "ease": "out"
+       },
+       {
+        "t": 4.8,
+        "pos": [
+         390.0,
+         295.3
+        ]
+       },
+       {
+        "t": 5.0,
+        "pos": [
+         400.1,
+         234.0
+        ],
+        "alpha": 0.4
+       }
+      ],
+      "pulse": [
+       0.3,
+       2.2,
+       0.3333333333333333
+      ]
+     },
+     {
+      "id": "gueule_serpent",
+      "glow": "#9dff3a",
+      "radius": 60.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         399.7,
+         369.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 2.8,
+        "alpha": 0.0
+       },
+       {
+        "t": 3.2,
+        "alpha": 0.95,
+        "ease": "out"
+       },
+       {
+        "t": 4.8,
+        "pos": [
+         399.7,
+         369.0
+        ]
+       },
+       {
+        "t": 5.0,
+        "pos": [
+         404.9,
+         321.7
+        ]
+       }
+      ],
+      "pulse": [
+       0.35,
+       1.1,
+       0.6666666666666666
+      ]
+     },
+     {
+      "id": "halo_serpent",
+      "glow": "#9dff3a",
+      "radius": 170.0,
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         399.7,
+         369.0
+        ],
+        "alpha": 0.0
+       },
+       {
+        "t": 2.8,
+        "alpha": 0.0
+       },
+       {
+        "t": 3.4,
+        "alpha": 0.3,
+        "ease": "out"
+       },
+       {
+        "t": 4.8,
+        "pos": [
+         399.7,
+         369.0
+        ]
+       },
+       {
+        "t": 5.0,
+        "pos": [
+         404.9,
+         321.7
+        ],
+        "alpha": 0.4
+       }
+      ],
+      "pulse": [
+       0.3,
+       2.2,
+       0.6666666666666666
+      ]
+     },
+     {
+      "id": "braises",
+      "particles": "embers",
+      "color": "#b583ff",
+      "area": [
+       260.0,
+       140.0,
+       300.0,
+       200.0
+      ],
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "alpha": 0.0
+       },
+       {
+        "t": 2.8,
+        "alpha": 0.0
+       },
+       {
+        "t": 3.4,
+        "alpha": 0.7
+       }
+      ]
+     },
+     {
+      "id": "poussiere",
+      "particles": "dust",
+      "color": "#5a4a78",
+      "area": [
+       0.0,
+       380.0,
+       960.0,
+       100.0
+      ],
+      "depth": 1.0,
+      "keys": [
+       {
+        "t": 0.0,
+        "alpha": 0.3
+       }
+      ]
+     },
+     {
+      "id": "avant",
+      "sprite": "animations/stories/tricephale_avant.json",
+      "depth": 1.35,
+      "tint": "#5a5078",
+      "keys": [
+       {
+        "t": 0.0,
+        "pos": [
+         -420.0,
+         316.0
+        ],
+        "clip": "idle"
+       }
+      ]
+     }
+    ],
+    "shake": [
+     {
+      "from": 4.8,
+      "to": 5.6,
+      "amount": 3.0
+     }
+    ],
+    "flash": [
+     {
+      "t": 4.8,
+      "in": 0.1,
+      "out": 0.6,
+      "color": "#b583ff",
+      "alpha": 0.25
+     }
+    ],
+    "sfx": [
+     {
+      "sound": "sounds/story_amb_crypt.wav",
+      "t": 0.0,
+      "volume": 0.4,
+      "fade": 0.6,
+      "loop": true
+     },
+     {
+      "sound": "sounds/story_heartbeat.wav",
+      "t": 0.4,
+      "volume": 0.5
+     },
+     {
+      "sound": "sounds/story_ignite.wav",
+      "t": 1.2,
+      "volume": 0.45,
+      "pitch": 1.2
+     },
+     {
+      "sound": "sounds/story_ignite.wav",
+      "t": 2.0,
+      "volume": 0.45,
+      "pitch": 1.0
+     },
+     {
+      "sound": "sounds/story_ignite.wav",
+      "t": 2.8,
+      "volume": 0.45,
+      "pitch": 0.8
+     },
+     {
+      "sound": "sounds/wyrm_roar.wav",
+      "t": 4.8,
+      "volume": 0.8,
+      "duck": true
+     }
+    ]
+   }
+  }
+ ]
+}

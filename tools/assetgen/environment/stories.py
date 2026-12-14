@@ -16,7 +16,8 @@ its layers of scenery, its scenes and its stills come from story_pyrrhax_scene.p
 budget counts the files of the scenes with the paintings.  2.63: the other giga bosses' stories
 follow, one by one (story_<boss>_scene.py, on the tooling of story_stage.py and story_scenery.py);
 every story is now told in animated scenes (MODULES, the painted ones, is empty: story_paint.py and
-the story_<boss>.py painters are kept for reference only).
+the story_<boss>.py painters are kept for reference only).  2.155: the Tricéphale's story, in
+animated scenes too (story_tricephale_scene.py; its first still paintings are gone).
 """
 import os
 import sys
@@ -43,7 +44,8 @@ SCENES = {"pyrrhax": "story_pyrrhax_scene",  # 2.60: animated scenes (their stil
           "phenix": "story_phenix_scene",
           "liche": "story_liche_scene",
           "titan": "story_titan_scene",
-          "singularis": "story_singularis_scene"}  # 2.63: the other giga bosses follow (story_stage.py)
+          "singularis": "story_singularis_scene",  # 2.63: the other giga bosses follow (story_stage.py)
+          "tricephale": "story_tricephale_scene"}  # 2.155
 
 
 def bosses(names=None):

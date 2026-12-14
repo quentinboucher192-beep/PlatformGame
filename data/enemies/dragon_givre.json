@@ -1,0 +1,300 @@
+{
+  "format": "cosmic.enemy",
+  "id": "dragon_givre",
+  "name": "Givrelle",
+  "description": "Une dragonne de glace assise comme une statue, les ailes repliées en manteau de givre. Son souffle fige le sol et le sang.",
+  "family": "miniboss",
+  "animation": "animations/dragon_givre.json",
+  "size": [
+    60,
+    80
+  ],
+  "scale": 1.25,
+  "hp": 150,
+  "contactDamage": 2,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.25,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 420,
+  "attackRange": 420,
+  "loseRange": 2400,
+  "needsLineOfSight": false,
+  "movement": "stationary",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 150,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "eclats",
+      "name": "Éclats de givre",
+      "type": "spread",
+      "damage": 1,
+      "range": 460,
+      "telegraph": 0.7,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "ice_shard",
+      "projectileSpeed": 210,
+      "count": 5,
+      "spread": 12,
+      "origin": [
+        46,
+        -65
+      ],
+      "sound": "sounds/freeze.wav",
+      "hitEffect": "ice_burst",
+      "slow": 0.5,
+      "slowDuration": 1.4
+    },
+    {
+      "id": "orbes",
+      "name": "Orbes de givre",
+      "type": "arc",
+      "damage": 1,
+      "range": 440,
+      "telegraph": 0.8,
+      "active": 0.25,
+      "recover": 0.7,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "frost_orb",
+      "projectileSpeed": 160,
+      "count": 3,
+      "spread": 22,
+      "gravity": 420,
+      "origin": [
+        46,
+        -65
+      ],
+      "projectileRadius": 6,
+      "hitEffect": "ice_burst",
+      "slow": 0.5,
+      "slowDuration": 1.4
+    },
+    {
+      "id": "pics",
+      "name": "Pics de glace",
+      "type": "eruption",
+      "damage": 2,
+      "range": 480,
+      "telegraph": 1.0,
+      "active": 0.3,
+      "recover": 0.8,
+      "cooldown": 4.2,
+      "telegraphAnim": "telegraph_special",
+      "attackAnim": "summon",
+      "projectile": "ice_shard",
+      "projectileSpeed": 420,
+      "count": 5,
+      "spread": 58,
+      "gravity": 700,
+      "warningEffect": "eruption_warning_ice",
+      "eruptionEffect": "eruption_ice",
+      "hitEffect": "ice_burst",
+      "slow": 0.5,
+      "slowDuration": 1.4
+    },
+    {
+      "id": "souffle",
+      "name": "Souffle glacial",
+      "type": "laser",
+      "damage": 2,
+      "range": 420,
+      "telegraph": 1.1,
+      "active": 1.5,
+      "recover": 1.0,
+      "cooldown": 5.5,
+      "telegraphAnim": "telegraph_special",
+      "attackAnim": "special",
+      "laserLength": 400,
+      "sweepDegrees": 80,
+      "origin": [
+        41,
+        -66
+      ],
+      "color": "#7ff6ff",
+      "beamTexture": "frost",
+      "beamWidth": 18,
+      "slow": 0.5,
+      "slowDuration": 1.6
+    },
+    {
+      "id": "sol",
+      "name": "Sol de givre",
+      "type": "frost_floor",
+      "damage": 0,
+      "range": 520,
+      "telegraph": 0.9,
+      "active": 0.3,
+      "recover": 0.8,
+      "cooldown": 9.0,
+      "telegraphAnim": "telegraph_special",
+      "attackAnim": "summon",
+      "duration": 4.0,
+      "grip": 0.35
+    },
+    {
+      "id": "grele",
+      "name": "Grêle de cristaux",
+      "type": "rain",
+      "damage": 1,
+      "range": 520,
+      "telegraph": 1.0,
+      "active": 0.3,
+      "recover": 0.8,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph_special",
+      "attackAnim": "summon",
+      "projectile": "ice_shard",
+      "projectileSpeed": 180,
+      "count": 7,
+      "spread": 48,
+      "gravity": 260,
+      "rainHeight": 260,
+      "hitEffect": "ice_burst",
+      "slow": 0.5,
+      "slowDuration": 1.4
+    },
+    {
+      "id": "appel",
+      "name": "Couvée de givre",
+      "type": "summon",
+      "damage": 0,
+      "range": 600,
+      "telegraph": 0.9,
+      "active": 0.4,
+      "recover": 0.8,
+      "cooldown": 12,
+      "telegraphAnim": "summon",
+      "attackAnim": "summon",
+      "summonId": "dragonnet_givre",
+      "summonCount": 2,
+      "maxSummoned": 3
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2,
+    "wave": 1.2
+  },
+  "rewards": {
+    "score": 7000,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#7ff6ff",
+    "radius": 120
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/boss_roar_ice.wav",
+    "alert": "sounds/boss_roar_ice.wav"
+  },
+  "boss": {
+    "title": "GIVRELLE, LA SENTINELLE DE CRISTAL",
+    "phases": [
+      {
+        "name": "Statue de givre",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "eclats",
+          "orbes",
+          "pics"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0
+      },
+      {
+        "name": "Gel",
+        "hpThreshold": 0.66,
+        "attacks": [
+          "eclats",
+          "souffle",
+          "sol",
+          "appel"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 0.9,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Givrelle appelle sa couvée !",
+        "summonOnEnter": true
+      },
+      {
+        "name": "Blizzard",
+        "hpThreshold": 0.33,
+        "attacks": [
+          "grele",
+          "souffle",
+          "pics",
+          "sol",
+          "eclats"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 0.8,
+        "combo": 2,
+        "telegraphMultiplier": 0.85,
+        "enterText": "Givrelle déchaîne le blizzard !"
+      }
+    ],
+    "barIcon": "snowflake",
+    "enrageTime": 75
+  },
+  "parts": {
+    "profile": "rig",
+    "roles": {
+      "tête": {
+        "role": "weak",
+        "damage": 2
+      },
+      "cou": {
+        "role": "normal",
+        "damage": 1
+      },
+      "corps": {
+        "role": "normal",
+        "damage": 1
+      },
+      "pattes": {
+        "role": "normal",
+        "damage": 1
+      },
+      "ailes": {
+        "role": "armour",
+        "damage": 0.5
+      },
+      "queue": {
+        "role": "armour",
+        "damage": 0.5
+      }
+    }
+  },
+  "partsFromVersion": 17
+}

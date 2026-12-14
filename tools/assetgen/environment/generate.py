@@ -3,8 +3,8 @@
 
 Run from the repository root:  python3 tools/assetgen/environment/generate.py
 Optional args: names of steps to run (tiles platforms backgrounds bg_pyralis bg_glacior decor
-decor_pyralis decor_glacior decor_confins ui glyphs planets banners bg_aethra aethra_planet confins_planet stories raids
-raid_film decor_horloger decor_asterion),
+decor_pyralis decor_glacior decor_confins ui glyphs planets banners bg_aethra aethra_planet confins_planet
+drakonys_planet stories raids raid_film decor_horloger decor_asterion),
 --review to also write upscaled review sheets to /tmp/claude-0/assetreview/environment/,
 --no-validate to skip the contract checker.
 
@@ -25,6 +25,7 @@ Produces (paths relative to assets/):
   textures/tiles/{sanctum_stone,nebula_rock}.png/.json (Aethra, in tiles)
   ui/planets/aethra.png, ui/planets/aethra_banner.png                         (aethra_planet)
   ui/planets/confins.png, ui/planets/confins_banner.png                       (confins_planet)
+  ui/planets/drakonys.png, ui/planets/drakonys_banner.png (the dragon world, 2.155)  (drakonys_planet)
   stories/{singularis,pyrrhax,monolithe,kraken,phenix,liche,titan}_{1..6}.png (giga boss stories, 2.51; kraken 2.53, phenix 2.56, liche 2.57, titan 2.58)  (stories)
   stories/<boss>/*.png, animations/stories/<boss>_*.json, data/stories/<boss>.json (animated scenes: pyrrhax 2.60, the six others 2.63)  (stories)
   ui/raids/asterion.png/.json (the titan of the clan raids in layers, its states and hit masks)  (raids)
@@ -58,6 +59,7 @@ MODULES = {
     "bg_aethra": ("bg_aethra", "generate"),
     "aethra_planet": ("planet_aethra", "generate"),
     "confins_planet": ("planet_confins", "generate"),
+    "drakonys_planet": ("planet_drakonys", "generate"),  # 2.155: the dragon world
     "stories": ("stories", "generate"),
     "raids": ("raid_asterion", "generate"),
     "raid_film": ("story_asterion", "generate"),  # 2.68: Asterion's film (after the titan's sprite)
@@ -74,7 +76,7 @@ def load_step(name):
 
 ORDER = ["tiles", "platforms", "backgrounds", "bg_pyralis", "bg_glacior", "decor", "decor_pyralis",
          "decor_glacior", "decor_confins", "ui", "glyphs", "planets", "banners", "bg_aethra", "aethra_planet",
-         "confins_planet", "stories", "raids", "raid_film", "decor_horloger", "decor_asterion"]
+         "confins_planet", "drakonys_planet", "stories", "raids", "raid_film", "decor_horloger", "decor_asterion"]
 
 
 def main(argv):

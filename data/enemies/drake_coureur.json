@@ -1,0 +1,138 @@
+{
+  "format": "cosmic.enemy",
+  "id": "drake_coureur",
+  "name": "Drake coureur",
+  "description": "Un drake bipède des plaines de Drakonys, plus rapide que le vent. Apprivoisé, il charge et mord.",
+  "family": "fast",
+  "animation": "animations/drake_coureur.json",
+  "size": [
+    28,
+    38
+  ],
+  "scale": 1.0,
+  "hp": 12,
+  "contactDamage": 1,
+  "speed": 95,
+  "chaseSpeedMultiplier": 1.6,
+  "flying": false,
+  "knockbackResist": 0.3,
+  "detectionRange": 220,
+  "attackRange": 180,
+  "loseRange": 420,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 40,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "ruee",
+      "name": "Ruée",
+      "type": "charge",
+      "damage": 1,
+      "range": 260,
+      "telegraph": 0.6,
+      "active": 1.2,
+      "recover": 0.7,
+      "cooldown": 3.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "run",
+      "lungeSpeed": 300,
+      "minRange": 40,
+      "knockback": 260
+    },
+    {
+      "id": "morsure",
+      "name": "Morsure",
+      "type": "melee",
+      "damage": 1,
+      "range": 34,
+      "telegraph": 0.4,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 1.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 200
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 650,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.5
+      }
+    ]
+  },
+  "light": {},
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "mount": {
+    "kind": "runner",
+    "tameRatio": 0.35,
+    "hp": 6,
+    "stamina": 100,
+    "staminaRegen": 35,
+    "effortCost": 30,
+    "effortSpeed": 170,
+    "speed": 1.6,
+    "jump": 1.35,
+    "seat": 0.84,
+    "attacks": [
+      {
+        "name": "Ruée",
+        "kind": "charge",
+        "damage": 3,
+        "stamina": 30,
+        "cooldown": 1.5,
+        "range": 140,
+        "count": 1,
+        "spread": 0,
+        "speed": 420,
+        "effect": "dash_burst",
+        "sound": "sounds/dash.wav"
+      },
+      {
+        "name": "Morsure",
+        "kind": "bite",
+        "damage": 2,
+        "stamina": 5,
+        "cooldown": 0.35,
+        "range": 26,
+        "count": 1,
+        "spread": 0,
+        "effect": "hit_spark",
+        "sound": "sounds/slash_hit.wav"
+      },
+      {
+        "name": "Piétinement",
+        "kind": "stomp",
+        "damage": 2,
+        "stamina": 20,
+        "cooldown": 1.2,
+        "range": 48,
+        "count": 1,
+        "spread": 0,
+        "effect": "slam_dust",
+        "sound": "sounds/golem_slam.wav"
+      }
+    ]
+  }
+}

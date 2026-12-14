@@ -1,0 +1,9 @@
+{
+  "texture": "stories/tricephale/coque.png",
+  "frameWidth": 40,
+  "frameHeight": 52,
+  "pivot": [20, 48],
+  "clips": {
+    "idle": {"row": 0, "count": 4, "fps": 6, "loop": true}
+  }
+}

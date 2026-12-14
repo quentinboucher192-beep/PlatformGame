@@ -25,6 +25,10 @@
    "name": "Aurorax"
   },
   {
+   "id": "bibliothecaire",
+   "name": "Le Bibliothécaire"
+  },
+  {
    "id": "bomber",
    "name": "Bombardier"
   },
@@ -39,6 +43,18 @@
   {
    "id": "cinder_bloom",
    "name": "Fleur de cendre"
+  },
+  {
+   "id": "colosse_givre",
+   "name": "Le Colosse de givre"
+  },
+  {
+   "id": "colosse_givre_glace",
+   "name": "Glace du Colosse"
+  },
+  {
+   "id": "colosse_givre_sablier",
+   "name": "Sablier du Colosse"
   },
   {
    "id": "crucible_heart",
@@ -57,8 +73,60 @@
    "name": "Cryowyrm"
   },
   {
+   "id": "dragon_abysse",
+   "name": "Abyssale"
+  },
+  {
+   "id": "dragon_braise",
+   "name": "Braisard"
+  },
+  {
+   "id": "dragon_givre",
+   "name": "Givrelle"
+  },
+  {
+   "id": "dragon_orage",
+   "name": "Fulgor"
+  },
+  {
+   "id": "dragon_ronce",
+   "name": "Ronceroi"
+  },
+  {
    "id": "dragonnet",
    "name": "Dragonnet de braise"
+  },
+  {
+   "id": "dragonnet_abysse",
+   "name": "Dragonnet des abysses"
+  },
+  {
+   "id": "dragonnet_braise",
+   "name": "Dragonnet de braise"
+  },
+  {
+   "id": "dragonnet_givre",
+   "name": "Dragonnet de givre"
+  },
+  {
+   "id": "dragonnet_orage",
+   "name": "Dragonnet d'orage"
+  },
+  {
+   "id": "dragonnet_ronce",
+   "name": "Dragonnet de ronce"
+  },
+  {
+   "id": "drake_coureur",
+   "name": "Drake coureur"
+  },
+  {
+   "id": "drake_grimpeur",
+   "name": "Drake grimpeur"
+  },
+  {
+   "id": "drake_nageur",
+   "name": "Drake nageur"
   },
   {
    "id": "dreadfang",
@@ -91,6 +159,26 @@
   {
    "id": "echo_cryowyrm",
    "name": "Écho : Cryowyrm"
+  },
+  {
+   "id": "echo_dragon_abysse",
+   "name": "Écho : Abyssale"
+  },
+  {
+   "id": "echo_dragon_braise",
+   "name": "Écho : Braisard"
+  },
+  {
+   "id": "echo_dragon_givre",
+   "name": "Écho : Givrelle"
+  },
+  {
+   "id": "echo_dragon_orage",
+   "name": "Écho : Fulgor"
+  },
+  {
+   "id": "echo_dragon_ronce",
+   "name": "Écho : Ronceroi"
   },
   {
    "id": "echo_forge_core",
@@ -179,6 +267,14 @@
   {
    "id": "forge_drone",
    "name": "Drone de forge"
+  },
+  {
+   "id": "forgeron_fourneau",
+   "name": "Le Forgeron-fourneau"
+  },
+  {
+   "id": "forgeron_fourneau_balancier",
+   "name": "Balancier du Forgeron-fourneau"
   },
   {
    "id": "frost_bloom",
@@ -277,6 +373,30 @@
    "name": "Ignivore"
   },
   {
+   "id": "innomme",
+   "name": "L'Innommé"
+  },
+  {
+   "id": "innomme_main",
+   "name": "Main d'ombre"
+  },
+  {
+   "id": "jardinier",
+   "name": "Le Jardinier"
+  },
+  {
+   "id": "jardinier_balancier",
+   "name": "Balancier du Jardinier"
+  },
+  {
+   "id": "jardinier_noeud",
+   "name": "Nœud de liane"
+  },
+  {
+   "id": "jardinier_ressort",
+   "name": "Ressort du Jardinier"
+  },
+  {
    "id": "kraken",
    "name": "Kraken"
   },
@@ -329,6 +449,14 @@
    "name": "Nyxara"
   },
   {
+   "id": "pelerin",
+   "name": "Le Pèlerin"
+  },
+  {
+   "id": "pelerin_aiguille",
+   "name": "Aiguille du Pèlerin"
+  },
+  {
    "id": "phenix",
    "name": "Phénix"
   },
@@ -363,6 +491,10 @@
   {
    "id": "sentinel",
    "name": "Drone sentinelle"
+  },
+  {
+   "id": "sentinelle_cadran",
+   "name": "La Sentinelle"
   },
   {
    "id": "singularis",
@@ -421,6 +553,10 @@
    "name": "Rotule de Titanus"
   },
   {
+   "id": "tricephale",
+   "name": "Tricéphale"
+  },
+  {
    "id": "vanne",
    "name": "Vanne de pression"
   },
@@ -443,6 +579,10 @@
   {
    "id": "wisp",
    "name": "Feu follet arcanique"
+  },
+  {
+   "id": "wyverne",
+   "name": "Wyverne"
   }
  ]
 }

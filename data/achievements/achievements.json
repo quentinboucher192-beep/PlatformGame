@@ -239,7 +239,7 @@
    "id": "voyage_all",
    "category": "voyage",
    "name": "Système conquis",
-   "description": "Terminer les 25 niveaux de la campagne.",
+   "description": "Terminer les 31 niveaux de la campagne.",
    "stars": 5,
    "condition": {
     "type": "all_levels"
@@ -247,7 +247,8 @@
    "requires": [
     "voyage_echoes",
     "voyage_star",
-    "voyage_aethra"
+    "voyage_aethra",
+    "voyage_drakonys"
    ]
   },
   {
@@ -377,6 +378,48 @@
    ]
   },
   {
+   "id": "voyage_drakonys_first",
+   "category": "voyage",
+   "name": "Terre des dragons",
+   "description": "Terminer Les Serres de Braise, sur Drakonys.",
+   "stars": 2,
+   "condition": {
+    "type": "level",
+    "level": "drakonys_01"
+   },
+   "requires": [
+    "voyage_core_open"
+   ]
+  },
+  {
+   "id": "voyage_drakonys",
+   "category": "voyage",
+   "name": "Maître des dragons",
+   "description": "Terminer les 6 niveaux de Drakonys.",
+   "stars": 4,
+   "condition": {
+    "type": "planet",
+    "planet": "drakonys"
+   },
+   "requires": [
+    "voyage_drakonys_first"
+   ]
+  },
+  {
+   "id": "voyage_echoes_drakonys",
+   "category": "voyage",
+   "name": "Le Dragon à trois têtes",
+   "description": "Terminer L'Arène des Échos draconiques.",
+   "stars": 5,
+   "condition": {
+    "type": "level",
+    "level": "drakonys_06"
+   },
+   "requires": [
+    "voyage_drakonys_first"
+   ]
+  },
+  {
    "id": "chrono_bronze",
    "category": "chrono",
    "name": "Première médaille",
@@ -451,12 +494,12 @@
    "id": "chrono_gold_all",
    "category": "chrono",
    "name": "Tout en or",
-   "description": "Obtenir l'or sur les 25 niveaux.",
+   "description": "Obtenir l'or sur les 31 niveaux.",
    "stars": 4,
    "condition": {
     "type": "medal_count",
     "medal": 3,
-    "count": 25
+    "count": 31
    },
    "requires": [
     "chrono_gold_5"
@@ -496,12 +539,12 @@
    "id": "chrono_platinum_all",
    "category": "chrono",
    "name": "Chronomaître",
-   "description": "Obtenir le platine sur les 25 niveaux.",
+   "description": "Obtenir le platine sur les 31 niveaux.",
    "stars": 5,
    "condition": {
     "type": "medal_count",
     "medal": 4,
-    "count": 25
+    "count": 31
    },
    "requires": [
     "chrono_platinum_5",
@@ -762,12 +805,12 @@
    "id": "combat_clear_all",
    "category": "combat",
    "name": "Silence total",
-   "description": "Vaincre tous les ennemis des 25 niveaux de la campagne.",
+   "description": "Vaincre tous les ennemis des 31 niveaux de la campagne.",
    "stars": 5,
    "condition": {
     "type": "set",
     "key": "cleared_levels",
-    "count": 25,
+    "count": 31,
     "campaign": true
    },
    "requires": [
@@ -1399,11 +1442,11 @@
    "id": "maitrise_nodeath_all",
    "category": "maitrise",
    "name": "Immortel",
-   "description": "Terminer les 25 niveaux de la campagne sans mourir.",
+   "description": "Terminer les 31 niveaux de la campagne sans mourir.",
    "stars": 4,
    "condition": {
     "type": "levels_no_death",
-    "count": 25
+    "count": 31
    },
    "requires": [
     "maitrise_nodeath_5"
@@ -3675,12 +3718,12 @@
    "id": "communaute_rate_campaign_all",
    "category": "communaute",
    "name": "Guide stellaire",
-   "description": "Noter les 25 niveaux de la campagne en ligne.",
+   "description": "Noter les 31 niveaux de la campagne en ligne.",
    "stars": 4,
    "condition": {
     "type": "set",
     "key": "rated_campaign",
-    "count": 25
+    "count": 31
    },
    "requires": [
     "communaute_rate_campaign"

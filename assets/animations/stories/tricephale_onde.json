@@ -1,0 +1,11 @@
+{
+  "texture": "stories/tricephale/onde.png",
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "pivot": [16, 16],
+  "clips": {
+    "violet": {"row": 0, "count": 4, "fps": 12, "loop": true},
+    "rose": {"row": 1, "count": 4, "fps": 12, "loop": true},
+    "vert": {"row": 2, "count": 4, "fps": 12, "loop": true}
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "texture": "sprites/enemies/drake_grimpeur.png",
+  "frameWidth": 96,
+  "frameHeight": 48,
+  "pivot": [40, 48],
+  "clips": {
+    "idle": {"row": 0, "count": 6, "fps": 8, "loop": true},
+    "walk": {"row": 1, "count": 6, "fps": 10, "loop": true},
+    "run": {"row": 2, "count": 6, "fps": 14, "loop": true},
+    "jump": {"row": 3, "count": 2, "fps": 8, "loop": false},
+    "fall": {"row": 4, "count": 2, "fps": 6, "loop": true},
+    "climb": {"row": 5, "count": 6, "fps": 10, "loop": true},
+    "telegraph": {"row": 6, "count": 4, "durations": [0.08, 0.089, 0.116, 0.16], "loop": false},
+    "attack": {"row": 7, "count": 4, "durations": [0.05, 0.08, 0.1, 0.12], "loop": false, "events": [{"frame": 1, "name": "fire"}]},
+    "hurt": {"row": 8, "count": 2, "durations": [0.08, 0.14], "loop": false},
+    "death": {"row": 9, "count": 8, "durations": [0.1, 0.1, 0.1, 0.12, 0.1, 0.1, 0.12, 0.2], "loop": false}
+  }
+}

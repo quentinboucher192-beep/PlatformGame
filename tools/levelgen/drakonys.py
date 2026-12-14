@@ -10,7 +10,7 @@ room has a fast way across that only the mount takes (flight, a climb, a swim, a
   data/levels/drakonys_03.json  "Les Pics d'Orage"       lightning: Orage; a flyer (wyverne)
   data/levels/drakonys_04.json  "La Canopée des Ronces"  plant: Ronce; a flyer (wyverne)
   data/levels/drakonys_05.json  "Le Gouffre d'Abysse"    water: Abysse; a swimmer (drake_nageur)
-  data/levels/drakonys_06.json  "L'Arène des Échos"      the five dragons in echoes, then the
+  data/levels/drakonys_06.json  "L'Arène des Échos draconiques" the five dragons in echoes, then the
                                                          three-headed dragon (tricephale) in the
                                                          giant arena (EXTRÊME: one life)
 
@@ -229,42 +229,42 @@ LEVELS = [
         "gaps", "crumble", "cp", "pen:drake_coureur", "sprint", "rafts", "cp", "dash_gap", "movers", "vents", "cp",
         "glide", "gaps"],
      "Les serres de Drakonys fument encore : ponts de basalte, radeaux sur la lave, cheminées brûlantes. "
-     "Un drake coureur file plus vite que vous ; Braise, le dragon du feu, garde la sortie.",
+     "Un drake coureur file plus vite que vous ; Braisard, le dragon du feu, garde la sortie.",
      "Sur Drakonys, la route se court : le feu ne laisse pas le temps d'hésiter.",
      ["Serre I", "Serre II", "Serre III", "Nid de Braise"],
-     "Braise s'éteint dans un dernier souffle. La route s'ouvre."),
+     "Braisard s'éteint dans un dernier souffle. La route s'ouvre."),
     ("givre", ["dash", "glide", "triple_jump", "grapple"], [
         "ice_slope", "frail_bridges", "cp", "pen:drake_grimpeur", "cliff", "wind", "cp", "ice_peaks",
         "frail_bridges_fast", "cp", "gaps"],
      "Un col de glace vive entre deux pics : pentes glissantes, ponts qui cèdent, couloir des vents. "
-     "Un drake grimpeur escalade les parois ; Givre, le dragon de glace, attend au sommet.",
+     "Un drake grimpeur escalade les parois ; Givrelle, la dragonne de glace, attend au sommet.",
      "La glace ne retient personne : grimpez, ou glissez.",
      ["Col I", "Col II", "Col III", "Nid de Givre"],
-     "Givre se brise en éclats. Le col est libre."),
+     "Givrelle se brise en éclats. Le col est libre."),
     ("orage", ["dash", "glide", "grapple", "triple_jump"], [
         "gaps", "updraft", "cp", "pen:wyverne", "sky_chasm", "metronome", "cp", "anchors", "glide", "cp",
         "sky_chasm"],
      "Des pics fendus par la foudre au-dessus d'un gouffre d'acide : courants ascendants, éclairs en rythme, "
-     "ancrages dans le vide. Une wyverne vole par-dessus tout ; Orage, le dragon de la foudre, tonne au bout.",
+     "ancrages dans le vide. Une wyverne vole par-dessus tout ; Fulgor, le dragon de la foudre, tonne au bout.",
      "Entre deux éclairs, il n'y a que le vide : volez.",
      ["Pic I", "Pic II", "Pic III", "Nid d'Orage"],
-     "Orage se tait. Le ciel des pics s'apaise."),
+     "Fulgor se tait. Le ciel des pics s'apaise."),
     ("ronce", ["dash", "grapple", "glide", "shield"], [
         "crumble", "movers", "cp", "pen:wyverne", "sky_chasm", "grapple", "cp", "spikes", "gaps", "climb", "cp",
         "glide"],
      "Une canopée de ronces géantes au-dessus d'un marais acide : ponts qui s'effritent, branches mobiles, "
-     "épines. Une wyverne y niche ; Ronce, le dragon des plantes, règne sur la cime.",
+     "épines. Une wyverne y niche ; Ronceroi, le dragon des ronces, règne sur la cime.",
      "Les ronces poussent plus vite que vous ne courez : ne vous arrêtez pas.",
      ["Canopée I", "Canopée II", "Canopée III", "Nid de Ronce"],
-     "Ronce retourne à la terre. La canopée s'ouvre."),
+     "Ronceroi retourne à la terre. La canopée s'ouvre."),
     ("abysse", ["dash", "glide", "grapple", "shield"], [
         "rafts", "crumble", "cp", "pen:drake_nageur", "flooded", "movers", "cp", "rafts_long", "gaps", "cp",
         "dash_gap"],
      "Un gouffre noyé sous les falaises de cristal : radeaux, galeries inondées, eaux noires. Un drake nageur "
-     "file sous l'eau ; Abysse, le dragon des eaux, attend au fond.",
+     "file sous l'eau ; Abyssale, la dragonne des eaux, attend au fond.",
      "Le gouffre est plein d'eau noire : nagez vite, ou nagez avec lui.",
      ["Gouffre I", "Gouffre II", "Gouffre III", "Nid d'Abysse"],
-     "Abysse sombre dans les eaux noires. Le gouffre est vaincu."),
+     "Abyssale sombre dans les eaux noires. Le gouffre est vaincu."),
 ]
 
 
@@ -273,20 +273,20 @@ def arena_of_echoes():
     b = Drako("orage", seed=15606)
     L, d = b.L, b.L.data
     L.data["id"] = "drakonys_06"
-    L.data["name"] = "L'Arène des Échos"
+    L.data["name"] = "L'Arène des Échos draconiques"
     d["description"] = ("Les cinq dragons de Drakonys reviennent en échos, l'un après l'autre ; puis le Dragon "
                         "à trois têtes sort des ténèbres. Aucun soin, aucun checkpoint : une seule vie.")
     d["difficulty"] = 5
     d["extreme"] = True
     d["bossMusic"] = "music/pyrrhax_boss.ogg"
     b.f = 40
-    b.opening("L'Arène des Échos de Drakonys : cinq dragons à la suite, puis le Dragon à trois têtes. "
+    b.opening("L'Arène des Échos draconiques : cinq dragons à la suite, puis le Dragon à trois têtes. "
               "Ni soin ni checkpoint, une seule vie. Choisissez vos quatre pouvoirs.")
     b.tablets(["time_slow", "plasma_bomb", "impulse", "ground_pound", "triple_jump", "charge_shot"])
     for n, key in enumerate(TYPES, start=1):
         b.use("drakonys_" + key)
         boss = "echo_" + BIOMES[key]["boss"]
-        b.zone_sign("Écho %d / 5 : %s." % (n, enemy_def(boss)["name"]))
+        b.zone_sign("Écho %d / 5 : %s." % (n, enemy_def(boss.replace("echo_", "", 1))["name"]))  # the dragon, not « Écho : … » twice
         b.rooms.append({"type": "echo", "x": b.x, "floor": b.f, "boss": boss})
         b.boss_arena(boss, health=False)
         b.ground(b.x, b.x + 6, b.f)

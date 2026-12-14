@@ -1,4 +1,11 @@
 {
+  "2.156.0": [
+    "Nouvelle planète : Drakonys, la planète des dragons, au-delà des Confins (ouverte une fois Sylvanox, Glacior et Pyralis terminées). Six niveaux tournés vers la plateforme et le contre-la-montre : Les Serres de Braise, Le Col de Givre, Les Pics d'Orage, La Canopée des Ronces, Le Gouffre d'Abysse et L'Arène des Échos draconiques.",
+    "Chaque région a son dragon mini-boss : Braisard (feu), Givrelle (glace), Fulgor (électrique), Ronceroi (plante) et Abyssale (eau). Tous les ennemis de la planète sont des dragons : cinq dragonnets, un par région.",
+    "Montures de Drakonys : drake coureur, wyverne (volant), drake grimpeur et drake nageur se domptent une fois affaiblis. Elles sont facultatives : chaque niveau a un passage plus rapide réservé à sa monture (gouffre à survoler, falaise à escalader, galerie noyée, dalles qui s'effondrent).",
+    "L'Arène des Échos draconiques : les échos des cinq dragons à la suite, puis le Tricéphale, dragon à trois têtes en huit phases, avec son histoire racontée avant le combat.",
+    "Succès : « Terre des dragons », « Maître des dragons » et « Le Dragon à trois têtes ». Les succès « tous les niveaux » (et le titre Chronomaître) demandent maintenant les 31 niveaux de la campagne ; un succès déjà obtenu reste acquis."
+  ],
   "2.155.0": [
     "Montures : une créature domptable, une fois affaiblie (sous une part de ses PV), se dompte avec Interagir et Nova la monte jusqu'à la fin du niveau. Quatre catégories : coureur (plus vite, plus haut), volant (vole tant qu'il a de l'endurance, puis plane), grimpeur (s'accroche aux murs et y grimpe) et nageur.",
     "Sur sa monture, une barre de PV et une barre d'endurance : la monture encaisse les coups et les pièges à la place de Nova ; à 0, elle s'enfuit et Nova est éjectée, invulnérable un instant. Le vol, l'escalade et les attaques coûtent de l'endurance, qui revient au sol.",

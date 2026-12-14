@@ -127,7 +127,8 @@ TEST_CASE("boss stories: every giga boss of the game has its story of six lines,
 // read as version 1 (their paintings).
 namespace {
 
-const std::set<std::string> kAnimated = {"pyrrhax", "monolithe", "kraken", "phenix", "liche", "titan", "singularis"};
+const std::set<std::string> kAnimated = {"pyrrhax", "monolithe", "kraken", "phenix", "liche", "titan", "singularis",
+                                         "tricephale"};  // 2.155: the Tricéphale, animated too
 
 // The checks every story told in animated scenes passes; the sheets its scenes use go in `sheets`.
 // `shadowShots`: the shots where a character casts its shadow on the ground (not in deep space).
@@ -262,7 +263,7 @@ TEST_CASE("boss stories v2: the stories in animated scenes and the ones still pa
             CHECK(!shot.image.empty());
         }
     }
-    CHECK(others == 7 - static_cast<int>(kAnimated.size()));
+    CHECK(others == 8 - static_cast<int>(kAnimated.size()));  // 2.155: eight stories, every one animated
 }
 
 TEST_CASE("boss stories v2: Pyrrhax in animated scenes, every file and clip there, keys within their shots") {
@@ -382,6 +383,23 @@ TEST_CASE("boss stories v2: Singularis in animated scenes") {
     CHECK(hasSheets(sheets, "singularis", {"lyse", "foret", "volcan", "glace", "don", "machine", "grain", "astre"}));
     CHECK(hasSheets(sheets, "singularis", {"cosmos", "etoiles", "voile", "poussiere"}));
     CHECK(sheets.count("animations/singularis.json") == 1);  // the collapsed heart, awake
+}
+
+TEST_CASE("boss stories v2: the Tricéphale in animated scenes") {
+    BossStories stories;
+    CHECK(stories.loadDefault());
+    const BossStory* p = stories.find("tricephale");
+    CHECK(p != nullptr);
+    if (!p) return;
+    std::set<std::string> sheets;
+    checkAnimatedStory(*p, sheets, 6);
+    CHECK(hasSheets(sheets, "tricephale", {"oeuf", "coque", "eclat", "traine", "couronnee", "centrale", "serpent", "tricephale", "onde",
+                                           "grain", "astre"}));
+    CHECK(hasSheets(sheets, "tricephale", {"ciel_nuit", "ciel_soir", "etoiles", "nuages", "nuages_soir", "gorge_loin", "gorge", "pics_loin",
+                                           "montagne_g", "montagne_d", "arene", "brume", "sol", "avant"}));
+    // the five dragons who left their echo (and two dragonets) are the game's own sheets
+    for (const char* d : {"braise", "givre", "orage", "ronce", "abysse"})
+        CHECK(sheets.count(std::string("animations/dragon_") + d + ".json") == 1);
 }
 
 // 2.63: the sounds of a scene: read from its stage, a scene without any is still valid, and the
