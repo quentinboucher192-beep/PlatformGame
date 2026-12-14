@@ -163,6 +163,13 @@ START_POWERS = {
     "aethra_02": ["glide", "dash", "triple_jump"],
     "aethra_03": ["glide", "dash", "charge_shot"],
     "aethra_04": ["dash", "grapple", "glide"],
+    # Drakonys (2.156): the planet of the dragons, platforming and speedrun; its mounts are optional.
+    "drakonys_01": ["dash", "glide", "grapple", "shield"],
+    "drakonys_02": ["dash", "glide", "triple_jump", "grapple"],
+    "drakonys_03": ["dash", "glide", "grapple", "triple_jump"],
+    "drakonys_04": ["dash", "grapple", "glide", "shield"],
+    "drakonys_05": ["dash", "glide", "grapple", "shield"],
+    "drakonys_06": ["dash", "glide", "grapple", "charge_shot"],  # the arena of echoes: the tablets to choose from
 }
 
 
@@ -689,6 +696,7 @@ class Level:
 
     def save(self, path):
         if self.data.get("metadata", {}).get("generator") not in ("tools/levelgen/challenge.py", "tools/levelgen/stellar_core.py",
+                                                                  "tools/levelgen/drakonys.py",
                                                                   "tools/levelgen/aethra.py"):
             self.harden()
         self.apply_seals()
