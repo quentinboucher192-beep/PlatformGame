@@ -60,8 +60,10 @@ TEST_CASE("stellar core: the boss rush chains the sixteen guardians, no healing,
     }
     CHECK(originals.size() == 16);
     for (const EnemyDefinition* e : content.enemies())
-        // The Astrarque and the giga bosses (eight phases: Singularis 2.33, Pyrrhax 2.48) have no echo here.
-        if (e->isBoss && e->variantOf.empty() && e->id != "astrarque" && e->phases.size() < 8 && e->raid.empty()) CHECK(originals.count(e->id) == 1);
+        // The Astrarque and the giga bosses (eight phases: Singularis 2.33, Pyrrhax 2.48) have no echo here, nor the
+        // dragons of Drakonys (2.156: theirs are in L'Arène des Échos draconiques).
+        if (e->isBoss && e->variantOf.empty() && e->id != "astrarque" && e->phases.size() < 8 && e->raid.empty() && e->id.rfind("dragon_", 0) != 0)
+            CHECK(originals.count(e->id) == 1);
     CHECK(level->timerMode == TimerMode::Challenge);
     CHECK(level->challengeMaxDeaths == 0);
     CHECK(level->powerSlots() == 4);

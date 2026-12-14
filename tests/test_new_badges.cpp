@@ -220,7 +220,7 @@ TEST_CASE("new badges: the shipped catalogue leads every novelty to a menu") {
             ++rewards;
         }
     }
-    CHECK(achievements == 72 + 3 + 12 + 2 + 6 + 6 + 6 + 6 + 1 + 3 + 3 + 1 + 7);  // + the Cœur d'Asterion's badge (2.72), the Horloger's seven (2.142)  // 2.29, Singularis's three of 2.34, Les Confins' twelve (2.48-2.49), the
+    CHECK(achievements == 72 + 3 + 12 + 2 + 6 + 6 + 6 + 6 + 1 + 3 + 3 + 1 + 7 + 3);  // + the Cœur d'Asterion's badge (2.72), the Horloger's seven (2.142), Drakonys' three (2.156)  // 2.29, Singularis's three of 2.34, Les Confins' twelve (2.48-2.49), the
                                                                      // Boomerang chargé's two (2.51), the Kraken's six (2.53), the Phénix's six (2.56),
                                                                      // the Liche's six (2.57), the Titan's six (2.58), Pyroclast's badge (2.68),
                                                                      // the badges of Voidworm, Graviton and Titanus, of Skullmaw, Dreadfang and
