@@ -165,7 +165,24 @@ void Player::stepMountEffort(GameWorld& w, const PlayerInput& in, float dt) {
     if (!controlEnabled) return;
     switch (m.kind) {
         case MountKind::Flyer:
-            // Held Jump in the air: it flies up while it has endurance, then only glides.
+            if (w.simulationVersion() >= kFlyerControlSimulation) {
+                if (grounded_ || inWater) break;
+                const bool held = in.isHeld(Action::Jump) && jumpBufferTimer_ <= 0.0f;
+                if (held && mt.stamina > 0.0f) {
+                    // Steered on its endurance: Up climbs, Down comes down, else it holds its height (a jump rising
+                    // faster is never slowed).
+                    const float target = in.move.y < -0.3f ? -m.effortSpeed : (in.move.y > 0.3f ? m.effortSpeed * 0.7f : 0.0f);
+                    if (vel.y > target) vel.y = approach(vel.y, target, 1400.0f * dt);
+                    mt.stamina = std::max(0.0f, mt.stamina - m.effortCost * dt);
+                    mt.exerting = true;
+                    jumpCutAvailable_ = false;
+                } else if (in.move.y <= 0.5f) {
+                    const float fall = held ? 60.0f : 150.0f;  // its wings out: a glide (Jump held), a soft fall; Down dives
+                    if (vel.y > fall) vel.y = approach(vel.y, fall, 1500.0f * dt);
+                }
+                break;
+            }
+            // Simulation 24: held Jump in the air, it flies up while it has endurance, then only glides.
             if (!grounded_ && !inWater && in.isHeld(Action::Jump) && jumpBufferTimer_ <= 0.0f) {
                 if (mt.stamina > 0.0f && vel.y > -m.effortSpeed * 0.9f) {  // never slows a jump rising faster
                     vel.y = approach(vel.y, -m.effortSpeed, 1400.0f * dt);

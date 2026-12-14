@@ -21990,7 +21990,7 @@
     "Un gouffre noyé sous les falaises de cristal : radeaux, galeries inondées, eaux noires. Un drake nageur file sous l'eau ; Abyssale, la dragonne des eaux, attend au fond.": "A drowned chasm under crystal cliffs: rafts, flooded galleries, black waters. A swimmer drake darts under water; Abyssale, the water dragon, waits at the bottom.",
     "Un monde de dragons au-delà des Confins : serres de braise, cols de givre, pics d'orage, canopées de ronces et gouffres noyés. Chaque région a son dragon ; les plus jeunes se laissent dompter et monter. Au fond des ténèbres, un dragon à trois têtes attend dans l'Arène des Échos draconiques.": "A world of dragons beyond the Outer Reaches: ember greenhouses, frost passes, storm peaks, bramble canopies and drowned chasms. Each region has its dragon; the youngest let themselves be tamed and ridden. Deep in the darkness, a three-headed dragon waits in the Draconic Arena of Echoes.",
     "Une canopée de ronces géantes au-dessus d'un marais acide : ponts qui s'effritent, branches mobiles, épines. Une wyverne y niche ; Ronceroi, le dragon des ronces, règne sur la cime.": "A canopy of giant brambles above an acid marsh: crumbling bridges, moving branches, thorns. A wyvern nests there; Ronceroi, the bramble dragon, rules the treetops.",
-    "Une wyverne sauvage ! Affaiblissez-la, puis Interagir pour la monter : elle vole tant que dure son endurance.": "A wild wyvern! Weaken it, then Interact to ride it: it flies as long as its stamina lasts.",
+    "Une wyverne sauvage ! Affaiblissez-la, puis Interagir pour la monter. En vol, Saut tenu garde l'altitude, Haut monte, Bas descend, tant que dure son endurance.": "A wild wyvern! Weaken it, then Interact to ride it. In flight, holding Jump keeps the altitude, Up climbs, Down descends, as long as its stamina lasts.",
     "Écho 1 / 5 : Braisard.": "Echo 1 / 5: Braisard.",
     "Écho 2 / 5 : Givrelle.": "Echo 2 / 5: Givrelle.",
     "Écho 3 / 5 : Fulgor.": "Echo 3 / 5: Fulgor.",
@@ -22025,6 +22025,7 @@
     "Reflet de Ronceroi, rappelé dans l'Arène des Échos draconiques. Il ne laisse aucun soin derrière lui.": "Reflection of Ronceroi, called back into the Draconic Arena of Echoes. It leaves no healing behind.",
     "Reflet d'Abyssale, rappelé dans l'Arène des Échos draconiques. Il ne laisse aucun soin derrière lui.": "Reflection of Abyssale, called back into the Draconic Arena of Echoes. It leaves no healing behind.",
     "Buisson": "Bush",
-    "Tête couronnée · Tête centrale · Tête serpent": "Crowned head · Central head · Serpent head"
+    "Tête couronnée · Tête centrale · Tête serpent": "Crowned head · Central head · Serpent head",
+    "Montures volantes (wyverne) pilotables : Saut tenu en vol garde l'altitude, Haut fait monter, Bas fait descendre ; Saut relâché, ses ailes freinent la chute (Bas seul pour piquer). Elle monte moins vite (140 px/s au lieu de 190). Les records des Pics d'Orage et de la Canopée des Ronces repartent de zéro, la coopération demande la même version.": "Flying mounts (wyverne) can be steered: Jump held in flight keeps the altitude, Up climbs, Down descends; with Jump released, its wings slow the fall (Down alone to dive). It climbs more slowly (140 px/s instead of 190). The records of The Storm Peaks and The Bramble Canopy start over, and co-op requires the same version."
   }
 }

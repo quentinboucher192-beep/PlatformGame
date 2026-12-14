@@ -68857,6 +68857,12 @@
    ]
   },
   {
+   "fr": "Montures volantes (wyverne) pilotables : Saut tenu en vol garde l'altitude, Haut fait monter, Bas fait descendre ; Saut relâché, ses ailes freinent la chute (Bas seul pour piquer). Elle monte moins vite (140 px/s au lieu de 190). Les records des Pics d'Orage et de la Canopée des Ronces repartent de zéro, la coopération demande la même version.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Montée de magma dans 3 s · montez !",
    "where": [
     "ui/screens/HudEditorScene.cpp"
@@ -111645,7 +111651,7 @@
    ]
   },
   {
-   "fr": "Une wyverne sauvage ! Affaiblissez-la, puis Interagir pour la monter : elle vole tant que dure son endurance.",
+   "fr": "Une wyverne sauvage ! Affaiblissez-la, puis Interagir pour la monter. En vol, Saut tenu garde l'altitude, Haut monte, Bas descend, tant que dure son endurance.",
    "where": [
     "data/levels/drakonys_03.json",
     "data/levels/drakonys_04.json"

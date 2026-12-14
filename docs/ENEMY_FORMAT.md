@@ -495,8 +495,9 @@ Exemple : `"pullAura": {"radius": 140, "strength": 60, "coreRadius": 14, "coreDa
 Affaiblie sous `tameRatio` de ses PV, Nova la dompte avec la touche Interagir : elle quitte le niveau (comptée
 vaincue, sans score ni objets) et Nova la monte jusqu'à la fin du niveau. Ses PV encaissent les coups et les pièges à
 la place de ceux de Nova ; à 0, elle s'enfuit et Nova est éjectée, invulnérable un instant. Son endurance paie le vol
-(`flyer`), l'escalade (`climber`) et ses attaques ; elle revient au sol (dans l'eau pour `swimmer`). À 0, un volant
-plane. Interagir la fait descendre (au sol, sauf un volant ; dans l'eau pour un nageur) : elle attend là, comme elle
+(`flyer`), l'escalade (`climber`) et ses attaques ; elle revient au sol (dans l'eau pour `swimmer`). Un volant se
+pilote (2.157, simulation 25) : Saut tenu en l'air garde l'altitude, Haut monte, Bas descend ; Saut relâché, ses ailes
+freinent la chute (Bas seul pour piquer). À 0, il plane. Interagir la fait descendre (au sol, sauf un volant ; dans l'eau pour un nageur) : elle attend là, comme elle
 a été laissée. Sur elle, ni pouvoirs ni coups de Nova : ses attaques à la place (Attaque, puis les touches des
 pouvoirs 1 à 3). Pas de boss (`boss`) domptable. Les replays d'avant la 2.155 (simulation 24) ne domptent jamais.
 

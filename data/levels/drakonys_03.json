@@ -1361,7 +1361,7 @@
     24.0
    ],
    "props": {
-    "text": "Une wyverne sauvage ! Affaiblissez-la, puis Interagir pour la monter : elle vole tant que dure son endurance.",
+    "text": "Une wyverne sauvage ! Affaiblissez-la, puis Interagir pour la monter. En vol, Saut tenu garde l'altitude, Haut monte, Bas descend, tant que dure son endurance.",
     "auto": true
    }
   },

@@ -74,6 +74,9 @@ constexpr float kDashBlowGuardSeconds = 0.15f;
 /// 2.155 (simulation 24), « Domptable » (game/player/PlayerMount.cpp): Interact tames a weakened creature that can be
 /// ridden (EnemyDefinition::mount), and she rides it for the rest of the level. A replay recorded before never tames.
 constexpr int kMountSimulation = 24;
+/// 2.157 (simulation 25): a flyer is steered. Jump held in the air holds its height, Up climbs, Down comes down;
+/// Jump let go, its wings slow its fall (Down alone dives). Before, held Jump only climbed and it fell like Nova.
+constexpr int kFlyerControlSimulation = 25;
 /// How far from her box she reaches a creature to tame or to ride (px).
 constexpr float kMountReach = 10.0f;
 

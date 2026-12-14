@@ -5,6 +5,7 @@
 // on it again, as it was left; a flyer flies on its endurance and gets it back on the ground; its attacks cost
 // endurance and hit; a replay of the rules of 23 never tames; the same run twice gives the same digests.
 
+#include <cmath>
 #include <iostream>
 #include <memory>
 #include <string>
@@ -228,12 +229,13 @@ TEST_CASE("Mounts (2.155): off it, it waits as it was left; Interact rides it ag
     CHECK(r.p().mount()->hp == 2.0f && r.w->parkedMounts().empty());
 }
 
-TEST_CASE("Mounts (2.155): a flyer flies on its endurance, glides without it, gets it back on the ground") {
+TEST_CASE("Mounts (2.157): a flyer is steered on its endurance, glides without it, gets it back on the ground") {
     Room r;
     Json fly = runner();
     fly["kind"] = "flyer";
     fly["stamina"] = 40;
-    fly["effortCost"] = 40;  // one second of flight
+    fly["effortCost"] = 20;  // two seconds of flight
+    fly["effortSpeed"] = 140;
     Enemy* e = r.spawn(creature("t_mount_fly", fly), {420, 800});
     r.wound(e, 2.0f);
     r.press(Action::Interact);
@@ -244,15 +246,45 @@ TEST_CASE("Mounts (2.155): a flyer flies on its endurance, glides without it, ge
     jump.pressed[static_cast<int>(Action::Jump)] = jump.held[static_cast<int>(Action::Jump)] = true;
     r.step(jump);
     jump.pressed[static_cast<int>(Action::Jump)] = false;
-    r.steps(100, jump);  // held: it flies on, well above its jump
-    CHECK(r.p().feet().y < ground - 120.0f);
+    r.steps(60, jump);  // Jump held alone: it holds the height of its jump
+    const float hover = r.p().feet().y;
+    CHECK(hover < ground - 40.0f);
+    r.steps(20, jump);
+    CHECK(std::abs(r.p().feet().y - hover) < 2.0f);
+    PlayerInput up = jump;  // Up: it climbs, never faster than its flight
+    up.move.y = -1.0f;
+    r.steps(60, up);
+    CHECK(r.p().feet().y < hover - 40.0f);
+    CHECK(r.p().vel.y >= -141.0f);
     CHECK(r.p().mount()->stamina < 40.0f);
-    r.steps(150, jump);  // its endurance spent: it glides down
+    r.steps(30);  // let go: its wings slow its fall
+    CHECK(r.p().vel.y > 0.0f && r.p().vel.y <= 151.0f);
+    r.steps(150, up);  // its endurance spent: Jump held, it glides down
     CHECK(r.p().mount()->stamina == 0.0f);
     CHECK(r.p().vel.y > 0.0f && r.p().vel.y <= 61.0f);
     r.steps(600);  // landed, at rest
     CHECK(r.p().grounded());
     CHECK(r.p().mount()->stamina == 40.0f);
+}
+
+TEST_CASE("Mounts (2.155): a replay of the rules of 24 keeps its flyer: held Jump only climbs") {
+    Room r({400, 800}, 24);
+    Json fly = runner();
+    fly["kind"] = "flyer";
+    fly["stamina"] = 40;
+    fly["effortCost"] = 40;
+    Enemy* e = r.spawn(creature("t_mount_fly24", fly), {420, 800});
+    r.wound(e, 2.0f);
+    r.press(Action::Interact);
+    REQUIRE(r.p().mounted());
+    r.steps(30);
+    const float ground = r.p().feet().y;
+    PlayerInput jump;
+    jump.pressed[static_cast<int>(Action::Jump)] = jump.held[static_cast<int>(Action::Jump)] = true;
+    r.step(jump);
+    jump.pressed[static_cast<int>(Action::Jump)] = false;
+    r.steps(100, jump);
+    CHECK(r.p().feet().y < ground - 120.0f);
 }
 
 TEST_CASE("Mounts (2.155): its attacks cost endurance and hit what is in front; without enough, nothing") {

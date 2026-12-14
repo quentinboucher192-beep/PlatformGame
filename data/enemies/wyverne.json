@@ -101,7 +101,7 @@
     "stamina": 120,
     "staminaRegen": 30,
     "effortCost": 25,
-    "effortSpeed": 190,
+    "effortSpeed": 140,
     "speed": 1.25,
     "jump": 1.1,
     "seat": 0.79,
