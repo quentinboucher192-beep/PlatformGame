@@ -195,6 +195,9 @@ TEST_CASE("achievements (2.153): the star system - whole, a planet, a visit - an
     CHECK(!all.empty());
     if (all.empty()) return;
     auto inAchievements = [&] { return std::string(rig.app.topScene()->safeMomentName()) == "achievements"; };
+    // Unlocks left unseen by an earlier test (the whole run) would open SUCCÈS on their planet, not the whole system.
+    const AchievementBook keep = g.achievements;
+    for (const std::string& id : keep.unseen()) g.achievements.markSeen(id);
     rig.app.pushScene(makeMainMenu(g));
     rig.app.runFrames(2);
     // The whole system: a stop per planet, and « Visiter ».
@@ -231,6 +234,7 @@ TEST_CASE("achievements (2.153): the star system - whole, a planet, a visit - an
     if (!g.ui.navigable("ach/p0")) pressKey(rig.app, SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);  // from a planet: the whole system first
     rig.app.runFrames(12);
     CHECK(!inAchievements());
+    g.achievements = keep;
 }
 
 TEST_CASE("statistics (2.84): every level of the campaign and every boss with statistics are offered") {
