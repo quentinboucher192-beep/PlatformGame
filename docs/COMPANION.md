@@ -118,3 +118,5 @@ recompté avec les règles de la 2.161.
   serveur borne la taille du fichier, ce n'est pas un anti-triche (rien de classé n'en dépend).
 * Les lumen viennent des vraies parties (`RunResult` du niveau terminé) : aucune donnée fictive.
 * Tests : `tests/test_companion.cpp`.
+
+[← Retour à l'accueil (README)](../README.md)

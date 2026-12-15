@@ -680,3 +680,5 @@ p:{0}|{1}
 # 2.162 : une pièce de la planche du dôme de l'Horloger (ui/screens/DomeArt.cpp), jamais montrée
 feuille
 now
+# 2.165 : clés techniques (CrashGuard, CreationLooks, réponse GET /events), jamais montrées
+end

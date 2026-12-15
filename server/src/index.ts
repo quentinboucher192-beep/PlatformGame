@@ -44,6 +44,7 @@ import * as race from "./race";
 import * as workshop from "./workshop";
 import * as projects from "./projects";
 import { liveRoute } from "./live";
+import * as liveEvents from "./liveEvents";
 // The Durable Object classes (live editing rooms, live spectating rooms) are exported by the Worker module.
 export { ProjectRoom } from "./live";
 export { SpectateRoom } from "./spectate";
@@ -201,6 +202,8 @@ route("GET", `${V}/campaign/revisions`, (ctx) => campaignRevisions.manifest(ctx)
 route("GET", `${V}/campaign/levels/{levelId}/revisions/{version}/file`, (ctx) => campaignRevisions.file(ctx), { cacheable: true });
 // The creations of an administrator that every game may have to draw (public: suits' names and colours).
 route("GET", `${V}/creations`, (ctx) => creations.publicCreations(ctx), { cacheable: true });
+// 2.165 (liveEvents.ts, docs/online/EVENTS.md): the events going on or starting within 7 days, read by the game.
+route("GET", `${V}/events`, (ctx) => liveEvents.publicList(ctx), { cacheable: true });
 // 2.61 Studio de Créations: the images of the creations the caller may read, and each image
 // (creationAssets.ts: its owner, a board, a profile or a challenge begun; cached by its hash).
 route("GET", `${V}/creations/images`, (ctx, viewer) => creationAssets.publicImages(ctx, viewer), { viewer: true });
@@ -594,6 +597,12 @@ route("GET", `${V}/site/favorites`, (ctx) => site.listFavorites(ctx));
 route("PUT", `${V}/site/favorites`, (ctx) => site.addFavorite(ctx));
 route("DELETE", `${V}/site/favorites`, (ctx) => site.removeFavorite(ctx));
 route("GET", `${V}/site/journal`, (ctx) => site.journal(ctx));
+// 2.165 (liveEvents.ts, docs/online/EVENTS.md): « Événements », scheduled, edited, stopped, deleted (Journal).
+route("GET", `${V}/site/events`, (ctx) => site.listEvents(ctx));
+route("POST", `${V}/site/events`, (ctx) => site.createEvent(ctx));
+route("PUT", `${V}/site/events/{id}`, (ctx) => site.updateEvent(ctx));
+route("POST", `${V}/site/events/{id}/stop`, (ctx) => site.stopEvent(ctx));
+route("DELETE", `${V}/site/events/{id}`, (ctx) => site.deleteEvent(ctx));
 route("GET", `${V}/site/status`, (ctx) => site.status(ctx));
 // 2.149 (assetOverrides.ts, docs/online/SITE.md « Textures remplacées »): a texture of the pack replaced from the site
 // (imported and checked, tried in one's own game, published, rejected, the original put back), and for the game the

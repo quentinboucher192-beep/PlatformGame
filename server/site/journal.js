@@ -26,6 +26,7 @@ const KINDS = [
     ["site", N_("Site de gestion")],
     ["asset", N_("Textures")],
     ["key", N_("Clés API")],
+    ["event", N_("Événements")],
     ["refused", N_("Refus")],
 ];
 
@@ -98,6 +99,10 @@ const ACTIONS = {
     admin_key_created: [N_("Clé API"), N_("a créé une clé API")],
     admin_key_revoked: [N_("Clé API"), N_("a révoqué une clé API")],
     admin_key_refused: [N_("Clé API"), N_("utilisation d'une clé API refusée")],
+    admin_event_created: [N_("Événement"), N_("a programmé un événement")],
+    admin_event_updated: [N_("Événement"), N_("a modifié un événement")],
+    admin_event_stopped: [N_("Événement"), N_("a arrêté un événement avant sa fin")],
+    admin_event_deleted: [N_("Événement"), N_("a supprimé un événement à venir")],
 };
 
 /** Why a key was refused (apiKeys.ts RefusalReason). */
@@ -129,6 +134,7 @@ function subjectOf(e) {
             .filter(Boolean)
             .join(" · ");
     if (e.creation?.name) return e.creation.name;
+    if (e.live_event) return e.live_event.title ?? "";
     if (e.clan) return e.clan.tag ? `[${e.clan.tag}] ${e.clan.name ?? ""}`.trim() : (e.clan.name ?? "");
     if (e.raid) return tn(e.raid.name ?? "");
     if (e.title?.text) return e.title.text;

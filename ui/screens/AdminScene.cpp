@@ -1755,6 +1755,14 @@ private:
             if (action == "admin_refused")
                 return {"Refus", ui.theme().textDim, "a tenté de renommer le clan " + before + " en " + now + " : refusé, ce tag est déjà pris"};
         }
+        // 2.165: the site's « Événements » (docs/online/EVENTS.md): an event scheduled, changed, stopped early or deleted.
+        if (const Json ev = jfield(e, "live_event", Json()); ev.is_object()) {
+            const std::string title = "« " + jstr(ev, "title") + " »";
+            if (action == "admin_event_created") return {"Événement", ui.theme().success, "a programmé l'événement " + title};
+            if (action == "admin_event_updated") return {"Événement", ui.theme().accent, "a modifié l'événement " + title};
+            if (action == "admin_event_stopped") return {"Événement", ui.theme().danger, "a arrêté l'événement " + title + " avant sa fin"};
+            if (action == "admin_event_deleted") return {"Événement", ui.theme().danger, "a supprimé l'événement " + title};
+        }
         // ADMINISTRATION › Cadeaux: rewards sent to players, or the unopened gifts of a send withdrawn.
         if (const Json gift = jfield(e, "gift", Json()); gift.is_object()) {
             std::string what;

@@ -129,6 +129,27 @@ paths:
                 request_id: c4c16a63-d3a9-450b-b73a-925f325b55b0
         '429': {$ref: '#/components/responses/RateLimited'}
         '500': {$ref: '#/components/responses/InternalError'}
+  /events:
+    get:
+      tags: [Health & meta]
+      operationId: getEvents
+      summary: The events of the game going on or starting within 7 days (2.165)
+      security: []
+      description: 'Scheduled from the site de gestion (docs/online/EVENTS.md). `events`: not stopped, `ends_at` after `now`, `starts_at` before `now` + 7 days, sorted by `starts_at`. Dates in ISO UTC (the server''s clock). `title`/`body` are French, `title_en`/`body_en` English (empty: show the French). `lumen_multiplier` is applied by the game to its companion; `reward_multiplier` by the server only (a challenge whose verified run was received during the event counts that many times toward the rewards of the challenges); `reward_cosmetic`: an item of the catalogue won (GET /players/me/rewards, `challenge.id` = `event:<id>`) with a verified campaign run received during the event. Edge-cacheable for anonymous requests.'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SuccessEnvelope'}
+              example:
+                ok: true
+                data:
+                  now: '2026-12-15T12:00:00.000Z'
+                  events:
+                  - {id: 6f1c2a4e-1b7d-4c55-9d1e-2f0a9b3c4d5e, kind: star_shower, title: Pluie d'étoiles, title_en: Star shower, body: Des étoiles filantes traversent le ciel des niveaux., body_en: Shooting stars streak across the level skies., starts_at: '2026-12-15T11:00:00.000Z', ends_at: '2026-12-17T11:00:00.000Z', lumen_multiplier: 2, reward_multiplier: 1, ambiance: shooting_stars, reward_cosmetic: null}
+                request_id: c4c16a63-d3a9-450b-b73a-925f325b55b0
+        '429': {$ref: '#/components/responses/RateLimited'}
   /auth/username-available:
     get:
       tags: [Authentication]
@@ -4153,7 +4174,7 @@ paths:
       description: '`{entries: [{id, action, created_at, actor: {id, username}|null, target_type, target_id, details}], has_more, offset}`, newest first. Kind `asset` (2.149, « Textures »): admin_asset_uploaded, admin_asset_trial, admin_asset_trial_ended, admin_asset_published, admin_asset_rejected, admin_asset_restored, each with `asset: {path, revision, previous_revision, sha256, width, height, scale, bytes}` (revision 0 = the original; a restore adds `trials_ended`; 2.151: `scale` 1, 2 or 4, the revision''s resolution against the original''s, `width` and `height` the PNG''s own).'
       security: [{siteCookie: []}]
       parameters:
-      - {name: kind, in: query, schema: {type: string, enum: [all, role, challenge, refused, backup, campaign, creation, enemy, account, clan, raid, gift, tas, coop, moderation, site, asset], default: all}}
+      - {name: kind, in: query, schema: {type: string, enum: [all, role, challenge, refused, backup, campaign, creation, enemy, account, clan, raid, gift, tas, coop, moderation, site, asset, key, event], default: all}}
       - {name: actor, in: query, schema: {type: string, format: uuid}}
       - {$ref: '#/components/parameters/Limit'}
       - {name: offset, in: query, schema: {type: integer, minimum: 0}}
@@ -4171,6 +4192,118 @@ paths:
       responses:
         '200': {description: OK., content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
         '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+  /site/events:
+    get:
+      tags: [Management site]
+      operationId: siteEventsList
+      summary: The events of the game (2.165)
+      description: '`{now, events: [{id, kind, title_fr, title_en, body_fr, body_en, starts_at, ends_at, stopped_at, lumen_multiplier, reward_multiplier, ambiance, reward_cosmetic, reward: {id, category, name} | null, state: upcoming|active|ended|stopped, created_by: {id, username} | null, created_at, updated_at}], kinds, ambiances, cosmetics: [{id, category, name}], limits}`: going on, to come, and ended (or stopped) within 30 days, newest start first. docs/online/EVENTS.md.'
+      security: [{siteCookie: []}]
+      responses:
+        '200': {description: OK., content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+    post:
+      tags: [Management site]
+      operationId: siteEventsCreate
+      summary: Schedule an event (2.165)
+      description: 'Every field checked. Journal: admin_event_created.'
+      security: [{siteCookie: []}]
+      parameters:
+      - {name: X-Cosmic-Site, in: header, required: true, schema: {type: string, const: '1'}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [kind, title_fr, starts_at, ends_at, lumen_multiplier, reward_multiplier, ambiance]
+              properties:
+                kind: {type: string, enum: [star_shower, bonus_weekend, festival]}
+                title_fr: {type: string, minLength: 1, maxLength: 60}
+                title_en: {type: string, maxLength: 60}
+                body_fr: {type: string, maxLength: 240}
+                body_en: {type: string, maxLength: 240}
+                starts_at: {type: string, format: date-time, description: 'ISO UTC as toISOString() writes it. Already passed: the event starts now.'}
+                ends_at: {type: string, format: date-time, description: 'After now and after the start, 31 days after the start at most.'}
+                lumen_multiplier: {type: integer, minimum: 1, maximum: 3}
+                reward_multiplier: {type: integer, minimum: 1, maximum: 3}
+                ambiance: {type: string, enum: ['', shooting_stars, snow, shadows, fireworks]}
+                reward_cosmetic: {type: [string, 'null'], description: 'An item of src/cosmeticCatalog.json that is not a category''s default.'}
+      responses:
+        '201': {description: '`{event}` (as in the list).', content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '400': {description: 'VALIDATION_ERROR, EVENT_ALREADY_OVER, EVENT_ENDS_BEFORE_START, EVENT_TOO_LONG.'}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+        '403': {description: CSRF_REJECTED.}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /site/events/{id}:
+    parameters:
+    - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    put:
+      tags: [Management site]
+      operationId: siteEventsUpdate
+      summary: Edit an event that has not ended (2.165)
+      description: 'Same body as the creation. Once started, `starts_at` must stay the same. Journal: admin_event_updated.'
+      security: [{siteCookie: []}]
+      parameters:
+      - {name: X-Cosmic-Site, in: header, required: true, schema: {type: string, const: '1'}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [kind, title_fr, starts_at, ends_at, lumen_multiplier, reward_multiplier, ambiance]
+              properties:
+                kind: {type: string, enum: [star_shower, bonus_weekend, festival]}
+                title_fr: {type: string, minLength: 1, maxLength: 60}
+                title_en: {type: string, maxLength: 60}
+                body_fr: {type: string, maxLength: 240}
+                body_en: {type: string, maxLength: 240}
+                starts_at: {type: string, format: date-time, description: 'ISO UTC as toISOString() writes it. Already passed: the event starts now.'}
+                ends_at: {type: string, format: date-time, description: 'After now and after the start, 31 days after the start at most.'}
+                lumen_multiplier: {type: integer, minimum: 1, maximum: 3}
+                reward_multiplier: {type: integer, minimum: 1, maximum: 3}
+                ambiance: {type: string, enum: ['', shooting_stars, snow, shadows, fireworks]}
+                reward_cosmetic: {type: [string, 'null'], description: 'An item of src/cosmeticCatalog.json that is not a category''s default.'}
+      responses:
+        '200': {description: '`{event}`.', content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '400': {description: 'VALIDATION_ERROR, EVENT_ALREADY_OVER, EVENT_ENDS_BEFORE_START, EVENT_TOO_LONG.'}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+        '403': {description: CSRF_REJECTED.}
+        '404': {description: EVENT_NOT_FOUND.}
+        '409': {description: 'EVENT_ENDED (ended or stopped), EVENT_START_LOCKED, EVENT_CHANGED.'}
+    delete:
+      tags: [Management site]
+      operationId: siteEventsDelete
+      summary: Delete an event that has not started (2.165)
+      description: 'Journal: admin_event_deleted.'
+      security: [{siteCookie: []}]
+      parameters:
+      - {name: X-Cosmic-Site, in: header, required: true, schema: {type: string, const: '1'}}
+      responses:
+        '200': {description: '`{deleted: id}`.', content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+        '403': {description: CSRF_REJECTED.}
+        '404': {description: EVENT_NOT_FOUND.}
+        '409': {description: EVENT_STARTED.}
+  /site/events/{id}/stop:
+    post:
+      tags: [Management site]
+      operationId: siteEventsStop
+      summary: « Arrêter maintenant » — an event going on ends now (2.165)
+      description: 'Sets `stopped_at`: the event leaves GET /events, its window ends there. Journal: admin_event_stopped.'
+      security: [{siteCookie: []}]
+      parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      - {name: X-Cosmic-Site, in: header, required: true, schema: {type: string, const: '1'}}
+      responses:
+        '200': {description: '`{event}`.', content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
+        '401': {description: 'SITE_SESSION_REQUIRED, SITE_SESSION_EXPIRED.'}
+        '403': {description: CSRF_REJECTED.}
+        '404': {description: EVENT_NOT_FOUND.}
+        '409': {description: EVENT_NOT_ACTIVE.}
   /site/assets/upload:
     post:
       tags: [Management site]

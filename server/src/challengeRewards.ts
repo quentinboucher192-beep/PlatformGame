@@ -33,12 +33,19 @@ export interface StreakCondition {
     days: number;
 }
 
-/** One challenge played: its best verified tier (1 bronze .. 3 gold), a verified run in time. */
+/**
+ * One challenge played: its best verified tier (1 bronze .. 3 gold), a verified run in time; (2.165) `x1`..`x3`, what
+ * it counts for at bronze, silver, gold or better: the largest reward_multiplier of the events (liveEvents.ts) during
+ * which a verified run reaching that tier was received (1 when none, or absent).
+ */
 export interface VerifiedChallenge {
     kind: string;
     date: string;
     tier: number;
     in_time: number;
+    x1?: number;
+    x2?: number;
+    x3?: number;
 }
 
 const isKind = (k: string): k is RewardKind => (REWARD_KINDS as readonly string[]).includes(k);
@@ -68,9 +75,9 @@ export function rewardProgressFrom(rows: VerifiedChallenge[]): ChallengeRewardPr
     for (const r of rows) {
         if (!isKind(r.kind)) continue;
         const k = out[r.kind];
-        if (r.tier >= 3) k.gold++;
-        if (r.tier >= 2) k.silver++;
-        if (r.tier >= 1) k.bronze++;
+        if (r.tier >= 3) k.gold += r.x3 ?? 1;
+        if (r.tier >= 2) k.silver += r.x2 ?? 1;
+        if (r.tier >= 1) k.bronze += r.x1 ?? 1;
         const i = r.in_time ? periodIndex(r.kind, r.date) : null;
         if (i !== null) periods[r.kind].add(i);
     }
@@ -94,21 +101,34 @@ export function rewardProgressFrom(rows: VerifiedChallenge[]): ChallengeRewardPr
  * progress, computed by the server from their replay, reached a tier (Bronze or Argent).
  */
 export async function challengeRewardProgress(ctx: Ctx, playerId: string): Promise<ChallengeRewardProgress> {
-    const rows = await ctx.env.DB.prepare(
-        `SELECT c.kind, c.date,
-                MAX(CASE x.tier WHEN 'gold' THEN 3 WHEN 'silver' THEN 2 WHEN 'bronze' THEN 1 ELSE 0 END) AS tier,
-                MAX(CASE WHEN x.late = 0 THEN 1 ELSE 0 END) AS in_time
-         FROM (SELECT r.challenge_id, r.tier, r.late FROM challenge_runs r WHERE r.player_id = ?1 AND r.status = 'VERIFIED'
-               UNION ALL
-               SELECT a.challenge_id, a.tier, a.late FROM challenge_attempts a
-               WHERE a.player_id = ?1 AND a.status = 'VERIFIED' AND a.tier IS NOT NULL) x
-         JOIN challenges c ON c.id = x.challenge_id
-         GROUP BY c.id`,
-    )
+    const rows = await ctx.env.DB.prepare(verifiedChallengesSql((col) => `${col} = ?1`))
         .bind(playerId)
         .all<VerifiedChallenge>();
     return rewardProgressFrom(rows.results);
 }
+
+/**
+ * 2.165: SQL, the reward_multiplier of a run received at `at` (the server's time): the largest of the events going on
+ * then (liveEvents.ts; one stopped early ends at its stop), else 1.
+ */
+const multiplierAt = (at: string) =>
+    `COALESCE((SELECT MAX(e.reward_multiplier) FROM live_events e WHERE e.starts_at <= ${at} AND ${at} < COALESCE(e.stopped_at, e.ends_at)), 1)`;
+
+/**
+ * SQL: one VerifiedChallenge row per player (`player_id`) and challenge played, from the VERIFIED runs and (2.41) the
+ * VERIFIED attempts of « Finir le niveau » that reached a tier; `who(column)` chooses the players (bound as ?1).
+ */
+export const verifiedChallengesSql = (who: (col: string) => string) =>
+    `SELECT x.player_id, c.kind, c.date, MAX(x.t) AS tier, MAX(CASE WHEN x.late = 0 THEN 1 ELSE 0 END) AS in_time,
+            MAX(CASE WHEN x.t >= 1 THEN x.m ELSE 1 END) AS x1, MAX(CASE WHEN x.t >= 2 THEN x.m ELSE 1 END) AS x2,
+            MAX(CASE WHEN x.t >= 3 THEN x.m ELSE 1 END) AS x3
+     FROM (SELECT r.player_id, r.challenge_id, ${TIER_SQL("r.tier")} AS t, r.late, ${multiplierAt("r.created_at")} AS m
+           FROM challenge_runs r WHERE ${who("r.player_id")} AND r.status = 'VERIFIED'
+           UNION ALL
+           SELECT a.player_id, a.challenge_id, ${TIER_SQL("a.tier")}, a.late, ${multiplierAt("a.created_at")}
+           FROM challenge_attempts a WHERE ${who("a.player_id")} AND a.status = 'VERIFIED' AND a.tier IS NOT NULL) x
+     JOIN challenges c ON c.id = x.challenge_id
+     GROUP BY x.player_id, c.id`;
 
 /** Challenges of `kind` (every kind: "any") with a verified run at `tier` or better. */
 export function resultsCount(p: ChallengeRewardProgress, kind: RewardKind | "any", tier: RewardTier): number {

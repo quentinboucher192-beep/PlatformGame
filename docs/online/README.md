@@ -21,6 +21,7 @@ Le jeu reste entièrement jouable sans compte et sans Internet.
 | [PRIVACY.md](PRIVACY.md) | Données personnelles, localisation, RGPD |
 | [SITE.md](SITE.md) | Site de gestion (compte admin, ouvert depuis le jeu) : assets du jeu, Journal, état du serveur ; textures remplacées en ligne (2.149) ; clés API, avis, outil `cosmic-assets` (2.150) ; connexion, sécurité, paquet d'assets à publier |
 | [API_KEYS.md](API_KEYS.md) | Clés API du site de gestion (2.150) : droits, refus, Journal ; avis sous un asset ; fiche pour une IA d'images ; l'outil `cosmic-assets` ; contrat HTTP d'une tâche planifiée |
+| [EVENTS.md](EVENTS.md) | Événements en direct (2.165) : Pluie d'étoiles, Week-end bonus, Fête saisonnière programmés depuis le site de gestion ; contrat `GET /events` du jeu, défis ×N et cosmétique des fêtes décidés par le serveur |
 | [BACKUP.md](BACKUP.md) | Sauvegarde complète et restauration (compte admin) : copies, fichier chiffré `.cpbk`, import, restauration manuelle |
 | [CAMPAIGN_REVISIONS.md](CAMPAIGN_REVISIONS.md) | Révisions de la campagne publiées par un admin (2.45) : éditeur, étapes de la campagne, choix « Réinitialiser » / « Garder les records » et report des classements, routes, téléchargement par le jeu |
 | [ENEMY_REVISIONS.md](ENEMY_REVISIONS.md) | Entités natives (ennemis, boss) modifiées et publiées par un admin (2.46) |

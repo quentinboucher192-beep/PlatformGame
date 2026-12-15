@@ -44,6 +44,7 @@ import { pseudoVersionOf } from "./community";
 import { boardCosmetics, withCosmetics, type BoardCosmetics } from "./cosmetics";
 import { sha256Hex } from "./crypto";
 import { ApiError, Errors, json, log, nowIso, readJsonObject, readLimited, type Ctx } from "./http";
+import { grantEventRewards } from "./liveEvents";
 import { avatarUrl, type LevelVersionRow, type RecordRow } from "./model";
 import { notify } from "./notifications";
 import { analyzeRace, detailOf, parseLayout, raceScore, type Claim, type RaceLayout } from "./race";
@@ -2084,6 +2085,7 @@ const RULE_OF_WON = `WHERE rr.challenge_id = w.challenge_id AND rr.reward_kind =
 export async function myRewards(ctx: Ctx): Promise<Response> {
     const auth = await requireAuth(ctx);
     await grantQuietly(ctx, { limit: 5 });
+    await grantEventRewards(ctx, auth.player.id); // 2.165: the cosmetics of the festivals (« event:<id> »)
     const rows = await ctx.env.DB.prepare(
         `SELECT w.challenge_id, w.reward_kind AS kind, w.reward_ref AS ref, w.granted_at, c.kind AS challenge_kind, c.period, c.date, c.level_title,
                 t.text AS title_text, t.color AS title_color, ${CREATION_COLUMNS("s")},
