@@ -1,6 +1,6 @@
 // Site de gestion of COSMIC PLATFORMER (docs/online/SITE.md): the login with the link made in the game, the
-// header (environment, account, language, Déconnexion), the sections (Assets, Journal, État du serveur, and since
-// 2.150 Clés API et outil) by the address's hash (#/assets, #/journal, #/status, #/keys).
+// header (environment, account, language, Déconnexion), the sections (Assets, Journal, État du serveur, since
+// 2.150 Clés API et outil, since 2.165 Événements) by the address's hash (#/assets, #/journal, #/status, #/keys, #/events).
 
 import { ApiError, api, errorText, writing } from "./api.js";
 import { h, fill } from "./dom.js";
@@ -8,12 +8,13 @@ import { initI18n, switchLanguage, t, translatePage, language, N_ } from "./i18n
 import { renderAssets } from "./assets.js";
 import { atelierOpen } from "./atelier.js";
 import { bulkBusy } from "./bulk.js";
+import { renderEvents } from "./events.js";
 import { renderJournal } from "./journal.js";
 import { renderKeys } from "./keys.js";
 import { renderStatus } from "./status.js";
 
 const main = document.getElementById("main");
-const SECTIONS = { assets: renderAssets, journal: renderJournal, status: renderStatus, keys: renderKeys };
+const SECTIONS = { assets: renderAssets, journal: renderJournal, status: renderStatus, keys: renderKeys, events: renderEvents };
 const ENVIRONMENTS = { production: N_("Production"), staging: N_("Préproduction"), development: N_("Développement") };
 let me = null;
 let current = null;
@@ -58,7 +59,7 @@ function header() {
 }
 
 function sectionOf(hash) {
-    const m = /^#\/(assets|journal|status|keys)(?:\?|$)/.exec(hash);
+    const m = /^#\/(assets|journal|status|keys|events)(?:\?|$)/.exec(hash);
     return m ? m[1] : "assets";
 }
 

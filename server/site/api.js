@@ -209,6 +209,25 @@ export function errorText(e) {
             return t("Clé introuvable (déjà révoquée ?).");
         case "VALIDATION_ERROR":
             return t("Valeurs refusées par le serveur : vérifie le formulaire.");
+        // 2.165 « Événements » (liveEvents.ts).
+        case "EVENT_NOT_FOUND":
+            return t("Cet événement n'existe plus.");
+        case "EVENT_ENDED":
+            return t("Cet événement est terminé : il ne se modifie plus.");
+        case "EVENT_START_LOCKED":
+            return t("Cet événement a déjà commencé : son début ne change plus.");
+        case "EVENT_NOT_ACTIVE":
+            return t("Seul un événement en cours peut être arrêté (un événement à venir se supprime).");
+        case "EVENT_STARTED":
+            return t("Cet événement a déjà commencé : il ne se supprime plus, il s'arrête.");
+        case "EVENT_ALREADY_OVER":
+            return t("La fin est déjà passée.");
+        case "EVENT_ENDS_BEFORE_START":
+            return t("La fin doit venir après le début.");
+        case "EVENT_TOO_LONG":
+            return t("Un événement dure {0} jours au plus.", e.details?.max_days ?? 31);
+        case "EVENT_CHANGED":
+            return t("Cet événement vient de changer : recharge la page.");
         case "COMMENT_NOT_FOUND":
             return t("L'avis auquel tu réponds n'existe plus.");
         case "COMMENT_REPLY_DEPTH":

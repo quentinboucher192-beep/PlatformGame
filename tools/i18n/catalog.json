@@ -1766,6 +1766,12 @@
    ]
   },
   {
+   "fr": "a arrêté un événement avant sa fin",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "a changé le niveau du salon d'un joueur : {0} → {1}",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -2112,6 +2118,12 @@
    ]
   },
   {
+   "fr": "a modifié un événement",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "a modifié un événement mondial",
    "where": [
     "server/site/journal.js"
@@ -2157,6 +2169,12 @@
    "fr": "a ouvert une session de rattrapage de {0} ({1} jours)",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "a programmé un événement",
+   "where": [
+    "server/site/journal.js"
    ]
   },
   {
@@ -2518,6 +2536,12 @@
   },
   {
    "fr": "a supprimé un événement mondial",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
+   "fr": "a supprimé un événement à venir",
    "where": [
     "server/site/journal.js"
    ]
@@ -4813,6 +4837,12 @@
    ]
   },
   {
+   "fr": "Ambiance : {0}",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "Ambiance d'Aethra",
    "where": [
     "data/music/tracks.json"
@@ -4834,6 +4864,12 @@
    "fr": "Ambiance de Sylvanox",
    "where": [
     "data/music/tracks.json"
+   ]
+  },
+  {
+   "fr": "Ambiance des niveaux",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -5052,6 +5088,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Anglais vide : le jeu montre le français.",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -5395,6 +5437,7 @@
     "editors/shared/EditorExplorer.cpp",
     "server/site/avis.js",
     "server/site/bulk.js",
+    "server/site/events.js",
     "server/site/fiche.js",
     "server/site/keys.js",
     "ui/online/CommentsPanel.cpp",
@@ -5458,6 +5501,12 @@
    "fr": "Annuler la migration",
    "where": [
     "ui/screens/OnlineMigration.cpp"
+   ]
+  },
+  {
+   "fr": "Annuler la modification",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -5750,6 +5799,12 @@
    ]
   },
   {
+   "fr": "Aperçu de la bannière",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "Aperçu de votre profil",
    "where": [
     "ui/screens/CollectionScene.cpp"
@@ -5960,6 +6015,12 @@
    "fr": "Appliqué : les onglets de l'éditeur le montrent. « Enregistrer » l'écrit.",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
+   "fr": "Appliqué par le jeu à son compagnon.",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -6741,6 +6802,24 @@
    ]
   },
   {
+   "fr": "Arrêter maintenant",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "Arrêter « {0} » maintenant",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "Arrêter « {0} » maintenant ?",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "Arrêtez l'entraînement en cours pour oublier une configuration : il garde la mémoire et la réécrirait.",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
@@ -6763,6 +6842,18 @@
    "where": [
     "ui/screens/AdminReports.cpp",
     "ui/screens/AdminReportsLive.cpp"
+   ]
+  },
+  {
+   "fr": "Arrêté",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "arrêté le {0}",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -10054,6 +10145,12 @@
    ]
   },
   {
+   "fr": "Aucun événement en cours.",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "Aucun événement mondial pour l'instant : programmez-en un à gauche.",
    "where": [
     "ui/screens/AdminRaids.cpp"
@@ -10072,6 +10169,18 @@
    ]
   },
   {
+   "fr": "Aucun événement programmé.",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "Aucun événement terminé ces {0} derniers jours.",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "Aucun.",
    "where": [
     "engine/core/ReportExtras.cpp"
@@ -10085,6 +10194,7 @@
     "game/enemies/BossAttackSheet.cpp",
     "game/enemies/EnemyDefinition.cpp",
     "game/levels/LevelData.cpp",
+    "server/site/events.js",
     "ui/screens/BossStatsScene.cpp"
    ]
   },
@@ -12252,6 +12362,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Bannière du jeu",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -14920,7 +15036,8 @@
    "fr": "Cadre d'avatar",
    "where": [
     "game/cosmetics/Collection.cpp",
-    "game/online/Gifts.cpp"
+    "game/online/Gifts.cpp",
+    "server/site/events.js"
    ]
   },
   {
@@ -17860,6 +17977,20 @@
    ]
   },
   {
+   "fr": "Cet événement a déjà commencé : il ne se supprime plus, il s'arrête.",
+   "where": [
+    "server/site/api.js",
+    "server/src/liveEvents.ts"
+   ]
+  },
+  {
+   "fr": "Cet événement a déjà commencé : son début ne change plus.",
+   "where": [
+    "server/site/api.js",
+    "server/src/liveEvents.ts"
+   ]
+  },
+  {
    "fr": "Cet événement est annulé.",
    "where": [
     "server/src/raidWorld.ts"
@@ -17872,6 +18003,13 @@
    ]
   },
   {
+   "fr": "Cet événement est terminé : il ne se modifie plus.",
+   "where": [
+    "server/site/api.js",
+    "server/src/liveEvents.ts"
+   ]
+  },
+  {
    "fr": "Cet événement est terminé.",
    "where": [
     "server/src/raidWorld.ts"
@@ -17881,6 +18019,19 @@
    "fr": "Cet événement n'est pas un raid de l'Horloger.",
    "where": [
     "server/src/raidHorloger.ts"
+   ]
+  },
+  {
+   "fr": "Cet événement n'existe plus.",
+   "where": [
+    "server/site/api.js"
+   ]
+  },
+  {
+   "fr": "Cet événement vient de changer : recharge la page.",
+   "where": [
+    "server/site/api.js",
+    "server/src/liveEvents.ts"
    ]
   },
   {
@@ -19379,6 +19530,7 @@
    "where": [
     "editors/level_editor/LevelEditorChat.cpp",
     "server/site/avis.js",
+    "server/site/events.js",
     "server/site/index.html",
     "server/site/journal.js",
     "server/site/keys.js",
@@ -19901,6 +20053,12 @@
    "fr": "choisis ce qu'il veut dire",
    "where": [
     "ui/screens/AdminTasWords.cpp"
+   ]
+  },
+  {
+   "fr": "Choisis le début et la fin.",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -22193,6 +22351,7 @@
    "where": [
     "game/cosmetics/Collection.cpp",
     "game/online/Gifts.cpp",
+    "server/site/events.js",
     "ui/screens/AdminCreations.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/RaidRecapScene.cpp",
@@ -23036,6 +23195,7 @@
   {
    "fr": "compte supprimé",
    "where": [
+    "server/site/events.js",
     "server/site/journal.js",
     "ui/screens/AdminDashboard.cpp",
     "ui/screens/AdminScene.cpp"
@@ -25302,6 +25462,24 @@
    "fr": "Cosmos",
    "where": [
     "game/online/Gifts.cpp"
+   ]
+  },
+  {
+   "fr": "Cosmétique : {0}",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "cosmétique inconnu du catalogue (ou élément par défaut)",
+   "where": [
+    "server/src/liveEvents.ts"
+   ]
+  },
+  {
+   "fr": "Cosmétique offert",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -28564,9 +28742,21 @@
    ]
   },
   {
+   "fr": "date invalide",
+   "where": [
+    "server/src/liveEvents.ts"
+   ]
+  },
+  {
    "fr": "date ISO attendue",
    "where": [
     "server/src/social.ts"
+   ]
+  },
+  {
+   "fr": "Dates (heure de ce navigateur : {0})",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -31000,6 +31190,12 @@
    ]
   },
   {
+   "fr": "Donne un titre en français à l'événement.",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "Donner en récompense…",
    "where": [
     "ui/studio/Studio.cpp"
@@ -31735,6 +31931,12 @@
    ]
   },
   {
+   "fr": "Du {0} au {1}",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "du {0} au {1}, comparée aux {2} jours d'avant · ▲ ▼ avec l'écart, jamais la couleur seule",
    "where": [
     "ui/screens/StatisticsScene.cpp"
@@ -31833,6 +32035,18 @@
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Durée : {0} h",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "Durée : {0} j {1} h",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -32218,6 +32432,7 @@
   {
    "fr": "Début",
    "where": [
+    "server/site/events.js",
     "ui/screens/AdminCreations.cpp",
     "ui/screens/AdminTasBest.cpp",
     "ui/screens/AdminTasMemory.cpp",
@@ -33861,6 +34076,12 @@
    ]
   },
   {
+   "fr": "Déjà commencé : le début ne change plus.",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "déjà dans la liste",
    "where": [
     "ui/screens/AdminCalendar.cpp"
@@ -34588,6 +34809,7 @@
    "where": [
     "game/cosmetics/Collection.cpp",
     "game/online/Gifts.cpp",
+    "server/site/events.js",
     "ui/screens/RaidRecapScene.cpp",
     "ui/studio/StudioDoc.cpp"
    ]
@@ -35522,6 +35744,7 @@
    "where": [
     "game/online/Raids.cpp",
     "server/site/assets.js",
+    "server/site/events.js",
     "server/site/status.js",
     "server/src/raidMap.ts",
     "ui/screens/PlayerProfileScene.cpp"
@@ -37057,12 +37280,19 @@
    ]
   },
   {
+   "fr": "Enregistrement…",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "Enregistrer",
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp",
     "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/level_editor/LevelEditorFiles.cpp",
     "editors/level_editor/LevelEditorMenus.cpp",
+    "server/site/events.js",
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp",
     "ui/screens/AdminCalendar.cpp",
@@ -40118,6 +40348,12 @@
    ]
   },
   {
+   "fr": "Feux d'artifice",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "Feux follets",
    "where": [
     "data/enemies/echo_ignivore.json",
@@ -41050,6 +41286,7 @@
   {
    "fr": "Fin",
    "where": [
+    "server/site/events.js",
     "ui/screens/AdminCreations.cpp"
    ]
   },
@@ -42541,6 +42778,18 @@
    ]
   },
   {
+   "fr": "Fête",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "Fête saisonnière",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "G",
    "where": [
     "ui/screens/AdminTas.cpp",
@@ -42564,6 +42813,12 @@
    "fr": "Gagné : {0}",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Gagné par chaque joueur connecté qui a une partie de la campagne vérifiée pendant l'événement ; gardé ensuite.",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -50294,6 +50549,18 @@
    ]
   },
   {
+   "fr": "Jeu en anglais",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "Jeu en français",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "Jeudi",
    "where": [
     "ui/screens/AdminCalendar.cpp",
@@ -53143,6 +53410,12 @@
    ]
   },
   {
+   "fr": "L'événement n'a pas commencé : il disparaît sans laisser de trace chez les joueurs. La suppression va au Journal.",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "L'événement n'a pas commencé : il est supprimé avec ses inscriptions, ses groupes, ses invitations et ses rappels programmés.",
    "where": [
     "ui/screens/AdminRaids.cpp"
@@ -53164,6 +53437,12 @@
    "fr": "L'événement officiel n'est pas terminé : le rattrapage vient après lui.",
    "where": [
     "server/src/raidWorld.ts"
+   ]
+  },
+  {
+   "fr": "L'événement se termine tout de suite pour tous les joueurs (le jeu le voit à sa prochaine lecture). Ce qui a été gagné pendant l'événement reste gagné. L'arrêt va au Journal.",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -54003,6 +54282,32 @@
    "fr": "La fiche pour une IA d'images existe pour les images PNG seulement.",
    "where": [
     "server/src/assetTemplate.ts"
+   ]
+  },
+  {
+   "fr": "La fin de l'événement doit venir après son début.",
+   "where": [
+    "server/src/liveEvents.ts"
+   ]
+  },
+  {
+   "fr": "La fin de l'événement est déjà passée.",
+   "where": [
+    "server/src/liveEvents.ts"
+   ]
+  },
+  {
+   "fr": "La fin doit venir après le début.",
+   "where": [
+    "server/site/api.js",
+    "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "La fin est déjà passée.",
+   "where": [
+    "server/site/api.js",
+    "server/site/events.js"
    ]
   },
   {
@@ -65529,6 +65834,18 @@
    ]
   },
   {
+   "fr": "Lumen du compagnon",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "Lumen ×{0}",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "Lumi",
    "where": [
     "game/companion/Companion.cpp"
@@ -68387,6 +68704,7 @@
   {
    "fr": "Modifier",
    "where": [
+    "server/site/events.js",
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp",
     "ui/screens/AdminEnemies.cpp",
@@ -68452,6 +68770,12 @@
    "fr": "Modifier mon profil",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
+   ]
+  },
+  {
+   "fr": "Modifier « {0} »",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -70643,6 +70967,12 @@
    ]
   },
   {
+   "fr": "Neige",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "Nerfs optiques",
    "where": [
     "data/raids/asterion/crane/branch.json"
@@ -72774,6 +73104,12 @@
    ]
   },
   {
+   "fr": "Nouvel an",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "Nouvel effet",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -73199,6 +73535,12 @@
    ]
   },
   {
+   "fr": "Noël cosmique",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "Nuage",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -73232,6 +73574,12 @@
    "fr": "Nuit",
    "where": [
     "game/online/Clans.cpp"
+   ]
+  },
+  {
+   "fr": "Nuit des ombres",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -74181,6 +74529,12 @@
    "where": [
     "data/achievements/achievements.json",
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Ombres",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -78585,6 +78939,12 @@
    ]
   },
   {
+   "fr": "Passés ({0} derniers jours)",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "Pastille « NOUVEAU » sur chaque nouveauté d'une mise à jour (et sur le menu qui y mène) ; elle part dès que l'élément a le focus ou un clic.",
    "where": [
     "data/news/changelog.json"
@@ -81029,7 +81389,8 @@
    "where": [
     "data/cosmetics/cosmetics.json",
     "data/enemies/singularis.json",
-    "game/cosmetics/CreationLooks.cpp"
+    "game/cosmetics/CreationLooks.cpp",
+    "server/site/events.js"
    ]
   },
   {
@@ -83791,9 +84152,27 @@
    ]
   },
   {
+   "fr": "Programmation…",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "Programmer et publier les événements mondiaux des raids, les suivre en direct, tester un raid.",
    "where": [
     "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
+   "fr": "Programmer l'événement",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "Programmer un événement",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -83806,6 +84185,18 @@
    "fr": "Programmé",
    "where": [
     "game/online/Raids.cpp"
+   ]
+  },
+  {
+   "fr": "Programmé par {0}",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "Programmés ici, lus par le jeu sans nouvelle version : bannière, ambiance des niveaux, lumen du compagnon, récompenses des défis et cosmétique offert. Chaque changement va au Journal.",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -93686,6 +94077,7 @@
   {
    "fr": "Récompenses des défis",
    "where": [
+    "server/site/events.js",
     "ui/screens/CollectionScene.cpp"
    ]
   },
@@ -93693,6 +94085,12 @@
    "fr": "Récompenses des défis : cinq cosmétiques à gagner — le titre « Défiant » (un palier Or), le cadre « Couronne de la semaine » (Or à un défi de la semaine), la traînée « Comète du mois » (Or à un défi du mois), la combinaison « Champion des défis » (10 paliers Or) et la victoire « Série de feu » (7 défis du jour d'affilée).",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Récompenses des défis ×{0}",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -98601,6 +98999,13 @@
    ]
   },
   {
+   "fr": "Seul un événement en cours peut être arrêté (un événement à venir se supprime).",
+   "where": [
+    "server/site/api.js",
+    "server/src/liveEvents.ts"
+   ]
+  },
+  {
    "fr": "Seul un événement mondial publié, non annulé, a des sessions de rattrapage.",
    "where": [
     "server/src/raidWorld.ts"
@@ -102112,6 +102517,7 @@
     "editors/level_editor/LevelEditorDialogs.cpp",
     "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorPanels.cpp",
+    "server/site/events.js",
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp",
     "ui/screens/AdminModeration.cpp",
@@ -102277,8 +102683,15 @@
    ]
   },
   {
+   "fr": "Supprimer « {0} »",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "Supprimer « {0} » ?",
    "where": [
+    "server/site/events.js",
     "ui/screens/AdminEnemiesDelete.cpp"
    ]
   },
@@ -105293,6 +105706,7 @@
    "where": [
     "game/online/Raids.cpp",
     "game/tas/TasTraining.cpp",
+    "server/site/events.js",
     "ui/screens/ChallengesScene.cpp"
    ]
   },
@@ -106082,6 +106496,18 @@
    ]
   },
   {
+   "fr": "Texte (anglais)",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "Texte (français)",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "texte attendu",
    "where": [
     "game/enemies/EnemyPackage.cpp",
@@ -106640,11 +107066,24 @@
    "where": [
     "game/cosmetics/Collection.cpp",
     "game/online/Gifts.cpp",
+    "server/site/events.js",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/CollectionScene.cpp",
     "ui/screens/CommunityPublishScene.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/RaidRecapScene.cpp"
+   ]
+  },
+  {
+   "fr": "Titre (anglais)",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "Titre (français)",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -108591,6 +109030,7 @@
     "editors/enemy_editor/EnemyEditorShots.cpp",
     "game/cosmetics/Collection.cpp",
     "game/online/Gifts.cpp",
+    "server/site/events.js",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/studio/StudioDoc.cpp"
    ]
@@ -109213,6 +109653,7 @@
     "game/enemies/BossAttackSheet.cpp",
     "game/levels/ObjectTypes.cpp",
     "server/site/assets.js",
+    "server/site/events.js",
     "ui/screens/AdminAssets.cpp",
     "ui/screens/AdminBackups.cpp"
    ]
@@ -110433,6 +110874,12 @@
    ]
   },
   {
+   "fr": "Un défi réussi pendant l'événement compte pour autant de défis (parties vérifiées par le serveur).",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "Un effet de victoire créé sur Cosmic Online, gagné à un défi.",
    "where": [
     "game/cosmetics/Collection.cpp"
@@ -111338,6 +111785,14 @@
    "fr": "Un élément de la Collection du jeu : les gagnants le débloquent, quelle que soit sa condition habituelle.",
    "where": [
     "ui/screens/AdminCalendar.cpp"
+   ]
+  },
+  {
+   "fr": "Un événement dure {0} jours au plus.",
+   "where": [
+    "server/site/api.js",
+    "server/site/events.js",
+    "server/src/liveEvents.ts"
    ]
   },
   {
@@ -118066,6 +118521,12 @@
    "fr": "WallSlide",
    "where": [
     "game/player/Player.cpp"
+   ]
+  },
+  {
+   "fr": "Week-end bonus",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -126489,6 +126950,12 @@
    ]
   },
   {
+   "fr": "×1 (normal)",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "×1 (taille d'origine)",
    "where": [
     "server/site/atelier.js"
@@ -127075,6 +127542,12 @@
    "fr": "à télécharger (en ligne)",
    "where": [
     "ui/screens/TasRevisions.cpp"
+   ]
+  },
+  {
+   "fr": "À venir",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -129545,7 +130018,8 @@
   {
    "fr": "Étoiles filantes",
    "where": [
-    "data/enemies/singularis.json"
+    "data/enemies/singularis.json",
+    "server/site/events.js"
    ]
   },
   {
@@ -129717,6 +130191,12 @@
    ]
   },
   {
+   "fr": "Événement",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "Événement : {0}",
    "where": [
     "ui/screens/RaidBranchScene.cpp"
@@ -129761,6 +130241,7 @@
   {
    "fr": "Événement introuvable.",
    "where": [
+    "server/src/liveEvents.ts",
     "server/src/raidContributions.ts",
     "server/src/raidHorloger.ts",
     "server/src/raidMap.ts",
@@ -129916,6 +130397,30 @@
    ]
   },
   {
+   "fr": "Événement « {0} » arrêté.",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "Événement « {0} » enregistré.",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "Événement « {0} » programmé.",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "Événement « {0} » supprimé.",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "Événement à venir",
    "where": [
     "ui/screens/RaidTitanScene.cpp"
@@ -129932,6 +130437,9 @@
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
     "engine/core/Perf.cpp",
+    "server/site/events.js",
+    "server/site/index.html",
+    "server/site/journal.js",
     "ui/screens/AdminNav.cpp",
     "ui/screens/AdminRaids.cpp"
    ]
