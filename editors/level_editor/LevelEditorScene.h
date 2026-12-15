@@ -26,6 +26,11 @@ struct SDL_Surface;
 
 namespace cosmic {
 
+/// 2.162.1: an arena's "waves" as the game reads them (CombatZoneEntity: spaces ignored, empty ids and waves dropped),
+/// and back (LevelEditorWaves.cpp).
+std::vector<std::vector<std::string>> parseArenaWaves(const std::string& text);
+std::string joinArenaWaves(const std::vector<std::vector<std::string>>& waves);
+
 class GameServices;
 class UIContext;
 
@@ -166,6 +171,10 @@ private:
     void applyCyclePreview();
     void updateCycle(float dt);
     void drawCyclePanel(const Rect& viewport);
+    bool drawArenaWaves(LevelObject& zone, float x, float& y, float w);
+    bool pickArenaWave(Vec2 world);   // a click of the view while picking a wave's enemies (true: taken)
+    void drawArenaWaveTags(const WorldView& view);
+    std::vector<std::string> arenaEnemiesLeft(const LevelObject& zone) const;
     void stepCycle(float seconds);
     void setCycleOpen(bool open);
     bool cycleOpen_ = false, cyclePlay_ = false;
@@ -425,6 +434,11 @@ private:
     LeftTab leftTab_ = LeftTab::Explorer;
     int libraryCategory_ = 0;
     std::string pickTarget_;  // property key waiting for an object pick
+    // 2.162.1 (LevelEditorWaves.cpp): an arena's waves chosen in the view.
+    int pickWave_ = -1;            // the wave whose enemies are being clicked (its arena: pickWaveZone_), -1: none
+    std::string pickWaveZone_;
+    std::string hoverWaveEnemy_;   // the enemy whose chip is under the pointer (lit in the view)
+    float arenaWavesH_ = 0.0f;     // the height of the waves' editor (last frame: the inspector's scroll)
     PropertyEditor props_;
     Modal modal_ = Modal::None;
     float settingsContentH_ = 0.0f;  // height of the settings' content (last frame)

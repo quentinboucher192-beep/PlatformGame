@@ -66,6 +66,10 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
     hovered_ = inside && drag_ == Drag::None ? objectAt(world) : hovered_;
     if (!inside && drag_ == Drag::None) hovered_.clear();
 
+    // ---- 2.162.1: an arena's wave, its enemies clicked one by one (LevelEditorWaves.cpp)
+    if (pickWave_ >= 0 && (!primary() || primary()->id != pickWaveZone_)) pickWave_ = -1;
+    if (pickWave_ >= 0 && inside && pickArenaWave(world)) return;
+
     // ---- object picking for ObjectRef properties
     if (!pickTarget_.empty()) {
         if (in.keyPressed(SDL_SCANCODE_ESCAPE)) pickTarget_.clear();
@@ -255,7 +259,8 @@ void LevelEditorScene::handleShortcuts() {
     // The file explorer, focused, takes Suppr (its folders and levels) and the arrows.
     if ((in.keyPressed(SDL_SCANCODE_DELETE) || in.keyPressed(SDL_SCANCODE_BACKSPACE)) && !explorer_.ownsKeys()) deleteSelection();
     if (in.keyPressed(SDL_SCANCODE_ESCAPE)) {
-        if (tool_ == Tool::Place) tool_ = Tool::Select;
+        if (pickWave_ >= 0) pickWave_ = -1;  // 2.162.1: the wave's enemies chosen (the arena stays selected)
+        else if (tool_ == Tool::Place) tool_ = Tool::Select;
         else selection_.clear();
     }
     // 2.93: the player's keys (Paramètres › Contrôles › « Éditeur de niveaux », docs/CONTROLES.md); a key
@@ -306,6 +311,7 @@ void LevelEditorScene::drawViewport(const Rect& vp, float alpha) {
         renderer_.render(r, g_.app.resources(), *world_, view, alpha, opt);
     }
     drawOverlays(vp);
+    drawArenaWaveTags(cam_.view(vp));  // 2.162.1
     drawLiveOverlay(vp);
     r.setView(WorldView{});
     drawMinimap(vp);

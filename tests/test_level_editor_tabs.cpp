@@ -108,3 +108,14 @@ TEST_CASE("level editor tabs: each level keeps its own state, a changed tab is n
     }
     app.shutdown();
 }
+
+TEST_CASE("level editor (2.162.1): an arena's waves read as the game reads them, and written back") {
+    using W = std::vector<std::vector<std::string>>;
+    CHECK(parseArenaWaves("") == W{});
+    const W two{{"o1", "o2"}, {"o3"}};
+    CHECK(parseArenaWaves(" o1, o2 ;; o3 ,\n") == two);
+    CHECK(parseArenaWaves(";,;") == W{});
+    const W gap{{"o1", "o2"}, {}, {"o3"}}, back{{"a"}, {"b", "c"}};
+    CHECK(joinArenaWaves(gap) == "o1,o2;o3");
+    CHECK(parseArenaWaves(joinArenaWaves(back)) == back);
+}

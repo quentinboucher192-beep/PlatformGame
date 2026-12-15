@@ -439,9 +439,21 @@
    ]
   },
   {
+   "fr": "+ Nouvelle vague (cliquer ses ennemis)",
+   "where": [
+    "editors/level_editor/LevelEditorWaves.cpp"
+   ]
+  },
+  {
    "fr": "+ Récompense du jeu",
    "where": [
     "ui/screens/AdminCalendar.cpp"
+   ]
+  },
+  {
+   "fr": "+ Vague des ennemis restants de l'arène ({0})",
+   "where": [
+    "editors/level_editor/LevelEditorWaves.cpp"
    ]
   },
   {
@@ -6968,6 +6980,12 @@
    ]
   },
   {
+   "fr": "Arènes de combat : les vagues se choisissent dans le niveau au lieu d'être tapées. Chaque vague est listée avec ses ennemis (un clic sur l'un d'eux le retire), « Choisir » permet de cliquer ses ennemis dans le niveau (un deuxième clic les retire), « Nouvelle vague » en commence une, les ennemis restants de l'arène forment une vague en un clic, et une étiquette V1, V2… repère chaque ennemi.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Ascenseur des Anciens",
    "where": [
     "data/levels/sylvanox_03.json"
@@ -10697,6 +10715,18 @@
    "fr": "Aucune traînée créée pour l'instant : « Nouvelle traînée » pour commencer.",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "Aucune vague : placez des ennemis dans l'arène ou choisissez-les avec « Nouvelle vague ».",
+   "where": [
+    "editors/level_editor/LevelEditorWaves.cpp"
+   ]
+  },
+  {
+   "fr": "Aucune vague choisie : les {0} ennemis placés dans l'arène arrivent ensemble.",
+   "where": [
+    "editors/level_editor/LevelEditorWaves.cpp"
    ]
   },
   {
@@ -19795,6 +19825,7 @@
   {
    "fr": "Choisir",
    "where": [
+    "editors/level_editor/LevelEditorWaves.cpp",
     "editors/shared/PropertyEditor.cpp",
     "ui/screens/AchievementsScene.cpp"
    ]
@@ -21335,9 +21366,27 @@
    ]
   },
   {
+   "fr": "Cliquez les ennemis de la nouvelle vague dans le niveau (Échap ou clic droit : fini)",
+   "where": [
+    "editors/level_editor/LevelEditorWaves.cpp"
+   ]
+  },
+  {
+   "fr": "Cliquez les ennemis de la vague dans le niveau (encore : retirés ; Échap ou clic droit : fini)",
+   "where": [
+    "editors/level_editor/LevelEditorWaves.cpp"
+   ]
+  },
+  {
    "fr": "Cliquez pour télécharger{0} et installer : le jeu se ferme.",
    "where": [
     "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
+   "fr": "Cliquez sur un ennemi (Échap ou clic droit : fini)",
+   "where": [
+    "editors/level_editor/LevelEditorWaves.cpp"
    ]
   },
   {
@@ -49363,6 +49412,12 @@
    "fr": "Introduction",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "introuvable",
+   "where": [
+    "editors/level_editor/LevelEditorWaves.cpp"
    ]
   },
   {
@@ -104792,6 +104847,12 @@
    ]
   },
   {
+   "fr": "Terminer",
+   "where": [
+    "editors/level_editor/LevelEditorWaves.cpp"
+   ]
+  },
+  {
    "fr": "Terminer 1 000 parties.",
    "where": [
     "data/achievements/achievements.json"
@@ -107307,6 +107368,12 @@
    "fr": "Tous les emplacements sont pris : retirez d'abord un pouvoir.",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
+   ]
+  },
+  {
+   "fr": "Tous les ennemis de l'arène sont dans une vague",
+   "where": [
+    "editors/level_editor/LevelEditorWaves.cpp"
    ]
   },
   {
@@ -112913,6 +112980,24 @@
    ]
   },
   {
+   "fr": "Vague {0} : cliquez ses ennemis",
+   "where": [
+    "editors/level_editor/LevelEditorWaves.cpp"
+   ]
+  },
+  {
+   "fr": "Vague {0} · {1} ennemi",
+   "where": [
+    "editors/level_editor/LevelEditorWaves.cpp"
+   ]
+  },
+  {
+   "fr": "Vague {0} · {1} ennemis",
+   "where": [
+    "editors/level_editor/LevelEditorWaves.cpp"
+   ]
+  },
+  {
    "fr": "Vagues (ids ennemis par vague, ';' sépare les vagues)",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -112922,6 +113007,18 @@
    "fr": "Vagues (une sur deux)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Vagues d'ennemis",
+   "where": [
+    "editors/level_editor/LevelEditorWaves.cpp"
+   ]
+  },
+  {
+   "fr": "Vagues de l'arène",
+   "where": [
+    "editors/level_editor/LevelEditorWaves.cpp"
    ]
   },
   {
@@ -117623,6 +117720,12 @@
    ]
   },
   {
+   "fr": "V{0}",
+   "where": [
+    "editors/level_editor/LevelEditorWaves.cpp"
+   ]
+  },
+  {
    "fr": "v{0}  ·  {1} téléch.  ·  {2} favoris  ·  {3} commentaires",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
@@ -120146,6 +120249,12 @@
    "fr": "{0} absent(s)",
    "where": [
     "ui/online/RaidTestGuests.cpp"
+   ]
+  },
+  {
+   "fr": "{0} ajouté à la vague {1}",
+   "where": [
+    "editors/level_editor/LevelEditorWaves.cpp"
    ]
   },
   {
@@ -123436,6 +123545,12 @@
    "fr": "{0} retiré de la liste.",
    "where": [
     "ui/online/RaidTestGuests.cpp"
+   ]
+  },
+  {
+   "fr": "{0} retiré de la vague {1}",
+   "where": [
+    "editors/level_editor/LevelEditorWaves.cpp"
    ]
   },
   {
@@ -128648,6 +128763,12 @@
   },
   {
    "fr": "Éditeur de niveaux : la « Bulle porteuse » (un objet de plateforme qui part quand Nova s'y pose, la porte jusqu'au bout de sa route, éclate et renaît à sa place) et l'action « Didacticiel : explication bloquante ».",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur de niveaux : un champ de texte en cours de saisie qui disparaissait (un autre objet sélectionné, un panneau fermé) gardait le clavier, et plus aucun bouton ni raccourci ne répondait. Sa saisie s'arrête maintenant avec lui.",
    "where": [
     "data/news/changelog.json"
    ]

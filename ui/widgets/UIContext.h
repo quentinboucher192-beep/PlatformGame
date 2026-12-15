@@ -164,6 +164,13 @@ public:
         return false;
     }
     bool editingText() const { return editing_ != 0; }
+    /// 2.162.1: the field `name` is being edited (a field drawn by its caller, a code view): its edit stays alive this
+    /// frame. An edit whose field is no longer drawn ends at the frame's end (it kept every key and button otherwise).
+    bool editing(const std::string& name) {
+        const bool on = editing_ != 0 && editing_ == id(name);
+        editingSeen_ = editingSeen_ || on;
+        return on;
+    }
     bool mouseOver(const Rect& r) const;
     bool mouseClicked(const Rect& r) const;
     /// A widget drawn by the caller used this frame's arrows itself (a marker moved on a map):
@@ -245,6 +252,7 @@ private:
     WidgetId focus_ = 0;
     WidgetId active_ = 0;   // mouse pressed on
     WidgetId editing_ = 0;  // text field being edited
+    bool editingSeen_ = false;  // 2.162.1: its field was drawn this frame
     // The edited field's caret and selection (byte offsets on UTF-8 boundaries): the
     // selection runs from anchor_ to caret_ (empty when equal).
     size_t caret_ = 0;

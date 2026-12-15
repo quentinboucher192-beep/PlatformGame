@@ -171,7 +171,7 @@ bool codeView(UIContext& ui, const std::string& name, const Rect& r, std::string
     st.startEdit = false;
     const bool focus = ui.focused(name);
     if (!editable) st.editing = false;
-    if (st.editing && !ui.editingText()) st.editing = false;  // the edit ended elsewhere
+    if (st.editing && !ui.editing(name)) st.editing = false;  // the edit ended elsewhere (2.162.1: or went to another field)
     st.caret = std::min(st.caret, text.size());
     st.anchor = std::min(st.anchor, text.size());
     const bool over = ui.mouseOver(r);

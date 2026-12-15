@@ -22179,6 +22179,26 @@
     "Œuf à faire éclore": "Egg to hatch",
     "Compagnons : chaque planète terminée confie maintenant à Nova un nouvel œuf. Sept compagnons à découvrir, un par planète : Mousse l'esprit-feuille (Sylvanox), Braise la salamandre de braise (Pyralis), Frimas la chouette de givre (Glacior), Ondine la méduse céleste (Aethra), Pépite la petite étoile (Noyau stellaire), Drakko le bébé dragon (Drakonys) et Ombre, l'ombre du vide (Les Confins).": "Companions: every planet finished now entrusts Nova with a new egg. Seven companions to discover, one per planet: a leaf spirit (Sylvanox), an ember salamander (Pyralis), a frost owl (Glacior), a sky jellyfish (Aethra), a little star (Stellar Core), a baby dragon (Drakonys) and a void shade (The Outer Reaches).",
     "Un seul compagnon suit Nova à la fois : on le choisit en haut de l'écran Compagnon. Chacun a son propre dessin à chaque évolution, son niveau, son nom et sa couleur (sa couleur « Naturel » en premier) ; seul celui qui la suit gagne des lumen. La série de jours et le bonus du jour sont communs.": "Only one companion follows Nova at a time: choose it at the top of the Companion screen. Each has its own drawing at every evolution, its own level, name and colour (its « Natural » colour first); only the one following her gains lumen. The streak of days and the daily bonus are shared.",
-    "Tous les compagnons sont sauvegardés avec le compte. L'écran de fin de niveau annonce le nouvel œuf quand une planète est terminée, et le menu principal le signale.": "Every companion is saved with the account. The end-of-level screen announces the new egg when a planet is finished, and the main menu points it out."
+    "Tous les compagnons sont sauvegardés avec le compte. L'écran de fin de niveau annonce le nouvel œuf quand une planète est terminée, et le menu principal le signale.": "Every companion is saved with the account. The end-of-level screen announces the new egg when a planet is finished, and the main menu points it out.",
+    "Éditeur de niveaux : un champ de texte en cours de saisie qui disparaissait (un autre objet sélectionné, un panneau fermé) gardait le clavier, et plus aucun bouton ni raccourci ne répondait. Sa saisie s'arrête maintenant avec lui.": "Level editor: a text field being typed in that disappeared (another object selected, a panel closed) kept the keyboard, and no button or shortcut answered any more. Its typing now ends with it.",
+    "Arènes de combat : les vagues se choisissent dans le niveau au lieu d'être tapées. Chaque vague est listée avec ses ennemis (un clic sur l'un d'eux le retire), « Choisir » permet de cliquer ses ennemis dans le niveau (un deuxième clic les retire), « Nouvelle vague » en commence une, les ennemis restants de l'arène forment une vague en un clic, et une étiquette V1, V2… repère chaque ennemi.": "Combat arenas: waves are chosen in the level instead of being typed. Each wave is listed with its enemies (a click on one removes it), Choose lets you click its enemies in the level (a second click removes them), New wave starts one, the arena's remaining enemies make a wave in one click, and a V1, V2... tag marks each enemy.",
+    "Vagues d'ennemis": "Enemy waves",
+    "Aucune vague choisie : les {0} ennemis placés dans l'arène arrivent ensemble.": "No wave chosen: the {0} {0|enemy|enemies} placed in the arena arrive together.",
+    "Aucune vague : placez des ennemis dans l'arène ou choisissez-les avec « Nouvelle vague ».": "No wave: place enemies in the arena or choose them with \"New wave\".",
+    "Vague {0} : cliquez ses ennemis": "Wave {0}: click its enemies",
+    "Vague {0} · {1} ennemi": "Wave {0} · {1} enemy",
+    "Vague {0} · {1} ennemis": "Wave {0} · {1} enemies",
+    "Cliquez les ennemis de la vague dans le niveau (encore : retirés ; Échap ou clic droit : fini)": "Click the wave's enemies in the level (again: removed; Esc or right click: done)",
+    "+ Nouvelle vague (cliquer ses ennemis)": "+ New wave (click its enemies)",
+    "Cliquez les ennemis de la nouvelle vague dans le niveau (Échap ou clic droit : fini)": "Click the new wave's enemies in the level (Esc or right click: done)",
+    "Tous les ennemis de l'arène sont dans une vague": "Every enemy of the arena is in a wave",
+    "+ Vague des ennemis restants de l'arène ({0})": "+ Wave of the arena's remaining enemies ({0})",
+    "Cliquez sur un ennemi (Échap ou clic droit : fini)": "Click an enemy (Esc or right click: done)",
+    "{0} retiré de la vague {1}": "{0} removed from wave {1}",
+    "{0} ajouté à la vague {1}": "{0} added to wave {1}",
+    "Vagues de l'arène": "Arena waves",
+    "Terminer": "Finish",
+    "introuvable": "not found",
+    "V{0}": "W{0}"
   }
 }

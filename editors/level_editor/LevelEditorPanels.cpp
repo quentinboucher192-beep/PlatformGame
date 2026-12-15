@@ -76,6 +76,7 @@ void LevelEditorScene::drawProperties(const Rect& r) {
     y += ui.s(40);
     Rect area{r.x, y, r.w, r.bottom() - y - ui.s(70)};
     float contentH = ui.s(60) * 6 + ui.s(56) * static_cast<float>((t ? t->props.size() : 0) + 3) + ui.s(120) + ui.s(38) * 8;
+    if (o->type == "combat_zone") contentH += arenaWavesH_;  // 2.162.1: its waves' editor (last frame's height)
     ui.beginScroll("propscroll", area, contentH);
     float sy = y - ui.scrollOffset();
     bool changed = false;
@@ -113,7 +114,15 @@ void LevelEditorScene::drawProperties(const Rect& r) {
     if (t) {
         ui.separator({x, sy}, w);
         sy += ui.s(12);
-        changed |= props_.edit(g_, t->props, o->props, x, sy, w - ui.s(10));
+        if (o->type == "combat_zone") {  // 2.162.1: its waves chosen in the view, not typed (LevelEditorWaves.cpp)
+            std::vector<PropDef> defs = t->props;
+            std::erase_if(defs, [](const PropDef& d) { return d.key == "waves"; });
+            changed |= props_.edit(g_, defs, o->props, x, sy, w - ui.s(10));
+            sy += ui.s(6);
+            changed |= drawArenaWaves(*o, x, sy, w - ui.s(10));
+        } else {
+            changed |= props_.edit(g_, t->props, o->props, x, sy, w - ui.s(10));
+        }
         if (!t->help.empty()) {
             sy += ui.s(6);
             Vec2 hs = ui.labelWrapped(t->help, {x, sy}, w - ui.s(10), 17, ui.theme().textDim);

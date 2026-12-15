@@ -60,6 +60,7 @@ void UIContext::begin(Application& app, float dt) {
     changed_ = false;
     navConsumedH_ = false;
     navConsumedV_ = false;
+    editingSeen_ = false;
     InputManager& in = app.input();
     if (in.mouseMovedThisFrame() || in.mousePressed(SDL_BUTTON_LEFT) || in.wheel() != 0.0f) pointerMode_ = true;
     if (in.anyMenuInput()) pointerMode_ = false;
@@ -224,6 +225,9 @@ void UIContext::end() {
     ended_ = true;
     InputManager& in = app_->input();
     if (!focusSeen_) focus_ = 0;
+    // 2.162.1: the field being edited was not drawn (another object selected, its panel closed): its edit ends, or
+    // every button and shortcut stayed deaf until that field came back.
+    if (editing_ != 0 && !editingSeen_) stopEditing();
     if (editing_ != 0 || !acceptsInput() || focusables_.empty()) return;
     Vec2 dir;
     if (in.menuPressed(Action::MenuUp) && !navConsumedV_) dir = {0, -1};
@@ -643,6 +647,7 @@ bool UIContext::passwordField(const std::string& name, const Rect& rc, std::stri
 
 void UIContext::editText(const std::string& name) {
     focus_ = editing_ = id(name);
+    editingSeen_ = true;  // its field may come later in the frame, or the next one
     caret_ = anchor_ = static_cast<size_t>(-1);  // at the end (clamped by the field)
     dragSelect_ = false;
     if (app_) input().startTextInput(app_->window());
@@ -867,6 +872,7 @@ bool UIContext::textFieldImpl(const std::string& name, const Rect& rc, std::stri
         }
         clampCaret();
     }
+    if (editing_ == wid) editingSeen_ = true;  // 2.162.1
     if (changedNow) changed_ = true;
     float hot = anim(wid, hovered || isFocus || editing_ == wid);
     if (clippedOut(rc)) return changedNow;
