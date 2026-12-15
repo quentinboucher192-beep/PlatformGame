@@ -47494,6 +47494,7 @@
     "game/ghost/MeasurePoints.cpp",
     "game/ghost/ReplayLibrary.cpp",
     "game/ghost/StartPosStore.cpp",
+    "game/levels/CampaignPipeline.cpp",
     "game/levels/LevelData.cpp",
     "game/online/AsterionBody.cpp",
     "game/online/CampaignRevisions.cpp",
@@ -97092,6 +97093,12 @@
    ]
   },
   {
+   "fr": "Sceaux : gardés tels que modifiés dans l'éditeur",
+   "where": [
+    "editors/level_editor/LevelEditorCampaign.cpp"
+   ]
+  },
+  {
    "fr": "Sceaux : {0} porte ajoutée contre les raccourcis qui évitent un checkpoint",
    "where": [
     "editors/level_editor/LevelEditorCampaign.cpp"
@@ -101850,6 +101857,30 @@
   },
   {
    "fr": "Stations de pouvoirs : ce niveau n'a pas d'emplacements de pouvoirs",
+   "where": [
+    "editors/level_editor/LevelEditorCampaign.cpp"
+   ]
+  },
+  {
+   "fr": "Stations de pouvoirs : gardées telles que modifiées dans l'éditeur ({0} station, {1} tablette)",
+   "where": [
+    "editors/level_editor/LevelEditorCampaign.cpp"
+   ]
+  },
+  {
+   "fr": "Stations de pouvoirs : gardées telles que modifiées dans l'éditeur ({0} station, {1} tablettes)",
+   "where": [
+    "editors/level_editor/LevelEditorCampaign.cpp"
+   ]
+  },
+  {
+   "fr": "Stations de pouvoirs : gardées telles que modifiées dans l'éditeur ({0} stations, {1} tablette)",
+   "where": [
+    "editors/level_editor/LevelEditorCampaign.cpp"
+   ]
+  },
+  {
+   "fr": "Stations de pouvoirs : gardées telles que modifiées dans l'éditeur ({0} stations, {1} tablettes)",
    "where": [
     "editors/level_editor/LevelEditorCampaign.cpp"
    ]
@@ -109729,6 +109760,7 @@
     "game/achievements/Achievements.cpp",
     "game/enemies/EnemyDefinition.cpp",
     "game/enemies/EnemyPackage.cpp",
+    "game/levels/CampaignPipeline.cpp",
     "game/levels/LevelData.cpp",
     "game/planets/PlanetData.cpp",
     "ui/screens/AdminAssets.cpp",
@@ -129364,6 +129396,12 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp",
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Éditeur de niveaux (campagne) : une tablette de pouvoir ou un sceau supprimés à la main ne réapparaissent plus à la publication ; les stations et les sceaux modifiés dans l'éditeur sont gardés tels quels.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {

@@ -387,7 +387,16 @@ void LevelEditorScene::markChanged(const std::string& label) {
         return;
     }
     checksDirty_ = true;
-    if (history_.commit(level_.toJson(), label)) {
+    Json doc = level_.toJson();
+    // 2.165: a power station or a seal changed by hand in a campaign level (a tablet deleted…): the publication keeps
+    // them as they are instead of placing them again (CampaignPipeline, kStationsByHand / kSealsByHand).
+    bool byHand = false;
+    if (campaignMode_ && !jget<bool>(level_.metadata, kStationsByHand, false) && powerStationObjects(history_.current()) != powerStationObjects(doc))
+        level_.metadata[kStationsByHand] = byHand = true;
+    if (campaignMode_ && !jget<bool>(level_.metadata, kSealsByHand, false) && sealObjects(history_.current()) != sealObjects(doc))
+        level_.metadata[kSealsByHand] = byHand = true;  // the same for the seals
+    if (byHand) doc = level_.toJson();
+    if (history_.commit(doc, label)) {
         dirty_ = true;
         previewDirty_ = true;
         previewDelay_ = 0.12f;

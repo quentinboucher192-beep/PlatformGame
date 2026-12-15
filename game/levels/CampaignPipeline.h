@@ -17,9 +17,22 @@ struct CampaignPipelineReport {
     int stations = 0;        // power stations planned (each: a sign and its tablets)
     int tablets = 0;
     int stationsRemoved = 0; // the stations of before, replaced by the new plan
+    bool sealsKept = false;     // 2.165: the seals changed by hand (kSealsByHand): none added
+    bool stationsKept = false;  // 2.165: changed by hand in the editor (kStationsByHand): kept as they are, not planned again
     DifficultyRating rating;
     std::vector<std::string> notes;  // what the admin should know (a checkpoint skipped…)
 };
+
+/// 2.165: the level's metadata set by the editor once an administrator changes a power station by hand (a tablet
+/// or a sign deleted, moved, added, its power changed): the pipeline keeps the stations as they are instead of
+/// planning them again (a tablet deleted no longer comes back at the publication).
+inline constexpr const char* kStationsByHand = "stationsByHand";
+/// The station objects (tablets and signs placed by the pipeline) of a level's JSON (LevelData::toJson), in order.
+Json powerStationObjects(const Json& level);
+/// 2.165: the same for the seals (gates against the shortcuts): once one is deleted, moved or added by hand, the
+/// pipeline adds none (a gate deleted no longer comes back).
+inline constexpr const char* kSealsByHand = "sealsByHand";
+Json sealObjects(const Json& level);
 
 /// The steps of the campaign pipeline of tools/levelgen, on ONE level edited by an
 /// administrator before it is published as a revision (ADMINISTRATION › Campagne), so that it

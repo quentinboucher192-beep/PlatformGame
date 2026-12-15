@@ -207,11 +207,18 @@ void LevelEditorScene::modalPublish(const Rect& c) {
         const CampaignPipelineReport& rep = ce.prepared->report;
         ui.label("Étapes de la campagne (comme tools/levelgen) :", {c.x, y}, 19, ui.theme().accent, Align::Left, FontFace::Bold);
         y += ui.s(34);
-        line(rep.gatesAdded > 0 ? "Sceaux : " + std::to_string(rep.gatesAdded) + (rep.gatesAdded > 1 ? " portes ajoutées" : " porte ajoutée") +
-                                      " contre les raccourcis qui évitent un checkpoint"
-                                : std::string("Sceaux : aucun raccourci ne contourne un checkpoint"),
-             ui.theme().text);
-        if (level_.powerSlots() > 0)
+        if (rep.sealsKept)  // 2.165
+            line("Sceaux : gardés tels que modifiés dans l'éditeur", ui.theme().text);
+        else
+            line(rep.gatesAdded > 0 ? "Sceaux : " + std::to_string(rep.gatesAdded) + (rep.gatesAdded > 1 ? " portes ajoutées" : " porte ajoutée") +
+                                          " contre les raccourcis qui évitent un checkpoint"
+                                    : std::string("Sceaux : aucun raccourci ne contourne un checkpoint"),
+                 ui.theme().text);
+        if (level_.powerSlots() > 0 && rep.stationsKept)  // 2.165
+            line("Stations de pouvoirs : gardées telles que modifiées dans l'éditeur (" + std::to_string(rep.stations) +
+                     (rep.stations > 1 ? " stations, " : " station, ") + std::to_string(rep.tablets) + (rep.tablets > 1 ? " tablettes)" : " tablette)"),
+                 ui.theme().text);
+        else if (level_.powerSlots() > 0)
             line("Stations de pouvoirs : " + std::to_string(rep.stations) + (rep.stations > 1 ? " stations, " : " station, ") + std::to_string(rep.tablets) +
                      (rep.tablets > 1 ? " tablettes" : " tablette") + " (replacées sur le parcours modifié)",
                  ui.theme().text);

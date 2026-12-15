@@ -22302,6 +22302,12 @@
     "a modifié l'événement {0}": "changed the event {0}",
     "a programmé l'événement {0}": "scheduled the event {0}",
     "a supprimé l'événement {0}": "deleted the event {0}",
-    "Événement de Cosmic Online": "Cosmic Online event"
+    "Événement de Cosmic Online": "Cosmic Online event",
+    "Sceaux : gardés tels que modifiés dans l'éditeur": "Seals: kept as changed in the editor",
+    "Stations de pouvoirs : gardées telles que modifiées dans l'éditeur ({0} station, {1} tablette)": "Power stations: kept as changed in the editor ({0} station, {1} tablet)",
+    "Stations de pouvoirs : gardées telles que modifiées dans l'éditeur ({0} station, {1} tablettes)": "Power stations: kept as changed in the editor ({0} station, {1} tablets)",
+    "Stations de pouvoirs : gardées telles que modifiées dans l'éditeur ({0} stations, {1} tablette)": "Power stations: kept as changed in the editor ({0} stations, {1} tablet)",
+    "Stations de pouvoirs : gardées telles que modifiées dans l'éditeur ({0} stations, {1} tablettes)": "Power stations: kept as changed in the editor ({0} stations, {1} tablets)",
+    "Éditeur de niveaux (campagne) : une tablette de pouvoir ou un sceau supprimés à la main ne réapparaissent plus à la publication ; les stations et les sceaux modifiés dans l'éditeur sont gardés tels quels.": "Level editor (campaign): a power tablet or a seal deleted by hand no longer reappears when publishing; stations and seals changed in the editor are kept as they are."
   }
 }

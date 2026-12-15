@@ -275,6 +275,33 @@ TEST_CASE("Campaign revisions: the campaign steps (seals, power stations, rating
     CHECK(rep2.gatesAdded == 0 && rep2.stations == rep.stations && rep2.tablets == rep.tablets);
     CHECK(twice.objects.size() == out.objects.size());
     CHECK(twice.toJson().dump() == out.toJson().dump());
+    // 2.165: a tablet deleted by hand in the editor (kStationsByHand) stays deleted at the next publication.
+    LevelData edited = out;
+    auto tablet = std::find_if(edited.objects.begin(), edited.objects.end(),
+                               [](const LevelObject& o) { return o.type == "power_unlock" && o.prop<bool>("station", false); });
+    CHECK(tablet != edited.objects.end());
+    edited.objects.erase(tablet);
+    CHECK(powerStationObjects(edited.toJson()) != powerStationObjects(out.toJson()));
+    edited.metadata[kStationsByHand] = true;
+    CampaignPipelineReport rep3;
+    LevelData kept = prepareCampaignRevision(edited, content, 43, &rep3);
+    CHECK(rep3.stationsKept && rep3.tablets == rep.tablets - 1 && rep3.stationsRemoved == 0);
+    CHECK(powerStationObjects(kept.toJson()) == powerStationObjects(edited.toJson()));
+    // The same for the seals: with kSealsByHand none is added, even where the analyser wants a gate.
+    LevelData unsealed = out;
+    unsealed.objects.erase(std::remove_if(unsealed.objects.begin(), unsealed.objects.end(),
+                                          [](const LevelObject& o) { return o.type == "solid" && o.prop<bool>("seal", false); }),
+                           unsealed.objects.end());
+    unsealed.metadata[kSealsByHand] = true;
+    CampaignPipelineReport rep4;
+    LevelData noSeal = prepareCampaignRevision(unsealed, content, 44, &rep4);
+    CHECK(rep4.sealsKept && rep4.gatesAdded == 0 && sealObjects(noSeal.toJson()).empty());
+    if (!sealObjects(out.toJson()).empty()) {  // without the mark, the gates the analyser wants come back
+        unsealed.metadata.erase(kSealsByHand);
+        CampaignPipelineReport rep5;
+        prepareCampaignRevision(unsealed, content, 44, &rep5);
+        CHECK(rep5.gatesAdded > 0);
+    }
     // The fingerprint follows the revision number (a new hash for every revision).
     auto a = fingerprintRankedLevel(content, out.toJson());
     Json j = out.toJson();

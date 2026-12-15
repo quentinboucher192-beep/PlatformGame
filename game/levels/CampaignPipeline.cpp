@@ -46,6 +46,27 @@ bool isStation(const LevelObject& o) {
 
 }  // namespace
 
+Json powerStationObjects(const Json& level) {
+    Json out = Json::array();
+    const Json& objs = jfield(level, "objects", Json::array());
+    if (!objs.is_array()) return out;
+    for (const Json& o : objs) {
+        const std::string type = jstr(o, "type"), id = jstr(o, "id");
+        const bool tablet = type == "power_unlock" && jget<bool>(jfield(o, "props", Json::object()), "station", false);
+        if (tablet || (type == "sign" && id.rfind("station_sign_", 0) == 0)) out.push_back(o);
+    }
+    return out;
+}
+
+Json sealObjects(const Json& level) {
+    Json out = Json::array();
+    const Json& objs = jfield(level, "objects", Json::array());
+    if (!objs.is_array()) return out;
+    for (const Json& o : objs)
+        if (jstr(o, "type") == "solid" && jget<bool>(jfield(o, "props", Json::object()), "seal", false)) out.push_back(o);
+    return out;
+}
+
 LevelData prepareCampaignRevision(const LevelData& source, const ContentDatabase& content, int revision, CampaignPipelineReport* report) {
     CampaignPipelineReport rep;
     LevelData level = source;
@@ -68,7 +89,9 @@ LevelData prepareCampaignRevision(const LevelData& source, const ContentDatabase
         int n = 0;
         for (const auto& o : level.objects)
             if (o.id.rfind("seal_", 0) == 0) n = std::max(n, std::atoi(o.id.c_str() + 5));
+        rep.sealsKept = jget<bool>(level.metadata, kSealsByHand, false);  // 2.165: changed by hand: none added
         for (const Rect& g : gates) {
+            if (rep.sealsKept) break;
             bool known = std::any_of(level.objects.begin(), level.objects.end(), [&](const LevelObject& o) {
                 return o.type == "solid" && o.prop<bool>("seal", false) && o.rect.x == g.x && o.rect.h == g.h;
             });
@@ -91,7 +114,12 @@ LevelData prepareCampaignRevision(const LevelData& source, const ContentDatabase
     // level without its stations, then places those of the plan: the stations of before are
     // removed and the plan is made on the edited route (the same level always gets the same
     // stations, however many times it is published).
-    if (level.powerSlots() > 0) {
+    if (level.powerSlots() > 0 && jget<bool>(level.metadata, kStationsByHand, false)) {
+        // 2.165: changed by hand in the editor: kept as the administrator left them.
+        rep.stationsKept = true;
+        for (const auto& o : level.objects)
+            if (isStation(o)) ++(o.type == "sign" ? rep.stations : rep.tablets);
+    } else if (level.powerSlots() > 0) {
         size_t before = level.objects.size();
         level.objects.erase(std::remove_if(level.objects.begin(), level.objects.end(), isStation), level.objects.end());
         rep.stationsRemoved = static_cast<int>(before - level.objects.size());
