@@ -77203,6 +77203,12 @@
    ]
   },
   {
+   "fr": "Pas de révision haute résolution en ligne : l'original ou une révision ×1",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "Pas de startpos ici",
    "where": [
     "ui/screens/TrainingSession.cpp"
@@ -94602,6 +94608,7 @@
   {
    "fr": "Résolution",
    "where": [
+    "server/site/assets.js",
     "ui/screens/ContentManagerScene.cpp"
    ]
   },
@@ -112288,6 +112295,18 @@
    ]
   },
   {
+   "fr": "Une révision ×2 est en ligne",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
+   "fr": "Une révision ×4 est en ligne",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "Une salve de projectiles en éventail : glissez-vous entre deux tirs ou sautez par-dessus.",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -126464,6 +126483,12 @@
    ]
   },
   {
+   "fr": "×1",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "×1 (taille d'origine)",
    "where": [
     "server/site/atelier.js"
@@ -126476,6 +126501,12 @@
    ]
   },
   {
+   "fr": "×2",
+   "where": [
+    "server/site/assets.js"
+   ]
+  },
+  {
    "fr": "×2 (accéléré)",
    "where": [
     "ui/screens/AdminRaids.cpp"
@@ -126485,6 +126516,12 @@
    "fr": "×2 ou ×4 : la même image, plus détaillée, sur la même grille à l'échelle ; le jeu la dessine à la taille de l'original.",
    "where": [
     "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "×4",
+   "where": [
+    "server/site/assets.js"
    ]
   },
   {

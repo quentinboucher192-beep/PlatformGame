@@ -61,6 +61,12 @@ const STATE_CHIP = {
     doing: [N_("En cours"), N_("En cours de dessin, ou une révision proposée ou en essai")],
     done: [N_("Modifiés"), N_("Une révision est en ligne")],
 };
+// 2.164: the resolution of a PNG texture online (the « Résolution » chips): its original, or a ×2 / ×4 revision published.
+const SCALE_CHIP = {
+    x1: [N_("×1"), N_("Pas de révision haute résolution en ligne : l'original ou une révision ×1")],
+    x2: [N_("×2"), N_("Une révision ×2 est en ligne")],
+    x4: [N_("×4"), N_("Une révision ×4 est en ligne")],
+};
 const GLYPH = { sound: "♪", music: "♫", font: "Aa", data: "{ }", text: "TXT", other: "•", image: "▦", animation: "▶" };
 
 let S = null;
@@ -83,7 +89,7 @@ function hashOf(fiche) {
 
 function remember() {
     history.replaceState(null, "", hashOf(S.fiche));
-    save(KEY, { folder: S.folder, asset: S.asset, type: S.type, ext: S.ext, state: S.state });
+    save(KEY, { folder: S.folder, asset: S.asset, type: S.type, ext: S.ext, state: S.state, scale: S.scale });
 }
 
 function failed(e) {
@@ -168,12 +174,19 @@ function stateOf(a) {
     return c?.published ? "done" : "todo";
 }
 
-const CHIP_OF = { type: (a) => a.type, ext: extOf, state: stateOf };
-const chipsOn = () => S.type !== "all" || S.ext !== "all" || S.state !== "all";
+/** The scale online of a PNG texture (SCALE_CHIP): « x1 », « x2 », « x4 »; null for a file that is not one. */
+function scaleOf(a) {
+    if (a.type !== "image" || !/\.png$/i.test(a.path)) return null;
+    return "x" + (S.changes.get(a.path)?.published?.scale ?? 1);
+}
+
+const CHIP_OF = { type: (a) => a.type, ext: extOf, state: stateOf, scale: scaleOf };
+const CHIP_KEYS = ["type", "ext", "state", "scale"];
+const chipsOn = () => CHIP_KEYS.some((k) => S[k] !== "all");
 
 /** `list` through the chips (type, extension, state), but for the row `skip`: its own counts leave it aside. */
 function chipFilter(list, skip = null) {
-    for (const key of ["type", "ext", "state"]) if (key !== skip && S[key] !== "all") list = list.filter((a) => CHIP_OF[key](a) === S[key]);
+    for (const key of CHIP_KEYS) if (key !== skip && S[key] !== "all") list = list.filter((a) => CHIP_OF[key](a) === S[key]);
     return list;
 }
 
@@ -1307,7 +1320,7 @@ function applyHash(st) {
 
 // ------------------------------------------------------------------ page
 
-/** One row of chips (`key`: type, ext, state) over `base`, the assets of the view: each chip with the number of those
+/** One row of chips (`key`: type, ext, state, scale) over `base`, the assets of the view: each chip with the number of those
  *  the other rows let through that it would show. */
 function chipRow(key, label, entries, base) {
     const pool = chipFilter(base, key);
@@ -1353,6 +1366,7 @@ function renderChips(base) {
         chipRow("type", t("Type"), Object.keys(TYPE_CHIP).filter((k) => present.has(k)).map((k) => [k, t(TYPE_CHIP[k])]), base),
         chipRow("ext", t("Extension"), S.exts.map((e) => [e, e ? "." + e : t("sans extension")]), base),
         chipRow("state", t("État des PNG"), Object.entries(STATE_CHIP).map(([k, [text, title]]) => [k, t(text), t(title)]), base),
+        chipRow("scale", t("Résolution"), Object.entries(SCALE_CHIP).map(([k, [text, title]]) => [k, t(text), t(title)]), base),
     );
 }
 
@@ -1394,6 +1408,7 @@ export async function renderAssets(main, context) {
         type: typeof kept.type === "string" && (kept.type === "all" || kept.type in TYPE_CHIP) ? kept.type : "all",
         ext: "all",
         state: typeof kept.state === "string" && kept.state in STATE_CHIP ? kept.state : "all",
+        scale: typeof kept.scale === "string" && kept.scale in SCALE_CHIP ? kept.scale : "all",
         limit: PAGE,
         open: new Set(),
         changes: new Map(),

@@ -22205,6 +22205,12 @@
     "Un compagnon caché sur l'écran Compagnon ne se montre pas non plus aux autres joueurs. C'est un affichage seulement : les parties, les replays et les classements ne changent pas.": "A companion hidden on the Companion screen is not shown to the other players either. Display only: games, replays and rankings do not change.",
     "Compagnons : les huit compagnons sont maintenant de vrais dessins, ombrés et détourés, au lieu de formes géométriques : ailes de la chouette et du bébé dragon qui battent, queue enflammée de la salamandre, tentacules de la méduse, pousse de l'esprit-feuille, branches de la petite étoile et volutes de l'ombre qui tournent, crêtes de flammes ou de feuilles qui ondulent, œuf ombré qui se fissure.": "Companions: the eight companions are now real drawings, shaded and outlined, instead of geometric shapes: the owl's and the baby dragon's wings beat, the salamander's tail burns at its tip, the jellyfish's tentacles wave, the leaf spirit's sprout sways, the little star's points and the shadow's wisps turn, crests of flames or leaves ripple, and the shaded egg cracks.",
     "Leurs couleurs, leurs humeurs, leurs regards et leurs évolutions restent les mêmes, en partie comme dans les menus, en coopération et en raid.": "Their colours, moods, looks and evolutions stay the same, in play as in the menus, in co-op and in raids.",
-    "Compagnons": "Companions"
+    "Compagnons": "Companions",
+    "×1": "×1",
+    "×2": "×2",
+    "×4": "×4",
+    "Pas de révision haute résolution en ligne : l'original ou une révision ×1": "No high-resolution revision online: the original or a ×1 revision",
+    "Une révision ×2 est en ligne": "A ×2 revision is online",
+    "Une révision ×4 est en ligne": "A ×4 revision is online"
   }
 }
