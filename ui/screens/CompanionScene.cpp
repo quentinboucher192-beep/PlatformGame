@@ -85,7 +85,8 @@ public:
         // How lumen comes, at the bottom.
         const std::string how =
             "Lumen : terminer un niveau, le terminer pour la première fois, ses éclats, reliques et secrets, les boss vaincus, la médaille. "
-            "Le premier niveau terminé chaque jour compte double, triple dès 7 jours d'affilée. Les entraînements ne comptent pas.";
+            "Le premier niveau terminé chaque jour compte double, triple dès 7 jours d'affilée ; après 5 niveaux dans la journée, "
+            "chacun rapporte moitié moins. Les entraînements ne comptent pas.";
         const float hw = W - margin * 2.0f;
         float hf = 16.0f;
         while (hf > 11.0f && ui.text().measureWrapped(how, FontFace::Body, ui.s(hf), hw).y > ui.s(50)) hf -= 1.0f;
@@ -189,7 +190,9 @@ private:
         }
         y += ui.s(44);
         if (c.hatched) {
-            const std::string line = std::string(Companion::stageName(c.stage())) + " · niveau " + std::to_string(c.level());
+            std::string line = std::string(Companion::stageName(c.stage())) + " · niveau " + std::to_string(c.level());
+            if (c.stars() == 1) line += " · 1 étoile";
+            else if (c.stars() > 1) line += " · " + std::to_string(c.stars()) + " étoiles";
             fitted(ui, line, {centre.x, y}, 20, w, ui.theme().accent, Align::Center, FontFace::Bold);
         } else {
             fitted(ui, "Quelque chose bouge à l'intérieur…", {centre.x, y}, 20, w, ui.theme().accent, Align::Center, FontFace::Bold);
@@ -197,13 +200,12 @@ private:
         y += ui.s(30);
         // Lumen: this level's bar.
         const int lv = c.level(), from = Companion::xpForLevel(lv), to = Companion::xpForLevel(lv + 1);
-        const bool maxed = lv >= Companion::kMaxLevel;
-        const std::string xpText = maxed ? std::to_string(c.xp) + " lumen · niveau maximum"
-                                         : std::to_string(c.xp - from) + " / " + std::to_string(to - from) + " lumen";
+        const std::string xpText = std::to_string(c.xp - from) + " / " + std::to_string(to - from) + " lumen" +
+                                   (lv >= Companion::kSupernovaLevel ? " · prochaine étoile" : "");
         fitted(ui, xpText, {centre.x, y}, 17, w, ui.theme().textDim, Align::Center);
         y += ui.s(28);
         const Rect bar{x, y, w, barH};
-        const float k = maxed ? 1.0f : std::clamp(static_cast<float>(c.xp - from) / static_cast<float>(std::max(1, to - from)), 0.0f, 1.0f);
+        const float k = std::clamp(static_cast<float>(c.xp - from) / static_cast<float>(std::max(1, to - from)), 0.0f, 1.0f);
         ui.r().fillRoundedRect(bar, barH * 0.5f, Color{30, 40, 64, 255});
         if (k > 0.0f) {
             const Rect fill{bar.x, bar.y, std::max(barH, bar.w * k), bar.h};
@@ -340,7 +342,7 @@ private:
         for (size_t i = 0; i < list.size(); ++i) {
             const CompanionColour& col = list[i];
             const Rect cr{r.x + pad + cell * static_cast<float>(i) + ui.s(2), top, cell - ui.s(4), h};
-            const bool unlocked = c.level() >= col.level, chosen = c.colourInfo().id == std::string(col.id);
+            const bool unlocked = c.colourUnlocked(col), chosen = c.colourInfo().id == std::string(col.id);
             bool hovered = false;
             if (ui.hotspot(std::string("colour#") + col.id, cr, &hovered) && unlocked && !chosen) {
                 c.colour = col.id;

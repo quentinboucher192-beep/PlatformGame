@@ -166,4 +166,20 @@ describe("copies of the progression", () => {
         const fits = { pad: "x".repeat(512 * 1024 - 20) };
         expect((await api("PUT", `${V}/players/me/progress-copy`, { token: p.token, body: copyBody(1, files(fits)) })).status).toBe(201);
     });
+
+    it("2.161: carries the companion (companion), an object of 16 KB at most", async () => {
+        const p = await registerPlayer("Lumi");
+        const files = (companion: unknown) => ({ files: { progress: { completedLevels: ["sylvanox_01"] }, companion } });
+        const companion = { hatched: true, name: "Pixel", xp: 9000, colour: "cyan", streak: 3, lastDay: 20774 };
+        const ok = await api("PUT", `${V}/players/me/progress-copy`, { token: p.token, body: copyBody(1, files(companion)) });
+        expect(ok.status, JSON.stringify(ok.body)).toBe(201);
+        const objects = (await env.STORAGE.list({ prefix: `progress/${p.id}/` })).objects;
+        const kept = JSON.parse(await (await env.STORAGE.get(objects[0]!.key))!.text());
+        expect(kept.files.companion).toEqual(companion);
+        for (const bad of [copyBody(1, files([1])), copyBody(1, files({ pad: "x".repeat(16 * 1024) }))]) {
+            const r = await api("PUT", `${V}/players/me/progress-copy`, { token: p.token, body: bad });
+            expect(r.status).toBe(400);
+            expect(JSON.stringify(r.body)).toContain("files.companion"); // what a game falls back on (sent without it)
+        }
+    });
 });

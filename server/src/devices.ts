@@ -30,9 +30,10 @@ const NAME_MAX = 40;
 export const PROGRESS_COPIES_KEPT = 5;
 export const MAX_PROGRESS_COPY_BYTES = 4 * 1024 * 1024;
 /** 2.55: `stats` (the « Statistiques » screen, saves/stats.json): the game keeps it under 300 KB. */
-const PROGRESS_FILES = ["progress", "records", "boss_stats", "achievements", "collection", "segments", "training", "stats"] as const;
+/** 2.161: `companion` (Nova's companion, saves/companion.json: display only, never ranked). */
+const PROGRESS_FILES = ["progress", "records", "boss_stats", "achievements", "collection", "segments", "training", "stats", "companion"] as const;
 /** Size limits of some files of a copy (UTF-8 bytes of their JSON), on top of the whole copy's. */
-export const PROGRESS_FILE_MAX_BYTES: Readonly<Record<string, number>> = { stats: 512 * 1024 };
+export const PROGRESS_FILE_MAX_BYTES: Readonly<Record<string, number>> = { stats: 512 * 1024, companion: 16 * 1024 };
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 

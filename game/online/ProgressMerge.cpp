@@ -1,3 +1,4 @@
+#include "game/companion/Companion.h"
 #include "game/online/ProgressMerge.h"
 
 #include <algorithm>
@@ -222,7 +223,7 @@ Json mergeStatsJson(const Json& mine, const Json& theirs, int today) {
 }
 
 const std::vector<std::string>& progressCopyParts() {
-    static const std::vector<std::string> parts = {"progress", "records", "boss_stats", "achievements", "collection", "stats"};
+    static const std::vector<std::string> parts = {"progress", "records", "boss_stats", "achievements", "collection", "stats", "companion"};
     return parts;
 }
 
@@ -240,6 +241,7 @@ Json mergeProgressCopyFiles(const Json& mine, const Json& theirs, int today) {
         else if (part == "boss_stats") out[part] = mergeBossStatsJson(a, b);
         else if (part == "achievements") out[part] = mergeAchievementsJson(a, b);
         else if (part == "stats") out[part] = mergeStatsJson(a, b, today > 0 ? today : localDay());
+        else if (part == "companion") out[part] = Companion::merge(a, b);  // 2.161
         else out[part] = mergeCollectionJson(a, b);
     }
     return out;

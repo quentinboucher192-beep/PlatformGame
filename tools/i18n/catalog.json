@@ -215,6 +215,12 @@
    ]
   },
   {
+   "fr": "(moitié : plus de 5 niveaux aujourd'hui)",
+   "where": [
+    "ui/screens/ResultsScene.cpp"
+   ]
+  },
+  {
    "fr": "(médaille {0})",
    "where": [
     "game/progression/NewsCenter.cpp"
@@ -1030,6 +1036,12 @@
    "fr": "1 à {0} opérations",
    "where": [
     "server/src/live.ts"
+   ]
+  },
+  {
+   "fr": "1 étoile",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
    ]
   },
   {
@@ -6087,6 +6099,12 @@
    "fr": "Après le point de contrôle « {0} »",
    "where": [
     "ui/screens/BossStatsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Après les 5 premiers niveaux terminés dans la journée, chacun rapporte moitié moins de lumen : revenir chaque jour compte plus que tout jouer d'un coup. Le bonus du jour et la série ne changent pas.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -22682,6 +22700,12 @@
    "fr": "Compagnon",
    "where": [
     "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
+   "fr": "Compagnon : un rythme plus long. Il grandit maintenant jusqu'au niveau 50 (Supernova après environ trois mois de jeu régulier), puis gagne des niveaux « étoiles » sans fin : une couronne d'étoiles au-dessus de lui, un anneau doré toutes les dix.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -56926,6 +56950,12 @@
    ]
   },
   {
+   "fr": "Le compagnon est maintenant sauvegardé avec ton compte, dans les copies de la progression : il revient quand tu restaures une copie sur un autre ordinateur.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Le compte cible est fermé ou suspendu.",
    "where": [
     "game/online/AccountMigration.cpp",
@@ -65359,7 +65389,7 @@
    ]
   },
   {
-   "fr": "Lumen : terminer un niveau, le terminer pour la première fois, ses éclats, reliques et secrets, les boss vaincus, la médaille. Le premier niveau terminé chaque jour compte double, triple dès 7 jours d'affilée. Les entraînements ne comptent pas.",
+   "fr": "Lumen : terminer un niveau, le terminer pour la première fois, ses éclats, reliques et secrets, les boss vaincus, la médaille. Le premier niveau terminé chaque jour compte double, triple dès 7 jours d'affilée ; après 5 niveaux dans la journée, chacun rapporte moitié moins. Les entraînements ne comptent pas.",
    "where": [
     "ui/screens/CompanionScene.cpp"
    ]
@@ -98540,6 +98570,12 @@
    ]
   },
   {
+   "fr": "Si tu avais déjà un compagnon, son niveau est recalculé avec le nouveau rythme ; les couleurs déjà débloquées restent.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Sierra Leone",
    "where": [
     "data/online/countries.json",
@@ -118846,6 +118882,12 @@
    ]
   },
   {
+   "fr": "{0} / {1} lumen · prochaine étoile",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} / {1} membres · {2}",
    "where": [
     "ui/screens/ClanScene.cpp"
@@ -122107,12 +122149,6 @@
    ]
   },
   {
-   "fr": "{0} lumen · niveau maximum",
-   "where": [
-    "ui/screens/CompanionScene.cpp"
-   ]
-  },
-  {
    "fr": "{0} m)",
    "where": [
     "ui/screens/PassageWaitView.cpp"
@@ -125030,6 +125066,7 @@
    "fr": "{0} étoiles",
    "where": [
     "ui/screens/CollectionScene.cpp",
+    "ui/screens/CompanionScene.cpp",
     "ui/screens/ProfileBadgesUi.cpp"
    ]
   },

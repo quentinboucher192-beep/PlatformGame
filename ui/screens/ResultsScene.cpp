@@ -310,6 +310,7 @@ void ResultsScene::render(float /*alpha*/) {
         else if (d_.companion.total > 0) {  // 2.160: what the companion got
             note = g_.companion.displayName() + " : +" + std::to_string(d_.companion.total) + " lumen";
             if (d_.companion.multiplier > 1) note += " (bonus du jour ×" + std::to_string(d_.companion.multiplier) + ")";
+            else if (d_.companion.reduced) note += " (moitié : plus de 5 niveaux aujourd'hui)";
             if (d_.companion.levelAfter > d_.companion.levelBefore) note += " · niveau " + std::to_string(d_.companion.levelAfter) + " !";
         }
         if (!note.empty()) {

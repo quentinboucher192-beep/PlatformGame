@@ -40,10 +40,12 @@ copie de la progression.
 ## Copies de la progression
 
 Le jeu envoie une copie de ses sauvegardes (`progress`, `records`, `boss_stats`, `achievements`,
-`collection`, et depuis la 2.55 `stats`, l'écran Statistiques) avec un résumé : après les parties (au plus toutes les 10 minutes), à chaque
+`collection`, depuis la 2.55 `stats`, l'écran Statistiques, et depuis la 2.161 `companion`, le compagnon de Nova) avec un résumé : après les parties (au plus toutes les 10 minutes), à chaque
 connexion, et sur demande. Le serveur en garde 5 par compte, dans le bucket privé
 (`progress/<joueur>/…`), supprimées avec le compte, avec le nom de l'ordinateur qui l'a envoyée
 (2.50). Elles servent à migrer vers un nouveau compte (2.50, ci-dessous) et aux admins.
+Un serveur plus ancien que le jeu refuse le fichier `companion` : le jeu renvoie alors ses copies sans
+lui (jusqu'à son prochain lancement), le reste de la progression reste à l'abri.
 
 ## Migrer vers un nouveau compte (2.50)
 

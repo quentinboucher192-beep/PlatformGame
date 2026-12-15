@@ -1,6 +1,6 @@
 [← Retour à l'accueil (README)](../README.md)
 
-# Le compagnon de Nova (2.160)
+# Le compagnon de Nova (2.160, rythme et compte : 2.161)
 
 Un petit être de lumière qui accompagne Nova. Il naît d'un **œuf stellaire** (menu principal ›
 icône du compagnon › « Faire éclore »), la suit ensuite dans chaque niveau et grandit avec les
@@ -36,17 +36,34 @@ réapparitions) rapporte des **lumen** (`Companion::runLumen`) :
 
 **Bonus du jour** : le premier niveau terminé d'une journée (heure locale) compte **×2**, et
 **×3** dès **7 jours d'affilée**. Un jour sans niveau terminé remet la série à 1.
+**2.161** : après les **5 premiers niveaux** terminés dans la journée, chacun rapporte **moitié
+moins** (revenir chaque jour compte plus que tout jouer d'un coup).
 
-Niveaux 1 à 30 (`Companion::xpForLevel` : 60 × (n − 1) + 12 × (n − 1)(n − 2) lumen pour le
-niveau n). Cinq stades : **Étincelle** (1), **Lueur** (5 : une queue et deux flammes),
-**Feu follet** (12 : des étincelles en orbite), **Astre** (20 : des rayons, une couronne),
-**Supernova** (30 : un anneau). Neuf couleurs, chacune ouverte par un niveau (Cyan 1, Ambre 3,
-Violet 6, Rose 9, Émeraude 13, Solaire 17, Givre 21, Nébuleuse 25, Supernova 30).
+**2.161 : niveaux 1 à 50, puis des niveaux « étoiles » sans fin.** Jusqu'à 50,
+`Companion::xpForLevel` : 120 × (n − 1) + 30 × (n − 1)(n − 2) lumen pour le niveau n (76 440 pour
+Supernova) ; ensuite chaque niveau coûte 2 500 lumen de plus et ajoute une **étoile** (une
+couronne de 10 étoiles au plus au-dessus de lui, un anneau doré par dizaine, trois au plus).
+Repères (joueur régulier, environ 4 niveaux par jour, `tests/test_companion.cpp`) : la campagne
+seule mène vers le niveau 15, Supernova arrive après environ trois mois, une étoile tous les
+trois jours ensuite.
+
+Cinq stades : **Étincelle** (1), **Lueur** (8 : une queue et deux flammes), **Feu follet**
+(18 : des étincelles en orbite), **Astre** (32 : des rayons, une couronne), **Supernova** (50 :
+un anneau). Neuf couleurs, chacune ouverte par un niveau (Cyan 1, Ambre 4, Violet 8, Rose 13,
+Émeraude 18, Solaire 25, Givre 32, Nébuleuse 40, Supernova 50). Une sauvegarde de la 2.160
+(niveaux 1 à 30, plus rapides) garde les couleurs qu'elle avait ouvertes ; son niveau est
+recompté avec les règles de la 2.161.
 
 ## Règles techniques
 
 * **Affichage seul** : la simulation, les replays, les empreintes et les classements ne lisent
   jamais le compagnon ; il est dessiné après le monde, en formes (aucune texture).
-* Sauvegarde locale : `saves/companion.json` (`SaveFile`, version 1). Hors ligne, sans compte.
+* Sauvegarde locale : `saves/companion.json` (`SaveFile`, version 2 ; la version 1 de la 2.160
+  est migrée). Jouable hors ligne et sans compte.
+* **2.161, avec un compte** : le compagnon voyage dans les copies de la progression (fichier
+  `companion`, `docs/online/DEVICES.md`). En restaurant une copie : le plus de lumen, la série du
+  dernier jour joué, le meilleur de chaque compteur ; le nom, la couleur et l'affichage choisis
+  sur cet ordinateur restent (`Companion::merge`). Les lumen sont calculés par le jeu : le
+  serveur borne la taille du fichier, ce n'est pas un anti-triche (rien de classé n'en dépend).
 * Les lumen viennent des vraies parties (`RunResult` du niveau terminé) : aucune donnée fictive.
 * Tests : `tests/test_companion.cpp`.

@@ -705,6 +705,7 @@ Json GameServices::progressCopyBody(bool withStats) const {
                   {"achievements", achievements.toJson()},
                   {"collection", collection.toJson()}};
     if (withStats) files["stats"] = playStats.data().toJson();  // 2.55: the « Statistiques » screen
+    if (!companionCopyRefused_) files["companion"] = companion.toJson();  // 2.161
     return {{"format", "cosmic.progress_copy"}, {"game_version", std::string(COSMIC_VERSION_STRING)}, {"summary", summary}, {"files", files}};
 }
 
@@ -730,6 +731,8 @@ GameServices::RestoreOutcome GameServices::restoreProgressCopy(const Json& files
     bossStats.fromJson(merged["boss_stats"]);
     achievements.fromJson(merged["achievements"]);
     collection.fromJson(merged["collection"]);
+    const bool withCompanion = merged.contains("companion") && merged["companion"].is_object() && !merged["companion"].empty();
+    if (withCompanion) companion.fromJson(merged["companion"]);  // 2.161
     bossStats.touch();
     // 2.55: the statistics (written on their worker thread, like after a run).
     if (files.contains("stats")) {
@@ -749,6 +752,7 @@ GameServices::RestoreOutcome GameServices::restoreProgressCopy(const Json& files
     save(bossStats.save(), "boss_stats");
     save(achievements.save(), "achievements");
     save(collection.save(), "collection");
+    if (withCompanion) save(companion.save(), "companion");
     checkAchievements(false);
     progressCopyDue = true;
     if (!failed.empty()) {
@@ -801,6 +805,11 @@ void GameServices::sendPreparedCopies() {
             if (r.ok) {
                 progressCopyDue = false;
                 progressCopyWait_ = 600.0f;  // at most every 10 minutes
+            } else if (!companionCopyRefused_ && r.status == 400 && r.details.dump().find("files.companion") != std::string::npos) {
+                // 2.161: a server older than the game does not know the companion's file yet: the
+                // copies go without it (this session), the rest of the progression is kept safe.
+                companionCopyRefused_ = true;
+                progressCopyWait_ = 2.0f;
             } else {
                 progressCopyWait_ = 120.0f;  // again in 2 minutes
             }

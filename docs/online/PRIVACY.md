@@ -117,7 +117,7 @@
 | Clés de spectateur d'un raid ou d'un salon de coopération en ligne regardé par un ami : le joueur regardé et l'échéance de la clé, jamais qui la tient ; ce qui est regardé (les commandes de jeu que le relais donne à chaque joueur du groupe) existait déjà | mémoire du salon (Durable Object `CoopRoom`), **jamais écrite** | — (le salon ne le dit à personne) | 15 secondes sans renouvellement ; aussitôt à la fin de la partie, quand le réglage est décoché ou la présence masquée |
 | Journal de sécurité (action, empreinte d'IP) | D1 `audit_log` | opérateurs | 180 jours |
 | Compteurs de limitation (empreintes) | D1 `rate_limits` | personne | 24 heures |
-| Copies de la progression envoyées par le jeu (2.47 : `progress`, `records`, `boss_stats`, `achievements`, `collection` ; 2.55 : `stats`, l'écran Statistiques), avec le nom de l'ordinateur | R2 privé `progress/` + D1 `progress_copies` | vous (restauration après « Migrer vers un nouveau compte ») et les admins ; jamais les autres joueurs | les 5 plus récentes ; supprimées avec votre compte |
+| Copies de la progression envoyées par le jeu (2.47 : `progress`, `records`, `boss_stats`, `achievements`, `collection` ; 2.55 : `stats`, l'écran Statistiques ; 2.161 : `companion`, le compagnon), avec le nom de l'ordinateur | R2 privé `progress/` + D1 `progress_copies` | vous (restauration après « Migrer vers un nouveau compte ») et les admins ; jamais les autres joueurs | les 5 plus récentes ; supprimées avec votre compte |
 | Copies de sauvegarde de toutes les données ci-dessus, sauf les sessions et les compteurs (voir [BACKUP.md](BACKUP.md)) | R2 privé `backups/` ; fichier `.cpbk` chiffré quand un admin le télécharge | comptes admin | automatiques : 14 jours ; avant un import : 30 jours ; manuelles : jusqu'à ce que 10 plus récentes existent |
 
 ## Ce que voit un administrateur (2.75.3)
@@ -220,6 +220,7 @@ vérification de son empreinte SHA-256.
 | `saves/boss_stats.json` | statistiques des boss (victoires, défaites, combats et phases sans dégât) : seulement dans la copie privée de la progression, pour le compte connecté |
 | `saves/achievements.json` | succès débloqués et compteurs de partie (sauts, ennemis vaincus…) : seule la liste des succès est envoyée, au compte connecté |
 | `saves/stats.json` | écran Statistiques (compteurs par jour, tranches des niveaux, tentatives de boss, segments des niveaux classiques ; aucune position, aucune donnée personnelle) : seulement dans la copie privée de la progression (2.55), pour le compte connecté |
+| `saves/companion.json` | le compagnon de Nova (nom choisi, lumen, couleur, série de jours) : seulement dans la copie privée de la progression (2.161), pour le compte connecté |
 | `saves/segments.json` | temps de passage de vos dernières courses et meilleurs segments : jamais envoyés |
 | `ghosts/` | fantômes : vos courses (`local/`), replays téléchargés (`cache/`, limité en taille), replays importés (`files/`) : jamais envoyés |
 

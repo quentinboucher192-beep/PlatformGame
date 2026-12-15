@@ -59,6 +59,7 @@ CompanionPose companionPose(const Companion& c) {
     p.core = col.core;
     p.glow = col.glow;
     p.shifting = col.shifting;
+    p.stars = c.hatched ? c.stars() : 0;
     return p;
 }
 
@@ -131,6 +132,25 @@ void drawCompanion(Renderer& r, Vec2 c0, float size, const CompanionPose& p, flo
             const float len = R * (st >= 4 ? 0.62f : 0.55f) * (1.0f + 0.12f * std::sin(t * 6.0f + i * 1.3f)) * (i == (n - 1) / 2 && n % 2 ? 1.25f : 1.0f);
             const Vec2 d{std::cos(ang), std::sin(ang)}, q{-d.y, d.x}, base = c + d * (R * 0.82f);
             r.fillTriangle(base + q * (R * 0.2f), base - q * (R * 0.2f), base + d * len, fade(st >= 4 ? core : glow, 0.95f * a));
+        }
+    }
+    // 2.161: past Supernova, its star levels: a crown of sparkles over it (the last ten), a golden
+    // ring around it for each ten (three at most).
+    if (p.stars > 0) {
+        const int shown = (p.stars - 1) % 10 + 1, rings = std::min(3, p.stars / 10);
+        const Color gold{255, 226, 140, 255};
+        for (int i = 0; i < rings; ++i)
+            r.drawArc(c, R * (1.62f + 0.16f * i), std::max(1.0f, R * 0.05f), 0.0f, 2.0f * kPi,
+                      fade(gold, (0.35f + 0.15f * std::sin(t * 2.0f + i)) * a));
+        for (int i = 0; i < shown; ++i) {
+            const float ang = -kPi * 0.85f + kPi * 0.7f * (shown == 1 ? 0.5f : static_cast<float>(i) / (shown - 1));
+            const Vec2 o{c.x + std::cos(ang) * R * 1.4f, c.y + std::sin(ang) * R * 1.4f};
+            const float s = R * (0.13f + 0.03f * std::sin(t * 5.0f + i * 0.9f));
+            r.drawGlow(o, s * 2.2f, fade(gold, 0.45f * a));
+            r.fillTriangle({o.x - s, o.y}, {o.x + s, o.y}, {o.x, o.y - s * 1.6f}, fade(gold, a));
+            r.fillTriangle({o.x - s, o.y}, {o.x + s, o.y}, {o.x, o.y + s * 1.6f}, fade(gold, a));
+            r.fillTriangle({o.x, o.y - s}, {o.x, o.y + s}, {o.x - s * 1.6f, o.y}, fade(gold, a));
+            r.fillTriangle({o.x, o.y - s}, {o.x, o.y + s}, {o.x + s * 1.6f, o.y}, fade(gold, a));
         }
     }
     // The body: a rim of its glow, its core, a light.

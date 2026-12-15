@@ -1,6 +1,7 @@
 // The companion (2.160, docs/COMPANION.md): its levels and stages, the lumen of a run, the day's bonus and the streak
 // of days, its save. Display and progression only: nothing here is read by the simulation.
 
+#include <algorithm>
 #include <ctime>
 
 #include "game/companion/Companion.h"
@@ -19,31 +20,56 @@ RunResult finished(int collectibles = 0) {
 }
 }  // namespace
 
-TEST_CASE("companion: levels 1 to 30 by lumen, five stages, each colour opened by a level") {
+TEST_CASE("companion: levels 1 to 50 by lumen, then star levels without end; five stages, each colour opened by a level") {
     CHECK(Companion::xpForLevel(1) == 0);
-    for (int l = 1; l < Companion::kMaxLevel; ++l) {
+    for (int l = 1; l < Companion::kSupernovaLevel + 20; ++l) {
         CHECK(Companion::xpForLevel(l + 1) > Companion::xpForLevel(l));
         CHECK(Companion::levelOf(Companion::xpForLevel(l)) == l);
         CHECK(Companion::levelOf(Companion::xpForLevel(l + 1) - 1) == l);
     }
-    CHECK(Companion::levelOf(1 << 28) == Companion::kMaxLevel);
+    // 2.161: past Supernova each star level costs the same.
+    CHECK(Companion::xpForLevel(52) - Companion::xpForLevel(51) == Companion::kStarCost);
+    CHECK(Companion::xpForLevel(51) - Companion::xpForLevel(50) == Companion::kStarCost);
+    CHECK(Companion::levelOf(Companion::kMaxXp) > 1000);
+    CHECK(Companion::levelOf(Companion::xpForLevel(Companion::levelOf(Companion::kMaxXp))) == Companion::levelOf(Companion::kMaxXp));
     CHECK(Companion::stageOf(1) == 1);
-    CHECK(Companion::stageOf(4) == 1);
-    CHECK(Companion::stageOf(5) == 2);
-    CHECK(Companion::stageOf(12) == 3);
-    CHECK(Companion::stageOf(20) == 4);
-    CHECK(Companion::stageOf(30) == 5);
+    CHECK(Companion::stageOf(7) == 1);
+    CHECK(Companion::stageOf(8) == 2);
+    CHECK(Companion::stageOf(18) == 3);
+    CHECK(Companion::stageOf(32) == 4);
+    CHECK(Companion::stageOf(50) == 5);
+    CHECK(Companion::stageOf(400) == 5);
     for (int s = 1; s <= 5; ++s) CHECK(Companion::stageOf(Companion::stageLevel(s)) == s);
     Companion c;
     CHECK(c.stage() == 0);  // the egg
     c.hatched = true;
     CHECK(c.stage() == 1);
+    CHECK(c.stars() == 0);
     c.colour = "supernova";  // not opened yet: the first colour is shown
     CHECK(std::string(c.colourInfo().id) == "cyan");
-    c.xp = Companion::xpForLevel(30);
+    c.xp = Companion::xpForLevel(50);
     CHECK(std::string(c.colourInfo().id) == "supernova");
+    CHECK(c.stars() == 0);
+    c.xp = Companion::xpForLevel(53) + 10;
+    CHECK(c.stars() == 3);
 }
 
+TEST_CASE("companion: the pace — Supernova after some three months of regular play, not within the campaign") {
+    // A regular player: 4 levels a day, about 170 lumen each before the day's bonus (first clears
+    // and replays mixed), a streak kept. The campaign (31 levels, some 250 lumen the first time) alone.
+    Companion campaign;
+    for (int i = 0; i < 31; ++i) campaign.noteRun(finished(60), true, i % 4 == 3 ? 1 : 0, 30000 + i / 3);
+    CHECK(campaign.level() >= 12);
+    CHECK(campaign.level() < 25);  // Astre (32) and Supernova (50) are far after the campaign
+    Companion regular;
+    RunResult r = finished(60);
+    r.medal = Medal::Gold;  // 30 + 60 + 35 + a boss now and then: about 170
+    int day = 30000;
+    for (; regular.level() < Companion::kSupernovaLevel && day < 30000 + 400; ++day)
+        for (int k = 0; k < 4; ++k) regular.noteRun(r, false, k == 0 ? 1 : 0, day);
+    CHECK(day - 30000 > 60);   // not in two months
+    CHECK(day - 30000 < 130);  // but within some four
+}
 TEST_CASE("companion: a run's lumen, never for a training run or a level not finished") {
     RunResult r = finished(20);
     r.relics = 1;
@@ -76,6 +102,15 @@ TEST_CASE("companion: the first level of a day counts double, triple from 7 days
     CHECK(!g.firstOfDay);
     CHECK(g.multiplier == 1);
     CHECK(c.xp == 90);
+    // 2.161: past the day's first 5 levels, half the lumen.
+    Companion h;
+    for (int k = 1; k <= 7; ++k) {
+        const CompanionGain gk = h.noteRun(finished(), false, 0, day + 100);
+        CHECK(gk.runOfDay == k);
+        CHECK(gk.reduced == (k > 5));
+        if (k > 5) CHECK(gk.total == 15);
+    }
+    CHECK(h.noteRun(finished(), false, 0, day + 101).reduced == false);  // a new day
     for (int d = 1; d < 6; ++d) CHECK(c.noteRun(finished(), false, 0, day + d).multiplier == 2);
     CHECK(c.streak == 6);
     g = c.noteRun(finished(), false, 0, day + 6);
@@ -111,7 +146,7 @@ TEST_CASE("companion: saved and read back, damaged values bounded") {
     bad["name"] = std::string(300, 'a');
     back.fromJson(bad);
     CHECK(back.xp == 0);
-    CHECK(back.seenLevel == Companion::kMaxLevel);
+    CHECK(back.seenLevel == back.level());  // never above its level
     CHECK(back.name.size() == 64);
 }
 
@@ -123,4 +158,48 @@ TEST_CASE("companion: the local day moves by one every 24 hours") {
         const int dk = Companion::localDay(noon + 86400LL * k);
         CHECK(dk - d0 == k);
     }
+}
+
+TEST_CASE("companion: a save of 2.160 keeps the colours it had unlocked; its level is counted again, slower") {
+    Json v1 = {{"hatched", true}, {"xp", 60 * 12 + 12 * 12 * 11}, {"colour", "emeraude"}, {"seenLevel", 13}};  // level 13 in 2.160
+    Companion c;
+    c.fromJson(Companion::migrateFromV1(v1));
+    CHECK(c.level() < 13);
+    CHECK(c.seenLevel == c.level());
+    CHECK(std::string(c.colourInfo().id) == "emeraude");  // kept although its level is 18 now
+    const auto& list = Companion::colours();
+    const auto solaire = std::find_if(list.begin(), list.end(), [](const CompanionColour& k) { return std::string(k.id) == "solaire"; });
+    CHECK(!c.colourUnlocked(*solaire));  // not unlocked in 2.160 either
+}
+
+TEST_CASE("companion: the account's copy and this computer's merged — most lumen, the latest streak, the look chosen here") {
+    Companion here, there;
+    here.hatched = true;
+    here.name = "Pixel";
+    here.colour = "cyan";
+    here.xp = 500;
+    here.streak = 2;
+    here.lastDay = 20010;
+    here.bestStreak = 4;
+    there.hatched = true;
+    there.name = "Autre";
+    there.xp = 9000;
+    there.streak = 6;
+    there.lastDay = 20012;
+    there.bestStreak = 6;
+    there.keptColours = {"rose"};
+    Companion m;
+    m.fromJson(Companion::merge(here.toJson(), there.toJson()));
+    CHECK(m.xp == 9000);
+    CHECK(m.name == "Pixel");
+    CHECK(m.colour == "cyan");
+    CHECK(m.streak == 6);
+    CHECK(m.lastDay == 20012);
+    CHECK(m.bestStreak == 6);
+    CHECK(m.keptColours.size() == 1);
+    // Nothing on the other side: this computer's, unchanged; nothing here: the account's.
+    CHECK(Companion::merge(here.toJson(), Json::object()) == here.toJson());
+    Companion fresh;
+    fresh.fromJson(Companion::merge(Json::object(), there.toJson()));
+    CHECK(fresh.xp == 9000);
 }

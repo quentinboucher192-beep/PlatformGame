@@ -1,4 +1,10 @@
 {
+  "2.161.0": [
+    "Compagnon : un rythme plus long. Il grandit maintenant jusqu'au niveau 50 (Supernova après environ trois mois de jeu régulier), puis gagne des niveaux « étoiles » sans fin : une couronne d'étoiles au-dessus de lui, un anneau doré toutes les dix.",
+    "Après les 5 premiers niveaux terminés dans la journée, chacun rapporte moitié moins de lumen : revenir chaque jour compte plus que tout jouer d'un coup. Le bonus du jour et la série ne changent pas.",
+    "Le compagnon est maintenant sauvegardé avec ton compte, dans les copies de la progression : il revient quand tu restaures une copie sur un autre ordinateur.",
+    "Si tu avais déjà un compagnon, son niveau est recalculé avec le nouveau rythme ; les couleurs déjà débloquées restent."
+  ],
   "2.160.0": [
     "Nouveau : le compagnon de Nova ! Un œuf stellaire t'attend dans le menu principal (l'icône après Collection) : fais-le éclore, et ton compagnon suit Nova dans chaque niveau, se réjouit de chaque éclat, la console quand elle tombe et fête chaque arrivée.",
     "Il grandit avec les niveaux que tu termines (des lumen pour le niveau, la première victoire, les éclats, reliques et secrets, les boss vaincus, la médaille), du niveau 1 au niveau 30, et évolue cinq fois : Étincelle, Lueur, Feu follet, Astre, Supernova. Chaque palier ouvre une nouvelle couleur, neuf en tout.",

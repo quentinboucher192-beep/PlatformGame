@@ -169,6 +169,7 @@ public:
     bool progressCopyDue = false;
     float progressCopyWait_ = 20.0f;
     bool progressCopyBusy_ = false;
+    bool companionCopyRefused_ = false;  // 2.161: the server refused the « companion » file (older server)
     struct PreparedCopy {
         std::future<std::string> text;  // the body, written out off the main thread
         std::function<void(const ApiResult&)> done;

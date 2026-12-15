@@ -21,6 +21,7 @@ struct CompanionPose {
     Vec2 velocity;            // screen pixels per second (its tail streams behind it)
     float lookX = 0.0f;       // -1 left .. 1 right (its eyes)
     float hatch = 0.0f;       // the egg: 0 whole .. 1 open (its cracks, its shaking)
+    int stars = 0;            // 2.161: its star levels past Supernova (a crown of up to 10, a ring per 10)
     float alpha = 1.0f;
 };
 
