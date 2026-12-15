@@ -1,4 +1,10 @@
 {
+  "2.160.0": [
+    "Nouveau : le compagnon de Nova ! Un œuf stellaire t'attend dans le menu principal (l'icône après Collection) : fais-le éclore, et ton compagnon suit Nova dans chaque niveau, se réjouit de chaque éclat, la console quand elle tombe et fête chaque arrivée.",
+    "Il grandit avec les niveaux que tu termines (des lumen pour le niveau, la première victoire, les éclats, reliques et secrets, les boss vaincus, la médaille), du niveau 1 au niveau 30, et évolue cinq fois : Étincelle, Lueur, Feu follet, Astre, Supernova. Chaque palier ouvre une nouvelle couleur, neuf en tout.",
+    "Bonus du jour : le premier niveau terminé de la journée rapporte double, triple dès 7 jours d'affilée. L'écran du compagnon montre la série et le temps restant avant le prochain bonus ; on peut aussi le nommer, le caresser et choisir de l'emmener ou non dans les niveaux.",
+    "Affichage seulement : le compagnon ne change rien au déroulement des parties, aux replays ni aux classements, et il vit hors ligne, sans compte."
+  ],
   "2.159.0": [
     "Menus plus beaux et plus lisibles : panneaux en verre avec une ombre douce et un reflet, boutons en relief qui s'éclairent au survol, onglets dont le soulignement glisse d'un onglet à l'autre, listes, interrupteurs, curseurs et sélecteurs retravaillés.",
     "Manette et clavier : l'élément choisi est entouré d'un halo qui respire, facile à suivre depuis le canapé.",

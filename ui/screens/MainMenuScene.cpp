@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <ctime>
 #include <string>
 #include <utility>
 #include <vector>
@@ -22,6 +23,7 @@
 #include "ui/screens/MenuBackground.h"
 #include "ui/screens/CoopGameScene.h"
 #include "ui/screens/Navigation.h"
+#include "ui/widgets/CompanionView.h"
 #include "ui/widgets/CosmicStyle.h"
 #include "ui/widgets/Glyphs.h"
 
@@ -40,7 +42,8 @@ MainMenuLayout MainMenuLayout::compute(float W, float H, bool hasContinue, bool 
         y += h + 10.0f;
     }
     m.diamondHalf = 28.0f * L.unit;
-    for (int i = 0; i < (admin ? 7 : 6); ++i) m.diamonds.push_back(L.at(52 + 28 + i * 64.0f, 564));
+    // 2.160: seven icons (eight with Administration, a little closer then: the row keeps left of the runway).
+    for (int i = 0; i < (admin ? 8 : 7); ++i) m.diamonds.push_back(L.at(52 + 28 + i * (admin ? 60.0f : 64.0f), 564));
     m.iconLabel = L.rect(52, 602, 440, 24);
     m.hints = L.rect(52, 642, 440, 62);
     m.titleCx = L.at(905, 0).x;
@@ -158,6 +161,12 @@ public:
             title_.draw(ui, L.titleCx, L.titleTop, u, t_, mo);
             backdrop_.drawNames(ui, L.names.center(), L.names.w, 18.0f, u);
             runner_.draw(ui, L.runwayX0, L.runwayX1, L.novaX, L.groundY, u, t_, mo);
+            if (g_.companion.hatched && g_.companion.shown) {  // 2.160: the companion flies along behind her shoulder
+                CompanionPose p = companionPose(g_.companion);
+                p.velocity = {260.0f * u, 0.0f};
+                p.lookX = 1.0f;
+                drawCompanion(ui.r(), {L.novaX - 46.0f * u, L.groundY - 112.0f * u}, 24.0f * u, p, t_);
+            }
         }
         PERF_SCOPE("Menu principal : boutons");
 
@@ -208,6 +217,8 @@ public:
         std::vector<Side> side{{"news", "Notifications", newsUnread + onlineUnread},
                                {"achievements", "Succès", g_.achievements.unseenCount()},  // 2.84: unlocks not seen in SUCCÈS yet
                                {"collection", "Collection", 0},
+                               // 2.160: the egg to hatch, or a level gained not seen yet
+                               {"companion", "Compagnon", !g_.companion.hatched || g_.companion.level() > g_.companion.seenLevel ? 1 : 0},
                                {"stats", "Statistiques", 0},
                                {"settings", "Paramètres", 0}};
         if (admin) side.push_back({"admin", "Administration", 0});
@@ -220,6 +231,11 @@ public:
             const float appear = mo.reduced ? 1.0f : std::clamp((t_ - 0.6f - 0.06f * i) / 0.5f, 0.0f, 1.0f);
             bool fresh = false;
             if (cstyle::diamondButton(ui, anims_, side[i].id, L.diamonds[i], L.diamondHalf, d, appear, t_, dt_, &fresh)) activated = side[i].id;
+            if (std::string(side[i].id) == "companion" && appear > 0.0f) {  // no icon: the companion itself, alive
+                CompanionPose p = companionPose(g_.companion);
+                p.alpha = appear;
+                drawCompanion(ui.r(), L.diamonds[i], L.diamondHalf * 0.78f, p, t_);
+            }
             if (ui.focused(side[i].id)) {
                 sideLabel = d.danger && confirmQuit_ ? "Confirmer : quitter" : side[i].label;
                 sideNew = fresh;
@@ -297,6 +313,7 @@ private:
             g_.app.switchScene(makeNotifications(g_, g_.news.unread() == 0 && online > 0 ? 1 : 0), 0.3f);
         } else if (id == "achievements") g_.app.switchScene(makeAchievements(g_), 0.3f);
         else if (id == "collection") g_.app.switchScene(makeCollection(g_), 0.3f);
+        else if (id == "companion") g_.app.switchScene(makeCompanionScene(g_), 0.3f);
         else if (id == "stats") g_.app.switchScene(makeStatistics(g_), 0.3f);  // 2.54: the player's statistics, the bosses' within
         else if (id == "settings") g_.app.pushScene(makeSettingsScene(g_, false));
         else if (id == "admin" && g_.online.isAdmin()) g_.app.switchScene(makeAdmin(g_), 0.3f);
@@ -384,6 +401,20 @@ private:
             c.kicker = "Collection";
             c.head = std::to_string(got) + " / " + std::to_string(all) + " récompenses";
             c.para = "Combinaisons, traînées, cadres, titres, effets de victoire et badges de profil.";
+        } else if (id == "companion") {
+            const Companion& cp = g_.companion;
+            c.kicker = "Compagnon";
+            if (!cp.hatched) {
+                c.head = "Un œuf t'attend";
+                c.para = "Fais-le éclore : ton compagnon suivra Nova dans chaque niveau et grandira avec toi.";
+            } else {
+                c.head = cp.displayName() + " · niveau " + std::to_string(cp.level());
+                const int today = Companion::localDay(static_cast<long long>(std::time(nullptr)));
+                c.para = cp.lastDay == today ? std::string("Bonus du jour obtenu : reviens demain pour le prochain.")
+                                             : std::string("Bonus du jour disponible : ton premier niveau terminé aujourd'hui compte double.");
+                const int alive = cp.lastDay == today || (cp.lastDay > 0 && cp.lastDay == today - 1) ? cp.streak : 0;
+                if (alive > 0) c.meta = std::to_string(alive) + (alive > 1 ? " jours d'affilée" : " jour d'affilée");
+            }
         } else if (id == "stats") {
             c.kicker = "Statistiques";
             c.head = playTimeText(g_.progression.playTimeSeconds) + " de jeu";
@@ -529,6 +560,10 @@ private:
                 const float a = t * 0.8f + (i - 1) * 2.09f, d = (std::cos(a) + 1.0f) * 0.5f;
                 nova(i == 0 ? "idle" : "run", 8.0f, {c.x + std::sin(a) * 90.0f * u, c.y + 10.0f * u}, 1.6f + 1.4f * d, false, sheets[i], 0.4f + 0.6f * d);
             }
+        } else if (id == "companion") {
+            CompanionPose p = companionPose(g_.companion);
+            p.lookX = std::sin(t * 0.6f) * 0.7f;
+            drawCompanion(rd, c, 70.0f * u, p, t);
         } else if (id == "stats") {
             // The bosses beaten most, one bar each (the player's own numbers).
             std::vector<int> kills;

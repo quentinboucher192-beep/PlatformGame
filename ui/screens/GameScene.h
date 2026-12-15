@@ -27,6 +27,8 @@
 #include "ui/screens/PreparedStart.h"
 #include "ui/screens/Navigation.h"
 #include "ui/screens/TrainingSession.h"
+#include "game/companion/Companion.h"
+#include "ui/widgets/CompanionView.h"
 #include "ui/widgets/FpsPill.h"
 
 namespace cosmic {
@@ -283,6 +285,9 @@ private:
     TexturePtr suitTexture_;
     std::string trailLook_, victoryLook_;
     TrailFx trail_;
+    CompanionFollower companion_;  // 2.160: display only
+    CompanionGain companionGain_;  // what the run gave it (the results)
+    bool showCompanion() const;
     float victoryT_ = -1.0f;
     Vec2 victoryAt_;
     float metTimer_ = 0.0f;

@@ -30,6 +30,7 @@ void GameServices::loadAll() {
     content.reload();
     ratings.init(content);
     progression.load();
+    companion.load();
     records.load();
     bossStats.load();
     playStats.open(Paths::savesDir() / "stats.json");

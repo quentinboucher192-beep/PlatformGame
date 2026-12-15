@@ -8,6 +8,7 @@
 #include "engine/core/Scene.h"
 #include "game/levels/LevelData.h"
 #include "game/online/OnlineRecord.h"
+#include "game/companion/Companion.h"
 #include "game/records/BossStats.h"
 #include "game/records/Records.h"
 #include "ui/screens/Navigation.h"
@@ -44,6 +45,8 @@ struct ResultsData {
     std::string raceKind, raceLevelId, raceHash;
     /// Bosses beaten during the run (statistics: victories, fights without a hit).
     std::vector<BossFightTracker::Event> bossKills;
+    /// 2.160: what the run gave the companion (total 0: nothing).
+    CompanionGain companion;
     int raceVersion = 0;
     /// Segments of the run and the ghosts raced (Ghost Racing); null when not finished.
     std::shared_ptr<const SegmentSummary> segments;

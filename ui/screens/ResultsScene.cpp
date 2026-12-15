@@ -1,4 +1,5 @@
 #include "ui/screens/ResultsScene.h"
+#include "ui/widgets/CompanionView.h"
 
 #include "ui/online/OnlineWidgets.h"
 #include "ui/online/RatingWidgets.h"
@@ -242,6 +243,14 @@ void ResultsScene::render(float /*alpha*/) {
         recordTitle_.draw(ui, d_.update.firstCompletion ? "PREMIÈRE VICTOIRE !" : "NOUVEAU RECORD !", L.record.center(), 32.0f * u, L.record.w,
                           Align::Center, t_, mo, u);
     if (run.completed) cstyle::novaClip(ui, "victory", t_ - 0.5f, L.nova.center(), std::min(L.nova.w, L.nova.h));  // Nova's victory (row 17)
+    if (run.completed && g_.companion.hatched && g_.companion.shown) {  // 2.160: the companion beside her, happy (its tail towards her)
+        CompanionPose p = companionPose(g_.companion);
+        p.mood = CompanionMood::Happy;
+        p.moodTime = 1.0f;
+        p.velocity = {60.0f, 0.0f};
+        p.lookX = -0.6f;
+        drawCompanion(ui.r(), {L.nova.right() + 20.0f * L.unit, L.nova.y + 40.0f * L.unit}, 24.0f * L.unit, p, t_);
+    }
     const float medalAppear = std::clamp((t_ - 2.3f) / 0.5f, 0.0f, 1.0f);
     const int mi = static_cast<int>(run.medal);
     {
@@ -298,6 +307,11 @@ void ResultsScene::render(float /*alpha*/) {
         if (d_.editorTest) note = "Test depuis l'éditeur : les records ne sont pas enregistrés";
         else if (d_.practice) note = "Entraînement avec réapparitions : hors classements, aucun record";
         else if (d_.hardcore && !run.completed) note = "« Réessayer en entraînement » : réapparition sur place après une chute, hors classements";
+        else if (d_.companion.total > 0) {  // 2.160: what the companion got
+            note = g_.companion.displayName() + " : +" + std::to_string(d_.companion.total) + " lumen";
+            if (d_.companion.multiplier > 1) note += " (bonus du jour ×" + std::to_string(d_.companion.multiplier) + ")";
+            if (d_.companion.levelAfter > d_.companion.levelBefore) note += " · niveau " + std::to_string(d_.companion.levelAfter) + " !";
+        }
         if (!note.empty()) {
             const float f = ui.fitFont(note, FontFace::Body, fz(13), L.status.w, 0.7f);
             ui.label(ui.elide(note, FontFace::Body, f, L.status.w), L.status.center(), f, ui.theme().textDim, Align::Center, FontFace::Body,

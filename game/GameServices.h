@@ -39,6 +39,7 @@
 #include "game/progression/NewsCenter.h"
 #include "game/powers/PowerKeys.h"
 #include "game/progression/Progression.h"
+#include "game/companion/Companion.h"
 #include "game/records/BossStats.h"
 #include "game/records/PlayStats.h"
 #include "game/records/Records.h"
@@ -68,6 +69,7 @@ public:
     RatingService ratings;
     Settings settings;
     Progression progression;
+    Companion companion;  // 2.160: Nova's companion (display and progression only, docs/COMPANION.md)
     RecordsManager records;
     /// Boss statistics (victories, phases and fights without being hit), and the giga bosses
     /// whose story has been told.

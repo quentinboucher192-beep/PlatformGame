@@ -240,6 +240,8 @@ std::unique_ptr<Scene> makeAchievementsFromPause(GameServices& g);
 std::vector<Rect> achievementsFreshPieces(const Scene* s);
 /// Main menu → Collection: Vestiaire, Route des étoiles, Musiques (jukebox), Galerie.
 std::unique_ptr<Scene> makeCollection(GameServices& g, int tab = 0);
+/// 2.160: « COMPAGNON » (docs/COMPANION.md): the egg, the companion's level, streak, stages, colours, name.
+std::unique_ptr<Scene> makeCompanionScene(GameServices& g);
 /// The Collection's Vestiaire on one reward (its category, the item selected), over the
 /// screen it was opened from (2.35: a reward of the challenges).
 std::unique_ptr<Scene> makeCollectionOn(GameServices& g, const std::string& itemId);

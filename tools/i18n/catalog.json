@@ -135,6 +135,12 @@
    ]
   },
   {
+   "fr": "(bonus du jour ×{0})",
+   "where": [
+    "ui/screens/ResultsScene.cpp"
+   ]
+  },
+  {
    "fr": "(choix de l'administrateur), gardés dans les autres. Les anciens records restent archivés.",
    "where": [
     "game/online/EnemyChanges.cpp"
@@ -939,6 +945,12 @@
    "where": [
     "game/raid/RaidSheets.cpp",
     "ui/screens/SocialScene.cpp"
+   ]
+  },
+  {
+   "fr": "1 jour d'affilée",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
    ]
   },
   {
@@ -4044,6 +4056,12 @@
    ]
   },
   {
+   "fr": "Affichage seulement : le compagnon ne change rien au déroulement des parties, aux replays ni aux classements, et il vit hors ligne, sans compte.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Affichage seulement : les fantômes ne touchent jamais à la partie.",
    "where": [
     "ui/screens/GhostOptionsScene.cpp"
@@ -4791,7 +4809,14 @@
   {
    "fr": "Ambre",
    "where": [
-    "data/enemies/monolithe.json"
+    "data/enemies/monolithe.json",
+    "game/companion/Companion.cpp"
+   ]
+  },
+  {
+   "fr": "ambre",
+   "where": [
+    "game/companion/Companion.cpp"
    ]
   },
   {
@@ -7698,6 +7723,12 @@
    "where": [
     "data/achievements/achievements.json",
     "data/enemies/astrarque.json"
+   ]
+  },
+  {
+   "fr": "Astre",
+   "where": [
+    "game/companion/Companion.cpp"
    ]
   },
   {
@@ -12719,6 +12750,12 @@
    ]
   },
   {
+   "fr": "Bienvenue, {0} !",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
+   ]
+  },
+  {
    "fr": "Bilan du combat (dégâts au boss, points faibles, temps) : pas encore validé",
    "where": [
     "ui/online/ContribBoard.cpp"
@@ -13095,6 +13132,42 @@
    "fr": "Bonjour Nova, je suis Bip ! Pour marcher, utilise les touches de direction ou le stick gauche. Va vers la droite : la Pépinière d'étoiles t'attend.",
    "where": [
     "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
+   "fr": "bonus",
+   "where": [
+    "game/gameplay/StartPos.cpp"
+   ]
+  },
+  {
+   "fr": "Bonus du jour : le premier niveau terminé de la journée rapporte double, triple dès 7 jours d'affilée. L'écran du compagnon montre la série et le temps restant avant le prochain bonus ; on peut aussi le nommer, le caresser et choisir de l'emmener ou non dans les niveaux.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Bonus du jour disponible : ton premier niveau terminé aujourd'hui compte double.",
+   "where": [
+    "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
+   "fr": "Bonus du jour disponible : ton premier niveau terminé aujourd'hui rapporte ×{0}.",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Bonus du jour obtenu : reviens demain pour le prochain.",
+   "where": [
+    "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
+   "fr": "Bonus du jour obtenu. Prochain bonus (×{0}) dans {1}.",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
    ]
   },
   {
@@ -15611,6 +15684,12 @@
    ]
   },
   {
+   "fr": "Caresser",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
+   ]
+  },
+  {
    "fr": "Carillon des six mondes",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -17741,6 +17820,12 @@
    "fr": "Cet événement n'est pas un raid de l'Horloger.",
    "where": [
     "server/src/raidHorloger.ts"
+   ]
+  },
+  {
+   "fr": "Cet œuf a voyagé jusqu'à Nova à travers les étoiles. Une fois éclos, son compagnon la suit dans chaque niveau, se réjouit de chaque éclat, la console quand elle tombe et fête chaque arrivée.\n\nIl grandit avec les niveaux que tu termines et évolue cinq fois : Étincelle, Lueur, Feu follet, Astre, puis Supernova. Chaque palier lui ouvre une nouvelle couleur.\n\nReviens chaque jour : le premier niveau terminé de la journée lui rapporte double, et triple dès sept jours d'affilée.",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
    ]
   },
   {
@@ -22582,6 +22667,18 @@
    ]
   },
   {
+   "fr": "COMPAGNON",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Compagnon",
+   "where": [
+    "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
    "fr": "COMPARAISON",
    "where": [
     "ui/screens/ReplayScene.cpp"
@@ -25262,6 +25359,7 @@
    "fr": "Couleurs",
    "where": [
     "ui/screens/AdminCreations.cpp",
+    "ui/screens/CompanionScene.cpp",
     "ui/studio/StudioCanvas.cpp"
    ]
   },
@@ -27253,6 +27351,7 @@
    "fr": "Cyan",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
+    "game/companion/Companion.cpp",
     "saves/Settings.cpp",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminScene.cpp"
@@ -39324,6 +39423,18 @@
    ]
   },
   {
+   "fr": "Faire éclore",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Fais-le éclore : ton compagnon suivra Nova dans chaque niveau et grandira avec toi.",
+   "where": [
+    "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
    "fr": "faisceau",
    "where": [
     "game/tas/TasProgress.cpp"
@@ -39828,6 +39939,12 @@
    "where": [
     "data/cosmetics/cosmetics.json",
     "game/cosmetics/CreationLooks.cpp"
+   ]
+  },
+  {
+   "fr": "Feu follet",
+   "where": [
+    "game/companion/Companion.cpp"
    ]
   },
   {
@@ -43863,6 +43980,7 @@
    "fr": "Givre",
    "where": [
     "data/cosmetics/cosmetics.json",
+    "game/companion/Companion.cpp",
     "game/gameplay/BeamRenderer.cpp",
     "game/online/Gifts.cpp"
    ]
@@ -47473,6 +47591,12 @@
    ]
   },
   {
+   "fr": "Il grandit avec les niveaux que tu termines (des lumen pour le niveau, la première victoire, les éclats, reliques et secrets, les boss vaincus, la médaille), du niveau 1 au niveau 30, et évolue cinq fois : Étincelle, Lueur, Feu follet, Astre, Supernova. Chaque palier ouvre une nouvelle couleur, neuf en tout.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Il n'a pas d'attaque.",
    "where": [
     "editors/enemy_editor/EnemyEditorParts.cpp"
@@ -47578,6 +47702,12 @@
    "fr": "Il reste des passages à chercher : {0} cœurs aux trajectoires, 1 à l'exploration.",
    "where": [
     "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "Il reste {0} pour le prendre.",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
    ]
   },
   {
@@ -51574,6 +51704,12 @@
    "fr": "L'embuscade reprend",
    "where": [
     "game/gameplay/entities/ZoneEntities.cpp"
+   ]
+  },
+  {
+   "fr": "L'emmener dans les niveaux",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
    ]
   },
   {
@@ -65205,6 +65341,7 @@
   {
    "fr": "Lueur",
    "where": [
+    "game/companion/Companion.cpp",
     "game/levels/ObjectTypes.cpp",
     "ui/screens/AdminCreations.cpp"
    ]
@@ -65213,6 +65350,18 @@
    "fr": "Lueurs détachées",
    "where": [
     "data/enemies/kraken.json"
+   ]
+  },
+  {
+   "fr": "Lumen : terminer un niveau, le terminer pour la première fois, ses éclats, reliques et secrets, les boss vaincus, la médaille. Le premier niveau terminé chaque jour compte double, triple dès 7 jours d'affilée. Les entraînements ne comptent pas.",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Lumi",
+   "where": [
+    "game/companion/Companion.h"
    ]
   },
   {
@@ -66662,6 +66811,18 @@
    "fr": "Meilleure série : {0}",
    "where": [
     "ui/screens/ChallengeRewardsUi.cpp"
+   ]
+  },
+  {
+   "fr": "Meilleure série : {0} jour.",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Meilleure série : {0} jours.",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
    ]
   },
   {
@@ -70443,6 +70604,12 @@
    ]
   },
   {
+   "fr": "Niv. {0}",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
+   ]
+  },
+  {
    "fr": "NIVEAU",
    "where": [
     "ui/screens/GhostSetupScene.cpp",
@@ -71052,6 +71219,18 @@
     "ui/screens/BossStatsScene.cpp",
     "ui/screens/BossTrainingScene.cpp",
     "ui/screens/ChallengeUi.cpp"
+   ]
+  },
+  {
+   "fr": "Niveau {0} !",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
+   ]
+  },
+  {
+   "fr": "niveau {0} !",
+   "where": [
+    "ui/screens/ResultsScene.cpp"
    ]
   },
   {
@@ -72102,6 +72281,12 @@
    ]
   },
   {
+   "fr": "Nouveau : le compagnon de Nova ! Un œuf stellaire t'attend dans le menu principal (l'icône après Collection) : fais-le éclore, et ton compagnon suit Nova dans chaque niveau, se réjouit de chaque éclat, la console quand elle tombe et fête chaque arrivée.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Nouveau boss : {0}",
    "where": [
     "game/progression/NewsCenter.cpp"
@@ -73024,6 +73209,7 @@
    "where": [
     "data/cosmetics/cosmetics.json",
     "data/enemies/phenix.json",
+    "game/companion/Companion.cpp",
     "game/cosmetics/CreationLooks.cpp",
     "game/online/Gifts.cpp"
    ]
@@ -76790,6 +76976,12 @@
    "fr": "pas de SVG dans la réponse",
    "where": [
     "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Pas de série en cours",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
    ]
   },
   {
@@ -85281,6 +85473,12 @@
    ]
   },
   {
+   "fr": "Quelque chose bouge à l'intérieur…",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
+   ]
+  },
+  {
    "fr": "quelques instants",
    "where": [
     "server/src/notifications.ts"
@@ -91213,6 +91411,7 @@
     "ui/screens/ChainTrainingScene.cpp",
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/ClanScene.cpp",
+    "ui/screens/CompanionScene.cpp",
     "ui/screens/GameScene.cpp",
     "ui/screens/GiftsScene.cpp",
     "ui/screens/HorlogerDome.cpp",
@@ -92175,8 +92374,15 @@
   {
    "fr": "Rose",
    "where": [
+    "game/companion/Companion.cpp",
     "game/online/Clans.cpp",
     "saves/Settings.cpp"
+   ]
+  },
+  {
+   "fr": "rose",
+   "where": [
+    "game/companion/Companion.cpp"
    ]
   },
   {
@@ -98951,6 +99157,18 @@
    ]
   },
   {
+   "fr": "Solaire",
+   "where": [
+    "game/companion/Companion.cpp"
+   ]
+  },
+  {
+   "fr": "solaire",
+   "where": [
+    "game/companion/Companion.cpp"
+   ]
+  },
+  {
    "fr": "Soleil noir",
    "where": [
     "data/enemies/pyrrhax.json"
@@ -99500,6 +99718,12 @@
    "where": [
     "ui/screens/BossAttackPreview.cpp",
     "ui/screens/BossTrainingScene.cpp"
+   ]
+  },
+  {
+   "fr": "Son nom",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
    ]
   },
   {
@@ -101507,6 +101731,7 @@
     "data/enemies/pyrogyre.json",
     "data/enemies/singularis.json",
     "data/raids/asterion/coeur/zone_2.json",
+    "game/companion/Companion.cpp",
     "game/cosmetics/CreationLooks.cpp",
     "game/raid/AsterionHeartRoutine.h"
    ]
@@ -102657,6 +102882,12 @@
    "fr": "Série de feu",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Série et bonus du jour",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
    ]
   },
   {
@@ -106490,6 +106721,7 @@
   {
    "fr": "total",
    "where": [
+    "game/companion/Companion.cpp",
     "game/online/OnlineService.cpp",
     "game/online/RaidReviews.cpp",
     "game/tas/TasHistory.cpp",
@@ -109601,6 +109833,12 @@
    ]
   },
   {
+   "fr": "Un compagnon pour Nova",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
+   ]
+  },
+  {
    "fr": "Un compte (facultatif) envoie vos temps dans les classements mondiaux.",
    "where": [
     "ui/screens/OnlineRankingScene.cpp"
@@ -110791,6 +111029,12 @@
    "where": [
     "game/enemies/EnemyPackage.cpp",
     "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "Un œuf t'attend",
+   "where": [
+    "ui/screens/MainMenuScene.cpp"
    ]
   },
   {
@@ -114670,6 +114914,7 @@
    "fr": "Violet",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
+    "game/companion/Companion.cpp",
     "saves/Settings.cpp",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminScene.cpp"
@@ -118589,6 +118834,12 @@
    ]
   },
   {
+   "fr": "{0} / {1} lumen",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} / {1} membres · {2}",
    "where": [
     "ui/screens/ClanScene.cpp"
@@ -118721,6 +118972,12 @@
    "fr": "{0} / {1} étoiles  ·  {2} / {3} succès",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : +{1} lumen",
+   "where": [
+    "ui/screens/ResultsScene.cpp"
    ]
   },
   {
@@ -121288,6 +121545,12 @@
    ]
   },
   {
+   "fr": "{0} h 0{1} min",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} h avant",
    "where": [
     "game/online/Raids.cpp"
@@ -121303,6 +121566,7 @@
     "ui/screens/AdminReportsLive.cpp",
     "ui/screens/AdminTas.cpp",
     "ui/screens/ChallengesScene.cpp",
+    "ui/screens/CompanionScene.cpp",
     "ui/screens/MainMenuScene.cpp"
    ]
   },
@@ -121713,6 +121977,12 @@
    ]
   },
   {
+   "fr": "{0} jour d'affilée",
+   "where": [
+    "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} jour joué",
    "where": [
     "ui/screens/StatisticsScene.cpp"
@@ -121735,6 +122005,13 @@
    "where": [
     "ui/screens/AdminRaids.cpp",
     "ui/screens/ChallengesScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} jours d'affilée",
+   "where": [
+    "ui/screens/CompanionScene.cpp",
+    "ui/screens/MainMenuScene.cpp"
    ]
   },
   {
@@ -121821,6 +122098,12 @@
    "fr": "{0} lieux",
    "where": [
     "ui/screens/BossStatsScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} lumen · niveau maximum",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
    ]
   },
   {
@@ -121935,6 +122218,7 @@
     "game/online/Raids.cpp",
     "game/progression/Progression.cpp",
     "ui/screens/AdminTas.cpp",
+    "ui/screens/CompanionScene.cpp",
     "ui/screens/MainMenuScene.cpp",
     "ui/screens/OnlineComputer.cpp",
     "ui/screens/OnlineMigration.cpp",
@@ -124035,6 +124319,13 @@
    "fr": "{0} · Monde réparé ({1} / {2}) : {3} s'éveille",
    "where": [
     "game/raid/RaidSimulation.cpp"
+   ]
+  },
+  {
+   "fr": "{0} · niveau {1}",
+   "where": [
+    "ui/screens/CompanionScene.cpp",
+    "ui/screens/MainMenuScene.cpp"
    ]
   },
   {
@@ -128301,6 +128592,7 @@
    "fr": "Émeraude",
    "where": [
     "data/cosmetics/cosmetics.json",
+    "game/companion/Companion.cpp",
     "game/online/Clans.cpp",
     "game/online/Gifts.cpp"
    ]
@@ -128727,6 +129019,7 @@
    "where": [
     "data/achievements/achievements.json",
     "data/enemies/dragonnet_orage.json",
+    "game/companion/Companion.cpp",
     "ui/studio/StudioImport.cpp"
    ]
   },
@@ -128941,6 +129234,18 @@
    "fr": "évités {0}",
    "where": [
     "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
+   "fr": "Évolution",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Évolution : {0} !",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
    ]
   },
   {
@@ -129498,6 +129803,13 @@
    "fr": "Œuf",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Œuf stellaire",
+   "where": [
+    "game/companion/Companion.cpp",
+    "ui/screens/CompanionScene.cpp"
    ]
   },
   {

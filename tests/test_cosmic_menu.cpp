@@ -111,7 +111,7 @@ TEST_CASE("cosmic menu: the layout fits the screen, nothing over anything else")
             for (bool admin : {false, true}) {
                 const MainMenuLayout L = MainMenuLayout::compute(w, h, cont, admin);
                 CHECK(L.plates.size() == (cont ? 5u : 4u));
-                CHECK(L.diamonds.size() == (admin ? 7u : 6u));
+                CHECK(L.diamonds.size() == (admin ? 8u : 7u));
                 std::vector<Rect> blocks;  // what holds text or a widget, each apart from the others
                 for (size_t i = 0; i < L.plates.size(); ++i) {
                     blocks.push_back(L.plateExtent(static_cast<int>(i)));
@@ -143,7 +143,7 @@ TEST_CASE("cosmic menu: the layout fits the screen, nothing over anything else")
 
 TEST_CASE("cosmic menu: every label fits its place in French and in English") {
     const char* plates[] = {"Continuer", "Campagne", "Défis", "Coopération", "En ligne"};
-    const char* icons[] = {"Notifications", "Succès", "Collection", "Statistiques", "Paramètres", "Administration", "Quitter", "Confirmer : quitter"};
+    const char* icons[] = {"Notifications", "Succès", "Collection", "Compagnon", "Statistiques", "Paramètres", "Administration", "Quitter", "Confirmer : quitter"};
     for (auto [w, h] : {std::pair{1280, 720}, std::pair{1920, 1080}})
         for (Language lang : {Language::French, Language::English}) {
             MenuRig rig(w, h, lang, true);

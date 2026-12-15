@@ -5,6 +5,7 @@
 #include <SDL3/SDL_timer.h>
 
 #include <algorithm>
+#include <ctime>
 #include <cmath>
 #include <cstdio>
 #include <format>
@@ -1649,8 +1650,14 @@ void GameScene::finishRun(bool completed) {
         upd = g_.records.submit(r);
         g_.records.save();
         if (completed) {
-            g_.progression.noteRun(r);
+            const bool firstClear = g_.progression.noteRun(r);
             g_.progression.save();
+            // 2.160: the companion's lumen (a real run only: never a training run, a boss's training, a test, a practice).
+            if (!opt_.training && !opt_.bossTraining && !opt_.tutorial) {
+                companionGain_ = g_.companion.noteRun(r, firstClear, static_cast<int>(bossFights_.kills().size()),
+                                                      Companion::localDay(static_cast<long long>(std::time(nullptr))));
+                if (companionGain_.total > 0) g_.companion.save();
+            }
         }
     }
     // 2.91: a run that failed keeps its replay so far for the bests it set (segments crossed whole).
@@ -1744,6 +1751,8 @@ void GameScene::finishRun(bool completed) {
     data.online = online;
     data.raceScore = raceEstimate;
     data.bossKills = bossFights_.kills();
+    data.companion = companionGain_;
+    companionGain_ = {};
     if (completed && !opt_.editorTest) {
         auto seg = std::make_shared<SegmentSummary>();
         seg->levelName = level_.name;
@@ -1877,6 +1886,11 @@ void GameScene::update(float dt) {
         const Player& pl = world_->player();
         bool fast = std::abs(pl.vel.x) > 150.0f || std::abs(pl.vel.y) > 420.0f;
         trail_.update(pl.center(), dt, fast && pl.alive() && world_->state() == WorldState::Playing);
+        if (showCompanion()) {
+            const RunStats& rs = world_->stats();
+            companion_.update(pl.center(), pl.facing, pl.box.h, dt, rs.collectibles(), rs.deaths,
+                              world_->state() == WorldState::Outro || world_->state() == WorldState::Completed);
+        }
         // The victory effect starts as Nova reaches the exit (2.59: with the level's closing
         // scene, WorldState::Outro, no longer after it: its fade to the results hid the effect).
         if (victoryT_ < 0.0f && (world_->state() == WorldState::Outro || world_->state() == WorldState::Completed)) {
@@ -2089,7 +2103,12 @@ void GameScene::applyCosmetics() {
     trailLook_ = g_.cosmeticLook("trail");
     victoryLook_ = g_.cosmeticLook("victory");
     trail_.reset();
+    companion_.reset();
     victoryT_ = -1.0f;
+}
+
+bool GameScene::showCompanion() const {
+    return world_ && g_.companion.hatched && g_.companion.shown && !opt_.tutorial;  // the tutorial has Bip
 }
 
 void GameScene::noteCreaturesMet() {
@@ -2132,6 +2151,7 @@ void GameScene::render(float alpha) {
     if (ghostRun_.active()) ghostRun_.drawWorld(r, view, world_->player().anim.set(), world_->bodiesAlpha(alpha));
     session_.drawWorld(r, view, world_->player().anim.set());  // 2.91: the StartPos, the measure gates
     trail_.draw(r, trailLook_, true);
+    if (showCompanion()) companion_.draw(r, view, companionPose(g_.companion));  // 2.160: over the world, under the HUD
     if (victoryT_ >= 0.0f) drawVictoryFx(r, victoryLook_, victoryAt_, victoryT_, true);
     {
         // 2.129: what this scene draws over the world after the HUD (where it was at the last frame): the floating bars of
