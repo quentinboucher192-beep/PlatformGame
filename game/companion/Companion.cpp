@@ -4,7 +4,9 @@
 #include <ctime>
 
 #include "engine/core/Paths.h"
+#include "game/content/ContentDatabase.h"
 #include "game/levels/LevelData.h"
+#include "game/progression/Progression.h"
 #include "game/records/Records.h"
 #include "saves/SaveFile.h"
 
@@ -26,7 +28,9 @@ Json migrateV1Impl(const Json& d) {
     out["keptColours"] = kept;
     return out;
 }
-SaveFile companionFile() { return SaveFile("companion", Companion::kVersion, {Companion::migrateFromV1}); }
+/// 2.162: a save of 2.161 is the same file with Lumi only (no species, nothing in the stable).
+Json identity(const Json& d) { return d; }
+SaveFile companionFile() { return SaveFile("companion", Companion::kVersion, {Companion::migrateFromV1, identity}); }
 fs::path companionPath() { return Paths::savesDir() / "companion.json"; }
 
 /// Days since 1970-01-01 of a civil date (H. Hinnant's days_from_civil).
@@ -55,14 +59,68 @@ const std::vector<CompanionColour>& Companion::colours() {
     return list;
 }
 
+const std::vector<CompanionSpecies>& Companion::allSpecies() {
+    // In the campaign's order; each egg's story is said on the companion's screen.
+    static const std::vector<CompanionSpecies> list = {
+        {"lumi", "Lumi", "Étincelle cosmique", "", {120, 240, 255, 255}, {57, 240, 216, 255},
+         "Cet œuf a voyagé jusqu'à Nova à travers les étoiles."},
+        {"sylvanox", "Mousse", "Esprit-feuille", "sylvanox", {190, 255, 170, 255}, {70, 210, 110, 255},
+         "Un œuf tiède trouvé au pied du grand arbre de Sylvanox, couvert de mousse."},
+        {"pyralis", "Braise", "Salamandre de braise", "pyralis", {255, 206, 130, 255}, {255, 110, 40, 255},
+         "Un œuf encore brûlant, tiré des cendres d'un volcan de Pyralis."},
+        {"glacior", "Frimas", "Chouette de givre", "glacior", {236, 248, 255, 255}, {140, 200, 255, 255},
+         "Un œuf couvert de givre, laissé dans un nid de glace des cimes de Glacior."},
+        {"aethra", "Ondine", "Méduse céleste", "aethra", {255, 205, 240, 255}, {200, 110, 255, 255},
+         "Un œuf translucide qui flottait entre les sanctuaires d'Aethra."},
+        {"noyau", "Pépite", "Petite étoile", "noyau", {255, 250, 205, 255}, {255, 205, 60, 255},
+         "Un éclat détaché du Noyau stellaire, qui bat comme un cœur."},
+        {"drakonys", "Drakko", "Bébé dragon", "drakonys", {255, 186, 150, 255}, {235, 80, 70, 255},
+         "Un œuf écailleux confié par les dragons de Drakonys à celle qui a traversé leur planète."},
+        {"confins", "Ombre", "Ombre du vide", "confins", {72, 54, 112, 255}, {165, 90, 255, 255},
+         "Un œuf noir comme le vide, revenu des Confins avec Nova."},
+    };
+    return list;
+}
+
+const CompanionSpecies& Companion::speciesOf(const std::string& id) {
+    for (const auto& s : allSpecies())
+        if (id == s.id) return s;
+    return allSpecies().front();
+}
+
+bool Companion::speciesUnlocked(const CompanionSpecies& s, const Progression& p, const ContentDatabase& content) {
+    if (!*s.planet) return true;
+    const PlanetData* planet = content.planet(s.planet);
+    return planet && p.planetCompleted(*planet, content);
+}
+
+int Companion::newEggs(const Progression& p, const ContentDatabase& content) const {
+    int n = 0;
+    for (const auto& s : allSpecies())
+        if (*s.planet && s.id != species && !stable.contains(s.id) && speciesUnlocked(s, p, content)) ++n;
+    return n;
+}
+
+std::vector<CompanionColour> Companion::palette() const {
+    std::vector<CompanionColour> list = colours();
+    const CompanionSpecies& sp = speciesInfo();
+    if (*sp.planet) {  // its own colour in place of Lumi's cyan
+        list.front().name = "Naturel";
+        list.front().core = sp.core;
+        list.front().glow = sp.glow;
+    }
+    return list;
+}
+
 bool Companion::colourUnlocked(const CompanionColour& c) const {
     return level() >= c.level || std::find(keptColours.begin(), keptColours.end(), c.id) != keptColours.end();
 }
 
-const CompanionColour& Companion::colourInfo() const {
-    for (const auto& c : colours())
+CompanionColour Companion::colourInfo() const {
+    const std::vector<CompanionColour> list = palette();
+    for (const auto& c : list)
         if (colour == c.id && colourUnlocked(c)) return c;
-    return colours().front();
+    return list.front();
 }
 
 int Companion::xpForLevel(int level) {
@@ -146,29 +204,56 @@ CompanionGain Companion::noteRun(const RunResult& run, bool firstClear, int boss
     return g;
 }
 
-Json Companion::toJson() const {
-    return {{"hatched", hatched}, {"name", name},           {"xp", xp},         {"colour", colour},       {"shown", shown},
-            {"streak", streak},   {"bestStreak", bestStreak}, {"lastDay", lastDay}, {"seenLevel", seenLevel}, {"pets", pets},
-            {"runsDay", runsDay}, {"runsToday", runsToday},   {"keptColours", keptColours},
+Json Companion::ownJson() const {
+    return {{"hatched", hatched}, {"name", name}, {"xp", xp}, {"colour", colour}, {"seenLevel", seenLevel}, {"pets", pets},
+            {"keptColours", keptColours},
             {"lastGain", {{"base", lastGain.base}, {"multiplier", lastGain.multiplier}, {"total", lastGain.total},
                           {"levelBefore", lastGain.levelBefore}, {"levelAfter", lastGain.levelAfter},
                           {"firstOfDay", lastGain.firstOfDay}, {"streak", lastGain.streak},
                           {"runOfDay", lastGain.runOfDay}, {"reduced", lastGain.reduced}}}};
 }
 
+Json Companion::toJson() const {
+    Json j = ownJson();
+    j["species"] = species;
+    j["stable"] = stable;
+    j["shown"] = shown;
+    j["streak"] = streak;
+    j["bestStreak"] = bestStreak;
+    j["lastDay"] = lastDay;
+    j["runsDay"] = runsDay;
+    j["runsToday"] = runsToday;
+    return j;
+}
+
 void Companion::fromJson(const Json& j) {
-    hatched = jget<bool>(j, "hatched", false);
-    name = jstr(j, "name").substr(0, 64);
-    xp = std::clamp(jget<int>(j, "xp", 0), 0, kMaxXp);
-    colour = jstr(j, "colour", "cyan");
     shown = jget<bool>(j, "shown", true);
     streak = std::max(0, jget<int>(j, "streak", 0));
     bestStreak = std::max(streak, jget<int>(j, "bestStreak", 0));
     lastDay = std::max(0, jget<int>(j, "lastDay", 0));
-    seenLevel = std::clamp(jget<int>(j, "seenLevel", 1), 1, level());  // 2.161: never above the level
-    pets = std::max(0, jget<int>(j, "pets", 0));
     runsDay = std::max(0, jget<int>(j, "runsDay", 0));
     runsToday = std::max(0, jget<int>(j, "runsToday", 0));
+    // 2.162: the others, each read back as its own fields (a known species only, never the active one).
+    species = speciesOf(jstr(j, "species", "lumi")).id;
+    stable = Json::object();
+    if (j.contains("stable") && j["stable"].is_object())
+        for (const auto& [id, own] : j["stable"].items())
+            if (id != species && speciesOf(id).id == id && own.is_object()) {
+                Companion other;
+                other.species = id;
+                other.loadOwn(own);
+                stable[id] = other.ownJson();
+            }
+    loadOwn(j);
+}
+
+void Companion::loadOwn(const Json& j) {
+    hatched = jget<bool>(j, "hatched", false);
+    name = jstr(j, "name").substr(0, 64);
+    xp = std::clamp(jget<int>(j, "xp", 0), 0, kMaxXp);
+    colour = jstr(j, "colour", "cyan");
+    seenLevel = std::clamp(jget<int>(j, "seenLevel", 1), 1, level());  // 2.161: never above the level
+    pets = std::max(0, jget<int>(j, "pets", 0));
     keptColours.clear();
     if (j.contains("keptColours") && j["keptColours"].is_array())
         for (const Json& c : j["keptColours"])
@@ -194,26 +279,61 @@ void Companion::fromJson(const Json& j) {
 
 Json Companion::migrateFromV1(const Json& v1) { return migrateV1Impl(v1); }
 
+void Companion::choose(const std::string& id) {
+    const std::string next = speciesOf(id).id;
+    if (next == species) return;
+    stable[species] = ownJson();
+    const Json own = stable.contains(next) ? stable[next] : Json::object();
+    stable.erase(next);
+    species = next;
+    loadOwn(own);
+}
+
+int Companion::levelOfSpecies(const std::string& id) const {
+    if (id == species) return level();
+    return stable.contains(id) ? levelOf(jget<int>(stable[id], "xp", 0)) : 0;
+}
+
+bool Companion::hatchedOf(const std::string& id) const {
+    if (id == species) return hatched;
+    return stable.contains(id) && jget<bool>(stable[id], "hatched", false);
+}
+
 Json Companion::merge(const Json& mine, const Json& theirs) {
     if (!theirs.is_object() || theirs.empty()) return mine.is_object() ? mine : Json::object();
     if (!mine.is_object() || mine.empty()) return theirs;
     Companion a, b;
     a.fromJson(mine);
     b.fromJson(theirs);
-    Companion out = a;  // the look, the name and the choices of this computer
-    out.hatched = a.hatched || b.hatched;
-    out.xp = std::max(a.xp, b.xp);
-    if (out.name.empty()) out.name = b.name;
+    Companion out = a;  // the companion chosen, the looks, the names and the choices of this computer
+    // 2.162: each species met on either side, its own fields merged one by one (the active one of this computer last).
+    for (const auto& sp : allSpecies()) {
+        const std::string id = sp.id;
+        const bool inA = id == a.species || a.stable.contains(id), inB = id == b.species || b.stable.contains(id);
+        if (!inB) continue;
+        Companion x, y;
+        if (id == a.species) x = a;
+        else if (inA) x.species = id, x.loadOwn(a.stable[id]);
+        if (id == b.species) y = b;
+        else y.species = id, y.loadOwn(b.stable[id]);
+        if (!inA) x = y;
+        Companion m = x;
+        m.hatched = x.hatched || y.hatched;
+        m.xp = std::max(x.xp, y.xp);
+        if (m.name.empty()) m.name = y.name;
+        m.pets = std::max(x.pets, y.pets);
+        for (const auto& c : y.keptColours)
+            if (std::find(m.keptColours.begin(), m.keptColours.end(), c) == m.keptColours.end()) m.keptColours.push_back(c);
+        m.seenLevel = std::min(m.seenLevel, m.level());
+        if (id == out.species) out.loadOwn(m.ownJson());
+        else out.stable[id] = m.ownJson();
+    }
     const Companion& later = b.lastDay > a.lastDay ? b : a;  // the streak of the last day played
     out.lastDay = later.lastDay;
     out.streak = later.streak;
     out.bestStreak = std::max({a.bestStreak, b.bestStreak, out.streak});
     if (b.runsDay > a.runsDay) out.runsDay = b.runsDay, out.runsToday = b.runsToday;
     else if (b.runsDay == a.runsDay) out.runsToday = std::max(a.runsToday, b.runsToday);
-    out.pets = std::max(a.pets, b.pets);
-    for (const auto& c : b.keptColours)
-        if (std::find(out.keptColours.begin(), out.keptColours.end(), c) == out.keptColours.end()) out.keptColours.push_back(c);
-    out.seenLevel = std::min(out.seenLevel, out.level());
     return out.toJson();
 }
 

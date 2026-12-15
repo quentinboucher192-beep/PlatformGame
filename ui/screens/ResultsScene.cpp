@@ -313,6 +313,8 @@ void ResultsScene::render(float /*alpha*/) {
             else if (d_.companion.reduced) note += " (moitié : plus de 5 niveaux aujourd'hui)";
             if (d_.companion.levelAfter > d_.companion.levelBefore) note += " · niveau " + std::to_string(d_.companion.levelAfter) + " !";
         }
+        if (!d_.editorTest && !d_.practice && !d_.companion.newEgg.empty())  // 2.162: said before the lumen
+            note = "Planète terminée : nouveau compagnon à faire éclore — " + d_.companion.newEgg + " !";
         if (!note.empty()) {
             const float f = ui.fitFont(note, FontFace::Body, fz(13), L.status.w, 0.7f);
             ui.label(ui.elide(note, FontFace::Body, f, L.status.w), L.status.center(), f, ui.theme().textDim, Align::Center, FontFace::Body,

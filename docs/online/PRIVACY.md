@@ -220,7 +220,7 @@ vérification de son empreinte SHA-256.
 | `saves/boss_stats.json` | statistiques des boss (victoires, défaites, combats et phases sans dégât) : seulement dans la copie privée de la progression, pour le compte connecté |
 | `saves/achievements.json` | succès débloqués et compteurs de partie (sauts, ennemis vaincus…) : seule la liste des succès est envoyée, au compte connecté |
 | `saves/stats.json` | écran Statistiques (compteurs par jour, tranches des niveaux, tentatives de boss, segments des niveaux classiques ; aucune position, aucune donnée personnelle) : seulement dans la copie privée de la progression (2.55), pour le compte connecté |
-| `saves/companion.json` | le compagnon de Nova (nom choisi, lumen, couleur, série de jours) : seulement dans la copie privée de la progression (2.161), pour le compte connecté |
+| `saves/companion.json` | les compagnons de Nova (pour chacun : nom choisi, lumen, couleur ; la série de jours) : seulement dans la copie privée de la progression (2.161), pour le compte connecté |
 | `saves/segments.json` | temps de passage de vos dernières courses et meilleurs segments : jamais envoyés |
 | `ghosts/` | fantômes : vos courses (`local/`), replays téléchargés (`cache/`, limité en taille), replays importés (`files/`) : jamais envoyés |
 

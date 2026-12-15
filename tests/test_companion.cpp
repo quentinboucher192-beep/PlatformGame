@@ -203,3 +203,73 @@ TEST_CASE("companion: the account's copy and this computer's merged — most lum
     fresh.fromJson(Companion::merge(Json::object(), there.toJson()));
     CHECK(fresh.xp == 9000);
 }
+
+TEST_CASE("companion 2.162: one companion at a time, each keeps its own level, name and colour; the day's counts are shared") {
+    Companion c;
+    c.hatched = true;
+    c.name = "Pixel";
+    c.xp = Companion::xpForLevel(20);
+    c.colour = "violet";
+    c.streak = 3;
+    CHECK(c.species == "lumi");
+    c.choose("pyralis");
+    CHECK(c.species == "pyralis");
+    CHECK(!c.hatched);  // a new egg
+    CHECK(c.xp == 0);
+    CHECK(c.name.empty());
+    CHECK(c.displayName() == "Braise");
+    CHECK(c.streak == 3);  // shared
+    CHECK(std::string(c.colourInfo().name) == "Naturel");  // its own colour first
+    CHECK(c.levelOfSpecies("lumi") == 20);
+    CHECK(c.levelOfSpecies("glacior") == 0);
+    c.hatched = true;
+    c.xp = Companion::xpForLevel(5);
+    // Saved and read back (the stable included), then back to Lumi: as it was left.
+    Companion d;
+    d.fromJson(c.toJson());
+    CHECK(d.species == "pyralis");
+    CHECK(d.level() == 5);
+    CHECK(d.hatchedOf("lumi"));
+    d.choose("lumi");
+    CHECK(d.name == "Pixel");
+    CHECK(d.level() == 20);
+    CHECK(d.colour == "violet");
+    CHECK(d.levelOfSpecies("pyralis") == 5);
+    // Unknown species: Lumi; a stable entry for an unknown species or the active one is dropped.
+    Json bad = d.toJson();
+    bad["species"] = "inconnu";
+    bad["stable"]["inconnu"] = Json{{"xp", 99}};
+    bad["stable"]["lumi"] = Json{{"xp", 99}};
+    Companion e;
+    e.fromJson(bad);
+    CHECK(e.species == "lumi");
+    CHECK(!e.stable.contains("inconnu"));
+    CHECK(!e.stable.contains("lumi"));
+    CHECK(e.stable.contains("pyralis"));
+    // A save of 2.161 (no species): Lumi, nothing else.
+    Companion f;
+    f.fromJson(Json{{"hatched", true}, {"xp", 300}});
+    CHECK(f.species == "lumi");
+    CHECK(f.stable.empty());
+}
+
+TEST_CASE("companion 2.162: the account's copy and this computer's merged companion by companion") {
+    Companion here, there;
+    here.hatched = true;
+    here.xp = 1000;
+    here.choose("sylvanox");  // Lumi in the stable, Mousse an egg here
+    there.hatched = true;
+    there.xp = 50;
+    there.choose("glacior");
+    there.hatched = true;
+    there.xp = 4000;
+    there.name = "Hulotte";
+    Companion m;
+    m.fromJson(Companion::merge(here.toJson(), there.toJson()));
+    CHECK(m.species == "sylvanox");  // the one chosen here
+    CHECK(m.levelOfSpecies("lumi") == Companion::levelOf(1000));
+    CHECK(m.levelOfSpecies("glacior") == Companion::levelOf(4000));
+    CHECK(m.hatchedOf("glacior"));
+    m.choose("glacior");
+    CHECK(m.name == "Hulotte");
+}

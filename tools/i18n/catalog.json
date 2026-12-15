@@ -3996,6 +3996,12 @@
    ]
   },
   {
+   "fr": "aethra",
+   "where": [
+    "game/companion/Companion.cpp"
+   ]
+  },
+  {
    "fr": "Aethra — L'Horizon des événements",
    "where": [
     "data/levels/aethra_04.json"
@@ -13734,6 +13740,7 @@
    "where": [
     "data/cosmetics/cosmetics.json",
     "data/enemies/pyrrhax.json",
+    "game/companion/Companion.cpp",
     "game/online/Clans.cpp",
     "game/online/Gifts.cpp"
    ]
@@ -14594,6 +14601,12 @@
    "fr": "bâton",
    "where": [
     "data/enemies/liche.json"
+   ]
+  },
+  {
+   "fr": "Bébé dragon",
+   "where": [
+    "game/companion/Companion.cpp"
    ]
   },
   {
@@ -17841,9 +17854,9 @@
    ]
   },
   {
-   "fr": "Cet œuf a voyagé jusqu'à Nova à travers les étoiles. Une fois éclos, son compagnon la suit dans chaque niveau, se réjouit de chaque éclat, la console quand elle tombe et fête chaque arrivée.\n\nIl grandit avec les niveaux que tu termines et évolue cinq fois : Étincelle, Lueur, Feu follet, Astre, puis Supernova. Chaque palier lui ouvre une nouvelle couleur.\n\nReviens chaque jour : le premier niveau terminé de la journée lui rapporte double, et triple dès sept jours d'affilée.",
+   "fr": "Cet œuf a voyagé jusqu'à Nova à travers les étoiles.",
    "where": [
-    "ui/screens/CompanionScene.cpp"
+    "game/companion/Companion.cpp"
    ]
   },
   {
@@ -20208,6 +20221,12 @@
    "fr": "Chorégraphie de Pyrogyre",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Chouette de givre",
+   "where": [
+    "game/companion/Companion.cpp"
    ]
   },
   {
@@ -22710,6 +22729,12 @@
   },
   {
    "fr": "Compagnon : un rythme plus long. Il grandit maintenant jusqu'au niveau 50 (Supernova après environ trois mois de jeu régulier), puis gagne des niveaux « étoiles » sans fin : une couronne d'étoiles au-dessus de lui, un anneau doré toutes les dix.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Compagnons : chaque planète terminée confie maintenant à Nova un nouvel œuf. Sept compagnons à découvrir, un par planète : Mousse l'esprit-feuille (Sylvanox), Braise la salamandre de braise (Pyralis), Frimas la chouette de givre (Glacior), Ondine la méduse céleste (Aethra), Pépite la petite étoile (Noyau stellaire), Drakko le bébé dragon (Drakonys) et Ombre, l'ombre du vide (Les Confins).",
    "where": [
     "data/news/changelog.json"
    ]
@@ -31345,6 +31370,12 @@
    ]
   },
   {
+   "fr": "Drakko",
+   "where": [
+    "game/companion/Companion.cpp"
+   ]
+  },
+  {
    "fr": "Drakonys",
    "where": [
     "data/levels/drakonys_01.json",
@@ -31354,6 +31385,12 @@
     "data/levels/drakonys_05.json",
     "data/levels/drakonys_06.json",
     "data/planets/drakonys.json"
+   ]
+  },
+  {
+   "fr": "drakonys",
+   "where": [
+    "game/companion/Companion.cpp"
    ]
   },
   {
@@ -38360,6 +38397,12 @@
    ]
   },
   {
+   "fr": "Esprit-feuille",
+   "where": [
+    "game/companion/Companion.cpp"
+   ]
+  },
+  {
    "fr": "esquive",
    "where": [
     "game/raid/RaidBots.cpp"
@@ -42241,6 +42284,12 @@
    "fr": "Freinez tôt et restez loin des bords : vous glissez bien plus longtemps.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Frimas",
+   "where": [
+    "game/companion/Companion.cpp"
    ]
   },
   {
@@ -65403,7 +65452,7 @@
   {
    "fr": "Lumi",
    "where": [
-    "game/companion/Companion.h"
+    "game/companion/Companion.cpp"
    ]
   },
   {
@@ -69592,6 +69641,12 @@
    ]
   },
   {
+   "fr": "Mousse",
+   "where": [
+    "game/companion/Companion.cpp"
+   ]
+  },
+  {
    "fr": "Moyen",
    "where": [
     "game/online/RaidReviews.cpp",
@@ -70036,6 +70091,12 @@
    ]
   },
   {
+   "fr": "Méduse céleste",
+   "where": [
+    "game/companion/Companion.cpp"
+   ]
+  },
+  {
    "fr": "Méduses électriques",
    "where": [
     "data/enemies/kraken.json"
@@ -70370,6 +70431,12 @@
    "fr": "Nature et temps : lianes éclair, bourgeons, ronces envahissantes, flocons porteurs, sabliers gelés (les tirs figés servent de marches), pierres à rebours, gravats montants et seconde suspendue avec ses pages.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Naturel",
+   "where": [
+    "game/companion/Companion.cpp"
    ]
   },
   {
@@ -71271,6 +71338,12 @@
    "fr": "Niveau vérifié !",
    "where": [
     "game/online/OnlineService.cpp"
+   ]
+  },
+  {
+   "fr": "Niveau {0}",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
    ]
   },
   {
@@ -72684,6 +72757,12 @@
    ]
   },
   {
+   "fr": "Nouvel œuf !",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
+   ]
+  },
+  {
    "fr": "Nouvelle",
    "where": [
     "game/content/AssetOverrides.cpp"
@@ -74007,6 +74086,18 @@
    ]
   },
   {
+   "fr": "Ombre",
+   "where": [
+    "game/companion/Companion.cpp"
+   ]
+  },
+  {
+   "fr": "Ombre du vide",
+   "where": [
+    "game/companion/Companion.cpp"
+   ]
+  },
+  {
    "fr": "Ombre insaisissable",
    "where": [
     "data/achievements/achievements.json",
@@ -74276,6 +74367,12 @@
    "fr": "Ondes du cœur au sol à chaque battement fort (sautez-les)",
    "where": [
     "data/raids/asterion/torse/branch.json"
+   ]
+  },
+  {
+   "fr": "Ondine",
+   "where": [
+    "game/companion/Companion.cpp"
    ]
   },
   {
@@ -79064,6 +79161,12 @@
    ]
   },
   {
+   "fr": "Petite étoile",
+   "where": [
+    "game/companion/Companion.cpp"
+   ]
+  },
+  {
    "fr": "Petits textes (fenêtre 1280×720 et moins) : les espaces entre les mots ne disparaissent plus.",
    "where": [
     "data/news/changelog.json"
@@ -80357,6 +80460,12 @@
    "fr": "Planète technologique",
    "where": [
     "game/planets/PlanetData.cpp"
+   ]
+  },
+  {
+   "fr": "Planète terminée : nouveau compagnon à faire éclore — {0} !",
+   "where": [
+    "ui/screens/ResultsScene.cpp"
    ]
   },
   {
@@ -85341,6 +85450,12 @@
    "fr": "Pèlerin d'Aethra",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Pépite",
+   "where": [
+    "game/companion/Companion.cpp"
    ]
   },
   {
@@ -95500,6 +95615,12 @@
    ]
   },
   {
+   "fr": "Salamandre de braise",
+   "where": [
+    "game/companion/Companion.cpp"
+   ]
+  },
+  {
    "fr": "SALLE D'ATTENTE DU TEST",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -105032,6 +105153,12 @@
    ]
   },
   {
+   "fr": "Terminer {0}",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
+   ]
+  },
+  {
    "fr": "Terminez ce niveau avec un temps vérifié par Cosmic Online pour le noter.",
    "where": [
     "server/src/campaign.ts"
@@ -107162,6 +107289,12 @@
    "fr": "Tous les avis de l'événement, masqués compris. Un commentaire masqué garde sa note.",
    "where": [
     "ui/online/RaidReviewsPanel.cpp"
+   ]
+  },
+  {
+   "fr": "Tous les compagnons sont sauvegardés avec le compte. L'écran de fin de niveau annonce le nouvel œuf quand une planète est terminée, et le menu principal le signale.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -110917,6 +111050,12 @@
    ]
   },
   {
+   "fr": "Un seul compagnon suit Nova à la fois : on le choisit en haut de l'écran Compagnon. Chacun a son propre dessin à chaque évolution, son niveau, son nom et sa couleur (sa couleur « Naturel » en premier) ; seul celui qui la suit gagne des lumen. La série de jours et le bonus du jour sont communs.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Un seul essayeur demandé. L'entraînement passe à lui dès son prochain tour, sans rien perdre.",
    "where": [
     "ui/screens/AdminTas.cpp"
@@ -111080,6 +111219,12 @@
    ]
   },
   {
+   "fr": "Un éclat détaché du Noyau stellaire, qui bat comme un cœur.",
+   "where": [
+    "game/companion/Companion.cpp"
+   ]
+  },
+  {
    "fr": "Un élément de la Collection du jeu : les gagnants le débloquent, quelle que soit sa condition habituelle.",
    "where": [
     "ui/screens/AdminCalendar.cpp"
@@ -111089,6 +111234,24 @@
    "fr": "Un œil brûlant de Skullmaw, à nu quand son propre regard l'aveugle. Chacun crevé lui arrache une part de sa vie.",
    "where": [
     "data/enemies/skullmaw_oeil.json"
+   ]
+  },
+  {
+   "fr": "Un œuf couvert de givre, laissé dans un nid de glace des cimes de Glacior.",
+   "where": [
+    "game/companion/Companion.cpp"
+   ]
+  },
+  {
+   "fr": "Un œuf encore brûlant, tiré des cendres d'un volcan de Pyralis.",
+   "where": [
+    "game/companion/Companion.cpp"
+   ]
+  },
+  {
+   "fr": "Un œuf noir comme le vide, revenu des Confins avec Nova.",
+   "where": [
+    "game/companion/Companion.cpp"
    ]
   },
   {
@@ -111102,6 +111265,24 @@
    "fr": "Un œuf t'attend",
    "where": [
     "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
+   "fr": "Un œuf tiède trouvé au pied du grand arbre de Sylvanox, couvert de mousse.",
+   "where": [
+    "game/companion/Companion.cpp"
+   ]
+  },
+  {
+   "fr": "Un œuf translucide qui flottait entre les sanctuaires d'Aethra.",
+   "where": [
+    "game/companion/Companion.cpp"
+   ]
+  },
+  {
+   "fr": "Un œuf écailleux confié par les dragons de Drakonys à celle qui a traversé leur planète.",
+   "where": [
+    "game/companion/Companion.cpp"
    ]
   },
   {
@@ -118374,6 +118555,12 @@
    "fr": "Zéro",
    "where": [
     "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0}\nUne fois éclos, ce compagnon suit Nova dans chaque niveau, se réjouit de chaque éclat, la console quand elle tombe et fête chaque arrivée.\n\nIl grandit avec les niveaux que tu termines et évolue cinq fois : Étincelle, Lueur, Feu follet, Astre, puis Supernova. Chaque palier lui ouvre une nouvelle couleur.\n\nReviens chaque jour : le premier niveau terminé de la journée lui rapporte double, et triple dès sept jours d'affilée.\n\nChaque planète terminée confie à Nova un nouvel œuf. Un seul compagnon la suit à la fois ; chacun garde son niveau, son nom et sa couleur, et seul celui qui la suit gagne des lumen.",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
    ]
   },
   {
@@ -129092,6 +129279,12 @@
    ]
   },
   {
+   "fr": "Étincelle cosmique",
+   "where": [
+    "game/companion/Companion.cpp"
+   ]
+  },
+  {
    "fr": "Étincelle du Phénix",
    "where": [
     "data/enemies/etincelle.json"
@@ -129877,6 +130070,12 @@
    "fr": "Œuf stellaire",
    "where": [
     "game/companion/Companion.cpp",
+    "ui/screens/CompanionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Œuf à faire éclore",
+   "where": [
     "ui/screens/CompanionScene.cpp"
    ]
   },

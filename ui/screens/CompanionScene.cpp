@@ -94,7 +94,10 @@ public:
         const float bottom = H - ui.s(24) - hh;
         ui.labelWrapped(how, {margin, bottom}, hw, hf, ui.theme().textDim);
 
-        const float top = ui.s(104), gap = ui.s(18);
+        // 2.162: the companions, one row across the top; the one chosen below.
+        const Rect strip{margin, ui.s(100), hw, ui.s(84)};
+        drawSpecies(ui, c, strip);
+        const float top = strip.bottom() + ui.s(16), gap = ui.s(18);
         const Rect area{margin, top, hw, bottom - ui.s(16) - top};
         const Rect left{area.x, area.y, area.w * 0.42f, area.h};
         const Rect right{left.right() + gap, area.y, area.right() - left.right() - gap, area.h};
@@ -118,7 +121,7 @@ private:
         std::string n = nameEdit_;
         while (!n.empty() && n.back() == ' ') n.pop_back();
         while (!n.empty() && n.front() == ' ') n.erase(n.begin());
-        if (n == Companion::kDefaultName) n.clear();
+        if (n == c.speciesInfo().defaultName) n.clear();
         if (n != c.name || dirty_) {
             c.name = n;
             c.save();
@@ -230,18 +233,94 @@ private:
         }
     }
 
+    /// 2.162: the eight companions in a row: the one that follows Nova framed, the others to choose (their level,
+    /// their egg), the ones still locked with the planet to finish.
+    void drawSpecies(UIContext& ui, Companion& c, const Rect& r) {
+        const auto& all = Companion::allSpecies();
+        const float gap = ui.s(10), cell = (r.w - gap * static_cast<float>(all.size() - 1)) / static_cast<float>(all.size());
+        for (size_t i = 0; i < all.size(); ++i) {
+            const CompanionSpecies& sp = all[i];
+            const Rect cr{r.x + (cell + gap) * static_cast<float>(i), r.y, cell, r.h};
+            const bool active = c.species == sp.id, open = Companion::speciesUnlocked(sp, g_.progression, g_.content);
+            const bool met = active || c.stable.contains(sp.id), hatched = c.hatchedOf(sp.id);
+            const std::string id = std::string("species#") + sp.id;
+            bool hovered = false;
+            if (ui.hotspot(id, cr, &hovered)) {
+                if (!open) g_.uiSound("ui_error");
+                else if (!active) {
+                    commitName();
+                    c.choose(sp.id);
+                    c.save();
+                    nameEdit_ = c.name;
+                    hatchT_ = -1.0f;
+                    celebrate_ = 0.0f;
+                    mood_ = CompanionMood::Happy;
+                    moodT_ = 0.0f;
+                    g_.uiSound("ui_confirm", 0.7f);
+                }
+            }
+            const bool focus = ui.focused(id);
+            ui.r().fillRoundedRect(cr, ui.s(10), active ? Color{24, 52, 72, 235} : Color{14, 20, 40, 215});
+            if (hovered || focus) ui.r().fillRoundedRect(cr, ui.s(10), Color{40, 70, 110, 110});
+            ui.r().drawRoundedRect(cr, ui.s(10), active ? ui.theme().accent : (focus ? ui.theme().text.withAlpha(140) : ui.theme().border),
+                                   std::max(1.0f, ui.s(active ? 2.5f : 1.5f)));
+            // Its portrait: itself once hatched, its egg before, a dim egg while locked.
+            const float size = std::min(cr.h * 0.42f, cell * 0.22f);
+            const Vec2 pc{cr.x + ui.s(10) + size, cr.center().y};
+            CompanionPose p;
+            p.species = static_cast<int>(i);
+            p.core = sp.core;
+            p.glow = sp.glow;
+            p.stage = hatched ? Companion::stageOf(c.levelOfSpecies(sp.id)) : 0;
+            if (active) p = companionPose(c), p.stage = c.stage();
+            if (!open) p.stage = 0, p.alpha = 0.3f, p.core = p.glow = Color{120, 130, 160, 255};
+            drawCompanion(ui.r(), pc, size * 1.2f, p, t_ + static_cast<float>(i) * 0.9f);
+            const float tx = pc.x + size * 1.3f + ui.s(6), tw = cr.right() - ui.s(8) - tx;
+            std::string line2;
+            Color c2 = ui.theme().textDim;
+            if (!open) {
+                const PlanetData* planet = g_.content.planet(sp.planet);
+                line2 = "Terminer " + (planet ? planet->name : std::string(sp.planet));
+            } else if (!met) {
+                line2 = "Nouvel œuf !";
+                c2 = ui.theme().warm;
+            } else if (!hatched) {
+                line2 = "Œuf à faire éclore";
+            } else {
+                line2 = "Niveau " + std::to_string(c.levelOfSpecies(sp.id));
+                c2 = active ? ui.theme().accent : ui.theme().textDim;
+            }
+            {
+                i18n::Verbatim v;  // a name chosen by the player, as written
+                const Json& kept = c.stable;
+                std::string n = active ? c.displayName() : std::string(sp.defaultName);
+                if (!active && kept.contains(sp.id) && !jstr(kept[sp.id], "name").empty()) n = jstr(kept[sp.id], "name");
+                fitted(ui, open ? n : std::string("?"), {tx, cr.center().y - ui.s(2)}, 18, tw, open ? ui.theme().text : ui.theme().textDim, Align::Left,
+                       FontFace::Bold, VAlign::Bottom);
+            }
+            fitted(ui, open ? std::string(sp.kind) : line2, {tx, cr.center().y + ui.s(2)}, 13, tw, ui.theme().textDim, Align::Left, FontFace::Body,
+                   VAlign::Top);
+            if (open) fitted(ui, line2, {tx, cr.center().y + ui.s(20)}, 13, tw, c2, Align::Left, FontFace::Bold, VAlign::Top);
+        }
+    }
+
     void drawEggInfo(UIContext& ui, const Rect& r) {
         ui.panel(r, false, 14.0f);
         const float pad = ui.s(26), w = r.w - pad * 2.0f;
         float y = r.y + pad;
-        fitted(ui, "Un compagnon pour Nova", {r.x + pad, y}, 30, w, ui.theme().text, Align::Left, FontFace::Title);
+        const CompanionSpecies& sp = g_.companion.speciesInfo();
+        fitted(ui, *sp.planet ? std::string(sp.kind) : std::string("Un compagnon pour Nova"), {r.x + pad, y}, 30, w, ui.theme().text, Align::Left,
+               FontFace::Title);
         y += ui.s(52);
         const std::string text =
-            "Cet œuf a voyagé jusqu'à Nova à travers les étoiles. Une fois éclos, son compagnon la suit dans chaque niveau, se "
+            std::string(sp.story) +
+            "\nUne fois éclos, ce compagnon suit Nova dans chaque niveau, se "
             "réjouit de chaque éclat, la console quand elle tombe et fête chaque arrivée.\n\n"
             "Il grandit avec les niveaux que tu termines et évolue cinq fois : Étincelle, Lueur, Feu follet, Astre, puis Supernova. "
             "Chaque palier lui ouvre une nouvelle couleur.\n\n"
-            "Reviens chaque jour : le premier niveau terminé de la journée lui rapporte double, et triple dès sept jours d'affilée.";
+            "Reviens chaque jour : le premier niveau terminé de la journée lui rapporte double, et triple dès sept jours d'affilée.\n\n"
+            "Chaque planète terminée confie à Nova un nouvel œuf. Un seul compagnon la suit à la fois ; chacun garde son niveau, "
+            "son nom et sa couleur, et seul celui qui la suit gagne des lumen.";
         float f = 20.0f;
         while (f > 12.0f && ui.text().measureWrapped(text, FontFace::Body, ui.s(f), w).y > r.bottom() - pad - y) f -= 1.0f;
         ui.labelWrapped(text, {r.x + pad, y}, w, f, ui.theme().text);
@@ -335,7 +414,7 @@ private:
         ui.panel(r, false, 12.0f);
         const float pad = ui.s(20), w = r.w - pad * 2.0f;
         heading(ui, "Couleurs", r, pad);
-        const auto& list = Companion::colours();
+        const std::vector<CompanionColour> list = c.palette();  // 2.162: its own colour first
         const float cell = w / static_cast<float>(list.size());
         const float top = r.y + ui.s(44), h = r.bottom() - ui.s(10) - top;
         const float rad = std::min(cell * 0.3f, h * 0.26f);
@@ -378,7 +457,7 @@ private:
         const float y = r.y + pad + rowH + ui.s(10);
         const float lw = std::min(w * 0.3f, ui.s(140));
         fitted(ui, "Son nom", {r.x + pad, y + rowH * 0.5f}, 18, lw - ui.s(8), ui.theme().text, Align::Left, FontFace::Body, VAlign::Middle);
-        ui.textField("name", {r.x + pad + lw, y, w - lw, rowH}, nameEdit_, Companion::kDefaultName, 20);
+        ui.textField("name", {r.x + pad + lw, y, w - lw, rowH}, nameEdit_, c.speciesInfo().defaultName, 20);
     }
 
     GameServices& g_;

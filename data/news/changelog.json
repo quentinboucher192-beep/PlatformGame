@@ -1,4 +1,9 @@
 {
+  "2.162.0": [
+    "Compagnons : chaque planète terminée confie maintenant à Nova un nouvel œuf. Sept compagnons à découvrir, un par planète : Mousse l'esprit-feuille (Sylvanox), Braise la salamandre de braise (Pyralis), Frimas la chouette de givre (Glacior), Ondine la méduse céleste (Aethra), Pépite la petite étoile (Noyau stellaire), Drakko le bébé dragon (Drakonys) et Ombre, l'ombre du vide (Les Confins).",
+    "Un seul compagnon suit Nova à la fois : on le choisit en haut de l'écran Compagnon. Chacun a son propre dessin à chaque évolution, son niveau, son nom et sa couleur (sa couleur « Naturel » en premier) ; seul celui qui la suit gagne des lumen. La série de jours et le bonus du jour sont communs.",
+    "Tous les compagnons sont sauvegardés avec le compte. L'écran de fin de niveau annonce le nouvel œuf quand une planète est terminée, et le menu principal le signale."
+  ],
   "2.161.1": [
     "Montures : chacune joue enfin ses propres animations — le drake nageur nage dans l'eau (et flotte doucement à l'arrêt), la wyverne bat des ailes en vol, le drake grimpeur escalade les parois, et toutes marchent, courent, sautent et retombent. Avant, elles restaient figées dans leur pose de repos.",
     "Choix du niveau : une étiquette « MONTURE » signale les niveaux où une créature peut être domptée, à côté de « BOSS », et la fiche du niveau montre chaque monture avec son portrait, son nom et son type (volant, grimpeur, nageur, coureur)."

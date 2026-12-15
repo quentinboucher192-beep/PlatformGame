@@ -218,7 +218,8 @@ public:
                                {"achievements", "Succès", g_.achievements.unseenCount()},  // 2.84: unlocks not seen in SUCCÈS yet
                                {"collection", "Collection", 0},
                                // 2.160: the egg to hatch, or a level gained not seen yet
-                               {"companion", "Compagnon", !g_.companion.hatched || g_.companion.level() > g_.companion.seenLevel ? 1 : 0},
+                               {"companion", "Compagnon",
+                                !g_.companion.hatched || g_.companion.level() > g_.companion.seenLevel || g_.companion.newEggs(g_.progression, g_.content) > 0 ? 1 : 0},
                                {"stats", "Statistiques", 0},
                                {"settings", "Paramètres", 0}};
         if (admin) side.push_back({"admin", "Administration", 0});

@@ -22,6 +22,135 @@ void sparkle(Renderer& r, Vec2 c, float s, Color col) {
     r.fillTriangle({c.x + s, c.y}, {c.x, c.y - s * 0.22f}, {c.x, c.y + s * 0.22f}, col);
 }
 
+// 2.162: Companion::allSpecies() order.
+enum : int { kLumi, kLeaf, kEmber, kOwl, kJelly, kStar, kDragon, kVoid };
+
+/// A leaf (an almond) from `base` towards `dir` (unit).
+void leaf(Renderer& r, Vec2 base, Vec2 dir, float len, float width, Color col) {
+    const Vec2 q{-dir.y, dir.x};
+    r.fillConvexPolygon({base, base + dir * (len * 0.3f) + q * (width * 0.8f), base + dir * (len * 0.65f) + q * (width * 0.7f), base + dir * len,
+                         base + dir * (len * 0.65f) - q * (width * 0.7f), base + dir * (len * 0.3f) - q * (width * 0.8f)},
+                        col);
+}
+
+/// What each species has behind its body: wings, points, wisps, tentacles, a curled tail.
+void drawBehind(Renderer& r, Vec2 c, float R, const CompanionPose& p, Color core, Color glow, int st, float t, float a) {
+    switch (p.species) {
+        case kEmber: {  // a salamander's curled tail, a flame at its tip, and its four little feet
+            const float side = p.lookX > 0.0f ? -1.0f : 1.0f;
+            Vec2 prev{c.x + side * R * 0.7f, c.y + R * 0.45f};
+            for (int k = 1; k <= 6; ++k) {
+                const float f = k / 6.0f, ang = f * 2.4f + std::sin(t * 3.0f) * 0.2f;
+                const Vec2 pt{c.x + side * R * (0.8f + 0.55f * std::sin(ang)), c.y + R * (0.55f - 0.7f * f + 0.15f * std::cos(ang))};
+                r.drawLine(prev, pt, fade(Color::lerp(glow, core, f), a), std::max(1.0f, R * (0.26f - 0.03f * k)));
+                prev = pt;
+            }
+            r.drawGlow(prev, R * 0.5f, fade(Color{255, 140, 40, 255}, 0.6f * a));
+            r.fillTriangle({prev.x - R * 0.1f, prev.y}, {prev.x + R * 0.1f, prev.y}, {prev.x, prev.y - R * (0.35f + 0.08f * std::sin(t * 12.0f))},
+                           fade(Color{255, 220, 120, 255}, a));
+            for (int i = 0; i < 4; ++i) {
+                const float fx = -0.6f + 0.4f * i, step = std::sin(t * 6.0f + i * 1.6f) * R * 0.05f;
+                r.fillCircle({c.x + fx * R, c.y + R * 0.9f + step}, R * 0.16f, fade(Color::lerp(glow, kInk, 0.2f), a));
+            }
+            break;
+        }
+        case kOwl: {  // its wings, beating slowly
+            const float beat = 0.35f + std::sin(t * 4.0f) * 0.35f;  // its angle under the horizontal
+            for (int side = -1; side <= 1; side += 2) {
+                const Vec2 root{c.x + side * R * 0.75f, c.y - R * 0.05f};
+                const float len = R * (0.9f + 0.08f * st);
+                const Vec2 tip = root + Vec2{side * std::cos(beat), std::sin(beat)} * len;
+                r.fillTriangle(root + Vec2{0.0f, -R * 0.35f}, root + Vec2{0.0f, R * 0.4f}, tip, fade(Color::lerp(glow, Color::white(), 0.3f), a));
+                r.fillTriangle(root + Vec2{0.0f, R * 0.1f}, root + Vec2{0.0f, R * 0.45f}, tip + Vec2{0.0f, R * 0.25f}, fade(glow, 0.8f * a));
+            }
+            break;
+        }
+        case kDragon: {  // bat wings, a membrane between their fingers
+            const float beat = std::sin(t * 5.0f) * 0.25f;
+            for (int side = -1; side <= 1; side += 2) {
+                const Vec2 root{c.x + side * R * 0.55f, c.y - R * 0.35f};
+                const float s = R * (0.95f + 0.1f * st);
+                const Vec2 top = root + Vec2{side * s * 0.75f, -s * (0.75f + beat)}, mid = root + Vec2{side * s * 1.05f, -s * (0.1f + beat * 0.5f)},
+                           low = root + Vec2{side * s * 0.65f, s * 0.35f};
+                r.fillTriangle(root, top, mid, fade(Color::lerp(glow, kInk, 0.15f), a));
+                r.fillTriangle(root, mid, low, fade(Color::lerp(glow, kInk, 0.3f), a));
+                r.drawLine(root, top, fade(core, a), std::max(1.0f, R * 0.06f));
+                r.drawLine(root, mid, fade(core, 0.8f * a), std::max(1.0f, R * 0.05f));
+            }
+            break;
+        }
+        case kStar: {  // five points, turning slowly, longer stage after stage
+            const int n = 5;
+            for (int i = 0; i < n; ++i) {
+                const float ang = -kPi * 0.5f + t * 0.4f + i * 2.0f * kPi / n, len = R * (1.35f + 0.08f * st);
+                const Vec2 d{std::cos(ang), std::sin(ang)}, q{-d.y, d.x};
+                r.fillTriangle(c + q * (R * 0.42f), c - q * (R * 0.42f), c + d * len, fade(Color::lerp(glow, core, 0.3f), a));
+            }
+            break;
+        }
+        case kJelly: {  // its tentacles, waving under it
+            const int n = 4 + std::min(st, 3);
+            for (int i = 0; i < n; ++i) {
+                const float x0 = c.x + R * (-0.7f + 1.4f * (n == 1 ? 0.5f : static_cast<float>(i) / (n - 1)));
+                for (int k = 1; k <= 7; ++k) {
+                    const float f = k / 7.0f;
+                    const Vec2 pt{x0 + std::sin(t * 2.5f - k * 0.7f + i) * R * 0.18f * f, c.y + R * (0.35f + 0.24f * k)};
+                    r.fillCircle(pt, R * (0.12f - 0.012f * k), fade(Color::lerp(core, glow, f), (0.9f - 0.6f * f) * a));
+                }
+            }
+            break;
+        }
+        case kVoid: {  // wisps of shadow, flickering all around
+            const int n = 7 + st;
+            for (int i = 0; i < n; ++i) {
+                const float ang = i * 2.0f * kPi / n + t * 0.5f, len = R * (1.25f + 0.25f * std::sin(t * 4.0f + i * 2.1f));
+                const Vec2 d{std::cos(ang), std::sin(ang)}, q{-d.y, d.x};
+                r.fillTriangle(c + q * (R * 0.35f), c - q * (R * 0.35f), c + d * len + q * (R * 0.25f * std::sin(t * 3.0f + i)),
+                               fade(Color::lerp(glow, kInk, 0.45f), 0.75f * a));
+            }
+            break;
+        }
+        default: break;
+    }
+}
+
+/// What each species has on its body: a sprout, ear tufts, horns, a frill.
+void drawOnBody(Renderer& r, Vec2 c, float R, const CompanionPose& p, Color core, Color glow, int st, float t, float a) {
+    switch (p.species) {
+        case kLeaf: {  // a sprout on its head, two leaves
+            const Vec2 top{c.x, c.y - R * 0.9f};
+            const float sway = std::sin(t * 2.0f) * 0.25f;
+            r.drawLine(top, top + Vec2{sway * R * 0.3f, -R * 0.35f}, fade(Color{60, 140, 70, 255}, a), std::max(1.0f, R * 0.07f));
+            const Vec2 tip = top + Vec2{sway * R * 0.3f, -R * 0.35f};
+            leaf(r, tip, Vec2{-0.8f + sway, -0.6f}.normalized(), R * 0.5f, R * 0.16f, fade(Color::lerp(glow, Color{40, 120, 50, 255}, 0.2f), a));
+            leaf(r, tip, Vec2{0.8f + sway, -0.6f}.normalized(), R * 0.5f, R * 0.16f, fade(glow, a));
+            break;
+        }
+        case kOwl:  // its ear tufts
+            for (int side = -1; side <= 1; side += 2) {
+                const Vec2 b{c.x + side * R * 0.55f, c.y - R * 0.7f};
+                r.fillTriangle(b + Vec2{-R * 0.2f, R * 0.05f}, b + Vec2{R * 0.2f, R * 0.05f}, b + Vec2{side * R * 0.25f, -R * 0.45f}, fade(glow, a));
+            }
+            break;
+        case kDragon:  // two horns, cream
+            for (int side = -1; side <= 1; side += 2) {
+                const Vec2 b{c.x + side * R * 0.45f, c.y - R * 0.75f};
+                r.fillTriangle(b + Vec2{-R * 0.14f, R * 0.08f}, b + Vec2{R * 0.14f, R * 0.08f}, b + Vec2{side * R * 0.3f, -R * (0.45f + 0.04f * st)},
+                               fade(Color{255, 236, 196, 255}, a));
+            }
+            break;
+        case kJelly:  // a frill along the rim of its dome
+            for (int i = 0; i < 7; ++i) {
+                const float x = c.x + R * (-0.85f + i * 0.283f);
+                r.fillCircle({x, c.y + R * 0.62f}, R * 0.17f, fade(Color::lerp(glow, core, 0.4f), 0.9f * a));
+            }
+            break;
+        default: break;
+    }
+}
+}  // namespace
+
+namespace {
 void drawEgg(Renderer& r, Vec2 c, float R, const CompanionPose& p, float t) {
     const float a = p.alpha;
     const float shake = p.hatch > 0.0f ? std::sin(t * 38.0f) * R * 0.07f * p.hatch : std::sin(t * 1.4f) * R * 0.02f;
@@ -32,7 +161,11 @@ void drawEgg(Renderer& r, Vec2 c, float R, const CompanionPose& p, float t) {
         const float th = i * 2.0f * kPi / 28.0f, s = std::sin(th);
         pts.push_back({c.x + std::cos(th) * R * 0.8f, c.y + s * R * (s < 0.0f ? 1.18f : 0.92f)});
     }
-    r.fillConvexPolygon(pts, fade(Color{214, 224, 248, 255}, a));
+    // 2.162: each species' egg takes on a little of its colour (the void's, dark).
+    const Color shell = p.species == 0 ? Color{214, 224, 248, 255}
+                        : p.species == kVoid ? Color{70, 60, 100, 255}
+                                             : Color::lerp(Color{214, 224, 248, 255}, p.core, 0.35f);
+    r.fillConvexPolygon(pts, fade(shell, a));
     // Its spots, then the light at its top.
     const Vec2 spots[] = {{-0.35f, -0.45f}, {0.3f, -0.1f}, {-0.2f, 0.35f}, {0.4f, 0.45f}, {0.05f, -0.8f}};
     for (const Vec2& s : spots) r.fillCircle({c.x + s.x * R, c.y + s.y * R}, R * 0.12f, fade(p.glow, 0.55f * a));
@@ -60,6 +193,9 @@ CompanionPose companionPose(const Companion& c) {
     p.glow = col.glow;
     p.shifting = col.shifting;
     p.stars = c.hatched ? c.stars() : 0;
+    const auto& all = Companion::allSpecies();
+    for (size_t i = 0; i < all.size(); ++i)
+        if (c.species == all[i].id) p.species = static_cast<int>(i);
     return p;
 }
 
@@ -97,8 +233,9 @@ void drawCompanion(Renderer& r, Vec2 c0, float size, const CompanionPose& p, flo
         }
     }
     if (st >= 5) r.drawRing(c, R * 1.5f, std::max(1.0f, R * 0.07f), fade(core, 0.55f * a));
-    // Its tail streams away from where it goes (drifting down when it stays still).
-    if (st >= 2) {
+    drawBehind(r, c, R, p, core, glow, st, t, a);  // 2.162
+    // Its tail streams away from where it goes (drifting down when it stays still); the jellyfish has its tentacles.
+    if (st >= 2 && p.species != kJelly) {
         const float speed = std::sqrt(p.velocity.x * p.velocity.x + p.velocity.y * p.velocity.y);
         Vec2 dir = speed > 12.0f ? Vec2{-p.velocity.x / speed, -p.velocity.y / speed} : Vec2{std::sin(t * 1.7f) * 0.35f, 1.0f};
         const float dl = std::sqrt(dir.x * dir.x + dir.y * dir.y);
@@ -131,7 +268,8 @@ void drawCompanion(Renderer& r, Vec2 c0, float size, const CompanionPose& p, flo
             const float spread = n == 2 ? 0.5f : 0.38f, ang = -kPi / 2.0f + (i - (n - 1) * 0.5f) * spread;
             const float len = R * (st >= 4 ? 0.62f : 0.55f) * (1.0f + 0.12f * std::sin(t * 6.0f + i * 1.3f)) * (i == (n - 1) / 2 && n % 2 ? 1.25f : 1.0f);
             const Vec2 d{std::cos(ang), std::sin(ang)}, q{-d.y, d.x}, base = c + d * (R * 0.82f);
-            r.fillTriangle(base + q * (R * 0.2f), base - q * (R * 0.2f), base + d * len, fade(st >= 4 ? core : glow, 0.95f * a));
+            if (p.species == kLeaf) leaf(r, base, d, len * 1.1f, R * 0.17f, fade(st >= 4 ? core : glow, 0.95f * a));  // 2.162: leaves
+            else r.fillTriangle(base + q * (R * 0.2f), base - q * (R * 0.2f), base + d * len, fade(st >= 4 ? core : glow, 0.95f * a));
         }
     }
     // 2.161: past Supernova, its star levels: a crown of sparkles over it (the last ten), a golden
@@ -156,10 +294,17 @@ void drawCompanion(Renderer& r, Vec2 c0, float size, const CompanionPose& p, flo
     // The body: a rim of its glow, its core, a light.
     r.fillCircle(c, R, fade(Color::lerp(glow, kInk, 0.15f), a));
     r.fillCircle({c.x - R * 0.06f, c.y - R * 0.08f}, R * 0.86f, fade(core, a));
-    r.fillCircle({c.x - R * 0.36f, c.y - R * 0.4f}, R * 0.2f, fade(Color::white(), 0.75f * a));
-    // The face: its eyes look where it goes; a blink every few seconds.
-    const float ex = R * 0.34f, ey = c.y + R * 0.04f, look = std::clamp(p.lookX, -1.0f, 1.0f) * R * 0.12f, er = R * 0.15f;
-    const Color ink = fade(kInk, a);
+    r.fillCircle({c.x - R * 0.36f, c.y - R * 0.4f}, R * 0.2f, fade(Color::white(), (p.species == kVoid ? 0.25f : 0.75f) * a));
+    drawOnBody(r, c, R, p, core, glow, st, t, a);  // 2.162
+    // The face: its eyes look where it goes; a blink every few seconds (the owl's, larger, in white rings; the
+    // shadow's, glowing).
+    const float ex = R * 0.34f, ey = c.y + R * 0.04f, look = std::clamp(p.lookX, -1.0f, 1.0f) * R * 0.12f;
+    const float er = R * (p.species == kOwl ? 0.18f : 0.15f);
+    const Color ink = p.species == kVoid ? fade(Color::lerp(glow, Color::white(), 0.6f), a) : fade(kInk, a);
+    if (p.species == kOwl)
+        for (int side = -1; side <= 1; side += 2) r.fillCircle({c.x + side * ex + look * 0.5f, ey}, er * 1.65f, fade(Color::white(), 0.9f * a));
+    if (p.species == kVoid)
+        for (int side = -1; side <= 1; side += 2) r.drawGlow({c.x + side * ex + look, ey}, er * 3.0f, fade(glow, 0.6f * a));
     const bool blink = std::fmod(t + 0.37f, 3.7f) < 0.12f;
     for (int side = -1; side <= 1; side += 2) {
         const Vec2 e{c.x + side * ex + look, ey};
@@ -186,7 +331,9 @@ void drawCompanion(Renderer& r, Vec2 c0, float size, const CompanionPose& p, flo
     }
     // Its mouth: a smile, wide when happy, turned down when sad.
     const Vec2 m{c.x + look, c.y + R * 0.3f};
-    if (p.mood == CompanionMood::Sad) r.drawArc({m.x, m.y + R * 0.12f}, R * 0.12f, std::max(1.0f, R * 0.05f), kPi * 1.2f, kPi * 1.8f, ink);
+    if (p.species == kOwl)  // a beak in place of a mouth
+        r.fillTriangle({m.x - R * 0.1f, m.y - R * 0.08f}, {m.x + R * 0.1f, m.y - R * 0.08f}, {m.x, m.y + R * 0.1f}, fade(Color{255, 190, 90, 255}, a));
+    else if (p.mood == CompanionMood::Sad) r.drawArc({m.x, m.y + R * 0.12f}, R * 0.12f, std::max(1.0f, R * 0.05f), kPi * 1.2f, kPi * 1.8f, ink);
     else if (p.mood != CompanionMood::Sleep)
         r.drawArc({m.x, m.y - R * 0.06f}, R * (p.mood == CompanionMood::Idle ? 0.1f : 0.16f), std::max(1.0f, R * 0.05f), kPi * 0.2f, kPi * 0.8f, ink);
     orbit(true);
@@ -200,6 +347,17 @@ void drawCompanion(Renderer& r, Vec2 c0, float size, const CompanionPose& p, flo
         }
     }
     if (st >= 5) sparkle(r, {c.x + std::cos(t * 0.9f) * R * 1.5f, c.y + std::sin(t * 0.9f) * R * 1.5f}, R * 0.25f, fade(Color::white(), 0.8f * a));
+    if (p.species == kEmber)  // embers rising off the salamander
+        for (int i = 0; i < 4; ++i) {
+            const float k = std::fmod(t * 0.6f + i * 0.25f, 1.0f);
+            r.fillCircle({c.x + std::sin(t * 2.0f + i * 1.7f) * R * 0.6f, c.y - R * (0.6f + 1.6f * k)}, R * 0.07f * (1.0f - k),
+                         fade(Color{255, 170, 60, 255}, (1.0f - k) * a));
+        }
+    if (p.species == kLeaf)  // a leaf drifting down around the leaf spirit
+        for (int i = 0; i < 2; ++i) {
+            const float k = std::fmod(t * 0.25f + i * 0.5f, 1.0f), x = c.x + R * (i ? 1.2f : -1.3f) + std::sin(t * 2.0f + i) * R * 0.3f;
+            leaf(r, {x, c.y - R * 1.2f + R * 2.4f * k}, Vec2{std::sin(t * 3.0f + i), 0.6f}.normalized(), R * 0.28f, R * 0.09f, fade(glow, (1.0f - k) * a));
+        }
     if (p.mood == CompanionMood::Sleep)  // little « z » rising: circles
         for (int i = 0; i < 3; ++i) {
             const float k = std::fmod(t * 0.4f + i / 3.0f, 1.0f);

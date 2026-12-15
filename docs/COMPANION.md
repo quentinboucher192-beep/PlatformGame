@@ -1,6 +1,6 @@
 [← Retour à l'accueil (README)](../README.md)
 
-# Le compagnon de Nova (2.160, rythme et compte : 2.161)
+# Le compagnon de Nova (2.160, rythme et compte : 2.161, compagnons des planètes : 2.162)
 
 Un petit être de lumière qui accompagne Nova. Il naît d'un **œuf stellaire** (menu principal ›
 icône du compagnon › « Faire éclore »), la suit ensuite dans chaque niveau et grandit avec les
@@ -18,6 +18,31 @@ niveaux que le joueur termine.
   Un niveau gagné depuis la dernière visite y est fêté (une évolution plus fort).
 * **Menu principal** : son icône le montre vivant ; une pastille signale l'œuf à faire éclore
   ou un niveau gagné pas encore vu. La carte de l'icône dit où en sont le bonus et la série.
+
+## Les compagnons des planètes (2.162)
+
+Chaque planète **terminée** (tous ses niveaux officiels, `Progression::planetCompleted`) confie à
+Nova un nouvel œuf. Lumi est là dès le départ ; les sept autres, dans l'ordre de la campagne :
+
+| Planète | Compagnon | Ce qui le distingue |
+|---|---|---|
+| Sylvanox | Mousse, esprit-feuille | une pousse sur la tête, une crête de feuilles, des feuilles qui tombent |
+| Pyralis | Braise, salamandre de braise | une queue enroulée à la flamme, quatre pattes, des braises qui montent |
+| Glacior | Frimas, chouette de givre | des aigrettes, des ailes qui battent, de grands yeux cerclés, un bec |
+| Aethra | Ondine, méduse céleste | une collerette, des tentacules au lieu de la traîne |
+| Noyau stellaire | Pépite, petite étoile | cinq pointes qui tournent, plus longues à chaque stade |
+| Drakonys | Drakko, bébé dragon | deux cornes, des ailes de chauve-souris |
+| Les Confins | Ombre, ombre du vide | un corps sombre, des volutes qui vacillent, des yeux qui brillent |
+
+* **Un seul à la fois** suit Nova : on le choisit dans la rangée en haut de l'écran Compagnon
+  (souris, clavier, manette). Une planète pas encore terminée y montre « ? » et « Terminer … ».
+* Chacun a **son propre niveau, son nom, sa couleur** (la première est sa couleur « Naturel ») et
+  ses couleurs gardées ; seul celui qui suit Nova gagne des lumen. La série de jours, le bonus du
+  jour et le compte des niveaux de la journée sont **communs**.
+* Un nouvel œuf est annoncé sur l'écran de fin du niveau qui termine la planète, et la pastille
+  du menu principal le signale tant qu'il n'a pas été choisi (`Companion::newEggs`).
+* Débloqués par la progression (jamais par un objet placé dans les niveaux) : les niveaux, leurs
+  empreintes et les classements ne changent pas.
 
 ## Lumen, niveaux, stades
 
@@ -58,12 +83,14 @@ recompté avec les règles de la 2.161.
 
 * **Affichage seul** : la simulation, les replays, les empreintes et les classements ne lisent
   jamais le compagnon ; il est dessiné après le monde, en formes (aucune texture).
-* Sauvegarde locale : `saves/companion.json` (`SaveFile`, version 2 ; la version 1 de la 2.160
-  est migrée). Jouable hors ligne et sans compte.
+* Sauvegarde locale : `saves/companion.json` (`SaveFile`, version 3 ; la version 1 de la 2.160
+  est migrée, la version 2 de la 2.161 se lit telle quelle : Lumi seul). Le compagnon actif est
+  `species`, les autres attendent dans `stable` (leurs propres champs). Jouable hors ligne et sans compte.
 * **2.161, avec un compte** : le compagnon voyage dans les copies de la progression (fichier
   `companion`, `docs/online/DEVICES.md`). En restaurant une copie : le plus de lumen, la série du
   dernier jour joué, le meilleur de chaque compteur ; le nom, la couleur et l'affichage choisis
-  sur cet ordinateur restent (`Companion::merge`). Les lumen sont calculés par le jeu : le
+  sur cet ordinateur restent (`Companion::merge`). 2.162 : compagnon par compagnon, celui choisi
+  sur cet ordinateur reste actif. Les lumen sont calculés par le jeu : le
   serveur borne la taille du fichier, ce n'est pas un anti-triche (rien de classé n'en dépend).
 * Les lumen viennent des vraies parties (`RunResult` du niveau terminé) : aucune donnée fictive.
 * Tests : `tests/test_companion.cpp`.

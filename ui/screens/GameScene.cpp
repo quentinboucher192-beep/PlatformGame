@@ -1657,6 +1657,10 @@ void GameScene::finishRun(bool completed) {
                 companionGain_ = g_.companion.noteRun(r, firstClear, static_cast<int>(bossFights_.kills().size()),
                                                       Companion::localDay(static_cast<long long>(std::time(nullptr))));
                 if (companionGain_.total > 0) g_.companion.save();
+                // 2.162: this level finished its planet: the planet's companion is unlocked (an egg on its screen).
+                if (const LevelEntry* le = g_.content.level(levelId_); firstClear && le && le->source == ContentSource::Builtin)
+                    for (const auto& sp : Companion::allSpecies())
+                        if (le->planet == sp.planet && Companion::speciesUnlocked(sp, g_.progression, g_.content)) companionGain_.newEgg = sp.kind;
             }
         }
     }

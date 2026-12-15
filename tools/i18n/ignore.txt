@@ -677,3 +677,5 @@ add
 workers
 t:{0}|{1}
 p:{0}|{1}
+# 2.162 : une pièce de la planche du dôme de l'Horloger (ui/screens/DomeArt.cpp), jamais montrée
+feuille
