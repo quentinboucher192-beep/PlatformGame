@@ -22310,6 +22310,17 @@
     "Stations de pouvoirs : gardées telles que modifiées dans l'éditeur ({0} stations, {1} tablettes)": "Power stations: kept as changed in the editor ({0} stations, {1} tablets)",
     "Éditeur de niveaux (campagne) : une tablette de pouvoir ou un sceau supprimés à la main ne réapparaissent plus à la publication ; les stations et les sceaux modifiés dans l'éditeur sont gardés tels quels.": "Level editor (campaign): a power tablet or a seal deleted by hand no longer reappears when publishing; stations and seals changed in the editor are kept as they are.",
     "Cette entité vient d'un paquet installé : elle part avec lui (COSMIC ONLINE › ATELIER)": "This entity comes from an installed package: it goes with it (COSMIC ONLINE › WORKSHOP)",
-    "Éditeurs : une entité d'un paquet installé, modifiée et enregistrée, garde vos modifications au prochain lancement ; un calque standard ne se supprime plus (il revenait) ; une copie de projet modifiée n'est plus écrasée par un nouveau téléchargement.": "Editors: an installed package's entity, changed and saved, keeps your changes at the next start; a standard layer can no longer be deleted (it came back); a changed project copy is no longer overwritten by a new download."
+    "Éditeurs : une entité d'un paquet installé, modifiée et enregistrée, garde vos modifications au prochain lancement ; un calque standard ne se supprime plus (il revenait) ; une copie de projet modifiée n'est plus écrasée par un nouveau téléchargement.": "Editors: an installed package's entity, changed and saved, keeps your changes at the next start; a standard layer can no longer be deleted (it came back); a changed project copy is no longer overwritten by a new download.",
+    "Aperçu : tout débloqué": "Preview: everything unlocked",
+    "Activer l'aperçu": "Turn the preview on",
+    "Désactiver l'aperçu": "Turn the preview off",
+    "Succès, récompenses, planètes et compagnons au niveau max, pour voir le jeu complet.": "Achievements, rewards, planets and companions at max level, to see the whole game.",
+    "Rien n'est gardé : à la désactivation, vos sauvegardes reprennent telles qu'avant.": "Nothing is kept: when turned off, your saves resume as they were.",
+    "Actif : rien n'est enregistré ni envoyé au compte.": "On: nothing is saved nor sent to the account.",
+    "Aperçu activé : tout est débloqué": "Preview on: everything is unlocked",
+    "Aperçu désactivé": "Preview off",
+    "Rien n'est enregistré tant qu'il est actif.": "Nothing is saved while it is on.",
+    "Votre partie reprend telle qu'avant.": "Your game resumes as it was.",
+    "Administration : un administrateur peut activer « Aperçu : tout débloqué » (carte du tableau de bord) pour voir tous les succès, récompenses, planètes et compagnons au niveau max ; rien n'est enregistré ni envoyé au compte, et tout redevient comme avant à la désactivation.": "Administration: an administrator can turn on « Preview: everything unlocked » (dashboard card) to see every achievement, reward, planet and companion at max level; nothing is saved nor sent to the account, and everything is as before once it is turned off."
   }
 }

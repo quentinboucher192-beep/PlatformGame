@@ -166,6 +166,7 @@ struct CosmeticProgress {
     const ChallengeRewardProgress* challenges = nullptr;  // 2.35: nullptr / unknown: locked
     const WonRewards* won = nullptr;                      // 2.43: rewards won at single challenges
     bool tutorialFinished = false;                        // 2.64: the souvenir « tutorial »
+    bool all = false;                                     // 2.165: the admin preview, everything unlocked
 };
 
 /// Stars needed for an item (its milestone; every star for « all »), -1 when an

@@ -3213,6 +3213,12 @@
    ]
   },
   {
+   "fr": "Actif : rien n'est enregistré ni envoyé au compte.",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "Actif au départ",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -3441,6 +3447,12 @@
    "fr": "Activer Cosmic Online",
    "where": [
     "ui/screens/OnlineSettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Activer l'aperçu",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -3691,6 +3703,12 @@
   },
   {
    "fr": "Administration : pour la modération, les administrateurs voient la présence réelle et les profils masqués (marqués « masqué ») dans ADMINISTRATION › Joueurs, les membres des clans et les inscrits des raids ; le serveur ne l'envoie qu'aux administrateurs connectés, jamais aux autres joueurs. Aucune position précise n'est collectée et le pays reste caché tant que le joueur ne le montre pas. Paramètres en ligne : l'explication de « masquer » le dit.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Administration : un administrateur peut activer « Aperçu : tout débloqué » (carte du tableau de bord) pour voir tous les succès, récompenses, planètes et compagnons au niveau max ; rien n'est enregistré ni envoyé au compte, et tout redevient comme avant à la désactivation.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -5764,9 +5782,21 @@
    ]
   },
   {
+   "fr": "Aperçu : tout débloqué",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "Aperçu : {0}",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "Aperçu activé : tout est débloqué",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -5870,6 +5900,12 @@
    "fr": "Aperçu du cycle : reculer (Maj : 1 s)",
    "where": [
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Aperçu désactivé",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -34599,9 +34635,16 @@
    ]
   },
   {
+   "fr": "Désactiver l'aperçu",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "Désactivé",
    "where": [
-    "game/online/OnlineTypes.cpp"
+    "game/online/OnlineTypes.cpp",
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -92832,9 +92875,21 @@
    ]
   },
   {
+   "fr": "Rien n'est enregistré tant qu'il est actif.",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "Rien n'est gardé",
    "where": [
     "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "Rien n'est gardé : à la désactivation, vos sauvegardes reprennent telles qu'avant.",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -102328,6 +102383,12 @@
    "fr": "Succès › Suggestions : 5 succès proposés d'après votre progression (les plus proches du but, faisables maintenant, de catégories variées), avec ce qu'il reste à faire (« Plus que 70 sauts »).",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Succès, récompenses, planètes et compagnons au niveau max, pour voir le jeu complet.",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -117265,6 +117326,12 @@
    "fr": "Votre partie",
    "where": [
     "ui/screens/ResultsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Votre partie reprend telle qu'avant.",
+   "where": [
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {

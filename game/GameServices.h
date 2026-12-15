@@ -182,6 +182,14 @@ public:
     CosmeticCatalog cosmetics;
     CollectionBook collection;
     CosmeticProgress cosmeticProgress() const;
+    /// 2.165 (ADMINISTRATION › Accueil, « Aperçu : tout débloqué »): an administrator sees the game with everything
+    /// unlocked (achievements, rewards, planets and levels, every companion hatched at Supernova) while it is on. Nothing
+    /// of it is kept: the saves are not written meanwhile (FileUtil::freezeWritesUnder), no copy nor look goes to the
+    /// account, and turning it off reads the saves again (what was played meanwhile is not kept either). Off at every
+    /// start, and as soon as the account is no longer an administrator.
+    bool adminPreview() const { return adminPreview_; }
+    void setAdminPreview(bool on);
+    bool adminPreview_ = false;
     /// Look of the equipped item of a category (« givre », « comet »…).
     std::string cosmeticLook(const std::string& category) const {
         return collection.look(cosmetics, category, cosmeticProgress());

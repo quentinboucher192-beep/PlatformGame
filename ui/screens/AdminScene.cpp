@@ -392,6 +392,22 @@ private:
                 };
                 cards.push_back(std::move(site));
             }
+            // 2.165: « Aperçu : tout débloqué » (GameServices::setAdminPreview), on and off from its card.
+            AdminCard preview{"dashboard", "Aperçu : tout débloqué", "gifts", g_.adminPreview() ? "Désactiver l'aperçu" : "Activer l'aperçu", 1,
+                              [this](AdminCardText& t) {
+                                  const auto& th = g_.ui.theme();
+                                  t.line("Succès, récompenses, planètes et compagnons au niveau max, pour voir le jeu complet.", th.text, 15);
+                                  t.line("Rien n'est gardé : à la désactivation, vos sauvegardes reprennent telles qu'avant.", th.textDim, 14);
+                                  t.gap(6);
+                                  if (g_.adminPreview()) t.line("Actif : rien n'est enregistré ni envoyé au compte.", th.success, 15);
+                                  else t.line("Désactivé", th.textDim, 15);
+                              }};
+            preview.action = [this] {
+                g_.setAdminPreview(!g_.adminPreview());
+                g_.online.notify(OnlineService::Notification::Kind::Info, g_.adminPreview() ? "Aperçu activé : tout est débloqué" : "Aperçu désactivé",
+                                 g_.adminPreview() ? "Rien n'est enregistré tant qu'il est actif." : "Votre partie reprend telle qu'avant.");
+            };
+            cards.push_back(std::move(preview));
         };
     }
 

@@ -111,10 +111,29 @@ WriteBehind& writer() {
 }
 }  // namespace
 
+namespace {
+std::mutex frozenM;
+fs::path frozenDir;
+}  // namespace
+
+void freezeWritesUnder(const fs::path& dir) {
+    flushWrites();
+    std::lock_guard<std::mutex> l(frozenM);
+    frozenDir = dir.empty() ? fs::path() : dir.lexically_normal();
+}
+
+bool frozen(const fs::path& path) {
+    std::lock_guard<std::mutex> l(frozenM);
+    if (frozenDir.empty()) return false;
+    const fs::path rel = path.lexically_normal().lexically_relative(frozenDir);
+    return !rel.empty() && *rel.begin() != "..";
+}
+
 void setWriteBehind(bool on) { writer().enabled.store(on); }
 bool writeBehind() { return writer().enabled.load(); }
 
 bool writeTextAtomicSoon(const fs::path& path, std::string content) {
+    if (frozen(path)) return true;  // 2.165: the admin preview, its saves never kept
     WriteBehind& w = writer();
     if (!w.enabled.load() || !perf::onMainThread()) return writeTextAtomic(path, content);
     {
@@ -177,6 +196,7 @@ std::optional<std::vector<uint8_t>> readBinary(const fs::path& path) {
 
 bool writeTextAtomic(const fs::path& path, const std::string& content) {
     PERF_SCOPE("Écriture d'un fichier");
+    if (frozen(path)) return true;
     std::error_code ec;
     if (path.has_parent_path()) fs::create_directories(path.parent_path(), ec);
     fs::path tmp = path;
@@ -209,6 +229,7 @@ bool writeTextAtomic(const fs::path& path, const std::string& content) {
 
 bool writeBinary(const fs::path& path, const std::vector<uint8_t>& data) {
     PERF_SCOPE("Écriture d'un fichier");
+    if (frozen(path)) return true;
     std::error_code ec;
     if (path.has_parent_path()) fs::create_directories(path.parent_path(), ec);
     std::ofstream out(path, std::ios::binary | std::ios::trunc);

@@ -33,6 +33,11 @@ bool writeBehind();
 size_t flushWrites();
 size_t pendingWrites();
 
+/// 2.165 (ADMINISTRATION › « Aperçu : tout débloqué »): the writes of files under `dir` are skipped (and reported done)
+/// until called again with an empty path; every write waiting is done first. `frozen` tells whether `path` is skipped.
+void freezeWritesUnder(const fs::path& dir);
+bool frozen(const fs::path& path);
+
 /// Parses a JSON file. Logs and returns nullopt on I/O or syntax errors.
 std::optional<Json> loadJson(const fs::path& path);
 /// The same for a file that may normally be absent (an optional part of a catalogue): nullopt, without a word in the

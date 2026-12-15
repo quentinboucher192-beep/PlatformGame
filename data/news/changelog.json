@@ -6,7 +6,8 @@
     "Week-end bonus : un défi réussi pendant l'événement compte double pour les récompenses des défis (parties vérifiées par le serveur).",
     "Fêtes saisonnières : une partie de la campagne vérifiée pendant la fête peut offrir un cosmétique, que vous gardez ensuite.",
     "Éditeur de niveaux (campagne) : une tablette de pouvoir ou un sceau supprimés à la main ne réapparaissent plus à la publication ; les stations et les sceaux modifiés dans l'éditeur sont gardés tels quels.",
-    "Éditeurs : une entité d'un paquet installé, modifiée et enregistrée, garde vos modifications au prochain lancement ; un calque standard ne se supprime plus (il revenait) ; une copie de projet modifiée n'est plus écrasée par un nouveau téléchargement."
+    "Éditeurs : une entité d'un paquet installé, modifiée et enregistrée, garde vos modifications au prochain lancement ; un calque standard ne se supprime plus (il revenait) ; une copie de projet modifiée n'est plus écrasée par un nouveau téléchargement.",
+    "Administration : un administrateur peut activer « Aperçu : tout débloqué » (carte du tableau de bord) pour voir tous les succès, récompenses, planètes et compagnons au niveau max ; rien n'est enregistré ni envoyé au compte, et tout redevient comme avant à la désactivation."
   ],
   "2.164.0": [
     "Compagnons : les huit compagnons sont maintenant de vrais dessins, ombrés et détourés, au lieu de formes géométriques : ailes de la chouette et du bébé dragon qui battent, queue enflammée de la salamandre, tentacules de la méduse, pousse de l'esprit-feuille, branches de la petite étoile et volutes de l'ombre qui tournent, crêtes de flammes ou de feuilles qui ondulent, œuf ombré qui se fissure.",

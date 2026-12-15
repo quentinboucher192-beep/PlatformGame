@@ -142,6 +142,10 @@ public:
     /// Date of the unlock ("2026-11-14 21:39"), empty if locked.
     std::string unlockDate(const std::string& id) const;
     int unlockedCount() const { return static_cast<int>(unlocked_.size()); }
+    /// 2.165 (GameServices::setAdminPreview): every achievement of `catalog` unlocked, silently (no toast, nothing unseen).
+    void unlockAllForPreview(const AchievementCatalog& catalog, const std::string& date) {
+        for (const auto& a : catalog.achievements()) unlocked_.emplace(a.id, date);
+    }
     int stars(const AchievementCatalog& catalog) const;
     int stars(const AchievementCatalog& catalog, const std::string& category) const;
 

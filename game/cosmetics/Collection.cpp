@@ -169,7 +169,7 @@ std::pair<int, int> cosmeticChallengeProgress(const CosmeticItem& item, const Co
 }
 
 bool cosmeticUnlocked(const CosmeticItem& item, const CosmeticProgress& p) {
-    if (item.isDefault) return true;
+    if (item.isDefault || p.all) return true;
     // 2.43: won at a challenge (never taken back); what was created on the server only so.
     if (p.won && p.won->has(item.id)) return true;
     if (item.serverMade()) return false;

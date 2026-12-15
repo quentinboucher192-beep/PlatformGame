@@ -427,7 +427,54 @@ CosmeticProgress GameServices::cosmeticProgress() const {
     p.challenges = &challenges.rewardProgress();
     p.won = &challenges.wonRewards();
     p.tutorialFinished = progression.tutorialFinished();
+    p.all = adminPreview_;
     return p;
+}
+
+void GameServices::setAdminPreview(bool on) {
+    if (on == adminPreview_ || (on && !online.isAdmin())) return;
+    if (on) {
+        // The real state on disk first, then nothing written until it ends.
+        progression.save();
+        companion.save();
+        achievements.save();
+        collection.save();
+        FileUtil::freezeWritesUnder(Paths::savesDir());
+        adminPreview_ = true;
+        achievements.unlockAllForPreview(achievementCatalog, FileUtil::nowString());
+        progression.unlockAll = true;
+        for (const PlanetData* planet : content.planets())
+            for (const LevelEntry* level : content.levelsForPlanet(planet->id))
+                if (level->source == ContentSource::Builtin) progression.markCompleted(level->id);
+        const int top = Companion::xpForLevel(Companion::kSupernovaLevel);
+        for (const CompanionSpecies& s : Companion::allSpecies()) {
+            if (s.id == companion.species) {
+                companion.hatched = true;
+                companion.xp = std::max(companion.xp, top);
+                companion.seenLevel = companion.level();  // no level-up screen for it
+                continue;
+            }
+            Json& kept = companion.stable[s.id];
+            if (!kept.is_object()) kept = Json::object();
+            kept["hatched"] = true;
+            kept["xp"] = std::max(jget<int>(kept, "xp", 0), top);
+            kept["seenLevel"] = Companion::levelOf(kept["xp"].get<int>());
+        }
+        return;
+    }
+    adminPreview_ = false;
+    FileUtil::freezeWritesUnder({});
+    progression = Progression{};
+    progression.load();
+    companion = Companion{};
+    companion.load();
+    achievements = AchievementBook{};
+    achievements.load();
+    collection = CollectionBook{};
+    collection.load();
+    applySettings();  // progression.unlockAll as set in the settings
+    syncCosmetics();
+    syncBadges();
 }
 
 void GameServices::challengeRewardsChanged(bool announce) {
@@ -457,14 +504,14 @@ void GameServices::challengeRewardsChanged(bool announce) {
 }
 
 void GameServices::syncCosmetics() {
-    if (cosmetics.items().empty()) return;  // catalogue not loaded (yet)
+    if (cosmetics.items().empty() || adminPreview_) return;  // catalogue not loaded (yet); 2.165: never the preview's
     online.setCosmetics(collection.equippedIds(cosmetics, cosmeticProgress()));
 }
 
 std::vector<std::string> GameServices::shownBadges() const { return cosmic::shownBadges(collection.badges, achievementCatalog, achievements); }
 
 void GameServices::syncBadges() {
-    if (achievementCatalog.achievements().empty()) return;  // catalogue not loaded
+    if (achievementCatalog.achievements().empty() || adminPreview_) return;  // catalogue not loaded; 2.165: the preview's
     // Never chosen on this computer: the profile keeps the badges chosen elsewhere.
     if (!collection.badgesChosen) return;
     online.setBadges(shownBadges());
@@ -687,7 +734,7 @@ void GameServices::applySettings() {
     // 2.151: « Textures haute résolution » (the images already read at another scale read again in place).
     app.resources().setHiresMode(static_cast<hires::Mode>(std::clamp(settings.graphics.hiresTextures, 0, 2)));
     app.debugOverlay = app.debugOverlay && settings.gameplay.debugMode;
-    progression.unlockAll = settings.gameplay.unlockAll;
+    progression.unlockAll = settings.gameplay.unlockAll || adminPreview_;
     playStats.enabled = settings.gameplay.recordStats;
 }
 
@@ -778,7 +825,7 @@ GameServices::RestoreOutcome GameServices::restoreProgressCopy(const Json& files
 }
 
 void GameServices::sendProgressCopy(std::function<void(const ApiResult&)> done) {
-    if (!online.loggedIn() || !online.usable()) {
+    if (!online.loggedIn() || !online.usable() || adminPreview_) {  // 2.165: the preview never goes to the account
         if (done) done(ApiResult{});
         return;
     }
@@ -830,11 +877,12 @@ void GameServices::sendPreparedCopies() {
 }
 
 void GameServices::updateProgressCopy(float dt) {
+    if (adminPreview_ && !online.isAdmin()) setAdminPreview(false);  // 2.165: signed out, or no longer an administrator
     sendPreparedCopies();
     migration.update(online, dt);  // 2.50: does the server offer « Migrer vers un nouveau compte » ?
     online.setAchievementsMerge(migration.pendingRestore().is_object());
     progressCopyWait_ = std::max(0.0f, progressCopyWait_ - dt);
-    if (!progressCopyDue || progressCopyBusy_ || progressCopyWait_ > 0.0f) return;
+    if (!progressCopyDue || progressCopyBusy_ || progressCopyWait_ > 0.0f || adminPreview_) return;
     if (!online.loggedIn() || !online.usable() || online.state() != OnlineState::Online) return;
     sendProgressCopy();
 }

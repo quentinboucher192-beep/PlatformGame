@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "engine/core/Application.h"
+#include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Json.h"
 #include "engine/core/Paths.h"
@@ -557,4 +558,40 @@ TEST_CASE("admin site link: offline, nothing offered; its texts in English, noth
     CHECK(i18n::tr("Site ouvert dans ton navigateur (lien valable 5 minutes)") == "Site opened in your browser (link valid for 5 minutes)");
     i18n::stopAudit();
     i18n::setLanguage(Language::French);
+}
+
+TEST_CASE("admin preview (2.165): everything unlocked while on, nothing written, the saves back as they were once off") {
+    Rig r(1280, 720, Language::French);
+    GameServices& g = *r.g;
+    g.setAdminPreview(true);
+    CHECK(!g.adminPreview());  // a player: never
+    CHECK(r.admin());
+    const int achievementsBefore = g.achievements.unlockedCount(), doneBefore = g.progression.completedCount(), xpBefore = g.companion.xp;
+    const bool unlockAllBefore = g.progression.unlockAll;
+    g.progression.save();
+    FileUtil::flushWrites();
+    const auto fileBefore = FileUtil::readText(Paths::savesDir() / "progress.json");
+
+    g.setAdminPreview(true);
+    CHECK(g.adminPreview());
+    CHECK(g.achievements.unlockedCount() == static_cast<int>(g.achievementCatalog.achievements().size()));
+    CHECK(g.progression.unlockAll);
+    CHECK(g.progression.completedCount() > doneBefore);
+    for (const auto& s : Companion::allSpecies()) CHECK(g.companion.levelOfSpecies(s.id) >= Companion::kSupernovaLevel);
+    const CosmeticProgress p = g.cosmeticProgress();
+    for (const auto& item : g.cosmetics.items()) CHECK(cosmeticUnlocked(item, p));
+    g.progression.save();  // nothing reaches the disk
+    g.companion.save();
+    FileUtil::flushWrites();
+    CHECK(FileUtil::readText(Paths::savesDir() / "progress.json") == fileBefore);
+
+    g.setAdminPreview(false);
+    CHECK(!g.adminPreview());
+    CHECK(g.achievements.unlockedCount() == achievementsBefore);
+    CHECK(g.progression.completedCount() == doneBefore);
+    CHECK(g.progression.unlockAll == unlockAllBefore);
+    CHECK(g.companion.xp == xpBefore);
+    g.progression.save();  // written again
+    FileUtil::flushWrites();
+    CHECK(!FileUtil::frozen(Paths::savesDir() / "progress.json"));
 }
