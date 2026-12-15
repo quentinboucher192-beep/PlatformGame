@@ -101,18 +101,13 @@ export async function grantEventRewards(ctx: Ctx, playerId: string): Promise<voi
 type State = "upcoming" | "active" | "ended" | "stopped";
 const stateOf = (r: LiveEventRow, now: string): State => (r.stopped_at ? "stopped" : r.ends_at <= now ? "ended" : r.starts_at > now ? "upcoming" : "active");
 
-function siteJson(r: LiveEventRow & { created_by_username?: string | null }, now: string) {
+function siteJson({ created_by_username, ...r }: LiveEventRow & { created_by_username?: string | null }, now: string) {
     const item = r.reward_cosmetic ? prizeItem(r.reward_cosmetic) : null;
     return {
-        ...publicJson(r),
-        title_fr: r.title_fr,
-        body_fr: r.body_fr,
-        stopped_at: r.stopped_at,
+        ...r,
         state: stateOf(r, now),
         reward: item ? { id: item.id, category: item.category, name: item.name } : null,
-        created_by: r.created_by ? { id: r.created_by, username: r.created_by_username ?? null } : null,
-        created_at: r.created_at,
-        updated_at: r.updated_at,
+        created_by: r.created_by ? { id: r.created_by, username: created_by_username ?? null } : null,
     };
 }
 

@@ -4197,7 +4197,7 @@ paths:
       tags: [Management site]
       operationId: siteEventsList
       summary: The events of the game (2.165)
-      description: '`{now, events: [{id, kind, title, title_en, body, body_en, title_fr, body_fr, starts_at, ends_at, stopped_at, lumen_multiplier, reward_multiplier, ambiance, reward_cosmetic, reward: {id, category, name} | null, state: upcoming|active|ended|stopped, created_by: {id, username} | null, created_at, updated_at}], kinds, ambiances, cosmetics: [{id, category, name}], limits}`: going on, to come, and ended (or stopped) within 30 days, newest start first. docs/online/EVENTS.md.'
+      description: '`{now, events: [{id, kind, title_fr, title_en, body_fr, body_en, starts_at, ends_at, stopped_at, lumen_multiplier, reward_multiplier, ambiance, reward_cosmetic, reward: {id, category, name} | null, state: upcoming|active|ended|stopped, created_by: {id, username} | null, created_at, updated_at}], kinds, ambiances, cosmetics: [{id, category, name}], limits}`: going on, to come, and ended (or stopped) within 30 days, newest start first. docs/online/EVENTS.md.'
       security: [{siteCookie: []}]
       responses:
         '200': {description: OK., content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
