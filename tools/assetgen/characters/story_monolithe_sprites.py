@@ -408,9 +408,25 @@ STAR_C = [C("#ffffff"), C("#f6f0ff"), C("#e0d8ff"), C("#a8a0d8"), C("#6a6aa0")]
 
 def twinkle_clips():
     fr = []
+    R = Canvas.SCALE * Canvas.SS  # the ×K versions (docs/ASSET_SPEC.md § 22): the same star, R samples a pixel
     for i in range(6):
         f = blank(16, 16)
         sz = [0, 1, 2, 3, 2, 1][i]
+        if R != 1:
+            yy, xx = np.mgrid[0:16 * R, 0:16 * R].astype(np.float64)
+            x, y = (xx + 0.5) / R - 8.5, (yy + 0.5) / R - 8.5  # from the centre of pixel (8, 8)
+            f = np.zeros((16 * R, 16 * R, 4), np.uint8)
+            arm = lambda ln, r: ((np.abs(y) <= r) & (np.abs(x) <= ln)) | ((np.abs(x) <= r) & (np.abs(y) <= ln))  # noqa: E731
+            if sz >= 2:
+                f[arm(sz + 0.3, 0.32)] = STAR_C[3]
+                for sx in (-1, 1):
+                    for sy in (-1, 1):
+                        f[(x - sx) ** 2 + (y - sy) ** 2 <= 0.16] = STAR_C[4]
+            if sz >= 1:
+                f[arm(1.5, 0.4)] = STAR_C[1]
+            f[x * x + y * y <= 0.36] = STAR_C[0]
+            fr.append(f)
+            continue
         putpx(f, 8, 8, STAR_C[0])
         for d in range(1, sz + 1):
             c = STAR_C[1 if d == 1 else 3]

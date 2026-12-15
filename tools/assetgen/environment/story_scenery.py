@@ -11,7 +11,8 @@ import math
 import numpy as np
 from PIL import Image, ImageDraw
 
-from story_pyrrhax_layers import _shade_mask, _spire_mask, bayer, clouds, dither_ramp, mist, rgb, rgba_of, sky  # noqa: F401
+from story_pyrrhax_layers import (Fine, _shade_mask, _spire_mask, bayer, clouds, dither_ramp, dots, fine_pts, grid,  # noqa: F401
+                                  lit_edge, mist, rgb, rgba_of, sky, stroke)
 
 TAU = 2 * math.pi
 
@@ -20,7 +21,7 @@ TAU = 2 * math.pi
 def starfield(w, h, count, seed, k, n, cols=("#ffffff", "#f0f0ff", "#c8d8ff", "#8a9ac8", "#4a5a88"), fade=True):
     """Stars twinkling, each on its own beat (transparent: drifts over a sky)."""
     rng = np.random.default_rng(seed)
-    out = np.zeros((h, w, 4), np.uint8)
+    out = np.zeros((h * Fine.R, w * Fine.R, 4), np.uint8)
     cs = [rgb(c) for c in cols]
     for i in range(count):
         x, y = int(rng.integers(0, w)), int(rng.integers(0, h))
@@ -31,6 +32,12 @@ def starfield(w, h, count, seed, k, n, cols=("#ffffff", "#f0f0ff", "#c8d8ff", "#
         tw = 0.5 + 0.5 * math.sin(TAU * k / n * (1 + i % 2) + ph)
         lvl = min(4, int((1 - b) * 4.5 + (1 - tw) * 1.8))
         if b < 0.3 and tw < 0.35:
+            continue
+        if Fine.R != 1:  # the ×K versions: a round star, its sparkle a thin cross
+            if b > 0.965 and tw > 0.5:
+                stroke(out, (x - 1.4, y), (x + 1.4, y), cs[3], 0.28)
+                stroke(out, (x, y - 1.4), (x, y + 1.4), cs[3], 0.28)
+            stroke(out, (x, y), (x, y), cs[lvl], 0.52)
             continue
         out[y, x, :3] = cs[lvl]
         out[y, x, 3] = 255
@@ -83,8 +90,9 @@ def peaks(w, h, seed, k, n, count, hmin, hmax, base, body, rim, deep, lean=0.12,
     """Peaks (or, flipped, stalactites): their small lights (crystals, windows) breathing, glints
     running along their rims."""
     mask = _spire_mask(w, h, seed, count, hmin, hmax, base, lean, wfac)
+    mask1 = mask if Fine.R == 1 else _spire_mask(w, h, seed, count, hmin, hmax, base, lean, wfac, R=1)
     if flip:
-        mask = mask[::-1]
+        mask, mask1 = mask[::-1], mask1[::-1]
     out = _shade_mask(mask, body, rim, deep)
     if flip:  # lit from below: darker at the root (the top)
         out2 = _shade_mask(mask[::-1], body, rim, deep)[::-1]
@@ -92,22 +100,31 @@ def peaks(w, h, seed, k, n, count, hmin, hmax, base, body, rim, deep, lean=0.12,
     a = TAU * k / n
     rng = np.random.default_rng(seed + 9)
     cs = [rgb(c) for c in light_cols]
-    ys, xs = np.nonzero(mask)
+    ys, xs = np.nonzero(mask1)
     for i in range(lights):
         j = int(rng.integers(0, len(xs)))
         x, y = int(xs[j]), int(ys[j])
         ph = rng.uniform(0, TAU)
         lit = 0.5 + 0.5 * math.sin(a * (1 + i % 2) + ph)
         sz = int(rng.integers(1, 3))
+        if Fine.R != 1:  # the same light, round
+            c = (sz - 1) / 2
+            dots(out, [(x + c, y + c)], cs[0 if lit > 0.75 else 1 if lit > 0.35 else 2], 0.5 * sz + 0.05, within=mask)
+            continue
         for dy in range(sz):
             for dx in range(sz):
                 xx, yy = x + dx, y + dy
                 if 0 <= yy < h and 0 <= xx < w and mask[yy, xx]:
                     out[yy, xx, :3] = cs[0 if lit > 0.75 else 1 if lit > 0.35 else 2]
     if glints:
-        edge = mask & (~np.roll(mask, 1, axis=1) | ~np.roll(mask, 1, axis=0))
+        edge = lit_edge(mask, -1)
         ys2, xs2 = np.nonzero(edge)
+        if Fine.R != 1:
+            xs2, ys2 = (xs2 + 0.5) / Fine.R - 0.5, (ys2 + 0.5) / Fine.R - 0.5
         sel = ((xs2 * 0.37 + ys2 * 0.11 + k * w / (n * 3.0)) % (w / 3.0)) < 2.2
+        if Fine.R != 1:
+            out[edge.nonzero()[0][sel], edge.nonzero()[1][sel], :3] = rgb(glints)
+            return out
         out[ys2[sel], xs2[sel], :3] = rgb(glints)
     return out
 
@@ -164,6 +181,8 @@ def cave_wall(w, h, seed, k, n, cols, crystals=0, crystal_cols=("#fff6d8", "#ffd
 def floor(w, h, seed, k, n, top, body, rim, deep, rough=3.0, rocks=8, specks=0,
           speck_cols=("#fff2c0", "#ffd27a", "#9a6a3a"), moss=None, puddles=0, puddle_col="#6a8aa8"):
     """A ground: its edge, rocks, specks that glint on their own beat, moss, puddles that ripple."""
+    if Fine.R != 1:
+        return _floor_fine(w, h, seed, k, n, top, body, rim, deep, rough, rocks, specks, speck_cols, moss, puddles, puddle_col)
     rng = np.random.default_rng(seed)
     xs = np.arange(w)
     edge = top + rough * np.sin(xs * 0.031 + 1.3) + rough * 0.6 * np.sin(xs * 0.11) + rough * 0.3 * np.sin(xs * 0.37)
@@ -211,8 +230,68 @@ def floor(w, h, seed, k, n, top, body, rim, deep, rough=3.0, rocks=8, specks=0,
     return out
 
 
+def _floor_fine(w, h, seed, k, n, top, body, rim, deep, rough, rocks, specks, speck_cols, moss, puddles, puddle_col):
+    """`floor` on the ×K versions: the same ground drawn R times finer; its specks, puddles and moss where the game's
+    sheet has them (its pixels found at ×1), smooth."""
+    R = Fine.R
+    rng = np.random.default_rng(seed)
+
+    def edge_of(xs):
+        return top + rough * np.sin(xs * 0.031 + 1.3) + rough * 0.6 * np.sin(xs * 0.11) + rough * 0.3 * np.sin(xs * 0.37)
+    edge1 = edge_of(np.arange(w))
+    X = (np.arange(w * R) + 0.5) / R - 0.5
+    yy1 = np.mgrid[0:h, 0:w][0]
+    yyF = grid(h, w)[0]
+    im1 = Image.fromarray(((yy1 >= edge1[None, :]) * 255).astype(np.uint8))
+    imF = Image.fromarray(((yyF >= edge_of(X)[None, :]) * 255).astype(np.uint8))
+    d1, dF = ImageDraw.Draw(im1), ImageDraw.Draw(imF)
+    for _ in range(rocks):
+        x = rng.uniform(0, w)
+        r = rng.uniform(3, 8)
+        y = edge1[int(min(w - 1, max(0, x)))]
+        pts = [(x - r * 1.4, y + 2), (x - r * 0.6, y - r), (x + r * 0.5, y - r * 1.1), (x + r * 1.5, y + 2)]
+        d1.polygon(pts, fill=255)
+        dF.polygon(fine_pts(pts), fill=255)
+    mask1, mask = np.array(im1) > 0, np.array(imF) > 0
+    out = _shade_mask(mask, body, rim, deep)
+    sp = (np.random.default_rng(seed + 1).random((h, w)) < 0.025) & mask1 & (yy1 > edge1[None, :] + 3)
+    ys, xs = np.nonzero(sp)
+    dots(out, zip(xs, ys), rgb(deep), 0.5, within=mask)
+    a = TAU * k / n
+    if moss:
+        mc = [rgb(c) for c in moss]
+        top_edge = lit_edge(mask, side=False) & ((np.sin(X * 0.21 + 1.7) + np.sin(X * 0.057)) > 0.4)[None, :]
+        out[top_edge, :3] = mc[0]
+        below = np.roll(top_edge, R, axis=0) & mask & ~top_edge
+        out[below, :3] = mc[1]
+    rng = np.random.default_rng(seed + 5)
+    for i in range(puddles):  # a puddle: its ripples moving
+        x = int(rng.uniform(10, w - 30))
+        y = int(edge1[x] + rng.uniform(5, max(6.0, h - edge1[x] - 6)))
+        ln = int(rng.uniform(10, 22))
+        if not 0 <= y < h:
+            continue
+        x1 = min(w, x + ln)
+        sub, sm = out[y * R:(y + 1) * R, x * R:x1 * R], mask[y * R:(y + 1) * R, x * R:x1 * R]
+        j = X[x * R:x1 * R] - x
+        c = np.clip(rgb(puddle_col)[None, :] * (0.7 + 0.5 * (0.5 + 0.5 * np.sin(j * 0.8 - a * 2)))[:, None], 0, 255)
+        cc = np.broadcast_to(c[None], sub.shape[:2] + (3,))
+        sub[sm, :3] = cc[sm]
+    cs = [rgb(c) for c in speck_cols]
+    for i in range(specks):  # specks glinting each on its own beat
+        x = int(rng.uniform(0, w))
+        y = int(edge1[x] + rng.uniform(2, max(3.0, h - edge1[x] - 2)))
+        ph = rng.uniform(0, TAU)
+        beat = 0.5 + 0.5 * math.sin(a * (1 + i % 3) + ph)
+        if 0 <= y < h and mask1[y, x]:
+            dots(out, [(x, y)], cs[0 if beat > 0.8 else 1 if beat > 0.45 else 2], 0.55)
+    return out
+
+
 def front_rocks(w, h, seed, k, n, body, rim, deep, spark="#ffd27a", rate=0.93, sides=(0, 1)):
     """Dark foreground: rocks rising from the bottom corners, sparks on their edges."""
+    if Fine.R != 1:
+        return _front_fine(w, h, seed, k, n, body, rim, deep, spark, rate, sides)
     rng = np.random.default_rng(seed)
     im = Image.new("L", (w, h), 0)
     d = ImageDraw.Draw(im)
@@ -236,6 +315,41 @@ def front_rocks(w, h, seed, k, n, body, rim, deep, spark="#ffd27a", rate=0.93, s
     ph = rng.uniform(0, TAU, len(xs2))
     lit = np.sin(TAU * k / n + ph) > rate
     out[ys[lit], xs2[lit], :3] = rgb(spark)
+    return out
+
+
+def _front_fine(w, h, seed, k, n, body, rim, deep, spark, rate, sides):
+    """`front_rocks` on the ×K versions: the same rocks R times finer, the sparks where the game's sheet has them."""
+    R = Fine.R
+    rng = np.random.default_rng(seed)
+    im1, imF = Image.new("L", (w, h), 0), Image.new("L", (w * R, h * R), 0)
+    d1, dF = ImageDraw.Draw(im1), ImageDraw.Draw(imF)
+    for side in sides:
+        x0 = 0 if side == 0 else w
+        for _ in range(7):
+            x = x0 + (1 if side == 0 else -1) * rng.uniform(0, w * 0.22)
+            hh = rng.uniform(h * 0.25, h * 0.95) * (1.0 - abs(x - x0) / (w * 0.3))
+            ww = rng.uniform(10, 26)
+            ln = rng.uniform(-6, 6)
+            pts = [(x - ww, h), (x + ln, h - max(6.0, hh)), (x + ww * 0.8, h)]
+            d1.polygon(pts, fill=255)
+            dF.polygon(fine_pts(pts), fill=255)
+
+    def ridge(xs):
+        return h - 8 - 5 * np.sin(xs * 0.05) - 3 * np.sin(xs * 0.17)
+    r1 = ridge(np.arange(w))
+    for x in range(w):
+        d1.line([(x, int(r1[x])), (x, h)], fill=255)
+    mask1 = np.array(im1) > 0
+    yy = grid(h, w)[0]
+    mask = (np.array(imF) > 0) | (yy >= ridge((np.arange(w * R) + 0.5) / R - 0.5)[None, :] - 0.5)
+    out = _shade_mask(mask, body, rim, deep)
+    edge = mask1 & (~np.roll(mask1, 1, axis=1) | ~np.roll(mask1, 1, axis=0))
+    ys, xs2 = np.nonzero(edge)
+    rng = np.random.default_rng(seed + 3)
+    ph = rng.uniform(0, TAU, len(xs2))
+    lit = np.sin(TAU * k / n + ph) > rate
+    dots(out, zip(xs2[lit], ys[lit]), rgb(spark), 0.55, within=mask)
     return out
 
 

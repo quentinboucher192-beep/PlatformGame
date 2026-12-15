@@ -20,7 +20,7 @@ import math
 import numpy as np
 
 import story_stage as S
-from story_scenery import _shade_mask, clouds, floor, front_rocks, mist, peaks, rgb, sky, starfield
+from story_scenery import Fine, _shade_mask, clouds, dots, fine_pts, floor, front_rocks, grid, lit_edge, mist, peaks, rgb, sky, starfield
 from story_stage import K, glow, particles, shade
 
 L = S.Kit("tricephale")
@@ -39,33 +39,50 @@ def walls(w, h, seed, k, n, gap0, gap1, body, rim, deep, lights=0, light_cols=(V
     """The two walls of a gorge (gap0 / gap1: half its width at the bottom / the top), ledged and
     layered, lit on their inner side; crystals breathing near their edges."""
     rng = np.random.default_rng(seed)
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    yy, xx = grid(h, w)
     ys = np.arange(h, dtype=np.float32)
     ph = rng.uniform(0, TAU, 6)
-    g = gap1 + (gap0 - gap1) * ys / (h - 1)
-    ledge = (np.floor(ys / 23 + ph[0]) % 2) * 6
-    xl = w / 2 - g - (9 * np.sin(ys * 0.045 + ph[1]) + 5 * np.sin(ys * 0.13 + ph[2]) + 3 * np.sin(ys * 0.41 + ph[3])) - ledge
-    xr = w / 2 + g + (9 * np.sin(ys * 0.05 + ph[4]) + 5 * np.sin(ys * 0.12 + ph[5]) + 3 * np.sin(ys * 0.37 + ph[0])) + ledge[::-1]
+
+    def sides(ys, flipped):
+        g = gap1 + (gap0 - gap1) * ys / (h - 1)
+        ledge = (np.floor(ys / 23 + ph[0]) % 2) * 6
+        xl = w / 2 - g - (9 * np.sin(ys * 0.045 + ph[1]) + 5 * np.sin(ys * 0.13 + ph[2]) + 3 * np.sin(ys * 0.41 + ph[3])) - ledge
+        xr = w / 2 + g + (9 * np.sin(ys * 0.05 + ph[4]) + 5 * np.sin(ys * 0.12 + ph[5]) + 3 * np.sin(ys * 0.37 + ph[0])) + flipped(ledge)
+        return xl, xr
+    xl, xr = sides(ys, lambda le: le[::-1])
+    m1 = (np.mgrid[0:h, 0:w][1] < xl[:, None]) | (np.mgrid[0:h, 0:w][1] > xr[:, None])
+    if Fine.R != 1:  # the ×K versions: the same walls on the rows of the samples (the ledges mirrored the same way)
+        yf = yy[:, 0]
+        xl, xr = sides(yf, lambda le: (np.floor((h - 1 - yf) / 23 + ph[0]) % 2) * 6)
     left, right = xx < xl[:, None], xx > xr[:, None]
     out = _shade_mask(left, body, rim, deep, light_dx=1)
     o2 = _shade_mask(right, body, rim, deep, light_dx=-1)
     out[right] = o2[right]
     m = left | right
     strata = 0.5 + 0.5 * np.sin(yy * 0.5 + 3 * np.sin(xx * 0.02 + ph[2]))
-    dark = (strata > 0.86) & m & ((xx.astype(int) + yy.astype(int)) % 2 == 0)
-    out[dark, :3] = (out[dark, :3] * 0.65).astype(np.uint8)
+    if Fine.R == 1:
+        dark = (strata > 0.86) & m & ((xx.astype(int) + yy.astype(int)) % 2 == 0)
+        out[dark, :3] = (out[dark, :3] * 0.65).astype(np.uint8)
+    else:  # the dithered strata as a steady shade
+        dark = (strata > 0.86) & m
+        out[dark, :3] = (out[dark, :3] * 0.8).astype(np.uint8)
     a = TAU * k / n
     cs = [rgb(c) for c in light_cols]
+    xl1, xr1 = sides(ys, lambda le: le[::-1])
     for i in range(lights):  # a crystal near the inner edge, its light coming and going
         y = int(rng.uniform(h * 0.1, h * 0.95))
         side = i % 2
-        x = int(xl[y] - rng.uniform(2, 14)) if side == 0 else int(xr[y] + rng.uniform(2, 14))
+        x = int(xl1[y] - rng.uniform(2, 14)) if side == 0 else int(xr1[y] + rng.uniform(2, 14))
         lit = 0.5 + 0.5 * math.sin(a * (1 + i % 2) + rng.uniform(0, TAU))
         c = cs[i % len(cs)] * (0.35 + 0.65 * lit)
         for dy in range(-1, 2):
             for dx in range(0, 2):
-                if 0 <= y + dy < h and 0 <= x + dx < w and m[y + dy, x + dx] and (dy == 0 or lit > 0.5):
-                    out[y + dy, x + dx, :3] = np.clip(c + (60 if dy == 0 and lit > 0.8 else 0), 0, 255).astype(np.uint8)
+                if 0 <= y + dy < h and 0 <= x + dx < w and m1[y + dy, x + dx] and (dy == 0 or lit > 0.5):
+                    col = np.clip(c + (60 if dy == 0 and lit > 0.8 else 0), 0, 255).astype(np.uint8)
+                    if Fine.R != 1:
+                        dots(out, [(x + dx, y + dy)], col, 0.62, within=m)
+                    else:
+                        out[y + dy, x + dx, :3] = col
     return out
 
 
@@ -76,8 +93,8 @@ def mountain(w, h, seed, k, n, side, body, rim, deep, glint):
     """One half (0 left, 1 right) of the mountain the three heads split: one peak and its shoulders,
     cut along a jagged line; glints of the setting sun running along its ridges."""
     rng = np.random.default_rng(seed)
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    xs = np.arange(w, dtype=np.float32)
+    yy, xx = grid(h, w)
+    xs = np.arange(w, dtype=np.float32) if Fine.R == 1 else xx[0]
     base, cx = h - 2, w * 0.5
     top = base - (h - 14) * np.clip(1 - np.abs(xs - cx) / (w * 0.5), 0, 1) ** 1.2
     sh = base - (h - 14) * 0.62 * np.clip(1 - np.abs(xs - cx + 62) / 70, 0, 1)
@@ -86,16 +103,27 @@ def mountain(w, h, seed, k, n, side, body, rim, deep, glint):
     mask = yy >= top[None, :]
     ys = np.arange(h, dtype=np.float32)
     zig = np.cumsum(np.random.default_rng(SPLIT_SEED).uniform(-1.2, 1.2, h)) * 0.6
-    cut = cx + 3 + 4 * np.sin(ys * 0.11) + zig - zig.mean()
+    if Fine.R == 1:
+        cut = cx + 3 + 4 * np.sin(ys * 0.11) + zig - zig.mean()
+    else:  # the same jagged line, between the rows of the game's sheet
+        yf = yy[:, 0]
+        cut = cx + 3 + 4 * np.sin(yf * 0.11) + np.interp(yf, ys, zig) - zig.mean()
     half = mask & ((xx < cut[:, None]) if side == 0 else (xx >= cut[:, None]))
     out = _shade_mask(mask, body, rim, deep, light_dx=-1)  # shaded whole: no seam shows before it splits
     out[~half] = 0
     strata = 0.5 + 0.5 * np.sin(yy * 0.6 - xx * 0.25 + 2 * np.sin(xx * 0.05))
-    dark = (strata > 0.84) & half & ((xx.astype(int) + yy.astype(int)) % 2 == 0)
-    out[dark, :3] = (out[dark, :3] * 0.7).astype(np.uint8)
-    edge = half & ~np.roll(mask, 1, axis=0)
+    if Fine.R == 1:
+        dark = (strata > 0.84) & half & ((xx.astype(int) + yy.astype(int)) % 2 == 0)
+        out[dark, :3] = (out[dark, :3] * 0.7).astype(np.uint8)
+    else:
+        dark = (strata > 0.84) & half
+        out[dark, :3] = (out[dark, :3] * 0.85).astype(np.uint8)
+    edge = half & (~np.roll(mask, 1, axis=0) if Fine.R == 1 else lit_edge(mask, side=False))
     ys2, xs2 = np.nonzero(edge)
-    sel = ((xs2 * 0.37 + ys2 * 0.11 + k * w / (n * 3.0)) % (w / 3.0)) < 3.0
+    if Fine.R == 1:
+        sel = ((xs2 * 0.37 + ys2 * 0.11 + k * w / (n * 3.0)) % (w / 3.0)) < 3.0
+    else:
+        sel = ((((xs2 + 0.5) / Fine.R - 0.5) * 0.37 + ((ys2 + 0.5) / Fine.R - 0.5) * 0.11 + k * w / (n * 3.0)) % (w / 3.0)) < 3.0
     out[ys2[sel], xs2[sel], :3] = rgb(glint)
     return out
 
@@ -104,9 +132,10 @@ def arena(w, h, seed, k, n, base, body, rim, deep, rune=ECHO):
     """The Arena of the Echoes: tiers of stone curving round, broken pillars with runes breathing."""
     from PIL import Image, ImageDraw
     rng = np.random.default_rng(seed)
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    xs = np.arange(w, dtype=np.float32)
-    mask = np.zeros((h, w), bool)
+    yy, xx = grid(h, w)
+    xs = np.arange(w, dtype=np.float32) if Fine.R == 1 else xx[0]
+    mask = np.zeros(yy.shape, bool)
+    P = (lambda pts: pts) if Fine.R == 1 else fine_pts
     for j in range(4):  # the tiers, rising at the sides (the ring seen from inside)
         edge = base - 16 - 12 * j - 14 * ((xs - w / 2) / (w / 2)) ** 2 + (np.floor(xs / 9) % 2) * 1
         mask |= yy >= edge[None, :]
@@ -119,8 +148,9 @@ def arena(w, h, seed, k, n, base, body, rim, deep, rune=ECHO):
         ph_ = rng.uniform(60, 120) * (0.8 + 0.4 * abs(x - w / 2) / (w / 2))
         y0 = base - ph_
         brk = [(x + pw * u, y0 + rng.uniform(-8, 8)) for u in np.linspace(0, 1, 4)]
-        d.polygon([(x, base)] + brk + [(x + pw, base)], fill=255)
-        d.rectangle([x - 3, y0 + 18, x + pw + 3, y0 + 22], fill=255)  # a ring of stone round it
+        d.polygon(P([(x, base)] + brk + [(x + pw, base)]), fill=255)
+        d.rectangle(P([(x - 3, y0 + 18), (x + pw + 3, y0 + 22)]) if Fine.R != 1 else [x - 3, y0 + 18, x + pw + 3, y0 + 22],
+                    fill=255)  # a ring of stone round it
         pillars.append((x, y0, pw))
         x += pw + rng.uniform(40, 70)
     mask = np.array(im) > 0
@@ -133,7 +163,9 @@ def arena(w, h, seed, k, n, base, body, rim, deep, rune=ECHO):
             gx, gy = int(x + pw / 2), int(y0 + 32 + j * 14)
             for q in range(5):
                 px, py = gx + (q % 2) * (1 if j % 2 else -1), gy + q
-                if 0 <= py < h and 0 <= px < w and mask[py, px]:
+                if Fine.R != 1:
+                    dots(out, [(px, py)], np.clip(rc * (0.35 + 0.75 * lit), 0, 255), 0.6, within=mask)
+                elif 0 <= py < h and 0 <= px < w and mask[py, px]:
                     out[py, px, :3] = np.clip(rc * (0.35 + 0.75 * lit), 0, 255).astype(np.uint8)
     return out
 
@@ -491,6 +523,12 @@ def generate(review=None):
     return S.generate("tricephale", "story_tricephale_scene", SHOTS, _sprites(), LAYERS, review, SOUNDS)
 
 
+def generate_fine(out, k=4):
+    """The ×K versions of its sheets and stills under `out` (the dragons' ×K sheets already there: drakonys_sheets.py
+    --scale K --out `out`)."""
+    return S.generate_fine("tricephale", SHOTS, _sprites, LAYERS, out, k, sounds=SOUNDS)
+
+
 # =================================================================== the sounds
 from story_stage import amb, sfx  # noqa: E402
 
@@ -538,3 +576,13 @@ def _snd_waiting(D):
 
 SOUNDS = {"shot_fall": _snd_fall, "shot_echoes": _snd_echoes, "shot_hatch": _snd_hatch, "shot_together": _snd_together,
           "shot_arena": _snd_arena, "shot_waiting": _snd_waiting}
+
+
+if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser(description="The ×K versions of the Tricéphale's story (stories.py writes the game's own).")
+    ap.add_argument("--scale", type=int, default=4, choices=(2, 4))
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    for p in generate_fine(a.out, a.scale):
+        print(p)

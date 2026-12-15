@@ -274,6 +274,42 @@ def generate(boss, module, shots, sprites, layers, review=None, sounds=None):
     return files
 
 
+def generate_fine(boss, shots, sprites, layers, out, k=4, ss=2, sounds=None):
+    """The ×K versions (docs/ASSET_SPEC.md § 22) of a story's sheets and stills, under `out` (never in assets/):
+    the same frames drawn K times finer (story_pyrrhax_layers.Fine for the layers, raster.Canvas for the sprites),
+    the stills rendered at K times the size from them (and from the ×K sheets of the game's creatures already under
+    `out`). `sprites` is called in that mode (the heads are cropped there). Returns the files written."""
+    chars_path()
+    import story_pyrrhax_layers as PL
+    from raster import Canvas
+    from sheet import Sheet
+    PL.Fine.k, PL.Fine.ss, PL.Fine.R = k, ss, k * ss
+    Canvas.SCALE, Canvas.SS, Sheet.SCALE = k, ss, k
+    files = []
+    try:
+        built = {}
+        for name, (fw, fh, pivot, fn) in sprites().items():
+            clips = [(c, [f if f.shape[0] == fh * k else PL.down(f) for f in frames], meta) for c, frames, meta in fn()]
+            built[name] = sheet_from(f"stories/{boss}/{name}.png", fw, fh, pivot, clips)
+        for name, (w, h, n, fps, fn) in layers.items():
+            built[name] = sheet_from(f"stories/{boss}/{name}.png", w, h, [0, 0] if w > 100 else [w // 2, h],
+                                     [("idle", [PL.down(fn(i, n)) for i in range(n)], dict(fps=fps, loop=True))])
+        for sh in built.values():
+            p = os.path.join(out, sh.texture)
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            Image.fromarray(sh.image(), "RGBA").save(p, optimize=True)
+            files.append(p)
+    finally:
+        PL.Fine.k, PL.Fine.ss, PL.Fine.R = 1, 1, 1
+        Canvas.SCALE, Canvas.SS, Sheet.SCALE = 1, 1, 1
+    story = json.load(open(story_path(boss), encoding="utf-8"))
+    for i, (stage, still) in enumerate(stages(story, shots, sounds), 1):
+        p = os.path.join(out, "stories", f"{boss}_{i}.png")
+        render(stage, still, size=(W * k, H * k), fine=out).convert("RGBA").save(p, optimize=True)
+        files.append(p)
+    return files
+
+
 # =================================================================== rendering (stills, previews)
 EASE = {
     "linear": lambda u: u,
@@ -348,18 +384,20 @@ def camera(stage, t):
 class Anim:
     _cache = {}
 
-    def __init__(self, rel):
+    def __init__(self, rel, fine=None):
         meta = json.load(open(os.path.join(ASSETS, rel), encoding="utf-8"))
         self.meta = meta
-        self.img = Image.open(os.path.join(ASSETS, meta["texture"])).convert("RGBA")
-        self.fw, self.fh = meta["frameWidth"], meta["frameHeight"]
-        self.pivot = meta["pivot"]
+        self.img = Image.open(os.path.join(fine or ASSETS, meta["texture"])).convert("RGBA")
+        # `fine`: its ×K sheet (K from its size), frames and pivot in its own pixels
+        self.k = self.img.width // Image.open(os.path.join(ASSETS, meta["texture"])).width if fine else 1
+        self.fw, self.fh = meta["frameWidth"] * self.k, meta["frameHeight"] * self.k
+        self.pivot = [v * self.k for v in meta["pivot"]] if fine else meta["pivot"]
 
     @classmethod
-    def get(cls, rel):
-        if rel not in cls._cache:
-            cls._cache[rel] = Anim(rel)
-        return cls._cache[rel]
+    def get(cls, rel, fine=None):
+        if (rel, fine) not in cls._cache:
+            cls._cache[(rel, fine)] = Anim(rel, fine)
+        return cls._cache[(rel, fine)]
 
     def frame(self, clip, t):
         clips = self.meta["clips"]
@@ -417,9 +455,11 @@ def _hex(h):
     return np.array([int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4)], np.float32)
 
 
-def render(stage, t, size=(W, H), particles_on=False):
-    """The stage at time t, as the game draws it in a frame of `size` (cover: the stage fills it)."""
+def render(stage, t, size=(W, H), particles_on=False, fine=None):
+    """The stage at time t, as the game draws it in a frame of `size` (cover: the stage fills it). `fine`: the folder
+    of the ×K sheets (drawn smooth, scaled like the game's LINEAR mode)."""
     iw, ih = size
+    smooth = Image.BILINEAR if fine else Image.NEAREST
     base = max(iw / W, ih / H)
     (cx, cy), z = camera(stage, t)
     # clamp: the view stays inside the stage
@@ -464,11 +504,11 @@ def render(stage, t, size=(W, H), particles_on=False):
             else:
                 _blend(canvas, im, x, y, s["alpha"], add, tint)
         elif "sprite" in el:
-            an = Anim.get(el["sprite"])
+            an = Anim.get(el["sprite"], fine)
             fr = an.frame(s["clip"], s["clip_t"])
             if fr is None:
                 continue
-            sc = PIX * s["scale"] * k
+            sc = PIX * s["scale"] * k / an.k
             px, py = an.pivot
             if s["flip"]:
                 fr = fr.transpose(Image.FLIP_LEFT_RIGHT)
@@ -477,10 +517,10 @@ def render(stage, t, size=(W, H), particles_on=False):
                 pad = max(an.fw, an.fh)
                 big = Image.new("RGBA", (an.fw + 2 * pad, an.fh + 2 * pad))
                 big.paste(fr, (pad, pad))
-                fr = big.rotate(-s["rot"], resample=Image.NEAREST, center=(px + pad, py + pad))
+                fr = big.rotate(-s["rot"], resample=Image.BICUBIC if fine else Image.NEAREST, center=(px + pad, py + pad))
                 px, py = px + pad, py + pad
             w2, h2 = max(1, int(round(fr.width * sc))), max(1, int(round(fr.height * sc)))
-            im = fr.resize((w2, h2), Image.NEAREST)
+            im = fr.resize((w2, h2), smooth)
             dr = el.get("drift", [0, 0])
             x, y = scr((s["pos"][0] + dr[0] * te, s["pos"][1] + dr[1] * te))
             sh = el.get("shadow")
