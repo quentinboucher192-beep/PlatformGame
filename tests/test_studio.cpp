@@ -253,11 +253,12 @@ TEST_CASE("studio: documents, frames of a strip and drafts on disk") {
     CHECK(anims.size() == 27 && anims[0].id == "idle" && anims[0].name == "Attente" && anims[2].name == "Course" && anims[2].count == 8);
     CHECK(static_cast<int>(anims[2].durations.size()) == 8);
     // A suit's image is Nova's sheet without the rows added in 2.71 (the strikes upwards and
-    // downwards, rows 27-29: a suit created online plays the forward strike instead).
+    // downwards, rows 27-29: a suit created online plays the forward strike instead) and in 2.157
+    // (her riding poses, rows 30-32).
     std::vector<uint8_t> px;
     int w = 0, h = 0;
     CHECK(loadRgbaImage(Paths::assetsDir() / "sprites" / "player" / "nova.png", px, w, h));
-    CHECK(w == kSuitSheetW && h == kSuitSheetH + 3 * kSuitFrame);
+    CHECK(w == kSuitSheetW && h == kSuitSheetH + 6 * kSuitFrame);
     PixelImage sheet = PixelImage::fromRgba(w, h, px);
     StudioDoc suit = StudioDoc::make(DocKind::Suit, newDraftUid(), "Aube de Sylvanox", sheet);
     CHECK(suit.sendProblem(anims).empty());

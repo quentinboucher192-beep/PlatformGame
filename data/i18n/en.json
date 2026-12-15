@@ -3,6 +3,7 @@
   "language": "en",
   "name": "English",
   "strings": {
+    "Classements en ligne : les 16 niveaux revus en 2.158 et les 6 niveaux de Drakonys sont maintenant enregistrés sur le serveur, leurs records sont de nouveau acceptés. Leurs classements repartent de zéro (les temps ne sont plus comparables) ; les anciens restent consultables.": "Online leaderboards: the 16 levels revised in 2.158 and the 6 levels of Drakonys are now registered on the server, and their records are accepted again. Their leaderboards start from zero (the times are no longer comparable); the old ones remain viewable.",
     "(bonus du jour ×{0})": "(daily bonus ×{0})",
     "Lumi": "Lumi",
     "ambre": "amber",

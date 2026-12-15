@@ -58,6 +58,9 @@ npx wrangler whoami                                   # vérifie le compte utili
    CosmicPlatformer --online-manifest manifest.json
    ADMIN_TOKEN=<valeur> node scripts/register-levels.mjs manifest.json https://cosmic-online-staging.<sous-domaine>.workers.dev
    ```
+   Sur le staging, `tools/release/publish_staging.sh` le fait depuis la 2.160.0 sans secret :
+   la migration de chaque publication enregistre les niveaux de son jeu
+   (`scripts/levels-migration.mjs`, sans effet sur un contenu déjà connu du serveur).
    Derrière un proxy d'entreprise, Node n'utilise le proxy que avec
    `NODE_USE_ENV_PROXY=1` (variables `HTTPS_PROXY` / `NO_PROXY`).
 6. **Vérification** : `curl https://cosmic-online-staging.<sous-domaine>.workers.dev/api/v1/health`.

@@ -20862,6 +20862,12 @@
    ]
   },
   {
+   "fr": "Classements en ligne : les 16 niveaux revus en 2.158 et les 6 niveaux de Drakonys sont maintenant enregistrés sur le serveur, leurs records sont de nouveau acceptés. Leurs classements repartent de zéro (les temps ne sont plus comparables) ; les anciens restent consultables.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Classements et globe",
    "where": [
     "ui/screens/OnlineAccountScene.cpp",

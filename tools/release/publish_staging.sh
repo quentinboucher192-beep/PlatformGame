@@ -79,6 +79,11 @@ cat >> "../$MIG" <<EOF
 INSERT OR REPLACE INTO asset_packs (sha256, game_version, pack_key, manifest_key, pack_bytes, asset_count, published_at)
 VALUES ('${PSHA}', '${VER}', 'assetpacks/${PSHA}/pack.bin', 'assetpacks/${PSHA}/manifest.json', ${PBYTES}, ${PCOUNT}, '${NOW}');
 EOF
+# 2.160: the campaign levels of this game, registered as POST /admin/levels does (a content the
+# server knows is left as it is): 2.156 to 2.159 shipped levels no release had registered.
+SDL_VIDEODRIVER=offscreen "$ROOT/build/bin/CosmicPlatformer" --headless --online-manifest "$WORK/manifest.json" --user-dir "$PACK/user" > /dev/null
+printf '\n' >> "../$MIG"
+node scripts/levels-migration.mjs "$WORK/manifest.json" >> "../$MIG"
 
 say "4. R2, D1, Worker"
 npx wrangler r2 object put "${BUCKET}/releases/CosmicPlatformer-Setup-${VER}.exe" --file "$EXE" --content-type application/vnd.microsoft.portable-executable --remote --env staging
