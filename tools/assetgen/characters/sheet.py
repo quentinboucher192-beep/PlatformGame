@@ -52,6 +52,7 @@ def dumps(obj):
 
 class Sheet:
     """Collects clips (one per row) and writes `<png>` + `<json>`."""
+    SCALE = 1  # the ×K versions: frames K times finer (raster.Canvas.SCALE), the sizes and pivot unchanged
 
     def __init__(self, texture, fw, fh, pivot):
         self.texture = texture
@@ -62,7 +63,7 @@ class Sheet:
     def add(self, name, frames, fps=None, durations=None, loop=True, next=None, events=None):
         frames = list(frames)
         for f in frames:
-            assert f.shape[0] == self.fh and f.shape[1] == self.fw, (name, f.shape)
+            assert f.shape[0] == self.fh * self.SCALE and f.shape[1] == self.fw * self.SCALE, (name, f.shape)
         meta = {"row": len(self.rows), "count": len(frames)}
         if durations is not None:
             assert len(durations) == len(frames), name
@@ -81,10 +82,11 @@ class Sheet:
 
     def image(self):
         cols = max(len(fr) for _, fr, _ in self.rows)
-        img = np.zeros((self.fh * len(self.rows), self.fw * cols, 4), np.uint8)
+        fw, fh = self.fw * self.SCALE, self.fh * self.SCALE
+        img = np.zeros((fh * len(self.rows), fw * cols, 4), np.uint8)
         for r, (_, frames, _) in enumerate(self.rows):
             for c, f in enumerate(frames):
-                img[r * self.fh:(r + 1) * self.fh, c * self.fw:(c + 1) * self.fw] = f
+                img[r * fh:(r + 1) * fh, c * fw:(c + 1) * fw] = f
         return img
 
     def meta(self):

@@ -35,6 +35,100 @@ def rgb(h):
     return np.array([int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)], np.float32)
 
 
+class Fine:
+    """The ×K versions of the stories' sheets (docs/ASSET_SPEC.md § 22): R = K x SS samples a pixel, drawn smooth
+    (gradients and bands instead of ordered dithering, edges one pixel wide), then reduced by SS (`down`).
+    R = 1 (always, for the game's own sheets): nothing changes."""
+    k, ss, R = 1, 1, 1
+
+
+def grid(h, w):
+    """(yy, xx) of the samples, in pixels (np.mgrid as float32 when R = 1; else R a pixel, centred on them)."""
+    if Fine.R == 1:
+        return np.mgrid[0:h, 0:w].astype(np.float32)
+    yy, xx = np.mgrid[0:h * Fine.R, 0:w * Fine.R].astype(np.float32)
+    return (yy + 0.5) / Fine.R - 0.5, (xx + 0.5) / Fine.R - 0.5
+
+
+def fine_pts(pts):
+    """Points in pixels -> the coordinates of the fine canvas (ImageDraw, whose pixel x spans [x, x + 1) at both sizes)."""
+    return [(x * Fine.R, y * Fine.R) for x, y in pts]
+
+
+def ramp(t, cols):
+    """`dither_ramp`, or on the ×K versions the same colours as a smooth gradient."""
+    if Fine.R == 1:
+        return dither_ramp(t, cols)
+    pal = np.array([rgb(c) for c in cols], np.float32)
+    x = np.clip(t, 0, 1) * (len(cols) - 1)
+    return np.round(np.stack([np.interp(x, np.arange(len(cols)), pal[:, i]) for i in range(3)], -1)).astype(np.uint8)
+
+
+def lit_edge(mask, light_dx=-1, side=True):
+    """The pixels of `mask` on its lit side (`side`) and its top: one pixel wide (R samples on the ×K versions)."""
+    if Fine.R == 1:
+        top = ~np.roll(mask, 1, axis=0)
+        return mask & ((~np.roll(mask, -light_dx, axis=1) | top) if side else top)
+    s_in, t_in = mask.copy(), mask.copy()
+    for s in range(1, Fine.R + 1):
+        s_in &= np.roll(mask, -light_dx * s, axis=1)
+        t_in &= np.roll(mask, s, axis=0)
+    return mask & ((~s_in | ~t_in) if side else ~t_in)
+
+
+def stroke(out, p0, p1, col, r=0.5, alpha=255, within=None):
+    """A stroke of half-width `r` pixels from p0 to p1 on a fine canvas (a dot when p0 == p1)."""
+    h, w = out.shape[:2]
+    R = Fine.R
+    x0 = max(0, int((min(p0[0], p1[0]) - r + 0.5) * R) - 1)
+    x1 = min(w, int((max(p0[0], p1[0]) + r + 0.5) * R) + 2)
+    y0 = max(0, int((min(p0[1], p1[1]) - r + 0.5) * R) - 1)
+    y1 = min(h, int((max(p0[1], p1[1]) + r + 0.5) * R) + 2)
+    if x1 <= x0 or y1 <= y0:
+        return
+    yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+    px, py = (xx + 0.5) / R - 0.5, (yy + 0.5) / R - 0.5
+    dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+    ll = dx * dx + dy * dy
+    t = np.clip(((px - p0[0]) * dx + (py - p0[1]) * dy) / ll, 0, 1) if ll > 1e-9 else 0.0
+    m = (px - p0[0] - t * dx) ** 2 + (py - p0[1] - t * dy) ** 2 <= r * r
+    if within is not None:
+        m &= within[y0:y1, x0:x1]
+    sub = out[y0:y1, x0:x1]
+    sub[m, :3] = np.asarray(col, np.float32)[:3]
+    if sub.shape[2] == 4:
+        sub[m, 3] = alpha
+
+
+def dots(out, pts, col, r=0.5, alpha=255, within=None):
+    """A pixel at each (x, y) (a round dot of the same size on the ×K versions; `within`: only on that mask)."""
+    h, w = out.shape[:2]
+    for x, y in pts:
+        if Fine.R != 1:
+            stroke(out, (x, y), (x, y), col, r, alpha, within)
+            continue
+        xi, yi = int(x), int(y)
+        if 0 <= yi < h and 0 <= xi < w and (within is None or within[yi, xi]):
+            out[yi, xi, :3] = np.asarray(col, np.float32)[:3]
+            out[yi, xi, 3] = alpha
+
+
+def down(img):
+    """A ×K frame: each SS x SS block of samples averaged (colours weighted by their alpha)."""
+    s = Fine.ss
+    if s == 1:
+        return img
+    h, w = img.shape[0] // s, img.shape[1] // s
+    f = img.astype(np.float32).reshape(h, s, w, s, img.shape[2])
+    if img.shape[2] == 3:
+        return np.clip(f.mean((1, 3)) + 0.5, 0, 255).astype(np.uint8)
+    a = f[..., 3].sum((1, 3))
+    out = np.zeros((h, w, 4), np.uint8)
+    out[..., :3] = np.clip((f[..., :3] * f[..., 3:4]).sum((1, 3)) / np.maximum(a, 1e-6)[..., None] + 0.5, 0, 255)
+    out[..., 3] = np.clip(a / (s * s) + 0.5, 0, 255)
+    return out
+
+
 def bayer(h, w):
     return np.tile(BAYER, (h // 4 + 1, w // 4 + 1))[:h, :w]
 
@@ -61,17 +155,17 @@ def rgba_of(rgbimg, alpha):
 # ------------------------------------------------------------------- sky, stars, clouds, mist
 def sky(w, h, cols, seed, k, n):
     """The sky; its nebula bands drift a little from frame to frame (a loop of n frames)."""
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    t = 1.0 - (1.0 - yy / (h - 1)) ** 1.25
+    yy, xx = grid(h, w)
+    t = 1.0 - np.maximum(1.0 - yy / (h - 1), 0) ** 1.25
     rng = np.random.default_rng(seed)
     a = TAU * k / n
-    neb = np.zeros((h, w), np.float32)
+    neb = np.zeros(yy.shape, np.float32)
     for j in range(5):
         fx, fy, ph = rng.uniform(0.006, 0.02), rng.uniform(0.01, 0.03), rng.uniform(0, TAU)
         sp = rng.uniform(0.6, 1.4) * (1 if j % 2 else -1)
         neb += np.sin(xx * fx + np.sin(yy * fy + ph + 0.35 * math.sin(a + j)) * 2.0 + ph + 0.5 * sp * math.sin(a)) / 5.0
     t = np.clip(t + 0.075 * neb * (1 - abs(t - 0.5) * 1.4), 0, 1)
-    return rgba_of(dither_ramp(t, cols), 255)
+    return rgba_of(ramp(t, cols), 255)
 
 
 def stars(w, h, count, seed, k, n):
@@ -99,36 +193,45 @@ def stars(w, h, count, seed, k, n):
 
 def clouds(w, h, seed, k, n, body="#3a1a3a", lit="#a0383a", alpha=170):
     """A band of dark smoke clouds lit from below, its billows breathing (a loop of n frames)."""
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    yy, xx = grid(h, w)
     rng = np.random.default_rng(seed)
     a = TAU * k / n
-    v = np.zeros((h, w), np.float32)
+    v = np.zeros(yy.shape, np.float32)
     for j in range(6):
         cyc = int(rng.integers(2, 9))  # whole waves across the width: it repeats without a seam
         ph = rng.uniform(0, TAU)
         v += np.sin(xx * TAU * cyc / w + ph + 0.6 * math.sin(a + j * 1.3) + np.sin(yy * 0.12 + ph + a) * 0.9) / 6.0
     band = np.exp(-((yy - h * 0.55) / (h * 0.3)) ** 2)
     d = (0.5 + 0.5 * v) * band
-    on = d > 0.28 + 0.12 * bayer(h, w)
-    out = np.zeros((h, w, 4), np.uint8)
+    out = np.zeros(yy.shape + (4,), np.uint8)
     under = np.clip((yy - h * 0.35) / (h * 0.5), 0, 1)
-    col = dither_ramp(np.clip(under * 0.9 + (d - 0.3), 0, 1), [body, body, lit])
+    col = ramp(np.clip(under * 0.9 + (d - 0.3), 0, 1), [body, body, lit])
+    if Fine.R != 1:  # the ×K versions: the dithered edge (thresholds 0.28 to 0.40) as a soft one
+        out[..., :3] = col
+        out[..., 3] = np.round(alpha * np.clip((d - 0.28) / 0.12, 0, 1))
+        return out
+    on = d > 0.28 + 0.12 * bayer(h, w)
     out[on, :3] = col[on]
     out[on, 3] = alpha
     return out
 
 
 def mist(w, h, seed, k, n, col="#c8a0c0", amount=0.5):
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    yy, xx = grid(h, w)
     rng = np.random.default_rng(seed)
     a = TAU * k / n
-    v = np.zeros((h, w), np.float32)
+    v = np.zeros(yy.shape, np.float32)
     for j in range(4):
         cyc = int(rng.integers(3, 12))  # whole waves across the width: it repeats without a seam
         ph = rng.uniform(0, TAU)
         v += np.sin(xx * TAU * cyc / w + ph + 0.7 * math.sin(a + j) + np.sin(yy * 0.08 + ph + a) * 1.5) / 4.0
     band = np.exp(-((yy - h * 0.5) / (h * 0.32)) ** 2)
     al = np.clip((0.5 + 0.5 * v) * band * amount, 0, 1)
+    if Fine.R != 1:  # the ×K versions: the dithered coverage as a smooth veil
+        out = np.zeros(yy.shape + (4,), np.uint8)
+        out[..., :3] = rgb(col)
+        out[..., 3] = np.round(110 * al)
+        return out
     on = al > bayer(h, w)
     out = np.zeros((h, w, 4), np.uint8)
     out[on, :3] = rgb(col)
@@ -146,28 +249,30 @@ def _shade_mask(mask, body, rim, deep, light_dx=-1):
         t = np.clip((yy - yy[mask].min()) / max(1.0, yy[mask].max() - yy[mask].min()), 0, 1)
     else:
         t = yy
-    col = dither_ramp(1.0 - t * 0.9, [deep, body, body])
+    col = ramp(1.0 - t * 0.9, [deep, body, body])
     out[mask, :3] = col[mask]
     out[mask, 3] = 255
-    edge = mask & (~np.roll(mask, -light_dx, axis=1) | ~np.roll(mask, 1, axis=0))
+    edge = lit_edge(mask, light_dx)
     out[edge, :3] = rgb(rim)
     return out
 
 
-def _spire_mask(w, h, seed, n, hmin, hmax, base, lean, wfac):
+def _spire_mask(w, h, seed, n, hmin, hmax, base, lean, wfac, R=None):
     rng = np.random.default_rng(seed)
-    im = Image.new("L", (w, h), 0)
+    R = Fine.R if R is None else R
+    im = Image.new("L", (w * R, h * R), 0)
     d = ImageDraw.Draw(im)
+    P = fine_pts if R != 1 else (lambda pts: pts)
     for _ in range(n):
         x = rng.uniform(-20, w + 20)
         hh = rng.uniform(hmin, hmax)
         ww = hh * rng.uniform(*wfac)
         ln = rng.uniform(-lean, lean) * hh
-        d.polygon([(x - ww / 2, base + 4), (x + ln, base - hh), (x + ww / 2, base + 4)], fill=255)
+        d.polygon(P([(x - ww / 2, base + 4), (x + ln, base - hh), (x + ww / 2, base + 4)]), fill=255)
         if rng.random() < 0.6:
             h2 = hh * rng.uniform(0.35, 0.7)
-            d.polygon([(x + ww * 0.15, base + 4), (x + ww * 0.45 + ln * 0.6, base - h2), (x + ww * 0.85, base + 4)], fill=255)
-    d.rectangle([0, base, w, h], fill=255)
+            d.polygon(P([(x + ww * 0.15, base + 4), (x + ww * 0.45 + ln * 0.6, base - h2), (x + ww * 0.85, base + 4)]), fill=255)
+    d.rectangle([0, base * R, w * R, h * R], fill=255)
     return np.array(im) > 0
 
 

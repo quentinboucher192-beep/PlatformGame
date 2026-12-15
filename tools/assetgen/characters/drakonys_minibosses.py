@@ -383,9 +383,9 @@ class Givre(Miniboss):
 def stripes(cv, mask, m, step=7.0, w=2.2, ang=1.2, keep=None):
     """Rayures sombres en biais sur un masque (`keep` : un masque des pixels à garder clairs)."""
     import numpy as np
-    ys, xs = np.mgrid[0:cv.h, 0:cv.w]
-    t = (xs + 0.5) * math.cos(ang) + (ys + 0.5) * math.sin(ang)
-    sel = mask & (np.mod(t + 0.8 * np.sin((ys + 0.5) * 0.35), step) < w)
+    px, py = cv.grid()
+    t = px * math.cos(ang) + py * math.sin(ang)
+    sel = mask & (np.mod(t + 0.8 * np.sin(py * 0.35), step) < w)
     if keep is not None:
         sel &= ~keep
     cv.part(line=False)
@@ -583,8 +583,10 @@ class Ronce(Miniboss):
             cv.tellipse((x, y + b), rx, ry, pal.memb_far)
         bm = cv.pid == cv.cur
         import numpy as np
-        ys, xs = np.nonzero(bm)
-        cv.inten[bm] = np.clip(cv.inten[bm] - 0.12 * ((xs * 7 + ys * 3) % 5 == 0), 0, 1)
+        px, py = cv.coords(bm)
+        xs, ys = np.floor(px), np.floor(py)  # a dot on one pixel in five (round, on the ×K versions)
+        dot = ((xs * 7 + ys * 3) % 5 == 0) & ((px - xs - 0.5) ** 2 + (py - ys - 0.5) ** 2 < 0.2)
+        cv.inten[bm] = np.clip(cv.inten[bm] - 0.12 * dot, 0, 1)
         for k, (x, y, a, ln) in enumerate(((36, 76, -2.6, 12), (44, 70, -2.0, 13), (54, 66, -1.7, 12),
                                            (64, 68, -1.2, 11), (72, 72, -0.7, 9), (50, 72, -2.3, 9))):
             leaf(cv, (x, y + b), a + 0.06 * math.sin(p.t + k), ln, 3.4, pal.memb, pal.dark, curl=0.4)

@@ -46,9 +46,10 @@ The raid's rewards (docs/HORLOGER.md « Les récompenses de l'Horloger »), in t
   opening in a sheaf of golden hands (6 frames). Its first frame also crowns the frame « Cadran des six mondes ».
 
 Deterministic (no randomness, no clock): `--check` renders twice and compares with the files on disk
-(tests/test_horloger_dome.cpp); `--review out.png` writes a labelled contact sheet (French).
+(tests/test_horloger_dome.cpp); `--review out.png` writes a labelled contact sheet (French). `--faille K DIR` writes the
+rift's sheet K times finer under DIR (its ×K version, docs/ASSET_SPEC.md § 22: ×2, as ×4 would pass 16,384 pixels).
 
-    python3 tools/assetgen/characters/horloger_dome.py [--check | --review out.png]
+    python3 tools/assetgen/characters/horloger_dome.py [--check | --review out.png | --faille 2 DIR]
 """
 import io
 import math
@@ -570,11 +571,12 @@ TURNS = (1, 1, 2)
 PHASES = (0.0, 2.1, 4.2)
 
 
-def faille(f):
-    s = RING_S
-    x, y = frame(FW, FH, s, FW / 2, FH / 2)
+def faille(f, k=1):
+    """Frame f of the rift, `k` times finer (the ×K version)."""
+    s = RING_S * k
+    x, y = frame(FW * k, FH * k, s, FW * k / 2, FH * k / 2)
     r = np.hypot(x, y)
-    img = blank(FW, FH)
+    img = blank(FW * k, FH * k)
     q = np.hypot(x / 40.0, y / 26.0)
     grad = np.hypot(x / 1600.0, y / 676.0) / np.maximum(q, 1e-6)
     body = cov((q - 1.0) / np.maximum(grad, 1e-6), s)
@@ -946,6 +948,14 @@ if __name__ == "__main__":
         sys.exit(1 if errs else 0)
     if len(sys.argv) > 2 and sys.argv[1] == "--review":
         print(review(sys.argv[2]))
+    elif len(sys.argv) > 3 and sys.argv[1] == "--faille":
+        k = int(sys.argv[2])
+        img, _ = kit.pack([("faille", [faille(f, k) for f in range(FAILLE_FRAMES)], {"fps": 8})], FW * k, FH * k, FAILLE_FRAMES)
+        out = os.path.join(sys.argv[3], FOLDER, "horloger_dome_faille.png")
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        with open(out, "wb") as fh:
+            fh.write(kit.png(img))
+        print(out)
     else:
         kit.build(outputs)
         for rel, data in outputs():

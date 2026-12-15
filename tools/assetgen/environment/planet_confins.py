@@ -282,11 +282,13 @@ def _dragon(img, cx, cy):
     put(img, int(cx + 31), int(cy - 9), "#c02a3a")      # and of its breath
 
 
-def _no_towers(lay, width=23):
+def _no_towers(lay, width=23, k=1):
     """Remove the opaque shapes narrower than `width` px (the forge chimneys of a recycled
     layer): a horizontal morphological opening of its opaque pixels (with wrap-around); what
-    it removes is refilled from the same row a little to the side (sky, haze or slope)."""
+    it removes is refilled from the same row a little to the side (sky, haze or slope).
+    `lay` may be the layer's ×k version: the same widths and shifts, k times larger."""
     m = lay[..., 3] > 200
+    width = width * k | 1                     # an odd window, centred
     h = width // 2
     W = m.shape[1]
 
@@ -297,12 +299,20 @@ def _no_towers(lay, width=23):
 
     eroded = runs(m, width) == width
     removed = m & ~(runs(eroded, width) > 0)
+    if k > 1:                                 # the soft rim of what goes (alpha up to 200) goes with it
+        rim = removed.copy()
+        for _ in range(k):
+            rim[1:] |= rim[:-1]
+            rim[:-1] |= rim[1:]
+            rim[:, 1:] |= rim[:, :-1]
+            rim[:, :-1] |= rim[:, 1:]
+        removed |= rim & ~m & (lay[..., 3] > 0)
     out = lay.copy()
     todo = removed.copy()
     cols = np.arange(W)
     for see_through in (True, False):        # prefer refilling with haze / sky over solid rock
         for shift in (24, -24, 36, -36, 48, -48, 64, -64, 96, -96, 128, -128, 160, -160):
-            src = (cols - shift) % W
+            src = (cols - shift * k) % W
             ok = todo & ~removed[:, src] & (~m[:, src] if see_through else True)
             out[ok] = lay[:, src][ok]
             todo &= ~ok
@@ -310,13 +320,14 @@ def _no_towers(lay, width=23):
     return out
 
 
-def _layer(lay, ox, oy):
-    tiled = np.concatenate([lay, lay], axis=1)[:, ox:ox + BW]
-    crop = new(BW, BH)
-    src0, dst0 = max(0, oy), max(0, -oy)
-    n = min(BH - dst0, tiled.shape[0] - src0)
+def _layer(lay, ox, oy, k=1):
+    """The banner's window on a layer (`lay` its ×k version, the window then k times larger)."""
+    tiled = np.concatenate([lay, lay], axis=1)[:, ox * k:(ox + BW) * k]
+    crop = new(BW * k, BH * k)
+    src0, dst0 = max(0, oy * k), max(0, -oy * k)
+    n = min(BH * k - dst0, tiled.shape[0] - src0)
     crop[dst0:dst0 + n] = tiled[src0:src0 + n]
-    if dst0 + n < BH:          # extend the bottom row (opaque ground / glow) downwards
+    if dst0 + n < BH * k:          # extend the bottom row (opaque ground / glow) downwards
         crop[dst0 + n:] = crop[dst0 + n - 1]
     return crop
 
