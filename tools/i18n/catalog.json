@@ -20169,6 +20169,12 @@
    ]
   },
   {
+   "fr": "Choix du niveau : une étiquette « MONTURE » signale les niveaux où une créature peut être domptée, à côté de « BOSS », et la fiche du niveau montre chaque monture avec son portrait, son nom et son type (volant, grimpeur, nageur, coureur).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Choix retiré : le serveur tirera ce défi le {0}.",
    "where": [
     "ui/screens/AdminCalendar.cpp"
@@ -69208,9 +69214,21 @@
    ]
   },
   {
+   "fr": "MONTURE",
+   "where": [
+    "ui/screens/PlanetMapScene.cpp"
+   ]
+  },
+  {
    "fr": "Monture",
    "where": [
     "game/gameplay/Hud.cpp"
+   ]
+  },
+  {
+   "fr": "Montures : chacune joue enfin ses propres animations — le drake nageur nage dans l'eau (et flotte doucement à l'arrêt), la wyverne bat des ailes en vol, le drake grimpeur escalade les parois, et toutes marchent, courent, sautent et retombent. Avant, elles restaient figées dans leur pose de repos.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -69229,6 +69247,12 @@
    "fr": "Montures volantes (wyverne) pilotables : Saut tenu en vol garde l'altitude, Haut fait monter, Bas fait descendre ; Saut relâché, ses ailes freinent la chute (Bas seul pour piquer). Rappuyer sur Saut en pleine chute la rattrape aussitôt. Elle monte moins vite (140 px/s au lieu de 190). Les records des Pics d'Orage et de la Canopée des Ronces repartent de zéro, la coopération demande la même version.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "MONTURES ×{0}",
+   "where": [
+    "ui/screens/PlanetMapScene.cpp"
    ]
   },
   {
@@ -92666,6 +92690,7 @@
     "game/ghost/KeptReplays.cpp",
     "game/ghost/PersonalBests.cpp",
     "game/player/PlayerActions.cpp",
+    "game/player/PlayerMount.cpp",
     "game/raid/BibliothecaireRoutine.cpp",
     "game/tas/TasMemoryFile.cpp",
     "ui/screens/AdminCreations.cpp",

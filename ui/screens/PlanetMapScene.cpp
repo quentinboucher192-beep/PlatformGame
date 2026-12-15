@@ -341,6 +341,7 @@ public:
                 for (const std::string& id : c.enemies) {
                     const EnemyDefinition* def = g_.content.enemy(id);
                     if (def && def->isBoss && std::find(c.bosses.begin(), c.bosses.end(), def) == c.bosses.end()) c.bosses.push_back(def);
+                    if (def && def->mount && std::find(c.mounts.begin(), c.mounts.end(), def) == c.mounts.end()) c.mounts.push_back(def);
                 }
                 c.enemies.clear();
             }
@@ -391,16 +392,24 @@ public:
                 // Top row: EXTRÊME and the bosses; bottom row: the stars of the medal, the medal.
                 const float cy1 = room.center().y - 13.0f * pu, cy2 = room.center().y + 12.0f * pu;
                 float right = room.right();
-                if (info && !info->bosses.empty()) {
-                    const std::string b = info->bosses.size() > 1 ? "BOSS ×" + std::to_string(info->bosses.size()) : std::string("BOSS");
-                    const float h = 18.0f * pu, fs = 11.0f * pu;
+                // A pill each (BOSS, MONTURE 2.161.1), right to left, its type smaller where room is short, else left out
+                // (the level's card says it in full).
+                auto pill = [&](const std::string& b, Color c) {
+                    const float h = 18.0f * pu;
+                    float fs = 11.0f * pu;
+                    while (fs > 7.0f * pu && ui.text().measure(b, FontFace::Bold, fs).x + 12.0f * pu > right - room.x) fs -= 0.5f * pu;
                     const float w = ui.text().measure(b, FontFace::Bold, fs).x + 12.0f * pu;
-                    const Rect pill{right - w, cy1 - h * 0.5f, w, h};
-                    ui.r().fillRoundedRect(pill, h * 0.5f, ui.theme().warm.withAlpha(46));
-                    ui.r().drawRoundedRect(pill, h * 0.5f, ui.theme().warm.withAlpha(200), std::max(1.0f, pu));
-                    ui.label(b, pill.center(), fs / ui.scale(), ui.theme().warm, Align::Center, FontFace::Bold, VAlign::Middle);
-                    right = pill.x - 6.0f * pu;
-                }
+                    if (w > right - room.x) return;
+                    const Rect pr{right - w, cy1 - h * 0.5f, w, h};
+                    ui.r().fillRoundedRect(pr, h * 0.5f, c.withAlpha(46));
+                    ui.r().drawRoundedRect(pr, h * 0.5f, c.withAlpha(200), std::max(1.0f, pu));
+                    ui.label(b, pr.center(), fs / ui.scale(), c, Align::Center, FontFace::Bold, VAlign::Middle);
+                    right = pr.x - 6.0f * pu;
+                };
+                if (info && !info->bosses.empty())
+                    pill(info->bosses.size() > 1 ? "BOSS ×" + std::to_string(info->bosses.size()) : std::string("BOSS"), ui.theme().warm);
+                if (info && !info->mounts.empty())
+                    pill(info->mounts.size() > 1 ? "MONTURES ×" + std::to_string(info->mounts.size()) : std::string("MONTURE"), ui.theme().accent);
                 if (info && info->extreme) {
                     float h = 18.0f * pu;
                     const float w = cstyle::extremeBadgeWidth(ui, h);
@@ -526,12 +535,15 @@ public:
             cachedKeyPowers_ = cached_ ? !levelKeyPowers(*cached_, g_.content).empty() : false;
             // The bosses of the level (placed in it), each once, in the level's order.
             cachedBosses_.clear();
+            cachedMounts_.clear();
             if (cached_)
                 for (const LevelObject& o : cached_->objects) {
                     if (o.type != "enemy") continue;
                     const EnemyDefinition* def = g_.content.enemy(o.propStr("enemy"));
                     if (def && def->isBoss && std::find(cachedBosses_.begin(), cachedBosses_.end(), def) == cachedBosses_.end())
                         cachedBosses_.push_back(def);
+                    if (def && def->mount && std::find(cachedMounts_.begin(), cachedMounts_.end(), def) == cachedMounts_.end())
+                        cachedMounts_.push_back(def);
                 }
         }
         const Rect panel = L.card;
@@ -560,6 +572,42 @@ public:
             const std::string by = "par " + l.author;
             ui.label(ui.elide(by, FontFace::Body, 20, inner), {x, y}, 20, ui.theme().textDim);
             y += ui.s(32);
+        }
+        if (!cachedMounts_.empty()) {
+            // 2.161.1: the creatures to tame in it, like its bosses: a pill, then each one's portrait, name and kind,
+            // one after the other while they fit (the others counted).
+            const float box = ui.s(40), cy = y + box * 0.5f;
+            const Color c = ui.theme().accent;
+            const std::string tag = "MONTURE";
+            const float pfs = 15, ph = ui.s(26);
+            const float pw = ui.text().measure(tag, FontFace::Bold, ui.s(pfs)).x + ui.s(18);
+            const Rect pr{x, cy - ph * 0.5f, pw, ph};
+            ui.r().fillRoundedRect(pr, ph * 0.5f, c.withAlpha(46));
+            ui.r().drawRoundedRect(pr, ph * 0.5f, c.withAlpha(200), std::max(1.0f, ui.s(1.5f)));
+            ui.label(tag, pr.center(), pfs, c, Align::Center, FontFace::Bold, VAlign::Middle);
+            float mx = pr.right() + ui.s(14);
+            const float end = x + inner;
+            for (size_t i = 0; i < cachedMounts_.size(); ++i) {
+                const EnemyDefinition& d = *cachedMounts_[i];
+                const std::string kind = mountKindLabel(d.mount->kind);
+                const float tw = std::max(ui.text().measure(d.name, FontFace::Bold, ui.s(18)).x, ui.text().measure(kind, FontFace::Body, ui.s(15)).x);
+                const bool last = i + 1 == cachedMounts_.size();
+                const float more = last ? 0.0f : ui.s(56);  // room left for « +N »
+                if (mx + box + ui.s(8) + std::min(tw, ui.s(60)) + more > end) {
+                    const std::string n = "+" + std::to_string(cachedMounts_.size() - i);
+                    ui.label(n, {mx, cy}, 18, c, Align::Left, FontFace::Bold, VAlign::Middle);
+                    break;
+                }
+                const Rect b{mx, cy - box * 0.5f, box, box};
+                ui.r().fillRoundedRect(b, ui.s(8), Color{12, 16, 32, 230});
+                ui.r().drawRoundedRect(b, ui.s(8), c.withAlpha(170), std::max(1.0f, ui.s(1.5f)));
+                drawCreature(g_, d, b.expanded(-ui.s(3)), t_, Color::white());
+                const float tx = b.right() + ui.s(8), room = std::max(0.0f, std::min(tw, end - more - tx));
+                ui.label(ui.elide(d.name, FontFace::Bold, 18, room), {tx, cy - ui.s(1)}, 18, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Bottom);
+                ui.label(ui.elide(kind, FontFace::Body, 15, room), {tx, cy + ui.s(1)}, 15, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Top);
+                mx = tx + room + ui.s(18);
+            }
+            y += box + ui.s(16);
         }
         {
             // The description in at most a quarter of the card (smaller type rather than an overlap).
@@ -722,6 +770,7 @@ private:
         bool extreme = false;
         std::vector<std::string> enemies;  // read off the main thread, resolved on it
         std::vector<const EnemyDefinition*> bosses;
+        std::vector<const EnemyDefinition*> mounts;  // 2.161.1: the creatures to tame placed in it
     };
 
     GameServices& g_;
@@ -736,6 +785,7 @@ private:
     std::string cachedId_;
     std::optional<LevelData> cached_;
     std::vector<const EnemyDefinition*> cachedBosses_;  // the bosses placed in it (2.31.2)
+    std::vector<const EnemyDefinition*> cachedMounts_;  // the creatures to tame placed in it (2.161.1)
     bool cachedKeyPowers_ = false;  // its powers include some used with a key of their own
     std::vector<CardInfo> cards_;
     std::future<std::vector<CardInfo>> cardsLoading_;

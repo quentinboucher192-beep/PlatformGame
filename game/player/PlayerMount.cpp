@@ -310,15 +310,35 @@ void Player::mountAttack(GameWorld& w, size_t i) {
 void Player::updateMountAnimation(float dt) {
     if (!mount_) return;
     Mount& mt = *mount_;
-    const bool flyer = mt.def->mount->kind == MountKind::Flyer;
-    std::string clip = "idle";
-    if (mt.attackPose > 0.0f && mt.anim.has("attack"))
-        clip = "attack";
-    else if (mt.hurtFlash > 0.0f && mt.anim.has("hurt"))
-        clip = "hurt";
-    else if ((!grounded_ && flyer) || std::abs(vel.x) > 8.0f || (!grounded_ && inWater))
-        clip = "move";
-    if (mt.anim.current() != clip && mt.anim.has(clip)) mt.anim.play(clip);
+    // 2.161.1: its own drawings (swim, fly, climb, run…); before, an absent « move » clip left it standing in « idle ».
+    const MountKind kind = mt.def->mount->kind;
+    const float speed = std::abs(vel.x);
+    const bool moving = speed > 8.0f || (inWater && std::abs(vel.y) > 8.0f);
+    const char* ground = speed > cfg_.maxRunSpeed * 0.6f ? "run" : (speed > 8.0f ? "walk" : "idle");
+    std::vector<const char*> wanted;  // first one its sheet has
+    if (mt.attackPose > 0.0f) wanted.push_back("attack");
+    if (mt.hurtFlash > 0.0f) wanted.push_back("hurt");
+    if (inWater) {
+        wanted.push_back(kind == MountKind::Swimmer ? "swim" : (moving ? "walk" : "idle"));
+        if (moving) wanted.push_back("walk");
+    } else if (kind == MountKind::Climber && state_ == PlayerState::WallSlide) {
+        wanted.push_back("climb");
+    } else if (!grounded_) {
+        if (kind == MountKind::Flyer) wanted.push_back("fly");
+        wanted.push_back(vel.y < 0.0f ? "jump" : "fall");
+    }
+    wanted.push_back(ground);
+    wanted.push_back("idle");
+    for (const char* clip : wanted)
+        if (mt.anim.has(clip)) {
+            if (mt.anim.current() != clip) mt.anim.play(clip);
+            break;
+        }
+    // Still in the water or on a wall: its swim or climb pauses on its current frame.
+    mt.anim.speed = ((inWater || state_ == PlayerState::WallSlide) && !moving && mt.anim.current() != "attack" &&
+                     mt.anim.current() != "hurt")
+                        ? 0.35f
+                        : 1.0f;
     mt.anim.update(dt);
 }
 
