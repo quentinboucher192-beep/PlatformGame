@@ -164,6 +164,9 @@ void NetCoopLink::handle(const std::vector<uint8_t>& msg) {
             relaunchSupported_ = (features & kFeatureRelaunch) != 0;
             levelCheckSupported_ = (features & kFeatureLevelCheck) != 0;  // 2.145
             lobbySupported_ = (features & kFeatureLobby) != 0;            // 2.146
+            // 2.163: its companion, once per connection (a team room's lobby; the relay keeps it for its LOBBY).
+            if (r.ok && (features & kFeatureCompanion) && seat != kWatcherSeat && seat != kWaitingSeat)
+                post(coopnet::companion(companion_.species, companion_.stage, companion_.colour, companion_.stars));
             if (r.ok && seat == kWatcherSeat) {  // 2.75: a spectator's socket (no seat, no input)
                 seat_ = -1;
                 watcher_ = true;

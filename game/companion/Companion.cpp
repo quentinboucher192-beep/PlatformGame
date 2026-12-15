@@ -101,9 +101,9 @@ int Companion::newEggs(const Progression& p, const ContentDatabase& content) con
     return n;
 }
 
-std::vector<CompanionColour> Companion::palette() const {
+std::vector<CompanionColour> Companion::paletteOf(const std::string& id) {
     std::vector<CompanionColour> list = colours();
-    const CompanionSpecies& sp = speciesInfo();
+    const CompanionSpecies& sp = speciesOf(id);
     if (*sp.planet) {  // its own colour in place of Lumi's cyan
         list.front().name = "Naturel";
         list.front().core = sp.core;
@@ -121,6 +121,21 @@ CompanionColour Companion::colourInfo() const {
     for (const auto& c : list)
         if (colour == c.id && colourUnlocked(c)) return c;
     return list.front();
+}
+
+CompanionLook Companion::look() const {
+    CompanionLook l;
+    if (!hatched || !shown) return l;
+    const auto& all = allSpecies();
+    for (size_t i = 0; i < all.size(); ++i)
+        if (all[i].id == speciesInfo().id) l.species = static_cast<uint8_t>(i);
+    l.stage = static_cast<uint8_t>(stage());
+    const std::vector<CompanionColour> list = palette();
+    const std::string chosen = colourInfo().id;
+    for (size_t i = 0; i < list.size(); ++i)
+        if (chosen == list[i].id) l.colour = static_cast<uint8_t>(i);
+    l.stars = static_cast<uint16_t>(std::min(stars(), int{CompanionLook::kMaxLookStars}));
+    return l;
 }
 
 int Companion::xpForLevel(int level) {

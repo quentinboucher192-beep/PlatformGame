@@ -44,6 +44,7 @@
 #include "ui/screens/PassageWaitView.h"
 #include "ui/screens/PauseMenu.h"
 #include "ui/screens/PowerChoiceScene.h"
+#include "ui/widgets/CompanionView.h"
 #include "ui/widgets/CosmicStyle2.h"
 #include "ui/widgets/FpsPill.h"
 #include "ui/widgets/PowerLabels.h"
@@ -206,7 +207,10 @@ public:
             const TexturePtr t = coopSeatSkin(g_, i, mine ? g_.cosmeticLook("suit") : setup_.seats[static_cast<size_t>(i)].suit);
             suits_.push_back(t);
             world_->playerAt(i).skin = t ? t.get() : nullptr;
+            // 2.163 (display only): its companion — this computer's own, the others' as their game said it.
+            companionLooks_.push_back(mine ? g_.companion.look() : setup_.seats[static_cast<size_t>(i)].companion);
         }
+        companions_.assign(static_cast<size_t>(n), CompanionFollower{});
         std::vector<Color> colors;
         Hud::TeamInfo info;
         for (int i = 0; i < n; ++i) {
@@ -660,6 +664,7 @@ public:
         }
         world_->update(dt);
         hud_.update(*world_, dt);
+        updateCompanions(dt);
         if (auto track = takeIfReady(trackFuture_, "Parcours du niveau")) {
             routeTrack_ = std::move(*track);
             if (g_.settings.gameplay.progressBar > 0) hud_.setProgressTrack(routeTrack_);
@@ -960,6 +965,8 @@ public:
         opt.lighting = g_.settings.graphics.dynamicLighting;
         opt.debug = g_.app.debugOverlay;
         renderer_.render(r, g_.app.resources(), *world_, view, shown, opt);
+        for (size_t i = 0; i < companions_.size(); ++i)  // 2.163: over the world, under the HUD
+            if (companionLooks_[i].shown()) companions_[i].draw(r, view, companionPose(companionLooks_[i]));
         // 2.77.2: no player of this computer still plays (one of them down, waiting): a light filter.
         const int down = downSeat();
         if (down >= 0 && !ended_ && !playingHere()) downed::drawFilter(r, ui.screenW(), ui.screenH());
@@ -1808,6 +1815,19 @@ private:
     Hud hud_;
     FpsPill fps_;  // 2.132: « Afficher les FPS »
     std::vector<TexturePtr> suits_;
+    std::vector<CompanionLook> companionLooks_;    // 2.163: a seat's companion (none: none)
+    std::vector<CompanionFollower> companions_;
+
+    /// 2.163 (display only): each companion follows its player, glad of the team's shards, sad at its falls.
+    void updateCompanions(float dt) {
+        const RunStats& rs = world_->stats();
+        const bool won = world_->state() == WorldState::Outro || world_->state() == WorldState::Completed;
+        for (size_t i = 0; i < companions_.size() && static_cast<int>(i) < world_->teamSize(); ++i) {
+            if (!companionLooks_[i].shown()) continue;
+            const Player& pl = world_->playerAt(static_cast<int>(i));
+            companions_[i].update(pl.center(), pl.facing, pl.box.h, dt, rs.collectibles(), rs.deaths, won);
+        }
+    }
     std::vector<std::unique_ptr<LocalPad>> pads_;
     std::vector<InputScript> scripts_;  // 2.70: a capture's seats (docs/BUILDING.md)
     std::vector<std::optional<Vec2>> spawns_;

@@ -22199,6 +22199,9 @@
     "Vagues de l'arène": "Arena waves",
     "Terminer": "Finish",
     "introuvable": "not found",
-    "V{0}": "W{0}"
+    "V{0}": "W{0}",
+    "Coopération : chaque joueur a maintenant son compagnon qui le suit en partie, à sa couleur et à son stade, sur un même PC (le joueur 1), en réseau local et en ligne. Les compagnons se réjouissent des éclats de l'équipe, s'attristent de ses chutes et fêtent la sortie.": "Co-op: each player now has their companion following them in play, in its colour and at its stage, on one PC (player 1), on the local network and online. The companions are glad of the team's shards, sad at its falls and cheer at the exit.",
+    "Raids : votre compagnon vous accompagne aussi dans les raids.": "Raids: your companion comes with you into raids too.",
+    "Un compagnon caché sur l'écran Compagnon ne se montre pas non plus aux autres joueurs. C'est un affichage seulement : les parties, les replays et les classements ne changent pas.": "A companion hidden on the Companion screen is not shown to the other players either. Display only: games, replays and rankings do not change."
   }
 }

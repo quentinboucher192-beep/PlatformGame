@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -31,6 +32,19 @@ struct CompanionColour {
     int level;
     Color core, glow;
     bool shifting = false;  // its hue turns slowly (« Nébuleuse »)
+};
+
+/// 2.163: what another player's game shows of a companion in coop (indices, so it crosses the network in five bytes);
+/// species kNone: none (not hatched, or hidden).
+struct CompanionLook {
+    static constexpr uint8_t kNone = 255;
+    uint8_t species = kNone;  // Companion::allSpecies() index
+    uint8_t stage = 1;        // 1 « Étincelle » .. 5 « Supernova »
+    uint8_t colour = 0;       // Companion::paletteOf(species) index
+    uint16_t stars = 0;       // past Supernova (at most kMaxLookStars)
+    static constexpr uint16_t kMaxLookStars = 9999;
+    bool shown() const { return species != kNone; }
+    bool operator==(const CompanionLook&) const = default;
 };
 
 /// 2.162: a kind of companion: Lumi (from the start), then one per planet, unlocked by finishing every level of it.
@@ -87,7 +101,11 @@ public:
     std::string displayName() const { return name.empty() ? speciesInfo().defaultName : name; }
     const CompanionSpecies& speciesInfo() const { return speciesOf(species); }
     /// 2.162: the colours of the active companion, its own first (« Cyan » for Lumi, « Naturel » for the others).
-    std::vector<CompanionColour> palette() const;
+    std::vector<CompanionColour> palette() const { return paletteOf(species); }
+    /// 2.163: the colours of the companion `id` (its own first).
+    static std::vector<CompanionColour> paletteOf(const std::string& id);
+    /// 2.163: what the others see of it in coop (none: not hatched, or hidden).
+    CompanionLook look() const;
     /// 2.162: makes `id` the companion that follows Nova; the one before keeps its level, name and colour.
     void choose(const std::string& id);
     /// 2.162: the level reached by `id` (the active one's, or the one kept for it; 0: never met).

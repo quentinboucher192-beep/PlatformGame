@@ -845,6 +845,23 @@ plateforme à la couleur du joueur**, et en bas, sur la carte des autres, ce que
   envois espacés) et `server/test/coop.test.ts` (« coop: the lobby » : même règle en ligne, ancien hôte, costumes,
   profil privé).
 
+## 19. Le compagnon de chaque joueur (2.163, affichage seulement)
+
+* **En partie, chaque joueur a son compagnon** (`docs/COMPANION.md`) qui le suit : celui de ce PC pour son joueur (sur
+  un même PC, le joueur 1 seulement), celui des autres tel que leur jeu l'a dit. Dans un raid, chacun voit **le sien**
+  seulement (pas en spectateur ni dans un test simulé). Jamais dans la simulation : ni les replays, ni les empreintes,
+  ni les classements ne changent.
+* **Protocole** : un relais d'un salon d'équipe dit `kFeatureCompanion` (64) dans `WELCOME` ; le jeu envoie alors
+  une fois `COMPANION` (30) : u8 espèce (0..7, `kCompanionNone` = 255 : aucun — un œuf ou un compagnon caché), u8
+  stade (1..5), u8 couleur (0..15, indice dans la palette de l'espèce), u16 étoiles (0..9999). Le relais (serveur en
+  ligne et `CoopRelay` en réseau local) vérifie ces bornes (hors bornes ou mal formé : la connexion est fermée), en
+  prend **un par seconde** au plus, l'ignore une fois la partie lancée et le donne dans son `LOBBY` :
+  `"companion": [espèce, stade, couleur, étoiles]` par place. Le jeu relit ces valeurs à `GO`
+  (`companionFromLobby`) : rien de faux ne s'affiche (hors bornes : aucun compagnon).
+* C'est la parole du jeu du joueur : une apparence, jamais un avantage. Un relais d'avant la 2.163 ne dit pas
+  `kFeatureCompanion` : le jeu n'envoie rien et les autres joueurs n'ont pas de compagnon.
+* Vérifié par `tests/test_coop_net.cpp` (« COMPANION ») et `server/test/coop.test.ts` (« each player's companion »).
+
 ---
 
 [← Retour à l'accueil (README)](../README.md)

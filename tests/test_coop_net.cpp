@@ -14,6 +14,7 @@
 #include "engine/resources/ResourceManager.h"
 #include "game/content/ContentDatabase.h"
 #include "game/coop/CoopLevels.h"
+#include "game/coop/CoopLink.h"
 #include "game/coop/CoopProtocol.h"
 #include "game/coop/CoopRelay.h"
 #include "game/coop/LobbyNova.h"
@@ -753,6 +754,47 @@ TEST_CASE("coop net (2.146): POSE — a seat's Nova goes to the games that show 
     std::vector<uint8_t> bad = pose(0, 0, 0);
     bad.pop_back();
     w.send(2, bad, 1300);
+    CHECK(!w.closed.empty());
+}
+
+TEST_CASE("coop net (2.163): COMPANION — each seat's companion in the LOBBY, bounded, one a second, never once started") {
+    const std::string h(64, 'a');
+    Wire w;
+    w.relay.setLevel("sylvanox_01", h, "Test");
+    w.relay.connected(1, 10);
+    w.relay.connected(2, 10);
+    w.send(1, hello(255, "Nova"), 10);
+    w.send(2, hello(255, "Lyra"), 10);
+    const auto welcome = w.of(2, Msg::Welcome);
+    CHECK(!welcome.empty());
+    if (!welcome.empty() && welcome.back().size() >= 4u) CHECK((welcome.back()[3] & kFeatureCompanion) != 0);
+    const auto seatOf = [&](int seat) {
+        const Json j = Json::parse(w.relay.lobbyJson());
+        for (const auto& s : j.value("seats", Json::array()))
+            if (s.value("seat", -1) == seat) return s;
+        return Json::object();
+    };
+    w.send(1, companion(6, 5, 2, 12), 100);
+    CHECK(seatOf(0).contains("companion"));
+    const CompanionLook a = companionFromLobby(seatOf(0));
+    CHECK(a.species == 6);
+    CHECK(a.stage == 5);
+    CHECK(a.colour == 2);
+    CHECK(a.stars == 12);
+    CHECK(!companionFromLobby(seatOf(1)).shown());
+    w.send(1, companion(1, 1, 0, 0), 500);  // within the second: kept as it was
+    CHECK(companionFromLobby(seatOf(0)).species == 6);
+    w.send(1, companion(kCompanionNone, 0, 0, 0), 1200);  // none any more (hidden)
+    CHECK(!seatOf(0).contains("companion"));
+    // A lobby's word never trusted: out of bounds or malformed, none.
+    CHECK(!companionFromLobby(Json{{"companion", {8, 1, 0, 0}}}).shown());
+    CHECK(!companionFromLobby(Json{{"companion", {1, 1, 0, 10000}}}).shown());
+    CHECK(!companionFromLobby(Json{{"companion", {1, 1, 0}}}).shown());
+    CHECK(!companionFromLobby(Json{{"companion", "x"}}).shown());
+    CHECK(companionFromLobby(Json{{"companion", {7, 3, 15, 9999}}}).shown());
+    CHECK(w.closed.empty());
+    // Out of bounds: the game is put out.
+    w.send(2, companion(1, 9, 0, 0), 1300);
     CHECK(!w.closed.empty());
 }
 

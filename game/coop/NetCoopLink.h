@@ -60,6 +60,8 @@ public:
     uint64_t lobbyRevision() const { return lobbyRevision_; }
     /// 2.146: this player's Nova in the lobby (a relay that said kFeatureLobby, before the start; display only).
     void sendPose(uint8_t flags, int8_t x, uint8_t event);
+    /// 2.163: this player's companion, told to a relay that said kFeatureCompanion right after WELCOME (set before start()).
+    void setCompanion(const CompanionLook& look) { companion_ = look; }
     /// 2.146: the other seats' Nova as the relay gave them since the last call (never trusted: bounded where shown).
     struct Pose {
         int seat = 0;
@@ -240,6 +242,7 @@ private:
     bool resumeSupported_ = false, relaunchSupported_ = false;
     bool levelCheckSupported_ = false;  // 2.145
     bool lobbySupported_ = false;       // 2.146
+    CompanionLook companion_;           // 2.163
     uint64_t lobbyRevision_ = 0;
     std::vector<Pose> poses_;
     bool resumed_ = false, resumeInPlay_ = false, waitingLaunch_ = false;

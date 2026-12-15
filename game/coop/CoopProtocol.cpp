@@ -122,6 +122,16 @@ std::vector<uint8_t> poseOf(uint8_t seat, uint8_t flags, int8_t x, uint8_t event
     return o;
 }
 
+std::vector<uint8_t> companion(uint8_t species, uint8_t stage, uint8_t colour, uint16_t stars) {
+    auto o = msg(Msg::Companion);
+    Writer w{o};
+    w.u8(species);
+    w.u8(stage);
+    w.u8(colour);
+    w.u16(stars);
+    return o;
+}
+
 std::vector<uint8_t> settle(uint8_t seat) {
     auto o = msg(Msg::Settle);
     Writer{o}.u8(seat);

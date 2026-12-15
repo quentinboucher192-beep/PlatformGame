@@ -95,6 +95,7 @@
 #include "game/raid/RaidSimulation.h"
 #include "game/raid/RaidTestRelay.h"
 #include "game/online/AsterionBody.h"
+#include "ui/widgets/CompanionView.h"
 #include "ui/widgets/AsterionFigure.h"
 #include "game/raid/ZoneGoals.h"
 #include "game/raid/ArenaCamera.h"
@@ -1949,6 +1950,11 @@ public:
         GameWorld& w = run_->world();
         w.update(dt);
         hud_.update(w, dt);
+        if (showCompanion(w)) {  // 2.163: display only
+            const Player& pl = w.playerAt(local_);
+            const RunStats& rs = w.stats();
+            companion_.update(pl.center(), pl.facing, pl.box.h, dt, rs.collectibles(), rs.deaths, w.state() == WorldState::Completed);
+        }
         // 2.143: the sheet of each boss's next phase read ahead (its look changes at once when the phase comes).
         if ((phaseCheck_ -= dt) <= 0.0f) {
             phaseCheck_ = 0.25f;
@@ -2170,6 +2176,7 @@ public:
                 tr.drawFrozen(r);
             } else {
                 renderer_.render(r, g_.app.resources(), w, view, shown, opt);
+                if (showCompanion(w)) companion_.draw(r, view, companionPose(g_.companion));  // 2.163
                 drawGigabossWorld(w, view);  // 2.68: its vents, its carapace (over the arena, under the HUD)
                 drawSwitches(w, view);      // 2.68: the group's plates
                 if (branch_->horloger()) {
@@ -5974,6 +5981,10 @@ public:
     bool autoWatch_ = false;     // §42: follow the first player of the other groups as soon as they are known
     bool leaving_ = false;       // §42: its group plays again (a call for help, the Cœur): joining its instance
     std::string callsLine_;      // §42: the first open call for help (the server's), for the banner
+    CompanionFollower companion_;  // 2.163: this player's own companion (display only; the others' stay at home)
+    bool showCompanion(const GameWorld& w) const {
+        return !sim_ && local_ >= 0 && watchSeat_ < 0 && local_ < w.teamSize() && g_.companion.hatched && g_.companion.shown;
+    }
     int watchSeat_ = -1;         // 2.75: the seat watched in the instance shown (-1: none)
     float spectatorWait_ = 0.0f; // 2.75: a spectator waiting for a game to watch
     uint8_t pendingChoice_ = 0;  // 2.75: the armory's power choice, for this player's next frame

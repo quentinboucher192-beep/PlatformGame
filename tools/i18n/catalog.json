@@ -24448,6 +24448,12 @@
    ]
   },
   {
+   "fr": "Coopération : chaque joueur a maintenant son compagnon qui le suit en partie, à sa couleur et à son stade, sur un même PC (le joueur 1), en réseau local et en ligne. Les compagnons se réjouissent des éclats de l'équipe, s'attristent de ses chutes et fêtent la sortie.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Coopération : le choix du niveau est fiable — flèches et manette fonctionnent dans le salon, les gâchettes ne changent plus le niveau, « Prêt » est remis à zéro quand le niveau change, et une partie ne démarre jamais sur un autre niveau que celui affiché.",
    "where": [
     "data/news/changelog.json"
@@ -87022,6 +87028,12 @@
    ]
   },
   {
+   "fr": "Raids : votre compagnon vous accompagne aussi dans les raids.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Raids : « {0} » et « {1} » se chevauchent : déplacez ou réduisez l'un des deux pour enregistrer.",
    "where": [
     "ui/screens/HudEditorScene.cpp"
@@ -110097,6 +110109,12 @@
    "fr": "Un commentaire sur cette configuration (ex. : le 2e appui pourrait partir plus tôt)",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
+   "fr": "Un compagnon caché sur l'écran Compagnon ne se montre pas non plus aux autres joueurs. C'est un affichage seulement : les parties, les replays et les classements ne changent pas.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {

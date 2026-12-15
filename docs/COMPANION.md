@@ -44,6 +44,13 @@ Nova un nouvel œuf. Lumi est là dès le départ ; les sept autres, dans l'ordr
 * Débloqués par la progression (jamais par un objet placé dans les niveaux) : les niveaux, leurs
   empreintes et les classements ne changent pas.
 
+## En coopération et en raid (2.163)
+
+En coopération (même PC, réseau local, en ligne), **chaque joueur a son compagnon** qui le suit, à sa couleur et à
+son stade ; dans un raid, on voit le sien. Il se réjouit des éclats de l'équipe, s'attriste de ses chutes et fête la
+sortie. Affichage seulement (`docs/COOP.md` § 19) : un compagnon caché sur l'écran Compagnon ne se montre pas aux
+autres non plus.
+
 ## Lumen, niveaux, stades
 
 Un niveau terminé (jamais un entraînement, un test de l'éditeur ni une partie avec

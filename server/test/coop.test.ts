@@ -5,7 +5,7 @@
 
 import { env, runDurableObjectAlarm, SELF } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
-import { ACTION_MASK, CAPS_HOLD, CAPS_LOBBY, COUNTDOWN_MS, EndReason, FEATURE_LOBBY, FEATURE_RESUME, FLAG_STANDBY, Msg, RESUME_IN_PLAY, canonical, emptyFrame, readFrames, writeFrames, type Frame } from "../src/coop";
+import { ACTION_MASK, CAPS_HOLD, CAPS_LOBBY, COUNTDOWN_MS, EndReason, FEATURE_COMPANION, FEATURE_LOBBY, companionValid, FEATURE_RESUME, FLAG_STANDBY, Msg, RESUME_IN_PLAY, canonical, emptyFrame, readFrames, writeFrames, type Frame } from "../src/coop";
 import { COOP_SIMULATION_VERSION } from "../src/coopRace";
 import { EXIT, LEVEL_HASH, SPAWN, api, freshIp, registerPlayer, seedAll, type TestPlayer } from "./helpers";
 import { LH, PNG, octet, publish, zip } from "./publish";
@@ -785,5 +785,41 @@ describe("coop: the lobby — the host says « Prêt », the room starts by itse
         const l = lobbyOf(b);
         expect(l.seats[0].suit).toBe("givre");
         expect(l.seats[1].suit).toBeUndefined();
+    });
+});
+
+// ------------------------------------------------------------------ 2.163: each player's companion in the lobby
+
+const companion = (species: number, stage: number, colour: number, stars: number) =>
+    new Bytes().u8(Msg.Companion).u8(species).u8(stage).u8(colour).u16(stars).done();
+
+describe("coop: each player's companion (2.163)", () => {
+    it("a team room says FEATURE_COMPANION; its LOBBY gives each seat's companion, never after the start", async () => {
+        const { a, b } = await lobbyPair();
+        expect(a.of(Msg.Welcome)[0]![3]! & FEATURE_COMPANION).toBe(FEATURE_COMPANION);
+        a.send(companion(2, 5, 3, 42));
+        await settle();
+        let l = lobbyOf(b);
+        expect(l.seats[0].companion).toEqual([2, 5, 3, 42]);
+        expect(l.seats[1].companion).toBeUndefined();
+        b.send(companion(255, 0, 0, 0)); // none (an egg, or hidden)
+        await settle();
+        expect(lobbyOf(a).seats[1].companion).toBeUndefined();
+        a.send(companion(3, 1, 0, 0)); // within the second: ignored
+        await settle();
+        expect(lobbyOf(b).seats[0].companion).toEqual([2, 5, 3, 42]);
+    });
+
+    it("a companion out of bounds, or malformed, closes its socket", async () => {
+        expect(companionValid(7, 5, 15, 9999)).toBe(true);
+        expect(companionValid(255, 0, 0, 0)).toBe(true);
+        for (const [sp, st, co, stars] of [[8, 1, 0, 0], [1, 0, 0, 0], [1, 6, 0, 0], [1, 1, 16, 0], [1, 1, 0, 10000]])
+            expect(companionValid(sp!, st!, co!, stars!)).toBe(false);
+        const { a, b } = await lobbyPair();
+        a.send(companion(8, 1, 0, 0));
+        b.send(new Bytes().u8(Msg.Companion).u8(1).u8(1).done());
+        await settle();
+        expect(a.closed).toBe(true);
+        expect(b.closed).toBe(true);
     });
 });

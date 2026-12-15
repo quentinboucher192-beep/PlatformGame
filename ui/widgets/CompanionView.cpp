@@ -199,6 +199,20 @@ CompanionPose companionPose(const Companion& c) {
     return p;
 }
 
+CompanionPose companionPose(const CompanionLook& l) {
+    CompanionPose p;
+    const auto& all = Companion::allSpecies();
+    p.species = l.species < all.size() ? l.species : 0;
+    p.stage = std::clamp(int{l.stage}, 1, 5);
+    const std::vector<CompanionColour> list = Companion::paletteOf(all[static_cast<size_t>(p.species)].id);
+    const CompanionColour& col = l.colour < list.size() ? list[l.colour] : list.front();
+    p.core = col.core;
+    p.glow = col.glow;
+    p.shifting = col.shifting;
+    p.stars = std::min(int{l.stars}, int{CompanionLook::kMaxLookStars});
+    return p;
+}
+
 void drawCompanion(Renderer& r, Vec2 c0, float size, const CompanionPose& p, float t) {
     const float R = size * 0.5f, a = p.alpha;
     if (R < 1.0f || a <= 0.0f) return;

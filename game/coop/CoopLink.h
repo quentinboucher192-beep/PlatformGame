@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "engine/core/Math.h"
+#include "game/companion/Companion.h"
 #include "game/gameplay/InputFrame.h"
 
 namespace cosmic {
@@ -27,10 +28,15 @@ struct CoopSeat {
     std::string accountId;        // its Cosmic Online account ("" : no account, never ranked)
     std::string accountToken;     // same PC: the access token of a player who signed in (memory only)
     std::string suit;             // 2.146, online: the suit its profile shows (the relay's word; "" none: its seat's colours)
+    CompanionLook companion;      // 2.163, network: its companion as its game said it (bounded where shown); none: none
     Color color{62, 230, 214, 255};
 };
 
 /// What a team plays: the level, the players (index = player number - 1), the mode.
+/// 2.163: a LOBBY seat's "companion" ([species, stage, colour, stars], the relay's copy of its game's word): none when
+/// missing or out of bounds.
+CompanionLook companionFromLobby(const Json& seat);
+
 struct CoopSetup {
     enum class Mode { SamePc, Lan, Online };
     Mode mode = Mode::SamePc;

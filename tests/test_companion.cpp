@@ -5,6 +5,7 @@
 #include <ctime>
 
 #include "game/companion/Companion.h"
+#include "game/coop/CoopProtocol.h"
 #include "game/records/Records.h"
 #include "tests/TestFramework.h"
 
@@ -272,4 +273,23 @@ TEST_CASE("companion 2.162: the account's copy and this computer's merged compan
     CHECK(m.hatchedOf("glacior"));
     m.choose("glacior");
     CHECK(m.name == "Hulotte");
+}
+
+TEST_CASE("companion 2.163: its look for the others in coop, and back to a pose (bounded)") {
+    Companion c;
+    CHECK(!c.look().shown());  // still an egg
+    c.hatched = true;
+    c.choose("drakonys");
+    c.hatched = true;
+    c.xp = Companion::xpForLevel(Companion::kSupernovaLevel + 3);
+    const CompanionLook l = c.look();
+    CHECK(l.shown());
+    CHECK(Companion::allSpecies()[l.species].id == std::string("drakonys"));
+    CHECK(l.stage == 5);
+    CHECK(l.stars == 3);
+    CHECK(l.colour == 0);  // its « Naturel »
+    c.shown = false;
+    CHECK(!c.look().shown());
+    CHECK(Companion::allSpecies().size() <= coopnet::kCompanionSpecies);
+    CHECK(Companion::colours().size() <= coopnet::kCompanionColours);
 }

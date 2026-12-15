@@ -89,6 +89,11 @@ enum class Msg : uint8_t {
     Pose = 29,        // game → relay (lobby): u8 flags (kPoseCrouch, kPoseLeft), i8 x (its Nova's place in its card,
                       // -100..100), u8 event (kPoseJump, kPoseSpin, else 0); relay → the other games that said kCapsLobby:
                       // u8 seat, then the same three bytes. Display only, never a step.
+    // 2.163 (docs/COOP.md § 19): only with a relay whose WELCOME said kFeatureCompanion.
+    Companion = 30,   // game → relay (lobby), right after CAPS: u8 species (0..kCompanionSpecies-1, kCompanionNone none),
+                      // u8 stage (1..5), u8 colour (0..kCompanionColours-1), u16 stars (0..9999): this player's companion
+                      // as the others show it; the relay's LOBBY says it per seat ("companion": [species, stage, colour,
+                      // stars]). Display only, never a step; a malformed one closes the connection.
 };
 
 /// 2.95: WELCOME's features (a relay before 2.95 sends none: its games never send a chat message, which it
@@ -112,6 +117,17 @@ constexpr uint8_t kFeatureLevelCheck = 16;
 /// longer ready by itself), starts by itself kCountdownMs after every seat is ready (LOBBY's "countdown"; "auto": it will),
 /// relays POSE, and (online) its LOBBY says each seat's suit, read from its player's profile.
 constexpr uint8_t kFeatureLobby = 32;
+/// 2.163 (a team room): the relay takes COMPANION and its LOBBY says each seat's companion.
+constexpr uint8_t kFeatureCompanion = 64;
+constexpr uint8_t kCompanionNone = 255;
+constexpr uint8_t kCompanionSpecies = 8;
+constexpr uint8_t kCompanionColours = 16;
+constexpr uint16_t kCompanionMaxStars = 9999;
+/// 2.163: COMPANION's values within bounds (a relay drops the connection otherwise).
+inline bool companionValid(uint8_t species, uint8_t stage, uint8_t colour, uint16_t stars) {
+    if (species == kCompanionNone) return stage <= 5 && colour < kCompanionColours && stars <= kCompanionMaxStars;
+    return species < kCompanionSpecies && stage >= 1 && stage <= 5 && colour < kCompanionColours && stars <= kCompanionMaxStars;
+}
 /// 2.144, CAPS: this game shows a held game (HOLD) and keeps its world while a seat is away.
 constexpr uint8_t kCapsHold = 1;
 /// 2.146, CAPS: this game has its host say « Prêt », shows the countdown and the others' POSE (kFeatureLobby).
@@ -256,6 +272,7 @@ std::vector<uint8_t> caps(uint8_t caps);
 /// 2.146: a seat's Nova in the lobby (game → relay), and as the relay gives it (with its seat).
 std::vector<uint8_t> pose(uint8_t flags, int8_t x, uint8_t event);
 std::vector<uint8_t> poseOf(uint8_t seat, uint8_t flags, int8_t x, uint8_t event);
+std::vector<uint8_t> companion(uint8_t species, uint8_t stage, uint8_t colour, uint16_t stars);
 std::vector<uint8_t> settle(uint8_t seat);
 std::vector<uint8_t> testRelaunch();
 struct HoldSeat {

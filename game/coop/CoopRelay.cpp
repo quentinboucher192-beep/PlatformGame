@@ -285,6 +285,19 @@ void CoopRelay::received(int conn, const uint8_t* data, size_t size, uint32_t no
                 if (k != seat && seats_[k].conn >= 0 && seats_[k].lobbyCaps) send_(seats_[k].conn, msg);
             break;
         }
+        case Msg::Companion: {
+            // 2.163: a seat's companion (display only, never a step), said in the LOBBY; values out of bounds: dropped.
+            const uint8_t species = r.u8(), stage = r.u8(), colour = r.u8();
+            const uint16_t stars = r.u16();
+            if (!r.done() || raid_ || !companionValid(species, stage, colour, stars)) return drop(conn);
+            if (started_ || (s.companionAt != 0 && nowMs - s.companionAt < 1000)) break;
+            s.companionAt = nowMs == 0 ? 1 : nowMs;
+            const std::array<int, 4> look{species, stage, colour, stars};
+            if (look == s.companion) break;
+            s.companion = look;
+            broadcastLobby();
+            break;
+        }
         case Msg::Settle: {
             // 2.144: « Continuer sans lui »: any player in play settles a held seat at once (a race with its return or
             // with the relay's own settling: nothing then).
@@ -399,6 +412,10 @@ void CoopRelay::hello(int conn, Reader& r, uint32_t now) {
     s.account = account;
     s.lastSeen = now;
     s.holdReason = kHoldLost;
+    if (!started_) {  // 2.163: its game says its companion again
+        s.companion = {kCompanionNone, 0, 0, 0};
+        s.companionAt = 0;
+    }
     send_(conn, welcome(static_cast<uint8_t>(seat), features()));
     if (ask) {
         resumeSeat(conn, seat, *ask);
@@ -647,6 +664,7 @@ std::string CoopRelay::lobbyJson() const {
         if (s.vacant && s.conn < 0) continue;
         seats.push_back({{"seat", k}, {"name", s.name}, {"account", s.account}, {"ready", counted(k)}, {"ping", s.rttMs},
                          {"connected", s.conn >= 0 && !s.absent}});
+        if (s.companion[0] != kCompanionNone) seats.back()["companion"] = s.companion;  // 2.163
     }
     Json j{{"level", level_},     {"hash", hash_},           {"title", title_},
            {"source", source_},   {"version", version_},     {"size", package_ ? package_->size() : size_t{0}},

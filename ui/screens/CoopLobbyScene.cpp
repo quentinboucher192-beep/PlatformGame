@@ -561,6 +561,7 @@ public:
         if (resuming_ && resumeAsk_) link_->setResume(*resumeAsk_);  // 2.144: the kept game's steps only
         resumeAsk_.reset();
         if (host_) link_->keepAlive(host_);
+        link_->setCompanion(g_.companion.look());  // 2.163: shown by the others' games (a relay that takes it)
         link_->start();
         netError_.clear();
     }
@@ -878,6 +879,7 @@ public:
                     seat.name = jstr(j, "name", seat.name).substr(0, 24);
                     seat.accountId = jstr(j, "account").substr(0, 64);  // checked by the server: each confirms
                     seat.suit = jstr(j, "suit").substr(0, 64);          // 2.146: the relay's word (its profile's suit)
+                    seat.companion = companionFromLobby(j);                  // 2.163: its game's word, bounded
                 }
             seat.device = i == link_->seat() ? CoopSeat::Device::Keyboard : CoopSeat::Device::Remote;
             if (i == link_->seat()) seat.accountId = g_.online.loggedIn() ? g_.online.playerId() : "";

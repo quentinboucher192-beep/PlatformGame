@@ -1,4 +1,9 @@
 {
+  "2.163.0": [
+    "Coopération : chaque joueur a maintenant son compagnon qui le suit en partie, à sa couleur et à son stade, sur un même PC (le joueur 1), en réseau local et en ligne. Les compagnons se réjouissent des éclats de l'équipe, s'attristent de ses chutes et fêtent la sortie.",
+    "Raids : votre compagnon vous accompagne aussi dans les raids.",
+    "Un compagnon caché sur l'écran Compagnon ne se montre pas non plus aux autres joueurs. C'est un affichage seulement : les parties, les replays et les classements ne changent pas."
+  ],
   "2.162.1": [
     "Éditeur de niveaux : un champ de texte en cours de saisie qui disparaissait (un autre objet sélectionné, un panneau fermé) gardait le clavier, et plus aucun bouton ni raccourci ne répondait. Sa saisie s'arrête maintenant avec lui.",
     "Arènes de combat : les vagues se choisissent dans le niveau au lieu d'être tapées. Chaque vague est listée avec ses ennemis (un clic sur l'un d'eux le retire), « Choisir » permet de cliquer ses ennemis dans le niveau (un deuxième clic les retire), « Nouvelle vague » en commence une, les ennemis restants de l'arène forment une vague en un clic, et une étiquette V1, V2… repère chaque ennemi."

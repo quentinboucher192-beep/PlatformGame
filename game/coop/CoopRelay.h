@@ -86,6 +86,8 @@ private:
         bool lobbyCaps = false; // 2.146: its game has its host say « Prêt », shows the countdown and POSE (CAPS)
         uint32_t posesFrom = 0; // 2.146: the second its POSE are counted in, and how many
         int poses = 0;
+        std::array<int, 4> companion{coopnet::kCompanionNone, 0, 0, 0};  // 2.163: COMPANION (species none: none)
+        uint32_t companionAt = 0;  // 2.163: its last COMPANION (one a second at most)
         bool held = false;      // 2.144: away, the team's steps wait for it (HOLD) until heldAt + kHoldMs
         bool settled = false;   // 2.144: its seat settled (standby frames): no return
         uint8_t holdReason = coopnet::kHoldLost;
@@ -111,7 +113,8 @@ private:
     void sendAgain();
     void rematch();
     uint8_t features() const {
-        return static_cast<uint8_t>((raid_ ? 0 : coopnet::kFeatureAgain | coopnet::kFeatureLevelCheck | coopnet::kFeatureLobby) |
+        return static_cast<uint8_t>((raid_ ? 0 : coopnet::kFeatureAgain | coopnet::kFeatureLevelCheck | coopnet::kFeatureLobby |
+                                                coopnet::kFeatureCompanion) |
                                     coopnet::kFeatureResume);
     }
     /// 2.146: a seat counted ready — the host by itself unless its game says « Prêt » (kCapsLobby); every seat of a raid.

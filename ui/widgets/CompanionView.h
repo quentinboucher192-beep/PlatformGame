@@ -6,6 +6,7 @@ namespace cosmic {
 
 class Renderer;
 class Companion;
+struct CompanionLook;
 struct WorldView;
 
 /// 2.160: how the companion feels right now (its eyes, its bounce, its sparks).
@@ -28,6 +29,8 @@ struct CompanionPose {
 
 /// The pose of `c` (stage, colours) at rest.
 CompanionPose companionPose(const Companion& c);
+/// 2.163: the pose of another player's companion in coop (`l` as the relay gave it: bounded here).
+CompanionPose companionPose(const CompanionLook& l);
 
 /// Draws the companion centred on `centre` (screen pixels), `size` the diameter of its body, at time `t`
 /// (seconds, its own clock: bobbing, blinking, orbiting sparks). Shapes only: no texture.

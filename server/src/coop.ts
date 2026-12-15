@@ -121,6 +121,23 @@ export const FEATURE_LEVEL_CHECK = 16;
  * each seat's POSE (its Nova in the lobby, never a step) to the games that said CAPS_LOBBY. Its LOBBY says each seat's suit.
  */
 export const FEATURE_LOBBY = 32;
+/**
+ * 2.163 (docs/COOP.md § 19): a team room takes each game's COMPANION (its player's companion, display only) and its
+ * LOBBY says it per seat ("companion": [species, stage, colour, stars]).
+ */
+export const FEATURE_COMPANION = 64;
+/** 2.163: COMPANION's bounds (a value outside them closes the socket, like any malformed message). */
+export const COMPANION_NONE = 255;
+export const COMPANION_SPECIES = 8;
+export const COMPANION_COLOURS = 16;
+export const COMPANION_MAX_STARS = 9999;
+/** 2.163: one COMPANION of a seat a second at most (the next ones ignored, never an error). */
+export const COMPANION_MIN_MS = 1000;
+/** 2.163: COMPANION's values within bounds. */
+export function companionValid(species: number, stage: number, colour: number, stars: number): boolean {
+    if (colour >= COMPANION_COLOURS || stars > COMPANION_MAX_STARS || stage > 5) return false;
+    return species === COMPANION_NONE || (species < COMPANION_SPECIES && stage >= 1);
+}
 /** 2.144: CAPS — the game shows a held game and keeps its world while a seat is away. */
 export const CAPS_HOLD = 1;
 /** 2.146: CAPS — the game has its host say « Prêt », shows the countdown and the others' POSE (FEATURE_LOBBY). */
@@ -175,6 +192,11 @@ export const Msg = {
      * that said CAPS_LOBBY: u8 seat, then the same three bytes.
      */
     Pose: 29,
+    /**
+     * 2.163 (FEATURE_COMPANION): game → room, right after CAPS: u8 species (COMPANION_NONE: none), u8 stage (1..5),
+     * u8 colour, u16 stars — its player's companion as the others show it. Display only, never a step.
+     */
+    Companion: 30,
 } as const;
 /** 2.80 (2.79's orders to the simulated players): the kinds of an order (raid::bots::OrderKind, Follow .. Mark). */
 export const ORDER_KINDS = 6;
@@ -361,6 +383,9 @@ interface Seat {
     /** 2.146: the suit its player's profile shows (cosmetics.ts: "" for a private profile), read at its arrival. */
     suit: string;
     poses: { start: number; count: number };
+    /** 2.163: its game's COMPANION (null: none said), and when (one a second at most). */
+    companion: number[] | null;
+    companionAt: number;
     /** 2.144: away, the team's steps wait for it (HOLD) from heldAt for HOLD_MS; settled: standby frames, no return. */
     held: boolean;
     settled: boolean;
@@ -1286,6 +1311,8 @@ export class CoopRoom extends DurableObject<Bindings> {
             lobbyCaps: false,
             suit: "",
             poses: { start: 0, count: 0 },
+            companion: null,
+            companionAt: 0,
             held: false,
             settled: false,
             holdReason: HOLD_LOST,
@@ -1298,7 +1325,7 @@ export class CoopRoom extends DurableObject<Bindings> {
     private features(ws: WebSocket | null): number {
         let f = 0;
         if (ws && this.chatPeers.has(ws)) f |= FEATURE_CHAT;
-        if (this.teamRoom()) f |= FEATURE_AGAIN | FEATURE_LEVEL_CHECK | FEATURE_LOBBY;
+        if (this.teamRoom()) f |= FEATURE_AGAIN | FEATURE_LEVEL_CHECK | FEATURE_LOBBY | FEATURE_COMPANION;
         f |= FEATURE_RESUME; // 2.144
         if (this.info?.test) f |= FEATURE_RELAUNCH;
         return f;
@@ -1514,6 +1541,22 @@ export class CoopRoom extends DurableObject<Bindings> {
                 this.seats.forEach((t, k) => {
                     if (k !== seat && t.lobbyCaps) this.send(t.ws, msg);
                 });
+                return;
+            }
+            case Msg.Companion: {
+                // 2.163: a seat's companion (display only), said in the LOBBY; out of bounds: closed like any malformed one.
+                const species = r.u8();
+                const stage = r.u8();
+                const colour = r.u8();
+                const stars = r.u16();
+                if (!r.end() || !this.teamRoom() || !companionValid(species, stage, colour, stars)) return this.drop(ws, seat);
+                const now = Date.now();
+                if (this.started || now - s.companionAt < COMPANION_MIN_MS) return;
+                s.companionAt = now;
+                const look = species === COMPANION_NONE ? null : [species, stage, colour, stars];
+                if (JSON.stringify(look) === JSON.stringify(s.companion)) return;
+                s.companion = look;
+                this.lobby();
                 return;
             }
             case Msg.Settle: {
@@ -2210,6 +2253,8 @@ export class CoopRoom extends DurableObject<Bindings> {
                 lobbyCaps: false,
                 suit: "",
                 poses: { start: 0, count: 0 },
+                companion: null,
+                companionAt: 0,
                 held: false,
                 settled: false,
                 holdReason: HOLD_LOST,
@@ -2239,7 +2284,7 @@ export class CoopRoom extends DurableObject<Bindings> {
             size: this.info?.level.size ?? 0,
             started: this.started,
             // 2.146: each seat's suit (its profile's, read here: never a game's word).
-            seats: this.seats.map((s, i) => ({ seat: i, name: s.name, account: s.playerId, ready: this.counted(s, i), ping: s.rtt, connected: s.ws !== null, ...(s.suit ? { suit: s.suit } : {}) })),
+            seats: this.seats.map((s, i) => ({ seat: i, name: s.name, account: s.playerId, ready: this.counted(s, i), ping: s.rtt, connected: s.ws !== null, ...(s.suit ? { suit: s.suit } : {}), ...(s.companion ? { companion: s.companion } : {}) })),
             // 2.146: the room starts by itself (its host's game says « Prêt »), in `countdown` ms once everyone is ready.
             ...(this.teamRoom() && this.seats[0]?.lobbyCaps ? { auto: true } : {}),
             ...(this.countdownAt ? { countdown: Math.max(0, this.countdownAt - Date.now()) } : {}),
