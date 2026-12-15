@@ -22783,7 +22783,19 @@
    ]
   },
   {
+   "fr": "Compagnons",
+   "where": [
+    "game/content/AssetCatalog.cpp"
+   ]
+  },
+  {
    "fr": "Compagnons : chaque planète terminée confie maintenant à Nova un nouvel œuf. Sept compagnons à découvrir, un par planète : Mousse l'esprit-feuille (Sylvanox), Braise la salamandre de braise (Pyralis), Frimas la chouette de givre (Glacior), Ondine la méduse céleste (Aethra), Pépite la petite étoile (Noyau stellaire), Drakko le bébé dragon (Drakonys) et Ombre, l'ombre du vide (Les Confins).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Compagnons : les huit compagnons sont maintenant de vrais dessins, ombrés et détourés, au lieu de formes géométriques : ailes de la chouette et du bébé dragon qui battent, queue enflammée de la salamandre, tentacules de la méduse, pousse de l'esprit-feuille, branches de la petite étoile et volutes de l'ombre qui tournent, crêtes de flammes ou de feuilles qui ondulent, œuf ombré qui se fissure.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -64285,6 +64297,12 @@
    "where": [
     "data/powers/decoy.json",
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Leurs couleurs, leurs humeurs, leurs regards et leurs évolutions restent les mêmes, en partie comme dans les menus, en coopération et en raid.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {

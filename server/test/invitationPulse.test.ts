@@ -5,7 +5,7 @@
 // game received it (seen_at); the texts name the raid of the test (Asterion or L'Horloger).
 
 import { env, SELF } from "cloudflare:test";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Msg } from "../src/coop";
 import { pulse } from "../src/invitationPulse";
 import { api, freshIp, registerPlayer, seedAll, type TestPlayer } from "./helpers";
@@ -86,7 +86,14 @@ describe("0305: the pulse of the invitations", () => {
         const p = await registerPlayer("Presse");
         let status = 200;
         let n = 0;
-        for (; n < 60 && status === 200; ++n) status = (await pulseOf(p)).status;
+        // The limit counts in fixed minutes: the clock held at the start of one, the loop never straddles two.
+        const minute = Math.floor(Date.now() / 60_000) * 60_000 + 1_000;
+        const clock = vi.spyOn(Date, "now").mockReturnValue(minute);
+        try {
+            for (; n < 60 && status === 200; ++n) status = (await pulseOf(p)).status;
+        } finally {
+            clock.mockRestore();
+        }
         expect(status).toBe(429);
         expect(n - 1).toBe(40);
     });
