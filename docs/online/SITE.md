@@ -17,6 +17,7 @@ et [API_KEYS.md](API_KEYS.md).
 |---|---|
 | **Assets** | Arbre des dossiers (« Favoris » en premier, puis « Tous les assets » et « Modifiés », dépliable en dossiers), recherche (nom, chemin, dossier, type, « utilisé par »), filtres par type, vignettes chargées à la demande avec une étoile (favori), fiche de l'asset : aperçu sur damier (images en pixels nets, animations jouées clip par clip, lecteur audio, police, texte), faits (type, taille, dimensions, images, durée, dossier, empreinte SHA-256), « Utilisé par », « Télécharger », « Télécharger le dossier (.zip) » ; pour une image, « Ouvrir la fiche » (avant / après, import, décisions, historique) et, pour un PNG remplaçable, « Remplacer par un PNG… » (ou un PNG glissé sur l'aperçu) : la fiche s'ouvre et y importe le fichier, comme une proposition ; des PNG, un dossier ou un .zip glissés sur un dossier deviennent des révisions des assets du même nom ; Ctrl+clic dans tous les dossiers, « Redessiner avec Claude » (l'Atelier Claude) et, dans « Modifiés », « Publier la sélection » et « Tout publier » |
 | **Clés API et outil** | (2.150) Créer une clé (nom, droits, expiration), la clé montrée une fois avec « Copier », « Tes clés » et « Révoquer », « Outil en ligne de commande » avec « Télécharger cosmic-assets.exe (Windows) » et ses commandes |
+| **Événements** | (2.165) Programmer, modifier, arrêter ou supprimer un événement du jeu (Pluie d'étoiles, Week-end bonus, Fête saisonnière) avec l'aperçu de sa bannière : voir [EVENTS.md](EVENTS.md) |
 | **Journal** | Le Journal des admins (les mêmes lignes que ADMINISTRATION › Journal), filtre par type d'action, pages |
 | **État du serveur** | Environnement, version de l'API et du Worker, heure du serveur, D1 (requête chronométrée), paquet d'assets actuel et présence de ses fichiers dans R2, dernière version publiée, joueurs (comptes, en ligne, admins), modération (ce qui attend), sauvegardes |
 
@@ -474,6 +475,7 @@ Claude redessine des textures en dessin vectoriel, case par case, depuis le site
 | `server/src/assetComments.ts` | (2.150) Avis sous un asset et leurs captures |
 | `server/src/assetTemplate.ts`, `pngCodec.ts`, `zip.ts` | (2.150) Fiche pour une IA d'images : gabarit, palette, fiche FR/EN, zip |
 | `server/site/keys.js`, `avis.js` | (2.150) Page « Clés API et outil » ; cartes « Avis » et « Pour une IA d'images » |
+| `server/site/events.js`, `server/src/liveEvents.ts` | (2.165) Page « Événements » et ses routes ([EVENTS.md](EVENTS.md)) |
 | `server/site/bulk.js` | (2.151) Import de plusieurs PNG ou d'un .zip, publication groupée |
 | `server/site/atelier.js`, `server/src/aiDraw.ts` | (2.152) Atelier Claude : page, et relais vers Claude avec plafond de dépense |
 | `server/migrations/0329_ai_usage.sql` | (2.152) `ai_usage` : jetons et coût estimé de chaque réponse de Claude |
@@ -502,7 +504,8 @@ seulement), `GET /api/v1/site/assets/changes?since=`, `GET|POST /api/v1/site/ass
 `GET /api/v1/site/assets/template?path=`, `GET /api/v1/site/tools`,
 `GET /api/v1/site/tools/cosmic-assets.exe` ; étape 6 : `GET /api/v1/site/assets/template?path=&scale=2|4`,
 `GET /api/v1/assets/overrides?scales=1,2,4` ; 2.152 : `GET /api/v1/site/ai/status`,
-`GET /api/v1/site/ai/plan?path=`, `POST /api/v1/site/ai/turn`, `GET`/`POST /api/v1/site/ai/locks`.
+`GET /api/v1/site/ai/plan?path=`, `POST /api/v1/site/ai/turn`, `GET`/`POST /api/v1/site/ai/locks` ; 2.165 :
+`GET|POST /api/v1/site/events`, `PUT|DELETE /api/v1/site/events/{id}`, `POST /api/v1/site/events/{id}/stop`.
 
 Service des pages : le Worker porte lui-même les fichiers du site. Avant chaque `wrangler deploy`,
 `wrangler dev`, `npm run typecheck` et `vitest` (étape `build` de `wrangler.jsonc`, `vitest.config.ts`,

@@ -293,6 +293,9 @@ loin ») : le serveur les compte lui-même dans `challenge_runs`, le jeu affiche
   = en Argent ou mieux, `bronze` = finis (tous paliers), sur tout l'historique (pas seulement les
   `limit` résultats) ; `best_streak` = la plus longue suite de périodes consécutives avec une
   partie vérifiée à l'heure.
+- 2.165, Week-end bonus ([EVENTS.md](EVENTS.md)) : un défi dont une partie vérifiée a été reçue par le
+  serveur pendant un événement à `reward_multiplier` N compte N fois dans `gold`, `silver`, `bronze` (au
+  palier que cette partie a atteint) ; `best_streak` ne change pas.
 - `PUT /players/me/cosmetics` : une récompense des défis n'est gardée que si ces mêmes comptes
   du serveur la débloquent (sinon : l'élément par défaut de la catégorie), comme les étoiles et
   les succès déclarés pour les autres.

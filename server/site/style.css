@@ -342,6 +342,7 @@ dialog.shot-dialog { max-width: min(96vw, 1400px); }
 /* ---------------------------------------------------------------- Événements (2.165) */
 .events-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; margin-top: .75rem; }
 .events-main, .events-lists { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.events-lists > .status-line:empty { display: none; }
 .event-form { display: flex; flex-direction: column; gap: .75rem; }
 .event-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .75rem; }
 .event-row > [hidden] { display: none; }
