@@ -86,6 +86,8 @@ export const ADMIN_ACTIONS = {
     // 2.150, « Clés API » (apiKeys.ts): a key created or revoked on the site, a use of a key refused (a right it does
     // not have, expired or revoked, its owner no longer an administrator; once an hour per key and reason). Never the key.
     key: ["admin_key_created", "admin_key_revoked", "admin_key_refused"],
+    // 2.165, « Événements » (liveEvents.ts): an event of the game scheduled, edited, stopped early or deleted from the site.
+    event: ["admin_event_created", "admin_event_updated", "admin_event_stopped", "admin_event_deleted"],
     // Backups (ADMINISTRATION › Sauvegardes, backups.ts): copies, downloads, imports. Never a passphrase.
     backup: [
         "backup_created",
@@ -119,9 +121,10 @@ const ALL_ADMIN_ACTIONS: readonly string[] = [
         ...ADMIN_ACTIONS.site,
         ...ADMIN_ACTIONS.asset,
         ...ADMIN_ACTIONS.key,
+        ...ADMIN_ACTIONS.event,
     ]),
 ];
-export const LOG_KINDS = ["all", "role", "challenge", "refused", "backup", "campaign", "creation", "enemy", "account", "clan", "raid", "gift", "tas", "coop", "moderation", "site", "asset", "key"] as const;
+export const LOG_KINDS = ["all", "role", "challenge", "refused", "backup", "campaign", "creation", "enemy", "account", "clan", "raid", "gift", "tas", "coop", "moderation", "site", "asset", "key", "event"] as const;
 
 const ID_RE = /^[A-Za-z0-9-]{8,64}$/;
 
@@ -777,6 +780,8 @@ export async function logEntries(ctx: Ctx) {
             asset_comment: assetCommentOfDetails(d),
             // A send of ADMINISTRATION › Cadeaux, or its unopened gifts withdrawn: {send_id, rewards [{kind, id, name}], wrap, recipients, gifts, skipped?, cancelled?, names?}.
             gift: isObject(d.gift) ? d.gift : null,
+            // 2.165, « Événements »: {id, kind, title, starts_at, ends_at, stopped_at} of the event.
+            live_event: isObject(d.event) ? d.event : null,
             // 2.75: the level of a replay watched by an administrator, and the lock it went through.
             level_title: str("level_title"),
             lock: str("lock"),

@@ -27,7 +27,7 @@ import cosmeticCatalog from "./cosmeticCatalog.json";
 import { audit, requireAuth } from "./auth";
 import { sha256Hex } from "./crypto";
 import { requireAdminRole } from "./adminRoles";
-import { rewardProgressFrom, type VerifiedChallenge, type WonRewards } from "./challengeRewards";
+import { rewardProgressFrom, verifiedChallengesSql, type VerifiedChallenge, type WonRewards } from "./challengeRewards";
 import { unlocked, type CosmeticItem, type CosmeticProgress } from "./cosmetics";
 import { PRESENCE_TIMEOUT_MS } from "./friends";
 import { ApiError, Errors, json, nowIso, readJsonObject, type Ctx } from "./http";
@@ -120,17 +120,7 @@ export async function giftOwnership(db: D1Database, players: string[], rewards: 
                 .all<{ player_id: string; kind: string; ref: string }>(),
             needChallenges
                 ? db
-                      .prepare(
-                          `SELECT x.player_id, c.kind, c.date,
-                                  MAX(CASE x.tier WHEN 'gold' THEN 3 WHEN 'silver' THEN 2 WHEN 'bronze' THEN 1 ELSE 0 END) AS tier,
-                                  MAX(CASE WHEN x.late = 0 THEN 1 ELSE 0 END) AS in_time
-                           FROM (SELECT r.player_id, r.challenge_id, r.tier, r.late FROM challenge_runs r WHERE ${IN_JSON("r.player_id", "?1")} AND r.status = 'VERIFIED'
-                                 UNION ALL
-                                 SELECT a.player_id, a.challenge_id, a.tier, a.late FROM challenge_attempts a
-                                 WHERE ${IN_JSON("a.player_id", "?1")} AND a.status = 'VERIFIED' AND a.tier IS NOT NULL) x
-                           JOIN challenges c ON c.id = x.challenge_id
-                           GROUP BY x.player_id, c.id`,
-                      )
+                      .prepare(verifiedChallengesSql((col) => IN_JSON(col, "?1")))
                       .bind(ids)
                       .all<VerifiedChallenge & { player_id: string }>()
                 : Promise.resolve({ results: [] as (VerifiedChallenge & { player_id: string })[] }),

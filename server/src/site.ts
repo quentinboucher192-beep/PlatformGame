@@ -32,6 +32,7 @@ import { randomToken, sha256Hex } from "./crypto";
 import { API_VERSION, ApiError, Errors, json, nowIso, readJsonObject, readLimited, type Ctx } from "./http";
 import type { PlayerRow } from "./model";
 import { summaryOf } from "./moderation";
+import * as liveEvents from "./liveEvents";
 import { RULES, memoryLimit, rateLimit } from "./ratelimit";
 import { Validator } from "./validate";
 
@@ -452,6 +453,34 @@ export async function toolDownload(ctx: Ctx): Promise<Response> {
             "x-cosmic-version": version,
         }),
     });
+}
+
+// ------------------------------------------------------------------ Événements (2.165, liveEvents.ts)
+
+/** GET /site/events — the events (going on, to come, ended within 30 days) and what a form may choose. */
+export async function listEvents(ctx: Ctx): Promise<Response> {
+    await requireSite(ctx);
+    return liveEvents.siteList(ctx);
+}
+
+/** POST /site/events — a new event (docs/online/EVENTS.md). */
+export async function createEvent(ctx: Ctx): Promise<Response> {
+    return liveEvents.siteCreate(ctx, await requireSite(ctx));
+}
+
+/** PUT /site/events/{id} — an event that has not ended. */
+export async function updateEvent(ctx: Ctx): Promise<Response> {
+    return liveEvents.siteUpdate(ctx, await requireSite(ctx));
+}
+
+/** POST /site/events/{id}/stop — « Arrêter maintenant ». */
+export async function stopEvent(ctx: Ctx): Promise<Response> {
+    return liveEvents.siteStop(ctx, await requireSite(ctx));
+}
+
+/** DELETE /site/events/{id} — an event that has not started. */
+export async function deleteEvent(ctx: Ctx): Promise<Response> {
+    return liveEvents.siteDelete(ctx, await requireSite(ctx));
 }
 
 // ------------------------------------------------------------------ favourites

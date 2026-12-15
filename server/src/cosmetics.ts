@@ -29,6 +29,7 @@ import {
     type WonRewards,
 } from "./challengeRewards";
 import { requireAuth } from "./auth";
+import { grantEventRewards } from "./liveEvents";
 import { json, nowIso, readJsonObject, type Bindings, type Ctx } from "./http";
 import { rateLimit, RULES } from "./ratelimit";
 import { Validator } from "./validate";
@@ -122,7 +123,8 @@ export async function progressOf(ctx: Ctx, playerId: string): Promise<CosmeticPr
         stars: r?.stars ?? 0,
         ids: new Set(Array.isArray(ids) ? ids.filter((v): v is string => typeof v === "string") : []),
         challenges: await challengeRewardProgress(ctx, playerId),
-        won: await wonRewards(ctx, playerId),
+        // 2.165: a festival's cosmetic, once a verified campaign run was received during it (liveEvents.ts).
+        won: await grantEventRewards(ctx, playerId).then(() => wonRewards(ctx, playerId)),
     };
 }
 
