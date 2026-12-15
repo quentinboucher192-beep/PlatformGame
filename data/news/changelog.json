@@ -1,4 +1,9 @@
 {
+  "2.165.0": [
+    "Événements : le serveur peut maintenant lancer des événements, annoncés dans un bandeau du menu principal avec le temps qu'il leur reste (ou le temps avant leur début).",
+    "Pluie d'étoiles : des étoiles filantes traversent le ciel de tous les niveaux et ton compagnon gagne deux fois plus de lumen, en plus du bonus du jour.",
+    "Fêtes saisonnières : neige pour Noël cosmique, ombres qui dérivent pour la Nuit des ombres, feu d'artifice à la sortie de chaque niveau pour le Nouvel an. Ce ne sont que des ambiances : les niveaux, les records et les classements ne changent pas."
+  ],
   "2.164.0": [
     "Compagnons : les huit compagnons sont maintenant de vrais dessins, ombrés et détourés, au lieu de formes géométriques : ailes de la chouette et du bébé dragon qui battent, queue enflammée de la salamandre, tentacules de la méduse, pousse de l'esprit-feuille, branches de la petite étoile et volutes de l'ombre qui tournent, crêtes de flammes ou de feuilles qui ondulent, œuf ombré qui se fissure.",
     "Leurs couleurs, leurs humeurs, leurs regards et leurs évolutions restent les mêmes, en partie comme dans les menus, en coopération et en raid."

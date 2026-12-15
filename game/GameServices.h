@@ -36,6 +36,7 @@
 #include "game/online/Spectate.h"
 #include "game/online/UpdateInstaller.h"
 #include "game/progression/NewBadges.h"
+#include "game/online/LiveEvents.h"
 #include "game/progression/NewsCenter.h"
 #include "game/powers/PowerKeys.h"
 #include "game/progression/Progression.h"
@@ -250,6 +251,11 @@ public:
     /// a login, then every 10 minutes (ReleaseWatch), so that a new version is announced live.
     void updateReleaseCheck(float dt);
     ReleaseWatch releaseWatch_;
+    /// 2.165: the events of Cosmic Online (the menu's banner, the levels' ambiance, the companion's lumen), asked
+    /// with the version check and as often (no account needed; nothing when the game is offline).
+    LiveEvents liveEvents;
+    void checkEvents();
+    ReleaseWatch eventsWatch_;
     /// Presence for friends (2.32.3): « active » or « idle » (no input for 5 min), sent every
     /// minute and on each change while logged in; « offline » when the game closes.
     void updatePresence(float dt);

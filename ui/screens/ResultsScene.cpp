@@ -309,7 +309,12 @@ void ResultsScene::render(float /*alpha*/) {
         else if (d_.hardcore && !run.completed) note = "« Réessayer en entraînement » : réapparition sur place après une chute, hors classements";
         else if (d_.companion.total > 0) {  // 2.160: what the companion got
             note = g_.companion.displayName() + " : +" + std::to_string(d_.companion.total) + " lumen";
-            if (d_.companion.multiplier > 1) note += " (bonus du jour ×" + std::to_string(d_.companion.multiplier) + ")";
+            if (d_.companion.event > 1 && d_.companion.multiplier > 1)  // 2.165: an event of Cosmic Online (its title, the server's)
+                note += " (" + d_.companion.eventTitle + " ×" + std::to_string(d_.companion.event) + ", bonus du jour ×" +
+                        std::to_string(d_.companion.multiplier) + ")";
+            else if (d_.companion.event > 1)
+                note += " (" + d_.companion.eventTitle + " ×" + std::to_string(d_.companion.event) + ")";
+            else if (d_.companion.multiplier > 1) note += " (bonus du jour ×" + std::to_string(d_.companion.multiplier) + ")";
             else if (d_.companion.reduced) note += " (moitié : plus de 5 niveaux aujourd'hui)";
             if (d_.companion.levelAfter > d_.companion.levelBefore) note += " · niveau " + std::to_string(d_.companion.levelAfter) + " !";
         }

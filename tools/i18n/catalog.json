@@ -336,6 +336,12 @@
    ]
   },
   {
+   "fr": "({0} ×{1}, bonus du jour ×{2})",
+   "where": [
+    "ui/screens/ResultsScene.cpp"
+   ]
+  },
+  {
    "fr": "* compté après la partie, pas pendant",
    "where": [
     "ui/screens/PauseScene.cpp"
@@ -4809,6 +4815,7 @@
   {
    "fr": "ambiance",
    "where": [
+    "game/online/LiveEvents.cpp",
     "ui/screens/ProjectsScene.cpp"
    ]
   },
@@ -28440,18 +28447,21 @@
   {
    "fr": "dans {0} h",
    "where": [
+    "ui/screens/MainMenuScene.cpp",
     "ui/screens/ProjectsScene.cpp"
    ]
   },
   {
    "fr": "dans {0} j",
    "where": [
+    "ui/screens/MainMenuScene.cpp",
     "ui/screens/ProjectsScene.cpp"
    ]
   },
   {
    "fr": "dans {0} min",
    "where": [
+    "ui/screens/MainMenuScene.cpp",
     "ui/screens/ProjectsScene.cpp"
    ]
   },
@@ -36404,6 +36414,12 @@
    ]
   },
   {
+   "fr": "encore {0} jours",
+   "where": [
+    "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
    "fr": "Encore {0} étoile",
    "where": [
     "ui/screens/CollectionScene.cpp"
@@ -42541,6 +42557,12 @@
    ]
   },
   {
+   "fr": "Fêtes saisonnières : neige pour Noël cosmique, ombres qui dérivent pour la Nuit des ombres, feu d'artifice à la sortie de chaque niveau pour le Nouvel an. Ce ne sont que des ambiances : les niveaux, les records et les classements ne changent pas.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "G",
    "where": [
     "ui/screens/AdminTas.cpp",
@@ -47197,6 +47219,7 @@
     "game/online/EnemyRevisions.cpp",
     "game/online/Gifts.cpp",
     "game/online/LevelFingerprint.cpp",
+    "game/online/LiveEvents.cpp",
     "game/online/LiveSession.cpp",
     "game/online/OnlineService.cpp",
     "game/online/RaidRecap.cpp",
@@ -81030,6 +81053,12 @@
     "data/cosmetics/cosmetics.json",
     "data/enemies/singularis.json",
     "game/cosmetics/CreationLooks.cpp"
+   ]
+  },
+  {
+   "fr": "Pluie d'étoiles : des étoiles filantes traversent le ciel de tous les niveaux et ton compagnon gagne deux fois plus de lumen, en plus du bonus du jour.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -129940,6 +129969,12 @@
    "fr": "événements",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Événements : le serveur peut maintenant lancer des événements, annoncés dans un bandeau du menu principal avec le temps qu'il leur reste (ou le temps avant leur début).",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {

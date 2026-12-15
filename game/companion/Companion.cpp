@@ -195,7 +195,8 @@ int Companion::runLumen(const RunResult& run, bool firstClear, int bossesBeaten)
     return l;
 }
 
-CompanionGain Companion::noteRun(const RunResult& run, bool firstClear, int bossesBeaten, int today) {
+CompanionGain Companion::noteRun(const RunResult& run, bool firstClear, int bossesBeaten, int today, int eventMultiplier,
+                                 const std::string& eventTitle) {
     CompanionGain g;
     g.levelBefore = g.levelAfter = level();
     g.base = runLumen(run, firstClear, bossesBeaten);
@@ -212,7 +213,9 @@ CompanionGain Companion::noteRun(const RunResult& run, bool firstClear, int boss
     g.reduced = runsToday > kFullRunsPerDay;
     if (g.reduced) g.base = (g.base + 1) / 2;
     g.streak = streak;
-    g.total = g.base * g.multiplier;
+    g.event = std::clamp(eventMultiplier, 1, 3);
+    if (g.event > 1) g.eventTitle = eventTitle;
+    g.total = g.base * g.multiplier * g.event;
     xp = static_cast<int>(std::min<long long>(static_cast<long long>(xp) + g.total, kMaxXp));
     g.levelAfter = level();
     lastGain = g;
@@ -222,7 +225,7 @@ CompanionGain Companion::noteRun(const RunResult& run, bool firstClear, int boss
 Json Companion::ownJson() const {
     return {{"hatched", hatched}, {"name", name}, {"xp", xp}, {"colour", colour}, {"seenLevel", seenLevel}, {"pets", pets},
             {"keptColours", keptColours},
-            {"lastGain", {{"base", lastGain.base}, {"multiplier", lastGain.multiplier}, {"total", lastGain.total},
+            {"lastGain", {{"base", lastGain.base}, {"multiplier", lastGain.multiplier}, {"event", lastGain.event}, {"total", lastGain.total},
                           {"levelBefore", lastGain.levelBefore}, {"levelAfter", lastGain.levelAfter},
                           {"firstOfDay", lastGain.firstOfDay}, {"streak", lastGain.streak},
                           {"runOfDay", lastGain.runOfDay}, {"reduced", lastGain.reduced}}}};
@@ -282,6 +285,7 @@ void Companion::loadOwn(const Json& j) {
         const Json& g = j["lastGain"];
         lastGain.base = jget<int>(g, "base", 0);
         lastGain.multiplier = jget<int>(g, "multiplier", 1);
+        lastGain.event = std::clamp(jget<int>(g, "event", 1), 1, 3);
         lastGain.total = jget<int>(g, "total", 0);
         lastGain.levelBefore = jget<int>(g, "levelBefore", 1);
         lastGain.levelAfter = jget<int>(g, "levelAfter", 1);

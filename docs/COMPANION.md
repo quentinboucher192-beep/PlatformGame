@@ -83,6 +83,10 @@ réapparitions) rapporte des **lumen** (`Companion::runLumen`) :
 **×3** dès **7 jours d'affilée**. Un jour sans niveau terminé remet la série à 1.
 **2.161** : après les **5 premiers niveaux** terminés dans la journée, chacun rapporte **moitié
 moins** (revenir chaque jour compte plus que tout jouer d'un coup).
+**2.165** : pendant un événement de Cosmic Online qui le prévoit (« Pluie d'étoiles »,
+[EVENTS.md](online/EVENTS.md)), les lumen sont multipliés en plus (×2, ×3 au plus), le titre de
+l'événement s'affiche sur l'écran de résultats. Le compagnon n'est pas la simulation : les
+replays et les records n'en dépendent pas.
 
 **2.161 : niveaux 1 à 50, puis des niveaux « étoiles » sans fin.** Jusqu'à 50,
 `Companion::xpForLevel` : 120 × (n − 1) + 30 × (n − 1)(n − 2) lumen pour le niveau n (76 440 pour

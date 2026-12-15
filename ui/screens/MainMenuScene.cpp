@@ -274,7 +274,8 @@ public:
         // ----- alerts, top chips, hints
         Rect slot{L.alerts.x, L.alerts.y, L.alerts.w, L.alertH};
         if (drawUpdateAlert(slot)) slot.y += L.alertH + L.alertGap;
-        drawGiftAlert(slot);
+        if (drawGiftAlert(slot)) slot.y += L.alertH + L.alertGap;
+        if (slot.bottom() <= L.alerts.bottom() + 0.5f) drawEventAlert(slot);  // 2.165: when the column has room left
         ui.popId();
         drawChips(L);
         drawHints(L);
@@ -734,9 +735,9 @@ private:
     }
 
     /// Gifts waiting to be opened (COSMIC ONLINE › CADEAUX): an alert in `r`, leading there.
-    void drawGiftAlert(const Rect& r) {
+    bool drawGiftAlert(const Rect& r) {
         const int n = g_.online.giftsUnopened();
-        if (n <= 0) return;
+        if (n <= 0) return false;
         UIContext& ui = g_.ui;
         UIContext::ButtonStyle bs;
         const bool clicked = ui.button("gifts", r, "", bs);
@@ -756,6 +757,54 @@ private:
         const float f2 = ui.fitFont(line, FontFace::Body, std::min(15.0f, r.h * 0.24f / ui.scale()), room, 0.6f);
         ui.label(ui.elide(line, FontFace::Body, f2, room), {tx, r.y + r.h * 0.68f}, f2, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
         if (clicked) g_.app.switchScene(makeGifts(g_), 0.3f);
+        return true;
+    }
+
+    /// 2.165: the event of Cosmic Online running (else the next one of the week): its title and the time left on the
+    /// first line, its text on the second. Information only (not a button): its effects come by themselves.
+    void drawEventAlert(const Rect& r) {
+        const int64_t now = static_cast<int64_t>(std::time(nullptr));
+        const std::vector<const LiveEvent*> running = g_.liveEvents.active(now);
+        const LiveEvent* e = running.empty() ? g_.liveEvents.upcoming(now) : running.front();
+        if (!e) return;
+        UIContext& ui = g_.ui;
+        const bool english = i18n::language() == Language::English;
+        ui.panel(r, !running.empty());
+        const int64_t left = std::max<int64_t>(60, (running.empty() ? e->startsAt : e->endsAt) - g_.liveEvents.serverTime(now));
+        std::string when;
+        if (!running.empty()) {  // the time left
+            char b[48];
+            if (left >= 2 * 86400) when = "encore " + std::to_string(left / 86400) + " jours";
+            else {
+                if (left >= 3600) std::snprintf(b, sizeof b, "%lld h %02lld min", static_cast<long long>(left / 3600), static_cast<long long>((left / 60) % 60));
+                else std::snprintf(b, sizeof b, "%lld min", static_cast<long long>(left / 60));
+                when = "encore " + std::string(b);
+            }
+        } else if (left >= 86400) {  // when it starts
+            when = "dans " + std::to_string(left / 86400) + " j";
+        } else if (left >= 3600) {
+            when = "dans " + std::to_string(left / 3600) + " h";
+        } else {
+            when = "dans " + std::to_string(left / 60) + " min";
+        }
+        const float tx = r.x + ui.s(16), room = r.right() - ui.s(14) - tx;
+        // The time left at the right of the first line, measured first; the title in the room that is left.
+        const float fw = ui.fitFont(when, FontFace::Body, std::min(15.0f, r.h * 0.24f / ui.scale()), room * 0.45f, 0.6f);
+        const float ww = std::min(room * 0.45f, ui.text().measure(when, FontFace::Body, ui.s(fw)).x);
+        ui.label(ui.elide(when, FontFace::Body, fw, room * 0.45f), {r.right() - ui.s(14), r.y + r.h * 0.32f}, fw, ui.theme().textDim, Align::Right,
+                 FontFace::Body, VAlign::Middle);
+        const float troom = std::max(0.0f, room - ww - ui.s(12));
+        i18n::Verbatim given;  // the site's own words, already in the game's language when it gave them
+        const std::string& head = e->shownTitle(english);
+        const float f1 = ui.fitFont(head, FontFace::Bold, std::min(20.0f, r.h * 0.30f / ui.scale()), troom, 0.6f);
+        ui.label(ui.elide(head, FontFace::Bold, f1, troom), {tx, r.y + r.h * 0.32f}, f1, running.empty() ? ui.theme().text : ui.theme().warm,
+                 Align::Left, FontFace::Bold, VAlign::Middle);
+        const std::string& line = e->shownBody(english);
+        if (!line.empty()) {
+            const float f2 = ui.fitFont(line, FontFace::Body, std::min(15.0f, r.h * 0.24f / ui.scale()), room, 0.6f);
+            ui.label(ui.elide(line, FontFace::Body, f2, room), {tx, r.y + r.h * 0.68f}, f2, ui.theme().textDim, Align::Left, FontFace::Body,
+                     VAlign::Middle);
+        }
     }
 
     /// « Défis »: the countdown of the challenge of the day, or a short state.

@@ -63,6 +63,8 @@
     "meteor_trail":        { "texture": "textures/fx/puff.png", "frames": 6, "count": [1, 2], "life": [0.4, 0.8], "speed": [5, 20], "spread": 360, "gravity": -20, "drag": 1, "size": [8, 20], "colorStart": "#ffb060e0", "colorEnd": "#5a5a6400", "additive": false, "emitRadius": 3 },
     "rift_sparks":         { "texture": "textures/fx/bolt.png", "frames": 4, "count": [3, 5], "life": [0.1, 0.22], "speed": [20, 80], "spread": 360, "drag": 4, "size": [10, 6], "colorStart": "#f4d4ffff", "colorEnd": "#b04cff00", "emitRadius": 14 },
     "time_stop_gears":     { "texture": "textures/fx/gear.png", "count": [4, 6], "life": [1.2, 2.0], "speed": [8, 24], "spread": 360, "drag": 0.8, "size": [8, 12], "colorStart": "#a8f8ffa0", "colorEnd": "#39d8f000", "spin": [-60, 60], "emitRadius": 24 },
+    "event_shooting_star": { "texture": "textures/fx/spark.png", "count": [1, 1], "life": [0.7, 1.0], "speed": [620, 820], "angle": 152, "spread": 6, "size": [5, 1], "colorStart": "#f4f8ffff", "colorEnd": "#8fc4ff00", "stretch": 0.06 },
+    "event_shadow_wisps":  { "texture": "textures/fx/wisp.png", "frames": 4, "count": [1, 1], "life": [2.4, 3.8], "speed": [8, 22], "angle": -90, "spread": 120, "gravity": -6, "drag": 0.3, "size": [26, 40], "colorStart": "#2a1640a0", "colorEnd": "#0c061800", "additive": false, "emitBox": [40, 20] },
     "boss_aura_wisps":     { "texture": "textures/fx/wisp.png", "frames": 4, "count": [2, 3], "life": [0.8, 1.4], "speed": [15, 40], "angle": -90, "spread": 50, "gravity": -30, "drag": 0.5, "size": [12, 5], "colorStart": "#d0304ad0", "colorEnd": "#5a081800", "stretch": 0.002, "emitBox": [30, 34] }
   }
 }

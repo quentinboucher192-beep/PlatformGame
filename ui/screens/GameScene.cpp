@@ -1654,8 +1654,12 @@ void GameScene::finishRun(bool completed) {
             g_.progression.save();
             // 2.160: the companion's lumen (a real run only: never a training run, a boss's training, a test, a practice).
             if (!opt_.training && !opt_.bossTraining && !opt_.tutorial) {
-                companionGain_ = g_.companion.noteRun(r, firstClear, static_cast<int>(bossFights_.kills().size()),
-                                                      Companion::localDay(static_cast<long long>(std::time(nullptr))));
+                // 2.165: an event of Cosmic Online may multiply it (« Pluie d'étoiles » : x2).
+                const int64_t now = static_cast<int64_t>(std::time(nullptr));
+                const LiveEvent* ev = g_.liveEvents.lumenEvent(now);
+                companionGain_ = g_.companion.noteRun(r, firstClear, static_cast<int>(bossFights_.kills().size()), Companion::localDay(now),
+                                                      ev ? ev->lumenMultiplier : 1,
+                                                      ev ? ev->shownTitle(i18n::language() == Language::English) : std::string{});
                 if (companionGain_.total > 0) g_.companion.save();
                 // 2.162: this level finished its planet: the planet's companion is unlocked (an egg on its screen).
                 if (const LevelEntry* le = g_.content.level(levelId_); firstClear && le && le->source == ContentSource::Builtin)
@@ -1903,6 +1907,11 @@ void GameScene::update(float dt) {
         } else if (victoryT_ >= 0.0f) {
             victoryT_ += dt;
         }
+        // 2.165: shooting stars, snow, shadows or fireworks while an event of Cosmic Online runs (never in a test or the tutorial).
+        // shortcut: the solo levels only (not coop nor raids), until the event ambiance is wanted there too.
+        if (!opt_.editorTest && !opt_.tutorial)
+            eventAmbiance_.update(dt, g_.liveEvents, world_->camera().view(g_.app.renderer().width(), g_.app.renderer().height(), 1.0f),
+                                  g_.app.resources(), g_.content.effects(), victoryT_, victoryAt_);
         if ((metTimer_ -= dt) <= 0.0f) {
             metTimer_ = 0.25f;
             if (!opt_.tutorial) noteCreaturesMet();  // 2.64: the tutorial's creatures are not the bestiary's
@@ -2156,6 +2165,7 @@ void GameScene::render(float alpha) {
     session_.drawWorld(r, view, world_->player().anim.set());  // 2.91: the StartPos, the measure gates
     trail_.draw(r, trailLook_, true);
     if (showCompanion()) companion_.draw(r, view, companionPose(g_.companion));  // 2.160: over the world, under the HUD
+    eventAmbiance_.render(r, view);  // 2.165
     if (victoryT_ >= 0.0f) drawVictoryFx(r, victoryLook_, victoryAt_, victoryT_, true);
     {
         // 2.129: what this scene draws over the world after the HUD (where it was at the last frame): the floating bars of

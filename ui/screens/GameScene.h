@@ -22,6 +22,7 @@
 #include "game/records/BossStats.h"
 #include "game/records/Records.h"
 #include "ui/screens/CosmeticFx.h"
+#include "ui/screens/EventAmbiance.h"
 #include "ui/screens/GhostRun.h"
 #include "ui/screens/PauseMap.h"
 #include "ui/screens/PreparedStart.h"
@@ -289,6 +290,7 @@ private:
     CompanionGain companionGain_;  // what the run gave it (the results)
     bool showCompanion() const;
     float victoryT_ = -1.0f;
+    EventAmbiance eventAmbiance_;  // 2.165: the ambiance of a running event (display only)
     Vec2 victoryAt_;
     float metTimer_ = 0.0f;
     bool collectionDirty_ = false;

@@ -16,7 +16,9 @@ struct RunResult;
 struct CompanionGain {
     int base = 0;        // lumen of the run itself
     int multiplier = 1;  // the day's bonus: x2 on the first level finished of a day, x3 from 7 days in a row
-    int total = 0;       // base * multiplier
+    int event = 1;       // 2.165: an event of Cosmic Online (« Pluie d'étoiles » : x2), on top of the day's bonus
+    std::string eventTitle;  // its title as shown (the results screen), "" without one
+    int total = 0;       // base * multiplier * event
     int levelBefore = 1, levelAfter = 1;
     bool firstOfDay = false;
     int streak = 0;      // days in a row with a level finished, this one included
@@ -140,7 +142,9 @@ public:
     /// relics and secrets found, the bosses beaten, the medal.
     static int runLumen(const RunResult& run, bool firstClear, int bossesBeaten);
     /// Counts a finished run played on `today` (localDay); nothing for a training run or a run not finished.
-    CompanionGain noteRun(const RunResult& run, bool firstClear, int bossesBeaten, int today);
+    /// `eventMultiplier` (2.165): the lumen multiplier of the running event (1..3), `eventTitle` its title.
+    CompanionGain noteRun(const RunResult& run, bool firstClear, int bossesBeaten, int today, int eventMultiplier = 1,
+                          const std::string& eventTitle = {});
     /// 2.161: the companion of two copies of the progression (this computer's and the account's): the
     /// most lumen, the latest streak, the best of each count; the look chosen here stays.
     static Json merge(const Json& mine, const Json& theirs);

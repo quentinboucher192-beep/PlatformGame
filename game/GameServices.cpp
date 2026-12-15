@@ -2,6 +2,7 @@
 
 #include "game/online/ProgressMerge.h"
 
+#include <ctime>
 #include <chrono>
 #include <future>
 #include <memory>
@@ -659,6 +660,16 @@ void GameServices::checkForUpdate() {
 
 void GameServices::updateReleaseCheck(float dt) {
     if (releaseWatch_.tick(dt, online.usable(), online.state() == OnlineState::Offline)) checkForUpdate();
+    if (eventsWatch_.tick(dt, online.usable(), online.state() == OnlineState::Offline)) checkEvents();
+}
+
+void GameServices::checkEvents() {
+    if (!online.usable() || eventsWatch_.busy()) return;
+    eventsWatch_.sent();
+    online.get("/api/v1/events", [this](const ApiResult& r) {
+        eventsWatch_.answered(r.ok);
+        if (r.ok) liveEvents.apply(r.data, static_cast<int64_t>(std::time(nullptr)));
+    }, false);
 }
 
 void GameServices::applySettings() {

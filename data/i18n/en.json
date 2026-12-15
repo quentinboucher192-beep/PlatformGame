@@ -22211,6 +22211,11 @@
     "×4": "×4",
     "Pas de révision haute résolution en ligne : l'original ou une révision ×1": "No high-resolution revision online: the original or a ×1 revision",
     "Une révision ×2 est en ligne": "A ×2 revision is online",
-    "Une révision ×4 est en ligne": "A ×4 revision is online"
+    "Une révision ×4 est en ligne": "A ×4 revision is online",
+    "({0} ×{1}, bonus du jour ×{2})": "({0} ×{1}, daily bonus ×{2})",
+    "encore {0} jours": "{0} days to go",
+    "Événements : le serveur peut maintenant lancer des événements, annoncés dans un bandeau du menu principal avec le temps qu'il leur reste (ou le temps avant leur début).": "Events: the server can now run events, announced in a banner on the main menu with the time they have left (or the time before they start).",
+    "Pluie d'étoiles : des étoiles filantes traversent le ciel de tous les niveaux et ton compagnon gagne deux fois plus de lumen, en plus du bonus du jour.": "Star shower: shooting stars cross the sky of every level and your companion earns twice as much lumen, on top of the daily bonus.",
+    "Fêtes saisonnières : neige pour Noël cosmique, ombres qui dérivent pour la Nuit des ombres, feu d'artifice à la sortie de chaque niveau pour le Nouvel an. Ce ne sont que des ambiances : les niveaux, les records et les classements ne changent pas.": "Seasonal festivals: snow for Cosmic Christmas, drifting shadows for the Night of Shadows, fireworks at the exit of every level for New Year. These are only ambiances: levels, records and rankings do not change."
   }
 }
