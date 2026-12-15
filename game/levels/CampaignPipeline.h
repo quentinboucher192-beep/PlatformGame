@@ -27,12 +27,13 @@ struct CampaignPipelineReport {
 /// or a sign deleted, moved, added, its power changed): the pipeline keeps the stations as they are instead of
 /// planning them again (a tablet deleted no longer comes back at the publication).
 inline constexpr const char* kStationsByHand = "stationsByHand";
-/// The station objects (tablets and signs placed by the pipeline) of a level's JSON (LevelData::toJson), in order.
+/// The station objects (tablets and signs placed by the pipeline) of a level's JSON (LevelData::toJson), in order:
+/// their id, type, place and power (not their other properties: the editor fills in defaults when one is selected).
 Json powerStationObjects(const Json& level);
 /// 2.165: the same for the seals (gates against the shortcuts): once one is deleted, moved or added by hand, the
 /// pipeline adds none (a gate deleted no longer comes back).
 inline constexpr const char* kSealsByHand = "sealsByHand";
-Json sealObjects(const Json& level);
+Json sealObjects(const Json& level);  // their id and place
 
 /// The steps of the campaign pipeline of tools/levelgen, on ONE level edited by an
 /// administrator before it is published as a revision (ADMINISTRATION › Campagne), so that it

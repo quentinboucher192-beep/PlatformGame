@@ -100,7 +100,11 @@ public:
     bool isNativeEnemy(const std::string& id) const;
     /// Fails for a native id.
     bool saveUserEnemy(const EnemyDefinition& def);
+    /// The player's own file of an entity only (false for a package's: it goes with its package). 2.165: a copy of a
+    /// package's entity deleted gives back the package's version.
     bool deleteUserEnemy(const std::string& id);
+    /// 2.165: `sourcePath` is one of the player's own entity files (Paths::userEnemiesDir), not a package's.
+    static bool isUserEnemyFile(const std::string& sourcePath);
     /// A free id derived from `base` (slugified) that is not used by any enemy.
     std::string freeEnemyId(const std::string& base) const;
 

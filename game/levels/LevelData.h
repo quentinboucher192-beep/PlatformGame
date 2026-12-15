@@ -190,6 +190,8 @@ struct LevelData {
     std::string nextEventId() const;
     int countObjects(const std::string& type) const;
     void ensureDefaultLayers();
+    /// 2.165: one of the four layers ensureDefaultLayers() always puts back (so they cannot be deleted).
+    static bool isDefaultLayer(const std::string& id) { return id == "bg_decor" || id == "terrain" || id == "gameplay" || id == "fg_decor"; }
     void sortLayers();
     float effectiveKillY() const { return killY != 0.0f ? killY : bounds.bottom() + 64.0f; }
 

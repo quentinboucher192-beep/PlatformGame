@@ -3065,6 +3065,8 @@
    "eruption_warning_fire",
    "eruption_warning_ice",
    "eruption_warning_spore",
+   "event_shadow_wisps",
+   "event_shooting_star",
    "explosion",
    "falling_leaves",
    "feathers_drift",

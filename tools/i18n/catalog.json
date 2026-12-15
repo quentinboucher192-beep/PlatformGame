@@ -18230,6 +18230,12 @@
    ]
   },
   {
+   "fr": "Cette entité vient d'un paquet installé : elle part avec lui (COSMIC ONLINE › ATELIER)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Cette histoire ne se lit pas dans ce jeu.",
    "where": [
     "ui/screens/AdminAssets.cpp"
@@ -129454,6 +129460,12 @@
   },
   {
    "fr": "Éditeurs : la liste des ennemis (ADMINISTRATION › Ennemis, éditeur d'ennemis) et la bibliothèque de l'éditeur de niveaux (Ennemis par famille, Décors par monde, Jeu par sorte d'objet, Favoris par catégorie) sont rangées en dossiers, ouverts ou fermés d'un clic, avec Entrée ou A ; leur état est gardé d'une session à l'autre.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeurs : une entité d'un paquet installé, modifiée et enregistrée, garde vos modifications au prochain lancement ; un calque standard ne se supprime plus (il revenait) ; une copie de projet modifiée n'est plus écrasée par un nouveau téléchargement.",
    "where": [
     "data/news/changelog.json"
    ]

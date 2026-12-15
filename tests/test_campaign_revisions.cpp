@@ -287,6 +287,11 @@ TEST_CASE("Campaign revisions: the campaign steps (seals, power stations, rating
     LevelData kept = prepareCampaignRevision(edited, content, 43, &rep3);
     CHECK(rep3.stationsKept && rep3.tablets == rep.tablets - 1 && rep3.stationsRemoved == 0);
     CHECK(powerStationObjects(kept.toJson()) == powerStationObjects(edited.toJson()));
+    // Selecting an object in the editor fills in its default properties: not a change by hand.
+    LevelData selected = out;
+    for (auto& o : selected.objects) o.props["collision"] = true;
+    CHECK(powerStationObjects(selected.toJson()) == powerStationObjects(out.toJson()));
+    CHECK(sealObjects(selected.toJson()) == sealObjects(out.toJson()));
     // The same for the seals: with kSealsByHand none is added, even where the analyser wants a gate.
     LevelData unsealed = out;
     unsealed.objects.erase(std::remove_if(unsealed.objects.begin(), unsealed.objects.end(),

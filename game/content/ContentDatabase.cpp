@@ -129,6 +129,12 @@ void ContentDatabase::loadEnemiesFrom(const fs::path& dir, ContentSource src, co
                 Log::warn("Enemy '{}' ({}) ignored: native entities cannot be replaced", d.id, Paths::toUtf8(f));
                 continue;
             }
+            // 2.165: the player's own copy (saved from the editor) stays over a package's: an attack removed there no
+            // longer comes back at the next start or package installed; the package only lends it its assets.
+            if (auto it = enemies_.find(d.id); src == ContentSource::Package && it != enemies_.end() && isUserEnemyFile(it->second.sourcePath)) {
+                if (it->second.assetRoot.empty()) it->second.assetRoot = assetRoot;
+                continue;
+            }
         }
         enemies_[d.id] = std::move(d);
     }
@@ -523,13 +529,23 @@ bool ContentDatabase::saveUserEnemy(const EnemyDefinition& def) {
     return true;
 }
 
+bool ContentDatabase::isUserEnemyFile(const std::string& sourcePath) {
+    if (sourcePath.empty()) return false;
+    return Paths::fromUtf8(sourcePath).parent_path().lexically_normal() == Paths::userEnemiesDir().lexically_normal();
+}
+
 bool ContentDatabase::deleteUserEnemy(const std::string& id) {
     if (beforeChange) beforeChange();
     auto it = enemies_.find(id);
     if (it == enemies_.end() || it->second.builtin) return false;
+    // 2.165: only the player's own files: an installed package's entity is never deleted from the package (its level
+    // needs it); it goes with the package.
+    if (!isUserEnemyFile(it->second.sourcePath)) return false;
     std::error_code ec;
     fs::remove(Paths::fromUtf8(it->second.sourcePath), ec);
     enemies_.erase(it);
+    // A copy of a package's entity: the package's own version is back at once (as at the next start).
+    for (const auto& pkg : packages_) loadEnemiesFrom(pkg.root / "enemies", ContentSource::Package, pkg.root / "assets");
     return true;
 }
 

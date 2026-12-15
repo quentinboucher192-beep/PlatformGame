@@ -263,6 +263,36 @@ TEST_CASE("content: native entities are usable everywhere but never replaced") {
     fs::remove(userNew);
 }
 
+TEST_CASE("content: the player's copy of a package's entity wins, and deleting it gives the package's back (2.165)") {
+    Env env;
+    EnemyDefinition mob = *env.content.enemy("glowmite");
+    mob.builtin = false;
+    mob.id = "zz_pkg_mob";
+    const float pkgHp = mob.hp;
+    const fs::path pkg = Paths::packagesDir() / "zz_test_pkg";
+    CHECK(FileUtil::saveJson(pkg / "manifest.json", Json{{"packageId", "zz_test_pkg"}, {"name", "test"}}));
+    CHECK(FileUtil::saveJson(pkg / "enemies" / "zz_pkg_mob.json", mob.toJson()));
+    env.content.reload();
+    CHECK(env.content.enemy("zz_pkg_mob") != nullptr);
+    if (!env.content.enemy("zz_pkg_mob")) { fs::remove_all(pkg); return; }
+    CHECK(!ContentDatabase::isUserEnemyFile(env.content.enemy("zz_pkg_mob")->sourcePath));
+    CHECK(!env.content.deleteUserEnemy("zz_pkg_mob"));  // never the package's own file
+    CHECK(fs::exists(pkg / "enemies" / "zz_pkg_mob.json"));
+
+    // Saved from the editor: kept over the package's at the next start.
+    mob.hp = pkgHp + 40.0f;
+    CHECK(env.content.saveUserEnemy(mob));
+    env.content.reload();
+    CHECK(env.content.enemy("zz_pkg_mob")->hp == pkgHp + 40.0f);
+    // Deleted: the package's version is back at once.
+    CHECK(env.content.deleteUserEnemy("zz_pkg_mob"));
+    CHECK(env.content.enemy("zz_pkg_mob") != nullptr);
+    if (!env.content.enemy("zz_pkg_mob")) { fs::remove_all(pkg); return; }
+    CHECK(env.content.enemy("zz_pkg_mob")->hp == pkgHp);
+    fs::remove_all(pkg);
+    env.content.reload();
+}
+
 TEST_CASE("packaging: a package never replaces a native enemy, even with 'Replace'") {
     Env env;
     fs::path base = exportLevel(env, "native.cplanet");

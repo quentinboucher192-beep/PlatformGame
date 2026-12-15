@@ -118,6 +118,16 @@ std::string localIdFor(const std::string& projectId) { return "projet_" + projec
 
 std::string levelHash(const LevelData& l) { return Sha256::hex(l.toJson().dump()); }
 
+/// 2.165: `base`, or `base_2`, `base_3`… so that a level the player may have changed is never replaced (an identical
+/// one is reused). `lvl` gets the chosen id.
+void takeFreeCopyId(const ContentDatabase& content, LevelData& lvl, const std::string& base) {
+    for (int n = 1;; ++n) {
+        lvl.id = n == 1 ? base : base + "_" + std::to_string(n);
+        auto old = content.loadLevel(lvl.id);
+        if (!old || levelHash(*old) == levelHash(lvl)) return;
+    }
+}
+
 class ProjectsScene : public Scene {
 public:
     ProjectsScene(GameServices& g, std::string wanted) : g_(g), ui_(g), wanted_(std::move(wanted)) {}
@@ -448,7 +458,11 @@ private:
             if (!lvl) return say("Le niveau du projet est illisible : " + (err.empty() ? std::string("format inconnu") : err), true);
             std::string local = linked ? localIdFor(id) : localIdFor(id) + "_copie";
             lvl->id = local;
-            if (!linked) lvl->name = name + " (copie)";
+            if (!linked) {
+                lvl->name = name + " (copie)";
+                takeFreeCopyId(g_.content, *lvl, local);  // a copy changed since is kept
+                local = lvl->id;
+            }
             if (!g_.content.saveUserLevel(*lvl)) return say("Impossible d'écrire la copie locale.", true);
             if (linked) {
                 links_.load();
@@ -474,8 +488,8 @@ private:
         std::string local = links_.localOf(selected_);
         auto lvl = local.empty() ? std::nullopt : g_.content.loadLevel(local);
         if (!lvl) return;
-        lvl->id = local + "_mes_modifs";
         lvl->name = lvl->name + " (mes modifications)";
+        takeFreeCopyId(g_.content, *lvl, local + "_mes_modifs");  // an earlier kept copy is not replaced
         g_.content.saveUserLevel(*lvl);
     }
 

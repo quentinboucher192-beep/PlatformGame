@@ -53,7 +53,9 @@ Json powerStationObjects(const Json& level) {
     for (const Json& o : objs) {
         const std::string type = jstr(o, "type"), id = jstr(o, "id");
         const bool tablet = type == "power_unlock" && jget<bool>(jfield(o, "props", Json::object()), "station", false);
-        if (tablet || (type == "sign" && id.rfind("station_sign_", 0) == 0)) out.push_back(o);
+        // Only what a change by hand makes differ (selecting an object writes its default properties: not a change).
+        if (tablet || (type == "sign" && id.rfind("station_sign_", 0) == 0))
+            out.push_back({id, type, jfield(o, "rect"), tablet ? jstr(jfield(o, "props", Json::object()), "power") : std::string()});
     }
     return out;
 }
@@ -63,7 +65,8 @@ Json sealObjects(const Json& level) {
     const Json& objs = jfield(level, "objects", Json::array());
     if (!objs.is_array()) return out;
     for (const Json& o : objs)
-        if (jstr(o, "type") == "solid" && jget<bool>(jfield(o, "props", Json::object()), "seal", false)) out.push_back(o);
+        if (jstr(o, "type") == "solid" && jget<bool>(jfield(o, "props", Json::object()), "seal", false))
+            out.push_back({jstr(o, "id"), jfield(o, "rect")});  // its place, not its properties (see above)
     return out;
 }
 

@@ -322,7 +322,7 @@ void LevelEditorScene::drawLayerSettings(const Rect& r) {
     UIContext::ButtonStyle d = st;
     d.danger = true;
     bool used = al && std::any_of(level_.objects.begin(), level_.objects.end(), [&](const auto& o) { return o.layer == al->id; });
-    d.enabled = al && !used && level_.layers.size() > 1;
+    d.enabled = al && !used && level_.layers.size() > 1 && !LevelData::isDefaultLayer(al->id);  // a standard one would come back
     if (ui.button("ldel", {c.x + bw + ui.s(6), y, bw, ui.s(40)}, "Supprimer le calque", d) && al) {
         std::string gone = al->id;
         level_.layers.erase(std::remove_if(level_.layers.begin(), level_.layers.end(), [&](const auto& l) { return l.id == gone; }), level_.layers.end());

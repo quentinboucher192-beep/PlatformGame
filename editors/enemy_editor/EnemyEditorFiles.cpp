@@ -703,6 +703,10 @@ void EnemyEditorScene::askDelete(const std::string& id) {
 void EnemyEditorScene::deleteEntityNow(const std::string& id) {
     const EnemyDefinition* d = g_.content.enemy(id);
     if (!d || d->builtin || !enemyEditAccess(g_.content, id, false).remove) return;
+    if (!ContentDatabase::isUserEnemyFile(d->sourcePath)) {  // 2.165: an installed package's entity goes with its package
+        flash("Cette entité vient d'un paquet installé : elle part avec lui (COSMIC ONLINE › ATELIER)", true);
+        return;
+    }
     if (const int k = docOf(id); k >= 0) closeDocNow(k);  // asked already: its changes go with it
     g_.content.deleteUserEnemy(id);
     g_.ratings.contentChanged();
