@@ -16,7 +16,11 @@ une planche `assets/sprites/enemies/<id>.png` et son animation `assets/animation
 Les effets (souffle, éclat d'un tir, lueurs qui se rassemblent) sont dessinés sur le canevas de la
 créature, par-dessus et sans partie (`with_fx`) : tools/assetgen/hitparts.py (profil « rig », RIGS
 « drakonys:<id> ») les laisse hors des parties de coup. Déterministe.
-Usage : python3 tools/assetgen/characters/drakonys_sheets.py [id …]"""
+Usage : python3 tools/assetgen/characters/drakonys_sheets.py [id …]
+        python3 tools/assetgen/characters/drakonys_sheets.py --scale 4 --out DIR [id …]
+          (les versions ×K, docs/ASSET_SPEC.md § 22 : les mêmes planches K fois plus fines, sous DIR, sans JSON ;
+          le Tricéphale passe à ×2 au-delà des limites)"""
+import argparse
 import math
 import os
 import sys
@@ -35,6 +39,7 @@ from drakonys_common import (PAL, PI, TAU, bolt, crystal, flame, glow_motes, lea
 from drakonys_dragonlets import KINDS, NAMES, DPose, Dragonlet  # noqa: E402
 from drakonys_minibosses import BOSSES, MPose  # noqa: E402
 from drakonys_mounts import MOUNTS, MPose as RPose  # noqa: E402
+from raster import Canvas  # noqa: E402
 from sheet import Sheet  # noqa: E402
 
 
@@ -130,9 +135,19 @@ def sparks(c, r0, r1, n, mats, seed):
 def dissolve(img, k, seed=0):
     """La mort : les pixels s'effacent un à un (le même tirage pour chaque image, selon sa position ; à toute
     taille d'image : il n'ôte que des pixels, sans rien dessiner)."""
-    r = np.random.default_rng(seed).random(img.shape[:2])
+    s = Canvas.SCALE
+    r = np.random.default_rng(seed).random((img.shape[0] // s, img.shape[1] // s))
     out = img.copy()
-    out[r < k] = 0
+    if s == 1:
+        out[r < k] = 0
+        return out
+    # ×K : le même tirage, lissé à la taille fine et rangé (la même part ôtée), des trous aux bords doux
+    from PIL import Image
+    f = np.asarray(Image.fromarray(r.astype(np.float32), "F").resize(img.shape[1::-1], Image.BICUBIC), np.float64)
+    rank = np.empty(f.size)
+    rank[np.argsort(f, axis=None, kind="stable")] = np.arange(f.size) / f.size
+    keep = np.clip((rank.reshape(f.shape) - k) / 0.03, 0, 1)
+    out[..., 3] = np.round(out[..., 3] * keep).astype(np.uint8)
     return out
 
 
@@ -471,7 +486,40 @@ def build(only=None):
     return done
 
 
+GIANT = {"tricephale"}  # ×4 dépasserait 67 108 864 pixels : ×2
+
+
+def build_fine(scale, out, only=None, ss=2):
+    """Les versions ×`scale` (×2 pour les GIANT) sous `out`, aux chemins des planches ; rien sous assets/."""
+    done = []
+    for eid, make in builders().items():
+        if only and eid not in only:
+            continue
+        k = 2 if eid in GIANT and scale > 2 else scale
+        Canvas.SCALE, Canvas.SS, Sheet.SCALE = k, ss * scale // k, k
+        try:
+            sh = make()
+            img = sh.image()
+        finally:
+            Canvas.SCALE, Canvas.SS, Sheet.SCALE = 1, 1, 1
+        path = os.path.join(out, sh.texture)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        from PIL import Image
+        Image.fromarray(img, "RGBA").save(path, optimize=True)
+        done.append(path)
+    return done
+
+
 if __name__ == "__main__":
-    ids = sys.argv[1:] or None
-    for eid in build(ids):
-        print("assets/animations/%s.json" % eid)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("ids", nargs="*")
+    ap.add_argument("--scale", type=int, default=1, choices=(1, 2, 4))
+    ap.add_argument("--out")
+    a = ap.parse_args()
+    assert a.scale == 1 or a.out, "une échelle autre que 1 va dans --out (les versions ×K se proposent, jamais installées)"
+    if a.scale == 1:
+        for eid in build(a.ids or None):
+            print("assets/animations/%s.json" % eid)
+    else:
+        for path in build_fine(a.scale, a.out, a.ids or None):
+            print(path)

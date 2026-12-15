@@ -20,6 +20,7 @@ from boss_a_common import bezier, mat  # noqa: F401  (bezier : réexporté pour 
 
 PI = math.pi
 TAU = 2 * PI
+CHUNK = 16384  # samples per block of a distance table (the ×K versions draw 16 to 64 times more of them)
 
 
 # ------------------------------------------------------------------ palettes (clair -> sombre)
@@ -403,10 +404,9 @@ def tube(cv, pts, radii, m, belly=None, ventral=1, belly_from=0.45, scute=3.5, t
     tx, ty = np.gradient(cx), np.gradient(cy)
     tl = np.hypot(tx, ty) + 1e-6
     tx, ty = tx / tl, ty / tl
-    ys, xs = np.nonzero(mask)
-    px, py = xs + 0.5, ys + 0.5
-    d2 = (px[:, None] - cx[None, :]) ** 2 + (py[:, None] - cy[None, :]) ** 2
-    j = np.argmin(d2, axis=1)
+    px, py = cv.coords(mask)
+    j = np.concatenate([np.argmin((px[i:i + CHUNK, None] - cx[None, :]) ** 2 + (py[i:i + CHUNK, None] - cy[None, :]) ** 2, axis=1)
+                        for i in range(0, len(px), CHUNK)] or [np.zeros(0, np.int64)])
     v = (px - cx[j]) * (-ty[j]) + (py - cy[j]) * tx[j]
     vn = v / np.maximum(cr[j], 1.0) * ventral  # > 0 : côté ventral
     u = s[j]
@@ -445,11 +445,24 @@ def _scales(cv, mask, u, v, size, seed=7, seam=None):
         for uu in np.arange(u0 + (j % 2) * size * 0.5, u1, size):
             pts.append((uu + rng.uniform(-0.25, 0.25) * size, vv + rng.uniform(-0.2, 0.2) * size))
     sd = np.array(pts, np.float32)
-    d = np.hypot(u[:, None] - sd[None, :, 0], (v[:, None] - sd[None, :, 1]) * 1.15)
-    o = np.argsort(d, axis=1)[:, :2]
-    r = np.arange(len(u))
-    i1 = o[:, 0]
-    gap = d[r, o[:, 1]] - d[r, i1]
+    if cv.R == 1:
+        d = np.hypot(u[:, None] - sd[None, :, 0], (v[:, None] - sd[None, :, 1]) * 1.15)
+        o = np.argsort(d, axis=1)[:, :2]
+        r = np.arange(len(u))
+        i1 = o[:, 0]
+        gap = d[r, o[:, 1]] - d[r, i1]
+    else:  # the ×K versions: many more samples, the two nearest seeds found in chunks
+        o = np.zeros((len(u), 2), np.int64)
+        gap = np.zeros(len(u))
+        for a in range(0, len(u), CHUNK):
+            d = np.hypot(u[a:a + CHUNK, None] - sd[None, :, 0], (v[a:a + CHUNK, None] - sd[None, :, 1]) * 1.15)
+            r = np.arange(len(d))
+            o[a:a + CHUNK, 0] = d.argmin(axis=1)
+            d1 = d[r, o[a:a + CHUNK, 0]]
+            d[r, o[a:a + CHUNK, 0]] = np.inf
+            o[a:a + CHUNK, 1] = d.argmin(axis=1)
+            gap[a:a + CHUNK] = d[r, o[a:a + CHUNK, 1]] - d1
+        i1 = o[:, 0]
     dv = v - sd[i1, 1]
     it = cv.inten[mask]
     jitter = (np.sin(i1 * 12.9898 + seed) * 43758.5453) % 1.0 - 0.5
@@ -477,15 +490,14 @@ def blob(cv, ells, m, texture=None, origin=(0.0, 0.0), seed=7, seam=None):
         cv.tellipse(c, rx, ry, m, ang=a)
     mask = cv.pid == cv.cur
     if texture:
-        ys, xs = np.nonzero(mask)
-        _scales(cv, mask, xs + 0.5 - origin[0], ys + 0.5 - origin[1], texture, seed, seam)
+        px, py = cv.coords(mask)
+        _scales(cv, mask, px - origin[0], py - origin[1], texture, seed, seam)
     return mask
 
 
 def belly_patch(cv, mask, centre, rx, ry, ang, m, scute=3.0, scute_ang=None):
     """La partie claire du ventre sur un torse : l'intérieur d'une ellipse, rayé de plaques."""
-    ys, xs = np.mgrid[0:cv.h, 0:cv.w]
-    px, py = xs + 0.5, ys + 0.5
+    px, py = cv.grid()
     c0 = cv.T(centre)
     a = ang + cv.t_rot
     ca, sa = math.cos(a), math.sin(a)
@@ -510,8 +522,7 @@ def limb(cv, pts, radii, m, texture=None, seam=None):
         cv.tcapsule(pts[i], pts[i + 1], radii[i], radii[i + 1], m)
         if texture:
             mask = cv.pid == cv.cur
-            ys, xs = np.nonzero(mask)
-            _scales(cv, mask, xs + 0.5, ys + 0.5, texture, 13 + i, seam)
+            _scales(cv, mask, *cv.coords(mask), texture, 13 + i, seam)
 
 
 def foot(cv, ankle, ang, m, claw, toes=3, ln=4.0, r=1.6, spread=0.5, curl=0.4, claw_ln=2.6):

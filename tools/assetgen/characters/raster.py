@@ -123,20 +123,40 @@ LABEL_G, LABEL_B = 1, 254
 
 
 class Canvas:
+    # The ×K versions (docs/ASSET_SPEC.md § 22): `render()` gives an image SCALE times finer, drawn from SS x SS
+    # samples per pixel (anti-aliased edges); the shapes, `w`, `h` and every length stay in the frame's pixels.
+    # 1 and 1 (the game's own sheets): nothing changes.
+    SCALE = 1
+    SS = 1
+
     def __init__(self, w, h):
         self.w, self.h = w, h
-        self.mat = np.full((h, w), -1, np.int32)
-        self.inten = np.zeros((h, w), np.float32)
-        self.pid = np.zeros((h, w), np.int32)
+        self.R = R = self.SCALE * self.SS  # samples per frame pixel
+        self.mat = np.full((h * R, w * R), -1, np.int32)
+        self.inten = np.zeros((h * R, w * R), np.float32)
+        self.pid = np.zeros((h * R, w * R), np.int32)
         self.tag = None  # 2.76.2: the part of the body drawn now (LABELS)
         self.tagmap = np.zeros((h, w), np.int32) if LABELS.on else None
         self.mats = []
         self._mat_ids = {}
         self.part_line = {0: False}
         self.cur = 0
-        ys, xs = np.mgrid[0:h, 0:w]
+        ys, xs = np.mgrid[0:h * R, 0:w * R]
         self.px = xs.astype(np.float32) + 0.5
         self.py = ys.astype(np.float32) + 0.5
+        if R != 1:
+            self.px /= R
+            self.py /= R
+
+    def grid(self):
+        """The centres of all the samples, in frame pixels (float64, like np.mgrid + 0.5)."""
+        ys, xs = np.mgrid[0:self.mat.shape[0], 0:self.mat.shape[1]]
+        return (xs + 0.5) / self.R, (ys + 0.5) / self.R
+
+    def coords(self, mask):
+        """The centres of the samples of `mask`, in frame pixels (float64, like np.nonzero + 0.5)."""
+        ys, xs = np.nonzero(mask)
+        return (xs + 0.5) / self.R, (ys + 0.5) / self.R
 
     # ------------------------------------------------------------------ parts
     def part(self, line=True):
@@ -235,7 +255,7 @@ class Canvas:
 
     def chain(self, pts, radii, mat, **kw):
         """A tapered polyline (scarves, vines, tails)."""
-        out = np.zeros((self.h, self.w), bool)
+        out = np.zeros(self.mat.shape, bool)
         for i in range(len(pts) - 1):
             m = self.capsule(pts[i], pts[i + 1], radii[i], radii[i + 1], mat, **kw)
             if m is not None:
@@ -244,7 +264,7 @@ class Canvas:
 
     def poly_mask(self, pts):
         x, y = self.px, self.py
-        inside = np.zeros((self.h, self.w), bool)
+        inside = np.zeros(self.mat.shape, bool)
         n = len(pts)
         for i in range(n):
             x0, y0 = pts[i]
@@ -269,8 +289,8 @@ class Canvas:
             inten = base + 0.25 - 0.3 * (0.45 * gx + 0.55 * gy)
             return self.put(mask, inten, mat, bias, **kw)
         # bevel: nearest edge decides
-        best_d = np.full((self.h, self.w), 1e9, np.float32)
-        best_l = np.zeros((self.h, self.w), np.float32)
+        best_d = np.full(self.mat.shape, 1e9, np.float32)
+        best_l = np.zeros(self.mat.shape, np.float32)
         n = len(pts)
         # orientation (signed area) to get outward normals
         area = 0.0
@@ -305,6 +325,8 @@ class Canvas:
         return self.poly([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], mat, **kw)
 
     def px_set(self, x, y, mat, inten=0.6, decal=False):
+        if self.R != 1:  # finer: a dot one pixel wide
+            return self.ellipse((int(x) + 0.5, int(y) + 0.5), 0.56, 0.56, mat, flat=inten, decal=decal)
         x, y = int(x), int(y)
         if 0 <= x < self.w and 0 <= y < self.h:
             if decal and self.mat[y, x] < 0:
@@ -316,6 +338,8 @@ class Canvas:
 
     def line(self, p0, p1, mat, inten=0.6, decal=False):
         """1px Bresenham line."""
+        if self.R != 1:  # finer: a stroke one pixel wide
+            return self.capsule(p0, p1, 0.5, 0.5, mat, flat=inten, decal=decal)
         x0, y0 = int(math.floor(p0[0])), int(math.floor(p0[1]))
         x1, y1 = int(math.floor(p1[0])), int(math.floor(p1[1]))
         dx, dy = abs(x1 - x0), -abs(y1 - y0)
@@ -336,6 +360,8 @@ class Canvas:
 
     # ------------------------------------------------------------------ render
     def render(self, outline=True, inner=True, outline_diag=False, inner_shift=2):
+        if self.R != 1:
+            return self._render_fine(outline, inner)
         h, w = self.h, self.w
         occ = self.mat >= 0
         inten = self.inten.copy()
@@ -381,6 +407,81 @@ class Canvas:
             img[:, :, 1] = np.where(img[:, :, 3] > 0, LABEL_G, 0)
             img[:, :, 2] = np.where(img[:, :, 3] > 0, LABEL_B, 0)
         return img
+
+    def _render_fine(self, outline, inner):
+        """`render()` of the ×K versions: the same inner contours and outline, one frame pixel wide (R samples),
+        then each SS x SS block of samples averaged into one pixel of the image."""
+        R = self.R
+        occ = self.mat >= 0
+        dark = np.zeros(occ.shape, np.int32)
+        if inner:
+            emis = np.zeros(occ.shape, bool)
+            for i, m in enumerate(self.mats):
+                if m.emissive:
+                    emis |= self.mat == i
+            line = np.zeros(self.cur + 1, np.int32)
+            for pid, fl in self.part_line.items():
+                line[pid] = fl or 0
+            # the latest lineable part within one frame pixel darkens an earlier part (the inner contour)
+            near = _disc_max(np.where(occ & ~emis & (line[self.pid] > 0), self.pid, 0), R)
+            cond = occ & ~emis & (near > self.pid)
+            dark[cond] = line[near[cond]]
+        img = np.zeros(occ.shape + (4,), np.uint8)
+        for i, m in enumerate(self.mats):
+            sel = self.mat == i
+            if not sel.any():
+                continue
+            idx = m.quantise(self.inten) + dark
+            ramp = np.array(m.ramp, np.uint8)
+            img[sel] = ramp[np.clip(idx[sel], 0, len(m.ramp) - 1)]
+        if outline:  # the colour of an outlined material within one frame pixel of each empty sample
+            cols, ocol = [], np.zeros(occ.shape, np.int32)
+            for i, m in enumerate(self.mats):
+                if m.outline is None:
+                    continue
+                c = tuple(m.outline)
+                if c not in cols:
+                    cols.append(c)
+                ocol[self.mat == i] = cols.index(c) + 1
+            if cols:
+                near = _disc_max(ocol, R)
+                sel = (img[:, :, 3] == 0) & (near > 0)
+                img[sel] = np.array(cols, np.uint8)[near[sel] - 1]
+        return downsample(img, self.SS)
+
+
+def _shifted(a, dy, dx):
+    """`a` moved by (dy, dx), zeros coming in."""
+    out = np.zeros_like(a)
+    h, w = a.shape[:2]
+    out[max(0, dy):h + min(0, dy), max(0, dx):w + min(0, dx)] = a[max(0, -dy):h + min(0, -dy), max(0, -dx):w + min(0, -dx)]
+    return out
+
+
+def _disc_max(a, r):
+    """The maximum of `a` over a disc of radius `r` samples around each sample (rows of a running maximum)."""
+    rows = [a]
+    for k in range(1, r + 1):
+        rows.append(np.maximum(rows[-1], np.maximum(_shifted(a, 0, k), _shifted(a, 0, -k))))
+    out = a.copy()
+    for dy in range(-r, r + 1):
+        out = np.maximum(out, _shifted(rows[int(math.isqrt(r * r - dy * dy))], dy, 0))
+    return out
+
+
+def downsample(img, k):
+    """Each k x k block of an RGBA image averaged (colours weighted by their alpha): the anti-aliased edges."""
+    if k == 1:
+        return img
+    h, w = img.shape[0] // k, img.shape[1] // k
+    f = img[:h * k, :w * k].astype(np.float32).reshape(h, k, w, k, 4)
+    a = f[..., 3]
+    al = a.sum((1, 3))
+    rgb = (f[..., :3] * a[..., None]).sum((1, 3)) / np.maximum(al, 1e-6)[..., None]
+    out = np.zeros((h, w, 4), np.uint8)
+    out[..., :3] = np.clip(rgb + 0.5, 0, 255)
+    out[..., 3] = np.clip(al / (k * k) + 0.5, 0, 255)
+    return out
 
 
 def outline_pass(img, cv=None, color=OUTLINE, diag=False):

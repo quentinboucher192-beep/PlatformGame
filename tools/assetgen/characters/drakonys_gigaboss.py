@@ -21,8 +21,6 @@ x 72..184, y 120..192). `draw(pose)` dessine une image ; la pose donne à chaque
 son angle et sa mâchoire, pour animer chaque tête seule en phase 2. Déterministe."""
 import math
 
-import numpy as np
-
 from boss_c_common import Pose
 from drakonys_common import (PAL, PI, SOCKET, TAU, TOOTH, Head, _scales, bezier, blob, belly_patch, fin, finish, flap,
                              foot, glow_motes, horn, lerp2, limb, mat, polar, ring_points, spike, tube, wave, wing)
@@ -266,8 +264,7 @@ class Gigaboss:
         cv.part()
         cv.tpoly([Hd.L(*q) for q in pts], m, bevel=1.8, base=base)
         mask = cv.pid == cv.cur
-        ys, xs = np.nonzero(mask)
-        _scales(cv, mask, xs + 0.5, ys + 0.5, 2.6 * Hd.s, 31 + seed, (glow, 0.12, 0.55))
+        _scales(cv, mask, *cv.coords(mask), 2.6 * Hd.s, 31 + seed, (glow, 0.12, 0.55))
         return mask
 
     def _jaw(self, cv, Hd, pts, m, glow=None):
