@@ -647,6 +647,7 @@
    "game/enemies/TitanAttacks.cpp": 4
   },
   "sounds/medal.wav": {
+   "ui/screens/CompanionScene.cpp": 1,
    "ui/screens/ContentManagerScene.cpp": 1,
    "ui/screens/RaidGameScene.cpp": 1,
    "ui/screens/ResultsScene.cpp": 1,
@@ -886,6 +887,7 @@
    "ui/screens/BossStoryScene.cpp": 4,
    "ui/screens/BossTrainingScene.cpp": 1,
    "ui/screens/CollectionScene.cpp": 3,
+   "ui/screens/CompanionScene.cpp": 1,
    "ui/screens/CoopLobbyScene.cpp": 2,
    "ui/screens/GameScene.cpp": 1,
    "ui/screens/GhostSetupScene.cpp": 1,
@@ -918,6 +920,7 @@
    "ui/screens/AchievementsScene.cpp": 3,
    "ui/screens/AdminScene.cpp": 1,
    "ui/screens/BossTrainingScene.cpp": 1,
+   "ui/screens/CompanionScene.cpp": 1,
    "ui/screens/OnlineRankingScene.cpp": 1,
    "ui/screens/PauseMenu.cpp": 6,
    "ui/screens/PlanetMapScene.cpp": 1,
