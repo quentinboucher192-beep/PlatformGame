@@ -333,6 +333,22 @@ const std::vector<std::pair<std::string, std::vector<std::pair<std::string, int>
         // The cosmetics (ui/screens/CosmeticFx.cpp) read frame k of this row at x = 64 k: their order is checked too.
         {"animations/cosmetic_soft.json", {{"dot", 1}, {"line", 1}, {"star", 1}}},
         {"animations/cosmetic_rings_soft.json", {{"ring_0", 1}, {"ring_1", 1}, {"ring_2", 1}, {"ring_3", 1}, {"ring_4", 1}, {"ring_5", 1}}},
+        // 2.164: the companions (ui/widgets/CompanionView.cpp).
+        {"animations/companion_lumi.json", {{"glow", 1}, {"core", 1}, {"ink", 1}}},
+        {"animations/companion_sylvanox.json", {{"glow", 12}, {"core", 12}, {"ink", 12}}},
+        {"animations/companion_pyralis.json", {{"glow", 12}, {"core", 12}, {"ink", 12}}},
+        {"animations/companion_glacior.json", {{"glow", 12}, {"core", 12}, {"ink", 12}}},
+        {"animations/companion_aethra.json", {{"glow", 12}, {"core", 12}, {"ink", 12}}},
+        {"animations/companion_noyau.json", {{"glow", 1}, {"core", 1}, {"ink", 1}, {"spin", 1}}},
+        {"animations/companion_drakonys.json", {{"glow", 12}, {"core", 12}, {"ink", 12}}},
+        {"animations/companion_confins.json", {{"glow", 1}, {"core", 1}, {"ink", 1}, {"spin", 12}}},
+        {"animations/companion_parts.json",
+         {{"eyes_open", 1},   {"eyes_shut", 1},     {"eyes_happy", 1}, {"eyes_sad", 1}, {"eyes_open_big", 1}, {"eyes_shut_big", 1},
+          {"eyes_happy_big", 1}, {"eyes_sad_big", 1}, {"glint", 1},      {"glint_big", 1}, {"cheeks", 1},        {"mouth_idle", 1},
+          {"mouth_smile", 1}, {"mouth_sad", 1},     {"crest2", 6},     {"crest3", 6},   {"crest5", 6},         {"leaves2", 6},
+          {"leaves3", 6},     {"leaves5", 6},       {"rays8", 1},      {"rays10", 1},   {"ring", 1},           {"orb", 1},
+          {"sparkle", 1},     {"star4", 1},         {"leaf", 1},       {"egg", 1},      {"egg_spots", 1},      {"egg_shine", 1},
+          {"egg_crack", 5}}},
     };
     return v;
 }

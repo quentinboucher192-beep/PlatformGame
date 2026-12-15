@@ -18,12 +18,17 @@ class GameServices;
 class GameScene;
 class Renderer;
 class ResourceManager;
+class Texture;
 class UIContext;
 struct PowerKeyMap;
 
 /// Lot D of the textures: where Bip and the « z » of the sleeping creatures find their generated sheets (ui/bip.png,
 /// sprites/objects/object_fx.png, tools/assetgen/characters/world_fx.py). Without it (the tests) only their glows show.
 void setTutorialResources(ResourceManager* res);
+
+/// The frame of `clip` in a generated sheet (`anim`, its JSON) at `time` seconds of its loop (0: its first): its
+/// texture (`soft`: linear filtering) and where. False without the resources (the tests) or the sheet.
+bool sheetFrame(const char* anim, const char* clip, bool soft, std::shared_ptr<Texture>& tex, Rect& src, float time = 0.0f);
 
 /// Bip, centred on `c`, `size` pixels wide (its body), floating with `time` (display only).
 void drawBip(Renderer& r, Vec2 c, float size, float time, float alpha = 1.0f);

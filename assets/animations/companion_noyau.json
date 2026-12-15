@@ -1,0 +1,12 @@
+{
+  "texture": "sprites/companions/companion_noyau.png",
+  "frameWidth": 160,
+  "frameHeight": 160,
+  "pivot": [80, 80],
+  "clips": {
+    "glow": {"row": 0, "count": 1, "fps": 1.0, "loop": true},
+    "core": {"row": 0, "count": 1, "start": 1, "fps": 1.0, "loop": true},
+    "ink": {"row": 0, "count": 1, "start": 2, "fps": 1.0, "loop": true},
+    "spin": {"row": 1, "count": 1, "fps": 0.6366197723675814, "loop": true}
+  }
+}

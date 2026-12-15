@@ -209,6 +209,7 @@ const Part kChecked[] = {
     // The moving things of a card's illustration (its ground and its frame are the card's: interface).
     {"ui/screens/TutorialScenes.cpp", "void TutorialCardScene::drawPreview(", "switch (pv) {", "r.popClip();"},
     {"ui/screens/GameScene.cpp", "void GameScene::drawTutorialWorld("},
+    {"ui/widgets/CompanionView.cpp"},  // 2.164: the companions, their eggs (companion_art.py)
 };
 
 }  // namespace

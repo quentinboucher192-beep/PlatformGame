@@ -1,0 +1,11 @@
+{
+  "texture": "sprites/companions/companion_pyralis.png",
+  "frameWidth": 160,
+  "frameHeight": 160,
+  "pivot": [80, 80],
+  "clips": {
+    "glow": {"row": 0, "count": 12, "fps": 5.729577951308233, "loop": true},
+    "core": {"row": 1, "count": 12, "fps": 5.729577951308233, "loop": true},
+    "ink": {"row": 2, "count": 12, "fps": 5.729577951308233, "loop": true}
+  }
+}

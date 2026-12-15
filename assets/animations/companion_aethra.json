@@ -1,0 +1,11 @@
+{
+  "texture": "sprites/companions/companion_aethra.png",
+  "frameWidth": 160,
+  "frameHeight": 160,
+  "pivot": [80, 80],
+  "clips": {
+    "glow": {"row": 0, "count": 12, "fps": 4.7746482927568605, "loop": true},
+    "core": {"row": 1, "count": 12, "fps": 4.7746482927568605, "loop": true},
+    "ink": {"row": 2, "count": 12, "fps": 4.7746482927568605, "loop": true}
+  }
+}

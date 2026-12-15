@@ -82,25 +82,28 @@ struct Sprite {
 
 ResourceManager* g_tutorialRes = nullptr;  // lot D of the textures (setTutorialResources)
 
-/// The first frame of `clip` in a generated sheet (`anim`, its JSON): its texture (`soft`: its white frames with linear
-/// filtering) and where. False without the resources (the tests) or the sheet.
-bool sheetFrame(const char* anim, const char* clip, bool soft, std::shared_ptr<Texture>& tex, Rect& src) {
-    if (!g_tutorialRes) return false;
-    const AnimationSetPtr set = g_tutorialRes->animation(anim);
-    const AnimationClip* c = set ? set->clip(clip) : nullptr;
-    if (!c || c->frameCount() <= 0) return false;
-    tex = soft && !set->texturePath.empty() ? g_tutorialRes->texture(set->texturePath, false) : set->texture;
-    if (!tex) return false;
-    src = set->frameRect(*c, 0);
-    return true;
-}
-
 float pingPong(float t) {
     float f = t - std::floor(t);
     return f < 0.5f ? f * 2.0f : 2.0f - f * 2.0f;
 }
 
 }  // namespace
+
+bool sheetFrame(const char* anim, const char* clip, bool soft, std::shared_ptr<Texture>& tex, Rect& src, float time) {
+    if (!g_tutorialRes) return false;
+    const AnimationSetPtr set = g_tutorialRes->animation(anim);
+    const AnimationClip* c = set ? set->clip(clip) : nullptr;
+    if (!c || c->frameCount() <= 0) return false;
+    tex = soft && !set->texturePath.empty() ? g_tutorialRes->texture(set->texturePath, false) : set->texture;
+    if (!tex) return false;
+    int frame = 0;
+    if (time > 0.0f && c->frameCount() > 1) {  // its loop at `time`
+        float u = std::fmod(time, c->totalDuration());
+        while (frame + 1 < c->frameCount() && u >= c->durations[static_cast<size_t>(frame)]) u -= c->durations[static_cast<size_t>(frame++)];
+    }
+    src = set->frameRect(*c, frame);
+    return true;
+}
 
 // ====================================================================== Bip
 

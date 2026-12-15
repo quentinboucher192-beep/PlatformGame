@@ -761,6 +761,7 @@ AssetCatalog AssetCatalog::build(const fs::path& assetsDir, const fs::path& data
         if (stem.rfind("power_", 0) == 0 || stem == "icons_powers") return {{"powers", "Pouvoirs", 3}};
         if (under("sprites/player/suits/")) return {{"characters", "Personnages", 0}, {"characters/suits", "Combinaisons", 1}};
         if (under("sprites/player/")) return {{"characters", "Personnages", 0}, {"characters/nova", "Nova", 0}};
+        if (under("sprites/companions/")) return {{"characters", "Personnages", 0}, {"characters/companions", "Compagnons", 2}};  // 2.164
         if (under("sprites/enemies/")) return creatureFolder(a);
         if (under("sprites/objects/")) return {{"scenery", "Décors et tuiles", 4}, {"scenery/objects", "Objets des niveaux", 2001}};
         if (under("sprites/decor/")) {

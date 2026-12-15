@@ -52,6 +52,42 @@
    "game/raid/ColosseRoutine.cpp": 1,
    "ui/screens/RaidSheetSketch.cpp": 1
   },
+  "animations/companion_aethra.json": {
+   "game/gameplay/WorldFx.cpp": 1,
+   "ui/widgets/CompanionView.cpp": 1
+  },
+  "animations/companion_confins.json": {
+   "game/gameplay/WorldFx.cpp": 1,
+   "ui/widgets/CompanionView.cpp": 1
+  },
+  "animations/companion_drakonys.json": {
+   "game/gameplay/WorldFx.cpp": 1,
+   "ui/widgets/CompanionView.cpp": 1
+  },
+  "animations/companion_glacior.json": {
+   "game/gameplay/WorldFx.cpp": 1,
+   "ui/widgets/CompanionView.cpp": 1
+  },
+  "animations/companion_lumi.json": {
+   "game/gameplay/WorldFx.cpp": 1,
+   "ui/widgets/CompanionView.cpp": 1
+  },
+  "animations/companion_noyau.json": {
+   "game/gameplay/WorldFx.cpp": 1,
+   "ui/widgets/CompanionView.cpp": 1
+  },
+  "animations/companion_parts.json": {
+   "game/gameplay/WorldFx.cpp": 1,
+   "ui/widgets/CompanionView.cpp": 1
+  },
+  "animations/companion_pyralis.json": {
+   "game/gameplay/WorldFx.cpp": 1,
+   "ui/widgets/CompanionView.cpp": 1
+  },
+  "animations/companion_sylvanox.json": {
+   "game/gameplay/WorldFx.cpp": 1,
+   "ui/widgets/CompanionView.cpp": 1
+  },
   "animations/cosmetic_rings_soft.json": {
    "game/gameplay/WorldFx.cpp": 1
   },

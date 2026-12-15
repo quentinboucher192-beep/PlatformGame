@@ -33,7 +33,8 @@ CompanionPose companionPose(const Companion& c);
 CompanionPose companionPose(const CompanionLook& l);
 
 /// Draws the companion centred on `centre` (screen pixels), `size` the diameter of its body, at time `t`
-/// (seconds, its own clock: bobbing, blinking, orbiting sparks). Shapes only: no texture.
+/// (seconds, its own clock: bobbing, blinking, orbiting sparks). 2.164: drawn with the sheets companion_<species> and
+/// companion_parts (tools/assetgen/characters/companion_art.py); nothing without them (the tests).
 void drawCompanion(Renderer& r, Vec2 centre, float size, const CompanionPose& p, float t);
 
 /// 2.160: the companion in a level (display only, outside the simulation): it floats behind Nova's

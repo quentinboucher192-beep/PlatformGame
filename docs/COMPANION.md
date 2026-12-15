@@ -51,6 +51,19 @@ son stade ; dans un raid, on voit le sien. Il se réjouit des éclats de l'équi
 sortie. Affichage seulement (`docs/COOP.md` § 19) : un compagnon caché sur l'écran Compagnon ne se montre pas aux
 autres non plus.
 
+## Dessins (2.164)
+
+Les compagnons et leur œuf sont **dessinés en textures** (`tools/assetgen/characters/companion_art.py`, construit et
+vérifié avec le lot D par `world_fx.py`) : une planche par espèce (`sprites/companions/companion_<espèce>.png`,
+cadres de 160 px, le corps un disque de rayon 32 au centre) en trois couches posées l'une sur l'autre — `glow`
+(blanc, teinté de la lueur de sa couleur, son contour sombre compris), `core` (blanc, teinté de son cœur), `ink`
+(couleurs fixes : reflets, cornes, bec, flamme) — en boucle (ailes, queue, tentacules, pousse) ; la petite étoile et
+l'ombre ont en plus `spin` (branches, volutes) que le jeu fait tourner. `companion_parts.png` porte le visage (yeux
+des cinq humeurs, reflets, joues, bouches), les crêtes de flammes ou de feuilles des stades 2, 3 et 4-5, les rayons,
+l'anneau, les perles, les éclats, la feuille et l'œuf. La couleur choisie teinte les couches, le regard déplace le
+visage, la salamandre est retournée quand elle regarde à gauche : `ui/widgets/CompanionView.cpp` ne trace plus
+aucune forme (vérifié par `tests/test_world_fx.cpp`).
+
 ## Lumen, niveaux, stades
 
 Un niveau terminé (jamais un entraînement, un test de l'éditeur ni une partie avec

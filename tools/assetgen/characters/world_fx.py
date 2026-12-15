@@ -324,6 +324,7 @@ def revive_clips():
 # ============================================================================ the sheets
 def sheets():
     """[(name, frame w, frame h, pivot, folder, clips, columns)]."""
+    import companion_art as CA
     import world_fx_parts as P
     return [("revive_fx", S, S, [32, 32], "sprites/fx", revive_clips(), 24),
             ("object_fx", S, S, [32, 32], "sprites/objects", P.object_fx_clips(), 8),
@@ -332,7 +333,7 @@ def sheets():
             ("crypt_altar", 48, 40, [24, 40], "sprites/objects", P.altar_clips(), 4),
             ("bip", 96, 96, [48, 48], "ui", P.bip_clips(), 2),
             ("cosmetic_soft", S, S, [32, 32], "sprites/fx", P.cosmetic_clips(), 3),
-            ("cosmetic_rings_soft", P.RING_FRAME, P.RING_FRAME, [64, 64], "sprites/fx", P.cosmetic_ring_clips(), 6)]
+            ("cosmetic_rings_soft", P.RING_FRAME, P.RING_FRAME, [64, 64], "sprites/fx", P.cosmetic_ring_clips(), 6)] + CA.sheets()
 
 
 _CACHE = {}
@@ -363,7 +364,8 @@ TITLES = {"revive_fx": "Réanimations : âme, cœur, fil d'âme, sceau, ancre au
           "crypt_altar": "Autel de la Liche, runes, yeux, bougie ; vanne de la fonderie (48x40)",
           "bip": "Bip (96x96, lisse)",
           "cosmetic_soft": "Cosmétiques : point, trait, étoile (64x64, une rangée)",
-          "cosmetic_rings_soft": "Cosmétiques : anneaux, du plus fin au plus épais (128x128, une rangée)"}
+          "cosmetic_rings_soft": "Cosmétiques : anneaux, du plus fin au plus épais (128x128, une rangée)",
+          "companion_parts": "Compagnons : yeux, bouches, crêtes, rayons, anneau, perle, éclats, feuille, œuf (160x160, blanc teinté)"}
 
 
 def review(path):

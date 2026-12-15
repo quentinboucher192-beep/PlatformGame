@@ -339,6 +339,13 @@ for _id, (_dir, _w, _h, _pv, _clips, _loop) in WORLD_SHEETS.items():
     TEXTURES[_id] = "%s/%s.png" % (_dir, _id)
     LOOPING[_id] = set(_loop)
 
+# 2.164: the companions' sheets (companion_art.py, built with lot D by world_fx.py).
+import companion_art as _companion_art  # noqa: E402
+for _id, (_dir, _w, _h, _pv, _clips, _loop) in _companion_art.manifest().items():
+    ANIMS[_id] = (_w, _h, _pv, _clips, {}, {})
+    TEXTURES[_id] = "%s/%s.png" % (_dir, _id)
+    LOOPING[_id] = set(_loop)
+
 # The pressure valves of the Titan's foundry (2.58, vanne.py): they appear when it stalls.
 ANIMS["vanne"] = (48, 48, [24, 47], [("idle", 6), ("hurt", 2), ("death", 10)], {}, {})
 TEXTURES["vanne"] = "sprites/enemies/vanne.png"
