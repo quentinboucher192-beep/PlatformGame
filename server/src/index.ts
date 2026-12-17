@@ -511,6 +511,7 @@ route("GET", `${V}/admin/campaign`, (ctx) => campaignRevisions.adminList(ctx));
 route("GET", `${V}/admin/campaign/{levelId}/revisions`, (ctx) => campaignRevisions.adminHistory(ctx));
 route("POST", `${V}/admin/campaign/{levelId}/revisions`, (ctx) => campaignRevisions.publish(ctx));
 route("POST", `${V}/admin/campaign/{levelId}/revert`, (ctx) => campaignRevisions.revert(ctx));
+route("PUT", `${V}/admin/campaign/{levelId}/medals`, (ctx) => campaignRevisions.putMedals(ctx));
 // ADMINISTRATION › Ennemis (2.46): native entities edited in the game's enemy editor, published as revisions.
 route("GET", `${V}/admin/enemies`, (ctx) => enemyRevisions.adminList(ctx));
 route("GET", `${V}/admin/enemies/{enemyId}/revisions`, (ctx) => enemyRevisions.adminHistory(ctx));

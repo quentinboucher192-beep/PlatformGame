@@ -567,6 +567,70 @@ export async function revert(ctx: Ctx): Promise<Response> {
     return json(ctx, { level_id: level.id, version: target.version, content_hash: target.content_hash, records, carried_bests: carried });
 }
 
+const MEDAL_TIERS = ["bronze", "silver", "gold", "platinum"] as const;
+export type MedalTimes = Record<(typeof MEDAL_TIERS)[number], Record<string, number>>;
+
+/**
+ * The times of a level's medals as the game writes them (MedalRule::toJson), checked field by field: each tier an
+ * object of maxTime (seconds, 0 = none), maxDeaths (-1 = any) and minCollectiblesPercent (0..100). Null: not that.
+ */
+export function parseMedals(raw: unknown): MedalTimes | null {
+    if (!isObject(raw) || Object.keys(raw).some((k) => !(MEDAL_TIERS as readonly string[]).includes(k))) return null;
+    const out = {} as MedalTimes;
+    for (const tier of MEDAL_TIERS) {
+        const t = raw[tier] ?? {};
+        if (!isObject(t)) return null;
+        const rule: Record<string, number> = {};
+        for (const [k, v] of Object.entries(t)) {
+            if (k === "maxTime" && finite(v) && v >= 0 && v <= 86400) {
+                if (v > 0) rule.maxTime = v;
+            } else if (k === "maxDeaths" && Number.isInteger(v) && (v as number) >= -1 && (v as number) <= 9999) {
+                if ((v as number) >= 0) rule.maxDeaths = v as number;
+            } else if (k === "minCollectiblesPercent" && Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 100) {
+                if ((v as number) > 0) rule.minCollectiblesPercent = v as number;
+            } else return null;
+        }
+        out[tier] = rule;
+    }
+    return out;
+}
+
+/**
+ * PUT /admin/campaign/{levelId}/medals {base_hash, medals} (2.166): the times of the level's medals, published apart
+ * from its revisions: no new revision, so the same fingerprint, the same boards and the same TAS. They hold for the
+ * revision `base_hash` only (the current one); the games read them with the manifest and recompute their medals.
+ */
+export async function putMedals(ctx: Ctx): Promise<Response> {
+    const auth = await requireAdminRole(ctx);
+    await rateLimit(ctx, RULES.adminWrite, "player:" + auth.player.id);
+    const level = await levelOr404(ctx);
+    const body = await readJsonObject(ctx, 16 * 1024);
+    const v = new Validator(body, ["base_hash", "medals"]);
+    const baseHash = v.str("base_hash", { min: 64, max: 64, pattern: /^[0-9a-f]{64}$/ });
+    const medals = parseMedals(body.medals);
+    if (!medals) v.fail("medals", "temps des médailles invalides");
+    v.done();
+    if (baseHash !== level.content_hash)
+        await refuse(ctx, auth, Errors.conflict("BASE_CHANGED", "La révision en ligne a changé entre-temps : rouvrez le niveau."), {
+            level_id: level.id,
+            level_name: level.name,
+            action: "medals",
+        });
+    const now = nowIso();
+    await ctx.env.DB.prepare(
+        `INSERT INTO campaign_medals (level_id, content_hash, medals, updated_by, updated_by_username, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+         ON CONFLICT(level_id) DO UPDATE SET content_hash = excluded.content_hash, medals = excluded.medals, updated_by = excluded.updated_by,
+           updated_by_username = excluded.updated_by_username, updated_at = excluded.updated_at`,
+    )
+        .bind(level.id, level.content_hash, JSON.stringify(medals), auth.player.id, auth.player.username, now)
+        .run();
+    await audit(ctx, auth.player.id, "admin_campaign_medals", {
+        campaign: { level_id: level.id, level_name: level.name, version: level.current_version, medals },
+        by_username: auth.player.username,
+    });
+    return json(ctx, { level_id: level.id, content_hash: level.content_hash, medals, updated_at: now });
+}
+
 // ------------------------------------------------------------------ public side
 
 /**
@@ -581,7 +645,7 @@ export async function revert(ctx: Ctx): Promise<Response> {
  */
 export async function manifest(ctx: Ctx): Promise<Response> {
     const today = new Date().toISOString().slice(0, 10);
-    const [levels, files, maxes, pinned, links] = await Promise.all([
+    const [levels, files, maxes, pinned, links, medals] = await Promise.all([
         ctx.env.DB.prepare(
             `SELECT l.id, l.current_version, l.content_hash, v.version, v.min_game_version
              FROM levels l JOIN level_versions v ON v.level_id = l.id AND v.content_hash = l.content_hash ORDER BY l.planet_id, l.level_order, l.id`,
@@ -601,9 +665,11 @@ export async function manifest(ctx: Ctx): Promise<Response> {
             to_hash: string;
             from_hash: string;
         }>(),
+        ctx.env.DB.prepare("SELECT level_id, content_hash, medals FROM campaign_medals").all<{ level_id: string; content_hash: string; medals: string }>(),
     ]);
     const fileOf = new Map(files.results.map((f) => [`${f.level_id}:${f.content_hash}`, f]));
     const maxOf = new Map(maxes.results.map((m) => [m.level_id, m.max_version]));
+    const medalsOf = new Map(medals.results.map((m) => [`${m.level_id}:${m.content_hash}`, m.medals]));
     const fileJson = (f: FileRow & { min_game_version: string }) => ({
         version: f.version,
         content_hash: f.content_hash,
@@ -630,6 +696,8 @@ export async function manifest(ctx: Ctx): Promise<Response> {
                 rating: f ? parseRating(f.rating) : null,
                 pinned: pins.map(fileJson),
                 kept_hashes: links.results.filter((k) => k.level_id === l.id && k.to_hash === l.content_hash).map((k) => k.from_hash),
+                // 2.166: the times of its medals published apart from the revision (PUT .../medals), null: those of its file.
+                medals: parseMedals(JSON.parse(medalsOf.get(`${l.id}:${l.content_hash}`) ?? "null")),
             };
         }),
     });

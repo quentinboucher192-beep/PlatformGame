@@ -359,3 +359,62 @@ describe("campaign revisions (admin)", () => {
         expect([...(await t1()).kept_hashes].sort()).toEqual([LEVEL_HASH, NEW_HASH].sort());
     });
 });
+
+describe("campaign medal times (2.166)", () => {
+    const put = (p: TestPlayer | null, body: unknown) => api("PUT", `${V}/admin/campaign/test_01/medals`, { token: p?.token, body });
+    const t1 = async () => (await api("GET", `${V}/campaign/revisions`)).body.data.levels.find((l: any) => l.level_id === "test_01");
+    const stamp = async () => (await api("GET", `${V}/events`)).body.data.campaign_medals_at;
+    const times = { bronze: {}, silver: { maxTime: 240 }, gold: { maxTime: 150.5 }, platinum: { maxTime: 110, maxDeaths: 0, minCollectiblesPercent: 100 } };
+
+    it("an administrator publishes them with no new revision, and the games read them with the manifest", async () => {
+        const p = await registerPlayer("Kestrel");
+        expect((await put(null, { base_hash: LEVEL_HASH, medals: times })).status).toBe(401);
+        expect((await put(p, { base_hash: LEVEL_HASH, medals: times })).status).toBe(404);
+        const admin = await registerPlayer("NovaRider");
+        await makeAdmin(admin);
+        expect((await t1()).medals).toBeNull();
+        expect(await stamp()).toBeNull();
+        const res = await put(admin, { base_hash: LEVEL_HASH, medals: times });
+        expect(res.status).toBe(200);
+        expect(res.body.data.medals).toEqual(times);
+        // The same revision, the same fingerprint: nothing else moves.
+        const level = await env.DB.prepare("SELECT current_version, content_hash FROM levels WHERE id = 'test_01'").first<{ current_version: number; content_hash: string }>();
+        expect(level).toEqual({ current_version: 1, content_hash: LEVEL_HASH });
+        expect((await t1()).medals).toEqual(times);
+        expect(await stamp()).toBe(res.body.data.updated_at);
+        const audit = await env.DB.prepare("SELECT action FROM audit_log WHERE action = 'admin_campaign_medals'").all();
+        expect(audit.results.length).toBe(1);
+    });
+
+    it("never trusts the game: odd times, unknown fields, a revision that changed", async () => {
+        const admin = await registerPlayer("NovaRider");
+        await makeAdmin(admin);
+        for (const medals of [
+            null,
+            [],
+            { diamond: {} },
+            { gold: { maxTime: -1 } },
+            { gold: { maxTime: 90000 } },
+            { gold: { maxTime: "60" } },
+            { gold: { maxDeaths: 1.5 } },
+            { gold: { minCollectiblesPercent: 101 } },
+            { gold: { speed: 3 } },
+        ]) {
+            const res = await put(admin, { base_hash: LEVEL_HASH, medals });
+            expect(res.status, JSON.stringify(medals)).toBe(400);
+        }
+        expect((await put(admin, { base_hash: LEVEL_HASH, medals: times, extra: 1 })).status).toBe(400);
+        const stale = await put(admin, { base_hash: NEW_HASH, medals: times });
+        expect(stale.status).toBe(409);
+        expect(stale.body.error.code).toBe("BASE_CHANGED");
+        expect((await t1()).medals).toBeNull();
+    });
+
+    it("a new revision carries the times of its own file", async () => {
+        const admin = await registerPlayer("NovaRider");
+        await makeAdmin(admin);
+        expect((await put(admin, { base_hash: LEVEL_HASH, medals: times })).status).toBe(200);
+        expect((await publish(admin, publishBody(2, NEW_HASH, "keep"))).status).toBe(201);
+        expect((await t1()).medals).toBeNull();
+    });
+});

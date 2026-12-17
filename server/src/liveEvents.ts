@@ -139,10 +139,14 @@ function publicJson(r: LiveEventRow) {
 /** GET /events (no account, cached at the edge): `{now, events}`, not stopped, ending after now, starting within 7 days. */
 export async function publicList(ctx: Ctx): Promise<Response> {
     const now = Date.now();
-    const rows = await ctx.env.DB.prepare(`SELECT e.*, ${PROGRESS} AS progress FROM live_events e WHERE e.stopped_at IS NULL AND e.ends_at > ?1 AND e.starts_at < ?2 ORDER BY e.starts_at, e.id`)
-        .bind(new Date(now).toISOString(), new Date(now + UPCOMING_DAYS * DAY_MS).toISOString())
-        .all<LiveEventRow>();
-    return json(ctx, { now: new Date(now).toISOString(), events: rows.results.map(publicJson) });
+    const [rows, medals] = await Promise.all([
+        ctx.env.DB.prepare(`SELECT e.*, ${PROGRESS} AS progress FROM live_events e WHERE e.stopped_at IS NULL AND e.ends_at > ?1 AND e.starts_at < ?2 ORDER BY e.starts_at, e.id`)
+            .bind(new Date(now).toISOString(), new Date(now + UPCOMING_DAYS * DAY_MS).toISOString())
+            .all<LiveEventRow>(),
+        // 2.166: when the times of a campaign level's medals last changed: a game that sees it move reads the campaign at once.
+        ctx.env.DB.prepare("SELECT MAX(updated_at) AS at FROM campaign_medals").first<{ at: string | null }>(),
+    ]);
+    return json(ctx, { now: new Date(now).toISOString(), events: rows.results.map(publicJson), campaign_medals_at: medals?.at ?? null });
 }
 
 /** A draw in [0, 1) from the Worker's crypto RNG (never the client's). */
