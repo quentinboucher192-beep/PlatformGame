@@ -2072,8 +2072,13 @@ private:
             if (action == "admin_campaign_reverted")
                 return {"Campagne", Color{185, 200, 218, 255}, "a remis en ligne la révision " + rev + " de « " + lname + " » (à la place de la révision " +
                                                                    std::to_string(jget<int>(camp, "from_version", 0)) + ") · " + records};
+            // 2.166: the times of the medals alone (no new revision).
+            if (action == "admin_campaign_medals")
+                return {"Campagne", ui.theme().accent, "a changé les temps des médailles de « " + lname + " » (révision " + rev + ", sans nouvelle révision)"};
             std::string why = reason == "BASE_CHANGED" ? std::string("la révision en ligne avait changé entre-temps") : std::string("refus du serveur");
-            std::string what = jstr(camp, "action") == "revert" ? "remise en ligne d'une révision de « " + lname + " »" : "publication d'une révision de « " + lname + " »";
+            std::string what = jstr(camp, "action") == "revert"   ? "remise en ligne d'une révision de « " + lname + " »"
+                               : jstr(camp, "action") == "medals" ? "publication des temps des médailles de « " + lname + " »"
+                                                                   : "publication d'une révision de « " + lname + " »";
             return {"Refus", ui.theme().textDim, what + " refusée : " + why};
         }
         // A creation of « Créations » (a suit; 2.59 a trail, a frame, a victory effect): created,

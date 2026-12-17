@@ -261,6 +261,25 @@ Medal RecordsManager::evaluateMedal(const LevelData& level, const RunResult& run
     return best;
 }
 
+bool RecordsManager::reevaluateMedals(const LevelData& level) {
+    auto it = records_.find(level.id);
+    if (it == records_.end() || it->second.leaderboard.empty()) return false;  // no run kept to judge by: left as it is
+    // shortcut: only the local top runs (kLeaderboardSize, by time) are kept; a slower run with more collectibles
+    // outside them is not seen. Enough while the medals are mostly times; keep more runs if that changes.
+    LevelRecord& r = it->second;
+    bool changed = false;
+    Medal best = Medal::None;
+    for (RunResult& run : r.leaderboard) {
+        const Medal m = evaluateMedal(level, run);
+        changed |= m != run.medal;
+        run.medal = m;
+        if (static_cast<int>(m) > static_cast<int>(best)) best = m;
+    }
+    changed |= best != r.bestMedal;
+    r.bestMedal = best;
+    return changed;
+}
+
 int RecordsManager::computeScore(const LevelData& level, const RunStats& stats, float time, bool completed) {
     int score = completed ? 5000 : 0;
     score += stats.scoreBonus;

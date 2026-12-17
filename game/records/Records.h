@@ -138,6 +138,9 @@ public:
     void addProvider(std::unique_ptr<ILeaderboardProvider> p) { providers_.push_back(std::move(p)); }
 
     static Medal evaluateMedal(const LevelData& level, const RunResult& run);
+    /// 2.166: the times of the level's medals changed (published online apart from its revisions): the runs kept here
+    /// and the best medal are evaluated again with them, up or down. True when something changed.
+    bool reevaluateMedals(const LevelData& level);
     static int computeScore(const LevelData& level, const RunStats& stats, float time, bool completed);
     /// Human readable condition of a medal tier ("< 3:00, 0 mort").
     static std::string medalCondition(const LevelData& level, Medal m);

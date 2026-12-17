@@ -327,7 +327,20 @@ std::optional<LevelData> ContentDatabase::loadLevel(const std::string& id, std::
         if (error) *error = "fichier illisible";
         return std::nullopt;
     }
+    if (Json m = medalTimes(id); m.is_object()) (*j)["medals"] = std::move(m);
     return LevelData::fromJson(*j, error);
+}
+
+void ContentDatabase::setMedalTimes(const std::string& levelId, Json medals) {
+    std::lock_guard<std::mutex> lock(*medalTimesMutex_);
+    if (medals.is_object()) medalTimes_[levelId] = std::move(medals);
+    else medalTimes_.erase(levelId);
+}
+
+Json ContentDatabase::medalTimes(const std::string& levelId) const {
+    std::lock_guard<std::mutex> lock(*medalTimesMutex_);
+    auto it = medalTimes_.find(levelId);
+    return it == medalTimes_.end() ? Json() : it->second;
 }
 
 bool ContentDatabase::saveUserLevel(const LevelData& level) {

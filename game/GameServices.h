@@ -303,6 +303,9 @@ public:
     /// revision played now: kept on a revision published with « Garder les records » (no major
     /// change: its rankings are the same), dropped otherwise (announced in the news).
     void checkRevisionRecords();
+    /// 2.166: the times of the medals published apart from the revisions (for the revision this game plays only) given
+    /// to the levels; this computer's medals of a level whose times changed are evaluated again.
+    void applyMedalTimes();
     /// Every frame: the manifest is read again every 30 minutes (2 after a failure).
     void updateCampaignRevisions(float dt);
     /// 2.45: the revisions of the native enemies published online (ADMINISTRATION › Ennemis),
@@ -345,6 +348,7 @@ public:
     bool campaignFetch_ = false;
     bool campaignApplyPending_ = false;  // waits for the news scan (it reads the level files)
     float campaignTimer_ = 0.0f;
+    std::optional<std::string> campaignMedalsAt_;  // 2.166: GET /events campaign_medals_at, as last read
     UIContext ui;
     /// Scripted input for automated runs (see InputScript), applied to the next level started.
     std::string inputScript;

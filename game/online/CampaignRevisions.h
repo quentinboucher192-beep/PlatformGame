@@ -63,6 +63,9 @@ public:
     /// 2.49.1: the ranked fingerprints of the earlier revisions of this level whose records count
     /// on the current one (published with « Garder les records »), as the last manifest said.
     std::set<std::string> keptHashes(const std::string& levelId) const;
+    /// 2.166: the times of this level's medals published apart from its revisions (null when none), as the last
+    /// manifest said, and the ranked fingerprint of the revision they hold for (`forHash`).
+    const Json* medalsOf(const std::string& levelId, std::string* forHash) const;
     /// Removes the files that are neither current nor still played by a challenge.
     int prune();
 

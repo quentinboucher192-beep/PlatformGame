@@ -108,6 +108,7 @@ NOT_FOUND`, sans session : `401`) — limite `admin_write` pour les écritures :
 | GET | `/admin/campaign/{levelId}/revisions` | `{ level, current_version, content_hash, next_version, revisions: [{ version, content_hash, compatibility_status, is_current, source, has_file, published_by, published_at, bests }], changes: […] }` |
 | POST | `/admin/campaign/{levelId}/revisions` | `{ level_file, base_version, records, game_version, manifest, rating? }` → `201 { level_id, version, content_hash, records, carried_bests, file: { sha256, size, path } }` |
 | POST | `/admin/campaign/{levelId}/revert` | `{ version, base_version, records }` → `200 { level_id, version, content_hash, records, carried_bests }` |
+| PUT | `/admin/campaign/{levelId}/medals` | 2.166 : `{ base_hash, medals: { bronze, silver, gold, platinum } }` → `200 { level_id, content_hash, medals, updated_at }` |
 
 Contrôles du serveur (jamais de confiance au client) : `level_file` ≤ 2 Mio, JSON, format
 `cosmic.level`, `formatVersion`, `id` = le niveau, `planet` = sa planète, `metadata.revision` =
@@ -120,11 +121,20 @@ Erreurs : `400 VALIDATION_ERROR`, `422 LEVEL_INVALID` / `MANIFEST_MISMATCH` (ave
 problèmes), `409 BASE_CHANGED` / `HASH_EXISTS` / `REVISION_CONFLICT` / `ALREADY_CURRENT` /
 `REVISION_DISABLED`, `413`, `426 GAME_VERSION_UNSUPPORTED`.
 
+**Temps des médailles (2.166)** : `PUT …/medals` change les temps des médailles sans nouvelle
+révision (éditeur de niveaux › Propriétés › « Publier ces temps ») : même fichier, même empreinte,
+mêmes classements, aucun TAS à refaire. Chaque palier est un objet `{ maxTime?, maxDeaths?,
+minCollectiblesPercent? }` (comme `MedalRule::toJson` : secondes 0–86 400, morts −1–9 999,
+0–100 %), tout autre champ → `400 VALIDATION_ERROR` ; `base_hash` ≠ empreinte courante →
+`409 BASE_CHANGED`. Les temps valent pour cette révision seulement (table `campaign_medals`,
+migration 0345) : une nouvelle révision ou un retour porte ceux de son fichier. Journal :
+`admin_campaign_medals`.
+
 Publiques (les fichiers de niveau font partie du jeu, rien de personnel) :
 
 | Méthode | Route | Réponse |
 |---|---|---|
-| GET | `/campaign/revisions` | `{ format: "cosmic.campaign_revisions", levels: [{ level_id, version, content_hash, max_version, min_game_version, file: { version, content_hash, sha256, size, min_game_version, path } \| null, rating, pinned: [file…] }] }` |
+| GET | `/campaign/revisions` | `{ format: "cosmic.campaign_revisions", levels: [{ level_id, version, content_hash, max_version, min_game_version, file: { version, content_hash, sha256, size, min_game_version, path } \| null, rating, pinned: [file…], kept_hashes, medals: { bronze, silver, gold, platinum } \| null }] }` |
 | GET | `/campaign/levels/{levelId}/revisions/{version}/file` | le fichier (`application/json`), en-têtes `x-content-sha256`, `x-level-hash`, `x-level-version` ; `404 REVISION_NOT_FOUND` |
 
 Les fichiers sont dans le bucket R2 privé, sous `campaign/<niveau>/<révision>-<sha256>.json`,
@@ -143,6 +153,12 @@ servis uniquement par le Worker (et inclus dans les sauvegardes).
 - Hors ligne, la dernière révision téléchargée continue d'être jouée (l'index garde le dernier
   manifeste et le serveur). Un fichier abîmé, inconnu ou fait pour une autre version du jeu
   n'est pas utilisé : le niveau livré est joué.
+- 2.166 : les temps des médailles publiés à part (`medals`) remplacent ceux du fichier au
+  chargement du niveau (`ContentDatabase::setMedalTimes`), seulement si ce jeu joue la révision
+  qu'ils visent ; les médailles gardées sur cet ordinateur pour ce niveau sont recalculées (à la
+  hausse comme à la baisse, d'après les 10 meilleures parties gardées). `GET /events` donne
+  `campaign_medals_at` : un jeu connecté qui le voit changer relit la campagne 20 s plus tard
+  (après le cache du serveur), soit dans les 10 minutes environ.
 - Si le niveau livré est plus récent que toutes les révisions connues du serveur
   (`max_version`), le jeu garde le sien (le serveur enregistre les niveaux d'une version après
   sa sortie).

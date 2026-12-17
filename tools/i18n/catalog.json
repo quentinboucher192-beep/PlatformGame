@@ -1802,6 +1802,18 @@
    ]
   },
   {
+   "fr": "a changé les temps des médailles d'un niveau de la campagne",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
+   "fr": "a changé les temps des médailles de « {0} » (révision {1}, sans nouvelle révision)",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
    "fr": "a choisi le défi {0} : {1}",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -14591,7 +14603,9 @@
   {
    "fr": "bronze",
    "where": [
+    "editors/level_editor/LevelEditorCampaign.cpp",
     "game/levels/LevelData.cpp",
+    "game/online/CampaignRevisions.cpp",
     "game/online/DailyChallenges.cpp",
     "game/progression/NewsCenter.cpp",
     "ui/screens/AdminCalendar.cpp"
@@ -85532,6 +85546,18 @@
    ]
   },
   {
+   "fr": "publication des temps des médailles de « {0} »",
+   "where": [
+    "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Publication des temps…",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
    "fr": "Publication en cours…",
    "where": [
     "ui/screens/AdminTas.cpp"
@@ -85583,6 +85609,12 @@
    "fr": "Publier : le serveur sert ce fichier à tous les jeux, qui le téléchargent en arrière-plan ; un jeu hors ligne le reçoit à sa prochaine connexion, et un jeu dont l'original diffère (autre version du jeu) garde le sien. Essayer : seul ton jeu le reçoit. Affichage seulement : les parties, les replays et les records ne changent pas. Chaque décision va au Journal.",
    "where": [
     "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Publier ces temps (sans nouvelle révision)",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
    ]
   },
   {
@@ -104981,6 +105013,24 @@
    "fr": "Temps des dernières images",
    "where": [
     "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Temps des médailles : dans l'éditeur de niveaux (Propriétés), « Publier ces temps » change les temps bronze, argent, or et platine d'un niveau de la campagne sans nouvelle révision (mêmes classements, pas de TAS à refaire) ; les médailles des joueurs sont recalculées, à la hausse comme à la baisse, au démarrage du jeu, ou dans les 10 minutes environ s'ils sont connectés.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "temps des médailles invalides",
+   "where": [
+    "server/src/campaignRevisions.ts"
+   ]
+  },
+  {
+   "fr": "Temps des médailles publiés : mêmes records, pas de TAS à refaire",
+   "where": [
+    "editors/level_editor/LevelEditorCampaign.cpp"
    ]
   },
   {

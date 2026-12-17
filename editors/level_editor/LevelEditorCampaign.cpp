@@ -171,6 +171,27 @@ void LevelEditorScene::sendPublish() {
                    }));
 }
 
+void LevelEditorScene::sendMedalTimes() {
+    if (!campaignMode_ || !campaign_ || campaign_->medalsSending || campaign_->baseHash.empty()) return;
+    const Json body = {{"base_hash", campaign_->baseHash},
+                       {"medals",
+                        {{"bronze", level_.medals[0].toJson()},
+                         {"silver", level_.medals[1].toJson()},
+                         {"gold", level_.medals[2].toJson()},
+                         {"platinum", level_.medals[3].toJson()}}}};
+    campaign_->medalsSending = true;
+    g_.online.send("PUT", "/api/v1/admin/campaign/" + level_.id + "/medals", body, OnlineService::guard(life_, [this](const ApiResult& r) {
+                       if (!campaign_) return;
+                       campaign_->medalsSending = false;
+                       if (!r.ok) {
+                           flash(r.status == 404 && r.code == "NOT_FOUND" ? std::string("Ce compte n'a plus le rôle admin.") : r.message, true);
+                           return;
+                       }
+                       g_.refreshCampaignRevisions();  // this game applies them at once (and its medals)
+                       flash("Temps des médailles publiés : mêmes records, pas de TAS à refaire");
+                   }));
+}
+
 void LevelEditorScene::modalPublish(const Rect& c) {
     UIContext& ui = g_.ui;
     if (!campaign_) {

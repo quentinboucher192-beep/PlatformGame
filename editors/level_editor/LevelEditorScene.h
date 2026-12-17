@@ -334,6 +334,8 @@ private:
     void modalPublish(const Rect& r);
     void updatePublish();
     void sendPublish();
+    /// 2.166: the times of the medals alone, published apart from the revisions (no new revision: same records, same TAS).
+    void sendMedalTimes();
     struct CampaignEdit {
         int baseVersion = 0;
         std::string baseHash;
@@ -342,6 +344,7 @@ private:
         int records = -1;        // -1 not chosen (required), 0 « Réinitialiser », 1 « Garder »
         std::string error;
         std::string publishedText;
+        bool medalsSending = false;  // 2.166: « Publier ces temps » sent, answer awaited
         struct Prepared {
             LevelData level;
             CampaignPipelineReport report;

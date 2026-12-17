@@ -329,6 +329,14 @@ void LevelEditorScene::modalSettings(const Rect& c) {
     }
     ui.label("(-1 morts = illimité)", {right.x, right.y}, 16, ui.theme().textDim);
     right.y += ui.s(30);
+    if (campaignMode_ && campaign_) {
+        // 2.166: the times alone, published apart from the revisions: same fingerprint, same records, no TAS to train again.
+        UIContext::ButtonStyle st;
+        st.enabled = !campaign_->medalsSending && !campaign_->baseHash.empty() && g_.online.usable();
+        const char* label = campaign_->medalsSending ? "Publication des temps…" : "Publier ces temps (sans nouvelle révision)";
+        if (ui.button("pubmedals", {right.x, right.y, colW, ui.s(46)}, label, st)) sendMedalTimes();
+        right.y += ui.s(54);
+    }
     {
         // Power slots: picking up a tablet with every slot taken asks to replace a power.
         static const std::vector<std::string> opts = {"Sans limite", "1", "2", "3", "4 (par défaut)", "5", "6", "7", "8"};

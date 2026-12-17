@@ -387,6 +387,26 @@ void GameServices::applyCampaignRevisions() {
     }
     if (changed) online.fingerprints().clear();
     checkRevisionRecords();
+    applyMedalTimes();
+}
+
+void GameServices::applyMedalTimes() {
+    bool recordsChanged = false;
+    for (const LevelEntry* e : content.levels()) {
+        if (e->source != ContentSource::Builtin) continue;
+        std::string forHash;
+        Json want;
+        if (const Json* m = campaignRevisions.medalsOf(e->id, &forHash))
+            if (const LevelFingerprint* fp = online.fingerprints().get(content, e->id); fp && fp->hash == forHash) want = *m;
+        if (want == content.medalTimes(e->id)) continue;
+        content.setMedalTimes(e->id, want);
+        Log::info("Campagne en ligne : temps des médailles de {} {}", e->id, want.is_null() ? "du fichier" : "publiés à part");
+        if (records.get(e->id))
+            if (auto level = content.loadLevel(e->id); level && records.reevaluateMedals(*level)) recordsChanged = true;
+    }
+    if (!recordsChanged) return;
+    records.save();
+    checkAchievements(true);  // a medal won by the new times may unlock a success
 }
 
 void GameServices::checkRevisionRecords() {
@@ -716,7 +736,13 @@ void GameServices::checkEvents() {
     eventsWatch_.sent();
     online.get("/api/v1/events", [this](const ApiResult& r) {
         eventsWatch_.answered(r.ok);
-        if (r.ok) liveEvents.apply(r.data, static_cast<int64_t>(std::time(nullptr)));
+        if (!r.ok) return;
+        liveEvents.apply(r.data, static_cast<int64_t>(std::time(nullptr)));
+        // 2.166: the times of a campaign level's medals changed online: the campaign is read again 20 s later (after
+        // the server's edge cache), so a connected game applies them without waiting for its half-hourly reading.
+        const std::string at = jstr(r.data, "campaign_medals_at");
+        if (campaignMedalsAt_ && *campaignMedalsAt_ != at) campaignTimer_ = std::max(campaignTimer_, 30.0f * 60.0f - 20.0f);
+        campaignMedalsAt_ = at;
     }, false);
     if (!online.loggedIn()) return liveEvents.clearMine();
     // 2.166: this player's comet fragments and wandering-boss victories (the server draws and counts them).

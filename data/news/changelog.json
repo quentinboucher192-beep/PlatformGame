@@ -3,7 +3,8 @@
     "Éclipse : un événement peut plonger une planète de la campagne dans l'ombre (voile violet et ombres qui dérivent sur ses niveaux) ; une partie vérifiée sur l'un de ses niveaux pendant l'éclipse peut offrir un cosmétique, que vous gardez ensuite.",
     "Comète rare : pendant l'événement, chaque niveau de la campagne terminé (partie vérifiée par le serveur) peut donner un fragment de comète, quelques-uns par jour au plus ; le bandeau du menu principal compte vos fragments, et assez de fragments offrent un cosmétique.",
     "Boss errant : un objectif de toute la communauté ; chaque victoire vérifiée sur le niveau du boss compte, le bandeau du menu principal montre où en est l'objectif et votre part, et une fois l'objectif atteint, chaque joueur qui a participé gagne un cosmétique.",
-    "Compagnons : « L'emmener dans les niveaux » ne coche plus tous les compagnons à la fois : un seul vous suit (point vert sur sa carte) et lui seul gagne le lumen ; regarder les autres ne change plus celui qui vous suit."
+    "Compagnons : « L'emmener dans les niveaux » ne coche plus tous les compagnons à la fois : un seul vous suit (point vert sur sa carte) et lui seul gagne le lumen ; regarder les autres ne change plus celui qui vous suit.",
+    "Temps des médailles : dans l'éditeur de niveaux (Propriétés), « Publier ces temps » change les temps bronze, argent, or et platine d'un niveau de la campagne sans nouvelle révision (mêmes classements, pas de TAS à refaire) ; les médailles des joueurs sont recalculées, à la hausse comme à la baisse, au démarrage du jeu, ou dans les 10 minutes environ s'ils sont connectés."
   ],
   "2.165.0": [
     "Événements : le serveur peut maintenant lancer des événements, annoncés dans un bandeau du menu principal avec le temps qu'il leur reste (ou le temps avant leur début).",

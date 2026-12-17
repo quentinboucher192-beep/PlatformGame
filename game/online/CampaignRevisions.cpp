@@ -6,6 +6,7 @@
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
 #include "game/content/ContentDatabase.h"
+#include "game/levels/LevelData.h"
 #include "game/online/LevelFingerprint.h"
 #include "game/progression/NewsCenter.h"
 #include "packaging/Sha256.h"
@@ -102,6 +103,18 @@ std::vector<CampaignRevisionFile> CampaignRevisionStore::applyManifest(const Jso
                             [](char ch) { return (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f'); }) && kept.size() < 64)
                 kept.push_back(h);
         if (!kept.empty()) c["kept"] = kept;
+        // 2.166: the times of its medals published apart from the revisions, read as LevelData reads them and bounded.
+        if (const Json& m = l.value("medals", Json()); m.is_object()) {
+            Json medals = Json::object();
+            for (const char* tier : {"bronze", "silver", "gold", "platinum"}) {
+                MedalRule r = MedalRule::fromJson(m.value(tier, Json::object()));
+                r.maxTime = std::clamp(r.maxTime, 0.0f, 86400.0f);
+                r.maxDeaths = std::clamp(r.maxDeaths, -1, 9999);
+                r.minCollectiblesPercent = std::clamp(r.minCollectiblesPercent, 0, 100);
+                medals[tier] = r.toJson();
+            }
+            c["medals"] = medals;
+        }
         auto file = parseRevision(id, l.value("file", Json()));
         if (file && file->contentHash == jstr(l, "content_hash")) {
             c["file"] = l["file"];
@@ -224,6 +237,17 @@ const Json* CampaignRevisionStore::ratingOf(const std::string& levelId) const {
     if (l == c->end() || !l->contains("file")) return nullptr;
     auto r = l->find("rating");
     return r != l->end() && r->is_object() ? &*r : nullptr;
+}
+
+const Json* CampaignRevisionStore::medalsOf(const std::string& levelId, std::string* forHash) const {
+    auto c = index_.find("current");
+    if (c == index_.end() || !c->is_object()) return nullptr;
+    auto l = c->find(levelId);
+    if (l == c->end() || !l->is_object()) return nullptr;
+    auto m = l->find("medals");
+    if (m == l->end() || !m->is_object()) return nullptr;
+    if (forHash) *forHash = jstr(*l, "content_hash");
+    return &*m;
 }
 
 std::set<std::string> CampaignRevisionStore::keptHashes(const std::string& levelId) const {

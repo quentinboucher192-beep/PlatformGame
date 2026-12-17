@@ -16,6 +16,7 @@
 #include "game/online/CampaignRevisions.h"
 #include "game/online/LevelFingerprint.h"
 #include "game/progression/NewsCenter.h"
+#include "game/records/Records.h"
 #include "packaging/Sha256.h"
 #include "tests/TestFramework.h"
 
@@ -354,4 +355,59 @@ TEST_CASE("campaign (2.158): before every boss, a ranged attack is carried from 
         }
     }
     CHECK(bosses >= 30);
+}
+
+TEST_CASE("campaign (2.166): medal times published apart: the level gets them, its fingerprints stay, the medals follow") {
+    ContentDatabase content;
+    content.reload();
+    auto file = FileUtil::loadJson(content.level(kLevel)->path);
+    CHECK(file.has_value());
+    const std::string hash = fingerprintRankedLevel(content, *file)->hash;
+    Json level = {{"level_id", kLevel}, {"version", 1}, {"content_hash", hash}, {"max_version", 1}, {"min_game_version", "2.45.0"},
+                  {"file", nullptr},     {"pinned", Json::array()},
+                  // Never trusted as sent: a silver beyond a day, a platinum over 100 % of the collectibles.
+                  {"medals", {{"silver", {{"maxTime", 999999}}}, {"gold", {{"maxTime", 100}}}, {"platinum", {{"maxTime", 50}, {"maxDeaths", 0}, {"minCollectiblesPercent", 250}}}}}};
+    CampaignRevisionStore store(tempDir("medals"));
+    store.load();
+    store.applyManifest({{"format", "cosmic.campaign_revisions"}, {"levels", Json::array({level})}}, kServer, content, "2.166.0");
+    std::string forHash;
+    const Json* medals = store.medalsOf(kLevel, &forHash);
+    CHECK(medals != nullptr);
+    if (!medals) return;
+    CHECK(forHash == hash);
+    CHECK(jget<float>((*medals)["silver"], "maxTime", 0.0f) == 86400.0f);
+    CHECK(jget<int>((*medals)["platinum"], "minCollectiblesPercent", 0) == 100);
+    CHECK((*medals)["bronze"] == Json::object());
+
+    // The level loaded has them; its file, its gameplay and ranked fingerprints stay (same records, same TAS).
+    auto before = content.loadLevel(kLevel);
+    content.setMedalTimes(kLevel, *medals);
+    auto after = content.loadLevel(kLevel);
+    CHECK(before.has_value() && after.has_value());
+    if (!before || !after) return;
+    CHECK(after->medals[2].maxTime == 100.0f);
+    CHECK(after->medals[3].maxDeaths == 0);
+    CHECK(fingerprintGameplay(content, *after) == fingerprintGameplay(content, *before));
+    CHECK(fingerprintRankedLevel(content, *FileUtil::loadJson(content.level(kLevel)->path))->hash == hash);
+
+    // A gold won under looser times is silver under these (2 minutes > 100 s): the run kept and the best medal follow.
+    RecordsManager records;
+    RunResult run;
+    run.levelId = kLevel;
+    run.completed = true;
+    run.time = 120.0f;
+    run.collectibles = run.totalCollectibles = 10;
+    run.medal = Medal::Gold;
+    run.date = "2026-12-17";
+    records.submit(run);
+    CHECK(records.get(kLevel)->bestMedal == Medal::Gold);
+    CHECK(records.reevaluateMedals(*after));
+    CHECK(records.get(kLevel)->bestMedal == Medal::Silver);
+    CHECK(records.get(kLevel)->leaderboard.at(0).medal == Medal::Silver);
+    CHECK(!records.reevaluateMedals(*after));  // nothing more to change
+
+    // Back to the times of its file.
+    content.setMedalTimes(kLevel, Json());
+    CHECK(content.loadLevel(kLevel)->medals[2].maxTime == before->medals[2].maxTime);
+    CHECK(content.medalTimes(kLevel).is_null());
 }

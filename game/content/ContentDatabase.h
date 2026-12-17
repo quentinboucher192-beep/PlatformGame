@@ -80,6 +80,10 @@ public:
     std::string campaignPlanetOf(const std::string& levelId) const;
     const LevelEntry* level(const std::string& id) const;
     std::optional<LevelData> loadLevel(const std::string& id, std::string* error = nullptr) const;
+    /// 2.166: the times of a campaign level's medals published apart from its revisions (Cosmic Online): loadLevel
+    /// gives them instead of its file's (null: its file's again). Its file and its fingerprints stay as they are.
+    void setMedalTimes(const std::string& levelId, Json medals);
+    Json medalTimes(const std::string& levelId) const;
     bool saveUserLevel(const LevelData& level);
     bool deleteUserLevel(const std::string& id);
     bool levelIdExists(const std::string& id) const { return level(id) != nullptr; }
@@ -186,6 +190,8 @@ private:
     /// revision is prepared off the main thread while the game may download another one).
     std::map<std::string, std::map<int, EnemyDefinition>> enemyRevisions_;
     std::shared_ptr<std::mutex> enemyRevisionsMutex_ = std::make_shared<std::mutex>();
+    std::map<std::string, Json> medalTimes_;                                            // 2.166: setMedalTimes
+    std::shared_ptr<std::mutex> medalTimesMutex_ = std::make_shared<std::mutex>();  // loadLevel runs on workers too
     /// The entities made online and the revision each one plays (guarded by the same mutex).
     std::map<std::string, int> created_;
     std::set<std::string> deleted_;  // entities made online then deleted (guarded by the same mutex)
