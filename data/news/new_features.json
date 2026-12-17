@@ -263,6 +263,30 @@
    ]
   },
   {
+   "id": "achievements.cat.compagnon",
+   "parents": [
+    "menu.achievements"
+   ]
+  },
+  {
+   "id": "achievements.cat.montures",
+   "parents": [
+    "menu.achievements"
+   ]
+  },
+  {
+   "id": "achievements.cat.cooperation",
+   "parents": [
+    "menu.achievements"
+   ]
+  },
+  {
+   "id": "achievements.cat.evenements",
+   "parents": [
+    "menu.achievements"
+   ]
+  },
+  {
    "id": "ach.voyage_15",
    "version": "2.29.0",
    "parents": [
@@ -3044,6 +3068,237 @@
    "version": "2.156.0",
    "parents": [
     "achievements.cat.voyage"
+   ]
+  },
+  {
+   "id": "ach.compagnon_eclosion",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.compagnon"
+   ]
+  },
+  {
+   "id": "ach.compagnon_lueur",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.compagnon"
+   ]
+  },
+  {
+   "id": "ach.compagnon_feu_follet",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.compagnon"
+   ]
+  },
+  {
+   "id": "ach.compagnon_astre",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.compagnon"
+   ]
+  },
+  {
+   "id": "ach.compagnon_supernova",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.compagnon"
+   ]
+  },
+  {
+   "id": "ach.compagnon_etoile",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.compagnon"
+   ]
+  },
+  {
+   "id": "ach.compagnon_etoiles_10",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.compagnon"
+   ]
+  },
+  {
+   "id": "ach.compagnon_serie_7",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.compagnon"
+   ]
+  },
+  {
+   "id": "ach.compagnon_serie_30",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.compagnon"
+   ]
+  },
+  {
+   "id": "ach.compagnon_planete",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.compagnon"
+   ]
+  },
+  {
+   "id": "ach.compagnon_planetes_7",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.compagnon"
+   ]
+  },
+  {
+   "id": "ach.montures_premiere",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.montures"
+   ]
+  },
+  {
+   "id": "ach.montures_coureur",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.montures"
+   ]
+  },
+  {
+   "id": "ach.montures_grimpeur",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.montures"
+   ]
+  },
+  {
+   "id": "ach.montures_wyverne",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.montures"
+   ]
+  },
+  {
+   "id": "ach.montures_nageur",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.montures"
+   ]
+  },
+  {
+   "id": "ach.montures_vol_60",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.montures"
+   ]
+  },
+  {
+   "id": "ach.montures_boss",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.montures"
+   ]
+  },
+  {
+   "id": "ach.montures_sans_descendre",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.montures"
+   ]
+  },
+  {
+   "id": "ach.coop_premier",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.cooperation"
+   ]
+  },
+  {
+   "id": "ach.coop_10",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.cooperation"
+   ]
+  },
+  {
+   "id": "ach.coop_25",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.cooperation"
+   ]
+  },
+  {
+   "id": "ach.coop_trio",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.cooperation"
+   ]
+  },
+  {
+   "id": "ach.coop_planete",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.cooperation"
+   ]
+  },
+  {
+   "id": "ach.coop_releve",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.cooperation"
+   ]
+  },
+  {
+   "id": "ach.coop_releve_10",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.cooperation"
+   ]
+  },
+  {
+   "id": "ach.coop_boss",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.cooperation"
+   ]
+  },
+  {
+   "id": "ach.evenements_premier",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.evenements"
+   ]
+  },
+  {
+   "id": "ach.evenements_5",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.evenements"
+   ]
+  },
+  {
+   "id": "ach.evenements_recompense",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.evenements"
+   ]
+  },
+  {
+   "id": "ach.evenements_recompenses_5",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.evenements"
+   ]
+  },
+  {
+   "id": "ach.evenements_objectif",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.evenements"
+   ]
+  },
+  {
+   "id": "ach.evenements_comete",
+   "version": "2.167.0",
+   "parents": [
+    "achievements.cat.evenements"
    ]
   }
  ]
