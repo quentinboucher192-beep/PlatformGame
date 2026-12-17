@@ -794,17 +794,43 @@ private:
         ui.label(ui.elide(when, FontFace::Body, fw, room * 0.45f), {r.right() - ui.s(14), r.y + r.h * 0.32f}, fw, ui.theme().textDim, Align::Right,
                  FontFace::Body, VAlign::Middle);
         const float troom = std::max(0.0f, room - ww - ui.s(12));
-        i18n::Verbatim given;  // the site's own words, already in the game's language when it gave them
-        const std::string& head = e->shownTitle(english);
-        const float f1 = ui.fitFont(head, FontFace::Bold, std::min(20.0f, r.h * 0.30f / ui.scale()), troom, 0.6f);
-        ui.label(ui.elide(head, FontFace::Bold, f1, troom), {tx, r.y + r.h * 0.32f}, f1, running.empty() ? ui.theme().text : ui.theme().warm,
-                 Align::Left, FontFace::Bold, VAlign::Middle);
-        const std::string& line = e->shownBody(english);
-        if (!line.empty()) {
-            const float f2 = ui.fitFont(line, FontFace::Body, std::min(15.0f, r.h * 0.24f / ui.scale()), room, 0.6f);
-            ui.label(ui.elide(line, FontFace::Body, f2, room), {tx, r.y + r.h * 0.68f}, f2, ui.theme().textDim, Align::Left, FontFace::Body,
+        // 2.166: a running comet or wandering boss shows where the player (and everyone) stands instead of its text.
+        const std::string progress = running.empty() ? std::string() : eventProgress(*e);
+        const float f2max = std::min(15.0f, r.h * 0.24f / ui.scale());
+        {
+            i18n::Verbatim given;  // the site's own words, already in the game's language when it gave them
+            const std::string& head = e->shownTitle(english);
+            const float f1 = ui.fitFont(head, FontFace::Bold, std::min(20.0f, r.h * 0.30f / ui.scale()), troom, 0.6f);
+            ui.label(ui.elide(head, FontFace::Bold, f1, troom), {tx, r.y + r.h * 0.32f}, f1, running.empty() ? ui.theme().text : ui.theme().warm,
+                     Align::Left, FontFace::Bold, VAlign::Middle);
+            const std::string& line = e->shownBody(english);
+            if (progress.empty() && !line.empty()) {
+                const float f2 = ui.fitFont(line, FontFace::Body, f2max, room, 0.6f);
+                ui.label(ui.elide(line, FontFace::Body, f2, room), {tx, r.y + r.h * 0.68f}, f2, ui.theme().textDim, Align::Left, FontFace::Body,
+                         VAlign::Middle);
+            }
+        }
+        if (!progress.empty()) {
+            const float f2 = ui.fitFont(progress, FontFace::Body, f2max, room, 0.6f);
+            ui.label(ui.elide(progress, FontFace::Body, f2, room), {tx, r.y + r.h * 0.68f}, f2, ui.theme().text, Align::Left, FontFace::Body,
                      VAlign::Middle);
         }
+    }
+
+    /// 2.166: « Fragments de comète : 3/10 », « Objectif commun : 120/500 victoires · vous : 4 » ("" for the other kinds).
+    std::string eventProgress(const LiveEvent& e) const {
+        const LiveEventMine* m = g_.liveEvents.mine(e.id);
+        if (e.kind == "comet") {
+            if (!g_.online.loggedIn()) return "Connectez-vous pour trouver des fragments de comète";
+            if (m && m->rewarded) return "Fragments de comète : récompense gagnée";
+            return "Fragments de comète : " + std::to_string(m ? std::min(m->fragments, e.fragmentsNeeded) : 0) + "/" + std::to_string(e.fragmentsNeeded);
+        }
+        if (e.kind == "wandering_boss") {
+            std::string s = "Objectif commun : " + std::to_string(std::min(e.progress, e.goal)) + "/" + std::to_string(e.goal) + " victoires";
+            if (m && m->contribution > 0) s += " · vous : " + std::to_string(m->contribution);
+            return s;
+        }
+        return {};
     }
 
     /// « Défis »: the countdown of the challenge of the day, or a short state.

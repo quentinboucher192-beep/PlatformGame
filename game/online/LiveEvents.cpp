@@ -10,8 +10,9 @@ namespace cosmic {
 
 namespace {
 
-constexpr const char* kKinds[] = {"star_shower", "bonus_weekend", "festival"};
-constexpr const char* kAmbiances[] = {"", "shooting_stars", "snow", "shadows", "fireworks"};
+constexpr const char* kKinds[] = {"star_shower", "bonus_weekend", "festival", "eclipse", "comet", "wandering_boss"};
+constexpr const char* kAmbiances[] = {"", "shooting_stars", "snow", "shadows", "fireworks", "eclipse"};
+constexpr int kMaxCount = 1'000'000'000;
 
 std::optional<int64_t> unixOf(const std::string& iso) {
     auto t = parseIsoUtc(iso);
@@ -58,6 +59,15 @@ bool LiveEvents::apply(const Json& data, int64_t localNow) {
         ev.endsAt = *en;
         ev.lumenMultiplier = std::clamp(jget<int>(e, "lumen_multiplier", 1), 1, kMaxMultiplier);
         ev.rewardMultiplier = std::clamp(jget<int>(e, "reward_multiplier", 1), 1, kMaxMultiplier);
+        // 2.166: what each new kind needs; one without it is left out.
+        ev.planet = capped(jstr(e, "planet"), 64);
+        ev.boss = capped(jstr(e, "boss"), 64);
+        ev.levelId = capped(jstr(e, "level_id"), 128);
+        ev.fragmentsNeeded = std::clamp(jget<int>(e, "fragments_needed", 10), 1, 100);
+        ev.goal = std::clamp(jget<int>(e, "goal", 0), 0, kMaxCount);
+        ev.progress = std::clamp(jget<int>(e, "progress", 0), 0, kMaxCount);
+        if (ev.kind == "eclipse" && ev.planet.empty()) continue;
+        if (ev.kind == "wandering_boss" && (ev.goal <= 0 || ev.levelId.empty())) continue;
         got.push_back(std::move(ev));
     }
     std::sort(got.begin(), got.end(), [](const LiveEvent& a, const LiveEvent& b) { return a.startsAt < b.startsAt; });
@@ -92,6 +102,34 @@ const LiveEvent* LiveEvents::lumenEvent(int64_t localNow) const {
 int LiveEvents::lumenMultiplier(int64_t localNow) const {
     const LiveEvent* e = lumenEvent(localNow);
     return e ? e->lumenMultiplier : 1;
+}
+
+const LiveEvent* LiveEvents::eclipse(const std::string& planet, int64_t localNow) const {
+    if (planet.empty()) return nullptr;
+    for (const LiveEvent* e : active(localNow))
+        if (e->kind == "eclipse" && e->planet == planet) return e;
+    return nullptr;
+}
+
+bool LiveEvents::applyMine(const Json& data) {
+    if (!data.is_object() || !data.contains("events") || !data["events"].is_array()) return false;
+    std::map<std::string, LiveEventMine> got;
+    for (const Json& e : data["events"]) {
+        const std::string id = capped(jstr(e, "id"), 64);
+        if (id.empty() || got.size() >= 32) continue;
+        LiveEventMine m;
+        m.fragments = std::clamp(jget<int>(e, "fragments", 0), 0, kMaxCount);
+        m.contribution = std::clamp(jget<int>(e, "contribution", 0), 0, kMaxCount);
+        m.rewarded = jget<bool>(e, "rewarded", false);
+        got[id] = m;
+    }
+    mine_ = std::move(got);
+    return true;
+}
+
+const LiveEventMine* LiveEvents::mine(const std::string& id) const {
+    auto it = mine_.find(id);
+    return it == mine_.end() ? nullptr : &it->second;
 }
 
 bool LiveEvents::ambiance(const char* ambiance, int64_t localNow) const {

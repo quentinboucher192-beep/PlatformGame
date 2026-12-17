@@ -707,6 +707,7 @@ void GameServices::checkForUpdate() {
 
 void GameServices::updateReleaseCheck(float dt) {
     if (releaseWatch_.tick(dt, online.usable(), online.state() == OnlineState::Offline)) checkForUpdate();
+    if (eventsAfterRun_ > 0.0f && (eventsAfterRun_ -= dt) <= 0.0f) eventsWatch_.wake();
     if (eventsWatch_.tick(dt, online.usable(), online.state() == OnlineState::Offline)) checkEvents();
 }
 
@@ -717,6 +718,33 @@ void GameServices::checkEvents() {
         eventsWatch_.answered(r.ok);
         if (r.ok) liveEvents.apply(r.data, static_cast<int64_t>(std::time(nullptr)));
     }, false);
+    if (!online.loggedIn()) return liveEvents.clearMine();
+    // 2.166: this player's comet fragments and wandering-boss victories (the server draws and counts them).
+    online.get("/api/v1/events/me", [this](const ApiResult& r) {
+        if (!r.ok) return;
+        const LiveEvents before = liveEvents;
+        if (liveEvents.applyMine(r.data)) noteEventGains(before);
+    }, false);
+}
+
+void GameServices::noteEventGains(const LiveEvents& before) {
+    for (const LiveEvent& e : liveEvents.all()) {
+        const LiveEventMine* now = liveEvents.mine(e.id);
+        const LiveEventMine* was = before.mine(e.id);
+        if (!now || !was) continue;  // the first reading: nothing new to tell
+        if (now->rewarded && !was->rewarded)
+            online.notify(OnlineService::Notification::Kind::Success, "Récompense d'événement gagnée !", "Menu principal › Collection");
+        else if (e.kind == "comet" && now->fragments > was->fragments)
+            online.notify(OnlineService::Notification::Kind::Success,
+                          "Fragment de comète : " + std::to_string(std::min(now->fragments, e.fragmentsNeeded)) + "/" + std::to_string(e.fragmentsNeeded),
+                          "Trouvé dans votre dernière partie vérifiée.");
+    }
+}
+
+void GameServices::eventsAfterRun() {
+    const int64_t now = static_cast<int64_t>(std::time(nullptr));
+    for (const LiveEvent* e : liveEvents.active(now))
+        if (e->kind == "comet" || e->kind == "wandering_boss") eventsAfterRun_ = 45.0f;  // once the run is sent and checked
 }
 
 void GameServices::applySettings() {
@@ -888,6 +916,7 @@ void GameServices::updateProgressCopy(float dt) {
 }
 
 void GameServices::noteLoggedOut() {
+    liveEvents.clearMine();  // 2.166: another account's fragments are never shown
     // Local mode starts: what is played from now on is shown at the next login.
     Json snap = {{"levels", progression.completedCount()},
                  {"achievements", achievements.unlockedCount()},

@@ -22321,6 +22321,18 @@
     "Aperçu désactivé": "Preview off",
     "Rien n'est enregistré tant qu'il est actif.": "Nothing is saved while it is on.",
     "Votre partie reprend telle qu'avant.": "Your game resumes as it was.",
-    "Administration : un administrateur peut activer « Aperçu : tout débloqué » (carte du tableau de bord) pour voir tous les succès, récompenses, planètes et compagnons au niveau max ; rien n'est enregistré ni envoyé au compte, et tout redevient comme avant à la désactivation.": "Administration: an administrator can turn on « Preview: everything unlocked » (dashboard card) to see every achievement, reward, planet and companion at max level; nothing is saved nor sent to the account, and everything is as before once it is turned off."
+    "Administration : un administrateur peut activer « Aperçu : tout débloqué » (carte du tableau de bord) pour voir tous les succès, récompenses, planètes et compagnons au niveau max ; rien n'est enregistré ni envoyé au compte, et tout redevient comme avant à la désactivation.": "Administration: an administrator can turn on « Preview: everything unlocked » (dashboard card) to see every achievement, reward, planet and companion at max level; nothing is saved nor sent to the account, and everything is as before once it is turned off.",
+    "Connectez-vous pour trouver des fragments de comète": "Sign in to find comet fragments",
+    "Fragment de comète : {0}/{1}": "Comet fragment: {0}/{1}",
+    "Fragments de comète : récompense gagnée": "Comet fragments: reward won",
+    "Fragments de comète : {0}/{1}": "Comet fragments: {0}/{1}",
+    "Menu principal › Collection": "Main menu › Collection",
+    "Objectif commun : {0}/{1} victoires": "Community goal: {0}/{1} victories",
+    "Récompense d'événement gagnée !": "Event reward won!",
+    "Trouvé dans votre dernière partie vérifiée.": "Found in your last verified run.",
+    "vous : {0}": "you: {0}",
+    "Éclipse : un événement assombrit tous les niveaux d'une planète (voile violet et ombres qui dérivent), le temps de l'événement.": "Eclipse: an event darkens every level of one planet (a violet veil and drifting shadows) while it lasts.",
+    "Comète rare : pendant l'événement, chaque partie vérifiée peut donner un fragment de comète, tiré par le serveur ; le bandeau du menu principal compte vos fragments, et assez de fragments offrent le cosmétique de l'événement.": "Rare comet: during the event, each verified run may give a comet fragment, drawn by the server; the main menu banner counts your fragments, and enough of them give the event's cosmetic.",
+    "Boss errant : un objectif commun à tous les joueurs (des victoires vérifiées sur le niveau du boss), affiché dans le bandeau du menu principal avec votre part ; atteint, il récompense chaque joueur qui y a contribué.": "Wandering boss: a goal shared by every player (verified victories on the boss's level), shown in the main menu banner with your share; once reached, it rewards every player who took part."
   }
 }

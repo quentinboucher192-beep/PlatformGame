@@ -51,3 +51,38 @@ TEST_CASE("live events: running now on the server's clock, the lumen and the amb
     CHECK(late.lumenMultiplier(kNoon - 86400) == 2);
     CHECK(late.ambiance("snow", kNoon - 86400 + 5 * 86400 + 12 * 3600));  // 20 December, 12:00 on the server
 }
+
+TEST_CASE("live events (2.166): eclipse on its planet, comet fragments and the wandering boss's goal, each checked") {
+    LiveEvents ev;
+    CHECK(ev.apply(Json::parse(R"({
+      "now": "2026-12-15T12:00:00.000Z",
+      "events": [
+        {"id": "ec", "kind": "eclipse", "title": "Éclipse", "planet": "pyrrhax", "ambiance": "eclipse",
+         "starts_at": "2026-12-15T10:00:00.000Z", "ends_at": "2026-12-22T10:00:00.000Z"},
+        {"id": "ec2", "kind": "eclipse", "title": "Sans planète", "starts_at": "2026-12-15T10:00:00.000Z", "ends_at": "2026-12-22T10:00:00.000Z"},
+        {"id": "co", "kind": "comet", "title": "Comète", "fragments_needed": 400, "reward_cosmetic": "comet",
+         "starts_at": "2026-12-15T10:00:00.000Z", "ends_at": "2026-12-16T10:00:00.000Z"},
+        {"id": "wb", "kind": "wandering_boss", "title": "Boss errant", "boss": "thornwarden", "level_id": "sylvanox_05", "goal": 500, "progress": 120,
+         "starts_at": "2026-12-15T10:00:00.000Z", "ends_at": "2026-12-16T10:00:00.000Z"},
+        {"id": "wb2", "kind": "wandering_boss", "title": "Sans objectif", "level_id": "sylvanox_05", "goal": 0,
+         "starts_at": "2026-12-15T10:00:00.000Z", "ends_at": "2026-12-16T10:00:00.000Z"}
+      ]})"), kNoon));
+    CHECK(ev.all().size() == 3u);  // an eclipse without its planet, a boss without its goal: left out
+    CHECK(ev.eclipse("pyrrhax", kNoon) != nullptr);
+    CHECK(ev.eclipse("sylvanox", kNoon) == nullptr);
+    CHECK(ev.eclipse("pyrrhax", kNoon + 8 * 86400) == nullptr);  // over
+    for (const auto& e : ev.all()) {
+        if (e.kind == "comet") CHECK(e.fragmentsNeeded == 100);  // clamped
+        if (e.kind == "wandering_boss") CHECK(e.goal == 500 && e.progress == 120 && e.levelId == "sylvanox_05");
+    }
+    // The player's part: read as the server counts it, a malformed answer keeps what was known.
+    CHECK(ev.mine("co") == nullptr);
+    CHECK(ev.applyMine(Json::parse(R"({"now": "x", "events": [{"id": "co", "fragments": 3, "contribution": 0, "rewarded": false},
+                                                             {"id": "wb", "fragments": -4, "contribution": 2, "rewarded": true}]})")));
+    CHECK(ev.mine("co") && ev.mine("co")->fragments == 3);
+    CHECK(ev.mine("wb") && ev.mine("wb")->fragments == 0 && ev.mine("wb")->contribution == 2 && ev.mine("wb")->rewarded);
+    CHECK(!ev.applyMine(Json::parse(R"({"nothing": 1})")));
+    CHECK(ev.mine("co") != nullptr);
+    ev.clearMine();
+    CHECK(ev.mine("co") == nullptr);
+}

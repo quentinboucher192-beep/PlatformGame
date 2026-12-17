@@ -13479,6 +13479,7 @@
     "game/levels/LevelAnalyzer.cpp",
     "game/levels/ObjectTypes.cpp",
     "game/online/AsterionBody.cpp",
+    "game/online/LiveEvents.cpp",
     "game/online/RaidRecap.cpp",
     "game/online/Raids.cpp",
     "game/progression/NewsCenter.cpp",
@@ -13585,6 +13586,12 @@
    "fr": "Boss du niveau",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Boss errant : un objectif commun à tous les joueurs (des victoires vérifiées sur le niveau du boss), affiché dans le bandeau du menu principal avec votre part ; atteint, il récompense chaque joueur qui y a contribué.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -23381,6 +23388,12 @@
    ]
   },
   {
+   "fr": "Comète rare : pendant l'événement, chaque partie vérifiée peut donner un fragment de comète, tiré par le serveur ; le bandeau du menu principal compte vos fragments, et assez de fragments offrent le cosmétique de l'événement.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Concentrer les essayeurs ici",
    "where": [
     "game/tas/TasAdvice.cpp",
@@ -23720,6 +23733,12 @@
    "fr": "Connectez-vous pour recevoir les notifications de raid.",
    "where": [
     "ui/screens/ClanRaids.cpp"
+   ]
+  },
+  {
+   "fr": "Connectez-vous pour trouver des fragments de comète",
+   "where": [
+    "ui/screens/MainMenuScene.cpp"
    ]
   },
   {
@@ -42432,6 +42451,24 @@
    "fr": "Fragment d'un Gloop. Plus rapide, mais fragile. Variante de Pyralis forgée dans la lave : plus résistante et plus rapide.",
    "where": [
     "data/enemies/magma_gloop_small.json"
+   ]
+  },
+  {
+   "fr": "Fragment de comète : {0}/{1}",
+   "where": [
+    "game/GameServices.cpp"
+   ]
+  },
+  {
+   "fr": "Fragments de comète : récompense gagnée",
+   "where": [
+    "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
+   "fr": "Fragments de comète : {0}/{1}",
+   "where": [
+    "ui/screens/MainMenuScene.cpp"
    ]
   },
   {
@@ -67677,6 +67714,12 @@
    ]
   },
   {
+   "fr": "Menu principal › Collection",
+   "where": [
+    "game/GameServices.cpp"
+   ]
+  },
+  {
    "fr": "Menu principal › Notifications pour l'installer.",
    "where": [
     "game/GameServices.cpp"
@@ -73940,6 +73983,12 @@
    "fr": "objectif avant ses embuscades : elles ne sont pas toutes vaincues",
    "where": [
     "server/src/raidZones.ts"
+   ]
+  },
+  {
+   "fr": "Objectif commun : {0}/{1} victoires",
+   "where": [
+    "ui/screens/MainMenuScene.cpp"
    ]
   },
   {
@@ -80803,6 +80852,7 @@
     "game/content/AssetCatalogJson.cpp",
     "game/content/ContentDatabase.cpp",
     "game/levels/LevelData.cpp",
+    "game/online/LiveEvents.cpp",
     "packaging/PackageExporter.cpp",
     "ui/screens/CollectionScene.cpp",
     "ui/screens/CommunityPublishScene.cpp",
@@ -94008,6 +94058,12 @@
    "fr": "Récompense collective : votre clan était présent à la chute validée du Cœur d'Asterion",
    "where": [
     "server/src/raidHeartRewards.ts"
+   ]
+  },
+  {
+   "fr": "Récompense d'événement gagnée !",
+   "where": [
+    "game/GameServices.cpp"
    ]
   },
   {
@@ -109627,6 +109683,12 @@
    ]
   },
   {
+   "fr": "Trouvé dans votre dernière partie vérifiée.",
+   "where": [
+    "game/GameServices.cpp"
+   ]
+  },
+  {
    "fr": "Trouvé par : {0}",
    "where": [
     "game/tas/TasProgress.cpp"
@@ -117567,6 +117629,12 @@
    "fr": "Vous : {0}",
    "where": [
     "ui/screens/ClanScene.cpp"
+   ]
+  },
+  {
+   "fr": "vous : {0}",
+   "where": [
+    "ui/screens/MainMenuScene.cpp"
    ]
   },
   {
@@ -128965,6 +129033,12 @@
     "data/cosmetics/cosmetics.json",
     "data/enemies/echo_nyxara.json",
     "data/enemies/nyxara.json"
+   ]
+  },
+  {
+   "fr": "Éclipse : un événement assombrit tous les niveaux d'une planète (voile violet et ombres qui dérivent), le temps de l'événement.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {

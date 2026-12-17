@@ -1651,6 +1651,7 @@ void GameScene::finishRun(bool completed) {
         g_.records.save();
         if (completed) {
             const bool firstClear = g_.progression.noteRun(r);
+            g_.eventsAfterRun();  // 2.166: a comet fragment, a victory for the wandering boss
             g_.progression.save();
             // 2.160: the companion's lumen (a real run only: never a training run, a boss's training, a test, a practice).
             if (!opt_.training && !opt_.bossTraining && !opt_.tutorial) {
@@ -1911,7 +1912,7 @@ void GameScene::update(float dt) {
         // shortcut: the solo levels only (not coop nor raids), until the event ambiance is wanted there too.
         if (!opt_.editorTest && !opt_.tutorial)
             eventAmbiance_.update(dt, g_.liveEvents, world_->camera().view(g_.app.renderer().width(), g_.app.renderer().height(), 1.0f),
-                                  g_.app.resources(), g_.content.effects(), victoryT_, victoryAt_);
+                                  g_.app.resources(), g_.content.effects(), victoryT_, victoryAt_, level_.planet);
         if ((metTimer_ -= dt) <= 0.0f) {
             metTimer_ = 0.25f;
             if (!opt_.tutorial) noteCreaturesMet();  // 2.64: the tutorial's creatures are not the bestiary's

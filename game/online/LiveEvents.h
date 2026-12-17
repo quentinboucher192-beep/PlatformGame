@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -15,9 +16,20 @@ struct LiveEvent {
     std::string id, kind, title, titleEn, body, bodyEn, ambiance, rewardCosmetic;
     int64_t startsAt = 0, endsAt = 0;  // Unix seconds, server time
     int lumenMultiplier = 1, rewardMultiplier = 1;
+    // 2.166: « Éclipse » (eclipse: its planet), « Comète rare » (comet: the fragments that win its cosmetic), « Boss
+    // errant » (wandering_boss: its boss, its level, the community goal and where it stands: verified victories).
+    std::string planet, boss, levelId;
+    int fragmentsNeeded = 0, goal = 0, progress = 0;
     /// The title / text in the game's language (the English the site gave, else the French).
     const std::string& shownTitle(bool english) const { return english && !titleEn.empty() ? titleEn : title; }
     const std::string& shownBody(bool english) const { return english && !bodyEn.empty() ? bodyEn : body; }
+};
+
+/// 2.166: what this player has of an event (GET /api/v1/events/me, the server's count): comet fragments, victories
+/// given to a wandering boss, its cosmetic won.
+struct LiveEventMine {
+    int fragments = 0, contribution = 0;
+    bool rewarded = false;
 };
 
 class LiveEvents {
@@ -42,12 +54,20 @@ public:
     const LiveEvent* lumenEvent(int64_t localNow) const;
     /// Whether a running event asks for `ambiance` (shooting_stars, snow, shadows, fireworks).
     bool ambiance(const char* ambiance, int64_t localNow) const;
+    /// 2.166: the eclipse over `planet` running now, or null.
+    const LiveEvent* eclipse(const std::string& planet, int64_t localNow) const;
+    /// 2.166: GET /api/v1/events/me (`data`); false, and what was known kept, when it is not an answer.
+    bool applyMine(const Json& data);
+    /// 2.166: this player's part of the event `id` (null: nothing known).
+    const LiveEventMine* mine(const std::string& id) const;
+    void clearMine() { mine_.clear(); }
     /// Server time at `localNow`.
     int64_t serverTime(int64_t localNow) const { return localNow + offset_; }
     const std::vector<LiveEvent>& all() const { return events_; }
 
 private:
     std::vector<LiveEvent> events_;
+    std::map<std::string, LiveEventMine> mine_;
     int64_t offset_ = 0;  // server clock - this computer's clock, in seconds
 };
 

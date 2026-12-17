@@ -263,7 +263,11 @@ public:
     /// with the version check and as often (no account needed; nothing when the game is offline).
     LiveEvents liveEvents;
     void checkEvents();
+    /// 2.166: a run just ended: during a comet or a wandering boss, the player's part is read again soon.
+    void eventsAfterRun();
+    void noteEventGains(const LiveEvents& before);
     ReleaseWatch eventsWatch_;
+    float eventsAfterRun_ = 0.0f;
     /// Presence for friends (2.32.3): « active » or « idle » (no input for 5 min), sent every
     /// minute and on each change while logged in; « offline » when the game closes.
     void updatePresence(float dt);
