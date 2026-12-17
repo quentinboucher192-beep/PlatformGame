@@ -160,7 +160,7 @@ describe("the rare comet: the server's draws (2.166)", () => {
         // The game reads its part: fragments, the runs counted, the cosmetic won.
         const me = await api("GET", `${V}/events/me`, { token: a.token });
         expect(me.status).toBe(200);
-        expect(me.body.data.events).toEqual([{ id, fragments: 4, contribution: 5, rewarded: true }]);
+        expect(me.body.data.events).toEqual([{ id, kind: "comet", fragments: 4, contribution: 5, rewarded: true }]);
         expect((await api("GET", `${V}/events`)).body.data.events[0]).toMatchObject({ id, kind: "comet", fragments_needed: 4, progress: null });
     });
 });
@@ -189,8 +189,8 @@ describe("the wandering boss: the community's goal (2.166)", () => {
         expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM player_won_rewards WHERE challenge_id = ?1").bind(`event:${id}`).first<{ n: number }>())!.n).toBe(2);
 
         const mine = async (p: TestPlayer) => (await api("GET", `${V}/events/me`, { token: p.token })).body.data.events;
-        expect(await mine(a)).toEqual([{ id, fragments: 0, contribution: 2, rewarded: true }]);
-        expect(await mine(c)).toEqual([{ id, fragments: 0, contribution: 0, rewarded: false }]);
+        expect(await mine(a)).toEqual([{ id, kind: "wandering_boss", fragments: 0, contribution: 2, rewarded: true }]);
+        expect(await mine(c)).toEqual([{ id, kind: "wandering_boss", fragments: 0, contribution: 0, rewarded: false }]);
     });
 });
 
@@ -220,9 +220,9 @@ describe("GET /events/me (2.166)", () => {
         const r = await api("GET", `${V}/events/me?player_id=${a.id}`, { token: b.token });
         expect(r.status).toBe(200);
         expect(r.body.data.events).toEqual([
-            { id: ended, fragments: 0, contribution: 0, rewarded: false },
-            { id: going, fragments: 0, contribution: 0, rewarded: false },
+            { id: ended, kind: "festival", fragments: 0, contribution: 0, rewarded: false },
+            { id: going, kind: "festival", fragments: 0, contribution: 0, rewarded: false },
         ]);
-        expect((await api("GET", `${V}/events/me`, { token: a.token })).body.data.events[1]).toEqual({ id: going, fragments: 0, contribution: 1, rewarded: true });
+        expect((await api("GET", `${V}/events/me`, { token: a.token })).body.data.events[1]).toEqual({ id: going, kind: "festival", fragments: 0, contribution: 1, rewarded: true });
     });
 });
