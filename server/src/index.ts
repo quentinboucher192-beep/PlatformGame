@@ -204,6 +204,8 @@ route("GET", `${V}/campaign/levels/{levelId}/revisions/{version}/file`, (ctx) =>
 route("GET", `${V}/creations`, (ctx) => creations.publicCreations(ctx), { cacheable: true });
 // 2.165 (liveEvents.ts, docs/online/EVENTS.md): the events going on or starting within 7 days, read by the game.
 route("GET", `${V}/events`, (ctx) => liveEvents.publicList(ctx), { cacheable: true });
+// 2.166: the player's part in the events (a comet's fragments, a wandering boss's victories, cosmetic won), session only.
+route("GET", `${V}/events/me`, (ctx) => liveEvents.myEvents(ctx));
 // 2.61 Studio de Créations: the images of the creations the caller may read, and each image
 // (creationAssets.ts: its owner, a board, a profile or a challenge begun; cached by its hash).
 route("GET", `${V}/creations/images`, (ctx, viewer) => creationAssets.publicImages(ctx, viewer), { viewer: true });

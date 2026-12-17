@@ -6,7 +6,9 @@
 // weeks draw the 3rd / 4th / last level of a planet, the months the last one: the « Épreuves »
 // and the final level); per power (data/powers) its input; the player's maximum health
 // (data/player.json). The server draws the automatic challenges from this copy and never
-// from client data.
+// from client data. 2.166 (liveEvents.ts): each planet's name, and per level the bosses fought
+// there (an `enemy` object whose data/enemies file has a `boss` block), for the eclipses and
+// the wandering bosses of the events.
 //     node scripts/challenge-catalog.mjs [manifest.json]
 // With the manifest of the release (`CosmicPlatformer --online-manifest manifest.json`, the one
 // of scripts/levels-migration.mjs), each level also gets its ranked fingerprint
@@ -29,10 +31,19 @@ for (const f of readdirSync(join(root, "data", "powers")).sort()) {
     powers[p.id] = typeof p.input === "string" ? p.input : "";
 }
 
+const bossIds = new Set();
+for (const f of readdirSync(join(root, "data", "enemies")).sort()) {
+    if (!f.endsWith(".json")) continue;
+    const e = read("data", "enemies", f);
+    if (e.format === "cosmic.enemy" && typeof e.id === "string" && e.boss) bossIds.add(e.id);
+}
+
 const campaign = [];
+const planets = {};
 for (const f of readdirSync(join(root, "data", "planets")).sort()) {
     if (!f.endsWith(".json")) continue;
     const planet = read("data", "planets", f);
+    planets[planet.id] = typeof planet.name === "string" ? planet.name : planet.id;
     const list = planet.levels ?? [];
     list.forEach((id, i) => campaign.push({ id, planet: planet.id, order: i + 1, last: i === list.length - 1 }));
 }
@@ -54,6 +65,7 @@ for (const { id, planet, order, last } of campaign.sort((a, b) => (a.id < b.id ?
     const platinum = l.medals?.platinum?.maxTime;
     if (!(gold > 0) || !(platinum > 0)) throw new Error(`${id} : médailles d'or et de platine attendues`);
     const timerMode = l.timer?.mode ?? "unlimited";
+    const bosses = new Set((l.objects ?? []).filter((o) => o?.type === "enemy" && bossIds.has(o.props?.enemy)).map((o) => o.props.enemy));
     levels[id] = {
         name: l.name,
         planet,
@@ -71,6 +83,7 @@ for (const { id, planet, order, last } of campaign.sort((a, b) => (a.id < b.id ?
         // EXTRÊME levels and levels with counted lives are never drawn automatically: their
         // rules already decide how many times the player may fall.
         auto: l.extreme !== true && timerMode !== "challenge" && !((l.lives | 0) > 0),
+        bosses: [...bosses].sort(),
     };
 }
 
@@ -93,7 +106,7 @@ if (process.argv[2]) {
 } else console.error("Sans manifeste : le serveur reconnaîtra les révisions à leur numéro seulement.");
 
 const player = read("data", "player.json");
-const out = { version: 2, player_max_hearts: Math.max(1, Math.min(20, player.maxHealth | 0)), powers, levels };
+const out = { version: 2, player_max_hearts: Math.max(1, Math.min(20, player.maxHealth | 0)), powers, planets, levels };
 writeFileSync(join(root, "server", "src", "challengeCatalog.json"), JSON.stringify(out, null, 1) + "\n");
 const auto = Object.values(levels).filter((l) => l.auto).length;
 console.log(`${Object.keys(levels).length} niveaux (${auto} tirables), ${Object.keys(powers).length} pouvoirs`);

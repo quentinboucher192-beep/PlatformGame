@@ -7,18 +7,43 @@
 //   - « Fête saisonnière » (festival): an ambiance (snow, shadows, fireworks) and optionally an EXISTING cosmetic of
 //     the catalogue, won (player_won_rewards « event:<id> », like a gift) by a player with a verified campaign run
 //     received during the event; kept for good.
+// 2.166 (migration 0344):
+//   - « Éclipse » (eclipse): ambiance `eclipse` over one campaign planet (`planet`); its optional cosmetic is won with a
+//     verified run of a level of that planet received during it;
+//   - « Comète rare » (comet): each verified campaign run received during it draws on the server (crypto RNG) a
+//     fragment with probability `drop_chance`, `daily_cap` per player and UTC day (of the run's reception) at most, each
+//     run (attempt_id) drawn once (live_event_runs); `fragments_needed` fragments win `reward_cosmetic` (required);
+//   - « Boss errant » (wandering_boss): a community goal. A verified campaign run carries no damage dealt to a boss (the
+//     replay is checked for plausibility, not re-simulated), so a contribution is a VICTORY: one verified run of
+//     `level_id` (where `boss` is fought) received during the event; `goal` victories in all, then every player with
+//     one wins the cosmetic.
+// The draws and the cosmetics are settled when the player's rewards are read (GET /players/me/rewards, what may be
+// worn, GET /events/me): the runs counted are those RECEIVED during the event, whenever they are verified.
 // An event stopped early ends at its stopped_at (gone from GET /events); one that has not started may be deleted.
 
-import { audit } from "./auth";
+import { audit, requireAuth } from "./auth";
+import catalogJson from "./challengeCatalog.json";
+import type { ChallengeCatalog } from "./challenges";
 import cosmeticCatalog from "./cosmeticCatalog.json";
+import enemyCatalog from "./enemyCatalog.json";
 import { prizeItem } from "./challengeRewards";
 import { ApiError, Errors, json, nowIso, readJsonObject, type Ctx } from "./http";
 import { RULES, rateLimit } from "./ratelimit";
 import type { SiteAuth } from "./site";
 import { UUID_RE, Validator } from "./validate";
 
-export const EVENT_KINDS = ["star_shower", "bonus_weekend", "festival"] as const;
-export const AMBIANCES = ["", "shooting_stars", "snow", "shadows", "fireworks"] as const;
+export const EVENT_KINDS = ["star_shower", "bonus_weekend", "festival", "eclipse", "comet", "wandering_boss"] as const;
+export const AMBIANCES = ["", "shooting_stars", "snow", "shadows", "fireworks", "eclipse"] as const;
+/** A comet's settings: its chance per run, its fragments per player and UTC day, the fragments that win its cosmetic. */
+export const COMET = {
+    drop_chance: { min: 0.01, max: 1, default: 0.2 },
+    daily_cap: { min: 1, max: 20, default: 3 },
+    fragments_needed: { min: 1, max: 100, default: 10 },
+} as const;
+/** A wandering boss's goal: victories of the community. */
+export const GOAL_MAX = 1_000_000;
+/** The runs of a comet drawn per call (the rest at the next read). */
+const DRAWS_MAX = 100;
 export const TITLE_MAX = 60;
 export const BODY_MAX = 240;
 export const MAX_DAYS = 31;
@@ -26,11 +51,29 @@ export const MULTIPLIER_MAX = 3;
 const DAY_MS = 86400 * 1000;
 /** GET /events: the events going on and those starting within this many days. */
 const UPCOMING_DAYS = 7;
+/** GET /events/me: the events ended within this many days. */
+const MINE_DAYS = 7;
 /** The site's list: the events ended within this many days. */
 const PAST_DAYS = 30;
 /** What new Date().toISOString() writes (the server's own dates compare as text). */
 const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/;
-const FIELDS = ["kind", "title_fr", "title_en", "body_fr", "body_en", "starts_at", "ends_at", "lumen_multiplier", "reward_multiplier", "ambiance", "reward_cosmetic"];
+const FIELDS = ["kind", "title_fr", "title_en", "body_fr", "body_en", "starts_at", "ends_at", "lumen_multiplier", "reward_multiplier", "ambiance", "reward_cosmetic",
+    "planet", "drop_chance", "daily_cap", "fragments_needed", "boss", "level_id", "goal"];
+/** The fields of one kind only (2.166). */
+const KIND_FIELDS: Record<string, readonly string[]> = {
+    eclipse: ["planet"],
+    comet: ["drop_chance", "daily_cap", "fragments_needed"],
+    wandering_boss: ["boss", "level_id", "goal"],
+};
+
+const CAMPAIGN = catalogJson as ChallengeCatalog;
+const ENEMY_NAMES = new Map((enemyCatalog as { enemies: { id: string; name: string }[] }).enemies.map((e) => [e.id, e.name]));
+/** An eclipse's choices: the planets of the campaign (src/challengeCatalog.json). */
+const PLANETS = Object.entries(CAMPAIGN.planets ?? {}).map(([id, name]) => ({ id, name }));
+/** A wandering boss's choices: each boss of the campaign (src/enemyCatalog.json) with a level where it is fought. */
+const BOSS_CHOICES = Object.entries(CAMPAIGN.levels).flatMap(([levelId, l]) =>
+    (l.bosses ?? []).filter((b) => ENEMY_NAMES.has(b)).map((boss) => ({ boss, boss_name: ENEMY_NAMES.get(boss)!, level_id: levelId, level_name: l.name, planet: l.planet })),
+);
 
 export interface LiveEventRow {
     id: string;
@@ -49,7 +92,25 @@ export interface LiveEventRow {
     created_by: string | null;
     created_at: string;
     updated_at: string;
+    planet: string | null;
+    drop_chance: number | null;
+    daily_cap: number | null;
+    fragments_needed: number | null;
+    boss: string | null;
+    level_id: string | null;
+    goal: number | null;
+    /** A wandering boss's community progress (PROGRESS), read with the row. */
+    progress?: number | null;
 }
+
+/** SQL, for an event `e`: a VERIFIED campaign run `r` received during it (one stopped early ends at its stop). */
+const RECEIVED = "r.verification_status = 'VERIFIED' AND r.created_at >= e.starts_at AND r.created_at < COALESCE(e.stopped_at, e.ends_at)";
+/** SQL: the runs of the player ?1 the event `e` counts: an eclipse's on its planet, a wandering boss's on its level. */
+const MY_RUNS = `FROM records r WHERE r.player_id = ?1 AND ${RECEIVED} AND (e.level_id IS NULL OR r.level_id = e.level_id)
+    AND (e.planet IS NULL OR r.level_id IN (SELECT l.id FROM levels l WHERE l.planet_id = e.planet))`;
+/** SQL: a wandering boss's victories, every player's runs of its level (each run once), else NULL. */
+const PROGRESS = `CASE WHEN e.kind = 'wandering_boss' THEN
+    (SELECT COUNT(DISTINCT r.player_id || ' ' || r.attempt_id) FROM records r WHERE r.level_id = e.level_id AND ${RECEIVED}) END`;
 
 /** The game's contract (GET /events): the French texts as `title` / `body`, the English beside them (empty: French). */
 function publicJson(r: LiveEventRow) {
@@ -66,34 +127,102 @@ function publicJson(r: LiveEventRow) {
         reward_multiplier: r.reward_multiplier,
         ambiance: r.ambiance,
         reward_cosmetic: r.reward_cosmetic,
+        planet: r.planet,
+        fragments_needed: r.fragments_needed,
+        boss: r.boss,
+        level_id: r.level_id,
+        goal: r.goal,
+        progress: r.progress ?? null,
     };
 }
 
 /** GET /events (no account, cached at the edge): `{now, events}`, not stopped, ending after now, starting within 7 days. */
 export async function publicList(ctx: Ctx): Promise<Response> {
     const now = Date.now();
-    const rows = await ctx.env.DB.prepare("SELECT * FROM live_events WHERE stopped_at IS NULL AND ends_at > ?1 AND starts_at < ?2 ORDER BY starts_at, id")
+    const rows = await ctx.env.DB.prepare(`SELECT e.*, ${PROGRESS} AS progress FROM live_events e WHERE e.stopped_at IS NULL AND e.ends_at > ?1 AND e.starts_at < ?2 ORDER BY e.starts_at, e.id`)
         .bind(new Date(now).toISOString(), new Date(now + UPCOMING_DAYS * DAY_MS).toISOString())
         .all<LiveEventRow>();
     return json(ctx, { now: new Date(now).toISOString(), events: rows.results.map(publicJson) });
 }
 
+/** A draw in [0, 1) from the Worker's crypto RNG (never the client's). */
+export const cryptoRandom = (): number => crypto.getRandomValues(new Uint32Array(1))[0]! / 2 ** 32;
+
 /**
- * The cosmetics of the festivals for `playerId`: each event's reward_cosmetic once the player has a VERIFIED campaign
- * run (records) received during that event, written like the other won rewards (INSERT OR IGNORE: never twice, never
- * taken back). Called where the rewards are read (GET /players/me/rewards) and where what may be worn is decided.
+ * The comets' draws of `playerId`: each VERIFIED campaign run received during a comet and not drawn yet (one per
+ * attempt_id: a run counted in several categories is one run) gives a fragment when `random()` < drop_chance, unless the
+ * player already has daily_cap fragments of that comet on the UTC day the run was received. INSERT OR IGNORE on
+ * (event, player, run): a run is drawn once, even by two reads at the same time.
  */
-export async function grantEventRewards(ctx: Ctx, playerId: string): Promise<void> {
+export async function drawComets(ctx: Pick<Ctx, "env">, playerId: string, random: () => number = cryptoRandom): Promise<void> {
+    const now = nowIso();
+    const runs = await ctx.env.DB.prepare(
+        `SELECT e.id, e.drop_chance, e.daily_cap, r.attempt_id, MIN(r.created_at) AS at
+         FROM live_events e JOIN records r ON r.player_id = ?1 AND ${RECEIVED}
+         WHERE e.kind = 'comet' AND e.starts_at <= ?2
+           AND NOT EXISTS (SELECT 1 FROM live_event_runs d WHERE d.event_id = e.id AND d.player_id = ?1 AND d.attempt_id = r.attempt_id)
+         GROUP BY e.id, r.attempt_id ORDER BY at, r.attempt_id LIMIT ?3`,
+    )
+        .bind(playerId, now, DRAWS_MAX)
+        .all<{ id: string; drop_chance: number; daily_cap: number; attempt_id: string; at: string }>();
+    if (!runs.results.length) return;
+    await ctx.env.DB.batch(
+        runs.results.map((r) =>
+            ctx.env.DB.prepare(
+                `INSERT OR IGNORE INTO live_event_runs (event_id, player_id, attempt_id, day, fragment, drawn_at)
+                 SELECT ?1, ?2, ?3, ?4, CASE WHEN ?5 = 1 AND (SELECT COALESCE(SUM(fragment), 0) FROM live_event_runs
+                                                        WHERE event_id = ?1 AND player_id = ?2 AND day = ?4) < ?6 THEN 1 ELSE 0 END, ?7`,
+            ).bind(r.id, playerId, r.attempt_id, r.at.slice(0, 10), random() < r.drop_chance ? 1 : 0, r.daily_cap, now),
+        ),
+    );
+}
+
+/**
+ * The cosmetics of the events for `playerId`, written like the other won rewards (INSERT OR IGNORE: never twice, never
+ * taken back), each event's reward_cosmetic once:
+ *   - a comet: the player's fragments reach fragments_needed (drawn first, drawComets);
+ *   - a wandering boss: the community's victories reach its goal and the player has one;
+ *   - any other event: the player has a VERIFIED campaign run received during it (an eclipse: of a level of its planet).
+ * Called where the rewards are read (GET /players/me/rewards, GET /events/me) and where what may be worn is decided.
+ */
+export async function grantEventRewards(ctx: Ctx, playerId: string, random: () => number = cryptoRandom): Promise<void> {
+    await drawComets(ctx, playerId, random);
     await ctx.env.DB.prepare(
         `INSERT OR IGNORE INTO player_won_rewards (player_id, challenge_id, reward_kind, reward_ref, granted_at)
          SELECT p.id, 'event:' || e.id, 'item', e.reward_cosmetic, ?2
          FROM live_events e JOIN players p ON p.id = ?1 AND p.account_status = 'active'
          WHERE e.reward_cosmetic IS NOT NULL AND e.starts_at <= ?2
-           AND EXISTS (SELECT 1 FROM records r WHERE r.player_id = ?1 AND r.verification_status = 'VERIFIED'
-                       AND r.created_at >= e.starts_at AND r.created_at < COALESCE(e.stopped_at, e.ends_at))`,
+           AND CASE e.kind
+                 WHEN 'comet' THEN (SELECT COALESCE(SUM(d.fragment), 0) FROM live_event_runs d WHERE d.event_id = e.id AND d.player_id = ?1) >= e.fragments_needed
+                 WHEN 'wandering_boss' THEN EXISTS (SELECT 1 ${MY_RUNS}) AND ${PROGRESS} >= e.goal
+                 ELSE EXISTS (SELECT 1 ${MY_RUNS}) END`,
     )
         .bind(playerId, nowIso())
         .run();
+}
+
+/**
+ * GET /events/me — the player of the SESSION only (nothing read from the request): `{now, events: [{id, fragments,
+ * contribution, rewarded}]}` for the events going on and those ended within 7 days. `fragments`: a comet's (0 for
+ * the others); `contribution`: the player's verified runs the event counts (a wandering boss's: victories over its
+ * level); `rewarded`: its cosmetic won. The draws and cosmetics due are settled first.
+ */
+export async function myEvents(ctx: Ctx): Promise<Response> {
+    const auth = await requireAuth(ctx);
+    await grantEventRewards(ctx, auth.player.id);
+    const now = Date.now();
+    const rows = await ctx.env.DB.prepare(
+        `SELECT e.id, (SELECT COALESCE(SUM(d.fragment), 0) FROM live_event_runs d WHERE d.event_id = e.id AND d.player_id = ?1) AS fragments,
+                (SELECT COUNT(DISTINCT r.attempt_id) ${MY_RUNS}) AS contribution,
+                EXISTS (SELECT 1 FROM player_won_rewards w WHERE w.player_id = ?1 AND w.challenge_id = 'event:' || e.id) AS rewarded
+         FROM live_events e WHERE e.starts_at <= ?2 AND COALESCE(e.stopped_at, e.ends_at) > ?3 ORDER BY e.starts_at, e.id`,
+    )
+        .bind(auth.player.id, new Date(now).toISOString(), new Date(now - MINE_DAYS * DAY_MS).toISOString())
+        .all<{ id: string; fragments: number; contribution: number; rewarded: number }>();
+    return json(ctx, {
+        now: new Date(now).toISOString(),
+        events: rows.results.map((r) => ({ id: r.id, fragments: r.fragments, contribution: r.contribution, rewarded: r.rewarded === 1 })),
+    });
 }
 
 // ------------------------------------------------------------------ the site (« Événements »)
@@ -120,7 +249,7 @@ const REWARD_CHOICES = (cosmeticCatalog as unknown as { items: { id: string; cat
 export async function siteList(ctx: Ctx): Promise<Response> {
     const now = nowIso();
     const rows = await ctx.env.DB.prepare(
-        `SELECT e.*, p.username AS created_by_username FROM live_events e LEFT JOIN players p ON p.id = e.created_by
+        `SELECT e.*, ${PROGRESS} AS progress, p.username AS created_by_username FROM live_events e LEFT JOIN players p ON p.id = e.created_by
          WHERE COALESCE(e.stopped_at, e.ends_at) > ?1 ORDER BY e.starts_at DESC, e.id`,
     )
         .bind(new Date(Date.now() - PAST_DAYS * DAY_MS).toISOString())
@@ -131,7 +260,9 @@ export async function siteList(ctx: Ctx): Promise<Response> {
         kinds: EVENT_KINDS,
         ambiances: AMBIANCES,
         cosmetics: REWARD_CHOICES,
-        limits: { title_max: TITLE_MAX, body_max: BODY_MAX, max_days: MAX_DAYS, multiplier_max: MULTIPLIER_MAX, past_days: PAST_DAYS },
+        planets: PLANETS,
+        bosses: BOSS_CHOICES,
+        limits: { title_max: TITLE_MAX, body_max: BODY_MAX, max_days: MAX_DAYS, multiplier_max: MULTIPLIER_MAX, past_days: PAST_DAYS, comet: COMET, goal_max: GOAL_MAX },
     });
 }
 
@@ -160,9 +291,20 @@ interface EventFields {
     reward_multiplier: number;
     ambiance: string;
     reward_cosmetic: string | null;
+    planet: string | null;
+    drop_chance: number | null;
+    daily_cap: number | null;
+    fragments_needed: number | null;
+    boss: string | null;
+    level_id: string | null;
+    goal: number | null;
 }
 
-/** Every field checked (nothing trusted): the kind, the texts, ISO UTC dates, the multipliers, the ambiance, the reward. */
+/**
+ * Every field checked (nothing trusted): the kind, the texts, ISO UTC dates, the multipliers, the ambiance, the reward,
+ * and the fields of the kind (2.166), refused on another kind: an eclipse's planet of the campaign; a comet's settings
+ * (defaults when left out) and its cosmetic; a wandering boss's boss, a campaign level where it is fought, its goal.
+ */
 function readFields(body: Record<string, unknown>): EventFields {
     const v = new Validator(body, FIELDS);
     const kind = v.oneOf("kind", EVENT_KINDS);
@@ -177,7 +319,21 @@ function readFields(body: Record<string, unknown>): EventFields {
     const ambiance = v.oneOf("ambiance", AMBIANCES);
     const cosmetic = v.str("reward_cosmetic", { min: 1, max: 64, optional: true }) ?? null;
     if (cosmetic !== null && !prizeItem(cosmetic)) v.fail("reward_cosmetic", "cosmétique inconnu du catalogue (ou élément par défaut)");
+    const planet = v.str("planet", { min: 1, max: 64, optional: kind !== "eclipse" }) ?? null;
+    const drop = v.num("drop_chance", { min: COMET.drop_chance.min, max: COMET.drop_chance.max, optional: true });
+    const cap = v.int("daily_cap", { min: COMET.daily_cap.min, max: COMET.daily_cap.max, optional: true });
+    const needed = v.int("fragments_needed", { min: COMET.fragments_needed.min, max: COMET.fragments_needed.max, optional: true });
+    const boss = v.str("boss", { min: 1, max: 64, optional: kind !== "wandering_boss" }) ?? null;
+    const levelId = v.str("level_id", { min: 1, max: 64, optional: kind !== "wandering_boss" }) ?? null;
+    const goal = v.int("goal", { min: 1, max: GOAL_MAX, optional: kind !== "wandering_boss" }) ?? null;
+    if (kind) for (const [own, fields] of Object.entries(KIND_FIELDS)) if (own !== kind) for (const f of fields) if (v.has(f)) v.fail(f, "réservé à une autre sorte d'événement");
     v.done();
+    if (kind === "eclipse" && !PLANETS.some((p) => p.id === planet))
+        throw new ApiError(400, "EVENT_PLANET_UNKNOWN", "Une éclipse se fait sur une planète de la campagne.", { planets: PLANETS.map((p) => p.id) });
+    if (kind === "comet" && cosmetic === null) throw new ApiError(400, "EVENT_REWARD_REQUIRED", "Une comète rare offre un cosmétique : choisis-le.");
+    if (kind === "wandering_boss" && !BOSS_CHOICES.some((c) => c.boss === boss && c.level_id === levelId))
+        throw new ApiError(400, "EVENT_BOSS_NOT_IN_LEVEL", "Ce boss n'est pas combattu dans ce niveau de la campagne.");
+    const comet = kind === "comet";
     return {
         kind: kind!,
         title_fr: title_fr!,
@@ -190,8 +346,35 @@ function readFields(body: Record<string, unknown>): EventFields {
         reward_multiplier: reward!,
         ambiance: ambiance!,
         reward_cosmetic: cosmetic,
+        planet,
+        drop_chance: comet ? (drop ?? COMET.drop_chance.default) : null,
+        daily_cap: comet ? (cap ?? COMET.daily_cap.default) : null,
+        fragments_needed: comet ? (needed ?? COMET.fragments_needed.default) : null,
+        boss,
+        level_id: levelId,
+        goal,
     };
 }
+
+/** The fields an event takes from the form (the same for a creation and an edit). */
+const formOf = (f: EventFields) => ({
+    kind: f.kind,
+    title_fr: f.title_fr,
+    title_en: f.title_en,
+    body_fr: f.body_fr,
+    body_en: f.body_en,
+    lumen_multiplier: f.lumen_multiplier,
+    reward_multiplier: f.reward_multiplier,
+    ambiance: f.ambiance,
+    reward_cosmetic: f.reward_cosmetic,
+    planet: f.planet,
+    drop_chance: f.drop_chance,
+    daily_cap: f.daily_cap,
+    fragments_needed: f.fragments_needed,
+    boss: f.boss,
+    level_id: f.level_id,
+    goal: f.goal,
+});
 
 /** The dates once the start is known: after now, after the start, 31 days at most. */
 function checkDates(starts: number, ends: number, now: number): void {
@@ -224,7 +407,7 @@ async function journal(ctx: Ctx, auth: SiteAuth, action: string, r: LiveEventRow
 }
 
 async function answer(ctx: Ctx, id: string, status = 200): Promise<Response> {
-    const row = await ctx.env.DB.prepare("SELECT e.*, p.username AS created_by_username FROM live_events e LEFT JOIN players p ON p.id = e.created_by WHERE e.id = ?1")
+    const row = await ctx.env.DB.prepare(`SELECT e.*, ${PROGRESS} AS progress, p.username AS created_by_username FROM live_events e LEFT JOIN players p ON p.id = e.created_by WHERE e.id = ?1`)
         .bind(id)
         .first<LiveEventRow & { created_by_username: string | null }>();
     return json(ctx, { event: siteJson(row!, nowIso()) }, { status });
@@ -244,17 +427,9 @@ export async function siteCreate(ctx: Ctx, auth: SiteAuth): Promise<Response> {
     const at = new Date(now).toISOString();
     const row: LiveEventRow = {
         id,
-        kind: f.kind,
-        title_fr: f.title_fr,
-        title_en: f.title_en,
-        body_fr: f.body_fr,
-        body_en: f.body_en,
+        ...formOf(f),
         starts_at: new Date(starts).toISOString(),
         ends_at: new Date(f.ends).toISOString(),
-        lumen_multiplier: f.lumen_multiplier,
-        reward_multiplier: f.reward_multiplier,
-        ambiance: f.ambiance,
-        reward_cosmetic: f.reward_cosmetic,
         stopped_at: null,
         created_by: auth.player.id,
         created_at: at,
@@ -262,9 +437,11 @@ export async function siteCreate(ctx: Ctx, auth: SiteAuth): Promise<Response> {
     };
     await ctx.env.DB.prepare(
         `INSERT INTO live_events (id, kind, title_fr, title_en, body_fr, body_en, starts_at, ends_at, lumen_multiplier, reward_multiplier, ambiance,
-           reward_cosmetic, stopped_at, created_by, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, NULL, ?13, ?14, ?14)`,
+           reward_cosmetic, stopped_at, created_by, created_at, updated_at, planet, drop_chance, daily_cap, fragments_needed, boss, level_id, goal)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, NULL, ?13, ?14, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21)`,
     )
-        .bind(id, row.kind, row.title_fr, row.title_en, row.body_fr, row.body_en, row.starts_at, row.ends_at, row.lumen_multiplier, row.reward_multiplier, row.ambiance, row.reward_cosmetic, row.created_by, at)
+        .bind(id, row.kind, row.title_fr, row.title_en, row.body_fr, row.body_en, row.starts_at, row.ends_at, row.lumen_multiplier, row.reward_multiplier, row.ambiance, row.reward_cosmetic, row.created_by, at,
+            row.planet, row.drop_chance, row.daily_cap, row.fragments_needed, row.boss, row.level_id, row.goal)
         .run();
     await journal(ctx, auth, "admin_event_created", row);
     return answer(ctx, id, 201);
@@ -287,25 +464,19 @@ export async function siteUpdate(ctx: Ctx, auth: SiteAuth): Promise<Response> {
     checkDates(starts, f.ends, now);
     const row: LiveEventRow = {
         ...cur,
-        kind: f.kind,
-        title_fr: f.title_fr,
-        title_en: f.title_en,
-        body_fr: f.body_fr,
-        body_en: f.body_en,
+        ...formOf(f),
         starts_at: new Date(starts).toISOString(),
         ends_at: new Date(f.ends).toISOString(),
-        lumen_multiplier: f.lumen_multiplier,
-        reward_multiplier: f.reward_multiplier,
-        ambiance: f.ambiance,
-        reward_cosmetic: f.reward_cosmetic,
         updated_at: nowS,
     };
     const r = await ctx.env.DB.prepare(
         `UPDATE live_events SET kind = ?2, title_fr = ?3, title_en = ?4, body_fr = ?5, body_en = ?6, starts_at = ?7, ends_at = ?8, lumen_multiplier = ?9,
-           reward_multiplier = ?10, ambiance = ?11, reward_cosmetic = ?12, updated_at = ?13
+           reward_multiplier = ?10, ambiance = ?11, reward_cosmetic = ?12, updated_at = ?13, planet = ?15, drop_chance = ?16, daily_cap = ?17,
+           fragments_needed = ?18, boss = ?19, level_id = ?20, goal = ?21
          WHERE id = ?1 AND stopped_at IS NULL AND ends_at > ?13 AND starts_at = ?14`,
     )
-        .bind(cur.id, row.kind, row.title_fr, row.title_en, row.body_fr, row.body_en, row.starts_at, row.ends_at, row.lumen_multiplier, row.reward_multiplier, row.ambiance, row.reward_cosmetic, nowS, cur.starts_at)
+        .bind(cur.id, row.kind, row.title_fr, row.title_en, row.body_fr, row.body_en, row.starts_at, row.ends_at, row.lumen_multiplier, row.reward_multiplier, row.ambiance, row.reward_cosmetic, nowS, cur.starts_at,
+            row.planet, row.drop_chance, row.daily_cap, row.fragments_needed, row.boss, row.level_id, row.goal)
         .run();
     if (!r.meta.changes) throw Errors.conflict("EVENT_CHANGED", "Cet événement vient de changer : recharge la page.");
     await journal(ctx, auth, "admin_event_updated", row);

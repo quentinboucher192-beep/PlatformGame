@@ -72,6 +72,24 @@ export class Validator {
         return v;
     }
 
+    /** A finite number (not only an integer) between `min` and `max`. */
+    num(field: string, opt: { min: number; max: number; optional?: boolean }): number | undefined {
+        const v = this.obj[field];
+        if (v === undefined || v === null) {
+            if (!opt.optional) this.fail(field, "obligatoire");
+            return undefined;
+        }
+        if (typeof v !== "number" || !Number.isFinite(v)) {
+            this.fail(field, "doit être un nombre");
+            return undefined;
+        }
+        if (v < opt.min || v > opt.max) {
+            this.fail(field, `doit être entre ${opt.min} et ${opt.max}`);
+            return undefined;
+        }
+        return v;
+    }
+
     bool(field: string, opt: { optional?: boolean } = {}): boolean | undefined {
         const v = this.obj[field];
         if (v === undefined || v === null) {

@@ -345,7 +345,7 @@ dialog.shot-dialog { max-width: min(96vw, 1400px); }
 .events-lists > .status-line:empty { display: none; }
 .event-form { display: flex; flex-direction: column; gap: .75rem; }
 .event-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .75rem; }
-.event-row > [hidden] { display: none; }
+.event-row > [hidden], .event-form > [hidden] { display: none; }
 fieldset.event-group { border: 1px solid var(--border); border-radius: 8px; padding: .5rem .75rem .7rem; gap: .6rem; }
 fieldset.event-group legend { padding: 0 .3rem; overflow-wrap: anywhere; }
 .event-form .field input[type="text"] { max-width: none; }

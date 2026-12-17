@@ -78,6 +78,8 @@ export interface CatalogLevel {
     gold_ms: number;
     /** May be drawn automatically (not EXTRÊME, no counted lives). */
     auto: boolean;
+    /** 2.166: the bosses fought in the level (enemy ids; a wandering boss of the events, liveEvents.ts). */
+    bosses?: string[];
 }
 
 export interface ChallengeCatalog {
@@ -85,6 +87,8 @@ export interface ChallengeCatalog {
     player_max_hearts: number;
     /** Power id -> its input (two powers on one input may replace each other). */
     powers: Record<string, string>;
+    /** 2.166: planet id -> its name (an eclipse of the events, liveEvents.ts). */
+    planets?: Record<string, string>;
     levels: Record<string, CatalogLevel>;
 }
 

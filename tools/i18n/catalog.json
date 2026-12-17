@@ -13552,6 +13552,12 @@
    ]
   },
   {
+   "fr": "Boss : {0} ({1})",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "boss battu",
    "where": [
     "ui/screens/OnlineMigration.cpp"
@@ -13588,9 +13594,27 @@
    ]
   },
   {
+   "fr": "Boss errant",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "Boss errant : un objectif de toute la communauté ; chaque victoire vérifiée sur le niveau du boss compte, et une fois l'objectif atteint, chaque joueur qui a participé gagne un cosmétique.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Boss et giga-boss",
    "where": [
     "game/content/AssetCatalog.cpp"
+   ]
+  },
+  {
+   "fr": "Boss et niveau",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -16237,6 +16261,13 @@
    ]
   },
   {
+   "fr": "Ce boss n'est pas combattu dans ce niveau de la campagne.",
+   "where": [
+    "server/site/api.js",
+    "server/src/liveEvents.ts"
+   ]
+  },
+  {
    "fr": "Ce boss n'est placé dans aucun niveau du jeu : il vient de l'éditeur d'ennemis ou d'un pack importé.",
    "where": [
     "ui/screens/BossStatsScene.cpp"
@@ -18770,6 +18801,12 @@
    ]
   },
   {
+   "fr": "Chance par partie (%)",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "change d'étage avant la lame",
    "where": [
     "game/raid/RaidBots.cpp"
@@ -19141,6 +19178,12 @@
    "fr": "Chaque partie d'un niveau se joue désormais de la même façon quel que soit le moment où vous l'atteignez : chaque ennemi tire ses propres choix et chaque zone entre deux points de contrôle attend votre arrivée. Aller plus vite n'est plus jamais puni par la chance. Les records, classements et replays d'avant ne sont plus comparables : à vous d'en établir de nouveaux !",
    "where": [
     "game/progression/NewsCenter.cpp"
+   ]
+  },
+  {
+   "fr": "Chaque partie de la campagne vérifiée reçue pendant l'événement tire un fragment sur le serveur avec cette chance ; le plafond compte par joueur et par jour UTC.",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -23378,6 +23421,18 @@
    "fr": "Comète du mois",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Comète rare",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "Comète rare : pendant l'événement, chaque niveau de la campagne terminé (partie vérifiée par le serveur) peut donner un fragment de comète, quelques-uns par jour au plus ; réunissez-en assez pour gagner un cosmétique.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -31198,6 +31253,12 @@
   },
   {
    "fr": "doit être un entier positif",
+   "where": [
+    "server/src/validate.ts"
+   ]
+  },
+  {
+   "fr": "doit être un nombre",
    "where": [
     "server/src/validate.ts"
    ]
@@ -42435,6 +42496,18 @@
    ]
   },
   {
+   "fr": "Fragments par jour au plus",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "Fragments pour le cosmétique",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "France",
    "where": [
     "data/online/countries.json",
@@ -42923,6 +42996,12 @@
    ]
   },
   {
+   "fr": "Gagné par chaque joueur connecté qui a une partie vérifiée d'un niveau de la planète éclipsée pendant l'événement ; gardé ensuite.",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "gagné par personne",
    "where": [
     "ui/screens/AdminCreations.cpp"
@@ -42956,6 +43035,12 @@
    "fr": "Gagné {0} · reste {1} jusqu'au repère suivant",
    "where": [
     "ui/screens/AdminTasMind.cpp"
+   ]
+  },
+  {
+   "fr": "Gagné, une fois l'objectif atteint, par chaque joueur qui a au moins une victoire ; gardé ensuite.",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -58979,6 +59064,12 @@
    ]
   },
   {
+   "fr": "Le jeu assombrit les niveaux de cette planète pendant l'événement.",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "Le jeu attend votre choix. Un pouvoir remplacé reste sur la tablette : revenez le reprendre quand vous voulez.",
    "where": [
     "ui/screens/PowerChoiceScene.cpp"
@@ -61028,6 +61119,12 @@
    "fr": "Le serveur n'en garde qu'une empreinte : une clé perdue se révoque et se recrée.",
    "where": [
     "server/site/keys.js"
+   ]
+  },
+  {
+   "fr": "Le serveur ne reçoit pas les dégâts infligés au boss : une victoire est une partie vérifiée de ce niveau reçue pendant l'événement.",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -73931,6 +74028,12 @@
    ]
   },
   {
+   "fr": "Objectif (victoires de la communauté)",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "Objectif : finir le niveau",
    "where": [
     "ui/screens/ChallengesScene.cpp"
@@ -74251,6 +74354,12 @@
    "fr": "Objets lâchés",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Obligatoire : gagné par chaque joueur qui réunit les fragments demandés ; gardé ensuite.",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -80947,6 +81056,7 @@
   {
    "fr": "Planète : {0}",
    "where": [
+    "server/site/events.js",
     "ui/screens/AdminTas.cpp"
    ]
   },
@@ -81026,6 +81136,12 @@
    "fr": "Planète à anneaux",
    "where": [
     "data/online/avatars.json"
+   ]
+  },
+  {
+   "fr": "Planète éclipsée",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -95090,6 +95206,12 @@
    "fr": "réservé aux rapports « zones », « wipe » et « mission »",
    "where": [
     "server/src/raidZones.ts"
+   ]
+  },
+  {
+   "fr": "réservé à une autre sorte d'événement",
+   "where": [
+    "server/src/liveEvents.ts"
    ]
   },
   {
@@ -112221,6 +112343,14 @@
    ]
   },
   {
+   "fr": "Une comète rare offre un cosmétique : choisis-le.",
+   "where": [
+    "server/site/api.js",
+    "server/site/events.js",
+    "server/src/liveEvents.ts"
+   ]
+  },
+  {
    "fr": "Une configuration (exemple)",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
@@ -113257,6 +113387,13 @@
    "fr": "Une éclipse et ses rayons au-dessus du portail.",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Une éclipse se fait sur une planète de la campagne.",
+   "where": [
+    "server/site/api.js",
+    "server/src/liveEvents.ts"
    ]
   },
   {
@@ -115695,6 +115832,12 @@
    "fr": "Victoires / essais",
    "where": [
     "ui/screens/PlanetMapScene.cpp"
+   ]
+  },
+  {
+   "fr": "Victoires : {0} / {1}",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -120536,6 +120679,12 @@
    ]
   },
   {
+   "fr": "{0} : un nombre entier de {1} à {2}.",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "{0} : un plan illisible",
    "where": [
     "game/content/BossStories.cpp"
@@ -122493,6 +122642,12 @@
    "where": [
     "server/site/journal.js",
     "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
+   "fr": "{0} fragments pour le cosmétique, {1} % de chance par partie, {2} par jour au plus",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -128964,7 +129119,14 @@
    "where": [
     "data/cosmetics/cosmetics.json",
     "data/enemies/echo_nyxara.json",
-    "data/enemies/nyxara.json"
+    "data/enemies/nyxara.json",
+    "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "Éclipse : un événement peut plonger une planète de la campagne dans l'ombre ; une partie vérifiée sur l'un de ses niveaux pendant l'éclipse peut offrir un cosmétique, que vous gardez ensuite.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {

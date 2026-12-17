@@ -1,4 +1,9 @@
 {
+  "2.166.0": [
+    "Éclipse : un événement peut plonger une planète de la campagne dans l'ombre ; une partie vérifiée sur l'un de ses niveaux pendant l'éclipse peut offrir un cosmétique, que vous gardez ensuite.",
+    "Comète rare : pendant l'événement, chaque niveau de la campagne terminé (partie vérifiée par le serveur) peut donner un fragment de comète, quelques-uns par jour au plus ; réunissez-en assez pour gagner un cosmétique.",
+    "Boss errant : un objectif de toute la communauté ; chaque victoire vérifiée sur le niveau du boss compte, et une fois l'objectif atteint, chaque joueur qui a participé gagne un cosmétique."
+  ],
   "2.165.0": [
     "Événements : le serveur peut maintenant lancer des événements, annoncés dans un bandeau du menu principal avec le temps qu'il leur reste (ou le temps avant leur début).",
     "Pluie d'étoiles : des étoiles filantes traversent le ciel de tous les niveaux et ton compagnon gagne deux fois plus de lumen, en plus du bonus du jour.",
