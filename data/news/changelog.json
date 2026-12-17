@@ -1,8 +1,8 @@
 {
   "2.166.0": [
-    "Éclipse : un événement assombrit tous les niveaux d'une planète (voile violet et ombres qui dérivent), le temps de l'événement.",
-    "Comète rare : pendant l'événement, chaque partie vérifiée peut donner un fragment de comète, tiré par le serveur ; le bandeau du menu principal compte vos fragments, et assez de fragments offrent le cosmétique de l'événement.",
-    "Boss errant : un objectif commun à tous les joueurs (des victoires vérifiées sur le niveau du boss), affiché dans le bandeau du menu principal avec votre part ; atteint, il récompense chaque joueur qui y a contribué."
+    "Éclipse : un événement peut plonger une planète de la campagne dans l'ombre (voile violet et ombres qui dérivent sur ses niveaux) ; une partie vérifiée sur l'un de ses niveaux pendant l'éclipse peut offrir un cosmétique, que vous gardez ensuite.",
+    "Comète rare : pendant l'événement, chaque niveau de la campagne terminé (partie vérifiée par le serveur) peut donner un fragment de comète, quelques-uns par jour au plus ; le bandeau du menu principal compte vos fragments, et assez de fragments offrent un cosmétique.",
+    "Boss errant : un objectif de toute la communauté ; chaque victoire vérifiée sur le niveau du boss compte, le bandeau du menu principal montre où en est l'objectif et votre part, et une fois l'objectif atteint, chaque joueur qui a participé gagne un cosmétique."
   ],
   "2.165.0": [
     "Événements : le serveur peut maintenant lancer des événements, annoncés dans un bandeau du menu principal avec le temps qu'il leur reste (ou le temps avant leur début).",

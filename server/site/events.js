@@ -1,5 +1,7 @@
 // « Événements » (2.165, docs/online/EVENTS.md): the events of the game, scheduled here and read by the game with
-// GET /events (no new game release): « Pluie d'étoiles », « Week-end bonus », « Fête saisonnière ». The list (going
+// GET /events (no new game release): « Pluie d'étoiles », « Week-end bonus », « Fête saisonnière », and (2.166)
+// « Éclipse » (a planet of the campaign), « Comète rare » (fragments drawn by the server), « Boss errant » (a goal of
+// the community, its progress shown in the list). The list (going
 // on, to come, ended within 30 days), a form to schedule or edit one (each kind pre-fills its defaults, every field
 // stays editable) with a preview of the game's banner, « Arrêter maintenant » and « Supprimer » after a confirmation.
 // Dates are shown and typed in this browser's time; the server keeps them in UTC and checks everything again.
@@ -11,8 +13,24 @@ import { N_, num, t, tn, when } from "./i18n.js";
 const HOUR = 3600 * 1000;
 const DAY = 24 * HOUR;
 
-const KINDS = { star_shower: N_("Pluie d'étoiles"), bonus_weekend: N_("Week-end bonus"), festival: N_("Fête saisonnière") };
-const AMBIANCES = { "": N_("Aucune"), shooting_stars: N_("Étoiles filantes"), snow: N_("Neige"), shadows: N_("Ombres"), fireworks: N_("Feux d'artifice") };
+const KINDS = {
+    star_shower: N_("Pluie d'étoiles"),
+    bonus_weekend: N_("Week-end bonus"),
+    festival: N_("Fête saisonnière"),
+    eclipse: N_("Éclipse"),
+    comet: N_("Comète rare"),
+    wandering_boss: N_("Boss errant"),
+};
+const AMBIANCES = { "": N_("Aucune"), shooting_stars: N_("Étoiles filantes"), snow: N_("Neige"), shadows: N_("Ombres"), fireworks: N_("Feux d'artifice"), eclipse: N_("Éclipse") };
+/** What the cosmetic offered takes, per kind (the others: a verified campaign run during the event). */
+const COSMETIC_HINTS = {
+    eclipse: N_("Gagné par chaque joueur connecté qui a une partie vérifiée d'un niveau de la planète éclipsée pendant l'événement ; gardé ensuite."),
+    comet: N_("Obligatoire : gagné par chaque joueur qui réunit les fragments demandés ; gardé ensuite."),
+    wandering_boss: N_("Gagné, une fois l'objectif atteint, par chaque joueur qui a au moins une victoire ; gardé ensuite."),
+};
+const DEFAULT_COSMETIC_HINT = N_("Gagné par chaque joueur connecté qui a une partie de la campagne vérifiée pendant l'événement ; gardé ensuite.");
+/** A wandering boss's goal proposed for a new event (victories of the community). */
+const DEFAULT_GOAL = 100;
 const CATEGORIES = { suit: N_("Combinaison"), trail: N_("Traînée"), frame: N_("Cadre d'avatar"), title: N_("Titre"), victory: N_("Effet de victoire") };
 const STATES = { active: N_("En cours"), upcoming: N_("À venir"), ended: N_("Terminé"), stopped: N_("Arrêté") };
 
@@ -40,6 +58,21 @@ const TEXTS = {
     nouvel_an: [
         ["Nouvel an", "New Year"],
         ["Des feux d'artifice éclatent à la sortie de chaque niveau : bonne année !", "Fireworks burst at every level exit: happy New Year!"],
+    ],
+    eclipse: [
+        ["Éclipse", "Eclipse"],
+        ["Une éclipse plonge une planète dans l'ombre : ses niveaux se jouent sous un ciel noirci.", "An eclipse plunges a planet into shadow: its levels are played under a darkened sky."],
+    ],
+    comet: [
+        ["Comète rare", "Rare comet"],
+        [
+            "Une comète traverse le ciel : chaque niveau de la campagne terminé peut te donner un de ses fragments. Réunis-les pour gagner une récompense !",
+            "A comet streaks across the sky: every campaign level you finish may give you one of its fragments. Collect them to win a reward!",
+        ],
+    ],
+    wandering_boss: [
+        ["Boss errant", "Wandering boss"],
+        ["Un boss errant menace la galaxie : battez-le tous ensemble, chaque victoire compte pour la communauté !", "A wandering boss threatens the galaxy: defeat it together, every victory counts for the community!"],
     ],
 };
 /** The festivals: their name, their days (month from 0, day; the end at 00:00 of its day) and their ambiance. */
@@ -83,6 +116,11 @@ function defaultsOf(kind, festival, now = Date.now()) {
         const e = new Date(s);
         e.setDate(e.getDate() + 2);
         return { start: s.getTime(), end: e.getTime(), lumen: 2, reward: 2, ambiance: "", texts: TEXTS.bonus_weekend };
+    }
+    if (TEXTS[kind]) {
+        // An eclipse: 48 h; a comet or a wandering boss: a week, from the next hour.
+        const start = nextHour(now);
+        return { start, end: start + (kind === "eclipse" ? 48 : 7 * 24) * HOUR, lumen: 1, reward: 1, ambiance: kind === "eclipse" ? "eclipse" : "", texts: TEXTS[kind] };
     }
     const f = FESTIVALS[festival] ?? FESTIVALS.noel;
     // The first one that has not ended (from last year's: a Noël going on in January); already started, it starts now.
@@ -132,6 +170,9 @@ function cosmeticText(c) {
     return `${tn(c.name)} (${t(CATEGORIES[c.category] ?? c.category)})`;
 }
 
+const planetName = (id) => tn(E.data.planets?.find((p) => p.id === id)?.name ?? id);
+const bossOf = (ev) => E.data.bosses?.find((c) => c.boss === ev.boss && c.level_id === ev.level_id);
+
 const multiplierOptions = (selected) =>
     [1, 2, 3].map((n) => h("option", { value: String(n), selected: n === selected }, n === 1 ? t("×1 (normal)") : `×${n}`));
 
@@ -169,7 +210,60 @@ function renderForm() {
         h("option", { value: "" }, t("Aucune")),
         [...byCategory].map(([cat, items]) => h("optgroup", { label: t(CATEGORIES[cat] ?? cat) }, items.map((c) => h("option", { value: c.id, translate: "no" }, tn(c.name))))),
     );
+    // 2.166: the fields of one kind.
+    const integer = (id, min, max) => h("input", { type: "number", id, min: String(min), max: String(max), step: "1", inputmode: "numeric" });
+    const comet = lim.comet;
+    const planet = h("select", { id: "event-planet" }, (d.planets ?? []).map((p) => h("option", { value: p.id, translate: "no" }, tn(p.name))));
+    const chance = integer("event-chance", Math.round(comet.drop_chance.min * 100), Math.round(comet.drop_chance.max * 100));
+    const cap = integer("event-cap", comet.daily_cap.min, comet.daily_cap.max);
+    const needed = integer("event-needed", comet.fragments_needed.min, comet.fragments_needed.max);
+    const byPlanet = new Map();
+    for (const c of d.bosses ?? []) (byPlanet.get(c.planet) ?? byPlanet.set(c.planet, []).get(c.planet)).push(c);
+    const boss = h(
+        "select",
+        { id: "event-boss" },
+        [...byPlanet].map(([p, list]) =>
+            h("optgroup", { label: planetName(p) }, list.map((c) => h("option", { value: `${c.boss}|${c.level_id}`, translate: "no" }, `${tn(c.boss_name)} — ${tn(c.level_name)}`))),
+        ),
+    );
+    const goal = integer("event-goal", 1, lim.goal_max);
+    const eclipseGroup = h(
+        "fieldset",
+        { class: "field event-group" },
+        h("legend", {}, t("Éclipse")),
+        field("event-planet", t("Planète éclipsée"), planet, t("Le jeu assombrit les niveaux de cette planète pendant l'événement.")),
+    );
+    const cometGroup = h(
+        "fieldset",
+        { class: "field event-group", "aria-describedby": "event-comet-hint" },
+        h("legend", {}, t("Comète rare")),
+        h(
+            "div",
+            { class: "event-row" },
+            field("event-chance", t("Chance par partie (%)"), chance),
+            field("event-cap", t("Fragments par jour au plus"), cap),
+            field("event-needed", t("Fragments pour le cosmétique"), needed),
+        ),
+        h(
+            "p",
+            { class: "dim small", id: "event-comet-hint" },
+            t("Chaque partie de la campagne vérifiée reçue pendant l'événement tire un fragment sur le serveur avec cette chance ; le plafond compte par joueur et par jour UTC."),
+        ),
+    );
+    const bossGroup = h(
+        "fieldset",
+        { class: "field event-group", "aria-describedby": "event-boss-hint" },
+        h("legend", {}, t("Boss errant")),
+        h("div", { class: "event-row" }, field("event-boss", t("Boss et niveau"), boss), field("event-goal", t("Objectif (victoires de la communauté)"), goal)),
+        h(
+            "p",
+            { class: "dim small", id: "event-boss-hint" },
+            t("Le serveur ne reçoit pas les dégâts infligés au boss : une victoire est une partie vérifiée de ce niveau reçue pendant l'événement."),
+        ),
+    );
     const preview = h("div", { class: "event-previews" });
+    const cosmeticField = field("event-cosmetic", t("Cosmétique offert"), cosmetic, t(DEFAULT_COSMETIC_HINT));
+    const cosmeticHint = cosmeticField.querySelector("#event-cosmetic-hint");
     const status = h("p", { class: "status-line", role: "status" });
     const submit = h("button", { type: "submit", class: "button primary" }, ev ? t("Enregistrer") : t("Programmer l'événement"));
     const cancel = ev ? h("button", { type: "button", class: "button ghost" }, t("Annuler la modification")) : null;
@@ -187,9 +281,17 @@ function renderForm() {
         reward.value = String(v.reward);
         ambiance.value = v.ambiance;
         cosmetic.value = "";
+        put(chance, String(Math.round(comet.drop_chance.default * 100)));
+        put(cap, String(comet.daily_cap.default));
+        put(needed, String(comet.fragments_needed.default));
+        put(goal, String(DEFAULT_GOAL));
     };
     const showFestival = () => {
         festivalField.hidden = !!ev || kind.value !== "festival";
+        eclipseGroup.hidden = kind.value !== "eclipse";
+        cometGroup.hidden = kind.value !== "comet";
+        bossGroup.hidden = kind.value !== "wandering_boss";
+        cosmeticHint.textContent = t(COSMETIC_HINTS[kind.value] ?? DEFAULT_COSMETIC_HINT);
     };
 
     fill(lumen, multiplierOptions(ev?.lumen_multiplier ?? 1));
@@ -204,6 +306,12 @@ function renderForm() {
         put(end, toLocalInput(Date.parse(ev.ends_at)));
         ambiance.value = ev.ambiance;
         cosmetic.value = ev.reward_cosmetic ?? "";
+        if (ev.planet) planet.value = ev.planet;
+        put(chance, String(Math.round((ev.drop_chance ?? comet.drop_chance.default) * 100)));
+        put(cap, String(ev.daily_cap ?? comet.daily_cap.default));
+        put(needed, String(ev.fragments_needed ?? comet.fragments_needed.default));
+        if (ev.boss) boss.value = `${ev.boss}|${ev.level_id}`;
+        put(goal, String(ev.goal ?? DEFAULT_GOAL));
     } else {
         kind.value = E.kind ?? "star_shower";
         prefill();
@@ -267,8 +375,11 @@ function renderForm() {
             field("event-lumen", t("Lumen du compagnon"), lumen, t("Appliqué par le jeu à son compagnon.")),
             field("event-reward", t("Récompenses des défis"), reward, t("Un défi réussi pendant l'événement compte pour autant de défis (parties vérifiées par le serveur).")),
         ),
+        eclipseGroup,
+        cometGroup,
+        bossGroup,
         field("event-ambiance", t("Ambiance des niveaux"), ambiance),
-        field("event-cosmetic", t("Cosmétique offert"), cosmetic, t("Gagné par chaque joueur connecté qui a une partie de la campagne vérifiée pendant l'événement ; gardé ensuite.")),
+        cosmeticField,
         h("section", { class: "event-preview", "aria-labelledby": "event-preview-title" }, h("h3", { id: "event-preview-title" }, t("Aperçu de la bannière")), preview),
         h("div", { class: "actions" }, submit, cancel),
         status,
@@ -289,6 +400,17 @@ function renderForm() {
         renderForm();
         E.formCard.querySelector("h2")?.focus();
     });
+    /** An integer field of the kind out of its bounds, or a comet without its cosmetic: [message, field]; else null. */
+    const kindProblem = () => {
+        const fields = { comet: [chance, cap, needed], wandering_boss: [goal] }[kind.value] ?? [];
+        for (const input of fields) {
+            const v = Number(input.value);
+            if (!input.value || !Number.isInteger(v) || v < Number(input.min) || v > Number(input.max))
+                return [t("{0} : un nombre entier de {1} à {2}.", form.querySelector(`label[for="${input.id}"]`)?.textContent ?? "", Number(input.min), Number(input.max)), input];
+        }
+        if (kind.value === "comet" && !cosmetic.value) return [t("Une comète rare offre un cosmétique : choisis-le."), cosmetic];
+        return null;
+    };
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
         const s = startMs();
@@ -303,7 +425,7 @@ function renderForm() {
                   ? [t("Un événement dure {0} jours au plus.", lim.max_days), end]
                   : e <= Date.now()
                     ? [t("La fin est déjà passée."), end]
-                    : null;
+                    : kindProblem();
         if (problem) {
             say(status, problem[0], true);
             problem[1].focus();
@@ -322,6 +444,13 @@ function renderForm() {
             ambiance: ambiance.value,
             reward_cosmetic: cosmetic.value || null,
         };
+        // The fields of the kind only (the server refuses those of another kind).
+        if (kind.value === "eclipse") payload.planet = planet.value;
+        if (kind.value === "comet") Object.assign(payload, { drop_chance: Number(chance.value) / 100, daily_cap: Number(cap.value), fragments_needed: Number(needed.value) });
+        if (kind.value === "wandering_boss") {
+            const [b, level] = boss.value.split("|");
+            Object.assign(payload, { boss: b, level_id: level, goal: Number(goal.value) });
+        }
         submit.disabled = true;
         say(status, ev ? t("Enregistrement…") : t("Programmation…"));
         try {
@@ -398,6 +527,10 @@ function itemOf(ev) {
         t("Récompenses des défis ×{0}", ev.reward_multiplier),
         t("Ambiance : {0}", t(AMBIANCES[ev.ambiance] ?? ev.ambiance)),
         ev.reward_cosmetic ? t("Cosmétique : {0}", ev.reward ? cosmeticText(ev.reward) : ev.reward_cosmetic) : null,
+        ev.planet ? t("Planète : {0}", planetName(ev.planet)) : null,
+        ev.kind === "comet" ? t("{0} fragments pour le cosmétique, {1} % de chance par partie, {2} par jour au plus", ev.fragments_needed, Math.round(ev.drop_chance * 100), ev.daily_cap) : null,
+        ev.boss ? t("Boss : {0} ({1})", tn(bossOf(ev)?.boss_name ?? ev.boss), tn(bossOf(ev)?.level_name ?? ev.level_id)) : null,
+        ev.kind === "wandering_boss" ? t("Victoires : {0} / {1}", ev.progress ?? 0, ev.goal) : null,
     ].filter(Boolean);
     return h(
         "li",

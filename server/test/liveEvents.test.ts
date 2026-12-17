@@ -95,7 +95,7 @@ describe("Événements: the site's writes (2.165)", () => {
         const list = await site("GET", "/events", cookie);
         expect(list.status).toBe(200);
         expect(list.body.data.events.map((e: { id: string }) => e.id)).toEqual([ev.id]);
-        expect(list.body.data.kinds).toEqual(["star_shower", "bonus_weekend", "festival"]);
+        expect(list.body.data.kinds).toEqual(["star_shower", "bonus_weekend", "festival", "eclipse", "comet", "wandering_boss"]);
         expect(list.body.data.cosmetics.some((c: { id: string }) => c.id === "suit_standard")).toBe(false);
 
         const journal = await site("GET", "/journal?kind=event", cookie);
@@ -155,7 +155,8 @@ describe("GET /events: the game's contract (2.165)", () => {
         expect(Math.abs(Date.parse(r.body.data.now) - Date.now())).toBeLessThan(60000);
         expect(r.body.data.events.map((e: { id: string }) => e.id)).toEqual([active, soon]);
         expect(Object.keys(r.body.data.events[0]).sort()).toEqual(
-            ["ambiance", "body", "body_en", "ends_at", "id", "kind", "lumen_multiplier", "reward_cosmetic", "reward_multiplier", "starts_at", "title", "title_en"].sort(),
+            ["ambiance", "body", "body_en", "ends_at", "id", "kind", "lumen_multiplier", "reward_cosmetic", "reward_multiplier", "starts_at", "title", "title_en",
+             "planet", "fragments_needed", "boss", "level_id", "goal", "progress"].sort(),
         );
         expect(r.body.data.events[1]).toMatchObject({ kind: "festival", title: "Test", reward_cosmetic: "suit_givre" });
     });

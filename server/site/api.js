@@ -228,6 +228,12 @@ export function errorText(e) {
             return t("Un événement dure {0} jours au plus.", e.details?.max_days ?? 31);
         case "EVENT_CHANGED":
             return t("Cet événement vient de changer : recharge la page.");
+        case "EVENT_PLANET_UNKNOWN":
+            return t("Une éclipse se fait sur une planète de la campagne.");
+        case "EVENT_REWARD_REQUIRED":
+            return t("Une comète rare offre un cosmétique : choisis-le.");
+        case "EVENT_BOSS_NOT_IN_LEVEL":
+            return t("Ce boss n'est pas combattu dans ce niveau de la campagne.");
         case "COMMENT_NOT_FOUND":
             return t("L'avis auquel tu réponds n'existe plus.");
         case "COMMENT_REPLY_DEPTH":

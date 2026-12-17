@@ -22,6 +22,15 @@
   "triple_jump": "jump",
   "wave": "wave"
  },
+ "planets": {
+  "aethra": "Aethra",
+  "confins": "Les Confins",
+  "drakonys": "Drakonys",
+  "glacior": "Glacior",
+  "noyau": "Noyau stellaire",
+  "pyralis": "Pyralis",
+  "sylvanox": "Sylvanox"
+ },
  "levels": {
   "aethra_01": {
    "name": "Le Bosquet Englouti",
@@ -43,6 +52,9 @@
    "silver_ms": 218000,
    "gold_ms": 162000,
    "auto": true,
+   "bosses": [
+    "mycelia"
+   ],
    "content_hash": "6017c6b447e6b052ccde871a5d7f8141192e1e218d716f08b0b231a360095605"
   },
   "aethra_02": {
@@ -65,6 +77,9 @@
    "silver_ms": 224000,
    "gold_ms": 166000,
    "auto": true,
+   "bosses": [
+    "aurorax"
+   ],
    "content_hash": "dc187e3b09ae12d6bc59fefa5f21c570e566c16c0a06a974254b99100838b523"
   },
   "aethra_03": {
@@ -88,6 +103,9 @@
    "silver_ms": 207000,
    "gold_ms": 154000,
    "auto": true,
+   "bosses": [
+    "pyrogyre"
+   ],
    "content_hash": "a7b96aa5a4f6327583529246ff1dad7192bb985518c2491be8590010c65d34dc"
   },
   "aethra_04": {
@@ -110,6 +128,9 @@
    "silver_ms": 251000,
    "gold_ms": 186000,
    "auto": true,
+   "bosses": [
+    "nyxara"
+   ],
    "content_hash": "537baf1e5d687a14b7c19472a3efe73f7a83810cabfadbe1f5e7fcd8f4392dc2"
   },
   "confins_01": {
@@ -149,6 +170,9 @@
    "silver_ms": 432000,
    "gold_ms": 360000,
    "auto": false,
+   "bosses": [
+    "pyrrhax"
+   ],
    "content_hash": "43e71c9fe9320cfb1a41534469b7ea9948156881e53dbd062ac63095599388be"
   },
   "confins_02": {
@@ -188,6 +212,9 @@
    "silver_ms": 432000,
    "gold_ms": 360000,
    "auto": false,
+   "bosses": [
+    "monolithe"
+   ],
    "content_hash": "2fdf8c18d254295c1a2297e5e74f355ab86871e9323dd68021abc728a0bfe754"
   },
   "confins_03": {
@@ -227,6 +254,9 @@
    "silver_ms": 432000,
    "gold_ms": 360000,
    "auto": false,
+   "bosses": [
+    "kraken"
+   ],
    "content_hash": "e664d5d06ef2383bb127a2e7675ccd8a97ed07955876bc97cf2aed1ea0d113dd"
   },
   "confins_04": {
@@ -266,6 +296,9 @@
    "silver_ms": 432000,
    "gold_ms": 360000,
    "auto": false,
+   "bosses": [
+    "phenix"
+   ],
    "content_hash": "ea1cfe635c96279ae751f05a9b3dacc9ae2d97cec503aa9a976891cd0b576f3b"
   },
   "confins_05": {
@@ -305,6 +338,9 @@
    "silver_ms": 432000,
    "gold_ms": 360000,
    "auto": false,
+   "bosses": [
+    "liche"
+   ],
    "content_hash": "55fb981af5f5dbf77452e22d6e5880b80291578e7cc8fa7846197ddfa86955c5"
   },
   "confins_06": {
@@ -344,6 +380,9 @@
    "silver_ms": 432000,
    "gold_ms": 360000,
    "auto": false,
+   "bosses": [
+    "titan"
+   ],
    "content_hash": "8bd958c98f48b04677300b0d8ace733cbaf9f8d2d3b867f0c9fc3b43d9bd3d32"
   },
   "drakonys_01": {
@@ -365,6 +404,9 @@
    "silver_ms": 175000,
    "gold_ms": 146000,
    "auto": true,
+   "bosses": [
+    "dragon_braise"
+   ],
    "content_hash": "f851dc0d0ef86ba5964a45f86a03e2ff1d48ae13b9639a158522f415b27876a3"
   },
   "drakonys_02": {
@@ -387,6 +429,9 @@
    "silver_ms": 176000,
    "gold_ms": 147000,
    "auto": true,
+   "bosses": [
+    "dragon_givre"
+   ],
    "content_hash": "b04ea0023aebdea86a941130c50cc2908dbc55aeef35ea136300dc09937876fa"
   },
   "drakonys_03": {
@@ -408,6 +453,9 @@
    "silver_ms": 157000,
    "gold_ms": 131000,
    "auto": true,
+   "bosses": [
+    "dragon_orage"
+   ],
    "content_hash": "c320e7e5e86fffe477a82e2888f080171c0661a8d25a6c2d687bfcd2a5769914"
   },
   "drakonys_04": {
@@ -429,6 +477,9 @@
    "silver_ms": 169000,
    "gold_ms": 141000,
    "auto": true,
+   "bosses": [
+    "dragon_ronce"
+   ],
    "content_hash": "671cb55f78f940fc79f7c49fffc880bdd665734ea9f15bc38b80ab7ecb1ca594"
   },
   "drakonys_05": {
@@ -450,6 +501,9 @@
    "silver_ms": 151000,
    "gold_ms": 126000,
    "auto": true,
+   "bosses": [
+    "dragon_abysse"
+   ],
    "content_hash": "9a1aa5233e5122299460ad38ac19a71c3f410dcd7ca18265d0a2f9034eeccbd9"
   },
   "drakonys_06": {
@@ -480,6 +534,14 @@
    "silver_ms": 738000,
    "gold_ms": 615000,
    "auto": false,
+   "bosses": [
+    "echo_dragon_abysse",
+    "echo_dragon_braise",
+    "echo_dragon_givre",
+    "echo_dragon_orage",
+    "echo_dragon_ronce",
+    "tricephale"
+   ],
    "content_hash": "6761473424339f9a6fb551b33de328fd95c5b72f34ae9a43c90ef1f4ff4640f8"
   },
   "glacior_01": {
@@ -506,6 +568,9 @@
    "silver_ms": 400000,
    "gold_ms": 300000,
    "auto": true,
+   "bosses": [
+    "cryowyrm"
+   ],
    "content_hash": "bb97d759ad41d100bab07f25d5f89bc766bcc555e9f169eaa8fa07d645851cd9"
   },
   "glacior_02": {
@@ -533,6 +598,9 @@
    "silver_ms": 480000,
    "gold_ms": 360000,
    "auto": true,
+   "bosses": [
+    "frost_hydra"
+   ],
    "content_hash": "08d2c86b7ec590e52d226f3871896d746bff581cc8d47314a50e56ee0a40aaaf"
   },
   "glacior_03": {
@@ -560,6 +628,9 @@
    "silver_ms": 570000,
    "gold_ms": 430000,
    "auto": true,
+   "bosses": [
+    "glaciarch"
+   ],
    "content_hash": "2229c81cd5c45d6443e978cf8e18bca342a4f8c1f0b31a0a8a34225280763c7f"
   },
   "glacior_04": {
@@ -581,6 +652,9 @@
    "silver_ms": 135000,
    "gold_ms": 100000,
    "auto": true,
+   "bosses": [
+    "howling_wyrm"
+   ],
    "content_hash": "beb78a4e9ee30e17c323fd12a7967ae96a97efc48a78fc824ad4ad3ca2b258e0"
   },
   "noyau_01": {
@@ -611,6 +685,24 @@
    "silver_ms": 1440000,
    "gold_ms": 1200000,
    "auto": false,
+   "bosses": [
+    "echo_archon_catacombs",
+    "echo_aurorax",
+    "echo_crucible_heart",
+    "echo_cryowyrm",
+    "echo_forge_core",
+    "echo_frost_hydra",
+    "echo_glaciarch",
+    "echo_howling_wyrm",
+    "echo_ignivore",
+    "echo_magmaroth",
+    "echo_mycelia",
+    "echo_nyxara",
+    "echo_prime_sentinel",
+    "echo_pyrogyre",
+    "echo_spore_queen",
+    "echo_thornwarden"
+   ],
    "content_hash": "c85ef3463967d9352b0ede01517f0f85eddd3e90773718adbfae95d384b63f59"
   },
   "noyau_02": {
@@ -643,6 +735,12 @@
    "silver_ms": 360000,
    "gold_ms": 267000,
    "auto": true,
+   "bosses": [
+    "astrarque",
+    "echo_forge_core",
+    "echo_frost_hydra",
+    "echo_prime_sentinel"
+   ],
    "content_hash": "eb3bbbc867e52027244f6db1a209db8127aee104d4a2b5110cd573134bb7e15a"
   },
   "noyau_03": {
@@ -682,6 +780,9 @@
    "silver_ms": 432000,
    "gold_ms": 360000,
    "auto": false,
+   "bosses": [
+    "singularis"
+   ],
    "content_hash": "df470b5c4decc1c6d08298c71a62ec1ee474ae9cf7efd9745dd8b7c346e0a9dc"
   },
   "pyralis_01": {
@@ -707,6 +808,9 @@
    "silver_ms": 420000,
    "gold_ms": 330000,
    "auto": true,
+   "bosses": [
+    "magmaroth"
+   ],
    "content_hash": "d3fe6dfc063731f304943650e2ca34ea05cb8250a2a286d01ff73bf0bbc9377b"
   },
   "pyralis_02": {
@@ -732,6 +836,9 @@
    "silver_ms": 460000,
    "gold_ms": 360000,
    "auto": true,
+   "bosses": [
+    "ignivore"
+   ],
    "content_hash": "b5fb2531451da548d02c8afa5ba057931b7ee7d6f09c8a9f25a819c832c248b9"
   },
   "pyralis_03": {
@@ -758,6 +865,9 @@
    "silver_ms": 570000,
    "gold_ms": 450000,
    "auto": true,
+   "bosses": [
+    "forge_core"
+   ],
    "content_hash": "2edf9309df11a1c9e9683c2c49010325f7d3f70aef36fbea7fc683913160b7d9"
   },
   "pyralis_04": {
@@ -781,6 +891,9 @@
    "silver_ms": 121000,
    "gold_ms": 90000,
    "auto": true,
+   "bosses": [
+    "crucible_heart"
+   ],
    "content_hash": "7191b7ef28502419ad751e81c109925a7f82709069d74fdfe0f81f21568aeb10"
   },
   "sylvanox_01": {
@@ -801,6 +914,9 @@
    "silver_ms": 270000,
    "gold_ms": 200000,
    "auto": true,
+   "bosses": [
+    "thornwarden"
+   ],
    "content_hash": "009457c9be13209b7c5c34a5c3a35795a6ac3e28fb1c9c7e2f5fd1becfe49fba"
   },
   "sylvanox_02": {
@@ -824,6 +940,9 @@
    "silver_ms": 420000,
    "gold_ms": 330000,
    "auto": true,
+   "bosses": [
+    "spore_queen"
+   ],
    "content_hash": "c7d94de0b60662befda88382f39feb2cd73da4a0221185f6a15624e401bf62f0"
   },
   "sylvanox_03": {
@@ -849,6 +968,9 @@
    "silver_ms": 420000,
    "gold_ms": 330000,
    "auto": true,
+   "bosses": [
+    "prime_sentinel"
+   ],
    "content_hash": "19d30d77726e794369cf708ec5de497c3740ed76bd473e086b60b0ae03cdee74"
   },
   "sylvanox_04": {
@@ -871,6 +993,9 @@
    "silver_ms": 160000,
    "gold_ms": 119000,
    "auto": true,
+   "bosses": [
+    "archon_catacombs"
+   ],
    "content_hash": "f1ed4c8ece125af9ade6ad7c58b0ff8904909fa7405633a0221ac581a99dacc5"
   }
  }

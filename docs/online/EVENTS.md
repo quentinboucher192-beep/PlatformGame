@@ -1,6 +1,6 @@
 [← Retour : Cosmic Online](README.md) · [Accueil (README)](../../README.md)
 
-# Événements en direct (2.165)
+# Événements en direct (2.165, 2.166)
 
 Des **événements** se programment depuis le [site de gestion](SITE.md) (section « Événements ») et le jeu
 les lit au serveur : pas besoin d'une nouvelle version du jeu pour en lancer un, le modifier ou l'arrêter.
@@ -11,9 +11,14 @@ Le jeu reste jouable sans compte et sans Internet (sans événement, tout simple
 | `star_shower` | Pluie d'étoiles | Typiquement 48 h. Ambiance `shooting_stars` (étoiles filantes dans le ciel des niveaux, dessinées par le jeu) ; lumen du compagnon ×2 (`lumen_multiplier`, appliqué par le jeu à son compagnon). |
 | `bonus_weekend` | Week-end bonus | Lumen ×2 et/ou défis ×2 pour les récompenses des défis (`reward_multiplier`, appliqué **par le serveur**, voir plus bas). |
 | `festival` | Fête saisonnière | Noël cosmique (ambiance `snow`), Nuit des ombres (`shadows`), Nouvel an (`fireworks` : feux d'artifice à la sortie du niveau). Facultatif : `reward_cosmetic`, un cosmétique **existant** du catalogue offert. |
+| `eclipse` (2.166) | Éclipse | Une planète de la campagne (`planet`) plongée dans l'ombre, ambiance `eclipse`. Facultatif : `reward_cosmetic`, gagné avec une partie vérifiée **d'un niveau de cette planète**. |
+| `comet` (2.166) | Comète rare | Chaque partie de la campagne vérifiée reçue pendant l'événement tire un fragment (tirage du serveur) ; `fragments_needed` fragments gagnent `reward_cosmetic` (**obligatoire**). |
+| `wandering_boss` (2.166) | Boss errant | Objectif de la communauté : `goal` victoires sur le niveau `level_id` où se combat `boss` ; atteint, chaque joueur qui a au moins une victoire gagne `reward_cosmetic`. |
 
-Les champs ne dépendent pas de la sorte : chacun vaut pour tout événement (la sorte choisit surtout les
-valeurs proposées par le site et le dessin du jeu). Plusieurs événements peuvent se chevaucher ; pour un
+Les champs de 2.165 ne dépendent pas de la sorte : chacun vaut pour tout événement (la sorte choisit
+surtout les valeurs proposées par le site et le dessin du jeu). Ceux de 2.166 sont propres à leur sorte
+(`planet` : éclipse ; `drop_chance`, `daily_cap`, `fragments_needed` : comète ; `boss`, `level_id`,
+`goal` : boss errant) et refusés sur une autre. Plusieurs événements peuvent se chevaucher ; pour un
 même instant, le multiplicateur des défis retenu est le plus grand.
 
 ## Contrat du jeu : `GET /api/v1/events`
@@ -27,7 +32,8 @@ Réponse dans l'enveloppe habituelle (`{ ok, data, request_id }`), `data` :
                 "title": "Pluie d'étoiles", "title_en": "Star shower",
                 "body": "Des étoiles filantes traversent le ciel des niveaux…", "body_en": "Shooting stars streak across…",
                 "starts_at": "2026-12-15T11:00:00.000Z", "ends_at": "2026-12-17T11:00:00.000Z",
-                "lumen_multiplier": 2, "reward_multiplier": 1, "ambiance": "shooting_stars", "reward_cosmetic": null } ] }
+                "lumen_multiplier": 2, "reward_multiplier": 1, "ambiance": "shooting_stars", "reward_cosmetic": null,
+                "planet": null, "fragments_needed": null, "boss": null, "level_id": null, "goal": null, "progress": null } ] }
 ```
 
 - `events` : les événements **non arrêtés** dont `ends_at` > `now` et `starts_at` < `now` + 7 jours (en
@@ -35,7 +41,32 @@ Réponse dans l'enveloppe habituelle (`{ ok, data, request_id }`), `data` :
 - Dates ISO UTC (horloge du serveur ; `now` aide le jeu à corriger une horloge locale fausse).
 - `title`/`body` : le français ; `title_en`/`body_en` : l'anglais, **vide** = le jeu montre le français.
 - `ambiance` : `""`, `shooting_stars`, `snow`, `shadows` ou `fireworks`. Multiplicateurs entiers de 1 à 3.
+- `ambiance` vaut aussi `eclipse` (2.166).
 - `reward_cosmetic` : `null` ou l'id d'un élément de `server/src/cosmeticCatalog.json`.
+- 2.166, présents sur **chaque** événement, `null` quand la sorte n'en a pas :
+  `planet` (éclipse : id d'une planète de la campagne, ex. `glacior`), `fragments_needed` (comète),
+  `boss` (id d'un ennemi de `server/src/enemyCatalog.json`), `level_id` (niveau de la campagne où il se
+  combat), `goal` (victoires à atteindre) et `progress` (boss errant : victoires de la communauté jusqu'ici ;
+  peut dépasser `goal`).
+
+## Ma part : `GET /api/v1/events/me` (2.166)
+
+Avec un compte (session du jeu) ; le joueur est **celui de la session**, jamais un id lu dans la requête.
+Jamais mis en cache. `data` :
+
+```json
+{ "now": "2026-12-15T12:00:00.000Z",
+  "events": [ { "id": "0b7e9c1d-2a3f-4e5d-8c6b-7a8f9e0d1c2b", "fragments": 0, "contribution": 2, "rewarded": false } ] }
+```
+
+- `events` : les événements commencés et pas terminés (ou arrêtés) depuis plus de 7 jours, triés par
+  `starts_at` (toutes sortes).
+- `fragments` : fragments de comète gagnés (0 pour les autres sortes).
+- `contribution` : mes parties de la campagne **vérifiées** que l'événement compte, reçues pendant lui,
+  chacune une fois (une partie comptée dans plusieurs catégories, ou reçue deux fois, est une partie) :
+  sur sa planète pour une éclipse, mes victoires sur son niveau pour un boss errant.
+- `rewarded` : son cosmétique est gagné.
+- Avant de répondre, le serveur fait les tirages de comète dus et écrit les cosmétiques gagnés.
 
 ## Règles du serveur (rien n'est cru du jeu)
 
@@ -52,7 +83,23 @@ Réponse dans l'enveloppe habituelle (`{ ok, data, request_id }`), `data` :
   gagnées (`player_won_rewards`, `challenge_id` = `event:<id>`, comme `gift:<id>` pour un cadeau) quand le
   joueur lit `GET /players/me/rewards` ou quand le serveur décide de ce qu'il peut porter ; **gardé** après
   la fin de l'événement, jamais repris.
-- Un événement arrêté finit à son `stopped_at` pour ces deux règles.
+- **Éclipse** (2.166) : comme une fête, mais seule compte une partie d'un niveau de sa planète
+  (`levels.planet_id`).
+- **Comète rare** (2.166) : chaque partie de la campagne vérifiée reçue pendant l'événement (une par
+  `attempt_id` : jamais deux tirages pour une même partie) tire un fragment sur le serveur (générateur
+  aléatoire cryptographique du Worker, jamais le jeu) avec la probabilité `drop_chance` (0,01 à 1 ; 0,2 par
+  défaut). Au plus `daily_cap` fragments (1 à 20 ; 3 par défaut) par joueur et par **jour UTC de réception**
+  de la partie. À `fragments_needed` fragments (1 à 100 ; 10 par défaut), `reward_cosmetic` est gagné.
+  Tirages gardés dans `live_event_runs` (clé `event_id, player_id, attempt_id` : un tirage par partie,
+  même lu deux fois en même temps). Une partie vérifiée plus tard est tirée à ce moment-là.
+- **Boss errant** (2.166) : une partie vérifiée ne dit pas au serveur les dégâts infligés à un boss (le
+  replay est contrôlé pour sa vraisemblance, pas rejoué) : une **contribution est une victoire**, une
+  partie terminée et vérifiée de `level_id` reçue pendant l'événement (chaque partie une fois). `goal` est
+  donc un nombre de victoires de la communauté ; quand elles l'atteignent, chaque joueur qui en a au moins
+  une gagne `reward_cosmetic`, une seule fois (`INSERT OR IGNORE`).
+- Ces cosmétiques et les tirages se règlent quand le joueur lit `GET /players/me/rewards` ou
+  `GET /events/me`, ou quand le serveur décide de ce qu'il peut porter (pas de tâche planifiée).
+- Un événement arrêté finit à son `stopped_at` pour toutes ces règles.
 
 ## Page « Événements » du site de gestion
 
@@ -64,7 +111,10 @@ revérifié à chaque requête) :
 - **Programmer un événement** : choisir la sorte pré-remplit textes français et anglais, dates et
   réglages (Pluie d'étoiles : 48 h à partir de l'heure suivante ; Week-end bonus : samedi 00:00 → lundi
   00:00, heure locale ; Fête saisonnière : Noël cosmique 24 déc. → 2 janv., neige ; Nuit des ombres
-  31 oct. → 2 nov., ombres ; Nouvel an 31 déc. → 2 janv., feux d'artifice). Tout reste modifiable ;
+  31 oct. → 2 nov., ombres ; Nouvel an 31 déc. → 2 janv., feux d'artifice ; Éclipse : 48 h, ambiance
+  éclipse, choix de la planète ; Comète rare et Boss errant : 7 jours, avec leurs réglages — chance en %,
+  plafond par jour, fragments ; boss et niveau, objectif). La liste montre aussi la planète, les réglages
+  de la comète et les victoires d'un boss errant (`progress` / `goal`). Tout reste modifiable ;
   **aperçu** de la bannière du jeu en français et en anglais (titre, texte, « jusqu'au <date> ») ;
 - **Modifier** un événement qui n'est pas terminé (une fois commencé, son début ne change plus) ;
   **Arrêter maintenant** (en cours, après confirmation : `stopped_at`) ; **Supprimer** (pas encore commencé,
@@ -81,14 +131,18 @@ autres écritures du site (`site_write`).
 
 | Champ | Règle | Refus |
 |---|---|---|
-| `kind` | `star_shower`, `bonus_weekend`, `festival` | `VALIDATION_ERROR` |
+| `kind` | `star_shower`, `bonus_weekend`, `festival`, `eclipse`, `comet`, `wandering_boss` | `VALIDATION_ERROR` |
 | `title_fr` / `title_en` | 1 à 60 caractères / 0 à 60, une ligne | `VALIDATION_ERROR` |
 | `body_fr` / `body_en` | 0 à 240 caractères, une ligne | `VALIDATION_ERROR` |
 | `starts_at`, `ends_at` | ISO UTC (`2026-12-15T12:00:00.000Z`), date réelle ; un début passé devient « maintenant » | `VALIDATION_ERROR` |
 | dates | fin après maintenant, après le début, 31 jours au plus | `EVENT_ALREADY_OVER`, `EVENT_ENDS_BEFORE_START`, `EVENT_TOO_LONG` |
 | `lumen_multiplier`, `reward_multiplier` | entiers de 1 à 3 | `VALIDATION_ERROR` |
-| `ambiance` | `""`, `shooting_stars`, `snow`, `shadows`, `fireworks` | `VALIDATION_ERROR` |
-| `reward_cosmetic` | `null` ou un élément du catalogue qui n'est pas l'élément par défaut d'une catégorie | `VALIDATION_ERROR` |
+| `ambiance` | `""`, `shooting_stars`, `snow`, `shadows`, `fireworks`, `eclipse` | `VALIDATION_ERROR` |
+| `reward_cosmetic` | `null` ou un élément du catalogue qui n'est pas l'élément par défaut d'une catégorie ; obligatoire pour une comète | `VALIDATION_ERROR`, `EVENT_REWARD_REQUIRED` |
+| champs d'une sorte | refusés sur une autre sorte | `VALIDATION_ERROR` |
+| `planet` (éclipse) | obligatoire, une planète de la campagne (`server/src/challengeCatalog.json`, `planets`) | `VALIDATION_ERROR`, `EVENT_PLANET_UNKNOWN` |
+| `drop_chance`, `daily_cap`, `fragments_needed` (comète) | nombre de 0,01 à 1 ; entiers de 1 à 20 et de 1 à 100 ; absents : 0,2, 3, 10 | `VALIDATION_ERROR` |
+| `boss`, `level_id`, `goal` (boss errant) | obligatoires ; un boss combattu dans ce niveau de la campagne (`bosses` du catalogue) ; entier de 1 à 1 000 000 | `VALIDATION_ERROR`, `EVENT_BOSS_NOT_IN_LEVEL` |
 | modifier | pas terminé ni arrêté ; commencé : même `starts_at` | `EVENT_ENDED`, `EVENT_START_LOCKED` |
 | arrêter / supprimer | en cours / pas commencé | `EVENT_NOT_ACTIVE` / `EVENT_STARTED` |
 
@@ -97,9 +151,11 @@ autres écritures du site (`site_write`).
 | Fichier | Rôle |
 |---|---|
 | `server/migrations/0342_live_events.sql` | Table `live_events` (index sur `ends_at`) |
-| `server/src/liveEvents.ts` | `GET /events`, routes du site, vérifications, cosmétique des fêtes |
+| `server/migrations/0344_live_events_2_166.sql` | Nouvelles sortes et colonnes, table `live_event_runs` (tirages des comètes), index `records (level_id, created_at)` |
+| `server/src/liveEvents.ts` | `GET /events`, `GET /events/me`, routes du site, vérifications, cosmétiques, tirages des comètes |
+| `server/src/challengeCatalog.json` | Planètes de la campagne (`planets`) et boss de chaque niveau (`bosses`), écrits par `server/scripts/challenge-catalog.mjs` |
 | `server/src/challengeRewards.ts` | Défis ×N (`verifiedChallengesSql`) |
 | `server/site/events.js` | Page « Événements » |
-| `server/test/liveEvents.test.ts` | Tests |
+| `server/test/liveEvents.test.ts`, `server/test/liveEvents166.test.ts` | Tests |
 
 [← Retour : Cosmic Online](README.md) · [Accueil (README)](../../README.md)
