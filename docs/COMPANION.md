@@ -103,6 +103,16 @@ un anneau). Neuf couleurs, chacune ouverte par un niveau (Cyan 1, Ambre 4, Viole
 (niveaux 1 à 30, plus rapides) garde les couleurs qu'elle avait ouvertes ; son niveau est
 recompté avec les règles de la 2.161.
 
+## Succès (2.167)
+
+La catégorie « Compagnon » de SUCCÈS lit des maxima que le jeu relève avant chaque vérification des succès
+(`GameServices::noteCompanionStats`, jamais baissés) : `companion_hatched` (compagnons éclos),
+`companion_planet_hatched` (compagnons de planète éclos), `companion_level` (le plus haut niveau d'un
+compagnon éclos), `companion_stars` (ses étoiles, niveau − 50) et `companion_streak` (la meilleure série de
+jours). Onze succès : l'éclosion, Lueur (8), Feu follet (18), Astre (32), Supernova (50), la première étoile,
+10 étoiles, 7 et 30 jours d'affilée, un puis les 7 compagnons de planète. Un compagnon déjà avancé les obtient
+au lancement ; l'aperçu d'administration (tout débloqué) ne laisse rien derrière lui.
+
 ## Règles techniques
 
 * **Affichage seul** : la simulation, les replays, les empreintes et les classements ne lisent

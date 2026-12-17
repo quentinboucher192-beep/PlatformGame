@@ -21,6 +21,12 @@ bool noteRunCounters(AchievementStats& a, const GameWorld& w, bool completed) {
         if (completed) a.add("carried_" + pw->id());  // passive powers: finished while owned
     }
     a.raise("run_kills", s.kills);
+    // 2.167: the mounts (tamed, by species, the longest flight of a run, a boss beaten riding, a level ridden to the end).
+    a.add("tamed", s.tamed);
+    for (const auto& id : s.tamedSpecies) a.add("tamed_" + id);
+    a.raise("mount_flight", static_cast<int64_t>(s.mountFlight));
+    a.add("mount_boss", s.mountedBossKills);
+    if (completed && s.tamed > 0 && s.dismounts == 0 && w.player().mounted()) a.add("full_ride_levels");
     if (completed) a.add("runs_completed");
     return true;
 }

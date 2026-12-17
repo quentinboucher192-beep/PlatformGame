@@ -240,8 +240,10 @@ AchievementProgress AchievementBook::progress(const AchievementDef& def, const A
     } else if (t == "medal_level") {
         p.target = 1;
         p.value = medalOf(in, c.level) >= c.medal ? 1 : 0;
-    } else if (t == "medal_planet_any") {
-        // The planet closest to it counts (its levels with the medal / its levels).
+    } else if (t == "medal_planet_any" || t == "coop_planet_any") {
+        // The planet closest to it counts (its levels with the medal / its levels). 2.167, coop_planet_any: its levels
+        // finished as a team (set coop_cleared_levels).
+        const bool coop = t == "coop_planet_any";
         p.value = 0;
         p.target = 4;
         double best = -1.0;
@@ -250,7 +252,7 @@ AchievementProgress AchievementBook::progress(const AchievementDef& def, const A
                 auto levels = planetLevels(in, pl->id);
                 if (levels.empty()) continue;
                 int n = 0;
-                for (const auto& id : levels) n += medalOf(in, id) >= c.medal ? 1 : 0;
+                for (const auto& id : levels) n += (coop ? st.setHas("coop_cleared_levels", id) : medalOf(in, id) >= c.medal) ? 1 : 0;
                 double f = static_cast<double>(n) / static_cast<double>(levels.size());
                 if (f > best) {
                     best = f;

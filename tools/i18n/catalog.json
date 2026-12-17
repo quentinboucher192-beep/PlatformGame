@@ -4437,6 +4437,12 @@
    ]
   },
   {
+   "fr": "Ailes de Drakonys",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Aimant",
    "where": [
     "data/powers/magnet.json",
@@ -7944,6 +7950,12 @@
    ]
   },
   {
+   "fr": "Astre naissant",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Astronaute ambre",
    "where": [
     "data/online/avatars.json"
@@ -8260,6 +8272,12 @@
    "fr": "atteindre",
    "where": [
     "ui/screens/AdminCalendar.cpp"
+   ]
+  },
+  {
+   "fr": "Atteindre l'objectif commun d'un boss errant, avec une victoire à soi.",
+   "where": [
+    "data/achievements/achievements.json"
    ]
   },
   {
@@ -8872,6 +8890,12 @@
    "fr": "Au-delà de la cible (px)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Au-delà des étoiles",
+   "where": [
+    "data/achievements/achievements.json"
    ]
   },
   {
@@ -16264,6 +16288,12 @@
    ]
   },
   {
+   "fr": "Cavalier émérite",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Caverne de l'Hydre",
    "where": [
     "data/levels/glacior_02.json"
@@ -19400,6 +19430,12 @@
    ]
   },
   {
+   "fr": "Charge héroïque",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Charge max",
    "where": [
     "game/powers/PowerStats.cpp"
@@ -19734,6 +19770,12 @@
   },
   {
    "fr": "Chasseur de ciel",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Chasseur de comètes",
    "where": [
     "data/achievements/achievements.json"
    ]
@@ -22108,6 +22150,12 @@
    ]
   },
   {
+   "fr": "Collection d'événements",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Collection en ligne : le cadre d'avatar et le titre équipés vous suivent dans les CLASSEMENTS et sur votre profil public, qui montre aussi votre tenue (combinaison, traînée, cadre, effet de victoire).",
    "where": [
     "data/news/changelog.json"
@@ -23063,6 +23111,7 @@
   {
    "fr": "Compagnon",
    "where": [
+    "data/achievements/achievements.json",
     "ui/screens/MainMenuScene.cpp"
    ]
   },
@@ -24219,6 +24268,12 @@
    ]
   },
   {
+   "fr": "Conquête partagée",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Conseil envoyé : l'IA re-cherche la configuration n°{0} plus largement (un cœur, {1} min).",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
@@ -24467,6 +24522,7 @@
   {
    "fr": "Constellation",
    "where": [
+    "data/achievements/achievements.json",
     "data/cosmetics/cosmetics.json",
     "game/cosmetics/CreationLooks.cpp"
    ]
@@ -24764,6 +24820,7 @@
   {
    "fr": "Coopération",
    "where": [
+    "data/achievements/achievements.json",
     "ui/screens/CoopGameScene.cpp",
     "ui/screens/MainMenuScene.cpp"
    ]
@@ -31336,6 +31393,42 @@
    ]
   },
   {
+   "fr": "Dompter un drake coureur.",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Dompter un drake grimpeur.",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Dompter un drake nageur.",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Dompter une première monture.",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Dompter une wyverne.",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Dompteur",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Dompteur de dragon",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -31817,6 +31910,7 @@
   {
    "fr": "drakonys",
    "where": [
+    "game/achievements/AchievementSuggestions.cpp",
     "game/companion/Companion.cpp"
    ]
   },
@@ -39982,6 +40076,42 @@
    ]
   },
   {
+   "fr": "Faire éclore l'œuf de son compagnon.",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Faire éclore les 7 compagnons de planète.",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Faire éclore un compagnon de planète.",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Faire évoluer un compagnon en Astre (niveau 32).",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Faire évoluer un compagnon en Feu follet (niveau 18).",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Faire évoluer un compagnon en Lueur (niveau 8).",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Fais-le éclore : ton compagnon suivra Nova dans chaque niveau et grandira avec toi.",
    "where": [
     "ui/screens/MainMenuScene.cpp"
@@ -40497,6 +40627,7 @@
   {
    "fr": "Feu follet",
    "where": [
+    "data/achievements/achievements.json",
     "game/companion/Companion.cpp"
    ]
   },
@@ -41334,6 +41465,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Fidèle compagnon",
+   "where": [
+    "data/achievements/achievements.json"
    ]
   },
   {
@@ -42840,6 +42977,12 @@
    ]
   },
   {
+   "fr": "Front commun",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Fréquence (Hz, 0 = 2)",
    "where": [
     "editors/enemy_editor/EnemyEditorShots.cpp"
@@ -43023,6 +43166,30 @@
    ]
   },
   {
+   "fr": "Gagner 10 étoiles avec un même compagnon (niveau 60).",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Gagner la première étoile d'un compagnon (niveau 51).",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Gagner la récompense d'un événement.",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Gagner les récompenses de 5 événements.",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Gagné",
    "where": [
     "ui/screens/AdminTasMind.cpp"
@@ -43191,6 +43358,12 @@
    "fr": "Galerie › Films et ADMINISTRATION › Films : catégorie « Film d'arène » ; un film d'entrée se débloque à sa première projection.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Galop sauvage",
+   "where": [
+    "data/achievements/achievements.json"
    ]
   },
   {
@@ -45447,6 +45620,12 @@
    ]
   },
   {
+   "fr": "Griffes de pierre",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Griffes du sol",
    "where": [
     "data/raids/asterion/bras_gauche/zone_8.json",
@@ -46482,6 +46661,12 @@
   },
   {
    "fr": "Habitué des courses",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Habitué des festivités",
    "where": [
     "data/achievements/achievements.json"
    ]
@@ -49782,6 +49967,12 @@
    ]
   },
   {
+   "fr": "Inséparables",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "INTACT",
    "where": [
     "ui/online/ContribTable.cpp"
@@ -50537,6 +50728,12 @@
    "fr": "Jamais de double saut",
    "where": [
     "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Jamais deux sans trois",
+   "where": [
+    "data/achievements/achievements.json"
    ]
   },
   {
@@ -51396,6 +51593,12 @@
    ]
   },
   {
+   "fr": "jour d'affilée",
+   "where": [
+    "game/achievements/AchievementSuggestions.cpp"
+   ]
+  },
+  {
    "fr": "Jour {0}",
    "where": [
     "ui/screens/ChallengeRewardsUi.cpp"
@@ -51444,6 +51647,12 @@
    "fr": "JOURNAL · {0} notifications",
    "where": [
     "ui/online/RaidMenu.cpp"
+   ]
+  },
+  {
+   "fr": "jours d'affilée",
+   "where": [
+    "game/achievements/AchievementSuggestions.cpp"
    ]
   },
   {
@@ -57616,6 +57825,12 @@
    ]
   },
   {
+   "fr": "Le compagnon cosmique : éclosion, évolutions, étoiles et séries de jours.",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Le compagnon est maintenant sauvegardé avec ton compte, dans les copies de la progression : il revient quand tu restaures une copie sur un autre ordinateur.",
    "where": [
     "data/news/changelog.json"
@@ -62952,6 +63167,12 @@
    ]
   },
   {
+   "fr": "Les créatures de Drakonys : les dompter et rester en selle.",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "les créatures du tutoriel et des raids ne s'importent pas",
    "where": [
     "game/enemies/EnemyPackage.cpp",
@@ -64805,6 +65026,12 @@
    ]
   },
   {
+   "fr": "Les événements de Cosmic Online : y participer et gagner leurs récompenses (compte gratuit).",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Lesotho",
    "where": [
     "data/online/countries.json",
@@ -66379,6 +66606,12 @@
    ]
   },
   {
+   "fr": "Main dans la main",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Main de Pyroclast",
    "where": [
     "data/achievements/achievements.json",
@@ -67138,6 +67371,12 @@
    ]
   },
   {
+   "fr": "Maître des vents",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Maître esquiveur",
    "where": [
     "data/achievements/achievements.json"
@@ -67706,6 +67945,12 @@
    "fr": "Membres, rôles, transfert du projet, journal d'activité et révisions ; notifications des invitations et des changements de rôle.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Mener un compagnon jusqu'à Supernova (niveau 50).",
+   "where": [
+    "data/achievements/achievements.json"
    ]
   },
   {
@@ -68702,6 +68947,12 @@
    "fr": "Mission : {0}",
    "where": [
     "ui/online/ContribTable.cpp"
+   ]
+  },
+  {
+   "fr": "Mission accomplie",
+   "where": [
+    "data/achievements/achievements.json"
    ]
   },
   {
@@ -69929,6 +70180,18 @@
    ]
   },
   {
+   "fr": "monture à dompter",
+   "where": [
+    "game/achievements/AchievementSuggestions.cpp"
+   ]
+  },
+  {
+   "fr": "Montures",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Montures : chacune joue enfin ses propres animations — le drake nageur nage dans l'eau (et flotte doucement à l'arrêt), la wyverne bat des ailes en vol, le drake grimpeur escalade les parois, et toutes marchent, courent, sautent et retombent. Avant, elles restaient figées dans leur pose de repos.",
    "where": [
     "data/news/changelog.json"
@@ -69956,6 +70219,12 @@
    "fr": "MONTURES ×{0}",
    "where": [
     "ui/screens/PlanetMapScene.cpp"
+   ]
+  },
+  {
+   "fr": "montures à dompter",
+   "where": [
+    "game/achievements/AchievementSuggestions.cpp"
    ]
   },
   {
@@ -70920,6 +71189,12 @@
    ]
   },
   {
+   "fr": "Ménagerie stellaire",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "métadonnées d'entrée trop longues",
    "where": [
     "server/src/backupFormat.ts"
@@ -71568,6 +71843,12 @@
    ]
   },
   {
+   "fr": "niveau du compagnon",
+   "where": [
+    "game/achievements/AchievementSuggestions.cpp"
+   ]
+  },
+  {
    "fr": "niveau du défi absent",
    "where": [
     "game/online/DailyChallenges.cpp"
@@ -71600,6 +71881,12 @@
   },
   {
    "fr": "Niveau déjà terminé",
+   "where": [
+    "game/achievements/AchievementSuggestions.cpp"
+   ]
+  },
+  {
+   "fr": "niveau en coop",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
    ]
@@ -72115,6 +72402,18 @@
    "fr": "Niveaux de la communauté",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "niveaux du compagnon",
+   "where": [
+    "game/achievements/AchievementSuggestions.cpp"
+   ]
+  },
+  {
+   "fr": "niveaux en coop",
+   "where": [
+    "game/achievements/AchievementSuggestions.cpp"
    ]
   },
   {
@@ -77251,6 +77550,18 @@
    "fr": "Participation : 5 minutes de combat validées dans le raid de l'Horloger",
    "where": [
     "server/src/raidHorlogerRewards.ts"
+   ]
+  },
+  {
+   "fr": "Participer à 5 événements.",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Participer à un événement : une partie vérifiée qui y compte.",
+   "where": [
+    "data/achievements/achievements.json"
    ]
   },
   {
@@ -84009,6 +84320,12 @@
    ]
   },
   {
+   "fr": "Premier rendez-vous",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Premier à finir le niveau d'une seule traite, le {0}.",
    "where": [
     "ui/screens/RaceScene.cpp"
@@ -84069,6 +84386,12 @@
     "data/raids/asterion/jambe_droite/zone_7.json",
     "data/raids/asterion/jambe_gauche/zone_7.json",
     "data/raids/asterion/torse/zone_7.json"
+   ]
+  },
+  {
+   "fr": "Première lueur",
+   "where": [
+    "data/achievements/achievements.json"
    ]
   },
   {
@@ -93175,6 +93498,12 @@
    ]
   },
   {
+   "fr": "Rituel cosmique",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Rival amical",
    "where": [
     "data/achievements/achievements.json"
@@ -93984,6 +94313,12 @@
    ]
   },
   {
+   "fr": "réanimation",
+   "where": [
+    "game/achievements/AchievementSuggestions.cpp"
+   ]
+  },
+  {
    "fr": "Réanimation : un joueur à terre laisse son âme ; un allié qui reste 2 s près d'elle le relève (2 réanimations par équipe et par tentative). Tous à terre en même temps : la tentative s'arrête. La caméra cadre toute l'équipe ; un joueur hors de l'écran depuis 3 s revient près de l'allié le plus proche.",
    "where": [
     "data/news/changelog.json"
@@ -94007,6 +94342,12 @@
     "game/content/AssetCatalog.cpp",
     "game/online/RaidRecap.cpp",
     "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
+   "fr": "réanimations",
+   "where": [
+    "game/achievements/AchievementSuggestions.cpp"
    ]
   },
   {
@@ -94092,6 +94433,12 @@
    "fr": "Réanimer",
    "where": [
     "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "Réanimer un coéquipier, ou être réanimé, en coopération.",
+   "where": [
+    "data/achievements/achievements.json"
    ]
   },
   {
@@ -94200,6 +94547,12 @@
    "fr": "Récompense collective : votre clan était présent à la chute validée du Cœur d'Asterion",
    "where": [
     "server/src/raidHeartRewards.ts"
+   ]
+  },
+  {
+   "fr": "récompense d'événement",
+   "where": [
+    "game/achievements/AchievementSuggestions.cpp"
    ]
   },
   {
@@ -94361,6 +94714,12 @@
    "fr": "Récompenses (texte)",
    "where": [
     "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "récompenses d'événement",
+   "where": [
+    "game/achievements/AchievementSuggestions.cpp"
    ]
   },
   {
@@ -95475,6 +95834,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Réunir tous les fragments d'une comète rare.",
+   "where": [
+    "data/achievements/achievements.json"
    ]
   },
   {
@@ -97760,6 +98125,12 @@
    ]
   },
   {
+   "fr": "Se réanimer 10 fois entre coéquipiers.",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Se révèle à (px)",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
@@ -97808,6 +98179,18 @@
    ]
   },
   {
+   "fr": "Seconde chance",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "seconde de vol",
+   "where": [
+    "game/achievements/AchievementSuggestions.cpp"
+   ]
+  },
+  {
    "fr": "Seconde effacée",
    "where": [
     "data/raids/essais/innomme/zone_1.json",
@@ -97832,6 +98215,12 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "secondes de vol",
+   "where": [
+    "game/achievements/AchievementSuggestions.cpp"
    ]
   },
   {
@@ -102468,6 +102857,12 @@
    ]
   },
   {
+   "fr": "Succès : 33 nouveaux succès et 4 nouvelles catégories, chacune avec sa planète dans la vue Système : Compagnon, Montures, Coopération et Événements.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Succès : chaque succès ajouté porte la pastille dans la liste et le panneau ; sur la toile, un point doré marque les nouveaux et la pastille apparaît près du nom en zoomant.",
    "where": [
     "data/news/changelog.json"
@@ -102486,6 +102881,12 @@
    ]
   },
   {
+   "fr": "Succès de coopération : des niveaux terminés à deux puis à trois, tous les niveaux d'une planète, les réanimations entre coéquipiers, un boss vaincu ensemble (comptés à partir de cette version).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Succès de la Liche (6 nouveaux, 28 étoiles) ; au Vestiaire : la combinaison Linceul des catacombes (680 étoiles), la traînée Âmes errantes (690), l'effet de victoire Veillée des âmes (700), le cadre Ossuaire et le titre Gardien des noms.",
    "where": [
     "data/news/changelog.json"
@@ -102498,6 +102899,18 @@
    ]
   },
   {
+   "fr": "Succès des montures : chaque espèce domptée, 60 secondes de vol en wyverne dans un même niveau, un boss vaincu en selle, un niveau terminé sans descendre de sa monture (comptés à partir de cette version).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Succès des événements (avec un compte) : participer à un événement, gagner sa récompense, atteindre l'objectif commun d'un boss errant, réunir les fragments d'une comète rare.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "SUCCÈS devient un système d'étoiles : le soleil garde vos étoiles, chaque catégorie est une planète dont l'anneau se remplit avec ses étoiles, chaque succès une lune sur l'orbite de sa difficulté ; vue de côté, par le dessus, à tourner (glisser, stick droit) et à zoomer (molette, gâchettes, = et −).",
    "where": [
     "data/news/changelog.json"
@@ -102505,6 +102918,12 @@
   },
   {
    "fr": "Succès du Boomerang chargé : « Maîtrise : Boomerang chargé » et « Virtuose : Boomerang chargé ».",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Succès du compagnon : éclosion, chaque évolution jusqu'à Supernova, la première étoile puis 10 étoiles, 7 et 30 jours d'affilée, un puis les 7 compagnons de planète ; un compagnon déjà avancé les obtient dès le lancement.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -102769,6 +103188,7 @@
   {
    "fr": "Supernova",
    "where": [
+    "data/achievements/achievements.json",
     "data/cosmetics/cosmetics.json",
     "data/enemies/asterion_coeur.json",
     "data/enemies/astrarque.json",
@@ -105712,6 +106132,12 @@
    ]
   },
   {
+   "fr": "Terminer 10 niveaux en coopération.",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Terminer 15 niveaux de la campagne.",
    "where": [
     "data/achievements/achievements.json"
@@ -105719,6 +106145,12 @@
   },
   {
    "fr": "Terminer 25 courses contre des fantômes.",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Terminer 25 niveaux en coopération.",
    "where": [
     "data/achievements/achievements.json"
    ]
@@ -105793,6 +106225,12 @@
    "fr": "Terminer avec tous les éclats et reliques du niveau.",
    "where": [
     "game/online/OnlineTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Terminer en coopération tous les niveaux d'une même planète.",
+   "where": [
+    "data/achievements/achievements.json"
    ]
   },
   {
@@ -105989,6 +106427,18 @@
    ]
   },
   {
+   "fr": "Terminer un niveau 30 jours d'affilée.",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Terminer un niveau 7 jours d'affilée.",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Terminer un niveau après avoir vaincu tous ses ennemis.",
    "where": [
     "data/achievements/achievements.json"
@@ -106013,6 +106463,12 @@
    ]
   },
   {
+   "fr": "Terminer un niveau en coopération.",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Terminer un niveau en course contre un fantôme.",
    "where": [
     "data/achievements/achievements.json"
@@ -106025,6 +106481,12 @@
    ]
   },
   {
+   "fr": "Terminer un niveau sans descendre de sa monture une fois en selle.",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Terminer un niveau sans mourir.",
    "where": [
     "data/achievements/achievements.json"
@@ -106032,6 +106494,12 @@
   },
   {
    "fr": "Terminer un niveau sans subir de dégât.",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Terminer un niveau à trois.",
    "where": [
     "data/achievements/achievements.json"
    ]
@@ -108082,6 +108550,12 @@
    ]
   },
   {
+   "fr": "Toujours là",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Toujours plus vite",
    "where": [
     "data/achievements/achievements.json"
@@ -108185,6 +108659,12 @@
     "ui/screens/FilmCatalog.cpp",
     "ui/screens/GiftsScene.cpp",
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Tous ensemble",
+   "where": [
+    "data/achievements/achievements.json"
    ]
   },
   {
@@ -114689,6 +115169,18 @@
    ]
   },
   {
+   "fr": "Vaincre un boss en coopération.",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Vaincre un boss en restant en selle.",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Vaincre un boss sans être touché.",
    "where": [
     "data/achievements/achievements.json"
@@ -116892,6 +117384,12 @@
    "fr": "Vole (ignore la gravité)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Voler 60 secondes en wyverne au cours d'un même niveau.",
+   "where": [
+    "data/achievements/achievements.json"
    ]
   },
   {
@@ -127540,6 +128038,12 @@
    ]
   },
   {
+   "fr": "À deux ou à trois : niveaux, boss et réanimations en coopération.",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "À deux, l'équipe est classée en Duo ; à trois, en Trio. Les classements ne se mélangent jamais.",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -128169,6 +128673,12 @@
    "fr": "Écailles d'obsidienne",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Écailles des profondeurs",
+   "where": [
+    "data/achievements/achievements.json"
    ]
   },
   {
@@ -129242,6 +129752,12 @@
    ]
   },
   {
+   "fr": "Éclosion",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Éclosion (s)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -130182,6 +130698,12 @@
    ]
   },
   {
+   "fr": "Équipe soudée",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Équiper",
    "where": [
     "ui/screens/CollectionScene.cpp",
@@ -130439,6 +130961,12 @@
    ]
   },
   {
+   "fr": "étoile du compagnon",
+   "where": [
+    "game/achievements/AchievementSuggestions.cpp"
+   ]
+  },
+  {
    "fr": "Étoile immaculée",
    "where": [
     "data/achievements/achievements.json"
@@ -130469,6 +130997,12 @@
    "fr": "ÉTOILES DE SUCCÈS",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "étoiles du compagnon",
+   "where": [
+    "game/achievements/AchievementSuggestions.cpp"
    ]
   },
   {
@@ -130651,6 +131185,12 @@
    "where": [
     "server/site/journal.js",
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "événement",
+   "where": [
+    "game/achievements/AchievementSuggestions.cpp"
    ]
   },
   {
@@ -130898,6 +131438,7 @@
   {
    "fr": "Événements",
    "where": [
+    "data/achievements/achievements.json",
     "editors/level_editor/LevelEditorDialogs.cpp",
     "engine/core/Perf.cpp",
     "server/site/events.js",
@@ -130910,6 +131451,7 @@
   {
    "fr": "événements",
    "where": [
+    "game/achievements/AchievementSuggestions.cpp",
     "ui/screens/ProjectsScene.cpp"
    ]
   },
@@ -131238,6 +131780,12 @@
    ]
   },
   {
+   "fr": "Œuf d'ailleurs",
+   "where": [
+    "data/achievements/achievements.json"
+   ]
+  },
+  {
    "fr": "Œuf stellaire",
    "where": [
     "game/companion/Companion.cpp",
@@ -131248,6 +131796,18 @@
    "fr": "Œuf à faire éclore",
    "where": [
     "ui/screens/CompanionScene.cpp"
+   ]
+  },
+  {
+   "fr": "œuf à faire éclore",
+   "where": [
+    "game/achievements/AchievementSuggestions.cpp"
+   ]
+  },
+  {
+   "fr": "œufs à faire éclore",
+   "where": [
+    "game/achievements/AchievementSuggestions.cpp"
    ]
   },
   {

@@ -658,6 +658,7 @@ AchievementInputs GameServices::achievementInputs() const {
 
 void GameServices::checkAchievements(bool announce) {
     if (achievementCatalog.achievements().empty()) return;
+    noteCompanionStats();
     auto fresh = achievements.evaluate(achievementCatalog, achievementInputs(), FileUtil::nowString());
     // The profile shows them (declared by the game) when the player is connected.
     std::vector<std::string> ids;
@@ -749,8 +750,48 @@ void GameServices::checkEvents() {
     online.get("/api/v1/events/me", [this](const ApiResult& r) {
         if (!r.ok) return;
         const LiveEvents before = liveEvents;
-        if (liveEvents.applyMine(r.data)) noteEventGains(before);
+        if (!liveEvents.applyMine(r.data)) return;
+        noteEventGains(before);
+        noteEventAchievements();
     }, false);
+}
+
+void GameServices::noteEventAchievements() {
+    AchievementStats& a = achievements.stats();
+    auto sizes = [&] {
+        return a.setSize("events_joined") + a.setSize("events_rewarded") + a.setSize("events_comets") + a.setSize("events_goals");
+    };
+    const size_t was = sizes();
+    for (const auto& [id, m] : liveEvents.allMine()) {
+        const LiveEvent* listed = nullptr;
+        for (const LiveEvent& e : liveEvents.all()) listed = e.id == id ? &e : listed;
+        const std::string& kind = !m.kind.empty() ? m.kind : listed ? listed->kind : m.kind;
+        if (m.contribution > 0 || m.fragments > 0 || m.rewarded) a.insert("events_joined", id);
+        if (m.rewarded) a.insert("events_rewarded", id);
+        if (m.rewarded && kind == "comet") a.insert("events_comets", id);
+        // A wandering boss's community goal: its reward won, or (an event without a reward) reached with a victory of one's own.
+        if (kind == "wandering_boss" && (m.rewarded || (listed && m.contribution > 0 && listed->goal > 0 && listed->progress >= listed->goal)))
+            a.insert("events_goals", id);
+    }
+    if (sizes() == was) return;
+    achievements.save();
+    checkAchievements(true);
+}
+
+void GameServices::noteCompanionStats() {
+    AchievementStats& a = achievements.stats();
+    int hatched = 0, planets = 0, level = 0;
+    for (const CompanionSpecies& sp : Companion::allSpecies()) {
+        if (!companion.hatchedOf(sp.id)) continue;
+        ++hatched;
+        planets += *sp.planet ? 1 : 0;
+        level = std::max(level, companion.levelOfSpecies(sp.id));
+    }
+    a.raise("companion_hatched", hatched);
+    a.raise("companion_planet_hatched", planets);
+    a.raise("companion_level", level);
+    a.raise("companion_stars", std::max(0, level - Companion::kSupernovaLevel));
+    a.raise("companion_streak", std::max(companion.bestStreak, companion.streak));
 }
 
 void GameServices::noteEventGains(const LiveEvents& before) {

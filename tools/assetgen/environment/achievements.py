@@ -224,6 +224,11 @@ WORLDS = {
     "createur": lambda *a: grid(*a),
     "communaute": lambda *a: bands(*a),
     "collection": lambda *a: patch(*a),
+    # 2.167
+    "compagnon": lambda *a: mist(*a),
+    "montures": lambda *a: rock(*a),
+    "cooperation": lambda *a: patch(*a),
+    "evenements": lambda *a: bands(*a, storm=True),
 }
 
 

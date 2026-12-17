@@ -56,11 +56,13 @@ Jamais mis en cache. `data` :
 
 ```json
 { "now": "2026-12-15T12:00:00.000Z",
-  "events": [ { "id": "0b7e9c1d-2a3f-4e5d-8c6b-7a8f9e0d1c2b", "fragments": 0, "contribution": 2, "rewarded": false } ] }
+  "events": [ { "id": "0b7e9c1d-2a3f-4e5d-8c6b-7a8f9e0d1c2b", "kind": "wandering_boss", "fragments": 0, "contribution": 2, "rewarded": false } ] }
 ```
 
 - `events` : les événements commencés et pas terminés (ou arrêtés) depuis plus de 7 jours, triés par
   `starts_at` (toutes sortes).
+- `kind` (2.167) : la sorte de l'événement, pour les succès du jeu (« Chasseur de comètes », « Tous ensemble »)
+  même quand l'événement terminé n'est plus dans `GET /events` ; un jeu plus ancien l'ignore.
 - `fragments` : fragments de comète gagnés (0 pour les autres sortes).
 - `contribution` : mes parties de la campagne **vérifiées** que l'événement compte, reçues pendant lui,
   chacune une fois (une partie comptée dans plusieurs catégories, ou reçue deux fois, est une partie) :
@@ -157,5 +159,13 @@ autres écritures du site (`site_write`).
 | `server/src/challengeRewards.ts` | Défis ×N (`verifiedChallengesSql`) |
 | `server/site/events.js` | Page « Événements » |
 | `server/test/liveEvents.test.ts`, `server/test/liveEvents166.test.ts` | Tests |
+
+## Succès des événements (2.167)
+
+Le jeu tient, dans `saves/achievements.json`, les ensembles d'ids d'événements lus dans `GET /events/me`
+(jamais retirés, la fenêtre de 7 jours du serveur n'efface rien) : `events_joined` (une partie comptée,
+un fragment ou la récompense), `events_rewarded` (la récompense gagnée), `events_comets` (celle d'une
+comète) et `events_goals` (un boss errant : sa récompense, ou, sans récompense, l'objectif atteint avec
+une victoire à soi). Six succès de la catégorie « Événements » les lisent (`data/achievements/achievements.json`).
 
 [← Retour : Cosmic Online](README.md) · [Accueil (README)](../../README.md)

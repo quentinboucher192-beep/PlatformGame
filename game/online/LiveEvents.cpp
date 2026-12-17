@@ -121,6 +121,7 @@ bool LiveEvents::applyMine(const Json& data) {
         m.fragments = std::clamp(jget<int>(e, "fragments", 0), 0, kMaxCount);
         m.contribution = std::clamp(jget<int>(e, "contribution", 0), 0, kMaxCount);
         m.rewarded = jget<bool>(e, "rewarded", false);
+        m.kind = capped(jstr(e, "kind"), 32);
         got[id] = m;
     }
     mine_ = std::move(got);

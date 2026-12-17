@@ -30,6 +30,7 @@ struct LiveEvent {
 struct LiveEventMine {
     int fragments = 0, contribution = 0;
     bool rewarded = false;
+    std::string kind;  // 2.167: the event's kind (its achievements, also once it has ended); "" from an older server
 };
 
 class LiveEvents {
@@ -61,6 +62,8 @@ public:
     /// 2.166: this player's part of the event `id` (null: nothing known).
     const LiveEventMine* mine(const std::string& id) const;
     void clearMine() { mine_.clear(); }
+    /// 2.167: every event this player has a part of (event id → its part).
+    const std::map<std::string, LiveEventMine>& allMine() const { return mine_; }
     /// Server time at `localNow`.
     int64_t serverTime(int64_t localNow) const { return localNow + offset_; }
     const std::vector<LiveEvent>& all() const { return events_; }

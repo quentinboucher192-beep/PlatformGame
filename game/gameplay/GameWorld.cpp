@@ -1152,6 +1152,8 @@ void GameWorld::onEnemyKilled(Enemy& e) {
     if (!e.objectId().empty()) emit(e.objectId(), "killed");
     if (boss_ == &e) {
         boss_ = nullptr;
+        stats_.bossKills++;                               // 2.167: achievements only
+        if (player().mounted()) stats_.mountedBossKills++;
         WorldMessage m;
         m.style = WorldMessage::Style::Boss;
         m.text = e.def().bossTitle.empty() ? e.def().name : e.def().bossTitle;

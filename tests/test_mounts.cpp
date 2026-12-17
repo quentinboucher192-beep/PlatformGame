@@ -182,6 +182,7 @@ TEST_CASE("Mounts (2.155): tamed only weak enough, counted as beaten, gone from 
     for (const auto& x : r.w->enemies()) alive += x->alive() ? 1 : 0;
     CHECK(alive == 0);
     CHECK(r.w->stats().kills == 1 && r.w->stats().tamed == 1);
+    CHECK(r.w->stats().tamedSpecies.count("t_mount_run") == 1 && r.w->stats().dismounts == 0);  // 2.167: achievements
     const Mount* m = r.p().mount();
     CHECK(m->hp == 3.0f && m->stamina == 50.0f);
     const Vec2 size = r.p().box.size();
@@ -206,6 +207,7 @@ TEST_CASE("Mounts (2.155): its health takes the blows first; at 0 it runs away a
     r.steps(240);  // its invulnerability over
     CHECK(r.blow(2.0f));
     CHECK(!r.p().mounted());
+    CHECK(r.w->stats().dismounts == 1);  // 2.167: lost, no longer « without getting off »
     CHECK(r.p().health == hearts);
     CHECK(r.p().invulnerable());
     CHECK(r.p().box.size().y == r.p().config().size.y);
@@ -222,6 +224,7 @@ TEST_CASE("Mounts (2.155): off it, it waits as it was left; Interact rides it ag
     r.steps(240);
     r.press(Action::Interact);  // off
     CHECK(!r.p().mounted());
+    CHECK(r.w->stats().dismounts == 1);
     REQUIRE(r.w->parkedMounts().size() == 1);
     CHECK(r.w->parkedMounts()[0].hp == 2.0f);
     r.steps(120);  // she lands beside it
@@ -259,6 +262,7 @@ TEST_CASE("Mounts (2.157): a flyer is steered on its endurance, glides without i
     CHECK(r.p().feet().y < hover - 40.0f);
     CHECK(r.p().vel.y >= -141.0f);
     CHECK(r.p().mount()->stamina < 40.0f);
+    CHECK(r.w->stats().mountFlight > 1.0f);  // 2.167: the seconds in the air on it (achievements)
     r.steps(30);  // let go: its wings slow its fall
     CHECK(r.p().vel.y > 0.0f && r.p().vel.y <= 151.0f);
     PlayerInput again = jump;  // pressed again: it catches itself at once and holds its height

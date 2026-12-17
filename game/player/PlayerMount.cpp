@@ -88,6 +88,7 @@ bool Player::dismount(GameWorld& w) {
     p.anim.play("idle", true);
     w.parkedMounts().push_back(std::move(p));
     mount_.reset();
+    w.stats().dismounts++;  // 2.167: achievements only
     // Her standing box lies within the two of them (as wide, never taller): always room for it.
     setHitbox(cfg_.size);
     prevBox = box;
@@ -105,6 +106,7 @@ void Player::loseMount(GameWorld& w, bool eject) {
     const EnemyDefinition& def = *mount_->def;
     const Vec2 at = feet();
     mount_.reset();
+    w.stats().dismounts++;  // 2.167: achievements only
     setHitbox(cfg_.size);
     prevBox = box;
     w.playSound(def.hurtSound, at, 0.9f);
@@ -159,6 +161,7 @@ bool Player::handleMountInteract(GameWorld& w) {
     if (!mountUp(w, std::make_shared<const EnemyDefinition>(def), def.mount->hp, def.mount->stamina, t.enemy->box.bottomCenter(), t.enemy->facing)) return false;
     t.enemy->tame(w);
     w.stats().tamed++;
+    w.stats().tamedSpecies.insert(def.id);  // 2.167: achievements only
     w.hint("Domptage réussi : " + def.name, 1.6f, w.ownNotice());
     return true;
 }
@@ -167,6 +170,7 @@ void Player::stepMountEffort(GameWorld& w, const PlayerInput& in, float dt) {
     Mount& mt = *mount_;
     const EnemyMount& m = *mt.def->mount;
     mt.exerting = false;
+    if (m.kind == MountKind::Flyer && !grounded_ && !inWater) w.stats().mountFlight += dt;  // 2.167: achievements only
     if (!controlEnabled) return;
     switch (m.kind) {
         case MountKind::Flyer:

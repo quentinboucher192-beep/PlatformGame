@@ -1,4 +1,11 @@
 {
+  "2.167.0": [
+    "Succès : 33 nouveaux succès et 4 nouvelles catégories, chacune avec sa planète dans la vue Système : Compagnon, Montures, Coopération et Événements.",
+    "Succès du compagnon : éclosion, chaque évolution jusqu'à Supernova, la première étoile puis 10 étoiles, 7 et 30 jours d'affilée, un puis les 7 compagnons de planète ; un compagnon déjà avancé les obtient dès le lancement.",
+    "Succès des montures : chaque espèce domptée, 60 secondes de vol en wyverne dans un même niveau, un boss vaincu en selle, un niveau terminé sans descendre de sa monture (comptés à partir de cette version).",
+    "Succès de coopération : des niveaux terminés à deux puis à trois, tous les niveaux d'une planète, les réanimations entre coéquipiers, un boss vaincu ensemble (comptés à partir de cette version).",
+    "Succès des événements (avec un compte) : participer à un événement, gagner sa récompense, atteindre l'objectif commun d'un boss errant, réunir les fragments d'une comète rare."
+  ],
   "2.166.0": [
     "Éclipse : un événement peut plonger une planète de la campagne dans l'ombre (voile violet et ombres qui dérivent sur ses niveaux) ; une partie vérifiée sur l'un de ses niveaux pendant l'éclipse peut offrir un cosmétique, que vous gardez ensuite.",
     "Comète rare : pendant l'événement, chaque niveau de la campagne terminé (partie vérifiée par le serveur) peut donner un fragment de comète, quelques-uns par jour au plus ; le bandeau du menu principal compte vos fragments, et assez de fragments offrent un cosmétique.",

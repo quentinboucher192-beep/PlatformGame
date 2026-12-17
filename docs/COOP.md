@@ -862,6 +862,15 @@ plateforme à la couleur du joueur**, et en bas, sur la carte des autres, ce que
   `kFeatureCompanion` : le jeu n'envoie rien et les autres joueurs n'ont pas de compagnon.
 * Vérifié par `tests/test_coop_net.cpp` (« COMPANION ») et `server/test/coop.test.ts` (« each player's companion »).
 
+## 20. Succès de coopération (2.167)
+
+À la fin d'une partie en coopération (`CoopGameScene::noteCoopAchievements`), chaque ordinateur compte pour
+son profil, sans rien changer à la simulation ni aux replays : `coop_revives` (les réanimations de toute
+l'équipe pendant la partie), puis, si le niveau est terminé à au moins deux joueurs présents à la fin,
+`coop_levels` (et `coop_levels_3` à trois ou plus), le niveau dans `coop_cleared_levels` (un niveau de la
+campagne seulement) et `coop_boss` si un boss a été vaincu. Huit succès de la catégorie « Coopération » les
+lisent, dont « Conquête partagée » (condition `coop_planet_any` : tous les niveaux d'une même planète).
+
 ---
 
 [← Retour à l'accueil (README)](../README.md)

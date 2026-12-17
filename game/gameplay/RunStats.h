@@ -23,6 +23,12 @@ struct RunStats {
     int scoreBonus = 0;  // collectible / enemy values
     int damageTaken = 0;
     int tamed = 0;  // 2.155: creatures tamed (achievements only, never read by the simulation)
+    // 2.167 (achievements only, never read by the simulation): what the rider did, the bosses beaten.
+    std::set<std::string> tamedSpecies;  // the ids of the creatures tamed
+    int dismounts = 0;                   // got off a mount, or lost it
+    float mountFlight = 0.0f;            // seconds in the air on a flying mount
+    int bossKills = 0;
+    int mountedBossKills = 0;            // of them, beaten while the player rode
     std::set<std::string> powersUsed;
     std::set<std::string> secretIds;
 

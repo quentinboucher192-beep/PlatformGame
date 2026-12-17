@@ -529,7 +529,29 @@ public:
         refreshRematch();
         submitRanking(completed, p);
         loadBoard();
+        noteCoopAchievements(completed);
         g_.ui.setFocus("coopend/again");
+    }
+
+    /// 2.167: the cooperation achievements of this computer (its player, or the players of one PC): the team's revivals,
+    /// a level finished as a team of 2 or 3 (its campaign planet, a boss beaten).
+    void noteCoopAchievements(bool completed) {
+        AchievementStats& a = g_.achievements.stats();
+        int players = 0, revived = 0;
+        for (int i = 0; i < world_->teamSize(); ++i) {
+            const GameWorld::TeamMember& m = world_->member(i);
+            if (m.presence != GameWorld::Presence::Vacant && m.presence != GameWorld::Presence::Gone) ++players;
+            revived += m.revived;
+        }
+        a.add("coop_revives", revived);
+        if (completed && players >= 2) {
+            a.add("coop_levels");
+            if (players >= 3) a.add("coop_levels_3");
+            if (setup_.communityId.empty()) a.insert("coop_cleared_levels", setup_.levelId);  // a campaign level
+            if (world_->stats().bossKills > 0) a.add("coop_boss");
+        }
+        g_.achievements.save();
+        g_.checkAchievements(true);
     }
 
     /// The Duo / Trio boards (docs/COOP.md § 6): this computer's player confirms the attempt with

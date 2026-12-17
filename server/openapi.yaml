@@ -157,7 +157,7 @@ paths:
       tags: [Health & meta]
       operationId: getMyEvents
       summary: My part in the events going on or ended within 7 days (2.166)
-      description: 'The player of the session only (no player id is read from the request). `{now, events: [{id, fragments, contribution, rewarded}]}`, the events started and not ended (or stopped) more than 7 days ago, sorted by `starts_at`. `fragments`: a comet''s fragments (0 for the other kinds); `contribution`: my verified campaign runs the event counts, received during it (an eclipse: on its planet; a wandering boss: my victories over its level), each run once; `rewarded`: its cosmetic won. The comets'' draws and the cosmetics due are settled first. Never cached.'
+      description: 'The player of the session only (no player id is read from the request). `{now, events: [{id, kind, fragments, contribution, rewarded}]}` (2.167: `kind`), the events started and not ended (or stopped) more than 7 days ago, sorted by `starts_at`. `fragments`: a comet''s fragments (0 for the other kinds); `contribution`: my verified campaign runs the event counts, received during it (an eclipse: on its planet; a wandering boss: my victories over its level), each run once; `rewarded`: its cosmetic won. The comets'' draws and the cosmetics due are settled first. Never cached.'
       responses:
         '200':
           description: OK.
@@ -169,7 +169,7 @@ paths:
                 data:
                   now: '2026-12-15T12:00:00.000Z'
                   events:
-                  - {id: 0b7e9c1d-2a3f-4e5d-8c6b-7a8f9e0d1c2b, fragments: 0, contribution: 2, rewarded: false}
+                  - {id: 0b7e9c1d-2a3f-4e5d-8c6b-7a8f9e0d1c2b, kind: wandering_boss, fragments: 0, contribution: 2, rewarded: false}
                 request_id: c4c16a63-d3a9-450b-b73a-925f325b55b0
         '401': {description: UNAUTHORIZED.}
         '429': {$ref: '#/components/responses/RateLimited'}

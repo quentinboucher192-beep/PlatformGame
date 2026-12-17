@@ -266,6 +266,10 @@ public:
     /// 2.166: a run just ended: during a comet or a wandering boss, the player's part is read again soon.
     void eventsAfterRun();
     void noteEventGains(const LiveEvents& before);
+    /// 2.167: the events' achievements (sets of event ids: taken part, reward won, a comet's, a common goal reached).
+    void noteEventAchievements();
+    /// 2.167: the companions' achievements read these maxima (hatched, planet companions, level, stars, streak).
+    void noteCompanionStats();
     ReleaseWatch eventsWatch_;
     float eventsAfterRun_ = 0.0f;
     /// Presence for friends (2.32.3): « active » or « idle » (no input for 5 min), sent every

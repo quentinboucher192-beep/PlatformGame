@@ -55,8 +55,15 @@ double minutesPerUnit(const AchievementCondition& c) {
         if (k == "menu_music" || k == "replay_compares" || k == "replay_aligns" || k == "exports") return 1.0;
         return 6.0;
     }
-    if (t == "max") return k == "run_kills" ? 0.3 : 1.0;
+    if (t == "max") {
+        if (k == "companion_level" || k == "companion_stars") return 25.0;  // 2.167: some lumen days per level
+        if (k == "companion_streak") return 24.0 * 60.0;                    // a day each
+        if (k == "mount_flight") return 0.05;
+        if (startsWith(k, "companion_")) return 30.0;                       // a planet to finish
+        return k == "run_kills" ? 0.3 : 1.0;
+    }
     if (t == "set") {
+        if (startsWith(k, "events_")) return 24.0 * 60.0;  // 2.167: an event to wait for
         if (k == "equipped_items" || k == "photographed_planets" || k == "rated_levels" || k == "rated_campaign") return 0.5;
         if (k == "powers_owned") return 5.0;
         if (k == "community_levels") return 5.0;
@@ -100,10 +107,18 @@ const char* unitOf(const AchievementCondition& c, int64_t n) {
         if (k == "comments_posted") return one ? "commentaire" : "commentaires";
         if (k == "exports") return one ? "export" : "exports";
         if (k == "friend_ghost_wins" || k == "world_ghost_wins") return one ? "victoire" : "victoires";
+        if (k == "tamed" || startsWith(k, "tamed_")) return one ? "monture à dompter" : "montures à dompter";
+        if (k == "coop_levels" || k == "coop_levels_3") return one ? "niveau en coop" : "niveaux en coop";
+        if (k == "coop_revives") return one ? "réanimation" : "réanimations";
         return "";
     }
     if (t == "max") {
         if (k == "run_kills") return one ? "ennemi en une partie" : "ennemis en une partie";
+        if (k == "mount_flight") return one ? "seconde de vol" : "secondes de vol";
+        if (k == "companion_level") return one ? "niveau du compagnon" : "niveaux du compagnon";
+        if (k == "companion_stars") return one ? "étoile du compagnon" : "étoiles du compagnon";
+        if (k == "companion_streak") return one ? "jour d'affilée" : "jours d'affilée";
+        if (k == "companion_hatched" || k == "companion_planet_hatched") return one ? "œuf à faire éclore" : "œufs à faire éclore";
         return one ? "essai" : "essais";
     }
     if (t == "set") {
@@ -116,6 +131,8 @@ const char* unitOf(const AchievementCondition& c, int64_t n) {
         if (k == "equipped_items") return one ? "récompense" : "récompenses";
         if (k == "photographed_planets") return one ? "planète" : "planètes";
         if (k == "powers_owned") return one ? "pouvoir" : "pouvoirs";
+        if (k == "events_joined") return one ? "événement" : "événements";
+        if (k == "events_rewarded") return one ? "récompense d'événement" : "récompenses d'événement";
         return "";
     }
     if (t == "levels_completed" || t == "planet" || t == "planets" || t == "all_levels" || t == "levels_all_secrets") return one ? "niveau" : "niveaux";
@@ -163,6 +180,9 @@ Reach reachOf(const AchievementDef& d, const AchievementInputs& in, const Sugges
     if (t == "level" || t == "medal_level" || t == "level_no_death") return levelOpen(in, c.level) ? Reach::Yes : Reach::No;
     if (!c.planet.empty() && (t == "planet" || t == "medal_planet" || t == "levels_no_death" || t == "levels_full_collect" || t == "levels_all_secrets"))
         return planetOpen(in, c.planet) ? Reach::Yes : Reach::No;
+    // 2.167: a team or an event is not there at will (never suggested); the mounts wait on Drakonys.
+    if (startsWith(c.key, "coop_") || startsWith(c.key, "events_")) return Reach::No;
+    if (startsWith(c.key, "tamed") || startsWith(c.key, "mount_") || c.key == "full_ride_levels") return planetOpen(in, "drakonys") ? Reach::Yes : Reach::No;
     if (t == "planets") {
         for (const auto& p : c.planets)
             if (planetOpen(in, p)) return Reach::Yes;
@@ -251,7 +271,7 @@ bool achievementNeedsOnline(const AchievementCondition& c) {
     if (c.type == "online_account" || c.type == "friends") return true;
     if (c.type == "set")
         return c.key == "community_levels" || c.key == "rated_levels" || c.key == "rated_campaign" || c.key == "published_levels" ||
-               c.key == "published_extreme";
+               c.key == "published_extreme" || startsWith(c.key, "events_");
     if (c.type == "stat")
         return c.key == "comments_posted" || c.key == "race_verified" || c.key == "world_ghost_races" || c.key == "world_ghost_wins" ||
                c.key == "friend_ghost_wins";

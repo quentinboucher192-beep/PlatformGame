@@ -206,8 +206,9 @@ export async function grantEventRewards(ctx: Ctx, playerId: string, random: () =
 }
 
 /**
- * GET /events/me — the player of the SESSION only (nothing read from the request): `{now, events: [{id, fragments,
- * contribution, rewarded}]}` for the events going on and those ended within 7 days. `fragments`: a comet's (0 for
+ * GET /events/me — the player of the SESSION only (nothing read from the request): `{now, events: [{id, kind, fragments,
+ * contribution, rewarded}]}` for the events going on and those ended within 7 days (2.167: `kind`, for the game's
+ * achievements of an event that has ended). `fragments`: a comet's (0 for
  * the others); `contribution`: the player's verified runs the event counts (a wandering boss's: victories over its
  * level); `rewarded`: its cosmetic won. The draws and cosmetics due are settled first.
  */
@@ -216,16 +217,16 @@ export async function myEvents(ctx: Ctx): Promise<Response> {
     await grantEventRewards(ctx, auth.player.id);
     const now = Date.now();
     const rows = await ctx.env.DB.prepare(
-        `SELECT e.id, (SELECT COALESCE(SUM(d.fragment), 0) FROM live_event_runs d WHERE d.event_id = e.id AND d.player_id = ?1) AS fragments,
+        `SELECT e.id, e.kind, (SELECT COALESCE(SUM(d.fragment), 0) FROM live_event_runs d WHERE d.event_id = e.id AND d.player_id = ?1) AS fragments,
                 (SELECT COUNT(DISTINCT r.attempt_id) ${MY_RUNS}) AS contribution,
                 EXISTS (SELECT 1 FROM player_won_rewards w WHERE w.player_id = ?1 AND w.challenge_id = 'event:' || e.id) AS rewarded
          FROM live_events e WHERE e.starts_at <= ?2 AND COALESCE(e.stopped_at, e.ends_at) > ?3 ORDER BY e.starts_at, e.id`,
     )
         .bind(auth.player.id, new Date(now).toISOString(), new Date(now - MINE_DAYS * DAY_MS).toISOString())
-        .all<{ id: string; fragments: number; contribution: number; rewarded: number }>();
+        .all<{ id: string; kind: string; fragments: number; contribution: number; rewarded: number }>();
     return json(ctx, {
         now: new Date(now).toISOString(),
-        events: rows.results.map((r) => ({ id: r.id, fragments: r.fragments, contribution: r.contribution, rewarded: r.rewarded === 1 })),
+        events: rows.results.map((r) => ({ id: r.id, kind: r.kind, fragments: r.fragments, contribution: r.contribution, rewarded: r.rewarded === 1 })),
     });
 }
 

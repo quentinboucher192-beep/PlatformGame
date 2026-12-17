@@ -147,6 +147,7 @@ private:
             g_.companion.hatched = true;
             g_.companion.seenLevel = g_.companion.level();
             g_.companion.save();
+            g_.checkAchievements(true);  // 2.167: « Éclosion »
             mood_ = CompanionMood::Cheer;
             moodT_ = 0.0f;
             celebrate_ = 3.0f;

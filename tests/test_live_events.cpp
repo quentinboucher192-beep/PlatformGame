@@ -77,9 +77,11 @@ TEST_CASE("live events (2.166): eclipse on its planet, comet fragments and the w
     }
     // The player's part: read as the server counts it, a malformed answer keeps what was known.
     CHECK(ev.mine("co") == nullptr);
-    CHECK(ev.applyMine(Json::parse(R"({"now": "x", "events": [{"id": "co", "fragments": 3, "contribution": 0, "rewarded": false},
+    CHECK(ev.applyMine(Json::parse(R"({"now": "x", "events": [{"id": "co", "kind": "comet", "fragments": 3, "contribution": 0, "rewarded": false},
                                                              {"id": "wb", "fragments": -4, "contribution": 2, "rewarded": true}]})")));
     CHECK(ev.mine("co") && ev.mine("co")->fragments == 3);
+    CHECK(ev.mine("co")->kind == "comet" && ev.mine("wb")->kind.empty());  // 2.167: an older server sends no kind
+    CHECK(ev.allMine().size() == 2);
     CHECK(ev.mine("wb") && ev.mine("wb")->fragments == 0 && ev.mine("wb")->contribution == 2 && ev.mine("wb")->rewarded);
     CHECK(!ev.applyMine(Json::parse(R"({"nothing": 1})")));
     CHECK(ev.mine("co") != nullptr);

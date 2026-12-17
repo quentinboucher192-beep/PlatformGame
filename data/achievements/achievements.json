@@ -89,6 +89,30 @@
    "name": "Collection",
    "color": "#C6F26B",
    "description": "Le vestiaire, le juke-box et la galerie de la Collection."
+  },
+  {
+   "id": "compagnon",
+   "name": "Compagnon",
+   "color": "#FF8AD8",
+   "description": "Le compagnon cosmique : éclosion, évolutions, étoiles et séries de jours."
+  },
+  {
+   "id": "montures",
+   "name": "Montures",
+   "color": "#46E0A0",
+   "description": "Les créatures de Drakonys : les dompter et rester en selle."
+  },
+  {
+   "id": "cooperation",
+   "name": "Coopération",
+   "color": "#DDE6F5",
+   "description": "À deux ou à trois : niveaux, boss et réanimations en coopération."
+  },
+  {
+   "id": "evenements",
+   "name": "Événements",
+   "color": "#F2FF8A",
+   "description": "Les événements de Cosmic Online : y participer et gagner leurs récompenses (compte gratuit)."
   }
  ],
  "achievements": [
@@ -4078,6 +4102,481 @@
    },
    "requires": [
     "collection_photo"
+   ]
+  },
+  {
+   "id": "compagnon_eclosion",
+   "category": "compagnon",
+   "name": "Éclosion",
+   "description": "Faire éclore l'œuf de son compagnon.",
+   "stars": 1,
+   "condition": {
+    "type": "max",
+    "key": "companion_hatched",
+    "count": 1
+   }
+  },
+  {
+   "id": "compagnon_lueur",
+   "category": "compagnon",
+   "name": "Première lueur",
+   "description": "Faire évoluer un compagnon en Lueur (niveau 8).",
+   "stars": 1,
+   "condition": {
+    "type": "max",
+    "key": "companion_level",
+    "count": 8
+   },
+   "requires": [
+    "compagnon_eclosion"
+   ]
+  },
+  {
+   "id": "compagnon_feu_follet",
+   "category": "compagnon",
+   "name": "Feu follet",
+   "description": "Faire évoluer un compagnon en Feu follet (niveau 18).",
+   "stars": 2,
+   "condition": {
+    "type": "max",
+    "key": "companion_level",
+    "count": 18
+   },
+   "requires": [
+    "compagnon_lueur"
+   ]
+  },
+  {
+   "id": "compagnon_astre",
+   "category": "compagnon",
+   "name": "Astre naissant",
+   "description": "Faire évoluer un compagnon en Astre (niveau 32).",
+   "stars": 3,
+   "condition": {
+    "type": "max",
+    "key": "companion_level",
+    "count": 32
+   },
+   "requires": [
+    "compagnon_feu_follet"
+   ]
+  },
+  {
+   "id": "compagnon_supernova",
+   "category": "compagnon",
+   "name": "Supernova",
+   "description": "Mener un compagnon jusqu'à Supernova (niveau 50).",
+   "stars": 4,
+   "condition": {
+    "type": "max",
+    "key": "companion_level",
+    "count": 50
+   },
+   "requires": [
+    "compagnon_astre"
+   ]
+  },
+  {
+   "id": "compagnon_etoile",
+   "category": "compagnon",
+   "name": "Au-delà des étoiles",
+   "description": "Gagner la première étoile d'un compagnon (niveau 51).",
+   "stars": 3,
+   "condition": {
+    "type": "max",
+    "key": "companion_stars",
+    "count": 1
+   },
+   "requires": [
+    "compagnon_supernova"
+   ]
+  },
+  {
+   "id": "compagnon_etoiles_10",
+   "category": "compagnon",
+   "name": "Constellation",
+   "description": "Gagner 10 étoiles avec un même compagnon (niveau 60).",
+   "stars": 5,
+   "condition": {
+    "type": "max",
+    "key": "companion_stars",
+    "count": 10
+   },
+   "requires": [
+    "compagnon_etoile"
+   ]
+  },
+  {
+   "id": "compagnon_serie_7",
+   "category": "compagnon",
+   "name": "Fidèle compagnon",
+   "description": "Terminer un niveau 7 jours d'affilée.",
+   "stars": 2,
+   "condition": {
+    "type": "max",
+    "key": "companion_streak",
+    "count": 7
+   }
+  },
+  {
+   "id": "compagnon_serie_30",
+   "category": "compagnon",
+   "name": "Rituel cosmique",
+   "description": "Terminer un niveau 30 jours d'affilée.",
+   "stars": 4,
+   "condition": {
+    "type": "max",
+    "key": "companion_streak",
+    "count": 30
+   },
+   "requires": [
+    "compagnon_serie_7"
+   ]
+  },
+  {
+   "id": "compagnon_planete",
+   "category": "compagnon",
+   "name": "Œuf d'ailleurs",
+   "description": "Faire éclore un compagnon de planète.",
+   "stars": 2,
+   "condition": {
+    "type": "max",
+    "key": "companion_planet_hatched",
+    "count": 1
+   },
+   "requires": [
+    "compagnon_eclosion"
+   ]
+  },
+  {
+   "id": "compagnon_planetes_7",
+   "category": "compagnon",
+   "name": "Ménagerie stellaire",
+   "description": "Faire éclore les 7 compagnons de planète.",
+   "stars": 5,
+   "condition": {
+    "type": "max",
+    "key": "companion_planet_hatched",
+    "count": 7
+   },
+   "requires": [
+    "compagnon_planete"
+   ]
+  },
+  {
+   "id": "montures_premiere",
+   "category": "montures",
+   "name": "Dompteur",
+   "description": "Dompter une première monture.",
+   "stars": 1,
+   "condition": {
+    "type": "stat",
+    "key": "tamed",
+    "count": 1
+   }
+  },
+  {
+   "id": "montures_coureur",
+   "category": "montures",
+   "name": "Galop sauvage",
+   "description": "Dompter un drake coureur.",
+   "stars": 2,
+   "condition": {
+    "type": "stat",
+    "key": "tamed_drake_coureur",
+    "count": 1
+   },
+   "requires": [
+    "montures_premiere"
+   ]
+  },
+  {
+   "id": "montures_grimpeur",
+   "category": "montures",
+   "name": "Griffes de pierre",
+   "description": "Dompter un drake grimpeur.",
+   "stars": 2,
+   "condition": {
+    "type": "stat",
+    "key": "tamed_drake_grimpeur",
+    "count": 1
+   },
+   "requires": [
+    "montures_premiere"
+   ]
+  },
+  {
+   "id": "montures_wyverne",
+   "category": "montures",
+   "name": "Ailes de Drakonys",
+   "description": "Dompter une wyverne.",
+   "stars": 2,
+   "condition": {
+    "type": "stat",
+    "key": "tamed_wyverne",
+    "count": 1
+   },
+   "requires": [
+    "montures_premiere"
+   ]
+  },
+  {
+   "id": "montures_nageur",
+   "category": "montures",
+   "name": "Écailles des profondeurs",
+   "description": "Dompter un drake nageur.",
+   "stars": 2,
+   "condition": {
+    "type": "stat",
+    "key": "tamed_drake_nageur",
+    "count": 1
+   },
+   "requires": [
+    "montures_premiere"
+   ]
+  },
+  {
+   "id": "montures_vol_60",
+   "category": "montures",
+   "name": "Maître des vents",
+   "description": "Voler 60 secondes en wyverne au cours d'un même niveau.",
+   "stars": 3,
+   "condition": {
+    "type": "max",
+    "key": "mount_flight",
+    "count": 60
+   },
+   "requires": [
+    "montures_wyverne"
+   ]
+  },
+  {
+   "id": "montures_boss",
+   "category": "montures",
+   "name": "Charge héroïque",
+   "description": "Vaincre un boss en restant en selle.",
+   "stars": 4,
+   "condition": {
+    "type": "stat",
+    "key": "mount_boss",
+    "count": 1
+   },
+   "requires": [
+    "montures_premiere"
+   ]
+  },
+  {
+   "id": "montures_sans_descendre",
+   "category": "montures",
+   "name": "Cavalier émérite",
+   "description": "Terminer un niveau sans descendre de sa monture une fois en selle.",
+   "stars": 3,
+   "condition": {
+    "type": "stat",
+    "key": "full_ride_levels",
+    "count": 1
+   },
+   "requires": [
+    "montures_premiere"
+   ]
+  },
+  {
+   "id": "coop_premier",
+   "category": "cooperation",
+   "name": "Main dans la main",
+   "description": "Terminer un niveau en coopération.",
+   "stars": 1,
+   "condition": {
+    "type": "stat",
+    "key": "coop_levels",
+    "count": 1
+   }
+  },
+  {
+   "id": "coop_10",
+   "category": "cooperation",
+   "name": "Équipe soudée",
+   "description": "Terminer 10 niveaux en coopération.",
+   "stars": 2,
+   "condition": {
+    "type": "stat",
+    "key": "coop_levels",
+    "count": 10
+   },
+   "requires": [
+    "coop_premier"
+   ]
+  },
+  {
+   "id": "coop_25",
+   "category": "cooperation",
+   "name": "Inséparables",
+   "description": "Terminer 25 niveaux en coopération.",
+   "stars": 3,
+   "condition": {
+    "type": "stat",
+    "key": "coop_levels",
+    "count": 25
+   },
+   "requires": [
+    "coop_10"
+   ]
+  },
+  {
+   "id": "coop_trio",
+   "category": "cooperation",
+   "name": "Jamais deux sans trois",
+   "description": "Terminer un niveau à trois.",
+   "stars": 2,
+   "condition": {
+    "type": "stat",
+    "key": "coop_levels_3",
+    "count": 1
+   },
+   "requires": [
+    "coop_premier"
+   ]
+  },
+  {
+   "id": "coop_planete",
+   "category": "cooperation",
+   "name": "Conquête partagée",
+   "description": "Terminer en coopération tous les niveaux d'une même planète.",
+   "stars": 4,
+   "condition": {
+    "type": "coop_planet_any"
+   },
+   "requires": [
+    "coop_premier"
+   ]
+  },
+  {
+   "id": "coop_releve",
+   "category": "cooperation",
+   "name": "Seconde chance",
+   "description": "Réanimer un coéquipier, ou être réanimé, en coopération.",
+   "stars": 1,
+   "condition": {
+    "type": "stat",
+    "key": "coop_revives",
+    "count": 1
+   }
+  },
+  {
+   "id": "coop_releve_10",
+   "category": "cooperation",
+   "name": "Toujours là",
+   "description": "Se réanimer 10 fois entre coéquipiers.",
+   "stars": 2,
+   "condition": {
+    "type": "stat",
+    "key": "coop_revives",
+    "count": 10
+   },
+   "requires": [
+    "coop_releve"
+   ]
+  },
+  {
+   "id": "coop_boss",
+   "category": "cooperation",
+   "name": "Front commun",
+   "description": "Vaincre un boss en coopération.",
+   "stars": 3,
+   "condition": {
+    "type": "stat",
+    "key": "coop_boss",
+    "count": 1
+   },
+   "requires": [
+    "coop_premier"
+   ]
+  },
+  {
+   "id": "evenements_premier",
+   "category": "evenements",
+   "name": "Premier rendez-vous",
+   "description": "Participer à un événement : une partie vérifiée qui y compte.",
+   "stars": 1,
+   "condition": {
+    "type": "set",
+    "key": "events_joined",
+    "count": 1
+   }
+  },
+  {
+   "id": "evenements_5",
+   "category": "evenements",
+   "name": "Habitué des festivités",
+   "description": "Participer à 5 événements.",
+   "stars": 3,
+   "condition": {
+    "type": "set",
+    "key": "events_joined",
+    "count": 5
+   },
+   "requires": [
+    "evenements_premier"
+   ]
+  },
+  {
+   "id": "evenements_recompense",
+   "category": "evenements",
+   "name": "Mission accomplie",
+   "description": "Gagner la récompense d'un événement.",
+   "stars": 2,
+   "condition": {
+    "type": "set",
+    "key": "events_rewarded",
+    "count": 1
+   },
+   "requires": [
+    "evenements_premier"
+   ]
+  },
+  {
+   "id": "evenements_recompenses_5",
+   "category": "evenements",
+   "name": "Collection d'événements",
+   "description": "Gagner les récompenses de 5 événements.",
+   "stars": 4,
+   "condition": {
+    "type": "set",
+    "key": "events_rewarded",
+    "count": 5
+   },
+   "requires": [
+    "evenements_recompense"
+   ]
+  },
+  {
+   "id": "evenements_objectif",
+   "category": "evenements",
+   "name": "Tous ensemble",
+   "description": "Atteindre l'objectif commun d'un boss errant, avec une victoire à soi.",
+   "stars": 3,
+   "condition": {
+    "type": "set",
+    "key": "events_goals",
+    "count": 1
+   },
+   "requires": [
+    "evenements_premier"
+   ]
+  },
+  {
+   "id": "evenements_comete",
+   "category": "evenements",
+   "name": "Chasseur de comètes",
+   "description": "Réunir tous les fragments d'une comète rare.",
+   "stars": 3,
+   "condition": {
+    "type": "set",
+    "key": "events_comets",
+    "count": 1
+   },
+   "requires": [
+    "evenements_premier"
    ]
   }
  ]

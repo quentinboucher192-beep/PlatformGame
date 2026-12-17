@@ -109,7 +109,9 @@ TEST_CASE("achievements: every condition is known and names real content") {
                                          "boss_total", "boss_phase_nohit", "power_uses", "powers_distinct", "playtime", "user_levels",
                                          "user_enemies", "completion_proofs", "online_account", "friends",
                                          // 2.24
-                                         "medal_planet", "boss_phases_nohit", "tracks_heard", "creatures_met"};
+                                         "medal_planet", "boss_phases_nohit", "tracks_heard", "creatures_met",
+                                         // 2.167
+                                         "coop_planet_any"};
     // Every counter, set and maximum the game really writes (GameScene, ReplayScene,
     // CollectionScene, CommentsPanel, RatingWidgets, OnlineService…): a name nobody writes
     // would never unlock.
@@ -120,10 +122,23 @@ TEST_CASE("achievements: every condition is known and names real content") {
                                       "comments_posted", "menu_music"};
     for (const char* family : {"ground", "robot", "flying", "turret", "fast", "heavy", "caster", "miniboss"}) counters.insert(std::string("kills_") + family);
     for (const PowerDefinition* p : f.content.powers()) counters.insert("carried_" + p->id);
+    // 2.167: the mounts (RunCounters: each species tamed), the cooperation (CoopGameScene).
+    for (const char* c : {"tamed", "mount_boss", "full_ride_levels", "coop_levels", "coop_levels_3", "coop_revives", "coop_boss"}) counters.insert(c);
+    int mountSpecies = 0;
+    for (const EnemyDefinition* e : f.content.enemies())
+        if (e->mount) {
+            counters.insert("tamed_" + e->id);
+            ++mountSpecies;
+        }
+    CHECK(mountSpecies >= 4);
     const std::set<std::string> sets = {"cleared_levels", "no_death_levels", "no_damage_levels", "no_power_levels", "full_collect_levels",
                                         "all_secrets_levels", "powers_owned", "powers_used", "community_levels", "rated_levels",
-                                        "published_levels", "published_extreme", "rated_campaign", "equipped_items", "photographed_planets"};
-    const std::set<std::string> maxima = {"run_kills", "level_attempts", "outfit_categories"};
+                                        "published_levels", "published_extreme", "rated_campaign", "equipped_items", "photographed_planets",
+                                        // 2.167: GameServices::noteEventAchievements
+                                        "events_joined", "events_rewarded", "events_goals", "events_comets"};
+    // 2.167: mount_flight (RunCounters), the companions' (GameServices::noteCompanionStats).
+    const std::set<std::string> maxima = {"run_kills", "level_attempts", "outfit_categories", "mount_flight", "companion_hatched",
+                                          "companion_planet_hatched", "companion_level", "companion_stars", "companion_streak"};
     // What the campaign holds, for the counts below.
     std::map<std::string, int> withCollectibles, withSecrets;  // per planet ("" = the whole campaign)
     std::set<std::string> bestiary;                             // creatures placed in the campaign (and what they summon)
@@ -189,6 +204,8 @@ TEST_CASE("achievements: every condition is known and names real content") {
         if (c.type == "set" && c.key == "rated_campaign") CHECK(c.count <= 31);  // 2.58: 25 levels; 2.156: 31 with Drakonys
         if (c.type == "set" && c.key == "photographed_planets") CHECK(c.count <= static_cast<int64_t>(f.content.planets().size()));
         if (c.type == "max" && c.key == "outfit_categories") CHECK(c.count <= 5);  // the five categories of the Collection
+        if (c.type == "max" && c.key == "companion_planet_hatched") CHECK(c.count <= static_cast<int64_t>(f.content.planets().size()));
+        if (c.type == "max" && c.key == "companion_level") CHECK(c.count <= 50);  // Supernova; past it, the stars
     }
     CHECK(bestiary.size() >= 30);
     CHECK(tracks >= 19);
@@ -436,6 +453,42 @@ TEST_CASE("achievements (2.24): the Collection, the replays and Cosmic Online") 
     CHECK(has(got, "communaute_comment"));
     CHECK(has(got, "communaute_rate_campaign"));
     CHECK(!has(got, "communaute_rate_campaign_all"));
+}
+
+TEST_CASE("achievements (2.167): the companion, the mounts, the cooperation and the events") {
+    Fixture f;
+    AchievementStats& s = f.book.stats();
+    s.raise("companion_hatched", 1);
+    s.raise("companion_level", 18);
+    s.raise("companion_streak", 7);
+    s.add("tamed");
+    s.add("tamed_wyverne");
+    s.raise("mount_flight", 59);
+    s.add("coop_levels");
+    s.insert("events_joined", "ev1");
+    auto got = f.evaluate();
+    for (const char* id : {"compagnon_eclosion", "compagnon_lueur", "compagnon_feu_follet", "compagnon_serie_7", "montures_premiere",
+                           "montures_wyverne", "coop_premier", "evenements_premier"})
+        CHECK(has(got, id));
+    for (const char* id : {"compagnon_astre", "compagnon_serie_30", "montures_coureur", "montures_vol_60", "coop_planete", "coop_trio",
+                           "evenements_recompense"})
+        CHECK(!has(got, id));
+    // « Conquête partagée »: the planet closest to it counts, a level of another planet changes nothing.
+    const AchievementDef* planet = f.catalog.find("coop_planete");
+    const auto glacior = f.content.levelsForPlanet("glacior");
+    CHECK(planet != nullptr && glacior.size() >= 2);
+    if (!planet || glacior.size() < 2) return;
+    for (size_t i = 0; i + 1 < glacior.size(); ++i) s.insert("coop_cleared_levels", glacior[i]->id);
+    s.insert("coop_cleared_levels", f.content.levelsForPlanet("aethra").front()->id);
+    AchievementProgress p = AchievementBook::progress(*planet, f.inputs());
+    CHECK(p.value == static_cast<int64_t>(glacior.size()) - 1);
+    CHECK(p.target == static_cast<int64_t>(glacior.size()));
+    CHECK(!has(f.evaluate(), "coop_planete"));
+    s.insert("coop_cleared_levels", glacior.back()->id);
+    s.raise("mount_flight", 60);
+    got = f.evaluate();
+    CHECK(has(got, "coop_planete"));
+    CHECK(has(got, "montures_vol_60"));
 }
 
 TEST_CASE("achievements: the save survives a restart and resists damage") {
