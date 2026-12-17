@@ -52,6 +52,7 @@ public:
     void onEnter() override {
         Companion& c = g_.companion;
         nameEdit_ = c.name;
+        taken_ = c.shown ? c.species : std::string();  // an egg not hatched yet keeps gaining its lumen
         // A level gained since the last visit: celebrated now (an evolution louder).
         if (c.hatched && c.level() > c.seenLevel) {
             celebrate_ = 3.0f;
@@ -108,14 +109,24 @@ public:
         ui.end();
         if (back) {
             commitName();
+            takeAlong();
             if (g_.app.sceneCount() > 1) g_.app.popScene();
             else g_.app.switchScene(makeMainMenu(g_), 0.3f);
         }
     }
 
-    void onExit() override { commitName(); }
+    void onExit() override {
+        commitName();
+        takeAlong();
+    }
 
 private:
+    /// 2.166: the companion ticked « L'emmener dans les niveaux » becomes the one that follows Nova and gains the lumen
+    /// (the others browsed here only shown); none ticked: none follows her.
+    void takeAlong() {
+        if (g_.companion.takeAlong(taken_)) g_.companion.save();
+    }
+
     void commitName() {
         Companion& c = g_.companion;
         std::string n = nameEdit_;
@@ -264,6 +275,7 @@ private:
             if (hovered || focus) ui.r().fillRoundedRect(cr, ui.s(10), Color{40, 70, 110, 110});
             ui.r().drawRoundedRect(cr, ui.s(10), active ? ui.theme().accent : (focus ? ui.theme().text.withAlpha(140) : ui.theme().border),
                                    std::max(1.0f, ui.s(active ? 2.5f : 1.5f)));
+            if (taken_ == sp.id) ui.r().fillCircle({cr.right() - ui.s(12), cr.y + ui.s(12)}, ui.s(5), ui.theme().success);  // 2.166: taken along
             // Its portrait: itself once hatched, its egg before, a dim egg while locked.
             const float size = std::min(cr.h * 0.42f, cell * 0.22f);
             const Vec2 pc{cr.x + ui.s(10) + size, cr.center().y};
@@ -449,11 +461,9 @@ private:
         ui.panel(r, false, 12.0f);
         const float pad = ui.s(20), w = r.w - pad * 2.0f;
         const float rowH = std::min(ui.s(48), (r.h - pad * 2.0f - ui.s(10)) * 0.5f);
-        bool shown = c.shown;
-        if (ui.toggle("shown", {r.x + pad, r.y + pad, w, rowH}, "L'emmener dans les niveaux", shown)) {
-            c.shown = shown;
-            dirty_ = true;
-        }
+        // 2.166: one companion at a time: ticking this one unticks the one taken before.
+        bool shown = taken_ == c.species;
+        if (ui.toggle("shown", {r.x + pad, r.y + pad, w, rowH}, "L'emmener dans les niveaux", shown)) taken_ = shown ? c.species : std::string();
         const float y = r.y + pad + rowH + ui.s(10);
         const float lw = std::min(w * 0.3f, ui.s(140));
         fitted(ui, "Son nom", {r.x + pad, y + rowH * 0.5f}, 18, lw - ui.s(8), ui.theme().text, Align::Left, FontFace::Body, VAlign::Middle);
@@ -464,6 +474,7 @@ private:
     MenuBackground bg_;
     float t_ = 0.0f, moodT_ = 0.0f, celebrate_ = 0.0f, hatchT_ = -1.0f;
     bool evolved_ = false, dirty_ = false;
+    std::string taken_;  // 2.166: the companion taken along in the levels ("": none), set on leaving (takeAlong)
     CompanionMood mood_ = CompanionMood::Idle;
     std::string nameEdit_;
 };

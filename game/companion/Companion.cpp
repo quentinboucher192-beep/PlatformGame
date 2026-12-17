@@ -199,6 +199,7 @@ CompanionGain Companion::noteRun(const RunResult& run, bool firstClear, int boss
                                  const std::string& eventTitle) {
     CompanionGain g;
     g.levelBefore = g.levelAfter = level();
+    if (!shown) return g;  // 2.166: none taken along in the levels: none gains the lumen
     g.base = runLumen(run, firstClear, bossesBeaten);
     if (g.base <= 0) return g;
     if (lastDay != today) {  // the first level finished today: the day's bonus, the streak goes on or starts again

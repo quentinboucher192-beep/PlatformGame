@@ -110,6 +110,15 @@ public:
     CompanionLook look() const;
     /// 2.162: makes `id` the companion that follows Nova; the one before keeps its level, name and colour.
     void choose(const std::string& id);
+    /// 2.166: `id` follows Nova in the levels and alone gains the lumen ("" : none follows her, the active one kept).
+    /// True when something changed.
+    bool takeAlong(const std::string& id) {
+        const std::string was = species;
+        const bool wasShown = shown;
+        if (!id.empty()) choose(id);
+        shown = !id.empty();
+        return species != was || shown != wasShown;
+    }
     /// 2.162: the level reached by `id` (the active one's, or the one kept for it; 0: never met).
     int levelOfSpecies(const std::string& id) const;
     bool hatchedOf(const std::string& id) const;

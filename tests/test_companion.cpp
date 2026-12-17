@@ -134,8 +134,8 @@ TEST_CASE("companion: saved and read back, damaged values bounded") {
     c.hatched = true;
     c.name = "Pixel";
     c.colour = "rose";
-    c.shown = false;
     c.noteRun(finished(12), true, 0, 19000);
+    c.shown = false;  // after the run: one left at home gains nothing (2.166)
     c.seenLevel = 2;
     c.pets = 5;
     Companion back;
@@ -292,4 +292,24 @@ TEST_CASE("companion 2.163: its look for the others in coop, and back to a pose 
     CHECK(!c.look().shown());
     CHECK(Companion::allSpecies().size() <= coopnet::kCompanionSpecies);
     CHECK(Companion::colours().size() <= coopnet::kCompanionColours);
+}
+
+TEST_CASE("companion (2.166): one taken along at a time, and it alone gains the lumen") {
+    Companion c;
+    c.hatched = true;
+    c.choose("lumi");
+    c.stable["pyralis"] = {{"hatched", true}, {"xp", 100}};
+    CHECK(c.takeAlong("pyralis"));
+    CHECK(c.species == "pyralis");
+    CHECK(c.shown);
+    const int lumiXp = c.levelOfSpecies("lumi"), braiseXp = c.xp;
+    c.noteRun(finished(60), true, 0, 30000);
+    CHECK(c.xp > braiseXp);                       // the one taken along
+    CHECK(c.levelOfSpecies("lumi") == lumiXp);    // the others: nothing
+    CHECK(c.takeAlong(""));                       // none: none follows, none gains
+    CHECK(!c.shown);
+    const int xpOff = c.xp;
+    c.noteRun(finished(60), false, 0, 30001);
+    CHECK(c.xp == xpOff);
+    CHECK(!c.takeAlong(""));
 }

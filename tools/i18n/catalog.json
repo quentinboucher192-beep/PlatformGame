@@ -23077,6 +23077,12 @@
    ]
   },
   {
+   "fr": "Compagnons : « L'emmener dans les niveaux » ne coche plus tous les compagnons à la fois : un seul vous suit (point vert sur sa carte) et lui seul gagne le lumen ; regarder les autres ne change plus celui qui vous suit.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "COMPARAISON",
    "where": [
     "ui/screens/ReplayScene.cpp"
