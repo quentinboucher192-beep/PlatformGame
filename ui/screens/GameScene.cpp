@@ -1665,7 +1665,7 @@ void GameScene::finishRun(bool completed) {
                 // 2.162: this level finished its planet: the planet's companion is unlocked (an egg on its screen).
                 if (const LevelEntry* le = g_.content.level(levelId_); firstClear && le && le->source == ContentSource::Builtin)
                     for (const auto& sp : Companion::allSpecies())
-                        if (le->planet == sp.planet && Companion::speciesUnlocked(sp, g_.progression, g_.content)) companionGain_.newEgg = sp.kind;
+                        if (le->planet == sp.planet && g_.companion.speciesUnlocked(sp, g_.progression, g_.content)) companionGain_.newEgg = sp.kind;
             }
         }
     }

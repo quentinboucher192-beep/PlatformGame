@@ -342,6 +342,8 @@ const std::vector<std::pair<std::string, std::vector<std::pair<std::string, int>
         {"animations/companion_noyau.json", {{"glow", 1}, {"core", 1}, {"ink", 1}, {"spin", 1}}},
         {"animations/companion_drakonys.json", {{"glow", 12}, {"core", 12}, {"ink", 12}}},
         {"animations/companion_confins.json", {{"glow", 1}, {"core", 1}, {"ink", 1}, {"spin", 12}}},
+        // 2.168: the mirage, won at an « Œuf mystère » event; the mark of its egg.
+        {"animations/companion_mirage.json", {{"glow", 12}, {"core", 12}, {"ink", 12}, {"spin", 1}, {"egg_glyph", 1}}},
         {"animations/companion_parts.json",
          {{"eyes_open", 1},   {"eyes_shut", 1},     {"eyes_happy", 1}, {"eyes_sad", 1}, {"eyes_open_big", 1}, {"eyes_shut_big", 1},
           {"eyes_happy_big", 1}, {"eyes_sad_big", 1}, {"glint", 1},      {"glint_big", 1}, {"cheeks", 1},        {"mouth_idle", 1},

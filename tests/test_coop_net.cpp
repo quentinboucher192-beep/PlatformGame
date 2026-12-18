@@ -4,8 +4,12 @@
 // back from a step it chooses), and the team replay (format 5) that plays the team's run again.
 
 #include <algorithm>
+#include <chrono>
+#include <deque>
 #include <map>
+#include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "engine/audio/AudioSystem.h"
@@ -17,7 +21,9 @@
 #include "game/coop/CoopLink.h"
 #include "game/coop/CoopProtocol.h"
 #include "game/coop/CoopRelay.h"
+#include "game/coop/CoopTransport.h"
 #include "game/coop/LobbyNova.h"
+#include "game/coop/NetCoopLink.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/online/LevelFingerprint.h"
@@ -768,6 +774,7 @@ TEST_CASE("coop net (2.163): COMPANION — each seat's companion in the LOBBY, b
     const auto welcome = w.of(2, Msg::Welcome);
     CHECK(!welcome.empty());
     if (!welcome.empty() && welcome.back().size() >= 4u) CHECK((welcome.back()[3] & kFeatureCompanion) != 0);
+    if (!welcome.empty() && welcome.back().size() >= 4u) CHECK((welcome.back()[3] & kFeatureEventCompanion) != 0);  // 2.168
     const auto seatOf = [&](int seat) {
         const Json j = Json::parse(w.relay.lobbyJson());
         for (const auto& s : j.value("seats", Json::array()))
@@ -786,8 +793,11 @@ TEST_CASE("coop net (2.163): COMPANION — each seat's companion in the LOBBY, b
     CHECK(companionFromLobby(seatOf(0)).species == 6);
     w.send(1, companion(kCompanionNone, 0, 0, 0), 1200);  // none any more (hidden)
     CHECK(!seatOf(0).contains("companion"));
+    // 2.168: the mirage (an event's companion) is taken.
+    w.send(2, companion(8, 2, 0, 0), 1250);
+    CHECK(companionFromLobby(seatOf(1)).species == 8);
     // A lobby's word never trusted: out of bounds or malformed, none.
-    CHECK(!companionFromLobby(Json{{"companion", {8, 1, 0, 0}}}).shown());
+    CHECK(!companionFromLobby(Json{{"companion", {9, 1, 0, 0}}}).shown());
     CHECK(!companionFromLobby(Json{{"companion", {1, 1, 0, 10000}}}).shown());
     CHECK(!companionFromLobby(Json{{"companion", {1, 1, 0}}}).shown());
     CHECK(!companionFromLobby(Json{{"companion", "x"}}).shown());
@@ -796,6 +806,65 @@ TEST_CASE("coop net (2.163): COMPANION — each seat's companion in the LOBBY, b
     // Out of bounds: the game is put out.
     w.send(2, companion(1, 9, 0, 0), 1300);
     CHECK(!w.closed.empty());
+}
+
+namespace {
+/// 2.168: a relay that only says WELCOME (its features), keeping what the game sends it.
+class WelcomeOnly : public CoopTransport {
+public:
+    explicit WelcomeOnly(uint8_t features) : features_(features) {}
+    bool connect(std::string&) override { return true; }
+    bool send(const std::vector<uint8_t>& m) override {
+        std::lock_guard<std::mutex> lock(mutex_);
+        sent_.push_back(m);
+        return true;
+    }
+    bool receive(std::deque<std::vector<uint8_t>>& out, int waitMs) override {
+        if (!given_) out.push_back(welcome(0, features_));
+        else std::this_thread::sleep_for(std::chrono::milliseconds(waitMs));
+        given_ = true;
+        return true;
+    }
+    void close() override {}
+    /// The species of the COMPANION sent, -1 while none was.
+    int companionSent() {
+        std::lock_guard<std::mutex> lock(mutex_);
+        for (const auto& m : sent_)
+            if (m.size() >= 2u && m[0] == static_cast<uint8_t>(Msg::Companion)) return m[1];
+        return -1;
+    }
+
+private:
+    std::mutex mutex_;
+    std::vector<std::vector<uint8_t>> sent_;
+    uint8_t features_;
+    bool given_ = false;
+};
+
+int companionSentTo(uint8_t features, uint8_t species) {
+    auto t = std::make_unique<WelcomeOnly>(features);
+    WelcomeOnly* relay = t.get();
+    NetCoopLink link(std::move(t), "Nova");
+    CompanionLook look;
+    look.species = species;
+    look.stage = 3;
+    link.setCompanion(look);
+    link.start();
+    int sent = -1;
+    for (int i = 0; i < 600 && sent < 0; ++i) {
+        link.update(1.0f / 120.0f);
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        sent = relay->companionSent();
+    }
+    link.close();
+    return sent;
+}
+}  // namespace
+
+TEST_CASE("coop net (2.168): an event's companion only to a relay that takes it, none to an older one") {
+    CHECK(companionSentTo(kFeatureCompanion | kFeatureEventCompanion, 8) == 8);
+    CHECK(companionSentTo(kFeatureCompanion, 8) == kCompanionNone);  // a relay of 2.163 to 2.166 would drop the game
+    CHECK(companionSentTo(kFeatureCompanion, 6) == 6);               // a planet's: as before
 }
 
 TEST_CASE("coop lobby (2.146): Nova in the lobby — a jump, a double jump, the card's top, crouching, POSE sent sparingly") {

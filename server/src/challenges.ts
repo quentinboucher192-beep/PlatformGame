@@ -44,7 +44,7 @@ import { pseudoVersionOf } from "./community";
 import { boardCosmetics, withCosmetics, type BoardCosmetics } from "./cosmetics";
 import { sha256Hex } from "./crypto";
 import { ApiError, Errors, json, log, nowIso, readJsonObject, readLimited, type Ctx } from "./http";
-import { grantEventRewards } from "./liveEvents";
+import { grantEventRewards, MYSTERY_EGG } from "./liveEvents";
 import { avatarUrl, type LevelVersionRow, type RecordRow } from "./model";
 import { notify } from "./notifications";
 import { analyzeRace, detailOf, parseLayout, raceScore, type Claim, type RaceLayout } from "./race";
@@ -2085,11 +2085,13 @@ const RULE_OF_WON = `WHERE rr.challenge_id = w.challenge_id AND rr.reward_kind =
  * unlocks in the Collection, a title ("srv:<id>") or a creation of the server (a suit
  * "srvsuit:<id>"; 2.59 a trail "srvtrail:<id>", a frame "srvframe:<id>", a victory effect
  * "srvvictory:<id>": its current name and look) may be worn (PUT /players/me/cosmetics).
+ * 2.168: kind `companion` (challenge « event:<id> » of an « Œuf mystère »), ref a species of the game's companions,
+ * `companion: { id, name }`: the egg won, never a cosmetic.
  */
 export async function myRewards(ctx: Ctx): Promise<Response> {
     const auth = await requireAuth(ctx);
     await grantQuietly(ctx, { limit: 5 });
-    await grantEventRewards(ctx, auth.player.id); // 2.165: the cosmetics of the festivals (« event:<id> »)
+    await grantEventRewards(ctx, auth.player.id); // 2.165: the cosmetics of the festivals (« event:<id> »); 2.168 the eggs
     const rows = await ctx.env.DB.prepare(
         `SELECT w.challenge_id, w.reward_kind AS kind, w.reward_ref AS ref, w.granted_at, c.kind AS challenge_kind, c.period, c.date, c.level_title,
                 t.text AS title_text, t.color AS title_color, ${CREATION_COLUMNS("s")},
@@ -2113,7 +2115,9 @@ export async function myRewards(ctx: Ctx): Promise<Response> {
                 : null;
         // 2.59: a trail, a frame or a victory effect created on the server.
         const creation = isLookKind(r.kind) ? creationJson(r.ref, r.creation_name, { ...r, kind: r.kind }) : null;
-        if (!item && !title && !suit && !creation) continue;
+        // 2.168: an « Œuf mystère »'s egg, a companion of the game (a game before 2.168 skips this kind).
+        const companion = r.kind === "companion" && r.ref === MYSTERY_EGG.species ? { id: r.ref, name: MYSTERY_EGG.name } : null;
+        if (!item && !title && !suit && !creation && !companion) continue;
         rewards.push({
             challenge: {
                 id: r.challenge_id,
@@ -2128,6 +2132,7 @@ export async function myRewards(ctx: Ctx): Promise<Response> {
             title,
             ...(suit ? { suit } : {}),
             ...(creation ? { creation } : {}),
+            ...(companion ? { companion } : {}),
             granted_at: r.granted_at,
             // 2.60: what it was won by (« Or atteint », « Top 10 final »...): the game's tooltips say it.
             condition: r.rule_condition ?? null,

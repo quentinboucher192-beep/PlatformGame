@@ -245,21 +245,26 @@ private:
         }
     }
 
-    /// 2.162: the eight companions in a row: the one that follows Nova framed, the others to choose (their level,
-    /// their egg), the ones still locked with the planet to finish.
+    /// 2.162: the companions in a row: the one that follows Nova framed, the others to choose (their level, their egg),
+    /// the ones still locked with the planet to finish (2.168: an event's, with the event that gives it).
     void drawSpecies(UIContext& ui, Companion& c, const Rect& r) {
         const auto& all = Companion::allSpecies();
         const float gap = ui.s(10), cell = (r.w - gap * static_cast<float>(all.size() - 1)) / static_cast<float>(all.size());
         for (size_t i = 0; i < all.size(); ++i) {
             const CompanionSpecies& sp = all[i];
             const Rect cr{r.x + (cell + gap) * static_cast<float>(i), r.y, cell, r.h};
-            const bool active = c.species == sp.id, open = Companion::speciesUnlocked(sp, g_.progression, g_.content);
+            const bool active = c.species == sp.id, open = c.speciesUnlocked(sp, g_.progression, g_.content);
             const bool met = active || c.stable.contains(sp.id), hatched = c.hatchedOf(sp.id);
             const std::string id = std::string("species#") + sp.id;
             bool hovered = false;
             if (ui.hotspot(id, cr, &hovered)) {
-                if (!open) g_.uiSound("ui_error");
-                else if (!active) {
+                if (!open) {
+                    g_.uiSound("ui_error");
+                    if (sp.event)  // 2.168: how it is won, said honestly
+                        g_.online.notify(OnlineService::Notification::Kind::Info, "Œuf d'événement",
+                                         "Ce compagnon ne s'obtient que pendant un événement « Œuf mystère » de Cosmic Online : "
+                                         "terminer un niveau de la campagne (partie vérifiée, avec un compte).");
+                } else if (!active) {
                     commitName();
                     c.choose(sp.id);
                     c.save();
@@ -291,7 +296,9 @@ private:
             const float tx = pc.x + size * 1.3f + ui.s(6), tw = cr.right() - ui.s(8) - tx;
             std::string line2;
             Color c2 = ui.theme().textDim;
-            if (!open) {
+            if (!open && sp.event) {
+                line2 = "Œuf d'événement";
+            } else if (!open) {
                 const PlanetData* planet = g_.content.planet(sp.planet);
                 line2 = "Terminer " + (planet ? planet->name : std::string(sp.planet));
             } else if (!met) {
@@ -322,8 +329,8 @@ private:
         const float pad = ui.s(26), w = r.w - pad * 2.0f;
         float y = r.y + pad;
         const CompanionSpecies& sp = g_.companion.speciesInfo();
-        fitted(ui, *sp.planet ? std::string(sp.kind) : std::string("Un compagnon pour Nova"), {r.x + pad, y}, 30, w, ui.theme().text, Align::Left,
-               FontFace::Title);
+        fitted(ui, *sp.planet || sp.event ? std::string(sp.kind) : std::string("Un compagnon pour Nova"), {r.x + pad, y}, 30, w, ui.theme().text,
+               Align::Left, FontFace::Title);
         y += ui.s(52);
         const std::string text =
             std::string(sp.story) +

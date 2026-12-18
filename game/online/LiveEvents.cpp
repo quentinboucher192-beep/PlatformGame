@@ -10,7 +10,7 @@ namespace cosmic {
 
 namespace {
 
-constexpr const char* kKinds[] = {"star_shower", "bonus_weekend", "festival", "eclipse", "comet", "wandering_boss"};
+constexpr const char* kKinds[] = {"star_shower", "bonus_weekend", "festival", "eclipse", "comet", "wandering_boss", "mystery_egg"};
 constexpr const char* kAmbiances[] = {"", "shooting_stars", "snow", "shadows", "fireworks", "eclipse"};
 constexpr int kMaxCount = 1'000'000'000;
 

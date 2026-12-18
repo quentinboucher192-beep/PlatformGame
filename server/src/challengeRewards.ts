@@ -437,7 +437,8 @@ export interface WonRewards {
 }
 
 export async function wonRewards(ctx: Ctx, playerId: string): Promise<WonRewards> {
-    const rows = await ctx.env.DB.prepare("SELECT DISTINCT reward_kind AS kind, reward_ref AS ref FROM player_won_rewards WHERE player_id = ?1")
+    // 2.168: an « Œuf mystère »'s companion is no cosmetic.
+    const rows = await ctx.env.DB.prepare("SELECT DISTINCT reward_kind AS kind, reward_ref AS ref FROM player_won_rewards WHERE player_id = ?1 AND reward_kind <> 'companion'")
         .bind(playerId)
         .all<{ kind: string; ref: string }>();
     const out: WonRewards = { items: new Set(), titles: new Set(), suits: new Set(), looks: new Set() };

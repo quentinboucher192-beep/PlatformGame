@@ -860,6 +860,11 @@ plateforme à la couleur du joueur**, et en bas, sur la carte des autres, ce que
   (`companionFromLobby`) : rien de faux ne s'affiche (hors bornes : aucun compagnon).
 * C'est la parole du jeu du joueur : une apparence, jamais un avantage. Un relais d'avant la 2.163 ne dit pas
   `kFeatureCompanion` : le jeu n'envoie rien et les autres joueurs n'ont pas de compagnon.
+* **2.168** : espèce 8, Mirage (le compagnon de l'événement « Œuf mystère », `docs/COMPANION.md`) ; les espèces vont
+  de 0 à 8 (`kCompanionSpecies` = 9). Un relais 2.168 le dit avec `kFeatureEventCompanion` (128) dans `WELCOME` ; à un
+  relais qui ne le dit pas (2.163 à 2.166, qui fermerait la connexion sur l'espèce 8), le jeu envoie
+  `kCompanionNone` à la place. Un jeu 2.166 qui reçoit l'espèce 8 dans un `LOBBY` la lit comme hors bornes : aucun
+  compagnon.
 * Vérifié par `tests/test_coop_net.cpp` (« COMPANION ») et `server/test/coop.test.ts` (« each player's companion »).
 
 ## 20. Succès de coopération (2.167)

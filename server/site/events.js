@@ -1,7 +1,8 @@
 // « Événements » (2.165, docs/online/EVENTS.md): the events of the game, scheduled here and read by the game with
 // GET /events (no new game release): « Pluie d'étoiles », « Week-end bonus », « Fête saisonnière », and (2.166)
 // « Éclipse » (a planet of the campaign), « Comète rare » (fragments drawn by the server), « Boss errant » (a goal of
-// the community, its progress shown in the list). The list (going
+// the community, its progress shown in the list), and (2.168) « Œuf mystère » (its egg, a companion of the game, in
+// place of a cosmetic). The list (going
 // on, to come, ended within 30 days), a form to schedule or edit one (each kind pre-fills its defaults, every field
 // stays editable) with a preview of the game's banner, « Arrêter maintenant » and « Supprimer » after a confirmation.
 // Dates are shown and typed in this browser's time; the server keeps them in UTC and checks everything again.
@@ -20,6 +21,7 @@ const KINDS = {
     eclipse: N_("Éclipse"),
     comet: N_("Comète rare"),
     wandering_boss: N_("Boss errant"),
+    mystery_egg: N_("Œuf mystère"),
 };
 const AMBIANCES = { "": N_("Aucune"), shooting_stars: N_("Étoiles filantes"), snow: N_("Neige"), shadows: N_("Ombres"), fireworks: N_("Feux d'artifice"), eclipse: N_("Éclipse") };
 /** What the cosmetic offered takes, per kind (the others: a verified campaign run during the event). */
@@ -74,6 +76,13 @@ const TEXTS = {
         ["Boss errant", "Wandering boss"],
         ["Un boss errant menace la galaxie : battez-le tous ensemble, chaque victoire compte pour la communauté !", "A wandering boss threatens the galaxy: defeat it together, every victory counts for the community!"],
     ],
+    mystery_egg: [
+        ["Œuf mystère", "Mystery egg"],
+        [
+            "Termine un niveau de la campagne pendant l'événement pour recevoir un œuf mystère : un compagnon qui ne s'obtient nulle part ailleurs !",
+            "Finish a campaign level during the event to receive a mystery egg: a companion you can't get anywhere else!",
+        ],
+    ],
 };
 /** The festivals: their name, their days (month from 0, day; the end at 00:00 of its day) and their ambiance. */
 const FESTIVALS = {
@@ -118,7 +127,7 @@ function defaultsOf(kind, festival, now = Date.now()) {
         return { start: s.getTime(), end: e.getTime(), lumen: 2, reward: 2, ambiance: "", texts: TEXTS.bonus_weekend };
     }
     if (TEXTS[kind]) {
-        // An eclipse: 48 h; a comet or a wandering boss: a week, from the next hour.
+        // An eclipse: 48 h; a comet, a wandering boss or an « Œuf mystère »: a week, from the next hour.
         const start = nextHour(now);
         return { start, end: start + (kind === "eclipse" ? 48 : 7 * 24) * HOUR, lumen: 1, reward: 1, ambiance: kind === "eclipse" ? "eclipse" : "", texts: TEXTS[kind] };
     }
@@ -261,6 +270,20 @@ function renderForm() {
             t("Le serveur ne reçoit pas les dégâts infligés au boss : une victoire est une partie vérifiée de ce niveau reçue pendant l'événement."),
         ),
     );
+    // 2.168: an « Œuf mystère » gives its egg (the server's MYSTERY_EGG), never a cosmetic.
+    const eggGroup = h(
+        "fieldset",
+        { class: "field event-group" },
+        h("legend", {}, t("Œuf mystère")),
+        h(
+            "p",
+            { class: "dim small" },
+            t(
+                "Récompense : l'œuf du compagnon {0}, exclusif aux événements « Œuf mystère ». Gagné par chaque joueur connecté qui a une partie de la campagne vérifiée reçue pendant l'événement ; gardé ensuite. Pas de cosmétique.",
+                d.mystery_egg?.name ?? "—",
+            ),
+        ),
+    );
     const preview = h("div", { class: "event-previews" });
     const cosmeticField = field("event-cosmetic", t("Cosmétique offert"), cosmetic, t(DEFAULT_COSMETIC_HINT));
     const cosmeticHint = cosmeticField.querySelector("#event-cosmetic-hint");
@@ -291,6 +314,8 @@ function renderForm() {
         eclipseGroup.hidden = kind.value !== "eclipse";
         cometGroup.hidden = kind.value !== "comet";
         bossGroup.hidden = kind.value !== "wandering_boss";
+        eggGroup.hidden = kind.value !== "mystery_egg";
+        cosmeticField.hidden = kind.value === "mystery_egg";
         cosmeticHint.textContent = t(COSMETIC_HINTS[kind.value] ?? DEFAULT_COSMETIC_HINT);
     };
 
@@ -378,6 +403,7 @@ function renderForm() {
         eclipseGroup,
         cometGroup,
         bossGroup,
+        eggGroup,
         field("event-ambiance", t("Ambiance des niveaux"), ambiance),
         cosmeticField,
         h("section", { class: "event-preview", "aria-labelledby": "event-preview-title" }, h("h3", { id: "event-preview-title" }, t("Aperçu de la bannière")), preview),
@@ -442,7 +468,7 @@ function renderForm() {
             lumen_multiplier: Number(lumen.value),
             reward_multiplier: Number(reward.value),
             ambiance: ambiance.value,
-            reward_cosmetic: cosmetic.value || null,
+            reward_cosmetic: kind.value === "mystery_egg" ? null : cosmetic.value || null,
         };
         // The fields of the kind only (the server refuses those of another kind).
         if (kind.value === "eclipse") payload.planet = planet.value;
@@ -531,6 +557,7 @@ function itemOf(ev) {
         ev.kind === "comet" ? t("{0} fragments pour le cosmétique, {1} % de chance par partie, {2} par jour au plus", ev.fragments_needed, Math.round(ev.drop_chance * 100), ev.daily_cap) : null,
         ev.boss ? t("Boss : {0} ({1})", tn(bossOf(ev)?.boss_name ?? ev.boss), tn(bossOf(ev)?.level_name ?? ev.level_id)) : null,
         ev.kind === "wandering_boss" ? t("Victoires : {0} / {1}", ev.progress ?? 0, ev.goal) : null,
+        ev.kind === "mystery_egg" ? t("Œuf : {0}", E.data.mystery_egg?.name ?? "—") : null,
     ].filter(Boolean);
     return h(
         "li",

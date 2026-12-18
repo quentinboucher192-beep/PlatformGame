@@ -126,9 +126,14 @@ export const FEATURE_LOBBY = 32;
  * LOBBY says it per seat ("companion": [species, stage, colour, stars]).
  */
 export const FEATURE_COMPANION = 64;
+/**
+ * 2.168 (with FEATURE_COMPANION): a team room takes an event's companion (species 8, the mirage of an « Œuf mystère »); a
+ * game of 2.168 sends none in its place to a room that does not say it. A game before 2.168 reads it as no companion.
+ */
+export const FEATURE_EVENT_COMPANION = 128;
 /** 2.163: COMPANION's bounds (a value outside them closes the socket, like any malformed message). */
 export const COMPANION_NONE = 255;
-export const COMPANION_SPECIES = 8;
+export const COMPANION_SPECIES = 9;
 export const COMPANION_COLOURS = 16;
 export const COMPANION_MAX_STARS = 9999;
 /** 2.163: one COMPANION of a seat a second at most (the next ones ignored, never an error). */
@@ -1325,7 +1330,7 @@ export class CoopRoom extends DurableObject<Bindings> {
     private features(ws: WebSocket | null): number {
         let f = 0;
         if (ws && this.chatPeers.has(ws)) f |= FEATURE_CHAT;
-        if (this.teamRoom()) f |= FEATURE_AGAIN | FEATURE_LEVEL_CHECK | FEATURE_LOBBY | FEATURE_COMPANION;
+        if (this.teamRoom()) f |= FEATURE_AGAIN | FEATURE_LEVEL_CHECK | FEATURE_LOBBY | FEATURE_COMPANION | FEATURE_EVENT_COMPANION;
         f |= FEATURE_RESUME; // 2.144
         if (this.info?.test) f |= FEATURE_RELAUNCH;
         return f;

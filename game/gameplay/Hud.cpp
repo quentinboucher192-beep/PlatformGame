@@ -638,8 +638,8 @@ void drawMountBar(UIContext& ui, const Player& p, Vec2 o, float k, bool keys) {
     } else {
         r.drawRoundedRect(box.expanded(S(4)), S(10), tired ? Color{255, 77, 109, 160} : Color{57, 240, 216, 90}, S(1.5f));
     }
-    // Its keys: Jump for a flyer (Up / Down steer it), toward the wall then Up / Down for a climber, the stick for a swimmer.
-    keysUnder(mm.kind == MountKind::Flyer ? std::vector<Action>{Action::Jump} : std::vector<Action>{Action::MoveUp, Action::MoveDown}, box);
+    // Its keys: Jump for a flyer (its wing beats) and a swimmer (its tail stroke), Up / Down for a climber on a wall.
+    keysUnder(mm.kind == MountKind::Climber ? std::vector<Action>{Action::MoveUp, Action::MoveDown} : std::vector<Action>{Action::Jump}, box);
 }
 
 }  // namespace

@@ -1,0 +1,13 @@
+{
+  "texture": "sprites/companions/companion_mirage.png",
+  "frameWidth": 160,
+  "frameHeight": 160,
+  "pivot": [80, 80],
+  "clips": {
+    "glow": {"row": 0, "count": 12, "fps": 2.8647889756541165, "loop": true},
+    "core": {"row": 1, "count": 12, "fps": 2.8647889756541165, "loop": true},
+    "ink": {"row": 2, "count": 12, "fps": 2.8647889756541165, "loop": true},
+    "spin": {"row": 3, "count": 1, "fps": 0.6366197723675814, "loop": true},
+    "egg_glyph": {"row": 3, "count": 1, "start": 1, "fps": 1, "loop": true}
+  }
+}

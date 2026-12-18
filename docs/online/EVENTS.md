@@ -1,6 +1,6 @@
 [← Retour : Cosmic Online](README.md) · [Accueil (README)](../../README.md)
 
-# Événements en direct (2.165, 2.166)
+# Événements en direct (2.165, 2.166, 2.168)
 
 Des **événements** se programment depuis le [site de gestion](SITE.md) (section « Événements ») et le jeu
 les lit au serveur : pas besoin d'une nouvelle version du jeu pour en lancer un, le modifier ou l'arrêter.
@@ -14,11 +14,12 @@ Le jeu reste jouable sans compte et sans Internet (sans événement, tout simple
 | `eclipse` (2.166) | Éclipse | Une planète de la campagne (`planet`) plongée dans l'ombre, ambiance `eclipse`. Facultatif : `reward_cosmetic`, gagné avec une partie vérifiée **d'un niveau de cette planète**. |
 | `comet` (2.166) | Comète rare | Chaque partie de la campagne vérifiée reçue pendant l'événement tire un fragment (tirage du serveur) ; `fragments_needed` fragments gagnent `reward_cosmetic` (**obligatoire**). |
 | `wandering_boss` (2.166) | Boss errant | Objectif de la communauté : `goal` victoires sur le niveau `level_id` où se combat `boss` ; atteint, chaque joueur qui a au moins une victoire gagne `reward_cosmetic`. |
+| `mystery_egg` (2.168) | Œuf mystère | Typiquement 7 jours. Chaque joueur connecté qui a une partie de la campagne vérifiée reçue pendant l'événement gagne l'œuf d'un **compagnon** qui ne s'obtient nulle part ailleurs, **Mirage** (`mirage`), à la place d'un cosmétique : `reward_cosmetic` toujours `null`. |
 
 Les champs de 2.165 ne dépendent pas de la sorte : chacun vaut pour tout événement (la sorte choisit
 surtout les valeurs proposées par le site et le dessin du jeu). Ceux de 2.166 sont propres à leur sorte
 (`planet` : éclipse ; `drop_chance`, `daily_cap`, `fragments_needed` : comète ; `boss`, `level_id`,
-`goal` : boss errant) et refusés sur une autre. Plusieurs événements peuvent se chevaucher ; pour un
+`goal` : boss errant) et refusés sur une autre ; `mystery_egg` (2.168) n'en a pas et refuse `reward_cosmetic`. Plusieurs événements peuvent se chevaucher ; pour un
 même instant, le multiplicateur des défis retenu est le plus grand.
 
 ## Contrat du jeu : `GET /api/v1/events`
@@ -67,7 +68,7 @@ Jamais mis en cache. `data` :
 - `contribution` : mes parties de la campagne **vérifiées** que l'événement compte, reçues pendant lui,
   chacune une fois (une partie comptée dans plusieurs catégories, ou reçue deux fois, est une partie) :
   sur sa planète pour une éclipse, mes victoires sur son niveau pour un boss errant.
-- `rewarded` : son cosmétique est gagné.
+- `rewarded` : son cosmétique est gagné (2.168 : son œuf, pour un `mystery_egg`).
 - Avant de répondre, le serveur fait les tirages de comète dus et écrit les cosmétiques gagnés.
 
 ## Règles du serveur (rien n'est cru du jeu)
@@ -99,7 +100,16 @@ Jamais mis en cache. `data` :
   partie terminée et vérifiée de `level_id` reçue pendant l'événement (chaque partie une fois). `goal` est
   donc un nombre de victoires de la communauté ; quand elles l'atteignent, chaque joueur qui en a au moins
   une gagne `reward_cosmetic`, une seule fois (`INSERT OR IGNORE`).
-- Ces cosmétiques et les tirages se règlent quand le joueur lit `GET /players/me/rewards` ou
+- **Œuf mystère** (2.168) : gagné comme le cosmétique d'une fête (au moins une partie de la campagne
+  vérifiée reçue pendant l'événement), une fois, gardé. Écrit dans `player_won_rewards` avec `reward_kind` =
+  `companion`, `reward_ref` = `mirage` (`MYSTERY_EGG` dans `server/src/liveEvents.ts`) et `challenge_id` =
+  `event:<id>`. `GET /players/me/rewards` le donne (`"kind": "companion", "ref": "mirage", "companion":
+  {"id": "mirage", "name": "Mirage"}`) ; ce n'est jamais un cosmétique (`wonRewards` l'ignore : rien à
+  porter). Les jeux 2.166 et plus anciens ignorent une récompense et une sorte d'événement qu'ils ne
+  connaissent pas. Le jeu 2.168 ne débloque le compagnon que d'après cette liste (gardée pour le dernier
+  compte, hors ligne compris), jamais d'après ses fichiers ni la copie du compte : voir
+  [COMPANION.md](../COMPANION.md#œuf-mystère-et-mirage-2167).
+- Ces cosmétiques, ces œufs et les tirages se règlent quand le joueur lit `GET /players/me/rewards` ou
   `GET /events/me`, ou quand le serveur décide de ce qu'il peut porter (pas de tâche planifiée).
 - Un événement arrêté finit à son `stopped_at` pour toutes ces règles.
 
@@ -115,8 +125,9 @@ revérifié à chaque requête) :
   00:00, heure locale ; Fête saisonnière : Noël cosmique 24 déc. → 2 janv., neige ; Nuit des ombres
   31 oct. → 2 nov., ombres ; Nouvel an 31 déc. → 2 janv., feux d'artifice ; Éclipse : 48 h, ambiance
   éclipse, choix de la planète ; Comète rare et Boss errant : 7 jours, avec leurs réglages — chance en %,
-  plafond par jour, fragments ; boss et niveau, objectif). La liste montre aussi la planète, les réglages
-  de la comète et les victoires d'un boss errant (`progress` / `goal`). Tout reste modifiable ;
+  plafond par jour, fragments ; boss et niveau, objectif ; Œuf mystère : 7 jours, sans cosmétique, le
+  compagnon offert nommé). La liste montre aussi la planète, les réglages
+  de la comète, les victoires d'un boss errant (`progress` / `goal`) et l'œuf d'un œuf mystère. Tout reste modifiable ;
   **aperçu** de la bannière du jeu en français et en anglais (titre, texte, « jusqu'au <date> ») ;
 - **Modifier** un événement qui n'est pas terminé (une fois commencé, son début ne change plus) ;
   **Arrêter maintenant** (en cours, après confirmation : `stopped_at`) ; **Supprimer** (pas encore commencé,
@@ -133,14 +144,14 @@ autres écritures du site (`site_write`).
 
 | Champ | Règle | Refus |
 |---|---|---|
-| `kind` | `star_shower`, `bonus_weekend`, `festival`, `eclipse`, `comet`, `wandering_boss` | `VALIDATION_ERROR` |
+| `kind` | `star_shower`, `bonus_weekend`, `festival`, `eclipse`, `comet`, `wandering_boss`, `mystery_egg` | `VALIDATION_ERROR` |
 | `title_fr` / `title_en` | 1 à 60 caractères / 0 à 60, une ligne | `VALIDATION_ERROR` |
 | `body_fr` / `body_en` | 0 à 240 caractères, une ligne | `VALIDATION_ERROR` |
 | `starts_at`, `ends_at` | ISO UTC (`2026-12-15T12:00:00.000Z`), date réelle ; un début passé devient « maintenant » | `VALIDATION_ERROR` |
 | dates | fin après maintenant, après le début, 31 jours au plus | `EVENT_ALREADY_OVER`, `EVENT_ENDS_BEFORE_START`, `EVENT_TOO_LONG` |
 | `lumen_multiplier`, `reward_multiplier` | entiers de 1 à 3 | `VALIDATION_ERROR` |
 | `ambiance` | `""`, `shooting_stars`, `snow`, `shadows`, `fireworks`, `eclipse` | `VALIDATION_ERROR` |
-| `reward_cosmetic` | `null` ou un élément du catalogue qui n'est pas l'élément par défaut d'une catégorie ; obligatoire pour une comète | `VALIDATION_ERROR`, `EVENT_REWARD_REQUIRED` |
+| `reward_cosmetic` | `null` ou un élément du catalogue qui n'est pas l'élément par défaut d'une catégorie ; obligatoire pour une comète, refusé pour un œuf mystère | `VALIDATION_ERROR`, `EVENT_REWARD_REQUIRED` |
 | champs d'une sorte | refusés sur une autre sorte | `VALIDATION_ERROR` |
 | `planet` (éclipse) | obligatoire, une planète de la campagne (`server/src/challengeCatalog.json`, `planets`) | `VALIDATION_ERROR`, `EVENT_PLANET_UNKNOWN` |
 | `drop_chance`, `daily_cap`, `fragments_needed` (comète) | nombre de 0,01 à 1 ; entiers de 1 à 20 et de 1 à 100 ; absents : 0,2, 3, 10 | `VALIDATION_ERROR` |
@@ -154,11 +165,12 @@ autres écritures du site (`site_write`).
 |---|---|
 | `server/migrations/0342_live_events.sql` | Table `live_events` (index sur `ends_at`) |
 | `server/migrations/0344_live_events_2_166.sql` | Nouvelles sortes et colonnes, table `live_event_runs` (tirages des comètes), index `records (level_id, created_at)` |
+| `server/migrations/0347_mystery_egg.sql` | Sorte `mystery_egg` (sans `reward_cosmetic`) et `reward_kind` `companion` dans `player_won_rewards` (tables reconstruites, lignes gardées) |
 | `server/src/liveEvents.ts` | `GET /events`, `GET /events/me`, routes du site, vérifications, cosmétiques, tirages des comètes |
 | `server/src/challengeCatalog.json` | Planètes de la campagne (`planets`) et boss de chaque niveau (`bosses`), écrits par `server/scripts/challenge-catalog.mjs` |
 | `server/src/challengeRewards.ts` | Défis ×N (`verifiedChallengesSql`) |
 | `server/site/events.js` | Page « Événements » |
-| `server/test/liveEvents.test.ts`, `server/test/liveEvents166.test.ts` | Tests |
+| `server/test/liveEvents.test.ts`, `server/test/liveEvents166.test.ts`, `server/test/liveEventsMysteryEgg.test.ts` | Tests |
 
 ## Succès des événements (2.167)
 

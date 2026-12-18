@@ -684,3 +684,5 @@ now
 end
 fragments
 contribution
+# 2.168 : identifiant de l'espèce du compagnon d'un « Œuf mystère », jamais montré
+mirage

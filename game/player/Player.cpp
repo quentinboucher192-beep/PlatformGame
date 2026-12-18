@@ -341,7 +341,7 @@ void Player::fixedUpdate(GameWorld& w, const PlayerInput& inRaw, float dt) {
         return;
     }
 
-    if (in.isPressed(Action::Jump)) jumpBufferTimer_ = cfg_.jumpBuffer;
+    if (in.isPressed(Action::Jump)) jumpBufferTimer_ = mount_ && w.simulationVersion() >= kMountFeelSimulation ? kMountJumpBuffer : cfg_.jumpBuffer;
 
     if (controlEnabled && !mount_) handlePowers(w, in, dt);  // 2.155: her powers rest while she rides
 
@@ -463,6 +463,16 @@ void Player::stepMovement(GameWorld& w, const PlayerInput& in, float dt) {
         }
     }
 
+    // 2.168 (simulation 26): a creature moves its own way (PlayerMount.cpp); out of its element in the water, it swims as
+    // she does (below).
+    if (mount_ && w.simulationVersion() >= kMountFeelSimulation) {
+        if (!inWater || mount_->def->mount->kind == MountKind::Swimmer) {
+            stepMountMove(w, in, dt);
+            return;
+        }
+        mount_->onWall = false;
+    }
+
     // Horizontal
     float maxSpeed = cfg_.maxRunSpeed;
     if (gliding() && glideAirSpeed > 0.0f) maxSpeed = glideAirSpeed;
@@ -539,20 +549,24 @@ void Player::stepMovement(GameWorld& w, const PlayerInput& in, float dt) {
     }
     if (mount_) stepMountEffort(w, in, dt);  // 2.155: its flight, its climb, its swim; its endurance back at rest
 
-    // Drop through one-way platforms: Down + Jump
-    if (grounded_ && jumpBufferTimer_ > 0.0f && in.move.y > 0.5f) {
-        const Collider* ground = w.physics().groundBelow(box, moveOptions());
-        if (ground && ground->kind == ColliderKind::OneWay) {
-            dropThroughTimer_ = 0.22f;
-            jumpBufferTimer_ = 0.0f;
-            grounded_ = false;
-            box.y += 1.0f;
-        }
-    }
-
+    dropThrough(w, in);
     tryJump(w, in);
     moveAndCollide(w, dt);
+    settleMoveState(w, dt);
+}
 
+bool Player::dropThrough(GameWorld& w, const PlayerInput& in) {
+    if (!grounded_ || jumpBufferTimer_ <= 0.0f || in.move.y <= 0.5f) return false;
+    const Collider* ground = w.physics().groundBelow(box, moveOptions());
+    if (!ground || ground->kind != ColliderKind::OneWay) return false;
+    dropThroughTimer_ = 0.22f;
+    jumpBufferTimer_ = 0.0f;
+    grounded_ = false;
+    box.y += 1.0f;
+    return true;
+}
+
+void Player::settleMoveState(GameWorld& w, float dt) {
     if (state_ != PlayerState::WallSlide && state_ != PlayerState::Dash) {
         if (grounded_)
             state_ = std::abs(vel.x) > 8.0f ? PlayerState::Run : PlayerState::Idle;
@@ -573,19 +587,14 @@ void Player::stepMovement(GameWorld& w, const PlayerInput& in, float dt) {
 void Player::tryJump(GameWorld& w, const PlayerInput& in) {
     if (jumpBufferTimer_ <= 0.0f || !controlEnabled) return;
     if (grounded_ || coyoteTimer_ > 0.0f) {
-        vel.y = -cfg_.jumpVelocity() * curseSpeed() * (mount_ ? mount_->def->mount->jump : 1.0f);  // 2.57: heavier under the Liche's curse
         if (state_ == PlayerState::Slide) {
             setHitbox(cfg_.size);
             vel.x = facing * std::max(std::abs(vel.x), cfg_.maxRunSpeed * 1.1f);
         }
-        grounded_ = false;
-        coyoteTimer_ = 0.0f;
-        jumpBufferTimer_ = 0.0f;
-        jumpCutAvailable_ = true;
-        state_ = PlayerState::Jump;
-        w.playSound("sounds/jump.wav", box.center(), 0.75f, w.fxRng().range(0.95f, 1.05f));
-        w.particles().emit("jump_puff", box.bottomCenter(), 1.0f);
-        w.emit("player", "jump");
+        if (mount_ && w.simulationVersion() >= kMountFeelSimulation)  // 2.168: in the water (stepMovement), its own jump
+            takeOff(w, -mountJumpSpeed() * curseSpeed());
+        else
+            takeOff(w, -cfg_.jumpVelocity() * curseSpeed() * (mount_ ? mount_->def->mount->jump : 1.0f));  // 2.57: heavier under the Liche's curse
         return;
     }
     // Wall jump only while sliding / falling along a wall: when rising against a wall
@@ -628,6 +637,18 @@ void Player::tryJump(GameWorld& w, const PlayerInput& in) {
         w.particles().emit("double_jump_ring", box.bottomCenter(), 1.0f);
         (void)in;
     }
+}
+
+void Player::takeOff(GameWorld& w, float vy) {
+    vel.y = vy;
+    grounded_ = false;
+    coyoteTimer_ = 0.0f;
+    jumpBufferTimer_ = 0.0f;
+    jumpCutAvailable_ = true;
+    state_ = PlayerState::Jump;
+    w.playSound("sounds/jump.wav", box.center(), 0.75f, w.fxRng().range(0.95f, 1.05f));
+    w.particles().emit("jump_puff", box.bottomCenter(), 1.0f);
+    w.emit("player", "jump");
 }
 
 void Player::stepClimb(GameWorld& w, const PlayerInput& in, float dt) {
@@ -738,7 +759,8 @@ void Player::moveAndCollide(GameWorld& w, float dt) {
     groundFriction = 1.0f;
     if (grounded_ && groundId_)
         if (const Collider* g = w.physics().get(groundId_)) groundFriction = g->friction;
-    if (wasGrounded_ && !grounded_ && vel.y >= 0.0f) coyoteTimer_ = cfg_.coyoteTime;
+    if (wasGrounded_ && !grounded_ && vel.y >= 0.0f)
+        coyoteTimer_ = mount_ && w.simulationVersion() >= kMountFeelSimulation ? kMountCoyoteTime : cfg_.coyoteTime;
     if (grounded_) {
         airJumpsLeft_ = airJumpCount();
         jumpCutAvailable_ = vel.y < 0.0f && jumpCutAvailable_;

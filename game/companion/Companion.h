@@ -49,18 +49,21 @@ struct CompanionLook {
     bool operator==(const CompanionLook&) const = default;
 };
 
-/// 2.162: a kind of companion: Lumi (from the start), then one per planet, unlocked by finishing every level of it.
+/// 2.162: a kind of companion: Lumi (from the start), then one per planet, unlocked by finishing every level of it;
+/// 2.168: the mirage, won at an « Œuf mystère » event of Cosmic Online.
 struct CompanionSpecies {
     const char* id;
     const char* defaultName;  // a name, never translated
     const char* kind;         // French (i18n): « Esprit-feuille »…
-    const char* planet;       // "" : Lumi
+    const char* planet;       // "" : Lumi (and an event's)
     Color core, glow;         // its own colour (the first of the palette)
     const char* story;        // French (i18n): where its egg comes from
+    bool event = false;       // 2.168: won at an event only (the rewards Cosmic Online granted: Companion::eventEggs)
 };
 
 class Progression;
 class ContentDatabase;
+struct WonRewards;
 
 /// 2.160: Nova's cosmic companion (docs/COMPANION.md). Display and progression only: the simulation,
 /// the replays and the records never read it. It grows with the lumen of the levels finished (real
@@ -99,6 +102,9 @@ public:
     int runsDay = 0, runsToday = 0;  // 2.161: levels finished on the local day runsDay
     std::vector<std::string> keptColours;  // 2.161: unlocked under the rules of 2.160 (kept)
     CompanionGain lastGain;  // the last run's (shown on the companion's screen)
+    /// 2.168: the event companions this account won, as the server's rewards say (setEventEggs): never saved with the
+    /// companion nor read from it or from the account's copies, so neither file unlocks one by itself.
+    std::vector<std::string> eventEggs;
 
     std::string displayName() const { return name.empty() ? speciesInfo().defaultName : name; }
     const CompanionSpecies& speciesInfo() const { return speciesOf(species); }
@@ -140,10 +146,13 @@ public:
     static const std::vector<CompanionColour>& colours();
     static const std::vector<CompanionSpecies>& allSpecies();
     static const CompanionSpecies& speciesOf(const std::string& id);  // unknown: Lumi
-    /// 2.162: Lumi always; another once every level of its planet is finished.
-    static bool speciesUnlocked(const CompanionSpecies& s, const Progression& p, const ContentDatabase& content);
+    /// 2.162: Lumi always; another once every level of its planet is finished; 2.168: an event's once won (eventEggs).
+    bool speciesUnlocked(const CompanionSpecies& s, const Progression& p, const ContentDatabase& content) const;
     /// 2.162: the companions unlocked and never chosen yet (an egg waits for them on the companion's screen).
     int newEggs(const Progression& p, const ContentDatabase& content) const;
+    /// 2.168: the event companions of `won` (GET /players/me/rewards, kind "companion"; every one with `all`: the
+    /// admin's preview). One that follows Nova without being won gives its place to Lumi (its progress kept): true then.
+    bool setEventEggs(const WonRewards& won, bool all = false);
     /// The local day of `unixTime` (days since 1970-01-01 in the computer's time zone).
     static int localDay(long long unixTime);
 

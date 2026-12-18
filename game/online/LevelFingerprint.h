@@ -22,7 +22,7 @@ struct LevelData;
 /// Version of the simulation rules. Bump it whenever a code change can alter how a run
 /// plays out (physics, AI, damage, timers...), with the reference digests of
 /// tests/test_determinism.cpp.
-constexpr int kSimulationVersion = 25;  // 6: energy 150, time slow, magnet, air dash, plasma bomb (special button),
+constexpr int kSimulationVersion = 26;  // 6: energy 150, time slow, magnet, air dash, plasma bomb (special button),
                                        //    arena bosses keep their wounds when the player dies
                                        // 7: crouch in place (Down on the ground)
                                        // 8: energy costs by strength (charge shot = reference),
@@ -122,11 +122,16 @@ constexpr int kSimulationVersion = 25;  // 6: energy 150, time slow, magnet, air
                                        //    holds its height, Up climbs, Down comes down, its wings slow its fall.
                                        //    Only the levels with a flyer change (Drakonys 3 and 4, whose wyverne
                                        //    changes too: new fingerprints); the others play as before.
+                                       // 26: (2.168) each kind of mount moves its own way (kMountFeelSimulation:
+                                       //    the runner's gallop, the flyer's wing beats and glide, the climber's
+                                       //    hold on a wall, the swimmer's momentum). Only the levels with a mount
+                                       //    change (Drakonys 1 to 5, their signs too: new fingerprints); the
+                                       //    others play as before (same digests, kRankingGeneration stays 9).
 /// 2.62: version of the rules of cooperation (docs/COOP.md): a team of 2 or 3 players in one
 /// world. It changes nothing for a solo run (kSimulationVersion and its digests are the same);
 /// a team's attempts carry it, and any change of the team rules (solid players, revivals,
 /// standby, the team's frame...) bumps it with the reference digests of tests/test_coop.cpp.
-constexpr int kCoopSimulationVersion = 8;  // 8 (2.157): the steered flyer (simulation 25), an older game refused. 7 (2.155): the mounts (simulation 24), an older game refused (records
+constexpr int kCoopSimulationVersion = 9;  // 9 (2.168): each mount moves its own way (simulation 26), an older game refused. 8 (2.157): the steered flyer (simulation 25), an older game refused. 7 (2.155): the mounts (simulation 24), an older game refused (records
                                            // kept). 6 (2.124): the clockwork objects (simulation 23) in a team's
                                            // world: an older game, which does not know them, is refused instead of
                                            // drifting apart (the records kept: the rules of the levels without them

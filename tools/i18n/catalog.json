@@ -592,6 +592,12 @@
    ]
   },
   {
+   "fr": "+{0}/s au sol, +{1}/s en vol",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
    "fr": "+{0}/s dans l'eau",
    "where": [
     "ui/screens/MountGuideScene.cpp"
@@ -6272,6 +6278,12 @@
    ]
   },
   {
+   "fr": "Après un peu d'élan dans la même direction, il passe au galop et bondit plus haut.",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
    "fr": "Après un point de contrôle",
    "where": [
     "ui/screens/BossStatsScene.cpp"
@@ -8764,6 +8776,24 @@
    "fr": "Au moment du rapport",
    "where": [
     "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "au mur : descend",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
+   "fr": "au mur : grimpe",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
+   "fr": "au mur : s'élance (avec Haut : bond)",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
    ]
   },
   {
@@ -11846,13 +11876,7 @@
    ]
   },
   {
-   "fr": "avec Saut : descend",
-   "where": [
-    "ui/screens/MountGuideScene.cpp"
-   ]
-  },
-  {
-   "fr": "avec Saut : monte",
+   "fr": "avec Saut : battements plus forts",
    "where": [
     "ui/screens/MountGuideScene.cpp"
    ]
@@ -16419,6 +16443,12 @@
    "fr": "Ce commentaire ne vous appartient pas.",
    "where": [
     "server/src/workshop.ts"
+   ]
+  },
+  {
+   "fr": "Ce compagnon ne s'obtient que pendant un événement « Œuf mystère » de Cosmic Online : terminer un niveau de la campagne (partie vérifiée, avec un compte).",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
    ]
   },
   {
@@ -23140,6 +23170,12 @@
    ]
   },
   {
+   "fr": "Compagnons : Mirage apparaît verrouillé dans l'écran Compagnon tant que son œuf n'est pas reçu ; une fois reçu, il éclot, évolue et vous suit dans les niveaux comme les autres, et vos partenaires le voient en coopération.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Compagnons : « L'emmener dans les niveaux » ne coche plus tous les compagnons à la fois : un seul vous suit (point vert sur sa carte) et lui seul gagne le lumen ; regarder les autres ne change plus celui qui vous suit.",
    "where": [
     "data/news/changelog.json"
@@ -23839,6 +23875,12 @@
    "fr": "Connectez-vous pour noter un raid que vous avez joué.",
    "where": [
     "game/online/RaidReviews.cpp"
+   ]
+  },
+  {
+   "fr": "Connectez-vous pour recevoir l'œuf mystère",
+   "where": [
+    "ui/screens/MainMenuScene.cpp"
    ]
   },
   {
@@ -24672,18 +24714,6 @@
    "fr": "Contre le monde",
    "where": [
     "data/achievements/achievements.json"
-   ]
-  },
-  {
-   "fr": "contre un mur : descend",
-   "where": [
-    "ui/screens/MountGuideScene.cpp"
-   ]
-  },
-  {
-   "fr": "contre un mur : grimpe",
-   "where": [
-    "ui/screens/MountGuideScene.cpp"
    ]
   },
   {
@@ -28670,6 +28700,12 @@
    ]
   },
   {
+   "fr": "dans l'eau : coup de queue",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
    "fr": "dans l'eau : plonge",
    "where": [
     "ui/screens/MountGuideScene.cpp"
@@ -28682,7 +28718,7 @@
    ]
   },
   {
-   "fr": "Dans l'eau, il nage dans toutes les directions à {0} px/s.",
+   "fr": "Dans l'eau, il nage avec élan dans toutes les directions à {0} px/s et remonte flotter à la surface.",
    "where": [
     "ui/screens/MountGuideScene.cpp"
    ]
@@ -31884,9 +31920,21 @@
    ]
   },
   {
+   "fr": "Drake grimpeur : il s'agrippe au mur qu'il touche et y tient presque sans effort, grimpe avec Haut et Bas, se hisse seul sur le rebord en haut ; Saut l'élance du mur, Haut + Saut le fait bondir le long du mur.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Drake nageur",
    "where": [
     "data/enemies/drake_nageur.json"
+   ]
+  },
+  {
+   "fr": "Drake nageur : il nage avec élan dans toutes les directions, remonte flotter à la surface et jaillit hors de l'eau d'un coup de queue (Saut).",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -36337,6 +36385,12 @@
    ]
   },
   {
+   "fr": "en l'air : pique",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
    "fr": "En l'air, Bas + Attaque : plongeon sismique. Brise les sols fissurés et écrase les ennemis.",
    "where": [
     "data/levels/pyralis_01.json"
@@ -36349,7 +36403,7 @@
    ]
   },
   {
-   "fr": "En l'air, il vole sur son endurance ; sans elle, il plane.",
+   "fr": "En l'air, chaque battement d'ailes coûte de l'endurance ; sinon il plane et reprend son souffle, plus lentement qu'au sol.",
    "where": [
     "ui/screens/MountGuideScene.cpp"
    ]
@@ -38962,6 +39016,12 @@
    "fr": "Esprit masqué maîtrisant les pouvoirs : se téléporte, tire des orbes en salve et appelle des renforts. Fuit quand il faiblit. Variante de Pyralis forgée dans la lave : plus résistante et plus rapide.",
    "where": [
     "data/enemies/fire_wisp.json"
+   ]
+  },
+  {
+   "fr": "Esprit prismatique",
+   "where": [
+    "game/companion/Companion.cpp"
    ]
   },
   {
@@ -48247,12 +48307,6 @@
    ]
   },
   {
-   "fr": "Il court et saute avec les touches de Nova.",
-   "where": [
-    "ui/screens/MountGuideScene.cpp"
-   ]
-  },
-  {
    "fr": "Il crache son encre !",
    "where": [
     "data/enemies/kraken.json"
@@ -48557,6 +48611,12 @@
    "fr": "Il retourne son sablier : tout ralentit dans son cercle (× {0})",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Il s'agrippe au mur qu'il touche et y tient presque sans effort ; arrivé en haut, il se hisse sur le rebord.",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
    ]
   },
   {
@@ -64348,6 +64408,12 @@
    ]
   },
   {
+   "fr": "Les records des cinq niveaux de Drakonys avec une monture repartent de zéro (nouvelle version des niveaux) ; les replays d'avant gardent leurs montures d'avant, et la coopération demande la même version du jeu.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les records en ligne et les records du monde ne comptent toujours que les courses complètes vérifiées.",
    "where": [
     "data/news/changelog.json"
@@ -68831,6 +68897,12 @@
    ]
   },
   {
+   "fr": "Mirage",
+   "where": [
+    "game/companion/Companion.cpp"
+   ]
+  },
+  {
    "fr": "MIROIR",
    "where": [
     "game/raid/SkullmawRoutine.cpp"
@@ -70193,6 +70265,12 @@
   },
   {
    "fr": "Montures : chacune joue enfin ses propres animations — le drake nageur nage dans l'eau (et flotte doucement à l'arrêt), la wyverne bat des ailes en vol, le drake grimpeur escalade les parois, et toutes marchent, courent, sautent et retombent. Avant, elles restaient figées dans leur pose de repos.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Montures : chaque sorte se déplace désormais à sa façon. Le drake coureur trotte, puis passe au galop après un peu d'élan et bondit plus loin ; il démarre, freine et tourne comme un animal lourd.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -83951,12 +84029,6 @@
    ]
   },
   {
-   "fr": "Poussé contre un mur, il s'y accroche et grimpe sur son endurance.",
-   "where": [
-    "ui/screens/MountGuideScene.cpp"
-   ]
-  },
-  {
    "fr": "Poussée",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -94538,6 +94610,12 @@
    ]
   },
   {
+   "fr": "Récompense : l'œuf du compagnon {0}, exclusif aux événements « Œuf mystère ». Gagné par chaque joueur connecté qui a une partie de la campagne vérifiée reçue pendant l'événement ; gardé ensuite. Pas de cosmétique.",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "Récompense collective : votre clan était présent quand l'Innommé a été repoussé",
    "where": [
     "server/src/raidHorlogerRewards.ts"
@@ -99218,7 +99296,7 @@
    ]
   },
   {
-   "fr": "Ses points de vie encaissent les coups à la place de Nova ; à zéro, il s'enfuit. Interagir : descendre (au sol, sauf un volant) puis remonter. Les pouvoirs de Nova se reposent pendant qu'elle le monte. Son endurance revient au repos sur le sol (dans l'eau pour un nageur).",
+   "fr": "Ses points de vie encaissent les coups à la place de Nova ; à zéro, il s'enfuit. Interagir : descendre (au sol, sauf un volant) puis remonter. Les pouvoirs de Nova se reposent pendant qu'elle le monte. Son endurance revient au repos sur le sol (dans l'eau pour un nageur, en vol plané aussi pour un volant).",
    "where": [
     "ui/screens/MountGuideScene.cpp"
    ]
@@ -106066,7 +106144,7 @@
    ]
   },
   {
-   "fr": "tenu : garde l'altitude",
+   "fr": "tenu en l'air : bat des ailes",
    "where": [
     "ui/screens/MountGuideScene.cpp"
    ]
@@ -111668,19 +111746,19 @@
    ]
   },
   {
-   "fr": "Un drake coureur sauvage ! Affaiblissez-le, puis Interagir pour le monter : il court plus vite que vous.",
+   "fr": "Un drake coureur sauvage ! Affaiblissez-le, puis Interagir pour le monter : après un peu d'élan, il galope et bondit plus loin.",
    "where": [
     "data/levels/drakonys_01.json"
    ]
   },
   {
-   "fr": "Un drake grimpeur sauvage ! Affaiblissez-le, puis Interagir pour le monter : il escalade les parois.",
+   "fr": "Un drake grimpeur sauvage ! Affaiblissez-le, puis Interagir pour le monter : il s'agrippe aux parois, Haut et Bas pour grimper, Saut pour s'élancer.",
    "where": [
     "data/levels/drakonys_02.json"
    ]
   },
   {
-   "fr": "Un drake nageur sauvage ! Affaiblissez-le, puis Interagir pour le monter : il file sous l'eau.",
+   "fr": "Un drake nageur sauvage ! Affaiblissez-le, puis Interagir pour le monter : il file sous l'eau, Saut donne un coup de queue.",
    "where": [
     "data/levels/drakonys_05.json"
    ]
@@ -112675,6 +112753,18 @@
   },
   {
    "fr": "Un œuf encore brûlant, tiré des cendres d'un volcan de Pyralis.",
+   "where": [
+    "game/companion/Companion.cpp"
+   ]
+  },
+  {
+   "fr": "un œuf mystère offre son œuf, pas de cosmétique",
+   "where": [
+    "server/src/liveEvents.ts"
+   ]
+  },
+  {
+   "fr": "Un œuf mystère, sombre et chatoyant, reçu pendant un événement « Œuf mystère » de Cosmic Online.",
    "where": [
     "game/companion/Companion.cpp"
    ]
@@ -113950,7 +114040,7 @@
    ]
   },
   {
-   "fr": "Une wyverne sauvage ! Affaiblissez-la, puis Interagir pour la monter. En vol, Saut tenu garde l'altitude, Haut monte, Bas descend, tant que dure son endurance.",
+   "fr": "Une wyverne sauvage ! Affaiblissez-la, puis Interagir pour la monter. En vol, Saut tenu bat des ailes, Bas pique ; elle plane et reprend son souffle.",
    "where": [
     "data/levels/drakonys_03.json",
     "data/levels/drakonys_04.json"
@@ -119478,6 +119568,12 @@
    ]
   },
   {
+   "fr": "Wyverne : Saut tenu bat des ailes en rythme (chaque battement coûte de l'endurance, Haut les rend plus forts), sinon elle plane et garde son élan ; Bas pique, et la sortie du piqué rend la vitesse en élan. Son endurance revient aussi en vol plané, plus lentement qu'au sol.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "X",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
@@ -122381,7 +122477,19 @@
    ]
   },
   {
-   "fr": "{0} d'endurance/s",
+   "fr": "{0} d'endurance par battement",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} d'endurance par coup de queue",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} d'endurance/s en grimpant",
    "where": [
     "ui/screens/MountGuideScene.cpp"
    ]
@@ -126130,6 +126238,12 @@
    ]
   },
   {
+   "fr": "{0} · menu principal → Compagnon",
+   "where": [
+    "game/GameServices.cpp"
+   ]
+  },
+  {
    "fr": "{0} · modifiable : « Modifier le code »",
    "where": [
     "ui/screens/AdminEnemies.cpp"
@@ -126950,6 +127064,18 @@
    "fr": "{0}, début {1}, fin {2}, largeur {3} %, durée {4} ms, étincelles",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0}, en vol {1}",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0}, galop {1}",
+   "where": [
+    "ui/screens/MountGuideScene.cpp"
    ]
   },
   {
@@ -131780,9 +131906,45 @@
    ]
   },
   {
+   "fr": "Œuf : {0}",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "Œuf d'ailleurs",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Œuf d'événement",
+   "where": [
+    "ui/screens/CompanionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Œuf mystère",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "Œuf mystère : un nouvel événement de Cosmic Online offre un œuf à chaque joueur connecté qui termine un niveau de la campagne pendant l'événement (partie vérifiée par le serveur) ; il contient Mirage, un esprit prismatique aux couleurs changeantes, un compagnon qu'on ne peut obtenir nulle part ailleurs et que vous gardez ensuite.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Œuf mystère reçu !",
+   "where": [
+    "game/GameServices.cpp"
+   ]
+  },
+  {
+   "fr": "Œuf mystère reçu : il attend dans Compagnon",
+   "where": [
+    "ui/screens/MainMenuScene.cpp"
    ]
   },
   {

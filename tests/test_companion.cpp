@@ -5,7 +5,10 @@
 #include <ctime>
 
 #include "game/companion/Companion.h"
+#include "game/content/ContentDatabase.h"
 #include "game/coop/CoopProtocol.h"
+#include "game/cosmetics/Collection.h"
+#include "game/progression/Progression.h"
 #include "game/records/Records.h"
 #include "tests/TestFramework.h"
 
@@ -312,4 +315,73 @@ TEST_CASE("companion (2.166): one taken along at a time, and it alone gains the 
     c.noteRun(finished(60), false, 0, 30001);
     CHECK(c.xp == xpOff);
     CHECK(!c.takeAlong(""));
+}
+
+TEST_CASE("companion 2.168: the mirage, an event's egg — locked without the server's reward, unlocked by it alone") {
+    const CompanionSpecies& mirage = Companion::speciesOf("mirage");
+    CHECK(mirage.id == std::string("mirage"));
+    CHECK(mirage.event);
+    CHECK(Companion::allSpecies().back().id == std::string("mirage"));  // last: the others keep their index (coop, saves)
+    Progression p;
+    ContentDatabase content;
+    Companion c;
+    CHECK(!c.speciesUnlocked(mirage, p, content));
+    CHECK(c.newEggs(p, content) == 0);
+    // GET /players/me/rewards: a cosmetic of the same name unlocks nothing; the event's companion does.
+    auto reward = [](const char* kind) {
+        return Json{{"challenge", {{"id", "event:6f1c2a4e-1b7d-4c55-9d1e-2f0a9b3c4d5e"}, {"kind", nullptr}, {"period", nullptr}, {"date", nullptr}}},
+                    {"kind", kind},
+                    {"ref", "mirage"},
+                    {"granted_at", "2026-12-15T12:00:00.000Z"}};
+    };
+    auto cosmetic = WonRewards::fromJson(Json::array({reward("item")}));
+    CHECK(cosmetic.has_value());
+    CHECK(!c.setEventEggs(*cosmetic));
+    CHECK(!c.speciesUnlocked(mirage, p, content));
+    auto won = WonRewards::fromJson(Json::array({reward("companion")}));
+    CHECK(won.has_value());
+    CHECK(won->companion("mirage"));
+    CHECK(!won->has("mirage"));  // never a cosmetic of the Collection
+    CHECK(won->origin("mirage") == nullptr);
+    CHECK(!c.setEventEggs(*won));
+    CHECK(c.speciesUnlocked(mirage, p, content));
+    CHECK(c.newEggs(p, content) == 1);  // its egg waits on the companion's screen
+    // The rewards as kept on this computer (state.json), read back offline: still won.
+    auto cached = WonRewards::fromJson(won->toJson());
+    CHECK(cached.has_value());
+    CHECK(cached->companion("mirage"));
+
+    // Once won, a companion like a planet's: it hatches, evolves, follows Nova, is saved and read back.
+    c.choose("mirage");
+    c.hatched = true;
+    c.xp = Companion::xpForLevel(20);
+    CHECK(c.newEggs(p, content) == 0);
+    CHECK(c.stage() == 3);
+    CHECK(c.look().species == 8);
+    CHECK(c.look().species < coopnet::kCompanionSpecies);
+    CHECK(std::string(c.palette().front().name) == "Naturel");
+    Companion d;
+    d.fromJson(c.toJson());
+    CHECK(d.species == "mirage");
+    CHECK(d.level() == 20);
+    CHECK(d.eventEggs.empty());   // never read from its file
+    CHECK(!d.setEventEggs(*cached));  // the rewards say it: it stays
+    CHECK(d.species == "mirage");
+    CHECK(d.toJson().dump().find("eventEggs") == std::string::npos);  // never written to it either
+
+    // Its file alone, or the account's copy merged into this computer's, unlocks nothing.
+    Companion here;
+    here.fromJson(Companion::merge(Companion{}.toJson(), c.toJson()));
+    CHECK(here.stable.contains("mirage"));
+    CHECK(!here.speciesUnlocked(mirage, p, content));
+    Companion copy;
+    copy.fromJson(Companion::merge(Json::object(), c.toJson()));  // the copy alone, the mirage following Nova
+    CHECK(copy.species == "mirage");
+    CHECK(copy.setEventEggs(WonRewards{}));  // no reward read (or another account's): Lumi follows Nova in its place
+    CHECK(copy.species == "lumi");
+    CHECK(!copy.speciesUnlocked(mirage, p, content));
+    CHECK(copy.levelOfSpecies("mirage") == 20);  // its progress kept for when the reward is read
+    // The administrators' preview: every event companion.
+    CHECK(!copy.setEventEggs(WonRewards{}, true));
+    CHECK(copy.speciesUnlocked(mirage, p, content));
 }

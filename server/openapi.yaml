@@ -135,7 +135,7 @@ paths:
       operationId: getEvents
       summary: The events of the game going on or starting within 7 days (2.165)
       security: []
-      description: 'Scheduled from the site de gestion (docs/online/EVENTS.md). `events`: not stopped, `ends_at` after `now`, `starts_at` before `now` + 7 days, sorted by `starts_at`. Dates in ISO UTC (the server''s clock). `title`/`body` are French, `title_en`/`body_en` English (empty: show the French). `lumen_multiplier` is applied by the game to its companion; `reward_multiplier` by the server only (a challenge whose verified run was received during the event counts that many times toward the rewards of the challenges); `reward_cosmetic`: an item of the catalogue won (GET /players/me/rewards, `challenge.id` = `event:<id>`) with a verified campaign run received during the event. 2.166: `kind` eclipse (`planet`: a campaign planet, ambiance `eclipse`; its cosmetic for a verified run of a level of that planet), comet (`fragments_needed`: the fragments the server draws on the verified campaign runs that win its cosmetic), wandering_boss (`boss`, `level_id`, `goal`; `progress`: the community''s victories, each verified run of `level_id` received during the event counting 1). Every event has these six fields, null when its kind has none. 2.166: `campaign_medals_at`, when the medal times of a campaign level last changed (PUT /admin/campaign/{levelId}/medals, docs/online/CAMPAIGN_REVISIONS.md), null when never: a game that sees it change reads GET /campaign/revisions again. Edge-cacheable for anonymous requests.'
+      description: 'Scheduled from the site de gestion (docs/online/EVENTS.md). `events`: not stopped, `ends_at` after `now`, `starts_at` before `now` + 7 days, sorted by `starts_at`. Dates in ISO UTC (the server''s clock). `title`/`body` are French, `title_en`/`body_en` English (empty: show the French). `lumen_multiplier` is applied by the game to its companion; `reward_multiplier` by the server only (a challenge whose verified run was received during the event counts that many times toward the rewards of the challenges); `reward_cosmetic`: an item of the catalogue won (GET /players/me/rewards, `challenge.id` = `event:<id>`) with a verified campaign run received during the event. 2.166: `kind` eclipse (`planet`: a campaign planet, ambiance `eclipse`; its cosmetic for a verified run of a level of that planet), comet (`fragments_needed`: the fragments the server draws on the verified campaign runs that win its cosmetic), wandering_boss (`boss`, `level_id`, `goal`; `progress`: the community''s victories, each verified run of `level_id` received during the event counting 1). Every event has these six fields, null when its kind has none. 2.168: `kind` mystery_egg (no `reward_cosmetic`): each player with a verified campaign run received during the event wins the egg of a companion species found nowhere else (GET /players/me/rewards: `kind` companion, `ref` mirage, `companion: {id, name}`, `challenge.id` = `event:<id>`); older games skip a kind (and a reward kind) they do not know. 2.166: `campaign_medals_at`, when the medal times of a campaign level last changed (PUT /admin/campaign/{levelId}/medals, docs/online/CAMPAIGN_REVISIONS.md), null when never: a game that sees it change reads GET /campaign/revisions again. Edge-cacheable for anonymous requests.'
       responses:
         '200':
           description: OK.
@@ -157,7 +157,7 @@ paths:
       tags: [Health & meta]
       operationId: getMyEvents
       summary: My part in the events going on or ended within 7 days (2.166)
-      description: 'The player of the session only (no player id is read from the request). `{now, events: [{id, kind, fragments, contribution, rewarded}]}` (2.167: `kind`), the events started and not ended (or stopped) more than 7 days ago, sorted by `starts_at`. `fragments`: a comet''s fragments (0 for the other kinds); `contribution`: my verified campaign runs the event counts, received during it (an eclipse: on its planet; a wandering boss: my victories over its level), each run once; `rewarded`: its cosmetic won. The comets'' draws and the cosmetics due are settled first. Never cached.'
+      description: 'The player of the session only (no player id is read from the request). `{now, events: [{id, kind, fragments, contribution, rewarded}]}` (2.167: `kind`), the events started and not ended (or stopped) more than 7 days ago, sorted by `starts_at`. `fragments`: a comet''s fragments (0 for the other kinds); `contribution`: my verified campaign runs the event counts, received during it (an eclipse: on its planet; a wandering boss: my victories over its level), each run once; `rewarded`: its cosmetic won (2.168: a mystery_egg's egg). The comets'' draws and the cosmetics due are settled first. Never cached.'
       responses:
         '200':
           description: OK.
@@ -4220,7 +4220,7 @@ paths:
       tags: [Management site]
       operationId: siteEventsList
       summary: The events of the game (2.165)
-      description: '`{now, events: [{id, kind, title_fr, title_en, body_fr, body_en, starts_at, ends_at, stopped_at, lumen_multiplier, reward_multiplier, ambiance, reward_cosmetic, planet, drop_chance, daily_cap, fragments_needed, boss, level_id, goal, progress, reward: {id, category, name} | null, state: upcoming|active|ended|stopped, created_by: {id, username} | null, created_at, updated_at}], kinds, ambiances, cosmetics: [{id, category, name}], planets: [{id, name}], bosses: [{boss, boss_name, level_id, level_name, planet}], limits: {..., comet: {drop_chance|daily_cap|fragments_needed: {min, max, default}}, goal_max}}`: going on, to come, and ended (or stopped) within 30 days, newest start first. docs/online/EVENTS.md.'
+      description: '`{now, events: [{id, kind, title_fr, title_en, body_fr, body_en, starts_at, ends_at, stopped_at, lumen_multiplier, reward_multiplier, ambiance, reward_cosmetic, planet, drop_chance, daily_cap, fragments_needed, boss, level_id, goal, progress, reward: {id, category, name} | null, state: upcoming|active|ended|stopped, created_by: {id, username} | null, created_at, updated_at}], kinds, ambiances, cosmetics: [{id, category, name}], planets: [{id, name}], bosses: [{boss, boss_name, level_id, level_name, planet}], mystery_egg: {species, name} (2.168: the companion a mystery_egg gives), limits: {..., comet: {drop_chance|daily_cap|fragments_needed: {min, max, default}}, goal_max}}`: going on, to come, and ended (or stopped) within 30 days, newest start first. docs/online/EVENTS.md.'
       security: [{siteCookie: []}]
       responses:
         '200': {description: OK., content: {application/json: {schema: {$ref: '#/components/schemas/SuccessEnvelope'}}}}
@@ -4242,7 +4242,7 @@ paths:
               additionalProperties: false
               required: [kind, title_fr, starts_at, ends_at, lumen_multiplier, reward_multiplier, ambiance]
               properties:
-                kind: {type: string, enum: [star_shower, bonus_weekend, festival, eclipse, comet, wandering_boss]}
+                kind: {type: string, enum: [star_shower, bonus_weekend, festival, eclipse, comet, wandering_boss, mystery_egg]}
                 title_fr: {type: string, minLength: 1, maxLength: 60}
                 title_en: {type: string, maxLength: 60}
                 body_fr: {type: string, maxLength: 240}
@@ -4252,7 +4252,7 @@ paths:
                 lumen_multiplier: {type: integer, minimum: 1, maximum: 3}
                 reward_multiplier: {type: integer, minimum: 1, maximum: 3}
                 ambiance: {type: string, enum: ['', shooting_stars, snow, shadows, fireworks, eclipse]}
-                reward_cosmetic: {type: [string, 'null'], description: 'An item of src/cosmeticCatalog.json that is not a category''s default. Required for a comet.'}
+                reward_cosmetic: {type: [string, 'null'], description: 'An item of src/cosmeticCatalog.json that is not a category''s default. Required for a comet; refused (must be null) for a mystery_egg.'}
                 planet: {type: string, description: 'eclipse only (required): a planet of the campaign (src/challengeCatalog.json).'}
                 drop_chance: {type: number, minimum: 0.01, maximum: 1, default: 0.2, description: comet only.}
                 daily_cap: {type: integer, minimum: 1, maximum: 20, default: 3, description: 'comet only: fragments per player and UTC day.'}
@@ -4286,7 +4286,7 @@ paths:
               additionalProperties: false
               required: [kind, title_fr, starts_at, ends_at, lumen_multiplier, reward_multiplier, ambiance]
               properties:
-                kind: {type: string, enum: [star_shower, bonus_weekend, festival, eclipse, comet, wandering_boss]}
+                kind: {type: string, enum: [star_shower, bonus_weekend, festival, eclipse, comet, wandering_boss, mystery_egg]}
                 title_fr: {type: string, minLength: 1, maxLength: 60}
                 title_en: {type: string, maxLength: 60}
                 body_fr: {type: string, maxLength: 240}
@@ -4296,7 +4296,7 @@ paths:
                 lumen_multiplier: {type: integer, minimum: 1, maximum: 3}
                 reward_multiplier: {type: integer, minimum: 1, maximum: 3}
                 ambiance: {type: string, enum: ['', shooting_stars, snow, shadows, fireworks, eclipse]}
-                reward_cosmetic: {type: [string, 'null'], description: 'An item of src/cosmeticCatalog.json that is not a category''s default. Required for a comet.'}
+                reward_cosmetic: {type: [string, 'null'], description: 'An item of src/cosmeticCatalog.json that is not a category''s default. Required for a comet; refused (must be null) for a mystery_egg.'}
                 planet: {type: string, description: 'eclipse only (required): a planet of the campaign (src/challengeCatalog.json).'}
                 drop_chance: {type: number, minimum: 0.01, maximum: 1, default: 0.2, description: comet only.}
                 daily_cap: {type: integer, minimum: 1, maximum: 20, default: 3, description: 'comet only: fragments per player and UTC day.'}

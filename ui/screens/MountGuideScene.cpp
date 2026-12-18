@@ -12,7 +12,9 @@
 #include "game/GameServices.h"
 #include "game/enemies/EnemyDefinition.h"
 #include "engine/input/InputManager.h"
+#include "game/player/MountFeel.h"
 #include "game/player/Player.h"
+#include "game/player/PlayerConfig.h"
 #include "ui/screens/MenuBackground.h"
 #include "ui/screens/Navigation.h"
 #include "ui/widgets/Glyphs.h"
@@ -57,18 +59,19 @@ struct Move {
     std::vector<std::pair<Action, std::string>> keys;
 };
 
-Move movement(const EnemyMount& m) {
+/// 2.168 (simulation 26): how it moves, its own way (game/player/MountFeel.h).
+Move movement(const EnemyMount& m, const MountFeel& f) {
     switch (m.kind) {
         case MountKind::Flyer:
-            return {4, "En l'air, il vole sur son endurance ; sans elle, il plane.",
-                    {{Action::Jump, "tenu : garde l'altitude"}, {Action::MoveUp, "avec Saut : monte"}, {Action::MoveDown, "avec Saut : descend"}}};
+            return {4, "En l'air, chaque battement d'ailes coûte de l'endurance ; sinon il plane et reprend son souffle, plus lentement qu'au sol.",
+                    {{Action::Jump, "tenu en l'air : bat des ailes"}, {Action::MoveUp, "avec Saut : battements plus forts"}, {Action::MoveDown, "en l'air : pique"}}};
         case MountKind::Climber:
-            return {5, "Poussé contre un mur, il s'y accroche et grimpe sur son endurance.",
-                    {{Action::MoveUp, "contre un mur : grimpe"}, {Action::MoveDown, "contre un mur : descend"}}};
+            return {5, "Il s'agrippe au mur qu'il touche et y tient presque sans effort ; arrivé en haut, il se hisse sur le rebord.",
+                    {{Action::MoveUp, "au mur : grimpe"}, {Action::MoveDown, "au mur : descend"}, {Action::Jump, "au mur : s'élance (avec Haut : bond)"}}};
         case MountKind::Swimmer:
-            return {6, "Dans l'eau, il nage dans toutes les directions à " + num(m.effortSpeed) + " px/s.",
-                    {{Action::MoveUp, "dans l'eau : remonte"}, {Action::MoveDown, "dans l'eau : plonge"}}};
-        default: return {-1, "Il court et saute avec les touches de Nova.", {{Action::Jump, "saute"}}};
+            return {6, "Dans l'eau, il nage avec élan dans toutes les directions à " + num(f.swim) + " px/s et remonte flotter à la surface.",
+                    {{Action::Jump, "dans l'eau : coup de queue"}, {Action::MoveUp, "dans l'eau : remonte"}, {Action::MoveDown, "dans l'eau : plonge"}}};
+        default: return {-1, "Après un peu d'élan dans la même direction, il passe au galop et bondit plus haut.", {{Action::Jump, "saute"}}};
     }
 }
 
@@ -122,7 +125,7 @@ public:
         const std::string rules =
             "Ses points de vie encaissent les coups à la place de Nova ; à zéro, il s'enfuit. Interagir : descendre (au sol, "
             "sauf un volant) puis remonter. Les pouvoirs de Nova se reposent pendant qu'elle le monte. Son endurance revient "
-            "au repos sur le sol (dans l'eau pour un nageur).";
+            "au repos sur le sol (dans l'eau pour un nageur, en vol plané aussi pour un volant).";
         const float rw = W - margin * 2.0f;
         const float rf = fitWrapped(ui, rules, rw, ui.s(80), 17);
         const float rh = rf > 0.0f ? ui.text().measureWrapped(rules, FontFace::Body, ui.s(rf), rw).y : 0.0f;
@@ -150,19 +153,30 @@ private:
         const float nf = ui.fitFont(d.name, FontFace::Title, 32, w, 0.6f);
         y += ui.label(ui.elide(d.name, FontFace::Title, nf, w), {x, y}, nf, ui.theme().text, Align::Left, FontFace::Title).y;
         y += ui.label(mountKindLabel(m.kind), {x, y + ui.s(2)}, 20, ui.theme().accent, Align::Left, FontFace::Bold).y + ui.s(14);
+        // 2.168: what its data are worth in the rules of today (simulation 26), against Nova's run and jump.
+        const MountFeel f = mountFeel(m);
+        const PlayerConfig nova = PlayerConfig::fromJson(g_.content.playerConfig());
+        const float run = std::max(1.0f, nova.maxRunSpeed);
+        const float jr = m.jump / f.refJump;
         const float row = ui.s(30);
         statRow(ui, "Points de vie", num(m.hp), x, y, w, 18), y += row;
         statRow(ui, "Endurance", num(m.stamina), x, y, w, 18), y += row;
-        statRow(ui, "Récupération", m.kind == MountKind::Swimmer ? "+" + num(m.staminaRegen) + "/s dans l'eau" : "+" + num(m.staminaRegen) + "/s au sol", x, y,
-                w, 18),
-            y += row;
-        statRow(ui, "Vitesse (Nova = 100 %)", pct(m.speed), x, y, w, 18), y += row;
-        statRow(ui, "Saut (Nova = 100 %)", pct(m.jump), x, y, w, 18), y += row;
-        if (m.kind != MountKind::Runner) statRow(ui, "Effort", num(m.effortCost) + " d'endurance/s", x, y, w, 18), y += row;
+        const std::string regen = m.kind == MountKind::Swimmer ? "+" + num(f.regen) + "/s dans l'eau"
+                                  : m.kind == MountKind::Flyer ? "+" + num(f.regen) + "/s au sol, +" + num(f.regen * kMountAirRegen) + "/s en vol"
+                                                               : "+" + num(f.regen) + "/s au sol";
+        statRow(ui, "Récupération", regen, x, y, w, 18), y += row;
+        const std::string speed = m.kind == MountKind::Runner  ? pct(f.speed / run) + ", galop " + pct(f.gallopSpeed / run)
+                                  : m.kind == MountKind::Flyer ? pct(f.speed / run) + ", en vol " + pct(f.glideSpeed / run)
+                                                               : pct(f.speed / run);
+        statRow(ui, "Vitesse (Nova = 100 %)", speed, x, y, w, 18), y += row;
+        statRow(ui, "Saut (Nova = 100 %)", pct(f.height * jr * jr / std::max(1.0f, nova.jumpHeight)), x, y, w, 18), y += row;
+        if (m.kind == MountKind::Flyer) statRow(ui, "Effort", num(f.beatCost) + " d'endurance par battement", x, y, w, 18), y += row;
+        if (m.kind == MountKind::Climber) statRow(ui, "Effort", num(f.climbCost) + " d'endurance/s en grimpant", x, y, w, 18), y += row;
+        if (m.kind == MountKind::Swimmer) statRow(ui, "Effort", num(f.strokeCost) + " d'endurance par coup de queue", x, y, w, 18), y += row;
         y += ui.s(10);
 
         // How it moves: its icon, a sentence, then its keys one per line.
-        const Move mv = movement(m);
+        const Move mv = movement(m, f);
         const float ic = ui.s(44);
         float tx = x;
         if (mv.icon >= 0) {

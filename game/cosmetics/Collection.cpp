@@ -251,13 +251,19 @@ std::vector<const CosmeticItem*> CollectionBook::fresh(const CosmeticCatalog& ca
 
 bool WonRewards::has(const std::string& ref) const {
     for (const auto& w : list)
-        if (w.ref == ref) return true;
+        if (w.ref == ref && w.kind != "companion") return true;
     return false;
 }
 
 bool WonRewards::wonAt(const std::string& challengeId, const std::string& ref) const {
     for (const auto& w : list)
-        if (w.challengeId == challengeId && w.ref == ref) return true;
+        if (w.challengeId == challengeId && w.ref == ref && w.kind != "companion") return true;
+    return false;
+}
+
+bool WonRewards::companion(const std::string& id) const {
+    for (const auto& w : list)
+        if (w.kind == "companion" && w.ref == id) return true;
     return false;
 }
 
@@ -288,7 +294,9 @@ const CosmeticItem* WonRewards::item(const std::string& ref) const {
 const WonReward* WonRewards::origin(const std::string& ref) const {
     const WonReward* first = nullptr;
     for (const auto& w : list)
-        if (w.ref == ref && (!first || w.grantedAt < first->grantedAt || (w.grantedAt == first->grantedAt && w.date < first->date))) first = &w;
+        if (w.ref == ref && w.kind != "companion" &&
+            (!first || w.grantedAt < first->grantedAt || (w.grantedAt == first->grantedAt && w.date < first->date)))
+            first = &w;
     return first;
 }
 
@@ -346,7 +354,8 @@ std::optional<WonRewards> WonRewards::fromJson(const Json& rewards) {
                 x.value = cond == "finished" ? 0 : v;
             }
         }
-        if (!safeRef(x.challengeId) || !safeRef(x.ref) || (x.kind != "item" && x.kind != "title" && x.kind != "suit" && !isCreationLookKind(x.kind)))
+        if (!safeRef(x.challengeId) || !safeRef(x.ref) ||
+            (x.kind != "item" && x.kind != "title" && x.kind != "suit" && x.kind != "companion" && !isCreationLookKind(x.kind)))
             continue;
         if (isCreationLookKind(x.kind)) {
             // 2.59: a trail, a frame or a victory effect created on the server: its name and look,

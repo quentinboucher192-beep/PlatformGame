@@ -14,6 +14,7 @@
 #include "game/gameplay/GameWorld.h"
 #include "engine/rendering/Renderer.h"
 #include "game/gameplay/Entity.h"
+#include "game/player/MountFeel.h"
 #include "game/player/Player.h"
 
 namespace cosmic {
@@ -232,6 +233,259 @@ void Player::stepMountEffort(GameWorld& w, const PlayerInput& in, float dt) {
     }
     const bool rest = grounded_ || (m.kind == MountKind::Swimmer && inWater);
     if (rest && !mt.exerting) mt.stamina = std::min(m.stamina, mt.stamina + m.staminaRegen * dt);
+}
+
+float Player::mountJumpSpeed() const {
+    const EnemyMount& m = *mount_->def->mount;
+    return cosmic::mountJumpSpeed(mountFeel(m), m);
+}
+
+void Player::stepMountMove(GameWorld& w, const PlayerInput& input, float dt) {
+    Mount& mt = *mount_;
+    const EnemyMount& m = *mt.def->mount;
+    const MountFeel f = mountFeel(m);
+    const PlayerInput none;
+    const PlayerInput& in = controlEnabled ? input : none;  // a cutscene: it lets go
+    const float g = 2.0f * f.height / (f.apex * f.apex);
+    const float slow = speedMultiplier * (slowTimer_ > 0.0f ? slowMultiplier_ : 1.0f);
+    const bool held = in.isHeld(Action::Jump);
+    const float v0 = mountJumpSpeed();
+    if (m.kind == MountKind::Flyer && !grounded_ && !inWater) w.stats().mountFlight += dt;  // 2.167: achievements only
+    mt.rest += dt;
+    mt.beatCooldown = std::max(0.0f, mt.beatCooldown - dt);
+    mt.strokeCooldown = std::max(0.0f, mt.strokeCooldown - dt);
+    mt.exerting = false;
+
+    auto locomote = [&](float top) {
+        const float t = in.move.x * top * slow;
+        float a;
+        if (grounded_) {
+            a = std::abs(t) < 0.01f ? f.brake : (vel.x != 0.0f && signf(t) != signf(vel.x) ? f.turn : (std::abs(t) > std::abs(vel.x) ? f.accel : f.brake));
+            if (groundFriction < 0.999f) a *= std::max(0.08f, groundFriction);  // ice
+        } else {
+            a = std::abs(t) > 0.01f ? f.air : f.airBrake;
+            if (wallJumpLockTimer_ > 0.0f) a *= 0.15f;
+            if (std::abs(t) > 0.01f && signf(t) == signf(vel.x) && std::abs(vel.x) > std::abs(t)) a = f.airBrake * 0.5f;  // its momentum kept
+        }
+        vel.x = approach(vel.x, t, a * dt);
+        if (std::abs(in.move.x) > 0.1f && wallJumpLockTimer_ <= 0.0f) facing = signf(in.move.x);
+    };
+    auto fall = [&]() {
+        float gg = g;
+        if (vel.y > 0.0f)
+            gg *= f.fallGravity;
+        else if (std::abs(vel.y) < 40.0f && held)
+            gg *= 0.6f;
+        const float most = in.move.y > 0.5f ? f.maxFall * 1.25f : f.maxFall;
+        vel.y = vel.y < most ? std::min(vel.y + gg * dt, most) : approach(vel.y, most, gg * dt);
+        if (updraft > 0.0f && vel.y > 70.0f) vel.y = approach(vel.y, 70.0f, 900.0f * dt);  // the wind slows its fall, as hers
+        if (jumpCutAvailable_ && !held && vel.y < 0.0f) {
+            vel.y *= 0.45f;
+            jumpCutAvailable_ = false;
+        }
+        if (vel.y >= 0.0f) jumpCutAvailable_ = false;
+    };
+    auto groundJump = [&](float v) {
+        if (dropThrough(w, in) || jumpBufferTimer_ <= 0.0f || !(grounded_ || coyoteTimer_ > 0.0f) || !controlEnabled) return false;
+        takeOff(w, -v * curseSpeed());
+        return true;
+    };
+
+    switch (m.kind) {
+        case MountKind::Flyer: {
+            if (grounded_ || (coyoteTimer_ > 0.0f && jumpBufferTimer_ > 0.0f)) {
+                locomote(f.speed);
+                fall();
+                if (groundJump(v0)) mt.beatTimer = f.apex + 0.02f;  // its first beat at the top of its jump
+                mt.dive = 0.0f;
+                break;
+            }
+            const bool dive = in.move.y > 0.5f;
+            const float t = in.move.x * f.glideSpeed * slow;
+            if (std::abs(t) > 0.01f) {
+                vel.x = approach(vel.x, t, (signf(t) == signf(vel.x) && std::abs(vel.x) > std::abs(t) ? f.airBrake : f.air) * dt);
+                facing = signf(in.move.x);
+            } else {
+                vel.x = approach(vel.x, 0.0f, f.airBrake * dt);
+            }
+            if (held && !dive) {
+                // A wing beat (Up: stronger), only with all it costs (its endurance comes back in the air).
+                if (mt.beatTimer <= 0.0f && mt.beatCooldown <= 0.0f && mt.stamina >= f.beatCost) {
+                    vel.y = std::max(std::min(vel.y, 0.0f) - f.beat * (in.move.y < -0.3f ? 1.2f : 1.0f), -f.beatMax);
+                    mt.stamina = std::max(0.0f, mt.stamina - f.beatCost);
+                    mt.beatTimer = f.beatEvery;
+                    mt.beatCooldown = 0.16f;
+                    mt.rest = 0.0f;
+                    jumpCutAvailable_ = false;
+                    w.playSound("sounds/glide_open.wav", center(), 0.45f, w.fxRng().range(0.9f, 1.1f));
+                }
+                mt.beatTimer -= dt;
+                mt.exerting = mt.stamina >= f.beatCost;
+            } else {
+                mt.beatTimer = 0.0f;
+            }
+            if (dive) {
+                vel.y = std::min(vel.y + g * 1.3f * dt, f.dive);
+                mt.dive = std::max(mt.dive, vel.y);
+            } else {
+                if (mt.dive > f.glideFall + 120.0f) {  // out of a dive: its speed turned into momentum and a little height
+                    const float gain = (mt.dive - f.glideFall) * f.pullOut;
+                    vel.x = facing * std::min(f.pullOutMax, std::abs(vel.x) + gain);
+                    vel.y = std::min(vel.y, -gain * 0.35f);
+                }
+                mt.dive = 0.0f;
+                vel.y = std::min(vel.y + g * (vel.y > 0.0f ? f.fallGravity : 1.0f) * dt, f.maxFall);
+                if (vel.y > f.glideFall) vel.y = approach(vel.y, f.glideFall, 1400.0f * dt);  // its wings out: a glide
+            }
+            break;
+        }
+        case MountKind::Climber: {
+            const int wd = wallDirection(w);
+            const float push = in.move.x * static_cast<float>(wd);  // > 0: toward that wall
+            if (mt.onWall) {
+                if (wd == 0) {
+                    if (!grounded_ && vel.y < 0.0f) {  // over the top of its wall: it hoists itself onto the ledge
+                        const float s = static_cast<float>(mt.wallSide);
+                        float need = 0.0f;
+                        for (int k = 0; k <= 8; ++k)
+                            if (w.physics().overlapsSolid({s > 0.0f ? box.right() : box.x - 2.0f, box.bottom() - k - 1.0f, 2.0f, 1.0f}, moveOptions()))
+                                need = static_cast<float>(k) + 4.0f;
+                        if (need > 0.0f) {
+                            vel.y = -std::sqrt(2.0f * g * need) - 20.0f;
+                            vel.x = s * 110.0f;
+                            mt.mantle = 0.25f;
+                        }
+                    }
+                    mt.onWall = false;
+                } else if ((grounded_ && in.move.y >= -0.3f) || in.move.x * static_cast<float>(wd) < -0.5f) {
+                    mt.onWall = false;  // on the ground, or steered away
+                }
+            } else if (wd != 0 && wallJumpLockTimer_ <= 0.0f && mt.mantle <= 0.0f && push >= -0.1f &&
+                       (grounded_ ? in.move.y < -0.3f : (push > 0.1f || in.move.y < -0.3f || vel.y > 0.0f))) {
+                mt.onWall = true;  // it grabs the wall it touches (from the ground: with Up)
+                mt.wallSide = wd;
+                mt.leap = 0.0f;
+            }
+            if (mt.onWall) {
+                const float side = static_cast<float>(mt.wallSide);
+                const float up = in.move.y < -0.3f ? -1.0f : (in.move.y > 0.3f ? 1.0f : 0.0f);
+                if (mt.leap > 0.0f) {
+                    mt.leap -= dt;
+                    vel.y = std::min(vel.y + g * dt, f.maxFall);
+                } else if (mt.stamina > 0.0f) {
+                    vel.y = approach(vel.y, up * f.climb, 3500.0f * dt);
+                    mt.stamina = std::max(0.0f, mt.stamina - (up != 0.0f ? f.climbCost : f.grip) * dt);
+                    mt.rest = 0.0f;
+                    mt.exerting = true;
+                } else {
+                    vel.y = approach(vel.y, f.slip, 900.0f * dt);  // out of breath: it slides down
+                }
+                vel.x = side * 20.0f;  // stays against it
+                facing = side;
+                wallDir_ = mt.wallSide;
+                state_ = PlayerState::WallSlide;
+                if (jumpBufferTimer_ > 0.0f && controlEnabled) {
+                    if (up < 0.0f && mt.stamina >= f.leapCost) {  // Up + Jump: a leap along the wall
+                        vel.y = -f.leap * curseSpeed();
+                        mt.stamina -= f.leapCost;
+                        mt.rest = 0.0f;
+                        mt.leap = 0.3f;
+                        w.playSound("sounds/jump.wav", center(), 0.6f, w.fxRng().range(0.95f, 1.05f));
+                    } else {  // Jump: it kicks off the wall
+                        vel = {-side * f.kickX, -f.kickY * curseSpeed()};
+                        facing = -side;
+                        wallJumpLockTimer_ = cfg_.wallJumpLock;
+                        mt.onWall = false;
+                        jumpCutAvailable_ = true;
+                        state_ = PlayerState::Jump;
+                        w.playSound("sounds/wall_jump.wav", center(), 0.75f);
+                        w.particles().emit("wall_kick_puff", {side > 0.0f ? box.right() : box.x, box.center().y}, 1.0f, {-side, 0.0f});
+                    }
+                    jumpBufferTimer_ = 0.0f;
+                }
+                break;
+            }
+            if (state_ == PlayerState::WallSlide) state_ = PlayerState::Fall;
+            wallDir_ = 0;
+            mt.mantle = std::max(0.0f, mt.mantle - dt);
+            locomote(f.speed);
+            fall();
+            groundJump(v0);
+            break;
+        }
+        case MountKind::Swimmer: {
+            if (!inWater) {
+                if (mt.wasInWater && vel.y < -60.0f) jumpCutAvailable_ = false;  // out of the water at speed: a leap, all of it
+                mt.wasInWater = false;
+                locomote(f.speed);
+                fall();
+                groundJump(v0);
+                break;
+            }
+            mt.wasInWater = true;
+            const float sub = std::clamp((box.bottom() - waterTop) / std::max(1.0f, box.h), 0.0f, 1.0f);  // its share under water
+            float dx = in.move.x, dy = in.move.y;
+            const float len = std::sqrt(dx * dx + dy * dy);
+            if (len > 1.0f) dx /= len, dy /= len;
+            const bool moving = len > 0.15f;
+            if (mt.stroke > 0.0f) {
+                vel.x = approach(vel.x, 0.0f, f.drag * 0.3f * dt);
+                vel.y = approach(vel.y, 0.0f, f.drag * 0.3f * dt);
+            } else if (moving) {
+                vel.x = approach(vel.x, dx * f.swim * slow, f.swimAccel * dt);
+                vel.y = approach(vel.y, dy * f.swim * slow, f.swimAccel * dt);
+                if (std::abs(dx) > 0.1f) facing = signf(dx);
+            } else {  // left alone, it floats up to the surface, 60 % under
+                vel.x = approach(vel.x, 0.0f, f.drag * dt);
+                vel.y = approach(vel.y, std::max(-(sub - 0.6f) * f.buoyancy * 1.6f, -f.buoyancy), f.drag * dt);
+            }
+            if (sub < 0.6f && vel.y < 0.0f && mt.stroke <= 0.0f) vel.y = approach(vel.y, 0.0f, 1800.0f * dt);  // the surface holds it
+            mt.stroke = std::max(0.0f, mt.stroke - dt);
+            if (jumpBufferTimer_ > 0.0f && controlEnabled && mt.strokeCooldown <= 0.0f && mt.stamina >= f.strokeCost) {
+                const float ax = moving ? dx : facing, ay = moving ? dy : 0.0f;  // a tail stroke where it is steered
+                const float l = std::max(0.001f, std::sqrt(ax * ax + ay * ay));
+                vel = {ax / l * f.stroke, ay / l * f.stroke};
+                mt.stamina -= f.strokeCost;
+                mt.strokeCooldown = 0.45f;
+                mt.stroke = 0.35f;
+                mt.rest = 0.0f;
+                jumpBufferTimer_ = 0.0f;
+                w.playSound("sounds/dash.wav", center(), 0.5f, w.fxRng().range(0.85f, 0.95f));
+                w.particles().emit("swim_bubbles", center(), 1.0f);
+            }
+            mt.exerting = mt.stroke > 0.0f;
+            break;
+        }
+        default: {  // runner
+            const bool gallop = mt.gallop >= f.gallopDelay;
+            const bool same = std::abs(in.move.x) > 0.5f && vel.x != 0.0f && signf(in.move.x) == signf(vel.x);
+            if (gallop && grounded_ && same && std::abs(vel.x) >= f.speed) {
+                vel.x = approach(vel.x, signf(vel.x) * f.gallopSpeed * slow, f.gallopAccel * dt);
+                facing = signf(in.move.x);
+            } else {
+                locomote(gallop ? f.gallopSpeed : f.speed);
+            }
+            if (grounded_) {
+                if (same && std::abs(vel.x) >= f.speed * 0.9f)
+                    mt.gallop += dt;
+                else if (!same || std::abs(vel.x) < f.speed * 0.8f)
+                    mt.gallop = 0.0f;
+            }
+            fall();
+            groundJump(gallop ? v0 * std::sqrt(f.bound) : v0);  // galloping: its bound
+            break;
+        }
+    }
+
+    const float vx = vel.x;
+    moveAndCollide(w, dt);
+    if (m.kind == MountKind::Runner && vx != 0.0f && vel.x == 0.0f) mt.gallop = 0.0f;  // into a wall
+    settleMoveState(w, dt);
+    // Its endurance back after a rest: on the ground (in the water for a swimmer), and a flyer gliding in the air too.
+    if (mt.rest >= kMountRegenDelay) {
+        const float pace = grounded_ || (m.kind == MountKind::Swimmer && inWater) ? 1.0f : (m.kind == MountKind::Flyer && !inWater ? kMountAirRegen : 0.0f);
+        mt.stamina = std::min(m.stamina, mt.stamina + f.regen * pace * dt);
+    }
 }
 
 void Player::handleMountAttacks(GameWorld& w, const PlayerInput& in) {

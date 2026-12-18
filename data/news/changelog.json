@@ -1,4 +1,13 @@
 {
+  "2.168.0": [
+    "Montures : chaque sorte se déplace désormais à sa façon. Le drake coureur trotte, puis passe au galop après un peu d'élan et bondit plus loin ; il démarre, freine et tourne comme un animal lourd.",
+    "Wyverne : Saut tenu bat des ailes en rythme (chaque battement coûte de l'endurance, Haut les rend plus forts), sinon elle plane et garde son élan ; Bas pique, et la sortie du piqué rend la vitesse en élan. Son endurance revient aussi en vol plané, plus lentement qu'au sol.",
+    "Drake grimpeur : il s'agrippe au mur qu'il touche et y tient presque sans effort, grimpe avec Haut et Bas, se hisse seul sur le rebord en haut ; Saut l'élance du mur, Haut + Saut le fait bondir le long du mur.",
+    "Drake nageur : il nage avec élan dans toutes les directions, remonte flotter à la surface et jaillit hors de l'eau d'un coup de queue (Saut).",
+    "Les records des cinq niveaux de Drakonys avec une monture repartent de zéro (nouvelle version des niveaux) ; les replays d'avant gardent leurs montures d'avant, et la coopération demande la même version du jeu.",
+    "Œuf mystère : un nouvel événement de Cosmic Online offre un œuf à chaque joueur connecté qui termine un niveau de la campagne pendant l'événement (partie vérifiée par le serveur) ; il contient Mirage, un esprit prismatique aux couleurs changeantes, un compagnon qu'on ne peut obtenir nulle part ailleurs et que vous gardez ensuite.",
+    "Compagnons : Mirage apparaît verrouillé dans l'écran Compagnon tant que son œuf n'est pas reçu ; une fois reçu, il éclot, évolue et vous suit dans les niveaux comme les autres, et vos partenaires le voient en coopération."
+  ],
   "2.167.0": [
     "Succès : 33 nouveaux succès et 4 nouvelles catégories, chacune avec sa planète dans la vue Système : Compagnon, Montures, Coopération et Événements.",
     "Succès du compagnon : éclosion, chaque évolution jusqu'à Supernova, la première étoile puis 10 étoiles, 7 et 30 jours d'affilée, un puis les 7 compagnons de planète ; un compagnon déjà avancé les obtient dès le lancement.",

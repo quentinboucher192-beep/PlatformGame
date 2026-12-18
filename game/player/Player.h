@@ -81,6 +81,13 @@ constexpr int kFlyerControlSimulation = 25;
 /// on it and her legs along its flank: her box over it is her height less this. Before, the seat was counted from its
 /// top (she stood almost on the ground in front of a tall creature).
 constexpr float kSeatedDrop = 6.0f;
+/// 2.168 (simulation 26): each kind of creature moves its own way (PlayerMount.cpp, stepMountMove): a runner gallops
+/// after a run-up, a flyer beats its wings and glides (its endurance back in the air too, slower), dives and pulls out,
+/// a climber holds a wall it touches and hoists itself over its top, a swimmer swims with momentum, floats and strikes
+/// with its tail. Before, every one moved as Nova with its multipliers (stepMountEffort; replays of 24 and 25).
+constexpr int kMountFeelSimulation = 26;
+constexpr float kMountJumpBuffer = 0.14f;  // s (simulation 26), Nova: PlayerConfig::jumpBuffer
+constexpr float kMountCoyoteTime = 0.12f;  // s (simulation 26), Nova: PlayerConfig::coyoteTime
 /// How far from her box she reaches a creature to tame or to ride (px).
 constexpr float kMountReach = 10.0f;
 /// 2.155: the keys of a ridden creature's attacks: Attack, then the keys of the power slots 1 to 3 (2.157: its bar in
@@ -98,6 +105,19 @@ struct Mount {
     float hurtFlash = 0.0f;           // display
     bool exerting = false;            // its flight or climb this step (no endurance back)
     bool seated = false;              // 2.157 (simulation 25): on its saddle (kSeatedDrop), else as in simulation 24
+    // 2.168 (simulation 26, stepMountMove): its own movement.
+    float rest = 0.0f;          // s since its last effort (its endurance comes back after 0.35 s)
+    float gallop = 0.0f;        // runner: s of run-up (its gallop once long enough)
+    float beatTimer = 0.0f;     // flyer: s to its next wing beat while Jump is held
+    float beatCooldown = 0.0f;  // flyer
+    float dive = 0.0f;          // flyer: its fastest fall in this dive (px/s)
+    bool onWall = false;        // climber: holding the wall on `wallSide`
+    int wallSide = 1;
+    float leap = 0.0f;          // climber: s of its leap along the wall
+    float mantle = 0.0f;        // climber: s of hoisting itself over the top
+    float stroke = 0.0f;        // swimmer: s of its tail stroke
+    float strokeCooldown = 0.0f;
+    bool wasInWater = false;    // swimmer
     Animator anim;                    // display only
 };
 
@@ -260,6 +280,7 @@ public:
     bool onLadder = false;
     Rect ladderRect;
     bool inWater = false;
+    float waterTop = 0.0f;  // 2.168: the surface of the water she is in (inWater), for a swimming creature
     float speedMultiplier = 1.0f;
     float updraft = 0.0f;         // upward wind speed of the updraft zone the player is in
     float groundFriction = 1.0f;  // friction of the material under the feet (ice < 1)
@@ -327,6 +348,12 @@ private:
     Vec2 crouchSize() const;
     bool crouchBox_ = false;  // the hitbox is the crouching one
     void tryJump(GameWorld& w, const PlayerInput& in);
+    /// Off the ground at `vy` (< 0): its sound, its puff, the « jump » event.
+    void takeOff(GameWorld& w, float vy);
+    /// Down + Jump on a one-way platform: through it; true: done (the jump used).
+    bool dropThrough(GameWorld& w, const PlayerInput& in);
+    /// After a step of movement: run, idle, jump, fall or swim, and the running dust.
+    void settleMoveState(GameWorld& w, float dt);
     void handlePowers(GameWorld& w, const PlayerInput& in, float dt);
     /// Gives each carried power its key (slot key or own input), after any change.
     void assignPowerKeys();
@@ -339,6 +366,10 @@ private:
     void mountAttack(GameWorld& w, size_t i);
     /// Its flight (flyer), its climb (climber), its swim (swimmer) and its endurance back at rest; after the gravity.
     void stepMountEffort(GameWorld& w, const PlayerInput& in, float dt);
+    /// 2.168 (simulation 26): the whole step of a creature's movement, its own way (kMountFeelSimulation).
+    void stepMountMove(GameWorld& w, const PlayerInput& in, float dt);
+    /// 2.168 (simulation 26): its jump speed (px/s, its data against its kind's reference creature).
+    float mountJumpSpeed() const;
     void renderMount(RenderContext& ctx, Vec2 feet) const;
     void updateMountAnimation(float dt);
     void moveAndCollide(GameWorld& w, float dt);

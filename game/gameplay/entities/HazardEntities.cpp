@@ -92,6 +92,7 @@ void LiquidEntity::onPlayerEnter(GameWorld& w) {
 void LiquidEntity::onPlayerStay(GameWorld& w, float /*dt*/) {
     Player& p = w.player();
     if (swimmable()) {
+        p.waterTop = p.inWater ? std::min(p.waterTop, box.y) : box.y;  // 2.168: the highest surface (a swimming creature)
         p.inWater = true;
         return;
     }

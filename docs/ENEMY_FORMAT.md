@@ -497,7 +497,29 @@ vaincue, sans score ni objets) et Nova la monte jusqu'à la fin du niveau. Ses P
 la place de ceux de Nova ; à 0, elle s'enfuit et Nova est éjectée, invulnérable un instant. Son endurance paie le vol
 (`flyer`), l'escalade (`climber`) et ses attaques ; elle revient au sol (dans l'eau pour `swimmer`). Un volant se
 pilote (2.157, simulation 25) : Saut tenu en l'air garde l'altitude, Haut monte, Bas descend ; Saut relâché, ses ailes
-freinent la chute (Bas seul pour piquer). À 0, il plane. Interagir la fait descendre (au sol, sauf un volant ; dans l'eau pour un nageur) : elle attend là, comme elle
+freinent la chute (Bas seul pour piquer). À 0, il plane.
+
+**Chaque monture se déplace à sa façon (2.168, simulation 26, `game/player/MountFeel.h`)** — la maquette validée en
+2.167, chiffrée pour la créature de référence de chaque sorte (`drake_coureur`, `wyverne`, `drake_grimpeur`,
+`drake_nageur`) ; une autre créature de la même sorte la met à l'échelle de ses données (`speed` : vitesses,
+`jump` : vitesse du saut, `effortSpeed` : battements, escalade, nage et coup de queue, `effortCost` : leurs coûts,
+`staminaRegen` : la récupération), comparées à celles de la référence. Saut tenu 0,14 s d'avance, 0,12 s après le
+bord ; l'endurance revient 0,35 s après le dernier effort.
+
+* **Coureur** : trot (180 px/s), puis après 0,55 s d'élan dans la même direction le galop (jusqu'à 270 px/s) ; au
+  galop, son bond monte 30 % plus haut et l'élan se garde en l'air. Un mur ou un demi-tour le remet au trot.
+* **Volant** : Saut tenu en l'air bat des ailes en rythme (un battement toutes les 0,28 s, 10 d'endurance, Haut :
+  plus fort), sinon il plane (55 px/s de descente, élan jusqu'à 230 px/s) ; Bas pique (jusqu'à 500 px/s) et, en
+  sortant du piqué, sa vitesse se change en élan vers l'avant. Son endurance revient aussi en vol plané, au quart de
+  son rythme au sol : jamais assez pour voler sans fin (un battement le monte de 3 px par point d'endurance).
+* **Grimpeur** : il s'agrippe au mur qu'il touche (en tombant, en poussant vers lui, ou avec Haut ; depuis le sol avec
+  Haut), y tient presque sans effort (4 par seconde, 16 en grimpant), se hisse seul sur le rebord en haut ; Saut :
+  saut mural, Haut + Saut : bond le long du mur ; à bout de souffle, il glisse.
+* **Nageur** : dans l'eau il nage avec élan dans toutes les directions, remonte flotter à la surface (60 % dans
+  l'eau) qui le retient ; Saut : coup de queue (14 d'endurance), seul moyen de jaillir hors de l'eau, élan gardé.
+
+Hors de son élément dans l'eau, une monture nage comme Nova. Les replays des simulations 24 et 25 gardent les
+déplacements d'avant (ceux de Nova, multipliés). Interagir la fait descendre (au sol, sauf un volant ; dans l'eau pour un nageur) : elle attend là, comme elle
 a été laissée. Sur elle, ni pouvoirs ni coups de Nova : ses attaques à la place (Attaque, puis les touches des
 pouvoirs 1 à 3) : le HUD montre alors ses attaques (icônes `ui/icons_mount.png`, touche, coût, recharge) au lieu des
 pouvoirs, et le menu pause son « Guide de la monture ». Pas de boss (`boss`) domptable. Les replays d'avant la 2.155 (simulation 24) ne domptent jamais.

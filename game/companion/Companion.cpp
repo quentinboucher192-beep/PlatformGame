@@ -5,6 +5,7 @@
 
 #include "engine/core/Paths.h"
 #include "game/content/ContentDatabase.h"
+#include "game/cosmetics/Collection.h"
 #include "game/levels/LevelData.h"
 #include "game/progression/Progression.h"
 #include "game/records/Records.h"
@@ -78,6 +79,9 @@ const std::vector<CompanionSpecies>& Companion::allSpecies() {
          "Un œuf écailleux confié par les dragons de Drakonys à celle qui a traversé leur planète."},
         {"confins", "Ombre", "Ombre du vide", "confins", {72, 54, 112, 255}, {165, 90, 255, 255},
          "Un œuf noir comme le vide, revenu des Confins avec Nova."},
+        // 2.168: won at an « Œuf mystère » event of Cosmic Online, never otherwise (last: the others keep their index).
+        {"mirage", "Mirage", "Esprit prismatique", "", {236, 230, 255, 255}, {150, 120, 255, 255},
+         "Un œuf mystère, sombre et chatoyant, reçu pendant un événement « Œuf mystère » de Cosmic Online.", true},
     };
     return list;
 }
@@ -88,7 +92,8 @@ const CompanionSpecies& Companion::speciesOf(const std::string& id) {
     return allSpecies().front();
 }
 
-bool Companion::speciesUnlocked(const CompanionSpecies& s, const Progression& p, const ContentDatabase& content) {
+bool Companion::speciesUnlocked(const CompanionSpecies& s, const Progression& p, const ContentDatabase& content) const {
+    if (s.event) return std::find(eventEggs.begin(), eventEggs.end(), s.id) != eventEggs.end();
     if (!*s.planet) return true;
     const PlanetData* planet = content.planet(s.planet);
     return planet && p.planetCompleted(*planet, content);
@@ -97,14 +102,24 @@ bool Companion::speciesUnlocked(const CompanionSpecies& s, const Progression& p,
 int Companion::newEggs(const Progression& p, const ContentDatabase& content) const {
     int n = 0;
     for (const auto& s : allSpecies())
-        if (*s.planet && s.id != species && !stable.contains(s.id) && speciesUnlocked(s, p, content)) ++n;
+        if ((*s.planet || s.event) && s.id != species && !stable.contains(s.id) && speciesUnlocked(s, p, content)) ++n;
     return n;
+}
+
+bool Companion::setEventEggs(const WonRewards& won, bool all) {
+    eventEggs.clear();
+    for (const auto& s : allSpecies())
+        if (s.event && (all || won.companion(s.id))) eventEggs.push_back(s.id);
+    const CompanionSpecies& s = speciesInfo();
+    if (!s.event || std::find(eventEggs.begin(), eventEggs.end(), s.id) != eventEggs.end()) return false;
+    choose("lumi");
+    return true;
 }
 
 std::vector<CompanionColour> Companion::paletteOf(const std::string& id) {
     std::vector<CompanionColour> list = colours();
     const CompanionSpecies& sp = speciesOf(id);
-    if (*sp.planet) {  // its own colour in place of Lumi's cyan
+    if (*sp.planet || sp.event) {  // its own colour in place of Lumi's cyan
         list.front().name = "Naturel";
         list.front().core = sp.core;
         list.front().glow = sp.glow;

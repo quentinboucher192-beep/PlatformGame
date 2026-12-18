@@ -17,8 +17,12 @@
 //     replay is checked for plausibility, not re-simulated), so a contribution is a VICTORY: one verified run of
 //     `level_id` (where `boss` is fought) received during the event; `goal` victories in all, then every player with
 //     one wins the cosmetic.
-// The draws and the cosmetics are settled when the player's rewards are read (GET /players/me/rewards, what may be
-// worn, GET /events/me): the runs counted are those RECEIVED during the event, whenever they are verified.
+// 2.168 (migration 0347):
+//   - « Œuf mystère » (mystery_egg): no cosmetic (reward_cosmetic refused): a player with a verified campaign run received
+//     during it wins its egg, a companion of the game (MYSTERY_EGG, docs/COMPANION.md), written like a festival's
+//     cosmetic but with reward_kind 'companion' (a game before 2.168 skips that kind, and this kind of event).
+// The draws, the cosmetics and the eggs are settled when the player's rewards are read (GET /players/me/rewards, what
+// may be worn, GET /events/me): the runs counted are those RECEIVED during the event, whenever they are verified.
 // An event stopped early ends at its stopped_at (gone from GET /events); one that has not started may be deleted.
 
 import { audit, requireAuth } from "./auth";
@@ -32,7 +36,7 @@ import { RULES, rateLimit } from "./ratelimit";
 import type { SiteAuth } from "./site";
 import { UUID_RE, Validator } from "./validate";
 
-export const EVENT_KINDS = ["star_shower", "bonus_weekend", "festival", "eclipse", "comet", "wandering_boss"] as const;
+export const EVENT_KINDS = ["star_shower", "bonus_weekend", "festival", "eclipse", "comet", "wandering_boss", "mystery_egg"] as const;
 export const AMBIANCES = ["", "shooting_stars", "snow", "shadows", "fireworks", "eclipse"] as const;
 /** A comet's settings: its chance per run, its fragments per player and UTC day, the fragments that win its cosmetic. */
 export const COMET = {
@@ -42,6 +46,8 @@ export const COMET = {
 } as const;
 /** A wandering boss's goal: victories of the community. */
 export const GOAL_MAX = 1_000_000;
+/** 2.168: the egg of an « Œuf mystère », a species of the game's companions (game/companion/Companion.cpp). */
+export const MYSTERY_EGG = { species: "mirage", name: "Mirage" } as const;
 /** The runs of a comet drawn per call (the rest at the next read). */
 const DRAWS_MAX = 100;
 export const TITLE_MAX = 60;
@@ -186,22 +192,25 @@ export async function drawComets(ctx: Pick<Ctx, "env">, playerId: string, random
  * taken back), each event's reward_cosmetic once:
  *   - a comet: the player's fragments reach fragments_needed (drawn first, drawComets);
  *   - a wandering boss: the community's victories reach its goal and the player has one;
- *   - any other event: the player has a VERIFIED campaign run received during it (an eclipse: of a level of its planet).
+ *   - any other event: the player has a VERIFIED campaign run received during it (an eclipse: of a level of its planet);
+ *     2.168, an « Œuf mystère »: so too, its egg (reward_kind 'companion', reward_ref MYSTERY_EGG.species) in place of a
+ *     cosmetic.
  * Called where the rewards are read (GET /players/me/rewards, GET /events/me) and where what may be worn is decided.
  */
 export async function grantEventRewards(ctx: Ctx, playerId: string, random: () => number = cryptoRandom): Promise<void> {
     await drawComets(ctx, playerId, random);
     await ctx.env.DB.prepare(
         `INSERT OR IGNORE INTO player_won_rewards (player_id, challenge_id, reward_kind, reward_ref, granted_at)
-         SELECT p.id, 'event:' || e.id, 'item', e.reward_cosmetic, ?2
+         SELECT p.id, 'event:' || e.id, CASE e.kind WHEN 'mystery_egg' THEN 'companion' ELSE 'item' END,
+                CASE e.kind WHEN 'mystery_egg' THEN ?3 ELSE e.reward_cosmetic END, ?2
          FROM live_events e JOIN players p ON p.id = ?1 AND p.account_status = 'active'
-         WHERE e.reward_cosmetic IS NOT NULL AND e.starts_at <= ?2
+         WHERE (e.reward_cosmetic IS NOT NULL OR e.kind = 'mystery_egg') AND e.starts_at <= ?2
            AND CASE e.kind
                  WHEN 'comet' THEN (SELECT COALESCE(SUM(d.fragment), 0) FROM live_event_runs d WHERE d.event_id = e.id AND d.player_id = ?1) >= e.fragments_needed
                  WHEN 'wandering_boss' THEN EXISTS (SELECT 1 ${MY_RUNS}) AND ${PROGRESS} >= e.goal
                  ELSE EXISTS (SELECT 1 ${MY_RUNS}) END`,
     )
-        .bind(playerId, nowIso())
+        .bind(playerId, nowIso(), MYSTERY_EGG.species)
         .run();
 }
 
@@ -210,7 +219,7 @@ export async function grantEventRewards(ctx: Ctx, playerId: string, random: () =
  * contribution, rewarded}]}` for the events going on and those ended within 7 days (2.167: `kind`, for the game's
  * achievements of an event that has ended). `fragments`: a comet's (0 for
  * the others); `contribution`: the player's verified runs the event counts (a wandering boss's: victories over its
- * level); `rewarded`: its cosmetic won. The draws and cosmetics due are settled first.
+ * level); `rewarded`: its cosmetic won (2.168: an « Œuf mystère »'s egg). The draws and rewards due are settled first.
  */
 export async function myEvents(ctx: Ctx): Promise<Response> {
     const auth = await requireAuth(ctx);
@@ -267,6 +276,7 @@ export async function siteList(ctx: Ctx): Promise<Response> {
         cosmetics: REWARD_CHOICES,
         planets: PLANETS,
         bosses: BOSS_CHOICES,
+        mystery_egg: MYSTERY_EGG,
         limits: { title_max: TITLE_MAX, body_max: BODY_MAX, max_days: MAX_DAYS, multiplier_max: MULTIPLIER_MAX, past_days: PAST_DAYS, comet: COMET, goal_max: GOAL_MAX },
     });
 }
@@ -308,7 +318,8 @@ interface EventFields {
 /**
  * Every field checked (nothing trusted): the kind, the texts, ISO UTC dates, the multipliers, the ambiance, the reward,
  * and the fields of the kind (2.166), refused on another kind: an eclipse's planet of the campaign; a comet's settings
- * (defaults when left out) and its cosmetic; a wandering boss's boss, a campaign level where it is fought, its goal.
+ * (defaults when left out) and its cosmetic; a wandering boss's boss, a campaign level where it is fought, its goal;
+ * 2.168, no cosmetic for an « Œuf mystère » (its egg is its reward).
  */
 function readFields(body: Record<string, unknown>): EventFields {
     const v = new Validator(body, FIELDS);
@@ -324,6 +335,7 @@ function readFields(body: Record<string, unknown>): EventFields {
     const ambiance = v.oneOf("ambiance", AMBIANCES);
     const cosmetic = v.str("reward_cosmetic", { min: 1, max: 64, optional: true }) ?? null;
     if (cosmetic !== null && !prizeItem(cosmetic)) v.fail("reward_cosmetic", "cosmétique inconnu du catalogue (ou élément par défaut)");
+    if (cosmetic !== null && kind === "mystery_egg") v.fail("reward_cosmetic", "un œuf mystère offre son œuf, pas de cosmétique");
     const planet = v.str("planet", { min: 1, max: 64, optional: kind !== "eclipse" }) ?? null;
     const drop = v.num("drop_chance", { min: COMET.drop_chance.min, max: COMET.drop_chance.max, optional: true });
     const cap = v.int("daily_cap", { min: COMET.daily_cap.min, max: COMET.daily_cap.max, optional: true });

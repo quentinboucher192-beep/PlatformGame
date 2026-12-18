@@ -23,7 +23,7 @@ struct CompanionPose {
     float lookX = 0.0f;       // -1 left .. 1 right (its eyes)
     float hatch = 0.0f;       // the egg: 0 whole .. 1 open (its cracks, its shaking)
     int stars = 0;            // 2.161: its star levels past Supernova (a crown of up to 10, a ring per 10)
-    int species = 0;          // 2.162: Companion::allSpecies() index (0 Lumi, 1 Mousse… 7 Ombre): its own shape
+    int species = 0;          // 2.162: Companion::allSpecies() index (0 Lumi, 1 Mousse… 7 Ombre, 8 Mirage): its own shape
     float alpha = 1.0f;
 };
 

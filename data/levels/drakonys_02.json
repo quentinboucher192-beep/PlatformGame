@@ -1162,7 +1162,7 @@
     24.0
    ],
    "props": {
-    "text": "Un drake grimpeur sauvage ! Affaiblissez-le, puis Interagir pour le monter : il escalade les parois.",
+    "text": "Un drake grimpeur sauvage ! Affaiblissez-le, puis Interagir pour le monter : il s'agrippe aux parois, Haut et Bas pour grimper, Saut pour s'élancer.",
     "auto": true
    }
   },

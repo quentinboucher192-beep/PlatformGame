@@ -5,7 +5,7 @@
 
 import { env, runDurableObjectAlarm, SELF } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
-import { ACTION_MASK, CAPS_HOLD, CAPS_LOBBY, COUNTDOWN_MS, EndReason, FEATURE_COMPANION, FEATURE_LOBBY, companionValid, FEATURE_RESUME, FLAG_STANDBY, Msg, RESUME_IN_PLAY, canonical, emptyFrame, readFrames, writeFrames, type Frame } from "../src/coop";
+import { ACTION_MASK, CAPS_HOLD, CAPS_LOBBY, COUNTDOWN_MS, EndReason, FEATURE_COMPANION, FEATURE_EVENT_COMPANION, FEATURE_LOBBY, companionValid, FEATURE_RESUME, FLAG_STANDBY, Msg, RESUME_IN_PLAY, canonical, emptyFrame, readFrames, writeFrames, type Frame } from "../src/coop";
 import { COOP_SIMULATION_VERSION } from "../src/coopRace";
 import { EXIT, LEVEL_HASH, SPAWN, api, freshIp, registerPlayer, seedAll, type TestPlayer } from "./helpers";
 import { LH, PNG, octet, publish, zip } from "./publish";
@@ -403,7 +403,7 @@ describe("coop: « Rejouer » — the same level again for the same team, in the
 
 describe("coop: one version of the rules of cooperation per room (2.80)", () => {
     it("the room plays its host's rules: a game of another version is refused (End « Rules »), the same one is seated", async () => {
-        expect(COOP_SIMULATION_VERSION).toBe(8);
+        expect(COOP_SIMULATION_VERSION).toBe(9);
         expect(EndReason.Rules).toBe(5);
         const nova = await registerPlayer("Nova");
         const lyra = await registerPlayer("Lyra");
@@ -810,13 +810,23 @@ describe("coop: each player's companion (2.163)", () => {
         expect(lobbyOf(b).seats[0].companion).toEqual([2, 5, 3, 42]);
     });
 
+    it("2.168: a team room says FEATURE_EVENT_COMPANION and takes an event's companion (the mirage, species 8)", async () => {
+        const { a, b } = await lobbyPair();
+        expect(a.of(Msg.Welcome)[0]![3]! & FEATURE_EVENT_COMPANION).toBe(FEATURE_EVENT_COMPANION);
+        a.send(companion(8, 2, 0, 0));
+        await settle();
+        expect(lobbyOf(b).seats[0].companion).toEqual([8, 2, 0, 0]);
+        expect(a.closed).toBe(false);
+    });
+
     it("a companion out of bounds, or malformed, closes its socket", async () => {
         expect(companionValid(7, 5, 15, 9999)).toBe(true);
+        expect(companionValid(8, 5, 15, 9999)).toBe(true); // 2.168: the mirage
         expect(companionValid(255, 0, 0, 0)).toBe(true);
-        for (const [sp, st, co, stars] of [[8, 1, 0, 0], [1, 0, 0, 0], [1, 6, 0, 0], [1, 1, 16, 0], [1, 1, 0, 10000]])
+        for (const [sp, st, co, stars] of [[9, 1, 0, 0], [1, 0, 0, 0], [1, 6, 0, 0], [1, 1, 16, 0], [1, 1, 0, 10000]])
             expect(companionValid(sp!, st!, co!, stars!)).toBe(false);
         const { a, b } = await lobbyPair();
-        a.send(companion(8, 1, 0, 0));
+        a.send(companion(9, 1, 0, 0));
         b.send(new Bytes().u8(Msg.Companion).u8(1).u8(1).done());
         await settle();
         expect(a.closed).toBe(true);

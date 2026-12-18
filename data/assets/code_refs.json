@@ -72,6 +72,10 @@
    "game/gameplay/WorldFx.cpp": 1,
    "ui/widgets/CompanionView.cpp": 1
   },
+  "animations/companion_mirage.json": {
+   "game/gameplay/WorldFx.cpp": 1,
+   "ui/widgets/CompanionView.cpp": 1
+  },
   "animations/companion_noyau.json": {
    "game/gameplay/WorldFx.cpp": 1,
    "ui/widgets/CompanionView.cpp": 1
@@ -529,7 +533,8 @@
    "game/enemies/DragonAttacks.cpp": 2,
    "game/enemies/EnemyAttacks.cpp": 2,
    "game/enemies/GolemAttacks.cpp": 2,
-   "game/enemies/PhoenixAttacks.cpp": 1
+   "game/enemies/PhoenixAttacks.cpp": 1,
+   "game/player/PlayerMount.cpp": 1
   },
   "sounds/door_open.wav": {
    "game/enemies/TitanAttacks.cpp": 1,
@@ -599,6 +604,7 @@
    "game/powers/PowersExtra.cpp": 1
   },
   "sounds/glide_open.wav": {
+   "game/player/PlayerMount.cpp": 1,
    "game/powers/PowersExtra.cpp": 1
   },
   "sounds/golem_slam.wav": {
@@ -640,7 +646,7 @@
   },
   "sounds/jump.wav": {
    "game/player/Player.cpp": 2,
-   "game/player/PlayerMount.cpp": 1
+   "game/player/PlayerMount.cpp": 2
   },
   "sounds/land.wav": {
    "game/enemies/Enemy.cpp": 1,
@@ -973,7 +979,8 @@
    "game/powers/PowersExtra.cpp": 1
   },
   "sounds/wall_jump.wav": {
-   "game/player/Player.cpp": 1
+   "game/player/Player.cpp": 1,
+   "game/player/PlayerMount.cpp": 1
   },
   "sounds/wave_cast.wav": {
    "game/powers/PowersNew.cpp": 1

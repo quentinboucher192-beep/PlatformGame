@@ -243,6 +243,9 @@ public:
     /// is sent again and, `announce`, a reward of the challenges just unlocked gets its toast
     /// (false: at start, the results kept on this computer).
     void challengeRewardsChanged(bool announce = true);
+    /// 2.168: the companions won at an « Œuf mystère » event (the rewards read from Cosmic Online, their only source)
+    /// given to the companion; `announce`: an egg just won gets its toast.
+    void companionEggs(bool announce);
     std::set<std::string> challengeRewardsUnlocked_;  // the rewards of the challenges unlocked at the last reading
     /// Discoveries proven by the saves (tracks and creatures of the completed levels).
     void discoverFromSaves();

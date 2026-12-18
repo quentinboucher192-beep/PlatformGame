@@ -585,7 +585,7 @@ debug view, the full-screen background and flash, the arrows of another work; si
 | `ui/bip` | 96x96 | [48,48] | smooth, linear filtering: `bip`, `bip_blink` (its body 27 px of half width, centred) |
 | `sprites/fx/cosmetic_soft` | 64x64 | [32,32] | one row, read at x = 64 k: `dot`, `line`, `star` |
 | `sprites/fx/cosmetic_rings_soft` | 128x128 | [64,64] | one row, read at x = 128 k: `ring_0` to `ring_5` (radius 58, a band of 0.0125, 0.025, 0.05, 0.1, 0.2, 0.4 of it: the game picks the nearest thickness, so that a ring keeps it at any size) |
-| `sprites/companions/companion_<species>` | 160x160 | [80,80] | 2.164 (`companion_art.py`), the eight companions, body radius 32 centred: `glow`, `core` (white, tinted), `ink` (coloured), 12 frames looping (1 for lumi, noyau, confins); `spin` (noyau 1, confins 12: turned by the game). The salamander looks right |
+| `sprites/companions/companion_<species>` | 160x160 | [80,80] | 2.164 (`companion_art.py`), the eight companions, body radius 32 centred: `glow`, `core` (white, tinted), `ink` (coloured), 12 frames looping (1 for lumi, noyau, confins); `spin` (noyau 1, confins 12: turned by the game). The salamander looks right. 2.168: `companion_mirage` (12 frames, `spin` 1: its prism shards), and `egg_glyph` (white, tinted: the swirl of its egg, drawn in place of `egg_spots`) |
 | `sprites/companions/companion_parts` | 160x160 | [80,80] | white, tinted: `eyes_open/shut/happy/sad` (+`_big`), `glint`(`_big`), `cheeks` (pink), `mouth_idle/smile/sad`, `crest2/3/5` 6, `leaves2/3/5` 6, `rays8`, `rays10`, `ring` (radius 72), `orb` (radius 32), `sparkle`, `star4` (arms 64), `leaf` (128 long), `egg`, `egg_spots`, `egg_shine`, `egg_crack` 5 |
 
 ## 19. 2.134: l'Innommé and the films of raid 2's end

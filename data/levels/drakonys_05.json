@@ -1080,7 +1080,7 @@
     24.0
    ],
    "props": {
-    "text": "Un drake nageur sauvage ! Affaiblissez-le, puis Interagir pour le monter : il file sous l'eau.",
+    "text": "Un drake nageur sauvage ! Affaiblissez-le, puis Interagir pour le monter : il file sous l'eau, Saut donne un coup de queue.",
     "auto": true
    }
   },

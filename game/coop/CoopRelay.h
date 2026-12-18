@@ -114,7 +114,7 @@ private:
     void rematch();
     uint8_t features() const {
         return static_cast<uint8_t>((raid_ ? 0 : coopnet::kFeatureAgain | coopnet::kFeatureLevelCheck | coopnet::kFeatureLobby |
-                                                coopnet::kFeatureCompanion) |
+                                                coopnet::kFeatureCompanion | coopnet::kFeatureEventCompanion) |
                                     coopnet::kFeatureResume);
     }
     /// 2.146: a seat counted ready — the host by itself unless its game says « Prêt » (kCapsLobby); every seat of a raid.

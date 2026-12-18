@@ -480,6 +480,7 @@ void GameServices::setAdminPreview(bool on) {
             kept["xp"] = std::max(jget<int>(kept, "xp", 0), top);
             kept["seenLevel"] = Companion::levelOf(kept["xp"].get<int>());
         }
+        companionEggs(false);  // 2.168: the events' too
         return;
     }
     adminPreview_ = false;
@@ -488,6 +489,7 @@ void GameServices::setAdminPreview(bool on) {
     progression.load();
     companion = Companion{};
     companion.load();
+    companionEggs(false);
     achievements = AchievementBook{};
     achievements.load();
     collection = CollectionBook{};
@@ -497,7 +499,18 @@ void GameServices::setAdminPreview(bool on) {
     syncBadges();
 }
 
+void GameServices::companionEggs(bool announce) {
+    const std::vector<std::string> had = companion.eventEggs;
+    if (companion.setEventEggs(challenges.wonRewards(), adminPreview_)) companion.save();
+    if (announce)
+        for (const std::string& id : companion.eventEggs)
+            if (std::find(had.begin(), had.end(), id) == had.end() && id != companion.species && !companion.stable.contains(id))
+                online.notify(OnlineService::Notification::Kind::Success, "Œuf mystère reçu !",
+                              std::string(Companion::speciesOf(id).kind) + " · menu principal → Compagnon");
+}
+
 void GameServices::challengeRewardsChanged(bool announce) {
+    companionEggs(announce);  // 2.168: before the catalogue's check (a companion is no cosmetic)
     if (cosmetics.items().empty()) return;
     syncCosmetics();  // a reward of the challenges unlocked (or not any more) changes what is worn
     // Unlocked by this reading of the server (not before it): a toast; the card « Nouvelles
@@ -798,6 +811,10 @@ void GameServices::noteEventGains(const LiveEvents& before) {
     for (const LiveEvent& e : liveEvents.all()) {
         const LiveEventMine* now = liveEvents.mine(e.id);
         const LiveEventMine* was = before.mine(e.id);
+        if (e.kind == "mystery_egg") {  // 2.168: its egg won: the rewards read again, the egg among them (companionEggs)
+            if (now && now->rewarded && (!was || !was->rewarded)) challenges.refreshWon();
+            continue;
+        }
         if (!now || !was) continue;  // the first reading: nothing new to tell
         if (now->rewarded && !was->rewarded)
             online.notify(OnlineService::Notification::Kind::Success, "Récompense d'événement gagnée !", "Menu principal › Collection");
@@ -810,8 +827,11 @@ void GameServices::noteEventGains(const LiveEvents& before) {
 
 void GameServices::eventsAfterRun() {
     const int64_t now = static_cast<int64_t>(std::time(nullptr));
-    for (const LiveEvent* e : liveEvents.active(now))
-        if (e->kind == "comet" || e->kind == "wandering_boss") eventsAfterRun_ = 45.0f;  // once the run is sent and checked
+    for (const LiveEvent* e : liveEvents.active(now)) {
+        const LiveEventMine* m = liveEvents.mine(e->id);
+        if (e->kind == "comet" || e->kind == "wandering_boss" || (e->kind == "mystery_egg" && !(m && m->rewarded)))
+            eventsAfterRun_ = 45.0f;  // once the run is sent and checked
+    }
 }
 
 void GameServices::applySettings() {
@@ -885,7 +905,10 @@ GameServices::RestoreOutcome GameServices::restoreProgressCopy(const Json& files
     achievements.fromJson(merged["achievements"]);
     collection.fromJson(merged["collection"]);
     const bool withCompanion = merged.contains("companion") && merged["companion"].is_object() && !merged["companion"].empty();
-    if (withCompanion) companion.fromJson(merged["companion"]);  // 2.161
+    if (withCompanion) {
+        companion.fromJson(merged["companion"]);  // 2.161
+        companionEggs(false);  // 2.168: an event's companion follows Nova only if this account won it
+    }
     bossStats.touch();
     // 2.55: the statistics (written on their worker thread, like after a run).
     if (files.contains("stats")) {

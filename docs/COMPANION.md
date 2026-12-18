@@ -1,6 +1,6 @@
 [← Retour à l'accueil (README)](../README.md)
 
-# Le compagnon de Nova (2.160, rythme et compte : 2.161, compagnons des planètes : 2.162)
+# Le compagnon de Nova (2.160, rythme et compte : 2.161, compagnons des planètes : 2.162, œuf mystère : 2.168)
 
 Un petit être de lumière qui accompagne Nova. Il naît d'un **œuf stellaire** (menu principal ›
 icône du compagnon › « Faire éclore »), la suit ensuite dans chaque niveau et grandit avec les
@@ -63,6 +63,31 @@ des cinq humeurs, reflets, joues, bouches), les crêtes de flammes ou de feuille
 l'anneau, les perles, les éclats, la feuille et l'œuf. La couleur choisie teinte les couches, le regard déplace le
 visage, la salamandre est retournée quand elle regarde à gauche : `ui/widgets/CompanionView.cpp` ne trace plus
 aucune forme (vérifié par `tests/test_world_fx.cpp`).
+
+## Œuf mystère et Mirage (2.168)
+
+**Mirage**, esprit prismatique, ne s'obtient qu'avec un **œuf mystère**, gagné pendant un événement « Œuf mystère »
+de Cosmic Online ([EVENTS.md](online/EVENTS.md)) : terminer un niveau de la campagne avec un compte (partie
+vérifiée reçue par le serveur pendant l'événement). Une créature irisée aux oreilles de cristal, une gemme au front,
+six éclats de prisme qui tournent autour d'elle (`spin`) ; sa couleur « Naturel » chatoie, son œuf est violet sombre
+avec un tourbillon qui change de teinte (`egg_glyph`, dans sa planche).
+
+* Sur l'écran Compagnon, il est dans la rangée (dernier, après Ombre), **verrouillé** tant que l'œuf n'est pas gagné :
+  « Œuf d'événement », et le choisir explique comment l'obtenir. Une fois gagné, il est comme un compagnon des
+  planètes : son œuf à faire éclore (pastille du menu principal), ses niveaux, ses stades, ses couleurs ; il suit Nova
+  et se montre aux autres en coopération.
+* **Seule source du déblocage** : les récompenses que le serveur dit gagnées (`GET /players/me/rewards`, une ligne
+  `"kind": "companion", "ref": "mirage"`), lues par `ChallengeService` et gardées dans `saves/challenges/state.json`
+  pour le dernier compte connecté : l'œuf reste après une partie hors ligne ou un redémarrage sans Internet.
+  `Companion::eventEggs` est recalculé de cette liste (`Companion::setEventEggs`, appelé par
+  `GameServices::companionEggs`), **jamais** lu ni écrit dans `saves/companion.json` : modifier ce fichier ou
+  restaurer la copie du compte (`stable`, `species`) ne le débloque pas. Sans la récompense (autre compte connecté),
+  Lumi reprend sa place ; les lumen de Mirage sont gardés pour quand la récompense revient.
+* À son arrivée : « Œuf mystère reçu ! » (bulle), et la carte de l'événement au menu principal dit qu'il attend dans
+  Compagnon. L'aperçu des administrateurs (`--admin`) montre tous les compagnons d'événement.
+* Coopération : espèce 8 (`coopnet::kCompanionSpecies` passe à 9). Elle n'est envoyée qu'à un relais qui l'annonce
+  (`kFeatureEventCompanion`, bit 128 du WELCOME, `docs/COOP.md` § 19) ; à un relais plus ancien, le jeu envoie
+  « aucun compagnon » (il fermerait la connexion sur une espèce qu'il ne connaît pas).
 
 ## Lumen, niveaux, stades
 
@@ -127,6 +152,8 @@ au lancement ; l'aperçu d'administration (tout débloqué) ne laisse rien derri
   sur cet ordinateur reste actif. Les lumen sont calculés par le jeu : le
   serveur borne la taille du fichier, ce n'est pas un anti-triche (rien de classé n'en dépend).
 * Les lumen viennent des vraies parties (`RunResult` du niveau terminé) : aucune donnée fictive.
+* **2.168** : un compagnon d'événement (`CompanionSpecies::event`) ne se débloque que par les récompenses du
+  serveur (voir plus haut) ; jamais par la sauvegarde ni la copie du compte.
 * Tests : `tests/test_companion.cpp`.
 
 [← Retour à l'accueil (README)](../README.md)

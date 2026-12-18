@@ -817,7 +817,8 @@ private:
         }
     }
 
-    /// 2.166: « Fragments de comète : 3/10 », « Objectif commun : 120/500 victoires · vous : 4 » ("" for the other kinds).
+    /// 2.166: « Fragments de comète : 3/10 », « Objectif commun : 120/500 victoires · vous : 4 » ("" for the other kinds);
+    /// 2.168: whether the egg of an « Œuf mystère » is received.
     std::string eventProgress(const LiveEvent& e) const {
         const LiveEventMine* m = g_.liveEvents.mine(e.id);
         if (e.kind == "comet") {
@@ -829,6 +830,10 @@ private:
             std::string s = "Objectif commun : " + std::to_string(std::min(e.progress, e.goal)) + "/" + std::to_string(e.goal) + " victoires";
             if (m && m->contribution > 0) s += " · vous : " + std::to_string(m->contribution);
             return s;
+        }
+        if (e.kind == "mystery_egg") {  // 2.168: its egg, a companion (else the site's text)
+            if (!g_.online.loggedIn()) return "Connectez-vous pour recevoir l'œuf mystère";
+            if (m && m->rewarded) return "Œuf mystère reçu : il attend dans Compagnon";
         }
         return {};
     }

@@ -16,8 +16,8 @@ const Color kInk{18, 22, 46, 255};
 
 Color fade(Color c, float a) { return c.withAlphaF(c.a / 255.0f * std::clamp(a, 0.0f, 1.0f)); }
 
-// 2.162: Companion::allSpecies() order.
-enum : int { kLumi, kLeaf, kEmber, kOwl, kJelly, kStar, kDragon, kVoid };
+// 2.162: Companion::allSpecies() order (2.168: the mirage, an event's).
+enum : int { kLumi, kLeaf, kEmber, kOwl, kJelly, kStar, kDragon, kVoid, kMirage };
 
 // 2.164: the sheets of tools/assetgen/characters/companion_art.py: 160-px frames, the body a disc of radius 32 at
 // their centre, every part drawn where the body is drawn (its frame's centre on the body's).
@@ -30,8 +30,17 @@ const char* const kParts = "animations/companion_parts.json";
 const char* sheetOf(int species) {
     static const char* const k[] = {"animations/companion_lumi.json",    "animations/companion_sylvanox.json", "animations/companion_pyralis.json",
                                     "animations/companion_glacior.json", "animations/companion_aethra.json",   "animations/companion_noyau.json",
-                                    "animations/companion_drakonys.json", "animations/companion_confins.json"};
-    return k[std::clamp(species, 0, 7)];
+                                    "animations/companion_drakonys.json", "animations/companion_confins.json", "animations/companion_mirage.json"};
+    return k[std::clamp(species, 0, static_cast<int>(kMirage))];
+}
+
+/// 2.168: the mirage's colours, through the rainbow in turn (`turns` of it), pale as light through a prism.
+Color prism(float turns) {
+    auto channel = [turns](float n) {
+        const float k = std::fmod(n + 6.0f * (turns - std::floor(turns)), 6.0f);
+        return static_cast<uint8_t>(255.0f * (1.0f - 0.55f * std::clamp(std::min(k, 4.0f - k), 0.0f, 1.0f)));
+    };
+    return Color{channel(5.0f), channel(3.0f), channel(1.0f), 255};
 }
 
 /// The frame of `clip` (at `time` of its loop) centred on `c`, `scale` screen pixels per texel, tinted, turned by
@@ -53,12 +62,15 @@ void drawEgg(Renderer& r, Vec2 c, float R, const CompanionPose& p, float t) {
     const float shake = p.hatch > 0.0f ? std::sin(t * 38.0f) * R * 0.07f * p.hatch : std::sin(t * 1.4f) * R * 0.02f;
     c.x += shake;
     r.drawGlow(c, R * (2.2f + 0.3f * std::sin(t * 2.0f) + 1.5f * p.hatch), fade(p.glow, (0.3f + 0.5f * p.hatch) * a));
-    // 2.162: each species' egg takes on a little of its colour (the void's, dark).
+    // 2.162: each species' egg takes on a little of its colour (the void's, dark); 2.168: the mirage's, dark violet,
+    // a swirl shimmering through the rainbow on it in place of the spots.
     const Color shell = p.species == 0 ? Color{214, 224, 248, 255}
                         : p.species == kVoid ? Color{70, 60, 100, 255}
-                                             : Color::lerp(Color{214, 224, 248, 255}, p.core, 0.35f);
+                        : p.species == kMirage ? Color{58, 36, 96, 255}
+                                               : Color::lerp(Color{214, 224, 248, 255}, p.core, 0.35f);
     sprite(r, kParts, "egg", 0.0f, c, k, fade(shell, a));
-    sprite(r, kParts, "egg_spots", 0.0f, c, k, fade(p.glow, 0.55f * a));
+    if (p.species == kMirage) sprite(r, sheetOf(kMirage), "egg_glyph", 0.0f, c, k, fade(prism(t * 0.15f), 0.9f * a));
+    else sprite(r, kParts, "egg_spots", 0.0f, c, k, fade(p.glow, 0.55f * a));
     sprite(r, kParts, "egg_shine", 0.0f, c, k, fade(Color::white(), 0.75f * a));
     // Cracks, more and more, the light leaking through them.
     const int cracks = std::min(5, static_cast<int>(p.hatch * 5.0f + 0.999f));
@@ -106,7 +118,11 @@ void drawCompanion(Renderer& r, Vec2 c0, float size, const CompanionPose& p, flo
         return;
     }
     Color core = p.core, glow = p.glow;
-    if (p.shifting) {  // « Nébuleuse »: violet, cyan, rose in turn
+    if (p.species == kMirage && p.core == Companion::allSpecies()[kMirage].core) {
+        // 2.168: the mirage in its own colour (« Naturel »): the rainbow, slowly (its glow, a little of it in its core).
+        glow = Color::lerp(prism(t * 0.08f), p.glow, 0.3f);
+        core = Color::lerp(Color::white(), glow, 0.2f);
+    } else if (p.shifting) {  // « Nébuleuse »: violet, cyan, rose in turn
         const float k = 0.5f + 0.5f * std::sin(t * 0.7f), k2 = 0.5f + 0.5f * std::sin(t * 0.43f + 1.0f);
         glow = Color::lerp(Color::lerp(Color{176, 76, 255, 255}, Color{57, 240, 216, 255}, k), Color{255, 90, 160, 255}, k2 * 0.6f);
         core = Color::lerp(Color::white(), glow, 0.25f);
@@ -129,6 +145,7 @@ void drawCompanion(Renderer& r, Vec2 c0, float size, const CompanionPose& p, flo
     // The star's points, the shadow's wisps: turning behind it.
     if (p.species == kStar) sprite(r, sheet, "spin", t, c, k, fade(Color::lerp(glow, core, 0.3f), a), t * 0.4f);
     if (p.species == kVoid) sprite(r, sheet, "spin", t, c, k, fade(glow, 0.8f * a), t * 0.5f);
+    if (p.species == kMirage) sprite(r, sheet, "spin", t, c, k, fade(Color::lerp(glow, Color::white(), 0.4f), 0.9f * a), -t * 0.3f);  // its prism shards
     // Its tail streams away from where it goes (drifting down when it stays still); the jellyfish has its tentacles.
     if (st >= 2 && p.species != kJelly) {
         const float speed = std::sqrt(p.velocity.x * p.velocity.x + p.velocity.y * p.velocity.y);

@@ -81,8 +81,9 @@ struct WonReward {
     std::string challengeKind; // "daily", "weekly", "monthly"
     std::string period;        // "2026-11-20", "2026-W47", "2026-11"
     std::string date;          // its first day
-    std::string kind;          // "item" (of the catalogue), "title", "suit", "trail", "frame" or "victory" (created on the server)
-    std::string ref;           // the item's id, "srv:<n>", "srvsuit:<n>", "srvtrail:<n>", "srvframe:<n>" or "srvvictory:<n>"
+    std::string kind;          // "item" (of the catalogue), "title", "suit", "trail", "frame" or "victory" (created on the server);
+                               // 2.168: "companion" (a companion species won at an « Œuf mystère » event, never a cosmetic)
+    std::string ref;           // the item's id, "srv:<n>", "srvsuit:<n>", "srvtrail:<n>", "srvframe:<n>", "srvvictory:<n>"; a species' id
     std::string grantedAt;
     /// 2.60: the rule of that challenge it was won by ("tier" value 1..3, "top" value N,
     /// "finished"; "" when the server did not say), for the tooltips of the exclusive items.
@@ -100,8 +101,10 @@ struct WonRewards {
     std::vector<CosmeticItem> titles; // the server titles won, once each
     std::vector<CosmeticItem> suits;  // the server suits won, once each (with their colours)
     std::vector<CosmeticItem> looks;  // 2.59: the server trails, frames, victory effects won, once each (with their look)
-    bool has(const std::string& ref) const;
+    bool has(const std::string& ref) const;  // a cosmetic (never a companion)
     bool wonAt(const std::string& challengeId, const std::string& ref) const;
+    /// 2.168: the companion species `id` won at an event (kind "companion"; Companion::setEventEggs).
+    bool companion(const std::string& id) const;
     const CosmeticItem* title(const std::string& ref) const;
     const CosmeticItem* suit(const std::string& ref) const;
     const CosmeticItem* serverLook(const std::string& ref) const;

@@ -81,10 +81,10 @@ for _key, _th in BIOMES.items():
 PLANETS["drakonys"] = dict(PLANETS["drakonys_braise"])
 
 MOUNT_SIGNS = {
-    "drake_coureur": "Un drake coureur sauvage ! Affaiblissez-le, puis Interagir pour le monter : il court plus vite que vous.",
-    "drake_grimpeur": "Un drake grimpeur sauvage ! Affaiblissez-le, puis Interagir pour le monter : il escalade les parois.",
-    "wyverne": "Une wyverne sauvage ! Affaiblissez-la, puis Interagir pour la monter. En vol, Saut tenu garde l'altitude, Haut monte, Bas descend, tant que dure son endurance.",
-    "drake_nageur": "Un drake nageur sauvage ! Affaiblissez-le, puis Interagir pour le monter : il file sous l'eau.",
+    "drake_coureur": "Un drake coureur sauvage ! Affaiblissez-le, puis Interagir pour le monter : après un peu d'élan, il galope et bondit plus loin.",
+    "drake_grimpeur": "Un drake grimpeur sauvage ! Affaiblissez-le, puis Interagir pour le monter : il s'agrippe aux parois, Haut et Bas pour grimper, Saut pour s'élancer.",
+    "wyverne": "Une wyverne sauvage ! Affaiblissez-la, puis Interagir pour la monter. En vol, Saut tenu bat des ailes, Bas pique ; elle plane et reprend son souffle.",
+    "drake_nageur": "Un drake nageur sauvage ! Affaiblissez-le, puis Interagir pour le monter : il file sous l'eau, Saut donne un coup de queue.",
 }
 
 

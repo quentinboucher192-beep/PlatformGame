@@ -95,7 +95,7 @@ describe("Événements: the site's writes (2.165)", () => {
         const list = await site("GET", "/events", cookie);
         expect(list.status).toBe(200);
         expect(list.body.data.events.map((e: { id: string }) => e.id)).toEqual([ev.id]);
-        expect(list.body.data.kinds).toEqual(["star_shower", "bonus_weekend", "festival", "eclipse", "comet", "wandering_boss"]);
+        expect(list.body.data.kinds).toEqual(["star_shower", "bonus_weekend", "festival", "eclipse", "comet", "wandering_boss", "mystery_egg"]);
         expect(list.body.data.cosmetics.some((c: { id: string }) => c.id === "suit_standard")).toBe(false);
 
         const journal = await site("GET", "/journal?kind=event", cookie);

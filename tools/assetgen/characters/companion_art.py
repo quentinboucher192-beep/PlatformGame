@@ -1,5 +1,6 @@
-"""The companions (2.164): the eight species of docs/COMPANION.md drawn as textures, in place of the shapes
-ui/widgets/CompanionView.cpp drew till 2.163 (world_fx.py builds and checks these sheets with lot D).
+"""The companions (2.164): the species of docs/COMPANION.md drawn as textures, in place of the shapes
+ui/widgets/CompanionView.cpp drew till 2.163 (world_fx.py builds and checks these sheets with lot D); 2.168: the
+mirage, won at an « Œuf mystère » event.
 
 Every frame is 160 x 160, drawn with linear filtering, pivot [80, 80]: the body is a disc of radius R = 32 px centred
 in it (the game draws a frame over 5 R of the screen), the other parts placed around it as the game places them.
@@ -9,8 +10,11 @@ in it (the game draws a frame over 5 R of the screen), the other parts placed ar
     glow   WHITE, tinted with the colour's glow (its rim, its wings…); its outline is in it, dark
     core   WHITE, tinted with the colour's core (its body)
     ink    coloured, not tinted: lights, horns, beak, flame, the owl's eye rings
-  each a loop of N frames (1 for a still body); the star (noyau) and the shadow (confins) add
-    spin   WHITE, tinted with the glow: the star's points, the shadow's wisps, the game turns it behind the body
+  each a loop of N frames (1 for a still body); the star (noyau), the shadow (confins) and the mirage add
+    spin   WHITE, tinted with the glow: the star's points, the shadow's wisps, the mirage's prism shards, the game
+           turns it behind the body
+  and the mirage (2.168) its egg's mark, drawn over the shell of its egg:
+    egg_glyph  WHITE: a swirl and three specks (the game makes them shimmer through the rainbow)
   The salamander (pyralis) is drawn its tail on the left, looking right: the game mirrors it when it looks left.
 * companion_parts (sprites/companions/companion_parts.png), WHITE unless said, tinted by the game:
     eyes_open / eyes_shut / eyes_happy / eyes_sad (+ _big: the owl's)   its eyes (the game moves them where it looks)
@@ -43,7 +47,8 @@ GL, CO, INK = 0, 1, 2
 
 # Companion::allSpecies() order: (id, frames of the body's loop, its period in seconds, frames of its turning layer).
 SPECIES = [("lumi", 1, 1.0, 0), ("sylvanox", 12, math.pi, 0), ("pyralis", 12, TAU / 3.0, 0), ("glacior", 12, TAU / 4.0, 0),
-           ("aethra", 12, TAU / 2.5, 0), ("noyau", 1, 1.0, 1), ("drakonys", 12, TAU / 5.0, 0), ("confins", 1, 1.0, 12)]
+           ("aethra", 12, TAU / 2.5, 0), ("noyau", 1, 1.0, 1), ("drakonys", 12, TAU / 5.0, 0), ("confins", 1, 1.0, 12),
+           ("mirage", 12, TAU / 1.5, 1)]
 SPIN_PERIOD = TAU / 4.0
 CREST_FRAMES, CREST_PERIOD = 6, TAU / 6.0
 
@@ -367,9 +372,59 @@ def confins_spin(ph):
     return L
 
 
+def prism(h, s=0.55):
+    """The colours of the rainbow, as light through a prism: pale, hue `h` in turns (any shape), 0..255."""
+    k = (np.array([5.0, 3.0, 1.0]) + 6.0 * np.asarray(h, np.float64)[..., None]) % 6.0
+    return (1.0 - s * np.clip(np.minimum(k, 4.0 - k), 0.0, 1.0)) * 255.0
+
+
+def mirage(ph):
+    """The mirage (2.168): two crystal ears, a gem on its brow, a prismatic sheen over its body; the rainbow of its
+    facets turns with the loop (its colours shimmer)."""
+    L = Layers()
+    turn = ph / TAU
+    for side in (-1.0, 1.0):
+        a0, a1 = -math.pi / 2.0 + side * 0.2, -math.pi / 2.0 + side * 0.8
+        p0 = (C + math.cos(a0) * 0.9 * R, C + math.sin(a0) * 0.9 * R)
+        p1 = (C + math.cos(a1) * 0.9 * R, C + math.sin(a1) * 0.9 * R)
+        tip = (C + side * (0.8 + 0.05 * math.sin(ph)) * R, C - 1.62 * R)
+        L.shape(poly([p0, tip, p1]) - 0.03 * R, GL, 0.9)
+        # Its inner facet: the rainbow along the ear, turning with the loop.
+        g = ((p0[0] + tip[0] + p1[0]) / 3.0, (p0[1] + tip[1] + p1[1]) / 3.0)
+        inner = [(g[0] + 0.55 * (p[0] - g[0]), g[1] + 0.55 * (p[1] - g[1]) + 0.08 * R) for p in (p0, tip, p1)]
+        along = np.clip((C - 0.9 * R - Y) / (0.72 * R), 0.0, 1.0)
+        L.paint(cover(poly(inner) + 0.01 * R), INK, rgb=prism(turn + 0.5 * along + (0.25 if side > 0 else 0.0)), a=0.85)
+    body(L)
+    # Its sheen: a rainbow across its body, turning with the loop, brighter where the light falls.
+    inside = cover(circ(C, C, R - 1.5))
+    u = ((X - C) + (Y - C)) / (2.0 * R)
+    L.paint(inside * (0.14 + 0.2 * ball(C, C, R, 0.0)), INK, rgb=prism(turn + 0.35 * u))
+    # The gem on its brow, a glint on it.
+    gy = C - 0.52 * R
+    gem = poly([(C, gy - 0.2 * R), (C + 0.14 * R, gy), (C, gy + 0.2 * R), (C - 0.14 * R, gy)])
+    L.shape(gem, INK, rgb=prism(turn + 0.6, 0.7), line=1.1)
+    L.paint(cover(circ(C - 0.04 * R, gy - 0.07 * R, 0.045 * R)), INK, rgb=(255, 255, 255), a=0.9)
+    return L
+
+
+def mirage_spin(ph):
+    """Six prism shards around it (the game turns them behind its body)."""
+    L = Layers()
+    for i in range(6):
+        a = -math.pi / 2.0 + i * TAU / 6.0
+        d, q = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
+        rr, ln, w = ((1.45, 0.3, 0.09) if i % 2 == 0 else (1.32, 0.22, 0.075))
+        cx, cy = C + d[0] * rr * R, C + d[1] * rr * R
+        pts = [(cx + d[0] * ln * R, cy + d[1] * ln * R), (cx + q[0] * w * R, cy + q[1] * w * R),
+               (cx - d[0] * ln * R, cy - d[1] * ln * R), (cx - q[0] * w * R, cy - q[1] * w * R)]
+        facet = 0.78 + 0.22 * np.clip(((X - cx) * q[0] + (Y - cy) * q[1]) / (w * R), -1.0, 1.0)
+        L.shape(poly(pts), GL, facet, line=1.0)
+    return L
+
+
 BODIES = {"lumi": lumi, "sylvanox": sylvanox, "pyralis": pyralis, "glacior": glacior, "aethra": aethra, "noyau": noyau,
-          "drakonys": drakonys, "confins": confins}
-SPINS = {"noyau": noyau_spin, "confins": confins_spin}
+          "drakonys": drakonys, "confins": confins, "mirage": mirage}
+SPINS = {"noyau": noyau_spin, "confins": confins_spin, "mirage": mirage_spin}
 
 
 def species_clips(sid, frames, period, spin):
@@ -378,6 +433,7 @@ def species_clips(sid, frames, period, spin):
     clips = [(name, [lay[k] for lay in layers], {"fps": fps}) for k, name in enumerate(("glow", "core", "ink"))]
     if spin:
         clips.append(("spin", [SPINS[sid](TAU * f / spin).white() for f in range(spin)], {"fps": spin / SPIN_PERIOD}))
+    clips += [(name, draw(), {"fps": 1}) for name, _n, draw in EXTRAS.get(sid, [])]
     return clips
 
 
@@ -529,6 +585,26 @@ def egg_cracks():
     return out
 
 
+def mirage_egg_glyph():
+    """The mark of the mirage's egg (2.168): a swirl of a turn and a half, three specks around it, white."""
+    cx, cy = C, C + 0.02 * R
+    r = np.hypot(X - cx, Y - cy)
+    ang = np.mod(np.arctan2(Y - cy, X - cx), TAU)
+    b, t0, t1 = 0.06 * R, 0.9, 1.55 * TAU  # r = b t from t0 to t1 (radians)
+    sd = np.full_like(X, 1e9)
+    for n in range(3):
+        t = ang + TAU * n
+        on = (t >= t0) & (t <= t1)
+        sd = np.where(on, np.minimum(sd, np.abs(r - b * t) - (0.05 + 0.045 * (t - t0) / (t1 - t0)) * R), sd)
+    for sx, sy in ((-0.44, -0.66), (0.5, -0.36), (0.36, 0.6)):
+        sd = np.minimum(sd, circ(C + sx * R, C + sy * R, 0.07 * R))
+    return W.white(cover(sd) * egg_inside())
+
+
+# 2.168: what a species adds to its sheet: (clip, frames, its frames).
+EXTRAS = {"mirage": [("egg_glyph", 1, lambda: [mirage_egg_glyph()])]}
+
+
 def parts_clips():
     one = {"fps": 1}
     clips = []
@@ -564,6 +640,7 @@ def manifest():
     out = {}
     for sid, frames, period, spin in SPECIES:
         clips = [("glow", frames), ("core", frames), ("ink", frames)] + ([("spin", spin)] if spin else [])
+        clips += [(name, n) for name, n, _draw in EXTRAS.get(sid, [])]
         out["companion_" + sid] = ("sprites/companions", F, F, [80, 80], clips, {c for c, _ in clips})
     parts = [("eyes_%s%s" % (m, b), 1) for b in ("", "_big") for m in ("open", "shut", "happy", "sad")]
     parts += [("glint", 1), ("glint_big", 1), ("cheeks", 1), ("mouth_idle", 1), ("mouth_smile", 1), ("mouth_sad", 1)]

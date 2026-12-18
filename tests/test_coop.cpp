@@ -498,9 +498,9 @@ TEST_CASE("coop: same inputs, same team run; reference digests") {
         Team c(g.players, "sylvanox_01", g.version, {}, g.rules);
         CHECK(runScript(c, other) != ra);
     }
-    CHECK(kSimulationVersion == 25);  // 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie)
+    CHECK(kSimulationVersion == 26);  // 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie)
     CHECK(mismatches == 0);
-    CHECK(kCoopSimulationVersion == 8);  // 8: the steered flyer; 7: the mounts; 6: the clockwork objects (an older game refused)
+    CHECK(kCoopSimulationVersion == 9);  // 9 (2.168): each mount moves its own way; 8: the steered flyer; 7: the mounts; 6: the clockwork objects (an older game refused)
 }
 
 TEST_CASE("coop and raid (2.84): a power picked up is celebrated on its player's computer only, never on the others'") {

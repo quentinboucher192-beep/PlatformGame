@@ -18,6 +18,7 @@ struct LiveEvent {
     int lumenMultiplier = 1, rewardMultiplier = 1;
     // 2.166: « Éclipse » (eclipse: its planet), « Comète rare » (comet: the fragments that win its cosmetic), « Boss
     // errant » (wandering_boss: its boss, its level, the community goal and where it stands: verified victories).
+    // 2.168: « Œuf mystère » (mystery_egg): its egg, a companion (docs/COMPANION.md), won like a festival's cosmetic.
     std::string planet, boss, levelId;
     int fragmentsNeeded = 0, goal = 0, progress = 0;
     /// The title / text in the game's language (the English the site gave, else the French).

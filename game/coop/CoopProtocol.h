@@ -119,8 +119,12 @@ constexpr uint8_t kFeatureLevelCheck = 16;
 constexpr uint8_t kFeatureLobby = 32;
 /// 2.163 (a team room): the relay takes COMPANION and its LOBBY says each seat's companion.
 constexpr uint8_t kFeatureCompanion = 64;
+/// 2.168 (with kFeatureCompanion): the relay takes an event's companion (species 8, the mirage); a relay before 2.168
+/// would drop the connection: its games send none in its place.
+constexpr uint8_t kFeatureEventCompanion = 128;
 constexpr uint8_t kCompanionNone = 255;
-constexpr uint8_t kCompanionSpecies = 8;
+constexpr uint8_t kCompanionSpecies = 9;      // 2.168 (8 before): Companion::allSpecies()
+constexpr uint8_t kCompanionPlanetSpecies = 8;  // what a relay without kFeatureEventCompanion takes
 constexpr uint8_t kCompanionColours = 16;
 constexpr uint16_t kCompanionMaxStars = 9999;
 /// 2.163: COMPANION's values within bounds (a relay drops the connection otherwise).
