@@ -48,6 +48,7 @@ void fitted(UIContext& ui, const std::string& t, Vec2 pos, float size, float roo
 class CompanionScene : public Scene {
 public:
     explicit CompanionScene(GameServices& g) : g_(g) {}
+    int announcementMoment() const override { return 1; }  // 2.170: a menu
 
     void onEnter() override {
         Companion& c = g_.companion;

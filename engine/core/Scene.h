@@ -56,6 +56,10 @@ public:
     /// game or room, a replay, a ghost, a film, a story, the TAS, an editor…). The modal « Nouvelles textures » opens
     /// only while every scene of the stack gives a name of that list.
     virtual const char* safeMomentName() const { return ""; }
+    /// 2.170: whether an event's introduction (ui/screens/EventIntroScene) may open over this scene when it is on top:
+    /// 0 never (a level, a film, a modal…), 1 a menu (only with no level, coop game or raid under it), 2 the end of a
+    /// run (its results, even over the level just finished). The menus of the « moment sûr » by default.
+    virtual int announcementMoment() const { return *safeMomentName() ? 1 : 0; }
 
     void attach(Application* app) { app_ = app; }
     Application& app() { return *app_; }

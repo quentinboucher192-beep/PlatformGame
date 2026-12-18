@@ -571,6 +571,7 @@ public:
     bool isOverlay() const override { return true; }
     bool holdsNotifications() const override { return true; }
     const char* safeMomentName() const override { return "asset_update"; }
+    int announcementMoment() const override { return 0; }
 
     void onEnter() override {
         g_.assetUpdateShown = true;

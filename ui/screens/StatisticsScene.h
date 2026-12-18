@@ -65,6 +65,7 @@ class StatisticsScene : public Scene {
 public:
     StatisticsScene(GameServices& g, int tab);
     ~StatisticsScene() override;
+    int announcementMoment() const override { return 1; }  // 2.170: a menu
 
     void onEnter() override;
     void update(float dt) override;

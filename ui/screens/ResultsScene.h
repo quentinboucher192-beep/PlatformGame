@@ -61,6 +61,7 @@ public:
     void update(float dt) override;
     void render(float alpha) override;
     bool isOverlay() const override { return true; }
+    int announcementMoment() const override { return 2; }
     bool updatesSceneBelow() const override { return true; }
 
 private:

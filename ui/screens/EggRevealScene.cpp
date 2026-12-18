@@ -44,8 +44,8 @@ public:
 
     void render(float) override {
         UIContext& ui = g_.ui;
-        Renderer& r = ui.r();
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        Renderer& r = ui.r();  // set by begin()
         ui.pushId("egg");
         const float W = ui.screenW(), H = ui.screenH(), u = std::min(W, H);
         r.fillRect({0, 0, W, H}, Color{4, 6, 14, static_cast<uint8_t>(235.0f * std::min(1.0f, t_ / 0.5f))});

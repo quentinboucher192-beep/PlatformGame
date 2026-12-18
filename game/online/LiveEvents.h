@@ -66,6 +66,9 @@ public:
     void clearMine() { mine_.clear(); }
     /// 2.167: every event this player has a part of (event id → its part).
     const std::map<std::string, LiveEventMine>& allMine() const { return mine_; }
+    /// 2.170: the running event whose introduction this player has not seen yet (`seen`: their ids), the earliest
+    /// started; null when there is none (an event that has ended is never introduced).
+    const LiveEvent* unseen(const std::vector<std::string>& seen, int64_t localNow) const;
     /// Server time at `localNow`.
     int64_t serverTime(int64_t localNow) const { return localNow + offset_; }
     const std::vector<LiveEvent>& all() const { return events_; }

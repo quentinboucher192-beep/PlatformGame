@@ -28,6 +28,7 @@ using namespace raidui;
 class RaidEndScene : public Scene {
 public:
     RaidEndScene(GameServices& g, RaidEndInfo info) : g_(g), info_(std::move(info)) {}
+    int announcementMoment() const override { return 2; }  // 2.170: the raid over (its countdown waits under it)
 
     void onEnter() override {
         bg_.init(g_);

@@ -35,6 +35,7 @@ Json Progression::toJson() const {
             {"asterionFilmSeen", asterionFilmSeen},
             {"asterionAftermath", asterionFallUnlocked},  // its key of 2.81 (the victory film unlocked)
             {"asterionIntroEvents", asterionIntroEvents},
+            {"eventIntros", eventIntros},
             {"horlogerFilms", horlogerFilms},
             {"entryFilms", entryFilms},
             {"recapMonth", recapMonth}};
@@ -64,6 +65,9 @@ void Progression::fromJson(const Json& j) {
     if (tutorial == "before") tutorial.clear();
     asterionFilmSeen = jget<bool>(j, "asterionFilmSeen", false);  // 2.68
     asterionFallUnlocked = jget<bool>(j, "asterionAftermath", false);  // 2.81 (its key kept)
+    eventIntros.clear();  // 2.170: the events whose introduction was shown
+    for (const auto& id : jget<std::vector<std::string>>(j, "eventIntros", {}))
+        if (!id.empty() && id.size() <= 64 && eventIntros.size() < kIntroEventsKept) eventIntros.push_back(id);
     // §43: the events whose arena showed its film.
     asterionIntroEvents.clear();
     for (const auto& id : jget<std::vector<std::string>>(j, "asterionIntroEvents", {}))

@@ -71,6 +71,9 @@ public:
     /// migration keeps both sides' (ProgressMerge).
     std::vector<std::string> asterionIntroEvents;
     static constexpr size_t kIntroEventsKept = 32;
+    /// 2.170: the events of Cosmic Online whose introduction was shown (ui/screens/EventIntroScene), the newest
+    /// kIntroEventsKept; merged like asterionIntroEvents.
+    std::vector<std::string> eventIntros;
     /// 2.134: the films of raid 2's end (ui/screens/HorlogerFilm), one bit each in the order of horlogerfilm::ids()
     /// (1 the revelation, 2 the apparition, 4 the victory, 8 after the credits): shown once to this player, then in the
     /// Collection. Never lost by a copy or a migration (ProgressMerge: either side's).

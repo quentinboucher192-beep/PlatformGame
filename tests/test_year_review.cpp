@@ -7,6 +7,7 @@
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <ctime>
 #include <fstream>
 #include <memory>
 #include <thread>
@@ -437,4 +438,76 @@ TEST_CASE("mystery egg reveal (2.169.1): not skippable for its animation, then �
     pressKey(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
     rig.app.runFrames(3);
     CHECK(rig.app.sceneCount() == 1);
+}
+
+namespace {
+// 2.170: stand-ins for the scenes on top: a level being played (it holds the notifications), a menu, the end of a run.
+struct PlayingScene : Scene {
+    bool holdsNotifications() const override { return true; }
+    void render(float) override {}
+};
+struct MenuOver : Scene {
+    bool isOverlay() const override { return true; }
+    int announcementMoment() const override { return 1; }
+    void render(float) override {}
+};
+struct RunEnd : Scene {
+    bool isOverlay() const override { return true; }
+    int announcementMoment() const override { return 2; }
+    void render(float) override {}
+};
+}  // namespace
+
+TEST_CASE("event introduction (2.170): once per running event, at a menu or a run's end, never during a game; every word in English") {
+    ReviewRig rig(1280, 720, Language::English);
+    GameServices& g = *rig.g;
+    g.progression.eventIntros.clear();
+    const auto iso = [](std::time_t t) {
+        char b[32];
+        std::strftime(b, sizeof b, "%Y-%m-%dT%H:%M:%SZ", std::gmtime(&t));
+        return std::string(b);
+    };
+    const std::time_t now = std::time(nullptr);
+    Json ans = Json::parse(R"({"events": [
+        {"id": "ev-old", "kind": "comet", "title": "Passée", "starts_at": "2020-01-01T00:00:00Z", "ends_at": "2020-01-08T00:00:00Z"},
+        {"id": "ev-fest", "kind": "festival", "title": "Fête des lumières", "title_en": "Festival of lights",
+         "body": "Des feux d'artifice partout.", "body_en": "Fireworks everywhere.", "ambiance": "fireworks"},
+        {"id": "ev-egg", "kind": "mystery_egg", "title": "Œuf mystère", "title_en": "Mystery egg", "reward_cosmetic": "mirage"}]})");
+    ans["now"] = iso(now);
+    ans["events"][1]["starts_at"] = iso(now - 7200), ans["events"][1]["ends_at"] = iso(now + 3 * 86400);
+    ans["events"][2]["starts_at"] = iso(now - 3600), ans["events"][2]["ends_at"] = iso(now + 86400);
+    CHECK(g.liveEvents.apply(ans, now));
+
+    rig.app.pushScene(std::make_unique<PlayingScene>());
+    rig.app.runFrames(2);
+    CHECK(!openEventIntroIfDue(g));  // a level being played
+    rig.app.pushScene(std::make_unique<MenuOver>());
+    rig.app.runFrames(2);
+    CHECK(!openEventIntroIfDue(g));  // its pause, its settings: the level is still under them
+    rig.app.pushScene(std::make_unique<RunEnd>());
+    rig.app.runFrames(2);
+    i18n::startAudit();
+    CHECK(openEventIntroIfDue(g));  // the end of the run: the earliest started first
+    CHECK(g.progression.eventIntros == std::vector<std::string>{"ev-fest"});
+    rig.app.runFrames(2);
+    CHECK(rig.app.sceneCount() == 4);
+    CHECK(!openEventIntroIfDue(g));  // not over itself
+    rig.app.runFrames(30);  // 0.5 s
+    pressKey(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+    rig.app.runFrames(3);
+    CHECK(rig.app.sceneCount() == 4);  // not before 1.2 s
+    rig.app.runFrames(90);
+    const std::vector<i18n::AuditFinding> wrong = i18n::auditFindings();
+    for (size_t i = 0; i < wrong.size() && i < 10; ++i) std::fprintf(stderr, "  [%s] %s -> %s\n", wrong[i].reason.c_str(), wrong[i].text.c_str(), wrong[i].shown.c_str());
+    CHECK(wrong.empty());
+    i18n::stopAudit();
+    pressKey(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+    rig.app.runFrames(3);
+    CHECK(rig.app.sceneCount() == 3);
+    CHECK(openEventIntroIfDue(g));  // then the egg's, the old one never
+    rig.app.runFrames(100);
+    pressKey(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+    rig.app.runFrames(3);
+    CHECK(g.progression.eventIntros.size() == 2u);
+    CHECK(!openEventIntroIfDue(g));
 }

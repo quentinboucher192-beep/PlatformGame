@@ -858,6 +858,7 @@ int main(int argc, char** argv) {
         // its results, a raid, a coop game or its rejoin window, a replay, a film, the TAS, an editor), nothing being typed.
         game.assetOverrides.update();
         openAssetUpdateIfDue(game);
+        openEventIntroIfDue(game);  // 2.170: a new event of Cosmic Online, at a menu or at the end of a run
         game.updateServerSuits(dt);
         game.updates.update();
         // The installer of a newer version started (Windows answered its permission window): the game closes for it.

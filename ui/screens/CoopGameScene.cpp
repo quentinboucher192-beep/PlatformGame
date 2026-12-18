@@ -113,6 +113,7 @@ public:
     }
 
     bool holdsNotifications() const override { return true; }
+    int announcementMoment() const override { return ended_ ? 2 : 0; }  // 2.170: its end panel, the game over for everyone
     /// 0305: an online invitation shows meanwhile as a small banner clear of the HUD, the banners and this player (none
     /// over the pause, a choice, the end or a cinematic: the pause's « Invitation reçue » answers it).
     bool notificationAvoid(std::vector<Rect>& out) const override {

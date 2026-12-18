@@ -86,6 +86,13 @@ std::vector<const LiveEvent*> LiveEvents::active(int64_t localNow) const {
     return out;
 }
 
+const LiveEvent* LiveEvents::unseen(const std::vector<std::string>& seen, int64_t localNow) const {
+    const int64_t t = serverTime(localNow);
+    for (const auto& e : events_)  // sorted by start
+        if (e.startsAt <= t && t < e.endsAt && std::find(seen.begin(), seen.end(), e.id) == seen.end()) return &e;
+    return nullptr;
+}
+
 const LiveEvent* LiveEvents::upcoming(int64_t localNow) const {
     const int64_t t = serverTime(localNow);
     for (const auto& e : events_)  // sorted by start

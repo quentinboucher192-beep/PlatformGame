@@ -760,7 +760,7 @@ describe("raid 2: L'Horloger, les Ruines d'Aethra", () => {
         expect(worlds.find((w) => w.part === "horloger_ruines")!.boss).toMatchObject({ state: "tombe", health: 0 });
         for (const w of worlds.filter((x) => x.part !== "horloger_ruines")) expect(w.boss.state).toBe("endormi");
         expect(fallen.body.data.final).toMatchObject({ open: false, fallen: 1 });
-    });
+    }, 15000);  // a long scenario (two clans, three instances): over 5 s on a slow CI runner
 });
 
 // Le Cadran Central (docs/HORLOGER.md « Le Cadran Central et sa gardienne, la Sentinelle »): its catalog generated with the

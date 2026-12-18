@@ -24773,6 +24773,7 @@
     "editors/level_editor/LevelEditorDialogs.cpp",
     "ui/screens/AssetUpdateScene.cpp",
     "ui/screens/EggRevealScene.cpp",
+    "ui/screens/EventIntroScene.cpp",
     "ui/screens/MainMenuScene.cpp",
     "ui/screens/OnlineComputer.cpp",
     "ui/screens/RaidEndScene.cpp"
@@ -37048,12 +37049,14 @@
    "fr": "encore {0}",
    "where": [
     "ui/screens/CollectionScene.cpp",
+    "ui/screens/EventIntroScene.cpp",
     "ui/screens/MainMenuScene.cpp"
    ]
   },
   {
    "fr": "encore {0} jours",
    "where": [
+    "ui/screens/EventIntroScene.cpp",
     "ui/screens/MainMenuScene.cpp"
    ]
   },
@@ -51185,6 +51188,12 @@
    "fr": "Jeu en français",
    "where": [
     "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "Jeu fermé pendant le lancement d'un événement : il est présenté à la prochaine ouverture s'il est toujours en cours ; un événement déjà terminé n'affiche rien.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -74071,6 +74080,12 @@
    ]
   },
   {
+   "fr": "NOUVEL ÉVÉNEMENT",
+   "where": [
+    "ui/screens/EventIntroScene.cpp"
+   ]
+  },
+  {
    "fr": "Nouvel événement",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
@@ -87043,6 +87058,12 @@
    "fr": "Quand le rayon se fige, sortez de sa ligne : sautez ou changez d'étage. Esquivé, il compte en dégâts évités.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Quand un nouvel événement commence, une animation propre à son type le présente une seule fois : à la fin de ta partie ou dans les menus, jamais pendant un niveau, une partie coop ou un raid en cours.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -123962,6 +123983,7 @@
     "ui/screens/AdminTas.cpp",
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/CompanionScene.cpp",
+    "ui/screens/EventIntroScene.cpp",
     "ui/screens/MainMenuScene.cpp"
    ]
   },
@@ -124610,6 +124632,7 @@
     "game/progression/Progression.cpp",
     "ui/screens/AdminTas.cpp",
     "ui/screens/CompanionScene.cpp",
+    "ui/screens/EventIntroScene.cpp",
     "ui/screens/MainMenuScene.cpp",
     "ui/screens/OnlineComputer.cpp",
     "ui/screens/OnlineMigration.cpp",

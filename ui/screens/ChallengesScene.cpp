@@ -268,6 +268,7 @@ std::string connectionLine(GameServices& g, bool practice, bool late, const Leve
 
 class ChallengesScene : public Scene {
 public:
+    int announcementMoment() const override { return 1; }  // 2.170: a menu
     ChallengesScene(GameServices& g, int tab, std::string select) : g_(g), ou_(g), tab_(std::clamp(tab, 0, 3)), art_(g) {
         // The calendar on a month ("2026-10") or on a challenge's card (its id).
         if (tab_ == 3 && !select.empty()) {
@@ -1773,6 +1774,7 @@ private:
 class ChallengeEndScene : public Scene {
 public:
     ChallengeEndScene(GameServices& g, GameScene& game, ChallengeEndData d) : g_(g), game_(game), d_(std::move(d)) {}
+    int announcementMoment() const override { return 2; }  // 2.170: the end of a challenge's run
     bool isOverlay() const override { return true; }
     bool updatesSceneBelow() const override { return true; }
 

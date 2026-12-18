@@ -731,7 +731,9 @@
    "game/gameplay/GameWorld.cpp": 2,
    "game/gameplay/entities/PickupEntities.cpp": 1,
    "game/player/PlayerMount.cpp": 1,
-   "ui/screens/ContentManagerScene.cpp": 1
+   "ui/screens/ContentManagerScene.cpp": 1,
+   "ui/screens/EggRevealScene.cpp": 1,
+   "ui/screens/EventIntroScene.cpp": 1
   },
   "sounds/prism.wav": {
    "game/enemies/GuardianAttacks.cpp": 1
@@ -821,6 +823,7 @@
   },
   "sounds/story_egg_crack.wav": {
    "game/enemies/EnemyEgg.cpp": 2,
+   "ui/screens/EggRevealScene.cpp": 2,
    "ui/screens/GiftsScene.cpp": 1
   },
   "sounds/story_freeze.wav": {
@@ -849,6 +852,8 @@
    "game/gameplay/entities/ClockworkMachines.cpp": 1
   },
   "sounds/story_sing.wav": {
+   "ui/screens/EggRevealScene.cpp": 1,
+   "ui/screens/EventIntroScene.cpp": 1,
    "ui/screens/GiftsScene.cpp": 2
   },
   "sounds/story_stone.wav": {

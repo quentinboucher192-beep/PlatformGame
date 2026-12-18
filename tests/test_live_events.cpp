@@ -88,3 +88,12 @@ TEST_CASE("live events (2.166): eclipse on its planet, comet fragments and the w
     ev.clearMine();
     CHECK(ev.mine("co") == nullptr);
 }
+
+TEST_CASE("live events (2.170): the event to introduce, running and not seen yet, the earliest started; never one ended") {
+    LiveEvents ev;
+    CHECK(ev.apply(answer(), kNoon));
+    CHECK(ev.unseen({}, kNoon) && ev.unseen({}, kNoon)->id == "a");
+    CHECK(!ev.unseen({"a"}, kNoon));                 // seen; b has not started
+    CHECK(!ev.unseen({}, kNoon + 3 * 86400));         // a ended (17 December): a missed event shows nothing
+    CHECK(ev.unseen({"a"}, kNoon + 5 * 86400 + 3600) && ev.unseen({"a"}, kNoon + 5 * 86400 + 3600)->id == "b");
+}

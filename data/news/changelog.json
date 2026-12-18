@@ -1,4 +1,8 @@
 {
+  "2.170.0": [
+    "Quand un nouvel événement commence, une animation propre à son type le présente une seule fois : à la fin de ta partie ou dans les menus, jamais pendant un niveau, une partie coop ou un raid en cours.",
+    "Jeu fermé pendant le lancement d'un événement : il est présenté à la prochaine ouverture s'il est toujours en cours ; un événement déjà terminé n'affiche rien."
+  ],
   "2.169.1": [
     "Événements : pendant un événement de Cosmic Online, chaque niveau de la campagne terminé est envoyé au serveur, même sans battre votre record ; refaire un niveau déjà fini compte donc pour l'œuf mystère, les fragments de comète et le boss errant.",
     "Œuf mystère : l'événement fixe combien de niveaux différents de la campagne terminer (un niveau déjà fini compte s'il est refini pendant l'événement) ; le menu principal montre où vous en êtes.",

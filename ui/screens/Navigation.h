@@ -249,6 +249,9 @@ std::unique_ptr<Scene> makeCollectionOn(GameServices& g, const std::string& item
 std::unique_ptr<Scene> makeNewRewards(GameServices& g);
 /// 2.169.1: the « Œuf mystère »'s egg just won (`species`), an animation not skippable, then « Continuer ».
 std::unique_ptr<Scene> makeEggReveal(GameServices& g, const std::string& species);
+/// 2.170: opens the introduction of an event of Cosmic Online not seen yet, when the scene on top allows it
+/// (Scene::announcementMoment); every frame (main.cpp). True when it opened.
+bool openEventIntroIfDue(GameServices& g);
 /// Main menu → Statistiques (2.54): the player's own statistics, kept on this computer. `tab`:
 /// 0 Vue d'ensemble, 1 Combat, 2 Boss, 3 Niveaux, 4 Passages difficiles, 5 Données et sauvegarde.
 std::unique_ptr<Scene> makeStatistics(GameServices& g, int tab = 0);

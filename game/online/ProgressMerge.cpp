@@ -89,6 +89,7 @@ Json mergeProgressJson(const Json& mine, const Json& theirs) {
     out["recapMonth"] = std::max(jget<int>(mine, "recapMonth", 0), jget<int>(theirs, "recapMonth", 0));
     // §43: the events whose arena showed its film, either side's.
     out["asterionIntroEvents"] = unionStrings(mine.value("asterionIntroEvents", Json::array()), theirs.value("asterionIntroEvents", Json::array()));
+    out["eventIntros"] = unionStrings(mine.value("eventIntros", Json::array()), theirs.value("eventIntros", Json::array()));
     if (!out.contains("lastPlanet")) out["lastPlanet"] = theirs.value("lastPlanet", Json("sylvanox"));
     if (!out.contains("lastLevel")) out["lastLevel"] = theirs.value("lastLevel", Json(""));
     // 2.145: the level last chosen for the co-op, this side's (the other's when this side never chose one).

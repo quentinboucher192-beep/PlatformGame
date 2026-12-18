@@ -162,6 +162,24 @@ autres écritures du site (`site_write`).
 | modifier | pas terminé ni arrêté ; commencé : même `starts_at` | `EVENT_ENDED`, `EVENT_START_LOCKED` |
 | arrêter / supprimer | en cours / pas commencé | `EVENT_NOT_ACTIVE` / `EVENT_STARTED` |
 
+## Introduction d'un événement (2.170)
+
+Un événement qui vient de commencer est présenté une fois par une animation de son type
+(`ui/screens/EventIntroScene.cpp`) : pluie d'étoiles, feux d'artifice (fête, week-end bonus), éclipse,
+comète, ondes du boss errant, œuf mystère ; puis « NOUVEL ÉVÉNEMENT », son titre et son texte tels que le
+site les a donnés, le temps restant et « Continuer » (fermable après 1,2 s).
+
+- **Quand** : le jeu lit les événements toutes les 10 minutes (et au lancement). L'introduction s'ouvre
+  dès que l'écran du dessus le permet (`Scene::announcementMoment`) : un menu (accueil, carte, choix du
+  niveau, paramètres, collection, succès, notifications, statistiques, compagnon, défis) **sans partie
+  dessous**, ou la fin d'une partie (résultats d'un niveau, fin d'un défi, fin de la partie coop pour
+  tous, fin du raid). Jamais pendant un niveau (même en pause), une partie coop ou un raid en cours,
+  un film, un changement d'écran ou une saisie.
+- **Une seule fois** : `Progression::eventIntros` garde les événements présentés (les 32 derniers,
+  réunis avec la sauvegarde du compte). Plusieurs nouveaux : le plus anciennement commencé d'abord.
+- **Événement raté** : seuls les événements en cours sont présentés ; un événement terminé avant la
+  prochaine ouverture du jeu ne montre rien. Aucun compte n'est nécessaire (les événements sont publics).
+
 ## Fichiers
 
 | Fichier | Rôle |
