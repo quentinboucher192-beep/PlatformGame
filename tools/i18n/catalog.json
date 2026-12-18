@@ -15919,6 +15919,12 @@
    ]
   },
   {
+   "fr": "capture",
+   "where": [
+    "main.cpp"
+   ]
+  },
+  {
    "fr": "Capture d'écran",
    "where": [
     "engine/input/InputTypes.cpp"
@@ -50301,6 +50307,12 @@
    "fr": "Introduction",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Introduction de la comète : elle entre puis reste au centre de l'écran (elle en sortait).",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -112347,6 +112359,12 @@
    ]
   },
   {
+   "fr": "Un exemple de texte écrit sur le site de gestion, sur deux lignes au plus, pour voir la place qu'il prend.",
+   "where": [
+    "main.cpp"
+   ]
+  },
+  {
    "fr": "Un feu vert monte de son cœur de magma !",
    "where": [
     "data/enemies/pyrrhax.json"
@@ -132059,6 +132077,12 @@
    "fr": "Événement terminé",
    "where": [
     "ui/screens/RaidTitanScene.cpp"
+   ]
+  },
+  {
+   "fr": "Événement « {0} »",
+   "where": [
+    "main.cpp"
    ]
   },
   {

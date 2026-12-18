@@ -1,4 +1,7 @@
 {
+  "2.170.2": [
+    "Introduction de la comète : elle entre puis reste au centre de l'écran (elle en sortait)."
+  ],
   "2.170.1": [
     "Menu principal : l'événement en cours se sélectionne (souris, clavier, manette) ; un clic rejoue son introduction.",
     "Statistiques : « Tes rétrospectives » (chaque mois et chaque année joués) passe en haut de la Vue d'ensemble.",

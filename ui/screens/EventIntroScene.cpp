@@ -55,7 +55,7 @@ public:
         Renderer& r = ui.r();  // set by begin()
         ui.pushId("event_intro");
         const float W = ui.screenW(), H = ui.screenH(), u = std::min(W, H);
-        r.fillRect({0, 0, W, H}, Color{4, 6, 14, static_cast<uint8_t>(225.0f * std::min(1.0f, t_ / 0.4f))});
+        r.fillRect({0, 0, W, H}, Color{4, 6, 14, static_cast<uint8_t>(245.0f * std::min(1.0f, t_ / 0.4f))});
         const float size = u * 0.12f;
         const Vec2 c{W * 0.5f, std::max(size * 1.3f, H * 0.27f)};
         drawEmblem(r, c, size);
@@ -155,10 +155,11 @@ private:
             return;
         }
         if (k == "comet") {  // a comet crossing the sky, along its path
-            const float p = frac(t * 0.3f + 0.25f);
-            const Vec2 from{c.x - size * 4.5f, c.y - size * 1.1f}, to{c.x + size * 4.5f, c.y + size * 1.1f};
-            const Vec2 at = from + (to - from) * p;
-            const float deg = std::atan2(to.y - from.y, to.x - from.x) * 180.0f / kPi, fade = std::min({1.0f, p * 6.0f, (1.0f - p) * 6.0f});
+            // It comes in from the left and slows down near the centre, where it stays, drifting a little.
+            const float k = std::min(1.0f, t / 2.2f), p = 1.0f - (1.0f - k) * (1.0f - k) * (1.0f - k);
+            const Vec2 from{c.x - size * 4.0f, c.y - size * 1.0f}, to{c.x + size * 0.6f, c.y + size * 0.15f};
+            const Vec2 at = from + (to - from) * p + Vec2{std::sin(t * 0.8f), std::cos(t * 0.6f)} * (size * 0.08f);
+            const float deg = std::atan2(to.y - from.y, to.x - from.x) * 180.0f / kPi, fade = std::min(1.0f, t * 3.0f);
             img(r, "ui/events/star.png", c, size * 1.4f, size * 1.4f, 0.35f * in, t * 10.0f, Color::white(), BlendMode::Additive);
             img(r, "ui/events/comet.png", {at.x - size * 0.9f, at.y - size * 0.22f}, size * 4.5f, size * 1.5f, fade * in, deg, Color::white(),
                 BlendMode::Additive);

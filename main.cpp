@@ -59,6 +59,7 @@
 //   --stats-day <YYYY-MM-DD>
 //                           count the runs of this session on that day (automated checks of the
 //                           statistics: real runs spread over several days)
+//   --event-intro <kind>               an event's introduction (star_shower, festival, eclipse…) over the main menu
 //   --year-review [<card>[:YYYY[-MM]]]  open « Ton année » or « Ton mois » on a card (0 the first; past the last: the summary)
 //   --story <boss>[:<shot>|:titre|@<seconds>]
 //                           tell the story of a giga boss over the main menu (from that shot,
@@ -137,6 +138,7 @@
 #include <SDL3_image/SDL_image.h>
 
 #include <cstdlib>
+#include <ctime>
 #include <set>
 #include <sstream>
 #include <string>
@@ -163,6 +165,7 @@
 #include "game/powers/PowerKeys.h"
 #include "packaging/PackageExporter.h"
 #include "ui/online/OnlineToasts.h"
+#include "game/online/LiveEvents.h"
 #include "ui/screens/Navigation.h"
 #include "ui/widgets/HitPartsView.h"
 #include "ui/screens/ReplayCompareNav.h"
@@ -1015,6 +1018,14 @@ int main(int argc, char** argv) {
         if (auto colon = st.find(':'); colon != std::string::npos) game.onlineOpen = "stats:" + st.substr(colon + 1);
         app.pushScene(makeMainMenu(game));
         app.pushScene(makeStatistics(game, st.empty() ? 0 : std::atoi(st.c_str())));
+    } else if (std::string kind = value("--event-intro"); !kind.empty()) {
+        // --event-intro <kind> (screenshots): an event's introduction over the main menu, with example words.
+        app.pushScene(makeMainMenu(game));
+        LiveEvent e;
+        e.id = "capture", e.kind = kind, e.rewardCosmetic = "mirage";
+        e.title = "Événement « " + kind + " »", e.body = "Un exemple de texte écrit sur le site de gestion, sur deux lignes au plus, pour voir la place qu'il prend.";
+        e.startsAt = static_cast<int64_t>(std::time(nullptr)), e.endsAt = e.startsAt + 3 * 86400 + 600;
+        app.pushScene(makeEventIntro(game, e));
     } else if (has("--year-review")) {
         // --year-review [<card>]: « Ton année » over the main menu, on a card (screenshots).
         app.pushScene(makeMainMenu(game));
