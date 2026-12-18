@@ -512,6 +512,7 @@ TEST_CASE("Mounts (2.168): a climber holds the wall it touches, climbs it, hoist
     r.steps(20, held(0, -1));
     CHECK(r.p().vel.y < -100.0f);
     CHECK(r.p().state() == PlayerState::WallSlide);
+    r.steps(10, held(0, 0));  // let go of Up: it stops where it is
     const float y = r.p().feet().y;
     r.steps(60, held(0, 0));  // still, it holds on almost for free
     CHECK(std::abs(r.p().feet().y - y) < 2.0f);
@@ -632,7 +633,9 @@ TEST_CASE("Mounts (2.168): the wyverne flies over the chasms of Les Pics d'Orage
         int i = 0;
         for (; i < 1200 && r.p().feet().x < (room + 2) * 16.0f; ++i) r.step(held(1, 0));
         r.step(held(1, 0, true, true));  // off the edge: its jump, then its wings
-        for (; i < 1800 && !(r.p().grounded() && r.p().feet().x >= end); ++i) r.step(held(1, 0, true));
+        // Its wings beaten over the chasm; past it, steered back against its momentum and down onto the ledge.
+        for (; i < 1800 && !(r.p().grounded() && r.p().feet().x >= end); ++i)
+            r.step(r.p().feet().x < end ? held(1, 0, true) : held(r.p().vel.x > 20.0f ? -1.0f : 0.0f, 1));
         CHECK(r.p().feet().x >= end);
         CHECK(r.p().feet().y <= floor * 16.0f + 1.0f);
         CHECK(r.p().alive() && r.p().mounted());
@@ -646,7 +649,9 @@ TEST_CASE("Mounts (2.168): the climber goes straight up the 20-tile wall of Le C
     for (int i = 0; i < 1800 && !(r.p().grounded() && r.p().feet().y <= top + 1.0f); ++i) r.step(held(1, -1));
     CHECK(r.p().grounded());
     CHECK(std::abs(r.p().feet().y - top) < 1.0f);
+    for (int i = 0; i < 30; ++i) r.step(held(1, 0));  // on the ledge, then onto the ground past the wall
     CHECK(r.p().feet().x > (169 + 12) * 16.0f);
+    CHECK(std::abs(r.p().feet().y - top) < 1.0f);
     CHECK(r.p().alive() && r.p().mounted());
 }
 
