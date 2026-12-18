@@ -82,7 +82,7 @@ void ReleaseWatch::sent() {
 
 void ReleaseWatch::answered(bool ok) {
     busy_ = false;
-    period_ = ok ? kPeriodSeconds : kRetrySeconds;
+    period_ = ok ? every_ : kRetrySeconds;
     if (!ok) return;
     // This answer already says what the server has: no second check for the same reason.
     offline_ = false;

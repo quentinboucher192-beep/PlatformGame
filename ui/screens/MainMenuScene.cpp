@@ -797,7 +797,9 @@ private:
     void drawEventAlert(const Rect& r) {
         const int64_t now = static_cast<int64_t>(std::time(nullptr));
         const std::vector<const LiveEvent*> running = g_.liveEvents.active(now);
-        const LiveEvent* e = running.empty() ? g_.liveEvents.upcoming(now) : running.front();
+        // 2.170.3: several running at once take turns, 6 seconds each (« 1/2 » before the time left).
+        const size_t shown = running.empty() ? 0 : static_cast<size_t>(now / 6) % running.size();
+        const LiveEvent* e = running.empty() ? g_.liveEvents.upcoming(now) : running[shown];
         if (!e) return;
         UIContext& ui = g_.ui;
         const bool english = i18n::language() == Language::English;
@@ -820,6 +822,7 @@ private:
         } else {
             when = "dans " + std::to_string(left / 60) + " min";
         }
+        if (running.size() > 1) when = std::to_string(shown + 1) + "/" + std::to_string(running.size()) + " · " + when;
         const float tx = r.x + ui.s(16), room = r.right() - ui.s(14) - tx;
         // The time left at the right of the first line, measured first; the title in the room that is left.
         const float fw = ui.fitFont(when, FontFace::Body, std::min(15.0f, r.h * 0.24f / ui.scale()), room * 0.45f, 0.6f);

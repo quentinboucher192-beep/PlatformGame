@@ -13692,6 +13692,12 @@
    ]
   },
   {
+   "fr": "Boss errant : son introduction dit sur quel niveau le vaincre et propose « Jouer ce niveau » quand il est débloqué.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Boss errant : un objectif de toute la communauté ; chaque victoire vérifiée sur le niveau du boss compte, le bandeau du menu principal montre où en est l'objectif et votre part, et une fois l'objectif atteint, chaque joueur qui a participé gagne un cosmétique.",
    "where": [
     "data/news/changelog.json"
@@ -51296,6 +51302,7 @@
   {
    "fr": "Jouer ce niveau",
    "where": [
+    "ui/screens/EventIntroScene.cpp",
     "ui/screens/OnlineRankingScene.cpp"
    ]
   },
@@ -68351,6 +68358,12 @@
   },
   {
    "fr": "Menu principal : la ligne sous le titre nomme les six planètes dans l'ordre de la campagne (Noyau stellaire et Les Confins compris), lue dans le contenu du jeu ; la bande-annonce aussi.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Menu principal : plusieurs événements en même temps s'affichent tour à tour (« 1/2 », 6 secondes chacun).",
    "where": [
     "data/news/changelog.json"
    ]
@@ -113239,6 +113252,12 @@
    ]
   },
   {
+   "fr": "Un événement lancé sur le site est vu par les joueurs déjà dans le jeu en 2 minutes au plus (au lieu de 10).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Un œil brûlant de Skullmaw, à nu quand son propre regard l'aveugle. Chacun crevé lui arrache une part de sa vie.",
    "where": [
     "data/enemies/skullmaw_oeil.json"
@@ -129169,6 +129188,18 @@
    "fr": "à télécharger (en ligne)",
    "where": [
     "ui/screens/TasRevisions.cpp"
+   ]
+  },
+  {
+   "fr": "À vaincre sur le niveau {0}",
+   "where": [
+    "ui/screens/EventIntroScene.cpp"
+   ]
+  },
+  {
+   "fr": "À vaincre sur le niveau {0} (pas encore débloqué)",
+   "where": [
+    "ui/screens/EventIntroScene.cpp"
    ]
   },
   {

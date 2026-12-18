@@ -275,7 +275,7 @@ public:
     void noteEventAchievements();
     /// 2.167: the companions' achievements read these maxima (hatched, planet companions, level, stars, streak).
     void noteCompanionStats();
-    ReleaseWatch eventsWatch_;
+    ReleaseWatch eventsWatch_{120.0f};  // 2.170.3: every 2 minutes (a new event's introduction comes soon)
     float eventsAfterRun_ = 0.0f;
     /// Presence for friends (2.32.3): « active » or « idle » (no input for 5 min), sent every
     /// minute and on each change while logged in; « offline » when the game closes.

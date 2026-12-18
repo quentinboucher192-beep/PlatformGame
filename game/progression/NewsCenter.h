@@ -111,6 +111,9 @@ class ReleaseWatch {
 public:
     static constexpr float kPeriodSeconds = 600.0f;
     static constexpr float kRetrySeconds = 120.0f;
+    /// 2.170.3: `period` between two checks once answered (the events of Cosmic Online: 2 minutes, so that an event
+    /// started on the site is introduced soon to the players already in the game).
+    explicit ReleaseWatch(float period = kPeriodSeconds) : every_(period), period_(period) {}
     /// Every frame: true when a check should be sent now. `usable`: Cosmic Online on and
     /// configured; `offline`: its last request failed (the server could not be reached).
     bool tick(float dt, bool usable, bool offline);
@@ -126,6 +129,7 @@ public:
 
 private:
     float sinceCheck_ = 0.0f;  // seconds since the last check was sent
+    float every_ = kPeriodSeconds;
     float period_ = kPeriodSeconds;
     bool due_ = false;
     bool busy_ = false;

@@ -230,6 +230,13 @@ TEST_CASE("news: a new version is looked for live and announced once per session
     w.answered(false);
     CHECK(!w.tick(ReleaseWatch::kRetrySeconds - 1.0f, true, true));
     CHECK(w.tick(1.0f, true, true));
+    // 2.170.3: the events' watch, every 2 minutes once answered.
+    ReleaseWatch ev(120.0f);
+    CHECK(ev.tick(0.016f, true, false));
+    ev.sent();
+    ev.answered(true);
+    CHECK(!ev.tick(119.0f, true, false));
+    CHECK(ev.tick(1.0f, true, false));
     w.sent();
     w.answered(false);
     // The connection comes back (another request went through): asked at once.

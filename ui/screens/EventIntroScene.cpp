@@ -13,6 +13,7 @@
 #include "engine/core/I18n.h"
 #include "game/GameServices.h"
 #include "game/companion/Companion.h"
+#include "game/content/ContentDatabase.h"
 #include "ui/screens/Navigation.h"
 #include "ui/widgets/CompanionView.h"
 
@@ -79,7 +80,17 @@ public:
         }
         const std::string when = timeLeft();
         const float wf = ui.fitFont(when, FontFace::Body, 17, room, 0.6f);
-        const float whenY = buttonY - ui.s(14) - ui.s(wf) * 1.2f;
+        float whenY = buttonY - ui.s(14) - ui.s(wf) * 1.2f;
+        // 2.170.3: a wandering boss says on which level it is fought (and lets it be played when it is unlocked).
+        const LevelEntry* level = e_.kind == "wandering_boss" ? g_.content.level(e_.levelId) : nullptr;
+        const bool playable = level && g_.progression.levelUnlocked(*level, g_.content);
+        if (level) {
+            const std::string where = playable ? "À vaincre sur le niveau " + level->name : "À vaincre sur le niveau " + level->name + " (pas encore débloqué)";
+            const float lf = ui.fitFont(where, FontFace::Bold, 17, room, 0.6f);
+            whenY -= ui.s(lf) * 1.2f + ui.s(6);
+            ui.label(ui.elide(where, FontFace::Bold, lf, room), {W * 0.5f, whenY + ui.s(wf) * 1.2f + ui.s(6)}, lf, kGold.withAlphaF(a), Align::Center,
+                     FontFace::Bold, VAlign::Top);
+        }
         {
             i18n::Verbatim given;
             const std::string& body = e_.shownBody(english);
@@ -92,17 +103,25 @@ public:
         ui.label(ui.elide(when, FontFace::Body, wf, room), {W * 0.5f, whenY}, wf, ui.theme().warm.withAlphaF(a), Align::Center, FontFace::Body,
                  VAlign::Top);
 
-        bool leave = false;
+        bool leave = false, play = false;
         if (t_ >= kSkip) {
             if (!focused_) ui.setFocus("event_intro/ok"), focused_ = true;
             UIContext::ButtonStyle st;
             st.primary = true;
             const float bw = std::max(ui.s(220), ui.text().measure("Continuer", FontFace::Bold, ui.s(20)).x + ui.s(60));
-            leave = ui.button("ok", {W * 0.5f - bw * 0.5f, buttonY, bw, bh}, "Continuer", st) || ui.backPressed();
+            if (playable) {  // « Jouer ce niveau » at the left of « Continuer », both within the screen
+                const float pw = std::max(ui.s(220), ui.text().measure("Jouer ce niveau", FontFace::Bold, ui.s(20)).x + ui.s(60));
+                const float gap = ui.s(16), x0 = W * 0.5f - (pw + gap + bw) * 0.5f;
+                play = ui.button("play", {x0, buttonY, pw, bh}, "Jouer ce niveau", UIContext::ButtonStyle{});
+                leave = ui.button("ok", {x0 + pw + gap, buttonY, bw, bh}, "Continuer", st) || ui.backPressed();
+            } else {
+                leave = ui.button("ok", {W * 0.5f - bw * 0.5f, buttonY, bw, bh}, "Continuer", st) || ui.backPressed();
+            }
         }
         ui.popId();
         ui.end();
-        if (leave) g_.app.popScene();
+        if (play) g_.app.switchScene(makeGameScene(g_, level->id), 0.5f);
+        else if (leave) g_.app.popScene();
     }
 
 private:

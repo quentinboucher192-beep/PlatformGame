@@ -22601,6 +22601,11 @@
     "Introduction de la comète : elle entre puis reste au centre de l'écran (elle en sortait).": "Comet introduction: it comes in, then stays in the middle of the screen (it used to leave it).",
     "Un exemple de texte écrit sur le site de gestion, sur deux lignes au plus, pour voir la place qu'il prend.": "An example of a text written on the management site, two lines at most, to see the room it takes.",
     "capture": "capture",
-    "Événement « {0} »": "Event « {0} »"
+    "Événement « {0} »": "Event « {0} »",
+    "Un événement lancé sur le site est vu par les joueurs déjà dans le jeu en 2 minutes au plus (au lieu de 10).": "An event started on the site reaches the players already in the game within 2 minutes (instead of 10).",
+    "Boss errant : son introduction dit sur quel niveau le vaincre et propose « Jouer ce niveau » quand il est débloqué.": "Wandering boss: its introduction says which level to defeat it on and offers \"Play this level\" once it is unlocked.",
+    "Menu principal : plusieurs événements en même temps s'affichent tour à tour (« 1/2 », 6 secondes chacun).": "Main menu: several events at once are shown in turn (\"1/2\", 6 seconds each).",
+    "À vaincre sur le niveau {0}": "Defeat it on the level {0}",
+    "À vaincre sur le niveau {0} (pas encore débloqué)": "Defeat it on the level {0} (not unlocked yet)"
   }
 }

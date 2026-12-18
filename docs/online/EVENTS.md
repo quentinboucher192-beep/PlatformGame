@@ -169,7 +169,7 @@ Un événement qui vient de commencer est présenté une fois par une animation 
 comète, ondes du boss errant, œuf mystère ; puis « NOUVEL ÉVÉNEMENT », son titre et son texte tels que le
 site les a donnés, le temps restant et « Continuer » (fermable après 1,2 s).
 
-- **Quand** : le jeu lit les événements toutes les 10 minutes (et au lancement). L'introduction s'ouvre
+- **Quand** : le jeu lit les événements toutes les 2 minutes (et au lancement ; 2.170.3). L'introduction s'ouvre
   dès que l'écran du dessus le permet (`Scene::announcementMoment`) : un menu (accueil, carte, choix du
   niveau, paramètres, collection, succès, notifications, statistiques, compagnon, défis) **sans partie
   dessous**, ou la fin d'une partie (résultats d'un niveau, fin d'un défi, fin de la partie coop pour
