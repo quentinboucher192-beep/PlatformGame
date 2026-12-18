@@ -15,6 +15,7 @@
 #include "engine/rendering/Text.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
+#include "game/records/YearReview.h"
 #include "game/tutorial/Tutorial.h"
 #include "ui/online/OnlineWidgets.h"
 #include "ui/screens/GiftArt.h"
@@ -275,6 +276,7 @@ public:
         Rect slot{L.alerts.x, L.alerts.y, L.alerts.w, L.alertH};
         if (drawUpdateAlert(slot)) slot.y += L.alertH + L.alertGap;
         if (drawGiftAlert(slot)) slot.y += L.alertH + L.alertGap;
+        if (slot.bottom() <= L.alerts.bottom() + 0.5f && drawYearAlert(slot)) slot.y += L.alertH + L.alertGap;
         if (slot.bottom() <= L.alerts.bottom() + 0.5f) drawEventAlert(slot);  // 2.165: when the column has room left
         ui.popId();
         drawChips(L);
@@ -757,6 +759,28 @@ private:
         const float f2 = ui.fitFont(line, FontFace::Body, std::min(15.0f, r.h * 0.24f / ui.scale()), room, 0.6f);
         ui.label(ui.elide(line, FontFace::Body, f2, room), {tx, r.y + r.h * 0.68f}, f2, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
         if (clicked) g_.app.switchScene(makeGifts(g_), 0.3f);
+        return true;
+    }
+
+    /// 2.168: « Ton année » from 1 December to 31 January: an alert in `r` opening the year told in cards (also in Statistiques).
+    bool drawYearAlert(const Rect& r) {
+        const int today = g_.playStats.today();
+        if (!reviewSeason(today)) return false;
+        UIContext& ui = g_.ui;
+        const bool clicked = ui.button("year", r, "", UIContext::ButtonStyle{});
+        const bool pill = ui.newBadge("year", r, "stats.year_review");
+        const float is = std::min(ui.s(30), r.h - ui.s(16));
+        cstyle::menuIcon(ui, "stats", {r.x + ui.s(14), r.center().y - is * 0.5f, is, is}, 0.0f, ui.theme().warm);
+        const float tx = r.x + ui.s(14) + is + ui.s(12), room = r.right() - ui.s(14) - tx;
+        // The first line ends before the « NOUVEAU » pill (on the top edge, at the right).
+        const float headRoom = pill ? std::max(0.0f, r.right() - ui.s(14) - ui.newPillWidth() - tx) : room;
+        const std::string head = "Ton année " + std::to_string(reviewYear(today));
+        const std::string line = "Ta rétrospective t'attend : temps de jeu, records, boss…";
+        const float f1 = ui.fitFont(head, FontFace::Bold, std::min(20.0f, r.h * 0.30f / ui.scale()), headRoom, 0.6f);
+        ui.label(ui.elide(head, FontFace::Bold, f1, headRoom), {tx, r.y + r.h * 0.32f}, f1, ui.theme().warm, Align::Left, FontFace::Bold, VAlign::Middle);
+        const float f2 = ui.fitFont(line, FontFace::Body, std::min(15.0f, r.h * 0.24f / ui.scale()), room, 0.6f);
+        ui.label(ui.elide(line, FontFace::Body, f2, room), {tx, r.y + r.h * 0.68f}, f2, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
+        if (clicked) g_.app.pushScene(makeYearReview(g_));
         return true;
     }
 

@@ -3300,6 +3300,13 @@
    "parents": [
     "achievements.cat.evenements"
    ]
+  },
+  {
+   "id": "stats.year_review",
+   "version": "2.168.0",
+   "parents": [
+    "menu.stats"
+   ]
   }
  ]
 }

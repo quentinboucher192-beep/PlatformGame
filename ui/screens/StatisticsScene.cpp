@@ -38,6 +38,7 @@
 #include "game/ghost/GhostStore.h"
 #include "game/ghost/PersonalBests.h"
 #include "game/powers/PowerDefinition.h"
+#include "game/records/YearReview.h"
 #include "ui/screens/Navigation.h"
 #include "ui/widgets/CosmicStyle.h"
 #include "ui/widgets/Glyphs.h"
@@ -285,14 +286,18 @@ void StatisticsScene::render(float) {
     ui.inputEnabled = !confirmReset_;
     Rect back{W - m - ui.s(200), ui.s(26), ui.s(200), ui.s(46)};
     bool leave = cframe::back(ui, "back", back);
+    // 2.168: « Ton année » (the year told in cards) at the left of « Retour », all year round.
+    const Rect yearR{back.x - ui.s(12) - ui.s(260), back.y, ui.s(260), back.h};
+    if (cframe::diamond(ui, "year", yearR, "Ton année " + std::to_string(reviewYear(today_)), "stats")) g_.app.pushScene(makeYearReview(g_));
+    ui.newBadge("year", yearR, "stats.year_review");
     // The title, then the tabs on the same row when every label fits there (measured), else under it.
     const std::vector<std::string> labels = {"Vue d'ensemble", "Combat", "Boss", "Niveaux", "Passages difficiles", "Données et sauvegarde"};
     const float titleW = cframe::measureTitle(ui, "STATISTIQUES", 40).x;
-    const float tabsX = m + titleW + ui.s(24), tabsRoom = back.x - ui.s(20) - tabsX;
+    const float tabsX = m + titleW + ui.s(24), tabsRoom = yearR.x - ui.s(20) - tabsX;
     float widest = 0.0f;
     for (const auto& l : labels) widest = std::max(widest, ui.text().measure(l, FontFace::Bold, ui.s(fz(17))).x);
     const bool oneRow = tabsRoom > 0.0f && widest + ui.s(30) <= tabsRoom / static_cast<float>(labels.size());
-    cframe::title(ui, "STATISTIQUES", {m, ui.s(49)}, 40, Align::Left, VAlign::Middle, (oneRow ? tabsX - ui.s(24) : back.x - ui.s(24)) - m);
+    cframe::title(ui, "STATISTIQUES", {m, ui.s(49)}, 40, Align::Left, VAlign::Middle, (oneRow ? tabsX - ui.s(24) : yearR.x - ui.s(24)) - m);
     const Rect tabsR = oneRow ? Rect{tabsX, ui.s(26), tabsRoom, ui.s(46)} : Rect{m, ui.s(92), W - 2 * m, ui.s(48)};
     const int before = tab_;
     cframe::tabs(ui, "tabs", tabsR, labels, tab_);

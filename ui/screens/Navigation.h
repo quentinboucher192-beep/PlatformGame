@@ -250,6 +250,10 @@ std::unique_ptr<Scene> makeNewRewards(GameServices& g);
 /// Main menu → Statistiques (2.54): the player's own statistics, kept on this computer. `tab`:
 /// 0 Vue d'ensemble, 1 Combat, 2 Boss, 3 Niveaux, 4 Passages difficiles, 5 Données et sauvegarde.
 std::unique_ptr<Scene> makeStatistics(GameServices& g, int tab = 0);
+/// « Ton année » (main menu in December and January, Statistiques all year): the player's year told in full-screen cards,
+/// from their own saves only (game/records/YearReview.h). Pushed over the screen it is opened from; `card`: the card shown
+/// first (screenshots).
+std::unique_ptr<Scene> makeYearReview(GameServices& g, int card = 0);
 /// 2.84: the levels Statistiques offers, by planet: every planet of the campaign in its order with its levels in
 /// theirs (from the content), then « Autres niveaux »: the other levels for which `hasData` is true.
 struct StatsLevelGroup {

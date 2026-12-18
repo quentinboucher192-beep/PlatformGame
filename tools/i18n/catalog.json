@@ -8149,6 +8149,12 @@
    ]
   },
   {
+   "fr": "attaque esquivée",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
    "fr": "Attaque fatale",
    "where": [
     "ui/screens/StatisticsBoss.cpp"
@@ -8236,6 +8242,18 @@
    "fr": "Attaques enchaînées (combo)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "ATTAQUES ESQUIVÉES",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
+   "fr": "attaques esquivées",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -10740,6 +10758,12 @@
    "fr": "Aucune partie de ce niveau n'est encore enregistrée. Jouez-le depuis son début (hors EXTRÊME) : chaque segment entre deux points de passage est chronométré, ses temps forment votre « somme des meilleurs » (SOB).",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
+   ]
+  },
+  {
+   "fr": "Aucune partie enregistrée en {0}",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -13505,7 +13529,8 @@
    "fr": "BOSS",
    "where": [
     "ui/screens/PlanetMapScene.cpp",
-    "ui/screens/StatisticsScene.cpp"
+    "ui/screens/StatisticsScene.cpp",
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -13728,9 +13753,27 @@
    ]
   },
   {
+   "fr": "boss vaincu",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
+   "fr": "BOSS VAINCUS",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
    "fr": "Boss vaincus",
    "where": [
     "ui/screens/BossStatsScene.cpp"
+   ]
+  },
+  {
+   "fr": "boss vaincus",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -16159,6 +16202,12 @@
    "fr": "CARTE · {0} · {1}",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Cartes",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -20790,9 +20839,21 @@
    ]
   },
   {
+   "fr": "CHUTES DANS LE VIDE",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
    "fr": "Chutes dans le vide",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "CHUTES ET ESQUIVES",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -23135,7 +23196,8 @@
   {
    "fr": "COMPAGNON",
    "where": [
-    "ui/screens/CompanionScene.cpp"
+    "ui/screens/CompanionScene.cpp",
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -25627,6 +25689,12 @@
    "fr": "COSMIC ONLINE › CADEAUX : ouvrez-les quand vous voulez.",
    "where": [
     "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
+   "fr": "COSMIC PLATFORMER",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -28939,6 +29007,7 @@
     "ui/screens/AdminCreations.cpp",
     "ui/screens/HudEditorScene.cpp",
     "ui/screens/TutorialScenes.cpp",
+    "ui/screens/YearReviewScene.cpp",
     "ui/studio/StudioDoc.cpp"
    ]
   },
@@ -29070,6 +29139,12 @@
    "where": [
     "ui/screens/OnlineComputer.cpp",
     "ui/screens/OnlineMigration.cpp"
+   ]
+  },
+  {
+   "fr": "de jeu en {0}",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -37581,6 +37656,12 @@
    ]
   },
   {
+   "fr": "Enregistrement de l'image de l'année",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
    "fr": "Enregistrement de l'image…",
    "where": [
     "ui/screens/CollectionScene.cpp"
@@ -37607,7 +37688,8 @@
   {
    "fr": "Enregistrement…",
    "where": [
-    "server/site/events.js"
+    "server/site/events.js",
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -37638,6 +37720,12 @@
    "fr": "Enregistrer et fermer",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "Enregistrer l'image",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -37768,7 +37856,8 @@
   {
    "fr": "Enregistrée : {0}",
    "where": [
-    "ui/screens/CollectionScene.cpp"
+    "ui/screens/CollectionScene.cpp",
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -38150,7 +38239,8 @@
   {
    "fr": "entraînement, compté à part : {0}",
    "where": [
-    "ui/screens/StatisticsScene.cpp"
+    "ui/screens/StatisticsScene.cpp",
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -39028,6 +39118,12 @@
    "fr": "Esprit-feuille",
    "where": [
     "game/companion/Companion.cpp"
+   ]
+  },
+  {
+   "fr": "ESPÈCE",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -40520,6 +40616,7 @@
     "ui/screens/RaidGameScene.cpp",
     "ui/screens/SegmentsScene.cpp",
     "ui/screens/SocialScene.cpp",
+    "ui/screens/YearReviewScene.cpp",
     "ui/studio/StudioImport.cpp"
    ]
   },
@@ -49417,7 +49514,8 @@
   {
    "fr": "Impossible d'enregistrer l'image.",
    "where": [
-    "ui/screens/CollectionScene.cpp"
+    "ui/screens/CollectionScene.cpp",
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -50889,6 +50987,14 @@
    ]
   },
   {
+   "fr": "janvier",
+   "where": [
+    "game/online/Raids.cpp",
+    "ui/screens/ChallengeRewardsUi.cpp",
+    "ui/screens/ChallengeUi.cpp"
+   ]
+  },
+  {
    "fr": "Japon",
    "where": [
     "data/online/countries.json",
@@ -51710,6 +51816,12 @@
    ]
   },
   {
+   "fr": "JOURNÉE RECORD",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
    "fr": "jours d'affilée",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
@@ -51725,6 +51837,12 @@
    "fr": "JOURS GARDÉS",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "JOURS JOUÉS",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -58583,6 +58701,12 @@
    ]
   },
   {
+   "fr": "Le début de l'année n'est gardé que mois par mois : il compte dans le temps de jeu, pas dans les jours.",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
    "fr": "Le défi peut être un niveau de la campagne ou un niveau ONLINE LEVELS choisi par l'administrateur ; « Télécharger » l'installe depuis le défi, et son créateur est prévenu que son niveau est à l'honneur.",
    "where": [
     "data/news/changelog.json"
@@ -60479,6 +60603,12 @@
    ]
   },
   {
+   "fr": "LE PLUS CORIACE",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
    "fr": "Le plus court possible avec les pouvoirs déjà obtenus, l'énergie et les recharges ; ignore les ennemis et les plateformes à attendre.",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -60500,6 +60630,12 @@
    "fr": "Le plus de la zone :",
    "where": [
     "ui/online/ContribTable.cpp"
+   ]
+  },
+  {
+   "fr": "LE PLUS DIFFICILE",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -60686,6 +60822,12 @@
    "fr": "le poumon à crever · levier du raccourci",
    "where": [
     "data/raids/asterion/torse/branch.json"
+   ]
+  },
+  {
+   "fr": "LE PREMIER",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -66372,6 +66514,12 @@
    ]
   },
   {
+   "fr": "LUMEN AU TOTAL",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
    "fr": "Lumen du compagnon",
    "where": [
     "server/site/events.js"
@@ -67842,6 +67990,12 @@
    "fr": "Meilleure progression de chaque équipe, sur une seule vie",
    "where": [
     "ui/screens/OnlineRankingScene.cpp"
+   ]
+  },
+  {
+   "fr": "MEILLEURE SÉRIE",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -70466,6 +70620,12 @@
    ]
   },
   {
+   "fr": "MORTS",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
    "fr": "Morts",
    "where": [
     "game/online/RaidRecap.cpp",
@@ -72191,6 +72351,12 @@
    ]
   },
   {
+   "fr": "niveau médaillé",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
    "fr": "niveau nettoyé",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
@@ -72312,6 +72478,12 @@
    ]
   },
   {
+   "fr": "niveau terminé",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
    "fr": "Niveau terminé !",
    "where": [
     "ui/screens/CoopGameScene.cpp"
@@ -72368,7 +72540,8 @@
   {
    "fr": "Niveau {0}",
    "where": [
-    "ui/screens/CompanionScene.cpp"
+    "ui/screens/CompanionScene.cpp",
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -72395,6 +72568,12 @@
    "fr": "niveau {0} absent du catalogue (src/challengeCatalog.json)",
    "where": [
     "server/src/challengeSpec.mjs"
+   ]
+  },
+  {
+   "fr": "Niveau {0} · {1}",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -72434,6 +72613,12 @@
    ]
   },
   {
+   "fr": "NIVEAUX",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
    "fr": "Niveaux",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp",
@@ -72450,6 +72635,12 @@
    "fr": "Niveaux (hors EXTRÊME) : évolution de votre record et de votre somme des meilleurs segments (SOB), zones où vous perdez du temps avec « S'entraîner sur ce segment », constance de chaque segment et régularité de vos parties.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "NIVEAUX AMÉLIORÉS",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -72574,6 +72765,18 @@
    ]
   },
   {
+   "fr": "NIVEAUX MÉDAILLÉS",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
+   "fr": "niveaux médaillés",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
    "fr": "niveaux nettoyés",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
@@ -72625,6 +72828,18 @@
    "fr": "niveaux sans pouvoir",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
+   ]
+  },
+  {
+   "fr": "NIVEAUX TERMINÉS",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
+   "fr": "niveaux terminés",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -81556,6 +81771,12 @@
    ]
   },
   {
+   "fr": "PLANÈTE LA PLUS VISITÉE",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
    "fr": "planète pas encore ouverte",
    "where": [
     "game/coop/CoopLevels.cpp"
@@ -82255,6 +82476,12 @@
    ]
   },
   {
+   "fr": "PLUS BEAU GAIN",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
    "fr": "plus court que cycleSeconds attendu",
    "where": [
     "game/enemies/EnemyPackage.cpp",
@@ -82454,6 +82681,12 @@
    "where": [
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/ChallengesScene.cpp"
+   ]
+  },
+  {
+   "fr": "PLUS LONGUE SÉRIE",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -89503,6 +89736,12 @@
    ]
   },
   {
+   "fr": "record personnel battu",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
    "fr": "Record refusé",
    "where": [
     "game/online/OnlineService.cpp"
@@ -89578,6 +89817,12 @@
    ]
   },
   {
+   "fr": "RECORDS",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
    "fr": "records",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp",
@@ -89633,6 +89878,12 @@
    "fr": "records : {0} doit être un entier positif",
    "where": [
     "server/src/raidZones.ts"
+   ]
+  },
+  {
+   "fr": "RECORDS BATTUS",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -89693,6 +89944,12 @@
    "fr": "Records personnels",
    "where": [
     "ui/screens/PlanetMapScene.cpp"
+   ]
+  },
+  {
+   "fr": "records personnels battus",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -94011,6 +94268,7 @@
     "ui/screens/RewardsScene.cpp",
     "ui/screens/StatisticsScene.cpp",
     "ui/screens/TutorialScenes.cpp",
+    "ui/screens/YearReviewScene.cpp",
     "ui/studio/StudioDoc.cpp",
     "ui/studio/StudioFrise.cpp",
     "ui/widgets/CosmicStyle.cpp",
@@ -102745,6 +103003,18 @@
    ]
   },
   {
+   "fr": "Statistiques désactivées dans les options : les parties jouées depuis ne sont pas comptées.",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
+   "fr": "Statistiques désactivées dans les options : Paramètres › Jeu › « Enregistrer mes statistiques ».",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
    "fr": "statistiques illisibles",
    "where": [
     "game/raid/RaidSheets.cpp"
@@ -102906,7 +103176,8 @@
   {
    "fr": "SUCCÈS",
    "where": [
-    "ui/screens/AchievementsScene.cpp"
+    "ui/screens/AchievementsScene.cpp",
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -103031,9 +103302,27 @@
    ]
   },
   {
+   "fr": "succès débloqué",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
    "fr": "Succès débloqué : {0}",
    "where": [
     "game/GameServices.cpp"
+   ]
+  },
+  {
+   "fr": "SUCCÈS DÉBLOQUÉS",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
+   "fr": "succès débloqués",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -103152,7 +103441,8 @@
   {
    "fr": "Suivante",
    "where": [
-    "ui/screens/TrainingSession.cpp"
+    "ui/screens/TrainingSession.cpp",
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -104468,6 +104758,24 @@
    ]
   },
   {
+   "fr": "TA RÉTROSPECTIVE",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ta rétrospective se remplira au fil de tes parties.",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ta rétrospective t'attend : temps de jeu, records, boss…",
+   "where": [
+    "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
    "fr": "Tab",
    "where": [
     "engine/input/InputTypes.cpp"
@@ -105177,7 +105485,8 @@
   {
    "fr": "TAUX D'ESQUIVE",
    "where": [
-    "ui/screens/StatisticsScene.cpp"
+    "ui/screens/StatisticsScene.cpp",
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -105377,7 +105686,8 @@
   {
    "fr": "TEMPS DE JEU",
    "where": [
-    "ui/screens/StatisticsScene.cpp"
+    "ui/screens/StatisticsScene.cpp",
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -106696,6 +107006,12 @@
    ]
   },
   {
+   "fr": "terminé au moins {0} fois",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
    "fr": "Terminé depuis le départ ({0})",
    "where": [
     "ui/screens/CommunityPublishScene.cpp"
@@ -106705,6 +107021,12 @@
    "fr": "Terminé le {0} à 00:00 UTC · verrouillé",
    "where": [
     "ui/screens/AdminCalendar.cpp"
+   ]
+  },
+  {
+   "fr": "terminé {0} fois",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -108253,15 +108575,41 @@
    ]
   },
   {
+   "fr": "Ton année",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ton année {0}",
+   "where": [
+    "ui/screens/MainMenuScene.cpp",
+    "ui/screens/StatisticsScene.cpp",
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
    "fr": "Ton avis",
    "where": [
     "server/site/avis.js"
    ]
   },
   {
+   "fr": "TON COMPAGNON",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
    "fr": "Ton jeu montrera de nouveau ce que voient les joueurs pour {0}.",
    "where": [
     "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "TON NIVEAU FÉTICHE",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -111458,7 +111806,8 @@
   {
    "fr": "un carré par jour · plus clair = plus de temps de jeu",
    "where": [
-    "ui/screens/StatisticsScene.cpp"
+    "ui/screens/StatisticsScene.cpp",
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -115336,6 +115685,12 @@
    ]
   },
   {
+   "fr": "vaincu au bout de {0} essais",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
    "fr": "Vaincu {0} fois, jamais sans être touché",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
@@ -115429,7 +115784,8 @@
     "ui/screens/BossTrainingScene.cpp",
     "ui/screens/GhostSetupScene.cpp",
     "ui/screens/MainMenuScene.cpp",
-    "ui/screens/PauseMenu.cpp"
+    "ui/screens/PauseMenu.cpp",
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -116497,6 +116853,12 @@
    ]
   },
   {
+   "fr": "VICTOIRES",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
    "fr": "Victoires",
    "where": [
     "ui/screens/BossStatsScene.cpp",
@@ -117161,6 +117523,12 @@
    "fr": "Vitesse ×2",
    "where": [
     "ui/screens/SobMontageScene.cpp"
+   ]
+  },
+  {
+   "fr": "Voici ce que tes parties racontent.",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -123907,7 +124275,8 @@
   {
    "fr": "{0} jour d'affilée",
    "where": [
-    "ui/screens/MainMenuScene.cpp"
+    "ui/screens/MainMenuScene.cpp",
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -123939,7 +124308,8 @@
    "fr": "{0} jours d'affilée",
    "where": [
     "ui/screens/CompanionScene.cpp",
-    "ui/screens/MainMenuScene.cpp"
+    "ui/screens/MainMenuScene.cpp",
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -124716,10 +125086,22 @@
    ]
   },
   {
+   "fr": "{0} partie terminée",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} parties",
    "where": [
     "ui/screens/AdminRaids.cpp",
     "ui/screens/RaidRecapScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} parties terminées",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -126951,7 +127333,8 @@
    "fr": "{0} étoile",
    "where": [
     "ui/screens/CollectionScene.cpp",
-    "ui/screens/ProfileBadgesUi.cpp"
+    "ui/screens/ProfileBadgesUi.cpp",
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -126959,7 +127342,8 @@
    "where": [
     "ui/screens/CollectionScene.cpp",
     "ui/screens/CompanionScene.cpp",
-    "ui/screens/ProfileBadgesUi.cpp"
+    "ui/screens/ProfileBadgesUi.cpp",
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {
@@ -127560,6 +127944,12 @@
   },
   {
    "fr": "« Statistiques » refondues : chaque onglet plus vivant, avec les vraies images du jeu (portraits des boss sur la bannière de leur planète, sprites des créatures, icônes des pouvoirs, aperçus réels des segments, carte de chaleur posée sur le vrai rendu du niveau) et des courbes plus lisibles, palette lisible par les daltoniens, infobulle à la souris, curseur au clavier et à la manette.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "« Ton année 2026 » : une rétrospective de votre année en cartes animées (temps de jeu, jours joués, niveaux, records, boss, esquives, succès, compagnon), tirée uniquement de vos propres sauvegardes, avec un récapitulatif à enregistrer en image ; dans le menu principal en décembre et janvier, toute l'année dans Statistiques.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -131136,6 +131526,12 @@
    "where": [
     "data/enemies/singularis.json",
     "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "ÉTOILES GAGNÉES",
+   "where": [
+    "ui/screens/YearReviewScene.cpp"
    ]
   },
   {

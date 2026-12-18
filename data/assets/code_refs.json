@@ -220,6 +220,7 @@
    "ui/screens/StatisticsScene.cpp": 4,
    "ui/screens/TrainingMarksPanel.cpp": 1,
    "ui/screens/TutorialScenes.cpp": 1,
+   "ui/screens/YearReviewScene.cpp": 2,
    "ui/studio/Studio.cpp": 1,
    "ui/studio/StudioFrise.cpp": 1,
    "ui/widgets/CosmicStyle.cpp": 1,
@@ -421,7 +422,8 @@
    "ui/screens/TutorialScenes.cpp": 1
   },
   "music/planet_map.ogg": {
-   "ui/screens/PlanetMapScene.cpp": 2
+   "ui/screens/PlanetMapScene.cpp": 2,
+   "ui/screens/YearReviewScene.cpp": 1
   },
   "music/sylvanox_ambience.ogg": {
    "game/levels/LevelData.cpp": 1
@@ -912,6 +914,7 @@
    "ui/screens/BossStoryScene.cpp": 1,
    "ui/screens/CoopLobbyScene.cpp": 1,
    "ui/screens/TutorialScenes.cpp": 2,
+   "ui/screens/YearReviewScene.cpp": 1,
    "ui/widgets/CosmicFrame.cpp": 1,
    "ui/widgets/UIContext.cpp": 1
   },
@@ -971,6 +974,7 @@
    "ui/screens/SocialScene.cpp": 1,
    "ui/screens/TasHistoryScene.cpp": 1,
    "ui/screens/TasSheetScene.cpp": 1,
+   "ui/screens/YearReviewScene.cpp": 1,
    "ui/studio/Studio.cpp": 2,
    "ui/widgets/FolderList.cpp": 1,
    "ui/widgets/UIContext.cpp": 5
@@ -1368,7 +1372,8 @@
    "packaging/DependencyCollector.cpp": 1,
    "ui/screens/MainMenuScene.cpp": 1,
    "ui/screens/PlanetMapScene.cpp": 4,
-   "ui/screens/ResultsScene.cpp": 2
+   "ui/screens/ResultsScene.cpp": 2,
+   "ui/screens/YearReviewScene.cpp": 1
   },
   "ui/icons_mount.png": {
    "game/gameplay/Hud.cpp": 1,
