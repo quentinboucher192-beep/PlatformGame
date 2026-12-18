@@ -1,4 +1,10 @@
 {
+  "2.168.1": [
+    "Drakonys, drake coureur : les dalles qui s'effondrent tiennent un peu plus longtemps (0,4 s au lieu de 0,3), pour qu'une hésitation ou un dressage près du gouffre ne fasse plus tomber à coup sûr ; un petit rebord retient le drake sauvage dans son enclos au lieu de le laisser foncer dans la lave.",
+    "Drakonys, wyverne : le sol d'arrivée après le grand gouffre passe de 4 à 24 tuiles, la wyverne lâchée en plein vol s'y pose au lieu de glisser jusque dans l'acide de la salle suivante.",
+    "Drakonys : les panneaux du drake grimpeur (Haut + Droite contre la paroi pour grimper et se hisser) et de la galerie noyée (Haut pour sortir de l'eau) disent enfin le bon geste.",
+    "Les cinq niveaux de Drakonys avec une monture changent encore un peu : leurs records repartent de zéro, et les temps des médailles des Pics d'Orage et de la Canopée des Ronces suivent leur nouvelle longueur."
+  ],
   "2.168.0": [
     "« Ton année 2026 » : une rétrospective de votre année en cartes animées (temps de jeu, jours joués, niveaux, records, boss, esquives, succès, compagnon), tirée uniquement de vos propres sauvegardes, avec un récapitulatif à enregistrer en image ; dans le menu principal en décembre et janvier, toute l'année dans Statistiques.",
     "Montures : chaque sorte se déplace désormais à sa façon. Le drake coureur trotte, puis passe au galop après un peu d'élan et bondit plus loin ; il démarre, freine et tourne comme un animal lourd.",

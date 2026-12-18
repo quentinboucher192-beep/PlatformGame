@@ -246,23 +246,23 @@
         "boss": 2.86,
         "checkpoints": 0.95,
         "enemies": 1.61,
-        "hazards": 3.79,
+        "hazards": 2.89,
         "healing": -0.04,
-        "jumps": 4.77,
+        "jumps": 4.93,
         "length": 0.82,
         "timer": 0.0
       },
       "facts": {
         "deadly_jumps": 8,
         "enemies": 12,
-        "hazards": 27,
-        "heal_per_100_tiles": 0.37,
+        "hazards": 21,
+        "heal_per_100_tiles": 0.36,
         "longest_checkpoint_gap": 138.08,
         "precise_jumps": 8
       },
-      "raw": 14.75,
-      "route_tiles": 547.43,
-      "score": 3.5,
+      "raw": 14.01,
+      "route_tiles": 549.08,
+      "score": 3.0,
       "version": 2
     },
     "drakonys_02": {
@@ -292,48 +292,48 @@
     "drakonys_03": {
       "components": {
         "boss": 4.03,
-        "checkpoints": 0.86,
-        "enemies": 1.72,
-        "hazards": 3.68,
+        "checkpoints": 0.92,
+        "enemies": 1.58,
+        "hazards": 3.33,
         "healing": -0.05,
-        "jumps": 4.15,
-        "length": 0.72,
+        "jumps": 4.45,
+        "length": 0.78,
         "timer": 0.0
       },
       "facts": {
-        "deadly_jumps": 6,
+        "deadly_jumps": 7,
         "enemies": 11,
-        "hazards": 22,
-        "heal_per_100_tiles": 0.42,
+        "hazards": 21,
+        "heal_per_100_tiles": 0.39,
         "longest_checkpoint_gap": 146.06,
-        "precise_jumps": 6
+        "precise_jumps": 7
       },
-      "raw": 15.1,
-      "route_tiles": 477.05,
+      "raw": 15.05,
+      "route_tiles": 518.71,
       "score": 3.5,
       "version": 2
     },
     "drakonys_04": {
       "components": {
         "boss": 2.64,
-        "checkpoints": 0.72,
-        "enemies": 1.14,
-        "hazards": 3.67,
-        "healing": -0.05,
-        "jumps": 5.48,
-        "length": 0.77,
+        "checkpoints": 0.78,
+        "enemies": 1.09,
+        "hazards": 3.53,
+        "healing": -0.04,
+        "jumps": 5.26,
+        "length": 0.81,
         "timer": 0.0
       },
       "facts": {
         "deadly_jumps": 8,
         "enemies": 8,
         "hazards": 27,
-        "heal_per_100_tiles": 0.39,
-        "longest_checkpoint_gap": 110.45,
+        "heal_per_100_tiles": 0.37,
+        "longest_checkpoint_gap": 129.45,
         "precise_jumps": 9
       },
-      "raw": 14.38,
-      "route_tiles": 515.78,
+      "raw": 14.08,
+      "route_tiles": 537.44,
       "score": 3.0,
       "version": 2
     },
@@ -342,22 +342,22 @@
         "boss": 3.77,
         "checkpoints": 0.77,
         "enemies": 1.69,
-        "hazards": 3.15,
+        "hazards": 3.14,
         "healing": -0.06,
-        "jumps": 4.95,
-        "length": 0.64,
+        "jumps": 5.06,
+        "length": 0.65,
         "timer": 0.0
       },
       "facts": {
         "deadly_jumps": 7,
         "enemies": 10,
         "hazards": 23,
-        "heal_per_100_tiles": 0.47,
+        "heal_per_100_tiles": 0.46,
         "longest_checkpoint_gap": 135.45,
-        "precise_jumps": 7
+        "precise_jumps": 8
       },
-      "raw": 14.92,
-      "route_tiles": 429.31,
+      "raw": 15.01,
+      "route_tiles": 430.97,
       "score": 3.5,
       "version": 2
     },

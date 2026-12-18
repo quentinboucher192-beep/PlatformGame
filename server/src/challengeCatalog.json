@@ -407,7 +407,7 @@
    "bosses": [
     "dragon_braise"
    ],
-   "content_hash": "9206112ffaf817a31b2a452546997f52425ab4d50ad03a237f9885dc8d70a57b"
+   "content_hash": "8b2ed6c484f93a46ff6d6580a2e0a18378eb889a93d00ddad939d3acb997d793"
   },
   "drakonys_02": {
    "name": "Le Col de Givre",
@@ -432,7 +432,7 @@
    "bosses": [
     "dragon_givre"
    ],
-   "content_hash": "1de67083fc826fa155c4fb721910d194fa4d5691fbe377a7eff4f1a79f8a0cf9"
+   "content_hash": "ee7433206baad38b6240afd23081c3f980229344a85a7000253a5f78c948ad62"
   },
   "drakonys_03": {
    "name": "Les Pics d'Orage",
@@ -450,13 +450,13 @@
     "glide",
     "grapple"
    ],
-   "silver_ms": 157000,
-   "gold_ms": 131000,
+   "silver_ms": 163000,
+   "gold_ms": 136000,
    "auto": true,
    "bosses": [
     "dragon_orage"
    ],
-   "content_hash": "53f2b07ee6451a378986c7343bb11bbfb08cc7c73666a6c9f75c74f55e04de04"
+   "content_hash": "c07a2838b29af9fe5db19e84c41fb0fe9e730f1b96bfac8506ea10b43d64a989"
   },
   "drakonys_04": {
    "name": "La Canopée des Ronces",
@@ -474,13 +474,13 @@
     "shield",
     "wave"
    ],
-   "silver_ms": 169000,
-   "gold_ms": 141000,
+   "silver_ms": 171000,
+   "gold_ms": 143000,
    "auto": true,
    "bosses": [
     "dragon_ronce"
    ],
-   "content_hash": "0b8620965ef8ca59a8dca4655b3a6d16db8383f71b16fca99cac745b1b1bd67c"
+   "content_hash": "edbc5753d56c331136b0bb38459d2207e3e4b8f2c1cbcec5202985b3939aeef2"
   },
   "drakonys_05": {
    "name": "Le Gouffre d'Abysse",
@@ -504,7 +504,7 @@
    "bosses": [
     "dragon_abysse"
    ],
-   "content_hash": "d95c0749bd9be66066c6b6cee79ed6ee57b30cea610a2540c019183b18c829c9"
+   "content_hash": "8b58afaaa502e25da12646067c7cb548c80abac086a4fb260451f60d896b2b26"
   },
   "drakonys_06": {
    "name": "L'Arène des Échos draconiques",

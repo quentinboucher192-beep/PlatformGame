@@ -34,7 +34,7 @@
         ]
       ],
       "pos": [
-        3984.0,
+        4304.0,
         608.0
       ],
       "reachable": true
@@ -44,7 +44,7 @@
       "movement": [],
       "needs": [],
       "pos": [
-        5632.0,
+        5952.0,
         608.0
       ],
       "reachable": true
@@ -54,7 +54,7 @@
       "movement": [],
       "needs": [],
       "pos": [
-        6432.0,
+        7072.0,
         608.0
       ],
       "reachable": true
@@ -66,13 +66,13 @@
       "mid": false,
       "section": "Nid d'Orage",
       "sign": [
-        6512.0,
+        7152.0,
         608.0
       ],
       "tablets": [
         {
           "center": [
-            6568.0,
+            7208.0,
             542.0
           ],
           "power": "boomerang"

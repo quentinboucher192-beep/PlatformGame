@@ -82,7 +82,7 @@ PLANETS["drakonys"] = dict(PLANETS["drakonys_braise"])
 
 MOUNT_SIGNS = {
     "drake_coureur": "Un drake coureur sauvage ! Affaiblissez-le, puis Interagir pour le monter : après un peu d'élan, il galope et bondit plus loin.",
-    "drake_grimpeur": "Un drake grimpeur sauvage ! Affaiblissez-le, puis Interagir pour le monter : il s'agrippe aux parois, Haut et Bas pour grimper, Saut pour s'élancer.",
+    "drake_grimpeur": "Un drake grimpeur sauvage ! Affaiblissez-le, puis Interagir pour le monter : il s'agrippe aux parois, Haut + Droite contre la paroi pour grimper et se hisser, Saut pour s'élancer.",
     "wyverne": "Une wyverne sauvage ! Affaiblissez-la, puis Interagir pour la monter. En vol, Saut tenu bat des ailes, Bas pique ; elle plane et reprend son souffle.",
     "drake_nageur": "Un drake nageur sauvage ! Affaiblissez-le, puis Interagir pour le monter : il file sous l'eau, Saut donne un coup de queue.",
 }
@@ -104,6 +104,7 @@ class Drako(Star):
         x, f = self.x, self.f
         w = 20
         self.ground(x, x + w, f)
+        self.L.solid(x, f - 2, x + 1, f, self.th["floor"])  # 2.168.1: a wild runner charging left fell in the lava before
         self.roof(x, x + w, f - HEADROOM)
         self.L.sign(x + 3, f, MOUNT_SIGNS[kind])
         air = enemy_def(kind).get("flying", False)
@@ -117,14 +118,15 @@ class Drako(Star):
         x, f = self.x, self.f
         span = 34
         self.ground(x, x + 4, f)
-        self.roof(x, x + span + 8, f - HEADROOM - 4)
+        self.roof(x, x + span + 28, f - HEADROOM - 4)
         self.pit(x + 4, x + 4 + span)
         self.L.moving(x + 5, f, 4, 11, 0, speed=55, wait=1.0)
         self.L.moving(x + 21, f - 2, 4, 11, 0, speed=55, wait=1.0, phase=0.5)
         self.L.shards_line(x + 8, f - 9, x + span, f - 9, 6)  # the flyer's line
         self.foe(x + 20, f - 6, "air", 4)
-        self.ground(x + 4 + span, x + span + 8, f)
-        self.x = x + span + 8
+        # 2.168.1: 24 tiles of landing (a glide let go stops 18.4 tiles on: 230² / (2 × 90) px), 4 before
+        self.ground(x + 4 + span, x + span + 28, f)
+        self.x = x + span + 28
 
     def r_cliff(self):
         """A 20-tile wall: one-way ledges in a zigzag (double jumps), or a climber straight up the wall."""
@@ -160,18 +162,18 @@ class Drako(Star):
         self.L.shards_line(x + 9, f + 5, x + w - 5, f + 5, 5)
         self.foe(x + 18, f + 5, "air", 3)
         self.ground(x + w, x + w + 4, f)
-        self.L.sign(x + 1, f, "La galerie est noyée : plongez.")
+        self.L.sign(x + 1, f, "La galerie est noyée : plongez, puis Haut pour sortir de l'eau.")
         self.x = x + w + 4
 
     def r_sprint(self):
-        """A long run over slabs that crumble fast (0.3 s): a runner crosses in one sprint."""
+        """A long run over slabs that crumble fast (0.4 s; 0.3 before 2.168.1): a runner crosses in one sprint."""
         x, f = self.x, self.f
         self.ground(x, x + 4, f)
         span = 30
         self.roof(x, x + span + 14, f - HEADROOM)
         self.pit(x + 4, x + 4 + span)
         for i in range(6):
-            self.L.crumble(x + 4 + i * 5, f, 4, delay=0.3, respawn=2.0)
+            self.L.crumble(x + 4 + i * 5, f, 4, delay=0.4, respawn=2.0)
         self.ground(x + 4 + span, x + span + 14, f)
         self.foe(x + 18, f - 6, "air", 4)
         self.x = x + span + 14

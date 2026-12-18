@@ -32038,6 +32038,12 @@
    ]
   },
   {
+   "fr": "Drakonys : les panneaux du drake grimpeur (Haut + Droite contre la paroi pour grimper et se hisser) et de la galerie noyée (Haut pour sortir de l'eau) disent enfin le bon geste.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Drakonys — L'Arène des Échos draconiques",
    "where": [
     "data/levels/drakonys_06.json"
@@ -32071,6 +32077,18 @@
    "fr": "Drakonys — Les Serres de Braise",
    "where": [
     "data/levels/drakonys_01.json"
+   ]
+  },
+  {
+   "fr": "Drakonys, drake coureur : les dalles qui s'effondrent tiennent un peu plus longtemps (0,4 s au lieu de 0,3), pour qu'une hésitation ou un dressage près du gouffre ne fasse plus tomber à coup sûr ; un petit rebord retient le drake sauvage dans son enclos au lieu de le laisser foncer dans la lave.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Drakonys, wyverne : le sol d'arrivée après le grand gouffre passe de 4 à 24 tuiles, la wyverne lâchée en plein vol s'y pose au lieu de glisser jusque dans l'acide de la salle suivante.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -55100,7 +55118,7 @@
    ]
   },
   {
-   "fr": "La galerie est noyée : plongez.",
+   "fr": "La galerie est noyée : plongez, puis Haut pour sortir de l'eau.",
    "where": [
     "data/levels/drakonys_05.json"
    ]
@@ -63148,6 +63166,12 @@
    "fr": "Les cinq dragons vinrent tour à tour : braise, givre, orage, ronce et abysse. Chacun y laissa son écho.",
    "where": [
     "data/stories/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Les cinq niveaux de Drakonys avec une monture changent encore un peu : leurs records repartent de zéro, et les temps des médailles des Pics d'Orage et de la Canopée des Ronces suivent leur nouvelle longueur.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -112101,7 +112125,7 @@
    ]
   },
   {
-   "fr": "Un drake grimpeur sauvage ! Affaiblissez-le, puis Interagir pour le monter : il s'agrippe aux parois, Haut et Bas pour grimper, Saut pour s'élancer.",
+   "fr": "Un drake grimpeur sauvage ! Affaiblissez-le, puis Interagir pour le monter : il s'agrippe aux parois, Haut + Droite contre la paroi pour grimper et se hisser, Saut pour s'élancer.",
    "where": [
     "data/levels/drakonys_02.json"
    ]

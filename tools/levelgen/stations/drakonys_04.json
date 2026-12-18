@@ -30,7 +30,7 @@
       "movement": [],
       "needs": [],
       "pos": [
-        3056.0,
+        3376.0,
         640.0
       ],
       "reachable": true
@@ -40,7 +40,7 @@
       "movement": [],
       "needs": [],
       "pos": [
-        4800.0,
+        5120.0,
         640.0
       ],
       "reachable": true
@@ -50,7 +50,7 @@
       "movement": [],
       "needs": [],
       "pos": [
-        5984.0,
+        6304.0,
         640.0
       ],
       "reachable": true
@@ -60,7 +60,7 @@
       "movement": [],
       "needs": [],
       "pos": [
-        6976.0,
+        7296.0,
         640.0
       ],
       "reachable": true
@@ -72,13 +72,13 @@
       "mid": false,
       "section": "Nid de Ronce",
       "sign": [
-        7056.0,
+        7376.0,
         640.0
       ],
       "tablets": [
         {
           "center": [
-            7112.0,
+            7432.0,
             574.0
           ],
           "power": "wave"

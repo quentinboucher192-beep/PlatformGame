@@ -642,6 +642,36 @@ TEST_CASE("Mounts (2.168): the wyverne flies over the chasms of Les Pics d'Orage
     }
 }
 
+TEST_CASE("Mounts (2.168.1): tamed near the pit, the runner still crosses the slabs after a short hesitation at the edge") {
+    LevelRide r("drakonys_01", "drake_coureur", 140, 40);  // tile 140: little run-up (the slabs crumble in 0.4 s)
+    REQUIRE(r.w && r.p().mounted());
+    const float edge = (143 + 4) * 16.0f, end = (143 + 34 + 2) * 16.0f;
+    int i = 0;
+    for (; i < 600 && r.p().feet().x < edge - 8.0f; ++i) r.step(held(1, 0));
+    for (int k = 0; k < 12; ++k, ++i) r.step(held(0, 0));  // 0.1 s of hesitation
+    for (; i < 900 && r.p().feet().x < end; ++i) r.step(held(1, 0));
+    CHECK(r.p().feet().x >= end);
+    CHECK(r.p().alive() && r.p().mounted());
+}
+
+TEST_CASE("Mounts (2.168.1): the wyverne let go over the landing comes to rest on it, not in the next room") {
+    for (const auto& [id, pen, room, floor] : std::vector<std::tuple<std::string, int, int, int>>{{"drakonys_03", 144, 164, 38}, {"drakonys_04", 87, 107, 40}}) {
+        LevelRide r(id, "wyverne", pen, floor);
+        REQUIRE(r.w && r.p().mounted());
+        const float land = (room + 4 + 34) * 16.0f, past = land + 24 * 16.0f;
+        int i = 0;
+        for (; i < 1200 && r.p().feet().x < (room + 2) * 16.0f; ++i) r.step(held(1, 0));
+        r.step(held(1, 0, true, true));
+        for (; i < 1800 && r.p().feet().x < land + 8.0f; ++i) r.step(held(1, 0, true));
+        for (; i < 2400 && !r.p().grounded(); ++i) r.step(held(0, 0));  // everything released
+        for (int k = 0; k < 120; ++k) r.step(held(0, 0));
+        CHECK(r.p().grounded());
+        CHECK(r.p().feet().x >= land);
+        CHECK(r.p().feet().x < past);
+        CHECK(r.p().alive() && r.p().mounted());
+    }
+}
+
 TEST_CASE("Mounts (2.168): the climber goes straight up the 20-tile wall of Le Col de Givre") {
     LevelRide r("drakonys_02", "drake_grimpeur", 132, 34);
     REQUIRE(r.w && r.p().mounted());
