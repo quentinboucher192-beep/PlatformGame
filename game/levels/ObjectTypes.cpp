@@ -474,9 +474,20 @@ std::vector<ObjectTypeInfo> build() {
                    pBool("visible", "Visible (brume toxique)", true),
                    pBool("shieldProtects", "Le bouclier protège", true),
                    pBool("active", "Active au départ", true, "Sinon, un événement l'active"),
-                   pEnum("style", "Apparence", "toxic", {"toxic", "plasma", "abyss", "embers", "souls", "snow"},
-                         {"Brume toxique", "Plasma d'étoile", "Eaux abyssales", "Braises sous la cendre", "Âmes de l'ossuaire"}),
-                   pBool("bounce", "Projette vers le haut", false)};
+                   pEnum("style", "Apparence", "toxic", {"toxic", "plasma", "abyss", "embers", "souls", "rising", "snow"},
+                         {"Brume toxique", "Plasma d'étoile", "Eaux abyssales", "Braises sous la cendre", "Âmes de l'ossuaire",
+                          "Lave montante (tour)"}),
+                   pBool("bounce", "Projette vers le haut", false),
+                   // 2.171: a tower's rising lava (style « rising », docs/LEVEL_FORMAT.md « Lave montante »).
+                   pStr("speeds", "Lave montante : vitesses", "0:1", PropType::String,
+                        "Hauteur atteinte (cases au-dessus du bas de la zone) : vitesse (cases par seconde), séparées par des "
+                        "virgules. Ex. 0:1.1,40:1.3"),
+                   pFloat("margin", "Lave montante : marge (cases)", 10, 0, 40, 1,
+                          "À la réapparition, la lave revient où le checkpoint l'a vue, jamais plus près du joueur que cette marge"),
+                   pFloat("grace", "Lave montante : pause (s)", 2, 0, 10, 0.5f, "Le temps où elle reste figée après une réapparition"),
+                   pFloat("level", "Lave montante : niveau de départ", 0, 0, 1, 0.05f, "Part de la zone déjà sous la lave au départ")};
+        t.help = "Lave montante : elle monte du bas de la zone et s'arrête en haut ; la toucher est mortel. Placez une zone "
+                 "désactivée au départ et allumez-la par un événement (un déclencheur).";
         add(t);
     }
     {
@@ -871,6 +882,7 @@ std::vector<PaletteEntry> buildPalette() {
     add("Lave", "liquid", {{"kind", "lava"}});
     add("Eau glacée", "liquid", {{"kind", "icewater"}});
     add("Zone de dégâts", "damage_zone");
+    add("Lave montante", "damage_zone", {{"style", "rising"}, {"active", false}, {"speeds", "0:1.1"}}, {640, 1600});
     add("Zone de ralentissement", "slow_zone");
     add("Laser ancien", "laser");
     for (const char* t : {"player_start", "checkpoint", "exit", "shard", "relic", "health_orb", "energy_orb"}) add("", t);

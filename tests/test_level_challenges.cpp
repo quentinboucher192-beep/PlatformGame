@@ -14,6 +14,7 @@
 #include "game/content/ContentDatabase.h"
 #include "game/enemies/Enemy.h"
 #include "game/gameplay/Entity.h"
+#include "game/gameplay/entities/Entities.h"
 #include "game/gameplay/GameWorld.h"
 #include "tests/TestFramework.h"
 
@@ -22,7 +23,7 @@ using namespace cosmic;
 namespace {
 constexpr float T = 16.0f;
 constexpr float DT = 1.0f / 120.0f;
-const char* kLevels[] = {"sylvanox_04", "pyralis_04", "glacior_04"};
+const char* kLevels[] = {"sylvanox_04", "glacior_04"};  // 2.171: Pyralis 4 is the tower (its own tests below)
 
 struct Trial {
     ContentDatabase content;
@@ -291,67 +292,73 @@ TEST_CASE("trials: Sylvanox — crystal walls are broken by a dash in mid-air") 
 
 // ------------------------------------------------------------------- Pyralis
 
-TEST_CASE("trials: Pyralis — the crucible is entered by ground-pounding three cracked floors, one after the other") {
-    Trial t("pyralis_04");
-    float rx = 0, f = 0;
-    CHECK(t.room("pound", rx, f));
-    t.spawn(rx + 8, f);
-    // Where to pound on each level (the cracked slab moves from one side to the other).
-    const float spots[3] = {rx + 8.0f, rx + 18.0f, rx + 4.0f};
-    for (int level = 0; level < 3; ++level) {
-        float before = t.y();
-        int jumpTick = -1;
-        bool done = false;
-        for (int i = 0; i < 120 * 8 && !done; ++i) {
-            float dx = spots[level] - t.x();
-            PlayerInput in = move(std::abs(dx) > 0.3f ? dx : 0.0f);
-            if (level == 1 && t.p().grounded() && t.x() > rx + 10.5f && t.x() < rx + 11.2f && jumpTick < 0) {
-                in = move(1.0f, true);  // over the lava pocket
-                jumpTick = 0;
-            }
-            if (jumpTick >= 0 && jumpTick < 40) in.held[static_cast<int>(Action::Jump)] = true;
-            if (std::abs(dx) <= 0.3f && t.p().grounded() && jumpTick < 0) {
-                in = move(0.0f, true);
-                jumpTick = 0;
-            } else if (jumpTick >= 0) {
-                ++jumpTick;
-                if (std::abs(dx) <= 0.6f && jumpTick == 20) {
-                    in = press(Action::Attack);
-                    in.move.y = 1.0f;
-                    in.held[static_cast<int>(Action::MoveDown)] = true;
-                }
-                if (jumpTick > 30 && t.p().grounded()) jumpTick = -1;
-            }
-            t.step(in);
-            done = t.p().grounded() && t.y() > before + 4.0f;
-        }
-        std::printf("  dalle %d : y %.1f -> %.1f\n", level + 1, before, t.y());
-        CHECK(done);
-        CHECK(t.y() < before + 5.5f);  // one floor at a time
-    }
-    for (int i = 0; i < 600 && t.x() < rx + 23.0f; ++i) t.step(move(1.0f));
-    CHECK(t.x() > rx + 23.0f);
-    CHECK(std::abs(t.y() - (f + 15)) < 0.5f);
+// 2.171: « La Tour de Magma » (tools/levelgen/pyralis_04.py): the lava rises from the hall, each checkpoint
+// remembers its height, a death brings it back there (never closer than 10 tiles), still for 2 s.
+DamageZoneEntity* towerLava(Trial& t) {
+    for (auto& e : t.w->entities())
+        if (e->id() == "tower_lava") return dynamic_cast<DamageZoneEntity*>(e.get());
+    return nullptr;
+}
+float lavaHeight(Trial& t) { return 300.0f - towerLava(t)->surfaceY() / T; }  // tiles above the hall floor
+void tick(Trial& t, float seconds) {
+    for (int i = 0; i < static_cast<int>(seconds * 120); ++i) t.w->fixedUpdate(PlayerInput{}, DT);
 }
 
-TEST_CASE("trials: Pyralis — the heat chimneys carry a glider to the high ledge, under the spiked vault") {
+TEST_CASE("trials: Pyralis — the tower's lava wakes at the first chimney, rises at its speed and kills") {
     Trial t("pyralis_04");
-    float rx = 0, f = 0;
-    CHECK(t.room("vents", rx, f));
-    t.spawn(rx + 1.5f, f);
-    int hurt = 0;
-    bool ok = false;
-    for (int i = 0; i < 120 * 12 && !ok; ++i) {
-        int before = t.p().health;
-        // Glide (hold jump) until above the high ledge, then drop onto it.
-        PlayerInput in = move(1.0f, i == 30, i > 30 && t.x() < rx + 37.5f);
-        t.step(in);
-        if (t.p().health < before) ++hurt;
-        if (t.y() > f + 2.5f) break;
-        ok = t.x() > rx + 39.0f && t.p().grounded() && std::abs(t.y() - (f - 6)) < 0.5f;
+    CHECK(towerLava(t) != nullptr);
+    if (!towerLava(t)) return;
+    t.w->startAt({8 * T, 300 * T});
+    tick(t, 3.0f);
+    CHECK(lavaHeight(t) < -1.9f);  // asleep under the hall
+    t.w->startAt({52 * T, 300 * T});  // the trigger at the foot of the hall's chimney
+    tick(t, 1.0f);
+    const float h0 = lavaHeight(t);
+    t.w->startAt({52 * T, 286 * T});  // out of its way, on the first floor
+    tick(t, 2.5f);
+    std::printf("  lave : %.2f -> %.2f\n", h0, lavaHeight(t));
+    CHECK(std::abs(lavaHeight(t) - h0 - 1.6f * 2.5f) < 0.3f);
+    t.w->startAt({20 * T, 300 * T});  // back down in the hall: under it
+    tick(t, 0.2f);
+    CHECK(!t.p().alive());
+}
+
+TEST_CASE("trials: Pyralis — after a death the lava comes back where the checkpoint saw it, 10 tiles under at most") {
+    for (float wait : {0.0f, 6.0f}) {
+        Trial t("pyralis_04");
+        t.w->startAt({52 * T, 300 * T});
+        tick(t, 0.2f);
+        t.w->startAt({30 * T, 286 * T});  // out of its way on the first floor, short of its checkpoint
+        tick(t, wait);  // the lava rises 1.6 tiles a second
+        t.w->startAt({54 * T, 286 * T});  // the first floor's checkpoint (height 14), taken at once
+        tick(t, 2.0f / 120.0f);
+        const float seen = lavaHeight(t);
+        tick(t, 3.0f);
+        t.p().kill(*t.w);
+        for (int i = 0; i < 120 * 6 && !(t.p().alive() && !t.p().respawning()); ++i) t.w->fixedUpdate(PlayerInput{}, DT);
+        const float back = lavaHeight(t);
+        tick(t, 1.0f);  // its 2 s pause began with the respawn, before Nova is back in control
+        const float held = lavaHeight(t);
+        std::printf("  attente %.1f : vue %.2f, après la mort %.2f, 1 s plus tard %.2f\n", wait, seen, back, held);
+        CHECK(t.p().alive());
+        CHECK(back <= std::min(seen, 14.0f - 10.0f) + 0.3f);
+        CHECK(back >= std::min(seen, 14.0f - 10.0f) - 0.3f);
+        CHECK(std::abs(held - back) < 0.05f);  // the pause
     }
-    std::printf("  cheminées : arrivée %d, x=%.1f y=%.1f, blessé %d\n", ok, t.x(), t.y(), hurt);
-    CHECK(ok);
+}
+
+TEST_CASE("trials: Pyralis — the Crucible Heart waits at the top of the tower, its fall opens the exit") {
+    Trial t("pyralis_04");
+    t.spawn(56, 42);  // the arena's floor (height 258), out of the chimney
+    bool sawBoss = false;
+    for (int i = 0; i < 120 * 40 && t.w->state() != WorldState::Completed; ++i) {
+        for (const auto& e : t.w->enemies())
+            if (e->def().isBoss) sawBoss = true;
+        t.step(move(-1.0f));
+    }
+    std::printf("  tour : boss vu %d, état %d, x=%.1f\n", sawBoss, static_cast<int>(t.w->state()), t.x());
+    CHECK(sawBoss);
+    CHECK(t.w->state() == WorldState::Completed);
 }
 
 // ------------------------------------------------------------------- Glacior

@@ -105,7 +105,7 @@ struct Ambush {
 }  // namespace
 
 TEST_CASE("ambushes: a fall keeps the ambush as it was, Nova takes it up at the same wave") {
-    CHECK(kSimulationVersion == 26);  // 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie); 22: own streams and zone clocks; 21: a power stands Nova up where there is room; 20: the slide off the walls; 2.71: the attack upwards and downwards; 2.76: bosses by parts, bounded flight; 17: every boss by parts; 18: the guard after a dash; 19: the held start
+    CHECK(kSimulationVersion == 27);  // 27: the rising lava of a tower; 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie); 22: own streams and zone clocks; 21: a power stands Nova up where there is room; 20: the slide off the walls; 2.71: the attack upwards and downwards; 2.76: bosses by parts, bounded flight; 17: every boss by parts; 18: the guard after a dash; 19: the held start
     CHECK(kRankingGeneration == 9);  // 2.112: every record starts again (the player asked for it); the ambushes' rule of 2.62.2 stays
     Ambush a;
     a.steps(30);

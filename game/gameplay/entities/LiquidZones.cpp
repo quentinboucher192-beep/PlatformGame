@@ -28,7 +28,7 @@ void DamageZoneEntity::renderMagma(RenderContext& ctx) const {
     // La Forge en Boucle (docs/HORLOGER.md): a lava flow (style « coulee ») runs along the floor from the wall it comes
     // from: the same pool, its front (a soft edge of its sheet) running out over the floor.
     const bool flow = obj_.propStr("style", "toxic") == "coulee";
-    const bool pool = flow || box.w >= box.h;
+    const bool pool = flow || box.w >= box.h || rising_;
     if (warnLeft_ > 0.0f && level_ < 0.99f) {
         const float near = 1.0f - std::clamp(warnLeft_ / 3.0f, 0.0f, 1.0f);  // brighter as it comes
         if (pool) drawLiquidWarning(ctx, box.x, box.right(), box.bottom(), box.y, look, t, near);

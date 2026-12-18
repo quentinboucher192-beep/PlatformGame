@@ -277,6 +277,7 @@ void Hud::render(UIContext& ui, GameWorld& w, const WorldView& view, const Level
         } else {
             drawBlock(ui, kStatusBlock, [&] { drawStatus(ui, w, settings); });
             if (settings.showInputHints) drawInteractPrompt(ui, w, view);
+            drawLavaGauge(ui, w, view);
         }
         // 2.129: over each boss fighting without being the level's boss (an ambush's guardians), its floating bar: after
         // the blocks, the names and the prompt (it keeps off them), before the level's messages (off last frame's).
@@ -289,6 +290,26 @@ void Hud::render(UIContext& ui, GameWorld& w, const WorldView& view, const Level
         titleRects_.clear();
     }
     drawCinematic(ui, w);
+}
+
+void Hud::drawLavaGauge(UIContext& ui, GameWorld& w, const WorldView& view) {
+    const DamageZoneEntity* lava = nullptr;
+    for (const auto& e : w.entities())
+        if (auto* d = dynamic_cast<const DamageZoneEntity*>(e.get()); d && d->rising() && d->magmaLevel() > 0.0f) lava = d;
+    if (!lava || !w.player().alive()) return;
+    const float surface = lava->surfaceY();
+    if (surface <= view.visibleWorld().bottom()) return;  // in sight: the lava says it itself
+    const long tiles = std::max(1L, std::lround((surface - w.player().box.bottom()) / 16.0f));
+    const std::string text = "Lave : " + std::to_string(tiles) + (tiles > 1 ? " cases sous vous" : " case sous vous");
+    // A pill at the bottom of the screen, its glow stronger as the lava comes.
+    const float near = std::clamp(1.0f - static_cast<float>(tiles - 4) / 16.0f, 0.0f, 1.0f);
+    const float f = ui.fitFont(text, FontFace::Bold, 17, ui.screenW() - ui.s(40), 0.6f);
+    const Vec2 size = ui.text().measure(text, FontFace::Bold, ui.s(f));
+    const Rect box{ui.screenW() * 0.5f - size.x * 0.5f - ui.s(16), ui.screenH() - size.y - ui.s(34), size.x + ui.s(32), size.y + ui.s(14)};
+    const float pulse = 0.5f + 0.5f * std::sin(w.time() * (4.0f + 6.0f * near));
+    ui.r().fillRect(box, Color{40, 10, 4, static_cast<uint8_t>(190 + 40 * near)});
+    ui.r().fillRect({box.x, box.bottom() - ui.s(3), box.w, ui.s(3)}, Color{255, 110, 40, static_cast<uint8_t>(120 + 135 * near * pulse)});
+    ui.label(text, box.center(), f, Color{255, 200, 120, 255}, Align::Center, FontFace::Bold, VAlign::Middle);
 }
 
 // ------------------------------------------------------------------ layout

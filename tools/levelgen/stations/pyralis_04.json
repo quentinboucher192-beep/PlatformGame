@@ -4,148 +4,103 @@
     {
       "label": "",
       "movement": [],
+      "needs": [],
+      "pos": [
+        112.0,
+        4800.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "Les Remparts",
+      "movement": [],
+      "needs": [],
+      "pos": [
+        864.0,
+        4576.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "La Fonderie",
+      "movement": [],
+      "needs": [],
+      "pos": [
+        160.0,
+        3968.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "Les Soufflets",
+      "movement": [],
       "needs": [
         [
           "glide"
         ]
       ],
       "pos": [
-        64.0,
-        640.0
+        864.0,
+        3328.0
       ],
       "reachable": true
     },
     {
-      "label": "Seuil I",
+      "label": "Les Chaînes",
       "movement": [],
       "needs": [
         [
-          "wave",
-          "charge_shot"
+          "grapple"
         ]
       ],
       "pos": [
-        1792.0,
-        544.0
+        160.0,
+        2656.0
       ],
       "reachable": true
     },
     {
-      "label": "Galerie II",
+      "label": "Les Leviers",
       "movement": [],
       "needs": [
         [
-          "ground_pound"
+          "dash"
         ]
       ],
       "pos": [
-        3008.0,
-        352.0
+        864.0,
+        1984.0
       ],
       "reachable": true
     },
     {
-      "label": "Croisée III",
+      "label": "La Couronne",
       "movement": [],
-      "needs": [],
+      "needs": [
+        [
+          "grapple"
+        ],
+        [
+          "dash"
+        ]
+      ],
       "pos": [
-        4480.0,
-        592.0
+        160.0,
+        1312.0
       ],
       "reachable": true
     },
     {
-      "label": "Antre IV",
+      "label": "Le Sommet",
       "movement": [],
       "needs": [],
       "pos": [
-        5152.0,
-        592.0
+        832.0,
+        672.0
       ],
       "reachable": true
     }
   ],
   "slots": 4,
-  "stations": [
-    {
-      "mid": false,
-      "section": "",
-      "sign": [
-        144.0,
-        640.0
-      ],
-      "tablets": [
-        {
-          "center": [
-            200.0,
-            574.0
-          ],
-          "power": "glide"
-        }
-      ],
-      "upcoming": [
-        "glide"
-      ]
-    },
-    {
-      "mid": false,
-      "section": "Seuil I",
-      "sign": [
-        2344.0,
-        352.0
-      ],
-      "tablets": [
-        {
-          "center": [
-            2400.0,
-            286.0
-          ],
-          "power": "wave"
-        }
-      ],
-      "upcoming": [
-        "wave"
-      ]
-    },
-    {
-      "mid": false,
-      "section": "Galerie II",
-      "sign": [
-        3088.0,
-        352.0
-      ],
-      "tablets": [
-        {
-          "center": [
-            3144.0,
-            286.0
-          ],
-          "power": "ground_pound"
-        }
-      ],
-      "upcoming": [
-        "ground_pound"
-      ]
-    },
-    {
-      "mid": false,
-      "section": "Antre IV",
-      "sign": [
-        5232.0,
-        592.0
-      ],
-      "tablets": [
-        {
-          "center": [
-            5288.0,
-            526.0
-          ],
-          "power": "wave"
-        }
-      ],
-      "upcoming": [
-        "wave"
-      ]
-    }
-  ]
+  "stations": []
 }

@@ -298,6 +298,13 @@ public:
     float magmaLevel() const { return level_; }
     Rect magmaBody() const;
     bool warning() const { return warnLeft_ > 0.0f; }
+    /// 2.171, style « rising » (docs/LEVEL_FORMAT.md « Lave montante »): the lava of a tower, rising from the bottom of
+    /// its box at the speed of the height it has reached (« speeds »: "tiles above the bottom:tiles per second,…"),
+    /// stopping at its top; touching it is death. Each checkpoint taken remembers where it was; a respawn puts it back
+    /// there, never closer than « margin » tiles under the player, and holds it « grace » seconds.
+    bool rising() const { return rising_; }
+    float surfaceY() const { return magmaBody().y; }
+    void onPlayerRespawn(GameWorld& w) override;
 
 private:
     void renderMagma(RenderContext& ctx) const;
@@ -317,6 +324,14 @@ private:
     float warnLeft_ = 0.0f;
     float enemyTick_ = 0.0f;
     std::vector<float> hidden_;
+    // 2.171, style « rising » (simulation): the speeds by height, the hold after a respawn, the level remembered by the
+    // last checkpoint taken.
+    bool rising_ = false;
+    std::vector<std::pair<float, float>> speeds_;  // (tiles above the bottom, tiles per second), by height
+    float grace_ = 0.0f;
+    float cpLevel_ = 0.0f;
+    std::string cpSeen_;
+    float riseSpeed() const;
 };
 
 class SlowZoneEntity : public LevelEntity {

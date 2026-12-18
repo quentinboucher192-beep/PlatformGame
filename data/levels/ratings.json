@@ -628,25 +628,25 @@
     "pyralis_04": {
       "components": {
         "boss": 7.17,
-        "checkpoints": 0.71,
-        "enemies": 3.33,
-        "hazards": 3.75,
-        "healing": -0.12,
-        "jumps": 2.73,
-        "length": 0.62,
+        "checkpoints": 0.55,
+        "enemies": 0.53,
+        "hazards": 1.53,
+        "healing": -0.09,
+        "jumps": 5.37,
+        "length": 0.84,
         "timer": 0.0
       },
       "facts": {
-        "deadly_jumps": 3,
-        "enemies": 21,
-        "hazards": 20,
-        "heal_per_100_tiles": 0.97,
-        "longest_checkpoint_gap": 118.93,
-        "precise_jumps": 4
+        "deadly_jumps": 5,
+        "enemies": 5,
+        "hazards": 19,
+        "heal_per_100_tiles": 0.71,
+        "longest_checkpoint_gap": 77.73,
+        "precise_jumps": 28
       },
-      "raw": 18.19,
-      "route_tiles": 412.6,
-      "score": 4.0,
+      "raw": 15.9,
+      "route_tiles": 559.62,
+      "score": 3.5,
       "version": 2
     },
     "sylvanox_01": {

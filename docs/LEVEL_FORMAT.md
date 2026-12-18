@@ -138,7 +138,7 @@ absente prend sa valeur par défaut.
 |---|---|
 | Terrain | `solid` — `material` : `ruin_stone`, `ancient_metal`, `crystal`, `root` (Sylvanox), `basalt`, `obsidian`, `forge_metal` (Pyralis), `glacier_ice` (glissante), `snow_rock`, `frost_metal` (Glacior) |
 | Plateformes | `oneway` (`style` : `ruin_bridge`, `tech_ledge`, `root_branch`, `basalt_ledge`, `chain_grate`, `ice_ledge`, `snow_bridge`), `moving_platform` (2.33 : `orbit` — elle tourne autour de sa place, `dx` / `dy` = rayons de l'ellipse, `phase` = angle de départ, signe de `dx` = sens), `crumble_platform` (`style` : `ruins`, `basalt`, `ice`, `star` ; 2.33 : `onEvent` — elle ne cède qu'à une action `activate` / `break`, et reste cassée), `power_gate` (`power` : `dash` mur de cristal, `teleport` barrière de phase, `wave` barrière d'énergie — aussi dissoute par le Tir chargé —, `impulse` rocher fissuré, `shield` rideau de plasma, `ground_pound` sol fissuré), `bounce_pad`, `ladder`, `bubble` (2.64 : bulle porteuse — elle part quand Nova s'y pose, la porte de `dx`, `dy` à `speed` px/s, éclate au bout et renaît à sa place après `respawn` s) |
-| Dangers | `spikes`, `liquid` (`kind` : `acid`, `water`, `lava`, `icewater` — l'eau et l'eau glacée se nagent), `damage_zone` (2.33 : `active` faux = éteinte jusqu'à un `enable` ; `style` : `toxic`, `plasma`, `abyss`, `embers`, `souls`, `magma` — 2.128 : chaque style est un liquide dessiné par `game/gameplay/LiquidBody.h`, bassin si la zone est plus large que haute, rideau sinon (un voile translucide, sauf la cascade de `magma`) ; `bounce` : projette vers le haut), `slow_zone` (`style` du nuage : `spores`, `frost`, `ash`), `laser` |
+| Dangers | `spikes`, `liquid` (`kind` : `acid`, `water`, `lava`, `icewater` — l'eau et l'eau glacée se nagent), `damage_zone` (2.33 : `active` faux = éteinte jusqu'à un `enable` ; `style` : `toxic`, `plasma`, `abyss`, `embers`, `souls`, `magma`, `rising` — 2.171 : la lave montante d'une tour, voir plus bas — 2.128 : chaque style est un liquide dessiné par `game/gameplay/LiquidBody.h`, bassin si la zone est plus large que haute, rideau sinon (un voile translucide, sauf la cascade de `magma`) ; `bounce` : projette vers le haut), `slow_zone` (`style` du nuage : `spores`, `frost`, `ash`), `laser` |
 | Gameplay | `player_start`, `checkpoint` (`label` ; `optional` : point d'une route alternative ou d'un détour, que le détecteur de raccourcis n'exige pas), `exit`, `shard`, `relic`, `health_orb` (`amount`, 2 par défaut ; 2.33 : `hidden` — invisible et intouchable jusqu'à une action `spawn` / `activate`), `energy_orb`, `power_unlock` (`power` parmi les 10 pouvoirs), `heart_container` (`hearts` : cœurs maximum en plus pour le niveau) |
 | Interactifs | `door`, `lever`, `receptor` (activé par l'Onde ou le Tir chargé), `sign`, `grapple_point` (point d'ancrage du Grappin) |
 | Ennemis | `enemy` (`enemy` = identifiant de définition, `patrol`, `faceLeft`, `dormant`, `boss`) |
@@ -334,3 +334,19 @@ l'empreinte de gameplay. La fiche du niveau affiche toujours « Dégâts reçus 
 ---
 
 [← Retour à l'accueil (README)](../README.md)
+
+## Lave montante (2.171)
+
+Une `damage_zone` de `style` `rising` (palette de l'éditeur : « Lave montante ») monte du bas de sa zone et
+s'arrête en haut ; la toucher tue. Elle part éteinte (`active` faux) et un événement l'allume (`enable`, en
+général l'`enter` d'un déclencheur) ; `disable` la fige là où elle est.
+
+| Propriété | Sens |
+|---|---|
+| `speeds` | `hauteur:vitesse` séparés par des virgules : à partir de cette hauteur (cases au-dessus du bas de la zone), cette vitesse (cases par seconde). Ex. `0:1.6,16:1.08` |
+| `level` | part de la zone déjà sous la lave au départ (0 à 1) |
+| `margin` | à la réapparition, la lave revient à la hauteur qu'avait vue le dernier checkpoint, jamais à moins de `margin` cases sous le joueur (10) |
+| `grace` | secondes où elle reste figée après une réapparition (2) |
+
+Le HUD montre la distance de la lave quand elle est sous l'écran. Exemple : `pyralis_04`, « La Tour de Magma »
+(`tools/levelgen/pyralis_04.py`). Règle de simulation : `kSimulationVersion` 27.

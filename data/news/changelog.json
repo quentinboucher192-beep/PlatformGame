@@ -1,4 +1,10 @@
 {
+  "2.171.0": [
+    "Nouveau niveau : « La Tour de Magma » remplace « Le Creuset Profond » (Pyralis 4). La lave monte dans une tour : six étages à traverser à gauche puis à droite, chacun avec ses pièges (marches qui s'effondrent, lasers, courants chauds, grappin, murs à briser au dash, levier), et le Cœur du Creuset au sommet.",
+    "Après une mort, la lave revient à la hauteur qu'elle avait au dernier checkpoint, jamais à moins de 10 cases sous vous, puis reste figée 2 secondes. Une jauge en bas de l'écran dit à combien de cases elle se trouve quand on ne la voit plus.",
+    "Éditeur de niveau : nouvelle entité « Lave montante » (vitesses par hauteur, marge, pause, niveau de départ), à allumer par un déclencheur.",
+    "Les anciens records de Pyralis 4 restent à part : le nouveau niveau a ses propres classements."
+  ],
   "2.170.3": [
     "Un événement lancé sur le site est vu par les joueurs déjà dans le jeu en 2 minutes au plus (au lieu de 10).",
     "Menu principal : plusieurs événements en même temps s'affichent tour à tour (« 1/2 », 6 secondes chacun).",

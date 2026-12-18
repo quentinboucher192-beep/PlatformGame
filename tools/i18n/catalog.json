@@ -5723,7 +5723,6 @@
    "fr": "Antre IV",
    "where": [
     "data/levels/glacior_04.json",
-    "data/levels/pyralis_04.json",
     "data/levels/sylvanox_04.json"
    ]
   },
@@ -6293,6 +6292,12 @@
    "fr": "Après un point de contrôle",
    "where": [
     "ui/screens/BossStatsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Après une mort, la lave revient à la hauteur qu'elle avait au dernier checkpoint, jamais à moins de 10 cases sous vous, puis reste figée 2 secondes. Une jauge en bas de l'écran dit à combien de cases elle se trouve quand on ne la voit plus.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -8706,6 +8711,12 @@
    ]
   },
   {
+   "fr": "Au cœur de Pyralis, la lave monte dans une tour de la forge. Grimpez étage après étage, sans vous arrêter, jusqu'au Cœur du Creuset qui veille au sommet.",
+   "where": [
+    "data/levels/pyralis_04.json"
+   ]
+  },
+  {
    "fr": "Au cœur du nid",
    "where": [
     "data/achievements/achievements.json"
@@ -8733,12 +8744,6 @@
    "fr": "Au fond des abysses",
    "where": [
     "data/achievements/achievements.json"
-   ]
-  },
-  {
-   "fr": "Au fond des forges, le creuset bouillonne : radeaux de basalte sur la lave, cheminées brûlantes, pistons, fonderie à franchir à temps. Son cœur vivant vous attend.",
-   "where": [
-    "data/levels/pyralis_04.json"
    ]
   },
   {
@@ -27227,7 +27232,6 @@
    "fr": "Croisée III",
    "where": [
     "data/levels/glacior_04.json",
-    "data/levels/pyralis_04.json",
     "data/levels/sylvanox_04.json"
    ]
   },
@@ -28257,6 +28261,12 @@
    "where": [
     "data/achievements/achievements.json",
     "data/enemies/crucible_heart.json"
+   ]
+  },
+  {
+   "fr": "Cœur du Creuset vaincu",
+   "where": [
+    "data/levels/pyralis_04.json"
    ]
   },
   {
@@ -43547,7 +43557,6 @@
    "fr": "Galerie II",
    "where": [
     "data/levels/glacior_04.json",
-    "data/levels/pyralis_04.json",
     "data/levels/sylvanox_04.json"
    ]
   },
@@ -46974,6 +46983,12 @@
    "fr": "Hauteur : {0} px",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "Hauteur atteinte (cases au-dessus du bas de la zone) : vitesse (cases par seconde), séparées par des virgules. Ex. 0:1.1,40:1.3",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -53905,7 +53920,6 @@
    "fr": "L'épreuve commence. Aucun raccourci : seulement vous et la grotte.",
    "where": [
     "data/levels/glacior_04.json",
-    "data/levels/pyralis_04.json",
     "data/levels/sylvanox_04.json"
    ]
   },
@@ -54500,6 +54514,12 @@
    ]
   },
   {
+   "fr": "La cheminée est fermée : le levier est juste au-dessus, en arrière.",
+   "where": [
+    "data/levels/pyralis_04.json"
+   ]
+  },
+  {
    "fr": "La cheville d'acier, verrouillée par deux réacteurs. Sa garde défend le talon de Titanus. Une longue expédition sur trois étages : embuscades géantes, écluses et monte-charge à plusieurs.",
    "where": [
     "data/raids/asterion/jambe_droite/zone_7.json"
@@ -54670,7 +54690,8 @@
   {
    "fr": "La Couronne",
    "where": [
-    "data/levels/noyau_02.json"
+    "data/levels/noyau_02.json",
+    "data/levels/pyralis_04.json"
    ]
   },
   {
@@ -54995,6 +55016,12 @@
    "where": [
     "server/site/api.js",
     "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "La Fonderie",
+   "where": [
+    "data/levels/pyralis_04.json"
    ]
   },
   {
@@ -55394,6 +55421,18 @@
    "fr": "La lave déborde du creuset ! Restez en hauteur",
    "where": [
     "data/raids/horloger/forge/zone_1.json"
+   ]
+  },
+  {
+   "fr": "La lave monte ! Grimpez !",
+   "where": [
+    "data/levels/pyralis_04.json"
+   ]
+  },
+  {
+   "fr": "La lave se réveille",
+   "where": [
+    "data/levels/pyralis_04.json"
    ]
   },
   {
@@ -56792,6 +56831,18 @@
    ]
   },
   {
+   "fr": "La Tour de Magma",
+   "where": [
+    "data/levels/pyralis_04.json"
+   ]
+  },
+  {
+   "fr": "La tour de magma... Dès que la lave se réveille, il faudra monter sans s'arrêter.",
+   "where": [
+    "data/levels/pyralis_04.json"
+   ]
+  },
+  {
    "fr": "La tour des cuves s'enfonce sous la lave... frappez le sol pour descendre.",
    "where": [
     "data/levels/pyralis_01.json"
@@ -57309,9 +57360,63 @@
    ]
   },
   {
+   "fr": "Lave : {0} case sous vous",
+   "where": [
+    "game/gameplay/Hud.cpp"
+   ]
+  },
+  {
+   "fr": "Lave : {0} cases sous vous",
+   "where": [
+    "game/gameplay/Hud.cpp"
+   ]
+  },
+  {
    "fr": "Lave haute pendant (s)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Lave montante",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Lave montante (tour)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Lave montante : elle monte du bas de la zone et s'arrête en haut ; la toucher est mortel. Placez une zone désactivée au départ et allumez-la par un événement (un déclencheur).",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Lave montante : marge (cases)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Lave montante : niveau de départ",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Lave montante : pause (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Lave montante : vitesses",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -58200,18 +58305,6 @@
    ]
   },
   {
-   "fr": "Le creuset ne pardonne rien : la lave attend la moindre hésitation.",
-   "where": [
-    "data/levels/pyralis_04.json"
-   ]
-  },
-  {
-   "fr": "Le Creuset Profond",
-   "where": [
-    "data/levels/pyralis_04.json"
-   ]
-  },
-  {
    "fr": "Le cristal où la Liche a enfermé son âme, posé sur un autel de sa crypte. Tant qu'il tient, rien ne peut la blesser : brisez-le.",
    "where": [
     "data/enemies/phylactere.json"
@@ -58516,6 +58609,12 @@
    "fr": "LE CŒUR DU CREUSET",
    "where": [
     "data/enemies/crucible_heart.json"
+   ]
+  },
+  {
+   "fr": "Le Cœur du Creuset s'éteint. La sortie est ouverte.",
+   "where": [
+    "data/levels/pyralis_04.json"
    ]
   },
   {
@@ -61126,8 +61225,7 @@
     "data/levels/aethra_03.json",
     "data/levels/drakonys_01.json",
     "data/levels/drakonys_05.json",
-    "data/levels/noyau_02.json",
-    "data/levels/pyralis_04.json"
+    "data/levels/noyau_02.json"
    ]
   },
   {
@@ -61853,6 +61951,12 @@
    ]
   },
   {
+   "fr": "Le Sommet",
+   "where": [
+    "data/levels/pyralis_04.json"
+   ]
+  },
+  {
    "fr": "Le sternum, cuirassé de deux plaques à briser ensemble, à 3 s près : le groupe se partage ; le cœur pulse sous le métal et des barrières le défendent.",
    "where": [
     "data/raids/asterion/torse/zone_4.json"
@@ -61934,6 +62038,12 @@
    "fr": "Le temps figé",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Le temps où elle reste figée après une réapparition",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -62944,6 +63054,12 @@
    ]
   },
   {
+   "fr": "Les anciens records de Pyralis 4 restent à part : le nouveau niveau a ses propres classements.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les anciens veillent.",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -63173,6 +63289,12 @@
    "fr": "Les champignons rebondissants",
    "where": [
     "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
+   "fr": "Les Chaînes",
+   "where": [
+    "data/levels/pyralis_04.json"
    ]
   },
   {
@@ -64130,6 +64252,12 @@
    ]
   },
   {
+   "fr": "Les Leviers",
+   "where": [
+    "data/levels/pyralis_04.json"
+   ]
+  },
+  {
    "fr": "les marques de l'heure d'avant reviennent",
    "where": [
     "game/raid/SentinelleRoutine.cpp"
@@ -64659,6 +64787,12 @@
    ]
   },
   {
+   "fr": "Les Remparts",
+   "where": [
+    "data/levels/pyralis_04.json"
+   ]
+  },
+  {
    "fr": "Les Remparts gelés se protègent de face : passez-leur dans le dos, ou Frappe sismique !",
    "where": [
     "data/levels/glacior_03.json"
@@ -65007,6 +65141,12 @@
    "fr": "Les sons de fin de phase d'un boss, du point de contrôle et du regroupement d'équipe se font de nouveau entendre.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les Soufflets",
+   "where": [
+    "data/levels/pyralis_04.json"
    ]
   },
   {
@@ -67409,12 +67549,6 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
-   ]
-  },
-  {
-   "fr": "Martèlement au sol : brisez les dalles fissurées, une par une.",
-   "where": [
-    "data/levels/pyralis_04.json"
    ]
   },
   {
@@ -70377,6 +70511,12 @@
    "fr": "Montez au crochet de la couronne avant les autres : c'est le plus long à atteindre.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Montez jusqu'au sommet de la tour avant que la lave vous rattrape.",
+   "where": [
+    "data/levels/pyralis_04.json"
    ]
   },
   {
@@ -73895,6 +74035,12 @@
     "editors/level_editor/LevelEditorScene.cpp",
     "ui/screens/ContentManagerScene.cpp",
     "ui/screens/NotificationsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Nouveau niveau : « La Tour de Magma » remplace « Le Creuset Profond » (Pyralis 4). La lave monte dans une tour : six étages à traverser à gauche puis à droite, chacun avec ses pièges (marches qui s'effondrent, lasers, courants chauds, grappin, murs à briser au dash, levier), et le Cœur du Creuset au sommet.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -77835,6 +77981,12 @@
    ]
   },
   {
+   "fr": "Part de la zone déjà sous la lave au départ",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Part des coups reçus",
    "where": [
     "ui/screens/StatisticsScene.cpp"
@@ -81738,8 +81890,7 @@
    "where": [
     "data/levels/aethra_03.json",
     "data/levels/drakonys_01.json",
-    "data/levels/noyau_02.json",
-    "data/levels/pyralis_04.json"
+    "data/levels/noyau_02.json"
    ]
   },
   {
@@ -86803,7 +86954,7 @@
    ]
   },
   {
-   "fr": "Pyralis — Le Creuset Profond",
+   "fr": "Pyralis — La Tour de Magma",
    "where": [
     "data/levels/pyralis_04.json"
    ]
@@ -100063,7 +100214,6 @@
    "fr": "Seuil I",
    "where": [
     "data/levels/glacior_04.json",
-    "data/levels/pyralis_04.json",
     "data/levels/sylvanox_04.json"
    ]
   },
@@ -102087,6 +102237,12 @@
    ]
   },
   {
+   "fr": "Sous la tour, la lave attend son heure. Elle ne redescend jamais.",
+   "where": [
+    "data/levels/pyralis_04.json"
+   ]
+  },
+  {
    "fr": "Sous le dôme de la Serre, le vieux jardinier taille le temps.",
    "where": [
     "data/raids/entree_jardinier.json"
@@ -102716,7 +102872,6 @@
     "data/levels/noyau_02.json",
     "data/levels/pyralis_01.json",
     "data/levels/pyralis_02.json",
-    "data/levels/pyralis_04.json",
     "data/levels/sylvanox_02.json",
     "data/levels/sylvanox_04.json"
    ]
@@ -102730,8 +102885,7 @@
   {
    "fr": "Station de pouvoirs. Pour la suite : la Frappe sismique. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
    "where": [
-    "data/levels/pyralis_02.json",
-    "data/levels/pyralis_04.json"
+    "data/levels/pyralis_02.json"
    ]
   },
   {
@@ -102921,7 +103075,6 @@
     "data/levels/glacior_01.json",
     "data/levels/noyau_02.json",
     "data/levels/pyralis_01.json",
-    "data/levels/pyralis_04.json",
     "data/levels/sylvanox_02.json"
    ]
   },
@@ -108184,8 +108337,7 @@
    "fr": "Tir chargé sur le récepteur, puis courez.",
    "where": [
     "data/levels/aethra_03.json",
-    "data/levels/noyau_02.json",
-    "data/levels/pyralis_04.json"
+    "data/levels/noyau_02.json"
    ]
   },
   {
@@ -128924,6 +129076,12 @@
    ]
   },
   {
+   "fr": "À la réapparition, la lave revient où le checkpoint l'a vue, jamais plus près du joueur que cette marge",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "à lancer : Interagir au mécanisme",
    "where": [
     "game/raid/Missions.cpp"
@@ -130967,6 +131125,12 @@
   },
   {
    "fr": "Éditeur de niveau : catégorie « Horlogerie » et aperçu du cycle (lecture / pause, avancer / reculer au clavier, à la manette ou à la souris), liaisons colorées avec les heures écrites sur les flèches.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur de niveau : nouvelle entité « Lave montante » (vitesses par hauteur, marge, pause, niveau de départ), à allumer par un déclencheur.",
    "where": [
     "data/news/changelog.json"
    ]

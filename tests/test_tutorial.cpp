@@ -451,7 +451,7 @@ TEST_CASE("tutorial: the souvenir title is the tutorial's, local, shown once ear
 }
 
 TEST_CASE("tutorial: the levels of the campaign are untouched (no tutorial rule, no bubble)") {
-    CHECK(kSimulationVersion == 26);  // 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie); 22: own streams and zone clocks (no tutorial rule); 21: a power stands Nova up where there is room; 20: the slide off the walls; 2.71: the attack upwards and downwards (no tutorial rule); 2.76: parts, flight; 17: every boss by parts; 18: the guard after a dash; 19: the held start
+    CHECK(kSimulationVersion == 27);  // 27: the rising lava of a tower; 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie); 22: own streams and zone clocks (no tutorial rule); 21: a power stands Nova up where there is room; 20: the slide off the walls; 2.71: the attack upwards and downwards (no tutorial rule); 2.76: parts, flight; 17: every boss by parts; 18: the guard after a dash; 19: the held start
     int levels = 0;
     for (const PlanetData* planet : content().planets())
         for (const std::string& id : planet->levels) {
@@ -497,7 +497,7 @@ TEST_CASE("tutorial: the levels of the campaign are untouched (no tutorial rule,
         {"pyralis_01", "d3fe6dfc063731f304943650e2ca34ea05cb8250a2a286d01ff73bf0bbc9377b"},
         {"pyralis_02", "b5fb2531451da548d02c8afa5ba057931b7ee7d6f09c8a9f25a819c832c248b9"},
         {"pyralis_03", "2edf9309df11a1c9e9683c2c49010325f7d3f70aef36fbea7fc683913160b7d9"},
-        {"pyralis_04", "7191b7ef28502419ad751e81c109925a7f82709069d74fdfe0f81f21568aeb10"},
+        {"pyralis_04", "0ee1164e8ca1bdf50e10c08ae94ba45b432d7a7bc6843060de8e6ca405ddcddc"},
         {"sylvanox_01", "009457c9be13209b7c5c34a5c3a35795a6ac3e28fb1c9c7e2f5fd1becfe49fba"},
         {"sylvanox_02", "c7d94de0b60662befda88382f39feb2cd73da4a0221185f6a15624e401bf62f0"},
         {"sylvanox_03", "19d30d77726e794369cf708ec5de497c3740ed76bd473e086b60b0ae03cdee74"},

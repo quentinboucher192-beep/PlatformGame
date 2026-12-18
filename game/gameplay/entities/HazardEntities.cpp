@@ -1,5 +1,6 @@
 // Hazards: spikes, liquids (acid, water, lava), damage / slow zones and lasers.
 
+#include <cstdlib>
 #include <algorithm>
 #include <cmath>
 
@@ -162,8 +163,51 @@ void DamageZoneEntity::init(GameWorld&) {
     active = obj_.prop<bool>("active", true);
     shown_ = active ? 1.0f : 0.0f;
     // 2.72: the raids' rising magma (docs/RAIDS.md §15).
-    magma_ = obj_.propStr("style", "toxic") == "magma" || coulee(obj_);
+    rising_ = obj_.propStr("style", "toxic") == "rising";
+    magma_ = obj_.propStr("style", "toxic") == "magma" || coulee(obj_) || rising_;
     level_ = magma_ && active ? 1.0f : 0.0f;
+    if (rising_) {
+        // 2.171: it starts at its bottom (« level »: a share of its box) and waits for « enable » unless placed on.
+        level_ = std::clamp(obj_.prop<float>("level", 0.0f), 0.0f, 1.0f);
+        cpLevel_ = level_;
+        // « speeds »: "0:1.6,14:1.08,52:1.12" (from that height up, in tiles above its bottom: that speed).
+        const std::string text = obj_.propStr("speeds", "0:1");
+        size_t at = 0;
+        while (at < text.size()) {
+            size_t end = text.find(',', at);
+            if (end == std::string::npos) end = text.size();
+            const std::string part = text.substr(at, end - at);
+            const size_t colon = part.find(':');
+            if (colon != std::string::npos) {
+                char* stop = nullptr;
+                const float h = std::strtof(part.c_str(), &stop);
+                const float v = std::strtof(part.c_str() + colon + 1, &stop);
+                if (std::isfinite(h) && std::isfinite(v)) speeds_.push_back({h, std::clamp(v, 0.0f, 20.0f)});
+            }
+            at = end + 1;
+        }
+        std::sort(speeds_.begin(), speeds_.end());
+        if (speeds_.empty()) speeds_.push_back({0.0f, 1.0f});
+    }
+}
+
+float DamageZoneEntity::riseSpeed() const {
+    // The speed of the height its surface has reached (tiles per second, a tile being 16 px).
+    const float above = level_ * box.h / 16.0f;
+    float v = speeds_.front().second;
+    for (const auto& [h, s] : speeds_)
+        if (above >= h) v = s;
+    return v;
+}
+
+void DamageZoneEntity::onPlayerRespawn(GameWorld& w) {
+    if (!rising_) return;
+    // Where the last checkpoint found it, never closer than « margin » tiles under the respawn point; then it holds.
+    const float margin = std::max(0.0f, obj_.prop<float>("margin", 10.0f)) * 16.0f;
+    const float safe = (box.bottom() - (w.respawnPoint().y + margin)) / std::max(1.0f, box.h);
+    level_ = std::clamp(std::min(cpLevel_, safe), 0.0f, 1.0f);
+    grace_ = std::max(0.0f, obj_.prop<float>("grace", 2.0f));
+    hidden_.clear();
 }
 
 Rect DamageZoneEntity::magmaBody() const {
@@ -173,8 +217,8 @@ Rect DamageZoneEntity::magmaBody() const {
         return obj_.propStr("from", "west") == "east" ? Rect{box.right() - w, box.y, w, box.h} : Rect{box.x, box.y, w, box.h};
     }
     const float h = box.h * std::clamp(level_, 0.0f, 1.0f);
-    // A pool rises from the bottom of its box; a fall (taller than wide) pours from its top.
-    if (box.w >= box.h) return {box.x, box.bottom() - h, box.w, h};
+    // A pool rises from the bottom of its box; a fall (taller than wide) pours from its top. A tower's lava (2.171) rises.
+    if (box.w >= box.h || rising_) return {box.x, box.bottom() - h, box.w, h};
     return {box.x, box.y, box.w, h};
 }
 
@@ -185,6 +229,10 @@ Rect DamageZoneEntity::overlapBox() const {
 }
 
 void DamageZoneEntity::onPlayerStay(GameWorld& w, float dt) {
+    if (rising_) {  // 2.171: a tower's lava kills at a touch (a « disable » holds it, harmless while off)
+        if (level_ > 0.0f && w.player().alive()) w.player().kill(w);
+        return;
+    }
     if (!active) return;
     if (magma_ && level_ <= 0.02f) return;  // 2.72: nothing has risen yet
     Player& pl = w.player();
@@ -210,7 +258,14 @@ void DamageZoneEntity::fixedUpdate(GameWorld& w, float dt) {
     if (magma_) {
         // 2.72: it rises while on, drains after « disable » (still hurting until it is gone).
         const float rise = std::max(0.1f, obj_.prop<float>("rise", 1.4f)), fall = std::max(0.1f, obj_.prop<float>("fall", 1.2f));
-        level_ = active && !draining_ ? std::min(1.0f, level_ + dt / rise) : std::max(0.0f, level_ - dt / fall);
+        if (rising_) {
+            // 2.171: a checkpoint just taken remembers its level; it rises at the speed of its height, held after a respawn.
+            if (w.checkpointId() != cpSeen_) cpSeen_ = w.checkpointId(), cpLevel_ = level_;
+            if (grace_ > 0.0f) grace_ = std::max(0.0f, grace_ - dt);
+            else if (active) level_ = std::min(1.0f, level_ + riseSpeed() * 16.0f / std::max(1.0f, box.h) * dt);
+        } else {
+            level_ = active && !draining_ ? std::min(1.0f, level_ + dt / rise) : std::max(0.0f, level_ - dt / fall);
+        }
         if (draining_ && level_ <= 0.0f) {
             draining_ = false;
             active = false;
@@ -284,6 +339,10 @@ bool DamageZoneEntity::handleAction(GameWorld& w, const std::string& action, con
             active = true;
             draining_ = false;
             warnLeft_ = 0.0f;
+            return true;
+        }
+        if (rising_ && (action == "disable" || action == "toggle")) {  // 2.171: held where it is, never drained
+            active = false;
             return true;
         }
         if (action == "disable" || action == "toggle") {

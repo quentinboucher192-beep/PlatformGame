@@ -138,6 +138,8 @@ private:
     void drawPowerUse(UIContext& ui, const PowerDefinition& def, int slot, Vec2 center, float h, float alpha);
     void drawCinematic(UIContext& ui, GameWorld& w);
     void drawInteractPrompt(UIContext& ui, GameWorld& w, const WorldView& view);
+    /// 2.171: a tower's rising lava out of sight under the screen: how far under Nova it is (display only).
+    void drawLavaGauge(UIContext& ui, GameWorld& w, const WorldView& view);
     /// Level progress bar (placement 1 top, 2 bottom): route %, checkpoints, ambushes,
     /// bosses and the exit portal.
     void drawProgress(UIContext& ui, GameWorld& w, Vec2 o, float k, float width);

@@ -149,7 +149,7 @@ START_POWERS = {
     "pyralis_01": ["dash", "glide"],
     "pyralis_02": ["wave", "glide"],
     "pyralis_03": ["grapple", "glide"],
-    "pyralis_04": ["dash", "charge_shot"],
+    "pyralis_04": ["dash", "glide", "grapple", "charge_shot"],  # 2.171: La Tour de Magma (no station)
     "noyau_01": ["dash", "wave", "shield", "charge_shot"],
     "noyau_02": ["dash", "wave", "shield", "grapple"],
     "noyau_03": ["dash", "grapple", "glide", "charge_shot"],  # 2.33: the rooms of the dying star

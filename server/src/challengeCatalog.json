@@ -871,30 +871,31 @@
    "content_hash": "2edf9309df11a1c9e9683c2c49010325f7d3f70aef36fbea7fc683913160b7d9"
   },
   "pyralis_04": {
-   "name": "Le Creuset Profond",
+   "name": "La Tour de Magma",
    "planet": "pyralis",
    "order": 4,
    "last": true,
-   "revision": 10,
+   "revision": 11,
    "slots": 4,
    "start_powers": [
     "dash",
+    "glide",
+    "grapple",
     "charge_shot"
    ],
    "level_powers": [
     "charge_shot",
     "dash",
     "glide",
-    "ground_pound",
-    "wave"
+    "grapple"
    ],
-   "silver_ms": 121000,
-   "gold_ms": 90000,
+   "silver_ms": 360000,
+   "gold_ms": 285000,
    "auto": true,
    "bosses": [
     "crucible_heart"
    ],
-   "content_hash": "7191b7ef28502419ad751e81c109925a7f82709069d74fdfe0f81f21568aeb10"
+   "content_hash": "0ee1164e8ca1bdf50e10c08ae94ba45b432d7a7bc6843060de8e6ca405ddcddc"
   },
   "sylvanox_01": {
    "name": "Les Ruines Suspendues",

@@ -154,7 +154,7 @@ TEST_CASE("tas search: a boss's progress is counted phase by phase, every wound 
 }
 
 TEST_CASE("tas search: the beam knows the powers charged by holding their key (the charged shot of pyralis_04)") {
-    // pyralis_04's second section: « Tir chargé sur le récepteur, puis courez ». The beam held a key 16 frames at most
+    // pyralis_04 carries the charged shot (before 2.171 its receptor asked for it). The beam held a key 16 frames at most
     // (48 when stalled): never a charged shot (0,25 s to start, 0,85 s full), the receptor never lit, no first run.
     ContentDatabase content;
     content.reload();

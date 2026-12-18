@@ -3,7 +3,7 @@
 calibrated rooms in a closed cave (no route over the top):
 
   data/levels/sylvanox_04.json  "Les Catacombes des Anciens"
-  data/levels/pyralis_04.json   "Le Creuset Profond"
+  (2.171: Pyralis 4 is now the tower of tools/levelgen/pyralis_04.py)
   data/levels/glacior_04.json   "La Crevasse Hurlante"
 
 Every room is sized from the player's physics (data/player.json): a single jump rises 58 px
@@ -768,5 +768,5 @@ class Builder:
 
 
 if __name__ == "__main__":
-    for planet in ("sylvanox", "pyralis", "glacior"):
+    for planet in ("sylvanox", "glacior"):  # 2.171: Pyralis 4 is the tower of tools/levelgen/pyralis_04.py
         Builder(planet).build()

@@ -693,7 +693,7 @@ describe("daily challenges: administrator and creator", () => {
         await api("GET", "/api/v1/challenges/daily/current"); // the coming days are drawn
         const date = addDays(t, 3);
         const out = await buildChallengeSql(
-            { date, level: "campaign:pyralis_04", hearts: "2", powers: "dash,glide,ground_pound,charge_shot,shield", slots: "5", checkpoints: false, silver: "1:40", gold: "1:20" },
+            { date, level: "campaign:pyralis_04", hearts: "2", powers: "dash,glide,grapple,charge_shot,shield", slots: "5", checkpoints: false, silver: "1:40", gold: "1:20" },
             catalogJson,
             t,
         );
@@ -714,7 +714,7 @@ describe("daily challenges: administrator and creator", () => {
             level_title: CATALOG.levels.pyralis_04!.name,
             hearts: 2,
             slots: 5,
-            powers: JSON.stringify(["charge_shot", "dash", "glide", "ground_pound", "shield"]),
+            powers: JSON.stringify(["charge_shot", "dash", "glide", "grapple", "shield"]),
             stations: 1,
             checkpoints: 0,
             silver_ms: 100000,
@@ -723,7 +723,7 @@ describe("daily challenges: administrator and creator", () => {
             featured_player_id: null,
         });
         expect(row.rules_hash).toBe(
-            await rulesHash(row.id, { hearts: 2, slots: 5, powers: ["charge_shot", "dash", "glide", "ground_pound", "shield"], stations: true, checkpoints: false }),
+            await rulesHash(row.id, { hearts: 2, slots: 5, powers: ["charge_shot", "dash", "glide", "grapple", "shield"], stations: true, checkpoints: false }),
         );
         expect((await lastAudit())?.action).toBe("challenge_set_applied");
         // Defaults of a campaign level: its slots, start powers and medals.
