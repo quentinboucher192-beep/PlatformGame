@@ -66,6 +66,7 @@ bool LiveEvents::apply(const Json& data, int64_t localNow) {
         ev.fragmentsNeeded = std::clamp(jget<int>(e, "fragments_needed", 10), 1, 100);
         ev.goal = std::clamp(jget<int>(e, "goal", 0), 0, kMaxCount);
         ev.progress = std::clamp(jget<int>(e, "progress", 0), 0, kMaxCount);
+        ev.eggLevels = std::clamp(jget<int>(e, "egg_levels", 1), 1, 50);
         if (ev.kind == "eclipse" && ev.planet.empty()) continue;
         if (ev.kind == "wandering_boss" && (ev.goal <= 0 || ev.levelId.empty())) continue;
         got.push_back(std::move(ev));

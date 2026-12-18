@@ -14,12 +14,12 @@ Le jeu reste jouable sans compte et sans Internet (sans événement, tout simple
 | `eclipse` (2.166) | Éclipse | Une planète de la campagne (`planet`) plongée dans l'ombre, ambiance `eclipse`. Facultatif : `reward_cosmetic`, gagné avec une partie vérifiée **d'un niveau de cette planète**. |
 | `comet` (2.166) | Comète rare | Chaque partie de la campagne vérifiée reçue pendant l'événement tire un fragment (tirage du serveur) ; `fragments_needed` fragments gagnent `reward_cosmetic` (**obligatoire**). |
 | `wandering_boss` (2.166) | Boss errant | Objectif de la communauté : `goal` victoires sur le niveau `level_id` où se combat `boss` ; atteint, chaque joueur qui a au moins une victoire gagne `reward_cosmetic`. |
-| `mystery_egg` (2.168) | Œuf mystère | Typiquement 7 jours. Chaque joueur connecté qui a une partie de la campagne vérifiée reçue pendant l'événement gagne l'œuf d'un **compagnon** qui ne s'obtient nulle part ailleurs, **Mirage** (`mirage`), à la place d'un cosmétique : `reward_cosmetic` toujours `null`. |
+| `mystery_egg` (2.168) | Œuf mystère | Typiquement 7 jours. Chaque joueur connecté qui finit pendant l'événement `egg_levels` niveaux **différents** de la campagne (parties vérifiées ; 1 par défaut, 1 à 50 ; 2.169.1) gagne l'œuf d'un **compagnon** qui ne s'obtient nulle part ailleurs, **Mirage** (`mirage`), à la place d'un cosmétique : `reward_cosmetic` toujours `null`. |
 
 Les champs de 2.165 ne dépendent pas de la sorte : chacun vaut pour tout événement (la sorte choisit
 surtout les valeurs proposées par le site et le dessin du jeu). Ceux de 2.166 sont propres à leur sorte
 (`planet` : éclipse ; `drop_chance`, `daily_cap`, `fragments_needed` : comète ; `boss`, `level_id`,
-`goal` : boss errant) et refusés sur une autre ; `mystery_egg` (2.168) n'en a pas et refuse `reward_cosmetic`. Plusieurs événements peuvent se chevaucher ; pour un
+`goal` : boss errant) et refusés sur une autre ; `mystery_egg` (2.168) refuse `reward_cosmetic` et prend `egg_levels` (2.169.1, migration 0349 : niveaux différents à finir, 1 à 50, 1 si absent). Plusieurs événements peuvent se chevaucher ; pour un
 même instant, le multiplicateur des défis retenu est le plus grand.
 
 ## Contrat du jeu : `GET /api/v1/events`
@@ -67,7 +67,8 @@ Jamais mis en cache. `data` :
 - `fragments` : fragments de comète gagnés (0 pour les autres sortes).
 - `contribution` : mes parties de la campagne **vérifiées** que l'événement compte, reçues pendant lui,
   chacune une fois (une partie comptée dans plusieurs catégories, ou reçue deux fois, est une partie) :
-  sur sa planète pour une éclipse, mes victoires sur son niveau pour un boss errant.
+  sur sa planète pour une éclipse, mes victoires sur son niveau pour un boss errant ; 2.169.1, pour un œuf mystère : mes
+  niveaux **différents** finis pendant lui.
 - `rewarded` : son cosmétique est gagné (2.168 : son œuf, pour un `mystery_egg`).
 - Avant de répondre, le serveur fait les tirages de comète dus et écrit les cosmétiques gagnés.
 
@@ -100,8 +101,10 @@ Jamais mis en cache. `data` :
   partie terminée et vérifiée de `level_id` reçue pendant l'événement (chaque partie une fois). `goal` est
   donc un nombre de victoires de la communauté ; quand elles l'atteignent, chaque joueur qui en a au moins
   une gagne `reward_cosmetic`, une seule fois (`INSERT OR IGNORE`).
-- **Œuf mystère** (2.168) : gagné comme le cosmétique d'une fête (au moins une partie de la campagne
-  vérifiée reçue pendant l'événement), une fois, gardé. Écrit dans `player_won_rewards` avec `reward_kind` =
+- **Œuf mystère** (2.168) : gagné quand les parties de la campagne vérifiées reçues pendant l'événement couvrent
+  `egg_levels` niveaux différents (2.169.1 ; `NULL` : 1 ; un niveau fini avant l'événement compte s'il est refini pendant),
+  une fois, gardé. Depuis 2.169.1, le jeu envoie pendant un événement chaque partie terminée de la campagne, même
+  sans record battu (avant, seules les améliorations partaient, et refaire un niveau ne comptait pas). Écrit dans `player_won_rewards` avec `reward_kind` =
   `companion`, `reward_ref` = `mirage` (`MYSTERY_EGG` dans `server/src/liveEvents.ts`) et `challenge_id` =
   `event:<id>`. `GET /players/me/rewards` le donne (`"kind": "companion", "ref": "mirage", "companion":
   {"id": "mirage", "name": "Mirage"}`) ; ce n'est jamais un cosmétique (`wonRewards` l'ignore : rien à

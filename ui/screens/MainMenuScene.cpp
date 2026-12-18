@@ -127,6 +127,10 @@ public:
         t_ += dt;
         dt_ = dt;
         backdrop_.update(g_.ui, dt, motion());
+        if (!g_.eggReveal.empty() && g_.app.topScene() == this) {  // 2.169.1: an « Œuf mystère »'s egg won meanwhile
+            g_.app.pushScene(makeEggReveal(g_, g_.eggReveal));
+            g_.eggReveal.clear();
+        }
         // 2.63, attract mode: a minute without any input on this menu (this screen on top: no
         // window over it), nothing typed, no update downloading, the tutorial done, and the
         // trailer plays, looping until someone touches anything.
@@ -862,6 +866,9 @@ private:
         if (e.kind == "mystery_egg") {  // 2.168: its egg, a companion (else the site's text)
             if (!g_.online.loggedIn()) return "Connectez-vous pour recevoir l'œuf mystère";
             if (m && m->rewarded) return "Œuf mystère reçu : il attend dans Compagnon";
+            // 2.169.1: the different campaign levels to finish during it (those finished before count when replayed).
+            const int need = e.eggLevels, done = std::min(m ? m->contribution : 0, need);
+            return "Œuf mystère : " + std::to_string(done) + "/" + std::to_string(need) + (need > 1 ? " niveaux terminés" : " niveau terminé");
         }
         return {};
     }

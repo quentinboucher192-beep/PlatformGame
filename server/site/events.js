@@ -79,8 +79,8 @@ const TEXTS = {
     mystery_egg: [
         ["Œuf mystère", "Mystery egg"],
         [
-            "Termine un niveau de la campagne pendant l'événement pour recevoir un œuf mystère : un compagnon qui ne s'obtient nulle part ailleurs !",
-            "Finish a campaign level during the event to receive a mystery egg: a companion you can't get anywhere else!",
+            "Termine des niveaux de la campagne pendant l'événement, même déjà finis, pour recevoir un œuf mystère : un compagnon qui ne s'obtient nulle part ailleurs !",
+            "Finish campaign levels during the event, even ones already finished, to receive a mystery egg: a companion you can't get anywhere else!",
         ],
     ],
 };
@@ -236,6 +236,7 @@ function renderForm() {
         ),
     );
     const goal = integer("event-goal", 1, lim.goal_max);
+    const eggLevels = integer("event-egg-levels", lim.egg_levels?.min ?? 1, lim.egg_levels?.max ?? 50);
     const eclipseGroup = h(
         "fieldset",
         { class: "field event-group" },
@@ -275,11 +276,12 @@ function renderForm() {
         "fieldset",
         { class: "field event-group" },
         h("legend", {}, t("Œuf mystère")),
+        field("event-egg-levels", t("Niveaux différents à finir"), eggLevels, t("Pendant l'événement ; un niveau déjà fini avant compte s'il est refini.")),
         h(
             "p",
             { class: "dim small" },
             t(
-                "Récompense : l'œuf du compagnon {0}, exclusif aux événements « Œuf mystère ». Gagné par chaque joueur connecté qui a une partie de la campagne vérifiée reçue pendant l'événement ; gardé ensuite. Pas de cosmétique.",
+                "Récompense : l'œuf du compagnon {0}, exclusif aux événements « Œuf mystère ». Gagné par chaque joueur connecté qui finit pendant l'événement ce nombre de niveaux différents de la campagne (parties vérifiées) ; gardé ensuite. Pas de cosmétique.",
                 d.mystery_egg?.name ?? "—",
             ),
         ),
@@ -308,6 +310,7 @@ function renderForm() {
         put(cap, String(comet.daily_cap.default));
         put(needed, String(comet.fragments_needed.default));
         put(goal, String(DEFAULT_GOAL));
+        put(eggLevels, String(lim.egg_levels?.default ?? 1));
     };
     const showFestival = () => {
         festivalField.hidden = !!ev || kind.value !== "festival";
@@ -337,6 +340,7 @@ function renderForm() {
         put(needed, String(ev.fragments_needed ?? comet.fragments_needed.default));
         if (ev.boss) boss.value = `${ev.boss}|${ev.level_id}`;
         put(goal, String(ev.goal ?? DEFAULT_GOAL));
+        put(eggLevels, String(ev.kind === "mystery_egg" ? (ev.egg_levels ?? 1) : (lim.egg_levels?.default ?? 1)));
     } else {
         kind.value = E.kind ?? "star_shower";
         prefill();
@@ -428,7 +432,7 @@ function renderForm() {
     });
     /** An integer field of the kind out of its bounds, or a comet without its cosmetic: [message, field]; else null. */
     const kindProblem = () => {
-        const fields = { comet: [chance, cap, needed], wandering_boss: [goal] }[kind.value] ?? [];
+        const fields = { comet: [chance, cap, needed], wandering_boss: [goal], mystery_egg: [eggLevels] }[kind.value] ?? [];
         for (const input of fields) {
             const v = Number(input.value);
             if (!input.value || !Number.isInteger(v) || v < Number(input.min) || v > Number(input.max))
@@ -477,6 +481,7 @@ function renderForm() {
             const [b, level] = boss.value.split("|");
             Object.assign(payload, { boss: b, level_id: level, goal: Number(goal.value) });
         }
+        if (kind.value === "mystery_egg") payload.egg_levels = Number(eggLevels.value);
         submit.disabled = true;
         say(status, ev ? t("Enregistrement…") : t("Programmation…"));
         try {
@@ -558,6 +563,7 @@ function itemOf(ev) {
         ev.boss ? t("Boss : {0} ({1})", tn(bossOf(ev)?.boss_name ?? ev.boss), tn(bossOf(ev)?.level_name ?? ev.level_id)) : null,
         ev.kind === "wandering_boss" ? t("Victoires : {0} / {1}", ev.progress ?? 0, ev.goal) : null,
         ev.kind === "mystery_egg" ? t("Œuf : {0}", E.data.mystery_egg?.name ?? "—") : null,
+        ev.kind === "mystery_egg" ? t("Niveaux à finir : {0}", ev.egg_levels ?? 1) : null,
     ].filter(Boolean);
     return h(
         "li",

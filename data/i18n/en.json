@@ -22580,6 +22580,17 @@
     "chaque mois et chaque année déjà joués, racontés en cartes": "every month and year already played, told in cards",
     "« Ton année » revient automatiquement chaque année, et Statistiques › Vue d'ensemble garde toutes vos rétrospectives : un bouton par mois et par année déjà joués.": "\"Your year\" now comes back automatically every year, and Statistics › Overview keeps all your recaps: one button per month and per year already played.",
     "« Ton mois » : chaque mois terminé se raconte en cartes, comme « Ton année » (temps de jeu comparé au mois d'avant, calendrier des jours joués, niveaux, records, boss, esquives, succès) ; il s'annonce dans le menu principal au début du mois suivant, une seule fois.": "\"Your month\": every finished month is told in cards, like \"Your year\" (play time compared with the month before, calendar of the days played, levels, records, bosses, dodges, achievements); it is announced in the main menu at the start of the next month, only once.",
-    "−{0} ce mois-ci": "−{0} this month"
+    "−{0} ce mois-ci": "−{0} this month",
+    "Niveaux différents à finir": "Different levels to finish",
+    "Niveaux à finir : {0}": "Levels to finish: {0}",
+    "Pendant l'événement ; un niveau déjà fini avant compte s'il est refini.": "During the event; a level finished before counts if finished again.",
+    "Récompense : l'œuf du compagnon {0}, exclusif aux événements « Œuf mystère ». Gagné par chaque joueur connecté qui finit pendant l'événement ce nombre de niveaux différents de la campagne (parties vérifiées) ; gardé ensuite. Pas de cosmétique.": "Reward: the egg of the companion {0}, exclusive to \"Mystery egg\" events. Won by every signed-in player who finishes this many different campaign levels during the event (verified runs); kept afterwards. No cosmetic.",
+    "{0} · il éclora dans Compagnon (menu principal)": "{0} · it will hatch in Companion (main menu)",
+    "ŒUF MYSTÈRE DÉBLOQUÉ !": "MYSTERY EGG UNLOCKED!",
+    "Œuf mystère : {0}/{1} niveau terminé": "Mystery egg: {0}/{1} level finished",
+    "Œuf mystère : {0}/{1} niveaux terminés": "Mystery egg: {0}/{1} levels finished",
+    "Événements : pendant un événement de Cosmic Online, chaque niveau de la campagne terminé est envoyé au serveur, même sans battre votre record ; refaire un niveau déjà fini compte donc pour l'œuf mystère, les fragments de comète et le boss errant.": "Events: during a Cosmic Online event, every campaign level you finish is sent to the server, even without beating your record; replaying a level already finished now counts for the mystery egg, the comet fragments and the wandering boss.",
+    "Œuf mystère : l'événement fixe combien de niveaux différents de la campagne terminer (un niveau déjà fini compte s'il est refini pendant l'événement) ; le menu principal montre où vous en êtes.": "Mystery egg: the event sets how many different campaign levels to finish (a level already finished counts if finished again during the event); the main menu shows where you stand.",
+    "Œuf mystère : son déblocage se fête par une animation à la fin du niveau (ou au menu principal), avant de le retrouver dans Compagnon.": "Mystery egg: unlocking it is celebrated with an animation at the end of the level (or in the main menu), before you find it in Companion."
   }
 }

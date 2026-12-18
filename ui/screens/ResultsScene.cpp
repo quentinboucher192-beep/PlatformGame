@@ -58,6 +58,20 @@ void ResultsScene::update(float dt) {
         rewardsChecked_ = true;
         if (!g_.collection.fresh(g_.cosmetics, g_.cosmeticProgress()).empty()) g_.app.pushScene(makeNewRewards(g_));
     }
+    // 2.169.1: the run verified: an event's part read again at once rather than in 45 s (the egg's animation here).
+    if (!eventsWoken_ && d_.online && g_.eventsAfterRun_ > 1.0f)
+        if (const OnlineAttempt* a = g_.online.attempts().find(d_.online->attemptId))
+            for (const auto& sub : a->submissions)
+                if (sub.status == RecordStatus::Verified) {
+                    g_.eventsAfterRun_ = 1.0f;
+                    eventsWoken_ = true;
+                    break;
+                }
+    // 2.169.1: an « Œuf mystère »'s egg won by this run (once the server has verified it): its animation.
+    if (rewardsChecked_ && !g_.eggReveal.empty() && g_.app.topScene() == this) {
+        g_.app.pushScene(makeEggReveal(g_, g_.eggReveal));
+        g_.eggReveal.clear();
+    }
 }
 
 void ResultsScene::drawOnlineStatus(const Rect& area) {

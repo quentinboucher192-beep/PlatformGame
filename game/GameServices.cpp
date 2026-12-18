@@ -505,8 +505,7 @@ void GameServices::companionEggs(bool announce) {
     if (announce)
         for (const std::string& id : companion.eventEggs)
             if (std::find(had.begin(), had.end(), id) == had.end() && id != companion.species && !companion.stable.contains(id))
-                online.notify(OnlineService::Notification::Kind::Success, "Œuf mystère reçu !",
-                              std::string(Companion::speciesOf(id).kind) + " · menu principal → Compagnon");
+                eggReveal = id;  // 2.169.1: told by its animation over the results of the level or the main menu
 }
 
 void GameServices::challengeRewardsChanged(bool announce) {

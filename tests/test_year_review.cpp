@@ -417,3 +417,24 @@ TEST_CASE("year review screen: the keys go through the cards, the summary is sav
     CHECK(rig.app.sceneCount() == 1);
     fs::remove(file, ec);
 }
+
+TEST_CASE("mystery egg reveal (2.169.1): not skippable for its animation, then « Continuer »; every word in English") {
+    ReviewRig rig(1280, 720, Language::English);
+    GameServices& g = *rig.g;
+    rig.app.pushScene(makeMainMenu(g));
+    rig.app.runFrames(2);
+    i18n::startAudit();
+    rig.app.pushScene(makeEggReveal(g, "mirage"));
+    rig.app.runFrames(60);  // 1 s
+    pressKey(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+    rig.app.runFrames(3);
+    CHECK(rig.app.sceneCount() == 2);  // the animation goes on
+    rig.app.runFrames(240);            // past 4.6 s: « Continuer », the words drawn
+    const std::vector<i18n::AuditFinding> wrong = i18n::auditFindings();
+    for (size_t i = 0; i < wrong.size() && i < 10; ++i) std::fprintf(stderr, "  [%s] %s -> %s\n", wrong[i].reason.c_str(), wrong[i].text.c_str(), wrong[i].shown.c_str());
+    CHECK(wrong.empty());
+    i18n::stopAudit();
+    pressKey(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+    rig.app.runFrames(3);
+    CHECK(rig.app.sceneCount() == 1);
+}

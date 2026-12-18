@@ -1,4 +1,9 @@
 {
+  "2.169.1": [
+    "Événements : pendant un événement de Cosmic Online, chaque niveau de la campagne terminé est envoyé au serveur, même sans battre votre record ; refaire un niveau déjà fini compte donc pour l'œuf mystère, les fragments de comète et le boss errant.",
+    "Œuf mystère : l'événement fixe combien de niveaux différents de la campagne terminer (un niveau déjà fini compte s'il est refini pendant l'événement) ; le menu principal montre où vous en êtes.",
+    "Œuf mystère : son déblocage se fête par une animation à la fin du niveau (ou au menu principal), avant de le retrouver dans Compagnon."
+  ],
   "2.169.0": [
     "« Ton mois » : chaque mois terminé se raconte en cartes, comme « Ton année » (temps de jeu comparé au mois d'avant, calendrier des jours joués, niveaux, records, boss, esquives, succès) ; il s'annonce dans le menu principal au début du mois suivant, une seule fois.",
     "« Ton année » revient automatiquement chaque année, et Statistiques › Vue d'ensemble garde toutes vos rétrospectives : un bouton par mois et par année déjà joués.",

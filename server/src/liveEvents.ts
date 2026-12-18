@@ -21,6 +21,8 @@
 //   - « Œuf mystère » (mystery_egg): no cosmetic (reward_cosmetic refused): a player with a verified campaign run received
 //     during it wins its egg, a companion of the game (MYSTERY_EGG, docs/COMPANION.md), written like a festival's
 //     cosmetic but with reward_kind 'companion' (a game before 2.168 skips that kind, and this kind of event).
+//     2.169.1 (migration 0349): `egg_levels` (1 by default) is how many DIFFERENT campaign levels to finish during it (a level finished before
+//     the event counts when finished again during it); the player's `contribution` counts those levels.
 // The draws, the cosmetics and the eggs are settled when the player's rewards are read (GET /players/me/rewards, what
 // may be worn, GET /events/me): the runs counted are those RECEIVED during the event, whenever they are verified.
 // An event stopped early ends at its stopped_at (gone from GET /events); one that has not started may be deleted.
@@ -48,6 +50,8 @@ export const COMET = {
 export const GOAL_MAX = 1_000_000;
 /** 2.168: the egg of an « Œuf mystère », a species of the game's companions (game/companion/Companion.cpp). */
 export const MYSTERY_EGG = { species: "mirage", name: "Mirage" } as const;
+/** 2.169.1: an « Œuf mystère »'s goal, different campaign levels to finish during it (its `egg_levels`; none: 1). */
+export const EGG_LEVELS = { min: 1, max: 50, default: 1 } as const;
 /** The runs of a comet drawn per call (the rest at the next read). */
 const DRAWS_MAX = 100;
 export const TITLE_MAX = 60;
@@ -64,12 +68,13 @@ const PAST_DAYS = 30;
 /** What new Date().toISOString() writes (the server's own dates compare as text). */
 const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/;
 const FIELDS = ["kind", "title_fr", "title_en", "body_fr", "body_en", "starts_at", "ends_at", "lumen_multiplier", "reward_multiplier", "ambiance", "reward_cosmetic",
-    "planet", "drop_chance", "daily_cap", "fragments_needed", "boss", "level_id", "goal"];
+    "planet", "drop_chance", "daily_cap", "fragments_needed", "boss", "level_id", "goal", "egg_levels"];
 /** The fields of one kind only (2.166). */
 const KIND_FIELDS: Record<string, readonly string[]> = {
     eclipse: ["planet"],
     comet: ["drop_chance", "daily_cap", "fragments_needed"],
     wandering_boss: ["boss", "level_id", "goal"],
+    mystery_egg: ["egg_levels"],
 };
 
 const CAMPAIGN = catalogJson as ChallengeCatalog;
@@ -105,6 +110,7 @@ export interface LiveEventRow {
     boss: string | null;
     level_id: string | null;
     goal: number | null;
+    egg_levels: number | null;
     /** A wandering boss's community progress (PROGRESS), read with the row. */
     progress?: number | null;
 }
@@ -138,6 +144,7 @@ function publicJson(r: LiveEventRow) {
         boss: r.boss,
         level_id: r.level_id,
         goal: r.goal,
+        egg_levels: r.egg_levels,
         progress: r.progress ?? null,
     };
 }
@@ -208,6 +215,7 @@ export async function grantEventRewards(ctx: Ctx, playerId: string, random: () =
            AND CASE e.kind
                  WHEN 'comet' THEN (SELECT COALESCE(SUM(d.fragment), 0) FROM live_event_runs d WHERE d.event_id = e.id AND d.player_id = ?1) >= e.fragments_needed
                  WHEN 'wandering_boss' THEN EXISTS (SELECT 1 ${MY_RUNS}) AND ${PROGRESS} >= e.goal
+                 WHEN 'mystery_egg' THEN (SELECT COUNT(DISTINCT r.level_id) ${MY_RUNS}) >= COALESCE(e.egg_levels, 1)
                  ELSE EXISTS (SELECT 1 ${MY_RUNS}) END`,
     )
         .bind(playerId, nowIso(), MYSTERY_EGG.species)
@@ -227,7 +235,8 @@ export async function myEvents(ctx: Ctx): Promise<Response> {
     const now = Date.now();
     const rows = await ctx.env.DB.prepare(
         `SELECT e.id, e.kind, (SELECT COALESCE(SUM(d.fragment), 0) FROM live_event_runs d WHERE d.event_id = e.id AND d.player_id = ?1) AS fragments,
-                (SELECT COUNT(DISTINCT r.attempt_id) ${MY_RUNS}) AS contribution,
+                CASE e.kind WHEN 'mystery_egg' THEN (SELECT COUNT(DISTINCT r.level_id) ${MY_RUNS})
+                            ELSE (SELECT COUNT(DISTINCT r.attempt_id) ${MY_RUNS}) END AS contribution,
                 EXISTS (SELECT 1 FROM player_won_rewards w WHERE w.player_id = ?1 AND w.challenge_id = 'event:' || e.id) AS rewarded
          FROM live_events e WHERE e.starts_at <= ?2 AND COALESCE(e.stopped_at, e.ends_at) > ?3 ORDER BY e.starts_at, e.id`,
     )
@@ -277,7 +286,7 @@ export async function siteList(ctx: Ctx): Promise<Response> {
         planets: PLANETS,
         bosses: BOSS_CHOICES,
         mystery_egg: MYSTERY_EGG,
-        limits: { title_max: TITLE_MAX, body_max: BODY_MAX, max_days: MAX_DAYS, multiplier_max: MULTIPLIER_MAX, past_days: PAST_DAYS, comet: COMET, goal_max: GOAL_MAX },
+        limits: { title_max: TITLE_MAX, body_max: BODY_MAX, max_days: MAX_DAYS, multiplier_max: MULTIPLIER_MAX, past_days: PAST_DAYS, comet: COMET, goal_max: GOAL_MAX, egg_levels: EGG_LEVELS },
     });
 }
 
@@ -313,6 +322,7 @@ interface EventFields {
     boss: string | null;
     level_id: string | null;
     goal: number | null;
+    egg_levels: number | null;
 }
 
 /**
@@ -343,7 +353,9 @@ function readFields(body: Record<string, unknown>): EventFields {
     const boss = v.str("boss", { min: 1, max: 64, optional: kind !== "wandering_boss" }) ?? null;
     const levelId = v.str("level_id", { min: 1, max: 64, optional: kind !== "wandering_boss" }) ?? null;
     const goal = v.int("goal", { min: 1, max: GOAL_MAX, optional: kind !== "wandering_boss" }) ?? null;
-    if (kind) for (const [own, fields] of Object.entries(KIND_FIELDS)) if (own !== kind) for (const f of fields) if (v.has(f)) v.fail(f, "réservé à une autre sorte d'événement");
+    const eggLevels = v.int("egg_levels", { min: EGG_LEVELS.min, max: EGG_LEVELS.max, optional: true });
+    const own = (kind && KIND_FIELDS[kind]) ?? [];
+    if (kind) for (const f of new Set(Object.values(KIND_FIELDS).flat())) if (!own.includes(f) && v.has(f)) v.fail(f, "réservé à une autre sorte d'événement");
     v.done();
     if (kind === "eclipse" && !PLANETS.some((p) => p.id === planet))
         throw new ApiError(400, "EVENT_PLANET_UNKNOWN", "Une éclipse se fait sur une planète de la campagne.", { planets: PLANETS.map((p) => p.id) });
@@ -370,6 +382,7 @@ function readFields(body: Record<string, unknown>): EventFields {
         boss,
         level_id: levelId,
         goal,
+        egg_levels: kind === "mystery_egg" ? (eggLevels ?? EGG_LEVELS.default) : null,
     };
 }
 
@@ -391,6 +404,7 @@ const formOf = (f: EventFields) => ({
     boss: f.boss,
     level_id: f.level_id,
     goal: f.goal,
+    egg_levels: f.egg_levels,
 });
 
 /** The dates once the start is known: after now, after the start, 31 days at most. */
@@ -454,11 +468,11 @@ export async function siteCreate(ctx: Ctx, auth: SiteAuth): Promise<Response> {
     };
     await ctx.env.DB.prepare(
         `INSERT INTO live_events (id, kind, title_fr, title_en, body_fr, body_en, starts_at, ends_at, lumen_multiplier, reward_multiplier, ambiance,
-           reward_cosmetic, stopped_at, created_by, created_at, updated_at, planet, drop_chance, daily_cap, fragments_needed, boss, level_id, goal)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, NULL, ?13, ?14, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21)`,
+           reward_cosmetic, stopped_at, created_by, created_at, updated_at, planet, drop_chance, daily_cap, fragments_needed, boss, level_id, goal, egg_levels)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, NULL, ?13, ?14, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22)`,
     )
         .bind(id, row.kind, row.title_fr, row.title_en, row.body_fr, row.body_en, row.starts_at, row.ends_at, row.lumen_multiplier, row.reward_multiplier, row.ambiance, row.reward_cosmetic, row.created_by, at,
-            row.planet, row.drop_chance, row.daily_cap, row.fragments_needed, row.boss, row.level_id, row.goal)
+            row.planet, row.drop_chance, row.daily_cap, row.fragments_needed, row.boss, row.level_id, row.goal, row.egg_levels)
         .run();
     await journal(ctx, auth, "admin_event_created", row);
     return answer(ctx, id, 201);
@@ -489,11 +503,11 @@ export async function siteUpdate(ctx: Ctx, auth: SiteAuth): Promise<Response> {
     const r = await ctx.env.DB.prepare(
         `UPDATE live_events SET kind = ?2, title_fr = ?3, title_en = ?4, body_fr = ?5, body_en = ?6, starts_at = ?7, ends_at = ?8, lumen_multiplier = ?9,
            reward_multiplier = ?10, ambiance = ?11, reward_cosmetic = ?12, updated_at = ?13, planet = ?15, drop_chance = ?16, daily_cap = ?17,
-           fragments_needed = ?18, boss = ?19, level_id = ?20, goal = ?21
+           fragments_needed = ?18, boss = ?19, level_id = ?20, goal = ?21, egg_levels = ?22
          WHERE id = ?1 AND stopped_at IS NULL AND ends_at > ?13 AND starts_at = ?14`,
     )
         .bind(cur.id, row.kind, row.title_fr, row.title_en, row.body_fr, row.body_en, row.starts_at, row.ends_at, row.lumen_multiplier, row.reward_multiplier, row.ambiance, row.reward_cosmetic, nowS, cur.starts_at,
-            row.planet, row.drop_chance, row.daily_cap, row.fragments_needed, row.boss, row.level_id, row.goal)
+            row.planet, row.drop_chance, row.daily_cap, row.fragments_needed, row.boss, row.level_id, row.goal, row.egg_levels)
         .run();
     if (!r.meta.changes) throw Errors.conflict("EVENT_CHANGED", "Cet événement vient de changer : recharge la page.");
     await journal(ctx, auth, "admin_event_updated", row);

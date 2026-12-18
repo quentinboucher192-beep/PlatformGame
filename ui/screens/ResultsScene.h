@@ -65,6 +65,7 @@ public:
 
 private:
     bool rewardsChecked_ = false;
+    bool eventsWoken_ = false;  // 2.169.1
     void drawOnlineStatus(const Rect& area);
     void drawRace(const Rect& area);
     void drawBosses(const Rect& area);

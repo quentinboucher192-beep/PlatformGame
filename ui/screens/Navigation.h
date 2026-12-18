@@ -247,6 +247,8 @@ std::unique_ptr<Scene> makeCompanionScene(GameServices& g);
 std::unique_ptr<Scene> makeCollectionOn(GameServices& g, const std::string& itemId);
 /// End of a level: the rewards just unlocked by the stars (equip now or later).
 std::unique_ptr<Scene> makeNewRewards(GameServices& g);
+/// 2.169.1: the « Œuf mystère »'s egg just won (`species`), an animation not skippable, then « Continuer ».
+std::unique_ptr<Scene> makeEggReveal(GameServices& g, const std::string& species);
 /// Main menu → Statistiques (2.54): the player's own statistics, kept on this computer. `tab`:
 /// 0 Vue d'ensemble, 1 Combat, 2 Boss, 3 Niveaux, 4 Passages difficiles, 5 Données et sauvegarde.
 std::unique_ptr<Scene> makeStatistics(GameServices& g, int tab = 0);

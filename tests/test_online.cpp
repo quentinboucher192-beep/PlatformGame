@@ -495,6 +495,13 @@ TEST_CASE("online: the local queue keeps only improvements per category") {
     // Slower and not better in any category: not kept.
     run.timeMs = 95000;
     CHECK(store.add(run, makeUuidV4(), "me") == nullptr);
+    // 2.169.1: during an event, the same slower run is sent (ANY%) — the events count it; the best time stays.
+    run.forEvent = true;
+    const std::string ev = makeUuidV4();
+    OnlineAttempt* e = store.add(run, ev, "me");
+    CHECK((e != nullptr && e->submissions.size() == 1 && e->submission(RunCategory::AnyPercent)));
+    CHECK(*store.bestTime(run.levelHash, RunCategory::AnyPercent) == 90000);
+    run.forEvent = false;
     // Slower but the first run without death: kept only for NO DEATH / NO DAMAGE.
     run.deaths = 0;
     OnlineAttempt* a2 = store.add(run, makeUuidV4(), "me");
@@ -504,7 +511,7 @@ TEST_CASE("online: the local queue keeps only improvements per category") {
     CHECK(store.save());
     AttemptStore again(dir / "attempts.json", dir / "replays");
     again.load();
-    CHECK(again.all().size() == 2);
+    CHECK(again.all().size() == 3);  // a1, the event's, a2
     CHECK(again.find(a1)->submissions.size() == 2);
     CHECK(again.find(a1)->submitBody(RunCategory::AnyPercent)["attempt_id"] == a1);
     CHECK(!again.find(a1)->submitBody(RunCategory::AnyPercent).contains("player_id"));

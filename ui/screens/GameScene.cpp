@@ -1695,6 +1695,7 @@ void GameScene::finishRun(bool completed) {
         run.kills = s.kills;
         run.score = r.score;
         run.fromStart = true;
+        run.forEvent = !g_.liveEvents.active(static_cast<int64_t>(std::time(nullptr))).empty();  // 2.169.1: even a slower run counts there
         if (const OnlineAttempt* a = g_.online.recordRun(run, attemptId_, &replay)) online = *a;
     } else if (completed && recorder_.active() && recordMode_ != RecordMode::None && recordMode_ != RecordMode::Official) {
         recorder_.finish(*world_, r.time);

@@ -166,6 +166,7 @@ OnlineAttempt* AttemptStore::add(const RunCandidate& run, const std::string& att
         auto best = bestTime(run.levelHash, c);
         if (!best || run.timeMs < *best) a.submissions.push_back({c});
     }
+    if (a.submissions.empty() && run.forEvent) a.submissions.push_back({RunCategory::AnyPercent});  // 2.169.1: the events count it
     if (a.submissions.empty()) return nullptr;
     attempts_.push_back(std::move(a));
     trim();

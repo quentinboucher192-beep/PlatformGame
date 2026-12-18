@@ -24772,6 +24772,7 @@
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
     "ui/screens/AssetUpdateScene.cpp",
+    "ui/screens/EggRevealScene.cpp",
     "ui/screens/MainMenuScene.cpp",
     "ui/screens/OnlineComputer.cpp",
     "ui/screens/RaidEndScene.cpp"
@@ -72724,6 +72725,12 @@
    ]
   },
   {
+   "fr": "Niveaux différents à finir",
+   "where": [
+    "server/site/events.js"
+   ]
+  },
+  {
    "fr": "niveaux du compagnon",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
@@ -72908,6 +72915,12 @@
    "fr": "niveaux à finir",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
+   ]
+  },
+  {
+   "fr": "Niveaux à finir : {0}",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -80201,6 +80214,12 @@
    "fr": "Pendant l'attente, cliquez sur votre Nova (ou atteignez-le au clavier ou à la manette) pour le faire marcher, sauter, se baisser et tourner sur lui-même ; les autres joueurs le voient bouger. Échap ou B rend les boutons.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Pendant l'événement ; un niveau déjà fini avant compte s'il est refini.",
+   "where": [
+    "server/site/events.js"
    ]
   },
   {
@@ -94918,7 +94937,7 @@
    ]
   },
   {
-   "fr": "Récompense : l'œuf du compagnon {0}, exclusif aux événements « Œuf mystère ». Gagné par chaque joueur connecté qui a une partie de la campagne vérifiée reçue pendant l'événement ; gardé ensuite. Pas de cosmétique.",
+   "fr": "Récompense : l'œuf du compagnon {0}, exclusif aux événements « Œuf mystère ». Gagné par chaque joueur connecté qui finit pendant l'événement ce nombre de niveaux différents de la campagne (parties vérifiées) ; gardé ensuite. Pas de cosmétique.",
    "where": [
     "server/site/events.js"
    ]
@@ -126646,6 +126665,12 @@
    ]
   },
   {
+   "fr": "{0} · il éclora dans Compagnon (menu principal)",
+   "where": [
+    "ui/screens/EggRevealScene.cpp"
+   ]
+  },
+  {
    "fr": "{0} · image {1} / {2}",
    "where": [
     "ui/studio/StudioCanvas.cpp"
@@ -126697,12 +126722,6 @@
    "fr": "{0} · meilleur trouvé par la machine",
    "where": [
     "ui/screens/ReplayScene.cpp"
-   ]
-  },
-  {
-   "fr": "{0} · menu principal → Compagnon",
-   "where": [
-    "game/GameServices.cpp"
    ]
   },
   {
@@ -132076,6 +132095,12 @@
    ]
   },
   {
+   "fr": "Événements : pendant un événement de Cosmic Online, chaque niveau de la campagne terminé est envoyé au serveur, même sans battre votre record ; refaire un niveau déjà fini compte donc pour l'œuf mystère, les fragments de comète et le boss errant.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "ÉVÉNEMENTS DU CLAN",
    "where": [
     "ui/screens/ClanRaids.cpp"
@@ -132418,15 +132443,39 @@
    ]
   },
   {
+   "fr": "Œuf mystère : l'événement fixe combien de niveaux différents de la campagne terminer (un niveau déjà fini compte s'il est refini pendant l'événement) ; le menu principal montre où vous en êtes.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Œuf mystère : son déblocage se fête par une animation à la fin du niveau (ou au menu principal), avant de le retrouver dans Compagnon.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Œuf mystère : un nouvel événement de Cosmic Online offre un œuf à chaque joueur connecté qui termine un niveau de la campagne pendant l'événement (partie vérifiée par le serveur) ; il contient Mirage, un esprit prismatique aux couleurs changeantes, un compagnon qu'on ne peut obtenir nulle part ailleurs et que vous gardez ensuite.",
    "where": [
     "data/news/changelog.json"
    ]
   },
   {
-   "fr": "Œuf mystère reçu !",
+   "fr": "Œuf mystère : {0}/{1} niveau terminé",
    "where": [
-    "game/GameServices.cpp"
+    "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
+   "fr": "Œuf mystère : {0}/{1} niveaux terminés",
+   "where": [
+    "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
+   "fr": "ŒUF MYSTÈRE DÉBLOQUÉ !",
+   "where": [
+    "ui/screens/EggRevealScene.cpp"
    ]
   },
   {

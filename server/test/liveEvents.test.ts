@@ -156,7 +156,7 @@ describe("GET /events: the game's contract (2.165)", () => {
         expect(r.body.data.events.map((e: { id: string }) => e.id)).toEqual([active, soon]);
         expect(Object.keys(r.body.data.events[0]).sort()).toEqual(
             ["ambiance", "body", "body_en", "ends_at", "id", "kind", "lumen_multiplier", "reward_cosmetic", "reward_multiplier", "starts_at", "title", "title_en",
-             "planet", "fragments_needed", "boss", "level_id", "goal", "progress"].sort(),
+             "planet", "fragments_needed", "boss", "level_id", "goal", "egg_levels", "progress"].sort(),
         );
         expect(r.body.data.events[1]).toMatchObject({ kind: "festival", title: "Test", reward_cosmetic: "suit_givre" });
     });

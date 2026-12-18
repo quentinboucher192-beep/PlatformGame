@@ -65,6 +65,7 @@ struct RunCandidate {
     int score = 0;
     bool fromStart = true;  // not started at a custom spawn point
     bool hasReplay = false;
+    bool forEvent = false;  // 2.169.1: an event of Cosmic Online is on: sent even without a best time (it counts there)
 };
 
 /// Categories a run qualifies for (precise rules: docs/online/RULES.md).

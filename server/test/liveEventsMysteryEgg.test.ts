@@ -50,12 +50,12 @@ async function insertEvent(e: Record<string, unknown> & { kind: string }): Promi
 }
 
 /** A campaign record of `who` received at `at` with the server's verdict (written directly). */
-async function record(who: TestPlayer, at: number, status = "VERIFIED"): Promise<void> {
+async function record(who: TestPlayer, at: number, status = "VERIFIED", level = "test_01"): Promise<void> {
     await env.DB.prepare(
         `INSERT INTO records (id, player_id, level_id, level_version, level_hash, category, time_ms, deaths, game_version, attempt_id, verification_status, created_at)
-         VALUES (?1, ?2, 'test_01', 1, ?3, 'ANY_PERCENT', 60000, 0, '2.168.0', ?4, ?5, ?6)`,
+         VALUES (?1, ?2, ?7, 1, ?3, 'ANY_PERCENT', 60000, 0, '2.168.0', ?4, ?5, ?6)`,
     )
-        .bind(crypto.randomUUID(), who.id, "a".repeat(64), crypto.randomUUID(), status, iso(at))
+        .bind(crypto.randomUUID(), who.id, "a".repeat(64), crypto.randomUUID(), status, iso(at), level)
         .run();
 }
 
@@ -71,7 +71,9 @@ const rewardsOf = async (p: TestPlayer, id: string) =>
 const rows = async (p: TestPlayer) =>
     (await env.DB.prepare("SELECT reward_kind AS kind, reward_ref AS ref FROM player_won_rewards WHERE player_id = ?1").bind(p.id).all<{ kind: string; ref: string }>()).results;
 const mine = async (p: TestPlayer, id: string) =>
-    ((await api("GET", `${V}/events/me`, { token: p.token })).body.data.events as { id: string; rewarded: boolean }[]).find((e) => e.id === id);
+    ((await api("GET", `${V}/events/me`, { token: p.token })).body.data.events as { id: string; rewarded: boolean; contribution: number }[]).find(
+        (e) => e.id === id,
+    );
 
 describe("« Œuf mystère »: the site (2.168)", () => {
     it("schedules one without a cosmetic, refuses one with a cosmetic or another kind's field, and says its egg", async () => {
@@ -85,7 +87,9 @@ describe("« Œuf mystère »: the site (2.168)", () => {
         const refused = await bad({ reward_cosmetic: "suit_givre" });
         expect(JSON.stringify(refused)).toContain("reward_cosmetic");
         await bad({ planet: "glacior" });
-        await bad({ goal: 10 });
+        await bad({ goal: 10 }); // the wandering boss's
+        await bad({ egg_levels: 0 });
+        await bad({ egg_levels: 51 }); // 2.169.1: 1 to 50 different levels
         expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM live_events").first<{ n: number }>())!.n).toBe(0);
 
         const r = await site("POST", "/events", cookie, { body: body() });
@@ -172,5 +176,31 @@ describe("« Œuf mystère »: its egg, won with a verified campaign run receive
         expect(f[0]!.companion).toBeUndefined();
         expect(await rows(a)).toEqual([{ kind: "item", ref: "suit_givre" }]);
         expect((await mine(a, later))).toBeUndefined(); // not started: not in /events/me
+    });
+});
+
+describe("« Œuf mystère »: how many different levels to finish (2.169.1)", () => {
+    it("the site keeps the goal, the egg waits for that many different levels; the same level twice counts once", async () => {
+        const cookie = await siteLogin(await newAdmin("Admina"));
+        const made = await site("POST", "/events", cookie, { body: body({ egg_levels: 3 }) });
+        expect(made.status, JSON.stringify(made.body)).toBe(201);
+        expect(made.body.data.event.egg_levels).toBe(3);
+        expect((await site("POST", "/events", cookie, { body: body() })).body.data.event.egg_levels).toBe(1); // left out: 1
+        expect((await site("GET", "/events", cookie)).body.data.limits.egg_levels).toEqual({ min: 1, max: 50, default: 1 });
+
+        await env.DB.prepare("INSERT INTO levels VALUES ('egg_03', 'Niveau 3', 'testworld', 'Monde test', 3, 1, ?1, 1)").bind("c".repeat(64)).run();
+        const a = await registerPlayer("Nova");
+        const now = Date.now();
+        const id = await insertEvent({ kind: "mystery_egg" });
+        await env.DB.prepare("UPDATE live_events SET egg_levels = 3 WHERE id = ?1").bind(id).run();
+        await record(a, now - 2 * DAY, "VERIFIED", "test_02"); // before it: not counted
+        await record(a, now - HOUR);
+        await record(a, now - HOUR); // test_01 again: still one level
+        await record(a, now - HOUR, "VERIFIED", "test_02");
+        expect(await rewardsOf(a, id)).toEqual([]);
+        expect(await mine(a, id)).toMatchObject({ contribution: 2, rewarded: false });
+        await record(a, now - 10 * 60 * 1000, "VERIFIED", "egg_03");
+        expect((await rewardsOf(a, id)).map((r) => r.ref)).toEqual(["mirage"]);
+        expect(await mine(a, id)).toMatchObject({ contribution: 3, rewarded: true });
     });
 });

@@ -21,6 +21,7 @@ struct LiveEvent {
     // 2.168: « Œuf mystère » (mystery_egg): its egg, a companion (docs/COMPANION.md), won like a festival's cosmetic.
     std::string planet, boss, levelId;
     int fragmentsNeeded = 0, goal = 0, progress = 0;
+    int eggLevels = 1;  // 2.169.1: an « Œuf mystère »'s different campaign levels to finish (egg_levels)
     /// The title / text in the game's language (the English the site gave, else the French).
     const std::string& shownTitle(bool english) const { return english && !titleEn.empty() ? titleEn : title; }
     const std::string& shownBody(bool english) const { return english && !bodyEn.empty() ? bodyEn : body; }
