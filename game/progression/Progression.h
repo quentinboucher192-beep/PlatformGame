@@ -80,6 +80,9 @@ public:
     /// copy or a migration (ProgressMerge: either side's).
     int entryFilms = 0;
     static constexpr int kEntryFilmsMask = 0x7FFF;
+    /// 2.169: the last month whose recap (« Ton mois ») was opened from the main menu's announcement (its key,
+    /// monthKey of game/records/YearReview.h; 0: none). Kept with the account (ProgressMerge: the later of both sides).
+    int recapMonth = 0;
     bool unlockAll = false;  // from the settings: every level is playable (testing)
 
     Json toJson() const;

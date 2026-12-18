@@ -22568,6 +22568,18 @@
     "Drakonys : les panneaux du drake grimpeur (Haut + Droite contre la paroi pour grimper et se hisser) et de la galerie noyée (Haut pour sortir de l'eau) disent enfin le bon geste.": "Drakonys: the signs of the climbing drake (Up + Right against the wall to climb and pull itself up) and of the flooded gallery (Up to get out of the water) now show the right move.",
     "Drakonys, drake coureur : les dalles qui s'effondrent tiennent un peu plus longtemps (0,4 s au lieu de 0,3), pour qu'une hésitation ou un dressage près du gouffre ne fasse plus tomber à coup sûr ; un petit rebord retient le drake sauvage dans son enclos au lieu de le laisser foncer dans la lave.": "Drakonys, running drake: the crumbling slabs hold a little longer (0.4 s instead of 0.3), so a moment's hesitation or taming it close to the pit no longer means a certain fall; a small ledge keeps the wild drake in its pen instead of letting it charge into the lava.",
     "Drakonys, wyverne : le sol d'arrivée après le grand gouffre passe de 4 à 24 tuiles, la wyverne lâchée en plein vol s'y pose au lieu de glisser jusque dans l'acide de la salle suivante.": "Drakonys, wyvern: the landing ground after the great chasm grows from 4 to 24 tiles, so a wyvern let go in mid-flight lands there instead of gliding on into the acid of the next room.",
-    "Les cinq niveaux de Drakonys avec une monture changent encore un peu : leurs records repartent de zéro, et les temps des médailles des Pics d'Orage et de la Canopée des Ronces suivent leur nouvelle longueur.": "The five Drakonys levels with a mount change a little again: their records start over, and the medal times of The Storm Peaks and The Bramble Canopy follow their new length."
+    "Les cinq niveaux de Drakonys avec une monture changent encore un peu : leurs records repartent de zéro, et les temps des médailles des Pics d'Orage et de la Canopée des Ronces suivent leur nouvelle longueur.": "The five Drakonys levels with a mount change a little again: their records start over, and the medal times of The Storm Peaks and The Bramble Canopy follow their new length.",
+    "+{0} ce mois-ci": "+{0} this month",
+    "LE MOIS D'AVANT": "THE MONTH BEFORE",
+    "Les jours de jeu sont gardés un par un sur 13 mois au lieu de 12, pour que la rétrospective de l'année, lue en janvier, voie encore l'année écoulée en entier.": "Play days are kept one by one over 13 months instead of 12, so that the year's recap, read in January, still sees the whole past year.",
+    "TES RÉTROSPECTIVES": "YOUR RECAPS",
+    "Ton mois": "Your month",
+    "Ton mois · {0}": "Your month · {0}",
+    "Ton mois · {0} {1}": "Your month · {0} {1}",
+    "Une partie de ce mois n'est gardée qu'en total : elle compte dans le temps de jeu, pas dans les jours.": "Part of this month is only kept as a total: it counts in the play time, not in the days.",
+    "chaque mois et chaque année déjà joués, racontés en cartes": "every month and year already played, told in cards",
+    "« Ton année » revient automatiquement chaque année, et Statistiques › Vue d'ensemble garde toutes vos rétrospectives : un bouton par mois et par année déjà joués.": "\"Your year\" now comes back automatically every year, and Statistics › Overview keeps all your recaps: one button per month and per year already played.",
+    "« Ton mois » : chaque mois terminé se raconte en cartes, comme « Ton année » (temps de jeu comparé au mois d'avant, calendrier des jours joués, niveaux, records, boss, esquives, succès) ; il s'annonce dans le menu principal au début du mois suivant, une seule fois.": "\"Your month\": every finished month is told in cards, like \"Your year\" (play time compared with the month before, calendar of the days played, levels, records, bosses, dodges, achievements); it is announced in the main menu at the start of the next month, only once.",
+    "−{0} ce mois-ci": "−{0} this month"
   }
 }

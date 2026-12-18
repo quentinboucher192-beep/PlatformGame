@@ -38,6 +38,7 @@
 #include "game/ghost/GhostStore.h"
 #include "game/ghost/PersonalBests.h"
 #include "game/powers/PowerDefinition.h"
+#include "game/online/Raids.h"
 #include "game/records/YearReview.h"
 #include "ui/screens/Navigation.h"
 #include "ui/widgets/CosmicStyle.h"
@@ -1010,11 +1011,34 @@ float StatisticsScene::drawOverview(float x, float y0, float w) {
         y += ch + gap;
     }
     y += recentRow(x, y, w);
+    y += recapsRow(x, y, w);
     y += note(x, y, w,
               "Progression : la période choisie est comparée à la précédente de même durée (▲ / ▼ avec l'écart, en points pour les taux, "
               "et « en progrès » ou « en recul » : jamais la couleur seule). Comptent les parties de la campagne, des défis et des niveaux "
               "des joueurs ; l'entraînement est compté à part, le mode Invincible jamais.");
     return y - y0;
+}
+
+// 2.169: every month and year already played, newest first; each button opens its recap.
+float StatisticsScene::recapsRow(float x, float y0, float w) {
+    UIContext& ui = g_.ui;
+    const auto periods = recapPeriods(data(), today_);
+    if (periods.empty()) return 0.0f;
+    float y = y0 + ui.s(4);
+    y += sectionTitle(x, y, w, "TES RÉTROSPECTIVES", "chaque mois et chaque année déjà joués, racontés en cartes", "stats.recaps", "") + ui.s(12);
+    const float h = ui.s(38), f = fz(16);
+    float bx = x;
+    for (const auto& p : periods) {
+        const std::string t = p.month ? raids::monthName(p.month) + " " + std::to_string(p.year) : std::to_string(p.year);
+        const float bw = std::min(w, ui.text().measure(t, FontFace::Bold, ui.s(f)).x + ui.s(30));
+        if (bx > x && bx + bw > x + w) bx = x, y += h + ui.s(8);
+        UIContext::ButtonStyle st; st.small = true; st.fontSize = f;
+        const std::string wid = "recap" + std::to_string(p.year * 13 + p.month);
+        if (cframe::button(ui, wid, {bx, y, bw, h}, t, st)) g_.app.pushScene(makeYearReview(g_, 0, p.year, p.month));
+        if (&p == &periods.front()) ui.newBadge(wid, {bx, y, bw, h}, "stats.recaps", false);  // the pill is after the title; seen with the first button
+        bx += bw + ui.s(8);
+    }
+    return y + h + ui.s(16) - y0;
 }
 
 float StatisticsScene::recentRow(float x, float y0, float w) {

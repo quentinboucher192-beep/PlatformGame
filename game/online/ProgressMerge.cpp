@@ -85,6 +85,8 @@ Json mergeProgressJson(const Json& mine, const Json& theirs) {
     out["horlogerFilms"] = (jget<int>(mine, "horlogerFilms", 0) | jget<int>(theirs, "horlogerFilms", 0)) & 15;
     // Titan 20 / Horloger 4: the entry films of the raids' gigaboss, seen on either side.
     out["entryFilms"] = (jget<int>(mine, "entryFilms", 0) | jget<int>(theirs, "entryFilms", 0)) & Progression::kEntryFilmsMask;
+    // 2.169: the last month's recap opened, the later of both sides.
+    out["recapMonth"] = std::max(jget<int>(mine, "recapMonth", 0), jget<int>(theirs, "recapMonth", 0));
     // §43: the events whose arena showed its film, either side's.
     out["asterionIntroEvents"] = unionStrings(mine.value("asterionIntroEvents", Json::array()), theirs.value("asterionIntroEvents", Json::array()));
     if (!out.contains("lastPlanet")) out["lastPlanet"] = theirs.value("lastPlanet", Json("sylvanox"));

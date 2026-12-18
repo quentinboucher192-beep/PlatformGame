@@ -175,6 +175,7 @@ private:
     void heroCard(const Rect& r, const PeriodTotals& cur);
     void kpiTile(const Rect& r, const std::string& key, const std::string& value, const Delta& d, const std::vector<float>& spark, Color color);
     float recentRow(float x, float y, float w);
+    float recapsRow(float x, float y, float w);
     // Combat.
     void drawHurtIcon(int origin, const Rect& box);
     void drawPowerIcon(const std::string& power, const Rect& box);

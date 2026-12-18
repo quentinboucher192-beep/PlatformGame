@@ -59,7 +59,7 @@
 //   --stats-day <YYYY-MM-DD>
 //                           count the runs of this session on that day (automated checks of the
 //                           statistics: real runs spread over several days)
-//   --year-review [<card>]  open « Ton année » (the player's year in cards) on a card (0 the first; past the last: the summary)
+//   --year-review [<card>[:YYYY[-MM]]]  open « Ton année » or « Ton mois » on a card (0 the first; past the last: the summary)
 //   --story <boss>[:<shot>|:titre|@<seconds>]
 //                           tell the story of a giga boss over the main menu (from that shot,
 //                           1 = the first, its line typed; « titre »: the title card revealed;
@@ -1017,7 +1017,10 @@ int main(int argc, char** argv) {
     } else if (has("--year-review")) {
         // --year-review [<card>]: « Ton année » over the main menu, on a card (screenshots).
         app.pushScene(makeMainMenu(game));
-        app.pushScene(makeYearReview(game, std::atoi(value("--year-review").c_str())));
+        int year = 0, month = 0;
+        const std::string v = value("--year-review");
+        if (const auto c = v.find(':'); c != std::string::npos) std::sscanf(v.c_str() + c + 1, "%d-%d", &year, &month);
+        app.pushScene(makeYearReview(game, std::atoi(v.c_str()), year, month));
     } else if (std::string st = value("--story"); !st.empty()) {
         // --story <boss>[:<shot>|:titre] (screenshots): the story over the main menu.
         std::string boss = st.substr(0, st.find_first_of(":@"));

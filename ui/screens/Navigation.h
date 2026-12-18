@@ -253,7 +253,7 @@ std::unique_ptr<Scene> makeStatistics(GameServices& g, int tab = 0);
 /// « Ton année » (main menu in December and January, Statistiques all year): the player's year told in full-screen cards,
 /// from their own saves only (game/records/YearReview.h). Pushed over the screen it is opened from; `card`: the card shown
 /// first (screenshots).
-std::unique_ptr<Scene> makeYearReview(GameServices& g, int card = 0);
+std::unique_ptr<Scene> makeYearReview(GameServices& g, int card = 0, int year = 0, int month = 0);  // 2.169: a month too
 /// 2.84: the levels Statistiques offers, by planet: every planet of the campaign in its order with its levels in
 /// theirs (from the content), then « Autres niveaux »: the other levels for which `hasData` is true.
 struct StatsLevelGroup {

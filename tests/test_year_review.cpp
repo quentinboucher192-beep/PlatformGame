@@ -99,6 +99,42 @@ TEST_CASE("year review: months kept apart count in the time, not in the days") {
     CHECK(r.byMonth);
 }
 
+TEST_CASE("month recap (2.169): the month just ended, due once, and the past months and years listed newest first") {
+    CHECK(previousMonth(day(2026, 12, 17)) == monthKey(2026, 11));
+    CHECK(previousMonth(day(2027, 1, 3)) == monthKey(2026, 12));  // January tells December of the year before
+    PlayStatsData s;
+    s.months.push_back({monthKey(2025, 3), played(700.0)});  // merged: its year listed, not the month
+    s.days.push_back({day(2026, 10, 2), played(600.0)});
+    s.days.push_back({day(2026, 11, 5), played(0.5)});  // opened, not played
+    s.days.push_back({day(2026, 11, 30), played(1200.0)});
+    s.days.push_back({day(2026, 12, 1), played(300.0)});  // the month in progress: not yet told
+    CHECK(periodPlayed(s, 2026, 11));
+    CHECK(!periodPlayed(s, 2026, 9));
+    CHECK(periodPlayed(s, 2025));
+    CHECK(dueMonth(s, day(2026, 12, 17), 0) == monthKey(2026, 11));
+    CHECK(dueMonth(s, day(2026, 12, 17), monthKey(2026, 11)) == -1);  // already opened
+    CHECK(dueMonth(s, day(2026, 10, 17), 0) == -1);                   // September not played
+    const auto p = recapPeriods(s, day(2026, 12, 17));
+    CHECK(p.size() == 4);
+    if (p.size() != 4) return;
+    CHECK((p[0].year == 2026 && p[0].month == 11));
+    CHECK((p[1].year == 2026 && p[1].month == 10));
+    CHECK((p[2].year == 2026 && p[2].month == 0));
+    CHECK((p[3].year == 2025 && p[3].month == 0));
+    // The month told: its days only, to its last day.
+    YearReviewInputs in;
+    in.year = 2026;
+    in.month = 11;
+    in.today = day(2026, 12, 17);
+    in.stats = &s;
+    const YearReview r = computeYearReview(in);
+    CHECK(r.month == 11);
+    CHECK(r.from == day(2026, 11, 1));
+    CHECK(r.last == day(2026, 11, 30));
+    CHECK_NEAR(r.total.playSec, 1200.5, 1e-6);
+    CHECK(r.daysPlayed == 1);
+}
+
 TEST_CASE("year review: bosses beaten this year and the toughest one") {
     PlayStatsData s;
     BossHistory& a = s.bosses["golem"];
@@ -260,6 +296,7 @@ struct ReviewRig {
         g->companion.hatched = false;
         g->companion.xp = 0;
         g->companion.bestStreak = 0;
+        g->progression.recapMonth = 0;
         g->playStats.dayOverride = 0;
         i18n::stopAudit();
         app.shutdown();
@@ -329,8 +366,8 @@ TEST_CASE("year review screen: every card drawn at 1280 x 720 and 1920 x 1080, i
             if (lang == Language::English) i18n::startAudit();
             rig.app.pushScene(makeMainMenu(g));  // its « Ton année » in December
             rig.app.runFrames(2);
-            for (int card = 0; card < 9; ++card) {
-                rig.app.pushScene(makeYearReview(g, card));
+            for (int card = 0; card < 18; ++card) {  // the year's cards, then November's (2.169)
+                rig.app.pushScene(makeYearReview(g, card % 9, 2026, card < 9 ? 0 : 11));
                 // COSMIC_YEAR_REVIEW_SHOTS=<folder>: each card as drawn, to look at without the game.
                 if (const char* dir = std::getenv("COSMIC_YEAR_REVIEW_SHOTS"))
                     rig.app.scheduledScreenshots.push_back({static_cast<int>(rig.app.frameIndex()) + 45, std::string(dir) + "/card" + std::to_string(card) +

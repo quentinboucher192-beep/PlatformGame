@@ -273,7 +273,7 @@ const StatsDay* PlayStatsData::find(int day) const {
 }
 
 void PlayStatsData::compact(int today) {
-    // Days: one by one for 365 days, then by month.
+    // Days: one by one for kDaysKept days, then by month.
     std::sort(days.begin(), days.end(), [](const StatsDay& a, const StatsDay& b) { return a.day < b.day; });
     const int oldest = today - kDaysKept + 1;
     size_t old = 0;

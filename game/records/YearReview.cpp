@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <tuple>
 
 #include "game/achievements/Achievements.h"
 #include "game/records/Records.h"
@@ -31,11 +32,69 @@ bool reviewSeason(int today) {
     return m == 12 || m == 1;
 }
 
+int previousMonth(int today) {
+    int y = 0, m = 0, d = 0;
+    civilFromDays(today, y, m, d);
+    return monthKey(y, m) - 1;
+}
+
+namespace {
+/// The first and the last day of a year (`month` 0) or of one of its months.
+std::pair<int, int> periodDays(int year, int month) {
+    if (month == 0) return {daysFromCivil(year, 1, 1), daysFromCivil(year, 12, 31)};
+    return {daysFromCivil(year, month, 1), (month == 12 ? daysFromCivil(year + 1, 1, 1) : daysFromCivil(year, month + 1, 1)) - 1};
+}
+bool monthIn(int key, int year, int month) { return month == 0 ? key / 12 == year : key == monthKey(year, month); }
+}  // namespace
+
+bool periodPlayed(const PlayStatsData& stats, int year, int month) {
+    const auto [first, last] = periodDays(year, month);
+    for (const StatsDay& d : stats.days)
+        if (d.day >= first && d.day <= last && d.c.played()) return true;
+    for (const StatsMonth& m : stats.months)
+        if (monthIn(m.month, year, month) && m.c.played()) return true;
+    return false;
+}
+
+int dueMonth(const PlayStatsData& stats, int today, int seen) {
+    const int key = previousMonth(today);
+    return key != seen && periodPlayed(stats, key / 12, key % 12 + 1) ? key : -1;
+}
+
+std::vector<RecapPeriod> recapPeriods(const PlayStatsData& stats, int today) {
+    std::vector<RecapPeriod> out;
+    const int now = previousMonth(today) + 1;  // the month in progress: not told until it ends
+    int lastKey = -1;
+    for (auto d = stats.days.rbegin(); d != stats.days.rend(); ++d) {  // newest first
+        if (!d->c.played()) continue;
+        int y = 0, m = 0, dd = 0;
+        civilFromDays(d->day, y, m, dd);
+        const int key = monthKey(y, m);
+        if (key >= now || key == lastKey) continue;
+        lastKey = key;
+        out.push_back({y, m});
+    }
+    std::vector<int> years;
+    for (const StatsDay& d : stats.days)
+        if (d.c.played()) {
+            int y = 0, m = 0, dd = 0;
+            civilFromDays(d.day, y, m, dd);
+            years.push_back(y);
+        }
+    for (const StatsMonth& m : stats.months)
+        if (m.c.played()) years.push_back(m.month / 12);
+    std::sort(years.rbegin(), years.rend());
+    years.erase(std::unique(years.begin(), years.end()), years.end());
+    for (int y : years) out.push_back({y, 0});
+    return out;
+}
+
 YearReview computeYearReview(const YearReviewInputs& in) {
     YearReview r;
     r.year = in.year;
-    r.from = daysFromCivil(in.year, 1, 1);
-    r.to = std::min(daysFromCivil(in.year, 12, 31), in.today);
+    r.month = in.month;
+    std::tie(r.from, r.last) = periodDays(in.year, in.month);
+    r.to = std::min(r.last, in.today);
     auto inYear = [&r](int day) { return day >= r.from && day <= r.to; };
     std::map<std::string, int> finished;  // level → its runs finished in the year
     std::map<std::string, int> beaten;    // level → its PB beaten in the year
@@ -53,7 +112,7 @@ YearReview computeYearReview(const YearReviewInputs& in) {
             if (d.c.playSec > r.bestDaySec) r.bestDay = d.day, r.bestDaySec = d.c.playSec;
         }
         for (const StatsMonth& m : s.months)
-            if (m.month / 12 == in.year) {
+            if (monthIn(m.month, in.year, in.month)) {
                 r.total.add(m.c);
                 r.byMonth = r.byMonth || m.c.played();
             }

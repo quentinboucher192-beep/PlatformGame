@@ -7,7 +7,8 @@
 //
 //  * a summary per day (time played, deaths, attacks that threatened Nova and those she
 //    dodged, her attacks and those that hit, per attack, where the blows came from, the stars
-//    of the achievements at the end of the day), kept 365 days, the older days merged by month;
+//    of the achievements at the end of the day), kept 397 days (2.169; 365 before), the older
+//    days merged by month;
 //  * per level, 40 slices of its route (the progress bar's route, game/gameplay/LevelProgress.h):
 //    how many lives went through each and how many ended there, raw and weighted by recency
 //    (half-life of 14 days);
@@ -57,13 +58,14 @@ struct LevelData;
 
 namespace playstats {
 constexpr int kSlices = 40;               // a level's route cut in 40 slices
-constexpr int kDaysKept = 365;            // days kept one by one (the older ones: by month)
+constexpr int kDaysKept = 397;            // days kept one by one (the older ones: by month); 2.169: 366 + 31, so
+                                           // « Ton année » told in January still has every day of the year (365 before)
 constexpr int kMonthsKept = 60;           // months kept (five years; the older ones dropped)
 constexpr int kBossAttemptsKept = 200;    // attempts kept per boss
 constexpr size_t kMaxLevels = 40;         // levels kept (the least recently played dropped)
 constexpr size_t kMaxBosses = 36;         // bosses kept (the least recently fought dropped)
 constexpr size_t kMaxFatal = 12;          // fatal attacks counted per boss (the rarest dropped)
-constexpr size_t kMaxFileBytes = 300 * 1024;
+constexpr size_t kMaxFileBytes = 320 * 1024;  // 2.169: 300 → 320 KB for the 31 more days kept (310 KB at every cap)
 constexpr float kHalfLifeDays = 14.0f;    // weight of a passage halves every 14 days
 constexpr int kMinPassages = 5;           // a difficult passage needs at least 5 passages
 constexpr float kThreatDistance = 24.0f;  // 1.5 tiles (16 px): an attack this close threatens
@@ -240,7 +242,7 @@ struct PlayStatsData {
 ///    the times of each segment united (an equal time once), its best the better one; the full runs
 ///    united by (day, time); the PB the better one, with its route; the history of the PB / Sum of
 ///    Best united and sorted by day;
-///  * then every cap (compact); should the file still pass 300 KB (very long names in the copy…),
+///  * then every cap (compact); should the file still pass kMaxFileBytes (very long names in the copy…),
 ///    what was played the least recently goes until it fits.
 PlayStatsData mergePlayStats(PlayStatsData mine, PlayStatsData theirs, int today);
 

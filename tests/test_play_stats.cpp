@@ -499,7 +499,7 @@ TEST_CASE("play stats: the file — written by its worker, read back, damaged, h
     std::error_code ec;
     fs::remove_all(dir, ec);
 
-    // Years of play with every cap reached: under 300 KB.
+    // Years of play with every cap reached: under kMaxFileBytes (320 KB).
     const int today = daysFromCivil(2036, 11, 16);
     PlayStatsData full = atCap(today, "");
     full.compact(today);
@@ -825,7 +825,7 @@ TEST_CASE("play stats: attempts keep their day and identifier; a 2.54 file gets 
     fs::remove_all(dir, ec);
 }
 
-TEST_CASE("play stats: two files at every cap merged — still under 300 KB, even from a hostile copy") {
+TEST_CASE("play stats: two files at every cap merged — still under the cap, even from a hostile copy") {
     const int today = daysFromCivil(2036, 11, 16);
     PlayStatsData mine = atCap(today, "a_"), theirs = atCap(today - 3, "b_");
     // A hostile copy: thousands of days far in the future, months too.

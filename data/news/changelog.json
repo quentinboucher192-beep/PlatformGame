@@ -1,4 +1,9 @@
 {
+  "2.169.0": [
+    "« Ton mois » : chaque mois terminé se raconte en cartes, comme « Ton année » (temps de jeu comparé au mois d'avant, calendrier des jours joués, niveaux, records, boss, esquives, succès) ; il s'annonce dans le menu principal au début du mois suivant, une seule fois.",
+    "« Ton année » revient automatiquement chaque année, et Statistiques › Vue d'ensemble garde toutes vos rétrospectives : un bouton par mois et par année déjà joués.",
+    "Les jours de jeu sont gardés un par un sur 13 mois au lieu de 12, pour que la rétrospective de l'année, lue en janvier, voie encore l'année écoulée en entier."
+  ],
   "2.168.1": [
     "Drakonys, drake coureur : les dalles qui s'effondrent tiennent un peu plus longtemps (0,4 s au lieu de 0,3), pour qu'une hésitation ou un dressage près du gouffre ne fasse plus tomber à coup sûr ; un petit rebord retient le drake sauvage dans son enclos au lieu de le laisser foncer dans la lave.",
     "Drakonys, wyverne : le sol d'arrivée après le grand gouffre passe de 4 à 24 tuiles, la wyverne lâchée en plein vol s'y pose au lieu de glisser jusque dans l'acide de la salle suivante.",

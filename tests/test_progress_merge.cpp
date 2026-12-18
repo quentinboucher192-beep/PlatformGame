@@ -117,3 +117,8 @@ TEST_CASE("progress merge: the collection united, what is worn on this computer 
     CHECK(m["exported"].get<int64_t>() == 3);
     CHECK(m["menuMusic"] == "music/a.ogg");
 }
+
+TEST_CASE("progress merge (2.169): the last month recap opened, the later of both sides") {
+    CHECK(mergeProgressJson(Json{{"recapMonth", 24310}}, Json{{"recapMonth", 24309}})["recapMonth"].get<int>() == 24310);
+    CHECK(mergeProgressJson(Json::object(), Json{{"recapMonth", 24309}})["recapMonth"].get<int>() == 24309);
+}

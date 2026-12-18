@@ -16,6 +16,7 @@
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
 #include "game/records/YearReview.h"
+#include "game/online/Raids.h"
 #include "game/tutorial/Tutorial.h"
 #include "ui/online/OnlineWidgets.h"
 #include "ui/screens/GiftArt.h"
@@ -763,9 +764,11 @@ private:
     }
 
     /// 2.168: « Ton année » from 1 December to 31 January: an alert in `r` opening the year told in cards (also in Statistiques).
+    /// 2.169: before it, « Ton mois » for the month just ended, from the 1st until its recap is opened (if it was played).
     bool drawYearAlert(const Rect& r) {
         const int today = g_.playStats.today();
-        if (!reviewSeason(today)) return false;
+        const int due = dueMonth(g_.playStats.data(), today, g_.progression.recapMonth);
+        if (due < 0 && !reviewSeason(today)) return false;
         UIContext& ui = g_.ui;
         const bool clicked = ui.button("year", r, "", UIContext::ButtonStyle{});
         const bool pill = ui.newBadge("year", r, "stats.year_review");
@@ -774,13 +777,14 @@ private:
         const float tx = r.x + ui.s(14) + is + ui.s(12), room = r.right() - ui.s(14) - tx;
         // The first line ends before the « NOUVEAU » pill (on the top edge, at the right).
         const float headRoom = pill ? std::max(0.0f, r.right() - ui.s(14) - ui.newPillWidth() - tx) : room;
-        const std::string head = "Ton année " + std::to_string(reviewYear(today));
+        const std::string head = due >= 0 ? "Ton mois · " + raids::monthName(due % 12 + 1) + " " + std::to_string(due / 12)
+                                          : "Ton année " + std::to_string(reviewYear(today));
         const std::string line = "Ta rétrospective t'attend : temps de jeu, records, boss…";
         const float f1 = ui.fitFont(head, FontFace::Bold, std::min(20.0f, r.h * 0.30f / ui.scale()), headRoom, 0.6f);
         ui.label(ui.elide(head, FontFace::Bold, f1, headRoom), {tx, r.y + r.h * 0.32f}, f1, ui.theme().warm, Align::Left, FontFace::Bold, VAlign::Middle);
         const float f2 = ui.fitFont(line, FontFace::Body, std::min(15.0f, r.h * 0.24f / ui.scale()), room, 0.6f);
         ui.label(ui.elide(line, FontFace::Body, f2, room), {tx, r.y + r.h * 0.68f}, f2, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
-        if (clicked) g_.app.pushScene(makeYearReview(g_));
+        if (clicked) g_.app.pushScene(due >= 0 ? makeYearReview(g_, 0, due / 12, due % 12 + 1) : makeYearReview(g_));
         return true;
     }
 

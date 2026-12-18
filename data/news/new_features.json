@@ -3307,6 +3307,13 @@
    "parents": [
     "menu.stats"
    ]
+  },
+  {
+   "id": "stats.recaps",
+   "version": "2.169.0",
+   "parents": [
+    "menu.stats"
+   ]
   }
  ]
 }

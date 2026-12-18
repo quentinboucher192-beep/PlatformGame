@@ -9,7 +9,9 @@
 #include <SDL3_image/SDL_image.h>
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
+#include <cstdio>
 #include <functional>
 #include <future>
 #include <optional>
@@ -88,7 +90,7 @@ void star(Renderer& r, Vec2 c, float radius, float turn, Color col) {
 
 class YearReviewScene : public Scene {
 public:
-    YearReviewScene(GameServices& g, int card) : g_(g), at_(card) {
+    YearReviewScene(GameServices& g, int card, int year, int month) : g_(g), at_(card), year_(year), month_(month) {
         uint32_t seed = 2026u;
         auto next = [&seed] {
             seed = seed * 1664525u + 1013904223u;
@@ -103,7 +105,8 @@ public:
     void onEnter() override {
         const int today = g_.playStats.today();
         YearReviewInputs in;
-        in.year = reviewYear(today);
+        in.year = year_ > 0 ? year_ : reviewYear(today);
+        in.month = std::clamp(month_, 0, 12);
         in.today = today;
         in.stats = &g_.playStats.data();
         in.records = &g_.records;
@@ -111,6 +114,20 @@ public:
         in.catalog = &g_.achievementCatalog;
         in.book = &g_.achievements;
         rv_ = computeYearReview(in);
+        if (rv_.month > 0) {
+            // « Ton mois » against the month before it (its time alone: that is all a comparison needs).
+            YearReviewInputs before;
+            before.year = rv_.month == 1 ? rv_.year - 1 : rv_.year;
+            before.month = rv_.month == 1 ? 12 : rv_.month - 1;
+            before.today = today;
+            before.stats = in.stats;
+            prevSec_ = computeYearReview(before).total.playSec;
+            // The month just ended, opened: the main menu stops announcing it (here or from Statistiques).
+            if (monthKey(rv_.year, rv_.month) == previousMonth(today) && g_.progression.recapMonth != previousMonth(today)) {
+                g_.progression.recapMonth = previousMonth(today);
+                g_.progression.save();
+            }
+        }
         name_ = g_.online.username().empty() ? g_.online.device().boundUsername : g_.online.username();
         cards_ = {Card::Intro, Card::Time};
         if (rv_.levelsFinished > 0) cards_.push_back(Card::Levels);
@@ -118,7 +135,7 @@ public:
         if (rv_.bossesBeaten > 0) cards_.push_back(Card::Bosses);
         if (rv_.total.dodged + falls() + rv_.total.deaths > 0) cards_.push_back(Card::Falls);
         if (rv_.achievements > 0) cards_.push_back(Card::Achievements);
-        if (g_.companion.hatched) cards_.push_back(Card::Companion);
+        if (g_.companion.hatched && rv_.month == 0) cards_.push_back(Card::Companion);  // its state today: not a month's
         cards_.push_back(Card::Summary);
         at_ = std::clamp(at_, 0, static_cast<int>(cards_.size()) - 1);
         focusSave_ = cards_[static_cast<size_t>(at_)] == Card::Summary;
@@ -180,6 +197,13 @@ private:
     int falls() const { return rv_.total.hurt[static_cast<size_t>(HurtOrigin::Fall)]; }
     int medals() const { return rv_.medals[1] + rv_.medals[2] + rv_.medals[3] + rv_.medals[4]; }
     std::string year() const { return std::to_string(rv_.year); }
+    /// The period told: « 2026 », or « novembre 2026 ».
+    std::string period() const { return rv_.month > 0 ? raids::monthName(rv_.month) + " " + year() : year(); }
+    /// The French form for `n` (singular at 0 and 1); English says « 0 dodged attacks ». Its caption is drawn apart from
+    /// its number, so the dictionary cannot choose (docs/I18N.md, plurals).
+    static const char* forms(double n, const char* one, const char* many) {
+        return n > 1.0 || (n < 0.5 && i18n::language() == Language::English) ? many : one;
+    }
     static std::string count(double v) { return raids::groupDigits(std::llround(v)); }
 
     std::string levelName(const std::string& id) const {
@@ -218,26 +242,35 @@ private:
                 p.kicker = "TEMPS DE JEU";
                 if (t.playSec < 1.0) {
                     p.big = "—";
-                    p.caption = "Aucune partie enregistrée en " + year();
+                    p.caption = "Aucune partie enregistrée en " + period();
                     p.note = g_.playStats.enabled ? std::string("Ta rétrospective se remplira au fil de tes parties.")
                                                   : std::string("Statistiques désactivées dans les options : Paramètres › Jeu › « Enregistrer mes statistiques ».");
                     break;
                 }
                 p.value = t.playSec;
                 p.hours = true;
-                p.caption = "de jeu en " + year();
+                p.caption = "de jeu en " + period();
                 if (t.trainSec >= 60.0) p.sub = "entraînement, compté à part : " + duration(t.trainSec);
                 p.facts.push_back({"JOURS JOUÉS", count(rv_.daysPlayed), {}});
-                p.facts.push_back({"PLUS LONGUE SÉRIE", std::to_string(rv_.streak) + (rv_.streak > 1 ? " jours d'affilée" : " jour d'affilée"), {}});
+                if (rv_.month > 0 && prevSec_ >= 1.0) {
+                    // Strava's way: the month against the one before it.
+                    const double gap = t.playSec - prevSec_;
+                    p.facts.push_back({"LE MOIS D'AVANT", duration(prevSec_), (gap >= 0.0 ? "+" + duration(gap) : "−" + duration(-gap)) + " ce mois-ci"});
+                } else {
+                    p.facts.push_back({"PLUS LONGUE SÉRIE", std::to_string(rv_.streak) + forms(rv_.streak, " jour d'affilée", " jours d'affilée"), {}});
+                }
                 if (rv_.bestDay > 0) p.facts.push_back({"JOURNÉE RECORD", statsui::dayLong(rv_.bestDay), duration(rv_.bestDaySec)});
-                if (rv_.byMonth) p.note = "Le début de l'année n'est gardé que mois par mois : il compte dans le temps de jeu, pas dans les jours.";
+                if (rv_.byMonth)
+                    p.note = rv_.month > 0 ? "Une partie de ce mois n'est gardée qu'en total : elle compte dans le temps de jeu, pas dans les jours."
+                                           : "Le début de l'année n'est gardé que mois par mois : il compte dans le temps de jeu, pas dans les jours.";
                 if (!g_.playStats.enabled) p.note = "Statistiques désactivées dans les options : les parties jouées depuis ne sont pas comptées.";
-                p.calendar = true;
+                if (rv_.month > 0) p.picture = [this](const Rect& r) { monthCalendar(r); };
+                else p.calendar = true;
                 break;
             case Card::Levels: {
                 p.kicker = "NIVEAUX";
                 p.value = rv_.levelsFinished;
-                p.caption = rv_.levelsFinished > 1 ? "niveaux terminés" : "niveau terminé";
+                p.caption = forms(rv_.levelsFinished, "niveau terminé", "niveaux terminés");
                 const int n = rv_.topLevelRuns;
                 // Only the last runs of a level are kept: past them, « at least ».
                 const std::string runs = n >= static_cast<int>(playstats::kFinishesKept) ? "terminé au moins " + std::to_string(n) + " fois"
@@ -254,12 +287,12 @@ private:
                 p.kicker = "RECORDS";
                 if (rv_.pbBeaten > 0) {
                     p.value = rv_.pbBeaten;
-                    p.caption = rv_.pbBeaten > 1 ? "records personnels battus" : "record personnel battu";
+                    p.caption = forms(rv_.pbBeaten, "record personnel battu", "records personnels battus");
                     p.facts.push_back({"NIVEAUX AMÉLIORÉS", count(rv_.pbLevels), {}});
                     if (medals() > 0) p.facts.push_back({"NIVEAUX MÉDAILLÉS", count(medals()), {}});
                 } else {
                     p.value = medals();
-                    p.caption = medals() > 1 ? "niveaux médaillés" : "niveau médaillé";
+                    p.caption = forms(medals(), "niveau médaillé", "niveaux médaillés");
                 }
                 if (rv_.gain > 0.0f) p.facts.push_back({"PLUS BEAU GAIN", levelName(rv_.gainLevel), "−" + statsui::clockTime(rv_.gain)});
                 if (medals() > 0) p.picture = [this](const Rect& r) { drawMedals(r); };
@@ -267,7 +300,7 @@ private:
             case Card::Bosses:
                 p.kicker = "BOSS";
                 p.value = rv_.bossesBeaten;
-                p.caption = rv_.bossesBeaten > 1 ? "boss vaincus" : "boss vaincu";
+                p.caption = forms(rv_.bossesBeaten, "boss vaincu", "boss vaincus");
                 p.facts.push_back({"VICTOIRES", count(rv_.bossWins), {}});
                 if (rv_.toughTries >= 2)
                     p.facts.push_back({"LE PLUS CORIACE", bossName(rv_.toughBoss), "vaincu au bout de " + std::to_string(rv_.toughTries) + " essais"});
@@ -276,7 +309,7 @@ private:
             case Card::Falls:
                 p.kicker = "CHUTES ET ESQUIVES";
                 p.value = t.dodged;
-                p.caption = t.dodged > 1 ? "attaques esquivées" : "attaque esquivée";
+                p.caption = forms(t.dodged, "attaque esquivée", "attaques esquivées");
                 if (t.threats > 0) p.facts.push_back({"TAUX D'ESQUIVE", statsui::pct(static_cast<double>(t.dodged) / t.threats), {}});
                 p.facts.push_back({"CHUTES DANS LE VIDE", count(falls()), {}});
                 p.facts.push_back({"MORTS", count(t.deaths), {}});
@@ -285,7 +318,7 @@ private:
             case Card::Achievements:
                 p.kicker = "SUCCÈS";
                 p.value = rv_.achievements;
-                p.caption = rv_.achievements > 1 ? "succès débloqués" : "succès débloqué";
+                p.caption = forms(rv_.achievements, "succès débloqué", "succès débloqués");
                 p.facts.push_back({"ÉTOILES GAGNÉES", "+" + count(rv_.stars), {}});
                 if (!rv_.firstAchievement.empty())
                     p.facts.push_back({"LE PREMIER", achievementName(rv_.firstAchievement), statsui::dayLong(rv_.firstAchievementDay)});
@@ -413,12 +446,13 @@ private:
         }
         // The words, centred above her (measured as they are drawn).
         const float room = area.w;
-        const std::string kicker = "TA RÉTROSPECTIVE", title = "Ton année", outro = "Voici ce que tes parties racontent.";
+        const std::string kicker = "TA RÉTROSPECTIVE", title = rv_.month > 0 ? "Ton mois" : "Ton année", outro = "Voici ce que tes parties racontent.";
         const float kh = line(kicker, {}, 26, room, {}, FontFace::Bold, Align::Center, false);
         const float th = line(title, {}, 76, room, {}, FontFace::Title, Align::Center, false);
         // The year counts up to this one as the card opens.
-        const std::string y = std::to_string(cardT_ < 1.4f && !calm_ ? 2000 + static_cast<int>((rv_.year - 2000) * ease(cardT_ / 1.4f)) : rv_.year);
-        const float yf = ui.fitFont(year(), FontFace::Title, 230, room, 0.4f), yh = lineHeight(ui, FontFace::Title, ui.s(yf));
+        std::string y = std::to_string(cardT_ < 1.4f && !calm_ ? 2000 + static_cast<int>((rv_.year - 2000) * ease(cardT_ / 1.4f)) : rv_.year);
+        if (rv_.month > 0) y = period(), y[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(y[0])));  // « Novembre 2026 »
+        const float yf = ui.fitFont(y, FontFace::Title, rv_.month > 0 ? 150 : 230, room, 0.3f), yh = lineHeight(ui, FontFace::Title, ui.s(yf));
         float nameH = 0.0f;
         if (!name_.empty()) {
             i18n::Verbatim theirs;  // a pseudonym
@@ -567,6 +601,35 @@ private:
         line("un carré par jour · plus clair = plus de temps de jeu", {r.x, y}, cf, r.w, ui.theme().textDim, FontFace::Body);
     }
 
+    /// 2.169, a month: its days in a grid of weeks (Monday first), a square each with its number, lighter for more time
+    /// played (the days after today dimmed); fitted in the card's picture square.
+    void monthCalendar(const Rect& r) {
+        UIContext& ui = g_.ui;
+        const int first = rv_.from, last = rv_.last, lead = ((first % 7) + 7 + 3) % 7;  // 1970-01-01 was a Thursday
+        const int rows = (lead + last - first) / 7 + 1;
+        const float gap = std::max(1.0f, ui.s(6)), cell = std::min((r.w - gap * 6.0f) / 7.0f, (r.h - gap * 5.0f) / 6.0f);
+        const float x0 = r.center().x - (cell * 7.0f + gap * 6.0f) * 0.5f, y0 = r.center().y - (cell * rows + gap * (rows - 1)) * 0.5f;
+        const PlayStatsData& d = g_.playStats.data();
+        double most = 1.0;
+        for (const StatsDay& s : d.days)
+            if (s.day >= first && s.day <= rv_.to) most = std::max(most, s.c.playSec);
+        const Color accent = accentOf(Card::Time);
+        const int shown = calm_ ? last - first + 1 : static_cast<int>(static_cast<float>(last - first + 1) * ease((cardT_ - 0.4f) / 1.0f));
+        for (int day = first; day <= last && day - first < shown; ++day) {
+            const int i = lead + day - first;
+            const Rect c{x0 + static_cast<float>(i % 7) * (cell + gap), y0 + static_cast<float>(i / 7) * (cell + gap), cell, cell};
+            const StatsDay* s = day <= rv_.to ? d.find(day) : nullptr;
+            const bool played = s && s->c.played();
+            const Color fill = played ? accent.withAlphaF(0.25f + 0.75f * static_cast<float>(s->c.playSec / most))
+                                      : day > rv_.to ? Color{18, 24, 44, 160} : Color{26, 36, 66, 255};
+            ui.r().fillRoundedRect(c, std::min(ui.s(6), cell * 0.2f), fill);
+            i18n::Verbatim number;  // a day's number, centred in its square
+            const float size = std::max(8.0f, cell * 0.36f / ui.scale());
+            line(std::to_string(day - first + 1), {c.center().x, c.y + (cell - lineHeight(ui, FontFace::Bold, ui.s(size))) * 0.5f}, size, cell * 0.9f,
+                 played ? Color{8, 14, 32, 255} : ui.theme().textDim, FontFace::Bold, Align::Center);
+        }
+    }
+
     void drawPlanet(const PlanetData& p, const Rect& r) {
         ResourceManager& res = g_.app.resources();
         g_.ui.r().drawGlow(r.center(), r.w * 0.62f, p.color.withAlpha(70));
@@ -637,7 +700,7 @@ private:
     float drawSummary(const Rect& area, float below, bool image) {
         UIContext& ui = g_.ui;
         const float cx = area.center().x;
-        const std::string title = "Ton année " + year();
+        const std::string title = rv_.month > 0 ? "Ton mois · " + period() : "Ton année " + year();
         const float titleH = lineHeight(ui, FontFace::Title, ui.s(ui.fitFont(title, FontFace::Title, 64, area.w, 0.6f)));
         float nameH = 0.0f;
         if (!name_.empty()) {
@@ -724,7 +787,9 @@ private:
             statusT_ = 8.0f;
             return;
         }
-        file_ = Paths::userDir() / "Galerie" / ("ton_annee_" + year() + ".png");
+        char tag[8];
+        std::snprintf(tag, sizeof tag, "-%02d", rv_.month);
+        file_ = Paths::userDir() / "Galerie" / (rv_.month > 0 ? "ton_mois_" + year() + tag + ".png" : "ton_annee_" + year() + ".png");
         saving_ = COSMIC_ASYNC([s, file = file_]() -> bool {
             std::error_code ec;
             fs::create_directories(file.parent_path(), ec);
@@ -772,6 +837,8 @@ private:
     std::vector<Star> stars_;
     std::string name_;  // the account's pseudonym ("" without one)
     int at_ = 0, dir_ = 1;
+    int year_ = 0, month_ = 0;  // the period asked (year 0: reviewYear; month 0: the whole year)
+    double prevSec_ = 0.0;      // a month: the time played the month before it
     float t_ = 0.0f, cardT_ = 0.0f;
     bool calm_ = false;  // reduced motion (Paramètres: no screen shake)
     bool focusSave_ = false;
@@ -786,6 +853,8 @@ private:
 
 }  // namespace
 
-std::unique_ptr<Scene> makeYearReview(GameServices& g, int card) { return std::make_unique<YearReviewScene>(g, card); }
+std::unique_ptr<Scene> makeYearReview(GameServices& g, int card, int year, int month) {
+    return std::make_unique<YearReviewScene>(g, card, year, month);
+}
 
 }  // namespace cosmic
