@@ -793,7 +793,7 @@ private:
     }
 
     /// 2.165: the event of Cosmic Online running (else the next one of the week): its title and the time left on the
-    /// first line, its text on the second. Information only (not a button): its effects come by themselves.
+    /// first line, its text on the second. 2.170.1: a running one is a button that plays its introduction again.
     void drawEventAlert(const Rect& r) {
         const int64_t now = static_cast<int64_t>(std::time(nullptr));
         const std::vector<const LiveEvent*> running = g_.liveEvents.active(now);
@@ -801,7 +801,8 @@ private:
         if (!e) return;
         UIContext& ui = g_.ui;
         const bool english = i18n::language() == Language::English;
-        ui.panel(r, !running.empty());
+        const bool clicked = !running.empty() && ui.button("event", r, "", UIContext::ButtonStyle{});
+        if (running.empty()) ui.panel(r, false);
         const int64_t left = std::max<int64_t>(60, (running.empty() ? e->startsAt : e->endsAt) - g_.liveEvents.serverTime(now));
         std::string when;
         if (!running.empty()) {  // the time left
@@ -847,6 +848,7 @@ private:
             ui.label(ui.elide(progress, FontFace::Body, f2, room), {tx, r.y + r.h * 0.68f}, f2, ui.theme().text, Align::Left, FontFace::Body,
                      VAlign::Middle);
         }
+        if (clicked) g_.app.pushScene(makeEventIntro(g_, *e));
     }
 
     /// 2.166: « Fragments de comète : 3/10 », « Objectif commun : 120/500 victoires · vous : 4 » ("" for the other kinds);

@@ -18,6 +18,7 @@
 namespace cosmic {
 
 struct ReplayData;
+struct LiveEvent;
 struct EnemyDefinition;
 struct GameplaySettings;
 struct PreparedStart;
@@ -252,6 +253,8 @@ std::unique_ptr<Scene> makeEggReveal(GameServices& g, const std::string& species
 /// 2.170: opens the introduction of an event of Cosmic Online not seen yet, when the scene on top allows it
 /// (Scene::announcementMoment); every frame (main.cpp). True when it opened.
 bool openEventIntroIfDue(GameServices& g);
+/// 2.170.1: that introduction again (the main menu's event line, clicked).
+std::unique_ptr<Scene> makeEventIntro(GameServices& g, const LiveEvent& e);
 /// Main menu → Statistiques (2.54): the player's own statistics, kept on this computer. `tab`:
 /// 0 Vue d'ensemble, 1 Combat, 2 Boss, 3 Niveaux, 4 Passages difficiles, 5 Données et sauvegarde.
 std::unique_ptr<Scene> makeStatistics(GameServices& g, int tab = 0);

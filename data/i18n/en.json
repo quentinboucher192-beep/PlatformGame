@@ -22594,6 +22594,9 @@
     "Œuf mystère : son déblocage se fête par une animation à la fin du niveau (ou au menu principal), avant de le retrouver dans Compagnon.": "Mystery egg: unlocking it is celebrated with an animation at the end of the level (or in the main menu), before you find it in Companion.",
     "NOUVEL ÉVÉNEMENT": "NEW EVENT",
     "Quand un nouvel événement commence, une animation propre à son type le présente une seule fois : à la fin de ta partie ou dans les menus, jamais pendant un niveau, une partie coop ou un raid en cours.": "When a new event begins, an animation of its own kind introduces it once: at the end of your run or in the menus, never during a level, a coop game or a raid in progress.",
-    "Jeu fermé pendant le lancement d'un événement : il est présenté à la prochaine ouverture s'il est toujours en cours ; un événement déjà terminé n'affiche rien.": "Game closed when an event began: it is introduced the next time you open it if it is still running; an event already over shows nothing."
+    "Jeu fermé pendant le lancement d'un événement : il est présenté à la prochaine ouverture s'il est toujours en cours ; un événement déjà terminé n'affiche rien.": "Game closed when an event began: it is introduced the next time you open it if it is still running; an event already over shows nothing.",
+    "Menu principal : l'événement en cours se sélectionne (souris, clavier, manette) ; un clic rejoue son introduction.": "Main menu: the running event can be selected (mouse, keyboard, gamepad); a click plays its introduction again.",
+    "Statistiques : « Tes rétrospectives » (chaque mois et chaque année joués) passe en haut de la Vue d'ensemble.": "Statistics: « Your recaps » (every month and year played) moves to the top of the Overview.",
+    "Introductions des événements : de vraies illustrations animées (étoile, comète, éclipse, feux d'artifice, pièce, boss).": "Event introductions: real animated illustrations (star, comet, eclipse, fireworks, coin, boss)."
   }
 }

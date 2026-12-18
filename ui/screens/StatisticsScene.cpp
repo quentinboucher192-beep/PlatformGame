@@ -904,6 +904,7 @@ void StatisticsScene::kpiTile(const Rect& r, const std::string& key, const std::
 float StatisticsScene::drawOverview(float x, float y0, float w) {
     UIContext& ui = g_.ui;
     float y = y0;
+    y += recapsRow(x, y, w);  // 2.170.1: first, where it is seen (it was under every chart)
     y += periodRow(x, y, w) + ui.s(16);
     const int to = today_, from = today_ - period_ + 1;
     const PeriodTotals cur = periodTotals(data(), from, to), prev = periodTotals(data(), from - period_, from - 1);
@@ -1011,7 +1012,6 @@ float StatisticsScene::drawOverview(float x, float y0, float w) {
         y += ch + gap;
     }
     y += recentRow(x, y, w);
-    y += recapsRow(x, y, w);
     y += note(x, y, w,
               "Progression : la période choisie est comparée à la précédente de même durée (▲ / ▼ avec l'écart, en points pour les taux, "
               "et « en progrès » ou « en recul » : jamais la couleur seule). Comptent les parties de la campagne, des défis et des niveaux "

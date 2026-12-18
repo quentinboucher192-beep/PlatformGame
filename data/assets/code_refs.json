@@ -1248,8 +1248,7 @@
    "ui/studio/StudioImport.cpp": 1
   },
   "textures/fx/star.png": {
-   "packaging/DependencyCollector.cpp": 1,
-   "ui/studio/StudioImport.cpp": 1
+   "packaging/DependencyCollector.cpp": 1
   },
   "textures/fx/star4.png": {
    "packaging/DependencyCollector.cpp": 1
@@ -1311,6 +1310,33 @@
   },
   "ui/enemy_arrow.png": {
    "game/gameplay/EnemyArrows.cpp": 1
+  },
+  "ui/events/boss.png": {
+   "ui/screens/EventIntroScene.cpp": 1
+  },
+  "ui/events/coin.png": {
+   "ui/screens/EventIntroScene.cpp": 1
+  },
+  "ui/events/comet.png": {
+   "ui/screens/EventIntroScene.cpp": 1
+  },
+  "ui/events/corona.png": {
+   "ui/screens/EventIntroScene.cpp": 1
+  },
+  "ui/events/firework.png": {
+   "ui/screens/EventIntroScene.cpp": 1
+  },
+  "ui/events/moon.png": {
+   "ui/screens/EventIntroScene.cpp": 1
+  },
+  "ui/events/shockwave.png": {
+   "ui/screens/EventIntroScene.cpp": 1
+  },
+  "ui/events/shooting_star.png": {
+   "ui/screens/EventIntroScene.cpp": 1
+  },
+  "ui/events/star.png": {
+   "ui/screens/EventIntroScene.cpp": 3
   },
   "ui/films/asterion_balancier.png": {
    "ui/screens/FilmCatalog.cpp": 1
@@ -1402,6 +1428,7 @@
    "ui/widgets/CosmicStyle.cpp": 1
   },
   "ui/planets/sun.png": {
+   "ui/screens/EventIntroScene.cpp": 1,
    "ui/screens/PlanetMapScene.cpp": 1
   },
   "ui/raids/asterion.json": {

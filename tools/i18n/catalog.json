@@ -50304,6 +50304,12 @@
    ]
   },
   {
+   "fr": "Introductions des événements : de vraies illustrations animées (étoile, comète, éclipse, feux d'artifice, pièce, boss).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "introuvable",
    "where": [
     "editors/level_editor/LevelEditorWaves.cpp"
@@ -68323,6 +68329,12 @@
    "fr": "Menu principal : décor animé",
    "where": [
     "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
+   "fr": "Menu principal : l'événement en cours se sélectionne (souris, clavier, manette) ; un clic rejoue son introduction.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -103040,6 +103052,12 @@
   },
   {
    "fr": "Statistiques : tous les niveaux de la campagne, planète par planète (Aethra, Noyau stellaire, Les Confins compris), et tous les boss du jeu (gardiens, giga-boss, Gigaboss d'Asterion et son Cœur).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Statistiques : « Tes rétrospectives » (chaque mois et chaque année joués) passe en haut de la Vue d'ensemble.",
    "where": [
     "data/news/changelog.json"
    ]
