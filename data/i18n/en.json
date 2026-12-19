@@ -22795,6 +22795,9 @@
     "« {0} » n'est pas une entité connue du serveur.": "“{0}” is not an entity known to the server.",
     "Étape": "Step",
     "Étape annulée : {0}": "Step undone: {0}",
-    "échec sans raison donnée": "failure without a reason given"
+    "échec sans raison donnée": "failure without a reason given",
+    "Site de gestion : nouvel « Éditeur » de niveaux et d'entités. On ouvre un niveau de la campagne ou un ennemi, on le modifie à la souris (vue du niveau, propriétés réelles de chaque type d'objet), ou on demande à Claude : ses changements s'affichent en direct, étape par étape, avec un journal, et restent un brouillon jusqu'à « Accepter ».": "Management site: new level and entity “Editor”. Open a campaign level or an enemy and edit it with the mouse (level view, the real properties of each object type), or ask Claude: its changes show up live, step by step, with a log, and stay a draft until “Accept”.",
+    "Publier depuis le site demande de choisir « Garder les records » ou « Réinitialiser les records ». Le jeu de l'administrateur qui publie prépare la révision (sceaux, stations, empreinte) à son prochain passage au menu.": "Publishing from the site asks to choose “Keep records” or “Reset records”. The publishing administrator's game prepares the revision (seals, stations, fingerprint) the next time it is on the menu.",
+    "Le jeu reprend les niveaux et ennemis publiés en direct (et à la reconnexion), jamais pendant une partie : la nouvelle version s'applique au prochain chargement. Un niveau qui demande une version plus récente du jeu n'est pas téléchargé par une ancienne.": "The game picks up published levels and enemies live (and on reconnection), never during a run: the new version applies on the next load. A level that needs a newer game version is not downloaded by an older one."
   }
 }

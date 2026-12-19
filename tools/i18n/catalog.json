@@ -60226,6 +60226,12 @@
    ]
   },
   {
+   "fr": "Le jeu reprend les niveaux et ennemis publiés en direct (et à la reconnexion), jamais pendant une partie : la nouvelle version s'applique au prochain chargement. Un niveau qui demande une version plus récente du jeu n'est pas téléchargé par une ancienne.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Le jeu reste jouable sans compte.",
    "where": [
     "ui/screens/MainMenuScene.cpp"
@@ -87166,6 +87172,12 @@
    ]
   },
   {
+   "fr": "Publier depuis le site demande de choisir « Garder les records » ou « Réinitialiser les records ». Le jeu de l'administrateur qui publie prépare la révision (sceaux, stations, empreinte) à son prochain passage au menu.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "PUBLIER EN LIGNE",
    "where": [
     "ui/screens/CommunityPublishScene.cpp"
@@ -101670,6 +101682,12 @@
   },
   {
    "fr": "Site de gestion : clés API (page « Clés API et outil ») pour confier à un script la lecture des assets, les avis ou les propositions ; une clé ne fait jamais plus que son rôle admin, et chaque création, refus et révocation va au Journal.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Site de gestion : nouvel « Éditeur » de niveaux et d'entités. On ouvre un niveau de la campagne ou un ennemi, on le modifie à la souris (vue du niveau, propriétés réelles de chaque type d'objet), ou on demande à Claude : ses changements s'affichent en direct, étape par étape, avec un journal, et restent un brouillon jusqu'à « Accepter ».",
    "where": [
     "data/news/changelog.json"
    ]

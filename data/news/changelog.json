@@ -1,4 +1,9 @@
 {
+  "2.173.0": [
+    "Site de gestion : nouvel « Éditeur » de niveaux et d'entités. On ouvre un niveau de la campagne ou un ennemi, on le modifie à la souris (vue du niveau, propriétés réelles de chaque type d'objet), ou on demande à Claude : ses changements s'affichent en direct, étape par étape, avec un journal, et restent un brouillon jusqu'à « Accepter ».",
+    "Publier depuis le site demande de choisir « Garder les records » ou « Réinitialiser les records ». Le jeu de l'administrateur qui publie prépare la révision (sceaux, stations, empreinte) à son prochain passage au menu.",
+    "Le jeu reprend les niveaux et ennemis publiés en direct (et à la reconnexion), jamais pendant une partie : la nouvelle version s'applique au prochain chargement. Un niveau qui demande une version plus récente du jeu n'est pas téléchargé par une ancienne."
+  ],
   "2.172.0": [
     "Reliques secrètes : les niveaux de Sylvanox, Pyralis et Glacior cachent chacun 3 grandes pièces étoiles (Aethra, Drakonys et la Tour de Magma suivront dans la prochaine version). Le HUD et la fiche du niveau montrent une case par relique, trouvée ou non ; une relique déjà trouvée réapparaît en transparence. La carte des planètes compte les étoiles de médailles et les reliques de toute la campagne.",
     "Campagne : les mondes s'ouvrent petit à petit. Chacun demande le monde précédent et un nombre d'étoiles de médailles (bronze 1, argent 2, or 3, platine 4 par niveau). Un monde où vous avez déjà terminé un niveau reste ouvert ; le réglage « tout débloquer » ouvre tout.",
