@@ -172,6 +172,7 @@ private:
     void updateCycle(float dt);
     void drawCyclePanel(const Rect& viewport);
     bool drawArenaWaves(LevelObject& zone, float x, float& y, float w);
+    bool drawLavaSpeeds(LevelObject& zone, float x, float& y, float w);  // 2.171.1: a rising lava's steps, a row each
     bool pickArenaWave(Vec2 world);   // a click of the view while picking a wave's enemies (true: taken)
     void drawArenaWaveTags(const WorldView& view);
     std::vector<std::string> arenaEnemiesLeft(const LevelObject& zone) const;
@@ -441,6 +442,7 @@ private:
     int pickWave_ = -1;            // the wave whose enemies are being clicked (its arena: pickWaveZone_), -1: none
     std::string pickWaveZone_;
     std::string hoverWaveEnemy_;   // the enemy whose chip is under the pointer (lit in the view)
+    float lavaSpeedsH_ = 0.0f;     // the height of the rising lava's steps (last frame)
     float arenaWavesH_ = 0.0f;     // the height of the waves' editor (last frame: the inspector's scroll)
     PropertyEditor props_;
     Modal modal_ = Modal::None;

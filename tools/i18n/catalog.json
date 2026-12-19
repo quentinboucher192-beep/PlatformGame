@@ -384,6 +384,12 @@
    ]
   },
   {
+   "fr": "+ Ajouter un palier",
+   "where": [
+    "editors/level_editor/LevelEditorWaves.cpp"
+   ]
+  },
+  {
    "fr": "+ choisir",
    "where": [
     "ui/screens/AdminCalendar.cpp"
@@ -32766,6 +32772,12 @@
    ]
   },
   {
+   "fr": "Dès la hauteur (cases)",
+   "where": [
+    "editors/level_editor/LevelEditorWaves.cpp"
+   ]
+  },
+  {
    "fr": "dès le début",
    "where": [
     "game/raid/RaidSheets.cpp",
@@ -55427,6 +55439,12 @@
    "fr": "La lave monte ! Grimpez !",
    "where": [
     "data/levels/pyralis_04.json"
+   ]
+  },
+  {
+   "fr": "La lave s'arrête à {0} cases (vitesse nulle).",
+   "where": [
+    "editors/level_editor/LevelEditorWaves.cpp"
    ]
   },
   {
@@ -117619,6 +117637,12 @@
    ]
   },
   {
+   "fr": "Vitesse (cases/s)",
+   "where": [
+    "editors/level_editor/LevelEditorWaves.cpp"
+   ]
+  },
+  {
    "fr": "Vitesse (degrés/s, négatif = sens inverse)",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -117850,6 +117874,12 @@
    "fr": "Vitesse ×2",
    "where": [
     "ui/screens/SobMontageScene.cpp"
+   ]
+  },
+  {
+   "fr": "Vitesses de la lave",
+   "where": [
+    "editors/level_editor/LevelEditorWaves.cpp"
    ]
   },
   {
@@ -120546,6 +120576,12 @@
    "fr": "Zone précédente",
    "where": [
     "ui/online/ContribTable.cpp"
+   ]
+  },
+  {
+   "fr": "Zone remplie ({0} cases) en {1} min {2} s.",
+   "where": [
+    "editors/level_editor/LevelEditorWaves.cpp"
    ]
   },
   {

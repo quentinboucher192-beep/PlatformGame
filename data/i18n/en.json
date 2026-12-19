@@ -22640,6 +22640,12 @@
     "Nouveau niveau : « La Tour de Magma » remplace « Le Creuset Profond » (Pyralis 4). La lave monte dans une tour : six étages à traverser à gauche puis à droite, chacun avec ses pièges (marches qui s'effondrent, lasers, courants chauds, grappin, murs à briser au dash, levier), et le Cœur du Creuset au sommet.": "New level: « The Magma Tower » replaces « The Deep Crucible » (Pyralis 4). Lava rises inside a tower: six floors crossed left then right, each with its own traps (crumbling steps, lasers, heat vents, grapple, walls to dash through, a lever), and the Crucible Heart at the top.",
     "Après une mort, la lave revient à la hauteur qu'elle avait au dernier checkpoint, jamais à moins de 10 cases sous vous, puis reste figée 2 secondes. Une jauge en bas de l'écran dit à combien de cases elle se trouve quand on ne la voit plus.": "After a death, the lava returns to the height it had at the last checkpoint, never closer than 10 tiles below you, then holds still for 2 seconds. A gauge at the bottom of the screen tells how many tiles below you it is when it is out of sight.",
     "Éditeur de niveau : nouvelle entité « Lave montante » (vitesses par hauteur, marge, pause, niveau de départ), à allumer par un déclencheur.": "Level editor: new « Rising lava » entity (speeds by height, margin, pause, starting level), switched on by a trigger.",
-    "Les anciens records de Pyralis 4 restent à part : le nouveau niveau a ses propres classements.": "Old Pyralis 4 records stay separate: the new level has its own rankings."
+    "Les anciens records de Pyralis 4 restent à part : le nouveau niveau a ses propres classements.": "Old Pyralis 4 records stay separate: the new level has its own rankings.",
+    "+ Ajouter un palier": "+ Add a step",
+    "Dès la hauteur (cases)": "From height (tiles)",
+    "La lave s'arrête à {0} cases (vitesse nulle).": "The lava stops at {0} tiles (zero speed).",
+    "Vitesse (cases/s)": "Speed (tiles/s)",
+    "Vitesses de la lave": "Lava speeds",
+    "Zone remplie ({0} cases) en {1} min {2} s.": "Zone filled ({0} tiles) in {1} min {2} s."
   }
 }

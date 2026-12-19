@@ -3,6 +3,7 @@
 // them in the level (again: out of the wave), the arena's enemies left in one click, a tag over each enemy.
 
 #include <algorithm>
+#include <cmath>
 #include <format>
 
 #include "editors/level_editor/LevelEditorScene.h"
@@ -251,6 +252,101 @@ void LevelEditorScene::drawArenaWaveTags(const WorldView& view) {
             r.fillRoundedRect(pill, pill.h * 0.5f, col);
             ui.text().draw(tag, {pill.x + ui.s(6), pill.y + ui.s(2)}, st);
         }
+}
+
+
+// 2.171.1: the steps of a rising lava (prop « speeds », « h:v,... » as DamageZoneEntity reads it): a row each — from
+// which height (tiles above the zone's bottom) which speed (tiles a second) — and the time it takes to fill the zone.
+bool LevelEditorScene::drawLavaSpeeds(LevelObject& zone, float x, float& y, float w) {
+    UIContext& ui = g_.ui;
+    const float top = y;
+    std::vector<std::pair<float, float>> steps;
+    {
+        const std::string text = zone.propStr("speeds", "0:1");
+        size_t at = 0;
+        while (at < text.size()) {
+            size_t end = text.find(',', at);
+            if (end == std::string::npos) end = text.size();
+            const std::string part = text.substr(at, end - at);
+            if (const size_t colon = part.find(':'); colon != std::string::npos)
+                steps.push_back({std::strtof(part.c_str(), nullptr), std::strtof(part.c_str() + colon + 1, nullptr)});
+            at = end + 1;
+        }
+    }
+    bool changed = false;
+    ui.label("Vitesses de la lave", {x, y}, 17, ui.theme().accent, Align::Left, FontFace::Bold);
+    y += ui.s(28);
+    const float del = ui.s(40), gap = ui.s(8), col = (w - del - gap * 2) * 0.5f;
+    const std::string headH = i18n::tr("Dès la hauteur (cases)"), headV = i18n::tr("Vitesse (cases/s)");
+    const float fs = std::min(ui.fitFont(headH, FontFace::Body, 15, col, 0.7f), ui.fitFont(headV, FontFace::Body, 15, col, 0.7f));
+    {
+        i18n::Verbatim asIs;  // already translated above
+        ui.label(headH, {x, y}, fs, ui.theme().textDim);
+        ui.label(headV, {x + col + gap, y}, fs, ui.theme().textDim);
+    }
+    y += ui.s(24);
+    UIContext::ButtonStyle small;
+    small.small = true;
+    small.enabled = !readOnly_;
+    int remove = -1;
+    for (size_t k = 0; k < steps.size(); ++k) {
+        ui.pushId("lava" + std::to_string(k));
+        changed |= ui.numberField("h", {x, y, col, ui.s(42)}, steps[k].first, 5, 0, 2000, "%.0f");
+        changed |= ui.numberField("v", {x + col + gap, y, col, ui.s(42)}, steps[k].second, 0.05f, 0, 20, "%.2f");
+        UIContext::ButtonStyle d = small;
+        d.danger = true;
+        d.enabled = !readOnly_ && steps.size() > 1;  // one step at least: the lava needs a speed
+        if (ui.button("del", {x + w - del, y, del, ui.s(42)}, "×", d)) remove = static_cast<int>(k);
+        ui.popId();
+        y += ui.s(48);
+    }
+    if (remove >= 0) {
+        steps.erase(steps.begin() + remove);
+        changed = true;
+    }
+    if (ui.button("addstep", {x, y, w, ui.s(38)}, "+ Ajouter un palier", small)) {
+        const auto last = steps.empty() ? std::pair<float, float>{-20.0f, 1.0f} : steps.back();
+        steps.push_back({last.first + 20.0f, last.second});
+        changed = true;
+    }
+    y += ui.s(44);
+    // The time to fill the zone from its starting level, step by step (as riseSpeed: the speed of the height reached).
+    {
+        auto sorted = steps;
+        std::sort(sorted.begin(), sorted.end());
+        const float total = zone.rect.h / 16.0f;
+        float h = std::clamp(zone.prop<float>("level", 0.0f), 0.0f, 1.0f) * total, secs = 0.0f;
+        std::string note;
+        while (h < total && !sorted.empty()) {
+            float v = sorted.front().second, next = total;
+            for (const auto& [sh, sv] : sorted) {
+                if (h >= sh) v = sv;
+                else {
+                    next = std::min(next, sh);
+                    break;
+                }
+            }
+            if (v <= 0.0f) {
+                note = std::format("La lave s'arrête à {} cases (vitesse nulle).", static_cast<int>(h));
+                break;
+            }
+            secs += (next - h) / v;
+            h = next;
+        }
+        if (note.empty()) {
+            const int s = static_cast<int>(std::lround(secs));
+            note = std::format("Zone remplie ({} cases) en {} min {} s.", static_cast<int>(total), s / 60, s % 60);
+        }
+        y += ui.labelWrapped(note, {x, y}, w, 15, ui.theme().textDim).y + ui.s(8);
+    }
+    if (changed && !readOnly_) {
+        std::string text;
+        for (const auto& [h, v] : steps) text += (text.empty() ? "" : ",") + std::format("{}:{}", std::lround(h), std::round(v * 100.0f) / 100.0f);
+        zone.props["speeds"] = text;
+        markChanged("Vitesses de la lave");
+    }
+    lavaSpeedsH_ = y - top;
+    return changed;
 }
 
 }  // namespace cosmic
