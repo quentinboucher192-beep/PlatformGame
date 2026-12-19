@@ -1,0 +1,102 @@
+// Éditeur du site de gestion (docs/online/SITE.md « Éditeur »): the object types of the game (game/levels/ObjectTypes.cpp)
+// exported as JSON in server/src/objectTypes.json, read by the server (the types a level published from the site may
+// hold) and by the site (palette, colours, property panel). This test is the exporter: it fails when the file differs
+// from the game's definitions and rewrites it with COSMIC_WRITE_OBJECT_TYPES=1.
+
+#include <cmath>
+#include <cstdlib>
+#include <iostream>
+#include <map>
+
+#include "engine/core/FileUtil.h"
+#include "game/levels/ObjectTypes.h"
+#include "tests/TestFramework.h"
+
+using namespace cosmic;
+
+namespace {
+
+const char* propTypeName(PropType t) {
+    switch (t) {
+        case PropType::Bool: return "bool";
+        case PropType::Int: return "int";
+        case PropType::Float: return "float";
+        case PropType::String: return "string";
+        case PropType::Text: return "text";
+        case PropType::Enum: return "enum";
+        case PropType::Color: return "color";
+        case PropType::EnemyRef: return "enemy";
+        case PropType::PowerRef: return "power";
+        case PropType::ObjectRef: return "object";
+        case PropType::DecorRef: return "decor";
+        case PropType::EffectRef: return "effect";
+        case PropType::SoundRef: return "sound";
+    }
+    return "string";
+}
+
+// The game keeps them as float: written with 4 decimals at most (0.1f, not 0.10000000149011612).
+double r4(double v) { return std::round(v * 10000.0) / 10000.0; }
+Json clean(const Json& v) { return v.is_number_float() ? Json(r4(v.get<double>())) : v; }
+
+/// `since`: the first game version that knows a type or a property, kept from the file written before; a new one gets
+/// this game's version. The server computes from it the version a level published from the site needs.
+Json exportObjectTypes(const Json& before) {
+    std::map<std::string, std::string> since;
+    if (before.is_object() && before.contains("types") && before["types"].is_array())
+        for (const Json& t : before["types"]) {
+            since[jstr(t, "id")] = jstr(t, "since");
+            if (t.contains("props") && t["props"].is_array())
+                for (const Json& p : t["props"]) since[jstr(t, "id") + "." + jstr(p, "key")] = jstr(p, "since");
+        }
+    auto sinceOf = [&](const std::string& key) {
+        auto it = since.find(key);
+        return it != since.end() && !it->second.empty() ? it->second : std::string(COSMIC_VERSION_STRING);
+    };
+    Json types = Json::array();
+    for (const ObjectTypeInfo& t : ObjectTypes::all()) {
+        Json props = Json::array();
+        for (const PropDef& p : t.props) {
+            Json j = {{"key", p.key}, {"label", p.label}, {"type", propTypeName(p.type)}, {"default", clean(p.def)}, {"since", sinceOf(t.id + "." + p.key)}};
+            if (p.type == PropType::Int || p.type == PropType::Float) {
+                j["min"] = r4(p.min);
+                j["max"] = r4(p.max);
+                j["step"] = r4(p.step);
+            }
+            if (!p.options.empty()) j["options"] = p.options;
+            if (!p.optionLabels.empty()) j["optionLabels"] = p.optionLabels;
+            if (!p.help.empty()) j["help"] = p.help;
+            props.push_back(std::move(j));
+        }
+        types.push_back({{"id", t.id},
+                         {"name", t.name},
+                         {"category", categoryLabel(t.category)},
+                         {"size", {r4(t.defaultSize.x), r4(t.defaultSize.y)}},
+                         {"resizable", t.resizable},
+                         {"snap", r4(t.snap)},
+                         {"color", {t.editorColor.r, t.editorColor.g, t.editorColor.b, t.editorColor.a}},
+                         {"layer", t.defaultLayer},
+                         {"unique", t.unique},
+                         {"help", t.help},
+                         {"since", sinceOf(t.id)},
+                         {"props", props}});
+    }
+    return {{"format", "cosmic.object_types"}, {"generator", "tests/test_object_types_export.cpp"}, {"types", types}};
+}
+
+}  // namespace
+
+TEST_CASE("Object types: server/src/objectTypes.json is the game's definitions (site editor)") {
+    const fs::path file = fs::path(COSMIC_SOURCE_DIR) / "server" / "src" / "objectTypes.json";
+    auto have = FileUtil::loadJson(file);
+    const Json want = exportObjectTypes(have ? *have : Json());
+    const char* write = std::getenv("COSMIC_WRITE_OBJECT_TYPES");
+    if (write && std::string(write) == "1") {
+        CHECK(FileUtil::saveJson(file, want, 1));
+        have = FileUtil::loadJson(file);
+    }
+    if (!have || *have != want)
+        std::cerr << "  server/src/objectTypes.json n'est plus à jour : COSMIC_WRITE_OBJECT_TYPES=1 cosmic_tests \"Object types\"\n";
+    CHECK(have.has_value() && *have == want);
+    CHECK(want["types"].size() > 50);
+}

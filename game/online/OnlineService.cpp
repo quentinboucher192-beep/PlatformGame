@@ -1471,6 +1471,8 @@ void OnlineService::noteUnread(const Json& data) {
     // 2.149: the counter of the textures replaced on the server (an older server sends none: -1, the list read as without
     // an account).
     if (const Json g = jfield(data, "assetsGeneration"); g.is_number_integer()) assetsGeneration_ = std::max<int64_t>(0, g.get<int64_t>());
+    if (const Json c = jfield(data, "contentStamp"); c.is_string()) contentStamp_ = c.get<std::string>();
+    sitePublications_ = std::max(0, jget<int>(data, "sitePublications", 0));
     const int oldTotal = unreadMessages_;
     unreadMessages_ = std::max(0, jget<int>(data, "total", 0));
     // Split and per-conversation counts (an older server sends only the total).

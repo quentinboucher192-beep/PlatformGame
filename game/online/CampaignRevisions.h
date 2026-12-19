@@ -14,6 +14,28 @@ namespace cosmic {
 
 class ContentDatabase;
 
+/// When the game reads the manifests of the content online again (enemy and campaign revisions,
+/// GameServices::updateCampaignRevisions): at once when the server's `contentStamp` changes (with an account, read with
+/// the unread messages every 30 s, and without one with GET /events every 2 minutes: a publication of the management site
+/// reaches the game live; read kStampDelaySeconds later, after the edge cache) or when it comes back
+/// online; else every kPollSeconds (kPollNoStampSeconds without a stamp: no account, an older server). What it brings
+/// is applied only at a « moment sûr » (never in a level: the next load plays it). Main thread.
+struct CampaignResync {
+    static constexpr float kPollSeconds = 30.0f * 60.0f;
+    static constexpr float kPollNoStampSeconds = 10.0f * 60.0f;
+    /// A new stamp: read this much later (the manifests are cached 15 s at the server's edge).
+    static constexpr float kStampDelaySeconds = 20.0f;
+    std::string seenStamp;  // the last stamp acted on ("" before the first one: the reading at start covers it)
+    float timer = 0.0f;
+    float stampAge = -1.0f;  // since a new stamp was seen (-1: none waiting)
+    bool wasOffline = false;
+    /// Every frame: true when a reading is due now (the timer starts again, the stamp is taken as seen). Nothing is due
+    /// while `busy` (a reading under way) or without the network (`usable` false): it waits.
+    bool due(float dt, bool online, bool offline, bool usable, const std::string& stamp, bool busy);
+    /// After a failed reading: tried again in `seconds`.
+    void retryIn(float seconds, bool hasStamp) { timer = (hasStamp ? kPollSeconds : kPollNoStampSeconds) - seconds; }
+};
+
 /// A revision of a campaign level published online by an administrator (2.45, ADMINISTRATION ›
 /// Campagne): its file is downloaded from Cosmic Online and played instead of the bundled one.
 struct CampaignRevisionFile {

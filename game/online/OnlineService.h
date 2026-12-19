@@ -158,6 +158,13 @@ public:
     /// unread answer: raised by every publication, trial, end of a trial, return to an original), as last read; -1 while
     /// unknown (logged out, an older server). The game reads the list again when it differs from the one it last saw.
     int64_t assetsGeneration() const { return assetsGeneration_; }
+    /// Éditeur du site (server/src/siteEditor.ts): the stamp of the campaign and the entities online (`contentStamp` of the
+    /// unread answer: changes with every publication, return, entity or medal times); "" while unknown. A change: the
+    /// manifests are read again at once (GameServices::updateCampaignRevisions).
+    const std::string& contentStamp() const { return contentStamp_; }
+    void noteContentStamp(const std::string& stamp) { contentStamp_ = stamp; }
+    /// The publications this administrator asked from the management site, waiting for this game (0 for a player).
+    int sitePublications() const { return sitePublications_; }
     /// 2.80 (docs/RAIDS.md « Tester avec des joueurs invités »): the invitations to an administrator's test of Asterion still to answer
     /// (read with the unread messages, every 30 s, or by the screen that answers them); each new one is
     /// told once by a toast. Entries as the server writes them (raidTests.ts pendingJson).
@@ -458,6 +465,8 @@ private:
     std::map<std::string, int> unreadByConversation_;
     std::set<std::string> unreadGroupIds_;  // which of them are groups
     int64_t assetsGeneration_ = -1;          // 2.149
+    std::string contentStamp_;               // site editor
+    int sitePublications_ = 0;
     Json testInvites_ = Json::array();       // 2.80
     std::set<std::string> testInvitesTold_;  // 2.80: the invitations told (once each: the test and when it was sent)
     // 0305: the invitations' pulse (GET /invitations/pulse), the rooms that invite, the clans' raids that invite.

@@ -65,6 +65,7 @@ import * as community from "./community";
 import * as records from "./records";
 import * as releases from "./releases";
 import * as site from "./site";
+import * as siteEditor from "./siteEditor";
 import { SITE_FILES } from "./siteFiles.generated";
 import * as assetOverrides from "./assetOverrides";
 import * as comments from "./assetComments";
@@ -508,6 +509,10 @@ route("POST", `${V}/admin/backups/{backupId}/download`, (ctx) => backups.downloa
 route("GET", `${V}/admin/challenges`, (ctx) => adminChallenges.listChallenges(ctx));
 // ADMINISTRATION › Campagne (2.45): campaign levels edited in the game's editor, published as revisions.
 route("GET", `${V}/admin/campaign`, (ctx) => campaignRevisions.adminList(ctx));
+// Éditeur du site (siteEditor.ts): the requests of publication of this administrator, published by their game.
+route("GET", `${V}/admin/site-publications`, (ctx) => siteEditor.gameList(ctx));
+route("POST", `${V}/admin/site-publications/{id}/claim`, (ctx) => siteEditor.gameClaim(ctx));
+route("POST", `${V}/admin/site-publications/{id}/result`, (ctx) => siteEditor.gameResult(ctx));
 route("GET", `${V}/admin/campaign/{levelId}/revisions`, (ctx) => campaignRevisions.adminHistory(ctx));
 route("POST", `${V}/admin/campaign/{levelId}/revisions`, (ctx) => campaignRevisions.publish(ctx));
 route("POST", `${V}/admin/campaign/{levelId}/revert`, (ctx) => campaignRevisions.revert(ctx));
@@ -636,6 +641,14 @@ route("GET", `${V}/site/ai/plan`, (ctx) => site.aiPlan(ctx));
 route("POST", `${V}/site/ai/turn`, (ctx) => site.aiTurn(ctx));
 route("GET", `${V}/site/ai/locks`, (ctx) => site.aiLocks(ctx));
 route("POST", `${V}/site/ai/locks`, (ctx) => site.aiHoldLocks(ctx));
+route("GET", `${V}/site/editor/catalog`, (ctx) => site.editorCatalog(ctx));
+route("GET", `${V}/site/editor/level`, (ctx) => site.editorLevel(ctx));
+route("GET", `${V}/site/editor/enemy`, (ctx) => site.editorEnemy(ctx));
+route("POST", `${V}/site/editor/check`, (ctx) => site.editorCheck(ctx));
+route("POST", `${V}/site/editor/ai/turn`, (ctx) => site.editorTurn(ctx));
+route("GET", `${V}/site/editor/publications`, (ctx) => site.editorPublications(ctx));
+route("POST", `${V}/site/editor/publications`, (ctx) => site.editorPublish(ctx));
+route("POST", `${V}/site/editor/publications/{id}/cancel`, (ctx) => site.editorCancel(ctx));
 route("GET", `${V}/site/tools`, (ctx) => site.tools(ctx));
 route("GET", `${V}/site/tools/cosmic-assets.exe`, (ctx) => site.toolDownload(ctx));
 route("GET", `${V}/assets/overrides`, (ctx, viewer) => assetOverrides.gameOverrides(ctx, viewer), { viewer: true });

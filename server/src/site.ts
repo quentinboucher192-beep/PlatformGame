@@ -33,6 +33,7 @@ import { API_VERSION, ApiError, Errors, json, nowIso, readJsonObject, readLimite
 import type { PlayerRow } from "./model";
 import { summaryOf } from "./moderation";
 import * as liveEvents from "./liveEvents";
+import * as editor from "./siteEditor";
 import { RULES, memoryLimit, rateLimit } from "./ratelimit";
 import { Validator } from "./validate";
 
@@ -408,6 +409,16 @@ export async function aiLocks(ctx: Ctx): Promise<Response> {
 export async function aiHoldLocks(ctx: Ctx): Promise<Response> {
     return ai.holdLocks(ctx, await requireAccess(ctx, "propose"));
 }
+
+/** Éditeur (siteEditor.ts): the site's session only, as the Atelier (an API key never spends the Claude credit nor publishes). */
+export const editorCatalog = async (ctx: Ctx) => editor.catalog(ctx, await requireSite(ctx));
+export const editorLevel = async (ctx: Ctx) => editor.levelFile(ctx, await requireSite(ctx));
+export const editorEnemy = async (ctx: Ctx) => editor.enemyFile(ctx, await requireSite(ctx));
+export const editorCheck = async (ctx: Ctx) => editor.check(ctx, await requireSite(ctx));
+export const editorTurn = async (ctx: Ctx) => editor.aiTurn(ctx, await requireSite(ctx));
+export const editorPublish = async (ctx: Ctx) => editor.requestPublication(ctx, await requireSite(ctx));
+export const editorPublications = async (ctx: Ctx) => editor.listPublications(ctx, await requireSite(ctx));
+export const editorCancel = async (ctx: Ctx) => editor.cancelPublication(ctx, await requireSite(ctx));
 
 /** GET /site/assets/template?path=… — « Pour une IA d'images »: the sheet (.zip) of a texture. */
 export async function assetTemplate(ctx: Ctx): Promise<Response> {

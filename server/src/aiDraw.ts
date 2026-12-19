@@ -27,8 +27,8 @@ const API_VERSION = "2023-06-01";
 const BETAS = "server-side-fallback-2026-07-01,thinking-binding-controls-2026-08-01";
 /** The longest answer: an SVG of a frame and a sentence (at most 0,32 $ of output with Opus 5.5). */
 const MAX_TOKENS = 16000;
-const EFFORTS = ["low", "medium", "high"] as const;
-type Effort = (typeof EFFORTS)[number];
+export const EFFORTS = ["low", "medium", "high"] as const;
+export type Effort = (typeof EFFORTS)[number];
 const DEFAULT_BUDGET_USD = 10;
 /** A texture stays held this long after its last renewal (an answer of Claude, or the atelier's renewal each minute). */
 const LOCK_SECONDS = 180;
@@ -75,7 +75,7 @@ ANSWER FORMAT:
 - When the administrator only asks a question: answer briefly in French, without SVG.`;
 
 type Block = Record<string, unknown>;
-interface Message {
+export interface Message {
     role: "user" | "assistant";
     content: string | Block[];
 }
@@ -225,7 +225,7 @@ const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 
 const str = (v: unknown, max: number): v is string => typeof v === "string" && v.length <= max;
 
 /** A conversation rebuilt field by field: only text and PNG images from the administrator, only Claude's own blocks back. */
-function cleanMessages(raw: unknown): Message[] {
+export function cleanMessages(raw: unknown): Message[] {
     const bad = (message: string) => Errors.validation([{ field: "messages", message }]);
     if (!Array.isArray(raw) || raw.length < 1 || raw.length > MESSAGES_MAX) throw bad(`1 à ${MESSAGES_MAX} messages attendus`);
     let images = 0;
@@ -303,12 +303,8 @@ async function upstreamError(res: Response): Promise<ApiError> {
     return new ApiError(503, "AI_UNAVAILABLE", `Claude ne répond pas pour l'instant (${res.status}) : réessaie dans un moment.`, undefined, { "retry-after": "30" });
 }
 
-/**
- * POST /site/ai/turn {path, effort?, messages} — one answer of Claude, streamed (text/event-stream): the Messages
- * API's own events, as they come (the page puts the answer together and replays its blocks unchanged), then `done`
- * {stop_reason, model, usage, cost_usd, spent_usd, limit_usd} or `failed` {code, message, cost_usd, spent_usd, limit_usd}.
- */
-export async function turn(ctx: Ctx, auth: SiteAuth): Promise<Response> {
+/** A turn's request (Atelier, editor): the key configured, the rate limit, the body read as a JSON object. */
+export async function turnRequest(ctx: Ctx, auth: SiteAuth): Promise<{ key: string; body: Record<string, unknown> }> {
     const key = env(ctx).ANTHROPIC_API_KEY;
     if (!key)
         throw new ApiError(
@@ -327,10 +323,25 @@ export async function turn(ctx: Ctx, auth: SiteAuth): Promise<Response> {
         throw Errors.validation([{ field: "body", message: "JSON invalide" }]);
     }
     if (!isObj(body)) throw Errors.validation([{ field: "body", message: "objet JSON attendu" }]);
+    return { key, body };
+}
+
+/** The effort asked (medium by default). */
+export function effortOf(raw: unknown): Effort {
+    if (raw === undefined) return "medium";
+    if ((EFFORTS as readonly unknown[]).includes(raw)) return raw as Effort;
+    throw Errors.validation([{ field: "effort", message: "low, medium ou high" }]);
+}
+
+/**
+ * POST /site/ai/turn {path, effort?, messages} — one answer of Claude, streamed (text/event-stream): the Messages
+ * API's own events, as they come (the page puts the answer together and replays its blocks unchanged), then `done`
+ * {stop_reason, model, usage, cost_usd, spent_usd, limit_usd} or `failed` {code, message, cost_usd, spent_usd, limit_usd}.
+ */
+export async function turn(ctx: Ctx, auth: SiteAuth): Promise<Response> {
+    const { key, body } = await turnRequest(ctx, auth);
     const asset = await replaceable(ctx, typeof body.path === "string" ? body.path : "");
-    const effort: Effort = body.effort === undefined ? "medium" : (EFFORTS as readonly unknown[]).includes(body.effort) ? (body.effort as Effort) : (() => {
-        throw Errors.validation([{ field: "effort", message: "low, medium ou high" }]);
-    })();
+    const effort = effortOf(body.effort);
     const messages = cleanMessages(body.messages);
     // Another computer drawing this texture keeps it; each answer renews this session's hold.
     const db = ctx.env.DB;
@@ -341,6 +352,19 @@ export async function turn(ctx: Ctx, auth: SiteAuth): Promise<Response> {
     const holder = held[1]!.results[0] as { session: string; since: string; username: string | null } | undefined;
     if (holder && holder.session !== auth.sessionHash)
         throw new ApiError(409, "AI_TEXTURE_BUSY", "Cette texture est en cours de dessin sur un autre poste.", { by: holder.username ?? "", since: holder.since, key: holder.session.startsWith("key:") });
+    return streamMessages(ctx, auth, { key, system: SYSTEM, messages, effort, label: asset.path });
+}
+
+/**
+ * One answer of Claude streamed to the page (shared with the site's editor, siteEditor.ts): the daily ceiling checked
+ * first, the Messages API's events passed on unread, then `done` or `failed`; the call counted in ai_usage under `label`.
+ */
+export async function streamMessages(
+    ctx: Ctx,
+    auth: SiteAuth,
+    o: { key: string; system: string; messages: Message[]; effort: Effort; label: string },
+): Promise<Response> {
+    const { key, messages, effort } = o;
     const limit = budgetLimit(ctx);
     const spent = await spentToday(ctx);
     if (spent >= limit)
@@ -357,7 +381,7 @@ export async function turn(ctx: Ctx, auth: SiteAuth): Promise<Response> {
             body: JSON.stringify({
                 model: AI_MODEL,
                 max_tokens: MAX_TOKENS,
-                system: SYSTEM,
+                system: o.system,
                 messages,
                 stream: true,
                 thinking: { type: "adaptive", block_binding: { prefix_mismatch_behavior: "drop_block" } },
@@ -428,7 +452,7 @@ export async function turn(ctx: Ctx, auth: SiteAuth): Promise<Response> {
                 `INSERT INTO ai_usage (day, created_at, player_id, path, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_usd, stop_reason)
                  VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)`,
             )
-                .bind(today(), nowIso(), auth.player.id, asset.path, model, t.input, t.output, t.cacheRead, t.cacheWrite, cost, failed ? "error" : stop)
+                .bind(today(), nowIso(), auth.player.id, o.label, model, t.input, t.output, t.cacheRead, t.cacheWrite, cost, failed ? "error" : stop)
                 .run();
         } catch (e) {
             log("error", "ai_usage_not_recorded", { error: String(e), cost });

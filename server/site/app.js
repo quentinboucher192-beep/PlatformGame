@@ -1,6 +1,6 @@
 // Site de gestion of COSMIC PLATFORMER (docs/online/SITE.md): the login with the link made in the game, the
 // header (environment, account, language, Déconnexion), the sections (Assets, Journal, État du serveur, since
-// 2.150 Clés API et outil, since 2.165 Événements) by the address's hash (#/assets, #/journal, #/status, #/keys, #/events).
+// 2.150 Clés API et outil, since 2.165 Événements, then Éditeur) by the address's hash (#/assets, #/journal, #/status, #/keys, #/events).
 
 import { ApiError, api, errorText, writing } from "./api.js";
 import { h, fill } from "./dom.js";
@@ -8,13 +8,14 @@ import { initI18n, switchLanguage, t, translatePage, language, N_ } from "./i18n
 import { renderAssets } from "./assets.js";
 import { atelierOpen } from "./atelier.js";
 import { bulkBusy } from "./bulk.js";
+import { editorBusy, renderEditor } from "./editor.js";
 import { renderEvents } from "./events.js";
 import { renderJournal } from "./journal.js";
 import { renderKeys } from "./keys.js";
 import { renderStatus } from "./status.js";
 
 const main = document.getElementById("main");
-const SECTIONS = { assets: renderAssets, journal: renderJournal, status: renderStatus, keys: renderKeys, events: renderEvents };
+const SECTIONS = { assets: renderAssets, journal: renderJournal, status: renderStatus, keys: renderKeys, events: renderEvents, editor: renderEditor };
 const ENVIRONMENTS = { production: N_("Production"), staging: N_("Préproduction"), development: N_("Développement") };
 let me = null;
 let current = null;
@@ -59,7 +60,7 @@ function header() {
 }
 
 function sectionOf(hash) {
-    const m = /^#\/(assets|journal|status|keys|events)(?:\?|$)/.exec(hash);
+    const m = /^#\/(assets|journal|status|keys|events|editor)(?:\?|$)/.exec(hash);
     return m ? m[1] : "assets";
 }
 
@@ -133,7 +134,7 @@ let updateBar = null;
 /** Nothing would be lost: no drawing, import or sending going on, no key shown once, no question, nothing typed. */
 function canReload() {
     if (!document.hidden && Date.now() - lastUse < IDLE_MS) return false;
-    if (atelierOpen() || bulkBusy() || writing() || document.querySelector("dialog[open], .key-value")) return false;
+    if (atelierOpen() || bulkBusy() || editorBusy() || writing() || document.querySelector("dialog[open], .key-value")) return false;
     for (const el of document.querySelectorAll("textarea, input")) {
         if (el.type === "file" ? el.files?.length : el.tagName === "TEXTAREA" ? el.value.trim() : el.type === "text" && !el.readOnly && el.value !== el.defaultValue) return false;
     }

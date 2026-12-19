@@ -282,6 +282,12 @@
    ]
   },
   {
+   "fr": "(sans commentaire)",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "(sans message)",
    "where": [
     "ui/screens/ProjectsScene.cpp"
@@ -2998,8 +3004,15 @@
    ]
   },
   {
+   "fr": "Accepte ou annule d'abord les changements de Claude.",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "Accepter",
    "where": [
+    "server/site/editor.js",
     "ui/screens/ClanRaids.cpp",
     "ui/screens/ClanScene.cpp",
     "ui/screens/OnlineSettingsScene.cpp",
@@ -3579,6 +3592,12 @@
    "fr": "actuelle",
    "where": [
     "editors/level_editor/LevelEditorTools.cpp"
+   ]
+  },
+  {
+   "fr": "add : objet attendu",
+   "where": [
+    "server/src/siteEditor.ts"
    ]
   },
   {
@@ -4493,6 +4512,12 @@
    ]
   },
   {
+   "fr": "Ajoute {0} « {1} » en ({2}, {3}), {4} × {5}",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "Ajouter",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
@@ -4504,6 +4529,12 @@
    "fr": "Ajouter A → B",
    "where": [
     "ui/screens/TrainingMarksPanel.cpp"
+   ]
+  },
+  {
+   "fr": "Ajouter au centre de la vue",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -4776,6 +4807,12 @@
    "fr": "Aller au début",
    "where": [
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Aller à l'objet…",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -5564,6 +5601,12 @@
    ]
   },
   {
+   "fr": "Annuler (Ctrl+Z)",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "Annuler ce raid ? Il est supprimé avec ses inscriptions, ses groupes et ses invitations, et disparaît des listes et de l'historique du clan. Les inscrits, le chef de chaque clan participant et les clans invités sont prévenus.",
    "where": [
     "ui/screens/RaidEventScene.cpp"
@@ -5577,9 +5620,21 @@
    ]
   },
   {
+   "fr": "Annuler la demande",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "Annuler la dernière modification",
    "where": [
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Annuler la dernière étape",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -5644,6 +5699,12 @@
    "fr": "Annulé : {0}.",
    "where": [
     "ui/studio/Studio.cpp"
+   ]
+  },
+  {
+   "fr": "Annulée",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -8512,6 +8573,12 @@
    ]
   },
   {
+   "fr": "Attention : garder les records d'un parcours modifié rend les classements injustes.",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "Attention : la colonne « {0}.{1} » n'existe plus sur ce serveur : ses valeurs seront ignorées.",
    "where": [
     "server/src/backups.ts"
@@ -9175,6 +9242,12 @@
    "fr": "Aucun cadre créé pour l'instant : « Nouveau cadre » pour commencer.",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun changement à publier.",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -10847,6 +10920,12 @@
    "fr": "Aucune progression à restaurer.",
    "where": [
     "server/src/accountMigration.ts"
+   ]
+  },
+  {
+   "fr": "Aucune publication demandée depuis le site.",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -13990,7 +14069,8 @@
   {
    "fr": "bounds : 4 nombres attendus",
    "where": [
-    "server/src/campaignRevisions.ts"
+    "server/src/campaignRevisions.ts",
+    "server/src/siteEditor.ts"
    ]
   },
   {
@@ -14761,6 +14841,12 @@
    "fr": "Brouillon créé : publiez-le pour prévenir tous les clans (inscrit au Journal).",
    "where": [
     "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "Brouillon de Claude : {0} {0|changement|changements} appliqués à l'aperçu.",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -15566,7 +15652,8 @@
    "fr": "Calque",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp",
-    "editors/level_editor/LevelEditorPanels.cpp"
+    "editors/level_editor/LevelEditorPanels.cpp",
+    "server/site/editor.js"
    ]
   },
   {
@@ -16695,6 +16782,36 @@
    ]
   },
   {
+   "fr": "Ce fichier est la révision {0} ; la révision en ligne est la {1} : ses changements la remplaceront.",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
+   "fr": "Ce fichier n'est ni un niveau ni une entité du jeu.",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
+   "fr": "Ce fichier n'est pas du JSON.",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
+   "fr": "Ce fichier n'est pas un niveau du jeu.",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
+   "fr": "Ce fichier n'est pas une entité du jeu.",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "Ce fichier n'est pas une image PNG.",
    "where": [
     "game/content/AssetOverrides.cpp"
@@ -17163,6 +17280,12 @@
    "fr": "Ce niveau n'existe pas dans cette version du jeu : mettez le jeu à jour.",
    "where": [
     "ui/screens/AdminCampaign.cpp"
+   ]
+  },
+  {
+   "fr": "Ce niveau n'existe pas dans cette version du jeu.",
+   "where": [
+    "game/GameServicesSitePublications.cpp"
    ]
   },
   {
@@ -18426,9 +18549,33 @@
    ]
   },
   {
+   "fr": "Cette demande n'est pas en cours de publication.",
+   "where": [
+    "server/src/siteEditor.ts"
+   ]
+  },
+  {
+   "fr": "Cette demande n'est plus en attente (ou n'est pas la tienne).",
+   "where": [
+    "server/src/siteEditor.ts"
+   ]
+  },
+  {
+   "fr": "Cette demande n'est plus en attente.",
+   "where": [
+    "server/src/siteEditor.ts"
+   ]
+  },
+  {
    "fr": "Cette entité a des modifications non enregistrées.",
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp"
+   ]
+  },
+  {
+   "fr": "Cette entité a une révision en ligne ({0}) : ouvre-la plutôt depuis le serveur.",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -18660,6 +18807,12 @@
    "fr": "Cette révision est désactivée.",
    "where": [
     "server/src/campaignRevisions.ts"
+   ]
+  },
+  {
+   "fr": "Cette révision n'a pas été publiée par ce compte.",
+   "where": [
+    "server/src/siteEditor.ts"
    ]
   },
   {
@@ -18902,6 +19055,12 @@
    ]
   },
   {
+   "fr": "champ d'objet inconnu « {0} »",
+   "where": [
+    "server/src/siteEditor.ts"
+   ]
+  },
+  {
    "fr": "Champ de gravité : tenir ses {0} générateurs en même temps",
    "where": [
     "game/raid/bots/TacticGraviton.cpp"
@@ -18984,6 +19143,18 @@
    ]
   },
   {
+   "fr": "Change le réglage « {0} » du niveau",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
+   "fr": "Change « {0} » : {1}",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "Changement d'écran",
    "where": [
     "engine/core/Application.cpp"
@@ -19024,6 +19195,30 @@
    "fr": "changement majeur, records réinitialisés",
    "where": [
     "ui/screens/AdminCampaign.cpp"
+   ]
+  },
+  {
+   "fr": "Changement mineur (décor, textes, réglages sans effet sur le parcours) : les meilleurs temps sont reportés sur la nouvelle révision.",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
+   "fr": "Changement qui touche le parcours : les classements repartent de zéro ; les anciens records restent archivés avec la révision précédente.",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
+   "fr": "Changements de Claude acceptés ({0}).",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
+   "fr": "Changements de Claude annulés : le document est revenu à l'état d'avant.",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -21472,9 +21667,21 @@
    ]
   },
   {
+   "fr": "Claude",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "Claude a refusé de dessiner cette case.",
    "where": [
     "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Claude a refusé la demande (conversation trop longue ?) : recommence la discussion.",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -21510,13 +21717,20 @@
   {
    "fr": "Claude ne répond pas pour l'instant : réessaie dans un moment.",
    "where": [
-    "server/site/atelier.js"
+    "server/site/atelier.js",
+    "server/site/editor.js"
    ]
   },
   {
    "fr": "Claude redessine chaque case en dessin vectoriel (SVG) dans le style HD du jeu ; tu suis en direct et tu peux lui parler de chaque case. Rien n'est publié : « Proposer la planche » l'envoie comme une proposition, à essayer puis publier depuis sa fiche.",
    "where": [
     "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Claude réfléchit…",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -21528,7 +21742,8 @@
   {
    "fr": "Claude s'est interrompu au milieu de sa réponse.",
    "where": [
-    "server/site/atelier.js"
+    "server/site/atelier.js",
+    "server/site/editor.js"
    ]
   },
   {
@@ -21823,6 +22038,12 @@
    ]
   },
   {
+   "fr": "Clique un objet (ou choisis-le dans la liste) pour voir et changer ses propriétés.",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "cliquer pour annuler",
    "where": [
     "ui/screens/CoopGameScene.cpp"
@@ -21943,7 +22164,8 @@
   {
    "fr": "Clé Claude refusée par Anthropic : vérifie le secret ANTHROPIC_API_KEY du serveur.",
    "where": [
-    "server/site/atelier.js"
+    "server/site/atelier.js",
+    "server/site/editor.js"
    ]
   },
   {
@@ -26980,6 +27202,12 @@
    ]
   },
   {
+   "fr": "coût de la discussion : {0} $",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "CP{0}",
    "where": [
     "game/tas/TasProgress.cpp",
@@ -29362,6 +29590,12 @@
    ]
   },
   {
+   "fr": "del : identifiant d'objet attendu",
+   "where": [
+    "server/src/siteEditor.ts"
+   ]
+  },
+  {
    "fr": "Demande acceptée",
    "where": [
     "game/online/OnlineService.cpp"
@@ -29396,6 +29630,12 @@
    "fr": "Demande de migration de ce compte refusée (code faux ou expiré) : quelqu'un connaît votre mot de passe.",
    "where": [
     "server/src/notifications.ts"
+   ]
+  },
+  {
+   "fr": "Demande de publication introuvable.",
+   "where": [
+    "server/src/siteEditor.ts"
    ]
   },
   {
@@ -31465,6 +31705,18 @@
    ]
   },
   {
+   "fr": "doc : clé invalide",
+   "where": [
+    "server/src/siteEditor.ts"
+   ]
+  },
+  {
+   "fr": "doc : valeur attendue",
+   "where": [
+    "server/src/siteEditor.ts"
+   ]
+  },
+  {
    "fr": "doc.json illisible.",
    "where": [
     "ui/studio/StudioDoc.cpp"
@@ -31474,6 +31726,12 @@
    "fr": "Document du projet illisible.",
    "where": [
     "editors/level_editor/LevelEditorLive.cpp"
+   ]
+  },
+  {
+   "fr": "Document à ouvrir",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -33535,6 +33793,12 @@
    ]
   },
   {
+   "fr": "Décris le changement : Claude le fait par petites étapes, vérifiées par le serveur et montrées en direct. Rien n'est gardé sans « Accepter ».",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "Décrit par",
    "where": [
     "game/content/AssetCatalog.cpp"
@@ -34092,6 +34356,7 @@
    "fr": "Définition illisible.",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp",
+    "game/GameServicesSitePublications.cpp",
     "ui/screens/AdminEnemies.cpp"
    ]
   },
@@ -34883,6 +35148,12 @@
    ]
   },
   {
+   "fr": "déplace de ({0}, {1}) à ({2}, {3})",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "déplace {0}",
    "where": [
     "editors/level_editor/LevelEditorLive.cpp"
@@ -35187,6 +35458,12 @@
    "where": [
     "data/cosmetics/cosmetics.json",
     "server/src/raidWorldRewards.ts"
+   ]
+  },
+  {
+   "fr": "Dézoomer",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -35853,7 +36130,8 @@
   {
    "fr": "Empreinte du niveau impossible à calculer.",
    "where": [
-    "editors/level_editor/LevelEditorCampaign.cpp"
+    "editors/level_editor/LevelEditorCampaign.cpp",
+    "game/GameServicesSitePublications.cpp"
    ]
   },
   {
@@ -35984,6 +36262,12 @@
    "where": [
     "game/online/DailyChallenges.cpp",
     "ui/screens/ChallengesScene.cpp"
+   ]
+  },
+  {
+   "fr": "En attente de ton jeu (connecté avec ce compte)",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -36617,6 +36901,12 @@
    ]
   },
   {
+   "fr": "En ligne : la définition du jeu.",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "En ligne : lecture d'une réponse",
    "where": [
     "game/online/OnlineTypes.cpp"
@@ -36639,6 +36929,18 @@
    "fr": "En ligne : révision {0}",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp"
+   ]
+  },
+  {
+   "fr": "En ligne : révision {0} de l'entité.",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
+   "fr": "En ligne : révision {0} du niveau.",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -37994,13 +38296,26 @@
   {
    "fr": "Entité",
    "where": [
-    "editors/enemy_editor/EnemyEditorMenus.cpp"
+    "editors/enemy_editor/EnemyEditorMenus.cpp",
+    "server/site/editor.js"
+   ]
+  },
+  {
+   "fr": "entité",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
    "fr": "ENTITÉ  ·  {0} sélectionnés",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp"
+   ]
+  },
+  {
+   "fr": "entité : seules les opérations doc sont possibles",
+   "where": [
+    "server/src/siteEditor.ts"
    ]
   },
   {
@@ -38056,7 +38371,8 @@
    "fr": "Entité inconnue.",
    "where": [
     "server/src/enemyDeletion.ts",
-    "server/src/enemyRevisions.ts"
+    "server/src/enemyRevisions.ts",
+    "server/src/siteEditor.ts"
    ]
   },
   {
@@ -38455,7 +38771,8 @@
   {
    "fr": "Entrée : envoyer · Maj+Entrée : nouvelle ligne",
    "where": [
-    "server/site/atelier.js"
+    "server/site/atelier.js",
+    "server/site/editor.js"
    ]
   },
   {
@@ -38813,6 +39130,7 @@
    "where": [
     "editors/level_editor/LevelEditorChat.cpp",
     "server/site/atelier.js",
+    "server/site/editor.js",
     "ui/online/RaidChatUi.cpp",
     "ui/screens/AdminGifts.cpp",
     "ui/screens/ClanScene.cpp",
@@ -38968,6 +39286,12 @@
    "fr": "Erreur du minidump",
    "where": [
     "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "erreur du serveur",
+   "where": [
+    "game/GameServicesSitePublications.cpp"
    ]
   },
   {
@@ -39657,6 +39981,12 @@
    ]
   },
   {
+   "fr": "Ex. : ajoute trois plateformes mobiles au-dessus du premier gouffre",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "ex. : essaie le double saut maintenu longtemps sur le premier et pas longtemps sur le deuxième",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -39672,6 +40002,12 @@
    "fr": "Ex. : rends le cristal plus lumineux",
    "where": [
     "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Ex. : rends-le plus rapide mais avec moins de vie",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -41256,6 +41592,12 @@
    ]
   },
   {
+   "fr": "Fichier du niveau illisible.",
+   "where": [
+    "game/GameServicesSitePublications.cpp"
+   ]
+  },
+  {
    "fr": "Fichier du replay introuvable sur ce PC.",
    "where": [
     "game/ghost/ReplayLibrary.cpp"
@@ -42219,6 +42561,12 @@
    "fr": "FLEUVE TRAVERSÉ",
    "where": [
     "data/levels/pyralis_02.json"
+   ]
+  },
+  {
+   "fr": "flipX : vrai ou faux attendu",
+   "where": [
+    "server/src/siteEditor.ts"
    ]
   },
   {
@@ -43846,6 +44194,12 @@
    ]
   },
   {
+   "fr": "Garder les records",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "Garder pour plus tard",
    "where": [
     "ui/screens/RewardsScene.cpp"
@@ -45361,6 +45715,12 @@
    "fr": "Glisser pour tracer une zone · clic sur une zone : la retirer",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "Glisser un objet : le déplacer (Alt : sans grille) · sa poignée : le redimensionner · glisser le fond : défiler · molette : zoomer.",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -46998,6 +47358,12 @@
    ]
   },
   {
+   "fr": "hauteur",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "Hauteur (px)",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
@@ -48094,6 +48460,7 @@
     "editors/level_editor/LevelEditorLive.cpp",
     "engine/core/CrashGuard.cpp",
     "engine/core/ReportExtras.cpp",
+    "game/GameServicesSitePublications.cpp",
     "game/achievements/Achievements.cpp",
     "game/content/AssetCatalog.cpp",
     "game/content/BossStories.cpp",
@@ -48192,6 +48559,12 @@
    ]
   },
   {
+   "fr": "id : identifiant invalide",
+   "where": [
+    "server/src/siteEditor.ts"
+   ]
+  },
+  {
    "fr": "id : « {0} » attendu (« Dupliquer » ou un import changent l'identifiant)",
    "where": [
     "ui/screens/AdminEnemies.cpp"
@@ -48229,6 +48602,12 @@
    "fr": "Identifiant : {0}",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp"
+   ]
+  },
+  {
+   "fr": "identifiant attendu",
+   "where": [
+    "server/src/siteEditor.ts"
    ]
   },
   {
@@ -48293,6 +48672,12 @@
    "fr": "Identifiant déjà pris : renommer en",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "identifiant déjà pris : {0}",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -51988,6 +52373,7 @@
     "game/online/LevelFingerprint.cpp",
     "game/tas/TasFile.cpp",
     "game/tas/TasProgress.cpp",
+    "server/site/editor.js",
     "server/src/aiDraw.ts",
     "server/src/campaignRevisions.ts",
     "server/src/enemyFormat.ts",
@@ -53501,6 +53887,12 @@
    ]
   },
   {
+   "fr": "l'identifiant et le type d'un objet ne changent pas (supprimer puis ajouter)",
+   "where": [
+    "server/src/siteEditor.ts"
+   ]
+  },
+  {
    "fr": "L'identifiant reste « {0} » ici.",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp"
@@ -53908,6 +54300,12 @@
     "data/raids/asterion/jambe_droite/zone_7.json",
     "data/raids/asterion/jambe_gauche/zone_7.json",
     "data/raids/asterion/torse/zone_7.json"
+   ]
+  },
+  {
+   "fr": "L'éditeur",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -54612,7 +55010,8 @@
   {
    "fr": "La clé Claude n'est pas installée sur le serveur.",
    "where": [
-    "server/site/atelier.js"
+    "server/site/atelier.js",
+    "server/site/editor.js"
    ]
   },
   {
@@ -54941,6 +55340,18 @@
    "fr": "La définition en ligne a changé depuis l'ouverture (révision {0}) : rouvrez l'entité depuis Administration › Ennemis.",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp"
+   ]
+  },
+  {
+   "fr": "La définition en ligne a changé depuis l'ouverture sur le site : rouvre l'entité.",
+   "where": [
+    "game/GameServicesSitePublications.cpp"
+   ]
+  },
+  {
+   "fr": "La définition en ligne a changé entre-temps : rouvre l'entité.",
+   "where": [
+    "server/src/siteEditor.ts"
    ]
   },
   {
@@ -56275,13 +56686,15 @@
   {
    "fr": "La préparation de la publication a échoué.",
    "where": [
-    "editors/enemy_editor/EnemyEditorPublish.cpp"
+    "editors/enemy_editor/EnemyEditorPublish.cpp",
+    "game/GameServicesSitePublications.cpp"
    ]
   },
   {
    "fr": "La préparation du niveau a échoué.",
    "where": [
-    "editors/level_editor/LevelEditorCampaign.cpp"
+    "editors/level_editor/LevelEditorCampaign.cpp",
+    "game/GameServicesSitePublications.cpp"
    ]
   },
   {
@@ -56405,9 +56818,21 @@
    ]
   },
   {
+   "fr": "La révision en ligne a changé depuis l'ouverture sur le site : rouvre le niveau.",
+   "where": [
+    "game/GameServicesSitePublications.cpp"
+   ]
+  },
+  {
    "fr": "La révision en ligne a changé entre-temps : actualisez la liste.",
    "where": [
     "server/src/campaignRevisions.ts"
+   ]
+  },
+  {
+   "fr": "La révision en ligne a changé entre-temps : rouvre le niveau.",
+   "where": [
+    "server/src/siteEditor.ts"
    ]
   },
   {
@@ -57317,6 +57742,12 @@
    ]
   },
   {
+   "fr": "largeur",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "Largeur (px)",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
@@ -57471,6 +57902,12 @@
    "fr": "Lave montante : vitesses",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "layer : identifiant de calque attendu",
+   "where": [
+    "server/src/siteEditor.ts"
    ]
   },
   {
@@ -58855,6 +59292,12 @@
    ]
   },
   {
+   "fr": "Le document ouvert a des changements non publiés : les abandonner ?",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "Le dossier de ses fichiers n'a pas pu être écrit :",
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp"
@@ -59022,7 +59465,8 @@
   {
    "fr": "Le fichier du niveau n'est pas valide.",
    "where": [
-    "server/src/campaignRevisions.ts"
+    "server/src/campaignRevisions.ts",
+    "server/src/siteEditor.ts"
    ]
   },
   {
@@ -61788,6 +62232,12 @@
    "fr": "Le serveur accorde ces récompenses une heure après la fin du défi, d'après les seules parties vérifiées reçues à l'heure, et les annonce par une notification ; la fiche du défi les montre avant et après.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Le serveur n'a pas ce fichier (sa version en ligne est celle du jeu) : ouvre « {0} » depuis le dossier du jeu avec « Ouvrir un fichier… ».",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -64804,6 +65254,12 @@
    ]
   },
   {
+   "fr": "Les records (choix obligatoire)",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "Les records (choix obligatoire) :",
    "where": [
     "editors/level_editor/LevelEditorCampaign.cpp",
@@ -65573,6 +66029,12 @@
    "fr": "Leurs mécanismes ne changent pas : le Monolithe roulé en boule reste blindé et s'expose étourdi, le Phénix est intouchable dans ses cendres, la Liche tant que son âme est dans le cristal de l'autel, le Titan arrêté tant que ses vannes ne sont pas tournées, et son réacteur à nu prend encore plus.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "level ou enemy",
+   "where": [
+    "server/src/siteEditor.ts"
    ]
   },
   {
@@ -68744,6 +69206,7 @@
     "editors/level_editor/LevelEditorCampaign.cpp",
     "engine/core/CrashGuard.cpp",
     "engine/core/Tasks.cpp",
+    "game/GameServicesSitePublications.cpp",
     "game/levels/CampaignPipeline.cpp",
     "game/levels/ObjectTypes.cpp",
     "game/online/Clans.cpp",
@@ -68870,7 +69333,8 @@
   {
    "fr": "Message à Claude",
    "where": [
-    "server/site/atelier.js"
+    "server/site/atelier.js",
+    "server/site/editor.js"
    ]
   },
   {
@@ -69433,6 +69897,12 @@
    "fr": "Mise à jour du jeu : une barre de progression montre où en est le téléchargement de l'installateur (Mo reçus / total), le téléchargement n'est plus coupé au bout de 90 s sur une connexion lente (il ne s'arrête que si plus rien n'arrive pendant 60 s), et le message dit la vraie raison d'un échec (connexion trop lente, pas de connexion au serveur, erreur du serveur).",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Mise à jour du jeu nécessaire : ce fichier demande la version {0}.",
+   "where": [
+    "server/src/siteEditor.ts"
    ]
   },
   {
@@ -72239,6 +72709,7 @@
    "where": [
     "game/achievements/AchievementSuggestions.cpp",
     "game/ghost/GhostStore.cpp",
+    "server/site/editor.js",
     "ui/screens/AdminReports.cpp"
    ]
   },
@@ -72320,7 +72791,8 @@
   {
    "fr": "Niveau de la campagne",
    "where": [
-    "editors/level_editor/LevelEditorTools.cpp"
+    "editors/level_editor/LevelEditorTools.cpp",
+    "server/site/editor.js"
    ]
   },
   {
@@ -72548,6 +73020,7 @@
     "server/src/campaign.ts",
     "server/src/campaignRevisions.ts",
     "server/src/levels.ts",
+    "server/src/siteEditor.ts",
     "server/src/workshop.ts"
    ]
   },
@@ -75151,6 +75624,12 @@
    ]
   },
   {
+   "fr": "objects[{0}] : type d'objet inconnu « {1} »",
+   "where": [
+    "server/src/siteEditor.ts"
+   ]
+  },
+  {
    "fr": "objects[{0}].id en double : {1}",
    "where": [
     "server/src/campaignRevisions.ts"
@@ -75213,6 +75692,12 @@
    ]
   },
   {
+   "fr": "objet introuvable : {0}",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "objet JSON attendu",
    "where": [
     "server/src/aiDraw.ts",
@@ -75269,6 +75754,12 @@
    "fr": "Objet {0} ajouté",
    "where": [
     "editors/level_editor/LevelEditorViewport.cpp"
+   ]
+  },
+  {
+   "fr": "Objet à ajouter",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -76113,9 +76604,33 @@
    ]
   },
   {
+   "fr": "opération : objet attendu",
+   "where": [
+    "server/src/siteEditor.ts"
+   ]
+  },
+  {
    "fr": "opération attendue",
    "where": [
     "server/src/live.ts"
+   ]
+  },
+  {
+   "fr": "Opération illisible : {0}",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
+   "fr": "opération inconnue (add, set, del ou doc)",
+   "where": [
+    "server/src/siteEditor.ts"
+   ]
+  },
+  {
+   "fr": "opération trop grande",
+   "where": [
+    "server/src/siteEditor.ts"
    ]
   },
   {
@@ -76725,6 +77240,12 @@
    ]
   },
   {
+   "fr": "Ouvert depuis : {0}",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "Ouvert depuis le {0} à 00:00 UTC, jusqu'au {1} à 00:00 UTC",
    "where": [
     "ui/screens/AdminCalendar.cpp"
@@ -76895,6 +77416,12 @@
    ]
   },
   {
+   "fr": "Ouvre un niveau de la campagne ou une entité, change-le à la main ou avec Claude, puis publie-le sur le jeu.",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "Ouvrez une création : elle se voit ici comme dans le jeu.",
    "where": [
     "ui/studio/StudioFrise.cpp"
@@ -77006,6 +77533,12 @@
    ]
   },
   {
+   "fr": "Ouvrir la version en ligne",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "Ouvrir le cadeau",
    "where": [
     "ui/screens/GiftsScene.cpp"
@@ -77073,6 +77606,12 @@
    "fr": "Ouvrir un dossier ou lancer l'installateur ne fige plus le jeu ; « Autorisez l'installation dans la fenêtre de Windows… » s'affiche pendant l'attente.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Ouvrir un fichier…",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -81780,6 +82319,12 @@
    ]
   },
   {
+   "fr": "Plafond du jour atteint : Claude repart à minuit (UTC).",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "Plafond du jour atteint : {0} $ dépensés sur {1} $. Il repart à minuit (UTC).",
    "where": [
     "server/src/aiDraw.ts"
@@ -85804,13 +86349,20 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/level_editor/LevelEditorMenus.cpp",
-    "editors/level_editor/LevelEditorPanels.cpp"
+    "editors/level_editor/LevelEditorPanels.cpp",
+    "server/site/editor.js"
    ]
   },
   {
    "fr": "propriétés",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "props : objet attendu",
+   "where": [
+    "server/src/siteEditor.ts"
    ]
   },
   {
@@ -85968,9 +86520,21 @@
    ]
   },
   {
+   "fr": "Préparation d'un niveau publié depuis le site",
+   "where": [
+    "game/GameServicesSitePublications.cpp"
+   ]
+  },
+  {
    "fr": "Préparation d'un niveau à publier",
    "where": [
     "editors/level_editor/LevelEditorCampaign.cpp"
+   ]
+  },
+  {
+   "fr": "Préparation d'une entité publiée depuis le site",
+   "where": [
+    "game/GameServicesSitePublications.cpp"
    ]
   },
   {
@@ -86549,6 +87113,12 @@
    ]
   },
   {
+   "fr": "Publications demandées",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "Publication…",
    "where": [
     "ui/screens/AdminEnemies.cpp",
@@ -86649,6 +87219,12 @@
     "server/site/bulk.js",
     "server/site/fiche.js",
     "server/site/keys.js"
+   ]
+  },
+  {
+   "fr": "Publier sur le jeu",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -86754,6 +87330,12 @@
    "fr": "Publié sans vérification : la course la fera",
    "where": [
     "ui/screens/CommunityPublishScene.cpp"
+   ]
+  },
+  {
+   "fr": "Publiée",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -90178,6 +90760,7 @@
     "editors/enemy_editor/EnemyEditorPublish.cpp",
     "editors/level_editor/LevelEditorCampaign.cpp",
     "game/GameServices.cpp",
+    "game/GameServicesSitePublications.cpp",
     "game/ghost/GhostStore.cpp",
     "game/online/EnemyRevisions.cpp",
     "game/online/ProgressMerge.cpp",
@@ -90273,6 +90856,12 @@
    ]
   },
   {
+   "fr": "records gardés",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "Records gardés : la refonte du Monolithe ne remet aucun classement à zéro (vos temps sur « Le Cœur de Pierre » restent valables, en ligne comme dans le jeu) ; sa musique est aussi la bonne en entraînement de boss.",
    "where": [
     "data/news/changelog.json"
@@ -90305,6 +90894,7 @@
   {
    "fr": "records réinitialisés",
    "where": [
+    "server/site/editor.js",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -90370,6 +90960,24 @@
    ]
   },
   {
+   "fr": "rect : 4 nombres attendus",
+   "where": [
+    "server/src/siteEditor.ts"
+   ]
+  },
+  {
+   "fr": "rect : hors du niveau",
+   "where": [
+    "server/src/siteEditor.ts"
+   ]
+  },
+  {
+   "fr": "rect : largeur et hauteur positives attendues",
+   "where": [
+    "server/src/siteEditor.ts"
+   ]
+  },
+  {
    "fr": "Rectangle",
    "where": [
     "engine/input/InputTypes.cpp",
@@ -90417,6 +91025,12 @@
    "fr": "Redessiner cette case",
    "where": [
     "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "redimensionne de {0} × {1} à {2} × {3}",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -90662,6 +91276,7 @@
   {
    "fr": "Refus",
    "where": [
+    "server/site/editor.js",
     "server/site/journal.js",
     "ui/screens/AdminScene.cpp"
    ]
@@ -90777,6 +91392,12 @@
    "fr": "Refusée : corrigez le fichier, puis importez-le de nouveau.",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Refusée : {0}",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -93168,6 +93789,12 @@
    ]
   },
   {
+   "fr": "retire « {0} »",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "Retirer",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
@@ -94418,6 +95045,12 @@
    "fr": "Rotation (°/s)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "rotation : de -360 à 360",
+   "where": [
+    "server/src/siteEditor.ts"
    ]
   },
   {
@@ -95799,7 +96432,8 @@
   {
    "fr": "Réinitialiser les records",
    "where": [
-    "editors/enemy_editor/EnemyEditorPublish.cpp"
+    "editors/enemy_editor/EnemyEditorPublish.cpp",
+    "server/site/editor.js"
    ]
   },
   {
@@ -96623,7 +97257,8 @@
   {
    "fr": "révision en ligne",
    "where": [
-    "editors/level_editor/LevelEditorFiles.cpp"
+    "editors/level_editor/LevelEditorFiles.cpp",
+    "server/site/editor.js"
    ]
   },
   {
@@ -96679,6 +97314,7 @@
    "fr": "révision {0}",
    "where": [
     "server/site/assets.js",
+    "server/site/editor.js",
     "server/site/journal.js",
     "ui/screens/AdminAssets.cpp",
     "ui/screens/AdminEnemies.cpp",
@@ -97132,6 +97768,12 @@
    ]
   },
   {
+   "fr": "Sa définition en ligne est celle du jeu : ouvre son fichier depuis le dossier du jeu (data/enemies).",
+   "where": [
+    "server/src/siteEditor.ts"
+   ]
+  },
+  {
    "fr": "Sa fiche",
    "where": [
     "ui/screens/RaidSheetsScene.cpp"
@@ -97279,6 +97921,12 @@
    "fr": "Sa robe s'use : un second anneau d'aiguilles revient à rebours, et son cadran annule vos derniers pas !",
    "where": [
     "data/enemies/pelerin.json"
+   ]
+  },
+  {
+   "fr": "Sa révision en ligne est celle du jeu : ouvre son fichier depuis le dossier du jeu (data/levels).",
+   "where": [
+    "server/src/siteEditor.ts"
    ]
   },
   {
@@ -100268,6 +100916,24 @@
    ]
   },
   {
+   "fr": "set : champs attendus",
+   "where": [
+    "server/src/siteEditor.ts"
+   ]
+  },
+  {
+   "fr": "set : identifiant d'objet attendu",
+   "where": [
+    "server/src/siteEditor.ts"
+   ]
+  },
+  {
+   "fr": "set : objet introuvable dans le niveau",
+   "where": [
+    "server/src/siteEditor.ts"
+   ]
+  },
+  {
    "fr": "Seuil",
    "where": [
     "data/levels/aethra_04.json"
@@ -101012,6 +101678,12 @@
    "fr": "Site de gestion : « Pour une IA d'images » télécharge la fiche d'une texture (original, gabarit avec la grille, l'ancrage et la ligne du sol, couleurs de l'original, consignes en français et en anglais).",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Site de gestion · Cosmic Platformer {0}",
+   "where": [
+    "game/GameServicesSitePublications.cpp"
    ]
   },
   {
@@ -104039,6 +104711,12 @@
    ]
   },
   {
+   "fr": "Supprime {0} « {1} »",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "Supprimer",
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp",
@@ -104112,6 +104790,12 @@
    "fr": "Supprimer l'image",
    "where": [
     "ui/studio/StudioFrise.cpp"
+   ]
+  },
+  {
+   "fr": "Supprimer l'objet",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -108879,7 +109563,8 @@
   {
    "fr": "Toi",
    "where": [
-    "server/site/atelier.js"
+    "server/site/atelier.js",
+    "server/site/editor.js"
    ]
   },
   {
@@ -108991,9 +109676,21 @@
    ]
   },
   {
+   "fr": "Ton jeu la publie…",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "Ton jeu montrera de nouveau ce que voient les joueurs pour {0}.",
    "where": [
     "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Ton jeu, connecté avec ce compte, fait la publication : il prépare le fichier comme ses éditeurs (sceaux, stations, note, empreinte), puis chaque jeu reçoit la nouvelle version, en direct ou à sa reconnexion, jamais au milieu d'une partie.",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -109742,6 +110439,12 @@
    ]
   },
   {
+   "fr": "Tout annuler",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "Tout cocher",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp"
@@ -109966,7 +110669,8 @@
   {
    "fr": "Tout voir",
    "where": [
-    "editors/enemy_editor/EnemyEditorDev.cpp"
+    "editors/enemy_editor/EnemyEditorDev.cpp",
+    "server/site/editor.js"
    ]
   },
   {
@@ -111020,6 +111724,7 @@
    "fr": "Trop de demandes à Claude pour l'instant : réessaie dans une minute.",
    "where": [
     "server/site/atelier.js",
+    "server/site/editor.js",
     "server/src/aiDraw.ts"
    ]
   },
@@ -111397,6 +112102,12 @@
    ]
   },
   {
+   "fr": "type d'objet inconnu « {0} »",
+   "where": [
+    "server/src/siteEditor.ts"
+   ]
+  },
+  {
    "fr": "type d'objet invalide",
    "where": [
     "server/src/live.ts"
@@ -111420,6 +112131,12 @@
    "where": [
     "game/cosmetics/CreationImages.cpp",
     "ui/studio/StudioDoc.cpp"
+   ]
+  },
+  {
+   "fr": "Type de document",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -116622,6 +117339,7 @@
     "engine/core/CrashGuard.cpp",
     "engine/core/ReportExtras.cpp",
     "game/GameServices.cpp",
+    "game/GameServicesSitePublications.cpp",
     "game/achievements/Achievements.cpp",
     "game/content/AssetOverrides.cpp",
     "game/content/BossStories.cpp",
@@ -120050,6 +120768,12 @@
    ]
   },
   {
+   "fr": "Vue du niveau : flèches pour déplacer, Suppr pour supprimer, + et - pour zoomer",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "V{0}",
    "where": [
     "editors/level_editor/LevelEditorWaves.cpp"
@@ -120995,6 +121719,12 @@
    ]
   },
   {
+   "fr": "Zoomer",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "ZR",
    "where": [
     "engine/input/InputTypes.cpp"
@@ -121759,6 +122489,12 @@
    ]
   },
   {
+   "fr": "{0} : clé du niveau non modifiable ici",
+   "where": [
+    "server/src/siteEditor.ts"
+   ]
+  },
+  {
    "fr": "{0} : combat de {1} à venir (antre scellée)",
    "where": [
     "server/src/raidWorld.ts"
@@ -121783,6 +122519,12 @@
    ]
   },
   {
+   "fr": "{0} : couleur attendue",
+   "where": [
+    "server/src/siteEditor.ts"
+   ]
+  },
+  {
    "fr": "{0} : court ({1} à {2} images)",
    "where": [
     "game/tas/TasAdvice.cpp"
@@ -121791,7 +122533,8 @@
   {
    "fr": "{0} : de {1} à {2}",
    "where": [
-    "server/src/creationAssets.ts"
+    "server/src/creationAssets.ts",
+    "server/src/siteEditor.ts"
    ]
   },
   {
@@ -122006,15 +122749,28 @@
    ]
   },
   {
+   "fr": "{0} : ne change pas",
+   "where": [
+    "server/src/siteEditor.ts"
+   ]
+  },
+  {
    "fr": "{0} : ni une image PNG ni un fichier JSON lisible",
    "where": [
     "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
+   "fr": "{0} : nombre attendu",
+   "where": [
+    "server/src/siteEditor.ts"
+   ]
+  },
+  {
    "fr": "{0} : nombre entier attendu",
    "where": [
-    "server/src/creationAssets.ts"
+    "server/src/creationAssets.ts",
+    "server/src/siteEditor.ts"
    ]
   },
   {
@@ -122138,6 +122894,12 @@
    ]
   },
   {
+   "fr": "{0} : propriété inconnue « {1} »",
+   "where": [
+    "server/src/siteEditor.ts"
+   ]
+  },
+  {
    "fr": "{0} : recharge",
    "where": [
     "game/online/EnemyChanges.cpp"
@@ -122165,6 +122927,12 @@
    "fr": "{0} : scène « {1} » absente de {2}",
    "where": [
     "game/content/BossStories.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : texte attendu (4 000 caractères au plus)",
+   "where": [
+    "server/src/siteEditor.ts"
    ]
   },
   {
@@ -122216,6 +122984,18 @@
    ]
   },
   {
+   "fr": "{0} : un seul par niveau (déplace celui qui existe)",
+   "where": [
+    "server/src/siteEditor.ts"
+   ]
+  },
+  {
+   "fr": "{0} : une de {1}",
+   "where": [
+    "server/src/siteEditor.ts"
+   ]
+  },
+  {
    "fr": "{0} : vague en cours",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -122243,6 +123023,12 @@
    "fr": "{0} : vous ({1})",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : vrai ou faux attendu",
+   "where": [
+    "server/src/siteEditor.ts"
    ]
   },
   {
@@ -126860,6 +127646,18 @@
    ]
   },
   {
+   "fr": "{0} « {1} »",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
+   "fr": "{0} « {1} » : {2}",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "{0} « {1} » introuvable dans le jeu",
    "where": [
     "game/enemies/EnemyPackage.cpp",
@@ -128523,6 +129321,12 @@
    ]
   },
   {
+   "fr": "« {0} » : {1}",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
    "fr": "« {0} » : {1} % — {2}e de la course.",
    "where": [
     "game/online/OnlineService.cpp"
@@ -128544,6 +129348,12 @@
    "fr": "« {0} » : {1} image(s) vide(s) sur {2}. Dessinez-les, ou « Compléter avec Nova ».",
    "where": [
     "ui/studio/StudioDoc.cpp"
+   ]
+  },
+  {
+   "fr": "« {0} » : {1} → {2}",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -128683,6 +129493,18 @@
    "fr": "« {0} » manquant",
    "where": [
     "game/online/EnemyRevisions.cpp"
+   ]
+  },
+  {
+   "fr": "« {0} » n'est pas un niveau de la campagne connu du serveur.",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
+   "fr": "« {0} » n'est pas une entité connue du serveur.",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {
@@ -129985,6 +130807,7 @@
    "fr": "Échec",
    "where": [
     "game/tas/TasTraining.cpp",
+    "server/site/editor.js",
     "ui/screens/AssetUpdateScene.cpp"
    ]
   },
@@ -130049,6 +130872,12 @@
    "fr": "Échec en arrière-plan : {0} ({1})",
    "where": [
     "engine/core/WorkerResult.cpp"
+   ]
+  },
+  {
+   "fr": "échec sans raison donnée",
+   "where": [
+    "server/src/siteEditor.ts"
    ]
   },
   {
@@ -131140,6 +131969,8 @@
   {
    "fr": "Éditeur",
    "where": [
+    "server/site/editor.js",
+    "server/site/index.html",
     "ui/screens/AdminEnemiesDelete.cpp",
     "ui/screens/ProjectsScene.cpp"
    ]
@@ -131826,6 +132657,18 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Étape",
+   "where": [
+    "server/site/editor.js"
+   ]
+  },
+  {
+   "fr": "Étape annulée : {0}",
+   "where": [
+    "server/site/editor.js"
    ]
   },
   {

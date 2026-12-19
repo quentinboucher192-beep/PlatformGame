@@ -35,6 +35,7 @@ import enemyCatalog from "./enemyCatalog.json";
 import { prizeItem } from "./challengeRewards";
 import { ApiError, Errors, json, nowIso, readJsonObject, type Ctx } from "./http";
 import { RULES, rateLimit } from "./ratelimit";
+import { contentStamp } from "./siteEditor";
 import type { SiteAuth } from "./site";
 import { UUID_RE, Validator } from "./validate";
 
@@ -152,14 +153,21 @@ function publicJson(r: LiveEventRow) {
 /** GET /events (no account, cached at the edge): `{now, events}`, not stopped, ending after now, starting within 7 days. */
 export async function publicList(ctx: Ctx): Promise<Response> {
     const now = Date.now();
-    const [rows, medals] = await Promise.all([
+    const [rows, medals, stamp] = await Promise.all([
         ctx.env.DB.prepare(`SELECT e.*, ${PROGRESS} AS progress FROM live_events e WHERE e.stopped_at IS NULL AND e.ends_at > ?1 AND e.starts_at < ?2 ORDER BY e.starts_at, e.id`)
             .bind(new Date(now).toISOString(), new Date(now + UPCOMING_DAYS * DAY_MS).toISOString())
             .all<LiveEventRow>(),
         // 2.166: when the times of a campaign level's medals last changed: a game that sees it move reads the campaign at once.
         ctx.env.DB.prepare("SELECT MAX(updated_at) AS at FROM campaign_medals").first<{ at: string | null }>(),
+        // Éditeur du site (siteEditor.ts): the stamp of the campaign and the entities online, for the games without an account.
+        contentStamp(ctx.env.DB),
     ]);
-    return json(ctx, { now: new Date(now).toISOString(), events: rows.results.map(publicJson), campaign_medals_at: medals?.at ?? null });
+    return json(ctx, {
+        now: new Date(now).toISOString(),
+        events: rows.results.map(publicJson),
+        campaign_medals_at: medals?.at ?? null,
+        content_stamp: stamp,
+    });
 }
 
 /** A draw in [0, 1) from the Worker's crypto RNG (never the client's). */

@@ -219,7 +219,7 @@ void GameServices::startCampaignRevisions(bool fetch) {
     keptRecords.loadDefault();
     applyCampaignRevisions();  // the revisions kept on this computer: offline too
     campaignFetch_ = fetch;
-    campaignTimer_ = 0.0f;
+    campaignResync_ = {};
     if (fetch) refreshCampaignRevisions();
     // The machine's runs published online and verified here before: visible at once, offline too.
     tasOnline.start(Paths::savesDir() / "tas_online", fetch);
@@ -251,14 +251,17 @@ void GameServices::updateCampaignRevisions(float dt) {
         online.fingerprints().clear();
         ratings.contentChanged();
     }
-    // Back online after a failure (or a first answer): what is missing is downloaded at once.
+    // What was read while a level was played: given to the content at the next « moment sûr » (the next load plays it).
+    if (campaignApplyWhenSafe_ && atSafeMoment()) {
+        campaignApplyWhenSafe_ = false;
+        applyCampaignRevisions();
+    }
+    // Back online after a failure, the server's stamp changed (a publication, live), or the periodic reading.
     const OnlineState st = online.state();
-    const bool cameBack = st == OnlineState::Online && lastOnlineState_ == OnlineState::Offline;
-    lastOnlineState_ = st;
-    if (cameBack && campaignFetch_ && !campaignRefreshing_) refreshCampaignRevisions();
-    if (!campaignFetch_ || campaignRefreshing_ || !online.usable()) return;
-    campaignTimer_ += dt;
-    if (campaignTimer_ >= 30.0f * 60.0f) refreshCampaignRevisions();
+    if (campaignFetch_ && campaignResync_.due(dt, st == OnlineState::Online, st == OnlineState::Offline, online.usable(), online.contentStamp(),
+                                              campaignRefreshing_))
+        refreshCampaignRevisions();
+    updateSitePublications(dt);
 }
 
 bool GameServices::atSafeMoment() const {
@@ -273,7 +276,6 @@ void GameServices::refreshCampaignRevisions(std::function<void(const std::string
         return;
     }
     campaignRefreshing_ = true;
-    campaignTimer_ = 0.0f;
     // 2.45: the enemy revisions before the campaign's (a level revision is checked with the
     // definitions it is bound to). A server without them (404) has none: the campaign goes on.
     online.get(
@@ -328,7 +330,7 @@ void GameServices::fetchCampaignManifest(std::function<void(const std::string&)>
         [this, done, firstError](const ApiResult& r) {
             if (!r.ok) {
                 campaignRefreshing_ = false;
-                campaignTimer_ = 28.0f * 60.0f;  // tried again in two minutes
+                campaignResync_.retryIn(120.0f, !online.contentStamp().empty());
                 if (done) done(r.message);
                 return;
             }
@@ -339,7 +341,9 @@ void GameServices::fetchCampaignManifest(std::function<void(const std::string&)>
             auto finish = [this, done, errors]() {
                 campaignRevisions.prune();
                 campaignRevisions.save();
-                applyCampaignRevisions();
+                // Never under a level being played: a reading asked by a screen (`done`) applies at once, as before.
+                if (done || atSafeMoment()) applyCampaignRevisions();
+                else campaignApplyWhenSafe_ = true;
                 campaignRefreshing_ = false;
                 if (done) done(*errors);
             };
@@ -755,7 +759,10 @@ void GameServices::checkEvents() {
         // 2.166: the times of a campaign level's medals changed online: the campaign is read again 20 s later (after
         // the server's edge cache), so a connected game applies them without waiting for its half-hourly reading.
         const std::string at = jstr(r.data, "campaign_medals_at");
-        if (campaignMedalsAt_ && *campaignMedalsAt_ != at) campaignTimer_ = std::max(campaignTimer_, 30.0f * 60.0f - 20.0f);
+        // Éditeur du site: the stamp of the content online (an older server: the medals' time alone) — a change and the
+        // campaign is read again (CampaignResync, after the edge cache), without an account too.
+        const Json& stamp = jfield(r.data, "content_stamp", Json());
+        online.noteContentStamp(stamp.is_string() ? stamp.get<std::string>() : at.empty() ? std::string() : "medals:" + at);
         campaignMedalsAt_ = at;
     }, false);
     if (!online.loggedIn()) return liveEvents.clearMine();

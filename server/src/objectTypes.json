@@ -1,0 +1,3643 @@
+{
+ "format": "cosmic.object_types",
+ "generator": "tests/test_object_types_export.cpp",
+ "types": [
+  {
+   "category": "Terrain",
+   "color": [
+    90,
+    130,
+    150,
+    255
+   ],
+   "help": "Terrain solide auto-raccordé (tuiles 16 px).",
+   "id": "solid",
+   "layer": "terrain",
+   "name": "Bloc de terrain",
+   "props": [
+    {
+     "default": "ruin_stone",
+     "key": "material",
+     "label": "Matériau",
+     "optionLabels": [
+      "Pierre des ruines",
+      "Métal ancien",
+      "Cristal",
+      "Racines",
+      "Basalte",
+      "Obsidienne",
+      "Métal de forge",
+      "Glace (glissante)",
+      "Roche enneigée",
+      "Métal givré",
+      "Pierre du sanctuaire",
+      "Roche de nébuleuse"
+     ],
+     "options": [
+      "ruin_stone",
+      "ancient_metal",
+      "crystal",
+      "root",
+      "basalt",
+      "obsidian",
+      "forge_metal",
+      "glacier_ice",
+      "snow_rock",
+      "frost_metal",
+      "sanctum_stone",
+      "nebula_rock"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    },
+    {
+     "default": true,
+     "key": "decorTop",
+     "label": "Végétation au sommet",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": true,
+     "help": "Décocher pour un bloc purement décoratif",
+     "key": "collision",
+     "label": "Collision",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": false,
+     "help": "Se raccorde au terrain voisin, se dessine devant Nova et s'efface quand elle passe derrière (décochez aussi « Collision » pour un passage secret)",
+     "key": "secret",
+     "label": "Mur secret",
+     "since": "2.172.0",
+     "type": "bool"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    64.0,
+    32.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Plateformes",
+   "color": [
+    150,
+    120,
+    80,
+    255
+   ],
+   "help": "On peut sauter au travers par dessous et descendre avec Bas + Saut.",
+   "id": "oneway",
+   "layer": "terrain",
+   "name": "Plateforme traversable",
+   "props": [
+    {
+     "default": "ruin_bridge",
+     "key": "style",
+     "label": "Style",
+     "optionLabels": [
+      "Pont en ruine",
+      "Corniche technologique",
+      "Branche",
+      "Corniche de basalte",
+      "Grille suspendue",
+      "Corniche de glace",
+      "Pont enneigé"
+     ],
+     "options": [
+      "ruin_bridge",
+      "tech_ledge",
+      "root_branch",
+      "basalt_ledge",
+      "chain_grate",
+      "ice_ledge",
+      "snow_bridge"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    64.0,
+    16.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Plateformes",
+   "color": [
+    255,
+    179,
+    71,
+    255
+   ],
+   "help": "",
+   "id": "moving_platform",
+   "layer": "gameplay",
+   "name": "Plateforme mobile",
+   "props": [
+    {
+     "default": 128.0,
+     "key": "dx",
+     "label": "Déplacement X",
+     "max": 4000.0,
+     "min": -4000.0,
+     "since": "2.172.0",
+     "step": 8.0,
+     "type": "float"
+    },
+    {
+     "default": 0.0,
+     "key": "dy",
+     "label": "Déplacement Y",
+     "max": 4000.0,
+     "min": -4000.0,
+     "since": "2.172.0",
+     "step": 8.0,
+     "type": "float"
+    },
+    {
+     "default": 60.0,
+     "key": "speed",
+     "label": "Vitesse (px/s)",
+     "max": 400.0,
+     "min": 5.0,
+     "since": "2.172.0",
+     "step": 5.0,
+     "type": "float"
+    },
+    {
+     "default": 0.6,
+     "key": "wait",
+     "label": "Pause aux extrémités (s)",
+     "max": 10.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 0.0,
+     "key": "phase",
+     "label": "Décalage de départ (0-1)",
+     "max": 1.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.05,
+     "type": "float"
+    },
+    {
+     "default": true,
+     "help": "Peut être activé par un événement",
+     "key": "active",
+     "label": "Actif au départ",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": false,
+     "key": "oneway",
+     "label": "Traversable par dessous",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": false,
+     "key": "triggered",
+     "label": "Démarre quand on monte dessus",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": false,
+     "help": "Tourne autour de sa place ; Décalage = angle de départ",
+     "key": "orbit",
+     "label": "En orbite (dx, dy = rayons)",
+     "since": "2.172.0",
+     "type": "bool"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    48.0,
+    16.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Plateformes",
+   "color": [
+    150,
+    220,
+    255,
+    255
+   ],
+   "help": "Part quand Nova se pose dessus, la porte jusqu'au bout de sa route, puis éclate et renaît à sa place.",
+   "id": "bubble",
+   "layer": "gameplay",
+   "name": "Bulle porteuse",
+   "props": [
+    {
+     "default": 192.0,
+     "key": "dx",
+     "label": "Déplacement X",
+     "max": 4000.0,
+     "min": -4000.0,
+     "since": "2.172.0",
+     "step": 8.0,
+     "type": "float"
+    },
+    {
+     "default": 0.0,
+     "key": "dy",
+     "label": "Déplacement Y",
+     "max": 4000.0,
+     "min": -4000.0,
+     "since": "2.172.0",
+     "step": 8.0,
+     "type": "float"
+    },
+    {
+     "default": 55.0,
+     "key": "speed",
+     "label": "Vitesse (px/s)",
+     "max": 400.0,
+     "min": 5.0,
+     "since": "2.172.0",
+     "step": 5.0,
+     "type": "float"
+    },
+    {
+     "default": 1.2,
+     "key": "respawn",
+     "label": "Retour après l'éclatement (s)",
+     "max": 20.0,
+     "min": 0.2,
+     "since": "2.172.0",
+     "step": 0.1,
+     "type": "float"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    40.0,
+    16.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Plateformes",
+   "color": [
+    150,
+    120,
+    210,
+    255
+   ],
+   "help": "Autel de pierre des catacombes : on peut se tenir sur son dessus. Dans l'arène d'un boss qui en a besoin (la Liche), le boss flotte au-dessus des autels et se téléporte de l'un à l'autre.",
+   "id": "altar",
+   "layer": "terrain",
+   "name": "Autel de la Liche",
+   "props": [],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    48.0,
+    40.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Plateformes",
+   "color": [
+    240,
+    190,
+    40,
+    255
+   ],
+   "help": "Tapis roulant posé sur le sol (le haut du rectangle sur la surface). Dans l'arène du Titan Mécanique, il emporte le joueur quand le Titan le met en marche, toujours moins vite qu'il ne court.",
+   "id": "conveyor",
+   "layer": "terrain",
+   "name": "Tapis roulant du Titan",
+   "props": [],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    128.0,
+    8.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Plateformes",
+   "color": [
+    150,
+    160,
+    176,
+    255
+   ],
+   "help": "Bâti d'une presse hydraulique, sous la voûte. Dans l'arène du Titan Mécanique, sa tête s'abat sur la surface située dessous quand le Titan la déclenche (des bandes jaunes et noires l'annoncent).",
+   "id": "press",
+   "layer": "terrain",
+   "name": "Presse du Titan",
+   "props": [],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    128.0,
+    32.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Plateformes",
+   "color": [
+    200,
+    120,
+    60,
+    255
+   ],
+   "help": "Conduite de vapeur (le bas du rectangle sur une surface). Quand le Titan Mécanique cale, une vanne apparaît ici : la tourner (la frapper) avant qu'il redémarre fait exploser sa chaudière.",
+   "id": "valve_spot",
+   "layer": "terrain",
+   "name": "Vanne de pression du Titan",
+   "props": [],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    32.0,
+    32.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Plateformes",
+   "color": [
+    170,
+    150,
+    110,
+    255
+   ],
+   "help": "",
+   "id": "crumble_platform",
+   "layer": "gameplay",
+   "name": "Plateforme fragile",
+   "props": [
+    {
+     "default": 0.45,
+     "key": "delay",
+     "label": "Délai avant chute (s)",
+     "max": 5.0,
+     "min": 0.05,
+     "since": "2.172.0",
+     "step": 0.05,
+     "type": "float"
+    },
+    {
+     "default": 3.0,
+     "key": "respawn",
+     "label": "Réapparition (s, 0 = jamais)",
+     "max": 60.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.5,
+     "type": "float"
+    },
+    {
+     "default": false,
+     "help": "Action « Activer » : elle s'effondre",
+     "key": "onEvent",
+     "label": "Ne cède qu'à un événement",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": "ruins",
+     "key": "style",
+     "label": "Apparence",
+     "optionLabels": [
+      "Pierre des ruines",
+      "Basalte",
+      "Glace",
+      "Croûte d'étoile",
+      "Perchoir de braise"
+     ],
+     "options": [
+      "ruins",
+      "basalt",
+      "ice",
+      "star",
+      "ember"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    48.0,
+    16.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Terrain",
+   "color": [
+    176,
+    76,
+    255,
+    255
+   ],
+   "help": "Dash : mur de cristal à briser. Téléportation : barrière de phase à traverser. Onde / Impulsion : barrière détruite par le pouvoir (le Tir chargé dissout aussi les barrières d'énergie). Bouclier : rideau de plasma franchissable seulement bouclier actif. Frappe sismique : sol fissuré brisé en plongeant dessus.",
+   "id": "power_gate",
+   "layer": "gameplay",
+   "name": "Obstacle à pouvoir",
+   "props": [
+    {
+     "default": "dash",
+     "key": "power",
+     "label": "Pouvoir requis",
+     "optionLabels": [
+      "Dash (mur de cristal)",
+      "Onde (barrière d'énergie)",
+      "Bouclier (rideau de plasma)",
+      "Impulsion (rocher fissuré)",
+      "Téléportation (barrière de phase)",
+      "Frappe sismique (sol fissuré)"
+     ],
+     "options": [
+      "dash",
+      "wave",
+      "shield",
+      "impulse",
+      "teleport",
+      "ground_pound"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    },
+    {
+     "default": false,
+     "key": "respawn",
+     "label": "Se reforme au checkpoint",
+     "since": "2.172.0",
+     "type": "bool"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    32.0,
+    64.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Plateformes",
+   "color": [
+    224,
+    138,
+    255,
+    255
+   ],
+   "help": "",
+   "id": "bounce_pad",
+   "layer": "gameplay",
+   "name": "Champignon rebond",
+   "props": [
+    {
+     "default": 430.0,
+     "key": "power",
+     "label": "Force du rebond",
+     "max": 1200.0,
+     "min": 100.0,
+     "since": "2.172.0",
+     "step": 10.0,
+     "type": "float"
+    }
+   ],
+   "resizable": false,
+   "since": "2.172.0",
+   "size": [
+    32.0,
+    16.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Plateformes",
+   "color": [
+    53,
+    181,
+    131,
+    255
+   ],
+   "help": "Zone d'escalade (Haut/Bas pour grimper).",
+   "id": "ladder",
+   "layer": "gameplay",
+   "name": "Lianes grimpables",
+   "props": [],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    16.0,
+    96.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Pièges & dangers",
+   "color": [
+    255,
+    77,
+    109,
+    255
+   ],
+   "help": "",
+   "id": "spikes",
+   "layer": "gameplay",
+   "name": "Pics de cristal",
+   "props": [
+    {
+     "default": 1,
+     "key": "damage",
+     "label": "Dégâts",
+     "max": 10.0,
+     "min": 1.0,
+     "since": "2.172.0",
+     "step": 1.0,
+     "type": "int"
+    },
+    {
+     "default": false,
+     "key": "instantKill",
+     "label": "Mort instantanée",
+     "since": "2.172.0",
+     "type": "bool"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    48.0,
+    16.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Pièges & dangers",
+   "color": [
+    157,
+    255,
+    58,
+    255
+   ],
+   "help": "Acide et lave sont mortels ; l'eau ralentit et permet de nager.",
+   "id": "liquid",
+   "layer": "gameplay",
+   "name": "Liquide",
+   "props": [
+    {
+     "default": "acid",
+     "key": "kind",
+     "label": "Type",
+     "optionLabels": [
+      "Acide de l'abîme",
+      "Eau",
+      "Lave",
+      "Eau glacée"
+     ],
+     "options": [
+      "acid",
+      "water",
+      "lava",
+      "icewater"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    },
+    {
+     "default": 1.0,
+     "key": "waveHeight",
+     "label": "Hauteur des vagues",
+     "max": 4.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.5,
+     "type": "float"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    128.0,
+    48.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Pièges & dangers",
+   "color": [
+    255,
+    60,
+    60,
+    255
+   ],
+   "help": "Lave montante : elle monte du bas de la zone et s'arrête en haut ; la toucher est mortel. Placez une zone désactivée au départ et allumez-la par un événement (un déclencheur).",
+   "id": "damage_zone",
+   "layer": "gameplay",
+   "name": "Zone de dégâts",
+   "props": [
+    {
+     "default": 1,
+     "key": "damage",
+     "label": "Dégâts",
+     "max": 10.0,
+     "min": 1.0,
+     "since": "2.172.0",
+     "step": 1.0,
+     "type": "int"
+    },
+    {
+     "default": 0.8,
+     "key": "interval",
+     "label": "Intervalle (s)",
+     "max": 10.0,
+     "min": 0.1,
+     "since": "2.172.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": true,
+     "key": "visible",
+     "label": "Visible (brume toxique)",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": true,
+     "key": "shieldProtects",
+     "label": "Le bouclier protège",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": true,
+     "help": "Sinon, un événement l'active",
+     "key": "active",
+     "label": "Active au départ",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": "toxic",
+     "key": "style",
+     "label": "Apparence",
+     "optionLabels": [
+      "Brume toxique",
+      "Plasma d'étoile",
+      "Eaux abyssales",
+      "Braises sous la cendre",
+      "Âmes de l'ossuaire",
+      "Lave montante (tour)"
+     ],
+     "options": [
+      "toxic",
+      "plasma",
+      "abyss",
+      "embers",
+      "souls",
+      "rising",
+      "snow"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    },
+    {
+     "default": false,
+     "key": "bounce",
+     "label": "Projette vers le haut",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": "0:1",
+     "help": "Hauteur atteinte (cases au-dessus du bas de la zone) : vitesse (cases par seconde), séparées par des virgules. Ex. 0:1.1,40:1.3",
+     "key": "speeds",
+     "label": "Lave montante : vitesses",
+     "since": "2.172.0",
+     "type": "string"
+    },
+    {
+     "default": 10.0,
+     "help": "À la réapparition, la lave revient où le checkpoint l'a vue, jamais plus près du joueur que cette marge",
+     "key": "margin",
+     "label": "Lave montante : marge (cases)",
+     "max": 40.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 1.0,
+     "type": "float"
+    },
+    {
+     "default": 2.0,
+     "help": "Le temps où elle reste figée après une réapparition",
+     "key": "grace",
+     "label": "Lave montante : pause (s)",
+     "max": 10.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.5,
+     "type": "float"
+    },
+    {
+     "default": 0.0,
+     "help": "Part de la zone déjà sous la lave au départ",
+     "key": "level",
+     "label": "Lave montante : niveau de départ",
+     "max": 1.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.05,
+     "type": "float"
+    },
+    {
+     "default": 0.0,
+     "help": "Plus loin que ces cases sous le joueur, la lave rattrape son retard (0 : jamais)",
+     "key": "maxGap",
+     "label": "Lave montante : retard maximal (cases)",
+     "max": 200.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 1.0,
+     "type": "float"
+    },
+    {
+     "default": 8.0,
+     "help": "Cases par seconde quand elle rattrape son retard",
+     "key": "catchUp",
+     "label": "Lave montante : vitesse de rattrapage",
+     "max": 40.0,
+     "min": 1.0,
+     "since": "2.172.0",
+     "step": 0.5,
+     "type": "float"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    64.0,
+    64.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Pièges & dangers",
+   "color": [
+    120,
+    120,
+    255,
+    255
+   ],
+   "help": "",
+   "id": "slow_zone",
+   "layer": "gameplay",
+   "name": "Zone de ralentissement",
+   "props": [
+    {
+     "default": 0.5,
+     "key": "factor",
+     "label": "Facteur de vitesse",
+     "max": 1.0,
+     "min": 0.1,
+     "since": "2.172.0",
+     "step": 0.05,
+     "type": "float"
+    },
+    {
+     "default": true,
+     "key": "visible",
+     "label": "Visible (nuage)",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": "spores",
+     "key": "style",
+     "label": "Nuage",
+     "optionLabels": [
+      "Spores (Sylvanox)",
+      "Brume glacée (Glacior)",
+      "Cendres (Pyralis)"
+     ],
+     "options": [
+      "spores",
+      "frost",
+      "ash"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    96.0,
+    64.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Zones & événements",
+   "color": [
+    143,
+    255,
+    240,
+    255
+   ],
+   "help": "Soulève le joueur qui plane (Planeur) et ralentit sa chute sinon.",
+   "id": "updraft",
+   "layer": "gameplay",
+   "name": "Courant ascendant",
+   "props": [
+    {
+     "default": 230.0,
+     "key": "strength",
+     "label": "Vitesse de montée",
+     "max": 600.0,
+     "min": 40.0,
+     "since": "2.172.0",
+     "step": 10.0,
+     "type": "float"
+    },
+    {
+     "default": true,
+     "help": "Dessine une bouche d'aération en bas de la zone",
+     "key": "vent",
+     "label": "Grille au sol",
+     "since": "2.172.0",
+     "type": "bool"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    48.0,
+    192.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Pièges & dangers",
+   "color": [
+    255,
+    77,
+    109,
+    255
+   ],
+   "help": "",
+   "id": "laser",
+   "layer": "gameplay",
+   "name": "Laser ancien",
+   "props": [
+    {
+     "default": 1.5,
+     "key": "onTime",
+     "label": "Durée active (s)",
+     "max": 20.0,
+     "min": 0.1,
+     "since": "2.172.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 1.5,
+     "key": "offTime",
+     "label": "Durée inactive (s)",
+     "max": 20.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 0.6,
+     "key": "warnTime",
+     "label": "Avertissement (s)",
+     "max": 5.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 0.0,
+     "key": "phase",
+     "label": "Décalage (s)",
+     "max": 20.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 1,
+     "key": "damage",
+     "label": "Dégâts",
+     "max": 10.0,
+     "min": 1.0,
+     "since": "2.172.0",
+     "step": 1.0,
+     "type": "int"
+    },
+    {
+     "default": true,
+     "key": "active",
+     "label": "Actif au départ",
+     "since": "2.172.0",
+     "type": "bool"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    160.0,
+    16.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Gameplay",
+   "color": [
+    57,
+    240,
+    216,
+    255
+   ],
+   "help": "",
+   "id": "player_start",
+   "layer": "gameplay",
+   "name": "Départ du joueur",
+   "props": [
+    {
+     "default": false,
+     "key": "faceLeft",
+     "label": "Regarde à gauche",
+     "since": "2.172.0",
+     "type": "bool"
+    }
+   ],
+   "resizable": false,
+   "since": "2.172.0",
+   "size": [
+    10.0,
+    22.0
+   ],
+   "snap": 16.0,
+   "unique": true
+  },
+  {
+   "category": "Gameplay",
+   "color": [
+    57,
+    240,
+    216,
+    255
+   ],
+   "help": "",
+   "id": "checkpoint",
+   "layer": "gameplay",
+   "name": "Point de sauvegarde",
+   "props": [
+    {
+     "default": "",
+     "key": "label",
+     "label": "Nom (affiché)",
+     "since": "2.172.0",
+     "type": "string"
+    }
+   ],
+   "resizable": false,
+   "since": "2.172.0",
+   "size": [
+    24.0,
+    48.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Gameplay",
+   "color": [
+    255,
+    217,
+    138,
+    255
+   ],
+   "help": "",
+   "id": "exit",
+   "layer": "gameplay",
+   "name": "Portail de sortie",
+   "props": [
+    {
+     "default": false,
+     "key": "locked",
+     "label": "Verrouillé (ouvert par événement)",
+     "since": "2.172.0",
+     "type": "bool"
+    }
+   ],
+   "resizable": false,
+   "since": "2.172.0",
+   "size": [
+    40.0,
+    64.0
+   ],
+   "snap": 16.0,
+   "unique": true
+  },
+  {
+   "category": "Gameplay",
+   "color": [
+    143,
+    255,
+    240,
+    255
+   ],
+   "help": "",
+   "id": "shard",
+   "layer": "gameplay",
+   "name": "Éclat d'énergie",
+   "props": [
+    {
+     "default": 50,
+     "key": "value",
+     "label": "Points",
+     "max": 10000.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 1.0,
+     "type": "int"
+    }
+   ],
+   "resizable": false,
+   "since": "2.172.0",
+   "size": [
+    12.0,
+    12.0
+   ],
+   "snap": 8.0,
+   "unique": false
+  },
+  {
+   "category": "Gameplay",
+   "color": [
+    255,
+    217,
+    138,
+    255
+   ],
+   "help": "",
+   "id": "relic",
+   "layer": "gameplay",
+   "name": "Relique secrète",
+   "props": [
+    {
+     "default": 1000,
+     "key": "value",
+     "label": "Points",
+     "max": 100000.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 1.0,
+     "type": "int"
+    },
+    {
+     "default": "Relique ancienne",
+     "key": "name",
+     "label": "Nom",
+     "since": "2.172.0",
+     "type": "string"
+    }
+   ],
+   "resizable": false,
+   "since": "2.172.0",
+   "size": [
+    16.0,
+    16.0
+   ],
+   "snap": 8.0,
+   "unique": false
+  },
+  {
+   "category": "Gameplay",
+   "color": [
+    255,
+    77,
+    109,
+    255
+   ],
+   "help": "",
+   "id": "health_orb",
+   "layer": "gameplay",
+   "name": "Orbe de vie",
+   "props": [
+    {
+     "default": 2,
+     "key": "amount",
+     "label": "Soin",
+     "max": 10.0,
+     "min": 1.0,
+     "since": "2.172.0",
+     "step": 1.0,
+     "type": "int"
+    },
+    {
+     "default": false,
+     "help": "Action « Faire apparaître »",
+     "key": "hidden",
+     "label": "Cachée jusqu'à un événement",
+     "since": "2.172.0",
+     "type": "bool"
+    }
+   ],
+   "resizable": false,
+   "since": "2.172.0",
+   "size": [
+    12.0,
+    12.0
+   ],
+   "snap": 8.0,
+   "unique": false
+  },
+  {
+   "category": "Gameplay",
+   "color": [
+    57,
+    240,
+    216,
+    255
+   ],
+   "help": "",
+   "id": "energy_orb",
+   "layer": "gameplay",
+   "name": "Orbe d'énergie",
+   "props": [
+    {
+     "default": 40.0,
+     "key": "amount",
+     "label": "Énergie",
+     "max": 100.0,
+     "min": 1.0,
+     "since": "2.172.0",
+     "step": 1.0,
+     "type": "float"
+    }
+   ],
+   "resizable": false,
+   "since": "2.172.0",
+   "size": [
+    12.0,
+    12.0
+   ],
+   "snap": 8.0,
+   "unique": false
+  },
+  {
+   "category": "Gameplay",
+   "color": [
+    176,
+    76,
+    255,
+    255
+   ],
+   "help": "",
+   "id": "power_unlock",
+   "layer": "gameplay",
+   "name": "Tablette de pouvoir",
+   "props": [
+    {
+     "default": "dash",
+     "key": "power",
+     "label": "Pouvoir",
+     "optionLabels": [
+      "Dash",
+      "Onde énergétique",
+      "Bouclier",
+      "Impulsion",
+      "Téléportation",
+      "Planeur",
+      "Frappe sismique",
+      "Tir chargé",
+      "Grappin",
+      "Triple saut",
+      "Ralenti temporel",
+      "Aimant",
+      "Ruée aérienne",
+      "Bombe plasma",
+      "Lame boomerang",
+      "Nova de givre",
+      "Leurre holographique",
+      "Balise de rappel",
+      "Boomerang chargé"
+     ],
+     "options": [
+      "dash",
+      "wave",
+      "shield",
+      "impulse",
+      "teleport",
+      "glide",
+      "ground_pound",
+      "charge_shot",
+      "grapple",
+      "triple_jump",
+      "time_slow",
+      "magnet",
+      "air_dash",
+      "plasma_bomb",
+      "boomerang",
+      "frost_nova",
+      "decoy",
+      "recall",
+      "boomerang_charge"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    },
+    {
+     "default": "",
+     "key": "message",
+     "label": "Message",
+     "since": "2.172.0",
+     "type": "text"
+    }
+   ],
+   "resizable": false,
+   "since": "2.172.0",
+   "size": [
+    24.0,
+    24.0
+   ],
+   "snap": 8.0,
+   "unique": false
+  },
+  {
+   "category": "Gameplay",
+   "color": [
+    255,
+    120,
+    150,
+    255
+   ],
+   "help": "Augmente la vie maximale pour le reste du niveau et soigne entièrement.",
+   "id": "heart_container",
+   "layer": "gameplay",
+   "name": "Cœur de cristal",
+   "props": [
+    {
+     "default": 1,
+     "key": "hearts",
+     "label": "Cœurs maximum en plus",
+     "max": 5.0,
+     "min": 1.0,
+     "since": "2.172.0",
+     "step": 1.0,
+     "type": "int"
+    }
+   ],
+   "resizable": false,
+   "since": "2.172.0",
+   "size": [
+    16.0,
+    16.0
+   ],
+   "snap": 8.0,
+   "unique": false
+  },
+  {
+   "category": "Interactifs",
+   "color": [
+    57,
+    240,
+    216,
+    255
+   ],
+   "help": "Avec le Grappin, Interagir à portée (environ 170 px) propulse le joueur jusqu'ici.",
+   "id": "grapple_point",
+   "layer": "gameplay",
+   "name": "Point d'ancrage",
+   "props": [],
+   "resizable": false,
+   "since": "2.172.0",
+   "size": [
+    24.0,
+    24.0
+   ],
+   "snap": 8.0,
+   "unique": false
+  },
+  {
+   "category": "Interactifs",
+   "color": [
+    255,
+    179,
+    71,
+    255
+   ],
+   "help": "",
+   "id": "door",
+   "layer": "gameplay",
+   "name": "Porte d'énergie",
+   "props": [
+    {
+     "default": false,
+     "key": "open",
+     "label": "Ouverte au départ",
+     "since": "2.172.0",
+     "type": "bool"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    16.0,
+    64.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Interactifs",
+   "color": [
+    255,
+    179,
+    71,
+    255
+   ],
+   "help": "",
+   "id": "lever",
+   "layer": "gameplay",
+   "name": "Levier",
+   "props": [
+    {
+     "default": "",
+     "help": "Objets basculés (porte, plateforme, laser...)",
+     "key": "targets",
+     "label": "Cibles (ids)",
+     "since": "2.172.0",
+     "type": "object"
+    },
+    {
+     "default": true,
+     "key": "oneShot",
+     "label": "Usage unique",
+     "since": "2.172.0",
+     "type": "bool"
+    }
+   ],
+   "resizable": false,
+   "since": "2.172.0",
+   "size": [
+    16.0,
+    16.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Interactifs",
+   "color": [
+    57,
+    240,
+    216,
+    255
+   ],
+   "help": "",
+   "id": "receptor",
+   "layer": "gameplay",
+   "name": "Récepteur d'énergie",
+   "props": [
+    {
+     "default": "",
+     "help": "Activé par l'onde énergétique",
+     "key": "targets",
+     "label": "Cibles (ids)",
+     "since": "2.172.0",
+     "type": "object"
+    },
+    {
+     "default": 0.0,
+     "key": "duration",
+     "label": "Durée d'activation (s, 0 = permanent)",
+     "max": 60.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.5,
+     "type": "float"
+    }
+   ],
+   "resizable": false,
+   "since": "2.172.0",
+   "size": [
+    16.0,
+    32.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Interactifs",
+   "color": [
+    200,
+    200,
+    255,
+    255
+   ],
+   "help": "",
+   "id": "sign",
+   "layer": "gameplay",
+   "name": "Tablette ancienne",
+   "props": [
+    {
+     "default": "Les anciens veillent.",
+     "key": "text",
+     "label": "Texte",
+     "since": "2.172.0",
+     "type": "text"
+    },
+    {
+     "default": true,
+     "key": "auto",
+     "label": "Affichage automatique à proximité",
+     "since": "2.172.0",
+     "type": "bool"
+    }
+   ],
+   "resizable": false,
+   "since": "2.172.0",
+   "size": [
+    24.0,
+    24.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Ennemis",
+   "color": [
+    255,
+    77,
+    109,
+    255
+   ],
+   "help": "",
+   "id": "enemy",
+   "layer": "gameplay",
+   "name": "Ennemi",
+   "props": [
+    {
+     "default": "glowmite",
+     "key": "enemy",
+     "label": "Type d'ennemi",
+     "since": "2.172.0",
+     "type": "enemy"
+    },
+    {
+     "default": false,
+     "key": "faceLeft",
+     "label": "Regarde à gauche",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": 96.0,
+     "key": "patrol",
+     "label": "Distance de patrouille",
+     "max": 2000.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 8.0,
+     "type": "float"
+    },
+    {
+     "default": false,
+     "key": "dormant",
+     "label": "En attente (apparaît par événement)",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": false,
+     "key": "boss",
+     "label": "Boss du niveau",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": "",
+     "help": "Deux entités « jumeaux liés » du même groupe sont liées",
+     "key": "linkGroup",
+     "label": "Groupe de jumeaux liés",
+     "since": "2.172.0",
+     "type": "string"
+    },
+    {
+     "default": "",
+     "help": "L'ennemi placé qui le protège tant qu'il tient",
+     "key": "totem",
+     "label": "Son totem (id)",
+     "since": "2.172.0",
+     "type": "object"
+    }
+   ],
+   "resizable": false,
+   "since": "2.172.0",
+   "size": [
+    16.0,
+    16.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Zones & événements",
+   "color": [
+    120,
+    255,
+    120,
+    255
+   ],
+   "help": "Zone invisible : utilisez l'éditeur d'événements pour définir ce qu'elle déclenche.",
+   "id": "trigger",
+   "layer": "gameplay",
+   "name": "Déclencheur",
+   "props": [
+    {
+     "default": true,
+     "key": "once",
+     "label": "Une seule fois",
+     "since": "2.172.0",
+     "type": "bool"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    64.0,
+    96.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Zones & événements",
+   "color": [
+    255,
+    120,
+    60,
+    255
+   ],
+   "help": "Embuscade : en entrant, les portes se ferment et les vagues arrivent ; elles se rouvrent une fois l'arène nettoyée. La barre de progression la montre par une tête de mort, de la couleur choisie dans Aspect.",
+   "id": "combat_zone",
+   "layer": "gameplay",
+   "name": "Arène de combat",
+   "props": [
+    {
+     "default": "",
+     "key": "doors",
+     "label": "Portes verrouillées (ids)",
+     "since": "2.172.0",
+     "type": "object"
+    },
+    {
+     "default": "",
+     "key": "waves",
+     "label": "Vagues (ids ennemis par vague, ';' sépare les vagues)",
+     "since": "2.172.0",
+     "type": "text"
+    },
+    {
+     "default": true,
+     "key": "lockCamera",
+     "label": "Bloquer la caméra sur l'arène",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": true,
+     "key": "announce",
+     "label": "Annoncer le combat (titres)",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": true,
+     "key": "bossKeepsDamage",
+     "label": "Le boss garde ses blessures si le joueur meurt",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": "",
+     "key": "music",
+     "label": "Musique pendant le combat",
+     "since": "2.172.0",
+     "type": "sound"
+    },
+    {
+     "default": "",
+     "key": "skullColor",
+     "label": "Aspect : couleur de la tête de mort (vide = couleur de la planète)",
+     "since": "2.172.0",
+     "type": "color"
+    },
+    {
+     "default": 0.0,
+     "key": "viewAbove",
+     "label": "Caméra du boss : voûte visible au-dessus (px)",
+     "max": 640.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 8.0,
+     "type": "float"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    320.0,
+    160.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Zones & événements",
+   "color": [
+    255,
+    255,
+    120,
+    255
+   ],
+   "help": "",
+   "id": "camera_zone",
+   "layer": "gameplay",
+   "name": "Zone de caméra",
+   "props": [
+    {
+     "default": "clamp",
+     "key": "mode",
+     "label": "Mode",
+     "optionLabels": [
+      "Limiter à la zone",
+      "Caméra fixe"
+     ],
+     "options": [
+      "clamp",
+      "lock"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    },
+    {
+     "default": 0.0,
+     "key": "zoom",
+     "label": "Zoom (0 = inchangé)",
+     "max": 2.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.05,
+     "type": "float"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    480.0,
+    270.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Zones & événements",
+   "color": [
+    255,
+    217,
+    138,
+    255
+   ],
+   "help": "Rend transparents les décors avant au-dessus de la zone et compte comme secret trouvé.",
+   "id": "secret_area",
+   "layer": "gameplay",
+   "name": "Zone secrète",
+   "props": [
+    {
+     "default": "Passage secret découvert !",
+     "key": "message",
+     "label": "Message à la découverte",
+     "since": "2.172.0",
+     "type": "string"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    128.0,
+    96.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Décors",
+   "color": [
+    120,
+    200,
+    160,
+    255
+   ],
+   "help": "",
+   "id": "decor",
+   "layer": "bg_decor",
+   "name": "Décor",
+   "props": [
+    {
+     "default": "mushroom_tall",
+     "key": "sprite",
+     "label": "Sprite",
+     "since": "2.172.0",
+     "type": "decor"
+    },
+    {
+     "default": 1.0,
+     "key": "alpha",
+     "label": "Opacité",
+     "max": 1.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.05,
+     "type": "float"
+    },
+    {
+     "default": "#ffffff",
+     "key": "tint",
+     "label": "Teinte",
+     "since": "2.172.0",
+     "type": "color"
+    },
+    {
+     "default": 1.0,
+     "key": "animSpeed",
+     "label": "Vitesse d'animation",
+     "max": 4.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": true,
+     "key": "glow",
+     "label": "Lueur",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": 0.0,
+     "key": "sway",
+     "label": "Balancement",
+     "max": 10.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.5,
+     "type": "float"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    32.0,
+    48.0
+   ],
+   "snap": 4.0,
+   "unique": false
+  },
+  {
+   "category": "Lumières & effets",
+   "color": [
+    255,
+    255,
+    200,
+    255
+   ],
+   "help": "",
+   "id": "light",
+   "layer": "gameplay",
+   "name": "Lumière",
+   "props": [
+    {
+     "default": "#39f0d8",
+     "key": "color",
+     "label": "Couleur",
+     "since": "2.172.0",
+     "type": "color"
+    },
+    {
+     "default": 80.0,
+     "key": "radius",
+     "label": "Rayon",
+     "max": 600.0,
+     "min": 8.0,
+     "since": "2.172.0",
+     "step": 4.0,
+     "type": "float"
+    },
+    {
+     "default": 0.1,
+     "key": "flicker",
+     "label": "Scintillement",
+     "max": 1.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.05,
+     "type": "float"
+    },
+    {
+     "default": true,
+     "key": "bloom",
+     "label": "Halo visible",
+     "since": "2.172.0",
+     "type": "bool"
+    }
+   ],
+   "resizable": false,
+   "since": "2.172.0",
+   "size": [
+    16.0,
+    16.0
+   ],
+   "snap": 4.0,
+   "unique": false
+  },
+  {
+   "category": "Lumières & effets",
+   "color": [
+    200,
+    255,
+    255,
+    255
+   ],
+   "help": "",
+   "id": "emitter",
+   "layer": "gameplay",
+   "name": "Émetteur de particules",
+   "props": [
+    {
+     "default": "fireflies",
+     "key": "effect",
+     "label": "Effet",
+     "since": "2.172.0",
+     "type": "effect"
+    },
+    {
+     "default": 2.0,
+     "key": "rate",
+     "label": "Émissions / s",
+     "max": 60.0,
+     "min": 0.1,
+     "since": "2.172.0",
+     "step": 0.1,
+     "type": "float"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    64.0,
+    32.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Horlogerie",
+   "color": [
+    226,
+    178,
+    74,
+    255
+   ],
+   "help": "Roue dentée qui tourne : on se tient sur son sommet et elle emporte Nova dans son sens. Une roue menée par une autre tourne en sens inverse, au rapport de leurs dents.",
+   "id": "gear",
+   "layer": "gameplay",
+   "name": "Engrenage",
+   "props": [
+    {
+     "default": 12,
+     "key": "teeth",
+     "label": "Nombre de dents",
+     "max": 48.0,
+     "min": 6.0,
+     "since": "2.172.0",
+     "step": 1.0,
+     "type": "int"
+    },
+    {
+     "default": 40.0,
+     "key": "speed",
+     "label": "Vitesse (degrés/s, négatif = sens inverse)",
+     "max": 360.0,
+     "min": -360.0,
+     "since": "2.172.0",
+     "step": 5.0,
+     "type": "float"
+    },
+    {
+     "default": 0.0,
+     "key": "phase",
+     "label": "Angle de départ (0-1 tour)",
+     "max": 1.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.05,
+     "type": "float"
+    },
+    {
+     "default": "",
+     "help": "Tourne en sens inverse de cette roue, au rapport de leurs dents",
+     "key": "master",
+     "label": "Menée par l'engrenage (id)",
+     "since": "2.172.0",
+     "type": "object"
+    },
+    {
+     "default": true,
+     "help": "Sinon, un événement ou un remontoir la lance",
+     "key": "active",
+     "label": "En marche au départ",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": true,
+     "help": "Le centre de la roue arrête Nova",
+     "key": "solid",
+     "label": "Moyeu solide",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": "cadran",
+     "key": "world",
+     "label": "Monde (couleurs)",
+     "optionLabels": [
+      "Serre d'Avant",
+      "Glacier de Demain",
+      "Forge en Boucle",
+      "Ruines d'Aethra",
+      "Archives Figées",
+      "Cadran Central"
+     ],
+     "options": [
+      "serre",
+      "glacier",
+      "forge",
+      "ruines",
+      "archives",
+      "cadran"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    96.0,
+    96.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Horlogerie",
+   "color": [
+    226,
+    178,
+    74,
+    255
+   ],
+   "help": "Pendule : son axe est en haut du rectangle, sa longueur est la hauteur, sa masse la largeur. On se tient sur sa masse ou on s'accroche à sa tige (Haut) ; sauter au bon moment garde son élan.",
+   "id": "pendulum",
+   "layer": "gameplay",
+   "name": "Balancier",
+   "props": [
+    {
+     "default": 40.0,
+     "key": "amplitude",
+     "label": "Amplitude (degrés)",
+     "max": 80.0,
+     "min": 5.0,
+     "since": "2.172.0",
+     "step": 1.0,
+     "type": "float"
+    },
+    {
+     "default": 3.0,
+     "key": "period",
+     "label": "Période (s)",
+     "max": 12.0,
+     "min": 0.8,
+     "since": "2.172.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 0.0,
+     "key": "phase",
+     "label": "Décalage (0-1)",
+     "max": 1.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.05,
+     "type": "float"
+    },
+    {
+     "default": true,
+     "key": "grip",
+     "label": "On peut s'accrocher à sa tige",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": true,
+     "key": "active",
+     "label": "En marche au départ",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": "cadran",
+     "key": "world",
+     "label": "Monde (couleurs)",
+     "optionLabels": [
+      "Serre d'Avant",
+      "Glacier de Demain",
+      "Forge en Boucle",
+      "Ruines d'Aethra",
+      "Archives Figées",
+      "Cadran Central"
+     ],
+     "options": [
+      "serre",
+      "glacier",
+      "forge",
+      "ruines",
+      "archives",
+      "cadran"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    32.0,
+    128.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Horlogerie",
+   "color": [
+    200,
+    150,
+    70,
+    255
+   ],
+   "help": "Plateforme ou mur qui avance par crans (tic, arrêt, tac) au lieu de glisser : par exemple un escalier qui monte d'une marche par seconde.",
+   "id": "escapement",
+   "layer": "gameplay",
+   "name": "Échappement",
+   "props": [
+    {
+     "default": 0.0,
+     "key": "dx",
+     "label": "Pas X (px)",
+     "max": 512.0,
+     "min": -512.0,
+     "since": "2.172.0",
+     "step": 8.0,
+     "type": "float"
+    },
+    {
+     "default": -16.0,
+     "key": "dy",
+     "label": "Pas Y (px)",
+     "max": 512.0,
+     "min": -512.0,
+     "since": "2.172.0",
+     "step": 8.0,
+     "type": "float"
+    },
+    {
+     "default": 4,
+     "key": "steps",
+     "label": "Nombre de crans",
+     "max": 64.0,
+     "min": 1.0,
+     "since": "2.172.0",
+     "step": 1.0,
+     "type": "int"
+    },
+    {
+     "default": 1.0,
+     "key": "interval",
+     "label": "Durée d'un cran (s)",
+     "max": 10.0,
+     "min": 0.2,
+     "since": "2.172.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 0.12,
+     "key": "move",
+     "label": "Durée du déplacement (s)",
+     "max": 2.0,
+     "min": 0.02,
+     "since": "2.172.0",
+     "step": 0.02,
+     "type": "float"
+    },
+    {
+     "default": "pingpong",
+     "key": "back",
+     "label": "Retour",
+     "optionLabels": [
+      "Aller-retour cran par cran",
+      "Retour d'un trait",
+      "Recommence au départ"
+     ],
+     "options": [
+      "pingpong",
+      "rewind",
+      "loop"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    },
+    {
+     "default": 0.0,
+     "key": "phase",
+     "label": "Décalage (s)",
+     "max": 60.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": false,
+     "key": "solid",
+     "label": "Mur solide (sinon plateforme traversable)",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": true,
+     "key": "active",
+     "label": "En marche au départ",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": "cadran",
+     "key": "world",
+     "label": "Monde (couleurs)",
+     "optionLabels": [
+      "Serre d'Avant",
+      "Glacier de Demain",
+      "Forge en Boucle",
+      "Ruines d'Aethra",
+      "Archives Figées",
+      "Cadran Central"
+     ],
+     "options": [
+      "serre",
+      "glacier",
+      "forge",
+      "ruines",
+      "archives",
+      "cadran"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    48.0,
+    16.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Horlogerie",
+   "color": [
+    255,
+    200,
+    90,
+    255
+   ],
+   "help": "Clé à frapper (attaque ou pouvoir qui touche) : elle remonte les mécanismes liés pendant la durée du ressort ; ils ralentissent puis s'arrêtent quand il est à plat. Une porte liée reste ouverte tant qu'il tourne.",
+   "id": "winding_key",
+   "layer": "gameplay",
+   "name": "Remontoir",
+   "props": [
+    {
+     "default": "",
+     "help": "Porte, plateforme, engrenage…",
+     "key": "targets",
+     "label": "Mécanismes remontés (ids)",
+     "since": "2.172.0",
+     "type": "object"
+    },
+    {
+     "default": 6.0,
+     "key": "duration",
+     "label": "Ressort (s)",
+     "max": 60.0,
+     "min": 0.5,
+     "since": "2.172.0",
+     "step": 0.5,
+     "type": "float"
+    },
+    {
+     "default": 1.5,
+     "key": "ramp",
+     "label": "Ralentissement final (s)",
+     "max": 10.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": "cadran",
+     "key": "world",
+     "label": "Monde (couleurs)",
+     "optionLabels": [
+      "Serre d'Avant",
+      "Glacier de Demain",
+      "Forge en Boucle",
+      "Ruines d'Aethra",
+      "Archives Figées",
+      "Cadran Central"
+     ],
+     "options": [
+      "serre",
+      "glacier",
+      "forge",
+      "ruines",
+      "archives",
+      "cadran"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    }
+   ],
+   "resizable": false,
+   "since": "2.172.0",
+   "size": [
+    16.0,
+    24.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Horlogerie",
+   "color": [
+    140,
+    220,
+    255,
+    255
+   ],
+   "help": "Bulle où tout va plus vite ou plus lentement : Nova, ennemis, projectiles, plateformes. À la sortie, Nova garde sa vitesse ; le Ralenti temporel s'y ajoute.",
+   "id": "time_field",
+   "layer": "gameplay",
+   "name": "Champ temporel",
+   "props": [
+    {
+     "default": 0.5,
+     "key": "factor",
+     "label": "Vitesse du temps (x)",
+     "max": 3.0,
+     "min": 0.2,
+     "since": "2.172.0",
+     "step": 0.05,
+     "type": "float"
+    },
+    {
+     "default": true,
+     "key": "active",
+     "label": "Actif au départ",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": "cadran",
+     "key": "world",
+     "label": "Monde (couleurs)",
+     "optionLabels": [
+      "Serre d'Avant",
+      "Glacier de Demain",
+      "Forge en Boucle",
+      "Ruines d'Aethra",
+      "Archives Figées",
+      "Cadran Central"
+     ],
+     "options": [
+      "serre",
+      "glacier",
+      "forge",
+      "ruines",
+      "archives",
+      "cadran"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    128.0,
+    96.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Horlogerie",
+   "color": [
+    80,
+    200,
+    110,
+    255
+   ],
+   "help": "Liane qui pousse puis fane en boucle : un instant, elle forme une échelle (Haut pour grimper) ou un pont.",
+   "id": "flash_vine",
+   "layer": "gameplay",
+   "name": "Liane éclair",
+   "props": [
+    {
+     "default": "ladder",
+     "key": "form",
+     "label": "Forme",
+     "optionLabels": [
+      "Échelle (on y grimpe)",
+      "Pont (on y marche)"
+     ],
+     "options": [
+      "ladder",
+      "bridge"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    },
+    {
+     "default": 0.8,
+     "key": "grow",
+     "label": "Pousse (s)",
+     "max": 10.0,
+     "min": 0.1,
+     "since": "2.172.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 1.6,
+     "key": "hold",
+     "label": "Tient (s)",
+     "max": 30.0,
+     "min": 0.1,
+     "since": "2.172.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 0.6,
+     "key": "wither",
+     "label": "Fane (s)",
+     "max": 10.0,
+     "min": 0.1,
+     "since": "2.172.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 1.2,
+     "key": "rest",
+     "label": "Repousse après (s)",
+     "max": 30.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 0.0,
+     "key": "phase",
+     "label": "Décalage (s)",
+     "max": 60.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": "serre",
+     "key": "world",
+     "label": "Monde (couleurs)",
+     "optionLabels": [
+      "Serre d'Avant",
+      "Glacier de Demain",
+      "Forge en Boucle",
+      "Ruines d'Aethra",
+      "Archives Figées",
+      "Cadran Central"
+     ],
+     "options": [
+      "serre",
+      "glacier",
+      "forge",
+      "ruines",
+      "archives",
+      "cadran"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    16.0,
+    96.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Horlogerie",
+   "color": [
+    120,
+    220,
+    130,
+    255
+   ],
+   "help": "Fleur fermée qui s'ouvre en plateforme quand Nova approche, fane après quelques secondes puis repousse.",
+   "id": "bud",
+   "layer": "gameplay",
+   "name": "Bourgeon",
+   "props": [
+    {
+     "default": 64.0,
+     "key": "radius",
+     "label": "Distance d'ouverture (px)",
+     "max": 400.0,
+     "min": 16.0,
+     "since": "2.172.0",
+     "step": 4.0,
+     "type": "float"
+    },
+    {
+     "default": 2.5,
+     "key": "stay",
+     "label": "Reste ouverte (s)",
+     "max": 30.0,
+     "min": 0.3,
+     "since": "2.172.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 2.0,
+     "key": "regrow",
+     "label": "Repousse (s)",
+     "max": 30.0,
+     "min": 0.2,
+     "since": "2.172.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": "serre",
+     "key": "world",
+     "label": "Monde (couleurs)",
+     "optionLabels": [
+      "Serre d'Avant",
+      "Glacier de Demain",
+      "Forge en Boucle",
+      "Ruines d'Aethra",
+      "Archives Figées",
+      "Cadran Central"
+     ],
+     "options": [
+      "serre",
+      "glacier",
+      "forge",
+      "ruines",
+      "archives",
+      "cadran"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    48.0,
+    16.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Horlogerie",
+   "color": [
+    90,
+    170,
+    70,
+    255
+   ],
+   "help": "Mur d'épines qui avance quand un événement le lance (déclencheur, plaque…) et s'arrête au bout de sa course. Il blesse au contact.",
+   "id": "thorn_wall",
+   "layer": "gameplay",
+   "name": "Ronces envahissantes",
+   "props": [
+    {
+     "default": 640.0,
+     "key": "dx",
+     "label": "Course X (px)",
+     "max": 8000.0,
+     "min": -8000.0,
+     "since": "2.172.0",
+     "step": 16.0,
+     "type": "float"
+    },
+    {
+     "default": 0.0,
+     "key": "dy",
+     "label": "Course Y (px)",
+     "max": 8000.0,
+     "min": -8000.0,
+     "since": "2.172.0",
+     "step": 16.0,
+     "type": "float"
+    },
+    {
+     "default": 70.0,
+     "key": "speed",
+     "label": "Vitesse (px/s)",
+     "max": 600.0,
+     "min": 5.0,
+     "since": "2.172.0",
+     "step": 5.0,
+     "type": "float"
+    },
+    {
+     "default": 1,
+     "key": "damage",
+     "label": "Dégâts",
+     "max": 10.0,
+     "min": 1.0,
+     "since": "2.172.0",
+     "step": 1.0,
+     "type": "int"
+    },
+    {
+     "default": false,
+     "help": "Sinon, l'action « Activer » d'un événement la lance",
+     "key": "active",
+     "label": "Avance dès le départ",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": true,
+     "key": "resetOnRespawn",
+     "label": "Revient au départ quand Nova réapparaît",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": "serre",
+     "key": "world",
+     "label": "Monde (couleurs)",
+     "optionLabels": [
+      "Serre d'Avant",
+      "Glacier de Demain",
+      "Forge en Boucle",
+      "Ruines d'Aethra",
+      "Archives Figées",
+      "Cadran Central"
+     ],
+     "options": [
+      "serre",
+      "glacier",
+      "forge",
+      "ruines",
+      "archives",
+      "cadran"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    32.0,
+    128.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Horlogerie",
+   "color": [
+    200,
+    235,
+    255,
+    255
+   ],
+   "help": "Gros flocon qui descend lentement : on s'y tient. En bas il fond, puis se reforme en haut.",
+   "id": "snowflake",
+   "layer": "gameplay",
+   "name": "Flocon porteur",
+   "props": [
+    {
+     "default": 192.0,
+     "key": "fall",
+     "label": "Descente (px)",
+     "max": 4000.0,
+     "min": 16.0,
+     "since": "2.172.0",
+     "step": 8.0,
+     "type": "float"
+    },
+    {
+     "default": 28.0,
+     "key": "speed",
+     "label": "Vitesse (px/s)",
+     "max": 300.0,
+     "min": 4.0,
+     "since": "2.172.0",
+     "step": 2.0,
+     "type": "float"
+    },
+    {
+     "default": 0.8,
+     "key": "respawn",
+     "label": "Reformation en haut (s)",
+     "max": 10.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 6.0,
+     "key": "sway",
+     "label": "Balancement (px)",
+     "max": 64.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 1.0,
+     "type": "float"
+    },
+    {
+     "default": 0.0,
+     "key": "phase",
+     "label": "Décalage (0-1)",
+     "max": 1.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.05,
+     "type": "float"
+    },
+    {
+     "default": "glacier",
+     "key": "world",
+     "label": "Monde (couleurs)",
+     "optionLabels": [
+      "Serre d'Avant",
+      "Glacier de Demain",
+      "Forge en Boucle",
+      "Ruines d'Aethra",
+      "Archives Figées",
+      "Cadran Central"
+     ],
+     "options": [
+      "serre",
+      "glacier",
+      "forge",
+      "ruines",
+      "archives",
+      "cadran"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    32.0,
+    16.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Horlogerie",
+   "color": [
+    170,
+    220,
+    255,
+    255
+   ],
+   "help": "Frappé, il fige tout dans son rayon pendant quelques secondes : ennemis, projectiles, plateformes. Un projectile figé ne blesse plus et sert de marche ; seuls les joueurs bougent.",
+   "id": "frozen_hourglass",
+   "layer": "gameplay",
+   "name": "Sablier gelé",
+   "props": [
+    {
+     "default": 120.0,
+     "key": "radius",
+     "label": "Rayon (px)",
+     "max": 800.0,
+     "min": 16.0,
+     "since": "2.172.0",
+     "step": 8.0,
+     "type": "float"
+    },
+    {
+     "default": 4.0,
+     "key": "duration",
+     "label": "Durée (s)",
+     "max": 30.0,
+     "min": 0.5,
+     "since": "2.172.0",
+     "step": 0.5,
+     "type": "float"
+    },
+    {
+     "default": 1.0,
+     "key": "cooldown",
+     "label": "Recharge (s)",
+     "max": 30.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.5,
+     "type": "float"
+    },
+    {
+     "default": "glacier",
+     "key": "world",
+     "label": "Monde (couleurs)",
+     "optionLabels": [
+      "Serre d'Avant",
+      "Glacier de Demain",
+      "Forge en Boucle",
+      "Ruines d'Aethra",
+      "Archives Figées",
+      "Cadran Central"
+     ],
+     "options": [
+      "serre",
+      "glacier",
+      "forge",
+      "ruines",
+      "archives",
+      "cadran"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    }
+   ],
+   "resizable": false,
+   "since": "2.172.0",
+   "size": [
+    24.0,
+    32.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Horlogerie",
+   "color": [
+    255,
+    140,
+    60,
+    255
+   ],
+   "help": "Zone : toutes les N secondes, ce qu'elle contient (pièges, ennemis, plateformes, objets liés) revient à son état de départ, sauf les joueurs. Son cadran annonce le retour.",
+   "id": "time_loop",
+   "layer": "gameplay",
+   "name": "Boucle",
+   "props": [
+    {
+     "default": 8.0,
+     "key": "period",
+     "label": "Durée d'un tour (s)",
+     "max": 120.0,
+     "min": 1.0,
+     "since": "2.172.0",
+     "step": 0.5,
+     "type": "float"
+    },
+    {
+     "default": "",
+     "help": "En plus de ce que la zone contient",
+     "key": "targets",
+     "label": "Objets liés remis à zéro (ids)",
+     "since": "2.172.0",
+     "type": "object"
+    },
+    {
+     "default": 0.0,
+     "key": "phase",
+     "label": "Décalage (s)",
+     "max": 120.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.5,
+     "type": "float"
+    },
+    {
+     "default": "forge",
+     "key": "world",
+     "label": "Monde (couleurs)",
+     "optionLabels": [
+      "Serre d'Avant",
+      "Glacier de Demain",
+      "Forge en Boucle",
+      "Ruines d'Aethra",
+      "Archives Figées",
+      "Cadran Central"
+     ],
+     "options": [
+      "serre",
+      "glacier",
+      "forge",
+      "ruines",
+      "archives",
+      "cadran"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    320.0,
+    192.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Horlogerie",
+   "color": [
+    120,
+    240,
+    255,
+    255
+   ],
+   "help": "Lié à une Boucle : à chaque tour, un fantôme rejoue les gestes du joueur pendant le tour précédent (un par joueur en coopération). Il tient les plaques et actionne les leviers ; il ne blesse pas Nova, ne meurt pas et ne compte pas pour la sortie.",
+   "id": "nova_echo",
+   "layer": "gameplay",
+   "name": "Écho de Nova",
+   "props": [
+    {
+     "default": "",
+     "help": "La boucle dont il rejoue les tours",
+     "key": "loop",
+     "label": "Boucle (id)",
+     "since": "2.172.0",
+     "type": "object"
+    },
+    {
+     "default": true,
+     "key": "levers",
+     "label": "Actionne les leviers",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": "forge",
+     "key": "world",
+     "label": "Monde (couleurs)",
+     "optionLabels": [
+      "Serre d'Avant",
+      "Glacier de Demain",
+      "Forge en Boucle",
+      "Ruines d'Aethra",
+      "Archives Figées",
+      "Cadran Central"
+     ],
+     "options": [
+      "serre",
+      "glacier",
+      "forge",
+      "ruines",
+      "archives",
+      "cadran"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    }
+   ],
+   "resizable": false,
+   "since": "2.172.0",
+   "size": [
+    24.0,
+    24.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Horlogerie",
+   "color": [
+    255,
+    170,
+    80,
+    255
+   ],
+   "help": "Enfoncée tant que Nova, un coéquipier ou un écho se tient dessus : elle ouvre ses cibles comme un levier maintenu et les referme quand on la quitte.",
+   "id": "pressure_plate",
+   "layer": "gameplay",
+   "name": "Plaque de pression",
+   "props": [
+    {
+     "default": "",
+     "help": "Ouvertes tant que la plaque est enfoncée",
+     "key": "targets",
+     "label": "Cibles (ids)",
+     "since": "2.172.0",
+     "type": "object"
+    },
+    {
+     "default": false,
+     "key": "invert",
+     "label": "Inversée (agit quand on la quitte)",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": "forge",
+     "key": "world",
+     "label": "Monde (couleurs)",
+     "optionLabels": [
+      "Serre d'Avant",
+      "Glacier de Demain",
+      "Forge en Boucle",
+      "Ruines d'Aethra",
+      "Archives Figées",
+      "Cadran Central"
+     ],
+     "options": [
+      "serre",
+      "glacier",
+      "forge",
+      "ruines",
+      "archives",
+      "cadran"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    32.0,
+    8.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Horlogerie",
+   "color": [
+    170,
+    120,
+    220,
+    255
+   ],
+   "help": "L'inverse de la plateforme fragile : un bloc tombé remonte à sa place à l'approche (le pont se reconstruit sous les pieds) ou sur un cycle.",
+   "id": "rewind_stone",
+   "layer": "gameplay",
+   "name": "Pierre à rebours",
+   "props": [
+    {
+     "default": "approach",
+     "key": "mode",
+     "label": "Remontée",
+     "optionLabels": [
+      "À l'approche",
+      "Sur un cycle"
+     ],
+     "options": [
+      "approach",
+      "cycle"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    },
+    {
+     "default": 96.0,
+     "key": "drop",
+     "label": "Chute (px)",
+     "max": 800.0,
+     "min": 8.0,
+     "since": "2.172.0",
+     "step": 8.0,
+     "type": "float"
+    },
+    {
+     "default": 0.5,
+     "key": "rise",
+     "label": "Remontée (s)",
+     "max": 5.0,
+     "min": 0.05,
+     "since": "2.172.0",
+     "step": 0.05,
+     "type": "float"
+    },
+    {
+     "default": 0.0,
+     "key": "stay",
+     "label": "Reste en place (s, 0 = toujours)",
+     "max": 60.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.5,
+     "type": "float"
+    },
+    {
+     "default": 48.0,
+     "key": "radius",
+     "label": "Distance d'approche (px)",
+     "max": 400.0,
+     "min": 8.0,
+     "since": "2.172.0",
+     "step": 4.0,
+     "type": "float"
+    },
+    {
+     "default": 4.0,
+     "key": "period",
+     "label": "Cycle (s)",
+     "max": 60.0,
+     "min": 0.5,
+     "since": "2.172.0",
+     "step": 0.5,
+     "type": "float"
+    },
+    {
+     "default": 0.0,
+     "key": "phase",
+     "label": "Décalage (s)",
+     "max": 60.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": "ruines",
+     "key": "world",
+     "label": "Monde (couleurs)",
+     "optionLabels": [
+      "Serre d'Avant",
+      "Glacier de Demain",
+      "Forge en Boucle",
+      "Ruines d'Aethra",
+      "Archives Figées",
+      "Cadran Central"
+     ],
+     "options": [
+      "serre",
+      "glacier",
+      "forge",
+      "ruines",
+      "archives",
+      "cadran"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    32.0,
+    16.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Horlogerie",
+   "color": [
+    190,
+    150,
+    230,
+    255
+   ],
+   "help": "Pierres qui montent en colonne comme un ascenseur : on s'y tient, elles blessent qui les heurte par-dessous et réapparaissent en bas.",
+   "id": "rising_rubble",
+   "layer": "gameplay",
+   "name": "Gravats montants",
+   "props": [
+    {
+     "default": 3,
+     "key": "count",
+     "label": "Pierres",
+     "max": 12.0,
+     "min": 1.0,
+     "since": "2.172.0",
+     "step": 1.0,
+     "type": "int"
+    },
+    {
+     "default": 40.0,
+     "key": "speed",
+     "label": "Vitesse de montée (px/s)",
+     "max": 400.0,
+     "min": 5.0,
+     "since": "2.172.0",
+     "step": 5.0,
+     "type": "float"
+    },
+    {
+     "default": 1,
+     "key": "damage",
+     "label": "Dégâts par-dessous",
+     "max": 10.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 1.0,
+     "type": "int"
+    },
+    {
+     "default": 0.0,
+     "key": "phase",
+     "label": "Décalage (0-1)",
+     "max": 1.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.05,
+     "type": "float"
+    },
+    {
+     "default": "ruines",
+     "key": "world",
+     "label": "Monde (couleurs)",
+     "optionLabels": [
+      "Serre d'Avant",
+      "Glacier de Demain",
+      "Forge en Boucle",
+      "Ruines d'Aethra",
+      "Archives Figées",
+      "Cadran Central"
+     ],
+     "options": [
+      "serre",
+      "glacier",
+      "forge",
+      "ruines",
+      "archives",
+      "cadran"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    32.0,
+    192.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Horlogerie",
+   "color": [
+    200,
+    205,
+    220,
+    255
+   ],
+   "help": "Zone et métronome qui alternent figé et en marche : pendant le figé, ennemis, projectiles et plateformes de la zone s'arrêtent et les pages suspendues deviennent des plateformes ; seuls les joueurs bougent.",
+   "id": "suspended_second",
+   "layer": "gameplay",
+   "name": "Seconde suspendue",
+   "props": [
+    {
+     "default": 2.0,
+     "key": "frozen",
+     "label": "Figé (s)",
+     "max": 30.0,
+     "min": 0.2,
+     "since": "2.172.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 2.0,
+     "key": "running",
+     "label": "En marche (s)",
+     "max": 30.0,
+     "min": 0.2,
+     "since": "2.172.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 0.0,
+     "key": "phase",
+     "label": "Décalage (s)",
+     "max": 60.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": "archives",
+     "key": "world",
+     "label": "Monde (couleurs)",
+     "optionLabels": [
+      "Serre d'Avant",
+      "Glacier de Demain",
+      "Forge en Boucle",
+      "Ruines d'Aethra",
+      "Archives Figées",
+      "Cadran Central"
+     ],
+     "options": [
+      "serre",
+      "glacier",
+      "forge",
+      "ruines",
+      "archives",
+      "cadran"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    320.0,
+    192.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Horlogerie",
+   "color": [
+    235,
+    238,
+    245,
+    255
+   ],
+   "help": "Plateforme pendant le temps figé de sa seconde suspendue ; au retour du temps elle tombe ou s'envole, puis revient à sa place.",
+   "id": "suspended_page",
+   "layer": "gameplay",
+   "name": "Page suspendue",
+   "props": [
+    {
+     "default": "",
+     "key": "second",
+     "label": "Seconde suspendue (id, vide = celle qui la contient)",
+     "since": "2.172.0",
+     "type": "object"
+    },
+    {
+     "default": "fall",
+     "key": "drift",
+     "label": "Au retour du temps",
+     "optionLabels": [
+      "Tombe",
+      "S'envole"
+     ],
+     "options": [
+      "fall",
+      "fly"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    },
+    {
+     "default": 160.0,
+     "key": "distance",
+     "label": "Distance (px)",
+     "max": 2000.0,
+     "min": 16.0,
+     "since": "2.172.0",
+     "step": 8.0,
+     "type": "float"
+    },
+    {
+     "default": "archives",
+     "key": "world",
+     "label": "Monde (couleurs)",
+     "optionLabels": [
+      "Serre d'Avant",
+      "Glacier de Demain",
+      "Forge en Boucle",
+      "Ruines d'Aethra",
+      "Archives Figées",
+      "Cadran Central"
+     ],
+     "options": [
+      "serre",
+      "glacier",
+      "forge",
+      "ruines",
+      "archives",
+      "cadran"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    32.0,
+    8.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Horlogerie",
+   "color": [
+    255,
+    230,
+    160,
+    255
+   ],
+   "help": "Longue barre qui tourne autour de son axe (le centre de l'objet) : on court dessus et on y saute. Trop penchée, Nova glisse puis tombe, jamais à travers.",
+   "id": "clock_hand",
+   "layer": "gameplay",
+   "name": "Aiguille",
+   "props": [
+    {
+     "default": 160.0,
+     "key": "length",
+     "label": "Longueur (px)",
+     "max": 1200.0,
+     "min": 32.0,
+     "since": "2.172.0",
+     "step": 8.0,
+     "type": "float"
+    },
+    {
+     "default": 32.0,
+     "key": "back",
+     "label": "Queue derrière l'axe (px)",
+     "max": 600.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 8.0,
+     "type": "float"
+    },
+    {
+     "default": 20.0,
+     "key": "speed",
+     "label": "Vitesse (degrés/s, négatif = sens inverse)",
+     "max": 360.0,
+     "min": -360.0,
+     "since": "2.172.0",
+     "step": 1.0,
+     "type": "float"
+    },
+    {
+     "default": 90.0,
+     "key": "angle",
+     "label": "Angle de départ (degrés, 0 = midi)",
+     "max": 360.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 5.0,
+     "type": "float"
+    },
+    {
+     "default": 0,
+     "key": "ticks",
+     "label": "Crans par tour (0 = continu)",
+     "max": 360.0,
+     "min": 0.0,
+     "since": "2.172.0",
+     "step": 1.0,
+     "type": "int"
+    },
+    {
+     "default": 40.0,
+     "key": "maxSlope",
+     "label": "Pente avant de glisser (degrés)",
+     "max": 70.0,
+     "min": 10.0,
+     "since": "2.172.0",
+     "step": 1.0,
+     "type": "float"
+    },
+    {
+     "default": true,
+     "key": "active",
+     "label": "En marche au départ",
+     "since": "2.172.0",
+     "type": "bool"
+    },
+    {
+     "default": "cadran",
+     "key": "world",
+     "label": "Monde (couleurs)",
+     "optionLabels": [
+      "Serre d'Avant",
+      "Glacier de Demain",
+      "Forge en Boucle",
+      "Ruines d'Aethra",
+      "Archives Figées",
+      "Cadran Central"
+     ],
+     "options": [
+      "serre",
+      "glacier",
+      "forge",
+      "ruines",
+      "archives",
+      "cadran"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    }
+   ],
+   "resizable": false,
+   "since": "2.172.0",
+   "size": [
+    16.0,
+    16.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Horlogerie",
+   "color": [
+    255,
+    220,
+    130,
+    255
+   ],
+   "help": "Horloge visible : ses objets liés ne s'ouvrent (ou ne s'activent) qu'à certaines heures. « porte@3-5 » donne ses heures à une cible, les autres suivent les heures par défaut.",
+   "id": "hour_clock",
+   "layer": "gameplay",
+   "name": "Horloge des heures",
+   "props": [
+    {
+     "default": 2.0,
+     "key": "hour",
+     "label": "Durée d'une heure (s)",
+     "max": 60.0,
+     "min": 0.25,
+     "since": "2.172.0",
+     "step": 0.25,
+     "type": "float"
+    },
+    {
+     "default": 12,
+     "key": "start",
+     "label": "Heure de départ",
+     "max": 12.0,
+     "min": 1.0,
+     "since": "2.172.0",
+     "step": 1.0,
+     "type": "int"
+    },
+    {
+     "default": "",
+     "help": "« porte@3-5 » : ses heures à elle",
+     "key": "targets",
+     "label": "Liés (id ou id@heures)",
+     "since": "2.172.0",
+     "type": "object"
+    },
+    {
+     "default": "3-5",
+     "key": "hours",
+     "label": "Heures par défaut (ex. 3-5, 9)",
+     "since": "2.172.0",
+     "type": "string"
+    },
+    {
+     "default": "open",
+     "key": "mode",
+     "label": "Aux heures choisies",
+     "optionLabels": [
+      "Ouvrir (portes, passages)",
+      "Activer (pièges, plateformes)"
+     ],
+     "options": [
+      "open",
+      "active"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    },
+    {
+     "default": "cadran",
+     "key": "world",
+     "label": "Monde (couleurs)",
+     "optionLabels": [
+      "Serre d'Avant",
+      "Glacier de Demain",
+      "Forge en Boucle",
+      "Ruines d'Aethra",
+      "Archives Figées",
+      "Cadran Central"
+     ],
+     "options": [
+      "serre",
+      "glacier",
+      "forge",
+      "ruines",
+      "archives",
+      "cadran"
+     ],
+     "since": "2.172.0",
+     "type": "enum"
+    }
+   ],
+   "resizable": true,
+   "since": "2.172.0",
+   "size": [
+    48.0,
+    48.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  }
+ ]
+}

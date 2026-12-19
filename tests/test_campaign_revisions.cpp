@@ -411,3 +411,36 @@ TEST_CASE("campaign (2.166): medal times published apart: the level gets them, i
     CHECK(content.loadLevel(kLevel)->medals[2].maxTime == before->medals[2].maxTime);
     CHECK(content.medalTimes(kLevel).is_null());
 }
+
+TEST_CASE("Campaign revisions: the resynchronisation (stamp changed live, back online, periodic reading)") {
+    CampaignResync r;
+    const float frame = 1.0f / 60.0f;
+    // The first stamp seen is the one the reading at start already covered: nothing.
+    CHECK(!r.due(frame, true, false, true, "1.0.0.0.", false));
+    // A publication (the stamp changes): read once, after the edge cache, never twice for the same stamp.
+    CHECK(!r.due(frame, true, false, true, "2.0.0.0.", false));
+    CHECK(!r.due(CampaignResync::kStampDelaySeconds - 1.0f, true, false, true, "2.0.0.0.", false));
+    CHECK(r.due(2.0f, true, false, true, "2.0.0.0.", false));
+    CHECK(!r.due(60.0f, true, false, true, "2.0.0.0.", false));
+    // A reading under way, or no network: it waits, then happens.
+    CHECK(!r.due(frame, true, false, true, "3.0.0.0.", false));
+    CHECK(!r.due(30.0f, true, false, true, "3.0.0.0.", true));
+    CHECK(!r.due(30.0f, true, false, false, "3.0.0.0.", false));
+    CHECK(r.due(frame, true, false, true, "3.0.0.0.", false));
+    // Offline then back online: read at once (kept while a reading is under way).
+    CHECK(!r.due(frame, false, true, true, "3.0.0.0.", false));
+    CHECK(!r.due(frame, true, false, true, "3.0.0.0.", true));
+    CHECK(r.due(frame, true, false, true, "3.0.0.0.", false));
+    CHECK(!r.due(frame, true, false, true, "3.0.0.0.", false));
+    // Without a stamp (no account, an older server): every 10 minutes; with one: every 30 minutes as a safety net.
+    CampaignResync none;
+    CHECK(!none.due(CampaignResync::kPollNoStampSeconds - 1.0f, true, false, true, "", false));
+    CHECK(none.due(2.0f, true, false, true, "", false));
+    CampaignResync with;
+    CHECK(!with.due(CampaignResync::kPollNoStampSeconds + 1.0f, true, false, true, "5.0.0.0.", false));
+    CHECK(with.due(CampaignResync::kPollSeconds, true, false, true, "5.0.0.0.", false));
+    // After a failure: tried again two minutes later.
+    with.retryIn(120.0f, true);
+    CHECK(!with.due(100.0f, true, false, true, "5.0.0.0.", false));
+    CHECK(with.due(21.0f, true, false, true, "5.0.0.0.", false));
+}

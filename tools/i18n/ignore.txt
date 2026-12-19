@@ -687,3 +687,8 @@ contribution
 # 2.168 : identifiant de l'espèce du compagnon d'un « Œuf mystère », jamais montré
 mirage
 speeds
+del
+doc
+layer
+layer{0}
+rect

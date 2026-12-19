@@ -13,6 +13,23 @@
 
 namespace cosmic {
 
+bool CampaignResync::due(float dt, bool online, bool offline, bool usable, const std::string& stamp, bool busy) {
+    if (offline) wasOffline = true;
+    const bool cameBack = online && wasOffline;  // kept until a reading starts
+    if (seenStamp.empty()) seenStamp = stamp;
+    if (!stamp.empty() && stamp != seenStamp && stampAge < 0.0f) stampAge = 0.0f;
+    else if (stampAge >= 0.0f) stampAge += dt;
+    timer += dt;
+    if (busy || !usable) return false;
+    const bool stampDue = stampAge >= kStampDelaySeconds;
+    if (!cameBack && !stampDue && timer < (stamp.empty() ? kPollNoStampSeconds : kPollSeconds)) return false;
+    timer = 0.0f;
+    seenStamp = stamp;
+    stampAge = -1.0f;
+    wasOffline = false;
+    return true;
+}
+
 namespace {
 bool isHex64(const std::string& s) {
     return s.size() == 64 && std::all_of(s.begin(), s.end(), [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); });

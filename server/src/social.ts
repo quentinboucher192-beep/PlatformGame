@@ -3,6 +3,7 @@
 // belong to; the server always identifies the player from the session.
 
 import { generation as assetsGeneration } from "./assetOverrides";
+import { contentStamp, pendingCount } from "./siteEditor";
 import { audit, requireAuth } from "./auth";
 import { Errors, json, nowIso, readJsonObject, type Ctx } from "./http";
 import { playerSummary, type PlayerRow } from "./model";
@@ -210,6 +211,10 @@ export async function unread(ctx: Ctx): Promise<Response> {
         server_time: nowIso(),
         // 2.149 (assetOverrides.ts): the textures replaced online changed when this differs from the last one seen.
         assetsGeneration: await assetsGeneration(ctx.env.DB),
+        // Éditeur du site (siteEditor.ts): the campaign and the entities online changed when this differs from the last
+        // one seen (the game reads the manifests again at once); an administrator's requests waiting for their game.
+        contentStamp: await contentStamp(ctx.env.DB),
+        sitePublications: auth.player.role === "admin" && auth.player.account_status === "active" ? await pendingCount(ctx.env.DB, me) : 0,
     });
 }
 

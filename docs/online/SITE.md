@@ -460,6 +460,48 @@ Claude redessine des textures en dessin vectoriel, case par case, depuis le site
 * **Livraison** : appliquer les migrations **`0329_ai_usage.sql`** et **`0330_ai_locks.sql`** avant le Worker ; sans le secret, l'atelier
   s'ouvre et explique comment l'ajouter. Tests : `server/test/aiDraw.test.ts` (Claude simulé).
 
+## Éditeur de niveaux et d'entités
+
+Section **Éditeur** (`#/editor`, `server/site/editor.js`, `server/src/siteEditor.ts`, migration 0356).
+
+* **Ouvrir** : un niveau de la campagne ou une entité, depuis le serveur (sa révision publiée par un
+  administrateur, `GET /site/editor/level|enemy`) ou depuis un fichier du jeu (`data/levels/<id>.json`,
+  `data/enemies/<id>.json`) quand sa version en ligne est celle du jeu (le serveur n'a pas ces fichiers).
+* **Niveau** : canvas (terrain et objets aux couleurs de l'éditeur du jeu, zoom à la molette, défilement en
+  glissant le fond), sélection, déplacement et redimensionnement (grille du type, Alt : sans grille), flèches,
+  Suppr, Ctrl+Z, « Aller à l'objet… », ajout au centre de la vue, panneau des propriétés tiré des définitions du
+  jeu. **Entité** : formulaire sur son JSON (nombres, textes, oui/non ; listes et objets en JSON).
+* **Claude** (la clé reste sur le Worker, `aiDraw.streamMessages`, plafond du jour commun avec l'Atelier) :
+  il répond par petites opérations (`add`, `set`, `del`, `doc`, une ligne JSON chacune dans un bloc
+  ` ```ops `) ; la page applique chacune dès qu'elle arrive, après `POST /site/editor/check` (types et
+  propriétés connus, bornes) : objet surligné, vue centrée, une ligne au journal. Une opération refusée est
+  montrée et n'est pas appliquée (Claude l'apprend au tour suivant). Tout reste un brouillon : diff complet,
+  « Annuler la dernière étape », « Tout annuler », « Accepter ».
+* **Publier sur le jeu** : choix obligatoire « Garder les records » / « Réinitialiser les records ». Le serveur
+  revérifie tout (taille, JSON, format, types et propriétés connus) et met la demande en file
+  (`site_publications`). L'empreinte classée, le manifeste et les étapes de la campagne (sceaux, stations,
+  note) ne se calculent que dans le jeu : **le jeu de l'administrateur qui a demandé** (même compte, connecté,
+  ADMINISTRATION) la prend à un « moment sûr » (`game/GameServicesSitePublications.cpp`), la prépare comme ses
+  éditeurs, la publie par les routes habituelles (`POST /admin/campaign/{id}/revisions`,
+  `POST /admin/enemies/{id}/revisions`) avec le choix des records, puis rend compte ; le site suit l'état
+  (en attente, en cours, publiée, échec).
+* **Resynchronisation** : `contentStamp` (`GET /social/unread`, toutes les 30 s avec un compte) et
+  `content_stamp` (`GET /events`, toutes les 2 min sans compte) changent à chaque publication ; le jeu relit
+  alors les manifestes 20 s plus tard (cache du bord), aussi à son retour en ligne, et toutes les 30 min (10 sans
+  tampon). Ce qui arrive pendant une partie n'est appliqué qu'au prochain « moment sûr » (le prochain
+  chargement joue la nouvelle version). Hors ligne et sans compte, le jeu joue ce qu'il a.
+* **Catalogue des types** : `server/src/objectTypes.json`, exporté depuis `game/levels/ObjectTypes.cpp` par
+  `COSMIC_WRITE_OBJECT_TYPES=1 cosmic_tests "Object types"` (le test échoue s'il n'est plus à jour). Chaque type
+  et propriété porte `since`, la première version du jeu qui le connaît (gardée d'un export à l'autre ; un
+  nouveau reçoit la version du jeu qui l'exporte). La version demandée par un niveau (la plus haute de ses
+  types et propriétés) est enregistrée avec la demande : un jeu plus ancien ne la prend pas
+  (`GAME_UPDATE_REQUIRED`), et la révision publiée ne va qu'aux jeux d'au moins la version de celui qui l'a
+  publiée.
+* **Livrer le site seul** : `cd server && npm run deploy:production` (après `npm run db:migrate:production`
+  pour 0356) ; aucune version du jeu n'est nécessaire. **Nouvelle mécanique** : l'ajouter au jeu
+  (`ObjectTypes.cpp`), régénérer `objectTypes.json` (commande ci-dessus), redéployer le serveur ; le site la
+  propose aussitôt, et ses niveaux ne vont qu'aux jeux qui la connaissent.
+
 ## Fichiers et routes
 
 | Fichier | Rôle |

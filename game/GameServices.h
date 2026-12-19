@@ -336,7 +336,6 @@ public:
     /// the update modal, no change of the stack under way, no team game kept for its rejoin window. The modal opens
     /// only then, and the entities downloaded are installed only then (never during a level).
     bool atSafeMoment() const;
-    OnlineState lastOnlineState_ = OnlineState::Idle;
     /// Every revision of those runs (docs/TAS.md « Historique des TAS »): the history of each level and
     /// category, the revisions of the installed version downloaded after the current runs and played
     /// again before they are shown (ui/screens/TasRevisions.h); kept in <saves>/tas_online/history.
@@ -356,7 +355,14 @@ public:
     bool campaignRefreshing_ = false;
     bool campaignFetch_ = false;
     bool campaignApplyPending_ = false;  // waits for the news scan (it reads the level files)
-    float campaignTimer_ = 0.0f;
+    bool campaignApplyWhenSafe_ = false;  // read during a level: applied at the next « moment sûr »
+    CampaignResync campaignResync_;
+    /// Éditeur du site (server/src/siteEditor.ts, game/GameServicesSitePublications.cpp): the publications this
+    /// administrator asked from the management site are published by this game (it alone prints the ranked fingerprint,
+    /// the manifest, the campaign steps), one at a time, started at a « moment sûr », through its editors' routes.
+    void updateSitePublications(float dt);
+    std::shared_ptr<struct SitePublicationJob> sitePublication_;
+    float sitePublicationWait_ = 0.0f;
     std::optional<std::string> campaignMedalsAt_;  // 2.166: GET /events campaign_medals_at, as last read
     UIContext ui;
     /// Scripted input for automated runs (see InputScript), applied to the next level started.

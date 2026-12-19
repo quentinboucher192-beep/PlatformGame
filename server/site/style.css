@@ -475,3 +475,22 @@ input.num { width: 5.5rem; background: var(--panel); border: 1px solid var(--bor
 .chip-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .6rem; min-width: 0; }
 .chip-label { min-width: 7.5rem; }
 .chip-count { margin-left: .4rem; font-variant-numeric: tabular-nums; opacity: .75; }
+
+/* Éditeur (editor.js): the level or the entity on the left, Claude and the publication on the right. */
+.editor { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.editor-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, 26rem); gap: 1rem; align-items: start; }
+.editor-main, .editor-side { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.editor-canvas { display: block; width: 100%; height: clamp(320px, 60vh, 720px); border: 1px solid var(--border); border-radius: 8px; touch-action: none; cursor: crosshair; }
+.editor-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: .5rem; }
+.editor-form { display: flex; flex-direction: column; gap: .6rem; }
+.editor-form textarea, textarea.mono { font-family: var(--mono); font-size: .85rem; }
+.editor-diff { margin: .3rem 0; padding-left: 1.2rem; max-height: 14rem; overflow-y: auto; overflow-wrap: anywhere; }
+.editor-pubs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .5rem; overflow-wrap: anywhere; }
+.editor-pubs li { border-bottom: 1px solid var(--border); padding-bottom: .4rem; }
+.editor-pubs button { margin-left: .5rem; }
+.editor-chat { position: static; max-height: none; }
+.editor-chat .chat-log { max-height: 26rem; }
+.editor .toolbar select { max-width: 100%; }
+@media (max-width: 1100px) {
+  .editor-body { grid-template-columns: minmax(0, 1fr); }
+}
