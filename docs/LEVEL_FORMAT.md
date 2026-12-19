@@ -364,4 +364,8 @@ la fiche du niveau montrent une case par relique, de gauche à droite ; une reli
 dessinée en transparence. Elles comptent quand le niveau est terminé (`relicsFound` des records).
 
 Une planète (`data/planets/*.json`) peut demander `stars` étoiles de médailles (bronze 1 … platine 4 par
-niveau) en plus de sa règle `unlock` ; un monde dont un niveau est déjà terminé reste ouvert.
+niveau) en plus de sa règle `unlock`. 2.174 : chaque niveau d'une planète demande aussi le niveau précédent et
+`stars` + 1,5 étoile par niveau avant lui (`Progression::levelStars`) ; chaque ouverture est révélée une fois
+par une animation (`ui/screens/UnlockRevealScene.cpp`, `Progression::revealed`). Le monde caché n'est encore qu'un
+portail sur la carte (son ombre dans la poussière, `ui/map/portal_*.png`) : il demande
+`Progression::kPortalRelics` reliques et reste scellé tant que ses niveaux n'existent pas.

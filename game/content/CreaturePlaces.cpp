@@ -238,7 +238,14 @@ std::string levelLockReason(const LevelEntry& level, const ContentDatabase& cont
             return std::format("Verrouillé : encore {} étoiles de médailles", p->stars - have);  // 2.172
         return "Verrouillé";
     }
-    if (!progression.levelUnlocked(level, content)) return "Verrouillé : terminez le niveau précédent";
+    if (!progression.levelUnlocked(level, content)) {
+        const auto& ids = p->levels;
+        const auto it = std::find(ids.begin(), ids.end(), level.id);
+        if (it != ids.begin() && it != ids.end() && !progression.levelCompleted(*(it - 1))) return "Verrouillé : terminez le niveau précédent";
+        if (const int have = progression.campaignStars(content), need = progression.levelStars(level, content); need > have)
+            return std::format("Verrouillé : encore {} étoiles de médailles", need - have);  // 2.174
+        return "Verrouillé";
+    }
     return {};
 }
 

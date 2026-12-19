@@ -250,6 +250,16 @@ std::unique_ptr<Scene> makeCollectionOn(GameServices& g, const std::string& item
 std::unique_ptr<Scene> makeNewRewards(GameServices& g);
 /// 2.169.1: the « Œuf mystère »'s egg just won (`species`), an animation not skippable, then « Continuer ».
 std::unique_ptr<Scene> makeEggReveal(GameServices& g, const std::string& species);
+/// 2.174: what opened (Progression::revealed): its words, its pictures (a planet's illustration, or a level's background
+/// layers back to front) and its colour; several in a row, one after the other (UnlockRevealScene).
+struct UnlockReveal {
+    std::string kicker;  // French: « NOUVEAU MONDE DÉCOUVERT »…
+    std::string name;    // the world's or the level's name
+    std::vector<std::string> textures;
+    bool planet = true;
+    Color color{};
+};
+std::unique_ptr<Scene> makeUnlockReveal(GameServices& g, std::vector<UnlockReveal> items);
 /// 2.170: opens the introduction of an event of Cosmic Online not seen yet, when the scene on top allows it
 /// (Scene::announcementMoment); every frame (main.cpp). True when it opened.
 bool openEventIntroIfDue(GameServices& g);

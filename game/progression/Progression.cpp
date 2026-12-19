@@ -38,7 +38,9 @@ Json Progression::toJson() const {
             {"eventIntros", eventIntros},
             {"horlogerFilms", horlogerFilms},
             {"entryFilms", entryFilms},
-            {"recapMonth", recapMonth}};
+            {"recapMonth", recapMonth},
+            {"revealed", std::vector<std::string>(revealed.begin(), revealed.end())},
+            {"revealSeeded", revealSeeded}};
 }
 
 void Progression::addPlayTime(const std::string& levelId, double seconds) {
@@ -75,6 +77,10 @@ void Progression::fromJson(const Json& j) {
     horlogerFilms = jget<int>(j, "horlogerFilms", 0) & 15;  // 2.134: the films of raid 2's end seen
     entryFilms = jget<int>(j, "entryFilms", 0) & kEntryFilmsMask;  // titan 20 / Horloger 4: the gigaboss's entry films seen
     recapMonth = std::max(0, jget<int>(j, "recapMonth", 0));  // 2.169: the last month's recap opened
+    revealed.clear();  // 2.174: the openings shown
+    for (const auto& id : jget<std::vector<std::string>>(j, "revealed", {}))
+        if (!id.empty() && id.size() <= 80 && revealed.size() < 512) revealed.insert(id);
+    revealSeeded = jget<bool>(j, "revealSeeded", false);
 }
 
 std::string Progression::furthestTutorial(const std::string& a, const std::string& b) {
@@ -107,9 +113,6 @@ bool Progression::planetCompleted(const PlanetData& p, const ContentDatabase& co
 bool Progression::planetUnlocked(const PlanetData& p, const ContentDatabase& content) const {
     if (content.levelsForPlanet(p.id).empty()) return false;  // nothing to play there (teasers)
     if (unlockAll) return true;
-    // 2.172: a world where a level was already finished stays open (saves made before its stars were asked).
-    for (const LevelEntry* l : content.levelsForPlanet(p.id))
-        if (l->source == ContentSource::Builtin && levelCompleted(l->id)) return true;
     return ruleMet(p, content) && (p.stars <= 0 || campaignStars(content) >= p.stars);
 }
 
@@ -167,7 +170,37 @@ bool Progression::levelUnlocked(const LevelEntry& level, const ContentDatabase& 
     if (!p) return true;
     auto it = std::find(p->levels.begin(), p->levels.end(), level.id);
     if (it == p->levels.begin() || it == p->levels.end()) return true;
-    return levelCompleted(*(it - 1));
+    return levelCompleted(*(it - 1)) && campaignStars(content) >= levelStars(level, content);
+}
+
+std::vector<std::string> Progression::takeReveals(const ContentDatabase& content, bool planets, const std::string& planet) {
+    std::vector<std::string> out;
+    if (unlockAll) return out;
+    auto note = [&](const std::string& key, const std::string& id) {
+        if (revealed.insert(key + id).second && revealSeeded) out.push_back(id);
+    };
+    for (const PlanetData* p : content.planets()) {
+        if (!planetUnlocked(*p, content)) continue;
+        if ((planets || !revealSeeded) && revealed.insert("planet:" + p->id).second) {
+            if (revealSeeded) out.push_back(p->id);
+            if (!p->levels.empty()) revealed.insert("level:" + p->levels.front());  // its first level opens with it, shown once
+        }
+        if (!planets || !revealSeeded)
+            for (const LevelEntry* l : content.levelsForPlanet(p->id))
+                if (l->source == ContentSource::Builtin && (!revealSeeded || p->id == planet) && levelUnlocked(*l, content)) note("level:", l->id);
+    }
+    revealSeeded = true;
+    return out;
+}
+
+int Progression::levelStars(const LevelEntry& level, const ContentDatabase& content) const {
+    if (level.source != ContentSource::Builtin) return 0;
+    const PlanetData* p = content.planet(level.planet);
+    if (!p) return 0;
+    auto it = std::find(p->levels.begin(), p->levels.end(), level.id);
+    if (it == p->levels.end()) return 0;
+    // shortcut: a fixed step between a planet's levels (its next world asks about 1.5 × 4 more), per planet data if it must vary.
+    return std::max(0, p->stars) + static_cast<int>(std::distance(p->levels.begin(), it)) * 3 / 2;
 }
 
 }  // namespace cosmic

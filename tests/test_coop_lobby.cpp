@@ -37,6 +37,7 @@
 #include "game/coop/CoopLink.h"
 #include "game/levels/LevelTimer.h"
 #include "game/progression/Progression.h"
+#include "game/records/Records.h"
 #include "tests/TestFramework.h"
 #include "ui/screens/CoopBoards.h"
 #include "ui/screens/CoopLobbyParts.h"
@@ -152,6 +153,11 @@ TEST_CASE("coop (2.121): every campaign level, planet by planet, locked as in so
     CHECK(planetsOpen >= 1);
     CHECK(open == planetsOpen);
     prog.markCompleted(levels[0].id);
+    // 2.174: the next level also asks a few medal stars (the first one's bronze is enough for the second).
+    RecordsManager records;
+    prog.records = &records;
+    CHECK(lockOf(levels[1]).find("étoiles de médailles") != std::string::npos);
+    records.getOrCreate(levels[0].id).bestMedal = Medal::Bronze;
     CHECK(lockOf(levels[1]).empty());
     // A planet not open yet locks its levels (Aethra and the Noyau wait for three planets).
     int closed = 0;

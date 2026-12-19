@@ -15768,6 +15768,12 @@
    ]
   },
   {
+   "fr": "Campagne : les niveaux aussi s'ouvrent un par un. Chacun demande le niveau précédent et quelques étoiles de médailles de plus. Les sauvegardes existantes suivent maintenant la même progression (les records sont gardés).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Campagne · {0}",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -16213,6 +16219,12 @@
    "fr": "Carte (M)",
    "where": [
     "editors/level_editor/LevelEditorTools.cpp"
+   ]
+  },
+  {
+   "fr": "Carte de la campagne : un monde caché apparaît dans un coin, seulement l'ombre d'un portail dans un nuage de poussière qui tourne. Il demande 30 reliques secrètes ; ses niveaux arriveront dans une prochaine version.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -19526,6 +19538,12 @@
    "fr": "chaque mois et chaque année déjà joués, racontés en cartes",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Chaque monde et chaque niveau qui s'ouvre est révélé par une animation en sprites : une comète tombe et éclate en onde de choc, la planète sort de l'ombre en tournant, ou une fenêtre encadrée s'ouvre sur les décors du niveau, puis son nom sur une plaque dorée.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -37418,6 +37436,12 @@
    "fr": "Encore {0} étoiles",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "encore {0} étoiles de médailles",
+   "where": [
+    "game/coop/CoopLevels.cpp"
    ]
   },
   {
@@ -74567,6 +74591,12 @@
    ]
   },
   {
+   "fr": "NOUVEAU MONDE DÉCOUVERT",
+   "where": [
+    "ui/screens/PlanetMapScene.cpp"
+   ]
+  },
+  {
    "fr": "Nouveau monstre : {0}",
    "where": [
     "game/progression/NewsCenter.cpp"
@@ -74616,6 +74646,12 @@
    "fr": "Nouveau niveau ici…",
    "where": [
     "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
+   "fr": "NOUVEAU NIVEAU OUVERT",
+   "where": [
+    "ui/screens/PlanetMapScene.cpp"
    ]
   },
   {
@@ -92126,7 +92162,14 @@
   {
    "fr": "reliques",
    "where": [
-    "game/achievements/AchievementSuggestions.cpp"
+    "game/achievements/AchievementSuggestions.cpp",
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "Reliques : leurs cases s'affichent sous les pouvoirs pendant la partie, dans le bandeau du menu pause et sur une ligne « Reliques secrètes » de l'écran de fin (trouvées dans cette partie, déjà trouvées, ou pas encore).",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -92148,6 +92191,12 @@
    ]
   },
   {
+   "fr": "Reliques secrètes",
+   "where": [
+    "ui/screens/ResultsScene.cpp"
+   ]
+  },
+  {
    "fr": "Reliques secrètes ({0} / {1})",
    "where": [
     "ui/screens/PlanetMapScene.cpp"
@@ -92163,6 +92212,12 @@
    "fr": "Reliques validées",
    "where": [
     "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "Reliques {0} / {1}",
+   "where": [
+    "ui/screens/PlanetMapScene.cpp"
    ]
   },
   {
@@ -117245,7 +117300,8 @@
   {
    "fr": "Verrouillé : encore {0} étoiles de médailles",
    "where": [
-    "game/content/CreaturePlaces.cpp"
+    "game/content/CreaturePlaces.cpp",
+    "ui/screens/PlanetMapScene.cpp"
    ]
   },
   {
@@ -122363,6 +122419,12 @@
    "fr": "{0} / {1} reliques rapportées",
    "where": [
     "ui/screens/RaidRecapScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} / {1} reliques · ouverture prochainement",
+   "where": [
+    "ui/screens/PlanetMapScene.cpp"
    ]
   },
   {

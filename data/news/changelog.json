@@ -1,4 +1,10 @@
 {
+  "2.174.0": [
+    "Reliques : leurs cases s'affichent sous les pouvoirs pendant la partie, dans le bandeau du menu pause et sur une ligne « Reliques secrètes » de l'écran de fin (trouvées dans cette partie, déjà trouvées, ou pas encore).",
+    "Campagne : les niveaux aussi s'ouvrent un par un. Chacun demande le niveau précédent et quelques étoiles de médailles de plus. Les sauvegardes existantes suivent maintenant la même progression (les records sont gardés).",
+    "Chaque monde et chaque niveau qui s'ouvre est révélé par une animation en sprites : une comète tombe et éclate en onde de choc, la planète sort de l'ombre en tournant, ou une fenêtre encadrée s'ouvre sur les décors du niveau, puis son nom sur une plaque dorée.",
+    "Carte de la campagne : un monde caché apparaît dans un coin, seulement l'ombre d'un portail dans un nuage de poussière qui tourne. Il demande 30 reliques secrètes ; ses niveaux arriveront dans une prochaine version."
+  ],
   "2.173.0": [
     "Site de gestion : nouvel « Éditeur » de niveaux et d'entités. On ouvre un niveau de la campagne ou un ennemi, on le modifie à la souris (vue du niveau, propriétés réelles de chaque type d'objet), ou on demande à Claude : ses changements s'affichent en direct, étape par étape, avec un journal, et restent un brouillon jusqu'à « Accepter ».",
     "Publier depuis le site demande de choisir « Garder les records » ou « Réinitialiser les records ». Le jeu de l'administrateur qui publie prépare la révision (sceaux, stations, empreinte) à son prochain passage au menu.",

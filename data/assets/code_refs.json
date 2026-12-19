@@ -737,7 +737,8 @@
    "game/player/PlayerMount.cpp": 1,
    "ui/screens/ContentManagerScene.cpp": 1,
    "ui/screens/EggRevealScene.cpp": 1,
-   "ui/screens/EventIntroScene.cpp": 1
+   "ui/screens/EventIntroScene.cpp": 1,
+   "ui/screens/UnlockRevealScene.cpp": 1
   },
   "sounds/prism.wav": {
    "game/enemies/GuardianAttacks.cpp": 1
@@ -858,7 +859,8 @@
   "sounds/story_sing.wav": {
    "ui/screens/EggRevealScene.cpp": 1,
    "ui/screens/EventIntroScene.cpp": 1,
-   "ui/screens/GiftsScene.cpp": 2
+   "ui/screens/GiftsScene.cpp": 2,
+   "ui/screens/UnlockRevealScene.cpp": 1
   },
   "sounds/story_stone.wav": {
    "game/gameplay/entities/ClockworkNature.cpp": 1,
@@ -1337,13 +1339,16 @@
    "ui/screens/EventIntroScene.cpp": 1
   },
   "ui/events/shockwave.png": {
-   "ui/screens/EventIntroScene.cpp": 1
+   "ui/screens/EventIntroScene.cpp": 1,
+   "ui/screens/UnlockRevealScene.cpp": 1
   },
   "ui/events/shooting_star.png": {
-   "ui/screens/EventIntroScene.cpp": 1
+   "ui/screens/EventIntroScene.cpp": 1,
+   "ui/screens/UnlockRevealScene.cpp": 1
   },
   "ui/events/star.png": {
-   "ui/screens/EventIntroScene.cpp": 3
+   "ui/screens/EventIntroScene.cpp": 3,
+   "ui/screens/UnlockRevealScene.cpp": 2
   },
   "ui/films/asterion_balancier.png": {
    "ui/screens/FilmCatalog.cpp": 1
@@ -1403,6 +1408,7 @@
    "ui/screens/CoopGameScene.cpp": 1,
    "ui/screens/PauseMenu.cpp": 1,
    "ui/screens/PlanetMapScene.cpp": 3,
+   "ui/screens/ResultsScene.cpp": 1,
    "ui/screens/StatisticsBoss.cpp": 1,
    "ui/screens/StatisticsScene.cpp": 3
   },
@@ -1431,12 +1437,18 @@
    "ui/screens/StatisticsScene.cpp": 1,
    "ui/widgets/PowerLabels.cpp": 1
   },
+  "ui/map/portal_dust.png": {
+   "ui/screens/PlanetMapScene.cpp": 1
+  },
+  "ui/map/portal_ring.png": {
+   "ui/screens/PlanetMapScene.cpp": 1
+  },
   "ui/menu_icons.png": {
    "ui/widgets/CosmicStyle.cpp": 1
   },
   "ui/planets/sun.png": {
    "ui/screens/EventIntroScene.cpp": 1,
-   "ui/screens/PlanetMapScene.cpp": 1
+   "ui/screens/PlanetMapScene.cpp": 2
   },
   "ui/raids/asterion.json": {
    "game/raid/RaidSheets.cpp": 1,
@@ -1476,6 +1488,15 @@
   "ui/report_icons.png": {
    "ui/screens/AdminReports.cpp": 1,
    "ui/screens/AdminReportsLive.cpp": 1
+  },
+  "ui/reveal/frame.png": {
+   "ui/screens/UnlockRevealScene.cpp": 1
+  },
+  "ui/reveal/plate.png": {
+   "ui/screens/UnlockRevealScene.cpp": 1
+  },
+  "ui/reveal/rays.png": {
+   "ui/screens/UnlockRevealScene.cpp": 1
   },
   "ui/teammate_arrow.png": {
    "game/gameplay/TeamArrows.h": 1

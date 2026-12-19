@@ -4,6 +4,7 @@
 #include "ui/online/OnlineWidgets.h"
 #include "ui/online/RatingWidgets.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 
@@ -226,18 +227,23 @@ void ResultsScene::render(float /*alpha*/) {
     }
     {
         const Rect& rr = L.statsRows;
-        auto row = [&](int index, const std::string& label, const std::string& value, Color vc = {}) {
+        // 2.174: the level's relics, a slot each, on a row of their own (the rows a little shorter to keep in the card).
+        const LevelEntry* entry = g_.content.level(run.levelId);
+        const std::vector<std::string> relicIds = entry && !entry->relics.empty() && entry->relics.size() <= 3 ? entry->relics : std::vector<std::string>{};
+        const int rows = relicIds.empty() ? 7 : 8;
+        const float rowH = std::min(L.rowH, rr.h / static_cast<float>(rows));
+        auto row = [&](int index, const std::string& label, const std::string& value, Color vc = {}, float reserve = 0.0f) {
             float appear = std::clamp((t_ - 0.4f - index * 0.12f) / 0.25f, 0.0f, 1.0f);
             if (appear <= 0.0f) return;
-            const float y = rr.y + index * L.rowH, cy = y + L.rowH * 0.45f;
+            const float y = rr.y + index * rowH, cy = y + rowH * 0.45f;
             const Color c = vc.a ? vc : ui.theme().text;
             const float vf = fz(17);
             const Vec2 vs = ui.label(value, {rr.right(), cy}, vf, c.withAlphaF(appear), Align::Right, FontFace::Bold, VAlign::Middle);
-            const float room = rr.w - vs.x - 16.0f * u;  // the name never under its value
+            const float room = rr.w - vs.x - 16.0f * u - reserve;  // the name never under its value (nor the relics' slots)
             const float lf = ui.fitFont(label, FontFace::Body, fz(16), room, 0.7f);
             ui.label(ui.elide(label, FontFace::Body, lf, room), {rr.x + (1 - appear) * 14.0f * u, cy}, lf, ui.theme().textDim.withAlphaF(appear),
                      Align::Left, FontFace::Body, VAlign::Middle);
-            ui.r().fillRect({rr.x, y + L.rowH - 1.0f, rr.w, 1.0f}, Color{255, 255, 255, static_cast<uint8_t>(22 * appear)});
+            ui.r().fillRect({rr.x, y + rowH - 1.0f, rr.w, 1.0f}, Color{255, 255, 255, static_cast<uint8_t>(22 * appear)});
         };
         std::string best = d_.previous.bestTime > 0 ? LevelTimer::format(d_.previous.bestTime) : "—";
         row(0, "Record personnel", best, run.completed && d_.previous.bestTime > 0 && run.time < d_.previous.bestTime ? ui.theme().success : Color{});
@@ -246,8 +252,28 @@ void ResultsScene::render(float /*alpha*/) {
         row(3, "Objets collectés", std::to_string(run.collectibles) + " / " + std::to_string(run.totalCollectibles));
         row(4, "Ennemis éliminés", std::to_string(run.kills));
         row(5, "Secrets", std::to_string(run.secrets) + " / " + std::to_string(run.totalSecrets));
+        if (!relicIds.empty()) {
+            // Its slots right-aligned in place of a value: taken in this run (gold glow), found before (see-through), not yet.
+            const int got = static_cast<int>(std::count_if(relicIds.begin(), relicIds.end(), [&](const std::string& id) {
+                return std::find(run.relicIds.begin(), run.relicIds.end(), id) != run.relicIds.end();
+            }));
+            const float is = rowH * 0.7f, cy = rr.y + 6 * rowH + rowH * 0.45f;
+            const float slotsW = (is + 6.0f * u) * static_cast<float>(relicIds.size()) + 8.0f * u;
+            row(6, "Reliques secrètes", std::to_string(got) + " / " + std::to_string(relicIds.size()), {}, slotsW);
+            const float appear = std::clamp((t_ - 0.4f - 6 * 0.12f) / 0.25f, 0.0f, 1.0f);
+            const float vw = ui.text().measure("3 / 3", FontFace::Bold, fz(17) * ui.scale()).x;
+            float x = rr.right() - vw - 14.0f * u - is * static_cast<float>(relicIds.size()) - 6.0f * u * static_cast<float>(relicIds.size() - 1);
+            for (const std::string& id : relicIds) {
+                const bool now = std::find(run.relicIds.begin(), run.relicIds.end(), id) != run.relicIds.end();
+                const bool before = std::binary_search(d_.previous.relicsFound.begin(), d_.previous.relicsFound.end(), id);
+                const Color tint = now ? Color::white() : before ? Color{170, 200, 255, 140} : Color{60, 66, 90, 200};
+                if (now) ui.r().drawGlow({x + is * 0.5f, cy}, is, Color{255, 217, 138, static_cast<uint8_t>(80 * appear)});
+                ui.icon("ui/icons_hud.png", 4, 16, {x, cy - is * 0.5f, is, is}, tint.withAlphaF(appear * tint.a / 255.0f));
+                x += is + 6.0f * u;
+            }
+        }
         int scoreShown = static_cast<int>(run.score * std::clamp((t_ - 0.9f) / 1.3f, 0.0f, 1.0f));
-        row(6, "Score", std::to_string(scoreShown), ui.theme().warm);
+        row(rows - 1, "Score", std::to_string(scoreShown), ui.theme().warm);
     }
     statsCard_.end(ui, t_);
 

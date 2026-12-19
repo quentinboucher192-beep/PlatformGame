@@ -228,6 +228,8 @@ void PauseScene::drawRunTab() {
         const RunStats& s = world->stats();
         std::vector<PauseMenu::Chip> chips;
         if (s.totalShards > 0) chips.push_back({3, Color::white(), std::to_string(s.shards) + "/" + std::to_string(s.totalShards), "éclats"});
+        if (s.totalRelics > 0)  // 2.174
+            chips.push_back({4, Color{255, 217, 138, 255}, std::to_string(s.relics) + "/" + std::to_string(s.totalRelics), "reliques"});
         chips.push_back({5, Color{190, 150, 255, 255}, std::to_string(s.deaths), s.deaths > 1 ? "morts" : "mort"});
         chips.push_back({7, Color::white(), std::to_string(s.kills), s.kills > 1 ? "ennemis vaincus" : "ennemi vaincu"});
         if (int lives = world->level().livesAllowed(); lives > 0)

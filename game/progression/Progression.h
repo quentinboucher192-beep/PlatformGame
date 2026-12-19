@@ -93,6 +93,18 @@ public:
     int campaignStars(const ContentDatabase& content) const;
     int campaignRelics(const ContentDatabase& content, int* total = nullptr) const;
     const RecordsManager* records = nullptr;
+    /// 2.174: the relics the hidden world's portal (campaign map) asks; sealed until its levels exist.
+    static constexpr int kPortalRelics = 30;
+    /// 2.174: the medal stars a level asks (its planet's, then 1.5 more per level before it; 0: none).
+    int levelStars(const LevelEntry& level, const ContentDatabase& content) const;
+    /// 2.174: the worlds and levels whose opening was shown (« planet:<id> », « level:<id> »), animated once each
+    /// (ui/screens/UnlockReveal). `revealSeeded` false (a save of before 2.174): what is open now is taken as seen.
+    std::set<std::string> revealed;
+    bool revealSeeded = false;
+    /// The planets (`planets`) or the levels of `planet` (`!planets`) open and not revealed yet, marked revealed now;
+    /// on a save of before 2.174 everything open is marked without being returned. Nothing while everything is
+    /// unlocked (test setting, admin preview): what opens then is not the player's.
+    std::vector<std::string> takeReveals(const ContentDatabase& content, bool planets, const std::string& planet = {});
     bool unlockAll = false;  // from the settings: every level is playable (testing)
 
     Json toJson() const;

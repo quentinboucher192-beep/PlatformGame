@@ -1711,6 +1711,8 @@
   "ui/icons_medals.png": "2.0.0",
   "ui/icons_mount.png": "2.157.0",
   "ui/icons_powers.png": "2.0.0",
+  "ui/map/portal_dust.png": "2.173.0",
+  "ui/map/portal_ring.png": "2.173.0",
   "ui/map_background.png": "2.0.0",
   "ui/menu_icons.json": "2.82.0",
   "ui/menu_icons.png": "2.82.0",
@@ -1747,6 +1749,9 @@
   "ui/raids/minimap.png": "2.72.0",
   "ui/report_icons.json": "2.131.0",
   "ui/report_icons.png": "2.131.0",
+  "ui/reveal/frame.png": "2.173.0",
+  "ui/reveal/plate.png": "2.173.0",
+  "ui/reveal/rays.png": "2.173.0",
   "ui/teammate_arrow.png": "2.131.0"
  }
 }

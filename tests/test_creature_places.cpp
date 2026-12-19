@@ -161,6 +161,6 @@ TEST_CASE("boss places: why a level cannot be played yet") {
     for (const auto& id : content().planet("pyralis")->levels) p.markCompleted(id);
     CHECK(levelLockReason(*glacior, content(), p) == "Verrouillé : encore 12 étoiles de médailles");  // 2.172
     CHECK(levelLockReason(*arena, content(), p) == "Verrouillé : terminez la planète Glacior");
-    p.markCompleted("glacior_01");  // a world already played stays open
-    CHECK(levelLockReason(*glacior, content(), p).empty());
+    p.markCompleted("glacior_01");  // 2.174: a level played before does not open its world any more
+    CHECK(levelLockReason(*glacior, content(), p) == "Verrouillé : encore 12 étoiles de médailles");
 }

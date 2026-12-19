@@ -62,6 +62,19 @@ public:
         dt_ = dt;
         zoom_ = lerpf(zoom_, 1.0f, damp(2.0f, dt));
         scenery_.update(g_.ui, dt, motion());
+        if (!revealsTaken_) {  // 2.174: the worlds opened since the last visit, revealed once each
+            revealsTaken_ = true;
+            std::vector<UnlockReveal> items;
+            for (const std::string& id : g_.progression.takeReveals(g_.content, true))
+                if (const PlanetData* p = g_.content.planet(id)) {
+                    const std::string pic = !p->illustration.empty() ? p->illustration : std::string("ui/planets/sun.png");
+                    items.push_back({"NOUVEAU MONDE DÉCOUVERT", p->name, {pic}, true, p->color});
+                    for (size_t i = 0; i < planets_.size(); ++i)
+                        if (planets_[i] == p) select(static_cast<int>(i));  // the map shows it once the opening is over
+                }
+            g_.progression.save();
+            if (!items.empty()) g_.app.pushScene(makeUnlockReveal(g_, std::move(items)));
+        }
     }
     Vec2 planetPos(int i) const {
         const PlanetData* p = planets_[i];
@@ -98,6 +111,7 @@ public:
         Vec2 sun = toScreen({0, 0});
         r.drawGlow(sun, 260 * k, {255, 200, 120, 90});
         if (auto st = g_.app.resources().texture("ui/planets/sun.png", false)) r.drawTexture(*st, nullptr, Rect::fromCenter(sun, {150 * k, 150 * k}));
+        drawPortal(ui, L);
         // Planets (sorted back to front by y)
         std::vector<int> order(planets_.size());
         for (size_t i = 0; i < order.size(); ++i) order[i] = static_cast<int>(i);
@@ -176,6 +190,50 @@ public:
                         {L.hints.x, L.hints.center().y}, gh, 28.0f * u, L.hints.w);
         if (backAct || ui.backPressed()) g_.app.switchScene(makeMainMenu(g_));
         ui.end();
+    }
+
+    /// 2.174: the hidden world, in the map's bottom right corner (free of the orbits): only the shadow of its portal,
+    /// in a cloud of dust turning around it (puffs swelling and fading, behind then before it), the relics it asks under.
+    void drawPortal(UIContext& ui, const PlanetMapLayout& L) {
+        Renderer& r = ui.r();
+        auto ring = g_.app.resources().texture("ui/map/portal_ring.png", false);
+        auto dust = g_.app.resources().texture("ui/map/portal_dust.png", false);
+        if (!ring || !dust) return;
+        const int have = std::min(g_.progression.campaignRelics(g_.content), Progression::kPortalRelics);
+        const std::string line = have >= Progression::kPortalRelics
+                                     ? std::format("{} / {} reliques · ouverture prochainement", have, Progression::kPortalRelics)
+                                     : std::format("Reliques {} / {}", have, Progression::kPortalRelics);
+        const float ps = L.map.h * 0.17f, room = std::min(L.map.w * 0.4f, ps * 2.4f);
+        const float f1 = ui.fitFont("???", FontFace::Bold, 15.0f * L.unit / ui.scale(), room, 0.7f);
+        const float f2 = ui.fitFont(line, FontFace::Body, 14.0f * L.unit / ui.scale(), room, 0.6f);
+        const float textH = ui.s(f1) + ui.s(f2) + ui.s(10);
+        const Vec2 c{L.map.right() - std::max(ps * 0.85f, room * 0.5f) - ui.s(8), L.map.bottom() - ui.s(8) - textH - ps * 0.6f};
+        r.drawTexture(*dust, nullptr, Rect::fromCenter(c, {ps * 1.5f, ps * 1.2f}), Color{0, 0, 0, 190});  // its shadow on space
+        constexpr int kPuffs = 30;
+        auto puffs = [&](bool front) {
+            for (int i = 0; i < kPuffs; ++i) {
+                const float ph = std::fmod(t_ * 0.07f + static_cast<float>(i) / kPuffs, 1.0f);
+                const float a = static_cast<float>(i) * 2.39996f + t_ * (0.35f + 0.1f * static_cast<float>(i % 3));
+                if ((std::sin(a) > 0.0f) != front) continue;
+                const float rr = ps * (0.52f + 0.28f * ph), sz = ps * (0.5f + 0.6f * ph);
+                const Color col = i % 3 ? Color{170, 145, 210, 255} : Color{210, 180, 150, 255};
+                r.drawTexture(*dust, nullptr, Rect::fromCenter(c + Vec2{std::cos(a) * rr, std::sin(a) * rr * 0.62f}, {sz, sz}),
+                              col.withAlphaF(0.9f * std::sin(kPi * ph) * (front ? 0.8f : 1.0f)), BlendMode::Alpha, false, false,
+                              a * 40.0f + t_ * (i % 2 ? 25.0f : -25.0f));
+            }
+        };
+        puffs(false);
+        const float spin = t_ * 4.0f;  // only its shadow: dark, a faint violet rim
+        r.drawTexture(*ring, nullptr, Rect::fromCenter(c, {ps * 1.04f, ps * 1.04f}), Color{120, 90, 200, 90}, BlendMode::Alpha, false, false, spin);
+        r.drawTexture(*ring, nullptr, Rect::fromCenter(c, {ps, ps}), Color{10, 8, 18, 255}, BlendMode::Alpha, false, false, spin);
+        puffs(true);
+        float ty = c.y + ps * 0.6f + ui.s(4);
+        {
+            i18n::Verbatim verbatim;  // not a word
+            ui.label("???", {c.x, ty}, f1, Color{200, 185, 230, 255}, Align::Center, FontFace::Bold);
+        }
+        ty += ui.s(f1) + ui.s(6);
+        ui.label(ui.elide(line, FontFace::Body, f2, room), {c.x, ty}, f2, Color{255, 217, 138, 255}, Align::Center, FontFace::Body);
     }
 
     void select(int i) {
@@ -298,6 +356,7 @@ private:
 
     GameServices& g_;
     std::vector<const PlanetData*> planets_;
+    bool revealsTaken_ = false;
     int selected_ = 0;
     float t_ = 0.0f, dt_ = 0.0f;
     float zoom_ = 0.9f;
@@ -338,6 +397,8 @@ public:
                 if (auto j = FileUtil::loadJson(f))
                     if (auto d = LevelData::fromJson(*j)) {
                         c.extreme = d->extreme && d->oneLife();
+                        for (const ParallaxLayerDef& b : d->background)  // 2.174: its scenery, for its opening
+                            if (!b.foreground && !b.texture.empty()) c.backdrop.push_back(b.texture);
                         for (const LevelObject& o : d->objects)
                             if (o.type == "enemy") c.enemies.push_back(o.propStr("enemy"));
                     }
@@ -360,6 +421,15 @@ public:
                 }
                 c.enemies.clear();
             }
+            // 2.174: the levels opened since the last visit, revealed once each in a window on their own scenery.
+            std::vector<UnlockReveal> items;
+            for (const std::string& id : g_.progression.takeReveals(g_.content, false, planetId_))
+                for (size_t i = 0; i < levels_.size(); ++i)
+                    if (levels_[i]->id == id)
+                        items.push_back({"NOUVEAU NIVEAU OUVERT", levels_[i]->name, i < cards_.size() ? cards_[i].backdrop : std::vector<std::string>{},
+                                         false, planet_ ? planet_->color : Color{}});
+            g_.progression.save();
+            if (!items.empty()) g_.app.pushScene(makeUnlockReveal(g_, std::move(items)));
         }
     }
     void render(float) override {
@@ -392,7 +462,12 @@ public:
             const LevelRecord* rec = g_.records.get(l->id);
             std::string sub = std::string(contentSourceLabel(l->source));
             if (rec && rec->bestTime > 0) sub += "  —  Record " + LevelTimer::format(rec->bestTime);
-            if (!unlocked) sub = "Verrouillé : terminez le niveau précédent";
+            if (!unlocked) {
+                const int need = g_.progression.levelStars(*l, g_.content), have = g_.progression.campaignStars(g_.content);
+                sub = i > 0 && !g_.progression.levelCompleted(levels_[i - 1]->id) ? std::string("Verrouillé : terminez le niveau précédent")
+                      : need > have ? std::format("Verrouillé : encore {} étoiles de médailles", need - have)
+                                    : std::string("Verrouillé");
+            }
             const Rect rr{view.x + 6.0f * u, y, cardW, rowH};
             const CardInfo* info = i < cards_.size() ? &cards_[i] : nullptr;
             const int medal = rec ? static_cast<int>(rec->bestMedal) : 0;
@@ -802,6 +877,7 @@ private:
         std::vector<std::string> enemies;  // read off the main thread, resolved on it
         std::vector<const EnemyDefinition*> bosses;
         std::vector<const EnemyDefinition*> mounts;  // 2.161.1: the creatures to tame placed in it
+        std::vector<std::string> backdrop;           // 2.174: its background layers, back to front
     };
 
     GameServices& g_;

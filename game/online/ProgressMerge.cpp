@@ -90,6 +90,8 @@ Json mergeProgressJson(const Json& mine, const Json& theirs) {
     // §43: the events whose arena showed its film, either side's.
     out["asterionIntroEvents"] = unionStrings(mine.value("asterionIntroEvents", Json::array()), theirs.value("asterionIntroEvents", Json::array()));
     out["eventIntros"] = unionStrings(mine.value("eventIntros", Json::array()), theirs.value("eventIntros", Json::array()));
+    out["revealed"] = unionStrings(mine.value("revealed", Json::array()), theirs.value("revealed", Json::array()));  // 2.174
+    out["revealSeeded"] = jget<bool>(mine, "revealSeeded", false) || jget<bool>(theirs, "revealSeeded", false);
     if (!out.contains("lastPlanet")) out["lastPlanet"] = theirs.value("lastPlanet", Json("sylvanox"));
     if (!out.contains("lastLevel")) out["lastLevel"] = theirs.value("lastLevel", Json(""));
     // 2.145: the level last chosen for the co-op, this side's (the other's when this side never chose one).

@@ -23,7 +23,7 @@ namespace {
 bool isBossObject(const LevelObject& o) { return o.type == "enemy" && o.prop<bool>("boss", false); }
 }  // namespace
 
-TEST_CASE("stellar core: the star opens after Glacior, with enough medal stars (2.172)") {
+TEST_CASE("stellar core: the star opens after Glacior, with enough medal stars (2.172, 2.174)") {
     ContentDatabase content;
     content.reload();
     const PlanetData* star = content.planet("noyau");
@@ -49,8 +49,8 @@ TEST_CASE("stellar core: the star opens after Glacior, with enough medal stars (
     CHECK(p.planetUnlocked(*star, content));
     Progression fresh;
     fresh.unlockAll = false;
-    fresh.markCompleted(star->levels.front());  // a world already played stays open
-    CHECK(fresh.planetUnlocked(*star, content));
+    fresh.markCompleted(star->levels.front());  // 2.174: a level played before does not open its world any more
+    CHECK(!fresh.planetUnlocked(*star, content));
     fresh.unlockAll = true;  // admin / test setting: everything
     CHECK(fresh.planetUnlocked(*content.planet("aethra"), content));
 }
@@ -161,4 +161,50 @@ TEST_CASE("stellar core: the Astrarque") {
     CHECK(a->tint != Color::white());
     CHECK(a->barIcon == "star");
     for (const auto& d : a->drops) CHECK(d.type != "health_orb");
+}
+
+TEST_CASE("campaign: the levels of a world open one by one, each asking a few more medal stars (2.174)") {
+    ContentDatabase content;
+    content.reload();
+    RecordsManager records;
+    Progression p;
+    p.unlockAll = false;
+    p.records = &records;
+    const PlanetData* pyralis = content.planet("pyralis");
+    CHECK(pyralis != nullptr);
+    if (!pyralis) return;
+    std::vector<int> need;
+    for (const auto& id : pyralis->levels) need.push_back(p.levelStars(*content.level(id), content));
+    CHECK((need == std::vector<int>{6, 7, 9, 10}));
+    CHECK(p.levelStars(*content.level("sylvanox_01"), content) == 0);
+    const LevelEntry& second = *content.level(pyralis->levels[1]);
+    p.markCompleted(pyralis->levels[0]);
+    CHECK(!p.levelUnlocked(second, content));  // the first one done, but 0 stars of the 7
+    for (const char* id : {"sylvanox_01", "sylvanox_02", "sylvanox_03"}) records.getOrCreate(id).bestMedal = Medal::Silver;
+    CHECK(p.campaignStars(content) == 6);
+    CHECK(!p.levelUnlocked(second, content));
+    records.getOrCreate("sylvanox_04").bestMedal = Medal::Bronze;
+    CHECK(p.levelUnlocked(second, content));
+    // Revealed once: a save of before 2.174 takes what is open as seen; then each opening is returned once.
+    Progression r;
+    r.unlockAll = false;
+    r.records = &records;
+    CHECK(r.takeReveals(content, true).empty());  // seeded: Sylvanox was open
+    CHECK(r.revealSeeded);
+    CHECK(r.takeReveals(content, true).empty());
+    for (const auto& id : pyralis->levels) r.markCompleted(id);
+    for (const char* id : {"sylvanox_01", "sylvanox_02", "sylvanox_03", "sylvanox_04"}) r.markCompleted(id);
+    for (const auto& id : pyralis->levels) records.getOrCreate(id).bestMedal = Medal::Silver;  // 7 + 8 = 15 stars
+    std::vector<std::string> opened = r.takeReveals(content, true);
+    std::sort(opened.begin(), opened.end());
+    CHECK((opened == std::vector<std::string>{"glacior", "pyralis"}));
+    CHECK(r.takeReveals(content, true).empty());
+    CHECK(r.revealed.count("level:" + content.planet("glacior")->levels.front()) == 1);  // opened with its world
+    records.getOrCreate("sylvanox_04").bestMedal = Medal::Gold;  // 17 stars: Glacior's second level needs 13
+    r.markCompleted(content.planet("glacior")->levels.front());
+    CHECK((r.takeReveals(content, false, "glacior") == std::vector<std::string>{content.planet("glacior")->levels[1]}));
+    Progression all;
+    all.unlockAll = true;  // test setting, admin preview: nothing revealed nor marked
+    CHECK(all.takeReveals(content, true).empty());
+    CHECK(all.revealed.empty());
 }

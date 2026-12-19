@@ -459,9 +459,12 @@ Rect Hud::area(UIContext& ui, const GameWorld& w, HudElement e, const Place& p) 
         }
         case HudElement::Powers: {
             int n = powerBoxes(w);
-            if (n <= 0) return {};
+            const int relics = w.stats().totalRelics;
+            const float relicW = relics > 0 && relics <= 3 ? static_cast<float>(relics) * S(46) : 0.0f;  // 2.174: their row under the powers
+            if (n <= 0) return relicW > 0.0f ? Rect{o.x - S(6), o.y - S(6), relicW + S(6), S(46)} : Rect{};
             float textW = slotCounter(w.player()) ? S(10) + ui.text().measure("8 / 8", FontFace::Bold, S(18)).x : 0.0f;
-            return {o.x - S(6), o.y - S(6), static_cast<float>(n) * S(72) - S(18) + textW + S(12), S(54) + S(36) + S(10)};
+            return {o.x - S(6), o.y - S(6), std::max(static_cast<float>(n) * S(72) - S(18) + textW + S(12), relicW + S(6)),
+                    S(54) + S(36) + S(10) + (relicW > 0.0f ? S(46) : 0.0f)};
         }
         case HudElement::Collectibles: return {o.x - S(153), o.y - S(8), S(306), S(50)};
         case HudElement::Timer: return {o.x - S(274), o.y - S(4), S(278), S(182)};
@@ -595,7 +598,24 @@ void Hud::drawVitalsOf(UIContext& ui, const Player& p, float shownHealth, float 
     }
 }
 
-void Hud::drawPowers(UIContext& ui, GameWorld& w, Vec2 o, float k) { drawPowersOf(ui, w.player(), o, k, true); }
+void Hud::drawPowers(UIContext& ui, GameWorld& w, Vec2 o, float k) {
+    drawPowersOf(ui, w.player(), o, k, true);
+    // 2.174: the level's relics under the powers, a slot each (as star coins): taken in this run, found before
+    // (see-through), not yet (dark). Under the keys' row (Hud::area keeps their room).
+    const RunStats& s = w.stats();
+    if (s.totalRelics <= 0 || s.totalRelics > 3) return;
+    auto S = [&](float v) { return ui.s(v) * k; };
+    const float y = o.y + (powerBoxes(w) > 0 ? S(100) : 0.0f);
+    float x = o.x;
+    for (const std::string& id : w.relicOrder()) {
+        const bool taken = s.relicIds.count(id) > 0;
+        const Color tint = taken ? Color::white() : w.relicKnown(id) ? Color{170, 200, 255, 140} : Color{60, 66, 90, 200};
+        ui.r().fillRoundedRect({x - S(3), y - S(3), S(40), S(40)}, S(9), {8, 12, 26, taken ? uint8_t(210) : uint8_t(140)});
+        if (taken) ui.r().drawGlow({x + S(17), y + S(17)}, S(30), Color{255, 217, 138, 70});
+        ui.icon(kHudIcons, Relic, 16, {x, y, S(34), S(34)}, tint);
+        x += S(46);
+    }
+}
 
 namespace {
 
