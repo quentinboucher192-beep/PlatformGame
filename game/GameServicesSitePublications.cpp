@@ -251,8 +251,8 @@ void GameServices::updateSitePublications(float dt) {
                                     std::map<std::string, int> current;
                                     const Json& cr = jfield(h.data, "current_revisions", Json::object());
                                     if (cr.is_object())
-                                        for (const auto& [eid, rev] : cr.items())
-                                            if (rev.is_number_integer()) current[eid] = rev.get<int>();
+                                        for (auto it = cr.begin(); it != cr.end(); ++it)  // no structured binding: MSVC refuses it here
+                                            if (it.value().is_number_integer()) current[it.key()] = it.value().get<int>();
                                     Json parsed = Json::parse(job->file, nullptr, false);
                                     if (parsed.is_discarded() || !parsed.is_object()) return fail("Définition illisible.");
                                     EnemyDefinition d = EnemyDefinition::fromJson(parsed);
