@@ -79,6 +79,9 @@ const EXCLUDED_TABLES: Record<string, string> = {
     backup_import_parts: "Imports de sauvegarde en cours.",
     site_sessions: "Sessions du site de gestion : jamais sauvegardées.",
     site_login_links: "Liens de connexion au site de gestion (5 minutes, usage unique).",
+    // 2.175 (web.ts): the site communautaire's sessions and links, never kept (as the game's sessions).
+    web_sessions: "Sessions du site communautaire : jamais sauvegardées.",
+    web_login_links: "Liens de connexion au site communautaire (5 minutes, usage unique).",
     // 2.149 (assetOverrides.ts): the counter only grows, so that a game never takes a restored state for one it saw.
     asset_override_state: "Compteur des textures remplacées : il ne fait que croître (relevé par chaque import).",
     // 2.150 (apiKeys.ts): a restored copy must never bring back a key revoked since; each one creates its keys again.

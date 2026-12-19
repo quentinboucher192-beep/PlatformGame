@@ -150,7 +150,7 @@ export async function listFavorites(ctx: Ctx): Promise<Response> {
 
 /** Where the comments of a kind of thread are stored. */
 export interface Store {
-    name: "community" | "campaign";
+    name: "community" | "campaign" | "forum";
     comments: string;
     reactions: string;
     reports: string;
@@ -163,6 +163,14 @@ export const COMMUNITY_STORE: Store = {
     reactions: "community_comment_reactions",
     reports: "community_comment_reports",
     threadCol: "level_id",
+};
+/** 2.175: the forum of the site communautaire (forum.ts): thread 'topic:<forum_topics.id>'. */
+export const FORUM_STORE: Store = {
+    name: "forum",
+    comments: "forum_posts",
+    reactions: "forum_post_reactions",
+    reports: "forum_post_reports",
+    threadCol: "thread",
 };
 export const CAMPAIGN_STORE: Store = {
     name: "campaign",
@@ -178,7 +186,7 @@ export interface Thread {
     /** Value of the store's thread column: community level id, 'level:<id>', 'run:<record id>',
      *  'race:<race_runs id>' (2.85: an attempt of a solo race) or 'coop:<coop_runs id>' (a team's). */
     key: string;
-    kind: "community" | "level" | "run" | "race" | "coop";
+    kind: "community" | "level" | "run" | "race" | "coop" | "forum";
     /** Owner of the subject (level creator, run author): badge, pins, notifications. Null: official level, team. */
     ownerId: string | null;
     /** 2.85: every owner of the subject when there are several (a team's players); else [ownerId]. */
@@ -456,7 +464,28 @@ async function campaignThread(ctx: Ctx, key: string, viewer: string | null, stri
 }
 
 function threadOf(ctx: Ctx, store: Store, c: CommentRow, viewer: string | null, strict: boolean): Promise<Thread> {
+    if (store.name === "forum") return forumThread(ctx, c.thread ?? "");
     return store.name === "community" ? communityThread(ctx, c.level_id, viewer, strict) : campaignThread(ctx, c.thread ?? "", viewer, strict);
+}
+
+/** 2.175: a topic of the forum ('topic:<id>'); its author owns it (pins). A removed topic takes no more posts. */
+export async function forumThread(ctx: Ctx, key: string): Promise<Thread> {
+    const id = key.startsWith("topic:") ? key.slice(6) : "";
+    const tp = ID_RE.test(id)
+        ? await ctx.env.DB.prepare("SELECT id, author_id, title, status FROM forum_topics WHERE id = ?1").bind(id).first<{ id: string; author_id: string; title: string; status: string }>()
+        : null;
+    if (!tp) throw Errors.notFound("TOPIC_NOT_FOUND", "Sujet introuvable.");
+    return {
+        store: FORUM_STORE,
+        key: "topic:" + tp.id,
+        kind: "forum",
+        ownerId: tp.author_id,
+        title: tp.title,
+        levelId: "",
+        recordId: null,
+        closed: tp.status !== "open" ? { code: "TOPIC_CLOSED", message: "Ce sujet est fermé." } : null,
+        notifyData: { topic_id: tp.id },
+    };
 }
 
 /** What a viewer may see of a comment: hidden ones only by their author; deleted ones as a placeholder. */
@@ -552,7 +581,7 @@ export async function listReplies(ctx: Ctx): Promise<Response> {
 /** A comment of any thread, with the store that holds it. */
 export async function loadComment(ctx: Ctx, id: string): Promise<{ c: CommentRow; store: Store }> {
     if (!ID_RE.test(id)) throw Errors.notFound("COMMENT_NOT_FOUND", "Commentaire introuvable.");
-    for (const store of [COMMUNITY_STORE, CAMPAIGN_STORE]) {
+    for (const store of [COMMUNITY_STORE, CAMPAIGN_STORE, FORUM_STORE]) {
         const c = await ctx.env.DB.prepare(`SELECT * FROM ${store.comments} WHERE id = ?1`).bind(id).first<CommentRow>();
         if (c) return { c, store };
     }
@@ -620,7 +649,14 @@ export async function postToThread(ctx: Ctx, t: Thread, me: string): Promise<Res
     const id = crypto.randomUUID();
     const now = nowIso();
     const stmts =
-        s.name === "community"
+        s.name === "forum"
+            ? [
+                  ctx.env.DB.prepare(
+                      "INSERT INTO forum_posts (id, thread, author_id, parent_id, body, body_hash, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                  ).bind(id, t.key, me, parent?.id ?? null, body, hash, now),
+                  ctx.env.DB.prepare("UPDATE forum_topics SET last_post_at = ?2 WHERE id = ?1").bind(t.key.slice(6), now),
+              ]
+            : s.name === "community"
             ? [
                   ctx.env.DB.prepare(
                       "INSERT INTO community_comments (id, level_id, author_id, parent_id, body, body_hash, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
@@ -638,7 +674,7 @@ export async function postToThread(ctx: Ctx, t: Thread, me: string): Promise<Res
     if (parent)
         await notify(ctx, parent.author_id, "comment_reply", {
             actor: me,
-            levelId: t.levelId,
+            levelId: t.levelId || undefined,
             commentId: parent.id,
             data: { title: t.title, ...t.notifyData },
             groupKey: "reply:" + parent.id,
@@ -865,10 +901,11 @@ export async function reportedComments(db: D1Database): Promise<{ store: Store; 
                  WHERE ${REPORTED} ORDER BY c.hidden DESC, c.report_count DESC LIMIT 100`,
             )
             .all<ReportedCommentRow>();
-    const [community, campaign] = await Promise.all([query(COMMUNITY_STORE), query(CAMPAIGN_STORE)]);
+    const [community, campaign, forum] = await Promise.all([query(COMMUNITY_STORE), query(CAMPAIGN_STORE), query(FORUM_STORE)]);
     const rows = [
         ...community.results.map((row) => ({ store: COMMUNITY_STORE, row })),
         ...campaign.results.map((row) => ({ store: CAMPAIGN_STORE, row })),
+        ...forum.results.map((row) => ({ store: FORUM_STORE, row })),  // 2.175: the forum's posts
     ];
     rows.sort((a, b) => Number(b.row.hidden) - Number(a.row.hidden) || Number(b.row.report_count) - Number(a.row.report_count));
     return rows.slice(0, 100);
@@ -877,7 +914,7 @@ export async function reportedComments(db: D1Database): Promise<{ store: Store; 
 /** How many comments wait for a decision (`reported`), and how many of them the reports hid. */
 export async function reportedCommentCounts(db: D1Database): Promise<{ reported: number; hidden: number }> {
     const count = (s: Store) => db.prepare(`SELECT COUNT(*) AS n, COALESCE(SUM(c.hidden = 1), 0) AS h FROM ${s.comments} c WHERE ${REPORTED}`);
-    const res = await db.batch([count(COMMUNITY_STORE), count(CAMPAIGN_STORE)]);
+    const res = await db.batch([count(COMMUNITY_STORE), count(CAMPAIGN_STORE), count(FORUM_STORE)]);
     let reported = 0;
     let hidden = 0;
     for (const r of res) {

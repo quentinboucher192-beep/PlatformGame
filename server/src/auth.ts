@@ -22,6 +22,8 @@ import {
 export interface AuthInfo {
     player: PlayerRow;
     sessionId: string;
+    /** 2.175: the session of the site communautaire (cookie cosmic_web, web.ts), not the game's. */
+    web?: boolean;
 }
 
 const MAX_FAILED_LOGINS = 10;
@@ -123,7 +125,7 @@ function bearer(ctx: Ctx): string | null {
 /** Resolves the session of the request; null when the request carries no token. */
 export async function optionalAuth(ctx: Ctx): Promise<AuthInfo | null> {
     const token = bearer(ctx);
-    if (token === null) return null;
+    if (token === null) return webAuth(ctx);
     const row = await ctx.env.DB.prepare(
         `SELECT s.id AS session_id, s.expires_at AS session_expires, s.last_used_at AS session_used, p.*
          FROM player_sessions s JOIN players p ON p.id = s.player_id
@@ -150,6 +152,75 @@ export async function optionalAuth(ctx: Ctx): Promise<AuthInfo | null> {
     }
     const { session_id, session_expires: _e, session_used: _u, ...player } = row;
     return { player: player as PlayerRow, sessionId: session_id };
+}
+
+// ------------------------------------------------------------------ site communautaire (2.175, web.ts)
+
+export const WEB_COOKIE = "cosmic_web";
+
+/**
+ * The routes the site communautaire's cookie opens (method, path under /api/v1): what the site does, nothing more.
+ * Everything else (the account's password and data, the computer, the administration…) needs the game's session.
+ */
+const WEB_ROUTES: [RegExp, RegExp][] = [
+    [/^GET$/, /^\/api\/v1\/(web|forum|community|notifications|leaderboards|levels|races|players\/[^/]+(\/(creations|followers|following|records|statistics|playtime))?$)/],
+    [/^(POST|DELETE)$/, /^\/api\/v1\/web\/(logout|queue(\/[^/]+)?)$/],
+    [/^(POST|DELETE)$/, /^\/api\/v1\/forum\//],
+    [/^PATCH$/, /^\/api\/v1\/community\/levels\/[^/]+$/],
+    [/^(POST|DELETE)$/, /^\/api\/v1\/community\/levels\/[^/]+\/(rate|favorite|comments|report)$/],
+    [/^(POST|PUT|PATCH|DELETE)$/, /^\/api\/v1\/community\/comments\/[^/]+(\/(pin|reaction|report))?$/],
+    [/^(PUT|POST)$/, /^\/api\/v1\/levels\/[^/]+\/(rating|comments)$/],
+    [/^POST$/, /^\/api\/v1\/notifications\/(read-all|[^/]+\/read)$/],
+    [/^DELETE$/, /^\/api\/v1\/notifications\/[^/]+$/],
+    [/^(POST|DELETE)$/, /^\/api\/v1\/players\/[^/]+\/follow$/],
+    [/^PATCH$/, /^\/api\/v1\/players\/me$/],
+];
+
+export function webRouteAllowed(method: string, path: string): boolean {
+    return WEB_ROUTES.some(([m, p]) => m.test(method) && p.test(path));
+}
+
+export function webCookieOf(ctx: Ctx): string | null {
+    for (const part of (ctx.request.headers.get("cookie") ?? "").split(";")) {
+        const eq = part.indexOf("=");
+        if (eq > 0 && part.slice(0, eq).trim() === WEB_COOKIE) return part.slice(eq + 1).trim();
+    }
+    return null;
+}
+
+/** A request of the site that changes something: its header and the Worker's own origin (no cross-site request can). */
+export function checkWebCsrf(ctx: Ctx): void {
+    const m = ctx.request.method;
+    if (m === "GET" || m === "HEAD") return;
+    if (ctx.request.headers.get("x-cosmic-site") !== "1" || ctx.request.headers.get("origin") !== ctx.url.origin)
+        throw Errors.forbidden("CSRF_REJECTED", "Requête refusée : elle ne vient pas du site.");
+}
+
+/**
+ * The site communautaire's session (cookie cosmic_web): only on WEB_ROUTES, CSRF-checked, the account still active.
+ * Null without the cookie or on another route (that route then sees no session, as without a token).
+ */
+async function webAuth(ctx: Ctx): Promise<AuthInfo | null> {
+    const token = webCookieOf(ctx);
+    if (!token || !webRouteAllowed(ctx.request.method, ctx.url.pathname)) return null;
+    checkWebCsrf(ctx);
+    const expired = () => new ApiError(401, "WEB_SESSION_EXPIRED", "Session du site expirée : reconnectez-vous.", undefined, { "set-cookie": webCookie("", 0) });
+    if (!/^[A-Za-z0-9_-]{43}$/.test(token)) throw expired();
+    const row = await ctx.env.DB.prepare(
+        "SELECT s.token_hash AS web_hash, s.expires_at AS web_expires, s.last_used_at AS web_used, p.* FROM web_sessions s JOIN players p ON p.id = s.player_id WHERE s.token_hash = ?1",
+    )
+        .bind(await sha256Hex(token))
+        .first<PlayerRow & { web_hash: string; web_expires: string; web_used: string }>();
+    if (!row || row.web_expires <= nowIso() || row.account_status !== "active" || row.closed_at) throw expired();
+    if (Date.now() - Date.parse(row.web_used) > 5 * 60 * 1000)
+        ctx.exec.waitUntil(ctx.env.DB.prepare("UPDATE web_sessions SET last_used_at = ?2 WHERE token_hash = ?1").bind(row.web_hash, nowIso()).run());
+    const { web_hash, web_expires: _e, web_used: _u, ...player } = row;
+    return { player: player as PlayerRow, sessionId: "web:" + web_hash, web: true };
+}
+
+/** The cookie of the site communautaire: HttpOnly, Secure, SameSite=Strict, for the API only. */
+export function webCookie(value: string, maxAge: number): string {
+    return `${WEB_COOKIE}=${value}; HttpOnly; Secure; SameSite=Strict; Path=/api/v1; Max-Age=${maxAge}`;
 }
 
 export async function requireAuth(ctx: Ctx): Promise<AuthInfo> {
@@ -432,9 +503,10 @@ export async function logout(ctx: Ctx): Promise<Response> {
     }
     const now = nowIso();
     if (all)
-        await ctx.env.DB.prepare("UPDATE player_sessions SET revoked_at = ?1 WHERE player_id = ?2 AND revoked_at IS NULL")
-            .bind(now, auth.player.id)
-            .run();
+        await ctx.env.DB.batch([
+            ctx.env.DB.prepare("UPDATE player_sessions SET revoked_at = ?1 WHERE player_id = ?2 AND revoked_at IS NULL").bind(now, auth.player.id),
+            ctx.env.DB.prepare("DELETE FROM web_sessions WHERE player_id = ?1").bind(auth.player.id),  // 2.175: the site's too
+        ]);
     else await ctx.env.DB.prepare("UPDATE player_sessions SET revoked_at = ?1 WHERE id = ?2").bind(now, auth.sessionId).run();
     await audit(ctx, auth.player.id, all ? "logout_all" : "logout");
     return json(ctx, { logged_out: true, all_sessions: all });

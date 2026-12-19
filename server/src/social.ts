@@ -8,6 +8,7 @@ import { audit, requireAuth } from "./auth";
 import { Errors, json, nowIso, readJsonObject, type Ctx } from "./http";
 import { playerSummary, type PlayerRow } from "./model";
 import { pendingSummary } from "./raidTests";
+import { waitingCount } from "./web";
 import { RULES, rateLimit } from "./ratelimit";
 import { Validator } from "./validate";
 
@@ -215,6 +216,8 @@ export async function unread(ctx: Ctx): Promise<Response> {
         // one seen (the game reads the manifests again at once); an administrator's requests waiting for their game.
         contentStamp: await contentStamp(ctx.env.DB),
         sitePublications: auth.player.role === "admin" && auth.player.account_status === "active" ? await pendingCount(ctx.env.DB, me) : 0,
+        // 2.175 (web.ts): the levels sent from the site communautaire, waiting for this game to download them.
+        siteQueue: await waitingCount(ctx.env.DB, me),
     });
 }
 

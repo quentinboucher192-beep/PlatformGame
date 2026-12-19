@@ -765,6 +765,36 @@ export async function report(ctx: Ctx): Promise<Response> {
     return json(ctx, { reported: true }, { status: 201 });
 }
 
+/**
+ * PATCH /community/levels/{id} {title?, description?, difficulty?} (2.175, the site's « Modifier la fiche », the game too):
+ * its author only, the same rules as at publication (startPublish); the level's content and versions are untouched.
+ */
+export async function editSheet(ctx: Ctx): Promise<Response> {
+    const auth = await requireAuth(ctx);
+    const me = auth.player.id;
+    await rateLimit(ctx, RULES.communityPublish, "player:" + me);
+    const l = await loadLevel(ctx, ctx.params.levelId!);
+    if (l.author_id !== me || l.status === "removed") throw Errors.forbidden("NOT_AUTHOR", "Seul l'auteur peut modifier la fiche de ce niveau.");
+    const body = await readJsonObject(ctx);
+    const v = new Validator(body, ["title", "description", "difficulty"]);
+    const title = v.str("title", { min: 3, max: 60, trim: true, optional: true });
+    const description = v.str("description", { max: 500, trim: true, optional: true });
+    let difficulty = l.difficulty;
+    if (body.difficulty !== undefined) {
+        if (body.difficulty === null) difficulty = null;
+        else if (typeof body.difficulty !== "number" || !(body.difficulty >= 0.5 && body.difficulty <= 5)) v.fail("difficulty", "entre 0,5 et 5");
+        else difficulty = Math.round(body.difficulty * 2) / 2;
+    }
+    v.done();
+    const next = { title: title ?? l.title, description: description ?? l.description };
+    // updated_at stays: it orders « Récents » by the levels' new versions.
+    await ctx.env.DB.prepare("UPDATE community_levels SET title = ?2, title_norm = ?3, description = ?4, difficulty = ?5 WHERE id = ?1")
+        .bind(l.id, next.title, normalizeTitle(next.title), next.description, difficulty)
+        .run();
+    await audit(ctx, me, "community_level_sheet", { level_id: l.id });
+    return json(ctx, { level: { id: l.id, title: next.title, description: next.description, difficulty } });
+}
+
 /** DELETE /community/levels/{id}: the author withdraws the level (files deleted). */
 export async function removeLevel(ctx: Ctx): Promise<Response> {
     const auth = await requireAuth(ctx);

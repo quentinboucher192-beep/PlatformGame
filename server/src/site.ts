@@ -610,6 +610,9 @@ export function pruneStatements(db: D1Database, now: string): D1PreparedStatemen
     return [
         db.prepare("DELETE FROM site_login_links WHERE expires_at < ?1").bind(now),
         db.prepare("DELETE FROM site_sessions WHERE expires_at < ?1").bind(now),
+        // 2.175: the site communautaire's (web.ts).
+        db.prepare("DELETE FROM web_login_links WHERE expires_at < ?1").bind(now),
+        db.prepare("DELETE FROM web_sessions WHERE expires_at < ?1").bind(now),
         ...apiKeys.pruneStatements(db, Date.parse(now)),
     ];
 }

@@ -7,7 +7,7 @@ import * as adminRoles from "./adminRoles";
 import * as migration from "./accountMigration";
 import * as moderation from "./moderation";
 import * as backups from "./backups";
-import { login, logout, me, optionalAuth, refresh, register, releaseClosedUsernames, usernameAvailable, type AuthInfo } from "./auth";
+import { login, logout, me, optionalAuth, refresh, register, releaseClosedUsernames, usernameAvailable, webCookieOf, type AuthInfo } from "./auth";
 import * as friends from "./friends";
 import * as invitationPulse from "./invitationPulse";
 import * as gifts from "./gifts";
@@ -62,6 +62,8 @@ import * as players from "./players";
 import { RULES, rateLimit } from "./ratelimit";
 import * as social from "./social";
 import * as community from "./community";
+import * as forum from "./forum";
+import * as web from "./web";
 import * as records from "./records";
 import * as releases from "./releases";
 import * as site from "./site";
@@ -373,6 +375,7 @@ route("POST", `${V}/raids/reviews/{reviewId}/report`, (ctx) => raidReviews.repor
 route("GET", `${V}/community/levels`, (ctx) => community.listLevels(ctx));
 route("POST", `${V}/community/levels`, (ctx) => community.startPublish(ctx));
 route("GET", `${V}/community/levels/{levelId}`, (ctx) => community.getLevel(ctx));
+route("PATCH", `${V}/community/levels/{levelId}`, (ctx) => community.editSheet(ctx)); // 2.175: « Modifier la fiche »
 route("DELETE", `${V}/community/levels/{levelId}`, (ctx) => community.removeLevel(ctx));
 route("PUT", `${V}/community/levels/{levelId}/versions/{version}/package`, (ctx) => community.uploadPackage(ctx));
 route("PUT", `${V}/community/levels/{levelId}/versions/{version}/replay`, (ctx) => community.uploadCompletion(ctx));
@@ -593,6 +596,25 @@ route("PUT", `${V}/admin/creations/{creationId}/image`, (ctx) => creationAssets.
 
 // Site de gestion (site.ts, docs/online/SITE.md): the login link asked by the game (its session, the admin role),
 // then the site's own session (cookie cosmic_site) for everything else. The site's pages: serveSite below.
+// 2.175 Site communautaire (web.ts, forum.ts): every player, with the game's account.
+route("POST", `${V}/web/login`, (ctx) => web.login(ctx));
+route("POST", `${V}/web/link`, (ctx) => web.createLink(ctx));
+route("POST", `${V}/web/session`, (ctx) => web.createSession(ctx));
+route("POST", `${V}/web/logout`, (ctx) => web.logout(ctx));
+route("GET", `${V}/web/me`, (ctx) => web.me(ctx));
+route("GET", `${V}/web/stats`, (ctx) => web.stats(ctx));
+route("GET", `${V}/web/activity`, (ctx) => web.activity(ctx));
+route("GET", `${V}/web/queue`, (ctx) => web.listQueue(ctx));
+route("POST", `${V}/web/queue`, (ctx) => web.addToQueue(ctx));
+route("DELETE", `${V}/web/queue/{levelId}`, (ctx) => web.removeFromQueue(ctx));
+route("POST", `${V}/web/queue/{levelId}/delivered`, (ctx) => web.delivered(ctx));
+route("GET", `${V}/forum`, (ctx) => forum.index(ctx));
+route("GET", `${V}/forum/categories/{category}`, (ctx) => forum.topics(ctx));
+route("POST", `${V}/forum/categories/{category}/topics`, (ctx) => forum.createTopic(ctx));
+route("GET", `${V}/forum/topics/{topicId}`, (ctx) => forum.getTopic(ctx));
+route("DELETE", `${V}/forum/topics/{topicId}`, (ctx) => forum.closeTopic(ctx));
+route("GET", `${V}/forum/topics/{topicId}/posts`, (ctx) => forum.listPosts(ctx));
+route("POST", `${V}/forum/topics/{topicId}/posts`, (ctx) => forum.addPost(ctx));
 route("POST", `${V}/admin/site/link`, (ctx) => site.createLink(ctx));
 route("POST", `${V}/site/session`, (ctx) => site.createSession(ctx));
 route("POST", `${V}/site/logout`, (ctx) => site.logout(ctx));
@@ -723,7 +745,8 @@ async function handle(request: Request, env: Bindings, exec: ExecutionContext, r
         requestId,
         ip: request.headers.get("cf-connecting-ip") ?? "local",
     };
-    const anonymous = !request.headers.has("authorization");
+    // 2.175: the site communautaire's cookie is a session too (a cached answer must never carry one player's view).
+    const anonymous = !request.headers.has("authorization") && !webCookieOf(ctx);
     const cacheTtl = m.route.cacheable && anonymous && request.method === "GET" ? edgeCacheSeconds(env) : 0;
     const cache = cacheTtl > 0 ? await caches.open("cosmic-online") : null;
     if (cache) {

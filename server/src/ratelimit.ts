@@ -38,6 +38,12 @@ export const RULES = {
     // the dozen when a folder opens, counted in the isolate's memory per session (memoryLimit), never in D1.
     siteLink: { name: "site_link", limit: 20, windowSeconds: 3600 },
     siteLogin: { name: "site_login", limit: 30, windowSeconds: 900 },
+    // 2.175 Site communautaire (web.ts, forum.ts): the game's « Ouvrir mon compte sur le site » links (per account), the
+    // links opened (per IP), the levels sent to the game (per account), the forum's new topics (per account).
+    webLink: { name: "web_link", limit: 20, windowSeconds: 3600 },
+    webSession: { name: "web_session", limit: 30, windowSeconds: 900 },
+    webQueue: { name: "web_queue", limit: 120, windowSeconds: 3600 },
+    forumTopic: { name: "forum_topic", limit: 6, windowSeconds: 3600 },
     siteWrite: { name: "site_write", limit: 600, windowSeconds: 3600 },
     siteZip: { name: "site_zip", limit: 30, windowSeconds: 3600 },
     siteBytes: { name: "site_bytes", limit: 2400, windowSeconds: 60 },
