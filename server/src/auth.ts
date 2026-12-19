@@ -163,7 +163,7 @@ export const WEB_COOKIE = "cosmic_web";
  * Everything else (the account's password and data, the computer, the administration…) needs the game's session.
  */
 const WEB_ROUTES: [RegExp, RegExp][] = [
-    [/^GET$/, /^\/api\/v1\/(web|forum|community|notifications|leaderboards|levels|races|players\/[^/]+(\/(creations|followers|following|records|statistics|playtime))?$)/],
+    [/^GET$/, /^\/api\/v1\/(web|forum|community|notifications|leaderboards|levels|races|creators|players\/[^/]+(\/(creations|followers|following|records|statistics|playtime))?$)/],
     [/^(POST|DELETE)$/, /^\/api\/v1\/web\/(logout|queue(\/[^/]+)?)$/],
     [/^(POST|DELETE)$/, /^\/api\/v1\/forum\//],
     [/^PATCH$/, /^\/api\/v1\/community\/levels\/[^/]+$/],

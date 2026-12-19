@@ -10,6 +10,7 @@ export function h(tag, attrs = {}, ...children) {
         if (v === false || v === null || v === undefined) continue;
         if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2), v);
         else if (k === "class") el.className = v;
+        else if (k === "style") el.style.cssText = v; // through the CSSOM: the site's CSP refuses style attributes
         else if (k === "dataset") Object.assign(el.dataset, v);
         else if (v === true) el.setAttribute(k, "");
         else el.setAttribute(k, String(v));

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>COSMIC PLATFORMER · Communauté</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="communaute-art.css">
+<link rel="stylesheet" href="communaute.css">
+<script type="module" src="communaute.js"></script>
+</head>
+<body>
+<a class="skip" href="#app" data-t>Aller au contenu</a>
+<header class="top">
+  <a class="logo" href="#/"><em id="logoSpr" class="logo-spr"></em><span>COSMIC <b>PLATFORMER</b></span></a>
+  <nav class="nav" id="nav" data-t-aria-label="Sections du site">
+    <a href="#/" data-r="" data-t>Accueil</a>
+    <a href="#/niveaux" data-r="niveaux" data-t>Niveaux</a>
+    <a href="classements.html" data-t>Classements</a>
+    <a href="#/createurs" data-r="createurs" data-t>Créateurs</a>
+    <a href="#/forum" data-r="forum" data-t>Forum</a>
+  </nav>
+  <label class="search"><span aria-hidden="true">🔍</span><input id="q" type="search" maxlength="60" data-t-placeholder="Rechercher un niveau…" data-t-aria-label="Rechercher un niveau…"></label>
+  <div class="top-end" id="topEnd"></div>
+</header>
+<main id="app" class="page one" tabindex="-1"><p class="hint" data-t>Chargement…</p></main>
+<div class="footrun" id="footRun" aria-hidden="true"></div>
+<footer class="footer">
+  <span data-t>COSMIC PLATFORMER · le même compte que dans le jeu ; le jeu reste jouable sans compte et sans Internet.</span>
+  <span><a href="classements.html" data-t>Classements</a> · <a href="index.html" data-t>Gestion</a></span>
+</footer>
+<div class="modal-bg" id="modalBg"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<noscript><p class="empty">Ce site a besoin de JavaScript. / This site needs JavaScript.</p></noscript>
+</body>
+</html>
