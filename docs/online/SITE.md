@@ -530,6 +530,10 @@ Pages : accueil (statistiques `GET /web/stats`, « En direct » `GET /web/activi
 niveaux (filtres, tri, grille ou liste), page d'un niveau (Envoyer au jeu, `.cplanet`, favori, note, fiche,
 classement vérifié, commentaires avec réponses, réactions et signalements, versions), créateurs, profils (le pays
 seulement s'il est visible), forum, mon espace (file « À jouer », notifications, confidentialité).
+Classements (`#/classements/<onglet>`, même mise en page que Niveaux) : campagne (`/leaderboards/level`), joueurs
+(`/leaderboards/global`), Duo et Trio (`/coop/times/board`, niveaux non EXTRÊME, officiels et en ligne), EXTRÊME
+solo (`/races/board`) ou Duo/Trio (`/coop/board`), niveaux en ligne. Lecture sans compte : niveaux, classements,
+créateurs et forum s'affichent pour un visiteur ; seules les actions (envoyer, noter, commenter…) demandent la connexion.
 
 **Connexion.** Le compte du jeu, de deux façons : son mot de passe (`POST /web/login`, sans lier d'ordinateur), ou
 dans le jeu « Niveaux en ligne › Ouvrir mon compte sur le site » (`POST /web/link` avec la session du jeu : lien à

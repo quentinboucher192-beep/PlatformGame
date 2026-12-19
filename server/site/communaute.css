@@ -242,3 +242,7 @@ h1{margin:0;font-size:26px}h2{margin:0;font-size:19px}
 .queue .mini{display:block}
 .logo-spr{display:flex}
 .toolbar select,.box select{background:var(--bg2);border:1px solid var(--line2);border-radius:8px;padding:6px 9px}
+/* Classements: the list of rankings, a team's stacked pictures (as wide as one in a row), the choices wrapping on a phone. */
+.vlist{display:flex;flex-direction:column;gap:2px}.vlist a{padding:7px 10px;border-radius:8px;color:var(--dim);font-weight:650}.vlist a.on,.vlist a:hover{background:var(--panel2);color:var(--acc)}
+.team{display:inline-flex;flex:none}.team .avatar+.avatar{margin-left:-14px}.lbr .team .avatar{width:16px;height:16px;font-size:9px}.lbr .team .avatar+.avatar{margin-left:-8px}
+.step>span{max-width:100%;overflow-wrap:anywhere}.toolbar .seg{flex-wrap:wrap;max-width:100%}.toolbar .field{min-width:min(360px,100%)}

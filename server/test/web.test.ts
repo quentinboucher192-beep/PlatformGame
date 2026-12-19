@@ -110,6 +110,9 @@ describe("the « À jouer » queue and the level's sheet", () => {
         const res = await web("PATCH", `/community/levels/${id}`, mine, { title: "Le Nouveau Titre", description: "Plus clair.", difficulty: 2 });
         expect(res.status, JSON.stringify(res.body)).toBe(200);
         const level = await api("GET", `${V}/community/levels/${id}`);
+        // A visitor without an account reads the levels, the creators and the forum (only the changes need a session).
+        for (const path of ["/community/levels?sort=popular", `/community/levels/${id}/comments`, "/creators", "/forum", "/forum/categories/entraide"])
+            expect((await api("GET", `${V}${path}`)).status, path).toBe(200);
         expect(level.body.data.level.title).toBe("Le Nouveau Titre");
         expect(level.body.data.level.difficulty).toBe(2);
         expect((await web("PATCH", `/community/levels/${id}`, await passwordLogin(other), { title: "Volé" })).status).toBe(403);

@@ -629,46 +629,37 @@ async function pageLevel(id, tab) {
     );
 }
 
-function leaderboard(b) {
-    if (!b?.entries?.length) return empty(t("Personne n'a encore de temps vérifié sur cette version."), "nova_idle");
-    const top = b.entries.slice(0, 3);
-    const first = b.entries[0].time_ms;
+/** The top three on their steps, then every row. `value(e)`: the big figure; `gap(e)`, `note(e)`: small columns;
+ * `who(e, size)`: [its picture, its name] (a player, or a team's players). */
+const soloWho = (e, size) => [avatar(e.player, size), userLink(e.player)];
+const teamWho = (e, size) => [h("span", { class: "team" }, (e.players ?? []).map((p) => avatar(p, size))), h("span", {}, (e.players ?? []).flatMap((p, i) => [i ? " · " : null, userLink(p)]))];
+
+function ranking(entries, { value, gap = () => "", note = () => "", who = soloWho }) {
     const podium = h(
         "ol",
         { class: "podium", "aria-label": t("Podium"), style: "list-style:none;padding:0" },
-        [top[1], top[0], top[2]].filter(Boolean).map((e) =>
-            h(
-                "li",
-                { class: `step s${e.rank}` },
-                e.rank === 1 ? spr("relic", 1.4, "crown") : null,
-                h("span", { class: "medal" }, String(e.rank)),
-                avatar(e.player, "md"),
-                userLink(e.player),
-                h("span", { class: "time" }, time(e.time_ms)),
-                h("span", { class: "pl", "aria-hidden": "true" }),
-            ),
+        [entries[1], entries[0], entries[2]].filter(Boolean).map((e) =>
+            h("li", { class: `step s${e.rank}` }, e.rank === 1 ? spr("relic", 1.4, "crown") : null, h("span", { class: "medal" }, String(e.rank)), ...who(e, "md"), h("span", { class: "time" }, value(e)), h("span", { class: "pl", "aria-hidden": "true" })),
         ),
     );
     const rows = h(
         "div",
         { class: "lb" },
-        b.entries.map((e) =>
-            h(
-                "div",
-                { class: "lbr" + (e.me ? " me" : "") },
-                h("span", { class: "rk" }, String(e.rank)),
-                avatar(e.player),
-                h("span", { class: "ellip" }, userLink(e.player)),
-                h("span", { class: "time" }, time(e.time_ms)),
-                h("span", { class: "gap" }, e.rank > 1 ? "+" + time(e.time_ms - first) : ""),
-                h("span", { class: "hint" }, t("{0} {0|mort|morts}", e.deaths ?? 0)),
-            ),
-        ),
+        entries.map((e) => {
+            const [pic, name] = who(e, "");
+            return h("div", { class: "lbr" + (e.me ? " me" : "") }, h("span", { class: "rk" }, String(e.rank)), pic, h("span", { class: "ellip" }, name), h("span", { class: "time" }, value(e)), h("span", { class: "gap" }, gap(e)), h("span", { class: "hint" }, note(e)));
+        }),
     );
+    return [podium, rows];
+}
+
+const timeGap = (entries) => (e) => (e.rank > 1 && entries[0] ? "+" + time(e.time_ms - entries[0].time_ms) : "");
+
+function leaderboard(b) {
+    if (!b?.entries?.length) return empty(t("Personne n'a encore de temps vérifié sur cette version."), "nova_idle");
     return [
-        podium,
+        ...ranking(b.entries, { value: (e) => time(e.time_ms), gap: timeGap(b.entries), note: (e) => t("{0} {0|mort|morts}", e.deaths ?? 0) }),
         b.me && !b.entries.some((e) => e.me) ? h("p", { class: "hint" }, t("Votre meilleur temps : {0} (n° {1}).", time(b.me.time_ms), b.me.rank)) : null,
-        rows,
         h("p", { class: "hint" }, t("Seuls les temps dont le replay a été vérifié par le serveur sont classés.")),
     ];
 }
@@ -1261,6 +1252,115 @@ function privacyPanel(panel) {
     );
 }
 
+// ------------------------------------------------------------------ rankings
+
+const RANK_TABS = [
+    ["campagne", N_("Campagne"), N_("Meilleur temps de chaque joueur sur la version actuelle du niveau.")],
+    ["joueurs", N_("Joueurs"), N_("Chaque niveau rapporte jusqu'à 1 000 points : le record du monde vaut 1 000, les autres temps en proportion.")],
+    ["duo", N_("Duo"), N_("Meilleur temps de chaque équipe de deux dont tous les joueurs ont confirmé la partie, version actuelle du niveau.")],
+    ["trio", N_("Trio"), N_("Meilleur temps de chaque équipe de trois dont tous les joueurs ont confirmé la partie, version actuelle du niveau.")],
+    ["extreme", N_("EXTRÊME"), N_("Classé à la progression calculée par le serveur depuis le replay : parcours, boss, vagues. 100 % : niveau terminé.")],
+    ["en-ligne", N_("Niveaux en ligne"), N_("Temps dont le replay a été vérifié par le serveur, version actuelle du niveau.")],
+];
+let rankMeta = null;
+
+/** The levels a tab ranks, as [group, [{key, title, kind, id}]]: the campaign's planets and/or the online levels. */
+async function rankLevels(tab) {
+    const extreme = tab === "extreme";
+    const official = tab === "en-ligne" ? [] : (rankMeta ??= await get("/meta")).levels.filter((l) => l.ranking_enabled && !!l.extreme === extreme);
+    const online = tab === "campagne" ? [] : (await get(`/community/levels?sort=popular&limit=24${extreme ? "&extreme=1" : ""}`)).levels.filter((l) => !!l.extreme === extreme);
+    const planets = Object.keys(PLANETS).filter((p) => official.some((l) => l.planet_id === p));
+    for (const l of official) if (!planets.includes(l.planet_id)) planets.push(l.planet_id);
+    const groups = planets.map((p) => [planetName(p), official.filter((l) => l.planet_id === p).sort((a, b) => a.order - b.order).map((l) => ({ key: "o:" + l.id, title: tn(l.name), kind: "official", id: l.id, planet: p }))]);
+    if (online.length) groups.push([t("Niveaux en ligne"), online.map((l) => ({ key: "c:" + l.id, title: l.title, kind: "community", id: l.id, author: l.author }))]);
+    return groups;
+}
+
+async function pageRankings(tab, params) {
+    const def = RANK_TABS.find((x) => x[0] === tab) ?? RANK_TABS[0];
+    tab = def[0];
+    const size = ["2", "3"].includes(params.get("size")) ? Number(params.get("size")) : tab === "duo" ? 2 : tab === "trio" ? 3 : 1;
+    const go = (t2, changes = {}) => {
+        const p = new URLSearchParams(t2 === tab ? params : "");
+        for (const [k, v] of Object.entries(changes)) v ? p.set(k, v) : p.delete(k);
+        location.hash = `#/classements/${t2}` + (p.toString() ? "?" + p : "");
+    };
+    const picker = h("div", { class: "toolbar" });
+    const head = h("div");
+    const board = h("div", {}, h("p", { class: "hint" }, t("Chargement…")));
+    render(
+        "two",
+        h(
+            "aside",
+            { class: "side" },
+            box(t("Classements"), h("nav", { class: "vlist", "aria-label": t("Classements") }, RANK_TABS.map(([k, label]) => h("a", { href: `#/classements/${k}`, class: k === tab ? "on" : "", "aria-current": k === tab ? "page" : null }, t(label))))),
+            box(t("Comment c'est classé"), h("p", { class: "hint" }, t(def[2])), h("p", { class: "hint" }, t("Seuls les temps dont le replay a été vérifié par le serveur sont classés.")), spr("relic", 2)),
+        ),
+        h(
+            "div",
+            { class: "main" },
+            h("div", { class: "crumbs" }, h("a", { href: "#/" }, t("Accueil")), " › ", t("Classements")),
+            h(
+                "div",
+                { class: "toolbar" },
+                h("h1", {}, t("Classements")),
+                h("span", { class: "seg", role: "group", "aria-label": t("Classements") }, RANK_TABS.map(([k, label]) => btn(t(label), () => go(k), k === tab ? "on" : ""))),
+            ),
+            picker,
+            h("section", { class: "box" }, h("div", { class: "in" }, head, board)),
+        ),
+    );
+    const title = (text, kicker, color) => fill(head, h("p", { class: "hint", style: color ? `color:${color}` : "" }, kicker ?? ""), h("h2", {}, text));
+    try {
+        if (tab === "joueurs") {
+            title(t("Points cosmiques"), t("Tous les niveaux classés"), PLANETS.noyau);
+            const { entries } = await get("/leaderboards/global?limit=50");
+            return fill(board, entries.length ? ranking(entries, { value: (e) => t("{0} pts", e.points), note: (e) => t("{0} niveaux · {1}", e.levels_completed, time(e.total_time_ms)) }) : empty(t("Personne n'est encore classé ici.")));
+        }
+        const groups = await rankLevels(tab);
+        const all = groups.flatMap((g) => g[1]);
+        const level = all.find((l) => l.key === params.get("level")) ?? all[0];
+        const sel = h("select", { "aria-label": t("Niveau"), onchange: (e) => go(tab, { level: e.target.value }) }, groups.map(([g, ls]) => h("optgroup", { label: g }, ls.map((l) => h("option", { value: l.key, selected: l === level }, l.title)))));
+        fill(
+            picker,
+            all.length ? field(t("Niveau"), sel) : null,
+            tab === "extreme" ? h("span", { class: "seg", role: "group", "aria-label": t("Joueurs") }, [[1, t("Solo")], [2, t("Duo")], [3, t("Trio")]].map(([n, l]) => btn(l, () => go(tab, { size: n > 1 ? String(n) : "" }), n === size ? "on" : ""))) : null,
+        );
+        if (!level) {
+            title(t(def[1]));
+            return fill(board, empty(tab === "extreme" ? t("Aucun niveau EXTRÊME publié pour l'instant.") : tab === "en-ligne" ? t("Aucun niveau en ligne publié pour l'instant.") : t("Aucun niveau classé pour l'instant.")));
+        }
+        const kicker = level.planet ? planetName(level.planet) : t("Niveau en ligne · par {0}", level.author?.username ?? "?");
+        const color = level.planet ? PLANETS[level.planet] : null;
+        const q = `kind=${level.kind}&level_id=${encodeURIComponent(level.id)}`;
+        title(level.title, (tab === "duo" || tab === "trio" || size > 1 ? (size === 3 ? t("Trio") : t("Duo")) + " · " : "") + kicker, color);
+        const none = () => empty(t("Personne n'est encore classé ici."), "nova_idle");
+        if (tab === "campagne") {
+            const { entries } = await get(`/leaderboards/level/${encodeURIComponent(level.id)}?limit=50`);
+            return fill(board, entries.length ? ranking(entries, { value: (e) => time(e.time_ms), gap: timeGap(entries), note: (e) => (e.achieved_at ? when(e.achieved_at) : "") }) : none());
+        }
+        if (tab === "en-ligne") return fill(board, leaderboard(await get(`/community/levels/${encodeURIComponent(level.id)}/leaderboard`)));
+        if (tab === "duo" || tab === "trio") {
+            const { ranking: rows } = await get(`/coop/times/board?${q}&size=${size}`);
+            return fill(board, rows.length ? ranking(rows, { value: (e) => time(e.time_ms), gap: timeGap(rows), note: (e) => t("{0} {0|réanimation|réanimations}", e.revives ?? 0), who: teamWho }) : none());
+        }
+        const score = (e) => `${num(e.score, 1)} %`;
+        const progress = (e) => (e.finished ? t("Terminé en {0}", time(e.time_ms)) : "");
+        if (size > 1) {
+            const { ranking: rows } = await get(`/coop/board?${q}&size=${size}`);
+            return fill(board, rows.length ? ranking(rows, { value: score, note: progress, who: teamWho }) : none());
+        }
+        const data = await get(`/races/board?${q}`);
+        return fill(
+            board,
+            h("p", { class: "hint" }, t("{0} participants", data.race.participants), " · ", data.verifier?.player ? t("Vérifié par {0}", data.verifier.player.username) : t("Personne ne l'a encore terminé")),
+            data.ranking.length ? ranking(data.ranking, { value: score, note: (e) => progress(e) || t("{0} boss vaincus", e.bosses_beaten ?? 0) }) : none(),
+        );
+    } catch (e) {
+        fill(board, failed(e));
+    }
+}
+
 // ------------------------------------------------------------------ router
 
 /** `layout`: "one" (a column), "two" (filters, then the page) or "right" (the page, then a column on the right). */
@@ -1284,6 +1384,8 @@ async function route() {
             return pageLevels(params);
         case "niveau":
             return pageLevel(parts[1], parts[2]);
+        case "classements":
+            return pageRankings(parts[1], params);
         case "createurs":
             return pageCreators(params);
         case "joueur":

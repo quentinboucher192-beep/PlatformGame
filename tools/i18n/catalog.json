@@ -9873,7 +9873,8 @@
   {
    "fr": "Aucun niveau classé pour l'instant.",
    "where": [
-    "server/site/classements.js"
+    "server/site/classements.js",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -9933,7 +9934,8 @@
   {
    "fr": "Aucun niveau en ligne publié pour l'instant.",
    "where": [
-    "server/site/classements.js"
+    "server/site/classements.js",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -9946,7 +9948,8 @@
   {
    "fr": "Aucun niveau EXTRÊME publié pour l'instant.",
    "where": [
-    "server/site/classements.js"
+    "server/site/classements.js",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -19753,7 +19756,8 @@
   {
    "fr": "Chaque niveau rapporte jusqu'à 1 000 points : le record du monde vaut 1 000, les autres temps en proportion.",
    "where": [
-    "server/site/classements.js"
+    "server/site/classements.js",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -21804,6 +21808,7 @@
    "where": [
     "server/site/classements.html",
     "server/site/communaute.html",
+    "server/site/communaute.js",
     "ui/screens/AdminCreations.cpp",
     "ui/screens/OnlineAccountScene.cpp",
     "ui/screens/OnlineSettingsScene.cpp"
@@ -21903,7 +21908,8 @@
   {
    "fr": "Classé à la progression calculée par le serveur depuis le replay : parcours, boss, vagues. 100 % : niveau terminé.",
    "where": [
-    "server/site/classements.js"
+    "server/site/classements.js",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -23375,6 +23381,12 @@
    "fr": "Comment c'est calculé : seuls comptent les segments complets (d'un point de passage au suivant, ou jusqu'à l'arrivée) des parties de la campagne jouées depuis le début d'un niveau classique (hors EXTRÊME), ni entraînement, ni replay, ni mode Invincible. Les temps viennent du chronomètre du niveau (les mêmes que la course aux fantômes). Somme des meilleurs (SOB) : une seule par version du niveau, le meilleur temps de chaque segment où qu'il ait été fait (partie, entraînement par segment, enchaînement, segment entier après une startpos, vos courses vérifiées en ligne), additionnés ; elle reste personnelle : les records en ligne officiels ne comptent jamais rien de personnel. « Regarder » rejoue le replay exact qui tient ce meilleur temps. Temps perdu possible = record − SOB ; temps perdu d'un segment = son temps dans le record − son meilleur. Zones à travailler : médiane des 50 derniers temps du segment − son meilleur temps en partie. Dispersion = écart interquartile ÷ médiane. Régularité : écart type des 20 dernières parties complètes, comparé à celui des 20 parties d'avant il y a 30 jours (plus de 10 % d'écart pour parler d'un changement). Une nouvelle version du niveau repart de zéro. Les aperçus sont le vrai rendu du niveau entre deux points de passage.",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
+   ]
+  },
+  {
+   "fr": "Comment c'est classé",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -33033,6 +33045,7 @@
    "where": [
     "game/online/Clans.cpp",
     "game/online/OnlineCoop.cpp",
+    "server/site/communaute.js",
     "ui/screens/CoopBoards.cpp",
     "ui/screens/CoopGameScene.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
@@ -52593,6 +52606,7 @@
    "fr": "Joueurs",
    "where": [
     "server/site/classements.html",
+    "server/site/communaute.js",
     "server/site/status.js",
     "ui/screens/AdminDashboard.cpp",
     "ui/screens/AdminNav.cpp",
@@ -69242,7 +69256,14 @@
   {
    "fr": "Meilleur temps de chaque joueur sur la version actuelle du niveau.",
    "where": [
-    "server/site/classements.js"
+    "server/site/classements.js",
+    "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "Meilleur temps de chaque équipe de deux dont tous les joueurs ont confirmé la partie, version actuelle du niveau.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -69255,6 +69276,12 @@
    "fr": "Meilleur temps de chaque équipe de deux, niveau terminé",
    "where": [
     "ui/screens/OnlineRankingScene.cpp"
+   ]
+  },
+  {
+   "fr": "Meilleur temps de chaque équipe de trois dont tous les joueurs ont confirmé la partie, version actuelle du niveau.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -73681,7 +73708,8 @@
   {
    "fr": "Niveau en ligne · par {0}",
    "where": [
-    "server/site/classements.js"
+    "server/site/classements.js",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -74262,6 +74290,7 @@
    "fr": "Niveaux en ligne",
    "where": [
     "server/site/classements.html",
+    "server/site/communaute.js",
     "ui/screens/AdminCalendar.cpp"
    ]
   },
@@ -82195,7 +82224,8 @@
   {
    "fr": "Personne n'est encore classé ici.",
    "where": [
-    "server/site/classements.js"
+    "server/site/classements.js",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -82213,7 +82243,8 @@
   {
    "fr": "Personne ne l'a encore terminé",
    "where": [
-    "server/site/classements.js"
+    "server/site/classements.js",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -85137,7 +85168,8 @@
   {
    "fr": "Points cosmiques",
    "where": [
-    "server/site/classements.js"
+    "server/site/classements.js",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -103167,6 +103199,7 @@
    "fr": "Solo",
    "where": [
     "game/online/Clans.cpp",
+    "server/site/communaute.js",
     "ui/screens/OnlineRankingScene.cpp",
     "ui/screens/RaceScene.cpp"
    ]
@@ -108152,7 +108185,8 @@
   {
    "fr": "Temps dont le replay a été vérifié par le serveur, version actuelle du niveau.",
    "where": [
-    "server/site/classements.js"
+    "server/site/classements.js",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -109346,7 +109380,8 @@
   {
    "fr": "Terminé en {0}",
    "where": [
-    "server/site/classements.js"
+    "server/site/classements.js",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -111612,7 +111647,8 @@
   {
    "fr": "Tous les niveaux classés",
    "where": [
-    "server/site/classements.js"
+    "server/site/classements.js",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -112871,6 +112907,7 @@
    "where": [
     "game/online/Clans.cpp",
     "game/online/OnlineCoop.cpp",
+    "server/site/communaute.js",
     "ui/screens/CoopBoards.cpp",
     "ui/screens/CoopGameScene.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
@@ -122398,6 +122435,7 @@
    "fr": "Vérifié par {0}",
    "where": [
     "server/site/classements.js",
+    "server/site/communaute.js",
     "ui/screens/OnlineLevelsScene.cpp"
    ]
   },
@@ -125017,6 +125055,7 @@
    "fr": "{0} boss vaincus",
    "where": [
     "server/site/classements.js",
+    "server/site/communaute.js",
     "ui/screens/ResultsScene.cpp"
    ]
   },
@@ -127513,7 +127552,8 @@
   {
    "fr": "{0} niveaux · {1}",
    "where": [
-    "server/site/classements.js"
+    "server/site/classements.js",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -127723,7 +127763,8 @@
   {
    "fr": "{0} participants",
    "where": [
-    "server/site/classements.js"
+    "server/site/classements.js",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -127915,6 +127956,7 @@
    "where": [
     "game/online/Clans.cpp",
     "server/site/classements.js",
+    "server/site/communaute.js",
     "ui/screens/OnlineRankingScene.cpp",
     "ui/screens/RaidResultsScene.cpp",
     "ui/screens/StatisticsScene.cpp"
@@ -129062,6 +129104,12 @@
   },
   {
    "fr": "{0} {0|niveau|niveaux}",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "{0} {0|réanimation|réanimations}",
    "where": [
     "server/site/communaute.js"
    ]
