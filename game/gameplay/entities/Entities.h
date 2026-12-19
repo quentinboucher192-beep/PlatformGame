@@ -404,6 +404,7 @@ public:
 
 private:
     AnimatedSprite sprite_;
+    bool known_ = false;  // 2.172: a relic found in an earlier run (display only: drawn see-through)
     Vec2 base_;
     Vec2 vel_;
     bool dropping_ = false;

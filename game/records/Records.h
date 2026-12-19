@@ -28,6 +28,7 @@ struct RunResult {
     int score = 0;
     Medal medal = Medal::None;
     std::vector<std::string> powersUsed;
+    std::vector<std::string> relicIds;  // 2.172: the relics taken (kept by the level's record when it is completed)
     std::vector<float> splits;
     std::string date;
     std::string player = "Nova";
@@ -58,6 +59,8 @@ struct LevelRecord {
     int totalCollectibles = 0;
     int mostKills = 0;
     int mostSecrets = 0;
+    /// 2.172: the relics of the level ever brought to its exit (object ids, sorted), like the star coins.
+    std::vector<std::string> relicsFound;
     Medal bestMedal = Medal::None;
     std::vector<RunResult> leaderboard;  // local top runs (by time)
     /// Gameplay fingerprint of the level when the best time was set ("" = before 2.4.0).

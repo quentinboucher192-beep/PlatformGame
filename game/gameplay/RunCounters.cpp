@@ -41,6 +41,7 @@ RunResult runResultOf(const GameWorld& w, bool completed) {
     r.collectibles = s.collectibles();
     r.totalCollectibles = s.totalCollectibles();
     r.relics = s.relics;
+    r.relicIds.assign(s.relicIds.begin(), s.relicIds.end());
     r.secrets = s.secrets;
     r.totalSecrets = s.totalSecrets;
     r.kills = s.kills;

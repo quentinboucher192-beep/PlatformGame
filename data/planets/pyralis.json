@@ -18,6 +18,7 @@
     "pyralis_04"
   ],
   "unlock": "planet:sylvanox",
+  "stars": 6,
   "teaser": false,
   "orbit": {
     "radius": 190,

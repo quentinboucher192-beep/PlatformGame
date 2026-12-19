@@ -25,6 +25,11 @@ struct Grid {
     int x0 = 0, y0 = 0, w = 0, h = 0;
     std::vector<uint8_t> mat;  // 0 = empty, else material index + 1
     std::vector<uint8_t> deco; // surface decoration allowed
+    std::vector<uint8_t> secret;  // 2.172: a secret wall's tile (joined to its neighbours, drawn apart over the actors)
+    bool secretAt(int x, int y) const {
+        if (secret.empty() || x < x0 || y < y0 || x >= x0 + w || y >= y0 + h) return false;
+        return secret[(y - y0) * w + (x - x0)] != 0;
+    }
     uint8_t at(int x, int y) const {
         if (x < x0 || y < y0 || x >= x0 + w || y >= y0 + h) return 0;
         return mat[(y - y0) * w + (x - x0)];
@@ -114,6 +119,7 @@ struct TerrainRenderer::Layer {
         std::string style;
     };
     std::vector<Platform> plats;
+    bool secretOnly = false;  // 2.172: « <layer>#secret »: only the secret walls' tiles of its layer
 };
 
 void TerrainRenderer::build(Renderer& r, ResourceManager& res, const LevelData& level) {
@@ -161,12 +167,15 @@ void TerrainRenderer::prepare(ResourceManager& res, const LevelData& level) {
             }
             g.mat.assign(static_cast<size_t>(g.w) * g.h, 0);
             g.deco.assign(static_cast<size_t>(g.w) * g.h, 0);
+            for (const auto* o : solids)
+                if (o->prop<bool>("secret", false)) g.secret.assign(static_cast<size_t>(g.w) * g.h, 0);
             for (const auto* o : solids) {
                 int mi = 1;
                 std::string m = o->propStr("material", "ruin_stone");
                 for (int i = 0; i < kMaterialCount; ++i)
                     if (m == kMaterials[i]) mi = i + 1;
                 bool deco = o->prop<bool>("decorTop", true);
+                const bool secret = o->prop<bool>("secret", false);
                 int tx0 = static_cast<int>(std::floor(o->rect.x / kTile)), tx1 = static_cast<int>(std::ceil(o->rect.right() / kTile));
                 int ty0 = static_cast<int>(std::floor(o->rect.y / kTile)), ty1 = static_cast<int>(std::ceil(o->rect.bottom() / kTile));
                 for (int y = ty0; y < ty1; ++y)
@@ -174,6 +183,7 @@ void TerrainRenderer::prepare(ResourceManager& res, const LevelData& level) {
                         size_t idx = static_cast<size_t>((y - g.y0) * g.w + (x - g.x0));
                         g.mat[idx] = static_cast<uint8_t>(mi);
                         g.deco[idx] = deco ? 1 : 0;
+                        if (!g.secret.empty()) g.secret[idx] = secret ? 1 : 0;
                     }
             }
         }
@@ -197,6 +207,22 @@ void TerrainRenderer::prepare(ResourceManager& res, const LevelData& level) {
         for (const auto& c : used) {
             todo_.push_back({layerId, c});
             list.push_back({c.first, c.second, nullptr, 0.0});
+        }
+        // 2.172: its secret walls, a layer of their own (GameRenderer draws it over the actors, fading).
+        if (!g.secret.empty()) {
+            auto hidden = std::make_shared<Layer>();
+            hidden->g = g;
+            hidden->secretOnly = true;
+            std::set<std::pair<int, int>> cells;
+            for (int y = 0; y < g.h; ++y)
+                for (int x = 0; x < g.w; ++x)
+                    if (g.secret[static_cast<size_t>(y * g.w + x)]) cells.insert({floorDiv(g.x0 + x, kChunkTiles), floorDiv(g.y0 + y, kChunkTiles)});
+            const std::string id = layerId + "#secret";
+            layers_[id] = hidden;
+            for (const auto& c : cells) {
+                todo_.push_back({id, c});
+                chunks_[id].push_back({c.first, c.second, nullptr, 0.0});
+            }
         }
     }
 }
@@ -295,7 +321,7 @@ void TerrainRenderer::bake(Renderer& r, const Layer& layer, Chunk& chunk, float 
     for (int ty = cy * kChunkTiles; ty < (cy + 1) * kChunkTiles; ++ty) {
         for (int tx = cx * kChunkTiles; tx < (cx + 1) * kChunkTiles; ++tx) {
             uint8_t m = g.at(tx, ty);
-            if (!m) continue;
+            if (!m || g.secretAt(tx, ty) != layer.secretOnly) continue;
             const Tileset* ts = tileset(kMaterials[m - 1]);
             if (!ts || !ts->texture) continue;
             int mask = (g.at(tx, ty - 1) == m ? 1 : 0) | (g.at(tx + 1, ty) == m ? 2 : 0) |
@@ -319,7 +345,7 @@ void TerrainRenderer::bake(Renderer& r, const Layer& layer, Chunk& chunk, float 
     for (int ty = cy * kChunkTiles; ty < (cy + 1) * kChunkTiles; ++ty) {
         for (int tx = cx * kChunkTiles; tx < (cx + 1) * kChunkTiles; ++tx) {
             uint8_t m = g.at(tx, ty);
-            if (!m || g.at(tx, ty - 1) || !g.decoAt(tx, ty)) continue;
+            if (!m || g.at(tx, ty - 1) || !g.decoAt(tx, ty) || g.secretAt(tx, ty) != layer.secretOnly) continue;
             const Tileset* ts = tileset(kMaterials[m - 1]);
             if (!ts || !ts->texture) continue;
             uint32_t h = hash2(tx, ty, 99);
@@ -330,7 +356,7 @@ void TerrainRenderer::bake(Renderer& r, const Layer& layer, Chunk& chunk, float 
         }
     }
     // One-way platforms
-    if (platforms_) {
+    if (platforms_ && !layer.secretOnly) {
         for (const auto& p : layer.plats) {
             int ty = static_cast<int>(std::floor(p.rect.y / kTile));
             if (floorDiv(ty, kChunkTiles) != cy) continue;

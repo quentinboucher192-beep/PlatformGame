@@ -124,6 +124,19 @@ void GameRenderer::render(Renderer& r, ResourceManager& res, GameWorld& world, c
         drawLayerEntities(layer);
     }
     drawActors();
+    // 2.172: the secret walls, over the actors: like the terrain they join, see-through while a player is behind them.
+    {
+        bool behind = false;
+        for (const auto& o : lvl.objects)
+            if (o.type == "solid" && o.prop<bool>("secret", false))
+                for (int i = 0; i < world.teamSize() && !behind; ++i)
+                    behind = world.playerAt(i).alive() && o.rect.expanded(4).intersects(world.playerAt(i).box);
+        const float before = r.opacity();
+        r.setOpacity(before * (opt.editor ? 0.6f : behind ? 0.3f : 1.0f));
+        for (const auto& layer : lvl.layers)
+            if (layer.visible) terrain_.render(r, layer.id + "#secret");
+        r.setOpacity(before);
+    }
 
     if (!opt.mapView) {
         // Lasting effects of the guardians' attacks (frost, lava, thorns, wells), then the

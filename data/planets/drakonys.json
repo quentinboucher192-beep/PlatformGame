@@ -19,7 +19,8 @@
     "drakonys_05",
     "drakonys_06"
   ],
-  "unlock": "planets:sylvanox,glacior,pyralis",
+  "unlock": "planet:confins",
+  "stars": 32,
   "teaser": false,
   "orbit": {
     "radius": 640,

@@ -33,6 +33,7 @@ void GameServices::loadAll() {
     progression.load();
     companion.load();
     records.load();
+    progression.records = &records;  // 2.172: the medal stars a world asks
     bossStats.load();
     playStats.open(Paths::savesDir() / "stats.json");
     playStats.currentStars = [this] { return achievements.stars(achievementCatalog); };

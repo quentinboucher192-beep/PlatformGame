@@ -18,6 +18,7 @@
     "glacior_04"
   ],
   "unlock": "planet:pyralis",
+  "stars": 12,
   "teaser": false,
   "orbit": {
     "radius": 430,

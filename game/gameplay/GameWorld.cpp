@@ -1827,4 +1827,18 @@ void GameWorld::syncFrozenPlatforms() {
     }
 }
 
+void GameWorld::setKnownRelics(const std::vector<std::string>& ids) { knownRelics_ = {ids.begin(), ids.end()}; }
+
+std::vector<std::string> GameWorld::relicOrder() const {
+    std::vector<const LevelObject*> relics;
+    for (const auto& o : level_.objects)
+        if (o.type == "relic") relics.push_back(&o);
+    std::sort(relics.begin(), relics.end(), [](const LevelObject* a, const LevelObject* b) {
+        return a->rect.x != b->rect.x ? a->rect.x < b->rect.x : a->rect.y < b->rect.y;
+    });
+    std::vector<std::string> out;
+    for (const auto* o : relics) out.push_back(o->id);
+    return out;
+}
+
 }  // namespace cosmic

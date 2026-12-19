@@ -332,6 +332,8 @@ std::unique_ptr<GameWorld> GameScene::newWorld(bool offstage) {
     // 2.24: each power slot has its key (Paramètres › Clavier / souris, Manette).
     w->setKeysPerSlot(true);
     w->load(level_);
+    // 2.172: the relics already brought to the exit, shown see-through (display only, as Mario's star coins).
+    if (const LevelRecord* rec = g_.records.get(levelId_)) w->setKnownRelics(rec->relicsFound);
     // Same randomness for every player of this level (and in its replays).
     w->seedGameplay(levelSeed(levelId_));
     return w;

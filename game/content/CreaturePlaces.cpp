@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <format>
 #include <future>
 #include <mutex>
 #include <set>
@@ -233,6 +234,8 @@ std::string levelLockReason(const LevelEntry& level, const ContentDatabase& cont
             for (const std::string& n : todo) names += (names.empty() ? "" : ", ") + n;
             return "Verrouillé : terminez les planètes " + names;
         }
+        if (const int have = progression.campaignStars(content); p->stars > have)
+            return std::format("Verrouillé : encore {} étoiles de médailles", p->stars - have);  // 2.172
         return "Verrouillé";
     }
     if (!progression.levelUnlocked(level, content)) return "Verrouillé : terminez le niveau précédent";

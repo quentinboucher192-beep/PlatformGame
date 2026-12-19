@@ -17,7 +17,8 @@
     "aethra_03",
     "aethra_04"
   ],
-  "unlock": "planets:sylvanox,glacior,pyralis",
+  "unlock": "planet:drakonys",
+  "stars": 40,
   "teaser": false,
   "orbit": {
     "radius": 480,

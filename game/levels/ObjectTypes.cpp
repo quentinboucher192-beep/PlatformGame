@@ -267,7 +267,10 @@ std::vector<ObjectTypeInfo> build() {
         t.defaultLayer = "terrain";
         t.props = {pEnum("material", "Matériau", "ruin_stone", kMaterials, kMaterialLabels),
                    pBool("decorTop", "Végétation au sommet", true),
-                   pBool("collision", "Collision", true, "Décocher pour un bloc purement décoratif")};
+                   pBool("collision", "Collision", true, "Décocher pour un bloc purement décoratif"),
+                   pBool("secret", "Mur secret", false,
+                         "Se raccorde au terrain voisin, se dessine devant Nova et s'efface quand elle passe derrière "
+                         "(décochez aussi « Collision » pour un passage secret)")};
         t.help = "Terrain solide auto-raccordé (tuiles 16 px).";
         add(t);
     }
@@ -485,7 +488,10 @@ std::vector<ObjectTypeInfo> build() {
                    pFloat("margin", "Lave montante : marge (cases)", 10, 0, 40, 1,
                           "À la réapparition, la lave revient où le checkpoint l'a vue, jamais plus près du joueur que cette marge"),
                    pFloat("grace", "Lave montante : pause (s)", 2, 0, 10, 0.5f, "Le temps où elle reste figée après une réapparition"),
-                   pFloat("level", "Lave montante : niveau de départ", 0, 0, 1, 0.05f, "Part de la zone déjà sous la lave au départ")};
+                   pFloat("level", "Lave montante : niveau de départ", 0, 0, 1, 0.05f, "Part de la zone déjà sous la lave au départ"),
+                   pFloat("maxGap", "Lave montante : retard maximal (cases)", 0, 0, 200, 1,
+                          "Plus loin que ces cases sous le joueur, la lave rattrape son retard (0 : jamais)"),
+                   pFloat("catchUp", "Lave montante : vitesse de rattrapage", 8, 1, 40, 0.5f, "Cases par seconde quand elle rattrape son retard")};
         t.help = "Lave montante : elle monte du bas de la zone et s'arrête en haut ; la toucher est mortel. Placez une zone "
                  "désactivée au départ et allumez-la par un événement (un déclencheur).";
         add(t);
@@ -595,7 +601,7 @@ std::vector<ObjectTypeInfo> build() {
         t.snap = 8;
         t.editorColor = {255, 217, 138, 255};
         t.props = {pInt("value", "Points", 1000, 0, 100000), pStr("name", "Nom", "Relique ancienne")};
-        t.assets = {"animations/relic.json", "sprites/objects/relic.png"};
+        t.assets = {"animations/relic.json", "sprites/objects/relic.png", "animations/star_relic.json", "sprites/objects/star_relic.png"};
         add(t);
     }
     {
@@ -849,6 +855,7 @@ std::vector<PaletteEntry> buildPalette() {
         p.push_back({label, type, std::move(props), size});
     };
     add("Pierre des ruines", "solid", {{"material", "ruin_stone"}});
+    add("Mur secret (traversable)", "solid", {{"material", "ruin_stone"}, {"collision", false}, {"secret", true}});
     add("Métal ancien", "solid", {{"material", "ancient_metal"}});
     add("Roche de cristal", "solid", {{"material", "crystal"}});
     add("Racines géantes", "solid", {{"material", "root"}});

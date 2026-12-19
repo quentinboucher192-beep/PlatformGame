@@ -15675,6 +15675,12 @@
    ]
   },
   {
+   "fr": "Campagne : les mondes s'ouvrent petit à petit. Chacun demande le monde précédent et un nombre d'étoiles de médailles (bronze 1, argent 2, or 3, platine 4 par niveau). Un monde où vous avez déjà terminé un niveau reste ouvert ; le réglage « tout débloquer » ouvre tout.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Campagne · {0}",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -16286,6 +16292,12 @@
    "fr": "Cases de la planche",
    "where": [
     "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Cases par seconde quand elle rattrape son retard",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -20572,7 +20584,7 @@
    ]
   },
   {
-   "fr": "Choisissez une destination",
+   "fr": "Choisissez une destination   ·   Étoiles : {0}   ·   Reliques : {1} / {2}",
    "where": [
     "ui/screens/PlanetMapScene.cpp"
    ]
@@ -37104,6 +37116,12 @@
    "fr": "Encore {0} étoiles",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Encore {0} étoiles de médailles ({1} / {2})",
+   "where": [
+    "ui/screens/PlanetMapScene.cpp"
    ]
   },
   {
@@ -57426,7 +57444,25 @@
    ]
   },
   {
+   "fr": "Lave montante : nouveau réglage « retard maximal ». Plus loin que ce nombre de cases sous le joueur, la lave rattrape son retard ; dans la Tour de Magma, elle ne reste jamais plus de 24 cases en dessous.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Lave montante : pause (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Lave montante : retard maximal (cases)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Lave montante : vitesse de rattrapage",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -71174,6 +71210,18 @@
    ]
   },
   {
+   "fr": "Mur secret",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Mur secret (traversable)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Mur solide (sinon plateforme traversable)",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -82974,6 +83022,12 @@
    ]
   },
   {
+   "fr": "Plus loin que ces cases sous le joueur, la lave rattrape son retard (0 : jamais)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "PLUS LONGUE SÉRIE",
    "where": [
     "ui/screens/YearReviewScene.cpp"
@@ -91461,6 +91515,18 @@
    ]
   },
   {
+   "fr": "Reliques secrètes ({0} / {1})",
+   "where": [
+    "ui/screens/PlanetMapScene.cpp"
+   ]
+  },
+  {
+   "fr": "Reliques secrètes : les niveaux de Sylvanox, Pyralis et Glacior cachent chacun 3 grandes pièces étoiles (Aethra, Drakonys et la Tour de Magma suivront dans la prochaine version). Le HUD et la fiche du niveau montrent une case par relique, trouvée ou non ; une relique déjà trouvée réapparaît en transparence. La carte des planètes compte les étoiles de médailles et les reliques de toute la campagne.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Reliques validées",
    "where": [
     "ui/screens/AdminRaids.cpp"
@@ -98739,6 +98805,12 @@
    ]
   },
   {
+   "fr": "Se raccorde au terrain voisin, se dessine devant Nova et s'efface quand elle passe derrière (décochez aussi « Collision » pour un passage secret)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Se rattrape en l'air",
    "where": [
     "game/raid/nav/Intent.cpp"
@@ -98872,6 +98944,9 @@
    "where": [
     "engine/core/ReportExtras.cpp",
     "game/achievements/AchievementSuggestions.cpp",
+    "game/gameplay/GameRenderer.cpp",
+    "game/levels/ObjectTypes.cpp",
+    "game/levels/TerrainRenderer.cpp",
     "game/raid/RaidBranch.cpp",
     "game/raid/ZoneGoals.cpp",
     "ui/screens/RaidBranchScene.cpp"
@@ -107233,6 +107308,12 @@
    ]
   },
   {
+   "fr": "Terminez {0} pour ouvrir ce monde",
+   "where": [
+    "ui/screens/PlanetMapScene.cpp"
+   ]
+  },
+  {
    "fr": "TERMINÉ",
    "where": [
     "ui/screens/RaceScene.cpp",
@@ -111286,6 +111367,7 @@
     "engine/core/Reports.cpp",
     "engine/core/Tasks.cpp",
     "game/achievements/Achievements.cpp",
+    "game/content/ContentDatabase.cpp",
     "game/enemies/EnemyDefinition.cpp",
     "game/enemies/EnemyPackage.cpp",
     "game/levels/CampaignPipeline.cpp",
@@ -116423,6 +116505,12 @@
    "fr": "verrouillé ({0} / {1})",
    "where": [
     "ui/screens/RaidBranchScene.cpp"
+   ]
+  },
+  {
+   "fr": "Verrouillé : encore {0} étoiles de médailles",
+   "where": [
+    "game/content/CreaturePlaces.cpp"
    ]
   },
   {
@@ -131077,6 +131165,12 @@
   },
   {
    "fr": "Éditeur : réglage « Niveau EXTRÊME (une seule vie) ». Un niveau EXTRÊME se publie sans fin de niveau de son auteur, avec le tracé de sa course (parcours prévu, boss, embuscades).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur : « Mur secret (traversable) ». Il se raccorde au terrain voisin, passe devant Nova et devient transparent quand elle est derrière, pour cacher des passages.",
    "where": [
     "data/news/changelog.json"
    ]

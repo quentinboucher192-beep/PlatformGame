@@ -124,6 +124,9 @@ Json mergeRecordsJson(const Json& mine, const Json& theirs) {
         a.totalCollectibles = std::max(a.totalCollectibles, b.totalCollectibles);
         a.mostKills = std::max(a.mostKills, b.mostKills);
         a.mostSecrets = std::max(a.mostSecrets, b.mostSecrets);
+        for (const auto& id : b.relicsFound)  // 2.172: the relics found on either side
+            if (!std::binary_search(a.relicsFound.begin(), a.relicsFound.end(), id))
+                a.relicsFound.insert(std::upper_bound(a.relicsFound.begin(), a.relicsFound.end(), id), id);
         a.bestMedal = std::max(a.bestMedal, b.bestMedal);
         // The local top runs: both lists, the same run once, by time.
         std::vector<RunResult> runs = a.leaderboard;

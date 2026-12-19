@@ -493,7 +493,9 @@
     "speeds": "2:1.6,16:1.08,54:1.12,94:1.18,136:1.19,178:1.23,220:1.38",
     "margin": 10,
     "grace": 2,
-    "level": 0
+    "level": 0,
+    "maxGap": 24,
+    "catchUp": 8
    }
   },
   {
@@ -4687,7 +4689,7 @@
  },
  "metadata": {
   "generator": "tools/levelgen/pyralis_04.py",
-  "revision": 11
+  "revision": 12
  },
  "killY": 4880,
  "maxPowers": 4,

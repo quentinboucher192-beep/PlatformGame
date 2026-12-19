@@ -16,7 +16,8 @@ namespace cosmic {
 
 void CollectibleEntity::init(GameWorld& w) {
     const std::string& t = type();
-    std::string anim = "animations/" + t + ".json";
+    // 2.172: the relics are the levels' three big secret coins (star_relic, 32 px).
+    std::string anim = t == "relic" ? std::string("animations/star_relic.json") : "animations/" + t + ".json";
     std::string clip = t == "shard" ? "spin" : "idle";
     sprite_.load(w.resources(), anim, clip);
     base_ = box.center();
@@ -46,6 +47,7 @@ void CollectibleEntity::makeDrop(float vx, float vy) {
 }
 
 void CollectibleEntity::fixedUpdate(GameWorld& w, float dt) {
+    if (type() == "relic") known_ = w.relicKnown(id());  // 2.172: display only
     clock_ += dt;  // 2.112: its own time (its zone's: it only steps once its zone woke; a drop's: since it fell)
     if (pickupDelay_ > 0.0f) pickupDelay_ -= dt;
     if (life_ > 0.0f) {
@@ -116,6 +118,7 @@ void CollectibleEntity::onPlayerEnter(GameWorld& w) {
         p.addEnergy(4.0f);
     } else if (t == "relic") {
         w.stats().relics++;
+        w.stats().relicIds.insert(id());
         w.stats().scoreBonus += obj_.prop<int>("value", 1000);
         w.playSound("sounds/collect_relic.wav", box.center(), 0.9f);
         w.particles().emit("collect_relic", box.center(), 1.0f);
@@ -169,6 +172,15 @@ void CollectibleEntity::render(RenderContext& ctx) {
         sprite_.draw(ctx, box.bottomCenter());
         ctx.lights.add(box.center(), 44.0f, {255, 120, 150, 255});
         ctx.r.drawWorldGlow(box.center(), 13.0f, Color{255, 120, 150, 90});
+        return;
+    }
+    if (type() == "relic") {
+        // 2.172: found in an earlier run: a see-through ghost, still taken again (the run counts it as before).
+        sprite_.draw(ctx, box.center(), false, known_ ? Color{170, 200, 255, 110} : Color::white());
+        if (!known_) {
+            ctx.lights.add(box.center(), 80.0f, {255, 217, 138, 255});
+            ctx.r.drawWorldGlow(box.center(), 22.0f, Color{255, 217, 138, 90});
+        }
         return;
     }
     sprite_.draw(ctx, box.center());

@@ -302,7 +302,7 @@ TEST_CASE("aimed slash: a new replay plays back exactly and says its simulation"
 TEST_CASE("aimed slash: a replay recorded before 2.71 still reproduces its run") {
     CHECK(kSimulationVersion >= 16 && kAimedSlashSimulation == 15);  // 2.76: 16, the bosses by parts and the bounded flight
     CHECK(kRankingGeneration == 9);      // 2.112: a new generation (simulation 22), the rankings start again
-    CHECK(kCoopSimulationVersion == 10);  // 10 (2.171): the tower's rising lava; 9 (2.168): each mount moves its own way; 8 (2.157): the steered flyer; 7 (2.155): the mounts; 6 (2.124): the clockwork objects; 2.75: players pass through each other; 2.77: souls on safe places, revivals held; 2.80: passages wait for the team; 5: every heart revived, a tablet sets its player aside (team rules only)
+    CHECK(kCoopSimulationVersion == 11);  // 11 (2.172): the lava's catch-up; 10 (2.171): the tower's rising lava; 9 (2.168): each mount moves its own way; 8 (2.157): the steered flyer; 7 (2.155): the mounts; 6 (2.124): the clockwork objects; 2.75: players pass through each other; 2.77: souls on safe places, revivals held; 2.80: passages wait for the team; 5: every heart revived, a tablet sets its player aside (team rules only)
     // A run of 2.68 or before: the old rules, and no version in the file (simVersion 0).
     uint64_t finalHash = 0;
     float vy = 0.0f;

@@ -347,6 +347,21 @@ général l'`enter` d'un déclencheur) ; `disable` la fige là où elle est.
 | `level` | part de la zone déjà sous la lave au départ (0 à 1) |
 | `margin` | à la réapparition, la lave revient à la hauteur qu'avait vue le dernier checkpoint, jamais à moins de `margin` cases sous le joueur (10) |
 | `grace` | secondes où elle reste figée après une réapparition (2) |
+| `maxGap` | 2.172 : plus de ces cases sous le joueur, elle rattrape son retard (0 : jamais) |
+| `catchUp` | 2.172 : vitesse de ce rattrapage en cases par seconde (8) |
 
 Le HUD montre la distance de la lave quand elle est sous l'écran. Exemple : `pyralis_04`, « La Tour de Magma »
-(`tools/levelgen/pyralis_04.py`). Règle de simulation : `kSimulationVersion` 27.
+(`tools/levelgen/pyralis_04.py`). Règle de simulation : `kSimulationVersion` 27 (28 avec `maxGap`).
+
+## Murs secrets et reliques (2.172)
+
+Un `solid` avec `secret` vrai (palette : « Mur secret (traversable) », qui a aussi `collision` faux) se raccorde
+au terrain voisin comme s'il en faisait partie, mais se dessine devant les personnages et devient
+translucide quand Nova passe derrière : c'est un passage secret. Affichage seulement, la simulation ne change pas.
+
+Les objets `relic` sont les pièces secrètes d'un niveau (3 par niveau des planètes) : le HUD et
+la fiche du niveau montrent une case par relique, de gauche à droite ; une relique déjà trouvée est
+dessinée en transparence. Elles comptent quand le niveau est terminé (`relicsFound` des records).
+
+Une planète (`data/planets/*.json`) peut demander `stars` étoiles de médailles (bronze 1 … platine 4 par
+niveau) en plus de sa règle `unlock` ; un monde dont un niveau est déjà terminé reste ouvert.

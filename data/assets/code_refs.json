@@ -310,6 +310,10 @@
    "game/gameplay/entities/InteractiveEntities.cpp": 1,
    "game/levels/ObjectTypes.cpp": 1
   },
+  "animations/star_relic.json": {
+   "game/gameplay/entities/PickupEntities.cpp": 1,
+   "game/levels/ObjectTypes.cpp": 1
+  },
   "animations/star_wall.json": {
    "game/enemies/BossHazards.cpp": 1,
    "packaging/DependencyCollector.cpp": 1
@@ -1127,6 +1131,9 @@
    "game/levels/ObjectTypes.cpp": 1,
    "ui/screens/StatisticsScene.cpp": 1
   },
+  "sprites/objects/star_relic.png": {
+   "game/levels/ObjectTypes.cpp": 1
+  },
   "sprites/objects/updraft_vent.png": {
    "game/levels/ObjectTypes.cpp": 1
   },
@@ -1395,7 +1402,7 @@
    "ui/screens/BossStatsScene.cpp": 1,
    "ui/screens/CoopGameScene.cpp": 1,
    "ui/screens/PauseMenu.cpp": 1,
-   "ui/screens/PlanetMapScene.cpp": 2,
+   "ui/screens/PlanetMapScene.cpp": 3,
    "ui/screens/StatisticsBoss.cpp": 1,
    "ui/screens/StatisticsScene.cpp": 3
   },

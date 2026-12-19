@@ -89,6 +89,24 @@ void ContentDatabase::loadPlanetsFrom(const fs::path& dir, const fs::path& asset
     }
 }
 
+namespace {
+// 2.172: a level's relics, left to right (the map's card, the campaign's count), read with the catalogue.
+std::vector<std::string> relicsIn(const Json& level) {
+    std::vector<std::pair<std::pair<float, float>, std::string>> found;
+    if (auto o = level.find("objects"); o != level.end() && o->is_array())
+        for (const auto& obj : *o)
+            if (jstr(obj, "type") == "relic") {
+                const Json r = obj.value("rect", Json::array());
+                const float x = r.is_array() && r.size() >= 2 ? r[0].get<float>() : 0.0f, y = r.is_array() && r.size() >= 2 ? r[1].get<float>() : 0.0f;
+                found.push_back({{x, y}, jstr(obj, "id")});
+            }
+    std::sort(found.begin(), found.end());
+    std::vector<std::string> out;
+    for (auto& [at, id] : found) out.push_back(id);
+    return out;
+}
+}  // namespace
+
 void ContentDatabase::loadLevelFile(const fs::path& file, ContentSource src, const std::string& pkg,
                                     const fs::path& assetRoot) {
     auto j = FileUtil::loadJson(file);
@@ -103,6 +121,7 @@ void ContentDatabase::loadLevelFile(const fs::path& file, ContentSource src, con
     e.author = jstr(*j, "author");
     e.difficulty = jget<int>(*j, "difficulty", 1);
     e.extreme = LevelData::extremeOneLifeIn(*j);
+    e.relics = relicsIn(*j);
     e.path = file;
     e.source = src;
     e.packageId = pkg;
@@ -278,6 +297,7 @@ bool ContentDatabase::applyCampaignRevision(LevelEntry& e, const fs::path& file)
     e.description = jstr(*j, "description");
     e.difficulty = jget<int>(*j, "difficulty", 1);
     e.extreme = LevelData::extremeOneLifeIn(*j);
+    e.relics = relicsIn(*j);
     return true;
 }
 
@@ -297,6 +317,8 @@ bool ContentDatabase::setCampaignRevision(const std::string& levelId, const fs::
             e.description = jstr(*j, "description");
             e.difficulty = jget<int>(*j, "difficulty", 1);
             e.extreme = LevelData::extremeOneLifeIn(*j);
+            e.relics = relicsIn(*j);
+    e.relics = relicsIn(*j);
         }
         return true;
     }

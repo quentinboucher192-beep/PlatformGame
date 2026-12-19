@@ -31,6 +31,7 @@ struct LevelEntry {
     /// 2.143: an EXTRÊME level with one life (LevelData: `extreme && oneLife()`), read with the rest of the catalogue: the
     /// screens that list levels never read a level's whole file for its frame or its badge.
     bool extreme = false;
+    std::vector<std::string> relics;  // 2.172: its relics' ids, left to right (read with the catalogue)
     fs::path path;
     ContentSource source = ContentSource::Builtin;
     std::string packageId;

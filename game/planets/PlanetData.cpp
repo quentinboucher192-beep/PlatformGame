@@ -36,6 +36,7 @@ Json PlanetData::toJson() const {
             {"music", music},
             {"levels", levels},
             {"unlock", unlock},
+            {"stars", stars},
             {"teaser", teaser},
             {"orbit", {{"radius", orbitRadius}, {"speed", orbitSpeed}, {"phase", orbitPhase}}},
             {"size", size}};
@@ -58,6 +59,7 @@ PlanetData PlanetData::fromJson(const Json& j) {
         for (const auto& l : j["levels"])
             if (l.is_string()) p.levels.push_back(l.get<std::string>());
     p.unlock = jstr(j, "unlock", "always");
+    p.stars = std::max(0, jget<int>(j, "stars", 0));
     p.teaser = jget<bool>(j, "teaser", false);
     if (j.contains("orbit")) {
         p.orbitRadius = jget<float>(j["orbit"], "radius", 300.0f);

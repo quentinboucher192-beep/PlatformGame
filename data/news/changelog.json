@@ -1,4 +1,10 @@
 {
+  "2.172.0": [
+    "Reliques secrètes : les niveaux de Sylvanox, Pyralis et Glacior cachent chacun 3 grandes pièces étoiles (Aethra, Drakonys et la Tour de Magma suivront dans la prochaine version). Le HUD et la fiche du niveau montrent une case par relique, trouvée ou non ; une relique déjà trouvée réapparaît en transparence. La carte des planètes compte les étoiles de médailles et les reliques de toute la campagne.",
+    "Campagne : les mondes s'ouvrent petit à petit. Chacun demande le monde précédent et un nombre d'étoiles de médailles (bronze 1, argent 2, or 3, platine 4 par niveau). Un monde où vous avez déjà terminé un niveau reste ouvert ; le réglage « tout débloquer » ouvre tout.",
+    "Éditeur : « Mur secret (traversable) ». Il se raccorde au terrain voisin, passe devant Nova et devient transparent quand elle est derrière, pour cacher des passages.",
+    "Lave montante : nouveau réglage « retard maximal ». Plus loin que ce nombre de cases sous le joueur, la lave rattrape son retard ; dans la Tour de Magma, elle ne reste jamais plus de 24 cases en dessous."
+  ],
   "2.171.0": [
     "Nouveau niveau : « La Tour de Magma » remplace « Le Creuset Profond » (Pyralis 4). La lave monte dans une tour : six étages à traverser à gauche puis à droite, chacun avec ses pièges (marches qui s'effondrent, lasers, courants chauds, grappin, murs à briser au dash, levier), et le Cœur du Creuset au sommet.",
     "Après une mort, la lave revient à la hauteur qu'elle avait au dernier checkpoint, jamais à moins de 10 cases sous vous, puis reste figée 2 secondes. Une jauge en bas de l'écran dit à combien de cases elle se trouve quand on ne la voit plus.",

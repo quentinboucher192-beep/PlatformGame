@@ -875,7 +875,7 @@
    "planet": "pyralis",
    "order": 4,
    "last": true,
-   "revision": 11,
+   "revision": 12,
    "slots": 4,
    "start_powers": [
     "dash",
@@ -895,7 +895,7 @@
    "bosses": [
     "crucible_heart"
    ],
-   "content_hash": "26143e018e199c8966dd04bbf4db6e7b352fbd0da6f5ef17ec743778cc2de999"
+   "content_hash": "a59522a86b27629b12a17300420620c8abdd321207a18b9db06528c38a2a9550"
   },
   "sylvanox_01": {
    "name": "Les Ruines Suspendues",

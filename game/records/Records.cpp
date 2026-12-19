@@ -14,7 +14,7 @@ Json RunResult::toJson() const {
             {"deaths", deaths},       {"collectibles", collectibles}, {"totalCollectibles", totalCollectibles},
             {"relics", relics},       {"secrets", secrets},       {"totalSecrets", totalSecrets},
             {"kills", kills},         {"score", score},           {"medal", static_cast<int>(medal)},
-            {"powersUsed", powersUsed}, {"splits", splits},       {"date", date},
+            {"powersUsed", powersUsed}, {"relicIds", relicIds}, {"splits", splits},       {"date", date},
             {"player", player},       {"levelHash", levelHash}, {"rankedHash", rankedHash}};
 }
 
@@ -35,6 +35,7 @@ RunResult RunResult::fromJson(const Json& j) {
     r.score = jget<int>(j, "score", 0);
     r.medal = static_cast<Medal>(std::clamp(jget<int>(j, "medal", 0), 0, 4));
     r.powersUsed = jget<std::vector<std::string>>(j, "powersUsed", {});
+    r.relicIds = jget<std::vector<std::string>>(j, "relicIds", {});
     r.splits = jget<std::vector<float>>(j, "splits", {});
     r.date = jstr(j, "date");
     r.player = jstr(j, "player", "Nova");
@@ -58,6 +59,7 @@ Json LevelRecord::toJson() const {
             {"totalCollectibles", totalCollectibles},
             {"mostKills", mostKills},
             {"mostSecrets", mostSecrets},
+            {"relicsFound", relicsFound},
             {"bestMedal", static_cast<int>(bestMedal)},
             {"leaderboard", lb},
             {"levelHash", levelHash},
@@ -82,6 +84,7 @@ LevelRecord LevelRecord::fromJson(const Json& j) {
     r.totalCollectibles = jget<int>(j, "totalCollectibles", 0);
     r.mostKills = jget<int>(j, "mostKills", 0);
     r.mostSecrets = jget<int>(j, "mostSecrets", 0);
+    r.relicsFound = jget<std::vector<std::string>>(j, "relicsFound", {});
     r.bestMedal = static_cast<Medal>(std::clamp(jget<int>(j, "bestMedal", 0), 0, 4));
     if (j.contains("leaderboard") && j["leaderboard"].is_array())
         for (const auto& e : j["leaderboard"]) r.leaderboard.push_back(RunResult::fromJson(e));
@@ -236,6 +239,9 @@ RecordUpdate RecordsManager::submit(const RunResult& run) {
     r.totalCollectibles = run.totalCollectibles;
     r.mostKills = std::max(r.mostKills, run.kills);
     r.mostSecrets = std::max(r.mostSecrets, run.secrets);
+    for (const auto& id : run.relicIds)  // 2.172: taken and brought to the exit (as Mario's star coins)
+        if (!std::binary_search(r.relicsFound.begin(), r.relicsFound.end(), id))
+            r.relicsFound.insert(std::upper_bound(r.relicsFound.begin(), r.relicsFound.end(), id), id);
     if (static_cast<int>(run.medal) > static_cast<int>(r.bestMedal)) {
         u.newMedal = true;
         r.bestMedal = run.medal;

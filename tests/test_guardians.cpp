@@ -603,25 +603,23 @@ TEST_CASE("guardians: two frosts on one floor give it back its grip once both ar
 
 // ==================================================================== Aethra
 
-TEST_CASE("aethra: a fifth planet of four levels, opened by the three planets") {
+TEST_CASE("aethra: a fifth planet of four levels, opened after Drakonys (2.172)") {
     ContentDatabase& c = sharedContent();
     const PlanetData* a = c.planet("aethra");
     CHECK(a != nullptr);
     if (!a) return;
     CHECK(a->name == "Aethra");
     CHECK((a->levels == std::vector<std::string>{"aethra_01", "aethra_02", "aethra_03", "aethra_04"}));
-    CHECK(a->unlock == "planets:sylvanox,glacior,pyralis");
+    CHECK(a->unlock == "planet:drakonys");
+    CHECK(a->stars == 40);
     Progression p;
+    p.unlockAll = false;
     CHECK(!p.planetUnlocked(*a, c));
-    for (const char* planet : {"sylvanox", "glacior", "pyralis"}) {
-        CHECK(!p.planetUnlocked(*a, c));
-        for (const auto& id : c.planet(planet)->levels) p.markCompleted(id);
-    }
-    CHECK(p.planetUnlocked(*a, c));
+    for (const auto& id : c.planet("drakonys")->levels) p.markCompleted(id);
+    CHECK(!p.planetUnlocked(*a, c));  // no records: no medal stars
     // The rest of the campaign is untouched: four levels per planet, three in the star (2.33).
     for (const char* planet : {"sylvanox", "glacior", "pyralis"}) CHECK(c.planet(planet)->levels.size() == 4);
     CHECK(c.planet("noyau")->levels.size() == 3);
-    CHECK(c.planet("noyau")->unlock == "planets:sylvanox,glacior,pyralis");
 }
 
 TEST_CASE("aethra: each level has its guardian, the new power at the start, secrets and checkpoints") {

@@ -262,7 +262,16 @@ void DamageZoneEntity::fixedUpdate(GameWorld& w, float dt) {
             // 2.171: a checkpoint just taken remembers its level; it rises at the speed of its height, held after a respawn.
             if (w.checkpointId() != cpSeen_) cpSeen_ = w.checkpointId(), cpLevel_ = level_;
             if (grace_ > 0.0f) grace_ = std::max(0.0f, grace_ - dt);
-            else if (active) level_ = std::min(1.0f, level_ + riseSpeed() * 16.0f / std::max(1.0f, box.h) * dt);
+            else if (active) {
+                // 2.172: « maxGap » (tiles, 0: none): further under the player than that, it catches up at « catchUp » tiles a second.
+                float speed = riseSpeed();
+                const float maxGap = obj_.prop<float>("maxGap", 0.0f);
+                if (maxGap > 0.0f && w.player().alive()) {
+                    const float gap = (box.bottom() - box.h * level_ - w.player().box.bottom()) / 16.0f;
+                    if (gap > maxGap) speed = std::max(speed, std::min(obj_.prop<float>("catchUp", 8.0f), (gap - maxGap) / std::max(dt, 1e-4f)));
+                }
+                level_ = std::min(1.0f, level_ + speed * 16.0f / std::max(1.0f, box.h) * dt);
+            }
         } else {
             level_ = active && !draining_ ? std::min(1.0f, level_ + dt / rise) : std::max(0.0f, level_ - dt / fall);
         }

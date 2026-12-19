@@ -22646,6 +22646,22 @@
     "La lave s'arrête à {0} cases (vitesse nulle).": "The lava stops at {0} tiles (zero speed).",
     "Vitesse (cases/s)": "Speed (tiles/s)",
     "Vitesses de la lave": "Lava speeds",
-    "Zone remplie ({0} cases) en {1} min {2} s.": "Zone filled ({0} tiles) in {1} min {2} s."
+    "Zone remplie ({0} cases) en {1} min {2} s.": "Zone filled ({0} tiles) in {1} min {2} s.",
+    "Cases par seconde quand elle rattrape son retard": "Tiles per second while it catches up",
+    "Choisissez une destination   ·   Étoiles : {0}   ·   Reliques : {1} / {2}": "Choose a destination   ·   Stars: {0}   ·   Relics: {1} / {2}",
+    "Encore {0} étoiles de médailles ({1} / {2})": "{0} more medal stars needed ({1} / {2})",
+    "Lave montante : retard maximal (cases)": "Rising lava: maximum lag (tiles)",
+    "Lave montante : vitesse de rattrapage": "Rising lava: catch-up speed",
+    "Mur secret": "Secret wall",
+    "Mur secret (traversable)": "Secret wall (passable)",
+    "Plus loin que ces cases sous le joueur, la lave rattrape son retard (0 : jamais)": "Further below the player than this many tiles, the lava catches up (0: never)",
+    "Reliques secrètes ({0} / {1})": "Secret relics ({0} / {1})",
+    "Se raccorde au terrain voisin, se dessine devant Nova et s'efface quand elle passe derrière (décochez aussi « Collision » pour un passage secret)": "Joins the neighbouring terrain, is drawn in front of Nova and fades when she goes behind it (also untick “Collision” for a secret passage)",
+    "Terminez {0} pour ouvrir ce monde": "Finish {0} to open this world",
+    "Verrouillé : encore {0} étoiles de médailles": "Locked: {0} more medal stars needed",
+    "Reliques secrètes : les niveaux de Sylvanox, Pyralis et Glacior cachent chacun 3 grandes pièces étoiles (Aethra, Drakonys et la Tour de Magma suivront dans la prochaine version). Le HUD et la fiche du niveau montrent une case par relique, trouvée ou non ; une relique déjà trouvée réapparaît en transparence. La carte des planètes compte les étoiles de médailles et les reliques de toute la campagne.": "Secret relics: the levels of Sylvanox, Pyralis and Glacior each hide 3 big star coins (Aethra, Drakonys and the Magma Tower follow in the next version). The HUD and the level card show one slot per relic, found or not; a relic already found shows up again see-through. The planet map counts the medal stars and relics of the whole campaign.",
+    "Campagne : les mondes s'ouvrent petit à petit. Chacun demande le monde précédent et un nombre d'étoiles de médailles (bronze 1, argent 2, or 3, platine 4 par niveau). Un monde où vous avez déjà terminé un niveau reste ouvert ; le réglage « tout débloquer » ouvre tout.": "Campaign: worlds open bit by bit. Each needs the previous world and a number of medal stars (bronze 1, silver 2, gold 3, platinum 4 per level). A world where you already finished a level stays open; the “unlock everything” setting opens everything.",
+    "Éditeur : « Mur secret (traversable) ». Il se raccorde au terrain voisin, passe devant Nova et devient transparent quand elle est derrière, pour cacher des passages.": "Editor: “Secret wall (passable)”. It joins the neighbouring terrain, is drawn in front of Nova and turns see-through when she is behind it, to hide passages.",
+    "Lave montante : nouveau réglage « retard maximal ». Plus loin que ce nombre de cases sous le joueur, la lave rattrape son retard ; dans la Tour de Magma, elle ne reste jamais plus de 24 cases en dessous.": "Rising lava: new “maximum lag” setting. Further below the player than this many tiles, the lava catches up; in the Magma Tower it never stays more than 24 tiles below."
   }
 }

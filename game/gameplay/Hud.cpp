@@ -829,7 +829,14 @@ void Hud::drawCollectibles(UIContext& ui, GameWorld& w, Vec2 o, float k) {
     ui.r().fillRoundedRect({x - S(14), y - S(6), total + S(28), S(46)}, S(23), {6, 10, 22, 150});
     ui.icon(kHudIcons, Shard, 16, Rect::fromCenter({x + S(17), y + S(17)}, {is, is}));
     ui.text().draw(shards, {x + S(40), y + S(17)}, st);
-    if (s.totalRelics > 0) {
+    if (s.totalRelics > 0 && s.totalRelics <= 3) {
+        // 2.172: a slot per relic, left to right (as star coins): taken in this run, found before (see-through), or not yet.
+        int i = 0;
+        for (const std::string& id : w.relicOrder()) {
+            const Color tint = s.relicIds.count(id) ? Color::white() : w.relicKnown(id) ? Color{170, 200, 255, 140} : Color{60, 66, 90, 200};
+            ui.icon(kHudIcons, Relic, 16, {x + S(140) + S(37) * static_cast<float>(i++), y, S(34), S(34)}, tint);
+        }
+    } else if (s.totalRelics > 0) {
         ui.icon(kHudIcons, Relic, 16, {x + S(140), y, S(34), S(34)});
         st.color = s.relics > 0 ? Color{255, 217, 138, 255} : ui.theme().textDim;
         ui.text().draw(relics, {x + S(180), y + S(17)}, st);

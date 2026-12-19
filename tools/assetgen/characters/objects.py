@@ -229,6 +229,44 @@ def relic():
     s.save("animations/relic.json")
 
 
+def star_relic():
+    """2.172: the levels' three big secret relics (as star coins): a 32 px golden medal, its star, small wings."""
+    out = []
+    for i in range(8):
+        bob = [0, 0, -1, -1, -2, -1, -1, 0][i]
+        cv = Canvas(32, 32)
+        cv.part()
+        cv.poly([(2, 15 + bob), (8, 10 + bob), (9, 19 + bob)], GOLD, bevel=0.8, base=0.6)
+        cv.poly([(30, 15 + bob), (24, 10 + bob), (23, 19 + bob)], GOLD, bevel=0.8, base=0.6)
+        cv.part()
+        cv.disc((16, 15 + bob), 10.5, GOLD)
+        cv.part(line=False)
+        d2 = (cv.px - 16) ** 2 + (cv.py - 15 - bob) ** 2
+        cv.put((d2 <= 8.4 ** 2) & (d2 > 7.0 ** 2), 0.15, GOLD, decal=True)
+        # the five-pointed star of the emblem
+        pts = []
+        for k in range(10):
+            a = -math.pi / 2 + k * math.pi / 5
+            r = 7.2 if k % 2 == 0 else 3.0
+            pts.append((16 + r * math.cos(a), 15 + bob + r * math.sin(a)))
+        cv.poly(pts, CYANORB, flat=0.7)
+        cv.part()
+        cv.poly([(13, 26 + bob), (19, 26 + bob), (16, 30.5 + bob)], GOLD, flat=0.55)
+        img = cv.render()
+        gx = [6, 10, 14, 18, 22, -1, -1, -1][i]
+        if gx > 0:
+            for k in range(5):
+                x, y = gx + k - 2, 8 + bob + 4 - k
+                if 0 <= y < 32 and 0 <= x < 32 and img[y, x, 3] and tuple(img[y, x]) != OUTLINE:
+                    img[y, x] = WHITE if k == 2 else AMBER[2]
+        if i == 4:
+            FX.sparkle(img, 25, 6 + bob, 2, WHITE, AMBER[2])
+        out.append(img)
+    s = Sheet("sprites/objects/star_relic.png", 32, 32, [16, 16])
+    s.add("idle", out, fps=8, loop=True)
+    s.save("animations/star_relic.json")
+
+
 def heart_mask(cv, cx, cy, k=1.0):
     x = (cv.px - cx) / (2.6 * k)
     y = -(cv.py - cy) / (2.6 * k)
@@ -580,6 +618,7 @@ def build():
     exit_portal()
     shard()
     relic()
+    star_relic()
     orb("health")
     orb("energy")
     power_unlock()

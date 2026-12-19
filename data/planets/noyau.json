@@ -16,7 +16,8 @@
     "noyau_02",
     "noyau_03"
   ],
-  "unlock": "planets:sylvanox,glacior,pyralis",
+  "unlock": "planet:glacior",
+  "stars": 18,
   "teaser": false,
   "orbit": {
     "radius": 0,

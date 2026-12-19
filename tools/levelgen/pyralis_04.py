@@ -126,7 +126,8 @@ lava = L.obj("damage_zone", [X0 * T, Y(STOP) * T, (X1 - X0) * T, (STOP + 2) * T]
     "style": "rising", "active": False, "damage": 1, "interval": 0.5, "shieldProtects": False,
     "speeds": ",".join("%d:%g" % (h + 2, v) for h, v in
                        ((0, 1.6), (14, 1.08), (52, 1.12), (92, 1.18), (134, 1.19), (176, 1.23), (218, 1.38))),
-    "margin": 10, "grace": 2, "level": 0}, oid="tower_lava")
+    # 2.172: never more than 24 tiles under Nova: a fast climb keeps its time, not a stock of mistakes.
+    "margin": 10, "grace": 2, "level": 0, "maxGap": 24, "catchUp": 8}, oid="tower_lava")
 L.event(wake, "enter", [
     {"type": "enable", "target": lava},
     {"type": "shake", "params": {"amount": 0.5}},
@@ -294,7 +295,7 @@ d["outro"] = {"skippable": True, "letterbox": True, "steps": [
     {"type": "playerAnim", "duration": 2.2, "params": {"anim": "victory"}},
     {"type": "fade", "duration": 0.9, "params": {"to": 1}},
 ]}
-# 2.171: replaces « Le Creuset Profond » (revision 10); save() adds 2 (revision 11).
-d["metadata"] = {"generator": "tools/levelgen/pyralis_04.py", "revision": 9}
+# 2.171: replaces « Le Creuset Profond » (revision 10); save() adds 2 (revision 11). 2.172: the lava's catch-up (12).
+d["metadata"] = {"generator": "tools/levelgen/pyralis_04.py", "revision": 10}
 
 L.save(os.path.join(ROOT, "data/levels/pyralis_04.json"))

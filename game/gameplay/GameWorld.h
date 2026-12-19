@@ -5,6 +5,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -253,6 +254,11 @@ public:
     /// The cards already asked for (shown or waiting), in their order.
     const std::vector<std::string>& tutorialCardsAsked() const { return tutorialAsked_; }
     bool training() const { return training_ || challenge_.has_value(); }
+    /// 2.172: the level's relics found in earlier runs (display only: drawn see-through, the HUD's slots).
+    void setKnownRelics(const std::vector<std::string>& ids);
+    bool relicKnown(const std::string& id) const { return knownRelics_.count(id) > 0; }
+    /// 2.172: the level's relics, left to right (the HUD's slots).
+    std::vector<std::string> relicOrder() const;
     /// A daily challenge (2.32, simulation 11): its rules apply now (call it right after
     /// load(), before the first step: hearts, slots, imposed powers) and for the rest of the
     /// run (heart containers give nothing; stations off; checkpoints off, a death going back
@@ -984,6 +990,7 @@ private:
     /// 2.112: wakes the zones the players come near (every step, the rules of 22).
     void wakeZones();
     bool training_ = false;
+    std::set<std::string> knownRelics_;  // 2.172 (setKnownRelics)
     bool invincible_ = false;
     uint32_t invincibleSeats_ = 1u;  // 2.80: in a raid's test (the administrator's seat by default)
     bool quiet_ = false;

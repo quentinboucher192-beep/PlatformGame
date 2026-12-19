@@ -14,6 +14,7 @@
 #include "game/gameplay/GameWorld.h"
 #include "game/levels/LevelAnalyzer.h"
 #include "game/progression/Progression.h"
+#include "game/records/Records.h"
 #include "tests/TestFramework.h"
 
 using namespace cosmic;
@@ -22,21 +23,36 @@ namespace {
 bool isBossObject(const LevelObject& o) { return o.type == "enemy" && o.prop<bool>("boss", false); }
 }  // namespace
 
-TEST_CASE("stellar core: the star opens once the three planets are completed") {
+TEST_CASE("stellar core: the star opens after Glacior, with enough medal stars (2.172)") {
     ContentDatabase content;
     content.reload();
     const PlanetData* star = content.planet("noyau");
     CHECK(star != nullptr);
     if (!star) return;
     CHECK(star->levels.size() == 3);  // 2.33: Le Cœur d'une Étoile Mourante
+    CHECK(star->unlock == "planet:glacior");
+    CHECK(star->stars == 18);
+    RecordsManager records;
     Progression p;
     p.unlockAll = false;
+    p.records = &records;
     CHECK(!p.planetUnlocked(*star, content));
-    for (const char* planet : {"sylvanox", "glacior"})
+    for (const char* planet : {"sylvanox", "pyralis", "glacior"})
         for (const auto& id : content.planet(planet)->levels) p.markCompleted(id);
-    CHECK(!p.planetUnlocked(*star, content));  // Pyralis is still to be done
-    for (const auto& id : content.planet("pyralis")->levels) p.markCompleted(id);
+    CHECK(!p.planetUnlocked(*star, content));  // the worlds are done, but no medal star yet
+    for (const char* planet : {"sylvanox", "pyralis", "glacior"})
+        for (const auto& id : content.planet(planet)->levels) records.getOrCreate(id).bestMedal = Medal::Bronze;
+    CHECK(p.campaignStars(content) == 12);  // a bronze everywhere: 12 of the 18 stars
+    CHECK(!p.planetUnlocked(*star, content));
+    for (const char* planet : {"sylvanox", "pyralis"}) records.getOrCreate(content.planet(planet)->levels.front()).bestMedal = Medal::Platinum;
+    CHECK(p.campaignStars(content) == 18);  // two platinums: +3 each
     CHECK(p.planetUnlocked(*star, content));
+    Progression fresh;
+    fresh.unlockAll = false;
+    fresh.markCompleted(star->levels.front());  // a world already played stays open
+    CHECK(fresh.planetUnlocked(*star, content));
+    fresh.unlockAll = true;  // admin / test setting: everything
+    CHECK(fresh.planetUnlocked(*content.planet("aethra"), content));
 }
 
 TEST_CASE("stellar core: the boss rush chains the sixteen guardians, no healing, one life") {

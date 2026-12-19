@@ -1,6 +1,8 @@
 // Star map (planet selection) and level selection with records.
 
+#include <algorithm>
 #include <chrono>
+#include <format>
 #include <cmath>
 #include <future>
 
@@ -158,8 +160,13 @@ public:
         if (n > 0 && !ui.hasFocus() && in.menuPressed(Action::MenuConfirm)) open();
         title_.draw(ui, "SYSTÈME KEPLER-VOSS", {L.title.x, L.title.center().y}, 44.0f * u, L.title.w, Align::Left, t_, mo, u);
         {
-            const float f = ui.fitFont("Choisissez une destination", FontFace::Body, 16.0f * u / ui.scale(), L.subtitle.w, 0.7f);
-            ui.label(ui.elide("Choisissez une destination", FontFace::Body, f, L.subtitle.w), {L.subtitle.x, L.subtitle.center().y}, f,
+            // 2.172: the campaign's medal stars and secret relics, counted over every world.
+            int relicsTotal = 0;
+            const int relics = g_.progression.campaignRelics(g_.content, &relicsTotal);
+            const std::string sub = std::format("Choisissez une destination   ·   Étoiles : {}   ·   Reliques : {} / {}",
+                                                g_.progression.campaignStars(g_.content), relics, relicsTotal);
+            const float f = ui.fitFont(sub, FontFace::Body, 16.0f * u / ui.scale(), L.subtitle.w, 0.7f);
+            ui.label(ui.elide(sub, FontFace::Body, f, L.subtitle.w), {L.subtitle.x, L.subtitle.center().y}, f,
                      Color{140, 152, 186, 255}, Align::Left, FontFace::Body, VAlign::Middle);
         }
         const float gh = 24.0f * u;
@@ -247,7 +254,15 @@ public:
         cstyle::HoloCard::text(ui, L.cardText, fitted, u);
         if (!levels.empty()) {
             const Rect& pr = L.progress;
-            const std::string line = std::to_string(done) + " / " + std::to_string(levels.size()) + " niveaux terminés";
+            // 2.172: a world still closed says what opens it (the world before it, the medal stars it asks).
+            std::string line = std::to_string(done) + " / " + std::to_string(levels.size()) + " niveaux terminés";
+            if (!unlocked) {
+                const int have = g_.progression.campaignStars(g_.content);
+                const PlanetData* before = p.unlock.rfind("planet:", 0) == 0 ? g_.content.planet(p.unlock.substr(7)) : nullptr;
+                const bool beforeDone = !before || g_.progression.planetCompleted(*before, g_.content);
+                if (!beforeDone) line = std::format("Terminez {} pour ouvrir ce monde", before->name);
+                else if (p.stars > have) line = std::format("Encore {} étoiles de médailles ({} / {})", p.stars - have, have, p.stars);
+            }
             const float f = ui.fitFont(line, FontFace::Bold, 15.0f * u / ui.scale(), pr.w, 0.7f);
             ui.label(ui.elide(line, FontFace::Bold, f, pr.w), {pr.x, pr.y}, f, ui.theme().text, Align::Left, FontFace::Bold);
             const float is = std::min(26.0f * u, (pr.w + 4.0f * u) / static_cast<float>(levels.size()) - 4.0f * u);
@@ -690,6 +705,22 @@ public:
         auto tasLine = [&] {
             if (machine) line("TAS · machine (ANY%)", formatGhostTime(machine->seconds()), tasui::kTas, tasui::kTas);
         };
+        // 2.172: its secret relics, a slot each left to right (as star coins): found (brought to the exit) or not yet.
+        if (!l.relics.empty() && ry + ui.s(34) <= bottom) {
+            int found = 0;
+            for (const auto& id : l.relics) found += rec && std::binary_search(rec->relicsFound.begin(), rec->relicsFound.end(), id) ? 1 : 0;
+            const std::string k = std::format("Reliques secrètes ({} / {})", found, l.relics.size());
+            const float is = ui.s(28), slots = static_cast<float>(l.relics.size()) * (is + ui.s(4));
+            const float kf = ui.fitFont(k, FontFace::Body, 20, std::max(ui.s(40), colW - slots - ui.s(12)), 0.7f);
+            ui.label(ui.elide(k, FontFace::Body, kf, colW - slots - ui.s(12)), {rx, ry}, kf, ui.theme().textDim);
+            float sx = rx + colW - slots;
+            for (const auto& id : l.relics) {
+                const bool got = rec && std::binary_search(rec->relicsFound.begin(), rec->relicsFound.end(), id);
+                ui.icon("ui/icons_hud.png", 4, 16, {sx, ry - ui.s(3), is, is}, got ? Color::white() : Color{60, 66, 90, 200});
+                sx += is + ui.s(4);
+            }
+            ry += ui.s(34);
+        }
         line("Temps joué", playTimeText(g_.progression.levelPlayTime(l.id)));
         if (!(rec && rec->completions > 0)) tasLine();
         if (rec && rec->completions > 0) {

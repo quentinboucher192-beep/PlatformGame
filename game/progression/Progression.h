@@ -13,6 +13,7 @@ class ContentDatabase;
 struct PlanetData;
 struct LevelEntry;
 struct RunResult;
+class RecordsManager;
 
 /// "0 min", "45 min", "3 h 05 min": time played, in hours and minutes.
 std::string playTimeText(double seconds);
@@ -32,6 +33,7 @@ public:
     /// Returns true when the level was not completed before.
     bool noteRun(const RunResult& run);
     bool planetUnlocked(const PlanetData& p, const ContentDatabase& content) const;
+    bool ruleMet(const PlanetData& p, const ContentDatabase& content) const;  // its « unlock » rule alone
     bool planetCompleted(const PlanetData& p, const ContentDatabase& content) const;
     bool levelUnlocked(const LevelEntry& level, const ContentDatabase& content) const;
     int completedCount() const { return static_cast<int>(completed_.size()); }
@@ -86,6 +88,11 @@ public:
     /// 2.169: the last month whose recap (« Ton mois ») was opened from the main menu's announcement (its key,
     /// monthKey of game/records/YearReview.h; 0: none). Kept with the account (ProgressMerge: the later of both sides).
     int recapMonth = 0;
+    /// 2.172: the campaign's medal stars (each official level's best medal: bronze 1 … platinum 4) and its relics found
+    /// (of `total`), from the records (set by GameServices; none: 0).
+    int campaignStars(const ContentDatabase& content) const;
+    int campaignRelics(const ContentDatabase& content, int* total = nullptr) const;
+    const RecordsManager* records = nullptr;
     bool unlockAll = false;  // from the settings: every level is playable (testing)
 
     Json toJson() const;

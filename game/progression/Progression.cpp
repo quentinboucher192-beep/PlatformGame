@@ -107,6 +107,35 @@ bool Progression::planetCompleted(const PlanetData& p, const ContentDatabase& co
 bool Progression::planetUnlocked(const PlanetData& p, const ContentDatabase& content) const {
     if (content.levelsForPlanet(p.id).empty()) return false;  // nothing to play there (teasers)
     if (unlockAll) return true;
+    // 2.172: a world where a level was already finished stays open (saves made before its stars were asked).
+    for (const LevelEntry* l : content.levelsForPlanet(p.id))
+        if (l->source == ContentSource::Builtin && levelCompleted(l->id)) return true;
+    return ruleMet(p, content) && (p.stars <= 0 || campaignStars(content) >= p.stars);
+}
+
+int Progression::campaignStars(const ContentDatabase& content) const {
+    if (!records) return 0;
+    int stars = 0;
+    for (const PlanetData* p : content.planets())
+        for (const LevelEntry* l : content.levelsForPlanet(p->id))
+            if (const LevelRecord* r = l->source == ContentSource::Builtin ? records->get(l->id) : nullptr) stars += static_cast<int>(r->bestMedal);
+    return stars;
+}
+
+int Progression::campaignRelics(const ContentDatabase& content, int* total) const {
+    int found = 0, all = 0;
+    for (const PlanetData* p : content.planets())
+        for (const LevelEntry* l : content.levelsForPlanet(p->id)) {
+            if (l->source != ContentSource::Builtin) continue;
+            all += static_cast<int>(l->relics.size());
+            if (const LevelRecord* r = records ? records->get(l->id) : nullptr)
+                for (const auto& id : l->relics) found += std::binary_search(r->relicsFound.begin(), r->relicsFound.end(), id) ? 1 : 0;
+        }
+    if (total) *total = all;
+    return found;
+}
+
+bool Progression::ruleMet(const PlanetData& p, const ContentDatabase& content) const {
     const std::string& rule = p.unlock;
     if (rule == "always" || rule.empty()) return true;
     if (rule == "never") return false;

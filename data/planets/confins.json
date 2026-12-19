@@ -19,7 +19,8 @@
     "confins_05",
     "confins_06"
   ],
-  "unlock": "always",
+  "unlock": "planet:noyau",
+  "stars": 22,
   "teaser": false,
   "orbit": {
     "radius": 560,

@@ -154,12 +154,13 @@ TEST_CASE("boss places: why a level cannot be played yet") {
     CHECK(levelLockReason(*second, content(), p) == "Verrouillé : terminez le niveau précédent");
     CHECK(levelPlanetOpen(*second, content(), p));  // its page can be opened (shown locked)
     CHECK(!levelPlanetOpen(*arena, content(), p));
-    CHECK(levelLockReason(*arena, content(), p) == "Verrouillé : terminez les planètes Sylvanox, Glacior, Pyralis" ||
-          levelLockReason(*arena, content(), p).rfind("Verrouillé : terminez les planètes ", 0) == 0);
+    CHECK(levelLockReason(*arena, content(), p).rfind("Verrouillé : terminez la planète ", 0) == 0);
     // Glacior opens after Pyralis.
     CHECK(levelLockReason(*glacior, content(), p).rfind("Verrouillé : terminez la planète ", 0) == 0);
     for (const auto& id : content().planet("sylvanox")->levels) p.markCompleted(id);
     for (const auto& id : content().planet("pyralis")->levels) p.markCompleted(id);
-    CHECK(levelLockReason(*glacior, content(), p).empty());
+    CHECK(levelLockReason(*glacior, content(), p) == "Verrouillé : encore 12 étoiles de médailles");  // 2.172
     CHECK(levelLockReason(*arena, content(), p) == "Verrouillé : terminez la planète Glacior");
+    p.markCompleted("glacior_01");  // a world already played stays open
+    CHECK(levelLockReason(*glacior, content(), p).empty());
 }
