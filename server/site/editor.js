@@ -418,7 +418,9 @@ function parsed(input, apply) {
 }
 
 const row = (label, forId, input, help) =>
-    h("div", { class: "field" }, h("label", { for: forId }, label), input, help ? h("p", { class: "dim small" }, help) : null);
+    input.type === "checkbox"
+        ? h("div", { class: "field" }, h("label", { class: "setting-check", for: forId }, input, h("span", {}, label)), help ? h("p", { class: "dim small" }, help) : null)
+        : h("div", { class: "field" }, h("label", { for: forId }, label), input, help ? h("p", { class: "dim small" }, help) : null);
 
 function showProps() {
     const box = E?.propsBox;
