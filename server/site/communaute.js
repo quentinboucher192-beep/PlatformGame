@@ -113,6 +113,11 @@ function empty(msg, sprite = "nova_glide") {
 }
 
 function failed(e) {
+    if (e?.status === 401 && !me) {
+        const box = empty(t("Connectez-vous avec votre compte du jeu pour voir cette page."));
+        box.append(btn(t("Se connecter"), () => openLogin(), "pri"));
+        return box;
+    }
     return empty(e?.message ?? t("Le serveur ne répond pas pour l'instant."), "orb");
 }
 
@@ -185,7 +190,7 @@ function openLogin(why = "") {
             field(t("Mot de passe du jeu"), pass),
             err,
             h("button", { class: "btn pri", type: "submit" }, t("Se connecter")),
-            h("p", { class: "hint" }, t("Sans mot de passe ? Dans le jeu, ouvrez « En ligne » puis « Ouvrir mon compte sur le site » : le site s'ouvre déjà connecté, avec un lien valable 5 minutes et une seule fois.")),
+            h("p", { class: "hint" }, t("Sans mot de passe ? Dans le jeu, ouvrez « Niveaux en ligne » puis « Ouvrir mon compte sur le site » : le site s'ouvre déjà connecté, avec un lien valable 5 minutes et une seule fois.")),
             h("p", { class: "hint" }, t("Le site ne connaît que votre compte du jeu ; il n'enregistre aucune adresse ni position précise.")),
         ),
     );
@@ -508,11 +513,11 @@ async function pageLevel(id, tab) {
     const l = data.level;
     const mine = me && l.author?.id === me.player.id;
     const color = PLANETS[l.planet] ?? "#39f0d8";
-    const favBtn = btn(l.my_favorite ? t("★ En favori") : t("☆ Favori"), needLogin(async () => {
+    const favBtn = btn(l.my_favorite ? "★ " + t("En favori") : "☆ " + t("Favori"), needLogin(async () => {
         try {
             await api(l.my_favorite ? "DELETE" : "POST", `/community/levels/${encodeURIComponent(l.id)}/favorite`, l.my_favorite ? undefined : {});
             l.my_favorite = !l.my_favorite;
-            favBtn.textContent = l.my_favorite ? t("★ En favori") : t("☆ Favori");
+            favBtn.textContent = l.my_favorite ? "★ " + t("En favori") : "☆ " + t("Favori");
             favBtn.classList.toggle("on", l.my_favorite);
         } catch (e) {
             toast(e.message);
@@ -662,7 +667,7 @@ function leaderboard(b) {
     );
     return [
         podium,
-        b.me && !b.entries.some((e) => e.me) ? h("p", { class: "hint" }, t("Votre meilleur temps : {0} ({1}ᵉ).", time(b.me.time_ms), b.me.rank)) : null,
+        b.me && !b.entries.some((e) => e.me) ? h("p", { class: "hint" }, t("Votre meilleur temps : {0} (n° {1}).", time(b.me.time_ms), b.me.rank)) : null,
         rows,
         h("p", { class: "hint" }, t("Seuls les temps dont le replay a été vérifié par le serveur sont classés.")),
     ];
@@ -887,11 +892,11 @@ async function pageCreators(params) {
 }
 
 function followButton(id, following) {
-    const b = btn(following ? t("Abonné ✓") : t("+ Suivre"), async () => {
+    const b = btn(following ? t("Suivi") + " ✓" : t("+ Suivre"), async () => {
         try {
             await api(following ? "DELETE" : "POST", `/players/${encodeURIComponent(id)}/follow`, following ? undefined : {});
             following = !following;
-            b.textContent = following ? t("Abonné ✓") : t("+ Suivre");
+            b.textContent = following ? t("Suivi") + " ✓" : t("+ Suivre");
             b.classList.toggle("on", following);
         } catch (e) {
             toast(e.message);

@@ -426,6 +426,12 @@
    ]
   },
   {
+   "fr": "+ Nouveau sujet",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "+ Nouvel",
    "where": [
     "ui/studio/Studio.cpp"
@@ -466,6 +472,12 @@
    "fr": "+ Récompense du jeu",
    "where": [
     "ui/screens/AdminCalendar.cpp"
+   ]
+  },
+  {
+   "fr": "+ Suivre",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -1203,6 +1215,12 @@
    ]
   },
   {
+   "fr": "2 000 caractères au plus.",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "2 caractères minimum",
    "where": [
     "server/src/players.ts"
@@ -1456,6 +1474,12 @@
    "fr": "5. Durées de conservation",
    "where": [
     "data/online/terms_fr.txt"
+   ]
+  },
+  {
+   "fr": "500 caractères au plus.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -2901,12 +2925,14 @@
   {
    "fr": "Abonnés",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/PlayerProfileScene.cpp"
    ]
   },
   {
    "fr": "abonnés",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/PlayerProfileScene.cpp"
    ]
   },
@@ -3141,6 +3167,8 @@
   {
    "fr": "Accueil",
    "where": [
+    "server/site/communaute.html",
+    "server/site/communaute.js",
     "ui/screens/AdminNav.cpp"
    ]
   },
@@ -4188,6 +4216,7 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/level_editor/LevelEditorMenus.cpp",
+    "server/site/communaute.js",
     "server/site/fiche.js",
     "ui/screens/AdminReports.cpp",
     "ui/screens/GhostSetupScene.cpp"
@@ -4806,6 +4835,7 @@
   {
    "fr": "Aller au contenu",
    "where": [
+    "server/site/communaute.html",
     "server/site/index.html"
    ]
   },
@@ -5062,6 +5092,12 @@
    ]
   },
   {
+   "fr": "Amis seulement",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Amorti au sol (0 = aucun)",
    "where": [
     "editors/enemy_editor/EnemyEditorShots.cpp"
@@ -5195,6 +5231,7 @@
   {
    "fr": "Anciens",
    "where": [
+    "server/site/communaute.js",
     "ui/online/CommentsPanel.cpp"
    ]
   },
@@ -5527,6 +5564,12 @@
    ]
   },
   {
+   "fr": "Annonces",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Annoncez le départ : tous les tenants montent sur leur générateur au même moment.",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -5565,6 +5608,7 @@
     "editors/shared/EditorExplorer.cpp",
     "server/site/avis.js",
     "server/site/bulk.js",
+    "server/site/communaute.js",
     "server/site/events.js",
     "server/site/fiche.js",
     "server/site/keys.js",
@@ -6837,6 +6881,12 @@
    ]
   },
   {
+   "fr": "arrivée de l'auteur : {0}",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Arrivée en retard",
    "where": [
     "ui/screens/AdminRaids.cpp"
@@ -6899,6 +6949,7 @@
   {
    "fr": "arrivées",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/ChainTrainingScene.cpp"
    ]
   },
@@ -8923,6 +8974,12 @@
    ]
   },
   {
+   "fr": "Au plus {0} niveaux en attente du jeu.",
+   "where": [
+    "server/src/web.ts"
+   ]
+  },
+  {
    "fr": "Au plus {0} niveaux publiés par joueur.",
    "where": [
     "server/src/community.ts"
@@ -9399,6 +9456,12 @@
    "fr": "Aucun créateur ne correspond.",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun créateur trouvé.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -9899,6 +9962,12 @@
    ]
   },
   {
+   "fr": "Aucun niveau ne correspond à ces filtres.",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Aucun niveau ne correspond à la recherche.",
    "where": [
     "ui/screens/CoopLobbyScene.cpp",
@@ -9927,6 +9996,18 @@
    "fr": "Aucun niveau publié pour l'instant : soyez le premier (ATELIER → Mes niveaux → Publier).",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun niveau publié pour l'instant.",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "Aucun niveau publié.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -10323,6 +10404,18 @@
    "fr": "Aucun succès suivi. Choisissez « Suivre » sur une suggestion, cochez la case d'un succès dans la Liste ou validez-le sur la Toile : jusqu'à 5 à la fois.",
    "where": [
     "ui/screens/AchievementsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun sujet",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "Aucun sujet pour l'instant.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -10857,6 +10950,12 @@
    ]
   },
   {
+   "fr": "Aucune notification.",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Aucune paire ne correspond.",
    "where": [
     "ui/screens/AdminTas.cpp"
@@ -11337,6 +11436,7 @@
    "fr": "Auteur",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
+    "server/site/communaute.js",
     "ui/screens/ContentManagerScene.cpp"
    ]
   },
@@ -11407,9 +11507,21 @@
    ]
   },
   {
+   "fr": "Autoriser les autres joueurs à vous demander en ami.",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Autoriser les demandes d'amis",
    "where": [
     "ui/screens/OnlineSettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Autoriser vos amis à regarder vos parties.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -11441,6 +11553,7 @@
    "where": [
     "game/records/PlayStatsRecorder.cpp",
     "server/site/assets.js",
+    "server/site/communaute.js",
     "server/site/journal.js",
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp",
@@ -13193,6 +13306,7 @@
   {
    "fr": "Bienvenue, {0} !",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/CompanionScene.cpp"
    ]
   },
@@ -13461,6 +13575,12 @@
    "fr": "Bloquez le remontoir, ou écartez-vous de sa colonne quand la sève monte.",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Bloqué quelque part ? On vous aide.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -15750,6 +15870,7 @@
     "game/coop/CoopLevels.cpp",
     "game/coop/CoopLevels.h",
     "server/site/classements.html",
+    "server/site/communaute.js",
     "server/site/journal.js",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminEnemiesDelete.cpp",
@@ -16470,6 +16591,7 @@
    "fr": "Catégorie",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
+    "server/site/communaute.js",
     "ui/screens/OnlineThreadScene.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/TasHistoryScene.cpp",
@@ -16498,6 +16620,7 @@
   {
    "fr": "Catégorie inconnue.",
    "where": [
+    "server/src/forum.ts",
     "server/src/leaderboards.ts"
    ]
   },
@@ -16668,7 +16791,8 @@
   {
    "fr": "Ce compte a été migré vers un autre compte : il est fermé.",
    "where": [
-    "server/src/auth.ts"
+    "server/src/auth.ts",
+    "server/src/web.ts"
    ]
   },
   {
@@ -16686,7 +16810,8 @@
   {
    "fr": "Ce compte est suspendu.",
    "where": [
-    "server/src/auth.ts"
+    "server/src/auth.ts",
+    "server/src/web.ts"
    ]
   },
   {
@@ -17082,6 +17207,18 @@
    ]
   },
   {
+   "fr": "Ce lien a déjà servi : ouvrez-en un nouveau depuis le jeu.",
+   "where": [
+    "server/src/web.ts"
+   ]
+  },
+  {
+   "fr": "Ce lien a expiré (5 minutes) : ouvrez-en un nouveau depuis le jeu.",
+   "where": [
+    "server/src/web.ts"
+   ]
+  },
+  {
    "fr": "Ce lien de connexion a déjà servi : ouvrez-en un nouveau depuis le jeu.",
    "where": [
     "server/src/site.ts"
@@ -17115,6 +17252,18 @@
    "fr": "Ce lien de connexion n'est pas valable.",
    "where": [
     "server/site/api.js"
+   ]
+  },
+  {
+   "fr": "Ce lien n'est pas valable : ouvrez-en un nouveau depuis le jeu.",
+   "where": [
+    "server/src/web.ts"
+   ]
+  },
+  {
+   "fr": "Ce lien s'ouvre depuis le jeu.",
+   "where": [
+    "server/src/web.ts"
    ]
   },
   {
@@ -17270,6 +17419,12 @@
    ]
   },
   {
+   "fr": "Ce niveau n'est pas dans la file.",
+   "where": [
+    "server/src/web.ts"
+   ]
+  },
+  {
    "fr": "Ce niveau n'est pas dans la même version sur ce PC : mettez le jeu à jour.",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -17407,6 +17562,12 @@
    "fr": "ce pouvoir n'est pas porté là",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Ce profil est privé : seuls ses niveaux publiés sont visibles.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -17876,6 +18037,12 @@
    ]
   },
   {
+   "fr": "Ce sujet est fermé.",
+   "where": [
+    "server/src/workshop.ts"
+   ]
+  },
+  {
    "fr": "Ce tag est déjà pris : choisissez-en un autre.",
    "where": [
     "server/src/clans.ts"
@@ -18208,6 +18375,12 @@
    "fr": "Ces réglages n'ont plus assez de joueurs simulés à remplacer pour les joueurs invités.",
    "where": [
     "server/src/raidTests.ts"
+   ]
+  },
+  {
+   "fr": "Ces réglages sont ceux de votre compte : le jeu affiche les mêmes. L'export et la suppression du compte se font dans le jeu.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -18601,6 +18774,12 @@
    "fr": "Cette demande n'est plus en attente.",
    "where": [
     "server/src/siteEditor.ts"
+   ]
+  },
+  {
+   "fr": "Cette discussion est fermée.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -20068,6 +20247,8 @@
     "editors/level_editor/LevelEditorChat.cpp",
     "server/site/avis.js",
     "server/site/classements.html",
+    "server/site/communaute.html",
+    "server/site/communaute.js",
     "server/site/events.js",
     "server/site/index.html",
     "server/site/journal.js",
@@ -21336,6 +21517,12 @@
    ]
   },
   {
+   "fr": "Clan {0}",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Clan {0} dissous (inscrit au Journal).",
    "where": [
     "ui/screens/AdminClans.cpp"
@@ -21427,6 +21614,7 @@
    "fr": "Classement",
    "where": [
     "game/online/OnlineService.cpp",
+    "server/site/communaute.js",
     "ui/screens/OnlineThreadScene.cpp",
     "ui/screens/TasSheetScene.cpp",
     "ui/studio/StudioFrise.cpp"
@@ -21615,6 +21803,7 @@
    "fr": "Classements",
    "where": [
     "server/site/classements.html",
+    "server/site/communaute.html",
     "ui/screens/AdminCreations.cpp",
     "ui/screens/OnlineAccountScene.cpp",
     "ui/screens/OnlineSettingsScene.cpp"
@@ -23373,6 +23562,7 @@
   {
    "fr": "Commentaires ({0})",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/OnlineLevelsScene.cpp"
    ]
   },
@@ -24001,6 +24191,12 @@
    ]
   },
   {
+   "fr": "Confidentialité",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Confidentialité : notes et commentaires inclus dans l'export de vos données et supprimés avec le compte.",
    "where": [
     "data/news/changelog.json"
@@ -24230,6 +24426,24 @@
    ]
   },
   {
+   "fr": "Connectez-vous avec votre compte du jeu pour continuer.",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "Connectez-vous avec votre compte du jeu pour voir cette page.",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "Connectez-vous avec votre compte du jeu pour voir votre file « À jouer », vos notifications et vos réglages.",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Connectez-vous pour ajouter des amis et comparer vos temps.",
    "where": [
     "ui/screens/OnlineSettingsScene.cpp"
@@ -24269,6 +24483,12 @@
    "fr": "Connectez-vous pour noter un raid que vous avez joué.",
    "where": [
     "game/online/RaidReviews.cpp"
+   ]
+  },
+  {
+   "fr": "Connectez-vous pour participer.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -24436,6 +24656,12 @@
    "fr": "Connecté : votre temps sera envoyé à la fin du défi.",
    "where": [
     "ui/screens/ChallengesScene.cpp"
+   ]
+  },
+  {
+   "fr": "Connecté depuis le jeu : bienvenue, {0} !",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -24972,6 +25198,12 @@
    ]
   },
   {
+   "fr": "Construire des niveaux : questions et techniques.",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Contact",
    "where": [
     "game/enemies/EnemyDefinition.cpp",
@@ -25056,6 +25288,7 @@
   {
    "fr": "Contenu inapproprié",
    "where": [
+    "server/site/communaute.js",
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
@@ -25235,6 +25468,12 @@
    "fr": "Coop en ligne : revenir dans une partie déjà commencée ne fait plus planter le jeu (la description du salon pouvait arriver après le départ).",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Coop et raids",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -26059,6 +26298,12 @@
    "fr": "COSMIC PLATFORMER · Gestion",
    "where": [
     "server/site/app.js"
+   ]
+  },
+  {
+   "fr": "COSMIC PLATFORMER · le même compte que dans le jeu ; le jeu reste jouable sans compte et sans Internet.",
+   "where": [
+    "server/site/communaute.html"
    ]
   },
   {
@@ -27693,7 +27938,8 @@
   {
    "fr": "Créateur",
    "where": [
-    "data/achievements/achievements.json"
+    "data/achievements/achievements.json",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -27717,6 +27963,8 @@
   {
    "fr": "Créateurs",
    "where": [
+    "server/site/communaute.html",
+    "server/site/communaute.js",
     "ui/screens/NotificationsScene.cpp",
     "ui/screens/OnlineLevelsScene.cpp"
    ]
@@ -28098,6 +28346,12 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Ctrl+Entrée pour envoyer · 2 000 caractères au plus",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -29468,6 +29722,18 @@
    ]
   },
   {
+   "fr": "De 3 à 60 caractères.",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "De 4 à 90 caractères.",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "de droite à gauche",
    "where": [
     "game/tas/TasProgress.cpp"
@@ -29515,6 +29781,12 @@
    "where": [
     "server/src/notifications.ts",
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "De mes amis",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -29778,6 +30050,7 @@
   {
    "fr": "Demandes d'ami",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/PlayerProfileScene.cpp"
    ]
   },
@@ -30099,6 +30372,12 @@
    ]
   },
   {
+   "fr": "Dernier message",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "dernier niveau {0}",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp"
@@ -30235,6 +30514,7 @@
   {
    "fr": "Dernière activité",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -30352,6 +30632,12 @@
    "fr": "Dernière pluie de pollen",
    "where": [
     "data/enemies/jardinier.json"
+   ]
+  },
+  {
+   "fr": "Dernière publication",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -30886,6 +31172,7 @@
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
+    "server/site/communaute.js",
     "ui/screens/CommunityPublishScene.cpp",
     "ui/screens/ContentManagerScene.cpp"
    ]
@@ -31292,6 +31579,7 @@
   {
    "fr": "difficulté",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/ProjectsScene.cpp"
    ]
   },
@@ -31317,6 +31605,12 @@
    "fr": "Difficulté : calcul…",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Difficulté annoncée",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -31746,6 +32040,12 @@
    "where": [
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp"
+   ]
+  },
+  {
+   "fr": "Divulgâcheur",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -32690,6 +32990,12 @@
    "fr": "du plus récent au plus ancien",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
+   ]
+  },
+  {
+   "fr": "Du site",
+   "where": [
+    "ui/screens/OnlineLevelsScene.cpp"
    ]
   },
   {
@@ -36315,6 +36621,12 @@
    ]
   },
   {
+   "fr": "En attente : le jeu le télécharge tout seul.",
+   "where": [
+    "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
    "fr": "En attente d'envoi vers votre profil Cosmic Online.",
    "where": [
     "ui/screens/CollectionScene.cpp"
@@ -36375,6 +36687,12 @@
    "fr": "En attente des autres joueurs : la partie repart dès que toute l'équipe a cliqué « Rejouer ».",
    "where": [
     "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "En attente du jeu",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -36706,6 +37024,7 @@
   {
    "fr": "En direct",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/AdminRaids.cpp",
     "ui/screens/AdminReportsLive.cpp"
    ]
@@ -36827,6 +37146,12 @@
    ]
   },
   {
+   "fr": "En favori",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "En file d'attente",
    "where": [
     "ui/screens/AdminTas.cpp"
@@ -36869,6 +37194,12 @@
    "fr": "En jeu : une texture publiée est téléchargée en arrière-plan, vérifiée et copiée dans ton dossier, puis une fenêtre « Nouvelles textures » s'ouvre dans les menus (jamais pendant une partie) avec la progression et l'avant/après. Les textures changent sans relancer le jeu, et restent hors ligne.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "en jeu en ce moment",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -37152,6 +37483,12 @@
    "fr": "En plus de ce que la zone contient",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "en préparation",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -38162,6 +38499,7 @@
     "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/level_editor/LevelEditorFiles.cpp",
     "editors/level_editor/LevelEditorMenus.cpp",
+    "server/site/communaute.js",
     "server/site/events.js",
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp",
@@ -38515,6 +38853,12 @@
    "fr": "Entités {0}  colliders {1}  chunks {2}",
    "where": [
     "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Entraide",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -39213,6 +39557,12 @@
    ]
   },
   {
+   "fr": "Envoyer au jeu",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Envoyer au serveur",
    "where": [
     "ui/studio/Studio.cpp"
@@ -39322,6 +39672,12 @@
    ]
   },
   {
+   "fr": "envoyé le {0}",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Envoyé trop tard : ce serveur n'accepte pas encore les parties hors délai.",
    "where": [
     "game/online/DailyChallenges.cpp"
@@ -39422,6 +39778,12 @@
    "fr": "erreur réseau",
    "where": [
     "game/online/HttpTransport.cpp"
+   ]
+  },
+  {
+   "fr": "Erreur {0}",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -40512,6 +40874,7 @@
    "fr": "EXTRÊME",
    "where": [
     "server/site/classements.html",
+    "server/site/communaute.js",
     "ui/screens/ChallengeUi.cpp",
     "ui/screens/NotificationsScene.cpp",
     "ui/widgets/CosmicStyle2.cpp",
@@ -40535,6 +40898,12 @@
    "fr": "EXTRÊME : une seule vie",
    "where": [
     "ui/screens/CommunityPublishScene.cpp"
+   ]
+  },
+  {
+   "fr": "EXTRÊME seulement",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -41012,6 +41381,12 @@
    ]
   },
   {
+   "fr": "Favori",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Favori mis à jour",
    "where": [
     "ui/screens/NotificationsScene.cpp"
@@ -41023,6 +41398,12 @@
     "editors/level_editor/LevelEditorCycle.cpp",
     "server/site/assets.js",
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "favoris",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -41131,6 +41512,12 @@
    ]
   },
   {
+   "fr": "Fermer ce sujet ? Il disparaîtra des listes.",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Fermer l'onglet",
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp",
@@ -41153,6 +41540,12 @@
    "fr": "Fermer le compte source ensuite (connexion impossible, pseudonyme libéré dans 30 jours)",
    "where": [
     "ui/screens/OnlineMigration.cpp"
+   ]
+  },
+  {
+   "fr": "Fermer le sujet",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -41446,6 +41839,12 @@
     "ui/screens/GhostSetupScene.cpp",
     "ui/screens/OnlineRankingScene.cpp",
     "ui/screens/StatisticsLevels.cpp"
+   ]
+  },
+  {
+   "fr": "Fiche enregistrée.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -42262,6 +42661,12 @@
    "fr": "Filtrer…",
    "where": [
     "editors/shared/EditorExplorer.cpp"
+   ]
+  },
+  {
+   "fr": "Filtres",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -43201,6 +43606,13 @@
    "fr": "Forme de l'emblème",
    "where": [
     "ui/screens/ClanScene.cpp"
+   ]
+  },
+  {
+   "fr": "Forum",
+   "where": [
+    "server/site/communaute.html",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -44633,6 +45045,7 @@
   {
    "fr": "Gestion",
    "where": [
+    "server/site/communaute.html",
     "server/site/index.html",
     "ui/screens/ClanScene.cpp"
    ]
@@ -46333,6 +46746,7 @@
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp",
     "editors/level_editor/LevelEditorMenus.cpp",
+    "server/site/communaute.js",
     "ui/screens/AdminAssets.cpp",
     "ui/studio/StudioCanvas.cpp"
    ]
@@ -47382,6 +47796,12 @@
    ]
   },
   {
+   "fr": "Harcèlement",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "harcèlement",
    "where": [
     "ui/online/RaidReviewsPanel.cpp",
@@ -48263,6 +48683,12 @@
    ]
   },
   {
+   "fr": "Hors-sujet",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "hp : de 1 à 10 000 000",
    "where": [
     "server/src/enemyRevisions.ts"
@@ -48543,6 +48969,7 @@
     "engine/core/CrashGuard.cpp",
     "engine/core/ReportExtras.cpp",
     "game/GameServicesSitePublications.cpp",
+    "game/GameServicesSiteQueue.cpp",
     "game/achievements/Achievements.cpp",
     "game/content/AssetCatalog.cpp",
     "game/content/BossStories.cpp",
@@ -48725,6 +49152,12 @@
    ]
   },
   {
+   "fr": "identifiant de niveau attendu",
+   "where": [
+    "server/src/web.ts"
+   ]
+  },
+  {
    "fr": "identifiant de niveau invalide",
    "where": [
     "server/src/challengeSpec.mjs",
@@ -48866,6 +49299,12 @@
    "fr": "ids séparés par des virgules",
    "where": [
     "editors/shared/PropertyEditor.cpp"
+   ]
+  },
+  {
+   "fr": "Idées",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -50589,6 +51028,12 @@
    ]
   },
   {
+   "fr": "installation impossible ({0}).",
+   "where": [
+    "game/GameServicesSiteQueue.cpp"
+   ]
+  },
+  {
    "fr": "Installation impossible : mémoire insuffisante.",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -50619,6 +51064,18 @@
    "where": [
     "ui/screens/RoomSpectateScene.cpp",
     "ui/screens/SpectateScene.cpp"
+   ]
+  },
+  {
+   "fr": "Installé : ouvrez-le pour jouer.",
+   "where": [
+    "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Installé le {0}",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -51715,6 +52172,12 @@
    ]
   },
   {
+   "fr": "Jeu connecté",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Jeu en anglais",
    "where": [
     "server/site/events.js"
@@ -51730,6 +52193,12 @@
    "fr": "Jeu fermé pendant le lancement d'un événement : il est présenté à la prochaine ouverture s'il est toujours en cours ; un événement déjà terminé n'affiche rien.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Jeu hors ligne",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -51964,6 +52433,12 @@
    ]
   },
   {
+   "fr": "Joueur depuis le {0}",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Joueur débloqué (vous n'êtes plus amis : renvoyez une demande si vous le souhaitez).",
    "where": [
     "ui/screens/SocialScene.cpp"
@@ -52027,7 +52502,8 @@
   {
    "fr": "Joueur masqué",
    "where": [
-    "server/site/classements.js"
+    "server/site/classements.js",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -52122,6 +52598,12 @@
     "ui/screens/AdminNav.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/RaidWorldScene.cpp"
+   ]
+  },
+  {
+   "fr": "joueurs",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -53147,6 +53629,18 @@
    "fr": "l'attend déjà : {0}",
    "where": [
     "ui/screens/AdminGifts.cpp"
+   ]
+  },
+  {
+   "fr": "L'auteur d'un niveau en ligne peut modifier sa fiche (titre, description, difficulté) depuis le site, sans nouvelle version.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "L'auteur n'a pas encore écrit de description.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -55128,6 +55622,12 @@
    ]
   },
   {
+   "fr": "La communauté de COSMIC PLATFORMER",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "La configuration n°{0} a été améliorée (+{1} s) : je l'applique d'abord là où la meilleure course l'utilise.",
    "where": [
     "game/tas/TasProgress.cpp"
@@ -55484,6 +55984,12 @@
    "fr": "La fenêtre des fichiers du système : un PNG n'importe où sur ce PC.",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "La fiche change sans nouvelle version : le niveau, ses records et ses notes restent les mêmes.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -56397,6 +56903,12 @@
    "fr": "La niche du gardien !",
    "where": [
     "data/levels/glacior_03.json"
+   ]
+  },
+  {
+   "fr": "La note compte une fois par joueur ; vous pouvez la changer.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -60273,6 +60785,12 @@
    ]
   },
   {
+   "fr": "Le jeu connecté à votre compte télécharge ces niveaux tout seul et les range dans « Envoyés depuis le site ». Il vérifie toutes les 30 secondes quand il est ouvert.",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Le jeu continue : vous pouvez être touché. Tant que ce menu est ouvert, vos touches ne bougent pas votre personnage.",
    "where": [
     "ui/online/RaidMenu.cpp"
@@ -60324,6 +60842,12 @@
    "fr": "Le jeu reste jouable sans compte.",
    "where": [
     "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
+   "fr": "Le jeu reçoit les niveaux envoyés quand il est ouvert et connecté.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -62362,7 +62886,8 @@
   {
    "fr": "Le serveur ne répond pas pour l'instant.",
    "where": [
-    "server/site/classements.js"
+    "server/site/classements.js",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -62496,6 +63021,12 @@
    "fr": "Le site est en lecture seule à cette étape : changer une texture arrive avec l'étape suivante.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Le site ne connaît que votre compte du jeu ; il n'enregistre aucune adresse ni position précise.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -64917,6 +65448,12 @@
    ]
   },
   {
+   "fr": "Les modérateurs lisent chaque signalement ; l'auteur ne sait pas qui l'a envoyé.",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Les mondes",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -64989,6 +65526,12 @@
    ]
   },
   {
+   "fr": "Les niveaux des joueurs, leurs records vérifiés, le forum. Envoyez un niveau au jeu d'un clic : il vous attend dans « Envoyés depuis le site ».",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Les niveaux qui l'utilisent ont changé entre-temps : rouvrez la fenêtre.",
    "where": [
     "server/src/enemyDeletion.ts"
@@ -65004,6 +65547,12 @@
    "fr": "Les NOTIFICATIONS et les longues listes défilent sans à-coup : les textes sont mesurés sans être dessinés.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les nouvelles du jeu, par l'équipe.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -65202,6 +65751,18 @@
    "fr": "Les plateformes montent et descendent avec la respiration du titan : sautez au bon moment.",
    "where": [
     "data/raids/asterion/bras_droit/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Les plus durs",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "Les plus populaires",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -66448,6 +67009,12 @@
    ]
   },
   {
+   "fr": "Lien expiré : « Ouvrir mon compte sur le site » en crée un nouveau.",
+   "where": [
+    "ui/screens/AdminSiteLink.cpp"
+   ]
+  },
+  {
    "fr": "Lien symbolique refusé : {0}",
    "where": [
     "packaging/PackageImporter.cpp"
@@ -66489,6 +67056,12 @@
    "where": [
     "ui/screens/RaidBranchScene.cpp",
     "ui/screens/RaidSheetsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Liens de connexion au site communautaire (5 minutes, usage unique).",
+   "where": [
+    "server/src/backups.ts"
    ]
   },
   {
@@ -66815,6 +67388,7 @@
   {
    "fr": "Liste",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/AchievementsScene.cpp",
     "ui/screens/AdminAssets.cpp"
    ]
@@ -67321,6 +67895,12 @@
    "where": [
     "engine/input/InputTypes.cpp",
     "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Lu",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -68262,6 +68842,7 @@
   {
    "fr": "Masqué",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/AdminModeration.cpp",
     "ui/screens/HudEditorScene.cpp",
     "ui/screens/OnlineAccountScene.cpp",
@@ -69222,9 +69803,21 @@
    ]
   },
   {
+   "fr": "Merci pour votre note !",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Merci pour votre note.",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Merci, le signalement est envoyé.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -69283,6 +69876,7 @@
    "where": [
     "editors/level_editor/LevelEditorFiles.cpp",
     "editors/level_editor/LevelEditorMenus.cpp",
+    "server/site/communaute.js",
     "ui/screens/ContentManagerScene.cpp"
    ]
   },
@@ -69309,6 +69903,7 @@
    "fr": "Message",
    "where": [
     "game/levels/ObjectTypes.cpp",
+    "server/site/communaute.js",
     "ui/screens/AdminReports.cpp"
    ]
   },
@@ -69398,6 +69993,7 @@
   {
    "fr": "Message supprimé.",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/SocialScene.cpp"
    ]
   },
@@ -69466,6 +70062,12 @@
    "fr": "Message à votre groupe…",
    "where": [
     "ui/online/RaidChatUi.cpp"
+   ]
+  },
+  {
+   "fr": "Messages",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -69726,6 +70328,7 @@
   {
    "fr": "Mieux notés",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/PlayerProfileScene.cpp"
    ]
@@ -69979,6 +70582,12 @@
    "fr": "mis à jour en direct · appuyez sur un bouton pour le reconnaître",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "mis à jour le {0}",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -70300,6 +70909,7 @@
   {
    "fr": "Modifier",
    "where": [
+    "server/site/communaute.js",
     "server/site/events.js",
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp",
@@ -70323,6 +70933,12 @@
    "fr": "Modifier la combinaison",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "Modifier la fiche",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -70384,6 +71000,7 @@
    "fr": "modifié",
    "where": [
     "editors/level_editor/LevelEditorFiles.cpp",
+    "server/site/communaute.js",
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp",
     "ui/screens/AdminModeration.cpp"
@@ -70671,6 +71288,12 @@
    ]
   },
   {
+   "fr": "Mon espace",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Mon groupe",
    "where": [
     "ui/online/ContribBoard.cpp"
@@ -70742,6 +71365,12 @@
    "fr": "Mon pays",
    "where": [
     "ui/screens/OnlineRankingScene.cpp"
+   ]
+  },
+  {
+   "fr": "Mon profil",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -71231,6 +71860,12 @@
    ]
   },
   {
+   "fr": "Montrer à vos amis que vous êtes en jeu.",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "montré (classements et globe)",
    "where": [
     "game/online/AdminView.cpp"
@@ -71591,6 +72226,12 @@
    ]
   },
   {
+   "fr": "Mot de passe du jeu",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Mot de passe incorrect.",
    "where": [
     "server/src/players.ts"
@@ -71618,6 +72259,7 @@
    "fr": "Motif",
    "where": [
     "game/enemies/BossAttackSheet.cpp",
+    "server/site/communaute.js",
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp",
     "ui/screens/AdminModeration.cpp",
@@ -72808,6 +73450,7 @@
     "editors/level_editor/LevelEditorLayout.cpp",
     "editors/level_editor/LevelEditorMenus.cpp",
     "game/content/AssetCatalog.cpp",
+    "server/site/communaute.js",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/AdminScene.cpp",
@@ -73000,6 +73643,12 @@
    ]
   },
   {
+   "fr": "Niveau du site non installé",
+   "where": [
+    "game/GameServicesSiteQueue.cpp"
+   ]
+  },
+  {
    "fr": "Niveau débloqué, jamais terminé",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
@@ -73169,6 +73818,12 @@
    ]
   },
   {
+   "fr": "niveau installé illisible.",
+   "where": [
+    "game/GameServicesSiteQueue.cpp"
+   ]
+  },
+  {
    "fr": "Niveau introuvable : {0}",
    "where": [
     "ui/screens/GhostSetupScene.cpp",
@@ -73192,6 +73847,7 @@
    "where": [
     "server/src/community.ts",
     "server/src/coopTimes.ts",
+    "server/src/web.ts",
     "server/src/workshop.ts",
     "ui/screens/CommunityPublishScene.cpp"
    ]
@@ -73316,6 +73972,12 @@
    "fr": "Niveau retiré.",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Niveau reçu du site : {0}",
+   "where": [
+    "game/GameServicesSiteQueue.cpp"
    ]
   },
   {
@@ -73516,6 +74178,8 @@
   {
    "fr": "Niveaux",
    "where": [
+    "server/site/communaute.html",
+    "server/site/communaute.js",
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/StatisticsScene.cpp"
    ]
@@ -73523,7 +74187,8 @@
   {
    "fr": "niveaux",
    "where": [
-    "game/achievements/AchievementSuggestions.cpp"
+    "game/achievements/AchievementSuggestions.cpp",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -73565,6 +74230,7 @@
   {
    "fr": "Niveaux de la communauté",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/OnlineLevelsScene.cpp"
    ]
   },
@@ -73612,6 +74278,18 @@
    ]
   },
   {
+   "fr": "Niveaux en ligne › Du site pour y jouer.",
+   "where": [
+    "game/GameServicesSiteQueue.cpp"
+   ]
+  },
+  {
+   "fr": "Niveaux en ligne › « Ouvrir mon compte sur le site » : le site s'ouvre déjà connecté (lien à usage unique de 5 minutes).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Niveaux en ligne…",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -73644,6 +74322,7 @@
   {
    "fr": "niveaux finis",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/OnlineComputer.cpp",
     "ui/screens/OnlineMigration.cpp"
    ]
@@ -73693,12 +74372,14 @@
   {
    "fr": "Niveaux publiés",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/AdminScene.cpp"
    ]
   },
   {
    "fr": "niveaux publiés",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/PlayerProfileScene.cpp"
    ]
   },
@@ -74273,6 +74954,12 @@
    ]
   },
   {
+   "fr": "Non précisée",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Non résolu",
    "where": [
     "ui/screens/AdminReports.cpp"
@@ -74336,10 +75023,17 @@
    ]
   },
   {
+   "fr": "Note",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "note",
    "where": [
     "game/online/DailyChallenges.cpp",
     "game/online/OnlineRecord.cpp",
+    "server/site/communaute.js",
     "ui/screens/TasHistoryScene.cpp"
    ]
   },
@@ -74404,6 +75098,12 @@
    "fr": "note moyenne",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
+   ]
+  },
+  {
+   "fr": "Note moyenne de ses niveaux",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -74521,6 +75221,7 @@
    "fr": "Notifications",
    "where": [
     "saves/RaidHudLayout.cpp",
+    "server/site/communaute.js",
     "ui/screens/MainMenuScene.cpp"
    ]
   },
@@ -74831,9 +75532,21 @@
    ]
   },
   {
+   "fr": "Nouveau sujet",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Nouveau « Classement mondial » (fiche d'un événement mondial) : la progression mondiale (objectifs, zones, gigaboss vaincus), le classement de tous les clans, des groupes et des joueurs dans chaque catégorie (contribution, dégâts, dégâts évités, soutien, objectifs, temps, sauvetages, progression), et la page de votre clan. Ce qui attend encore la majorité de son instance est affiché à part, « en attente de validation », et ne compte jamais comme final.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Nouveautés",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -76349,6 +77062,12 @@
    ]
   },
   {
+   "fr": "On ne note pas son propre niveau.",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "On ne peut inviter qu'un ami.",
    "where": [
     "server/src/coop.ts"
@@ -77390,6 +78109,18 @@
    ]
   },
   {
+   "fr": "Ouvert le",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "Ouvert par {0} le {1}",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Ouvert · voir sa page",
    "where": [
     "ui/screens/BossStatsScene.cpp"
@@ -77728,6 +78459,12 @@
    ]
   },
   {
+   "fr": "Ouvrir mon compte sur le site",
+   "where": [
+    "ui/screens/AdminSiteLink.cpp"
+   ]
+  },
+  {
    "fr": "Ouvrir NIVEAUX EN LIGNE",
    "where": [
     "ui/screens/RoomSpectateScene.cpp",
@@ -77898,6 +78635,18 @@
    "fr": "package non valide",
    "where": [
     "packaging/PackageImporter.cpp"
+   ]
+  },
+  {
+   "fr": "package refusé (invalide).",
+   "where": [
+    "game/GameServicesSiteQueue.cpp"
+   ]
+  },
+  {
+   "fr": "package refusé ({0}).",
+   "where": [
+    "game/GameServicesSiteQueue.cpp"
    ]
   },
   {
@@ -78257,6 +79006,7 @@
   {
    "fr": "par",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/CoopLobbyParts.cpp",
@@ -78360,6 +79110,7 @@
    "fr": "par {0}",
    "where": [
     "server/site/classements.js",
+    "server/site/communaute.js",
     "ui/screens/DownloadedReplaysUi.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/PlanetMapScene.cpp",
@@ -78368,6 +79119,12 @@
   },
   {
    "fr": "par {0}  ·  favori {1}",
+   "where": [
+    "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "par {0}  ·  v{1}  ·  envoyé {2}",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp"
    ]
@@ -78594,6 +79351,12 @@
    "fr": "Paramètres › Jeu › « Langue / Language » : changer de langue à tout moment, avec effet immédiat sur tous les écrans, les niveaux, les ennemis, les succès et les actualités.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Parcourir les niveaux",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -79666,6 +80429,12 @@
    ]
   },
   {
+   "fr": "Pas encore de message. Lancez la discussion !",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Pas encore de parties",
    "where": [
     "ui/widgets/HitPartsView.cpp"
@@ -79768,6 +80537,12 @@
    "where": [
     "ui/screens/AdminTasBest.cpp",
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Pas encore noté",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -81040,6 +81815,12 @@
    ]
   },
   {
+   "fr": "Pays affiché",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "pays inconnu",
    "where": [
     "server/src/auth.ts",
@@ -81385,6 +82166,12 @@
    "fr": "Personne de votre clan n'est inscrit pour l'instant.",
    "where": [
     "ui/screens/RaidEventScene.cpp"
+   ]
+  },
+  {
+   "fr": "Personne n'a encore de temps vérifié sur cette version.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -82733,6 +83520,7 @@
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
     "game/content/AssetCatalog.cpp",
+    "server/site/communaute.js",
     "ui/screens/CollectionScene.cpp"
    ]
   },
@@ -83939,7 +84727,8 @@
   {
    "fr": "Podium",
    "where": [
-    "server/site/classements.js"
+    "server/site/classements.js",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -84578,6 +85367,7 @@
   {
    "fr": "Populaires",
    "where": [
+    "server/site/communaute.js",
     "ui/online/CommentsPanel.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/PlayerProfileScene.cpp"
@@ -85778,6 +86568,7 @@
   {
    "fr": "premières places",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/PlayerProfileScene.cpp"
    ]
   },
@@ -85928,6 +86719,7 @@
   {
    "fr": "Privé",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/CoopLobbyScene.cpp",
     "ui/screens/ProjectsScene.cpp"
    ]
@@ -85942,6 +86734,12 @@
    "fr": "Privé : seuls vos amis invités entrent.",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "Privé : seuls vos niveaux publiés restent visibles.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -86008,6 +86806,7 @@
   {
    "fr": "Profil",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/AdminCreations.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/ClanScene.cpp",
@@ -86834,6 +87633,7 @@
   {
    "fr": "Présence",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/AdminScene.cpp",
     "ui/screens/PlayerProfileScene.cpp"
    ]
@@ -87003,6 +87803,12 @@
    ]
   },
   {
+   "fr": "Présentez vos créations, demandez des avis.",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "présents",
    "where": [
     "server/site/status.js"
@@ -87099,6 +87905,12 @@
    ]
   },
   {
+   "fr": "Pseudo du jeu",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Pseudonyme",
    "where": [
     "ui/screens/OnlineAccountScene.cpp",
@@ -87157,7 +87969,8 @@
   {
    "fr": "Pseudonyme ou mot de passe incorrect.",
    "where": [
-    "server/src/auth.ts"
+    "server/src/auth.ts",
+    "server/src/web.ts"
    ]
   },
   {
@@ -87176,6 +87989,7 @@
   {
    "fr": "Public",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/CoopLobbyScene.cpp"
    ]
   },
@@ -87283,8 +88097,15 @@
    ]
   },
   {
+   "fr": "Publicité ou spam",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Publier",
    "where": [
+    "server/site/communaute.js",
     "server/site/journal.js",
     "server/site/keys.js",
     "ui/screens/AdminTas.cpp",
@@ -87511,6 +88332,12 @@
    "fr": "Publiée le",
    "where": [
     "server/site/status.js"
+   ]
+  },
+  {
+   "fr": "publiée le {0}",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -88127,6 +88954,12 @@
    "fr": "Que contient-il ?",
    "where": [
     "ui/screens/GiftsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Que se passe-t-il ?",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -90530,6 +91363,7 @@
    "fr": "Rechercher",
    "where": [
     "server/site/assets.js",
+    "server/site/communaute.js",
     "ui/screens/ClanScene.cpp",
     "ui/studio/Studio.cpp"
    ]
@@ -90565,6 +91399,12 @@
    ]
   },
   {
+   "fr": "Rechercher un créateur",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Rechercher un film…",
    "where": [
     "ui/screens/FilmCatalog.cpp"
@@ -90580,6 +91420,12 @@
    "fr": "Rechercher un niveau",
    "where": [
     "ui/screens/AdminCalendar.cpp"
+   ]
+  },
+  {
+   "fr": "Rechercher un niveau…",
+   "where": [
+    "server/site/communaute.html"
    ]
   },
   {
@@ -90669,6 +91515,7 @@
   {
    "fr": "Record",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/NotificationsScene.cpp"
    ]
   },
@@ -90676,6 +91523,7 @@
    "fr": "record",
    "where": [
     "game/progression/NewsCenter.cpp",
+    "server/site/communaute.js",
     "ui/screens/AdminTas.cpp",
     "ui/screens/GhostSetupScene.cpp",
     "ui/screens/OnlineRankingScene.cpp",
@@ -90739,6 +91587,12 @@
    "fr": "Record de l'enchaînement {0} ({1})",
    "where": [
     "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "record de {0}",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -91064,6 +91918,7 @@
   {
    "fr": "records vérifiés",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/PlayerProfileScene.cpp"
    ]
   },
@@ -93693,6 +94548,12 @@
    ]
   },
   {
+   "fr": "Requête refusée : elle ne vient pas du site.",
+   "where": [
+    "server/src/auth.ts"
+   ]
+  },
+  {
    "fr": "Requête trop volumineuse (maximum {0} octets).",
    "where": [
     "server/src/http.ts"
@@ -93984,6 +94845,7 @@
     "editors/level_editor/LevelEditorLayout.cpp",
     "server/site/assets.js",
     "server/site/avis.js",
+    "server/site/communaute.js",
     "ui/online/RaidTestGuests.cpp",
     "ui/screens/AdminAssets.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
@@ -94157,6 +95019,18 @@
    "fr": "Retiré des favoris.",
    "where": [
     "server/site/assets.js"
+   ]
+  },
+  {
+   "fr": "Retiré par son auteur",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "Retiré par son auteur.",
+   "where": [
+    "ui/screens/OnlineLevelsScene.cpp"
    ]
   },
   {
@@ -94823,6 +95697,12 @@
    ]
   },
   {
+   "fr": "Rien de nouveau pour l'instant.",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Rien de nouveau pour l'instant. Les nouveaux niveaux, pouvoirs, monstres et boss, les records à refaire après une modification et les nouvelles versions du jeu apparaîtront ici.",
    "where": [
     "ui/screens/NotificationsScene.cpp"
@@ -94941,6 +95821,12 @@
    "fr": "Rien ne se perd",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Rien reçu du site : sur le site communautaire, « Envoyer au jeu » met un niveau ici.",
+   "where": [
+    "ui/screens/OnlineLevelsScene.cpp"
    ]
   },
   {
@@ -95354,6 +96240,12 @@
    "fr": "routeIntervalMs invalide",
    "where": [
     "server/src/tas.ts"
+   ]
+  },
+  {
+   "fr": "Routes, astuces et records.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -95782,6 +96674,12 @@
    ]
   },
   {
+   "fr": "Réagir",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "réalignement de phase",
    "where": [
     "game/tas/TasProgress.cpp"
@@ -96008,6 +96906,7 @@
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp",
     "editors/level_editor/LevelEditorFiles.cpp",
+    "server/site/communaute.js",
     "ui/online/CommentsPanel.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/PlayerProfileScene.cpp"
@@ -96495,6 +97394,12 @@
    ]
   },
   {
+   "fr": "Réglage enregistré : le jeu l'utilise aussi.",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Réglage enregistré.",
    "where": [
     "ui/screens/NotificationsScene.cpp",
@@ -96825,6 +97730,7 @@
    "where": [
     "editors/level_editor/LevelEditorChat.cpp",
     "server/site/avis.js",
+    "server/site/communaute.js",
     "ui/online/CommentsPanel.cpp"
    ]
   },
@@ -98677,6 +99583,12 @@
    ]
   },
   {
+   "fr": "Sans mot de passe ? Dans le jeu, ouvrez « Niveaux en ligne » puis « Ouvrir mon compte sur le site » : le site s'ouvre déjà connecté, avec un lien valable 5 minutes et une seule fois.",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Sans mourir, sans être touché : la précision.",
    "where": [
     "data/achievements/achievements.json"
@@ -99530,6 +100442,7 @@
    "fr": "Se connecter",
    "where": [
     "game/online/Raids.cpp",
+    "server/site/communaute.js",
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/ClanScene.cpp",
     "ui/screens/CommunityPublishScene.cpp",
@@ -99963,6 +100876,7 @@
   {
    "fr": "Sections du site",
    "where": [
+    "server/site/communaute.html",
     "server/site/index.html"
    ]
   },
@@ -101041,6 +101955,12 @@
    ]
   },
   {
+   "fr": "Session du site expirée : reconnectez-vous.",
+   "where": [
+    "server/src/auth.ts"
+   ]
+  },
+  {
    "fr": "Session expirée : reconnectez-vous.",
    "where": [
     "server/src/auth.ts"
@@ -101095,6 +102015,12 @@
    "fr": "Sessions de rattrapage : après l'événement officiel, les joueurs absents découvrent le raid avec leurs propres instances (un membre s'inscrit, son clan avec lui) et gagnent la combinaison « Écorce d'Asterion » argentée ; le résultat officiel ne change jamais.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Sessions du site communautaire : jamais sauvegardées.",
+   "where": [
+    "server/src/backups.ts"
    ]
   },
   {
@@ -101177,6 +102103,18 @@
    ]
   },
   {
+   "fr": "Seul l'auteur du sujet peut le fermer.",
+   "where": [
+    "server/src/forum.ts"
+   ]
+  },
+  {
+   "fr": "Seul l'auteur peut modifier la fiche de ce niveau.",
+   "where": [
+    "server/src/community.ts"
+   ]
+  },
+  {
    "fr": "Seul l'auteur peut publier une nouvelle version.",
    "where": [
     "server/src/community.ts"
@@ -101243,6 +102181,12 @@
    ]
   },
   {
+   "fr": "Seul le pays (jamais une position précise) ; masqué, il reste masqué pour tout le monde.",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Seul le pays choisi est utilisé, affiché au centre du pays. Aucune position précise n'est jamais collectée.",
    "where": [
     "ui/screens/OnlineAccountScene.cpp"
@@ -101289,6 +102233,18 @@
    "fr": "Seul un événement mondial publié, non annulé, a des sessions de rattrapage.",
    "where": [
     "server/src/raidWorld.ts"
+   ]
+  },
+  {
+   "fr": "Seule l'équipe ouvre des sujets dans cette catégorie.",
+   "where": [
+    "server/src/forum.ts"
+   ]
+  },
+  {
+   "fr": "Seule l'équipe publie ici.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -101440,6 +102396,12 @@
    "fr": "Seuls les membres du clan voient les fiches de ses raids.",
    "where": [
     "server/src/raidRecap.ts"
+   ]
+  },
+  {
+   "fr": "Seuls les temps dont le replay a été vérifié par le serveur sont classés.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -101605,6 +102567,7 @@
   {
    "fr": "Signaler",
    "where": [
+    "server/site/communaute.js",
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
@@ -101619,9 +102582,21 @@
    ]
   },
   {
+   "fr": "Signaler ce message",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Signaler ce message de {0} aux modérateurs ?",
    "where": [
     "ui/screens/SocialScene.cpp"
+   ]
+  },
+  {
+   "fr": "Signaler ce niveau",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -101832,6 +102807,18 @@
    ]
   },
   {
+   "fr": "Site communautaire",
+   "where": [
+    "server/site/index.html"
+   ]
+  },
+  {
+   "fr": "Site communautaire : niveaux des joueurs, classements vérifiés, commentaires, notes, favoris, créateurs, profils et forum, avec le même compte que dans le jeu.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Site de gestion",
    "where": [
     "server/site/journal.js",
@@ -101895,6 +102882,7 @@
   {
    "fr": "site|Déconnexion",
    "where": [
+    "server/site/communaute.js",
     "server/site/index.html"
    ]
   },
@@ -103382,6 +104370,12 @@
    ]
   },
   {
+   "fr": "Soyez bienveillants : les messages signalés sont relus par les modérateurs.",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Soyez le premier : terminez ce niveau connecté à Cosmic Online.",
    "where": [
     "ui/screens/OnlineRankingScene.cpp"
@@ -103446,6 +104440,12 @@
    ]
   },
   {
+   "fr": "Spectateurs",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "SPECTATEURS (branche finie) : jusqu'à un appel à l'aide ou au Cœur",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -103479,6 +104479,12 @@
    "fr": "Spectres",
    "where": [
     "data/enemies/liche.json"
+   ]
+  },
+  {
+   "fr": "Speedrun",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -104740,6 +105746,7 @@
   {
    "fr": "Suivi",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/AchievementsScene.cpp"
    ]
   },
@@ -104796,6 +105803,25 @@
    "fr": "Suivre un succès",
    "where": [
     "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "Sujet",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "Sujet introuvable.",
+   "where": [
+    "server/src/forum.ts",
+    "server/src/workshop.ts"
+   ]
+  },
+  {
+   "fr": "Sujets",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -104923,6 +105949,7 @@
     "editors/level_editor/LevelEditorDialogs.cpp",
     "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorPanels.cpp",
+    "server/site/communaute.js",
     "server/site/events.js",
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp",
@@ -104941,6 +105968,12 @@
    "fr": "Supprimer ce commentaire ?",
    "where": [
     "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Supprimer ce message ?",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -105222,6 +106255,12 @@
    ]
   },
   {
+   "fr": "Sur la page d'un niveau, « Envoyer au jeu » le met dans votre file « À jouer » : le jeu connecté au même compte le télécharge et l'installe tout seul.",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Sur la planète jouée récemment",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
@@ -105243,6 +106282,12 @@
    "fr": "Sur la période choisie · touchent / lancées",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Sur le forum",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -107290,6 +108335,12 @@
    "fr": "Temps réalisé",
    "where": [
     "ui/screens/ResultsScene.cpp"
+   ]
+  },
+  {
+   "fr": "temps vérifiés",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -109599,6 +110650,7 @@
    "where": [
     "game/cosmetics/Collection.cpp",
     "game/online/Gifts.cpp",
+    "server/site/communaute.js",
     "server/site/events.js",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/CollectionScene.cpp",
@@ -110824,8 +111876,15 @@
    ]
   },
   {
+   "fr": "Tout le reste, dans la bonne humeur.",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Tout marquer comme lu",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/NotificationsScene.cpp"
    ]
   },
@@ -110932,6 +111991,7 @@
   {
    "fr": "Toutes",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/AdminTas.cpp",
     "ui/screens/NotificationsScene.cpp",
     "ui/screens/PlayerProfileScene.cpp"
@@ -111788,6 +112848,18 @@
    ]
   },
   {
+   "fr": "Trier les commentaires",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "Trier par",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Trinité-et-Tobago",
    "where": [
     "data/online/countries.json",
@@ -111922,7 +112994,8 @@
   {
    "fr": "Trop d'échecs de connexion : compte temporairement verrouillé.",
    "where": [
-    "server/src/auth.ts"
+    "server/src/auth.ts",
+    "server/src/web.ts"
    ]
   },
   {
@@ -112065,6 +113138,12 @@
    "fr": "Trouver 25 reliques.",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Trouver des partenaires.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -112622,8 +113701,15 @@
    ]
   },
   {
+   "fr": "Téléchargements",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "téléchargements",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/PlayerProfileScene.cpp"
    ]
   },
@@ -112650,6 +113736,12 @@
     "server/site/fiche.js",
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/ReplayDownloadUi.cpp"
+   ]
+  },
+  {
+   "fr": "Télécharger (.cplanet)",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -117559,6 +118651,7 @@
     "engine/core/ReportExtras.cpp",
     "game/GameServices.cpp",
     "game/GameServicesSitePublications.cpp",
+    "game/GameServicesSiteQueue.cpp",
     "game/achievements/Achievements.cpp",
     "game/content/AssetOverrides.cpp",
     "game/content/BossStories.cpp",
@@ -117899,6 +118992,7 @@
   {
    "fr": "version {0}",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/ProjectsScene.cpp",
     "ui/screens/RaceScene.cpp"
@@ -117951,6 +119045,12 @@
    "fr": "Versions",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Versions ({0})",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -118571,7 +119671,8 @@
   {
    "fr": "Visible",
    "where": [
-    "editors/level_editor/LevelEditorLayout.cpp"
+    "editors/level_editor/LevelEditorLayout.cpp",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -119177,6 +120278,18 @@
    ]
   },
   {
+   "fr": "Voir plus",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "Voir ses niveaux",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Vol",
    "where": [
     "game/enemies/EnemyDefinition.cpp",
@@ -119346,6 +120459,12 @@
    ]
   },
   {
+   "fr": "Vos niveaux",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "vos niveaux de l'éditeur la perdent à leur prochaine ouverture",
    "where": [
     "ui/screens/AdminEnemiesDelete.cpp"
@@ -119361,6 +120480,12 @@
    "fr": "Vos performances ont été envoyées à Cosmic Online.",
    "where": [
     "game/online/OnlineService.cpp"
+   ]
+  },
+  {
+   "fr": "Vos propositions pour le jeu.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -119577,6 +120702,12 @@
    ]
   },
   {
+   "fr": "Votre commentaire sur ce niveau…",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Votre compte est maintenant lié à cet ordinateur (« {0} ») : il ne s'utilise plus ailleurs.",
    "where": [
     "server/src/notifications.ts"
@@ -119654,6 +120785,12 @@
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp",
     "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Votre file est vide : ouvrez un niveau et choisissez « Envoyer au jeu ».",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -119837,6 +120974,12 @@
    ]
   },
   {
+   "fr": "Votre meilleur temps : {0} (n° {1}).",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Votre meilleur temps sur {0} → {1} est rejoué jusqu'à 1 s avant {2} : Nova y part dans l'état exact de cette course, cette seconde se joue toute seule, puis elle est à vous.",
    "where": [
     "ui/screens/GameScene.cpp"
@@ -119864,6 +121007,7 @@
   {
    "fr": "Votre note",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/OnlineLevelsScene.cpp"
    ]
   },
@@ -119987,6 +121131,12 @@
    "where": [
     "ui/screens/RaidResultsScene.cpp",
     "ui/screens/RaidWorldScene.cpp"
+   ]
+  },
+  {
+   "fr": "Votre réponse…",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -121202,6 +122352,7 @@
    "where": [
     "game/online/Clans.cpp",
     "game/online/DailyChallenges.cpp",
+    "server/site/communaute.js",
     "ui/screens/ChallengesScene.cpp"
    ]
   },
@@ -123384,6 +124535,12 @@
    ]
   },
   {
+   "fr": "{0} a commenté",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "{0} a commenté votre course : {1}",
    "where": [
     "server/src/notifications.ts"
@@ -123456,6 +124613,12 @@
    ]
   },
   {
+   "fr": "{0} a ouvert le sujet",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "{0} a perdu la liaison · reprise sans lui dans {1} s",
    "where": [
     "ui/screens/CoopGameScene.cpp"
@@ -123465,6 +124628,12 @@
    "fr": "{0} a programmé un raid du clan : {1}",
    "where": [
     "server/src/notifications.ts"
+   ]
+  },
+  {
+   "fr": "{0} a publié la version {1} de",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -127394,6 +128563,12 @@
    ]
   },
   {
+   "fr": "{0} sur 5",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "{0} sur le fantôme",
    "where": [
     "ui/screens/GameScene.cpp"
@@ -127880,9 +129055,39 @@
    ]
   },
   {
+   "fr": "{0} {0|mort|morts}",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "{0} {0|niveau|niveaux}",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "{0} {0|réponse|réponses}",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "{0} {0|texture en cours|textures en cours} de dessin par Claude",
    "where": [
     "server/site/assets.js"
+   ]
+  },
+  {
+   "fr": "{0} {0|vote|votes}",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "{0} {0|étoile|étoiles}",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -129242,6 +130447,12 @@
    ]
   },
   {
+   "fr": "« Envoyer au jeu » sur le site : le jeu connecté au même compte télécharge et installe le niveau tout seul (Niveaux en ligne › Du site).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "« essayée 3 fois sans gain » : après trois entraînements sans course plus rapide vérifiée, l'IA ne l'applique plus à cet endroit. « Réessayer » la relance.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
@@ -129627,6 +130838,12 @@
    ]
   },
   {
+   "fr": "« {0} » attend dans votre file : le jeu le téléchargera à sa prochaine connexion.",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "« {0} » attendu",
    "where": [
     "game/enemies/EnemyPackage.cpp",
@@ -129763,6 +130980,12 @@
    "fr": "« {0} » ne s'utilise que sur cet ordinateur, et aucun autre compte ne peut s'y connecter ni y être créé.",
    "where": [
     "ui/screens/OnlineComputer.cpp"
+   ]
+  },
+  {
+   "fr": "« {0} » part vers le jeu : il apparaîtra dans « Envoyés depuis le site ».",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -130150,6 +131373,12 @@
    "fr": "À genoux : son sablier (× 2)",
    "where": [
     "game/raid/bots/TacticColosse.cpp"
+   ]
+  },
+  {
+   "fr": "À jouer",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -132201,6 +133430,12 @@
    ]
   },
   {
+   "fr": "écriture impossible.",
+   "where": [
+    "game/GameServicesSiteQueue.cpp"
+   ]
+  },
+  {
    "fr": "écrit…",
    "where": [
     "server/site/atelier.js"
@@ -132215,6 +133450,7 @@
   {
    "fr": "Éditeur",
    "where": [
+    "server/site/communaute.js",
     "server/site/editor.js",
     "server/site/index.html",
     "ui/screens/AdminEnemiesDelete.cpp",
@@ -132714,6 +133950,12 @@
    "fr": "ÉPINGLÉ",
    "where": [
     "ui/online/CommentsPanel.cpp"
+   ]
+  },
+  {
+   "fr": "Épinglé",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {

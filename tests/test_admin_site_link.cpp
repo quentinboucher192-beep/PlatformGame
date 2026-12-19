@@ -548,6 +548,7 @@ TEST_CASE("admin site link: offline, nothing offered; its texts in English, noth
         "Le navigateur ne s'est pas ouvert : « Copier le lien », puis colle-le dans ton navigateur.",
         "Le navigateur ne s'est pas ouvert et le lien a expiré : ouvre le site à nouveau.",
         "Lien expiré : « Ouvrir le site de gestion » en crée un nouveau.",
+        sitelink::communityLabel(), "Lien expiré : « Ouvrir mon compte sur le site » en crée un nouveau.",
         "Lien copié : colle-le dans la barre d'adresse de ton navigateur (une seule utilisation).", "Le presse-papiers a refusé le lien.",
         "Serveur injoignable : aucun lien créé. Vérifie la connexion, puis réessaie.", "Le serveur a répondu sans lien valable.",
         "Le serveur a refusé la demande."};

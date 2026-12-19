@@ -1473,6 +1473,7 @@ void OnlineService::noteUnread(const Json& data) {
     if (const Json g = jfield(data, "assetsGeneration"); g.is_number_integer()) assetsGeneration_ = std::max<int64_t>(0, g.get<int64_t>());
     if (const Json c = jfield(data, "contentStamp"); c.is_string()) contentStamp_ = c.get<std::string>();
     sitePublications_ = std::max(0, jget<int>(data, "sitePublications", 0));
+    siteQueue_ = std::max(0, jget<int>(data, "siteQueue", 0));
     const int oldTotal = unreadMessages_;
     unreadMessages_ = std::max(0, jget<int>(data, "total", 0));
     // Split and per-conversation counts (an older server sends only the total).

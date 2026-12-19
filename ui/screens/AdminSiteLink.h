@@ -15,6 +15,9 @@
 // Shown to administrators while Cosmic Online is reachable: in the header of « Assets » (AdminAssets) and as a card of
 // the « Tableau de bord » (AdminScene). Keyboard, gamepad and mouse: buttons and a card of the UIContext.
 // Pure parts (the answer read, the steps, the buttons' layout): tests/test_admin_site_link.cpp.
+//
+// 2.175: the same action for every player, « Ouvrir mon compte sur le site » (community: true): POST /api/v1/web/link
+// gives the single-use link of the community site (server/src/web.ts), offered to a player signed in to Cosmic Online.
 
 #include <functional>
 #include <memory>
@@ -32,6 +35,7 @@ class UIContext;
 namespace sitelink {
 
 inline constexpr const char* kRoute = "/api/v1/admin/site/link";
+inline constexpr const char* kCommunityRoute = "/api/v1/web/link";  // 2.175: the community site, for every player
 inline constexpr int kDefaultExpiry = 300;  // seconds, when the server does not say
 inline constexpr int kMaxExpiry = 3600;
 inline constexpr size_t kMaxUrl = 2048;
@@ -40,6 +44,7 @@ inline constexpr size_t kMaxUrl = 2048;
 const char* openLabel();  // « Ouvrir le site de gestion »
 const char* busyLabel();  // « Ouverture… »
 const char* copyLabel();  // « Copier le lien »
+const char* communityLabel();  // « Ouvrir mon compte sur le site »
 
 /// What the server answered, read: a link to open, or why there is none.
 struct Answer {
@@ -83,9 +88,12 @@ public:
     const std::string& message() const { return message_; }
     bool messageIsError() const { return error_; }
     int expiresInSec() const { return expiresIn_; }
+    /// The community site's action: its own words where the action is named.
+    void setCommunity(bool c) { community_ = c; }
 
 private:
     void forget();
+    bool community_ = false;
     State state_ = State::Idle;
     std::string link_;
     double expiresAt_ = 0.0;
@@ -103,7 +111,7 @@ struct ButtonsLayout {
     std::string openShown, busyShown, copyShown;  // the labels as drawn (shortened when there was no room)
     float left = 0.0f;                            // the left edge of what is drawn
 };
-ButtonsLayout buttonsLayout(UIContext& ui, float right, float y, float h, float minLeft, bool copy);
+ButtonsLayout buttonsLayout(UIContext& ui, float right, float y, float h, float minLeft, bool copy, bool community = false);
 
 }  // namespace sitelink
 
@@ -111,9 +119,12 @@ ButtonsLayout buttonsLayout(UIContext& ui, float right, float y, float h, float 
 class AdminSiteLink {
 public:
     /// `say`: the screen's message line; `lostRole`: an answer that means the account is no longer an administrator.
-    AdminSiteLink(GameServices& g, std::function<void(const std::string&, bool)> say, std::function<bool(const ApiResult&)> lostRole);
+    /// `community`: « Ouvrir mon compte sur le site » (any signed-in player, the community site).
+    AdminSiteLink(GameServices& g, std::function<void(const std::string&, bool)> say, std::function<bool(const ApiResult&)> lostRole,
+                  bool community = false);
 
-    /// Offered: an administrator, Cosmic Online reachable (or the action under way, or a link to copy).
+    /// Offered: an administrator (community: a signed-in player), Cosmic Online reachable (or the action under way, or a
+    /// link to copy).
     bool available() const;
     /// « Ouvrir le site de gestion »: asks for a link, then opens it. Nothing while under way.
     void start();
@@ -142,6 +153,7 @@ private:
     std::shared_ptr<int> life_ = std::make_shared<int>(0);
     sitelink::Flow flow_;
     UrlOpener opener_;
+    bool community_ = false;
 };
 
 }  // namespace cosmic

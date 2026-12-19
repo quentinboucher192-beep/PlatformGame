@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <atomic>
 #include <deque>
 #include <functional>
@@ -165,6 +166,10 @@ public:
     void noteContentStamp(const std::string& stamp) { contentStamp_ = stamp; }
     /// The publications this administrator asked from the management site, waiting for this game (0 for a player).
     int sitePublications() const { return sitePublications_; }
+    /// 2.175: the levels this player sent from the community site, waiting for this game (GameServicesSiteQueue.cpp).
+    int siteQueue() const { return siteQueue_; }
+    /// One of them installed: counted down until the next reading of the server.
+    void noteSiteQueueTaken() { siteQueue_ = std::max(0, siteQueue_ - 1); }
     /// 2.80 (docs/RAIDS.md « Tester avec des joueurs invités »): the invitations to an administrator's test of Asterion still to answer
     /// (read with the unread messages, every 30 s, or by the screen that answers them); each new one is
     /// told once by a toast. Entries as the server writes them (raidTests.ts pendingJson).
@@ -467,6 +472,7 @@ private:
     int64_t assetsGeneration_ = -1;          // 2.149
     std::string contentStamp_;               // site editor
     int sitePublications_ = 0;
+    int siteQueue_ = 0;  // 2.175
     Json testInvites_ = Json::array();       // 2.80
     std::set<std::string> testInvitesTold_;  // 2.80: the invitations told (once each: the test and when it was sent)
     // 0305: the invitations' pulse (GET /invitations/pulse), the rooms that invite, the clans' raids that invite.

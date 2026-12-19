@@ -363,6 +363,12 @@ public:
     void updateSitePublications(float dt);
     std::shared_ptr<struct SitePublicationJob> sitePublication_;
     float sitePublicationWait_ = 0.0f;
+    /// 2.175 « Envoyer au jeu » (server/src/web.ts, game/GameServicesSiteQueue.cpp): the levels this player sent from the
+    /// community site, downloaded one at a time and installed at a « moment sûr » (« Niveaux en ligne › Du site »).
+    void updateSiteQueue(float dt);
+    std::shared_ptr<struct SiteQueueJob> siteQueue_;
+    float siteQueueWait_ = 0.0f;
+    std::set<std::string> siteQueueFailed_;  // refused this session (a package not installable): not asked again in a loop
     std::optional<std::string> campaignMedalsAt_;  // 2.166: GET /events campaign_medals_at, as last read
     UIContext ui;
     /// Scripted input for automated runs (see InputScript), applied to the next level started.

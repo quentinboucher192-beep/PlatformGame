@@ -262,6 +262,7 @@ void GameServices::updateCampaignRevisions(float dt) {
                                               campaignRefreshing_))
         refreshCampaignRevisions();
     updateSitePublications(dt);
+    updateSiteQueue(dt);
 }
 
 bool GameServices::atSafeMoment() const {

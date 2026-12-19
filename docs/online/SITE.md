@@ -518,6 +518,44 @@ publique de la même origine (rien n'est inventé quand c'est vide) :
 Un pays masqué par le joueur ne s'affiche pas (l'API le donne déjà `null`) ; les performances en attente ne sont
 jamais classées. Podium des trois premiers, puis les suivants ; FR / EN comme le reste du site.
 
+## Site communautaire (2.175)
+
+`/site/communaute.html` (`communaute.js`, `communaute.css`) : le site de tous les joueurs, pleine largeur, façon
+forum. Les sprites du jeu (Nova, reliques, éclats, portail, créatures des planètes, combinaisons) et les bannières
+des planètes viennent de `communaute-art.css` / `communaute-art.js`, écrits par `python3 tools/site/community_art.py`
+(data URIs : le Worker n'emporte que des fichiers texte, et la CSP du site refuse tout style en ligne : les styles
+calculés passent par le CSSOM, `dom.js`).
+
+Pages : accueil (statistiques `GET /web/stats`, « En direct » `GET /web/activity`, niveaux populaires et récents),
+niveaux (filtres, tri, grille ou liste), page d'un niveau (Envoyer au jeu, `.cplanet`, favori, note, fiche,
+classement vérifié, commentaires avec réponses, réactions et signalements, versions), créateurs, profils (le pays
+seulement s'il est visible), forum, mon espace (file « À jouer », notifications, confidentialité).
+
+**Connexion.** Le compte du jeu, de deux façons : son mot de passe (`POST /web/login`, sans lier d'ordinateur), ou
+dans le jeu « Niveaux en ligne › Ouvrir mon compte sur le site » (`POST /web/link` avec la session du jeu : lien à
+usage unique de 5 minutes, `#web=<jeton>`, échangé par `POST /web/session`). Le serveur garde la session dans le
+cookie `cosmic_web` (HttpOnly, Secure, SameSite=Strict, Path=/api/v1) ; elle n'ouvre que les routes de la liste
+`WEB_ROUTES` (auth.ts : lecture publique, notes, favoris, commentaires, forum, file, notifications, abonnements,
+réglages de confidentialité), jamais l'administration, l'export ni la suppression du compte. Chaque changement
+porte l'en-tête `x-cosmic-site: 1` et l'origine du site (CSRF). Une requête avec ce cookie n'est jamais mise en
+cache de bord.
+
+**Envoyer au jeu.** `POST /web/queue {level_id}` met un niveau publié dans la file du joueur (50 au plus ; renvoyé :
+téléchargé de nouveau). Le jeu du même compte voit `siteQueue` dans `GET /social/unread` (toutes les 30 s),
+lit `GET /web/queue?pending=1`, télécharge le paquet, l'installe à un « moment sûr » avec les vérifications de tout
+paquet (`game/GameServicesSiteQueue.cpp`), puis `POST /web/queue/{id}/delivered` : le site affiche « Installé » et
+le niveau est dans « Niveaux en ligne › Du site ». Un paquet refusé reste « En attente du jeu » (dit dans le jeu).
+
+**Fiche.** `PATCH /community/levels/{id} {title?, description?, difficulty?}` : l'auteur seul, sans nouvelle version
+(le niveau, ses records et ses notes ne changent pas).
+
+## Forum (2.175)
+
+Catégories fixes (`forum.ts` : annonces — l'équipe seule —, niveaux, speedrun, éditeur, entraide, idées, coop,
+hors-sujet). Un sujet (`POST /forum/categories/{c}/topics {title, body}`) est un fil du moteur de commentaires
+(`forum_posts`, `FORUM_STORE` de workshop.ts) : mêmes réponses, réactions, modifications, signalements et
+modération que les commentaires des niveaux. Son auteur ou un administrateur le ferme (`DELETE /forum/topics/{id}`).
+
 ## Fichiers et routes
 
 | Fichier | Rôle |

@@ -20,6 +20,7 @@
 #include "ui/screens/CoopGameScene.h"
 #include "ui/screens/LevelPowerKeysScene.h"
 #include "ui/screens/MenuBackground.h"
+#include "ui/screens/AdminSiteLink.h"
 #include "ui/screens/CoopBoards.h"
 #include "ui/screens/Navigation.h"
 #include "ui/screens/OnlineNav.h"
@@ -30,8 +31,9 @@ namespace cosmic {
 
 namespace {
 
-const char* kSorts[] = {"popular", "hardest", "recent", "top", "friends", "search", "mine", "favorites"};
-constexpr int kSearchTab = 5, kFriendsTab = 4, kMineTab = 6, kFavoritesTab = 7;
+// 2.175 « Du site »: the levels sent from the community site (« Envoyer au jeu »), downloaded by GameServicesSiteQueue.cpp.
+const char* kSorts[] = {"popular", "hardest", "recent", "top", "friends", "search", "mine", "favorites", "sent"};
+constexpr int kSearchTab = 5, kFriendsTab = 4, kMineTab = 6, kFavoritesTab = 7, kSentTab = 8;
 const char* kFavSorts[] = {"added", "title", "rating", "downloads", "updated"};
 const std::vector<std::string> kFavSortLabels = {"Ajout le plus récent", "Titre", "Mieux notés", "Plus téléchargés", "Mis à jour récemment"};
 const char* kFavFilters[] = {"all", "available", "unavailable"};
@@ -82,7 +84,7 @@ public:
         }
         // Automated screenshots: "tab:N" opens a list, "creators" the creator search.
         if (g_.onlineOpen.rfind("tab:", 0) == 0) {
-            tab_ = std::clamp(std::atoi(g_.onlineOpen.c_str() + 4), 0, kFavoritesTab);
+            tab_ = std::clamp(std::atoi(g_.onlineOpen.c_str() + 4), 0, kSentTab);
             g_.onlineOpen.clear();
         } else if (g_.onlineOpen == "creators") {
             tab_ = kSearchTab;
@@ -101,6 +103,7 @@ public:
 
     void update(float dt) override {
         bg_.update(dt);
+        site_.update();
         requireAccount();
         if (autoPlay_ && !levels_.empty() && selected_.empty()) openLevel(jstr(levels_[0], "id"));
         if (autoPlay_ && detail_.contains("level") && !working_) {
@@ -170,6 +173,7 @@ private:
         if (busy_) return;
         std::string sort = kSorts[tab_];
         if (tab_ == kFavoritesTab) return loadFavorites(more);
+        if (tab_ == kSentTab) return loadSent();
         if (tab_ == kSearchTab && searchCreators_) return loadCreators(more);
         if (sort == "search" && query_.size() < 2) {
             levels_ = Json::array();
@@ -217,6 +221,22 @@ private:
                 else
                     levels_ = list;
                 nextOffset_ = r.meta.is_object() && r.meta.contains("next_offset") && r.meta["next_offset"].is_number() ? r.meta["next_offset"].get<int>() : -1;
+            }),
+            false);
+    }
+
+    /// « Du site »: everything sent from the community site, newest first (delivered or still waiting for this game).
+    void loadSent() {
+        busy_ = true;
+        int gen = ++generation_;
+        g_.online.get(
+            "/api/v1/web/queue", OnlineService::guard(life_, [this, gen](const ApiResult& r) {
+                if (gen != generation_) return;
+                busy_ = false;
+                loaded_ = true;
+                if (!r.ok) return say(r.message, true);
+                levels_ = jfield(r.data, "queue", Json::array());
+                nextOffset_ = -1;
             }),
             false);
     }
@@ -428,6 +448,9 @@ private:
         ui.label("Niveaux de la communauté", {ui.s(32) + tsz.x + ui.s(18), header_.center().y + ui.s(3)}, 19, ui.theme().textDim, Align::Left,
                  FontFace::Body, VAlign::Middle);
         ui_.drawConnection({zoneD_.right() - ui.s(240), header_.center().y});
+        // 2.175: « Ouvrir mon compte sur le site » (the community site, signed in), left of the connection.
+        const float titleEnd = ui.s(32) + tsz.x + ui.s(18) + ui.text().measure(i18n::tr("Niveaux de la communauté"), FontFace::Body, ui.s(19)).x + ui.s(24);
+        site_.drawButtons(ui, zoneD_.right() - ui.s(256), header_.center().y - ui.s(20), ui.s(40), titleEnd);
     }
 
     void drawList() {
@@ -437,7 +460,7 @@ private:
         ui.pushId("levels/list");
         int tab = tab_;
         ui.tabs("tabs", {zoneL_.x + ui.s(12), zoneL_.y + ui.s(12), zoneL_.w - ui.s(24), ui.s(40)},
-                {"Populaires", "Plus durs", "Récents", "Mieux notés", "Amis", "Recherche", "Les miens", "Favoris"}, tab);
+                {"Populaires", "Plus durs", "Récents", "Mieux notés", "Amis", "Recherche", "Les miens", "Favoris", "Du site"}, tab);
         if (tab != tab_) {
             tab_ = tab;
             levels_ = Json::array();
@@ -480,6 +503,7 @@ private:
                                 : tab_ == kSearchTab ? (query_.size() < 2 ? "Tapez au moins deux lettres." : "Aucun niveau ne correspond.")
                                 : tab_ == kFriendsTab ? "Vos amis n'ont pas encore publié de niveau."
                                 : tab_ == kMineTab ? "Vous n'avez rien publié : ATELIER → Mes niveaux → Publier."
+                                : tab_ == kSentTab ? "Rien reçu du site : sur le site communautaire, « Envoyer au jeu » met un niveau ici."
                                 : tab_ == kFavoritesTab ? (favFilter_ == 0 ? "Aucun favori : ouvrez un niveau et choisissez « Ajouter aux favoris »."
                                                                            : "Aucun favori dans cette catégorie.")
                                             : "Aucun niveau publié pour l'instant : soyez le premier (ATELIER → Mes niveaux → Publier).";
@@ -493,7 +517,8 @@ private:
         ui.beginScroll("cards", view, content);
         float cy = view.y - ui.scrollOffset();
         for (const auto& l : levels_) {
-            std::string id = jstr(l, tab_ == kFavoritesTab ? "level_id" : "id");
+            std::string id = jstr(l, tab_ == kFavoritesTab || tab_ == kSentTab ? "level_id" : "id");
+            const bool listed = tab_ != kFavoritesTab && tab_ != kSentTab;  // a list of the server's cards (its status shown)
             Rect row{view.x, cy, view.w - ui.s(12), rh};
             if (tab_ == kSearchTab && searchCreators_) {
                 if (cy > view.y - rh && cy < view.bottom()) drawCreator(l, id, row);
@@ -529,7 +554,10 @@ private:
                              FontFace::Bold, VAlign::Middle);
                 }
                 std::string sub;
-                if (tab_ == kFavoritesTab) {
+                if (tab_ == kSentTab) {
+                    sub = "par " + jstr(l.value("author", Json::object()), "username") + "  ·  v" + std::to_string(jget<int>(l, "version", 1)) +
+                          "  ·  envoyé " + OnlineUi::ageOf(jstr(l, "sent_at"));
+                } else if (tab_ == kFavoritesTab) {
                     sub = "par " + jstr(l, "author_name") + "  ·  v" + std::to_string(jget<int>(l, "version", 1)) + "  ·  favori " +
                           OnlineUi::ageOf(jstr(l, "favorited_at"));
                 } else {
@@ -538,11 +566,21 @@ private:
                     sub = "par " + jstr(a, "username") + "  ·  " + (pl ? pl->name : jstr(l, "planet")) + "  ·  v" + std::to_string(jget<int>(l, "version", 1));
                 }
                 float subRoom = room;
-                if (tab_ != kFavoritesTab && jstr(l, "status") != "published")
+                if (listed && jstr(l, "status") != "published")
                     subRoom -= ui.text().measure("masqué (signalements)", FontFace::Bold, ui.s(14)).x + ui.s(20);
                 ui.label(sub, {tx, row.y + ui.s(52)}, ui.fitFont(sub, FontFace::Body, 15, subRoom), ui.theme().textDim, Align::Left, FontFace::Body,
                          VAlign::Middle);
                 std::string stats;
+                if (tab_ == kSentTab) {
+                    // What the game did with it, never a number the queue does not give.
+                    stats = !jget<bool>(l, "available", true) ? "Retiré par son auteur."
+                            : jstr(l, "delivered_at").empty() ? "En attente : le jeu le télécharge tout seul."
+                                                              : "Installé : ouvrez-le pour jouer.";
+                    ui.label(stats, {tx, row.y + ui.s(78)}, ui.fitFont(stats, FontFace::Body, 14, room), ui.theme().warm, Align::Left, FontFace::Body,
+                             VAlign::Middle);
+                    cy += rh + gap;
+                    continue;
+                }
                 if (extreme) {
                     const Json& vf = l.value("verified", Json());
                     if (vf.is_object()) stats = "Vérifié par " + (jstr(vf, "player").empty() ? std::string("un joueur") : jstr(vf, "player")) + "  ·  ";
@@ -562,7 +600,7 @@ private:
                 if (l.contains("best") && l["best"].is_object())
                     ui.label("Record " + timeText(jget<int64_t>(l["best"], "time_ms", 0)) + " · " + jstr(l["best"], "player"),
                              {row.right() - ui.s(14), row.y + ui.s(24)}, 14, ui.theme().accent, Align::Right, FontFace::Bold, VAlign::Middle);
-                if (tab_ != kFavoritesTab && jstr(l, "status") != "published")
+                if (listed && jstr(l, "status") != "published")
                     ui.label(jstr(l, "status") == "hidden" ? "masqué (signalements)" : "brouillon", {row.right() - ui.s(14), row.y + ui.s(52)}, 14,
                              ui.theme().danger, Align::Right, FontFace::Bold, VAlign::Middle);
             }
@@ -1008,6 +1046,8 @@ private:
     MenuBackground bg_;
     std::string fetchingReplay_;  // record whose replay is downloading
     std::shared_ptr<int> life_ = std::make_shared<int>(0);
+    /// 2.175: « Ouvrir mon compte sur le site » (AdminSiteLink for every player: the community site).
+    AdminSiteLink site_{g_, [this](const std::string& m, bool e) { say(m, e); }, nullptr, true};
     std::string wanted_;
     bool accountAsked_ = false;
     Rect header_, zoneA_, zoneL_, zoneD_;

@@ -19,6 +19,7 @@ namespace sitelink {
 const char* openLabel() { return "Ouvrir le site de gestion"; }
 const char* busyLabel() { return "Ouverture…"; }
 const char* copyLabel() { return "Copier le lien"; }
+const char* communityLabel() { return "Ouvrir mon compte sur le site"; }
 
 bool acceptableUrl(const std::string& url) {
     if (url.empty() || url.size() > kMaxUrl) return false;
@@ -153,7 +154,7 @@ void Flow::tick(double now) {
     if (state_ != State::BrowserFailed || now < expiresAt_) return;
     forget();
     state_ = State::Idle;
-    message_ = "Lien expiré : « Ouvrir le site de gestion » en crée un nouveau.";
+    message_ = community_ ? "Lien expiré : « Ouvrir mon compte sur le site » en crée un nouveau." : "Lien expiré : « Ouvrir le site de gestion » en crée un nouveau.";
     error_ = false;
 }
 
@@ -167,9 +168,9 @@ void Flow::copied(bool ok) {
 
 // ------------------------------------------------------------------------------ the buttons
 
-ButtonsLayout buttonsLayout(UIContext& ui, float right, float y, float h, float minLeft, bool copy) {
+ButtonsLayout buttonsLayout(UIContext& ui, float right, float y, float h, float minLeft, bool copy, bool community) {
     ButtonsLayout L;
-    const std::string open = openLabel(), busy = busyLabel(), cp = copyLabel();
+    const std::string open = community ? communityLabel() : openLabel(), busy = busyLabel(), cp = copyLabel();
     const float pad = ui.s(30), gap = ui.s(10);
     auto measure = [&](const std::string& t, float f) { return ui.text().measure(t, FontFace::Bold, ui.s(f)).x; };
     float ow = 0.0f, cw = 0.0f;
@@ -208,15 +209,18 @@ ButtonsLayout buttonsLayout(UIContext& ui, float right, float y, float h, float 
 
 // ------------------------------------------------------------------------------ the action
 
-AdminSiteLink::AdminSiteLink(GameServices& g, std::function<void(const std::string&, bool)> say, std::function<bool(const ApiResult&)> lostRole)
-    : g_(g), say_(std::move(say)), lostRole_(std::move(lostRole)) {}
+AdminSiteLink::AdminSiteLink(GameServices& g, std::function<void(const std::string&, bool)> say, std::function<bool(const ApiResult&)> lostRole,
+                             bool community)
+    : g_(g), say_(std::move(say)), lostRole_(std::move(lostRole)), community_(community) {
+    flow_.setCommunity(community);
+}
 
 double AdminSiteLink::now() const {
     return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
 }
 
 bool AdminSiteLink::available() const {
-    if (!g_.online.isAdmin()) return false;
+    if (community_ ? !g_.online.loggedIn() : !g_.online.isAdmin()) return false;
     if (flow_.busy() || canCopy()) return true;  // under way, or a link in hand: never hidden meanwhile
     const OnlineState s = g_.online.state();
     return s == OnlineState::Online || s == OnlineState::Connecting || s == OnlineState::Idle;
@@ -226,7 +230,7 @@ void AdminSiteLink::start() {
     if (!flow_.start()) return;
     // The game's session (OnlineService: its network thread, the access token renewed when needed); the answer is
     // never cached (a POST) nor logged.
-    g_.online.send("POST", sitelink::kRoute, Json::object(), OnlineService::guard(life_, [this](const ApiResult& r) { answer(r); }));
+    g_.online.send("POST", community_ ? sitelink::kCommunityRoute : sitelink::kRoute, Json::object(), OnlineService::guard(life_, [this](const ApiResult& r) { answer(r); }));
 }
 
 void AdminSiteLink::answer(const ApiResult& r) {
@@ -263,7 +267,7 @@ bool AdminSiteLink::copy() {
 
 float AdminSiteLink::drawButtons(UIContext& ui, float right, float y, float h, float minLeft) {
     if (!available()) return right;
-    const sitelink::ButtonsLayout L = sitelink::buttonsLayout(ui, right, y, h, minLeft, canCopy());
+    const sitelink::ButtonsLayout L = sitelink::buttonsLayout(ui, right, y, h, minLeft, canCopy(), community_);
     drawButtons(ui, L);
     return L.left;
 }

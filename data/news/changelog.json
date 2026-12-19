@@ -1,4 +1,10 @@
 {
+  "2.175.0": [
+    "Site communautaire : niveaux des joueurs, classements vérifiés, commentaires, notes, favoris, créateurs, profils et forum, avec le même compte que dans le jeu.",
+    "« Envoyer au jeu » sur le site : le jeu connecté au même compte télécharge et installe le niveau tout seul (Niveaux en ligne › Du site).",
+    "Niveaux en ligne › « Ouvrir mon compte sur le site » : le site s'ouvre déjà connecté (lien à usage unique de 5 minutes).",
+    "L'auteur d'un niveau en ligne peut modifier sa fiche (titre, description, difficulté) depuis le site, sans nouvelle version."
+  ],
   "2.174.0": [
     "Reliques : leurs cases s'affichent sous les pouvoirs pendant la partie, dans le bandeau du menu pause et sur une ligne « Reliques secrètes » de l'écran de fin (trouvées dans cette partie, déjà trouvées, ou pas encore).",
     "Campagne : les niveaux aussi s'ouvrent un par un. Chacun demande le niveau précédent et quelques étoiles de médailles de plus. Les sauvegardes existantes suivent maintenant la même progression (les records sont gardés).",
