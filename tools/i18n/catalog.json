@@ -4798,6 +4798,12 @@
    ]
   },
   {
+   "fr": "Aller au classement",
+   "where": [
+    "server/site/classements.html"
+   ]
+  },
+  {
    "fr": "Aller au contenu",
    "where": [
     "server/site/index.html"
@@ -9802,6 +9808,12 @@
    ]
   },
   {
+   "fr": "Aucun niveau classé pour l'instant.",
+   "where": [
+    "server/site/classements.js"
+   ]
+  },
+  {
    "fr": "Aucun niveau de campagne sur le serveur.",
    "where": [
     "ui/screens/AdminCampaign.cpp"
@@ -9856,10 +9868,22 @@
    ]
   },
   {
+   "fr": "Aucun niveau en ligne publié pour l'instant.",
+   "where": [
+    "server/site/classements.js"
+   ]
+  },
+  {
    "fr": "Aucun niveau EXTRÊME classé pour l'instant.",
    "where": [
     "ui/screens/ClanScene.cpp",
     "ui/screens/PlayerProfileScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun niveau EXTRÊME publié pour l'instant.",
+   "where": [
+    "server/site/classements.js"
    ]
   },
   {
@@ -15725,6 +15749,7 @@
     "editors/level_editor/LevelEditorMenus.cpp",
     "game/coop/CoopLevels.cpp",
     "game/coop/CoopLevels.h",
+    "server/site/classements.html",
     "server/site/journal.js",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminEnemiesDelete.cpp",
@@ -19547,6 +19572,12 @@
    ]
   },
   {
+   "fr": "Chaque niveau rapporte jusqu'à 1 000 points : le record du monde vaut 1 000, les autres temps en proportion.",
+   "where": [
+    "server/site/classements.js"
+   ]
+  },
+  {
    "fr": "Chaque partie",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
@@ -20036,6 +20067,7 @@
    "where": [
     "editors/level_editor/LevelEditorChat.cpp",
     "server/site/avis.js",
+    "server/site/classements.html",
     "server/site/events.js",
     "server/site/index.html",
     "server/site/journal.js",
@@ -21582,6 +21614,7 @@
   {
    "fr": "Classements",
    "where": [
+    "server/site/classements.html",
     "ui/screens/AdminCreations.cpp",
     "ui/screens/OnlineAccountScene.cpp",
     "ui/screens/OnlineSettingsScene.cpp"
@@ -21643,6 +21676,12 @@
    ]
   },
   {
+   "fr": "Classements publics",
+   "where": [
+    "server/site/index.html"
+   ]
+  },
+  {
    "fr": "CLASSEMENTS s'ouvre sans se figer : globe, décors et aperçus des niveaux se chargent en arrière-plan, et les aperçus sont gardés sur le disque.",
    "where": [
     "data/news/changelog.json"
@@ -21670,6 +21709,12 @@
    "fr": "Classique",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Classé à la progression calculée par le serveur depuis le replay : parcours, boss, vagues. 100 % : niveau terminé.",
+   "where": [
+    "server/site/classements.js"
    ]
   },
   {
@@ -26002,6 +26047,12 @@
     "editors/level_editor/LevelEditorFiles.cpp",
     "editors/level_editor/LevelEditorScene.cpp",
     "packaging/PackageExporter.cpp"
+   ]
+  },
+  {
+   "fr": "COSMIC PLATFORMER · Classements",
+   "where": [
+    "server/site/classements.js"
    ]
   },
   {
@@ -40460,6 +40511,7 @@
   {
    "fr": "EXTRÊME",
    "where": [
+    "server/site/classements.html",
     "ui/screens/ChallengeUi.cpp",
     "ui/screens/NotificationsScene.cpp",
     "ui/widgets/CosmicStyle2.cpp",
@@ -40489,6 +40541,12 @@
    "fr": "EXTRÊME · progression",
    "where": [
     "game/coop/CoopLevels.cpp"
+   ]
+  },
+  {
+   "fr": "EXTRÊME · une seule vie",
+   "where": [
+    "server/site/classements.js"
    ]
   },
   {
@@ -51967,6 +52025,12 @@
    ]
   },
   {
+   "fr": "Joueur masqué",
+   "where": [
+    "server/site/classements.js"
+   ]
+  },
+  {
    "fr": "Joueur n°{0}",
    "where": [
     "ui/online/OnlineWidgets.cpp"
@@ -52052,6 +52116,7 @@
   {
    "fr": "Joueurs",
    "where": [
+    "server/site/classements.html",
     "server/site/status.js",
     "ui/screens/AdminDashboard.cpp",
     "ui/screens/AdminNav.cpp",
@@ -62295,6 +62360,12 @@
    ]
   },
   {
+   "fr": "Le serveur ne répond pas pour l'instant.",
+   "where": [
+    "server/site/classements.js"
+   ]
+  },
+  {
    "fr": "Le serveur ne répond pas.",
    "where": [
     "game/online/AssetOverrideSync.cpp"
@@ -64813,6 +64884,12 @@
    "fr": "les meilleurs temps du défi, avec leur palier.",
    "where": [
     "ui/screens/ChallengesScene.cpp"
+   ]
+  },
+  {
+   "fr": "Les meilleurs temps et les meilleurs joueurs du système Kepler-Voss, vérifiés par le serveur.",
+   "where": [
+    "server/site/classements.html"
    ]
   },
   {
@@ -68579,6 +68656,12 @@
    "fr": "Meilleur temps",
    "where": [
     "ui/screens/PlanetMapScene.cpp"
+   ]
+  },
+  {
+   "fr": "Meilleur temps de chaque joueur sur la version actuelle du niveau.",
+   "where": [
+    "server/site/classements.js"
    ]
   },
   {
@@ -72947,6 +73030,12 @@
    ]
   },
   {
+   "fr": "Niveau en ligne · par {0}",
+   "where": [
+    "server/site/classements.js"
+   ]
+  },
+  {
    "fr": "Niveau en route…",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -73506,6 +73595,7 @@
   {
    "fr": "Niveaux en ligne",
    "where": [
+    "server/site/classements.html",
     "ui/screens/AdminCalendar.cpp"
    ]
   },
@@ -78269,6 +78359,7 @@
   {
    "fr": "par {0}",
    "where": [
+    "server/site/classements.js",
     "ui/screens/DownloadedReplaysUi.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/PlanetMapScene.cpp",
@@ -81315,6 +81406,12 @@
    ]
   },
   {
+   "fr": "Personne n'est encore classé ici.",
+   "where": [
+    "server/site/classements.js"
+   ]
+  },
+  {
    "fr": "Personne n'est encore classé. Toute tentative compte, même sans arriver au bout.",
    "where": [
     "ui/screens/RaceScene.cpp"
@@ -81324,6 +81421,12 @@
    "fr": "Personne ne l'a encore combattu.",
    "where": [
     "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
+   "fr": "Personne ne l'a encore terminé",
+   "where": [
+    "server/site/classements.js"
    ]
   },
   {
@@ -83834,6 +83937,12 @@
    ]
   },
   {
+   "fr": "Podium",
+   "where": [
+    "server/site/classements.js"
+   ]
+  },
+  {
    "fr": "Poids (probabilité)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -84234,6 +84343,12 @@
     "ui/screens/ClanScene.cpp",
     "ui/screens/OnlineRankingScene.cpp",
     "ui/screens/PlayerProfileScene.cpp"
+   ]
+  },
+  {
+   "fr": "Points cosmiques",
+   "where": [
+    "server/site/classements.js"
    ]
   },
   {
@@ -98439,6 +98554,12 @@
    ]
   },
   {
+   "fr": "sans chute",
+   "where": [
+    "server/site/classements.js"
+   ]
+  },
+  {
    "fr": "Sans clan",
    "where": [
     "ui/screens/ClanScene.cpp"
@@ -101251,6 +101372,12 @@
    "fr": "Seules les parties vérifiées par Cosmic Online comptent ; une récompense débloquée est annoncée par une notification et dans « Nouvelles récompenses ».",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Seules les performances vérifiées sont classées ; les pays masqués par les joueurs restent masqués.",
+   "where": [
+    "server/site/classements.html"
    ]
   },
   {
@@ -106978,6 +107105,12 @@
    ]
   },
   {
+   "fr": "Temps dont le replay a été vérifié par le serveur, version actuelle du niveau.",
+   "where": [
+    "server/site/classements.js"
+   ]
+  },
+  {
    "fr": "Temps du combat",
    "where": [
     "ui/screens/BossTrainingScene.cpp"
@@ -108157,6 +108290,12 @@
    "fr": "Terminé depuis le départ ({0})",
    "where": [
     "ui/screens/CommunityPublishScene.cpp"
+   ]
+  },
+  {
+   "fr": "Terminé en {0}",
+   "where": [
+    "server/site/classements.js"
    ]
   },
   {
@@ -110416,6 +110555,12 @@
    "fr": "Tous les niveaux ({0})",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
+   "fr": "Tous les niveaux classés",
+   "where": [
+    "server/site/classements.js"
    ]
   },
   {
@@ -121101,6 +121246,7 @@
   {
    "fr": "Vérifié par {0}",
    "where": [
+    "server/site/classements.js",
     "ui/screens/OnlineLevelsScene.cpp"
    ]
   },
@@ -123701,6 +123847,7 @@
   {
    "fr": "{0} boss vaincus",
    "where": [
+    "server/site/classements.js",
     "ui/screens/ResultsScene.cpp"
    ]
   },
@@ -123853,6 +124000,12 @@
    "fr": "{0} changements d'essai, visibles seulement par toi. Le jeu reprend dès qu'ils sont copiés sur ton PC.",
    "where": [
     "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} chutes",
+   "where": [
+    "server/site/classements.js"
    ]
   },
   {
@@ -126189,6 +126342,12 @@
    ]
   },
   {
+   "fr": "{0} niveaux · {1}",
+   "where": [
+    "server/site/classements.js"
+   ]
+  },
+  {
    "fr": "{0} niveaux × {1} tranches",
    "where": [
     "ui/screens/StatisticsScene.cpp"
@@ -126393,6 +126552,12 @@
    ]
   },
   {
+   "fr": "{0} participants",
+   "where": [
+    "server/site/classements.js"
+   ]
+  },
+  {
    "fr": "{0} participe au raid commun {1} : inscrivez-vous",
    "where": [
     "server/src/notifications.ts"
@@ -126580,6 +126745,7 @@
    "fr": "{0} pts",
    "where": [
     "game/online/Clans.cpp",
+    "server/site/classements.js",
     "ui/screens/OnlineRankingScene.cpp",
     "ui/screens/RaidResultsScene.cpp",
     "ui/screens/StatisticsScene.cpp"

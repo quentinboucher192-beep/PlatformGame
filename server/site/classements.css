@@ -1,0 +1,130 @@
+/* Public rankings of COSMIC PLATFORMER: the game's night sky, its planets' colours, a podium. System fonts only. */
+:root {
+  --bg: #060914;
+  --panel: rgba(16, 22, 44, .78);
+  --panel-2: rgba(28, 38, 70, .85);
+  --border: rgba(120, 160, 220, .18);
+  --text: #e8f0fa;
+  --dim: #93a6c2;
+  --accent: #39f0d8;
+  --gold: #ffd36b;
+  --silver: #cfdbea;
+  --bronze: #e39a5f;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 var(--font); }
+body { min-height: 100vh; overflow-x: hidden; }
+a { color: inherit; }
+.dim { color: var(--dim); }
+.small { font-size: .85rem; }
+.center { text-align: center; }
+.skip { position: absolute; left: -9999px; top: 0; background: var(--accent); color: var(--bg); padding: .5rem 1rem; z-index: 10; }
+.skip:focus { left: 1rem; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+.noscript { padding: 1rem; color: var(--gold); }
+
+/* The sky: three layers of stars drifting at their own pace, and two nebulae. */
+.sky { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60vmax 40vmax at 15% 10%, rgba(120, 60, 200, .22), transparent 70%),
+    radial-gradient(50vmax 35vmax at 90% 30%, rgba(57, 240, 216, .12), transparent 70%),
+    radial-gradient(70vmax 50vmax at 50% 110%, rgba(255, 138, 61, .10), transparent 70%), var(--bg); }
+.sky i { position: absolute; inset: -50%; background-repeat: repeat; animation: drift 240s linear infinite; }
+.sky i:nth-child(1) { background-image: radial-gradient(1px 1px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 140px 90px, #cfe, transparent), radial-gradient(1px 1px at 80px 160px, #fff, transparent); background-size: 200px 200px; opacity: .55; }
+.sky i:nth-child(2) { background-image: radial-gradient(1.5px 1.5px at 60px 50px, #fff, transparent), radial-gradient(1.5px 1.5px at 250px 220px, #ffe9b0, transparent); background-size: 320px 320px; opacity: .6; animation-duration: 160s; }
+.sky i:nth-child(3) { background-image: radial-gradient(2px 2px at 120px 140px, #bff, transparent); background-size: 520px 520px; opacity: .7; animation-duration: 110s; animation-name: drift, twinkle; }
+@keyframes drift { to { transform: translate3d(-200px, 120px, 0); } }
+@keyframes twinkle { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .sky i { animation: none; } }
+
+/* Header */
+.hero { max-width: 1080px; margin: 0 auto; padding: 1.4rem 1rem .6rem; }
+.hero-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.hero-game { font-weight: 800; letter-spacing: .28em; font-size: .78rem; color: var(--accent); text-shadow: 0 0 12px rgba(57, 240, 216, .6); }
+.lang { background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: .25rem .8rem; font: inherit; font-size: .8rem; cursor: pointer; }
+.lang:hover { border-color: var(--accent); }
+h1 { margin: .6rem 0 .2rem; font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.05; font-weight: 900; letter-spacing: .02em;
+  background: linear-gradient(100deg, #fff 10%, var(--gold) 45%, #ff8a3d 70%, #c9a2ff 95%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 4px 24px rgba(255, 211, 107, .25)); }
+.hero-sub { margin: 0 0 1.1rem; color: var(--dim); max-width: 60ch; }
+.tabs { display: flex; flex-wrap: wrap; gap: .5rem; }
+.tabs a { display: inline-flex; align-items: center; gap: .45rem; padding: .55rem 1rem; border-radius: 999px; text-decoration: none; font-weight: 650;
+  background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(6px); transition: transform .15s, border-color .15s, background .15s; }
+.tabs a:hover { transform: translateY(-1px); border-color: rgba(57, 240, 216, .5); }
+.tabs a[aria-current="page"] { background: linear-gradient(135deg, rgba(57, 240, 216, .25), rgba(201, 162, 255, .25)); border-color: var(--accent); box-shadow: 0 0 18px rgba(57, 240, 216, .25); }
+.tab-ico { color: var(--gold); }
+
+main { max-width: 1080px; margin: 0 auto; padding: .6rem 1rem 2rem; display: grid; gap: 1rem; }
+
+/* The choice: planets and their levels, EXTRÊME levels, online cards. */
+.picker:empty { display: none; }
+.picker { display: grid; gap: .7rem; }
+.planet { display: grid; grid-template-columns: minmax(9rem, max-content) 1fr; align-items: center; gap: .6rem; padding: .55rem .8rem; border-radius: 14px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 14%, transparent), transparent 60%), var(--panel); border: 1px solid var(--border); }
+.planet-name { display: inline-flex; align-items: center; gap: .5rem; font-weight: 800; color: var(--c); overflow-wrap: anywhere; }
+.orb { width: 1.1rem; height: 1.1rem; border-radius: 50%; flex: none; background: radial-gradient(circle at 35% 30%, #fff, var(--c) 45%, color-mix(in srgb, var(--c) 30%, #000) 100%); box-shadow: 0 0 12px var(--c); }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chips.wide { padding: .2rem 0; }
+.chip { display: inline-grid; padding: .35rem .75rem; border-radius: 10px; text-decoration: none; background: var(--panel-2); border: 1px solid var(--border); max-width: 100%; transition: border-color .15s, transform .15s; }
+.chip:hover { border-color: var(--c, var(--accent)); transform: translateY(-1px); }
+.chip.on { border-color: var(--c, var(--accent)); box-shadow: 0 0 0 1px var(--c, var(--accent)), 0 0 16px color-mix(in srgb, var(--c, var(--accent)) 40%, transparent); }
+.chip-label { font-weight: 650; overflow-wrap: anywhere; }
+.chip-sub { font-size: .75rem; color: var(--dim); overflow-wrap: anywhere; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .6rem; }
+.card { display: grid; gap: .2rem; padding: .45rem; border-radius: 12px; text-decoration: none; background: var(--panel); border: 1px solid var(--border); transition: transform .15s, border-color .15s; min-width: 0; }
+.card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.card.on { border-color: var(--accent); box-shadow: 0 0 18px rgba(57, 240, 216, .3); }
+.card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: #0b1124; }
+.card-title { font-weight: 700; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-sub { font-size: .75rem; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The board */
+.board { padding: 1.2rem; border-radius: 20px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(8px); min-height: 14rem; outline: none; transition: opacity .2s; }
+.board.loading { opacity: .55; }
+.board-head { border-left: 4px solid var(--c, var(--accent)); padding-left: .8rem; margin-bottom: 1rem; }
+.board-head h2 { margin: .1rem 0; font-size: clamp(1.3rem, 3.5vw, 1.9rem); overflow-wrap: anywhere; }
+.kicker { text-transform: uppercase; letter-spacing: .14em; font-size: .72rem; font-weight: 800; color: var(--c, var(--accent)); }
+.facts { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: -.4rem 0 1rem; color: var(--dim); font-size: .88rem; }
+.gold { color: var(--gold); }
+
+.podium { list-style: none; margin: 0 0 1.2rem; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: .6rem; }
+.step { display: grid; justify-items: center; text-align: center; gap: .25rem; min-width: 0; animation: rise .5s ease-out both; }
+.step.r1 { animation-delay: .15s; } .step.r3 { animation-delay: .05s; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .step { animation: none; } }
+.step .who { font-weight: 750; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.step .val { font-size: clamp(1rem, 2.6vw, 1.35rem); font-variant-numeric: tabular-nums; }
+.step .sub { font-size: .75rem; color: var(--dim); max-width: 100%; overflow-wrap: anywhere; }
+.medal { width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 50%; font-weight: 900; color: #1b1406; background: var(--m); box-shadow: 0 0 16px var(--m); }
+.plinth { width: 100%; border-radius: 12px 12px 4px 4px; background: linear-gradient(180deg, color-mix(in srgb, var(--m) 55%, transparent), color-mix(in srgb, var(--m) 10%, transparent)); border: 1px solid color-mix(in srgb, var(--m) 60%, transparent); margin-top: .3rem; }
+.r1 { --m: var(--gold); } .r1 .plinth { height: 6rem; } .r1 .val { color: var(--gold); }
+.r2 { --m: var(--silver); } .r2 .plinth { height: 4.2rem; }
+.r3 { --m: var(--bronze); } .r3 .plinth { height: 3rem; }
+
+.av { width: 2.2rem; height: 2.2rem; border-radius: 50%; flex: none; display: grid; place-items: center; font-weight: 800; object-fit: cover;
+  background: linear-gradient(135deg, hsl(var(--h, 200) 70% 55%), hsl(calc(var(--h, 200) + 60) 70% 35%)); color: #fff; }
+.av.big { width: 3.6rem; height: 3.6rem; font-size: 1.3rem; box-shadow: 0 0 0 3px var(--m, transparent), 0 0 18px var(--m, transparent); }
+.flag { font-size: .95em; }
+
+.rows { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.row { display: grid; grid-template-columns: 2.4rem auto minmax(0, 1fr) minmax(0, auto) auto; align-items: center; gap: .6rem; padding: .45rem .7rem; border-radius: 12px; background: var(--panel-2); border: 1px solid transparent; }
+.row:hover { border-color: var(--border); }
+.row .rank { font-weight: 800; color: var(--dim); text-align: right; font-variant-numeric: tabular-nums; }
+.row .who { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .sub { font-size: .78rem; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .val { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.empty { display: grid; justify-items: center; gap: .3rem; padding: 2.5rem 1rem; text-align: center; color: var(--dim); }
+.empty-ico { font-size: 2rem; color: var(--gold); }
+
+.foot { max-width: 1080px; margin: 0 auto; padding: 0 1rem 2rem; color: var(--dim); font-size: .8rem; text-align: center; }
+
+@media (max-width: 640px) {
+  .planet { grid-template-columns: 1fr; }
+  .row { grid-template-columns: 2rem auto minmax(0, 1fr) auto; }
+  .row .sub { display: none; }
+  .podium { gap: .35rem; }
+  .av.big { width: 2.8rem; height: 2.8rem; }
+}

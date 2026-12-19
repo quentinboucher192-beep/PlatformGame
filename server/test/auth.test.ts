@@ -18,6 +18,7 @@ describe("health and meta", () => {
         expect(res.status).toBe(200);
         const ids = res.body.data.levels.map((l: any) => l.id);
         expect(ids).toContain("test_01");
+        expect(res.body.data.levels.find((l: any) => l.id === "test_01").extreme).toBe(false);  // no race: ranked by time
         expect(res.body.data.categories).toContain("NO_DAMAGE");
     });
 

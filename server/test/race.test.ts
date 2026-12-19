@@ -88,6 +88,10 @@ describe("course à la vérification", () => {
         expect(ok.put.body.data.published).toBe(true);
         const card = await api("GET", `${V}/community/levels/${ok.id}`, { token: author.token });
         expect(card.body.data.level).toMatchObject({ extreme: true, verified: null });
+        // 2.175: the public rankings list the EXTRÊME levels apart, without an account.
+        const list = await api("GET", `${V}/community/levels?sort=recent&extreme=1`);
+        expect(list.status).toBe(200);
+        expect(list.body.data.levels.map((l: { id: string }) => l.id)).toEqual([ok.id]);
     });
 
     it("attempts are ranked by the server's score; the first to finish verifies the level", async () => {

@@ -393,6 +393,7 @@ export async function listLevels(ctx: Ctx): Promise<Response> {
         args.push(planet);
         where.push(`l.planet = ?${args.length}`);
     }
+    if (ctx.url.searchParams.get("extreme") === "1") where.push("l.extreme = 1");  // 2.175: the EXTRÊME levels only
     const order = {
         popular: "(l.downloads + 3 * l.completions + 2 * l.rating_sum + 2 * l.favorite_count + l.comment_count) DESC, l.updated_at DESC",
         hardest: "COALESCE(l.difficulty, 0) DESC, l.completions ASC, l.updated_at DESC",

@@ -502,6 +502,22 @@ Section **Éditeur** (`#/editor`, `server/site/editor.js`, `server/src/siteEdito
   (`ObjectTypes.cpp`), régénérer `objectTypes.json` (commande ci-dessus), redéployer le serveur ; le site la
   propose aussitôt, et ses niveaux ne vont qu'aux jeux qui la connaissent.
 
+## Classements publics (2.175)
+
+`/site/classements.html` : la seule page du site ouverte à tous, sans compte ni connexion (lecture seule ; un
+lien « Classements publics » y mène depuis l'en-tête du site de gestion). Quatre onglets, chacun lu dans l'API
+publique de la même origine (rien n'est inventé quand c'est vide) :
+
+- **Campagne** : les planètes dans l'ordre de la campagne, leurs niveaux classés (`GET /meta`, sans les niveaux
+  EXTRÊME), puis `GET /leaderboards/level/{id}` (meilleur temps vérifié de chaque joueur, version actuelle) ;
+- **Joueurs** : les points cosmiques (`GET /leaderboards/global`) ;
+- **EXTRÊME** : les niveaux officiels dont la version actuelle a une course (`extreme` de `GET /meta`) et les
+  niveaux en ligne EXTRÊME (`GET /community/levels?extreme=1`), classés par `GET /races/board` (score du serveur) ;
+- **Niveaux en ligne** : `GET /community/levels?sort=popular`, puis `GET /community/levels/{id}/leaderboard`.
+
+Un pays masqué par le joueur ne s'affiche pas (l'API le donne déjà `null`) ; les performances en attente ne sont
+jamais classées. Podium des trois premiers, puis les suivants ; FR / EN comme le reste du site.
+
 ## Fichiers et routes
 
 | Fichier | Rôle |

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>COSMIC PLATFORMER · Classements</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="classements.css">
+<script type="module" src="classements.js"></script>
+</head>
+<body>
+<a class="skip" href="#board" data-t>Aller au classement</a>
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="hero">
+  <div class="hero-top">
+    <span class="hero-game">COSMIC PLATFORMER</span>
+    <button id="lang" class="lang" type="button" lang="en">EN</button>
+  </div>
+  <h1 data-t>Classements</h1>
+  <p class="hero-sub" data-t>Les meilleurs temps et les meilleurs joueurs du système Kepler-Voss, vérifiés par le serveur.</p>
+  <nav class="tabs" id="tabs" data-t-aria-label="Classements">
+    <a href="#/campagne" data-tab="campagne"><span class="tab-ico" aria-hidden="true">✦</span><span data-t>Campagne</span></a>
+    <a href="#/joueurs" data-tab="joueurs"><span class="tab-ico" aria-hidden="true">♛</span><span data-t>Joueurs</span></a>
+    <a href="#/extreme" data-tab="extreme"><span class="tab-ico" aria-hidden="true">☄</span><span data-t>EXTRÊME</span></a>
+    <a href="#/en-ligne" data-tab="en-ligne"><span class="tab-ico" aria-hidden="true">◎</span><span data-t>Niveaux en ligne</span></a>
+  </nav>
+</header>
+<main id="main">
+  <section id="picker" class="picker"></section>
+  <section id="board" class="board" tabindex="-1" aria-live="polite"><p class="dim center" data-t>Chargement…</p></section>
+</main>
+<footer class="foot">
+  <span data-t>Seules les performances vérifiées sont classées ; les pays masqués par les joueurs restent masqués.</span>
+</footer>
+<noscript><p class="noscript">Cette page a besoin de JavaScript. / This page needs JavaScript.</p></noscript>
+</body>
+</html>

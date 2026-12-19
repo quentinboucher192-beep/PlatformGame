@@ -58,10 +58,10 @@ export function versionJson(level: LevelRow, v: LevelVersionRow) {
 
 export async function listLevels(ctx: Ctx) {
     const rows = await ctx.env.DB.prepare(
-        `SELECT l.*, v.version AS v_version, v.min_game_version, v.total_collectibles, v.time_limit_ms
+        `SELECT l.*, v.version AS v_version, v.min_game_version, v.total_collectibles, v.time_limit_ms, v.race IS NOT NULL AS extreme
          FROM levels l JOIN level_versions v ON v.level_id = l.id AND v.content_hash = l.content_hash
          ORDER BY l.planet_id, l.level_order, l.id`,
-    ).all<LevelRow & { v_version: number; min_game_version: string; total_collectibles: number; time_limit_ms: number }>();
+    ).all<LevelRow & { v_version: number; min_game_version: string; total_collectibles: number; time_limit_ms: number; extreme: number }>();
     return rows.results.map((l) => ({
         id: l.id,
         name: l.name,
@@ -74,6 +74,8 @@ export async function listLevels(ctx: Ctx) {
         min_game_version: l.min_game_version,
         total_collectibles: l.total_collectibles,
         time_limit_ms: l.time_limit_ms,
+        // 2.175: an EXTRÊME level (its current version has a race): ranked by its race, not by time.
+        extreme: l.extreme === 1,
     }));
 }
 
