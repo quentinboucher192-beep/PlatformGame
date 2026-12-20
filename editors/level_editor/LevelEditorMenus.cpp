@@ -23,7 +23,6 @@ std::string LevelEditorScene::keyText(Action a) const {
 }
 
 void LevelEditorScene::fitLevel() {
-    if (const int w = activeWorld(); w >= 0) return goToWorld(static_cast<size_t>(w));  // 2.184: the world shown
     const float base = viewport_.h / 270.0f;
     const float zx = viewport_.w / (base * std::max(1.0f, level_.bounds.w)), zy = viewport_.h / (base * std::max(1.0f, level_.bounds.h));
     cam_.zoom = std::clamp(std::min(zx, zy) * 0.95f, 0.05f, 8.0f);
