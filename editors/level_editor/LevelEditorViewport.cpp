@@ -145,25 +145,7 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
             else w = cam_.center;
             at = view.toScreen(w);
         }
-        std::vector<shell::MenuItem> items;
-        const auto copyOf = [&](const std::vector<shell::Menu>& menus, const char* menu, const char* id) {
-            for (const shell::Menu& m : menus)
-                if (m.id == menu)
-                    for (const shell::MenuItem& it : m.items)
-                        if (it.id == id) items.push_back(it);
-        };
-        const std::vector<shell::Menu> menus = buildMenus();
-        const bool editable = !readOnly_;
-        items.push_back(shell::command("props", "Propriétés", "", [this] { entityOpen_ = true; }, !selection_.empty()));
-        items.push_back(shell::separator());
-        for (const char* id : {"cut", "copy"}) copyOf(menus, "edit", id);
-        items.push_back(shell::command("pastehere", "Coller ici", "", [this, w] { paste(w); }, !clipboard_.empty() && editable));
-        for (const char* id : {"dup", "delete"}) copyOf(menus, "edit", id);
-        items.push_back(shell::separator());
-        for (const char* id : {"rotate", "flip", "group", "ungroup"}) copyOf(menus, "edit", id);
-        items.push_back(shell::separator());
-        items.push_back(shell::command("testhere", "Tester d'ici", "", [this, w] { testFrom(w); }));
-        shell_.context.open(at, std::move(items), keyMenu);
+        openObjectMenu(at, w, keyMenu);  // 2.184: adapted to the object (LevelEditorObjectMenu.cpp)
     }
 
     hovered_ = inside && drag_ == Drag::None ? objectAt(world) : hovered_;

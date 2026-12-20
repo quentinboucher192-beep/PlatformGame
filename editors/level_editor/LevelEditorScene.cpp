@@ -548,7 +548,7 @@ std::string LevelEditorScene::createObject(const PaletteEntry& entry, const Rect
     level_.objects.push_back(o);
     markChanged("Ajouter " + t->name);
     if (o.type == "portal" && !readOnly_)
-        flash(pair.empty() ? "Placez un second portail : il sera relié à celui-ci" : std::format("Portails reliés : {0} ↔ {1}", pair, o.id));
+        flash(pair.empty() ? "Placez un second portail : il sera relié à celui-ci" : std::format("Portails reliés : {0} et {1}", pair, o.id));
     return o.id;
 }
 

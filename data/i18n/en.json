@@ -23268,7 +23268,13 @@
     "Site ouvert dans ton navigateur": "Site opened in your browser",
     "Le navigateur n'a pas pu s'ouvrir": "The browser could not open",
     "Placez un second portail : il sera relié à celui-ci": "Place a second portal: it will be linked to this one",
-    "Portails reliés : {0} ↔ {1}": "Portals linked: {0} ↔ {1}",
-    "Nova y entre et ressort par le portail relié, avec son élan. Posez-en deux : le second se relie tout seul au premier.": "Nova goes in and comes out of the linked portal, keeping her momentum. Place two: the second links itself to the first."
+    "Nova y entre et ressort par le portail relié, avec son élan. Posez-en deux : le second se relie tout seul au premier.": "Nova goes in and comes out of the linked portal, keeping her momentum. Place two: the second links itself to the first.",
+    "Centrer la vue": "Center the view",
+    "Fiche : {0}": "Card: {0}",
+    "Aller à {0} ({1})": "Go to {0} ({1})",
+    "Choisir dans la vue : {0}": "Pick in the view: {0}",
+    "Cliquez l'objet à lier · Échap pour annuler": "Click the object to link · Esc to cancel",
+    "Aller à {0} ({1}, le cite)": "Go to {0} ({1}, links to it)",
+    "Portails reliés : {0} et {1}": "Portals linked: {0} and {1}"
   }
 }

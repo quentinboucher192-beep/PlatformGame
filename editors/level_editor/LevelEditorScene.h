@@ -84,6 +84,10 @@ private:
     void rebuildPreview();
     void testPlay(bool fromCamera);
     void testFrom(Vec2 feet);
+    /// 2.184: the selection's menu at `at` (screen), `w` the world point of « Coller ici » / « Tester d'ici ».
+    void openObjectMenu(Vec2 at, Vec2 w, bool keyboard);
+    /// A row of the Structure list: its menu on a right click or the Menu key (the row's object selected first).
+    void objectRowMenu(const LevelObject& o, const Rect& row);
     /// The first solid ground under `p` (p itself when there is none within 800 px or no preview).
     Vec2 groundBelow(Vec2 p) const;
     /// Campaign levels are read-only: a copy (new id) becomes an editable player level.
@@ -208,6 +212,8 @@ public:
     static const std::vector<std::string>& libraryCategoryLabels();
     /// 2.184: a new portal `o` (not yet in `objects`) linked both ways to the first portal still alone; its id, or "".
     static std::string linkPortalPair(std::vector<LevelObject>& objects, LevelObject& o);
+    /// 2.184: the ids of an object-link property (« a, b@3-5 » → a, b).
+    static std::vector<std::string> refIds(const std::string& list);
     /// Tests: the cycle preview from the outside.
     bool cycleOpen() const { return cycleOpen_; }
     float cycleTime() const { return cycleTime_; }

@@ -176,3 +176,10 @@ TEST_CASE("level editor 2.184: a portal placed is linked both ways to a portal s
     LevelObject c = object("s1", "solid", {0, 0, 32, 32});
     CHECK(LevelEditorScene::linkPortalPair(objs, c).empty());
 }
+
+TEST_CASE("level editor 2.184: the ids of a link property, for the object menu's « Aller à »") {
+    using V = std::vector<std::string>;
+    CHECK(LevelEditorScene::refIds("") == V{});
+    CHECK(LevelEditorScene::refIds("o1") == V{"o1"});
+    CHECK((LevelEditorScene::refIds(" o1 , porte@3-5,, o7 ") == V{"o1", "porte", "o7"}));
+}

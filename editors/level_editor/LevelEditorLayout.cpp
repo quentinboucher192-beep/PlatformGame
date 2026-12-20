@@ -161,6 +161,7 @@ void LevelEditorScene::drawExplorer(const Rect& r) {
                     }
                     entityOpen_ = true;
                 }
+                objectRowMenu(o, ir);  // 2.184: its menu (right click, Menu key)
             }
         }
         ui.endScroll();
@@ -255,6 +256,7 @@ void LevelEditorScene::drawExplorer(const Rect& r) {
                 }
                 entityOpen_ = true;
             }
+            objectRowMenu(o, ir);  // 2.184: its menu (right click, Menu key)
         }
     }
     ui.endScroll();

@@ -4934,6 +4934,18 @@
    ]
   },
   {
+   "fr": "Aller à {0} ({1})",
+   "where": [
+    "editors/level_editor/LevelEditorObjectMenu.cpp"
+   ]
+  },
+  {
+   "fr": "Aller à {0} ({1}, le cite)",
+   "where": [
+    "editors/level_editor/LevelEditorObjectMenu.cpp"
+   ]
+  },
+  {
    "fr": "Aller à…",
    "where": [
     "ui/screens/AdminNav.cpp"
@@ -18472,6 +18484,12 @@
    ]
   },
   {
+   "fr": "Centrer la vue",
+   "where": [
+    "editors/level_editor/LevelEditorObjectMenu.cpp"
+   ]
+  },
+  {
    "fr": "Centrer verticalement",
    "where": [
     "editors/level_editor/LevelEditorMenus.cpp",
@@ -20927,6 +20945,12 @@
    ]
   },
   {
+   "fr": "Choisir dans la vue : {0}",
+   "where": [
+    "editors/level_editor/LevelEditorObjectMenu.cpp"
+   ]
+  },
+  {
    "fr": "Choisir la musique du menu principal dans le juke-box.",
    "where": [
     "data/achievements/achievements.json"
@@ -22585,6 +22609,12 @@
    ]
   },
   {
+   "fr": "Cliquez l'objet à lier · Échap pour annuler",
+   "where": [
+    "editors/level_editor/LevelEditorObjectMenu.cpp"
+   ]
+  },
+  {
    "fr": "Cliquez les ennemis de la nouvelle vague dans le niveau (Échap ou clic droit : fini)",
    "where": [
     "editors/level_editor/LevelEditorWaves.cpp"
@@ -23085,7 +23115,7 @@
   {
    "fr": "Coller ici",
    "where": [
-    "editors/level_editor/LevelEditorViewport.cpp"
+    "editors/level_editor/LevelEditorObjectMenu.cpp"
    ]
   },
   {
@@ -42215,6 +42245,12 @@
    "fr": "fiche",
    "where": [
     "ui/screens/StatisticsBoss.cpp"
+   ]
+  },
+  {
+   "fr": "Fiche : {0}",
+   "where": [
+    "editors/level_editor/LevelEditorObjectMenu.cpp"
    ]
   },
   {
@@ -86383,7 +86419,7 @@
    ]
   },
   {
-   "fr": "Portails reliés : {0} ↔ {1}",
+   "fr": "Portails reliés : {0} et {1}",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
    ]
@@ -88280,8 +88316,8 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/level_editor/LevelEditorMenus.cpp",
+    "editors/level_editor/LevelEditorObjectMenu.cpp",
     "editors/level_editor/LevelEditorPanels.cpp",
-    "editors/level_editor/LevelEditorViewport.cpp",
     "server/site/editor.js"
    ]
   },
@@ -111160,7 +111196,7 @@
   {
    "fr": "Tester d'ici",
    "where": [
-    "editors/level_editor/LevelEditorViewport.cpp"
+    "editors/level_editor/LevelEditorObjectMenu.cpp"
    ]
   },
   {
@@ -125356,6 +125392,7 @@
   {
    "fr": "{0} : introuvable",
    "where": [
+    "editors/level_editor/LevelEditorObjectMenu.cpp",
     "game/raid/RaidBranch.cpp"
    ]
   },
