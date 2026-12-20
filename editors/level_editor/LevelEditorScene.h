@@ -84,6 +84,8 @@ private:
     void rebuildPreview();
     void testPlay(bool fromCamera);
     void testFrom(Vec2 feet);
+    /// The first solid ground under `p` (p itself when there is none within 800 px or no preview).
+    Vec2 groundBelow(Vec2 p) const;
     /// Campaign levels are read-only: a copy (new id) becomes an editable player level.
     void duplicateForEditing();
     void captureThumbnail();
@@ -397,6 +399,8 @@ private:
     int paletteIndex_ = -1;
     Vec2 rightDownAt_;
     bool rightClick_ = false;  // 2.182: the right button went down on the view and has not moved (a drag pans)
+    bool placeNova_ = false;  // 2.182: « Tester › Depuis la vue… »: Nova follows the cursor until the click
+    Vec2 novaFeet_;
     bool libDrag_ = false;  // 2.181: an item of the library held by the mouse (let go over the view: placed there)
     std::string placeEnemy_;
     std::string placeDecor_;

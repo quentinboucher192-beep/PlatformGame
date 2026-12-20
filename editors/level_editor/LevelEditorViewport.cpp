@@ -107,6 +107,21 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
         if (arrows) cam_.center += in.leftStick() * speed;
     }
 
+    // ---- 2.182: « Depuis la vue… »: Nova on the ground under the cursor (the view's centre with the keyboard or the
+    // gamepad, moved with the camera); the click, Entrée or A tests from there, Échap, B or a right click cancel.
+    if (placeNova_) {
+        if (!ui.usingPointer()) novaFeet_ = groundBelow(cam_.center);
+        else if (inside) novaFeet_ = groundBelow(world);
+        if ((inside && in.mousePressed(SDL_BUTTON_LEFT)) || (!ui.editingText() && in.menuPressed(Action::MenuConfirm))) {
+            placeNova_ = false;
+            testFrom(novaFeet_);
+        } else if (ui.backPressed() || (inside && in.mousePressed(SDL_BUTTON_RIGHT))) {
+            placeNova_ = false;
+            flash("Test annulé");
+        }
+        return;
+    }
+
     // ---- 2.182: a right click on the view (a right drag still pans), the Menu key, Maj+F10 or the gamepad's Y: the
     // view's menu, at the cursor. The object under it is selected first; the commands are the Édition menu's own.
     if (inside && in.mousePressed(SDL_BUTTON_RIGHT)) {
@@ -403,26 +418,32 @@ void LevelEditorScene::drawOverlays(const Rect& vp) {
     float ky = level_.effectiveKillY();
     r.drawWorldLine({level_.bounds.x, ky}, {level_.bounds.right(), ky}, {255, 77, 109, 120}, 1.0f);
 
+    // Nova standing with her feet at `f` (the player's start, and the one placed by « Depuis la vue… »).
+    const auto drawNova = [&](Vec2 f, bool fl, Color tint) {
+        auto anim = g_.app.resources().animation("animations/nova.json");
+        if (!anim || !anim->texture) return;
+        if (const AnimationClip* c = anim->clip("idle")) {
+            Rect src = anim->frameRect(*c, static_cast<int>(time_ * 8) % c->frameCount());
+            Rect dst{f.x - (fl ? anim->frameWidth - anim->pivot.x : anim->pivot.x), f.y - anim->pivot.y,
+                     static_cast<float>(anim->frameWidth), static_cast<float>(anim->frameHeight)};
+            r.drawWorldTexture(*anim->texture, &src, dst, tint, BlendMode::Alpha, fl);
+        }
+    };
     // Objects without visuals in the preview
     for (const auto& o : level_.objects) {
         const LevelLayer* l = level_.findLayer(o.layer);
         if (l && !l->visible) continue;
         if (o.type == "player_start") {
-            auto anim = g_.app.resources().animation("animations/nova.json");
-            if (anim && anim->texture) {
-                if (const AnimationClip* c = anim->clip("idle")) {
-                    Rect src = anim->frameRect(*c, static_cast<int>(time_ * 8) % c->frameCount());
-                    Vec2 f = o.rect.bottomCenter();
-                    bool fl = o.prop<bool>("faceLeft", false);
-                    Rect dst{f.x - (fl ? anim->frameWidth - anim->pivot.x : anim->pivot.x), f.y - anim->pivot.y,
-                             static_cast<float>(anim->frameWidth), static_cast<float>(anim->frameHeight)};
-                    r.drawWorldTexture(*anim->texture, &src, dst, Color::white(), BlendMode::Alpha, fl);
-                }
-            }
+            drawNova(o.rect.bottomCenter(), o.prop<bool>("faceLeft", false), Color::white());
             r.drawWorldRect(o.rect.expanded(3), {57, 240, 216, 200}, 1.5f);
         } else if (o.type == "solid" && !o.prop<bool>("collision", true)) {
             r.drawWorldRect(o.rect, {255, 255, 255, 60}, 1.0f);
         }
+    }
+
+    if (placeNova_) {
+        drawNova(novaFeet_, false, Color{255, 255, 255, 200});
+        r.drawWorldRect(Rect::fromBottomCenter(novaFeet_, {10, 22}).expanded(3), {255, 211, 107, 230}, 1.5f);
     }
 
     // Hover / selection

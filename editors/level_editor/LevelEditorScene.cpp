@@ -486,23 +486,27 @@ void LevelEditorScene::testPlay(bool fromCamera) {
         flash("Placez d'abord un départ du joueur", true);
         return;
     }
+    if (fromCamera) {
+        // 2.182: Nova is placed first (handleViewport): she follows the cursor on the ground, the click starts the test.
+        placeNova_ = true;
+        novaFeet_ = groundBelow(cam_.center);
+        flash("Placez Nova : clic ou Entrée pour tester d'ici · Échap pour annuler");
+        return;
+    }
     autosave();
     PlayOptions opt;
     opt.level = level_;
     opt.editorTest = true;
     opt.assetRoot = assetRoot_;
-    if (fromCamera) {
-        // Drop the player at the camera centre, on the first solid ground below.
-        Vec2 p = cam_.center;
-        GameWorld* w = world_.get();
-        if (w) {
-            Rect probe = Rect::fromBottomCenter(p, {10, 22});
-            for (int i = 0; i < 400 && !w->physics().overlapsSolid(probe.translated({0, 2})); ++i) probe.y += 2;
-            p = probe.bottomCenter();
-        }
-        opt.spawn = p;
-    }
     g_.app.pushScene(makeGameScene(g_, level_.id, opt));
+}
+
+Vec2 LevelEditorScene::groundBelow(Vec2 p) const {
+    GameWorld* w = world_.get();
+    if (!w) return p;
+    Rect probe = Rect::fromBottomCenter(p, {10, 22});
+    for (int i = 0; i < 400 && !w->physics().overlapsSolid(probe.translated({0, 2})); ++i) probe.y += 2;
+    return w->physics().overlapsSolid(probe.translated({0, 2})) ? probe.bottomCenter() : p;
 }
 
 // ================================================================ operations

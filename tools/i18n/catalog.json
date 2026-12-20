@@ -30514,7 +30514,7 @@
    ]
   },
   {
-   "fr": "Depuis la vue",
+   "fr": "Depuis la vue…",
    "where": [
     "editors/level_editor/LevelEditorMenus.cpp"
    ]
@@ -84029,6 +84029,12 @@
    ]
   },
   {
+   "fr": "Placez Nova : clic ou Entrée pour tester d'ici · Échap pour annuler",
+   "where": [
+    "editors/level_editor/LevelEditorScene.cpp"
+   ]
+  },
+  {
    "fr": "Placez un départ du joueur et une sortie dans l'éditeur.",
    "where": [
     "ui/screens/CommunityPublishScene.cpp"
@@ -110755,6 +110761,12 @@
    "fr": "TEST ADMIN · non classé · vous + {0} joueurs simulés · invincible (vous)",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Test annulé",
+   "where": [
+    "editors/level_editor/LevelEditorViewport.cpp"
    ]
   },
   {

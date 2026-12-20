@@ -174,7 +174,7 @@ std::vector<shell::Menu> LevelEditorScene::buildMenus() {
         shell::Menu m{"test", "Tester", {}};
         const std::string key = keyText(Action::EditorTest);
         m.items.push_back(command("start", "Depuis le début", key, [this] { testPlay(false); }));
-        m.items.push_back(command("view", "Depuis la vue", key.empty() ? std::string{} : "Maj+" + key, [this] { testPlay(true); }));
+        m.items.push_back(command("view", "Depuis la vue…", key.empty() ? std::string{} : "Maj+" + key, [this] { testPlay(true); }));
         m.items.push_back(command("sel", "Depuis la sélection", "", [this] {
             if (LevelObject* po = primary())
                 testFrom(po->type == "solid" || po->type == "oneway" ? Vec2{po->rect.center().x, po->rect.y} : po->rect.bottomCenter());

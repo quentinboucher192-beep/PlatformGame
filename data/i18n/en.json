@@ -23242,6 +23242,9 @@
     "Zone de gravité inversée": "Reversed gravity zone",
     "toggle": "toggle",
     "Coller ici": "Paste here",
-    "Tester d'ici": "Test from here"
+    "Tester d'ici": "Test from here",
+    "Depuis la vue…": "From the view…",
+    "Placez Nova : clic ou Entrée pour tester d'ici · Échap pour annuler": "Place Nova: click or Enter to test from there · Esc to cancel",
+    "Test annulé": "Test cancelled"
   }
 }
