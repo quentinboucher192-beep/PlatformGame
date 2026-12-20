@@ -247,6 +247,7 @@ void Player::fixedUpdate(GameWorld& w, const PlayerInput& inRaw, float dt) {
         in = PlayerInput{};
         in.move.x = cinematicWalk_ > 0 ? 1.0f : (cinematicWalk_ < 0 ? -1.0f : 0.0f);
     }
+    moveX = in.move.x;
 
     // Timers
     auto tick = [dt](float& t) { t = std::max(0.0f, t - dt); };

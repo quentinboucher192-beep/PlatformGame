@@ -517,6 +517,14 @@ void PressurePlateEntity::fixedUpdate(GameWorld& w, float dt) {
             break;
         }
     }
+    // 2.176: a push block left on it holds it down too.
+    for (const auto& e : w.entities()) {
+        if (down) break;
+        if (const auto* pb = dynamic_cast<const PushBlockEntity*>(e.get())) {
+            const Rect& r = pb->box;
+            down = r.right() > box.x + 2.0f && r.x < box.right() - 2.0f && r.bottom() >= box.y - 2.0f && r.bottom() <= box.bottom() + 2.0f;
+        }
+    }
     if (!started_) {
         started_ = true;
         if (invert_ && !down) actOn(w, targets_, "open", id());  // inverted: open while nobody stands on it

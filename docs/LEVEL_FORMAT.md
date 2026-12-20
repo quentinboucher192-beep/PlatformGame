@@ -369,3 +369,26 @@ niveau) en plus de sa règle `unlock`. 2.174 : chaque niveau d'une planète dema
 par une animation (`ui/screens/UnlockRevealScene.cpp`, `Progression::revealed`). Le monde caché n'est encore qu'un
 portail sur la carte (son ombre dans la poussière, `ui/map/portal_*.png`) : il demande
 `Progression::kPortalRelics` reliques et reste scellé tant que ses niveaux n'existent pas.
+
+## Mécaniques 2.176
+
+Règles de simulation (`kSimulationVersion` 29, coop 12), toutes dans la palette de l'éditeur (« Mur de lave »,
+« Porte à chrono (levier) », « Bloc rouge », « Bloc bleu », « Interrupteur de couleur », « Plateforme au rythme »,
+« Accélérateur », « Bloc à pousser », « Tapis roulant ») :
+
+| Objet | Rôle et propriétés |
+|---|---|
+| `damage_zone` `rising` + `dir` | « Mur de lave » : `dir` `up` (défaut), `right` ou `left` ; la lave avance dans ce sens sur la largeur de sa zone. `speeds`, `maxGap`, `margin` se comptent alors en cases le long de ce sens ; le HUD dit « N cases derrière vous » |
+| `lever` + `duration` | « Porte à chrono » : avec `duration` > 0 (s), il ouvre ses `targets`, montre un compte à rebours, puis les referme ; on peut le tirer à nouveau une fois le temps écoulé |
+| `color_block` | `color` `red` (solide au départ) ou `blue` ; une seule couleur est solide à la fois ; un bloc qui doit réapparaître attend qu'aucun joueur ne soit dedans. Une mort remet le rouge |
+| `color_switch` | Nova le touche (ou l'action `toggle`) : toutes les couleurs s'inversent |
+| `beat_platform` | solide pendant `on` s sur chaque `period` s de l'horloge du niveau, décalé de `offset` ; clignote `warn` s avant de disparaître ; ne réapparaît jamais dans un joueur |
+| `boost_pad` | posé comme un tapis (le haut sur le sol) : un joueur qui s'y tient est lancé à `speed` px/s (520) dans le sens `dir` |
+| `conveyor` + `speed` | tapis roulant autonome (px/s, négatif vers la gauche) : il emporte les joueurs posés dessus ; 0 garde l'ancien tapis du Titan Mécanique |
+| `push_block` | caisse que Nova pousse en marchant contre elle au sol, à `speed` px/s (110) ; elle tombe, porte les joueurs, n'entre jamais dans un joueur ; une mort ou l'action `reset` la remet à sa place |
+| `melt_ice` | glace qui fond : `melt` s passées dessus (en tout ; elle regèle deux fois plus lentement quand on la quitte) et elle disparaît `refreeze` s |
+| `vanish_floor` | sol en cases de 16 px : une case où Nova a marché s'efface `delay` s après qu'elle l'a quittée ; revient après `respawn` s (0 : seulement à la mort) |
+| `current` | zone de courant (vent, eau) : emporte les joueurs dedans dans le sens `dir` (`right`, `left`, `up`, `down`) à `speed` px/s, en plus de leur mouvement ; `active` |
+| `color_key` | clé de couleur (`color` : `red`, `blue`, `green`, `yellow`) ramassée en la touchant ; gardée même après une mort |
+| `key_door` | porte de couleur : s'ouvre pour de bon quand un joueur la touche avec une clé de sa couleur (la clé est dépensée) ; action `open` |
+| `portal` | portail relié à `link` (id d'un autre portail) : on ressort en bas de l'autre, avec son élan ; il faut en sortir avant qu'il ne reprenne le joueur |

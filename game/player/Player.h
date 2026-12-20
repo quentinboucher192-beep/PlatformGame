@@ -171,6 +171,7 @@ public:
     Rect prevBox;
     Vec2 vel;
     float facing = 1.0f;
+    float moveX = 0.0f;  // 2.176: the move asked this step (-1..1), for the push blocks
     int health = 5;
     float hurtCarry = 0.0f;  // titan 13: the fraction of a blow not taken yet (GameWorld::hurtScale)
     float energy = 100.0f;

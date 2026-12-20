@@ -297,10 +297,13 @@ void Hud::drawLavaGauge(UIContext& ui, GameWorld& w, const WorldView& view) {
     for (const auto& e : w.entities())
         if (auto* d = dynamic_cast<const DamageZoneEntity*>(e.get()); d && d->rising() && d->magmaLevel() > 0.0f) lava = d;
     if (!lava || !w.player().alive()) return;
-    const float surface = lava->surfaceY();
-    if (surface <= view.visibleWorld().bottom()) return;  // in sight: the lava says it itself
-    const long tiles = std::max(1L, std::lround((surface - w.player().box.bottom()) / 16.0f));
-    const std::string text = "Lave : " + std::to_string(tiles) + (tiles > 1 ? " cases sous vous" : " case sous vous");
+    const Rect seen = view.visibleWorld();
+    const float front = lava->front();
+    const int dir = lava->riseDir();  // 2.176: a wall running sideways is behind the player, not under them
+    if (dir == 0 ? front <= seen.bottom() : (dir == 1 ? front >= seen.x : front <= seen.right())) return;  // in sight: it says it itself
+    const long tiles = std::max(1L, std::lround(lava->gapTo(w.player().box)));
+    const std::string text = "Lave : " + std::to_string(tiles) +
+                             (dir == 0 ? (tiles > 1 ? " cases sous vous" : " case sous vous") : (tiles > 1 ? " cases derrière vous" : " case derrière vous"));
     // A pill at the bottom of the screen, its glow stronger as the lava comes.
     const float near = std::clamp(1.0f - static_cast<float>(tiles - 4) / 16.0f, 0.0f, 1.0f);
     const float f = ui.fitFont(text, FontFace::Bold, 17, ui.screenW() - ui.s(40), 0.6f);

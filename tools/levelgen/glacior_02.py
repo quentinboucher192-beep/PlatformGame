@@ -254,11 +254,11 @@ L.light(258, GF - 5, FROST_CYAN, 90)
 L.orb("health_orb", 261, GF - 2)
 ceiling(264, 300, 44)
 # 4a. crumbling ice bridge over the abyss under an icicle ceiling
-for x in (272, 280):
-    L.crumble(x, GF, 5, delay=0.5, respawn=2.5)
+L.crumble(272, GF, 5, delay=0.5, respawn=2.5)
+L.beat_platform(280, GF, 5, period=2.4, on=1.4, warn=0.5)   # 2.176: a slab of ice pulsing with the crystal
 ceiling_spikes(L, 270, 287, 49)
 L.solid(270, 44, 287, 49, SNOW, deco=False)
-L.sign(266, GF, "Pont de glace fragile sous les stalactites : petits sauts, et ne vous arrêtez pas !")
+L.sign(266, GF, "Pont de glace fragile sous les stalactites, puis une dalle qui bat au rythme du cristal : attendez qu'elle revienne.")
 L.shards_line(272, 53.5, 287, 53.5, 6)
 L.emitter(270, 70, 289, 82, "abyss_motes", 2)
 rock(287, GF, 304, H)
@@ -437,6 +437,6 @@ d["outro"] = {"skippable": True, "letterbox": True, "steps": [
     {"type": "flash", "duration": 0.6, "params": {"color": "#e6fbff"}},
     {"type": "fade", "duration": 0.9, "params": {"to": 1}},
 ]}
-d["metadata"] = {"generator": "tools/levelgen/glacior_02.py", "revision": 4}
+d["metadata"] = {"generator": "tools/levelgen/glacior_02.py", "revision": 5}
 
 L.save(os.path.join(ROOT, "data/levels/glacior_02.json"))

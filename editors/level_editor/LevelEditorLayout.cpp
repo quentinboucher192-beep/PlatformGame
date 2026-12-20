@@ -392,7 +392,12 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
     const bool grouped = fav || libraryCategory_ == 3 || libraryCategory_ == 5 || libraryCategory_ == 6;
     for (int i = 0; i < static_cast<int>(pal.size()); ++i) {
         std::string key = "p:" + pal[i].type + ":" + pal[i].label;
-        if (!(fav ? favorites_.count(key) > 0 : inCat(pal[i], libraryCategory_)) || !ok(pal[i].label + " " + pal[i].type)) continue;
+        // 2.176: the search also reads what the object does (its help, in both languages): « clé », « pousser »…
+        const ObjectTypeInfo* ti = ObjectTypes::find(pal[i].type);
+        const std::string about = ti && !q.empty() ? " " + ti->help + " " + i18n::tr(ti->help) + " " + i18n::tr(ti->name) : std::string();
+        if (!(fav ? favorites_.count(key) > 0 : inCat(pal[i], libraryCategory_)) ||
+            !ok(pal[i].label + " " + i18n::tr(pal[i].label) + " " + pal[i].type + about))
+            continue;
         std::string folder;
         if (const ObjectTypeInfo* t = ObjectTypes::find(pal[i].type); t && grouped) {
             folder = categoryLabel(t->category);

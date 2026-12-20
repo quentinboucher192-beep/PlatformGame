@@ -523,6 +523,7 @@
   },
   "sounds/collect_relic.wav": {
    "game/gameplay/GameWorld.cpp": 1,
+   "game/gameplay/entities/Mechanics3.cpp": 1,
    "game/gameplay/entities/PickupEntities.cpp": 1
   },
   "sounds/collect_shard.wav": {
@@ -540,11 +541,13 @@
    "game/enemies/EnemyAttacks.cpp": 2,
    "game/enemies/GolemAttacks.cpp": 2,
    "game/enemies/PhoenixAttacks.cpp": 1,
+   "game/gameplay/entities/MechanicEntities.cpp": 1,
    "game/player/PlayerMount.cpp": 1
   },
   "sounds/door_open.wav": {
    "game/enemies/TitanAttacks.cpp": 1,
    "game/gameplay/entities/InteractiveEntities.cpp": 1,
+   "game/gameplay/entities/Mechanics3.cpp": 1,
    "game/gameplay/entities/PlatformEntities.cpp": 1
   },
   "sounds/double_jump.wav": {
@@ -642,6 +645,7 @@
   "sounds/ice_shatter.wav": {
    "game/enemies/EnemyProjectiles.cpp": 1,
    "game/enemies/LicheAttacks.cpp": 1,
+   "game/gameplay/entities/Mechanics3.cpp": 1,
    "game/raid/ColosseRoutine.cpp": 4,
    "game/raid/DreadfangRoutine.cpp": 1
   },
@@ -689,7 +693,8 @@
   "sounds/lever.wav": {
    "game/enemies/TitanAttacks.cpp": 2,
    "game/gameplay/entities/ClockworkMachines.cpp": 1,
-   "game/gameplay/entities/InteractiveEntities.cpp": 1
+   "game/gameplay/entities/InteractiveEntities.cpp": 2,
+   "game/gameplay/entities/MechanicEntities.cpp": 1
   },
   "sounds/mech_alarm.wav": {
    "game/enemies/TitanAttacks.cpp": 4
@@ -718,6 +723,7 @@
   "sounds/portal.wav": {
    "game/gameplay/GameWorld.cpp": 1,
    "game/gameplay/entities/InteractiveEntities.cpp": 1,
+   "game/gameplay/entities/Mechanics3.cpp": 1,
    "ui/screens/RaidGameScene.cpp": 9
   },
   "sounds/pound_dive.wav": {
@@ -870,6 +876,7 @@
   "sounds/story_tick.wav": {
    "game/gameplay/entities/ClockworkMachines.cpp": 2,
    "game/gameplay/entities/ClockworkTime.cpp": 1,
+   "game/gameplay/entities/MechanicEntities.cpp": 1,
    "game/raid/BibliothecaireRoutine.cpp": 1,
    "game/raid/JardinierRoutine.cpp": 1,
    "game/raid/PelerinRoutine.cpp": 2
@@ -877,6 +884,7 @@
   "sounds/story_tock.wav": {
    "game/gameplay/entities/ClockworkMachines.cpp": 3,
    "game/gameplay/entities/ClockworkTime.cpp": 2,
+   "game/gameplay/entities/MechanicEntities.cpp": 1,
    "game/raid/ForgeronRoutine.cpp": 1,
    "game/raid/InnommeRoutine.cpp": 1,
    "game/raid/JardinierRoutine.cpp": 1,
@@ -911,11 +919,13 @@
    "game/enemies/EnemyMechanicsJson.cpp": 1,
    "game/enemies/EnemyPackage.cpp": 1,
    "game/enemies/EnemyProjectiles.cpp": 1,
-   "game/gameplay/Hud.cpp": 1
+   "game/gameplay/Hud.cpp": 1,
+   "game/gameplay/entities/InteractiveEntities.cpp": 1
   },
   "sounds/timer_warning.wav": {
    "game/enemies/EnemyProjectiles.cpp": 1,
-   "game/gameplay/Hud.cpp": 1
+   "game/gameplay/Hud.cpp": 1,
+   "game/gameplay/entities/InteractiveEntities.cpp": 1
   },
   "sounds/triple_jump.wav": {
    "game/player/Player.cpp": 1

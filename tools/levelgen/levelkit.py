@@ -420,6 +420,54 @@ class Level:
     def lever(self, x, y_ground, targets, one_shot=True):
         return self.obj("lever", [x * T - 8, y_ground * T - 16, 16, 16], props={"targets": targets, "oneShot": one_shot})
 
+    # 2.176 mechanics (docs/LEVEL_FORMAT.md « Mécaniques 2.176 »)
+    def timed_lever(self, x, y_ground, targets, duration=8.0):
+        return self.obj("lever", [x * T - 8, y_ground * T - 16, 16, 16],
+                        props={"targets": targets, "oneShot": False, "duration": duration})
+
+    def conveyor(self, x0, x1, y_ground, speed):
+        """A belt laid in the floor (its top on row y_ground); speed in px/s, negative to the left."""
+        return self.obj("conveyor", [x0 * T, y_ground * T, (x1 - x0) * T, 8], props={"speed": speed})
+
+    def boost(self, x0, x1, y_ground, direction="right", speed=520):
+        return self.obj("boost_pad", [x0 * T, y_ground * T, (x1 - x0) * T, 8], props={"dir": direction, "speed": speed})
+
+    def push_block(self, x, y_ground, w_tiles=3, h_tiles=3, speed=110):
+        return self.obj("push_block", [x * T, (y_ground - h_tiles) * T, w_tiles * T, h_tiles * T], props={"speed": speed})
+
+    def color_block(self, x0, y0, x1, y1, color="red"):
+        return self.obj("color_block", [x0 * T, y0 * T, (x1 - x0) * T, (y1 - y0) * T], props={"color": color})
+
+    def color_switch(self, x, y_ground):
+        return self.obj("color_switch", [x * T - 12, y_ground * T - 24, 24, 24])
+
+    def beat_platform(self, x, y, w_tiles=3, period=3.0, on=1.5, offset=0.0, warn=0.6):
+        return self.obj("beat_platform", [x * T, y * T, w_tiles * T, 16],
+                        props={"period": period, "on": on, "offset": offset, "warn": warn})
+
+    def melt_ice(self, x, y, w_tiles=4, melt=1.2, refreeze=3.0):
+        return self.obj("melt_ice", [x * T, y * T, w_tiles * T, T], props={"melt": melt, "refreeze": refreeze})
+
+    def vanish_floor(self, x0, x1, y, delay=0.3, respawn=0.0):
+        return self.obj("vanish_floor", [x0 * T, y * T, (x1 - x0) * T, T], props={"delay": delay, "respawn": respawn})
+
+    def current(self, x0, y0, x1, y1, direction="right", speed=120):
+        return self.obj("current", [x0 * T, y0 * T, (x1 - x0) * T, (y1 - y0) * T], props={"dir": direction, "speed": speed})
+
+    def color_key(self, x, y, color="red"):
+        return self.obj("color_key", [x * T - 12, y * T - 12, 24, 24], props={"color": color})
+
+    def key_door(self, x, y_top, h_tiles=4, color="red"):
+        return self.obj("key_door", [x * T, y_top * T, 16, h_tiles * T], props={"color": color})
+
+    def portals(self, ax, ay_ground, bx, by_ground, color="violet"):
+        """Two linked portals standing on the ground at (ax, ay_ground) and (bx, by_ground)."""
+        a = "portal%d" % self._next
+        b = "portal%d" % (self._next + 1)
+        self.obj("portal", [ax * T - 16, ay_ground * T - 48, 32, 48], props={"link": b, "color": color}, oid=a)
+        self.obj("portal", [bx * T - 16, by_ground * T - 48, 32, 48], props={"link": a, "color": color}, oid=b)
+        return a, b
+
     def receptor(self, x, y_ground, targets, duration=0.0):
         return self.obj("receptor", [x * T - 8, y_ground * T - 32, 16, 32],
                         props={"targets": targets, "duration": duration})

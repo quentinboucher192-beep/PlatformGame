@@ -874,6 +874,18 @@
    ]
   },
   {
+   "fr": "0 : seulement quand Nova meurt",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "0 : un levier ordinaire. Sinon il ouvre ses cibles pendant ce temps (compte à rebours au-dessus), puis les referme ; on peut le tirer à nouveau ensuite",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "0 sans essai fini",
    "where": [
     "server/src/tas.ts"
@@ -3234,6 +3246,12 @@
    ]
   },
   {
+   "fr": "Accélérateur",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Accélération",
    "where": [
     "data/raids/horloger/cadran/zone_1.json"
@@ -3273,6 +3291,12 @@
    "fr": "Acier",
    "where": [
     "game/online/Clans.cpp"
+   ]
+  },
+  {
+   "fr": "Actif",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -3442,6 +3466,7 @@
     "game/gameplay/entities/ClockworkTime.cpp",
     "game/gameplay/entities/HazardEntities.cpp",
     "game/gameplay/entities/InteractiveEntities.cpp",
+    "game/gameplay/entities/Mechanics3.cpp",
     "game/gameplay/entities/PlatformEntities.cpp",
     "game/ghost/StartPosStore.cpp",
     "game/levels/DifficultyRating.cpp",
@@ -4673,6 +4698,12 @@
    "fr": "Ajouté à vos favoris.",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ajoutée au mouvement de Nova : on peut lutter contre",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -6077,6 +6108,12 @@
    ]
   },
   {
+   "fr": "Apparaît et disparaît au rythme, avec un tic. Décalez-les (0, 0.5, 1…) pour un chemin qui avance.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Apparence",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -6397,6 +6434,12 @@
    "fr": "Après les 5 premiers niveaux terminés dans la journée, chacun rapporte moitié moins de lumen : revenir chaque jour compte plus que tout jouer d'un coup. Le bonus du jour et la série ne changent pas.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Après que Nova a quitté la case",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -13392,6 +13435,7 @@
   {
    "fr": "Bleu",
    "where": [
+    "game/levels/ObjectTypes.cpp",
     "ui/screens/AdminCreations.cpp"
    ]
   },
@@ -13466,10 +13510,22 @@
    ]
   },
   {
+   "fr": "Bloc bleu",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Bloc critique inconnu « {0} » : le jeu refuserait l'image.",
    "where": [
     "server/site/fiche.js",
     "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "Bloc de couleur",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -13481,6 +13537,12 @@
   },
   {
    "fr": "Bloc de terrain",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Bloc rouge",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -13516,6 +13578,12 @@
    "where": [
     "server/site/fiche.js",
     "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "Bloc à pousser",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -15918,6 +15986,12 @@
   },
   {
    "fr": "Campagne : les niveaux aussi s'ouvrent un par un. Chacun demande le niveau précédent et quelques étoiles de médailles de plus. Les sauvegardes existantes suivent maintenant la même progression (les records sont gardés).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Campagne : tapis et caisse à pousser dans La Fonderie Primordiale, tapis des Anciens dans Le Cœur de la Machine, dalle au rythme du cristal dans Les Grottes de Cristal (leurs records repartent à zéro).",
    "where": [
     "data/news/changelog.json"
    ]
@@ -19555,6 +19629,12 @@
    ]
   },
   {
+   "fr": "Chaque case où Nova a marché s'efface derrière elle : impossible de revenir en arrière.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Chaque configuration se rejoue pour de vrai, sur la vraie carte, avec le replay de la course où elle a été apprise.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
@@ -21154,6 +21234,12 @@
    ]
   },
   {
+   "fr": "Chrono (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Chrono au départ ; chaque point traversé donne un temps de passage.",
    "where": [
     "ui/screens/ChainTrainingScene.cpp"
@@ -22238,6 +22324,12 @@
    ]
   },
   {
+   "fr": "Clignote avant (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Climb",
    "where": [
     "game/player/Player.cpp"
@@ -22451,6 +22543,12 @@
    ]
   },
   {
+   "fr": "Clé de couleur",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "clé de document invalide",
    "where": [
     "server/src/live.ts"
@@ -22473,6 +22571,12 @@
    "fr": "Clé ou lien d'invitation (CPJ-…)",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Clé rouge",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -23141,6 +23245,12 @@
    "fr": "combattu, {0} % de sa vie ôtés",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Combien de temps elle reste solide à chaque cycle",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -26862,7 +26972,8 @@
    "fr": "Courant",
    "where": [
     "data/enemies/dragon_abysse.json",
-    "data/enemies/echo_dragon_abysse.json"
+    "data/enemies/echo_dragon_abysse.json",
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -28579,6 +28690,7 @@
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "game/companion/Companion.cpp",
+    "game/levels/ObjectTypes.cpp",
     "saves/Settings.cpp",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminScene.cpp"
@@ -31847,6 +31959,12 @@
    ]
   },
   {
+   "fr": "Disparaît après (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Disparition",
    "where": [
     "ui/screens/CreatureArt.cpp",
@@ -33180,6 +33298,12 @@
    ]
   },
   {
+   "fr": "Durée d'un cycle complet",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Durée d'un tour (s)",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -33659,6 +33783,12 @@
    "fr": "décalage {0}",
    "where": [
     "game/ghost/ReplayCompare.cpp"
+   ]
+  },
+  {
+   "fr": "Décale le cycle : des plateformes en escalier se suivent",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -36164,6 +36294,12 @@
    "fr": "Elle change de loi",
    "where": [
     "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Elle clignote ce temps avant de disparaître",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -43283,6 +43419,18 @@
    ]
   },
   {
+   "fr": "Fond en (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Fond peu à peu sous les pieds de Nova et se reforme quand elle la quitte : ne restez pas dessus.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Fond transparent, sans damier.",
    "where": [
     "server/src/assetTemplate.ts"
@@ -43348,6 +43496,12 @@
    "fr": "Force (< 0 : repousse)",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Force (px/s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -45970,6 +46124,12 @@
    "where": [
     "data/enemies/colosse_givre_glace.json",
     "game/raid/bots/TacticColosse.cpp"
+   ]
+  },
+  {
+   "fr": "Glace qui fond",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -51220,6 +51380,12 @@
    ]
   },
   {
+   "fr": "Interrupteur de couleur",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "interrupteur|Activé",
    "where": [
     "ui/screens/PauseMenu.cpp"
@@ -52045,6 +52211,12 @@
    "fr": "Jardins gardés",
    "where": [
     "data/levels/sylvanox_01.json"
+   ]
+  },
+  {
+   "fr": "Jaune",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -54475,6 +54647,12 @@
    "fr": "L'IA du TAS n'est pas un modèle de langage : elle reconnaît le vocabulaire du TAS, ses formes et ses fautes de frappe (tout est dans « Mots compris »). Ce qu'elle ne comprend pas apparaît en orange et n'est pas envoyé.",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "L'id de l'autre portail ; reliez-les dans les deux sens",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -58442,7 +58620,19 @@
    ]
   },
   {
+   "fr": "Lave : {0} case derrière vous",
+   "where": [
+    "game/gameplay/Hud.cpp"
+   ]
+  },
+  {
    "fr": "Lave : {0} case sous vous",
+   "where": [
+    "game/gameplay/Hud.cpp"
+   ]
+  },
+  {
+   "fr": "Lave : {0} cases derrière vous",
    "where": [
     "game/gameplay/Hud.cpp"
    ]
@@ -58503,6 +58693,12 @@
   },
   {
    "fr": "Lave montante : retard maximal (cases)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Lave montante : sens",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -60693,6 +60889,12 @@
    "fr": "le générateur",
    "where": [
     "game/raid/bots/TacticGraviton.cpp"
+   ]
+  },
+  {
+   "fr": "Le haut du rectangle sur le sol (comme un tapis roulant) : Nova y est lancée dans son sens et garde l'élan en sautant (sauts longs).",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -66373,9 +66575,27 @@
    ]
   },
   {
+   "fr": "Les tapis de la fonderie tournent sans arrêt : courez contre eux.",
+   "where": [
+    "data/levels/pyralis_03.json"
+   ]
+  },
+  {
+   "fr": "Les tapis des Anciens tournent encore : ils vous emportent vers le puits.",
+   "where": [
+    "data/levels/sylvanox_03.json"
+   ]
+  },
+  {
    "fr": "Les tapis roulants de la fonderie du boss démarrent : ils vous emportent moins vite que vous ne courez, un saut vous libère.",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Les tapis roulants tournent maintenant seuls dans n'importe quel niveau (vitesse réglable), et une caisse posée sur une plaque de pression la garde enfoncée.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -67088,6 +67308,12 @@
    "fr": "Liens du titan actifs : {0} / {1}",
    "where": [
     "ui/screens/RaidTitanScene.cpp"
+   ]
+  },
+  {
+   "fr": "Lier des cibles : leur id dans « Cibles ». Avec un chrono, la porte se referme quand le temps est écoulé.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -72462,6 +72688,12 @@
    ]
   },
   {
+   "fr": "Mur de lave",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Mur secret",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -75840,6 +76072,12 @@
    ]
   },
   {
+   "fr": "Nouvelle version de la simulation : les classements en duo et trio repartent sur des parties de cette version.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Nouvelle version de {0} : {1}",
    "where": [
     "server/src/notifications.ts"
@@ -75973,6 +76211,24 @@
    ]
   },
   {
+   "fr": "Nova la ramasse en la touchant ; elle ouvre la porte à clé de la même couleur.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Nova le pousse en marchant contre lui au sol ; il tombe, porte qui monte dessus, sert de marche ou de poids. Une mort le remet à sa place.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Nova le touche : les blocs rouges et bleus du niveau s'inversent. Une mort les remet comme au départ.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Nova part du départ du niveau, comme une course.",
    "where": [
     "ui/screens/ChainTrainingScene.cpp"
@@ -75988,6 +76244,12 @@
    "fr": "Nova tenta de l'arrêter seule. Un héros ne suffit pas contre un titan.",
    "where": [
     "data/raids/asterion_film.json"
+   ]
+  },
+  {
+   "fr": "Nova y entre et ressort par le portail relié, avec son élan.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -76307,6 +76569,12 @@
    "fr": "Née du vide entre les étoiles, elle avale la lumière. Plus elle est blessée, plus l'arène s'assombrit.",
    "where": [
     "data/enemies/nyxara.json"
+   ]
+  },
+  {
+   "fr": "Négative : vers la gauche. 0 : seulement quand le Titan le met en marche (son arène)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -77651,7 +77919,14 @@
   {
    "fr": "Orange",
    "where": [
+    "game/levels/ObjectTypes.cpp",
     "saves/Settings.cpp"
+   ]
+  },
+  {
+   "fr": "orange",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -83867,6 +84142,12 @@
    ]
   },
   {
+   "fr": "Plateforme au rythme",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Plateforme fragile",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -84521,6 +84802,12 @@
    "fr": "Plus la dispersion est faible, plus vos temps se ressemblent",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
+   ]
+  },
+  {
+   "fr": "Plus lente que la course de Nova (environ 200)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -85349,7 +85636,7 @@
    ]
   },
   {
-   "fr": "Pont de glace fragile sous les stalactites : petits sauts, et ne vous arrêtez pas !",
+   "fr": "Pont de glace fragile sous les stalactites, puis une dalle qui bat au rythme du cristal : attendez qu'elle revienne.",
    "where": [
     "data/levels/glacior_02.json"
    ]
@@ -85418,6 +85705,12 @@
    ]
   },
   {
+   "fr": "Portail",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "portail",
    "where": [
     "game/gameplay/Hud.cpp"
@@ -85439,6 +85732,12 @@
    "fr": "portail ouvert",
    "where": [
     "ui/online/HorlogerView.cpp"
+   ]
+  },
+  {
+   "fr": "Portail relié (id)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -85547,6 +85846,24 @@
    "fr": "porte une pièce au mécanisme du puits",
    "where": [
     "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "Porte à chrono (levier)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Porte à clé",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Porte à clé rouge",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -87832,6 +88149,12 @@
    "fr": "présente",
    "where": [
     "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
+   "fr": "Présente (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -92713,6 +93036,12 @@
    ]
   },
   {
+   "fr": "Regèle après (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Reine Sporale",
    "where": [
     "data/achievements/achievements.json",
@@ -95545,6 +95874,12 @@
    ]
   },
   {
+   "fr": "Revient après (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Revient au départ quand Nova réapparaît",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -96193,7 +96528,14 @@
    "fr": "Rouge",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
+    "game/levels/ObjectTypes.cpp",
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "Rouge (solide au départ)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -98750,6 +99092,12 @@
    ]
   },
   {
+   "fr": "S'ouvre pour de bon quand Nova la touche avec une clé de sa couleur.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "S'ouvre quand les sept gigaboss sont tombés",
    "where": [
     "ui/screens/RaidTitanScene.cpp"
@@ -100219,6 +100567,12 @@
    ]
   },
   {
+   "fr": "scelle",
+   "where": [
+    "game/raid/Horloger.cpp"
+   ]
+  },
+  {
    "fr": "Scellé",
    "where": [
     "game/online/RaidRecap.cpp",
@@ -101141,7 +101495,8 @@
   {
    "fr": "Sens",
    "where": [
-    "game/enemies/BossAttackSheet.cpp"
+    "game/enemies/BossAttackSheet.cpp",
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -103151,6 +103506,12 @@
    "fr": "Sol plat · élan {0} px/s",
    "where": [
     "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "Sol qui s'efface",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -107608,13 +107969,19 @@
    ]
   },
   {
+   "fr": "Tapis roulant",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Tapis roulant du Titan",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
   },
   {
-   "fr": "Tapis roulant posé sur le sol (le haut du rectangle sur la surface). Dans l'arène du Titan Mécanique, il emporte le joueur quand le Titan le met en marche, toujours moins vite qu'il ne court.",
+   "fr": "Tapis roulant posé sur le sol (le haut du rectangle sur la surface). Avec une vitesse, il emporte Nova en continu ; à 0, dans l'arène du Titan Mécanique, il tourne quand le Titan le met en marche.",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -107956,6 +108323,12 @@
    "where": [
     "server/src/coopTimes.ts",
     "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Temps avant qu'elle ne revienne",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -108339,6 +108712,12 @@
    "fr": "Temps passé dans les niveaux, envoyé par le jeu à la fin de chaque partie ; le serveur ne compte jamais plus que le temps réellement écoulé.",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
+   ]
+  },
+  {
+   "fr": "Temps passé dessus avant qu'elle ne fonde",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -116172,6 +116551,12 @@
    ]
   },
   {
+   "fr": "Une grille scelle la salle des creusets. Poussez la caisse sur la plaque pour la garder ouverte.",
+   "where": [
+    "data/levels/pyralis_03.json"
+   ]
+  },
+  {
    "fr": "Une grotte secrète sous la Veine, pleine de scories. Une relique y attend qui ose la chercher.",
    "where": [
     "data/raids/asterion/bras_droit/zone_5.json"
@@ -116615,6 +117000,12 @@
    ]
   },
   {
+   "fr": "Une seule couleur est solide à la fois : un interrupteur de couleur les inverse toutes. Placez des blocs rouges et bleus, puis un interrupteur.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Une seule fois",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
@@ -116982,6 +117373,12 @@
    "fr": "Uniquement le pays que vous choisissez, si vous le choisissez. Sur le globe, vous apparaissez au centre de ce pays : jamais de position GPS, jamais d'adresse. Vous pouvez la masquer à tout moment.",
    "where": [
     "ui/screens/OnlineAccountScene.cpp"
+   ]
+  },
+  {
+   "fr": "up",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -118444,6 +118841,12 @@
    ]
   },
   {
+   "fr": "Vent ou courant d'eau : emporte Nova dans son sens tant qu'elle est dedans.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Ventre de Voidworm",
    "where": [
     "data/achievements/achievements.json"
@@ -118634,15 +119037,39 @@
    ]
   },
   {
+   "fr": "Vers la droite",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Vers la gauche",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "vers la gauche",
    "where": [
     "game/tas/TasProgress.cpp"
    ]
   },
   {
+   "fr": "Vers le bas",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Vers le Gosier : la paroi ne cède que si le Torse perd ses plaques.",
    "where": [
     "data/raids/asterion/abdomen/zone_4.json"
+   ]
+  },
+  {
+   "fr": "Vers le haut",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -119105,6 +119532,7 @@
   {
    "fr": "Vert",
    "where": [
+    "game/levels/ObjectTypes.cpp",
     "saves/Settings.cpp",
     "ui/screens/AdminCreations.cpp"
    ]
@@ -119628,6 +120056,7 @@
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "game/companion/Companion.cpp",
+    "game/levels/ObjectTypes.cpp",
     "saves/Settings.cpp",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminScene.cpp"
@@ -119784,6 +120213,7 @@
     "data/raids/horloger/archives/zone_2.json",
     "editors/enemy_editor/EnemyEditorScene.cpp",
     "game/enemies/BossAttackSheet.cpp",
+    "game/levels/ObjectTypes.cpp",
     "game/powers/PowerStats.cpp",
     "game/raid/BibliothecaireRoutine.cpp",
     "ui/screens/AdminCalendar.cpp",
@@ -119888,6 +120318,12 @@
    ]
   },
   {
+   "fr": "Vitesse de poussée",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Vitesse de rotation",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
@@ -119939,6 +120375,12 @@
    "fr": "Vitesse des éclats (0 = auto)",
    "where": [
     "editors/enemy_editor/EnemyEditorShots.cpp"
+   ]
+  },
+  {
+   "fr": "Vitesse donnée à Nova (sa course normale : environ 200)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -133513,9 +133955,21 @@
    ]
   },
   {
+   "fr": "Éditeur : 14 nouvelles mécaniques — mur de lave qui avance vers la droite ou la gauche, porte à chrono, blocs rouges et bleus avec leur interrupteur, plateformes au rythme, accélérateurs, blocs à pousser, glace qui fond, sol qui s'efface derrière soi, courants, clés et portes de couleur, portails reliés.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Éditeur : enregistrement du niveau",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Éditeur : la recherche de la bibliothèque trouve aussi un élément par ce qu'il fait (« clé », « pousser », « lave »…).",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {

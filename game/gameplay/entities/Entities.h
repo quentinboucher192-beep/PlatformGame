@@ -154,6 +154,9 @@ private:
 class ConveyorEntity : public LevelEntity {
 public:
     using LevelEntity::LevelEntity;
+    /// 2.176: « speed » (px/s, negative: to the left; 0: the Titan's, run by its attack): a belt of its own, always on,
+    /// carrying the players standing on it (running against it still wins, a jump frees them).
+    void fixedUpdate(GameWorld& w, float dt) override;
     void update(GameWorld& w, float dt) override;
     void render(RenderContext& ctx) override;
 
@@ -304,6 +307,13 @@ public:
     /// there, never closer than « margin » tiles under the player, and holds it « grace » seconds.
     bool rising() const { return rising_; }
     float surfaceY() const { return magmaBody().y; }
+    /// 2.176 (« dir »: up, right, left): a wall of lava running sideways (the horizontal death wall), the same rules
+    /// along x: « speeds » by the tiles its front has run, « margin », « maxGap » behind the player.
+    int riseDir() const { return dir_; }  // 0 up, 1 right, 2 left
+    /// Its front: the y of its surface (up), the x of its edge (right, left).
+    float front() const;
+    /// Tiles from its front to the player's nearest side (negative: already over them).
+    float gapTo(const Rect& player) const;
     void onPlayerRespawn(GameWorld& w) override;
 
 private:
@@ -331,6 +341,8 @@ private:
     float grace_ = 0.0f;
     float cpLevel_ = 0.0f;
     std::string cpSeen_;
+    int dir_ = 0;
+    float axisLength() const { return dir_ == 0 ? box.h : box.w; }
     float riseSpeed() const;
 };
 
@@ -520,18 +532,117 @@ public:
     void init(GameWorld& w) override;
     void update(GameWorld& w, float dt) override;
     void render(RenderContext& ctx) override;
-    bool interactable() const override { return !(used_ && oneShot_); }
+    bool interactable() const override { return !(used_ && oneShot_) && timer_ <= 0.0f; }
     void interact(GameWorld& w) override;
     const char* interactPrompt() const override { return "Actionner"; }
     Json keepState(GameWorld& w) const override;
     void restoreKept(GameWorld& w, const Json& state) override;
     bool loopReset(GameWorld& w) override;  // Horlogerie (H11): not pulled yet
+    /// 2.176 (« duration », seconds, 0: none): a lever on a timer opens its targets, then closes them when its countdown
+    /// (drawn over it, ticking) runs out; it can be pulled again then.
+    void fixedUpdate(GameWorld& w, float dt) override;
+    float timeLeft() const { return timer_; }
+    void digest(std::vector<float>& out) const override {
+        if (timer_ > 0.0f) out.push_back(timer_);
+    }
 
 private:
     AnimatedSprite sprite_;
     bool on_ = false;
     bool used_ = false;
     bool oneShot_ = true;
+    float timer_ = 0.0f;
+};
+
+/// 2.176, the mechanics of the editor (docs/LEVEL_FORMAT.md « Mécaniques 2.176 »).
+/// A red or blue block: solid while its colour is the one switched on (« color »: red, solid at the start, or blue);
+/// every « color_switch » of the level swaps them. One that becomes solid over a player waits until they are out.
+class ColorBlockEntity : public LevelEntity {
+public:
+    using LevelEntity::LevelEntity;
+    void init(GameWorld& w) override;
+    void fixedUpdate(GameWorld& w, float dt) override;
+    void render(RenderContext& ctx) override;
+    void onPlayerRespawn(GameWorld& w) override;
+    bool handleAction(GameWorld& w, const std::string& action, const Json& params) override;
+    bool solid() const { return solid_; }
+    void setOn(bool redOn);  // the colour switched on (true: red)
+    void digest(std::vector<float>& out) const override { out.push_back(solid_ ? 1.0f : 0.0f), out.push_back(want_ ? 1.0f : 0.0f); }
+
+private:
+    bool red_ = true;
+    bool want_ = false;   // its colour is on (solid as soon as no player is inside)
+    bool solid_ = false;
+    uint32_t collider_ = 0;
+    float flash_ = 0.0f;  // display: just swapped
+};
+
+/// The switch of the colour blocks: Nova touches it (again after leaving it) or an event (« toggle ») swaps every colour
+/// block of the level; a respawn puts them back as at the start.
+class ColorSwitchEntity : public LevelEntity {
+public:
+    using LevelEntity::LevelEntity;
+    void fixedUpdate(GameWorld& w, float dt) override;
+    void render(RenderContext& ctx) override;
+    bool wantsPlayerOverlap() const override { return true; }
+    void onPlayerEnter(GameWorld& w) override;
+    void onPlayerRespawn(GameWorld& w) override;
+    bool handleAction(GameWorld& w, const std::string& action, const Json& params) override;
+    static void swapAll(GameWorld& w, bool redOn);
+    void digest(std::vector<float>& out) const override { out.push_back(red_ ? 1.0f : 0.0f); }
+
+private:
+    bool red_ = true;     // the colour switched on (red at the start)
+    float flash_ = 0.0f;  // display
+};
+
+/// A platform on a beat: solid « on » seconds out of every « period », from « offset » (the level's clock); it blinks
+/// « warn » seconds before it goes, a tick when it comes back. It never appears inside a player.
+class BeatPlatformEntity : public LevelEntity {
+public:
+    using LevelEntity::LevelEntity;
+    void init(GameWorld& w) override;
+    void fixedUpdate(GameWorld& w, float dt) override;
+    void render(RenderContext& ctx) override;
+    bool solid() const { return solid_; }
+    void digest(std::vector<float>& out) const override { out.push_back(solid_ ? 1.0f : 0.0f); }
+
+private:
+    float phase(const GameWorld& w) const;  // seconds into its period
+    uint32_t collider_ = 0;
+    bool solid_ = true;
+    float time_ = 0.0f;  // display: the clock it was last stepped at
+};
+
+/// A floor boost: standing on it throws Nova along « dir » at « speed » at least; she keeps it in the air (long jumps).
+class BoostPadEntity : public LevelEntity {
+public:
+    using LevelEntity::LevelEntity;
+    void fixedUpdate(GameWorld& w, float dt) override;
+    void render(RenderContext& ctx) override;
+
+private:
+    float flash_ = 0.0f;  // display
+};
+
+/// 2.176: a crate Nova pushes by walking against it on the ground (at « speed », slower than her run); it falls,
+/// carries whoever stands on it, never moves into a player; a death (or the action « reset ») puts it back.
+class PushBlockEntity : public LevelEntity {
+public:
+    using LevelEntity::LevelEntity;
+    void init(GameWorld& w) override;
+    void fixedUpdate(GameWorld& w, float dt) override;
+    void render(RenderContext& ctx) override;
+    void onPlayerRespawn(GameWorld& w) override;
+    bool handleAction(GameWorld& w, const std::string& action, const Json& params) override;
+    void digest(std::vector<float>& out) const override { out.push_back(box.x), out.push_back(box.y), out.push_back(vy_); }
+
+private:
+    void place(GameWorld& w, const Rect& b, Vec2 vel);
+    Rect home_;
+    uint32_t collider_ = 0;
+    float vy_ = 0.0f;
+    float pushed_ = 0.0f;  // display: being pushed (its dust)
 };
 
 class ReceptorEntity : public LevelEntity {

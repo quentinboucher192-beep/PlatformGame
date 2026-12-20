@@ -11310,6 +11310,108 @@
    }
   },
   {
+   "id": "o673",
+   "type": "conveyor",
+   "layer": "gameplay",
+   "rect": [
+    1264.0,
+    896.0,
+    144.0,
+    8.0
+   ],
+   "props": {
+    "speed": -60
+   }
+  },
+  {
+   "id": "o674",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    1236.0,
+    872.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Les tapis de la fonderie tournent sans arrêt : courez contre eux.",
+    "auto": true
+   }
+  },
+  {
+   "id": "o675",
+   "type": "door",
+   "layer": "gameplay",
+   "rect": [
+    2768.0,
+    544.0,
+    16.0,
+    352.0
+   ],
+   "props": {
+    "open": false
+   }
+  },
+  {
+   "id": "o676",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2752.0,
+    288.0,
+    64.0,
+    256.0
+   ],
+   "props": {
+    "material": "forge_metal"
+   }
+  },
+  {
+   "id": "o677",
+   "type": "pressure_plate",
+   "layer": "gameplay",
+   "rect": [
+    2672.0,
+    888.0,
+    48.0,
+    8.0
+   ],
+   "props": {
+    "targets": "o675",
+    "invert": false,
+    "world": "forge"
+   }
+  },
+  {
+   "id": "o678",
+   "type": "push_block",
+   "layer": "gameplay",
+   "rect": [
+    2448.0,
+    848.0,
+    48.0,
+    48.0
+   ],
+   "props": {
+    "speed": 110
+   }
+  },
+  {
+   "id": "o679",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    2516.0,
+    872.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Une grille scelle la salle des creusets. Poussez la caisse sur la plaque pour la garder ouverte.",
+    "auto": true
+   }
+  },
+  {
    "id": "seal_1",
    "type": "solid",
    "layer": "terrain",

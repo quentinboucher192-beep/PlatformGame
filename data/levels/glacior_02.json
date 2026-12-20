@@ -4945,7 +4945,7 @@
   },
   {
    "id": "o300",
-   "type": "crumble_platform",
+   "type": "beat_platform",
    "layer": "gameplay",
    "rect": [
     4480.0,
@@ -4954,9 +4954,10 @@
     16.0
    ],
    "props": {
-    "delay": 0.5,
-    "respawn": 2.5,
-    "style": "ice"
+    "period": 2.4,
+    "on": 1.4,
+    "offset": 0.0,
+    "warn": 0.5
    }
   },
   {
@@ -5000,7 +5001,7 @@
     24.0
    ],
    "props": {
-    "text": "Pont de glace fragile sous les stalactites : petits sauts, et ne vous arrêtez pas !",
+    "text": "Pont de glace fragile sous les stalactites, puis une dalle qui bat au rythme du cristal : attendez qu'elle revienne.",
     "auto": true
    }
   },

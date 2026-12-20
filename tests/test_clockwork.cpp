@@ -209,7 +209,7 @@ TEST_CASE("clockwork: every mechanism is an object of the editor's « Horlogerie
     }
     CHECK(n == 19);  // the eighteen mechanisms, the suspended second's pages apart
     CHECK(std::string(categoryLabel(ObjCategory::Clockwork)) == "Horlogerie");
-    CHECK(kSimulationVersion == 28 && kRankingGeneration == 9);
+    CHECK(kSimulationVersion == 29 && kRankingGeneration == 9);
 }
 
 TEST_CASE("clockwork H1: a gear carries Nova along its crown; a driven gear turns the other way by the ratio of their teeth") {

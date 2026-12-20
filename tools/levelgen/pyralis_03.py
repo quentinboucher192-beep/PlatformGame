@@ -371,6 +371,17 @@ P.intro("PYRALIS", "La Fonderie Primordiale",
         "Toute la fonderie tremble... Le cœur bat encore, là-bas. Allons-y.",
         cut=(240, 30), pan=(470, 26), low=(366, 44))
 P.outro("FONDERIE ÉTEINTE", "Pyralis — La Fonderie Primordiale")
-d["metadata"] = {"generator": "tools/levelgen/pyralis_03.py", "revision": 4}
+# =====================================================================================
+# 2.176 — the casting belts: a belt running back before the chain, and at its end a crate to push onto
+# a plate that holds the gate of the crucible hall open (a cap over the gate keeps the way through it)
+# =====================================================================================
+L.conveyor(79, 88, 56, -60)
+L.sign(78, 56, "Les tapis de la fonderie tournent sans arrêt : courez contre eux.")
+gate = L.door(173, 34, 22)
+L.solid(172, 18, 176, 34, M)
+L.pressure_plate(167, 56, gate, w_tiles=3)
+L.push_block(153, 56, 3, 3)
+L.sign(158, 56, "Une grille scelle la salle des creusets. Poussez la caisse sur la plaque pour la garder ouverte.")
+d["metadata"] = {"generator": "tools/levelgen/pyralis_03.py", "revision": 5}
 
 L.save(os.path.join(ROOT, "data/levels/pyralis_03.json"))

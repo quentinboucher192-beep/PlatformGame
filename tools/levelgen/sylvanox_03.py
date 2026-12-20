@@ -494,6 +494,9 @@ d["outro"] = {"skippable": True, "letterbox": True, "steps": [
     {"type": "flash", "duration": 0.6, "params": {"color": "#e6fffb"}},
     {"type": "fade", "duration": 0.9, "params": {"to": 1}},
 ]}
-d["metadata"] = {"generator": "tools/levelgen/sylvanox_03.py", "revision": 4}
+# 2.176: the machine's belts in hall 2, carrying Nova toward the laser shaft
+L.conveyor(70, 84, 40, 70)
+L.sign(69.5, 40, "Les tapis des Anciens tournent encore : ils vous emportent vers le puits.")
+d["metadata"] = {"generator": "tools/levelgen/sylvanox_03.py", "revision": 5}
 
 L.save(os.path.join(ROOT, "data/levels/sylvanox_03.json"))

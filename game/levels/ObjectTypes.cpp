@@ -352,10 +352,11 @@ std::vector<ObjectTypeInfo> build() {
         t.defaultSize = {128, 8};
         t.editorColor = {240, 190, 40, 255};
         t.defaultLayer = "terrain";
-        t.props = {};
+        t.props = {pFloat("speed", "Vitesse (px/s)", 0, -400, 400, 10,
+                          "Négative : vers la gauche. 0 : seulement quand le Titan le met en marche (son arène)")};
         t.assets = {};  // drawn by the game
-        t.help = "Tapis roulant posé sur le sol (le haut du rectangle sur la surface). Dans l'arène du Titan Mécanique, "
-                 "il emporte le joueur quand le Titan le met en marche, toujours moins vite qu'il ne court.";
+        t.help = "Tapis roulant posé sur le sol (le haut du rectangle sur la surface). Avec une vitesse, il emporte Nova "
+                 "en continu ; à 0, dans l'arène du Titan Mécanique, il tourne quand le Titan le met en marche.";
         add(t);
         ObjectTypeInfo p;
         p.id = "press";
@@ -491,7 +492,9 @@ std::vector<ObjectTypeInfo> build() {
                    pFloat("level", "Lave montante : niveau de départ", 0, 0, 1, 0.05f, "Part de la zone déjà sous la lave au départ"),
                    pFloat("maxGap", "Lave montante : retard maximal (cases)", 0, 0, 200, 1,
                           "Plus loin que ces cases sous le joueur, la lave rattrape son retard (0 : jamais)"),
-                   pFloat("catchUp", "Lave montante : vitesse de rattrapage", 8, 1, 40, 0.5f, "Cases par seconde quand elle rattrape son retard")};
+                   pFloat("catchUp", "Lave montante : vitesse de rattrapage", 8, 1, 40, 0.5f, "Cases par seconde quand elle rattrape son retard"),
+                   // 2.176: the horizontal death wall (the same lava, running sideways).
+                   pEnum("dir", "Lave montante : sens", "up", {"up", "right", "left"}, {"Vers le haut", "Vers la droite", "Vers la gauche"})};
         t.help = "Lave montante : elle monte du bas de la zone et s'arrête en haut ; la toucher est mortel. Placez une zone "
                  "désactivée au départ et allumez-la par un événement (un déclencheur).";
         add(t);
@@ -694,8 +697,148 @@ std::vector<ObjectTypeInfo> build() {
         t.resizable = false;
         t.editorColor = {255, 179, 71, 255};
         t.props = {pStr("targets", "Cibles (ids)", "", PropType::ObjectRef, "Objets basculés (porte, plateforme, laser...)"),
-                   pBool("oneShot", "Usage unique", true)};
+                   pBool("oneShot", "Usage unique", true),
+                   // 2.176: the doors on a timer.
+                   pFloat("duration", "Chrono (s)", 0, 0, 120, 0.5f,
+                          "0 : un levier ordinaire. Sinon il ouvre ses cibles pendant ce temps (compte à rebours au-dessus), "
+                          "puis les referme ; on peut le tirer à nouveau ensuite")};
         t.assets = {"animations/lever.json", "sprites/objects/lever.png"};
+        t.help = "Lier des cibles : leur id dans « Cibles ». Avec un chrono, la porte se referme quand le temps est écoulé.";
+        add(t);
+    }
+    // 2.176, the mechanics of the editor (docs/LEVEL_FORMAT.md « Mécaniques 2.176 »).
+    {
+        ObjectTypeInfo t;
+        t.id = "color_block";
+        t.name = "Bloc de couleur";
+        t.category = ObjCategory::Platforms;
+        t.defaultSize = {64, 16};
+        t.editorColor = {255, 84, 104, 255};
+        t.props = {pEnum("color", "Couleur", "red", {"red", "blue"}, {"Rouge (solide au départ)", "Bleu"})};
+        t.help = "Une seule couleur est solide à la fois : un interrupteur de couleur les inverse toutes. Placez des blocs "
+                 "rouges et bleus, puis un interrupteur.";
+        add(t);
+    }
+    {
+        ObjectTypeInfo t;
+        t.id = "color_switch";
+        t.name = "Interrupteur de couleur";
+        t.category = ObjCategory::Interactive;
+        t.defaultSize = {16, 16};
+        t.resizable = false;
+        t.editorColor = {80, 150, 255, 255};
+        t.help = "Nova le touche : les blocs rouges et bleus du niveau s'inversent. Une mort les remet comme au départ.";
+        add(t);
+    }
+    {
+        ObjectTypeInfo t;
+        t.id = "beat_platform";
+        t.name = "Plateforme au rythme";
+        t.category = ObjCategory::Platforms;
+        t.defaultSize = {48, 16};
+        t.editorColor = {255, 200, 90, 255};
+        t.props = {pFloat("period", "Cycle (s)", 3, 0.4f, 20, 0.1f, "Durée d'un cycle complet"),
+                   pFloat("on", "Présente (s)", 1.5f, 0.1f, 20, 0.1f, "Combien de temps elle reste solide à chaque cycle"),
+                   pFloat("offset", "Décalage (s)", 0, 0, 20, 0.1f, "Décale le cycle : des plateformes en escalier se suivent"),
+                   pFloat("warn", "Clignote avant (s)", 0.6f, 0, 5, 0.1f, "Elle clignote ce temps avant de disparaître")};
+        t.help = "Apparaît et disparaît au rythme, avec un tic. Décalez-les (0, 0.5, 1…) pour un chemin qui avance.";
+        add(t);
+    }
+    {
+        ObjectTypeInfo t;
+        t.id = "boost_pad";
+        t.name = "Accélérateur";
+        t.category = ObjCategory::Platforms;
+        t.defaultSize = {48, 8};
+        t.editorColor = {57, 240, 216, 255};
+        t.props = {pEnum("dir", "Sens", "right", {"right", "left"}, {"Vers la droite", "Vers la gauche"}),
+                   pFloat("speed", "Vitesse", 520, 200, 1200, 10, "Vitesse donnée à Nova (sa course normale : environ 200)")};
+        t.help = "Le haut du rectangle sur le sol (comme un tapis roulant) : Nova y est lancée dans son sens et garde l'élan "
+                 "en sautant (sauts longs).";
+        add(t);
+    }
+    {
+        ObjectTypeInfo t;
+        t.id = "push_block";
+        t.name = "Bloc à pousser";
+        t.category = ObjCategory::Platforms;
+        t.defaultSize = {48, 48};
+        t.editorColor = {150, 104, 62, 255};
+        t.props = {pFloat("speed", "Vitesse de poussée", 110, 30, 300, 10, "Plus lente que la course de Nova (environ 200)")};
+        t.help = "Nova le pousse en marchant contre lui au sol ; il tombe, porte qui monte dessus, sert de marche ou de "
+                 "poids. Une mort le remet à sa place.";
+        add(t);
+    }
+    {
+        ObjectTypeInfo t;
+        t.id = "melt_ice";
+        t.name = "Glace qui fond";
+        t.category = ObjCategory::Platforms;
+        t.defaultSize = {64, 16};
+        t.editorColor = {150, 215, 245, 255};
+        t.props = {pFloat("melt", "Fond en (s)", 1.2f, 0.2f, 10, 0.1f, "Temps passé dessus avant qu'elle ne fonde"),
+                   pFloat("refreeze", "Regèle après (s)", 3, 0.2f, 30, 0.1f, "Temps avant qu'elle ne revienne")};
+        t.help = "Fond peu à peu sous les pieds de Nova et se reforme quand elle la quitte : ne restez pas dessus.";
+        add(t);
+    }
+    {
+        ObjectTypeInfo t;
+        t.id = "vanish_floor";
+        t.name = "Sol qui s'efface";
+        t.category = ObjCategory::Platforms;
+        t.defaultSize = {128, 16};
+        t.editorColor = {180, 120, 255, 255};
+        t.props = {pFloat("delay", "Disparaît après (s)", 0.3f, 0, 5, 0.1f, "Après que Nova a quitté la case"),
+                   pFloat("respawn", "Revient après (s)", 0, 0, 60, 0.5f, "0 : seulement quand Nova meurt")};
+        t.help = "Chaque case où Nova a marché s'efface derrière elle : impossible de revenir en arrière.";
+        add(t);
+    }
+    {
+        ObjectTypeInfo t;
+        t.id = "current";
+        t.name = "Courant";
+        t.category = ObjCategory::Zones;
+        t.defaultSize = {256, 128};
+        t.editorColor = {150, 220, 255, 255};
+        t.props = {pEnum("dir", "Sens", "right", {"right", "left", "up", "down"},
+                         {"Vers la droite", "Vers la gauche", "Vers le haut", "Vers le bas"}),
+                   pFloat("speed", "Force (px/s)", 120, 10, 600, 10, "Ajoutée au mouvement de Nova : on peut lutter contre"),
+                   pBool("active", "Actif", true)};
+        t.help = "Vent ou courant d'eau : emporte Nova dans son sens tant qu'elle est dedans.";
+        add(t);
+    }
+    {
+        ObjectTypeInfo t;
+        t.id = "color_key";
+        t.name = "Clé de couleur";
+        t.category = ObjCategory::Gameplay;
+        t.defaultSize = {24, 24};
+        t.editorColor = {255, 214, 70, 255};
+        t.props = {pEnum("color", "Couleur", "red", {"red", "blue", "green", "yellow"}, {"Rouge", "Bleu", "Vert", "Jaune"})};
+        t.help = "Nova la ramasse en la touchant ; elle ouvre la porte à clé de la même couleur.";
+        add(t);
+    }
+    {
+        ObjectTypeInfo t;
+        t.id = "key_door";
+        t.name = "Porte à clé";
+        t.category = ObjCategory::Interactive;
+        t.defaultSize = {16, 64};
+        t.editorColor = {255, 214, 70, 255};
+        t.props = {pEnum("color", "Couleur", "red", {"red", "blue", "green", "yellow"}, {"Rouge", "Bleu", "Vert", "Jaune"})};
+        t.help = "S'ouvre pour de bon quand Nova la touche avec une clé de sa couleur.";
+        add(t);
+    }
+    {
+        ObjectTypeInfo t;
+        t.id = "portal";
+        t.name = "Portail";
+        t.category = ObjCategory::Interactive;
+        t.defaultSize = {32, 48};
+        t.editorColor = {190, 110, 255, 255};
+        t.props = {pStr("link", "Portail relié (id)", "", PropType::ObjectRef, "L'id de l'autre portail ; reliez-les dans les deux sens"),
+                   pEnum("color", "Couleur", "violet", {"violet", "orange", "cyan"}, {"Violet", "Orange", "Cyan"})};
+        t.help = "Nova y entre et ressort par le portail relié, avec son élan.";
         add(t);
     }
     {
@@ -890,6 +1033,21 @@ std::vector<PaletteEntry> buildPalette() {
     add("Eau glacée", "liquid", {{"kind", "icewater"}});
     add("Zone de dégâts", "damage_zone");
     add("Lave montante", "damage_zone", {{"style", "rising"}, {"active", false}, {"speeds", "0:1.1"}}, {640, 1600});
+    add("Porte à chrono (levier)", "lever", {{"duration", 8}, {"oneShot", false}});
+    add("Bloc rouge", "color_block", {{"color", "red"}});
+    add("Bloc bleu", "color_block", {{"color", "blue"}});
+    add("Interrupteur de couleur", "color_switch");
+    add("Plateforme au rythme", "beat_platform");
+    add("Accélérateur", "boost_pad");
+    add("Bloc à pousser", "push_block");
+    add("Glace qui fond", "melt_ice");
+    add("Sol qui s'efface", "vanish_floor");
+    add("Courant", "current");
+    add("Clé rouge", "color_key", {{"color", "red"}});
+    add("Porte à clé rouge", "key_door", {{"color", "red"}});
+    add("Portail", "portal");
+    add("Tapis roulant", "conveyor", {{"speed", 90}}, {128, 8});
+    add("Mur de lave", "damage_zone", {{"style", "rising"}, {"dir", "right"}, {"active", false}, {"speeds", "0:3"}, {"maxGap", 30}}, {3200, 480});
     add("Zone de ralentissement", "slow_zone");
     add("Laser ancien", "laser");
     for (const char* t : {"player_start", "checkpoint", "exit", "shard", "relic", "health_orb", "energy_orb"}) add("", t);

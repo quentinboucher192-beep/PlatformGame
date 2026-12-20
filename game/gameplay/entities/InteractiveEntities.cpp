@@ -247,16 +247,35 @@ void LeverEntity::init(GameWorld& w) {
 void LeverEntity::update(GameWorld& /*w*/, float dt) { sprite_.anim.update(dt); }
 
 void LeverEntity::interact(GameWorld& w) {
-    if (used_ && oneShot_) return;
-    used_ = true;
-    on_ = !on_;
+    if ((used_ && oneShot_) || timer_ > 0.0f) return;
+    const float duration = obj_.prop<float>("duration", 0.0f);
+    used_ = duration <= 0.0f;  // 2.176: a lever on a timer is pulled again once its countdown ran out
+    on_ = duration > 0.0f ? true : !on_;
+    timer_ = std::max(0.0f, duration);
     sprite_.anim.play(on_ ? "switching" : "off", true);
     w.playSound("sounds/lever.wav", box.center(), 0.9f);
-    actOnTargets(w, obj_.propStr("targets"), "toggle");
+    actOnTargets(w, obj_.propStr("targets"), duration > 0.0f ? "open" : "toggle");
     w.emit(id(), "activate", {{"on", on_}});
 }
 
+void LeverEntity::fixedUpdate(GameWorld& w, float dt) {
+    if (timer_ <= 0.0f) return;
+    const float before = timer_;
+    timer_ = std::max(0.0f, timer_ - dt);
+    // A tick each second, every half second in the last three.
+    const float step = timer_ < 3.0f ? 0.5f : 1.0f;
+    if (timer_ > 0.0f && std::floor(before / step) != std::floor(timer_ / step))
+        w.playSound(timer_ < 3.0f ? "sounds/timer_warning.wav" : "sounds/timer_tick.wav", box.center(), 0.7f);
+    if (timer_ > 0.0f) return;
+    on_ = false;
+    sprite_.anim.play("off", true);
+    w.playSound("sounds/lever.wav", box.center(), 0.8f, 0.8f);
+    actOnTargets(w, obj_.propStr("targets"), "close");
+    w.emit(id(), "deactivate");
+}
+
 bool LeverEntity::loopReset(GameWorld& /*w*/) {
+    timer_ = 0.0f;
     on_ = used_ = false;  // its targets come back by themselves when the loop holds them
     sprite_.anim.play("off", true);
     return true;
@@ -273,6 +292,16 @@ void LeverEntity::restoreKept(GameWorld&, const Json& state) {
 
 void LeverEntity::render(RenderContext& ctx) {
     sprite_.draw(ctx, box.bottomCenter(), obj_.flipX);
+    if (timer_ > 0.0f) {
+        // 2.176: its countdown over it, green turning red, blinking in its last three seconds.
+        const float k = std::clamp(timer_ / std::max(0.1f, obj_.prop<float>("duration", 1.0f)), 0.0f, 1.0f);
+        const Rect bar{box.center().x - 14.0f, box.y - 10.0f, 28.0f, 4.0f};
+        const bool blink = timer_ < 3.0f && std::fmod(timer_, 0.5f) < 0.25f;
+        const Color c{static_cast<uint8_t>(255 - 200 * k), static_cast<uint8_t>(80 + 160 * k), 80, 255};
+        ctx.r.fillWorldRect(bar.expanded(1.0f), Color{10, 14, 24, 200});
+        ctx.r.fillWorldRect({bar.x, bar.y, bar.w * k, bar.h}, blink ? Color{255, 255, 255, 255} : c);
+        ctx.lights.add({bar.x + bar.w * k, bar.center().y}, 18.0f, c);
+    }
     ctx.lights.add(box.center(), 30.0f, on_ ? Color{57, 240, 216, 255} : Color{255, 179, 71, 255});
 }
 

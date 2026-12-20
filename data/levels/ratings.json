@@ -414,21 +414,21 @@
         "boss": 5.25,
         "checkpoints": 0.71,
         "enemies": 3.52,
-        "hazards": 1.39,
+        "hazards": 1.29,
         "healing": -0.35,
-        "jumps": 2.4,
+        "jumps": 2.65,
         "length": 0.83,
         "timer": 0.0
       },
       "facts": {
-        "deadly_jumps": 2,
+        "deadly_jumps": 3,
         "enemies": 31,
-        "hazards": 38,
+        "hazards": 37,
         "heal_per_100_tiles": 2.88,
         "longest_checkpoint_gap": 128.68,
-        "precise_jumps": 7
+        "precise_jumps": 8
       },
-      "raw": 13.76,
+      "raw": 13.91,
       "route_tiles": 556.2,
       "score": 3.0,
       "version": 2

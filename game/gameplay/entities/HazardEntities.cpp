@@ -167,6 +167,8 @@ void DamageZoneEntity::init(GameWorld&) {
     magma_ = obj_.propStr("style", "toxic") == "magma" || coulee(obj_) || rising_;
     level_ = magma_ && active ? 1.0f : 0.0f;
     if (rising_) {
+        const std::string dir = obj_.propStr("dir", "up");
+        dir_ = dir == "right" ? 1 : (dir == "left" ? 2 : 0);
         // 2.171: it starts at its bottom (« level »: a share of its box) and waits for « enable » unless placed on.
         level_ = std::clamp(obj_.prop<float>("level", 0.0f), 0.0f, 1.0f);
         cpLevel_ = level_;
@@ -193,7 +195,7 @@ void DamageZoneEntity::init(GameWorld&) {
 
 float DamageZoneEntity::riseSpeed() const {
     // The speed of the height its surface has reached (tiles per second, a tile being 16 px).
-    const float above = level_ * box.h / 16.0f;
+    const float above = level_ * axisLength() / 16.0f;
     float v = speeds_.front().second;
     for (const auto& [h, s] : speeds_)
         if (above >= h) v = s;
@@ -204,7 +206,9 @@ void DamageZoneEntity::onPlayerRespawn(GameWorld& w) {
     if (!rising_) return;
     // Where the last checkpoint found it, never closer than « margin » tiles under the respawn point; then it holds.
     const float margin = std::max(0.0f, obj_.prop<float>("margin", 10.0f)) * 16.0f;
-    const float safe = (box.bottom() - (w.respawnPoint().y + margin)) / std::max(1.0f, box.h);
+    const Vec2 at = w.respawnPoint();
+    const float room = dir_ == 1 ? at.x - margin - box.x : (dir_ == 2 ? box.right() - at.x - margin : box.bottom() - (at.y + margin));
+    const float safe = room / std::max(1.0f, axisLength());
     level_ = std::clamp(std::min(cpLevel_, safe), 0.0f, 1.0f);
     grace_ = std::max(0.0f, obj_.prop<float>("grace", 2.0f));
     hidden_.clear();
@@ -216,16 +220,30 @@ Rect DamageZoneEntity::magmaBody() const {
         const float w = box.w * std::clamp(level_, 0.0f, 1.0f);
         return obj_.propStr("from", "west") == "east" ? Rect{box.right() - w, box.y, w, box.h} : Rect{box.x, box.y, w, box.h};
     }
+    if (rising_ && dir_ != 0) {  // 2.176: a wall of lava running sideways
+        const float w = box.w * std::clamp(level_, 0.0f, 1.0f);
+        return dir_ == 2 ? Rect{box.right() - w, box.y, w, box.h} : Rect{box.x, box.y, w, box.h};
+    }
     const float h = box.h * std::clamp(level_, 0.0f, 1.0f);
     // A pool rises from the bottom of its box; a fall (taller than wide) pours from its top. A tower's lava (2.171) rises.
     if (box.w >= box.h || rising_) return {box.x, box.bottom() - h, box.w, h};
     return {box.x, box.y, box.w, h};
 }
 
+float DamageZoneEntity::front() const {
+    const Rect b = magmaBody();
+    return dir_ == 1 ? b.right() : (dir_ == 2 ? b.x : b.y);
+}
+
+float DamageZoneEntity::gapTo(const Rect& p) const {
+    const float f = front();
+    return (dir_ == 1 ? p.x - f : (dir_ == 2 ? f - p.right() : f - p.bottom())) / 16.0f;
+}
+
 Rect DamageZoneEntity::overlapBox() const {
     if (!magma_) return box;
     const Rect b = magmaBody();
-    return b.h > 0.5f ? b : Rect{box.x, box.bottom() + 1.0f, box.w, 0.0f};  // drained: touches nothing
+    return (dir_ != 0 && rising_ ? b.w : b.h) > 0.5f ? b : Rect{box.x, box.bottom() + 1.0f, box.w, 0.0f};  // drained: touches nothing
 }
 
 void DamageZoneEntity::onPlayerStay(GameWorld& w, float dt) {
@@ -267,10 +285,10 @@ void DamageZoneEntity::fixedUpdate(GameWorld& w, float dt) {
                 float speed = riseSpeed();
                 const float maxGap = obj_.prop<float>("maxGap", 0.0f);
                 if (maxGap > 0.0f && w.player().alive()) {
-                    const float gap = (box.bottom() - box.h * level_ - w.player().box.bottom()) / 16.0f;
+                    const float gap = gapTo(w.player().box);
                     if (gap > maxGap) speed = std::max(speed, std::min(obj_.prop<float>("catchUp", 8.0f), (gap - maxGap) / std::max(dt, 1e-4f)));
                 }
-                level_ = std::min(1.0f, level_ + speed * 16.0f / std::max(1.0f, box.h) * dt);
+                level_ = std::min(1.0f, level_ + speed * 16.0f / std::max(1.0f, axisLength()) * dt);
             }
         } else {
             level_ = active && !draining_ ? std::min(1.0f, level_ + dt / rise) : std::max(0.0f, level_ - dt / fall);

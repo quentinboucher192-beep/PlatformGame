@@ -4,6 +4,7 @@
 
 #include "game/gameplay/entities/ClockworkEntities.h"
 #include "game/gameplay/entities/Entities.h"
+#include "game/gameplay/entities/Mechanics3.h"
 
 namespace cosmic {
 
@@ -74,6 +75,18 @@ std::map<std::string, EntityFactory::Creator>& EntityFactory::registry() {
         {"suspended_page", make<SuspendedPageEntity>()},
         {"clock_hand", make<ClockHandEntity>()},
         {"hour_clock", make<HourClockEntity>()},
+        // 2.176: the mechanics of the editor (MechanicEntities.cpp).
+        {"color_block", make<ColorBlockEntity>()},
+        {"color_switch", make<ColorSwitchEntity>()},
+        {"beat_platform", make<BeatPlatformEntity>()},
+        {"boost_pad", make<BoostPadEntity>()},
+        {"push_block", make<PushBlockEntity>()},
+        {"melt_ice", make<MeltIceEntity>()},
+        {"vanish_floor", make<VanishFloorEntity>()},
+        {"current", make<CurrentEntity>()},
+        {"color_key", make<ColorKeyEntity>()},
+        {"key_door", make<KeyDoorEntity>()},
+        {"portal", make<PortalEntity>()},
     };
     return r;
 }

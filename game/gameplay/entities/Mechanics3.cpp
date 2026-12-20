@@ -1,0 +1,334 @@
+// 2.176, lot 3 of the editor's mechanics (Mechanics3.h). Their rules run in fixedUpdate (simulation); their looks
+// are display only.
+
+#include "game/gameplay/entities/Mechanics3.h"
+
+#include <algorithm>
+#include <cmath>
+
+#include "engine/core/DetMath.h"
+#include "game/gameplay/GameWorld.h"
+
+namespace cosmic {
+
+namespace {
+/// A player standing on top of `b` (on the ground, feet on its top, over it).
+bool standsOn(const Player& p, const Rect& b) {
+    const float cx = p.box.center().x;
+    return p.alive() && p.grounded() && std::abs(p.box.bottom() - b.y) <= 3.0f && p.box.right() > b.x + 1.0f &&
+           p.box.x < b.right() - 1.0f && cx > b.x - p.box.w && cx < b.right() + p.box.w;
+}
+
+Color keyColor(const std::string& c) {
+    if (c == "blue") return {80, 150, 255, 255};
+    if (c == "green") return {90, 230, 120, 255};
+    if (c == "yellow") return {255, 214, 70, 255};
+    return {255, 84, 104, 255};
+}
+
+void drawKey(RenderContext& ctx, Vec2 c, Color col, float s) {
+    ctx.r.fillWorldCircle({c.x - 4.0f * s, c.y}, 4.0f * s, col);
+    ctx.r.fillWorldCircle({c.x - 4.0f * s, c.y}, 1.6f * s, Color{20, 24, 36, 255});
+    ctx.r.fillWorldRect({c.x - 1.0f * s, c.y - 1.2f * s, 8.0f * s, 2.4f * s}, col);
+    ctx.r.fillWorldRect({c.x + 4.0f * s, c.y, 1.6f * s, 3.0f * s}, col);
+    ctx.r.fillWorldRect({c.x + 6.4f * s, c.y, 1.6f * s, 2.2f * s}, col);
+    ctx.lights.add(c, 24.0f * s, col);
+}
+}  // namespace
+
+// ------------------------------------------------------------------ melting ice
+
+void MeltIceEntity::init(GameWorld& w) { collider_ = w.physics().add(box, ColliderKind::Solid, ColliderTag::None, this); }
+
+void MeltIceEntity::fixedUpdate(GameWorld& w, float dt) {
+    if (!solid_) {
+        gone_ = std::max(0.0f, gone_ - dt);
+        if (gone_ > 0.0f || w.playerIn(box)) return;
+        solid_ = true;
+        melt_ = 0.0f;
+        w.physics().setEnabled(collider_, true);
+        w.particles().emit("reform", box.center(), std::max(1.0f, box.w / 48.0f));
+        return;
+    }
+    bool on = false;
+    w.forEachPlayer([&](Player& p) { on = on || standsOn(p, box); });
+    const float melt = std::max(0.1f, obj_.prop<float>("melt", 1.2f));
+    melt_ = on ? melt_ + dt : std::max(0.0f, melt_ - dt * 0.5f);  // it freezes back slower than it melts
+    if (melt_ < melt) return;
+    solid_ = false;
+    gone_ = std::max(0.2f, obj_.prop<float>("refreeze", 3.0f));
+    w.physics().setEnabled(collider_, false);
+    w.playSound("sounds/ice_shatter.wav", box.center(), 0.7f);
+    w.particles().emit("ice_burst", box.center(), std::max(1.0f, box.w / 48.0f));
+}
+
+void MeltIceEntity::onPlayerRespawn(GameWorld& w) {
+    solid_ = true;
+    melt_ = gone_ = 0.0f;
+    w.physics().setEnabled(collider_, true);
+}
+
+void MeltIceEntity::render(RenderContext& ctx) {
+    if (!solid_ && !ctx.editor) {
+        ctx.r.drawWorldRect(box, Color{170, 230, 255, 70}, 1.0f);  // where it freezes back
+        return;
+    }
+    const float k = std::clamp(melt_ / std::max(0.1f, obj_.prop<float>("melt", 1.2f)), 0.0f, 1.0f);
+    const float h = box.h * (1.0f - 0.35f * k);  // it sags as it melts
+    const Rect b{box.x, box.bottom() - h, box.w, h};
+    ctx.r.fillWorldRect(b, Color{150, 215, 245, static_cast<uint8_t>(230 - 120 * k)});
+    ctx.r.fillWorldRect({b.x, b.y, b.w, 3.0f}, Color{235, 250, 255, 230});
+    for (float x = b.x + 6.0f; x < b.right() - 4.0f; x += 14.0f)
+        ctx.r.drawWorldLine({x, b.y + 4.0f}, {x + 4.0f, b.bottom() - 3.0f}, Color{255, 255, 255, 90}, 1.0f);
+    if (k > 0.0f)
+        for (float x = b.x + 5.0f; x < b.right(); x += 11.0f)
+            ctx.r.fillWorldRect({x, b.bottom(), 2.0f, 3.0f + 6.0f * k}, Color{170, 230, 255, static_cast<uint8_t>(200 * k)});
+    ctx.lights.add(b.center(), std::max(b.w, b.h) * 0.6f, Color{150, 215, 245, 255});
+}
+
+// ------------------------------------------------------------------ vanishing floor
+
+void VanishFloorEntity::init(GameWorld& w) {
+    const int n = std::max(1, static_cast<int>(std::lround(box.w / 16.0f)));
+    const float tw = box.w / static_cast<float>(n);
+    tiles_.resize(static_cast<size_t>(n));
+    for (int i = 0; i < n; ++i)
+        tiles_[static_cast<size_t>(i)].collider = w.physics().add({box.x + tw * i, box.y, tw, box.h}, ColliderKind::Solid, ColliderTag::None, this);
+}
+
+void VanishFloorEntity::fixedUpdate(GameWorld& w, float dt) {
+    const float tw = box.w / static_cast<float>(tiles_.size());
+    const float delay = std::max(0.0f, obj_.prop<float>("delay", 0.3f));
+    const float respawn = obj_.prop<float>("respawn", 0.0f);
+    for (size_t i = 0; i < tiles_.size(); ++i) {
+        Tile& t = tiles_[i];
+        const Rect r{box.x + tw * static_cast<float>(i), box.y, tw, box.h};
+        if (t.gone >= 0.0f) {
+            t.gone += dt;
+            if (respawn > 0.0f && t.gone >= respawn && !w.playerIn(r)) {
+                t.gone = t.touched = -1.0f;
+                w.physics().setEnabled(t.collider, true);
+            }
+            continue;
+        }
+        bool under = false;
+        w.forEachPlayer([&](Player& p) { under = under || standsOn(p, r); });
+        if (under) {
+            t.under = true;
+            t.touched = 0.0f;
+            continue;
+        }
+        if (t.touched < 0.0f) continue;
+        t.under = false;
+        t.touched += dt;
+        if (t.touched < delay) continue;
+        t.gone = 0.0f;
+        w.physics().setEnabled(t.collider, false);
+        w.particles().emit("crumble_debris", r.center(), 0.5f);
+    }
+}
+
+void VanishFloorEntity::onPlayerRespawn(GameWorld& w) {
+    for (Tile& t : tiles_) {
+        t = Tile{t.collider};
+        w.physics().setEnabled(t.collider, true);
+    }
+}
+
+int VanishFloorEntity::tilesGone() const {
+    return static_cast<int>(std::count_if(tiles_.begin(), tiles_.end(), [](const Tile& t) { return t.gone >= 0.0f; }));
+}
+
+void VanishFloorEntity::digest(std::vector<float>& out) const {
+    float s = 0.0f;
+    for (const Tile& t : tiles_) s += (t.gone >= 0.0f ? 2.0f : 0.0f) + (t.touched >= 0.0f ? 1.0f : 0.0f);
+    out.push_back(s);
+}
+
+void VanishFloorEntity::render(RenderContext& ctx) {
+    const size_t n = std::max<size_t>(1, tiles_.empty() ? static_cast<size_t>(std::lround(box.w / 16.0f)) : tiles_.size());
+    const float tw = box.w / static_cast<float>(n);
+    for (size_t i = 0; i < n; ++i) {
+        const Rect r{box.x + tw * static_cast<float>(i), box.y, tw, box.h};
+        const Tile t = i < tiles_.size() ? tiles_[i] : Tile{};
+        if (t.gone >= 0.0f && !ctx.editor) {
+            ctx.r.drawWorldRect(r, Color{200, 160, 255, 40}, 1.0f);
+            continue;
+        }
+        // Lit violet; it pales and shakes once stepped on.
+        const float k = t.touched >= 0.0f ? 1.0f : 0.0f;
+        const float shake = k > 0.0f && !t.under ? std::sin(ctx.time * 60.0f + static_cast<float>(i)) * 1.0f : 0.0f;
+        const Rect d{r.x + 1.0f + shake, r.y, r.w - 2.0f, r.h};
+        ctx.r.fillWorldRect(d, Color{static_cast<uint8_t>(90 + 60 * k), 60, static_cast<uint8_t>(160 - 40 * k), 255});
+        ctx.r.fillWorldRect({d.x, d.y, d.w, 2.0f}, Color{220, 190, 255, static_cast<uint8_t>(230 - 120 * k)});
+    }
+    ctx.lights.add(box.center(), box.w * 0.4f, Color{180, 120, 255, 255});
+}
+
+// ------------------------------------------------------------------ currents
+
+namespace {
+Vec2 currentDir(const std::string& d) {
+    if (d == "left") return {-1.0f, 0.0f};
+    if (d == "up") return {0.0f, -1.0f};
+    if (d == "down") return {0.0f, 1.0f};
+    return {1.0f, 0.0f};
+}
+}  // namespace
+
+void CurrentEntity::fixedUpdate(GameWorld& w, float dt) {
+    if (!obj_.prop<bool>("active", true)) return;
+    const Vec2 d = currentDir(obj_.propStr("dir", "right")) * (obj_.prop<float>("speed", 120.0f) * dt);
+    w.forEachPlayer([&](Player& p) {
+        if (!p.alive() || !p.box.intersects(box)) return;
+        w.physics().move(p.box, d, p.moveOptions());
+        if (d.y < 0.0f) p.vel.y = std::min(p.vel.y, 0.0f);  // a rising current holds a fall
+    });
+}
+
+void CurrentEntity::update(GameWorld&, float dt) { scroll_ = std::fmod(scroll_ + obj_.prop<float>("speed", 120.0f) * dt, 64.0f); }
+
+void CurrentEntity::render(RenderContext& ctx) {
+    const Vec2 d = currentDir(obj_.propStr("dir", "right"));
+    const Color c{150, 220, 255, 255};
+    ctx.r.fillWorldRect(box, c.withAlphaF(0.06f));
+    // Streaks running along it.
+    for (float y = box.y + 8.0f; y < box.bottom(); y += 24.0f)
+        for (float x = box.x + 8.0f; x < box.right(); x += 64.0f) {
+            const float off = std::fmod((d.x != 0.0f ? x : y) * 0.37f, 64.0f);
+            Vec2 p{x, y};
+            const float s = std::fmod(scroll_ + off, 64.0f);
+            p = p + d * s;
+            if (!box.contains(p)) continue;
+            const Vec2 tail = p - d * 14.0f;
+            ctx.r.drawWorldLine(tail, p, c.withAlphaF(0.45f), 1.5f);
+        }
+    if (ctx.editor) ctx.r.drawWorldRect(box, c.withAlphaF(0.5f), 1.0f);
+}
+
+// ------------------------------------------------------------------ coloured keys and doors
+
+const std::string& ColorKeyEntity::color() const {
+    static const std::string red = "red";
+    const auto it = obj_.props.find("color");
+    return it != obj_.props.end() && it->is_string() ? it->get_ref<const std::string&>() : red;
+}
+
+void ColorKeyEntity::fixedUpdate(GameWorld& w, float dt) {
+    t_ += dt;
+    if (used_) return;
+    if (taken_) {
+        w.forEachPlayer([&](Player& p) {
+            if (p.alive()) carrier_ = p.box;  // display: the last living player carries it
+        });
+        return;
+    }
+    if (!w.playerIn(box)) return;
+    taken_ = true;
+    w.playSound("sounds/collect_relic.wav", box.center(), 0.8f, 1.2f);
+    w.particles().emit("collect_relic", box.center(), 0.8f);
+    w.emit(id(), "collect");
+}
+
+void ColorKeyEntity::render(RenderContext& ctx) {
+    if (used_ && !ctx.editor) return;
+    const Color c = keyColor(color());
+    if (taken_ && !ctx.editor) {
+        drawKey(ctx, {carrier_.center().x, carrier_.y - 14.0f + std::sin(t_ * 4.0f) * 2.0f}, c, 0.8f);
+        return;
+    }
+    drawKey(ctx, {box.center().x, box.center().y + std::sin(t_ * 3.0f) * 3.0f}, c, 1.2f);
+}
+
+void KeyDoorEntity::init(GameWorld& w) { collider_ = w.physics().add(box, ColliderKind::Solid, ColliderTag::None, this); }
+
+void KeyDoorEntity::open(GameWorld& w) {
+    open_ = true;
+    w.physics().setEnabled(collider_, false);
+    w.playSound("sounds/door_open.wav", box.center(), 0.9f);
+    w.particles().emit("door_sparks", box.center(), 1.0f);
+    w.emit(id(), "open");
+}
+
+void KeyDoorEntity::fixedUpdate(GameWorld& w, float dt) {
+    if (open_) {
+        fade_ = std::min(1.0f, fade_ + dt * 2.0f);
+        return;
+    }
+    if (!w.playerIn(box.expanded(4.0f))) return;
+    const std::string want = obj_.propStr("color", "red");
+    for (auto& e : w.entities()) {
+        auto* k = dynamic_cast<ColorKeyEntity*>(e.get());
+        if (!k || !k->held() || k->color() != want) continue;
+        k->use();
+        open(w);
+        return;
+    }
+}
+
+bool KeyDoorEntity::handleAction(GameWorld& w, const std::string& action, const Json&) {
+    if (action != "open" || open_) return false;
+    open(w);
+    return true;
+}
+
+void KeyDoorEntity::render(RenderContext& ctx) {
+    const Color c = keyColor(obj_.propStr("color", "red"));
+    if (open_ && fade_ >= 1.0f && !ctx.editor) return;
+    const uint8_t a = static_cast<uint8_t>(255 * (1.0f - fade_));
+    ctx.r.fillWorldRect(box, Color{30, 32, 44, a});
+    ctx.r.fillWorldRect(box.expanded(-3.0f), Color{static_cast<uint8_t>(c.r / 2), static_cast<uint8_t>(c.g / 2), static_cast<uint8_t>(c.b / 2), a});
+    for (float y = box.y + 10.0f; y < box.bottom() - 4.0f; y += 16.0f) ctx.r.fillWorldRect({box.x + 3.0f, y, box.w - 6.0f, 2.0f}, Color{c.r, c.g, c.b, a});
+    // Its keyhole: the key's colour, in the middle.
+    const Vec2 m = box.center();
+    ctx.r.fillWorldCircle({m.x, m.y - 3.0f}, 4.0f, Color{c.r, c.g, c.b, a});
+    ctx.r.fillWorldRect({m.x - 1.5f, m.y - 2.0f, 3.0f, 8.0f}, Color{c.r, c.g, c.b, a});
+    ctx.lights.add(m, 40.0f, c);
+}
+
+// ------------------------------------------------------------------ linked portals
+
+void PortalEntity::fixedUpdate(GameWorld& w, float dt) {
+    flash_ = std::max(0.0f, flash_ - dt * 2.0f);
+    t_ += dt;
+    auto* other = dynamic_cast<PortalEntity*>(w.entity(obj_.propStr("link")));
+    int i = 0;
+    w.forEachPlayer([&](Player& p) {
+        const uint32_t bit = 1u << (i++ & 31);
+        const bool inside = p.alive() && p.box.intersects(box);
+        if (!inside) {
+            armed_ |= bit;
+            return;
+        }
+        if (!(armed_ & bit) || !other || other == this) return;
+        armed_ &= ~bit;
+        other->armed_ &= ~bit;  // out of the other one before it takes them back
+        w.particles().emit("teleport_out", p.box.center(), 1.0f);
+        p.teleportTo(other->box.bottomCenter());
+        w.particles().emit("teleport_in", p.box.center(), 1.0f);
+        w.playSound("sounds/portal.wav", other->box.center(), 0.8f);
+        flash_ = other->flash_ = 1.0f;
+        w.emit(id(), "activate");
+    });
+}
+
+void PortalEntity::render(RenderContext& ctx) {
+    const std::string col = obj_.propStr("color", "violet");
+    const Color c = col == "orange" ? Color{255, 160, 60, 255} : col == "cyan" ? Color{57, 240, 216, 255} : Color{190, 110, 255, 255};
+    const Vec2 m = box.center();
+    const float rx = box.w * 0.5f, ry = box.h * 0.5f;
+    // An oval of rings turning inward.
+    for (int k = 0; k < 4; ++k) {
+        const float f = 1.0f - std::fmod(t_ * 0.6f + k * 0.25f, 1.0f);
+        const int seg = 24;
+        for (int s = 0; s < seg; ++s) {
+            const float a0 = 6.2831853f * s / seg, a1 = 6.2831853f * (s + 1) / seg;
+            ctx.r.drawWorldLine({m.x + std::cos(a0) * rx * f, m.y + std::sin(a0) * ry * f},
+                                {m.x + std::cos(a1) * rx * f, m.y + std::sin(a1) * ry * f}, c.withAlphaF(0.3f + 0.5f * f), 1.5f);
+        }
+    }
+    ctx.r.fillWorldCircle(m, std::min(rx, ry) * 0.35f, c.withAlphaF(0.5f + 0.4f * flash_));
+    ctx.lights.add(m, std::max(rx, ry) * (1.4f + flash_), c);
+}
+
+}  // namespace cosmic

@@ -1,0 +1,275 @@
+// 2.176: the mechanics of lot 2 (docs/LEVEL_FORMAT.md « Mécaniques 2.176 »).
+
+#include <algorithm>
+
+#include "engine/audio/AudioSystem.h"
+#include "engine/resources/ResourceManager.h"
+#include "game/content/ContentDatabase.h"
+#include "game/gameplay/GameWorld.h"
+#include "game/gameplay/entities/Entities.h"
+#include "game/gameplay/entities/Mechanics3.h"
+#include "tests/TestFramework.h"
+
+using namespace cosmic;
+
+namespace {
+struct World {
+    ContentDatabase content;
+    ResourceManager res;
+    AudioSystem audio;
+    std::unique_ptr<GameWorld> w;
+    World() {
+        content.reload();
+        res.init(nullptr, &audio);
+    }
+    GameWorld& make(const LevelData& level) {
+        WorldServices s{res, audio, content, nullptr, 1.0f, 1.0f};
+        w = std::make_unique<GameWorld>(s, WorldMode::Arena);
+        w->load(level);
+        return *w;
+    }
+};
+
+const float kDt = 1.0f / 120.0f;
+
+LevelData level(std::vector<LevelObject> objs) {
+    LevelData l = LevelData::makeEmpty("test_mech", "Test", "sylvanox");
+    l.intro.steps.clear();
+    for (auto& o : objs) l.objects.push_back(std::move(o));
+    return l;
+}
+
+LevelObject obj(const char* id, const char* type, Rect r, Json props = Json::object()) {
+    LevelObject o;
+    o.id = id;
+    o.type = type;
+    o.layer = "gameplay";
+    o.rect = r;
+    o.props = std::move(props);
+    return o;
+}
+
+void run(GameWorld& w, int frames, PlayerInput in = {}) {
+    for (int i = 0; i < frames; ++i) w.fixedUpdate(in, kDt);
+}
+}  // namespace
+
+TEST_CASE("mechanics 2.176: colour blocks swap on the switch and never close on Nova") {
+    World env;
+    // The blue block where Nova stands: it must wait for her to leave before turning solid.
+    GameWorld& w = env.make(level({obj("red", "color_block", {400, 700, 64, 32}),
+                                   obj("blue", "color_block", {130, 740, 80, 60}, {{"color", "blue"}}),
+                                   obj("sw", "color_switch", {900, 770, 24, 24})}));
+    run(w, 30);
+    auto* red = dynamic_cast<ColorBlockEntity*>(w.entity("red"));
+    auto* blue = dynamic_cast<ColorBlockEntity*>(w.entity("blue"));
+    CHECK(red && blue);
+    if (!(red && blue)) return;
+    CHECK(red->solid());
+    CHECK(!blue->solid());
+    CHECK(w.entity("sw")->handleAction(w, "toggle", {}));
+    run(w, 2);
+    CHECK(!red->solid());
+    CHECK(!blue->solid());  // Nova is inside it
+    PlayerInput right;
+    right.held[static_cast<int>(Action::MoveRight)] = true;
+    right.move.x = 1;
+    run(w, 60, right);
+    CHECK(!w.playerIn(blue->box));
+    run(w, 2);
+    CHECK(blue->solid());
+    // A block's own « toggle » swaps them all back.
+    CHECK(red->handleAction(w, "toggle", {}));
+    run(w, 2);
+    CHECK(red->solid());
+    CHECK(!blue->solid());
+}
+
+TEST_CASE("mechanics 2.176: a beat platform comes and goes with the level clock") {
+    World env;
+    GameWorld& w = env.make(level({obj("beat", "beat_platform", {600, 600, 96, 16}, {{"period", 2.0}, {"on", 1.0}})}));
+    auto* b = dynamic_cast<BeatPlatformEntity*>(w.entity("beat"));
+    CHECK(b);
+    if (!(b)) return;
+    int solid = 0, flips = 0;
+    bool last = b->solid();
+    for (int i = 0; i < 480; ++i) {  // 4 s: two periods
+        w.fixedUpdate({}, kDt);
+        solid += b->solid() ? 1 : 0;
+        flips += b->solid() != last ? 1 : 0;
+        last = b->solid();
+    }
+    CHECK(flips >= 3);
+    CHECK(solid > 200);
+    CHECK(solid < 280);
+}
+
+TEST_CASE("mechanics 2.176: a floor boost throws Nova along its direction") {
+    World env;
+    GameWorld& w = env.make(level({obj("boost", "boost_pad", {120, 800, 96, 8}, {{"speed", 600.0}})}));
+    run(w, 20);  // no input: the pad alone throws her (her run: 150 px/s, 25 px in this time)
+    CHECK(w.player().box.x > 160.0f + 60.0f);
+    CHECK(w.player().facing > 0.0f);
+}
+
+TEST_CASE("mechanics 2.176: a lever on a timer opens its door, then closes it when the time runs out") {
+    World env;
+    GameWorld& w = env.make(level({obj("lever", "lever", {300, 768, 24, 32}, {{"duration", 2.0}, {"targets", "door"}}),
+                                   obj("door", "door", {1200, 672, 32, 128})}));
+    run(w, 10);
+    auto* door = dynamic_cast<DoorEntity*>(w.entity("door"));
+    auto* lever = dynamic_cast<LeverEntity*>(w.entity("lever"));
+    CHECK(door && lever);
+    if (!(door && lever)) return;
+    CHECK(!door->isOpen());
+    lever->interact(w);
+    run(w, 2);
+    CHECK(door->isOpen());
+    CHECK(!lever->interactable());  // not while its countdown runs
+    run(w, 250);  // 2 s
+    CHECK(!door->isOpen());
+    CHECK(lever->interactable());  // pulled again once it ran out
+    lever->interact(w);
+    run(w, 2);
+    CHECK(door->isOpen());
+}
+
+TEST_CASE("mechanics 2.176: a sideways lava wall advances and catches Nova") {
+    World env;
+    GameWorld& w = env.make(level({obj("lava", "damage_zone", {-400, 400, 1600, 400},
+                                       {{"style", "rising"}, {"dir", "right"}, {"speeds", "0:12"}, {"maxGap", 30}})}));
+    auto* lava = dynamic_cast<DamageZoneEntity*>(w.entity("lava"));
+    CHECK(lava);
+    if (!(lava)) return;
+    CHECK(lava->riseDir() == 1);
+    const float front = lava->front();
+    run(w, 60);
+    CHECK(lava->front() > front + 50.0f);
+    bool hit = false;
+    for (int i = 0; i < 600 && !hit; ++i) {
+        w.fixedUpdate({}, kDt);
+        hit = w.player().dead() || w.player().health < w.player().maxHealth();
+    }
+    CHECK(hit);
+}
+
+TEST_CASE("mechanics 2.176: a conveyor with a speed carries Nova standing on it") {
+    World env;
+    GameWorld& w = env.make(level({obj("belt", "conveyor", {60, 800, 400, 8}, {{"speed", 90.0}})}));
+    run(w, 30);
+    const float x = w.player().box.x;
+    run(w, 120);  // 1 s
+    CHECK(w.player().box.x > x + 70.0f);
+    CHECK(w.player().box.x < x + 110.0f);
+}
+
+TEST_CASE("mechanics 2.176: Nova pushes a crate along the ground, slower than her run, and a death puts it back") {
+    World env;
+    GameWorld& w = env.make(level({obj("crate", "push_block", {260, 700, 48, 48})}));
+    run(w, 60);  // it falls onto the ground
+    LevelEntity* crate = w.entity("crate");
+    CHECK(crate != nullptr);
+    if (!crate) return;
+    CHECK(std::abs(crate->box.bottom() - 800.0f) < 1.0f);
+    const float x0 = crate->box.x;
+    PlayerInput right;
+    right.held[static_cast<int>(Action::MoveRight)] = true;
+    right.move.x = 1;
+    run(w, 240, right);  // 2 s
+    const float moved = crate->box.x - x0;
+    CHECK(moved > 80.0f);
+    CHECK(moved < 230.0f);
+    CHECK(w.player().box.right() <= crate->box.x + 1.0f);  // Nova stays behind it
+    CHECK(crate->handleAction(w, "reset", {}));
+    CHECK(std::abs(crate->box.x - 260.0f) < 0.01f);
+}
+
+TEST_CASE("mechanics 2.176: a push block left on a pressure plate holds its door open") {
+    World env;
+    GameWorld& w = env.make(level({obj("crate", "push_block", {480, 752, 48, 48}),
+                                   obj("plate", "pressure_plate", {488, 792, 32, 8}, {{"targets", "door"}}),
+                                   obj("door", "door", {1200, 672, 32, 128})}));
+    run(w, 10);
+    auto* door = dynamic_cast<DoorEntity*>(w.entity("door"));
+    CHECK(door != nullptr);
+    if (door) CHECK(door->isOpen());
+}
+
+TEST_CASE("mechanics 2.176: melting ice gives way under Nova, then freezes back") {
+    World env;
+    // Ice over a pit where Nova starts: she stands on it until it melts.
+    LevelData l = level({obj("ice", "melt_ice", {120, 700, 96, 16}, {{"melt", 1.0}, {"refreeze", 2.0}})});
+    l.objects[1].rect = {160, 678, 10, 22};  // the start, on the ice
+    GameWorld& w = env.make(l);
+    auto* ice = dynamic_cast<MeltIceEntity*>(w.entity("ice"));
+    CHECK(ice != nullptr);
+    if (!ice) return;
+    run(w, 60);
+    CHECK(ice->solid());
+    run(w, 90);  // 1.25 s on it in all
+    CHECK(!ice->solid());
+    run(w, 300);  // Nova fell to the ground below; 2 s later it is back
+    CHECK(ice->solid());
+}
+
+TEST_CASE("mechanics 2.176: the floor vanishes behind Nova, a death brings it back") {
+    World env;
+    LevelData l = level({obj("vf", "vanish_floor", {100, 700, 320, 16}, {{"delay", 0.2}})});
+    l.objects[1].rect = {110, 678, 10, 22};
+    GameWorld& w = env.make(l);
+    auto* vf = dynamic_cast<VanishFloorEntity*>(w.entity("vf"));
+    CHECK(vf != nullptr);
+    if (!vf) return;
+    run(w, 30);
+    CHECK(vf->tilesGone() == 0);
+    PlayerInput right;
+    right.held[static_cast<int>(Action::MoveRight)] = true;
+    right.move.x = 1;
+    run(w, 60, right);
+    CHECK(vf->tilesGone() >= 3);
+    vf->onPlayerRespawn(w);
+    CHECK(vf->tilesGone() == 0);
+}
+
+TEST_CASE("mechanics 2.176: a current carries Nova along it") {
+    World env;
+    GameWorld& w = env.make(level({obj("cur", "current", {60, 600, 600, 200}, {{"dir", "right"}, {"speed", 150.0}})}));
+    run(w, 30);
+    const float x = w.player().box.x;
+    run(w, 120);
+    CHECK(w.player().box.x > x + 120.0f);
+}
+
+TEST_CASE("mechanics 2.176: a coloured key opens the door of its colour only") {
+    World env;
+    GameWorld& w = env.make(level({obj("key", "color_key", {260, 770, 24, 24}, {{"color", "blue"}}),
+                                   obj("blue", "key_door", {400, 736, 16, 64}, {{"color", "blue"}}),
+                                   obj("red", "key_door", {600, 736, 16, 64}, {{"color", "red"}})}));
+    auto* red = dynamic_cast<KeyDoorEntity*>(w.entity("red"));
+    auto* blue = dynamic_cast<KeyDoorEntity*>(w.entity("blue"));
+    auto* key = dynamic_cast<ColorKeyEntity*>(w.entity("key"));
+    CHECK((red && blue && key));
+    if (!(red && blue && key)) return;
+    PlayerInput right;
+    right.held[static_cast<int>(Action::MoveRight)] = true;
+    right.move.x = 1;
+    run(w, 420, right);  // her run: 150 px/s
+    CHECK(blue->isOpen());  // the blue key opened the blue door, and is spent
+    CHECK(!key->held());
+    CHECK(!red->isOpen());  // no key left for the red one: it stops her
+    CHECK(w.player().box.right() <= 601.0f);
+    CHECK(w.player().box.right() > 560.0f);
+}
+
+TEST_CASE("mechanics 2.176: a portal sends Nova out of the linked one, not straight back") {
+    World env;
+    GameWorld& w = env.make(level({obj("a", "portal", {200, 752, 32, 48}, {{"link", "b"}}),
+                                   obj("b", "portal", {1400, 752, 32, 48}, {{"link", "a"}})}));
+    PlayerInput right;
+    right.held[static_cast<int>(Action::MoveRight)] = true;
+    right.move.x = 1;
+    run(w, 40, right);
+    CHECK(w.player().box.x > 1300.0f);
+    run(w, 60);  // standing in « b » does not send her back
+    CHECK(w.player().box.x > 1300.0f);
+}

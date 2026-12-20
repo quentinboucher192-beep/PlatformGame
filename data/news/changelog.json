@@ -1,4 +1,11 @@
 {
+  "2.176.0": [
+    "Éditeur : 14 nouvelles mécaniques — mur de lave qui avance vers la droite ou la gauche, porte à chrono, blocs rouges et bleus avec leur interrupteur, plateformes au rythme, accélérateurs, blocs à pousser, glace qui fond, sol qui s'efface derrière soi, courants, clés et portes de couleur, portails reliés.",
+    "Les tapis roulants tournent maintenant seuls dans n'importe quel niveau (vitesse réglable), et une caisse posée sur une plaque de pression la garde enfoncée.",
+    "Campagne : tapis et caisse à pousser dans La Fonderie Primordiale, tapis des Anciens dans Le Cœur de la Machine, dalle au rythme du cristal dans Les Grottes de Cristal (leurs records repartent à zéro).",
+    "Éditeur : la recherche de la bibliothèque trouve aussi un élément par ce qu'il fait (« clé », « pousser », « lave »…).",
+    "Nouvelle version de la simulation : les classements en duo et trio repartent sur des parties de cette version."
+  ],
   "2.175.0": [
     "Site communautaire : niveaux des joueurs, classements vérifiés, commentaires, notes, favoris, créateurs, profils et forum, avec le même compte que dans le jeu.",
     "« Envoyer au jeu » sur le site : le jeu connecté au même compte télécharge et installe le niveau tout seul (Niveaux en ligne › Du site).",

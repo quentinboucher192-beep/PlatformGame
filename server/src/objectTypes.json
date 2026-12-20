@@ -327,11 +327,23 @@
     40,
     255
    ],
-   "help": "Tapis roulant posé sur le sol (le haut du rectangle sur la surface). Dans l'arène du Titan Mécanique, il emporte le joueur quand le Titan le met en marche, toujours moins vite qu'il ne court.",
+   "help": "Tapis roulant posé sur le sol (le haut du rectangle sur la surface). Avec une vitesse, il emporte Nova en continu ; à 0, dans l'arène du Titan Mécanique, il tourne quand le Titan le met en marche.",
    "id": "conveyor",
    "layer": "terrain",
    "name": "Tapis roulant du Titan",
-   "props": [],
+   "props": [
+    {
+     "default": 0.0,
+     "help": "Négative : vers la gauche. 0 : seulement quand le Titan le met en marche (son arène)",
+     "key": "speed",
+     "label": "Vitesse (px/s)",
+     "max": 400.0,
+     "min": -400.0,
+     "since": "2.176.0",
+     "step": 10.0,
+     "type": "float"
+    }
+   ],
    "resizable": true,
    "since": "2.172.0",
    "size": [
@@ -805,6 +817,23 @@
      "since": "2.172.0",
      "step": 0.5,
      "type": "float"
+    },
+    {
+     "default": "up",
+     "key": "dir",
+     "label": "Lave montante : sens",
+     "optionLabels": [
+      "Vers le haut",
+      "Vers la droite",
+      "Vers la gauche"
+     ],
+     "options": [
+      "up",
+      "right",
+      "left"
+     ],
+     "since": "2.176.0",
+     "type": "enum"
     }
    ],
    "resizable": true,
@@ -1403,7 +1432,7 @@
     71,
     255
    ],
-   "help": "",
+   "help": "Lier des cibles : leur id dans « Cibles ». Avec un chrono, la porte se referme quand le temps est écoulé.",
    "id": "lever",
    "layer": "gameplay",
    "name": "Levier",
@@ -1422,6 +1451,17 @@
      "label": "Usage unique",
      "since": "2.172.0",
      "type": "bool"
+    },
+    {
+     "default": 0.0,
+     "help": "0 : un levier ordinaire. Sinon il ouvre ses cibles pendant ce temps (compte à rebours au-dessus), puis les referme ; on peut le tirer à nouveau ensuite",
+     "key": "duration",
+     "label": "Chrono (s)",
+     "max": 120.0,
+     "min": 0.0,
+     "since": "2.176.0",
+     "step": 0.5,
+     "type": "float"
     }
    ],
    "resizable": false,
@@ -1429,6 +1469,498 @@
    "size": [
     16.0,
     16.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Plateformes",
+   "color": [
+    255,
+    84,
+    104,
+    255
+   ],
+   "help": "Une seule couleur est solide à la fois : un interrupteur de couleur les inverse toutes. Placez des blocs rouges et bleus, puis un interrupteur.",
+   "id": "color_block",
+   "layer": "gameplay",
+   "name": "Bloc de couleur",
+   "props": [
+    {
+     "default": "red",
+     "key": "color",
+     "label": "Couleur",
+     "optionLabels": [
+      "Rouge (solide au départ)",
+      "Bleu"
+     ],
+     "options": [
+      "red",
+      "blue"
+     ],
+     "since": "2.176.0",
+     "type": "enum"
+    }
+   ],
+   "resizable": true,
+   "since": "2.176.0",
+   "size": [
+    64.0,
+    16.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Interactifs",
+   "color": [
+    80,
+    150,
+    255,
+    255
+   ],
+   "help": "Nova le touche : les blocs rouges et bleus du niveau s'inversent. Une mort les remet comme au départ.",
+   "id": "color_switch",
+   "layer": "gameplay",
+   "name": "Interrupteur de couleur",
+   "props": [],
+   "resizable": false,
+   "since": "2.176.0",
+   "size": [
+    16.0,
+    16.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Plateformes",
+   "color": [
+    255,
+    200,
+    90,
+    255
+   ],
+   "help": "Apparaît et disparaît au rythme, avec un tic. Décalez-les (0, 0.5, 1…) pour un chemin qui avance.",
+   "id": "beat_platform",
+   "layer": "gameplay",
+   "name": "Plateforme au rythme",
+   "props": [
+    {
+     "default": 3.0,
+     "help": "Durée d'un cycle complet",
+     "key": "period",
+     "label": "Cycle (s)",
+     "max": 20.0,
+     "min": 0.4,
+     "since": "2.176.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 1.5,
+     "help": "Combien de temps elle reste solide à chaque cycle",
+     "key": "on",
+     "label": "Présente (s)",
+     "max": 20.0,
+     "min": 0.1,
+     "since": "2.176.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 0.0,
+     "help": "Décale le cycle : des plateformes en escalier se suivent",
+     "key": "offset",
+     "label": "Décalage (s)",
+     "max": 20.0,
+     "min": 0.0,
+     "since": "2.176.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 0.6,
+     "help": "Elle clignote ce temps avant de disparaître",
+     "key": "warn",
+     "label": "Clignote avant (s)",
+     "max": 5.0,
+     "min": 0.0,
+     "since": "2.176.0",
+     "step": 0.1,
+     "type": "float"
+    }
+   ],
+   "resizable": true,
+   "since": "2.176.0",
+   "size": [
+    48.0,
+    16.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Plateformes",
+   "color": [
+    57,
+    240,
+    216,
+    255
+   ],
+   "help": "Le haut du rectangle sur le sol (comme un tapis roulant) : Nova y est lancée dans son sens et garde l'élan en sautant (sauts longs).",
+   "id": "boost_pad",
+   "layer": "gameplay",
+   "name": "Accélérateur",
+   "props": [
+    {
+     "default": "right",
+     "key": "dir",
+     "label": "Sens",
+     "optionLabels": [
+      "Vers la droite",
+      "Vers la gauche"
+     ],
+     "options": [
+      "right",
+      "left"
+     ],
+     "since": "2.176.0",
+     "type": "enum"
+    },
+    {
+     "default": 520.0,
+     "help": "Vitesse donnée à Nova (sa course normale : environ 200)",
+     "key": "speed",
+     "label": "Vitesse",
+     "max": 1200.0,
+     "min": 200.0,
+     "since": "2.176.0",
+     "step": 10.0,
+     "type": "float"
+    }
+   ],
+   "resizable": true,
+   "since": "2.176.0",
+   "size": [
+    48.0,
+    8.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Plateformes",
+   "color": [
+    150,
+    104,
+    62,
+    255
+   ],
+   "help": "Nova le pousse en marchant contre lui au sol ; il tombe, porte qui monte dessus, sert de marche ou de poids. Une mort le remet à sa place.",
+   "id": "push_block",
+   "layer": "gameplay",
+   "name": "Bloc à pousser",
+   "props": [
+    {
+     "default": 110.0,
+     "help": "Plus lente que la course de Nova (environ 200)",
+     "key": "speed",
+     "label": "Vitesse de poussée",
+     "max": 300.0,
+     "min": 30.0,
+     "since": "2.176.0",
+     "step": 10.0,
+     "type": "float"
+    }
+   ],
+   "resizable": true,
+   "since": "2.176.0",
+   "size": [
+    48.0,
+    48.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Plateformes",
+   "color": [
+    150,
+    215,
+    245,
+    255
+   ],
+   "help": "Fond peu à peu sous les pieds de Nova et se reforme quand elle la quitte : ne restez pas dessus.",
+   "id": "melt_ice",
+   "layer": "gameplay",
+   "name": "Glace qui fond",
+   "props": [
+    {
+     "default": 1.2,
+     "help": "Temps passé dessus avant qu'elle ne fonde",
+     "key": "melt",
+     "label": "Fond en (s)",
+     "max": 10.0,
+     "min": 0.2,
+     "since": "2.176.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 3.0,
+     "help": "Temps avant qu'elle ne revienne",
+     "key": "refreeze",
+     "label": "Regèle après (s)",
+     "max": 30.0,
+     "min": 0.2,
+     "since": "2.176.0",
+     "step": 0.1,
+     "type": "float"
+    }
+   ],
+   "resizable": true,
+   "since": "2.176.0",
+   "size": [
+    64.0,
+    16.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Plateformes",
+   "color": [
+    180,
+    120,
+    255,
+    255
+   ],
+   "help": "Chaque case où Nova a marché s'efface derrière elle : impossible de revenir en arrière.",
+   "id": "vanish_floor",
+   "layer": "gameplay",
+   "name": "Sol qui s'efface",
+   "props": [
+    {
+     "default": 0.3,
+     "help": "Après que Nova a quitté la case",
+     "key": "delay",
+     "label": "Disparaît après (s)",
+     "max": 5.0,
+     "min": 0.0,
+     "since": "2.176.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 0.0,
+     "help": "0 : seulement quand Nova meurt",
+     "key": "respawn",
+     "label": "Revient après (s)",
+     "max": 60.0,
+     "min": 0.0,
+     "since": "2.176.0",
+     "step": 0.5,
+     "type": "float"
+    }
+   ],
+   "resizable": true,
+   "since": "2.176.0",
+   "size": [
+    128.0,
+    16.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Zones & événements",
+   "color": [
+    150,
+    220,
+    255,
+    255
+   ],
+   "help": "Vent ou courant d'eau : emporte Nova dans son sens tant qu'elle est dedans.",
+   "id": "current",
+   "layer": "gameplay",
+   "name": "Courant",
+   "props": [
+    {
+     "default": "right",
+     "key": "dir",
+     "label": "Sens",
+     "optionLabels": [
+      "Vers la droite",
+      "Vers la gauche",
+      "Vers le haut",
+      "Vers le bas"
+     ],
+     "options": [
+      "right",
+      "left",
+      "up",
+      "down"
+     ],
+     "since": "2.176.0",
+     "type": "enum"
+    },
+    {
+     "default": 120.0,
+     "help": "Ajoutée au mouvement de Nova : on peut lutter contre",
+     "key": "speed",
+     "label": "Force (px/s)",
+     "max": 600.0,
+     "min": 10.0,
+     "since": "2.176.0",
+     "step": 10.0,
+     "type": "float"
+    },
+    {
+     "default": true,
+     "key": "active",
+     "label": "Actif",
+     "since": "2.176.0",
+     "type": "bool"
+    }
+   ],
+   "resizable": true,
+   "since": "2.176.0",
+   "size": [
+    256.0,
+    128.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Gameplay",
+   "color": [
+    255,
+    214,
+    70,
+    255
+   ],
+   "help": "Nova la ramasse en la touchant ; elle ouvre la porte à clé de la même couleur.",
+   "id": "color_key",
+   "layer": "gameplay",
+   "name": "Clé de couleur",
+   "props": [
+    {
+     "default": "red",
+     "key": "color",
+     "label": "Couleur",
+     "optionLabels": [
+      "Rouge",
+      "Bleu",
+      "Vert",
+      "Jaune"
+     ],
+     "options": [
+      "red",
+      "blue",
+      "green",
+      "yellow"
+     ],
+     "since": "2.176.0",
+     "type": "enum"
+    }
+   ],
+   "resizable": true,
+   "since": "2.176.0",
+   "size": [
+    24.0,
+    24.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Interactifs",
+   "color": [
+    255,
+    214,
+    70,
+    255
+   ],
+   "help": "S'ouvre pour de bon quand Nova la touche avec une clé de sa couleur.",
+   "id": "key_door",
+   "layer": "gameplay",
+   "name": "Porte à clé",
+   "props": [
+    {
+     "default": "red",
+     "key": "color",
+     "label": "Couleur",
+     "optionLabels": [
+      "Rouge",
+      "Bleu",
+      "Vert",
+      "Jaune"
+     ],
+     "options": [
+      "red",
+      "blue",
+      "green",
+      "yellow"
+     ],
+     "since": "2.176.0",
+     "type": "enum"
+    }
+   ],
+   "resizable": true,
+   "since": "2.176.0",
+   "size": [
+    16.0,
+    64.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Interactifs",
+   "color": [
+    190,
+    110,
+    255,
+    255
+   ],
+   "help": "Nova y entre et ressort par le portail relié, avec son élan.",
+   "id": "portal",
+   "layer": "gameplay",
+   "name": "Portail",
+   "props": [
+    {
+     "default": "",
+     "help": "L'id de l'autre portail ; reliez-les dans les deux sens",
+     "key": "link",
+     "label": "Portail relié (id)",
+     "since": "2.176.0",
+     "type": "object"
+    },
+    {
+     "default": "violet",
+     "key": "color",
+     "label": "Couleur",
+     "optionLabels": [
+      "Violet",
+      "Orange",
+      "Cyan"
+     ],
+     "options": [
+      "violet",
+      "orange",
+      "cyan"
+     ],
+     "since": "2.176.0",
+     "type": "enum"
+    }
+   ],
+   "resizable": true,
+   "since": "2.176.0",
+   "size": [
+    32.0,
+    48.0
    ],
    "snap": 16.0,
    "unique": false

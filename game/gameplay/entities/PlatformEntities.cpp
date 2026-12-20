@@ -534,10 +534,21 @@ Color foundryLight(const GameWorld& w) {
 }
 }  // namespace
 
+void ConveyorEntity::fixedUpdate(GameWorld& w, float dt) {
+    const float speed = obj_.prop<float>("speed", 0.0f);
+    if (speed == 0.0f) return;
+    w.forEachPlayer([&](Player& p) {
+        if (!p.alive() || !p.grounded()) return;
+        const float cx = p.center().x;
+        if (std::abs(p.box.bottom() - box.y) > 3.0f || cx < box.x || cx > box.right()) return;
+        w.physics().move(p.box, Vec2{speed * dt, 0.0f}, p.moveOptions());
+    });
+}
+
 void ConveyorEntity::update(GameWorld& w, float dt) {
-    // Display only: its slats run with the belt the Titan set going on this strip.
+    // Display only: its slats run with the belt the Titan set going on this strip (2.176: or its own speed).
     color_ = foundryLight(w);
-    speed_ = 0.0f;
+    speed_ = obj_.prop<float>("speed", 0.0f);
     warn_ = 0.0f;
     if (const BossHazards::Belt* b = w.hazards().beltOn(box)) {
         speed_ = b->speed * b->running();
