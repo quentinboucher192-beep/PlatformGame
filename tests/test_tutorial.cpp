@@ -476,6 +476,8 @@ TEST_CASE("tutorial: the levels of the campaign are untouched (no tutorial rule,
     // of each and their rankings start again: the fingerprints of the levels' migration of 2.135.
     // 2.158: sixteen levels revised (ranged attack before each boss, 2 starting powers): the
     // fingerprints of server/migrations/0339_levels_2_158_0.sql.
+    // 2.176: glacior_02, pyralis_03 and sylvanox_03 revised (beat platform, conveyor, crate on a plate): their new
+    // fingerprints (the levels' migration of 2.176), their rankings start again.
     static const std::map<std::string, std::string> ranked = {
         {"aethra_01", "6017c6b447e6b052ccde871a5d7f8141192e1e218d716f08b0b231a360095605"},
         {"aethra_02", "dc187e3b09ae12d6bc59fefa5f21c570e566c16c0a06a974254b99100838b523"},
@@ -488,7 +490,7 @@ TEST_CASE("tutorial: the levels of the campaign are untouched (no tutorial rule,
         {"confins_05", "55fb981af5f5dbf77452e22d6e5880b80291578e7cc8fa7846197ddfa86955c5"},
         {"confins_06", "8bd958c98f48b04677300b0d8ace733cbaf9f8d2d3b867f0c9fc3b43d9bd3d32"},
         {"glacior_01", "bb97d759ad41d100bab07f25d5f89bc766bcc555e9f169eaa8fa07d645851cd9"},
-        {"glacior_02", "08d2c86b7ec590e52d226f3871896d746bff581cc8d47314a50e56ee0a40aaaf"},
+        {"glacior_02", "a1e8c59c6cd5ff1163d58d3dc677bc1ed96d49253a79e1d717fde53205274a42"},
         {"glacior_03", "2229c81cd5c45d6443e978cf8e18bca342a4f8c1f0b31a0a8a34225280763c7f"},
         {"glacior_04", "beb78a4e9ee30e17c323fd12a7967ae96a97efc48a78fc824ad4ad3ca2b258e0"},
         {"noyau_01", "c85ef3463967d9352b0ede01517f0f85eddd3e90773718adbfae95d384b63f59"},
@@ -496,11 +498,11 @@ TEST_CASE("tutorial: the levels of the campaign are untouched (no tutorial rule,
         {"noyau_03", "df470b5c4decc1c6d08298c71a62ec1ee474ae9cf7efd9745dd8b7c346e0a9dc"},
         {"pyralis_01", "d3fe6dfc063731f304943650e2ca34ea05cb8250a2a286d01ff73bf0bbc9377b"},
         {"pyralis_02", "b5fb2531451da548d02c8afa5ba057931b7ee7d6f09c8a9f25a819c832c248b9"},
-        {"pyralis_03", "2edf9309df11a1c9e9683c2c49010325f7d3f70aef36fbea7fc683913160b7d9"},
+        {"pyralis_03", "dc8a5f14f5cf2f445b7a65f8147e9c930c7f7e4b56725a81d4aeb462f05be00c"},
         {"pyralis_04", "a59522a86b27629b12a17300420620c8abdd321207a18b9db06528c38a2a9550"},
         {"sylvanox_01", "009457c9be13209b7c5c34a5c3a35795a6ac3e28fb1c9c7e2f5fd1becfe49fba"},
         {"sylvanox_02", "c7d94de0b60662befda88382f39feb2cd73da4a0221185f6a15624e401bf62f0"},
-        {"sylvanox_03", "19d30d77726e794369cf708ec5de497c3740ed76bd473e086b60b0ae03cdee74"},
+        {"sylvanox_03", "9573976239e0d6473d2b504eaf7c342b72652bcfe3fc436e350e5e189c395a20"},
         {"sylvanox_04", "f1ed4c8ece125af9ade6ad7c58b0ff8904909fa7405633a0221ac581a99dacc5"},
     };
     for (const auto& [id, hash] : ranked) {

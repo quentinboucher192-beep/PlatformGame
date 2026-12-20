@@ -195,6 +195,11 @@ const Part kKept[] = {
      "la couleur de fond qui remplit l'écran"},
     {"game/gameplay/GameRenderer.cpp", "void GameRenderer::render(", "// Screen flash", "BlendMode::Additive);", "l'éclair qui remplit l'écran"},
     {"game/gameplay/entities/ZoneEntities.cpp", "void drawZone(", nullptr, nullptr, "le contour d'une zone dans l'éditeur (appelé sous ctx.editor)"},
+    // shortcut: the 2.176 mechanics are drawn in shapes until their sheets exist (tools/assetgen); convert them then.
+    {"game/gameplay/entities/MechanicEntities.cpp", nullptr, nullptr, nullptr, "les mécaniques 2.176, en attendant leurs planches"},
+    {"game/gameplay/entities/Mechanics3.cpp", nullptr, nullptr, nullptr, "les mécaniques 2.176, en attendant leurs planches"},
+    {"game/gameplay/entities/InteractiveEntities.cpp", "void LeverEntity::render(", "// 2.176: its countdown", "ctx.lights.add({bar.x",
+     "le compte à rebours du levier à chrono (une jauge)"},
     {"ui/screens/CosmeticFx.cpp", "void drawCustomFrame(", nullptr, nullptr, "les cadres d'avatar (interface)"},
     {"ui/screens/CosmeticFx.cpp", "void drawAvatarFrame(", nullptr, nullptr, "les cadres d'avatar (interface)"},
     {"ui/screens/TutorialScenes.cpp", "void TutorialCardScene::drawPreview(", "r.fillRoundedRect({P.x + P.w * 0.68f", "nova_.draw(",
