@@ -165,7 +165,7 @@ async function checkVersion() {
             h("p", {}, t("Le site a été mis à jour : la page se rechargera d'elle-même dès que rien de ce qui est en cours ne risque d'être perdu.")),
             h("button", { type: "button", class: "button primary", onclick: () => location.reload() }, t("Recharger maintenant")),
         );
-        document.querySelector(".layout").before(updateBar);
+        document.getElementById("main").before(updateBar);
     }
 }
 

@@ -14,17 +14,8 @@
 <body>
 <a class="skip" href="#main" data-t>Aller au contenu</a>
 <header class="top">
-  <div class="brand"><span class="brand-game">COSMIC PLATFORMER</span><span class="brand-sep" aria-hidden="true">·</span><span data-t>Gestion</span></div>
-  <span id="env" class="pill env" hidden></span>
-  <div class="top-end">
-    <a class="ghost small" href="./" data-t>Site public</a>
-    <a class="ghost small" href="classements.html" data-t>Classements publics</a>
-    <button id="lang" class="ghost small" type="button" lang="en">EN</button>
-    <span id="account" class="account" hidden></span>
-    <button id="logout" class="ghost small" type="button" hidden data-t>site|Déconnexion</button>
-  </div>
-</header>
-<div class="layout">
+  <a class="logo" href="./"><span>COSMIC <b>PLATFORMER</b></span></a>
+  <span class="logo-tag" data-t>Gestion</span>
   <nav id="nav" class="nav" hidden data-t-aria-label="Sections du site">
     <a href="#/assets" data-section="assets" data-t>Assets</a>
     <a href="#/events" data-section="events" data-t>Événements</a>
@@ -34,8 +25,19 @@
     <a href="#/status" data-section="status" data-t>État du serveur</a>
     <a href="#/keys" data-section="keys" data-t>Clés API et outil</a>
   </nav>
-  <main id="main" tabindex="-1"><p class="dim" data-t>Chargement…</p></main>
-</div>
+  <div class="top-end">
+    <span id="env" class="pill env" hidden></span>
+    <a class="ghost small" href="./" data-t>Site public</a>
+    <button id="lang" class="ghost small" type="button" lang="en">EN</button>
+    <span id="account" class="account" hidden></span>
+    <button id="logout" class="ghost small" type="button" hidden data-t>site|Déconnexion</button>
+  </div>
+</header>
+<main id="main" tabindex="-1"><p class="dim" data-t>Chargement…</p></main>
+<footer class="footer">
+  <span data-t>COSMIC PLATFORMER · le même compte que dans le jeu ; le jeu reste jouable sans compte et sans Internet.</span>
+  <span><a href="./#/classements" data-t>Classements</a></span>
+</footer>
 <noscript><p class="noscript">Le site de gestion a besoin de JavaScript. / The management site needs JavaScript.</p></noscript>
 </body>
 </html>
