@@ -1,4 +1,8 @@
 {
+  "2.184.1": [
+    "Administration › Campagne : le plantage à l'ouverture de l'onglet est corrigé.",
+    "Éditeur : « Tout le niveau » montre de nouveau tout le niveau quand il a plusieurs mondes."
+  ],
   "2.184.0": [
     "Éditeur : onglets de mondes. « + Monde » ajoute une section au niveau, reliée aux autres par des portails ; clic droit sur un onglet pour le nom, la largeur ou la suppression.",
     "Jeu : chaque monde est fermé par des murs invisibles et la caméra se cadre sur le monde où se trouve Nova.",

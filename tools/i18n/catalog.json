@@ -3915,6 +3915,12 @@
    ]
   },
   {
+   "fr": "Administration › Campagne : le plantage à l'ouverture de l'onglet est corrigé.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Administration › Campagne : un admin modifie un niveau de la campagne dans l'éditeur et publie une nouvelle révision, téléchargée par les jeux sans mise à jour.",
    "where": [
     "data/news/changelog.json"
@@ -135083,6 +135089,12 @@
   },
   {
    "fr": "Éditeur : « Tester › Depuis la vue… » vous fait d'abord placer Nova ; elle suit le curseur, posée sur le sol, et le clic lance le test depuis là.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur : « Tout le niveau » montre de nouveau tout le niveau quand il a plusieurs mondes.",
    "where": [
     "data/news/changelog.json"
    ]

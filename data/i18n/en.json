@@ -23296,6 +23296,8 @@
     "Éditeur : clic droit sur un objet (dans la vue ou la liste) avec un menu adapté : aller à ses liens et à ceux qui le citent, choisir dans la vue, fiche.": "Editor: right-click an object (in the view or the list) for a menu suited to it: go to its links and to those citing it, pick in the view, info card.",
     "Éditeur : le second portail posé se relie tout seul au premier ; bulle au survol et taille en direct.": "Editor: the second portal placed links itself to the first; hover bubble and live size.",
     "Menu principal : un globe en haut à gauche ouvre le site public.": "Main menu: a globe at the top left opens the public website.",
-    "Administration › Campagne : « Récemment modifiés » en tête.": "Administration › Campaign: “Recently modified” first."
+    "Administration › Campagne : « Récemment modifiés » en tête.": "Administration › Campaign: “Recently modified” first.",
+    "Administration › Campagne : le plantage à l'ouverture de l'onglet est corrigé.": "Administration › Campaign: the crash when opening the tab is fixed.",
+    "Éditeur : « Tout le niveau » montre de nouveau tout le niveau quand il a plusieurs mondes.": "Editor: “Whole level” shows the whole level again when it has several worlds."
   }
 }
