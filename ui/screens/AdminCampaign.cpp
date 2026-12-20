@@ -219,10 +219,12 @@ void AdminCampaign::drawLevels(const Rect& r) {
         if (const PlanetData* pd = g_.content.planet(jstr(p, "planet_id"))) pname = pd->name;
         if (pname.empty()) pname = jstr(p, "planet_id");
         Group g{pname, {}};
-        for (const Json& l : jfield(p, "levels", Json::array())) {
-            g.levels.push_back(&l);
-            groups[0].levels.push_back(&l);
-        }
+        // The rows of planets_ themselves: jfield returns a copy, whose pointers would dangle after the loop.
+        if (auto it = p.find("levels"); it != p.end() && it->is_array())
+            for (const Json& l : *it) {
+                g.levels.push_back(&l);
+                groups[0].levels.push_back(&l);
+            }
         groups.push_back(std::move(g));
     }
     std::stable_sort(groups[0].levels.begin(), groups[0].levels.end(), [&](const Json* a, const Json* b) { return changedAt(*a) > changedAt(*b); });
