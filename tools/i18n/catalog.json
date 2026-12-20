@@ -76780,7 +76780,7 @@
    ]
   },
   {
-   "fr": "Nova y entre et ressort par le portail relié, avec son élan.",
+   "fr": "Nova y entre et ressort par le portail relié, avec son élan. Posez-en deux : le second se relie tout seul au premier.",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -84116,6 +84116,12 @@
    ]
   },
   {
+   "fr": "Placez un second portail : il sera relié à celui-ci",
+   "where": [
+    "editors/level_editor/LevelEditorScene.cpp"
+   ]
+  },
+  {
    "fr": "Placez-vous entre deux lignes, jamais dessus ; une aiguille revient toujours là d'où elle est partie, même s'il a bougé.",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -86374,6 +86380,12 @@
    "fr": "Portail vers : Arène du Pèlerin (il s'ouvre quand le monde est réparé)",
    "where": [
     "data/raids/horloger/ruines/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Portails reliés : {0} ↔ {1}",
+   "where": [
+    "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
   {

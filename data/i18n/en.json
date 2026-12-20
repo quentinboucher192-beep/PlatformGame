@@ -23266,6 +23266,9 @@
     "Clic : sélectionner · Clic droit : menu": "Click: select · Right click: menu",
     "Clic : sélectionner · Glisser : déplacer · Clic droit : menu": "Click: select · Drag: move · Right click: menu",
     "Site ouvert dans ton navigateur": "Site opened in your browser",
-    "Le navigateur n'a pas pu s'ouvrir": "The browser could not open"
+    "Le navigateur n'a pas pu s'ouvrir": "The browser could not open",
+    "Placez un second portail : il sera relié à celui-ci": "Place a second portal: it will be linked to this one",
+    "Portails reliés : {0} ↔ {1}": "Portals linked: {0} ↔ {1}",
+    "Nova y entre et ressort par le portail relié, avec son élan. Posez-en deux : le second se relie tout seul au premier.": "Nova goes in and comes out of the linked portal, keeping her momentum. Place two: the second links itself to the first."
   }
 }

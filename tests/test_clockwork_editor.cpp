@@ -164,3 +164,15 @@ TEST_CASE("clockwork editor: « Horlogerie » in the library, the cycle preview'
     }
     app.shutdown();
 }
+
+TEST_CASE("level editor 2.184: a portal placed is linked both ways to a portal still alone") {
+    std::vector<LevelObject> objs{object("p1", "portal", {0, 0, 32, 48}), object("p2", "portal", {100, 0, 32, 48}, Json{{"link", "p9"}})};
+    LevelObject a = object("p3", "portal", {200, 0, 32, 48});
+    CHECK(LevelEditorScene::linkPortalPair(objs, a) == "p1");
+    CHECK(a.propStr("link") == "p1" && objs[0].propStr("link") == "p3" && objs[1].propStr("link") == "p9");
+    LevelObject b = object("p4", "portal", {300, 0, 32, 48});
+    CHECK(LevelEditorScene::linkPortalPair(objs, b).empty());  // none alone: it waits for the next one
+    CHECK(b.propStr("link").empty());
+    LevelObject c = object("s1", "solid", {0, 0, 32, 32});
+    CHECK(LevelEditorScene::linkPortalPair(objs, c).empty());
+}

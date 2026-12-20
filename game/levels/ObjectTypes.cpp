@@ -840,7 +840,7 @@ std::vector<ObjectTypeInfo> build() {
         t.editorColor = {190, 110, 255, 255};
         t.props = {pStr("link", "Portail relié (id)", "", PropType::ObjectRef, "L'id de l'autre portail ; reliez-les dans les deux sens"),
                    pEnum("color", "Couleur", "violet", {"violet", "orange", "cyan"}, {"Violet", "Orange", "Cyan"})};
-        t.help = "Nova y entre et ressort par le portail relié, avec son élan.";
+        t.help = "Nova y entre et ressort par le portail relié, avec son élan. Posez-en deux : le second se relie tout seul au premier.";
         add(t);
     }
     {

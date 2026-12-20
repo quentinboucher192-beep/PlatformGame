@@ -206,6 +206,8 @@ public:
     /// The library's categories (three rows of three) in `r`, and the top of the list under them.
     static std::vector<Rect> libraryCategoryRects(UIContext& ui, const Rect& r, float* listTop = nullptr);
     static const std::vector<std::string>& libraryCategoryLabels();
+    /// 2.184: a new portal `o` (not yet in `objects`) linked both ways to the first portal still alone; its id, or "".
+    static std::string linkPortalPair(std::vector<LevelObject>& objects, LevelObject& o);
     /// Tests: the cycle preview from the outside.
     bool cycleOpen() const { return cycleOpen_; }
     float cycleTime() const { return cycleTime_; }

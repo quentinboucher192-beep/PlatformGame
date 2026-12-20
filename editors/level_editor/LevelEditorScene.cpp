@@ -511,6 +511,17 @@ Vec2 LevelEditorScene::groundBelow(Vec2 p) const {
 
 // ================================================================ operations
 
+std::string LevelEditorScene::linkPortalPair(std::vector<LevelObject>& objects, LevelObject& o) {
+    if (o.type != "portal" || !o.propStr("link").empty()) return {};
+    for (auto& other : objects)
+        if (other.type == "portal" && other.id != o.id && other.propStr("link").empty()) {
+            other.props["link"] = o.id;
+            o.props["link"] = other.id;
+            return other.id;
+        }
+    return {};
+}
+
 std::string LevelEditorScene::createObject(const PaletteEntry& entry, const Rect& rect) {
     const ObjectTypeInfo* t = ObjectTypes::find(entry.type);
     if (!t) return {};
@@ -532,8 +543,12 @@ std::string LevelEditorScene::createObject(const PaletteEntry& entry, const Rect
     if (!level_.findLayer(layer) || !layerEditable(layer)) layer = activeLayer_;
     o.layer = layer;
     o.rect = rect;
+    // 2.184: a portal placed is linked at once to a portal still alone (both ways), as a pair is always meant.
+    const std::string pair = linkPortalPair(level_.objects, o);
     level_.objects.push_back(o);
     markChanged("Ajouter " + t->name);
+    if (o.type == "portal" && !readOnly_)
+        flash(pair.empty() ? "Placez un second portail : il sera relié à celui-ci" : std::format("Portails reliés : {0} ↔ {1}", pair, o.id));
     return o.id;
 }
 

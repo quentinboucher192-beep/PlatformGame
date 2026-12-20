@@ -1933,7 +1933,7 @@
     255,
     255
    ],
-   "help": "Nova y entre et ressort par le portail relié, avec son élan.",
+   "help": "Nova y entre et ressort par le portail relié, avec son élan. Posez-en deux : le second se relie tout seul au premier.",
    "id": "portal",
    "layer": "gameplay",
    "name": "Portail",
