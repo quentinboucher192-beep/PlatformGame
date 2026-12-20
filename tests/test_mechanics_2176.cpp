@@ -9,6 +9,7 @@
 #include "game/gameplay/entities/Entities.h"
 #include "game/gameplay/entities/Mechanics3.h"
 #include "game/gameplay/entities/Mechanics4.h"
+#include "game/gameplay/entities/Mechanics5.h"
 #include "tests/TestFramework.h"
 
 using namespace cosmic;
@@ -323,4 +324,72 @@ TEST_CASE("mechanics 2.176: a zip line carries Nova caught in the air to its end
     run(w2, 1, jump);
     run(w2, 2);
     CHECK((zip2 && !zip2->riding(0)));
+}
+
+TEST_CASE("mechanics 2.177: a tide raises its liquid on « open » and lowers it on « close »") {
+    World env;
+    GameWorld& w = env.make(level({obj("water", "liquid", {600, 700, 400, 100}, {{"kind", "water"}}),
+                                   obj("tide", "tide", {560, 760, 32, 32}, {{"liquid", "water"}, {"rise", 96.0}, {"speed", 96.0}})}));
+    auto* tide = dynamic_cast<TideEntity*>(w.entity("tide"));
+    LevelEntity* water = w.entity("water");
+    CHECK((tide && water));
+    if (!(tide && water)) return;
+    tide->handleAction(w, "open", Json::object());
+    run(w, 150);
+    CHECK(std::abs(water->box.y - 604.0f) < 0.5f);
+    CHECK(std::abs(water->box.bottom() - 800.0f) < 0.5f);  // its bottom stays
+    tide->handleAction(w, "close", Json::object());
+    run(w, 150);
+    CHECK(std::abs(water->box.y - 700.0f) < 0.5f);
+}
+
+TEST_CASE("mechanics 2.177: a balance goes down on the loaded side, carrying Nova, and levels out once left") {
+    World env;
+    GameWorld& w = env.make(level({obj("bal", "balance", {300, 704, 256, 96}, {{"pan", 64.0}, {"speed", 80.0}})}));
+    auto* bal = dynamic_cast<BalanceEntity*>(w.entity("bal"));
+    CHECK(bal != nullptr);
+    if (!bal) return;
+    w.player().teleportTo({332, 740});
+    run(w, 120);
+    CHECK(bal->offset() > 30.0f);  // the left pan went down
+    CHECK(std::abs(w.player().box.bottom() - bal->pan(0).y) < 2.0f);  // with her on it
+    CHECK(bal->pan(1).y < 744.0f - 30.0f);  // the right one up
+    w.player().teleportTo({1000, 800});
+    run(w, 120);
+    CHECK(std::abs(bal->offset()) < 0.5f);
+}
+
+TEST_CASE("mechanics 2.177: a bomb lit by Nova blows up, hurts her and breaks the cracked wall") {
+    World env;
+    GameWorld& w = env.make(level({obj("bomb", "bomb", {400, 776, 24, 24}, {{"fuse", 2.0}, {"radius", 240.0}}),
+                                   obj("wall", "cracked_wall", {600, 704, 32, 96})}));
+    auto* bomb = dynamic_cast<BombEntity*>(w.entity("bomb"));
+    auto* wall = dynamic_cast<CrackedWallEntity*>(w.entity("wall"));
+    CHECK((bomb && wall));
+    if (!(bomb && wall)) return;
+    const int hp = w.player().health;
+    PlayerInput right;
+    right.held[static_cast<int>(Action::MoveRight)] = true;
+    right.move.x = 1;
+    run(w, 260, right);
+    CHECK(bomb->lit());
+    CHECK(!wall->broken());
+    CHECK(w.player().box.right() <= 601.0f);  // the wall stops her
+    run(w, 400, right);
+    CHECK(wall->broken());
+    CHECK(w.player().health < hp);  // too close
+    CHECK(w.player().box.x > 640.0f);  // through where the wall stood
+}
+
+TEST_CASE("mechanics 2.177: a dark zone darkens the world only while Nova is inside") {
+    World env;
+    GameWorld& w = env.make(level({obj("dark", "dark_zone", {0, 500, 600, 300}, {{"darkness", 0.8}})}));
+    auto* dark = dynamic_cast<DarkZoneEntity*>(w.entity("dark"));
+    CHECK(dark != nullptr);
+    if (!dark) return;
+    dark->update(w, 1.0f);
+    CHECK(std::abs(dark->darkness() - 0.8f) < 0.01f);
+    w.player().teleportTo({1000, 800});
+    dark->update(w, 1.0f);
+    CHECK(dark->darkness() == 0.0f);
 }

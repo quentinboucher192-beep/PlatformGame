@@ -870,6 +870,67 @@ std::vector<ObjectTypeInfo> build() {
     }
     {
         ObjectTypeInfo t;
+        t.id = "tide";
+        t.name = "Marée pilotée";
+        t.category = ObjCategory::Interactive;
+        t.defaultSize = {32, 32};
+        t.editorColor = {90, 170, 255, 255};
+        t.props = {pStr("liquid", "Liquide piloté (id)", "", PropType::ObjectRef, "Le liquide dont elle monte et descend la surface"),
+                   pFloat("rise", "Montée (px)", 96, 8, 1600, 8, "De combien la surface monte quand on l'ouvre (le fond ne bouge pas)"),
+                   pFloat("speed", "Vitesse (px/s)", 40, 5, 400, 5),
+                   pBool("up", "Haute au départ", false)};
+        t.help = "Ciblée par un levier, une plaque ou un récepteur : ouvrir fait monter le liquide relié, fermer le fait redescendre.";
+        add(t);
+    }
+    {
+        ObjectTypeInfo t;
+        t.id = "balance";
+        t.name = "Balance";
+        t.category = ObjCategory::Platforms;
+        t.defaultSize = {256, 112};
+        t.editorColor = {200, 160, 110, 255};
+        t.props = {pFloat("pan", "Largeur d'un plateau (px)", 64, 16, 256, 8),
+                   pFloat("speed", "Vitesse (px/s)", 80, 10, 400, 10)};
+        t.help = "Deux plateaux aux bouts de la boîte : le côté le plus chargé (joueurs, caisses) descend et soulève l'autre.";
+        add(t);
+    }
+    {
+        ObjectTypeInfo t;
+        t.id = "cracked_wall";
+        t.name = "Mur fissuré";
+        t.category = ObjCategory::Terrain;
+        t.defaultSize = {32, 96};
+        t.editorColor = {150, 140, 160, 255};
+        t.help = "Un mur que seule l'explosion d'une bombe brise, pour de bon.";
+        add(t);
+    }
+    {
+        ObjectTypeInfo t;
+        t.id = "bomb";
+        t.name = "Bombe";
+        t.category = ObjCategory::Hazards;
+        t.defaultSize = {24, 24};
+        t.editorColor = {255, 110, 70, 255};
+        t.props = {pFloat("fuse", "Mèche (s)", 2, 0.2f, 10, 0.1f, "Temps entre le contact et l'explosion"),
+                   pFloat("radius", "Rayon (px)", 64, 16, 320, 8),
+                   pInt("damage", "Dégâts", 1, 0, 5),
+                   pFloat("respawn", "Revient après (s)", 4, 0.5f, 60, 0.5f)};
+        t.help = "Touchée, sa mèche brûle puis elle explose : elle blesse les joueurs trop près et brise les murs fissurés.";
+        add(t);
+    }
+    {
+        ObjectTypeInfo t;
+        t.id = "dark_zone";
+        t.name = "Zone d'obscurité";
+        t.category = ObjCategory::Zones;
+        t.defaultSize = {512, 256};
+        t.editorColor = {120, 100, 200, 255};
+        t.props = {pFloat("darkness", "Obscurité", 0.85f, 0.1f, 1, 0.05f, "1 : seules les lumières restent")};
+        t.help = "Dedans, le monde s'assombrit : seules la lumière de Nova, les lampes et ce qui brille éclairent.";
+        add(t);
+    }
+    {
+        ObjectTypeInfo t;
         t.id = "receptor";
         t.name = "Récepteur d'énergie";
         t.category = ObjCategory::Interactive;
@@ -1075,6 +1136,11 @@ std::vector<PaletteEntry> buildPalette() {
     add("Portail", "portal");
     add("Canon", "cannon");
     add("Tyrolienne", "zipline");
+    add("Marée pilotée", "tide");
+    add("Balance", "balance");
+    add("Mur fissuré", "cracked_wall");
+    add("Bombe", "bomb");
+    add("Zone d'obscurité", "dark_zone");
     add("Tapis roulant", "conveyor", {{"speed", 90}}, {128, 8});
     add("Mur de lave", "damage_zone", {{"style", "rising"}, {"dir", "right"}, {"active", false}, {"speeds", "0:3"}, {"maxGap", 30}}, {3200, 480});
     add("Zone de ralentissement", "slow_zone");

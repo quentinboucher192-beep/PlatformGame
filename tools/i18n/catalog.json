@@ -923,6 +923,12 @@
    ]
   },
   {
+   "fr": "1 : seules les lumières restent",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "1 an",
    "where": [
     "server/site/keys.js"
@@ -12605,6 +12611,12 @@
    ]
   },
   {
+   "fr": "Balance",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Balancement",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -13695,6 +13707,12 @@
    "fr": "Bombardier de forge",
    "where": [
     "data/enemies/forge_bomber.json"
+   ]
+  },
+  {
+   "fr": "Bombe",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -21464,6 +21482,12 @@
   },
   {
    "fr": "Cibles (ids)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Ciblée par un levier, une plaque ou un récepteur : ouvrir fait monter le liquide relié, fermer le fait redescendre.",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -29894,6 +29918,12 @@
    ]
   },
   {
+   "fr": "De combien la surface monte quand on l'ouvre (le fond ne bouge pas)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "de droite à gauche",
    "where": [
     "game/tas/TasProgress.cpp"
@@ -30082,6 +30112,12 @@
    "where": [
     "game/online/RaidRecap.cpp",
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Dedans, le monde s'assombrit : seules la lumière de Nova, les lampes et ce qui brille éclairent.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -31559,6 +31595,12 @@
    "where": [
     "data/raids/asterion/torse/zone_4.json",
     "data/raids/asterion/torse/zone_6.json"
+   ]
+  },
+  {
+   "fr": "Deux plateaux aux bouts de la boîte : le côté le plus chargé (joueurs, caisses) descend et soulève l'autre.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -48086,6 +48128,12 @@
    ]
   },
   {
+   "fr": "Haute au départ",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Haute résolution : un pixel de l'original vaut {0} × {0} pixels ici ; dessine les détails à cette résolution, sans gros pixels carrés.",
    "where": [
     "server/src/assetTemplate.ts"
@@ -58637,6 +58685,12 @@
    ]
   },
   {
+   "fr": "Largeur d'un plateau (px)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Largeur d'une case",
    "where": [
     "server/site/atelier.js"
@@ -61399,6 +61453,12 @@
    "fr": "Le lingot oublié sur la chaîne !",
    "where": [
     "data/levels/pyralis_03.json"
+   ]
+  },
+  {
+   "fr": "Le liquide dont elle monte et descend la surface",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -67665,6 +67725,12 @@
    ]
   },
   {
+   "fr": "Liquide piloté (id)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Liquides qui montent (acide de Voidworm, marée de plasma du Cœur, crues de lave, de plasma et d'eau des abysses des boss, reflux d'acide de l'abdomen) : ils remplissent désormais toute leur largeur et jusqu'au sol, avec une houle animée, de l'écume, un dégradé plus sombre en profondeur et une légère transparence, au lieu d'un mince ruban flottant.",
    "where": [
     "data/news/changelog.json"
@@ -69149,6 +69215,12 @@
    "where": [
     "data/enemies/dragon_abysse.json",
     "data/enemies/echo_dragon_abysse.json"
+   ]
+  },
+  {
+   "fr": "Marée pilotée",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -72324,6 +72396,12 @@
    ]
   },
   {
+   "fr": "Montée (px)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Montée de magma dans 3 s · montez !",
    "where": [
     "ui/screens/HudEditorScene.cpp"
@@ -72796,6 +72874,12 @@
    ]
   },
   {
+   "fr": "Mur fissuré",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Mur secret",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -72973,6 +73057,12 @@
    "fr": "Mèche",
    "where": [
     "game/powers/PowerStats.cpp"
+   ]
+  },
+  {
+   "fr": "Mèche (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -77077,6 +77167,12 @@
    "fr": "Obligatoire : gagné par chaque joueur qui réunit les fragments demandés ; gardé ensuite.",
    "where": [
     "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "Obscurité",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -108703,6 +108799,12 @@
    ]
   },
   {
+   "fr": "Temps entre le contact et l'explosion",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Temps figé : monter sur ses pages-lames, frapper sa tête",
    "where": [
     "game/raid/bots/TacticBibliothecaire.cpp"
@@ -111866,6 +111968,12 @@
    "fr": "Touché : vous lâchez la pièce",
    "where": [
     "game/raid/Missions.cpp"
+   ]
+  },
+  {
+   "fr": "Touchée, sa mèche brûle puis elle explose : elle blesse les joueurs trop près et brise les murs fissurés.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -115504,6 +115612,12 @@
    ]
   },
   {
+   "fr": "Un mur que seule l'explosion d'une bombe brise, pour de bon.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "un même succès ne peut être affiché qu'une fois",
    "where": [
     "server/src/badges.ts"
@@ -117524,6 +117638,7 @@
   {
    "fr": "up",
    "where": [
+    "game/gameplay/entities/Mechanics5.cpp",
     "game/levels/ObjectTypes.cpp"
    ]
   },
@@ -123293,6 +123408,12 @@
   },
   {
    "fr": "Zone d'escalade (Haut/Bas pour grimper).",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Zone d'obscurité",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -134113,6 +134234,12 @@
    ]
   },
   {
+   "fr": "Éditeur : 5 nouvelles mécaniques — marée pilotée (un levier, une plaque ou un récepteur fait monter et descendre un liquide), balance à deux plateaux (le côté le plus chargé descend, caisses comprises), bombes à mèche, murs fissurés qu'elles brisent, zones d'obscurité où seules les lumières éclairent.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Éditeur : enregistrement du niveau",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
@@ -134120,6 +134247,12 @@
   },
   {
    "fr": "Éditeur : la recherche de la bibliothèque trouve aussi un élément par ce qu'il fait (« clé », « pousser », « lave »…), et la barre d'état dit à chaque instant ce que fait la souris (poser, tracer, choisir, déplacer, effacer).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur : les zones d'obscurité et les courants se tracent à la souris, à la taille voulue.",
    "where": [
     "data/news/changelog.json"
    ]

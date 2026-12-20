@@ -2091,6 +2091,228 @@
   {
    "category": "Interactifs",
    "color": [
+    90,
+    170,
+    255,
+    255
+   ],
+   "help": "Ciblée par un levier, une plaque ou un récepteur : ouvrir fait monter le liquide relié, fermer le fait redescendre.",
+   "id": "tide",
+   "layer": "gameplay",
+   "name": "Marée pilotée",
+   "props": [
+    {
+     "default": "",
+     "help": "Le liquide dont elle monte et descend la surface",
+     "key": "liquid",
+     "label": "Liquide piloté (id)",
+     "since": "2.177.0",
+     "type": "object"
+    },
+    {
+     "default": 96.0,
+     "help": "De combien la surface monte quand on l'ouvre (le fond ne bouge pas)",
+     "key": "rise",
+     "label": "Montée (px)",
+     "max": 1600.0,
+     "min": 8.0,
+     "since": "2.177.0",
+     "step": 8.0,
+     "type": "float"
+    },
+    {
+     "default": 40.0,
+     "key": "speed",
+     "label": "Vitesse (px/s)",
+     "max": 400.0,
+     "min": 5.0,
+     "since": "2.177.0",
+     "step": 5.0,
+     "type": "float"
+    },
+    {
+     "default": false,
+     "key": "up",
+     "label": "Haute au départ",
+     "since": "2.177.0",
+     "type": "bool"
+    }
+   ],
+   "resizable": true,
+   "since": "2.177.0",
+   "size": [
+    32.0,
+    32.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Plateformes",
+   "color": [
+    200,
+    160,
+    110,
+    255
+   ],
+   "help": "Deux plateaux aux bouts de la boîte : le côté le plus chargé (joueurs, caisses) descend et soulève l'autre.",
+   "id": "balance",
+   "layer": "gameplay",
+   "name": "Balance",
+   "props": [
+    {
+     "default": 64.0,
+     "key": "pan",
+     "label": "Largeur d'un plateau (px)",
+     "max": 256.0,
+     "min": 16.0,
+     "since": "2.177.0",
+     "step": 8.0,
+     "type": "float"
+    },
+    {
+     "default": 80.0,
+     "key": "speed",
+     "label": "Vitesse (px/s)",
+     "max": 400.0,
+     "min": 10.0,
+     "since": "2.177.0",
+     "step": 10.0,
+     "type": "float"
+    }
+   ],
+   "resizable": true,
+   "since": "2.177.0",
+   "size": [
+    256.0,
+    112.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Terrain",
+   "color": [
+    150,
+    140,
+    160,
+    255
+   ],
+   "help": "Un mur que seule l'explosion d'une bombe brise, pour de bon.",
+   "id": "cracked_wall",
+   "layer": "gameplay",
+   "name": "Mur fissuré",
+   "props": [],
+   "resizable": true,
+   "since": "2.177.0",
+   "size": [
+    32.0,
+    96.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Pièges & dangers",
+   "color": [
+    255,
+    110,
+    70,
+    255
+   ],
+   "help": "Touchée, sa mèche brûle puis elle explose : elle blesse les joueurs trop près et brise les murs fissurés.",
+   "id": "bomb",
+   "layer": "gameplay",
+   "name": "Bombe",
+   "props": [
+    {
+     "default": 2.0,
+     "help": "Temps entre le contact et l'explosion",
+     "key": "fuse",
+     "label": "Mèche (s)",
+     "max": 10.0,
+     "min": 0.2,
+     "since": "2.177.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 64.0,
+     "key": "radius",
+     "label": "Rayon (px)",
+     "max": 320.0,
+     "min": 16.0,
+     "since": "2.177.0",
+     "step": 8.0,
+     "type": "float"
+    },
+    {
+     "default": 1,
+     "key": "damage",
+     "label": "Dégâts",
+     "max": 5.0,
+     "min": 0.0,
+     "since": "2.177.0",
+     "step": 1.0,
+     "type": "int"
+    },
+    {
+     "default": 4.0,
+     "key": "respawn",
+     "label": "Revient après (s)",
+     "max": 60.0,
+     "min": 0.5,
+     "since": "2.177.0",
+     "step": 0.5,
+     "type": "float"
+    }
+   ],
+   "resizable": true,
+   "since": "2.177.0",
+   "size": [
+    24.0,
+    24.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Zones & événements",
+   "color": [
+    120,
+    100,
+    200,
+    255
+   ],
+   "help": "Dedans, le monde s'assombrit : seules la lumière de Nova, les lampes et ce qui brille éclairent.",
+   "id": "dark_zone",
+   "layer": "gameplay",
+   "name": "Zone d'obscurité",
+   "props": [
+    {
+     "default": 0.85,
+     "help": "1 : seules les lumières restent",
+     "key": "darkness",
+     "label": "Obscurité",
+     "max": 1.0,
+     "min": 0.1,
+     "since": "2.177.0",
+     "step": 0.05,
+     "type": "float"
+    }
+   ],
+   "resizable": true,
+   "since": "2.177.0",
+   "size": [
+    512.0,
+    256.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Interactifs",
+   "color": [
     57,
     240,
     216,

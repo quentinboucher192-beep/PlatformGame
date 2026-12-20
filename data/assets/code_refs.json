@@ -467,7 +467,8 @@
    "game/enemies/EnemyMechanicsJson.cpp": 1,
    "game/enemies/EnemyPackage.cpp": 1,
    "game/enemies/TitanAttacks.cpp": 1,
-   "game/gameplay/GameWorld.cpp": 1
+   "game/gameplay/GameWorld.cpp": 1,
+   "game/gameplay/entities/Mechanics5.cpp": 1
   },
   "sounds/boomerang_return.wav": {
    "game/enemies/EnemyProjectiles.cpp": 1,
@@ -548,6 +549,7 @@
    "game/enemies/TitanAttacks.cpp": 1,
    "game/gameplay/entities/InteractiveEntities.cpp": 1,
    "game/gameplay/entities/Mechanics3.cpp": 1,
+   "game/gameplay/entities/Mechanics5.cpp": 1,
    "game/gameplay/entities/PlatformEntities.cpp": 1
   },
   "sounds/double_jump.wav": {
@@ -648,6 +650,7 @@
    "game/enemies/EnemyProjectiles.cpp": 1,
    "game/enemies/LicheAttacks.cpp": 1,
    "game/gameplay/entities/Mechanics3.cpp": 1,
+   "game/gameplay/entities/Mechanics5.cpp": 1,
    "game/raid/ColosseRoutine.cpp": 4,
    "game/raid/DreadfangRoutine.cpp": 1
   },
@@ -922,7 +925,8 @@
    "game/enemies/EnemyPackage.cpp": 1,
    "game/enemies/EnemyProjectiles.cpp": 1,
    "game/gameplay/Hud.cpp": 1,
-   "game/gameplay/entities/InteractiveEntities.cpp": 1
+   "game/gameplay/entities/InteractiveEntities.cpp": 1,
+   "game/gameplay/entities/Mechanics5.cpp": 1
   },
   "sounds/timer_warning.wav": {
    "game/enemies/EnemyProjectiles.cpp": 1,

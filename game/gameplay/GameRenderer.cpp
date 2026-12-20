@@ -14,6 +14,7 @@
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/WorldFx.h"
 #include "game/gameplay/entities/Entities.h"
+#include "game/gameplay/entities/Mechanics5.h"
 #include "game/powers/PowerFx.h"
 
 namespace cosmic {
@@ -158,6 +159,11 @@ void GameRenderer::render(Renderer& r, ResourceManager& res, GameWorld& world, c
         // A guardian that swallows the light (Nyxara, 2.19): the arena darkens from its phase.
         if (const Enemy* b = world.activeBoss(); b && b->alive() && b->def().darkPhase > 0 && b->phaseIndex() + 1 >= b->def().darkPhase)
             ambient = Color::lerp(ambient, Color{6, 4, 14, 255}, 0.6f);
+        // 2.177: a dark zone around the watched player, only the lights left (Mechanics5.h).
+        if (!opt.editor)
+            for (const auto& e : world.entities())
+                if (auto* z = dynamic_cast<const DarkZoneEntity*>(e.get()); z && z->darkness() > 0.0f)
+                    ambient = Color::lerp(ambient, Color{4, 4, 10, 255}, std::min(1.0f, z->darkness()));
         PERF_SCOPE("Rendu : lumières");
         lights_.apply(r, view, ambient);
     }

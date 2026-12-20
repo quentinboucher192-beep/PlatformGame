@@ -394,3 +394,8 @@ Règles de simulation (`kSimulationVersion` 29, coop 12), toutes dans la palette
 | `portal` | portail relié à `link` (id d'un autre portail) : on ressort en bas de l'autre, avec son élan ; il faut en sortir avant qu'il ne reprenne le joueur |
 | `cannon` | canon : le joueur qui le touche y est tenu `delay` s, puis tiré tout droit vers `dir` (`up`, `up_right`, `up_left`, `right`, `left`) à `speed` px/s sur `range` px (comme un dash), et retombe |
 | `zipline` | tyrolienne du coin haut-gauche de la boîte au coin bas-droit (`dir` `right`) ou du haut-droit au bas-gauche (`left`) : attrapée en l'air, elle emporte le joueur jusqu'au bout à `speed` px/s ; un saut la fait lâcher |
+| `tide` | marée pilotée (2.177) : ciblée par un levier, une plaque ou un récepteur, `open` monte de `rise` px la surface du liquide `liquid` (son fond reste) à `speed` px/s, `close` la redescend, `toggle` inverse ; `up` : haute au départ |
+| `balance` | balance (2.177) : deux plateaux de `pan` px aux bouts de la boîte ; le côté le plus chargé (joueurs, caisses) descend jusqu'à (hauteur − 16) / 2 px et soulève l'autre, à `speed` px/s ; à poids égal, les deux reviennent à niveau |
+| `cracked_wall` | mur fissuré (2.177) : solide, brisé pour de bon par l'explosion d'une bombe (ou l'action `break`) |
+| `bomb` | bombe (2.177) : touchée (ou `activate`), sa mèche brûle `fuse` s puis elle explose : `damage` aux joueurs à moins de `radius` px, murs fissurés brisés dans ce rayon ; elle revient `respawn` s plus tard |
+| `dark_zone` | zone d'obscurité (2.177, affichage seulement) : tant que le joueur suivi est dedans, le monde s'assombrit de `darkness` (0 à 1), seules les lumières restent |

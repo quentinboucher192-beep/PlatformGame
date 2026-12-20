@@ -30,7 +30,8 @@ Vec2 handlePos(const Rect& r, int i) {
 bool rubberBand(const std::string& type) {
     return type == "solid" || type == "oneway" || type == "liquid" || type == "trigger" || type == "combat_zone" ||
            type == "camera_zone" || type == "secret_area" || type == "damage_zone" || type == "slow_zone" ||
-           type == "ladder" || type == "spikes" || type == "emitter" || type == "power_gate";
+           type == "ladder" || type == "spikes" || type == "emitter" || type == "power_gate" ||
+           type == "dark_zone" || type == "current";
 }
 
 void LevelEditorScene::handleViewport(const Rect& vp) {
