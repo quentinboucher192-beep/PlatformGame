@@ -24,6 +24,7 @@
 //                           to that JSON file (headless measurements, docs/PERFORMANCE.md)
 //   --click <frame>:<x>,<y> left click at a screen position at a given frame (repeatable;
 //                           automated checks of the menus)
+//   --rclick <frame>:<x>,<y> the same with the right button (context menus in screenshots, 2.184)
 //   --hover <frame>:<x>,<y> the mouse moved there without a click (tooltips in screenshots)
 //   --drag <frame>:<x1>,<y1>:<x2>,<y2>[:<frames>]
 //                           press, move and release the left button (scroll bars, sliders)
@@ -758,16 +759,17 @@ int main(int argc, char** argv) {
     struct Click {
         int frame;
         float x, y;
+        bool right = false;
     };
     std::vector<Click> clicks, hovers;
     for (size_t i = 0; i + 1 < args.size(); ++i) {
-        if (args[i] != "--click" && args[i] != "--hover") continue;
+        if (args[i] != "--click" && args[i] != "--rclick" && args[i] != "--hover") continue;
         const std::string& s = args[i + 1];
         size_t c = s.find(':'), k = s.find(',');
         if (c != std::string::npos && k != std::string::npos && k > c)
-            (args[i] == "--click" ? clicks : hovers)
+            (args[i] == "--hover" ? hovers : clicks)
                 .push_back({std::atoi(s.substr(0, c).c_str()), std::strtof(s.substr(c + 1, k - c - 1).c_str(), nullptr),
-                            std::strtof(s.substr(k + 1).c_str(), nullptr)});
+                            std::strtof(s.substr(k + 1).c_str(), nullptr), args[i] == "--rclick"});
     }
     // --drag <frame>:<x1>,<y1>:<x2>,<y2>[:<frames>] (screenshots): the left button pressed at
     // (x1, y1) on that frame, the pointer moved to (x2, y2) over <frames> frames (default 30),
@@ -835,7 +837,7 @@ int main(int argc, char** argv) {
             } else {
                 e.type = SDL_EVENT_MOUSE_BUTTON_UP;
             }
-            e.button.button = SDL_BUTTON_LEFT;
+            e.button.button = c.right ? SDL_BUTTON_RIGHT : SDL_BUTTON_LEFT;
             e.button.x = c.x;
             e.button.y = c.y;
             SDL_PushEvent(&e);

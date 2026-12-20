@@ -2,9 +2,12 @@
 // rubber-band creation), keyboard shortcuts and overlays.
 
 #include <cmath>
+#include <format>
 
 #include "editors/level_editor/LevelEditorScene.h"
+#include "engine/core/I18n.h"
 #include "engine/resources/ResourceManager.h"
+#include "game/enemies/EnemyDefinition.h"
 #include "game/GameServices.h"
 #include "game/levels/DecorAtlas.h"
 
@@ -165,6 +168,12 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
 
     hovered_ = inside && drag_ == Drag::None ? objectAt(world) : hovered_;
     if (!inside && drag_ == Drag::None) hovered_.clear();
+    if (hovered_ != hoverShown_ || drag_ != Drag::None || in.mouseDelta().lengthSq() > 4.0f) {
+        hoverShown_ = hovered_;
+        hoverTime_ = 0.0f;
+    } else {
+        hoverTime_ += g_.app.frameTime() / 1000.0f;
+    }
 
     // ---- 2.162.1: an arena's wave, its enemies clicked one by one (LevelEditorWaves.cpp)
     if (pickWave_ >= 0 && (!primary() || primary()->id != pickWaveZone_)) pickWave_ = -1;
@@ -473,9 +482,32 @@ void LevelEditorScene::drawOverlays(const Rect& vp) {
             st.color = {57, 240, 216, 255};
             st.shadow = true;
             Vec2 lp = view.toScreen(p->rect.pos());
-            ui.text().draw(p->id + " · " + (t ? t->name : p->type), {lp.x, lp.y - ui.s(22)}, st);
+            ui.text().draw(p->id + " · " + i18n::tr(t ? t->name : p->type), {lp.x, lp.y - ui.s(22)}, st);
         }
     }
+    // A small dark bubble of lines at `at` (kept inside the view: moved left / up when it would leave it).
+    const auto bubble = [&](const std::vector<std::string>& lines, Vec2 at) {
+        const float size = ui.s(17), pad = ui.s(8), lh = ui.s(22);
+        float w = 0.0f;
+        for (const std::string& l : lines) w = std::max(w, ui.text().measure(l, FontFace::Body, size).x);
+        w = std::min(w, vp.w - 4.0f * pad);
+        Rect b{at.x, at.y, w + 2.0f * pad, lh * static_cast<float>(lines.size()) + 2.0f * pad - ui.s(4)};
+        if (b.right() > vp.right() - pad) b.x = std::max(vp.x + pad, at.x - b.w - ui.s(24));
+        if (b.bottom() > vp.bottom() - pad) b.y = std::max(vp.y + pad, at.y - b.h - ui.s(24));
+        r.fillRoundedRect(b, ui.s(6), {8, 12, 24, 235});
+        r.drawRect(b, {57, 240, 216, 160}, 1.0f);
+        TextStyle st;
+        st.size = size;
+        st.color = ui.theme().text;
+        st.valign = VAlign::Middle;
+        float y = b.y + pad + lh * 0.5f - ui.s(2);
+        for (size_t i = 0; i < lines.size(); ++i) {
+            st.color = i == 0 ? Color{57, 240, 216, 255} : ui.theme().textDim;
+            ui.text().draw(ui.elide(lines[i], FontFace::Body, 17, w), {b.x + pad, y}, st);
+            y += lh;
+        }
+    };
+    Rect sizeTag;
     // Box select / creation rectangles
     if (drag_ == Drag::BoxSelect || drag_ == Drag::Create) {
         Rect box{std::min(dragStartWorld_.x, world.x), std::min(dragStartWorld_.y, world.y), std::abs(world.x - dragStartWorld_.x),
@@ -487,12 +519,33 @@ void LevelEditorScene::drawOverlays(const Rect& vp) {
         }
         r.fillWorldRect(box, {57, 240, 216, 35});
         r.drawWorldRect(box, {57, 240, 216, 200}, 1.5f);
+        if (drag_ == Drag::Create) sizeTag = box;
+    }
+    if (drag_ == Drag::Resize)
+        if (const LevelObject* p = primary()) sizeTag = p->rect;
+    // 2.184: the size traced or resized, in pixels, beside the cursor.
+    if (sizeTag.w > 0.0f || sizeTag.h > 0.0f) {
+        const std::string s = std::format("{} × {}", static_cast<int>(std::lround(sizeTag.w)), static_cast<int>(std::lround(sizeTag.h)));
+        bubble({s}, in.mousePos() + Vec2{ui.s(18), ui.s(18)});
     }
     // Placement ghost
     if (tool_ == Tool::Place && viewport_.contains(in.mousePos()) && drag_ == Drag::None) {
         Vec2 p = snapPoint(world, snapOn_ ? grid : 1.0f);
         r.drawWorldRect(Rect::fromCenter(p, {16, 16}), {255, 217, 138, 200}, 1.5f);
     }
+    // 2.184: the object the cursor rests on (Selection tool, nothing held): what it is and what the mouse does.
+    if (tool_ == Tool::Select && drag_ == Drag::None && pickTarget_.empty() && !placeNova_ && hoverTime_ > 0.45f && !hovered_.empty() &&
+        viewport_.contains(in.mousePos()) && !shell_.overlayOpen() && modal_ == Modal::None)
+        if (const LevelObject* o = level_.findObject(hovered_)) {
+            const ObjectTypeInfo* t = ObjectTypes::find(o->type);
+            std::string name = i18n::tr(t ? t->name : o->type);
+            if (o->type == "enemy")
+                if (const EnemyDefinition* e = g_.content.enemy(o->propStr("enemy"))) name = i18n::tr(e->name);
+            std::vector<std::string> lines{name};
+            if (o->type == "solid" && !o->prop<bool>("grip", true)) lines.push_back(i18n::tr("Sans prise sur les côtés"));
+            lines.push_back(i18n::tr(readOnly_ ? "Clic : sélectionner · Clic droit : menu" : "Clic : sélectionner · Glisser : déplacer · Clic droit : menu"));
+            bubble(lines, in.mousePos() + Vec2{ui.s(18), ui.s(22)});
+        }
     if (!pickTarget_.empty()) {
         if (!hovered_.empty())
             if (const LevelObject* o = level_.findObject(hovered_)) r.drawWorldRect(o->rect.expanded(3), {255, 217, 138, 255}, 2.0f);

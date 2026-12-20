@@ -424,6 +424,8 @@ private:
     Rect resizeStart_;
     std::set<std::string> selection_;
     std::string hovered_;
+    std::string hoverShown_;  // 2.184: the object the cursor rests on, and for how long (its bubble after 0.45 s)
+    float hoverTime_ = 0.0f;
     std::string activeLayer_ = "gameplay";
     bool gridOn_ = true;   // grid drawn
     bool snapOn_ = true;   // "Aimanter": positions on the grid

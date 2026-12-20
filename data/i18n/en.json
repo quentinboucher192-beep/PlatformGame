@@ -23261,6 +23261,11 @@
     "Cliquez dans la vue pour le placer": "Click in the view to place it",
     "exemples de la bibliothèque": "library examples",
     "Éditeur : un bloc de terrain peut ne donner aucune prise sur ses côtés (« Accrochable sur les côtés » décoché) : Nova n'y glisse pas et ne peut pas sauter dessus. L'éditeur marque ses côtés en orange.": "Editor: a terrain block can give no grip on its sides (« Grippable on its sides » unchecked): Nova does not slide down it and cannot jump off it. The editor marks its sides in orange.",
-    "Éditeur : un clic droit sur un élément de la bibliothèque ouvre sa fiche : ce qu'il fait, sa taille, ses réglages et un exemple tiré de la campagne, à ouvrir dans un onglet.": "Editor: a right click on an item of the library opens its card: what it does, its size, its settings and an example from the campaign, to open in a tab."
+    "Éditeur : un clic droit sur un élément de la bibliothèque ouvre sa fiche : ce qu'il fait, sa taille, ses réglages et un exemple tiré de la campagne, à ouvrir dans un onglet.": "Editor: a right click on an item of the library opens its card: what it does, its size, its settings and an example from the campaign, to open in a tab.",
+    "Sans prise sur les côtés": "No grip on its sides",
+    "Clic : sélectionner · Clic droit : menu": "Click: select · Right click: menu",
+    "Clic : sélectionner · Glisser : déplacer · Clic droit : menu": "Click: select · Drag: move · Right click: menu",
+    "Site ouvert dans ton navigateur": "Site opened in your browser",
+    "Le navigateur n'a pas pu s'ouvrir": "The browser could not open"
   }
 }

@@ -24,6 +24,7 @@ struct MainMenuLayout {
     Rect alerts;                // the column of the update / gift alerts (stacked from its top)
     float alertH = 58.0f, alertGap = 8.0f;
     Rect chips;                 // top right: connection and version
+    Rect site;                  // 2.184, top left: the globe that opens the public site, and its label
     Rect hints;                 // bottom left: the buttons' hints and the device
     float runwayX0 = 0, runwayX1 = 0, novaX = 0, groundY = 0;
     Vec2 warpCenter;

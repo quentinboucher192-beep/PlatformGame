@@ -121,7 +121,7 @@ TEST_CASE("cosmic menu: the layout fits the screen, nothing over anything else")
                 const float d = L.diamondHalf;
                 Rect row{L.diamonds.front().x - d, L.diamonds.front().y - d * 1.3f, L.diamonds.back().x - L.diamonds.front().x + d * 2.4f, d * 2.3f};
                 for (size_t i = 0; i + 1 < L.diamonds.size(); ++i) CHECK(L.diamonds[i + 1].x - L.diamonds[i].x >= 2.0f * d);  // the badges stay in the gaps
-                for (const Rect& r : {row, L.iconLabel, L.hints, L.title, L.names, L.card, L.alerts, L.chips}) blocks.push_back(r);
+                for (const Rect& r : {row, L.iconLabel, L.hints, L.title, L.names, L.card, L.alerts, L.chips, L.site}) blocks.push_back(r);
                 for (const Rect& b : blocks) CHECK(inside(b, w, h));
                 for (size_t i = 0; i < blocks.size(); ++i)
                     for (size_t k = i + 1; k < blocks.size(); ++k) {

@@ -12,6 +12,7 @@
 #include "engine/core/Easing.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Perf.h"
+#include "engine/core/UrlOpener.h"
 #include "engine/rendering/Text.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
@@ -20,6 +21,7 @@
 #include "game/tutorial/Tutorial.h"
 #include "ui/online/OnlineWidgets.h"
 #include "ui/screens/GiftArt.h"
+#include "ui/screens/AdminSiteLink.h"
 #include "ui/screens/BossStoryScene.h"
 #include "ui/screens/MainMenuLayout.h"
 #include "ui/screens/MenuBackground.h"
@@ -59,6 +61,7 @@ MainMenuLayout MainMenuLayout::compute(float W, float H, bool hasContinue, bool 
     m.alertH = 58.0f * L.unit;
     m.alertGap = 8.0f * L.unit;
     m.chips = L.rect(760, 14, 496, 34);
+    m.site = L.rect(52, 14, 300, 34);
     m.runwayX0 = L.at(560, 0).x;
     m.runwayX1 = W;
     m.novaX = L.at(720, 0).x;
@@ -285,6 +288,7 @@ public:
         if (slot.bottom() <= L.alerts.bottom() + 0.5f) drawEventAlert(slot);  // 2.165: when the column has room left
         ui.popId();
         drawChips(L);
+        drawSite(L);
         drawHints(L);
         if (!activated.empty()) activate(activated);
         ui.end();
@@ -641,6 +645,29 @@ private:
         if (g_.online.loggedIn()) chip(g_.online.username(), true, true);  // connected: the account's name
     }
 
+    /// 2.184: the globe at the top left opens the public site (« Communauté ») of the game's server in the browser, off
+    /// the main thread (UrlOpener); shown only when a server is configured (the game stays whole without it).
+    void drawSite(const MainMenuLayout& L) {
+        const std::string& server = g_.online.config().serverUrl;
+        if (server.empty()) return;
+        UIContext& ui = g_.ui;
+        const float u = L.unit, half = L.site.h * 0.5f;
+        const Vec2 c{L.site.x + half, L.site.center().y};
+        if (auto opened = siteOpener_.poll()) {
+            siteNote_ = *opened ? "Site ouvert dans ton navigateur" : "Le navigateur n'a pas pu s'ouvrir";
+            siteNoteUntil_ = t_ + 4.0f;
+        }
+        if (cstyle::diamondButton(ui, anims_, "site", c, half, {"online", 0, false, ""}, 1.0f, t_, dt_) && !siteOpener_.pending()) {
+            const std::string url = server + "/site/";
+            if (sitelink::acceptableUrl(url)) siteOpener_.open(url);
+        }
+        const std::string text = siteOpener_.pending() ? "Ouverture…" : t_ < siteNoteUntil_ ? siteNote_ : "Site public";
+        const float x = c.x + half + 10.0f * u, room = L.site.right() - x;
+        const float f = ui.fitFont(i18n::tr(text), FontFace::Bold, 14.0f * u / ui.scale(), room, 0.7f);
+        ui.label(ui.elide(i18n::tr(text), FontFace::Bold, f, room), {x, c.y}, f,
+                 ui.focused("site") ? Color{255, 205, 110, 255} : Color{230, 236, 250, 255}, Align::Left, FontFace::Bold, VAlign::Middle);
+    }
+
     void drawHints(const MainMenuLayout& L) {
         UIContext& ui = g_.ui;
         const float u = L.unit, gh = 26.0f * u;
@@ -910,6 +937,9 @@ private:
     float t_ = 0.0f, dt_ = 0.0f;
     static constexpr double kTextKeepSeconds = 30.0 * 60.0;
     bool confirmQuit_ = false;
+    UrlOpener siteOpener_;  // 2.184: the public site (drawSite)
+    std::string siteNote_;
+    float siteNoteUntil_ = 0.0f;
     float idle_ = 0.0f;        // 2.63: seconds without any input (attract mode)
     uint64_t activity_ = 0;
     std::vector<std::pair<std::string, bool>> preload_;  // the trailer's files (true: an animation)
