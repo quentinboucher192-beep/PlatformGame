@@ -268,6 +268,8 @@ std::vector<ObjectTypeInfo> build() {
         t.props = {pEnum("material", "Matériau", "ruin_stone", kMaterials, kMaterialLabels),
                    pBool("decorTop", "Végétation au sommet", true),
                    pBool("collision", "Collision", true, "Décocher pour un bloc purement décoratif"),
+                   pBool("grip", "Accrochable sur les côtés", true,
+                         "Décocher : Nova ne glisse plus le long de ses côtés et ne peut pas sauter dessus (elle tombe)"),
                    pBool("secret", "Mur secret", false,
                          "Se raccorde au terrain voisin, se dessine devant Nova et s'efface quand elle passe derrière "
                          "(décochez aussi « Collision » pour un passage secret)")};

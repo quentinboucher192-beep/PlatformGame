@@ -140,7 +140,12 @@ Les éditeurs se présentent comme un petit logiciel (`editors/shared/EditorShel
   décor ; variantes prêtes à l'emploi : matériaux, barrières de pouvoir, liquides…). Un clic
   choisit l'élément (chaque clic dans la vue en pose un) ; **glisser un élément sur la vue**
   (2.181) le pose à l'endroit lâché, à sa taille par défaut, sélectionné, et rend l'outil
-  Sélection. Puis
+  Sélection. Un **clic droit** sur un élément (ou la touche Menu, Maj+F10, Y à la manette)
+  ouvre sa **fiche** (2.183) : ce qu'il fait, sa taille, ses réglages et un exemple réel tiré
+  de la campagne ; « Voir l'exemple » ouvre ce niveau dans un onglet, l'objet sélectionné et
+  cadré ; « Placer » le choisit. Un clic droit sur la vue ouvre le menu de l'objet visé
+  (couper, copier, coller ici, dupliquer, tester d'ici…) ; « Tester › Depuis la vue… » fait
+  d'abord placer Nova. Puis
   l'**ENTITÉ** : propriétés de l'objet sélectionné (position, taille, rotation,
   miroir, calque et propriétés propres au type) et **Tester ici** (partie lancée depuis cet
   objet) ; pour une sélection multiple : **aligner** (gauche, centre, droite, haut, centre,

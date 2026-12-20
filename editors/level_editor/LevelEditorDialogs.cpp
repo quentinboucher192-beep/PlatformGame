@@ -82,6 +82,11 @@ void LevelEditorScene::drawModal() {
         }
         y = (ui.screenH() - h) * 0.5f;
     }
+    if (modal_ == Modal::LibInfo) {
+        w = std::min(ui.screenW() - ui.s(60), ui.s(720));
+        h = std::min(ui.screenH() - ui.s(60), ui.s(580));
+        y = (ui.screenH() - h) * 0.5f;
+    }
     Rect m{(ui.screenW() - w) * 0.5f, y, w, h};
     modalRect_ = m;
     ui.panel(m, true, 16);
@@ -96,6 +101,7 @@ void LevelEditorScene::drawModal() {
         case Modal::PowerKeys: modalPowerKeys(c); break;
         case Modal::Publish: modalPublish(c); break;
         case Modal::DeletedEnemies: modalDeletedEnemies(c); break;
+        case Modal::LibInfo: modalLibInfo(c); break;
         case Modal::ConfirmQuit: {
             if (campaignMode_) {
                 // A campaign revision not published: its draft is kept on this computer.

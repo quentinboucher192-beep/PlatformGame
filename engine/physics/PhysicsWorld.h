@@ -26,6 +26,8 @@ constexpr uint32_t ShieldPass = 1u << 8; // plasma curtain: passable while the s
 /// 2.62: the body of a player of a team, solid for the other players only (never for the
 /// enemies, the shots or the rays).
 constexpr uint32_t Teammate = 1u << 9;
+/// 2.183: a wall whose sides give no grip (« Accrochable sur les côtés » unchecked): no wall slide, no wall jump.
+constexpr uint32_t NoGrip = 1u << 10;
 }  // namespace ColliderTag
 
 struct Collider {

@@ -187,7 +187,7 @@ void GameWorld::buildStatic() {
                 r.h += r.y - (level_.bounds.y - kCeilingMargin);
                 r.y = level_.bounds.y - kCeilingMargin;
             }
-            uint32_t id = physics_.add(r, ColliderKind::Solid);
+            uint32_t id = physics_.add(r, ColliderKind::Solid, o.prop<bool>("grip", true) ? 0u : ColliderTag::NoGrip);
             float f = frictionOf(o.propStr("material", "ruin_stone"));
             if (f < 1.0f)
                 if (Collider* c = physics_.get(id)) c->friction = f;

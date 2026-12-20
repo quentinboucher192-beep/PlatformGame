@@ -355,6 +355,9 @@ Le HUD montre la distance de la lave quand elle est sous l'écran. Exemple : `py
 
 ## Murs secrets et reliques (2.172)
 
+Un `solid` avec `grip` faux (2.183, « Accrochable sur les côtés » décoché) ne donne aucune prise sur ses côtés : Nova
+n'y glisse pas et ne peut pas sauter dessus (elle tombe le long du mur) ; l'éditeur marque ses côtés en orange.
+
 Un `solid` avec `secret` vrai (palette : « Mur secret (traversable) », qui a aussi `collision` faux) se raccorde
 au terrain voisin comme s'il en faisait partie, mais se dessine devant les personnages et devient
 translucide quand Nova passe derrière : c'est un passage secret. Affichage seulement, la simulation ne change pas.

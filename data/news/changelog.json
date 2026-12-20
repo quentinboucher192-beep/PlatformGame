@@ -1,4 +1,8 @@
 {
+  "2.183.0": [
+    "Éditeur : un bloc de terrain peut ne donner aucune prise sur ses côtés (« Accrochable sur les côtés » décoché) : Nova n'y glisse pas et ne peut pas sauter dessus. L'éditeur marque ses côtés en orange.",
+    "Éditeur : un clic droit sur un élément de la bibliothèque ouvre sa fiche : ce qu'il fait, sa taille, ses réglages et un exemple tiré de la campagne, à ouvrir dans un onglet."
+  ],
   "2.182.0": [
     "Éditeur : un clic droit sur la vue ouvre le menu de l'objet visé (propriétés, couper, copier, coller ici, dupliquer, supprimer, tourner, retourner, grouper, tester d'ici) ; aussi avec la touche Menu, Maj+F10 ou Y à la manette.",
     "Éditeur : « Tester › Depuis la vue… » vous fait d'abord placer Nova ; elle suit le curseur, posée sur le sol, et le clic lance le test depuis là."

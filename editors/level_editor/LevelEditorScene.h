@@ -64,7 +64,7 @@ public:
 private:
     enum class Tool { Select, Place, Pan };
     enum class Drag { None, Move, Resize, BoxSelect, Pan, Create };
-    enum class Modal { None, New, Settings, Events, Cinematics, Help, ConfirmQuit, PowerKeys, Publish, DeletedEnemies };
+    enum class Modal { None, New, Settings, Events, Cinematics, Help, ConfirmQuit, PowerKeys, Publish, DeletedEnemies, LibInfo };
     enum class LeftTab { Explorer, History, Check };  // « Structure » (layers and objects), « Historique », « Vérifier »
     struct Issue {
         std::string text;
@@ -169,6 +169,10 @@ private:
     /// The objects of entities deleted by an administrator, removed once when the level was opened (its file
     /// saved without them): « N objets retirés : entité supprimée » (LevelEditorDeleted.cpp).
     void modalDeletedEnemies(const Rect& r);
+    /// 2.183: a right click (or the Menu key) on an item of the library: what it is, its settings and an example of
+    /// it in the campaign, to open (LevelEditorLibInfo.cpp).
+    void openLibInfo(int palette, const std::string& enemy);
+    void modalLibInfo(const Rect& r);
     std::vector<RemovedEnemyObject> removedObjects_;
 
     // ---- Horlogerie (simulation 23): « Aperçu du cycle » (LevelEditorCycle.cpp)
@@ -401,7 +405,16 @@ private:
     bool rightClick_ = false;  // 2.182: the right button went down on the view and has not moved (a drag pans)
     bool placeNova_ = false;  // 2.182: « Tester › Depuis la vue… »: Nova follows the cursor until the click
     Vec2 novaFeet_;
-    bool libDrag_ = false;  // 2.181: an item of the library held by the mouse (let go over the view: placed there)
+    bool libDrag_ = false;
+    int libInfoPalette_ = -1;   // the item of the library shown by « LibInfo » (a palette entry, or the enemy below)
+    std::string libInfoEnemy_;
+    struct Example {
+        int levels = 0;  // campaign levels holding the type
+        std::string level, object;  // the first one, and its object
+    };
+    std::map<std::string, Example> examples_;  // by type, « enemy:<id> » for an enemy (read once, off the main thread)
+    std::future<std::map<std::string, Example>> examplesJob_;
+    bool examplesRead_ = false;  // 2.181: an item of the library held by the mouse (let go over the view: placed there)
     std::string placeEnemy_;
     std::string placeDecor_;
     Drag drag_ = Drag::None;

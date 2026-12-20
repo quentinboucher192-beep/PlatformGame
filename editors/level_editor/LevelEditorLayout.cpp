@@ -506,6 +506,10 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
                 placeDecor_.clear();
                 tool_ = Tool::Place;
             }
+            // 2.183: its card (what it is, an example in the campaign): a right click, or the Menu key on the row.
+            if (ui.inputEnabled && ((g_.app.input().mousePressed(SDL_BUTTON_RIGHT) && main.contains(g_.app.input().mousePos())) ||
+                                    (shell_.contextKeyPressed() && ui.focused("p" + std::to_string(it.palette)))))
+                openLibInfo(it.palette, {});
             if (g_.app.input().mousePressed(SDL_BUTTON_LEFT) && main.contains(g_.app.input().mousePos())) {  // 2.181: dragged out
                 paletteIndex_ = it.palette;
                 placeEnemy_.clear();
@@ -534,6 +538,9 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
                 placeDecor_.clear();
                 tool_ = Tool::Place;
             }
+            if (ui.inputEnabled && ((g_.app.input().mousePressed(SDL_BUTTON_RIGHT) && main.contains(g_.app.input().mousePos())) ||
+                                    (shell_.contextKeyPressed() && ui.focused("e" + e->id))))
+                openLibInfo(-1, e->id);
             if (g_.app.input().mousePressed(SDL_BUTTON_LEFT) && main.contains(g_.app.input().mousePos())) {  // 2.181: dragged out
                 placeEnemy_ = e->id;
                 placeDecor_.clear();

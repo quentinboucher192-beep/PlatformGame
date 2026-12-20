@@ -23247,6 +23247,20 @@
     "Placez Nova : clic ou Entrée pour tester d'ici · Échap pour annuler": "Place Nova: click or Enter to test from there · Esc to cancel",
     "Test annulé": "Test cancelled",
     "Éditeur : un clic droit sur la vue ouvre le menu de l'objet visé (propriétés, couper, copier, coller ici, dupliquer, supprimer, tourner, retourner, grouper, tester d'ici) ; aussi avec la touche Menu, Maj+F10 ou Y à la manette.": "Editor: a right click on the view opens the menu of the object under the cursor (properties, cut, copy, paste here, duplicate, delete, rotate, flip, group, test from here); also with the Menu key, Shift+F10 or Y on the gamepad.",
-    "Éditeur : « Tester › Depuis la vue… » vous fait d'abord placer Nova ; elle suit le curseur, posée sur le sol, et le clic lance le test depuis là.": "Editor: « Test › From the view… » first lets you place Nova; she follows the cursor, standing on the ground, and the click starts the test from there."
+    "Éditeur : « Tester › Depuis la vue… » vous fait d'abord placer Nova ; elle suit le curseur, posée sur le sol, et le clic lance le test depuis là.": "Editor: « Test › From the view… » first lets you place Nova; she follows the cursor, standing on the ground, and the click starts the test from there.",
+    "Accrochable sur les côtés": "Grippable on its sides",
+    "Décocher : Nova ne glisse plus le long de ses côtés et ne peut pas sauter dessus (elle tombe)": "Unchecked: Nova no longer slides down its sides and cannot jump off them (she falls)",
+    "Points de vie : {0} · Dégâts au contact : {1}": "Health: {0} · Contact damage: {1}",
+    "Taille par défaut : {0} × {1} px": "Default size: {0} × {1} px",
+    "Exemple : recherche dans la campagne…": "Example: searching the campaign…",
+    "Exemple : pas encore utilisé dans la campagne.": "Example: not used in the campaign yet.",
+    "Exemple : dans {0} niveaux de la campagne, dont « {1} ».": "Example: in {0} levels of the campaign, including “{1}”.",
+    "Exemple : dans le niveau « {0} » de la campagne.": "Example: in the campaign level “{0}”.",
+    "Voir l'exemple": "See the example",
+    "Placer": "Place",
+    "Cliquez dans la vue pour le placer": "Click in the view to place it",
+    "exemples de la bibliothèque": "library examples",
+    "Éditeur : un bloc de terrain peut ne donner aucune prise sur ses côtés (« Accrochable sur les côtés » décoché) : Nova n'y glisse pas et ne peut pas sauter dessus. L'éditeur marque ses côtés en orange.": "Editor: a terrain block can give no grip on its sides (« Grippable on its sides » unchecked): Nova does not slide down it and cannot jump off it. The editor marks its sides in orange.",
+    "Éditeur : un clic droit sur un élément de la bibliothèque ouvre sa fiche : ce qu'il fait, sa taille, ses réglages et un exemple tiré de la campagne, à ouvrir dans un onglet.": "Editor: a right click on an item of the library opens its card: what it does, its size, its settings and an example from the campaign, to open in a tab."
   }
 }

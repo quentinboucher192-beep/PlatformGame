@@ -3188,6 +3188,12 @@
    ]
   },
   {
+   "fr": "Accrochable sur les côtés",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Accroupi",
    "where": [
     "ui/studio/StudioDoc.cpp",
@@ -22561,6 +22567,12 @@
    ]
   },
   {
+   "fr": "Cliquez dans la vue pour le placer",
+   "where": [
+    "editors/level_editor/LevelEditorLibInfo.cpp"
+   ]
+  },
+  {
    "fr": "Cliquez les ennemis de la nouvelle vague dans le niveau (Échap ou clic droit : fini)",
    "where": [
     "editors/level_editor/LevelEditorWaves.cpp"
@@ -34084,6 +34096,12 @@
    ]
   },
   {
+   "fr": "Décocher : Nova ne glisse plus le long de ses côtés et ne peut pas sauter dessus (elle tombe)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Décocher pour un bloc purement décoratif",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -38400,6 +38418,7 @@
   {
    "fr": "Ennemi",
    "where": [
+    "editors/level_editor/LevelEditorLibInfo.cpp",
     "game/content/AssetCatalog.cpp",
     "game/levels/ObjectTypes.cpp",
     "server/site/communaute.js",
@@ -40997,9 +41016,33 @@
    ]
   },
   {
+   "fr": "Exemple : dans le niveau « {0} » de la campagne.",
+   "where": [
+    "editors/level_editor/LevelEditorLibInfo.cpp"
+   ]
+  },
+  {
+   "fr": "Exemple : dans {0} niveaux de la campagne, dont « {1} ».",
+   "where": [
+    "editors/level_editor/LevelEditorLibInfo.cpp"
+   ]
+  },
+  {
    "fr": "Exemple : on attaque le golem ensemble ?",
    "where": [
     "ui/screens/HudEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Exemple : pas encore utilisé dans la campagne.",
+   "where": [
+    "editors/level_editor/LevelEditorLibInfo.cpp"
+   ]
+  },
+  {
+   "fr": "Exemple : recherche dans la campagne…",
+   "where": [
+    "editors/level_editor/LevelEditorLibInfo.cpp"
    ]
   },
   {
@@ -41048,6 +41091,12 @@
    "fr": "EXEMPLE · raid à 8 joueurs",
    "where": [
     "ui/screens/HudEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "exemples de la bibliothèque",
+   "where": [
+    "editors/level_editor/LevelEditorLibInfo.cpp"
    ]
   },
   {
@@ -41892,6 +41941,7 @@
     "editors/level_editor/LevelEditorChat.cpp",
     "editors/level_editor/LevelEditorCycle.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
+    "editors/level_editor/LevelEditorLibInfo.cpp",
     "editors/level_editor/LevelEditorPowerKeys.cpp",
     "game/levels/EventSystem.cpp",
     "server/site/avis.js",
@@ -84011,6 +84061,12 @@
    ]
   },
   {
+   "fr": "Placer",
+   "where": [
+    "editors/level_editor/LevelEditorLibInfo.cpp"
+   ]
+  },
+  {
    "fr": "Places",
    "where": [
     "ui/screens/AdminRaids.cpp"
@@ -86060,6 +86116,12 @@
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/BossStatsScene.cpp",
     "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
+   "fr": "Points de vie : {0} · Dégâts au contact : {1}",
+   "where": [
+    "editors/level_editor/LevelEditorLibInfo.cpp"
    ]
   },
   {
@@ -98412,6 +98474,12 @@
    ]
   },
   {
+   "fr": "Réglages :",
+   "where": [
+    "editors/level_editor/LevelEditorLibInfo.cpp"
+   ]
+  },
+  {
    "fr": "Réglages : {0}",
    "where": [
     "ui/screens/HudEditorScene.cpp"
@@ -108513,6 +108581,12 @@
    "fr": "Taille incorrecte : {0}",
    "where": [
     "packaging/PackageImporter.cpp"
+   ]
+  },
+  {
+   "fr": "Taille par défaut : {0} × {1} px",
+   "where": [
+    "editors/level_editor/LevelEditorLibInfo.cpp"
    ]
   },
   {
@@ -121294,6 +121368,12 @@
    "fr": "Voir dans « Modifiés »",
    "where": [
     "server/site/bulk.js"
+   ]
+  },
+  {
+   "fr": "Voir l'exemple",
+   "where": [
+    "editors/level_editor/LevelEditorLibInfo.cpp"
    ]
   },
   {
@@ -134767,7 +134847,19 @@
    ]
   },
   {
+   "fr": "Éditeur : un bloc de terrain peut ne donner aucune prise sur ses côtés (« Accrochable sur les côtés » décoché) : Nova n'y glisse pas et ne peut pas sauter dessus. L'éditeur marque ses côtés en orange.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Éditeur : un clic droit sur la vue ouvre le menu de l'objet visé (propriétés, couper, copier, coller ici, dupliquer, supprimer, tourner, retourner, grouper, tester d'ici) ; aussi avec la touche Menu, Maj+F10 ou Y à la manette.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur : un clic droit sur un élément de la bibliothèque ouvre sa fiche : ce qu'il fait, sa taille, ses réglages et un exemple tiré de la campagne, à ouvrir dans un onglet.",
    "where": [
     "data/news/changelog.json"
    ]

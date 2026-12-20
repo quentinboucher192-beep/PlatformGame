@@ -131,7 +131,7 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
     if (rightClick_ && (mouse - rightDownAt_).lengthSq() > 16.0f) rightClick_ = false;
     const bool clicked = rightClick_ && in.mouseReleased(SDL_BUTTON_RIGHT);
     if (in.mouseReleased(SDL_BUTTON_RIGHT)) rightClick_ = false;
-    const bool keyMenu = !clicked && shell_.contextKeyPressed() && !explorer_.ownsKeys() && drag_ == Drag::None && pickTarget_.empty();
+    const bool keyMenu = !clicked && shell_.contextKeyPressed() && !explorer_.ownsKeys() && !ui.hasFocus() && drag_ == Drag::None && pickTarget_.empty();
     if ((clicked && inside) || keyMenu) {
         Vec2 at = mouse, w = world;
         if (clicked) {
@@ -438,6 +438,12 @@ void LevelEditorScene::drawOverlays(const Rect& vp) {
             r.drawWorldRect(o.rect.expanded(3), {57, 240, 216, 200}, 1.5f);
         } else if (o.type == "solid" && !o.prop<bool>("collision", true)) {
             r.drawWorldRect(o.rect, {255, 255, 255, 60}, 1.0f);
+        }
+        // 2.183: the sides of a wall without grip, marked in the editor only (no slide, no wall jump there).
+        if (o.type == "solid" && o.prop<bool>("collision", true) && !o.prop<bool>("grip", true)) {
+            const Color c{255, 138, 61, 200};
+            r.drawWorldLine({o.rect.x, o.rect.y}, {o.rect.x, o.rect.bottom()}, c, 3.0f);
+            r.drawWorldLine({o.rect.right(), o.rect.y}, {o.rect.right(), o.rect.bottom()}, c, 3.0f);
         }
     }
 

@@ -66,6 +66,14 @@
      "type": "bool"
     },
     {
+     "default": true,
+     "help": "Décocher : Nova ne glisse plus le long de ses côtés et ne peut pas sauter dessus (elle tombe)",
+     "key": "grip",
+     "label": "Accrochable sur les côtés",
+     "since": "2.182.0",
+     "type": "bool"
+    },
+    {
      "default": false,
      "help": "Se raccorde au terrain voisin, se dessine devant Nova et s'efface quand elle passe derrière (décochez aussi « Collision » pour un passage secret)",
      "key": "secret",

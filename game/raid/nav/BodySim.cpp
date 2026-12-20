@@ -130,7 +130,7 @@ void BodySim::setHitbox(Body& b, Vec2 size) const {
 
 int BodySim::wallDirection(const Body& b, const PhysicsWorld& ph) const {
     MoveOptions o = options(b);
-    o.ignoreTags |= ColliderTag::Teammate;
+    o.ignoreTags |= ColliderTag::Teammate | ColliderTag::NoGrip;  // 2.183: as Player::wallDirection
     Rect r = b.box.translated({1.5f, 0.0f});
     r.y += 2;
     r.h -= 6;
