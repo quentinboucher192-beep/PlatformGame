@@ -22,6 +22,7 @@
 #include "game/online/LevelFingerprint.h"
 #include "game/progression/Progression.h"
 #include "game/race/Race.h"
+#include "game/records/Records.h"
 #include "tests/TestFramework.h"
 
 using namespace cosmic;
@@ -240,8 +241,13 @@ TEST_CASE("singularis: Le Cœur d'une Étoile Mourante, EXTRÊME, third level of
             CHECK(o.propStr("enemy") == "singularis");
         }
     CHECK(bosses == 1);
-    // Opened by finishing Le Cœur de l'Étoile.
+    // Opened by finishing Le Cœur de l'Étoile (2.174: with the medal stars its rank asks, here every medal).
+    RecordsManager records;
+    for (const PlanetData* pl : content().planets())
+        for (const std::string& id : pl->levels) records.getOrCreate(id).bestMedal = Medal::Platinum;
     Progression prog;
+    prog.unlockAll = false;
+    prog.records = &records;
     const LevelEntry* e = content().level("noyau_03");
     REQUIRE(e != nullptr);
     CHECK(!prog.levelUnlocked(*e, content()));
