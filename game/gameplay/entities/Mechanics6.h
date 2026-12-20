@@ -1,0 +1,59 @@
+#pragma once
+// 2.179, lot 6 of the editor's mechanics (docs/LEVEL_FORMAT.md « Mécaniques 2.176 »): a logic circuit and a crate
+// Nova carries and throws. Kept out of Entities.h: only the factory and their own file see them.
+
+#include <cstdint>
+#include <map>
+#include <string>
+#include <vector>
+
+#include "game/gameplay/Entity.h"
+
+namespace cosmic {
+
+/// A logic circuit: levers, plates and receptors target it; once « need » of its inputs are on (1: any of them,
+/// as many as there are: all of them), it sends « open » to its « targets », and « close » when they drop below.
+/// « invert » swaps the two. Each sender counts once (a lever's « toggle » switches its own input).
+class CircuitEntity : public LevelEntity {
+public:
+    using LevelEntity::LevelEntity;
+    void render(RenderContext& ctx) override;
+    bool handleAction(GameWorld& w, const std::string& action, const Json& params) override;
+    void digest(std::vector<float>& out) const override { out.push_back(float(count())), out.push_back(lit_ ? 1.0f : 0.0f); }
+    int count() const;
+    bool lit() const { return lit_; }
+
+private:
+    void settle(GameWorld& w);
+    std::map<std::string, bool> inputs_;  // sender id → on
+    bool lit_ = false;  // « need » reached
+};
+
+/// A crate Nova lifts with Interagir (on the ground, next to it) and throws with Interagir again, ahead of her.
+/// Carried, it rides above her head and blocks nothing; on its own it falls, slides to a stop, and can be
+/// stood on. Its carrier's death (or « reset ») puts it back.
+class CarryBlockEntity : public LevelEntity {
+public:
+    using LevelEntity::LevelEntity;
+    void init(GameWorld& w) override;
+    void fixedUpdate(GameWorld& w, float dt) override;
+    void render(RenderContext& ctx) override;
+    void onPlayerRespawn(GameWorld& w) override;
+    bool handleAction(GameWorld& w, const std::string& action, const Json& params) override;
+    bool interactable() const override { return true; }
+    void interact(GameWorld& w) override;
+    const char* interactPrompt() const override { return carrier_ >= 0 ? "Lancer" : "Porter"; }
+    void digest(std::vector<float>& out) const override {
+        out.push_back(box.x), out.push_back(box.y), out.push_back(vx_), out.push_back(vy_), out.push_back(float(carrier_));
+    }
+    bool carried() const { return carrier_ >= 0; }
+
+private:
+    void place(GameWorld& w, const Rect& b, Vec2 vel);
+    Rect home_;
+    uint32_t collider_ = 0;
+    float vx_ = 0.0f, vy_ = 0.0f;
+    int carrier_ = -1;  // index of the player holding it
+};
+
+}  // namespace cosmic

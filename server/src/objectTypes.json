@@ -2313,6 +2313,89 @@
   {
    "category": "Interactifs",
    "color": [
+    120,
+    255,
+    170,
+    255
+   ],
+   "help": "Leviers, plaques et récepteurs le ciblent : dès qu'assez d'entre eux sont actifs, il ouvre ses cibles, et les referme quand ils retombent.",
+   "id": "circuit",
+   "layer": "gameplay",
+   "name": "Circuit logique",
+   "props": [
+    {
+     "default": 2,
+     "help": "1 : une seule suffit (OU) ; autant que d'entrées : toutes (ET)",
+     "key": "need",
+     "label": "Entrées nécessaires",
+     "max": 16.0,
+     "min": 1.0,
+     "since": "2.178.0",
+     "step": 1.0,
+     "type": "int"
+    },
+    {
+     "default": "",
+     "help": "Ce qu'il ouvre quand assez d'entrées sont actives",
+     "key": "targets",
+     "label": "Cibles (ids)",
+     "since": "2.178.0",
+     "type": "object"
+    },
+    {
+     "default": false,
+     "help": "Ferme ses cibles au lieu de les ouvrir",
+     "key": "invert",
+     "label": "Inversé",
+     "since": "2.178.0",
+     "type": "bool"
+    }
+   ],
+   "resizable": true,
+   "since": "2.178.0",
+   "size": [
+    64.0,
+    24.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Interactifs",
+   "color": [
+    196,
+    150,
+    92,
+    255
+   ],
+   "help": "Interagir la soulève au-dessus de la tête de Nova, Interagir encore la lance devant elle ; posée, on peut monter dessus.",
+   "id": "carry_block",
+   "layer": "gameplay",
+   "name": "Caisse à porter",
+   "props": [
+    {
+     "default": 320.0,
+     "key": "throw",
+     "label": "Lancer (px/s)",
+     "max": 800.0,
+     "min": 60.0,
+     "since": "2.178.0",
+     "step": 10.0,
+     "type": "float"
+    }
+   ],
+   "resizable": true,
+   "since": "2.178.0",
+   "size": [
+    32.0,
+    32.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Interactifs",
+   "color": [
     57,
     240,
     216,

@@ -929,6 +929,12 @@
    ]
   },
   {
+   "fr": "1 : une seule suffit (OU) ; autant que d'entrées : toutes (ET)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "1 an",
    "where": [
     "server/site/keys.js"
@@ -15789,6 +15795,12 @@
    ]
   },
   {
+   "fr": "Caisse à porter",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Calage : à la fin de sa quatrième phase, le Titan cale et devient intouchable ; trois vannes de pression apparaissent dans la fonderie. Tournez-les toutes (en les frappant) avant qu'il redémarre et sa chaudière explose ; sinon, il repart avec une onde de pression à sauter.",
    "where": [
     "data/news/changelog.json"
@@ -17772,6 +17784,12 @@
    "fr": "Ce qu'il contient retourne dans le dossier au-dessus. Aucun fichier n'est supprimé.",
    "where": [
     "editors/shared/EditorExplorer.cpp"
+   ]
+  },
+  {
+   "fr": "Ce qu'il ouvre quand assez d'entrées sont actives",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -21611,6 +21629,19 @@
    ]
   },
   {
+   "fr": "circuit",
+   "where": [
+    "game/gameplay/EntityFactory.cpp",
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Circuit logique",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "CISAILLES",
    "where": [
     "game/raid/JardinierRoutine.cpp"
@@ -22557,6 +22588,7 @@
     "game/enemies/BossHazards.cpp",
     "game/gameplay/entities/ClockworkMachines.cpp",
     "game/gameplay/entities/InteractiveEntities.cpp",
+    "game/gameplay/entities/Mechanics6.cpp",
     "game/gameplay/entities/ZoneEntities.cpp",
     "game/levels/EventSystem.cpp",
     "ui/screens/ArenaTransition.cpp",
@@ -39683,6 +39715,12 @@
    ]
   },
   {
+   "fr": "Entrées nécessaires",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Entêté",
    "where": [
     "data/achievements/achievements.json"
@@ -41777,6 +41815,12 @@
    "fr": "Fenêtres et modals : le fond s'assombrit en fondu, les bords plus sombres ; une liste montre une ombre en haut ou en bas tant qu'il reste du contenu à faire défiler.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Ferme ses cibles au lieu de les ouvrir",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -51560,6 +51604,12 @@
    ]
   },
   {
+   "fr": "Interagir la soulève au-dessus de la tête de Nova, Interagir encore la lance devant elle ; posée, on peut monter dessus.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Interface",
    "where": [
     "game/content/AssetCatalog.cpp"
@@ -51721,6 +51771,12 @@
    "fr": "INVERSION",
    "where": [
     "game/raid/GravitonRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Inversé",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -58593,9 +58649,21 @@
    ]
   },
   {
+   "fr": "Lancer",
+   "where": [
+    "game/gameplay/entities/Mechanics6.h"
+   ]
+  },
+  {
    "fr": "Lancer (hors délai)",
    "where": [
     "ui/screens/ChallengesScene.cpp"
+   ]
+  },
+  {
+   "fr": "Lancer (px/s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -67297,6 +67365,12 @@
    "fr": "Leviers",
    "where": [
     "data/levels/aethra_04.json"
+   ]
+  },
+  {
+   "fr": "Leviers, plaques et récepteurs le ciblent : dès qu'assez d'entre eux sont actifs, il ouvre ses cibles, et les referme quand ils retombent.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -86214,6 +86288,12 @@
    "fr": "Porte, plateforme, engrenage…",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Porter",
+   "where": [
+    "game/gameplay/entities/Mechanics6.h"
    ]
   },
   {
@@ -134480,6 +134560,18 @@
   },
   {
    "fr": "Éditeur : les zones d'obscurité et les courants se tracent à la souris, à la taille voulue.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur : nouveau « Circuit logique » : leviers, plaques et récepteurs le ciblent, il n'ouvre ses portes que quand assez d'entrées sont actives (OU, ET ou entre les deux).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur : nouvelle « Caisse à porter » : Interagir la soulève au-dessus de la tête de Nova, Interagir encore la lance ; posée, elle sert de marche.",
    "where": [
     "data/news/changelog.json"
    ]

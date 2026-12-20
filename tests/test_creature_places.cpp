@@ -151,16 +151,15 @@ TEST_CASE("boss places: why a level cannot be played yet") {
     if (!first || !second || !arena || !glacior) return;
     CHECK(levelLockReason(*first, content(), p).empty());
     CHECK(levelPlanetOpen(*first, content(), p));
-    CHECK(levelLockReason(*second, content(), p) == "Verrouillé : terminez le niveau précédent");
+    // 2.178: secret relics found open worlds and levels, finishing others does not.
+    CHECK(levelLockReason(*second, content(), p) == "Verrouillé : encore 1 reliques secrètes");
     CHECK(levelPlanetOpen(*second, content(), p));  // its page can be opened (shown locked)
     CHECK(!levelPlanetOpen(*arena, content(), p));
-    CHECK(levelLockReason(*arena, content(), p).rfind("Verrouillé : terminez la planète ", 0) == 0);
-    // Glacior opens after Pyralis.
-    CHECK(levelLockReason(*glacior, content(), p).rfind("Verrouillé : terminez la planète ", 0) == 0);
+    CHECK(levelLockReason(*arena, content(), p) == "Verrouillé : encore 14 reliques secrètes");
+    CHECK(levelLockReason(*glacior, content(), p) == "Verrouillé : encore 9 reliques secrètes");
     for (const auto& id : content().planet("sylvanox")->levels) p.markCompleted(id);
     for (const auto& id : content().planet("pyralis")->levels) p.markCompleted(id);
-    CHECK(levelLockReason(*glacior, content(), p) == "Verrouillé : encore 12 étoiles de médailles");  // 2.172
-    CHECK(levelLockReason(*arena, content(), p) == "Verrouillé : terminez la planète Glacior");
-    p.markCompleted("glacior_01");  // 2.174: a level played before does not open its world any more
-    CHECK(levelLockReason(*glacior, content(), p) == "Verrouillé : encore 12 étoiles de médailles");
+    CHECK(levelLockReason(*glacior, content(), p) == "Verrouillé : encore 9 reliques secrètes");
+    p.markCompleted("glacior_01");  // what was already played stays open
+    CHECK(levelLockReason(*glacior, content(), p).empty());
 }

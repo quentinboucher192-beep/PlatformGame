@@ -1,4 +1,8 @@
 {
+  "2.179.0": [
+    "Éditeur : nouveau « Circuit logique » : leviers, plaques et récepteurs le ciblent, il n'ouvre ses portes que quand assez d'entrées sont actives (OU, ET ou entre les deux).",
+    "Éditeur : nouvelle « Caisse à porter » : Interagir la soulève au-dessus de la tête de Nova, Interagir encore la lance ; posée, elle sert de marche."
+  ],
   "2.178.0": [
     "Campagne : chaque planète et chaque niveau s'ouvrent avec un nombre de reliques secrètes trouvées, puis le bouton « Débloquer » ; plus besoin de finir le niveau précédent ni de gagner des médailles.",
     "Campagne : la carte et la liste des niveaux disent combien de reliques il manque ; ce qui était déjà joué reste ouvert."

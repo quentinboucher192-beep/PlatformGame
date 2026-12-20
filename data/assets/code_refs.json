@@ -475,6 +475,9 @@
    "game/powers/PowersCharged.cpp": 1,
    "game/powers/PowersSanctuary.cpp": 1
   },
+  "sounds/boomerang_throw.wav": {
+   "game/gameplay/entities/Mechanics6.cpp": 1
+  },
   "sounds/boss_phase.wav": {
    "game/enemies/Enemy.cpp": 2,
    "game/enemies/LicheAttacks.cpp": 1,
@@ -952,6 +955,7 @@
    "editors/level_editor/LevelEditorPowerKeys.cpp": 1,
    "editors/shared/EditorExplorer.cpp": 1,
    "editors/shared/EditorShell.cpp": 1,
+   "game/gameplay/entities/Mechanics6.cpp": 1,
    "ui/online/OnlineToasts.cpp": 1,
    "ui/screens/AchievementsScene.cpp": 1,
    "ui/screens/AdminGifts.cpp": 1,
@@ -990,6 +994,7 @@
   },
   "sounds/ui_move.wav": {
    "editors/shared/EditorExplorer.cpp": 1,
+   "game/gameplay/entities/Mechanics6.cpp": 1,
    "ui/screens/AchievementsScene.cpp": 3,
    "ui/screens/AdminScene.cpp": 1,
    "ui/screens/BossTrainingScene.cpp": 1,

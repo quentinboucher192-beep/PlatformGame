@@ -931,6 +931,30 @@ std::vector<ObjectTypeInfo> build() {
     }
     {
         ObjectTypeInfo t;
+        t.id = "circuit";
+        t.name = "Circuit logique";
+        t.category = ObjCategory::Interactive;
+        t.defaultSize = {64, 24};
+        t.editorColor = {120, 255, 170, 255};
+        t.props = {pInt("need", "Entrées nécessaires", 2, 1, 16, "1 : une seule suffit (OU) ; autant que d'entrées : toutes (ET)"),
+                   pStr("targets", "Cibles (ids)", "", PropType::ObjectRef, "Ce qu'il ouvre quand assez d'entrées sont actives"),
+                   pBool("invert", "Inversé", false, "Ferme ses cibles au lieu de les ouvrir")};
+        t.help = "Leviers, plaques et récepteurs le ciblent : dès qu'assez d'entre eux sont actifs, il ouvre ses cibles, et les referme quand ils retombent.";
+        add(t);
+    }
+    {
+        ObjectTypeInfo t;
+        t.id = "carry_block";
+        t.name = "Caisse à porter";
+        t.category = ObjCategory::Interactive;
+        t.defaultSize = {32, 32};
+        t.editorColor = {196, 150, 92, 255};
+        t.props = {pFloat("throw", "Lancer (px/s)", 320, 60, 800, 10)};
+        t.help = "Interagir la soulève au-dessus de la tête de Nova, Interagir encore la lance devant elle ; posée, on peut monter dessus.";
+        add(t);
+    }
+    {
+        ObjectTypeInfo t;
         t.id = "receptor";
         t.name = "Récepteur d'énergie";
         t.category = ObjCategory::Interactive;
@@ -1141,6 +1165,8 @@ std::vector<PaletteEntry> buildPalette() {
     add("Mur fissuré", "cracked_wall");
     add("Bombe", "bomb");
     add("Zone d'obscurité", "dark_zone");
+    add("Circuit logique", "circuit");
+    add("Caisse à porter", "carry_block");
     add("Tapis roulant", "conveyor", {{"speed", 90}}, {128, 8});
     add("Mur de lave", "damage_zone", {{"style", "rising"}, {"dir", "right"}, {"active", false}, {"speeds", "0:3"}, {"maxGap", 30}}, {3200, 480});
     add("Zone de ralentissement", "slow_zone");

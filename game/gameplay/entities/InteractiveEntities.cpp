@@ -28,9 +28,12 @@ std::vector<std::string> splitIds(const std::string& s) {
     return out;
 }
 
-void actOnTargets(GameWorld& w, const std::string& targets, const std::string& action) {
+// « by »: who sends it (a circuit counts each of its inputs once: Mechanics6).
+void actOnTargets(GameWorld& w, const std::string& targets, const std::string& action, const std::string& by) {
+    Json params = Json::object();
+    params["by"] = by;
     for (const auto& t : splitIds(targets))
-        if (LevelEntity* e = w.entity(t)) e->handleAction(w, action, Json::object());
+        if (LevelEntity* e = w.entity(t)) e->handleAction(w, action, params);
 }
 }  // namespace
 
@@ -254,7 +257,7 @@ void LeverEntity::interact(GameWorld& w) {
     timer_ = std::max(0.0f, duration);
     sprite_.anim.play(on_ ? "switching" : "off", true);
     w.playSound("sounds/lever.wav", box.center(), 0.9f);
-    actOnTargets(w, obj_.propStr("targets"), duration > 0.0f ? "open" : "toggle");
+    actOnTargets(w, obj_.propStr("targets"), duration > 0.0f ? "open" : "toggle", id());
     w.emit(id(), "activate", {{"on", on_}});
 }
 
@@ -270,7 +273,7 @@ void LeverEntity::fixedUpdate(GameWorld& w, float dt) {
     on_ = false;
     sprite_.anim.play("off", true);
     w.playSound("sounds/lever.wav", box.center(), 0.8f, 0.8f);
-    actOnTargets(w, obj_.propStr("targets"), "close");
+    actOnTargets(w, obj_.propStr("targets"), "close", id());
     w.emit(id(), "deactivate");
 }
 
@@ -323,7 +326,7 @@ bool ReceptorEntity::onPowerHit(GameWorld& w, const std::string& power, const Re
     sprite_.anim.play("on", true);
     w.playSound("sounds/checkpoint.wav", box.center(), 0.7f, 1.3f);
     w.particles().emit("receptor_on", box.center(), 1.0f);
-    actOnTargets(w, obj_.propStr("targets"), "open");
+    actOnTargets(w, obj_.propStr("targets"), "open", id());
     w.emit(id(), "activate");
     return true;
 }
@@ -334,7 +337,7 @@ void ReceptorEntity::fixedUpdate(GameWorld& w, float dt) {
     if (timer_ <= 0.0f) {
         on_ = false;
         sprite_.anim.play("off", true);
-        actOnTargets(w, obj_.propStr("targets"), "close");
+        actOnTargets(w, obj_.propStr("targets"), "close", id());
         w.emit(id(), "deactivate");
     }
 }

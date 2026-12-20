@@ -10,6 +10,7 @@
 #include "game/gameplay/entities/Mechanics3.h"
 #include "game/gameplay/entities/Mechanics4.h"
 #include "game/gameplay/entities/Mechanics5.h"
+#include "game/gameplay/entities/Mechanics6.h"
 #include "tests/TestFramework.h"
 
 using namespace cosmic;
@@ -392,4 +393,57 @@ TEST_CASE("mechanics 2.177: a dark zone darkens the world only while Nova is ins
     w.player().teleportTo({1000, 800});
     dark->update(w, 1.0f);
     CHECK(dark->darkness() == 0.0f);
+}
+
+TEST_CASE("mechanics 2.179: a circuit opens its door once « need » senders are on, each counted once") {
+    World env;
+    GameWorld& w = env.make(level({obj("and", "circuit", {300, 600, 64, 24}, {{"need", 2}, {"targets", "door"}}),
+                                   obj("door", "door", {700, 704, 32, 96})}));
+    auto* c = dynamic_cast<CircuitEntity*>(w.entity("and"));
+    auto* door = dynamic_cast<DoorEntity*>(w.entity("door"));
+    CHECK((c && door));
+    if (!(c && door)) return;
+    auto by = [](const char* id) {
+        Json p = Json::object();
+        p["by"] = id;
+        return p;
+    };
+    c->handleAction(w, "toggle", by("a"));
+    c->handleAction(w, "open", by("a"));  // the same sender again: still one input
+    CHECK(c->count() == 1);
+    CHECK(!door->isOpen());
+    c->handleAction(w, "open", by("b"));
+    CHECK(c->lit());
+    CHECK(door->isOpen());
+    c->handleAction(w, "toggle", by("a"));  // lever a back off
+    CHECK(!c->lit());
+    CHECK(!door->isOpen());
+}
+
+TEST_CASE("mechanics 2.179: Nova lifts a crate with Interagir and throws it ahead, where it lands") {
+    World env;
+    GameWorld& w = env.make(level({obj("crate", "carry_block", {420, 768, 32, 32}, {{"throw", 320.0}})}));
+    auto* crate = dynamic_cast<CarryBlockEntity*>(w.entity("crate"));
+    CHECK(crate != nullptr);
+    if (!crate) return;
+    w.player().teleportTo({414, 800});
+    run(w, 30);
+    PlayerInput use;
+    use.pressed[static_cast<int>(Action::Interact)] = use.held[static_cast<int>(Action::Interact)] = true;
+    run(w, 1, use);
+    CHECK(crate->carried());
+    run(w, 10);
+    CHECK(std::abs(crate->box.bottom() - (w.player().box.y - 2.0f)) < 1.0f);  // above her head
+    PlayerInput right;
+    right.held[static_cast<int>(Action::MoveRight)] = true;
+    right.move.x = 1;
+    run(w, 40, right);  // she walks with it: it blocks nothing
+    CHECK(crate->carried());
+    const float from = w.player().box.center().x;
+    run(w, 30);
+    run(w, 1, use);
+    CHECK(!crate->carried());
+    run(w, 240);
+    CHECK(crate->box.x > from + 40.0f);  // thrown ahead
+    CHECK(std::abs(crate->box.bottom() - 800.0f) < 1.0f);  // resting on the ground
 }

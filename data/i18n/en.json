@@ -23196,6 +23196,21 @@
     "reliques secrètes": "secret relics",
     "volant": "flying",
     "volants": "flying",
-    "{0} reliques pour débloquer": "{0} relics to unlock"
+    "{0} reliques pour débloquer": "{0} relics to unlock",
+    "1 : une seule suffit (OU) ; autant que d'entrées : toutes (ET)": "1: any one is enough (OR); as many as there are inputs: all of them (AND)",
+    "Caisse à porter": "Carry crate",
+    "Ce qu'il ouvre quand assez d'entrées sont actives": "What it opens when enough inputs are on",
+    "Circuit logique": "Logic circuit",
+    "Entrées nécessaires": "Inputs needed",
+    "Ferme ses cibles au lieu de les ouvrir": "Closes its targets instead of opening them",
+    "Interagir la soulève au-dessus de la tête de Nova, Interagir encore la lance devant elle ; posée, on peut monter dessus.": "Interact lifts it above Nova's head, Interact again throws it ahead of her; once set down, it can be stood on.",
+    "Inversé": "Inverted",
+    "Lancer": "Throw",
+    "Lancer (px/s)": "Throw (px/s)",
+    "Leviers, plaques et récepteurs le ciblent : dès qu'assez d'entre eux sont actifs, il ouvre ses cibles, et les referme quand ils retombent.": "Levers, plates and receptors target it: once enough of them are on, it opens its targets, and closes them again when they drop.",
+    "Porter": "Carry",
+    "Éditeur : nouveau « Circuit logique » : leviers, plaques et récepteurs le ciblent, il n'ouvre ses portes que quand assez d'entrées sont actives (OU, ET ou entre les deux).": "Editor: new « Logic circuit »: levers, plates and receptors target it, it only opens its doors once enough inputs are on (OR, AND or in between).",
+    "Éditeur : nouvelle « Caisse à porter » : Interagir la soulève au-dessus de la tête de Nova, Interagir encore la lance ; posée, elle sert de marche.": "Editor: new « Carry crate »: Interact lifts it above Nova's head, Interact again throws it; set down, it works as a step.",
+    "circuit": "circuit"
   }
 }
