@@ -23290,6 +23290,12 @@
     "Réglages du monde": "World settings",
     "Supprimer ce monde": "Delete this world",
     "Supprimer un monde": "Delete a world",
-    "{0} créé : posez un portail dans chaque monde, ils se relient tout seuls": "{0} created: place a portal in each world, they link themselves"
+    "{0} créé : posez un portail dans chaque monde, ils se relient tout seuls": "{0} created: place a portal in each world, they link themselves",
+    "Éditeur : onglets de mondes. « + Monde » ajoute une section au niveau, reliée aux autres par des portails ; clic droit sur un onglet pour le nom, la largeur ou la suppression.": "Editor: world tabs. “+ World” adds a section to the level, linked to the others by portals; right-click a tab for its name, width or deletion.",
+    "Jeu : chaque monde est fermé par des murs invisibles et la caméra se cadre sur le monde où se trouve Nova.": "Game: each world is closed by invisible walls and the camera frames the world Nova is in.",
+    "Éditeur : clic droit sur un objet (dans la vue ou la liste) avec un menu adapté : aller à ses liens et à ceux qui le citent, choisir dans la vue, fiche.": "Editor: right-click an object (in the view or the list) for a menu suited to it: go to its links and to those citing it, pick in the view, info card.",
+    "Éditeur : le second portail posé se relie tout seul au premier ; bulle au survol et taille en direct.": "Editor: the second portal placed links itself to the first; hover bubble and live size.",
+    "Menu principal : un globe en haut à gauche ouvre le site public.": "Main menu: a globe at the top left opens the public website.",
+    "Administration › Campagne : « Récemment modifiés » en tête.": "Administration › Campaign: “Recently modified” first."
   }
 }

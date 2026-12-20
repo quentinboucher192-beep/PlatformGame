@@ -1,4 +1,12 @@
 {
+  "2.184.0": [
+    "Éditeur : onglets de mondes. « + Monde » ajoute une section au niveau, reliée aux autres par des portails ; clic droit sur un onglet pour le nom, la largeur ou la suppression.",
+    "Jeu : chaque monde est fermé par des murs invisibles et la caméra se cadre sur le monde où se trouve Nova.",
+    "Éditeur : clic droit sur un objet (dans la vue ou la liste) avec un menu adapté : aller à ses liens et à ceux qui le citent, choisir dans la vue, fiche.",
+    "Éditeur : le second portail posé se relie tout seul au premier ; bulle au survol et taille en direct.",
+    "Menu principal : un globe en haut à gauche ouvre le site public.",
+    "Administration › Campagne : « Récemment modifiés » en tête."
+  ],
   "2.183.0": [
     "Éditeur : un bloc de terrain peut ne donner aucune prise sur ses côtés (« Accrochable sur les côtés » décoché) : Nova n'y glisse pas et ne peut pas sauter dessus. L'éditeur marque ses côtés en orange.",
     "Éditeur : un clic droit sur un élément de la bibliothèque ouvre sa fiche : ce qu'il fait, sa taille, ses réglages et un exemple tiré de la campagne, à ouvrir dans un onglet."

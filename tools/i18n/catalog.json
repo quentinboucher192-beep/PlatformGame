@@ -3921,6 +3921,12 @@
    ]
   },
   {
+   "fr": "Administration › Campagne : « Récemment modifiés » en tête.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Administration › Clans : un admin renomme ou dissout un clan ; chaque action est inscrite au Journal.",
    "where": [
     "data/news/changelog.json"
@@ -52786,6 +52792,12 @@
    ]
   },
   {
+   "fr": "Jeu : chaque monde est fermé par des murs invisibles et la caméra se cadre sur le monde où se trouve Nova.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Jeu : {0}",
    "where": [
     "server/site/config.js"
@@ -70523,6 +70535,12 @@
   },
   {
    "fr": "Menu principal : plusieurs événements en même temps s'affichent tour à tour (« 1/2 », 6 secondes chacun).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Menu principal : un globe en haut à gauche ouvre le site public.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -134974,6 +134992,12 @@
    ]
   },
   {
+   "fr": "Éditeur : clic droit sur un objet (dans la vue ou la liste) avec un menu adapté : aller à ses liens et à ceux qui le citent, choisir dans la vue, fiche.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Éditeur : enregistrement du niveau",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
@@ -134992,6 +135016,12 @@
    ]
   },
   {
+   "fr": "Éditeur : le second portail posé se relie tout seul au premier ; bulle au survol et taille en direct.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Éditeur : les zones d'obscurité et les courants se tracent à la souris, à la taille voulue.",
    "where": [
     "data/news/changelog.json"
@@ -135005,6 +135035,12 @@
   },
   {
    "fr": "Éditeur : nouvelle « Caisse à porter » : Interagir la soulève au-dessus de la tête de Nova, Interagir encore la lance ; posée, elle sert de marche.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur : onglets de mondes. « + Monde » ajoute une section au niveau, reliée aux autres par des portails ; clic droit sur un onglet pour le nom, la largeur ou la suppression.",
    "where": [
     "data/news/changelog.json"
    ]
