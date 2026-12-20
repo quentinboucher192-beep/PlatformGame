@@ -23275,6 +23275,7 @@
     "Choisir dans la vue : {0}": "Pick in the view: {0}",
     "Cliquez l'objet à lier · Échap pour annuler": "Click the object to link · Esc to cancel",
     "Aller à {0} ({1}, le cite)": "Go to {0} ({1}, links to it)",
-    "Portails reliés : {0} et {1}": "Portals linked: {0} and {1}"
+    "Portails reliés : {0} et {1}": "Portals linked: {0} and {1}",
+    "Récemment modifiés": "Recently changed"
   }
 }

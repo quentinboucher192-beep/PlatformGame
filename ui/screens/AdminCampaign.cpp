@@ -197,11 +197,38 @@ void AdminCampaign::draw(const Rect& in) {
     ui.popId();
 }
 
+constexpr size_t kRecentLevels = 5;  // 2.184: « Récemment modifiés »
+
 void AdminCampaign::drawLevels(const Rect& r) {
     UIContext& ui = g_.ui;
     float headH = ui.s(36), rowH = ui.s(76), gap = ui.s(6);
+    // 2.184: « Récemment modifiés » first (the last changed levels, the newest first), then each planet.
+    struct Group {
+        std::string title;
+        std::vector<const Json*> levels;
+    };
+    std::vector<Group> groups(1, Group{"Récemment modifiés", {}});
+    const auto changedAt = [](const Json& l) {
+        const Json& cur = jfield(l, "current", Json());
+        const Json& change = jfield(cur, "change", Json());
+        if (change.is_object()) return jstr(change, "at");
+        return jstr(cur, "source") == "admin" ? jstr(cur, "published_at") : jstr(cur, "created_at");
+    };
+    for (const Json& p : planets_) {
+        std::string pname = jstr(p, "planet_name");
+        if (const PlanetData* pd = g_.content.planet(jstr(p, "planet_id"))) pname = pd->name;
+        if (pname.empty()) pname = jstr(p, "planet_id");
+        Group g{pname, {}};
+        for (const Json& l : jfield(p, "levels", Json::array())) {
+            g.levels.push_back(&l);
+            groups[0].levels.push_back(&l);
+        }
+        groups.push_back(std::move(g));
+    }
+    std::stable_sort(groups[0].levels.begin(), groups[0].levels.end(), [&](const Json* a, const Json* b) { return changedAt(*a) > changedAt(*b); });
+    if (groups[0].levels.size() > kRecentLevels) groups[0].levels.resize(kRecentLevels);
     float content = 0.0f;
-    for (const Json& p : planets_) content += headH + gap + static_cast<float>(jfield(p, "levels", Json::array()).size()) * (rowH + gap);
+    for (const Group& g : groups) content += headH + gap + static_cast<float>(g.levels.size()) * (rowH + gap);
     if (planets_.empty()) {
         ui.label(loaded_ ? "Aucun niveau de campagne sur le serveur." : "Chargement…", {r.center().x, r.y + ui.s(40)}, 18,
                  ui.theme().textDim, Align::Center, FontFace::Body, VAlign::Middle);
@@ -212,15 +239,14 @@ void AdminCampaign::drawLevels(const Rect& r) {
     const float w = r.w - ui.s(16);
     const float editW = ui.text().measure("Modifier dans l'éditeur", FontFace::Bold, ui.s(16)).x + ui.s(36);
     const float histW = ui.text().measure("Historique", FontFace::Bold, ui.s(16)).x + ui.s(36);
-    for (const Json& p : planets_) {
+    for (size_t gi = 0; gi < groups.size(); ++gi) {
+        ui.pushId(gi == 0 ? "recent" : "planet");  // a level listed twice: its buttons apart
         Rect hr{r.x, yy, w, headH};
-        std::string pname = jstr(p, "planet_name");
-        if (const PlanetData* pd = g_.content.planet(jstr(p, "planet_id"))) pname = pd->name;
-        if (pname.empty()) pname = jstr(p, "planet_id");
-        ui.label(ui.elide(pname, FontFace::Bold, 19, hr.w - ui.s(12)), {hr.x + ui.s(4), hr.center().y}, 19, ui.theme().accent, Align::Left, FontFace::Bold,
-                 VAlign::Middle);
+        ui.label(ui.elide(groups[gi].title, FontFace::Bold, 19, hr.w - ui.s(12)), {hr.x + ui.s(4), hr.center().y}, 19,
+                 gi == 0 ? ui.theme().warm : ui.theme().accent, Align::Left, FontFace::Bold, VAlign::Middle);
         yy += headH + gap;
-        for (const Json& l : jfield(p, "levels", Json::array())) {
+        for (const Json* lp : groups[gi].levels) {
+            const Json& l = *lp;
             Rect row{r.x, yy, w, rowH};
             yy += rowH + gap;
             if (row.bottom() < r.y || row.y > r.bottom()) continue;
@@ -248,7 +274,7 @@ void AdminCampaign::drawLevels(const Rect& r) {
             // Name (the game's, translated) and the revision pill.
             std::string name = jstr(l, "name");
             if (const LevelEntry* e = g_.content.level(id)) name = e->name;
-            name = std::to_string(jget<int>(l, "order", 0)) + ". " + name;
+            if (gi > 0) name = std::to_string(jget<int>(l, "order", 0)) + ". " + name;  // its place on its planet
             std::string pill = "Révision " + std::to_string(jget<int>(cur, "version", 0));
             float pw = ui.text().measure(pill, FontFace::Bold, ui.s(13)).x + ui.s(18);
             float nameRoom = std::max(ui.s(40), room - pw - ui.s(10));
@@ -267,6 +293,7 @@ void AdminCampaign::drawLevels(const Rect& r) {
             float fs = ui.fitFont(src, FontFace::Body, 15, room, 0.8f);
             ui.label(ui.elide(src, FontFace::Body, fs, room), {tx, row.y + ui.s(54)}, fs, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
         }
+        ui.popId();
     }
     ui.endScroll();
 }

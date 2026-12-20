@@ -98006,6 +98006,12 @@
    ]
   },
   {
+   "fr": "Récemment modifiés",
+   "where": [
+    "ui/screens/AdminCampaign.cpp"
+   ]
+  },
+  {
    "fr": "Récentes",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
