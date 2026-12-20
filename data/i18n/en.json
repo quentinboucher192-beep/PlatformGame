@@ -23245,6 +23245,8 @@
     "Tester d'ici": "Test from here",
     "Depuis la vue…": "From the view…",
     "Placez Nova : clic ou Entrée pour tester d'ici · Échap pour annuler": "Place Nova: click or Enter to test from there · Esc to cancel",
-    "Test annulé": "Test cancelled"
+    "Test annulé": "Test cancelled",
+    "Éditeur : un clic droit sur la vue ouvre le menu de l'objet visé (propriétés, couper, copier, coller ici, dupliquer, supprimer, tourner, retourner, grouper, tester d'ici) ; aussi avec la touche Menu, Maj+F10 ou Y à la manette.": "Editor: a right click on the view opens the menu of the object under the cursor (properties, cut, copy, paste here, duplicate, delete, rotate, flip, group, test from here); also with the Menu key, Shift+F10 or Y on the gamepad.",
+    "Éditeur : « Tester › Depuis la vue… » vous fait d'abord placer Nova ; elle suit le curseur, posée sur le sol, et le clic lance le test depuis là.": "Editor: « Test › From the view… » first lets you place Nova; she follows the cursor, standing on the ground, and the click starts the test from there."
   }
 }

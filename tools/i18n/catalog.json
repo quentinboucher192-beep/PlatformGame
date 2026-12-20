@@ -134767,7 +134767,19 @@
    ]
   },
   {
+   "fr": "Éditeur : un clic droit sur la vue ouvre le menu de l'objet visé (propriétés, couper, copier, coller ici, dupliquer, supprimer, tourner, retourner, grouper, tester d'ici) ; aussi avec la touche Menu, Maj+F10 ou Y à la manette.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Éditeur : « Mur secret (traversable) ». Il se raccorde au terrain voisin, passe devant Nova et devient transparent quand elle est derrière, pour cacher des passages.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur : « Tester › Depuis la vue… » vous fait d'abord placer Nova ; elle suit le curseur, posée sur le sol, et le clic lance le test depuis là.",
    "where": [
     "data/news/changelog.json"
    ]

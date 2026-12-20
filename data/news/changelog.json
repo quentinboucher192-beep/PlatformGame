@@ -1,4 +1,8 @@
 {
+  "2.182.0": [
+    "Éditeur : un clic droit sur la vue ouvre le menu de l'objet visé (propriétés, couper, copier, coller ici, dupliquer, supprimer, tourner, retourner, grouper, tester d'ici) ; aussi avec la touche Menu, Maj+F10 ou Y à la manette.",
+    "Éditeur : « Tester › Depuis la vue… » vous fait d'abord placer Nova ; elle suit le curseur, posée sur le sol, et le clic lance le test depuis là."
+  ],
   "2.181.0": [
     "Nouvelle mécanique : la zone de gravité inversée. Dedans, Nova tombe vers le haut et marche au plafond ; un levier, une plaque ou un récepteur peut l'allumer ou l'éteindre.",
     "Nouvelle mécanique : les mini-planètes. Dans leur champ, Nova est attirée vers elles et en fait le tour ; un saut assez fort la libère.",
