@@ -464,6 +464,12 @@ d["outro"] = {"skippable": True, "letterbox": True, "steps": [
     {"type": "flash", "duration": 0.6, "params": {"color": "#e6fffb"}},
     {"type": "fade", "duration": 0.9, "params": {"to": 1}},
 ]}
-d["metadata"] = {"generator": "tools/levelgen/sylvanox_02.py", "revision": 4}
+# 2.176: the spores' red barrier at the start: a switch up in the air turns it off (red off, blue on),
+# and its blue step leads to the shards over the slow spores
+L.color_block(31, 0, 33, 58, "red")
+L.color_switch(25, 54)
+L.color_block(34, 52, 37, 53, "blue")
+L.sign(19.5, 58, "Une barrière rouge ! Sautez dans l'interrupteur : le rouge s'éteint, le bleu s'allume.")
+d["metadata"] = {"generator": "tools/levelgen/sylvanox_02.py", "revision": 5}
 
 L.save(os.path.join(ROOT, "data/levels/sylvanox_02.json"))

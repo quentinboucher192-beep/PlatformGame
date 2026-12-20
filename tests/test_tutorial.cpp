@@ -476,7 +476,8 @@ TEST_CASE("tutorial: the levels of the campaign are untouched (no tutorial rule,
     // of each and their rankings start again: the fingerprints of the levels' migration of 2.135.
     // 2.158: sixteen levels revised (ranged attack before each boss, 2 starting powers): the
     // fingerprints of server/migrations/0339_levels_2_158_0.sql.
-    // 2.176: glacior_02, pyralis_03 and sylvanox_03 revised (beat platform, conveyor, crate on a plate): their new
+    // 2.176: glacior_02, glacior_03, pyralis_03, sylvanox_02 and sylvanox_03 revised (beat platform, ice key, conveyor,
+    // crate on a plate, red barrier): their new
     // fingerprints (the levels' migration of 2.176), their rankings start again.
     static const std::map<std::string, std::string> ranked = {
         {"aethra_01", "6017c6b447e6b052ccde871a5d7f8141192e1e218d716f08b0b231a360095605"},
@@ -491,7 +492,7 @@ TEST_CASE("tutorial: the levels of the campaign are untouched (no tutorial rule,
         {"confins_06", "8bd958c98f48b04677300b0d8ace733cbaf9f8d2d3b867f0c9fc3b43d9bd3d32"},
         {"glacior_01", "bb97d759ad41d100bab07f25d5f89bc766bcc555e9f169eaa8fa07d645851cd9"},
         {"glacior_02", "a1e8c59c6cd5ff1163d58d3dc677bc1ed96d49253a79e1d717fde53205274a42"},
-        {"glacior_03", "2229c81cd5c45d6443e978cf8e18bca342a4f8c1f0b31a0a8a34225280763c7f"},
+        {"glacior_03", "0112126fd95ef1961b6b083c5afff5dfcf993b6f06bad1987afb442fb769846e"},
         {"glacior_04", "beb78a4e9ee30e17c323fd12a7967ae96a97efc48a78fc824ad4ad3ca2b258e0"},
         {"noyau_01", "c85ef3463967d9352b0ede01517f0f85eddd3e90773718adbfae95d384b63f59"},
         {"noyau_02", "eb3bbbc867e52027244f6db1a209db8127aee104d4a2b5110cd573134bb7e15a"},
@@ -501,7 +502,7 @@ TEST_CASE("tutorial: the levels of the campaign are untouched (no tutorial rule,
         {"pyralis_03", "dc8a5f14f5cf2f445b7a65f8147e9c930c7f7e4b56725a81d4aeb462f05be00c"},
         {"pyralis_04", "a59522a86b27629b12a17300420620c8abdd321207a18b9db06528c38a2a9550"},
         {"sylvanox_01", "009457c9be13209b7c5c34a5c3a35795a6ac3e28fb1c9c7e2f5fd1becfe49fba"},
-        {"sylvanox_02", "c7d94de0b60662befda88382f39feb2cd73da4a0221185f6a15624e401bf62f0"},
+        {"sylvanox_02", "61afd21126b67119c51e3a1ac7b5c1ff673513e1dc98b9628e06992c652c50fe"},
         {"sylvanox_03", "9573976239e0d6473d2b504eaf7c342b72652bcfe3fc436e350e5e189c395a20"},
         {"sylvanox_04", "f1ed4c8ece125af9ade6ad7c58b0ff8904909fa7405633a0221ac581a99dacc5"},
     };

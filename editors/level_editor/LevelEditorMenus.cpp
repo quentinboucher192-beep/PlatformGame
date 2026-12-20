@@ -11,6 +11,7 @@
 #include "engine/core/I18n.h"
 #include "engine/input/InputManager.h"
 #include "game/GameServices.h"
+#include "game/levels/ObjectTypes.h"
 #include "ui/screens/Navigation.h"
 #include "ui/widgets/UIContext.h"
 
@@ -315,6 +316,21 @@ void LevelEditorScene::drawStatus(const Rect& r) {
                                 static_cast<int>(std::floor(world.y / 16)))});
     left.push_back({std::format("Zoom {:.0f} %", cam_.zoom * 100.0f)});
     if (const LevelLayer* l = level_.findLayer(activeLayer_)) left.push_back({"Calque : " + l->name});
+    // 2.176: what the mouse does here, now (shortened first when the bar is short).
+    {
+        const auto& pal = ObjectTypes::palette();
+        const bool band = placeEnemy_.empty() && placeDecor_.empty() && paletteIndex_ >= 0 &&
+                          paletteIndex_ < static_cast<int>(pal.size()) && rubberBand(pal[paletteIndex_].type);
+        const char* help = !pickTarget_.empty()     ? "Clic : choisir la cible · Échap : annuler"
+                           : drag_ == Drag::Create  ? "Relâchez pour poser"
+                           : drag_ == Drag::Move    ? "Relâchez pour déposer"
+                           : tool_ == Tool::Place   ? (band ? "Glisser : tracer sa taille · Échap : arrêter de poser"
+                                                            : "Clic : poser · Échap : arrêter de poser")
+                           : tool_ == Tool::Pan     ? "Glisser : déplacer la vue · Molette : zoom"
+                           : !hovered_.empty()      ? "Clic : choisir · Glisser : déplacer · Suppr : effacer"
+                                                    : "Glisser : sélectionner une zone · Clic droit : déplacer la vue · Molette : zoom";
+        left.push_back({help, ui.theme().accent});
+    }
     // Problems found by the checks: a click shows them.
     if (!issues_.empty()) {
         int errors = 0;

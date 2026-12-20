@@ -24,12 +24,14 @@ Vec2 handlePos(const Rect& r, int i) {
         default: return {r.x, r.center().y};
     }
 }
+}  // namespace
+
+// The types placed by tracing their size (LevelEditorScene.h).
 bool rubberBand(const std::string& type) {
     return type == "solid" || type == "oneway" || type == "liquid" || type == "trigger" || type == "combat_zone" ||
            type == "camera_zone" || type == "secret_area" || type == "damage_zone" || type == "slow_zone" ||
            type == "ladder" || type == "spikes" || type == "emitter" || type == "power_gate";
 }
-}  // namespace
 
 void LevelEditorScene::handleViewport(const Rect& vp) {
     UIContext& ui = g_.ui;

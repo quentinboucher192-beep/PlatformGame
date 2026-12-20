@@ -23107,6 +23107,18 @@
     "Les tapis roulants tournent maintenant seuls dans n'importe quel niveau (vitesse réglable), et une caisse posée sur une plaque de pression la garde enfoncée.": "Conveyor belts now run by themselves in any level (adjustable speed), and a crate left on a pressure plate keeps it pressed.",
     "Campagne : tapis et caisse à pousser dans La Fonderie Primordiale, tapis des Anciens dans Le Cœur de la Machine, dalle au rythme du cristal dans Les Grottes de Cristal (leurs records repartent à zéro).": "Campaign: belts and a crate to push in The Primordial Foundry, the Ancients' belts in The Heart of the Machine, a slab pulsing with the crystal in The Crystal Caves (their records start over).",
     "Éditeur : la recherche de la bibliothèque trouve aussi un élément par ce qu'il fait (« clé », « pousser », « lave »…).": "Editor: the library search also finds an item by what it does (\"key\", \"push\", \"lava\"…).",
-    "Nouvelle version de la simulation : les classements en duo et trio repartent sur des parties de cette version.": "New simulation version: duo and trio rankings restart with runs of this version."
+    "Nouvelle version de la simulation : les classements en duo et trio repartent sur des parties de cette version.": "New simulation version: duo and trio rankings restart with runs of this version.",
+    "Clic : choisir la cible · Échap : annuler": "Click: pick the target · Esc: cancel",
+    "Relâchez pour poser": "Release to place",
+    "Relâchez pour déposer": "Release to drop",
+    "Glisser : tracer sa taille · Échap : arrêter de poser": "Drag: draw its size · Esc: stop placing",
+    "Clic : poser · Échap : arrêter de poser": "Click: place · Esc: stop placing",
+    "Glisser : déplacer la vue · Molette : zoom": "Drag: move the view · Wheel: zoom",
+    "Clic : choisir · Glisser : déplacer · Suppr : effacer": "Click: select · Drag: move · Del: delete",
+    "Glisser : sélectionner une zone · Clic droit : déplacer la vue · Molette : zoom": "Drag: select an area · Right click: move the view · Wheel: zoom",
+    "La clé bleue, sur le pont qui s'effrite, ouvre la grille de glace plus loin.": "The blue key, on the crumbling bridge, opens the ice gate further on.",
+    "Une barrière rouge ! Sautez dans l'interrupteur : le rouge s'éteint, le bleu s'allume.": "A red barrier! Jump into the switch: red goes out, blue lights up.",
+    "Campagne : tapis et caisse à pousser dans La Fonderie Primordiale, tapis des Anciens dans Le Cœur de la Machine, dalle au rythme du cristal dans Les Grottes de Cristal, barrière rouge et son interrupteur dans La Canopée des Spores, clé de glace et sa grille dans Le Bastion Gelé (leurs records repartent à zéro).": "Campaign: conveyors and a crate to push in The Primordial Foundry, the Ancients' conveyors in The Heart of the Machine, a crystal beat slab in The Crystal Caves, a red barrier and its switch in The Spore Canopy, an ice key and its gate in The Frozen Bastion (their records start again from zero).",
+    "Éditeur : la recherche de la bibliothèque trouve aussi un élément par ce qu'il fait (« clé », « pousser », « lave »…), et la barre d'état dit à chaque instant ce que fait la souris (poser, tracer, choisir, déplacer, effacer).": "Editor: the library search also finds an item by what it does (“key”, “push”, “lava”…), and the status bar tells at every moment what the mouse does (place, draw, select, move, delete)."
   }
 }

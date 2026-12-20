@@ -10451,6 +10451,49 @@
    }
   },
   {
+   "id": "o599",
+   "type": "color_key",
+   "layer": "gameplay",
+   "rect": [
+    788.0,
+    852.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "color": "blue"
+   }
+  },
+  {
+   "id": "o600",
+   "type": "key_door",
+   "layer": "gameplay",
+   "rect": [
+    1216.0,
+    0.0,
+    16.0,
+    896.0
+   ],
+   "props": {
+    "color": "blue"
+   }
+  },
+  {
+   "id": "o601",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    676.0,
+    872.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "La clé bleue, sur le pont qui s'effrite, ouvre la grille de glace plus loin.",
+    "auto": true
+   }
+  },
+  {
    "id": "seal_1",
    "type": "solid",
    "layer": "terrain",

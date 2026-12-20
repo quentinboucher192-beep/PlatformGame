@@ -398,6 +398,10 @@ d["outro"] = {"skippable": True, "letterbox": True, "steps": [
                                                  "style": "caption"}},
     {"type": "fade", "duration": 1.5, "params": {"to": 1}},
 ]}
-d["metadata"] = {"generator": "tools/levelgen/glacior_03.py", "revision": 4}
+# 2.176: an ice key over the crumbling bridge, and the blue gate before the first checkpoint that it opens for good
+L.color_key(50, 54, "blue")
+L.key_door(76, 0, 56, "blue")
+L.sign(43, 56, "La clé bleue, sur le pont qui s'effrite, ouvre la grille de glace plus loin.")
+d["metadata"] = {"generator": "tools/levelgen/glacior_03.py", "revision": 5}
 
 L.save(os.path.join(ROOT, "data/levels/glacior_03.json"))

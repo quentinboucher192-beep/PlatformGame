@@ -15991,7 +15991,7 @@
    ]
   },
   {
-   "fr": "Campagne : tapis et caisse à pousser dans La Fonderie Primordiale, tapis des Anciens dans Le Cœur de la Machine, dalle au rythme du cristal dans Les Grottes de Cristal (leurs records repartent à zéro).",
+   "fr": "Campagne : tapis et caisse à pousser dans La Fonderie Primordiale, tapis des Anciens dans Le Cœur de la Machine, dalle au rythme du cristal dans Les Grottes de Cristal, barrière rouge et son interrupteur dans La Canopée des Spores, clé de glace et sa grille dans Le Bastion Gelé (leurs records repartent à zéro).",
    "where": [
     "data/news/changelog.json"
    ]
@@ -22168,6 +22168,18 @@
    ]
   },
   {
+   "fr": "Clic : choisir la cible · Échap : annuler",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Clic : choisir · Glisser : déplacer · Suppr : effacer",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Clic : couleur 1 · clic droit : couleur 2",
    "where": [
     "ui/studio/StudioCanvas.cpp"
@@ -22207,6 +22219,12 @@
    "fr": "Clic : le sélecteur la modifie · X : échanger les deux couleurs",
    "where": [
     "ui/studio/StudioCanvas.cpp"
+   ]
+  },
+  {
+   "fr": "Clic : poser · Échap : arrêter de poser",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -46350,6 +46368,24 @@
    ]
   },
   {
+   "fr": "Glisser : déplacer la vue · Molette : zoom",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Glisser : sélectionner une zone · Clic droit : déplacer la vue · Molette : zoom",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Glisser : tracer sa taille · Échap : arrêter de poser",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Glisser d'un bout à l'autre · clic droit : couleur 2",
    "where": [
     "ui/studio/StudioCanvas.cpp"
@@ -55774,6 +55810,12 @@
    "fr": "La clé",
    "where": [
     "server/site/keys.js"
+   ]
+  },
+  {
+   "fr": "La clé bleue, sur le pont qui s'effrite, ouvre la grille de glace plus loin.",
+   "where": [
+    "data/levels/glacior_03.json"
    ]
   },
   {
@@ -93558,6 +93600,18 @@
    ]
   },
   {
+   "fr": "Relâchez pour déposer",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Relâchez pour poser",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "RELÈVE · Un groupe qui a fini son boss reprend la place du groupe éliminé : tout reste comme il l'a laissé",
    "where": [
     "game/raid/RaidRun.cpp"
@@ -116105,6 +116159,12 @@
    ]
   },
   {
+   "fr": "Une barrière rouge ! Sautez dans l'interrupteur : le rouge s'éteint, le bleu s'allume.",
+   "where": [
+    "data/levels/sylvanox_02.json"
+   ]
+  },
+  {
    "fr": "Une bosse court sous le sol jusqu'à vous, puis un pic jaillit à l'endroit atteint : changez de place.",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -133967,7 +134027,7 @@
    ]
   },
   {
-   "fr": "Éditeur : la recherche de la bibliothèque trouve aussi un élément par ce qu'il fait (« clé », « pousser », « lave »…).",
+   "fr": "Éditeur : la recherche de la bibliothèque trouve aussi un élément par ce qu'il fait (« clé », « pousser », « lave »…), et la barre d'état dit à chaque instant ce que fait la souris (poser, tracer, choisir, déplacer, effacer).",
    "where": [
     "data/news/changelog.json"
    ]

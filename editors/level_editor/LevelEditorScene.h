@@ -34,6 +34,9 @@ std::string joinArenaWaves(const std::vector<std::vector<std::string>>& waves);
 class GameServices;
 class UIContext;
 
+/// The types placed by tracing their size with the mouse (LevelEditorViewport.cpp).
+bool rubberBand(const std::string& type);
+
 /// Integrated level editor: layered object placement with snapping, selection,
 /// move / resize / rotate, copy-paste, undo / redo, asset library, property panel,
 /// layers, events, cinematics, level settings, instant test play and autosave. A small

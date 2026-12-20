@@ -10811,6 +10811,60 @@
    }
   },
   {
+   "id": "o636",
+   "type": "color_block",
+   "layer": "gameplay",
+   "rect": [
+    496.0,
+    0.0,
+    32.0,
+    928.0
+   ],
+   "props": {
+    "color": "red"
+   }
+  },
+  {
+   "id": "o637",
+   "type": "color_switch",
+   "layer": "gameplay",
+   "rect": [
+    388.0,
+    840.0,
+    24.0,
+    24.0
+   ]
+  },
+  {
+   "id": "o638",
+   "type": "color_block",
+   "layer": "gameplay",
+   "rect": [
+    544.0,
+    832.0,
+    48.0,
+    16.0
+   ],
+   "props": {
+    "color": "blue"
+   }
+  },
+  {
+   "id": "o639",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    300.0,
+    904.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Une barrière rouge ! Sautez dans l'interrupteur : le rouge s'éteint, le bleu s'allume.",
+    "auto": true
+   }
+  },
+  {
    "id": "seal_1",
    "type": "solid",
    "layer": "terrain",
