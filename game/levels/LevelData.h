@@ -111,6 +111,14 @@ struct CinematicDef {
 };
 
 /// Complete description of a level (data/levels/<id>.json or user / package levels).
+/// 2.184 (simulation 33): a world of a level (« Monde 2 », an underground…): a band [x, x + w] of the level, its whole
+/// height, walled on both sides; the worlds are reached through portals. A level without any is one world (its bounds).
+struct LevelWorld {
+    std::string id;
+    std::string name;
+    float x = 0.0f, w = 0.0f;
+};
+
 struct LevelData {
     static constexpr int kFormatVersion = 1;
 
@@ -194,6 +202,18 @@ struct LevelData {
     static bool isDefaultLayer(const std::string& id) { return id == "bg_decor" || id == "terrain" || id == "gameplay" || id == "fg_decor"; }
     void sortLayers();
     float effectiveKillY() const { return killY != 0.0f ? killY : bounds.bottom() + 64.0f; }
+    /// 2.184: the worlds, left to right, kWorldGap of void between two (written only when set: the other levels
+    /// keep their fingerprints).
+    std::vector<LevelWorld> worlds;
+    static constexpr float kWorldGap = 256.0f;
+    static constexpr size_t kMaxWorlds = 12;
+    Rect worldRect(size_t i) const { return {worlds[i].x, bounds.y, worlds[i].w, bounds.h}; }
+    /// The world holding `p` (its band, the gap after it included), -1 without worlds.
+    int worldAt(Vec2 p) const {
+        for (size_t i = 0; i < worlds.size(); ++i)
+            if (i + 1 == worlds.size() || p.x < worlds[i + 1].x) return static_cast<int>(i);
+        return -1;
+    }
 
     Json toJson() const;
     static std::optional<LevelData> fromJson(const Json& j, std::string* error = nullptr);

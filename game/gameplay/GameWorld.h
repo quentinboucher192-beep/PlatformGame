@@ -1033,6 +1033,8 @@ private:
     /// The arena of the boss being fought: the camera shows all of it (display only).
     std::optional<CameraZone> bossZone_;
     const CameraZone* activeZone_ = nullptr;
+    int cameraWorld_ = -1;  // 2.184: the world the camera shows (LevelData::worlds), -1 none
+    void frameWorld(Vec2 at);
     std::string failReason_;
     std::string currentMusic_;
     std::vector<float> referenceSplits_;

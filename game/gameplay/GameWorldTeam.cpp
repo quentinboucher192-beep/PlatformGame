@@ -766,6 +766,7 @@ void GameWorld::updateTeamCamera(float dt) {
     camera_.setLean({});
     const Rect frame{bb.x - 56.0f, bb.y - 64.0f, bb.w + 112.0f, bb.h + 96.0f};
     camera_.setTeamArea(&frame);
+    frameWorld(c);  // 2.184: the world of the team's centre
     camera_.setTarget(c, n > 0 ? vel / static_cast<float>(n) : Vec2{}, 0.0f, grounded);
     camera_.fixedUpdate(dt);
 }

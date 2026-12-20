@@ -234,6 +234,15 @@ départ, **chronomètre** (illimité, limité, contre-la-montre, défi ; durée,
 expiration, temps de référence, morts maximum en défi) et **médailles** (seuils de temps
 bronze / argent / or / platine, morts maximum pour le platine).
 
+### Mondes (2.184)
+
+Les onglets à droite des onglets de niveaux montrent les **mondes** du niveau. « + Monde » en
+ajoute un (1920 px de large, un sol prêt, après un vide) ; un clic sur un onglet cadre ce monde ;
+un clic droit (ou la touche Menu) ouvre ses réglages : nom, largeur (± 256 px, refusée si des
+objets dépasseraient), « Supprimer ce monde » (avec ses objets ; Ctrl+Z annule). Les autres
+mondes sont voilés et ne se sélectionnent pas. Pour passer d'un monde à l'autre, posez un portail
+dans chacun : le second se relie tout seul au premier.
+
 ### Touches des pouvoirs (2.31)
 
 La liste des pouvoirs du niveau qui s'utilisent avec une touche à eux (pouvoirs de départ,

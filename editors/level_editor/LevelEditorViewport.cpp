@@ -259,7 +259,7 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
                      std::abs(world.x - dragStartWorld_.x), std::abs(world.y - dragStartWorld_.y)};
             if (box.w > 2 && box.h > 2)
                 for (const auto& o : level_.objects)
-                    if (layerEditable(o.layer) && box.intersects(o.rect) && lockHolder(o.id).empty()) selection_.insert(o.id);
+                    if (layerEditable(o.layer) && inActiveWorld(o) && box.intersects(o.rect) && lockHolder(o.id).empty()) selection_.insert(o.id);
         }
         if (drag_ == Drag::Create) {
             const auto& pal = ObjectTypes::palette();
@@ -386,6 +386,7 @@ void LevelEditorScene::drawOverlays(const Rect& vp) {
     r.setView(view);
     InputManager& in = g_.app.input();
     Vec2 world = view.toWorld(in.mousePos());
+    drawWorldVeil(view, vp);  // 2.184: the other worlds dimmed, the one shown outlined
 
     // Grid
     float grid = gridIndex_ == 0 ? 8.0f : gridIndex_ == 1 ? 16.0f : 32.0f;

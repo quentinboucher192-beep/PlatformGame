@@ -64,7 +64,7 @@ public:
 private:
     enum class Tool { Select, Place, Pan };
     enum class Drag { None, Move, Resize, BoxSelect, Pan, Create };
-    enum class Modal { None, New, Settings, Events, Cinematics, Help, ConfirmQuit, PowerKeys, Publish, DeletedEnemies, LibInfo };
+    enum class Modal { None, New, Settings, Events, Cinematics, Help, ConfirmQuit, PowerKeys, Publish, DeletedEnemies, LibInfo, World };
     enum class LeftTab { Explorer, History, Check };  // « Structure » (layers and objects), « Historique », « Vérifier »
     struct Issue {
         std::string text;
@@ -86,6 +86,18 @@ private:
     void testFrom(Vec2 feet);
     /// 2.184: the selection's menu at `at` (screen), `w` the world point of « Coller ici » / « Tester d'ici ».
     void openObjectMenu(Vec2 at, Vec2 w, bool keyboard);
+    // 2.184: the worlds of the level (LevelEditorWorlds.cpp)
+    int activeWorld() const;                       // the world under the view's centre, -1 without worlds
+    bool inActiveWorld(const LevelObject& o) const;  // always true without worlds
+    float worldTabsWidth() const;
+    void drawWorldTabs(const Rect& r);
+    void goToWorld(size_t i);
+    void addWorld();
+    bool resizeWorld(size_t i, float delta);
+    void deleteWorld(size_t i);
+    void modalWorld(const Rect& c);
+    void drawWorldVeil(const WorldView& view, const Rect& vp);
+    int worldEdit_ = -1;  // the world of the « Réglages du monde » window
     /// A row of the Structure list: its menu on a right click or the Menu key (the row's object selected first).
     void objectRowMenu(const LevelObject& o, const Rect& row);
     /// The first solid ground under `p` (p itself when there is none within 800 px or no preview).

@@ -88,6 +88,7 @@ bool GameWorld::load(const LevelData& level) {
     particles_.setQuality(offstage_ ? 0.0f : services_.particleQuality);  // 2.118: out of sight, none
 
     camera_.setBounds(level_.bounds);
+    cameraWorld_ = -1;  // 2.184: framed again from the start (frameWorld)
     camera_.setZoom(level_.cameraZoom);
     camera_.setShakeEnabled(services_.screenShake);
     timer_.configure(level_.timerMode, level_.timeLimit, level_.onExpire);
@@ -198,6 +199,12 @@ void GameWorld::buildStatic() {
     // Invisible level borders (left / right / top) so nobody leaves the level: no route
     // over the top of the level.
     const Rect& b = level_.bounds;
+    // 2.184 (simulation 33): each world walled on both sides (the void between two worlds is never crossed).
+    for (size_t i = 0; i < level_.worlds.size(); ++i) {
+        const Rect w = level_.worldRect(i);
+        if (i > 0) physics_.add({w.x - 32, b.y - 400, 32, b.h + 800}, ColliderKind::Solid);
+        if (i + 1 < level_.worlds.size()) physics_.add({w.right(), b.y - 400, 32, b.h + 800}, ColliderKind::Solid);
+    }
     physics_.add({b.x - 32, b.y - 400, 32, b.h + 800}, ColliderKind::Solid);
     physics_.add({b.right(), b.y - 400, 32, b.h + 800}, ColliderKind::Solid);
     physics_.add({b.x - 32, b.y - kCeilingMargin - 64, b.w + 64, 64}, ColliderKind::Solid);
@@ -854,6 +861,17 @@ void GameWorld::checkKillPlane() {
     });
 }
 
+/// 2.184: a level of several worlds shows only the world of `at` (display only): its band as the camera's bounds,
+/// the camera brought there at once when it changes (a portal to another world).
+void GameWorld::frameWorld(Vec2 at) {
+    const int w = level_.worldAt(at);
+    if (w < 0 || w == cameraWorld_) return;
+    const bool moved = cameraWorld_ >= 0;
+    cameraWorld_ = w;
+    camera_.setBounds(level_.worldRect(static_cast<size_t>(w)));
+    if (moved) camera_.reset(at - Vec2{0, 20});
+}
+
 void GameWorld::updateCamera(float dt) {
     if (!team_.empty()) {
         updateTeamCamera(dt);  // 2.62: the whole team in view; 2.131: or this computer's player, as alone
@@ -863,6 +881,7 @@ void GameWorld::updateCamera(float dt) {
 }
 
 void GameWorld::followCamera(float dt, Vec2 at, Vec2 vel, float facing, bool grounded) {
+    frameWorld(at);
     activeZone_ = nullptr;
     if (const CameraZone* bz = bossCameraZone()) {
         activeZone_ = bz;  // a boss fight: the whole arena in view

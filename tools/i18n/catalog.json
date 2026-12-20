@@ -414,6 +414,12 @@
    ]
   },
   {
+   "fr": "+ Monde",
+   "where": [
+    "editors/level_editor/LevelEditorWorlds.cpp"
+   ]
+  },
+  {
    "fr": "+ Nouveau",
    "where": [
     "ui/studio/Studio.cpp"
@@ -4670,6 +4676,12 @@
    "fr": "Ajouter un calque",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp"
+   ]
+  },
+  {
+   "fr": "Ajouter un monde",
+   "where": [
+    "editors/level_editor/LevelEditorWorlds.cpp"
    ]
   },
   {
@@ -17603,6 +17615,12 @@
    "fr": "Ce niveau n'a pas de version enregistrée (un test de l'éditeur).",
    "where": [
     "ui/screens/TrainingSession.cpp"
+   ]
+  },
+  {
+   "fr": "Ce niveau n'a qu'un monde. « + Monde » en ajoute un autre, à relier par des portails.",
+   "where": [
+    "editors/level_editor/LevelEditorWorlds.cpp"
    ]
   },
   {
@@ -31336,6 +31354,12 @@
    ]
   },
   {
+   "fr": "Des objets dépassent : déplacez-les d'abord",
+   "where": [
+    "editors/level_editor/LevelEditorWorlds.cpp"
+   ]
+  },
+  {
    "fr": "Des os mis bout à bout entourent le cadre, six crânes parmi eux dont les yeux s'allument tour à tour : pour avoir vaincu la Liche sans être touché.",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -41985,6 +42009,7 @@
     "editors/level_editor/LevelEditorDialogs.cpp",
     "editors/level_editor/LevelEditorLibInfo.cpp",
     "editors/level_editor/LevelEditorPowerKeys.cpp",
+    "editors/level_editor/LevelEditorWorlds.cpp",
     "game/levels/EventSystem.cpp",
     "server/site/avis.js",
     "server/site/bulk.js",
@@ -59013,6 +59038,7 @@
   {
    "fr": "Largeur : {0} px",
    "where": [
+    "editors/level_editor/LevelEditorWorlds.cpp",
     "ui/studio/StudioImport.cpp"
    ]
   },
@@ -59032,6 +59058,12 @@
    "fr": "Largeur de l'œuf",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Largeur du monde",
+   "where": [
+    "editors/level_editor/LevelEditorWorlds.cpp"
    ]
   },
   {
@@ -66176,6 +66208,12 @@
    ]
   },
   {
+   "fr": "Les mondes se relient par des portails : posez-en un dans chaque monde, le second se relie tout seul au premier.",
+   "where": [
+    "editors/level_editor/LevelEditorWorlds.cpp"
+   ]
+  },
+  {
    "fr": "Les montées sont naturelles : avant, le sol se fissure ou suinte, les bulles se multiplient et la future crête miroite ; pendant, la surface gonfle en houles depuis les murs puis s'apaise ; en se retirant, la marée laisse des traces humides ou des braises qui s'éteignent.",
    "where": [
     "data/news/changelog.json"
@@ -72214,6 +72252,12 @@
    ]
   },
   {
+   "fr": "Monde 1",
+   "where": [
+    "editors/level_editor/LevelEditorWorlds.cpp"
+   ]
+  },
+  {
    "fr": "Monde : {0}",
    "where": [
     "ui/screens/RaidSheetsScene.cpp"
@@ -72232,6 +72276,12 @@
    ]
   },
   {
+   "fr": "Monde supprimé (Ctrl+Z pour annuler)",
+   "where": [
+    "editors/level_editor/LevelEditorWorlds.cpp"
+   ]
+  },
+  {
    "fr": "MONDE TERMINÉ — mode spectateur",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -72241,6 +72291,12 @@
    "fr": "MONDE TERMINÉ — vous devenez spectateurs",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Monde {0}",
+   "where": [
+    "editors/level_editor/LevelEditorWorlds.cpp"
    ]
   },
   {
@@ -75290,6 +75346,7 @@
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
+    "editors/level_editor/LevelEditorWorlds.cpp",
     "game/levels/ObjectTypes.cpp",
     "server/site/communaute.js",
     "server/site/keys.js",
@@ -94872,6 +94929,12 @@
    ]
   },
   {
+   "fr": "Renommer le monde",
+   "where": [
+    "editors/level_editor/LevelEditorWorlds.cpp"
+   ]
+  },
+  {
    "fr": "Renommer les éléments importés",
    "where": [
     "ui/screens/ContentManagerScene.cpp"
@@ -98580,6 +98643,12 @@
    "fr": "Réglages du chat…",
    "where": [
     "ui/screens/HudEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Réglages du monde",
+   "where": [
+    "editors/level_editor/LevelEditorWorlds.cpp"
    ]
   },
   {
@@ -107153,6 +107222,12 @@
    ]
   },
   {
+   "fr": "Supprimer ce monde",
+   "where": [
+    "editors/level_editor/LevelEditorWorlds.cpp"
+   ]
+  },
+  {
    "fr": "Supprimer ce rapport ?",
    "where": [
     "ui/screens/AdminReports.cpp"
@@ -107277,6 +107352,12 @@
    "fr": "Supprimer un calque",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp"
+   ]
+  },
+  {
+   "fr": "Supprimer un monde",
+   "where": [
+    "editors/level_editor/LevelEditorWorlds.cpp"
    ]
   },
   {
@@ -110769,6 +110850,7 @@
    "fr": "terrain",
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp",
+    "editors/level_editor/LevelEditorWorlds.cpp",
     "game/gameplay/BossAttackDemo.cpp",
     "game/levels/CampaignPipeline.cpp",
     "game/levels/LevelData.cpp",
@@ -126802,6 +126884,12 @@
    "fr": "{0} courses publiées",
    "where": [
     "ui/screens/TasHistoryScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} créé : posez un portail dans chaque monde, ils se relient tout seuls",
+   "where": [
+    "editors/level_editor/LevelEditorWorlds.cpp"
    ]
   },
   {

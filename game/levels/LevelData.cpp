@@ -296,6 +296,11 @@ Json LevelData::toJson() const {
     if (lives > 0) j["lives"] = lives;
     if (extreme) j["extreme"] = true;
     if (tutorial) j["tutorial"] = true;
+    if (!worlds.empty()) {
+        Json ws = Json::array();
+        for (const LevelWorld& w : worlds) ws.push_back({{"id", w.id}, {"name", w.name}, {"x", w.x}, {"w", w.w}});
+        j["worlds"] = ws;
+    }
     j["medals"] = {{"bronze", medals[0].toJson()},
                    {"silver", medals[1].toJson()},
                    {"gold", medals[2].toJson()},
@@ -375,6 +380,20 @@ std::optional<LevelData> LevelData::fromJson(const Json& j, std::string* error) 
         d.lives = std::clamp(jget<int>(j, "lives", 0), 0, 99);
         d.extreme = jget<bool>(j, "extreme", false);
         d.tutorial = jget<bool>(j, "tutorial", false);
+    }
+    // 2.184: the worlds, kept only when they make sense (left to right, apart, inside the level); else one world.
+    if (j.contains("worlds") && j["worlds"].is_array()) {
+        for (const Json& w : j["worlds"]) {
+            LevelWorld lw{jstr(w, "id"), jstr(w, "name"), jget<float>(w, "x", 0.0f), jget<float>(w, "w", 0.0f)};
+            const bool fits = !lw.id.empty() && std::isfinite(lw.x) && std::isfinite(lw.w) && lw.w >= 480.0f && lw.x >= d.bounds.x - 0.5f &&
+                              lw.x + lw.w <= d.bounds.right() + 0.5f && (d.worlds.empty() || lw.x >= d.worlds.back().x + d.worlds.back().w + 31.5f);
+            if (!fits || d.worlds.size() >= LevelData::kMaxWorlds) {
+                d.worlds.clear();
+                break;
+            }
+            d.worlds.push_back(std::move(lw));
+        }
+        if (d.worlds.size() < 2) d.worlds.clear();
     }
     if (j.contains("medals")) {
         const Json& m = j["medals"];

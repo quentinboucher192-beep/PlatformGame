@@ -23276,6 +23276,20 @@
     "Cliquez l'objet à lier · Échap pour annuler": "Click the object to link · Esc to cancel",
     "Aller à {0} ({1}, le cite)": "Go to {0} ({1}, links to it)",
     "Portails reliés : {0} et {1}": "Portals linked: {0} and {1}",
-    "Récemment modifiés": "Recently changed"
+    "Récemment modifiés": "Recently changed",
+    "+ Monde": "+ World",
+    "Ajouter un monde": "Add a world",
+    "Ce niveau n'a qu'un monde. « + Monde » en ajoute un autre, à relier par des portails.": "This level has only one world. “+ World” adds another, to link with portals.",
+    "Des objets dépassent : déplacez-les d'abord": "Some objects stick out: move them first",
+    "Largeur du monde": "World width",
+    "Les mondes se relient par des portails : posez-en un dans chaque monde, le second se relie tout seul au premier.": "Worlds are linked by portals: place one in each world, the second links itself to the first.",
+    "Monde 1": "World 1",
+    "Monde supprimé (Ctrl+Z pour annuler)": "World deleted (Ctrl+Z to undo)",
+    "Monde {0}": "World {0}",
+    "Renommer le monde": "Rename the world",
+    "Réglages du monde": "World settings",
+    "Supprimer ce monde": "Delete this world",
+    "Supprimer un monde": "Delete a world",
+    "{0} créé : posez un portail dans chaque monde, ils se relient tout seuls": "{0} created: place a portal in each world, they link themselves"
   }
 }

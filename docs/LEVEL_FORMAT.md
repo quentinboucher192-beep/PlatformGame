@@ -111,6 +111,17 @@ chargé ou bombe à plasma) : jamais de boss avec le seul dash et l'attaque au c
 des zones facultatives (reliques, cœurs) y sont aussi proposés, pour que tout reste
 récupérable.
 
+### Mondes (`worlds`, simulation 33, 2.184)
+
+Un niveau peut être découpé en **mondes** : des sections côte à côte, séparées par du vide et
+reliées par des portails (`"portal"`, propriété `link`). `"worlds": [{"id": "w1", "name":
+"Monde 1", "x": 0, "w": 1920}, {"id": "w2", "name": "Grotte", "x": 2176, "w": 1920}]` : chaque
+monde va de `x` à `x + w` sur toute la hauteur des limites. Un mur invisible ferme le bord droit
+de chaque monde (sauf le dernier) et le bord gauche de chaque monde (sauf le premier), et la
+caméra se cadre sur le monde où est Nova. Validé au chargement : au moins 2 mondes, au plus 12,
+`w` ≥ 480, dans les limites, dans l'ordre, sans chevauchement ; sinon la liste est ignorée (le
+niveau reste d'un seul tenant). Un niveau d'un seul monde n'écrit pas la clé.
+
 ## Calques
 
 ```json

@@ -710,7 +710,7 @@ std::string LevelEditorScene::objectAt(Vec2 world) const {
     int bestOrder = -1000000;
     float bestArea = 1e18f;
     for (const auto& o : level_.objects) {
-        if (!layerEditable(o.layer)) continue;
+        if (!layerEditable(o.layer) || !inActiveWorld(o)) continue;  // 2.184: only the world shown
         Rect r = o.rect.expanded(2);
         if (!r.contains(world)) continue;
         const LevelLayer* l = level_.findLayer(o.layer);
@@ -808,7 +808,11 @@ void LevelEditorScene::render(float alpha) {
     drawCanvasHeader({center.x, center.y, center.w, headerH});
     if (tableH > 0.0f) drawSelectionTable({center.x, viewport_.bottom(), center.w, tableH});
     drawToolbar({0, 0, W, top}, menus);
-    drawDocTabs({left, top, W - left, tabsH});
+    {
+        const float ww = std::min(worldTabsWidth(), (W - left) * 0.5f);  // 2.184: the worlds' tabs at the right
+        drawDocTabs({left, top, W - left - ww, tabsH});
+        drawWorldTabs({W - ww, top, ww, tabsH});
+    }
     if (leftShown) {
         drawLeftColumn({0, top, left, H - top - status});
         float v = leftU;
