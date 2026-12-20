@@ -22383,6 +22383,18 @@
    ]
   },
   {
+   "fr": "Clic : sélectionner · Clic droit : menu",
+   "where": [
+    "editors/level_editor/LevelEditorViewport.cpp"
+   ]
+  },
+  {
+   "fr": "Clic : sélectionner · Glisser : déplacer · Clic droit : menu",
+   "where": [
+    "editors/level_editor/LevelEditorViewport.cpp"
+   ]
+  },
+  {
    "fr": "Clic : une autre création ouverte, ou une nouvelle (combinaison, traînée, cadre, effet de victoire).",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -62119,6 +62131,12 @@
    ]
   },
   {
+   "fr": "Le navigateur n'a pas pu s'ouvrir",
+   "where": [
+    "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
    "fr": "Le navigateur ne s'est pas ouvert : « Copier le lien », puis colle-le dans ton navigateur.",
    "where": [
     "ui/screens/AdminSiteLink.cpp"
@@ -79107,7 +79125,8 @@
    "fr": "Ouverture…",
    "where": [
     "ui/screens/AdminSiteLink.cpp",
-    "ui/screens/DownloadedReplaysUi.cpp"
+    "ui/screens/DownloadedReplaysUi.cpp",
+    "ui/screens/MainMenuScene.cpp"
    ]
   },
   {
@@ -100683,6 +100702,12 @@
    ]
   },
   {
+   "fr": "Sans prise sur les côtés",
+   "where": [
+    "editors/level_editor/LevelEditorViewport.cpp"
+   ]
+  },
+  {
    "fr": "Sans périphérique",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -103943,6 +103968,12 @@
    ]
   },
   {
+   "fr": "Site ouvert dans ton navigateur",
+   "where": [
+    "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
    "fr": "Site ouvert dans ton navigateur (lien valable {0})",
    "where": [
     "ui/screens/AdminSiteLink.cpp"
@@ -103951,7 +103982,8 @@
   {
    "fr": "Site public",
    "where": [
-    "server/site/index.html"
+    "server/site/index.html",
+    "ui/screens/MainMenuScene.cpp"
    ]
   },
   {
