@@ -18,6 +18,13 @@
     "sylvanox_04"
   ],
   "unlock": "always",
+  "relics": 0,
+  "levelRelics": [
+    0,
+    1,
+    2,
+    3
+  ],
   "teaser": false,
   "orbit": {
     "radius": 300,

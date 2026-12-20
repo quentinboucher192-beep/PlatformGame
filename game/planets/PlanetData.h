@@ -30,7 +30,8 @@ struct PlanetData {
     std::string music;         // planet theme (level select)
     std::vector<std::string> levels;
     std::string unlock = "always";  // always | planet:<id> | level:<id> | never
-    int stars = 0;                  // 2.172: the campaign's medal stars it also asks (bronze 1 … platinum 4 a level)
+    int relics = 0;                 // 2.178: the secret relics found it asks (« Débloquer »; 0: open)
+    std::vector<int> levelRelics;   // 2.178: the relics each of its levels asks (in `levels` order; the first opens with it)
     bool teaser = false;            // shown as an undiscovered world
     float orbitRadius = 300.0f;
     float orbitSpeed = 0.05f;

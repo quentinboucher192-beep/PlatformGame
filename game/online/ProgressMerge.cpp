@@ -91,6 +91,7 @@ Json mergeProgressJson(const Json& mine, const Json& theirs) {
     out["asterionIntroEvents"] = unionStrings(mine.value("asterionIntroEvents", Json::array()), theirs.value("asterionIntroEvents", Json::array()));
     out["eventIntros"] = unionStrings(mine.value("eventIntros", Json::array()), theirs.value("eventIntros", Json::array()));
     out["revealed"] = unionStrings(mine.value("revealed", Json::array()), theirs.value("revealed", Json::array()));  // 2.174
+    out["unlocked"] = unionStrings(mine.value("unlocked", Json::array()), theirs.value("unlocked", Json::array()));  // 2.178
     out["revealSeeded"] = jget<bool>(mine, "revealSeeded", false) || jget<bool>(theirs, "revealSeeded", false);
     if (!out.contains("lastPlanet")) out["lastPlanet"] = theirs.value("lastPlanet", Json("sylvanox"));
     if (!out.contains("lastLevel")) out["lastLevel"] = theirs.value("lastLevel", Json(""));

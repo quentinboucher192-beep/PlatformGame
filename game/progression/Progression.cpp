@@ -40,7 +40,8 @@ Json Progression::toJson() const {
             {"entryFilms", entryFilms},
             {"recapMonth", recapMonth},
             {"revealed", std::vector<std::string>(revealed.begin(), revealed.end())},
-            {"revealSeeded", revealSeeded}};
+            {"revealSeeded", revealSeeded},
+            {"unlocked", std::vector<std::string>(unlocked.begin(), unlocked.end())}};
 }
 
 void Progression::addPlayTime(const std::string& levelId, double seconds) {
@@ -81,6 +82,9 @@ void Progression::fromJson(const Json& j) {
     for (const auto& id : jget<std::vector<std::string>>(j, "revealed", {}))
         if (!id.empty() && id.size() <= 80 && revealed.size() < 512) revealed.insert(id);
     revealSeeded = jget<bool>(j, "revealSeeded", false);
+    unlocked.clear();  // 2.178: what « Débloquer » opened
+    for (const auto& id : jget<std::vector<std::string>>(j, "unlocked", {}))
+        if (!id.empty() && id.size() <= 80 && unlocked.size() < 512) unlocked.insert(id);
 }
 
 std::string Progression::furthestTutorial(const std::string& a, const std::string& b) {
@@ -111,9 +115,11 @@ bool Progression::planetCompleted(const PlanetData& p, const ContentDatabase& co
 }
 
 bool Progression::planetUnlocked(const PlanetData& p, const ContentDatabase& content) const {
-    if (content.levelsForPlanet(p.id).empty()) return false;  // nothing to play there (teasers)
-    if (unlockAll) return true;
-    return ruleMet(p, content) && (p.stars <= 0 || campaignStars(content) >= p.stars);
+    const auto levels = content.levelsForPlanet(p.id);
+    if (levels.empty() || p.unlock == "never") return false;  // nothing to play there (teasers)
+    if (unlockAll || planetRelics(p) <= 0 || unlocked.count("planet:" + p.id)) return true;
+    // A save of before 2.178: what was played stays open.
+    return std::any_of(levels.begin(), levels.end(), [&](const LevelEntry* l) { return levelCompleted(l->id) || levelPlayTime_.count(l->id); });
 }
 
 int Progression::campaignStars(const ContentDatabase& content) const {
@@ -138,39 +144,13 @@ int Progression::campaignRelics(const ContentDatabase& content, int* total) cons
     return found;
 }
 
-bool Progression::ruleMet(const PlanetData& p, const ContentDatabase& content) const {
-    const std::string& rule = p.unlock;
-    if (rule == "always" || rule.empty()) return true;
-    if (rule == "never") return false;
-    if (rule.rfind("planets:", 0) == 0) {  // every planet of the list completed
-        size_t start = 8;
-        while (start <= rule.size()) {
-            size_t end = rule.find(',', start);
-            std::string id = rule.substr(start, end == std::string::npos ? std::string::npos : end - start);
-            if (!id.empty()) {
-                const PlanetData* other = content.planet(id);
-                if (!other || !planetCompleted(*other, content)) return false;
-            }
-            if (end == std::string::npos) break;
-            start = end + 1;
-        }
-        return true;
-    }
-    if (rule.rfind("planet:", 0) == 0) {
-        const PlanetData* other = content.planet(rule.substr(7));
-        return other && planetCompleted(*other, content);
-    }
-    if (rule.rfind("level:", 0) == 0) return levelCompleted(rule.substr(6));
-    return true;
-}
-
 bool Progression::levelUnlocked(const LevelEntry& level, const ContentDatabase& content) const {
     if (level.source != ContentSource::Builtin || unlockAll) return true;
     const PlanetData* p = content.planet(level.planet);
     if (!p) return true;
     auto it = std::find(p->levels.begin(), p->levels.end(), level.id);
-    if (it == p->levels.begin() || it == p->levels.end()) return true;
-    return levelCompleted(*(it - 1)) && campaignStars(content) >= levelStars(level, content);
+    if (it == p->levels.begin() || it == p->levels.end()) return true;  // the first opens with its planet
+    return levelRelics(level, content) <= 0 || unlocked.count("level:" + level.id) || levelCompleted(level.id) || levelPlayTime_.count(level.id);
 }
 
 std::vector<std::string> Progression::takeReveals(const ContentDatabase& content, bool planets, const std::string& planet) {
@@ -193,14 +173,48 @@ std::vector<std::string> Progression::takeReveals(const ContentDatabase& content
     return out;
 }
 
-int Progression::levelStars(const LevelEntry& level, const ContentDatabase& content) const {
+int Progression::planetRelics(const PlanetData& p) const {
+    auto it = relicOverrides.find("planet:" + p.id);
+    return it != relicOverrides.end() ? it->second : p.relics;
+}
+
+int Progression::levelRelics(const LevelEntry& level, const ContentDatabase& content) const {
     if (level.source != ContentSource::Builtin) return 0;
     const PlanetData* p = content.planet(level.planet);
     if (!p) return 0;
     auto it = std::find(p->levels.begin(), p->levels.end(), level.id);
     if (it == p->levels.end()) return 0;
-    // shortcut: a fixed step between a planet's levels (its next world asks about 1.5 × 4 more), per planet data if it must vary.
-    return std::max(0, p->stars) + static_cast<int>(std::distance(p->levels.begin(), it)) * 3 / 2;
+    if (it == p->levels.begin()) return planetRelics(*p);
+    if (auto o = relicOverrides.find("level:" + level.id); o != relicOverrides.end()) return o->second;
+    const size_t i = static_cast<size_t>(std::distance(p->levels.begin(), it));
+    return i < p->levelRelics.size() ? p->levelRelics[i] : planetRelics(*p);
+}
+
+void Progression::setRelicOverrides(const Json& j) {
+    relicOverrides.clear();
+    if (!j.is_object()) return;
+    auto safe = [](const std::string& s) {
+        return !s.empty() && s.size() <= 64 && std::all_of(s.begin(), s.end(), [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_'; });
+    };
+    for (const char* kind : {"planets", "levels"}) {
+        auto it = j.find(kind);
+        if (it == j.end() || !it->is_object()) continue;
+        for (auto e = it->begin(); e != it->end() && relicOverrides.size() < 256; ++e)
+            if (safe(e.key()) && e.value().is_number_integer())
+                relicOverrides[std::string(kind[0] == 'p' ? "planet:" : "level:") + e.key()] = std::clamp(e.value().get<int>(), 0, 999);
+    }
+}
+
+bool Progression::unlockPlanet(const PlanetData& p, const ContentDatabase& content) {
+    if (planetUnlocked(p, content) || content.levelsForPlanet(p.id).empty() || p.unlock == "never") return false;
+    if (campaignRelics(content) < planetRelics(p)) return false;
+    return unlocked.insert("planet:" + p.id).second;
+}
+
+bool Progression::unlockLevel(const LevelEntry& level, const ContentDatabase& content) {
+    if (levelUnlocked(level, content)) return false;
+    if (campaignRelics(content) < levelRelics(level, content)) return false;
+    return unlocked.insert("level:" + level.id).second;
 }
 
 }  // namespace cosmic

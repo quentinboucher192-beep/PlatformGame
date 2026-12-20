@@ -363,10 +363,13 @@ Les objets `relic` sont les pièces secrètes d'un niveau (3 par niveau des plan
 la fiche du niveau montrent une case par relique, de gauche à droite ; une relique déjà trouvée est
 dessinée en transparence. Elles comptent quand le niveau est terminé (`relicsFound` des records).
 
-Une planète (`data/planets/*.json`) peut demander `stars` étoiles de médailles (bronze 1 … platine 4 par
-niveau) en plus de sa règle `unlock`. 2.174 : chaque niveau d'une planète demande aussi le niveau précédent et
-`stars` + 1,5 étoile par niveau avant lui (`Progression::levelStars`) ; chaque ouverture est révélée une fois
-par une animation (`ui/screens/UnlockRevealScene.cpp`, `Progression::revealed`). Le monde caché n'est encore qu'un
+2.178 : une planète (`data/planets/*.json`) demande `relics` reliques secrètes trouvées (toute la campagne) et
+chacun de ses niveaux `levelRelics[i]` (le premier s'ouvre avec elle) ; ni médailles ni niveau précédent. Le joueur
+ouvre ensuite le monde ou le niveau avec « Débloquer » (`Progression::unlockPlanet` / `unlockLevel`, gardé dans
+`unlocked`) ; ce qui était déjà joué reste ouvert. Le site de gestion (Config) peut changer ces nombres sans nouvelle
+version : `GET /api/v1/campaign/unlocks`, gardé hors ligne dans `online/campaign/unlocks.json`
+(`server/src/campaignUnlocks.json` copie les valeurs du jeu, vérifié par `tests/test_level_noyau.cpp`). Chaque
+ouverture est révélée une fois par une animation (`ui/screens/UnlockRevealScene.cpp`, `Progression::revealed`). Le monde caché n'est encore qu'un
 portail sur la carte (son ombre dans la poussière, `ui/map/portal_*.png`) : il demande
 `Progression::kPortalRelics` reliques et reste scellé tant que ses niveaux n'existent pas.
 

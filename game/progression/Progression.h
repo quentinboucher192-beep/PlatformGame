@@ -32,8 +32,8 @@ public:
     /// A finished run completes its level, never a training run (RunResult::training).
     /// Returns true when the level was not completed before.
     bool noteRun(const RunResult& run);
+    /// 2.178: open when it asks no relic, was unlocked (« Débloquer »), or one of its levels was played or completed.
     bool planetUnlocked(const PlanetData& p, const ContentDatabase& content) const;
-    bool ruleMet(const PlanetData& p, const ContentDatabase& content) const;  // its « unlock » rule alone
     bool planetCompleted(const PlanetData& p, const ContentDatabase& content) const;
     bool levelUnlocked(const LevelEntry& level, const ContentDatabase& content) const;
     int completedCount() const { return static_cast<int>(completed_.size()); }
@@ -95,8 +95,19 @@ public:
     const RecordsManager* records = nullptr;
     /// 2.174: the relics the hidden world's portal (campaign map) asks; sealed until its levels exist.
     static constexpr int kPortalRelics = 30;
-    /// 2.174: the medal stars a level asks (its planet's, then 1.5 more per level before it; 0: none).
-    int levelStars(const LevelEntry& level, const ContentDatabase& content) const;
+    /// 2.178: the secret relics a planet / a level asks (the server's number when it sent one, else the data's).
+    int planetRelics(const PlanetData& p) const;
+    int levelRelics(const LevelEntry& level, const ContentDatabase& content) const;
+    /// 2.178: « Débloquer »: opens a locked planet (and its first level) or level when enough relics are found;
+    /// false (nothing changes) otherwise. The caller saves.
+    bool unlockPlanet(const PlanetData& p, const ContentDatabase& content);
+    bool unlockLevel(const LevelEntry& level, const ContentDatabase& content);
+    /// 2.178: what the server asks instead of the data (« planet:<id> » / « level:<id> » → relics), never saved here.
+    std::map<std::string, int> relicOverrides;
+    /// Reads the server's answer ({"planets": {id: n}, "levels": {id: n}}): ids and numbers checked, the rest ignored.
+    void setRelicOverrides(const Json& j);
+    /// 2.178: the planets and levels the player unlocked (« planet:<id> », « level:<id> »).
+    std::set<std::string> unlocked;
     /// 2.174: the worlds and levels whose opening was shown (« planet:<id> », « level:<id> »), animated once each
     /// (ui/screens/UnlockReveal). `revealSeeded` false (a save of before 2.174): what is open now is taken as seen.
     std::set<std::string> revealed;

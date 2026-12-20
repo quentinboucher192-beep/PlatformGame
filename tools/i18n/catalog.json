@@ -1868,6 +1868,12 @@
    ]
   },
   {
+   "fr": "a changé les reliques qui débloquent la campagne (Config)",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "a changé les temps des médailles d'un niveau de la campagne",
    "where": [
     "server/site/journal.js"
@@ -8388,6 +8394,7 @@
     "editors/enemy_editor/EnemyEditorFiles.cpp",
     "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp",
+    "server/site/communaute.js",
     "ui/screens/BossStatsScene.cpp",
     "ui/widgets/BossSheetWidgets.cpp"
    ]
@@ -9073,7 +9080,8 @@
   {
    "fr": "au sol",
    "where": [
-    "game/tas/TasMemoryFile.cpp"
+    "game/tas/TasMemoryFile.cpp",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -9360,6 +9368,12 @@
    "fr": "Aucun cadre créé pour l'instant : « Nouveau cadre » pour commencer.",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "aucun changement",
+   "where": [
+    "server/src/campaignUnlocks.ts"
    ]
   },
   {
@@ -12167,6 +12181,12 @@
    ]
   },
   {
+   "fr": "avec la planète",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Avec le Grappin, Interagir à portée (environ 170 px) propulse le joueur jusqu'ici.",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -13863,6 +13883,7 @@
   {
    "fr": "BOSS",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/PlanetMapScene.cpp",
     "ui/screens/StatisticsScene.cpp",
     "ui/screens/YearReviewScene.cpp"
@@ -13876,6 +13897,7 @@
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "game/content/AssetCatalog.cpp",
     "game/online/EnemyChanges.cpp",
+    "server/site/communaute.js",
     "ui/online/RaidHud.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/NotificationsScene.cpp",
@@ -13912,6 +13934,7 @@
     "game/tutorial/Tutorial.cpp",
     "saves/HudLayout.cpp",
     "saves/RaidHudLayout.cpp",
+    "server/site/communaute.js",
     "ui/online/RaidHud.cpp",
     "ui/screens/AdminTasMap.cpp",
     "ui/screens/RaidBranchScene.cpp",
@@ -15988,6 +16011,18 @@
    "fr": "campagne  ·  {0}",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
+   ]
+  },
+  {
+   "fr": "Campagne : chaque planète et chaque niveau s'ouvrent avec un nombre de reliques secrètes trouvées, puis le bouton « Débloquer » ; plus besoin de finir le niveau précédent ni de gagner des médailles.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Campagne : la carte et la liste des niveaux disent combien de reliques il manque ; ce qui était déjà joué reste ouvert.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -19617,6 +19652,12 @@
    ]
   },
   {
+   "fr": "changé par {0} le {1}",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Chaque action est inscrite au Journal et le joueur reçoit une notification « Sécurité ».",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -19923,6 +19964,12 @@
    "where": [
     "data/raids/essais/innomme/zone_1.json",
     "data/raids/horloger/montee/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Chaque planète et chaque niveau s'ouvrent avec un nombre de reliques secrètes trouvées dans toute la campagne, puis le bouton « Débloquer » du jeu. Records et moyennes : meilleurs temps vérifiés de la version actuelle de chaque niveau.",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -20363,6 +20410,7 @@
     "server/site/classements.html",
     "server/site/communaute.html",
     "server/site/communaute.js",
+    "server/site/config.js",
     "server/site/events.js",
     "server/site/index.html",
     "server/site/journal.js",
@@ -24323,6 +24371,7 @@
   {
    "fr": "Condition",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/AdminCalendar.cpp"
    ]
   },
@@ -24376,6 +24425,13 @@
    "fr": "Confidentialité : notes et commentaires inclus dans l'export de vos données et supprimés avec le compte.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Config",
+   "where": [
+    "server/site/config.js",
+    "server/site/index.html"
    ]
   },
   {
@@ -33702,6 +33758,7 @@
   {
    "fr": "Débloquer",
    "where": [
+    "ui/screens/PlanetMapScene.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/SocialScene.cpp"
    ]
@@ -35113,6 +35170,7 @@
     "game/levels/ObjectTypes.cpp",
     "game/online/Raids.cpp",
     "game/powers/PowerStats.cpp",
+    "server/site/communaute.js",
     "ui/online/ContribBoard.cpp",
     "ui/online/ContribTable.cpp",
     "ui/online/RaidHud.cpp",
@@ -35154,6 +35212,7 @@
   {
    "fr": "Dégâts au contact",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/BossStatsScene.cpp"
    ]
@@ -36127,6 +36186,7 @@
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
     "game/levels/ObjectTypes.cpp",
+    "server/site/communaute.js",
     "ui/screens/AdminCreations.cpp"
    ]
   },
@@ -38054,6 +38114,18 @@
    ]
   },
   {
+   "fr": "encore {0} reliques secrètes",
+   "where": [
+    "game/coop/CoopLevels.cpp"
+   ]
+  },
+  {
+   "fr": "Encore {0} reliques secrètes ({1} / {2})",
+   "where": [
+    "ui/screens/PlanetMapScene.cpp"
+   ]
+  },
+  {
    "fr": "Encore {0} étoile",
    "where": [
     "ui/screens/CollectionScene.cpp"
@@ -38063,18 +38135,6 @@
    "fr": "Encore {0} étoiles",
    "where": [
     "ui/screens/CollectionScene.cpp"
-   ]
-  },
-  {
-   "fr": "encore {0} étoiles de médailles",
-   "where": [
-    "game/coop/CoopLevels.cpp"
-   ]
-  },
-  {
-   "fr": "Encore {0} étoiles de médailles ({1} / {2})",
-   "where": [
-    "ui/screens/PlanetMapScene.cpp"
    ]
   },
   {
@@ -38251,6 +38311,7 @@
    "where": [
     "game/content/AssetCatalog.cpp",
     "game/levels/ObjectTypes.cpp",
+    "server/site/communaute.js",
     "server/site/journal.js",
     "ui/screens/AdminScene.cpp"
    ]
@@ -38335,6 +38396,7 @@
     "game/levels/ObjectTypes.cpp",
     "game/online/EnemyChanges.cpp",
     "game/raid/BibliothecaireRoutine.cpp",
+    "server/site/communaute.js",
     "server/site/journal.js",
     "ui/online/RaidHud.cpp",
     "ui/screens/AdminNav.cpp",
@@ -38344,7 +38406,8 @@
   {
    "fr": "ennemis",
    "where": [
-    "game/achievements/AchievementSuggestions.cpp"
+    "game/achievements/AchievementSuggestions.cpp",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -38602,6 +38665,12 @@
    ]
   },
   {
+   "fr": "Ennemis et boss",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Ennemis gelés",
    "where": [
     "game/powers/PowerStats.cpp"
@@ -38727,6 +38796,7 @@
   {
    "fr": "Enregistrement…",
    "where": [
+    "server/site/config.js",
     "server/site/events.js",
     "ui/screens/YearReviewScene.cpp"
    ]
@@ -38739,6 +38809,7 @@
     "editors/level_editor/LevelEditorFiles.cpp",
     "editors/level_editor/LevelEditorMenus.cpp",
     "server/site/communaute.js",
+    "server/site/config.js",
     "server/site/events.js",
     "ui/online/CommentsPanel.cpp",
     "ui/online/RaidReviewsPanel.cpp",
@@ -38853,6 +38924,12 @@
    "fr": "enregistré",
    "where": [
     "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
+   "fr": "Enregistré : les jeux le liront à leur prochaine connexion.",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -41456,6 +41533,7 @@
    "fr": "Famille",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
+    "server/site/communaute.js",
     "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
@@ -52471,6 +52549,12 @@
    ]
   },
   {
+   "fr": "Jeu : {0}",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Jeu connecté",
    "where": [
     "server/site/communaute.js"
@@ -53102,6 +53186,12 @@
    "fr": "joueurs uniques",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
+   ]
+  },
+  {
+   "fr": "Joueurs à l'arrivée",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -65982,6 +66072,12 @@
    ]
   },
   {
+   "fr": "Les objets de l'éditeur de niveaux et leur place dans la campagne.",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Les onglets d'une même barre et les boutons de la fiche d'un niveau EN LIGNE ont une seule taille de texte, sans texte coupé.",
    "where": [
     "data/news/changelog.json"
@@ -72766,6 +72862,7 @@
   {
    "fr": "Moyenne",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/SettingsScene.cpp"
    ]
   },
@@ -73073,9 +73170,16 @@
    ]
   },
   {
+   "fr": "Mécanique",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Mécaniques",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
+    "server/site/communaute.js",
     "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
@@ -74927,6 +75031,7 @@
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
     "game/levels/ObjectTypes.cpp",
+    "server/site/communaute.js",
     "server/site/keys.js",
     "ui/screens/AdminCreations.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
@@ -77437,6 +77542,12 @@
    ]
   },
   {
+   "fr": "Obtenu dans",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Obtenu le {0}",
    "where": [
     "ui/screens/AchievementsScene.cpp"
@@ -78010,6 +78121,7 @@
     "game/online/DailyChallenges.cpp",
     "game/online/Gifts.cpp",
     "saves/Settings.cpp",
+    "server/site/communaute.js",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/ChallengeRewardsUi.cpp"
@@ -78663,6 +78775,12 @@
    "fr": "Ouverte dans un onglet",
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp"
+   ]
+  },
+  {
+   "fr": "ouverte dès le début",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -80400,6 +80518,12 @@
    "fr": "Parties non enregistrées (Boss › Parties)",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp"
+   ]
+  },
+  {
+   "fr": "parties vérifiées",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -83761,6 +83885,12 @@
    ]
   },
   {
+   "fr": "Placés",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Plafond du jour atteint : Claude repart à minuit (UTC).",
    "where": [
     "server/site/editor.js"
@@ -84103,6 +84233,12 @@
    ]
   },
   {
+   "fr": "planète ou niveau inconnu",
+   "where": [
+    "server/src/campaignUnlocks.ts"
+   ]
+  },
+  {
    "fr": "planète pas encore ouverte",
    "where": [
     "game/coop/CoopLevels.cpp"
@@ -84148,7 +84284,8 @@
   {
    "fr": "planètes",
    "where": [
-    "game/achievements/AchievementSuggestions.cpp"
+    "game/achievements/AchievementSuggestions.cpp",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -84429,7 +84566,8 @@
     "data/cosmetics/cosmetics.json",
     "editors/level_editor/LevelEditorDialogs.cpp",
     "game/gameplay/Hud.cpp",
-    "game/levels/LevelData.cpp"
+    "game/levels/LevelData.cpp",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -85720,6 +85858,7 @@
   {
    "fr": "Points de passage",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/ChallengesScene.cpp"
    ]
   },
@@ -85742,6 +85881,7 @@
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
     "game/online/EnemyChanges.cpp",
+    "server/site/communaute.js",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/BossStatsScene.cpp",
     "ui/screens/MountGuideScene.cpp"
@@ -86688,6 +86828,7 @@
     "game/content/AssetCatalog.cpp",
     "game/levels/ObjectTypes.cpp",
     "game/tas/TasMemoryFile.cpp",
+    "server/site/communaute.js",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/LevelPowerKeysScene.cpp",
     "ui/screens/NotificationsScene.cpp"
@@ -86873,6 +87014,7 @@
     "game/raid/RaidBots.cpp",
     "saves/HudLayout.cpp",
     "saves/RaidHudLayout.cpp",
+    "server/site/communaute.js",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/BossTrainingScene.cpp",
     "ui/screens/ChallengesScene.cpp",
@@ -91003,6 +91145,12 @@
    ]
   },
   {
+   "fr": "raids et événements",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "Raids, fiche récapitulative : chaque raid terminé du clan, gagné ou non, garde sa fiche dans CLANS › RAIDS (l'historique des raids, la fiche de l'événement et les résultats l'ouvrent). En tête, sur le décor de la chute d'Asterion : « Asterion est tombé » ou « Raid terminé », la date, la durée, le clan, ses joueurs, ses groupes et ses renforts, son rang mondial et la note des joueurs ; puis sept chiffres clés : parties du titan, Cœur, zones terminées, reliques, morts, réanimations, groupes éliminés et repris.",
    "where": [
     "data/news/changelog.json"
@@ -91781,7 +91929,8 @@
    "fr": "Recharge (s)",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
-    "game/levels/ObjectTypes.cpp"
+    "game/levels/ObjectTypes.cpp",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -91951,6 +92100,12 @@
    "fr": "Rechercher : nom, planète, auteur, EXTRÊME…",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "Rechercher dans le wiki",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -93699,6 +93854,7 @@
    "fr": "Reliques",
    "where": [
     "game/online/RaidRecap.cpp",
+    "server/site/communaute.js",
     "ui/widgets/GigabossStatsView.cpp"
    ]
   },
@@ -93706,6 +93862,7 @@
    "fr": "reliques",
    "where": [
     "game/achievements/AchievementSuggestions.cpp",
+    "server/site/config.js",
     "ui/screens/PauseScene.cpp"
    ]
   },
@@ -93734,9 +93891,27 @@
    ]
   },
   {
+   "fr": "Reliques demandées",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "Reliques pour {0} (vide : {1}, la valeur du jeu)",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Reliques secrètes",
    "where": [
     "ui/screens/ResultsScene.cpp"
+   ]
+  },
+  {
+   "fr": "reliques secrètes",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -93752,6 +93927,12 @@
    ]
   },
   {
+   "fr": "Reliques secrètes à trouver pour débloquer chaque planète et chaque niveau de la campagne (bouton « Débloquer » du jeu). Vide : la valeur du jeu. Chaque changement va au Journal.",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Reliques validées",
    "where": [
     "ui/screens/AdminRaids.cpp"
@@ -93759,6 +93940,12 @@
   },
   {
    "fr": "Reliques {0} / {1}",
+   "where": [
+    "ui/screens/PlanetMapScene.cpp"
+   ]
+  },
+  {
+   "fr": "Reliques {0} / {1} : ce monde peut être débloqué",
    "where": [
     "ui/screens/PlanetMapScene.cpp"
    ]
@@ -96338,6 +96525,7 @@
   {
    "fr": "Rien n'a changé.",
    "where": [
+    "server/site/config.js",
     "ui/screens/AdminClans.cpp"
    ]
   },
@@ -99160,6 +99348,7 @@
    "fr": "Rôle",
    "where": [
     "editors/enemy_editor/EnemyEditorParts.cpp",
+    "server/site/communaute.js",
     "server/site/journal.js",
     "ui/screens/AdminScene.cpp"
    ]
@@ -99313,6 +99502,12 @@
    "fr": "s'ouvre : les deux yeux crevés",
    "where": [
     "data/raids/asterion/crane/branch.json"
+   ]
+  },
+  {
+   "fr": "s'ouvre avec la planète",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -106058,12 +106253,14 @@
   {
    "fr": "Succès",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/MainMenuScene.cpp"
    ]
   },
   {
    "fr": "succès",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/AdminScene.cpp",
     "ui/screens/OnlineMigration.cpp"
    ]
@@ -109880,21 +110077,9 @@
    ]
   },
   {
-   "fr": "terminez d'abord « {0} »",
-   "where": [
-    "game/coop/CoopLevels.cpp"
-   ]
-  },
-  {
    "fr": "Terminez le niveau, ou entraînez chacun de ses segments, pour voir vos meilleurs segments à la suite.",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
-   ]
-  },
-  {
-   "fr": "Terminez {0} pour ouvrir ce monde",
-   "where": [
-    "ui/screens/PlanetMapScene.cpp"
    ]
   },
   {
@@ -114012,6 +114197,7 @@
     "game/enemies/BossAttackSheet.cpp",
     "game/levels/ObjectTypes.cpp",
     "server/site/assets.js",
+    "server/site/communaute.js",
     "server/site/events.js",
     "ui/screens/AdminAssets.cpp",
     "ui/screens/AdminBackups.cpp"
@@ -115657,6 +115843,18 @@
    "fr": "Un niveau « {0} » utilise déjà cet identifiant",
    "where": [
     "packaging/PackageImporter.cpp"
+   ]
+  },
+  {
+   "fr": "un nombre de reliques entre 0 et 999",
+   "where": [
+    "server/src/campaignUnlocks.ts"
+   ]
+  },
+  {
+   "fr": "Un nombre entier entre 0 et 999, ou vide pour la valeur du jeu.",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -119206,7 +119404,6 @@
   {
    "fr": "Verrouillé",
    "where": [
-    "game/content/CreaturePlaces.cpp",
     "server/site/assets.js",
     "server/site/fiche.js",
     "ui/online/RaidHud.cpp",
@@ -119218,7 +119415,6 @@
   {
    "fr": "verrouillé",
    "where": [
-    "game/coop/CoopLevels.cpp",
     "ui/screens/FilmCatalog.cpp",
     "ui/screens/RaidBranchScene.cpp"
    ]
@@ -119236,9 +119432,14 @@
    ]
   },
   {
-   "fr": "Verrouillé : encore {0} étoiles de médailles",
+   "fr": "Verrouillé : encore {0} reliques secrètes",
    "where": [
-    "game/content/CreaturePlaces.cpp",
+    "game/content/CreaturePlaces.cpp"
+   ]
+  },
+  {
+   "fr": "Verrouillé : encore {0} reliques secrètes ({1} / {2})",
+   "where": [
     "ui/screens/PlanetMapScene.cpp"
    ]
   },
@@ -119249,34 +119450,15 @@
    ]
   },
   {
-   "fr": "Verrouillé : terminez la planète {0}",
-   "where": [
-    "game/content/CreaturePlaces.cpp"
-   ]
-  },
-  {
-   "fr": "Verrouillé : terminez le niveau précédent",
-   "where": [
-    "game/content/CreaturePlaces.cpp",
-    "ui/screens/PlanetMapScene.cpp"
-   ]
-  },
-  {
-   "fr": "Verrouillé : terminez le niveau « {0} »",
-   "where": [
-    "game/content/CreaturePlaces.cpp"
-   ]
-  },
-  {
-   "fr": "Verrouillé : terminez les planètes {0}",
-   "where": [
-    "game/content/CreaturePlaces.cpp"
-   ]
-  },
-  {
    "fr": "Verrouillé : {0}",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "Verrouillé : à débloquer sur la carte",
+   "where": [
+    "game/content/CreaturePlaces.cpp"
    ]
   },
   {
@@ -120477,6 +120659,7 @@
     "game/levels/ObjectTypes.cpp",
     "game/powers/PowerStats.cpp",
     "game/raid/BibliothecaireRoutine.cpp",
+    "server/site/communaute.js",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/BossStatsScene.cpp",
@@ -121077,6 +121260,18 @@
    "fr": "Volant",
    "where": [
     "game/enemies/EnemyMechanicsJson.cpp"
+   ]
+  },
+  {
+   "fr": "volant",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "volants",
+   "where": [
+    "server/site/communaute.js"
    ]
   },
   {
@@ -123195,6 +123390,13 @@
    "fr": "Week-end bonus : un défi réussi pendant l'événement compte double pour les récompenses des défis (parties vérifiées par le serveur).",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Wiki",
+   "where": [
+    "server/site/communaute.html",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -128828,6 +129030,24 @@
    ]
   },
   {
+   "fr": "{0} reliques",
+   "where": [
+    "ui/screens/PlanetMapScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} reliques : prêt à débloquer",
+   "where": [
+    "ui/screens/PlanetMapScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} reliques pour débloquer",
+   "where": [
+    "server/site/communaute.js"
+   ]
+  },
+  {
    "fr": "{0} relève {1} : {2}",
    "where": [
     "game/gameplay/HudTeam.cpp"
@@ -132091,6 +132311,12 @@
    ]
   },
   {
+   "fr": "à débloquer sur la carte",
+   "where": [
+    "game/coop/CoopLevels.cpp"
+   ]
+  },
+  {
    "fr": "À découvrir : {0}",
    "where": [
     "ui/screens/CollectionScene.cpp"
@@ -133695,7 +133921,8 @@
    "fr": "Éclats",
    "where": [
     "data/enemies/aurorax.json",
-    "data/enemies/echo_aurorax.json"
+    "data/enemies/echo_aurorax.json",
+    "server/site/communaute.js"
    ]
   },
   {
@@ -134638,6 +134865,7 @@
    "where": [
     "game/levels/ObjectTypes.cpp",
     "game/powers/PowerStats.cpp",
+    "server/site/communaute.js",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/PowerGuideScene.cpp"
    ]
@@ -135104,6 +135332,7 @@
   {
    "fr": "Étoiles",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/AchievementsScene.cpp",
     "ui/screens/StatisticsScene.cpp"
    ]
@@ -135111,6 +135340,7 @@
   {
    "fr": "étoiles",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/CollectionScene.cpp"
    ]
   },

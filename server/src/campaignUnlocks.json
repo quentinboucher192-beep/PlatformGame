@@ -1,0 +1,206 @@
+[
+ {
+  "id": "sylvanox",
+  "name": "Sylvanox",
+  "relics": 0,
+  "levels": [
+   {
+    "id": "sylvanox_01",
+    "name": "Les Ruines Suspendues",
+    "relics": 0
+   },
+   {
+    "id": "sylvanox_02",
+    "name": "La Canopée des Spores",
+    "relics": 1
+   },
+   {
+    "id": "sylvanox_03",
+    "name": "Le Cœur de la Machine",
+    "relics": 2
+   },
+   {
+    "id": "sylvanox_04",
+    "name": "Les Catacombes des Anciens",
+    "relics": 3
+   }
+  ]
+ },
+ {
+  "id": "pyralis",
+  "name": "Pyralis",
+  "relics": 4,
+  "levels": [
+   {
+    "id": "pyralis_01",
+    "name": "Les Forges Englouties",
+    "relics": 4
+   },
+   {
+    "id": "pyralis_02",
+    "name": "Le Fleuve de Lave",
+    "relics": 5
+   },
+   {
+    "id": "pyralis_03",
+    "name": "La Fonderie Primordiale",
+    "relics": 6
+   },
+   {
+    "id": "pyralis_04",
+    "name": "La Tour de Magma",
+    "relics": 8
+   }
+  ]
+ },
+ {
+  "id": "glacior",
+  "name": "Glacior",
+  "relics": 9,
+  "levels": [
+   {
+    "id": "glacior_01",
+    "name": "Les Plaines de Givre",
+    "relics": 9
+   },
+   {
+    "id": "glacior_02",
+    "name": "Les Grottes de Cristal",
+    "relics": 10
+   },
+   {
+    "id": "glacior_03",
+    "name": "Le Bastion Gelé",
+    "relics": 11
+   },
+   {
+    "id": "glacior_04",
+    "name": "La Crevasse Hurlante",
+    "relics": 13
+   }
+  ]
+ },
+ {
+  "id": "noyau",
+  "name": "Noyau stellaire",
+  "relics": 14,
+  "levels": [
+   {
+    "id": "noyau_01",
+    "name": "L'Arène des Échos",
+    "relics": 14
+   },
+   {
+    "id": "noyau_02",
+    "name": "Le Cœur de l'Étoile",
+    "relics": 15
+   },
+   {
+    "id": "noyau_03",
+    "name": "Le Cœur d'une Étoile Mourante",
+    "relics": 16
+   }
+  ]
+ },
+ {
+  "id": "confins",
+  "name": "Les Confins",
+  "relics": 16,
+  "levels": [
+   {
+    "id": "confins_01",
+    "name": "La Gueule du Dragon",
+    "relics": 16
+   },
+   {
+    "id": "confins_02",
+    "name": "Le Cœur de Pierre",
+    "relics": 16
+   },
+   {
+    "id": "confins_03",
+    "name": "La Fosse des Abysses",
+    "relics": 17
+   },
+   {
+    "id": "confins_04",
+    "name": "Le Nid de Cendres",
+    "relics": 17
+   },
+   {
+    "id": "confins_05",
+    "name": "La Crypte des Noms",
+    "relics": 18
+   },
+   {
+    "id": "confins_06",
+    "name": "La Fonderie Engloutie",
+    "relics": 18
+   }
+  ]
+ },
+ {
+  "id": "drakonys",
+  "name": "Drakonys",
+  "relics": 18,
+  "levels": [
+   {
+    "id": "drakonys_01",
+    "name": "Les Serres de Braise",
+    "relics": 18
+   },
+   {
+    "id": "drakonys_02",
+    "name": "Le Col de Givre",
+    "relics": 18
+   },
+   {
+    "id": "drakonys_03",
+    "name": "Les Pics d'Orage",
+    "relics": 19
+   },
+   {
+    "id": "drakonys_04",
+    "name": "La Canopée des Ronces",
+    "relics": 19
+   },
+   {
+    "id": "drakonys_05",
+    "name": "Le Gouffre d'Abysse",
+    "relics": 20
+   },
+   {
+    "id": "drakonys_06",
+    "name": "L'Arène des Échos draconiques",
+    "relics": 20
+   }
+  ]
+ },
+ {
+  "id": "aethra",
+  "name": "Aethra",
+  "relics": 20,
+  "levels": [
+   {
+    "id": "aethra_01",
+    "name": "Le Bosquet Englouti",
+    "relics": 20
+   },
+   {
+    "id": "aethra_02",
+    "name": "Le Lac aux Reflets",
+    "relics": 21
+   },
+   {
+    "id": "aethra_03",
+    "name": "La Caldeira",
+    "relics": 22
+   },
+   {
+    "id": "aethra_04",
+    "name": "L'Horizon des événements",
+    "relics": 23
+   }
+  ]
+ }
+]

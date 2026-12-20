@@ -18,7 +18,13 @@
     "aethra_04"
   ],
   "unlock": "planet:drakonys",
-  "stars": 40,
+  "relics": 20,
+  "levelRelics": [
+    20,
+    21,
+    22,
+    23
+  ],
   "teaser": false,
   "orbit": {
     "radius": 480,

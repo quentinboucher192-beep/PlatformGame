@@ -218,6 +218,8 @@ void GameServices::startCampaignRevisions(bool fetch) {
     campaignRevisions.load();
     keptRecords.loadDefault();
     applyCampaignRevisions();  // the revisions kept on this computer: offline too
+    // 2.178: the relics the server asks to open the worlds and levels, kept for offline (none: the data's).
+    if (auto u = FileUtil::loadJsonIfExists(Paths::userDir() / "online" / "campaign" / "unlocks.json")) progression.setRelicOverrides(*u);
     campaignFetch_ = fetch;
     campaignResync_ = {};
     if (fetch) refreshCampaignRevisions();
@@ -277,6 +279,15 @@ void GameServices::refreshCampaignRevisions(std::function<void(const std::string
         return;
     }
     campaignRefreshing_ = true;
+    // 2.178: the relics the server asks (a server without them, 404: the data's numbers stay).
+    online.get(
+        "/api/v1/campaign/unlocks",
+        [this](const ApiResult& r) {
+            if (!r.ok) return;
+            progression.setRelicOverrides(r.data);
+            FileUtil::saveJson(Paths::userDir() / "online" / "campaign" / "unlocks.json", r.data);
+        },
+        false);
     // 2.45: the enemy revisions before the campaign's (a level revision is checked with the
     // definitions it is bound to). A server without them (404) has none: the campaign goes on.
     online.get(

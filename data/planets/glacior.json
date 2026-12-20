@@ -18,7 +18,13 @@
     "glacior_04"
   ],
   "unlock": "planet:pyralis",
-  "stars": 12,
+  "relics": 9,
+  "levelRelics": [
+    9,
+    10,
+    11,
+    13
+  ],
   "teaser": false,
   "orbit": {
     "radius": 430,

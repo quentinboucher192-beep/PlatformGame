@@ -8,6 +8,7 @@
 #include <string>
 
 #include "engine/audio/AudioSystem.h"
+#include "engine/core/FileUtil.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/content/ContentDatabase.h"
 #include "game/enemies/Enemy.h"
@@ -23,36 +24,61 @@ namespace {
 bool isBossObject(const LevelObject& o) { return o.type == "enemy" && o.prop<bool>("boss", false); }
 }  // namespace
 
-TEST_CASE("stellar core: the star opens after Glacior, with enough medal stars (2.172, 2.174)") {
+namespace {
+/// Every relic of these planets' levels found (records of the test).
+void findRelics(RecordsManager& records, const ContentDatabase& content, std::initializer_list<const char*> planets) {
+    for (const char* planet : planets)
+        for (const auto& id : content.planet(planet)->levels) {
+            auto& found = records.getOrCreate(id).relicsFound;
+            found = content.level(id)->relics;
+            std::sort(found.begin(), found.end());
+        }
+}
+}  // namespace
+
+TEST_CASE("stellar core: the star opens with 14 secret relics found, then « Débloquer » (2.178)") {
     ContentDatabase content;
     content.reload();
     const PlanetData* star = content.planet("noyau");
     CHECK(star != nullptr);
     if (!star) return;
     CHECK(star->levels.size() == 3);  // 2.33: Le Cœur d'une Étoile Mourante
-    CHECK(star->unlock == "planet:glacior");
-    CHECK(star->stars == 18);
+    CHECK(star->relics == 14);
     RecordsManager records;
     Progression p;
     p.unlockAll = false;
     p.records = &records;
     CHECK(!p.planetUnlocked(*star, content));
+    CHECK(!p.unlockPlanet(*star, content));  // no relic yet
     for (const char* planet : {"sylvanox", "pyralis", "glacior"})
         for (const auto& id : content.planet(planet)->levels) p.markCompleted(id);
-    CHECK(!p.planetUnlocked(*star, content));  // the worlds are done, but no medal star yet
-    for (const char* planet : {"sylvanox", "pyralis", "glacior"})
-        for (const auto& id : content.planet(planet)->levels) records.getOrCreate(id).bestMedal = Medal::Bronze;
-    CHECK(p.campaignStars(content) == 12);  // a bronze everywhere: 12 of the 18 stars
-    CHECK(!p.planetUnlocked(*star, content));
-    for (const char* planet : {"sylvanox", "pyralis"}) records.getOrCreate(content.planet(planet)->levels.front()).bestMedal = Medal::Platinum;
-    CHECK(p.campaignStars(content) == 18);  // two platinums: +3 each
+    CHECK(!p.planetUnlocked(*star, content));  // the worlds before it done: nothing (2.178: only the relics count)
+    findRelics(records, content, {"sylvanox"});
+    CHECK(p.campaignRelics(content) == 9);
+    CHECK(!p.unlockPlanet(*star, content));
+    findRelics(records, content, {"pyralis"});
+    CHECK(p.campaignRelics(content) == 18);
+    CHECK(!p.planetUnlocked(*star, content));  // enough, until « Débloquer »
+    CHECK(p.unlockPlanet(*star, content));
     CHECK(p.planetUnlocked(*star, content));
+    CHECK(!p.unlockPlanet(*star, content));  // once
+    Progression back;
+    back.unlockAll = false;
+    back.fromJson(p.toJson());
+    CHECK(back.planetUnlocked(*star, content));  // saved
     Progression fresh;
     fresh.unlockAll = false;
-    fresh.markCompleted(star->levels.front());  // 2.174: a level played before does not open its world any more
-    CHECK(!fresh.planetUnlocked(*star, content));
+    fresh.markCompleted(star->levels.front());  // a save of before 2.178: what was played stays open
+    CHECK(fresh.planetUnlocked(*star, content));
     fresh.unlockAll = true;  // admin / test setting: everything
     CHECK(fresh.planetUnlocked(*content.planet("aethra"), content));
+    // The server's numbers win over the data's; a bad id or value is ignored.
+    Progression o;
+    o.unlockAll = false;
+    o.setRelicOverrides(Json::parse(R"({"planets": {"noyau": 0, "Bad id": 3}, "levels": {"noyau_02": "x", "noyau_03": 2000}})"));
+    CHECK(o.relicOverrides.size() == 2);
+    CHECK(o.planetUnlocked(*star, content));
+    CHECK(o.levelRelics(*content.level("noyau_03"), content) == 999);
 }
 
 TEST_CASE("stellar core: the boss rush chains the sixteen guardians, no healing, one life") {
@@ -163,7 +189,7 @@ TEST_CASE("stellar core: the Astrarque") {
     for (const auto& d : a->drops) CHECK(d.type != "health_orb");
 }
 
-TEST_CASE("campaign: the levels of a world open one by one, each asking a few more medal stars (2.174)") {
+TEST_CASE("campaign: each level asks a number of secret relics, then « Débloquer » (2.178)") {
     ContentDatabase content;
     content.reload();
     RecordsManager records;
@@ -174,17 +200,17 @@ TEST_CASE("campaign: the levels of a world open one by one, each asking a few mo
     CHECK(pyralis != nullptr);
     if (!pyralis) return;
     std::vector<int> need;
-    for (const auto& id : pyralis->levels) need.push_back(p.levelStars(*content.level(id), content));
-    CHECK((need == std::vector<int>{6, 7, 9, 10}));
-    CHECK(p.levelStars(*content.level("sylvanox_01"), content) == 0);
+    for (const auto& id : pyralis->levels) need.push_back(p.levelRelics(*content.level(id), content));
+    CHECK((need == std::vector<int>{4, 5, 6, 8}));
+    CHECK(p.levelRelics(*content.level("sylvanox_01"), content) == 0);
     const LevelEntry& second = *content.level(pyralis->levels[1]);
-    p.markCompleted(pyralis->levels[0]);
-    CHECK(!p.levelUnlocked(second, content));  // the first one done, but 0 stars of the 7
-    for (const char* id : {"sylvanox_01", "sylvanox_02", "sylvanox_03"}) records.getOrCreate(id).bestMedal = Medal::Silver;
-    CHECK(p.campaignStars(content) == 6);
     CHECK(!p.levelUnlocked(second, content));
-    records.getOrCreate("sylvanox_04").bestMedal = Medal::Bronze;
+    CHECK(!p.unlockLevel(second, content));  // 0 relic of the 5
+    findRelics(records, content, {"sylvanox"});  // 9: the level before it need not be finished
+    CHECK(!p.levelUnlocked(second, content));
+    CHECK(p.unlockLevel(second, content));
     CHECK(p.levelUnlocked(second, content));
+    CHECK(p.unlocked.count("level:" + second.id) == 1);
     // Revealed once: a save of before 2.174 takes what is open as seen; then each opening is returned once.
     Progression r;
     r.unlockAll = false;
@@ -192,19 +218,39 @@ TEST_CASE("campaign: the levels of a world open one by one, each asking a few mo
     CHECK(r.takeReveals(content, true).empty());  // seeded: Sylvanox was open
     CHECK(r.revealSeeded);
     CHECK(r.takeReveals(content, true).empty());
-    for (const auto& id : pyralis->levels) r.markCompleted(id);
-    for (const char* id : {"sylvanox_01", "sylvanox_02", "sylvanox_03", "sylvanox_04"}) r.markCompleted(id);
-    for (const auto& id : pyralis->levels) records.getOrCreate(id).bestMedal = Medal::Silver;  // 7 + 8 = 15 stars
+    CHECK(r.unlockPlanet(*pyralis, content));
+    CHECK(r.unlockPlanet(*content.planet("glacior"), content));
     std::vector<std::string> opened = r.takeReveals(content, true);
     std::sort(opened.begin(), opened.end());
     CHECK((opened == std::vector<std::string>{"glacior", "pyralis"}));
     CHECK(r.takeReveals(content, true).empty());
     CHECK(r.revealed.count("level:" + content.planet("glacior")->levels.front()) == 1);  // opened with its world
-    records.getOrCreate("sylvanox_04").bestMedal = Medal::Gold;  // 17 stars: Glacior's second level needs 13
-    r.markCompleted(content.planet("glacior")->levels.front());
+    findRelics(records, content, {"pyralis"});  // 18: Glacior's second level asks 10
+    CHECK(r.unlockLevel(*content.level(content.planet("glacior")->levels[1]), content));
     CHECK((r.takeReveals(content, false, "glacior") == std::vector<std::string>{content.planet("glacior")->levels[1]}));
     Progression all;
     all.unlockAll = true;  // test setting, admin preview: nothing revealed nor marked
     CHECK(all.takeReveals(content, true).empty());
     CHECK(all.revealed.empty());
+}
+
+TEST_CASE("campaign: server/src/campaignUnlocks.json has the planets' relic numbers (ADMINISTRATION › Config, 2.178)") {
+    ContentDatabase content;
+    content.reload();
+    auto j = FileUtil::loadJson(fs::path(COSMIC_SOURCE_DIR) / "server" / "src" / "campaignUnlocks.json");
+    CHECK((j.has_value() && j->is_array()));
+    if (!j || !j->is_array()) return;
+    CHECK(j->size() == content.campaignPlanets().size());
+    for (const Json& sp : *j) {
+        const PlanetData* p = content.planet(jstr(sp, "id"));
+        CHECK(p != nullptr);
+        if (!p) continue;
+        CHECK(jget<int>(sp, "relics", -1) == p->relics);
+        CHECK(sp["levels"].size() == p->levels.size());
+        if (sp["levels"].size() != p->levels.size()) continue;
+        for (size_t i = 0; i < p->levels.size(); ++i) {
+            CHECK(jstr(sp["levels"][i], "id") == p->levels[i]);
+            CHECK(jget<int>(sp["levels"][i], "relics", -1) == (i < p->levelRelics.size() ? p->levelRelics[i] : -2));
+        }
+    }
 }

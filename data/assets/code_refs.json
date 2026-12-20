@@ -986,7 +986,7 @@
    "ui/screens/DownloadedReplaysUi.cpp": 1,
    "ui/screens/GhostSetupScene.cpp": 1,
    "ui/screens/GiftsScene.cpp": 1,
-   "ui/screens/PlanetMapScene.cpp": 4
+   "ui/screens/PlanetMapScene.cpp": 3
   },
   "sounds/ui_move.wav": {
    "editors/shared/EditorExplorer.cpp": 1,

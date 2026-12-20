@@ -207,15 +207,10 @@ std::string coopLockReason(const CoopLevel& level, const Progression& progressio
     if (!e || !p) return {};
     if (!progression.planetUnlocked(*p, content)) return "planète pas encore ouverte";
     if (progression.levelUnlocked(*e, content)) return {};
-    // The level before it on its planet, not finished yet.
-    auto it = std::find(p->levels.begin(), p->levels.end(), level.id);
-    if (it != p->levels.begin() && it != p->levels.end())
-        if (const LevelEntry* prev = content.level(*(it - 1)); prev && !progression.levelCompleted(prev->id))
-            return "terminez d'abord « " + prev->name + " »";
-    // 2.174: done, but the medal stars it asks are not there yet.
-    if (const int miss = progression.levelStars(*e, content) - progression.campaignStars(content); miss > 0)
-        return std::format("encore {} étoiles de médailles", miss);
-    return "verrouillé";
+    // 2.178: the relics it asks, then « Débloquer » on the campaign map.
+    if (const int miss = progression.levelRelics(*e, content) - progression.campaignRelics(content); miss > 0)
+        return std::format("encore {} reliques secrètes", miss);
+    return "à débloquer sur la carte";
 }
 
 }  // namespace cosmic

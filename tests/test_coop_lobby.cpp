@@ -109,14 +109,14 @@ TEST_CASE("coop (2.121): every campaign level, planet by planet, locked as in so
     }
     CHECK(anyExtreme);
     CHECK(anyPlain);
-    // Locks as in solo: a fresh progression opens its first level only; finishing it opens the next.
+    // Locks as in solo: a fresh progression opens its first level only; the next asks secret relics (2.178).
     Progression prog;
     auto lockOf = [&](const CoopLevel& l) { return coopLockReason(l, prog, content); };
     CHECK(levels.size() >= 2u);
     if (levels.size() < 2u) return;
     CHECK(lockOf(levels[0]).empty());
     CHECK(levels[1].planetId == levels[0].planetId);
-    CHECK(lockOf(levels[1]).find("terminez d'abord") != std::string::npos);
+    CHECK(lockOf(levels[1]).find("reliques secrètes") != std::string::npos);
     CHECK(firstOpenCoopLevel(levels, false, lockOf) == 0);
     CHECK(firstOpenCoopLevel(levels, true, lockOf) == -1);
     // The picker (2.145: one list): « Campagne », a heading per planet, then its levels, the locked ones with their
@@ -153,11 +153,15 @@ TEST_CASE("coop (2.121): every campaign level, planet by planet, locked as in so
     CHECK(planetsOpen >= 1);
     CHECK(open == planetsOpen);
     prog.markCompleted(levels[0].id);
-    // 2.174: the next level also asks a few medal stars (the first one's bronze is enough for the second).
+    // 2.178: the next level asks a secret relic, then « Débloquer » on the campaign map.
     RecordsManager records;
     prog.records = &records;
-    CHECK(lockOf(levels[1]).find("étoiles de médailles") != std::string::npos);
-    records.getOrCreate(levels[0].id).bestMedal = Medal::Bronze;
+    CHECK(lockOf(levels[1]).find("reliques secrètes") != std::string::npos);
+    auto& found = records.getOrCreate(levels[0].id).relicsFound;
+    found = content.level(levels[0].id)->relics;
+    std::sort(found.begin(), found.end());
+    CHECK(lockOf(levels[1]) == "à débloquer sur la carte");
+    CHECK(prog.unlockLevel(*content.level(levels[1].id), content));
     CHECK(lockOf(levels[1]).empty());
     // A planet not open yet locks its levels (Aethra and the Noyau wait for three planets).
     int closed = 0;

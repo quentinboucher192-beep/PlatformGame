@@ -20,7 +20,15 @@
     "drakonys_06"
   ],
   "unlock": "planet:confins",
-  "stars": 32,
+  "relics": 18,
+  "levelRelics": [
+    18,
+    18,
+    19,
+    19,
+    20,
+    20
+  ],
   "teaser": false,
   "orbit": {
     "radius": 640,

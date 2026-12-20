@@ -6,6 +6,7 @@
 // by the camera at its widest. Everything like the classic guardians, except an echo in
 // L'Arène des Échos.
 
+#include <algorithm>
 #include <cmath>
 #include <set>
 
@@ -241,17 +242,22 @@ TEST_CASE("singularis: Le Cœur d'une Étoile Mourante, EXTRÊME, third level of
             CHECK(o.propStr("enemy") == "singularis");
         }
     CHECK(bosses == 1);
-    // Opened by finishing Le Cœur de l'Étoile (2.174: with the medal stars its rank asks, here every medal).
+    // 2.178: opened by « Débloquer » once the secret relics it asks are found (here every relic).
     RecordsManager records;
     for (const PlanetData* pl : content().planets())
-        for (const std::string& id : pl->levels) records.getOrCreate(id).bestMedal = Medal::Platinum;
+        for (const std::string& id : pl->levels)
+            if (const LevelEntry* le = content().level(id)) {
+                auto& found = records.getOrCreate(id).relicsFound;
+                found = le->relics;
+                std::sort(found.begin(), found.end());
+            }
     Progression prog;
     prog.unlockAll = false;
     prog.records = &records;
     const LevelEntry* e = content().level("noyau_03");
     REQUIRE(e != nullptr);
     CHECK(!prog.levelUnlocked(*e, content()));
-    prog.markCompleted("noyau_02");
+    CHECK(prog.unlockLevel(*e, content()));
     CHECK(prog.levelUnlocked(*e, content()));
 }
 

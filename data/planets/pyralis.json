@@ -18,7 +18,13 @@
     "pyralis_04"
   ],
   "unlock": "planet:sylvanox",
-  "stars": 6,
+  "relics": 4,
+  "levelRelics": [
+    4,
+    5,
+    6,
+    8
+  ],
   "teaser": false,
   "orbit": {
     "radius": 190,

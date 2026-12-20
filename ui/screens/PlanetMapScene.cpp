@@ -312,14 +312,12 @@ public:
         cstyle::HoloCard::text(ui, L.cardText, fitted, u);
         if (!levels.empty()) {
             const Rect& pr = L.progress;
-            // 2.172: a world still closed says what opens it (the world before it, the medal stars it asks).
+            // 2.178: a world still closed says the secret relics it asks (then « Débloquer »).
             std::string line = std::to_string(done) + " / " + std::to_string(levels.size()) + " niveaux terminés";
             if (!unlocked) {
-                const int have = g_.progression.campaignStars(g_.content);
-                const PlanetData* before = p.unlock.rfind("planet:", 0) == 0 ? g_.content.planet(p.unlock.substr(7)) : nullptr;
-                const bool beforeDone = !before || g_.progression.planetCompleted(*before, g_.content);
-                if (!beforeDone) line = std::format("Terminez {} pour ouvrir ce monde", before->name);
-                else if (p.stars > have) line = std::format("Encore {} étoiles de médailles ({} / {})", p.stars - have, have, p.stars);
+                const int have = g_.progression.campaignRelics(g_.content), need = g_.progression.planetRelics(p);
+                line = have >= need ? std::format("Reliques {} / {} : ce monde peut être débloqué", have, need)
+                                    : std::format("Encore {} reliques secrètes ({} / {})", need - have, have, need);
             }
             const float f = ui.fitFont(line, FontFace::Bold, 15.0f * u / ui.scale(), pr.w, 0.7f);
             ui.label(ui.elide(line, FontFace::Bold, f, pr.w), {pr.x, pr.y}, f, ui.theme().text, Align::Left, FontFace::Bold);
@@ -334,8 +332,11 @@ public:
         }
         card_.end(ui, t_);
         cstyle::PlateEx pl;
-        pl.plate = {"Explorer", unlocked ? p.name : std::string("Verrouillée"), "campaign", p.color};
-        pl.enabled = unlocked;
+        const int need = g_.progression.planetRelics(p);
+        const bool ready = !unlocked && !levels.empty() && p.unlock != "never" && g_.progression.campaignRelics(g_.content) >= need;
+        pl.plate = {ready ? "Débloquer" : "Explorer", unlocked ? p.name : ready ? std::format("{} reliques", need) : std::string("Verrouillée"),
+                    "campaign", p.color};
+        pl.enabled = unlocked || ready;
         if (unlocked) pl.plate.feature = "planet." + p.id;  // « NOUVEAU » (2.34.1): a new level inside
         if (cstyle::plateButtonEx(ui, anims_, "planet_open", L.explore, pl, u, 1.0f, t_, dt_, mo)) open();
     }
@@ -344,7 +345,13 @@ public:
         if (planets_.empty()) return;
         const PlanetData* p = planets_[selected_];
         if (!g_.progression.planetUnlocked(*p, g_.content)) {
-            g_.uiSound("ui_error");
+            // 2.178: « Débloquer »: enough relics open it (its opening shown at once), else nothing.
+            if (!g_.progression.unlockPlanet(*p, g_.content)) {
+                g_.uiSound("ui_error");
+                return;
+            }
+            g_.progression.save();
+            revealsTaken_ = false;
             return;
         }
         g_.progression.lastPlanet = p->id;
@@ -421,16 +428,19 @@ public:
                 }
                 c.enemies.clear();
             }
-            // 2.174: the levels opened since the last visit, revealed once each in a window on their own scenery.
-            std::vector<UnlockReveal> items;
-            for (const std::string& id : g_.progression.takeReveals(g_.content, false, planetId_))
-                for (size_t i = 0; i < levels_.size(); ++i)
-                    if (levels_[i]->id == id)
-                        items.push_back({"NOUVEAU NIVEAU OUVERT", levels_[i]->name, i < cards_.size() ? cards_[i].backdrop : std::vector<std::string>{},
-                                         false, planet_ ? planet_->color : Color{}});
-            g_.progression.save();
-            if (!items.empty()) g_.app.pushScene(makeUnlockReveal(g_, std::move(items)));
+            revealLevels();
         }
+    }
+    /// 2.174: the levels opened since the last visit (or by « Débloquer »), revealed once each in a window on their own scenery.
+    void revealLevels() {
+        std::vector<UnlockReveal> items;
+        for (const std::string& id : g_.progression.takeReveals(g_.content, false, planetId_))
+            for (size_t i = 0; i < levels_.size(); ++i)
+                if (levels_[i]->id == id)
+                    items.push_back({"NOUVEAU NIVEAU OUVERT", levels_[i]->name, i < cards_.size() ? cards_[i].backdrop : std::vector<std::string>{},
+                                     false, planet_ ? planet_->color : Color{}});
+        g_.progression.save();
+        if (!items.empty()) g_.app.pushScene(makeUnlockReveal(g_, std::move(items)));
     }
     void render(float) override {
         UIContext& ui = g_.ui;
@@ -462,11 +472,10 @@ public:
             const LevelRecord* rec = g_.records.get(l->id);
             std::string sub = std::string(contentSourceLabel(l->source));
             if (rec && rec->bestTime > 0) sub += "  —  Record " + LevelTimer::format(rec->bestTime);
-            if (!unlocked) {
-                const int need = g_.progression.levelStars(*l, g_.content), have = g_.progression.campaignStars(g_.content);
-                sub = i > 0 && !g_.progression.levelCompleted(levels_[i - 1]->id) ? std::string("Verrouillé : terminez le niveau précédent")
-                      : need > have ? std::format("Verrouillé : encore {} étoiles de médailles", need - have)
-                                    : std::string("Verrouillé");
+            if (!unlocked) {  // 2.178: the secret relics it asks
+                const int need = g_.progression.levelRelics(*l, g_.content), have = g_.progression.campaignRelics(g_.content);
+                sub = need > have ? std::format("Verrouillé : encore {} reliques secrètes ({} / {})", need - have, have, need)
+                                  : std::format("{} reliques : prêt à débloquer", need);
             }
             const Rect rr{view.x + 6.0f * u, y, cardW, rowH};
             const CardInfo* info = i < cards_.size() ? &cards_[i] : nullptr;
@@ -515,8 +524,7 @@ public:
             };
             const std::string id = "l" + std::to_string(i);
             if (cstyle::plateButtonEx(ui, anims_, id, rr, pl, pu, 1.0f, t_, dt_, mo)) {
-                if (selected_ == static_cast<int>(i) && unlocked) play();
-                else if (selected_ == static_cast<int>(i)) g_.uiSound("ui_error");
+                if (selected_ == static_cast<int>(i)) play();  // locked: « Débloquer » when it can
                 choose(static_cast<int>(i));
             }
             if (ui.focused(id)) choose(static_cast<int>(i));
@@ -835,8 +843,9 @@ public:
 
         bool unlocked = g_.progression.levelUnlocked(l, g_.content);
         cstyle::PlateEx pp;
-        pp.plate = {unlocked ? "Jouer" : "Verrouillé", l.name, "continue", {255, 205, 110, 255}};
-        pp.enabled = unlocked;
+        const bool ready = !unlocked && g_.progression.campaignRelics(g_.content) >= g_.progression.levelRelics(l, g_.content);  // 2.178
+        pp.plate = {unlocked ? "Jouer" : ready ? "Débloquer" : "Verrouillé", l.name, "continue", {255, 205, 110, 255}};
+        pp.enabled = unlocked || ready;
         if (cstyle::plateButtonEx(ui, anims_, "play_level", L.play, pp, u, 1.0f, t_, dt_, mo)) play();
         // Ghost Racing: choose the ghosts (or a training segment) before the start; the keys of its
         // powers (2.31), for this player, before playing (also in the pause menu).
@@ -862,7 +871,9 @@ public:
         if (levels_.empty()) return;
         const LevelEntry* l = levels_[std::clamp(selected_, 0, static_cast<int>(levels_.size()) - 1)];
         if (!g_.progression.levelUnlocked(*l, g_.content)) {
-            g_.uiSound("ui_error");
+            // 2.178: « Débloquer »: enough relics open it (its opening shown at once), else nothing.
+            if (g_.progression.unlockLevel(*l, g_.content)) revealLevels();
+            else g_.uiSound("ui_error");
             return;
         }
         g_.app.switchScene(makeGameScene(g_, l->id), 0.5f);

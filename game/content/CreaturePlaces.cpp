@@ -206,47 +206,13 @@ bool levelPlanetOpen(const LevelEntry& level, const ContentDatabase& content, co
 std::string levelLockReason(const LevelEntry& level, const ContentDatabase& content, const Progression& progression) {
     const PlanetData* p = content.planet(content.campaignPlanetOf(level.id));
     if (!p) return {};
-    if (!progression.planetUnlocked(*p, content)) {
-        const std::string& rule = p->unlock;
-        std::vector<std::string> todo;  // planets still to finish
-        auto need = [&](const std::string& id) {
-            const PlanetData* other = content.planet(id);
-            if (other && !progression.planetCompleted(*other, content)) todo.push_back(other->name);
-        };
-        if (rule.rfind("planets:", 0) == 0) {
-            size_t start = 8;
-            while (start <= rule.size()) {
-                size_t end = rule.find(',', start);
-                std::string id = rule.substr(start, end == std::string::npos ? std::string::npos : end - start);
-                if (!id.empty()) need(id);
-                if (end == std::string::npos) break;
-                start = end + 1;
-            }
-        } else if (rule.rfind("planet:", 0) == 0) {
-            need(rule.substr(7));
-        } else if (rule.rfind("level:", 0) == 0) {
-            const LevelEntry* other = content.level(rule.substr(6));
-            if (other) return "Verrouillé : terminez le niveau « " + other->name + " »";
-        }
-        if (todo.size() == 1) return "Verrouillé : terminez la planète " + todo.front();
-        if (!todo.empty()) {
-            std::string names;
-            for (const std::string& n : todo) names += (names.empty() ? "" : ", ") + n;
-            return "Verrouillé : terminez les planètes " + names;
-        }
-        if (const int have = progression.campaignStars(content); p->stars > have)
-            return std::format("Verrouillé : encore {} étoiles de médailles", p->stars - have);  // 2.172
-        return "Verrouillé";
-    }
-    if (!progression.levelUnlocked(level, content)) {
-        const auto& ids = p->levels;
-        const auto it = std::find(ids.begin(), ids.end(), level.id);
-        if (it != ids.begin() && it != ids.end() && !progression.levelCompleted(*(it - 1))) return "Verrouillé : terminez le niveau précédent";
-        if (const int have = progression.campaignStars(content), need = progression.levelStars(level, content); need > have)
-            return std::format("Verrouillé : encore {} étoiles de médailles", need - have);  // 2.174
-        return "Verrouillé";
-    }
-    return {};
+    // 2.178: a number of secret relics found, then « Débloquer » on the campaign map.
+    const bool planetOpen = progression.planetUnlocked(*p, content);
+    if (planetOpen && progression.levelUnlocked(level, content)) return {};
+    const int need = planetOpen ? progression.levelRelics(level, content) : progression.planetRelics(*p);
+    if (const int miss = need - progression.campaignRelics(content); miss > 0)
+        return std::format("Verrouillé : encore {} reliques secrètes", miss);
+    return "Verrouillé : à débloquer sur la carte";
 }
 
 }  // namespace cosmic

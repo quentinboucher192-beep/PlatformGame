@@ -17,7 +17,12 @@
     "noyau_03"
   ],
   "unlock": "planet:glacior",
-  "stars": 18,
+  "relics": 14,
+  "levelRelics": [
+    14,
+    15,
+    16
+  ],
   "teaser": false,
   "orbit": {
     "radius": 0,

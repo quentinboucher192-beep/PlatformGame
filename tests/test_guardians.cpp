@@ -610,13 +610,12 @@ TEST_CASE("aethra: a fifth planet of four levels, opened after Drakonys (2.172)"
     if (!a) return;
     CHECK(a->name == "Aethra");
     CHECK((a->levels == std::vector<std::string>{"aethra_01", "aethra_02", "aethra_03", "aethra_04"}));
-    CHECK(a->unlock == "planet:drakonys");
-    CHECK(a->stars == 40);
+    CHECK(a->relics == 20);  // 2.178: secret relics found, then « Débloquer »
     Progression p;
     p.unlockAll = false;
     CHECK(!p.planetUnlocked(*a, c));
     for (const auto& id : c.planet("drakonys")->levels) p.markCompleted(id);
-    CHECK(!p.planetUnlocked(*a, c));  // no records: no medal stars
+    CHECK(!p.planetUnlocked(*a, c));  // no records: no relic
     // The rest of the campaign is untouched: four levels per planet, three in the star (2.33).
     for (const char* planet : {"sylvanox", "glacior", "pyralis"}) CHECK(c.planet(planet)->levels.size() == 4);
     CHECK(c.planet("noyau")->levels.size() == 3);
