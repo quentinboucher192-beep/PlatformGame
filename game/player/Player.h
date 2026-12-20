@@ -167,6 +167,17 @@ public:
     Vec2 feet() const { return box.bottomCenter(); }
     Vec2 renderFeet(float alpha) const { return lerpv(prevBox.bottomCenter(), box.bottomCenter(), alpha); }
 
+    // 2.181 (simulation 31): the gravity up in a « gravity_zone », the pull of a « mini_planet ». Both are marked by
+    // their entity before her step. Her velocity is in her own frame (y toward her feet); her moves turn it into the
+    // world's (upside down: y mirrored; around a planet: x along its ground, y toward its centre).
+    void flipGravity() { flipMark_ = true; }
+    bool gravityFlipped() const { return gdir_ < 0.0f; }
+    /// In the field of the planet at `center` (`core`: its radius, px) this step; the nearest planet wins.
+    void pullToward(Vec2 center, float core);
+    bool orbiting() const { return orbiting_; }
+    /// A velocity of the world's frame in hers (upside down: y mirrored), and back (the same mirror).
+    Vec2 ownFrame(Vec2 v) const { return {v.x, v.y * gdir_}; }
+
     Rect box;
     Rect prevBox;
     Vec2 vel;
@@ -376,6 +387,16 @@ private:
     void moveAndCollide(GameWorld& w, float dt);
     void onLanded(GameWorld& w, float impactSpeed);
     void setHitbox(Vec2 size);
+    /// A box of `size` on her feet (under her, or over her when the gravity is up).
+    Rect sizedBox(Vec2 size) const;
+    /// 2.181: a step around a mini-planet (her powers and attacks rest there), and out of its field.
+    void stepOrbit(GameWorld& w, const PlayerInput& in, float dt);
+    void leaveOrbit();
+    float gdir_ = 1.0f;  // 1: the gravity pulls down; -1: up (gravity_zone)
+    bool flipMark_ = false, orbitMark_ = false, orbiting_ = false;
+    Vec2 orbitCenter_;
+    float orbitCore_ = 0.0f, orbitDist_ = 0.0f;
+    float orbitAngle_ = -1.5707964f;  // where she stands on it (radians, from its centre; display reads it too)
     /// kSlideInWallsSimulation: the hitbox just made wider than `before` moved off the solids it
     /// overlaps (by what it grew); false: no room for it (the box is left as it is).
     bool fitWiderHitbox(const GameWorld& w, const Rect& before);

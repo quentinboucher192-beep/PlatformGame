@@ -329,7 +329,7 @@ void GrapplePower::movePlayer(Player& p, GameWorld& w, const PlayerInput& in, fl
         return;
     }
     Vec2 before = p.box.pos();
-    p.vel = to.normalized() * speed;
+    p.vel = p.ownFrame(to.normalized() * speed);  // 2.181: the world's direction, in her frame
     p.physicsMove(w, dt);
     float moved = (p.box.pos() - before).length();
     stuck_ = moved < speed * dt * 0.3f ? stuck_ + dt : 0.0f;

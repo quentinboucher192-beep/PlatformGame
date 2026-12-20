@@ -51,6 +51,8 @@ void Player::spawn(GameWorld& w, Vec2 feet, bool faceLeft, bool materialize) {
     curseTimer_ = 0.0f;  // 2.57: a curse never outlives a death
     returnStolenPower();  // 2.109: nor a stolen power
     mount_.reset();       // 2.155: nor the creature she rode (it ran away)
+    gdir_ = 1.0f;         // 2.181: nor an upside-down gravity, nor a planet's pull
+    flipMark_ = orbitMark_ = orbiting_ = false;
     afterimages_.clear();
     shield_ = false;
     for (auto& p : powers_) p->cancel(*this, w);
@@ -132,10 +134,12 @@ bool Player::spendEnergy(float amount) {
 
 Vec2 Player::crouchSize() const { return {cfg_.size.x, std::max(8.0f, std::round(cfg_.size.y * 0.58f))}; }
 
-void Player::setHitbox(Vec2 size) {
-    Vec2 feetPos = box.bottomCenter();
-    box = Rect::fromBottomCenter(feetPos, size);
+Rect Player::sizedBox(Vec2 size) const {
+    if (gdir_ < 0.0f) return Rect{box.center().x - size.x * 0.5f, box.y, size.x, size.y};  // her feet on the ceiling
+    return Rect::fromBottomCenter(box.bottomCenter(), size);
 }
+
+void Player::setHitbox(Vec2 size) { box = sizedBox(size); }
 
 void Player::standUpFromSlide(const GameWorld& w) {
     const Rect before = box;
@@ -206,7 +210,7 @@ void Player::teleportTo(Vec2 feetPos) {
 void Player::beginDash(const GameWorld& w, Vec2 dir, float speed, float duration) {
     if (state_ == PlayerState::Slide || state_ == PlayerState::Climb) standUpFromSlide(w);
     state_ = PlayerState::Dash;
-    dashDir_ = dir.normalized();
+    dashDir_ = ownFrame(dir.normalized());  // 2.181: aimed on the screen, moved in her frame
     dashSpeed_ = speed;
     dashTimer_ = duration;
     vel = dashDir_ * speed;
@@ -285,11 +289,26 @@ void Player::fixedUpdate(GameWorld& w, const PlayerInput& inRaw, float dt) {
     for (auto& a : afterimages_) a.life -= dt;
     while (!afterimages_.empty() && afterimages_.front().life <= 0.0f) afterimages_.pop_front();
 
+    // 2.181 (simulation 31): out of a planet's field (back to the world's frame), then the gravity's way this
+    // step; turned over, she keeps her speed in the world and leaves the ground she had.
+    const bool pulled = orbitMark_ && !mount_ && state_ != PlayerState::Victory;
+    orbitMark_ = false;
+    orbitDist_ = 0.0f;
+    if (orbiting_ && !pulled) leaveOrbit();
+    const float gdir = flipMark_ && !mount_ && !pulled ? -1.0f : 1.0f;
+    flipMark_ = false;
+    if (gdir != gdir_) {
+        gdir_ = gdir;
+        vel.y = -vel.y;
+        grounded_ = false;
+        coyoteTimer_ = 0.0f;
+    }
+
     if (state_ == PlayerState::Hidden) return;
     // Out of a crouch some other way (hurt, dash, launched, dead...): standing size again
     // as soon as there is room for it.
     if (crouchBox_ && state_ != PlayerState::Crouch) {
-        Rect stand = Rect::fromBottomCenter(box.bottomCenter(), cfg_.size);
+        Rect stand = sizedBox(cfg_.size);
         if (!w.physics().overlapsSolid(stand, moveOptions())) {
             setHitbox(cfg_.size);
             crouchBox_ = false;
@@ -325,6 +344,12 @@ void Player::fixedUpdate(GameWorld& w, const PlayerInput& inRaw, float dt) {
         GameWorld::AttackScope tag(w, p->attackTag());  // 2.54 (statistics): what it hits is credited to its last use
         p->fixedUpdate(*this, w, dt);
     }
+
+    if (pulled) {
+        stepOrbit(w, in, dt);
+        return;
+    }
+    if (gdir_ < 0.0f) in.move.y = -in.move.y;  // 2.181: « down » is toward her feet (aim_ above stays the screen's)
 
     if (state_ == PlayerState::Victory) {
         vel.x = approach(vel.x, cinematicWalk_, 900.0f * dt);
@@ -433,7 +458,7 @@ void Player::stepMovement(GameWorld& w, const PlayerInput& in, float dt) {
         if (state_ == PlayerState::Crouch) {
             bool stay = canCrouch;
             if (!stay) {
-                Rect stand = Rect::fromBottomCenter(box.bottomCenter(), cfg_.size);
+                Rect stand = sizedBox(cfg_.size);
                 if (!w.physics().overlapsSolid(stand, moveOptions())) {
                     setHitbox(cfg_.size);
                     crouchBox_ = false;
@@ -682,7 +707,7 @@ void Player::stepSlide(GameWorld& w, const PlayerInput& in, float dt) {
     vel.y = std::min(vel.y + cfg_.gravity() * cfg_.fallGravityMultiplier * dt, cfg_.maxFallSpeed);
     if (jumpBufferTimer_ > 0.0f && (grounded_ || coyoteTimer_ > 0)) {
         // Check head room before jumping out of a slide.
-        Rect stand = Rect::fromBottomCenter(box.bottomCenter(), cfg_.size);
+        Rect stand = sizedBox(cfg_.size);
         if (!w.physics().overlapsSolid(stand, moveOptions())) {
             tryJump(w, in);
             return;
@@ -691,7 +716,7 @@ void Player::stepSlide(GameWorld& w, const PlayerInput& in, float dt) {
     moveAndCollide(w, dt);
     bool endTime = slideTimer_ <= 0.0f || !grounded_ || std::abs(vel.x) < 30.0f;
     if (endTime) {
-        Rect stand = Rect::fromBottomCenter(box.bottomCenter(), cfg_.size);
+        Rect stand = sizedBox(cfg_.size);
         if (!w.physics().overlapsSolid(stand, moveOptions())) {
             setHitbox(cfg_.size);
             state_ = grounded_ ? PlayerState::Run : PlayerState::Fall;
@@ -706,9 +731,13 @@ void Player::stepSlide(GameWorld& w, const PlayerInput& in, float dt) {
 void Player::moveAndCollide(GameWorld& w, float dt) {
     wasGrounded_ = grounded_;
     MoveOptions opt = moveOptions();
-    Vec2 delta = vel * dt;
+    Vec2 delta = ownFrame(vel) * dt;
     float preVy = vel.y;
     MoveResult res = w.physics().move(box, delta, opt);
+    if (gdir_ < 0.0f) {  // 2.181: the ceiling is her ground, the floor her ceiling
+        std::swap(res.hitTop, res.hitBottom);
+        std::swap(res.groundId, res.ceilingId);
+    }
 
     // Ceiling corner correction: slide around ledges when a jump barely clips them.
     if (res.hitTop && preVy < 0.0f) {
@@ -748,7 +777,9 @@ void Player::moveAndCollide(GameWorld& w, float dt) {
         if (vel.y > 0.0f) vel.y = 0.0f;
         if (!wasGrounded_) onLanded(w, impact);
     } else if (vel.y >= 0.0f) {
-        const Collider* g = w.physics().groundBelow(box, opt);
+        // 2.181: upside down, the solid right over her (a one-way platform is never a ceiling's ground).
+        const Collider* g = gdir_ > 0.0f ? w.physics().groundBelow(box, opt)
+                                         : w.physics().firstSolid({box.x + 0.5f, box.y - 1.5f, box.w - 1.0f, 1.5f}, opt);
         grounded_ = g != nullptr;
         groundId_ = g ? g->id : 0;
         // Touching down exactly on the surface is a landing too (air dash refilled, ...).
@@ -766,6 +797,86 @@ void Player::moveAndCollide(GameWorld& w, float dt) {
         airJumpsLeft_ = airJumpCount();
         jumpCutAvailable_ = vel.y < 0.0f && jumpCutAvailable_;
     }
+}
+
+// ------------------------------------------------------------- 2.181: mini-planets
+
+void Player::pullToward(Vec2 center, float core) {
+    const float d = (box.center() - center).length();
+    if (orbitMark_ && d >= orbitDist_) return;
+    orbitMark_ = true;
+    orbitCenter_ = center;
+    orbitCore_ = core;
+    orbitDist_ = d;
+}
+
+void Player::stepOrbit(GameWorld& w, const PlayerInput& in, float dt) {
+    const Vec2 d = box.center() - orbitCenter_;
+    const float r = std::max(d.length(), 1.0f);
+    const Vec2 up = d * (1.0f / r), right{-up.y, up.x};
+    if (!orbiting_) {  // into the field: her speed in the world, in the planet's frame
+        if (crouchBox_ || state_ == PlayerState::Slide || state_ == PlayerState::Climb) setHitbox(cfg_.size);
+        crouchBox_ = false;
+        vel = {vel.dot(right), -vel.dot(up)};
+        orbiting_ = true;
+        grounded_ = false;
+        state_ = state_ == PlayerState::Hurt ? state_ : PlayerState::Fall;
+    }
+    wasGrounded_ = grounded_;
+    const bool hurt = state_ == PlayerState::Hurt;
+    if (hurt) {
+        hurtTimer_ -= dt;
+        if (hurtTimer_ <= 0.0f) state_ = PlayerState::Fall;
+    }
+    const float mx = hurt ? 0.0f : in.move.x;
+    const float target = mx * cfg_.maxRunSpeed * speedMultiplier;
+    const float accel = grounded_ ? (std::abs(target) > std::abs(vel.x) ? cfg_.groundAcceleration : cfg_.groundDeceleration)
+                                  : (std::abs(target) > 0.01f ? cfg_.airAcceleration : cfg_.airDeceleration) * cfg_.airControl;
+    vel.x = approach(vel.x, target, accel * dt);
+    if (std::abs(mx) > 0.1f) facing = signf(mx);
+    vel.y = std::min(vel.y + cfg_.gravity() * (vel.y > 0.0f ? cfg_.fallGravityMultiplier : 1.0f) * dt, cfg_.maxFallSpeed);
+    if (jumpCutAvailable_ && !in.isHeld(Action::Jump) && vel.y < 0.0f) {
+        vel.y *= cfg_.jumpCutMultiplier;
+        jumpCutAvailable_ = false;
+    }
+    if (vel.y >= 0.0f) jumpCutAvailable_ = false;
+    if (!hurt) tryJump(w, in);
+
+    // Along its ground (an arc of her speed), then toward it or away (the radius).
+    const float stand = orbitCore_ + box.h * 0.5f;
+    const float angle = dmath::atan2(up.y, up.x) + vel.x * dt / r;
+    float nr = r - vel.y * dt;
+    bool ground = false;
+    if (nr <= stand) {
+        nr = stand;
+        ground = true;
+    }
+    const Rect next = Rect::fromCenter(orbitCenter_ + Vec2{dmath::cos(angle), dmath::sin(angle)} * nr, box.size());
+    if (w.physics().overlapsSolid(next, moveOptions())) {
+        vel = {};  // a wall in its field: she stops against it
+        ground = wasGrounded_;
+    } else {
+        box = next;
+        orbitAngle_ = angle;
+    }
+    grounded_ = ground;
+    groundId_ = 0;
+    groundFriction = 1.0f;
+    if (grounded_) {
+        if (!wasGrounded_) onLanded(w, vel.y);
+        vel.y = std::min(vel.y, 0.0f);
+        airJumpsLeft_ = airJumpCount();
+    } else if (wasGrounded_ && vel.y >= 0.0f) {
+        coyoteTimer_ = cfg_.coyoteTime;
+    }
+    if (!hurt) settleMoveState(w, dt);
+}
+
+void Player::leaveOrbit() {
+    const Vec2 up{dmath::cos(orbitAngle_), dmath::sin(orbitAngle_)}, right{-up.y, up.x};
+    vel = right * vel.x - up * vel.y;
+    orbiting_ = false;
+    grounded_ = false;
 }
 
 void Player::onLanded(GameWorld& w, float impactSpeed) {

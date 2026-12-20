@@ -111,7 +111,7 @@ TEST_CASE("gameplay: enemy detects, attacks and dies") {
     LevelData l = flatLevel();
     GameWorld& w = env.make(l);
     const float dt = 1.0f / 120.0f;
-    Enemy* e = w.spawnEnemy("glowmite", w.player().feet() + Vec2{60, 0}, true);
+    Enemy* e = w.spawnEnemy("glowmite", w.player().feet() + Vec2{60, 0}, true, "mite1");  // a level's enemy (2.180)
     CHECK(e != nullptr);
     bool attacked = false;
     for (int i = 0; i < 600 && !attacked; ++i) {

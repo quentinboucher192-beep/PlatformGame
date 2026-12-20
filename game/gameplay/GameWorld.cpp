@@ -839,7 +839,8 @@ void GameWorld::explodeProjectile(const Projectile& p, Vec2 at) {
 void GameWorld::checkKillPlane() {
     forEachPlayer([&](Player& pl) {  // 2.62: each player of a team (alone: the only one)
         if (!pl.alive()) return;
-        if (pl.box.y > level_.effectiveKillY()) {
+        // 2.181: falling up out of the level (gravity_zone) is a fall too.
+        if (pl.box.y > level_.effectiveKillY() || (pl.gravityFlipped() && pl.box.bottom() < level_.bounds.y - kCeilingMargin)) {
             if (level_.tutorial && team_.empty()) {  // 2.64: no deadly fall in the tutorial
                 rescueGently();
                 return;

@@ -201,6 +201,8 @@ const Part kKept[] = {
     {"game/gameplay/entities/Mechanics4.cpp", nullptr, nullptr, nullptr, "les mécaniques 2.176, en attendant leurs planches"},
     {"game/gameplay/entities/Mechanics5.cpp", nullptr, nullptr, nullptr, "les mécaniques 2.177, en attendant leurs planches"},
     {"game/gameplay/entities/Mechanics6.cpp", nullptr, nullptr, nullptr, "les mécaniques 2.179, en attendant leurs planches"},
+    {"game/gameplay/entities/Mechanics7.cpp", nullptr, nullptr, nullptr, "gravité inversée et champ des mini-planètes : chevrons et anneau de lumière"},
+    {"game/gameplay/entities/MechanicArt.cpp", "void fillMaterial(", nullptr, nullptr, "la teinte de la matière quand ses tuiles manquent"},
     {"game/gameplay/entities/InteractiveEntities.cpp", "void LeverEntity::render(", "// 2.176: its countdown", "ctx.lights.add({bar.x",
      "le compte à rebours du levier à chrono (une jauge)"},
     {"ui/screens/CosmeticFx.cpp", "void drawCustomFrame(", nullptr, nullptr, "les cadres d'avatar (interface)"},

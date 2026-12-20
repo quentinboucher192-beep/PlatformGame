@@ -931,6 +931,31 @@ std::vector<ObjectTypeInfo> build() {
     }
     {
         ObjectTypeInfo t;
+        t.id = "gravity_zone";
+        t.name = "Zone de gravité inversée";
+        t.category = ObjCategory::Zones;
+        t.defaultSize = {384, 256};
+        t.editorColor = {190, 140, 255, 255};
+        t.props = {pBool("active", "Active", true)};
+        t.help = "Dedans, Nova tombe vers le haut : le plafond devient son sol. Un levier, une plaque ou un récepteur "
+                 "l'allume ou l'éteint (open, close, toggle).";
+        add(t);
+    }
+    {
+        ObjectTypeInfo t;
+        t.id = "mini_planet";
+        t.name = "Mini-planète";
+        t.category = ObjCategory::Platforms;
+        t.defaultSize = {320, 320};
+        t.editorColor = {150, 200, 255, 255};
+        t.props = {pFloat("core", "Rayon de la planète (px)", 64, 8, 400, 4, "Son champ d'attraction est le cercle de la zone"),
+                   pFloat("spin", "Rotation (°/s)", 6, -90, 90, 1, "Affichage seulement")};
+        t.help = "Dans le cercle de la zone, Nova est attirée vers la planète et en fait le tour ; un saut assez fort "
+                 "la ramène à la gravité du niveau. Laissez son champ libre de murs.";
+        add(t);
+    }
+    {
+        ObjectTypeInfo t;
         t.id = "circuit";
         t.name = "Circuit logique";
         t.category = ObjCategory::Interactive;
@@ -1167,6 +1192,8 @@ std::vector<PaletteEntry> buildPalette() {
     add("Zone d'obscurité", "dark_zone");
     add("Circuit logique", "circuit");
     add("Caisse à porter", "carry_block");
+    add("Zone de gravité inversée", "gravity_zone");
+    add("Mini-planète", "mini_planet");
     add("Tapis roulant", "conveyor", {{"speed", 90}}, {128, 8});
     add("Mur de lave", "damage_zone", {{"style", "rising"}, {"dir", "right"}, {"active", false}, {"speeds", "0:3"}, {"maxGap", 30}}, {3200, 480});
     add("Zone de ralentissement", "slow_zone");

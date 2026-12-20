@@ -8,6 +8,7 @@
 #include "game/gameplay/entities/Mechanics4.h"
 #include "game/gameplay/entities/Mechanics5.h"
 #include "game/gameplay/entities/Mechanics6.h"
+#include "game/gameplay/entities/Mechanics7.h"
 
 namespace cosmic {
 
@@ -87,6 +88,8 @@ std::map<std::string, EntityFactory::Creator>& EntityFactory::registry() {
         {"melt_ice", make<MeltIceEntity>()},
         {"vanish_floor", make<VanishFloorEntity>()},
         {"current", make<CurrentEntity>()},
+        {"gravity_zone", make<GravityZoneEntity>()},
+        {"mini_planet", make<MiniPlanetEntity>()},
         {"color_key", make<ColorKeyEntity>()},
         {"key_door", make<KeyDoorEntity>()},
         {"portal", make<PortalEntity>()},

@@ -506,6 +506,13 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
                 placeDecor_.clear();
                 tool_ = Tool::Place;
             }
+            if (g_.app.input().mousePressed(SDL_BUTTON_LEFT) && main.contains(g_.app.input().mousePos())) {  // 2.181: dragged out
+                paletteIndex_ = it.palette;
+                placeEnemy_.clear();
+                placeDecor_.clear();
+                tool_ = Tool::Place;
+                libDrag_ = true;
+            }
             if (visible) {
                 TexturePtr tex;
                 if (t)
@@ -527,6 +534,12 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
                 placeDecor_.clear();
                 tool_ = Tool::Place;
             }
+            if (g_.app.input().mousePressed(SDL_BUTTON_LEFT) && main.contains(g_.app.input().mousePos())) {  // 2.181: dragged out
+                placeEnemy_ = e->id;
+                placeDecor_.clear();
+                tool_ = Tool::Place;
+                libDrag_ = true;
+            }
             if (visible) {
                 AnimationSetPtr anim = g_.app.resources().animation(e->animation);
                 if (anim && anim->texture) {
@@ -544,6 +557,12 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
                 placeDecor_ = it.decor;
                 placeEnemy_.clear();
                 tool_ = Tool::Place;
+            }
+            if (g_.app.input().mousePressed(SDL_BUTTON_LEFT) && main.contains(g_.app.input().mousePos())) {  // 2.181: dragged out
+                placeDecor_ = it.decor;
+                placeEnemy_.clear();
+                tool_ = Tool::Place;
+                libDrag_ = true;
             }
             DecorAtlas& atlas = DecorAtlas::shared(g_.app.resources());
             if (const DecorSprite* sp = atlas.find(it.decor); visible && sp && sp->texture) {

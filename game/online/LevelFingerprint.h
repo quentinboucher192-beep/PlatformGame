@@ -22,7 +22,7 @@ struct LevelData;
 /// Version of the simulation rules. Bump it whenever a code change can alter how a run
 /// plays out (physics, AI, damage, timers...), with the reference digests of
 /// tests/test_determinism.cpp.
-constexpr int kSimulationVersion = 30;  // 6: energy 150, time slow, magnet, air dash, plasma bomb (special button),
+constexpr int kSimulationVersion = 31;  // 6: energy 150, time slow, magnet, air dash, plasma bomb (special button),
                                        //    arena bosses keep their wounds when the player dies
                                        // 7: crouch in place (Down on the ground)
                                        // 8: energy costs by strength (charge shot = reference),
@@ -143,11 +143,14 @@ constexpr int kSimulationVersion = 30;  // 6: energy 150, time slow, magnet, air
                                        //    crate weighs on a pressure plate and a balance like a pushed block and comes
                                        //    back home from a pit. Only levels that hold one play differently (glacior_01:
                                        //    a new fingerprint); the others as before (same digests, kRankingGeneration 9).
+                                       // 31: (2.181) the gravity zones (Nova falls up) and the mini-planets (Nova walks
+                                       //    around them). No level of the campaign has them: the others play as before
+                                       //    (same digests, kRankingGeneration 9).
 /// 2.62: version of the rules of cooperation (docs/COOP.md): a team of 2 or 3 players in one
 /// world. It changes nothing for a solo run (kSimulationVersion and its digests are the same);
 /// a team's attempts carry it, and any change of the team rules (solid players, revivals,
 /// standby, the team's frame...) bumps it with the reference digests of tests/test_coop.cpp.
-constexpr int kCoopSimulationVersion = 13;  // 13 (2.180): the circuit and the carried crate (simulation 30), an older game refused; 12 (2.176): the mechanics of the editor (simulation 29), an older game refused. 11 (2.172): the rising lava's catch-up (simulation 28), an older game refused. 10 (2.171): the rising lava of a tower (simulation 27), an older game refused. 9 (2.168): each mount moves its own way (simulation 26), an older game refused. 8 (2.157): the steered flyer (simulation 25), an older game refused. 7 (2.155): the mounts (simulation 24), an older game refused (records
+constexpr int kCoopSimulationVersion = 14;  // 14 (2.181): the gravity zones and the mini-planets (simulation 31), an older game refused; 13 (2.180): the circuit and the carried crate (simulation 30), an older game refused; 12 (2.176): the mechanics of the editor (simulation 29), an older game refused. 11 (2.172): the rising lava's catch-up (simulation 28), an older game refused. 10 (2.171): the rising lava of a tower (simulation 27), an older game refused. 9 (2.168): each mount moves its own way (simulation 26), an older game refused. 8 (2.157): the steered flyer (simulation 25), an older game refused. 7 (2.155): the mounts (simulation 24), an older game refused (records
                                            // kept). 6 (2.124): the clockwork objects (simulation 23) in a team's
                                            // world: an older game, which does not know them, is refused instead of
                                            // drifting apart (the records kept: the rules of the levels without them

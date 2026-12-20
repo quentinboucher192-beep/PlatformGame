@@ -31,7 +31,36 @@ bool rubberBand(const std::string& type) {
     return type == "solid" || type == "oneway" || type == "liquid" || type == "trigger" || type == "combat_zone" ||
            type == "camera_zone" || type == "secret_area" || type == "damage_zone" || type == "slow_zone" ||
            type == "ladder" || type == "spikes" || type == "emitter" || type == "power_gate" ||
-           type == "dark_zone" || type == "current";
+           type == "dark_zone" || type == "current" || type == "gravity_zone" || type == "mini_planet";
+}
+
+bool LevelEditorScene::placeFromLibrary(Vec2 world, float grid, bool dropped) {
+    const auto& pal = ObjectTypes::palette();
+    PaletteEntry entry;
+    if (!placeEnemy_.empty())
+        entry = {"", "enemy", {{"enemy", placeEnemy_}}, {}};
+    else if (!placeDecor_.empty())
+        entry = {"", "decor", {{"sprite", placeDecor_}}, {}};
+    else if (paletteIndex_ >= 0 && paletteIndex_ < static_cast<int>(pal.size()))
+        entry = pal[paletteIndex_];
+    else
+        return false;
+    if (rubberBand(entry.type) && !dropped) {
+        drag_ = Drag::Create;
+        return true;
+    }
+    const ObjectTypeInfo* t = ObjectTypes::find(entry.type);
+    Vec2 size = entry.size.lengthSq() > 0 ? entry.size : (t ? t->defaultSize : Vec2{16, 16});
+    if (entry.type == "enemy") {
+        if (const EnemyDefinition* d = g_.content.enemy(placeEnemy_)) size = d->size;
+    }
+    if (entry.type == "decor") {
+        if (const DecorSprite* s = DecorAtlas::shared(g_.app.resources()).find(placeDecor_)) size = {s->rect.w, s->rect.h};
+    }
+    float sg = snapOn_ ? std::min(grid, t ? std::max(1.0f, t->snap) : grid) : 1.0f;
+    Vec2 p = snapPoint(world - size * 0.5f, sg);
+    selection_ = {createObject(entry, {p.x, p.y, size.x, size.y})};
+    return true;
 }
 
 void LevelEditorScene::handleViewport(const Rect& vp) {
@@ -44,6 +73,18 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
     bool inside = vp.contains(mouse) && !(minimapOn_ && minimapRect_.contains(mouse)) && !(readOnly_ && bannerRect_.contains(mouse)) &&
                   !chatRect_.contains(mouse) && !cycleRect_.contains(mouse);  // Horlogerie: the cycle preview's panel
     float grid = snapOn_ ? (gridIndex_ == 0 ? 8.0f : gridIndex_ == 1 ? 16.0f : 32.0f) : 1.0f;
+    // 2.181: an item dragged from the library and let go over the view is placed there, then selected (the
+    // Selection tool back: the next click chooses, it does not place another one).
+    if (libDrag_ && !in.mouseDown(SDL_BUTTON_LEFT)) {
+        libDrag_ = false;
+        if (inside && drag_ == Drag::None) {
+            if (readOnly_) {
+                flash("Lecture seule : « Dupliquer pour modifier » d'abord", true);
+            } else if (placeFromLibrary(world, grid, true)) {
+                tool_ = Tool::Select;
+            }
+        }
+    }
 
     // ---- camera: wheel zoom, middle / right drag, keyboard & gamepad pan
     if (inside && in.wheel() != 0.0f && !ui.editingText()) cam_.zoomAt(vp, mouse, in.wheel() > 0 ? 1.15f : 1.0f / 1.15f);
@@ -114,39 +155,7 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
             flash("Lecture seule : « Dupliquer pour modifier » d'abord", true);
             tool_ = Tool::Select;
         } else if (drag_ == Drag::None && tool_ == Tool::Place) {
-            const auto& pal = ObjectTypes::palette();
-            PaletteEntry entry;
-            bool ok = false;
-            if (!placeEnemy_.empty()) {
-                entry = {"", "enemy", {{"enemy", placeEnemy_}}, {}};
-                ok = true;
-            } else if (!placeDecor_.empty()) {
-                entry = {"", "decor", {{"sprite", placeDecor_}}, {}};
-                ok = true;
-            } else if (paletteIndex_ >= 0 && paletteIndex_ < static_cast<int>(pal.size())) {
-                entry = pal[paletteIndex_];
-                ok = true;
-            }
-            if (ok) {
-                if (rubberBand(entry.type)) {
-                    drag_ = Drag::Create;
-                } else {
-                    const ObjectTypeInfo* t = ObjectTypes::find(entry.type);
-                    Vec2 size = entry.size.lengthSq() > 0 ? entry.size : (t ? t->defaultSize : Vec2{16, 16});
-                    if (entry.type == "enemy") {
-                        if (const EnemyDefinition* d = g_.content.enemy(placeEnemy_)) size = d->size;
-                    }
-                    if (entry.type == "decor") {
-                        if (const DecorSprite* s = DecorAtlas::shared(g_.app.resources()).find(placeDecor_))
-                            size = {s->rect.w, s->rect.h};
-                    }
-                    float sg = snapOn_ ? std::min(grid, t ? std::max(1.0f, t->snap) : grid) : 1.0f;
-                    Vec2 p = snapPoint(world - size * 0.5f, sg);
-                    // Characters / pickups: place feet on the grid line under the cursor.
-                    std::string id = createObject(entry, {p.x, p.y, size.x, size.y});
-                    selection_ = {id};
-                }
-            }
+            placeFromLibrary(world, grid, false);
         } else if (drag_ == Drag::None) {
             std::string hit = objectAt(world);
             if (std::string who = hit.empty() ? std::string{} : lockHolder(hit); !who.empty()) {

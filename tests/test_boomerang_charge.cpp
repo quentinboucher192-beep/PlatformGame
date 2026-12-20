@@ -300,7 +300,7 @@ TEST_CASE("boomerang chargé: a target that dies ends the spin at once and the b
     GameWorld& w = env.make(flat({"boomerang_charge"}));
     steps(w, 40);
     w.player().setInvulnerable(60.0f);
-    Enemy* e = w.spawnEnemy("glowmite", w.player().feet() + Vec2{150.0f, 0.0f}, true, {}, 0.0f);  // 2 PV
+    Enemy* e = w.spawnEnemy("glowmite", w.player().feet() + Vec2{150.0f, 0.0f}, true, "mite1", 0.0f);  // 2 PV, a level's enemy (2.180)
     CHECK(e != nullptr);
     steps(w, 2);
     auto* b = power(w);

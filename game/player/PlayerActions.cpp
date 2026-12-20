@@ -502,10 +502,16 @@ void Player::render(RenderContext& ctx) const {
     if (phasedTimer_ > 0.0f) tint = Color{176, 120, 255, 120};
     Rect src = anim.sourceRect();
     Rect dst = anim.destRect(f, flip);
-    ctx.r.drawWorldTexture(tex, &src, dst, tint, BlendMode::Alpha, flip);
+    // 2.181: upside down (gravity_zone), the sprite mirrored over her box; on a mini-planet, turned with her.
+    const float top = lerpf(prevBox.y, box.y, ctx.alpha), bottom = top + box.h;
+    const bool upside = gdir_ < 0.0f;
+    if (upside) dst.y = top + bottom - dst.bottom();
+    const float turn = orbiting_ ? (orbitAngle_ + 1.5707964f) * 57.29578f : 0.0f;
+    const Vec2 pivot = Vec2{f.x, (top + bottom) * 0.5f} - dst.pos();
+    ctx.r.drawWorldTexture(tex, &src, dst, tint, BlendMode::Alpha, flip, turn, orbiting_ ? &pivot : nullptr, upside);
     if (hurtFlash_ > 0.0f)
         ctx.r.drawWorldTexture(tex, &src, dst, Color{255, 80, 120, static_cast<uint8_t>(hurtFlash_ * 400)},
-                               BlendMode::Additive, flip);
+                               BlendMode::Additive, flip, turn, orbiting_ ? &pivot : nullptr, upside);
 
     // Visor / core light
     if (state_ != PlayerState::Dead) {

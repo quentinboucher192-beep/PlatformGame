@@ -43,6 +43,7 @@ FRAMES = (
     + [("gate_top", 16, 16)] + [(f"gate_mid{i}", 16, 16) for i in range(3)] + [("gate_bot", 16, 16)]
     + [("pulley", 16, 16)]
     + [("portal", 64, 64)]
+    + [("planet", 64, 64)]
 )
 
 
@@ -368,6 +369,43 @@ def portal(c: Canvas):
     shade(c)
 
 
+def planet(c: Canvas):
+    """A small round world of grey rock (the game tints it toward the place's material): craters, dust, a rim
+    darker all round (it turns, so no light from one side)."""
+    k = c.k
+    rng = np.random.default_rng(2181)
+    c.ellipse(1, 1, 63, 63, (150, 146, 156, 255))
+    disc = np.asarray(c.img)[..., 3].astype(np.float32)  # its outline (the plains must not spill past it)
+    for i in range(4):  # wide darker plains, soft-edged
+        t, d = i * 1.7 + rng.uniform(0, 0.8), rng.uniform(6, 18)
+        x, y, r = 32 + math.cos(t) * d, 32 + math.sin(t) * d, rng.uniform(7, 12)
+        blob = Image.new("L", c.img.size, 0)
+        ImageDraw.Draw(blob).ellipse([(x - r) * k, (y - r * 0.8) * k, (x + r) * k, (y + r * 0.8) * k], fill=110)
+        blob = blob.filter(ImageFilter.GaussianBlur(3 * k))
+        c.img.paste(Image.new("RGBA", c.img.size, (118, 114, 128, 255)), (0, 0), blob)
+    c.d = ImageDraw.Draw(c.img)
+    for i in range(11):  # craters, spread out: a bowl, its shadowed side, a faint lip
+        t, d = i * 2.4 + rng.uniform(-0.3, 0.3), 6 + (i * 7.3) % 22
+        x, y, r = 32 + math.cos(t) * d, 32 + math.sin(t) * d, rng.uniform(1.6, 4.8)
+        c.ellipse(x - r - 0.5, y - r - 0.5, x + r + 0.5, y + r + 0.5, (162, 158, 168, 255))
+        c.ellipse(x - r, y - r, x + r, y + r, (124, 120, 132, 255))
+        c.ellipse(x - r, y - r, x + r * 0.5, y + r * 0.5, (108, 104, 116, 255))
+    for _ in range(40):  # dust and pebbles
+        t, d = rng.uniform(0, 2 * math.pi), rng.uniform(0, 29)
+        x, y, r = 32 + math.cos(t) * d, 32 + math.sin(t) * d, rng.uniform(0.4, 1.1)
+        v = int(rng.integers(120, 190))
+        c.ellipse(x - r, y - r, x + r, y + r, (v, v - 3, v + 6, 255))
+    grain(c, 2181, amount=14)
+    a = np.asarray(c.img).astype(np.float32)
+    yy, xx = np.mgrid[0:64 * k, 0:64 * k]
+    r = np.clip(np.hypot(xx - 32 * k, yy - 32 * k) / (31 * k), 0, 1)
+    light = 0.5 + 0.5 * np.sqrt(1 - r * r)  # a sphere: darker toward its edge
+    a[..., :3] *= light[..., None]
+    a[..., 3] = np.minimum(a[..., 3], disc)
+    c.img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
+    c.d = ImageDraw.Draw(c.img)
+
+
 def draw(name, k):
     w, h = next((fw, fh) for n, fw, fh in FRAMES if n == name)
     c = Canvas(w, h, k)
@@ -404,6 +442,8 @@ def draw(name, k):
         pulley(c)
     elif name == "portal":
         portal(c)
+    elif name == "planet":
+        planet(c)
     else:
         raise KeyError(name)
     return c.img

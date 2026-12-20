@@ -137,7 +137,10 @@ Les éditeurs se présentent comme un petit logiciel (`editors/shared/EditorShel
   s'y rendre.
 * **Panneau droit** – la **BIBLIOTHÈQUE** (catégories, **recherche** sans accents ni majuscules,
   **vignettes** : texture de l'objet, première image de l'animation de l'ennemi, sprite du
-  décor ; variantes prêtes à l'emploi : matériaux, barrières de pouvoir, liquides…) puis
+  décor ; variantes prêtes à l'emploi : matériaux, barrières de pouvoir, liquides…). Un clic
+  choisit l'élément (chaque clic dans la vue en pose un) ; **glisser un élément sur la vue**
+  (2.181) le pose à l'endroit lâché, à sa taille par défaut, sélectionné, et rend l'outil
+  Sélection. Puis
   l'**ENTITÉ** : propriétés de l'objet sélectionné (position, taille, rotation,
   miroir, calque et propriétés propres au type) et **Tester ici** (partie lancée depuis cet
   objet) ; pour une sélection multiple : **aligner** (gauche, centre, droite, haut, centre,

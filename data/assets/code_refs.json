@@ -732,6 +732,7 @@
    "game/gameplay/GameWorld.cpp": 1,
    "game/gameplay/entities/InteractiveEntities.cpp": 1,
    "game/gameplay/entities/Mechanics3.cpp": 1,
+   "game/gameplay/entities/Mechanics7.cpp": 1,
    "ui/screens/RaidGameScene.cpp": 9
   },
   "sounds/pound_dive.wav": {

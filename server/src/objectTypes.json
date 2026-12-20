@@ -2311,6 +2311,81 @@
    "unique": false
   },
   {
+   "category": "Zones & événements",
+   "color": [
+    190,
+    140,
+    255,
+    255
+   ],
+   "help": "Dedans, Nova tombe vers le haut : le plafond devient son sol. Un levier, une plaque ou un récepteur l'allume ou l'éteint (open, close, toggle).",
+   "id": "gravity_zone",
+   "layer": "gameplay",
+   "name": "Zone de gravité inversée",
+   "props": [
+    {
+     "default": true,
+     "key": "active",
+     "label": "Active",
+     "since": "2.181.0",
+     "type": "bool"
+    }
+   ],
+   "resizable": true,
+   "since": "2.181.0",
+   "size": [
+    384.0,
+    256.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Plateformes",
+   "color": [
+    150,
+    200,
+    255,
+    255
+   ],
+   "help": "Dans le cercle de la zone, Nova est attirée vers la planète et en fait le tour ; un saut assez fort la ramène à la gravité du niveau. Laissez son champ libre de murs.",
+   "id": "mini_planet",
+   "layer": "gameplay",
+   "name": "Mini-planète",
+   "props": [
+    {
+     "default": 64.0,
+     "help": "Son champ d'attraction est le cercle de la zone",
+     "key": "core",
+     "label": "Rayon de la planète (px)",
+     "max": 400.0,
+     "min": 8.0,
+     "since": "2.181.0",
+     "step": 4.0,
+     "type": "float"
+    },
+    {
+     "default": 6.0,
+     "help": "Affichage seulement",
+     "key": "spin",
+     "label": "Rotation (°/s)",
+     "max": 90.0,
+     "min": -90.0,
+     "since": "2.181.0",
+     "step": 1.0,
+     "type": "float"
+    }
+   ],
+   "resizable": true,
+   "since": "2.181.0",
+   "size": [
+    320.0,
+    320.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
    "category": "Interactifs",
    "color": [
     120,

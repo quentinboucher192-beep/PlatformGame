@@ -439,7 +439,7 @@ TEST_CASE("Enemy egg: hatching into another entity, it stays the same enemy for 
 
 TEST_CASE("Enemy egg: an enemy without one dies at once, as before") {
     Room r;
-    Enemy* e = r.spawn("mini_rapace", {1400, 700});
+    Enemy* e = r.spawn("mini_rapace", {1400, 700}, "rapace1");  // a level's enemy (2.180: only those count)
     REQUIRE(e != nullptr);
     CHECK(r.hit(e));
     CHECK(!e->alive() && e->eggStage() == 0 && r.w->stats().kills == 1);

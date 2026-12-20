@@ -23228,6 +23228,18 @@
     "Textures des nouvelles mécaniques : caisses, bombe, circuit, interrupteurs, canon, glace, cristaux, portail, blocs de couleur et grilles. Chaque objet a ses variantes et prend la pierre et le métal de la planète. Les portes ordinaires sont des grilles qui montent en s'ouvrant, au lieu d'une image étirée.": "Textures for the new mechanics: crates, bomb, circuit, switches, cannon, ice, crystals, portal, colour blocks and gates. Each object has its own variants and takes the planet's stone and metal. Ordinary doors are now gates that rise as they open, instead of a stretched image.",
     "La fiche d'une planète indique les niveaux débloqués en plus des niveaux terminés.": "A planet's card shows the levels unlocked as well as the levels finished.",
     "Site : le site public et le site de gestion ne font plus qu'un. Un administrateur connecté ouvre l'administration par « Administration » ; les autres comptes ne la voient pas.": "Site: the public site and the management site are now one. A signed-in administrator opens administration through “Administration”; other accounts do not see it.",
-    "Les records des quatre niveaux révisés repartent de zéro ; ceux des autres niveaux sont gardés.": "The records of the four revised levels start again; those of the other levels are kept."
+    "Les records des quatre niveaux révisés repartent de zéro ; ceux des autres niveaux sont gardés.": "The records of the four revised levels start again; those of the other levels are kept.",
+    "Nouvelle mécanique : la zone de gravité inversée. Dedans, Nova tombe vers le haut et marche au plafond ; un levier, une plaque ou un récepteur peut l'allumer ou l'éteindre.": "New mechanic: the reversed gravity zone. Inside it, Nova falls upward and walks on the ceiling; a lever, a plate or a receptor can switch it on or off.",
+    "Nouvelle mécanique : les mini-planètes. Dans leur champ, Nova est attirée vers elles et en fait le tour ; un saut assez fort la libère.": "New mechanic: mini-planets. Within their field, Nova is pulled toward them and walks all the way around; a strong enough jump frees her.",
+    "Éditeur : glissez un élément de la bibliothèque sur la vue pour le poser à cet endroit.": "Editor: drag an item from the library onto the view to place it there.",
+    "Active": "Active",
+    "Affichage seulement": "Display only",
+    "Dans le cercle de la zone, Nova est attirée vers la planète et en fait le tour ; un saut assez fort la ramène à la gravité du niveau. Laissez son champ libre de murs.": "Within the zone's circle, Nova is pulled toward the planet and walks around it; a strong enough jump brings her back to the level's gravity. Keep its field clear of walls.",
+    "Dedans, Nova tombe vers le haut : le plafond devient son sol. Un levier, une plaque ou un récepteur l'allume ou l'éteint (open, close, toggle).": "Inside, Nova falls upward: the ceiling becomes her floor. A lever, a plate or a receptor switches it on or off (open, close, toggle).",
+    "Mini-planète": "Mini-planet",
+    "Rayon de la planète (px)": "Planet radius (px)",
+    "Son champ d'attraction est le cercle de la zone": "Its pull reaches the zone's circle",
+    "Zone de gravité inversée": "Reversed gravity zone",
+    "toggle": "toggle"
   }
 }

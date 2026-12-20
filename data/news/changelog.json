@@ -1,4 +1,9 @@
 {
+  "2.181.0": [
+    "Nouvelle mécanique : la zone de gravité inversée. Dedans, Nova tombe vers le haut et marche au plafond ; un levier, une plaque ou un récepteur peut l'allumer ou l'éteindre.",
+    "Nouvelle mécanique : les mini-planètes. Dans leur champ, Nova est attirée vers elles et en fait le tour ; un saut assez fort la libère.",
+    "Éditeur : glissez un élément de la bibliothèque sur la vue pour le poser à cet endroit."
+  ],
   "2.180.0": [
     "Campagne : les nouvelles mécaniques entrent dans les niveaux. Les Plaines de Givre ont une caisse à porter sur une plaque, les Grottes de Cristal une zone d'obscurité, la Fonderie un mur fissuré et sa bombe, et Sylvanox 2 un circuit logique à deux leviers.",
     "La caisse à porter pèse sur les plaques de pression et les balances, et revient à sa place si elle tombe dans le vide.",

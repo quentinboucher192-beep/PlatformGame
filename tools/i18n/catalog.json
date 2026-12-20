@@ -3473,6 +3473,12 @@
    ]
   },
   {
+   "fr": "Active",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "active",
    "where": [
     "game/GameServices.cpp",
@@ -3485,6 +3491,8 @@
     "game/gameplay/entities/HazardEntities.cpp",
     "game/gameplay/entities/InteractiveEntities.cpp",
     "game/gameplay/entities/Mechanics3.cpp",
+    "game/gameplay/entities/Mechanics7.cpp",
+    "game/gameplay/entities/Mechanics7.h",
     "game/gameplay/entities/PlatformEntities.cpp",
     "game/ghost/StartPosStore.cpp",
     "game/levels/DifficultyRating.cpp",
@@ -4268,6 +4276,12 @@
   },
   {
    "fr": "Affichage automatique à proximité",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Affichage seulement",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -29730,6 +29744,12 @@
    ]
   },
   {
+   "fr": "Dans le cercle de la zone, Nova est attirée vers la planète et en fait le tour ; un saut assez fort la ramène à la gravité du niveau. Laissez son champ libre de murs.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Dans le gouffre de l'abdomen, les anneaux se déroulent.",
    "where": [
     "data/raids/entree_voidworm.json"
@@ -30235,6 +30255,12 @@
   },
   {
    "fr": "Dedans, le monde s'assombrit : seules la lumière de Nova, les lampes et ce qui brille éclairent.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Dedans, Nova tombe vers le haut : le plafond devient son sol. Un levier, une plaque ou un récepteur l'allume ou l'éteint (open, close, toggle).",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -71088,6 +71114,12 @@
    ]
   },
   {
+   "fr": "Mini-planète",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Minidump",
    "where": [
     "engine/core/ReportExtras.cpp",
@@ -76424,6 +76456,18 @@
   },
   {
    "fr": "Nouvelle ligne « Invitation reçue » dans la pause (solo, coop, raid) pour répondre sans attendre la fin de la partie.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Nouvelle mécanique : la zone de gravité inversée. Dedans, Nova tombe vers le haut et marche au plafond ; un levier, une plaque ou un récepteur peut l'allumer ou l'éteindre.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Nouvelle mécanique : les mini-planètes. Dans leur champ, Nova est attirée vers elles et en fait le tour ; un saut assez fort la libère.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -84150,6 +84194,7 @@
     "game/achievements/Achievements.cpp",
     "game/content/AssetCatalogJson.cpp",
     "game/content/ContentDatabase.cpp",
+    "game/gameplay/entities/Mechanics7.cpp",
     "game/levels/LevelData.cpp",
     "game/online/LiveEvents.cpp",
     "packaging/PackageExporter.cpp",
@@ -91808,6 +91853,12 @@
    ]
   },
   {
+   "fr": "Rayon de la planète (px)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Rayon de lueur",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -97025,7 +97076,8 @@
   {
    "fr": "Rotation (°/s)",
    "where": [
-    "editors/enemy_editor/EnemyEditorProperties.cpp"
+    "editors/enemy_editor/EnemyEditorProperties.cpp",
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -104377,6 +104429,12 @@
    "fr": "Son canon chauffe au rouge : gare au laser !",
    "where": [
     "data/enemies/titan.json"
+   ]
+  },
+  {
+   "fr": "Son champ d'attraction est le cercle de la zone",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -111797,6 +111855,14 @@
    "where": [
     "ui/screens/RaidRecapScene.cpp",
     "ui/screens/RaidWorldScene.cpp"
+   ]
+  },
+  {
+   "fr": "toggle",
+   "where": [
+    "game/gameplay/entities/InteractiveEntities.cpp",
+    "game/levels/EventSystem.cpp",
+    "ui/screens/AdminScene.cpp"
    ]
   },
   {
@@ -123792,6 +123858,12 @@
    ]
   },
   {
+   "fr": "Zone de gravité inversée",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "zone de passage",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -134629,6 +134701,12 @@
    "fr": "Éditeur : enregistrement du niveau",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Éditeur : glissez un élément de la bibliothèque sur la vue pour le poser à cet endroit.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {

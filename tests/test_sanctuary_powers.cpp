@@ -130,7 +130,7 @@ TEST_CASE("sanctuary powers: the boomerang goes about 260 px, comes back and hit
     World env;
     GameWorld& w = env.make(flat({"boomerang"}));
     steps(w, 40);
-    Enemy* e = w.spawnEnemy("glowmite", w.player().feet() + Vec2{150, 0}, true, {}, 1.0f);
+    Enemy* e = w.spawnEnemy("glowmite", w.player().feet() + Vec2{150, 0}, true, "mite1", 1.0f);  // a level's enemy (2.180: only those count)
     CHECK(e != nullptr);
     steps(w, 2);
     w.player().facing = 1;

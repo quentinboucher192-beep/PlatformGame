@@ -90,6 +90,9 @@ private:
 
     // ---- editing operations
     std::string createObject(const PaletteEntry& entry, const Rect& rect);
+    /// The item chosen in the library (object, enemy or decor) at `world`; `dropped` (2.181, dragged from the
+    /// library): a traced type gets its default size there too. false: nothing chosen.
+    bool placeFromLibrary(Vec2 world, float grid, bool dropped);
     void deleteSelection();
     void copySelection();
     void paste(Vec2 at);
@@ -392,6 +395,7 @@ private:
     Rect viewport_;
     Tool tool_ = Tool::Select;
     int paletteIndex_ = -1;
+    bool libDrag_ = false;  // 2.181: an item of the library held by the mouse (let go over the view: placed there)
     std::string placeEnemy_;
     std::string placeDecor_;
     Drag drag_ = Drag::None;
