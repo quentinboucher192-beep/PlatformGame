@@ -107,6 +107,47 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
         if (arrows) cam_.center += in.leftStick() * speed;
     }
 
+    // ---- 2.182: a right click on the view (a right drag still pans), the Menu key, Maj+F10 or the gamepad's Y: the
+    // view's menu, at the cursor. The object under it is selected first; the commands are the Édition menu's own.
+    if (inside && in.mousePressed(SDL_BUTTON_RIGHT)) {
+        rightDownAt_ = mouse;
+        rightClick_ = true;
+    }
+    if (rightClick_ && (mouse - rightDownAt_).lengthSq() > 16.0f) rightClick_ = false;
+    const bool clicked = rightClick_ && in.mouseReleased(SDL_BUTTON_RIGHT);
+    if (in.mouseReleased(SDL_BUTTON_RIGHT)) rightClick_ = false;
+    const bool keyMenu = !clicked && shell_.contextKeyPressed() && !explorer_.ownsKeys() && drag_ == Drag::None && pickTarget_.empty();
+    if ((clicked && inside) || keyMenu) {
+        Vec2 at = mouse, w = world;
+        if (clicked) {
+            const std::string hit = objectAt(world);
+            if (!hit.empty() && !selection_.count(hit)) selection_ = {hit};
+        } else {
+            if (LevelObject* p = primary()) w = p->rect.center();
+            else w = cam_.center;
+            at = view.toScreen(w);
+        }
+        std::vector<shell::MenuItem> items;
+        const auto copyOf = [&](const std::vector<shell::Menu>& menus, const char* menu, const char* id) {
+            for (const shell::Menu& m : menus)
+                if (m.id == menu)
+                    for (const shell::MenuItem& it : m.items)
+                        if (it.id == id) items.push_back(it);
+        };
+        const std::vector<shell::Menu> menus = buildMenus();
+        const bool editable = !readOnly_;
+        items.push_back(shell::command("props", "Propriétés", "", [this] { entityOpen_ = true; }, !selection_.empty()));
+        items.push_back(shell::separator());
+        for (const char* id : {"cut", "copy"}) copyOf(menus, "edit", id);
+        items.push_back(shell::command("pastehere", "Coller ici", "", [this, w] { paste(w); }, !clipboard_.empty() && editable));
+        for (const char* id : {"dup", "delete"}) copyOf(menus, "edit", id);
+        items.push_back(shell::separator());
+        for (const char* id : {"rotate", "flip", "group", "ungroup"}) copyOf(menus, "edit", id);
+        items.push_back(shell::separator());
+        items.push_back(shell::command("testhere", "Tester d'ici", "", [this, w] { testFrom(w); }));
+        shell_.context.open(at, std::move(items), keyMenu);
+    }
+
     hovered_ = inside && drag_ == Drag::None ? objectAt(world) : hovered_;
     if (!inside && drag_ == Drag::None) hovered_.clear();
 

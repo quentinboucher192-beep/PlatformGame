@@ -395,6 +395,8 @@ private:
     Rect viewport_;
     Tool tool_ = Tool::Select;
     int paletteIndex_ = -1;
+    Vec2 rightDownAt_;
+    bool rightClick_ = false;  // 2.182: the right button went down on the view and has not moved (a drag pans)
     bool libDrag_ = false;  // 2.181: an item of the library held by the mouse (let go over the view: placed there)
     std::string placeEnemy_;
     std::string placeDecor_;

@@ -22037,6 +22037,7 @@
     "server/site/classements.html",
     "server/site/communaute.html",
     "server/site/communaute.js",
+    "server/site/index.html",
     "ui/screens/AdminCreations.cpp",
     "ui/screens/OnlineAccountScene.cpp",
     "ui/screens/OnlineSettingsScene.cpp"
@@ -22095,12 +22096,6 @@
    "fr": "Classements mondiaux, records vérifiés et globe interactif",
    "where": [
     "ui/screens/OnlineAccountScene.cpp"
-   ]
-  },
-  {
-   "fr": "Classements publics",
-   "where": [
-    "server/site/index.html"
    ]
   },
   {
@@ -23061,6 +23056,12 @@
    "where": [
     "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Coller ici",
+   "where": [
+    "editors/level_editor/LevelEditorViewport.cpp"
    ]
   },
   {
@@ -26612,7 +26613,8 @@
   {
    "fr": "COSMIC PLATFORMER · le même compte que dans le jeu ; le jeu reste jouable sans compte et sans Internet.",
    "where": [
-    "server/site/communaute.html"
+    "server/site/communaute.html",
+    "server/site/index.html"
    ]
   },
   {
@@ -88180,6 +88182,7 @@
     "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorPanels.cpp",
+    "editors/level_editor/LevelEditorViewport.cpp",
     "server/site/editor.js"
    ]
   },
@@ -111022,6 +111025,12 @@
    "fr": "Tester Asterion › « Simuler un raid complet » : tout le raid de clan en local, les sept branches (vestiaire compris) puis le Cœur d'Asterion avec tous les groupes. Événements du monde, carte du titan, zones terminées, contributions, groupes éliminés et renforts comme dans un vrai raid ; rejoignez la place libre de n'importe quel groupe ou regardez-le depuis la pause. TEST LOCAL : rien n'est envoyé (aucun appel réseau, aucun résultat, aucune récompense).",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Tester d'ici",
+   "where": [
+    "editors/level_editor/LevelEditorViewport.cpp"
    ]
   },
   {

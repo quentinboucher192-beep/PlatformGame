@@ -23240,6 +23240,8 @@
     "Rayon de la planète (px)": "Planet radius (px)",
     "Son champ d'attraction est le cercle de la zone": "Its pull reaches the zone's circle",
     "Zone de gravité inversée": "Reversed gravity zone",
-    "toggle": "toggle"
+    "toggle": "toggle",
+    "Coller ici": "Paste here",
+    "Tester d'ici": "Test from here"
   }
 }
