@@ -8648,6 +8648,12 @@
    ]
   },
   {
+   "fr": "Attente avant le tir (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Attente de la limite d'images",
    "where": [
     "engine/core/Perf.cpp"
@@ -16188,6 +16194,12 @@
    "fr": "CANDIDATURES REÇUES · {0}",
    "where": [
     "ui/screens/ClanScene.cpp"
+   ]
+  },
+  {
+   "fr": "Canon",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -28728,6 +28740,12 @@
    ]
   },
   {
+   "fr": "Câble d'un coin de la boîte à l'autre : attrapé en l'air, Nova glisse jusqu'au bout ; un saut la fait lâcher.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Côte d'Ivoire",
    "where": [
     "data/online/countries.json",
@@ -31274,6 +31292,12 @@
    ]
   },
   {
+   "fr": "Descend vers",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Descendez dans les grottes et suivez le signal.",
    "where": [
     "data/levels/glacior_02.json"
@@ -32163,6 +32187,12 @@
    "fr": "Distance du lien",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Distance parcourue tout droit avant de retomber",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -56136,6 +56166,12 @@
    ]
   },
   {
+   "fr": "La droite",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "La durée d'un appui",
    "where": [
     "game/tas/TasAdvice.cpp"
@@ -56497,6 +56533,12 @@
    "fr": "La gardienne du Cadran Central, sous le dôme de l'Échappement : une chevalière de porcelaine blanche et d'or dont le visage est un cadran d'horloge, sa lance la grande aiguille, son épée la petite. Gigaboss d'un raid de clan, pour huit joueurs : chaque heure annoncée par son chiffre déclenche la loi d'un monde (les ronces, le gel, la boucle, le rebours, la mémoire, l'instabilité), elle observe les joueurs et choisit l'heure qui les contre, ses aiguilles géantes balaient l'arène, et à midi seules quelques cases du cadran sont sûres : tenez-les toutes pour la remettre à l'heure.",
    "where": [
     "data/enemies/sentinelle_cadran.json"
+   ]
+  },
+  {
+   "fr": "La gauche",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -60934,6 +60976,12 @@
    ]
   },
   {
+   "fr": "Le haut",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Le haut du rectangle sur le sol (comme un tapis roulant) : Nova y est lancée dans son sens et garde l'élan en sautant (sauts longs).",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -60949,6 +60997,18 @@
    "fr": "Le haut et le bas s'échangent : la moitié de l'arène va tomber vers la voûte !",
    "where": [
     "data/raids/asterion/jambe_gauche/zone_8.json"
+   ]
+  },
+  {
+   "fr": "Le haut à droite",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Le haut à gauche",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -76295,6 +76355,12 @@
    ]
   },
   {
+   "fr": "Nova y entre, il la garde un instant puis la tire tout droit dans sa direction.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "NovaRider",
    "where": [
     "ui/screens/OnlineAccountScene.cpp"
@@ -86003,6 +86069,12 @@
    ]
   },
   {
+   "fr": "Portée (px)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Portée d'attaque",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -90962,6 +91034,8 @@
     "game/enemies/EnemyDefinition.cpp",
     "game/enemies/EnemyMechanicsJson.cpp",
     "game/enemies/EnemyPackage.cpp",
+    "game/gameplay/entities/Mechanics4.cpp",
+    "game/levels/ObjectTypes.cpp",
     "game/powers/PowerStats.cpp",
     "game/raid/AsterionHeartRoutine.cpp",
     "game/raid/ForgeronRoutine.cpp",
@@ -110903,6 +110977,12 @@
    ]
   },
   {
+   "fr": "Tire vers",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Tirs",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
@@ -113947,6 +114027,12 @@
    "fr": "Type détecté : {0}",
    "where": [
     "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Tyrolienne",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -120464,6 +120550,12 @@
   },
   {
    "fr": "Vitesse du temps (x)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Vitesse du tir (px/s)",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -134015,7 +134107,7 @@
    ]
   },
   {
-   "fr": "Éditeur : 14 nouvelles mécaniques — mur de lave qui avance vers la droite ou la gauche, porte à chrono, blocs rouges et bleus avec leur interrupteur, plateformes au rythme, accélérateurs, blocs à pousser, glace qui fond, sol qui s'efface derrière soi, courants, clés et portes de couleur, portails reliés.",
+   "fr": "Éditeur : 16 nouvelles mécaniques — mur de lave qui avance vers la droite ou la gauche, porte à chrono, blocs rouges et bleus avec leur interrupteur, plateformes au rythme, accélérateurs, blocs à pousser, glace qui fond, sol qui s'efface derrière soi, courants, clés et portes de couleur, portails reliés, canons qui tirent Nova tout droit, tyroliennes.",
    "where": [
     "data/news/changelog.json"
    ]

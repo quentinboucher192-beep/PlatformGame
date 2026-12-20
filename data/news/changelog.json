@@ -1,6 +1,6 @@
 {
   "2.176.0": [
-    "Éditeur : 14 nouvelles mécaniques — mur de lave qui avance vers la droite ou la gauche, porte à chrono, blocs rouges et bleus avec leur interrupteur, plateformes au rythme, accélérateurs, blocs à pousser, glace qui fond, sol qui s'efface derrière soi, courants, clés et portes de couleur, portails reliés.",
+    "Éditeur : 16 nouvelles mécaniques — mur de lave qui avance vers la droite ou la gauche, porte à chrono, blocs rouges et bleus avec leur interrupteur, plateformes au rythme, accélérateurs, blocs à pousser, glace qui fond, sol qui s'efface derrière soi, courants, clés et portes de couleur, portails reliés, canons qui tirent Nova tout droit, tyroliennes.",
     "Les tapis roulants tournent maintenant seuls dans n'importe quel niveau (vitesse réglable), et une caisse posée sur une plaque de pression la garde enfoncée.",
     "Campagne : tapis et caisse à pousser dans La Fonderie Primordiale, tapis des Anciens dans Le Cœur de la Machine, dalle au rythme du cristal dans Les Grottes de Cristal, barrière rouge et son interrupteur dans La Canopée des Spores, clé de glace et sa grille dans Le Bastion Gelé (leurs records repartent à zéro).",
     "Éditeur : la recherche de la bibliothèque trouve aussi un élément par ce qu'il fait (« clé », « pousser », « lave »…), et la barre d'état dit à chaque instant ce que fait la souris (poser, tracer, choisir, déplacer, effacer).",

@@ -589,6 +589,7 @@
   "sounds/explosion.wav": {
    "game/enemies/DragonAttacks.cpp": 1,
    "game/enemies/EnemyAttacks.cpp": 1,
+   "game/gameplay/entities/Mechanics4.cpp": 1,
    "game/gameplay/entities/PlatformEntities.cpp": 1
   },
   "sounds/fireball.wav": {
@@ -628,6 +629,7 @@
    "game/raid/TitanusRoutine.cpp": 2
   },
   "sounds/grapple_hit.wav": {
+   "game/gameplay/entities/Mechanics4.cpp": 2,
    "game/powers/PowersExtra.cpp": 1
   },
   "sounds/gravity_well.wav": {

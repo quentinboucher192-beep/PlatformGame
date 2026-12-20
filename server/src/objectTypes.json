@@ -1968,6 +1968,129 @@
   {
    "category": "Interactifs",
    "color": [
+    255,
+    170,
+    70,
+    255
+   ],
+   "help": "Nova y entre, il la garde un instant puis la tire tout droit dans sa direction.",
+   "id": "cannon",
+   "layer": "gameplay",
+   "name": "Canon",
+   "props": [
+    {
+     "default": "up",
+     "key": "dir",
+     "label": "Tire vers",
+     "optionLabels": [
+      "Le haut",
+      "Le haut à droite",
+      "Le haut à gauche",
+      "La droite",
+      "La gauche"
+     ],
+     "options": [
+      "up",
+      "up_right",
+      "up_left",
+      "right",
+      "left"
+     ],
+     "since": "2.176.0",
+     "type": "enum"
+    },
+    {
+     "default": 700.0,
+     "key": "speed",
+     "label": "Vitesse du tir (px/s)",
+     "max": 1400.0,
+     "min": 200.0,
+     "since": "2.176.0",
+     "step": 50.0,
+     "type": "float"
+    },
+    {
+     "default": 240.0,
+     "help": "Distance parcourue tout droit avant de retomber",
+     "key": "range",
+     "label": "Portée (px)",
+     "max": 1200.0,
+     "min": 32.0,
+     "since": "2.176.0",
+     "step": 16.0,
+     "type": "float"
+    },
+    {
+     "default": 0.35,
+     "key": "delay",
+     "label": "Attente avant le tir (s)",
+     "max": 2.0,
+     "min": 0.0,
+     "since": "2.176.0",
+     "step": 0.05,
+     "type": "float"
+    }
+   ],
+   "resizable": true,
+   "since": "2.176.0",
+   "size": [
+    32.0,
+    32.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Interactifs",
+   "color": [
+    170,
+    180,
+    210,
+    255
+   ],
+   "help": "Câble d'un coin de la boîte à l'autre : attrapé en l'air, Nova glisse jusqu'au bout ; un saut la fait lâcher.",
+   "id": "zipline",
+   "layer": "gameplay",
+   "name": "Tyrolienne",
+   "props": [
+    {
+     "default": "right",
+     "key": "dir",
+     "label": "Descend vers",
+     "optionLabels": [
+      "La droite",
+      "La gauche"
+     ],
+     "options": [
+      "right",
+      "left"
+     ],
+     "since": "2.176.0",
+     "type": "enum"
+    },
+    {
+     "default": 260.0,
+     "key": "speed",
+     "label": "Vitesse (px/s)",
+     "max": 800.0,
+     "min": 60.0,
+     "since": "2.176.0",
+     "step": 10.0,
+     "type": "float"
+    }
+   ],
+   "resizable": true,
+   "since": "2.176.0",
+   "size": [
+    256.0,
+    64.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Interactifs",
+   "color": [
     57,
     240,
     216,

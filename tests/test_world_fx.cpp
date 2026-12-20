@@ -198,6 +198,7 @@ const Part kKept[] = {
     // shortcut: the 2.176 mechanics are drawn in shapes until their sheets exist (tools/assetgen); convert them then.
     {"game/gameplay/entities/MechanicEntities.cpp", nullptr, nullptr, nullptr, "les mécaniques 2.176, en attendant leurs planches"},
     {"game/gameplay/entities/Mechanics3.cpp", nullptr, nullptr, nullptr, "les mécaniques 2.176, en attendant leurs planches"},
+    {"game/gameplay/entities/Mechanics4.cpp", nullptr, nullptr, nullptr, "les mécaniques 2.176, en attendant leurs planches"},
     {"game/gameplay/entities/InteractiveEntities.cpp", "void LeverEntity::render(", "// 2.176: its countdown", "ctx.lights.add({bar.x",
      "le compte à rebours du levier à chrono (une jauge)"},
     {"ui/screens/CosmeticFx.cpp", "void drawCustomFrame(", nullptr, nullptr, "les cadres d'avatar (interface)"},

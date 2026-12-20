@@ -5,6 +5,7 @@
 #include "game/gameplay/entities/ClockworkEntities.h"
 #include "game/gameplay/entities/Entities.h"
 #include "game/gameplay/entities/Mechanics3.h"
+#include "game/gameplay/entities/Mechanics4.h"
 
 namespace cosmic {
 
@@ -87,6 +88,8 @@ std::map<std::string, EntityFactory::Creator>& EntityFactory::registry() {
         {"color_key", make<ColorKeyEntity>()},
         {"key_door", make<KeyDoorEntity>()},
         {"portal", make<PortalEntity>()},
+        {"cannon", make<CannonEntity>()},
+        {"zipline", make<ZiplineEntity>()},
     };
     return r;
 }

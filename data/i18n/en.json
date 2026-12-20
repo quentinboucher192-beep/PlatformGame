@@ -23103,7 +23103,6 @@
     "Vent ou courant d'eau : emporte Nova dans son sens tant qu'elle est dedans.": "Wind or water current: carries Nova along its direction while she is inside.",
     "Vers le bas": "Downwards",
     "orange": "orange",
-    "Éditeur : 14 nouvelles mécaniques — mur de lave qui avance vers la droite ou la gauche, porte à chrono, blocs rouges et bleus avec leur interrupteur, plateformes au rythme, accélérateurs, blocs à pousser, glace qui fond, sol qui s'efface derrière soi, courants, clés et portes de couleur, portails reliés.": "Editor: 14 new mechanics — a lava wall moving right or left, a timed door, red and blue blocks with their switch, beat platforms, boost pads, push blocks, melting ice, a floor that vanishes behind you, currents, coloured keys and doors, linked portals.",
     "Les tapis roulants tournent maintenant seuls dans n'importe quel niveau (vitesse réglable), et une caisse posée sur une plaque de pression la garde enfoncée.": "Conveyor belts now run by themselves in any level (adjustable speed), and a crate left on a pressure plate keeps it pressed.",
     "Campagne : tapis et caisse à pousser dans La Fonderie Primordiale, tapis des Anciens dans Le Cœur de la Machine, dalle au rythme du cristal dans Les Grottes de Cristal (leurs records repartent à zéro).": "Campaign: belts and a crate to push in The Primordial Foundry, the Ancients' belts in The Heart of the Machine, a slab pulsing with the crystal in The Crystal Caves (their records start over).",
     "Éditeur : la recherche de la bibliothèque trouve aussi un élément par ce qu'il fait (« clé », « pousser », « lave »…).": "Editor: the library search also finds an item by what it does (\"key\", \"push\", \"lava\"…).",
@@ -23119,6 +23118,21 @@
     "La clé bleue, sur le pont qui s'effrite, ouvre la grille de glace plus loin.": "The blue key, on the crumbling bridge, opens the ice gate further on.",
     "Une barrière rouge ! Sautez dans l'interrupteur : le rouge s'éteint, le bleu s'allume.": "A red barrier! Jump into the switch: red goes out, blue lights up.",
     "Campagne : tapis et caisse à pousser dans La Fonderie Primordiale, tapis des Anciens dans Le Cœur de la Machine, dalle au rythme du cristal dans Les Grottes de Cristal, barrière rouge et son interrupteur dans La Canopée des Spores, clé de glace et sa grille dans Le Bastion Gelé (leurs records repartent à zéro).": "Campaign: conveyors and a crate to push in The Primordial Foundry, the Ancients' conveyors in The Heart of the Machine, a crystal beat slab in The Crystal Caves, a red barrier and its switch in The Spore Canopy, an ice key and its gate in The Frozen Bastion (their records start again from zero).",
-    "Éditeur : la recherche de la bibliothèque trouve aussi un élément par ce qu'il fait (« clé », « pousser », « lave »…), et la barre d'état dit à chaque instant ce que fait la souris (poser, tracer, choisir, déplacer, effacer).": "Editor: the library search also finds an item by what it does (“key”, “push”, “lava”…), and the status bar tells at every moment what the mouse does (place, draw, select, move, delete)."
+    "Éditeur : la recherche de la bibliothèque trouve aussi un élément par ce qu'il fait (« clé », « pousser », « lave »…), et la barre d'état dit à chaque instant ce que fait la souris (poser, tracer, choisir, déplacer, effacer).": "Editor: the library search also finds an item by what it does (“key”, “push”, “lava”…), and the status bar tells at every moment what the mouse does (place, draw, select, move, delete).",
+    "Tire vers": "Shoots toward",
+    "Le haut": "Up",
+    "Le haut à droite": "Up and right",
+    "Le haut à gauche": "Up and left",
+    "Vitesse du tir (px/s)": "Shot speed (px/s)",
+    "Portée (px)": "Range (px)",
+    "Distance parcourue tout droit avant de retomber": "Distance travelled straight before falling",
+    "Attente avant le tir (s)": "Wait before the shot (s)",
+    "Nova y entre, il la garde un instant puis la tire tout droit dans sa direction.": "Nova climbs in; it holds her a moment, then shoots her straight along its aim.",
+    "Tyrolienne": "Zip line",
+    "Descend vers": "Goes down toward",
+    "La droite": "Right",
+    "La gauche": "Left",
+    "Câble d'un coin de la boîte à l'autre : attrapé en l'air, Nova glisse jusqu'au bout ; un saut la fait lâcher.": "A cable from one corner of the box to the other: caught in the air, Nova slides to its end; a jump lets go.",
+    "Éditeur : 16 nouvelles mécaniques — mur de lave qui avance vers la droite ou la gauche, porte à chrono, blocs rouges et bleus avec leur interrupteur, plateformes au rythme, accélérateurs, blocs à pousser, glace qui fond, sol qui s'efface derrière soi, courants, clés et portes de couleur, portails reliés, canons qui tirent Nova tout droit, tyroliennes.": "Editor: 16 new mechanics — a lava wall moving right or left, a timed door, red and blue blocks with their switch, beat platforms, boost pads, push blocks, melting ice, a floor that vanishes behind you, currents, coloured keys and doors, linked portals, cannons that shoot Nova straight, zip lines."
   }
 }

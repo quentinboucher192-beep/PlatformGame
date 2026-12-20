@@ -392,3 +392,5 @@ Règles de simulation (`kSimulationVersion` 29, coop 12), toutes dans la palette
 | `color_key` | clé de couleur (`color` : `red`, `blue`, `green`, `yellow`) ramassée en la touchant ; gardée même après une mort |
 | `key_door` | porte de couleur : s'ouvre pour de bon quand un joueur la touche avec une clé de sa couleur (la clé est dépensée) ; action `open` |
 | `portal` | portail relié à `link` (id d'un autre portail) : on ressort en bas de l'autre, avec son élan ; il faut en sortir avant qu'il ne reprenne le joueur |
+| `cannon` | canon : le joueur qui le touche y est tenu `delay` s, puis tiré tout droit vers `dir` (`up`, `up_right`, `up_left`, `right`, `left`) à `speed` px/s sur `range` px (comme un dash), et retombe |
+| `zipline` | tyrolienne du coin haut-gauche de la boîte au coin bas-droit (`dir` `right`) ou du haut-droit au bas-gauche (`left`) : attrapée en l'air, elle emporte le joueur jusqu'au bout à `speed` px/s ; un saut la fait lâcher |

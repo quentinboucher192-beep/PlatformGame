@@ -8,6 +8,7 @@
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/entities/Entities.h"
 #include "game/gameplay/entities/Mechanics3.h"
+#include "game/gameplay/entities/Mechanics4.h"
 #include "tests/TestFramework.h"
 
 using namespace cosmic;
@@ -272,4 +273,54 @@ TEST_CASE("mechanics 2.176: a portal sends Nova out of the linked one, not strai
     CHECK(w.player().box.x > 1300.0f);
     run(w, 60);  // standing in « b » does not send her back
     CHECK(w.player().box.x > 1300.0f);
+}
+
+TEST_CASE("mechanics 2.176: a cannon holds Nova, then shoots her straight along its aim") {
+    World env;
+    GameWorld& w = env.make(level({obj("gun", "cannon", {240, 768, 32, 32}, {{"dir", "up"}, {"delay", 1.0}, {"range", 240.0}})}));
+    PlayerInput right;
+    right.held[static_cast<int>(Action::MoveRight)] = true;
+    right.move.x = 1;
+    run(w, 60, right);
+    run(w, 20);  // held in its middle, however long she waits there
+    CHECK(std::abs(w.player().box.center().x - 256.0f) < 2.0f);
+    CHECK(std::abs(w.player().box.center().y - 784.0f) < 2.0f);
+    float top = w.player().box.y;
+    for (int i = 0; i < 160; ++i) run(w, 1), top = std::min(top, w.player().box.y);  // its 1 s wait, then the shot
+    CHECK(top < 768.0f - 180.0f);  // shot up its range
+    run(w, 240, right);            // steered aside on the way down, not caught again
+    CHECK(w.player().grounded());
+    CHECK(w.player().box.x > 300.0f);
+}
+
+TEST_CASE("mechanics 2.176: a zip line carries Nova caught in the air to its end, a jump lets go") {
+    World env;
+    const LevelData lv = level({obj("zip", "zipline", {300, 560, 600, 140}, {{"dir", "right"}, {"speed", 260.0}})});
+    GameWorld& w = env.make(lv);
+    auto* zip = dynamic_cast<ZiplineEntity*>(w.entity("zip"));
+    CHECK(zip != nullptr);
+    if (!zip) return;
+    w.player().teleportTo({400, 540});
+    for (int i = 0; i < 120 && !zip->riding(0); ++i) run(w, 1);
+    CHECK(zip->riding(0));
+    const float x = w.player().box.x;
+    run(w, 60);
+    CHECK(zip->riding(0));
+    CHECK(w.player().box.x > x + 100.0f);  // down the line, not falling
+    CHECK(!w.player().grounded());
+    run(w, 300);
+    CHECK(!zip->riding(0));  // let go at its end
+    CHECK(w.player().box.x > 880.0f);
+
+    GameWorld& w2 = env.make(lv);
+    auto* zip2 = dynamic_cast<ZiplineEntity*>(w2.entity("zip"));
+    w2.player().teleportTo({400, 540});
+    for (int i = 0; i < 120 && zip2 && !zip2->riding(0); ++i) run(w2, 1);
+    run(w2, 10);
+    CHECK((zip2 && zip2->riding(0)));
+    PlayerInput jump;
+    jump.pressed[static_cast<int>(Action::Jump)] = jump.held[static_cast<int>(Action::Jump)] = true;
+    run(w2, 1, jump);
+    run(w2, 2);
+    CHECK((zip2 && !zip2->riding(0)));
 }

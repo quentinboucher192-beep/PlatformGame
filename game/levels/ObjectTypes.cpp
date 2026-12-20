@@ -843,6 +843,33 @@ std::vector<ObjectTypeInfo> build() {
     }
     {
         ObjectTypeInfo t;
+        t.id = "cannon";
+        t.name = "Canon";
+        t.category = ObjCategory::Interactive;
+        t.defaultSize = {32, 32};
+        t.editorColor = {255, 170, 70, 255};
+        t.props = {pEnum("dir", "Tire vers", "up", {"up", "up_right", "up_left", "right", "left"},
+                         {"Le haut", "Le haut à droite", "Le haut à gauche", "La droite", "La gauche"}),
+                   pFloat("speed", "Vitesse du tir (px/s)", 700, 200, 1400, 50),
+                   pFloat("range", "Portée (px)", 240, 32, 1200, 16, "Distance parcourue tout droit avant de retomber"),
+                   pFloat("delay", "Attente avant le tir (s)", 0.35f, 0, 2, 0.05f)};
+        t.help = "Nova y entre, il la garde un instant puis la tire tout droit dans sa direction.";
+        add(t);
+    }
+    {
+        ObjectTypeInfo t;
+        t.id = "zipline";
+        t.name = "Tyrolienne";
+        t.category = ObjCategory::Interactive;
+        t.defaultSize = {256, 64};
+        t.editorColor = {170, 180, 210, 255};
+        t.props = {pEnum("dir", "Descend vers", "right", {"right", "left"}, {"La droite", "La gauche"}),
+                   pFloat("speed", "Vitesse (px/s)", 260, 60, 800, 10)};
+        t.help = "Câble d'un coin de la boîte à l'autre : attrapé en l'air, Nova glisse jusqu'au bout ; un saut la fait lâcher.";
+        add(t);
+    }
+    {
+        ObjectTypeInfo t;
         t.id = "receptor";
         t.name = "Récepteur d'énergie";
         t.category = ObjCategory::Interactive;
@@ -1046,6 +1073,8 @@ std::vector<PaletteEntry> buildPalette() {
     add("Clé rouge", "color_key", {{"color", "red"}});
     add("Porte à clé rouge", "key_door", {{"color", "red"}});
     add("Portail", "portal");
+    add("Canon", "cannon");
+    add("Tyrolienne", "zipline");
     add("Tapis roulant", "conveyor", {{"speed", 90}}, {128, 8});
     add("Mur de lave", "damage_zone", {{"style", "rising"}, {"dir", "right"}, {"active", false}, {"speeds", "0:3"}, {"maxGap", 30}}, {3200, 480});
     add("Zone de ralentissement", "slow_zone");
