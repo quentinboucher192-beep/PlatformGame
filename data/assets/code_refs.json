@@ -1126,6 +1126,12 @@
   "sprites/objects/liquid_acid.png": {
    "ui/screens/StatisticsScene.cpp": 1
   },
+  "sprites/objects/mechanics.json": {
+   "game/gameplay/entities/MechanicArt.cpp": 1
+  },
+  "sprites/objects/mechanics.png": {
+   "game/gameplay/entities/MechanicArt.cpp": 1
+  },
   "sprites/objects/moving_platform.png": {
    "game/gameplay/entities/PlatformEntities.cpp": 1,
    "game/levels/ObjectTypes.cpp": 1

@@ -9,6 +9,7 @@
 #include "engine/core/DetMath.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/entities/Entities.h"
+#include "game/gameplay/entities/Mechanics6.h"
 
 namespace cosmic {
 
@@ -69,7 +70,7 @@ void BalanceEntity::fixedUpdate(GameWorld& w, float dt) {
             if (pl.alive() && pl.groundCollider() == col_[s]) ++weight[s];
         });
         for (const auto& e : w.entities())
-            if (auto* b = dynamic_cast<const PushBlockEntity*>(e.get());
+            if (const LevelEntity* b = dynamic_cast<const PushBlockEntity*>(e.get()) ? e.get() : dynamic_cast<const CarryBlockEntity*>(e.get());
                 b && std::abs(b->box.bottom() - p.y) <= 3.0f && b->box.right() > p.x && b->box.x < p.right())
                 ++weight[s];
     }
@@ -96,14 +97,17 @@ void BalanceEntity::render(RenderContext& ctx) {
     ctx.r.drawWorldLine(b, {r.center().x, r.y}, metal, 1.5f);
     ctx.r.fillWorldCircle(top, 5.0f, metal);
     for (const Rect& p : {l, r}) {
-        ctx.r.fillWorldRect(p, wood);
+        mechart::tile(ctx, "panel", 3, p, mechart::seedOf(id()) + (p.x < box.center().x ? 0U : 7U), wood);
         ctx.r.fillWorldRect({p.x, p.y, p.w, 3.0f}, metal);
     }
 }
 
 // ------------------------------------------------------------------------- cracked wall
 
-void CrackedWallEntity::init(GameWorld& w) { collider_ = w.physics().add(box, ColliderKind::Solid, ColliderTag::None, this); }
+void CrackedWallEntity::init(GameWorld& w) {
+    collider_ = w.physics().add(box, ColliderKind::Solid, ColliderTag::None, this);
+    look_ = mechart::lookNear(w, box);
+}
 
 void CrackedWallEntity::shatter(GameWorld& w) {
     if (broken_) return;
@@ -122,14 +126,11 @@ bool CrackedWallEntity::handleAction(GameWorld& w, const std::string& action, co
 
 void CrackedWallEntity::render(RenderContext& ctx) {
     if (broken_ && !ctx.editor) return;
-    // Stones with dark cracks across them.
-    ctx.r.fillWorldRect(box, Color{96, 90, 104, broken_ ? uint8_t(90) : uint8_t(255)});
-    const Color crack{30, 26, 36, 255};
-    for (float y = box.y + 10.0f; y < box.bottom() - 6.0f; y += 22.0f) {
-        const float x = box.x + box.w * (0.3f + 0.4f * std::fmod(y * 0.37f, 1.0f));
-        ctx.r.drawWorldLine({x, y}, {x + box.w * 0.2f, y + 9.0f}, crack, 2.0f);
-        ctx.r.drawWorldLine({x, y}, {x - box.w * 0.25f, y + 12.0f}, crack, 1.5f);
-    }
+    // 2.181: the planet's own stone, a little paler, with cracks across it (a variant per cell): it reads as a weak spot.
+    const uint8_t a = broken_ ? uint8_t(90) : uint8_t(255);
+    const uint32_t seed = mechart::seedOf(id());
+    mechart::fillMaterial(ctx, look_, box, seed, Color{255, 246, 236, a});
+    mechart::tile(ctx, "crack", 4, box, seed, Color{255, 255, 255, a});
 }
 
 // ------------------------------------------------------------------------- bomb
@@ -189,16 +190,14 @@ void BombEntity::fixedUpdate(GameWorld& w, float dt) {
 
 void BombEntity::render(RenderContext& ctx) {
     const Vec2 c = box.center();
-    const float r = std::min(box.w, box.h) * 0.45f;
+    const float s = std::min(box.w, box.h);
     if (boom_ > 0.0f) ctx.r.drawWorldGlow(c, obj_.prop<float>("radius", 64.0f) * (1.2f - 0.4f * boom_), Color{255, 170, 70, 255}.withAlphaF(boom_));
     if (gone_ > 0.0f && !ctx.editor) return;
     const bool blink = fuse_ >= 0.0f && std::fmod(t_, fuse_ < 0.6f ? 0.12f : 0.3f) < 0.06f;
-    ctx.r.fillWorldCircle(c, r, blink ? Color{255, 90, 70, 255} : Color{40, 42, 56, 255});
-    ctx.r.drawWorldCircle(c, r, Color{120, 126, 150, 255}, 1.5f);
-    const Vec2 tip{c.x + r * 0.5f, c.y - r * 1.2f};
-    ctx.r.drawWorldLine({c.x + r * 0.3f, c.y - r * 0.8f}, tip, Color{170, 140, 100, 255}, 2.0f);
+    mechart::draw(ctx, fuse_ >= 0.0f ? "bomb_lit" : "bomb", Rect::fromCenter(c, {s, s}), blink ? Color{255, 150, 140, 255} : Color::white());
     if (fuse_ >= 0.0f) {
-        ctx.r.fillWorldCircle(tip, 2.5f + dmath::sin(t_ * 30.0f), Color{255, 210, 90, 255});
+        const Vec2 tip{c.x + s * 0.25f, c.y - s * 0.43f};
+        ctx.r.fillWorldCircle(tip, 1.5f + dmath::sin(t_ * 30.0f), Color{255, 230, 140, 255});
         ctx.lights.add(tip, 40.0f, Color{255, 170, 70, 255});
     }
 }

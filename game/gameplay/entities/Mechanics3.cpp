@@ -76,10 +76,7 @@ void MeltIceEntity::render(RenderContext& ctx) {
     const float k = std::clamp(melt_ / std::max(0.1f, obj_.prop<float>("melt", 1.2f)), 0.0f, 1.0f);
     const float h = box.h * (1.0f - 0.35f * k);  // it sags as it melts
     const Rect b{box.x, box.bottom() - h, box.w, h};
-    ctx.r.fillWorldRect(b, Color{150, 215, 245, static_cast<uint8_t>(230 - 120 * k)});
-    ctx.r.fillWorldRect({b.x, b.y, b.w, 3.0f}, Color{235, 250, 255, 230});
-    for (float x = b.x + 6.0f; x < b.right() - 4.0f; x += 14.0f)
-        ctx.r.drawWorldLine({x, b.y + 4.0f}, {x + 4.0f, b.bottom() - 3.0f}, Color{255, 255, 255, 90}, 1.0f);
+    mechart::tile(ctx, "ice", 3, b, mechart::seedOf(id()), Color{255, 255, 255, static_cast<uint8_t>(255 - 120 * k)});
     if (k > 0.0f)
         for (float x = b.x + 5.0f; x < b.right(); x += 11.0f)
             ctx.r.fillWorldRect({x, b.bottom(), 2.0f, 3.0f + 6.0f * k}, Color{170, 230, 255, static_cast<uint8_t>(200 * k)});
@@ -148,6 +145,7 @@ void VanishFloorEntity::digest(std::vector<float>& out) const {
 void VanishFloorEntity::render(RenderContext& ctx) {
     const size_t n = std::max<size_t>(1, tiles_.empty() ? static_cast<size_t>(std::lround(box.w / 16.0f)) : tiles_.size());
     const float tw = box.w / static_cast<float>(n);
+    const uint32_t seed = mechart::seedOf(id());
     for (size_t i = 0; i < n; ++i) {
         const Rect r{box.x + tw * static_cast<float>(i), box.y, tw, box.h};
         const Tile t = i < tiles_.size() ? tiles_[i] : Tile{};
@@ -155,12 +153,12 @@ void VanishFloorEntity::render(RenderContext& ctx) {
             ctx.r.drawWorldRect(r, Color{200, 160, 255, 40}, 1.0f);
             continue;
         }
-        // Lit violet; it pales and shakes once stepped on.
+        // A violet crystal (one of three); it pales and shakes once stepped on.
         const float k = t.touched >= 0.0f ? 1.0f : 0.0f;
         const float shake = k > 0.0f && !t.under ? std::sin(ctx.time * 60.0f + static_cast<float>(i)) * 1.0f : 0.0f;
-        const Rect d{r.x + 1.0f + shake, r.y, r.w - 2.0f, r.h};
-        ctx.r.fillWorldRect(d, Color{static_cast<uint8_t>(90 + 60 * k), 60, static_cast<uint8_t>(160 - 40 * k), 255});
-        ctx.r.fillWorldRect({d.x, d.y, d.w, 2.0f}, Color{220, 190, 255, static_cast<uint8_t>(230 - 120 * k)});
+        const Rect d{r.x + shake, r.y, r.w, r.h};
+        mechart::draw(ctx, mechart::variant("vanish", 3, seed + static_cast<uint32_t>(i) * 2654435761U), d,
+                      Color::lerp(Color::white(), Color{255, 200, 230, 200}, k));
     }
     ctx.lights.add(box.center(), box.w * 0.4f, Color{180, 120, 255, 255});
 }
@@ -240,7 +238,10 @@ void ColorKeyEntity::render(RenderContext& ctx) {
     drawKey(ctx, {box.center().x, box.center().y + std::sin(t_ * 3.0f) * 3.0f}, c, 1.2f);
 }
 
-void KeyDoorEntity::init(GameWorld& w) { collider_ = w.physics().add(box, ColliderKind::Solid, ColliderTag::None, this); }
+void KeyDoorEntity::init(GameWorld& w) {
+    collider_ = w.physics().add(box, ColliderKind::Solid, ColliderTag::None, this);
+    look_ = mechart::lookNear(w, box);
+}
 
 void KeyDoorEntity::open(GameWorld& w) {
     open_ = true;
@@ -276,17 +277,20 @@ void KeyDoorEntity::render(RenderContext& ctx) {
     const Color c = keyColor(obj_.propStr("color", "red"));
     if (open_ && fade_ >= 1.0f && !ctx.editor) return;
     const uint8_t a = static_cast<uint8_t>(255 * (1.0f - fade_));
-    ctx.r.fillWorldRect(box, Color{30, 32, 44, a});
-    ctx.r.fillWorldRect(box.expanded(-3.0f), Color{static_cast<uint8_t>(c.r / 2), static_cast<uint8_t>(c.g / 2), static_cast<uint8_t>(c.b / 2), a});
-    for (float y = box.y + 10.0f; y < box.bottom() - 4.0f; y += 16.0f) ctx.r.fillWorldRect({box.x + 3.0f, y, box.w - 6.0f, 2.0f}, Color{c.r, c.g, c.b, a});
-    // Its keyhole: the key's colour, in the middle.
+    // 2.181: bars of the planet's metal tinted with the key's colour, a lock plate with its keyhole in the middle.
+    Color bars = Color::lerp(mechart::metal(look_), c, 0.5f);
+    bars.a = a;
+    mechart::gate(ctx, box, mechart::seedOf(id()), bars);
     const Vec2 m = box.center();
-    ctx.r.fillWorldCircle({m.x, m.y - 3.0f}, 4.0f, Color{c.r, c.g, c.b, a});
-    ctx.r.fillWorldRect({m.x - 1.5f, m.y - 2.0f, 3.0f, 8.0f}, Color{c.r, c.g, c.b, a});
+    const float g = std::min({14.0f, box.w, box.h});
+    ctx.r.fillWorldCircle(m, g * 0.6f, Color{30, 32, 44, a});
+    mechart::draw(ctx, "glyph_key", Rect::fromCenter(m, {g * 0.8f, g * 0.8f}), Color{c.r, c.g, c.b, a});
     ctx.lights.add(m, 40.0f, c);
 }
 
 // ------------------------------------------------------------------ linked portals
+
+void PortalEntity::init(GameWorld& w) { look_ = mechart::lookNear(w, box); }
 
 void PortalEntity::fixedUpdate(GameWorld& w, float dt) {
     flash_ = std::max(0.0f, flash_ - dt * 2.0f);
@@ -317,7 +321,8 @@ void PortalEntity::render(RenderContext& ctx) {
     const Color c = col == "orange" ? Color{255, 160, 60, 255} : col == "cyan" ? Color{57, 240, 216, 255} : Color{190, 110, 255, 255};
     const Vec2 m = box.center();
     const float rx = box.w * 0.5f, ry = box.h * 0.5f;
-    // An oval of rings turning inward.
+    // 2.181: a ring of the planet's stone around it, and an oval of rings turning inward.
+    mechart::draw(ctx, "portal", Rect::fromCenter(m, {box.w * 1.3f, box.h * 1.3f}), mechart::metal(look_, {210, 205, 220, 255}));
     for (int k = 0; k < 4; ++k) {
         const float f = 1.0f - std::fmod(t_ * 0.6f + k * 0.25f, 1.0f);
         const int seg = 24;

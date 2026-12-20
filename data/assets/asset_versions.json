@@ -1203,6 +1203,8 @@
   "sprites/objects/liquid_icewater.png": "2.0.0",
   "sprites/objects/liquid_lava.png": "2.0.0",
   "sprites/objects/liquid_water.png": "2.0.0",
+  "sprites/objects/mechanics.json": "2.179.0",
+  "sprites/objects/mechanics.png": "2.179.0",
   "sprites/objects/moving_platform.png": "2.0.0",
   "sprites/objects/object_fx.png": "2.132.0",
   "sprites/objects/phase_wall.png": "2.0.0",

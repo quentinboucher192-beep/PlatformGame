@@ -3787,6 +3787,7 @@
   {
    "fr": "Administration",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/MainMenuScene.cpp",
     "ui/screens/PlanetMapScene.cpp"
    ]
@@ -16062,6 +16063,12 @@
    ]
   },
   {
+   "fr": "Campagne : les nouvelles mécaniques entrent dans les niveaux. Les Plaines de Givre ont une caisse à porter sur une plaque, les Grottes de Cristal une zone d'obscurité, la Fonderie un mur fissuré et sa bombe, et Sylvanox 2 un circuit logique à deux leviers.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Campagne : tapis et caisse à pousser dans La Fonderie Primordiale, tapis des Anciens dans Le Cœur de la Machine, dalle au rythme du cristal dans Les Grottes de Cristal, barrière rouge et son interrupteur dans La Canopée des Spores, clé de glace et sa grille dans Le Bastion Gelé (leurs records repartent à zéro).",
    "where": [
     "data/news/changelog.json"
@@ -16862,6 +16869,12 @@
    "where": [
     "server/site/fiche.js",
     "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "Ce circuit veut deux leviers abaissés : celui-ci et celui de la corniche.",
+   "where": [
+    "data/levels/sylvanox_02.json"
    ]
   },
   {
@@ -24301,6 +24314,12 @@
    ]
   },
   {
+   "fr": "Compteur d'ennemis vaincus : seuls les ennemis du niveau comptent, chacun une fois. Plus de 52/45 avec les ennemis divisés, invoqués ou revenus.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Compteur des textures remplacées : il ne fait que croître (relevé par chaque import).",
    "where": [
     "server/src/backups.ts"
@@ -24708,6 +24727,12 @@
    ]
   },
   {
+   "fr": "Connectez-vous d'abord sur le site avec un compte administrateur.",
+   "where": [
+    "server/src/site.ts"
+   ]
+  },
+  {
    "fr": "Connectez-vous pour ajouter des amis et comparer vos temps.",
    "where": [
     "ui/screens/OnlineSettingsScene.cpp"
@@ -24777,6 +24802,12 @@
    "fr": "Connectez-vous pour voir les raids de votre clan.",
    "where": [
     "game/online/Raids.cpp"
+   ]
+  },
+  {
+   "fr": "Connectez-vous sur le site avec un compte administrateur",
+   "where": [
+    "server/site/app.js"
    ]
   },
   {
@@ -45424,7 +45455,6 @@
   {
    "fr": "Gestion",
    "where": [
-    "server/site/communaute.html",
     "server/site/index.html",
     "ui/screens/ClanScene.cpp"
    ]
@@ -55808,6 +55838,12 @@
    ]
   },
   {
+   "fr": "La caisse à porter pèse sur les plaques de pression et les balances, et revient à sa place si elle tombe dans le vide.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "La Caldeira",
    "where": [
     "data/levels/aethra_03.json"
@@ -56463,6 +56499,12 @@
    ]
   },
   {
+   "fr": "La fiche d'une planète indique les niveaux débloqués en plus des niveaux terminés.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "La fiche de chaque Gigaboss : son sprite dans chacune de ses trois phases, sa difficulté de 1 à 10 étoiles, ses phases avec leurs attaques et leurs mécanismes, et chaque attaque ou mécanisme qui se déplie avec un exemple animé (ses attaques jouées par le moteur du jeu, ses mécanismes dessinés avec les sprites du combat) et la façon de l'éviter.",
    "where": [
     "data/news/changelog.json"
@@ -56805,6 +56847,12 @@
    "fr": "La gravité de Singularis vous attire !",
    "where": [
     "data/enemies/singularis.json"
+   ]
+  },
+  {
+   "fr": "La grille ne tient ouverte que sur un poids. Interagir soulève la caisse, Interagir encore la lance.",
+   "where": [
+    "data/levels/glacior_01.json"
    ]
   },
   {
@@ -61354,12 +61402,6 @@
    "fr": "Le jeu ne répond plus depuis {0} s",
    "where": [
     "engine/core/PerfReport.cpp"
-   ]
-  },
-  {
-   "fr": "Le jeu ouvre ce site avec un lien personnel, valable 5 minutes et une seule fois. Il faut un compte administrateur.",
-   "where": [
-    "server/site/app.js"
    ]
   },
   {
@@ -66484,6 +66526,12 @@
   },
   {
    "fr": "Les records des cinq niveaux de Drakonys avec une monture repartent de zéro (nouvelle version des niveaux) ; les replays d'avant gardent leurs montures d'avant, et la coopération demande la même version du jeu.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les records des quatre niveaux révisés repartent de zéro ; ceux des autres niveaux sont gardés.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -78660,6 +78708,12 @@
    ]
   },
   {
+   "fr": "Ou ouvrez le jeu : ADMINISTRATION › Assets › Ouvrir le site de gestion (un lien personnel, valable 5 minutes et une seule fois).",
+   "where": [
+    "server/site/app.js"
+   ]
+  },
+  {
    "fr": "Oublier",
    "where": [
     "server/site/assets.js",
@@ -78970,12 +79024,6 @@
    "fr": "Ouvre le Calendrier des défis : choisissez un défi à venir, puis « Récompenses ».",
    "where": [
     "ui/studio/Studio.cpp"
-   ]
-  },
-  {
-   "fr": "Ouvre le jeu : ADMINISTRATION › Assets › Ouvrir le site de gestion",
-   "where": [
-    "server/site/app.js"
    ]
   },
   {
@@ -89181,6 +89229,12 @@
    "fr": "Puis les gens partirent vers les étoiles. Personne ne pensa à effacer la rune.",
    "where": [
     "data/stories/monolithe.json"
+   ]
+  },
+  {
+   "fr": "puis revenez ici par « Administration ».",
+   "where": [
+    "server/site/app.js"
    ]
   },
   {
@@ -103693,9 +103747,9 @@
    ]
   },
   {
-   "fr": "Site communautaire",
+   "fr": "Site : le site public et le site de gestion ne font plus qu'un. Un administrateur connecté ouvre l'administration par « Administration » ; les autres comptes ne la voient pas.",
    "where": [
-    "server/site/index.html"
+    "data/news/changelog.json"
    ]
   },
   {
@@ -103763,6 +103817,12 @@
    "fr": "Site ouvert dans ton navigateur (lien valable {0})",
    "where": [
     "ui/screens/AdminSiteLink.cpp"
+   ]
+  },
+  {
+   "fr": "Site public",
+   "where": [
+    "server/site/index.html"
    ]
   },
   {
@@ -111061,6 +111121,7 @@
     "game/content/AssetCatalog.cpp",
     "game/content/WorldAssets.cpp",
     "game/enemies/EnemyPackage.cpp",
+    "game/gameplay/entities/MechanicArt.cpp",
     "game/levels/DecorAtlas.cpp",
     "game/levels/LevelData.cpp",
     "game/levels/TerrainRenderer.cpp",
@@ -111104,6 +111165,12 @@
    "fr": "Textures chargées",
    "where": [
     "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Textures des nouvelles mécaniques : caisses, bombe, circuit, interrupteurs, canon, glace, cristaux, portail, blocs de couleur et grilles. Chaque objet a ses variantes et prend la pierre et le métal de la planète. Les portes ordinaires sont des grilles qui montent en s'ouvrant, au lieu d'une image étirée.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -115878,6 +115945,12 @@
    ]
   },
   {
+   "fr": "Un mur fissuré barre la route. Touchez la bombe, puis reculez vite !",
+   "where": [
+    "data/levels/pyralis_02.json"
+   ]
+  },
+  {
    "fr": "Un mur que seule l'explosion d'une bombe brise, pour de bon.",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -115917,6 +115990,12 @@
    "fr": "Un niveau EXTRÊME se joue avec une seule vie : réglez-la dans Niveau → Paramètres.",
    "where": [
     "ui/screens/CommunityPublishScene.cpp"
+   ]
+  },
+  {
+   "fr": "Un niveau prêt à débloquer s'ouvre dès le clic sur sa carte, avec la même animation que le bouton « Débloquer ».",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -124712,7 +124791,7 @@
    ]
   },
   {
-   "fr": "{0} / {1} niveaux terminés",
+   "fr": "{0} / {1} niveaux débloqués  —  {2} terminés",
    "where": [
     "ui/screens/PlanetMapScene.cpp"
    ]

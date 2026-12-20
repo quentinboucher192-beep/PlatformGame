@@ -26,7 +26,7 @@ import * as comments from "./assetComments";
 import * as overrides from "./assetOverrides";
 import * as templates from "./assetTemplate";
 import { byteHeaders, dispositionOf, loadCurrentPack, packInfo, serveFile, serveThumb, serveZip, currentPackRow, ZIP_MAX_BYTES, ZIP_MAX_FILES, type LoadedPack } from "./assetPack";
-import { audit } from "./auth";
+import { audit, optionalAuth } from "./auth";
 import { backupSummary } from "./backups";
 import { randomToken, sha256Hex } from "./crypto";
 import { API_VERSION, ApiError, Errors, json, nowIso, readJsonObject, readLimited, type Ctx } from "./http";
@@ -142,7 +142,7 @@ function meJson(ctx: Ctx, player: PlayerRow, expiresAt: string) {
 /**
  * POST /admin/site/link {} — the game's session with the admin role (404 without it, 401 without a session).
  * → {url: "<origin>/site/#login=<token>", expiresInSec: 300}. The token: 32 random bytes, once, 5 minutes, this
- * account; only its SHA-256 stored. Journal: admin_site_link.
+ * account; only its SHA-256 stored (2.180: the administration lives at /site/admin, the public site at /site/). Journal: admin_site_link.
  */
 export async function createLink(ctx: Ctx): Promise<Response> {
     const auth = await requireAdminRole(ctx);
@@ -161,7 +161,7 @@ export async function createLink(ctx: Ctx): Promise<Response> {
             .bind(await sha256Hex(token), auth.player.id, new Date(now).toISOString(), new Date(now + LINK_TTL_SECONDS * 1000).toISOString()),
     ]);
     await audit(ctx, auth.player.id, "admin_site_link", { by_username: auth.player.username });
-    return json(ctx, { url: `${ctx.url.origin}/site/#login=${token}`, expiresInSec: LINK_TTL_SECONDS });
+    return json(ctx, { url: `${ctx.url.origin}/site/admin#login=${token}`, expiresInSec: LINK_TTL_SECONDS });
 }
 
 const linkRefused = (code: string, message: string) => new ApiError(401, code, message, undefined, { "set-cookie": CLEAR_COOKIE });
@@ -198,6 +198,26 @@ export async function createSession(ctx: Ctx): Promise<Response> {
     if (!isActiveAdmin(link)) throw invalid();
     const player = await db.prepare("SELECT * FROM players WHERE id = ?1").bind(link.player_id).first<PlayerRow>();
     if (!player) throw invalid();
+    return openSiteSession(ctx, player, "link");
+}
+
+/**
+ * POST /site/session/web {} — 2.180, one site: the site's own login (cookie cosmic_web, web.ts) of an active
+ * administrator opens the administration's session too, without a link from the game. Any other account: 404 (the
+ * administration stays unseen); no login on the site: 401. Journal: site_login (via « web »).
+ */
+export async function createSessionFromWeb(ctx: Ctx): Promise<Response> {
+    checkCsrf(ctx);
+    await rateLimit(ctx, RULES.siteLogin, "ip:" + ctx.ip);
+    const auth = await optionalAuth(ctx);
+    if (!auth?.web) throw Errors.unauthorized("WEB_SESSION_REQUIRED", "Connectez-vous d'abord sur le site avec un compte administrateur.");
+    if (!isActiveAdmin(auth.player)) throw notFound();
+    return openSiteSession(ctx, auth.player, "web");
+}
+
+async function openSiteSession(ctx: Ctx, player: PlayerRow, via: "link" | "web"): Promise<Response> {
+    const db = ctx.env.DB;
+    const now = nowIso();
     const session = randomToken();
     const expiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000).toISOString();
     await db.batch([
@@ -206,7 +226,7 @@ export async function createSession(ctx: Ctx): Promise<Response> {
             .prepare("INSERT INTO site_sessions (token_hash, player_id, created_at, expires_at) VALUES (?1, ?2, ?3, ?4)")
             .bind(await sha256Hex(session), player.id, now, expiresAt),
     ]);
-    await audit(ctx, player.id, "site_login", { by_username: player.username });
+    await audit(ctx, player.id, "site_login", { by_username: player.username, via });
     return json(ctx, meJson(ctx, player, expiresAt), { headers: { "set-cookie": cookieHeader(session, SESSION_TTL_SECONDS) } });
 }
 

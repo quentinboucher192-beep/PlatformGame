@@ -31,7 +31,7 @@ private:
 
 /// A crate Nova lifts with Interagir (on the ground, next to it) and throws with Interagir again, ahead of her.
 /// Carried, it rides above her head and blocks nothing; on its own it falls, slides to a stop, and can be
-/// stood on. Its carrier's death (or « reset ») puts it back.
+/// stood on. Its carrier's death (or « reset ») puts it back, as does a fall of more than 10 tiles below its place.
 class CarryBlockEntity : public LevelEntity {
 public:
     using LevelEntity::LevelEntity;

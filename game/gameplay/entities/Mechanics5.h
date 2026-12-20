@@ -3,6 +3,7 @@
 // plates, a balance with two pans, bombs and the cracked walls they break, dark zones. Kept out of Entities.h: only
 // the factory, the renderer (dark zones) and their own file see them.
 
+#include "game/gameplay/entities/MechanicArt.h"
 #include <cstdint>
 #include <vector>
 
@@ -50,6 +51,7 @@ private:
 class CrackedWallEntity : public LevelEntity {
 public:
     using LevelEntity::LevelEntity;
+    mechart::Look look_;  // 2.181: the terrain it stands in (its textures' colours; display only)
     void init(GameWorld& w) override;
     void render(RenderContext& ctx) override;
     bool handleAction(GameWorld& w, const std::string& action, const Json& params) override;

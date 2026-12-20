@@ -10865,6 +10865,94 @@
    }
   },
   {
+   "id": "o640",
+   "type": "door",
+   "layer": "gameplay",
+   "rect": [
+    2400.0,
+    864.0,
+    16.0,
+    128.0
+   ],
+   "props": {
+    "open": false
+   }
+  },
+  {
+   "id": "o641",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2400.0,
+    0.0,
+    16.0,
+    864.0
+   ],
+   "props": {
+    "material": "root"
+   }
+  },
+  {
+   "id": "o642",
+   "type": "circuit",
+   "layer": "gameplay",
+   "rect": [
+    2408.0,
+    800.0,
+    64.0,
+    24.0
+   ],
+   "props": {
+    "need": 2,
+    "targets": "o640"
+   }
+  },
+  {
+   "id": "o643",
+   "type": "lever",
+   "layer": "gameplay",
+   "rect": [
+    2136.0,
+    976.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "targets": "o642",
+    "oneShot": true
+   }
+  },
+  {
+   "id": "o644",
+   "type": "lever",
+   "layer": "gameplay",
+   "rect": [
+    2312.0,
+    832.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "targets": "o642",
+    "oneShot": true
+   }
+  },
+  {
+   "id": "o645",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    2084.0,
+    968.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Ce circuit veut deux leviers abaissés : celui-ci et celui de la corniche.",
+    "auto": true
+   }
+  },
+  {
    "id": "seal_1",
    "type": "solid",
    "layer": "terrain",

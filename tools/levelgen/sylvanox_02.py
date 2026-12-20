@@ -470,6 +470,14 @@ L.color_block(31, 0, 33, 58, "red")
 L.color_switch(25, 54)
 L.color_block(34, 52, 37, 53, "blue")
 L.sign(19.5, 58, "Une barrière rouge ! Sautez dans l'interrupteur : le rouge s'éteint, le bleu s'allume.")
-d["metadata"] = {"generator": "tools/levelgen/sylvanox_02.py", "revision": 5}
+# 2.180 — the room under the ladder: a circuit fed by two levers (one on the ledge) opens the grille before the
+# updraft; a cap over the grille keeps the way through it
+gate = L.door(150, 54, 8)
+L.solid(150, 0, 151, 54, "root")
+circuit = L.circuit(152.5, 50, gate, need=2)
+L.lever(134, 62, circuit)
+L.lever(145, 53, circuit)
+L.sign(131, 62, "Ce circuit veut deux leviers abaissés : celui-ci et celui de la corniche.")
+d["metadata"] = {"generator": "tools/levelgen/sylvanox_02.py", "revision": 6}
 
 L.save(os.path.join(ROOT, "data/levels/sylvanox_02.json"))

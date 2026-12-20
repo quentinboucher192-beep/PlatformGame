@@ -437,6 +437,8 @@ d["outro"] = {"skippable": True, "letterbox": True, "steps": [
     {"type": "flash", "duration": 0.6, "params": {"color": "#e6fbff"}},
     {"type": "fade", "duration": 0.9, "params": {"to": 1}},
 ]}
-d["metadata"] = {"generator": "tools/levelgen/glacior_02.py", "revision": 5}
+# 2.180 — the first caves are dark: only Nova's light, the lamps and the crystals show the way
+L.dark_zone(46, 28, 82, 60, 0.7)
+d["metadata"] = {"generator": "tools/levelgen/glacior_02.py", "revision": 6}
 
 L.save(os.path.join(ROOT, "data/levels/glacior_02.json"))

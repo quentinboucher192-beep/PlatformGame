@@ -146,12 +146,17 @@ void ExitEntity::render(RenderContext& ctx) {
 
 void DoorEntity::init(GameWorld& w) {
     initialOpen_ = open_ = obj_.prop<bool>("open", false);
+    look_ = mechart::lookNear(w, box);
+    lift_ = open_ ? 1.0f : 0.0f;
     collider_ = w.physics().add(box, ColliderKind::Solid, ColliderTag::Door, this);
     w.physics().setEnabled(collider_, !open_);
     sprite_.load(w.resources(), "animations/door.json", open_ ? "open" : "closed");
 }
 
-void DoorEntity::update(GameWorld& /*w*/, float dt) { sprite_.anim.update(dt); }
+void DoorEntity::update(GameWorld& /*w*/, float dt) {
+    sprite_.anim.update(dt);
+    lift_ = std::clamp(lift_ + (open_ ? dt : -dt) * 3.0f, 0.0f, 1.0f);
+}
 
 void DoorEntity::setOpen(GameWorld& w, bool open, bool silent) {
     if (open) closing_.waiting = false;  // 2.80: opened again, it no longer waits to close
@@ -226,8 +231,15 @@ void DoorEntity::restoreKept(GameWorld& w, const Json& state) {
 }
 
 void DoorEntity::render(RenderContext& ctx) {
-    if (!sprite_.set || !sprite_.set->texture) return;
     bool horizontal = std::abs(std::fmod(obj_.rotation, 180.0f)) > 45.0f;
+    if (prefix_.empty() && !horizontal) {
+        // 2.181: the usual door, standing: bars of the planet's metal (never one stretched image), going up as it opens.
+        const float h = box.h * (1.0f - lift_);
+        if (h > 0.5f) mechart::gate(ctx, {box.x, box.y, box.w, h}, mechart::seedOf(id()), mechart::metal(look_, {196, 186, 170, 255}));
+        if (!open_) ctx.lights.add(box.center(), std::max(box.w, box.h) * 0.7f, {255, 179, 71, 255});
+        return;
+    }
+    if (!sprite_.set || !sprite_.set->texture) return;
     Rect src = sprite_.anim.sourceRect();
     if (!horizontal) {
         // Stretch the 16x64 door to the object height.

@@ -291,7 +291,11 @@ public:
         }
         auto levels = g_.content.levelsForPlanet(p.id);
         int done = 0;
-        for (const auto* l : levels) done += g_.progression.levelCompleted(l->id) ? 1 : 0;
+        int opened = 0;  // 2.180: the levels opened, beside those finished
+        for (const auto* l : levels) {
+            done += g_.progression.levelCompleted(l->id) ? 1 : 0;
+            opened += g_.progression.levelUnlocked(*l, g_.content) ? 1 : 0;
+        }
         cstyle::HoloCard::Text tx;
         tx.kicker = std::string(planetTypeLabel(p.type)) + "   Difficulté " + diff;
         tx.head = unlocked || !p.teaser ? p.name : "Signal inconnu";
@@ -313,7 +317,7 @@ public:
         if (!levels.empty()) {
             const Rect& pr = L.progress;
             // 2.178: a world still closed says the secret relics it asks (then « Débloquer »).
-            std::string line = std::to_string(done) + " / " + std::to_string(levels.size()) + " niveaux terminés";
+            std::string line = std::format("{} / {} niveaux débloqués  —  {} terminés", opened, levels.size(), done);
             if (!unlocked) {
                 const int have = g_.progression.campaignRelics(g_.content), need = g_.progression.planetRelics(p);
                 line = have >= need ? std::format("Reliques {} / {} : ce monde peut être débloqué", have, need)
@@ -524,8 +528,12 @@ public:
             };
             const std::string id = "l" + std::to_string(i);
             if (cstyle::plateButtonEx(ui, anims_, id, rr, pl, pu, 1.0f, t_, dt_, mo)) {
-                if (selected_ == static_cast<int>(i)) play();  // locked: « Débloquer » when it can
+                // Locked: « Débloquer » when it can. 2.180: a level ready to open opens at the first click, with its
+                // opening shown, as the « Débloquer » button does (not only selected).
+                const bool ready = !unlocked && g_.progression.campaignRelics(g_.content) >= g_.progression.levelRelics(*l, g_.content);
+                const bool again = selected_ == static_cast<int>(i);
                 choose(static_cast<int>(i));
+                if (again || ready) play();
             }
             if (ui.focused(id)) choose(static_cast<int>(i));
             if (info && info->extreme) drawExtremeRowAccent(ui, rr, static_cast<float>(i));

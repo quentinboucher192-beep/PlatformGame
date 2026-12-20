@@ -23211,6 +23211,23 @@
     "Porter": "Carry",
     "Éditeur : nouveau « Circuit logique » : leviers, plaques et récepteurs le ciblent, il n'ouvre ses portes que quand assez d'entrées sont actives (OU, ET ou entre les deux).": "Editor: new « Logic circuit »: levers, plates and receptors target it, it only opens its doors once enough inputs are on (OR, AND or in between).",
     "Éditeur : nouvelle « Caisse à porter » : Interagir la soulève au-dessus de la tête de Nova, Interagir encore la lance ; posée, elle sert de marche.": "Editor: new « Carry crate »: Interact lifts it above Nova's head, Interact again throws it; set down, it works as a step.",
-    "circuit": "circuit"
+    "circuit": "circuit",
+    "Ce circuit veut deux leviers abaissés : celui-ci et celui de la corniche.": "This circuit needs two levers pulled: this one and the one on the ledge.",
+    "La grille ne tient ouverte que sur un poids. Interagir soulève la caisse, Interagir encore la lance.": "The grille only stays open under a weight. Interact lifts the crate, Interact again throws it.",
+    "Un mur fissuré barre la route. Touchez la bombe, puis reculez vite !": "A cracked wall blocks the way. Touch the bomb, then back away fast!",
+    "Connectez-vous sur le site avec un compte administrateur": "Sign in on the site with an administrator account",
+    "Ou ouvrez le jeu : ADMINISTRATION › Assets › Ouvrir le site de gestion (un lien personnel, valable 5 minutes et une seule fois).": "Or open the game: ADMINISTRATION › Assets › Open the management site (a personal link, valid for 5 minutes and only once).",
+    "Site public": "Public site",
+    "puis revenez ici par « Administration ».": "then come back here through “Administration”.",
+    "Connectez-vous d'abord sur le site avec un compte administrateur.": "Sign in on the site with an administrator account first.",
+    "{0} / {1} niveaux débloqués  —  {2} terminés": "{0} / {1} levels unlocked  —  {2} finished",
+    "Campagne : les nouvelles mécaniques entrent dans les niveaux. Les Plaines de Givre ont une caisse à porter sur une plaque, les Grottes de Cristal une zone d'obscurité, la Fonderie un mur fissuré et sa bombe, et Sylvanox 2 un circuit logique à deux leviers.": "Campaign: the new mechanics enter the levels. The Frost Plains have a crate to carry onto a plate, the Crystal Caves a dark zone, the Foundry a cracked wall and its bomb, and Sylvanox 2 a two-lever logic circuit.",
+    "La caisse à porter pèse sur les plaques de pression et les balances, et revient à sa place si elle tombe dans le vide.": "The carry crate weighs on pressure plates and balances, and returns to its place if it falls into a pit.",
+    "Compteur d'ennemis vaincus : seuls les ennemis du niveau comptent, chacun une fois. Plus de 52/45 avec les ennemis divisés, invoqués ou revenus.": "Enemies defeated counter: only the level's enemies count, each once. No more 52/45 from split, summoned or returning enemies.",
+    "Un niveau prêt à débloquer s'ouvre dès le clic sur sa carte, avec la même animation que le bouton « Débloquer ».": "A level ready to unlock opens as soon as its card is clicked, with the same animation as the “Unlock” button.",
+    "Textures des nouvelles mécaniques : caisses, bombe, circuit, interrupteurs, canon, glace, cristaux, portail, blocs de couleur et grilles. Chaque objet a ses variantes et prend la pierre et le métal de la planète. Les portes ordinaires sont des grilles qui montent en s'ouvrant, au lieu d'une image étirée.": "Textures for the new mechanics: crates, bomb, circuit, switches, cannon, ice, crystals, portal, colour blocks and gates. Each object has its own variants and takes the planet's stone and metal. Ordinary doors are now gates that rise as they open, instead of a stretched image.",
+    "La fiche d'une planète indique les niveaux débloqués en plus des niveaux terminés.": "A planet's card shows the levels unlocked as well as the levels finished.",
+    "Site : le site public et le site de gestion ne font plus qu'un. Un administrateur connecté ouvre l'administration par « Administration » ; les autres comptes ne la voient pas.": "Site: the public site and the management site are now one. A signed-in administrator opens administration through “Administration”; other accounts do not see it.",
+    "Les records des quatre niveaux révisés repartent de zéro ; ceux des autres niveaux sont gardés.": "The records of the four revised levels start again; those of the other levels are kept."
   }
 }

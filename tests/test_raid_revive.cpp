@@ -277,7 +277,7 @@ TEST_CASE("2.75 raid lockstep: 2 and 8 seats, the same digest twice; reference d
         }
     }
     CHECK(mismatches == 0);
-    CHECK(kCoopSimulationVersion == 12);  // 12 (2.176): the mechanics; 11 (2.172): the lava's catch-up; 10 (2.171): the tower's rising lava; 9 (2.168): each mount moves its own way; 8: the steered flyer; 7: the mounts; 6 (2.124): the clockwork objects; 2.77: rules 3 (souls on the last safe place, revivals held); 2.80: 4 (passages wait for the zone's players); 5: every heart revived, a tablet sets its player aside
+    CHECK(kCoopSimulationVersion == 13);  // 13 (2.180): the circuit and the crate; 12 (2.176): the mechanics; 11 (2.172): the lava's catch-up; 10 (2.171): the tower's rising lava; 9 (2.168): each mount moves its own way; 8: the steered flyer; 7: the mounts; 6 (2.124): the clockwork objects; 2.77: rules 3 (souls on the last safe place, revivals held); 2.80: 4 (passages wait for the zone's players); 5: every heart revived, a tablet sets its player aside
 }
 
 TEST_CASE("2.75: every rising liquid of the raid fills the view's width, or its basin wall to wall") {

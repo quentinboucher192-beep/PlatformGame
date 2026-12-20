@@ -2,9 +2,11 @@
 
 # Site de gestion (étape 1 : assets, journal, état du serveur ; étape 2 : textures remplacées ; étape 4 : clés API, avis, outil ; étape 6 : haute résolution)
 
-Le **site de gestion** est une page web servie par le Worker Cosmic Online sous `/site/`
-(`https://<worker>/site/`). Il est réservé aux comptes **administrateurs** et ne s'ouvre que depuis
-le jeu : ADMINISTRATION › Assets › « Ouvrir le site de gestion ». Il montre les assets du jeu
+Le **site de gestion** est une page web servie par le Worker Cosmic Online sous `/site/admin`
+(`https://<worker>/site/admin` ; 2.180 : `/site/` est le site public, `/site/index.html` renvoie ici). Il
+est réservé aux comptes **administrateurs** et s'ouvre depuis le jeu (ADMINISTRATION › Assets › « Ouvrir le
+site de gestion ») ou, depuis 2.180, depuis le site public : un admin connecté y voit « ⚙ Administration »
+(menu du compte et barre du haut), qui ouvre cette page. Il montre les assets du jeu
 publiés avec chaque version, le Journal des admins et l'état réel du serveur. Depuis l'étape 2
 (2.149), il **remplace les textures** (les images PNG du paquet) sans nouvel installateur : voir
 [Textures remplacées](#textures-remplacées-étape-2-2149) ; tout le reste y est en lecture seule. Depuis
@@ -37,8 +39,8 @@ Jeu (session + rôle admin)                Worker                               
 POST /api/v1/admin/site/link {}  ───────► jeton : 32 octets aléatoires,
                                           5 min, usage unique, lié au compte ;
                                           seul son SHA-256 est gardé (D1)
-          ◄─────── {url: "<origine>/site/#login=<jeton>", expiresInSec: 300}
-le jeu ouvre l'URL ───────────────────────────────────────────────────────────► /site/#login=…
+          ◄─────── {url: "<origine>/site/admin#login=<jeton>", expiresInSec: 300}
+le jeu ouvre l'URL ──────────────────────────────────────────────────────► /site/admin#login=…
                                                                                le site retire le
                                                                                fragment (replaceState)
                                           POST /api/v1/site/session {token} ◄── X-Cosmic-Site: 1
@@ -58,7 +60,12 @@ le jeu ouvre l'URL ────────────────────�
   adresse. Journal : « Connexion au site de gestion » (`site_login`, type « Site de gestion »).
   Aucune adresse IP ni localisation n'est gardée pour la session (le Journal garde, comme pour
   toute action d'admin, l'empreinte salée de l'adresse — jamais l'adresse).
-* Toute route `/api/v1/site/*` (sauf `session`) exige le cookie **et** revérifie à chaque requête
+* 2.180 — `POST /site/session/web {}` : la session du **site public** (cookie web, jamais un
+  `player_id` envoyé) ouvre une session du site de gestion, si le compte est admin et actif. Sans
+  session web → 401 (`WEB_SESSION_REQUIRED`) ; compte non admin → 404 (comme une route inconnue) ;
+  même CSRF et même limite que `session`. Journal : `site_login` avec `via: "web"` (`"link"` pour le
+  lien du jeu). Le site de gestion l'essaie de lui-même quand il n'a pas encore de session.
+* Toute route `/api/v1/site/*` (sauf `session` et `session/web`) exige le cookie **et** revérifie à chaque requête
   que le compte est admin et actif : sans cookie → 401 `SITE_SESSION_REQUIRED` ; session expirée
   ou inconnue → 401 `SITE_SESSION_EXPIRED` (cookie effacé) ; rôle retiré ou compte suspendu →
   404 et **toutes** les sessions du site de ce compte sont supprimées.

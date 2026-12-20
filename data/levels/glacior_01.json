@@ -9833,6 +9833,76 @@
    }
   },
   {
+   "id": "o574",
+   "type": "door",
+   "layer": "gameplay",
+   "rect": [
+    1776.0,
+    592.0,
+    16.0,
+    176.0
+   ],
+   "props": {
+    "open": false
+   }
+  },
+  {
+   "id": "o575",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    1776.0,
+    0.0,
+    16.0,
+    592.0
+   ],
+   "props": {
+    "material": "snow_rock"
+   }
+  },
+  {
+   "id": "o576",
+   "type": "pressure_plate",
+   "layer": "gameplay",
+   "rect": [
+    1648.0,
+    760.0,
+    112.0,
+    8.0
+   ],
+   "props": {
+    "targets": "o574",
+    "invert": false,
+    "world": "forge"
+   }
+  },
+  {
+   "id": "o577",
+   "type": "carry_block",
+   "layer": "gameplay",
+   "rect": [
+    1552.0,
+    736.0,
+    32.0,
+    32.0
+   ]
+  },
+  {
+   "id": "o578",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    1596.0,
+    744.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "La grille ne tient ouverte que sur un poids. Interagir soulève la caisse, Interagir encore la lance.",
+    "auto": true
+   }
+  },
+  {
    "id": "seal_1",
    "type": "solid",
    "layer": "terrain",

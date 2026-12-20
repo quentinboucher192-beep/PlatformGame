@@ -1110,11 +1110,18 @@ void GameWorld::notePlayerKilled() {
     if (listener && inDamage_ == 0) listener->playerKilled(*this, hurtSource(nullptr));
 }
 
+/// An enemy placed by the level (one of its « enemy » objects), not born of another or of a spawner.
+static bool isLevelEnemy(const Enemy& e) { return !e.objectId().empty() && e.objectId().rfind("mission:", 0) != 0; }
+
 void GameWorld::onEnemyKilled(Enemy& e) {
     hazards_.removeOwner(*this, e.uid());  // its cage, frost, lava and pulls go with it
     if (e.countsForStats && !e.vanishing) {
-        stats_.kills++;
-        stats_.familyKills[familyId(e.def().family)]++;  // achievements only (2.24)
+        // 2.180: only the level's own enemies (its « enemy » objects, RunStats::totalEnemies) count, each once: a slime's
+        // halves, a summoner's creatures or a spawner's, or one back after a death, never push the counter past the total (52/45).
+        if (isLevelEnemy(e) && stats_.enemyIds.insert(e.objectId()).second) {
+            stats_.kills++;
+            stats_.familyKills[familyId(e.def().family)]++;  // achievements only (2.24)
+        }
         if (!e.noRewards) stats_.scoreBonus += e.def().scoreValue;  // 2.109: a fuse that blew itself up gives none
     }
     if (!e.vanishing && !e.noRewards) {

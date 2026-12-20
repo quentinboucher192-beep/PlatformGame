@@ -460,6 +460,26 @@ class Level:
     def key_door(self, x, y_top, h_tiles=4, color="red"):
         return self.obj("key_door", [x * T, y_top * T, 16, h_tiles * T], props={"color": color})
 
+    # 2.177 / 2.179 mechanics
+    def cracked_wall(self, x, y0, y1, w_tiles=2):
+        """A wall only a bomb breaks; from y0 = -3 it reaches the ceiling (nothing passes over it)."""
+        return self.obj("cracked_wall", [x * T, y0 * T, w_tiles * T, (y1 - y0) * T])
+
+    def bomb(self, x, y_ground, fuse=2.0, radius=80, damage=1):
+        return self.obj("bomb", [x * T - 12, y_ground * T - 24, 24, 24], props={"fuse": fuse, "radius": radius, "damage": damage})
+
+    def dark_zone(self, x0, y0, x1, y1, darkness=0.75):
+        return self.obj("dark_zone", [x0 * T, y0 * T, (x1 - x0) * T, (y1 - y0) * T], props={"darkness": darkness})
+
+    def circuit(self, x, y, targets, need=2):
+        """A logic circuit (a box 4 tiles wide centred on x, its top on row y): opens `targets` once `need` inputs are on."""
+        if isinstance(targets, (list, tuple)):
+            targets = ", ".join(targets)
+        return self.obj("circuit", [x * T - 32, y * T, 64, 24], props={"need": need, "targets": targets})
+
+    def carry_block(self, x, y_ground, size_tiles=2):
+        return self.obj("carry_block", [x * T, (y_ground - size_tiles) * T, size_tiles * T, size_tiles * T])
+
     def portals(self, ax, ay_ground, bx, by_ground, color="violet"):
         """Two linked portals standing on the ground at (ax, ay_ground) and (bx, by_ground)."""
         a = "portal%d" % self._next

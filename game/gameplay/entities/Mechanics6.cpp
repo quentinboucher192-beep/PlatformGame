@@ -1,6 +1,7 @@
 // 2.179, lot 6 of the editor's mechanics (Mechanics6.h). Their rules run in fixedUpdate / handleAction
 // (simulation); their looks are display only.
 
+#include "game/gameplay/entities/MechanicArt.h"
 #include "game/gameplay/entities/Mechanics6.h"
 
 #include <algorithm>
@@ -41,12 +42,11 @@ void CircuitEntity::settle(GameWorld& w) {
 void CircuitEntity::render(RenderContext& ctx) {
     // A junction box: one light per input needed, lit as they come on.
     const int need = std::max(1, obj_.prop<int>("need", 2)), on = count();
-    ctx.r.fillWorldRect(box, Color{44, 48, 62, 255});
-    ctx.r.drawWorldRect(box, lit_ ? Color{120, 255, 170, 255} : Color{110, 118, 140, 255}, 1.5f);
+    mechart::draw(ctx, lit_ ? "circuit_on" : "circuit_off", box);
     const int shown = std::min(need, 8);
     const float step = box.w / float(shown + 1);
     for (int i = 0; i < shown; ++i) {
-        const Vec2 c{box.x + step * float(i + 1), box.center().y};
+        const Vec2 c{box.x + step * float(i + 1), box.y + box.h * 0.3f};
         const bool lit = i < on;
         ctx.r.fillWorldCircle(c, std::min(4.0f, step * 0.35f), lit ? Color{120, 255, 170, 255} : Color{70, 74, 90, 255});
         if (lit) ctx.lights.add(c, 18.0f, Color{120, 255, 170, 255});
@@ -109,6 +109,11 @@ void CarryBlockEntity::fixedUpdate(GameWorld& w, float dt) {
         vx_ = vy_ = 0.0f;
     }
     place(w, b, {(b.x - box.x) / dt, (b.y - box.y) / dt});
+    // Fallen into a pit (more than 10 tiles below where it stood): it comes back, never lost for good.
+    if (box.y > home_.y + 160.0f) {
+        w.particles().emit("dust_run", box.center(), 1.0f);
+        onPlayerRespawn(w);
+    }
 }
 
 void CarryBlockEntity::onPlayerRespawn(GameWorld& w) {
@@ -125,13 +130,8 @@ bool CarryBlockEntity::handleAction(GameWorld& w, const std::string& action, con
 }
 
 void CarryBlockEntity::render(RenderContext& ctx) {
-    // A light crate with a carrying strap: lighter planks than the push block.
-    const Rect b = box;
-    ctx.r.fillWorldRect(b, Color{70, 52, 34, 255});
-    ctx.r.fillWorldRect({b.x + 3.0f, b.y + 3.0f, b.w - 6.0f, b.h - 6.0f}, Color{196, 150, 92, 255});
-    for (float y = b.y + 3.0f + 8.0f; y < b.bottom() - 4.0f; y += 8.0f) ctx.r.fillWorldRect({b.x + 3.0f, y, b.w - 6.0f, 1.0f}, Color{150, 108, 62, 255});
-    ctx.r.fillWorldRect({b.center().x - 3.0f, b.y, 6.0f, b.h}, Color{90, 120, 170, 255});
-    ctx.r.drawWorldRect(b, Color{36, 26, 16, 255}, 1.0f);
+    // 2.181: a light crate with a carrying strap, one of three.
+    mechart::draw(ctx, mechart::variant("carry", 3, mechart::seedOf(id())), box);
 }
 
 }  // namespace cosmic

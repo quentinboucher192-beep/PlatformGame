@@ -1,6 +1,7 @@
 // 2.176, lot 4 of the editor's mechanics (Mechanics4.h). Their rules run in fixedUpdate (simulation); their looks
 // are display only.
 
+#include "game/gameplay/entities/MechanicArt.h"
 #include "game/gameplay/entities/Mechanics4.h"
 
 #include <algorithm>
@@ -64,12 +65,11 @@ void CannonEntity::render(RenderContext& ctx) {
     // A round base and its barrel toward the shot, a glow at the muzzle when it fires.
     const Vec2 c = box.center(), d = aim();
     const float r = std::min(box.w, box.h) * 0.5f;
-    const Color metal{70, 78, 104, 255}, rim{150, 160, 196, 255}, hot{255, 170, 70, 255};
+    const Color rim{150, 160, 196, 255}, hot{255, 170, 70, 255};
     const Vec2 muzzle = c + d * (r * 1.15f);
-    ctx.r.drawWorldLine(c, muzzle, Color{30, 34, 48, 255}, r * 1.25f);
-    ctx.r.drawWorldLine(c, muzzle, metal, r * 0.95f);
-    ctx.r.fillWorldCircle(c, r * 0.8f, metal);
-    ctx.r.drawWorldCircle(c, r * 0.8f, rim, 1.5f);
+    const float len = r * 1.3f;
+    mechart::draw(ctx, "cannon_barrel", Rect::fromCenter(c + d * (len * 0.5f), {len, r}), Color::white(), std::atan2(d.y, d.x) * 57.2957795f);
+    mechart::draw(ctx, "cannon_base", Rect::fromCenter(c, {r * 1.8f, r * 1.8f}));
     if (held_ >= 0) ctx.r.fillWorldCircle(muzzle, r * (0.25f + 0.1f * dmath::sin(t_ * 20.0f)), hot);
     if (flash_ > 0.0f) ctx.r.drawWorldGlow(muzzle, r * (1.5f + 2.0f * (1.0f - flash_)), hot.withAlphaF(flash_));
     ctx.lights.add(c, r * 2.5f, held_ >= 0 || flash_ > 0.0f ? hot : rim);
@@ -133,13 +133,10 @@ void ZiplineEntity::fixedUpdate(GameWorld& w, float dt) {
 void ZiplineEntity::render(RenderContext& ctx) {
     // The cable (a dark line under a light one) and a pulley at each end.
     const Vec2 a = start(), b = end();
-    const Color cable{40, 44, 58, 255}, shine{170, 180, 210, 255}, post{110, 90, 70, 255};
+    const Color cable{40, 44, 58, 255}, shine{170, 180, 210, 255};
     ctx.r.drawWorldLine(a, b, cable, 3.0f);
     ctx.r.drawWorldLine(a, b, shine, 1.0f);
-    for (const Vec2 e : {a, b}) {
-        ctx.r.fillWorldCircle(e, 5.0f, post);
-        ctx.r.drawWorldCircle(e, 5.0f, shine, 1.0f);
-    }
+    for (const Vec2 e : {a, b}) mechart::draw(ctx, "pulley", Rect::fromCenter(e, {12.0f, 12.0f}), Color::white(), ctx.time * 90.0f);
 }
 
 }  // namespace cosmic

@@ -212,6 +212,8 @@ function renderTop() {
         h("a", { href: "#/moi", role: "menuitem" }, "🎮 ", t("Mon espace")),
         h("a", { href: `#/joueur/${encodeURIComponent(me.player.id)}`, role: "menuitem" }, "👤 ", t("Mon profil")),
         h("a", { href: "#/moi/confidentialite", role: "menuitem" }, "🔒 ", t("Confidentialité")),
+        // 2.180, one site: the administration, for an administrator's account only (the server checks it again).
+        me.player.role === "admin" ? h("a", { href: "admin", role: "menuitem" }, "⚙ ", t("Administration")) : null,
         h("button", { type: "button", role: "menuitem", onclick: logout }, "⎋ ", t("site|Déconnexion")),
     );
     const acct = h(
@@ -236,6 +238,7 @@ function renderTop() {
         ),
         h("a", { class: "btn ghost sm", href: "#/moi", id: "queueBtn" }, spr("portal", 0.35), t("À jouer"), me.queue_waiting ? h("span", { class: "badge" }, String(me.queue_waiting)) : null),
         h("a", { class: "btn ghost sm", href: "#/moi/notifications", "aria-label": t("Notifications") }, "🔔", unread ? h("span", { class: "badge" }, String(unread)) : null),
+        me.player.role === "admin" ? h("a", { class: "btn ghost sm", href: "admin" }, "⚙ ", t("Administration")) : null,
         lang,
         h("div", { style: "position:relative" }, acct, menu),
     );

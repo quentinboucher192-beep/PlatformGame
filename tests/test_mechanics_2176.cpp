@@ -5,6 +5,7 @@
 #include "engine/audio/AudioSystem.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/content/ContentDatabase.h"
+#include "game/enemies/Enemy.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/entities/Entities.h"
 #include "game/gameplay/entities/Mechanics3.h"
@@ -446,4 +447,72 @@ TEST_CASE("mechanics 2.179: Nova lifts a crate with Interagir and throws it ahea
     run(w, 240);
     CHECK(crate->box.x > from + 40.0f);  // thrown ahead
     CHECK(std::abs(crate->box.bottom() - 800.0f) < 1.0f);  // resting on the ground
+}
+
+TEST_CASE("mechanics 2.180: a carry crate holds a plate down, and comes back from a pit") {
+    World env;
+    GameWorld& w = env.make(level({obj("crate", "carry_block", {600, 768, 32, 32}),
+                                   obj("plate", "pressure_plate", {590, 792, 64, 8}, {{"targets", "door"}}),
+                                   obj("door", "door", {900, 704, 32, 96})}));
+    auto* crate = dynamic_cast<CarryBlockEntity*>(w.entity("crate"));
+    auto* door = dynamic_cast<DoorEntity*>(w.entity("door"));
+    CHECK((crate && door));
+    if (!(crate && door)) return;
+    w.player().teleportTo({300, 800});
+    run(w, 10);
+    CHECK(door->isOpen());  // the crate rests on the plate
+    crate->box.y = 1100.0f;  // as if thrown into a pit
+    run(w, 2);
+    CHECK(std::abs(crate->box.y - 768.0f) < 0.5f);  // back at its place
+}
+
+// 2.180: the enemies beaten count only the level's own (its « enemy » objects), each once: a creature
+// born of another (a slime's halves, a summoner's) or one back after a respawn never passes the total.
+TEST_CASE("kills 2.180: only the level's enemies count, each once (never 52/45)") {
+    World env;
+    GameWorld& w = env.make(level({obj("foe", "enemy", {1400, 770, 18, 12}, {{"enemy", "glowmite"}})}));
+    run(w, 2);
+    CHECK(w.stats().totalEnemies == 1);
+    auto foe = [&]() -> Enemy* {
+        for (const auto& e : w.enemies())
+            if (e->objectId() == "foe" && e->alive()) return e.get();
+        return nullptr;
+    };
+    Enemy* e = foe();
+    CHECK(e != nullptr);
+    if (!e) return;
+    e->kill(w);
+    run(w, 2);
+    CHECK(w.stats().kills == 1);
+    if (Enemy* born = w.spawnEnemy("glowmite", {1300, 782}, false)) born->kill(w);  // born of another: not counted
+    run(w, 2);
+    CHECK(w.stats().kills == 1);
+    auto* spawn = dynamic_cast<EnemySpawnEntity*>(w.entity("foe"));
+    CHECK(spawn != nullptr);
+    if (!spawn) return;
+    spawn->respawn(w, false);  // back after a death: already counted
+    if (Enemy* again = foe()) again->kill(w);
+    run(w, 2);
+    CHECK(w.stats().kills == 1);
+}
+
+// 2.181 textures: every frame the mechanics draw is in sprites/objects/mechanics.json (made by
+// tools/assetgen/environment/mechanics_art.py), inside its sheet.
+TEST_CASE("mechanics textures: every frame drawn is in the sheet") {
+    World env;
+    auto j = env.res.json("sprites/objects/mechanics.json");
+    CHECK(j.has_value());
+    if (!j) return;
+    const Json& f = (*j)["frames"];
+    std::vector<std::string> names = {"bomb", "bomb_lit", "circuit_off", "circuit_on", "switch_red", "switch_blue", "cannon_base",
+                                      "cannon_barrel", "rim", "glyph_color", "glyph_beat", "glyph_boost", "glyph_key", "gate_top",
+                                      "gate_bot", "pulley", "portal"};
+    for (const char* base : {"crate", "carry", "panel", "ice", "vanish", "gate_mid"})
+        for (int i = 0; i < 3; ++i) names.push_back(base + std::to_string(i));
+    for (int i = 0; i < 4; ++i) names.push_back("crack" + std::to_string(i));
+    for (const auto& n : names) {
+        const bool ok = f.contains(n) && f[n].is_array() && f[n].size() == 4 && f[n][0].get<int>() + f[n][2].get<int>() <= 256;
+        if (!ok) std::printf("  image absente : %s\n", n.c_str());
+        CHECK(ok);
+    }
 }

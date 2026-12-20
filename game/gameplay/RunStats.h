@@ -31,6 +31,7 @@ struct RunStats {
     int mountedBossKills = 0;            // of them, beaten while the player rode
     std::set<std::string> powersUsed;
     std::set<std::string> secretIds;
+    std::set<std::string> enemyIds;  // 2.180: the level's enemies beaten, each counted once in `kills`
     std::set<std::string> relicIds;  // 2.172: the relics taken (records only: the level's relics found, never read by the simulation)
 
     int collectibles() const { return shards + relics; }

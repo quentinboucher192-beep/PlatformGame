@@ -35,8 +35,8 @@ function showLogin(problem) {
             { class: "login card" },
             h("h1", {}, t("Connexion au site de gestion")),
             problem ? h("p", { class: "error", role: "alert" }, problem) : null,
-            h("p", {}, t("Ouvre le jeu : ADMINISTRATION › Assets › Ouvrir le site de gestion")),
-            h("p", { class: "dim" }, t("Le jeu ouvre ce site avec un lien personnel, valable 5 minutes et une seule fois. Il faut un compte administrateur.")),
+            h("p", {}, h("a", { href: "./" }, t("Connectez-vous sur le site avec un compte administrateur")), " ", t("puis revenez ici par « Administration »."),),
+            h("p", { class: "dim" }, t("Ou ouvrez le jeu : ADMINISTRATION › Assets › Ouvrir le site de gestion (un lien personnel, valable 5 minutes et une seule fois).")),
         ),
     );
     main.focus();
@@ -112,7 +112,14 @@ async function start() {
             fill(main, h("p", { class: "dim" }, t("Connexion…")));
             me = await api("POST", "/session", { token: m[1] });
         } else {
-            me = await api("GET", "/me");
+            try {
+                me = await api("GET", "/me");
+            } catch (e) {
+                // 2.180, one site: without the administration's session, the site's own login opens it (an
+                // administrator's account only; any other gets the login screen).
+                if (!(e instanceof ApiError && e.sessionLost)) throw e;
+                me = await api("POST", "/session/web", {});
+            }
         }
     } catch (e) {
         showLogin(m || !(e instanceof ApiError && e.sessionLost) ? errorText(e) : null);

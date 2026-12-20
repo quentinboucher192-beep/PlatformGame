@@ -3,6 +3,7 @@
 // that vanishes behind Nova, currents, coloured keys and their doors, linked portals. Kept out of Entities.h:
 // only the factory and their own file see them.
 
+#include "game/gameplay/entities/MechanicArt.h"
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -88,6 +89,7 @@ private:
 class KeyDoorEntity : public LevelEntity {
 public:
     using LevelEntity::LevelEntity;
+    mechart::Look look_;  // 2.181: the terrain it stands in (its textures' colours; display only)
     void init(GameWorld& w) override;
     void fixedUpdate(GameWorld& w, float dt) override;
     void render(RenderContext& ctx) override;
@@ -107,6 +109,8 @@ private:
 class PortalEntity : public LevelEntity {
 public:
     using LevelEntity::LevelEntity;
+    mechart::Look look_;  // 2.181: the terrain it stands in (its textures' colours; display only)
+    void init(GameWorld& w) override;
     void fixedUpdate(GameWorld& w, float dt) override;
     void render(RenderContext& ctx) override;
     void digest(std::vector<float>& out) const override { out.push_back(static_cast<float>(armed_)); }

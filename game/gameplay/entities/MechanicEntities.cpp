@@ -16,13 +16,14 @@ const Color kRed{255, 84, 104, 255};
 const Color kBlue{80, 150, 255, 255};
 
 /// A block of the mechanics: its body filled when solid, only its dashed outline when not.
-void drawMechBlock(RenderContext& ctx, const Rect& b, Color c, bool solid, float flash) {
+void drawMechBlock(RenderContext& ctx, const Rect& b, Color c, bool solid, float flash, const mechart::Look& look,
+                   const char* glyph, uint32_t seed) {
     if (solid) {
-        ctx.r.fillWorldRect(b, Color{static_cast<uint8_t>(c.r / 3), static_cast<uint8_t>(c.g / 3), static_cast<uint8_t>(c.b / 3), 255});
-        ctx.r.fillWorldRect({b.x + 2.0f, b.y + 2.0f, b.w - 4.0f, b.h - 4.0f}, c.withAlphaF(0.75f));
-        for (float x = b.x + 8.0f; x < b.right() - 4.0f; x += 16.0f)
-            for (float y = b.y + 8.0f; y < b.bottom() - 4.0f; y += 16.0f) ctx.r.fillWorldRect({x - 1.5f, y - 1.5f, 3.0f, 3.0f}, Color{255, 255, 255, 120});
-        ctx.r.drawWorldRect(b, Color{255, 255, 255, 160}, 1.0f);
+        // 2.181: panels of its colour (a variant per cell), a riveted frame of the planet's metal, its sign in the middle.
+        mechart::tile(ctx, "panel", 3, b, seed, Color::lerp(c, Color::white(), 0.15f));
+        mechart::rim(ctx, b, mechart::metal(look));
+        const float g = std::min({16.0f, b.w - 6.0f, b.h - 6.0f});
+        if (g >= 6.0f) mechart::draw(ctx, glyph, Rect::fromCenter(b.center(), {g, g}), Color{255, 255, 255, 190});
     } else {
         for (float x = b.x; x < b.right(); x += 8.0f) {
             ctx.r.fillWorldRect({x, b.y, std::min(4.0f, b.right() - x), 1.5f}, c.withAlphaF(0.6f));
@@ -42,6 +43,7 @@ void drawMechBlock(RenderContext& ctx, const Rect& b, Color c, bool solid, float
 
 void ColorBlockEntity::init(GameWorld& w) {
     red_ = obj_.propStr("color", "red") != "blue";
+    look_ = mechart::lookNear(w, box);
     collider_ = w.physics().add(box, ColliderKind::Solid, ColliderTag::None, this);
     want_ = solid_ = red_;  // red is on at the start
     w.physics().setEnabled(collider_, solid_);
@@ -69,7 +71,7 @@ bool ColorBlockEntity::handleAction(GameWorld& w, const std::string& action, con
     return true;
 }
 
-void ColorBlockEntity::render(RenderContext& ctx) { drawMechBlock(ctx, box, red_ ? kRed : kBlue, solid_ || ctx.editor, flash_); }
+void ColorBlockEntity::render(RenderContext& ctx) { drawMechBlock(ctx, box, red_ ? kRed : kBlue, solid_ || ctx.editor, flash_, look_, "glyph_color", mechart::seedOf(id())); }
 
 void ColorSwitchEntity::swapAll(GameWorld& w, bool redOn) {
     for (auto& e : w.entities()) {
@@ -96,13 +98,11 @@ void ColorSwitchEntity::fixedUpdate(GameWorld&, float dt) { flash_ = std::max(0.
 
 void ColorSwitchEntity::render(RenderContext& ctx) {
     // A button half red, half blue: the colour on now lit, with a ring of it.
-    const Color on = red_ ? kRed : kBlue, off = red_ ? kBlue : kRed;
+    const Color on = red_ ? kRed : kBlue;
     const Vec2 c = box.center();
     const float r = std::min(box.w, box.h) * 0.5f;
-    ctx.r.fillWorldCircle(c, r, Color{20, 24, 36, 255});
-    ctx.r.fillWorldCircle(c, r * 0.72f, off.withAlphaF(0.35f));
-    ctx.r.fillWorldCircle(c, r * (0.5f + 0.1f * dmath::sin(ctx.time * 5.0f)), on);
-    ctx.r.drawWorldCircle(c, r, on, 1.5f);
+    const float pulse = 1.0f + 0.04f * dmath::sin(ctx.time * 5.0f);
+    mechart::draw(ctx, red_ ? "switch_red" : "switch_blue", Rect::fromCenter(c, {2.0f * r * pulse, 2.0f * r * pulse}));
     if (flash_ > 0.0f) ctx.r.drawWorldGlow(c, r * (2.0f + 2.0f * (1.0f - flash_)), on.withAlphaF(flash_));
     ctx.lights.add(c, r * 3.0f, on);
 }
@@ -110,6 +110,7 @@ void ColorSwitchEntity::render(RenderContext& ctx) {
 // -------------------------------------------------------------- beat platforms
 
 void BeatPlatformEntity::init(GameWorld& w) {
+    look_ = mechart::lookNear(w, box);
     collider_ = w.physics().add(box, ColliderKind::Solid, ColliderTag::None, this);
     solid_ = phase(w) < obj_.prop<float>("on", 1.5f);
     w.physics().setEnabled(collider_, solid_);
@@ -141,7 +142,7 @@ void BeatPlatformEntity::render(RenderContext& ctx) {
     const float warn = obj_.prop<float>("warn", 0.6f);
     // Blinking in its last « warn » seconds.
     const bool blink = solid_ && ph > on - warn && std::fmod(ph, 0.2f) < 0.1f;
-    drawMechBlock(ctx, box, blink ? Color{255, 255, 255, 255} : c, solid_ || ctx.editor, 0.0f);
+    drawMechBlock(ctx, box, blink ? Color{255, 255, 255, 255} : c, solid_ || ctx.editor, 0.0f, look_, "glyph_beat", mechart::seedOf(id()));
     if (!solid_ && !ctx.editor) {
         // Where it comes back: its outline filling as the beat nears.
         const float k = std::clamp((ph - on) / std::max(0.1f, period - on), 0.0f, 1.0f);
@@ -150,6 +151,8 @@ void BeatPlatformEntity::render(RenderContext& ctx) {
 }
 
 // -------------------------------------------------------------- floor boosts
+
+void BoostPadEntity::init(GameWorld& w) { look_ = mechart::lookNear(w, box); }
 
 void BoostPadEntity::fixedUpdate(GameWorld& w, float dt) {
     // Laid like a conveyor (its top on the surface): whoever stands on it is thrown along « dir ».
@@ -172,17 +175,15 @@ void BoostPadEntity::fixedUpdate(GameWorld& w, float dt) {
 }
 
 void BoostPadEntity::render(RenderContext& ctx) {
-    // A strip of chevrons running along « dir », brighter when Nova was just thrown.
+    // A strip of chevrons running along « dir » over dark panels of the planet's metal, brighter when Nova was just thrown.
     const float dir = obj_.propStr("dir", "right") == "left" ? -1.0f : 1.0f;
     const Color c{57, 240, 216, 255};
-    ctx.r.fillWorldRect(box, Color{12, 40, 48, 230});
-    const float scroll = std::fmod(ctx.time * 40.0f, 12.0f) * dir;
-    for (float x = box.x - 12.0f + scroll; x < box.right(); x += 12.0f) {
-        if (x < box.x - 1.0f || x + 6.0f > box.right() + 1.0f) continue;
-        const float tip = dir > 0 ? x + 6.0f : x;
-        const float back = dir > 0 ? x : x + 6.0f;
-        ctx.r.drawWorldLine({back, box.y + 1.0f}, {tip, box.center().y}, c.withAlphaF(0.85f), 1.5f);
-        ctx.r.drawWorldLine({tip, box.center().y}, {back, box.bottom() - 1.0f}, c.withAlphaF(0.85f), 1.5f);
+    mechart::tile(ctx, "panel", 3, box, mechart::seedOf(id()), Color::lerp(mechart::metal(look_), Color{12, 40, 48, 255}, 0.7f));
+    const float s = std::max(4.0f, std::min(box.h, 12.0f));
+    const float run = std::fmod(ctx.time * 40.0f, s);
+    for (float x = box.x - s + (dir > 0 ? run : s - run); x < box.right(); x += s) {
+        if (x < box.x - 0.5f || x + s > box.right() + 0.5f) continue;
+        mechart::draw(ctx, "glyph_boost", {x, box.center().y - s * 0.5f, s, s}, c.withAlphaF(0.6f + 0.4f * flash_), 0.0f, dir < 0);
     }
     ctx.lights.add(box.center(), box.w * 0.6f + 30.0f * flash_, c);
 }
@@ -238,17 +239,9 @@ bool PushBlockEntity::handleAction(GameWorld& w, const std::string& action, cons
 }
 
 void PushBlockEntity::render(RenderContext& ctx) {
-    // A riveted crate: dark frame, warm planks, a cross brace.
-    const Rect b = box;
-    ctx.r.fillWorldRect(b, Color{58, 40, 28, 255});
-    ctx.r.fillWorldRect({b.x + 3.0f, b.y + 3.0f, b.w - 6.0f, b.h - 6.0f}, Color{150, 104, 62, 255});
-    for (float y = b.y + 3.0f + 10.0f; y < b.bottom() - 4.0f; y += 10.0f) ctx.r.fillWorldRect({b.x + 3.0f, y, b.w - 6.0f, 1.0f}, Color{110, 74, 44, 255});
-    ctx.r.drawWorldLine({b.x + 4.0f, b.y + 4.0f}, {b.right() - 4.0f, b.bottom() - 4.0f}, Color{86, 58, 36, 255}, 3.0f);
-    ctx.r.drawWorldLine({b.right() - 4.0f, b.y + 4.0f}, {b.x + 4.0f, b.bottom() - 4.0f}, Color{86, 58, 36, 255}, 3.0f);
-    for (Vec2 c : {Vec2{b.x + 4.0f, b.y + 4.0f}, Vec2{b.right() - 4.0f, b.y + 4.0f}, Vec2{b.x + 4.0f, b.bottom() - 4.0f}, Vec2{b.right() - 4.0f, b.bottom() - 4.0f}})
-        ctx.r.fillWorldCircle(c, 1.8f, Color{200, 190, 170, 255});
-    ctx.r.drawWorldRect(b, Color{30, 20, 14, 255}, 1.0f);
-    if (pushed_ > 0.0f) ctx.lights.add(b.center(), b.w * 0.5f, Color{255, 200, 140, static_cast<uint8_t>(80 * pushed_)});
+    // 2.181: a riveted crate, one of three (its grain, stains and wear its own).
+    mechart::draw(ctx, mechart::variant("crate", 3, mechart::seedOf(id())), box);
+    if (pushed_ > 0.0f) ctx.lights.add(box.center(), box.w * 0.5f, Color{255, 200, 140, static_cast<uint8_t>(80 * pushed_)});
 }
 
 }  // namespace cosmic

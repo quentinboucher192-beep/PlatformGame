@@ -119,8 +119,8 @@ struct Room {
         step(in);
     }
     Player& p() { return w->player(); }
-    Enemy* spawn(const Json& def, Vec2 feet) {
-        Enemy* e = w->spawnEnemy(EnemyDefinition::fromJson(def), feet, true);
+    Enemy* spawn(const Json& def, Vec2 feet, const std::string& object = {}) {
+        Enemy* e = w->spawnEnemy(EnemyDefinition::fromJson(def), feet, true, object);
         step();
         return e;
     }
@@ -175,7 +175,7 @@ TEST_CASE("Mounts (2.155): the block read, written back the same, checked by the
 
 TEST_CASE("Mounts (2.155): tamed only weak enough, counted as beaten, gone from the level; she rides it") {
     Room r;
-    Enemy* e = r.spawn(creature("t_mount_run", runner()), {420, 800});
+    Enemy* e = r.spawn(creature("t_mount_run", runner()), {420, 800}, "mount1");  // a level's (2.180: only those count)
     REQUIRE(e);
     r.press(Action::Interact);  // at full health: not yet
     CHECK(!r.p().mounted());

@@ -390,21 +390,21 @@
         "boss": 4.44,
         "checkpoints": 0.52,
         "enemies": 3.32,
-        "hazards": 1.21,
+        "hazards": 1.3,
         "healing": -0.34,
         "jumps": 4.66,
         "length": 0.84,
         "timer": 0.0
       },
       "facts": {
-        "deadly_jumps": 6,
+        "deadly_jumps": 7,
         "enemies": 33,
-        "hazards": 17,
+        "hazards": 18,
         "heal_per_100_tiles": 2.86,
         "longest_checkpoint_gap": 87.95,
-        "precise_jumps": 12
+        "precise_jumps": 11
       },
-      "raw": 14.65,
+      "raw": 14.74,
       "route_tiles": 560.26,
       "score": 3.5,
       "version": 2
@@ -676,24 +676,24 @@
     "sylvanox_02": {
       "components": {
         "boss": 4.5,
-        "checkpoints": 0.55,
-        "enemies": 3.69,
-        "hazards": 0.51,
-        "healing": -0.33,
-        "jumps": 4.27,
-        "length": 0.87,
+        "checkpoints": 0.59,
+        "enemies": 3.59,
+        "hazards": 0.5,
+        "healing": -0.32,
+        "jumps": 4.16,
+        "length": 0.89,
         "timer": 0.0
       },
       "facts": {
         "deadly_jumps": 7,
         "enemies": 38,
         "hazards": 16,
-        "heal_per_100_tiles": 2.77,
-        "longest_checkpoint_gap": 96.66,
+        "heal_per_100_tiles": 2.7,
+        "longest_checkpoint_gap": 112.44,
         "precise_jumps": 14
       },
-      "raw": 14.06,
-      "route_tiles": 577.63,
+      "raw": 13.91,
+      "route_tiles": 593.41,
       "score": 3.0,
       "version": 2
     },

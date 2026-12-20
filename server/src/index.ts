@@ -622,6 +622,7 @@ route("GET", `${V}/forum/topics/{topicId}/posts`, (ctx) => forum.listPosts(ctx))
 route("POST", `${V}/forum/topics/{topicId}/posts`, (ctx) => forum.addPost(ctx));
 route("POST", `${V}/admin/site/link`, (ctx) => site.createLink(ctx));
 route("POST", `${V}/site/session`, (ctx) => site.createSession(ctx));
+route("POST", `${V}/site/session/web`, (ctx) => site.createSessionFromWeb(ctx));
 route("POST", `${V}/site/logout`, (ctx) => site.logout(ctx));
 route("GET", `${V}/site/me`, (ctx) => site.me(ctx));
 route("GET", `${V}/site/assets/manifest`, (ctx) => site.manifest(ctx));
@@ -701,14 +702,16 @@ const SITE_HEADERS: Record<string, string> = {
 /**
  * GET /site/… : the static files of server/site/, carried by the Worker itself (src/siteFiles.generated.ts, written by
  * scripts/site-i18n.mjs before every deploy, `wrangler dev`, test and type check), with the site's security headers.
- * /site redirects to /site/, which is index.html; /site/index.html too. ETag / If-None-Match → 304.
+ * 2.180, one site: /site/ is the public site (communaute.html), /site/admin the administration (index.html, its
+ * sections for an administrator's session only: requireSite). /site and /site/index.html redirect to them.
+ * ETag / If-None-Match → 304.
  */
 function serveSite(request: Request, url: URL): Response {
-    if (url.pathname === "/site" || url.pathname === "/site/index.html")
-        return new Response(null, { status: 308, headers: { location: "/site/" + url.search } });
+    if (url.pathname === "/site") return new Response(null, { status: 308, headers: { location: "/site/" + url.search } });
+    if (url.pathname === "/site/index.html") return new Response(null, { status: 308, headers: { location: "/site/admin" + url.search } });
     if (request.method !== "GET" && request.method !== "HEAD")
         return new Response("Méthode non autorisée.", { status: 405, headers: { ...SITE_HEADERS, allow: "GET, HEAD", "content-type": "text/plain; charset=utf-8" } });
-    const name = url.pathname === "/site/" ? "index.html" : url.pathname.slice("/site/".length);
+    const name = url.pathname === "/site/" ? "communaute.html" : url.pathname === "/site/admin" ? "index.html" : url.pathname.slice("/site/".length);
     const file = Object.prototype.hasOwnProperty.call(SITE_FILES, name) ? SITE_FILES[name] : undefined;
     if (!file) return new Response("Page introuvable.", { status: 404, headers: { ...SITE_HEADERS, "content-type": "text/plain; charset=utf-8" } });
     const headers = { ...SITE_HEADERS, "content-type": file.type, etag: file.etag };

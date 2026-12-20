@@ -174,6 +174,7 @@ const WEB_ROUTES: [RegExp, RegExp][] = [
     [/^DELETE$/, /^\/api\/v1\/notifications\/[^/]+$/],
     [/^(POST|DELETE)$/, /^\/api\/v1\/players\/[^/]+\/follow$/],
     [/^PATCH$/, /^\/api\/v1\/players\/me$/],
+    [/^POST$/, /^\/api\/v1\/site\/session\/web$/],  // 2.180: an administrator's login on the site opens the administration
 ];
 
 export function webRouteAllowed(method: string, path: string): boolean {

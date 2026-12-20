@@ -8,6 +8,7 @@
 #include "game/gameplay/WorldFx.h"
 #include "game/gameplay/entities/ClockworkCommon.h"
 #include "game/gameplay/entities/Entities.h"
+#include "game/gameplay/entities/Mechanics6.h"
 
 namespace cosmic {
 
@@ -517,11 +518,11 @@ void PressurePlateEntity::fixedUpdate(GameWorld& w, float dt) {
             break;
         }
     }
-    // 2.176: a push block left on it holds it down too.
+    // 2.176: a push block left on it holds it down too (2.180: a carry crate set down on it as well).
     for (const auto& e : w.entities()) {
         if (down) break;
-        if (const auto* pb = dynamic_cast<const PushBlockEntity*>(e.get())) {
-            const Rect& r = pb->box;
+        if (dynamic_cast<const PushBlockEntity*>(e.get()) || dynamic_cast<const CarryBlockEntity*>(e.get())) {
+            const Rect& r = e->box;
             down = r.right() > box.x + 2.0f && r.x < box.right() - 2.0f && r.bottom() >= box.y - 2.0f && r.bottom() <= box.bottom() + 2.0f;
         }
     }

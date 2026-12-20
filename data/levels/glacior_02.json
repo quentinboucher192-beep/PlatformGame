@@ -12717,6 +12717,20 @@
    }
   },
   {
+   "id": "o735",
+   "type": "dark_zone",
+   "layer": "gameplay",
+   "rect": [
+    736.0,
+    448.0,
+    576.0,
+    512.0
+   ],
+   "props": {
+    "darkness": 0.7
+   }
+  },
+  {
    "id": "station_1_1",
    "type": "power_unlock",
    "layer": "gameplay",

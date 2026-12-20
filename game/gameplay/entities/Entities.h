@@ -1,5 +1,6 @@
 #pragma once
 
+#include "game/gameplay/entities/MechanicArt.h"
 #include <string>
 #include <vector>
 
@@ -495,6 +496,7 @@ private:
 class DoorEntity : public LevelEntity {
 public:
     using LevelEntity::LevelEntity;
+    mechart::Look look_;  // 2.181: the terrain it stands in (its textures' colours; display only)
     void init(GameWorld& w) override;
     void update(GameWorld& w, float dt) override;
     void render(RenderContext& ctx) override;
@@ -523,6 +525,7 @@ private:
     bool initialOpen_ = false;
     AnimatedSprite sprite_;
     int style_ = -1;
+    float lift_ = 0.0f;  // 2.181: how far its bars went up (display only)
     std::string prefix_;  // the clips' prefix of its style ("" the usual door)
 };
 
@@ -560,6 +563,7 @@ private:
 class ColorBlockEntity : public LevelEntity {
 public:
     using LevelEntity::LevelEntity;
+    mechart::Look look_;  // 2.181: the terrain it stands in (its textures' colours; display only)
     void init(GameWorld& w) override;
     void fixedUpdate(GameWorld& w, float dt) override;
     void render(RenderContext& ctx) override;
@@ -601,6 +605,7 @@ private:
 class BeatPlatformEntity : public LevelEntity {
 public:
     using LevelEntity::LevelEntity;
+    mechart::Look look_;  // 2.181: the terrain it stands in (its textures' colours; display only)
     void init(GameWorld& w) override;
     void fixedUpdate(GameWorld& w, float dt) override;
     void render(RenderContext& ctx) override;
@@ -618,6 +623,8 @@ private:
 class BoostPadEntity : public LevelEntity {
 public:
     using LevelEntity::LevelEntity;
+    mechart::Look look_;  // 2.181: the terrain it stands in (its textures' colours; display only)
+    void init(GameWorld& w) override;
     void fixedUpdate(GameWorld& w, float dt) override;
     void render(RenderContext& ctx) override;
 

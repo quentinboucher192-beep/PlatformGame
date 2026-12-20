@@ -258,7 +258,8 @@ TEST_CASE("Enemy mechanics: a fuse counts down, blows up (no reward), is defused
     {
         Room r({800, 800});
         const int health = r.p().health;
-        Enemy* e = r.spawn(entity("t_mech_bomb", {{"fuse", {{"seconds", 2}, {"trigger", "spawn"}, {"radius", 70}, {"damage", 1}}}}), {850, 800});
+        Enemy* e = r.spawn(entity("t_mech_bomb", {{"fuse", {{"seconds", 2}, {"trigger", "spawn"}, {"radius", 70}, {"damage", 1}}}}), {850, 800}, true,
+                           "fuse1");  // a level's enemy (2.180: only those count)
         REQUIRE(e != nullptr);
         r.step();  // its first step (spawned, it joins the world at the end of the step)
         CHECK(e->mech().fuseLit && e->mech().fuseLeft < 2.0f && e->mech().fuseLeft > 1.9f);
@@ -333,8 +334,9 @@ TEST_CASE("Enemy mechanics: a bouncing ball at its speed, faster up to its cap; 
 
 TEST_CASE("Enemy mechanics: linked twins raise each other, unless both fall in time; a level's group links them") {
     Room r;
-    Enemy* a = r.spawn(entity("t_mech_twin", {{"link", {{"reviveSeconds", 1}}}}), {800, 800});
-    Enemy* b = r.spawn(entity("t_mech_twin", {{"link", {{"reviveSeconds", 1}}}}), {900, 800});
+    // The level's enemies (2.180: only those count among the beaten).
+    Enemy* a = r.spawn(entity("t_mech_twin", {{"link", {{"reviveSeconds", 1}}}}), {800, 800}, true, "twin_a");
+    Enemy* b = r.spawn(entity("t_mech_twin", {{"link", {{"reviveSeconds", 1}}}}), {900, 800}, true, "twin_b");
     REQUIRE(a && b);
     r.step();
     CHECK(a->mech().partner == b->uid() && b->mech().partner == a->uid());

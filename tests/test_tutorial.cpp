@@ -451,7 +451,7 @@ TEST_CASE("tutorial: the souvenir title is the tutorial's, local, shown once ear
 }
 
 TEST_CASE("tutorial: the levels of the campaign are untouched (no tutorial rule, no bubble)") {
-    CHECK(kSimulationVersion == 29);  // 29: the mechanics of the editor; 28: the rising lava's catch-up; 27: the rising lava of a tower; 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie); 22: own streams and zone clocks (no tutorial rule); 21: a power stands Nova up where there is room; 20: the slide off the walls; 2.71: the attack upwards and downwards (no tutorial rule); 2.76: parts, flight; 17: every boss by parts; 18: the guard after a dash; 19: the held start
+    CHECK(kSimulationVersion == 30);  // 30: the circuit and the carried crate; 29: the mechanics of the editor; 28: the rising lava's catch-up; 27: the rising lava of a tower; 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie); 22: own streams and zone clocks (no tutorial rule); 21: a power stands Nova up where there is room; 20: the slide off the walls; 2.71: the attack upwards and downwards (no tutorial rule); 2.76: parts, flight; 17: every boss by parts; 18: the guard after a dash; 19: the held start
     int levels = 0;
     for (const PlanetData* planet : content().planets())
         for (const std::string& id : planet->levels) {
@@ -479,6 +479,8 @@ TEST_CASE("tutorial: the levels of the campaign are untouched (no tutorial rule,
     // 2.176: glacior_02, glacior_03, pyralis_03, sylvanox_02 and sylvanox_03 revised (beat platform, ice key, conveyor,
     // crate on a plate, red barrier): their new
     // fingerprints (the levels' migration of 2.176), their rankings start again.
+    // 2.180: glacior_01, glacior_02, pyralis_02 and sylvanox_02 revised (carried crate on a plate, darkness,
+    // cracked wall and bomb, logic circuit): their new fingerprints, their rankings start again.
     static const std::map<std::string, std::string> ranked = {
         {"aethra_01", "6017c6b447e6b052ccde871a5d7f8141192e1e218d716f08b0b231a360095605"},
         {"aethra_02", "dc187e3b09ae12d6bc59fefa5f21c570e566c16c0a06a974254b99100838b523"},
@@ -490,19 +492,19 @@ TEST_CASE("tutorial: the levels of the campaign are untouched (no tutorial rule,
         {"confins_04", "ea1cfe635c96279ae751f05a9b3dacc9ae2d97cec503aa9a976891cd0b576f3b"},
         {"confins_05", "55fb981af5f5dbf77452e22d6e5880b80291578e7cc8fa7846197ddfa86955c5"},
         {"confins_06", "8bd958c98f48b04677300b0d8ace733cbaf9f8d2d3b867f0c9fc3b43d9bd3d32"},
-        {"glacior_01", "bb97d759ad41d100bab07f25d5f89bc766bcc555e9f169eaa8fa07d645851cd9"},
-        {"glacior_02", "a1e8c59c6cd5ff1163d58d3dc677bc1ed96d49253a79e1d717fde53205274a42"},
+        {"glacior_01", "e3749c27609d5084263ca500dfb8c186606e1eaa6a4e18cc7518ca59bb0d5b19"},
+        {"glacior_02", "08a219fe7897326bd57a6d82ebce384bb4573db0b238e58c67cf2d0e7b56aa62"},
         {"glacior_03", "0112126fd95ef1961b6b083c5afff5dfcf993b6f06bad1987afb442fb769846e"},
         {"glacior_04", "beb78a4e9ee30e17c323fd12a7967ae96a97efc48a78fc824ad4ad3ca2b258e0"},
         {"noyau_01", "c85ef3463967d9352b0ede01517f0f85eddd3e90773718adbfae95d384b63f59"},
         {"noyau_02", "eb3bbbc867e52027244f6db1a209db8127aee104d4a2b5110cd573134bb7e15a"},
         {"noyau_03", "df470b5c4decc1c6d08298c71a62ec1ee474ae9cf7efd9745dd8b7c346e0a9dc"},
         {"pyralis_01", "d3fe6dfc063731f304943650e2ca34ea05cb8250a2a286d01ff73bf0bbc9377b"},
-        {"pyralis_02", "b5fb2531451da548d02c8afa5ba057931b7ee7d6f09c8a9f25a819c832c248b9"},
+        {"pyralis_02", "75862ac537365f094827662188852c4369a1f622ec397bf7b5f5005c3235d1c7"},
         {"pyralis_03", "dc8a5f14f5cf2f445b7a65f8147e9c930c7f7e4b56725a81d4aeb462f05be00c"},
         {"pyralis_04", "a59522a86b27629b12a17300420620c8abdd321207a18b9db06528c38a2a9550"},
         {"sylvanox_01", "009457c9be13209b7c5c34a5c3a35795a6ac3e28fb1c9c7e2f5fd1becfe49fba"},
-        {"sylvanox_02", "61afd21126b67119c51e3a1ac7b5c1ff673513e1dc98b9628e06992c652c50fe"},
+        {"sylvanox_02", "7c6b4202cf27c605a1c464b9ccb6ce7e5d09c3eedb784c0769f3a619485c6586"},
         {"sylvanox_03", "9573976239e0d6473d2b504eaf7c342b72652bcfe3fc436e350e5e189c395a20"},
         {"sylvanox_04", "f1ed4c8ece125af9ade6ad7c58b0ff8904909fa7405633a0221ac581a99dacc5"},
     };

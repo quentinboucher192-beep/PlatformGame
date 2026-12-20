@@ -10571,6 +10571,48 @@
    }
   },
   {
+   "id": "o626",
+   "type": "cracked_wall",
+   "layer": "gameplay",
+   "rect": [
+    1232.0,
+    -48.0,
+    32.0,
+    912.0
+   ]
+  },
+  {
+   "id": "o627",
+   "type": "bomb",
+   "layer": "gameplay",
+   "rect": [
+    1172.0,
+    840.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "fuse": 2.0,
+    "radius": 80,
+    "damage": 1
+   }
+  },
+  {
+   "id": "o628",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    1020.0,
+    840.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Un mur fissuré barre la route. Touchez la bombe, puis reculez vite !",
+    "auto": true
+   }
+  },
+  {
    "id": "seal_1",
    "type": "solid",
    "layer": "terrain",

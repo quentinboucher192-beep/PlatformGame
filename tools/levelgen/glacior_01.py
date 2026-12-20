@@ -416,6 +416,13 @@ d["outro"] = {"skippable": True, "letterbox": True, "steps": [
     {"type": "flash", "duration": 0.6, "params": {"color": "#e6fbff"}},
     {"type": "fade", "duration": 0.9, "params": {"to": 1}},
 ]}
-d["metadata"] = {"generator": "tools/levelgen/glacior_01.py", "revision": 4}
+# 2.180 — a gate held by a plate before the triple jump: carry the crate onto the plate (Interagir to lift it,
+# Interagir again to throw it); a cap over the gate keeps the way through it
+gate = L.door(111, 37, 11)
+L.solid(111, 0, 112, 37, SNOW)
+L.pressure_plate(103, 48, gate, w_tiles=7)
+L.carry_block(97, 48)
+L.sign(100.5, 48, "La grille ne tient ouverte que sur un poids. Interagir soulève la caisse, Interagir encore la lance.")
+d["metadata"] = {"generator": "tools/levelgen/glacior_01.py", "revision": 5}
 
 L.save(os.path.join(ROOT, "data/levels/glacior_01.json"))

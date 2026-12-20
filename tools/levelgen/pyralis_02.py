@@ -368,6 +368,11 @@ P.intro("PYRALIS", "Le Fleuve de Lave",
         "Le fleuve est trop large pour sauter. Il me faut un radeau.",
         cut=(200, 40), pan=(380, 38), low=(504, 24))
 P.outro("FLEUVE TRAVERSÉ", "Pyralis — Le Fleuve de Lave")
-d["metadata"] = {"generator": "tools/levelgen/pyralis_02.py", "revision": 4}
+# 2.180 — past the first checkpoint, a cracked wall bars the hall from the top of the level to the floor: the
+# bomb beside it opens the way (touch it, step back)
+L.cracked_wall(77, -3, 54, 2)
+L.bomb(74, 54, fuse=2.0, radius=80)
+L.sign(64.5, 54, "Un mur fissuré barre la route. Touchez la bombe, puis reculez vite !")
+d["metadata"] = {"generator": "tools/levelgen/pyralis_02.py", "revision": 5}
 
 L.save(os.path.join(ROOT, "data/levels/pyralis_02.json"))

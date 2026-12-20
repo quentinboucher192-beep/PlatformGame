@@ -35,7 +35,7 @@ async function linkToken(admin: TestPlayer): Promise<string> {
     expect(res.status, JSON.stringify(res.body)).toBe(200);
     const url = new URL(res.body.data.url);
     expect(url.origin).toBe(ORIGIN);
-    expect(url.pathname).toBe("/site/");
+    expect(url.pathname).toBe("/site/admin");
     expect(url.hash.startsWith("#login=")).toBe(true);
     return url.hash.slice("#login=".length);
 }
@@ -189,6 +189,26 @@ const bytesOf = (body: unknown) => new Uint8Array(body as ArrayBuffer);
 // ------------------------------------------------------------------ login
 
 describe("Site de gestion › connexion", () => {
+    it("an administrator signed in on the public site opens the management site from there; anyone else is refused", async () => {
+        const webLogin = async (p: TestPlayer) => {
+            const r = await api("POST", `${V}/web/login`, { body: { username: p.username, password: p.password }, headers: SITE });
+            expect(r.status, JSON.stringify(r.body)).toBe(200);
+            return r.headers.get("set-cookie")!.split(";")[0]!;
+        };
+        expect((await site("POST", "/session/web", null, { body: {} })).status).toBe(401);
+        const player = await registerPlayer("webplain");
+        expect((await site("POST", "/session/web", await webLogin(player), { body: {} })).status).toBe(404);
+        const admin = await newAdmin("webadmin");
+        const web = await webLogin(admin);
+        expect((await site("POST", "/session/web", web, { body: {}, headers: { "x-cosmic-site": "" } })).status).toBe(403);
+        const res = await site("POST", "/session/web", web, { body: {} });
+        expect(res.status, JSON.stringify(res.body)).toBe(200);
+        const cookie = res.headers.get("set-cookie")!;
+        expect(cookie).toMatch(/^cosmic_site=/);
+        expect(cookie).toContain("HttpOnly");
+        expect((await site("GET", "/me", cookie.split(";")[0]!)).status).toBe(200);
+    });
+
     it("the login link needs the game's session and the admin role; only its hash is stored; journaled", async () => {
         const player = await registerPlayer("Kestrel");
         expect((await api("POST", `${V}/admin/site/link`, { body: {} })).status).toBe(401);
@@ -598,7 +618,9 @@ describe("Site de gestion › pages", () => {
         const root = await SELF.fetch(`${ORIGIN}/site`, { redirect: "manual" });
         expect(root.status).toBe(308);
         expect(root.headers.get("location")).toBe("/site/");
-        const page = await SELF.fetch(`${ORIGIN}/site/`);
+        // The public site is at /site/, the management site at /site/admin.
+        expect(await (await SELF.fetch(`${ORIGIN}/site/`)).text()).toContain("communaute.js");
+        const page = await SELF.fetch(`${ORIGIN}/site/admin`);
         expect(page.status).toBe(200);
         expect(page.headers.get("content-type")).toMatch(/^text\/html/);
         const csp = page.headers.get("content-security-policy")!;
@@ -641,10 +663,10 @@ describe("Site de gestion › pages", () => {
         expect(en.status).toBe(200);
         expect(en.headers.get("content-type")).toBe("application/json; charset=utf-8");
         await en.arrayBuffer();
-        for (const p of ["/site", "/site/index.html"]) {
+        for (const [p, to] of [["/site", "/site/"], ["/site/index.html", "/site/admin"]]) {
             const r = await SELF.fetch(`${ORIGIN}${p}`, { redirect: "manual" });
             expect(r.status).toBe(308);
-            expect(r.headers.get("location")).toBe("/site/");
+            expect(r.headers.get("location")).toBe(to);
         }
         for (const p of ["/site/nope.js", "/site/../wrangler.jsonc", "/site/constructor", "/site/__proto__"]) {
             const r = await SELF.fetch(`${ORIGIN}${p}`);

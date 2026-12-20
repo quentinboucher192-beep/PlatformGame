@@ -697,6 +697,19 @@ Generator: `environment/achievements.py` (`--scale 4 --out DIR` for the ×4 vers
   (y) once around it, seamless top to bottom; nearly white, its alpha the ring's density. The screen tints it
   with the planet's colour as far as its stars go, grey beyond.
 
+## 24. 2.180: the textures of the mechanics
+
+Generator: `environment/mechanics_art.py` (`--scale 4 --out DIR` for the ×4 version, proposed on the management site).
+
+* `sprites/objects/mechanics.png` (256 wide) and `mechanics.json` (`{"frames": {"name": [x, y, w, h]}}`, logical pixels):
+  crates `crate0-2` (pushed) and `carry0-2` (carried), `bomb` / `bomb_lit`, `circuit_off` / `circuit_on`, `switch_red` /
+  `switch_blue`, `cannon_base` and `cannon_barrel` (pointing right, turned by the game), `crack0-3` (cracks alone, over the
+  planet's stone), `rim` (48x48, 9-slice of 16), `panel0-2`, `glyph_color` / `glyph_beat` / `glyph_boost` / `glyph_key`
+  (white, tinted), `ice0-2`, `vanish0-2`, `gate_top` / `gate_mid0-2` / `gate_bot` (bars, tinted), `pulley`, `portal` (a ring).
+* Nothing uniform: each object picks its variants from its id, and the stone of a cracked wall is the tiles of the terrain
+  nearest to it; the metal (rims, gates, the boost strip) is tinted toward that material's map colour
+  (game/gameplay/entities/MechanicArt.cpp). The usual standing door is drawn with the gate bars, going up as it opens.
+
 ---
 
 [← Retour à l'accueil (README)](../README.md)
