@@ -668,6 +668,9 @@ describe("Site de gestion › pages", () => {
             expect(r.status).toBe(308);
             expect(r.headers.get("location")).toBe(to);
         }
+        const root = await SELF.fetch(`${ORIGIN}/`, { redirect: "manual" });
+        expect(root.status).toBe(302);
+        expect(root.headers.get("location")).toBe("/site/");
         for (const p of ["/site/nope.js", "/site/../wrangler.jsonc", "/site/constructor", "/site/__proto__"]) {
             const r = await SELF.fetch(`${ORIGIN}${p}`);
             expect(r.status).toBe(404);

@@ -21,8 +21,7 @@
   "compatibility_date": "2026-11-13",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
-  // 2.183: production on the game's domain (deployed by the owner only).
-  "routes": [{ "pattern": "cosmicplatformer.com", "custom_domain": true }],
+  // 2.184: production has no domain yet: cosmicplatformer.com is served by staging (the server every game uses) until it exists.
   "observability": {
     "enabled": true,
     "logs": { "enabled": true, "head_sampling_rate": 1 },
@@ -74,7 +73,8 @@
       "name": "cosmic-online-staging",
       "workers_dev": true,
       // 2.183: the domain of the game (a Cloudflare zone of the owner); the workers.dev address stays for older games.
-      "routes": [{ "pattern": "staging.cosmicplatformer.com", "custom_domain": true }],
+      // 2.184: the bare domain too, at the owner's request, until production exists (then it moves back to production).
+      "routes": [{ "pattern": "staging.cosmicplatformer.com", "custom_domain": true }, { "pattern": "cosmicplatformer.com", "custom_domain": true }],
       "observability": {
         "enabled": true,
         "logs": { "enabled": true, "head_sampling_rate": 1 },

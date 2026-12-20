@@ -743,6 +743,8 @@ function edgeCacheSeconds(env: Bindings): number {
 
 async function handle(request: Request, env: Bindings, exec: ExecutionContext, requestId: string): Promise<Response> {
     const url = new URL(request.url);
+    // 2.184: the bare domain opens the public site (302, not cached: the root may serve something else one day).
+    if (url.pathname === "/" && (request.method === "GET" || request.method === "HEAD")) return new Response(null, { status: 302, headers: { location: "/site/" + url.search } });
     if (url.pathname === "/site" || url.pathname.startsWith("/site/")) return serveSite(request, url);
     const m = match(request.method, url.pathname);
     if (m === null) throw new ApiError(404, "NOT_FOUND", "Route inconnue.");
