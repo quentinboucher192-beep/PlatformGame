@@ -43,6 +43,7 @@ const ACTIONS = {
     admin_campaign_published: [N_("Campagne"), N_("a publié une révision d'un niveau de la campagne")],
     admin_campaign_reverted: [N_("Campagne"), N_("a remis en ligne une révision d'un niveau de la campagne")],
     admin_campaign_medals: [N_("Campagne"), N_("a changé les temps des médailles d'un niveau de la campagne")],
+    admin_campaign_unlocks: [N_("Campagne"), N_("a changé les reliques qui débloquent la campagne (Config)")],
     admin_creation_created: [N_("Création"), N_("a créé une création")],
     admin_creation_updated: [N_("Création"), N_("a modifié une création")],
     admin_creation_archived: [N_("Création"), N_("a archivé une création")],

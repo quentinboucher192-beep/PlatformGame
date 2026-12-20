@@ -11,6 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { namesDictionary, serialize, siteDictionary, siteStrings } from "./site-i18n-lib.mjs";
+import { wikiCatalog } from "./wiki-catalog.mjs";
 
 const here = path.dirname(new URL(import.meta.url).pathname);
 const siteDir = path.join(here, "../site");
@@ -30,6 +31,12 @@ const outputs = { "i18n.en.json": serialize(dict), "names.en.json": serialize(na
 for (const [name, text] of Object.entries(outputs)) {
     const file = path.join(siteDir, name);
     if (!fs.existsSync(file) || fs.readFileSync(file, "utf8") !== text) fs.writeFileSync(file, text);
+}
+// 2.178: the community site's wiki, from the game's data of this version (web.ts wiki).
+{
+    const wiki = JSON.stringify(wikiCatalog(path.join(here, "../../data"), strings)) + "\n";
+    const file = path.join(here, "../src/wikiCatalog.generated.json");
+    if (!fs.existsSync(file) || fs.readFileSync(file, "utf8") !== wiki) fs.writeFileSync(file, wiki);
 }
 console.log(`${texts.length} textes du site, ${Object.keys(dict).length} traduits ; ${Object.keys(JSON.parse(outputs["names.en.json"])).length} noms du jeu.`);
 if (missing.length || badSlots.length) process.exit(1);

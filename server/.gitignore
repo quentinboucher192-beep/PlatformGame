@@ -9,3 +9,5 @@ coverage/
 site/i18n.en.json
 site/names.en.json
 src/siteFiles.generated.ts
+# The community wiki, generated from data/ by scripts/site-i18n.mjs (wiki-catalog.mjs)
+src/wikiCatalog.generated.json

@@ -5,7 +5,7 @@
 // the game (#web=…). The server keeps it in an HttpOnly cookie limited to the site's routes; every change sends the
 // x-cosmic-site header (CSRF). Everything shown comes from the API; an empty list says so.
 
-import { h, fill } from "./dom.js";
+import { h, fill, fold } from "./dom.js";
 import { initI18n, switchLanguage, t, tn, N_, num, when, translatePage, language } from "./i18n.js";
 import { SPRITES, IMG } from "./communaute-art.js";
 
@@ -1361,6 +1361,173 @@ async function pageRankings(tab, params) {
     }
 }
 
+// ------------------------------------------------------------------ wiki (2.178)
+
+const WIKI_TABS = [["", N_("Campagne")], ["ennemis", N_("Ennemis et boss")], ["pouvoirs", N_("Pouvoirs")], ["mecaniques", N_("Mécaniques")], ["succes", N_("Succès")]];
+let wikiData = null;
+/** The game's text in the site's language (the English of the game's dictionary when there is one). */
+const loc = (o, k = "name") => (language() === "en" && o[k + "_en"]) || o[k] || "";
+const sec = (s) => (typeof s === "number" ? time(s * 1000) : "—");
+const pct = (n, total) => (total > 0 ? `${Math.round((100 * n) / total)} %` : "—");
+
+/** A table (its own horizontal scroll on narrow screens): `cols` [[title, numeric?]], `rows` arrays of cells. */
+function wikiTable(cols, rows) {
+    return h(
+        "div",
+        { class: "wiki-scroll" },
+        h(
+            "table",
+            { class: "wiki-table" },
+            h("thead", {}, h("tr", {}, cols.map(([c, n]) => h("th", { scope: "col", class: n ? "n" : "" }, c)))),
+            h("tbody", {}, rows.map((r) => h("tr", {}, r.map((c, i) => h("td", { class: cols[i]?.[1] ? "n" : "" }, c))))),
+        ),
+    );
+}
+
+function wikiFigures(list) {
+    return h("div", { class: "wiki-figures" }, list.map(([n, l]) => h("div", { class: "wiki-fig" }, h("b", {}, num(n)), h("span", {}, l))));
+}
+
+function wikiCampaign(w, q) {
+    const levelsOf = (p) => w.levels.filter((l) => l.planet === p.id && (!q || fold(loc(l)).includes(q)));
+    const levelName = new Map(w.levels.map((l) => [l.id, loc(l)]));
+    const enemyName = new Map(w.enemies.map((e) => [e.id, loc(e)]));
+    const relics = w.levels.reduce((s, l) => s + l.relics, 0);
+    return [
+        wikiFigures([
+            [w.players, t("joueurs")],
+            [w.planets.length, t("planètes")],
+            [w.levels.length, t("niveaux")],
+            [relics, t("reliques secrètes")],
+            [w.levels.reduce((s, l) => s + l.live.verified_runs, 0), t("parties vérifiées")],
+        ]),
+        h("p", { class: "hint" }, t("Chaque planète et chaque niveau s'ouvrent avec un nombre de reliques secrètes trouvées dans toute la campagne, puis le bouton « Débloquer » du jeu. Records et moyennes : meilleurs temps vérifiés de la version actuelle de chaque niveau.")),
+        w.planets
+            .filter((p) => levelsOf(p).length)
+            .map((p) =>
+                box(
+                    [loc(p), " — ", loc(p, "subtitle"), " · ", p.relics ? t("{0} reliques pour débloquer", p.relics) : t("ouverte dès le début")],
+                    wikiTable(
+                        [[t("Niveau")], [t("Reliques demandées"), 1], [t("Reliques"), 1], [t("Éclats"), 1], [t("Ennemis"), 1], [t("Boss")], [t("Points de passage"), 1], [t("Or"), 1], [t("Platine"), 1], [t("Joueurs à l'arrivée"), 1], [t("Record"), 1], [t("Moyenne"), 1]],
+                        levelsOf(p).map((l) => [
+                            h("span", { title: loc(l, "description") }, `${l.order}. ${levelName.get(l.id)}`),
+                            l.order === 1 ? t("avec la planète") : num(l.relics_needed),
+                            num(l.relics),
+                            num(l.shards),
+                            num(l.enemies),
+                            l.bosses.map((b) => enemyName.get(b) ?? b).join(", ") || "—",
+                            num(l.checkpoints),
+                            sec(l.medals.gold),
+                            sec(l.medals.platinum),
+                            num(l.live.players),
+                            l.live.best_ms != null ? [time(l.live.best_ms), " ", h("span", { class: "hint" }, l.live.best_by)] : "—",
+                            time(l.live.average_ms),
+                        ]),
+                    ),
+                ),
+            ),
+    ];
+}
+
+function wikiEnemies(w, q, sort) {
+    const levelName = new Map(w.levels.map((l) => [l.id, loc(l)]));
+    const by = { pv: (a, b) => b.hp - a.hp, degats: (a, b) => b.damage - a.damage, presence: (a, b) => b.placed - a.placed };
+    const list = w.enemies.filter((e) => !q || fold(loc(e)).includes(q)).sort(by[sort] ?? ((a, b) => loc(a).localeCompare(loc(b))));
+    const sorts = [["", t("Nom")], ["pv", t("Points de vie")], ["degats", t("Dégâts")], ["presence", t("Présence")]];
+    return [
+        wikiFigures([[w.enemies.length, t("ennemis")], [w.enemies.filter((e) => e.boss).length, t("boss")], [w.enemies.filter((e) => e.flying).length, t("volants")]]),
+        h("div", { class: "seg", role: "group", "aria-label": t("Trier par") }, sorts.map(([v, l]) => btn(l, () => (location.hash = `#/wiki/ennemis?tri=${v}&q=${encodeURIComponent(q)}`), v === sort ? "on" : ""))),
+        wikiTable(
+            [[t("Ennemi")], [t("Type")], [t("Points de vie"), 1], [t("Dégâts au contact"), 1], [t("Vitesse"), 1], [t("Attaques")], [t("Placés"), 1], [t("Niveaux")]],
+            list.map((e) => [
+                h("span", { title: loc(e, "description") }, loc(e), e.boss ? h("span", { class: "tag wiki-boss" }, t("BOSS")) : null),
+                e.flying ? t("volant") : t("au sol"),
+                num(e.hp),
+                num(e.damage),
+                num(e.speed),
+                e.attacks.map((a) => loc(a)).join(", ") || "—",
+                num(e.placed),
+                e.levels.map((id) => levelName.get(id) ?? id).join(", ") || t("raids et événements"),
+            ]),
+        ),
+    ];
+}
+
+function wikiPowers(w, q) {
+    const levelName = new Map(w.levels.map((l) => [l.id, loc(l)]));
+    return wikiTable(
+        [[t("Pouvoir")], [t("Effet")], [t("Énergie"), 1], [t("Recharge (s)"), 1], [t("Obtenu dans")]],
+        w.powers
+            .filter((p) => !q || fold(loc(p)).includes(q))
+            .map((p) => [h("b", {}, loc(p)), loc(p, "description"), num(p.energy), num(p.cooldown), p.levels.map((id) => levelName.get(id) ?? id).join(", ") || "—"]),
+    );
+}
+
+function wikiMechanics(w, q) {
+    return [
+        h("p", { class: "hint" }, t("Les objets de l'éditeur de niveaux et leur place dans la campagne.")),
+        wikiTable(
+            [[t("Mécanique")], [t("Famille")], [t("Rôle")], [t("Niveaux"), 1], [t("Placés"), 1]],
+            w.mechanics
+                .filter((m) => !q || fold(tn(m.name)).includes(q))
+                .sort((a, b) => b.placed - a.placed)
+                .map((m) => [h("b", {}, tn(m.name)), tn(m.category), tn(m.help), num(m.levels), num(m.placed)]),
+        ),
+    ];
+}
+
+function wikiAchievements(w, q) {
+    const list = w.achievements.filter((a) => !q || fold(loc(a)).includes(q) || fold(loc(a, "description")).includes(q));
+    return [
+        wikiFigures([[w.achievements.length, t("succès")], [w.achievements.reduce((s, a) => s + a.stars, 0), t("étoiles")]]),
+        w.achievement_categories
+            .map((c) => [c, list.filter((a) => a.category === c.id)])
+            .filter(([, l]) => l.length)
+            .map(([c, l]) =>
+                box(
+                    loc(c),
+                    wikiTable(
+                        [[t("Succès")], [t("Condition")], [t("Étoiles"), 1], [t("Joueurs"), 1]],
+                        l.map((a) => [h("b", {}, loc(a)), loc(a, "description"), "★".repeat(a.stars), [num(a.holders), " ", h("span", { class: "hint" }, pct(a.holders, w.players))]]),
+                    ),
+                ),
+            ),
+    ];
+}
+
+async function pageWiki(tab = "", params) {
+    const current = WIKI_TABS.some(([k]) => k === tab) ? tab : "";
+    const q = params.get("q") ?? "";
+    const body = h("div", { class: "main" }, h("p", { class: "hint" }, t("Chargement…")));
+    const qIn = h("input", { type: "search", value: q, maxlength: 40, "aria-label": t("Rechercher dans le wiki") });
+    qIn.addEventListener("change", () => (location.hash = `#/wiki${current ? "/" + current : ""}?q=${encodeURIComponent(qIn.value.trim())}`));
+    render(
+        "one",
+        h(
+            "div",
+            { class: "main" },
+            h("div", { class: "toolbar" }, h("h1", {}, t("Wiki")), h("label", { class: "search", style: "max-width:320px" }, "🔍", qIn)),
+            h("div", { class: "tabs", role: "tablist" }, WIKI_TABS.map(([k, l]) => h("button", { type: "button", role: "tab", class: k === current ? "on" : "", "aria-selected": String(k === current), onclick: () => (location.hash = k ? `#/wiki/${k}` : "#/wiki") }, t(l)))),
+            body,
+        ),
+    );
+    try {
+        wikiData ??= await get("/web/wiki");
+        const f = fold(q);
+        const w = wikiData;
+        fill(
+            body,
+            current === "ennemis" ? wikiEnemies(w, f, params.get("tri") ?? "")
+            : current === "pouvoirs" ? wikiPowers(w, f)
+            : current === "mecaniques" ? wikiMechanics(w, f)
+            : current === "succes" ? wikiAchievements(w, f)
+            : wikiCampaign(w, f),
+        );
+    } catch (e) {
+        fill(body, failed(e));
+    }
+}
+
 // ------------------------------------------------------------------ router
 
 /** `layout`: "one" (a column), "two" (filters, then the page) or "right" (the page, then a column on the right). */
@@ -1396,6 +1563,8 @@ async function route() {
             return pageTopic(parts[1]);
         case "moi":
             return pageMe(parts[1] ?? "");
+        case "wiki":
+            return pageWiki(parts[1] ?? "", params);
         default:
             return pageHome();
     }

@@ -32,6 +32,7 @@ import { randomToken, sha256Hex } from "./crypto";
 import { API_VERSION, ApiError, Errors, json, nowIso, readJsonObject, readLimited, type Ctx } from "./http";
 import type { PlayerRow } from "./model";
 import { summaryOf } from "./moderation";
+import * as campaignUnlocks from "./campaignUnlocks";
 import * as liveEvents from "./liveEvents";
 import * as editor from "./siteEditor";
 import { RULES, memoryLimit, rateLimit } from "./ratelimit";
@@ -492,6 +493,17 @@ export async function stopEvent(ctx: Ctx): Promise<Response> {
 /** DELETE /site/events/{id} — an event that has not started. */
 export async function deleteEvent(ctx: Ctx): Promise<Response> {
     return liveEvents.siteDelete(ctx, await requireSite(ctx));
+}
+
+/** GET /site/config/unlocks — Config: the relics that open each planet and level (campaignUnlocks.ts). */
+export async function listUnlocks(ctx: Ctx): Promise<Response> {
+    await requireSite(ctx);
+    return campaignUnlocks.siteList(ctx);
+}
+
+/** PUT /site/config/unlocks — numbers changed, or put back to the game's (null). */
+export async function putUnlocks(ctx: Ctx): Promise<Response> {
+    return campaignUnlocks.sitePut(ctx, await requireSite(ctx));
 }
 
 // ------------------------------------------------------------------ favourites

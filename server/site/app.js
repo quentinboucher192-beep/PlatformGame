@@ -10,12 +10,13 @@ import { atelierOpen } from "./atelier.js";
 import { bulkBusy } from "./bulk.js";
 import { editorBusy, renderEditor } from "./editor.js";
 import { renderEvents } from "./events.js";
+import { renderConfig } from "./config.js";
 import { renderJournal } from "./journal.js";
 import { renderKeys } from "./keys.js";
 import { renderStatus } from "./status.js";
 
 const main = document.getElementById("main");
-const SECTIONS = { assets: renderAssets, journal: renderJournal, status: renderStatus, keys: renderKeys, events: renderEvents, editor: renderEditor };
+const SECTIONS = { assets: renderAssets, journal: renderJournal, status: renderStatus, keys: renderKeys, events: renderEvents, editor: renderEditor, config: renderConfig };
 const ENVIRONMENTS = { production: N_("Production"), staging: N_("Préproduction"), development: N_("Développement") };
 let me = null;
 let current = null;
@@ -60,7 +61,7 @@ function header() {
 }
 
 function sectionOf(hash) {
-    const m = /^#\/(assets|journal|status|keys|events|editor)(?:\?|$)/.exec(hash);
+    const m = /^#\/(assets|journal|status|keys|events|editor|config)(?:\?|$)/.exec(hash);
     return m ? m[1] : "assets";
 }
 

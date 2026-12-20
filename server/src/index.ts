@@ -32,6 +32,8 @@ import * as raidTests from "./raidTests";
 import * as raidReviews from "./raidReviews";
 import * as raidRecap from "./raidRecap";
 import * as campaignRevisions from "./campaignRevisions";
+import * as campaignUnlocks from "./campaignUnlocks";
+import * as wiki from "./wiki";
 import * as enemyDeletion from "./enemyDeletion";
 import * as enemyRevisions from "./enemyRevisions";
 import * as tas from "./tas";
@@ -202,6 +204,8 @@ route("GET", `${V}/leaderboards/weekly`, boards.routeWeekly, { viewer: true, cac
 route("GET", `${V}/levels/ratings`, (ctx) => campaign.listRatings(ctx), { cacheable: true });
 // 2.45: the campaign revisions published by an administrator (public: the games download them).
 route("GET", `${V}/campaign/revisions`, (ctx) => campaignRevisions.manifest(ctx), { cacheable: true });
+// 2.178: the secret relics that open the campaign's planets and levels, when an administrator changed them.
+route("GET", `${V}/campaign/unlocks`, (ctx) => campaignUnlocks.publicList(ctx));
 route("GET", `${V}/campaign/levels/{levelId}/revisions/{version}/file`, (ctx) => campaignRevisions.file(ctx), { cacheable: true });
 // The creations of an administrator that every game may have to draw (public: suits' names and colours).
 route("GET", `${V}/creations`, (ctx) => creations.publicCreations(ctx), { cacheable: true });
@@ -603,6 +607,7 @@ route("POST", `${V}/web/session`, (ctx) => web.createSession(ctx));
 route("POST", `${V}/web/logout`, (ctx) => web.logout(ctx));
 route("GET", `${V}/web/me`, (ctx) => web.me(ctx));
 route("GET", `${V}/web/stats`, (ctx) => web.stats(ctx));
+route("GET", `${V}/web/wiki`, (ctx) => wiki.wiki(ctx));  // 2.178: the community wiki
 route("GET", `${V}/web/activity`, (ctx) => web.activity(ctx));
 route("GET", `${V}/web/queue`, (ctx) => web.listQueue(ctx));
 route("POST", `${V}/web/queue`, (ctx) => web.addToQueue(ctx));
@@ -628,6 +633,9 @@ route("PUT", `${V}/site/favorites`, (ctx) => site.addFavorite(ctx));
 route("DELETE", `${V}/site/favorites`, (ctx) => site.removeFavorite(ctx));
 route("GET", `${V}/site/journal`, (ctx) => site.journal(ctx));
 // 2.165 (liveEvents.ts, docs/online/EVENTS.md): « Événements », scheduled, edited, stopped, deleted (Journal).
+// 2.178: Config: the secret relics that open the campaign's planets and levels.
+route("GET", `${V}/site/config/unlocks`, (ctx) => site.listUnlocks(ctx));
+route("PUT", `${V}/site/config/unlocks`, (ctx) => site.putUnlocks(ctx));
 route("GET", `${V}/site/events`, (ctx) => site.listEvents(ctx));
 route("POST", `${V}/site/events`, (ctx) => site.createEvent(ctx));
 route("PUT", `${V}/site/events/{id}`, (ctx) => site.updateEvent(ctx));
