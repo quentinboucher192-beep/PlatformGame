@@ -15,6 +15,8 @@ set -euo pipefail
 VER=${1:?version}
 RUN=${2:?run de la CI}
 NUM=${3:?numéro de migration}
+# 4 chiffres, comme les autres migrations (« 365 » sans son zéro se triait après « 0366 » : 2.184.0)
+[[ $NUM =~ ^[0-9]{4}$ ]] || { echo "numéro de migration sur 4 chiffres attendu (ex. 0367), reçu : $NUM" >&2; exit 2; }
 REPO=${REPO:-quentinboucher192-beep/PlatformGame}
 BUCKET=${BUCKET:-cosmic-online-staging-files}
 SERVER=${SERVER:-https://cosmic-online-staging.xpg-licences-workersdev.workers.dev}

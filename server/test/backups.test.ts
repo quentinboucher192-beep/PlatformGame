@@ -162,9 +162,10 @@ async function seedWorld() {
 }
 
 
-/** The schema of a copy: the last migration applied (the newest file of migrations/). */
+/** The schema of a copy: the last migration applied (in the order they are applied: a name sorted as text,
+ *  such as 2.184.0's « 365_… » without its leading zero, would come after « 0366_… »). */
 function lastMigration(): string {
-    return [...env.TEST_MIGRATIONS].map((m) => m.name).sort().at(-1)!;
+    return env.TEST_MIGRATIONS.at(-1)!.name;
 }
 
 describe("backups: access", () => {
