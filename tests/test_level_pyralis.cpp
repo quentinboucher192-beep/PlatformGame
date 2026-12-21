@@ -10,7 +10,9 @@
 #include <cstdio>
 #include <cstdlib>
 #include <functional>
+#include <initializer_list>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "engine/audio/AudioSystem.h"
@@ -19,6 +21,7 @@
 #include "game/enemies/Enemy.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/entities/Entities.h"
+#include "game/gameplay/entities/Mechanics8.h"
 #include "game/levels/LevelAnalyzer.h"
 #include "tests/TestFramework.h"
 
@@ -350,7 +353,7 @@ TEST_CASE("pyralis (2.185): every relic, heart, shard and secret room is reached
         std::printf("  %s : %d salles secrètes, %d reliques, %d cœurs, %zu objets vérifiés\n", id, secrets, relics, hearts, spots.size());
         CHECK(secrets >= 4);
         const bool tower = std::string(id) == "pyralis_04";
-        CHECK(relics == (tower ? 0 : 3));  // the planet's relics (tests/test_level_noyau.cpp counts them for the star)
+        CHECK(relics == 3);  // the planet's relics (tests/test_level_noyau.cpp counts them for the star; 2.186: the tower's too)
         CHECK(hearts >= (tower ? 0 : 1));
     }
 }
@@ -384,7 +387,9 @@ TEST_CASE("pyralis (2.185): every hollow wall lets Nova through, into a secret r
 }
 
 TEST_CASE("pyralis (2.185): every portal sends Nova out of its twin") {
-    for (const char* id : {"pyralis_01", "pyralis_02", "pyralis_03"}) {
+    // 2.186: a third pair in the first two levels and one in the tower, each hidden in a hollow wall
+    for (auto [id, pairs] : std::initializer_list<std::pair<const char*, int>>{
+             {"pyralis_01", 3}, {"pyralis_02", 3}, {"pyralis_03", 2}, {"pyralis_04", 1}}) {
         PyRun r(id, -1.0f, 0.0f);
         const Vec2 away = objectOf(r.w->level(), "player_start")->rect.bottomCenter();
         int portals = 0;
@@ -405,8 +410,8 @@ TEST_CASE("pyralis (2.185): every portal sends Nova out of its twin") {
             if (!there) std::printf("  %s : le portail %s laisse Nova en (%.1f, %.1f)\n", id, o.id.c_str(), r.x(), r.feet());
             CHECK(there);
         }
-        CHECK(portals == 4);  // a hidden world: in by one pair, back by the other
-        CHECK(r.w->level().worlds.size() == 2);
+        CHECK(portals == 2 * pairs);  // a hidden world: in by one pair, back by the other
+        CHECK(r.w->level().worlds.size() == (std::string(id) == "pyralis_04" ? 0u : 2u));
     }
 }
 
@@ -532,4 +537,51 @@ TEST_CASE("pyralis (2.185): the vertical forge's vent leads to the station's das
     r.playSafe(120 * 3, [&](Player& p, int i) { return p.box.center().x / T > 422.0f ? PlayerInput{} : in(1, i % 30 == 0 ? std::initializer_list<Action>{Action::Dash} : std::initializer_list<Action>{}); });
     std::printf("  pyralis_03 : après le mur de cristal x %.1f\n", r.x());
     CHECK(r.x() > 422.0f);
+}
+
+TEST_CASE("pyralis (2.186): every pipe takes Nova out of its twin, every vine grows up a free column") {
+    for (const char* id : kPyralis) {
+        PyRun r(id, -1.0f, 0.0f);
+        int pipes = 0, vines = 0;
+        for (const auto& o : r.w->level().objects) {
+            if (o.type == "pipe" && !o.propStr("link").empty()) {
+                ++pipes;
+                const LevelObject* twin = nullptr;
+                for (const auto& t : r.w->level().objects)
+                    if (t.id == o.propStr("link")) twin = &t;
+                CHECK(twin != nullptr);
+                if (!twin) continue;
+                r.p().teleportTo({o.rect.center().x, o.rect.y});
+                r.playSafe(20, [&](Player&, int) { return PlayerInput{}; });  // on its mouth, Down not yet held
+                r.playSafe(150, [&](Player&, int) {
+                    PlayerInput in;
+                    in.held[static_cast<int>(Action::MoveDown)] = true;
+                    in.move.y = 1.0f;
+                    return in;
+                });
+                const bool there = std::abs(r.p().box.center().x - twin->rect.center().x) < T &&
+                                   std::abs(r.p().box.bottom() - twin->rect.y) < 0.5f * T;
+                if (!there) std::printf("  %s : le tuyau %s laisse Nova en (%.1f, %.1f)\n", id, o.id.c_str(), r.x(), r.feet());
+                CHECK(there);
+            }
+            if (o.type == "hit_block" && o.propStr("contents") == "vine") {
+                ++vines;
+                auto* b = dynamic_cast<HitBlockEntity*>(r.w->entity(o.id));
+                CHECK(b != nullptr);
+                if (!b) continue;
+                r.w->powerHit("bump", o.rect);
+                r.playSafe(600, [&](Player&, int) { return PlayerInput{}; });
+                const Rect vine = b->vineRect();
+                CHECK(std::abs(vine.h - o.prop<int>("count", 1) * T) < 0.5f);
+                for (const auto& s : r.w->level().objects)  // nothing solid in its way: Nova climbs all of it
+                    if (s.type == "solid" && s.prop<bool>("collision", true) && s.rect.intersects(vine.expanded(-1.0f))) {
+                        std::printf("  %s : la liane %s traverse %s\n", id, o.id.c_str(), s.id.c_str());
+                        CHECK(false);
+                    }
+            }
+        }
+        std::printf("  %s : %d tuyaux, %d lianes\n", id, pipes, vines);
+        CHECK(pipes == 2);
+        CHECK(vines == (std::string(id) == "pyralis_01" ? 0 : 1));
+    }
 }

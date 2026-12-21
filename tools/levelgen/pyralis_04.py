@@ -36,9 +36,9 @@ d["description"] = ("Au cœur de Pyralis, la lave monte dans une tour de la forg
 d["difficulty"] = 5
 d["killY"] = (H - 1) * T
 d["cameraZoom"] = 1.0
-d["timer"] = {"mode": "limited", "limit": 900, "onExpire": "gameover", "referenceTime": 190, "challengeMaxDeaths": 0}
-d["medals"] = {"bronze": {}, "silver": {"maxTime": 375}, "gold": {"maxTime": 260},
-               "platinum": {"maxTime": 190, "maxDeaths": 0}}
+d["timer"] = {"mode": "limited", "limit": 900, "onExpire": "gameover", "referenceTime": 205, "challengeMaxDeaths": 0}
+d["medals"] = {"bronze": {}, "silver": {"maxTime": 405}, "gold": {"maxTime": 280},
+               "platinum": {"maxTime": 205, "maxDeaths": 0}}
 
 # =====================================================================================
 # The tower: walls, hall floor, roof, and every floor's slab with its opening
@@ -132,6 +132,21 @@ def vault(x0, x1, roof, floor, door_x, text, shards=3, orbs=1):
     L.secret(x0, Y(floor + 3), x1, Y(floor), text)
 
 
+def cell(x0, x1, floor, ceil, text, roof=0, left="wall", right="wall"):
+    """2.186: a closed room (heights: its floor's top, its ceiling), the slab or a block up to `roof` above it;
+    each side a wall 1 tile thick, a hollow wall ("fake") or nothing ("none": the tower's wall closes it)."""
+    L.solid(x0, Y(floor), x1, Y(floor) + 1, M)
+    if roof > ceil:
+        L.solid(x0, Y(roof), x1, Y(ceil), M)
+    for kind, a in ((left, x0), (right, x1 - 1)):
+        if kind == "wall":
+            L.solid(a, Y(ceil), a + 1, Y(floor), M)
+        elif kind == "fake":
+            L.fake_wall(a, Y(ceil), a + 1, Y(floor), M)
+    L.light((x0 + x1) / 2, Y(floor + 2), SECRET_GLOW, 70)
+    L.secret(x0, Y(ceil), x1, Y(floor), text)
+
+
 # =====================================================================================
 # The hall: the start, then the lava wakes up at the foot of the first chimney
 # =====================================================================================
@@ -139,6 +154,10 @@ L.start(X0 + 4, Y(0))
 L.sign(X0 + 9, Y(0), "La tour de magma... Dès que la lave se réveille, il faudra monter sans s'arrêter.")
 P.brazier(X0 + 2, Y(0))
 L.solid(X0 + 16, Y(2), X0 + 22, Y(0), R)
+# 2.186: rune blocks over it (hit from below)
+L.hit_block(X0 + 17, Y(5))
+L.hit_block(X0 + 18, Y(5), "shards", 3)
+L.hit_block(X0 + 19, Y(5))
 L.solid(X0 + 26, Y(4), X0 + 30, Y(0), R)
 L.solid(X0 + 34, Y(2), X0 + 40, Y(0), R)
 # V1: the founders' stash in the hall's ceiling, against the left wall (a grate at height 5 below its door)
@@ -174,6 +193,18 @@ f.step(33, 36, 14, "crumble")
 f.step(39, 42, 17, "crumble")
 f.spikes(14, 44)
 f.chimney()
+
+# R5 (2.186): a pipe on the chimney's step leads to a sealed store under the slab; its relic behind rune
+# bricks (hit from below), a crystal heart in a block. The same pipe brings her back, at the chimney (the lava
+# catches up with a Nova 24 tiles over it: a secret room never sends her back down).
+L.pipes(11, f.y(22), 42, f.y(32))
+cell(40, 57, f.g + 30, f.g + 36, "Un tuyau menait à une réserve sous la dalle !")
+L.hit_block(46, f.y(33), "heart")
+L.hit_block(48, f.y(33), "shards", 4)
+L.solid(50, f.y(36), 51, f.y(33), M)          # the relic's alcove: closed by a wall and the bricks under it
+for x in range(51, 56):
+    L.hit_block(x, f.y(33))
+L.relic(53.5, f.y(34) + 0.5, "Lanterne du fondeur")
 
 # =====================================================================================
 # Floor 2 — La Fonderie (left to right): moving grate, timed lasers, bounce pads
@@ -214,6 +245,14 @@ f.spikes(18, 27)
 f.spikes(33, 44)
 L.enemy("fire_wisp", f.x(30), f.y(22), patrol_tiles=3)
 f.chimney()
+
+# R6 (2.186): a rune block over the first step grows a vine up to a cache under the slab (its hollow wall
+# faces the vine); a zip line from its door runs down to the far side, over both vents.
+L.hit_block(f.x(9), f.y(6), "vine", 27)
+cell(53, 61, f.g + 32, f.g + 36, "Une cache sous la voûte ! La tyrolienne vous ramène plus loin.", roof=f.g + 40, left="fake", right="none")
+L.hit_block(57, f.y(35), "shards", 5)
+L.relic(59.5, f.y(33), "Graine de braise")
+L.zipline(52, f.y(33.6), 18, f.y(21.5))
 
 # =====================================================================================
 # Floor 4 — Les Chaînes (left to right): grapple swings over spikes, a lift
@@ -256,6 +295,17 @@ L.lever(f.x(35.5), f.y(21), ",".join(doors))
 L.sign(f.x(41.5), f.y(17), "La cheminée est fermée : le levier est juste au-dessus, en arrière.")
 L.enemy("magma_gloop", f.x(20), f.y(0), patrol_tiles=4)
 f.chimney()
+
+# R7 (2.186): the pillar right of the lever's perch is hollow: a portal inside leads to a hall under the
+# slab, where a belt runs back toward it under three rune blocks, the relic at its far end.
+cell(28, 33, f.g + 21, f.g + 25, "Un portail caché dans le mur !", roof=f.g + 40, left="fake")
+cell(42, 61, f.g + 33, f.g + 40, "Une salle derrière le portail !", right="none")
+L.portals(30.5, f.y(21), 44.5, f.y(33), color="orange")
+L.conveyor(47, 58, f.y(33), -70)
+L.hit_block(49, f.y(36), "shards", 5)
+L.hit_block(52, f.y(36), "health")
+L.hit_block(55, f.y(36), "shards", 5)
+L.relic(59.5, f.y(34), "Couronne de scories")
 
 # =====================================================================================
 # Floor 6 — La Couronne (left to right): everything at once, then the last chimney
@@ -330,7 +380,7 @@ d["outro"] = {"skippable": True, "letterbox": True, "steps": [
     {"type": "fade", "duration": 0.9, "params": {"to": 1}},
 ]}
 # 2.171: replaces « Le Creuset Profond » (revision 10); save() adds 2 (revision 11). 2.172: the lava's catch-up (12).
-# 2.185: four secret rooms (13).
-d["metadata"] = {"generator": "tools/levelgen/pyralis_04.py", "revision": 11}
+# 2.185: four secret rooms (13). 2.186: three relic rooms (pipe, vine, portal), rune blocks (14).
+d["metadata"] = {"generator": "tools/levelgen/pyralis_04.py", "revision": 12}
 
 L.save(os.path.join(ROOT, "data/levels/pyralis_04.json"))

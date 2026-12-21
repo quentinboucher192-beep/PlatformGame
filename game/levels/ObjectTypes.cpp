@@ -871,6 +871,33 @@ std::vector<ObjectTypeInfo> build() {
         add(t);
     }
     {
+        ObjectTypeInfo t;  // 2.186
+        t.id = "pipe";
+        t.name = "Tuyau";
+        t.category = ObjCategory::Interactive;
+        t.defaultSize = {32, 48};
+        t.snap = 16.0f;
+        t.editorColor = {120, 200, 130, 255};
+        t.props = {pStr("link", "Tuyau relié (id)", "", PropType::ObjectRef, "Le tuyau par où Nova ressort ; vide : une sortie seulement"),
+                   pEnum("dir", "Ouverture", "up", {"up", "down"}, {"En haut", "En bas (plafond : sortie seulement)"})};
+        t.help = "Solide. Debout sur son ouverture, Bas fait entrer Nova : elle ressort par le tuyau relié. Posez-en deux : le second se relie tout seul au premier.";
+        add(t);
+    }
+    {
+        ObjectTypeInfo t;  // 2.186
+        t.id = "hit_block";
+        t.name = "Bloc à frapper";
+        t.category = ObjCategory::Interactive;
+        t.defaultSize = {16, 16};
+        t.snap = 16.0f;
+        t.editorColor = {255, 190, 90, 255};
+        t.props = {pEnum("contents", "Contenu", "brick", {"brick", "shards", "heart", "health", "vine"},
+                         {"Brique (elle casse)", "Fragments", "Cœur de cristal", "Soin", "Liane"}),
+                   pInt("count", "Nombre", 1, 1, 30, "Fragments : un par coup. Liane : sa hauteur en cases de 16 px")};
+        t.help = "Solide. Un saut par-dessous (la tête) ou une frappe sismique par-dessus le frappe : une brique casse, un bloc donne son contenu puis reste vide.";
+        add(t);
+    }
+    {
         ObjectTypeInfo t;
         t.id = "tide";
         t.name = "Marée pilotée";
@@ -1187,6 +1214,12 @@ std::vector<PaletteEntry> buildPalette() {
     add("Portail", "portal");
     add("Canon", "cannon");
     add("Tyrolienne", "zipline");
+    add("Tuyau", "pipe");
+    add("Tuyau au plafond", "pipe", {{"dir", "down"}});
+    add("Brique", "hit_block");
+    add("Bloc à fragments", "hit_block", {{"contents", "shards"}, {"count", 5}});
+    add("Bloc à cœur", "hit_block", {{"contents", "heart"}});
+    add("Bloc à liane", "hit_block", {{"contents", "vine"}, {"count", 4}});
     add("Marée pilotée", "tide");
     add("Balance", "balance");
     add("Mur fissuré", "cracked_wall");

@@ -393,6 +393,10 @@ private:
 
 // ================================================================= pickups
 
+class Player;
+/// A crystal heart's gift to `p` (+`hearts` maximum, healed), shown at `at`; nothing during a daily challenge.
+void grantHeartContainer(GameWorld& w, Player& p, int hearts, Vec2 at);
+
 class CollectibleEntity : public LevelEntity {
 public:
     using LevelEntity::LevelEntity;

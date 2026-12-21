@@ -267,7 +267,7 @@ struct Blank : Scene {
 }  // namespace
 
 TEST_CASE("2.80 the bug (rules 3): an arena's door closed on the player left behind; rules 4: it waits") {
-    CHECK(kCoopSimulationVersion == 16);  // 15 (2.183): walls without grip; 14 (2.181): gravity and mini-planets; 13 (2.180): the circuit and the crate; 12 (2.176): the mechanics; 11 (2.172): the lava's catch-up; 10 (2.171): the tower's rising lava; 9 (2.168): each mount moves its own way; 8: the steered flyer; 7: the mounts; 6: the clockwork objects; 5: every heart revived, a tablet sets its player aside (the passages unchanged)
+    CHECK(kCoopSimulationVersion == 17);  // 16 (2.184): the worlds; 15 (2.183): walls without grip; 14 (2.181): gravity and mini-planets; 13 (2.180): the circuit and the crate; 12 (2.176): the mechanics; 11 (2.172): the lava's catch-up; 10 (2.171): the tower's rising lava; 9 (2.168): each mount moves its own way; 8: the steered flyer; 7: the mounts; 6: the clockwork objects; 5: every heart revived, a tablet sets its player aside (the passages unchanged)
     Svc s;
     const LevelData l = level(s, "noyau_01");
     const std::vector<Arena> arenas = arenasOf(l);
@@ -534,7 +534,7 @@ TEST_CASE("2.80 the same inputs give the same digests on two computers; rules 3 
                              {3, 3, "cb00600dc7e6242c", 19}, {3, 4, "7c2b0c59e67efc39", 19},
                              {2, 3, "47a43fc369280976", 22},        {2, 4, "d2ee50233b06e93d", 22},
                              {3, 3, "10b4c51feb1a40e1", 22},        {3, 4, "c60489fee416c158", 22}};
-    CHECK(kSimulationVersion == 33);  // 32: walls without grip; 30: the circuit and the carried crate; 29: the mechanics of the editor; 28: the rising lava's catch-up; 27: the rising lava of a tower; 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie)
+    CHECK(kSimulationVersion == 34);  // 34: pipes and hit blocks; 33: worlds; 32: walls without grip; 30: the circuit and the carried crate; 29: the mechanics of the editor; 28: the rising lava's catch-up; 27: the rising lava of a tower; 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie)
     int mismatches = 0;
     for (const int sim : {18, 19, kSimulationVersion}) {
         for (const int n : {2, 3}) {

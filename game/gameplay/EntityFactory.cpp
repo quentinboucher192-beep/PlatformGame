@@ -9,6 +9,7 @@
 #include "game/gameplay/entities/Mechanics5.h"
 #include "game/gameplay/entities/Mechanics6.h"
 #include "game/gameplay/entities/Mechanics7.h"
+#include "game/gameplay/entities/Mechanics8.h"
 
 namespace cosmic {
 
@@ -95,6 +96,8 @@ std::map<std::string, EntityFactory::Creator>& EntityFactory::registry() {
         {"portal", make<PortalEntity>()},
         {"cannon", make<CannonEntity>()},
         {"zipline", make<ZiplineEntity>()},
+        {"pipe", make<PipeEntity>()},            // 2.186
+        {"hit_block", make<HitBlockEntity>()},  // 2.186
         {"tide", make<TideEntity>()},
         {"balance", make<BalanceEntity>()},
         {"cracked_wall", make<CrackedWallEntity>()},

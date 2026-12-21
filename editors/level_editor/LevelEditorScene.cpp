@@ -512,9 +512,9 @@ Vec2 LevelEditorScene::groundBelow(Vec2 p) const {
 // ================================================================ operations
 
 std::string LevelEditorScene::linkPortalPair(std::vector<LevelObject>& objects, LevelObject& o) {
-    if (o.type != "portal" || !o.propStr("link").empty()) return {};
+    if ((o.type != "portal" && o.type != "pipe") || !o.propStr("link").empty()) return {};  // 2.186: pipes too
     for (auto& other : objects)
-        if (other.type == "portal" && other.id != o.id && other.propStr("link").empty()) {
+        if (other.type == o.type && other.id != o.id && other.propStr("link").empty()) {
             other.props["link"] = o.id;
             o.props["link"] = other.id;
             return other.id;
@@ -549,6 +549,8 @@ std::string LevelEditorScene::createObject(const PaletteEntry& entry, const Rect
     markChanged("Ajouter " + t->name);
     if (o.type == "portal" && !readOnly_)
         flash(pair.empty() ? "Placez un second portail : il sera relié à celui-ci" : std::format("Portails reliés : {0} et {1}", pair, o.id));
+    if (o.type == "pipe" && !readOnly_)
+        flash(pair.empty() ? "Placez un second tuyau : il sera relié à celui-ci" : std::format("Tuyaux reliés : {0} et {1}", pair, o.id));
     return o.id;
 }
 

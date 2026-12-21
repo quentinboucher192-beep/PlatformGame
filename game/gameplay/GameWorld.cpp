@@ -134,6 +134,7 @@ bool GameWorld::load(const LevelData& level) {
     // Totals for records
     for (const auto& o : level_.objects) {
         if (o.type == "shard") stats_.totalShards++;
+        if (o.type == "hit_block" && o.propStr("contents", "") == "shards") stats_.totalShards += std::max(1, o.prop<int>("count", 1));
         if (o.type == "relic") stats_.totalRelics++;
         if (o.type == "secret_area") stats_.totalSecrets++;
         if (o.type == "enemy") stats_.totalEnemies++;

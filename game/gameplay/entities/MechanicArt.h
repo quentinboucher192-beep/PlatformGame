@@ -35,6 +35,10 @@ uint32_t seedOf(const std::string& id);
 /// Draws the frame `name` of the sheet into `dst` (nothing when the sheet or the frame is missing).
 bool draw(RenderContext& ctx, const std::string& name, const Rect& dst, Color tint = Color::white(), float angle = 0.0f,
           bool flipX = false);
+/// 2.186: the same from another sheet of objects (`sheet`: "sprites/objects/pipes_blocks", its .png and .json);
+/// `part` (in the frame's own pixels, from its top-left) draws a piece of the frame only.
+bool drawSheet(RenderContext& ctx, const char* sheet, const std::string& name, const Rect& dst, Color tint = Color::white(),
+               const Rect* part = nullptr, bool flipY = false);
 /// `base` + one of `count` variants ("crate" -> crate0, crate1…), picked by `seed`.
 std::string variant(const char* base, int count, uint32_t seed);
 

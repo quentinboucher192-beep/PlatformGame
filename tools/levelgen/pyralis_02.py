@@ -29,7 +29,7 @@ P.base(W, H,
        "Tir chargé et affrontez Ignivore, le serpent qui règne sur le lac de feu.",
        difficulty=4,
        start_powers=["dash", "wave", "shield", "impulse", "teleport", "glide", "grapple", "ground_pound"],
-       limit=1140, ref=145, medals=(None, 290, 200, 145))
+       limit=1140, ref=140, medals=(None, 280, 195, 140))
 d = L.data
 SECRET_GLOW = "#ffd98a"
 
@@ -69,11 +69,26 @@ L.power(86, 52.8, "charge_shot",
 L.light(86, 49, "#8ffff0", 110)
 L.decor("forge_anvil", 82.5, 54)
 L.orb("energy_orb", 90, 52)
+# 2.186: a rune block grows a vine up to the conduit's hood: a pipe on its roof, a zip line down to the quay
+L.hit_block(91, 51, "vine", 22)
 
 # =====================================================================================
 # ZONE 2 — L'Aqueduc (conduit receptor, energy barrier, shield-bearers' bridge)
 # =====================================================================================
-L.solid(96, 30, 122, 52, M)                   # the conduit's hood
+L.solid(96, 30, 122, 36, M)                   # the conduit's hood (2.186: a room inside it, rows 36-44)
+L.solid(96, 44, 122, 52, M)
+L.solid(96, 36, 100, 44, M)
+L.solid(118, 36, 122, 44, M)
+L.shards_line(97, 28.5, 105, 28.5, 4)
+L.pipes(108, 28, 102, 42)
+L.conveyor(105, 117, 44, -70)
+for x, kind in ((106, "shards"), (108, "brick"), (109, "brick"), (110, "health"), (112, "shards"), (114, "brick"),
+                (115, "brick")):
+    L.hit_block(x, 41, kind, 4)
+L.shards_line(115.5, 42.5, 117, 42.5, 2)
+L.light(109, 40, SECRET_GLOW, 90)
+L.secret(100, 36, 118, 44, "Une salle dans la hotte du conduit !")
+L.zipline(122.2, 30.6, 134, 50.5)
 L.liquid(98, 122, 54.5, 58, "lava")
 L.solid(98, 58, 122, LAVA + 3, "basalt", deco=False)
 raft2 = L.moving(98, 54, 4, 20, 0, speed=110, wait=0.8, active=False)  # 2.185: waits at the quay; shot from it, it crosses at once
@@ -161,7 +176,8 @@ L.shards_line(262, 51, 294, 51, 8)
 R(300, 54, 310)                                                   # islet (top 54)
 L.enemy("lava_burrower", 304, 54)
 L.orb("health_orb", 302, 52)
-L.moving(310, 54, 3, 0, -12, speed=45, wait=1.0)                 # lift 54 -> 42
+# 2.186: one-way (Nova jumps through it from below): solid, its rise could push her inside it (the TAS clip at 48 s)
+L.moving(310, 54, 3, 0, -12, speed=45, wait=1.0, oneway=True)    # lift 54 -> 42
 L.liquid(310, 313, 54.5, LAVA, "lava")
 L.shards_line(311.5, 51, 311.5, 44, 4)
 R(314, 42, 324, 50)                                               # cliff top (top 42)
@@ -180,7 +196,23 @@ L.secret(313, 50, 321, 54, "Un abri au pied de la falaise !")
 L.checkpoint(315, 42, "Falaise de l'aqueduc")
 L.light(315, 37, FORGE_GLOW, 90)
 L.enemy("ember_weaver", 318, 42, patrol_tiles=2, face_left=True)
-L.solid(321, 24, 349, 36, "obsidian")                           # the obsidian vault (2.185: 6 rows over the raft, no head bump while it moves)
+L.solid(321, 24, 349, 30, "obsidian")                           # the obsidian vault (2.185: 6 rows over the raft, no head bump while it moves)
+# 2.186: its right end is hollow (a ledge leads to it): a portal inside goes up to an attic over the vault
+L.solid(321, 30, 342, 36, "obsidian")
+L.solid(342, 35, 349, 36, "obsidian")
+L.fake_wall(348, 30, 349, 35, "obsidian")
+L.oneway(350, 354, 38, "basalt_ledge")
+L.light(345, 33, "#c9a0ff", 45)
+L.secret(342, 30, 349, 35, "Un portail caché dans la voûte !")
+L.solid(321, 14, 349, 16, "obsidian")                           # the attic: a ceiling of rune bricks, shards over it
+L.solid(321, 16, 323, 24, "obsidian")
+L.solid(347, 16, 349, 24, "obsidian")
+L.portals(344.5, 35, 325.5, 24, color="cyan")
+for x in range(328, 346):
+    L.hit_block(x, 20, "shards" if x in (331, 337, 343) else "brick", 3)
+L.shards_line(328.5, 18.5, 345.5, 18.5, 9)
+L.light(335, 20, SECRET_GLOW, 120)
+L.secret(323, 16, 347, 24, "Le grenier de la voûte !")
 L.liquid(324, 346, 42.5, 46, "lava")
 L.solid(324, 46, 346, LAVA + 3, "basalt", deco=False)
 raft_c = L.moving(324, 42, 4, 18, 0, speed=95, wait=0.8, active=False)  # 2.185: faster, the ride is no wait
@@ -366,6 +398,6 @@ P.intro("PYRALIS", "Le Fleuve de Lave",
         "Le fleuve est trop large pour sauter. Il me faut un radeau.",
         cut=(200, 40), pan=(380, 38), low=(502, 24))
 P.outro("FLEUVE TRAVERSÉ", "Pyralis — Le Fleuve de Lave")
-d["metadata"] = {"generator": "tools/levelgen/pyralis_02.py", "revision": 6}
+d["metadata"] = {"generator": "tools/levelgen/pyralis_02.py", "revision": 7}
 
 L.save(os.path.join(ROOT, "data/levels/pyralis_02.json"))

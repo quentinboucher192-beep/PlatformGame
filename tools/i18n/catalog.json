@@ -13682,6 +13682,30 @@
    ]
   },
   {
+   "fr": "Bloc à cœur",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Bloc à fragments",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Bloc à frapper",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Bloc à liane",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Bloc à pousser",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -14827,6 +14851,18 @@
    "fr": "Bravo, Nova !",
    "where": [
     "ui/screens/TutorialScenes.cpp"
+   ]
+  },
+  {
+   "fr": "Brique",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Brique (elle casse)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -25640,6 +25676,7 @@
   {
    "fr": "Contenu",
    "where": [
+    "game/levels/ObjectTypes.cpp",
     "ui/screens/StatisticsScene.cpp"
    ]
   },
@@ -27452,6 +27489,12 @@
    "where": [
     "data/cosmetics/cosmetics.json",
     "data/enemies/phenix.json"
+   ]
+  },
+  {
+   "fr": "Couronne de scories",
+   "where": [
+    "data/levels/pyralis_04.json"
    ]
   },
   {
@@ -37273,6 +37316,12 @@
    ]
   },
   {
+   "fr": "En bas (plafond : sortie seulement)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "En bas de l'écran",
    "where": [
     "ui/screens/SettingsScene.cpp"
@@ -37653,6 +37702,12 @@
    "fr": "En file d'attente",
    "where": [
     "ui/screens/AdminTas.cpp"
+   ]
+  },
+  {
+   "fr": "En haut",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -44336,6 +44391,18 @@
    ]
   },
   {
+   "fr": "Fragments",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Fragments : un par coup. Liane : sa hauteur en cases de 16 px",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Fragments de comète : récompense gagnée",
    "where": [
     "ui/screens/MainMenuScene.cpp"
@@ -47015,6 +47082,12 @@
    "fr": "Graine d'aube",
    "where": [
     "data/levels/sylvanox_02.json"
+   ]
+  },
+  {
+   "fr": "Graine de braise",
+   "where": [
+    "data/levels/pyralis_04.json"
    ]
   },
   {
@@ -58623,6 +58696,12 @@
    ]
   },
   {
+   "fr": "La Tour de Magma : trois nouvelles salles secrètes avec chacune une relique (un tuyau vers une réserve, une liane géante vers une cache et sa tyrolienne, un portail caché dans un pilier vers une salle à tapis roulant).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "La Tour de Magma cache quatre salles suspendues, derrière des murs creux, avec des éclats et des soins.",
    "where": [
     "data/news/changelog.json"
@@ -59052,6 +59131,12 @@
    "fr": "Lanterne du Bibliothécaire",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Lanterne du fondeur",
+   "where": [
+    "data/levels/pyralis_04.json"
    ]
   },
   {
@@ -61410,6 +61495,18 @@
    "fr": "Le Grappin rend vos sauts aériens : enchaînez traction, saut et Planeur.",
    "where": [
     "data/levels/sylvanox_03.json"
+   ]
+  },
+  {
+   "fr": "Le grenier de la voûte !",
+   "where": [
+    "data/levels/pyralis_02.json"
+   ]
+  },
+  {
+   "fr": "Le grenier des enclumes !",
+   "where": [
+    "data/levels/pyralis_01.json"
    ]
   },
   {
@@ -64253,6 +64350,12 @@
    ]
   },
   {
+   "fr": "Le tuyau par où Nova ressort ; vide : une sortie seulement",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Le téléchargement de l'installateur s'écrit directement sur le disque : plus de plantage faute de mémoire.",
    "where": [
     "data/news/changelog.json"
@@ -65195,6 +65298,12 @@
    ]
   },
   {
+   "fr": "Les briques runiques cèdent sous une Frappe sismique : brisez-les par le dessus !",
+   "where": [
+    "data/levels/pyralis_01.json"
+   ]
+  },
+  {
    "fr": "Les bulles au-dessus d'eux : leur rôle, ce qu'ils font, comment ils se déplacent.",
    "where": [
     "ui/online/RaidBotsUi.cpp"
@@ -65872,6 +65981,12 @@
   },
   {
    "fr": "Les Forges Englouties : nouveaux temps de médailles, tirés de la course de la machine. Le classement de ce niveau repart de zéro.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les Forges Englouties, le Fleuve de Lave et la Fonderie Primordiale : nouvelles salles secrètes (tuyaux, portails cachés dans la roche, greniers, salle aux briques à briser d'une Frappe sismique), lianes, tyroliennes et tapis roulants.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -67712,6 +67827,7 @@
     "data/raids/essais/jardinier/zone_1.json",
     "data/raids/horloger/serre/zone_2.json",
     "data/raids/horloger_sheets.json",
+    "game/levels/ObjectTypes.cpp",
     "game/raid/JardinierRoutine.h"
    ]
   },
@@ -75680,6 +75796,7 @@
    "fr": "Nombre",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
+    "game/levels/ObjectTypes.cpp",
     "ui/screens/AdminReports.cpp"
    ]
   },
@@ -76224,6 +76341,18 @@
   },
   {
    "fr": "Nouveau : le compagnon de Nova ! Un œuf stellaire t'attend dans le menu principal (l'icône après Collection) : fais-le éclore, et ton compagnon suit Nova dans chaque niveau, se réjouit de chaque éclat, la console quand elle tombe et fête chaque arrivée.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Nouveau : les blocs runiques. Frappez-les par en dessous d'un coup de tête, ou par le dessus d'une Frappe sismique : les briques cassent, d'autres donnent des fragments, un cœur de cristal, du soin, ou font pousser une liane à escalader.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Nouveau : les tuyaux. Debout sur l'ouverture d'un tuyau, appuyez sur Bas : Nova s'y glisse et ressort par le tuyau relié.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -79225,7 +79354,8 @@
    "fr": "Ouverture",
    "where": [
     "editors/shared/EditorHistory.h",
-    "game/enemies/BossAttackSheet.cpp"
+    "game/enemies/BossAttackSheet.cpp",
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -84283,6 +84413,12 @@
   },
   {
    "fr": "Placez un second portail : il sera relié à celui-ci",
+   "where": [
+    "editors/level_editor/LevelEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Placez un second tuyau : il sera relié à celui-ci",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
    ]
@@ -104491,6 +104627,18 @@
    ]
   },
   {
+   "fr": "Solide. Debout sur son ouverture, Bas fait entrer Nova : elle ressort par le tuyau relié. Posez-en deux : le second se relie tout seul au premier.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Solide. Un saut par-dessous (la tête) ou une frappe sismique par-dessus le frappe : une brique casse, un bloc donne son contenu puis reste vide.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Solidité d'une plaque",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
@@ -114719,6 +114867,30 @@
    ]
   },
   {
+   "fr": "Tuyau",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Tuyau au plafond",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Tuyau relié (id)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Tuyaux reliés : {0} et {1}",
+   "where": [
+    "editors/level_editor/LevelEditorScene.cpp"
+   ]
+  },
+  {
    "fr": "Tué avant 0, il n'explose pas",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
@@ -116618,6 +116790,24 @@
    ]
   },
   {
+   "fr": "Un portail caché dans la roche !",
+   "where": [
+    "data/levels/pyralis_01.json"
+   ]
+  },
+  {
+   "fr": "Un portail caché dans la voûte !",
+   "where": [
+    "data/levels/pyralis_02.json"
+   ]
+  },
+  {
+   "fr": "Un portail caché dans le mur !",
+   "where": [
+    "data/levels/pyralis_04.json"
+   ]
+  },
+  {
    "fr": "Un pouvoir choisi n'est pas encore obtenu ici : ce segment ne comptera pas dans la SOB.",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
@@ -116922,6 +117112,12 @@
    ]
   },
   {
+   "fr": "Un tuyau menait à une réserve sous la dalle !",
+   "where": [
+    "data/levels/pyralis_04.json"
+   ]
+  },
+  {
    "fr": "Un ventricule du Cœur d'Asterion, à nu quand ses artères sont tenues ensemble (ou sa supernova contenue) : le briser arrache au cœur une large part de sa vie, pour toutes les instances à la fois.",
    "where": [
     "data/enemies/asterion_ventricule.json"
@@ -117163,6 +117359,12 @@
    "fr": "Une cache sous la berge !",
    "where": [
     "data/levels/pyralis_02.json"
+   ]
+  },
+  {
+   "fr": "Une cache sous la voûte ! La tyrolienne vous ramène plus loin.",
+   "where": [
+    "data/levels/pyralis_04.json"
    ]
   },
   {
@@ -118000,9 +118202,33 @@
    ]
   },
   {
+   "fr": "Une salle dans la hotte du conduit !",
+   "where": [
+    "data/levels/pyralis_02.json"
+   ]
+  },
+  {
+   "fr": "Une salle dans le toit du couloir !",
+   "where": [
+    "data/levels/pyralis_03.json"
+   ]
+  },
+  {
+   "fr": "Une salle derrière le portail !",
+   "where": [
+    "data/levels/pyralis_04.json"
+   ]
+  },
+  {
    "fr": "Une salle secrète au-dessus de la fonderie !",
    "where": [
     "data/levels/pyralis_04.json"
+   ]
+  },
+  {
+   "fr": "Une salle sous le palier !",
+   "where": [
+    "data/levels/pyralis_01.json"
    ]
   },
   {
@@ -135144,6 +135370,12 @@
   },
   {
    "fr": "Éditeur : réglage « Niveau EXTRÊME (une seule vie) ». Un niveau EXTRÊME se publie sans fin de niveau de son auteur, avec le tracé de sa course (parcours prévu, boss, embuscades).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur : tuyaux, tuyaux au plafond, briques, blocs à fragments, à cœur et à liane dans la palette. Deux tuyaux posés à la suite se relient tout seuls.",
    "where": [
     "data/news/changelog.json"
    ]

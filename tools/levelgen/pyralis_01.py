@@ -28,7 +28,7 @@ P.base(W, H,
        "Frappe sismique, brisez les sols fissurés et faites taire le Marteau des Profondeurs.",
        difficulty=3,
        start_powers=["dash", "wave", "shield", "impulse", "teleport", "glide", "grapple"],
-       limit=1080, ref=125, medals=(None, 245, 170, 125))
+       limit=1080, ref=120, medals=(None, 235, 160, 120))
 d = L.data
 SECRET_GLOW = "#ffd98a"
 
@@ -55,6 +55,10 @@ L.decor("basalt_column", 16, 60)
 P.banner(21, 60)
 P.brazier(25, 60)
 L.sign(23, 60, "Pyralis, la forge en fusion. La lave est mortelle : restez sur la roche !")
+# 2.186: rune blocks over the terrace: hit them from below (bricks break, the middle one gives shards)
+L.hit_block(26, 57)
+L.hit_block(27, 57, "shards", 3)
+L.hit_block(28, 57)
 L.sign(15.5, 60, "Certains murs de Pyralis sont creux : quand des éclats disparaissent dans la roche, suivez-les.")
 L.emitter(3, 48, 30, 59, "embers_rising", 1.0)
 pool(30, 34)
@@ -71,7 +75,16 @@ P.vent(53, 58, 36, 62)
 L.decor("lava_vent", 52, 64)
 L.shards_line(55.5, 58, 55.5, 40, 6)
 pool(58, 63)
-R(63, 48, 80)                                 # plateau (top 48)
+# plateau (top 48); 2.186: its left face is hollow under the top: an alcove with a portal, a ledge of its
+# roof lets Nova jump back up through it (glide into the face from the vent, following the shards)
+R(71, 48, 80)
+R(63, 53, 71)
+L.solid(63, 48, 66, 49, "basalt")
+L.oneway(66, 71, 48, "basalt_ledge")
+L.fake_wall(63, 49, 64, 53, "basalt")
+L.shards_line(59.5, 51, 62.5, 51, 3)
+L.light(67, 51, "#c9a0ff", 50)
+L.secret(63, 49, 71, 53, "Un portail caché dans la roche !")
 L.decor("basalt_column_broken", 65, 48)
 L.enemy("ember_mite", 69, 48, patrol_tiles=3)
 L.enemy("ember_mite", 74, 48, patrol_tiles=3, face_left=True)
@@ -161,10 +174,25 @@ L.grapple(241.5, 48)
 L.shards_line(225, 51, 241, 51, 5)
 L.enemy("ash_wing", 236, 56, patrol_tiles=5)
 P.lavafall(229.5, 20, 62, hazard=False, alpha=0.6)
-R(247, 52, 264)                               # landing before the arena (top 52)
-L.checkpoint(255, 52, "Salle des enclumes")
-L.light(255, 47, FORGE_GLOW, 90)
-L.orb("health_orb", 251, 50)
+# landing before the arena (top 52); 2.186: hollow, a pipe on it leads down into the room under it, whose
+# floor of rune bricks breaks under a Ground Pound (shards in the pocket below)
+R(247, 52, 264, 54)
+R(247, 54, 249)
+R(262, 54, 264)
+R(249, 59, 252)
+R(257, 59, 262)
+R(252, 62, 257)
+L.pipes(251, 50, 259, 57)
+for x in range(252, 257):
+    L.hit_block(x, 59)
+L.hit_block(250, 56, "shards", 4)
+L.shards_line(252.5, 61, 256.5, 61, 5)
+L.sign(254.5, 59, "Les briques runiques cèdent sous une Frappe sismique : brisez-les par le dessus !")
+L.light(255, 57, SECRET_GLOW, 70)
+L.secret(249, 54, 262, 62, "Une salle sous le palier !")
+L.checkpoint(256, 52, "Salle des enclumes")
+L.light(256, 47, FORGE_GLOW, 90)
+L.orb("health_orb", 249, 50)
 P.glow_line(220, 247, 60, every=9)
 
 # =====================================================================================
@@ -172,6 +200,20 @@ P.glow_line(220, 247, 60, every=9)
 # =====================================================================================
 L.solid(264, 52, 318, LAVA + 3, "basalt")
 L.solid(262, 24, 320, 30, M)                  # ceiling
+# 2.186: the attic over the arena's ceiling, reached only by the plateau's portal: a belt runs back toward
+# the portal under a row of rune blocks
+L.solid(266, 16, 314, 18, M)
+L.solid(266, 18, 268, 24, M)
+L.solid(312, 18, 314, 24, M)
+L.portals(68, 53, 270.5, 24, color="cyan")
+L.conveyor(274, 308, 24, -80)
+for x, kind in ((278, "shards"), (281, "brick"), (282, "brick"), (285, "health"), (289, "shards"), (292, "brick"),
+                (296, "shards"), (300, "brick"), (301, "brick")):
+    L.hit_block(x, 21, kind, 4)
+L.shards_line(304, 22.5, 309, 22.5, 4)
+L.orb("energy_orb", 310, 22)
+L.light(290, 20, SECRET_GLOW, 120)
+L.secret(268, 18, 312, 24, "Le grenier des enclumes !")
 L.solid(264, 30, 267, 44, M)
 L.solid(315, 30, 318, 44, M)
 arena_l = L.door(265, 44, 8, open_=True)
@@ -237,6 +279,7 @@ L.crumble(385, 47, 3, delay=0.4, respawn=3)
 L.crumble(390, 48, 3, delay=0.4, respawn=3)
 L.crumble(395, 48, 3, delay=0.4, respawn=3)
 L.shards_arc(384, 399, 45, 2, 6)
+L.zipline(383, 42, 399.5, 46.5)               # 2.186: or the zip line over the bridges (jump into it)
 R(399, 50, 412)                               # before the forge (top 50)
 L.checkpoint(400, 50, "Forge du Marteau")       # at the terrace's start: room for the station (Wave) before the arena
 L.light(400, 45, FORGE_GLOW, 90)
@@ -343,6 +386,6 @@ P.intro("PYRALIS", "Les Forges Englouties",
         "Quelle chaleur ! Le signal vient du fond des forges. Restons loin de la lave.",
         cut=(150, 44), pan=(290, 40), low=(360, 58))
 P.outro("CREUSET ATTEINT", "Pyralis — Les Forges Englouties")
-d["metadata"] = {"generator": "tools/levelgen/pyralis_01.py", "revision": 5}
+d["metadata"] = {"generator": "tools/levelgen/pyralis_01.py", "revision": 6}
 
 L.save(os.path.join(ROOT, "data/levels/pyralis_01.json"))

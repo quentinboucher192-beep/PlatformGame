@@ -425,3 +425,16 @@ Règles de simulation (`kSimulationVersion` 29, coop 12), toutes dans la palette
 | `carry_block` | caisse à porter (2.179) : au sol à côté d'elle, Interagir la soulève au-dessus de la tête, Interagir encore la lance devant à `throw` px/s ; portée, elle ne bloque rien ; posée, elle tombe, glisse jusqu'à l'arrêt et sert de marche ; la mort de son porteur (ou `reset`) la remet à sa place, comme une chute de plus de 10 tuiles sous sa place ; posée sur une plaque de pression ou un plateau de balance, elle pèse comme un bloc à pousser |
 | `gravity_zone` | gravité inversée (2.181, simulation 31) : tant qu'elle est `active` (`open`, `close`, `toggle` d'un levier, d'une plaque ou d'un récepteur), un joueur dont le centre est dedans tombe vers le haut : le plafond devient son sol, Bas reste « vers ses pieds », son dash et son grappin visent toujours à l'écran. Sortir de la zone (ou mourir) rend la gravité du niveau ; tomber au-dessus du haut du niveau est une chute. Sans effet sur une monture |
 | `mini_planet` | mini-planète (2.181, simulation 31) : un corps rond de rayon `core` px au centre de sa boîte ; dans le cercle inscrit dans la boîte (son champ), un joueur est attiré vers son centre et en fait le tour (Gauche/Droite le long de son sol, Saut s'en éloigne) ; ses pouvoirs et attaques se reposent dans le champ ; en sortir (un saut assez fort) rend la gravité du niveau avec la vitesse acquise. Les tuiles du champ arrêtent le joueur : laisser le champ vide. `spin` (°/s) ne fait que tourner son dessin. Sans effet sur une monture |
+
+### Tuyaux et blocs à frapper (2.186, simulation 34, coop 17)
+
+Dans la palette : « Tuyau », « Tuyau au plafond », « Brique », « Bloc à fragments », « Bloc à cœur »,
+« Bloc à liane ». Dessins : `sprites/objects/pipes_blocks.png` (`tools/assetgen/environment/pipes_blocks_art.py`).
+
+| Objet | Rôle et propriétés |
+|---|---|
+| `pipe` | tuyau solide relié à `link` (id d'un autre tuyau ; posé dans l'éditeur, le second se relie tout seul au premier). Debout sur son ouverture (`dir` `up`, le milieu du joueur au-dessus de l'ouverture), Bas (debout, accroupi, ou une glissade qui y arrive) le fait entrer : il s'enfonce 0,45 s, ressort du tuyau relié en 0,45 s (en montant d'un tuyau `up`, en tombant d'un tuyau `down` posé au plafond) ; pendant le trajet il ne bouge pas, ne prend aucun coup. Il ne reprend le joueur qu'une fois Bas relâché (la touche elle-même, lue à chaque pas : rejouable). Sans `link` : une sortie seulement. Déclencheur `activate` à chaque entrée |
+| `hit_block` | bloc solide frappé par la tête d'un joueur qui saute dessous (son propre bloc seulement, pas son voisin) ou par une frappe sismique par-dessus. `contents` : `brick` (défaut : il casse pour de bon, déclencheur `break`), `shards` (un fragment par coup, `count` coups ; comptés dans les fragments du niveau), `heart` (un cœur de cristal : +1 cœur maximum, sans effet pendant un défi), `health` (soin de 1), `vine` (une liane grimpable de `count` cases de 16 px pousse au-dessus de lui, à 160 px/s). Une fois donné, il reste un bloc vide et solide. Déclencheur `activate` à chaque don |
+
+Le détecteur de chemins (`LevelAnalyzer`) passe par les tuyaux reliés, compte une brique comme une
+plateforme (cassée par-dessous, traversée par une frappe sismique) et la liane comme une échelle.

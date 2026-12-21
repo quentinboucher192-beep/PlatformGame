@@ -102,6 +102,27 @@ void CollectibleEntity::restoreKept(GameWorld&, const Json& state) {
     if (jget<bool>(state, "taken", false)) removed = true;
 }
 
+void grantHeartContainer(GameWorld& w, Player& p, int hearts, Vec2 at) {
+    WorldMessage m;
+    m.style = WorldMessage::Style::Secret;
+    if (w.challenge()) {
+        // A daily challenge sets the hearts of the run: the container gives nothing (2.32).
+        w.playSound("sounds/collect_orb.wav", at, 0.6f, 0.8f);
+        m.text = "Cœur de cristal : sans effet pendant le défi";
+        m.duration = 2.4f;
+        w.message(m);
+        return;
+    }
+    p.bonusHealth += hearts;
+    p.health = p.maxHealth();
+    w.playSound("sounds/heart_pickup.wav", at, 1.0f);
+    w.particles().emit("heart_pickup", at, 1.0f);
+    w.flash({255, 120, 150, 255}, 0.15f);
+    m.text = "Cœur de cristal : +" + std::to_string(hearts) + (hearts > 1 ? " cœurs maximum !" : " cœur maximum !");
+    m.duration = 2.8f;
+    w.message(m);
+}
+
 void CollectibleEntity::onPlayerEnter(GameWorld& w) {
     if (pickupDelay_ > 0.0f || removed) {
         playerInside = false;  // re-check next step
@@ -137,26 +158,8 @@ void CollectibleEntity::onPlayerEnter(GameWorld& w) {
         w.playSound("sounds/collect_orb.wav", box.center(), 0.8f, 0.9f);
         w.particles().emit("heal", p.center(), 1.0f);
         w.particles().emit("heal_hearts", p.center(), 1.0f);
-    } else if (t == "heart_container" && w.challenge()) {
-        // A daily challenge sets the hearts of the run: the container gives nothing (2.32).
-        w.playSound("sounds/collect_orb.wav", box.center(), 0.6f, 0.8f);
-        WorldMessage m;
-        m.style = WorldMessage::Style::Secret;
-        m.text = "Cœur de cristal : sans effet pendant le défi";
-        m.duration = 2.4f;
-        w.message(m);
     } else if (t == "heart_container") {
-        int hearts = std::max(1, obj_.prop<int>("hearts", 1));
-        p.bonusHealth += hearts;
-        p.health = p.maxHealth();
-        w.playSound("sounds/heart_pickup.wav", box.center(), 1.0f);
-        w.particles().emit("heart_pickup", box.center(), 1.0f);
-        w.flash({255, 120, 150, 255}, 0.15f);
-        WorldMessage m;
-        m.style = WorldMessage::Style::Secret;
-        m.text = "Cœur de cristal : +" + std::to_string(hearts) + (hearts > 1 ? " cœurs maximum !" : " cœur maximum !");
-        m.duration = 2.8f;
-        w.message(m);
+        grantHeartContainer(w, p, std::max(1, obj_.prop<int>("hearts", 1)), box.center());
     } else if (t == "energy_orb") {
         p.addEnergy(obj_.prop<float>("amount", 40.0f));
         w.playSound("sounds/collect_orb.wav", box.center(), 0.7f, 1.2f);

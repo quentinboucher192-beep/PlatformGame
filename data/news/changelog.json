@@ -1,4 +1,12 @@
 {
+  "2.186.0": [
+    "Nouveau : les tuyaux. Debout sur l'ouverture d'un tuyau, appuyez sur Bas : Nova s'y glisse et ressort par le tuyau relié.",
+    "Nouveau : les blocs runiques. Frappez-les par en dessous d'un coup de tête, ou par le dessus d'une Frappe sismique : les briques cassent, d'autres donnent des fragments, un cœur de cristal, du soin, ou font pousser une liane à escalader.",
+    "Éditeur : tuyaux, tuyaux au plafond, briques, blocs à fragments, à cœur et à liane dans la palette. Deux tuyaux posés à la suite se relient tout seuls.",
+    "La Tour de Magma : trois nouvelles salles secrètes avec chacune une relique (un tuyau vers une réserve, une liane géante vers une cache et sa tyrolienne, un portail caché dans un pilier vers une salle à tapis roulant).",
+    "Les Forges Englouties, le Fleuve de Lave et la Fonderie Primordiale : nouvelles salles secrètes (tuyaux, portails cachés dans la roche, greniers, salle aux briques à briser d'une Frappe sismique), lianes, tyroliennes et tapis roulants.",
+    "Pyralis : nouveaux temps de médailles, tirés des courses de la machine. Les classements des quatre niveaux repartent de zéro."
+  ],
   "2.185.1": [
     "Les Forges Englouties : l'embuscade de la salle des enclumes est plus vive, une aile de cendre plonge sur Nova au lieu d'un second drone qui fuyait hors de portée.",
     "Les Forges Englouties : nouveaux temps de médailles, tirés de la course de la machine. Le classement de ce niveau repart de zéro."

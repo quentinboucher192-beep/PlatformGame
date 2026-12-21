@@ -502,6 +502,17 @@ void Player::render(RenderContext& ctx) const {
     if (phasedTimer_ > 0.0f) tint = Color{176, 120, 255, 120};
     Rect src = anim.sourceRect();
     Rect dst = anim.destRect(f, flip);
+    if (pipeHold_ > 0.0f) {  // 2.186: in a pipe, only what is out of its mouth
+        const float keep = pipeHideBelow_ ? pipeClipY_ - dst.y : dst.bottom() - pipeClipY_;
+        if (keep <= 0.0f) return;
+        if (keep < dst.h) {
+            const float k = keep / dst.h;
+            if (!pipeHideBelow_) src.y += src.h * (1.0f - k), dst.y = pipeClipY_;
+            src.h *= k, dst.h = keep;
+        }
+        ctx.r.drawWorldTexture(tex, &src, dst, tint, BlendMode::Alpha, flip);
+        return;
+    }
     // 2.181: upside down (gravity_zone), the sprite mirrored over her box; on a mini-planet, turned with her.
     const float top = lerpf(prevBox.y, box.y, ctx.alpha), bottom = top + box.h;
     const bool upside = gdir_ < 0.0f;

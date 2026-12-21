@@ -90,6 +90,25 @@ def draw_level(d, s):
             g.ellipse([cx - s * 0.6, cy - s * 0.6, cx + s * 0.6, cy + s * 0.6], outline=(255, 240, 120), width=2)
         elif t == "portal":
             g.ellipse(r, fill=(170, 90, 255, 220), outline=(240, 220, 255), width=2)
+        elif t == "pipe":  # 2.186
+            g.rectangle(r, fill=(90, 190, 110, 230), outline=(200, 255, 210), width=2)
+        elif t == "hit_block":
+            kind = p.get("contents", "brick")
+            col = {"brick": (200, 120, 80), "shards": (255, 200, 80), "heart": (255, 110, 150), "health": (120, 255, 120),
+                   "vine": (110, 210, 90)}.get(kind, (255, 200, 80))
+            g.rectangle(r, fill=col + (235,), outline=(255, 255, 255), width=1)
+            if kind == "vine":
+                h = int(p.get("count", 4)) * s
+                g.line([(cx, r[1]), (cx, r[1] - h)], fill=(110, 210, 90), width=2)
+        elif t == "zipline":
+            a, b = ((r[0], r[1]), (r[2], r[3])) if p.get("dir", "right") == "right" else ((r[2], r[1]), (r[0], r[3]))
+            g.line([a, b], fill=(200, 210, 240), width=2)
+            g.ellipse([a[0] - 3, a[1] - 3, a[0] + 3, a[1] + 3], fill=(200, 210, 240))
+        elif t == "conveyor":
+            g.rectangle(r, fill=(90, 90, 110), outline=(255, 220, 120), width=1)
+            way = 1 if p.get("speed", 0) > 0 else -1
+            for k in range(int(r[0] + s), int(r[2] - s), int(s * 2)):
+                g.line([(k, cy), (k + way * s * 0.6, cy)], fill=(255, 220, 120), width=2)
         elif t == "relic":
             star = [(cx + (s * 1.4 if k % 2 == 0 else s * 0.6) * __import__("math").cos(k * 0.6283 - 1.5708),
                      cy + (s * 1.4 if k % 2 == 0 else s * 0.6) * __import__("math").sin(k * 0.6283 - 1.5708)) for k in range(10)]
@@ -129,11 +148,12 @@ def draw_level(d, s):
     # portal pairs: the same number at both ends (a line would cross the bands)
     pair = {}
     for o in objs:
-        if o["type"] == "portal":
+        if o["type"] in ("portal", "pipe"):
             key = tuple(sorted((o["id"], (o.get("props") or {}).get("link", ""))))
             n = pair.setdefault(key, len(pair) + 1)
             cx, cy = C(o["rect"])
-            g.text((cx - s * 0.6, cy - s * 5), "P%d" % n, font=small, fill=(220, 190, 255))
+            g.text((cx - s * 0.6, cy - s * 5), ("P%d" if o["type"] == "portal" else "T%d") % n, font=small,
+                   fill=(220, 190, 255) if o["type"] == "portal" else (190, 255, 200))
     for w in d.get("worlds", []):
         x0 = (w["x"] - bx) / T * s
         g.line([(x0, 0), (x0, img.height)], fill=(255, 255, 255, 90), width=2)

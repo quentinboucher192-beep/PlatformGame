@@ -167,7 +167,7 @@ TEST_CASE("determinism: golden digests are identical on every platform") {
     const Golden golden[] = {
         {"sylvanox_01", "7cb6e985398f32d1", "4bac8c5d09c3a2c5", "8e32280ea70718c9"},
         {"glacior_01", "7da6dba2689d210d", "08114fad55452dd5", "e8caf57775a65837"},
-        {"pyralis_01", "71c21e44aaf6dd60", "151a0caf3775f454", "443a6e6fc360c751"},
+        {"pyralis_01", "d13b0c61dd0851c0", "1fbede570b2a299c", "33b64235869c24f9"},
     };
     int mismatches = 0;
     for (const auto& g : golden) {
@@ -549,7 +549,7 @@ TEST_CASE("determinism: the classic bosses' fights by parts have their golden di
         const char* rules22;  // 2.112: its own stream, its zone (simulation 22)
     };
     const Golden golden[] = {
-        {"pyralis_01", "magmaroth", "abff10b147a8df30", "abff10b147a8df30", "ab6dfd80a92275f8", "bc4de2fac917ae0f", "0671f31a974c3d90"},
+        {"pyralis_01", "magmaroth", "40f67782a94bf5b6", "40f67782a94bf5b6", "24a9595fcb447bae", "a5ec898f99845bb1", "fd5569be2dcf9229"},
         {"glacior_01", "cryowyrm", "bd21806928573282", "bd21806928573282", "06a3daf11f42195c", "06a3daf11f42195c", "2a69c8d4c7d158ad"},
     };
     int mismatches = 0;

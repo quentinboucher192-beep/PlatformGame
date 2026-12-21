@@ -2099,6 +2099,107 @@
   {
    "category": "Interactifs",
    "color": [
+    120,
+    200,
+    130,
+    255
+   ],
+   "help": "Solide. Debout sur son ouverture, Bas fait entrer Nova : elle ressort par le tuyau relié. Posez-en deux : le second se relie tout seul au premier.",
+   "id": "pipe",
+   "layer": "gameplay",
+   "name": "Tuyau",
+   "props": [
+    {
+     "default": "",
+     "help": "Le tuyau par où Nova ressort ; vide : une sortie seulement",
+     "key": "link",
+     "label": "Tuyau relié (id)",
+     "since": "2.185.1",
+     "type": "object"
+    },
+    {
+     "default": "up",
+     "key": "dir",
+     "label": "Ouverture",
+     "optionLabels": [
+      "En haut",
+      "En bas (plafond : sortie seulement)"
+     ],
+     "options": [
+      "up",
+      "down"
+     ],
+     "since": "2.185.1",
+     "type": "enum"
+    }
+   ],
+   "resizable": true,
+   "since": "2.185.1",
+   "size": [
+    32.0,
+    48.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Interactifs",
+   "color": [
+    255,
+    190,
+    90,
+    255
+   ],
+   "help": "Solide. Un saut par-dessous (la tête) ou une frappe sismique par-dessus le frappe : une brique casse, un bloc donne son contenu puis reste vide.",
+   "id": "hit_block",
+   "layer": "gameplay",
+   "name": "Bloc à frapper",
+   "props": [
+    {
+     "default": "brick",
+     "key": "contents",
+     "label": "Contenu",
+     "optionLabels": [
+      "Brique (elle casse)",
+      "Fragments",
+      "Cœur de cristal",
+      "Soin",
+      "Liane"
+     ],
+     "options": [
+      "brick",
+      "shards",
+      "heart",
+      "health",
+      "vine"
+     ],
+     "since": "2.185.1",
+     "type": "enum"
+    },
+    {
+     "default": 1,
+     "help": "Fragments : un par coup. Liane : sa hauteur en cases de 16 px",
+     "key": "count",
+     "label": "Nombre",
+     "max": 30.0,
+     "min": 1.0,
+     "since": "2.185.1",
+     "step": 1.0,
+     "type": "int"
+    }
+   ],
+   "resizable": true,
+   "since": "2.185.1",
+   "size": [
+    16.0,
+    16.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Interactifs",
+   "color": [
     90,
     170,
     255,

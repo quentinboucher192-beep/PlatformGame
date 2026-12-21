@@ -498,9 +498,9 @@ TEST_CASE("coop: same inputs, same team run; reference digests") {
         Team c(g.players, "sylvanox_01", g.version, {}, g.rules);
         CHECK(runScript(c, other) != ra);
     }
-    CHECK(kSimulationVersion == 33);  // 32: walls without grip; 30: the circuit and the carried crate; 29: the mechanics of the editor; 28: the rising lava's catch-up; 27: the rising lava of a tower; 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie)
+    CHECK(kSimulationVersion == 34);  // 34: pipes and hit blocks; 33: worlds; 32: walls without grip; 30: the circuit and the carried crate; 29: the mechanics of the editor; 28: the rising lava's catch-up; 27: the rising lava of a tower; 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie)
     CHECK(mismatches == 0);
-    CHECK(kCoopSimulationVersion == 16);  // 15 (2.183): walls without grip; 14 (2.181): gravity and mini-planets; 13 (2.180): the circuit and the crate; 12 (2.176): the mechanics; 11 (2.172): the lava's catch-up; 10 (2.171): the rising lava of a tower; 9 (2.168): each mount moves its own way; 8: the steered flyer; 7: the mounts; 6: the clockwork objects (an older game refused)
+    CHECK(kCoopSimulationVersion == 17);  // 16 (2.184): the worlds; 15 (2.183): walls without grip; 14 (2.181): gravity and mini-planets; 13 (2.180): the circuit and the crate; 12 (2.176): the mechanics; 11 (2.172): the lava's catch-up; 10 (2.171): the rising lava of a tower; 9 (2.168): each mount moves its own way; 8: the steered flyer; 7: the mounts; 6: the clockwork objects (an older game refused)
 }
 
 TEST_CASE("coop and raid (2.84): a power picked up is celebrated on its player's computer only, never on the others'") {

@@ -301,6 +301,12 @@ public:
     bool controlEnabled = true;
     void setCinematicWalk(float speed) { cinematicWalk_ = speed; }
     void setHidden(bool hidden);
+    /// 2.186: held in a pipe for this step (PipeEntity, before the players move): her feet at `feet`, no control,
+    /// no physics, no harm; drawn cut at the pipe's mouth `clipY` (`hideBelow`: what is under that line is inside).
+    void holdInPipe(Vec2 feet, float clipY, bool hideBelow);
+    bool inPipe() const { return pipeHold_ > 0.0f; }
+    /// 2.186: Down held at her last step (read by the pipes: entering takes a new press).
+    bool downHeld() const { return downHeld_; }
     void startRespawnAnimation();
     void startVictory();
     void forceAnimation(const std::string& clip, float seconds);
@@ -456,6 +462,9 @@ private:
     float cinematicWalk_ = 0.0f;
     bool heldStill_ = false;  // 2.92, display only: held at the level's start (heldStep), shown standing
     float phasedTimer_ = 0.0f;
+    float pipeHold_ = 0.0f, pipeClipY_ = 0.0f;  // 2.186: in a pipe (holdInPipe)
+    bool downHeld_ = false;
+    bool pipeHideBelow_ = true;
     float runDustTimer_ = 0.0f;
     bool footstepAlt_ = false;
     bool shield_ = false;

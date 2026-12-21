@@ -82,6 +82,24 @@ bool draw(RenderContext& ctx, const std::string& name, const Rect& dst, Color ti
     return true;
 }
 
+bool drawSheet(RenderContext& ctx, const char* sheet, const std::string& name, const Rect& dst, Color tint, const Rect* part, bool flipY) {
+    static std::map<std::string, std::map<std::string, Rect>> sheets;  // read once per sheet
+    auto [at, fresh] = sheets.try_emplace(sheet);
+    if (fresh)
+        if (auto j = ctx.res.json(std::string(sheet) + ".json"); j && j->contains("frames") && (*j)["frames"].is_object())
+            for (auto& [k, v] : (*j)["frames"].items())
+                if (v.is_array() && v.size() == 4)
+                    at->second[k] = {v[0].get<float>(), v[1].get<float>(), v[2].get<float>(), v[3].get<float>()};
+    auto it = at->second.find(name);
+    if (it == at->second.end()) return false;
+    TexturePtr tex = ctx.res.texture(std::string(sheet) + ".png");
+    if (!tex) return false;
+    Rect src = it->second;
+    if (part) src = {src.x + part->x, src.y + part->y, std::min(part->w, src.w - part->x), std::min(part->h, src.h - part->y)};
+    ctx.r.drawWorldTexture(*tex, &src, dst, tint, BlendMode::Alpha, false, 0.0f, nullptr, flipY);
+    return true;
+}
+
 void fillMaterial(RenderContext& ctx, const Look& look, const Rect& r, uint32_t seed, Color tint) {
     if (!look.valid()) {
         ctx.r.fillWorldRect(r, look.tone);

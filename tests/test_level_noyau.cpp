@@ -57,7 +57,7 @@ TEST_CASE("stellar core: the star opens with 14 secret relics found, then « Dé
     CHECK(p.campaignRelics(content) == 9);
     CHECK(!p.unlockPlanet(*star, content));
     findRelics(records, content, {"pyralis"});
-    CHECK(p.campaignRelics(content) == 18);
+    CHECK(p.campaignRelics(content) == 21);  // 2.186: the Magma Tower has three
     CHECK(!p.planetUnlocked(*star, content));  // enough, until « Débloquer »
     CHECK(p.unlockPlanet(*star, content));
     CHECK(p.planetUnlocked(*star, content));

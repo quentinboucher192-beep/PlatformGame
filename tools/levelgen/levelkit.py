@@ -495,6 +495,38 @@ class Level:
         self.obj("portal", [bx * T - 16, by_ground * T - 48, 32, 48], props={"link": a, "color": color}, oid=b)
         return a, b
 
+    # 2.186: pipes and hit blocks
+    def pipes(self, ax, a_top, bx, b_top, b_down=False, w_tiles=2):
+        """Two linked pipes: tile columns ax and bx (their left edge), mouths at rows a_top and b_top. The first stands on
+        the ground below it; the second too, or hangs from the ceiling (b_down: its mouth at row b_top, at its bottom)."""
+        a = "pipe%d" % self._next
+        b = "pipe%d" % (self._next + 1)
+        self.obj("pipe", [ax * T, a_top * T, w_tiles * T, 2 * T], props={"link": b}, oid=a)
+        self.obj("pipe", [bx * T, (b_top - 2) * T if b_down else b_top * T, w_tiles * T, 2 * T],
+                 props={"link": a, "dir": "down" if b_down else "up"}, oid=b)
+        return a, b
+
+    def pipe_body(self, pid, y_bottom):
+        """Lengthens pipe `pid` down (an up pipe) to row y_bottom, so that it stands on the ground."""
+        for o in self.data["objects"]:
+            if o["id"] == pid:
+                o["rect"][3] = float(y_bottom * T - o["rect"][1])
+                return o
+        raise KeyError(pid)
+
+    def zipline(self, xa, ya, xb, yb, speed=260):
+        """A zip line from (xa, ya), its high end, down to (xb, yb) (tiles)."""
+        assert ya < yb, "the line starts at its high end"
+        return self.obj("zipline", [min(xa, xb) * T, ya * T, abs(xb - xa) * T, (yb - ya) * T],
+                        props={"dir": "right" if xb > xa else "left", "speed": speed})
+
+    def hit_block(self, x, y, contents="brick", count=1):
+        """A 1-tile block at tile (x, y): "brick", "shards" (count hits), "heart", "health", "vine" (count tiles high)."""
+        props = {"contents": contents}
+        if contents in ("shards", "vine"):
+            props["count"] = count
+        return self.obj("hit_block", [x * T, y * T, T, T], props=props)
+
     def receptor(self, x, y_ground, targets, duration=0.0):
         return self.obj("receptor", [x * T - 8, y_ground * T - 32, 16, 32],
                         props={"targets": targets, "duration": duration})

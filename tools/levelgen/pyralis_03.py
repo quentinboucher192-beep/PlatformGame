@@ -31,7 +31,7 @@ P.base(W, H,
        difficulty=4,
        start_powers=["dash", "wave", "shield", "impulse", "teleport", "glide", "grapple", "ground_pound",
                      "charge_shot"],
-       limit=1200, ref=190, medals=(None, 375, 260, 190))
+       limit=1200, ref=155, medals=(None, 310, 215, 155))
 d = L.data
 SECRET_GLOW = "#ffd98a"
 
@@ -46,6 +46,9 @@ P.banner(12, 56)
 L.decor("gear_wreck", 18, 56)
 L.sign(15, 56, "La fonderie primordiale... Chaque pouvoir comptera. Les creusets débordent de lave.")
 L.shards_line(13, 54, 23, 54, 4)
+L.hit_block(18, 52)                               # 2.186: rune blocks (hit from below)
+L.hit_block(19, 52, "shards", 3)
+L.hit_block(20, 52)
 R(25, 53, 30, mat=M)                              # step (top 53)
 L.solid(30, 50, 32, 64, M)                        # crucible 1 (rims at 50, lava inside)
 L.solid(42, 50, 44, 64, M)
@@ -89,7 +92,19 @@ L.sign(78, 56, "Les tapis de la fonderie tournent sans arrêt : courez contre eu
 R(90, 56, 108, mat=M)
 L.checkpoint(93, 56, "Rideaux de plasma")
 L.light(93, 51, FORGE_GLOW, 90)
-L.solid(98, 40, 142, 46, M)                       # corridor roof
+L.solid(98, 40, 142, 41, M)                       # corridor roof (2.186: hollow, rows 41-45)
+L.solid(98, 45, 142, 46, M)
+L.solid(98, 41, 104, 45, M)
+L.solid(124, 41, 142, 45, M)
+# 2.186: glide from the first chimney onto the roof: a pipe leads into the room inside it
+L.pipes(130, 38, 106, 43)
+L.shards_line(134, 38.5, 141, 38.5, 4)
+L.conveyor(109, 123, 45, 60)
+for x, kind in ((111, "shards"), (114, "brick"), (115, "health"), (116, "brick"), (119, "shards")):
+    L.hit_block(x, 42, kind, 4)
+L.shards_line(121, 43.5, 123, 43.5, 2)
+L.light(114, 43, SECRET_GLOW, 80)
+L.secret(104, 41, 124, 45, "Une salle dans le toit du couloir !")
 L.gate(102, 46, 1, 10, "shield")
 L.sign(99, 56, "Rideau de plasma : Bouclier. Barrière de phase : Téléportation. Le Bouclier se recharge en 5 s.")
 L.gate(109.5, 46, 1, 10, "teleport")              # over the pit 108-112
@@ -251,6 +266,7 @@ L.enemy("magma_gloop", 392, 56, patrol_tiles=2)
 L.grapple(377, 48)
 L.grapple(381, 41)
 L.grapple(383, 35)
+L.hit_block(384, 53, "vine", 20)                  # 2.186: or a vine up to the roof
 L.shards_line(324, 32, 374, 32, 10)
 L.enemy("forge_drone", 348, 28, patrol_tiles=6)
 L.enemy("cinder_bloom", 336, 34)
@@ -285,6 +301,7 @@ L.liquid(441, 456, 40, LAVA, "lava")
 L.grapple(445, 25)
 L.grapple(452, 24)
 L.shards_line(443, 28, 454, 28, 4)
+L.zipline(441.5, 25.5, 456.5, 31)                 # 2.186: or the zip line (jump into it from the edge)
 L.enemy("forge_bomber", 448, 16, patrol_tiles=5)
 R(456, 34, 462, mat=M)                            # antechamber (top 34)
 L.checkpoint(459, 34, "Antichambre du fourneau")
@@ -408,6 +425,6 @@ P.intro("PYRALIS", "La Fonderie Primordiale",
         "Toute la fonderie tremble... Le cœur bat encore, là-bas. Allons-y.",
         cut=(120, 30), pan=(488, 26), low=(224, 44))
 P.outro("FONDERIE ÉTEINTE", "Pyralis — La Fonderie Primordiale")
-d["metadata"] = {"generator": "tools/levelgen/pyralis_03.py", "revision": 6}
+d["metadata"] = {"generator": "tools/levelgen/pyralis_03.py", "revision": 7}
 
 L.save(os.path.join(ROOT, "data/levels/pyralis_03.json"))

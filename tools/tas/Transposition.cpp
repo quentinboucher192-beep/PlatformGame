@@ -148,6 +148,11 @@ uint64_t searchStateDigest(const GameWorld& w, uint32_t held) {
     for (const auto& e : w.entities()) {
         m.rect(e->box);
         m.i32((e->active ? 1 : 0) | (e->removed ? 2 : 0) | (e->playerInside ? 4 : 0));
+        if (e->type() == "pipe" || e->type() == "hit_block") {  // 2.186: their state is not in their box (a trip, a hit)
+            std::vector<float> d;
+            e->digest(d);
+            for (float f : d) m.f32(f);
+        }
     }
     mixClockwork(m, w, mech);
     return m.done();

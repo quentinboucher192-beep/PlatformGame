@@ -451,7 +451,7 @@ TEST_CASE("tutorial: the souvenir title is the tutorial's, local, shown once ear
 }
 
 TEST_CASE("tutorial: the levels of the campaign are untouched (no tutorial rule, no bubble)") {
-    CHECK(kSimulationVersion == 33);  // 32: walls without grip; 30: the circuit and the carried crate; 29: the mechanics of the editor; 28: the rising lava's catch-up; 27: the rising lava of a tower; 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie); 22: own streams and zone clocks (no tutorial rule); 21: a power stands Nova up where there is room; 20: the slide off the walls; 2.71: the attack upwards and downwards (no tutorial rule); 2.76: parts, flight; 17: every boss by parts; 18: the guard after a dash; 19: the held start
+    CHECK(kSimulationVersion == 34);  // 34: pipes and hit blocks; 33: worlds; 32: walls without grip; 30: the circuit and the carried crate; 29: the mechanics of the editor; 28: the rising lava's catch-up; 27: the rising lava of a tower; 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie); 22: own streams and zone clocks (no tutorial rule); 21: a power stands Nova up where there is room; 20: the slide off the walls; 2.71: the attack upwards and downwards (no tutorial rule); 2.76: parts, flight; 17: every boss by parts; 18: the guard after a dash; 19: the held start
     int levels = 0;
     for (const PlanetData* planet : content().planets())
         for (const std::string& id : planet->levels) {
@@ -500,10 +500,10 @@ TEST_CASE("tutorial: the levels of the campaign are untouched (no tutorial rule,
         {"noyau_01", "c85ef3463967d9352b0ede01517f0f85eddd3e90773718adbfae95d384b63f59"},
         {"noyau_02", "eb3bbbc867e52027244f6db1a209db8127aee104d4a2b5110cd573134bb7e15a"},
         {"noyau_03", "df470b5c4decc1c6d08298c71a62ec1ee474ae9cf7efd9745dd8b7c346e0a9dc"},
-        {"pyralis_01", "571134f0f62fa1ec7d3396dd1e946aa6d6842a607374e1965c29cb1830447926"},
-        {"pyralis_02", "6d0a01e178c3914504cc871caa86bba08a55273fa54047410e503b1096121c2b"},
-        {"pyralis_03", "7de9c0ae51cf2f4594b69576ae6604b2283e07c70b799ec510122193fc071335"},
-        {"pyralis_04", "a81a5ff440f40ffecb70ac632b50647384cd629572ba6442f8cf626ec5dbb5f5"},
+        {"pyralis_01", "c3656b5808e4268495c9ed75d59194ec261442cff2cb3051c0193a0f8ca0dc69"},
+        {"pyralis_02", "f0f930dae633824ca4bc1822b24b33ac31fd7d3b475d94fd718abf1f78452f91"},
+        {"pyralis_03", "a32dfbebdf322d112f93f9b7b6feee5682da18f4bb6752f6553c9b36aed829fb"},
+        {"pyralis_04", "ade51931abf0341ca95c68e9c01781f8cc34b17938ab4dedda5e924d5681d55a"},
         {"sylvanox_01", "009457c9be13209b7c5c34a5c3a35795a6ac3e28fb1c9c7e2f5fd1becfe49fba"},
         {"sylvanox_02", "7c6b4202cf27c605a1c464b9ccb6ce7e5d09c3eedb784c0769f3a619485c6586"},
         {"sylvanox_03", "9573976239e0d6473d2b504eaf7c342b72652bcfe3fc436e350e5e189c395a20"},

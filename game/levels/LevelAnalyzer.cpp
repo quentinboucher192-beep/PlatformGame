@@ -218,6 +218,16 @@ Model buildModel(const LevelData& level, const ContentDatabase& content, const s
             }
         } else if (t == "oneway" || t == "crumble_platform" || t == "moving_platform") g.mark(g.platform, o.rect);
         else if (t == "ladder") g.mark(g.climb, o.rect);
+        else if (t == "pipe") g.mark(g.solid, o.rect);  // 2.186 (its way through: a warp, below)
+        else if (t == "hit_block") {
+            // 2.186: a brick breaks from below or by a pound from above: a platform; the others stay solid, a vine
+            // block grows its climbable column over it.
+            const std::string c = o.propStr("contents", "brick");
+            g.mark(c == "brick" || c.empty() ? g.platform : g.solid, o.rect);
+            if (c == "vine")
+                g.mark(g.climb, {o.rect.center().x - 8.0f, o.rect.y - 16.0f * static_cast<float>(std::max(1, o.prop<int>("count", 4))), 16.0f,
+                                 16.0f * static_cast<float>(std::max(1, o.prop<int>("count", 4)))});
+        }
         else if (t == "updraft") g.mark(g.updraft, o.rect);
         else if (t == "bounce_pad") g.mark(g.bounce, o.rect);
         else if (t == "grapple_point") grapplePoints.push_back(o.rect.center());
@@ -323,6 +333,28 @@ Model buildModel(const LevelData& level, const ContentDatabase& content, const s
                 const Rect box{g.ox + static_cast<float>(x) * kCell, g.oy + static_cast<float>(y + 1 - m.bh) * kCell, static_cast<float>(m.bw) * kCell,
                                static_cast<float>(m.bh) * kCell};
                 if (box.intersects(o.rect)) m.warp[g.idx(x, y)].push_back(to);
+            }
+    }
+    // 2.186: Down on a pipe's mouth sends the player out of its linked one (on top of an « up » one, under a « down » one).
+    for (const auto& o : level.objects) {
+        if (o.type != "pipe" || o.propStr("dir", "up") == "down") continue;
+        const std::string link = o.propStr("link");
+        const LevelObject* other = nullptr;
+        for (const auto& t : level.objects)
+            if (t.type == "pipe" && t.id == link && &t != &o) other = &t;
+        if (!other) continue;
+        const float cx = other->rect.center().x;
+        const int to = nearestFree(m, other->propStr("dir", "up") == "down" ? Vec2{cx, other->rect.bottom() + 40.0f} : Vec2{cx, other->rect.y}, 4);
+        if (to < 0) continue;
+        const Rect mouth{o.rect.x + o.rect.w * 0.2f, o.rect.y - 4.0f, o.rect.w * 0.6f, 4.0f};
+        const int x0 = static_cast<int>(std::floor((mouth.x - g.ox) / kCell)) - m.bw, x1 = static_cast<int>(std::floor((mouth.right() - g.ox) / kCell));
+        const int y0 = static_cast<int>(std::floor((mouth.y - g.oy) / kCell)) - 1, y1 = static_cast<int>(std::floor((mouth.bottom() - g.oy) / kCell)) + m.bh;
+        for (int y = y0; y <= y1; ++y)
+            for (int x = x0; x <= x1; ++x) {
+                if (!m.canEnter(x, y)) continue;
+                const Rect box{g.ox + static_cast<float>(x) * kCell, g.oy + static_cast<float>(y + 1 - m.bh) * kCell, static_cast<float>(m.bw) * kCell,
+                               static_cast<float>(m.bh) * kCell};
+                if (box.intersects(mouth)) m.warp[g.idx(x, y)].push_back(to);
             }
     }
     return m;

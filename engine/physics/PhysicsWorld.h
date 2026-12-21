@@ -28,6 +28,8 @@ constexpr uint32_t ShieldPass = 1u << 8; // plasma curtain: passable while the s
 constexpr uint32_t Teammate = 1u << 9;
 /// 2.183: a wall whose sides give no grip (« Accrochable sur les côtés » unchecked): no wall slide, no wall jump.
 constexpr uint32_t NoGrip = 1u << 10;
+/// 2.186: a hit block: a head that strikes it from below hits it (Player::moveAndCollide -> powerHit "bump").
+constexpr uint32_t Bumpable = 1u << 11;
 }  // namespace ColliderTag
 
 struct Collider {

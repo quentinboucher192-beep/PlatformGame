@@ -243,6 +243,13 @@ objets dépasseraient), « Supprimer ce monde » (avec ses objets ; Ctrl+Z annul
 mondes sont voilés et ne se sélectionnent pas. Pour passer d'un monde à l'autre, posez un portail
 dans chacun : le second se relie tout seul au premier.
 
+### Tuyaux et blocs à frapper (2.186)
+
+« Tuyau » : posez-en deux, le second se relie tout seul au premier (« Tuyau au plafond » : une
+sortie par le bas). « Brique », « Bloc à fragments », « Bloc à cœur », « Bloc à liane » : des blocs
+d'une case qu'un saut par-dessous ou une frappe sismique par-dessus frappe ; leur contenu et son
+nombre (fragments, hauteur de la liane) se règlent dans leurs propriétés.
+
 ### Touches des pouvoirs (2.31)
 
 La liste des pouvoirs du niveau qui s'utilisent avec une touche à eux (pouvoirs de départ,

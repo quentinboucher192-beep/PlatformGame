@@ -1208,6 +1208,8 @@
   "sprites/objects/moving_platform.png": "2.0.0",
   "sprites/objects/object_fx.png": "2.132.0",
   "sprites/objects/phase_wall.png": "2.0.0",
+  "sprites/objects/pipes_blocks.json": "2.185.1",
+  "sprites/objects/pipes_blocks.png": "2.185.1",
   "sprites/objects/plasma_flood.png": "2.34.0",
   "sprites/objects/power_unlock.png": "2.0.0",
   "sprites/objects/raid_magma.png": "2.72.0",

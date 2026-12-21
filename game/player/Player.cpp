@@ -53,6 +53,7 @@ void Player::spawn(GameWorld& w, Vec2 feet, bool faceLeft, bool materialize) {
     mount_.reset();       // 2.155: nor the creature she rode (it ran away)
     gdir_ = 1.0f;         // 2.181: nor an upside-down gravity, nor a planet's pull
     flipMark_ = orbitMark_ = orbiting_ = false;
+    pipeHold_ = 0.0f;  // 2.186: nor a pipe
     afterimages_.clear();
     shield_ = false;
     for (auto& p : powers_) p->cancel(*this, w);
@@ -68,6 +69,18 @@ void Player::setHidden(bool hidden) {
     } else if (state_ == PlayerState::Hidden) {
         state_ = PlayerState::Idle;
     }
+}
+
+void Player::holdInPipe(Vec2 feet, float clipY, bool hideBelow) {
+    if (crouchBox_ || state_ == PlayerState::Slide) setHitbox(cfg_.size);  // standing up in it (no solid in a pipe)
+    crouchBox_ = false;
+    if (state_ == PlayerState::Crouch || state_ == PlayerState::Slide) state_ = PlayerState::Idle;
+    box = Rect::fromBottomCenter(feet, box.size());
+    vel = {};
+    grounded_ = false;
+    pipeHold_ = 1.5f / 120.0f;  // until her own step has run (the entities step before the players)
+    pipeClipY_ = clipY;
+    pipeHideBelow_ = hideBelow;
 }
 
 void Player::startRespawnAnimation() {
@@ -91,7 +104,7 @@ void Player::forceAnimation(const std::string& clip, float seconds) {
 
 bool Player::invulnerable() const {
     return invulnTimer_ > 0.0f || state_ == PlayerState::Respawn || state_ == PlayerState::Victory ||
-           state_ == PlayerState::Dead || state_ == PlayerState::Hidden || phasedTimer_ > 0.0f;
+           state_ == PlayerState::Dead || state_ == PlayerState::Hidden || phasedTimer_ > 0.0f || pipeHold_ > 0.0f;
 }
 
 Player::Motion Player::motion() const {
@@ -305,7 +318,12 @@ void Player::fixedUpdate(GameWorld& w, const PlayerInput& inRaw, float dt) {
         coyoteTimer_ = 0.0f;
     }
 
+    downHeld_ = in.move.y > 0.5f;
     if (state_ == PlayerState::Hidden) return;
+    if (pipeHold_ > 0.0f) {  // 2.186: in a pipe, moved by it
+        pipeHold_ -= dt;
+        return;
+    }
     // Out of a crouch some other way (hurt, dash, launched, dead...): standing size again
     // as soon as there is room for it.
     if (crouchBox_ && state_ != PlayerState::Crouch) {
@@ -758,6 +776,9 @@ void Player::moveAndCollide(GameWorld& w, float dt) {
         if (res.hitTop) {
             vel.y = 0.0f;
             jumpCutAvailable_ = false;
+            // 2.186: a hit block struck by her head (its own box only, never the block beside it).
+            if (const Collider* c = w.physics().get(res.ceilingId); c && (c->tags & ColliderTag::Bumpable))
+                w.powerHit("bump", c->box.expanded(-1.0f));
         }
     }
 

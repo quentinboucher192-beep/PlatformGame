@@ -286,7 +286,7 @@ void GameRenderer::drawTeam(RenderContext& ctx, GameWorld& world) {
             // only: four copies of its sprite added in its colour (before) covered the whole body, a figure of light of
             // the colour of its seat where its suit could not be seen. One PC with several players: each player of the
             // computer opaque, with the outline of its colour too.
-            if ((!mine || outlineOpaque_) && p.state() != PlayerState::Hidden && p.anim.set() && p.anim.set()->texture) {
+            if ((!mine || outlineOpaque_) && p.state() != PlayerState::Hidden && !p.inPipe() && p.anim.set() && p.anim.set()->texture) {
                 if (const Texture* outline = outlineOf(ctx.r, *p.anim.set())) {
                     const Rect src = p.anim.sourceRect();
                     const Rect dst = p.anim.destRect(p.spriteFeet(ctx.alpha), p.facing < 0.0f);
