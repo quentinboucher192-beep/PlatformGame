@@ -4,14 +4,10 @@
     {
       "label": "",
       "movement": [],
-      "needs": [
-        [
-          "ground_pound"
-        ]
-      ],
+      "needs": [],
       "pos": [
-        256.0,
-        800.0
+        320.0,
+        864.0
       ],
       "reachable": true
     },
@@ -39,7 +35,7 @@
         ]
       ],
       "pos": [
-        2064.0,
+        2048.0,
         864.0
       ],
       "reachable": true
@@ -49,7 +45,7 @@
       "movement": [],
       "needs": [],
       "pos": [
-        2896.0,
+        2864.0,
         864.0
       ],
       "reachable": true
@@ -59,7 +55,7 @@
       "movement": [],
       "needs": [],
       "pos": [
-        4096.0,
+        4064.0,
         864.0
       ],
       "reachable": true
@@ -74,7 +70,7 @@
         ]
       ],
       "pos": [
-        5072.0,
+        5040.0,
         672.0
       ],
       "reachable": true
@@ -94,7 +90,7 @@
         ]
       ],
       "pos": [
-        5648.0,
+        5616.0,
         672.0
       ],
       "reachable": true
@@ -108,7 +104,7 @@
         ]
       ],
       "pos": [
-        6944.0,
+        6912.0,
         640.0
       ],
       "reachable": true
@@ -118,7 +114,7 @@
       "movement": [],
       "needs": [],
       "pos": [
-        7552.0,
+        7520.0,
         480.0
       ],
       "reachable": true
@@ -126,13 +122,9 @@
     {
       "label": "Rive lointaine",
       "movement": [],
-      "needs": [
-        [
-          "teleport"
-        ]
-      ],
+      "needs": [],
       "pos": [
-        8544.0,
+        8512.0,
         576.0
       ],
       "reachable": true
@@ -142,55 +134,15 @@
   "stations": [
     {
       "mid": false,
-      "section": "",
-      "sign": [
-        336.0,
-        800.0
-      ],
-      "tablets": [
-        {
-          "center": [
-            984.0,
-            798.0
-          ],
-          "power": "ground_pound"
-        }
-      ],
-      "upcoming": [
-        "ground_pound"
-      ]
-    },
-    {
-      "mid": false,
-      "section": "Quai du conduit",
-      "sign": [
-        2144.0,
-        864.0
-      ],
-      "tablets": [
-        {
-          "center": [
-            2200.0,
-            798.0
-          ],
-          "power": "wave"
-        }
-      ],
-      "upcoming": [
-        "wave"
-      ]
-    },
-    {
-      "mid": false,
       "section": "Fleuve de lave",
       "sign": [
-        5048.0,
+        5016.0,
         672.0
       ],
       "tablets": [
         {
           "center": [
-            4104.0,
+            4072.0,
             798.0
           ],
           "power": "shield"
@@ -204,13 +156,13 @@
       "mid": false,
       "section": "Falaise de l'aqueduc",
       "sign": [
-        5152.0,
+        5120.0,
         672.0
       ],
       "tablets": [
         {
           "center": [
-            5632.0,
+            5600.0,
             606.0
           ],
           "power": "wave"
@@ -224,27 +176,27 @@
       "mid": false,
       "section": "Rive des radeaux",
       "sign": [
-        6888.0,
+        6856.0,
         640.0
       ],
       "tablets": [
         {
           "center": [
-            6944.0,
+            6912.0,
             574.0
           ],
           "power": "grapple"
         },
         {
           "center": [
-            5704.0,
+            5672.0,
             606.0
           ],
           "power": "ground_pound"
         },
         {
           "center": [
-            5152.0,
+            5120.0,
             606.0
           ],
           "power": "glide"
@@ -260,13 +212,13 @@
       "mid": false,
       "section": "Pied de la cataracte",
       "sign": [
-        7352.0,
+        7320.0,
         480.0
       ],
       "tablets": [
         {
           "center": [
-            7408.0,
+            7376.0,
             414.0
           ],
           "power": "shield"
@@ -281,13 +233,13 @@
       "mid": false,
       "section": "Lac de feu",
       "sign": [
-        8552.0,
+        8520.0,
         576.0
       ],
       "tablets": [
         {
           "center": [
-            7608.0,
+            7576.0,
             414.0
           ],
           "power": "wave"
@@ -295,26 +247,6 @@
       ],
       "upcoming": [
         "wave"
-      ]
-    },
-    {
-      "mid": false,
-      "section": "Rive lointaine",
-      "sign": [
-        8648.0,
-        512.0
-      ],
-      "tablets": [
-        {
-          "center": [
-            8704.0,
-            446.0
-          ],
-          "power": "teleport"
-        }
-      ],
-      "upcoming": [
-        "teleport"
       ]
     }
   ]

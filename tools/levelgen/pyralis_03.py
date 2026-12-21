@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Builds data/levels/pyralis_03.json — "La Fonderie Primordiale", last level of Pyralis.
+"""Builds data/levels/pyralis_03.json — "La Fonderie Primordiale", last level of Pyralis (2.185 redesign).
 
-No new power: the hardest Pyralis platforming, combining every ability. Six zones: the foundry
-gates (crucibles, first lasers), the casting chain (moving chain under timed lasers, secret on
-the housing), the crucible hall (combat arena), the mechanical heart (plasma curtains and phase
-barriers, burning chimneys, hanging crucibles, the press and its lava conduit, the vertical forge),
-the furnace hall (Forgeron Primordial) and the exit cliff with the hidden second heart.
+No new power: the hardest Pyralis platforming, combining every ability, in a new order. The foundry
+gates (belt, crucible, laser gantry; a hollow niche above the start keeps the miniature crucible), the
+mechanical heart straight away (plasma curtains and phase barrier over the burning alcove's heart, the
+burning chimneys whose top hides the primordial cog in a hollow wall, the hanging crucible, the press,
+its conduit and receptor raft), the crucible hall (combat arena), the casting chain under its lasers
+(a hollow wall at the left end of its housing's roof hides a portal; a crate pushed onto a plate keeps
+the grate open), the vertical forge, the furnace hall (Forgeron Primordial) and the exit cliff with
+the hidden second heart.
+World 2, « L'Atelier oublié », is reached only through the housing's roof: a belt, two anchors over the
+lava, the forger's ingot, and a portal back to the end of the chain.
 Run from the repository root:  python3 tools/levelgen/pyralis_03.py
 """
 import os
@@ -13,10 +18,11 @@ import os
 from levelkit import Level, ROOT, T
 from pyralis_common import Pyra, FORGE_GLOW, LAVA_GLOW, EMBER_GLOW
 
-W, H = 584, 84
+W, H = 602, 84
 LAVA = 76
+BX, BW = W + 16, 56        # the hidden world, 16 tiles (LevelData::kWorldGap) after the main one
 L = Level("pyralis_03", "La Fonderie Primordiale", W, H)
-P = Pyra(L, LAVA, seed=9031)
+P = Pyra(L, LAVA, seed=3185)
 R = P.rock
 M = "forge_metal"
 P.base(W, H,
@@ -27,9 +33,10 @@ P.base(W, H,
                      "charge_shot"],
        limit=1200, ref=450, medals=(None, 780, 570, 450))
 d = L.data
+SECRET_GLOW = "#ffd98a"
 
 # =====================================================================================
-# ZONE 1 — Les Portes de la Fonderie (introduction: crucibles and the first lasers)
+# ZONE 1 — Les Portes de la Fonderie (belt, crucible, laser gantry; the hollow niche above the start)
 # =====================================================================================
 R(0, 8, 3)
 R(3, 56, 25, mat=M)                               # gantry (top 56)
@@ -38,330 +45,359 @@ P.brazier(5, 56)
 P.banner(12, 56)
 L.decor("gear_wreck", 18, 56)
 L.sign(15, 56, "La fonderie primordiale... Chaque pouvoir comptera. Les creusets débordent de lave.")
+L.shards_line(13, 54, 23, 54, 4)
 R(25, 53, 30, mat=M)                              # step (top 53)
-# crucible 1 (rims at 50, lava inside), grapple anchor above it
-L.solid(30, 50, 32, 64, M)
+L.solid(30, 50, 32, 64, M)                        # crucible 1 (rims at 50, lava inside)
 L.solid(42, 50, 44, 64, M)
 L.solid(30, 64, 44, LAVA + 3, M)
 L.liquid(32, 42, 53, 64, "lava")
 L.grapple(37, 44)
 L.shards_arc(32, 42, 47, 2, 5)
 L.decor("lava_vent", 37, 53, "bg_decor", alpha=0.8)
-# relic 1 cache above the start, reached by two anchors
+# relic 1: a niche above the start, behind a hollow wall, reached by two anchors
 L.solid(4, 42, 12, 44, M)
+L.solid(3, 32, 13, 36, M)
+L.fake_wall(4, 36, 13, 42, M)
 L.grapple(17, 48)
 L.grapple(14, 43)
 L.relic(6, 40.5, "Creuset miniature")
 L.shards_line(8, 40.5, 11, 40.5, 3)
-L.secret(4, 36, 12, 42, "La niche du fondeur !")
-L.light(7, 39, "#ffd98a", 50)
-L.enemy("forge_drone", 8, 34, patrol_tiles=3)
-# floor with the laser gantry
-R(44, 56, 72, mat=M)
-L.solid(50, 38, 64, 41, M)                    # laser gantry
+L.secret(4, 36, 13, 42, "La niche du fondeur !")
+L.light(7, 39, SECRET_GLOW, 50)
+L.enemy("ember_mite", 22, 56, patrol_tiles=2, face_left=True)
+R(44, 56, 72, mat=M)                              # floor with the laser gantry
+L.solid(50, 38, 64, 41, M)
 L.laser(54, 41, 15, rotation=90, on=1.2, off=1.4, warn=0.5)
 L.laser(60, 41, 15, rotation=90, on=1.2, off=1.4, warn=0.5, phase=1.3)
 L.sign(47, 56, "Les lasers de la fonderie s'allument par cycles : passez quand ils s'éteignent.")
+L.shards_line(47, 53, 69, 53, 5)
 L.enemy("ember_mite", 49, 56, patrol_tiles=3)
 L.enemy("ember_mite", 57, 56, patrol_tiles=3, face_left=True)
 L.enemy("forge_drone", 62, 49, patrol_tiles=4)
 L.enemy("forge_bulwark", 68, 56, patrol_tiles=3, face_left=True)
-P.scatter(45, 70, 56, 0.3, forge=True)
 R(72, 56, 90, mat=M)
 L.checkpoint(76, 56, "Portes de la fonderie")
 L.light(76, 51, FORGE_GLOW, 90)
 L.orb("health_orb", 80, 54)
-P.scatter(78, 88, 56, 0.35, forge=True)
+L.conveyor(79, 88, 56, -60)
+L.sign(78, 56, "Les tapis de la fonderie tournent sans arrêt : courez contre eux.")
 
 # =====================================================================================
-# ZONE 2 — La Chaîne de Coulée (a moving chain of grates under timed lasers)
+# ZONE 2 — Le Cœur Mécanique (all abilities)
 # =====================================================================================
-L.solid(88, 34, 152, 42, M)                   # housing (its top hides relic 3)
-P.chains(89, 151, 42, every=5, layer="bg_decor")
-for i, x in enumerate((93, 99, 105, 111, 117, 123, 129, 135)):
-    L.moving(x, 56, 3, 5, 0, speed=36, wait=0.6)
-L.liquid(90, 146, 62, LAVA, "lava")
-for i, x in enumerate((102, 114, 126, 138)):
-    L.laser(x, 42, 20, rotation=90, on=1.0, off=1.6, warn=0.5, phase=i * 0.65)
-L.sign(86, 56, "La chaîne de coulée avance et recule d'un seul bloc : sautez d'un plateau à l'autre entre deux tirs.")
-L.shards_line(95, 53, 141, 53, 9)
-L.enemy("ash_wing", 120, 50, patrol_tiles=8)
-R(146, 56, 178, mat=M)                            # end of the chain (top 56)
-L.orb("health_orb", 149, 54)
-L.enemy("lava_stalker", 160, 56, patrol_tiles=5, face_left=True)
-L.enemy("ember_weaver", 167, 56, patrol_tiles=3, face_left=True)
-P.scatter(150, 176, 56, 0.35, forge=True)
-L.checkpoint(150, 56, "Bout de la chaîne")
-L.light(150, 51, FORGE_GLOW, 90)
-# relic 3: the housing roof, reached by two anchors from the end of the chain
-L.grapple(149, 48)
-L.grapple(153, 41)
-L.grapple(155, 35)
-L.relic(90.5, 32.5, "Lingot du Forgeron")
-L.shards_line(96, 32, 146, 32, 10)
-L.secret(88, 28, 100, 34, "Le lingot oublié sur la chaîne !")
-L.light(90.5, 31, "#ffd98a", 60)
-L.enemy("forge_drone", 120, 28, patrol_tiles=6)
-L.enemy("cinder_bloom", 108, 34)
-P.scatter(100, 150, 34, 0.35)
+# 2a. plasma curtains and phase barrier; heart 1 in the burning alcove under the floor
+R(90, 56, 108, mat=M)
+L.checkpoint(93, 56, "Rideaux de plasma")
+L.light(93, 51, FORGE_GLOW, 90)
+L.solid(98, 40, 142, 46, M)                       # corridor roof
+L.gate(102, 46, 1, 10, "shield")
+L.sign(99, 56, "Rideau de plasma : Bouclier. Barrière de phase : Téléportation. Le Bouclier se recharge en 5 s.")
+L.gate(109.5, 46, 1, 10, "teleport")              # over the pit 108-112
+L.liquid(108, 112, 66, LAVA, "lava")
+L.solid(112, 56, 124, 58, M)
+L.oneway(124, 128, 56, "chain_grate")             # exit of the heart alcove (updraft below)
+R(128, 56, 142, mat=M)
+L.laser(116, 55.2, 9, rotation=0, on=1.0, off=1.4, warn=0.5)   # ankle laser: jump it
+L.laser(120, 46, 10, rotation=90, on=1.1, off=1.5, warn=0.5, phase=0.8)
+L.gate(134, 46, 1, 10, "shield")
+L.enemy("forge_drone", 126, 50, patrol_tiles=3)
+L.orb("energy_orb", 130, 54)
+L.shards_line(113, 54, 123, 54, 4)
+L.gate(112, 58, 1, 6, "shield")                   # heart alcove (rows 58-64)
+L.solid(112, 64, 128, LAVA + 3, M)
+L.heart(117, 62)
+L.shards_line(119, 62, 122, 62, 3)
+P.vent(124, 128, 50, 64)
+L.secret(113, 58, 124, 64, "Un cœur de cristal sous la fonderie !")
+L.light(117, 61, "#ff8aa0", 60)
+L.enemy("lava_stalker", 132, 56, patrol_tiles=2, face_left=True)
+# 2b. burning chimneys: updraft gauntlet crossed by timed lasers; the cog behind a hollow wall at the top
+R(142, 56, 148, mat=M)
+L.checkpoint(144, 56, "Cheminées ardentes")
+L.light(144, 51, FORGE_GLOW, 90)
+L.orb("health_orb", 145, 54)
+R(148, 60, 152)
+P.vent(148, 152, 30, 60)
+L.laser(144, 44, 9, rotation=0, on=1.2, off=1.3, warn=0.5)
+R(152, 34, 158)                                   # ledge (top 34)
+L.enemy("forge_drone", 155, 28, patrol_tiles=2)
+R(158, 44, 162)
+P.vent(158, 162, 12, 44)
+L.laser(154, 26, 9, rotation=0, on=1.2, off=1.3, warn=0.5, phase=1.2)
+R(162, 22, 170)                                   # top of the chimneys (top 22)
+L.sign(163, 22, "Les creusets suspendus : enchaînez les ancrages du Grappin.")
+L.sign(146, 56, "Les cheminées ardentes : planez dans les courants, attention aux lasers.")
+L.shards_line(150, 56, 150, 37, 4)
+L.shards_line(160, 41, 160, 25, 4)
+L.solid(152, 7, 158, 9, "obsidian")
+L.solid(152, 9, 153, 13, "obsidian")
+L.solid(152, 13, 157, 14, "obsidian")
+L.fake_wall(153, 9, 158, 13, "obsidian")
+L.relic(154.5, 11.5, "Rouage primordial")
+L.secret(153, 9, 158, 13, "Le rouage caché au sommet des cheminées !")
+L.light(154.5, 11, SECRET_GLOW, 50)
+L.enemy("ash_wing", 156, 20, patrol_tiles=4)
+L.enemy("fire_wisp", 167, 14, patrol_tiles=3)
+# 2c. hanging crucible (grapple chain), the press (ground pound twice), the lava conduit (charged shot)
+L.solid(174, 32, 176, 38, M)
+L.solid(196, 32, 198, 38, M)
+L.solid(174, 38, 198, 40, M)
+L.liquid(170, 198, 52, LAVA, "lava")
+L.liquid(176, 196, 34, 38, "lava")
+P.chains(175, 197, 40, every=4, layer="bg_decor", long_ratio=0.8)
+L.grapple(176, 21)
+L.grapple(184, 20)
+L.grapple(192, 20)
+L.shards_line(176, 25, 194, 25, 5)
+L.enemy("ash_wing", 188, 28, patrol_tiles=5)
+L.solid(198, 26, 200, 50, M)                      # press: left wall
+L.solid(200, 26, 206, 27, M)
+L.checkpoint(202, 26, "La presse")
+L.light(202, 21, FORGE_GLOW, 90)
+L.cracked_floor(206, 210, 26)
+L.solid(210, 26, 216, 27, M)
+L.solid(216, 18, 220, 38, M)                      # press: right wall (the way on is down)
+L.sign(203, 26, "La presse : frappez le sol, deux fois.")
+for x in (202, 205, 208):
+    L.enemy("ember_mite", x, 36, patrol_tiles=1)
+L.enemy("forge_bulwark", 213, 36, patrol_tiles=1, face_left=True)
+L.solid(200, 36, 208, 37, M)
+L.obj("slow_zone", [200 * T, 29 * T, 16 * T, 7 * T], "gameplay", {"factor": 0.65, "visible": True, "style": "ash"})
+L.cracked_floor(208, 212, 36)
+L.solid(212, 36, 216, 37, M)
+L.orb("health_orb", 201.5, 34)
+L.shards_line(201, 34, 215, 34, 4)
+R(200, 46, 214, mat=M)                            # conduit landing (top 46; 2.185: 23 tiles from the receptor, the charged shot reaches it without pixel-perfect aim)
+L.solid(212, 37, 238, 44, M)                      # conduit hood
+L.solid(212, 0, 216, 26, M)                       # forge wall over the press: the conduit cannot be skipped over the hood
+L.liquid(214, 236, 46.5, 50, "lava")
+L.solid(214, 50, 236, LAVA + 3, "basalt", deco=False)
+raft = L.moving(232, 46, 4, -18, 0, speed=60, wait=1.2, active=False)
+R(236, 46, 250, mat=M)
+L.needs(L.receptor(237.5, 46, raft), "charge_shot")  # out of the wave's reach
+L.light(237.5, 43, "#8ffff0", 50)
+L.sign(206, 46, "Le conduit de la presse : un Tir chargé sur le récepteur appellera le radeau.")
+P.chains(213, 235, 44, every=4, layer="bg_decor", long_ratio=0.0)
+L.light(224, 45, LAVA_GLOW, 90, flicker=0.2)
+L.shards_line(215, 45, 231, 45, 5)
+L.checkpoint(241, 46, "Conduit de la presse")
+L.light(241, 41, FORGE_GLOW, 90)
+L.decor("forge_anvil", 244, 46)
+R(250, 50, 256, mat=M)                            # step down to the crucible hall (top 50)
 
 # =====================================================================================
 # ZONE 3 — La Salle des Creusets (combat arena, three heavy waves)
 # =====================================================================================
-L.solid(178, 56, 232, LAVA + 3, "basalt")
-L.solid(176, 28, 234, 34, M)
-L.solid(178, 34, 181, 48, M)
-L.solid(229, 34, 232, 48, M)
-a_l = L.door(179, 48, 8, open_=True)
-a_r = L.door(230, 48, 8)
-L.oneway(187, 194, 50, "chain_grate")
-L.oneway(216, 223, 50, "chain_grate")
-L.oneway(200, 210, 43, "chain_grate")
-w1 = [L.enemy("forge_drone", 190, 46, 4, dormant=True), L.enemy("forge_drone", 220, 46, 4, True, dormant=True),
-      L.enemy("ember_mite", 196, 56, 3, dormant=True), L.enemy("ember_mite", 200, 56, 3, True, dormant=True),
-      L.enemy("ember_mite", 212, 56, 3, dormant=True), L.enemy("magma_gloop", 216, 56, 4, True, dormant=True)]
-w2 = [L.enemy("forge_bulwark", 192, 56, 3, dormant=True), L.enemy("forge_bulwark", 220, 56, 3, True, dormant=True),
-      L.enemy("lava_stalker", 205, 56, 5, dormant=True), L.enemy("forge_bomber", 198, 40, 4, dormant=True),
-      L.enemy("forge_bomber", 214, 40, 4, True, dormant=True)]
-w3 = [L.enemy("magma_golem", 214, 56, 4, True, dormant=True), L.enemy("fire_wisp", 190, 42, 3, dormant=True),
-      L.enemy("ember_weaver", 196, 56, 3, dormant=True), L.enemy("ember_weaver", 222, 56, 3, True, dormant=True),
-      L.enemy("ash_wing", 205, 38, 4, dormant=True), L.enemy("lava_burrower", 202, 56, dormant=True)]
-arena = L.combat(184, 34, 226, 56, doors=a_l + "," + a_r, waves=";".join(",".join(w) for w in (w1, w2, w3)))
-L.event(arena, "cleared", [{"type": "hint", "params": {"text": "Les creusets refroidissent. Le cœur mécanique est ouvert.",
+L.solid(256, 56, 310, LAVA + 3, "basalt")
+L.solid(254, 28, 312, 34, M)
+L.solid(256, 34, 259, 48, M)
+L.solid(307, 34, 310, 48, M)
+a_l = L.door(257, 48, 8, open_=True)
+a_r = L.door(308, 48, 8)
+L.oneway(265, 272, 50, "chain_grate")
+L.oneway(294, 301, 50, "chain_grate")
+L.oneway(278, 288, 43, "chain_grate")
+w1 = [L.enemy("forge_drone", 268, 46, 4, dormant=True), L.enemy("forge_drone", 298, 46, 4, True, dormant=True),
+      L.enemy("ember_mite", 274, 56, 3, dormant=True), L.enemy("ember_mite", 278, 56, 3, True, dormant=True),
+      L.enemy("ember_mite", 290, 56, 3, dormant=True), L.enemy("magma_gloop", 294, 56, 4, True, dormant=True)]
+w2 = [L.enemy("forge_bulwark", 270, 56, 3, dormant=True), L.enemy("forge_bulwark", 298, 56, 3, True, dormant=True),
+      L.enemy("lava_stalker", 283, 56, 5, dormant=True), L.enemy("forge_bomber", 276, 40, 4, dormant=True),
+      L.enemy("forge_bomber", 292, 40, 4, True, dormant=True)]
+w3 = [L.enemy("magma_golem", 292, 56, 4, True, dormant=True), L.enemy("fire_wisp", 268, 42, 3, dormant=True),
+      L.enemy("ember_weaver", 274, 56, 3, dormant=True), L.enemy("ember_weaver", 300, 56, 3, True, dormant=True),
+      L.enemy("ash_wing", 283, 38, 4, dormant=True), L.enemy("lava_burrower", 280, 56, dormant=True)]
+arena = L.combat(262, 34, 304, 56, doors=a_l + "," + a_r, waves=";".join(",".join(w) for w in (w1, w2, w3)))
+L.event(arena, "cleared", [{"type": "hint", "params": {"text": "Les creusets refroidissent. La chaîne de coulée vous attend.",
                                                        "duration": 3.5}}], delay=0.8)
-L.decor("burnt_banner", 185, 34, rotation=180)
-L.decor("burnt_banner", 225, 34, rotation=180, flip=True)
-P.brazier(186, 56)
-P.brazier(224, 56)
-L.decor("forge_anvil", 205, 56, scale=1.5)
-P.chains(184, 226, 34, every=6, layer="bg_decor")
-L.light(205, 40, "#ff4d1e", 140, flicker=0.25)
-L.orb("health_orb", 190.5, 48)
-L.orb("health_orb", 219.5, 48)
-L.orb("energy_orb", 205, 41)
+L.decor("burnt_banner", 263, 34, rotation=180)
+L.decor("burnt_banner", 303, 34, rotation=180, flip=True)
+P.brazier(264, 56)
+P.brazier(302, 56)
+L.decor("forge_anvil", 283, 56, scale=1.5)
+P.chains(262, 304, 34, every=6, layer="bg_decor")
+L.light(283, 40, "#ff4d1e", 140, flicker=0.25)
+L.orb("health_orb", 268.5, 48)
+L.orb("health_orb", 297.5, 48)
+L.orb("energy_orb", 283, 41)
 
 # =====================================================================================
-# ZONE 4 — Le Cœur Mécanique (all abilities)
+# ZONE 4 — La Chaîne de Coulée (a moving chain under timed lasers; the crate and the grate)
 # =====================================================================================
-# 4a. plasma curtains and phase barrier; heart 1 in the burning alcove under the floor
-R(232, 56, 250, mat=M)
-L.checkpoint(235, 56, "Rideaux de plasma")
-L.light(235, 51, FORGE_GLOW, 90)
-L.solid(240, 40, 284, 46, M)                  # corridor roof
-L.gate(244, 46, 1, 10, "shield")
-L.sign(241, 56, "Rideau de plasma : Bouclier. Barrière de phase : Téléportation. Le Bouclier se recharge en 5 s.")
-L.gate(251.5, 46, 1, 10, "teleport")           # over the pit 250-254
-L.liquid(250, 254, 66, LAVA, "lava")
-L.solid(254, 56, 266, 58, M)
-L.oneway(266, 270, 56, "chain_grate")          # exit of the heart alcove (updraft below)
-R(270, 56, 284, mat=M)
-L.laser(258, 55.2, 9, rotation=0, on=1.0, off=1.4, warn=0.5)   # ankle laser: jump it
-L.laser(262, 46, 10, rotation=90, on=1.1, off=1.5, warn=0.5, phase=0.8)
-L.gate(276, 46, 1, 10, "shield")
-L.enemy("forge_drone", 268, 50, patrol_tiles=3)
-L.orb("energy_orb", 272, 54)
-# heart alcove (rows 58-64): glide down the pit, shield through the curtain in its wall
-L.gate(254, 58, 1, 6, "shield")
-L.solid(254, 64, 270, LAVA + 3, M)
-L.heart(259, 62)
-L.shards_line(261, 62, 264, 62, 3)
-P.vent(266, 270, 50, 64)
-L.secret(255, 58, 266, 64, "Un cœur de cristal sous la fonderie !")
-L.light(259, 61, "#ff8aa0", 60)
-# 4b. burning chimneys: updraft gauntlet crossed by timed lasers, relic 2 behind a crystal wall
-R(284, 56, 290, mat=M)
-L.orb("health_orb", 287, 54)
-R(290, 60, 294)
-P.vent(290, 294, 30, 60)
-L.laser(286, 44, 9, rotation=0, on=1.2, off=1.3, warn=0.5)
-R(294, 34, 300)                               # ledge (top 34)
-L.enemy("forge_drone", 297, 28, patrol_tiles=2)
-R(300, 44, 304)
-P.vent(300, 304, 12, 44)
-L.laser(296, 26, 9, rotation=0, on=1.2, off=1.3, warn=0.5, phase=1.2)
-R(304, 22, 312)                               # top of the chimneys (top 22)
-L.sign(305, 22, "Les creusets suspendus : enchaînez les ancrages du Grappin.")
-L.sign(288, 56, "Les cheminées ardentes : planez dans les courants, attention aux lasers.")
-L.solid(294, 7, 300, 9, "obsidian")
-L.solid(294, 9, 295, 13, "obsidian")
-L.solid(294, 13, 299, 14, "obsidian")
-L.gate(299, 9, 1, 4, "dash")
-L.relic(296.5, 11.5, "Rouage primordial")
-L.secret(295, 9, 299, 13, "Le rouage caché au sommet des cheminées !")
-L.light(296.5, 11, "#ffd98a", 50)
-# 4c. hanging crucible (grapple chain), the press (ground pound twice), the lava conduit (charged shot)
-L.solid(316, 32, 318, 38, M)
-L.solid(338, 32, 340, 38, M)
-L.solid(316, 38, 340, 40, M)
-L.liquid(312, 340, 52, LAVA, "lava")
-L.liquid(318, 338, 34, 38, "lava")
-P.chains(317, 339, 40, every=4, layer="bg_decor", long_ratio=0.8)
-L.grapple(318, 21)
-L.grapple(326, 20)
-L.grapple(334, 20)
-L.shards_line(318, 25, 336, 25, 5)
-L.enemy("ash_wing", 330, 28, patrol_tiles=5)
-L.solid(340, 26, 342, 50, M)                  # press: left wall
-L.solid(342, 26, 348, 27, M)
-L.cracked_floor(348, 352, 26)
-L.solid(352, 26, 358, 27, M)
-L.solid(358, 18, 362, 38, M)                  # press: right wall (the way on is down)
-L.sign(345, 26, "La presse : frappez le sol, deux fois.")
-for x in (344, 347, 350):
-    L.enemy("ember_mite", x, 36, patrol_tiles=1)
-L.enemy("forge_bulwark", 355, 36, patrol_tiles=1, face_left=True)
-L.solid(342, 36, 350, 37, M)
-# press smoke: slows the fight in the press chamber
-L.obj("slow_zone", [342 * T, 29 * T, 16 * T, 7 * T], "gameplay", {"factor": 0.65, "visible": True, "style": "ash"})
-L.cracked_floor(350, 354, 36)
-L.solid(354, 36, 358, 37, M)
-L.orb("health_orb", 343.5, 34)
-R(342, 46, 354, mat=M)                            # conduit landing (top 46)
-L.solid(354, 37, 380, 44, M)                  # conduit hood
-L.solid(354, 0, 358, 37, M)                   # forge wall up to the vault: the conduit cannot be skipped over the hood
-L.liquid(354, 378, 46.5, 50, "lava")
-L.solid(354, 50, 378, LAVA + 3, "basalt", deco=False)
-raft = L.moving(374, 46, 4, -20, 0, speed=60, wait=1.2, active=False)
-R(378, 46, 392, mat=M)
-L.needs(L.receptor(379.5, 46, raft), "charge_shot")  # out of the wave's reach
-L.light(379.5, 43, "#8ffff0", 50)
-L.sign(348, 46, "Le conduit de la presse : un Tir chargé sur le récepteur appellera le radeau.")
-P.chains(355, 377, 44, every=4, layer="bg_decor", long_ratio=0.0)
-L.light(366, 45, LAVA_GLOW, 90, flicker=0.2)
-L.checkpoint(383, 46, "Conduit de la presse")
-L.light(383, 41, FORGE_GLOW, 90)
-P.vent(388, 392, 20, 46)
-L.sign(386, 46, "Remontez par la cheminée.")
-# 4d. the vertical forge: crystal wall, phase barrier over a pit, laser, grapple gap
-R(392, 30, 410, mat=M)
-L.solid(399, 14, 423, 22, M)                  # corridor roof
-L.gate(401, 22, 2, 8, "dash")
-L.gate(411.5, 22, 1, 8, "teleport")            # over the pit 410-414
-L.liquid(410, 414, 34, LAVA, "lava")
-R(414, 30, 423, mat=M)
-L.laser(418, 22, 8, rotation=90, on=1.0, off=1.3, warn=0.5)
-L.enemy("forge_bulwark", 421, 30, patrol_tiles=1, face_left=True)
-L.enemy("fire_wisp", 396, 24, patrol_tiles=3)
-L.sign(395, 30, "Mur de cristal, barrière de phase, laser... puis le vide : gardez le Grappin prêt.")
-L.liquid(423, 438, 40, LAVA, "lava")
-L.grapple(427, 25)
-L.grapple(434, 24)
-L.shards_line(425, 28, 436, 28, 4)
-L.enemy("forge_bomber", 430, 16, patrol_tiles=5)
-R(438, 34, 444, mat=M)                            # antechamber (top 34)
-L.checkpoint(441, 34, "Antichambre du fourneau")
-L.light(441, 29, FORGE_GLOW, 90)
-L.orb("health_orb", 439, 32)
-L.orb("health_orb", 443, 32)
-L.solid(444, 37, 446, LAVA + 3, M)            # step (top 37)
+R(310, 56, 318, mat=M)
+L.solid(316, 34, 380, 42, M)                      # housing
+P.chains(317, 379, 42, every=5, layer="bg_decor")
+for x in (321, 327, 333, 339, 345, 351, 357, 363):
+    L.moving(x, 56, 3, 5, 0, speed=36, wait=0.6)
+L.liquid(318, 374, 62, LAVA, "lava")
+for i, x in enumerate((330, 342, 354, 366)):
+    L.laser(x, 42, 20, rotation=90, on=1.0, off=1.6, warn=0.5, phase=i * 0.65)
+L.sign(314, 56, "La chaîne de coulée avance et recule d'un seul bloc : sautez d'un plateau à l'autre entre deux tirs.")
+L.shards_line(323, 53, 369, 53, 9)
+L.enemy("ash_wing", 348, 50, patrol_tiles=8)
+R(374, 56, 375, mat=M)                            # end of the chain (top 56)
+L.oneway(375, 381, 56, "chain_grate")             # over the return portal's alcove
+L.solid(375, 60, 381, LAVA + 3, M)
+L.light(378, 58, "#c9a0ff", 45)
+R(381, 56, 410, mat=M)
+L.checkpoint(386, 56, "Bout de la chaîne")
+L.light(386, 51, FORGE_GLOW, 90)
+L.orb("health_orb", 388, 54)
+L.push_block(382, 56, 3, 3)
+gate = L.door(401, 34, 22)
+L.solid(400, 18, 404, 34, M)
+L.pressure_plate(395, 56, gate, w_tiles=3)
+L.sign(390, 56, "Une grille barre la forge verticale. Poussez la caisse sur la plaque pour la garder ouverte.")
+L.enemy("magma_gloop", 392, 56, patrol_tiles=2)
+# the housing's roof: three anchors from the end of the chain, a hollow wall at its left end
+L.grapple(377, 48)
+L.grapple(381, 41)
+L.grapple(383, 35)
+L.shards_line(324, 32, 374, 32, 10)
+L.enemy("forge_drone", 348, 28, patrol_tiles=6)
+L.enemy("cinder_bloom", 336, 34)
+L.solid(312, 22, 324, 28, M)                      # the niche's roof
+L.solid(312, 28, 316, 34, M)
+L.fake_wall(316, 28, 323, 34, M)
+L.secret(316, 28, 323, 34, "Un passage vers l'atelier oublié !")
+L.light(319.5, 31, "#c9a0ff", 55)
+# up to the vertical forge
+P.vent(406, 410, 20, 56)
+L.sign(404.5, 56, "Remontez par la cheminée.")
+L.shards_line(408, 52, 408, 26, 5)
 
 # =====================================================================================
-# ZONE 5 — La Salle du Fourneau (Forgeron Primordial)
+# ZONE 5 — La Forge Verticale (crystal wall, phase barrier over a pit, laser, grapple gap)
+# =====================================================================================
+R(410, 30, 428, mat=M)
+L.solid(417, 14, 441, 22, M)                      # corridor roof
+L.gate(419, 22, 2, 8, "dash")
+L.gate(429.5, 22, 1, 8, "teleport")               # over the pit 428-432
+L.liquid(428, 432, 34, LAVA, "lava")
+R(432, 30, 441, mat=M)
+L.laser(436, 22, 8, rotation=90, on=1.0, off=1.3, warn=0.5)
+L.enemy("forge_bulwark", 439, 30, patrol_tiles=1, face_left=True)
+L.enemy("fire_wisp", 414, 24, patrol_tiles=3)
+L.sign(413, 30, "Mur de cristal, barrière de phase, laser... puis le vide : gardez le Grappin prêt.")
+L.shards_line(411, 28, 417, 28, 3)
+L.shards_line(432, 28, 438, 28, 3)
+L.liquid(441, 456, 40, LAVA, "lava")
+L.grapple(445, 25)
+L.grapple(452, 24)
+L.shards_line(443, 28, 454, 28, 4)
+L.enemy("forge_bomber", 448, 16, patrol_tiles=5)
+R(456, 34, 462, mat=M)                            # antechamber (top 34)
+L.checkpoint(459, 34, "Antichambre du fourneau")
+L.light(459, 29, FORGE_GLOW, 90)
+L.orb("health_orb", 457, 32)
+L.orb("health_orb", 461, 32)
+L.solid(462, 37, 464, LAVA + 3, M)                # step (top 37)
+
+# =====================================================================================
+# ZONE 6 — La Salle du Fourneau (Forgeron Primordial)
 # =====================================================================================
 boss, boss_l, boss_r = P.boss_arena(
-    446, 498, 40, 14, "forge_core", 484, boss_y=32,
-    ledges=[(454, 461, 34), (483, 490, 34), (467, 477, 27)],
+    464, 516, 40, 14, "forge_core", 502, boss_y=32,
+    ledges=[(472, 479, 34), (501, 508, 34), (485, 495, 27)],
     name="Forgeron Primordial",
     defeated_text="Le Forgeron Primordial s'éteint. La fonderie se tait enfin.",
     floor_mat="forge_metal", mat="forge_metal")
-P.brazier(452, 40)
-P.brazier(492, 40)
-L.decor("forge_anvil", 472, 40, scale=1.5)
-L.decor("gear_wreck", 460, 40, alpha=0.9)
-L.decor("gear_wreck", 486, 40, alpha=0.9, flip=True)
-L.light(472, 24, LAVA_GLOW, 180, flicker=0.08)
-L.orb("health_orb", 457.5, 32)
-L.orb("health_orb", 486.5, 32)
+P.brazier(470, 40)
+P.brazier(510, 40)
+L.decor("forge_anvil", 490, 40, scale=1.5)
+L.decor("gear_wreck", 478, 40, alpha=0.9)
+L.decor("gear_wreck", 504, 40, alpha=0.9, flip=True)
+L.light(490, 24, LAVA_GLOW, 180, flicker=0.08)
+L.orb("health_orb", 475.5, 32)
+L.orb("health_orb", 504.5, 32)
 L.event(boss, "bossStart", [{"type": "dialogue", "params": {
     "speaker": "Nova", "text": "Le cœur de la fonderie... Il faut l'éteindre !", "duration": 3.5}}])
 
 # =====================================================================================
-# ZONE 6 — La Falaise du Creuset (exit; the hidden second heart under the cliff)
+# ZONE 7 — La Falaise du Creuset (exit; the hidden second heart under the cliff)
 # =====================================================================================
-R(498, 40, 512, mat=M)
-L.checkpoint(502, 40, "Falaise du creuset")
-L.light(502, 35, FORGE_GLOW, 90)
-R(512, 44, 516)
-P.vent(512, 516, 18, 44)
-R(516, 28, 524, mat=M)                            # ledge (top 28)
-L.liquid(524, 532, 34, LAVA, "lava")
-L.enemy("forge_drone", 527, 22, patrol_tiles=3)
-# exit cliff: top slab with a cracked floor (secret) and a grate (way back up)
-L.solid(532, 24, 538, 25, "basalt")
-L.cracked_floor(538, 541, 24)
-L.solid(541, 24, 556, 25, "basalt")
-L.oneway(556, 560, 24, "chain_grate")
-L.solid(560, 24, W, 25, "basalt")
-L.solid(532, 25, 536, LAVA + 3, "basalt")
-L.solid(536, 33, 562, LAVA + 3, "basalt")
-L.solid(562, 25, W, LAVA + 3, "basalt")
+R(516, 40, 530, mat=M)
+L.checkpoint(520, 40, "Falaise du creuset")
+L.light(520, 35, FORGE_GLOW, 90)
+L.enemy("ember_mite", 524, 40, patrol_tiles=2)
+R(530, 44, 534)
+P.vent(530, 534, 18, 44)
+R(534, 28, 542, mat=M)                            # ledge (top 28)
+L.shards_line(532, 42, 532, 26, 4)
+L.shards_line(535, 26, 541, 26, 3)
+L.enemy("cinder_bloom", 540.5, 28, face_left=True)
+L.liquid(542, 550, 34, LAVA, "lava")
+L.enemy("forge_drone", 545, 22, patrol_tiles=3)
+L.enemy("forge_bomber", 538, 14, patrol_tiles=4)
+L.solid(550, 24, 556, 25, "basalt")               # exit cliff: top slab, a cracked floor (secret), a grate
+L.cracked_floor(556, 559, 24)
+L.solid(559, 24, 574, 25, "basalt")
+L.oneway(574, 578, 24, "chain_grate")
+L.solid(578, 24, W, 25, "basalt")
+L.solid(550, 25, 554, LAVA + 3, "basalt")
+L.solid(554, 33, 580, LAVA + 3, "basalt")
+L.solid(580, 25, W, LAVA + 3, "basalt")
 L.solid(W - 2, 0, W, 24, "basalt")
-exit_id = L.exit(572, 24)
-L.light(572, 20, "#ffd98a", 140)
-P.brazier(566, 24)
-P.brazier(579, 24)
-# hidden gauntlet under the cliff: energy barrier, plasma curtain, phase barrier, heart
-L.gate(544, 25, 1, 8, "wave")
-L.gate(548, 25, 1, 8, "shield")
-L.gate(552, 25, 1, 8, "teleport")
-L.heart(555, 31)
-P.vent(556, 560, 18, 33)
-L.secret(537, 25, 562, 33, "Le second cœur de cristal, au cœur de la falaise !")
-L.light(555, 30, "#ff8aa0", 60)
-L.shards_line(539, 31, 542, 31, 3)
+exit_id = L.exit(590, 24)
+L.light(590, 20, SECRET_GLOW, 140)
+P.brazier(584, 24)
+P.brazier(597, 24)
+L.gate(562, 25, 1, 8, "wave")                     # hidden gauntlet under the cliff
+L.gate(566, 25, 1, 8, "shield")
+L.gate(570, 25, 1, 8, "teleport")
+L.heart(573, 31)
+P.vent(574, 578, 18, 33)
+L.secret(555, 25, 580, 33, "Le second cœur de cristal, au cœur de la falaise !")
+L.light(573, 30, "#ff8aa0", 60)
+L.shards_line(557, 31, 560, 31, 3)
 
 # =====================================================================================
-# Extra content: checkpoints, shard trails, more monsters, props
+# WORLD 2 — L'Atelier oublié (hidden world: a belt, two anchors over the lava, the forger's ingot)
 # =====================================================================================
-L.checkpoint(286, 56, "Cheminées ardentes")
-L.light(286, 51, FORGE_GLOW, 90)
-L.checkpoint(344, 26, "La presse")
-L.light(344, 21, FORGE_GLOW, 90)
-L.shards_line(13, 54, 23, 54, 4)
-L.shards_line(47, 53, 69, 53, 5)
-L.shards_line(188, 48, 193, 48, 2)
-L.shards_line(217, 48, 222, 48, 2)
-L.shards_line(255, 54, 265, 54, 4)
-L.shards_line(292, 56, 292, 37, 4)
-L.shards_line(302, 41, 302, 25, 4)
-L.shards_line(343, 34, 357, 34, 4)
-L.shards_line(357, 45, 373, 45, 5)
-L.shards_line(393, 28, 399, 28, 3)
-L.shards_line(414, 28, 420, 28, 3)
-L.shards_line(514, 42, 514, 26, 4)
-L.shards_line(517, 26, 523, 26, 3)
-L.enemy("ember_mite", 22, 56, patrol_tiles=2, face_left=True)
-L.enemy("forge_bulwark", 157, 56, patrol_tiles=2, face_left=True)
-L.enemy("magma_gloop", 165, 56, patrol_tiles=3)
-L.enemy("lava_stalker", 274, 56, patrol_tiles=2, face_left=True)
-L.enemy("ash_wing", 298, 20, patrol_tiles=4)
-L.enemy("fire_wisp", 309, 14, patrol_tiles=3)
-L.enemy("ash_wing", 430, 30, patrol_tiles=4)
-L.enemy("forge_bomber", 520, 14, patrol_tiles=4)
-L.enemy("cinder_bloom", 522.5, 28, face_left=True)
-L.enemy("ember_mite", 506, 40, patrol_tiles=2)
-P.brazier(234, 56)
-P.banner(239, 56)
-P.brazier(283, 56)
-L.decor("steam_pipe", 289, 56)
-L.decor("forge_anvil", 386, 46)
-P.brazier(392.5, 30)
-L.decor("steam_pipe", 437.5, 34)
-P.chains(240, 284, 46, every=5, layer="fg_decor", long_ratio=0.0)
-P.chains(399, 423, 22, every=5, layer="fg_decor", long_ratio=0.0)
+L.liquid(BX, BX + BW, LAVA, H, "lava")
+L.solid(BX, 0, BX + 2, LAVA + 3, M)
+L.solid(BX + BW - 2, 0, BX + BW, LAVA + 3, M)
+L.solid(BX + 2, 16, BX + BW - 2, 20, M)           # workshop ceiling
+R(BX + 2, 50, BX + 12, mat=M)
+portal_a, portal_b = L.portals(319.5, 34, BX + 5, 50)          # housing's roof -> workshop
+R(BX + 12, 50, BX + 26, mat=M)
+L.conveyor(BX + 12, BX + 26, 50, 60)
+L.liquid(BX + 26, BX + 44, 54, LAVA, "lava")
+L.grapple(BX + 31, 45)
+L.grapple(BX + 39, 44)
+L.shards_line(BX + 13, 48, BX + 25, 48, 6)
+L.shards_arc(BX + 26, BX + 44, 46, 3, 8)
+R(BX + 44, 48, BX + BW - 2, mat=M)                # far bench (top 48)
+R(BX + 46, 44, BX + 50, mat=M)                    # the ingot's anvil (top 44)
+L.relic(BX + 48, 42, "Lingot du Forgeron")
+L.light(BX + 48, 41, SECRET_GLOW, 70)
+L.decor("forge_anvil", BX + 8, 50)
+L.decor("gear_wreck", BX + 20, 50, alpha=0.9)
+L.orb("health_orb", BX + 9, 48)
+portal_c, portal_d = L.portals(BX + 52, 48, 378, 60)           # workshop -> end of the chain
+L.secret(BX + 2, 20, BX + BW - 2, 50, "L'atelier secret du forgeron !")
+for lx in (8, 20, 32, 44):
+    L.light(BX + lx, 34, "#ffcf7a", 120, flicker=0.15)
+L.emitter(BX + 2, 20, BX + BW - 2, 50, "embers_rising", 1.5)
+d["bounds"] = [0, 0, (BX + BW) * T, H * T]
+d["worlds"] = [{"id": "w1", "name": "La Fonderie", "x": 0, "w": W * T},
+               {"id": "w2", "name": "L'Atelier oublié", "x": BX * T, "w": BW * T}]
 
 # =====================================================================================
-# Ambience
+# Ambience and events
 # =====================================================================================
+P.brazier(92, 56)
+P.banner(97, 56)
+P.brazier(141, 56)
+L.decor("steam_pipe", 147, 56)
+P.brazier(250.5, 50)
+L.decor("steam_pipe", 455.5, 34)
+P.chains(98, 142, 46, every=5, layer="fg_decor", long_ratio=0.0)
+P.chains(417, 441, 22, every=5, layer="fg_decor", long_ratio=0.0)
 P.glow_line(0, W, LAVA - 2, every=24)
 P.autodecorate(density=0.32, fg_every=1)
 for x in range(12, W, 39):
     L.decor("obsidian_spire", x + P.rng.random() * 10, 20 + P.rng.random() * 6, "bg_decor", alpha=0.35,
             tint="#ff9a7a", scale=1.5)
-
-# =====================================================================================
-# Events and cinematics
-# =====================================================================================
 L.event("level", "levelStart", [{"type": "hint", "params": {
     "text": "Atteignez le fourneau au cœur de la fonderie.", "duration": 4}}])
 L.event("level", "time", [{"type": "hint", "params": {"text": "Plus que 5 minutes !", "duration": 3}}],
@@ -369,19 +405,8 @@ L.event("level", "time", [{"type": "hint", "params": {"text": "Plus que 5 minute
 P.intro("PYRALIS", "La Fonderie Primordiale",
         "Ici, les Anciens forgeaient des étoiles. La fonderie, elle, ne s'est jamais arrêtée.",
         "Toute la fonderie tremble... Le cœur bat encore, là-bas. Allons-y.",
-        cut=(240, 30), pan=(470, 26), low=(366, 44))
+        cut=(120, 30), pan=(488, 26), low=(224, 44))
 P.outro("FONDERIE ÉTEINTE", "Pyralis — La Fonderie Primordiale")
-# =====================================================================================
-# 2.176 — the casting belts: a belt running back before the chain, and at its end a crate to push onto
-# a plate that holds the gate of the crucible hall open (a cap over the gate keeps the way through it)
-# =====================================================================================
-L.conveyor(79, 88, 56, -60)
-L.sign(78, 56, "Les tapis de la fonderie tournent sans arrêt : courez contre eux.")
-gate = L.door(173, 34, 22)
-L.solid(172, 18, 176, 34, M)
-L.pressure_plate(167, 56, gate, w_tiles=3)
-L.push_block(153, 56, 3, 3)
-L.sign(158, 56, "Une grille scelle la salle des creusets. Poussez la caisse sur la plaque pour la garder ouverte.")
-d["metadata"] = {"generator": "tools/levelgen/pyralis_03.py", "revision": 5}
+d["metadata"] = {"generator": "tools/levelgen/pyralis_03.py", "revision": 6}
 
 L.save(os.path.join(ROOT, "data/levels/pyralis_03.json"))

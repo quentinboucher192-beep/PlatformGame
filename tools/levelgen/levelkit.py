@@ -282,6 +282,13 @@ class Level:
             props["collision"] = False
         return self.obj("solid", [x0 * T, y0 * T, (x1 - x0) * T, (y1 - y0) * T], layer, props)
 
+    def fake_wall(self, x0, y0, x1, y1, material="ruin_stone"):
+        """Secret wall (docs/LEVEL_FORMAT.md): looks like the terrain around it, Nova walks through it and
+        it turns see-through while she is behind it. Display only: no collision."""
+        o = self.solid(x0, y0, x1, y1, material, collision=False)
+        self.data["objects"][-1]["props"]["secret"] = True
+        return o
+
     def oneway(self, x0, x1, y, style="ruin_bridge"):
         return self.obj("oneway", [x0 * T, y * T, (x1 - x0) * T, T], "terrain", {"style": style})
 
@@ -780,7 +787,8 @@ class Level:
     def harden(self):
         """Campaign difficulty (version 2.1.3): one health orb out of two is removed (hearts
         and energy orbs stay)."""
-        orbs = [o for o in self.data["objects"] if o["type"] == "health_orb"]
+        # 2.185: a secret room's reward (marked "_keep") is never removed
+        orbs = [o for o in self.data["objects"] if o["type"] == "health_orb" and not o.pop("_keep", False)]
         drop = {id(o) for i, o in enumerate(orbs) if i % 2 == 1}
         self.data["objects"] = [o for o in self.data["objects"] if id(o) not in drop]
 

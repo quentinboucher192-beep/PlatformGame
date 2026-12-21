@@ -481,6 +481,7 @@ TEST_CASE("tutorial: the levels of the campaign are untouched (no tutorial rule,
     // fingerprints (the levels' migration of 2.176), their rankings start again.
     // 2.180: glacior_01, glacior_02, pyralis_02 and sylvanox_02 revised (carried crate on a plate, darkness,
     // cracked wall and bomb, logic circuit): their new fingerprints, their rankings start again.
+    // 2.185: the four levels of Pyralis redone (secret rooms, hidden worlds): their new fingerprints.
     static const std::map<std::string, std::string> ranked = {
         {"aethra_01", "6017c6b447e6b052ccde871a5d7f8141192e1e218d716f08b0b231a360095605"},
         {"aethra_02", "dc187e3b09ae12d6bc59fefa5f21c570e566c16c0a06a974254b99100838b523"},
@@ -499,10 +500,10 @@ TEST_CASE("tutorial: the levels of the campaign are untouched (no tutorial rule,
         {"noyau_01", "c85ef3463967d9352b0ede01517f0f85eddd3e90773718adbfae95d384b63f59"},
         {"noyau_02", "eb3bbbc867e52027244f6db1a209db8127aee104d4a2b5110cd573134bb7e15a"},
         {"noyau_03", "df470b5c4decc1c6d08298c71a62ec1ee474ae9cf7efd9745dd8b7c346e0a9dc"},
-        {"pyralis_01", "d3fe6dfc063731f304943650e2ca34ea05cb8250a2a286d01ff73bf0bbc9377b"},
-        {"pyralis_02", "75862ac537365f094827662188852c4369a1f622ec397bf7b5f5005c3235d1c7"},
-        {"pyralis_03", "dc8a5f14f5cf2f445b7a65f8147e9c930c7f7e4b56725a81d4aeb462f05be00c"},
-        {"pyralis_04", "a59522a86b27629b12a17300420620c8abdd321207a18b9db06528c38a2a9550"},
+        {"pyralis_01", "3cb2fcd5339d27ca67873e04cab7273b82eb70eabe69b09907340ee8827ae8a0"},
+        {"pyralis_02", "c15e40e2dcce3f744494522eb2f0361c07b691d63a6fa3968f6aeea0bec2c1cc"},
+        {"pyralis_03", "dfa3edefadbbaa6044ecc5999324ce11fc384cef30f26d3f89354ae37b405428"},
+        {"pyralis_04", "55aeaeff1d3715f2652f920e22e89a9a112b5eced5e25b790563dfe7068190d7"},
         {"sylvanox_01", "009457c9be13209b7c5c34a5c3a35795a6ac3e28fb1c9c7e2f5fd1becfe49fba"},
         {"sylvanox_02", "7c6b4202cf27c605a1c464b9ccb6ce7e5d09c3eedb784c0769f3a619485c6586"},
         {"sylvanox_03", "9573976239e0d6473d2b504eaf7c342b72652bcfe3fc436e350e5e189c395a20"},

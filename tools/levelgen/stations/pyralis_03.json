@@ -18,27 +18,9 @@
     {
       "label": "Portes de la fonderie",
       "movement": [],
-      "needs": [
-        [
-          "grapple"
-        ]
-      ],
+      "needs": [],
       "pos": [
         1216.0,
-        896.0
-      ],
-      "reachable": true
-    },
-    {
-      "label": "Bout de la chaîne",
-      "movement": [],
-      "needs": [
-        [
-          "grapple"
-        ]
-      ],
-      "pos": [
-        2400.0,
         896.0
       ],
       "reachable": true
@@ -58,7 +40,7 @@
         ]
       ],
       "pos": [
-        3760.0,
+        1488.0,
         896.0
       ],
       "reachable": true
@@ -71,14 +53,11 @@
           "glide"
         ],
         [
-          "dash"
-        ],
-        [
           "grapple"
         ]
       ],
       "pos": [
-        4576.0,
+        2304.0,
         896.0
       ],
       "reachable": true
@@ -96,13 +75,27 @@
         ]
       ],
       "pos": [
-        5504.0,
+        3232.0,
         416.0
       ],
       "reachable": true
     },
     {
       "label": "Conduit de la presse",
+      "movement": [],
+      "needs": [
+        [
+          "grapple"
+        ]
+      ],
+      "pos": [
+        3856.0,
+        736.0
+      ],
+      "reachable": true
+    },
+    {
+      "label": "Bout de la chaîne",
       "movement": [],
       "needs": [
         [
@@ -119,8 +112,8 @@
         ]
       ],
       "pos": [
-        6128.0,
-        736.0
+        6176.0,
+        896.0
       ],
       "reachable": true
     },
@@ -129,7 +122,7 @@
       "movement": [],
       "needs": [],
       "pos": [
-        7056.0,
+        7344.0,
         544.0
       ],
       "reachable": true
@@ -155,7 +148,7 @@
         ]
       ],
       "pos": [
-        8032.0,
+        8320.0,
         640.0
       ],
       "reachable": true
@@ -167,20 +160,20 @@
       "mid": false,
       "section": "Rideaux de plasma",
       "sign": [
-        3840.0,
+        1568.0,
         896.0
       ],
       "tablets": [
         {
           "center": [
-            3896.0,
+            1624.0,
             830.0
           ],
           "power": "shield"
         },
         {
           "center": [
-            3952.0,
+            1680.0,
             830.0
           ],
           "power": "teleport"
@@ -196,27 +189,19 @@
       "mid": false,
       "section": "Cheminées ardentes",
       "sign": [
-        4872.0,
+        2600.0,
         352.0
       ],
       "tablets": [
         {
           "center": [
-            4928.0,
-            286.0
-          ],
-          "power": "dash"
-        },
-        {
-          "center": [
-            4984.0,
+            2656.0,
             286.0
           ],
           "power": "grapple"
         }
       ],
       "upcoming": [
-        "dash",
         "glide",
         "grapple"
       ]
@@ -225,20 +210,20 @@
       "mid": false,
       "section": "La presse",
       "sign": [
-        6096.0,
+        3824.0,
         736.0
       ],
       "tablets": [
         {
           "center": [
-            5560.0,
+            3288.0,
             350.0
           ],
           "power": "ground_pound"
         },
         {
           "center": [
-            4984.0,
+            2712.0,
             286.0
           ],
           "power": "charge_shot"
@@ -253,37 +238,50 @@
       "mid": false,
       "section": "Conduit de la presse",
       "sign": [
-        6280.0,
+        3936.0,
+        736.0
+      ],
+      "tablets": [
+        {
+          "center": [
+            3992.0,
+            670.0
+          ],
+          "power": "grapple"
+        }
+      ],
+      "upcoming": [
+        "grapple"
+      ]
+    },
+    {
+      "mid": false,
+      "section": "Bout de la chaîne",
+      "sign": [
+        6568.0,
         480.0
       ],
       "tablets": [
         {
           "center": [
-            6336.0,
+            6624.0,
             414.0
           ],
           "power": "glide"
         },
         {
           "center": [
-            6392.0,
+            6680.0,
             414.0
           ],
           "power": "dash"
         },
         {
           "center": [
-            6448.0,
+            6736.0,
             414.0
           ],
           "power": "teleport"
-        },
-        {
-          "center": [
-            6504.0,
-            414.0
-          ],
-          "power": "grapple"
         }
       ],
       "upcoming": [
@@ -297,13 +295,13 @@
       "mid": false,
       "section": "Antichambre du fourneau",
       "sign": [
-        8040.0,
+        8328.0,
         640.0
       ],
       "tablets": [
         {
           "center": [
-            7096.0,
+            7384.0,
             478.0
           ],
           "power": "charge_shot"
@@ -317,44 +315,51 @@
       "mid": false,
       "section": "Falaise du creuset",
       "sign": [
-        8264.0,
+        8552.0,
         448.0
       ],
       "tablets": [
         {
           "center": [
-            8320.0,
+            8608.0,
             382.0
           ],
           "power": "glide"
         },
         {
           "center": [
-            8376.0,
+            8664.0,
             382.0
           ],
           "power": "ground_pound"
         },
         {
           "center": [
-            8520.0,
+            8808.0,
             318.0
           ],
           "power": "wave"
         },
         {
           "center": [
-            8576.0,
+            8864.0,
             318.0
           ],
           "power": "shield"
         },
         {
           "center": [
-            8664.0,
+            8952.0,
             318.0
           ],
           "power": "glide"
+        },
+        {
+          "center": [
+            9008.0,
+            318.0
+          ],
+          "power": "grapple"
         }
       ],
       "upcoming": [
@@ -362,20 +367,21 @@
         "teleport",
         "ground_pound",
         "wave",
-        "shield"
+        "shield",
+        "grapple"
       ]
     },
     {
       "mid": true,
       "section": "Falaise du creuset",
       "sign": [
-        8624.0,
+        8912.0,
         384.0
       ],
       "tablets": [
         {
           "center": [
-            8664.0,
+            8952.0,
             318.0
           ],
           "power": "teleport"

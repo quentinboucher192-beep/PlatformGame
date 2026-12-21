@@ -288,6 +288,11 @@ contournables. Il écrit une carte PPM par niveau (jaune : route la plus courte,
 prévue, magenta : contournement d'une porte). `--seal-levels tools/levelgen/seals` ajoute des
 colonnes depuis le plafond aux endroits contournés (sans toucher aux secrets, reliques, cœurs,
 lianes, courants ni ancrages) ; `tools/levelgen/levelkit.py` les intègre aux niveaux générés.
+2.185 : le modèle prend les portails liés (`portal`, `link`) : entrer dans l'un fait sortir de l'autre.
+`routesFrom` mesure les routes d'un point à d'autres dans ce modèle ; `tests/test_level_pyralis.cpp`
+s'en sert pour vérifier que chaque relique, cœur, éclat et salle secrète est atteignable depuis le
+départ, et que la sortie l'est depuis chaque secret (pas de piège). `tools/levelgen/mockup.py` dessine
+la maquette d'un niveau généré (`--rows n` : bandes horizontales ; `--cols n` : tranches d'une tour).
 
 ## Note de difficulté (calculée)
 

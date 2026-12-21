@@ -65,6 +65,12 @@ struct LevelAnalyzerOptions {
 
 LevelAnalysis analyzeLevel(const LevelData& level, const ContentDatabase& content, const LevelAnalyzerOptions& opt = {});
 
+/// 2.185: lengths (px) of the shortest routes from one feet position to others in the same
+/// movement model (doors open, linked portals taken); infinite where there is none. Secrets are
+/// checked with it: reachable from the start, and the exit reachable from them.
+std::vector<float> routesFrom(const LevelData& level, const ContentDatabase& content, Vec2 from, const std::vector<Vec2>& targets,
+                              const LevelAnalyzerOptions& opt = {});
+
 /// Solid columns ("gates") hanging from the top of the level above every skipped
 /// checkpoint, stopping `clearance` px above the intended route (never across it): the
 /// route then has to pass by the checkpoint. Snapped to the 16 px tile grid.

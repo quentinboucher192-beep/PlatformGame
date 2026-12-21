@@ -8,6 +8,7 @@
 #include <limits>
 #include <queue>
 #include <set>
+#include <unordered_map>
 
 #include "game/content/ContentDatabase.h"
 #include "game/gameplay/GameWorld.h"
@@ -74,6 +75,7 @@ struct Model {
     int bw = 2, bh = 3;  // player box in cells
     std::vector<uint8_t> free, support, reach;
     std::vector<float> riseBonus;
+    std::unordered_map<int, std::vector<int>> warp;  // 2.185: linked portals (cell inside one -> out of the other)
 
     bool isFree(int x, int y) const { return g.in(x, y) && free[static_cast<size_t>(g.idx(x, y))]; }
     bool canEnter(int x, int y) const { return isFree(x, y) && !g.deadly[static_cast<size_t>(g.idx(x, y))]; }
@@ -133,6 +135,13 @@ float shortest(const Model& m, int from, int to, std::vector<int>* path, std::ve
                 q.push({nd, ni});
             }
         }
+        if (auto it = m.warp.find(c); it != m.warp.end())
+            for (int ni : it->second)
+                if (d + kCell < dist[static_cast<size_t>(ni)]) {
+                    dist[static_cast<size_t>(ni)] = d + kCell;
+                    parent[static_cast<size_t>(ni)] = c;
+                    q.push({d + kCell, ni});
+                }
     }
     if (all) *all = dist;
     if (to < 0) return 0.0f;
@@ -296,6 +305,26 @@ Model buildModel(const LevelData& level, const ContentDatabase& content, const s
             }
         }
     }
+    // 2.185: a portal sends the player out of its linked one (bottom centre), wherever its box touches it.
+    for (const auto& o : level.objects) {
+        if (o.type != "portal") continue;
+        const std::string link = o.propStr("link");
+        const LevelObject* other = nullptr;
+        for (const auto& t : level.objects)
+            if (t.type == "portal" && t.id == link && &t != &o) other = &t;
+        if (!other) continue;
+        const int to = nearestFree(m, other->rect.bottomCenter(), 4);
+        if (to < 0) continue;
+        const int x0 = static_cast<int>(std::floor((o.rect.x - g.ox) / kCell)) - m.bw, x1 = static_cast<int>(std::floor((o.rect.right() - g.ox) / kCell));
+        const int y0 = static_cast<int>(std::floor((o.rect.y - g.oy) / kCell)), y1 = static_cast<int>(std::floor((o.rect.bottom() - g.oy) / kCell)) + m.bh;
+        for (int y = y0; y <= y1; ++y)
+            for (int x = x0; x <= x1; ++x) {
+                if (!m.canEnter(x, y)) continue;
+                const Rect box{g.ox + static_cast<float>(x) * kCell, g.oy + static_cast<float>(y + 1 - m.bh) * kCell, static_cast<float>(m.bw) * kCell,
+                               static_cast<float>(m.bh) * kCell};
+                if (box.intersects(o.rect)) m.warp[g.idx(x, y)].push_back(to);
+            }
+    }
     return m;
 }
 
@@ -313,6 +342,19 @@ Vec2 cellFeet(const Model& m, int c) {
 }
 
 }  // namespace
+
+std::vector<float> routesFrom(const LevelData& level, const ContentDatabase& content, Vec2 from, const std::vector<Vec2>& targets,
+                              const LevelAnalyzerOptions& opt) {
+    float rise = 0.0f, reach = 0.0f;
+    Model m = buildModel(level, content, powersFor(level, opt), rise, reach);
+    std::vector<float> out(targets.size(), kInf), all;
+    const int a = nearestFree(m, from, 6);
+    if (a < 0) return out;
+    shortest(m, a, -1, nullptr, &all);
+    for (size_t i = 0; i < targets.size(); ++i)
+        if (const int b = nearestFree(m, targets[i], 6); b >= 0) out[i] = all[static_cast<size_t>(b)];
+    return out;
+}
 
 LevelAnalysis analyzeLevel(const LevelData& level, const ContentDatabase& content, const LevelAnalyzerOptions& opt) {
     LevelAnalysis a;

@@ -20,6 +20,7 @@ OW = 5                     # width of a floor's opening (its chimney)
 GROUND = [0, 14, 52, 92, 134, 176, 218, 258]   # heights (tiles above the hall floor) of each walking slab
 STOP = 254                 # the lava stops 4 tiles under the arena's floor
 M, R = "forge_metal", "basalt"
+SECRET_GLOW = "#ffd98a"
 
 
 def Y(h):
@@ -109,6 +110,26 @@ class Floor:
         L.light(self.x(7), self.y(4), FORGE_GLOW, 80)
 
 
+def vault(x0, x1, roof, floor, door_x, text, shards=3, orbs=1):
+    """2.185: a secret room hanging under a slab (Mario-like hidden room): a block of forge metal from the
+    slab's underside (`roof`, a height) down to its floor (top at height `floor`), hollow 3 tiles over its
+    floor, one side a hollow wall (`door_x`: its x; Nova walks through it). Inside the tower, so the
+    lava floods it like the rest."""
+    L.solid(x0, Y(roof), x1, Y(floor + 3), M)
+    L.solid(x0, Y(floor), x1, Y(floor) + 1, M)
+    if door_x <= x0:
+        L.fake_wall(x0, Y(floor + 3), x0 + 1, Y(floor), M)
+    else:
+        L.fake_wall(x1 - 1, Y(floor + 3), x1, Y(floor), M)
+    a, b = (x0 + 1.5, x1 - 2.5) if door_x > x0 else (x0 + 2.5, x1 - 1.5)
+    L.shards_line(a, Y(floor) - 0.5, b, Y(floor) - 0.5, shards)
+    for k in range(orbs):  # deep inside, away from the door
+        L.orb("health_orb", (a if door_x > x0 else b) + (k if door_x > x0 else -k), Y(floor + 1.5))
+        L.data["objects"][-1]["_keep"] = True
+    L.light((x0 + x1) / 2, Y(floor + 2), SECRET_GLOW, 60)
+    L.secret(x0, Y(floor + 3), x1, Y(floor), text)
+
+
 # =====================================================================================
 # The hall: the start, then the lava wakes up at the foot of the first chimney
 # =====================================================================================
@@ -118,6 +139,9 @@ P.brazier(X0 + 2, Y(0))
 L.solid(X0 + 16, Y(2), X0 + 22, Y(0), R)
 L.solid(X0 + 26, Y(4), X0 + 30, Y(0), R)
 L.solid(X0 + 34, Y(2), X0 + 40, Y(0), R)
+# V1: the founders' stash in the hall's ceiling, against the left wall (a grate at height 5 below its door)
+L.oneway(X0 + 11, X0 + 14, Y(5), "chain_grate")
+vault(X0, X0 + 9, 12, 8, X0 + 9, "Une réserve cachée dans le plafond du hall !", shards=3)
 for k, h in enumerate((3, 6, 9, 12)):
     a = X1 - 2 if k % 2 == 0 else X1 - OW
     L.oneway(a, a + 2, Y(h), "chain_grate")
@@ -168,6 +192,9 @@ f.spikes(12, 28)
 L.enemy("forge_drone", f.x(25), f.y(18), patrol_tiles=3)
 f.chimney()
 
+# V2: a hollow block under the ceiling, its door beside the grate at height 19 (between laser pulses)
+vault(f.x(35), f.x(42), f.g + 38, f.g + 24, f.x(42), "Une salle secrète au-dessus de la fonderie !", shards=4)
+
 # =====================================================================================
 # Floor 3 — Les Soufflets (right to left): heat vents to glide up, spikes under them
 # =====================================================================================
@@ -202,6 +229,9 @@ L.moving(f.span(42, 44)[0], f.y(12), 2, 0, -10, speed=45, wait=0.7)
 f.spikes(18, 44)
 L.enemy("ash_wing", f.x(32), f.y(24), patrol_tiles=4)
 f.chimney()
+
+# V3: over the chains, reached from the lift's top (its door faces it)
+vault(f.x(27), f.x(37), f.g + 40, f.g + 27, f.x(37), "Une cache au-dessus des chaînes !", shards=4)
 
 # =====================================================================================
 # Floor 5 — Les Leviers (right to left): crystal walls to dash through, a lever opens the chimney
@@ -258,6 +288,8 @@ L.exit(X0 + 3, Y(A))
 boss = L.enemy("crucible_heart", X0 + 28, Y(A), patrol_tiles=6, face_left=True, dormant=True, boss=True)
 L.combat(X0 + 8, Y(288), X1 - 8, Y(A), doors=exit_door, waves=boss, lock=False, music=d.get("bossMusic", ""))
 d["objects"][-1]["props"]["announce"] = False
+# V4: a stash in the crown's vault, over the highest grate (health for the fight)
+vault(X0 + 26, X0 + 34, 288, 278, X0 + 26, "Une réserve de soins sous la voûte !", shards=3, orbs=2)
 L.orb("health_orb", X0 + 16, Y(267.5))
 L.orb("health_orb", X0 + 40, Y(267.5))
 L.orb("health_orb", X0 + 28, Y(274.5))   # harden() keeps one orb out of two
@@ -296,6 +328,7 @@ d["outro"] = {"skippable": True, "letterbox": True, "steps": [
     {"type": "fade", "duration": 0.9, "params": {"to": 1}},
 ]}
 # 2.171: replaces « Le Creuset Profond » (revision 10); save() adds 2 (revision 11). 2.172: the lava's catch-up (12).
-d["metadata"] = {"generator": "tools/levelgen/pyralis_04.py", "revision": 10}
+# 2.185: four secret rooms (13).
+d["metadata"] = {"generator": "tools/levelgen/pyralis_04.py", "revision": 11}
 
 L.save(os.path.join(ROOT, "data/levels/pyralis_04.json"))

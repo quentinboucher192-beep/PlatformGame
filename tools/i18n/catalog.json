@@ -18547,6 +18547,12 @@
    ]
   },
   {
+   "fr": "Certains murs de Pyralis sont creux : quand des éclats disparaissent dans la roche, suivez-les.",
+   "where": [
+    "data/levels/pyralis_01.json"
+   ]
+  },
+  {
    "fr": "Ces animations lisent aussi cette image avec une autre taille de case : le gabarit ne les dessine pas.",
    "where": [
     "server/src/assetTemplate.ts"
@@ -28956,6 +28962,12 @@
    "fr": "Curseur superposé",
    "where": [
     "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Cuves fissurées",
+   "where": [
+    "data/levels/pyralis_01.json"
    ]
   },
   {
@@ -43594,12 +43606,6 @@
    ]
   },
   {
-   "fr": "Fleuve souterrain",
-   "where": [
-    "data/levels/pyralis_01.json"
-   ]
-  },
-  {
    "fr": "FLEUVE TRAVERSÉ",
    "where": [
     "data/levels/pyralis_02.json"
@@ -44250,6 +44256,12 @@
    "fr": "Fouisseur de lave",
    "where": [
     "data/enemies/lava_burrower.json"
+   ]
+  },
+  {
+   "fr": "Fourneaux",
+   "where": [
+    "data/levels/pyralis_01.json"
    ]
   },
   {
@@ -44990,12 +45002,6 @@
    "fr": "Galerie des ancrages",
    "where": [
     "data/levels/sylvanox_03.json"
-   ]
-  },
-  {
-   "fr": "Galerie engloutie",
-   "where": [
-    "data/levels/pyralis_01.json"
    ]
   },
   {
@@ -47438,6 +47444,12 @@
    "fr": "Gros flocon qui descend lentement : on s'y tient. En bas il fond, puis se reforme en haut.",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Grotte des passeurs",
+   "where": [
+    "data/levels/pyralis_02.json"
    ]
   },
   {
@@ -53915,12 +53927,6 @@
    ]
   },
   {
-   "fr": "L'alcôve du marteau !",
-   "where": [
-    "data/levels/pyralis_01.json"
-   ]
-  },
-  {
    "fr": "L'alerte et la notification de réparation s'accordent au nom du monde (« Les Ruines d'Aethra sont réparées »).",
    "where": [
     "data/news/changelog.json"
@@ -54264,10 +54270,22 @@
    ]
   },
   {
+   "fr": "L'Atelier oublié",
+   "where": [
+    "data/levels/pyralis_03.json"
+   ]
+  },
+  {
    "fr": "L'atelier s'ouvre sur l'arène",
    "where": [
     "data/raids/essais/innomme/zone_1.json",
     "data/raids/horloger/montee/zone_2.json"
+   ]
+  },
+  {
+   "fr": "L'atelier secret du forgeron !",
+   "where": [
+    "data/levels/pyralis_03.json"
    ]
   },
   {
@@ -55969,9 +55987,9 @@
    ]
   },
   {
-   "fr": "La cache de la rive !",
+   "fr": "La cache du forgeron, derrière la roche !",
    "where": [
-    "data/levels/pyralis_02.json"
+    "data/levels/pyralis_01.json"
    ]
   },
   {
@@ -56732,6 +56750,7 @@
   {
    "fr": "La Fonderie",
    "where": [
+    "data/levels/pyralis_03.json",
     "data/levels/pyralis_04.json"
    ]
   },
@@ -57022,6 +57041,12 @@
    "fr": "La grille ne tient ouverte que sur un poids. Interagir soulève la caisse, Interagir encore la lance.",
    "where": [
     "data/levels/glacior_01.json"
+   ]
+  },
+  {
+   "fr": "La grotte secrète des passeurs !",
+   "where": [
+    "data/levels/pyralis_02.json"
    ]
   },
   {
@@ -58100,6 +58125,12 @@
    ]
   },
   {
+   "fr": "La réserve secrète du forgeron !",
+   "where": [
+    "data/levels/pyralis_01.json"
+   ]
+  },
+  {
    "fr": "La révision en ligne a changé depuis l'ouverture de ce niveau (révision {0}) : votre brouillon est gardé ; rouvrez le niveau depuis Administration › Campagne.",
    "where": [
     "editors/level_editor/LevelEditorCampaign.cpp"
@@ -58589,12 +58620,6 @@
    "fr": "La tour de magma... Dès que la lave se réveille, il faudra monter sans s'arrêter.",
    "where": [
     "data/levels/pyralis_04.json"
-   ]
-  },
-  {
-   "fr": "La tour des cuves s'enfonce sous la lave... frappez le sol pour descendre.",
-   "where": [
-    "data/levels/pyralis_01.json"
    ]
   },
   {
@@ -60121,12 +60146,6 @@
    ]
   },
   {
-   "fr": "Le courant de la cheminée remonte jusqu'à la surface.",
-   "where": [
-    "data/levels/pyralis_01.json"
-   ]
-  },
-  {
    "fr": "Le cristal où la Liche a enfermé son âme, posé sur un autel de sa crypte. Tant qu'il tient, rien ne peut la blesser : brisez-le.",
    "where": [
     "data/enemies/phylactere.json"
@@ -60900,6 +60919,12 @@
    "fr": "Le film commence dans {0}",
    "where": [
     "ui/screens/BossStoryScene.cpp"
+   ]
+  },
+  {
+   "fr": "Le Fleuve",
+   "where": [
+    "data/levels/pyralis_02.json"
    ]
   },
   {
@@ -61820,18 +61845,6 @@
    ]
   },
   {
-   "fr": "Le lingot caché sur le toit du fleuve !",
-   "where": [
-    "data/levels/pyralis_01.json"
-   ]
-  },
-  {
-   "fr": "Le lingot oublié sur la chaîne !",
-   "where": [
-    "data/levels/pyralis_03.json"
-   ]
-  },
-  {
    "fr": "Le liquide dont elle monte et descend la surface",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -61907,6 +61920,12 @@
    "fr": "Le manifeste ne correspond pas au paquet publié.",
    "where": [
     "server/src/assetPack.ts"
+   ]
+  },
+  {
+   "fr": "Le marteau caché sur le toit du fourneau !",
+   "where": [
+    "data/levels/pyralis_01.json"
    ]
   },
   {
@@ -65218,12 +65237,6 @@
    ]
   },
   {
-   "fr": "Les chutes de lave brûlent : traversez-les sous Bouclier.",
-   "where": [
-    "data/levels/pyralis_01.json"
-   ]
-  },
-  {
    "fr": "Les cimes se déchaînent : brisez le cristal d'un Dash, planez entre les nuages.",
    "where": [
     "data/levels/sylvanox_02.json"
@@ -65442,7 +65455,7 @@
    ]
   },
   {
-   "fr": "Les creusets refroidissent. Le cœur mécanique est ouvert.",
+   "fr": "Les creusets refroidissent. La chaîne de coulée vous attend.",
    "where": [
     "data/levels/pyralis_03.json"
    ]
@@ -65819,6 +65832,12 @@
    "fr": "Les flèches du clavier et la croix de la manette déplacent aussi Nova, en plus des commandes choisies ci-dessus.",
    "where": [
     "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Les Forges",
+   "where": [
+    "data/levels/pyralis_01.json"
    ]
   },
   {
@@ -73283,12 +73302,6 @@
    "fr": "Mur de cristal (Dash)",
    "where": [
     "game/levels/ObjectTypes.cpp"
-   ]
-  },
-  {
-   "fr": "Mur de cristal : Dash. Barrière de phase : Téléportation.",
-   "where": [
-    "data/levels/pyralis_01.json"
    ]
   },
   {
@@ -86371,6 +86384,12 @@
    ]
   },
   {
+   "fr": "Pont des chaînes",
+   "where": [
+    "data/levels/pyralis_01.json"
+   ]
+  },
+  {
    "fr": "Pont des glaces",
    "where": [
     "data/levels/glacior_03.json"
@@ -89570,12 +89589,6 @@
    "fr": "Puits de gravité toutes les 75 s dans les galeries basses (étages sûrs)",
    "where": [
     "data/raids/asterion/jambe_gauche/branch.json"
-   ]
-  },
-  {
-   "fr": "Puits des cuves",
-   "where": [
-    "data/levels/pyralis_01.json"
    ]
   },
   {
@@ -99231,6 +99244,12 @@
    ]
   },
   {
+   "fr": "Réserve du forgeron",
+   "where": [
+    "data/levels/pyralis_01.json"
+   ]
+  },
+  {
    "fr": "Réserve du jeu",
    "where": [
     "ui/screens/AdminCreations.cpp"
@@ -105160,12 +105179,6 @@
    ]
   },
   {
-   "fr": "Sortie des cheminées",
-   "where": [
-    "data/levels/pyralis_01.json"
-   ]
-  },
-  {
    "fr": "Sortie du niveau · {0},{1} s",
    "where": [
     "ui/studio/StudioFrise.cpp"
@@ -106088,12 +106101,6 @@
    ]
   },
   {
-   "fr": "Station de pouvoirs : il faut maintenant le Planeur. Le pouvoir que vous laissez reste ici.",
-   "where": [
-    "data/levels/pyralis_01.json"
-   ]
-  },
-  {
    "fr": "Station de pouvoirs : il faut maintenant {0}. Le pouvoir que vous laissez reste ici.",
    "where": [
     "game/levels/CampaignPipeline.cpp"
@@ -106121,12 +106128,6 @@
    ]
   },
   {
-   "fr": "Station de pouvoirs. Pour la suite : la Frappe sismique. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
-   "where": [
-    "data/levels/pyralis_02.json"
-   ]
-  },
-  {
    "fr": "Station de pouvoirs. Pour la suite : la Lame boomerang. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
    "where": [
     "data/levels/drakonys_03.json",
@@ -106136,7 +106137,6 @@
   {
    "fr": "Station de pouvoirs. Pour la suite : la Téléportation. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
    "where": [
-    "data/levels/pyralis_02.json",
     "data/levels/sylvanox_02.json"
    ]
   },
@@ -106188,8 +106188,7 @@
   {
    "fr": "Station de pouvoirs. Pour la suite : le Dash, le Planeur, le Grappin. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
    "where": [
-    "data/levels/glacior_03.json",
-    "data/levels/pyralis_03.json"
+    "data/levels/glacior_03.json"
    ]
   },
   {
@@ -106203,12 +106202,6 @@
    "where": [
     "data/levels/aethra_01.json",
     "data/levels/sylvanox_03.json"
-   ]
-  },
-  {
-   "fr": "Station de pouvoirs. Pour la suite : le Grappin, la Frappe sismique, le Dash, le Bouclier. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
-   "where": [
-    "data/levels/pyralis_01.json"
    ]
   },
   {
@@ -106246,13 +106239,9 @@
    "where": [
     "data/levels/aethra_01.json",
     "data/levels/aethra_04.json",
+    "data/levels/pyralis_01.json",
+    "data/levels/pyralis_03.json",
     "data/levels/sylvanox_03.json"
-   ]
-  },
-  {
-   "fr": "Station de pouvoirs. Pour la suite : le Planeur, la Frappe sismique, le Grappin, le Dash, la Téléportation. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
-   "where": [
-    "data/levels/pyralis_01.json"
    ]
   },
   {
@@ -106262,7 +106251,7 @@
    ]
   },
   {
-   "fr": "Station de pouvoirs. Pour la suite : le Planeur, la Téléportation, la Frappe sismique, l'Onde, le Bouclier. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+   "fr": "Station de pouvoirs. Pour la suite : le Planeur, la Téléportation, la Frappe sismique, l'Onde, le Bouclier, le Grappin. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
    "where": [
     "data/levels/pyralis_03.json"
    ]
@@ -106283,7 +106272,6 @@
   {
    "fr": "Station de pouvoirs. Pour la suite : le Planeur, le Bouclier. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
    "where": [
-    "data/levels/pyralis_01.json",
     "data/levels/pyralis_02.json"
    ]
   },
@@ -106302,7 +106290,8 @@
   {
    "fr": "Station de pouvoirs. Pour la suite : le Planeur, le Grappin. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
    "where": [
-    "data/levels/pyralis_01.json"
+    "data/levels/pyralis_01.json",
+    "data/levels/pyralis_03.json"
    ]
   },
   {
@@ -115297,6 +115286,12 @@
    ]
   },
   {
+   "fr": "Un abri au pied de la falaise !",
+   "where": [
+    "data/levels/pyralis_02.json"
+   ]
+  },
+  {
    "fr": "un admin",
    "where": [
     "ui/screens/AdminCampaign.cpp",
@@ -115710,6 +115705,12 @@
    ]
   },
   {
+   "fr": "Un conduit vers la réserve du forgeron !",
+   "where": [
+    "data/levels/pyralis_01.json"
+   ]
+  },
+  {
    "fr": "Un conseil attend : je lui donne un cœur en priorité.",
    "where": [
     "game/tas/TasProgress.cpp"
@@ -115764,6 +115765,12 @@
    ]
   },
   {
+   "fr": "Un cœur de cristal au-dessus de la rive !",
+   "where": [
+    "data/levels/pyralis_02.json"
+   ]
+  },
+  {
    "fr": "Un cœur de cristal dans l'épave engloutie !",
    "where": [
     "data/levels/glacior_02.json"
@@ -115776,9 +115783,9 @@
    ]
   },
   {
-   "fr": "Un cœur de cristal derrière la cascade !",
+   "fr": "Un cœur de cristal derrière la roche !",
    "where": [
-    "data/levels/pyralis_02.json"
+    "data/levels/pyralis_01.json"
    ]
   },
   {
@@ -115794,12 +115801,6 @@
    "fr": "Un cœur de cristal pris dans les glaces !",
    "where": [
     "data/levels/glacior_01.json"
-   ]
-  },
-  {
-   "fr": "Un cœur de cristal scellé sous le pont !",
-   "where": [
-    "data/levels/pyralis_01.json"
    ]
   },
   {
@@ -116467,6 +116468,24 @@
    ]
   },
   {
+   "fr": "Un passage derrière la cascade !",
+   "where": [
+    "data/levels/pyralis_02.json"
+   ]
+  },
+  {
+   "fr": "Un passage secret derrière la roche !",
+   "where": [
+    "data/levels/pyralis_01.json"
+   ]
+  },
+  {
+   "fr": "Un passage vers l'atelier oublié !",
+   "where": [
+    "data/levels/pyralis_03.json"
+   ]
+  },
+  {
    "fr": "un pays est nécessaire pour être visible",
    "where": [
     "server/src/auth.ts"
@@ -117087,15 +117106,15 @@
    ]
   },
   {
-   "fr": "Une cache sous la falaise !",
+   "fr": "Une cache au-dessus des chaînes !",
    "where": [
-    "data/levels/pyralis_02.json"
+    "data/levels/pyralis_04.json"
    ]
   },
   {
-   "fr": "Une cache sous le sol fissuré !",
+   "fr": "Une cache sous la berge !",
    "where": [
-    "data/levels/pyralis_01.json"
+    "data/levels/pyralis_02.json"
    ]
   },
   {
@@ -117521,7 +117540,7 @@
    ]
   },
   {
-   "fr": "Une grille scelle la salle des creusets. Poussez la caisse sur la plaque pour la garder ouverte.",
+   "fr": "Une grille barre la forge verticale. Poussez la caisse sur la plaque pour la garder ouverte.",
    "where": [
     "data/levels/pyralis_03.json"
    ]
@@ -117884,6 +117903,18 @@
    ]
   },
   {
+   "fr": "Une réserve cachée dans le plafond du hall !",
+   "where": [
+    "data/levels/pyralis_04.json"
+   ]
+  },
+  {
+   "fr": "Une réserve de soins sous la voûte !",
+   "where": [
+    "data/levels/pyralis_04.json"
+   ]
+  },
+  {
    "fr": "Une révision est en ligne",
    "where": [
     "server/site/assets.js"
@@ -117918,6 +117949,12 @@
    "fr": "Une révision ×4 est en ligne",
    "where": [
     "server/site/assets.js"
+   ]
+  },
+  {
+   "fr": "Une salle secrète au-dessus de la fonderie !",
+   "where": [
+    "data/levels/pyralis_04.json"
    ]
   },
   {
