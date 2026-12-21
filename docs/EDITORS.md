@@ -147,7 +147,7 @@ Les éditeurs se présentent comme un petit logiciel (`editors/shared/EditorShel
   (couper, copier, coller ici, dupliquer, tester d'ici…) ; sur une plateforme mobile (2.187),
   « Ajouter un arrêt ici » prolonge son trajet jusqu'au point visé et « Retirer le dernier arrêt »
   l'efface (« Circuit fermé » la fait tourner en boucle) ; sélectionnée, son trajet s'affiche et
-  chaque arrêt (carré orange) se déplace à la souris ; « Tester › Depuis la vue… » fait
+  chaque arrêt (carré orange) se déplace à la souris, comme l'arrivée d'une bulle porteuse ; « Tester › Depuis la vue… » fait
   d'abord placer Nova. Puis
   l'**ENTITÉ** : propriétés de l'objet sélectionné (position, taille, rotation,
   miroir, calque et propriétés propres au type) et **Tester ici** (partie lancée depuis cet
