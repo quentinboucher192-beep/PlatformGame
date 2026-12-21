@@ -111,7 +111,7 @@ Jamais mis en cache. `data` :
   porter). Les jeux 2.166 et plus anciens ignorent une récompense et une sorte d'événement qu'ils ne
   connaissent pas. Le jeu 2.168 ne débloque le compagnon que d'après cette liste (gardée pour le dernier
   compte, hors ligne compris), jamais d'après ses fichiers ni la copie du compte : voir
-  [COMPANION.md](../COMPANION.md#œuf-mystère-et-mirage-2167).
+  [COMPANION.md](../COMPANION.md#œuf-mystère-et-mirage-2168).
 - Ces cosmétiques, ces œufs et les tirages se règlent quand le joueur lit `GET /players/me/rewards` ou
   `GET /events/me`, ou quand le serveur décide de ce qu'il peut porter (pas de tâche planifiée).
 - Un événement arrêté finit à son `stopped_at` pour toutes ces règles.

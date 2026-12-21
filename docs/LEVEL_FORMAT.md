@@ -438,3 +438,5 @@ Dans la palette : « Tuyau », « Tuyau au plafond », « Brique », « Bloc à 
 
 Le détecteur de chemins (`LevelAnalyzer`) passe par les tuyaux reliés, compte une brique comme une
 plateforme (cassée par-dessous, traversée par une frappe sismique) et la liane comme une échelle.
+
+[← Retour à l'accueil (README)](../README.md)

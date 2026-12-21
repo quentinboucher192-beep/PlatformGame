@@ -754,6 +754,7 @@ L'exécutable est dans `build/bin/`. Installateur Windows : `installer\build_ins
 * [docs/PACKAGE_FORMAT.md](docs/PACKAGE_FORMAT.md) – format `.cplanet` et vérifications à l'import
 * [docs/EDITORS.md](docs/EDITORS.md) – guide des éditeurs
 * [docs/BUILDING.md](docs/BUILDING.md) – compilation, tests, installateur
+* [docs/DEVELOPPEURS.md](docs/DEVELOPPEURS.md) – travailler à plusieurs : accès, branches, qui touche à quoi, niveaux, publication
 * [docs/ASSET_SPEC.md](docs/ASSET_SPEC.md) – contrat des assets (sprites, animations, tuiles, audio)
 * [docs/ASSET_PACK.md](docs/ASSET_PACK.md) – paquet des assets pour le site de gestion (`--asset-catalog`, `tools/assets/pack_assets.py`, vignettes, vérification) et « Ouvrir le site de gestion » (2.148)
 * [docs/ASSET_OVERRIDES.md](docs/ASSET_OVERRIDES.md) – textures remplacées depuis le site de gestion, côté jeu : fichiers verrouillés, magasin local, vérifications, rechargement à chaud, « moment sûr » et fenêtre « Nouvelles textures » (2.149)
