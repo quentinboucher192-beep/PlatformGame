@@ -63,7 +63,7 @@ public:
 
 private:
     enum class Tool { Select, Place, Pan };
-    enum class Drag { None, Move, Resize, BoxSelect, Pan, Create };
+    enum class Drag { None, Move, Resize, BoxSelect, Pan, Create, Stop };  // Stop (2.187): a stop of a moving platform's route
     enum class Modal { None, New, Settings, Events, Cinematics, Help, ConfirmQuit, PowerKeys, Publish, DeletedEnemies, LibInfo, World };
     enum class LeftTab { Explorer, History, Check };  // « Structure » (layers and objects), « Historique », « Vérifier »
     struct Issue {
@@ -441,6 +441,7 @@ private:
     Vec2 dragStartWorld_, dragStartScreen_;
     Vec2 dragAccum_;
     int resizeHandle_ = -1;
+    int dragStop_ = -1;  // 2.187: the stop dragged (1: dx / dy, 2…: the points of `path`)
     Rect resizeStart_;
     std::set<std::string> selection_;
     std::string hovered_;

@@ -52,6 +52,21 @@ std::vector<Vec2> LevelZones::routePoints(const LevelObject& o) {
     return pts;
 }
 
+void LevelZones::setRouteStop(LevelObject& o, int k, Vec2 d) {
+    if (k == 1) {
+        o.props["dx"] = d.x;
+        o.props["dy"] = d.y;
+        return;
+    }
+    std::vector<Vec2> pts = routePoints(o);
+    if (k < 2 || k >= static_cast<int>(pts.size())) return;
+    pts[static_cast<size_t>(k)] = d;
+    std::string path;
+    for (size_t i = 2; i < pts.size(); ++i)
+        path += (i > 2 ? "; " : "") + std::to_string(std::lround(pts[i].x)) + "," + std::to_string(std::lround(pts[i].y));
+    o.props["path"] = path;
+}
+
 Rect LevelZones::reach(const LevelObject& o) {
     Rect r = o.rect;
     if (o.type == "moving_platform" || o.type == "bubble") {

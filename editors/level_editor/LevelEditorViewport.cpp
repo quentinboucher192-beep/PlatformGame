@@ -9,11 +9,19 @@
 #include "engine/resources/ResourceManager.h"
 #include "game/enemies/EnemyDefinition.h"
 #include "game/GameServices.h"
+#include "game/gameplay/LevelZones.h"
 #include "game/levels/DecorAtlas.h"
 
 namespace cosmic {
 
 namespace {
+
+/// 2.187: the stops of a moving platform's route that the view lets drag (its own place apart), or none.
+std::vector<Vec2> draggableStops(const LevelObject& o) {
+    if (o.type != "moving_platform" || o.prop<bool>("orbit", false)) return {};
+    return LevelZones::routePoints(o);
+}
+
 // Handle order: 0 TL, 1 T, 2 TR, 3 R, 4 BR, 5 B, 6 BL, 7 L
 Vec2 handlePos(const Rect& r, int i) {
     switch (i) {
@@ -198,6 +206,16 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
                 }
             }
         }
+        // 2.187: a stop of the selected moving platform's route (its ghost in the view) is dragged to move it.
+        if (LevelObject* p = primary(); p && drag_ == Drag::None && tool_ == Tool::Select && !readOnly_ && layerEditable(p->layer)) {
+            const std::vector<Vec2> stops = draggableStops(*p);
+            for (size_t k = stops.size(); k-- > 1;)
+                if (p->rect.translated(stops[k]).contains(world)) {
+                    drag_ = Drag::Stop;
+                    dragStop_ = static_cast<int>(k);
+                    break;
+                }
+        }
         if (drag_ == Drag::None && tool_ == Tool::Place && readOnly_) {
             flash("Lecture seule : « Dupliquer pour modifier » d'abord", true);
             tool_ = Tool::Select;
@@ -237,6 +255,11 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
             moveSelection(step);
             dragAccum_ = snapped;
         }
+    } else if (drag_ == Drag::Stop && in.mouseDown(SDL_BUTTON_LEFT)) {
+        if (LevelObject* p = primary()) {
+            const Vec2 d = world - p->rect.center();
+            LevelZones::setRouteStop(*p, dragStop_, {std::round(d.x / 8.0f) * 8.0f, std::round(d.y / 8.0f) * 8.0f});
+        }
     } else if (drag_ == Drag::Resize && in.mouseDown(SDL_BUTTON_LEFT)) {
         if (LevelObject* p = primary()) {
             float sg = snapFor(*p);
@@ -254,6 +277,7 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
     if (in.mouseReleased(SDL_BUTTON_LEFT)) {
         if (drag_ == Drag::Move && dragAccum_.lengthSq() > 0) markChanged("Déplacer");
         if (drag_ == Drag::Resize) markChanged("Redimensionner");
+        if (drag_ == Drag::Stop) markChanged("Déplacer un arrêt");
         if (drag_ == Drag::BoxSelect) {
             Rect box{std::min(dragStartWorld_.x, world.x), std::min(dragStartWorld_.y, world.y),
                      std::abs(world.x - dragStartWorld_.x), std::abs(world.y - dragStartWorld_.y)};
@@ -460,6 +484,16 @@ void LevelEditorScene::drawOverlays(const Rect& vp) {
                     r.fillRect(Rect::fromCenter(hp, {ui.s(10), ui.s(10)}), {8, 12, 24, 255});
                     r.drawRect(Rect::fromCenter(hp, {ui.s(10), ui.s(10)}), {57, 240, 216, 255}, 2.0f);
                 }
+            // 2.187: its route as the props say now (live while a stop is dragged), each stop a handle to drag.
+            const std::vector<Vec2> stops = draggableStops(*p);
+            for (size_t k = 1; k < stops.size(); ++k) {
+                const Vec2 a = view.toScreen(p->rect.center() + stops[k - 1]), b = view.toScreen(p->rect.center() + stops[k]);
+                r.drawLine(a, b, {57, 240, 216, 200}, 2.0f);
+                r.fillRect(Rect::fromCenter(b, {ui.s(12), ui.s(12)}), {8, 12, 24, 255});
+                r.drawRect(Rect::fromCenter(b, {ui.s(12), ui.s(12)}), {255, 179, 71, 255}, 2.0f);
+            }
+            if (stops.size() > 2 && p->prop<bool>("loop", false))
+                r.drawLine(view.toScreen(p->rect.center() + stops.back()), view.toScreen(p->rect.center()), {57, 240, 216, 200}, 2.0f);
             TextStyle st;
             st.size = ui.s(16);
             st.color = {57, 240, 216, 255};

@@ -68,6 +68,19 @@ TEST_CASE("platform route 2.187: the stops are read from dx, dy then `path`; a s
     CHECK(r.right() == 212.0f);
 }
 
+TEST_CASE("platform route 2.187: the editor moves a stop (dx, dy for the first, its point of `path` for the others)") {
+    LevelObject o;
+    o.type = "moving_platform";
+    o.props = {{"dx", 64}, {"dy", 0}, {"path", "64,-32; bad; 0,-32"}};
+    LevelZones::setRouteStop(o, 3, {-8, -40});
+    CHECK(o.propStr("path") == "64,-32; -8,-40");  // the unreadable stop is dropped, as the game skips it
+    LevelZones::setRouteStop(o, 1, {96, 16});
+    CHECK(o.prop<float>("dx", 0.0f) == 96.0f);
+    CHECK(o.prop<float>("dy", 0.0f) == 16.0f);
+    LevelZones::setRouteStop(o, 9, {1, 1});  // no such stop: nothing changes
+    CHECK(LevelZones::routePoints(o).size() == 4);
+}
+
 TEST_CASE("platform route 2.187: a closed circuit goes round its stops at its speed, never stopping, always the same way") {
     World env;
     // A square of 96 px: 384 px at 64 px/s, 6 s a round.

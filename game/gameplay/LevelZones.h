@@ -61,6 +61,8 @@ struct LevelZones {
     /// 2.187 (simulation 35): the stops of a moving platform's route, from its place: (0, 0), (dx, dy), then the
     /// points of `path` (« x,y; x,y », px from its place, at most 16). The entity and the zones read them alike.
     static std::vector<Vec2> routePoints(const LevelObject& o);
+    /// The editor (2.187): moves the stop `k` of that route to `d`: dx / dy for the first, else its point of `path`.
+    static void setRouteStop(LevelObject& o, int k, Vec2 d);
     void addAnchor(int zone, const Rect& r) {
         if (zone >= 0 && zone < count()) zones[static_cast<size_t>(zone)].anchors.push_back(r);
     }

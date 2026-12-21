@@ -36168,6 +36168,12 @@
    ]
   },
   {
+   "fr": "Déplacer un arrêt",
+   "where": [
+    "editors/level_editor/LevelEditorViewport.cpp"
+   ]
+  },
+  {
    "fr": "Déplacer vers…",
    "where": [
     "editors/shared/EditorExplorer.cpp"
