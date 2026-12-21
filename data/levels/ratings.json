@@ -557,7 +557,7 @@
       "components": {
         "boss": 4.11,
         "checkpoints": 0.53,
-        "enemies": 2.47,
+        "enemies": 2.43,
         "hazards": 0.95,
         "healing": -0.33,
         "jumps": 4.02,
@@ -572,7 +572,7 @@
         "longest_checkpoint_gap": 87.37,
         "precise_jumps": 10
       },
-      "raw": 12.52,
+      "raw": 12.48,
       "route_tiles": 515.21,
       "score": 3.0,
       "version": 2

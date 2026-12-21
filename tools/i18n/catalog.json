@@ -65865,6 +65865,18 @@
    ]
   },
   {
+   "fr": "Les Forges Englouties : l'embuscade de la salle des enclumes est plus vive, une aile de cendre plonge sur Nova au lieu d'un second drone qui fuyait hors de portée.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les Forges Englouties : nouveaux temps de médailles, tirés de la course de la machine. Le classement de ce niveau repart de zéro.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les Forges Englouties, Le Fleuve de Lave et La Fonderie Primordiale cachent chacune un monde secret, relié par des portails, où attend une relique.",
    "where": [
     "data/news/changelog.json"

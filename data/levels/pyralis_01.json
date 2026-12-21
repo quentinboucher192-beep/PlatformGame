@@ -91,19 +91,19 @@
   "mode": "limited",
   "limit": 1080,
   "onExpire": "gameover",
-  "referenceTime": 145,
+  "referenceTime": 125,
   "challengeMaxDeaths": 0
  },
  "medals": {
   "bronze": {},
   "silver": {
-   "maxTime": 290
+   "maxTime": 245
   },
   "gold": {
-   "maxTime": 200
+   "maxTime": 170
   },
   "platinum": {
-   "maxTime": 145,
+   "maxTime": 125,
    "maxDeaths": 0
   }
  },
@@ -3290,13 +3290,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    4440.0,
-    658.0,
-    16.0,
-    14.0
+    4441.0,
+    662.0,
+    14.0,
+    10.0
    ],
    "props": {
-    "enemy": "forge_drone",
+    "enemy": "ash_wing",
     "faceLeft": false,
     "patrol": 64,
     "dormant": true,
@@ -3308,13 +3308,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    4856.0,
-    658.0,
-    16.0,
-    14.0
+    4857.0,
+    822.0,
+    14.0,
+    10.0
    ],
    "props": {
-    "enemy": "forge_drone",
+    "enemy": "magma_gloop",
     "faceLeft": true,
     "patrol": 64,
     "dormant": true,

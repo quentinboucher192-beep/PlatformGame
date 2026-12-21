@@ -28,7 +28,7 @@ P.base(W, H,
        "Frappe sismique, brisez les sols fissurés et faites taire le Marteau des Profondeurs.",
        difficulty=3,
        start_powers=["dash", "wave", "shield", "impulse", "teleport", "glide", "grapple"],
-       limit=1080, ref=145, medals=(None, 290, 200, 145))
+       limit=1080, ref=125, medals=(None, 245, 170, 125))
 d = L.data
 SECRET_GLOW = "#ffd98a"
 
@@ -179,10 +179,11 @@ arena_r = L.door(316, 44, 8)
 L.oneway(274, 281, 46, "chain_grate")
 L.oneway(301, 308, 46, "chain_grate")
 L.oneway(286, 296, 40, "chain_grate")
-# 2.185: two waves of four (the TAS spent 32 s here, too long for the planet's first level)
+# 2.185: two waves of four (the TAS spent 32 s here, too long for the planet's first level), one flier in
+# the second, one that dives at Nova (drones keep their distance: left alone, one drifted out of reach for 11 s)
 w1 = [L.enemy("ember_mite", 276, 52, 3, dormant=True), L.enemy("ember_mite", 304, 52, 3, True, dormant=True),
       L.enemy("ember_mite", 286, 52, 3, dormant=True), L.enemy("magma_gloop", 296, 52, 4, True, dormant=True)]
-w2 = [L.enemy("forge_drone", 278, 42, 4, dormant=True), L.enemy("forge_drone", 304, 42, 4, True, dormant=True),
+w2 = [L.enemy("ash_wing", 278, 42, 4, dormant=True), L.enemy("magma_gloop", 304, 52, 4, True, dormant=True),
       L.enemy("lava_stalker", 284, 52, 5, dormant=True), L.enemy("forge_bulwark", 300, 52, 4, True, dormant=True)]
 arena = L.combat(270, 30, 312, 52, doors=arena_l + "," + arena_r,
                  waves=";".join(",".join(w) for w in (w1, w2)))
