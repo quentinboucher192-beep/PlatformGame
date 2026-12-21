@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 
 #include "game/levels/LevelData.h"
 
@@ -35,6 +36,22 @@ bool LevelZones::clockwork(const std::string& t) {
            t == "hour_clock";
 }
 
+std::vector<Vec2> LevelZones::routePoints(const LevelObject& o) {
+    std::vector<Vec2> pts{{0.0f, 0.0f}, {o.prop<float>("dx", 128.0f), o.prop<float>("dy", 0.0f)}};
+    const std::string path = o.propStr("path");
+    size_t i = 0;
+    while (i < path.size() && pts.size() < 18) {
+        size_t end = path.find(';', i);
+        if (end == std::string::npos) end = path.size();
+        float x = 0.0f, y = 0.0f;
+        // A stop that does not read as two numbers is skipped (the editor shows the route it keeps).
+        if (std::sscanf(path.substr(i, end - i).c_str(), " %f , %f", &x, &y) == 2 && std::isfinite(x) && std::isfinite(y))
+            pts.push_back({std::clamp(x, -4000.0f, 4000.0f), std::clamp(y, -4000.0f, 4000.0f)});
+        i = end + 1;
+    }
+    return pts;
+}
+
 Rect LevelZones::reach(const LevelObject& o) {
     Rect r = o.rect;
     if (o.type == "moving_platform" || o.type == "bubble") {
@@ -44,7 +61,8 @@ Rect LevelZones::reach(const LevelObject& o) {
             const float rx = std::abs(dx) + o.rect.w * 0.5f, ry = std::abs(dy) + o.rect.h * 0.5f;
             r = {c.x - rx, c.y - ry, 2.0f * rx, 2.0f * ry};
         } else {
-            r = r.united(o.rect.translated({dx, dy}));
+            const std::vector<Vec2> pts = routePoints(o);
+            for (size_t k = 1; k < pts.size(); ++k) r = r.united(o.rect.translated(pts[k]));
         }
     } else if (o.type == "enemy") {
         const float patrol = std::max(0.0f, o.prop<float>("patrol", 96.0f));

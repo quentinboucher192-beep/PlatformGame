@@ -206,7 +206,7 @@ describe("coop: Duo and Trio boards", () => {
     });
 
     it("2.75: refuses a team attempt played with other team rules (version 1: solid players)", async () => {
-        expect(COOP_SIMULATION_VERSION).toBe(17);
+        expect(COOP_SIMULATION_VERSION).toBe(18);
         const author = await registerPlayer("Auteur");
         const levelId = await publishExtreme(author);
         const nova = await registerPlayer("Nova");
@@ -226,14 +226,14 @@ describe("coop: Duo and Trio boards", () => {
         expect(run.reasons.join(" ")).toContain("version des règles de coopération");
     });
 
-    it("rules of cooperation 17 (2.186: pipes and rune blocks): accepts the current version; refuses version 16 and an unknown 18", async () => {
+    it("rules of cooperation 18 (2.187: routes of several stops and circuits): accepts the current version; refuses version 17 and an unknown 19", async () => {
         const author = await registerPlayer("Auteur");
         const levelId = await publishExtreme(author);
         const nova = await registerPlayer("Nova");
         const lyra = await registerPlayer("Lyra");
-        const ok = await teamAttempt([nova, lyra], levelId, { upTo: 0.3, boss: 0, waves: 0 }, [{ upTo: 0.3 }], { coopVersion: 17 });
+        const ok = await teamAttempt([nova, lyra], levelId, { upTo: 0.3, boss: 0, waves: 0 }, [{ upTo: 0.3 }], { coopVersion: 18 });
         expect(ok.run.status).toBe("VERIFIED");
-        for (const coopVersion of [16, 18]) {
+        for (const coopVersion of [17, 19]) {
             const vega = await registerPlayer(`Vega${coopVersion}`);
             const orion = await registerPlayer(`Orion${coopVersion}`);
             const { run } = await teamAttempt([vega, orion], levelId, { upTo: 0.3, boss: 0, waves: 0 }, [{ upTo: 0.3 }], { coopVersion });

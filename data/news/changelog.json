@@ -1,4 +1,8 @@
 {
+  "2.187.0": [
+    "Éditeur : les plateformes mobiles peuvent suivre un trajet de plusieurs points (« Points suivants », en px depuis leur place) au lieu d'un simple aller-retour.",
+    "Éditeur : « Circuit fermé » fait tourner la plateforme sur son trajet sans s'arrêter, toujours dans le même sens. L'éditeur dessine le trajet entier."
+  ],
   "2.186.0": [
     "Nouveau : les tuyaux. Debout sur l'ouverture d'un tuyau, appuyez sur Bas : Nova s'y glisse et ressort par le tuyau relié.",
     "Nouveau : les blocs runiques. Frappez-les par en dessous d'un coup de tête, ou par le dessus d'une Frappe sismique : les briques cassent, d'autres donnent des fragments, un cœur de cristal, du soin, ou font pousser une liane à escalader.",

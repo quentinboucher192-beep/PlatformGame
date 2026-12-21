@@ -308,7 +308,10 @@ std::vector<ObjectTypeInfo> build() {
                    pBool("active", "Actif au départ", true, "Peut être activé par un événement"),
                    pBool("oneway", "Traversable par dessous", false),
                    pBool("triggered", "Démarre quand on monte dessus", false),
-                   pBool("orbit", "En orbite (dx, dy = rayons)", false, "Tourne autour de sa place ; Décalage = angle de départ")};
+                   pBool("orbit", "En orbite (dx, dy = rayons)", false, "Tourne autour de sa place ; Décalage = angle de départ"),
+                   pStr("path", "Points suivants (x,y; x,y)", "", PropType::String,
+                        "Après Déplacement X/Y, elle passe par ces points, en px depuis sa place"),
+                   pBool("loop", "Circuit fermé", false, "Revient à sa place et repart sans pause, toujours dans le même sens")};
         t.assets = {"sprites/objects/moving_platform.png"};
         add(t);
     }

@@ -6,6 +6,7 @@
 #include "engine/physics/Collision.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
+#include "game/gameplay/LevelZones.h"
 #include "game/gameplay/Projectile.h"
 #include "game/gameplay/entities/Entities.h"
 #include "game/raid/RaidRun.h"
@@ -98,6 +99,8 @@ void Terrain::scan(const GameWorld& w) {
             m.box = e->box;
             const Vec2 a = o.rect.pos(), b = a + Vec2{o.prop<float>("dx", 128.0f), o.prop<float>("dy", 0.0f)};
             m.span = Rect{std::min(a.x, b.x), std::min(a.y, b.y), std::fabs(b.x - a.x) + o.rect.w, std::fabs(b.y - a.y) + o.rect.h}.united(e->box);
+            const std::vector<Vec2> stops = LevelZones::routePoints(o);  // 2.187: the stops after (dx, dy)
+            for (size_t k = 2; k < stops.size(); ++k) m.span = m.span.united(o.rect.translated(stops[k]));
             if (o.prop<bool>("orbit", false)) m.span = e->box.expanded(std::fabs(o.prop<float>("dx", 128.0f)) + std::fabs(o.prop<float>("dy", 0.0f)));
             movers_.push_back(std::move(m));
             continue;

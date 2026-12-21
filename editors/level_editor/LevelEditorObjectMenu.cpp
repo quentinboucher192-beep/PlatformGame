@@ -3,6 +3,7 @@
 // dans la vue » for each link, its card (the library's), then the Édition menu's own commands.
 
 #include <algorithm>
+#include <cmath>
 #include <format>
 
 #include "editors/level_editor/LevelEditorScene.h"
@@ -52,6 +53,26 @@ void LevelEditorScene::openObjectMenu(Vec2 at, Vec2 w, bool keyboard) {
         items.push_back(shell::command("center", "Centrer la vue", "", [this, id] {
             if (const LevelObject* o = level_.findObject(id)) cam_.center = o->rect.center();
         }));
+        if (p->type == "moving_platform" && !p->prop<bool>("orbit", false)) {
+            // 2.187: a stop of its route where the menu was opened (its centre there, on the 8-px grid), or the last one off.
+            const std::string path = p->propStr("path");
+            items.push_back(shell::command("stop", "Ajouter un arrêt ici", "", [this, id, w] {
+                LevelObject* o = level_.findObject(id);
+                if (!o) return;
+                const Vec2 d = w - o->rect.center();
+                const std::string old = o->propStr("path");
+                o->props["path"] = (old.empty() ? "" : old + "; ") + std::format("{0},{1}", std::lround(d.x / 8.0f) * 8, std::lround(d.y / 8.0f) * 8);
+                markChanged("Arrêt ajouté");
+            }, editable));
+            items.push_back(shell::command("unstop", "Retirer le dernier arrêt", "", [this, id] {
+                LevelObject* o = level_.findObject(id);
+                if (!o) return;
+                const std::string old = o->propStr("path");
+                const size_t semi = old.rfind(';');
+                o->props["path"] = semi == std::string::npos ? std::string() : old.substr(0, semi);
+                markChanged("Arrêt retiré");
+            }, editable && !path.empty()));
+        }
         // Its card: the library's (an enemy's own when it is one).
         int palette = -1;
         const auto& pal = ObjectTypes::palette();

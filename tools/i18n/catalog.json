@@ -4685,6 +4685,12 @@
    ]
   },
   {
+   "fr": "Ajouter un arrêt ici",
+   "where": [
+    "editors/level_editor/LevelEditorObjectMenu.cpp"
+   ]
+  },
+  {
    "fr": "Ajouter un calque",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp"
@@ -6476,6 +6482,12 @@
    ]
   },
   {
+   "fr": "Après Déplacement X/Y, elle passe par ces points, en px depuis sa place",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Après la chute d'Asterion, avec les clans de la chute (leurs noms à la fin) · Collection › Galerie › Films, pour tous : une avant-première du raid 2",
    "where": [
     "ui/screens/FilmCatalog.cpp"
@@ -7090,6 +7102,12 @@
    ]
   },
   {
+   "fr": "Arrêt ajouté",
+   "where": [
+    "editors/level_editor/LevelEditorObjectMenu.cpp"
+   ]
+  },
+  {
    "fr": "Arrêt de l'entraînement en cours…",
    "where": [
     "ui/screens/AdminTas.cpp"
@@ -7105,6 +7123,12 @@
    "fr": "arrêt forcé",
    "where": [
     "engine/core/CrashGuard.cpp"
+   ]
+  },
+  {
+   "fr": "Arrêt retiré",
+   "where": [
+    "editors/level_editor/LevelEditorObjectMenu.cpp"
    ]
   },
   {
@@ -21761,6 +21785,12 @@
    "fr": "circuit",
    "where": [
     "game/gameplay/EntityFactory.cpp",
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Circuit fermé",
+   "where": [
     "game/levels/ObjectTypes.cpp"
    ]
   },
@@ -86483,6 +86513,12 @@
    ]
   },
   {
+   "fr": "Points suivants (x,y; x,y)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "poison",
    "where": [
     "game/enemies/EnemyPackage.cpp",
@@ -96317,6 +96353,12 @@
    ]
   },
   {
+   "fr": "Retirer le dernier arrêt",
+   "where": [
+    "editors/level_editor/LevelEditorObjectMenu.cpp"
+   ]
+  },
+  {
    "fr": "Retirer le rôle",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -96905,6 +96947,12 @@
   },
   {
    "fr": "Revient au départ quand Nova réapparaît",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Revient à sa place et repart sans pause, toujours dans le même sens",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -135339,6 +135387,12 @@
    ]
   },
   {
+   "fr": "Éditeur : les plateformes mobiles peuvent suivre un trajet de plusieurs points (« Points suivants », en px depuis leur place) au lieu d'un simple aller-retour.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Éditeur : les zones d'obscurité et les courants se tracent à la souris, à la taille voulue.",
    "where": [
     "data/news/changelog.json"
@@ -135394,6 +135448,12 @@
   },
   {
    "fr": "Éditeur : un clic droit sur un élément de la bibliothèque ouvre sa fiche : ce qu'il fait, sa taille, ses réglages et un exemple tiré de la campagne, à ouvrir dans un onglet.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur : « Circuit fermé » fait tourner la plateforme sur son trajet sans s'arrêter, toujours dans le même sens. L'éditeur dessine le trajet entier.",
    "where": [
     "data/news/changelog.json"
    ]

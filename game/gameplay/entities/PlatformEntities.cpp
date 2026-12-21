@@ -7,6 +7,7 @@
 #include "game/enemies/Enemy.h"
 #include "game/gameplay/AttackFx.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/gameplay/LevelZones.h"
 #include "game/gameplay/WorldFx.h"
 #include "game/gameplay/entities/Entities.h"
 #include "engine/core/DetMath.h"
@@ -66,6 +67,20 @@ void MovingPlatformEntity::init(GameWorld& w) {
         center_ = obj_.rect.center();
         angle_ = t_ * 2.0f * kPi;
         Vec2 p = orbitPos(angle_);
+        box.x = p.x;
+        box.y = p.y;
+    }
+    pts_.clear();
+    cum_.clear();
+    loop_ = !orbit_ && !bubble_ && obj_.prop<bool>("loop", false);
+    const std::vector<Vec2> stops = LevelZones::routePoints(obj_);
+    if (!orbit_ && !bubble_ && (loop_ || stops.size() > 2)) {
+        for (const Vec2 d : stops) pts_.push_back(start_ + d);
+        if (loop_) pts_.push_back(start_);
+        cum_.push_back(0.0f);
+        for (size_t k = 1; k < pts_.size(); ++k) cum_.push_back(cum_.back() + distance(pts_[k - 1], pts_[k]));
+        length_ = std::max(1.0f, cum_.back());
+        const Vec2 p = routePos(t_);
         box.x = p.x;
         box.y = p.y;
     }
@@ -215,6 +230,12 @@ void MovingPlatformEntity::render(RenderContext& ctx) {
             ctx.r.drawWorldLine(last, q, {255, 179, 71, 160}, 1.0f);
             last = q;
         }
+    } else if (ctx.editor && !pts_.empty()) {
+        const Vec2 half = box.size() * 0.5f;
+        for (size_t k = 1; k < pts_.size(); ++k) {
+            ctx.r.drawWorldLine(pts_[k - 1] + half, pts_[k] + half, {255, 179, 71, 160}, 1.0f);
+            ctx.r.drawWorldRect(Rect::fromCenter(pts_[k] + half, box.size()), {255, 179, 71, 90});
+        }
     } else if (ctx.editor) {
         Vec2 a = obj_.rect.center(), b = a + Vec2{obj_.prop<float>("dx", 0), obj_.prop<float>("dy", 0)};
         ctx.r.drawWorldLine(a, b, {255, 179, 71, 160}, 1.0f);
@@ -224,6 +245,12 @@ void MovingPlatformEntity::render(RenderContext& ctx) {
 
 void MovingPlatformEntity::advanceRoute(float& t, float& dir, float& wait, bool moving, float dt, float speed, float waitTime) const {
     if (!moving) return;
+    if (loop_) {
+        // A closed circuit: on and on in the same direction, no pause.
+        t += speed * dt / length_;
+        if (t >= 1.0f) t -= 1.0f;
+        return;
+    }
     if (wait > 0.0f) {
         wait -= dt;
     } else {
@@ -239,7 +266,13 @@ void MovingPlatformEntity::advanceRoute(float& t, float& dir, float& wait, bool 
 Vec2 MovingPlatformEntity::routePos(float t) const {
     // Smooth start / stop at the ends.
     float e = applyEase(Ease::InOutSine, t);
-    return {lerpf(start_.x, end_.x, e), lerpf(start_.y, end_.y, e)};
+    if (pts_.empty()) return {lerpf(start_.x, end_.x, e), lerpf(start_.y, end_.y, e)};
+    // Along its stops: a circuit never slows down, a route there and back eases at its two ends.
+    const float d = (loop_ ? t : e) * length_;
+    size_t k = 1;
+    while (k + 1 < pts_.size() && cum_[k] < d) ++k;
+    const float seg = std::max(1e-4f, cum_[k] - cum_[k - 1]);
+    return lerpv(pts_[k - 1], pts_[k], std::clamp((d - cum_[k - 1]) / seg, 0.0f, 1.0f));
 }
 
 bool MovingPlatformEntity::predictable() const { return !bubble_ && !orbit_; }
@@ -284,6 +317,10 @@ bool MovingPlatformEntity::loopReset(GameWorld& w) {
     if (orbit_) {
         angle_ = t_ * 2.0f * kPi;
         const Vec2 p = orbitPos(angle_);
+        box.x = p.x;
+        box.y = p.y;
+    } else if (!pts_.empty()) {
+        const Vec2 p = routePos(t_);
         box.x = p.x;
         box.y = p.y;
     }

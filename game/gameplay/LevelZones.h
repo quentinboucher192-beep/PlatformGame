@@ -58,6 +58,9 @@ struct LevelZones {
     static bool zoned(const std::string& type);
     /// The area an object may cover by itself (a platform's whole route, an enemy's patrol): what wakes its zone.
     static Rect reach(const LevelObject& o);
+    /// 2.187 (simulation 35): the stops of a moving platform's route, from its place: (0, 0), (dx, dy), then the
+    /// points of `path` (« x,y; x,y », px from its place, at most 16). The entity and the zones read them alike.
+    static std::vector<Vec2> routePoints(const LevelObject& o);
     void addAnchor(int zone, const Rect& r) {
         if (zone >= 0 && zone < count()) zones[static_cast<size_t>(zone)].anchors.push_back(r);
     }

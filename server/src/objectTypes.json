@@ -231,6 +231,22 @@
      "label": "En orbite (dx, dy = rayons)",
      "since": "2.172.0",
      "type": "bool"
+    },
+    {
+     "default": "",
+     "help": "Après Déplacement X/Y, elle passe par ces points, en px depuis sa place",
+     "key": "path",
+     "label": "Points suivants (x,y; x,y)",
+     "since": "2.187.0",
+     "type": "string"
+    },
+    {
+     "default": false,
+     "help": "Revient à sa place et repart sans pause, toujours dans le même sens",
+     "key": "loop",
+     "label": "Circuit fermé",
+     "since": "2.187.0",
+     "type": "bool"
     }
    ],
    "resizable": true,

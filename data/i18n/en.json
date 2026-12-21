@@ -23376,6 +23376,16 @@
     "Nouveau : les blocs runiques. Frappez-les par en dessous d'un coup de tête, ou par le dessus d'une Frappe sismique : les briques cassent, d'autres donnent des fragments, un cœur de cristal, du soin, ou font pousser une liane à escalader.": "New: rune blocks. Hit them from below with a headbutt, or from above with a Ground Pound: bricks break, others give shards, a crystal heart, health, or grow a vine to climb.",
     "Éditeur : tuyaux, tuyaux au plafond, briques, blocs à fragments, à cœur et à liane dans la palette. Deux tuyaux posés à la suite se relient tout seuls.": "Editor: pipes, ceiling pipes, bricks, shard, heart and vine blocks in the palette. Two pipes placed one after the other link themselves.",
     "La Tour de Magma : trois nouvelles salles secrètes avec chacune une relique (un tuyau vers une réserve, une liane géante vers une cache et sa tyrolienne, un portail caché dans un pilier vers une salle à tapis roulant).": "The Magma Tower: three new secret rooms, each with a relic (a pipe to a store, a giant vine to a cache and its zip line, a portal hidden in a pillar to a room with a conveyor belt).",
-    "Les Forges Englouties, le Fleuve de Lave et la Fonderie Primordiale : nouvelles salles secrètes (tuyaux, portails cachés dans la roche, greniers, salle aux briques à briser d'une Frappe sismique), lianes, tyroliennes et tapis roulants.": "The Sunken Forges, the Lava River and the Primordial Foundry: new secret rooms (pipes, portals hidden in the rock, attics, a room of bricks to break with a Ground Pound), vines, zip lines and conveyor belts."
+    "Les Forges Englouties, le Fleuve de Lave et la Fonderie Primordiale : nouvelles salles secrètes (tuyaux, portails cachés dans la roche, greniers, salle aux briques à briser d'une Frappe sismique), lianes, tyroliennes et tapis roulants.": "The Sunken Forges, the Lava River and the Primordial Foundry: new secret rooms (pipes, portals hidden in the rock, attics, a room of bricks to break with a Ground Pound), vines, zip lines and conveyor belts.",
+    "Points suivants (x,y; x,y)": "Next points (x,y; x,y)",
+    "Après Déplacement X/Y, elle passe par ces points, en px depuis sa place": "After Move X/Y, it goes through these points, in px from its place",
+    "Circuit fermé": "Closed circuit",
+    "Revient à sa place et repart sans pause, toujours dans le même sens": "Returns to its place and sets off again without pausing, always the same way",
+    "Ajouter un arrêt ici": "Add a stop here",
+    "Arrêt ajouté": "Stop added",
+    "Arrêt retiré": "Stop removed",
+    "Retirer le dernier arrêt": "Remove the last stop",
+    "Éditeur : les plateformes mobiles peuvent suivre un trajet de plusieurs points (« Points suivants », en px depuis leur place) au lieu d'un simple aller-retour.": "Editor: moving platforms can follow a route of several points (« Next points », in px from their place) instead of a simple back and forth.",
+    "Éditeur : « Circuit fermé » fait tourner la plateforme sur son trajet sans s'arrêter, toujours dans le même sens. L'éditeur dessine le trajet entier.": "Editor: « Closed circuit » makes the platform go round its route without stopping, always the same way. The editor draws the whole route."
   }
 }

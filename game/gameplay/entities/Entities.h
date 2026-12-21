@@ -76,6 +76,12 @@ private:
     bool triggered_ = false;
     // 2.33: in orbit around its starting place (an ellipse of radii |dx|, |dy|).
     bool orbit_ = false;
+    // 2.187 (simulation 35): a route through several stops (`path`) or a closed circuit (`loop`): the stops
+    // (top-left of its box, the first one again at the end of a circuit) and the distance run at each one.
+    // Empty: the plain route start_ → end_.
+    std::vector<Vec2> pts_;
+    std::vector<float> cum_;
+    bool loop_ = false;
     Vec2 center_;
     float angle_ = 0.0f;
     TexturePtr tex_;
