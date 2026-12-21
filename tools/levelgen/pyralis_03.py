@@ -31,7 +31,7 @@ P.base(W, H,
        difficulty=4,
        start_powers=["dash", "wave", "shield", "impulse", "teleport", "glide", "grapple", "ground_pound",
                      "charge_shot"],
-       limit=1200, ref=200, medals=(None, 395, 270, 200))
+       limit=1200, ref=190, medals=(None, 375, 260, 190))
 d = L.data
 SECRET_GLOW = "#ffd98a"
 
@@ -196,13 +196,13 @@ a_r = L.door(308, 48, 8)
 L.oneway(265, 272, 50, "chain_grate")
 L.oneway(294, 301, 50, "chain_grate")
 L.oneway(278, 288, 43, "chain_grate")
-# 2.185: three waves of four (they were 6, 5, 6): the hall stays a real fight without stalling the run;
-# the last wave walks (a wisp left alone drifted out of reach for 17 s in the TAS)
-w1 = [L.enemy("forge_drone", 268, 46, 4, dormant=True), L.enemy("forge_drone", 298, 46, 4, True, dormant=True),
+# 2.185: three waves of three, one flier each (they were 6, 5, 6): the hall stays a real fight, rising wave
+# after wave, without stalling the run (a TAS spent a minute in it with four a wave)
+w1 = [L.enemy("forge_drone", 268, 46, 4, dormant=True),
       L.enemy("ember_mite", 274, 56, 3, dormant=True), L.enemy("magma_gloop", 294, 56, 4, True, dormant=True)]
 w2 = [L.enemy("forge_bulwark", 270, 56, 3, dormant=True), L.enemy("lava_stalker", 283, 56, 5, dormant=True),
-      L.enemy("forge_bomber", 276, 40, 4, dormant=True), L.enemy("forge_bomber", 292, 40, 4, True, dormant=True)]
-w3 = [L.enemy("magma_golem", 292, 56, 4, True, dormant=True), L.enemy("magma_gloop", 268, 56, 3, dormant=True),
+      L.enemy("forge_bomber", 292, 40, 4, True, dormant=True)]
+w3 = [L.enemy("magma_golem", 292, 56, 4, True, dormant=True),
       L.enemy("ember_weaver", 274, 56, 3, dormant=True), L.enemy("ash_wing", 283, 38, 4, dormant=True)]
 arena = L.combat(262, 34, 304, 56, doors=a_l + "," + a_r, waves=";".join(",".join(w) for w in (w1, w2, w3)))
 L.event(arena, "cleared", [{"type": "hint", "params": {"text": "Les creusets refroidissent. La chaîne de coulée vous attend.",
