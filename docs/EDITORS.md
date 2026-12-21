@@ -150,7 +150,8 @@ Les éditeurs se présentent comme un petit logiciel (`editors/shared/EditorShel
   chaque arrêt (carré orange) se déplace à la souris, comme l'arrivée d'une bulle porteuse ou la fin de course des ronces
   envahissantes (2.188) ; une bombe, une
   lumière, un bourgeon, un sablier gelé ou une mini-planète sélectionnés montrent leur portée en cercle orange
-  (2.188), sa poignée à droite se tire pour régler le rayon (la valeur s'affiche près du curseur) ; « Tester › Depuis la vue… » fait
+  (2.188), sa poignée à droite se tire pour régler le rayon (la valeur s'affiche près du curseur), et la pointe d'une
+  aiguille d'horloge se tire pour régler sa longueur et son angle de départ ; « Tester › Depuis la vue… » fait
   d'abord placer Nova. Puis
   l'**ENTITÉ** : propriétés de l'objet sélectionné (position, taille, rotation,
   miroir, calque et propriétés propres au type) et **Tester ici** (partie lancée depuis cet

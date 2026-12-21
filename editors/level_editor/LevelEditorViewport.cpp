@@ -40,6 +40,13 @@ const PropDef* radiusProp(const LevelObject& o) {
 
 float radiusOf(const LevelObject& o, const PropDef& d) { return o.prop<float>(d.key.c_str(), d.def.is_number() ? d.def.get<float>() : 64.0f); }
 
+/// 2.188: the tip of a clock hand at its start (0° = noon, clockwise: ClockHandEntity), dragged to set its length and angle.
+Vec2 clockTip(const LevelObject& o) {
+    const float a = o.prop<float>("angle", 90.0f) * 3.14159265f / 180.0f;
+    const float len = o.prop<float>("length", 160.0f);
+    return o.rect.center() + Vec2{std::sin(a) * len, -std::cos(a) * len};
+}
+
 // Handle order: 0 TL, 1 T, 2 TR, 3 R, 4 BR, 5 B, 6 BL, 7 L
 Vec2 handlePos(const Rect& r, int i) {
     switch (i) {
@@ -236,6 +243,7 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
             if (const PropDef* d = radiusProp(*p); d && drag_ == Drag::None &&
                 distance(view.toScreen(p->rect.center() + Vec2{radiusOf(*p, *d), 0.0f}), mouse) < ui.s(9))
                 drag_ = Drag::Radius;
+            if (p->type == "clock_hand" && drag_ == Drag::None && distance(view.toScreen(clockTip(*p)), mouse) < ui.s(9)) drag_ = Drag::Tip;
         }
         if (drag_ == Drag::None && tool_ == Tool::Place && readOnly_) {
             flash("Lecture seule : « Dupliquer pour modifier » d'abord", true);
@@ -287,6 +295,13 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
                 const float step = std::max(1.0f, d->step);
                 p->props[d->key] = std::clamp(std::round(distance(world, p->rect.center()) / step) * step, d->min, d->max);
             }
+    } else if (drag_ == Drag::Tip && in.mouseDown(SDL_BUTTON_LEFT)) {
+        if (LevelObject* p = primary()) {
+            const Vec2 d = world - p->rect.center();
+            p->props["length"] = std::clamp(std::round(d.length() / 8.0f) * 8.0f, 32.0f, 1200.0f);
+            const float deg = std::round(std::atan2(d.x, -d.y) * 180.0f / 3.14159265f / 5.0f) * 5.0f;  // the props' 5° steps
+            p->props["angle"] = std::fmod(deg + 360.0f, 360.0f);
+        }
     } else if (drag_ == Drag::Resize && in.mouseDown(SDL_BUTTON_LEFT)) {
         if (LevelObject* p = primary()) {
             float sg = snapFor(*p);
@@ -306,6 +321,7 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
         if (drag_ == Drag::Resize) markChanged("Redimensionner");
         if (drag_ == Drag::Stop) markChanged("Déplacer un arrêt");
         if (drag_ == Drag::Radius) markChanged("Régler le rayon");
+        if (drag_ == Drag::Tip) markChanged("Régler l'aiguille");
         if (drag_ == Drag::BoxSelect) {
             Rect box{std::min(dragStartWorld_.x, world.x), std::min(dragStartWorld_.y, world.y),
                      std::abs(world.x - dragStartWorld_.x), std::abs(world.y - dragStartWorld_.y)};
@@ -530,6 +546,12 @@ void LevelEditorScene::drawOverlays(const Rect& vp) {
                 r.fillRect(Rect::fromCenter(hp, {ui.s(12), ui.s(12)}), {8, 12, 24, 255});
                 r.drawRect(Rect::fromCenter(hp, {ui.s(12), ui.s(12)}), {255, 179, 71, 255}, 2.0f);
             }
+            if (p->type == "clock_hand") {  // 2.188: the hand at its start, its tip a handle
+                const Vec2 tp = view.toScreen(clockTip(*p));
+                r.drawLine(view.toScreen(p->rect.center()), tp, {255, 179, 71, 220}, 2.0f);
+                r.fillRect(Rect::fromCenter(tp, {ui.s(12), ui.s(12)}), {8, 12, 24, 255});
+                r.drawRect(Rect::fromCenter(tp, {ui.s(12), ui.s(12)}), {255, 179, 71, 255}, 2.0f);
+            }
             TextStyle st;
             st.size = ui.s(16);
             st.color = {57, 240, 216, 255};
@@ -586,6 +608,11 @@ void LevelEditorScene::drawOverlays(const Rect& vp) {
             if (const PropDef* d = radiusProp(*p))
                 bubble({std::format("{} : {}", i18n::tr(d->label), static_cast<int>(std::lround(radiusOf(*p, *d))))},
                        in.mousePos() + Vec2{ui.s(18), ui.s(18)});
+    if (drag_ == Drag::Tip)
+        if (const LevelObject* p = primary())
+            bubble({std::format("{} : {}", i18n::tr("Longueur (px)"), static_cast<int>(std::lround(p->prop<float>("length", 160.0f)))),
+                    std::format("{} : {}°", i18n::tr("Angle"), static_cast<int>(std::lround(p->prop<float>("angle", 90.0f))))},
+                   in.mousePos() + Vec2{ui.s(18), ui.s(18)});
     // Placement ghost
     if (tool_ == Tool::Place && viewport_.contains(in.mousePos()) && drag_ == Drag::None) {
         Vec2 p = snapPoint(world, snapOn_ ? grid : 1.0f);

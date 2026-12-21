@@ -63,8 +63,8 @@ public:
 
 private:
     enum class Tool { Select, Place, Pan };
-    // Stop (2.187): a stop of a route (platform, bubble, thorns); Radius (2.188): the handle of a reach (bomb, light…)
-    enum class Drag { None, Move, Resize, BoxSelect, Pan, Create, Stop, Radius };
+    // Stop (2.187): a stop of a route (platform, bubble, thorns); Radius (2.188): the handle of a reach (bomb, light…); Tip (2.188): a clock hand's tip
+    enum class Drag { None, Move, Resize, BoxSelect, Pan, Create, Stop, Radius, Tip };
     enum class Modal { None, New, Settings, Events, Cinematics, Help, ConfirmQuit, PowerKeys, Publish, DeletedEnemies, LibInfo, World };
     enum class LeftTab { Explorer, History, Check };  // « Structure » (layers and objects), « Historique », « Vérifier »
     struct Issue {

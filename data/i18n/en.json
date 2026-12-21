@@ -23388,6 +23388,8 @@
     "Éditeur : les plateformes mobiles peuvent suivre un trajet de plusieurs points (« Points suivants », en px depuis leur place) au lieu d'un simple aller-retour.": "Editor: moving platforms can follow a route of several points (« Next points », in px from their place) instead of a simple back and forth.",
     "Éditeur : « Circuit fermé » fait tourner la plateforme sur son trajet sans s'arrêter, toujours dans le même sens. L'éditeur dessine le trajet entier.": "Editor: « Closed circuit » makes the platform go round its route without stopping, always the same way. The editor draws the whole route.",
     "Déplacer un arrêt": "Move a stop",
-    "Régler le rayon": "Adjust the radius"
+    "Régler le rayon": "Adjust the radius",
+    "Régler l'aiguille": "Adjust the hand",
+    "Angle": "Angle"
   }
 }

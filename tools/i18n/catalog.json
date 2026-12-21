@@ -5374,6 +5374,12 @@
    ]
   },
   {
+   "fr": "Angle",
+   "where": [
+    "editors/level_editor/LevelEditorViewport.cpp"
+   ]
+  },
+  {
    "fr": "Angle de départ (0-1 tour)",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -68865,6 +68871,7 @@
   {
    "fr": "Longueur (px)",
    "where": [
+    "editors/level_editor/LevelEditorViewport.cpp",
     "game/levels/ObjectTypes.cpp"
    ]
   },
@@ -98948,6 +98955,12 @@
    "fr": "Réglages par défaut du chat",
    "where": [
     "ui/screens/HudEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Régler l'aiguille",
+   "where": [
+    "editors/level_editor/LevelEditorViewport.cpp"
    ]
   },
   {
