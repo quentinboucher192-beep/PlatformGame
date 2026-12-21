@@ -7,13 +7,6 @@
         "button": "leftshoulder"
       }
     },
-    "teleport": {
-      "key": "U",
-      "pad": {
-        "axis": "lefttrigger",
-        "dir": 1
-      }
-    },
     "wave": {
       "key": "L",
       "pad": {

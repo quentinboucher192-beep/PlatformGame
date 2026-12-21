@@ -95,7 +95,7 @@
       "movement": [],
       "needs": [],
       "pos": [
-        6464.0,
+        6400.0,
         800.0
       ],
       "reachable": true
@@ -211,14 +211,14 @@
       "mid": false,
       "section": "Forge du Marteau",
       "sign": [
-        6544.0,
+        6480.0,
         800.0
       ],
       "tablets": [
         {
           "center": [
-            7464.0,
-            766.0
+            6536.0,
+            734.0
           ],
           "power": "wave"
         }

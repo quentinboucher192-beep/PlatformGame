@@ -468,3 +468,39 @@ TEST_CASE("pyralis (2.185): walking into the exit completes each level") {
         reachExit(r, 1);
     }
 }
+
+TEST_CASE("pyralis (2.185): a raft woken by a receptor waits at its quay and carries Nova across at once") {
+    struct Raft {
+        const char* level;
+        float x, y, landing;  // the raft's start (left edge, top) and the far landing's left edge, tiles
+    };
+    for (const Raft& c : {Raft{"pyralis_02", 98, 54, 122}, Raft{"pyralis_02", 324, 42, 346}}) {
+        PyRun r(c.level, c.x + 2.0f, c.y, {"charge_shot"});
+        LevelEntity* raft = findEntity(r, "moving_platform", c.x + 1.0f, c.y + 0.5f);
+        CHECK(raft != nullptr);
+        if (!raft) continue;
+        face(r, 1);
+        const float x0 = raft->box.x;
+        chargeShot(r);  // from the raft itself (the shot flies a while)
+        for (int i = 0; i < 360 && raft->box.x < x0 + 2.0f * T; ++i) r.playSafe(1, [&](Player&, int) { return PlayerInput{}; });
+        std::printf("  %s : radeau de %.0f, parti de %.1f tuiles après le tir\n", c.level, c.x, (raft->box.x - x0) / T);
+        CHECK(raft->box.x > x0 + 2.0f * T);
+        rideRaft(r, c.x + 1.0f, c.y + 0.5f, c.landing - 0.5f, c.landing + 1.0f);
+        CHECK(r.p().grounded());
+        CHECK(r.p().box.center().x / T > c.landing + 1.0f);
+    }
+}
+
+TEST_CASE("pyralis (2.185): the foundry's timed lever opens the grate long enough to run through it") {
+    PyRun r("pyralis_03", 383.5f, 56.0f);
+    r.playSafe(1, [&](Player&, int) { return in(0, {Action::Interact}); });
+    int steps = 0;
+    r.playSafe(120 * 6, [&](Player& p, int i) {
+        if (p.box.x / T > 402.5f) return PlayerInput{};
+        steps = i;
+        return in(1, {}, {}, false);
+    });
+    std::printf("  pyralis_03 : grille franchie %.2f s après le levier\n", steps / 120.0);
+    CHECK(r.p().box.x / T > 402.5f);  // through the grate (x 401), into the vertical forge
+    CHECK(steps < 120 * 4);
+}

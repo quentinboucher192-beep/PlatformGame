@@ -60079,7 +60079,7 @@
    ]
   },
   {
-   "fr": "Le conduit de la presse : un Tir chargé sur le récepteur appellera le radeau.",
+   "fr": "Le conduit de la presse : le radeau part dès que vous montez dessus.",
    "where": [
     "data/levels/pyralis_03.json"
    ]
@@ -60450,6 +60450,13 @@
    "fr": "LE CŒUR DU CREUSET",
    "where": [
     "data/enemies/crucible_heart.json"
+   ]
+  },
+  {
+   "fr": "Le Cœur du Creuset crache le feu de la forge !",
+   "where": [
+    "data/enemies/crucible_heart.json",
+    "data/enemies/echo_crucible_heart.json"
    ]
   },
   {
@@ -63845,10 +63852,15 @@
    ]
   },
   {
-   "fr": "Le sol se fissure sous Magmaroth !",
+   "fr": "Le sol se fissure sous le Cœur du Creuset !",
    "where": [
     "data/enemies/crucible_heart.json",
-    "data/enemies/echo_crucible_heart.json",
+    "data/enemies/echo_crucible_heart.json"
+   ]
+  },
+  {
+   "fr": "Le sol se fissure sous Magmaroth !",
+   "where": [
     "data/enemies/echo_magmaroth.json",
     "data/enemies/magmaroth.json"
    ]
@@ -69042,8 +69054,6 @@
   {
    "fr": "Magmaroth crache le feu de la forge !",
    "where": [
-    "data/enemies/crucible_heart.json",
-    "data/enemies/echo_crucible_heart.json",
     "data/enemies/echo_magmaroth.json",
     "data/enemies/magmaroth.json"
    ]
@@ -72665,6 +72675,12 @@
    "fr": "Montez jusqu'au sommet de la tour avant que la lave vous rattrape.",
    "where": [
     "data/levels/pyralis_04.json"
+   ]
+  },
+  {
+   "fr": "Montez sur le radeau ! Le récepteur est trop loin pour l'Onde : maintenez Attaque pour charger, relâchez pour tirer.",
+   "where": [
+    "data/levels/pyralis_02.json"
    ]
   },
   {
@@ -106128,6 +106144,12 @@
    ]
   },
   {
+   "fr": "Station de pouvoirs. Pour la suite : la Frappe sismique. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
+   "where": [
+    "data/levels/pyralis_03.json"
+   ]
+  },
+  {
    "fr": "Station de pouvoirs. Pour la suite : la Lame boomerang. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
    "where": [
     "data/levels/drakonys_03.json",
@@ -106303,12 +106325,6 @@
     "data/levels/noyau_02.json",
     "data/levels/pyralis_01.json",
     "data/levels/sylvanox_02.json"
-   ]
-  },
-  {
-   "fr": "Station de pouvoirs. Pour la suite : le Tir chargé, la Frappe sismique. Vous portez 4 pouvoirs au plus : celui que vous laissez reste ici.",
-   "where": [
-    "data/levels/pyralis_03.json"
    ]
   },
   {
@@ -114425,12 +114441,6 @@
    ]
   },
   {
-   "fr": "Trop loin pour l'Onde ! Maintenez Attaque pour charger, relâchez pour toucher le récepteur.",
-   "where": [
-    "data/levels/pyralis_02.json"
-   ]
-  },
-  {
    "fr": "Trop lourd pour un ZIP : {0} (au plus {1}). Télécharge un sous-dossier.",
    "where": [
     "server/site/assets.js"
@@ -117540,7 +117550,7 @@
    ]
   },
   {
-   "fr": "Une grille barre la forge verticale. Poussez la caisse sur la plaque pour la garder ouverte.",
+   "fr": "Une grille barre la forge verticale. Le levier l'ouvre quelques secondes : foncez !",
    "where": [
     "data/levels/pyralis_03.json"
    ]

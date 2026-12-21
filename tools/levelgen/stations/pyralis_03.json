@@ -68,10 +68,6 @@
       "needs": [
         [
           "ground_pound"
-        ],
-        [
-          "wave",
-          "charge_shot"
         ]
       ],
       "pos": [
@@ -220,17 +216,9 @@
             350.0
           ],
           "power": "ground_pound"
-        },
-        {
-          "center": [
-            2712.0,
-            286.0
-          ],
-          "power": "charge_shot"
         }
       ],
       "upcoming": [
-        "charge_shot",
         "ground_pound"
       ]
     },

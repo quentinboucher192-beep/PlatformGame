@@ -28,7 +28,7 @@ P.base(W, H,
        "Frappe sismique, brisez les sols fissurés et faites taire le Marteau des Profondeurs.",
        difficulty=3,
        start_powers=["dash", "wave", "shield", "impulse", "teleport", "glide", "grapple"],
-       limit=1080, ref=330, medals=(None, 600, 420, 330))
+       limit=1080, ref=145, medals=(None, 290, 200, 145))
 d = L.data
 SECRET_GLOW = "#ffd98a"
 
@@ -237,9 +237,9 @@ L.crumble(390, 48, 3, delay=0.4, respawn=3)
 L.crumble(395, 48, 3, delay=0.4, respawn=3)
 L.shards_arc(384, 399, 45, 2, 6)
 R(399, 50, 412)                               # before the forge (top 50)
-L.checkpoint(404, 50, "Forge du Marteau")
-L.light(404, 45, FORGE_GLOW, 90)
-L.orb("health_orb", 409, 48)
+L.checkpoint(400, 50, "Forge du Marteau")       # at the terrace's start: room for the station (Wave) before the arena
+L.light(400, 45, FORGE_GLOW, 90)
+L.orb("health_orb", 411, 48)
 
 # =====================================================================================
 # ZONE 6 — La Forge du Marteau (Magmaroth)

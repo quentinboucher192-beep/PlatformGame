@@ -1596,9 +1596,10 @@ int main(int argc, char** argv) {
             tas::Course ccourse(*level, content, category);
             tas::Sim csim(content, *level, ccourse, category);
             if (const float at = csim.clipAt(job.run); at >= 0.0f) {
-                char why[200];
-                std::snprintf(why, sizeof why, "Course refusée : Nova passe à travers un solide à %.3f s (%s). Rien n'est écrit.", static_cast<double>(at),
-                              formatRunTime(v.record.timeMs).c_str());
+                char why[240];
+                std::snprintf(why, sizeof why, "Course refusée : Nova passe à travers un solide à %.3f s (%s), en (%.1f, %.1f) tuiles. Rien n'est écrit.",
+                              static_cast<double>(at), formatRunTime(v.record.timeMs).c_str(), static_cast<double>(csim.clipPos.x / 16.0f),
+                              static_cast<double>(csim.clipPos.y / 16.0f));
                 say(why);
                 if (director) director->think(tas::Thought{"verify", "clip", {static_cast<double>(at), static_cast<double>(v.record.timeMs) / 1000.0}, job.source});
                 if (adviceBoard) adviceBoard->verdict(job.source, job.clockMs, "refused");
@@ -2928,8 +2929,9 @@ int main(int argc, char** argv) {
             tas::Course ccourse(*level, content, category);
             tas::Sim csim(content, *level, ccourse, category);
             if (const float at = csim.clipAt(job.run); at >= 0.0f) {
-                char why[160];
-                std::snprintf(why, sizeof why, "Branche : course refusée, Nova passe à travers un solide à %.3f s. Rien n'est écrit.", static_cast<double>(at));
+                char why[200];
+                std::snprintf(why, sizeof why, "Branche : course refusée, Nova passe à travers un solide à %.3f s, en (%.1f, %.1f) tuiles. Rien n'est écrit.",
+                              static_cast<double>(at), static_cast<double>(csim.clipPos.x / 16.0f), static_cast<double>(csim.clipPos.y / 16.0f));
                 say(why);
                 return;
             }

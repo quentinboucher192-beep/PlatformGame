@@ -76,8 +76,8 @@ L.orb("energy_orb", 90, 52)
 L.solid(96, 30, 122, 52, M)                   # the conduit's hood
 L.liquid(98, 122, 54.5, 58, "lava")
 L.solid(98, 58, 122, LAVA + 3, "basalt", deco=False)
-raft2 = L.moving(118, 54, 4, -20, 0, speed=55, wait=1.2, active=False)
-L.sign(93, 54, "Trop loin pour l'Onde ! Maintenez Attaque pour charger, relâchez pour toucher le récepteur.")
+raft2 = L.moving(98, 54, 4, 20, 0, speed=110, wait=0.8, active=False)  # 2.185: waits at the quay; shot from it, it crosses at once
+L.sign(93, 54, "Montez sur le radeau ! Le récepteur est trop loin pour l'Onde : maintenez Attaque pour charger, relâchez pour tirer.")
 P.chains(97, 121, 52, every=4, layer="bg_decor", long_ratio=0.0)
 L.light(110, 53, LAVA_GLOW, 90, flicker=0.2)
 L.shards_line(102, 53, 117, 53, 5)            # collected while riding the conduit raft
@@ -121,16 +121,12 @@ a_r = L.door(248, 46, 8)
 L.oneway(207, 214, 48, "basalt_ledge")
 L.oneway(234, 241, 48, "basalt_ledge")
 L.oneway(219, 229, 42, "chain_grate")
+# 2.185: two waves of four (the TAS spent 36 s on three waves of five): a sharp fight, not a long one
 w1 = [L.enemy("ash_wing", 212, 44, 4, dormant=True), L.enemy("ash_wing", 236, 44, 4, True, dormant=True),
-      L.enemy("ash_wing", 224, 38, 4, dormant=True), L.enemy("ember_mite", 218, 54, 3, dormant=True),
-      L.enemy("ember_mite", 230, 54, 3, True, dormant=True)]
-w2 = [L.enemy("forge_bomber", 212, 40, 4, dormant=True), L.enemy("forge_bomber", 238, 40, 4, True, dormant=True),
-      L.enemy("forge_bulwark", 231, 54, 3, True, dormant=True), L.enemy("lava_stalker", 216, 54, 5, dormant=True),
-      L.enemy("magma_gloop", 242, 54, 3, True, dormant=True)]
-w3 = [L.enemy("magma_golem", 235, 54, 4, True, dormant=True), L.enemy("forge_bomber", 224, 38, 4, dormant=True),
-      L.enemy("fire_wisp", 210, 40, 3, dormant=True), L.enemy("lava_stalker", 220, 54, 5, dormant=True),
-      L.enemy("ash_wing", 240, 42, 4, True, dormant=True)]
-arena = L.combat(204, 32, 244, 54, doors=a_l + "," + a_r, waves=";".join(",".join(w) for w in (w1, w2, w3)))
+      L.enemy("ember_mite", 218, 54, 3, dormant=True), L.enemy("ember_mite", 230, 54, 3, True, dormant=True)]
+w2 = [L.enemy("forge_bomber", 224, 38, 4, dormant=True), L.enemy("forge_bulwark", 231, 54, 3, True, dormant=True),
+      L.enemy("lava_stalker", 216, 54, 5, dormant=True), L.enemy("magma_golem", 235, 54, 4, True, dormant=True)]
+arena = L.combat(204, 32, 244, 54, doors=a_l + "," + a_r, waves=";".join(",".join(w) for w in (w1, w2)))
 L.event(arena, "cleared", [{"type": "hint", "params": {"text": "Le bastion est tombé. Le fleuve vous attend.",
                                                        "duration": 3.5}}], delay=0.8)
 L.decor("burnt_banner", 205, 32, rotation=180)
@@ -168,12 +164,15 @@ L.orb("health_orb", 302, 52)
 L.moving(310, 54, 3, 0, -12, speed=45, wait=1.0)                 # lift 54 -> 42
 L.liquid(310, 313, 54.5, LAVA, "lava")
 L.shards_line(311.5, 51, 311.5, 44, 4)
-R(313, 42, 324, 50)                                               # cliff top (top 42)
-# the cliff foot beside the lift is hollow: a shelter (walk off the lowered lift into the wall)
-L.fake_wall(313, 50, 314, 54, "basalt")
+R(314, 42, 324, 50)                                               # cliff top (top 42)
+# the cliff foot beside the lift is hollow: a shelter (walk off the lowered lift into the wall). The
+# hollow column beside the lift runs up to a ledge at the top: riding the lift half in it never
+# presses Nova into the rock (a TAS found it), and from the ledge she can drop into the shelter.
+L.oneway(313, 314, 42, "basalt_ledge")
+L.fake_wall(313, 43, 314, 54, "basalt")
 R(321, 50, 324, 54)
 R(313, 54, 324)
-L.shards_line(313.5, 52.5, 319.5, 52.5, 4)                       # the first one shows in the wall
+L.shards_line(312, 52.5, 319.5, 52.5, 5)                         # the first one, over the lowered lift, shows the way in
 L.orb("health_orb", 320, 52.5)
 L.data["objects"][-1]["_keep"] = True
 L.light(317, 52, SECRET_GLOW, 50)
@@ -184,7 +183,7 @@ L.enemy("ember_weaver", 318, 42, patrol_tiles=2, face_left=True)
 L.solid(321, 24, 349, 36, "obsidian")                           # the obsidian vault (2.185: 6 rows over the raft, no head bump while it moves)
 L.liquid(324, 346, 42.5, 46, "lava")
 L.solid(324, 46, 346, LAVA + 3, "basalt", deco=False)
-raft_c = L.moving(324, 42, 4, 18, 0, speed=60, wait=1.2, active=False)
+raft_c = L.moving(324, 42, 4, 18, 0, speed=95, wait=0.8, active=False)  # 2.185: faster, the ride is no wait
 R(346, 42, 355)                                                   # far landing (top 42)
 L.receptor(347.5, 42, raft_c)
 L.light(347.5, 39, "#8ffff0", 50)

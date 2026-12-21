@@ -136,7 +136,7 @@
       "mid": false,
       "section": "Fleuve de lave",
       "sign": [
-        5016.0,
+        5032.0,
         672.0
       ],
       "tablets": [
@@ -162,7 +162,7 @@
       "tablets": [
         {
           "center": [
-            5600.0,
+            5176.0,
             606.0
           ],
           "power": "wave"
@@ -196,7 +196,7 @@
         },
         {
           "center": [
-            5120.0,
+            5568.0,
             606.0
           ],
           "power": "glide"

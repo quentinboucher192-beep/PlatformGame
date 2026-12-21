@@ -91,19 +91,19 @@
   "mode": "limited",
   "limit": 1080,
   "onExpire": "gameover",
-  "referenceTime": 330,
+  "referenceTime": 145,
   "challengeMaxDeaths": 0
  },
  "medals": {
   "bronze": {},
   "silver": {
-   "maxTime": 600
+   "maxTime": 290
   },
   "gold": {
-   "maxTime": 420
+   "maxTime": 200
   },
   "platinum": {
-   "maxTime": 330,
+   "maxTime": 145,
    "maxDeaths": 0
   }
  },
@@ -4468,7 +4468,7 @@
    "type": "checkpoint",
    "layer": "gameplay",
    "rect": [
-    6452.0,
+    6388.0,
     752.0,
     24.0,
     48.0
@@ -4482,7 +4482,7 @@
    "type": "light",
    "layer": "gameplay",
    "rect": [
-    6456.0,
+    6392.0,
     712.0,
     16.0,
     16.0
@@ -10789,8 +10789,8 @@
    "type": "power_unlock",
    "layer": "gameplay",
    "rect": [
-    7452.0,
-    754.0,
+    6524.0,
+    722.0,
     24.0,
     24.0
    ],
@@ -10805,7 +10805,7 @@
    "type": "sign",
    "layer": "gameplay",
    "rect": [
-    6532.0,
+    6468.0,
     776.0,
     24.0,
     24.0

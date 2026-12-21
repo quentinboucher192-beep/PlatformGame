@@ -5,9 +5,9 @@ No new power: the hardest Pyralis platforming, combining every ability, in a new
 gates (belt, crucible, laser gantry; a hollow niche above the start keeps the miniature crucible), the
 mechanical heart straight away (plasma curtains and phase barrier over the burning alcove's heart, the
 burning chimneys whose top hides the primordial cog in a hollow wall, the hanging crucible, the press,
-its conduit and receptor raft), the crucible hall (combat arena), the casting chain under its lasers
-(a hollow wall at the left end of its housing's roof hides a portal; a crate pushed onto a plate keeps
-the grate open), the vertical forge, the furnace hall (Forgeron Primordial) and the exit cliff with
+its conduit and its raft), the crucible hall (combat arena), the casting chain under its lasers
+(a hollow wall at the left end of its housing's roof hides a portal; a lever on a timer opens the
+grate), the vertical forge, the furnace hall (Forgeron Primordial) and the exit cliff with
 the hidden second heart.
 World 2, « L'Atelier oublié », is reached only through the housing's roof: a belt, two anchors over the
 lava, the forger's ingot, and a portal back to the end of the chain.
@@ -136,9 +136,10 @@ L.fake_wall(153, 9, 158, 13, "obsidian")
 L.relic(154.5, 11.5, "Rouage primordial")
 L.secret(153, 9, 158, 13, "Le rouage caché au sommet des cheminées !")
 L.light(154.5, 11, SECRET_GLOW, 50)
+L.shards_line(158.8, 11.5, 160.5, 11.5, 2)        # the trail that vanishes into the obsidian
 L.enemy("ash_wing", 156, 20, patrol_tiles=4)
 L.enemy("fire_wisp", 167, 14, patrol_tiles=3)
-# 2c. hanging crucible (grapple chain), the press (ground pound twice), the lava conduit (charged shot)
+# 2c. hanging crucible (grapple chain), the press (ground pound twice), the lava conduit (a raft that sets off under Nova)
 L.solid(174, 32, 176, 38, M)
 L.solid(196, 32, 198, 38, M)
 L.solid(174, 38, 198, 40, M)
@@ -167,16 +168,14 @@ L.cracked_floor(208, 212, 36)
 L.solid(212, 36, 216, 37, M)
 L.orb("health_orb", 201.5, 34)
 L.shards_line(201, 34, 215, 34, 4)
-R(200, 46, 214, mat=M)                            # conduit landing (top 46; 2.185: 23 tiles from the receptor, the charged shot reaches it without pixel-perfect aim)
+R(200, 46, 214, mat=M)                            # conduit landing (top 46)
 L.solid(212, 37, 238, 44, M)                      # conduit hood
 L.solid(212, 0, 216, 26, M)                       # forge wall over the press: the conduit cannot be skipped over the hood
 L.liquid(214, 236, 46.5, 50, "lava")
 L.solid(214, 50, 236, LAVA + 3, "basalt", deco=False)
-raft = L.moving(232, 46, 4, -18, 0, speed=60, wait=1.2, active=False)
+L.moving(214, 46, 4, 18, 0, speed=110, wait=0.8, triggered=True)  # 2.185: sets off under Nova (the Lava River has the receptor rafts)
 R(236, 46, 250, mat=M)
-L.needs(L.receptor(237.5, 46, raft), "charge_shot")  # out of the wave's reach
-L.light(237.5, 43, "#8ffff0", 50)
-L.sign(206, 46, "Le conduit de la presse : un Tir chargé sur le récepteur appellera le radeau.")
+L.sign(206, 46, "Le conduit de la presse : le radeau part dès que vous montez dessus.")
 P.chains(213, 235, 44, every=4, layer="bg_decor", long_ratio=0.0)
 L.light(224, 45, LAVA_GLOW, 90, flicker=0.2)
 L.shards_line(215, 45, 231, 45, 5)
@@ -197,15 +196,13 @@ a_r = L.door(308, 48, 8)
 L.oneway(265, 272, 50, "chain_grate")
 L.oneway(294, 301, 50, "chain_grate")
 L.oneway(278, 288, 43, "chain_grate")
+# 2.185: three waves of four (they were 6, 5, 6): the hall stays a real fight without stalling the run
 w1 = [L.enemy("forge_drone", 268, 46, 4, dormant=True), L.enemy("forge_drone", 298, 46, 4, True, dormant=True),
-      L.enemy("ember_mite", 274, 56, 3, dormant=True), L.enemy("ember_mite", 278, 56, 3, True, dormant=True),
-      L.enemy("ember_mite", 290, 56, 3, dormant=True), L.enemy("magma_gloop", 294, 56, 4, True, dormant=True)]
-w2 = [L.enemy("forge_bulwark", 270, 56, 3, dormant=True), L.enemy("forge_bulwark", 298, 56, 3, True, dormant=True),
-      L.enemy("lava_stalker", 283, 56, 5, dormant=True), L.enemy("forge_bomber", 276, 40, 4, dormant=True),
-      L.enemy("forge_bomber", 292, 40, 4, True, dormant=True)]
+      L.enemy("ember_mite", 274, 56, 3, dormant=True), L.enemy("magma_gloop", 294, 56, 4, True, dormant=True)]
+w2 = [L.enemy("forge_bulwark", 270, 56, 3, dormant=True), L.enemy("lava_stalker", 283, 56, 5, dormant=True),
+      L.enemy("forge_bomber", 276, 40, 4, dormant=True), L.enemy("forge_bomber", 292, 40, 4, True, dormant=True)]
 w3 = [L.enemy("magma_golem", 292, 56, 4, True, dormant=True), L.enemy("fire_wisp", 268, 42, 3, dormant=True),
-      L.enemy("ember_weaver", 274, 56, 3, dormant=True), L.enemy("ember_weaver", 300, 56, 3, True, dormant=True),
-      L.enemy("ash_wing", 283, 38, 4, dormant=True), L.enemy("lava_burrower", 280, 56, dormant=True)]
+      L.enemy("ember_weaver", 274, 56, 3, dormant=True), L.enemy("ash_wing", 283, 38, 4, dormant=True)]
 arena = L.combat(262, 34, 304, 56, doors=a_l + "," + a_r, waves=";".join(",".join(w) for w in (w1, w2, w3)))
 L.event(arena, "cleared", [{"type": "hint", "params": {"text": "Les creusets refroidissent. La chaîne de coulée vous attend.",
                                                        "duration": 3.5}}], delay=0.8)
@@ -221,7 +218,7 @@ L.orb("health_orb", 297.5, 48)
 L.orb("energy_orb", 283, 41)
 
 # =====================================================================================
-# ZONE 4 — La Chaîne de Coulée (a moving chain under timed lasers; the crate and the grate)
+# ZONE 4 — La Chaîne de Coulée (a moving chain under timed lasers; the timed lever and the grate)
 # =====================================================================================
 R(310, 56, 318, mat=M)
 L.solid(316, 34, 380, 42, M)                      # housing
@@ -242,11 +239,11 @@ R(381, 56, 410, mat=M)
 L.checkpoint(386, 56, "Bout de la chaîne")
 L.light(386, 51, FORGE_GLOW, 90)
 L.orb("health_orb", 388, 54)
-L.push_block(382, 56, 3, 3)
 gate = L.door(401, 34, 22)
 L.solid(400, 18, 404, 34, M)
-L.pressure_plate(395, 56, gate, w_tiles=3)
-L.sign(390, 56, "Une grille barre la forge verticale. Poussez la caisse sur la plaque pour la garder ouverte.")
+# 2.185: a lever on a timer (it was a crate to push 13 tiles): pull, then sprint past the gloop
+L.timed_lever(383.5, 56, gate, duration=4.0)
+L.sign(389, 56, "Une grille barre la forge verticale. Le levier l'ouvre quelques secondes : foncez !")
 L.enemy("magma_gloop", 392, 56, patrol_tiles=2)
 # the housing's roof: three anchors from the end of the chain, a hollow wall at its left end
 L.grapple(377, 48)
@@ -260,6 +257,7 @@ L.solid(312, 28, 316, 34, M)
 L.fake_wall(316, 28, 323, 34, M)
 L.secret(316, 28, 323, 34, "Un passage vers l'atelier oublié !")
 L.light(319.5, 31, "#c9a0ff", 55)
+L.shards_line(324, 32.5, 330, 32.5, 3)            # the trail that vanishes into the niche
 # up to the vertical forge
 P.vent(406, 410, 20, 56)
 L.sign(404.5, 56, "Remontez par la cheminée.")

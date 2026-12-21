@@ -277,7 +277,7 @@ float Sim::clipAt(const std::vector<InputFrame>& run) {
         const GameWorld& w = world();
         const Player& p = w.player();
         if (!p.alive() || p.state() == PlayerState::Hidden) continue;
-        if (w.physics().firstSolid(p.box.expanded(-0.05f), p.moveOptions())) return w.timer().elapsed();
+        if (w.physics().firstSolid(p.box.expanded(-0.05f), p.moveOptions())) return clipPos = p.box.center(), w.timer().elapsed();
         if (w.state() == WorldState::Outro || w.state() == WorldState::Completed) break;
     }
     return -1.0f;

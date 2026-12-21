@@ -36,9 +36,9 @@ d["description"] = ("Au cœur de Pyralis, la lave monte dans une tour de la forg
 d["difficulty"] = 5
 d["killY"] = (H - 1) * T
 d["cameraZoom"] = 1.0
-d["timer"] = {"mode": "limited", "limit": 900, "onExpire": "gameover", "referenceTime": 285, "challengeMaxDeaths": 0}
-d["medals"] = {"bronze": {}, "silver": {"maxTime": 480}, "gold": {"maxTime": 360},
-               "platinum": {"maxTime": 285, "maxDeaths": 0}}
+d["timer"] = {"mode": "limited", "limit": 900, "onExpire": "gameover", "referenceTime": 190, "challengeMaxDeaths": 0}
+d["medals"] = {"bronze": {}, "silver": {"maxTime": 380}, "gold": {"maxTime": 265},
+               "platinum": {"maxTime": 190, "maxDeaths": 0}}
 
 # =====================================================================================
 # The tower: walls, hall floor, roof, and every floor's slab with its opening
@@ -127,6 +127,8 @@ def vault(x0, x1, roof, floor, door_x, text, shards=3, orbs=1):
         L.orb("health_orb", (a if door_x > x0 else b) + (k if door_x > x0 else -k), Y(floor + 1.5))
         L.data["objects"][-1]["_keep"] = True
     L.light((x0 + x1) / 2, Y(floor + 2), SECRET_GLOW, 60)
+    s = 1 if door_x > x0 else -1  # the trail outside its door, rising away from it (secret walls hide what is behind)
+    L.shards_line(door_x + s * 1.0, Y(floor) - 0.5, door_x + s * 2.0, Y(floor) - 1.5, 2)
     L.secret(x0, Y(floor + 3), x1, Y(floor), text)
 
 
