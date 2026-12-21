@@ -257,6 +257,21 @@ function draw() {
         for (const [x, y] of pts.slice(1)) g.fillRect(x - 4, y - 4, 8, 8);
         g.restore();
     }
+    // 2.188: its reach around its centre (bomb, light, bud, frozen hourglass, mini planet), as in the game's editor.
+    const rkey = so ? ({ bomb: "radius", light: "radius", bud: "radius", frozen_hourglass: "radius", mini_planet: "core" })[so.type] : null;
+    if (rkey) {
+        const v = so.props?.[rkey] ?? typeOf(so.type)?.props?.find((p) => p.key === rkey)?.default;
+        if (typeof v === "number" && v > 0) {
+            const [x, y] = S(so.rect[0] + so.rect[2] / 2, so.rect[1] + so.rect[3] / 2);
+            g.save();
+            g.strokeStyle = "#ffb347";
+            g.lineWidth = 1.5;
+            g.beginPath();
+            g.arc(x, y, v * z, 0, 2 * Math.PI);
+            g.stroke();
+            g.restore();
+        }
+    }
 }
 
 /// The stops of a moving platform's route from its place, as the game reads them (LevelZones::routePoints):

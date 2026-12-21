@@ -98951,6 +98951,12 @@
    ]
   },
   {
+   "fr": "Régler le rayon",
+   "where": [
+    "editors/level_editor/LevelEditorViewport.cpp"
+   ]
+  },
+  {
    "fr": "RÉGULARITÉ",
    "where": [
     "ui/screens/StatisticsLevels.cpp"

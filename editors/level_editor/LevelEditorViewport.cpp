@@ -24,6 +24,21 @@ std::vector<Vec2> draggableStops(const LevelObject& o) {
     return LevelZones::routePoints(o);
 }
 
+/// 2.188: the prop that sets how far an object reaches around its centre (a circle in the view, its handle on the right
+/// dragged to change it), or null.
+const PropDef* radiusProp(const LevelObject& o) {
+    const char* key = o.type == "mini_planet" ? "core"
+                      : (o.type == "bomb" || o.type == "light" || o.type == "bud" || o.type == "frozen_hourglass") ? "radius"
+                                                                                                                       : nullptr;
+    const ObjectTypeInfo* t = key ? ObjectTypes::find(o.type) : nullptr;
+    if (t)
+        for (const PropDef& d : t->props)
+            if (d.key == key) return &d;
+    return nullptr;
+}
+
+float radiusOf(const LevelObject& o, const PropDef& d) { return o.prop<float>(d.key.c_str(), d.def.is_number() ? d.def.get<float>() : 64.0f); }
+
 // Handle order: 0 TL, 1 T, 2 TR, 3 R, 4 BR, 5 B, 6 BL, 7 L
 Vec2 handlePos(const Rect& r, int i) {
     switch (i) {
@@ -217,6 +232,9 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
                     dragStop_ = static_cast<int>(k);
                     break;
                 }
+            if (const PropDef* d = radiusProp(*p); d && drag_ == Drag::None &&
+                distance(view.toScreen(p->rect.center() + Vec2{radiusOf(*p, *d), 0.0f}), mouse) < ui.s(9))
+                drag_ = Drag::Radius;
         }
         if (drag_ == Drag::None && tool_ == Tool::Place && readOnly_) {
             flash("Lecture seule : « Dupliquer pour modifier » d'abord", true);
@@ -262,6 +280,12 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
             const Vec2 d = world - p->rect.center();
             LevelZones::setRouteStop(*p, dragStop_, {std::round(d.x / 8.0f) * 8.0f, std::round(d.y / 8.0f) * 8.0f});
         }
+    } else if (drag_ == Drag::Radius && in.mouseDown(SDL_BUTTON_LEFT)) {
+        if (LevelObject* p = primary())
+            if (const PropDef* d = radiusProp(*p)) {
+                const float step = std::max(1.0f, d->step);
+                p->props[d->key] = std::clamp(std::round(distance(world, p->rect.center()) / step) * step, d->min, d->max);
+            }
     } else if (drag_ == Drag::Resize && in.mouseDown(SDL_BUTTON_LEFT)) {
         if (LevelObject* p = primary()) {
             float sg = snapFor(*p);
@@ -280,6 +304,7 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
         if (drag_ == Drag::Move && dragAccum_.lengthSq() > 0) markChanged("Déplacer");
         if (drag_ == Drag::Resize) markChanged("Redimensionner");
         if (drag_ == Drag::Stop) markChanged("Déplacer un arrêt");
+        if (drag_ == Drag::Radius) markChanged("Régler le rayon");
         if (drag_ == Drag::BoxSelect) {
             Rect box{std::min(dragStartWorld_.x, world.x), std::min(dragStartWorld_.y, world.y),
                      std::abs(world.x - dragStartWorld_.x), std::abs(world.y - dragStartWorld_.y)};
@@ -496,6 +521,14 @@ void LevelEditorScene::drawOverlays(const Rect& vp) {
             }
             if (stops.size() > 2 && p->prop<bool>("loop", false))
                 r.drawLine(view.toScreen(p->rect.center() + stops.back()), view.toScreen(p->rect.center()), {57, 240, 216, 200}, 2.0f);
+            // 2.188: its reach (bomb, light, bud, frozen hourglass, mini planet), the handle on its right to drag.
+            if (const PropDef* d = radiusProp(*p)) {
+                const float rad = radiusOf(*p, *d);
+                r.drawWorldCircle(p->rect.center(), rad, {255, 179, 71, 220}, 1.5f);
+                const Vec2 hp = view.toScreen(p->rect.center() + Vec2{rad, 0.0f});
+                r.fillRect(Rect::fromCenter(hp, {ui.s(12), ui.s(12)}), {8, 12, 24, 255});
+                r.drawRect(Rect::fromCenter(hp, {ui.s(12), ui.s(12)}), {255, 179, 71, 255}, 2.0f);
+            }
             TextStyle st;
             st.size = ui.s(16);
             st.color = {57, 240, 216, 255};
@@ -547,6 +580,11 @@ void LevelEditorScene::drawOverlays(const Rect& vp) {
         const std::string s = std::format("{} × {}", static_cast<int>(std::lround(sizeTag.w)), static_cast<int>(std::lround(sizeTag.h)));
         bubble({s}, in.mousePos() + Vec2{ui.s(18), ui.s(18)});
     }
+    if (drag_ == Drag::Radius)
+        if (const LevelObject* p = primary())
+            if (const PropDef* d = radiusProp(*p))
+                bubble({std::format("{} : {}", i18n::tr(d->label), static_cast<int>(std::lround(radiusOf(*p, *d))))},
+                       in.mousePos() + Vec2{ui.s(18), ui.s(18)});
     // Placement ghost
     if (tool_ == Tool::Place && viewport_.contains(in.mousePos()) && drag_ == Drag::None) {
         Vec2 p = snapPoint(world, snapOn_ ? grid : 1.0f);
