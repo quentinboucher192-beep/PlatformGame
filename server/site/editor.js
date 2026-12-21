@@ -240,6 +240,38 @@ function draw() {
         g.fillStyle = "#ffd98a";
         g.fillRect(sel[0] + sel[2] - 4, sel[1] + sel[3] - 4, 8, 8);
     }
+    // 2.187: the selected moving platform's route (its stops, and back home for a closed circuit).
+    const so = sel ? find(E.selected) : null;
+    if (so?.type === "moving_platform" && !so.props?.orbit) {
+        const cx = so.rect[0] + so.rect[2] / 2;
+        const cy = so.rect[1] + so.rect[3] / 2;
+        const pts = routePoints(so).map(([dx, dy]) => S(cx + dx, cy + dy));
+        if (so.props?.loop) pts.push(pts[0]);
+        g.save();
+        g.strokeStyle = "#ffb347";
+        g.lineWidth = 2;
+        g.beginPath();
+        pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+        g.stroke();
+        g.fillStyle = "#ffb347";
+        for (const [x, y] of pts.slice(1)) g.fillRect(x - 4, y - 4, 8, 8);
+        g.restore();
+    }
+}
+
+/// The stops of a moving platform's route from its place, as the game reads them (LevelZones::routePoints):
+/// (0, 0), (dx, dy), then the points of `path` (« x,y; x,y »), 16 at most, an unreadable one skipped.
+function routePoints(o) {
+    const p = o.props ?? {};
+    const num = (v, d) => (typeof v === "number" && Number.isFinite(v) ? v : d);
+    const clamp = (v) => Math.max(-4000, Math.min(4000, v));
+    const pts = [[0, 0], [num(p.dx, 128), num(p.dy, 0)]];
+    for (const part of String(p.path ?? "").split(";")) {
+        if (pts.length >= 18) break;
+        const [a, b] = part.split(",").map((t) => Number.parseFloat(t));
+        if (Number.isFinite(a) && Number.isFinite(b)) pts.push([clamp(a), clamp(b)]);
+    }
+    return pts;
 }
 
 function hit(sx, sy) {
