@@ -147,7 +147,8 @@ Les éditeurs se présentent comme un petit logiciel (`editors/shared/EditorShel
   (couper, copier, coller ici, dupliquer, tester d'ici…) ; sur une plateforme mobile (2.187),
   « Ajouter un arrêt ici » prolonge son trajet jusqu'au point visé et « Retirer le dernier arrêt »
   l'efface (« Circuit fermé » la fait tourner en boucle) ; sélectionnée, son trajet s'affiche et
-  chaque arrêt (carré orange) se déplace à la souris, comme l'arrivée d'une bulle porteuse ; une bombe, une
+  chaque arrêt (carré orange) se déplace à la souris, comme l'arrivée d'une bulle porteuse ou la fin de course des ronces
+  envahissantes (2.188) ; une bombe, une
   lumière, un bourgeon, un sablier gelé ou une mini-planète sélectionnés montrent leur portée en cercle orange
   (2.188), sa poignée à droite se tire pour régler le rayon (la valeur s'affiche près du curseur) ; « Tester › Depuis la vue… » fait
   d'abord placer Nova. Puis

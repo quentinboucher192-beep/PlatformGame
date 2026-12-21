@@ -20,6 +20,7 @@ namespace {
 /// carrying bubble has one, the end of its way (dx, dy).
 std::vector<Vec2> draggableStops(const LevelObject& o) {
     if (o.type == "bubble") return {{0.0f, 0.0f}, {o.prop<float>("dx", 128.0f), o.prop<float>("dy", 0.0f)}};
+    if (o.type == "thorn_wall") return {{0.0f, 0.0f}, {o.prop<float>("dx", 640.0f), o.prop<float>("dy", 0.0f)}};  // 2.188: the end of its course
     if (o.type != "moving_platform" || o.prop<bool>("orbit", false)) return {};
     return LevelZones::routePoints(o);
 }
