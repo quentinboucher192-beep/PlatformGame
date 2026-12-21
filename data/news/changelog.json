@@ -1,4 +1,12 @@
 {
+  "2.185.0": [
+    "Pyralis entièrement refaite : ses quatre niveaux sont redessinés, avec des murs creux, des salles secrètes et des mondes cachés.",
+    "Les Forges Englouties, Le Fleuve de Lave et La Fonderie Primordiale cachent chacune un monde secret, relié par des portails, où attend une relique.",
+    "La Fonderie Primordiale change d'ordre : le cœur mécanique, l'arène, la chaîne de coulée, puis la forge verticale et le Forgeron Primordial.",
+    "La Tour de Magma cache quatre salles suspendues, derrière des murs creux, avec des éclats et des soins.",
+    "Pyralis plus rythmée : les radeaux partent tout de suite, les arènes tiennent en deux ou trois vagues courtes et un levier à chrono ouvre la grille de la Fonderie.",
+    "Pyralis : nouveaux temps de médailles, tirés des courses de la machine. Les classements des quatre niveaux repartent de zéro."
+  ],
   "2.184.1": [
     "Administration › Campagne : le plantage à l'ouverture de l'onglet est corrigé.",
     "Éditeur : « Tout le niveau » montre de nouveau tout le niveau quand il a plusieurs mondes."

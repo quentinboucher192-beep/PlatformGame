@@ -56792,6 +56792,12 @@
    ]
   },
   {
+   "fr": "La Fonderie Primordiale change d'ordre : le cœur mécanique, l'arène, la chaîne de coulée, puis la forge verticale et le Forgeron Primordial.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "La fonderie primordiale... Chaque pouvoir comptera. Les creusets débordent de lave.",
    "where": [
     "data/levels/pyralis_03.json"
@@ -58614,6 +58620,12 @@
    "fr": "La Tour de Magma",
    "where": [
     "data/levels/pyralis_04.json"
+   ]
+  },
+  {
+   "fr": "La Tour de Magma cache quatre salles suspendues, derrière des murs creux, avec des éclats et des soins.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -65850,6 +65862,12 @@
    "fr": "Les Forges Englouties",
    "where": [
     "data/levels/pyralis_01.json"
+   ]
+  },
+  {
+   "fr": "Les Forges Englouties, Le Fleuve de Lave et La Fonderie Primordiale cachent chacune un monde secret, relié par des portails, où attend une relique.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -89713,6 +89731,24 @@
     "data/music/tracks.json",
     "data/planets/pyralis.json",
     "game/levels/DecorAtlas.cpp"
+   ]
+  },
+  {
+   "fr": "Pyralis : nouveaux temps de médailles, tirés des courses de la machine. Les classements des quatre niveaux repartent de zéro.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Pyralis entièrement refaite : ses quatre niveaux sont redessinés, avec des murs creux, des salles secrètes et des mondes cachés.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Pyralis plus rythmée : les radeaux partent tout de suite, les arènes tiennent en deux ou trois vagues courtes et un levier à chrono ouvre la grille de la Fonderie.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
