@@ -31,7 +31,7 @@ P.base(W, H,
        difficulty=4,
        start_powers=["dash", "wave", "shield", "impulse", "teleport", "glide", "grapple", "ground_pound",
                      "charge_shot"],
-       limit=1200, ref=450, medals=(None, 780, 570, 450))
+       limit=1200, ref=200, medals=(None, 395, 270, 200))
 d = L.data
 SECRET_GLOW = "#ffd98a"
 
@@ -196,12 +196,13 @@ a_r = L.door(308, 48, 8)
 L.oneway(265, 272, 50, "chain_grate")
 L.oneway(294, 301, 50, "chain_grate")
 L.oneway(278, 288, 43, "chain_grate")
-# 2.185: three waves of four (they were 6, 5, 6): the hall stays a real fight without stalling the run
+# 2.185: three waves of four (they were 6, 5, 6): the hall stays a real fight without stalling the run;
+# the last wave walks (a wisp left alone drifted out of reach for 17 s in the TAS)
 w1 = [L.enemy("forge_drone", 268, 46, 4, dormant=True), L.enemy("forge_drone", 298, 46, 4, True, dormant=True),
       L.enemy("ember_mite", 274, 56, 3, dormant=True), L.enemy("magma_gloop", 294, 56, 4, True, dormant=True)]
 w2 = [L.enemy("forge_bulwark", 270, 56, 3, dormant=True), L.enemy("lava_stalker", 283, 56, 5, dormant=True),
       L.enemy("forge_bomber", 276, 40, 4, dormant=True), L.enemy("forge_bomber", 292, 40, 4, True, dormant=True)]
-w3 = [L.enemy("magma_golem", 292, 56, 4, True, dormant=True), L.enemy("fire_wisp", 268, 42, 3, dormant=True),
+w3 = [L.enemy("magma_golem", 292, 56, 4, True, dormant=True), L.enemy("magma_gloop", 268, 56, 3, dormant=True),
       L.enemy("ember_weaver", 274, 56, 3, dormant=True), L.enemy("ash_wing", 283, 38, 4, dormant=True)]
 arena = L.combat(262, 34, 304, 56, doors=a_l + "," + a_r, waves=";".join(",".join(w) for w in (w1, w2, w3)))
 L.event(arena, "cleared", [{"type": "hint", "params": {"text": "Les creusets refroidissent. La chaîne de coulée vous attend.",
@@ -241,9 +242,10 @@ L.light(386, 51, FORGE_GLOW, 90)
 L.orb("health_orb", 388, 54)
 gate = L.door(401, 34, 22)
 L.solid(400, 18, 404, 34, M)
+L.solid(387, 18, 401, 48, M)                      # the forge's wall over the lever's run: the way up is past the grate
 # 2.185: a lever on a timer (it was a crate to push 13 tiles): pull, then sprint past the gloop
-L.timed_lever(383.5, 56, gate, duration=4.0)
-L.sign(389, 56, "Une grille barre la forge verticale. Le levier l'ouvre quelques secondes : foncez !")
+L.timed_lever(389.5, 56, gate, duration=3.0)
+L.sign(387.5, 56, "Une grille barre la forge verticale. Le levier l'ouvre quelques secondes : foncez !")
 L.enemy("magma_gloop", 392, 56, patrol_tiles=2)
 # the housing's roof: three anchors from the end of the chain, a hollow wall at its left end
 L.grapple(377, 48)
@@ -259,14 +261,15 @@ L.secret(316, 28, 323, 34, "Un passage vers l'atelier oublié !")
 L.light(319.5, 31, "#c9a0ff", 55)
 L.shards_line(324, 32.5, 330, 32.5, 3)            # the trail that vanishes into the niche
 # up to the vertical forge
-P.vent(406, 410, 20, 56)
+P.vent(406, 410, 25, 56)                          # 2.185: tops out level with the station's tablets (it was 20: Nova glided over them)
 L.sign(404.5, 56, "Remontez par la cheminée.")
-L.shards_line(408, 52, 408, 26, 5)
+L.shards_line(408, 52, 408, 28, 5)
 
 # =====================================================================================
 # ZONE 5 — La Forge Verticale (crystal wall, phase barrier over a pit, laser, grapple gap)
 # =====================================================================================
-R(410, 30, 428, mat=M)
+R(410, 33, 412, mat=M)                            # 2.185: a step out of the vent (the station's first tablet over it)
+R(412, 30, 428, mat=M)
 L.solid(417, 14, 441, 22, M)                      # corridor roof
 L.gate(419, 22, 2, 8, "dash")
 L.gate(429.5, 22, 1, 8, "teleport")               # over the pit 428-432
@@ -274,7 +277,7 @@ L.liquid(428, 432, 34, LAVA, "lava")
 R(432, 30, 441, mat=M)
 L.laser(436, 22, 8, rotation=90, on=1.0, off=1.3, warn=0.5)
 L.enemy("forge_bulwark", 439, 30, patrol_tiles=1, face_left=True)
-L.enemy("fire_wisp", 414, 24, patrol_tiles=3)
+L.enemy("fire_wisp", 424.5, 25, patrol_tiles=2)    # 2.185: past the crystal (it hovered over the station's tablets)
 L.sign(413, 30, "Mur de cristal, barrière de phase, laser... puis le vide : gardez le Grappin prêt.")
 L.shards_line(411, 28, 417, 28, 3)
 L.shards_line(432, 28, 438, 28, 3)

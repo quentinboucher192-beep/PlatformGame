@@ -60453,13 +60453,6 @@
    ]
   },
   {
-   "fr": "Le Cœur du Creuset crache le feu de la forge !",
-   "where": [
-    "data/enemies/crucible_heart.json",
-    "data/enemies/echo_crucible_heart.json"
-   ]
-  },
-  {
    "fr": "Le Cœur du Creuset s'éteint. La sortie est ouverte.",
    "where": [
     "data/levels/pyralis_04.json"
@@ -63852,15 +63845,10 @@
    ]
   },
   {
-   "fr": "Le sol se fissure sous le Cœur du Creuset !",
-   "where": [
-    "data/enemies/crucible_heart.json",
-    "data/enemies/echo_crucible_heart.json"
-   ]
-  },
-  {
    "fr": "Le sol se fissure sous Magmaroth !",
    "where": [
+    "data/enemies/crucible_heart.json",
+    "data/enemies/echo_crucible_heart.json",
     "data/enemies/echo_magmaroth.json",
     "data/enemies/magmaroth.json"
    ]
@@ -69054,6 +69042,8 @@
   {
    "fr": "Magmaroth crache le feu de la forge !",
    "where": [
+    "data/enemies/crucible_heart.json",
+    "data/enemies/echo_crucible_heart.json",
     "data/enemies/echo_magmaroth.json",
     "data/enemies/magmaroth.json"
    ]

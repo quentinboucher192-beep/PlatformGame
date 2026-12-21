@@ -91,19 +91,19 @@
   "mode": "limited",
   "limit": 1140,
   "onExpire": "gameover",
-  "referenceTime": 360,
+  "referenceTime": 145,
   "challengeMaxDeaths": 0
  },
  "medals": {
   "bronze": {},
   "silver": {
-   "maxTime": 660
+   "maxTime": 290
   },
   "gold": {
-   "maxTime": 460
+   "maxTime": 200
   },
   "platinum": {
-   "maxTime": 360,
+   "maxTime": 145,
    "maxDeaths": 0
   }
  },

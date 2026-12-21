@@ -29,7 +29,7 @@ P.base(W, H,
        "Tir chargé et affrontez Ignivore, le serpent qui règne sur le lac de feu.",
        difficulty=4,
        start_powers=["dash", "wave", "shield", "impulse", "teleport", "glide", "grapple", "ground_pound"],
-       limit=1140, ref=360, medals=(None, 660, 460, 360))
+       limit=1140, ref=145, medals=(None, 290, 200, 145))
 d = L.data
 SECRET_GLOW = "#ffd98a"
 

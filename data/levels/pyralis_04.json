@@ -97,10 +97,10 @@
  "medals": {
   "bronze": {},
   "silver": {
-   "maxTime": 380
+   "maxTime": 375
   },
   "gold": {
-   "maxTime": 265
+   "maxTime": 260
   },
   "platinum": {
    "maxTime": 190,

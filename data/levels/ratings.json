@@ -605,23 +605,23 @@
       "components": {
         "boss": 5.12,
         "checkpoints": 0.71,
-        "enemies": 3.19,
-        "hazards": 2.48,
+        "enemies": 3.16,
+        "hazards": 2.47,
         "healing": -0.29,
-        "jumps": 4.47,
-        "length": 0.98,
+        "jumps": 4.45,
+        "length": 0.99,
         "timer": 0.0
       },
       "facts": {
         "deadly_jumps": 8,
         "enemies": 34,
         "hazards": 42,
-        "heal_per_100_tiles": 2.44,
+        "heal_per_100_tiles": 2.43,
         "longest_checkpoint_gap": 148.93,
         "precise_jumps": 15
       },
-      "raw": 16.66,
-      "route_tiles": 655.88,
+      "raw": 16.6,
+      "route_tiles": 659.69,
       "score": 3.5,
       "version": 2
     },

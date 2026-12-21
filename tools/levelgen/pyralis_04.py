@@ -37,7 +37,7 @@ d["difficulty"] = 5
 d["killY"] = (H - 1) * T
 d["cameraZoom"] = 1.0
 d["timer"] = {"mode": "limited", "limit": 900, "onExpire": "gameover", "referenceTime": 190, "challengeMaxDeaths": 0}
-d["medals"] = {"bronze": {}, "silver": {"maxTime": 380}, "gold": {"maxTime": 265},
+d["medals"] = {"bronze": {}, "silver": {"maxTime": 375}, "gold": {"maxTime": 260},
                "platinum": {"maxTime": 190, "maxDeaths": 0}}
 
 # =====================================================================================

@@ -492,7 +492,7 @@ TEST_CASE("pyralis (2.185): a raft woken by a receptor waits at its quay and car
 }
 
 TEST_CASE("pyralis (2.185): the foundry's timed lever opens the grate long enough to run through it") {
-    PyRun r("pyralis_03", 383.5f, 56.0f);
+    PyRun r("pyralis_03", 389.5f, 56.0f);
     r.playSafe(1, [&](Player&, int) { return in(0, {Action::Interact}); });
     int steps = 0;
     r.playSafe(120 * 6, [&](Player& p, int i) {
@@ -502,5 +502,34 @@ TEST_CASE("pyralis (2.185): the foundry's timed lever opens the grate long enoug
     });
     std::printf("  pyralis_03 : grille franchie %.2f s après le levier\n", steps / 120.0);
     CHECK(r.p().box.x / T > 402.5f);  // through the grate (x 401), into the vertical forge
-    CHECK(steps < 120 * 4);
+    CHECK(steps < 120 * 3);
+}
+
+TEST_CASE("pyralis (2.185): the vertical forge's vent leads to the station's dash tablet, then the crystal wall") {
+    PyRun r("pyralis_03", 404.5f, 56.0f);
+    r.p().clearPowers();
+    for (const char* id : {"grapple", "glide", "shield", "teleport"}) r.p().grantPower(*r.content.power(id));
+    float tx = 0.0f;
+    for (const auto& o : r.w->level().objects)
+        if (o.type == "power_unlock" && o.propStr("power") == "dash" && o.rect.x / T > 405.0f && o.rect.x / T < 420.0f) tx = o.rect.center().x / T;
+    CHECK(tx > 0.0f); if (tx <= 0.0f) return;
+    // into the vent, gliding up, onto the forge floor; then a hop under the tablet
+    bool landed = false;
+    r.playSafe(120 * 6, [&](Player& p, int i) {
+        const float x = p.box.center().x / T;
+        if (r.p().hasPower("dash")) return PlayerInput{};
+        if (!landed) {
+            landed = p.grounded() && x > 410.0f && i > 30;
+            if (i < 2) return in(1, {Action::Jump}, {Action::Jump});
+            return in((p.box.bottom() / T < 28.0f && x < 411.0f) || x < 407.0f ? 1 : 0, {}, {Action::Jump});
+        }
+        const int dir = x < tx - 0.3f ? 1 : (x > tx + 0.3f ? -1 : 0);
+        return dir == 0 && p.grounded() ? in(0, {Action::Jump}, {Action::Jump}) : in(dir);
+    });
+    std::printf("  pyralis_03 : tablette Dash en x %.1f, %s (Nova en x %.1f)\n", tx, r.p().hasPower("dash") ? "prise" : "manquée", r.x());
+    CHECK(r.p().hasPower("dash"));
+    // and the Dash breaks the crystal wall a few steps on
+    r.playSafe(120 * 3, [&](Player& p, int i) { return p.box.center().x / T > 422.0f ? PlayerInput{} : in(1, i % 30 == 0 ? std::initializer_list<Action>{Action::Dash} : std::initializer_list<Action>{}); });
+    std::printf("  pyralis_03 : après le mur de cristal x %.1f\n", r.x());
+    CHECK(r.x() > 422.0f);
 }

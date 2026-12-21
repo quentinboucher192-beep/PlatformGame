@@ -355,7 +355,7 @@
         ],
         "speedMultiplier": 1.1,
         "cooldownMultiplier": 0.77,
-        "enterText": "Le sol se fissure sous le Cœur du Creuset !",
+        "enterText": "Le sol se fissure sous Magmaroth !",
         "summonOnEnter": true,
         "combo": 3,
         "telegraphMultiplier": 0.8
@@ -378,7 +378,7 @@
         ],
         "speedMultiplier": 1.2,
         "cooldownMultiplier": 0.68,
-        "enterText": "Le Cœur du Creuset crache le feu de la forge !",
+        "enterText": "Magmaroth crache le feu de la forge !",
         "combo": 3,
         "telegraphMultiplier": 0.7
       }

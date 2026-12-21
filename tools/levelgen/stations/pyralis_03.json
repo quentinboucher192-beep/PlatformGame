@@ -246,27 +246,27 @@
       "mid": false,
       "section": "Bout de la chaîne",
       "sign": [
-        6568.0,
-        480.0
+        6256.0,
+        896.0
       ],
       "tablets": [
         {
           "center": [
-            6624.0,
-            414.0
+            6312.0,
+            830.0
           ],
           "power": "glide"
         },
         {
           "center": [
-            6680.0,
+            6600.0,
             414.0
           ],
           "power": "dash"
         },
         {
           "center": [
-            6736.0,
+            6656.0,
             414.0
           ],
           "power": "teleport"
