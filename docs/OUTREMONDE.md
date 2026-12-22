@@ -359,6 +359,13 @@ La maquette validée est gardée telle quelle dans [media/outremonde_maquette.ht
 régions (`RG`), les formes (`FM`), les pouvoirs (`PW`), les compagnons (`CP`), les boss (`BB`), les boutiques
 (`SHP`), les meubles (`FU`) et les règles de vies, de sac et de coffres.
 
+**Les types de salles** (proposition du 22 décembre 2026, à valider) : [OUTREMONDE_SALLES.md](OUTREMONDE_SALLES.md)
+décrit 47 types — chacun une chose à faire, pas un décor —, leurs variantes, les 17 règles contre la répétition, le
+tableau régions × types et l'ordre de construction. Les mêmes données sont dans
+[media/outremonde_salles.json](media/outremonde_salles.json) ; `python3 tools/docs/outremonde_salles_page.py
+docs/media/outremonde_salles.json docs/media/outremonde_salles.html` refait la page de présentation. Rien de ce
+catalogue n'est encore dans le jeu : le monde livré n'a que cinq modèles de salle ordinaire.
+
 ### Travailler à plusieurs sur les étapes
 
 Les étapes avancent en même temps, chacune dans son coin, sur la même branche :

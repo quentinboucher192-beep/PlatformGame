@@ -1,0 +1,2350 @@
+{
+ "familles": [
+  {
+   "nom": "Parcours",
+   "couleur": "#6fd58a",
+   "accroche": "On traverse, on court, on tombe, on s'accroche : le geste est la réponse."
+  },
+  {
+   "nom": "Combat",
+   "couleur": "#ff6e5a",
+   "accroche": "Chaque salle pose une question différente : où me placer, qui d'abord, comment ne pas me battre."
+  },
+  {
+   "nom": "Énigmes",
+   "couleur": "#59b7ff",
+   "accroche": "On comprend d'abord, on agit ensuite ; l'énigme garde un trésor, jamais le passage."
+  },
+  {
+   "nom": "Secrets",
+   "couleur": "#a78bfa",
+   "accroche": "On voit, on retient, on soupçonne : ce sont ces salles qui font revenir."
+  },
+  {
+   "nom": "Exploration et repos",
+   "couleur": "#f2c36b",
+   "accroche": "On souffle, on choisit sa route, on relie le monde."
+  },
+  {
+   "nom": "Défis facultatifs",
+   "couleur": "#ff9f43",
+   "accroche": "Pour qui veut faire mieux ; rien d'obligatoire derrière."
+  },
+  {
+   "nom": "Salles uniques",
+   "couleur": "#ff5d73",
+   "accroche": "Dessinées à la main : celles dont on se souvient et dont on se sert pour se repérer."
+  },
+  {
+   "nom": "Formes et compagnons",
+   "couleur": "#39f0d8",
+   "accroche": "Le corps ou l'ami change la salle ; elles arrivent avec les étapes suivantes."
+  }
+ ],
+ "types": [
+  {
+   "id": "porte_qui_se_referme",
+   "nom": "La porte qui se referme",
+   "famille": "Parcours",
+   "fait": "Nova tire un levier : une porte s'ouvre au loin pour quelques secondes, avec un compte à rebours visible. Il faut repérer le trajet au calme, puis le courir d'une traite.",
+   "reussite": "Nova est passée ; le trésor est derrière, et un second levier sans chrono rouvre de l'intérieur.",
+   "mecaniques": [
+    "lever",
+    "door",
+    "oneway",
+    "bounce_pad",
+    "ladder",
+    "crumble_platform",
+    "moving_platform",
+    "updraft",
+    "trigger"
+   ],
+   "a_construire": "rien",
+   "variantes": [
+    "Préparer la course : la route est coupée, on pose d'abord les raccourcis avec des leviers sans chrono, puis on part.",
+    "Le relais : chaque levier à chrono donne accès au suivant ; trois tronçons sans repos.",
+    "Le pont compté : le levier ne lance pas une porte mais une plateforme ou un souffle d'air, pour N secondes."
+   ],
+   "regions": [
+    "Les Racines suspendues",
+    "Les Conduits",
+    "Les Sables creux",
+    "La Forge noyée",
+    "La Cité des engrenages",
+    "Les Galeries de poussière",
+    "Les Cavernes de cristal",
+    "Le Cœur de l'Outremonde"
+   ],
+   "recompense": "clé, coffre ou réserve d'éclats",
+   "duree_min": 3,
+   "frequence": "courant",
+   "pret": true
+  },
+  {
+   "id": "sol_interdit",
+   "nom": "Le sol interdit",
+   "famille": "Parcours",
+   "fait": "Aller d'un bout à l'autre sans jamais poser le pied par terre. On invente sa ligne en l'air avec les murs, les branches et les rebonds.",
+   "reussite": "La porte du trésor s'ouvre au départ et se referme dès que Nova touche le sol ; elle est encore ouverte si l'on n'a pas touché.",
+   "mecaniques": [
+    "trigger",
+    "door",
+    "bounce_pad",
+    "oneway",
+    "crumble_platform",
+    "bubble",
+    "solid",
+    "light"
+   ],
+   "a_construire": "rien",
+   "variantes": [
+    "Le grand saut mural : presque aucune plateforme, seulement des piliers.",
+    "Un appui, une fois : les appuis s'effondrent, l'aller et le retour ne passent pas par les mêmes.",
+    "Les dos gelés : on fige des créatures volantes avec une Fiole de givre (objet du sac) et on marche dessus ; les tuer, c'est se priver du chemin."
+   ],
+   "regions": [
+    "Les Racines suspendues",
+    "Les Conduits",
+    "Les Sables creux",
+    "La Forge noyée",
+    "Les Lacs du dessous",
+    "Les Jardins à l'envers",
+    "Les Galeries de poussière",
+    "Le Ciel des épaves"
+   ],
+   "recompense": "coffre, objet, éclats posés haut",
+   "duree_min": 3,
+   "frequence": "courant",
+   "pret": true
+  },
+  {
+   "id": "danger_aux_trousses",
+   "nom": "Le danger aux trousses",
+   "famille": "Parcours",
+   "fait": "Nova passe un seuil et un danger se met en marche derrière elle. Elle doit atteindre le bout avant d'être rattrapée, en choisissant ses sauts à la volée.",
+   "reussite": "Le mur s'enfonce dans la roche au tournant : simple passage, avec les éclats pris en route.",
+   "mecaniques": [
+    "trigger",
+    "thorn_wall",
+    "damage_zone",
+    "crumble_platform",
+    "spikes",
+    "oneway",
+    "checkpoint"
+   ],
+   "a_construire": "rien pour la fourche et le butin (mur d'épines, jamais livré : une salle d'essai d'abord) ; petit pour la montée : éteindre la pastille « Lave » du HUD quand la lave est arrêtée",
+   "variantes": [
+    "La fourche : chemin bas sûr et pauvre, chemin haut risqué et riche ; on décide en courant.",
+    "Le butin qui pèse : le mur ne part que lorsqu'on prend l'objet au fond d'un cul-de-sac, et il faut ressortir.",
+    "La montée : le bas devient mortel (lave montante), on lit une paroi vers le haut ; mortelle, balise juste avant."
+   ],
+   "regions": [
+    "Les Racines suspendues",
+    "Les Conduits",
+    "Les Sables creux",
+    "La Forge noyée",
+    "Les Lacs du dessous",
+    "Les Jardins à l'envers",
+    "Les Galeries de poussière",
+    "Les Cavernes de cristal",
+    "Le Cœur de l'Outremonde"
+   ],
+   "recompense": "éclats en route, objet, fragment de réceptacle au sommet",
+   "duree_min": 2,
+   "frequence": "régulier",
+   "pret": true
+  },
+  {
+   "id": "grand_puits",
+   "nom": "Le grand puits",
+   "famille": "Parcours",
+   "fait": "Nova se laisse tomber et dirige sa chute vers des niches aperçues en passant. Freiner, se décaler, se rattraper au mur : on corrige au lieu de sauter.",
+   "reussite": "Simple passage : plusieurs fonds, un seul riche ; les niches manquées restent à prendre par l'échelle.",
+   "mecaniques": [
+    "solid",
+    "spikes",
+    "oneway",
+    "updraft",
+    "snowflake",
+    "current",
+    "ladder",
+    "shard"
+   ],
+   "a_construire": "rien dans une salle de 40 tuiles de haut ; moyen (une fois pour tout le générateur) pour de vrais puits de deux cases : salles hautes",
+   "variantes": [
+    "De flocon en flocon : descente lente, on change de porteur avant qu'il ne fonde.",
+    "Le fil d'éclats : une ligne d'éclats dessine la chute parfaite ; c'est la trajectoire qui rapporte.",
+    "Le vent de travers : un courant pousse pendant la chute, il faut viser à côté."
+   ],
+   "regions": [
+    "Les Racines suspendues",
+    "Les Conduits",
+    "L'Archipel des lunes"
+   ],
+   "recompense": "éclats, une clé dans la niche la plus difficile",
+   "duree_min": 2,
+   "frequence": "régulier",
+   "pret": true
+  },
+  {
+   "id": "voyage_suspendu",
+   "nom": "Le voyage suspendu",
+   "famille": "Parcours",
+   "fait": "Traverser un vide accrochée : d'un câble à une tige, d'une tige à un canon. Tout est dans l'instant où l'on lâche.",
+   "reussite": "Simple passage vers la corniche d'en face ; les lâchers difficiles mènent aux éclats.",
+   "mecaniques": [
+    "zipline",
+    "pendulum",
+    "cannon",
+    "ladder",
+    "flash_vine",
+    "bounce_pad"
+   ],
+   "a_construire": "rien (pendule et canon jamais livrés : une salle d'essai d'abord)",
+   "variantes": [
+    "Le réseau de gares : plusieurs câbles se croisent, on arrive ailleurs selon l'endroit où l'on lâche.",
+    "La forêt de balanciers : on grimpe à la tige, on attend l'élan, on se lance.",
+    "La batterie de canons : chacun tire droit, on choisit dans lequel retomber."
+   ],
+   "regions": [
+    "Les Racines suspendues",
+    "Les Jardins à l'envers",
+    "Le Ciel des épaves"
+   ],
+   "recompense": "éclats sur les lignes, objet dans une gare cachée",
+   "duree_min": 3,
+   "frequence": "régulier",
+   "pret": true
+  },
+  {
+   "id": "convoi",
+   "nom": "Le convoi",
+   "famille": "Parcours",
+   "fait": "Nova monte sur un porteur qui part et doit y rester pendant que la salle l'attaque. On esquive sur place, dans deux tuiles de large.",
+   "reussite": "Le porteur arrive au quai ; la récompense n'est accessible que de là.",
+   "mecaniques": [
+    "moving_platform",
+    "bubble",
+    "laser",
+    "spikes",
+    "enemy",
+    "trigger"
+   ],
+   "a_construire": "rien (les trajets à plusieurs arrêts, `path`, n'ont jamais servi dans un niveau livré)",
+   "variantes": [
+    "Tomber à côté : le porteur passe sous des obstacles ; on le quitte, on court en parallèle, on le rattrape.",
+    "Deux wagons : deux trajets croisés, on saute de l'un à l'autre selon ce qui arrive.",
+    "L'ascenseur assiégé : une nacelle étroite monte sous les attaques des créatures ; on défend quelques tuiles."
+   ],
+   "regions": [
+    "Les Racines suspendues",
+    "La Cité des engrenages",
+    "Le Ciel des épaves"
+   ],
+   "recompense": "coffre au quai, éclats à saisir en route",
+   "duree_min": 3,
+   "frequence": "régulier",
+   "pret": true
+  },
+  {
+   "id": "piste_elan",
+   "nom": "La piste d'élan",
+   "famille": "Parcours",
+   "fait": "Prendre de la vitesse sur une piste et la garder jusqu'au grand saut final. Glisser sous, sauter par-dessus, ne jamais buter.",
+   "reussite": "Le saut lancé passe le vide ; sans élan on retombe dans une cuvette qui ramène au départ.",
+   "mecaniques": [
+    "boost_pad",
+    "conveyor",
+    "solid",
+    "cannon",
+    "zipline"
+   ],
+   "a_construire": "rien (accélérateur jamais livré : mesurer d'abord la portée du saut lancé) ; plus tard, pentes et loopings pour la forme Boule : moyen",
+   "variantes": [
+    "Contre les tapis : certains tapis freinent, on choisit les voies qui portent.",
+    "Le tremplin à étages : selon la vitesse gardée, on atteint la corniche basse, moyenne ou haute.",
+    "La descente glissante : aucun accélérateur, l'élan vient des chutes, et il faut savoir s'arrêter."
+   ],
+   "regions": [
+    "Les Conduits",
+    "Les Sables creux",
+    "Le Ciel des épaves"
+   ],
+   "recompense": "éclats en file, objet sur la corniche haute",
+   "duree_min": 2,
+   "frequence": "régulier",
+   "pret": true
+  },
+  {
+   "id": "pas_mesure",
+   "nom": "Au pas de la mesure",
+   "famille": "Parcours",
+   "fait": "Traverser une salle dont les appuis apparaissent et disparaissent en cadence. On écoute, on compte, on saute avant que l'appui n'existe.",
+   "reussite": "Simple passage, ou coffre au bout de la phrase.",
+   "mecaniques": [
+    "beat_platform",
+    "laser",
+    "escapement",
+    "clock_hand",
+    "gear",
+    "flash_vine",
+    "time_field"
+   ],
+   "a_construire": "rien ; une seule horloge par salle (les plateformes au rythme suivent celle du niveau, les lasers celle de leur zone)",
+   "variantes": [
+    "Question et réponse : deux chemins alternés, ce qui s'éteint en haut s'allume en bas.",
+    "L'aiguille : on court sur une aiguille qui tourne tant qu'elle n'est pas trop penchée.",
+    "La bulle lente : roues et crans trop rapides, et une bulle de temps à atteindre pour les prendre au ralenti."
+   ],
+   "regions": [
+    "Les Racines suspendues",
+    "La Cité des engrenages",
+    "Les Jardins à l'envers"
+   ],
+   "recompense": "éclats sur les temps, coffre à la fin",
+   "duree_min": 3,
+   "frequence": "régulier",
+   "pret": true
+  },
+  {
+   "id": "contre_courant",
+   "nom": "À contre-courant",
+   "famille": "Parcours",
+   "fait": "Remonter un vent ou un courant qui repousse Nova, d'abri en abri. Tenir la direction, gagner un peu, se poser au calme, repartir.",
+   "reussite": "Le calme de l'autre côté ; au retour, la même force ramène vite et gratuitement.",
+   "mecaniques": [
+    "current",
+    "updraft",
+    "liquid",
+    "slow_zone",
+    "spikes",
+    "lever"
+   ],
+   "a_construire": "rien pour un vent constant (jamais livré) ; petit pour des rafales : donner à `current` les actions que `updraft` a déjà",
+   "variantes": [
+    "Le vent de côté : il ne freine pas, il déporte ; chaque saut se vise à côté.",
+    "Les colonnes d'air : un levier choisit laquelle souffle ; on monte avec, on passe dessous sans.",
+    "Le delta : trois courants sous l'eau, on change de veine à l'embranchement."
+   ],
+   "regions": [
+    "Les Conduits",
+    "Les Lacs du dessous",
+    "Le Ciel des épaves"
+   ],
+   "recompense": "éclats dans les veines, objet dans l'abri que le vent fait manquer",
+   "duree_min": 3,
+   "frequence": "régulier",
+   "pret": true
+  },
+  {
+   "id": "tete_en_bas",
+   "nom": "La tête en bas",
+   "famille": "Parcours",
+   "fait": "Passer du sol au plafond et du plafond au sol pour contourner ce qui bloque. On lit la salle dans les deux sens et on choisit sur quelle face franchir chaque obstacle.",
+   "reussite": "La niche du trésor n'est ouverte que d'une des deux faces.",
+   "mecaniques": [
+    "gravity_zone",
+    "lever",
+    "solid",
+    "spikes",
+    "door"
+   ],
+   "a_construire": "rien (zone de gravité jamais livrée : une salle d'essai d'abord ; plafond plein obligatoire)",
+   "variantes": [
+    "Les bandes : zones fixes alternées, on change de gravité en plein vol.",
+    "Le grand retournement : un levier bascule toute la salle, le même couloir se parcourt deux fois.",
+    "Le levier du plafond : celui qui ouvre la porte du sol n'est atteignable qu'à l'envers."
+   ],
+   "regions": [
+    "Les Jardins à l'envers",
+    "L'Archipel des lunes",
+    "Les Cavernes de cristal",
+    "Le Cœur de l'Outremonde"
+   ],
+   "recompense": "coffre visible dès l'entrée, éclats au plafond",
+   "duree_min": 3,
+   "frequence": "régulier",
+   "pret": true
+  },
+  {
+   "id": "tour_des_lunes",
+   "nom": "Le tour des lunes",
+   "famille": "Parcours",
+   "fait": "Faire le tour de petites planètes et sauter de l'une à l'autre. Le saut part droit vers le dehors : tout est dans le point de départ.",
+   "reussite": "Simple passage vers la dernière lune ; un tour complet ramasse la ceinture d'éclats.",
+   "mecaniques": [
+    "mini_planet",
+    "shard",
+    "spikes",
+    "cannon",
+    "grapple_point",
+    "moving_platform"
+   ],
+   "a_construire": "rien (petites planètes jamais livrées : une salle d'essai d'abord ; pouvoirs et attaques au repos dans leur champ)",
+   "variantes": [
+    "La chaîne de lunes : la bonne sortie est à un endroit précis de chaque lune.",
+    "La ceinture d'épines : on tourne en sautant par-dessus, dans les deux sens.",
+    "La lune cachée : on saute dans le vide en suivant une traînée d'éclats."
+   ],
+   "regions": [
+    "Les Jardins à l'envers",
+    "L'Archipel des lunes",
+    "Le Ciel des épaves"
+   ],
+   "recompense": "éclats en ceinture, fragment sur la lune isolée",
+   "duree_min": 3,
+   "frequence": "régulier",
+   "pret": true
+  },
+  {
+   "id": "butin_piege",
+   "nom": "Le butin piégé",
+   "famille": "Combat",
+   "fait": "Un trésor est posé en vue, sans garde. Dès que Nova le prend, les issues se ferment et les créatures surgissent : on choisit l'instant, donc on prépare la salle avant.",
+   "reussite": "Les portes se rouvrent ; le butin est déjà gardé, et la salle reste calme pour toujours.",
+   "mecaniques": [
+    "om_objet",
+    "om_coffre",
+    "heart_container",
+    "enemy",
+    "door",
+    "circuit",
+    "crumble_platform"
+   ],
+   "a_construire": "rien",
+   "variantes": [
+    "La fuite : une porte reste ouverte huit secondes ; filer sans combattre est permis.",
+    "Le sol cède : on tombe dans une fosse habitée et il faut remonter.",
+    "Le gardien du coffre : on ouvre avec sa propre clé, en sachant que cela réveille quelque chose."
+   ],
+   "regions": [
+    "Les Racines suspendues",
+    "Les Conduits",
+    "Les Sables creux",
+    "La Forge noyée",
+    "Les Lacs du dessous",
+    "La Cité des engrenages",
+    "Les Jardins à l'envers",
+    "Les Galeries de poussière",
+    "L'Archipel des lunes",
+    "Le Ciel des épaves",
+    "Les Cavernes de cristal",
+    "Le Cœur de l'Outremonde"
+   ],
+   "recompense": "le trésor lui-même : clé, objet, coffre",
+   "duree_min": 2,
+   "frequence": "régulier",
+   "pret": true
+  },
+  {
+   "id": "arene_changeante",
+   "nom": "L'arène qui se transforme",
+   "famille": "Combat",
+   "fait": "Tenir deux ou trois vagues dans une salle close dont le sol change après chacune. La bonne place de la première vague devient la mauvaise à la deuxième.",
+   "reussite": "La dernière vague tombe, les portes et l'alcôve s'ouvrent.",
+   "mecaniques": [
+    "combat_zone",
+    "enemy",
+    "door",
+    "circuit",
+    "crumble_platform",
+    "damage_zone",
+    "moving_platform",
+    "gravity_zone"
+   ],
+   "a_construire": "rien ; hors des passages obligés tant que la victoire n'est pas gardée",
+   "variantes": [
+    "Le sol s'ouvre : la dalle du centre disparaît, il reste deux bords.",
+    "La gravité bascule : Nova finit le combat depuis le plafond.",
+    "Le magma gagne : à chaque vague, un morceau de sol brûle ; les îlots sûrs rétrécissent."
+   ],
+   "regions": [
+    "Les Racines suspendues",
+    "Les Sables creux",
+    "La Forge noyée",
+    "Les Lacs du dessous",
+    "La Cité des engrenages",
+    "Les Jardins à l'envers",
+    "Le Ciel des épaves",
+    "Les Cavernes de cristal",
+    "Le Cœur de l'Outremonde"
+   ],
+   "recompense": "éclats ou coffre en fer",
+   "duree_min": 4,
+   "frequence": "régulier",
+   "pret": true
+  },
+  {
+   "id": "salle_piege",
+   "nom": "La salle-piège",
+   "famille": "Combat",
+   "fait": "Les créatures sont trop nombreuses pour la lame, mais la salle peut les vaincre. Nova sert d'appât, les attire au bon endroit, puis déclenche.",
+   "reussite": "Une lampe par créature tombée ; la dernière ouvre la porte.",
+   "mecaniques": [
+    "enemy",
+    "lever",
+    "door",
+    "crumble_platform",
+    "damage_zone",
+    "liquid",
+    "circuit"
+   ],
+   "a_construire": "rien (seuls la lave, l'acide et le magma blessent les créatures : ni pics, ni lasers, ni bombes posées)",
+   "variantes": [
+    "La trappe : tirer le levier quand elles sont dessus.",
+    "Le taureau : aucun levier ; faire charger la Bogue dans la fosse et s'écarter.",
+    "La coulée : le magma balaie le sol dix secondes, il faut être perché avant."
+   ],
+   "regions": [
+    "Les Racines suspendues",
+    "La Forge noyée",
+    "La Cité des engrenages"
+   ],
+   "recompense": "éclats, coffre en bois",
+   "duree_min": 3,
+   "frequence": "régulier",
+   "pret": true
+  },
+  {
+   "id": "pas_un_bruit",
+   "nom": "Pas un bruit",
+   "famille": "Combat",
+   "fait": "Traverser une salle semée de dalles sans en toucher aucune. Une dalle enfoncée ferme le trésor et réveille la garde.",
+   "reussite": "Trésor atteint grille ouverte, sans combat ; sinon, vaincre la garde rouvre : l'erreur coûte, elle ne bloque pas.",
+   "mecaniques": [
+    "pressure_plate",
+    "enemy",
+    "door",
+    "circuit",
+    "moving_platform",
+    "oneway",
+    "carry_block"
+   ],
+   "a_construire": "rien ; petit pour montrer les dormeurs (un ennemi endormi est invisible aujourd'hui : il surgit)",
+   "variantes": [
+    "Le plafond : tout le sol est piégé, on traverse par le haut.",
+    "L'alarme utile : on la sonne exprès, car la garde vaincue ouvre une seconde alcôve.",
+    "Le colis : on traverse avec une caisse qui, posée sur une dalle, sonne aussi."
+   ],
+   "regions": [
+    "Les Racines suspendues",
+    "Les Conduits",
+    "Les Sables creux",
+    "La Cité des engrenages",
+    "Les Galeries de poussière",
+    "Le Ciel des épaves"
+   ],
+   "recompense": "clé, coffre",
+   "duree_min": 2,
+   "frequence": "régulier",
+   "pret": true
+  },
+  {
+   "id": "tenir_bon",
+   "nom": "Tenir bon",
+   "famille": "Combat",
+   "fait": "Tirer le levier ferme la salle et lance un compte à rebours visible. Il faut survivre jusqu'au bout : esquiver vaut mieux que frapper.",
+   "reussite": "Le compte s'éteint, les portes et l'alcôve s'ouvrent.",
+   "mecaniques": [
+    "lever",
+    "circuit",
+    "door",
+    "enemy",
+    "laser",
+    "crumble_platform",
+    "pressure_plate"
+   ],
+   "a_construire": "rien",
+   "variantes": [
+    "La peau de chagrin : les plateformes tombent une à une.",
+    "Le poste de garde : rester sur une dalle ; chaque absence referme la grille.",
+    "La pluie de rayons : aucun ennemi, des lasers qui s'allument l'un après l'autre."
+   ],
+   "regions": [
+    "Les Racines suspendues",
+    "Les Conduits",
+    "Les Sables creux",
+    "La Forge noyée",
+    "Les Lacs du dessous",
+    "La Cité des engrenages",
+    "Les Jardins à l'envers",
+    "Les Galeries de poussière",
+    "Les Cavernes de cristal"
+   ],
+   "recompense": "clé, coffre en fer, éclats",
+   "duree_min": 2,
+   "frequence": "régulier",
+   "pret": true
+  },
+  {
+   "id": "champion",
+   "nom": "Le champion",
+   "famille": "Combat",
+   "fait": "Affronter une seule créature hors norme, avec un nom et une barre. On apprend sa défense particulière, puis on l'exploite.",
+   "reussite": "La grille s'ouvre sur une clé d'argent ; le champion ne revient jamais.",
+   "mecaniques": [
+    "enemy",
+    "combat_zone",
+    "door",
+    "om_objet",
+    "om_coffre",
+    "solid"
+   ],
+   "a_construire": "petit : une créature-champion par région (données et dessins), rien dans le moteur ; un test à élargir, qui compte aujourd'hui un seul boss par région",
+   "variantes": [
+    "L'écorcé : une armure à casser, passer derrière lui.",
+    "La garde de face : tourner plus vite qu'il ne se retourne.",
+    "Le rôdeur : sa ronde traverse deux ou trois salles ; on choisit où l'affronter, ou on passe dans son dos."
+   ],
+   "regions": [
+    "Les Racines suspendues",
+    "Les Conduits",
+    "Les Sables creux",
+    "La Forge noyée",
+    "Les Lacs du dessous",
+    "La Cité des engrenages",
+    "Les Jardins à l'envers",
+    "Les Galeries de poussière",
+    "L'Archipel des lunes",
+    "Le Ciel des épaves",
+    "Les Cavernes de cristal"
+   ],
+   "recompense": "clé d'argent ou coffre en fer",
+   "duree_min": 4,
+   "frequence": "rare",
+   "pret": false
+  },
+  {
+   "id": "meute",
+   "nom": "La tête de la meute",
+   "famille": "Combat",
+   "fait": "Un groupe est invincible, ou se renouvelle sans fin, tant qu'une cible précise tient debout. On la repère, puis on perce jusqu'à elle.",
+   "reussite": "La cible tombe, le reste s'écroule ou fuit ; la sortie ne dépend que d'elle.",
+   "mecaniques": [
+    "enemy",
+    "door",
+    "circuit",
+    "combat_zone"
+   ],
+   "a_construire": "petit : trois rôles de créature par région (chef, nid, jumeaux) ; le moteur sait déjà les jouer, aucune créature livrée ne s'en sert",
+   "variantes": [
+    "Le chef en retrait : passer par-dessus la mêlée pour l'atteindre.",
+    "Le nid : une source fait naître des créatures sans fin ; les combattre ne sert à rien, il faut la détruire.",
+    "Les jumeaux : l'un relève l'autre ; les user ensemble, les achever à quelques secondes d'écart."
+   ],
+   "regions": [
+    "Les Racines suspendues",
+    "Les Conduits",
+    "Les Sables creux",
+    "La Forge noyée",
+    "Les Lacs du dessous",
+    "La Cité des engrenages",
+    "Les Jardins à l'envers",
+    "Les Galeries de poussière",
+    "L'Archipel des lunes",
+    "Le Ciel des épaves",
+    "Les Cavernes de cristal",
+    "Le Cœur de l'Outremonde"
+   ],
+   "recompense": "éclats, coffre en bois",
+   "duree_min": 3,
+   "frequence": "régulier",
+   "pret": false
+  },
+  {
+   "id": "fuyard",
+   "nom": "Le fuyard",
+   "famille": "Combat",
+   "fait": "Une créature craintive porte le trésor et s'éloigne dès qu'elle voit Nova. On la rabat vers un cul-de-sac ou on lui coupe la route par le haut.",
+   "reussite": "Elle tombe, la grille du trésor s'ouvre.",
+   "mecaniques": [
+    "enemy",
+    "door",
+    "lever",
+    "circuit"
+   ],
+   "a_construire": "petit : une créature craintive par région (fuite de 480 px au plus, déjà dans le moteur)",
+   "variantes": [
+    "La souricière : fermer deux portes au levier avant de l'approcher.",
+    "Le terrier : elle se téléporte, il faut viser l'endroit où elle arrive.",
+    "La troupe : trois fuyards, un seul porte la clé."
+   ],
+   "regions": [
+    "Les Racines suspendues",
+    "Les Sables creux",
+    "Le Ciel des épaves"
+   ],
+   "recompense": "éclats en nombre, parfois une clé",
+   "duree_min": 2,
+   "frequence": "régulier",
+   "pret": false
+  },
+  {
+   "id": "ombre_suiveuse",
+   "nom": "Celle qui te suit",
+   "famille": "Combat",
+   "fait": "Une ombre refait exactement le chemin de Nova, une seconde et demie derrière elle. Ni s'arrêter ni revenir sur ses pas : on dessine une boucle propre en touchant les dalles de la salle.",
+   "reussite": "La dernière dalle ouvre la sortie et l'ombre se dissipe.",
+   "mecaniques": [
+    "enemy",
+    "pressure_plate",
+    "circuit",
+    "door"
+   ],
+   "a_construire": "petit : une seule créature-ombre, réutilisable partout (la mécanique `shadow` existe, jamais livrée)",
+   "variantes": [
+    "Le cul-de-sac : il faut prévoir sa boucle avant d'y entrer.",
+    "L'ombre fragile : se retourner au bon moment et la frapper.",
+    "Deux retards : une ombre à une seconde, une autre à trois."
+   ],
+   "regions": [
+    "La Cité des engrenages",
+    "Les Jardins à l'envers",
+    "Les Galeries de poussière",
+    "Le Cœur de l'Outremonde"
+   ],
+   "recompense": "clé de cristal, fragment de réceptacle",
+   "duree_min": 2,
+   "frequence": "rare",
+   "pret": false
+  },
+  {
+   "id": "portes_en_bascule",
+   "nom": "Les portes en bascule",
+   "famille": "Énigmes",
+   "fait": "Chaque levier ouvre certaines portes et en ferme d'autres. Trouver la combinaison qui ouvre le chemin du trésor, en allant et venant.",
+   "reussite": "Toutes les portes du chemin sont ouvertes en même temps ; le coffre est au bout.",
+   "mecaniques": [
+    "lever",
+    "door",
+    "solid",
+    "oneway",
+    "moving_platform",
+    "laser"
+   ],
+   "a_construire": "rien (le générateur essaie toutes les positions et ne garde que ce qui se résout en trois coups ou plus)",
+   "variantes": [
+    "Tout sous les yeux : trois leviers, quatre portes, une seule salle.",
+    "Le levier enfermé : un levier est derrière une porte qu'il faut d'abord ouvrir.",
+    "Ponts et rayons : les leviers lancent des plateformes et coupent des lasers au lieu d'ouvrir."
+   ],
+   "regions": [
+    "Les Racines suspendues",
+    "Les Conduits",
+    "La Forge noyée",
+    "Les Lacs du dessous",
+    "La Cité des engrenages",
+    "Les Jardins à l'envers",
+    "Les Galeries de poussière",
+    "Les Cavernes de cristal"
+   ],
+   "recompense": "clé d'argent ou coffre",
+   "duree_min": 4,
+   "frequence": "régulier",
+   "pret": true
+  },
+  {
+   "id": "code_des_cristaux",
+   "nom": "Le code des cristaux",
+   "famille": "Énigmes",
+   "fait": "Un indice est donné par le décor : cristaux allumés, hauteurs, nombre de fleurs. On le cherche, on le comprend, puis on le recopie avec des leviers ou des dalles.",
+   "reussite": "Une grille s'ouvre par étape juste ; la dernière libère le trésor.",
+   "mecaniques": [
+    "lever",
+    "pressure_plate",
+    "circuit",
+    "door",
+    "key_door",
+    "decor",
+    "light"
+   ],
+   "a_construire": "rien (l'ordre imposé se fait par assemblage de circuits et de grilles : à éprouver en premier)",
+   "variantes": [
+    "Le miroir : la moitié gauche de la salle est le modèle, la droite est à remettre en symétrie.",
+    "L'ordre des cloches : quatre dalles à fouler dans le bon ordre.",
+    "L'indice ailleurs : la fresque est dans la salle voisine, il faut s'en souvenir."
+   ],
+   "regions": [
+    "Les Racines suspendues",
+    "Les Jardins à l'envers",
+    "Les Cavernes de cristal"
+   ],
+   "recompense": "fragment de réceptacle, clé de cristal",
+   "duree_min": 3,
+   "frequence": "rare",
+   "pret": true
+  },
+  {
+   "id": "caisse_porteuse",
+   "nom": "La caisse porteuse",
+   "famille": "Énigmes",
+   "fait": "Soulever une caisse, la porter, la lancer, et la poser là où elle sert : sur une dalle, comme marche, ou devant un rayon.",
+   "reussite": "La dalle reste enfoncée, la porte reste ouverte, Nova passe.",
+   "mecaniques": [
+    "carry_block",
+    "pressure_plate",
+    "door",
+    "laser",
+    "balance"
+   ],
+   "a_construire": "rien ; petit pour un vrai bouton « remettre la caisse » : transmettre l'action `reset` (elle existe, les événements ne la passent pas)",
+   "variantes": [
+    "Une caisse, deux dalles : tenir l'une soi-même, l'autre avec la caisse, dans le bon ordre.",
+    "Le bouclier : la caisse coupe le rayon d'un laser et ouvre un couloir.",
+    "Le contrepoids : charger un plateau de la balance pour monter sur l'autre."
+   ],
+   "regions": [
+    "Les Racines suspendues",
+    "Les Conduits",
+    "Les Sables creux",
+    "La Forge noyée",
+    "Les Lacs du dessous",
+    "La Cité des engrenages",
+    "Les Galeries de poussière",
+    "Le Ciel des épaves",
+    "Les Cavernes de cristal"
+   ],
+   "recompense": "clé, coffre",
+   "duree_min": 4,
+   "frequence": "régulier",
+   "pret": true
+  },
+  {
+   "id": "longue_meche",
+   "nom": "La longue mèche",
+   "famille": "Énigmes",
+   "fait": "Une bombe posée s'allume quand Nova la touche. Choisir laquelle allumer pour ouvrir le mur fissuré, puis s'écarter à temps.",
+   "reussite": "Le mur éclate et découvre une chambre.",
+   "mecaniques": [
+    "bomb",
+    "cracked_wall",
+    "lever",
+    "door"
+   ],
+   "a_construire": "rien ; petit pour que la Bombe du sac brise aussi ces murs (elle ne le fait pas aujourd'hui)",
+   "variantes": [
+    "Réaction en chaîne : trois bombes, trois murs, on court derrière les murs qui tombent.",
+    "À distance : un levier allume une bombe enfermée ; trouver lequel.",
+    "Le bon mur : une seule fissure sur trois mène au trésor."
+   ],
+   "regions": [
+    "Les Conduits",
+    "La Forge noyée",
+    "Les Cavernes de cristal"
+   ],
+   "recompense": "coffre, bombes pour le sac",
+   "duree_min": 3,
+   "frequence": "régulier",
+   "pret": true
+  },
+  {
+   "id": "dedale_tuyaux",
+   "nom": "Le dédale des tuyaux",
+   "famille": "Énigmes",
+   "fait": "La salle est coupée en compartiments fermés, reliés seulement par des tuyaux. On dresse la carte dans sa tête pour atteindre celui du trésor.",
+   "reussite": "Nova sort dans le bon compartiment ; un tuyau ramène toujours au début.",
+   "mecaniques": [
+    "pipe",
+    "portal",
+    "solid",
+    "door",
+    "lever"
+   ],
+   "a_construire": "rien",
+   "variantes": [
+    "Tuyaux muets : tous pareils, on apprend en essayant.",
+    "Portails de couleur : les couleurs disent les paires, il faut entrer avec le bon élan.",
+    "Le tuyau condamné : sa grille s'ouvre depuis un autre compartiment."
+   ],
+   "regions": [
+    "Les Conduits",
+    "L'Archipel des lunes",
+    "Les Cavernes de cristal"
+   ],
+   "recompense": "coffre, clé",
+   "duree_min": 4,
+   "frequence": "régulier",
+   "pret": true
+  },
+  {
+   "id": "rouge_ou_bleu",
+   "nom": "Rouge ou bleu",
+   "famille": "Énigmes",
+   "fait": "Toucher le cristal échange deux mondes : les blocs rouges se vident quand les bleus se remplissent. On choisit quand basculer pour avoir un sol devant soi.",
+   "reussite": "Nova atteint le trésor en ayant basculé au bon endroit.",
+   "mecaniques": [
+    "color_block",
+    "color_switch"
+   ],
+   "a_construire": "petit : limiter la bascule à la salle (aujourd'hui elle retourne tous les blocs du monde entier)",
+   "variantes": [
+    "Deux étages : le cristal du bas prépare le haut.",
+    "Bascule en vol : le cristal est au milieu du saut, on atterrit sur ce qui n'existait pas.",
+    "La cage : la bascule ouvre devant et ferme derrière."
+   ],
+   "regions": [
+    "La Cité des engrenages",
+    "Les Jardins à l'envers",
+    "Les Cavernes de cristal"
+   ],
+   "recompense": "coffre, éclats",
+   "duree_min": 3,
+   "frequence": "régulier",
+   "pret": false
+  },
+  {
+   "id": "echo_de_soi",
+   "nom": "À deux avec soi-même",
+   "famille": "Énigmes",
+   "fait": "La salle repart en arrière toutes les dix à quinze secondes et un écho de Nova rejoue ce qu'elle vient de faire. Elle tient d'abord la dalle pour l'écho, puis passe la porte pendant que l'écho la tient.",
+   "reussite": "Elle franchit la porte que son écho lui ouvre.",
+   "mecaniques": [
+    "time_loop",
+    "nova_echo",
+    "pressure_plate",
+    "lever",
+    "door"
+   ],
+   "a_construire": "rien (déjà utilisé dans un raid ; l'écho ne sait ni utiliser un pouvoir ni porter une caisse)",
+   "variantes": [
+    "Tenir la porte : une dalle, une porte.",
+    "Double dalle : Nova et l'écho sur deux dalles en même temps.",
+    "Le relais : l'écho tire le levier lointain pendant que Nova attend à la porte."
+   ],
+   "regions": [
+    "La Cité des engrenages",
+    "Les Galeries de poussière",
+    "Le Cœur de l'Outremonde"
+   ],
+   "recompense": "fragment de réceptacle, coffre en cristal",
+   "duree_min": 5,
+   "frequence": "rare",
+   "pret": true
+  },
+  {
+   "id": "eau_a_regler",
+   "nom": "L'eau à la bonne hauteur",
+   "famille": "Énigmes",
+   "fait": "Des leviers montent et baissent l'eau. Haute, elle porte Nova vers les corniches ; basse, elle découvre les passages du fond : on visite la salle dans ses deux états.",
+   "reussite": "La porte du fond est ouverte et l'eau au niveau voulu.",
+   "mecaniques": [
+    "tide",
+    "liquid",
+    "lever",
+    "door",
+    "current"
+   ],
+   "a_construire": "rien (marée jamais livrée : une salle d'essai d'abord ; ni souffle ni noyade dans le moteur)",
+   "variantes": [
+    "L'ascenseur : le bon levier est noyé, il faut nager jusqu'à lui et se poser au fond.",
+    "Deux bassins : un levier vide l'un et remplit l'autre.",
+    "Le gué de lave : baisser la lave découvre un passage ; jamais sans prévenir."
+   ],
+   "regions": [
+    "Les Conduits",
+    "La Forge noyée",
+    "Les Lacs du dessous",
+    "Le Cœur de l'Outremonde"
+   ],
+   "recompense": "coffre, cœur",
+   "duree_min": 4,
+   "frequence": "régulier",
+   "pret": true
+  },
+  {
+   "id": "tresor_sous_verre",
+   "nom": "Le trésor sous verre",
+   "famille": "Secrets",
+   "fait": "Nova voit un trésor qu'elle ne peut pas encore prendre et lit ce qui lui manque. Son geste : retenir l'endroit, aller chercher la réponse ailleurs, revenir.",
+   "reussite": "La barrière cède, le trésor est pris et ne revient pas.",
+   "mecaniques": [
+    "power_gate",
+    "grapple_point",
+    "updraft",
+    "om_coffre",
+    "heart_container",
+    "color_key",
+    "key_door",
+    "sign",
+    "light"
+   ],
+   "a_construire": "rien ; pour la clé de couleur, quatre grilles au plus dans tout le monde tant qu'une clé ouvre partout (petit : la limiter à sa région)",
+   "variantes": [
+    "La serrure à pouvoir : le symbole du pouvoir manquant flotte sur la barrière.",
+    "La clé d'à côté : la clé est deux ou trois salles plus loin, au bout d'une boucle.",
+    "Deux coffres, une clé : les tablettes disent ce qu'ils contiennent, on choisit, et on reviendra pour l'autre."
+   ],
+   "regions": [
+    "Le Seuil",
+    "Les Racines suspendues",
+    "Les Conduits",
+    "Les Sables creux",
+    "La Forge noyée",
+    "Les Lacs du dessous",
+    "La Cité des engrenages",
+    "Les Jardins à l'envers",
+    "Les Galeries de poussière",
+    "L'Archipel des lunes",
+    "Le Ciel des épaves",
+    "Les Cavernes de cristal"
+   ],
+   "recompense": "coffre, cœur, fragment de réceptacle",
+   "duree_min": 3,
+   "frequence": "régulier",
+   "pret": true
+  },
+  {
+   "id": "mur_qui_ment",
+   "nom": "Le mur qui ment",
+   "famille": "Secrets",
+   "fait": "La salle paraît vide ou sans issue. On cherche ce qui cloche, et on traverse le bon mur.",
+   "reussite": "Le mur devient transparent, le message de secret s'affiche.",
+   "mecaniques": [
+    "solid",
+    "secret_area",
+    "sign",
+    "light",
+    "decor",
+    "shard",
+    "hit_block",
+    "pipe"
+   ],
+   "a_construire": "rien (petit au générateur : poser d'abord la cache, puis écrire la phrase d'après ce qui existe vraiment)",
+   "variantes": [
+    "La trace : un éclat à moitié pris dans la pierre, une lumière sans source.",
+    "L'intrus : quatre alcôves semblables, une seule diffère.",
+    "La phrase lue ailleurs : trois tablettes dans trois salles, chacune nomme la suivante."
+   ],
+   "regions": [
+    "Le Seuil",
+    "Les Racines suspendues",
+    "Les Conduits",
+    "Les Sables creux",
+    "La Forge noyée",
+    "Les Lacs du dessous",
+    "La Cité des engrenages",
+    "Les Jardins à l'envers",
+    "Les Galeries de poussière",
+    "L'Archipel des lunes",
+    "Les Cavernes de cristal"
+   ],
+   "recompense": "cœur, clé de cristal, éclats",
+   "duree_min": 2,
+   "frequence": "régulier",
+   "pret": true
+  },
+  {
+   "id": "lueurs_perdues",
+   "nom": "Les lueurs perdues",
+   "famille": "Secrets",
+   "fait": "La salle est noire. On avance de lueur en lueur et on la rallume morceau par morceau pour voir où aller.",
+   "reussite": "Le dernier levier révèle la traînée qui mène au trésor.",
+   "mecaniques": [
+    "dark_zone",
+    "light",
+    "lever",
+    "energy_orb",
+    "laser",
+    "checkpoint",
+    "enemy"
+   ],
+   "a_construire": "rien ; petit pour une vraie lampe qui s'allume, moyen pour la Lanterne portée",
+   "variantes": [
+    "La traînée : chaque levier montre la suite du chemin.",
+    "Le balayage : la seule lumière est un laser qui clignote ; mémoriser pendant l'éclair, avancer pendant le noir.",
+    "Les yeux : certaines lueurs sont des créatures."
+   ],
+   "regions": [
+    "Les Conduits",
+    "Les Sables creux",
+    "Les Galeries de poussière"
+   ],
+   "recompense": "éclats, clé",
+   "duree_min": 4,
+   "frequence": "régulier",
+   "pret": true
+  },
+  {
+   "id": "halte",
+   "nom": "La halte",
+   "famille": "Exploration et repos",
+   "fait": "Nova souffle, se soigne, regarde et choisit la suite. Aucun danger dans la salle.",
+   "reussite": "Aucune : simple passage ; la balise s'allume.",
+   "mecaniques": [
+    "checkpoint",
+    "health_orb",
+    "sign",
+    "light",
+    "emitter",
+    "lever",
+    "door",
+    "ladder"
+   ],
+   "a_construire": "rien",
+   "variantes": [
+    "La clairière : une balise au bord du chemin.",
+    "La croisée : trois ou quatre sorties qui disent ce qu'elles promettent ; un levier ouvre une route et ferme l'autre.",
+    "Le belvédère : on grimpe à une longue-vue ; l'image part vers un lieu encore hors d'atteinte, puis revient."
+   ],
+   "regions": [
+    "Le Seuil",
+    "Les Racines suspendues",
+    "Les Conduits",
+    "Les Sables creux",
+    "La Forge noyée",
+    "Les Lacs du dessous",
+    "La Cité des engrenages",
+    "Les Jardins à l'envers",
+    "Les Galeries de poussière",
+    "L'Archipel des lunes",
+    "Le Ciel des épaves",
+    "Les Cavernes de cristal",
+    "Le Cœur de l'Outremonde"
+   ],
+   "recompense": "soin, balise, un renseignement vrai",
+   "duree_min": 1,
+   "frequence": "courant",
+   "pret": true
+  },
+  {
+   "id": "etal",
+   "nom": "L'étal",
+   "famille": "Exploration et repos",
+   "fait": "Dépenser sa bourse et comparer ce qu'on peut porter : clé, fiole, bombe ou rien.",
+   "reussite": "L'achat lui-même.",
+   "mecaniques": [
+    "om_marchand",
+    "sign",
+    "door",
+    "enemy",
+    "circuit"
+   ],
+   "a_construire": "rien pour un autre étal de Lumen ; petit par boutique nouvelle (articles et dessin) ; moyen pour le Marchand errant",
+   "variantes": [
+    "L'étal fixe : au bout d'un détour, jamais loin d'une balise.",
+    "Le marchand assiégé : battre les créatures relève sa grille.",
+    "Le Marchand errant (plus tard) : le trouver est le jeu."
+   ],
+   "regions": [
+    "Le Seuil",
+    "Les Racines suspendues",
+    "Les Conduits",
+    "Les Sables creux",
+    "La Forge noyée",
+    "Les Lacs du dessous",
+    "La Cité des engrenages",
+    "Les Jardins à l'envers",
+    "Les Galeries de poussière",
+    "L'Archipel des lunes",
+    "Le Ciel des épaves",
+    "Les Cavernes de cristal"
+   ],
+   "recompense": "ce qu'on achète",
+   "duree_min": 2,
+   "frequence": "rare",
+   "pret": true
+  },
+  {
+   "id": "passage_retour",
+   "nom": "Le passage retour",
+   "famille": "Exploration et repos",
+   "fait": "Nova arrive par l'autre côté d'un mur déjà vu, le reconnaît et ouvre un raccourci vers une balise.",
+   "reussite": "Elle ressort dans une salle connue.",
+   "mecaniques": [
+    "pipe",
+    "door",
+    "lever",
+    "zipline",
+    "moving_platform",
+    "portal",
+    "carry_block",
+    "pressure_plate"
+   ],
+   "a_construire": "rien pour le toboggan (un tuyau sans lien est déjà un sens unique) ; moyen pour une porte qui reste ouverte : la mémoire des salles",
+   "variantes": [
+    "Le toboggan : tuyau ou tyrolienne, retour seulement.",
+    "La grille : un levier du côté intérieur l'ouvre dans les deux sens.",
+    "La porte jumelle : apporter une caisse au socle réveille un portail vers une salle lointaine."
+   ],
+   "regions": [
+    "Le Seuil",
+    "Les Racines suspendues",
+    "Les Conduits",
+    "Les Sables creux",
+    "La Forge noyée",
+    "Les Lacs du dessous",
+    "La Cité des engrenages",
+    "Les Jardins à l'envers",
+    "Les Galeries de poussière",
+    "L'Archipel des lunes",
+    "Le Ciel des épaves",
+    "Les Cavernes de cristal",
+    "Le Cœur de l'Outremonde"
+   ],
+   "recompense": "le raccourci",
+   "duree_min": 2,
+   "frequence": "régulier",
+   "pret": true
+  },
+  {
+   "id": "chantier",
+   "nom": "Le chantier abandonné",
+   "famille": "Exploration et repos",
+   "fait": "Apporter des matériaux et remettre un lieu en état : la salle change pour toujours. On revient avec ce qu'il faut.",
+   "reussite": "Le pont, la fontaine ou le logis est réparé et sert.",
+   "mecaniques": [
+    "sign",
+    "door",
+    "moving_platform",
+    "om_marchand"
+   ],
+   "a_construire": "moyen, après la base : un objet du monde qui prend N objets du sac, et la mémoire des salles",
+   "variantes": [
+    "Le pont : il ouvre une branche.",
+    "La fontaine : la salle devient une halte.",
+    "Le logis : son occupant part tenir boutique au Seuil."
+   ],
+   "regions": [
+    "Le Seuil",
+    "La Forge noyée",
+    "Le Ciel des épaves"
+   ],
+   "recompense": "la salle transformée, un plan",
+   "duree_min": 3,
+   "frequence": "rare",
+   "pret": false
+  },
+  {
+   "id": "constellation",
+   "nom": "La constellation",
+   "famille": "Défis facultatifs",
+   "fait": "Toucher les étoiles de la salle ; chacune allume une lampe au-dessus de la porte. On trace un parcours qui passe partout.",
+   "reussite": "Le compte est bon, la porte s'ouvre.",
+   "mecaniques": [
+    "energy_orb",
+    "circuit",
+    "door",
+    "crumble_platform",
+    "bud",
+    "light"
+   ],
+   "a_construire": "rien (des orbes d'énergie, jamais des éclats : un éclat déjà pris ne revient pas et bloquerait la porte)",
+   "variantes": [
+    "Cinq sur huit : on choisit les étoiles les moins chères.",
+    "Le fil : une seule est visible, chacune fait paraître la suivante, jusqu'à une cache.",
+    "L'éclosion : elles sont sur des fleurs qui s'ouvrent à l'approche et se referment."
+   ],
+   "regions": [
+    "Le Seuil",
+    "Les Racines suspendues",
+    "Les Conduits",
+    "Les Sables creux",
+    "La Forge noyée",
+    "Les Lacs du dessous",
+    "La Cité des engrenages",
+    "Les Jardins à l'envers",
+    "Les Galeries de poussière",
+    "L'Archipel des lunes",
+    "Le Ciel des épaves",
+    "Les Cavernes de cristal"
+   ],
+   "recompense": "clé, éclats ou raccourci",
+   "duree_min": 3,
+   "frequence": "régulier",
+   "pret": true
+  },
+  {
+   "id": "trois_grilles",
+   "nom": "Les trois grilles",
+   "famille": "Défis facultatifs",
+   "fait": "Un levier ouvre trois grilles au bout du parcours ; elles se referment l'une après l'autre. On recommence pour mieux faire.",
+   "reussite": "La grille atteinte est la médaille : bronze, argent ou or, chacune avec sa récompense gardée.",
+   "mecaniques": [
+    "lever",
+    "door",
+    "conveyor",
+    "boost_pad",
+    "energy_orb",
+    "circuit"
+   ],
+   "a_construire": "rien pour jouer ; moyen pour garder et montrer la médaille : la mémoire des salles",
+   "variantes": [
+    "La course : aller vite, proprement.",
+    "La cueillette : toucher toutes les étoiles avant la fermeture, dans l'ordre qu'on veut.",
+    "L'aller-retour : le levier est au fond, le chemin du retour n'est pas celui de l'aller."
+   ],
+   "regions": [
+    "Les Racines suspendues",
+    "Les Conduits",
+    "Les Sables creux",
+    "La Forge noyée",
+    "Les Lacs du dessous",
+    "La Cité des engrenages",
+    "Les Jardins à l'envers",
+    "Les Galeries de poussière",
+    "L'Archipel des lunes",
+    "Le Ciel des épaves",
+    "Les Cavernes de cristal"
+   ],
+   "recompense": "bronze 5 éclats, argent une clé, or un fragment de réceptacle",
+   "duree_min": 4,
+   "frequence": "rare",
+   "pret": true
+  },
+  {
+   "id": "epreuve_du_pouvoir",
+   "nom": "L'épreuve du pouvoir",
+   "famille": "Défis facultatifs",
+   "fait": "Un parcours pensé pour un seul pouvoir, celui de la région. Le geste est répété, varié, puis combiné au saut.",
+   "reussite": "La porte du fond s'ouvre, le trésor est derrière.",
+   "mecaniques": [
+    "power_unlock",
+    "power_gate",
+    "grapple_point",
+    "updraft",
+    "receptor",
+    "door",
+    "circuit"
+   ],
+   "a_construire": "rien ; un tracé à écrire par pouvoir (petit chacun)",
+   "variantes": [
+    "La leçon : juste après le sanctuaire, trois passages sans danger.",
+    "Sans toucher terre : le pouvoir enchaîné, avec la règle du sol interdit.",
+    "Le détournement : le pouvoir sert à autre chose que son usage évident."
+   ],
+   "regions": [
+    "Les Racines suspendues",
+    "Les Conduits",
+    "Les Sables creux",
+    "La Forge noyée",
+    "Les Lacs du dessous",
+    "La Cité des engrenages",
+    "Les Jardins à l'envers",
+    "Les Galeries de poussière",
+    "L'Archipel des lunes",
+    "Le Ciel des épaves",
+    "Les Cavernes de cristal",
+    "Le Cœur de l'Outremonde"
+   ],
+   "recompense": "coffre de fer ou de cristal, éclats pour la leçon",
+   "duree_min": 4,
+   "frequence": "rare",
+   "pret": true
+  },
+  {
+   "id": "grand_repere",
+   "nom": "Le grand repère",
+   "famille": "Salles uniques",
+   "fait": "Découvrir une salle dessinée à la main, unique au monde, et y faire la chose qu'on ne fait que là.",
+   "reussite": "Le lieu répond : il s'ouvre, s'éteint ou se met en marche.",
+   "mecaniques": [
+    "flash_vine",
+    "clock_hand",
+    "hour_clock",
+    "tide",
+    "mini_planet"
+   ],
+   "a_construire": "rien pour une salle d'une ou deux cases de large ; moyen (une fois) pour les salles hautes ; une fonction écrite à la main par salle",
+   "variantes": [
+    "Racines, l'arbre creux : le grimper de l'intérieur.",
+    "Cité, la grande horloge : passer sur les aiguilles à la bonne heure.",
+    "Lacs, le barrage : vider le lac pour visiter le fond."
+   ],
+   "regions": [
+    "Le Seuil",
+    "Les Racines suspendues",
+    "Les Conduits",
+    "Les Sables creux",
+    "La Forge noyée",
+    "Les Lacs du dessous",
+    "La Cité des engrenages",
+    "Les Jardins à l'envers",
+    "Les Galeries de poussière",
+    "L'Archipel des lunes",
+    "Le Ciel des épaves",
+    "Les Cavernes de cristal",
+    "Le Cœur de l'Outremonde"
+   ],
+   "recompense": "relique ou réceptacle",
+   "duree_min": 7,
+   "frequence": "unique",
+   "pret": true
+  },
+  {
+   "id": "antre_du_gardien",
+   "nom": "L'antre du gardien",
+   "famille": "Salles uniques",
+   "fait": "Affronter le gardien de la région dans une arène faite pour lui. On apprend ses attaques, puis on s'en sert.",
+   "reussite": "Le gardien est vaincu pour toujours ; sa récompense paraît.",
+   "mecaniques": [
+    "combat_zone",
+    "enemy",
+    "door",
+    "heart_container",
+    "camera_zone"
+   ],
+   "a_construire": "rien pour l'arène fermée (déjà livrée aux Racines) ; un gardien et son arène par région",
+   "variantes": [
+    "L'arène fermée : celle des Racines, livrée.",
+    "L'arène à étages : le gardien change de niveau, il faut le suivre.",
+    "Le terrain est l'arme : la mécanique de la région sert à le découvrir."
+   ],
+   "regions": [
+    "Les Racines suspendues",
+    "Les Conduits",
+    "Les Sables creux",
+    "La Forge noyée",
+    "Les Lacs du dessous",
+    "La Cité des engrenages",
+    "Les Jardins à l'envers",
+    "Les Galeries de poussière",
+    "L'Archipel des lunes",
+    "Le Ciel des épaves",
+    "Les Cavernes de cristal",
+    "Le Cœur de l'Outremonde"
+   ],
+   "recompense": "une forme, un plan ou une clé",
+   "duree_min": 8,
+   "frequence": "unique",
+   "pret": true
+  },
+  {
+   "id": "tresse",
+   "nom": "La tresse",
+   "famille": "Salles uniques",
+   "fait": "Deux types déjà connus, venus de deux régions, sont noués dans la même salle : chaque moitié ouvre l'autre. On passe de l'un à l'autre sans arrêt.",
+   "reussite": "Les deux bouts se rejoignent, la porte centrale s'ouvre.",
+   "mecaniques": [
+    "circuit",
+    "door",
+    "lever",
+    "pressure_plate"
+   ],
+   "a_construire": "rien de plus que les deux types noués ; chaque tresse est dessinée à la main",
+   "variantes": [
+    "L'un ouvre l'autre : quatre étapes alternées, une énigme, un parcours, une énigme, un parcours.",
+    "L'un dans l'autre : régler l'eau pendant qu'on porte une caisse.",
+    "À rebours : on commence par la fin d'un type qu'on croit connaître."
+   ],
+   "regions": [
+    "Le Cœur de l'Outremonde"
+   ],
+   "recompense": "relique, réceptacle",
+   "duree_min": 6,
+   "frequence": "rare",
+   "pret": true
+  },
+  {
+   "id": "dans_la_machine",
+   "nom": "Dans la machine",
+   "famille": "Formes et compagnons",
+   "fait": "En Mini, le décor devient géant : galeries d'une case, sauts plus bas, un coup coûte deux cœurs. On se faufile et on évite tout.",
+   "reussite": "La sortie est de l'autre côté du mur que Nova normale ne pouvait que regarder.",
+   "mecaniques": [
+    "solid",
+    "pipe",
+    "gear",
+    "spikes",
+    "lever"
+   ],
+   "a_construire": "gros : le système des formes (déjà décidé, étape 3) ; la salle elle-même est petite",
+   "variantes": [
+    "Les coulisses : la même salle vue de l'intérieur de ses murs.",
+    "Le mécanisme : débloquer de l'intérieur une machine vue de l'extérieur.",
+    "Le mauvais moment : reprendre sa taille au bon endroit, pas avant."
+   ],
+   "regions": [
+    "Les Conduits",
+    "La Cité des engrenages"
+   ],
+   "recompense": "coffre, salle cachée",
+   "duree_min": 4,
+   "frequence": "régulier",
+   "pret": false
+  },
+  {
+   "id": "salle_ensevelie",
+   "nom": "La salle ensevelie",
+   "famille": "Formes et compagnons",
+   "fait": "En Foreuse, creuser sa propre route dans la terre meuble vers une salle dont on ne voit que des indices. Chaque galerie reste : on dessine le chemin.",
+   "reussite": "La galerie débouche dans la salle enterrée.",
+   "mecaniques": [
+    "solid",
+    "shard",
+    "light"
+   ],
+   "a_construire": "gros : la forme Foreuse et la terre meuble (aucun type du moteur aujourd'hui)",
+   "variantes": [
+    "Le sondage : des lueurs sous le sable indiquent où creuser.",
+    "Ce qui tombe : creuser sous une caisse ou une créature la fait descendre.",
+    "La terre comptée : on ne peut creuser que tant de cases avant de revenir à l'air."
+   ],
+   "regions": [
+    "Les Sables creux"
+   ],
+   "recompense": "clé de région, coffre, relique",
+   "duree_min": 5,
+   "frequence": "courant",
+   "pret": false
+  },
+  {
+   "id": "grande_casse",
+   "nom": "La grande casse",
+   "famille": "Formes et compagnons",
+   "fait": "En Géante, tout ce qu'on touche se brise, mais on saute peu. On choisit quoi casser pour se garder un escalier.",
+   "reussite": "Le barrage cède, ou la dernière corniche tient encore.",
+   "mecaniques": [
+    "cracked_wall",
+    "solid",
+    "enemy"
+   ],
+   "a_construire": "gros : la forme Géante ; puis petit : murs et sols fissurés sensibles à son pas",
+   "variantes": [
+    "L'escalier fragile : casser dans le mauvais ordre coupe la route (tout revient en sortant).",
+    "Le barrage : ouvrir la voie de l'eau pour la salle d'après.",
+    "La piétineuse : les créatures fuient, on les pousse là où elles servent."
+   ],
+   "regions": [
+    "Les Racines suspendues",
+    "La Forge noyée",
+    "Les Lacs du dessous"
+   ],
+   "recompense": "coffre en fer, passage",
+   "duree_min": 3,
+   "frequence": "régulier",
+   "pret": false
+  },
+  {
+   "id": "passer_inapercu",
+   "nom": "Passer inaperçu",
+   "famille": "Formes et compagnons",
+   "fait": "En Ombre, avancer lentement sous les yeux des gardes et à travers les grilles, en évitant la lumière. On observe, on attend, on glisse.",
+   "reussite": "Nova reprend corps de l'autre côté de la grille.",
+   "mecaniques": [
+    "light",
+    "laser",
+    "enemy",
+    "door"
+   ],
+   "a_construire": "gros : la forme Ombre ; plus moyen : un regard des ennemis (aucun champ de vision trouvé dans le moteur) et la lumière qui fait fondre",
+   "variantes": [
+    "Les îlots de noir : passer d'une ombre à l'autre entre deux balayages.",
+    "Le détour : les gardes tournent, on choisit derrière lequel marcher.",
+    "La main vide : l'Ombre ne prend rien ; il faut ouvrir depuis l'intérieur puis revenir en Nova."
+   ],
+   "regions": [
+    "La Cité des engrenages",
+    "Les Galeries de poussière",
+    "Les Cavernes de cristal"
+   ],
+   "recompense": "clé, coffre de cristal",
+   "duree_min": 4,
+   "frequence": "régulier",
+   "pret": false
+  },
+  {
+   "id": "huit_corps",
+   "nom": "Les huit corps",
+   "famille": "Formes et compagnons",
+   "fait": "Une salle qu'aucune forme ne traverse seule : on change de corps plusieurs fois, au bon endroit et dans le bon ordre.",
+   "reussite": "Le dernier passage n'accepte que la forme qu'on a su garder pour la fin.",
+   "mecaniques": [
+    "solid",
+    "liquid",
+    "current",
+    "gravity_zone",
+    "cracked_wall"
+   ],
+   "a_construire": "gros : les huit formes",
+   "variantes": [
+    "L'enchaînement : une forme par tronçon, sans arrêt.",
+    "Le choix : deux formes au plus pour toute la salle ; lesquelles ?",
+    "Le relais : ce qu'une forme ouvre ne reste ouvert que pour la suivante."
+   ],
+   "regions": [
+    "Le Cœur de l'Outremonde"
+   ],
+   "recompense": "relique, morceau de la fin",
+   "duree_min": 7,
+   "frequence": "régulier",
+   "pret": false
+  },
+  {
+   "id": "a_quatre_pattes",
+   "nom": "À quatre pattes",
+   "famille": "Formes et compagnons",
+   "fait": "Demander à son compagnon de rester sur une dalle pendant que Nova passe, ou suivre celui qui a senti quelque chose. Appeler, poster, rappeler.",
+   "reussite": "La porte tenue par le compagnon laisse passer Nova ; il la rejoint.",
+   "mecaniques": [
+    "pressure_plate",
+    "door",
+    "solid",
+    "laser"
+   ],
+   "a_construire": "moyen, après les compagnons : un ordre « reste / viens » qui passe par les entrées, et le compagnon compté sur une dalle",
+   "variantes": [
+    "La sentinelle : il tient la dalle.",
+    "Le flair : l'éclaireur montre le bon mur parmi cinq.",
+    "Le bouclier : il pare le rayon pendant qu'on avance derrière lui."
+   ],
+   "regions": [
+    "Les Racines suspendues",
+    "Les Conduits",
+    "Les Sables creux",
+    "La Forge noyée",
+    "Les Lacs du dessous",
+    "La Cité des engrenages",
+    "Les Jardins à l'envers",
+    "Les Galeries de poussière",
+    "L'Archipel des lunes",
+    "Le Ciel des épaves",
+    "Les Cavernes de cristal",
+    "Le Cœur de l'Outremonde"
+   ],
+   "recompense": "friandise, coffre ; toujours facultatif",
+   "duree_min": 3,
+   "frequence": "rare",
+   "pret": false
+  }
+ ],
+ "regles": [
+  "Voisines : jamais deux salles du même type à deux passages ou moins l'une de l'autre (comptés en portes du monde, pas en cases).",
+  "Même variante : au moins six passages entre deux salles du même type et de la même variante.",
+  "Signature : un type + une variante + une mécanique de région ne revient pas plus de 2 fois dans la région. Changer la taille, le miroir ou les créatures ne compte pas comme du neuf. (Halte, étal et passage retour exceptés.)",
+  "Part : aucun type au-dessus de 12 % des salles de sa région, aucune variante au-dessus de 5 %.",
+  "Diversité : au moins 18 types différents par région (8 au Seuil, 15 au Cœur).",
+  "Exclusifs : au moins 2 types signature par région, présents dans 3 régions au plus (le Cœur, qui mélange tout, ne compte pas ; l'étal est la seule exception, 2 par région hors du Seuil).",
+  "Nouveauté : sur le chemin le plus court entre l'entrée d'une région et n'importe quelle salle, cinq salles de suite contiennent toujours une signature jamais vue plus tôt sur ce chemin ; pendant les 24 premières, un type jamais vu dans la région au moins toutes les 4 salles.",
+  "Rythme : chaque type porte une tension de 0 à 3. Jamais deux salles de tension 3 côte à côte, une salle de tension 0 ou 1 au moins toutes les 4 salles, une halte juste avant chaque gardien.",
+  "Apprendre avant de compliquer : la première salle d'un type dans une région est sa variante la plus simple, sans danger mortel ; chaque mécanique de région apparaît seule avant d'être combinée.",
+  "Deux mécaniques au plus par salle : une qui commande, une qui complique (les tresses du Cœur exceptées).",
+  "Repères : au moins une salle dessinée à la main (grand repère, antre, champion, leçon de pouvoir) par tranche de 30 salles d'une région.",
+  "Aucune salle vide : toute salle a un but écrit et quelque chose à prendre, à ouvrir ou à apprendre ; des éclats posés sur des branches ne sont pas un but.",
+  "Récompense : jamais la même deux salles de suite sur un chemin ; toute impasse finit par une récompense gardée ou un raccourci.",
+  "Combat : pas d'arène à vagues sur un sol fixe ; au plus 3 salles de combat sur 10 ; au moins 6 passages entre deux salles qui enferment Nova.",
+  "Créatures : jamais deux fois la même troupe dans une région ; chaque créature apparaît d'abord seule.",
+  "Jamais bloqué : une énigme garde un trésor, pas le passage ; toute salle se retraverse et se retente ; tout trésor sous verre a sa réponse quelque part dans le monde.",
+  "Salle cachée : c'est une place, pas un type ; elle suit les mêmes règles et n'a jamais le type de la salle qui la cache."
+ ],
+ "regions": [
+  {
+   "nom": "Le Seuil",
+   "mecaniques": [
+    "Ta base",
+    "Boutiques",
+    "Téléporteurs"
+   ],
+   "types_courants": [
+    "halte",
+    "etal",
+    "chantier",
+    "passage_retour"
+   ],
+   "types_rares": [
+    "mur_qui_ment",
+    "tresor_sous_verre",
+    "constellation",
+    "grand_repere"
+   ],
+   "exclusifs": [
+    "etal",
+    "chantier"
+   ]
+  },
+  {
+   "nom": "Les Racines suspendues",
+   "mecaniques": [
+    "Lianes",
+    "Sous-plateformes",
+    "Salles dans les troncs"
+   ],
+   "types_courants": [
+    "halte",
+    "voyage_suspendu",
+    "sol_interdit",
+    "porte_qui_se_referme",
+    "convoi",
+    "fuyard",
+    "salle_piege",
+    "pas_un_bruit",
+    "caisse_porteuse",
+    "tenir_bon",
+    "passage_retour",
+    "tresor_sous_verre",
+    "constellation",
+    "butin_piege",
+    "mur_qui_ment",
+    "meute"
+   ],
+   "types_rares": [
+    "portes_en_bascule",
+    "danger_aux_trousses",
+    "pas_mesure",
+    "grand_puits",
+    "arene_changeante",
+    "code_des_cristaux",
+    "grande_casse",
+    "champion",
+    "epreuve_du_pouvoir",
+    "trois_grilles",
+    "grand_repere",
+    "antre_du_gardien",
+    "etal",
+    "a_quatre_pattes"
+   ],
+   "exclusifs": [
+    "voyage_suspendu",
+    "fuyard"
+   ]
+  },
+  {
+   "nom": "Les Conduits",
+   "mecaniques": [
+    "Tuyaux",
+    "Courants d'air",
+    "Passages d'une case"
+   ],
+   "types_courants": [
+    "halte",
+    "dedale_tuyaux",
+    "dans_la_machine",
+    "porte_qui_se_referme",
+    "grand_puits",
+    "contre_courant",
+    "portes_en_bascule",
+    "danger_aux_trousses",
+    "pas_un_bruit",
+    "passage_retour",
+    "tresor_sous_verre",
+    "constellation",
+    "butin_piege",
+    "mur_qui_ment",
+    "meute"
+   ],
+   "types_rares": [
+    "longue_meche",
+    "lueurs_perdues",
+    "sol_interdit",
+    "eau_a_regler",
+    "caisse_porteuse",
+    "tenir_bon",
+    "piste_elan",
+    "champion",
+    "epreuve_du_pouvoir",
+    "trois_grilles",
+    "grand_repere",
+    "antre_du_gardien",
+    "etal",
+    "a_quatre_pattes"
+   ],
+   "exclusifs": [
+    "dedale_tuyaux",
+    "dans_la_machine"
+   ]
+  },
+  {
+   "nom": "Les Sables creux",
+   "mecaniques": [
+    "Terre meuble",
+    "Salles enterrées",
+    "Sables mouvants"
+   ],
+   "types_courants": [
+    "halte",
+    "salle_ensevelie",
+    "piste_elan",
+    "danger_aux_trousses",
+    "fuyard",
+    "porte_qui_se_referme",
+    "sol_interdit",
+    "tenir_bon",
+    "caisse_porteuse",
+    "passage_retour",
+    "tresor_sous_verre",
+    "constellation",
+    "butin_piege",
+    "mur_qui_ment",
+    "meute"
+   ],
+   "types_rares": [
+    "lueurs_perdues",
+    "pas_un_bruit",
+    "arene_changeante",
+    "champion",
+    "epreuve_du_pouvoir",
+    "trois_grilles",
+    "grand_repere",
+    "antre_du_gardien",
+    "etal",
+    "a_quatre_pattes"
+   ],
+   "exclusifs": [
+    "salle_ensevelie",
+    "piste_elan"
+   ]
+  },
+  {
+   "nom": "La Forge noyée",
+   "mecaniques": [
+    "Lave montante",
+    "Tapis roulants",
+    "Sols fissurés"
+   ],
+   "types_courants": [
+    "halte",
+    "longue_meche",
+    "salle_piege",
+    "danger_aux_trousses",
+    "arene_changeante",
+    "porte_qui_se_referme",
+    "caisse_porteuse",
+    "tenir_bon",
+    "portes_en_bascule",
+    "passage_retour",
+    "tresor_sous_verre",
+    "constellation",
+    "butin_piege",
+    "mur_qui_ment",
+    "meute"
+   ],
+   "types_rares": [
+    "eau_a_regler",
+    "grande_casse",
+    "sol_interdit",
+    "chantier",
+    "champion",
+    "epreuve_du_pouvoir",
+    "trois_grilles",
+    "grand_repere",
+    "antre_du_gardien",
+    "etal",
+    "a_quatre_pattes"
+   ],
+   "exclusifs": [
+    "longue_meche",
+    "salle_piege"
+   ]
+  },
+  {
+   "nom": "Les Lacs du dessous",
+   "mecaniques": [
+    "Eau profonde",
+    "Courants",
+    "Glace"
+   ],
+   "types_courants": [
+    "halte",
+    "eau_a_regler",
+    "grande_casse",
+    "contre_courant",
+    "sol_interdit",
+    "danger_aux_trousses",
+    "portes_en_bascule",
+    "tenir_bon",
+    "passage_retour",
+    "tresor_sous_verre",
+    "constellation",
+    "butin_piege",
+    "mur_qui_ment",
+    "meute"
+   ],
+   "types_rares": [
+    "arene_changeante",
+    "caisse_porteuse",
+    "champion",
+    "epreuve_du_pouvoir",
+    "trois_grilles",
+    "grand_repere",
+    "antre_du_gardien",
+    "etal",
+    "a_quatre_pattes"
+   ],
+   "exclusifs": [
+    "eau_a_regler",
+    "grande_casse"
+   ]
+  },
+  {
+   "nom": "La Cité des engrenages",
+   "mecaniques": [
+    "Portes à chrono",
+    "Plateformes au rythme",
+    "Circuits"
+   ],
+   "types_courants": [
+    "halte",
+    "pas_mesure",
+    "porte_qui_se_referme",
+    "echo_de_soi",
+    "portes_en_bascule",
+    "convoi",
+    "caisse_porteuse",
+    "arene_changeante",
+    "tenir_bon",
+    "pas_un_bruit",
+    "passage_retour",
+    "tresor_sous_verre",
+    "constellation",
+    "butin_piege",
+    "mur_qui_ment",
+    "meute"
+   ],
+   "types_rares": [
+    "salle_piege",
+    "rouge_ou_bleu",
+    "ombre_suiveuse",
+    "dans_la_machine",
+    "passer_inapercu",
+    "champion",
+    "epreuve_du_pouvoir",
+    "trois_grilles",
+    "grand_repere",
+    "antre_du_gardien",
+    "etal",
+    "a_quatre_pattes"
+   ],
+   "exclusifs": [
+    "pas_mesure",
+    "echo_de_soi"
+   ]
+  },
+  {
+   "nom": "Les Jardins à l'envers",
+   "mecaniques": [
+    "Gravité inversée",
+    "Fleurs-ressorts",
+    "Pluie qui monte"
+   ],
+   "types_courants": [
+    "halte",
+    "tete_en_bas",
+    "code_des_cristaux",
+    "sol_interdit",
+    "arene_changeante",
+    "voyage_suspendu",
+    "tenir_bon",
+    "danger_aux_trousses",
+    "passage_retour",
+    "tresor_sous_verre",
+    "constellation",
+    "butin_piege",
+    "mur_qui_ment",
+    "meute"
+   ],
+   "types_rares": [
+    "ombre_suiveuse",
+    "rouge_ou_bleu",
+    "tour_des_lunes",
+    "pas_mesure",
+    "portes_en_bascule",
+    "champion",
+    "epreuve_du_pouvoir",
+    "trois_grilles",
+    "grand_repere",
+    "antre_du_gardien",
+    "etal",
+    "a_quatre_pattes"
+   ],
+   "exclusifs": [
+    "tete_en_bas",
+    "code_des_cristaux"
+   ]
+  },
+  {
+   "nom": "Les Galeries de poussière",
+   "mecaniques": [
+    "Le noir",
+    "Lanternes",
+    "Nuages de poussière"
+   ],
+   "types_courants": [
+    "halte",
+    "lueurs_perdues",
+    "ombre_suiveuse",
+    "pas_un_bruit",
+    "danger_aux_trousses",
+    "portes_en_bascule",
+    "caisse_porteuse",
+    "passage_retour",
+    "tresor_sous_verre",
+    "constellation",
+    "butin_piege",
+    "mur_qui_ment",
+    "meute"
+   ],
+   "types_rares": [
+    "echo_de_soi",
+    "porte_qui_se_referme",
+    "passer_inapercu",
+    "tenir_bon",
+    "sol_interdit",
+    "champion",
+    "epreuve_du_pouvoir",
+    "trois_grilles",
+    "grand_repere",
+    "antre_du_gardien",
+    "etal",
+    "a_quatre_pattes"
+   ],
+   "exclusifs": [
+    "lueurs_perdues",
+    "ombre_suiveuse"
+   ]
+  },
+  {
+   "nom": "L'Archipel des lunes",
+   "mecaniques": [
+    "Mini-planètes",
+    "Grands sauts",
+    "Vide"
+   ],
+   "types_courants": [
+    "halte",
+    "tour_des_lunes",
+    "grand_puits",
+    "tete_en_bas",
+    "dedale_tuyaux",
+    "passage_retour",
+    "tresor_sous_verre",
+    "constellation",
+    "butin_piege",
+    "mur_qui_ment",
+    "meute"
+   ],
+   "types_rares": [
+    "champion",
+    "epreuve_du_pouvoir",
+    "trois_grilles",
+    "grand_repere",
+    "antre_du_gardien",
+    "etal",
+    "a_quatre_pattes"
+   ],
+   "exclusifs": [
+    "tour_des_lunes",
+    "grand_puits"
+   ]
+  },
+  {
+   "nom": "Le Ciel des épaves",
+   "mecaniques": [
+    "Vaisseaux échoués",
+    "Vent",
+    "Hauteurs"
+   ],
+   "types_courants": [
+    "halte",
+    "convoi",
+    "contre_courant",
+    "voyage_suspendu",
+    "sol_interdit",
+    "fuyard",
+    "arene_changeante",
+    "pas_un_bruit",
+    "passage_retour",
+    "tresor_sous_verre",
+    "constellation",
+    "butin_piege",
+    "meute"
+   ],
+   "types_rares": [
+    "tour_des_lunes",
+    "piste_elan",
+    "caisse_porteuse",
+    "chantier",
+    "champion",
+    "epreuve_du_pouvoir",
+    "trois_grilles",
+    "grand_repere",
+    "antre_du_gardien",
+    "etal",
+    "a_quatre_pattes"
+   ],
+   "exclusifs": [
+    "convoi",
+    "contre_courant"
+   ]
+  },
+  {
+   "nom": "Les Cavernes de cristal",
+   "mecaniques": [
+    "Blocs de couleur",
+    "Murs de cristal",
+    "Lasers"
+   ],
+   "types_courants": [
+    "halte",
+    "rouge_ou_bleu",
+    "passer_inapercu",
+    "code_des_cristaux",
+    "portes_en_bascule",
+    "porte_qui_se_referme",
+    "caisse_porteuse",
+    "arene_changeante",
+    "passage_retour",
+    "tresor_sous_verre",
+    "constellation",
+    "butin_piege",
+    "mur_qui_ment",
+    "meute"
+   ],
+   "types_rares": [
+    "longue_meche",
+    "dedale_tuyaux",
+    "tete_en_bas",
+    "danger_aux_trousses",
+    "tenir_bon",
+    "champion",
+    "epreuve_du_pouvoir",
+    "trois_grilles",
+    "grand_repere",
+    "antre_du_gardien",
+    "etal",
+    "a_quatre_pattes"
+   ],
+   "exclusifs": [
+    "rouge_ou_bleu",
+    "passer_inapercu"
+   ]
+  },
+  {
+   "nom": "Le Cœur de l'Outremonde",
+   "mecaniques": [
+    "Toutes les mécaniques",
+    "Les 8 formes"
+   ],
+   "types_courants": [
+    "tresse",
+    "huit_corps",
+    "porte_qui_se_referme",
+    "danger_aux_trousses",
+    "arene_changeante",
+    "meute",
+    "butin_piege"
+   ],
+   "types_rares": [
+    "halte",
+    "echo_de_soi",
+    "ombre_suiveuse",
+    "tete_en_bas",
+    "eau_a_regler",
+    "a_quatre_pattes",
+    "passage_retour",
+    "epreuve_du_pouvoir",
+    "grand_repere",
+    "antre_du_gardien"
+   ],
+   "exclusifs": [
+    "tresse",
+    "huit_corps"
+   ]
+  }
+ ],
+ "compte": {
+  "salles_maquette": 6000,
+  "salles_conseillees": 2300,
+  "heures": 300,
+  "explication": "47 types et 3 variantes font 141 façons de jouer. Croisées avec les régions et leurs mécaniques, elles donnent au plus environ 1200 signatures ; à 2 passages chacune, la place est d'environ 2 400 salles. Avec 6 000 salles, chaque signature reviendrait 5 fois et chaque façon de jouer 43 fois. Calcul des heures, estimé et non mesuré : 1 750 salles d'une case à 3 min (88 h) + 550 grandes salles à 8 min (73 h) + 600 retours avec une forme ou un pouvoir à 4 min (40 h) + gardiens, boss cachés et essais (17 h) + trajets, vies perdues, recherche, un quart en plus (50 h) + base, compagnons, collections (25 h) = environ 290, arrondi à 300 h. Pour 500 h au même rythme il faudrait environ 4 200 salles et 2 100 signatures, donc 5 variantes par type au lieu de 3."
+ },
+ "ordre": {
+  "maintenant": [
+   "porte_qui_se_referme",
+   "sol_interdit",
+   "constellation",
+   "butin_piege",
+   "salle_piege",
+   "portes_en_bascule",
+   "caisse_porteuse",
+   "mur_qui_ment",
+   "danger_aux_trousses",
+   "grand_puits",
+   "voyage_suspendu",
+   "convoi",
+   "piste_elan",
+   "pas_mesure",
+   "contre_courant",
+   "arene_changeante",
+   "pas_un_bruit",
+   "tenir_bon",
+   "code_des_cristaux",
+   "longue_meche",
+   "dedale_tuyaux",
+   "eau_a_regler",
+   "tresor_sous_verre",
+   "lueurs_perdues",
+   "halte",
+   "etal",
+   "passage_retour",
+   "trois_grilles",
+   "epreuve_du_pouvoir",
+   "grand_repere",
+   "antre_du_gardien"
+  ],
+  "ajouts_moteur": [
+   {
+    "quoi": "La fiche de chaque salle et son contrôle : champs `type`, `variante`, `mecanique`, `tension`, `recompense`, plus deux marques (« mortelle », « ferme ses portes »), à côté de `kind`, tirage qui regarde les voisines, 17 vérifications ; deux tests du monde à élargir (récompense cachée montrée par autre chose qu'un gardien ; plus d'un boss par région). Aucun code de jeu.",
+    "taille": "petit",
+    "debloque": [
+     "constellation",
+     "lueurs_perdues",
+     "champion"
+    ]
+   },
+   {
+    "quoi": "La mémoire des salles réussies : porte, levier, embuscade et médaille restent acquis, en branchant sur la sauvegarde de l'Outremonde `keepState` / `restoreKept`, déjà utilisés par les raids ; y ajouter `key_door` et `cracked_wall`.",
+    "taille": "moyen",
+    "debloque": [
+     "passage_retour",
+     "arene_changeante",
+     "tenir_bon",
+     "trois_grilles",
+     "portes_en_bascule",
+     "code_des_cristaux",
+     "caisse_porteuse",
+     "longue_meche",
+     "dedale_tuyaux",
+     "pas_un_bruit",
+     "chantier"
+    ]
+   },
+   {
+    "quoi": "Des créatures à rôle, région par région : chef, nid, jumeaux, craintive, champion, ombre. Le moteur sait jouer 14 mécaniques d'ennemis qu'aucune créature livrée n'emploie ; il manque les données et les dessins, déjà prévus dans le bestiaire.",
+    "taille": "petit",
+    "debloque": [
+     "meute",
+     "fuyard",
+     "champion",
+     "ombre_suiveuse"
+    ]
+   },
+   {
+    "quoi": "Couleurs et clés limitées à leur salle ou à leur région, par une propriété de l'Outremonde pour ne pas changer la campagne.",
+    "taille": "petit",
+    "debloque": [
+     "rouge_ou_bleu",
+     "tresor_sous_verre"
+    ]
+   },
+   {
+    "quoi": "Salles hautes dans le générateur : plafond intérieur ôté, portes à tous les étages, groupes de cases. Le jeu les accepte déjà.",
+    "taille": "moyen",
+    "debloque": [
+     "grand_puits",
+     "danger_aux_trousses",
+     "convoi",
+     "voyage_suspendu",
+     "grand_repere",
+     "antre_du_gardien"
+    ]
+   },
+   {
+    "quoi": "Retouches : pastille de lave éteinte quand la lave s'arrête, `current` qu'on allume et éteint, action `reset` transmise aux caisses, `light` qui s'allume, dormeurs visibles, Bombe du sac sur les murs fissurés.",
+    "taille": "petit",
+    "debloque": [
+     "danger_aux_trousses",
+     "contre_courant",
+     "caisse_porteuse",
+     "lueurs_perdues",
+     "pas_un_bruit",
+     "longue_meche"
+    ]
+   },
+   {
+    "quoi": "Le contrôle d'accès des tests (`LevelAnalyzer`) apprend tyrolienne, canon, gravité, petites planètes et courants : aujourd'hui il ne les connaît pas et refuserait un trésor gardé qu'on n'atteint que par eux.",
+    "taille": "moyen",
+    "debloque": [
+     "voyage_suspendu",
+     "tete_en_bas",
+     "tour_des_lunes",
+     "piste_elan",
+     "contre_courant"
+    ]
+   },
+   {
+    "quoi": "Le chargement du monde par morceaux : ne débloque aucun type, mais obligatoire avant quelques centaines de salles (tout le monde est chargé et parcouru à chaque pas).",
+    "taille": "gros",
+    "debloque": []
+   },
+   {
+    "quoi": "Les formes de Nova (étape 3), puis ce que chacune demande : terre meuble, pentes et loopings, regard des ennemis.",
+    "taille": "gros",
+    "debloque": [
+     "dans_la_machine",
+     "salle_ensevelie",
+     "grande_casse",
+     "passer_inapercu",
+     "huit_corps"
+    ]
+   },
+   {
+    "quoi": "Donner des objets à un lieu (après la base) : N objets du sac contre une salle réparée.",
+    "taille": "moyen",
+    "debloque": [
+     "chantier"
+    ]
+   },
+   {
+    "quoi": "Poster son compagnon (après les compagnons) : ordre « reste / viens » par les entrées, compagnon compté sur une dalle.",
+    "taille": "moyen",
+    "debloque": [
+     "a_quatre_pattes"
+    ]
+   }
+  ],
+  "plus_tard": [
+   "tete_en_bas",
+   "tour_des_lunes",
+   "echo_de_soi",
+   "tresse",
+   "dans_la_machine",
+   "salle_ensevelie",
+   "grande_casse",
+   "passer_inapercu",
+   "huit_corps",
+   "chantier",
+   "a_quatre_pattes"
+  ]
+ },
+ "decisions": [
+  {
+   "question": "Combien de salles ?",
+   "defaut": "2 300, dont 400 cachées, livrées région par région ; pas 6 000. Le compte monte seulement quand de nouvelles variantes arrivent."
+  },
+  {
+   "question": "Garde-t-on la promesse « 500 heures » ?",
+   "defaut": "On annonce environ 300 heures, à confirmer en mesurant les Racines ; 500 redevient un but si l'on passe de 3 à 5 variantes par type."
+  },
+  {
+   "question": "Une salle réussie reste-t-elle réussie ?",
+   "defaut": "Oui : portes ouvertes et embuscades finies pour toujours ; seules les petites créatures reviennent."
+  },
+  {
+   "question": "Une énigme peut-elle barrer le chemin principal ?",
+   "defaut": "Non : elle garde un trésor. Exception : la mécanique d'entrée de la région, si l'on peut réessayer sans limite."
+  },
+  {
+   "question": "Des salles qui tuent d'un coup ?",
+   "defaut": "Une seule variante (la montée devant la lave), 3 à 5 par région au plus, balise juste avant ; le puits et le noir ne tuent jamais d'un coup."
+  },
+  {
+   "question": "Affiche-t-on le nom du type à l'entrée ?",
+   "defaut": "Non : la salle se comprend en la regardant. La carte montre une icône une fois la salle visitée, et une marque quand elle est réussie."
+  },
+  {
+   "question": "Que devient l'ancienne région des Racines ?",
+   "defaut": "Ses 48 salles ordinaires livrées restent telles quelles (les sauvegardes nomment leurs éclats) ; les nouveaux types vont dans les salles ajoutées autour."
+  },
+  {
+   "question": "Les médailles des trois grilles comptent-elles pour « tout visiter » ?",
+   "defaut": "Non : le bronze suffit pour marquer la salle ; l'argent et l'or sont pour le plaisir."
+  },
+  {
+   "question": "Combien de grandes salles ?",
+   "defaut": "Une sur quatre (550), de deux à quatre cases, en trois temps ; les autres restent d'une case."
+  },
+  {
+   "question": "L'Archipel est pauvre (18 types) : on l'enrichit ou on le réduit ?",
+   "defaut": "On le réduit à 150 salles plutôt que de répéter."
+  }
+ ]
+}
