@@ -1,6 +1,6 @@
 [← Retour à l'accueil (README)](../README.md)
 
-# L'Outremonde (2.191 : le socle ; 2.192 : son bestiaire)
+# L'Outremonde (2.191 : le socle ; 2.192 : son bestiaire, les vies et les objets)
 
 Le monde caché derrière le **portail** de la carte des planètes. Ce n'est pas un niveau à finir : c'est un
 grand monde fait de **salles**, à explorer librement. Le but est d'en visiter le plus possible ; tout ce qu'on
@@ -205,6 +205,130 @@ Chaque région a ses propres créatures et sa gardienne, jamais celles de la cam
 * Les parties de frappe de la gardienne : `python3 tools/assetgen/hitparts.py --only aieule_racine --rig-labels`, à
   relancer si sa planche change.
 
+## Vies et objets (étape 2)
+
+Ce que l'étape ajoute, tel que la maquette le décrit :
+
+* **Cœurs** : 3 au départ, 10 au plus. Un cœur de cristal (réceptacle) en donne un ; quatre **fragments de
+  réceptacle** en font un aussi, pour toujours. Les cœurs restent ce qu'ils étaient d'une visite à la suivante
+  (quitter ou « Recommencer » ne soigne pas) ; ils sont tous rendus après une vie perdue.
+* **Vies** : 5 au départ, 99 au plus (à 99, Nova porte une **couronne d'étoiles**, quelle que soit sa forme ou
+  sa combinaison, tant qu'elle les garde). Plus de cœurs = une vie en moins et retour à la dernière balise, avec tout
+  ce qui est porté. **+1 vie tous les 100 éclats ramassés** : le compte ne suit que ce qui est ramassé, dépenser
+  ne le retarde jamais. À la dernière vie perdue : retour au Seuil avec 5 vies, **la moitié de la bourse** perdue,
+  et **le sac reste par terre** là où Nova est tombée — marcher dessus le rend en entier (ce qui ne tient pas
+  attend sur place). La carte, les pouvoirs, les coffres ouverts ne se perdent jamais.
+* **Bourse** : les éclats sont la monnaie. Une sauvegarde de l'étape 1 retrouve dans sa bourse les éclats déjà
+  pris.
+* **Sac** : 24 cases (48 prévues avec les poches), chaque objet s'empile jusqu'à sa limite (`pile`). Onglet
+  **« Sac »** de la pause : choisir une case puis une autre déplace, empile ou échange ; « Utiliser »,
+  « Objet rapide », « Trier ». L'**objet rapide** s'utilise en jeu avec **Haut + Interagir** (quand rien d'autre
+  n'est à portée d'interaction) et s'affiche en haut de l'écran avec ce qu'il en reste.
+* **Coffres à clés** : bois (clé de bronze), fer (clé d'argent), cristal (clé de cristal) ; le passe-partout ouvre
+  n'importe lequel. Un coffre ne s'ouvre que si son contenu tient dans le sac ; ouvert, il le reste. Le monde en
+  pose 14, chacun avec sa clé ailleurs (par terre, ou dans un coffre d'une sorte plus simple).
+* **L'Épicerie de Lumen**, au Seuil : Interagir devant Lumen ouvre l'écran d'achat (le monde attend dessous).
+* **En haut de l'écran** : les vies, la barre vers la prochaine vie (« 37/100 »), la bourse, l'objet rapide.
+
+### Les objets
+
+`data/outremonde/objets.json` porte les **54 objets** de la maquette (nom, catégorie, effet, où le trouver,
+prix, pile, revente) et les boutiques. Chaque objet a son icône animée (8 images) sur
+`assets/ui/outremonde_objets.png`, écrite par `tools/assetgen/outremonde_objets.py` avec le reste des images
+de l'étape (coffres, sac tombé, Lumen, icônes du haut de l'écran) : l'ordre des lignes est celui du catalogue.
+
+Un objet porte `"pret": true` quand **son effet marche** ; seuls ceux-là peuvent être vendus ou trouvés (un
+test le vérifie sur les boutiques et sur le monde construit). Une boutique ne montre pas ses articles qui ne
+marchent pas encore.
+
+| Marche | Objets | Où |
+|---|---|---|
+| oui | Fiole de soin, Grande fiole, Étoile de vie, Bombe, Fiole de givre | Épicerie, coffres |
+| oui | Pierre de retour | Épicerie, coffres de cristal |
+| oui | Plume du phénix, Passe-partout, Orbe d'énergie, Fragment de réceptacle | coffres |
+| oui | Clés de bronze, d'argent, de cristal | par terre, coffres |
+| oui | Éclat, Réceptacle de cœur | le monde (étape 1), coffres pour les éclats |
+| pas encore | Corde, Friandise stellaire (prévues à l'Épicerie) | — corde : à faire ; friandise : étape 5 |
+| pas encore | Graine de vie, Lanterne, Balise portable, Boussole des secrets, Carte de région, Clé de région, Charme de garde, Poche de sac, Batterie de forme, Plan de la base, Collier de rôle, Sifflet de rappel | étapes 3 à 6 |
+| pas encore | Matériaux (5), meubles et coffres de la base (15), trésors à revendre (5) | étape 4 (établi, Brocante, vitrine) |
+
+Pour brancher un objet : écrire son effet (`Partie::utiliser` pour un objet qu'on utilise, sinon le code de
+l'étape qui s'en sert, par `Partie::etat.sac`), passer `pret` à vrai, puis lui donner une source (un article de
+boutique, le butin d'un coffre dans `tools/levelgen/outremonde_om_objets.py`).
+
+### Le canal des commandes
+
+Ce que le joueur décide autrement que par une touche — utiliser un objet, déplacer une pile, acheter — voyage
+dans l'entrée de son pas de simulation, comme le choix d'un pouvoir (`InputFrame::choice`) :
+`InputFrame::command`, 32 bits, zéro quand il n'y a rien (`game/outremonde/Commande.h`).
+
+| Bits | Rôle |
+|---|---|
+| 31 | `InputFrame::kCommandStill` : le pas applique l'ordre et ne simule rien d'autre (ordre donné depuis la pause ou une boutique) |
+| 24-30 | l'ordre (`Ordre`) |
+| 16-23, 8-15, 0-7 | ses trois octets `a`, `b`, `c` |
+
+| Ordre | N° | Octets |
+|---|---|---|
+| Utiliser | 1 | a : conteneur, b : case |
+| Déplacer | 2 | a : case prise, b : case d'arrivée, c : conteneur pris × 16 + conteneur d'arrivée |
+| Trier | 3 | a : conteneur |
+| Acheter | 4 | a : boutique (rang dans le catalogue), b : article (rang dans la boutique) |
+| Objet rapide | 5 | a : case du sac (255 : aucun) |
+| Jeter | 6 | réservé (non traité) |
+| la base | 16 à 31 | libres pour l'étape 4 |
+| les compagnons | 32 à 47 | libres pour l'étape 5 |
+
+Conteneurs : 0 le sac, 1 le coffre ouvert devant Nova (`Partie::coffreOuvert`, que l'étape 4 renseigne).
+
+* `stepWorld` donne l'ordre à `GameWorld::outremonde` (`Partie::ordre`) **avant** le pas, puis lui montre le pas
+  (`Partie::apresPas`). Hors de l'Outremonde ce pointeur est nul et `command` vaut zéro : la campagne ne change
+  pas (empreintes inchangées).
+* Une autre étape prend sa plage d'ordres par `Partie::surOrdre(premier, dernier, fonction)` et reçoit les
+  mêmes trois octets ; `Commande{ordre, a, b, c}.pack()` fabrique la valeur.
+* L'interface n'applique jamais rien elle-même : elle appelle `GameScene::outremondeOrder(commande)`, qui joue
+  un pas immobile portant l'ordre. Le monde revérifie tout (objet présent, bourse suffisante, Nova devant la
+  boutique, place dans le sac) : un ordre impossible ne fait rien.
+* Si l'ordre renvoie Nova ailleurs (pierre de retour), l'écran qui l'a donné se ferme
+  (`GameScene::outremondeLeaving`) et la visite repart de la sauvegarde.
+
+### Dans le code
+
+| Fichier | Rôle |
+|---|---|
+| `game/outremonde/Objets.h` | le catalogue (`Catalogue`, `Objet`, `Boutique`) et les cases (`Conteneur`, `Pile`) |
+| `game/outremonde/Partie.h` | les règles d'une visite (`Partie`) et ce que la sauvegarde en garde (`Etat`) |
+| `game/outremonde/Commande.h` | les ordres et leur codage |
+| `game/outremonde/ObjetsMonde.h` | les objets du monde : `om_coffre`, `om_objet`, `om_sac`, `om_marchand` |
+| `ui/screens/OutremondeHud.h` | le haut de l'écran |
+| `ui/screens/OutremondeScreens.h` | l'onglet « Sac » de la pause, l'écran d'une boutique |
+| `tools/levelgen/outremonde_om_objets.py` | coffres, clés et Épicerie, posés après tout le reste (rien d'autre ne bouge) |
+
+La mort : `Partie` retire la vie dès que Nova tombe (quitter pendant la chute ne l'évite pas) ; la relance
+est celle du socle (`GameScene::fixedUpdate`, puis `restart()`), qui repart de la dernière balise — ou du Seuil
+quand `Partie::suite()` le dit (dernière vie, pierre de retour). La plume du phénix relève Nova sur place avant
+que la relance n'ait lieu.
+
+### La clé `objets` de la sauvegarde
+
+```json
+"objets": {"version": 1, "vies": 5, "bourse": 120, "ramasses": 437, "coeurs": 1, "sante": 3,
+           "rapide": "fiole", "cases": 24, "sac": [[0, "fiole", 3], [4, "clebronze", 1]],
+           "chutes": [{"x": 5120.0, "y": 1904.0, "piles": [["bombe", 2]]}]}
+```
+
+* `ramasses` : tous les éclats ramassés depuis le début (une vie tous les 100) ; `bourse` : ce qui reste à
+  dépenser ; `coeurs` : cœurs faits de fragments ; `sante` : cœurs pleins à la dernière image (0 : tous).
+* `sac` : `[case, objet, nombre]` des cases occupées ; `chutes` : les sacs laissés par terre (8 au plus).
+* `annonce` et `au_seuil` n'existent que le temps d'une relance (vie perdue, pierre de retour).
+* Clé absente = état de départ. Chaque valeur est bornée à la lecture ; un objet inconnu est ignoré.
+* Les coffres ouverts et les objets ramassés sont dans `taken`, comme le reste (`coffre_x_y`, `objet_x_y`).
+
+`./build/bin/cosmic_tests "outremonde objets"` : le catalogue et ses icônes, les cases, la sauvegarde (relue,
+ancienne, hostile), les ordres portés par les entrées, cœurs/vies/bourse (100 éclats, vie perdue, dernière vie,
+sac repris, plume du phénix), le monde construit (une clé par coffre, rien qui ne marche pas), coffre et
+boutique en jeu, et la vraie boucle du jeu d'une visite à la suivante.
+
 ## Le plan en six étapes
 
 | Étape | Contenu |
@@ -246,6 +370,10 @@ Les étapes avancent en même temps, chacune dans son coin, sur la même branche
 * Une copie d'une créature faite dans l'éditeur d'entités ne garde ni la vitesse de l'onde d'un « slam » ou d'un
   « leap », ni l'annonce d'une « rain » (`AttackDef::toJson`, comme pour les autres boss) : les créatures du jeu,
   elles, ne sont pas touchées.
-* Pas encore de vies, d'inventaire, de boutiques, de formes ni de base.
+* Pas encore de formes ni de base ; une seule boutique (l'Épicerie), qui ne vend pas encore la corde ni la
+  friandise. Les objets qui ne marchent pas encore ne se trouvent nulle part (tableau « Les objets »).
+* Les coffres de la base, le coffre lié, la revente et « Jeter » sont prévus dans le modèle, pas exposés.
+* Les ordres donnés depuis la pause ou une boutique ne sont pas enregistrés dans un replay (l'Outremonde n'en
+  enregistre pas).
 
 [← Retour à l'accueil (README)](../README.md)

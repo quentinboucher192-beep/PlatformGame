@@ -98,6 +98,12 @@ public:
     /// 2.191: a visit of L'Outremonde (PlayOptions::outremonde): its rooms, its save.
     bool inOutremonde() const { return opt_.outremonde; }
     const Hud::Exploration& exploration() const { return hud_.exploration(); }  // the rooms visited, as the HUD counts them
+    /// 2.192, étape 2: its rules (lives, purse, bag; null outside L'Outremonde), and an order given from a screen that
+    /// stops the world (the pause's bag, a shop): applied at once, through an input of the visit (InputFrame::command).
+    outremonde::Partie* outremondePartie() { return omPartie_.get(); }
+    void outremondeOrder(uint32_t command);
+    /// The visit is about to be made again (a life lost, a stone of return): a screen over the game closes itself.
+    bool outremondeLeaving() const;
     /// 2.81: an administrator's replay of the tutorial (PlayOptions::tutorialReplay): nothing kept.
     bool tutorialReplay() const { return opt_.tutorial && opt_.tutorialReplay; }
     const std::string& tutorialCard() const { return tutorialCard_; }
@@ -271,6 +277,11 @@ private:
     void outremondeEvent(const std::string& source, const std::string& trigger);
     void outremondeUpdate(float dt);
     void outremondeSave();
+    // 2.192, étape 2 (game/outremonde/Partie.h): the rules of the visit, the shop to open, the visit starting again.
+    std::shared_ptr<outremonde::Partie> omPartie_;
+    int omShop_ = -1;
+    bool omAgain_ = false;
+    void outremondeFollow(bool top = true);
     bool bipPlaced_ = false;
     float bipTime_ = 0.0f;
     std::string storyBoss_;

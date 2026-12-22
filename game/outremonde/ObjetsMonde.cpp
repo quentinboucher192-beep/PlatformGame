@@ -1,0 +1,251 @@
+#include "game/outremonde/ObjetsMonde.h"
+
+#include <format>
+
+#include "engine/core/DetMath.h"
+#include "game/gameplay/EntityFactory.h"
+#include "game/gameplay/GameWorld.h"
+#include "game/outremonde/Partie.h"
+
+namespace cosmic::outremonde {
+
+namespace {
+template <typename T>
+EntityFactory::Creator make() {
+    return [](const LevelObject& o) { return std::make_unique<T>(o); };
+}
+
+const Color kKinds[] = {{255, 206, 120, 255}, {190, 215, 255, 255}, {125, 227, 255, 255}};
+Color glowOf(const std::string& sorte) { return kKinds[sorte == "fer" ? 1 : sorte == "cristal" ? 2 : 0]; }
+}  // namespace
+
+void declarer(std::map<std::string, EntityFactory::Creator>& registry) {
+    registry[kCoffre] = make<CoffreEntity>();
+    registry[kObjet] = make<ObjetEntity>();
+    registry[kSacTombe] = make<SacTombeEntity>();
+    registry[kMarchand] = make<MarchandEntity>();
+    registry[kCouronne] = make<CouronneEntity>();
+}
+
+bool objetGarde(const LevelObject& o) { return o.type == kCoffre || o.type == kObjet; }
+
+bool resteVisible(const LevelObject& o) { return o.type == kCoffre; }
+
+std::vector<Pile> butin(const LevelObject& coffre) {
+    std::vector<Pile> out;
+    const Json b = jfield(coffre.props, "butin");
+    if (!b.is_array()) return out;
+    for (const Json& e : b)
+        if (e.is_array() && e.size() == 2 && e[0].is_string() && e[1].is_number_integer() && e[1].get<int>() > 0)
+            out.push_back({e[0].get<std::string>(), e[1].get<int>()});
+    return out;
+}
+
+void appliquerObjets(LevelData& level, const Save& s) {
+    for (LevelObject& o : level.objects)
+        if (o.type == kCoffre && s.taken.contains(o.id)) o.props["ouvert"] = true;
+    // The bags left on the ground: one object each, named by its place.
+    const Etat e = Etat::fromJson(s.objets, 0);
+    for (const Chute& c : e.chutes) {
+        LevelObject o;
+        o.id = c.id();
+        o.type = kSacTombe;
+        o.layer = "gameplay";
+        o.rect = Rect{c.x - 12.0f, c.y - 24.0f, 24.0f, 24.0f};
+        if (!level.findObject(o.id)) level.objects.push_back(std::move(o));
+    }
+    // The crown of 99 lives, in the world of L'Outremonde only (it shows itself when the lives are there).
+    if (jfield(level.metadata, "outremonde").is_object() && !level.findObject(kCouronne)) {
+        LevelObject o;
+        o.id = kCouronne;
+        o.type = kCouronne;
+        o.layer = "gameplay";
+        o.z = 50;
+        o.rect = Rect{0.0f, 0.0f, 32.0f, 32.0f};
+        level.objects.push_back(std::move(o));
+    }
+}
+
+// ------------------------------------------------------------------------------------------------------- a chest
+
+void CoffreEntity::init(GameWorld& w) {
+    sorte_ = obj_.propStr("sorte", "bois");
+    if (sorte_ != "fer" && sorte_ != "cristal") sorte_ = "bois";
+    ouvert_ = obj_.prop<bool>("ouvert", false);
+    sprite_.load(w.resources(), "animations/outremonde_coffre.json", sorte_ + (ouvert_ ? "_ouvert" : "_ferme"));
+}
+
+void CoffreEntity::fixedUpdate(GameWorld&, float dt) {
+    sprite_.anim.update(dt);
+    if (ouvert_ && sprite_.anim.current() == sorte_ + "_ouvre" && sprite_.anim.finished()) sprite_.anim.play(sorte_ + "_ouvert", true);
+}
+
+void CoffreEntity::interact(GameWorld& w) {
+    Partie* p = w.outremonde.get();
+    if (!p || ouvert_) return;
+    const Catalogue& cat = p->catalogue();
+    const std::vector<Pile> loot = butin(obj_);
+    const Objet* key = cat.objet(Partie::cle(sorte_));
+    if (p->etat.sac.compte(Partie::cle(sorte_)) + p->etat.sac.compte("passe") <= 0) {
+        w.hint(std::format("Il faut une {} pour ouvrir ce coffre.", key ? key->name : std::string("clé")), 3.0f);
+        w.playSound("sounds/ui_back.wav", box.center(), 0.5f);
+        return;
+    }
+    // Everything it holds must fit before the key is spent (the key itself frees its slot when it is the last one).
+    Conteneur essai = p->etat.sac;
+    if (!essai.retirer(Partie::cle(sorte_), 1)) essai.retirer("passe", 1);
+    for (const Pile& pile : loot)
+        if (pile.id != "eclat" && essai.ajouter(cat, pile.id, pile.n) > 0) {
+            w.hint("Le sac est plein : fais de la place avant d'ouvrir ce coffre.", 3.2f);
+            return;
+        }
+    if (!p->ouvrir(w, sorte_)) return;
+    ouvert_ = true;
+    sprite_.anim.play(sorte_ + "_ouvre", true);
+    w.playSound("sounds/collect_relic.wav", box.center(), 0.8f, 1.1f);
+    w.particles().emit("collect_relic", box.center(), 1.0f);
+    std::string list;
+    for (const Pile& pile : loot) {
+        p->donner(w, pile.id, pile.n);
+        const Objet* o = cat.objet(pile.id);
+        if (!o) continue;
+        if (!list.empty()) list += ", ";
+        list += pile.n > 1 ? std::format("{} × {}", o->name, pile.n) : o->name;
+    }
+    WorldMessage m;
+    m.style = WorldMessage::Style::Secret;
+    m.text = "Coffre ouvert !";
+    m.subtitle = list;
+    m.duration = 3.6f;
+    w.message(m);
+    w.emit(id(), "collected");
+}
+
+void CoffreEntity::render(RenderContext& ctx) {
+    sprite_.draw(ctx, box.bottomCenter());
+    if (!ouvert_) {
+        const float pulse = 0.75f + 0.25f * dmath::sin(ctx.time * 2.4f + box.x);
+        ctx.lights.add(box.center(), 40.0f * pulse, glowOf(sorte_));
+    }
+}
+
+// ------------------------------------------------------------------------------------------ an object lying there
+
+void ObjetEntity::init(GameWorld& w) {
+    const std::string what = obj_.propStr("objet");
+    sprite_.load(w.resources(), "animations/outremonde_objets.json", what);
+}
+
+void ObjetEntity::fixedUpdate(GameWorld&, float dt) {
+    clock_ += dt;
+    if (retry_ > 0.0f) retry_ -= dt;
+    sprite_.anim.update(dt);
+}
+
+void ObjetEntity::onPlayerEnter(GameWorld& w) {
+    Partie* p = w.outremonde.get();
+    if (!p || removed || retry_ > 0.0f) {
+        playerInside = false;  // looked at again at the next step
+        return;
+    }
+    const Objet* o = p->catalogue().objet(obj_.propStr("objet"));
+    const int n = std::max(1, obj_.prop<int>("n", 1));
+    if (!o || p->donner(w, o->id, n) > 0) {
+        // (An object in several pieces is taken whole or not at all: the world places them one by one.)
+        if (o) w.hint("Le sac est plein.", 2.4f);
+        retry_ = 2.5f;
+        playerInside = false;
+        return;
+    }
+    w.playSound("sounds/collect_relic.wav", box.center(), 0.7f, 1.3f);
+    w.particles().emit("collect_shard", box.center(), 1.0f);
+    w.hint(n > 1 ? std::format("{} × {} : dans le sac.", o->name, n) : std::format("{} : dans le sac.", o->name), 2.6f);
+    w.emit(id(), "collected");
+    removed = true;
+}
+
+void ObjetEntity::render(RenderContext& ctx) {
+    const Vec2 c = box.center() + Vec2{0.0f, dmath::sin(clock_ * 2.5f) * 2.0f};
+    sprite_.draw(ctx, c);
+    ctx.lights.add(c, 34.0f, {255, 226, 150, 255});
+    ctx.r.drawWorldGlow(c, 11.0f, Color{255, 226, 150, 80});
+}
+
+// ----------------------------------------------------------------------------------- the bag left on the ground
+
+void SacTombeEntity::init(GameWorld& w) { sprite_.load(w.resources(), "animations/outremonde_sac.json", "idle"); }
+
+void SacTombeEntity::fixedUpdate(GameWorld&, float dt) {
+    if (retry_ > 0.0f) retry_ -= dt;
+    sprite_.anim.update(dt);
+}
+
+void SacTombeEntity::onPlayerEnter(GameWorld& w) {
+    Partie* p = w.outremonde.get();
+    if (!p || removed || retry_ > 0.0f) {
+        playerInside = false;
+        return;
+    }
+    if (p->reprendre(w, id())) {
+        w.playSound("sounds/collect_relic.wav", box.center(), 0.9f);
+        w.particles().emit("collect_relic", box.center(), 1.0f);
+        removed = true;
+    } else {
+        retry_ = 2.5f;  // what did not fit waits here
+        playerInside = false;
+    }
+}
+
+void SacTombeEntity::render(RenderContext& ctx) {
+    sprite_.draw(ctx, box.bottomCenter());
+    ctx.lights.add(box.center(), 52.0f, {242, 195, 107, 255});
+}
+
+// ------------------------------------------------------------------------------------------------ a shop's keeper
+
+void MarchandEntity::init(GameWorld& w) {
+    const std::string shop = obj_.propStr("boutique", "epicerie");
+    boutique_ = Catalogue::jeu().rangBoutique(shop);
+    sprite_.load(w.resources(), "animations/outremonde_" + shop + ".json", "idle");
+}
+
+void MarchandEntity::fixedUpdate(GameWorld& w, float dt) {
+    sprite_.anim.update(dt);
+    // Nova in front of the stall: the keeper greets her, and the shop sells (Partie::aLaBoutique).
+    const bool here = playerInside && w.player().alive();
+    if (here && w.outremonde && boutique_ >= 0) w.outremonde->pres(w, boutique_);
+    const char* clip = here ? "salut" : "idle";
+    if (sprite_.anim.current() != clip && sprite_.anim.has(clip)) sprite_.anim.play(clip, true);
+}
+
+void MarchandEntity::interact(GameWorld& w) {
+    if (!w.outremonde || boutique_ < 0) return;
+    w.outremonde->pres(w, boutique_);
+    w.emit(id(), kOuvrirBoutique);
+}
+
+void MarchandEntity::render(RenderContext& ctx) {
+    sprite_.draw(ctx, box.bottomCenter());
+    const float flick = 0.85f + 0.15f * dmath::sin(ctx.time * 5.0f);
+    ctx.lights.add({box.center().x, box.bottom() - 44.0f}, 120.0f * flick, {255, 214, 130, 255});
+}
+
+// ------------------------------------------------------------------------------------ the crown of 99 lives
+
+void CouronneEntity::init(GameWorld& w) { sprite_.load(w.resources(), "animations/outremonde_couronne.json", "idle"); }
+
+void CouronneEntity::fixedUpdate(GameWorld& w, float dt) {
+    const Partie* p = w.outremonde.get();
+    const Player& nova = w.player();
+    portee_ = p && p->etat.vies >= kViesMax && nova.alive();
+    box = Rect{nova.box.center().x - 16.0f, nova.box.y - 27.0f, 32.0f, 32.0f};  // over her head, whatever her form's size
+    sprite_.anim.update(dt);
+}
+
+void CouronneEntity::render(RenderContext& ctx) {
+    if (!portee_) return;
+    sprite_.draw(ctx, box.bottomCenter());
+    ctx.lights.add(box.center(), 36.0f, {255, 226, 150, 255});
+}
+
+}  // namespace cosmic::outremonde

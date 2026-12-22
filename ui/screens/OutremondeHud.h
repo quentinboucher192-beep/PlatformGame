@@ -1,0 +1,28 @@
+#pragma once
+
+// L'Outremonde, étape 2: its piece of the HUD, in place of the campaign's count of shards — the lives, the shards toward
+// the next life, the purse, the quick object. Measured before it is drawn: nothing overlaps, in French or in English.
+
+#include "engine/core/Math.h"
+
+namespace cosmic {
+class GameWorld;
+class UIContext;
+}  // namespace cosmic
+
+namespace cosmic::outremonde {
+
+inline constexpr const char* kHudSheet = "ui/outremonde_hud.png";
+enum HudIcon { IconVie = 0, IconEclats = 1, IconBourse = 2, IconSac = 3, IconLibre = 4 };
+/// The cell of a HUD icon at `time` (UIContext::icon(kHudSheet, cell, kIconCell, …)).
+int hudCell(HudIcon icon, float time);
+/// A cell of one of the step's sheets (kIconSheet, kHudSheet: rows of kIconFrames frames of kIconCell pixels), in `dst`.
+void icone(UIContext& ui, const char* sheet, int cell, const Rect& dst, Color tint = Color::white());
+/// « 1 240 »: a count of shards, its thousands apart.
+std::string nombre(int n);
+
+/// The room the block takes, centred on `o.x`, its top at `o.y` (Hud::area), and the block itself.
+Rect hudZone(UIContext& ui, const GameWorld& w, Vec2 o, float k);
+void hudDessiner(UIContext& ui, const GameWorld& w, Vec2 o, float k, float time);
+
+}  // namespace cosmic::outremonde

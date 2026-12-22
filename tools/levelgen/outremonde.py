@@ -33,6 +33,7 @@ import random
 import sys
 
 from levelkit import Level, ROOT, T
+import outremonde_om_objets
 from sylvanox_common import flora, vines
 
 unknown = sorted(set(sys.argv[1:]) - {"--freeze", "--accept-lost"})
@@ -780,6 +781,9 @@ for rid in sorted(rooms):
         x0, y0, x1, y1 = rooms[rid].view
         L.camzone(x0, y0, x1, y1, "clamp")
 
+# 2.192, étape 2 : les coffres à clés, leurs clés, l'Épicerie (dans les places restées libres : rien d'autre ne bouge).
+om_objets = outremonde_om_objets.poser(L, rooms, depth, [m["id"] for m in meta_rooms if m["kind"] == "salle"], floor_spots)
+
 meta = d["metadata"]
 meta["outremonde"] = {
     "version": 1,
@@ -791,7 +795,8 @@ meta["outremonde"] = {
 }
 
 # What the save names: its id is its place, counted from the Seuil's first cell.
-KEPT = {"shard": "fragment", "heart_container": "coeur", "power_unlock": "tablette", "relic": "relique", "checkpoint": "balise"}
+KEPT = {"shard": "fragment", "heart_container": "coeur", "power_unlock": "tablette", "relic": "relique", "checkpoint": "balise",
+        **outremonde_om_objets.KEPT}
 rename = {}
 for o in d["objects"]:
     name = KEPT.get(o["type"]) or ("gardien" if o["type"] == "enemy" and o["props"].get("boss") else None)
@@ -845,5 +850,6 @@ if displaced:  # meant after a door or a hole added; a released room's draws cha
 print("rooms %d (hidden %d, sanctuaries 2, crystal walls %d, ledges %d, hearts %d), balises %d, deepest %d" % (
     len(meta_rooms), len(hidden), len(gates), corniches, sum(o["type"] == "heart_container" for o in d["objects"]),
     len(balises), max(depth.values())))
+print("objets", om_objets)
 if now.keys() - frozen.keys():
     print("%d ids are not in outremonde_kept.txt yet: --freeze at the release" % len(now.keys() - frozen.keys()))
