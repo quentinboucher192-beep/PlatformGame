@@ -3,12 +3,14 @@
 #include <algorithm>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/Log.h"
 #include "engine/core/Paths.h"
 
 namespace cosmic::outremonde {
 
 namespace {
 
+constexpr int kVersion = 1;
 constexpr size_t kMaxIds = 200000;
 constexpr size_t kMaxId = 64;
 constexpr int kMaxMapCells = 4 << 20;
@@ -59,7 +61,9 @@ int Layout::count(const std::string& kind) const {
 }
 
 Json Save::toJson() const {
-    Json j{{"format", "cosmic.outremonde"}, {"version", 1}, {"visited", visited}, {"taken", taken}, {"powers", powers}, {"checkpoint", balise}};
+    Json j = extra.is_object() ? extra : Json::object();  // what a later step keeps here (lives, bag...) is not this version's to drop
+    j.update(Json{{"format", "cosmic.outremonde"}, {"version", kVersion}, {"visited", visited}, {"taken", taken},
+                  {"powers", powers}, {"checkpoint", balise}});
     // The map as runs of the same value, row by row, starting with cells not seen.
     Json runs = Json::array();
     uint8_t cur = 0;
@@ -81,6 +85,8 @@ Json Save::toJson() const {
 Save Save::fromJson(const Json& j) {
     Save s;
     if (!j.is_object()) return s;
+    s.extra = j;
+    s.newer = jget<int>(j, "version", 0) > kVersion;
     s.visited = idSet(j, "visited");
     s.taken = idSet(j, "taken");
     if (const Json a = jfield(j, "powers"); a.is_array())
@@ -120,11 +126,36 @@ Save Save::fromJson(const Json& j) {
 std::filesystem::path Save::file() { return Paths::userDir() / "outremonde.json"; }
 
 Save Save::load() {
-    if (auto j = FileUtil::loadJsonIfExists(file())) return fromJson(*j);
+    const auto f = file();
+    if (auto j = FileUtil::loadJsonIfExists(f); j && j->is_object()) {
+        Save s = fromJson(*j);
+        if (s.newer) Log::warn("Sauvegarde de l'Outremonde d'une version plus récente : lue, jamais réécrite");
+        return s;
+    }
+    // Not a save (cut short, emptied): kept aside as the other saves are, for a new player's never to be written over it.
+    std::error_code ec;
+    if (std::filesystem::exists(f, ec)) {
+        auto bad = f;
+        bad += ".corrupt";
+        std::filesystem::remove(bad, ec);
+        std::filesystem::rename(f, bad, ec);
+        if (ec) std::filesystem::copy_file(f, bad, std::filesystem::copy_options::overwrite_existing, ec);  // held by another program
+        if (ec) {  // neither read nor kept aside (held by another program): never written over
+            Log::warn("Sauvegarde de l'Outremonde illisible et impossible à mettre de côté : rien n'est écrit pendant cette visite");
+            Save held;
+            held.newer = true;
+            return held;
+        }
+        Log::warn("Sauvegarde de l'Outremonde illisible : gardée dans {}", Paths::toUtf8(bad));
+    }
     return {};
 }
 
-bool Save::write() const { return FileUtil::saveJson(file(), toJson()); }
+bool Save::write() const {
+    if (newer) return true;  // a later version's keys and shapes are not this one's to write over
+    // In the game, written by the writing thread (docs/PERFORMANCE.md « Écritures sans à-coup »), never in the frame.
+    return FileUtil::writeTextAtomicSoon(file(), toJson().dump(2) + "\n");
+}
 
 int Save::visitedOf(const Layout& layout, const std::string& kind) const {
     int n = 0;
@@ -140,7 +171,12 @@ bool keptOnceTaken(const LevelObject& o) {
 
 Start apply(LevelData& level, const Save& s) {
     Start st;
+    std::set<std::string> given;  // the powers this world's tablets give: no other is carried (a file changed by hand)
+    for (const LevelObject& o : level.objects)
+        if (o.type == "power_unlock") given.insert(o.propStr("power"));
     auto gone = [&](const LevelObject& o) {
+        // A tablet noted taken without its power (the game stopped between the two, a field dropped): still there to take.
+        if (o.type == "power_unlock" && std::find(s.powers.begin(), s.powers.end(), o.propStr("power")) == s.powers.end()) return false;
         if (s.taken.contains(o.id) && keptOnceTaken(o)) {
             if (o.type == "heart_container") st.hearts += std::max(1, o.prop<int>("hearts", 1));
             if (o.type == "shard") ++st.shards;
@@ -161,8 +197,15 @@ Start apply(LevelData& level, const Save& s) {
         return false;
     };
     std::erase_if(level.objects, gone);
+    // What a guardian beaten on an earlier visit had shown is still there: her event went with her.
+    for (const LevelEvent& e : level.events) {
+        if (e.trigger != "bossDefeated" || !s.taken.contains(e.source)) continue;
+        for (const EventAction& a : e.actions)
+            if (LevelObject* o = a.type == "spawn" ? level.findObject(a.target) : nullptr) o->props["hidden"] = false;
+    }
     for (const std::string& p : s.powers)
-        if (std::find(level.startPowers.begin(), level.startPowers.end(), p) == level.startPowers.end()) level.startPowers.push_back(p);
+        if (given.contains(p) && std::find(level.startPowers.begin(), level.startPowers.end(), p) == level.startPowers.end())
+            level.startPowers.push_back(p);
     if (const LevelObject* cp = s.balise.empty() ? nullptr : level.findObject(s.balise); cp && cp->type == "checkpoint")
         st.spawn = Vec2{cp->rect.center().x, cp->rect.bottom()};
     return st;
