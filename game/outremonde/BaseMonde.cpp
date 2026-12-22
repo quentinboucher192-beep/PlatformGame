@@ -23,6 +23,8 @@ const char* invite(Usage u) {
     switch (u) {
         case Usage::Coffre:
         case Usage::CoffreLie: return "Ouvrir";
+        case Usage::Fontaine: return "Boire";
+        case Usage::Lit: return "Dormir";
         default: return "";
     }
 }
@@ -169,6 +171,8 @@ void MainEntity::interact(GameWorld& w) {
             w.playSound("sounds/ui_confirm.wav", box.center(), 0.6f, 0.8f);
             w.emit(id(), kBaseCoffre);
         }
+    } else {
+        b->utiliser(w, cible_);
     }
 }
 

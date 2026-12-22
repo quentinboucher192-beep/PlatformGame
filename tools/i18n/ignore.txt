@@ -705,6 +705,7 @@ usage
 Éj
 borne
 dalle
+fontaine
 lie
 lit
 meubles

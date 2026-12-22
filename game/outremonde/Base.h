@@ -11,6 +11,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -79,6 +80,7 @@ struct EtatBase {
     int niveau = 0;
     std::vector<Pose> meubles;
     Conteneur lie{kLieCases};
+    bool dort = false;  // she slept in her bed: she comes back there (until a balise is touched)
 
     Json toJson() const;
     /// A damaged or hostile key gives what can be read of it: an unknown piece, one out of the plot or over another
@@ -125,6 +127,13 @@ public:
     void veiller(GameWorld& w);
 
     void ordre(GameWorld& w, Commande k);
+    /// « Interagir » at a piece that needs no screen (the plot's hand calls it, in the simulation): the fountain gives
+    /// every heart back, the bed becomes where she comes back. False: this piece does nothing that way.
+    bool utiliser(GameWorld& w, int piece);
+    /// Where a visit starts when she slept in her bed (the feet, in front of it); none: the last balise.
+    std::optional<Vec2> reveil() const;
+    /// A balise was touched: she comes back there again. True when that changed something.
+    bool quitterLit();
     /// The last notice of the base, and how many there were (the screens over the world show it themselves).
     const std::string& avis() const { return avis_; }
     int avisCompte() const { return avisCompte_; }

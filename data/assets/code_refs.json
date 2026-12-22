@@ -1000,7 +1000,7 @@
    "editors/shared/EditorExplorer.cpp": 1,
    "editors/shared/EditorShell.cpp": 1,
    "game/gameplay/entities/Mechanics6.cpp": 1,
-   "game/outremonde/Base.cpp": 2,
+   "game/outremonde/Base.cpp": 4,
    "game/outremonde/BaseMonde.cpp": 1,
    "ui/online/OnlineToasts.cpp": 1,
    "ui/screens/AchievementsScene.cpp": 1,

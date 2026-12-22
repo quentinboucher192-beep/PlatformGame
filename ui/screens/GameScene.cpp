@@ -2738,6 +2738,7 @@ void GameScene::outremondePrepare() {
     omPartie_ = std::make_shared<outremonde::Partie>();
     omPartie_->etat = outremonde::Etat::fromJson(omSave_.objets, st.shards);
     omPartie_->base = outremonde::Base::creer(*omPartie_, jfield(omSave_.extra, "base"), level_);  // étape 4: the plot and its furniture
+    if (const auto bed = omPartie_->base->reveil()) opt_.spawn = bed, omBed_ = true;  // she slept in her bed
     if (omPartie_->etat.auSeuil) opt_.spawn.reset();  // a stone of return: the Seuil, this once
 }
 
@@ -2749,7 +2750,7 @@ void GameScene::outremondeStart() {
     world_->outremonde = omPartie_;
     omPartie_->demarrer(*world_, omHearts_);  // étape 2: 3 hearts and the crystal hearts taken, what the arrival tells
     // The balise she arrives at is lit already: touched as new, it would give every heart back at each return.
-    if (opt_.spawn)
+    if (opt_.spawn && !omBed_)
         if (auto* cp = dynamic_cast<CheckpointEntity*>(world_->entity(omSave_.balise))) cp->restoreKept(*world_, Json{{"on", true}});
     explored_.reset(level_.bounds);
     if (omSave_.mapCols == explored_.cols && omSave_.mapRows == explored_.rows && omSave_.map.size() == explored_.seen.size()) {
@@ -2763,6 +2764,7 @@ void GameScene::outremondeStart() {
 
 void GameScene::outremondeEvent(const std::string& source, const std::string& trigger) {
     bool changed = false;
+    if (trigger == "checkpoint" && omPartie_ && omPartie_->base && omPartie_->base->quitterLit()) changed = true;  // the balise, no longer the bed
     if (trigger == "collected" || trigger == "collect" || trigger == "bossDefeated") {
         const LevelObject* o = level_.findObject(source);
         changed = o && outremonde::keptOnceTaken(*o) && omSave_.taken.insert(source).second;

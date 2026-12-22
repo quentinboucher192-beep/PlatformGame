@@ -23694,6 +23694,11 @@
     "{0} : posé.": "{0}: placed.",
     "{0} : rangé dans le sac.": "{0}: back in the bag.",
     "{0} de la base": "Base {0}",
-    "{0} × {1} cases": "{0} × {1} cells"
+    "{0} × {1} cases": "{0} × {1} cells",
+    "Boire": "Drink",
+    "Dormir": "Sleep",
+    "La fontaine te rend tous tes cœurs.": "The fountain gives you all your hearts back.",
+    "Tes cœurs sont déjà pleins.": "Your hearts are already full.",
+    "Tu reviendras ici, à ta base.": "You will come back here, at your base."
   }
 }

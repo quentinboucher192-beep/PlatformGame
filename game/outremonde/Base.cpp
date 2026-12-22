@@ -45,7 +45,9 @@ Json EtatBase::toJson() const {
         if (p.coffre.taille() > 0) e["cases"] = p.coffre.toJson();
         list.push_back(std::move(e));
     }
-    return Json{{"version", 1}, {"niveau", niveau}, {"meubles", std::move(list)}, {"lie", lie.toJson()}};
+    Json j{{"version", 1}, {"niveau", niveau}, {"meubles", std::move(list)}, {"lie", lie.toJson()}};
+    if (dort) j["lit"] = true;
+    return j;
 }
 
 EtatBase EtatBase::fromJson(const Json& j) {
@@ -70,6 +72,9 @@ EtatBase EtatBase::fromJson(const Json& j) {
             if (def->cases > 0) p.coffre = Conteneur::fromJson(cat, jfield(m, "cases"), def->cases);
             e.meubles.push_back(std::move(p));
         }
+    // Asleep only in a bed that is there.
+    const Json bed = jfield(j, "lit");
+    e.dort = bed.is_boolean() && bed.get<bool>() && std::any_of(e.meubles.begin(), e.meubles.end(), [](const Pose& p) { return meuble(p.id)->usage == Usage::Lit; });
     return e;
 }
 
@@ -217,6 +222,7 @@ bool Base::ranger(GameWorld& w, int x, int y) {
     const std::string name = o->name;
     etat.meubles.erase(etat.meubles.begin() + i);
     tasser();
+    if (!reveil()) etat.dort = false;  // the bed she slept in is in the bag: the last balise again
     partie_.marquer();
     w.playSound("sounds/ui_back.wav", 0.6f, 1.1f);
     dire(w, std::format("{} : rangé dans le sac.", name));
@@ -266,6 +272,51 @@ void Base::ordre(GameWorld& w, Commande k) {
         case OrdreBase::Coffre: ouvrir(w, k.a); return;
         default: return;  // an order of a later version: nothing
     }
+}
+
+// ---------------------------------------------------------------------------------- the bed and the fountain
+
+bool Base::utiliser(GameWorld& w, int piece) {
+    if (piece < 0 || piece >= static_cast<int>(etat.meubles.size()) || !surPlace(w)) return false;
+    const Meuble* m = meuble(etat.meubles[static_cast<size_t>(piece)].id);
+    if (!m) return false;
+    Player& nova = w.player();
+    if (m->usage == Usage::Fontaine) {
+        if (nova.health >= nova.maxHealth()) {
+            dire(w, "Tes cœurs sont déjà pleins.");
+            return true;
+        }
+        nova.health = nova.maxHealth();
+        partie_.marquer();
+        w.playSound("sounds/ui_confirm.wav", 0.7f, 1.2f);
+        dire(w, "La fontaine te rend tous tes cœurs.");
+        return true;
+    }
+    if (m->usage == Usage::Lit) {
+        if (!etat.dort) partie_.marquer();
+        etat.dort = true;
+        w.playSound("sounds/ui_confirm.wav", 0.6f, 0.7f);
+        dire(w, "Tu reviendras ici, à ta base.");
+        return true;
+    }
+    return false;
+}
+
+std::optional<Vec2> Base::reveil() const {
+    if (!etat.dort || !placee_) return std::nullopt;
+    for (const Pose& p : etat.meubles)
+        if (const Meuble* m = meuble(p.id); m && m->usage == Usage::Lit) {
+            const Rect at = rect(p);
+            return Vec2{at.center().x, at.bottom()};
+        }
+    return std::nullopt;
+}
+
+bool Base::quitterLit() {
+    if (!etat.dort) return false;
+    etat.dort = false;
+    partie_.marquer();
+    return true;
 }
 
 }  // namespace cosmic::outremonde

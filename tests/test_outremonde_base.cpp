@@ -564,7 +564,7 @@ TEST_CASE("outremonde base: the world as built — the plot on solid ground at t
         const outremonde::Objet* o = cat.objet(m.id);
         CHECK(o != nullptr);
         if (!o) continue;
-        const bool done = m.usage == Usage::Decor || m.usage == Usage::Coffre || m.usage == Usage::CoffreLie;
+        const bool done = m.usage == Usage::Decor || m.usage == Usage::Coffre || m.usage == Usage::CoffreLie || m.usage == Usage::Lit || m.usage == Usage::Fontaine;
         if (o->pret && !done) std::printf("  %s est en vente sans rien faire encore\n", m.id);
         CHECK((!o->pret || done));
     }
@@ -639,7 +639,8 @@ TEST_CASE("outremonde base: the hand — Interact lays the plot out, or opens th
         if (o && o->pret) CHECK(p.etat.sac.compte(o->id) == 1);
     }
     CHECK(p.etat.sac.compte("cbois") == 1);
-    CHECK(p.etat.sac.compte("lit") == 0);
+    CHECK(p.etat.sac.compte("lit") == 1);
+    CHECK(p.etat.sac.compte("etabli") == 0);
 }
 
 // The real game loop (headless): a chest bought, put down and filled as the screens order it, written in the save as
@@ -699,6 +700,135 @@ TEST_CASE("outremonde base: the plot is kept from a visit to the next (headless 
                     if (b.etat.meubles.size() == 1) CHECK(b.etat.meubles[0].coffre.compte("fiole") == 3);
                     CHECK(p->etat.sac.compte("fiole") == 0);
                     CHECK(p->etat.sac.compte("cbois") == 0);
+                }
+            }
+            while (app.topScene()) {
+                app.popScene();
+                app.runFrames(2);
+            }
+        }
+    }
+    app.shutdown();
+    std::filesystem::remove(Save::file(), ec);
+}
+
+TEST_CASE("outremonde base: the fountain gives every heart back; the bed is where she comes back, until a balise") {
+    if (world().objects.empty()) return;
+    Visite v;
+    Base& b = *v.b;
+    v.sur(1);
+    v.order(outremonde::poser(v.slot("fontaine"), 0, 0));
+    v.order(outremonde::poser(v.slot("lit"), 4, 0));
+    v.order(outremonde::poser(v.slot("pot"), 7, 0));
+    CHECK(b.etat.meubles.size() == 3u);
+    Player& nova = v.w->player();
+    // The fountain, in front of her: « Interagir » is enough (it rides on the inputs as any press).
+    nova.health = 1;
+    CHECK(nova.maxHealth() > 1);
+    v.step(5);
+    v.press(Action::Interact);
+    v.step(5);
+    CHECK(nova.health == nova.maxHealth());
+    CHECK(b.avis() == "La fontaine te rend tous tes cœurs.");
+    v.press(Action::Interact);
+    v.step(5);
+    CHECK(b.avis() == "Tes cœurs sont déjà pleins.");
+    // Not from away: nothing in front of her but the plot; a pot does nothing.
+    CHECK(!b.utiliser(*v.w, 2));
+    v.sur(7);
+    nova.health = 1;
+    v.press(Action::Interact);
+    v.step(5);
+    CHECK(nova.health == 1);
+    v.w->startAt({b.terrainEntier().right() + 200.0f, b.terrainEntier().bottom()});
+    v.step(30);
+    nova.health = 1;
+    CHECK(!b.utiliser(*v.w, 0));
+    CHECK(nova.health == 1);
+    // The bed: no return there until she slept in it.
+    CHECK(!b.reveil().has_value());
+    v.sur(4);
+    v.step(5);
+    v.press(Action::Interact);
+    v.step(5);
+    CHECK(b.etat.dort);
+    CHECK(b.avis() == "Tu reviendras ici, à ta base.");
+    const Rect bed = b.rect(*v.piece("lit"));
+    CHECK(b.reveil().has_value());
+    if (b.reveil()) CHECK((*b.reveil() == Vec2{bed.center().x, bed.bottom()}));
+    // Kept by the save; moved, the return follows the bed.
+    Visite again(b.etat.toJson());
+    CHECK(again.b->etat.dort);
+    CHECK(again.b->reveil().has_value());
+    v.order(outremonde::bouger(4, 0, 2, 0));
+    CHECK(v.piece("lit")->x == 2);
+    if (b.reveil()) CHECK(b.reveil()->x == b.rect(*v.piece("lit")).center().x);
+    // A balise touched: the balise again. The bed put away: likewise.
+    CHECK(b.quitterLit());
+    CHECK(!b.quitterLit());
+    CHECK(!b.reveil().has_value());
+    v.sur(2);
+    v.step(5);
+    v.press(Action::Interact);
+    v.step(5);
+    CHECK(b.etat.dort);
+    v.order(outremonde::ranger(2, 0));
+    CHECK(v.piece("lit") == nullptr);
+    CHECK(!b.etat.dort);
+    // A save saying she sleeps in a bed that is not there: she does not.
+    Json hostile = b.etat.toJson();
+    hostile["lit"] = true;
+    CHECK(!EtatBase::fromJson(hostile).dort);
+    hostile["lit"] = "oui";
+    CHECK(!EtatBase::fromJson(hostile).dort);
+}
+
+// The real game loop: asleep in her bed, a life lost brings her back to the base and not to the last balise.
+TEST_CASE("outremonde base: a visit starts at the bed she slept in (headless game loop)") {
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
+    std::error_code ec;
+    std::filesystem::remove(Save::file(), ec);
+    Application app;
+    AppConfig cfg;
+    cfg.headless = true;
+    cfg.width = 960;
+    cfg.height = 540;
+    cfg.vsync = false;
+    CHECK(app.init(cfg));
+    {
+        GameServices g(app);
+        g.loadAll();
+        Vec2 bedFeet{};
+        for (int visit = 0; visit < 2; ++visit) {
+            std::unique_ptr<Scene> scene = makeOutremonde(g);
+            CHECK(scene != nullptr);
+            if (!scene) break;
+            GameScene* game = static_cast<GameScene*>(scene.get());
+            app.pushScene(std::move(scene));
+            app.runFrames(20);
+            Partie* p = game->outremondePartie();
+            GameWorld* w = game->world();
+            CHECK(p && w && p->base);
+            if (p && w && p->base) {
+                Base& b = *p->base;
+                if (visit == 0) {
+                    CHECK(std::abs(w->player().center().x - b.terrainEntier().center().x) > 300.0f);  // the level's start, far from the plot
+                    CHECK(p->etat.sac.ajouter(p->catalogue(), "lit", 1) == 0);
+                    const Rect c = b.caseRect(3, 0);
+                    w->startAt({c.center().x, c.bottom()});
+                    app.runFrames(30);
+                    game->outremondeOrder(outremonde::poser(0, 3, 0).pack());
+                    app.runFrames(3);
+                    CHECK(b.etat.meubles.size() == 1u);
+                    CHECK(b.utiliser(*w, 0));
+                    app.runFrames(3);
+                    CHECK(EtatBase::fromJson(jfield(Save::load().extra, "base")).dort);
+                    bedFeet = *b.reveil();
+                } else {
+                    CHECK(b.etat.dort);
+                    const Rect nova = w->player().box;
+                    CHECK(std::abs(nova.center().x - bedFeet.x) < 4.0f);
+                    CHECK(std::abs(nova.bottom() - bedFeet.y) < 4.0f);
                 }
             }
             while (app.topScene()) {

@@ -14004,6 +14004,12 @@
    ]
   },
   {
+   "fr": "Boire",
+   "where": [
+    "game/outremonde/BaseMonde.cpp"
+   ]
+  },
+  {
    "fr": "Bois flotté",
    "where": [
     "data/outremonde/objets.json"
@@ -33530,6 +33536,12 @@
    "fr": "Dormant",
    "where": [
     "game/enemies/Enemy.cpp"
+   ]
+  },
+  {
+   "fr": "Dormir",
+   "where": [
+    "game/outremonde/BaseMonde.cpp"
    ]
   },
   {
@@ -57699,6 +57711,12 @@
    "fr": "La fonderie primordiale... Chaque pouvoir comptera. Les creusets débordent de lave.",
    "where": [
     "data/levels/pyralis_03.json"
+   ]
+  },
+  {
+   "fr": "La fontaine te rend tous tes cœurs.",
+   "where": [
+    "game/outremonde/Base.cpp"
    ]
   },
   {
@@ -112707,6 +112725,12 @@
    ]
   },
   {
+   "fr": "Tes cœurs sont déjà pleins.",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
    "fr": "Tes défis déjà tirés gardent l'ancienne version : ils restent exacts. Tes anciens replays et fantômes des niveaux concernés ne sont jamais rejoués avec la nouvelle : ils sont marqués « autre version ».",
    "where": [
     "ui/screens/AssetUpdateScene.cpp"
@@ -116440,6 +116464,12 @@
    "fr": "Tu peux lui donner des conseils",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Tu reviendras ici, à ta base.",
+   "where": [
+    "game/outremonde/Base.cpp"
    ]
   },
   {

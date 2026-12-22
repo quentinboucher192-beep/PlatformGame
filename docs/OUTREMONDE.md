@@ -272,8 +272,8 @@ marchent pas encore.
 | oui | Éclat, Réceptacle de cœur | le monde (étape 1), coffres pour les éclats |
 | pas encore | Corde, Friandise stellaire (prévues à l'Épicerie) | — corde : à faire ; friandise : étape 5 |
 | pas encore | Graine de vie, Lanterne, Balise portable, Boussole des secrets, Carte de région, Clé de région, Charme de garde, Poche de sac, Batterie de forme, Plan de la base, Collier de rôle, Sifflet de rappel | étapes 3 à 6 |
-| oui | Coffre en bois, Coffre en fer, Lampe, Plante en pot | la Brocante (étape 4, « La base ») |
-| pas encore | Matériaux (5), les 11 autres meubles de la base, trésors à revendre (5) | étape 4 (établi, revente, vitrine) |
+| oui | Coffre en bois, Coffre en fer, Lit, Fontaine, Lampe, Plante en pot | la Brocante (étape 4, « La base ») |
+| pas encore | Matériaux (5), les 9 autres meubles de la base, trésors à revendre (5) | étape 4 (établi, revente, vitrine) |
 
 Pour brancher un objet : écrire son effet (`Partie::utiliser` pour un objet qu'on utilise, sinon le code de
 l'étape qui s'en sert, par `Partie::etat.sac`), passer `pret` à vrai, puis lui donner une source (un article de
@@ -377,7 +377,12 @@ trappe, les vend.
   contient quelque chose ne se range pas (« Vide d'abord ce coffre. »). Le **coffre lié** partage un seul contenu de
   12 cases entre tous les coffres liés (il marche, mais ne peut pas encore se trouver).
 * **La Brocante** : Interagir devant l'étal ouvre l'écran d'achat de l'étape 2 (ordre 4). Elle ne montre que ce qui
-  marche : aujourd'hui le coffre en bois, le coffre en fer, la lampe et la plante en pot.
+  marche : aujourd'hui le coffre en bois, le coffre en fer, le lit, la fontaine, la lampe et la plante en pot.
+* **La fontaine** : Interagir devant elle (« Boire ») remet tous les cœurs. **Le lit** : Interagir devant lui
+  (« Dormir ») en fait l'endroit où Nova revient (une vie perdue, « Recommencer », la visite suivante), à la place
+  de la dernière balise ; toucher une balise rend le retour à la balise, ranger le lit aussi. Une pierre de retour
+  et « Plus de vies » mènent toujours au Seuil. Ces deux gestes sont des pressions d'Interagir, donc dans les
+  entrées : aucun ordre de plus.
 * Tout passe par les entrées : l'écran appelle `GameScene::outremondeOrder`, le monde revérifie tout (Nova sur le
   terrain, meuble dans le sac, place libre, sac non plein) ; un ordre impossible ne fait rien.
 
@@ -387,7 +392,8 @@ trappe, les vend.
 | Coffre lié | 1 × 1 | un contenu commun à tous les coffres liés | marche, introuvable pour l'instant |
 | Lampe (1 × 2), Plante en pot (1 × 1) | | décor (la lampe éclaire) | à la Brocante |
 | Tapis | 2 × 1 | décor | pas encore (établi) |
-| Lit (2 × 1), Fontaine (2 × 2), Vitrine (2 × 2), Statue (1 × 2) | | réapparition, cœurs, trophées | pas encore |
+| Lit (2 × 1), Fontaine (2 × 2) | | réapparition à la base, tous les cœurs | à la Brocante |
+| Vitrine (2 × 2), Statue (1 × 2) | | trophées des gardiens | pas encore |
 | Établi (2 × 1), Serre (3 × 2), Téléporteur (2 × 2), Niche (2 × 1) | | fabrication, graines, balises, compagnons | pas encore |
 
 ### Dans le code
@@ -413,6 +419,7 @@ trappe, les vend.
          "lie": [[0, "bombe", 1]]}
 ```
 
+* `lit` (vrai, sinon absent) : Nova a dormi dans son lit, elle revient là ; ignoré si aucun lit n'est posé.
 * `niveau` : la taille du terrain (0 à 4) ; `meubles` : la case en bas à gauche de chaque meuble (`x` colonne depuis
   le mur, `y` rang **depuis le sol**) et, pour un coffre, ses `cases` occupées `[case, objet, nombre]` ; `lie` : le
   contenu commun des coffres liés.
@@ -475,7 +482,7 @@ Les étapes avancent en même temps, chacune dans son coin, sur la même branche
 * Une copie d'une créature faite dans l'éditeur d'entités ne garde ni la vitesse de l'onde d'un « slam » ou d'un
   « leap », ni l'annonce d'une « rain » (`AttackDef::toJson`, comme pour les autres boss) : les créatures du jeu,
   elles, ne sont pas touchées.
-* Pas encore de formes ; la base n'a encore que ses coffres et son décor (pas de lit, fontaine, établi, vitrine,
+* Pas encore de formes ; la base a ses coffres, son lit, sa fontaine et son décor (pas encore d'établi, de vitrine, de
   serre ni téléporteur) ; l'Épicerie ne vend pas encore la corde ni la friandise. Les objets qui ne marchent pas encore ne se trouvent nulle part (tableau « Les objets »).
 * La revente et « Jeter » sont prévus dans le modèle, pas exposés ; le coffre lié marche mais ne se trouve nulle part.
 * Les ordres donnés depuis la pause ou une boutique ne sont pas enregistrés dans un replay (l'Outremonde n'en
