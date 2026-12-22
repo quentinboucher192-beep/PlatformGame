@@ -1208,6 +1208,9 @@ void GameScene::handleEvent(const SDL_Event& e) {
         dropMapPicture();
     }
     if (e.type == SDL_EVENT_WINDOW_FOCUS_LOST && world_ && world_->state() == WorldState::Playing && !ended_ && !g_.app.headless()) {
+        // The keys were let go with the focus, and steps are played before the pause opens: an open wheel closes on the
+        // form she is in, not on what was pointed.
+        if (opt_.outremonde) omFormes_.interrupt(world_->player());
         g_.app.pushScene(std::make_unique<PauseScene>(g_, *this));
     }
 }
@@ -1466,6 +1469,8 @@ void GameScene::fixedUpdate(float dt) {
     if (script_.active()) in = script_.next();
     // The simulation only ever sees the quantised frame, exactly what a replay stores.
     InputFrame frame = InputFrame::fromPlayerInput(in);
+    // (the pad unplugged with its button held: the same as a lost focus, until « MANETTE DÉBRANCHÉE » opens)
+    if (opt_.outremonde && g_.app.input().lostPad() != 0) omFormes_.interrupt(world_->player());
     if (opt_.outremonde) frame = omFormes_.frame(frame, in, world_->player());  // étape 3: the wheel of the forms
     if (launched) {
         skipHold_ = 0.0f;
@@ -2395,7 +2400,7 @@ void GameScene::render(float alpha) {
     // and Nova and the boss; none over a cinematic, a story, a tutorial card or the end of the run.
     bannerAvoid_.clear();
     bannerOk_ = !world_->cinematic().active() && world_->state() != WorldState::Intro && storyBoss_.empty() && !tutorialCardOpen_ &&
-                (!ended_ || opt_.training);
+                (!ended_ || opt_.training) && !world_->player().formes().wheel;  // nor over the open wheel of the forms
     if (bannerOk_) {
         hud_.occupied(bannerAvoid_);
         for (const Rect& t : fpsTaken())
@@ -2841,6 +2846,16 @@ void GameScene::outremondeStart() {
     // The balise she arrives at is lit already: touched as new, it would give every heart back at each return.
     if (opt_.spawn)
         if (auto* cp = dynamic_cast<CheckpointEntity*>(world_->entity(omSave_.balise))) cp->restoreKept(*world_, Json{{"on", true}});
+    explored_.reset(level_.bounds);
+    if (omSave_.mapCols == explored_.cols && omSave_.mapRows == explored_.rows && omSave_.map.size() == explored_.seen.size()) {
+        explored_.seen = omSave_.map;
+    } else {
+        // The world grew since this save (another grid): the rooms entered, whole.
+        for (const outremonde::Room& r : omLayout_.rooms)
+            if (omSave_.visited.contains(r.id)) explored_.mark(r.rect);
+    }
+    outremondeMaps();
+    // Last: outremondeFormes may save, and the save takes the explored map as it stands (read just above).
     {  // étape 3: the forms won (a guardian beaten before the forms existed gives its form now), the one she was in
         outremonde::FormeSheets sheets = FormesHud::loadSheets(g_.app.resources());
         pl.setFormeSheets(sheets);
@@ -2852,15 +2867,6 @@ void GameScene::outremondeStart() {
         outremondeFormes(false);  // a guardian beaten before her form existed: owned from now on, and told below
         pl.setFormes(*world_, omSave_.formes.owned, omSave_.formes.current);
     }
-    explored_.reset(level_.bounds);
-    if (omSave_.mapCols == explored_.cols && omSave_.mapRows == explored_.rows && omSave_.map.size() == explored_.seen.size()) {
-        explored_.seen = omSave_.map;
-    } else {
-        // The world grew since this save (another grid): the rooms entered, whole.
-        for (const outremonde::Room& r : omLayout_.rooms)
-            if (omSave_.visited.contains(r.id)) explored_.mark(r.rect);
-    }
-    outremondeMaps();
 }
 
 void GameScene::outremondeMaps() {
@@ -2986,7 +2992,10 @@ void GameScene::outremondeFormes(bool atOnce) {
 
 void GameScene::outremondeFormeNews() {
     // One at a time, never over another title (« VAINCU », a region's name, « Plus de vies »): it waits for its end.
-    if (omFormeNews_.empty() || !world_ || world_->state() != WorldState::Playing || world_->cinematic().active() || omAgain_ || ended_) return;
+    // … nor while the messages are not drawn (« Mode concentré », the wheel of the forms open): it would be used up unseen.
+    if (omFormeNews_.empty() || !world_ || world_->state() != WorldState::Playing || world_->cinematic().active() || omAgain_ || ended_ ||
+        !messagesVisible(g_.settings.gameplay) || world_->player().formes().wheel)
+        return;
     const auto& shown = world_->messages();
     if (std::any_of(shown.begin(), shown.end(), [](const WorldMessage& m) {
             return (m.style == WorldMessage::Style::Title || m.style == WorldMessage::Style::Boss) && m.age < m.duration;

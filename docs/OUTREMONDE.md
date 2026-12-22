@@ -308,7 +308,7 @@ marchent pas encore.
 | oui | Plume du phénix, Passe-partout, Orbe d'énergie, Fragment de réceptacle | coffres |
 | oui | Clés de bronze, d'argent, de cristal | bronze : par terre ; argent : coffres en bois et quelques salles ; cristal : coffres en fer. Un coffre sans sa clé le dit (`sansCle`) |
 | oui | Poche de sac (+6 cases, 48 au plus ; refusée à l'achat quand elle ne servirait plus) | Épicerie (500) |
-| oui | Carte de région (les salles de la région où se tient Nova, sauf les cachées, sur la carte de la pause ; refusée et gardée dans une région d'une seule salle non cachée, comme le Seuil, ou déjà lue ; refusée à l'achat quand les cartes lues et portées couvrent chaque région à découvrir), Balise portable (le prochain retour — chute, « Recommencer », nouvelle visite — se fait là où elle a été posée, une fois ; posée ailleurs, elle déplace ce point ; la dernière vie perdue l'efface ; refusée et gardée en l'air, à moins d'une tuile de celle déjà posée, et sur un sol qui bouge : plateforme mobile, ennemi gelé) | Épicerie (200, 150), en attendant le Cartographe et la Forge d'Ardoise ; les coffres des salles à venir en tiendront (tables FER et CRISTAL), ceux déjà livrés ne changent pas (`LIVRES`) |
+| oui | Carte de région (les salles de la région où se tient Nova, sauf les cachées, sur la carte de la pause ; refusée et gardée dans une région d'une seule salle non cachée, comme le Seuil, ou déjà lue ; refusée à l'achat quand les cartes lues et portées couvrent chaque région à découvrir), Balise portable (le prochain retour — chute, « Recommencer », nouvelle visite — se fait là où elle a été posée, une fois ; posée ailleurs, elle déplace ce point ; la dernière vie perdue l'efface ; refusée et gardée en l'air, à moins d'une tuile de celle déjà posée, sur un sol qui bouge (plateforme mobile, ennemi gelé) et là où seule une forme tient — fissure, tuyau, fil : Nova y reviendrait sous sa propre forme, dans la roche) | Épicerie (200, 150), en attendant le Cartographe et la Forge d'Ardoise ; les coffres des salles à venir en tiendront (tables FER et CRISTAL), ceux déjà livrés ne changent pas (`LIVRES`) |
 | oui | Éclat, Réceptacle de cœur | le monde (étape 1), coffres pour les éclats |
 | pas encore | Corde, Friandise stellaire (prévues à l'Épicerie) | — corde : à faire ; friandise : étape 5 |
 | pas encore | Graine de vie, Lanterne, Boussole des secrets, Clé de région, Charme de garde, Batterie de forme, Plan de la base, Collier de rôle, Sifflet de rappel | étapes 3 à 6 |
@@ -418,7 +418,7 @@ accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est do
   instant), puis la roue repointe son centre : « sans direction : Nova » est vrai aussi après une direction.
   Une direction vers une forme pas encore gagnée ne pointe rien : la roue écrit « Forme inconnue ».
   À la souris : cliquer la pastille « Forme » en bas de l'écran, puis la forme voulue (le centre : Nova) ;
-  cliquer hors du papyrus, ou recliquer la pastille, referme la roue sans rien changer. Touche tenue, la forme
+  cliquer ailleurs (papyrus compris), ou recliquer la pastille, referme la roue sans rien changer. Touche tenue, la forme
   sous le pointeur est celle que prend le relâchement. Le pointeur de la souris, caché pendant une visite, se
   montre roue ouverte et 2,5 s après un mouvement de souris dès qu'une forme est possédée.
 * La roue et la pastille n'apparaissent qu'une fois la première forme gagnée.
@@ -432,13 +432,17 @@ accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est do
 * Après une vie perdue, Nova revient à la balise (ou au Seuil) sous sa propre forme, et la sauvegarde le dit.
   La Plume du phénix la relève là où **Nova elle-même** tenait debout en dernier — jamais dans un tuyau ni sur
   un fil ; faute d'un tel sol, elle garde la forme dans laquelle elle est tombée.
-* Une pause, ou tout écran ouvert par-dessus une roue ouverte, la referme sur la forme en cours.
+* Une pause, ou tout écran ouvert par-dessus une roue ouverte, la referme sur la forme en cours — la fenêtre qui perd
+  le focus et la manette débranchée comprises (la roue est fermée avant les pas joués d'ici la pause). Roue ouverte,
+  les messages du niveau et l'invite d'interaction ne sont pas dessinés (le papyrus passerait dessus), et la bannière
+  d'une invitation attend.
 * En « Mode concentré » et pendant un film, la pastille n'est pas dessinée (la roue s'ouvre toujours à la touche).
   Roue ouverte, ni les flèches (gardien, ennemis hors champ) ni les noms des pouvoirs ne sont dessinés ; ils
   évitent la pastille, comme la bannière d'une invitation.
 * L'objet rapide (Haut + Interagir) ne part pas roue ouverte.
 * Une forme gagnée s'annonce par un titre, jamais par-dessus un autre (« VAINCU », le nom d'une région) : il
-  attend sa fin. Un gardien déjà vaincu avant que sa forme existe : annoncée à l'arrivée, une fois.
+  attend sa fin. Un gardien déjà vaincu avant que sa forme existe : annoncée à l'arrivée (l'annonce attend que les messages
+  soient affichés ; elle est perdue si la visite s'arrête avant).
 * **Le changement se voit** (0,42 s, affichage seul, la simulation change de forme d'un coup) : la forme quittée
   se ramasse en boule de lumière, la nouvelle s'en déplie en dépassant un peu sa taille avant de s'y poser.
 * **Une forme garde les pouvoirs et les montures de Nova.** Seule la Géante ne monte aucune créature

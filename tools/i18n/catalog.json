@@ -57040,6 +57040,12 @@
    ]
   },
   {
+   "fr": "La balise portable se pose là où tu tiens sous ta propre forme.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "La balise portable se pose sur un sol qui ne bouge pas.",
    "where": [
     "game/outremonde/Partie.cpp"
@@ -80673,6 +80679,12 @@
   },
   {
    "fr": "Outremonde : la roue des formes — maintenir C (ou L3), pousser une direction, relâcher ; à la souris, la pastille « Forme » en bas à gauche de l'écran. Relâcher sans direction rend sa forme à Nova ; en selle ou pendant un coup, la roue ne s'ouvre pas et le montre ; après une vie perdue, Nova revient sous sa propre forme",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : la touche de la roue des formes (C ou L3, réglable dans les commandes) lui est réservée dans ce monde — un pouvoir réglé sur la même touche n'y répond plus : lui en choisir une autre dans Pause › Touches de ce niveau",
    "where": [
     "data/news/changelog.json"
    ]
