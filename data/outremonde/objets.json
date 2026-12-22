@@ -1,0 +1,92 @@
+{
+ "format": "cosmic.outremonde.objets",
+ "version": 1,
+ "categories": [
+  {
+   "name": "Soins et vies"},
+  {
+   "name": "Exploration"},
+  {
+   "name": "Clés"},
+  {
+   "name": "Combat"},
+  {
+   "name": "Améliorations"},
+  {
+   "name": "Compagnons"},
+  {
+   "name": "Matériaux"},
+  {
+   "name": "Base"},
+  {
+   "name": "Trésors"}
+ ],
+ "objets": [
+  {"id": "fiole", "name": "Fiole de soin", "categorie": "Soins et vies", "description": "Rend 1 cœur.", "where": "Épicerie, coffres", "prix": 30, "pile": 10, "usage": "soin", "pret": true},
+  {"id": "gfiole", "name": "Grande fiole", "categorie": "Soins et vies", "description": "Rend tous les cœurs.", "where": "Épicerie, coffres en fer", "prix": 120, "pile": 5, "usage": "soin_total", "pret": true},
+  {"id": "etoile", "name": "Étoile de vie", "categorie": "Soins et vies", "description": "+1 vie (99 au plus).", "where": "Marchand errant, salles cachées", "prix": 400, "pile": 9, "usage": "vie", "pret": true},
+  {"id": "plume", "name": "Plume du phénix", "categorie": "Soins et vies", "description": "À la perte d'une vie, on se relève sur place avec 1 cœur. Une seule à la fois.", "where": "Marchand errant, boss cachés", "prix": 600, "pile": 1, "pret": true},
+  {"id": "recep", "name": "Réceptacle de cœur", "categorie": "Soins et vies", "description": "+1 cœur au maximum, pour toujours (10 au plus).", "where": "Gardiens, salles cachées", "pret": true},
+  {"id": "frecep", "name": "Fragment de réceptacle", "categorie": "Soins et vies", "description": "4 fragments font un réceptacle.", "where": "Coffres en cristal, énigmes", "pile": 4, "pret": true},
+  {"id": "graine", "name": "Graine de vie", "categorie": "Soins et vies", "description": "À planter dans la serre de la base : donne une fiole par jour de jeu.", "where": "Racines suspendues, Jardins", "prix": 80, "pile": 20},
+  {"id": "lanterne", "name": "Lanterne", "categorie": "Exploration", "description": "Éclaire autour de Nova. Obligatoire dans les Galeries de poussière.", "where": "Cartographe", "prix": 250, "pile": 1},
+  {"id": "corde", "name": "Corde", "categorie": "Exploration", "description": "Se fixe au bord d'un puits : une descente sûre, qui reste pour les retours.", "where": "Épicerie", "prix": 40, "pile": 10},
+  {"id": "balise", "name": "Balise portable", "categorie": "Exploration", "description": "Pose un point de réapparition où tu veux (une fois).", "where": "Cartographe", "prix": 150, "pile": 3},
+  {"id": "boussole", "name": "Boussole des secrets", "categorie": "Exploration", "description": "Vibre près d'une salle cachée pendant 10 minutes de jeu.", "where": "Cartographe, coffres", "prix": 80, "pile": 5},
+  {"id": "carte", "name": "Carte de région", "categorie": "Exploration", "description": "Montre toutes les salles d'une région, pas les cachées.", "where": "Cartographe", "prix": 200, "pile": 1},
+  {"id": "retour", "name": "Pierre de retour", "categorie": "Exploration", "description": "Ramène au Seuil, avec tout ce que tu portes.", "where": "Épicerie", "prix": 60, "pile": 5, "usage": "retour", "pret": true},
+  {"id": "clebronze", "name": "Clé de bronze", "categorie": "Clés", "description": "Ouvre un coffre en bois verrouillé.", "where": "Partout", "pile": 20, "pret": true},
+  {"id": "cleargent", "name": "Clé d'argent", "categorie": "Clés", "description": "Ouvre un coffre en fer.", "where": "Champions de salle, coffres", "pile": 20, "pret": true},
+  {"id": "clecristal", "name": "Clé de cristal", "categorie": "Clés", "description": "Ouvre un coffre en cristal (les meilleurs objets).", "where": "Salles cachées", "pile": 20, "pret": true},
+  {"id": "cleregion", "name": "Clé de région", "categorie": "Clés", "description": "Ouvre la porte du gardien de sa région.", "where": "Une par région, au bout d'une énigme", "pile": 1},
+  {"id": "passe", "name": "Passe-partout", "categorie": "Clés", "description": "Ouvre n'importe quel coffre ou porte verrouillée, une fois.", "where": "Marchand errant", "prix": 500, "pile": 3, "pret": true},
+  {"id": "bombe", "name": "Bombe", "categorie": "Combat", "description": "Se lance, explose : dégâts et roche fissurée brisée.", "where": "Épicerie", "prix": 25, "pile": 20, "usage": "bombe", "pret": true},
+  {"id": "fgivre", "name": "Fiole de givre", "categorie": "Combat", "description": "Gèle les ennemis autour : ils deviennent des plateformes.", "where": "Épicerie, Lacs du dessous", "prix": 50, "pile": 10, "usage": "givre", "pret": true},
+  {"id": "orbe", "name": "Orbe d'énergie", "categorie": "Combat", "description": "Recharge l'énergie des pouvoirs.", "where": "Épicerie, ennemis", "prix": 35, "pile": 10, "usage": "energie", "pret": true},
+  {"id": "charme", "name": "Charme de garde", "categorie": "Combat", "description": "Le compagnon pare un coup de plus pendant 5 minutes.", "where": "Forge d'Ardoise", "prix": 90, "pile": 5},
+  {"id": "poche", "name": "Poche de sac", "categorie": "Améliorations", "description": "+6 cases au sac (48 au plus).", "where": "Forge d'Ardoise", "prix": 500, "pile": 1},
+  {"id": "batterie", "name": "Batterie de forme", "categorie": "Améliorations", "description": "Les formes durent plus longtemps (rotor de l'hélicoptère, souffle du poisson).", "where": "Forge d'Ardoise, gardiens", "prix": 350, "pile": 1},
+  {"id": "plan", "name": "Plan de la base", "categorie": "Améliorations", "description": "Agrandit le terrain de la base ou débloque un meuble.", "where": "Gardiens, boss cachés", "pile": 1},
+  {"id": "friandise", "name": "Friandise stellaire", "categorie": "Compagnons", "description": "Fait gagner de l'expérience au compagnon.", "where": "Épicerie, coffres", "prix": 15, "pile": 50},
+  {"id": "collier", "name": "Collier de rôle", "categorie": "Compagnons", "description": "Change le rôle d'un compagnon (à la niche de la base).", "where": "Brocante", "prix": 300, "pile": 1},
+  {"id": "sifflet", "name": "Sifflet de rappel", "categorie": "Compagnons", "description": "Échange le compagnon actif sans revenir à la base.", "where": "Brocante", "prix": 220, "pile": 1},
+  {"id": "bois", "name": "Bois flotté", "categorie": "Matériaux", "description": "Pour fabriquer les meubles et les cordes.", "where": "Racines, Lacs", "pile": 99},
+  {"id": "pierre", "name": "Pierre de lune", "categorie": "Matériaux", "description": "Pour les coffres en fer et les poches.", "where": "Archipel des lunes", "pile": 99},
+  {"id": "ferraille", "name": "Ferraille", "categorie": "Matériaux", "description": "Pour l'établi et le téléporteur.", "where": "Ciel des épaves, Forge", "pile": 99},
+  {"id": "cristal", "name": "Cristal brut", "categorie": "Matériaux", "description": "Pour les coffres en cristal et la vitrine.", "where": "Galeries, Cité", "pile": 99},
+  {"id": "soie", "name": "Soie de poussière", "categorie": "Matériaux", "description": "Pour les tapis, les cordes et la balise portable.", "where": "Galeries de poussière", "pile": 99},
+  {"id": "cbois", "name": "Coffre en bois", "categorie": "Base", "description": "12 cases de stockage dans la base.", "where": "Brocante", "prix": 100, "pile": 5},
+  {"id": "cfer", "name": "Coffre en fer", "categorie": "Base", "description": "24 cases.", "where": "Brocante, établi", "prix": 300, "pile": 5},
+  {"id": "ccristal", "name": "Coffre en cristal", "categorie": "Base", "description": "48 cases.", "where": "Établi", "pile": 5},
+  {"id": "clie", "name": "Coffre lié", "categorie": "Base", "description": "Partage son contenu avec tous les coffres liés, même ceux posés dans le monde.", "where": "Boss cachés", "pile": 3},
+  {"id": "lit", "name": "Lit", "categorie": "Base", "description": "Point de réapparition à la base.", "where": "Brocante", "prix": 80, "pile": 1},
+  {"id": "etabli", "name": "Établi", "categorie": "Base", "description": "Fabrique meubles, coffres et poches avec les matériaux.", "where": "Brocante", "prix": 150, "pile": 1},
+  {"id": "serre", "name": "Serre", "categorie": "Base", "description": "Fait pousser les graines de vie.", "where": "Plan (Racines suspendues)", "pile": 1},
+  {"id": "vitrine", "name": "Vitrine à trophées", "categorie": "Base", "description": "Expose les trophées des boss vaincus.", "where": "Brocante", "prix": 250, "pile": 1},
+  {"id": "telep", "name": "Téléporteur", "categorie": "Base", "description": "Va à toute balise déjà touchée.", "where": "Plan (Ciel des épaves)", "pile": 1},
+  {"id": "fontaine", "name": "Fontaine", "categorie": "Base", "description": "Remet les cœurs au maximum.", "where": "Brocante", "prix": 200, "pile": 1},
+  {"id": "niche", "name": "Niche des compagnons", "categorie": "Base", "description": "Change de compagnon et de rôle.", "where": "Brocante", "prix": 120, "pile": 1},
+  {"id": "lampe", "name": "Lampe", "categorie": "Base", "description": "Décor.", "where": "Brocante", "prix": 20, "pile": 10},
+  {"id": "pot", "name": "Plante en pot", "categorie": "Base", "description": "Décor.", "where": "Brocante", "prix": 15, "pile": 10},
+  {"id": "tapis", "name": "Tapis", "categorie": "Base", "description": "Décor.", "where": "Établi", "pile": 10},
+  {"id": "statue", "name": "Statue de gardien", "categorie": "Base", "description": "Décor : une par gardien vaincu.", "where": "Gardiens", "pile": 1},
+  {"id": "eclat", "name": "Éclat", "categorie": "Trésors", "description": "La monnaie. Tous les 100 ramassés : +1 vie.", "where": "Partout", "pret": true},
+  {"id": "relique", "name": "Relique de l'Outremonde", "categorie": "Trésors", "description": "200 à trouver, une collection avec sa vitrine.", "where": "Salles cachées"},
+  {"id": "statuette", "name": "Statuette ancienne", "categorie": "Trésors", "description": "Se revend 150 éclats.", "where": "Coffres", "pile": 10, "revente": 150},
+  {"id": "gemme", "name": "Gemme brute", "categorie": "Trésors", "description": "Se revend 80 éclats.", "where": "Coffres, Cavernes", "pile": 20, "revente": 80},
+  {"id": "piece", "name": "Pièce d'épave", "categorie": "Trésors", "description": "Se revend 40 éclats.", "where": "Ciel des épaves", "pile": 30, "revente": 40},
+  {"id": "trophee", "name": "Trophée de boss", "categorie": "Trésors", "description": "Prouve la victoire ; va dans la vitrine.", "where": "Chaque boss", "pile": 1}
+ ],
+ "boutiques": [
+  {"id": "epicerie", "name": "L'Épicerie de Lumen", "description": "De quoi se soigner, se défendre et rentrer au Seuil.", "articles": [
+    "fiole",
+    "gfiole",
+    "etoile",
+    "corde",
+    "bombe",
+    "fgivre",
+    "retour",
+    "friandise"
+   ]}
+ ]
+}

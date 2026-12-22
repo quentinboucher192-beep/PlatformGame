@@ -693,3 +693,16 @@ layer
 layer{0}
 rect
 balance
+annonce
+bois
+bourse
+cases
+outremonde
+passe
+pile
+piles
+rapide
+sac
+sac{0}
+usage
+Éj

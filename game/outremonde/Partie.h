@@ -1,0 +1,130 @@
+#pragma once
+
+// L'Outremonde, étape 2 (docs/OUTREMONDE.md « Vies et objets »): the rules of a visit that the campaign does not have —
+// hearts (3, up to 10), lives (5, up to 9, one more every 100 shards picked up), the purse, the bag, the objects used,
+// the chests opened, the shops. `Etat` is what the save keeps of them (Save::objets); `Partie` is held by the world of a
+// visit (GameWorld::outremonde) and stepped with it: every choice of the player reaches it through the input of a step
+// (InputFrame::command, game/outremonde/Commande.h), never from the interface alone.
+
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <string>
+#include <vector>
+
+#include "game/outremonde/Commande.h"
+#include "game/outremonde/Objets.h"
+
+namespace cosmic {
+class GameWorld;
+}
+
+namespace cosmic::outremonde {
+
+inline constexpr int kViesDepart = 5;
+inline constexpr int kViesMax = 99;  // at 99, Nova wears the crown of stars (om_couronne), whatever her form
+inline constexpr int kCoeursDepart = 3;
+inline constexpr int kCoeursMax = 10;
+inline constexpr int kEclatsParVie = 100;
+inline constexpr int kFragmentsParCoeur = 4;
+inline constexpr int kBourseMax = 999999;
+
+/// The bag left on the ground where Nova lost her last life, waiting to be taken back.
+struct Chute {
+    float x = 0.0f, y = 0.0f;  // her feet
+    std::vector<Pile> piles;
+    std::string id() const;    // of its object in the world (its place)
+};
+
+struct Etat {
+    int vies = kViesDepart;
+    int bourse = 0;        // shards to spend
+    int64_t ramasses = 0;  // shards ever picked up: a life every kEclatsParVie, whatever was spent
+    int coeurs = 0;        // hearts made of four fragments (the crystal hearts taken are in Save::taken)
+    int sante = 0;         // the hearts she had when last seen (0: all of them): leaving or « Recommencer » heals nothing
+    std::string rapide;    // the quick object (Haut + Interagir)
+    Conteneur sac{kSacCases};
+    std::vector<Chute> chutes;
+    /// What the next arrival tells: 1 a life lost, 2 the last life lost (back to the Seuil), 3 a stone of return.
+    int annonce = 0;
+    bool auSeuil = false;  // the next arrival is at the Seuil, whatever the last balise (a stone of return)
+
+    Json toJson() const;
+    /// A damaged or hostile key gives what can be read of it; none (a save of the step before): the state of a first
+    /// visit, with the `shards` already taken in the purse.
+    static Etat fromJson(const Json& j, int shards);
+    bool operator==(const Etat& o) const { return toJson() == o.toJson(); }
+};
+
+class Partie {
+public:
+    /// What the scene has to do once the step is over (the world of a visit is made again from the save).
+    enum class Suite { Aucune, Balise, Retour, Seuil };  // the last balise (a life lost), the Seuil once (a stone), the Seuil (no life left)
+    using Ordonne = std::function<void(GameWorld&, Commande)>;
+
+    Etat etat;
+
+    explicit Partie(const Catalogue& c = Catalogue::jeu()) : cat_(c) {}
+    const Catalogue& catalogue() const { return cat_; }
+    /// The visit starts: `receptacles` crystal hearts were taken on the visits before.
+    void demarrer(GameWorld& w, int receptacles);
+    /// stepWorld: the order of this step's input, then what the step made (shards picked up, a death).
+    void ordre(GameWorld& w, uint32_t command);
+    void apresPas(GameWorld& w, const InputFrame& f);
+    /// The orders of another step of the plan (Ordre::Base…, Ordre::Compagnons…): `premier` to `dernier` go to `f`.
+    void surOrdre(Ordre premier, Ordre dernier, Ordonne f);
+
+    int coeursMax() const;
+    int versVie() const { return static_cast<int>(etat.ramasses % kEclatsParVie); }
+    Suite suite() const { return suite_; }
+    /// True once after anything of `etat` changed (the scene writes the save).
+    bool prendModifie();
+    void marquer() { modifie_ = true; }
+    /// The last notice given to the player (a purchase refused, an object used), and how many there were: the screens
+    /// that stop the world show it themselves.
+    const std::string& avis() const { return avis_; }
+    int avisCompte() const { return avisCompte_; }
+
+    // ------------------------------------------------------------------ what the objects of the world call
+    /// Shards found (a shard, a chest): the purse and the count toward the next life.
+    void gagnerEclats(GameWorld& w, int n);
+    /// An object found: into the bag (shards into the purse). Returns what did not fit.
+    int donner(GameWorld& w, const std::string& id, int n);
+    /// The bag holds a key for a chest of this kind (« bois », « fer », « cristal »): it is used. False: none.
+    bool ouvrir(GameWorld& w, const std::string& sorte);
+    /// The key a chest of this kind asks for ("" when unknown).
+    static std::string cle(const std::string& sorte);
+    /// Nova stands at a shop (its place in the catalogue's list): « Acheter » is accepted there only.
+    void pres(GameWorld& w, int boutique);
+    bool aLaBoutique(const GameWorld& w, int boutique) const;
+    /// A bag left on the ground was taken back: what fits returns to the bag. True when nothing of it is left.
+    bool reprendre(GameWorld& w, const std::string& chute);
+    /// Etat::chutes changed inside the world (a bag dropped): the scene has nothing to rebuild, the object is told.
+    Conteneur* conteneur(uint8_t lequel);
+    /// The chest open in front of Nova (étape 4), none in this step.
+    Conteneur* coffreOuvert = nullptr;
+
+private:
+    bool utiliser(GameWorld& w, uint8_t conteneur, int slot);
+    bool acheter(GameWorld& w, int boutique, int article);
+    void dire(GameWorld& w, const std::string& text, float duration = 2.6f);
+    void mort(GameWorld& w);
+    void regleCoeurs(GameWorld& w);
+
+    const Catalogue& cat_;
+    std::map<uint8_t, Ordonne> autres_;
+    Suite suite_ = Suite::Aucune;
+    bool modifie_ = false;
+    std::string avis_;
+    int avisCompte_ = 0;
+    int receptacles_ = 0;   // crystal hearts taken, this visit's included
+    int bonusAttendu_ = 0;  // Player::bonusHealth as set at the last step
+    int eclatsVus_ = 0;     // RunStats::shards at the last step
+    bool mourante_ = false; // Nova was seen dying: her disappearance is a life lost
+    Vec2 dernierSol_{};     // her feet the last time she stood on the ground
+    bool solConnu_ = false;
+    int boutique_ = -1;
+    float boutiqueA_ = -1.0f;  // world time she was last seen there
+};
+
+}  // namespace cosmic::outremonde

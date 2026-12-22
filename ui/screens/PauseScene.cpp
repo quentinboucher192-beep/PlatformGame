@@ -94,6 +94,7 @@ std::vector<std::string> PauseScene::tabs() const {
     std::vector<std::string> t;
     t.push_back(game_.sectionTraining() ? "Segment" : "\x1F" "onglet|Partie");
     if (game_.world()) t.push_back("Carte");
+    if (game_.outremondePartie()) t.push_back(kOutremondeSacTab);  // 2.192: after the map (PauseMenu::Spec::mapTab stays 1)
     t.push_back("Réglages");
     return t;
 }
@@ -213,8 +214,9 @@ void PauseScene::render(float /*alpha*/) {
     if (tab == "Segment") drawSegmentTab();
     else if (tab == "Carte") drawMapTab();
     else if (tab == "Réglages") drawSettingsTab();
+    else if (tab == kOutremondeSacTab) omLeave_ = drawOutremondeSac(g_, game_, menu_, omSac_);
     else drawRunTab();
-    const bool resume = menu_.end();
+    const bool resume = menu_.end() || omLeave_;
     ui.popId();
     if (resume) g_.app.popScene();
     ui.end();

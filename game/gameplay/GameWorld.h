@@ -34,6 +34,10 @@
 #include "game/online/LevelFingerprint.h"
 #include "game/player/Player.h"
 
+namespace cosmic::outremonde {
+class Partie;
+}
+
 namespace cosmic {
 
 class AudioSystem;
@@ -735,6 +739,9 @@ public:
     void emit(const std::string& source, const std::string& trigger, const Json& params = Json::object());
     /// Optional listener of every emitted event (replay recording); never changes the game.
     std::function<void(const std::string& source, const std::string& trigger)> eventObserver;
+    /// 2.192, L'Outremonde: its rules (lives, purse, bag, chests, shops: game/outremonde/Partie.h), stepped with the
+    /// world (stepWorld); none anywhere else.
+    std::shared_ptr<outremonde::Partie> outremonde;
     /// Raid 2 (docs/HORLOGER.md): optional listener of every blow and shot of the players that reaches the level (power,
     /// area, the attack's tag): the keys of a world's missions are wound by them (game/raid/Missions). Never changes the game.
     std::function<void(const std::string& power, const Rect& area, uint32_t tag)> powerHitObserver;

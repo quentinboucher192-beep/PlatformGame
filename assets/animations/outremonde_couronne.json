@@ -1,0 +1,9 @@
+{
+  "texture": "sprites/objects/outremonde_couronne.png",
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "pivot": [16, 32],
+  "clips": {
+    "idle": {"row": 0, "count": 8, "fps": 10, "loop": true}
+  }
+}

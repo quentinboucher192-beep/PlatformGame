@@ -1,0 +1,447 @@
+#include "game/outremonde/Partie.h"
+
+#include <algorithm>
+#include <cmath>
+#include <format>
+
+#include "engine/physics/Collision.h"
+#include "game/enemies/Enemy.h"
+#include "game/gameplay/GameWorld.h"
+#include "game/gameplay/Projectile.h"
+
+namespace cosmic::outremonde {
+
+namespace {
+constexpr size_t kChutesMax = 8;      // bags left on the ground at once (the oldest joins the next one beyond)
+constexpr size_t kPilesMax = 2 * kCasesMax;
+constexpr float kPresDelai = 0.1f;    // a shop counts as « here » this long after Nova was seen at it
+
+bool held(const InputFrame& f, Action a) { return (f.held >> static_cast<int>(a)) & 1u; }
+bool pressed(const InputFrame& f, Action a) { return (f.pressed >> static_cast<int>(a)) & 1u; }
+}  // namespace
+
+std::string Chute::id() const { return std::format("sac_{}_{}", static_cast<int>(std::lround(x)), static_cast<int>(std::lround(y))); }
+
+Json Etat::toJson() const {
+    Json j{{"version", 1}, {"vies", vies}, {"bourse", bourse}, {"ramasses", ramasses}, {"coeurs", coeurs},
+           {"sante", sante}, {"rapide", rapide}, {"cases", sac.taille()}, {"sac", sac.toJson()}};
+    Json drops = Json::array();
+    for (const Chute& c : chutes) {
+        Json piles = Json::array();
+        for (const Pile& p : c.piles)
+            if (!p.vide()) piles.push_back(Json::array({p.id, p.n}));
+        drops.push_back({{"x", c.x}, {"y", c.y}, {"piles", std::move(piles)}});
+    }
+    j["chutes"] = std::move(drops);
+    if (annonce) j["annonce"] = annonce;
+    if (auSeuil) j["au_seuil"] = true;
+    return j;
+}
+
+Etat Etat::fromJson(const Json& j, int shards) {
+    const Catalogue& cat = Catalogue::jeu();
+    Etat e;
+    if (!j.is_object()) {
+        // A save of the step before: its shards are the purse, and count toward the lives from here.
+        e.bourse = std::clamp(shards, 0, kBourseMax);
+        e.ramasses = e.bourse;
+        return e;
+    }
+    auto whole = [&](const char* key, int64_t def, int64_t lo, int64_t hi) {
+        const Json v = jfield(j, key);
+        return v.is_number_integer() ? std::clamp<int64_t>(v.get<int64_t>(), lo, hi) : def;
+    };
+    e.vies = static_cast<int>(whole("vies", kViesDepart, 1, kViesMax));
+    e.bourse = static_cast<int>(whole("bourse", 0, 0, kBourseMax));
+    e.ramasses = whole("ramasses", e.bourse, 0, int64_t{1} << 40);
+    e.coeurs = static_cast<int>(whole("coeurs", 0, 0, kCoeursMax - kCoeursDepart));
+    e.sante = static_cast<int>(whole("sante", 0, 0, kCoeursMax));
+    if (const Json r = jfield(j, "rapide"); r.is_string())
+        if (const Objet* o = cat.objet(r.get<std::string>()); o && !o->usage.empty()) e.rapide = o->id;
+    const int cases = static_cast<int>(whole("cases", kSacCases, kSacCases, kSacMax));
+    e.sac = Conteneur::fromJson(cat, jfield(j, "sac"), cases);
+    if (const Json drops = jfield(j, "chutes"); drops.is_array())
+        for (const Json& d : drops) {
+            const Json x = jfield(d, "x"), y = jfield(d, "y"), piles = jfield(d, "piles");
+            if (!d.is_object() || !x.is_number() || !y.is_number() || !piles.is_array() || e.chutes.size() >= kChutesMax) continue;
+            Chute c;
+            c.x = x.get<float>();
+            c.y = y.get<float>();
+            if (!std::isfinite(c.x) || !std::isfinite(c.y) || std::abs(c.x) > 1.0e7f || std::abs(c.y) > 1.0e7f) continue;
+            for (const Json& p : piles) {
+                if (!p.is_array() || p.size() != 2 || !p[0].is_string() || !p[1].is_number_integer() || c.piles.size() >= kPilesMax) continue;
+                const Objet* o = cat.objet(p[0].get<std::string>());
+                const int64_t n = p[1].get<int64_t>();
+                if (o && o->pile > 0 && n > 0) c.piles.push_back({o->id, static_cast<int>(std::min<int64_t>(n, o->pile))});
+            }
+            if (!c.piles.empty()) e.chutes.push_back(std::move(c));
+        }
+    e.annonce = static_cast<int>(whole("annonce", 0, 0, 3));
+    e.auSeuil = jget<bool>(j, "au_seuil", false);
+    return e;
+}
+
+// ---------------------------------------------------------------------------------------------------------- the rules
+
+int Partie::coeursMax() const { return std::clamp(kCoeursDepart + receptacles_ + etat.coeurs, 1, kCoeursMax); }
+
+bool Partie::prendModifie() {
+    const bool m = modifie_;
+    modifie_ = false;
+    return m;
+}
+
+void Partie::dire(GameWorld& w, const std::string& text, float duration) {
+    avis_ = text;
+    ++avisCompte_;
+    w.hint(text, duration);
+}
+
+void Partie::surOrdre(Ordre premier, Ordre dernier, Ordonne f) {
+    for (int o = static_cast<int>(premier); o <= static_cast<int>(dernier) && o < 128; ++o) autres_[static_cast<uint8_t>(o)] = f;
+}
+
+void Partie::regleCoeurs(GameWorld& w) {
+    Player& p = w.player();
+    // A crystal heart taken raised Player::bonusHealth itself (CollectibleEntity): counted, then the cap.
+    if (p.bonusHealth > bonusAttendu_) receptacles_ += p.bonusHealth - bonusAttendu_;
+    bonusAttendu_ = coeursMax() - p.config().maxHealth;
+    p.bonusHealth = bonusAttendu_;
+    p.health = std::min(p.health, p.maxHealth());
+}
+
+void Partie::demarrer(GameWorld& w, int receptacles) {
+    receptacles_ = std::max(0, receptacles);
+    Player& p = w.player();
+    bonusAttendu_ = p.bonusHealth = coeursMax() - p.config().maxHealth;
+    p.health = etat.sante > 0 ? std::min(etat.sante, p.maxHealth()) : p.maxHealth();
+    eclatsVus_ = w.stats().shards;
+    suite_ = Suite::Aucune;
+    mourante_ = false;
+    solConnu_ = false;
+    if (etat.annonce == 1) {
+        w.hint(etat.vies > 1 ? std::format("Plus de cœurs : une vie en moins. Il t'en reste {}.", etat.vies)
+                             : std::string("Plus de cœurs : une vie en moins. C'est ta dernière."),
+               4.0f);
+    } else if (etat.annonce == 2) {
+        WorldMessage m;
+        m.style = WorldMessage::Style::Title;
+        m.text = "Plus de vies";
+        m.subtitle = "Retour au Seuil avec 5 vies. La moitié de la bourse est perdue ; ton sac t'attend là où tu es tombée.";
+        m.duration = 6.0f;
+        w.message(m);
+    } else if (etat.annonce == 3) {
+        w.hint("Pierre de retour : te voici au Seuil, avec tout ce que tu portes.", 4.0f);
+    }
+    if (etat.annonce || etat.auSeuil) modifie_ = true;
+    etat.annonce = 0;
+    etat.auSeuil = false;
+}
+
+void Partie::gagnerEclats(GameWorld& w, int n) {
+    if (n <= 0) return;
+    const int64_t before = etat.ramasses / kEclatsParVie;
+    etat.bourse = std::min(kBourseMax, etat.bourse + n);
+    etat.ramasses += n;
+    for (int64_t k = etat.ramasses / kEclatsParVie; k > before; --k) {
+        if (etat.vies < kViesMax) {
+            ++etat.vies;
+            dire(w, etat.vies >= kViesMax ? std::string("99 vies ! Nova porte la couronne d'étoiles.") : std::string("100 éclats ramassés : +1 vie !"), 3.2f);
+            w.playSound("sounds/heart_pickup.wav", 0.9f, 1.25f);
+            w.particles().emit("heal_hearts", w.player().center(), 1.0f);
+        } else {
+            dire(w, std::format("100 éclats de plus, mais tu as déjà {} vies.", kViesMax), 3.2f);
+        }
+    }
+    modifie_ = true;
+}
+
+int Partie::donner(GameWorld& w, const std::string& id, int n) {
+    if (n <= 0) return 0;
+    if (id == "eclat") {
+        gagnerEclats(w, n);
+        return 0;
+    }
+    const int left = etat.sac.ajouter(cat_, id, n);
+    if (left < n) modifie_ = true;
+    if (id == "frecep") {
+        // Four fragments make a heart, for good (while there is room for one).
+        while (etat.sac.compte("frecep") >= kFragmentsParCoeur && coeursMax() < kCoeursMax && etat.sac.retirer("frecep", kFragmentsParCoeur)) {
+            ++etat.coeurs;
+            regleCoeurs(w);
+            w.player().health = w.player().maxHealth();
+            w.playSound("sounds/heart_pickup.wav", 1.0f);
+            w.particles().emit("heart_pickup", w.player().center(), 1.0f);
+            dire(w, "Quatre fragments : un cœur de plus, pour toujours !", 3.4f);
+        }
+    }
+    return left;
+}
+
+std::string Partie::cle(const std::string& sorte) {
+    return sorte == "bois" ? "clebronze" : sorte == "fer" ? "cleargent" : sorte == "cristal" ? "clecristal" : std::string();
+}
+
+bool Partie::ouvrir(GameWorld&, const std::string& sorte) {
+    const std::string key = cle(sorte);
+    if (key.empty()) return false;
+    if (!etat.sac.retirer(key, 1) && !etat.sac.retirer("passe", 1)) return false;  // a skeleton key opens any of them
+    modifie_ = true;
+    return true;
+}
+
+void Partie::pres(GameWorld& w, int boutique) {
+    boutique_ = boutique;
+    boutiqueA_ = w.time();
+}
+
+bool Partie::aLaBoutique(const GameWorld& w, int boutique) const {
+    return boutique >= 0 && boutique == boutique_ && boutiqueA_ >= 0.0f && w.time() - boutiqueA_ <= kPresDelai;
+}
+
+bool Partie::reprendre(GameWorld& w, const std::string& chute) {
+    for (size_t i = 0; i < etat.chutes.size(); ++i) {
+        Chute& c = etat.chutes[i];
+        if (c.id() != chute) continue;
+        int taken = 0;
+        for (Pile& p : c.piles) {
+            const int left = etat.sac.ajouter(cat_, p.id, p.n);
+            taken += p.n - left;
+            p.n = left;
+        }
+        std::erase_if(c.piles, [](const Pile& p) { return p.vide(); });
+        if (taken > 0) modifie_ = true;
+        if (c.piles.empty()) {
+            etat.chutes.erase(etat.chutes.begin() + static_cast<std::ptrdiff_t>(i));
+            dire(w, "Ton sac est retrouvé : tout y est.", 3.0f);
+            return true;
+        }
+        dire(w, "Le sac est plein : le reste attend ici.", 3.0f);
+        return false;
+    }
+    return true;  // no such bag any more
+}
+
+Conteneur* Partie::conteneur(uint8_t lequel) {
+    if (lequel == kSac) return &etat.sac;
+    if (lequel == kCoffreOuvert) return coffreOuvert;
+    return nullptr;
+}
+
+bool Partie::utiliser(GameWorld& w, uint8_t lequel, int slot) {
+    Conteneur* c = conteneur(lequel);
+    if (lequel != kSac || !c || slot < 0 || slot >= c->taille()) return false;  // only what she carries
+    Pile& pile = c->cases[static_cast<size_t>(slot)];
+    const Objet* o = pile.vide() ? nullptr : cat_.objet(pile.id);
+    if (!o) return false;
+    Player& p = w.player();
+    if (!p.alive()) return false;
+    const std::string& u = o->usage;
+    if (u == "soin" || u == "soin_total") {
+        if (p.health >= p.maxHealth()) {
+            dire(w, "Les cœurs sont déjà pleins.");
+            return false;
+        }
+        p.heal(u == "soin" ? 1 : p.maxHealth());
+        w.playSound("sounds/collect_orb.wav", p.center(), 0.8f, 0.9f);
+        w.particles().emit("heal", p.center(), 1.0f);
+        w.particles().emit("heal_hearts", p.center(), 1.0f);
+        dire(w, u == "soin" ? "Fiole de soin : +1 cœur." : "Grande fiole : tous les cœurs.");
+    } else if (u == "vie") {
+        if (etat.vies >= kViesMax) {
+            dire(w, std::format("Tu as déjà {} vies.", kViesMax));
+            return false;
+        }
+        ++etat.vies;
+        w.playSound("sounds/heart_pickup.wav", 0.9f, 1.25f);
+        w.particles().emit("heal_hearts", p.center(), 1.0f);
+        dire(w, "Étoile de vie : +1 vie.");
+    } else if (u == "energie") {
+        if (p.energy >= p.config().maxEnergy) {
+            dire(w, "L'énergie est déjà pleine.");
+            return false;
+        }
+        p.addEnergy(p.config().maxEnergy);
+        w.playSound("sounds/collect_orb.wav", p.center(), 0.7f, 1.2f);
+        w.particles().emit("energy_gain", p.center(), 1.0f);
+        dire(w, "Orbe d'énergie : l'énergie est pleine.");
+    } else if (u == "retour") {
+        if (suite_ != Suite::Aucune) return false;
+        etat.auSeuil = true;
+        etat.annonce = 3;
+        suite_ = Suite::Retour;
+    } else if (u == "bombe") {
+        // Thrown in an arc, as the Bombe plasma is: it bounces, then bursts.
+        Projectile pr;
+        pr.pos = pr.prevPos = p.center() + Vec2{p.facing * 8.0f, -6.0f};
+        pr.vel = Vec2{p.facing, -0.55f}.normalized() * 300.0f + Vec2{p.vel.x * 0.4f, 0.0f};
+        pr.gravity = 820.0f;
+        pr.radius = 6.0f;
+        pr.damage = 3.0f;
+        pr.type = DamageType::Explosion;
+        pr.fromPlayer = true;
+        pr.life = 1.3f;
+        pr.clip = "bomb";
+        pr.spin = true;
+        pr.light = {255, 179, 71, 255};
+        pr.lightRadius = 40.0f;
+        pr.explosionRadius = 60.0f;
+        pr.bounces = 3;
+        pr.knockback = 260.0f;
+        w.spawnProjectile(pr);
+        w.playSound("sounds/wave_cast.wav", p.center(), 0.7f, 0.7f);
+    } else if (u == "givre") {
+        // The cold of a Nova de givre around her: the enemies freeze (platforms to stand on), a boss only slows.
+        const Vec2 at = p.center();
+        constexpr float kRadius = 130.0f;
+        for (auto& e : w.enemies()) {
+            if (!e->alive() || e->dormant() || !Collision::circleIntersectsRect(at, kRadius, e->box)) continue;
+            e->freeze(e->def().isBoss ? 2.0f : 4.0f);
+            w.particles().emit("frost_burst", e->center(), 1.0f);
+        }
+        w.particles().emit("frost_nova", at, 1.0f);
+        w.particles().emit("frost_nova_shards", at, 1.0f);
+        w.playSound("sounds/freeze.wav", at, 0.7f, 1.0f);
+        w.flash({159, 232, 255, 255}, 0.12f);
+    } else {
+        return false;  // nothing to use (a key, a material, a piece of furniture)
+    }
+    if (--pile.n <= 0) pile = {};
+    modifie_ = true;
+    return true;
+}
+
+bool Partie::acheter(GameWorld& w, int boutique, int article) {
+    if (boutique < 0 || boutique >= static_cast<int>(cat_.boutiques().size()) || !aLaBoutique(w, boutique)) return false;
+    const Boutique& b = cat_.boutiques()[static_cast<size_t>(boutique)];
+    const Objet* o = article >= 0 && article < static_cast<int>(b.articles.size()) ? cat_.objet(b.articles[static_cast<size_t>(article)]) : nullptr;
+    if (!o || o->prix <= 0 || !o->pret) return false;
+    if (etat.bourse < o->prix) {
+        dire(w, "Pas assez d'éclats.");
+        return false;
+    }
+    if (etat.sac.place(cat_, o->id, 1) < 1) {
+        dire(w, "Le sac est plein.");
+        return false;
+    }
+    etat.bourse -= o->prix;
+    etat.sac.ajouter(cat_, o->id, 1);
+    modifie_ = true;
+    w.playSound("sounds/collect_shard.wav", 0.7f, 0.8f);
+    dire(w, std::format("{} : dans le sac ({} en tout).", o->name, etat.sac.compte(o->id)));
+    return true;
+}
+
+void Partie::ordre(GameWorld& w, uint32_t command) {
+    const Commande k = Commande::unpack(command);
+    switch (k.ordre) {
+        case Ordre::Aucun: return;
+        case Ordre::Utiliser: utiliser(w, k.a, k.b); return;
+        case Ordre::Deplacer: {
+            Conteneur* de = conteneur(k.c >> 4);
+            Conteneur* vers = conteneur(k.c & 15u);
+            if (de && vers && de->deplacer(cat_, k.a, *vers, k.b)) modifie_ = true;
+            return;
+        }
+        case Ordre::Trier:
+            if (Conteneur* c = conteneur(k.a)) {
+                const Conteneur before = *c;
+                c->trier(cat_);
+                if (before.cases != c->cases) modifie_ = true;
+            }
+            return;
+        case Ordre::Acheter: acheter(w, k.a, k.b); return;
+        case Ordre::Rapide: {
+            const Pile* p = k.a < etat.sac.taille() ? &etat.sac.cases[k.a] : nullptr;
+            const Objet* o = p && !p->vide() ? cat_.objet(p->id) : nullptr;
+            const std::string id = o && !o->usage.empty() ? o->id : std::string();
+            if (k.a != 255 && id.empty()) return;  // nothing there to use
+            if (id != etat.rapide) {
+                etat.rapide = id;
+                modifie_ = true;
+            }
+            return;
+        }
+        default:
+            if (auto it = autres_.find(static_cast<uint8_t>(k.ordre)); it != autres_.end() && it->second) it->second(w, k);
+            return;
+    }
+}
+
+void Partie::mort(GameWorld& w) {
+    Player& p = w.player();
+    const Vec2 at = solConnu_ ? dernierSol_ : p.feet();
+    if (etat.sac.retirer("plume", 1)) {
+        // The phoenix feather: she rises where she stood, with one heart; no life is lost.
+        p.spawn(w, at, p.facing < 0.0f, true);
+        p.health = 1;
+        w.particles().emit("heal_hearts", p.center(), 1.0f);
+        dire(w, "La Plume du phénix te relève, avec un cœur.", 3.4f);
+        modifie_ = true;
+        return;
+    }
+    --etat.vies;
+    etat.sante = 0;  // every heart at the next arrival
+    if (etat.vies > 0) {
+        etat.annonce = 1;
+        suite_ = Suite::Balise;
+    } else {
+        // The last life: the bag stays where she fell, half the purse is lost, and she wakes at the Seuil.
+        Chute c;
+        c.x = at.x;
+        c.y = at.y;
+        for (Pile& pile : etat.sac.cases) {
+            if (!pile.vide()) c.piles.push_back(pile);
+            pile = {};
+        }
+        if (!c.piles.empty()) {
+            if (etat.chutes.size() >= kChutesMax) {
+                // Too many bags waiting: the oldest joins this one (nothing is ever lost).
+                for (const Pile& old : etat.chutes.front().piles) c.piles.push_back(old);
+                etat.chutes.erase(etat.chutes.begin());
+            }
+            etat.chutes.push_back(std::move(c));
+        }
+        etat.bourse /= 2;
+        etat.vies = kViesDepart;
+        etat.annonce = 2;
+        suite_ = Suite::Seuil;
+    }
+    modifie_ = true;
+}
+
+void Partie::apresPas(GameWorld& w, const InputFrame& f) {
+    Player& p = w.player();
+    regleCoeurs(w);
+    if (const int s = w.stats().shards; s != eclatsVus_) {
+        gagnerEclats(w, s - eclatsVus_);
+        eclatsVus_ = s;
+    }
+    if (p.alive() && p.grounded()) {
+        dernierSol_ = p.feet();
+        solConnu_ = true;
+    }
+    if (p.alive() && suite_ == Suite::Aucune && p.health > 0 && p.health != (etat.sante > 0 ? etat.sante : p.maxHealth())) {
+        etat.sante = p.health;
+        modifie_ = true;
+    }
+    if (p.state() == PlayerState::Dead) {
+        mourante_ = true;
+    } else if (mourante_ && w.playerHidden() && suite_ == Suite::Aucune) {
+        mourante_ = false;
+        mort(w);
+    } else if (p.alive()) {
+        mourante_ = false;
+    }
+    // The quick object: Haut + Interagir, when nothing stands there to interact with.
+    if (!(f.command & InputFrame::kCommandStill) && pressed(f, Action::Interact) && (f.moveY <= -64 || held(f, Action::MoveUp)) && p.alive() &&
+        !w.nearestInteractable() && !etat.rapide.empty() && suite_ == Suite::Aucune) {
+        for (int i = 0; i < etat.sac.taille(); ++i)
+            if (!etat.sac.cases[static_cast<size_t>(i)].vide() && etat.sac.cases[static_cast<size_t>(i)].id == etat.rapide) {
+                utiliser(w, kSac, i);
+                break;
+            }
+    }
+}
+
+}  // namespace cosmic::outremonde

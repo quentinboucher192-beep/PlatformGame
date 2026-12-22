@@ -55367,6 +55367,518 @@
     "mode": "clamp",
     "zoom": 0.0
    }
+  },
+  {
+   "id": "o3314",
+   "type": "om_marchand",
+   "layer": "gameplay",
+   "rect": [
+    7168.0,
+    568.0,
+    96.0,
+    72.0
+   ],
+   "props": {
+    "boutique": "epicerie"
+   }
+  },
+  {
+   "id": "o3315",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    7316.0,
+    616.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "L'Épicerie de Lumen : les éclats sont la monnaie, et tous les 100 ramassés donnent une vie. Le sac est dans la pause ; l'objet rapide s'utilise avec Haut + Interagir.",
+    "auto": true
+   }
+  },
+  {
+   "id": "coffre_1856_1264",
+   "type": "om_coffre",
+   "layer": "gameplay",
+   "rect": [
+    7600.0,
+    1248.0,
+    32.0,
+    32.0
+   ],
+   "props": {
+    "sorte": "bois",
+    "butin": [
+     [
+      "eclat",
+      20
+     ],
+     [
+      "cleargent",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "coffre_4528_1264",
+   "type": "om_coffre",
+   "layer": "gameplay",
+   "rect": [
+    10272.0,
+    1248.0,
+    32.0,
+    32.0
+   ],
+   "props": {
+    "sorte": "bois",
+    "butin": [
+     [
+      "fiole",
+      1
+     ],
+     [
+      "eclat",
+      10
+     ],
+     [
+      "cleargent",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "coffre_5616_3184",
+   "type": "om_coffre",
+   "layer": "gameplay",
+   "rect": [
+    11360.0,
+    3168.0,
+    32.0,
+    32.0
+   ],
+   "props": {
+    "sorte": "bois",
+    "butin": [
+     [
+      "bombe",
+      2
+     ],
+     [
+      "cleargent",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "coffre_6048_3824",
+   "type": "om_coffre",
+   "layer": "gameplay",
+   "rect": [
+    11792.0,
+    3808.0,
+    32.0,
+    32.0
+   ],
+   "props": {
+    "sorte": "bois",
+    "butin": [
+     [
+      "orbe",
+      1
+     ],
+     [
+      "eclat",
+      12
+     ]
+    ]
+   }
+  },
+  {
+   "id": "coffre_2576_3184",
+   "type": "om_coffre",
+   "layer": "gameplay",
+   "rect": [
+    8320.0,
+    3168.0,
+    32.0,
+    32.0
+   ],
+   "props": {
+    "sorte": "bois",
+    "butin": [
+     [
+      "fiole",
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "coffre_2224_2544",
+   "type": "om_coffre",
+   "layer": "gameplay",
+   "rect": [
+    7968.0,
+    2528.0,
+    32.0,
+    32.0
+   ],
+   "props": {
+    "sorte": "fer",
+    "butin": [
+     [
+      "gfiole",
+      1
+     ],
+     [
+      "eclat",
+      30
+     ],
+     [
+      "frecep",
+      1
+     ],
+     [
+      "clecristal",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "coffre_5952_1904",
+   "type": "om_coffre",
+   "layer": "gameplay",
+   "rect": [
+    11696.0,
+    1888.0,
+    32.0,
+    32.0
+   ],
+   "props": {
+    "sorte": "bois",
+    "butin": [
+     [
+      "eclat",
+      20
+     ]
+    ]
+   }
+  },
+  {
+   "id": "coffre_-976_1904",
+   "type": "om_coffre",
+   "layer": "gameplay",
+   "rect": [
+    4768.0,
+    1888.0,
+    32.0,
+    32.0
+   ],
+   "props": {
+    "sorte": "fer",
+    "butin": [
+     [
+      "fgivre",
+      2
+     ],
+     [
+      "eclat",
+      25
+     ],
+     [
+      "frecep",
+      1
+     ],
+     [
+      "clecristal",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "coffre_-96_624",
+   "type": "om_coffre",
+   "layer": "gameplay",
+   "rect": [
+    5648.0,
+    608.0,
+    32.0,
+    32.0
+   ],
+   "props": {
+    "sorte": "bois",
+    "butin": [
+     [
+      "fiole",
+      1
+     ],
+     [
+      "eclat",
+      10
+     ]
+    ]
+   }
+  },
+  {
+   "id": "coffre_-3264_1904",
+   "type": "om_coffre",
+   "layer": "gameplay",
+   "rect": [
+    2480.0,
+    1888.0,
+    32.0,
+    32.0
+   ],
+   "props": {
+    "sorte": "fer",
+    "butin": [
+     [
+      "etoile",
+      1
+     ],
+     [
+      "frecep",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "coffre_-2032_3184",
+   "type": "om_coffre",
+   "layer": "gameplay",
+   "rect": [
+    3712.0,
+    3168.0,
+    32.0,
+    32.0
+   ],
+   "props": {
+    "sorte": "fer",
+    "butin": [
+     [
+      "bombe",
+      3
+     ],
+     [
+      "eclat",
+      20
+     ],
+     [
+      "frecep",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "coffre_-3536_2544",
+   "type": "om_coffre",
+   "layer": "gameplay",
+   "rect": [
+    2208.0,
+    2528.0,
+    32.0,
+    32.0
+   ],
+   "props": {
+    "sorte": "cristal",
+    "butin": [
+     [
+      "plume",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "coffre_-144_3184",
+   "type": "om_coffre",
+   "layer": "gameplay",
+   "rect": [
+    5600.0,
+    3168.0,
+    32.0,
+    32.0
+   ],
+   "props": {
+    "sorte": "fer",
+    "butin": [
+     [
+      "gfiole",
+      1
+     ],
+     [
+      "eclat",
+      30
+     ]
+    ]
+   }
+  },
+  {
+   "id": "coffre_496_3824",
+   "type": "om_coffre",
+   "layer": "gameplay",
+   "rect": [
+    6240.0,
+    3808.0,
+    32.0,
+    32.0
+   ],
+   "props": {
+    "sorte": "cristal",
+    "butin": [
+     [
+      "passe",
+      1
+     ],
+     [
+      "eclat",
+      60
+     ]
+    ]
+   }
+  },
+  {
+   "id": "objet_688_1260",
+   "type": "om_objet",
+   "layer": "gameplay",
+   "rect": [
+    6440.0,
+    1252.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "objet": "clebronze",
+    "n": 1
+   }
+  },
+  {
+   "id": "objet_3280_1260",
+   "type": "om_objet",
+   "layer": "gameplay",
+   "rect": [
+    9032.0,
+    1252.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "objet": "clebronze",
+    "n": 1
+   }
+  },
+  {
+   "id": "objet_3280_620",
+   "type": "om_objet",
+   "layer": "gameplay",
+   "rect": [
+    9032.0,
+    612.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "objet": "clebronze",
+    "n": 1
+   }
+  },
+  {
+   "id": "objet_3648_1900",
+   "type": "om_objet",
+   "layer": "gameplay",
+   "rect": [
+    9400.0,
+    1892.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "objet": "clebronze",
+    "n": 1
+   }
+  },
+  {
+   "id": "objet_4304_2540",
+   "type": "om_objet",
+   "layer": "gameplay",
+   "rect": [
+    10056.0,
+    2532.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "objet": "clebronze",
+    "n": 1
+   }
+  },
+  {
+   "id": "objet_5040_3820",
+   "type": "om_objet",
+   "layer": "gameplay",
+   "rect": [
+    10792.0,
+    3812.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "objet": "clebronze",
+    "n": 1
+   }
+  },
+  {
+   "id": "objet_4208_3820",
+   "type": "om_objet",
+   "layer": "gameplay",
+   "rect": [
+    9960.0,
+    3812.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "objet": "cleargent",
+    "n": 1
+   }
+  },
+  {
+   "id": "objet_3120_3820",
+   "type": "om_objet",
+   "layer": "gameplay",
+   "rect": [
+    8872.0,
+    3812.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "objet": "clebronze",
+    "n": 1
+   }
+  },
+  {
+   "id": "objet_6112_3180",
+   "type": "om_objet",
+   "layer": "gameplay",
+   "rect": [
+    11864.0,
+    3172.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "objet": "cleargent",
+    "n": 1
+   }
   }
  ],
  "events": [

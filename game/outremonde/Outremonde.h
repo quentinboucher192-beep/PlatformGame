@@ -51,6 +51,9 @@ struct Save {
     std::string balise;               // the last checkpoint touched ("": the level's start)
     int mapCols = 0, mapRows = 0;     // the pause map's cells seen (ExploredMap), row by row
     std::vector<uint8_t> map;
+    /// Étape 2 (game/outremonde/Partie.h, Etat): lives, purse, bag, chests opened — kept as read, checked by
+    /// Etat::fromJson; absent in an older save: the state of a first visit.
+    Json objets;
 
     Json toJson() const;
     /// A damaged or hostile file gives what can be read of it (each field checked, the rest dropped).

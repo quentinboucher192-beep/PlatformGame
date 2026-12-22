@@ -565,11 +565,23 @@
    ]
   },
   {
+   "fr": "+1 cœur au maximum, pour toujours (10 au plus).",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "+1 s",
    "where": [
     "editors/level_editor/LevelEditorCycle.cpp",
     "ui/screens/AdminTasAbout.cpp",
     "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
+   "fr": "+1 vie (99 au plus).",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -588,6 +600,12 @@
    "fr": "+5 s",
    "where": [
     "ui/screens/ReplayScene.cpp"
+   ]
+  },
+  {
+   "fr": "+6 cases au sac (48 au plus).",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -1177,9 +1195,27 @@
    ]
   },
   {
+   "fr": "100 éclats de plus, mais tu as déjà {0} vies.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "100 éclats ramassés : +1 vie !",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "12 caractères au moins.",
    "where": [
     "ui/screens/AdminBackups.cpp"
+   ]
+  },
+  {
+   "fr": "12 cases de stockage dans la base.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -1378,9 +1414,21 @@
    ]
   },
   {
+   "fr": "200 à trouver, une collection avec sa vitrine.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "22 nouvelles récompenses dans la Collection (53 en tout) : combinaisons Nébuleuse, Abysse, Éruption et Sanctuaire ; traînées Flammèches, Prisme et Runes d'Aethra ; cadres Émeraude, Orbite, Nébuleuse et Lauriers ; 8 nouveaux titres ; effets de victoire Vortex, Aurore boréale et Couronne solaire.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "24 cases.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -1465,6 +1513,12 @@
    ]
   },
   {
+   "fr": "4 fragments font un réceptacle.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "4 nouveaux gardiens : Mycélia la Mère-Racine, Aurorax le Miroir boréal, Pyrogyre l'Anneau solaire, Nyxara la Dévoreuse d'étoiles — 12 attaques inédites (racine traqueuse, cage de ronces, reflets, lac gelé, prisme, couronne de feu, marée de lave, puits gravitationnel, onde d'éclipse…). Les 12 gardiens classiques ne changent pas.",
    "where": [
     "data/news/changelog.json"
@@ -1492,6 +1546,12 @@
    "fr": "4. Finalités et base légale",
    "where": [
     "data/online/terms_fr.txt"
+   ]
+  },
+  {
+   "fr": "48 cases.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -1624,6 +1684,12 @@
    "fr": "90 jours",
    "where": [
     "server/site/keys.js"
+   ]
+  },
+  {
+   "fr": "99 vies ! Nova porte la couronne d'étoiles.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -3306,6 +3372,12 @@
    ]
   },
   {
+   "fr": "Acheter",
+   "where": [
+    "game/outremonde/ObjetsMonde.h"
+   ]
+  },
+  {
    "fr": "Acide de l'abîme",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -4515,6 +4587,12 @@
    ]
   },
   {
+   "fr": "Agrandit le terrain de la base ou débloque un meuble.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Aide",
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp",
@@ -5252,6 +5330,12 @@
    "fr": "Amélioration n° {0}",
    "where": [
     "ui/screens/AdminTasCurve.cpp"
+   ]
+  },
+  {
+   "fr": "Améliorations",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -6606,6 +6690,12 @@
    "fr": "Arc : un soin",
    "where": [
     "data/levels/confins_06.json"
+   ]
+  },
+  {
+   "fr": "Archipel des lunes",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -12895,6 +12985,12 @@
    ]
   },
   {
+   "fr": "Balise portable",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Bande passante",
    "where": [
     "ui/screens/OnlineSettingsScene.cpp"
@@ -13124,6 +13220,12 @@
    ]
   },
   {
+   "fr": "Base",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Base de données (D1)",
    "where": [
     "server/site/status.js"
@@ -13171,6 +13273,12 @@
    "fr": "Battements : une onde court au sol à chaque battement fort (un sur {0}) : sautez-la.",
    "where": [
     "game/raid/HeartbreakerRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Batterie de forme",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -13841,6 +13949,12 @@
    ]
   },
   {
+   "fr": "Bois flotté",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Bolivie",
    "where": [
     "data/online/countries.json",
@@ -13868,6 +13982,7 @@
   {
    "fr": "Bombe",
    "where": [
+    "data/outremonde/objets.json",
     "game/levels/ObjectTypes.cpp"
    ]
   },
@@ -14148,6 +14263,12 @@
    "fr": "boss battus",
    "where": [
     "ui/screens/OnlineMigration.cpp"
+   ]
+  },
+  {
+   "fr": "Boss cachés",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -14497,6 +14618,12 @@
    "where": [
     "data/enemies/echo_spore_queen.json",
     "data/enemies/spore_queen.json"
+   ]
+  },
+  {
+   "fr": "Boussole des secrets",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -15191,6 +15318,18 @@
    "fr": "BRISÉE",
    "where": [
     "game/raid/TitanusRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Brocante",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Brocante, établi",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -16677,6 +16816,12 @@
    ]
   },
   {
+   "fr": "Carte de région",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Carte des planètes",
    "where": [
     "data/music/tracks.json",
@@ -16802,7 +16947,8 @@
   {
    "fr": "Cartographe",
    "where": [
-    "data/achievements/achievements.json"
+    "data/achievements/achievements.json",
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -16818,6 +16964,12 @@
    ]
   },
   {
+   "fr": "Cartographe, coffres",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Cas réel d'un entraînement : 0,58 s d'avance à la section 3, entièrement perdues à attendre la plateforme. Le tracé est un schéma ; les 0,58 s sont mesurés.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
@@ -16828,6 +16980,12 @@
    "where": [
     "game/raid/SentinelleRoutine.cpp",
     "game/raid/bots/TacticSentinelle.cpp"
+   ]
+  },
+  {
+   "fr": "Case vide",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -16846,6 +17004,12 @@
    "fr": "Cases par seconde quand elle rattrape son retard",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "cases prises",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -19662,6 +19826,12 @@
    ]
   },
   {
+   "fr": "Champions de salle, coffres",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "champs attendus",
    "where": [
     "server/src/live.ts"
@@ -19686,6 +19856,12 @@
    ]
   },
   {
+   "fr": "Change de compagnon et de rôle.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Change le fond sous les pixels transparents",
    "where": [
     "server/site/fiche.js"
@@ -19695,6 +19871,12 @@
    "fr": "Change le réglage « {0} » du niveau",
    "where": [
     "server/site/editor.js"
+   ]
+  },
+  {
+   "fr": "Change le rôle d'un compagnon (à la niche de la base).",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -19882,6 +20064,12 @@
    "fr": "Chaque balancier encore gelé souffle à son tour une bise glacée toutes les {0} s, annoncée {1} s avant : une colonne de {2} px de haut pendant {3} s.",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Chaque boss",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -20662,6 +20850,12 @@
    ]
   },
   {
+   "fr": "Charme de garde",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Chase",
    "where": [
     "game/enemies/Enemy.cpp"
@@ -21150,6 +21344,18 @@
    "fr": "Choisis le début et la fin.",
    "where": [
     "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "Choisis un objet pour le déplacer, l'utiliser ou en faire ton objet rapide.",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
+   "fr": "Choisis une case : l'objet s'y pose, s'empile ou change de place avec un autre.",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -21742,6 +21948,18 @@
    "fr": "Ciblée par un levier, une plaque ou un récepteur : ouvrir fait monter le liquide relié, fermer le fait redescendre.",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Ciel des épaves",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Ciel des épaves, Forge",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -22804,8 +23022,15 @@
     "game/levels/EventSystem.cpp",
     "ui/screens/ArenaTransition.cpp",
     "ui/screens/OnlineMigration.cpp",
+    "ui/screens/OutremondeScreens.cpp",
     "ui/screens/ReplayScene.cpp",
     "ui/widgets/LineIcons.cpp"
+   ]
+  },
+  {
+   "fr": "clé",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
    ]
   },
   {
@@ -22882,9 +23107,21 @@
    ]
   },
   {
+   "fr": "Clé d'argent",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Clé d'invitation inconnue ou plus valable.",
    "where": [
     "server/src/projects.ts"
+   ]
+  },
+  {
+   "fr": "Clé de bronze",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -22894,9 +23131,21 @@
    ]
   },
   {
+   "fr": "Clé de cristal",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "clé de document invalide",
    "where": [
     "server/src/live.ts"
+   ]
+  },
+  {
+   "fr": "Clé de région",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -22952,6 +23201,12 @@
    "fr": "clé …{0}",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Clés",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -23087,6 +23342,54 @@
    "fr": "code {0}",
    "where": [
     "game/tas/TasTraining.cpp"
+   ]
+  },
+  {
+   "fr": "Coffre en bois",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Coffre en cristal",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Coffre en fer",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Coffre lié",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Coffre ouvert !",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
+   ]
+  },
+  {
+   "fr": "Coffres",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Coffres en cristal, énigmes",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Coffres, Cavernes",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -23254,6 +23557,12 @@
    ]
   },
   {
+   "fr": "Collier de rôle",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Collision",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -23369,6 +23678,7 @@
    "fr": "Combat",
    "where": [
     "data/achievements/achievements.json",
+    "data/outremonde/objets.json",
     "game/raid/BossHitboxes.cpp",
     "ui/screens/RaidSheetsScene.cpp",
     "ui/screens/StatisticsScene.cpp"
@@ -24211,6 +24521,7 @@
   {
    "fr": "Compagnons",
    "where": [
+    "data/outremonde/objets.json",
     "game/content/AssetCatalog.cpp"
    ]
   },
@@ -26369,6 +26680,12 @@
    ]
   },
   {
+   "fr": "Corde",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "corne droite",
    "where": [
     "data/enemies/skullmaw.json"
@@ -28266,6 +28583,12 @@
    ]
   },
   {
+   "fr": "Cristal brut",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Cristal de Skullmaw",
    "where": [
     "data/enemies/skullmaw_cristal.json"
@@ -29449,6 +29772,12 @@
    ]
   },
   {
+   "fr": "cœurs",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "cœurs hors limites",
    "where": [
     "game/gameplay/ChallengeRules.cpp"
@@ -30350,6 +30679,12 @@
    "fr": "de plus pour un joueur de plus",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "De quoi se soigner, se défendre et rentrer au Seuil.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -31752,6 +32087,7 @@
     "game/enemies/EnemyPackage.cpp",
     "game/levels/LevelData.cpp",
     "game/online/AsterionBody.cpp",
+    "game/outremonde/Objets.cpp",
     "game/planets/PlanetData.cpp",
     "game/powers/PowerDefinition.cpp",
     "game/raid/Horloger.cpp",
@@ -34386,6 +34722,12 @@
    ]
   },
   {
+   "fr": "Décor : une par gardien vaincu.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Décor arrière",
    "where": [
     "data/levels/aethra_01.json",
@@ -34665,6 +35007,12 @@
     "data/raids/horloger/serre/zone_2.json",
     "data/tutorial/premier_envol.json",
     "game/levels/LevelData.cpp"
+   ]
+  },
+  {
+   "fr": "Décor.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -41392,6 +41740,12 @@
    ]
   },
   {
+   "fr": "Exploration",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "exploration",
    "where": [
     "game/tas/TasProgress.cpp"
@@ -41500,6 +41854,12 @@
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/ContentManagerScene.cpp"
+   ]
+  },
+  {
+   "fr": "Expose les trophées des boss vaincus.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -41620,6 +41980,12 @@
    "fr": "F2",
    "where": [
     "editors/shared/EditorExplorer.cpp"
+   ]
+  },
+  {
+   "fr": "Fabrique meubles, coffres et poches avec les matériaux.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -41849,6 +42215,18 @@
    "where": [
     "ui/screens/AdminTasMap.cpp",
     "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
+   "fr": "Fait gagner de l'expérience au compagnon.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Fait pousser les graines de vie.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -42191,6 +42569,7 @@
     "ui/screens/OnlineMigration.cpp",
     "ui/screens/OnlineSettingsScene.cpp",
     "ui/screens/OnlineThreadScene.cpp",
+    "ui/screens/OutremondeScreens.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/RaceScene.cpp",
     "ui/screens/RaidGameScene.cpp",
@@ -42350,6 +42729,12 @@
    "fr": "fermé — Embuscades restantes : 2 sur 4",
    "where": [
     "ui/screens/HudEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ferraille",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -43632,6 +44017,24 @@
    ]
   },
   {
+   "fr": "Fiole de givre",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Fiole de soin",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Fiole de soin : +1 cœur.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Fissure de magma",
    "where": [
     "data/enemies/crucible_heart.json",
@@ -44034,6 +44437,12 @@
    ]
   },
   {
+   "fr": "Fontaine",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Fonte et laiton",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -44067,6 +44476,18 @@
    "fr": "Forcer le gosier : vaincre sa garde",
    "where": [
     "data/raids/asterion/abdomen/branch.json"
+   ]
+  },
+  {
+   "fr": "Forge d'Ardoise",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Forge d'Ardoise, gardiens",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -44472,6 +44893,12 @@
    ]
   },
   {
+   "fr": "Fragment de réceptacle",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Fragments",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -44750,6 +45177,12 @@
    "fr": "Freinez tôt et restez loin des bords : vous glissez bien plus longtemps.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Friandise stellaire",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -45169,6 +45602,18 @@
    "fr": "Galerie › Films et ADMINISTRATION › Films : catégorie « Film d'arène » ; un film d'entrée se débloque à sa première projection.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Galeries de poussière",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Galeries, Cité",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -45618,6 +46063,7 @@
    "fr": "Gardiens",
    "where": [
     "data/achievements/achievements.json",
+    "data/outremonde/objets.json",
     "ui/screens/CollectionScene.cpp"
    ]
   },
@@ -45649,6 +46095,18 @@
    "fr": "Gardiens tombés : {0} / {1} · {2} : {3}",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Gardiens, boss cachés",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Gardiens, salles cachées",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -45712,6 +46170,12 @@
    "fr": "Gelé",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Gemme brute",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -47185,6 +47649,12 @@
    ]
   },
   {
+   "fr": "Graine de vie",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Grand fond",
    "where": [
     "data/enemies/dragon_abysse.json",
@@ -47213,6 +47683,18 @@
    "fr": "Grande carte du raid : appuyez sur M (ou Vue / Retour à la manette, touche modifiable dans Paramètres › Commandes, bouton de souris possible) pour agrandir la carte sur presque tout l'écran : la zone entière (ou une fenêtre qui vous suit avec un aperçu de toute la zone), les zones de la branche et leur état, toute la légende. Elle ne met jamais le jeu en pause : le groupe continue à jouer. La touche est rappelée dans la pause du raid.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Grande fiole",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Grande fiole : tous les cœurs.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -48418,6 +48900,12 @@
    "fr": "G{0}",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Gèle les ennemis autour : ils deviennent des plateformes.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -49776,6 +50264,7 @@
     "game/online/Raids.cpp",
     "game/online/RoomWatch.cpp",
     "game/online/Spectate.cpp",
+    "game/outremonde/Objets.cpp",
     "game/outremonde/Outremonde.cpp",
     "game/planets/PlanetData.cpp",
     "game/powers/PowerDefinition.cpp",
@@ -50294,6 +50783,12 @@
    "fr": "il faut une sortie du niveau",
    "where": [
     "server/src/campaignRevisions.ts"
+   ]
+  },
+  {
+   "fr": "Il faut une {0} pour ouvrir ce coffre.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
    ]
   },
   {
@@ -55759,6 +56254,12 @@
    ]
   },
   {
+   "fr": "L'énergie est déjà pleine.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "L'épaule du titan, porte du bras droit. Trois points d'apparition, une garde de lave à disperser, puis deux chemins : le Biceps en hauteur, la Veine en contrebas.",
    "where": [
     "data/raids/asterion/bras_droit/zone_1.json"
@@ -55780,6 +56281,18 @@
    "fr": "L'épaule gelée est à nous ! Biceps en haut, Tendon en bas.",
    "where": [
     "data/raids/asterion/bras_gauche/zone_1.json"
+   ]
+  },
+  {
+   "fr": "L'Épicerie de Lumen",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "L'Épicerie de Lumen : les éclats sont la monnaie, et tous les 100 ramassés donnent une vie. Le sac est dans la pause ; l'objet rapide s'utilise avec Haut + Interagir.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -57665,6 +58178,12 @@
    ]
   },
   {
+   "fr": "La monnaie. Tous les 100 ramassés : +1 vie.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "LA MONTRE DES SIX MONDES",
    "where": [
     "server/src/raids.ts"
@@ -58102,6 +58621,12 @@
    "fr": "La plaque jumelle haute",
    "where": [
     "data/raids/asterion/bras_droit/zone_7.json"
+   ]
+  },
+  {
+   "fr": "La Plume du phénix te relève, avec un cœur.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -59065,6 +59590,12 @@
    ]
   },
   {
+   "fr": "Lampe",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "lance la réparation : {0}",
    "where": [
     "game/raid/RaidBots.cpp"
@@ -59243,6 +59774,7 @@
   {
    "fr": "Lanterne",
    "where": [
+    "data/outremonde/objets.json",
     "data/tutorial/premier_envol.json"
    ]
   },
@@ -60247,6 +60779,12 @@
    "fr": "Le compagnon est maintenant sauvegardé avec ton compte, dans les copies de la progression : il revient quand tu restaures une copie sur un autre ordinateur.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Le compagnon pare un coup de plus pendant 5 minutes.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -63782,6 +64320,25 @@
    ]
   },
   {
+   "fr": "Le sac est plein : fais de la place avant d'ouvrir ce coffre.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
+   ]
+  },
+  {
+   "fr": "Le sac est plein : le reste attend ici.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Le sac est plein.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp",
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Le salon est fermé : l'équipe ne peut plus rejouer ensemble.",
    "where": [
     "ui/screens/CoopGameScene.cpp"
@@ -65787,6 +66344,12 @@
    ]
   },
   {
+   "fr": "Les cœurs sont déjà pleins.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Les demandes ne sont possibles que si l'accès du projet est « Public, sur demande ».",
    "where": [
     "ui/screens/ProjectsScene.cpp"
@@ -66139,6 +66702,12 @@
    "fr": "Les Forges Englouties, Le Fleuve de Lave et La Fonderie Primordiale cachent chacune un monde secret, relié par des portails, où attend une relique.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les formes durent plus longtemps (rotor de l'hélicoptère, souffle du poisson).",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -68803,6 +69372,12 @@
    ]
   },
   {
+   "fr": "Lit",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "lit le livre du registre",
    "where": [
     "game/raid/RaidBots.cpp"
@@ -69768,6 +70343,24 @@
    ]
   },
   {
+   "fr": "Marchand errant",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Marchand errant, boss cachés",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Marchand errant, salles cachées",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Marche",
    "where": [
     "ui/studio/StudioDoc.cpp",
@@ -70083,6 +70676,12 @@
    "fr": "Matériau",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Matériaux",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -73033,6 +73632,12 @@
    ]
   },
   {
+   "fr": "Montre toutes les salles d'une région, pas les cachées.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Montrer les portes de mesure",
    "where": [
     "ui/screens/TrainingMarksPanel.cpp"
@@ -74583,6 +75188,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Niche des compagnons",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -77848,6 +78459,12 @@
    ]
   },
   {
+   "fr": "Objet rapide",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "objet { finished, bosses, waves } attendu",
    "where": [
     "server/src/challenges.ts"
@@ -78948,9 +79565,16 @@
   {
    "fr": "Orbe d'énergie",
    "where": [
+    "data/outremonde/objets.json",
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "game/enemies/EnemyPackage.cpp",
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Orbe d'énergie : l'énergie est pleine.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -79401,6 +80025,7 @@
   {
    "fr": "ouvert",
    "where": [
+    "game/outremonde/ObjetsMonde.cpp",
     "game/raid/Horloger.cpp",
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -79590,6 +80215,12 @@
    ]
   },
   {
+   "fr": "Ouvre la porte du gardien de sa région.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Ouvre la voie à {0}",
    "where": [
     "ui/screens/AchievementsScene.cpp"
@@ -79599,6 +80230,30 @@
    "fr": "Ouvre le Calendrier des défis : choisissez un défi à venir, puis « Récompenses ».",
    "where": [
     "ui/studio/Studio.cpp"
+   ]
+  },
+  {
+   "fr": "Ouvre n'importe quel coffre ou porte verrouillée, une fois.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Ouvre un coffre en bois verrouillé.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Ouvre un coffre en cristal (les meilleurs objets).",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Ouvre un coffre en fer.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -79629,7 +80284,8 @@
    "fr": "Ouvrir",
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp",
-    "editors/level_editor/LevelEditorFiles.cpp"
+    "editors/level_editor/LevelEditorFiles.cpp",
+    "game/outremonde/ObjetsMonde.h"
    ]
   },
   {
@@ -80890,6 +81546,12 @@
    ]
   },
   {
+   "fr": "Partage son contenu avec tous les coffres liés, même ceux posés dans le monde.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Partagez-vous les aiguilles basses, au sol et sur les ponts ; les colonnes relevées mènent aux plus hautes.",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -81244,6 +81906,7 @@
   {
    "fr": "Partout",
    "where": [
+    "data/outremonde/objets.json",
     "engine/input/InputTypes.cpp"
    ]
   },
@@ -81261,6 +81924,12 @@
    "fr": "Parts du fichier des statistiques",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Pas assez d'éclats.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -82852,6 +83521,12 @@
    ]
   },
   {
+   "fr": "Passe-partout",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Passent sur {0} : records et replays, succès, récompenses, temps de jeu, et la progression de l'ancien ordinateur (à restaurer ici ensuite). Le meilleur des deux côtés est gardé.",
    "where": [
     "ui/screens/OnlineMigration.cpp"
@@ -84173,6 +84848,24 @@
    ]
   },
   {
+   "fr": "Pierre de lune",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Pierre de retour",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Pierre de retour : te voici au Seuil, avec tout ce que tu portes.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Pierre des ruines",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -84408,6 +85101,12 @@
    "fr": "Pixels décodés en attente et boîtes visibles (Mo)",
    "where": [
     "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Pièce d'épave",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -84651,6 +85350,24 @@
    ]
   },
   {
+   "fr": "Plan (Ciel des épaves)",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Plan (Racines suspendues)",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Plan de la base",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Planche",
    "where": [
     "editors/enemy_editor/EnemyEditorParts.cpp",
@@ -84871,6 +85588,12 @@
    "fr": "Plante carnivore enracinée. Gonfle son bulbe puis projette des spores toxiques en cloche. Variante de Pyralis forgée dans la lave : plus résistante et plus rapide.",
    "where": [
     "data/enemies/cinder_bloom.json"
+   ]
+  },
+  {
+   "fr": "Plante en pot",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -85616,6 +86339,12 @@
    ]
   },
   {
+   "fr": "Plume du phénix",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Plume du puits",
    "where": [
     "data/levels/glacior_02.json"
@@ -85745,6 +86474,18 @@
    ]
   },
   {
+   "fr": "Plus de cœurs : une vie en moins. C'est ta dernière.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Plus de cœurs : une vie en moins. Il t'en reste {0}.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Plus de double trait : le faisceau n'est plus peint dans les sprites d'attaque des boss, il n'est dessiné qu'une fois.",
    "where": [
     "data/news/changelog.json"
@@ -85825,7 +86566,8 @@
   {
    "fr": "Plus de vies",
    "where": [
-    "game/gameplay/GameWorld.cpp"
+    "game/gameplay/GameWorld.cpp",
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -86097,6 +86839,12 @@
    ]
   },
   {
+   "fr": "Poche de sac",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Poche de Voidworm",
    "where": [
     "data/enemies/voidworm_poche.json"
@@ -86358,6 +87106,12 @@
    "fr": "point de passage {0} sur {1} · {2} %",
    "where": [
     "ui/screens/PauseMenu.cpp"
+   ]
+  },
+  {
+   "fr": "Point de réapparition à la base.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -87121,6 +87875,12 @@
    ]
   },
   {
+   "fr": "Pose un point de réapparition où tu veux (une fois).",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Pose une copie lumineuse de Nova : quelques secondes, ennemis et boss la visent à votre place. Elle disparaît dès qu'une attaque la touche.",
    "where": [
     "data/powers/decoy.json"
@@ -87431,6 +88191,12 @@
    ]
   },
   {
+   "fr": "Pour fabriquer les meubles et les cordes.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Pour invoquer des créatures, ajoutez une attaque de type « Appel de renforts ».",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -87443,9 +88209,33 @@
    ]
   },
   {
+   "fr": "Pour l'établi et le téléporteur.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Pour la revoir : Collection › Galerie › Boss, ou les statistiques des boss (« Revoir l'histoire ») ; une pastille NOUVEAU vous y mène.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Pour les coffres en cristal et la vitrine.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Pour les coffres en fer et les poches.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Pour les tapis, les cordes et la balise portable.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -88807,6 +89597,12 @@
    "fr": "Protège sa zone",
    "where": [
     "game/enemies/EnemyDefinition.cpp"
+   ]
+  },
+  {
+   "fr": "Prouve la victoire ; va dans la vitrine.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -90392,6 +91188,12 @@
    ]
   },
   {
+   "fr": "Quatre fragments : un cœur de plus, pour toujours !",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Quatre missions à faire ensemble : porter des pièces sans dash ni tir, remonter toutes les clés à la fois, tenir les plaques pendant qu'un autre actionne le levier, défendre une réparation.",
    "where": [
     "data/news/changelog.json"
@@ -90943,6 +91745,18 @@
    "fr": "Racines intactes",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Racines suspendues, Jardins",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Racines, Lacs",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -92035,6 +92849,12 @@
    ]
   },
   {
+   "fr": "Ramène au Seuil, avec tout ce que tu portes.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "RANG",
    "where": [
     "ui/screens/RaceScene.cpp"
@@ -92712,6 +93532,12 @@
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "game/levels/ObjectTypes.cpp",
     "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "Recharge l'énergie des pouvoirs.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -94572,6 +95398,12 @@
    ]
   },
   {
+   "fr": "Relique de l'Outremonde",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Relique de la crevasse",
    "where": [
     "data/raids/asterion/bras_gauche/zone_5.json"
@@ -94780,6 +95612,12 @@
     "data/raids/horloger/forge/zone_2.json",
     "data/raids/horloger_sheets.json",
     "game/raid/ForgeronRoutine.h"
+   ]
+  },
+  {
+   "fr": "Remet les cœurs au maximum.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -95220,9 +96058,21 @@
    ]
   },
   {
+   "fr": "Rend 1 cœur.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Rend les pixels transparents · Maj : ligne droite",
    "where": [
     "ui/studio/StudioCanvas.cpp"
+   ]
+  },
+  {
+   "fr": "Rend tous les cœurs.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -96497,6 +97347,12 @@
    ]
   },
   {
+   "fr": "Retirer l'objet rapide",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "Retirer la capture {0}",
    "where": [
     "server/site/avis.js"
@@ -96720,6 +97576,12 @@
    "fr": "Retour au salon",
    "where": [
     "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Retour au Seuil avec 5 vies. La moitié de la bourse est perdue ; ton sac t'attend là où tu es tombée.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -97478,6 +98340,12 @@
    "fr": "Rien à signaler.",
    "where": [
     "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "Rien à vendre pour l'instant.",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -98522,6 +99390,12 @@
     "ui/online/CommentsPanel.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/PlayerProfileScene.cpp"
+   ]
+  },
+  {
+   "fr": "Réceptacle de cœur",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -100808,6 +101682,12 @@
    ]
   },
   {
+   "fr": "Sac",
+   "where": [
+    "ui/screens/OutremondeScreens.h"
+   ]
+  },
+  {
    "fr": "Saccade",
    "where": [
     "engine/core/Perf.cpp"
@@ -100935,6 +101815,12 @@
    "fr": "salles",
    "where": [
     "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "Salles cachées",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -102228,6 +103114,12 @@
    ]
   },
   {
+   "fr": "Se fixe au bord d'un puits : une descente sûre, qui reste pour les retours.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Se laisse porter par la plateforme mobile",
    "where": [
     "game/raid/nav/Intent.cpp"
@@ -102237,6 +103129,12 @@
    "fr": "Se laisse tomber plus bas",
    "where": [
     "game/raid/nav/Intent.cpp"
+   ]
+  },
+  {
+   "fr": "Se lance, explose : dégâts et roche fissurée brisée.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -102267,6 +103165,24 @@
    "fr": "se regroupe à {0}",
    "where": [
     "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "Se revend 150 éclats.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Se revend 40 éclats.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Se revend 80 éclats.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -102905,6 +103821,12 @@
    "fr": "Serpent de cristal des plaines gelées. Son souffle fige le sang.",
    "where": [
     "data/enemies/cryowyrm.json"
+   ]
+  },
+  {
+   "fr": "Serre",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -104167,6 +105089,12 @@
    ]
   },
   {
+   "fr": "Sifflet de rappel",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "SIGABRT",
    "where": [
     "engine/core/CrashGuard.cpp"
@@ -104772,6 +105700,12 @@
    ]
   },
   {
+   "fr": "Soie de poussière",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Soigner le joueur",
    "where": [
     "game/levels/EventSystem.cpp"
@@ -104793,6 +105727,12 @@
    "fr": "Soin de Claude",
    "where": [
     "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Soins et vies",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -106998,10 +107938,22 @@
    ]
   },
   {
+   "fr": "Statue de gardien",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Statue de givre",
    "where": [
     "data/enemies/dragon_givre.json",
     "data/enemies/echo_dragon_givre.json"
+   ]
+  },
+  {
+   "fr": "Statuette ancienne",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -109294,6 +110246,12 @@
    "fr": "Tapez {0} pour confirmer",
    "where": [
     "ui/screens/OnlineMigration.cpp"
+   ]
+  },
+  {
+   "fr": "Tapis",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -112784,6 +113742,12 @@
    ]
   },
   {
+   "fr": "Ton sac est retrouvé : tout y est.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Tonga",
    "where": [
     "data/online/countries.json",
@@ -114638,6 +115602,12 @@
    ]
   },
   {
+   "fr": "Trier",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "Trier les commentaires",
    "where": [
     "server/site/communaute.js"
@@ -114896,6 +115866,12 @@
    ]
   },
   {
+   "fr": "Trophée de boss",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "trou de {0} px",
    "where": [
     "game/tas/TasMemoryFile.cpp"
@@ -115019,13 +115995,20 @@
   {
    "fr": "Trésors",
    "where": [
-    "data/achievements/achievements.json"
+    "data/achievements/achievements.json",
+    "data/outremonde/objets.json"
    ]
   },
   {
    "fr": "Tu as déjà {0} clés actives : révoques-en une avant d'en créer une autre.",
    "where": [
     "server/src/apiKeys.ts"
+   ]
+  },
+  {
+   "fr": "Tu as déjà {0} vies.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -115717,6 +116700,12 @@
    "fr": "Téléportation courte",
    "where": [
     "data/powers/teleport.json"
+   ]
+  },
+  {
+   "fr": "Téléporteur",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -118295,6 +119284,12 @@
    ]
   },
   {
+   "fr": "Une par région, au bout d'une énigme",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Une particule mesure de {0} à {1} pixels de côté.",
    "where": [
     "game/cosmetics/CreationImages.cpp",
@@ -118990,6 +119985,12 @@
    ]
   },
   {
+   "fr": "Utiliser",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "Utiliser 5 pouvoirs différents.",
    "where": [
     "data/achievements/achievements.json"
@@ -119229,6 +120230,12 @@
    "fr": "va vers {0}",
    "where": [
     "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "Va à toute balise déjà touchée.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -120670,6 +121677,7 @@
     "game/online/RoomWatch.cpp",
     "game/online/Spectate.cpp",
     "game/outremonde/Outremonde.cpp",
+    "game/outremonde/Partie.cpp",
     "game/progression/NewBadges.cpp",
     "game/progression/NewsCenter.cpp",
     "main.cpp",
@@ -121259,6 +122267,12 @@
    ]
   },
   {
+   "fr": "Vibre près d'une salle cachée pendant 10 minutes de jeu.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "VICTOIRE",
    "where": [
     "data/raids/horloger_innomme_victoire.json",
@@ -121517,6 +122531,8 @@
   {
    "fr": "vies",
    "where": [
+    "game/outremonde/Partie.cpp",
+    "ui/screens/OutremondeScreens.cpp",
     "ui/screens/PauseScene.cpp",
     "ui/screens/ProjectsScene.cpp"
    ]
@@ -122023,6 +123039,12 @@
    "fr": "Vitesses de la lave",
    "where": [
     "editors/level_editor/LevelEditorWaves.cpp"
+   ]
+  },
+  {
+   "fr": "Vitrine à trophées",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -125955,6 +126977,18 @@
    "fr": "{0} : court ({1} à {2} images)",
    "where": [
     "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : dans le sac ({1} en tout).",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : dans le sac.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
    ]
   },
   {
@@ -131963,6 +132997,12 @@
    ]
   },
   {
+   "fr": "{0} × {1} : dans le sac.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
+   ]
+  },
+  {
    "fr": "{0} × {1} pixels (au plus {2} × {3})",
    "where": [
     "game/enemies/EnemyPackage.cpp"
@@ -133576,6 +134616,12 @@
    ]
   },
   {
+   "fr": "À la perte d'une vie, on se relève sur place avec 1 cœur. Une seule à la fois.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "À la reprise : {0}",
    "where": [
     "game/raid/BibliothecaireRoutine.cpp"
@@ -133718,6 +134764,12 @@
    "fr": "À partir de sa phase {0}, toutes les {1} s, l'acide monte sur toute l'arène, annoncé {2} s avant : il monte en {3} s, reste {4} s et redescend en {5} s ({6} dégâts). Les deux valves de l'Intestin fermées pendant l'expédition, il monte moins haut.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "À planter dans la serre de la base : donne une fiole par jour de jeu.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -134303,6 +135355,12 @@
    "fr": "échange impossible",
    "where": [
     "game/online/HttpTransportWinHttp.cpp"
+   ]
+  },
+  {
+   "fr": "Échange le compagnon actif sans revenir à la base.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -134989,8 +136047,15 @@
    ]
   },
   {
+   "fr": "Éclaire autour de Nova. Obligatoire dans les Galeries de poussière.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Éclat",
    "where": [
+    "data/outremonde/objets.json",
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "game/enemies/EnemyPackage.cpp"
    ]
@@ -135050,6 +136115,12 @@
     "data/enemies/echo_howling_wyrm.json",
     "data/enemies/glaciarch.json",
     "data/enemies/howling_wyrm.json"
+   ]
+  },
+  {
+   "fr": "éclats dans la bourse",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -136161,6 +137232,36 @@
    ]
   },
   {
+   "fr": "Épicerie",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Épicerie, coffres",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Épicerie, coffres en fer",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Épicerie, ennemis",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Épicerie, Lacs du dessous",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Épines",
    "where": [
     "data/enemies/dragon_ronce.json",
@@ -136403,6 +137504,12 @@
    ]
   },
   {
+   "fr": "Établi",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Étape",
    "where": [
     "server/site/editor.js"
@@ -136555,6 +137662,18 @@
     "game/online/Clans.cpp",
     "game/planets/PlanetData.cpp",
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "Étoile de vie",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Étoile de vie : +1 vie.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
