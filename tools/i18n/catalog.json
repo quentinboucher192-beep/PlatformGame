@@ -19793,6 +19793,12 @@
    ]
   },
   {
+   "fr": "Changer le sens",
+   "where": [
+    "editors/level_editor/LevelEditorViewport.cpp"
+   ]
+  },
+  {
    "fr": "Changer les règles du jeu : elle ne joue que des touches, comme un joueur.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
@@ -112032,7 +112038,6 @@
   {
    "fr": "Tire vers",
    "where": [
-    "editors/level_editor/LevelEditorViewport.cpp",
     "game/levels/ObjectTypes.cpp"
    ]
   },

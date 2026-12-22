@@ -23393,6 +23393,7 @@
     "Angle": "Angle",
     "Éditeur : la portée d'une bombe, d'une lumière, d'un bourgeon, d'un sablier gelé ou d'une mini-planète sélectionnés s'affiche en cercle ; sa poignée se tire à la souris pour régler le rayon.": "Editor: the reach of a selected bomb, light, bud, frozen hourglass or mini planet shows as a circle; drag its handle with the mouse to set the radius.",
     "Éditeur : l'arrivée d'une bulle porteuse, la fin de course des ronces envahissantes, la pointe d'une aiguille d'horloge et le bout du tir d'un canon se déplacent à la souris, la valeur affichée près du curseur.": "Editor: the end of a carrier bubble's trip, the end of invasive thorns' course, the tip of a clock hand and the end of a cannon's shot move with the mouse, the value shown next to the cursor.",
-    "Régler le tir": "Adjust the shot"
+    "Régler le tir": "Adjust the shot",
+    "Changer le sens": "Change the direction"
   }
 }

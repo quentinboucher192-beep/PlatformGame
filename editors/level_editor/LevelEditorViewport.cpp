@@ -46,21 +46,35 @@ const PropDef* radiusProp(const LevelObject& o) {
 
 float radiusOf(const LevelObject& o, const PropDef& d) { return o.prop<float>(d.key.c_str(), d.def.is_number() ? d.def.get<float>() : 64.0f); }
 
-/// 2.188: a cannon's shot directions (CannonEntity::aim), the first one when its prop says none of them.
+/// 2.188: the directions a « dir » prop can name (a cannon's aim: CannonEntity::aim).
 constexpr float kDiag = 0.70710678f;
-const std::pair<const char*, Vec2> kCannonDirs[] = {
-    {"up", {0.0f, -1.0f}}, {"up_right", {kDiag, -kDiag}}, {"up_left", {-kDiag, -kDiag}}, {"right", {1.0f, 0.0f}}, {"left", {-1.0f, 0.0f}}};
-Vec2 cannonAim(const LevelObject& o) {
-    const std::string d = o.propStr("dir", "up");
-    for (const auto& [name, v] : kCannonDirs)
+const std::pair<const char*, Vec2> kDirs[] = {{"up", {0.0f, -1.0f}},    {"up_right", {kDiag, -kDiag}}, {"up_left", {-kDiag, -kDiag}},
+                                              {"right", {1.0f, 0.0f}},  {"left", {-1.0f, 0.0f}},     {"down", {0.0f, 1.0f}}};
+Vec2 dirVec(const std::string& d) {
+    for (const auto& [name, v] : kDirs)
         if (d == name) return v;
-    return kCannonDirs[0].second;
+    return kDirs[0].second;
 }
-bool hasTip(const LevelObject& o) { return o.type == "clock_hand" || o.type == "cannon"; }
+/// 2.188: the « dir » prop of a conveyor, booster, current, zipline, pipe, cannon or rising lava (an arrow in the view,
+/// dragged to turn it), or null.
+const PropDef* dirProp(const LevelObject& o) {
+    if (o.type == "damage_zone" && o.propStr("style", "toxic") != "rising") return nullptr;
+    if (const ObjectTypeInfo* t = ObjectTypes::find(o.type))
+        for (const PropDef& d : t->props)
+            if (d.key == "dir" && !d.options.empty()) return &d;
+    return nullptr;
+}
+std::string dirOf(const LevelObject& o, const PropDef& d) { return o.propStr("dir", d.def.is_string() ? d.def.get<std::string>() : d.options[0]); }
+Vec2 cannonAim(const LevelObject& o) { return dirVec(o.propStr("dir", "up")); }
+bool hasTip(const LevelObject& o) { return o.type == "clock_hand" || dirProp(o); }
 /// 2.188: the tip dragged with the mouse: a clock hand's at its start (0° = noon, clockwise: ClockHandEntity) sets its
-/// length and angle, a cannon's shot end without obstacle sets its range.
+/// length and angle, a cannon's shot end without obstacle sets its range and direction, another arrow its direction.
 Vec2 tipOf(const LevelObject& o) {
     if (o.type == "cannon") return o.rect.center() + cannonAim(o) * o.prop<float>("range", 240.0f);
+    if (const PropDef* d = dirProp(o)) {
+        const Vec2 v = dirVec(dirOf(o, *d));
+        return o.rect.center() + v * (std::abs(v.x) * o.rect.w * 0.5f + std::abs(v.y) * o.rect.h * 0.5f + 48.0f);
+    }
     const float a = o.prop<float>("angle", 90.0f) * 3.14159265f / 180.0f;
     const float len = o.prop<float>("length", 160.0f);
     return o.rect.center() + Vec2{std::sin(a) * len, -std::cos(a) * len};
@@ -326,13 +340,13 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
     } else if (drag_ == Drag::Tip && in.mouseDown(SDL_BUTTON_LEFT)) {
         if (LevelObject* p = primary()) {
             const Vec2 d = world - p->rect.center();
-            if (p->type == "cannon") {  // the nearest of its directions, the range along it on the props' 16 px steps
+            if (const PropDef* dp = dirProp(*p)) {  // the nearest of its directions; a cannon's range along it, 16 px steps
                 const auto along = [&](Vec2 a) { return d.x * a.x + d.y * a.y; };
-                const auto* best = &kCannonDirs[0];
-                for (const auto& e : kCannonDirs)
-                    if (along(e.second) > along(best->second)) best = &e;
-                p->props["dir"] = best->first;
-                p->props["range"] = std::clamp(std::round(along(best->second) / 16.0f) * 16.0f, 32.0f, 1200.0f);
+                std::string best = dp->options[0];
+                for (const std::string& o : dp->options)
+                    if (along(dirVec(o)) > along(dirVec(best))) best = o;
+                p->props["dir"] = best;
+                if (p->type == "cannon") p->props["range"] = std::clamp(std::round(along(dirVec(best)) / 16.0f) * 16.0f, 32.0f, 1200.0f);
             } else {
                 p->props["length"] = std::clamp(std::round(d.length() / 8.0f) * 8.0f, 32.0f, 1200.0f);
                 const float deg = std::round(std::atan2(d.x, -d.y) * 180.0f / 3.14159265f / 5.0f) * 5.0f;  // the props' 5° steps
@@ -358,7 +372,9 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
         if (drag_ == Drag::Resize) markChanged("Redimensionner");
         if (drag_ == Drag::Stop) markChanged("Déplacer un arrêt");
         if (drag_ == Drag::Radius) markChanged("Régler le rayon");
-        if (drag_ == Drag::Tip) markChanged(primary() && primary()->type == "cannon" ? "Régler le tir" : "Régler l'aiguille");
+        if (drag_ == Drag::Tip) markChanged(primary() && primary()->type == "cannon" ? "Régler le tir"
+                                                                     : primary() && dirProp(*primary()) ? "Changer le sens"
+                                                                                                        : "Régler l'aiguille");
         if (drag_ == Drag::BoxSelect) {
             Rect box{std::min(dragStartWorld_.x, world.x), std::min(dragStartWorld_.y, world.y),
                      std::abs(world.x - dragStartWorld_.x), std::abs(world.y - dragStartWorld_.y)};
@@ -583,9 +599,14 @@ void LevelEditorScene::drawOverlays(const Rect& vp) {
                 r.fillRect(Rect::fromCenter(hp, {ui.s(12), ui.s(12)}), {8, 12, 24, 255});
                 r.drawRect(Rect::fromCenter(hp, {ui.s(12), ui.s(12)}), {255, 179, 71, 255}, 2.0f);
             }
-            if (hasTip(*p)) {  // 2.188: the hand at its start or the cannon's shot, its tip a handle
-                const Vec2 tp = view.toScreen(tipOf(*p));
-                r.drawLine(view.toScreen(p->rect.center()), tp, {255, 179, 71, 220}, 2.0f);
+            if (hasTip(*p)) {  // 2.188: the hand at its start, a cannon's shot or a direction's arrow, its tip a handle
+                const Vec2 tp = view.toScreen(tipOf(*p)), from = view.toScreen(p->rect.center());
+                r.drawLine(from, tp, {255, 179, 71, 220}, 2.0f);
+                if (const PropDef* d = dirProp(*p)) {  // its arrowhead
+                    const Vec2 v = dirVec(dirOf(*p, *d)), n{-v.y, v.x}, back = tp - v * ui.s(16);
+                    r.drawLine(tp, back + n * ui.s(8), {255, 179, 71, 220}, 2.0f);
+                    r.drawLine(tp, back - n * ui.s(8), {255, 179, 71, 220}, 2.0f);
+                }
                 r.fillRect(Rect::fromCenter(tp, {ui.s(12), ui.s(12)}), {8, 12, 24, 255});
                 r.drawRect(Rect::fromCenter(tp, {ui.s(12), ui.s(12)}), {255, 179, 71, 255}, 2.0f);
             }
@@ -659,15 +680,15 @@ void LevelEditorScene::drawOverlays(const Rect& vp) {
                 bubble({std::format("{} : {}", i18n::tr(d->label), static_cast<int>(std::lround(radiusOf(*p, *d))))},
                        in.mousePos() + Vec2{ui.s(18), ui.s(18)});
     if (drag_ == Drag::Tip)
-        if (const LevelObject* p = primary(); p && p->type == "cannon") {
-            std::string dir = p->propStr("dir", "up");  // its label as the panel shows it
-            if (const ObjectTypeInfo* t = ObjectTypes::find(p->type))
-                for (const PropDef& d : t->props)
-                    for (size_t i = 0; d.key == "dir" && i < d.options.size() && i < d.optionLabels.size(); ++i)
-                        if (d.options[i] == dir) dir = i18n::tr(d.optionLabels[i]);
-            bubble({std::format("{} : {}", i18n::tr("Tire vers"), dir),
-                    std::format("{} : {}", i18n::tr("Portée (px)"), static_cast<int>(std::lround(p->prop<float>("range", 240.0f))))},
-                   in.mousePos() + Vec2{ui.s(18), ui.s(18)});
+        if (const LevelObject* p = primary(); p && dirProp(*p)) {
+            const PropDef& d = *dirProp(*p);
+            std::string dir = dirOf(*p, d);  // its label as the panel shows it
+            for (size_t i = 0; i < d.options.size() && i < d.optionLabels.size(); ++i)
+                if (d.options[i] == dir) dir = i18n::tr(d.optionLabels[i]);
+            std::vector<std::string> lines{std::format("{} : {}", i18n::tr(d.label), dir)};
+            if (p->type == "cannon")
+                lines.push_back(std::format("{} : {}", i18n::tr("Portée (px)"), static_cast<int>(std::lround(p->prop<float>("range", 240.0f)))));
+            bubble(lines, in.mousePos() + Vec2{ui.s(18), ui.s(18)});
         }
         else if (p)
             bubble({std::format("{} : {}", i18n::tr("Longueur (px)"), static_cast<int>(std::lround(p->prop<float>("length", 160.0f)))),
