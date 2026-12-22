@@ -32,10 +32,8 @@
 #include "ui/screens/BossStoryScene.h"
 #include "ui/screens/DeviceLostUi.h"
 #include "ui/screens/PauseScene.h"
-#include "game/outremonde/Base.h"
 #include "game/outremonde/ObjetsMonde.h"
 #include "game/outremonde/Partie.h"
-#include "ui/screens/OutremondeBase.h"
 #include "ui/screens/OutremondeScreens.h"
 #include "ui/screens/PowerChoiceScene.h"
 #include "ui/screens/ResultsScene.h"
@@ -2766,8 +2764,6 @@ void GameScene::outremondePrepare() {
     // Étape 2: lives, purse, bag (a save of before: the shards taken are the purse).
     omPartie_ = std::make_shared<outremonde::Partie>();
     omPartie_->etat = outremonde::Etat::fromJson(omSave_.objets, st.shards);
-    omPartie_->base = outremonde::Base::creer(*omPartie_, jfield(omSave_.extra, "base"), level_);  // étape 4: the plot and its furniture
-    if (const auto bed = omPartie_->base->reveil()) opt_.spawn = bed, omBed_ = true;  // she slept in her bed
     if (omPartie_->etat.auSeuil) opt_.spawn.reset();  // a stone of return: the Seuil, this once
     else if (const outremonde::Etat& e = omPartie_->etat; e.camp && omLayout_.roomAt({e.campX, e.campY - 8.0f}) >= 0)
         opt_.spawn = Vec2{e.campX, e.campY};  // a portable balise (in a room of this world: a file changed by hand goes nowhere)
@@ -2781,7 +2777,7 @@ void GameScene::outremondeStart() {
     world_->outremonde = omPartie_;
     omPartie_->demarrer(*world_, omHearts_);  // étape 2: 3 hearts and the crystal hearts taken, what the arrival tells
     // The balise she arrives at is lit already: touched as new, it would give every heart back at each return.
-    if (opt_.spawn && !omBed_)
+    if (opt_.spawn)
         if (auto* cp = dynamic_cast<CheckpointEntity*>(world_->entity(omSave_.balise))) cp->restoreKept(*world_, Json{{"on", true}});
     {  // étape 3: the forms won (a guardian beaten before the forms existed gives its form now), the one she was in
         outremonde::FormeSheets sheets = FormesHud::loadSheets(g_.app.resources());
@@ -2815,7 +2811,6 @@ void GameScene::outremondeMaps() {
 
 void GameScene::outremondeEvent(const std::string& source, const std::string& trigger) {
     bool changed = false;
-    if (trigger == "checkpoint" && omPartie_ && omPartie_->base && omPartie_->base->quitterLit()) changed = true;  // the balise, no longer the bed
     if (trigger == "collected" || trigger == "collect" || trigger == "bossDefeated") {
         const LevelObject* o = level_.findObject(source);
         changed = o && outremonde::keptOnceTaken(*o) && omSave_.taken.insert(source).second;
@@ -2836,8 +2831,6 @@ void GameScene::outremondeEvent(const std::string& source, const std::string& tr
         changed = true;
     } else if (trigger == outremonde::kOuvrirBoutique) {
         if (const LevelObject* o = level_.findObject(source)) omShop_ = outremonde::Catalogue::jeu().rangBoutique(o->propStr("boutique"));
-    } else if (outremondeBaseEvenement(trigger)) {
-        omBase_ = trigger;  // étape 4: the plot laid out, a chest of the base opened
     }
     if (changed) outremondeSave();
 }
@@ -2885,8 +2878,6 @@ void GameScene::outremondeUpdate(float dt) {
     if (omShop_ >= 0 && !ended_ && !omAgain_ && !g_.app.stackChangePending())  // leaving: the shop would hold a game destroyed
         g_.app.pushScene(makeOutremondeBoutique(g_, *this, omShop_));  // the world waits under it
     omShop_ = -1;
-    if (!omBase_.empty() && !ended_ && !omAgain_ && !g_.app.stackChangePending()) g_.app.pushScene(makeOutremondeBase(g_, *this, omBase_));
-    omBase_.clear();
 }
 
 void GameScene::outremondeFollow(bool top) {
@@ -2952,7 +2943,6 @@ void GameScene::outremondeSave() {
     // The last life lost: the Seuil, however this visit ends (made again, left during the fall, the window closed).
     if (omPartie_ && omPartie_->suite() == outremonde::Partie::Suite::Seuil) omSave_.balise.clear();
     if (omPartie_) omSave_.objets = omPartie_->etat.toJson();  // 2.192: lives, purse, bag
-    if (omPartie_ && omPartie_->base) omSave_.extra["base"] = omPartie_->base->etat.toJson();  // étape 4
     // Étape 3: a life lost (the last balise, or the Seuil): she comes back as herself, whatever form she fell in.
     if (omPartie_ && (omPartie_->suite() == outremonde::Partie::Suite::Balise || omPartie_->suite() == outremonde::Partie::Suite::Seuil))
         omSave_.formes.current = outremonde::Forme::Nova;

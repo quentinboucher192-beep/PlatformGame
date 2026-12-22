@@ -35,7 +35,6 @@ import random
 import sys
 
 from levelkit import Level, ROOT, T
-import outremonde_om_base
 import outremonde_om_objets
 from sylvanox_common import flora, vines
 import outremonde_formes
@@ -811,9 +810,6 @@ if drawn and "--freeze" in sys.argv:
 # Étape 3: what only a form of Nova reaches (after everything else: no id before it changes).
 passages = outremonde_formes.lay(L, rooms, room_of, meta_rooms, (CW, CH), SEUIL)
 
-# Étape 4 : le terrain de la base et la Brocante, au Seuil (rien d'autre ne bouge, aucun nom gardé).
-om_base = outremonde_om_base.poser(L, rooms)
-
 meta = d["metadata"]
 meta["outremonde"] = {
     "version": 1,
@@ -882,7 +878,6 @@ print("rooms %d (hidden %d, sanctuaries 2, crystal walls %d, ledges %d, hearts %
     len(meta_rooms), len(hidden), len(gates), corniches, sum(o["type"] == "heart_container" for o in d["objects"]),
     len(balises), max(depth.values())))
 print("objets", om_objets)
-print("base", om_base)
 for i, livre in drawn.items():  # what LIVRES must hold before --freeze
     print("release %d, for LIVRES in outremonde_om_objets.py:\n%d: %s," % (i, i, pprint.pformat(livre, width=118, sort_dicts=False)))
 if now.keys() - frozen.keys():

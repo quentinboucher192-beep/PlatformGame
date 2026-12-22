@@ -9,7 +9,6 @@
 #include <cstdint>
 #include <functional>
 #include <map>
-#include <memory>
 #include <string>
 #include <vector>
 
@@ -22,8 +21,6 @@ class GameWorld;
 }
 
 namespace cosmic::outremonde {
-
-class Base;
 
 inline constexpr int kViesDepart = 5;
 inline constexpr int kViesMax = 99;  // at 99, Nova wears the crown of stars (om_couronne), whatever her form
@@ -119,8 +116,6 @@ public:
     Conteneur* conteneur(uint8_t lequel);
     /// The chest open in front of Nova (étape 4), none in this step.
     Conteneur* coffreOuvert = nullptr;
-    /// Étape 4 (game/outremonde/Base.h): the plot of the Seuil and its furniture; its orders are 16 to 31.
-    std::shared_ptr<Base> base;
 
 private:
     bool utiliser(GameWorld& w, uint8_t conteneur, int slot);

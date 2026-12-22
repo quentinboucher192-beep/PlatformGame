@@ -916,7 +916,7 @@ TEST_CASE("outremonde objets: the world as built — chests, their keys, the sho
             if (room >= 0) CHECK(lay.rooms[static_cast<size_t>(room)].id == "seuil");
         }
     }
-    CHECK(shops == 2);  // the Épicerie, and the Brocante of étape 4 (tests/test_outremonde_base.cpp)
+    CHECK(shops == 1);
     // No enemy is born on a chest, an object or the shop.
     for (const LevelObject& e : level.objects) {
         if (e.type != "enemy") continue;

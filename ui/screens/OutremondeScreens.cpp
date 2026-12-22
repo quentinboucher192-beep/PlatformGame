@@ -82,16 +82,6 @@ void dessinerCase(UIContext& ui, const Catalogue& cat, const Pile& pile, const R
 
 }  // namespace
 
-void outremondeCase(UIContext& ui, const Catalogue& cat, const Pile& pile, const Rect& r, bool choisi, bool tenu, bool rapide, float time) {
-    dessinerCase(ui, cat, pile, r, choisi, tenu, rapide, time);
-}
-void outremondeLigne(UIContext& ui, const std::string& t, Vec2 pos, float size, float room, Color c, FontFace face, Align a) {
-    ligne(ui, t, pos, size, room, c, face, a);
-}
-bool outremondeBouton(UIContext& ui, const std::string& id, const Rect& r, const std::string& text, bool enabled, float size) {
-    return bouton(ui, id, r, text, enabled, size);
-}
-
 // ---------------------------------------------------------------------------------------------- the bag, in the pause
 
 bool drawOutremondeSac(GameServices& g, GameScene& game, PauseMenu& menu, OutremondeSacVue& v) {
