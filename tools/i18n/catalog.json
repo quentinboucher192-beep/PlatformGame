@@ -86938,6 +86938,7 @@
   {
    "fr": "Portée (px)",
    "where": [
+    "editors/level_editor/LevelEditorViewport.cpp",
     "game/levels/ObjectTypes.cpp"
    ]
   },
@@ -91925,6 +91926,7 @@
   {
    "fr": "range",
    "where": [
+    "editors/level_editor/LevelEditorViewport.cpp",
     "game/enemies/EnemyDefinition.cpp",
     "game/enemies/EnemyMechanicsJson.cpp",
     "game/enemies/EnemyPackage.cpp",
@@ -98959,6 +98961,12 @@
   },
   {
    "fr": "Régler l'aiguille",
+   "where": [
+    "editors/level_editor/LevelEditorViewport.cpp"
+   ]
+  },
+  {
+   "fr": "Régler la portée",
    "where": [
     "editors/level_editor/LevelEditorViewport.cpp"
    ]
@@ -135395,6 +135403,18 @@
   },
   {
    "fr": "Éditeur : glissez un élément de la bibliothèque sur la vue pour le poser à cet endroit.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur : l'arrivée d'une bulle porteuse, la fin de course des ronces envahissantes, la pointe d'une aiguille d'horloge et le bout du tir d'un canon se déplacent à la souris, la valeur affichée près du curseur.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur : la portée d'une bombe, d'une lumière, d'un bourgeon, d'un sablier gelé ou d'une mini-planète sélectionnés s'affiche en cercle ; sa poignée se tire à la souris pour régler le rayon.",
    "where": [
     "data/news/changelog.json"
    ]

@@ -40,8 +40,17 @@ const PropDef* radiusProp(const LevelObject& o) {
 
 float radiusOf(const LevelObject& o, const PropDef& d) { return o.prop<float>(d.key.c_str(), d.def.is_number() ? d.def.get<float>() : 64.0f); }
 
-/// 2.188: the tip of a clock hand at its start (0° = noon, clockwise: ClockHandEntity), dragged to set its length and angle.
-Vec2 clockTip(const LevelObject& o) {
+/// 2.188: a cannon's shot direction (CannonEntity::aim).
+Vec2 cannonAim(const LevelObject& o) {
+    const std::string d = o.propStr("dir", "up");
+    constexpr float k = 0.70710678f;
+    return d == "right" ? Vec2{1.0f, 0.0f} : d == "left" ? Vec2{-1.0f, 0.0f} : d == "up_right" ? Vec2{k, -k} : d == "up_left" ? Vec2{-k, -k} : Vec2{0.0f, -1.0f};
+}
+bool hasTip(const LevelObject& o) { return o.type == "clock_hand" || o.type == "cannon"; }
+/// 2.188: the tip dragged with the mouse: a clock hand's at its start (0° = noon, clockwise: ClockHandEntity) sets its
+/// length and angle, a cannon's shot end without obstacle sets its range.
+Vec2 tipOf(const LevelObject& o) {
+    if (o.type == "cannon") return o.rect.center() + cannonAim(o) * o.prop<float>("range", 240.0f);
     const float a = o.prop<float>("angle", 90.0f) * 3.14159265f / 180.0f;
     const float len = o.prop<float>("length", 160.0f);
     return o.rect.center() + Vec2{std::sin(a) * len, -std::cos(a) * len};
@@ -243,7 +252,7 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
             if (const PropDef* d = radiusProp(*p); d && drag_ == Drag::None &&
                 distance(view.toScreen(p->rect.center() + Vec2{radiusOf(*p, *d), 0.0f}), mouse) < ui.s(9))
                 drag_ = Drag::Radius;
-            if (p->type == "clock_hand" && drag_ == Drag::None && distance(view.toScreen(clockTip(*p)), mouse) < ui.s(9)) drag_ = Drag::Tip;
+            if (hasTip(*p) && drag_ == Drag::None && distance(view.toScreen(tipOf(*p)), mouse) < ui.s(9)) drag_ = Drag::Tip;
         }
         if (drag_ == Drag::None && tool_ == Tool::Place && readOnly_) {
             flash("Lecture seule : « Dupliquer pour modifier » d'abord", true);
@@ -298,9 +307,14 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
     } else if (drag_ == Drag::Tip && in.mouseDown(SDL_BUTTON_LEFT)) {
         if (LevelObject* p = primary()) {
             const Vec2 d = world - p->rect.center();
-            p->props["length"] = std::clamp(std::round(d.length() / 8.0f) * 8.0f, 32.0f, 1200.0f);
-            const float deg = std::round(std::atan2(d.x, -d.y) * 180.0f / 3.14159265f / 5.0f) * 5.0f;  // the props' 5° steps
-            p->props["angle"] = std::fmod(deg + 360.0f, 360.0f);
+            if (p->type == "cannon") {  // along its direction only, the props' 16 px steps
+                const Vec2 a = cannonAim(*p);
+                p->props["range"] = std::clamp(std::round((d.x * a.x + d.y * a.y) / 16.0f) * 16.0f, 32.0f, 1200.0f);
+            } else {
+                p->props["length"] = std::clamp(std::round(d.length() / 8.0f) * 8.0f, 32.0f, 1200.0f);
+                const float deg = std::round(std::atan2(d.x, -d.y) * 180.0f / 3.14159265f / 5.0f) * 5.0f;  // the props' 5° steps
+                p->props["angle"] = std::fmod(deg + 360.0f, 360.0f);
+            }
         }
     } else if (drag_ == Drag::Resize && in.mouseDown(SDL_BUTTON_LEFT)) {
         if (LevelObject* p = primary()) {
@@ -321,7 +335,7 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
         if (drag_ == Drag::Resize) markChanged("Redimensionner");
         if (drag_ == Drag::Stop) markChanged("Déplacer un arrêt");
         if (drag_ == Drag::Radius) markChanged("Régler le rayon");
-        if (drag_ == Drag::Tip) markChanged("Régler l'aiguille");
+        if (drag_ == Drag::Tip) markChanged(primary() && primary()->type == "cannon" ? "Régler la portée" : "Régler l'aiguille");
         if (drag_ == Drag::BoxSelect) {
             Rect box{std::min(dragStartWorld_.x, world.x), std::min(dragStartWorld_.y, world.y),
                      std::abs(world.x - dragStartWorld_.x), std::abs(world.y - dragStartWorld_.y)};
@@ -546,8 +560,8 @@ void LevelEditorScene::drawOverlays(const Rect& vp) {
                 r.fillRect(Rect::fromCenter(hp, {ui.s(12), ui.s(12)}), {8, 12, 24, 255});
                 r.drawRect(Rect::fromCenter(hp, {ui.s(12), ui.s(12)}), {255, 179, 71, 255}, 2.0f);
             }
-            if (p->type == "clock_hand") {  // 2.188: the hand at its start, its tip a handle
-                const Vec2 tp = view.toScreen(clockTip(*p));
+            if (hasTip(*p)) {  // 2.188: the hand at its start or the cannon's shot, its tip a handle
+                const Vec2 tp = view.toScreen(tipOf(*p));
                 r.drawLine(view.toScreen(p->rect.center()), tp, {255, 179, 71, 220}, 2.0f);
                 r.fillRect(Rect::fromCenter(tp, {ui.s(12), ui.s(12)}), {8, 12, 24, 255});
                 r.drawRect(Rect::fromCenter(tp, {ui.s(12), ui.s(12)}), {255, 179, 71, 255}, 2.0f);
@@ -609,7 +623,10 @@ void LevelEditorScene::drawOverlays(const Rect& vp) {
                 bubble({std::format("{} : {}", i18n::tr(d->label), static_cast<int>(std::lround(radiusOf(*p, *d))))},
                        in.mousePos() + Vec2{ui.s(18), ui.s(18)});
     if (drag_ == Drag::Tip)
-        if (const LevelObject* p = primary())
+        if (const LevelObject* p = primary(); p && p->type == "cannon")
+            bubble({std::format("{} : {}", i18n::tr("Portée (px)"), static_cast<int>(std::lround(p->prop<float>("range", 240.0f))))},
+                   in.mousePos() + Vec2{ui.s(18), ui.s(18)});
+        else if (p)
             bubble({std::format("{} : {}", i18n::tr("Longueur (px)"), static_cast<int>(std::lround(p->prop<float>("length", 160.0f)))),
                     std::format("{} : {}°", i18n::tr("Angle"), static_cast<int>(std::lround(p->prop<float>("angle", 90.0f))))},
                    in.mousePos() + Vec2{ui.s(18), ui.s(18)});

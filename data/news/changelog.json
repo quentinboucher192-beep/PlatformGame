@@ -1,4 +1,8 @@
 {
+  "2.188.0": [
+    "Éditeur : la portée d'une bombe, d'une lumière, d'un bourgeon, d'un sablier gelé ou d'une mini-planète sélectionnés s'affiche en cercle ; sa poignée se tire à la souris pour régler le rayon.",
+    "Éditeur : l'arrivée d'une bulle porteuse, la fin de course des ronces envahissantes, la pointe d'une aiguille d'horloge et le bout du tir d'un canon se déplacent à la souris, la valeur affichée près du curseur."
+  ],
   "2.187.0": [
     "Éditeur : les plateformes mobiles peuvent suivre un trajet de plusieurs points (« Points suivants », en px depuis leur place) au lieu d'un simple aller-retour.",
     "Éditeur : « Circuit fermé » fait tourner la plateforme sur son trajet sans s'arrêter, toujours dans le même sens. L'éditeur dessine le trajet entier."
