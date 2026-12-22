@@ -92,7 +92,7 @@ void symbol(Renderer& r, const std::string& icon, Vec2 c, float s, Color col) {
 }
 }  // namespace
 
-void draw(Renderer& r, ResourceManager& res, const EnemyDefinition& d, Vec2 c, float radius, bool defeated, float time) {
+void draw(Renderer& r, ResourceManager& res, const EnemyDefinition& d, Vec2 c, float radius, bool defeated, float time, bool portrait) {
     Color col = defeated ? Color{140, 150, 175, 255} : color(d);
     std::vector<Vec2> hex;
     for (int k = 0; k < 6; ++k) {
@@ -102,12 +102,14 @@ void draw(Renderer& r, ResourceManager& res, const EnemyDefinition& d, Vec2 c, f
     r.fillConvexPolygon(hex, col);
     for (auto& v : hex) v = c + (v - c) * (1.0f / 1.16f);
     r.fillConvexPolygon(hex, {22, 12, 14, 250});
-    if (d.barIcon == "portrait" || d.barIcon.empty()) {
+    if (portrait || d.barIcon == "portrait" || d.barIcon.empty()) {
         AnimationSetPtr anim = res.animation(d.animation);
         const AnimationClip* clip = anim ? anim->clip("idle") : nullptr;
         if (anim && !clip && !anim->clips.empty()) clip = &anim->clips.begin()->second;
         if (anim && anim->texture && clip) {
             Rect src = anim->frameRect(*clip, 0);
+            // 2.189: its visible pixels, not the empty frame around them (a lich, a far-off silhouette: a speck otherwise).
+            if (const Rect seen = res.visibleBox(*anim, src); !seen.empty()) src = {src.x + seen.x, src.y + seen.y, seen.w, seen.h};
             float k = radius * 1.7f / std::max(src.w, src.h);
             Rect dst = Rect::fromCenter(c, {src.w * k, src.h * k});
             r.pushClip(Rect::fromCenter(c, {radius * 1.55f, radius * 1.7f}));

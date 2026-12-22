@@ -345,7 +345,7 @@ private:
             if (row.bottom() < area.y || row.y > area.bottom()) continue;
             const BossRecord* rec = g_.bossStats.find(d.id);
             bool met = rec && rec->fights > 0;
-            BossBadge::draw(ui.r(), g_.app.resources(), d, {row.x + ui.s(42), row.center().y}, ui.s(26), false, t_);
+            BossBadge::draw(ui.r(), g_.app.resources(), d, {row.x + ui.s(42), row.center().y}, ui.s(26), false, t_, true);
             float tx = row.x + ui.s(82), room = row.right() - tx - ui.s(14);
             float nf = ui.fitFont(d.name, FontFace::Bold, 19, room, 0.75f);
             ui.label(ui.elide(d.name, FontFace::Bold, nf, room), {tx, row.y + ui.s(26)}, nf, met ? ui.theme().text : ui.theme().textDim, Align::Left,
