@@ -1,0 +1,97 @@
+{
+  "format": "cosmic.enemy",
+  "id": "fumerose",
+  "name": "Fumerose",
+  "description": "Une rose des sables enracinée dans les dalles : ses pétales crachent une poudre qui reste en l'air et brûle les yeux.",
+  "family": "turret",
+  "animation": "animations/fumerose.json",
+  "size": [
+    22,
+    20
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 1,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 170,
+  "attackRange": 108,
+  "loseRange": 250,
+  "needsLineOfSight": true,
+  "movement": "stationary",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "bouffee_de_poudre",
+      "name": "Bouffée de poudre",
+      "type": "cloud_shot",
+      "damage": 1,
+      "range": 110,
+      "telegraph": 0.65,
+      "active": 0.25,
+      "recover": 0.7,
+      "cooldown": 3.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "bouffee",
+      "projectileSpeed": 120,
+      "gravity": 420,
+      "count": 1,
+      "spread": 0,
+      "lead": 0,
+      "radius": 34,
+      "duration": 2.6,
+      "look": "ash",
+      "projectileRadius": 6,
+      "origin": [
+        5,
+        -20
+      ],
+      "knockback": 150,
+      "hitEffect": "burrow_dirt",
+      "sound": "sounds/spore_spit.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "melee": 1.5
+  },
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.15
+      }
+    ]
+  },
+  "light": {
+    "color": "#08f0e2",
+    "radius": 40
+  },
+  "sounds": {
+    "hurt": "sounds/shield_block.wav",
+    "death": "sounds/shell_shatter.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "sables"
+}

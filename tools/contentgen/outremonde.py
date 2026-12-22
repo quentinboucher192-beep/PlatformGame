@@ -15,6 +15,13 @@ animations/outremonde_projectiles_conduits.json. Les attaques propres à la rég
 grand_souffle (cornevent, repris par le gardien : contre_courant), bille_folle (grenaillon), ronde_d_ecrous (girovanne,
 repris : manege_de_vannes), coup_de_cymbale (cymbalune), rideau_de_vapeur (lichevent, repris : purge).
 
+Troisième région, « Les Sables creux » (`"outremonde": "sables"`) : huit créatures et leur gardienne, La Reine des
+sables (RIGS « reine_sables »), leurs tirs (note_sel, motte_lourde, jet_sable, bouffee, petale_gypse, jarre,
+filet_sable) de animations/outremonde_projectiles_sables.json. Les attaques propres à la région : notes_de_sel (crissel),
+motte_lourde (enlisard, reprise par la gardienne : poignee_de_mottes), sillage_enfoui (sillonnier, repris :
+grand_sillage), trait_d_ambre (gouttambre), mirages (voilesel, repris : cour_des_reflets), bouffee_de_poudre (fumerose,
+reprise : jarres_de_poussiere) ; et la portejarre, dont l'urne brisée libère deux Bêchons.
+
 Les gardiens gardent trois phases : à huit, ce serait un giga-boss (game/content/BossStories.h).
 Run from the repository root:  python3 tools/contentgen/outremonde.py
 """
@@ -29,6 +36,7 @@ from drakonys import CLASSIC, DATA, enemy, phase  # noqa: E402
 
 AMBER, PINK, GREEN = "#ffc24a", "#ff7cc0", "#7cf0a8"  # la sève, la fleur, la canopée
 PILOT, PATINA, COPPER = "#6fc4ff", "#7fd0bd", "#ffc08a"  # la veilleuse, le vert-de-gris, le cuivre chaud
+FULGURITE, SALT, SAND = "#08f0e2", "#e8f6ee", "#ffd69a"  # le cœur de verre, le sel pâle, le sable
 
 
 def energy(chance):
@@ -57,6 +65,12 @@ JET = dict(color="#cfe0ff", beamTexture="frost")
 RIVET = dict(projectile="rivet", projectileRadius=4, hitEffect="block_sparks")
 TORTILLON = dict(projectile="tortillon", projectileRadius=5, hitEffect="steam_puff")
 ECROU = dict(projectile="ecrou", sound="sounds/inhale.wav")
+
+# Ceux des Sables creux.
+MOTTE = dict(projectile="motte_lourde", projectileRadius=5, slow=0.5, hitEffect="burrow_dirt",
+             sound="sounds/slime_split.wav")
+GEYSER = dict(projectile="jet_sable", projectileRadius=6, warningEffect="shockwave_dust", eruptionEffect="burrow_dirt",
+              hitEffect="burrow_dirt")
 
 
 # ====================================================================== les racines suspendues
@@ -320,8 +334,161 @@ def ver_conduits():
     return d
 
 
+# ====================================================================== les sables creux
+def sables():
+    # Le terrier demande cette hauteur : le moteur pose la boîte centrée sur le milieu de Nova (11 px du sol) et cherche
+    # le sol à 1,5 px sous elle ; plus basse que 19 px, il ne plongerait jamais.
+    bechon = enemy(
+        "bechon", "Bêchon",
+        "Une petite pelle vivante : elle plonge sous le sable, ressort près de là où tu étais et abat sa pelletée sur "
+        "qui n'a pas bougé.",
+        "ground", [16, 21], 2,
+        [_atk("pelletee", "Pelletée", "melee", 1, 18, 0.45, 0.15, 0.5, 1.4, *CLASSIC, knockback=150,
+              sound="sounds/burrow.wav")],
+        speed=34, chase=1.6, knockback=0, detect=130, attack_range=18, lose=220, score=90, drops=[energy(0.2)],
+        light=FULGURITE, radius=18)
+    bechon["powers"]["teleport"] = {"enabled": True, "cooldown": 3.2, "range": 56}
+    portejarre = enemy(
+        "portejarre", "Portejarre",
+        "Elle porte sur le dos une urne des salles ensevelies ; et l'urne n'est pas vide.",
+        "heavy", [22, 24], 5,
+        [_atk("coup_de_panse", "Coup de panse", "melee", 2, 28, 0.6, 0.15, 0.9, 1.9, *CLASSIC, knockback=220,
+              sound="sounds/shield_block.wav")],
+        movement="guard", speed=22, chase=1.3, knockback=0.8, detect=150, attack_range=28, lose=230,
+        mult={"impulse": 1.5}, score=220, drops=[energy(0.4), health(0.3)], light=FULGURITE, radius=28,
+        sounds=sounds(hurt="shield_block", death="shell_shatter"))
+    portejarre["deathSpawn"] = {"id": "bechon", "count": 2}
+    return [
+        # Le bêchon d'abord : la portejarre le libère.
+        bechon,
+        enemy("crissel", "Crissel",
+              "Une harpe de sel sur trois échasses : elle crisse, et ses notes flottent vers toi à hauteur de tête.",
+              "ground", [14, 28], 3,
+              [_atk("notes_de_sel", "Notes de sel", "spread", 1, 150, 0.75, 0.2, 0.7, 3.6, *CLASSIC, minRange=30,
+                    projectile="note_sel", projectileSpeed=58, gravity=0, count=1, spread=0, bursts=3,
+                    burstInterval=0.45, projectileRadius=4, origin=[9, -20], knockback=140, hitEffect="rock_shatter",
+                    **SPIT)],
+              reaction="keepDistance", speed=26, chase=1.0, knockback=0, detect=190, attack_range=150, lose=250,
+              preferred=100, score=120, drops=[energy(0.3)], light=FULGURITE, radius=24),
+        portejarre,
+        enemy("enlisard", "Enlisard",
+              "Une nappe de sable mouvant qui a appris à chasser : sa motte t'alourdit, puis elle se referme.",
+              "heavy", [36, 14], 7,
+              [_atk("motte_lourde", "Motte lourde", "arc", 1, 100, 0.65, 0.25, 1.05, 4.6, "telegraph_motte", "motte",
+                    minRange=40, weight=2.0, projectileSpeed=130, gravity=480, count=1, spread=0, lead=0,
+                    origin=[3, -15], knockback=90, slowDuration=2.6, **MOTTE),
+               _atk("engloutissement", "Engloutissement", "lunge", 2, 80, 0.7, 0.45, 0.9, 2.4, "telegraph_bond", "bond",
+                    lungeSpeed=230, knockback=220, sound="sounds/inhale.wav")],
+              movement="guard", speed=24, chase=1.4, knockback=0.8, detect=170, attack_range=96, lose=240,
+              mult={"ground_pound": 1.5}, score=300, drops=[health(0.4), energy(0.4)], light=FULGURITE, radius=34),
+        # Il avance toujours, derrière son sillon. minRange : plus près, le moteur centrerait un nombre pair de geysers
+        # sur Nova, à l'abri entre deux.
+        enemy("sillonnier", "Sillonnier",
+              "Un soc sur quatre échasses : il laboure le sable d'un coup, et un sillon de geysers court jusqu'à toi.",
+              "caster", [26, 34], 6,
+              [_atk("sillage_enfoui", "Sillage enfoui", "eruption", 1, 132, 0.7, 0.3, 0.8, 3.4, *CLASSIC, minRange=52,
+                    projectileSpeed=170, gravity=560, count=6, spread=28, stagger=0.16, lead=0, knockback=170,
+                    **GEYSER)],
+              speed=26, chase=1.0, knockback=0.3, detect=190, attack_range=20, lose=250, mult={"charge_shot": 1.5},
+              score=280, drops=[energy(0.5), health(0.2)], light=FULGURITE, radius=34),
+        enemy("gouttambre", "Gouttambre",
+              "Une goutte d'ambre qui vole, un fossile pour prunelle : son rayon brûle l'endroit où tu étais.",
+              "flying", [18, 20], 4,
+              [_atk("trait_d_ambre", "Trait d'ambre", "laser", 1, 130, 0.8, 0.9, 0.8, 3.0, *CLASSIC, laserLength=170,
+                    sweepDegrees=0, origin=[11, -9], color="#ffbf4d", beamTexture="star", beamWidth=12,
+                    knockback=160)],
+              flying=True, movement="fly", reaction="keepDistance", speed=46, chase=1.0, knockback=0, detect=190,
+              attack_range=126, lose=250, preferred=88, mult={"wave": 1.5}, score=180, drops=[energy(0.3)],
+              light=FULGURITE, radius=30),
+        # Ses doubles naissent à 170 px de part et d'autre : à poser dans des salles d'au moins 24 tuiles de large.
+        enemy("voilesel", "Voilesel",
+              "Un voile de sel qui danse dans l'air chaud : il se montre en trois endroits, et n'est qu'à un seul.",
+              "caster", [16, 22], 4,
+              [_atk("mirages", "Mirages", "mirror", 0, 150, 0.8, 0.3, 0.4, 9.0, "telegraph_mirage", "mirage",
+                    weight=3.0, duration=5.0, projectile="note_sel", count=1),
+               _atk("chute_de_voile", "Chute de voile", "lunge", 1, 84, 0.6, 0.35, 0.8, 1.6, *CLASSIC, lungeSpeed=190,
+                    knockback=150, sound="sounds/bat_screech.wav")],
+              flying=True, movement="fly", reaction="keepDistance", speed=54, chase=1.0, knockback=0, detect=180,
+              attack_range=84, lose=250, preferred=66, mult={"wave": 1.5}, score=240,
+              drops=[energy(0.4), health(0.2)], light=FULGURITE, radius=30),
+        enemy("fumerose", "Fumerose",
+              "Une rose des sables enracinée dans les dalles : ses pétales crachent une poudre qui reste en l'air et "
+              "brûle les yeux.",
+              "turret", [22, 20], 5,
+              [_atk("bouffee_de_poudre", "Bouffée de poudre", "cloud_shot", 1, 110, 0.65, 0.25, 0.7, 3.2, *CLASSIC,
+                    projectile="bouffee", projectileSpeed=120, gravity=420, count=1, spread=0, lead=0, radius=34,
+                    duration=2.6, look="ash", projectileRadius=6, origin=[5, -20], knockback=150,
+                    hitEffect="burrow_dirt", **SPIT)],
+              movement="stationary", reaction="none", speed=0, chase=1.0, knockback=1, detect=170, attack_range=108,
+              lose=250, mult={"melee": 1.5}, score=190, drops=[energy(0.4), health(0.15)], light=FULGURITE, radius=40,
+              sounds=sounds(hurt="shield_block", death="shell_shatter")),
+    ]
+
+
+# ====================================================================== la gardienne des sables
+def reine_sables():
+    # Deux attaques sans clips à elles : les jarres prennent ceux des mottes, la cour des reflets ceux de la couronne
+    # (jamais dans la même phase) ; la voûte percée finit sur « strates », sa robe retombe et ébranle le plafond.
+    mottes, couronne = ("telegraph_mottes", "mottes"), ("telegraph_couronne", "couronne")
+    attacks = [
+        _atk("retombee_de_strates", "Retombée de strates", "slam", 2, 130, 0.8, 0.3, 0.7, 3.2, "telegraph_strates",
+             "strates", projectileSpeed=160, knockback=250),
+        _atk("poignee_de_mottes", "Poignée de mottes", "arc", 1, 400, 0.75, 0.3, 0.5, 3.0, *mottes, minRange=130,
+             weight=1.3, projectileSpeed=190, gravity=520, count=5, spread=36, lead=0.8, origin=[34, -58],
+             knockback=120, slowDuration=1.6, **MOTTE),
+        _atk("couronne_effeuillee", "Couronne effeuillée", "spread", 1, 380, 0.75, 0.3, 0.55, 3.2, *couronne,
+             minRange=140, projectile="petale_gypse", projectileSpeed=165, gravity=0, count=4, spread=18, lead=0.7,
+             projectileRadius=5, origin=[22, -62], knockback=160, hitEffect="rock_shatter",
+             sound="sounds/shell_shatter.wav"),
+        # Un nombre impair : de près, la ligne est centrée sur Nova et un geyser tombe sur elle.
+        _atk("grand_sillage", "Grand sillage", "eruption", 1, 620, 0.85, 0.3, 0.55, 3.6, "telegraph_sillage", "sillage",
+             projectileSpeed=190, gravity=560, count=15, spread=30, stagger=0.07, lead=0.8, knockback=190, **GEYSER),
+        _atk("emergence", "Émergence", "blink", 2, 620, 0.85, 0.4, 1.2, 5.2, "telegraph_emergence", "emergence",
+             minRange=100, radius=50, knockback=240, projectile="note_sel", sound="sounds/burrow.wav"),
+        _atk("cour_des_reflets", "Cour des reflets", "mirror", 0, 900, 0.75, 0.3, 0.4, 12.0, *couronne, duration=6.0,
+             projectile="note_sel", count=1),
+        _atk("jarres_de_poussiere", "Jarres de poussière", "cloud_shot", 1, 460, 0.75, 0.3, 0.6, 5.0, *mottes,
+             projectile="jarre", projectileSpeed=180, gravity=460, count=3, spread=140, lead=0.6, radius=38,
+             duration=3.2, look="ash", projectileRadius=7, origin=[34, -58], knockback=160, hitEffect="rock_shatter",
+             sound="sounds/shell_shatter.wav"),
+        _atk("voute_percee", "Voûte percée", "rain", 1, 640, 0.85, 0.3, 0.6, 4.4, "telegraph_voute", "strates",
+             minRange=240, projectile="filet_sable", projectileSpeed=70, gravity=240, count=6, spread=38, stagger=0.12,
+             lead=0.8, rainHeight=120, projectileRadius=5, knockback=150, warningEffect="shockwave_dust",
+             hitEffect="burrow_dirt", sound="sounds/burrow.wav"),
+    ]
+    d = enemy("reine_sables", "La Reine des sables",
+              "Elle porte les strates du désert en guise de robe, et son cœur luit dans le verre de sa taille.",
+              "miniboss", [84, 72], 80, attacks, movement="guard", speed=40, chase=1.2, contact=2, knockback=1,
+              detect=360, attack_range=150, lose=2000, preferred=150, mult={"charge_shot": 1.2, "impulse": 1.2},
+              score=6000, drops=[health(1.0), energy(1.0)], light=FULGURITE, radius=110,
+              sounds=sounds(death="boss_roar", alert="boss_roar"), los=False)
+    # Ni mottes ni couronne avec les doubles : copiées depuis trois endroits, elles n'auraient plus de réponse sûre.
+    d["boss"] = {"title": "LA REINE DES SABLES, SOUVERAINE SOUS LES DUNES", "barColor": "#d9925a", "enrageTime": 75,
+                 "phases": [
+        phase("Sable dormant", 1.0,
+              ["retombee_de_strates", "poignee_de_mottes", "couronne_effeuillee", "grand_sillage"],
+              lightColor=FULGURITE),
+        phase("Palais des reflets", 0.66,
+              ["retombee_de_strates", "grand_sillage", "emergence", "cour_des_reflets"], 1.12, 0.86,
+              "La Reine des sables se dédouble : une seule n'est pas transparente !", telegraph=1.12, lightColor=SALT),
+        phase("La voûte s'écoule", 0.33,
+              ["retombee_de_strates", "grand_sillage", "couronne_effeuillee", "emergence", "jarres_de_poussiere",
+               "voute_percee"], 1.22, 0.76, "La Reine perce la voûte : tout le désert redescend !", combo=2,
+              telegraph=1.22, lightColor=SAND),
+    ]}
+    # Le cœur, dans le verre de sa taille, s'atteint d'un saut. Aucun blindage : ses doubles se battent par les mêmes
+    # parties, et un seul coup doit en briser un, où qu'il porte.
+    normal = {"role": "normal", "damage": 1}
+    d["parts"] = {"profile": "rig", "roles": {
+        "cœur": {"role": "weak", "damage": 2}, "corps": dict(normal), "tête": dict(normal), "robe": dict(normal),
+        "lames": dict(normal), "pétales": dict(normal)}}
+    d["partsFromVersion"] = 17
+    return d
+
+
 def main():
-    for region, natives in (("racines", racines() + [aieule_racine()]), ("conduits", conduits() + [ver_conduits()])):
+    for region, natives in (("racines", racines() + [aieule_racine()]), ("conduits", conduits() + [ver_conduits()]),
+                            ("sables", sables() + [reine_sables()])):
         for d in natives:
             d["outremonde"] = region
             with open(os.path.join(DATA, d["id"] + ".json"), "w", encoding="utf-8") as f:

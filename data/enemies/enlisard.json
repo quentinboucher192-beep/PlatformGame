@@ -1,0 +1,114 @@
+{
+  "format": "cosmic.enemy",
+  "id": "enlisard",
+  "name": "Enlisard",
+  "description": "Une nappe de sable mouvant qui a appris à chasser : sa motte t'alourdit, puis elle se referme.",
+  "family": "heavy",
+  "animation": "animations/enlisard.json",
+  "size": [
+    36,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 7,
+  "contactDamage": 1,
+  "speed": 24,
+  "chaseSpeedMultiplier": 1.4,
+  "flying": false,
+  "knockbackResist": 0.8,
+  "detectionRange": 170,
+  "attackRange": 96,
+  "loseRange": 240,
+  "needsLineOfSight": true,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "motte_lourde",
+      "name": "Motte lourde",
+      "type": "arc",
+      "damage": 1,
+      "range": 100,
+      "telegraph": 0.65,
+      "active": 0.25,
+      "recover": 1.05,
+      "cooldown": 4.6,
+      "telegraphAnim": "telegraph_motte",
+      "attackAnim": "motte",
+      "minRange": 40,
+      "weight": 2.0,
+      "projectileSpeed": 130,
+      "gravity": 480,
+      "count": 1,
+      "spread": 0,
+      "lead": 0,
+      "origin": [
+        3,
+        -15
+      ],
+      "knockback": 90,
+      "slowDuration": 2.6,
+      "projectile": "motte_lourde",
+      "projectileRadius": 5,
+      "slow": 0.5,
+      "hitEffect": "burrow_dirt",
+      "sound": "sounds/slime_split.wav"
+    },
+    {
+      "id": "engloutissement",
+      "name": "Engloutissement",
+      "type": "lunge",
+      "damage": 2,
+      "range": 80,
+      "telegraph": 0.7,
+      "active": 0.45,
+      "recover": 0.9,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph_bond",
+      "attackAnim": "bond",
+      "lungeSpeed": 230,
+      "knockback": 220,
+      "sound": "sounds/inhale.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "ground_pound": 1.5
+  },
+  "rewards": {
+    "score": 300,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 0.4
+      },
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#08f0e2",
+    "radius": 34
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "sables"
+}

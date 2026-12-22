@@ -1,0 +1,100 @@
+{
+  "format": "cosmic.enemy",
+  "id": "voilesel",
+  "name": "Voilesel",
+  "description": "Un voile de sel qui danse dans l'air chaud : il se montre en trois endroits, et n'est qu'à un seul.",
+  "family": "caster",
+  "animation": "animations/voilesel.json",
+  "size": [
+    16,
+    22
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 54,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 0,
+  "detectionRange": 180,
+  "attackRange": 84,
+  "loseRange": 250,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 66,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "mirages",
+      "name": "Mirages",
+      "type": "mirror",
+      "damage": 0,
+      "range": 150,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.4,
+      "cooldown": 9.0,
+      "telegraphAnim": "telegraph_mirage",
+      "attackAnim": "mirage",
+      "weight": 3.0,
+      "duration": 5.0,
+      "projectile": "note_sel",
+      "count": 1
+    },
+    {
+      "id": "chute_de_voile",
+      "name": "Chute de voile",
+      "type": "lunge",
+      "damage": 1,
+      "range": 84,
+      "telegraph": 0.6,
+      "active": 0.35,
+      "recover": 0.8,
+      "cooldown": 1.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 190,
+      "knockback": 150,
+      "sound": "sounds/bat_screech.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": 1.5
+  },
+  "rewards": {
+    "score": 240,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.2
+      }
+    ]
+  },
+  "light": {
+    "color": "#08f0e2",
+    "radius": 30
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "sables"
+}

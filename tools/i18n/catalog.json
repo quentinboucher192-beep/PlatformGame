@@ -14690,6 +14690,12 @@
    ]
   },
   {
+   "fr": "Bouffée de poudre",
+   "where": [
+    "data/enemies/fumerose.json"
+   ]
+  },
+  {
    "fr": "Boule",
    "where": [
     "game/outremonde/Formes.cpp"
@@ -15764,6 +15770,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Bêchon",
+   "where": [
+    "data/enemies/bechon.json"
    ]
   },
   {
@@ -22055,6 +22067,12 @@
    ]
   },
   {
+   "fr": "Chute de voile",
+   "where": [
+    "data/enemies/voilesel.json"
+   ]
+  },
+  {
    "fr": "Chute des spores",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -27774,6 +27792,12 @@
    ]
   },
   {
+   "fr": "Coup de panse",
+   "where": [
+    "data/enemies/portejarre.json"
+   ]
+  },
+  {
    "fr": "Coup de poing",
    "where": [
     "data/enemies/colosse_givre.json",
@@ -27940,6 +27964,12 @@
    "fr": "Cour d'honneur",
    "where": [
     "data/levels/glacior_03.json"
+   ]
+  },
+  {
+   "fr": "Cour des reflets",
+   "where": [
+    "data/enemies/reine_sables.json"
    ]
   },
   {
@@ -28165,6 +28195,12 @@
    "fr": "Couronne du gardien",
    "where": [
     "data/levels/glacior_03.json"
+   ]
+  },
+  {
+   "fr": "Couronne effeuillée",
+   "where": [
+    "data/enemies/reine_sables.json"
    ]
   },
   {
@@ -28852,6 +28888,12 @@
    "fr": "Cri",
    "where": [
     "ui/widgets/HitPartsView.cpp"
+   ]
+  },
+  {
+   "fr": "Crissel",
+   "where": [
+    "data/enemies/crissel.json"
    ]
   },
   {
@@ -37472,6 +37514,18 @@
    ]
   },
   {
+   "fr": "Elle porte les strates du désert en guise de robe, et son cœur luit dans le verre de sa taille.",
+   "where": [
+    "data/enemies/reine_sables.json"
+   ]
+  },
+  {
+   "fr": "Elle porte sur le dos une urne des salles ensevelies ; et l'urne n'est pas vide.",
+   "where": [
+    "data/enemies/portejarre.json"
+   ]
+  },
+  {
    "fr": "Elle reste dans l'historique mais ne sera jamais servie au jeu ; les essais en cours s'arrêtent.",
    "where": [
     "server/site/fiche.js"
@@ -39294,6 +39348,12 @@
    ]
   },
   {
+   "fr": "Engloutissement",
+   "where": [
+    "data/enemies/enlisard.json"
+   ]
+  },
+  {
    "fr": "Engrenage",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -39311,6 +39371,12 @@
     "data/cosmetics/cosmetics.json",
     "data/enemies/archon_catacombs.json",
     "data/enemies/echo_archon_catacombs.json"
+   ]
+  },
+  {
+   "fr": "Enlisard",
+   "where": [
+    "data/enemies/enlisard.json"
    ]
   },
   {
@@ -45706,6 +45772,12 @@
    ]
   },
   {
+   "fr": "Fumerose",
+   "where": [
+    "data/enemies/fumerose.json"
+   ]
+  },
+  {
    "fr": "Fumée",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -48040,6 +48112,12 @@
    ]
   },
   {
+   "fr": "Gouttambre",
+   "where": [
+    "data/enemies/gouttambre.json"
+   ]
+  },
+  {
    "fr": "Graine d'aube",
    "where": [
     "data/levels/sylvanox_02.json"
@@ -48068,6 +48146,12 @@
    "where": [
     "data/enemies/dragon_abysse.json",
     "data/enemies/echo_dragon_abysse.json"
+   ]
+  },
+  {
+   "fr": "Grand sillage",
+   "where": [
+    "data/enemies/reine_sables.json"
    ]
   },
   {
@@ -53770,6 +53854,12 @@
    ]
   },
   {
+   "fr": "Jarres de poussière",
+   "where": [
+    "data/enemies/reine_sables.json"
+   ]
+  },
+  {
    "fr": "Jaune",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -56698,6 +56788,12 @@
    ]
   },
   {
+   "fr": "L'Outremonde : le bestiaire des Sables creux — huit créatures inédites (Bêchon, Crissel, Portejarre, Enlisard, Sillonnier, Gouttambre, Voilesel, Fumerose), chacune avec son attaque et ses animations, et sept tirs inédits",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "L'Outremonde : le portail de la carte des planètes (30 reliques secrètes) ouvre un monde caché à explorer sans chrono, du Seuil aux Racines suspendues — 59 salles, dont 7 cachées",
    "where": [
     "data/news/changelog.json"
@@ -59327,13 +59423,32 @@
   {
    "fr": "La Reine des sables",
    "where": [
+    "data/enemies/reine_sables.json",
     "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "La Reine des sables se dédouble : une seule n'est pas transparente !",
+   "where": [
+    "data/enemies/reine_sables.json"
+   ]
+  },
+  {
+   "fr": "LA REINE DES SABLES, SOUVERAINE SOUS LES DUNES",
+   "where": [
+    "data/enemies/reine_sables.json"
    ]
   },
   {
    "fr": "La reine des vents de la crevasse, plus vaste et plus rapide que ses sœurs.",
    "where": [
     "data/enemies/howling_wyrm.json"
+   ]
+  },
+  {
+   "fr": "La Reine perce la voûte : tout le désert redescend !",
+   "where": [
+    "data/enemies/reine_sables.json"
    ]
   },
   {
@@ -60024,6 +60139,12 @@
    "fr": "La voûte s'effondre sur vous !",
    "where": [
     "data/enemies/monolithe.json"
+   ]
+  },
+  {
+   "fr": "La voûte s'écoule",
+   "where": [
+    "data/enemies/reine_sables.json"
    ]
   },
   {
@@ -72976,6 +73097,12 @@
    ]
   },
   {
+   "fr": "Mirages",
+   "where": [
+    "data/enemies/voilesel.json"
+   ]
+  },
+  {
    "fr": "MIROIR",
    "where": [
     "game/raid/SkullmawRoutine.cpp"
@@ -74805,6 +74932,12 @@
    "fr": "Mots à connaître",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Motte lourde",
+   "where": [
+    "data/enemies/enlisard.json"
    ]
   },
   {
@@ -77712,6 +77845,12 @@
    "fr": "Notes (facultatif)",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Notes de sel",
+   "where": [
+    "data/enemies/crissel.json"
    ]
   },
   {
@@ -80792,6 +80931,12 @@
    ]
   },
   {
+   "fr": "Outremonde : la gardienne des Sables creux, La Reine des sables — trois phases, huit attaques, jamais un giga-boss",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : La Ramure repousse les créatures quand une plaque se brise ; La Rancune marque celle qui a frappé — battue à temps, elle rend la plaque. La lave, les liquides mortels et les chutes ignorent l'armure",
    "where": [
     "data/news/changelog.json"
@@ -80871,6 +81016,12 @@
   },
   {
    "fr": "Outremonde › Racines suspendues",
+   "where": [
+    "ui/widgets/FolderList.cpp"
+   ]
+  },
+  {
+   "fr": "Outremonde › Sables creux",
    "where": [
     "ui/widgets/FolderList.cpp"
    ]
@@ -81590,6 +81741,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Palais des reflets",
+   "where": [
+    "data/enemies/reine_sables.json"
    ]
   },
   {
@@ -84769,6 +84926,12 @@
    ]
   },
   {
+   "fr": "Pelletée",
+   "where": [
+    "data/enemies/bechon.json"
+   ]
+  },
+  {
    "fr": "Peloton",
    "where": [
     "data/achievements/achievements.json"
@@ -87840,6 +88003,12 @@
    ]
   },
   {
+   "fr": "Poignée de mottes",
+   "where": [
+    "data/enemies/reine_sables.json"
+   ]
+  },
+  {
    "fr": "poing",
    "where": [
     "data/enemies/pyroclast.json",
@@ -88638,6 +88807,12 @@
    "fr": "Porte, plateforme, engrenage…",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Portejarre",
+   "where": [
+    "data/enemies/portejarre.json"
    ]
   },
   {
@@ -98469,6 +98644,12 @@
    ]
   },
   {
+   "fr": "Retombée de strates",
+   "where": [
+    "data/enemies/reine_sables.json"
+   ]
+  },
+  {
    "fr": "RETOUR",
    "where": [
     "ui/screens/OnlineNav.cpp"
@@ -102684,6 +102865,12 @@
    ]
   },
   {
+   "fr": "Sable dormant",
+   "where": [
+    "data/enemies/reine_sables.json"
+   ]
+  },
+  {
    "fr": "SABLIER",
    "where": [
     "game/raid/ColosseRoutine.cpp"
@@ -106335,12 +106522,24 @@
    ]
   },
   {
+   "fr": "Sillage enfoui",
+   "where": [
+    "data/enemies/sillonnier.json"
+   ]
+  },
+  {
    "fr": "Sillon de ronces",
    "where": [
     "data/enemies/archon_catacombs.json",
     "data/enemies/echo_archon_catacombs.json",
     "data/enemies/echo_thornwarden.json",
     "data/enemies/thornwarden.json"
+   ]
+  },
+  {
+   "fr": "Sillonnier",
+   "where": [
+    "data/enemies/sillonnier.json"
    ]
   },
   {
@@ -116246,6 +116445,12 @@
    ]
   },
   {
+   "fr": "Trait d'ambre",
+   "where": [
+    "data/enemies/gouttambre.json"
+   ]
+  },
+  {
    "fr": "Trait de plume",
    "where": [
     "data/enemies/bibliothecaire.json"
@@ -119506,6 +119711,12 @@
    ]
   },
   {
+   "fr": "Un soc sur quatre échasses : il laboure le sable d'un coup, et un sillon de geysers court jusqu'à toi.",
+   "where": [
+    "data/enemies/sillonnier.json"
+   ]
+  },
+  {
    "fr": "Un soir, il ne lui resta qu'une étincelle. Elle eut froid. Elle eut peur d'être seule dans le noir.",
    "where": [
     "data/stories/singularis.json"
@@ -119624,6 +119835,12 @@
    "fr": "Un vif versé : {0} / {1}.",
    "where": [
     "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Un voile de sel qui danse dans l'air chaud : il se montre en trois endroits, et n'est qu'à un seul.",
+   "where": [
+    "data/enemies/voilesel.json"
    ]
   },
   {
@@ -120287,6 +120504,12 @@
    ]
   },
   {
+   "fr": "Une goutte d'ambre qui vole, un fossile pour prunelle : son rayon brûle l'endroit où tu étais.",
+   "where": [
+    "data/enemies/gouttambre.json"
+   ]
+  },
+  {
    "fr": "Une graine cachée sous le pont de racines !",
    "where": [
     "data/levels/sylvanox_02.json"
@@ -120332,6 +120555,12 @@
    "fr": "Une gueule sort du sol sous chaque joueur · toutes les {0} s",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Une harpe de sel sur trois échasses : elle crisse, et ses notes flottent vers toi à hauteur de tête.",
+   "where": [
+    "data/enemies/crissel.json"
    ]
   },
   {
@@ -120493,6 +120722,12 @@
    ]
   },
   {
+   "fr": "Une nappe de sable mouvant qui a appris à chasser : sa motte t'alourdit, puis elle se referme.",
+   "where": [
+    "data/enemies/enlisard.json"
+   ]
+  },
+  {
    "fr": "Une niche cachée dans le puits !",
    "where": [
     "data/levels/glacior_02.json"
@@ -120620,6 +120855,12 @@
    ]
   },
   {
+   "fr": "Une petite pelle vivante : elle plonge sous le sable, ressort près de là où tu étais et abat sa pelletée sur qui n'a pas bougé.",
+   "where": [
+    "data/enemies/bechon.json"
+   ]
+  },
+  {
    "fr": "Une phase seule : le boss commence à cette phase et l'entraînement s'arrête quand elle est battue. Fin d'entraînement : temps, dégâts reçus, phase atteinte ; Recommencer, Changer les réglages, Retour. Les derniers réglages sont gardés pour chaque boss.",
    "where": [
     "data/news/changelog.json"
@@ -120707,6 +120948,12 @@
    "fr": "Une racine arquée qui avance comme une chenille : elle plonge la tête dans le sol et fait jaillir des pousses sous tes pieds.",
    "where": [
     "data/enemies/marcotte.json"
+   ]
+  },
+  {
+   "fr": "Une rose des sables enracinée dans les dalles : ses pétales crachent une poudre qui reste en l'air et brûle les yeux.",
+   "where": [
+    "data/enemies/fumerose.json"
    ]
   },
   {
@@ -124470,6 +124717,12 @@
    ]
   },
   {
+   "fr": "Voilesel",
+   "where": [
+    "data/enemies/voilesel.json"
+   ]
+  },
+  {
    "fr": "Voir",
    "where": [
     "ui/screens/ChallengesScene.cpp",
@@ -126465,6 +126718,12 @@
    "fr": "Voûte de gravité",
    "where": [
     "game/raid/GravitonRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Voûte percée",
+   "where": [
+    "data/enemies/reine_sables.json"
    ]
   },
   {
@@ -138349,6 +138608,12 @@
    ]
   },
   {
+   "fr": "Éditeurs : ces créatures sont rangées dans le dossier « Outremonde › Sables creux » ; la région des Sables creux elle-même s'ouvrira dans une prochaine version",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Éditeurs : la liste des ennemis (ADMINISTRATION › Ennemis, éditeur d'ennemis) et la bibliothèque de l'éditeur de niveaux (Ennemis par famille, Décors par monde, Jeu par sorte d'objet, Favoris par catégorie) sont rangées en dossiers, ouverts ou fermés d'un clic, avec Entrée ou A ; leur état est gardé d'une session à l'autre.",
    "where": [
     "data/news/changelog.json"
@@ -138528,6 +138793,12 @@
     "game/companion/Companion.cpp",
     "game/online/Clans.cpp",
     "game/online/Gifts.cpp"
+   ]
+  },
+  {
+   "fr": "Émergence",
+   "where": [
+    "data/enemies/reine_sables.json"
    ]
   },
   {

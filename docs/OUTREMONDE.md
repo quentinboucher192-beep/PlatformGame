@@ -186,7 +186,7 @@ partir (« Retour à la carte » pendant la chute) part. La simulation n'est pas
 8. `tools/levelgen/outremonde_kept.txt` liste exactement ce que les sauvegardes peuvent nommer dans ce monde
    (objets gardés et balises) : une livraison sans `--freeze`, ou une liste vidée, est refusée.
 
-## Le bestiaire (2.192 : les Racines suspendues ; 2.193 : les Conduits)
+## Le bestiaire (2.192 : les Racines suspendues ; 2.193 : les Conduits ; 2.194 : les Sables creux)
 
 Chaque région a ses propres créatures et sa gardienne, jamais celles de la campagne.
 
@@ -235,13 +235,13 @@ Le bestiaire de la deuxième région est livré avant ses salles : ses créature
 | Lichévent | plante fixe | un jet de vapeur qui se lève du bas vers le haut comme un rideau : passer avant |
 | **Le Ver des conduits** | gardien (`ver_conduits`) | 70 points de vie, trois phases, sept attaques ; jamais un giga-boss |
 
-* Mêmes outils que pour les Racines : `tools/contentgen/outremonde.py` écrit les dix-huit définitions (les Racines
+* Mêmes outils que pour les Racines : `tools/contentgen/outremonde.py` écrit leurs définitions (les Racines
   restent identiques à l'octet), `tools/assetgen/characters/outremonde_<id>.py` les planches. Les six tirs (`rivet`,
   `bille`, `tortillon`, `ecrou`, `goutte`, `colonne`) sortent de `tools/assetgen/outremonde_projectiles_conduits.py`,
   sur leur propre planche (`assets/animations/outremonde_projectiles_conduits.json`).
 * Une région de plus = une planche de tirs de plus, jamais une planche redessinée : une ligne dans
   `kMoreProjectiles` (`game/gameplay/Projectile.h`, lues dans l'ordre), et son dossier dans
-  `ui/widgets/FolderList.cpp` (`enemyFolderOrder` : Boss, Racines, Conduits).
+  `ui/widgets/FolderList.cpp` (`enemyFolderOrder` : Boss, Racines, Conduits, Sables creux).
 * Le Ver se touche partie par partie (cœur = point faible ×2, anneaux = blindage ×0,5, tête dangereuse pendant le
   coup de tarière) : `python3 tools/assetgen/hitparts.py --only ver_conduits --rig-labels` après tout changement de
   sa planche.
@@ -255,6 +255,57 @@ Le bestiaire de la deuxième région est livré avant ses salles : ses créature
   listes changent librement sans déplacer autre chose.
 * Les parties de frappe de la gardienne : `python3 tools/assetgen/hitparts.py --only aieule_racine --rig-labels`, à
   relancer si sa planche change.
+
+### Les Sables creux (2.194)
+
+Le bestiaire de la troisième région est livré avant ses salles, comme celui des Conduits : ses créatures sont dans les
+éditeurs (dossier « Outremonde › Sables creux »), pas encore dans le monde. Elles portent `"outremonde": "sables"`.
+
+| Créature | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|
+| Bêchon | sol, patrouille | il plonge sous le sable et ressort là où Nova était : ne pas rester en place |
+| Crissel | sol, patrouille | trois notes lentes en file, à hauteur de tête : glisser ou s'accroupir dessous, ou sauter par-dessus |
+| Portejarre | sol, garde sa place | à sa mort, deux Bêchons sortent de son urne : reculer de deux pas au dernier coup |
+| Enlisard | sol, garde sa place | sa motte alourdit, puis il bondit : éviter la motte, sinon sauter par-dessus lui |
+| Sillonnier | sol, avance sans reculer | un sillon de geysers court jusqu'à Nova : fuir, ou double saut vers lui |
+| Gouttambre | vol | son rayon brûle l'endroit où Nova était, et y reste : choisir son côté sans changer d'avis |
+| Voilesel | vol | deux doubles tombent avec lui : le vrai est plein, les doubles sont transparents |
+| Fumerose | plante fixe | sa poudre reste en l'air et ferme le passage : la faire tirer ailleurs, ou double saut |
+| **La Reine des sables** | gardienne (`reine_sables`) | 80 points de vie, trois phases, huit attaques ; jamais un giga-boss |
+
+La Reine ne marche pas, sa robe glisse. Ses trois phases (seuils 100, 66 et 33 % de sa vie) :
+
+1. **Sable dormant** : Retombée de strates, Poignée de mottes, Couronne effeuillée, Grand sillage ;
+2. **Palais des reflets** : Retombée de strates, Grand sillage, Émergence, Cour des reflets ;
+3. **La voûte s'écoule** : Retombée de strates, Grand sillage, Couronne effeuillée, Émergence, Jarres de poussière,
+   Voûte percée, par enchaînements de deux.
+
+| Attaque | Ce qu'elle fait | La réponse |
+|---|---|---|
+| Retombée de strates | ses plaques retombent : deux ondes au ras du sol | un saut |
+| Poignée de mottes | cinq mottes en cloche qui ralentissent, là où Nova va | attendre le jet, puis fuir |
+| Couronne effeuillée | quatre pétales en éventail, le milieu vide | s'arrêter dès qu'elle s'incline, ou s'éloigner si elle est proche ; jamais vers elle |
+| Grand sillage | quinze geysers l'un après l'autre, de ses lames jusqu'à Nova | fuir, ou double saut ; casser d'abord le double qui barre la route |
+| Émergence | elle s'enfonce et ressort dans le dos de Nova | deux pas droit devant, puis se retourner : la meilleure ouverture |
+| Cour des reflets | deux doubles qui copient ses autres attaques | un coup casse un double ; la vraie n'est pas transparente |
+| Jarres de poussière | trois jarres, trois nuages qui restent | se loger entre deux marques |
+| Voûte percée | six filets de sable tombent de la voûte, l'un après l'autre | s'arrêter entre deux marques, sans sauter |
+
+* Mêmes outils que pour les deux autres régions : `tools/contentgen/outremonde.py` écrit les vingt-sept définitions,
+  `tools/assetgen/characters/outremonde_<id>.py` les planches. Les sept tirs (`note_sel`, `motte_lourde`, `jet_sable`,
+  `bouffee`, `petale_gypse`, `jarre`, `filet_sable`) sortent de `tools/assetgen/outremonde_projectiles_sables.py`, sur
+  leur propre planche (`assets/animations/outremonde_projectiles_sables.json`), dessinés couchés, tête à droite : le
+  jeu les tourne selon leur vitesse.
+* Les trois signes de la région, sur chaque créature : des strates de grès couchées, une crête de gypse dressée
+  pendant toute annonce, un cœur de fulgurite turquoise qui gonfle puis blanchit, et s'éteint à la mort.
+* La Reine se touche partie par partie (cœur = point faible ×2 ; corps, tête, robe, lames et pétales ×1) :
+  `python3 tools/assetgen/hitparts.py --only reine_sables --rig-labels` après tout changement de sa planche. Aucun
+  blindage, exprès : ses doubles se battent avec les mêmes parties, et un coup doit toujours en casser un.
+* Fumerose est la première créature ordinaire à lancer un nuage qui reste, et Voilesel la première à se dédoubler,
+  jusqu'ici réservés aux gardiens (aucune règle de simulation ne change).
+* À placer avec soin, le jour où la région a ses salles : Voilesel dans une salle d'au moins 24 cases de large (ses
+  doubles naissent à 170 px de chaque côté), Bêchon et Portejarre à 4 cases au moins d'un mur mince (le terrier ne
+  regarde pas les murs), aucun Enlisard au bord d'un trou (son bond non plus).
 
 ## Vies et objets (étape 2)
 
