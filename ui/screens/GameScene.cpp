@@ -2775,6 +2775,10 @@ void GameScene::outremondeEvent(const std::string& source, const std::string& tr
     } else if (trigger == outremonde::kOuvrirBoutique) {
         if (const LevelObject* o = level_.findObject(source)) omShop_ = outremonde::Catalogue::jeu().rangBoutique(o->propStr("boutique"));
     }
+    // The end of a room, whatever else this event gave. Not while she falls (a countdown runs out then too), unless it
+    // took something for good: a guardian beaten as she dies will not come back to end his room.
+    if (const outremonde::Room* r = omLayout_.reussiePar(source, trigger); r && (changed || world_->player().alive()))
+        changed = omSave_.reussies.insert(r->id).second || changed;
     if (changed) outremondeSave();
 }
 

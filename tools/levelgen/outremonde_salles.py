@@ -1,0 +1,494 @@
+"""L'Outremonde : les types de salles du catalogue validé (docs/OUTREMONDE_SALLES.md), pour les salles des livraisons
+1 et suivantes. Ici : le registre, les outils donnés à un type (`K`), le tirage, les vérifications, puis les types.
+Appelé par outremonde.py. « Écrire un type de salle », dans le même document, dit tout ce qu'il faut savoir pour en ajouter un.
+
+Une salle bâtie par un type est livrée pour toujours : sa fonction, sa ligne dans le registre et sa fiche au catalogue ne
+changent plus ensuite (une variante ou un type de plus : une livraison de plus).
+"""
+import collections
+import copy
+import json
+import os
+import random
+import re
+import sys
+
+from levelkit import ROOT, T
+
+with open(os.path.join(ROOT, "docs", "media", "outremonde_salles.json"), encoding="utf-8") as f:
+    CATALOGUE = json.load(f)
+FICHES = {t["id"]: t for t in CATALOGUE["types"]}
+REGIONS = {"racines": "Les Racines suspendues"}  # la région du générateur : son nom au catalogue
+REGIONS = {r: next(c for c in CATALOGUE["regions"] if c["nom"] == nom) for r, nom in REGIONS.items()}
+PREVUS = {r: set(c["types_courants"] + c["types_rares"]) for r, c in REGIONS.items()}
+FREQUENCE = {"courant": 18, "régulier": 10, "rare": 5, "unique": 0}  # le poids au tirage, et le plus de salles par région
+MECANIQUES = {"", "lianes", "sous_plateformes", "troncs"}
+RECOMPENSES = {"eclats": "shard", "coeur": "heart_container", "coffre": "om_coffre", "objet": "om_objet", "cle": "om_objet",
+               "relique": "relic", "raccourci": None, "aucune": None}  # classe : ce que la salle doit alors contenir
+SANS_SIGNATURE = {"halte", "etal", "passage_retour"}  # règle 3 : les trois exceptions du catalogue
+
+# Ce que chaque objet émet (un autre nom de déclencheur ne dirait rien : l'événement ne partirait jamais).
+EMET = {"lever": {"activate", "deactivate"}, "receptor": {"activate", "deactivate"}, "pressure_plate": {"pressed", "released"},
+        "combat_zone": {"start", "cleared"}, "enemy": {"killed", "bossDefeated"}, "trigger": {"enter", "exit"},
+        "cracked_wall": {"break"}, "hit_block": {"activate", "break"}, "key_door": {"open"}, "color_key": {"collect"},
+        "checkpoint": {"checkpoint"},
+        **dict.fromkeys(("shard", "heart_container", "relic", "power_unlock", "health_orb", "energy_orb", "om_coffre", "om_objet"), {"collected"}),
+        **dict.fromkeys(("power_gate", "color_switch", "bomb", "bounce_pad", "boost_pad", "cannon", "pipe", "portal"), {"activate"})}
+GARDES = {"shard", "heart_container", "relic", "power_unlock", "om_coffre", "om_objet", "checkpoint"}
+COMMANDES = {"lever", "receptor", "pressure_plate", "combat_zone", "enemy", "trigger", "color_key", "bomb", "energy_orb"}
+PORTES = {"door", "key_door", "cracked_wall"}
+SOL_QUI_CHANGE = {"crumble_platform", "vanish_floor", "moving_platform", "beat_platform", "damage_zone", "gravity_zone", "tide"}
+
+TYPES = {}
+Type = collections.namedtuple("Type", "batir depuis tension combat forme")
+
+
+def type_de_salle(depuis=(1,), tension=1, combat=False, forme=None):
+    """Inscrit une fonction (K, R, v) sous son nom, un identifiant du catalogue. `depuis` : la livraison à partir de laquelle
+    existe chaque variante écrite (la 1, puis la 2, puis la 3) ; `tension` : 0 repos, 1 calme, 2 effort, 3 pression ;
+    `forme` : "haute" ou "large" s'il lui faut au moins deux cases dans ce sens."""
+    def inscrire(f):
+        nom = f.__name__
+        assert nom in FICHES, "%s n'est pas au catalogue (docs/media/outremonde_salles.json)" % nom
+        assert any(nom in p for p in PREVUS.values()), "%s n'est prévu dans aucune région du générateur" % nom
+        assert nom not in TYPES and 1 <= len(depuis) <= len(FICHES[nom]["variantes"]) and min(depuis) >= 1 and 0 <= tension <= 3, nom
+        assert forme in (None, "haute", "large"), nom
+        TYPES[nom] = Type(f, tuple(depuis), tension, combat, forme)
+        return f
+    return inscrire
+
+
+class Impossible(Exception):
+    """Ce type ne tient pas dans cette salle : le tirage remet tout comme avant et essaie le suivant."""
+
+
+def ids(s):
+    return [i for i in re.split(r"[,;\s]+", s or "") if i]
+
+
+def props(o):
+    return o.get("props") or {}
+
+
+class K:
+    """Ce qu'un type reçoit : les outils du générateur (outremonde.py les donne) et les aides ci-dessous."""
+    Impossible = Impossible
+
+    def __init__(self, **outils):
+        self.__dict__.update(outils)
+        self.essai = None                       # (type, variante) en train de se bâtir
+        self.refus = collections.Counter()      # (type, raison) : pourquoi il n'est pas là
+        self.ordinaires = []                    # les salles qu'aucun type n'a prises
+
+    # ------------------------------------------------------------------------------------------- ce que dit une salle
+    def fiche(self, R, mecanique="", *, recompense, mortelle=False, ferme=False):
+        """Obligatoire. `mecanique` : celle de la région que la salle emploie ; `ferme` : elle enferme Nova."""
+        nom, v = self.essai
+        assert mecanique in MECANIQUES and recompense in RECOMPENSES, "%s : %s, %s" % (nom, mecanique, recompense)
+        f = {"type": nom, "variante": v, "mecanique": mecanique, "tension": TYPES[nom].tension, "recompense": recompense,
+             "mortelle": mortelle, "ferme": ferme}
+        raison = self.interdit(R, f)
+        if raison:
+            raise Impossible(raison)
+        R.fiche, R.noms = f, self.passages(R)
+
+    def reussie(self, R, source, trigger, retirer=(), changer=None):
+        """La fin de la salle : l'événement qui la réussit, ce qui disparaît alors, ce qui change ({id: propriétés})."""
+        assert not R.reussie, "%s : une seule fin par salle" % R.id
+        retirer = list(retirer)
+        for i in list(retirer):  # une embuscade part avec ses créatures
+            if self.objet(i)["type"] == "combat_zone":
+                retirer += [e for e in ids(props(self.objet(i)).get("waves")) if e not in retirer]
+        R.reussie = {"source": source, "trigger": trigger, "objets": {**dict.fromkeys(retirer), **(changer or {})}}
+
+    def preuve(self, R, nom, depart, arrivee, etapes=(), mode="ANY_PERCENT", pouvoirs=(), remplace=(), marge=None):
+        """Une course que le solveur doit trouver. `depart`, `arrivee` : un passage, un id, ou (x, y) en tuiles, comme partout ici ;
+        `remplace` : [(id, ce qui change dans cet objet : {"props": {…}}, {"type": …})]."""
+        p = {"nom": nom, "depart": self.lieu(R, depart), "arrivee": self.lieu(R, arrivee), "etapes": list(etapes), "mode": mode,
+             "pouvoirs": list(pouvoirs), "remplace": []}
+        for i, par in remplace:
+            o = copy.deepcopy(self.objet(i))
+            p["remplace"].append({"id": i, "par": {**o, **par, "props": {**props(o), **par.get("props", {})}}})
+        R.preuves["preuves"].append({**p, **({"marge": marge} if marge else {})})
+
+    def sans(self, R, retirer, hors_atteinte):
+        """L'anti-contournement : ces objets ôtés, ces cibles ne doivent plus pouvoir être atteintes."""
+        R.preuves["sans"].append({"retirer": list(retirer), "hors_atteinte": list(hors_atteinte)})
+
+    # ---------------------------------------------------------------------------------------------------- pour bâtir
+    def objet(self, i):
+        return next(o for o in self.L.data["objects"] if o["id"] == i)
+
+    def lieu(self, R, ou):
+        return ou if isinstance(ou, str) else "%g,%g" % (ou[0] - R.x0, ou[1] - R.y0)  # compté depuis le coin de la salle
+
+    def passages(self, R):
+        """Les passages de la salle, nommés comme le fait la preuve : {nom: (x, y)}. O0…, E0… (portes, de haut en bas : le bord
+        de la salle et la ligne où l'on marche), H0… (plafond), B0… (sol) : de gauche à droite, la première colonne du trou."""
+        lieux = {"O": [(R.X0, y) for c, y in R.doors if c == "w"], "E": [(R.x1, y) for c, y in R.doors if c == "e"],
+                 "H": [(x, R.Y0) for x, w in R.holes if w == "n"], "B": [(x, R.F) for x, w in R.holes if w == "s"]}
+        return {"%s%d" % (c, i): l for c, ls in lieux.items() for i, l in enumerate(sorted(ls))}
+
+    def preuves(self, R):
+        """Les preuves de la salle, ses passages sous leur nom d'aujourd'hui : un passage ajouté depuis décale les numéros."""
+        noms = {l: n for n, l in self.passages(R).items()}
+        neuf = lambda s: re.sub(r"\b[OEHB]\d+\b", lambda m: noms[R.noms[m[0]]] if m[0] in R.noms else m[0], s)
+        return {**R.preuves, "preuves": [{**p, **{c: neuf(p[c]) for c in ("nom", "depart", "arrivee")}} for p in R.preuves["preuves"]]}
+
+    def calme(self, R, x0, y0, x1, y1):
+        """Le décor tiré au sort ne pose aucune plante ici : un levier, une lampe, une porte se voient."""
+        R.calmes.append([x0 * T, y0 * T, (x1 - x0) * T, (y1 - y0) * T])
+
+    def alcove(self, R, w=14, h=8, devant=3, haut=None):
+        """Une niche fermée au sol contre un mur sans porte : `w` tuiles dedans et une pour la porte, que le type pose lui-même
+        (L.door(xd, R.F - h, h)). `devant` tuiles restent libres et réservées devant elle, sur `haut` tuiles (h par
+        défaut). Rend (colonne de la porte, x0 et x1 du dedans, sens : 1 si la salle est à droite de la porte, -1 sinon)."""
+        F, haut = R.F, haut or h
+        for cote in random.sample("we", 2):
+            sens = 1 if cote == "w" else -1
+            x0 = R.X0 if sens > 0 else R.x1 - w - 1
+            x1 = x0 + w + 1
+            d0, d1 = (x1, x1 + devant) if sens > 0 else (x0 - devant, x0)
+            if not R.free(x0, F - h - 3, x1, F) or not R.free(d0, F - haut, d1, F):
+                continue
+            self.L.solid(x0, F - h - 1, x1, F - h, self.ROCK)  # le toit, porte comprise
+            R.take(x0, F - h - 3, x1, F)  # et rien ne se pose dessus
+            R.take(d0, F - haut, d1, F)
+            xd = x1 - 1 if sens > 0 else x0
+            self.calme(R, x0, F - h, x1, F)
+            return xd, (x0 if sens > 0 else x0 + 1), (x1 - 1 if sens > 0 else x1), sens
+        raise Impossible("pas de place pour la niche")
+
+    # ---------------------------------------------------------------------------------------------------- le tirage
+    def fiches(self, sauf=None):
+        """Les salles qui ont un type ; l'antre livré compte comme le sien (il enferme, il est sous pression)."""
+        out = {r: X.fiche for r, X in self.rooms.items() if X.fiche and r != sauf}
+        out["antre"] = {"type": "antre_du_gardien", "variante": 1, "mecanique": "", "tension": 3, "recompense": "coeur",
+                        "mortelle": False, "ferme": True}
+        return out
+
+    def rang(self, r):
+        return self.age[r], self.depth[r], r
+
+    def tendues(self, r, fiches, vues=()):
+        """La plus longue suite de salles de tension 2 ou 3 qui passe par r (depuis r seulement, une fois en route)."""
+        bras = sorted(self.tendues(n, fiches, (*vues, r)) for n in self.way[r]
+                      if n not in vues and fiches.get(n, {}).get("tension", 1) >= 2)
+        return 1 + sum(bras[-1:] if vues else bras[-2:])
+
+    def interdit(self, R, f):
+        """La règle du catalogue qui empêche cette fiche ici, ou None. Une fiche encore à compléter (avant de bâtir) n'est
+        jugée que sur ce qu'elle dit. Les règles qui comptent (parts, premières fois) ne regardent que les salles d'avant."""
+        r, nom, v, t = R.id, f["type"], f["variante"], TYPES[f["type"]]
+        fiches = self.fiches(sauf=r)
+        avant = [g for n, g in fiches.items() if self.rang(n) < self.rang(r)]
+        voisines = [fiches[n] for n in self.way[r] if n in fiches]
+        meme = [g for g in avant if g["type"] == nom]
+        impose = nom == "halte"  # elle vient avec sa balise, on ne la tire pas : ni part, ni distance de variante
+        dans = {n for n in self.rooms if self.region(n) == self.region(r) and self.age[n] <= self.age[r]}
+        nouvelles = sum(self.age[n] >= 1 for n in dans)
+        if any(fiches[n]["type"] == nom for n in self.proches(r, 2) if n in fiches):
+            return "règle 1 (même type à 2 passages ou moins)"
+        if not impose and any((fiches[n]["type"], fiches[n]["variante"]) == (nom, v) for n in self.proches(r, 5) if n in fiches):
+            return "règle 2 (même variante à moins de 6 passages)"
+        if nom not in SANS_SIGNATURE and "mecanique" in f and sum((g["variante"], g["mecanique"]) == (v, f["mecanique"]) for g in meme) >= 2:
+            return "règle 3 (signature déjà prise 2 fois)"
+        if not impose:
+            if len(meme) >= FREQUENCE[FICHES[nom]["frequence"]] or len(meme) + 1 > 0.12 * len(dans):
+                return "règle 4 (part du type)"
+            if sum(g["variante"] == v for g in meme) + 1 > 0.05 * len(dans):
+                return "règle 4 (part de la variante)"
+        if t.tension == 3 and any(g["tension"] == 3 for g in voisines):
+            return "règle 8 (deux salles de tension 3 côte à côte)"
+        if t.tension >= 2 and self.tendues(r, fiches) > 3:
+            return "règle 8 (4 salles de suite sans repos)"
+        if not meme and (v != 1 or f.get("mortelle")):
+            return "règle 9 (la première salle d'un type est la plus simple)"
+        gain = f.get("recompense")
+        if gain and gain != "aucune" and any(g["recompense"] == gain for g in voisines):
+            return "règle 13 (même récompense que la salle d'à côté)"
+        if gain == "aucune" and not impose and len(self.way[r]) == 1:
+            return "règle 13 (une impasse finit par une récompense)"
+        if t.combat and sum(TYPES[g["type"]].combat for g in avant if g["type"] in TYPES) + 1 > max(1, 0.3 * nouvelles):
+            return "règle 14 (plus de 3 salles de combat sur 10)"
+        if f.get("ferme") and any(fiches[n]["ferme"] for n in self.proches(r, 5) if n in fiches):
+            return "règle 14 (deux salles qui enferment à moins de 6 passages)"
+        return None
+
+    def batir(self, R):
+        """Un type du catalogue pour cette salle ; False, tout étant comme avant, si aucun ne convient. Ne dépend que de ce
+        nom de salle, des salles déjà bâties et des types de sa livraison : chaque type a son propre tirage."""
+        cases = dict(zip(("large", "haute"), R.cases))
+
+        def hasard(*quoi):
+            return random.Random("outremonde 2191 type " + " ".join(map(str, (R.id, *quoi)))).random()
+        L, liv = self.L, self.age[R.id]
+        choix = {n: [v for v, d in enumerate(t.depuis, 1) if d <= liv] for n, t in TYPES.items() if n in PREVUS[self.region(R.id)]}
+        poids = {n: FREQUENCE[FICHES[n]["frequence"]] for n, vs in choix.items() if vs}
+        if R.id in self.balises:
+            noms = [n for n in poids if n == "halte"]
+        else:
+            noms = sorted((n for n, p in poids.items() if p and n != "halte"), key=lambda n: hasard(n) ** (1 / poids[n]), reverse=True)
+            noms.sort(key=lambda n: not TYPES[n].forme)  # une grande salle est d'abord à ceux qui en demandent une
+        for nom in [n for n in noms if cases.get(TYPES[n].forme, 2) < 2]:
+            self.refus[nom, "demande une salle " + TYPES[nom].forme] += 1
+            noms.remove(nom)
+        for nom in noms:
+            for v in sorted(choix[nom], key=lambda v: (nom == "halte" and self.interdit_variante(R, nom, v), hasard(nom, v))):
+                raison = self.interdit(R, {"type": nom, "variante": v})
+                if not raison:
+                    objets, evenements = L.data["objects"], L.data["events"]
+                    avant = copy.deepcopy((objets, evenements, L._next, L._ev, R.__dict__)), random.getstate()
+                    self.essai = nom, v
+                    try:
+                        TYPES[nom].batir(self, R, v)
+                        if not R.fiche:
+                            sys.exit("%s : %s n'a pas appelé K.fiche (aucune salle vide). Rien n'a été écrit." % (R.id, nom))
+                        return True
+                    except Impossible as e:
+                        raison = str(e)
+                    (objets[:], evenements[:], L._next, L._ev, R.__dict__), etat = avant
+                    L.data["objects"], L.data["events"] = objets, evenements
+                    random.setstate(etat)
+                self.refus[nom, raison] += 1
+        self.ordinaires.append(R.id)
+        return False
+
+    def interdit_variante(self, R, nom, v):
+        """Une halte de la même variante à moins de 6 passages : à éviter quand une autre est écrite."""
+        fiches = self.fiches(sauf=R.id)
+        return any((fiches[n]["type"], fiches[n]["variante"]) == (nom, v) for n in self.proches(R.id, 5) if n in fiches)
+
+    # ------------------------------------------------------------------------------------------------ les vérifications
+    def verifier(self):
+        """Les salles typées, une fois le monde construit et les noms gardés posés. Une faute : rien n'est écrit."""
+        typees = sorted((r for r in self.fiches() if r != "antre"), key=self.rang)
+        fautes = []
+        for r in typees:
+            R = self.rooms[r]
+            raison = self.interdit(R, R.fiche)
+            fautes += ["%s (%s) : %s" % (r, R.fiche["type"], f) for f in ([raison] if raison else []) + self.controler(R)]
+        lignes = []
+        for region in REGIONS:
+            ici = [r for r in typees if self.region(r) == region]
+            compte = collections.Counter(self.rooms[r].fiche["type"] for r in ici)
+            vaines = [r for r in self.ordinaires if self.region(r) == region]
+            if not ici and not vaines:
+                continue
+            uniques = [n for n in REGIONS[region]["exclusifs"] if n in compte]
+            if len(ici) >= 150 and (len(compte) < 18 or len(uniques) < 2):  # en dessous, on ne peut pas encore les demander
+                fautes.append("%s : règles 5 et 6, %d types (18 au moins), %d exclusifs (2 au moins)" % (region, len(compte), len(uniques)))
+            lignes.append("types : %d salles bâties d'après le catalogue (%s) ; %d salles ordinaires faute de type possible" % (
+                len(ici), ", ".join("%s %d" % c for c in sorted(compte.items())), len(vaines)))
+            # Affichées seulement : la 5, la 6 et la 11 n'ont de sens que dans une grande région, la 7 et la 15 sont des buts.
+            troupes = collections.Counter(tuple(sorted(props(o)["enemy"] for o in self.rooms[r].objets if o["type"] == "enemy")) for r in ici)
+            lignes.append("  règles à suivre : %d types différents sur 18, exclusifs %d sur 2, repères %d (1 pour 30 salles), "
+                          "%d suites de 5 salles sans rien de neuf, %d troupes répétées" % (
+                              len(compte), len(uniques), sum(compte[n] for n in ("grand_repere", "champion", "epreuve_du_pouvoir")),
+                              sum(self.rien_de_neuf(r) for r in ici), sum(n - 1 for t, n in troupes.items() if t)))
+        for nom in sorted({n for n, _ in self.refus}):
+            lignes.append("  %s, écarté : %s" % (nom, ", ".join("%s %d" % (q, n) for (t, q), n in self.refus.most_common() if t == nom)))
+        if fautes:
+            sys.exit("%d fautes dans les salles du catalogue :\n  %s\nRien n'a été écrit." % (len(fautes), "\n  ".join(fautes)))
+        return lignes
+
+    def rien_de_neuf(self, r):
+        """Règle 7 : r finit une suite de cinq salles typées, sur le chemin depuis le Seuil, sans signature nouvelle."""
+        chemin = []
+        while r:
+            if self.rooms[r].fiche:
+                chemin.insert(0, tuple(self.rooms[r].fiche[c] for c in ("type", "variante", "mecanique")))
+            r = self.parent[r]
+        return len(chemin) >= 5 and all(s in chemin[:len(chemin) - 5 + i] for i, s in enumerate(chemin[-5:]))
+
+    def controler(self, R):
+        """Ce qu'une salle dit d'elle-même tient debout : ses objets, ses liens, sa fin, et le chemin vers ses trésors."""
+        objs = {o["id"]: o for o in R.objets}
+        evs, fautes = R.evenements, []
+        cite = lambda i: "%s (%s)" % (i, objs[i]["type"]) if i in objs else i
+        for i, o in objs.items():
+            if o["rect"][2] <= 0 or o["rect"][3] <= 0:
+                fautes.append("%s a une largeur ou une hauteur nulle : %s" % (cite(i), o["rect"]))
+            for cle in ("targets", "doors", "waves", "link", "liquid", "master"):
+                for c in ids(props(o).get(cle)):
+                    if c not in objs:
+                        fautes.append("%s vise %s, qui n'est pas dans la salle (un objet gardé ne se vise que par un événement)" % (cite(i), c))
+        for e in evs:
+            if e["source"] not in objs or e["trigger"] not in EMET.get(objs[e["source"]]["type"], ()):
+                fautes.append("un événement attend « %s » de %s, qui ne l'émet pas" % (e["trigger"], cite(e["source"])))
+            for a in e["actions"]:
+                fautes += ["un événement vise %s, qui n'est pas dans la salle" % c for c in ids(a.get("target")) if c not in objs]
+        attendu = RECOMPENSES[R.fiche["recompense"]]
+        if attendu and not any(o["type"] == attendu for o in objs.values()):
+            fautes.append("récompense « %s » annoncée, aucun objet %s" % (R.fiche["recompense"], attendu))
+        if any(o["type"] == "combat_zone" and ";" in props(o).get("waves", "") for o in objs.values()) and \
+                not any(o["type"] in SOL_QUI_CHANGE for o in objs.values()):
+            fautes.append("règle 14 : des vagues sur un sol fixe")
+        # La fin de la salle (docs/OUTREMONDE.md, « Les salles réussies »).
+        fin = R.reussie or {"source": None, "trigger": None, "objets": {}}
+        if R.reussie:
+            if fin["source"] not in objs or fin["trigger"] not in EMET.get(objs[fin["source"]]["type"], ()):
+                fautes.append("la fin attend « %s » de %s, qui ne l'émet pas" % (fin["trigger"], cite(fin["source"])))
+            for i, p in fin["objets"].items():
+                if i not in objs:
+                    fautes.append("la fin change %s, qui n'est pas dans la salle" % i)
+                elif p and p.get("used") and not {**props(objs[i]), **p}.get("oneShot"):
+                    fautes.append("la fin laisse %s « used » sans « oneShot » : on pourrait encore le tirer" % cite(i))
+                elif p and p.get("open"):
+                    fautes += ["la fin laisse %s ouverte, mais %s peut la refermer : la retirer" % (cite(i), cite(j)) for j, o in objs.items()
+                               if fin["objets"].get(j, 0) is not None and i in ids(props(o).get("targets")) + ids(props(o).get("doors"))]
+                    fautes += ["la fin laisse %s ouverte, mais un événement de %s peut la refermer : la retirer" % (cite(i), cite(e["source"])) for e in evs
+                               if fin["objets"].get(e["source"], 0) is not None and any(a["type"] in ("toggle", "close", "activate") and i in ids(a.get("target"))
+                                                                                       for a in e["actions"])]
+        for e in evs:
+            for a in e["actions"]:
+                for c in ids(a.get("target")):
+                    if a["type"] == "spawn" and c in objs and objs[c]["type"] in GARDES and props(objs[c]).get("hidden") and e["trigger"] != "bossDefeated" \
+                            and ((e["source"], e["trigger"]) != (fin["source"], fin["trigger"]) or (fin["objets"].get(c) or {}).get("hidden") is not False):
+                        fautes.append("%s est caché : la fin de la salle doit être ce qui le montre, avec {\"hidden\": False}" % cite(c))
+        return fautes + (self.chemin(R, objs, evs) if not fautes else [])
+
+    def chemin(self, R, objs, evs):
+        """Portes fermées, ce qui est atteint ouvre ce qu'il commande, et ainsi de suite. Sans les sauts : ce qui est dit
+        hors d'atteinte l'est sûrement, ce qui est atteint reste à prouver (tools/levelgen/outremonde_preuve.py)."""
+        def cases(o):
+            x, y, w, h = o["rect"]
+            return {(a, b) for a in range(int(x // T), int(-(-(x + w) // T))) for b in range(int(y // T), int(-(-(y + h) // T)))}
+        rayon = lambda b, m: max(m["rect"][0] - b[0], 0, b[0] - m["rect"][0] - m["rect"][2]) ** 2 + max(m["rect"][1] - b[1], 0, b[1] - m["rect"][1] - m["rect"][3]) ** 2
+        murs = set().union(*(cases(o) for o in objs.values() if o["type"] == "solid" and props(o).get("collision", True)))
+        fermees = {i: cases(o) for i, o in objs.items() if o["type"] in PORTES and not props(o).get("open")}
+        for i in list(fermees):  # la clé de couleur est ailleurs dans le monde : elle y sera trouvée
+            if objs[i]["type"] == "key_door" and not any(o["type"] == "color_key" and props(o)["color"] == props(objs[i])["color"] for o in objs.values()):
+                del fermees[i]
+        seuils = [(min(x, R.x1 - 1), max(y - 1, R.Y0)) for x, y in self.passages(R).values()]
+
+        def atteint():
+            bloque = murs.union(*fermees.values())
+            vus, todo = set(seuils[:1]), seuils[:1]
+            while todo:
+                x, y = todo.pop()
+                suite = [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+                for a, b in liens:
+                    if (x, y) in a:
+                        suite += b
+                for c in suite:
+                    if c not in vus and c not in bloque and R.X0 <= c[0] < R.x1 and R.Y0 <= c[1] < R.F:
+                        vus.add(c)
+                        todo.append(c)
+            return vus
+        # Une bouche de tuyau est pleine : on passe par la tuile devant elle.
+        autour = lambda o: {(x + a, y + b) for x, y in cases(o) for a, b in ((0, 0), (0, -1), (0, 1))}
+        liens = [(autour(o), autour(objs[props(o)["link"]])) for o in objs.values() if o["type"] in ("pipe", "portal")]
+        vus = atteint()
+        if any(s not in vus for s in seuils):
+            return ["règle 16 : une porte fermée ou un mur barre le passage entre deux sorties"]
+        faits, compte = set(), collections.defaultdict(set)
+
+        def ouvre(i, par):
+            o = objs[i]
+            if o["type"] == "circuit":
+                compte[i].add(par)
+                if len(compte[i]) >= props(o).get("need", 2) and i not in faits:
+                    faits.add(i)
+                    for c in ids(props(o)["targets"]):
+                        ouvre(c, i)
+            elif i in fermees:
+                del fermees[i]
+        while True:
+            nouveaux = [i for i, o in objs.items() if o["type"] in COMMANDES and i not in faits and cases(o) & vus]
+            if not nouveaux:
+                break
+            for i in nouveaux:
+                faits.add(i)
+                o, p = objs[i], props(objs[i])
+                for c in ids(p.get("targets")) + ids(p.get("doors")):
+                    ouvre(c, i)
+                for e in evs:
+                    if e["source"] == i:
+                        for a in e["actions"]:
+                            if a["type"] in ("open", "toggle", "activate", "break"):
+                                for c in ids(a.get("target")):
+                                    ouvre(c, (a.get("params") or {}).get("by", i))
+                centre = o["rect"][0] + o["rect"][2] / 2, o["rect"][1] + o["rect"][3] / 2
+                for c in [c for c in fermees if (o["type"] == "color_key" and objs[c]["type"] == "key_door" and props(objs[c])["color"] == p["color"])
+                          or (o["type"] == "bomb" and objs[c]["type"] == "cracked_wall" and rayon(centre, objs[c]) <= p.get("radius", 80) ** 2)]:
+                    del fermees[c]
+            vus = atteint()
+        return ["%s : rien de ce qu'on atteint ne l'ouvre" % i for i in fermees] + \
+               ["%s (%s) est hors d'atteinte" % (i, o["type"]) for i, o in objs.items()
+                if o["type"] in GARDES | COMMANDES and i not in faits and not cases(o) & vus]
+
+
+# ---------------------------------------------------------------------------------------------------- les types de salles
+# Une fonction par type : bâtir la salle entière, ou lever K.Impossible. Le nom de la fonction est l'identifiant du catalogue.
+
+RENSEIGNEMENTS = [
+    "Un levier à compte à rebours ne tient sa porte que quelques secondes : repère le chemin avant de le tirer.",
+    "Derrière une porte à compte à rebours, un second levier la garde ouverte.",
+    "Toucher une balise rend tous les cœurs, et c'est là que Nova revient après une chute.",
+]
+
+
+@type_de_salle(depuis=(1,), tension=0)
+def halte(K, R, v):
+    """La clairière : une balise au bord du chemin, de la lumière, un renseignement vrai, aucune créature."""
+    L, x = K.L, R.balise
+    if x is None:
+        raise K.Impossible("pas de balise ici")
+    K.fiche(R, recompense="aucune")
+    L.sign(x + 7, R.F, random.choice(RENSEIGNEMENTS))
+    K.calme(R, x - 2, R.F - 4, x + 9, R.F)
+    for dx in (-5, 3.5, 12):
+        L.light(x + dx, R.F - 5, "#ffd98a", 130, 0.08)
+    L.emitter(R.X0, R.F - 12, R.x1, R.F, "falling_leaves", 0.8)
+    K.tiers(R, top_limit=R.F - 12 if R.cases[1] == 1 else None)
+
+
+@type_de_salle(depuis=(1,), tension=2)
+def porte_qui_se_referme(K, R, v):
+    """Préparer la course : un pan de racines coupe la route de la niche. On passe par-dessus, un levier sans chrono ouvre
+    la herse à son pied ; on revient tirer le levier à chrono, et on court. Au fond, un second levier garde la porte ouverte."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F, h, pan = K.L, R.F, 8, 24
+    xd, x0, x1, s = K.alcove(R, w=12, h=h, devant=20, haut=pan + 4)
+
+    def bande(a, b):  # de a à b tuiles devant la porte de la niche
+        return (xd + 1 + a, xd + 1 + b) if s > 0 else (xd - b, xd - a)
+    loins = [x + 2 for x in K.floor_spots(R, 4) if 30 <= abs(x + 2 - xd) <= 50]  # plus loin, passer par-dessus pendant le chrono deviendrait facile
+    if not loins:
+        raise K.Impossible("pas de place pour la course")
+    K.fiche(R, recompense="eclats")
+    # Le pan, sans prise : on ne le passe que par ses branches, du côté de la salle.
+    px0, px1 = bande(8, 10)
+    K.objet(L.solid(px0, F - pan, px1, F - 5, K.ROCK))["props"]["grip"] = False
+    for i in range(1, pan // 4 + 1):
+        L.oneway(*(bande(14, 19) if i % 2 else bande(10, 15)), F - 4 * i, K.BRANCH)
+    herse = L.door(px0, F - 5, 5)
+    xr = sum(bande(3, 5)) / 2
+    raccourci = L.lever(xr, F, herse)
+    # La course.
+    porte = L.door(xd, F - h, h)
+    circuit = L.circuit((x0 + x1) / 2, F - h, porte, need=1)  # un levier OU l'autre tient la porte
+    xl = min(loins, key=lambda x: abs(abs(x - xd) - 42))
+    chrono = L.timed_lever(xl, F, circuit, duration=round(abs(xl - xd) / 9.4 * 1.45 + 1, 1))  # 9,4 tuiles/s
+    R.take(xl - 3, F - 4, xl + 3, F)
+    dedans = L.lever(x0 + 2 if s > 0 else x1 - 2, F, circuit)
+    n = len(L.data["objects"])
+    L.shards_line(x0 + 4 if s > 0 else x0 + 1.5, F - 1.5, x1 - 1.5 if s > 0 else x1 - 4, F - 1.5, 8)
+    tresor = [o["id"] for o in L.data["objects"][n:]]
+    L.light((x0 + x1) / 2, F - 4, "#ffd98a", 90, 0.1)
+    for x in (xr, xl, px0 + 1):
+        K.calme(R, x - 2, F - 5, x + 2, F)
+    for x in (xr, xl):
+        L.light(x, F - 3, "#7cf0a8", 60, 0.1)
+    K.tiers(R, top_limit=F - 12)
+    tire = {"used": True, "oneShot": True}
+    K.reussie(R, dedans, "activate", retirer=[porte, herse], changer=dict.fromkeys([raccourci, chrono, dedans], tire))
+    haut = (sum(bande(8, 10)) / 2, F - pan)
+    K.preuve(R, "du haut du pan au raccourci", haut, raccourci)  # en deux temps : le solveur fonce droit sur son but
+    for p in K.passages(R):
+        K.preuve(R, "le haut du pan depuis " + p, p, haut)
+        K.preuve(R, "course depuis " + p, p, dedans, etapes=[chrono], mode="HUNDRED_PERCENT", marge=0.7,
+                 remplace=[(herse, {"props": {"open": True}})])
+    K.sans(R, [chrono], tresor + [dedans])

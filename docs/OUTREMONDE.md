@@ -33,7 +33,11 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
 ## Les règles
 
 * **Ce qui est gardé pour toujours** : les salles visitées, la carte vue, les éclats, les cœurs de cristal,
-  les tablettes de pouvoir, les reliques, le gardien vaincu, la dernière balise touchée.
+  les tablettes de pouvoir, les reliques, le gardien vaincu, la dernière balise touchée, les **salles réussies**.
+* **Une salle réussie reste réussie** : ses portes restent ouvertes, son embuscade ne recommence pas, son levier reste tiré, et
+  sa récompense, si elle a été laissée, est encore là. Cela vaut après une vie perdue, après « Recommencer » et à la visite
+  suivante. Une salle finie pendant que Nova tombe ne compte pas, sauf si elle finit par un gardien, qui, vaincu, ne revient
+  pas. Les 59 salles de la première livraison n'ont pas de fin.
 * **Ce qui revient à chaque visite** : les ennemis ordinaires et les orbes de soin.
 * Le **cœur de cristal de l'antre** n'apparaît qu'une fois la gardienne vaincue (objet `hidden`, montré par son
   événement `bossDefeated`) ; s'il n'a pas été pris, il est encore là à la visite suivante (`apply`, `game/outremonde/Outremonde.cpp`).
@@ -53,6 +57,8 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
 | Fichier | Rôle |
 |---|---|
 | `tools/levelgen/outremonde.py` | Le générateur : la grille de salles, les liens, le contenu de chaque salle |
+| `tools/levelgen/outremonde_salles.py` | Les types de salles du catalogue ([OUTREMONDE_SALLES.md](OUTREMONDE_SALLES.md)) pour les livraisons suivantes : le registre, le tirage, les règles, les types |
+| `tools/levelgen/outremonde_preuve.py` | La preuve qu'une salle se traverse et se réussit, dans un arbre d'essai hors du dépôt ([« Prouver une salle »](OUTREMONDE_SALLES.md)) |
 | `data/outremonde/outremonde.json` | Le monde généré (ne pas l'éditer à la main) ; `metadata.outremonde` liste régions et salles |
 | `game/outremonde/Outremonde.h/.cpp` | Les salles (`Layout`), la sauvegarde (`Save`), le monde tel que la sauvegarde le fait (`apply`) |
 | `ui/screens/GameScene.cpp` | `outremondePrepare`, `outremondeStart`, `outremondeEvent`, `outremondeUpdate`, `outremondeSave` |
@@ -66,7 +72,8 @@ python3 tools/levelgen/outremonde.py
 
 ### Le monde
 
-* Une grille de 12 × 7 cases de 72 × 40 tuiles ; chaque case est une salle (le Seuil et l'antre en prennent deux).
+* Une grille de 12 × 7 cases de 72 × 40 tuiles ; chaque case est une salle (le Seuil et l'antre en prennent deux ; une lettre
+  minuscule en réunit de deux à quatre, pour les livraisons suivantes).
 * Les salles sont reliées par un arbre tiré au hasard depuis le Seuil, plus quelques boucles : une porte au sol
   entre deux salles voisines, ou un trou dans le sol fermé par une trappe à sens unique, avec un escalier de
   branches en dessous.
@@ -81,7 +88,7 @@ python3 tools/levelgen/outremonde.py
 
 Les sauvegardes désignent les salles et les objets gardés par leur nom : agrandir le monde ne doit en perdre aucun.
 
-1. **Agrandir `GRID`** dans `tools/levelgen/outremonde.py` : ajouter des salles (`R`), au besoin des lignes ou des
+1. **Agrandir `GRID`** dans `tools/levelgen/outremonde.py` : ajouter des salles (`R`, ou une lettre de groupe), au besoin des lignes ou des
    colonnes, de n'importe quel côté. Les salles déjà livrées, le Seuil et l'antre gardent leurs cases ; sinon le
    générateur s'arrête. Le lancer sans option : il n'écrit rien si un nom livré disparaît, ni si un coffre, une clé ou
    l'Épicerie livrés n'ont plus leur place (plus de sol dessous, quelque chose dessus). Il affiche les coffres et les
@@ -95,21 +102,45 @@ Les sauvegardes désignent les salles et les objets gardés par leur nom : agran
 3. **Une perte voulue** (balise déplacée, salle refaite) : `--accept-lost` retire de la liste les noms disparus. Ce
    qui a été pris sous ces noms est à reprendre, et une balise perdue renvoie au Seuil. Les nouveaux noms entrent ensuite avec
    `--freeze`, comme à chaque livraison.
+4. **Les preuves** : `--preuves <fichier>` écrit en plus ce que chaque salle typée demande de prouver. Agrandir d'abord la `GRID`
+   d'un arbre d'essai et y lancer `outremonde_preuve.py tout` ([OUTREMONDE_SALLES.md](OUTREMONDE_SALLES.md), « Prouver une salle ») :
+   une salle n'est livrée que prouvée.
 
-**Les types de salles** sont tirés dans `ARCHETYPES`, une liste par livraison : la liste 0 pour les salles de la première,
-la liste 1 pour les suivantes (une copie au départ). Chaque liste livrée reste figée, et les fonctions qu'elle nomme
-aussi : changer sa longueur, son ordre ou les tirages d'une de ses salles déplace ses éclats (ils gardent des noms
-livrés loin de leur place : le générateur dit combien, salle par salle) et arrête tout si un objet gardé disparaît. Pour un nouveau type de
-salle, écrire une nouvelle fonction et la mettre dans la liste de la livraison à venir (numéro : le nombre de grilles
-de `DELIVERED`) ; si cette liste n'existe pas encore, copier la dernière sous ce numéro. Une salle très riche
-(bien plus que les 12 éclats au plus d'aujourd'hui) peut ne pas avoir assez de sol libre pour les replacer si elle est
-redessinée : le générateur s'arrête alors sans rien écrire.
+**Les grandes salles.** Une lettre minuscule nomme un groupe : les cases voisines qui portent la même lettre font **une seule salle**,
+de deux à quatre cases en rectangle, sinon le générateur s'arrête.
+
+```
+"..RRRaRRbb..",     a : une salle haute de deux cases ; b : une salle large de deux cases
+"..RRRaccRR..",     c : un carré de quatre cases
+"..RRR.ccR...",
+```
+
+La sauvegarde la nomme par sa première case (en haut à gauche), comme les autres : `r<x>_<y>`. Deux groupes qui se touchent prennent
+deux lettres ; des groupes éloignés peuvent porter la même. Une salle livrée garde ses cases : ni case ajoutée à un groupe livré, ni
+salle livrée changée en groupe. Une salle haute a des portes au bas de chacune de ses cases, avec un palier et des branches le long du
+mur pour y monter.
+
+**Les types de salles.** Les salles de la première livraison viennent de `ARCHETYPES[0]`, figée. Les suivantes sont bâties d'après
+le catalogue : un type par salle, tiré selon les règles, dans `tools/levelgen/outremonde_salles.py`. Pour en écrire un :
+[OUTREMONDE_SALLES.md](OUTREMONDE_SALLES.md), « Écrire un type de salle ». Quand aucun type ne convient, la salle est tirée dans la
+dernière liste d'`ARCHETYPES` que sa livraison permet (sans les racines ni les lianes dans une grande salle : elles sont pensées
+pour une case), et le générateur dit combien. Une liste livrée reste figée, et les fonctions
+qu'elle nomme aussi : changer sa longueur, son ordre ou ses tirages déplace des éclats (le générateur dit combien, salle par
+salle) et arrête tout si un objet gardé disparaît. Une salle ordinaire très riche (bien plus que 12 éclats) peut ne pas avoir assez
+de sol libre pour les replacer si elle est redessinée : le générateur s'arrête alors sans rien écrire.
+
+**La fiche d'une salle typée**, dans `metadata.outremonde.rooms` : `type`, `variante`, `mecanique`, `tension`, `recompense`, `mortelle`,
+`ferme`, et `reussie` si elle a une fin. Les salles sans type gardent leur fiche courte (`id`, `rect`, `region`, `kind`).
+
+**Une salle typée livrée ne change plus**, même si une salle nouvelle s'y accroche : elle n'est pas redessinée, le passage prend une
+place libre. Si elle n'en a pas, la salle nouvelle s'accroche ailleurs, ou le générateur s'arrête (« no way into »). Elle ne reçoit pas
+de coffre ni de clé tirés au sort.
 
 **Six cases sont impossibles seules** autour du monde de la 2.191 : `r-6_3`, `r-3_6`, `r-1_7`, `r1_7`, `r2_7` et `r3_7`.
 Elles ne touchent que des salles cachées ou l'antre, qui sont des culs-de-sac : une salle nouvelle ne s'y accroche jamais.
 Elles deviennent possibles en ajoutant aussi une voisine reliée au reste (par exemple `r-5_4` et `r-6_4` pour `r-6_3`).
 
-**Les éclats d'une salle redessinée** : une salle livrée qui reçoit une porte ou un trou est redessinée. Elle garde au
+**Les éclats d'une salle redessinée** : une salle livrée sans type qui reçoit une porte ou un trou est redessinée. Elle garde au
 moins autant d'éclats, et tous leurs noms, mais certains (6 à 12 dans les essais d'une salle ajoutée) changent de place
 dans la salle : leur nom ne dit plus leur position. Le compte du joueur reste juste. Cœurs, tablettes, balises, gardien,
 coffres et clés ne bougent pas.
@@ -129,7 +160,7 @@ pouvoir, balise) et en quittant :
 ```json
 {"format": "cosmic.outremonde", "version": 1,
  "visited": ["seuil", "r1_0"], "taken": ["fragment_-120_616"], "powers": ["dash"],
- "checkpoint": "balise_1168_616",
+ "checkpoint": "balise_1168_616", "reussies": [],
  "map": {"columns": 217, "rows": 71, "runs": [54, 109, 108]}}
 ```
 
@@ -138,6 +169,11 @@ pouvoir, balise) et en quittant :
   désigne autre chose (« Agrandir le monde », plus haut : un éclat d'une salle redessinée garde son nom, pas toujours sa place).
 * `map` est la carte vue, ligne par ligne, en longueurs de plages (vu / non vu) ; si elle ne correspond plus
   au monde, la carte repart des salles visitées.
+* `reussies` : les **salles** réussies, par leur nom de case. Absente d'une sauvegarde plus ancienne, elle vaut une liste vide ;
+  `version` reste 1. Ce qu'une salle réussie change vient du monde, jamais de la sauvegarde : sa fiche porte
+  `"reussie": {"source": "<objet>", "trigger": "<événement>", "objets": {"<objet>": null | {propriétés}}}`. Quand `source` émet
+  `trigger`, la salle entre dans `reussies` et le fichier est écrit aussitôt (`GameScene::outremondeEvent`). À la visite
+  suivante, `apply` retire les objets à `null` et pose les propriétés des autres ; un nom inconnu est ignoré.
 * Un fichier abîmé donne ce qui peut en être lu : chaque champ est vérifié, le reste est ignoré.
 * Un fichier qui n'est plus une sauvegarde (coupé, vide) est mis de côté sous le nom `outremonde.json.corrupt`,
   jamais écrasé ; Nova repart alors du Seuil.
@@ -178,6 +214,12 @@ partir (« Retour à la carte » pendant la chute) part. La simulation n'est pas
    vivante à la dernière balise, et quitter pendant la chute quitte bien.
 8. `tools/levelgen/outremonde_kept.txt` liste exactement ce que les sauvegardes peuvent nommer dans ce monde
    (objets gardés et balises) : une livraison sans `--freeze`, ou une liste vidée, est refusée.
+9. une salle réussie le reste : levier inerte et passage libre, porte fermée sinon ;
+10. portes fermées comptées comme des murs, ce qui est atteint ouvre le reste : toutes les balises et tous les passages sont
+    atteints sans rien ouvrir (« une énigme garde un trésor, jamais le passage »), et tout ce qui est gardé finit par l'être ;
+11. chaque fin de salle peut arriver, ce qu'elle change existe, et, toutes les salles réussies, tout ce qui est gardé reste
+    atteint. Ces deux contrôles sont généreux : un refus est sûr pour les mécaniques qu'ils connaissent, « atteint » ne prouve
+    rien (la preuve, c'est `outremonde_preuve.py`).
 
 ## Le bestiaire (2.192 : les Racines suspendues)
 
@@ -325,7 +367,7 @@ Conteneurs : 0 le sac, 1 le coffre ouvert devant Nova (`Partie::coffreOuvert`, q
 | `ui/screens/OutremondeHud.h` | le haut de l'écran |
 | `ui/screens/OutremondeScreens.h` | l'onglet « Sac » de la pause, l'écran d'une boutique |
 | `tools/levelgen/outremonde_om_objets.py` | coffres, clés et Épicerie (ceux qui sont livrés, écrits dans `LIVRES`, et le tirage des livraisons à venir), posés après tout le reste, à l'écart des créatures du sol (rien d'autre ne bouge, sauf le décor derrière l'étal, retiré) |
-| `tools/levelgen/outremonde_essai.py` | l'essai « agrandir le monde » : une salle ajoutée dans chaque case voisine, puis plusieurs livraisons de suite, sur des copies ; rien de livré ne doit bouger |
+| `tools/levelgen/outremonde_essai.py` | l'essai « agrandir le monde » : une salle ajoutée dans chaque case voisine, puis plusieurs livraisons de suite, sur des copies ; rien de livré ne doit bouger, les salles typées à l'octet près |
 
 La mort : `Partie` retire la vie dès que Nova tombe (quitter pendant la chute ne l'évite pas : à la dernière vie,
 `GameScene::outremondeSave` efface la balise dès la première sauvegarde, et la visite suivante part du Seuil) ; la relance
@@ -376,8 +418,8 @@ régions (`RG`), les formes (`FM`), les pouvoirs (`PW`), les compagnons (`CP`), 
 décrit 47 types — chacun une chose à faire, pas un décor —, leurs variantes, les 17 règles contre la répétition, le
 tableau régions × types et l'ordre de construction. Les mêmes données sont dans
 [media/outremonde_salles.json](media/outremonde_salles.json) ; `python3 tools/docs/outremonde_salles_page.py
-docs/media/outremonde_salles.json docs/media/outremonde_salles.html` refait la page de présentation. Rien de ce
-catalogue n'est encore dans le jeu : le monde livré n'a que cinq modèles de salle ordinaire ; les salles déjà livrées
+docs/media/outremonde_salles.json docs/media/outremonde_salles.html` refait la page de présentation. Aucune salle du
+catalogue n'est encore dans le jeu (deux types, `halte` et `porte_qui_se_referme`, sont écrits et prouvés) : le monde livré n'a que cinq modèles de salle ordinaire ; les salles déjà livrées
 restent telles quelles, les types arrivent par des salles nouvelles.
 
 ### Travailler à plusieurs sur les étapes

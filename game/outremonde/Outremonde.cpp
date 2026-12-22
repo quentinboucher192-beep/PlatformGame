@@ -41,6 +41,11 @@ Layout Layout::of(const LevelData& level) {
             if (!r.is_object() || !b.is_array() || b.size() != 4) continue;
             l.rooms.push_back({jstr(r, "id"), jstr(r, "region"), jstr(r, "kind"),
                                Rect{b[0].get<float>(), b[1].get<float>(), b[2].get<float>(), b[3].get<float>()}});
+            if (const Json fin = jfield(r, "reussie"); fin.is_object()) {
+                l.rooms.back().finSource = jstr(fin, "source");
+                l.rooms.back().finTrigger = jstr(fin, "trigger");
+                l.rooms.back().fait = jfield(fin, "objets");
+            }
         }
     return l;
 }
@@ -76,6 +81,13 @@ const Region* Layout::region(const std::string& id) const {
     return nullptr;
 }
 
+const Room* Layout::reussiePar(const std::string& source, const std::string& trigger) const {
+    if (source.empty()) return nullptr;
+    for (const Room& r : rooms)
+        if (r.finSource == source && r.finTrigger == trigger) return &r;
+    return nullptr;
+}
+
 int Layout::count(const std::string& kind) const {
     return static_cast<int>(std::count_if(rooms.begin(), rooms.end(), [&](const Room& r) { return kind.empty() || r.kind == kind; }));
 }
@@ -83,7 +95,7 @@ int Layout::count(const std::string& kind) const {
 Json Save::toJson() const {
     Json j = extra.is_object() ? extra : Json::object();  // what a later step keeps here (lives, bag...) is not this version's to drop
     j.update(Json{{"format", "cosmic.outremonde"}, {"version", kVersion}, {"visited", visited}, {"taken", taken},
-                  {"powers", powers}, {"checkpoint", balise}});
+                  {"powers", powers}, {"checkpoint", balise}, {"reussies", reussies}});
     // The map as runs of the same value, row by row, starting with cells not seen.
     Json runs = Json::array();
     uint8_t cur = 0;
@@ -109,6 +121,7 @@ Save Save::fromJson(const Json& j) {
     s.newer = jget<int>(j, "version", 0) > kVersion;
     s.visited = idSet(j, "visited");
     s.taken = idSet(j, "taken");
+    s.reussies = idSet(j, "reussies");
     if (const Json a = jfield(j, "powers"); a.is_array())
         for (const Json& v : a)
             if (v.is_string() && goodId(v.get<std::string>()) && std::find(s.powers.begin(), s.powers.end(), v.get<std::string>()) == s.powers.end() &&
@@ -224,6 +237,17 @@ Start apply(LevelData& level, const Save& s) {
         for (const EventAction& a : e.actions)
             if (LevelObject* o = a.type == "spawn" ? level.findObject(a.target) : nullptr) o->props["hidden"] = false;
     }
+    // The rooms done: the world says what each one changes, the save only which ones.
+    const Layout lay = Layout::of(level);
+    std::set<std::string> done;
+    for (const Room& r : lay.rooms) {
+        if (!s.reussies.contains(r.id) || !r.fait.is_object()) continue;
+        for (const auto& [id, props] : r.fait.items()) {
+            if (props.is_null()) done.insert(id);
+            else if (LevelObject* o = props.is_object() ? level.findObject(id) : nullptr) o->props.update(props);
+        }
+    }
+    std::erase_if(level.objects, [&](const LevelObject& o) { return done.contains(o.id); });
     appliquerObjets(level, s);  // étape 2: chests opened, bags left on the ground
     for (const std::string& p : s.powers)
         if (given.contains(p) && std::find(level.startPowers.begin(), level.startPowers.end(), p) == level.startPowers.end())
