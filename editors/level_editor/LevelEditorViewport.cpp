@@ -1,6 +1,7 @@
 // Level editor viewport: camera, tools (select, move, resize, box select, place,
 // rubber-band creation), keyboard shortcuts and overlays.
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <format>
@@ -721,16 +722,75 @@ void LevelEditorScene::drawOverlays(const Rect& vp) {
             ui.text().draw(ui.elide(lines[i], FontFace::Body, 17, w), {b.x + pad, y}, st);
             y += lh;
         }
+        return b;
     };
     // 2.189: the alignment guides of the move; where the selection stands (its top left) beside the cursor, a copy said.
     for (const auto& [a, b] : guides_) r.drawWorldLine(a, b, {255, 92, 205, 230}, 1.0f);
     if (drag_ == Drag::Move && dragAccum_.lengthSq() > 0) {
-        Vec2 at{1e9f, 1e9f};
+        Rect moved;
+        bool first = true;
         for (const auto& o : level_.objects)
-            if (selection_.count(o.id)) at = {std::min(at.x, o.rect.x), std::min(at.y, o.rect.y)};
-        std::vector<std::string> lines{std::format("x {} · y {}", static_cast<int>(std::lround(at.x)), static_cast<int>(std::lround(at.y)))};
+            if (selection_.count(o.id)) {
+                moved = first ? o.rect : moved.united(o.rect);
+                first = false;
+            }
+        // 2.190: the gap to the nearest object on each side, facing it across the other axis (a jump's length, read as it
+        // is made): a line from edge to edge, its length in pixels on it.
+        float gap[4] = {1e9f, 1e9f, 1e9f, 1e9f};  // left, right, above, below
+        Rect near[4];
+        const Rect vis = view.visibleWorld();
+        for (const auto& o : level_.objects) {
+            const LevelLayer* l = level_.findLayer(o.layer);
+            if (selection_.count(o.id) || !l || !l->visible || !inActiveWorld(o) || !vis.intersects(o.rect)) continue;
+            const Rect& q = o.rect;
+            const bool row = q.y < moved.bottom() && q.bottom() > moved.y, col = q.x < moved.right() && q.right() > moved.x;
+            const float d[4] = {row ? moved.x - q.right() : -1.0f, row ? q.x - moved.right() : -1.0f, col ? moved.y - q.bottom() : -1.0f,
+                                col ? q.y - moved.bottom() : -1.0f};
+            for (int k = 0; k < 4; ++k)
+                if (d[k] >= 0.5f && d[k] < gap[k]) {
+                    gap[k] = d[k];
+                    near[k] = q;
+                }
+        }
+        struct Tag {
+            Vec2 at;      // the gap's middle on the screen
+            float span;   // its length on the screen
+            bool across;  // along x
+            std::string text;
+        };
+        std::vector<Tag> tags;
+        for (int k = 0; k < 4; ++k) {
+            if (gap[k] > 1e8f) continue;
+            const bool across = k < 2;  // a gap along x
+            const float mid = across ? (std::max(moved.y, near[k].y) + std::min(moved.bottom(), near[k].bottom())) * 0.5f
+                                     : (std::max(moved.x, near[k].x) + std::min(moved.right(), near[k].right())) * 0.5f;
+            const Vec2 a = across ? Vec2{k == 0 ? near[k].right() : moved.right(), mid} : Vec2{mid, k == 2 ? near[k].bottom() : moved.bottom()};
+            const Vec2 b = across ? Vec2{a.x + gap[k], mid} : Vec2{mid, a.y + gap[k]};
+            const Vec2 tick = across ? Vec2{0.0f, ui.s(5) / view.scale} : Vec2{ui.s(5) / view.scale, 0.0f};
+            r.drawWorldLine(a, b, {255, 179, 71, 230}, 1.0f);
+            r.drawWorldLine(a - tick, a + tick, {255, 179, 71, 230}, 1.0f);
+            r.drawWorldLine(b - tick, b + tick, {255, 179, 71, 230}, 1.0f);
+            tags.push_back({view.toScreen((a + b) * 0.5f), gap[k] * view.scale, across, std::to_string(static_cast<int>(std::lround(gap[k])))});
+        }
+        std::vector<std::string> lines{std::format("x {} · y {}", static_cast<int>(std::lround(moved.x)), static_cast<int>(std::lround(moved.y)))};
         if (dragCopied_) lines.push_back(i18n::tr("Copie"));
-        bubble(lines, in.mousePos() + Vec2{ui.s(18), ui.s(18)});
+        std::vector<Rect> taken{bubble(lines, in.mousePos() + Vec2{ui.s(18), ui.s(18)})};
+        // Its length on each gap, unless the gap is too short on the screen for it or it would cover another label.
+        for (const Tag& g : tags) {
+            const Vec2 sz = ui.text().measure(g.text, FontFace::Bold, ui.s(14));
+            const Rect tag = Rect::fromCenter(g.at, {sz.x + ui.s(10), ui.s(20)});
+            if ((g.across ? tag.w : tag.h) + ui.s(4) > g.span) continue;
+            if (std::any_of(taken.begin(), taken.end(), [&](const Rect& o) { return o.intersects(tag); })) continue;
+            taken.push_back(tag);
+            r.fillRoundedRect(tag, ui.s(4), {255, 179, 71, 240});
+            TextStyle st;
+            st.face = FontFace::Bold;
+            st.size = ui.s(14);
+            st.color = {8, 12, 24, 255};
+            st.align = Align::Center;
+            st.valign = VAlign::Middle;
+            ui.text().draw(g.text, tag.center(), st);
+        }
     }
     Rect sizeTag;
     // Box select / creation rectangles

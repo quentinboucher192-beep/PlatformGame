@@ -215,7 +215,7 @@ Les éditeurs se présentent comme un petit logiciel (`editors/shared/EditorShel
 |---|---|
 | Sélectionner / placer | Clic gauche |
 | Sélection multiple | Maj + clic, ou rectangle tracé dans le vide |
-| Déplacer | Glisser un objet sélectionné (aimanté à la grille ; 2.189 : à moins de 8 pixels d'un bord ou du centre d'un objet voisin, il s'y colle et une ligne rose montre l'alignement ; le terrain reste sur sa grille ; sa position s'affiche près du curseur) |
+| Déplacer | Glisser un objet sélectionné (aimanté à la grille ; 2.189 : à moins de 8 pixels d'un bord ou du centre d'un objet voisin, il s'y colle et une ligne rose montre l'alignement ; le terrain reste sur sa grille ; sa position s'affiche près du curseur ; 2.190 : l'écart jusqu'à l'objet le plus proche de chaque côté, en face de lui, se lit en pixels sur un trait orange — la longueur d'un saut —, son nombre caché quand le trait est trop court ou qu'il couvrirait une autre étiquette) |
 | Déplacer une copie | Alt + glisser (l'original reste ; un groupe copié devient un nouveau groupe, comme avec Ctrl+D) |
 | Redimensionner | Poignées de l'objet |
 | Créer terrain, liquide, zone | Tracer un rectangle avec l'outil choisi |
