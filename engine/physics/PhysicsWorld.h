@@ -30,6 +30,12 @@ constexpr uint32_t Teammate = 1u << 9;
 constexpr uint32_t NoGrip = 1u << 10;
 /// 2.186: a hit block: a head that strikes it from below hits it (Player::moveAndCollide -> powerHit "bump").
 constexpr uint32_t Bumpable = 1u << 11;
+/// L'Outremonde, étape 3 (game/outremonde/Formes.h): a crack one tile wide, solid for everything but the Mini form.
+constexpr uint32_t MiniPass = 1u << 12;
+/// A wire: it only carries a light body (MoveOptions::light, the Mini form); nothing else ever meets it.
+constexpr uint32_t LightOnly = 1u << 13;
+/// Soft earth: solid for everything but the Foreuse form, which digs it (SoftEarthEntity).
+constexpr uint32_t Soft = 1u << 14;
 }  // namespace ColliderTag
 
 struct Collider {
@@ -48,6 +54,7 @@ struct MoveOptions {
     bool dropThrough = false;   // fall through one-way platforms
     uint32_t ignoreTags = 0;    // colliders with any of these tags are ignored
     bool isEnemy = false;       // enemies collide with EnemyOnly walls
+    bool light = false;         // a light body: the wires (ColliderTag::LightOnly) carry it
 };
 
 struct MoveResult {

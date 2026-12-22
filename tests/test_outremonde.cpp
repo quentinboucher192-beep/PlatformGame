@@ -476,8 +476,15 @@ TEST_CASE("outremonde: the powers open the world in order, and nothing kept is o
     // Everything kept, every balise, with the two powers of the world.
     std::vector<Vec2> targets;
     std::vector<const LevelObject*> what;
+    // (What only a form of Nova reaches — metadata « passages », étape 3 — is walked in test_outremonde_formes.cpp.)
+    std::vector<Rect> behind;
+    if (const Json ps = jfield(jfield(level.metadata, "outremonde"), "passages"); ps.is_array())
+        for (const Json& p : ps)
+            if (const Json r = jfield(p, "rect"); r.is_array() && r.size() == 4)
+                behind.push_back({r[0].get<float>(), r[1].get<float>(), r[2].get<float>(), r[3].get<float>()});
     for (const LevelObject& o : level.objects)
         if (outremonde::keptOnceTaken(o) || o.type == "checkpoint") {
+            if (std::any_of(behind.begin(), behind.end(), [&](const Rect& r) { return r.contains(o.rect.center()); })) continue;
             targets.push_back(o.rect.center());
             what.push_back(&o);
         }

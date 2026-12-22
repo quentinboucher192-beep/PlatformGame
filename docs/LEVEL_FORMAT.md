@@ -439,4 +439,19 @@ Dans la palette : « Tuyau », « Tuyau au plafond », « Brique », « Bloc à 
 Le détecteur de chemins (`LevelAnalyzer`) passe par les tuyaux reliés, compte une brique comme une
 plateforme (cassée par-dessous, traversée par une frappe sismique) et la liane comme une échelle.
 
+### Passages des formes de l'Outremonde (étape 3 de l'Outremonde)
+
+Dans la palette : « Fissure », « Tuyau étroit », « Fil », « Terre meuble ». Dessins :
+`sprites/objects/outremonde_formes.png` (`tools/assetgen/environment/outremonde_formes_art.py`). Dans un niveau
+ordinaire, où Nova n'a aucune forme, ce sont un mur, rien du tout et un bloc plein.
+
+| Objet | Rôle et propriétés |
+|---|---|
+| `crevice` | passage d'une case (16 px) à travers un mur : solide pour tout le monde sauf la forme Mini. `style` : `fissure` (défaut) ou `tuyau`. Plus haut que large, il se dessine debout |
+| `wire` | fil tendu (son bord haut) : plateforme à sens unique que seule la forme Mini sent ; tout le reste passe au travers |
+| `soft_earth` | terre meuble, par cases de 16 px : solide. La forme Foreuse qui la touche y est portée (150 px/s dans toutes les directions, sans gravité) ; chaque case touchée est creusée pour de bon et reste ouverte pour tout le monde |
+
+Le détecteur de chemins (`LevelAnalyzer`) compte la fissure et la terre meuble comme des murs, et ignore le fil :
+il mesure les chemins de Nova elle-même. Règles et tests : [OUTREMONDE.md](OUTREMONDE.md) « Les formes de Nova ».
+
 [← Retour à l'accueil (README)](../README.md)

@@ -150,6 +150,7 @@ Vec2 Player::spriteFeet(float alpha) const {
 
 bool Player::handleMountInteract(GameWorld& w) {
     if (mount_) return dismount(w);
+    if (!outremonde::formeInfo(formes_.current()).mount) return false;  // Outremonde: the Géante rides nothing
     const MountTarget t = findMountTarget(w);
     if (t.parked >= 0) {
         const ParkedMount p = w.parkedMounts()[static_cast<size_t>(t.parked)];

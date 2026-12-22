@@ -173,7 +173,8 @@ partir (« Retour à la carte » pendant la chute) part. La simulation n'est pas
 4. une visite repart de ce qui a été trouvé (objets pris absents, pouvoirs portés, dernière balise ; une tablette
    prise sans son pouvoir reste à prendre) ;
 5. Nova arrive debout et indemne au Seuil et à chaque balise ;
-6. les pouvoirs ouvrent le monde dans l'ordre, et rien de ce qui est gardé n'est hors d'atteinte ;
+6. les pouvoirs ouvrent le monde dans l'ordre, et rien de ce qui est gardé n'est hors d'atteinte
+   (ce que seule une forme atteint est vérifié à part, voir « Les formes de Nova ») ;
 7. dans la vraie boucle du jeu, ce qui est trouvé est gardé d'une visite à la suivante ; une chute ramène Nova
    vivante à la dernière balise, et quitter pendant la chute quitte bien.
 8. `tools/levelgen/outremonde_kept.txt` liste exactement ce que les sauvegardes peuvent nommer dans ce monde
@@ -383,6 +384,96 @@ que la relance n'ait lieu, protégée 2,5 s (apparition de 0,75 s comprise).
 ancienne, hostile), les ordres portés par les entrées, cœurs/vies/bourse (100 éclats, vie perdue, dernière vie,
 sac repris, plume du phénix), le monde construit (une clé par coffre, rien qui ne marche pas), coffre et
 boutique en jeu, et la vraie boucle du jeu d'une visite à la suivante.
+## Les formes de Nova (étape 3)
+
+Dans l'Outremonde, Nova change de forme. Une forme, c'est un passage qu'elle ouvre et une limite qu'elle
+accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est donnée par la Mère-Racine.
+
+### En jeu
+
+* **La roue des formes** : maintenir « Roue des formes » (clavier **C**, manette **L3**, modifiables dans
+  Options → Commandes), pousser une direction, relâcher. Relâcher sans direction : Nova redevient elle-même.
+  À la souris : cliquer la pastille « Forme » en bas de l'écran, puis la forme voulue.
+* La roue et la pastille n'apparaissent qu'une fois la première forme gagnée.
+* La roue est un **papyrus de l'Outremonde** déroulé entre deux rouleaux à cristaux : fibres tissées, bords
+  brûlés où luisent des spores, formes peintes en médaillons d'encre, sceau de cire pour celles qui restent à
+  gagner, feuille d'or autour de la forme en cours. La pastille est une étiquette du même papyrus. Images
+  générées par `tools/assetgen/environment/outremonde_parchemin_art.py` (pièces répétées à un zoom entier).
+* Tant que la roue est ouverte, Nova ne fait rien d'autre (le monde, lui, continue).
+* Pas la place de changer ici (Mini dans une fissure ne peut pas redevenir Nova) : la roue refuse, un son le dit.
+* Après une mort, Nova revient à la balise sous sa propre forme.
+* **Le changement se voit** (0,42 s, affichage seul, la simulation change de forme d'un coup) : la forme quittée
+  se ramasse en boule de lumière, la nouvelle s'en déplie en dépassant un peu sa taille avant de s'y poser.
+* **Une forme garde les pouvoirs et les montures de Nova.** Seule la Géante ne monte aucune créature
+  (`FormeInfo::mount`). En selle, la roue reste fermée : on descend pour changer de forme. Mini sur une
+  créature ne marche pas sur les fils (trop lourd).
+
+| Forme | Ouvre | Limite | Donnée par | État |
+|---|---|---|---|---|
+| Mini (haut) | fissures et tuyaux d'une case, fils | saute moitié moins haut, un coup coûte 2 cœurs | la Mère-Racine (salle `antre`) | jouable |
+| Foreuse (droite) | terre meuble, creusée dans tous les sens | lente hors de la terre, ni saut ni attaque | le Ver des conduits | prête dans le moteur, **hors de portée** tant que son gardien n'existe pas |
+| Boule, Géante, Poisson, Ressort, Ombre, Hélicoptère | — | — | — | à venir : affichées « ? » sur la roue, impossibles à prendre |
+
+### Ce que Mini ouvre dans le monde
+
+`tools/levelgen/outremonde_formes.py`, appelé à la fin de `outremonde.py` (rien de ce qui existait ne bouge,
+aucun identifiant ne change) :
+
+* des **cages** de pierre posées dans des salles (la première au Seuil, avec un bout de tuyau) : des fragments
+  que Nova voit sans pouvoir les prendre ;
+* des **recoins** creusés dans la roche derrière le mur de certaines salles : une fissure ou un tuyau d'une
+  case au ras du sol, une petite salle au bout (fragments, un cœur de cristal dans les deux premiers tuyaux),
+  parfois un **fil** tendu au-dessus d'une fosse de pics. Chaque recoin est une salle cachée de plus
+  (`kind` `cachee`, `acces` `mini`, identifiant `recoin_<x>_<y>` compté depuis le Seuil).
+
+Les passages livrés sont **figés** dans `tools/levelgen/outremonde_formes_livres.txt` (creusements, objets, salles
+cachées) et refaits tels quels à chaque génération : le monde peut grandir sans les déplacer, les sauvegardes
+nomment ce qu'il y a derrière. Sans ce fichier ils sont tirés ; `outremonde.py --freeze` l'écrit à la sortie qui
+les livre et inscrit leurs identifiants dans `outremonde_kept.txt`. Ne jamais le retoucher à la main.
+
+`metadata.outremonde.passages` liste chaque passage (`forme`, `kind`, `mouth` : où Nova se tient devant,
+`dir` : le sens d'entrée, `rect` : ce qui est derrière). La forme donnée par une salle est écrite sur la
+**salle** (`rooms[].forme`), jamais sur l'identifiant du gardien : remplacer la créature ne change rien.
+
+### Les objets (éditeur compris)
+
+| Objet | Rôle |
+|---|---|
+| `crevice` « Fissure » / « Tuyau étroit » (`style` `fissure` ou `tuyau`) | passage d'une case : solide pour tout le monde, sauf Mini |
+| `wire` « Fil » | plateforme que seule Mini sent sous ses pieds |
+| `soft_earth` « Terre meuble » | solide ; la Foreuse y entre et s'y déplace à 150 px/s sans gravité, chaque case touchée reste creusée pour tout le monde |
+
+Dessins : `sprites/objects/outremonde_formes.png` (`tools/assetgen/environment/outremonde_formes_art.py`) ;
+planches de Nova : `sprites/player/nova_mini.png`, `nova_foreuse.png` (`tools/assetgen/characters/nova_formes.py`).
+
+**Versions ×2 / ×4** (docs/ASSET_OVERRIDES.md § 8) : les trois scripts acceptent `--scale 2|4 --out DOSSIER` et
+écrivent l'image seule sous `DOSSIER/sprites/…` (cadres, pivots et clips restent ceux du ×1 ; rien n'est installé :
+elles se proposent par le site). Parchemin et objets : redessinés à cette taille. Mini ×2 : le cadre de Nova
+lui-même ; Mini ×4 et Foreuse : les mêmes pixels affinés (escaliers arrondis), jamais floutés.
+
+### Comment c'est fait
+
+* Tout passe par les **entrées enregistrées** : la commande « Roue des formes » est un bit de plus de
+  l'`InputFrame` (`kFormBit`, après les 21 actions), posé seulement pendant une visite de l'Outremonde ; la
+  souris ne fait qu'écrire ce bit et une direction dans les images suivantes (`ui/screens/OutremondeFormes.cpp`).
+* Une forme remplace la configuration de Nova (taille, vitesses, saut : `formeConfig`), filtre ce qu'elle peut
+  faire et ce qu'elle traverse (`ColliderTag::MiniPass`, `LightOnly`, `Soft`). Code : `game/outremonde/Formes.*`,
+  `FormesEntities.*`, `FormesMonde.*`.
+* Un joueur qui ne possède aucune forme — toute la campagne, les raids, la coop — n'exécute rien de tout
+  cela : versions de simulation et empreintes inchangées.
+* Sauvegarde, clé `formes` (absente tant qu'aucune forme n'est gagnée ; absente, abîmée ou nommant une forme
+  inconnue : état de départ) :
+
+```json
+"formes": {"owned": ["mini"], "current": "mini"}
+```
+
+  Les formes gagnées sont aussi recomptées à chaque arrivée d'après les gardiens vaincus (`taken`) : une
+  sauvegarde d'avant l'étape 3 où la Mère-Racine est déjà battue reçoit Mini.
+
+Vérifications : `./build/bin/cosmic_tests "formes"` (sauvegarde, commande et anciens réglages, roue rejouée à
+l'identique, saut et dégâts de Mini, fissure / fil / terre meuble, récompense de l'antre, et pour **chaque
+passage du monde** : Nova atteint l'entrée, ne prend rien, Mini prend tout et ressort).
 
 ## Le plan en six étapes
 
@@ -443,5 +534,6 @@ Les étapes avancent en même temps, chacune dans son coin, sur la même branche
 * Une entrée de `LIVRES` retouchée à la main (sorte, butin) n'est pas détectée : comme `DELIVERED`, ne jamais la
   modifier.
 * Trois rondes de créatures passent encore sur un coffre ou une clé (r1_3, r5_2, r0_1) : aucune n'y naît.
+* Formes : Mini seulement ; la Foreuse attend son gardien (les Conduits), les six autres sont à venir.
 
 [← Retour à l'accueil (README)](../README.md)
