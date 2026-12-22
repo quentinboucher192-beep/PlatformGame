@@ -37,6 +37,9 @@ constexpr Color kCyan{57, 240, 216, 255};
 constexpr Color kBord{58, 74, 114, 255};
 constexpr float kOuverture = 0.15f;  // a screen just opened does not take the press that opened it
 
+/// A text size that stays readable in a small window (as the bag of the pause does).
+float readable(UIContext& ui, float ref) { return std::max(ref, 11.5f / ui.scale()); }
+
 float lineHeight(UIContext& ui, FontFace face, float size) {
     i18n::Verbatim sample;  // not a text of the game
     return ui.text().measure("Éj", face, ui.s(size)).y;
@@ -137,7 +140,7 @@ public:
         // Measured from the top down; the grid takes what is left.
         const float pad = ui.s(28);
         const float W = std::min(ui.s(1180), ui.screenW() - ui.s(40));
-        const float tfs = 30.0f, dfs = 17.0f, nfs = 20.0f, bfs = 19.0f;
+        const float tfs = 30.0f, dfs = readable(ui, 17.0f), nfs = readable(ui, 20.0f), bfs = readable(ui, 19.0f);
         const float titleH = lineHeight(ui, FontFace::Title, tfs) + ui.s(6), lineH = lineHeight(ui, FontFace::Body, dfs) + ui.s(8);
         const float nameH = lineHeight(ui, FontFace::Bold, nfs) + ui.s(6), btnH = ui.s(48), gap = ui.s(10);
         const float inner = W - 2.0f * pad;
@@ -164,7 +167,7 @@ public:
         ui.label(size, {x1, y + titleH * 0.5f}, nfs, kCyan, Align::Right, FontFace::Bold, VAlign::Middle);
         outremondeLigne(ui, "Ta base", {x0, y + titleH * 0.5f}, tfs, inner - sizeW - ui.s(24), kOr, FontFace::Title);
         y += titleH;
-        const std::string aide = tenu_ >= 0         ? "Choisis une case libre pour le déplacer, ou le meuble lui-même pour le ranger dans le sac."
+        const std::string aide = tenu_ >= 0         ? "Choisis la case où il va, ou « Ranger dans le sac »."
                                  : !choix_.empty()  ? "Choisis une case : le meuble tombe jusqu'au sol, ou sur un autre meuble."
                                  : sortes.empty() && b->etat.meubles.empty() ? "Ton terrain est vide. Les meubles s'achètent à la Brocante, juste à côté."
                                                     : "Choisis un meuble de ton sac pour le poser, ou un meuble posé pour le déplacer ou le ranger.";
@@ -263,41 +266,55 @@ public:
         y += lineH + gap;
         const float bw = std::min(inner, ui.s(260));
         const bool shut = outremondeBouton(ui, "close", {x1 - bw, y, bw, btnH}, "Fermer", true, bfs) && ouvert();
-        // A plan of the base in the bag: the plot grows (order 23), until its largest size.
+        // The piece held goes back into the bag (order 17); else, a plan of the base in the bag: the plot grows (23).
         const int plan = b->planEnSac();
         const float gw2 = std::min(ui.s(320), x1 - bw - gap - x0);
-        if (plan >= 0 && gw2 > ui.s(120) && outremondeBouton(ui, "grow", {x1 - bw - gap - gw2, y, gw2, btnH}, "Agrandir le terrain", true, bfs) && ouvert()) {
+        const Rect second{x1 - bw - gap - gw2, y, gw2, btnH};
+        if (tenu_ >= 0 && tenu_ < static_cast<int>(b->etat.meubles.size()) && gw2 > ui.s(120)) {
+            if (outremondeBouton(ui, "stow", second, "Ranger dans le sac", true, bfs) && ouvert()) {
+                const Pose q = b->etat.meubles[static_cast<size_t>(tenu_)];
+                const int said = b->avisCompte();
+                const size_t count = b->etat.meubles.size();
+                order(outremonde::ranger(q.x, q.y));
+                reussi_ = b->etat.meubles.size() < count;
+                if (b->avisCompte() != said) avis_ = said;
+                tenu_ = -1;
+                g_.uiSound(reussi_ ? "ui_confirm" : "ui_back", 0.6f);
+                ui.setFocus("close");  // (inside the scope « ombase »)
+            }
+        } else if (plan >= 0 && gw2 > ui.s(120) && outremondeBouton(ui, "grow", second, "Agrandir le terrain", true, bfs) && ouvert()) {
             const int said = b->avisCompte();
             const int size = b->etat.niveau;
             order(outremonde::agrandir(plan));
             reussi_ = b->etat.niveau > size;
             if (b->avisCompte() != said) avis_ = said;
-            tenu_ = -1;
             g_.uiSound(reussi_ ? "ui_confirm" : "ui_back", 0.6f);
-            if (b->planEnSac() < 0) ui.setFocus("ombase/close");
+            if (b->planEnSac() < 0) ui.setFocus("close");
         }
         ui.popId();
 
-        // A cell pressed: a piece put down is taken (pressed again: put away); a free cell takes what is held.
+        // A cell pressed: what is held or chosen goes there; else the piece standing there is taken.
         if (pressX >= 0) {
             const int there = b->en(pressX, pressRow);
             const int said = b->avisCompte();
             const outremonde::EtatBase was = b->etat;
-            if (there >= 0 && there == tenu_) {
-                const Pose q = b->etat.meubles[static_cast<size_t>(there)];
-                order(outremonde::ranger(q.x, q.y));
-                tenu_ = -1;
-            } else if (there >= 0) {
-                tenu_ = there;
-                choix_.clear();
-                g_.uiSound("ui_confirm", 0.5f);
-            } else if (tenu_ >= 0) {
+            // The first row of that column that holds nothing (a piece asked on another rests on it).
+            auto above = [&](int sauf) {
+                int r = pressRow;
+                while (r < rows - 1 && b->en(pressX, r) >= 0 && b->en(pressX, r) != sauf) ++r;
+                return r;
+            };
+            if (tenu_ >= 0) {
                 const Pose q = b->etat.meubles[static_cast<size_t>(tenu_)];
-                order(outremonde::bouger(q.x, q.y, pressX, pressRow));
+                if (there == tenu_ && pressX == q.x) g_.uiSound("ui_back", 0.4f);  // put down where it was
+                else order(outremonde::bouger(q.x, q.y, pressX, above(tenu_)));
                 tenu_ = -1;
             } else if (!choix_.empty()) {
-                const auto it = std::find_if(sortes.begin(), sortes.end(), [&](const Sorte& s) { return choix_ == s.m->id; });
-                if (it != sortes.end()) order(outremonde::poser(it->slot, pressX, pressRow));
+                const auto it = std::find_if(sortes.begin(), sortes.end(), [&](const Sorte& k) { return choix_ == k.m->id; });
+                if (it != sortes.end()) order(outremonde::poser(it->slot, pressX, above(-1)));
+            } else if (there >= 0) {
+                tenu_ = there;
+                g_.uiSound("ui_confirm", 0.5f);
             } else {
                 g_.uiSound("ui_back", 0.4f);
             }
@@ -358,7 +375,7 @@ public:
         const float pad = ui.s(28);
         const float W = std::min(ui.s(1000), ui.screenW() - ui.s(40));
         const float inner = W - 2.0f * pad;
-        const float tfs = 28.0f, dfs = 17.0f, nfs = 20.0f, bfs = 18.0f;
+        const float tfs = 28.0f, dfs = readable(ui, 17.0f), nfs = readable(ui, 20.0f), bfs = readable(ui, 18.0f);
         const float titleH = lineHeight(ui, FontFace::Title, tfs) + ui.s(6), lineH = lineHeight(ui, FontFace::Body, dfs) + ui.s(8);
         const float nameH = lineHeight(ui, FontFace::Bold, nfs) + ui.s(6), btnH = ui.s(46), gap = ui.s(10), cg = ui.s(6);
         const int allRows = rows[0] + rows[1];
@@ -498,7 +515,7 @@ public:
         const float pad = ui.s(28);
         const float W = std::min(ui.s(1000), ui.screenW() - ui.s(40));
         const float inner = W - 2.0f * pad;
-        const float tfs = 28.0f, dfs = 17.0f, nfs = 20.0f, bfs = 18.0f;
+        const float tfs = 28.0f, dfs = readable(ui, 17.0f), nfs = readable(ui, 20.0f), bfs = readable(ui, 18.0f);
         const float titleH = lineHeight(ui, FontFace::Title, tfs) + ui.s(6), lineH = lineHeight(ui, FontFace::Body, dfs) + ui.s(8);
         const float nameH = lineHeight(ui, FontFace::Bold, nfs) + ui.s(6), btnH = ui.s(46), gap = ui.s(10), cg = ui.s(6);
         const float fixed = pad + titleH + lineH + gap + /*grid*/ gap + nameH + lineH + lineH + gap + btnH + pad;

@@ -9,6 +9,7 @@
 #include "game/ghost/StartPosStore.h"
 #include "game/enemies/Enemy.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/outremonde/Base.h"
 #include "game/outremonde/Partie.h"
 #include "ui/screens/GameScene.h"
 #include "ui/screens/LevelPowerKeysScene.h"
@@ -161,10 +162,13 @@ void PauseScene::render(float /*alpha*/) {
         const int sp = startPosChoice();
         if (sp > 0) choices = {"Segment", "Startpos"};
         else restartChoice_ = 0;
+        const outremonde::Partie* om = game_.outremondePartie();  // where « Recommencer » really leads
         const std::string help = game_.sectionTraining() ? "Nouvel essai, depuis le début du segment"
                                  : game_.bossTraining()  ? "Le combat reprend depuis le début"
-                                 : game_.inOutremonde()  ? "À la dernière balise, avec tout ce qui a été trouvé"
-                                                         : "Le chrono repart de zéro, au début du niveau";
+                                 : !game_.inOutremonde() ? "Le chrono repart de zéro, au début du niveau"
+                                 : om && om->etat.camp   ? "À ta balise portable, avec tout ce qui a été trouvé"
+                                 : om && om->base && om->base->reveil() ? "À ta base, dans ton lit, avec tout ce qui a été trouvé"
+                                                         : "À la dernière balise, avec tout ce qui a été trouvé";
         if (menu_.restart(help, choices, restartChoice_)) {
             g_.app.popScene();
             if (game_.sectionTraining()) game_.restartFrom(restartChoice_ == 1 ? sp : 0);

@@ -23765,7 +23765,7 @@
     "Vide d'abord ce coffre.": "Empty this chest first.",
     "{0} : posé.": "{0}: placed.",
     "{0} : rangé dans le sac.": "{0}: back in the bag.",
-    "{0} de la base": "Base {0}",
+    "{0} de la base": "{0} of the base",
     "{0} × {1} cases": "{0} × {1} cells",
     "Boire": "Drink",
     "Dormir": "Sleep",
@@ -23791,6 +23791,18 @@
     "Ta vitrine expose le trophée d'un gardien vaincu.": "Your display case shows the trophy of one beaten guardian.",
     "Ta vitrine expose les trophées de {0} gardiens vaincus.": "Your display case shows the trophies of {0} beaten guardians.",
     "Ton terrain est déjà à sa plus grande taille.": "Your plot is already at its largest size.",
-    "Ton terrain s'agrandit : {0} × {1} cases.": "Your plot grows: {0} × {1} cells."
+    "Ton terrain s'agrandit : {0} × {1} cases.": "Your plot grows: {0} × {1} cells.",
+    "Ce meuble se pose au sol, pas sur un autre.": "This piece goes on the ground, not on another one.",
+    "Choisis la case où il va, ou « Ranger dans le sac ».": "Choose the cell it goes to, or \"Put back in the bag\".",
+    "Ranger dans le sac": "Put back in the bag",
+    "Se lever": "Get up",
+    "Tu reviendras ici, à ta base, tant que tu ne te lèves pas de ton lit.": "You will come back here, to your base, until you get up from your bed.",
+    "Tu reviendras ici, à ta base, une fois ta balise portable utilisée.": "You will come back here, to your base, once your portable beacon has been used.",
+    "Tu reviendras à ta dernière balise.": "You will come back to your last beacon.",
+    "Un seul lit sur ton terrain.": "Only one bed on your plot.",
+    "{0} : de retour dans le sac.": "{0}: back in the bag.",
+    "{0} : en place.": "{0}: in place.",
+    "À ta balise portable, avec tout ce qui a été trouvé": "At your portable beacon, with everything you found",
+    "À ta base, dans ton lit, avec tout ce qui a été trouvé": "At your base, in your bed, with everything you found"
   }
 }

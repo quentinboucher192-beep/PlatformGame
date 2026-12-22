@@ -17860,6 +17860,12 @@
    ]
   },
   {
+   "fr": "Ce meuble se pose au sol, pas sur un autre.",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
    "fr": "Ce monde de l'Horloger n'existe pas.",
    "where": [
     "server/src/raidHorloger.ts"
@@ -21473,6 +21479,12 @@
    ]
   },
   {
+   "fr": "Choisis la case où il va, ou « Ranger dans le sac ».",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "Choisis le début et la fin.",
    "where": [
     "server/site/events.js"
@@ -21510,12 +21522,6 @@
   },
   {
    "fr": "Choisis une case du coffre ou du sac : l'objet s'y pose, s'empile ou change de place avec un autre.",
-   "where": [
-    "ui/screens/OutremondeBase.cpp"
-   ]
-  },
-  {
-   "fr": "Choisis une case libre pour le déplacer, ou le meuble lui-même pour le ranger dans le sac.",
    "where": [
     "ui/screens/OutremondeBase.cpp"
    ]
@@ -93537,6 +93543,12 @@
    ]
   },
   {
+   "fr": "Ranger dans le sac",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "Rangée {0} · {1} images",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -103828,6 +103840,12 @@
    "fr": "Se lance, explose : dégâts et roche fissurée brisée.",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Se lever",
+   "where": [
+    "game/outremonde/BaseMonde.cpp"
    ]
   },
   {
@@ -116869,7 +116887,19 @@
    ]
   },
   {
-   "fr": "Tu reviendras ici, à ta base.",
+   "fr": "Tu reviendras ici, à ta base, tant que tu ne te lèves pas de ton lit.",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
+   "fr": "Tu reviendras ici, à ta base, une fois ta balise portable utilisée.",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
+   "fr": "Tu reviendras à ta dernière balise.",
    "where": [
     "game/outremonde/Base.cpp"
    ]
@@ -119108,6 +119138,12 @@
    "fr": "Un seul exemple à la fois : cliquez ici, ou sélectionnez cette attaque, pour voir le sien.",
    "where": [
     "ui/widgets/BossSheetWidgets.cpp"
+   ]
+  },
+  {
+   "fr": "Un seul lit sur ton terrain.",
+   "where": [
+    "game/outremonde/Base.cpp"
    ]
   },
   {
@@ -127951,6 +127987,12 @@
    ]
   },
   {
+   "fr": "{0} : de retour dans le sac.",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
    "fr": "{0} : de {1} à {2}",
    "where": [
     "server/src/creationAssets.ts",
@@ -127973,6 +128015,12 @@
    "fr": "{0} : empreinte impossible",
    "where": [
     "game/online/LevelFingerprint.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : en place.",
+   "where": [
+    "game/outremonde/Base.cpp"
    ]
   },
   {
@@ -128315,21 +128363,9 @@
    ]
   },
   {
-   "fr": "{0} : posé.",
-   "where": [
-    "game/outremonde/Base.cpp"
-   ]
-  },
-  {
    "fr": "{0} : propriété inconnue « {1} »",
    "where": [
     "server/src/siteEditor.ts"
-   ]
-  },
-  {
-   "fr": "{0} : rangé dans le sac.",
-   "where": [
-    "game/outremonde/Base.cpp"
    ]
   },
   {
@@ -135870,6 +135906,18 @@
    "fr": "À SUIVRE.",
    "where": [
     "data/raids/horloger_innomme_generique.json"
+   ]
+  },
+  {
+   "fr": "À ta balise portable, avec tout ce qui a été trouvé",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "À ta base, dans ton lit, avec tout ce qui a été trouvé",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {

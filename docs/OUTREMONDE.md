@@ -517,10 +517,13 @@ trappe, les vend.
   par un plan de la base, donné par chaque gardien vaincu). Ses dalles et sa borne montrent
   jusqu'où il va.
 * **Aménager** : Interagir sur le terrain (là où aucun meuble ne s'utilise) ouvre l'écran de pose, le monde attend
-  dessous. On choisit un meuble du sac puis une case : il **tombe** jusqu'au sol ou sur un autre meuble ; deux meubles
-  ne se chevauchent jamais, aucun ne sort du terrain (« Pas la place ici. »). Un meuble posé se **prend** (une
-  pression), puis se déplace vers une case libre ou se **range dans le sac** (une seconde pression sur lui) ; ce qu'il
-  portait tombe. Les meubles ne sont pas solides : Nova passe devant.
+  dessous. On choisit un meuble du sac puis une case : il **tombe** jusqu'au sol ou sur un autre meuble (une case
+  occupée vise le premier rang libre au-dessus) ; deux meubles ne se chevauchent jamais, aucun ne sort du terrain
+  (« Pas la place ici. »). Seul le **décor** (lampe, plante, tapis, statue…) s'empile : ce qui s'utilise (coffre,
+  lit, fontaine, vitrine, établi…) se pose **au sol**, où Nova l'atteint (« Ce meuble se pose au sol, pas sur un
+  autre. ») ; **un seul lit** par terrain. Un meuble posé se **prend** (une pression), puis se déplace vers une autre
+  case ou revient dans le sac par le bouton **« Ranger dans le sac »** ; ce qu'il portait tombe. Les avis de l'écran
+  ne laissent pas de bulle dans le monde. Les meubles ne sont pas solides : Nova passe devant.
 * **Les coffres de la base** : en bois (12 cases), en fer (24), en cristal (48). Interagir devant un coffre posé ouvre
   son écran : ses cases et celles du sac, un objet puis sa case d'arrivée (déplacer, empiler, échanger), « Trier le
   coffre », « Trier le sac ». Ce sont les conteneurs de l'étape 2 : les mêmes ordres 2 et 3, conteneur 1. Un coffre qui
@@ -539,8 +542,10 @@ trappe, les vend.
   y en a un ; Interagir devant elle (« Regarder ») dit combien elle en expose.
 * **La fontaine** : Interagir devant elle (« Boire ») remet tous les cœurs. **Le lit** : Interagir devant lui
   (« Dormir ») en fait l'endroit où Nova revient (une vie perdue, « Recommencer », la visite suivante), à la place
-  de la dernière balise ; toucher une balise rend le retour à la balise, ranger le lit aussi. Une balise portable
-  posée passe avant le lit. Une pierre de retour
+  de la dernière balise, **tant qu'elle ne se lève pas** : Interagir de nouveau devant le lit (« Se lever ») ou le
+  ranger rend le retour à la dernière balise. Les balises touchées n'y changent rien. Une balise portable posée
+  passe avant le lit, une fois (le lit le dit). L'aide de « Recommencer », dans la pause, dit où l'on revient
+  (balise portable, lit ou dernière balise). Une pierre de retour
   et « Plus de vies » mènent toujours au Seuil. Ces deux gestes sont des pressions d'Interagir, donc dans les
   entrées : aucun ordre de plus.
 * Tout passe par les entrées : l'écran appelle `GameScene::outremondeOrder`, le monde revérifie tout (Nova sur le
@@ -643,9 +648,9 @@ Les étapes avancent en même temps, chacune dans son coin, sur la même branche
 * Une copie d'une créature faite dans l'éditeur d'entités ne garde ni la vitesse de l'onde d'un « slam » ou d'un
   « leap », ni l'annonce d'une « rain » (`AttackDef::toJson`, comme pour les autres boss) : les créatures du jeu,
   elles, ne sont pas touchées.
-* Pas encore de formes ; la base a ses coffres, son lit, sa fontaine et son décor (pas encore d'établi, de vitrine, de
+* La base a ses coffres, son lit, sa fontaine et son décor (pas encore d'établi, de
   serre ni téléporteur) ; l'Épicerie ne vend pas encore la corde ni la friandise. Les objets qui ne marchent pas encore ne se trouvent nulle part (tableau « Les objets »).
-* La revente et « Jeter » sont prévus dans le modèle, pas exposés ; le coffre lié marche mais ne se trouve nulle part.
+* La revente attend les premiers trésors (elle s'allume avec leur `pret`) ; « Jeter » est prévu dans le modèle, pas exposé ; le coffre lié marche mais ne se trouve nulle part.
 * Les ordres donnés depuis la pause ou une boutique ne sont pas enregistrés dans un replay (l'Outremonde n'en
   enregistre pas).
 * Un trou ajouté à une salle livrée peut s'ouvrir sous sa balise (elle garde son nom, au-dessus de la trappe) : vu

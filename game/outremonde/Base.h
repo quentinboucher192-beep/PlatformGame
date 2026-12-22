@@ -87,7 +87,7 @@ struct EtatBase {
     std::vector<Pose> meubles;
     Conteneur lie{kLieCases};
     std::vector<std::string> trophees;  // the guardians whose reward was given (their kind: « aieule_racine »), in order
-    bool dort = false;  // she slept in her bed: she comes back there (until a balise is touched)
+    bool dort = false;  // she sleeps in her bed: she comes back there, until she gets up or puts it away
 
     Json toJson() const;
     /// A damaged or hostile key gives what can be read of it: an unknown piece, one out of the plot or over another
@@ -154,8 +154,10 @@ public:
     bool utiliser(GameWorld& w, int piece);
     /// Where a visit starts when she slept in her bed (the feet, in front of it); none: the last balise.
     std::optional<Vec2> reveil() const;
-    /// A balise was touched: she comes back there again. True when that changed something.
-    bool quitterLit();
+    /// A piece that is used (a chest, the bed, the fountain…) stands on the ground: Nova could not reach it higher.
+    static bool auSol(const Meuble& m);
+    /// Why a piece may not rest at this row ("": it may): what is used on another piece, a second bed.
+    std::string refus(const Meuble& m, int rang, int sauf) const;
     /// The last notice of the base, and how many there were (the screens over the world show it themselves).
     const std::string& avis() const { return avis_; }
     int avisCompte() const { return avisCompte_; }
@@ -170,7 +172,7 @@ private:
     void fermer();
     /// Every piece left hanging falls (after one was taken away or moved).
     void tasser();
-    void dire(GameWorld& w, const std::string& text);
+    void dire(GameWorld& w, const std::string& text, bool bulle = false);
 
     Partie& partie_;
     Rect terrain_{};

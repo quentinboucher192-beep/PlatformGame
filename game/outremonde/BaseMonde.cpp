@@ -148,7 +148,7 @@ void MainEntity::fixedUpdate(GameWorld& w, float) {
             best = d;
             cible_ = static_cast<int>(i);
             box = at;
-            prompt_ = invite(m->usage);
+            prompt_ = m->usage == Usage::Lit && b->etat.dort ? "Se lever" : invite(m->usage);
         }
     }
     if (cible_ < 0) {

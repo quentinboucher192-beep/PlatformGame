@@ -987,7 +987,7 @@
    "ui/screens/AssetUpdateScene.cpp": 1,
    "ui/screens/BossStoryScene.cpp": 1,
    "ui/screens/CoopLobbyScene.cpp": 1,
-   "ui/screens/OutremondeBase.cpp": 5,
+   "ui/screens/OutremondeBase.cpp": 6,
    "ui/screens/OutremondeScreens.cpp": 1,
    "ui/screens/TutorialScenes.cpp": 2,
    "ui/screens/YearReviewScene.cpp": 1,

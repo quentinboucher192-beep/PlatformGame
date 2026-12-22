@@ -64,7 +64,7 @@ EtatBase EtatBase::fromJson(const Json& j) {
             const Meuble* def = m.is_object() ? meuble(jstr(m, "id")) : nullptr;
             if (!def || !cat.objet(def->id) || !x.is_number_integer() || !y.is_number_integer()) continue;
             const int64_t px = x.get<int64_t>(), py = y.get<int64_t>();
-            if (px < 0 || py < 0 || px + def->w > cols || py + def->h > rows) continue;
+            if (px < 0 || py < 0 || px > cols - def->w || py > rows - def->h) continue;
             const bool over = std::any_of(e.meubles.begin(), e.meubles.end(), [&](const Pose& o) {
                 return touche(o, *meuble(o.id), static_cast<int>(px), static_cast<int>(py), def->w, def->h);
             });
@@ -167,13 +167,24 @@ Rect Base::rect(const Pose& p) const {
 }
 
 bool Base::surPlace(const GameWorld& w) const {
-    return placee_ && w.player().alive() && terrain_.expanded(kAutour).intersects(w.player().box);
+    return placee_ && w.player().alive() && terrain().expanded(kAutour).intersects(w.player().box);
 }
 
-void Base::dire(GameWorld& w, const std::string& text) {
+void Base::dire(GameWorld& w, const std::string& text, bool bulle) {
     avis_ = text;
     ++avisCompte_;
-    w.hint(text, 2.6f);
+    if (bulle) w.hint(text, 2.6f);  // (an order of a screen: the screen shows the notice itself, no bubble piles up under it)
+}
+
+bool Base::auSol(const Meuble& m) { return m.usage != Usage::Decor && m.usage != Usage::Statue; }
+
+std::string Base::refus(const Meuble& m, int rang, int sauf) const {
+    // What is used stands on the ground: Nova, on the ground, could not reach it on another piece.
+    if (m.usage == Usage::Lit)
+        for (size_t i = 0; i < etat.meubles.size(); ++i)
+            if (static_cast<int>(i) != sauf && meuble(etat.meubles[i].id)->usage == Usage::Lit) return "Un seul lit sur ton terrain.";
+    if (auSol(m) && rang > 0) return "Ce meuble se pose au sol, pas sur un autre.";
+    return {};
 }
 
 void Base::fermer() {
@@ -202,12 +213,16 @@ bool Base::poser(GameWorld& w, int slot, int x, int y) {
         dire(w, "Pas la place ici.");
         return false;
     }
+    if (const std::string no = refus(*m, at, -1); !no.empty()) {
+        dire(w, no);
+        return false;
+    }
     fermer();  // the list of pieces grows: nothing may point into it
     etat.meubles.push_back({m->id, x, at, Conteneur(m->cases)});
     if (--pile.n <= 0) pile = {};
     partie_.marquer();
     w.playSound("sounds/ui_confirm.wav", 0.6f, 0.9f);
-    dire(w, std::format("{} : posé.", o->name));
+    dire(w, std::format("{} : en place.", o->name));
     return true;
 }
 
@@ -230,10 +245,10 @@ bool Base::ranger(GameWorld& w, int x, int y) {
     const std::string name = o->name;
     etat.meubles.erase(etat.meubles.begin() + i);
     tasser();
-    if (!reveil()) etat.dort = false;  // the bed she slept in is in the bag: the last balise again
+    if (!reveil()) etat.dort = false;  // the bed she sleeps in is in the bag: the last balise again
     partie_.marquer();
     w.playSound("sounds/ui_back.wav", 0.6f, 1.1f);
-    dire(w, std::format("{} : rangé dans le sac.", name));
+    dire(w, std::format("{} : de retour dans le sac.", name));
     return true;
 }
 
@@ -249,6 +264,10 @@ bool Base::bouger(GameWorld& w, int de, int x, int y) {
         return false;
     }
     if (x == p.x && at == p.y) return false;
+    if (const std::string no = refus(*m, at, i); !no.empty()) {
+        dire(w, no);
+        return false;
+    }
     p.x = x;
     p.y = at;
     tasser();  // what stood on it falls
@@ -388,27 +407,30 @@ bool Base::utiliser(GameWorld& w, int piece) {
     Player& nova = w.player();
     if (m->usage == Usage::Fontaine) {
         if (nova.health >= nova.maxHealth()) {
-            dire(w, "Tes cœurs sont déjà pleins.");
+            dire(w, "Tes cœurs sont déjà pleins.", true);
             return true;
         }
         nova.health = nova.maxHealth();
         partie_.marquer();
         w.playSound("sounds/ui_confirm.wav", 0.7f, 1.2f);
-        dire(w, "La fontaine te rend tous tes cœurs.");
+        dire(w, "La fontaine te rend tous tes cœurs.", true);
         return true;
     }
     if (m->usage == Usage::Vitrine) {
         const size_t n = etat.trophees.size();
         dire(w, n == 0 ? std::string("Ta vitrine est vide : bats un gardien pour y mettre son trophée.")
                 : n == 1 ? std::string("Ta vitrine expose le trophée d'un gardien vaincu.")
-                         : std::format("Ta vitrine expose les trophées de {} gardiens vaincus.", n));
+                         : std::format("Ta vitrine expose les trophées de {} gardiens vaincus.", n), true);
         return true;
     }
     if (m->usage == Usage::Lit) {
-        if (!etat.dort) partie_.marquer();
-        etat.dort = true;
-        w.playSound("sounds/ui_confirm.wav", 0.6f, 0.7f);
-        dire(w, "Tu reviendras ici, à ta base.");
+        // Asleep: she comes back here until she gets up (or puts the bed away); the balises change nothing to it.
+        etat.dort = !etat.dort;
+        partie_.marquer();
+        w.playSound("sounds/ui_confirm.wav", 0.6f, etat.dort ? 0.7f : 1.0f);
+        dire(w, !etat.dort ? "Tu reviendras à ta dernière balise."
+                : partie_.etat.camp ? "Tu reviendras ici, à ta base, une fois ta balise portable utilisée."
+                                    : "Tu reviendras ici, à ta base, tant que tu ne te lèves pas de ton lit.", true);
         return true;
     }
     return false;
@@ -422,13 +444,6 @@ std::optional<Vec2> Base::reveil() const {
             return Vec2{at.center().x, at.bottom()};
         }
     return std::nullopt;
-}
-
-bool Base::quitterLit() {
-    if (!etat.dort) return false;
-    etat.dort = false;
-    partie_.marquer();
-    return true;
 }
 
 }  // namespace cosmic::outremonde
