@@ -1204,27 +1204,91 @@ void GameScene::syncPowerKeys() {
 void GameScene::handleEvent(const SDL_Event& e) {
     if (e.type == SDL_EVENT_RENDER_TARGETS_RESET || e.type == SDL_EVENT_RENDER_DEVICE_RESET) {
         if (world_) renderer_.rebuildTerrain(g_.app.renderer(), g_.app.resources(), *world_);
+        dropMapPicture();
     }
     if (e.type == SDL_EVENT_WINDOW_FOCUS_LOST && world_ && world_->state() == WorldState::Playing && !ended_ && !g_.app.headless()) {
         g_.app.pushScene(std::make_unique<PauseScene>(g_, *this));
     }
 }
 
-void GameScene::renderMapView(const Rect& dst, const Rect& win) {
-    if (!world_ || win.w <= 0.0f || win.h <= 0.0f) return;
+void GameScene::drawMapLevel(const WorldView& v) {
     Renderer& r = g_.app.renderer();
-    WorldView v;
-    v.scale = std::min(dst.w / win.w, dst.h / win.h);
-    v.screenW = static_cast<int>(dst.w);
-    v.screenH = static_cast<int>(dst.h);
-    v.topLeft = {win.x - dst.x / v.scale, win.y - dst.y / v.scale};
-    v.origin = dst.pos();
+    const std::function<bool(const Rect&)> shown = [this](const Rect& area) { return explored_.seenAny(area); };
     RenderOptions opt;
     opt.lighting = false;
     opt.mapView = true;
-    r.pushClip(dst);
+    opt.shown = &shown;
+    opt.background = false;  // renderMapView: behind the picture, laid out for the window
     renderer_.render(r, g_.app.resources(), *world_, v, 1.0f, opt);
     r.setView(WorldView{});
+}
+
+void GameScene::renderMapView(const Rect& dst, const Rect& win, const Rect& box, float scale) {
+    if (!world_ || win.w <= 0.0f || win.h <= 0.0f || scale <= 0.0f) return;
+    Renderer& r = g_.app.renderer();
+    const ResourceManager& res = g_.app.resources();
+    MapPicture& p = mapPicture_;
+    ++p.waited;
+    if (p.needed(box, win, scale, world_->shownTime(), res.prefetchPending())) {
+        p.begin(box, win, scale, world_->shownTime());
+        const int w = std::max(1, static_cast<int>(std::ceil(p.cover.w * scale))), h = std::max(1, static_cast<int>(std::ceil(p.cover.h * scale)));
+        if (!p.target || p.target->width() != w || p.target->height() != h) {
+            p.target.reset();
+            p.target = r.createTarget(w, h, false);
+        }
+        const uint64_t missed = Texture::missedDraws();
+        if (p.target) {
+            // As TerrainRenderer::bake: the renderer's own state put aside. The clip in force is the window's (SDL keeps one
+            // per target, and nothing drawn in a map view pushes one); the size drawn into is the target's, wider than the
+            // window perhaps (Renderer::drawWorldTexture skips what is beyond it).
+            SDL_Texture* below = SDL_GetRenderTarget(r.sdl());
+            const float opacity = r.opacity();
+            ShapeListener* listener = r.listener();
+            r.setOpacity(1.0f);
+            r.setListener(nullptr);
+            r.setTarget(p.target);
+            r.refreshOutputSize();
+            SDL_SetRenderDrawColor(r.sdl(), 0, 0, 0, 0);  // the level alone: see-through where it draws nothing
+            SDL_RenderClear(r.sdl());
+            WorldView v;
+            v.scale = scale;
+            v.screenW = w;
+            v.screenH = h;
+            v.topLeft = p.cover.pos();
+            drawMapLevel(v);
+            SDL_SetRenderTarget(r.sdl(), below);
+            r.refreshOutputSize();
+            r.setOpacity(opacity);
+            r.setListener(listener);
+        }
+        p.end(Texture::missedDraws() != missed, res.prefetchPending());
+    }
+    r.pushClip(dst);
+    // The background each frame, laid out for the window as the map always showed it (a sky filling it, far planes that
+    // drift when the map scrolls): a few images. The picture holds the level alone.
+    WorldView v;
+    v.scale = scale;
+    v.screenW = static_cast<int>(dst.w);
+    v.screenH = static_cast<int>(dst.h);
+    v.topLeft = {win.x - dst.x / scale, win.y - dst.y / scale};
+    v.origin = dst.pos();
+    renderer_.renderBackground(r, *world_, v, true);
+    if (p.target) {
+        // Pixel for pixel: the window starts on a whole pixel of the picture (drawPauseMap, MapPicture::coverFor).
+        const float x = std::max(0.0f, std::round((win.x - p.cover.x) * scale)), y = std::max(0.0f, std::round((win.y - p.cover.y) * scale));
+        const SDL_FRect src{x, y, std::min(dst.w, static_cast<float>(p.target->width()) - x), std::min(dst.h, static_cast<float>(p.target->height()) - y)};
+        const SDL_FRect at{dst.x, dst.y, src.w, src.h};
+        // Drawn over nothing, the picture's colours are already multiplied by their opacity: copied as such (a glow added
+        // in it is added to the sky behind). The renderer's own opacity, on the four channels alike.
+        SDL_Texture* t = p.target->sdl();
+        const Uint8 k = static_cast<Uint8>(std::lround(r.opacity() * 255.0f));
+        SDL_SetTextureBlendMode(t, SDL_BLENDMODE_BLEND_PREMULTIPLIED);
+        SDL_SetTextureColorMod(t, k, k, k);
+        SDL_SetTextureAlphaMod(t, k);
+        SDL_RenderTexture(r.sdl(), t, &src, &at);
+    } else {
+        drawMapLevel(v);
+    }
     r.popClip();
 }
 

@@ -66,6 +66,16 @@ void GameRenderer::rebuildTerrain(Renderer& r, ResourceManager& res, const GameW
     parallax_.load(res, lvl.background, lvl.bounds.center().y);
 }
 
+void GameRenderer::renderBackground(Renderer& r, const GameWorld& world, const WorldView& view, bool mapView) {
+    // Background colour + parallax
+    const Color bg = world.level().backgroundColor;
+    if (mapView) r.fillRect({view.origin.x, view.origin.y, static_cast<float>(view.screenW), static_cast<float>(view.screenH)}, bg);
+    else r.fillRect({0, 0, static_cast<float>(r.width()), static_cast<float>(r.height())}, bg);
+    parallax_.update(0.0f);
+    PERF_SCOPE("Rendu : décor de fond");  // 2.143.1: « Rendu » told by its parts (docs/PERFORMANCE.md)
+    parallax_.render(r, view, false);
+}
+
 void GameRenderer::render(Renderer& r, ResourceManager& res, GameWorld& world, const WorldView& view, float alpha,
                           const RenderOptions& opt) {
     const LevelData& lvl = world.level();
@@ -74,15 +84,7 @@ void GameRenderer::render(Renderer& r, ResourceManager& res, GameWorld& world, c
     // The bodies between their last two steps, at their last position after a step that froze them.
     RenderContext ctx{r, res, lights_, world.bodiesAlpha(alpha), world.shownTime(), opt.editor};  // 2.92: the time shown (a held start included)
 
-    // Background colour + parallax
-    Color bg = lvl.backgroundColor;
-    if (opt.mapView) r.fillRect({view.origin.x, view.origin.y, static_cast<float>(view.screenW), static_cast<float>(view.screenH)}, bg);
-    else r.fillRect({0, 0, static_cast<float>(r.width()), static_cast<float>(r.height())}, bg);
-    parallax_.update(0.0f);
-    {
-        PERF_SCOPE("Rendu : décor de fond");  // 2.143.1: « Rendu » told by its parts (docs/PERFORMANCE.md)
-        parallax_.render(r, view, false);
-    }
+    if (opt.background) renderBackground(r, world, view, opt.mapView);
 
     // Secret areas fade the foreground decor covering them.
     std::vector<const SecretAreaEntity*> secrets;
@@ -90,6 +92,11 @@ void GameRenderer::render(Renderer& r, ResourceManager& res, GameWorld& world, c
         if (auto* s = dynamic_cast<const SecretAreaEntity*>(e.get()); s && s->reveal() > 0.0f) secrets.push_back(s);
 
     const Rect vis = view.visibleWorld().expanded(96);
+    auto inView = [&](const Rect& box) { return box.intersects(vis) && (!opt.shown || (*opt.shown)(box)); };
+    auto drawTerrain = [&](const std::string& layerId) {
+        if (opt.shown) terrain_.renderStill(r, layerId, *opt.shown);
+        else terrain_.render(r, layerId);
+    };
     auto drawLayerEntities = [&](const LevelLayer& layer) {
         if (!layer.visible) return;
         PERF_SCOPE("Rendu : objets du niveau");
@@ -97,7 +104,7 @@ void GameRenderer::render(Renderer& r, ResourceManager& res, GameWorld& world, c
             if (e->removed || !e->visible) continue;
             if (e->object().layer != layer.id) continue;
             if (e->drawnOverActors() && !opt.editor) continue;  // 2.72: after the actors (drawActors)
-            if (!e->box.expanded(64).intersects(vis) && e->type() != "moving_platform" && e->type() != "laser") continue;
+            if (!inView(e->box.expanded(64)) && e->type() != "moving_platform" && e->type() != "laser") continue;
             if (layer.foreground && !secrets.empty()) {
                 if (auto* d = dynamic_cast<DecorEntity*>(e.get())) {
                     float fade = 1.0f;
@@ -117,7 +124,7 @@ void GameRenderer::render(Renderer& r, ResourceManager& res, GameWorld& world, c
         PERF_SCOPE("Rendu : personnages et tirs");
         world.particles().render(r, false, view.visibleWorld());
         for (const auto& e : world.enemies())
-            if (e->box.expanded(64).intersects(vis)) {
+            if (inView(e->box.expanded(64))) {
                 e->render(ctx);
                 renderFrozenEnemy(ctx, *e);  // Nova de givre (2.19)
             }
@@ -138,14 +145,14 @@ void GameRenderer::render(Renderer& r, ResourceManager& res, GameWorld& world, c
         // 2.72: what covers the actors (the raids' rising magma): nothing shows through it.
         if (!opt.editor)
             for (const auto& e : world.entities())
-                if (e->drawnOverActors() && !e->removed && e->visible && e->box.expanded(64).intersects(vis)) e->render(ctx);
+                if (e->drawnOverActors() && !e->removed && e->visible && inView(e->box.expanded(64))) e->render(ctx);
     };
 
     for (const auto& layer : lvl.layers) {
         if (layer.foreground) drawActors();
         if (layer.visible) {
             PERF_SCOPE("Rendu : terrain");
-            terrain_.render(r, layer.id);
+            drawTerrain(layer.id);
         }
         drawLayerEntities(layer);
     }
@@ -160,7 +167,7 @@ void GameRenderer::render(Renderer& r, ResourceManager& res, GameWorld& world, c
         const float before = r.opacity();
         r.setOpacity(before * (opt.editor ? 0.6f : behind ? 0.3f : 1.0f));
         for (const auto& layer : lvl.layers)
-            if (layer.visible) terrain_.render(r, layer.id + "#secret");
+            if (layer.visible) drawTerrain(layer.id + "#secret");
         r.setOpacity(before);
     }
 

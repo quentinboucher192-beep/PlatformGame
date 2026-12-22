@@ -13,6 +13,7 @@
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
+#include <functional>
 #include <string>
 #include <thread>
 #include <vector>
@@ -89,8 +90,9 @@ LevelData longGround() {
     return level;
 }
 
-/// The pixels of `layer` drawn by `t` with the view at `x` (world), on a target of the window's size.
-std::vector<uint8_t> drawn(Renderer& r, TerrainRenderer& t, float x) {
+/// The pixels of `layer` drawn by `t` with the view at `x` (world), on a target of the window's size cleared to `bg`;
+/// `shown`: by renderStill().
+std::vector<uint8_t> drawn(Renderer& r, TerrainRenderer& t, float x, const std::function<bool(const Rect&)>* shown = nullptr, Color bg = {10, 20, 30, 255}) {
     TexturePtr target = r.createTarget(320, 180, false);
     WorldView v;
     v.topLeft = {x, 80.0f};
@@ -99,9 +101,10 @@ std::vector<uint8_t> drawn(Renderer& r, TerrainRenderer& t, float x) {
     v.screenH = 180;
     r.setView(v);
     r.setTarget(target);
-    SDL_SetRenderDrawColor(r.sdl(), 10, 20, 30, 255);
+    SDL_SetRenderDrawColor(r.sdl(), bg.r, bg.g, bg.b, 255);
     SDL_RenderClear(r.sdl());
-    t.render(r, "main");
+    if (shown) t.renderStill(r, "main", *shown);
+    else t.render(r, "main");
     SDL_Surface* s = SDL_RenderReadPixels(r.sdl(), nullptr);
     r.setTarget(nullptr);
     std::vector<uint8_t> out;
@@ -299,6 +302,68 @@ TEST_CASE("memory budget: the terrain's chunks are baked when drawn, the same im
     lazy.clear();
     ahead.clear();
     CHECK(Texture::liveCount(Texture::Kind::Terrain) == live0);
+    app.shutdown();
+}
+
+TEST_CASE("memory budget (2.193): the terrain drawn once for the pause map: the baked image, nothing baked nor kept") {
+    Application app;
+    CHECK(initHeadless(app));
+    Renderer& r = app.renderer();
+    ResourceManager& res = app.resources();
+    const LevelData level = longGround();
+    TerrainRenderer baked, still;
+    baked.build(r, res, level);
+    still.build(r, res, level);
+    const size_t live0 = Texture::liveCount(Texture::Kind::Terrain);
+    const std::function<bool(const Rect&)> all = [](const Rect&) { return true; };
+    const Color dark{10, 20, 30, 255}, pale{240, 200, 90, 255};
+    for (float x : {0.0f, 180.0f, 300.0f}) {
+        const std::vector<uint8_t> a = drawn(r, still, x, &all, dark), b = drawn(r, still, x, &all, pale);
+        CHECK(still.chunkCount() == 0);
+        CHECK(Texture::liveCount(Texture::Kind::Terrain) == live0 + baked.chunkCount());
+        const std::vector<uint8_t> c = drawn(r, baked, x);
+        CHECK(!a.empty() && a.size() == b.size() && a.size() == c.size());
+        if (a.size() != b.size() || a.size() != c.size()) break;
+        // A texel's alpha counts twice through a baked chunk (drawn into it, then with it): the see-through pixels (they
+        // change with the background, without being it) are left out, the others the same (2: the blend's rounding).
+        size_t opaque = 0, empty = 0, seeThrough = 0, wrong = 0;
+        for (size_t i = 0; i < a.size(); i += 4) {
+            const bool solid = std::memcmp(&a[i], &b[i], 3) == 0;
+            const bool none = a[i] == dark.r && a[i + 1] == dark.g && a[i + 2] == dark.b;
+            if (!solid && !none) {
+                ++seeThrough;
+                continue;
+            }
+            (solid ? opaque : empty) += 1;
+            for (size_t j = 0; j < 3; ++j)
+                if (std::abs(int(a[i + j]) - int(c[i + j])) > 2) {
+                    ++wrong;
+                    break;
+                }
+        }
+        CHECK(wrong == 0);
+        CHECK(opaque > 320u * 60u && empty > 320u * 40u);
+        CHECK(seeThrough * 10 < a.size() / 4);
+    }
+    // Chunks baked already are drawn as they are: the very same pixels, none more baked, none less.
+    const size_t held = baked.chunkCount();
+    CHECK(held > 0);
+    const std::vector<uint8_t> a = drawn(r, baked, 300.0f, &all), b = drawn(r, baked, 300.0f);
+    CHECK(!a.empty() && a == b);
+    CHECK(baked.chunkCount() == held);
+    // Nothing where it is refused: the left half of the view only (the chunks up to x = 256, their margin included).
+    const std::function<bool(const Rect&)> left = [](const Rect& w) { return w.x < 0.0f; };
+    const std::vector<uint8_t> half = drawn(r, still, 0.0f, &left), whole = drawn(r, still, 0.0f, &all);
+    size_t beyond = 0, before = 0;
+    for (size_t y = 0; y < 180; ++y)
+        for (size_t x = 0; x < 320; ++x) {
+            const uint8_t* q = &half[(y * 320 + x) * 4];
+            const bool none = q[0] == dark.r && q[1] == dark.g && q[2] == dark.b;
+            if (x >= 256) beyond += !none;
+            else before += std::memcmp(q, &whole[(y * 320 + x) * 4], 4) != 0;
+        }
+    CHECK(beyond == 0 && before == 0);
+    CHECK(still.chunkCount() == 0);
     app.shutdown();
 }
 

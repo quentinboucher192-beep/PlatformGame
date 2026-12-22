@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -27,6 +28,11 @@ struct RenderOptions {
     /// telegraphs and the lasting effects that hurt — to fade the blocks of the HUD over them
     /// (Hud::threatProbe). nullptr: none.
     CoverageProbe* threats = nullptr;
+    /// 2.193, display only: the pause map's picture draws nothing whose box (world, as culled) this refuses, and its
+    /// terrain without baking any (TerrainRenderer::renderStill). nullptr: everything in view, as ever.
+    const std::function<bool(const Rect&)>* shown = nullptr;
+    /// 2.193: false, the level alone, over what is already there (the pause map draws the background itself, behind).
+    bool background = true;
 };
 
 /// Display only: the outline of a sheet's silhouettes — each transparent pixel touching an opaque one
@@ -46,6 +52,8 @@ public:
     size_t bakeTerrain(Renderer& r, double budgetMs, const Rect* first = nullptr) { return terrain_.bakeSome(r, budgetMs, first); }
     void rebuildTerrain(Renderer& r, ResourceManager& res, const GameWorld& world);
     void setParallaxReference(float y) { parallax_.setReferenceY(y); }
+    /// The level's background colour and its far planes, laid out for `view` (2.193: the pause map, behind its picture).
+    void renderBackground(Renderer& r, const GameWorld& world, const WorldView& view, bool mapView);
     void render(Renderer& r, ResourceManager& res, GameWorld& world, const WorldView& view, float alpha,
                 const RenderOptions& opt);
     const TerrainRenderer& terrain() const { return terrain_; }

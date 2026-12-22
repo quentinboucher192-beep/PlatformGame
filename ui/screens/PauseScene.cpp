@@ -51,6 +51,7 @@ float readable(UIContext& ui, float ref) { return std::max(ref, 11.5f / ui.scale
 void PauseScene::onEnter() {
     g_.app.audio().setMusicDuck(0.35f);
     g_.uiSound("ui_confirm", 0.5f);
+    game_.dropMapPicture();
     g_.ui.pushId("pause");
     menu_.open(g_.ui, 0.0f);
     g_.ui.popId();
@@ -69,9 +70,18 @@ void PauseScene::onEnter() {
     achInputs_.stats = &liveStats_;
 }
 
-void PauseScene::onExit() { g_.app.audio().setMusicDuck(1.0f); }
+void PauseScene::onExit() {
+    g_.app.audio().setMusicDuck(1.0f);
+    game_.dropMapPicture();
+}
+
+void PauseScene::handleEvent(const SDL_Event& e) {
+    // Only the scene on top is told: the game under the pause has targets of its own to draw again.
+    if (e.type == SDL_EVENT_RENDER_TARGETS_RESET || e.type == SDL_EVENT_RENDER_DEVICE_RESET) game_.handleEvent(e);
+}
 
 void PauseScene::onResume() {
+    game_.dropMapPicture();  // the screen closed may have changed the settings, or been told of a reset in its place
     if (resumeFocus_.empty()) return;
     g_.ui.setFocus(resumeFocus_);
     resumeFocus_.clear();
@@ -375,7 +385,7 @@ void PauseScene::drawMapTab() {
     // words together), the map in the rest.
     struct Entry {
         Color c;
-        int shape;  // 0 dot, 1 square, 2 diamond, 3 flag, 4 ring, 5 triangle
+        int shape;  // 0 dot, 1 square, 2 diamond, 3 flag, 4 ring, 5 triangle, 6 chest, 7 key
         const char* text;
     };
     std::vector<Entry> entries = {{ui.theme().accent, 4, "Vous"},
@@ -385,6 +395,10 @@ void PauseScene::drawMapTab() {
                                   {Color{255, 230, 120, 255}, 0, "Objet au sol"}};
     // 2.192: a bag waits where the last life was lost.
     if (const outremonde::Partie* p = game_.outremondePartie(); p && !p->etat.chutes.empty()) entries.push_back({Color{255, 112, 92, 255}, 5, "Ton sac"});
+    if (game_.outremondePartie()) {  // 2.193: a chest and its key share one colour (bronze here, silver or crystal too)
+        entries.push_back({mapKeyColor("clebronze"), 6, "Coffre fermé"});
+        entries.push_back({mapKeyColor("clebronze"), 7, "Clé"});
+    }
     const float lfs = readable(ui, 16.5f);
     const float lineH = std::max(27.0f * u, ui.text().measure("0", FontFace::Body, ui.s(lfs)).y + 6.0f * u), marker = 16.0f * u;
     std::vector<std::pair<float, float>> pos;
@@ -413,6 +427,8 @@ void PauseScene::drawMapTab() {
             r.fillTriangle({m.x, m.y - s * 1.6f}, {m.x + s * 1.6f, m.y}, {m.x - s * 1.6f, m.y}, e.c);
             r.fillTriangle({m.x - s * 1.6f, m.y}, {m.x + s * 1.6f, m.y}, {m.x, m.y + s * 1.6f}, e.c);
         } else if (e.shape == 5) r.fillTriangle({m.x - s * 1.6f, m.y - s * 1.3f}, {m.x + s * 1.6f, m.y - s * 1.3f}, {m.x, m.y + s * 1.6f}, e.c);
+        else if (e.shape == 6) drawMapChest(r, m, marker * 0.22f, e.c);
+        else if (e.shape == 7) drawMapKey(r, m, marker * 0.22f, e.c);
         else r.fillRect({m.x - s, m.y - s * 1.5f, s * 2, s * 3}, e.c);
         ui.label(e.text, {area.x + pos[i].first + marker + 8.0f * u, m.y}, lfs, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
     }
@@ -426,8 +442,8 @@ void PauseScene::drawMapTab() {
     }
     const Rect mapArea{area.x, area.y, area.w, legendTop - 9.0f * u - area.y};
     if (mapArea.h < 40.0f * u) return;
-    const PauseMapView v = drawPauseMap(ui, *world, game_.explored(), mapArea, [this](const Rect& dst, const Rect& win) { game_.renderMapView(dst, win); },
-                                        mapPan_);
+    const PauseMapView v = drawPauseMap(ui, *world, game_.explored(), mapArea,
+                                        [this](const Rect& dst, const Rect& win, const Rect& box, float scale) { game_.renderMapView(dst, win, box, scale); }, mapPan_);
     mapPannable_ = v.maxPan > v.minPan;
     if (!mapPannable_) return;
     InputManager& in = g_.app.input();

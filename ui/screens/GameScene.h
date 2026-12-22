@@ -198,11 +198,17 @@ public:
     AchievementStats liveAchievementStats() const;
     /// What the player has seen of the level so far (the pause menu's map).
     const ExploredMap& explored() const { return explored_; }
-    /// The level as it is, drawn small in `dst` (the pause map): `win` is the part of the world shown.
-    void renderMapView(const Rect& dst, const Rect& win);
+    /// The level as it is, drawn small in `dst` (the pause map): `win` is the part of the world shown, at `scale`; `box`,
+    /// all that was explored. 2.193: drawn once into a picture kept from one frame to the next (MapPicture).
+    void renderMapView(const Rect& dst, const Rect& win, const Rect& box, float scale);
+    /// Gives the picture's memory back (the pause opens, closes; the graphics card reset).
+    void dropMapPicture() { mapPicture_ = {}; }
+    const MapPicture& mapPicture() const { return mapPicture_; }
 
 private:
     ExploredMap explored_;
+    MapPicture mapPicture_;
+    void drawMapLevel(const WorldView& v);
     void finishRun(bool completed);
     std::string nextLevelId() const;
 

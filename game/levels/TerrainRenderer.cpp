@@ -271,51 +271,12 @@ size_t TerrainRenderer::bakeSome(Renderer& r, double budgetMs, const Rect* first
     return pendingChunks();
 }
 
-void TerrainRenderer::bake(Renderer& r, const Layer& layer, Chunk& chunk, float viewScale) {
+void TerrainRenderer::drawTiles(const Layer& layer, int cx, int cy, const std::function<void(const Texture&, const Rect&, const Rect&)>& out) const {
     const Grid& g = layer.g;
-    const int cx = chunk.cx, cy = chunk.cy;
-    const int chunkPx = kChunkTiles * kTile;
-    const int texSize = chunkPx + 2 * kMargin;
-    // 2.151 (docs/ASSET_OVERRIDES.md « Haute résolution »): the chunk's scale is that of the finest tile set it draws (a
-    // ×2 / ×4 replacement holding its own pixels; one reduced to ×1 counts ×1), no finer than the screen shows the world:
-    // its detail reaches the window, its pixel art stays exact (×1 tiles enlarged by whole texels). ×1: as before.
-    int scale = 1;
-    {
-        auto finer = [&](const TexturePtr& t) {
-            if (t) scale = std::max(scale, t->scale());
-        };
-        for (int ty = cy * kChunkTiles; ty < (cy + 1) * kChunkTiles; ++ty)
-            for (int tx = cx * kChunkTiles; tx < (cx + 1) * kChunkTiles; ++tx)
-                if (const uint8_t m = g.at(tx, ty))
-                    if (const Tileset* ts = tileset(kMaterials[m - 1])) finer(ts->texture);
-        for (const auto& p : layer.plats)
-            if (floorDiv(static_cast<int>(std::floor(p.rect.y / kTile)), kChunkTiles) == cy) finer(platforms_);
-        scale = std::clamp(scale, 1, std::max(1, static_cast<int>(std::ceil(viewScale - 0.01f))));
-    }
-    const float k = static_cast<float>(scale);
-    TexturePtr tex = r.createTarget(texSize, texSize, scale > 1, "<terrain>", scale);
-    if (!tex) return;
-    // 2.143.1: a tile set still waiting for its pixels (decoded by a worker, never at a draw) draws nothing: the chunk is
-    // then not kept, baked again at its next draw (the same image once they are there).
-    const uint64_t missed = Texture::missedDraws();
-    SDL_Texture* below = SDL_GetRenderTarget(r.sdl());  // titan 20: given back (the window, or a target being drawn)
-    // 2.143: baked while a frame is drawn (render): the renderer's own state put aside (an opacity, a listener of the
-    // HUD), the target's view (clip, viewport, scale) being SDL's own for each target.
-    const float opacity = r.opacity();
-    ShapeListener* listener = r.listener();
-    r.setOpacity(1.0f);
-    r.setListener(nullptr);
-    r.setTarget(tex);
-    SDL_SetRenderDrawColor(r.sdl(), 0, 0, 0, 0);
-    SDL_SetRenderDrawBlendMode(r.sdl(), SDL_BLENDMODE_NONE);
-    SDL_RenderClear(r.sdl());
-    const float ox = static_cast<float>(cx * chunkPx - kMargin);
-    const float oy = static_cast<float>(cy * chunkPx - kMargin);
     auto draw = [&](const Tileset& ts, int col, int row, float wx, float wy) {
-        Rect src{static_cast<float>(col * ts.tileSize), static_cast<float>(row * ts.tileSize),
-                 static_cast<float>(ts.tileSize), static_cast<float>(ts.tileSize)};
-        // In the chunk's texels (× its scale): a tile of its own scale is copied texel for texel.
-        r.drawTexture(*ts.texture, &src, {(wx - ox) * k, (wy - oy) * k, kTile * k, kTile * k});
+        const Rect src{static_cast<float>(col * ts.tileSize), static_cast<float>(row * ts.tileSize),
+                       static_cast<float>(ts.tileSize), static_cast<float>(ts.tileSize)};
+        out(*ts.texture, src, {wx, wy, kTile, kTile});
     };
     // Pass 1: tiles + inner corners
     for (int ty = cy * kChunkTiles; ty < (cy + 1) * kChunkTiles; ++ty) {
@@ -367,11 +328,56 @@ void TerrainRenderer::bake(Renderer& r, const Layer& layer, Chunk& chunk, float 
                 int tx = static_cast<int>(std::floor(p.rect.x / kTile)) + i;
                 if (floorDiv(tx, kChunkTiles) != cx) continue;
                 int col = cols == 1 ? 1 : (i == 0 ? 0 : (i == cols - 1 ? 2 : 1));
-                Rect src{col * 16.0f, row * 16.0f, 16, 16};
-                r.drawTexture(*platforms_, &src, {(p.rect.x + i * 16.0f - ox) * k, (p.rect.y - oy) * k, 16 * k, 16 * k});
+                out(*platforms_, {col * 16.0f, row * 16.0f, 16, 16}, {p.rect.x + i * 16.0f, p.rect.y, 16, 16});
             }
         }
     }
+}
+
+void TerrainRenderer::bake(Renderer& r, const Layer& layer, Chunk& chunk, float viewScale) {
+    const Grid& g = layer.g;
+    const int cx = chunk.cx, cy = chunk.cy;
+    const int chunkPx = kChunkTiles * kTile;
+    const int texSize = chunkPx + 2 * kMargin;
+    // 2.151 (docs/ASSET_OVERRIDES.md « Haute résolution »): the chunk's scale is that of the finest tile set it draws (a
+    // ×2 / ×4 replacement holding its own pixels; one reduced to ×1 counts ×1), no finer than the screen shows the world:
+    // its detail reaches the window, its pixel art stays exact (×1 tiles enlarged by whole texels). ×1: as before.
+    int scale = 1;
+    {
+        auto finer = [&](const TexturePtr& t) {
+            if (t) scale = std::max(scale, t->scale());
+        };
+        for (int ty = cy * kChunkTiles; ty < (cy + 1) * kChunkTiles; ++ty)
+            for (int tx = cx * kChunkTiles; tx < (cx + 1) * kChunkTiles; ++tx)
+                if (const uint8_t m = g.at(tx, ty))
+                    if (const Tileset* ts = tileset(kMaterials[m - 1])) finer(ts->texture);
+        for (const auto& p : layer.plats)
+            if (floorDiv(static_cast<int>(std::floor(p.rect.y / kTile)), kChunkTiles) == cy) finer(platforms_);
+        scale = std::clamp(scale, 1, std::max(1, static_cast<int>(std::ceil(viewScale - 0.01f))));
+    }
+    const float k = static_cast<float>(scale);
+    TexturePtr tex = r.createTarget(texSize, texSize, scale > 1, "<terrain>", scale);
+    if (!tex) return;
+    // 2.143.1: a tile set still waiting for its pixels (decoded by a worker, never at a draw) draws nothing: the chunk is
+    // then not kept, baked again at its next draw (the same image once they are there).
+    const uint64_t missed = Texture::missedDraws();
+    SDL_Texture* below = SDL_GetRenderTarget(r.sdl());  // titan 20: given back (the window, or a target being drawn)
+    // 2.143: baked while a frame is drawn (render): the renderer's own state put aside (an opacity, a listener of the
+    // HUD), the target's view (clip, viewport, scale) being SDL's own for each target.
+    const float opacity = r.opacity();
+    ShapeListener* listener = r.listener();
+    r.setOpacity(1.0f);
+    r.setListener(nullptr);
+    r.setTarget(tex);
+    SDL_SetRenderDrawColor(r.sdl(), 0, 0, 0, 0);
+    SDL_SetRenderDrawBlendMode(r.sdl(), SDL_BLENDMODE_NONE);
+    SDL_RenderClear(r.sdl());
+    const float ox = static_cast<float>(cx * chunkPx - kMargin);
+    const float oy = static_cast<float>(cy * chunkPx - kMargin);
+    // In the chunk's texels (× its scale): a tile of its own scale is copied texel for texel.
+    drawTiles(layer, cx, cy, [&](const Texture& t, const Rect& src, const Rect& world) {
+        r.drawTexture(t, &src, {(world.x - ox) * k, (world.y - oy) * k, world.w * k, world.h * k});
+    });
     SDL_SetRenderTarget(r.sdl(), below);
     r.setOpacity(opacity);
     r.setListener(listener);
@@ -431,6 +437,24 @@ void TerrainRenderer::render(Renderer& r, const std::string& layerId) {
         heldBytes -= std::min(heldBytes, oldest->tex->bytes());
         oldest->tex.reset();
         --held;
+    }
+}
+
+void TerrainRenderer::renderStill(Renderer& r, const std::string& layerId, const std::function<bool(const Rect&)>& shown) const {
+    const auto it = chunks_.find(layerId);
+    const auto layer = layers_.find(layerId);
+    if (it == chunks_.end() || layer == layers_.end()) return;
+    const Rect vis = r.view().visibleWorld();
+    const float chunkPx = static_cast<float>(kChunkTiles * kTile);
+    for (const Chunk& c : it->second) {
+        const Rect world{c.cx * chunkPx - kMargin, c.cy * chunkPx - kMargin, chunkPx + 2 * kMargin, chunkPx + 2 * kMargin};
+        if (!world.intersects(vis) || !shown(world)) continue;
+        if (c.tex) {
+            r.drawWorldTexture(*c.tex, nullptr, world);
+            continue;
+        }
+        drawTiles(*layer->second, c.cx, c.cy, [&](const Texture& t, const Rect& src, const Rect& dst) { r.drawWorldTexture(t, &src, dst); });
+        SDL_FlushRenderer(r.sdl());  // SDL never gives back what its longest queue took: a chunk at a time, not a whole world
     }
 }
 
