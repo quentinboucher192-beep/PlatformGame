@@ -30,7 +30,7 @@ def poser(L, rooms):
     assert x0 == R.X0 and "w" not in R.doors, "a door opens in the Seuil's west wall: the plot would stand in the way"
     assert all(hx + 6 <= x0 or x0 + w_tiles <= hx for hx, side in R.holes if side == "s"), "a hole opens under the plot"
     plot = [x0 * T, floor - ROWS * CASE, COLS * CASE, ROWS * CASE]
-    L.obj("om_terrain", plot, oid="terrain_base")
+    L.obj("om_terrain", plot, props={"lieu": "seuil"}, oid="terrain_base")
     x = R.x0 + ETAL
     stall = [x * T + 16, floor - 72, 96, 72]
     L.obj("om_marchand", stall, props={"boutique": "brocante"}, oid="brocante")
