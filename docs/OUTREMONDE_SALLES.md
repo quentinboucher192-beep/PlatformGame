@@ -2,6 +2,8 @@
 
 # L'Outremonde : catalogue des types de salles
 
+**État** : validé par le joueur le 22 décembre 2026. Les choix par défaut de la dernière section sont donc retenus, tant qu'il n'en change pas un. Rien n'est encore construit dans le jeu.
+
 47 types, 141 variantes, 8 familles. **35 types se construisent avec le moteur d'aujourd'hui**, sans rien y ajouter ; 5 attendent des créatures ou un petit réglage, 7 attendent les formes, la base ou les compagnons.
 
 Un type est **une chose à faire**, pas un décor : la région donne le décor, les créatures et la mécanique ; le type donne le but et le geste. Aujourd'hui les cinq modèles de salle ordinaire font presque tous faire la même chose : monter des branches et prendre des éclats.
