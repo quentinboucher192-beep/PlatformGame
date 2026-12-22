@@ -563,7 +563,8 @@
    "game/enemies/PhoenixAttacks.cpp": 1,
    "game/gameplay/entities/ClockworkNature.cpp": 1,
    "game/gameplay/entities/Mechanics8.cpp": 1,
-   "game/gameplay/entities/PlatformEntities.cpp": 3
+   "game/gameplay/entities/PlatformEntities.cpp": 3,
+   "game/outremonde/FormesEntities.cpp": 1
   },
   "sounds/dash.wav": {
    "game/enemies/DragonAttacks.cpp": 2,
@@ -809,7 +810,8 @@
   },
   "sounds/shadow_step.wav": {
    "game/enemies/GuardianAttacks.cpp": 1,
-   "game/enemies/LicheAttacks.cpp": 1
+   "game/enemies/LicheAttacks.cpp": 1,
+   "game/outremonde/Formes.cpp": 1
   },
   "sounds/shell_shatter.wav": {
    "game/enemies/Enemy.cpp": 1,
@@ -1019,6 +1021,7 @@
   "sounds/ui_error.wav": {
    "editors/enemy_editor/EnemyEditorScene.cpp": 1,
    "editors/level_editor/LevelEditorScene.cpp": 1,
+   "game/outremonde/Formes.cpp": 1,
    "ui/screens/AchievementsScene.cpp": 2,
    "ui/screens/BossStatsScene.cpp": 2,
    "ui/screens/BossTrainingScene.cpp": 5,
@@ -1175,6 +1178,12 @@
   "sprites/objects/moving_platform.png": {
    "game/gameplay/entities/PlatformEntities.cpp": 1,
    "game/levels/ObjectTypes.cpp": 1
+  },
+  "sprites/objects/outremonde_parchemin.json": {
+   "ui/screens/OutremondeFormes.cpp": 1
+  },
+  "sprites/objects/outremonde_parchemin.png": {
+   "ui/screens/OutremondeFormes.cpp": 1
   },
   "sprites/objects/phase_wall.png": {
    "game/levels/ObjectTypes.cpp": 1
