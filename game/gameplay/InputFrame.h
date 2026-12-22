@@ -58,6 +58,12 @@ struct InputFrame {
     int8_t moveY = 0;
     uint8_t flags = 0;
     uint8_t choice = 0;
+    /// 2.192, L'Outremonde (docs/OUTREMONDE.md « Le canal des commandes », game/outremonde/Commande.h): an order of the
+    /// player that is not a key — an object used, a pile moved, a purchase. 0 everywhere else: no replay, team nor raid
+    /// format carries it. The world applies it at the step it arrives with (stepWorld); with kCommandStill the step
+    /// applies it and simulates nothing (an order given from the pause or a shop: the world stays where it was).
+    static constexpr uint32_t kCommandStill = 0x80000000u;
+    uint32_t command = 0;
 
     bool operator==(const InputFrame&) const = default;
 

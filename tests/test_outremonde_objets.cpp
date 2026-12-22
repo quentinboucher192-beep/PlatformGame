@@ -1,0 +1,802 @@
+// 2.192: L'Outremonde, étape 2 « Vies et objets » (docs/OUTREMONDE.md) — the catalogue of the objects, the bag, the
+// lives and the purse, the orders that ride on the inputs (InputFrame::command), the chests and their keys as
+// tools/levelgen builds them, the shop.
+
+#include <SDL3/SDL.h>
+
+#include <algorithm>
+#include <cstdio>
+#include <filesystem>
+#include <map>
+#include <set>
+
+#include "engine/audio/AudioSystem.h"
+#include "engine/core/Application.h"
+#include "engine/core/FileUtil.h"
+#include "engine/core/Paths.h"
+#include "engine/resources/ResourceManager.h"
+#include "game/GameServices.h"
+#include "game/content/ContentDatabase.h"
+#include "game/gameplay/GameWorld.h"
+#include "game/gameplay/InputFrame.h"
+#include "game/outremonde/Commande.h"
+#include "ui/screens/OutremondeHud.h"
+#include "game/outremonde/Objets.h"
+#include "game/outremonde/ObjetsMonde.h"
+#include "game/outremonde/Outremonde.h"
+#include "game/outremonde/Partie.h"
+#include "tests/TestFramework.h"
+#include "ui/screens/GameScene.h"
+#include "ui/screens/Navigation.h"
+
+using namespace cosmic;
+using outremonde::Catalogue;
+using outremonde::Commande;
+using outremonde::Conteneur;
+using outremonde::Etat;
+using outremonde::Objet;
+using outremonde::Ordre;
+using outremonde::Partie;
+using outremonde::Pile;
+using outremonde::Save;
+
+namespace {
+constexpr float kDt = 1.0f / 120.0f;
+
+ContentDatabase& content() {
+    static ContentDatabase c;
+    static bool loaded = false;
+    if (!loaded) {
+        c.reload();
+        loaded = true;
+    }
+    return c;
+}
+
+const LevelData& world() {
+    static LevelData level = [] {
+        std::string err;
+        auto l = outremonde::loadLevel(&err);
+        if (!l) std::printf("  Outremonde illisible : %s\n", err.c_str());
+        if (l) outremonde::apply(*l, Save{});  // as a first visit gets it (the crown of 99 lives is added there)
+        return l ? *l : LevelData{};
+    }();
+    return level;
+}
+
+Vec2 feet(const LevelObject& o) { return {o.rect.center().x, o.rect.bottom()}; }
+
+/// A visit of the world as built, with its rules, as GameScene sets it up.
+struct Visite {
+    ResourceManager res;
+    AudioSystem audio;
+    std::unique_ptr<GameWorld> w;
+    std::shared_ptr<Partie> p = std::make_shared<Partie>();
+
+    explicit Visite(const LevelData& level = world()) {
+        res.init(nullptr, &audio);
+        w = std::make_unique<GameWorld>(WorldServices{res, audio, content(), nullptr, 0.0f, 1.0f}, WorldMode::Play);
+        CHECK(w->load(level));
+        w->setTraining(true);
+        w->outremonde = p;
+        p->demarrer(*w, 0);
+    }
+    void step(int n = 1, const InputFrame& f = {}) {
+        for (int i = 0; i < n; ++i) stepWorld(*w, f, kDt);
+    }
+    void order(Commande k) {
+        InputFrame f;
+        f.command = k.surPlace().pack();
+        stepWorld(*w, f, kDt);
+    }
+    void settle(Vec2 at) {
+        w->startAt(at);
+        step(60);
+    }
+    static InputFrame press(Action a, bool up = false) {
+        PlayerInput in;
+        in.pressed[static_cast<int>(a)] = true;
+        in.held[static_cast<int>(a)] = true;
+        if (up) in.held[static_cast<int>(Action::MoveUp)] = true;
+        return InputFrame::fromPlayerInput(in);
+    }
+};
+
+const LevelObject* firstOf(const LevelData& l, const char* type, const char* key = nullptr, const char* value = nullptr) {
+    for (const LevelObject& o : l.objects)
+        if (o.type == type && (!key || o.propStr(key) == value)) return &o;
+    return nullptr;
+}
+}  // namespace
+
+TEST_CASE("outremonde objets: the catalogue — the 54 objects, their icons, what the shops sell") {
+    const Catalogue& cat = Catalogue::jeu();
+    CHECK(cat.objets().size() == 54);
+    std::set<std::string> ids;
+    for (const Objet& o : cat.objets()) {
+        CHECK(!o.id.empty());
+        CHECK(!o.name.empty());
+        CHECK(!o.description.empty());
+        CHECK(!o.where.empty());
+        CHECK(ids.insert(o.id).second);
+        CHECK(o.rang == static_cast<int>(ids.size()) - 1);
+        CHECK(std::find(cat.categories().begin(), cat.categories().end(), o.categorie) != cat.categories().end());
+        CHECK(o.pile >= 0);
+        CHECK(o.pile <= 99);
+        CHECK(cat.objet(o.id) == &o);
+        // The icon of row `rang`, eight frames.
+        CHECK(Catalogue::cell(o, 0.0f) == o.rang * outremonde::kIconFrames);
+        CHECK(Catalogue::cell(o, 0.5f) / outremonde::kIconFrames == o.rang);
+        if (!o.usage.empty() && o.pret) CHECK(o.pile > 0);  // what is used is carried
+    }
+    CHECK(cat.objet("nothing") == nullptr);
+    // The sheet of the icons, as tools/assetgen/outremonde_objets.py writes it: one row each.
+    {
+        ResourceManager res;
+        AudioSystem audio;
+        res.init(nullptr, &audio);
+        const Json anim = Json::parse(FileUtil::readText(Paths::assetsDir() / "animations" / "outremonde_objets.json").value_or("{}"), nullptr, false);
+        CHECK(anim.is_object());
+        const Json clips = jfield(anim, "clips");
+        CHECK(clips.is_object());
+        if (clips.is_object())
+            for (const Objet& o : cat.objets()) {
+                CHECK(clips.contains(o.id));
+                if (clips.contains(o.id)) CHECK(jget<int>(clips[o.id], "row", -1) == o.rang);
+            }
+        std::error_code ec;
+        CHECK(std::filesystem::exists(Paths::assetsDir() / outremonde::kIconSheet, ec));
+        CHECK(std::filesystem::exists(Paths::assetsDir() / outremonde::kHudSheet, ec));
+    }
+    // The shops: known wares, with a price; L'Épicerie de Lumen as designed.
+    CHECK(cat.rangBoutique("epicerie") == 0);
+    CHECK(cat.rangBoutique("nowhere") == -1);
+    const outremonde::Boutique* ep = cat.boutique("epicerie");
+    CHECK(ep != nullptr);
+    if (ep) {
+        CHECK(ep->articles == std::vector<std::string>({"fiole", "gfiole", "etoile", "corde", "bombe", "fgivre", "retour", "friandise"}));
+        int sold = 0;
+        for (const std::string& a : ep->articles) {
+            const Objet* o = cat.objet(a);
+            CHECK(o != nullptr);
+            if (o) CHECK(o->prix > 0);
+            sold += o && o->pret ? 1 : 0;
+        }
+        CHECK(sold >= 5);
+    }
+    CHECK(outremonde::nombre(0) == "0");
+    CHECK(outremonde::nombre(999) == "999");
+    CHECK(outremonde::nombre(1240) == "1 240");
+    CHECK(outremonde::nombre(1234567) == "1 234 567");
+}
+
+TEST_CASE("outremonde objets: a container — piles to their limit, moved, merged, swapped, sorted, saved") {
+    const Catalogue& cat = Catalogue::jeu();
+    const int pile = cat.objet("fiole")->pile;
+    CHECK(pile >= 2);
+    Conteneur c(4);
+    CHECK(c.videEntier());
+    CHECK(c.ajouter(cat, "fiole", pile + 1) == 0);
+    CHECK((c.cases[0] == Pile{"fiole", pile}));
+    CHECK((c.cases[1] == Pile{"fiole", 1}));
+    CHECK(c.compte("fiole") == pile + 1);
+    CHECK(c.ajouter(cat, "nothing", 1) == 1);  // unknown: never in
+    CHECK(c.ajouter(cat, "eclat", 5) == 5);    // shards are the purse's, a relic is not carried
+    CHECK(c.place(cat, "fiole", 1000) == pile - 1 + 2 * pile);
+    CHECK(c.ajouter(cat, "fiole", 1000) == 1000 - (pile - 1 + 2 * pile));
+    CHECK(c.place(cat, "bombe", 1) == 0);
+    CHECK(!c.retirer("fiole", 4 * pile + 1));
+    CHECK(c.compte("fiole") == 4 * pile);
+    CHECK(c.retirer("fiole", 3 * pile + 1));
+    CHECK((c.cases[0] == Pile{"fiole", pile - 1}));
+    CHECK(c.cases[1].vide());
+    // Moving: to a free slot, onto the same object (what does not fit stays), onto another (swapped).
+    CHECK(c.ajouter(cat, "bombe", 2) == 0);  // slot 1
+    CHECK(c.deplacer(cat, 0, c, 3));
+    CHECK(c.cases[0].vide());
+    CHECK((c.cases[3] == Pile{"fiole", pile - 1}));
+    CHECK(c.deplacer(cat, 3, c, 1));  // swapped with the bombs
+    CHECK((c.cases[1] == Pile{"fiole", pile - 1}));
+    CHECK((c.cases[3] == Pile{"bombe", 2}));
+    CHECK(c.ajouter(cat, "fiole", 2) == 0);  // one joins the pile, one in slot 0
+    CHECK((c.cases[0] == Pile{"fiole", 1}));
+    CHECK(c.deplacer(cat, 0, c, 1) == false);  // a full pile takes nothing
+    c.cases[1].n = pile - 1;
+    c.cases[0].n = 3;
+    CHECK(c.deplacer(cat, 0, c, 1));
+    CHECK(c.cases[1].n == pile);
+    CHECK(c.cases[0].n == 2);
+    CHECK(!c.deplacer(cat, 2, c, 0));   // nothing there
+    CHECK(!c.deplacer(cat, 0, c, 0));   // onto itself
+    CHECK(!c.deplacer(cat, 0, c, 9));   // out of the container
+    CHECK(!c.deplacer(cat, -1, c, 0));
+    Conteneur other(2);
+    CHECK(c.deplacer(cat, 3, other, 1));  // to another container (a chest, étape 4)
+    CHECK((other.cases[1] == Pile{"bombe", 2}));
+    CHECK(c.cases[3].vide());
+    // Sorted: merged, in the order of the catalogue, from the first slot.
+    Conteneur s(6);
+    s.cases[5] = {"fiole", 1};
+    s.cases[3] = {"bombe", 1};
+    s.cases[1] = {"fiole", 2};
+    s.trier(cat);
+    const bool fioleFirst = cat.objet("fiole")->rang < cat.objet("bombe")->rang;
+    CHECK((s.cases[fioleFirst ? 0 : 1] == Pile{"fiole", 3}));
+    CHECK((s.cases[fioleFirst ? 1 : 0] == Pile{"bombe", 1}));
+    CHECK(s.cases[2].vide());
+    // Saved and read again; a hostile list gives what can be read.
+    CHECK(Conteneur::fromJson(cat, s.toJson(), 6).cases == s.cases);
+    const Json bad = Json::parse(R"([[0,"fiole",9999],[1,"nothing",1],[99,"bombe",1],[-1,"bombe",1],[2,"bombe",0],"x",[3],[3,"bombe",2],[3,"fiole",1],[4,"eclat",5]])");
+    const Conteneur r = Conteneur::fromJson(cat, bad, 6);
+    CHECK((r.cases[0] == Pile{"fiole", pile}));
+    CHECK(r.cases[1].vide());
+    CHECK(r.cases[2].vide());
+    CHECK((r.cases[3] == Pile{"bombe", 2}));
+    CHECK(r.cases[4].vide());
+    CHECK(Conteneur::fromJson(cat, Json("x"), 6).videEntier());
+    CHECK(Conteneur::fromJson(cat, Json(), 100000).taille() <= outremonde::kCasesMax);
+    Conteneur g(4);
+    g.cases[3] = {"fiole", 1};
+    g.agrandir(2);
+    CHECK(g.taille() == 4);  // never shrinks
+    g.agrandir(8);
+    CHECK(g.taille() == 8);
+    CHECK((g.cases[3] == Pile{"fiole", 1}));
+}
+
+TEST_CASE("outremonde objets: what the save keeps — written and read, a save of the step before, a hostile one") {
+    Etat e;
+    e.vies = 7;
+    e.bourse = 345;
+    e.ramasses = 1234;
+    e.coeurs = 2;
+    e.sante = 4;
+    e.rapide = "fiole";
+    e.sac.cases[5] = {"bombe", 3};
+    e.chutes.push_back({120.0f, 340.0f, {{"fiole", 2}, {"clebronze", 1}}});
+    e.annonce = 2;
+    e.auSeuil = true;
+    const Etat back = Etat::fromJson(e.toJson(), 0);
+    CHECK(back == e);
+    CHECK(back.chutes.size() == 1);
+    CHECK(back.chutes[0].id() == "sac_120_340");
+    // No key (a save of the step before): the state of a first visit, the shards already taken in the purse.
+    const Etat first = Etat::fromJson(Json(), 37);
+    CHECK(first.vies == outremonde::kViesDepart);
+    CHECK(first.bourse == 37);
+    CHECK(first.ramasses == 37);
+    CHECK(first.sac.taille() == outremonde::kSacCases);
+    CHECK(first.sac.videEntier());
+    // Hostile: every value in its range, unknown objects dropped.
+    const Json bad = Json::parse(R"({"vies":999,"bourse":-5,"ramasses":"x","coeurs":50,"sante":-3,"rapide":"clebronze","cases":100000,
+        "sac":[[0,"fiole",1]],"chutes":[{"x":1e30,"y":0,"piles":[["fiole",1]]},{"x":5,"y":6,"piles":[["nothing",1],["fiole",100000]]},7],
+        "annonce":77,"au_seuil":"yes"})");
+    const Etat h = Etat::fromJson(bad, 0);
+    CHECK(h.vies == outremonde::kViesMax);
+    CHECK(h.bourse == 0);
+    CHECK(h.ramasses == 0);
+    CHECK(h.coeurs == outremonde::kCoeursMax - outremonde::kCoeursDepart);
+    CHECK(h.sante == 0);
+    CHECK(h.rapide.empty());  // a key is not used
+    CHECK(h.sac.taille() == outremonde::kSacMax);
+    CHECK(h.sac.compte("fiole") == 1);
+    CHECK(h.chutes.size() == 1);
+    if (h.chutes.size() == 1) CHECK(h.chutes[0].piles == std::vector<Pile>({{"fiole", Catalogue::jeu().objet("fiole")->pile}}));
+    CHECK(h.annonce == 3);
+    CHECK(!h.auSeuil);
+    CHECK(Etat::fromJson(Json::parse(R"({"vies":0})"), 0).vies == 1);
+    // The whole save carries it under « objets »; a save without it reads as before.
+    Save s;
+    s.objets = e.toJson();
+    CHECK(Etat::fromJson(Save::fromJson(s.toJson()).objets, 0) == e);
+    CHECK(!Save::fromJson(Save{}.toJson()).objets.is_object());
+}
+
+TEST_CASE("outremonde objets: an order rides on the input of its step — packed, applied, the world still when asked") {
+    for (const Commande k : {Commande::utiliser(outremonde::kSac, 23), Commande::deplacer(outremonde::kSac, 47, outremonde::kCoffreOuvert, 95),
+                             Commande::trier(1), Commande::acheter(3, 7), Commande::rapide(255), Commande::jeter(0, 5).surPlace()}) {
+        const Commande b = Commande::unpack(k.pack());
+        CHECK(b.ordre == k.ordre);
+        CHECK(b.a == k.a);
+        CHECK(b.b == k.b);
+        CHECK(b.c == k.c);
+        CHECK(b.immobile == k.immobile);
+    }
+    CHECK(Commande{}.pack() == 0u);
+    CHECK((Commande::trier(0).surPlace().pack() & InputFrame::kCommandStill) != 0u);
+    if (world().objects.empty()) return;
+    Visite v;
+    v.step(60);
+    Partie& p = *v.p;
+    const Catalogue& cat = p.catalogue();
+    p.etat.sac.ajouter(cat, "fiole", 2);
+    p.etat.sac.ajouter(cat, "bombe", 1);
+    // Still: the order is applied, nothing of the world moves.
+    const float t = v.w->time();
+    const Vec2 at = v.w->player().center();
+    v.order(Commande::deplacer(outremonde::kSac, 0, outremonde::kSac, 10));
+    CHECK((p.etat.sac.cases[10] == Pile{"fiole", 2}));
+    CHECK(p.etat.sac.cases[0].vide());
+    CHECK(v.w->time() == t);
+    CHECK(v.w->player().center() == at);
+    CHECK(p.prendModifie());
+    v.order(Commande::trier(outremonde::kSac));
+    CHECK(!p.etat.sac.cases[0].vide());
+    CHECK(!p.etat.sac.cases[1].vide());
+    CHECK(p.etat.sac.cases[10].vide());
+    // Not still: the same order with a step of the world.
+    InputFrame f;
+    f.command = Commande::deplacer(outremonde::kSac, 0, outremonde::kSac, 5).pack();
+    stepWorld(*v.w, f, kDt);
+    CHECK(v.w->time() > t);
+    CHECK(!p.etat.sac.cases[5].vide());
+    // Orders that name nothing change nothing.
+    const Json before = p.etat.toJson();
+    v.order(Commande::deplacer(outremonde::kSac, 200, outremonde::kSac, 3));
+    v.order(Commande::deplacer(outremonde::kSac, 5, 9, 3));
+    v.order(Commande::deplacer(outremonde::kSac, 5, outremonde::kCoffreOuvert, 0));  // no chest open
+    v.order(Commande::utiliser(outremonde::kSac, 200));
+    v.order(Commande::utiliser(7, 0));
+    v.order(Commande::trier(9));
+    v.order(Commande::acheter(0, 0));  // not at the shop
+    v.order(Commande::acheter(200, 200));
+    v.order(Commande::rapide(200));
+    v.order(Commande::jeter(0, 0));
+    InputFrame junk;
+    junk.command = 0x7F123456u | InputFrame::kCommandStill;
+    stepWorld(*v.w, junk, kDt);
+    CHECK(p.etat.toJson() == before);
+    // Another step of the plan takes its own range of orders.
+    int got = 0;
+    p.surOrdre(Ordre::Base, static_cast<Ordre>(31), [&](GameWorld&, Commande k) { got = k.a * 100 + k.b; });
+    Commande base;
+    base.ordre = static_cast<Ordre>(17);
+    base.a = 4;
+    base.b = 2;
+    v.order(base);
+    CHECK(got == 402);
+    // The quick object: chosen by an order, used with Haut + Interagir.
+    int slot = -1;
+    for (int i = 0; i < p.etat.sac.taille(); ++i)
+        if (p.etat.sac.cases[static_cast<size_t>(i)].id == "fiole") slot = i;
+    CHECK(slot >= 0);
+    v.order(Commande::rapide(slot));
+    CHECK(p.etat.rapide == "fiole");
+    v.w->player().health = 1;
+    v.step(1, Visite::press(Action::Interact, true));
+    CHECK(v.w->player().health == 2);
+    CHECK(p.etat.sac.compte("fiole") == 1);
+    v.order(Commande::rapide(255));
+    CHECK(p.etat.rapide.empty());
+}
+
+TEST_CASE("outremonde objets: hearts, lives and the purse — 100 shards a life, a life lost, the last one") {
+    if (world().objects.empty()) return;
+    const Catalogue& cat = Catalogue::jeu();
+    {
+        Visite v;
+        Partie& p = *v.p;
+        Player& nova = v.w->player();
+        CHECK(nova.maxHealth() == outremonde::kCoeursDepart);
+        CHECK(nova.health == outremonde::kCoeursDepart);
+        CHECK(p.etat.vies == outremonde::kViesDepart);
+        // A life every 100 shards picked up; spending never delays the next one.
+        p.gagnerEclats(*v.w, 99);
+        CHECK(p.etat.vies == 5);
+        CHECK(p.versVie() == 99);
+        p.etat.bourse = 0;  // all spent
+        p.gagnerEclats(*v.w, 1);
+        CHECK(p.etat.vies == 6);
+        CHECK(p.etat.bourse == 1);
+        CHECK(p.versVie() == 0);
+        p.gagnerEclats(*v.w, 250);
+        CHECK(p.etat.vies == 8);
+        p.gagnerEclats(*v.w, 1000);
+        CHECK(p.etat.vies == 18);
+        CHECK(p.etat.bourse == 1251);
+        // 99 at most: there Nova wears the crown of stars, and loses it with a life.
+        CHECK(outremonde::kViesMax == 99);
+        const outremonde::CouronneEntity* crown = nullptr;
+        for (const auto& e : v.w->entities())
+            if (const auto* c = dynamic_cast<const outremonde::CouronneEntity*>(e.get())) crown = c;
+        CHECK(crown != nullptr);
+        v.step(2);
+        if (crown) CHECK(!crown->portee());
+        p.etat.vies = 98;
+        p.gagnerEclats(*v.w, 300);
+        CHECK(p.etat.vies == 99);
+        v.step(2);
+        if (crown) {
+            CHECK(crown->portee());
+            CHECK(std::abs(crown->box.center().x - v.w->player().box.center().x) < 0.01f);
+            CHECK(crown->box.bottom() <= v.w->player().box.y + 6.0f);
+        }
+        p.etat.vies = 98;
+        v.step(2);
+        if (crown) CHECK(!crown->portee());
+        p.etat.bourse = 1251;
+        // A shard of the world, picked up by walking on it.
+        const LevelObject* shard = firstOf(world(), "shard");
+        CHECK(shard != nullptr);
+        if (shard) {
+            const int before = p.etat.bourse;
+            v.w->startAt(feet(*shard) + Vec2{0.0f, 4.0f});
+            v.step(40);
+            CHECK(p.etat.bourse > before);
+        }
+        // Four fragments make a heart, up to ten; the crystal hearts count with them.
+        CHECK(p.donner(*v.w, "frecep", 3) == 0);
+        CHECK(p.coeursMax() == 3);
+        CHECK(p.donner(*v.w, "frecep", 1) == 0);
+        CHECK(p.coeursMax() == 4);
+        CHECK(p.etat.sac.compte("frecep") == 0);
+        v.step(1);
+        CHECK(nova.maxHealth() == 4);
+        CHECK(nova.health == 4);
+        nova.bonusHealth += 1;  // a crystal heart taken (CollectibleEntity)
+        v.step(1);
+        CHECK(p.coeursMax() == 5);
+        CHECK(nova.maxHealth() == 5);
+        // The objects used.
+        p.etat.sac = Conteneur(outremonde::kSacCases);
+        p.donner(*v.w, "fiole", 2);
+        p.donner(*v.w, "gfiole", 1);
+        p.donner(*v.w, "etoile", 1);
+        p.donner(*v.w, "clebronze", 1);
+        nova.health = nova.maxHealth();
+        v.order(Commande::utiliser(outremonde::kSac, 0));  // full hearts: kept
+        CHECK(p.etat.sac.compte("fiole") == 2);
+        nova.health = 1;
+        v.order(Commande::utiliser(outremonde::kSac, 0));
+        CHECK(nova.health == 2);
+        CHECK(p.etat.sac.compte("fiole") == 1);
+        v.order(Commande::utiliser(outremonde::kSac, 1));
+        CHECK(nova.health == nova.maxHealth());
+        CHECK(p.etat.sac.compte("gfiole") == 0);
+        p.etat.vies = outremonde::kViesMax;
+        v.order(Commande::utiliser(outremonde::kSac, 2));  // every life already
+        CHECK(p.etat.sac.compte("etoile") == 1);
+        p.etat.vies = 3;
+        v.order(Commande::utiliser(outremonde::kSac, 2));
+        CHECK(p.etat.vies == 4);
+        CHECK(p.etat.sac.compte("etoile") == 0);
+        v.order(Commande::utiliser(outremonde::kSac, 3));  // a key is not used
+        CHECK(p.etat.sac.compte("clebronze") == 1);
+        // A stone of return: the next arrival is at the Seuil, with everything carried.
+        p.donner(*v.w, "retour", 1);
+        CHECK(p.suite() == Partie::Suite::Aucune);
+        for (int i = 0; i < p.etat.sac.taille(); ++i)
+            if (p.etat.sac.cases[static_cast<size_t>(i)].id == "retour") v.order(Commande::utiliser(outremonde::kSac, i));
+        CHECK(p.suite() == Partie::Suite::Retour);
+        CHECK(p.etat.auSeuil);
+        CHECK(p.etat.sac.compte("retour") == 0);
+        CHECK(p.etat.sac.compte("clebronze") == 1);
+    }
+    auto die = [](Visite& v) {
+        v.step(120);
+        v.w->player().kill(*v.w);
+        for (int i = 0; i < 1800 && v.p->suite() == Partie::Suite::Aucune && !(v.w->player().alive() && i > 0); ++i) v.step();
+    };
+    {
+        // No heart left: a life less, back to the last balise (the scene makes the visit again), nothing else lost.
+        Visite v;
+        Partie& p = *v.p;
+        p.etat.bourse = 101;
+        p.donner(*v.w, "fiole", 2);
+        die(v);
+        CHECK(p.suite() == Partie::Suite::Balise);
+        CHECK(p.etat.vies == outremonde::kViesDepart - 1);
+        CHECK(p.etat.bourse == 101);
+        CHECK(p.etat.sac.compte("fiole") == 2);
+        CHECK(p.etat.chutes.empty());
+        CHECK(p.etat.annonce == 1);
+        CHECK(p.prendModifie());
+        // The next visit starts from it, with every heart.
+        Visite next;
+        next.p->etat = Etat::fromJson(p.etat.toJson(), 0);
+        next.p->demarrer(*next.w, 0);
+        CHECK(next.p->etat.vies == outremonde::kViesDepart - 1);
+        CHECK(next.w->player().health == next.w->player().maxHealth());
+        CHECK(next.p->etat.annonce == 0);
+    }
+    {
+        // The last life: the Seuil with five lives, half the purse, the bag left where she fell.
+        Visite v;
+        Partie& p = *v.p;
+        p.etat.vies = 1;
+        p.etat.bourse = 101;
+        p.donner(*v.w, "fiole", 2);
+        p.donner(*v.w, "clebronze", 1);
+        v.step(120);
+        const Vec2 where = v.w->player().feet();
+        die(v);
+        CHECK(p.suite() == Partie::Suite::Seuil);
+        CHECK(p.etat.vies == outremonde::kViesDepart);
+        CHECK(p.etat.bourse == 50);
+        CHECK(p.etat.sac.videEntier());
+        CHECK(p.etat.chutes.size() == 1);
+        if (p.etat.chutes.size() != 1) return;
+        CHECK(std::abs(p.etat.chutes[0].x - where.x) < 2.0f);
+        CHECK(std::abs(p.etat.chutes[0].y - where.y) < 2.0f);
+        // The next visit: the bag waits there, and comes back whole when she walks on it.
+        Save s;
+        s.objets = p.etat.toJson();
+        LevelData level = world();
+        outremonde::apply(level, s);
+        const std::string id = p.etat.chutes[0].id();
+        const LevelObject* bag = level.findObject(id);
+        CHECK(bag != nullptr);
+        if (!bag) return;
+        CHECK(bag->type == outremonde::kSacTombe);
+        Visite next(level);
+        next.p->etat = Etat::fromJson(s.objets, 0);
+        next.p->demarrer(*next.w, 0);
+        next.p->donner(*next.w, "bombe", 1);
+        next.w->startAt(feet(*bag));
+        next.step(60);
+        CHECK(next.p->etat.chutes.empty());
+        CHECK(next.p->etat.sac.compte("fiole") == 2);
+        CHECK(next.p->etat.sac.compte("clebronze") == 1);
+        CHECK(next.p->etat.sac.compte("bombe") == 1);
+    }
+    {
+        // The phoenix feather: she rises where she stood, no life lost.
+        Visite v;
+        Partie& p = *v.p;
+        p.donner(*v.w, "plume", 1);
+        die(v);
+        CHECK(p.suite() == Partie::Suite::Aucune);
+        CHECK(p.etat.vies == outremonde::kViesDepart);
+        CHECK(p.etat.sac.compte("plume") == 0);
+        CHECK(v.w->player().alive());
+        CHECK(v.w->player().health == 1);
+    }
+    (void)cat;
+}
+
+TEST_CASE("outremonde objets: the world as built — chests, their keys, the shop; only what works is found or sold") {
+    const LevelData& level = world();
+    if (level.objects.empty()) return;
+    const Catalogue& cat = Catalogue::jeu();
+    std::map<std::string, int> chests, keys;
+    std::set<std::string> found, ids;
+    int shops = 0;
+    for (const LevelObject& o : level.objects) {
+        if (o.type == outremonde::kCoffre) {
+            CHECK(ids.insert(o.id).second);
+            CHECK(o.id.rfind("coffre_", 0) == 0);
+            const std::string sorte = o.propStr("sorte");
+            CHECK(!Partie::cle(sorte).empty());
+            ++chests[Partie::cle(sorte)];
+            const std::vector<Pile> loot = outremonde::butin(o);
+            CHECK(!loot.empty());
+            for (const Pile& p : loot) {
+                const Objet* obj = cat.objet(p.id);
+                CHECK(obj != nullptr);
+                if (!obj) continue;
+                if (!obj->pret) std::printf("  %s tient %s, dont l'effet ne marche pas encore\n", o.id.c_str(), p.id.c_str());
+                CHECK(obj->pret);
+                CHECK(p.n >= 1);
+                CHECK(p.id != Partie::cle(sorte));  // never its own key
+                found.insert(p.id);
+                ++keys[p.id];
+            }
+            CHECK(outremonde::objetGarde(o));
+            CHECK(outremonde::keptOnceTaken(o));
+            CHECK(outremonde::resteVisible(o));
+        } else if (o.type == outremonde::kObjet) {
+            CHECK(ids.insert(o.id).second);
+            CHECK(o.id.rfind("objet_", 0) == 0);
+            const Objet* obj = cat.objet(o.propStr("objet"));
+            CHECK(obj != nullptr);
+            if (!obj) continue;
+            CHECK(obj->pret);
+            CHECK(obj->pile > 0);
+            found.insert(obj->id);
+            ++keys[obj->id];
+            CHECK(outremonde::keptOnceTaken(o));
+            CHECK(!outremonde::resteVisible(o));
+        } else if (o.type == outremonde::kMarchand) {
+            ++shops;
+            CHECK(cat.rangBoutique(o.propStr("boutique")) >= 0);
+            const outremonde::Layout lay = outremonde::Layout::of(level);
+            const int room = lay.roomAt(o.rect.center());
+            CHECK(room >= 0);
+            if (room >= 0) CHECK(lay.rooms[static_cast<size_t>(room)].id == "seuil");
+        }
+    }
+    CHECK(shops == 1);
+    CHECK(chests["clebronze"] >= 4);
+    CHECK(chests["cleargent"] >= 3);
+    CHECK(chests["clecristal"] >= 1);
+    for (const auto& [key, n] : chests) {
+        if (keys[key] < n) std::printf("  %d coffres pour %d %s\n", n, keys[key], key.c_str());
+        CHECK(keys[key] >= n);  // a key for every chest (the skeleton key is a bonus)
+    }
+    // What a shop sells works; what neither a shop nor the world gives is listed (docs/OUTREMONDE.md keeps the list).
+    std::set<std::string> sold;
+    for (const outremonde::Boutique& b : cat.boutiques())
+        for (const std::string& a : b.articles)
+            if (const Objet* o = cat.objet(a); o && o->pret) sold.insert(a);
+    for (const Objet& o : cat.objets()) {
+        const bool source = found.contains(o.id) || sold.contains(o.id) || o.id == "eclat" || o.id == "recep";
+        if (o.pret && !source) std::printf("  %s marche mais ne se trouve nulle part\n", o.id.c_str());
+        CHECK((!o.pret || source));
+    }
+    // Every type of the step is known to the world's factory.
+    for (const char* type : {outremonde::kCoffre, outremonde::kObjet, outremonde::kSacTombe, outremonde::kMarchand, outremonde::kCouronne})
+        CHECK(EntityFactory::knows(type));
+}
+
+TEST_CASE("outremonde objets: a chest opens with its key, stays open; an object lying there is taken; the shop sells") {
+    const LevelData& level = world();
+    if (level.objects.empty()) return;
+    const LevelObject* chest = firstOf(level, outremonde::kCoffre, "sorte", "bois");
+    const LevelObject* key = firstOf(level, outremonde::kObjet, "objet", "clebronze");
+    const LevelObject* shop = firstOf(level, outremonde::kMarchand);
+    CHECK(chest && key && shop);
+    if (!chest || !key || !shop) return;
+    Visite v;
+    Partie& p = *v.p;
+    std::set<std::string> collected;
+    v.w->eventObserver = [&](const std::string& src, const std::string& trig) {
+        if (trig == "collected") collected.insert(src);
+    };
+    // No key: it stays shut.
+    v.settle(feet(*chest));
+    const int purse = p.etat.bourse;
+    v.step(1, Visite::press(Action::Interact));
+    v.step(30);
+    CHECK(!collected.contains(chest->id));
+    CHECK(p.etat.sac.videEntier());
+    // The key lying in another room, then the chest.
+    v.w->startAt(feet(*key));
+    v.step(40);
+    CHECK(collected.contains(key->id));
+    CHECK(p.etat.sac.compte("clebronze") == 1);
+    v.settle(feet(*chest));
+    v.step(1, Visite::press(Action::Interact));
+    v.step(30);
+    CHECK(collected.contains(chest->id));
+    CHECK(p.etat.sac.compte("clebronze") == 0);
+    int shards = 0;
+    for (const Pile& loot : outremonde::butin(*chest)) {
+        if (loot.id == "eclat") shards += loot.n;
+        else CHECK(p.etat.sac.compte(loot.id) == loot.n);
+    }
+    CHECK(p.etat.bourse == purse + shards);
+    // Opened for good: the next visit shows it open, and it gives nothing twice.
+    Save s;
+    s.taken = {chest->id, key->id};
+    LevelData next = level;
+    outremonde::apply(next, s);
+    CHECK(next.findObject(key->id) == nullptr);
+    const LevelObject* open = next.findObject(chest->id);
+    CHECK(open != nullptr);
+    if (open) {
+        Visite again(next);
+        again.p->donner(*again.w, "clebronze", 1);
+        again.settle(feet(*open));
+        again.step(1, Visite::press(Action::Interact));
+        again.step(30);
+        CHECK(again.p->etat.sac.compte("clebronze") == 1);
+        CHECK(again.p->etat.bourse == 0);
+    }
+    // The shop: only there, only with the shards, only what works.
+    const Catalogue& cat = p.catalogue();
+    const outremonde::Boutique& ep = cat.boutiques()[0];
+    const int fiole = static_cast<int>(std::find(ep.articles.begin(), ep.articles.end(), "fiole") - ep.articles.begin());
+    const int prix = cat.objet("fiole")->prix;
+    p.etat.sac = Conteneur(outremonde::kSacCases);
+    p.etat.bourse = 2 * prix + 1;
+    v.order(Commande::acheter(0, fiole));  // far from the shop
+    CHECK(p.etat.sac.videEntier());
+    std::string opened;
+    v.w->eventObserver = [&](const std::string& src, const std::string& trig) {
+        if (trig == outremonde::kOuvrirBoutique) opened = src;
+    };
+    v.settle(feet(*shop));
+    v.step(1, Visite::press(Action::Interact));
+    CHECK(opened == shop->id);
+    CHECK(p.aLaBoutique(*v.w, 0));
+    v.order(Commande::acheter(0, fiole));
+    v.order(Commande::acheter(0, fiole));
+    CHECK(p.etat.sac.compte("fiole") == 2);
+    CHECK(p.etat.bourse == 1);
+    v.order(Commande::acheter(0, fiole));  // not enough shards
+    CHECK(p.etat.sac.compte("fiole") == 2);
+    CHECK(p.etat.bourse == 1);
+    p.etat.bourse = 100000;
+    for (int i = 0; i < static_cast<int>(ep.articles.size()); ++i) {
+        const Objet* o = cat.objet(ep.articles[static_cast<size_t>(i)]);
+        const int before = p.etat.bourse;
+        v.order(Commande::acheter(0, i));
+        CHECK((p.etat.bourse < before) == (o && o->pret));  // what does not work yet is not sold
+    }
+    // A full bag refuses the purchase and keeps the shards.
+    p.etat.sac = Conteneur(outremonde::kSacCases);
+    for (Pile& c : p.etat.sac.cases) c = {"clebronze", cat.objet("clebronze")->pile};
+    const int kept = p.etat.bourse;
+    v.order(Commande::acheter(0, fiole));
+    CHECK(p.etat.bourse == kept);
+    // She walks away: the shop is closed to her orders.
+    v.w->startAt(feet(*chest));
+    v.step(60);
+    p.etat.sac = Conteneur(outremonde::kSacCases);
+    v.order(Commande::acheter(0, fiole));
+    CHECK(p.etat.sac.videEntier());
+}
+
+// The real game loop (headless): the HUD, the save written as it goes, a purchase ordered as the shop's screen does,
+// a life lost that starts the visit again.
+TEST_CASE("outremonde objets: lives, purse and bag are kept from a visit to the next (headless game loop)") {
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
+    std::error_code ec;
+    std::filesystem::remove(Save::file(), ec);
+    Application app;
+    AppConfig cfg;
+    cfg.headless = true;
+    cfg.width = 960;
+    cfg.height = 540;
+    cfg.vsync = false;
+    CHECK(app.init(cfg));
+    {
+        GameServices g(app);
+        g.loadAll();
+        std::unique_ptr<Scene> scene = makeOutremonde(g);
+        CHECK(scene != nullptr);
+        if (!scene) {
+            app.shutdown();
+            return;
+        }
+        GameScene* game = static_cast<GameScene*>(scene.get());
+        app.pushScene(std::move(scene));
+        app.runFrames(20);
+        Partie* p = game->outremondePartie();
+        GameWorld* w = game->world();
+        CHECK(p && w);
+        if (p && w) {
+            CHECK(w->outremonde.get() == p);
+            CHECK(w->player().maxHealth() == outremonde::kCoeursDepart);
+            const LevelObject* shop = firstOf(w->level(), outremonde::kMarchand);
+            CHECK(shop != nullptr);
+            const Catalogue& cat = p->catalogue();
+            const outremonde::Boutique& ep = cat.boutiques()[0];
+            const int fiole = static_cast<int>(std::find(ep.articles.begin(), ep.articles.end(), "fiole") - ep.articles.begin());
+            p->gagnerEclats(*w, 150);
+            if (shop) {
+                w->startAt(feet(*shop));
+                app.runFrames(30);
+                game->outremondeOrder(Commande::acheter(0, fiole).pack());
+            }
+            app.runFrames(3);
+            Etat saved = Etat::fromJson(Save::load().objets, 0);
+            CHECK(saved.vies == outremonde::kViesDepart + 1);
+            CHECK(saved.bourse == 150 - cat.objet("fiole")->prix);
+            CHECK(saved.sac.compte("fiole") == 1);
+            CHECK(!game->outremondeLeaving());
+            // No heart left: the visit starts again from the save, a life less.
+            w->player().kill(*w);
+            for (int i = 0; i < 60 && Etat::fromJson(Save::load().objets, 0).vies != outremonde::kViesDepart; ++i) app.runFrames(10);
+            for (int i = 0; i < 60 && app.topScene() == game; ++i) app.runFrames(10);  // the fall, then the visit made again
+            app.runFrames(60);
+            saved = Etat::fromJson(Save::load().objets, 0);
+            CHECK(saved.vies == outremonde::kViesDepart);
+            CHECK(saved.sac.compte("fiole") == 1);
+            GameScene* again = dynamic_cast<GameScene*>(app.topScene());
+            CHECK(again != nullptr);
+            if (again && again->outremondePartie() && again->world()) {
+                CHECK(again->outremondePartie()->etat.vies == outremonde::kViesDepart);
+                CHECK(again->outremondePartie()->etat.sac.compte("fiole") == 1);
+                CHECK(again->world()->player().alive());
+                CHECK(again->world()->player().health == again->world()->player().maxHealth());
+            }
+        }
+        while (app.topScene()) {
+            app.popScene();
+            app.runFrames(2);
+        }
+    }
+    app.shutdown();
+    std::filesystem::remove(Save::file(), ec);
+}

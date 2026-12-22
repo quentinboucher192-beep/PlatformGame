@@ -231,6 +231,18 @@
    "game/gameplay/WorldFx.cpp": 2,
    "ui/screens/TutorialScenes.cpp": 4
   },
+  "animations/outremonde_coffre.json": {
+   "game/outremonde/ObjetsMonde.cpp": 1
+  },
+  "animations/outremonde_couronne.json": {
+   "game/outremonde/ObjetsMonde.cpp": 1
+  },
+  "animations/outremonde_objets.json": {
+   "game/outremonde/ObjetsMonde.cpp": 1
+  },
+  "animations/outremonde_sac.json": {
+   "game/outremonde/ObjetsMonde.cpp": 1
+  },
   "animations/pelerin_fx.json": {
    "game/raid/InnommeRoutine.cpp": 1
   },
@@ -525,16 +537,19 @@
   },
   "sounds/collect_orb.wav": {
    "game/gameplay/entities/Mechanics8.cpp": 1,
-   "game/gameplay/entities/PickupEntities.cpp": 4
+   "game/gameplay/entities/PickupEntities.cpp": 4,
+   "game/outremonde/Partie.cpp": 2
   },
   "sounds/collect_relic.wav": {
    "game/gameplay/GameWorld.cpp": 1,
    "game/gameplay/entities/Mechanics3.cpp": 1,
-   "game/gameplay/entities/PickupEntities.cpp": 1
+   "game/gameplay/entities/PickupEntities.cpp": 1,
+   "game/outremonde/ObjetsMonde.cpp": 3
   },
   "sounds/collect_shard.wav": {
    "game/gameplay/entities/Mechanics8.cpp": 1,
    "game/gameplay/entities/PickupEntities.cpp": 1,
+   "game/outremonde/Partie.cpp": 1,
    "ui/screens/SettingsScene.cpp": 1
   },
   "sounds/crumble.wav": {
@@ -613,6 +628,7 @@
   },
   "sounds/freeze.wav": {
    "game/gameplay/entities/ClockworkTime.cpp": 1,
+   "game/outremonde/Partie.cpp": 1,
    "game/player/PlayerActions.cpp": 1,
    "game/powers/PowersSanctuary.cpp": 1,
    "game/raid/ColosseRoutine.cpp": 2
@@ -649,7 +665,8 @@
   },
   "sounds/heart_pickup.wav": {
    "game/enemies/EnemyMechanics.cpp": 1,
-   "game/gameplay/entities/PickupEntities.cpp": 1
+   "game/gameplay/entities/PickupEntities.cpp": 1,
+   "game/outremonde/Partie.cpp": 3
   },
   "sounds/ice_floor.wav": {
    "game/enemies/GuardianAttacks.cpp": 1
@@ -953,9 +970,11 @@
    "game/player/Player.cpp": 1
   },
   "sounds/ui_back.wav": {
+   "game/outremonde/ObjetsMonde.cpp": 1,
    "ui/screens/AssetUpdateScene.cpp": 1,
    "ui/screens/BossStoryScene.cpp": 1,
    "ui/screens/CoopLobbyScene.cpp": 1,
+   "ui/screens/OutremondeScreens.cpp": 1,
    "ui/screens/TutorialScenes.cpp": 2,
    "ui/screens/YearReviewScene.cpp": 1,
    "ui/widgets/CosmicFrame.cpp": 1,
@@ -984,6 +1003,7 @@
    "ui/screens/LevelPowerKeysScene.cpp": 4,
    "ui/screens/NotificationsScene.cpp": 1,
    "ui/screens/OnlineRankingScene.cpp": 2,
+   "ui/screens/OutremondeScreens.cpp": 4,
    "ui/screens/PauseMenu.cpp": 1,
    "ui/screens/PauseScene.cpp": 1,
    "ui/screens/PlanetMapScene.cpp": 1,
@@ -1015,6 +1035,7 @@
    "ui/screens/BossTrainingScene.cpp": 1,
    "ui/screens/CompanionScene.cpp": 1,
    "ui/screens/OnlineRankingScene.cpp": 1,
+   "ui/screens/OutremondeScreens.cpp": 1,
    "ui/screens/PauseMenu.cpp": 6,
    "ui/screens/PlanetMapScene.cpp": 1,
    "ui/screens/ReplayScene.cpp": 2,
@@ -1034,6 +1055,7 @@
    "game/player/PlayerMount.cpp": 1
   },
   "sounds/wave_cast.wav": {
+   "game/outremonde/Partie.cpp": 1,
    "game/powers/PowersNew.cpp": 1
   },
   "sounds/wave_hit.wav": {
@@ -1493,6 +1515,12 @@
   },
   "ui/menu_icons.png": {
    "ui/widgets/CosmicStyle.cpp": 1
+  },
+  "ui/outremonde_hud.png": {
+   "ui/screens/OutremondeHud.h": 1
+  },
+  "ui/outremonde_objets.png": {
+   "game/outremonde/Objets.h": 1
   },
   "ui/planets/sun.png": {
    "ui/screens/EventIntroScene.cpp": 1,

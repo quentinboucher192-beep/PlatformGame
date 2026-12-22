@@ -5,6 +5,7 @@
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
 #include "engine/core/Paths.h"
+#include "game/outremonde/ObjetsMonde.h"
 
 namespace cosmic::outremonde {
 
@@ -78,6 +79,7 @@ Json Save::toJson() const {
     }
     runs.push_back(n);
     j["map"] = {{"columns", mapCols}, {"rows", mapRows}, {"runs", std::move(runs)}};
+    if (objets.is_object()) j["objets"] = objets;
     if (formes.owned != 0) j["formes"] = formes.toJson();  // étape 3 (absent: no form won)
     return j;
 }
@@ -95,6 +97,7 @@ Save Save::fromJson(const Json& j) {
                 s.powers.size() < 64)
                 s.powers.push_back(v.get<std::string>());
     if (const std::string b = jstr(j, "checkpoint"); goodId(b)) s.balise = b;
+    if (const Json o = jfield(j, "objets"); o.is_object()) s.objets = o;
     s.formes = FormesSave::fromJson(jfield(j, "formes"));  // étape 3
     const Json m = jfield(j, "map");
     const int cols = jget<int>(m, "columns", 0), rows = jget<int>(m, "rows", 0);
@@ -166,7 +169,7 @@ int Save::visitedOf(const Layout& layout, const std::string& kind) const {
 
 bool keptOnceTaken(const LevelObject& o) {
     return o.type == "shard" || o.type == "heart_container" || o.type == "power_unlock" || o.type == "relic" ||
-           (o.type == "enemy" && o.prop<bool>("boss", false));
+           (o.type == "enemy" && o.prop<bool>("boss", false)) || objetGarde(o);  // étape 2: chests opened, objects taken
 }
 
 Start apply(LevelData& level, const Save& s) {
@@ -178,6 +181,7 @@ Start apply(LevelData& level, const Save& s) {
         // A tablet noted taken without its power (the game stopped between the two, a field dropped): still there to take.
         if (o.type == "power_unlock" && std::find(s.powers.begin(), s.powers.end(), o.propStr("power")) == s.powers.end()) return false;
         if (s.taken.contains(o.id) && keptOnceTaken(o)) {
+            if (resteVisible(o)) return false;  // étape 2: an opened chest stays there, open
             if (o.type == "heart_container") st.hearts += std::max(1, o.prop<int>("hearts", 1));
             if (o.type == "shard") ++st.shards;
             return true;
@@ -203,6 +207,7 @@ Start apply(LevelData& level, const Save& s) {
         for (const EventAction& a : e.actions)
             if (LevelObject* o = a.type == "spawn" ? level.findObject(a.target) : nullptr) o->props["hidden"] = false;
     }
+    appliquerObjets(level, s);  // étape 2: chests opened, bags left on the ground
     for (const std::string& p : s.powers)
         if (given.contains(p) && std::find(level.startPowers.begin(), level.startPowers.end(), p) == level.startPowers.end())
             level.startPowers.push_back(p);

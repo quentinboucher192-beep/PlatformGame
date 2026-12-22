@@ -1,0 +1,17 @@
+{
+  "texture": "sprites/objects/outremonde_coffre.png",
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "pivot": [16, 32],
+  "clips": {
+    "bois_ferme": {"row": 0, "count": 8, "fps": 8, "loop": true},
+    "bois_ouvre": {"row": 1, "count": 8, "fps": 14, "loop": false},
+    "bois_ouvert": {"row": 2, "count": 8, "fps": 8, "loop": true},
+    "fer_ferme": {"row": 3, "count": 8, "fps": 8, "loop": true},
+    "fer_ouvre": {"row": 4, "count": 8, "fps": 14, "loop": false},
+    "fer_ouvert": {"row": 5, "count": 8, "fps": 8, "loop": true},
+    "cristal_ferme": {"row": 6, "count": 8, "fps": 8, "loop": true},
+    "cristal_ouvre": {"row": 7, "count": 8, "fps": 14, "loop": false},
+    "cristal_ouvert": {"row": 8, "count": 8, "fps": 8, "loop": true}
+  }
+}
