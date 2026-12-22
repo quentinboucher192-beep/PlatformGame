@@ -1,6 +1,6 @@
 #include "game/gameplay/Hud.h"
 
-#include "game/outremonde/HudObjets.h"
+#include "ui/screens/OutremondeHud.h"
 
 #include <algorithm>
 #include <format>

@@ -20,7 +20,7 @@
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/outremonde/Commande.h"
-#include "game/outremonde/HudObjets.h"
+#include "ui/screens/OutremondeHud.h"
 #include "game/outremonde/Objets.h"
 #include "game/outremonde/ObjetsMonde.h"
 #include "game/outremonde/Outremonde.h"

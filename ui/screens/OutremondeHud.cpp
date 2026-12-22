@@ -1,4 +1,4 @@
-#include "game/outremonde/HudObjets.h"
+#include "ui/screens/OutremondeHud.h"
 
 #include <algorithm>
 #include <string>

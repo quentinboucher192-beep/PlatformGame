@@ -5,10 +5,11 @@
 #include <vector>
 
 #include "engine/core/Easing.h"
+#include "engine/core/I18n.h"
 #include "game/GameServices.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/outremonde/Commande.h"
-#include "game/outremonde/HudObjets.h"
+#include "ui/screens/OutremondeHud.h"
 #include "game/outremonde/Partie.h"
 #include "ui/screens/GameScene.h"
 #include "ui/screens/PauseMenu.h"
@@ -31,7 +32,10 @@ constexpr Color kBord{58, 74, 114, 255};
 
 float readable(UIContext& ui, float ref) { return std::max(ref, 11.5f / ui.scale()); }
 float width(UIContext& ui, const std::string& t, FontFace face, float size) { return ui.text().measure(t, face, ui.s(size)).x; }
-float lineHeight(UIContext& ui, FontFace face, float size) { return ui.text().measure("Éj", face, ui.s(size)).y; }
+float lineHeight(UIContext& ui, FontFace face, float size) {
+    i18n::Verbatim sample;  // not a text of the game
+    return ui.text().measure("Éj", face, ui.s(size)).y;
+}
 
 /// One line, fitted then shortened to `room` pixels, its middle at `pos.y`.
 void ligne(UIContext& ui, const std::string& t, Vec2 pos, float size, float room, Color c, FontFace face = FontFace::Body, Align a = Align::Left) {
@@ -94,7 +98,7 @@ bool drawOutremondeSac(GameServices& g, GameScene& game, PauseMenu& menu, Outrem
         std::vector<PauseMenu::Chip> chips;
         chips.push_back({0, Color::white(), std::to_string(std::max(0, nova.health)) + "/" + std::to_string(nova.maxHealth()), "cœurs"});
         chips.push_back({8, kOr, std::to_string(p->etat.vies) + "/" + std::to_string(outremonde::kViesMax), "vies"});
-        chips.push_back({3, Color::white(), outremonde::nombre(p->etat.bourse), "éclats dans la bourse"});
+        chips.push_back({3, Color::white(), outremonde::nombre(p->etat.bourse), "éclats dans la bourse", false});  // a number: written the English way in English
         chips.push_back({10, Color{120, 230, 140, 255}, std::to_string(used) + "/" + std::to_string(p->etat.sac.taille()), "cases prises"});
         menu.chips(chips);
     }

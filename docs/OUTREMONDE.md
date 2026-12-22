@@ -198,7 +198,7 @@ Conteneurs : 0 le sac, 1 le coffre ouvert devant Nova (`Partie::coffreOuvert`, q
 | `game/outremonde/Partie.h` | les règles d'une visite (`Partie`) et ce que la sauvegarde en garde (`Etat`) |
 | `game/outremonde/Commande.h` | les ordres et leur codage |
 | `game/outremonde/ObjetsMonde.h` | les objets du monde : `om_coffre`, `om_objet`, `om_sac`, `om_marchand` |
-| `game/outremonde/HudObjets.h` | le haut de l'écran |
+| `ui/screens/OutremondeHud.h` | le haut de l'écran |
 | `ui/screens/OutremondeScreens.h` | l'onglet « Sac » de la pause, l'écran d'une boutique |
 | `tools/levelgen/outremonde_om_objets.py` | coffres, clés et Épicerie, posés après tout le reste (rien d'autre ne bouge) |
 

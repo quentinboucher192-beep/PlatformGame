@@ -1508,7 +1508,7 @@
    "ui/widgets/CosmicStyle.cpp": 1
   },
   "ui/outremonde_hud.png": {
-   "game/outremonde/HudObjets.h": 1
+   "ui/screens/OutremondeHud.h": 1
   },
   "ui/outremonde_objets.png": {
    "game/outremonde/Objets.h": 1
