@@ -83,6 +83,23 @@ private:
     void markChanged(const std::string& label);
     void applyJson(const Json& j);
     void rebuildPreview();
+    /// 2.189: the library's pictures of the objects the game draws (no image of their own) asked for by the last frames,
+    /// a few made each time (outside the drawing of a frame).
+    void buildLibraryIcons();
+    /// 2.189: the picture of palette entry `i` in the library and its card (`src`: its part of the texture): its own
+    /// image (an animation strip's first frame), Nova for the start, else the object drawn by the game (null until made).
+    TexturePtr libraryPicture(int i, Rect& src);
+
+public:
+    /// Tests (2.189): palette entry `i` shows a picture in the library (its drawing by the game made when asked for).
+    bool libraryPictureForTest(int i) {
+        Rect src;
+        if (libraryPicture(i, src)) return true;
+        buildLibraryIcons();
+        return libraryPicture(i, src) != nullptr;
+    }
+
+private:
     void testPlay(bool fromCamera);
     void testFrom(Vec2 feet);
     /// 2.184: the selection's menu at `at` (screen), `w` the world point of « Coller ici » / « Tester d'ici ».
@@ -450,6 +467,8 @@ private:
     Vec2 dragStartWorld_, dragStartScreen_;
     Vec2 dragAccum_;
     int resizeHandle_ = -1;
+    std::map<int, TexturePtr> libIcons_;  // 2.189: palette entry → its picture drawn by the game (null: none could be)
+    std::set<int> libIconsWanted_;
     bool dragCopied_ = false;  // 2.189: Alt+drag: the selection was copied at the first step, the copies move
     std::vector<std::pair<Vec2, Vec2>> guides_;  // 2.189: the alignment guides of the move (world segments)
     bool handleHover_ = false;  // 2.188: the mouse over an orange handle of the selection (the bar's hint)

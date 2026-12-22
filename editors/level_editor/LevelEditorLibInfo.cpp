@@ -67,6 +67,34 @@ void LevelEditorScene::openLibInfo(int palette, const std::string& enemy) {
     });
 }
 
+TexturePtr LevelEditorScene::libraryPicture(int i, Rect& src) {
+    const auto& pal = ObjectTypes::palette();
+    const ObjectTypeInfo* t = i >= 0 && i < static_cast<int>(pal.size()) ? ObjectTypes::find(pal[static_cast<size_t>(i)].type) : nullptr;
+    if (!t) return nullptr;
+    TexturePtr tex;
+    if (t->id == "player_start")  // a marker of the editor: Nova, as the view shows the start
+        if (auto anim = g_.app.resources().animation("animations/nova.json"); anim && anim->texture)
+            if (const AnimationClip* c = anim->clip("idle")) {
+                src = anim->frameRect(*c, 0);
+                return anim->texture;
+            }
+    if (!ObjectTypes::drawnFromAtlas(*t))  // a sheet of tiles: a part of it, not a picture of the object
+        for (const auto& a : t->assets)
+            if (a.ends_with(".png")) {
+                tex = g_.app.resources().texture(a);
+                break;
+            }
+    if (!tex) {  // drawn by the game: its picture made once (null while it is made, or when the game draws nothing)
+        if (const auto made = libIcons_.find(i); made != libIcons_.end()) tex = made->second;
+        else libIconsWanted_.insert(i);
+    }
+    if (tex) {
+        const bool strip = tex->width() > 2 * tex->height();  // animation strips: the first frame
+        src = {0, 0, static_cast<float>(strip ? tex->height() : tex->width()), static_cast<float>(tex->height())};
+    }
+    return tex;
+}
+
 void LevelEditorScene::modalLibInfo(const Rect& c) {
     UIContext& ui = g_.ui;
     const auto& pal = ObjectTypes::palette();
@@ -101,16 +129,7 @@ void LevelEditorScene::modalLibInfo(const Rect& c) {
                        : Rect{0, 0, static_cast<float>(anim->frameWidth), static_cast<float>(anim->frameHeight)};
         }
     } else {
-        for (const auto& a : t->assets)
-            if (a.size() > 4 && a.substr(a.size() - 4) == ".png") {
-                tex = g_.app.resources().texture(a);
-                break;
-            }
-        if (tex) {
-            const bool sheet = tex->width() > 2 * tex->height();  // animation strips: the first frame
-            src = sheet ? Rect{0, 0, static_cast<float>(tex->height()), static_cast<float>(tex->height())}
-                        : Rect{0, 0, static_cast<float>(tex->width()), static_cast<float>(tex->height())};
-        }
+        tex = libraryPicture(libInfoPalette_, src);
     }
     if (tex && src.w > 0 && src.h > 0) {
         const float k = std::min((box.w - ui.s(10)) / src.w, (box.h - ui.s(10)) / src.h);

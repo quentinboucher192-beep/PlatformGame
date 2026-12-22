@@ -137,7 +137,10 @@ Les éditeurs se présentent comme un petit logiciel (`editors/shared/EditorShel
   s'y rendre.
 * **Panneau droit** – la **BIBLIOTHÈQUE** (catégories, **recherche** sans accents ni majuscules,
   **vignettes** : texture de l'objet, première image de l'animation de l'ennemi, sprite du
-  décor ; variantes prêtes à l'emploi : matériaux, barrières de pouvoir, liquides…). Un clic
+  décor ; 2.189 : un objet sans image à lui (brique, blocs à frapper, caisse, canon, circuit, plateformes en
+  tuiles…) est dessiné une fois par le moteur du jeu, seul, comme la vue le montre — deux par image, hors du
+  dessin de l'image — et une zone invisible en jeu (déclencheur, caméra, courant…) l'est comme la vue la marque,
+  entière, de sa couleur ; Nova pour le départ ; la fiche du clic droit reprend la même image ; variantes prêtes à l'emploi : matériaux, barrières de pouvoir, liquides…). Un clic
   choisit l'élément (chaque clic dans la vue en pose un) ; **glisser un élément sur la vue**
   (2.181) le pose à l'endroit lâché, à sa taille par défaut, sélectionné, et rend l'outil
   Sélection. Un **clic droit** sur un élément (ou la touche Menu, Maj+F10, Y à la manette)

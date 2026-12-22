@@ -423,6 +423,81 @@ void LevelEditorScene::rebuildPreview() {
     if (cycleOpen_) applyCyclePreview();  // Horlogerie: the preview at its moment
 }
 
+void LevelEditorScene::buildLibraryIcons() {
+    const auto& pal = ObjectTypes::palette();
+    for (int n = 0; n < 2 && !libIconsWanted_.empty(); ++n) {  // two a frame: the list fills in a moment, never a pause
+        const int i = *libIconsWanted_.begin();
+        libIconsWanted_.erase(libIconsWanted_.begin());
+        const ObjectTypeInfo* t = i >= 0 && i < static_cast<int>(pal.size()) ? ObjectTypes::find(pal[static_cast<size_t>(i)].type) : nullptr;
+        if (!t || libIcons_.count(i)) continue;
+        const PaletteEntry& e = pal[static_cast<size_t>(i)];
+        // The object alone, as placed from the library, far from Nova's start (Nova herself for the start), on nothing.
+        LevelData l = LevelData::makeEmpty("icone", "", level_.planet.empty() ? "sylvanox" : level_.planet);
+        l.background.clear();
+        l.backgroundColor = {0, 0, 0, 0};
+        std::erase_if(l.objects, [&](const LevelObject& o) { return o.type != "player_start" || e.type == "player_start"; });
+        LevelObject o;
+        o.id = "icone";
+        o.type = e.type;
+        o.layer = l.findLayer(t->defaultLayer) ? t->defaultLayer : "gameplay";
+        o.props = t->defaultProps();
+        for (auto& [k, v] : e.props.items()) o.props[k] = v;
+        const Vec2 size = e.size.lengthSq() > 0 ? e.size : t->defaultSize;
+        o.rect = {1600, 400, size.x, size.y};
+        l.objects.push_back(o);
+        Renderer& r = g_.app.renderer();
+        ResourceManager& res = g_.app.resources();
+        ResourceManager::DrawWaitScope complete(res);  // its images read now: one picture, made once
+        WorldServices ws{res, g_.app.audio(), g_.content, nullptr, 0.0f, 1.0f};
+        GameWorld world(ws, WorldMode::Editor);
+        world.load(l);
+        GameRenderer gr;
+        gr.build(r, res, world);
+        const int side = 96;
+        TexturePtr tex = r.createTarget(side, side, true, "<icône de la bibliothèque>");
+        if (tex) {
+            WorldView view;  // a long object: a part of its length, to show its thickness
+            view.scale = static_cast<float>(side) / (std::max(std::max(size.x, size.y) * 0.6f, std::min(size.x, size.y) * 1.3f) + 8.0f);
+            view.screenW = view.screenH = side;
+            view.topLeft = o.rect.center() - Vec2{side * 0.5f, side * 0.5f} / view.scale;
+            r.setTarget(tex);
+            RenderOptions opt;
+            opt.lighting = false;
+            opt.editor = true;  // what the view shows of it (a zone, a circuit…)
+            // A zone the game leaves unseen (a trigger, a camera zone, a tide at rest: a few lines or a veil over less than a
+            // sixth of it) is shown whole as the view marks it: its colour over its extent, its edge, the game's lines over them.
+            const Rect onScreen = view.toScreen(o.rect).intersection(Rect{0, 0, static_cast<float>(side), static_cast<float>(side)});
+            for (const bool area : {false, true}) {
+                SDL_SetRenderDrawColor(r.sdl(), 0, 0, 0, 0);
+                SDL_RenderClear(r.sdl());
+                if (area) {
+                    view.scale = static_cast<float>(side) / (std::max(size.x, size.y) * 1.15f + 8.0f);
+                    view.topLeft = o.rect.center() - Vec2{side * 0.5f, side * 0.5f} / view.scale;
+                    r.fillRect(view.toScreen(o.rect), t->editorColor.withAlpha(55));
+                    r.drawRect(view.toScreen(o.rect), t->editorColor.withAlpha(240), 3.0f);
+                }
+                gr.render(r, res, world, view, 1.0f, opt);
+                const bool zone = t->category == ObjCategory::Zones || t->category == ObjCategory::Hazards || t->id == "tide" ||
+                                  t->id == "emitter";
+                if (area || !zone) break;
+                int covered = 0;
+                if (SDL_Surface* px = SDL_RenderReadPixels(r.sdl(), nullptr)) {
+                    if (SDL_Surface* rgba = SDL_ConvertSurface(px, SDL_PIXELFORMAT_RGBA32)) {
+                        const auto* p = static_cast<const uint8_t*>(rgba->pixels);
+                        for (int y = 0; y < rgba->h; ++y)
+                            for (int x = 0; x < rgba->w; ++x) covered += p[y * rgba->pitch + x * 4 + 3] > 100;
+                        SDL_DestroySurface(rgba);
+                    }
+                    SDL_DestroySurface(px);
+                }
+                if (static_cast<float>(covered) * 6.0f >= onScreen.w * onScreen.h) break;
+            }
+            r.setTarget(nullptr);
+        }
+        libIcons_[i] = tex;
+    }
+}
+
 void LevelEditorScene::duplicateForEditing() {
     std::string base = FileUtil::slugify(level_.id + "_copie");
     std::string nid = base;
@@ -761,6 +836,7 @@ void LevelEditorScene::update(float dt) {
     if (messageTimer_ > 0) messageTimer_ -= dt;
     if (previewDelay_ > 0) previewDelay_ -= dt;
     if (previewDirty_ && previewDelay_ <= 0 && drag_ == Drag::None) rebuildPreview();
+    buildLibraryIcons();
     if (world_) {
         world_->fixedUpdate(PlayerInput{}, dt);
         world_->update(dt);

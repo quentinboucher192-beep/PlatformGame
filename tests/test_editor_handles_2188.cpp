@@ -2,6 +2,7 @@
 // with the mouse in the view, on the steps and within the bounds of their props, and each gesture is one change. A move
 // (2.189) sticks to the edges and centres of its neighbours rather than to the grid, and Alt+drag moves a copy.
 
+#include <cstdio>
 #include <memory>
 #include <set>
 
@@ -164,6 +165,15 @@ TEST_CASE("editor handles 2.188: a reach, a direction, a notch and a vertical co
                 if (const LevelObject* c = obj(id)) groups.insert(c->propStr("group"));
             CHECK(groups.size() == 1 && !groups.count("g1") && !groups.count(""));
             CHECK(obj("g1") && obj("g1")->rect.y == 800.0f && obj("g1")->propStr("group") == "g1" && obj("g2")->propStr("group") == "g1");
+
+            // 2.189: every entry of the library shows a picture of what it places (its image, Nova for the start, or the
+            // object drawn by the game), never the colour of its type alone.
+            std::vector<std::string> bare;
+            const auto& pal = ObjectTypes::palette();
+            for (size_t i = 0; i < pal.size(); ++i)
+                if (!scene->libraryPictureForTest(static_cast<int>(i))) bare.push_back(pal[i].label + " (" + pal[i].type + ")");
+            for (const std::string& b : bare) std::printf("  sans image : %s\n", b.c_str());
+            CHECK(bare.empty());
         }
         app.popScene();
     }

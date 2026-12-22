@@ -520,17 +520,9 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
                 libDrag_ = true;
             }
             if (visible) {
-                TexturePtr tex;
-                if (t)
-                    for (const auto& a : t->assets)
-                        if (a.size() > 4 && a.substr(a.size() - 4) == ".png") {
-                            tex = g_.app.resources().texture(a);
-                            break;
-                        }
-                Rect src{0, 0, 16, 16};
-                bool sheet = tex && tex->width() > 2 * tex->height();  // animation strips: first frame
-                if (tex && sheet) src = {0, 0, static_cast<float>(tex->height()), static_cast<float>(tex->height())};
-                thumb(main, tex, sheet ? &src : nullptr, t ? t->editorColor : Color{120, 120, 140, 255});
+                Rect src;
+                const TexturePtr tex = libraryPicture(it.palette, src);
+                thumb(main, tex, &src, t ? t->editorColor : Color{120, 120, 140, 255});
             }
         } else if (it.kind == 1) {
             const EnemyDefinition* e = it.enemy;

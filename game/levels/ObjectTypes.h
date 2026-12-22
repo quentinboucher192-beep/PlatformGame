@@ -75,6 +75,12 @@ namespace ObjectTypes {
 const std::vector<ObjectTypeInfo>& all();
 const ObjectTypeInfo* find(const std::string& id);
 const std::vector<PaletteEntry>& palette();
+/// 2.189: its image is a sheet of tiles read through an atlas (.json): a part of it, not a picture of the object.
+inline bool drawnFromAtlas(const ObjectTypeInfo& t) {
+    for (const auto& a : t.assets)
+        if (a.ends_with(".json")) return true;
+    return false;
+}
 }  // namespace ObjectTypes
 
 }  // namespace cosmic
