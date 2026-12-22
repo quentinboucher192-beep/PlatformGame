@@ -1,4 +1,5 @@
 #pragma once
+#include <algorithm>
 
 // L'Outremonde, étape 2 (docs/OUTREMONDE.md « Les objets »): the catalogue of the objects (data/outremonde/objets.json:
 // the 54 of the design, each with its icon on assets/ui/outremonde_objets.png) and what holds them — the bag, a chest:
@@ -70,9 +71,16 @@ struct Pile {
 /// Slots of piles: the bag, a chest. An object the catalogue does not know never gets in.
 struct Conteneur {
     std::vector<Pile> cases;
+    /// The slots that take something in: the first `ouvertes` (-1: all of them). The ones after are « en trop » (a
+    /// bonus of capacity gone): what they hold stays and can be taken out or used, nothing goes in.
+    int ouvertes = -1;
 
     explicit Conteneur(int n = kSacCases) : cases(static_cast<size_t>(n)) {}
     int taille() const { return static_cast<int>(cases.size()); }
+    int accueil() const { return ouvertes < 0 ? taille() : std::min(ouvertes, taille()); }
+    /// The slots « en trop » that are empty go (the ones still holding something close up after the open slots).
+    /// True when a slot went or moved.
+    bool resserrer();
     /// Grows to `n` slots (never shrinks: nothing is lost).
     void agrandir(int n);
     /// Adds `n` of an object: its piles first, then the free slots. Returns what did not fit.

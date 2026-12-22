@@ -100,7 +100,7 @@ bool drawOutremondeSac(GameServices& g, GameScene& game, PauseMenu& menu, Outrem
         chips.push_back({0, Color::white(), std::to_string(std::max(0, nova.health)) + "/" + std::to_string(nova.maxHealth()), "cœurs"});
         chips.push_back({8, kOr, std::to_string(p->etat.vies) + "/" + std::to_string(outremonde::kViesMax), "vies"});
         chips.push_back({3, Color::white(), outremonde::nombre(p->etat.bourse), "éclats dans la bourse", false});  // a number: written the English way in English
-        chips.push_back({10, Color{120, 230, 140, 255}, std::to_string(used) + "/" + std::to_string(p->etat.sac.taille()), "cases prises"});
+        chips.push_back({10, Color{120, 230, 140, 255}, std::to_string(used) + "/" + std::to_string(p->etat.sac.accueil()), "cases prises"});
         menu.chips(chips);
     }
     const Rect area = menu.take(menu.room());
@@ -193,6 +193,8 @@ bool drawOutremondeSac(GameServices& g, GameScene& game, PauseMenu& menu, Outrem
     for (int i = 0; i < n; ++i) {
         const Pile& pile = p->etat.sac.cases[static_cast<size_t>(i)];
         dessinerCase(ui, cat, pile, cellRect(i), i == montre, i == v.tenu, !pile.vide() && pile.id == p->etat.rapide, ui.time());
+        // A slot « en trop » (a bonus of slots gone): to empty, nothing goes in.
+        if (const Rect r = cellRect(i); i >= p->etat.sac.accueil() && i != v.tenu) ui.r().drawRoundedRect(r, r.w * 0.14f, ui.theme().warm, std::max(1.0f, r.w * 0.03f));
     }
     (void)gridW;
 
@@ -203,6 +205,7 @@ bool drawOutremondeSac(GameServices& g, GameScene& game, PauseMenu& menu, Outrem
         const Pile& pile = p->etat.sac.cases[static_cast<size_t>(montre)];
         const Objet* o = pile.vide() ? nullptr : cat.objet(pile.id);
         std::string name = o ? o->name : std::string("Case vide");
+        const bool enTrop = montre >= p->etat.sac.accueil();
         ligne(ui, name, {area.x, y + nameH * 0.5f}, nfs, area.w, o ? ui.theme().text : ui.theme().textDim, FontFace::Bold);
         y += nameH;
         const std::string desc = o             ? o->description
@@ -217,6 +220,8 @@ bool drawOutremondeSac(GameServices& g, GameScene& game, PauseMenu& menu, Outrem
             ligne(ui, "Choisis une case : l'objet s'y pose, s'empile ou change de place avec un autre.", at, dfs, area.w, kOr);
         } else if (p->avisCompte() != v.avis) {
             ligne(ui, p->avis(), at, dfs, area.w, ui.theme().warm);
+        } else if (enTrop) {
+            ligne(ui, "Case en trop : on peut la vider, rien n'y entre.", at, dfs, area.w, ui.theme().warm);
         } else if (o && o->id == p->etat.rapide) {
             const float kw = Glyphs::drawKeys(ui, {Action::MoveUp, Action::Interact}, at, lineH) + gap;
             ligne(ui, "pour l'utiliser en jeu", {at.x + kw, at.y}, dfs, area.w - kw, ui.theme().textDim);

@@ -17049,6 +17049,13 @@
    ]
   },
   {
+   "fr": "Case en trop : on peut la vider, rien n'y entre.",
+   "where": [
+    "game/outremonde/Partie.cpp",
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "Case sûre",
    "where": [
     "game/raid/SentinelleRoutine.cpp",
@@ -88170,6 +88177,12 @@
    "fr": "Pose une copie lumineuse de Nova : quelques secondes, ennemis et boss la visent à votre place. Elle disparaît dès qu'une attaque la touche.",
    "where": [
     "data/powers/decoy.json"
+   ]
+  },
+  {
+   "fr": "Pose-le dans une case libre : rien n'entre dans une case en trop.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {

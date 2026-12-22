@@ -24,7 +24,8 @@ std::string Chute::id() const { return std::format("sac_{}_{}", static_cast<int>
 
 Json Etat::toJson() const {
     Json j{{"version", 1}, {"vies", vies}, {"bourse", bourse}, {"ramasses", ramasses}, {"coeurs", coeurs},
-           {"sante", sante}, {"rapide", rapide}, {"cases", sac.taille()}, {"sac", sac.toJson()}};
+           {"sante", sante}, {"rapide", rapide}, {"cases", capacite}, {"sac", sac.toJson()}};
+    if (sac.taille() > capacite) j["tenues"] = sac.taille();  // slots lent, or still holding something once taken back
     Json drops = Json::array();
     for (const Chute& c : chutes) {
         Json piles = Json::array();
@@ -60,8 +61,10 @@ Etat Etat::fromJson(const Json& j, int shards) {
     e.sante = static_cast<int>(whole("sante", 0, 0, kCoeursMax));
     if (const Json r = jfield(j, "rapide"); r.is_string())
         if (const Objet* o = cat.objet(r.get<std::string>()); o && !o->usage.empty()) e.rapide = o->id;
-    const int cases = static_cast<int>(whole("cases", kSacCases, kSacCases, kSacMax));
-    e.sac = Conteneur::fromJson(cat, jfield(j, "sac"), cases);
+    e.capacite = static_cast<int>(whole("cases", kSacCases, kSacCases, kSacMax));
+    e.sac = Conteneur::fromJson(cat, jfield(j, "sac"), static_cast<int>(whole("tenues", e.capacite, e.capacite, kSacMax)));
+    e.sac.ouvertes = e.capacite;  // until a bonus is lent again (Partie::bonusCases)
+    e.sac.resserrer();
     if (const Json drops = jfield(j, "chutes"); drops.is_array())
         for (const Json& d : drops) {
             const Json x = jfield(d, "x"), y = jfield(d, "y"), piles = jfield(d, "piles");
@@ -100,6 +103,24 @@ Etat Etat::fromJson(const Json& j, int shards) {
 
 int Partie::coeursMax() const { return std::clamp(kCoeursDepart + receptacles_ + etat.coeurs, 1, kCoeursMax); }
 
+int Partie::capaciteSac() const { return std::min(etat.capacite + bonus_, kSacMax); }
+
+void Partie::bonusCases(int n) {
+    n = std::clamp(n, 0, kSacMax - kSacCases);
+    if (n == bonus_) return;
+    bonus_ = n;
+    regleSac();
+}
+
+void Partie::regleSac() {
+    Conteneur& sac = etat.sac;
+    const int cap = capaciteSac();
+    const int before = sac.taille(), open = sac.ouvertes;
+    sac.agrandir(cap);
+    sac.ouvertes = cap;
+    if (sac.resserrer() || sac.taille() != before || open != cap) modifie_ = true;
+}
+
 bool Partie::prendModifie() {
     const bool m = modifie_;
     modifie_ = false;
@@ -135,6 +156,7 @@ void Partie::demarrer(GameWorld& w, int receptacles) {
     mourante_ = false;
     solConnu_ = false;
     salles_ = Layout::of(w.level());
+    regleSac();
     if (etat.camp && !etat.auSeuil) {
         // The portable balise brought her back (GameScene::outremondePrepare): it is used up.
         etat.camp = false;
@@ -339,15 +361,15 @@ bool Partie::utiliser(GameWorld& w, uint8_t lequel, int slot) {
         w.flash({159, 232, 255, 255}, 0.12f);
         dire(w, "Fiole de givre : les ennemis proches gèlent.");
     } else if (u == "poche") {
-        if (etat.sac.taille() >= kSacMax) {
+        if (etat.capacite >= kSacMax) {
             dire(w, "Le sac a déjà toutes ses cases.");
             return false;
         }
-        const int cases = std::min(etat.sac.taille() + kPocheCases, kSacMax);
+        etat.capacite = std::min(etat.capacite + kPocheCases, kSacMax);
         if (--pile.n <= 0) pile = {};  // before the bag grows: `pile` is one of its slots
-        etat.sac.agrandir(cases);
+        regleSac();
         w.playSound("sounds/collect_shard.wav", 0.8f, 0.7f);
-        dire(w, std::format("Poche de sac : le sac a {} cases.", cases));
+        dire(w, std::format("Poche de sac : le sac a {} cases.", capaciteSac()));
         modifie_ = true;
         return true;
     } else if (u == "carte") {
@@ -410,6 +432,8 @@ void Partie::ordre(GameWorld& w, uint32_t command) {
             Conteneur* de = conteneur(k.c >> 4);
             Conteneur* vers = conteneur(k.c & 15u);
             if (de && vers && de->deplacer(cat_, k.a, *vers, k.b)) modifie_ = true;
+            else if (de && vers && k.b < vers->taille() && k.b >= vers->accueil()) dire(w, "Case en trop : on peut la vider, rien n'y entre.");
+            else if (de && vers && k.a < de->taille() && k.a >= de->accueil()) dire(w, "Pose-le dans une case libre : rien n'entre dans une case en trop.");
             return;
         }
         case Ordre::Trier:
@@ -490,6 +514,7 @@ void Partie::mort(GameWorld& w) {
 void Partie::apresPas(GameWorld& w, const InputFrame& f) {
     Player& p = w.player();
     regleCoeurs(w);
+    if (etat.sac.taille() > capaciteSac() && etat.sac.resserrer()) modifie_ = true;  // a slot « en trop » emptied goes
     if (p.alive()) convertirFragments(w);  // the ones a bag taken back brought, or a save kept
     if (const int s = w.stats().shards; s != eclatsVus_) {
         gagnerEclats(w, s - eclatsVus_);

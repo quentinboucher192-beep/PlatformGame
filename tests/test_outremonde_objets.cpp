@@ -739,6 +739,89 @@ TEST_CASE("outremonde objets: a pocket grows the bag to 48, a region's map names
     }
 }
 
+TEST_CASE("outremonde objets: slots lent to the bag — taken back full, nothing is lost, nothing goes in the slots over, emptied they go") {
+    if (world().objects.empty()) return;
+    const Catalogue& cat = Catalogue::jeu();
+    Visite v;
+    Partie& p = *v.p;
+    CHECK(p.capaciteSac() == outremonde::kSacCases);
+    p.bonusCases(6);
+    CHECK(p.bonusCases() == 6);
+    CHECK(p.capaciteSac() == 30);
+    CHECK(p.etat.sac.taille() == 30);
+    CHECK(p.etat.sac.accueil() == 30);
+    // Full: 30 slots of keys (a pile of one object each would merge: one slot at a time).
+    const Objet* key = cat.objet("clebronze");
+    CHECK(key != nullptr);
+    if (!key) return;
+    for (int i = 0; i < 30; ++i) p.etat.sac.cases[static_cast<size_t>(i)] = {i % 2 ? "clebronze" : "cleargent", cat.objet(i % 2 ? "clebronze" : "cleargent")->pile};
+    const int bronze = p.etat.sac.compte("clebronze"), silver = p.etat.sac.compte("cleargent");
+    CHECK(p.donner(*v.w, "fiole", 1) == 1);  // full
+    // The bonus goes: nothing is lost, the six slots over stay.
+    p.bonusCases(0);
+    CHECK(p.capaciteSac() == 24);
+    CHECK(p.etat.sac.taille() == 30);
+    CHECK(p.etat.sac.accueil() == 24);
+    CHECK(p.etat.sac.compte("clebronze") == bronze);
+    CHECK(p.etat.sac.compte("cleargent") == silver);
+    // The save keeps them as they are; read back, they are still over.
+    {
+        const Etat kept = Etat::fromJson(p.etat.toJson(), 0);
+        CHECK(kept.capacite == 24);
+        CHECK(kept.sac.taille() == 30);
+        CHECK(kept.sac.accueil() == 24);
+        CHECK(kept.sac.cases == p.etat.sac.cases);
+    }
+    // Room made in the open slots: what is added goes there, never in a slot over.
+    p.etat.sac.cases[3] = {};
+    CHECK(p.etat.sac.place(cat, "fiole", 100) == cat.objet("fiole")->pile);
+    CHECK(p.donner(*v.w, "fiole", 1) == 0);
+    CHECK(p.etat.sac.cases[3].id == "fiole");
+    // Nothing is moved into a slot over (onto its pile, swapped with it, nor from one over onto another object)…
+    p.etat.sac.cases[26].n = 1;
+    const Conteneur before = p.etat.sac;
+    v.order(Commande::deplacer(outremonde::kSac, 3, outremonde::kSac, 26));
+    CHECK(p.avis() == "Case en trop : on peut la vider, rien n'y entre.");
+    v.order(Commande::deplacer(outremonde::kSac, 1, outremonde::kSac, 26));
+    v.order(Commande::deplacer(outremonde::kSac, 26, outremonde::kSac, 3));
+    CHECK(p.etat.sac.cases == before.cases);
+    // … and sorting sends nothing more there: every object is still there, the slots over hold the rest.
+    v.order(Commande::trier(outremonde::kSac));
+    CHECK(p.etat.sac.compte("clebronze") + p.etat.sac.compte("cleargent") + p.etat.sac.compte("fiole") ==
+          before.compte("clebronze") + before.compte("cleargent") + before.compte("fiole"));
+    CHECK(p.etat.sac.taille() <= 30);
+    // What a slot over holds is taken out to a free slot, or used; emptied, the slots over go, one by one.
+    while (p.etat.sac.taille() > 24) {
+        const int last = p.etat.sac.taille() - 1;
+        const int size = p.etat.sac.taille();
+        for (int i = 0; i < 24; ++i) p.etat.sac.cases[static_cast<size_t>(i)] = {};
+        v.order(Commande::deplacer(outremonde::kSac, last, outremonde::kSac, 0));
+        CHECK(!p.etat.sac.cases[0].vide());
+        v.step();
+        CHECK(p.etat.sac.taille() == size - 1);
+    }
+    CHECK(p.etat.sac.taille() == 24);
+    CHECK(p.etat.sac.accueil() == 24);
+    // A pocket is the bag's own: 30 for good; with the bonus back, 36; never over 48.
+    p.etat.sac.cases[0] = {"poche", 1};
+    v.order(Commande::utiliser(outremonde::kSac, 0));
+    CHECK(p.etat.capacite == 30);
+    p.bonusCases(6);
+    CHECK(p.etat.sac.taille() == 36);
+    p.bonusCases(1000);
+    CHECK(p.capaciteSac() == outremonde::kSacMax);
+    CHECK(p.etat.sac.taille() == outremonde::kSacMax);
+    p.bonusCases(0);
+    v.step();
+    CHECK(p.etat.sac.taille() == 30);
+    // A hostile save: no more slots held than a bag may have.
+    Json bad = p.etat.toJson();
+    bad["tenues"] = 100000;
+    CHECK(Etat::fromJson(bad, 0).sac.taille() <= outremonde::kSacMax);
+    bad["tenues"] = -5;
+    CHECK(Etat::fromJson(bad, 0).sac.taille() == 30);
+}
+
 TEST_CASE("outremonde objets: the world as built — chests, their keys, the shop; only what works is found or sold") {
     const LevelData& level = world();
     if (level.objects.empty()) return;

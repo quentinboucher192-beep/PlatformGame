@@ -322,6 +322,16 @@ est celle du socle (`GameScene::fixedUpdate`, puis `restart()`), qui repart de l
 quand `Partie::suite()` le dit (dernière vie, pierre de retour). La plume du phénix relève Nova sur place avant
 que la relance n'ait lieu, protégée 2,5 s (apparition de 0,75 s comprise).
 
+### La capacité du sac et les cases prêtées (pour l'étape 5)
+
+`Partie::capaciteSac()` = `Etat::capacite` (24 + 6 par poche) + le bonus prêté, 48 au plus. Un seul point d'entrée
+pour prêter des cases : **`Partie::bonusCases(int n)`** (0 pour les reprendre), à appeler depuis la simulation (le pas
+d'une entité, un ordre), jamais depuis l'interface ; le bonus n'est pas sauvegardé, qui le prête le redit à chaque
+visite. Quand le bonus s'en va, les cases au-delà de la capacité (« en trop », `Conteneur::ouvertes` /
+`accueil()`) restent tant qu'elles contiennent quelque chose : on peut les vider ou utiliser leur objet, rien n'y
+entre (ni ajout, ni déplacement, ni tri) ; vidées, elles disparaissent (`Conteneur::resserrer`). Rien ne tombe, la
+sauvegarde les garde telles quelles (`tenues`).
+
 ### La clé `objets` de la sauvegarde
 
 ```json
@@ -334,7 +344,8 @@ que la relance n'ait lieu, protégée 2,5 s (apparition de 0,75 s comprise).
   dépenser ; `coeurs` : cœurs faits de fragments ; `sante` : cœurs pleins à la dernière image (0 : tous).
 * `sac` : `[case, objet, nombre]` des cases occupées ; `chutes` : les sacs laissés par terre (8 au plus).
 * `annonce` et `au_seuil` n'existent que le temps d'une relance (vie perdue, pierre de retour).
-* `cases` : la taille du sac (24 à 48) ; `cartes` : les régions dont la carte a été lue (32 au plus) ;
+* `cases` : les cases propres au sac (24, +6 par poche, 48 au plus) ; `tenues` : les cases gardées en plus (prêtées, ou
+  encore pleines après un bonus repris), absente quand il n'y en a pas ; `cartes` : les régions dont la carte a été lue (32 au plus) ;
   `camp` : `{x, y}`, les pieds de Nova là où une balise portable est posée (absente : aucune).
 * Clé absente = état de départ. Chaque valeur est bornée à la lecture ; un objet inconnu est ignoré.
 * Les coffres ouverts et les objets ramassés sont dans `taken`, comme le reste (`coffre_x_y`, `objet_x_y`).

@@ -45,6 +45,7 @@ struct Etat {
     int sante = 0;         // the hearts she had when last seen (0: all of them): leaving or « Recommencer » heals nothing
     std::string rapide;    // the quick object (Haut + Interagir)
     Conteneur sac{kSacCases};
+    int capacite = kSacCases;  // the bag's own slots: 24 and 6 a pocket, 48 at most (a passing bonus is Partie's)
     std::vector<Chute> chutes;
     /// What the next arrival tells: 1 a life lost, 2 the last life lost (back to the Seuil), 3 a stone of return.
     int annonce = 0;
@@ -79,6 +80,14 @@ public:
     void surOrdre(Ordre premier, Ordre dernier, Ordonne f);
 
     int coeursMax() const;
+    /// A passing bonus of bag slots (étape 5: Ondine while she follows Nova), 0 to take it back; called from the
+    /// simulation (an entity's step, an order), never from the interface. The bag takes things in up to
+    /// capaciteSac(); when the bonus goes, the slots over it stay while they hold something (taken out or used, nothing
+    /// goes in), then go.
+    void bonusCases(int n);
+    int bonusCases() const { return bonus_; }
+    /// Etat::capacite and the bonus, kSacMax at most.
+    int capaciteSac() const;
     int versVie() const { return static_cast<int>(etat.ramasses % kEclatsParVie); }
     Suite suite() const { return suite_; }
     /// True once after anything of `etat` changed (the scene writes the save).
@@ -114,6 +123,7 @@ private:
     void dire(GameWorld& w, const std::string& text, float duration = 2.6f);
     void mort(GameWorld& w);
     void regleCoeurs(GameWorld& w);
+    void regleSac();
     /// Four fragments of the bag make a heart, for good; a life once she has every heart (at 99 lives they stay).
     void convertirFragments(GameWorld& w);
 
@@ -130,6 +140,7 @@ private:
     Layout salles_;         // the rooms of this world (a region's map names the region she stands in)
     Vec2 dernierSol_{};     // her feet the last time she stood on the ground
     bool solConnu_ = false;
+    int bonus_ = 0;         // slots lent to the bag (not saved: whoever lends them says so at each visit)
     int boutique_ = -1;
     float boutiqueA_ = -1.0f;  // world time she was last seen there
 };
