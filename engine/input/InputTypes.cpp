@@ -36,7 +36,7 @@ constexpr ActionInfo kActions[kActionCount] = {
     {"power_slot_8", "Pouvoir 8"},
     {"pause", "Pause", kScopePlay, G::Game},
     {"ghost_toggle", "Afficher / masquer les fantômes", kScopeRun, G::Ghosts},
-    {"focus_toggle", "Mode concentré", kScopeRun, G::Game},
+    {"focus_toggle", "Mode concentré", kScopeRun | kScopeOutremonde, G::Game},
     {"raid_map", "Carte du raid (agrandir)", kScopeRaid, G::Raid},
     {"bot_orders", "Ordres aux joueurs simulés", kScopeRaid, G::Raid},
     {"bot_thoughts", "Pensées des joueurs simulés", kScopeRaid, G::Raid},
@@ -48,7 +48,8 @@ constexpr ActionInfo kActions[kActionCount] = {
     {"startpos_next", "Startpos suivante", kScopeRun, G::Training},
     // The measure point of a replay too (2.91: « as in training »).
     {"measure_place", "Point de mesure (A puis B)", kScopeRun | kScopeReplay, G::Training},
-    {"restart", "Recommencer", kScopeRun, G::Game},
+    {"form", "Roue des formes (Outremonde)", kScopeOutremonde, G::Moves},
+    {"restart", "Recommencer", kScopeRun | kScopeOutremonde, G::Game},
     {"replay_play", "Lecture / pause", kScopeReplay, G::Replay},
     {"replay_back", "Reculer de 5 s", kScopeReplay, G::Replay},
     {"replay_forward", "Avancer de 5 s", kScopeReplay, G::Replay},
@@ -204,6 +205,7 @@ void InputBindings::resetKeyboard() {
     set(Action::StartPosPrev, SDL_SCANCODE_F6);
     set(Action::StartPosNext, SDL_SCANCODE_F7);
     set(Action::MeasurePlace, SDL_SCANCODE_F8);
+    set(Action::Form, SDL_SCANCODE_C);  // Outremonde: the wheel of the forms (C: the raids' order wheel too, never the same game)
     // 2.93 (docs/CONTROLES.md): the keys the screens had before they were rebindable, by their
     // place on the keyboard (the replay viewer's « , » and « . » show the layout's own signs).
     set(Action::Restart, SDL_SCANCODE_R);
@@ -286,6 +288,8 @@ void InputBindings::resetGamepad() {
     // Power slots: no button here since 2.31 (see resetKeyboard).
     set(Action::Pause, B::button(SDL_GAMEPAD_BUTTON_START));
     set(Action::GhostToggle, B::button(SDL_GAMEPAD_BUTTON_LEFT_STICK));
+    // Outremonde: the wheel of the forms on L3 too (no ghosts there: the two are never read in the same game).
+    set(Action::Form, B::button(SDL_GAMEPAD_BUTTON_LEFT_STICK));
     // Share (Xbox Series) / capture (Switch) / microphone (PS5), or the PlayStation touchpad.
     set(Action::FocusToggle, B::button(SDL_GAMEPAD_BUTTON_MISC1), B::button(SDL_GAMEPAD_BUTTON_TOUCHPAD));
     // 2.72: the raid's large map on View / Back / Select (− on Switch, Share on PlayStation).

@@ -27,6 +27,7 @@ import random
 
 from levelkit import Level, ROOT, T
 from sylvanox_common import flora, vines
+import outremonde_formes
 
 random.seed(2191)
 
@@ -669,6 +670,9 @@ for rid in sorted(rooms):
         x0, y0, x1, y1 = rooms[rid].view
         L.camzone(x0, y0, x1, y1, "clamp")
 
+# Étape 3: what only a form of Nova reaches (after everything else: no id before it changes).
+passages = outremonde_formes.lay(L, rooms, room_of, meta_rooms, (CW, CH), SEUIL)
+
 meta = d["metadata"]
 meta["outremonde"] = {
     "version": 1,
@@ -677,6 +681,7 @@ meta["outremonde"] = {
         {"id": "racines", "name": "Les Racines suspendues", "color": "#6fd58a"},
     ],
     "rooms": meta_rooms,
+    "passages": passages,
 }
 
 # What the save names: its id is its place, counted from the Seuil's first cell.

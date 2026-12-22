@@ -7475,6 +7475,12 @@
    ]
   },
   {
+   "fr": "Aspect",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Aspect : couleur de la tête de mort (vide = couleur de la planète)",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -14060,6 +14066,7 @@
     "game/online/LiveEvents.cpp",
     "game/online/RaidRecap.cpp",
     "game/online/Raids.cpp",
+    "game/outremonde/FormesMonde.cpp",
     "game/outremonde/Outremonde.cpp",
     "game/progression/NewsCenter.cpp",
     "game/race/Race.cpp",
@@ -14437,6 +14444,12 @@
    "fr": "bouclier contre le rayon",
    "where": [
     "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "Boule",
+   "where": [
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -14925,6 +14938,12 @@
    "fr": "brise le nœud de la liane qui le tient",
    "where": [
     "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "Brise les murs et sols fissurés en marchant, écrase les petits ennemis, ouvre les barrages.",
+   "where": [
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -20359,6 +20378,12 @@
    "where": [
     "data/raids/asterion/coeur/zone_2.json",
     "game/raid/AsterionHeartRoutine.h"
+   ]
+  },
+  {
+   "fr": "Charge un très grand saut, rebondit de mur en mur.",
+   "where": [
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -28161,6 +28186,12 @@
    ]
   },
   {
+   "fr": "Creuse la terre meuble et le sable : ouvre les salles enterrées.",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "CREUSET ATTEINT",
    "where": [
     "data/levels/pyralis_01.json"
@@ -32315,6 +32346,12 @@
    "fr": "dimensions, départ et sortie du niveau attendus",
    "where": [
     "server/src/levelRegistration.mjs"
+   ]
+  },
+  {
+   "fr": "Direction : choisir · relâcher {0} : prendre la forme · sans direction : Nova",
+   "where": [
+    "ui/screens/OutremondeFormes.cpp"
    ]
   },
   {
@@ -36873,6 +36910,12 @@
    "fr": "ELLE VOUS OBSERVE · {0} → {1} — {2} : {3} !",
    "where": [
     "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Elle-même : ses pouvoirs, son attaque, son saut.",
+   "where": [
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -43257,6 +43300,7 @@
   {
    "fr": "Fil",
    "where": [
+    "game/levels/ObjectTypes.cpp",
     "ui/screens/AdminReports.cpp"
    ]
   },
@@ -43283,6 +43327,12 @@
    "fr": "fil principal inconnu",
    "where": [
     "engine/core/StackTrace.cpp"
+   ]
+  },
+  {
+   "fr": "Fil tendu : seule la forme Mini de Nova (Outremonde) marche dessus ; tout le reste passe au travers.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -43629,6 +43679,24 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Fissure",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "fissure",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Fissure dans la roche",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -44070,6 +44138,18 @@
    ]
   },
   {
+   "fr": "Foreuse",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "foreuse",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "Forge du Marteau",
    "where": [
     "data/levels/pyralis_01.json"
@@ -44318,9 +44398,40 @@
    ]
   },
   {
+   "fr": "forme",
+   "where": [
+    "game/outremonde/Formes.cpp",
+    "game/player/Player.cpp"
+   ]
+  },
+  {
+   "fr": "Forme : {0}",
+   "where": [
+    "ui/screens/OutremondeFormes.cpp"
+   ]
+  },
+  {
    "fr": "Forme de l'emblème",
    "where": [
     "ui/screens/ClanScene.cpp"
+   ]
+  },
+  {
+   "fr": "Forme inconnue",
+   "where": [
+    "ui/screens/OutremondeFormes.cpp"
+   ]
+  },
+  {
+   "fr": "Forme {0}",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "FORMES DE NOVA",
+   "where": [
+    "ui/screens/OutremondeFormes.cpp"
    ]
   },
   {
@@ -48421,6 +48532,12 @@
    ]
   },
   {
+   "fr": "Géante",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "Général",
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp",
@@ -49196,6 +49313,12 @@
    ]
   },
   {
+   "fr": "Hors de l'eau, ne fait que de petits bonds.",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "HORS DE LA SIMULATION",
    "where": [
     "ui/screens/StatisticsScene.cpp"
@@ -49565,6 +49688,12 @@
    ]
   },
   {
+   "fr": "Hélicoptère géant",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "hôte",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -49776,6 +49905,7 @@
     "game/online/Raids.cpp",
     "game/online/RoomWatch.cpp",
     "game/online/Spectate.cpp",
+    "game/outremonde/Formes.cpp",
     "game/outremonde/Outremonde.cpp",
     "game/planets/PlanetData.cpp",
     "game/powers/PowerDefinition.cpp",
@@ -54882,6 +55012,12 @@
    ]
   },
   {
+   "fr": "L'Horloge sans aiguilles",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "L'HORLOGER",
    "where": [
     "data/raids/horloger/horloger.json",
@@ -57747,7 +57883,8 @@
   {
    "fr": "La Mère-Racine",
    "where": [
-    "data/music/tracks.json"
+    "data/music/tracks.json",
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -58254,6 +58391,12 @@
    "fr": "LA RECHERCHE EN CE MOMENT",
    "where": [
     "ui/screens/AdminTasMind.cpp"
+   ]
+  },
+  {
+   "fr": "La Reine des sables",
+   "where": [
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -59558,6 +59701,12 @@
    "fr": "Le Bastion Gelé... Le dernier gardien des Anciens y veille sur le relais. Courage, Nova.",
    "where": [
     "data/levels/glacior_03.json"
+   ]
+  },
+  {
+   "fr": "Le Berger des lunes",
+   "where": [
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -61192,6 +61341,12 @@
    ]
   },
   {
+   "fr": "Le Fondeur",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "LE FORGERON PRIMORDIAL",
    "where": [
     "data/enemies/forge_core.json"
@@ -61754,6 +61909,12 @@
    ]
   },
   {
+   "fr": "Le Jardinier renversé",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "Le Jardinier vaincu",
    "where": [
     "data/raids/essais/jardinier/zone_1.json",
@@ -62088,6 +62249,12 @@
    "fr": "le long du sol",
    "where": [
     "ui/screens/BossTrainingScene.cpp"
+   ]
+  },
+  {
+   "fr": "Le Léviathan pâle",
+   "where": [
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -64530,6 +64697,12 @@
    ]
   },
   {
+   "fr": "Le Ver des conduits",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "Le ver du vide",
    "where": [
     "data/raids/entree_voidworm.json"
@@ -65135,6 +65308,18 @@
    "fr": "lecture…",
    "where": [
     "ui/screens/OnlineMigration.cpp"
+   ]
+  },
+  {
+   "fr": "Lente hors de la terre, ne saute pas.",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "Lente, saute peu, ne passe pas les passages étroits.",
+   "where": [
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -71591,6 +71776,18 @@
    ]
   },
   {
+   "fr": "Mini",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "mini",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "Mini-boss",
    "where": [
     "game/enemies/EnemyDefinition.cpp",
@@ -74282,6 +74479,12 @@
    ]
   },
   {
+   "fr": "N'attaque pas, ne s'arrête pas net.",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "Nacre",
    "where": [
     "data/enemies/kraken.json"
@@ -74291,6 +74494,12 @@
    "fr": "Nage (px/s)",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Nage vite sous l'eau, sans limite d'air, remonte les courants.",
+   "where": [
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -74383,6 +74592,12 @@
    ]
   },
   {
+   "fr": "Ne court pas : avance par bonds.",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "Ne cède qu'à un événement",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -74455,6 +74670,12 @@
    "fr": "Ne plus suivre",
    "where": [
     "ui/screens/AchievementsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ne ramasse rien, n'ouvre pas les coffres, fond à la lumière.",
+   "where": [
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -77157,6 +77378,7 @@
     "data/levels/sylvanox_02.json",
     "data/levels/sylvanox_03.json",
     "game/content/AssetCatalog.cpp",
+    "game/outremonde/Formes.cpp",
     "game/records/Records.cpp",
     "game/records/Records.h",
     "ui/screens/CollectionScene.cpp",
@@ -78339,7 +78561,8 @@
   {
    "fr": "Ombre",
    "where": [
-    "game/companion/Companion.cpp"
+    "game/companion/Companion.cpp",
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -79390,6 +79613,12 @@
    "where": [
     "ui/screens/PauseScene.cpp",
     "ui/screens/PlanetMapScene.cpp"
+   ]
+  },
+  {
+   "fr": "outremonde",
+   "where": [
+    "game/outremonde/Outremonde.h"
    ]
   },
   {
@@ -82193,6 +82422,12 @@
    ]
   },
   {
+   "fr": "Passage d'une case (16 px) à travers un mur : solide pour tout le monde, sauf pour la forme Mini de Nova (Outremonde) qui s'y glisse.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "passage fermé (le levier est dans la Tempe)",
    "where": [
     "data/raids/asterion/crane/branch.json"
@@ -82837,6 +83072,12 @@
    "fr": "Passe",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Passe dans les tuyaux et les fissures d'une case, marche sur les fils.",
+   "where": [
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -86666,6 +86907,12 @@
    "where": [
     "editors/enemy_editor/EnemyEditorShots.cpp",
     "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "Poisson",
+   "where": [
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -96143,6 +96390,12 @@
    ]
   },
   {
+   "fr": "Ressort",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "Ressort (s)",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -97664,7 +97917,8 @@
   {
    "fr": "rose",
    "where": [
-    "game/companion/Companion.cpp"
+    "game/companion/Companion.cpp",
+    "ui/screens/OutremondeFormes.cpp"
    ]
   },
   {
@@ -97726,6 +97980,12 @@
    ]
   },
   {
+   "fr": "Rotor limité (barre d'endurance), ne peut pas attaquer.",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "Rotule de Titanus",
    "where": [
     "data/enemies/titanus_genou.json"
@@ -97753,6 +98013,12 @@
    "fr": "Roue dentée qui tourne : on se tient sur son sommet et elle emporte Nova dans son sens. Une roue menée par une autre tourne en sens inverse, au rapport de leurs dents.",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Roue des formes (Outremonde)",
+   "where": [
+    "engine/input/InputTypes.cpp"
    ]
   },
   {
@@ -97785,6 +98051,12 @@
    "fr": "Roulade",
    "where": [
     "ui/widgets/HitPartsView.cpp"
+   ]
+  },
+  {
+   "fr": "Roule très vite, monte les pentes et les loopings, rebondit sur les murs.",
+   "where": [
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -101576,6 +101848,12 @@
    ]
   },
   {
+   "fr": "Saute moins haut ; un coup lui coûte 2 cœurs.",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "saute par-dessus le rayon",
    "where": [
     "game/raid/RaidBots.cpp"
@@ -104871,6 +105149,12 @@
   },
   {
    "fr": "Solide. Debout sur son ouverture, Bas fait entrer Nova : elle ressort par le tuyau relié. Posez-en deux : le second se relie tout seul au premier.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Solide. La forme Foreuse de Nova (Outremonde) y entre et s'y déplace dans tous les sens : chaque case creusée reste ouverte pour tout le monde.",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -110217,6 +110501,12 @@
    ]
   },
   {
+   "fr": "tendu",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
    "fr": "Tenez la côte, ou écartez-vous de sa colonne quand elle s'illumine.",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -111339,6 +111629,12 @@
    "fr": "Terre des dragons",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Terre meuble",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -114436,6 +114732,12 @@
    ]
   },
   {
+   "fr": "Traverse les grilles et les rideaux, les ennemis ne la voient pas quand elle avance lentement.",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "Traverse N joueurs touchés",
    "where": [
     "editors/enemy_editor/EnemyEditorShots.cpp"
@@ -115130,6 +115432,12 @@
    ]
   },
   {
+   "fr": "tuyau",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Tuyau au plafond",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -115137,6 +115445,12 @@
   },
   {
    "fr": "Tuyau relié (id)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Tuyau étroit",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -117143,6 +117457,12 @@
    ]
   },
   {
+   "fr": "Un recoin que seule Mini atteint !",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "Un regard traqueur ou un éclair esquivés comptent en dégâts évités.",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -117372,6 +117692,12 @@
    "fr": "Un tuyau menait à une réserve sous la dalle !",
    "where": [
     "data/levels/pyralis_04.json"
+   ]
+  },
+  {
+   "fr": "Un tuyau trop étroit pour Nova. La forme Mini s'y glisse : la Mère-Racine, au fond des Racines, la garde.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -122375,6 +122701,12 @@
    ]
   },
   {
+   "fr": "Vole lentement vers le haut, soulève un bloc ou un coffre au crochet, souffle les nuages de poussière.",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "Voler 60 secondes en wyverne au cours d'un même niveau.",
    "where": [
     "data/achievements/achievements.json"
@@ -125603,6 +125935,18 @@
    "fr": "{0} + bas : poser une startpos · {1} + gauche / droite : choisir · {2} + haut : point de mesure",
    "where": [
     "ui/screens/TrainingSession.cpp"
+   ]
+  },
+  {
+   "fr": "{0} + direction",
+   "where": [
+    "ui/screens/OutremondeFormes.cpp"
+   ]
+  },
+  {
+   "fr": "{0} + direction : la roue des formes",
+   "where": [
+    "ui/screens/GameScene.cpp"
    ]
   },
   {
@@ -133440,6 +133784,12 @@
    "fr": "À gagner jusqu'à la fin du défi.",
    "where": [
     "ui/screens/ChallengeRewardsUi.cpp"
+   ]
+  },
+  {
+   "fr": "À gagner sur un gardien de l'Outremonde.",
+   "where": [
+    "ui/screens/OutremondeFormes.cpp"
    ]
   },
   {

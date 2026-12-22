@@ -542,7 +542,8 @@
    "game/enemies/PhoenixAttacks.cpp": 1,
    "game/gameplay/entities/ClockworkNature.cpp": 1,
    "game/gameplay/entities/Mechanics8.cpp": 1,
-   "game/gameplay/entities/PlatformEntities.cpp": 3
+   "game/gameplay/entities/PlatformEntities.cpp": 3,
+   "game/outremonde/FormesEntities.cpp": 1
   },
   "sounds/dash.wav": {
    "game/enemies/DragonAttacks.cpp": 2,
@@ -786,7 +787,8 @@
   },
   "sounds/shadow_step.wav": {
    "game/enemies/GuardianAttacks.cpp": 1,
-   "game/enemies/LicheAttacks.cpp": 1
+   "game/enemies/LicheAttacks.cpp": 1,
+   "game/outremonde/Formes.cpp": 1
   },
   "sounds/shell_shatter.wav": {
    "game/enemies/Enemy.cpp": 1,
@@ -984,6 +986,7 @@
    "ui/screens/OnlineRankingScene.cpp": 2,
    "ui/screens/PauseMenu.cpp": 1,
    "ui/screens/PauseScene.cpp": 1,
+   "ui/screens/PlanetMapScene.cpp": 1,
    "ui/screens/ReplayScene.cpp": 1,
    "ui/screens/SettingsScene.cpp": 3,
    "ui/screens/TutorialScenes.cpp": 4,
@@ -992,6 +995,7 @@
   "sounds/ui_error.wav": {
    "editors/enemy_editor/EnemyEditorScene.cpp": 1,
    "editors/level_editor/LevelEditorScene.cpp": 1,
+   "game/outremonde/Formes.cpp": 1,
    "ui/screens/AchievementsScene.cpp": 2,
    "ui/screens/BossStatsScene.cpp": 2,
    "ui/screens/BossTrainingScene.cpp": 5,
@@ -1001,7 +1005,7 @@
    "ui/screens/DownloadedReplaysUi.cpp": 1,
    "ui/screens/GhostSetupScene.cpp": 1,
    "ui/screens/GiftsScene.cpp": 1,
-   "ui/screens/PlanetMapScene.cpp": 3
+   "ui/screens/PlanetMapScene.cpp": 4
   },
   "sounds/ui_move.wav": {
    "editors/shared/EditorExplorer.cpp": 1,
@@ -1146,6 +1150,12 @@
   "sprites/objects/moving_platform.png": {
    "game/gameplay/entities/PlatformEntities.cpp": 1,
    "game/levels/ObjectTypes.cpp": 1
+  },
+  "sprites/objects/outremonde_parchemin.json": {
+   "ui/screens/OutremondeFormes.cpp": 1
+  },
+  "sprites/objects/outremonde_parchemin.png": {
+   "ui/screens/OutremondeFormes.cpp": 1
   },
   "sprites/objects/phase_wall.png": {
    "game/levels/ObjectTypes.cpp": 1

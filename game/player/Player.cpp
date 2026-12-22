@@ -30,6 +30,10 @@ const char* playerStateName(PlayerState s) {
 
 void Player::configure(const PlayerConfig& cfg, AnimationSetPtr animSet) {
     cfg_ = cfg;
+    baseCfg_ = cfg;
+    baseAnim_ = animSet;
+    formeSheets_[0] = animSet;
+    formes_ = {};
     anim.setSet(std::move(animSet));
     bonusHealth = 0;
     health = maxHealth();
@@ -39,6 +43,13 @@ void Player::configure(const PlayerConfig& cfg, AnimationSetPtr animSet) {
 
 void Player::spawn(GameWorld& w, Vec2 feet, bool faceLeft, bool materialize) {
     world_ = &w;
+    if (formes_.forme != 0) {  // Outremonde: she comes back as herself (a checkpoint has room for Nova)
+        formes_.forme = 0;
+        cfg_ = baseCfg_;
+        if (formeSheets_[0] && anim.set() != formeSheets_[0]) anim.setSet(formeSheets_[0]);
+        w.emit("nova", "forme");  // the scene keeps it (the save's current form)
+    }
+    formes_.wheel = formes_.inEarth = formes_.earthMark = false;
     box = Rect::fromBottomCenter(feet, cfg_.size);
     prevBox = box;
     vel = {};
@@ -185,6 +196,10 @@ MoveOptions Player::moveOptions() const {
     MoveOptions o;
     o.dropThrough = dropThroughTimer_ > 0.0f;
     if (shield_) o.ignoreTags |= ColliderTag::ShieldPass;
+    if (formes_.forme != 0) {  // Outremonde: what her form passes through
+        if (formes_.current() == outremonde::Forme::Mini) o.ignoreTags |= ColliderTag::MiniPass, o.light = !mount_;  // a creature under her is too heavy for a wire
+        if (formes_.current() == outremonde::Forme::Foreuse) o.ignoreTags |= ColliderTag::Soft;
+    }
     return o;
 }
 
@@ -265,6 +280,7 @@ void Player::fixedUpdate(GameWorld& w, const PlayerInput& inRaw, float dt) {
         in = PlayerInput{};
         in.move.x = cinematicWalk_ > 0 ? 1.0f : (cinematicWalk_ < 0 ? -1.0f : 0.0f);
     }
+    if (formes_.any() || formes_.forme != 0) stepFormes(w, in, dt);  // Outremonde only: never a level of the campaign
     moveX = in.move.x;
 
     // Timers
@@ -386,9 +402,14 @@ void Player::fixedUpdate(GameWorld& w, const PlayerInput& inRaw, float dt) {
         return;
     }
 
+    if (formes_.inEarth) {  // Outremonde: the Foreuse carried by soft earth
+        stepDig(w, in, dt);
+        return;
+    }
+
     if (in.isPressed(Action::Jump)) jumpBufferTimer_ = mount_ && w.simulationVersion() >= kMountFeelSimulation ? kMountJumpBuffer : cfg_.jumpBuffer;
 
-    if (controlEnabled && !mount_) handlePowers(w, in, dt);  // 2.155: her powers rest while she rides
+    if (controlEnabled && !mount_) handlePowers(w, in, dt);  // 2.155: her powers rest while she rides (and in a form of the Outremonde)
 
     if (state_ == PlayerState::Dash) {
         dashTimer_ -= dt;

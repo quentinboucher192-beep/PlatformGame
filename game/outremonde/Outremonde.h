@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "game/levels/LevelData.h"
+#include "game/outremonde/Formes.h"
 
 namespace cosmic::outremonde {
 
@@ -51,6 +52,7 @@ struct Save {
     std::string balise;               // the last checkpoint touched ("": the level's start)
     int mapCols = 0, mapRows = 0;     // the pause map's cells seen (ExploredMap), row by row
     std::vector<uint8_t> map;
+    FormesSave formes;                // étape 3: the forms won, the one she is in (key « formes »)
 
     Json toJson() const;
     /// A damaged or hostile file gives what can be read of it (each field checked, the rest dropped).

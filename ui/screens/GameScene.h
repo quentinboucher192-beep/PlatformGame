@@ -18,6 +18,7 @@
 #include "game/online/LevelFingerprint.h"
 #include "game/online/Replay.h"
 #include "game/outremonde/Outremonde.h"
+#include "ui/screens/OutremondeFormes.h"
 #include "game/powers/PowerKeys.h"
 #include "game/race/Race.h"
 #include "game/records/BossStats.h"
@@ -98,6 +99,8 @@ public:
     /// 2.191: a visit of L'Outremonde (PlayOptions::outremonde): its rooms, its save.
     bool inOutremonde() const { return opt_.outremonde; }
     const Hud::Exploration& exploration() const { return hud_.exploration(); }  // the rooms visited, as the HUD counts them
+    const FormesHud& formesHud() const { return omFormes_; }  // étape 3: the badge and the wheel, as drawn
+    const Hud& hud() const { return hud_; }
     /// 2.81: an administrator's replay of the tutorial (PlayOptions::tutorialReplay): nothing kept.
     bool tutorialReplay() const { return opt_.tutorial && opt_.tutorialReplay; }
     const std::string& tutorialCard() const { return tutorialCard_; }
@@ -271,6 +274,9 @@ private:
     void outremondeEvent(const std::string& source, const std::string& trigger);
     void outremondeUpdate(float dt);
     void outremondeSave();
+    FormesHud omFormes_;  // étape 3: the badge and the wheel of the forms (the mouse written into the frames)
+    /// Étape 3: the forms the guardians beaten give (a new one: granted, kept, announced).
+    void outremondeFormes(bool announce);
     bool bipPlaced_ = false;
     float bipTime_ = 0.0f;
     std::string storyBoss_;

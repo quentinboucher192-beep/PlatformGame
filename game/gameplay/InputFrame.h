@@ -20,6 +20,11 @@ struct InputFrame {
     /// buttons (bits 6 to 10 and 12), which old replays still use.
     static constexpr int kActions = static_cast<int>(Action::PowerSlot8) + 1;
     static_assert(kActions <= 32, "the recorded actions fit in 32 bits");
+    /// L'Outremonde, étape 3: the wheel of the forms (Action::Form), one more recorded bit after the actions. Set only
+    /// by a visit of the Outremonde (withForm): no frame of the campaign, of a team or of a raid ever carries it (the
+    /// relay refuses any bit beyond kActions), and a world whose player owns no form never reads it.
+    static constexpr int kFormBit = kActions;
+    static_assert(kFormBit < 32);
     /// Standby (2.62, a team): set by the relay only, on the inputs of a player who is absent
     /// (disconnected); never accepted from a game (docs/COOP.md).
     /// Vacant (2.65, raids): set by the relay only, on the frames of a seat nobody holds.
@@ -81,7 +86,21 @@ struct InputFrame {
             in.released[i] = (released >> i) & 1u;
         }
         in.move = {static_cast<float>(moveX) / 127.0f, static_cast<float>(moveY) / 127.0f};
+        const int form = static_cast<int>(Action::Form);
+        in.held[form] = (held >> kFormBit) & 1u;
+        in.pressed[form] = (pressed >> kFormBit) & 1u;
+        in.released[form] = (released >> kFormBit) & 1u;
         return in;
+    }
+
+    /// The frame with the Form key of `in` (a visit of the Outremonde only).
+    InputFrame withForm(const PlayerInput& in) const {
+        InputFrame f = *this;
+        const int form = static_cast<int>(Action::Form);
+        if (in.held[form]) f.held |= 1u << kFormBit;
+        if (in.pressed[form]) f.pressed |= 1u << kFormBit;
+        if (in.released[form]) f.released |= 1u << kFormBit;
+        return f;
     }
 };
 
