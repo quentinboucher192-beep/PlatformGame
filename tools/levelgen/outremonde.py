@@ -598,9 +598,10 @@ def room_antre(R):
     L.camzone(ax0, R.F - ah - 2, ax1, R.F + 2, "clamp", 0.9)
     R.view = None  # the den's own
     L.solid(far - step * 6 - 3, R.F - 2, far - step * 6 + 3, R.F, "ruin_stone")
-    L.heart(far - step * 6, R.F - 4)
+    heart = L.heart(far - step * 6, R.F - 4)
+    L.data["objects"][-1]["props"]["hidden"] = True  # hers to give: one jump over her head took it before
     L.orb("health_orb", near + step * 5, R.F - 1.5)
-    L.event(boss, "bossDefeated", [{"type": "hint", "params": {
+    L.event(boss, "bossDefeated", [{"type": "spawn", "target": heart}, {"type": "hint", "params": {
         "text": "La Mère-Racine se rendort. Le cœur de cristal qu'elle gardait est à toi.", "duration": 4.0}}])
     for i in range(5):
         L.light(ax0 + 6 + i * 11, R.F - ah + 3, "#ff8fb1", 120, 0.2)
@@ -700,6 +701,9 @@ for o in d["objects"]:
             o["props"][key] = ",".join(rename.get(i, i) for i in o["props"][key].split(","))
 for e in d["events"]:
     e["source"] = rename.get(e["source"], e["source"])
+    for a in e["actions"]:
+        if a.get("target"):
+            a["target"] = ",".join(rename.get(i, i) for i in a["target"].split(","))
 
 out = os.path.join(ROOT, "data", "outremonde", "outremonde.json")
 os.makedirs(os.path.dirname(out), exist_ok=True)

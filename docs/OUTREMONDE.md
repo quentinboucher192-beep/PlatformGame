@@ -35,10 +35,15 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
 * **Ce qui est gardé pour toujours** : les salles visitées, la carte vue, les éclats, les cœurs de cristal,
   les tablettes de pouvoir, les reliques, le gardien vaincu, la dernière balise touchée.
 * **Ce qui revient à chaque visite** : les ennemis ordinaires et les orbes de soin.
-* **Tomber à zéro cœur** ou choisir « Recommencer » : retour à la dernière balise, avec tout ce qui a été trouvé.
+* Le **cœur de cristal de l'antre** n'apparaît qu'une fois la gardienne vaincue (objet `hidden`, montré par son
+  événement `bossDefeated`) ; s'il n'a pas été pris, il est encore là à la visite suivante (`apply`, `game/outremonde/Outremonde.cpp`).
+* **Tomber à zéro cœur** ou choisir « Recommencer » : retour à la dernière balise, avec tout ce qui a été trouvé
+  et tous ses cœurs.
 * **Quitter** (« Retour à la carte ») : rien n'est perdu, aucune confirmation n'est demandée.
 * Il n'y a ni chronomètre, ni médaille, ni classement : l'écran affiche le nombre de **salles visitées** et le
   nom de la région.
+* Rien de ce monde n'est compté ailleurs : ni record, ni succès, ni statistiques (le temps passé ici n'est
+  ajouté ni au temps de jeu ni au temps d'entraînement).
 * La **carte** de la pause ne montre que ce qui a déjà été vu ; une salle cachée reste invisible tant qu'on n'y
   est pas entré (la caméra reste dans la salle où se trouve Nova).
 
@@ -88,20 +93,43 @@ pouvoir, balise) et en quittant :
 * `map` est la carte vue, ligne par ligne, en longueurs de plages (vu / non vu) ; si elle ne correspond plus
   au monde, la carte repart des salles visitées.
 * Un fichier abîmé donne ce qui peut en être lu : chaque champ est vérifié, le reste est ignoré.
+* Un fichier qui n'est plus une sauvegarde (coupé, vide) est mis de côté sous le nom `outremonde.json.corrupt`,
+  jamais écrasé ; Nova repart alors du Seuil.
+* Si ce fichier ne peut être ni lu ni mis de côté (un autre programme le tient), rien n'est écrit pendant la
+  visite : il n'est jamais remplacé par la sauvegarde d'un nouveau joueur.
+* Les clés que cette version ne connaît pas (celles des étapes suivantes : vies, sac, formes, compagnons) sont
+  gardées et réécrites telles quelles (`Save::extra`).
+* Un fichier dont `version` est plus grande que celle du jeu est lu pour ce qui est compris, mais **jamais
+  réécrit** (`Save::newer`, un avertissement au journal) : la visite n'est alors pas enregistrée. Une étape qui
+  ajoute des clés n'a donc pas à monter `version` ; changer la forme d'une clé existante, si.
+* Une tablette notée prise reste dans le monde tant que son pouvoir n'est pas dans `powers` (Nova la reprend et
+  la sauvegarde se répare) ; seuls les pouvoirs que donnent les tablettes du monde sont portés.
+* L'écriture passe par le fil d'écriture du jeu (`FileUtil::writeTextAtomicSoon`), jamais dans l'image en cours.
 * Les cœurs de cristal déjà pris sont recomptés d'après la liste `taken` (rien d'autre n'est stocké).
 * La sauvegarde reste sur l'ordinateur ; elle n'est pas encore liée au compte en ligne.
+
+### La mort
+
+Le monde est joué comme un entraînement (rien n'y compte) : `GameWorld` y laisse Nova cachée après sa chute.
+C'est la scène qui la ramène (`GameScene::fixedUpdate` puis `finishRun`) : elle enregistre, puis se refait depuis
+la sauvegarde, comme « Recommencer ». Nova cachée par un film n'est pas tombée, et une scène déjà en train de
+partir (« Retour à la carte » pendant la chute) part. La simulation n'est pas touchée.
 
 ### Les vérifications
 
 `./build/bin/cosmic_tests "outremonde"` :
 
 1. la sauvegarde relue est celle écrite, et un fichier abîmé ou hostile ne casse rien ;
-2. le monde tel qu'il est construit : salles sans chevauchement, objets gardés nommés et dans une salle, ennemis
+2. un fichier coupé est mis de côté et non écrasé, les clés inconnues survivent à une écriture, le fichier d'une
+   version plus récente n'est pas réécrit ;
+3. le monde tel qu'il est construit : salles sans chevauchement, objets gardés nommés et dans une salle, ennemis
    connus, **aucun giga-boss** ;
-3. une visite repart de ce qui a été trouvé (objets pris absents, pouvoirs portés, dernière balise) ;
-4. Nova arrive debout et indemne au Seuil et à chaque balise ;
-5. les pouvoirs ouvrent le monde dans l'ordre, et rien de ce qui est gardé n'est hors d'atteinte ;
-6. dans la vraie boucle du jeu, ce qui est trouvé est gardé d'une visite à la suivante.
+4. une visite repart de ce qui a été trouvé (objets pris absents, pouvoirs portés, dernière balise ; une tablette
+   prise sans son pouvoir reste à prendre) ;
+5. Nova arrive debout et indemne au Seuil et à chaque balise ;
+6. les pouvoirs ouvrent le monde dans l'ordre, et rien de ce qui est gardé n'est hors d'atteinte ;
+7. dans la vraie boucle du jeu, ce qui est trouvé est gardé d'une visite à la suivante ; une chute ramène Nova
+   vivante à la dernière balise, et quitter pendant la chute quitte bien.
 
 ## Vies et objets (étape 2)
 
@@ -202,8 +230,10 @@ Conteneurs : 0 le sac, 1 le coffre ouvert devant Nova (`Partie::coffreOuvert`, q
 | `ui/screens/OutremondeScreens.h` | l'onglet « Sac » de la pause, l'écran d'une boutique |
 | `tools/levelgen/outremonde_om_objets.py` | coffres, clés et Épicerie, posés après tout le reste (rien d'autre ne bouge) |
 
-Le socle ne gérait pas la mort (le monde tourne en mode entraînement : Nova disparaissait sans revenir) :
-`Partie` la détecte, retire la vie et demande à la scène de refaire la visite depuis la sauvegarde.
+La mort : `Partie` retire la vie dès que Nova tombe (quitter pendant la chute ne l'évite pas) ; la relance
+est celle du socle (`GameScene::fixedUpdate`, puis `restart()`), qui repart de la dernière balise — ou du Seuil
+quand `Partie::suite()` le dit (dernière vie, pierre de retour). La plume du phénix relève Nova sur place avant
+que la relance n'ait lieu.
 
 ### La clé `objets` de la sauvegarde
 

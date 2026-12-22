@@ -56197,6 +56197,12 @@
    ]
   },
   {
+   "fr": "L'Outremonde : le portail de la carte des planètes (30 reliques secrètes) ouvre un monde caché à explorer sans chrono, du Seuil aux Racines suspendues — 59 salles, dont 7 cachées",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "L'usure",
    "where": [
     "data/enemies/pelerin.json",
@@ -71382,6 +71388,12 @@
    ]
   },
   {
+   "fr": "Menu d'accueil : le bouton « Site public » ouvre cosmicplatformer.com",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Menu droite",
    "where": [
     "engine/input/InputTypes.cpp"
@@ -80014,6 +80026,18 @@
    "where": [
     "ui/screens/PauseScene.cpp",
     "ui/screens/PlanetMapScene.cpp"
+   ]
+  },
+  {
+   "fr": "Outremonde : la carte de la pause se dévoile salle par salle ; le Dash puis le Triple saut, à trouver sur place, ouvrent de nouvelles zones ; un gardien attend au fond des Racines",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : tout ce qui est trouvé est gardé d'une visite à l'autre (salles visitées, éclats, réceptacles de cœur, pouvoirs) ; on repart de la dernière balise touchée",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -136659,6 +136683,12 @@
   },
   {
    "fr": "Éditeur : chaque objet de la bibliothèque montre son vrai dessin (blocs, brique, caisse, canon, plateformes…) au lieu d'un carré de couleur ; les zones invisibles en jeu sont dessinées comme la vue les marque",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur : chaque objet montre son image dans la liste Structure et devant son nom dans le panneau Propriétés",
    "where": [
     "data/news/changelog.json"
    ]

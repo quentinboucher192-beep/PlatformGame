@@ -425,10 +425,9 @@ void Partie::apresPas(GameWorld& w, const InputFrame& f) {
         etat.sante = p.health;
         modifie_ = true;
     }
-    if (p.state() == PlayerState::Dead) {
+    // The life is lost when she falls, not when the fall ends: leaving meanwhile saves nothing of it.
+    if (p.state() == PlayerState::Dead && !mourante_ && suite_ == Suite::Aucune) {
         mourante_ = true;
-    } else if (mourante_ && w.playerHidden() && suite_ == Suite::Aucune) {
-        mourante_ = false;
         mort(w);
     } else if (p.alive()) {
         mourante_ = false;

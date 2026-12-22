@@ -138,7 +138,8 @@ void PauseScene::render(float /*alpha*/) {
     }
     if (world) {
         h.level = world->level().name;
-        h.levelVerbatim = game_.workshop();  // a level made in the editor or imported: its name as written
+        // A level made in the editor or imported: its name as written (the Outremonde, of no planet either, is the game's own).
+        h.levelVerbatim = game_.workshop() && !game_.inOutremonde();
         if (!game_.inOutremonde()) h.clock = LevelTimer::format(world->timer().elapsed());  // 2.191: no run to time there
         float d = 0.0f;
         if (game_.recordSplitDelta(d)) {
@@ -229,8 +230,8 @@ void PauseScene::drawRoute() {
 
 void PauseScene::drawRunTab() {
     GameWorld* world = game_.world();
-    // « Succès suivis » (not in a training: it records nothing): its title line and its button keep their room.
-    const bool tracked = !game_.sectionTraining() && !game_.bossTraining() && !(world && world->practiceRespawn());
+    // « Succès suivis » (not in a training nor in the Outremonde: they record nothing): its title line and its button keep their room.
+    const bool tracked = !game_.inOutremonde() && !game_.sectionTraining() && !game_.bossTraining() && !(world && world->practiceRespawn());
     if (tracked) menu_.reserveRows(0, menu_.sectionHeight() + menu_.layout().blockGap);
     if (world) {
         const RunStats& s = world->stats();

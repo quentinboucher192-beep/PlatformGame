@@ -778,6 +778,7 @@ TEST_CASE("outremonde objets: lives, purse and bag are kept from a visit to the 
             // No heart left: the visit starts again from the save, a life less.
             w->player().kill(*w);
             for (int i = 0; i < 60 && Etat::fromJson(Save::load().objets, 0).vies != outremonde::kViesDepart; ++i) app.runFrames(10);
+            for (int i = 0; i < 60 && app.topScene() == game; ++i) app.runFrames(10);  // the fall, then the visit made again
             app.runFrames(60);
             saved = Etat::fromJson(Save::load().objets, 0);
             CHECK(saved.vies == outremonde::kViesDepart);
