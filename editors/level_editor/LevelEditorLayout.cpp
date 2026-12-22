@@ -145,6 +145,9 @@ void LevelEditorScene::drawExplorer(const Rect& r) {
                 const LevelObject& o = level_.objects[row.index];
                 const LevelLayer* l = level_.findLayer(o.layer);
                 Rect ir{rr.x + ui.s(22), rr.y, rr.w - ui.s(22), rr.h};
+                drawPicture(o.type, o.props, -1, {ir.x, ir.y + ui.s(3), ir.h - ui.s(6), ir.h - ui.s(6)});  // 2.190: what it is
+                ir.x += ir.h;
+                ir.w -= ir.h;
                 UIContext::ButtonStyle os;
                 os.small = true;
                 os.align = Align::Left;
@@ -241,6 +244,9 @@ void LevelEditorScene::drawExplorer(const Rect& r) {
             const ObjectTypeInfo* t = ObjectTypes::find(o.type);
             Rect ir{rr.x + ui.s(22), rr.y, rr.w - ui.s(22), rr.h};
             ui.r().fillRect({ir.x - ui.s(8), ir.y + ui.s(8), ui.s(4), ir.h - ui.s(16)}, t ? t->editorColor : ui.theme().border);
+            drawPicture(o.type, o.props, -1, {ir.x, ir.y + ui.s(3), ir.h - ui.s(6), ir.h - ui.s(6)});  // 2.190: what it is
+            ir.x += ir.h;
+            ir.w -= ir.h;
             UIContext::ButtonStyle os;
             os.small = true;
             os.align = Align::Left;

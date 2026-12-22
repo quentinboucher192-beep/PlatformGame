@@ -18,6 +18,8 @@
 #include "engine/rendering/Text.h"
 #include "game/GameServices.h"
 #include "game/enemies/EnemyDefinition.h"
+#include "game/gameplay/BossBadge.h"
+#include "game/levels/DecorAtlas.h"
 #include "game/levels/ObjectTypes.h"
 #include "ui/widgets/UIContext.h"
 
@@ -93,6 +95,41 @@ TexturePtr LevelEditorScene::libraryPicture(int i, Rect& src) {
         src = {0, 0, static_cast<float>(strip ? tex->height() : tex->width()), static_cast<float>(tex->height())};
     }
     return tex;
+}
+
+void LevelEditorScene::drawPicture(const std::string& type, const Json& props, int palette, const Rect& box, Color tint) {
+    Renderer& r = g_.app.renderer();
+    if (type == "enemy") {
+        if (const EnemyDefinition* d = g_.content.enemy(jstr(props, "enemy"))) BossBadge::drawPortrait(r, g_.app.resources(), *d, box, tint);
+        return;
+    }
+    Rect src;
+    TexturePtr tex;
+    if (type == "decor") {
+        if (const DecorSprite* s = DecorAtlas::shared(g_.app.resources()).find(jstr(props, "sprite")); s && s->texture) {
+            src = {s->rect.x, s->rect.y, s->rect.w, s->rect.h};
+            tex = s->texture;
+        }
+    } else {
+        // The item of its type whose properties it has, the most of them (a tileset, a colour…), else its type's first.
+        const auto& pal = ObjectTypes::palette();
+        int first = -1, best = -1, most = -1;
+        for (size_t i = 0; palette < 0 && i < pal.size(); ++i) {
+            if (pal[i].type != type) continue;
+            if (first < 0) first = static_cast<int>(i);
+            bool all = true;
+            for (const auto& [k, v] : pal[i].props.items()) all = all && props.contains(k) && props[k] == v;
+            if (all && static_cast<int>(pal[i].props.size()) > most) {
+                most = static_cast<int>(pal[i].props.size());
+                best = static_cast<int>(i);
+            }
+        }
+        if (palette < 0) palette = best >= 0 ? best : first;
+        tex = libraryPicture(palette, src);
+    }
+    if (!tex || src.w <= 0 || src.h <= 0) return;
+    const float k = std::min(box.w / src.w, box.h / src.h);
+    r.drawTexture(*tex, &src, Rect::fromCenter(box.center(), {src.w * k, src.h * k}), tint);
 }
 
 void LevelEditorScene::modalLibInfo(const Rect& c) {

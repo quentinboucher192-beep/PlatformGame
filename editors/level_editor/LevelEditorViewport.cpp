@@ -11,7 +11,6 @@
 #include "engine/resources/ResourceManager.h"
 #include "game/enemies/EnemyDefinition.h"
 #include "game/GameServices.h"
-#include "game/gameplay/BossBadge.h"
 #include "game/gameplay/LevelZones.h"
 #include "game/levels/DecorAtlas.h"
 
@@ -866,21 +865,7 @@ void LevelEditorScene::drawOverlays(const Rect& vp) {
         if (placement(world, grid, entry, at) && !rubberBand(entry.type)) {
             const Rect box = view.toScreen(at);
             r.fillRect(box, {255, 217, 138, 40});
-            const Color ghost{255, 255, 255, 170};
-            if (entry.type == "enemy") {
-                if (const EnemyDefinition* d = g_.content.enemy(placeEnemy_)) BossBadge::drawPortrait(r, g_.app.resources(), *d, box, ghost);
-            } else if (entry.type == "decor") {
-                if (const DecorSprite* s = DecorAtlas::shared(g_.app.resources()).find(placeDecor_); s && s->texture) {
-                    const Rect src{s->rect.x, s->rect.y, s->rect.w, s->rect.h};
-                    r.drawTexture(*s->texture, &src, box, ghost);
-                }
-            } else {
-                Rect src;
-                if (const TexturePtr tex = libraryPicture(paletteIndex_, src); tex && src.w > 0 && src.h > 0) {
-                    const float k = std::min(box.w / src.w, box.h / src.h);  // the picture whole, inside the object's place
-                    r.drawTexture(*tex, &src, Rect::fromCenter(box.center(), {src.w * k, src.h * k}), ghost);
-                }
-            }
+            drawPicture(entry.type, entry.props, placeEnemy_.empty() && placeDecor_.empty() ? paletteIndex_ : -1, box, {255, 255, 255, 170});
             r.drawRect(box, {255, 217, 138, 220}, 1.5f);
         } else {
             Vec2 p = snapPoint(world, snapOn_ ? grid : 1.0f);

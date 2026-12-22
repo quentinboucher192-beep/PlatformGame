@@ -140,7 +140,8 @@ Les éditeurs se présentent comme un petit logiciel (`editors/shared/EditorShel
   décor ; 2.189 : un objet sans image à lui (brique, blocs à frapper, caisse, canon, circuit, plateformes en
   tuiles…) est dessiné une fois par le moteur du jeu, seul, comme la vue le montre — deux par image, hors du
   dessin de l'image — et une zone invisible en jeu (déclencheur, caméra, courant…) l'est comme la vue la marque,
-  entière, de sa couleur ; Nova pour le départ ; la fiche du clic droit reprend la même image ; variantes prêtes à l'emploi : matériaux, barrières de pouvoir, liquides…). Un clic
+  entière, de sa couleur ; Nova pour le départ ; la fiche du clic droit reprend la même image, comme, en 2.190, chaque
+  objet de la liste Structure et l'aperçu de pose sous le curseur ; variantes prêtes à l'emploi : matériaux, barrières de pouvoir, liquides…). Un clic
   choisit l'élément (chaque clic dans la vue en pose un) ; **glisser un élément sur la vue**
   (2.181) le pose à l'endroit lâché, à sa taille par défaut, sélectionné, et rend l'outil
   Sélection. Un **clic droit** sur un élément (ou la touche Menu, Maj+F10, Y à la manette)

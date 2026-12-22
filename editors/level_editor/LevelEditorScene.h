@@ -89,6 +89,9 @@ private:
     /// 2.189: the picture of palette entry `i` in the library and its card (`src`: its part of the texture): its own
     /// image (an animation strip's first frame), Nova for the start, else the object drawn by the game (null until made).
     TexturePtr libraryPicture(int i, Rect& src);
+    /// 2.190: the picture of what an object or a library item is, whole in `box`: an enemy's portrait, a decor's sprite,
+    /// else the library's picture (`palette` -1: of the library item of its type whose properties it has).
+    void drawPicture(const std::string& type, const Json& props, int palette, const Rect& box, Color tint = Color::white());
 
 public:
     /// Tests (2.189): palette entry `i` shows a picture in the library (its drawing by the game made when asked for).
