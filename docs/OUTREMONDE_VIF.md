@@ -242,7 +242,7 @@ Nova a 10 cœurs et 3 plaques : 13 coups ordinaires au lieu de 10, soit 30 % de 
 
 ### Mini reste fragile
 
-Mini est trop petite pour trois plaques : **une seule la suit**. La plaque prend 1 point du coup avant qu'il ne soit doublé. Les autres attendent que Nova reprenne sa taille ; si la plaque de Mini se brise, Mini n'en a plus d'autre avant la prochaine réparation (balise, Agrafe, ou plaque rendue par la Rancune), même si elle change de forme entre-temps.
+Mini est trop petite pour trois plaques : **une seule la suit**. La plaque prend 1 point du coup avant qu'il ne soit doublé. Les autres attendent que Nova reprenne sa taille ; si la plaque de Mini se brise, Mini n'en a plus d'autre avant la prochaine réparation (balise, Agrafe, ou plaque rendue par la Rancune), même si elle change de forme entre-temps. La barre assombrit alors les plaques qui ne la protègent pas, et le panneau « Armure » l'explique en une phrase.
 
 | | Sans armure | Avec armure |
 |---|---|---|
@@ -330,14 +330,15 @@ La première livraison vérifie toute seule : le calcul des vifs, l'usure et son
 
 Là où ce concept se taisait, la première livraison a tranché ainsi (à revoir en jeu si l'une gêne) :
 
-1. « 3 tuiles », pour La Ramure, c'est à la fois sa portée et la distance où les créatures s'arrêtent, Souchard compris.
+1. « 3 tuiles », pour La Ramure, c'est à la fois sa portée et la distance où les créatures s'arrêtent, Souchard compris, avec au moins une tuile de recul : celles du bord finissent jusqu'à 4 tuiles.
 2. Contre un gardien, La Rancune compte un geste pour un coup, même s'il touche plusieurs fois.
 3. Une créature battue dans une salle qui ne touche celle de Nova que par un coin paie aussi.
-4. Un avis, donné une seule fois, dit quand la première armure peut être forgée et où le faire.
+4. Un avis, donné une seule fois, dit quand la première armure peut être forgée et où le faire. Comme les deux autres avis donnés une seule fois (espèce lasse, réserve pleine), il attend que les messages soient visibles.
 5. En anglais : le vif est « quicksilver », La Ramure « The Bough », La Rancune « The Grudge ».
 6. La Ramure de base arrête un court instant les créatures qu'elle repousse (le temps du recul) ; c'est écrit sur sa fiche.
 7. La balise du Seuil ne répare pas l'armure quand la visite commence au Seuil (dernière vie, Pierre de retour, « Recommencer » sans balise).
 8. Les icônes des deux armures sont dans la planche neuve `ui/outremonde_vif.png` ; aucune planche existante n'est modifiée.
+9. La Rancune ne marque qu'une créature à la fois : la dernière qui a brisé une plaque. Si c'est la même, sa marque continue : les coups déjà comptés contre un gardien restent, et les 8 s repartent ; c'est écrit sur sa fiche (« une seule à la fois, la dernière »).
 
 ---
 

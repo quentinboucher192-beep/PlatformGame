@@ -41,6 +41,7 @@ struct Vif {
     int64_t points = 0;
     int depenses = 0;      // vifs spent
     uint16_t armures = 0;  // 1 << Armure
+    std::set<std::string> inconnues;  // the ids of armours a later version forged: written back as read, 16 at most
     Armure portee = Armure::Aucune;
     int verses = 0;        // 0..55: 15 for the second plate, then 40 for the third
     int entieres = 0;      // whole plates, 0..plaques()

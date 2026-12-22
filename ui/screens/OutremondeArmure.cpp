@@ -112,6 +112,11 @@ public:
             listeH += hauteurs.back() + gap;
         }
         const float corpsH = std::max(listeH, ui.s(230) + nextH);
+        // Mini has one plate, whatever the count says: told under it, in the room of the portrait (the panel keeps its height).
+        const std::string miniMots = v.portee != Armure::Aucune && world->player().forme() == outremonde::Forme::Mini
+                                         ? "En Mini, une seule plaque te suit ; brisée, elle ne revient qu'à la réparation."
+                                         : "";
+        const float miniH = ui.text().measureWrapped(miniMots, FontFace::Body, ui.s(dfs), gaucheW).y;
         const float H = pad + titleH + nextH + sepH + corpsH + gap + btnH + gap + avisH + btnH + pad;
         const Rect panel{(ui.screenW() - W) * 0.5f, (ui.screenH() - H) * 0.5f + (1.0f - applyEase(Ease::OutCubic, k)) * ui.s(24), W, H};
         ui.panel(panel, true, 18);
@@ -157,13 +162,14 @@ public:
         };
 
         // Nova and her plates, how many are whole under her.
-        const Rect cadre{x0, y, gaucheW, corpsH - nextH};
+        const Rect cadre{x0, y, gaucheW, corpsH - nextH - miniH};
         ui.r().fillRoundedRect(cadre, ui.s(10), kCase);
         ui.r().drawRoundedRect(cadre, ui.s(10), kBord, std::max(1.0f, ui.s(1.0f)));
         portrait(ui, *p, *world, cadre.expanded(-ui.s(8)));
         ligne(ui,
               v.plaques() > 0 ? "Plaques : " + std::to_string(v.entieres) + " / " + std::to_string(v.plaques()) : std::string("Pas encore d'armure"),
               {cadre.center().x, cadre.bottom() + nextH * 0.5f}, dfs, gaucheW, ui.theme().text, FontFace::Body, Align::Center);
+        if (miniH > 0.0f) ui.labelWrapped(miniMots, {x0, cadre.bottom() + nextH}, gaucheW, dfs, ui.theme().textDim);
 
         // The armours: icon, name and effect; at the right the price, « Porter » or « Portée ».
         float ry = y;

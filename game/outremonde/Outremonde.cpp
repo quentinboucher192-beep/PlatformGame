@@ -107,7 +107,11 @@ Json Save::toJson() const {
     j["map"] = {{"columns", mapCols}, {"rows", mapRows}, {"runs", std::move(runs)}};
     if (objets.is_object()) j["objets"] = objets;
     if (formes.owned != 0) j["formes"] = formes.toJson();  // étape 3 (absent: no form won)
-    j["vif"] = vif.toJson();  // always: under a condition, the value kept in `extra` would stay
+    // The vif: always written, over what was read (the sub-keys of a later version stay).
+    Json v = jfield(j, "vif");
+    if (!v.is_object()) v = Json::object();
+    v.update(vif.toJson());
+    j["vif"] = std::move(v);
     return j;
 }
 

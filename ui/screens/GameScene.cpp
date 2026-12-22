@@ -2947,6 +2947,7 @@ void GameScene::outremondeUpdate(float dt) {
     ex.shardsBefore = omShards_;
     hud_.setExploration(std::move(ex));
     outremondeFormeNews();
+    outremondeVifAvis();
     outremondeFollow();
     if (omShop_ >= 0 && !ended_ && !omAgain_ && !g_.app.stackChangePending())  // leaving: the shop would hold a game destroyed
         g_.app.pushScene(makeOutremondeBoutique(g_, *this, omShop_));  // the world waits under it
@@ -2995,17 +2996,26 @@ void GameScene::outremondeFormes(bool atOnce) {
     if (won && !atOnce) outremondeSave();  // on arrival: kept at once (a guardian's defeat is saved by its own event)
 }
 
-void GameScene::outremondeFormeNews() {
+bool GameScene::outremondeAnnonce() const {
     // One at a time, never over another title (« VAINCU », a region's name, « Plus de vies »): it waits for its end.
     // … nor while the messages are not drawn (« Mode concentré », the wheel of the forms open): it would be used up unseen.
-    if (omFormeNews_.empty() || !world_ || world_->state() != WorldState::Playing || world_->cinematic().active() || omAgain_ || ended_ ||
-        !messagesVisible(g_.settings.gameplay) || world_->player().formes().wheel)
-        return;
+    if (!world_ || world_->state() != WorldState::Playing || world_->cinematic().active() || omAgain_ || ended_ || !messagesVisible(g_.settings.gameplay) ||
+        world_->player().formes().wheel)
+        return false;
     const auto& shown = world_->messages();
-    if (std::any_of(shown.begin(), shown.end(), [](const WorldMessage& m) {
-            return (m.style == WorldMessage::Style::Title || m.style == WorldMessage::Style::Boss) && m.age < m.duration;
-        }))
-        return;
+    return std::none_of(shown.begin(), shown.end(), [](const WorldMessage& m) {
+        return (m.style == WorldMessage::Style::Title || m.style == WorldMessage::Style::Boss) && m.age < m.duration;
+    });
+}
+
+void GameScene::outremondeVifAvis() {
+    if (!omPartie_ || omPartie_->avisGardes().empty() || !outremondeAnnonce()) return;
+    world_->hint(omPartie_->avisGardes().front(), 6.0f);
+    omPartie_->avisGardeMontre();
+}
+
+void GameScene::outremondeFormeNews() {
+    if (omFormeNews_.empty() || !outremondeAnnonce()) return;
     const outremonde::Forme f = omFormeNews_.front();
     omFormeNews_.erase(omFormeNews_.begin());
     WorldMessage m;

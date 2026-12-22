@@ -574,6 +574,9 @@ cœur. Rien dans le monde ne l'exige : aucune porte, aucune salle, aucun gardien
 * La réserve s'arrête à 999 : la barre reste pleine, et les points gagnés pendant ce temps ne comptent pas.
 * La barre est sous le bloc des vies : la goutte et la réserve, 24 traits, les plaques, le dernier gain (brillant au
   plein tarif, pâle à la moitié, gris à 1 point). Elle apparaît au premier point gagné et s'écarte seule des autres blocs.
+* Trois avis ne sont donnés qu'une fois : une espèce est lasse, la réserve est pleine, la première armure peut être
+  forgée. Ils attendent que les messages soient visibles (ni « Mode concentré », ni roue des formes ouverte, ni film, ni
+  titre à l'écran).
 
 ### Dépenser
 
@@ -599,15 +602,16 @@ pas). Plus loin, tout se regarde et le panneau dit pourquoi rien ne se fait.
   Plume du phénix. Une plaque prend 1 dégât, le reste continue ; un coup entièrement pris repousse Nova et la
   laisse 1,5 s sans danger, comme un autre.
 * Mini n'a qu'**une** plaque, qui prend son dégât avant qu'il ne soit doublé. Brisée, Mini n'en a plus jusqu'à une
-  réparation, même en changeant de forme entre-temps.
+  réparation, même en changeant de forme entre-temps. Sous cette forme, la barre assombrit les plaques qui ne la
+  protègent pas et le panneau le dit en une phrase.
 * La lave, les liquides mortels et une chute hors du monde ignorent l'armure.
 * Une vie perdue, la dernière vie, « Recommencer », quitter : rien du vif n'est perdu, et les plaques brisées restent
   brisées.
 
 | Armure | Quand une plaque se brise (une fois par coup) |
 |---|---|
-| **La Ramure** | un souffle repousse les créatures à 3 tuiles et coupe leur attaque, le temps du recul (0,2 à 0,5 s). Aucun dégât ; sans effet sur les gardiens ni les créatures fixes |
-| **La Rancune** | la créature qui a frappé est marquée 8 s : battue pendant ce temps, elle rend une plaque. Un gardien : 8 coups pendant ces 8 s, puis aucun gardien n'est marqué pendant 20 s ; un même geste ne compte qu'une fois. Jamais une créature appelée, ni un pic |
+| **La Ramure** | un souffle part de l'endroit du coup, repousse les créatures à 3 tuiles et les arrête, attaque coupée, le temps du recul (0,2 à 0,5 s). Au moins une tuile de recul : celles du bord finissent jusqu'à 4 tuiles. Aucun dégât ; sans effet sur les gardiens ni les créatures fixes |
+| **La Rancune** | la créature qui a frappé est marquée 8 s : battue pendant ce temps, elle rend une plaque. Un gardien : 8 coups pendant ces 8 s, puis aucun gardien n'est marqué pendant 20 s ; un même geste ne compte qu'une fois. Jamais une créature appelée, ni un pic. Une seule marque à la fois : si la créature marquée brise une autre plaque, les coups déjà comptés restent et les 8 s repartent ; si c'est une autre, la marque passe à elle |
 
 ### Dans le code du vif
 
@@ -623,6 +627,9 @@ pas). Plus loin, tout se regarde et le panneau dit pourquoi rien ne se fait.
   porté (`noteEnemyDamaged`), un coup reçu (`Player::hurt`), la fin du pas (`Partie::apresPas`, dernière ligne). La
   campagne, les raids et la coop ne changent pas : `kSimulationVersion` et les empreintes non plus.
 * `GameWorld::hurtEnemyUid()` dit qui frappe pendant un coup (le tireur, pour un tir).
+* Un avis donné une seule fois attend dans `Partie::avisGardes()` ; `GameScene::outremondeVifAvis` le montre.
+* Sous le panneau et dans la boutique, le monde est arrêté et les messages ne vieillissent pas : une réponse y remplace la
+  précédente (`Partie::repondre`), sans quoi quinze vifs versés laisseraient quinze messages empilés.
 * `Partie::refusVif` juge un ordre ; le panneau appelle la même fonction pour dire ce qui manque.
 
 ### La clé `vif` de la sauvegarde
@@ -640,6 +647,9 @@ pas). Plus loin, tout se regarde et le panneau dit pourquoi rien ne se fait.
 * Écrite à chaque sauvegarde ; chaque valeur est ramenée dans ses bornes à la lecture. Absente ou abîmée : le vif
   commence à zéro, puis les salles déjà visitées et les gardiens déjà battus sont payés une fois (20 vifs pour qui
   a tout vu des Racines).
+* Ce qu'une version plus récente y aura ajouté est gardé tel quel : les sous-clés inconnues, et dans `armures` les noms
+  inconnus (16 au plus, de 32 caractères au plus). Une armure inconnue ne se voit pas et ne se porte pas ici (`portee`
+  revient à une armure connue, ou à rien), mais ses plaques restent à Nova.
 
 ## Le plan en six étapes
 
@@ -661,8 +671,6 @@ régions (`RG`), les formes (`FM`), les pouvoirs (`PW`), les compagnons (`CP`), 
 (`SHP`), les meubles (`FU`) et les règles de vies, de sac et de coffres.
 
 **Les types de salles** (catalogue validé par le joueur le 22 décembre 2026, avec ses choix par défaut) : [OUTREMONDE_SALLES.md](OUTREMONDE_SALLES.md)
-
-**Le vif et les armures** (concept validé par le joueur le 22 décembre 2026, décisions de la première livraison) : [OUTREMONDE_VIF.md](OUTREMONDE_VIF.md)
 décrit 47 types — chacun une chose à faire, pas un décor —, leurs cinq variantes (235 en tout, depuis que le joueur
 vise 500 heures et environ 4 200 salles), les 17 règles contre la répétition, le tableau régions × types, le nombre de
 salles de chaque région et l'ordre de construction. Les mêmes données sont dans
@@ -670,6 +678,8 @@ salles de chaque région et l'ordre de construction. Les mêmes données sont da
 docs/media/outremonde_salles.json docs/media/outremonde_salles.html` refait la page de présentation. Rien de ce
 catalogue n'est encore dans le jeu : le monde livré n'a que cinq modèles de salle ordinaire ; les salles déjà livrées
 restent telles quelles, les types arrivent par des salles nouvelles.
+
+**Le vif et les armures** (concept validé par le joueur le 22 décembre 2026, décisions de la première livraison) : [OUTREMONDE_VIF.md](OUTREMONDE_VIF.md)
 
 ### Travailler à plusieurs sur les étapes
 
@@ -708,6 +718,7 @@ Les étapes avancent en même temps, chacune dans son coin, sur la même branche
   Rancune marquerait donc le gardien) ; aucune créature des Racines n'en pose.
 * Le vif : un magma qui ne monte pas blesse comme un pic, donc une plaque le prendrait ; le monde n'en contient pas.
 * Le vif : une créature tombée dans un trou sans fond n'est pas battue et ne paie rien.
+* Le vif : un avis donné une seule fois, encore en attente quand la visite s'arrête ou recommence, n'est pas redonné.
 * Le vif : la barre ne s'affiche pas si le joueur a empilé ses blocs au point de ne lui laisser aucune place ; la
   réserve se lit dans la pause.
 * Formes : Mini seulement ; la Foreuse attend son gardien (les Conduits), les six autres sont à venir.

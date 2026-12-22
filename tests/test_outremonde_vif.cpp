@@ -352,23 +352,21 @@ TEST_CASE("vif 4: weariness — 60 Souchards in a row give 1 794 points, and it 
     Visite v(plan());
     enA(v);
     v.vif().dits = 6;  // the weariness has not been told yet
-    int dit = 0;
     for (int i = 1; i <= 60; ++i) {
-        const int before = v.p->avisCompte();
         const int64_t points = v.vif().points;
         v.battre("souchard");
         const int gain = static_cast<int>(v.vif().points - points);
         CHECK(gain == (i == 1 ? 620 : i <= 3 ? 320 : i <= 6 ? 160 : 1));
         CHECK(v.p->vue().tarif == (i <= 3 ? 0 : i <= 6 ? 1 : 2));
         CHECK(v.vif().especes.at("souchard") == std::min(6, i));
-        if (v.p->avisCompte() != before && v.p->avis() == kLasse) ++dit;
     }
     CHECK(v.vif().points == 1794);
-    CHECK(dit == 1);
+    CHECK(v.p->avisGardes() == std::vector<std::string>{kLasse});
+    CHECK(v.dits(kLasse) == 0);  // the scene shows it, once the messages are drawn
     Visite next(plan(), Vec2{600.0f, 800.0f}, Vif::fromJson(v.vif().toJson()));
     next.battre("souchard");
     CHECK(next.vif().points == 1795);  // still weary
-    CHECK(next.dits(kLasse) == 0);
+    CHECK(next.p->avisGardes().empty());
 }
 
 // 5 ------------------------------------------------------------------------------------------------ R10, R11, R12
@@ -563,16 +561,14 @@ TEST_CASE("vif 9: a reserve of 999 — the points stop, it is said once, a vif s
     f.points = seuil(999) - 50;
     f.dits = 5;  // the full reserve has not been told yet
     CHECK(f.reserve() == 998);
-    int before = v.p->avisCompte();
     v.battre("radicelle");
     CHECK(f.points == seuil(999));
     CHECK(f.reserve() == 999);
-    CHECK(v.p->avisCompte() == before + 1);
-    CHECK(v.p->avis() == kPleine);
-    before = v.p->avisCompte();
+    CHECK(v.p->avisGardes() == std::vector<std::string>{kPleine});
+    CHECK(v.dits(kPleine) == 0);
     v.battre("marcotte");
     CHECK(f.points == seuil(999));
-    CHECK(v.p->avisCompte() == before);
+    CHECK(v.p->avisGardes().size() == 1);
     CHECK(f.especes.contains("marcotte"));  // met all the same
     f.payes.erase("b");
     v.aller(1300.0f);
@@ -593,6 +589,19 @@ TEST_CASE("vif 9: a reserve of 999 — the points stop, it is said once, a vif s
     f.depenses = gagnes(f.points) - 5;
     v.battre("souchard");
     CHECK(f.points == 10'000'000);
+
+    // The kept notices, in the order they came: the scene takes the first one away once shown; a visit starts with none.
+    f = Vif{};
+    f.points = seuil(999) - 40;
+    f.especes = {{"radicelle", 3}};
+    v.battre("radicelle");
+    CHECK((v.p->avisGardes() == std::vector<std::string>{kPleine, kLasse, kPleine}));
+    v.p->avisGardeMontre();
+    CHECK((v.p->avisGardes() == std::vector<std::string>{kLasse, kPleine}));
+    v.p->demarrer(*v.w, 0);
+    CHECK(v.p->avisGardes().empty());
+    v.p->avisGardeMontre();
+    CHECK(v.p->avisGardes().empty());
 }
 
 // 10 ----------------------------------------------------------------------------------------------- R3, R4, R11, R34
@@ -631,6 +640,35 @@ TEST_CASE("vif 10: the save — kept exactly, an older one is paid its rooms and
         CHECK(Save::fromJson(j).vif == Vif{});
     }
 
+    // A later version's file: its sub-keys and its armours go back as they came, and what she paid for them stays.
+    j = s.toJson();
+    j["vif"]["trempes"] = Json{{"ramure", 12}};
+    j["vif"]["armures"] = Json::array({"ramure", "chaudronne"});
+    Json rendu = Save::fromJson(j).toJson()["vif"];
+    CHECK(rendu["trempes"] == j["vif"]["trempes"]);
+    CHECK(rendu["armures"] == j["vif"]["armures"]);
+    j["vif"]["armures"] = Json::array({"chaudronne"});  // none this version knows
+    rendu = Save::fromJson(j).toJson()["vif"];
+    CHECK(rendu["armures"] == j["vif"]["armures"]);
+    CHECK(rendu["verses"] == 17);
+    CHECK(rendu["entieres"] == 1);
+    CHECK(rendu["mini_brisee"] == true);
+    {
+        Visite v(plan({balise("ba", 700.0f)}), std::nullopt, Vif::fromJson(rendu));
+        v.aller(712.0f, 5);  // the balise repairs her plates …
+        CHECK(v.vif().entieres == 2);
+        v.vif().points = seuil(100);
+        v.vif().dits = 0;
+        v.battre("marcotte");
+        CHECK(v.vif().points > seuil(100));
+        CHECK(v.p->avisGardes().empty());  // the notice of the first armour is not for her
+        CHECK(v.p->prixVif(Commande::vif(Ordre::VifForger, 1)) == 8);
+        v.order(Commande::vif(Ordre::VifForger, 1));  // … and forging is not her first: it takes none away
+        CHECK(v.vif().possede(Armure::Ramure));
+        CHECK(v.vif().entieres == 2);
+        CHECK(v.vif().inconnues.contains("chaudronne"));
+    }
+
     // A player who had seen everything: 64 rooms and the guardian, paid at the start of the visit, with no rest.
     std::set<std::string> visitees, pris;
     for (const outremonde::Room& r : outremonde::Layout::of(world()).rooms) visitees.insert(r.id);
@@ -646,14 +684,14 @@ TEST_CASE("vif 10: the save — kept exactly, an older one is paid its rooms and
     CHECK(v.vif().especes.at("radicelle") == 4);
     v.step(5);
     CHECK(v.dits("Ce que tu as déjà exploré compte : vifs reçus, 20.") == 1);
-    CHECK(v.dits(kPremiereForge) == 1);
+    CHECK(v.p->avisGardes() == std::vector<std::string>{kPremiereForge});
     for (const WorldMessage& m : v.w->messages()) CHECK(m.text.find("4 vifs") == std::string::npos);
     CHECK(v.vif().points == 11400);
     Visite next(world(), std::nullopt, Vif::fromJson(v.vif().toJson()));
     next.p->reprendreVif(*next.w, world(), visitees, pris);
     next.step(5);
     CHECK(next.vif().points == 11400);  // never twice
-    CHECK(next.dits(kPremiereForge) == 0);
+    CHECK(next.p->avisGardes().empty());
     CHECK(next.p->avisCompte() == 0);
 
     // A guardian of a species this version does not know: neither paid nor marked as paid (it will be, once it is back).
@@ -674,7 +712,9 @@ TEST_CASE("vif 11: a save changed by hand gives a coherent state, each field wit
         CHECK((f.armures & ~(bit(Armure::Ramure) | bit(Armure::Rancune))) == 0);
         CHECK(f.portee == Armure::Aucune ? f.armures == 0 : f.possede(f.portee));
         CHECK(f.verses >= 0 && f.verses <= 55);
-        CHECK(f.armures != 0 || (f.verses == 0 && f.plaques() == 0));
+        CHECK(f.armures != 0 || !f.inconnues.empty() || (f.verses == 0 && f.plaques() == 0));
+        CHECK(f.inconnues.size() <= 16);
+        for (const std::string& id : f.inconnues) CHECK(!id.empty() && id.size() <= 32 && outremonde::armureDe(id) == Armure::Count);
         CHECK(f.plaques() <= 3);
         CHECK(f.entieres >= 0 && f.entieres <= f.plaques());
         CHECK(!f.miniBrisee || f.entieres < f.plaques());
@@ -740,12 +780,23 @@ TEST_CASE("vif 11: a save changed by hand gives a coherent state, each field wit
     j["payes"].push_back(std::string(65, 'x'));
     for (int i = 0; i < 400; ++i) j["especes"]["espece_" + std::to_string(i)] = 6;
     j["especes"][std::string(65, 'x')] = 1;
-    j["especes"]["trop_lasse"] = 7;
     const Vif gros = Vif::fromJson(j);
     sain(gros);
     CHECK(gros.payes.size() > 10000);
     CHECK(gros.especes.size() > 200);
-    CHECK(!gros.especes.contains("trop_lasse"));
+
+    j = bon;
+    j["especes"] = Json{{"trop_lasse", 7}, {"trop_fraiche", -1}, {"abimee", "beaucoup"}};
+    CHECK((Vif::fromJson(j).especes == std::map<std::string, int>{{"trop_lasse", 6}, {"trop_fraiche", 0}, {"abimee", 6}}));
+
+    j = bon;  // armours of a later version, far too many
+    j["armures"] = Json::array({"ramure", 12, nullptr, Json::object(), "", std::string(33, 'x'), std::string(100000, 'y')});
+    for (int i = 0; i < 10000; ++i) j["armures"].push_back("armure_" + std::to_string(i));
+    const Vif foule = Vif::fromJson(j);
+    sain(foule);
+    CHECK(foule.armures == bit(Armure::Ramure));
+    CHECK(foule.inconnues.size() == 16);
+    CHECK(foule.toJson()["armures"].size() == 17);
 }
 
 // 12 ----------------------------------------------------------------------------------------------- R14, R17 to R20
@@ -793,6 +844,8 @@ TEST_CASE("vif 12: the orders — forge, pour in, repair, wear; what is refused 
     CHECK(f.entieres == 1);  // the new one whole, the other as it was
     CHECK(f.miniBrisee);
     CHECK(v.p->avis() == "Une plaque de plus te suit : 2 / 3.");
+    CHECK(v.dits(v.p->avis()) == 1);  // the world stopped under the panel: the answers before it do not wait in a pile
+    for (const WorldMessage& m : v.w->messages()) CHECK(!m.text.starts_with("Un vif versé") && !m.text.starts_with("Armure "));
     v.order(Commande::vif(Ordre::VifVerser));
     CHECK(v.p->avis() == "Un vif versé : 1 / 40.");
     for (int i = 17; i <= 55; ++i) v.order(Commande::vif(Ordre::VifVerser));
@@ -875,6 +928,21 @@ TEST_CASE("vif 12: the orders — forge, pour in, repair, wear; what is refused 
     for (const int o : {48, 53, 63}) ignore(Commande::vif(static_cast<Ordre>(o), 1));
     v.nova().kill(*v.w);
     ignore(Commande::vif(Ordre::VifForger, 1));
+}
+
+TEST_CASE("vif 12b: the shop — several purchases in a row leave one hint, not a pile") {
+    Visite v(plan());
+    enA(v);
+    const auto& articles = v.p->catalogue().boutiques()[0].articles;
+    const int fiole = static_cast<int>(std::find(articles.begin(), articles.end(), "fiole") - articles.begin());
+    CHECK(fiole < static_cast<int>(articles.size()));
+    v.p->etat.bourse = 100000;
+    v.w->messages().clear();
+    v.p->pres(*v.w, 0);
+    for (int i = 0; i < 3; ++i) v.order(Commande::acheter(0, fiole));
+    CHECK(v.p->etat.sac.compte("fiole") == 3);
+    CHECK(v.w->messages().size() == 1);
+    CHECK(v.dits(v.p->avis()) == 1);
 }
 
 // 13 ----------------------------------------------------------------------------------------------- § 4 « un seul jugement »
@@ -1195,9 +1263,14 @@ TEST_CASE("vif 20: La Ramure — creatures thrown back to 3 tiles, unhurt; the r
         CHECK(v.vif().entieres == 3);
         return e;
     };
-    for (const char* id : {"radicelle", "souchard"}) {
+    // At the edge of the gust, one tile at least: they end up to 4 tiles away.
+    const struct {
+        const char* id;
+        float ecart, fin;
+    } recus[] = {{"radicelle", 20.0f, 48.0f}, {"souchard", 20.0f, 48.0f}, {"radicelle", 44.0f, 60.0f}};
+    for (const auto& [id, ecart, fin] : recus) {
         Visite v(plan());
-        Enemy* e = place(v, id, 20.0f);
+        Enemy* e = place(v, id, ecart);
         const float x0 = v.nova().center().x, hp = e->hp();
         CHECK(coup(v));
         v.step(1);
@@ -1205,8 +1278,8 @@ TEST_CASE("vif 20: La Ramure — creatures thrown back to 3 tiles, unhurt; the r
         int pas = 1;
         for (; e->mech().stunLeft > 0.0f && pas < 200; ++pas) v.step(1);
         CHECK(pas <= 48 + 10);  // 0.4 s, and the blow's own stop of the image
-        if (std::abs(e->center().x - x0 - 48.0f) > 6.0f) std::printf("  %s : à %.1f px\n", id, e->center().x - x0);
-        CHECK_NEAR(e->center().x - x0, 48.0f, 6.0f);
+        if (std::abs(e->center().x - x0 - fin) > 6.0f) std::printf("  %s : à %.1f px\n", id, e->center().x - x0);
+        CHECK_NEAR(e->center().x - x0, fin, 6.0f);
         CHECK(e->hp() == hp);
     }
     {
@@ -1258,6 +1331,21 @@ TEST_CASE("vif 20: La Ramure — creatures thrown back to 3 tiles, unhurt; the r
         e->vel = {};
         v.step(1);
         CHECK(std::abs(e->vel.x) < 1.0f);
+    }
+    {
+        Visite v(plan());  // the Plume raises her at her last ground: the gust still leaves from where the plate broke
+        Enemy* e = place(v, "radicelle", 20.0f);
+        v.vif().entieres = 1;
+        v.nova().health = 1;
+        CHECK(v.p->donner(*v.w, "plume", 1) == 0);
+        const float x0 = v.nova().center().x;
+        CHECK(coup(v, 2.0f));
+        v.step(1);
+        CHECK(v.nova().alive());
+        CHECK(v.p->etat.sac.compte("plume") == 0);
+        CHECK(std::abs(v.nova().center().x - x0) > 100.0f);
+        CHECK(e->mech().stunLeft > 0.0f);
+        CHECK(e->vel.x > 50.0f);
     }
 }
 
@@ -1470,6 +1558,40 @@ TEST_CASE("vif 22: a guardian marked — 8 gestures give a plate back, then none
         CHECK(v.p->marque() == 0);
         touche(v, *g, v.w->newAttackTag("epee"));
         CHECK(v.vif().entieres == 2);
+    }
+    {
+        Visite v(plan());  // it breaks another plate meanwhile: the 7 gestures stay counted, the 8 s start again
+        Enemy* g = prete(v);
+        const uint32_t vieux = v.w->newAttackTag("tir");
+        touche(v, *g, vieux);
+        for (int i = 0; i < 6; ++i) touche(v, *g, v.w->newAttackTag("epee"));
+        v.step(kSansDanger);
+        CHECK(coupDe(v, *g));
+        CHECK(v.vif().entieres == 1);
+        CHECK(v.p->marque() == g->uid());
+        CHECK(v.p->marqueCoups() == 7);
+        CHECK_NEAR(v.p->marqueReste(), 8.0f, 0.02f);
+        touche(v, *g, vieux);
+        CHECK(v.p->marqueCoups() == 7);  // the same gesture still counts once
+        touche(v, *g, v.w->newAttackTag("epee"));
+        CHECK(v.vif().entieres == 2);
+        CHECK(v.p->marque() == 0);
+    }
+    {
+        Visite v(plan());  // another creature breaks one: the mark is hers, the guardian's count is lost
+        Enemy* g = prete(v);
+        Enemy* e = v.creature("radicelle", {1300.0f, 800.0f});
+        for (int i = 0; i < 7; ++i) touche(v, *g, v.w->newAttackTag("epee"));
+        v.step(kSansDanger);
+        CHECK(coupDe(v, *e));
+        CHECK(v.p->marque() == e->uid());
+        CHECK(v.p->marqueCoups() == 0);
+        touche(v, *g, v.w->newAttackTag("epee"));
+        CHECK(v.vif().entieres == 1);
+        v.step(kSansDanger);
+        CHECK(coupDe(v, *g));
+        CHECK(v.p->marque() == g->uid());
+        CHECK(v.p->marqueCoups() == 0);
     }
 }
 

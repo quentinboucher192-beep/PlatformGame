@@ -77,8 +77,10 @@ bool drawOutremondeSac(GameServices& g, GameScene& game, PauseMenu& menu, Outrem
     {
         // Before the grid takes the rest of the tab: there even when the grid has no room.
         const outremonde::Vif& vif = p->vif;
-        const std::string desc = vif.portee == outremonde::Armure::Aucune
+        const std::string desc = vif.plaques() == 0
                                      ? std::string("Forge ta première armure avec 4 vifs, près d'une balise allumée.")
+                                 : vif.portee == outremonde::Armure::Aucune  // only the armours of a later version
+                                     ? "Plaques : " + std::to_string(vif.entieres) + " / " + std::to_string(vif.plaques())
                                      : std::string(outremonde::armureInfo(vif.portee).nom) + " · plaques " + std::to_string(vif.entieres) + " / " +
                                            std::to_string(vif.plaques()) + " · vifs : " + std::to_string(vif.reserve());
         if (menu.row({"sacarmure", "Armure", desc, "collection", kOr})) v.armure = true;

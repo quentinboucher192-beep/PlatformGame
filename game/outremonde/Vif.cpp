@@ -23,18 +23,19 @@ constexpr int kValeurMax = 1'000'000;
 constexpr size_t kEspecesMax = 256;
 constexpr size_t kPayesMax = 16384;
 constexpr size_t kIdMax = 64;
+constexpr size_t kInconnuesMax = 16, kInconnueMax = 32;
 constexpr Color kRose{232, 176, 200, 255};
 
 // The order of the enum.
 const ArmureInfo kArmures[static_cast<int>(Armure::Count)] = {
     {"", "", "", "", "", 0},
     {"ramure", "La Ramure",
-     "Quand une plaque se brise, un souffle repousse les créatures à 3 tuiles et coupe leur attaque. Sans effet sur les gardiens ni les créatures "
-     "fixes.",
+     "Quand une plaque se brise, un souffle repousse les créatures à 3 tuiles et les arrête un court instant. Sans effet sur les gardiens ni les "
+     "créatures fixes.",
      "sprites/objects/outremonde_armure_ramure.png", "sprites/objects/outremonde_armure_ramure.json", 3},
     {"rancune", "La Rancune",
-     "Quand une plaque se brise, la créature qui a frappé est marquée 8 s : bats-la, et la plaque revient. Gardien : 8 coups pendant ces 8 s, une "
-     "fois toutes les 20 s. Jamais une créature appelée.",
+     "Quand une plaque se brise, la créature qui a frappé est marquée 8 s (une seule à la fois, la dernière) : bats-la, et la plaque revient. "
+     "Gardien : 8 coups pendant ces 8 s, une fois toutes les 20 s. Jamais une créature appelée.",
      "sprites/objects/outremonde_armure_rancune.png", "sprites/objects/outremonde_armure_rancune.json", 4},
 };
 
@@ -63,7 +64,7 @@ int64_t seuil(int vifs) { return vifs <= kDebut ? kSeuils[std::max(0, vifs)] : k
 
 int Vif::reserve() const { return std::clamp(gagnes(points) - depenses, 0, kReserveMax); }
 
-int Vif::plaques() const { return armures == 0 ? 0 : 1 + (verses >= kPrixPlaque2 ? 1 : 0) + (verses >= kVersesMax ? 1 : 0); }
+int Vif::plaques() const { return armures == 0 && inconnues.empty() ? 0 : 1 + (verses >= kPrixPlaque2 ? 1 : 0) + (verses >= kVersesMax ? 1 : 0); }
 
 int Vif::disponibles(bool mini) const { return mini ? (entieres > 0 && !miniBrisee ? 1 : 0) : entieres; }
 
@@ -73,6 +74,7 @@ Json Vif::toJson() const {
     Json owned = Json::array();
     for (int i = 1; i < static_cast<int>(Armure::Count); ++i)
         if (possede(static_cast<Armure>(i))) owned.push_back(kArmures[i].id);
+    for (const std::string& id : inconnues) owned.push_back(id);
     return Json{{"points", points}, {"depenses", depenses}, {"armures", std::move(owned)}, {"portee", armureInfo(portee).id},
                 {"verses", verses}, {"entieres", entieres}, {"mini_brisee", miniBrisee}, {"especes", especes},
                 {"repos", repos}, {"payes", payes}, {"dits", dits}};
@@ -89,8 +91,10 @@ Vif Vif::fromJson(const Json& j) {
     v.points = whole("points", 0, 0, kPointsMax);
     if (const Json a = jfield(j, "armures"); a.is_array())
         for (const Json& id : a) {
-            const Armure k = id.is_string() ? armureDe(id.get<std::string>()) : Armure::Count;
-            if (k != Armure::Count) v.armures = static_cast<uint16_t>(v.armures | bit(k));
+            if (!id.is_string()) continue;
+            const std::string nom = id.get<std::string>();
+            if (const Armure k = armureDe(nom); k != Armure::Count) v.armures = static_cast<uint16_t>(v.armures | bit(k));
+            else if (!nom.empty() && nom.size() <= kInconnueMax && v.inconnues.size() < kInconnuesMax) v.inconnues.insert(nom);
         }
     v.depenses = static_cast<int>(whole("depenses", 0, 0, gagnes(v.points)));
     v.points = std::min(v.points, seuil(v.depenses + kReserveMax));
@@ -100,14 +104,14 @@ Vif Vif::fromJson(const Json& j) {
         for (int i = 1; i < static_cast<int>(Armure::Count) && v.portee == Armure::Aucune; ++i)
             if (v.possede(static_cast<Armure>(i))) v.portee = static_cast<Armure>(i);
     }
-    v.verses = v.armures ? static_cast<int>(whole("verses", 0, 0, kVersesMax)) : 0;
+    v.verses = v.plaques() > 0 ? static_cast<int>(whole("verses", 0, 0, kVersesMax)) : 0;
     v.entieres = static_cast<int>(whole("entieres", v.plaques(), 0, v.plaques()));
     v.miniBrisee = jget<bool>(j, "mini_brisee", false) && v.entieres < v.plaques();
     if (const Json list = jfield(j, "especes"); list.is_object())
         for (auto it = list.begin(); it != list.end() && v.especes.size() < kEspecesMax; ++it) {
-            if (!bonId(it.key()) || !it.value().is_number_integer()) continue;
-            const int64_t u = it.value().get<int64_t>();
-            if (u >= 0 && u <= kUsureMax) v.especes[it.key()] = static_cast<int>(u);
+            if (!bonId(it.key())) continue;
+            const int64_t u = it.value().is_number_integer() ? it.value().get<int64_t>() : kUsureMax;
+            v.especes[it.key()] = static_cast<int>(std::clamp<int64_t>(u, 0, kUsureMax));
         }
     v.repos = static_cast<int>(whole("repos", 0, 0, kReposPas - 1));
     v.dits = static_cast<int>(whole("dits", 0, 0, 7));
@@ -120,6 +124,14 @@ Vif Vif::fromJson(const Json& j) {
 }
 
 // ---------------------------------------------------------------------------------------------------------- the points
+
+void Partie::garderAvis(const std::string& text) {
+    if (avisGardes_.size() < 3) avisGardes_.push_back(text);
+}
+
+void Partie::avisGardeMontre() {
+    if (!avisGardes_.empty()) avisGardes_.erase(avisGardes_.begin());
+}
 
 void Partie::gagnerPoints(GameWorld& w, int n, int tarif, const Vec2* ou) {
     const int before = vif.reserve();
@@ -141,11 +153,11 @@ void Partie::gagnerPoints(GameWorld& w, int n, int tarif, const Vec2* ou) {
     }
     if (vif.reserve() >= kReserveMax && !(vif.dits & 2)) {
         vif.dits |= 2;
-        dire(w, "Réserve pleine : dépense un vif pour en gagner d'autres.", 5.0f);
+        garderAvis("Réserve pleine : dépense un vif pour en gagner d'autres.");
     }
-    if (vif.armures == 0 && vif.reserve() >= kPrixPremiere && !(vif.dits & 4)) {
+    if (vif.plaques() == 0 && vif.reserve() >= kPrixPremiere && !(vif.dits & 4)) {
         vif.dits |= 4;
-        dire(w, "Tu as assez de vifs pour une armure : près d'une balise, ouvre la pause, onglet « Sac ».", 6.0f);
+        garderAvis("Tu as assez de vifs pour une armure : près d'une balise, ouvre la pause, onglet « Sac ».");
     }
 }
 
@@ -201,7 +213,7 @@ void Partie::victime(GameWorld& w, const Enemy& e) {
     if (tarif != 0 && !(vif.dits & 1)) {
         vif.dits |= 1;
         modifie_ = true;
-        dire(w, "Cette espèce est lasse : elle rapporte moins. Explore des salles neuves pour la reposer.", 5.0f);
+        garderAvis("Cette espèce est lasse : elle rapporte moins. Explore des salles neuves pour la reposer.");
     }
     gagnerPoints(w, n + (neuve ? kPointsEspece : 0), tarif, &at);
 }
@@ -238,6 +250,7 @@ void Partie::demarrerVif(GameWorld& w) {
     marque_ = 0;
     marqueReste_ = coups_ = gardienRepos_ = 0;
     gestes_.fill(0);
+    avisGardes_.clear();
     vue_ = {};
 }
 
@@ -301,16 +314,19 @@ int Partie::prendCoup(GameWorld& w, int degats) {
     // Its effect, once a blow whatever it broke.
     switch (vif.portee) {
         case Armure::Ramure:
+            souffleOu_ = at;
             souffle_ = true;  // at the end of the step: the blow falls inside a creature's step, which sets its speed again
             break;
         case Armure::Rancune: {
             const uint32_t uid = w.hurtEnemyUid();
             const Enemy* e = uid != 0 ? w.findEnemy(uid) : nullptr;
             if (!e || !e->alive() || e->summonedBy != 0 || (e->def().isBoss && gardienRepos_ > 0)) break;
+            if (uid != marque_) {  // the one already marked: its mark goes on, the gestures counted are kept
+                coups_ = 0;
+                gestes_.fill(0);
+            }
             marque_ = uid;
             marqueReste_ = kMarquePas;
-            coups_ = 0;
-            gestes_.fill(0);
             w.playSound("sounds/enemy_alert.wav", e->center(), 0.6f);
             w.particles().emit("rune_burst", e->center(), 1.0f);
             break;
@@ -347,7 +363,7 @@ void Partie::rendrePlaque(GameWorld& w) {
 
 void Partie::souffler(GameWorld& w) {
     const Player& p = w.player();
-    const Vec2 from = p.center();
+    const Vec2 from = souffleOu_;
     w.playSound("sounds/impulse.wav", from, 0.8f);
     for (int i = 0; i < 8; ++i) w.particles().emit("leaves_swirl", from, 1.0f, Vec2::fromAngle(static_cast<float>(i) * kPi / 4.0f));
     for (auto& it : w.enemies()) {
@@ -359,8 +375,9 @@ void Partie::souffler(GameWorld& w) {
         const float dist = d.length();
         if (dist >= kSouffle) continue;
         const float cote = d.x != 0.0f ? signf(d.x) : (p.facing < 0.0f ? -1.0f : 1.0f);
+        w.hazards().endChannel(w, e.uid());  // stun drops the attack, not the wind or the pull it laid
         // stun first, the speed next: the only push that holds, the AI sets its speed again when not stunned. Each speed
-        // is the one its brake (EnemyMechanics::takeOver) stops where the gust ends.
+        // is the one its brake (EnemyMechanics::takeOver) stops where the gust ends, a tile farther at least.
         if (e.def().flying) {
             const Vec2 dir = dist > 0.001f ? d / dist : Vec2{cote, 0.0f};
             EnemyMechanics::stun(e, w, 0.5f);
@@ -386,7 +403,7 @@ bool Partie::presBalise(const GameWorld& w) const {
 
 int Partie::prixVif(Commande k) const {
     switch (k.ordre) {
-        case Ordre::VifForger: return vif.armures == 0 ? kPrixPremiere : kPrixArmure;
+        case Ordre::VifForger: return vif.plaques() == 0 ? kPrixPremiere : kPrixArmure;
         case Ordre::VifVerser: return 1;
         case Ordre::VifReparer: return kPrixReparer;
         default: return 0;
@@ -423,7 +440,7 @@ void Partie::ordreVif(GameWorld& w, Commande k) {
     if ((k.ordre == Ordre::VifForger || k.ordre == Ordre::VifPorter) && (a == Armure::Aucune || a >= Armure::Count)) return;
     if (!w.player().alive() || suite_ != Suite::Aucune) return;
     if (const std::string refus = refusVif(w, k); !refus.empty()) {
-        dire(w, refus);
+        repondre(w, refus);
         return;
     }
     const int prix = prixVif(k);
@@ -431,24 +448,24 @@ void Partie::ordreVif(GameWorld& w, Commande k) {
         case Ordre::VifForger:
         case Ordre::VifPorter:
             if (k.ordre == Ordre::VifForger) {
-                if (vif.armures == 0) vif.entieres = 1;  // the first comes with its plate
+                if (vif.plaques() == 0) vif.entieres = 1;  // the first comes with its plate
                 vif.armures = static_cast<uint16_t>(vif.armures | bit(a));
             }
             vif.portee = a;
             marque_ = 0;
             marqueReste_ = coups_ = 0;
-            if (k.ordre == Ordre::VifForger) dire(w, std::format("Armure forgée et portée : {}.", armureInfo(a).nom));
-            else dire(w, std::format("Armure portée : {}.", armureInfo(a).nom));
+            if (k.ordre == Ordre::VifForger) repondre(w, std::format("Armure forgée et portée : {}.", armureInfo(a).nom));
+            else repondre(w, std::format("Armure portée : {}.", armureInfo(a).nom));
             break;
         case Ordre::VifVerser:
             ++vif.verses;
             if (vif.verses == kPrixPlaque2 || vif.verses == kVersesMax) {
                 ++vif.entieres;
-                dire(w, std::format("Une plaque de plus te suit : {} / 3.", vif.plaques()));
+                repondre(w, std::format("Une plaque de plus te suit : {} / 3.", vif.plaques()));
             } else if (vif.verses < kPrixPlaque2) {
-                dire(w, std::format("Un vif versé : {} / {}.", vif.verses, kPrixPlaque2));
+                repondre(w, std::format("Un vif versé : {} / {}.", vif.verses, kPrixPlaque2));
             } else {
-                dire(w, std::format("Un vif versé : {} / {}.", vif.verses - kPrixPlaque2, kPrixPlaque3));
+                repondre(w, std::format("Un vif versé : {} / {}.", vif.verses - kPrixPlaque2, kPrixPlaque3));
             }
             break;
         case Ordre::VifReparer:
@@ -457,7 +474,7 @@ void Partie::ordreVif(GameWorld& w, Commande k) {
             vue_.retourA = w.time();
             w.playSound("sounds/shield_up.wav", w.player().center(), 0.7f);
             w.particles().emit("reform", w.player().center(), 1.0f);
-            dire(w, "Tes plaques sont réparées.");
+            repondre(w, "Tes plaques sont réparées.");
             break;
         default: return;
     }

@@ -133,6 +133,12 @@ void Partie::dire(GameWorld& w, const std::string& text, float duration) {
     w.hint(text, duration);
 }
 
+void Partie::repondre(GameWorld& w, const std::string& text) {
+    std::erase_if(w.messages(), [&](const WorldMessage& m) { return m.style == WorldMessage::Style::Hint && m.text == reponse_; });
+    reponse_ = text;
+    dire(w, text);
+}
+
 void Partie::surOrdre(Ordre premier, Ordre dernier, Ordonne f) {
     for (int o = static_cast<int>(premier); o <= static_cast<int>(dernier) && o < 128; ++o) autres_[static_cast<uint8_t>(o)] = f;
 }
@@ -488,7 +494,7 @@ bool Partie::acheter(GameWorld& w, int boutique, int article) {
     etat.sac.ajouter(cat_, o->id, 1);
     modifie_ = true;
     w.playSound("sounds/collect_shard.wav", 0.7f, 0.8f);
-    dire(w, std::format("{} : dans le sac ({} en tout).", o->name, etat.sac.compte(o->id)));
+    repondre(w, std::format("{} : dans le sac ({} en tout).", o->name, etat.sac.compte(o->id)));
     return true;
 }
 

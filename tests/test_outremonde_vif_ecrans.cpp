@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "engine/core/Application.h"
+#include "engine/core/I18n.h"
 #include "engine/core/Json.h"
 #include "engine/core/Paths.h"
 #include "engine/rendering/Renderer.h"
@@ -56,6 +57,7 @@ namespace {
 constexpr std::pair<int, int> kTailles[] = {{960, 540}, {1024, 768}, {1280, 600}, {1280, 720}, {1920, 1080}};
 constexpr const char* kArrets[] = {"a1", "a2", "verser", "reparer", "close"};
 constexpr const char* kDejaEntieres = "Tes plaques sont déjà entières.";
+constexpr const char* kEnMini = "En Mini, une seule plaque te suit ; brisée, elle ne revient qu'à la réparation.";
 
 struct Dessin {
     std::string text;
@@ -341,42 +343,50 @@ TEST_CASE("vif écrans 27: the bar — off its block, off the other blocks and o
 }
 
 // 28 -----------------------------------------------------------------------------------------------
-TEST_CASE("vif écrans 28: « Coffre ouvert ! » and a region's name never touch the bar, the largest scale included") {
+TEST_CASE("vif écrans 28: a hidden room's sentence and a region's name never touch the bar, the largest scale included") {
     Visite v;
     CHECK(v.game && v.game->world() && v.game->outremondePartie());
     for (const auto& t : kTailles) {
         const int largeur = t.first, hauteur = t.second;
         v.taille(largeur, hauteur);
         for (const float k : {0.5f, 1.0f, 1.4f, 2.0f}) {
-            HudPlace& place = v.g->settings.gameplay.hud[HudElement::Collectibles];
-            place = HudPlace{};
-            place.scale = k;
-            v.w().messages().clear();
-            WorldMessage m;
-            m.duration = 30.0f;
-            m.style = WorldMessage::Style::Secret;
-            m.text = "Coffre ouvert !";
-            v.w().message(m);
-            m.style = WorldMessage::Style::Title;
-            m.text = "Les Racines";
-            m.subtitle = "Salles visitées : 12 / 65";
-            v.w().message(m);
-            avecGain(v, avec(3, 888));
-            v.app.runFrames(12);  // both fully shown
-            const std::vector<Dessin> texts = v.image();
-            const std::vector<Rect> evite = voisins(v);
-            const Hud::Place at = v.game->hud().place(v.ui(), v.w(), v.g->settings.gameplay, HudElement::Collectibles);
-            const Vif garde = v.p().vif;
-            v.p().vif.points = 0;
-            const Rect bloc = outremonde::hudZone(v.ui(), v.w(), at.o, at.k, evite);
-            v.p().vif = garde;
-            const Rect barre = outremonde::vifPlace(v.ui(), v.w(), bloc, at.k, evite).zone;
-            if (k == 1.0f) CHECK(!barre.empty());
-            for (const char* text : {"Coffre ouvert !", "Les Racines"}) {
-                const auto it = std::find_if(texts.begin(), texts.end(), [&](const Dessin& d) { return d.text == text; });
-                CHECK(it != texts.end());
-                if (contact(barre, encre(it->box))) std::printf("  « %s » sur la barre (fr, %d x %d, échelle %.1f)\n", text, largeur, hauteur, k);
-                CHECK(!contact(barre, encre(it->box)));
+            // The game's own place, then on each side of the centre, just above the sentence: a bar beside a short one
+            // would be under the longest one of its style.
+            for (const float px : {0.0f, 0.25f, 0.75f}) {
+                HudPlace& place = v.g->settings.gameplay.hud[HudElement::Collectibles];
+                place = HudPlace{};
+                place.custom = px > 0.0f;
+                place.x = px;
+                place.y = 0.2f - v.ui().s(42) * k / v.ui().screenH();
+                place.scale = k;
+                v.w().messages().clear();
+                WorldMessage m;
+                m.duration = 30.0f;
+                m.style = WorldMessage::Style::Secret;
+                m.text = "Une salle cachée dans les racines !";
+                v.w().message(m);
+                m.style = WorldMessage::Style::Title;
+                m.text = "Les Racines";
+                m.subtitle = "Salles visitées : 12 / 65";
+                v.w().message(m);
+                avecGain(v, avec(3, 888));
+                v.app.runFrames(12);  // both fully shown
+                const std::vector<Dessin> texts = v.image();
+                const std::vector<Rect> evite = voisins(v);
+                const Hud::Place at = v.game->hud().place(v.ui(), v.w(), v.g->settings.gameplay, HudElement::Collectibles);
+                const Vif garde = v.p().vif;
+                v.p().vif.points = 0;
+                const Rect bloc = outremonde::hudZone(v.ui(), v.w(), at.o, at.k, evite);
+                v.p().vif = garde;
+                const Rect barre = outremonde::vifPlace(v.ui(), v.w(), bloc, at.k, evite).zone;
+                if (k == 1.0f && px == 0.0f) CHECK(!barre.empty());
+                for (const char* text : {"Une salle cachée dans les racines !", "Les Racines"}) {
+                    const auto it = std::find_if(texts.begin(), texts.end(), [&](const Dessin& d) { return d.text == text; });
+                    CHECK(it != texts.end());
+                    if (contact(barre, encre(it->box)))
+                        std::printf("  « %s » sur la barre (fr, %d x %d, échelle %.1f, place %.2f)\n", text, largeur, hauteur, k, px);
+                    CHECK(!contact(barre, encre(it->box)));
+                }
             }
         }
     }
@@ -392,12 +402,15 @@ TEST_CASE("vif écrans 29: the panel « Armure » — measured at five sizes, in
         const char* nom;
         bool pres;
         Vif vif;
+        bool mini = false;
     };
     std::vector<Cas> cas{{"sans armure", true, avec(0, 3)}, {"trois plaques", true, avec(3, 60)}, {"réserve pleine", true, avec(3, 999, Armure::Rancune)},
-                         {"rien en réserve", true, avec(2, 0)}, {"loin", false, avec(2, 200)}};
+                         {"rien en réserve", true, avec(2, 0)}, {"loin", false, avec(2, 200)}, {"Mini", true, avec(3, 60), true}};
     cas[2].vif.entieres = 1;
     cas[2].vif.miniBrisee = true;
     cas[3].vif.entieres = 0;
+    cas[5].vif.entieres = 2;
+    cas[5].vif.miniBrisee = true;
     std::set<std::string> refus;
     for (const auto& t : kTailles) {
         const int largeur = t.first, hauteur = t.second;
@@ -405,7 +418,9 @@ TEST_CASE("vif écrans 29: the panel « Armure » — measured at five sizes, in
         for (const char* langue : {"fr", "en"}) {
             v.langue(langue);
             for (const Cas& c : cas) {
+                v.w().player().setFormes(v.w(), c.mini ? formeBit(Forme::Mini) : 0, c.mini ? Forme::Mini : Forme::Nova);
                 v.aLaBalise(c.pres);
+                CHECK((v.w().player().forme() == Forme::Mini) == c.mini);
                 v.p().vif = c.vif;
                 v.w().messages().clear();
                 v.app.runFrames(1);
@@ -440,6 +455,7 @@ TEST_CASE("vif écrans 29: the panel « Armure » — measured at five sizes, in
                         lu += d.text + " ";
                     }
                     CHECK(textes.size() >= 8);
+                    CHECK((lu.find(i18n::tr(kEnMini)) != std::string::npos) == c.mini);  // one plate, whatever the count says
                     for (size_t i = 0; i < textes.size(); ++i) {
                         const Rect box = encre(textes[i].box);
                         if (!dedans(box, v.ecran())) std::printf("  hors de l'écran (%s, %d x %d, %s) : « %s »\n", langue, largeur, hauteur, c.nom, textes[i].text.c_str());
@@ -604,7 +620,9 @@ TEST_CASE("vif écrans 31: the line « Armure » of the tab « Sac » — a bag 
                     Rect ligne, r;
                     CHECK(ui.navigableRect("pause/sacarmure", ligne));
                     CHECK(dedans(ligne, m->layout().panel));
-                    if (hauteur >= 720) CHECK(ui.navigableRect("pause/sac0", r));  // the grid still holds
+                    const bool grille = ui.navigableRect("pause/sac0", r);  // the grid still holds
+                    if (!grille) std::printf("  plus de grille (%s, %d x %d, %d cases)\n", langue, largeur, hauteur, cases);
+                    CHECK(grille);
                     for (const std::string& id : m->stopIds()) {
                         if (id == "sacarmure" || !ui.navigableRect("pause/" + id, r)) continue;
                         if (contact(ligne, r)) std::printf("  « Armure » sur %s (%s, %d x %d, %d cases)\n", id.c_str(), langue, largeur, hauteur, cases);
@@ -640,6 +658,20 @@ TEST_CASE("vif écrans 31: the line « Armure » of the tab « Sac » — a bag 
             }
         }
     }
+    // Only the armour of a later version: its plates are told, as in the panel, never a first armour for 4 vifs.
+    v.langue("fr");
+    v.p().vif = avec(0, 6);
+    v.p().vif.inconnues = {"chaudronne"};
+    v.p().vif.verses = 15;
+    v.p().vif.entieres = 1;
+    v.ouvrirSac();
+    v.app.runFrames(20);
+    CHECK(v.descendre("pause/sacarmure"));
+    const std::string lu = v.lu();
+    CHECK(lu.find("Plaques : 1 / 2") != std::string::npos);
+    CHECK(lu.find("Forge ta première armure") == std::string::npos);
+    v.app.popScene();
+    v.app.runFrames(2);
 }
 
 // 32 -----------------------------------------------------------------------------------------------
@@ -750,4 +782,80 @@ TEST_CASE("vif écrans 33: the plates around Nova — as many as the blows they 
     pretes(3, 3);
     nova.kill(w);
     CHECK(plaques().empty());
+}
+
+// 34 -----------------------------------------------------------------------------------------------
+TEST_CASE("vif écrans 34: the bar as Mini — the plates she cannot use now are pale") {
+    Visite v;
+    CHECK(v.game && v.game->world() && v.game->outremondePartie());
+    Player& nova = v.w().player();
+    const auto dessin = [&](Forme forme, int plaques, bool brisee = false) {
+        nova.setFormes(v.w(), formeBit(Forme::Mini), forme);
+        CHECK(nova.forme() == forme);
+        v.p().vif = avec(plaques, 60);
+        v.p().vif.miniBrisee = brisee;
+        Renderer& r = v.app.renderer();
+        const outremonde::VifPlace p{{8.0f, 8.0f, 600.0f, 36.0f}, 1.0f, false};
+        const TexturePtr cible = r.createTarget(640, 64, false);
+        r.setTarget(cible);
+        SDL_SetRenderDrawColor(r.sdl(), 0, 0, 0, 255);
+        SDL_RenderClear(r.sdl());
+        outremonde::vifDessiner(v.ui(), v.w(), p, 0.0f);
+        SDL_Surface* s = SDL_RenderReadPixels(r.sdl(), nullptr);
+        r.setTarget(nullptr);
+        CHECK(s != nullptr);
+        std::vector<uint8_t> out;
+        for (int y = 0; y < s->h; ++y) {
+            const auto* ligne = static_cast<const uint8_t*>(s->pixels) + static_cast<size_t>(y) * static_cast<size_t>(s->pitch);
+            out.insert(out.end(), ligne, ligne + static_cast<size_t>(s->w) * SDL_BYTESPERPIXEL(s->format));
+        }
+        SDL_DestroySurface(s);
+        return out;
+    };
+    const std::vector<uint8_t> trois = dessin(Forme::Nova, 3), une = dessin(Forme::Nova, 1);
+    CHECK(trois == dessin(Forme::Nova, 3));
+    CHECK(trois != une);
+    const std::vector<uint8_t> mini = dessin(Forme::Mini, 3);
+    CHECK(mini != trois);
+    CHECK(mini != dessin(Forme::Mini, 3, true));  // the one she had broke: none is lit
+    CHECK(dessin(Forme::Mini, 1) == une);         // her one plate protects her: lit
+}
+
+// 35 -----------------------------------------------------------------------------------------------
+TEST_CASE("vif écrans 35: a notice said once for all waits until it is seen — a title, the focus mode — then shows once") {
+    Visite v;
+    CHECK(v.game && v.game->world() && v.game->outremondePartie());
+    v.app.runFrames(60);
+    GameWorld& w = v.w();
+    const auto montre = [&](const std::string& t) {
+        const auto& all = w.messages();
+        return std::count_if(all.begin(), all.end(), [&](const WorldMessage& m) { return m.style == WorldMessage::Style::Hint && m.text == t; });
+    };
+    Vif f;
+    f.points = seuil(4) - 1;
+    f.dits = 3;  // the first armour alone is still to be told
+    v.p().vif = f;
+    w.messages().clear();
+    WorldMessage titre;
+    titre.style = WorldMessage::Style::Title;
+    titre.text = "Les Racines";
+    titre.duration = 30.0f;
+    w.message(titre);
+    w.spawnEnemy(std::string("souchard"), w.player().feet() + Vec2{60.0f, 0.0f}, false, "essai")->kill(w);
+    CHECK(v.p().avisGardes().size() == 1);
+    const std::string avis = v.p().avisGardes().front();
+    v.app.runFrames(10);
+    CHECK(v.p().avisGardes().size() == 1);
+    CHECK(montre(avis) == 0);
+    v.g->settings.gameplay.focusMode = true;
+    w.messages().clear();
+    v.app.runFrames(10);
+    CHECK(v.p().avisGardes().size() == 1);
+    CHECK(montre(avis) == 0);
+    v.g->settings.gameplay.focusMode = false;
+    v.app.runFrames(15);
+    CHECK(v.p().avisGardes().empty());
+    CHECK(montre(avis) == 1);
+    const std::vector<Dessin> textes = v.image();
+    CHECK(std::any_of(textes.begin(), textes.end(), [&](const Dessin& d) { return d.text == avis; }));
 }

@@ -141,6 +141,10 @@ public:
     float marqueReste() const { return static_cast<float>(marqueReste_) / 120.0f; }
     int marqueCoups() const { return coups_; }
     const VifVue& vue() const { return vue_; }
+    /// The notices given once for all, kept until the scene shows them (never while the messages are not drawn).
+    const std::vector<std::string>& avisGardes() const { return avisGardes_; }
+    /// The first one was shown.
+    void avisGardeMontre();
 
 private:
     bool utiliser(GameWorld& w, uint8_t conteneur, int slot);
@@ -148,6 +152,9 @@ private:
     /// A region's map shows something: the region holds more than one room that is not hidden.
     bool aMontrer(const std::string& region) const;
     void dire(GameWorld& w, const std::string& text, float duration = 2.6f);
+    /// The answer to an order given many times on a screen that stops the world: the messages do not age there, so it
+    /// takes the place of the answer before.
+    void repondre(GameWorld& w, const std::string& text);
     void mort(GameWorld& w);
     void regleCoeurs(GameWorld& w);
     void regleSac();
@@ -160,6 +167,7 @@ private:
     bool modifie_ = false;
     std::string avis_;
     int avisCompte_ = 0;
+    std::string reponse_;   // the last one of repondre()
     int receptacles_ = 0;   // crystal hearts taken, this visit's included
     int bonusAttendu_ = 0;  // Player::bonusHealth as set at the last step
     int eclatsVus_ = 0;     // RunStats::shards at the last step
@@ -175,6 +183,7 @@ private:
     void demarrerVif(GameWorld& w);
     void apresPasVif(GameWorld& w);
     void ordreVif(GameWorld& w, Commande k);
+    void garderAvis(const std::string& text);
     void gagnerPoints(GameWorld& w, int n, int tarif, const Vec2* ou);
     void reposer();
     void souffler(GameWorld& w);
@@ -183,9 +192,11 @@ private:
     bool depuisSeuil_ = false;  // the visit started at the Seuil: its balise repairs nothing
     std::string baliseVue_;
     bool souffle_ = false;      // the Ramure's gust waits for the end of the step
+    Vec2 souffleOu_{};          // where the plate broke: the Plume may have raised her elsewhere since
     uint32_t marque_ = 0;       // uid of the creature marked by the Rancune (0: none)
     int marqueReste_ = 0, coups_ = 0, gardienRepos_ = 0;  // steps left, blows on a guardian, steps before one can be marked again
     std::array<uint32_t, kGardienCoups> gestes_{};        // the gestures counted during the mark; 0: free
+    std::vector<std::string> avisGardes_;
     VifVue vue_;
 };
 

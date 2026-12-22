@@ -46,10 +46,9 @@ Largeurs mesurer(UIContext& ui, bool reduite, float k) {
 VifPlace vifPlace(UIContext& ui, const GameWorld& w, const Rect& bloc, float k, const std::vector<Rect>& evite) {
     if (!w.outremonde || w.outremonde->vif.points <= 0 || bloc.w <= 0.0f) return {};
     const float W = ui.screenW(), H = ui.screenH();
-    // « Coffre ouvert ! » as Hud::drawMessages writes it (Style::Secret), its glow included.
-    // shortcut: as wide as that message only, measure the one shown when a longer one of its style comes to this world.
-    const Vec2 mot = ui.text().measure("Coffre ouvert !", FontFace::Title, ui.s(34));
-    const Rect message = Rect::fromCenter({W * 0.5f, H * 0.2f}, {mot.x + ui.s(32), std::max(ui.s(48), mot.y)});
+    // The line of « Coffre ouvert ! », « Une salle cachée dans les racines ! »… (Style::Secret in Hud::drawMessages), its
+    // glow included: the whole width, the levels hold their own sentences.
+    const Rect message = Rect::fromCenter({W * 0.5f, H * 0.2f}, {W, std::max(ui.s(48), ui.text().measure("Coffre ouvert !", FontFace::Title, ui.s(34)).y)});
 
     enum class Cote { Dessous, Dessus, Droite, Gauche };
     struct Essai {
@@ -117,10 +116,12 @@ void vifDessiner(UIContext& ui, const GameWorld& w, const VifPlace& p, float tim
         x += S(kTraitPas) * static_cast<float>(kTraits) + S(kGap);
     }
 
-    // The plates owned: whole, or broken (another shape, not only another colour).
+    // The plates owned: whole (pale when her form cannot use them now: Mini has one), or broken (another shape, not only
+    // another colour).
     if (vif.portee != Armure::Aucune) {
         ResourceManager& res = ui.app().resources();
         const float depuis = w.time() - vue.brisA;
+        const int utiles = w.outremonde->plaquesVisibles(w);
         for (int i = 0; i < std::min(vif.plaques(), kPlaquesMax); ++i) {
             std::string nom;
             if (i < vif.entieres)
@@ -131,7 +132,8 @@ void vifDessiner(UIContext& ui, const GameWorld& w, const VifPlace& p, float tim
                 nom = "brise_p2";
             const Rect* src = cadreArmure(res, vif.portee, nom);
             const TexturePtr tex = src ? res.texture(armureInfo(vif.portee).planche) : nullptr;
-            if (tex) ui.r().drawTexture(*tex, src, Rect::fromCenter({x + S(kPlaquePas) * (static_cast<float>(i) + 0.5f), cy}, src->size() * S(kPlaquePixel)));
+            if (tex) ui.r().drawTexture(*tex, src, Rect::fromCenter({x + S(kPlaquePas) * (static_cast<float>(i) + 0.5f), cy}, src->size() * S(kPlaquePixel)),
+                                          i >= utiles && i < vif.entieres ? Color{255, 255, 255, 90} : Color::white());
         }
     }
     x += S(kPlaquePas) * static_cast<float>(kPlaquesMax) + S(kGap);
