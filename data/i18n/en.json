@@ -23683,6 +23683,7 @@
     "Poche de sac : le sac a {0} cases.": "Bag pocket: the bag has {0} slots.",
     "Tu as déjà lu la carte de cette région.": "You have already read this region's map.",
     "Case en trop : on peut la vider, rien n'y entre.": "Extra slot: you can empty it, nothing goes in.",
-    "Pose-le dans une case libre : rien n'entre dans une case en trop.": "Put it in a free slot: nothing goes into an extra slot."
+    "Pose-le dans une case libre : rien n'entre dans une case en trop.": "Put it in a free slot: nothing goes into an extra slot.",
+    "Tu portes déjà les poches qu'il te faut : utilise-les depuis le sac.": "You already carry the pockets you need: use them from the bag."
   }
 }

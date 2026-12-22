@@ -23461,18 +23461,6 @@
    ]
   },
   {
-   "fr": "Coffres de cristal, Forge d'Ardoise",
-   "where": [
-    "data/outremonde/objets.json"
-   ]
-  },
-  {
-   "fr": "Coffres de fer, Cartographe",
-   "where": [
-    "data/outremonde/objets.json"
-   ]
-  },
-  {
    "fr": "Coffres en cristal, énigmes",
    "where": [
     "data/outremonde/objets.json"
@@ -116396,6 +116384,12 @@
    "fr": "Tu peux lui donner des conseils",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Tu portes déjà les poches qu'il te faut : utilise-les depuis le sac.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {

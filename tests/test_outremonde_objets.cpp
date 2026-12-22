@@ -154,7 +154,7 @@ TEST_CASE("outremonde objets: the catalogue — the 54 objects, their icons, wha
     const outremonde::Boutique* ep = cat.boutique("epicerie");
     CHECK(ep != nullptr);
     if (ep) {
-        CHECK(ep->articles == std::vector<std::string>({"fiole", "gfiole", "etoile", "corde", "bombe", "fgivre", "retour", "friandise"}));
+        CHECK(ep->articles == std::vector<std::string>({"fiole", "gfiole", "etoile", "corde", "bombe", "fgivre", "retour", "carte", "balise", "poche", "friandise"}));
         int sold = 0;
         for (const std::string& a : ep->articles) {
             const Objet* o = cat.objet(a);
@@ -997,6 +997,32 @@ TEST_CASE("outremonde objets: a chest opens with its key, stays open; an object 
         const int before = p.etat.bourse;
         v.order(Commande::acheter(0, i));
         CHECK((p.etat.bourse < before) == (o && o->pret));  // what does not work yet is not sold
+    }
+    // The pocket: sold while it can still be used — never one more than the bag may take, never at 48 slots.
+    {
+        const int poche = static_cast<int>(std::find(ep.articles.begin(), ep.articles.end(), "poche") - ep.articles.begin());
+        CHECK(poche < static_cast<int>(ep.articles.size()));
+        CHECK(cat.objet("poche")->prix == 500);
+        CHECK(cat.objet("carte")->prix == 200);
+        CHECK(cat.objet("balise")->prix == 150);
+        p.etat.sac = Conteneur(outremonde::kSacCases);
+        p.etat.capacite = outremonde::kSacMax - outremonde::kPocheCases;  // one pocket from the largest bag
+        p.etat.bourse = 5000;
+        v.order(Commande::acheter(0, poche));
+        CHECK(p.etat.sac.compte("poche") == 1);
+        CHECK(p.etat.bourse == 4500);
+        v.order(Commande::acheter(0, poche));  // a second one could never be used
+        CHECK(p.avis() == "Tu portes déjà les poches qu'il te faut : utilise-les depuis le sac.");
+        CHECK(p.etat.sac.compte("poche") == 1);
+        CHECK(p.etat.bourse == 4500);
+        p.etat.sac = Conteneur(outremonde::kSacMax);
+        p.etat.capacite = outremonde::kSacMax;
+        v.order(Commande::acheter(0, poche));
+        CHECK(p.avis() == "Le sac a déjà toutes ses cases.");
+        CHECK(p.etat.sac.videEntier());
+        CHECK(p.etat.bourse == 4500);
+        p.etat.capacite = outremonde::kSacCases;
+        p.etat.bourse = 100000;
     }
     // A full bag refuses the purchase and keeps the shards.
     p.etat.sac = Conteneur(outremonde::kSacCases);

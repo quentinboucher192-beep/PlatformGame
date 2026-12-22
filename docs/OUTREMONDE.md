@@ -83,9 +83,14 @@ Les sauvegardes désignent les salles et les objets gardés par leur nom : agran
 
 1. **Agrandir `GRID`** dans `tools/levelgen/outremonde.py` : ajouter des salles (`R`), au besoin des lignes ou des
    colonnes, de n'importe quel côté. Les salles déjà livrées, le Seuil et l'antre gardent leurs cases ; sinon le
-   générateur s'arrête. Le lancer sans option : il n'écrit rien si un nom livré disparaît.
+   générateur s'arrête. Le lancer sans option : il n'écrit rien si un nom livré disparaît, ni si un coffre, une clé ou
+   l'Épicerie livrés n'ont plus leur place (plus de sol dessous, quelque chose dessus). Il affiche les coffres et les
+   clés tirés pour les salles nouvelles. Avant et après : `python3 tools/levelgen/outremonde_essai.py` (il ajoute une
+   salle dans chaque case voisine, sur des copies, et vérifie que rien de livré ne bouge).
 2. **À chaque livraison** : copier la grille à la fin de `DELIVERED` (une grille par livraison, jamais modifiée
-   ensuite), puis relancer avec `--freeze` : les nouveaux noms entrent dans `tools/levelgen/outremonde_kept.txt`, à
+   ensuite), relancer sans option et copier l'entrée affichée (« release N, for LIVRES ») dans `LIVRES` de
+   `tools/levelgen/outremonde_om_objets.py` (jamais modifiée ensuite non plus), puis relancer avec `--freeze`, refusé
+   tant que cette entrée manque : les nouveaux noms entrent dans `tools/levelgen/outremonde_kept.txt`, à
    valider dans git avec le monde. Un test refuse une liste qui n'est pas exactement celle du monde.
 3. **Une perte voulue** (balise déplacée, salle refaite) : `--accept-lost` retire de la liste les noms disparus. Ce
    qui a été pris sous ces noms est à reprendre, et une balise perdue renvoie au Seuil. Les nouveaux noms entrent ensuite avec
@@ -106,8 +111,15 @@ Elles deviennent possibles en ajoutant aussi une voisine reliée au reste (par e
 
 **Les éclats d'une salle redessinée** : une salle livrée qui reçoit une porte ou un trou est redessinée. Elle garde au
 moins autant d'éclats, et tous leurs noms, mais certains (6 à 12 dans les essais d'une salle ajoutée) changent de place
-dans la salle : leur nom ne dit plus leur position. Le compte du joueur reste juste. Cœurs, tablettes, balises et gardien
-ne bougent pas.
+dans la salle : leur nom ne dit plus leur position. Le compte du joueur reste juste. Cœurs, tablettes, balises, gardien,
+coffres et clés ne bougent pas.
+
+**Les coffres à clés et leurs clés** : ceux qui sont livrés sont écrits dans `LIVRES` (salle, colonne, sorte, butin) et
+posés tels quels, pour toujours ; l'Épicerie et son panneau aussi (`ETAL`, `PANNEAU`). Seules les salles d'une
+livraison nouvelle en reçoivent d'autres : à peu près une salle sur trois a un coffre (il faut au moins deux salles
+nouvelles), et chaque coffre a sa clé dans la même livraison. Aucun nouveau fragment de réceptacle : les quatre du
+monde font un cœur. Une salle redessinée garde ces places libres, et un trou ajouté s'ouvre à côté ; si une place
+livrée ne peut plus exister, le générateur s'arrête et la nomme.
 
 ### La sauvegarde
 
@@ -257,8 +269,8 @@ marchent pas encore.
 | oui | Pierre de retour | Épicerie, coffres de cristal |
 | oui | Plume du phénix, Passe-partout, Orbe d'énergie, Fragment de réceptacle | coffres |
 | oui | Clés de bronze, d'argent, de cristal | par terre, coffres |
-| oui | Poche de sac (+6 cases, 48 au plus) | coffres de cristal |
-| oui | Carte de région (les salles de la région où se tient Nova, sauf les cachées, sur la carte de la pause), Balise portable (le prochain retour — chute, « Recommencer », nouvelle visite — se fait là où elle a été posée, une fois ; la dernière vie perdue l'efface) | coffres de fer |
+| oui | Poche de sac (+6 cases, 48 au plus ; refusée à l'achat quand elle ne servirait plus) | Épicerie (500) |
+| oui | Carte de région (les salles de la région où se tient Nova, sauf les cachées, sur la carte de la pause), Balise portable (le prochain retour — chute, « Recommencer », nouvelle visite — se fait là où elle a été posée, une fois ; la dernière vie perdue l'efface) | Épicerie (200, 150), en attendant le Cartographe et la Forge d'Ardoise ; les coffres des salles à venir en tiendront (tables FER et CRISTAL), ceux déjà livrés ne changent pas (`LIVRES`) |
 | oui | Éclat, Réceptacle de cœur | le monde (étape 1), coffres pour les éclats |
 | pas encore | Corde, Friandise stellaire (prévues à l'Épicerie) | — corde : à faire ; friandise : étape 5 |
 | pas encore | Graine de vie, Lanterne, Boussole des secrets, Clé de région, Charme de garde, Batterie de forme, Plan de la base, Collier de rôle, Sifflet de rappel | étapes 3 à 6 |
@@ -314,7 +326,8 @@ Conteneurs : 0 le sac, 1 le coffre ouvert devant Nova (`Partie::coffreOuvert`, q
 | `game/outremonde/ObjetsMonde.h` | les objets du monde : `om_coffre`, `om_objet`, `om_sac`, `om_marchand` |
 | `ui/screens/OutremondeHud.h` | le haut de l'écran |
 | `ui/screens/OutremondeScreens.h` | l'onglet « Sac » de la pause, l'écran d'une boutique |
-| `tools/levelgen/outremonde_om_objets.py` | coffres, clés et Épicerie, posés après tout le reste, à l'écart des créatures du sol (rien d'autre ne bouge, sauf le décor derrière l'étal, retiré) |
+| `tools/levelgen/outremonde_om_objets.py` | coffres, clés et Épicerie (ceux qui sont livrés, écrits dans `LIVRES`, et le tirage des livraisons à venir), posés après tout le reste, à l'écart des créatures du sol (rien d'autre ne bouge, sauf le décor derrière l'étal, retiré) |
+| `tools/levelgen/outremonde_essai.py` | l'essai « agrandir le monde » : une salle ajoutée dans chaque case voisine, puis plusieurs livraisons de suite, sur des copies ; rien de livré ne doit bouger |
 
 La mort : `Partie` retire la vie dès que Nova tombe (quitter pendant la chute ne l'évite pas : à la dernière vie,
 `GameScene::outremondeSave` efface la balise dès la première sauvegarde, et la visite suivante part du Seuil) ; la relance
@@ -374,12 +387,13 @@ La maquette validée est gardée telle quelle dans [media/outremonde_maquette.ht
 régions (`RG`), les formes (`FM`), les pouvoirs (`PW`), les compagnons (`CP`), les boss (`BB`), les boutiques
 (`SHP`), les meubles (`FU`) et les règles de vies, de sac et de coffres.
 
-**Les types de salles** (proposition du 22 décembre 2026, à valider) : [OUTREMONDE_SALLES.md](OUTREMONDE_SALLES.md)
+**Les types de salles** (catalogue validé par le joueur le 22 décembre 2026, avec ses choix par défaut) : [OUTREMONDE_SALLES.md](OUTREMONDE_SALLES.md)
 décrit 47 types — chacun une chose à faire, pas un décor —, leurs variantes, les 17 règles contre la répétition, le
 tableau régions × types et l'ordre de construction. Les mêmes données sont dans
 [media/outremonde_salles.json](media/outremonde_salles.json) ; `python3 tools/docs/outremonde_salles_page.py
 docs/media/outremonde_salles.json docs/media/outremonde_salles.html` refait la page de présentation. Rien de ce
-catalogue n'est encore dans le jeu : le monde livré n'a que cinq modèles de salle ordinaire.
+catalogue n'est encore dans le jeu : le monde livré n'a que cinq modèles de salle ordinaire ; les salles déjà livrées
+restent telles quelles, les types arrivent par des salles nouvelles.
 
 ### Travailler à plusieurs sur les étapes
 
@@ -408,8 +422,10 @@ Les étapes avancent en même temps, chacune dans son coin, sur la même branche
 * Les coffres de la base, le coffre lié, la revente et « Jeter » sont prévus dans le modèle, pas exposés.
 * Les ordres donnés depuis la pause ou une boutique ne sont pas enregistrés dans un replay (l'Outremonde n'en
   enregistre pas).
-* Coffres et clés sont répartis sur tout le monde d'un seul tirage : avant d'ajouter une salle, figer ceux qui
-  sont livrés dans `tools/levelgen/outremonde_om_objets.py` (sinon le générateur s'arrête sur les noms perdus).
+* Un trou ajouté à une salle livrée peut s'ouvrir sous sa balise (elle garde son nom, au-dessus de la trappe) : vu
+  seulement dans des mondes d'essai déjà agrandis, à vérifier à chaque agrandissement.
+* Une entrée de `LIVRES` retouchée à la main (sorte, butin) n'est pas détectée : comme `DELIVERED`, ne jamais la
+  modifier.
 * Trois rondes de créatures passent encore sur un coffre ou une clé (r1_3, r5_2, r0_1) : aucune n'y naît.
 
 [← Retour à l'accueil (README)](../README.md)

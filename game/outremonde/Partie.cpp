@@ -407,6 +407,11 @@ bool Partie::acheter(GameWorld& w, int boutique, int article) {
     const Boutique& b = cat_.boutiques()[static_cast<size_t>(boutique)];
     const Objet* o = article >= 0 && article < static_cast<int>(b.articles.size()) ? cat_.objet(b.articles[static_cast<size_t>(article)]) : nullptr;
     if (!o || o->prix <= 0 || !o->pret) return false;
+    if (o->usage == "poche" && etat.capacite + kPocheCases * etat.sac.compte(o->id) >= kSacMax) {
+        // A pocket that could never be used is not sold: the shards stay in the purse.
+        dire(w, etat.capacite >= kSacMax ? "Le sac a déjà toutes ses cases." : "Tu portes déjà les poches qu'il te faut : utilise-les depuis le sac.");
+        return false;
+    }
     if (etat.bourse < o->prix) {
         dire(w, "Pas assez d'éclats.");
         return false;

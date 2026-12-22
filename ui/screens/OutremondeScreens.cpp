@@ -306,8 +306,14 @@ public:
         const float fixed = pad + titleH + descH + ui.s(14) + ui.s(10) + noticeH + btnH + pad;
         const float rowGap = ui.s(6);
         const float rowMin = lineHeight(ui, FontFace::Bold, nfs) + lineHeight(ui, FontFace::Body, dfs) + ui.s(10);
-        const float rowH = std::clamp((ui.screenH() - ui.s(20) - fixed) / std::max(1, n) - rowGap, rowMin, std::max(rowMin, ui.s(68)));
-        const float H = std::min(fixed + n * (rowH + rowGap), ui.screenH() - ui.s(10));
+        // One column while every ware keeps a row of its full height; else two, then three (a shop with many wares).
+        const float room = ui.screenH() - ui.s(20) - fixed;
+        int cols = 1;
+        while (cols < 3 && static_cast<float>((n + cols - 1) / cols) * (rowMin + rowGap) > room) ++cols;
+        const int rows = std::max(1, (n + cols - 1) / cols);
+        const float colGap = ui.s(10);
+        const float rowH = std::clamp(room / static_cast<float>(rows) - rowGap, rowMin, std::max(rowMin, ui.s(68)));
+        const float H = std::min(fixed + rows * (rowH + rowGap), ui.screenH() - ui.s(10));
         const Rect panel{(ui.screenW() - W) * 0.5f, (ui.screenH() - H) * 0.5f + (1.0f - applyEase(Ease::OutCubic, k)) * ui.s(24), W, H};
         ui.panel(panel, true, 18);
         ui.pushId("omshop");
@@ -333,7 +339,8 @@ public:
         for (int i = 0; i < n; ++i) {
             const Ware& w = wares[static_cast<size_t>(i)];
             const std::string id = "a" + std::to_string(i);
-            const Rect r{x0, y, x1 - x0, rowH};
+            const float colW = (x1 - x0 - (cols - 1) * colGap) / static_cast<float>(cols);
+            const Rect r{x0 + static_cast<float>(i / rows) * (colW + colGap), y + static_cast<float>(i % rows) * (rowH + rowGap), colW, rowH};
             const bool pressed = ui.hotspot(id, r) && t_ > 0.15f;
             const bool on = ui.focused(id);
             const bool afford = p->etat.bourse >= w.o->prix;
@@ -362,8 +369,8 @@ public:
                 bought_ = p->etat.bourse < before;
                 g_.uiSound(bought_ ? "ui_confirm" : "ui_back", 0.6f);
             }
-            y += rowH + rowGap;
         }
+        y += static_cast<float>(n > 0 ? rows : 0) * (rowH + rowGap);
         if (n == 0) ligne(ui, "Rien à vendre pour l'instant.", {x0, y + noticeH * 0.5f}, dfs, x1 - x0, ui.theme().textDim);
         y += ui.s(10);
         // The last answer of the shop (a purchase, a refusal), then « Fermer ».
