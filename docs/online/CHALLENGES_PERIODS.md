@@ -467,6 +467,10 @@ classement et la série en découlent). Un défi **terminé** ne change jamais.
   l'ancienne, dont le résultat gardé sur le PC, son replay et les parties pas encore envoyées
   disparaissent (« ce défi a changé »). Une partie finie sur l'ancienne version ne compte pas :
   l'écran de fin dit « DÉFI CHANGÉ » au lieu d'un succès, « Nouvelle version » ramène aux Défis.
+  Une partie dont la déclaration était **en route** quand le jeu apprend le changement est retirée
+  elle aussi : la requête qui n'a pas encore quitté le PC ne part pas ; si le serveur l'avait déjà
+  reçue (il l'accepte quand seuls les paliers ou l'objectif changent), elle reste refusée sur le PC
+  et son replay n'est jamais envoyé — elle n'est donc ni vérifiée, ni classée.
 - Calendrier joueur (`GET /challenges/calendar`) : `tier_counts: { "<id>": { bronze, silver, gold } }`
   pour chaque défi commencé de la réponse : les joueurs (comptes actifs) à leur meilleur palier,
   parties et essais **vérifiés reçus à l'heure** seulement (comme les classements et les

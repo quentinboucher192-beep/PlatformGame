@@ -1909,7 +1909,7 @@ void GameScene::update(float dt) {
         if (storyOpen_) return;
     }
     if (!tutorialCard_.empty()) {
-        if (!tutorialCardOpen_) {
+        if (!tutorialCardOpen_ && !g_.app.stackChangePending()) {  // leaving: the card would hold a game destroyed
             tutorialCardOpen_ = true;
             g_.app.pushScene(makeTutorialCard(g_, *this, tutorialCard_));
         }
@@ -1917,7 +1917,8 @@ void GameScene::update(float dt) {
     }
     // 2.65: the gamepad in use went away: the run and its chrono wait (no step) for it, another
     // pad or the keyboard (« MANETTE DÉBRANCHÉE », then 3, 2, 1).
-    if (int lost = g_.app.input().lostPad(); lost != 0) {
+    // Not once this scene is leaving (the pause would hold a game destroyed): the loss stays noted, for the next attempt.
+    if (int lost = g_.app.input().lostPad(); lost != 0 && !g_.app.stackChangePending()) {
         g_.app.input().clearLostPad();
         const WorldState st = world_->state();
         if (!ended_ && !script_.active() && (st == WorldState::Playing || st == WorldState::Intro)) {
@@ -2004,8 +2005,8 @@ void GameScene::update(float dt) {
     // 2.117: « À VOUS », a moment after the hand-off of a launched start.
     if (handedFor_ >= 0.0f) handedFor_ += dt;
     // A power tablet with every slot taken: ask which power to keep (live play only; 2.117: in the
-    // launched second, the replay's own answer).
-    if (!ended_ && world_->powerOffer() && !pendingChoice_ && !script_.active() && !launching()) {
+    // launched second, the replay's own answer). Not once this scene is leaving: the window would hold a game destroyed.
+    if (!ended_ && world_->powerOffer() && !pendingChoice_ && !script_.active() && !launching() && !g_.app.stackChangePending()) {
         g_.app.pushScene(std::make_unique<PowerChoiceScene>(g_, *this));
         return;
     }
@@ -2101,7 +2102,9 @@ void GameScene::update(float dt) {
     }
     // Boss training: its end screen, once the boss's fall (or the player's) has been seen and
     // the level's messages (the boss's name...) are gone, so that nothing shows under it.
-    if (bossTrainingEnd_ && (bossTrainingDelay_ -= dt) <= 0.0f && (world_->messages().empty() || bossTrainingDelay_ < -4.0f)) {
+    // Never over a game that is leaving (no test: out of reach as long as this delay outlasts the fades, a matter of tuning).
+    if (bossTrainingEnd_ && (bossTrainingDelay_ -= dt) <= 0.0f && (world_->messages().empty() || bossTrainingDelay_ < -4.0f) &&
+        !g_.app.stackChangePending()) {
         g_.app.pushScene(makeBossTrainingEnd(g_, *this, *bossTrainingEnd_));
         bossTrainingEnd_.reset();
     }
