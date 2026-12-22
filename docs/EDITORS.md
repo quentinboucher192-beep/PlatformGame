@@ -148,7 +148,7 @@ Les éditeurs se présentent comme un petit logiciel (`editors/shared/EditorShel
   « Ajouter un arrêt ici » prolonge son trajet jusqu'au point visé et « Retirer le dernier arrêt »
   l'efface (« Circuit fermé » la fait tourner en boucle) ; sélectionnée, son trajet s'affiche et
   chaque arrêt (carré orange) se déplace à la souris, comme l'arrivée d'une bulle porteuse ou la fin de course des ronces
-  envahissantes (2.188) ; une bombe, une
+  envahissantes (2.188) ; chaque cran d'un échappement aussi, pour régler la longueur de son pas ; une bombe, une
   lumière, un bourgeon, un sablier gelé ou une mini-planète sélectionnés montrent leur portée en cercle orange
   (2.188), sa poignée à droite se tire pour régler le rayon (la valeur s'affiche près du curseur), et la pointe d'une
   aiguille d'horloge se tire pour régler sa longueur et son angle de départ, comme le bout du tir d'un

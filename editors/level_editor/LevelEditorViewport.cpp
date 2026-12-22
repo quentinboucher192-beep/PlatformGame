@@ -21,6 +21,12 @@ namespace {
 std::vector<Vec2> draggableStops(const LevelObject& o) {
     if (o.type == "bubble") return {{0.0f, 0.0f}, {o.prop<float>("dx", 128.0f), o.prop<float>("dy", 0.0f)}};
     if (o.type == "thorn_wall") return {{0.0f, 0.0f}, {o.prop<float>("dx", 640.0f), o.prop<float>("dy", 0.0f)}};  // 2.188: the end of its course
+    if (o.type == "escapement") {  // 2.188: each notch (EscapementEntity), the one dragged sets the step
+        const Vec2 step{o.prop<float>("dx", 0.0f), o.prop<float>("dy", -16.0f)};
+        std::vector<Vec2> v;
+        for (int k = 0, n = std::clamp(o.prop<int>("steps", 4), 1, 64); k <= n; ++k) v.push_back(step * static_cast<float>(k));
+        return v;
+    }
     if (o.type != "moving_platform" || o.prop<bool>("orbit", false)) return {};
     return LevelZones::routePoints(o);
 }
@@ -243,12 +249,15 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
         // 2.187: a stop of the selected moving platform's route (its ghost in the view) is dragged to move it.
         if (LevelObject* p = primary(); p && drag_ == Drag::None && tool_ == Tool::Select && !readOnly_ && layerEditable(p->layer)) {
             const std::vector<Vec2> stops = draggableStops(*p);
-            for (size_t k = stops.size(); k-- > 1;)
-                if (p->rect.translated(stops[k]).contains(world)) {
-                    drag_ = Drag::Stop;
-                    dragStop_ = static_cast<int>(k);
-                    break;
-                }
+            int hit = -1;  // its square first (an escapement's ghosts overlap), else its ghost
+            for (size_t k = stops.size(); k-- > 1 && hit < 0;)
+                if (distance(view.toScreen(p->rect.center() + stops[k]), mouse) < ui.s(9)) hit = static_cast<int>(k);
+            for (size_t k = stops.size(); k-- > 1 && hit < 0;)
+                if (p->rect.translated(stops[k]).contains(world)) hit = static_cast<int>(k);
+            if (hit > 0) {
+                drag_ = Drag::Stop;
+                dragStop_ = hit;
+            }
             if (const PropDef* d = radiusProp(*p); d && drag_ == Drag::None &&
                 distance(view.toScreen(p->rect.center() + Vec2{radiusOf(*p, *d), 0.0f}), mouse) < ui.s(9))
                 drag_ = Drag::Radius;
@@ -296,7 +305,13 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
     } else if (drag_ == Drag::Stop && in.mouseDown(SDL_BUTTON_LEFT)) {
         if (LevelObject* p = primary()) {
             const Vec2 d = world - p->rect.center();
-            LevelZones::setRouteStop(*p, dragStop_, {std::round(d.x / 8.0f) * 8.0f, std::round(d.y / 8.0f) * 8.0f});
+            if (p->type == "escapement") {  // notch k at k steps: the step is its place / k, on the props' 8 px grid
+                const float k = static_cast<float>(std::max(1, dragStop_));
+                p->props["dx"] = std::clamp(std::round(d.x / k / 8.0f) * 8.0f, -512.0f, 512.0f);
+                p->props["dy"] = std::clamp(std::round(d.y / k / 8.0f) * 8.0f, -512.0f, 512.0f);
+            } else {
+                LevelZones::setRouteStop(*p, dragStop_, {std::round(d.x / 8.0f) * 8.0f, std::round(d.y / 8.0f) * 8.0f});
+            }
         }
     } else if (drag_ == Drag::Radius && in.mouseDown(SDL_BUTTON_LEFT)) {
         if (LevelObject* p = primary())
