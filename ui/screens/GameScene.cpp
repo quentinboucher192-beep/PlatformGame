@@ -1,3 +1,4 @@
+#include "game/outremonde/FormesMonde.h"
 #include "ui/screens/GameScene.h"
 
 #include "game/gameplay/EnemyArrowsDraw.h"
@@ -1399,6 +1400,7 @@ void GameScene::fixedUpdate(float dt) {
     if (script_.active()) in = script_.next();
     // The simulation only ever sees the quantised frame, exactly what a replay stores.
     InputFrame frame = InputFrame::fromPlayerInput(in);
+    if (opt_.outremonde) frame = omFormes_.frame(frame, in, world_->player());  // étape 3: the wheel of the forms
     if (launched) {
         skipHold_ = 0.0f;
         hud_.setSkipHold(0.0f);
@@ -2231,10 +2233,15 @@ void GameScene::render(float alpha) {
     }
     // A challenge has its own rules: the level's record is no reference for it.
     hud_.render(g_.ui, *world_, view, opt_.challenge ? nullptr : g_.records.get(levelId_), g_.settings.gameplay);
-    if (opt_.outremonde && omCompanions_.active() && !ended_ && !world_->cinematic().active()) {
-        std::vector<Rect> taken;  // the companion's badge keeps off the HUD's blocks
-        for (int k = 0; k < Hud::kFadeBlocks; ++k) taken.push_back(hud_.drawn(k));
-        omCompanionBadge_ = omCompanions_.drawHud(g_.ui, g_.app.resources(), taken);
+    if (opt_.outremonde) {  // étape 3: the form she is in, the wheel while it is open (clear of the HUD's blocks)
+        std::vector<Rect> taken;
+        hud_.occupied(taken);
+        omFormes_.draw(g_.ui, world_->player(), taken,
+                       g_.ui.acceptsInput() && !ended_ && world_->state() == WorldState::Playing && !world_->cinematic().active());
+        if (omCompanions_.active() && !ended_ && !world_->cinematic().active()) {
+            taken.push_back(omFormes_.badge());  // étape 5: the companion's badge, clear of the HUD's blocks and of the form's
+            omCompanionBadge_ = omCompanions_.drawHud(g_.ui, g_.app.resources(), taken);
+        }
     }
     // 2.132: the FPS, placed off the HUD and the banners that stay (what moves keeps off it below).
     fps_.layout(g_.ui, g_.settings.graphics.showFps, fpsTaken());
@@ -2756,6 +2763,14 @@ void GameScene::outremondeStart() {
     // The balise she arrives at is lit already: touched as new, it would give every heart back at each return.
     if (opt_.spawn)
         if (auto* cp = dynamic_cast<CheckpointEntity*>(world_->entity(omSave_.balise))) cp->restoreKept(*world_, Json{{"on", true}});
+    {  // étape 3: the forms won (a guardian beaten before the forms existed gives its form now), the one she was in
+        outremonde::FormeSheets sheets = FormesHud::loadSheets(g_.app.resources());
+        pl.setFormeSheets(sheets);
+        sheets[0] = pl.anim.set();
+        omFormes_.setSheets(sheets);
+        outremondeFormes(false);
+        pl.setFormes(*world_, omSave_.formes.owned, omSave_.formes.current);
+    }
     explored_.reset(level_.bounds);
     if (omSave_.mapCols == explored_.cols && omSave_.mapRows == explored_.rows && omSave_.map.size() == explored_.seen.size()) {
         explored_.seen = omSave_.map;
@@ -2772,6 +2787,12 @@ void GameScene::outremondeEvent(const std::string& source, const std::string& tr
     if (trigger == "collected" || trigger == "collect" || trigger == "bossDefeated") {
         const LevelObject* o = level_.findObject(source);
         changed = o && outremonde::keptOnceTaken(*o) && omSave_.taken.insert(source).second;
+        if (changed && trigger == "bossDefeated") outremondeFormes(true);  // étape 3: a guardian's form
+    } else if (trigger == "forme") {
+        // Étape 3: the form she takes is kept (the next visit starts in it).
+        const outremonde::Forme f = outremonde::formeFromId(source);
+        changed = f != outremonde::Forme::Count && omSave_.formes.current != f;
+        if (changed) omSave_.formes.current = f;
     } else if (trigger == "unlocked") {
         // A power found: kept at once, with its tablet's « collected » (never a tablet gone without its power).
         if (g_.content.power(source) && std::find(omSave_.powers.begin(), omSave_.powers.end(), source) == omSave_.powers.end()) {
@@ -2856,6 +2877,24 @@ void GameScene::outremondeOrder(uint32_t command) {
 }
 
 bool GameScene::outremondeLeaving() const { return omAgain_ || (omPartie_ && omPartie_->suite() != outremonde::Partie::Suite::Aucune); }
+
+void GameScene::outremondeFormes(bool announce) {
+    if (!opt_.level) return;
+    const uint16_t earned = outremonde::formesEarned(*opt_.level, omLayout_, omSave_);
+    for (int i = 1; i < outremonde::kFormes; ++i) {
+        const auto f = static_cast<outremonde::Forme>(i);
+        if (!(earned & outremonde::formeBit(f)) || (omSave_.formes.owned & outremonde::formeBit(f))) continue;
+        omSave_.formes.owned |= outremonde::formeBit(f);
+        if (!announce || !world_) continue;
+        world_->player().grantForme(f);
+        WorldMessage m;
+        m.style = WorldMessage::Style::Title;
+        m.text = std::format("Forme {}", outremonde::formeInfo(f).name);
+        m.subtitle = Glyphs::keyAndButton(g_.app.input(), Action::Form) + " + direction : la roue des formes";
+        m.duration = 5.0f;
+        world_->message(m);
+    }
+}
 
 void GameScene::outremondeSave() {
     // The last life lost: the Seuil, however this visit ends (made again, left during the fall, the window closed).

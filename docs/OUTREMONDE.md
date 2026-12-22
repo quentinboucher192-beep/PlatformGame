@@ -83,9 +83,14 @@ Les sauvegardes désignent les salles et les objets gardés par leur nom : agran
 
 1. **Agrandir `GRID`** dans `tools/levelgen/outremonde.py` : ajouter des salles (`R`), au besoin des lignes ou des
    colonnes, de n'importe quel côté. Les salles déjà livrées, le Seuil et l'antre gardent leurs cases ; sinon le
-   générateur s'arrête. Le lancer sans option : il n'écrit rien si un nom livré disparaît.
+   générateur s'arrête. Le lancer sans option : il n'écrit rien si un nom livré disparaît, ni si un coffre, une clé ou
+   l'Épicerie livrés n'ont plus leur place (plus de sol dessous, quelque chose dessus). Il affiche les coffres et les
+   clés tirés pour les salles nouvelles. Avant et après : `python3 tools/levelgen/outremonde_essai.py` (il ajoute une
+   salle dans chaque case voisine, sur des copies, et vérifie que rien de livré ne bouge).
 2. **À chaque livraison** : copier la grille à la fin de `DELIVERED` (une grille par livraison, jamais modifiée
-   ensuite), puis relancer avec `--freeze` : les nouveaux noms entrent dans `tools/levelgen/outremonde_kept.txt`, à
+   ensuite), relancer sans option et copier l'entrée affichée (« release N, for LIVRES ») dans `LIVRES` de
+   `tools/levelgen/outremonde_om_objets.py` (jamais modifiée ensuite non plus), puis relancer avec `--freeze`, refusé
+   tant que cette entrée manque : les nouveaux noms entrent dans `tools/levelgen/outremonde_kept.txt`, à
    valider dans git avec le monde. Un test refuse une liste qui n'est pas exactement celle du monde.
 3. **Une perte voulue** (balise déplacée, salle refaite) : `--accept-lost` retire de la liste les noms disparus. Ce
    qui a été pris sous ces noms est à reprendre, et une balise perdue renvoie au Seuil. Les nouveaux noms entrent ensuite avec
@@ -106,8 +111,15 @@ Elles deviennent possibles en ajoutant aussi une voisine reliée au reste (par e
 
 **Les éclats d'une salle redessinée** : une salle livrée qui reçoit une porte ou un trou est redessinée. Elle garde au
 moins autant d'éclats, et tous leurs noms, mais certains (6 à 12 dans les essais d'une salle ajoutée) changent de place
-dans la salle : leur nom ne dit plus leur position. Le compte du joueur reste juste. Cœurs, tablettes, balises et gardien
-ne bougent pas.
+dans la salle : leur nom ne dit plus leur position. Le compte du joueur reste juste. Cœurs, tablettes, balises, gardien,
+coffres et clés ne bougent pas.
+
+**Les coffres à clés et leurs clés** : ceux qui sont livrés sont écrits dans `LIVRES` (salle, colonne, sorte, butin) et
+posés tels quels, pour toujours ; l'Épicerie et son panneau aussi (`ETAL`, `PANNEAU`). Seules les salles d'une
+livraison nouvelle en reçoivent d'autres : à peu près une salle sur trois a un coffre (il faut au moins deux salles
+nouvelles), et chaque coffre a sa clé dans la même livraison. Aucun nouveau fragment de réceptacle : les quatre du
+monde font un cœur. Une salle redessinée garde ces places libres, et un trou ajouté s'ouvre à côté ; si une place
+livrée ne peut plus exister, le générateur s'arrête et la nomme.
 
 ### La sauvegarde
 
@@ -161,7 +173,8 @@ partir (« Retour à la carte » pendant la chute) part. La simulation n'est pas
 4. une visite repart de ce qui a été trouvé (objets pris absents, pouvoirs portés, dernière balise ; une tablette
    prise sans son pouvoir reste à prendre) ;
 5. Nova arrive debout et indemne au Seuil et à chaque balise ;
-6. les pouvoirs ouvrent le monde dans l'ordre, et rien de ce qui est gardé n'est hors d'atteinte ;
+6. les pouvoirs ouvrent le monde dans l'ordre, et rien de ce qui est gardé n'est hors d'atteinte
+   (ce que seule une forme atteint est vérifié à part, voir « Les formes de Nova ») ;
 7. dans la vraie boucle du jeu, ce qui est trouvé est gardé d'une visite à la suivante ; une chute ramène Nova
    vivante à la dernière balise, et quitter pendant la chute quitte bien.
 8. `tools/levelgen/outremonde_kept.txt` liste exactement ce que les sauvegardes peuvent nommer dans ce monde
@@ -313,7 +326,8 @@ Conteneurs : 0 le sac, 1 le coffre ouvert devant Nova (`Partie::coffreOuvert`, q
 | `game/outremonde/ObjetsMonde.h` | les objets du monde : `om_coffre`, `om_objet`, `om_sac`, `om_marchand` |
 | `ui/screens/OutremondeHud.h` | le haut de l'écran |
 | `ui/screens/OutremondeScreens.h` | l'onglet « Sac » de la pause, l'écran d'une boutique |
-| `tools/levelgen/outremonde_om_objets.py` | coffres, clés et Épicerie, posés après tout le reste, à l'écart des créatures du sol (rien d'autre ne bouge, sauf le décor derrière l'étal, retiré) |
+| `tools/levelgen/outremonde_om_objets.py` | coffres, clés et Épicerie (ceux qui sont livrés, écrits dans `LIVRES`, et le tirage des livraisons à venir), posés après tout le reste, à l'écart des créatures du sol (rien d'autre ne bouge, sauf le décor derrière l'étal, retiré) |
+| `tools/levelgen/outremonde_essai.py` | l'essai « agrandir le monde » : une salle ajoutée dans chaque case voisine, puis plusieurs livraisons de suite, sur des copies ; rien de livré ne doit bouger |
 
 La mort : `Partie` retire la vie dès que Nova tombe (quitter pendant la chute ne l'évite pas : à la dernière vie,
 `GameScene::outremondeSave` efface la balise dès la première sauvegarde, et la visite suivante part du Seuil) ; la relance
@@ -340,6 +354,96 @@ que la relance n'ait lieu, protégée 2,5 s (apparition de 0,75 s comprise).
 ancienne, hostile), les ordres portés par les entrées, cœurs/vies/bourse (100 éclats, vie perdue, dernière vie,
 sac repris, plume du phénix), le monde construit (une clé par coffre, rien qui ne marche pas), coffre et
 boutique en jeu, et la vraie boucle du jeu d'une visite à la suivante.
+## Les formes de Nova (étape 3)
+
+Dans l'Outremonde, Nova change de forme. Une forme, c'est un passage qu'elle ouvre et une limite qu'elle
+accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est donnée par la Mère-Racine.
+
+### En jeu
+
+* **La roue des formes** : maintenir « Roue des formes » (clavier **C**, manette **L3**, modifiables dans
+  Options → Commandes), pousser une direction, relâcher. Relâcher sans direction : Nova redevient elle-même.
+  À la souris : cliquer la pastille « Forme » en bas de l'écran, puis la forme voulue.
+* La roue et la pastille n'apparaissent qu'une fois la première forme gagnée.
+* La roue est un **papyrus de l'Outremonde** déroulé entre deux rouleaux à cristaux : fibres tissées, bords
+  brûlés où luisent des spores, formes peintes en médaillons d'encre, sceau de cire pour celles qui restent à
+  gagner, feuille d'or autour de la forme en cours. La pastille est une étiquette du même papyrus. Images
+  générées par `tools/assetgen/environment/outremonde_parchemin_art.py` (pièces répétées à un zoom entier).
+* Tant que la roue est ouverte, Nova ne fait rien d'autre (le monde, lui, continue).
+* Pas la place de changer ici (Mini dans une fissure ne peut pas redevenir Nova) : la roue refuse, un son le dit.
+* Après une mort, Nova revient à la balise sous sa propre forme.
+* **Le changement se voit** (0,42 s, affichage seul, la simulation change de forme d'un coup) : la forme quittée
+  se ramasse en boule de lumière, la nouvelle s'en déplie en dépassant un peu sa taille avant de s'y poser.
+* **Une forme garde les pouvoirs et les montures de Nova.** Seule la Géante ne monte aucune créature
+  (`FormeInfo::mount`). En selle, la roue reste fermée : on descend pour changer de forme. Mini sur une
+  créature ne marche pas sur les fils (trop lourd).
+
+| Forme | Ouvre | Limite | Donnée par | État |
+|---|---|---|---|---|
+| Mini (haut) | fissures et tuyaux d'une case, fils | saute moitié moins haut, un coup coûte 2 cœurs | la Mère-Racine (salle `antre`) | jouable |
+| Foreuse (droite) | terre meuble, creusée dans tous les sens | lente hors de la terre, ni saut ni attaque | le Ver des conduits | prête dans le moteur, **hors de portée** tant que son gardien n'existe pas |
+| Boule, Géante, Poisson, Ressort, Ombre, Hélicoptère | — | — | — | à venir : affichées « ? » sur la roue, impossibles à prendre |
+
+### Ce que Mini ouvre dans le monde
+
+`tools/levelgen/outremonde_formes.py`, appelé à la fin de `outremonde.py` (rien de ce qui existait ne bouge,
+aucun identifiant ne change) :
+
+* des **cages** de pierre posées dans des salles (la première au Seuil, avec un bout de tuyau) : des fragments
+  que Nova voit sans pouvoir les prendre ;
+* des **recoins** creusés dans la roche derrière le mur de certaines salles : une fissure ou un tuyau d'une
+  case au ras du sol, une petite salle au bout (fragments, un cœur de cristal dans les deux premiers tuyaux),
+  parfois un **fil** tendu au-dessus d'une fosse de pics. Chaque recoin est une salle cachée de plus
+  (`kind` `cachee`, `acces` `mini`, identifiant `recoin_<x>_<y>` compté depuis le Seuil).
+
+Les passages livrés sont **figés** dans `tools/levelgen/outremonde_formes_livres.txt` (creusements, objets, salles
+cachées) et refaits tels quels à chaque génération : le monde peut grandir sans les déplacer, les sauvegardes
+nomment ce qu'il y a derrière. Sans ce fichier ils sont tirés ; `outremonde.py --freeze` l'écrit à la sortie qui
+les livre et inscrit leurs identifiants dans `outremonde_kept.txt`. Ne jamais le retoucher à la main.
+
+`metadata.outremonde.passages` liste chaque passage (`forme`, `kind`, `mouth` : où Nova se tient devant,
+`dir` : le sens d'entrée, `rect` : ce qui est derrière). La forme donnée par une salle est écrite sur la
+**salle** (`rooms[].forme`), jamais sur l'identifiant du gardien : remplacer la créature ne change rien.
+
+### Les objets (éditeur compris)
+
+| Objet | Rôle |
+|---|---|
+| `crevice` « Fissure » / « Tuyau étroit » (`style` `fissure` ou `tuyau`) | passage d'une case : solide pour tout le monde, sauf Mini |
+| `wire` « Fil » | plateforme que seule Mini sent sous ses pieds |
+| `soft_earth` « Terre meuble » | solide ; la Foreuse y entre et s'y déplace à 150 px/s sans gravité, chaque case touchée reste creusée pour tout le monde |
+
+Dessins : `sprites/objects/outremonde_formes.png` (`tools/assetgen/environment/outremonde_formes_art.py`) ;
+planches de Nova : `sprites/player/nova_mini.png`, `nova_foreuse.png` (`tools/assetgen/characters/nova_formes.py`).
+
+**Versions ×2 / ×4** (docs/ASSET_OVERRIDES.md § 8) : les trois scripts acceptent `--scale 2|4 --out DOSSIER` et
+écrivent l'image seule sous `DOSSIER/sprites/…` (cadres, pivots et clips restent ceux du ×1 ; rien n'est installé :
+elles se proposent par le site). Parchemin et objets : redessinés à cette taille. Mini ×2 : le cadre de Nova
+lui-même ; Mini ×4 et Foreuse : les mêmes pixels affinés (escaliers arrondis), jamais floutés.
+
+### Comment c'est fait
+
+* Tout passe par les **entrées enregistrées** : la commande « Roue des formes » est un bit de plus de
+  l'`InputFrame` (`kFormBit`, après les 21 actions), posé seulement pendant une visite de l'Outremonde ; la
+  souris ne fait qu'écrire ce bit et une direction dans les images suivantes (`ui/screens/OutremondeFormes.cpp`).
+* Une forme remplace la configuration de Nova (taille, vitesses, saut : `formeConfig`), filtre ce qu'elle peut
+  faire et ce qu'elle traverse (`ColliderTag::MiniPass`, `LightOnly`, `Soft`). Code : `game/outremonde/Formes.*`,
+  `FormesEntities.*`, `FormesMonde.*`.
+* Un joueur qui ne possède aucune forme — toute la campagne, les raids, la coop — n'exécute rien de tout
+  cela : versions de simulation et empreintes inchangées.
+* Sauvegarde, clé `formes` (absente tant qu'aucune forme n'est gagnée ; absente, abîmée ou nommant une forme
+  inconnue : état de départ) :
+
+```json
+"formes": {"owned": ["mini"], "current": "mini"}
+```
+
+  Les formes gagnées sont aussi recomptées à chaque arrivée d'après les gardiens vaincus (`taken`) : une
+  sauvegarde d'avant l'étape 3 où la Mère-Racine est déjà battue reçoit Mini.
+
+Vérifications : `./build/bin/cosmic_tests "formes"` (sauvegarde, commande et anciens réglages, roue rejouée à
+l'identique, saut et dégâts de Mini, fissure / fil / terre meuble, récompense de l'antre, et pour **chaque
+passage du monde** : Nova atteint l'entrée, ne prend rien, Mini prend tout et ressort).
 
 ## Le plan en six étapes
 
@@ -360,12 +464,13 @@ La maquette validée est gardée telle quelle dans [media/outremonde_maquette.ht
 régions (`RG`), les formes (`FM`), les pouvoirs (`PW`), les compagnons (`CP`), les boss (`BB`), les boutiques
 (`SHP`), les meubles (`FU`) et les règles de vies, de sac et de coffres.
 
-**Les types de salles** (proposition du 22 décembre 2026, à valider) : [OUTREMONDE_SALLES.md](OUTREMONDE_SALLES.md)
+**Les types de salles** (catalogue validé par le joueur le 22 décembre 2026, avec ses choix par défaut) : [OUTREMONDE_SALLES.md](OUTREMONDE_SALLES.md)
 décrit 47 types — chacun une chose à faire, pas un décor —, leurs variantes, les 17 règles contre la répétition, le
 tableau régions × types et l'ordre de construction. Les mêmes données sont dans
 [media/outremonde_salles.json](media/outremonde_salles.json) ; `python3 tools/docs/outremonde_salles_page.py
 docs/media/outremonde_salles.json docs/media/outremonde_salles.html` refait la page de présentation. Rien de ce
-catalogue n'est encore dans le jeu : le monde livré n'a que cinq modèles de salle ordinaire.
+catalogue n'est encore dans le jeu : le monde livré n'a que cinq modèles de salle ordinaire ; les salles déjà livrées
+restent telles quelles, les types arrivent par des salles nouvelles.
 
 ### Travailler à plusieurs sur les étapes
 
@@ -472,9 +577,12 @@ ignorés ; un nombre trop grand est ramené à 90.
 * Les coffres de la base, le coffre lié, la revente et « Jeter » sont prévus dans le modèle, pas exposés.
 * Les ordres donnés depuis la pause ou une boutique ne sont pas enregistrés dans un replay (l'Outremonde n'en
   enregistre pas).
-* Coffres et clés sont répartis sur tout le monde d'un seul tirage : avant d'ajouter une salle, figer ceux qui
-  sont livrés dans `tools/levelgen/outremonde_om_objets.py` (sinon le générateur s'arrête sur les noms perdus).
+* Un trou ajouté à une salle livrée peut s'ouvrir sous sa balise (elle garde son nom, au-dessus de la trappe) : vu
+  seulement dans des mondes d'essai déjà agrandis, à vérifier à chaque agrandissement.
+* Une entrée de `LIVRES` retouchée à la main (sorte, butin) n'est pas détectée : comme `DELIVERED`, ne jamais la
+  modifier.
 * Trois rondes de créatures passent encore sur un coffre ou une clé (r1_3, r5_2, r0_1) : aucune n'y naît.
+* Formes : Mini seulement ; la Foreuse attend son gardien (les Conduits), les six autres sont à venir.
 * Compagnons : un seul à la fois ; Ondine et Mirage n'ont pas encore de rôle en service.
 
 [← Retour à l'accueil (README)](../README.md)

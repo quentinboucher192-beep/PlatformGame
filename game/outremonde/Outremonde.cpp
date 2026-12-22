@@ -100,6 +100,7 @@ Json Save::toJson() const {
     j["map"] = {{"columns", mapCols}, {"rows", mapRows}, {"runs", std::move(runs)}};
     j["companions"] = companions.toJson();
     if (objets.is_object()) j["objets"] = objets;
+    if (formes.owned != 0) j["formes"] = formes.toJson();  // étape 3 (absent: no form won)
     return j;
 }
 
@@ -118,6 +119,7 @@ Save Save::fromJson(const Json& j) {
     if (const std::string b = jstr(j, "checkpoint"); goodId(b)) s.balise = b;
     s.companions = CompanionsSave::fromJson(jfield(j, "companions"));
     if (const Json o = jfield(j, "objets"); o.is_object()) s.objets = o;
+    s.formes = FormesSave::fromJson(jfield(j, "formes"));  // étape 3
     const Json m = jfield(j, "map");
     const int cols = jget<int>(m, "columns", 0), rows = jget<int>(m, "rows", 0);
     const Json runs = jfield(m, "runs");

@@ -15,6 +15,7 @@
 
 #include "game/levels/LevelData.h"
 #include "game/outremonde/Compagnons.h"
+#include "game/outremonde/Formes.h"
 
 namespace cosmic::outremonde {
 
@@ -56,6 +57,7 @@ struct Save {
     int mapCols = 0, mapRows = 0;     // the pause map's cells seen (ExploredMap), row by row
     std::vector<uint8_t> map;
     CompanionsSave companions;        // étape 5 (key « companions »): the treats each companion ate, its role's level
+    FormesSave formes;                // étape 3: the forms won, the one she is in (key « formes »)
     Json extra;          // the file as read: the keys this version does not know (a later step's) go back as they are
     bool newer = false;  // a later version's file: read as far as understood, never written over
     /// Étape 2 (game/outremonde/Partie.h, Etat): lives, purse, bag, chests opened — kept as read, checked by

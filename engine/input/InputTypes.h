@@ -61,6 +61,9 @@ enum class Action : int {
     StartPosPrev,
     StartPosNext,
     MeasurePlace,
+    // L'Outremonde, étape 3 (docs/OUTREMONDE.md « Les formes »): the wheel of Nova's forms, held, with a direction. Recorded:
+    // its own bit of the frame (InputFrame::kFormBit), set only in the Outremonde, after the bits of the actions above.
+    Form,
     // 2.93 (docs/CONTROLES.md): the keys the screens read, rebindable like the commands of the game
     // (Paramètres › Contrôles). Never bits of the recorded actions: replays never depend on them.
     Restart,            // R / Vue: the quick restart (contre-la-montre, entraînement, défis, fins d'essai)
@@ -173,7 +176,8 @@ enum BindingScope : uint32_t {
     kScopeLevelEditor = 1u << 6,  // the level editor
     kScopeStudio = 1u << 7,       // the Studio of the creations
     kScopeChat = 1u << 8,         // 2.95: the raid's chat while it is open (the game's keys are not read then)
-    kScopePlay = kScopeRun | kScopeRaid,  // moving and fighting: every game (alone, in a team, in a raid)
+    kScopeOutremonde = 1u << 9,   // l'Outremonde (its own commands: the wheel of the forms)
+    kScopePlay = kScopeRun | kScopeRaid | kScopeOutremonde,  // moving and fighting: every game (alone, in a team, in a raid)
     kScopeEverywhere = 0xFFFFFFFFu,       // read by the application on every screen (F11, F12, F3)
 };
 /// The section of Paramètres › Contrôles that lists a command (the order of the list).

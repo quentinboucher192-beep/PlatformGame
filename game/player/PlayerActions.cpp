@@ -338,6 +338,7 @@ bool Player::hurt(GameWorld& w, const DamageInfo& dmg) {
         vel = {side * cfg_.knockback.x * std::clamp(dmg.knockback / 160.0f, 0.3f, 2.0f), cfg_.knockback.y};
         return true;
     }
+    if (formes_.forme != 0) amount *= outremonde::formeInfo(formes_.current()).hurtFactor;  // Outremonde: the Mini loses 2 hearts a blow
     health -= amount;
     if (dmg.slow > 0.0f && dmg.slowDuration > 0.0f) {
         applySlow(dmg.slow, dmg.slowDuration);
@@ -396,6 +397,11 @@ void Player::kill(GameWorld& w) {
 
 void Player::chooseAnimation() {
     if (!forcedAnim_.empty()) return;
+    if (formes_.inEarth && state_ != PlayerState::Dead && state_ != PlayerState::Hurt) {  // Outremonde: the Foreuse in the earth
+        anim.play("dig");
+        anim.speed = vel.length() > 8.0f ? 1.0f : 0.4f;
+        return;
+    }
     if (mount_ && state_ != PlayerState::Dead && state_ != PlayerState::Hidden && state_ != PlayerState::Victory) {
         // Seated on it (2.157: rows 30-32 of her sheet, « ride », its attack, a blow); a sheet or a suit without them
         // (a suit created online covers 27 rows) plays her rest, cast and hurt. Display only.
@@ -484,7 +490,7 @@ void Player::update(GameWorld& w, float dt) {
 
 void Player::render(RenderContext& ctx) const {
     if (state_ == PlayerState::Hidden || !anim.set() || !anim.set()->texture) return;
-    const Texture& tex = skin ? *skin : *anim.set()->texture;
+    const Texture& tex = skin && formes_.forme == 0 ? *skin : *anim.set()->texture;  // a suit dresses Nova's own sheet only
     if (mount_) renderMount(ctx, renderFeet(ctx.alpha));  // 2.155: the creature under her
     Vec2 f = spriteFeet(ctx.alpha);
     bool flip = facing < 0.0f;
@@ -516,16 +522,22 @@ void Player::render(RenderContext& ctx) const {
         ctx.r.drawWorldTexture(tex, &src, dst, tint, BlendMode::Alpha, flip);
         return;
     }
+    if (renderMorph(ctx, f, flip)) {  // Outremonde: a change of form shown (the forms' own file)
+        for (const auto& p : powers_) p->render(*this, ctx);
+        return;
+    }
     // 2.181: upside down (gravity_zone), the sprite mirrored over her box; on a mini-planet, turned with her.
     const float top = lerpf(prevBox.y, box.y, ctx.alpha), bottom = top + box.h;
     const bool upside = gdir_ < 0.0f;
     if (upside) dst.y = top + bottom - dst.bottom();
-    const float turn = orbiting_ ? (orbitAngle_ + 1.5707964f) * 57.29578f : 0.0f;
+    // Outremonde: in the earth, the Foreuse points its drill where it digs (turned about the middle of its box).
+    const bool turned = orbiting_ || formes_.inEarth;
+    const float turn = orbiting_ ? (orbitAngle_ + 1.5707964f) * 57.29578f : formes_.inEarth ? (flip ? -formes_.digAngle : formes_.digAngle) : 0.0f;
     const Vec2 pivot = Vec2{f.x, (top + bottom) * 0.5f} - dst.pos();
-    ctx.r.drawWorldTexture(tex, &src, dst, tint, BlendMode::Alpha, flip, turn, orbiting_ ? &pivot : nullptr, upside);
+    ctx.r.drawWorldTexture(tex, &src, dst, tint, BlendMode::Alpha, flip, turn, turned ? &pivot : nullptr, upside);
     if (hurtFlash_ > 0.0f)
         ctx.r.drawWorldTexture(tex, &src, dst, Color{255, 80, 120, static_cast<uint8_t>(hurtFlash_ * 400)},
-                               BlendMode::Additive, flip, turn, orbiting_ ? &pivot : nullptr, upside);
+                               BlendMode::Additive, flip, turn, turned ? &pivot : nullptr, upside);
 
     // Visor / core light
     if (state_ != PlayerState::Dead) {

@@ -2,13 +2,17 @@
 l'Épicerie de Lumen au Seuil. Appelé par outremonde.py une fois toutes les salles posées : rien de ce qui existait ne
 bouge (les places libres qui restent seulement, un tirage par salle).
 
+Les sauvegardes nomment coffres et clés par leur place : ce qui est livré est écrit dans LIVRES et posé tel quel ; seules
+les salles d'une livraison plus récente sont tirées, livraison par livraison.
+
 Seuls les objets dont l'effet marche (`pret` dans data/outremonde/objets.json) sont posés ; chaque coffre a sa clé
-ailleurs dans le monde : une clé de bronze par terre, une clé d'argent par terre ou dans un coffre de bois, une clé de
-cristal dans un coffre de fer.
+ailleurs dans le monde, dans la même livraison : une clé de bronze par terre, une clé d'argent par terre ou dans un coffre
+de bois, une clé de cristal dans un coffre de fer.
 """
 import json
 import os
 import random
+import sys
 
 from levelkit import ROOT, T
 
@@ -18,7 +22,41 @@ KEPT = {"om_coffre": "coffre", "om_objet": "objet"}
 BOIS = [[["eclat", 20]], [["fiole", 1], ["eclat", 10]], [["bombe", 2]], [["orbe", 1], ["eclat", 12]], [["fiole", 2]]]
 FER = [[["gfiole", 1], ["eclat", 30]], [["fgivre", 2], ["eclat", 25]], [["etoile", 1]], [["bombe", 3], ["eclat", 20]]]
 CRISTAL = [[["plume", 1]], [["passe", 1], ["eclat", 60]], [["etoile", 1], ["gfiole", 1]], [["retour", 1], ["eclat", 80]]]
-FRAGMENTS = 4  # fragments de réceptacle : un cœur, dans les coffres de fer et de cristal
+
+# What each release (its number in DELIVERED) laid, never edited afterwards. Columns count from the room's left edge.
+# coffres: (room, column, kind, loot); cles: (room, column, object). The generator prints the entry of a release to come.
+LIVRES = {
+    0: {
+        "coffres": [  # with the four fragments of a heart (frecep): a later release draws none
+            ("r1_1", 42, "bois", [["eclat", 20], ["cleargent", 1]]),
+            ("r3_1", 43, "bois", [["fiole", 1], ["eclat", 10], ["cleargent", 1]]),
+            ("r4_4", 57, "bois", [["bombe", 2], ["cleargent", 1]]),
+            ("r5_5", 59, "bois", [["orbe", 1], ["eclat", 12]]),
+            ("r2_4", 15, "bois", [["fiole", 2]]),
+            ("r1_3", 65, "fer", [["gfiole", 1], ["eclat", 30], ["frecep", 1], ["clecristal", 1]]),
+            ("r5_2", 9, "bois", [["eclat", 20]]),
+            ("r-1_2", 9, "fer", [["fgivre", 2], ["eclat", 25], ["frecep", 1], ["clecristal", 1]]),
+            ("r-1_0", 64, "bois", [["fiole", 1], ["eclat", 10]]),
+            ("r-3_1", 25, "fer", [["etoile", 1], ["frecep", 1]]),
+            ("r-4_4", 19, "fer", [["bombe", 3], ["eclat", 20], ["frecep", 1]]),
+            ("r-1_5", 9, "cristal", [["plume", 1]]),
+            ("r0_4", 65, "fer", [["gfiole", 1], ["eclat", 30]]),
+            ("r-1_3", 10, "cristal", [["passe", 1], ["eclat", 60]]),
+        ],
+        "cles": [
+            ("r0_1", 41, "clebronze"),
+            ("r2_1", 59, "clebronze"),
+            ("r2_0", 59, "clebronze"),
+            ("r3_2", 7, "clebronze"),
+            ("r3_3", 51, "clebronze"),
+            ("r4_5", 23, "clebronze"),
+            ("r3_5", 41, "cleargent"),
+            ("r2_5", 52, "clebronze"),
+            ("r5_4", 20, "cleargent"),
+        ],
+    },
+}
+ETAL, PANNEAU = 87, 97  # the shop and its sign, columns of the Seuil
 
 
 def catalogue():
@@ -31,69 +69,45 @@ def touche(a, b):
     return a[0] < b[0] + b[2] and b[0] < a[0] + a[2] and a[1] < b[1] + b[3] and b[1] < a[1] + a[3]
 
 
-def poser(L, rooms, depth, plain, floor_spots):
-    """`plain` : les salles ordinaires (ni Seuil, ni antre, ni sanctuaire). Rend ce qui a été posé (pour le résumé)."""
-    cat = catalogue()
+def places(rid):
+    """The columns [a, b) of a room that what is delivered stands on."""
+    out = [(ETAL - 1, ETAL + 9), (PANNEAU - 1, PANNEAU + 3)] if rid == "seuil" else []
+    for livre in LIVRES.values():
+        out += [(c[1] - 1, c[1] + 5) for c in livre["coffres"] if c[0] == rid] + [(c[1], c[1] + 4) for c in livre["cles"] if c[0] == rid]
+    return out
 
-    # ------------------------------------------------------------------------------------------- the shop, at the Seuil
-    R = rooms["seuil"]
-    random.seed("outremonde 2192 objets seuil")
-    xs = floor_spots(R, 8)
-    assert xs, "no room for the shop at the Seuil"
-    cx = (R.X0 + R.x1) / 2
-    x = min(xs, key=lambda v: (abs(v + 4 - cx), v))
-    L.obj("om_marchand", [x * T + 16, R.F * T - 72, 96, 72], props={"boutique": "epicerie"})
-    stall = L.data["objects"][-1]["rect"]
-    # The scenery standing where the stall is would show through its open middle.
-    L.data["objects"][:] = [o for o in L.data["objects"] if not (
-        o["type"] == "decor" and o["layer"] == "bg_decor" and o["rect"][1] + o["rect"][3] == R.F * T and touche(o["rect"], stall))]
-    R.take(x - 1, R.F - 6, x + 9, R.F)
-    xs = floor_spots(R, 2)
-    if xs:
-        sx = min(xs, key=lambda v: (abs(v - (x + 10)), v))
-        L.sign(sx + 1, R.F, "L'Épicerie de Lumen : les éclats sont la monnaie, et tous les 100 ramassés donnent une vie. "
-                            "Le sac est dans la pause ; l'objet rapide s'utilise avec Haut + Interagir.")
-        R.take(sx - 1, R.F - 6, sx + 3, R.F)
 
-    # ------------------------------------------------------------------------------------------------------ the chests
-    order = [r for r in sorted(plain, key=lambda r: (depth.get(r, 0), r))]
-    foes = [o for o in L.data["objects"] if o["type"] == "enemy"]
+def tirer(rooms, order, foes, floor_spots):
+    """The chests and the keys of one release, among its own rooms (`order`: from the nearest to the deepest)."""
     spot = {}
     for rid in order:
         random.seed("outremonde 2192 objets " + rid)
         R = rooms[rid]
         all_xs = floor_spots(R, 4)
-        ground = [o for o in foes if o["rect"][1] + o["rect"][3] == R.F * T]
-        for walkers in (True, False):  # 48 px around those that walk, unless it leaves no room
-            near = [(o["rect"][0] - m, o["rect"][0] + o["rect"][2] + m) for o in ground
-                    for m in [48 if o["props"]["patrol"] > 0 else 0] if walkers or not m]
+        ground = [o for o in foes if (R.F - 2) * T < o["rect"][1] + o["rect"][3] <= R.F * T]  # on a low mound too: a chest's height
+        for walk in (48, 0):  # px around those that walk, unless it leaves no room
+            near = [(o["rect"][0] - m, o["rect"][0] + o["rect"][2] + m) for o in ground for m in [walk if o["props"]["patrol"] > 0 else 0]]
             xs = [v for v in all_xs if all((v + 4) * T + 16 <= x0 or x1 <= v * T - 16 for x0, x1 in near)]
-            if len(xs) >= 2:
+            if xs:
+                spot[rid] = random.choice(xs) - R.x0
                 break
-        if len(xs) >= 2:
-            a = random.choice(xs)
-            far = [v for v in xs if abs(v - a) >= 8]
-            spot[rid] = (a, random.choice(far) if far else None, random.random())
     order = [r for r in order if r in spot]
     chests = []  # (room, kind)
     held = order[1::3]
+    counts = {"bois": 0, "fer": 0, "cristal": 0}
+    loot = {}
     for k, rid in enumerate(held):
         third = 3 * k // len(held)
         kind = "bois" if third == 0 else ("fer" if k % 2 else "bois") if third == 1 else ("cristal" if k % 2 else "fer")
-        chests.append((rid, kind))
-    loot = {rid: None for rid, _ in chests}
-    counts = {"bois": 0, "fer": 0, "cristal": 0}
-    for rid, kind in chests:
+        if kind == "cristal" and counts["cristal"] == counts["fer"]:
+            kind = "fer"  # a small release: each crystal key needs a chest of iron
         table = {"bois": BOIS, "fer": FER, "cristal": CRISTAL}[kind]
         loot[rid] = [list(p) for p in table[counts[kind] % len(table)]]
         counts[kind] += 1
-    rich = [rid for rid, kind in chests if kind != "bois"]
-    assert len(rich) >= FRAGMENTS, "not enough chests of iron and crystal for the heart's fragments"
-    for rid in rich[:FRAGMENTS]:
-        loot[rid].append(["frecep", 1])
+        chests.append((rid, kind))
 
     # The keys: never behind the chest they open.
-    lying = []  # (room, object)
+    lying = []  # (room, object): one a room
     free = [r for r in order if r not in loot]
     wood = [rid for rid, kind in chests if kind == "bois"]
     iron = [rid for rid, kind in chests if kind == "fer"]
@@ -102,35 +116,71 @@ def poser(L, rooms, depth, plain, floor_spots):
     silver = 0
     for rid, kind in chests:
         if kind == "bois":
-            lying.append((free[fi % len(free)], "clebronze"))
+            lying.append((free[fi], "clebronze"))
             fi += 1
         elif kind == "fer":
-            if silver % 2 == 0 and wood:
-                loot[wood[(silver // 2) % len(wood)]].append(["cleargent", 1])
+            if silver % 2 == 0 and silver // 2 < len(wood):
+                loot[wood[silver // 2]].append(["cleargent", 1])
             else:
-                lying.append((free[fi % len(free)], "cleargent"))
+                lying.append((free[fi], "cleargent"))
                 fi += 1
             silver += 1
     for i in range(counts["cristal"]):
-        loot[iron[i % len(iron)]].append(["clecristal", 1])
+        loot[iron[i]].append(["clecristal", 1])
+    return {"coffres": [(rid, spot[rid], kind, loot[rid]) for rid, kind in chests],
+            "cles": [(rid, spot[rid], oid) for rid, oid in lying]}
 
-    for rid, kind in chests:
-        R = rooms[rid]
-        x = spot[rid][0]
-        for oid, k in loot[rid]:
-            assert cat[oid].get("pret"), "a chest holds %s, whose effect does not work yet" % oid
-        L.obj("om_coffre", [x * T + 16, R.F * T - 32, 32, 32], props={"sorte": kind, "butin": loot[rid]})
-        R.take(x - 1, R.F - 4, x + 5, R.F)
-    used = set()
-    for rid, oid in lying:
-        assert cat[oid].get("pret")
-        R = rooms[rid]
-        a, b, _ = spot[rid]
-        x = a if rid not in used or b is None else b
-        if rid in used and b is None:
-            x = a + 1.5  # two keys in a room with a single place: side by side
-        used.add(rid)
-        L.obj("om_objet", [x * T + 24, R.F * T - 28, 16, 16], props={"objet": oid, "n": 1})
+
+def poser(L, rooms, depth, age, plain, floor_spots):
+    """`plain` : les salles ordinaires (ni Seuil, ni antre, ni sanctuaire). Rend ce qui a été posé (pour le résumé) et
+    ce qui a été tiré : {livraison: ce que LIVRES doit en garder}."""
+    cat = catalogue()
+
+    # ------------------------------------------------------------------------------------------- the shop, at the Seuil
+    R = rooms["seuil"]
+    x = R.x0 + ETAL
+    L.obj("om_marchand", [x * T + 16, R.F * T - 72, 96, 72], props={"boutique": "epicerie"})
+    stall = L.data["objects"][-1]["rect"]
+    # The scenery standing where the stall is would show through its open middle.
+    L.data["objects"][:] = [o for o in L.data["objects"] if not (
+        o["type"] == "decor" and o["layer"] == "bg_decor" and o["rect"][1] + o["rect"][3] == R.F * T and touche(o["rect"], stall))]
+    L.sign(R.x0 + PANNEAU + 1, R.F, "L'Épicerie de Lumen : les éclats sont la monnaie, et tous les 100 ramassés donnent une vie. "
+                                    "Le sac est dans la pause ; l'objet rapide s'utilise avec Haut + Interagir.")
+
+    # -------------------------------------------------------------------------------------------- the chests, their keys
+    foes = [o for o in L.data["objects"] if o["type"] == "enemy"]
+    counts = {"bois": 0, "fer": 0, "cristal": 0}
+    keys = 0
+    drawn = {}
+    for release in sorted({age[r] for r in plain}):
+        livre = LIVRES.get(release)
+        if not livre:
+            order = sorted((r for r in plain if age[r] == release), key=lambda r: (depth[r], r))
+            livre = drawn[release] = tirer(rooms, order, foes, floor_spots)
+        for rid, col, kind, loot in livre["coffres"]:
+            for oid, _ in loot:
+                assert cat[oid].get("pret"), "a chest holds %s, whose effect does not work yet" % oid
+            R = rooms[rid]
+            L.obj("om_coffre", [(R.x0 + col) * T + 16, R.F * T - 32, 32, 32], props={"sorte": kind, "butin": loot})
+            counts[kind] += 1
+        for rid, col, oid in livre["cles"]:
+            assert cat[oid].get("pret")
+            R = rooms[rid]
+            L.obj("om_objet", [(R.x0 + col) * T + 24, R.F * T - 28, 16, 16], props={"objet": oid, "n": 1})
+            keys += 1
+
+    # Each stands on solid ground, nothing on it: a room laid out again must leave it where it is.
     ours = [o for o in L.data["objects"] if o["type"] in ("om_coffre", "om_objet", "om_marchand")]
-    assert not any(touche(o["rect"], e["rect"]) for o in ours for e in foes), "a creature stands on a chest, a key or the shop"
-    return {"coffres": dict(counts), "cles": len(lying), "boutique": "epicerie"}
+    solids = [o["rect"] for o in L.data["objects"] if o["type"] == "solid" and o["props"].get("collision", True)]
+    others = [o for o in L.data["objects"] if o["type"] not in (
+        "om_coffre", "om_objet", "om_marchand", "decor", "light", "emitter", "camera_zone", "secret_area")]
+    for o in ours:
+        x, y, w, h = o["rect"]
+        floor = -(-(y + h) // T) * T
+        on = next((e for e in others if touche(o["rect"], e["rect"])), None)
+        if on or not any(s[1] == floor and s[0] <= x and x + w <= s[0] + s[2] for s in solids):
+            rid = next(r for r, R in rooms.items() if R.x0 * T <= x < R.x1 * T and R.y0 * T <= y < R.y1 * T)
+            sys.exit("%s: %s (column %d) %s. What is delivered never moves: change the room added next to it,\n"
+                     "or what now lies there. Nothing was written."
+                     % (rid, o["type"], x // T - rooms[rid].x0, "has %s on it" % on["type"] if on else "has no floor under it any more"))
+    return {"coffres": counts, "cles": keys, "boutique": "epicerie"}, drawn

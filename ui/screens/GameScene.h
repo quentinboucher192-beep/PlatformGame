@@ -19,6 +19,7 @@
 #include "game/online/Replay.h"
 #include "game/outremonde/Outremonde.h"
 #include "ui/screens/OutremondeCompagnons.h"
+#include "ui/screens/OutremondeFormes.h"
 #include "game/powers/PowerKeys.h"
 #include "game/race/Race.h"
 #include "game/records/BossStats.h"
@@ -109,6 +110,8 @@ public:
     void outremondeOrder(uint32_t command);
     /// The visit is about to be made again (a life lost, a stone of return): a screen over the game closes itself.
     bool outremondeLeaving() const;
+    const FormesHud& formesHud() const { return omFormes_; }  // étape 3: the badge and the wheel, as drawn
+    const Hud& hud() const { return hud_; }
     /// 2.81: an administrator's replay of the tutorial (PlayOptions::tutorialReplay): nothing kept.
     bool tutorialReplay() const { return opt_.tutorial && opt_.tutorialReplay; }
     const std::string& tutorialCard() const { return tutorialCard_; }
@@ -289,6 +292,9 @@ private:
     int omShop_ = -1;
     bool omAgain_ = false;
     void outremondeFollow(bool top = true);
+    FormesHud omFormes_;  // étape 3: the badge and the wheel of the forms (the mouse written into the frames)
+    /// Étape 3: the forms the guardians beaten give (a new one: granted, kept, announced).
+    void outremondeFormes(bool announce);
     bool bipPlaced_ = false;
     float bipTime_ = 0.0f;
     std::string storyBoss_;

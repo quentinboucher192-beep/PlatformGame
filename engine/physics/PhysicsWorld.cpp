@@ -110,6 +110,7 @@ bool PhysicsWorld::ignored(const Collider& c, const MoveOptions& opt) const {
     if (!c.enabled) return true;
     if (c.tags & opt.ignoreTags) return true;
     if ((c.tags & ColliderTag::EnemyOnly) && !opt.isEnemy) return true;
+    if ((c.tags & ColliderTag::LightOnly) && !opt.light) return true;
     if ((c.tags & ColliderTag::Teammate) && opt.isEnemy) return true;  // 2.62: players' bodies
     return false;
 }

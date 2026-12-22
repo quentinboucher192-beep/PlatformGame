@@ -901,6 +901,40 @@ std::vector<ObjectTypeInfo> build() {
         add(t);
     }
     {
+        ObjectTypeInfo t;  // Outremonde, étape 3 (game/outremonde/FormesEntities.h)
+        t.id = "crevice";
+        t.name = "Fissure";
+        t.category = ObjCategory::Interactive;
+        t.defaultSize = {64, 16};
+        t.snap = 16.0f;
+        t.editorColor = {150, 140, 170, 255};
+        t.props = {pEnum("style", "Aspect", "fissure", {"fissure", "tuyau"}, {"Fissure dans la roche", "Tuyau"})};
+        t.help = "Passage d'une case (16 px) à travers un mur : solide pour tout le monde, sauf pour la forme Mini de Nova (Outremonde) qui s'y glisse.";
+        add(t);
+    }
+    {
+        ObjectTypeInfo t;
+        t.id = "wire";
+        t.name = "Fil";
+        t.category = ObjCategory::Platforms;
+        t.defaultSize = {96, 4};
+        t.snap = 4.0f;
+        t.editorColor = {120, 220, 230, 255};
+        t.help = "Fil tendu : seule la forme Mini de Nova (Outremonde) marche dessus ; tout le reste passe au travers.";
+        add(t);
+    }
+    {
+        ObjectTypeInfo t;
+        t.id = "soft_earth";
+        t.name = "Terre meuble";
+        t.category = ObjCategory::Interactive;
+        t.defaultSize = {64, 48};
+        t.snap = 16.0f;
+        t.editorColor = {190, 130, 70, 255};
+        t.help = "Solide. La forme Foreuse de Nova (Outremonde) y entre et s'y déplace dans tous les sens : chaque case creusée reste ouverte pour tout le monde.";
+        add(t);
+    }
+    {
         ObjectTypeInfo t;
         t.id = "tide";
         t.name = "Marée pilotée";
@@ -1223,6 +1257,10 @@ std::vector<PaletteEntry> buildPalette() {
     add("Bloc à fragments", "hit_block", {{"contents", "shards"}, {"count", 5}});
     add("Bloc à cœur", "hit_block", {{"contents", "heart"}});
     add("Bloc à liane", "hit_block", {{"contents", "vine"}, {"count", 4}});
+    add("Fissure", "crevice");
+    add("Tuyau étroit", "crevice", {{"style", "tuyau"}});
+    add("Fil", "wire");
+    add("Terre meuble", "soft_earth");
     add("Marée pilotée", "tide");
     add("Balance", "balance");
     add("Mur fissuré", "cracked_wall");

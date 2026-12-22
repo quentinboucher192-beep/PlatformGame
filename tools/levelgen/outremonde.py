@@ -25,16 +25,19 @@ that moved inside its room (a door or a hole added, a draw of a released room ch
 the place it tells: the run says how many, room by room.
 
 Run from the repository root:  python3 tools/levelgen/outremonde.py
-  --freeze       at each release, once its grid is in DELIVERED: the new ids join outremonde_kept.txt
+  --freeze       at each release, once its grid is in DELIVERED and its chests and keys (printed by a run without option)
+                 in LIVRES (outremonde_om_objets.py): the new ids join outremonde_kept.txt
   --accept-lost  a loss that is meant (a room laid out again): the ids gone leave outremonde_kept.txt
 """
 import os
+import pprint
 import random
 import sys
 
 from levelkit import Level, ROOT, T
 import outremonde_om_objets
 from sylvanox_common import flora, vines
+import outremonde_formes
 
 unknown = sorted(set(sys.argv[1:]) - {"--freeze", "--accept-lost"})
 if unknown:
@@ -292,6 +295,12 @@ class Room:
 
 rooms = {r: Room(r) for r in cells_of}
 
+
+def hits(R, x0, x1):
+    """Columns [x0, x1) touch a chest, a key or the shop delivered in this room."""
+    return any(x0 < R.x0 + b and R.x0 + a < x1 for a, b in outremonde_om_objets.places(R.id))
+
+
 # The links: doors in a cell's left wall, holes in a cell's ceiling (hole x shared by both rooms).
 door_cut = {}   # cell -> "open" / "secret" / "crystal"
 hole_cut = {}   # cell -> (hx, "open" / "secret")
@@ -316,8 +325,16 @@ for k in sorted(links, key=lambda k: (max(age[r] for r in k), sorted(k))):  # re
         lo, hi = rooms[room_of[low]], rooms[room_of[up]]
         x0 = low[0] * CW
         used = [h for h, _ in lo.holes + hi.holes]
-        xs = [x for x in range(x0 + 14, x0 + CW - 20) if all(abs(x - u) >= 22 for u in used)]
-        hx = rnd.choice(xs or list(range(x0 + 14, x0 + CW - 20)))
+        cols = list(range(x0 + 14, x0 + CW - 20))
+        xs = [x for x in cols if all(abs(x - u) >= 22 for u in used)] or cols
+        # Added since: beside the chests, the keys and the shop delivered before it (its stair in lo, its trapdoor in hi).
+        for R, west, east in (lo, -6, HOLE_W + 7), (hi, -3, HOLE_W + 3):
+            if age[R.id] < born:
+                xs, cols = ([x for x in some if not hits(R, x + west, x + east)] for some in (xs, cols))
+        if not xs + cols:
+            sys.exit("no place for the hole between %s and %s: the chests, the keys and the shop delivered there never move.\n"
+                     "Nothing was written." % (hi.id, lo.id))
+        hx = rnd.choice(xs or cols)
         hole_cut[low] = (hx, "secret" if secret and room_of[low] == child else "open")
         lo.holes.append((hx, "n"))
         hi.holes.append((hx, "s"))
@@ -384,6 +401,9 @@ def reserve_links(R, late=False):
     with, or (late) of those added since."""
     n, m = R.own
     doors, holes = (R.doors[n:], R.holes[m:]) if late else (R.doors[:n], R.holes[:m])
+    if doors + holes and late:  # laid out again: nothing where the chests, the keys and the shop delivered stand
+        for a, b in outremonde_om_objets.places(R.id):
+            R.take(R.x0 + a, R.F - 6, R.x0 + b, R.F)
     if "w" in doors:
         R.take(R.X0, R.F - DOOR_H - 2, R.X0 + 7, R.F)
     if "e" in doors:
@@ -766,7 +786,7 @@ for rid in sorted(rooms, key=lambda r: (age[r], depth.get(r, 0), r)):  # release
         owed = sum(t == "shard" and home(i) == rid for i, t in frozen.items()) - sum(o["type"] == "shard" for o in d["objects"][first:])
         rects = [[v / T for v in o["rect"]] for o in d["objects"][first:] if o["type"] not in ("decor", "light", "emitter")]
         clear = [x for x in range(R.X0 + 2, R.x1 - 3, 2) if all(
-            x + 2 <= rx or rx + rw <= x or ry + rh <= R.F - 2 or R.F <= ry for rx, ry, rw, rh in rects)]
+            x + 2 <= rx or rx + rw <= x or ry + rh <= R.F - 2 or R.F <= ry for rx, ry, rw, rh in rects) and not hits(R, x, x + 2)]
         # shortcut: a floor laid out again may have only a dozen free places (12 shards at most in a room released, 16 in a new one), a kind of room much richer needs a second row
         for x in clear[:max(0, owed)]:  # on its floor
             L.shard(x + 1, R.F - 1.5)
@@ -782,7 +802,13 @@ for rid in sorted(rooms):
         L.camzone(x0, y0, x1, y1, "clamp")
 
 # 2.192, étape 2 : les coffres à clés, leurs clés, l'Épicerie (dans les places restées libres : rien d'autre ne bouge).
-om_objets = outremonde_om_objets.poser(L, rooms, depth, [m["id"] for m in meta_rooms if m["kind"] == "salle"], floor_spots)
+# Those delivered are written in LIVRES; those of a release to come are drawn.
+om_objets, drawn = outremonde_om_objets.poser(L, rooms, depth, age, [m["id"] for m in meta_rooms if m["kind"] == "salle"], floor_spots)
+if drawn and "--freeze" in sys.argv:
+    sys.exit("The chests and the keys of the release %s are not in LIVRES (outremonde_om_objets.py) yet: run without --freeze\n"
+             "and copy there what is printed. Nothing was written." % ", ".join(map(str, drawn)))
+# Étape 3: what only a form of Nova reaches (after everything else: no id before it changes).
+passages = outremonde_formes.lay(L, rooms, room_of, meta_rooms, (CW, CH), SEUIL)
 
 meta = d["metadata"]
 meta["outremonde"] = {
@@ -792,6 +818,7 @@ meta["outremonde"] = {
         {"id": "racines", "name": "Les Racines suspendues", "color": "#6fd58a"},
     ],
     "rooms": meta_rooms,
+    "passages": passages,
 }
 
 # What the save names: its id is its place, counted from the Seuil's first cell.
@@ -851,5 +878,7 @@ print("rooms %d (hidden %d, sanctuaries 2, crystal walls %d, ledges %d, hearts %
     len(meta_rooms), len(hidden), len(gates), corniches, sum(o["type"] == "heart_container" for o in d["objects"]),
     len(balises), max(depth.values())))
 print("objets", om_objets)
+for i, livre in drawn.items():  # what LIVRES must hold before --freeze
+    print("release %d, for LIVRES in outremonde_om_objets.py:\n%d: %s," % (i, i, pprint.pformat(livre, width=118, sort_dicts=False)))
 if now.keys() - frozen.keys():
     print("%d ids are not in outremonde_kept.txt yet: --freeze at the release" % len(now.keys() - frozen.keys()))
