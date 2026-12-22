@@ -32516,6 +32516,7 @@
   {
    "fr": "distance",
    "where": [
+    "editors/level_editor/LevelEditorViewport.cpp",
     "game/gameplay/LevelZones.cpp",
     "game/gameplay/entities/ClockworkTime.cpp",
     "game/levels/ObjectTypes.cpp",

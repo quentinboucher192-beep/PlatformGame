@@ -16,11 +16,25 @@ namespace cosmic {
 
 namespace {
 
+/// 2.188: the prop of a vertical course and its way (1 down, -1 up): a snowflake's fall, a rewind stone's drop, a
+/// tide's rise (its liquid's top, drawn from its own), a suspended page's fall or flight; null for another object.
+std::pair<const PropDef*, float> verticalCourse(const LevelObject& o) {
+    const char* key = o.type == "snowflake" ? "fall" : o.type == "rewind_stone" ? "drop" : o.type == "tide" ? "rise"
+                      : o.type == "suspended_page" ? "distance" : nullptr;
+    const float way = o.type == "tide" || (o.type == "suspended_page" && o.propStr("drift", "fall") == "fly") ? -1.0f : 1.0f;
+    if (const ObjectTypeInfo* t = key ? ObjectTypes::find(o.type) : nullptr)
+        for (const PropDef& d : t->props)
+            if (d.key == key) return {&d, way};
+    return {nullptr, 1.0f};
+}
+float courseOf(const LevelObject& o, const PropDef& d) { return o.prop<float>(d.key.c_str(), d.def.is_number() ? d.def.get<float>() : 96.0f); }
+
 /// 2.187: the stops of a moving platform's route that the view lets drag (its own place apart), or none; a
 /// carrying bubble has one, the end of its way (dx, dy).
 std::vector<Vec2> draggableStops(const LevelObject& o) {
     if (o.type == "bubble") return {{0.0f, 0.0f}, {o.prop<float>("dx", 128.0f), o.prop<float>("dy", 0.0f)}};
     if (o.type == "thorn_wall") return {{0.0f, 0.0f}, {o.prop<float>("dx", 640.0f), o.prop<float>("dy", 0.0f)}};  // 2.188: the end of its course
+    if (const auto [d, way] = verticalCourse(o); d) return {{0.0f, 0.0f}, {0.0f, way * courseOf(o, *d)}};
     if (o.type == "escapement") {  // 2.188: each notch (EscapementEntity), the one dragged sets the step
         const Vec2 step{o.prop<float>("dx", 0.0f), o.prop<float>("dy", -16.0f)};
         std::vector<Vec2> v;
@@ -329,7 +343,10 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
     } else if (drag_ == Drag::Stop && in.mouseDown(SDL_BUTTON_LEFT)) {
         if (LevelObject* p = primary()) {
             const Vec2 d = world - p->rect.center();
-            if (p->type == "escapement") {  // notch k at k steps: the step is its place / k, on the props' 8 px grid
+            if (const auto [vc, way] = verticalCourse(*p); vc) {  // its course along its way, on the prop's steps
+                const float step = std::max(1.0f, vc->step);
+                p->props[vc->key] = std::clamp(std::round(way * d.y / step) * step, vc->min, vc->max);
+            } else if (p->type == "escapement") {  // notch k at k steps: the step is its place / k, on the props' 8 px grid
                 const float k = static_cast<float>(std::max(1, dragStop_));
                 p->props["dx"] = std::clamp(std::round(d.x / k / 8.0f) * 8.0f, -512.0f, 512.0f);
                 p->props["dy"] = std::clamp(std::round(d.y / k / 8.0f) * 8.0f, -512.0f, 512.0f);
@@ -674,7 +691,10 @@ void LevelEditorScene::drawOverlays(const Rect& vp) {
                            : dragStop_ > 0 && dragStop_ < static_cast<int>(stops.size()) ? stops[static_cast<size_t>(dragStop_)]
                                                                                            : Vec2{};
             const int x = static_cast<int>(std::lround(v.x)), y = static_cast<int>(std::lround(v.y));
-            if (p->type == "escapement")
+            if (const auto [vc, way] = verticalCourse(*p); vc)
+                bubble({std::format("{} : {}", i18n::tr(vc->label), static_cast<int>(std::lround(courseOf(*p, *vc))))},
+                       in.mousePos() + Vec2{ui.s(18), ui.s(18)});
+            else if (p->type == "escapement")
                 bubble({std::format("{} : {}", i18n::tr("Pas X (px)"), x), std::format("{} : {}", i18n::tr("Pas Y (px)"), y)},
                        in.mousePos() + Vec2{ui.s(18), ui.s(18)});
             else
@@ -685,7 +705,7 @@ void LevelEditorScene::drawOverlays(const Rect& vp) {
             if (const PropDef* d = radiusProp(*p))
                 bubble({std::format("{} : {}", i18n::tr(d->label), static_cast<int>(std::lround(radiusOf(*p, *d))))},
                        in.mousePos() + Vec2{ui.s(18), ui.s(18)});
-    if (drag_ == Drag::Tip)
+    if (drag_ == Drag::Tip) {
         if (const LevelObject* p = primary(); p && dirProp(*p)) {
             const PropDef& d = *dirProp(*p);
             std::string dir = dirOf(*p, d);  // its label as the panel shows it
@@ -695,11 +715,12 @@ void LevelEditorScene::drawOverlays(const Rect& vp) {
             if (p->type == "cannon")
                 lines.push_back(std::format("{} : {}", i18n::tr("Portée (px)"), static_cast<int>(std::lround(p->prop<float>("range", 240.0f)))));
             bubble(lines, in.mousePos() + Vec2{ui.s(18), ui.s(18)});
-        }
-        else if (p)
+        } else if (p) {
             bubble({std::format("{} : {}", i18n::tr("Longueur (px)"), static_cast<int>(std::lround(p->prop<float>("length", 160.0f)))),
                     std::format("{} : {}°", i18n::tr("Angle"), static_cast<int>(std::lround(p->prop<float>("angle", 90.0f))))},
                    in.mousePos() + Vec2{ui.s(18), ui.s(18)});
+        }
+    }
     // Placement ghost
     if (tool_ == Tool::Place && viewport_.contains(in.mousePos()) && drag_ == Drag::None) {
         Vec2 p = snapPoint(world, snapOn_ ? grid : 1.0f);
