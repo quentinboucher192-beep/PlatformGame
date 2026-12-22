@@ -33,6 +33,10 @@
    "name": "Aurorax"
   },
   {
+   "id": "avaloir",
+   "name": "Avaloir"
+  },
+  {
    "id": "bibliothecaire",
    "name": "Le Bibliothécaire"
   },
@@ -69,6 +73,10 @@
    "name": "Sablier du Colosse"
   },
   {
+   "id": "cornevent",
+   "name": "Cornevent"
+  },
+  {
    "id": "crucible_heart",
    "name": "Cœur du Creuset"
   },
@@ -83,6 +91,10 @@
   {
    "id": "cryowyrm",
    "name": "Cryowyrm"
+  },
+  {
+   "id": "cymbalune",
+   "name": "Cymbalune"
   },
   {
    "id": "dragon_abysse",
@@ -317,6 +329,14 @@
    "name": "Feu follet gelé"
   },
   {
+   "id": "fuitard",
+   "name": "Fuitard"
+  },
+  {
+   "id": "girovanne",
+   "name": "Girovanne"
+  },
+  {
    "id": "glaciarch",
    "name": "Glaciarque"
   },
@@ -347,6 +367,10 @@
   {
    "id": "graviton_coeur",
    "name": "Cœur de gravité de Graviton"
+  },
+  {
+   "id": "grenaillon",
+   "name": "Grenaillon"
   },
   {
    "id": "heartbreaker",
@@ -423,6 +447,10 @@
   {
    "id": "liche",
    "name": "Liche"
+  },
+  {
+   "id": "lichevent",
+   "name": "Lichévent"
   },
   {
    "id": "lumignon",
@@ -517,6 +545,10 @@
    "name": "Radicelle"
   },
   {
+   "id": "rivetin",
+   "name": "Rivetin"
+  },
+  {
    "id": "samarelle",
    "name": "Samarelle"
   },
@@ -595,6 +627,10 @@
   {
    "id": "vanne",
    "name": "Vanne de pression"
+  },
+  {
+   "id": "ver_conduits",
+   "name": "Le Ver des conduits"
   },
   {
    "id": "voidworm",

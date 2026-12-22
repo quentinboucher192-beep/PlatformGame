@@ -246,6 +246,9 @@
   "animations/outremonde_projectiles.json": {
    "game/gameplay/Projectile.h": 1
   },
+  "animations/outremonde_projectiles_conduits.json": {
+   "game/gameplay/Projectile.h": 1
+  },
   "animations/outremonde_sac.json": {
    "game/outremonde/ObjetsMonde.cpp": 1
   },
@@ -265,11 +268,9 @@
    "game/levels/ObjectTypes.cpp": 1
   },
   "animations/projectiles.json": {
-   "editors/enemy_editor/EnemyEditorProperties.cpp": 4,
-   "editors/enemy_editor/EnemyEditorShots.cpp": 1,
    "game/enemies/EnemyPackage.cpp": 1,
    "game/enemies/GuardianAttacks.cpp": 1,
-   "game/gameplay/GameRenderer.cpp": 2,
+   "game/gameplay/GameRenderer.cpp": 3,
    "packaging/DependencyCollector.cpp": 1,
    "ui/screens/StatisticsScene.cpp": 1
   },

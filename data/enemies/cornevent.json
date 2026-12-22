@@ -1,0 +1,90 @@
+{
+  "format": "cosmic.enemy",
+  "id": "cornevent",
+  "name": "Cornevent",
+  "description": "Une outre de cuir et de cuivre coiffée de trois bourdons : son souffle te repousse et charrie des tortillons de vapeur.",
+  "family": "caster",
+  "animation": "animations/cornevent.json",
+  "size": [
+    26,
+    28
+  ],
+  "scale": 1.0,
+  "hp": 7,
+  "contactDamage": 1,
+  "speed": 24,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 0.8,
+  "detectionRange": 200,
+  "attackRange": 170,
+  "loseRange": 250,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 105,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "grand_souffle",
+      "name": "Grand souffle",
+      "type": "gust",
+      "damage": 1,
+      "range": 175,
+      "telegraph": 0.9,
+      "active": 2.2,
+      "recover": 0.9,
+      "cooldown": 4.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "pull": 95,
+      "duration": 2.2,
+      "burstInterval": 0.7,
+      "count": 1,
+      "spread": 8,
+      "projectileSpeed": 60,
+      "knockback": 150,
+      "projectile": "tortillon",
+      "projectileRadius": 5,
+      "hitEffect": "steam_puff"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.5
+  },
+  "rewards": {
+    "score": 320,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 0.3
+      },
+      {
+        "type": "energy_orb",
+        "chance": 0.6
+      }
+    ]
+  },
+  "light": {
+    "color": "#6fc4ff",
+    "radius": 40
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/explosion.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "conduits"
+}

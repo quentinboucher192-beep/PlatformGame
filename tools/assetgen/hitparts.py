@@ -82,6 +82,7 @@ RIGS = {
                                            'pattes', 'queue']),
     # Outremonde (tools/assetgen/characters/outremonde_<id>.py).
     'aieule_racine': ('outremonde_aieule_racine:aieule_racine', ['corps', 'cœur', 'tête', 'bras', 'racines', 'feuilles']),
+    'ver_conduits': ('outremonde_ver_conduits:ver_conduits', ['corps', 'cœur', 'tête', 'queue', 'cheminées', 'anneaux']),
 }
 
 

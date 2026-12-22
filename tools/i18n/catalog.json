@@ -12058,6 +12058,12 @@
    ]
   },
   {
+   "fr": "Avaloir",
+   "where": [
+    "data/enemies/avaloir.json"
+   ]
+  },
+  {
    "fr": "Avalé",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -13282,6 +13288,12 @@
    ]
   },
   {
+   "fr": "Basse pression",
+   "where": [
+    "data/enemies/ver_conduits.json"
+   ]
+  },
+  {
    "fr": "bassins d'acide · glande nord",
    "where": [
     "data/raids/asterion/abdomen/branch.json"
@@ -13654,6 +13666,12 @@
    "fr": "Bilan du combat (dégâts au boss, points faibles, temps) : pas encore validé",
    "where": [
     "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
+   "fr": "Bille folle",
+   "where": [
+    "data/enemies/grenaillon.json"
    ]
   },
   {
@@ -14039,6 +14057,12 @@
    "where": [
     "data/powers/plasma_bomb.json",
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Bombes de condensat",
+   "where": [
+    "data/enemies/ver_conduits.json"
    ]
   },
   {
@@ -22281,6 +22305,12 @@
    ]
   },
   {
+   "fr": "Claquement de pavillon",
+   "where": [
+    "data/enemies/avaloir.json"
+   ]
+  },
+  {
    "fr": "Classement",
    "where": [
     "game/online/OnlineService.cpp",
@@ -26212,6 +26242,12 @@
    ]
   },
   {
+   "fr": "Contre-courant",
+   "where": [
+    "data/enemies/ver_conduits.json"
+   ]
+  },
+  {
    "fr": "Contre-la-montre",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
@@ -26750,6 +26786,12 @@
    "fr": "corne gauche",
    "where": [
     "data/enemies/skullmaw.json"
+   ]
+  },
+  {
+   "fr": "Cornevent",
+   "where": [
+    "data/enemies/cornevent.json"
    ]
   },
   {
@@ -27555,6 +27597,12 @@
    ]
   },
   {
+   "fr": "Coup de cymbale",
+   "where": [
+    "data/enemies/cymbalune.json"
+   ]
+  },
+  {
    "fr": "Coup de lance",
    "where": [
     "data/enemies/bulwark.json",
@@ -27597,6 +27645,12 @@
    "fr": "Coup de tampon",
    "where": [
     "data/enemies/bibliothecaire.json"
+   ]
+  },
+  {
+   "fr": "Coup de tarière",
+   "where": [
+    "data/enemies/ver_conduits.json"
    ]
   },
   {
@@ -29488,6 +29542,12 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Cymbalune",
+   "where": [
+    "data/enemies/cymbalune.json"
    ]
   },
   {
@@ -32268,6 +32328,12 @@
    "fr": "Deux crochets au sol, un sur la couronne au-dessus de lui : un joueur sur chacun, au même moment. Avec peu de joueurs, un crochet tient plus longtemps : × {0} à deux, × {1} seul.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Deux disques de laiton qui planent l'un contre l'autre : quand ils se choquent, l'onde ne laisse qu'une ouverture.",
+   "where": [
+    "data/enemies/cymbalune.json"
    ]
   },
   {
@@ -45345,6 +45411,12 @@
    ]
   },
   {
+   "fr": "Fuitard",
+   "where": [
+    "data/enemies/fuitard.json"
+   ]
+  },
+  {
    "fr": "Fuite",
    "where": [
     "game/enemies/EnemyDefinition.cpp"
@@ -47156,6 +47228,12 @@
    ]
   },
   {
+   "fr": "Girovanne",
+   "where": [
+    "data/enemies/girovanne.json"
+   ]
+  },
+  {
    "fr": "Givre",
    "where": [
     "data/cosmetics/cosmetics.json",
@@ -47748,6 +47826,12 @@
    ]
   },
   {
+   "fr": "Grand souffle",
+   "where": [
+    "data/enemies/cornevent.json"
+   ]
+  },
+  {
    "fr": "Grande aiguille",
    "where": [
     "data/raids/horloger/cadran/zone_1.json"
@@ -47757,6 +47841,12 @@
    "fr": "Grande aiguille toutes les 75 s au premier étage, à l'est (jusqu'à la réparation)",
    "where": [
     "data/raids/horloger/cadran/branch.json"
+   ]
+  },
+  {
+   "fr": "Grande aspiration",
+   "where": [
+    "data/enemies/avaloir.json"
    ]
   },
   {
@@ -47795,6 +47885,12 @@
    "fr": "Grande roue : Interagir pour lancer sa réparation",
    "where": [
     "ui/online/HorlogerView.cpp"
+   ]
+  },
+  {
+   "fr": "Grande vrille",
+   "where": [
+    "data/enemies/ver_conduits.json"
    ]
   },
   {
@@ -48017,6 +48113,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Grenaillon",
+   "where": [
+    "data/enemies/grenaillon.json"
    ]
   },
   {
@@ -53477,6 +53579,12 @@
    ]
   },
   {
+   "fr": "Jet de fuite",
+   "where": [
+    "data/enemies/fuitard.json"
+   ]
+  },
+  {
    "fr": "Jet de magma",
    "where": [
     "game/raid/RaidBranch.h"
@@ -53486,6 +53594,12 @@
    "fr": "Jet de plasma",
    "where": [
     "data/raids/asterion/torse/zone_8.json"
+   ]
+  },
+  {
+   "fr": "Jet de rivets",
+   "where": [
+    "data/enemies/rivetin.json"
    ]
   },
   {
@@ -56304,6 +56418,12 @@
    "fr": "L'Outremonde : chaque salle visitée compte. La carte (pause) garde tout ce que tu as vu ; rien de ce que tu trouves ne se perd.",
    "where": [
     "data/outremonde/outremonde.json"
+   ]
+  },
+  {
+   "fr": "L'Outremonde : le bestiaire des Conduits — huit créatures inédites (Fuitard, Rivetin, Grenaillon, Avaloir, Cornevent, Girovanne, Cymbalune, Lichévent), chacune avec son attaque et ses animations, et six tirs inédits",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -63649,6 +63769,12 @@
    ]
   },
   {
+   "fr": "Le plus vieux locataire des tuyaux : chacun de ses anneaux est un raccord avalé, et sa tarière a creusé tous les passages.",
+   "where": [
+    "data/enemies/ver_conduits.json"
+   ]
+  },
+  {
    "fr": "Le poignet de glace, verrouillé par deux cœurs de givre. Sa garde défend les griffes de Dreadfang. Une longue expédition sur trois étages : embuscades géantes, écluses et monte-charge à plusieurs.",
    "where": [
     "data/raids/asterion/bras_gauche/zone_7.json"
@@ -65215,6 +65341,18 @@
    ]
   },
   {
+   "fr": "Le Ver des conduits",
+   "where": [
+    "data/enemies/ver_conduits.json"
+   ]
+  },
+  {
+   "fr": "LE VER DES CONDUITS, SOUFFLE DU GRAND COLLECTEUR",
+   "where": [
+    "data/enemies/ver_conduits.json"
+   ]
+  },
+  {
    "fr": "Le ver du vide",
    "where": [
     "data/raids/entree_voidworm.json"
@@ -65224,6 +65362,12 @@
    "fr": "Le ver du vide lové dans l'abdomen d'Asterion, gigaboss d'un raid de clan, assez grand pour huit joueurs : il surgit du gouffre, fouit sous chaque joueur, avale un allié que les autres doivent libérer, lâche ses parasites ; dans sa chitine, ses trois anneaux doivent être épinglés ensemble pour ouvrir sa gueule.",
    "where": [
     "data/enemies/voidworm.json"
+   ]
+  },
+  {
+   "fr": "Le Ver est chauffé à blanc : tout le conduit tremble !",
+   "where": [
+    "data/enemies/ver_conduits.json"
    ]
   },
   {
@@ -66124,6 +66268,12 @@
    "fr": "Les branches sont liées : un objectif accompli dans l'une agit sur une autre, au même instant pour tous les joueurs d'une instance. Les yeux du Crâne crevés éteignent les tourelles du Bras gauche, ses nerfs tranchés arrêtent l'onde sismique de la Jambe droite, les générateurs de la Jambe gauche coupés font tomber les barrières du Torse, le nid de l'Abdomen détruit supprime ses parasites en renfort, les réacteurs de la Jambe droite coupés arrêtent les coulées de magma du Bras droit, et plusieurs passages ne s'ouvrent que quand une autre branche cède. Le serveur ne compte que les objectifs validés par le consensus de chaque instance.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les brides du Ver sifflent : la pression monte !",
+   "where": [
+    "data/enemies/ver_conduits.json"
    ]
   },
   {
@@ -68804,6 +68954,12 @@
    ]
   },
   {
+   "fr": "Lichévent",
+   "where": [
+    "data/enemies/lichevent.json"
+   ]
+  },
+  {
    "fr": "Liechtenstein",
    "where": [
     "data/online/countries.json",
@@ -70468,6 +70624,12 @@
    "where": [
     "server/site/status.js",
     "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
+   "fr": "Manège d'écrous",
+   "where": [
+    "data/enemies/ver_conduits.json"
    ]
   },
   {
@@ -80206,6 +80368,12 @@
    ]
   },
   {
+   "fr": "Outremonde : le gardien des Conduits, Le Ver des conduits — trois phases, sept attaques, jamais un giga-boss",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : tout ce qui est trouvé est gardé d'une visite à l'autre (salles visitées, éclats, réceptacles de cœur, pouvoirs) ; on repart de la dernière balise touchée",
    "where": [
     "data/news/changelog.json"
@@ -80221,6 +80389,12 @@
    "fr": "Outremonde : une nouvelle gardienne au fond des Racines, L'Aïeule-Racine — trois phases, sept attaques, jamais un giga-boss",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde › Conduits",
+   "where": [
+    "ui/widgets/FolderList.cpp"
    ]
   },
   {
@@ -89110,6 +89284,12 @@
    ]
   },
   {
+   "fr": "Pression montante",
+   "where": [
+    "data/enemies/ver_conduits.json"
+   ]
+  },
+  {
    "fr": "Pressoir : Interagir lance sa réparation. Défendez-le jusqu'au bout : trop abîmé, la réparation recule.",
    "where": [
     "data/raids/horloger/archives/zone_1.json",
@@ -91040,6 +91220,12 @@
    "fr": "Pulsation du cœur toutes les 75 s dans les galeries basses (étages sûrs)",
    "where": [
     "data/raids/asterion/torse/branch.json"
+   ]
+  },
+  {
+   "fr": "Purge du collecteur",
+   "where": [
+    "data/enemies/ver_conduits.json"
    ]
   },
   {
@@ -98357,6 +98543,12 @@
    ]
   },
   {
+   "fr": "Rideau de vapeur",
+   "where": [
+    "data/enemies/lichevent.json"
+   ]
+  },
+  {
    "fr": "Rideaux de plasma",
    "where": [
     "data/levels/pyralis_03.json"
@@ -98642,6 +98834,12 @@
    ]
   },
   {
+   "fr": "Rivetin",
+   "where": [
+    "data/enemies/rivetin.json"
+   ]
+  },
+  {
    "fr": "robe",
    "where": [
     "data/enemies/liche.json"
@@ -98751,6 +98949,12 @@
    "fr": "Rond",
    "where": [
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Ronde d'écrous",
+   "where": [
+    "data/enemies/girovanne.json"
    ]
   },
   {
@@ -98997,6 +99201,12 @@
    "where": [
     "engine/input/InputTypes.cpp",
     "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ruade",
+   "where": [
+    "data/enemies/grenaillon.json"
    ]
   },
   {
@@ -107000,6 +107210,12 @@
    ]
   },
   {
+   "fr": "Soupapes du sol",
+   "where": [
+    "data/enemies/ver_conduits.json"
+   ]
+  },
+  {
    "fr": "Source (id d'objet, pouvoir ou level)",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
@@ -109439,6 +109655,12 @@
    ]
   },
   {
+   "fr": "Surpression",
+   "where": [
+    "data/enemies/ver_conduits.json"
+   ]
+  },
+  {
    "fr": "Surpression : sa chaudière explose !",
    "where": [
     "game/enemies/TitanAttacks.cpp"
@@ -110529,6 +110751,12 @@
    "fr": "Tapez {0} pour confirmer",
    "where": [
     "ui/screens/OnlineMigration.cpp"
+   ]
+  },
+  {
+   "fr": "Tapi dans la bouche d'un tuyau, il ouvre son pavillon et avale l'air : cours à contre-courant, ou il claque sur toi.",
+   "where": [
+    "data/enemies/avaloir.json"
    ]
   },
   {
@@ -118030,6 +118258,18 @@
    ]
   },
   {
+   "fr": "Un lichen qui a pris racine dans une soupape : fixe et patient, il lève son jet de vapeur comme un rideau.",
+   "where": [
+    "data/enemies/lichevent.json"
+   ]
+  },
+  {
+   "fr": "Un long cloporte de fer qui garde les conduits bas : il crache une bille d'acier qui ricoche jusqu'à toi.",
+   "where": [
+    "data/enemies/grenaillon.json"
+   ]
+  },
+  {
    "fr": "Un membre parti",
    "where": [
     "editors/level_editor/LevelEditorLive.cpp"
@@ -118701,6 +118941,12 @@
    ]
   },
   {
+   "fr": "Un volant de vanne vivant : il tourne sur lui-même et fait danser trois écrous autour de lui.",
+   "where": [
+    "data/enemies/girovanne.json"
+   ]
+  },
+  {
    "fr": "Un éclat de cœur de magma sur les jointures de Pyroclast, à nu quand ses trois évents sont fermés. Chacun brisé lui arrache une part de sa vie.",
    "where": [
     "data/enemies/pyroclast_noyau.json"
@@ -118912,6 +119158,12 @@
    "fr": "Une branche sans son gigaboss : environ {0} à {1} min à huit joueurs (l'estimation de ses zones).",
    "where": [
     "ui/screens/RaidSheetsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Une bête-tuyau au joint mal serré : elle rampe dans les conduits les plus étroits et siffle un court jet de vapeur droit sur toi.",
+   "where": [
+    "data/enemies/fuitard.json"
    ]
   },
   {
@@ -119609,6 +119861,12 @@
    ]
   },
   {
+   "fr": "Une outre de cuir et de cuivre coiffée de trois bourdons : son souffle te repousse et charrie des tortillons de vapeur.",
+   "where": [
+    "data/enemies/cornevent.json"
+   ]
+  },
+  {
    "fr": "Une par région, au bout d'une énigme",
    "where": [
     "data/outremonde/objets.json"
@@ -119727,6 +119985,12 @@
    "fr": "Une poussée verticale avec onde de choc. Brise la roche fissurée et garde des golems.",
    "where": [
     "data/levels/sylvanox_01.json"
+   ]
+  },
+  {
+   "fr": "Une puce au corps de rivet : elle saute de bride en bride et lance deux rivets en cloche.",
+   "where": [
+    "data/enemies/rivetin.json"
    ]
   },
   {
@@ -137318,6 +137582,12 @@
    "fr": "Éditeur prolifique",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Éditeurs : ces créatures sont rangées dans le dossier « Outremonde › Conduits » ; la région des Conduits elle-même s'ouvrira dans une prochaine version",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {

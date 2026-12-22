@@ -2,6 +2,9 @@
 // assets, clips, projectiles and ids that exist.
 
 #include <algorithm>
+#include <map>
+#include <string>
+#include <vector>
 
 #include "engine/audio/AudioSystem.h"
 #include "engine/resources/ResourceManager.h"
@@ -42,14 +45,29 @@ TEST_CASE("content: every enemy has its sheet, clips, projectiles and references
     Env env;
     auto projectiles = env.res.animation("animations/projectiles.json");
     CHECK(projectiles != nullptr);
-    // The second sheet (Projectile.h), when the game has one: its texture, and no clip drawn without it (its own would never show).
-    auto more = env.res.animationIfExists(kMoreProjectiles);
-    if (more) {
-        if (!env.res.exists(more->texturePath)) fail(std::string(kMoreProjectiles) + " : planche " + more->texturePath + " manquante");
-        for (const auto& [name, _] : more->clips)
-            if ((projectiles && projectiles->clip(name)) || drawnProjectile(name))
-                fail(std::string(kMoreProjectiles) + " : clip " + name + " déjà dessiné sans cette planche");
+    // The other sheets (Projectile.h): each one there, with its texture, and a clip in one sheet only (another's would never show).
+    std::map<std::string, std::string> sheetOf;  // clip → its sheet
+    if (projectiles)
+        for (const auto& [name, _] : projectiles->clips) sheetOf[name] = projectiles->sourcePath;
+    for (const std::string rel : kMoreProjectiles) {
+        auto more = env.res.animationIfExists(rel);
+        if (!more) {
+            fail(rel + " : planche de tirs manquante");
+            continue;
+        }
+        if (!env.res.exists(more->texturePath)) fail(rel + " : planche " + more->texturePath + " manquante");
+        for (const auto& [name, _] : more->clips) {
+            if (drawnProjectile(name)) fail(rel + " : clip " + name + " déjà dessiné par le jeu");
+            if (const auto [it, added] = sheetOf.emplace(name, rel); !added) fail(rel + " : clip " + name + " déjà dans " + it->second);
+        }
     }
+    // The game finds a clip in the sheet that has it, the first one before the others.
+    const std::vector<AnimationSetPtr> more = moreProjectileSheets(env.res);
+    for (const auto& [name, rel] : sheetOf) {
+        const AnimationSetPtr sheet = projectileSheet(projectiles, more, name);
+        if (!sheet || sheet->sourcePath != rel) fail("clip " + name + " : non lu dans " + rel);
+    }
+    CHECK(projectileSheet(projectiles, more, "clip_inconnu") == projectiles);
     int bosses = 0;
     for (const EnemyDefinition* d : env.content.enemies()) {
         if (!d->builtin) continue;
@@ -69,8 +87,7 @@ TEST_CASE("content: every enemy has its sheet, clips, projectiles and references
                 fail(d->id + "/" + a.id + " : clip " + a.telegraphAnim + " manquant");
             if (a.type != AttackType::Contact && !anim->clip(a.attackAnim) && a.attackAnim != "attack")
                 fail(d->id + "/" + a.id + " : clip " + a.attackAnim + " manquant");
-            if (a.isProjectileType() && projectiles && !projectiles->clip(a.projectile) && !(more && more->clip(a.projectile)) &&
-                !drawnProjectile(a.projectile))
+            if (a.isProjectileType() && !sheetOf.count(a.projectile) && !drawnProjectile(a.projectile))
                 fail(d->id + "/" + a.id + " : projectile " + a.projectile + " inconnu");
             if (a.type == AttackType::Summon && !env.content.enemy(a.summonId))
                 fail(d->id + "/" + a.id + " : renfort " + a.summonId + " inconnu");

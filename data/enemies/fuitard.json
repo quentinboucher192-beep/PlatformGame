@@ -1,0 +1,84 @@
+{
+  "format": "cosmic.enemy",
+  "id": "fuitard",
+  "name": "Fuitard",
+  "description": "Une bête-tuyau au joint mal serré : elle rampe dans les conduits les plus étroits et siffle un court jet de vapeur droit sur toi.",
+  "family": "ground",
+  "animation": "animations/fuitard.json",
+  "size": [
+    16,
+    11
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 26,
+  "chaseSpeedMultiplier": 1.6,
+  "flying": false,
+  "knockbackResist": 0,
+  "detectionRange": 130,
+  "attackRange": 58,
+  "loseRange": 220,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "jet_de_fuite",
+      "name": "Jet de fuite",
+      "type": "laser",
+      "damage": 1,
+      "range": 60,
+      "telegraph": 0.65,
+      "active": 0.55,
+      "recover": 0.75,
+      "cooldown": 2.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "laserLength": 64,
+      "sweepDegrees": 0,
+      "origin": [
+        13,
+        -6
+      ],
+      "beamWidth": 10,
+      "knockback": 170,
+      "color": "#cfe0ff",
+      "beamTexture": "frost"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 100,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#6fc4ff",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "conduits"
+}

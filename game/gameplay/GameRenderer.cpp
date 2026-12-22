@@ -19,12 +19,35 @@
 
 namespace cosmic {
 
+std::vector<AnimationSetPtr> moreProjectileSheets(ResourceManager& res) {
+    std::vector<AnimationSetPtr> sheets;
+    for (const char* rel : kMoreProjectiles)
+        if (AnimationSetPtr sheet = res.animationIfExists(rel)) sheets.push_back(sheet);
+    return sheets;
+}
+
+AnimationSetPtr projectileSheet(const AnimationSetPtr& first, const std::vector<AnimationSetPtr>& more, const std::string& clip) {
+    if (first && first->clip(clip)) return first;
+    for (const AnimationSetPtr& sheet : more)
+        if (sheet->clip(clip)) return sheet;
+    return first;
+}
+
+std::vector<std::string> projectileClips(ResourceManager& res) {
+    std::vector<std::string> v;
+    if (auto pa = res.animation("animations/projectiles.json"))
+        for (const auto& [k, _] : pa->clips) v.push_back(k);
+    for (const AnimationSetPtr& sheet : moreProjectileSheets(res))
+        for (const auto& [k, _] : sheet->clips) v.push_back(k);
+    return v;
+}
+
 void GameRenderer::build(Renderer& r, ResourceManager& res, const GameWorld& world) {
     const LevelData& lvl = world.level();
     parallax_.load(res, lvl.background, lvl.bounds.center().y);
     terrain_.build(r, res, lvl);
     projectiles_ = res.animation("animations/projectiles.json");
-    moreProjectiles_ = res.animationIfExists(kMoreProjectiles);
+    moreProjectiles_ = moreProjectileSheets(res);
     ringTex_ = res.texture("textures/fx/ring.png", false);
 }
 
@@ -33,7 +56,7 @@ void GameRenderer::buildProgressive(ResourceManager& res, const GameWorld& world
     parallax_.load(res, lvl.background, lvl.bounds.center().y);
     terrain_.prepare(res, lvl);
     projectiles_ = res.animation("animations/projectiles.json");
-    moreProjectiles_ = res.animationIfExists(kMoreProjectiles);
+    moreProjectiles_ = moreProjectileSheets(res);
     ringTex_ = res.texture("textures/fx/ring.png", false);
 }
 
@@ -444,8 +467,7 @@ void GameRenderer::drawProjectiles(Renderer& r, GameWorld& world, float alpha, L
             r.drawWorldGlow(pos, 12.0f * k, k > 1.0f ? p.light.withAlpha(160) : Color{255, 200, 120, 160});
             continue;
         }
-        // A clip the first sheet lacks: the second sheet's (never the other way: the clips of before are drawn as before).
-        const AnimationSetPtr& sheet = moreProjectiles_ && !(projectiles_ && projectiles_->clip(p.clip)) ? moreProjectiles_ : projectiles_;
+        const AnimationSetPtr sheet = projectileSheet(projectiles_, moreProjectiles_, p.clip);
         if (sheet && sheet->texture) {
             if (const AnimationClip* c = sheet->clip(p.clip)) {
                 int frame = static_cast<int>(p.age * 14.0f) % std::max(1, c->frameCount());

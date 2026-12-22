@@ -1,0 +1,316 @@
+{
+  "format": "cosmic.enemy",
+  "id": "ver_conduits",
+  "name": "Le Ver des conduits",
+  "description": "Le plus vieux locataire des tuyaux : chacun de ses anneaux est un raccord avalé, et sa tarière a creusé tous les passages.",
+  "family": "miniboss",
+  "animation": "animations/ver_conduits.json",
+  "size": [
+    120,
+    44
+  ],
+  "scale": 1.0,
+  "hp": 150,
+  "contactDamage": 2,
+  "speed": 46,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 360,
+  "attackRange": 170,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 150,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_tariere",
+      "name": "Coup de tarière",
+      "type": "charge",
+      "damage": 2,
+      "range": 260,
+      "telegraph": 0.8,
+      "active": 0.85,
+      "recover": 0.8,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph_tariere",
+      "attackAnim": "tariere",
+      "minRange": 76,
+      "lungeSpeed": 260,
+      "knockback": 260
+    },
+    {
+      "id": "purge",
+      "name": "Purge du collecteur",
+      "type": "laser",
+      "damage": 1,
+      "range": 300,
+      "telegraph": 0.85,
+      "active": 0.9,
+      "recover": 0.6,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph_purge",
+      "attackAnim": "purge",
+      "laserLength": 300,
+      "sweepDegrees": -44,
+      "origin": [
+        62,
+        -24
+      ],
+      "beamWidth": 18,
+      "knockback": 190,
+      "color": "#cfe0ff",
+      "beamTexture": "frost"
+    },
+    {
+      "id": "bombes_de_condensat",
+      "name": "Bombes de condensat",
+      "type": "arc",
+      "damage": 1,
+      "range": 460,
+      "telegraph": 0.75,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "goutte",
+      "projectileSpeed": 190,
+      "gravity": 520,
+      "count": 3,
+      "spread": 45,
+      "lead": 0.8,
+      "projectileRadius": 6,
+      "origin": [
+        0,
+        -70
+      ],
+      "knockback": 170,
+      "hitEffect": "splash_water",
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "soupapes_du_sol",
+      "name": "Soupapes du sol",
+      "type": "eruption",
+      "damage": 1,
+      "range": 620,
+      "telegraph": 0.85,
+      "active": 0.3,
+      "recover": 0.55,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph_soupapes",
+      "attackAnim": "soupapes",
+      "projectile": "colonne",
+      "projectileSpeed": 230,
+      "gravity": 430,
+      "count": 3,
+      "spread": 40,
+      "lead": 0.8,
+      "projectileRadius": 6,
+      "knockback": 190,
+      "warningEffect": "eruption_warning_ice",
+      "eruptionEffect": "steam_burst",
+      "hitEffect": "steam_puff"
+    },
+    {
+      "id": "grande_vrille",
+      "name": "Grande vrille",
+      "type": "spiral",
+      "damage": 1,
+      "range": 420,
+      "telegraph": 0.9,
+      "active": 1.8,
+      "recover": 0.7,
+      "cooldown": 4.8,
+      "telegraphAnim": "telegraph_vrille",
+      "attackAnim": "vrille",
+      "projectileSpeed": 95,
+      "arms": 3,
+      "spread": 17,
+      "burstInterval": 0.16,
+      "duration": 1.8,
+      "knockback": 150,
+      "projectile": "rivet",
+      "projectileRadius": 4,
+      "hitEffect": "block_sparks"
+    },
+    {
+      "id": "contre_courant",
+      "name": "Contre-courant",
+      "type": "gust",
+      "damage": 1,
+      "range": 420,
+      "telegraph": 0.9,
+      "active": 2.2,
+      "recover": 0.7,
+      "cooldown": 5.2,
+      "telegraphAnim": "telegraph_souffle",
+      "attackAnim": "souffle",
+      "pull": 95,
+      "duration": 2.2,
+      "burstInterval": 0.6,
+      "count": 2,
+      "spread": 14,
+      "projectileSpeed": 120,
+      "knockback": 160,
+      "projectile": "tortillon",
+      "projectileRadius": 5,
+      "hitEffect": "steam_puff"
+    },
+    {
+      "id": "manege_de_vannes",
+      "name": "Manège d'écrous",
+      "type": "orbit",
+      "damage": 2,
+      "range": 170,
+      "telegraph": 0.9,
+      "active": 3.0,
+      "recover": 0.7,
+      "cooldown": 5.2,
+      "telegraphAnim": "telegraph_vrille",
+      "attackAnim": "vrille",
+      "count": 4,
+      "spread": 80,
+      "radius": 126,
+      "duration": 3.0,
+      "projectileRadius": 8,
+      "knockback": 200,
+      "projectile": "ecrou",
+      "sound": "sounds/inhale.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2,
+    "impulse": 1.2
+  },
+  "rewards": {
+    "score": 6000,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#6fc4ff",
+    "radius": 110
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/boss_roar.wav"
+  },
+  "boss": {
+    "title": "LE VER DES CONDUITS, SOUFFLE DU GRAND COLLECTEUR",
+    "barColor": "#6fc4ff",
+    "enrageTime": 75,
+    "phases": [
+      {
+        "name": "Basse pression",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_tariere",
+          "purge",
+          "bombes_de_condensat",
+          "soupapes_du_sol"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#6fc4ff"
+      },
+      {
+        "name": "Pression montante",
+        "hpThreshold": 0.66,
+        "attacks": [
+          "coup_de_tariere",
+          "purge",
+          "bombes_de_condensat",
+          "soupapes_du_sol",
+          "grande_vrille",
+          "contre_courant"
+        ],
+        "speedMultiplier": 1.15,
+        "cooldownMultiplier": 0.88,
+        "combo": 1,
+        "telegraphMultiplier": 1.15,
+        "enterText": "Les brides du Ver sifflent : la pression monte !",
+        "lightColor": "#7fd0bd"
+      },
+      {
+        "name": "Surpression",
+        "hpThreshold": 0.33,
+        "attacks": [
+          "coup_de_tariere",
+          "purge",
+          "bombes_de_condensat",
+          "soupapes_du_sol",
+          "grande_vrille",
+          "contre_courant",
+          "manege_de_vannes"
+        ],
+        "speedMultiplier": 1.25,
+        "cooldownMultiplier": 0.78,
+        "combo": 2,
+        "telegraphMultiplier": 1.25,
+        "enterText": "Le Ver est chauffé à blanc : tout le conduit tremble !",
+        "lightColor": "#ffc08a"
+      }
+    ]
+  },
+  "parts": {
+    "profile": "rig",
+    "roles": {
+      "cœur": {
+        "role": "weak",
+        "damage": 2
+      },
+      "corps": {
+        "role": "normal",
+        "damage": 1
+      },
+      "tête": {
+        "role": "normal",
+        "damage": 1,
+        "hurtDuring": [
+          "coup_de_tariere"
+        ]
+      },
+      "queue": {
+        "role": "normal",
+        "damage": 1
+      },
+      "cheminées": {
+        "role": "normal",
+        "damage": 1
+      },
+      "anneaux": {
+        "role": "armour",
+        "damage": 0.5
+      }
+    }
+  },
+  "partsFromVersion": 17,
+  "outremonde": "conduits"
+}

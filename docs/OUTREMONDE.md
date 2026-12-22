@@ -179,7 +179,7 @@ partir (« Retour à la carte » pendant la chute) part. La simulation n'est pas
 8. `tools/levelgen/outremonde_kept.txt` liste exactement ce que les sauvegardes peuvent nommer dans ce monde
    (objets gardés et balises) : une livraison sans `--freeze`, ou une liste vidée, est refusée.
 
-## Le bestiaire (2.192 : les Racines suspendues)
+## Le bestiaire (2.192 : les Racines suspendues ; 2.193 : les Conduits)
 
 Chaque région a ses propres créatures et sa gardienne, jamais celles de la campagne.
 
@@ -210,6 +210,37 @@ Chaque région a ses propres créatures et sa gardienne, jamais celles de la cam
   attaque le cœur gonfle et blanchit (la crête se dresse aussi, sauf avant le saut de la gardienne, où elle se
   couche) ; à la mort le cœur s'éteint.
 * La gardienne ne s'appelle pas « la Mère-Racine » : c'est le surnom de Mycélia, gardienne d'une planète.
+
+### Les Conduits (2.193)
+
+Le bestiaire de la deuxième région est livré avant ses salles : ses créatures sont dans les éditeurs (dossier
+« Outremonde › Conduits »), pas encore dans le monde. Elles portent `"outremonde": "conduits"`.
+
+| Créature | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|
+| Fuitard | sol, patrouille | un court jet de vapeur visé au début de l'annonce : bouger pendant qu'il siffle |
+| Rivetin | sol, par bonds | deux rivets lancés en cloche : avancer sous l'arc ou reculer |
+| Grenaillon | sol, patrouille | une bille d'acier qui ricoche (6 rebonds), et une ruade de près |
+| Avaloir | fixe, à l'affût | il aspire Nova vers lui : courir à contre-courant, sinon son pavillon claque |
+| Cornevent | sol, patrouille | son souffle repousse et charrie des tortillons de vapeur |
+| Girovanne | vol | trois écrous tournent autour de lui : frapper entre deux passages |
+| Cymbalune | vol | une onde en anneau qui ne laisse qu'une ouverture : la viser |
+| Lichévent | plante fixe | un jet de vapeur qui se lève du bas vers le haut comme un rideau : passer avant |
+| **Le Ver des conduits** | gardien (`ver_conduits`) | trois phases, sept attaques ; jamais un giga-boss |
+
+* Mêmes outils que pour les Racines : `tools/contentgen/outremonde.py` écrit les dix-huit définitions (les Racines
+  restent identiques à l'octet), `tools/assetgen/characters/outremonde_<id>.py` les planches. Les six tirs (`rivet`,
+  `bille`, `tortillon`, `ecrou`, `goutte`, `colonne`) sortent de `tools/assetgen/outremonde_projectiles_conduits.py`,
+  sur leur propre planche (`assets/animations/outremonde_projectiles_conduits.json`).
+* Une région de plus = une planche de tirs de plus, jamais une planche redessinée : une ligne dans
+  `kMoreProjectiles` (`game/gameplay/Projectile.h`, lues dans l'ordre), et son dossier dans
+  `ui/widgets/FolderList.cpp` (`enemyFolderOrder` : Boss, Racines, Conduits).
+* Le Ver se touche partie par partie (cœur = point faible ×2, anneaux = blindage ×0,5, tête dangereuse pendant le
+  coup de tarière) : `python3 tools/assetgen/hitparts.py --only ver_conduits --rig-labels` après tout changement de
+  sa planche.
+* Grenaillon est la première créature ordinaire dont un tir rebondit, et Avaloir, Cornevent, Girovanne et Cymbalune
+  les premières à employer aspiration, souffle, ronde et anneau, jusqu'ici réservés aux gardiens : le moteur les
+  joue tels quels (aucune règle de simulation ne change).
 * Une révision d'une de ces créatures ne se publie pas depuis l'administration : l'Outremonde joue toujours la
   définition du jeu (l'éditeur d'entités le dit et refuse). Une copie faite dans un éditeur perd la marque
   `outremonde` : c'est la créature du joueur.

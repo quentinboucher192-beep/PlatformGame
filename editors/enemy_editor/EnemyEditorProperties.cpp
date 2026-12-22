@@ -252,11 +252,7 @@ void EnemyEditorScene::tabAttacks(float x, float& y, float w) {
         y += ui.s(54);
         c |= ui.numberField("kb", row.field("Recul infligé"), a.knockback, 10, 0, 1000, "%.0f");
         if (a.isProjectileType() || a.type == AttackType::Slam) {
-            std::vector<std::string> proj;
-            if (auto pa = g_.app.resources().animation("animations/projectiles.json"))
-                for (const auto& [k, _] : pa->clips) proj.push_back(k);
-            if (auto more = g_.app.resources().animationIfExists(kMoreProjectiles))  // the second sheet, when the game has one
-                for (const auto& [k, _] : more->clips) proj.push_back(k);
+            std::vector<std::string> proj = projectileClips(g_.app.resources());
             for (const char* drawn : {"feather", "soul", "bone"}) proj.push_back(drawn);  // drawn by the game (2.56, 2.57)
             std::sort(proj.begin(), proj.end());
             if (a.type != AttackType::Slam) {
@@ -379,11 +375,7 @@ void EnemyEditorScene::tabAttacks(float x, float& y, float w) {
             };
             bool shots = a.type == AttackType::Cage || a.type == AttackType::Orbit || a.type == AttackType::Spiral;
             if (shots) {
-                std::vector<std::string> proj;
-                if (auto pa = g_.app.resources().animation("animations/projectiles.json"))
-                    for (const auto& [k, _] : pa->clips) proj.push_back(k);
-                if (auto more = g_.app.resources().animationIfExists(kMoreProjectiles))  // the second sheet, when the game has one
-                    for (const auto& [k, _] : more->clips) proj.push_back(k);
+                std::vector<std::string> proj = projectileClips(g_.app.resources());
                 for (const char* drawn : {"feather", "soul", "bone"}) proj.push_back(drawn);  // drawn by the game (2.56, 2.57)
                 std::sort(proj.begin(), proj.end());
                 c |= stringCycle(ui, "gproj", {x, y, w, ui.s(46)}, a.type == AttackType::Orbit ? "Flammes" : "Projectile", a.projectile, proj);
@@ -463,11 +455,7 @@ void EnemyEditorScene::tabAttacks(float x, float& y, float w) {
                 }
             };
             if (a.type == AttackType::CloudShot || a.type == AttackType::Gust) {
-                std::vector<std::string> proj;
-                if (auto pa = g_.app.resources().animation("animations/projectiles.json"))
-                    for (const auto& [k, _] : pa->clips) proj.push_back(k);
-                if (auto more = g_.app.resources().animationIfExists(kMoreProjectiles))  // the second sheet, when the game has one
-                    for (const auto& [k, _] : more->clips) proj.push_back(k);
+                std::vector<std::string> proj = projectileClips(g_.app.resources());
                 std::sort(proj.begin(), proj.end());
                 c |= stringCycle(ui, "dproj", {x, y, w, ui.s(46)}, a.type == AttackType::Gust ? "Braises" : "Boule de feu", a.projectile, proj);
                 y += ui.s(54);
@@ -575,11 +563,7 @@ void EnemyEditorScene::tabAttacks(float x, float& y, float w) {
                     c |= ui.numberField("plead", row.field("Anticipation (0 = vise le joueur, 1 = où il va)"), a.lead, 0.05f, 0, 1, "%.2f");
                     break;
                 case AttackType::Sweep: {
-                    std::vector<std::string> proj;
-                    if (auto pa = g_.app.resources().animation("animations/projectiles.json"))
-                        for (const auto& [k, _] : pa->clips) proj.push_back(k);
-                    if (auto more = g_.app.resources().animationIfExists(kMoreProjectiles))  // the second sheet, when the game has one
-                        for (const auto& [k, _] : more->clips) proj.push_back(k);
+                    std::vector<std::string> proj = projectileClips(g_.app.resources());
                     proj.push_back("feather");
                     std::sort(proj.begin(), proj.end());
                     c |= stringCycle(ui, "pproj", {x, y, w, ui.s(46)}, "Plumes de la lame", a.projectile, proj);

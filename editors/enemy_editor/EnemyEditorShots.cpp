@@ -16,13 +16,9 @@
 namespace cosmic {
 
 namespace {
-/// The projectiles a fragment may be (animations/projectiles.json, and those the game draws), "" first (shard_small).
+/// The projectiles a fragment may be (projectileClips, and those the game draws), "" first (shard_small).
 std::vector<std::string> fragmentNames(ResourceManager& res) {
-    std::vector<std::string> v;
-    if (auto pa = res.animation("animations/projectiles.json"))
-        for (const auto& [k, _] : pa->clips) v.push_back(k);
-    if (auto more = res.animationIfExists(kMoreProjectiles))  // the second sheet, when the game has one
-        for (const auto& [k, _] : more->clips) v.push_back(k);
+    std::vector<std::string> v = projectileClips(res);
     for (const char* drawn : {"feather", "soul", "bone"}) v.push_back(drawn);
     std::sort(v.begin(), v.end());
     v.insert(v.begin(), std::string());
