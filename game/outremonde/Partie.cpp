@@ -303,6 +303,11 @@ bool Partie::utiliser(GameWorld& w, uint8_t lequel, int slot) {
         w.particles().emit("frost_nova_shards", at, 1.0f);
         w.playSound("sounds/freeze.wav", at, 0.7f, 1.0f);
         w.flash({159, 232, 255, 255}, 0.12f);
+    } else if (!u.empty() && autreUsage) {
+        std::string avis;  // another step's object (étape 5: the treat a companion eats)
+        const bool used = autreUsage(w, *o, avis);
+        if (!avis.empty()) dire(w, avis);
+        if (!used) return false;
     } else {
         return false;  // nothing to use (a key, a material, a piece of furniture)
     }

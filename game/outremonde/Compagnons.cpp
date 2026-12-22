@@ -172,6 +172,20 @@ Tuning tuningOf(Role r, int level, float strength) {
 
 // ------------------------------------------------------------------------------------------------------- at work
 
+void CompanionRoles::setLevel(const std::string& species, int level) {
+    level = std::clamp(level, 1, kMaxRoleLevel);
+    const RoleInfo* fed = roleOf(species);
+    if (!fed || fed->role == Role::Copieur) return;  // a copy has the level of what it copies
+    for (Worker& k : workers_) {
+        const RoleInfo* self = roleOf(k.species);
+        const bool copy = self && self->role == Role::Copieur && k.role == fed->role;
+        if (k.species != species && !copy) continue;
+        k.level = level;
+        k.tune = tuningOf(k.role, k.level, k.strength);
+        k.cooldown = std::min(k.cooldown, k.tune.period);  // a shorter turn never waits longer than itself
+    }
+}
+
 void CompanionRoles::start(const std::string& first, int firstLevel, const std::string& second, int secondLevel) {
     clear();
     lastTime_ = -1.0f;

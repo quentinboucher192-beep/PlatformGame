@@ -23641,6 +23641,13 @@
     "{0} a repéré un mur à briser.": "{0} spotted a breakable wall.",
     "{0} flaire une salle cachée tout près.": "{0} senses a hidden room close by.",
     "À l'affût": "On the lookout",
-    "Éclaireur": "Scout"
+    "Éclaireur": "Scout",
+    "Aucun compagnon ne peut la manger ici.": "No companion can eat it here.",
+    "Le compagnon qui suit Nova la mange : son rôle monte de niveau.": "The companion following Nova eats it: its role levels up.",
+    "{0} est déjà au niveau {1}.": "{0} is already at level {1}.",
+    "{0} passe au niveau {1} !": "{0} reaches level {1}!",
+    "{0} se régale : encore {1} avant le niveau {2}.": "{0} enjoys it: {1} more before level {2}.",
+    "{0} · {1} · niv. {2}": "{0} · {1} · lv. {2}",
+    "{0} · {1} · niveau {2}": "{0} · {1} · level {2}"
   }
 }

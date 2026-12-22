@@ -124,6 +124,8 @@ public:
     /// The companions of this visit: `first` follows Nova (its level 1..kMaxRoleLevel), `second` too once the second
     /// nest is found ("" : none). A kind without a role in service follows without acting.
     void start(const std::string& first, int firstLevel, const std::string& second = {}, int secondLevel = 1);
+    /// `species` ate a treat during the visit: its role works at `level` from now on (its copy too). Its wait is kept.
+    void setLevel(const std::string& species, int level);
     void clear() { workers_.clear(); embers_.clear(); hits_.clear(); spots_.clear(); scouted_ = false; }
     bool active() const { return !workers_.empty(); }
     /// One fixed step, after the world's: only when the world moved (a power offer waiting, a held start: nothing).

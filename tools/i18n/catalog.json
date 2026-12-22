@@ -9731,6 +9731,12 @@
    ]
   },
   {
+   "fr": "Aucun compagnon ne peut la manger ici.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
    "fr": "Aucun compte n'est lié à cet ordinateur : le premier compte créé ou connecté ici le sera, et ne pourra plus servir ailleurs.",
    "where": [
     "ui/screens/OnlineComputer.cpp"
@@ -42288,12 +42294,6 @@
    ]
   },
   {
-   "fr": "Fait gagner de l'expérience au compagnon.",
-   "where": [
-    "data/outremonde/objets.json"
-   ]
-  },
-  {
    "fr": "Fait pousser les graines de vie.",
    "where": [
     "data/outremonde/objets.json"
@@ -60860,6 +60860,12 @@
   },
   {
    "fr": "Le compagnon pare un coup de plus pendant 5 minutes.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Le compagnon qui suit Nova la mange : son rôle monte de niveau.",
    "where": [
     "data/outremonde/objets.json"
    ]
@@ -129324,6 +129330,12 @@
    ]
   },
   {
+   "fr": "{0} est déjà au niveau {1}.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
    "fr": "{0} est déjà tombé : {1}.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -131021,6 +131033,12 @@
    ]
   },
   {
+   "fr": "{0} passe au niveau {1} !",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
    "fr": "{0} performance(s) à envoyer",
    "where": [
     "ui/screens/OnlineRankingScene.cpp"
@@ -131726,6 +131744,12 @@
    "fr": "{0} sauts précis ({1} au-dessus du vide)",
    "where": [
     "game/levels/DifficultyRating.cpp"
+   ]
+  },
+  {
+   "fr": "{0} se régale : encore {1} avant le niveau {2}.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {
@@ -133066,6 +133090,18 @@
    "fr": "{0} · {1} · inscrit au Journal",
    "where": [
     "ui/screens/AdminGifts.cpp"
+   ]
+  },
+  {
+   "fr": "{0} · {1} · niv. {2}",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
+   "fr": "{0} · {1} · niveau {2}",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {

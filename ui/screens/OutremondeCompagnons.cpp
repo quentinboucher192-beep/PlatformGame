@@ -10,6 +10,7 @@
 #include "game/companion/Companion.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/outremonde/Outremonde.h"
+#include "game/outremonde/Partie.h"
 #include "game/player/Player.h"
 #include "ui/screens/PauseMenu.h"
 #include "ui/widgets/UIContext.h"
@@ -56,19 +57,47 @@ float angleOf(Vec2 d) { return std::atan2(d.y, d.x); }
 
 }  // namespace
 
-void OutremondeCompanions::start(GameWorld& w, const Companion& c, bool shown, const outremonde::Save& save) {
+void OutremondeCompanions::start(GameWorld& w, const Companion& c, bool shown, outremonde::Save& save) {
     roles_.clear();
     told_.clear();
     sensed_ = 0;
     w.blowGuard = nullptr;
+    species_.clear();
+    // The treats of the bag (étape 2): eaten by the companion along, or kept when there is none to eat them.
+    if (w.outremonde)
+        w.outremonde->autreUsage = [this, &save](GameWorld&, const outremonde::Objet& o, std::string& avis) {
+            return o.usage == "friandise" && feed(save, avis);
+        };
     if (!shown) return;
     roles_.start(c.species, save.companions.level(c.species));
     if (!roles_.active()) return;
     name_ = c.displayName();
+    species_ = c.species;
     w.blowGuard = [this, &w](Player& p, const DamageInfo& d) { return roles_.guard(w, p, d); };
     const Worker& k = roles_.workers().front();
     if (const outremonde::RoleInfo* info = k.role != Role::None ? outremonde::roleOf(k.species) : nullptr)
         w.hint(std::format("{} · {} : {}", name_, info->name, info->text), 6.0f);
+}
+
+bool OutremondeCompanions::feed(outremonde::Save& save, std::string& avis) {
+    const Worker* k = roles_.active() ? &roles_.workers().front() : nullptr;
+    if (!k || k->role == Role::None || species_.empty()) {
+        avis = "Aucun compagnon ne peut la manger ici.";
+        return false;
+    }
+    const int before = save.companions.level(species_);
+    if (save.companions.feed(species_, 1) < 1) {
+        avis = std::format("{} est déjà au niveau {}.", name_, outremonde::kMaxRoleLevel);
+        return false;
+    }
+    const int level = save.companions.level(species_);
+    if (level > before) {
+        roles_.setLevel(species_, level);
+        avis = std::format("{} passe au niveau {} !", name_, level);
+    } else {
+        avis = std::format("{} se régale : encore {} avant le niveau {}.", name_, save.companions.treatsToNext(species_), level + 1);
+    }
+    return true;
 }
 
 void OutremondeCompanions::step(GameWorld& w, const outremonde::Layout& layout, const outremonde::Save& save) {
@@ -149,7 +178,7 @@ void OutremondeCompanions::pause(PauseMenu& menu) const {
     const Worker& k = roles_.workers().front();
     const outremonde::RoleInfo* info = k.role != Role::None ? outremonde::roleInfo(k.role) : nullptr;
     if (!info || menu.room() < menu.sectionHeight() * 2.4f) return;  // its title and a line of text, or nothing
-    menu.section("Compagnon", std::format("{} · {}", name_, info->name));
+    menu.section("Compagnon", std::format("{} · {} · niveau {}", name_, info->name, k.level));
     menu.text(info->text, 2);
 }
 
@@ -193,8 +222,9 @@ Rect OutremondeCompanions::drawHud(UIContext& ui, ResourceManager& res, const st
     // companion does now on the right, each in its own share of the line.
     const float tx = box.x + pad + icon + gap, room = box.right() - pad - tx;
     const float nameSize = 22.0f, stateSize = 17.0f;
-    const std::string title = std::format("{} · {}", name_, info->name);
-    ui.label(ui.elide(title, FontFace::Body, nameSize, room), {tx, box.y + pad}, nameSize, ui.theme().text);
+    const std::string title = std::format("{} · {} · niv. {}", name_, info->name, k.level);
+    const float titleSize = ui.fitFont(title, FontFace::Body, nameSize, room, 0.7f);  // smaller before it is cut
+    ui.label(ui.elide(title, FontFace::Body, titleSize, room), {tx, box.y + pad}, titleSize, ui.theme().text);
     const float barW = std::floor(room * 0.4f), barH = ui.s(9);
     const float lineY = box.y + pad + ui.s(nameSize) + ui.s(6) + (icon - ui.s(nameSize) - ui.s(6)) * 0.5f;  // the middle of what is left
     const Color role = k.ready() || !k.timed() ? Color{111, 213, 138, 255} : Color{242, 195, 107, 255};

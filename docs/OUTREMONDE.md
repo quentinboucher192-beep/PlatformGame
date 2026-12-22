@@ -174,7 +174,8 @@ marchent pas encore.
 | oui | Plume du phénix, Passe-partout, Orbe d'énergie, Fragment de réceptacle | coffres |
 | oui | Clés de bronze, d'argent, de cristal | par terre, coffres |
 | oui | Éclat, Réceptacle de cœur | le monde (étape 1), coffres pour les éclats |
-| pas encore | Corde, Friandise stellaire (prévues à l'Épicerie) | — corde : à faire ; friandise : étape 5 |
+| oui | Friandise stellaire (étape 5 : le compagnon la mange, son rôle monte) | Épicerie |
+| pas encore | Corde (prévue à l'Épicerie) | — à faire |
 | pas encore | Graine de vie, Lanterne, Balise portable, Boussole des secrets, Carte de région, Clé de région, Charme de garde, Poche de sac, Batterie de forme, Plan de la base, Collier de rôle, Sifflet de rappel | étapes 3 à 6 |
 | pas encore | Matériaux (5), meubles et coffres de la base (15), trésors à revendre (5) | étape 4 (établi, Brocante, vitrine) |
 
@@ -330,8 +331,15 @@ il en est (« Prêt », le temps restant, ce qu'il fait). La pause (onglet « Pa
 
 Un rôle a 10 niveaux. Chaque **friandise stellaire** mangée compte pour un ; passer du niveau n au niveau n + 1
 en demande 2 n (2, 4, 6… : 90 en tout pour le niveau 10). `CompanionsSave::feed` nourrit un compagnon (jamais plus
-que le dernier niveau n'en demande) ; les friandises sont des objets du sac (étape 2) : tant que le sac n'est pas
-branché, tous les rôles sont au niveau 1 et rien n'en parle à l'écran.
+que le dernier niveau n'en demande).
+
+La friandise est un objet du sac (étape 2, usage `friandise`, vendue 15 éclats à l'Épicerie). « Utiliser » passe par
+le canal des commandes (`Ordre::Utiliser`, donc par les entrées) : `Partie::utiliser` confie les usages qu'elle ne
+connaît pas à `Partie::autreUsage`, que `OutremondeCompanions::start` renseigne (`OutremondeCompanions::feed`). Le
+compagnon qui suit Nova la mange ; son niveau monte aussitôt dans les règles (`CompanionRoles::setLevel`, sa copie
+suit) et la sauvegarde est écrite. Elle reste dans le sac, avec un avis, quand personne ne peut la manger : pas de
+compagnon emmené, un compagnon sans rôle en service (Ondine, Mirage), un rôle déjà au niveau 10. Le badge et la
+pause montrent le niveau.
 
 ### Sauvegarde : la clé `companions`
 
@@ -354,7 +362,6 @@ ignorés ; un nombre trop grand est ramené à 90.
 
 ### Ce qui attend d'autres étapes
 
-* **Friandises** : brancher `CompanionsSave::feed` sur l'objet du sac, puis montrer le niveau dans le badge.
 * **Ondine** : `CompanionRoles::bagBonus()` donne déjà +6 cases (3 pour sa copie) ; la bulle d'air attend l'eau.
 * **Pépite** : le flair des coffres attend les coffres.
 * **Mirage et le second compagnon** : `CompanionRoles::start(premier, niveau, second, niveau)` sait déjà mener deux
@@ -365,11 +372,11 @@ ignorés ; un nombre trop grand est ramené à 90.
 
 * Le monde est un seul niveau, chargé en entier.
 * Deux régions seulement ; les ennemis sont encore ceux de Sylvanox et le gardien est Mycélia.
-* Pas encore de formes ni de base ; une seule boutique (l'Épicerie), qui ne vend pas encore la corde ni la
-  friandise. Les objets qui ne marchent pas encore ne se trouvent nulle part (tableau « Les objets »).
+* Pas encore de formes ni de base ; une seule boutique (l'Épicerie), qui ne vend pas encore la corde. Les
+  objets qui ne marchent pas encore ne se trouvent nulle part (tableau « Les objets »).
 * Les coffres de la base, le coffre lié, la revente et « Jeter » sont prévus dans le modèle, pas exposés.
 * Les ordres donnés depuis la pause ou une boutique ne sont pas enregistrés dans un replay (l'Outremonde n'en
   enregistre pas).
-* Compagnons : un seul à la fois, tous au niveau 1 ; Ondine et Mirage n'ont pas encore de rôle en service.
+* Compagnons : un seul à la fois ; Ondine et Mirage n'ont pas encore de rôle en service.
 
 [← Retour à l'accueil (README)](../README.md)

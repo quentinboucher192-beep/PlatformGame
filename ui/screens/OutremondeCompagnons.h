@@ -28,7 +28,7 @@ struct Save;
 class OutremondeCompanions {
 public:
     /// A visit begins: `c` follows Nova there when `shown` (hatched, taken along), with its role's level from `save`.
-    void start(GameWorld& w, const Companion& c, bool shown, const outremonde::Save& save);
+    void start(GameWorld& w, const Companion& c, bool shown, outremonde::Save& save);
     bool active() const { return roles_.active(); }
     /// One fixed step, right after the world's.
     void step(GameWorld& w, const outremonde::Layout& layout, const outremonde::Save& save);
@@ -44,12 +44,16 @@ public:
     void pause(PauseMenu& menu) const;
     const outremonde::CompanionRoles& roles() const { return roles_; }
     outremonde::CompanionRoles& roles() { return roles_; }
+    /// « Utiliser » on a treat of the bag (Partie::autreUsage, so through the inputs): the companion along eats it, its
+    /// role's level follows at once. False with `avis` saying why when nobody can eat it.
+    bool feed(outremonde::Save& save, std::string& avis);
     /// What the badge says of a companion at work now (French, i18n).
     static std::string stateText(const outremonde::Worker& k);
 
 private:
     outremonde::CompanionRoles roles_;
     std::string name_;  // the first one's, as the player named it
+    std::string species_;
     float t_ = 0.0f;
     int sensed_ = 0;    // the scout's acts already told
     std::vector<std::string> told_;

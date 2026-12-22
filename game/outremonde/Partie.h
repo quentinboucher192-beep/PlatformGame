@@ -101,6 +101,9 @@ public:
     bool reprendre(GameWorld& w, const std::string& chute);
     /// Etat::chutes changed inside the world (a bag dropped): the scene has nothing to rebuild, the object is told.
     Conteneur* conteneur(uint8_t lequel);
+    /// « Utiliser » for an object whose use belongs to another step (étape 5: « friandise »): true when it was used (one
+    /// leaves the pile); `avis` is told to the player either way. Never set: such an object is not used.
+    std::function<bool(GameWorld&, const Objet&, std::string& avis)> autreUsage;
     /// The chest open in front of Nova (étape 4), none in this step.
     Conteneur* coffreOuvert = nullptr;
 

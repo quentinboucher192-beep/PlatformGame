@@ -13,8 +13,11 @@
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/outremonde/Compagnons.h"
+#include "game/outremonde/Commande.h"
 #include "game/outremonde/Outremonde.h"
+#include "game/outremonde/Partie.h"
 #include "tests/TestFramework.h"
+#include "ui/screens/OutremondeCompagnons.h"
 
 using namespace cosmic;
 using outremonde::CompanionRoles;
@@ -462,4 +465,89 @@ TEST_CASE("outremonde compagnons: nothing of it outside the Outremonde — a wor
         (run == 0 ? without : with) = simulationStateHash(v.w);
     }
     CHECK(with == without);
+}
+
+TEST_CASE("outremonde compagnons: a treat of the bag, used through the inputs, feeds the companion along") {
+    using outremonde::Commande;
+    Visit v(room(), "mousse");
+    auto partie = std::make_shared<outremonde::Partie>();
+    const outremonde::Catalogue& cat = partie->catalogue();
+    const outremonde::Objet* treat = cat.objet("friandise");
+    CHECK(treat != nullptr);
+    if (!treat) return;
+    CHECK(treat->pret);
+    CHECK(treat->usage == "friandise");
+    v.w.outremonde = partie;
+    partie->demarrer(v.w, 0);
+    CHECK(partie->etat.sac.ajouter(cat, "friandise", 7) == 0);
+    int slot = -1;
+    for (int i = 0; i < partie->etat.sac.taille(); ++i)
+        if (partie->etat.sac.cases[static_cast<size_t>(i)].id == "friandise") slot = i;
+    CHECK(slot >= 0);
+    InputFrame use;
+    use.command = Commande::utiliser(outremonde::kSac, slot).pack();
+
+    // Nobody to eat it (no scene, no companion): the treat stays in the bag.
+    v.step(1, use);
+    CHECK(partie->etat.sac.compte("friandise") == 7);
+
+    Save save;
+    Companion c;
+    c.species = "mousse";
+    OutremondeCompanions oc;
+    oc.start(v.w, c, true, save);
+    CHECK(oc.active());
+    CHECK(oc.roles().workers().front().level == 1);
+    const float period1 = oc.roles().workers().front().tune.period;
+    // One treat: eaten, not yet a level (the level 2 asks two).
+    v.step(1, use);
+    CHECK(partie->etat.sac.compte("friandise") == 6);
+    CHECK(save.companions.treatsOf("mousse") == 1);
+    CHECK(save.companions.level("mousse") == 1);
+    CHECK(partie->prendModifie());  // the scene writes the save
+    CHECK(!partie->avis().empty());
+    // The second: level 2 at once, in the rules too (a shorter wait).
+    v.step(1, use);
+    CHECK(save.companions.level("mousse") == 2);
+    CHECK(oc.roles().workers().front().level == 2);
+    CHECK(oc.roles().workers().front().tune.period < period1);
+    CHECK(oc.roles().workers().front().cooldown <= oc.roles().workers().front().tune.period);
+    CHECK(partie->etat.sac.compte("friandise") == 5);
+
+    // At the last level nothing more is eaten: the treats stay.
+    save.companions.treats["mousse"] = outremonde::treatsFor(outremonde::kMaxRoleLevel);
+    v.step(1, use);
+    CHECK(partie->etat.sac.compte("friandise") == 5);
+    CHECK(save.companions.treatsOf("mousse") == outremonde::treatsFor(outremonde::kMaxRoleLevel));
+
+    // A companion without a role in service (Ondine, for now) eats nothing; one left at home neither.
+    Save other;
+    c.species = "ondine";
+    oc.start(v.w, c, true, other);
+    v.step(1, use);
+    CHECK(partie->etat.sac.compte("friandise") == 5);
+    CHECK(other.companions.treats.empty());
+    c.species = "braise";
+    oc.start(v.w, c, false, other);
+    v.step(1, use);
+    CHECK(partie->etat.sac.compte("friandise") == 5);
+    CHECK(other.companions.treats.empty());
+    v.w.blowGuard = nullptr;
+    partie->autreUsage = nullptr;
+}
+
+TEST_CASE("outremonde compagnons: a level gained during the visit reaches the companion and its copy") {
+    CompanionRoles r;
+    r.start("braise", 1, "mirage", 1);
+    CHECK(r.workers().size() == 2);
+    const float before = r.workers()[0].tune.period, copyBefore = r.workers()[1].tune.period;
+    r.setLevel("braise", 10);
+    CHECK(r.workers()[0].level == 10);
+    CHECK(r.workers()[0].tune.period < before);
+    CHECK(r.workers()[1].level == 10);
+    CHECK(r.workers()[1].tune.period < copyBefore);
+    r.setLevel("mirage", 3);  // a copy has no level of its own
+    CHECK(r.workers()[1].level == 10);
+    r.setLevel("lumi", 5);    // not along: nothing
+    CHECK(r.workers()[0].level == 10);
 }
