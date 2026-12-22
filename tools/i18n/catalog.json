@@ -18320,6 +18320,18 @@
    ]
   },
   {
+   "fr": "Ce que tu as exploré, et les régions dont tu as lu la carte",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ce que tu as exploré, et les régions dont tu as lu la carte · glisser, molette ou ← → pour la faire défiler",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "Ce que verront les joueurs",
    "where": [
     "ui/screens/AdminCalendar.cpp"
@@ -57051,6 +57063,12 @@
    ]
   },
   {
+   "fr": "La balise portable se pose sur un sol qui ne bouge pas.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "La barre de vie du boss, en bas, ne s'efface que lorsque Nova passe dessous ; les annonces de phase au centre de l'écran ne s'effacent jamais.",
    "where": [
     "data/news/changelog.json"
@@ -74211,7 +74229,7 @@
    ]
   },
   {
-   "fr": "Montre toutes les salles d'une région, pas les cachées.",
+   "fr": "Montre sur la carte de la pause toutes les salles de la région où tu te tiens (pas les cachées).",
    "where": [
     "data/outremonde/objets.json"
    ]
@@ -99113,6 +99131,12 @@
    ]
   },
   {
+   "fr": "Rien à montrer ici : lis cette carte dans la région à découvrir.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Rien à publier",
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp"
@@ -116905,6 +116929,12 @@
    ]
   },
   {
+   "fr": "Tu as déjà la carte de chaque région à découvrir.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Tu as déjà lu la carte de cette région.",
    "where": [
     "game/outremonde/Partie.cpp"
@@ -119546,6 +119576,12 @@
    "fr": "Une avance qui ne tient pas jusqu'au bout n'est pas perdue pour autant : une branche la porte, section après section, jusqu'à l'arrivée.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Une balise portable est déjà posée ici.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -135626,6 +135662,12 @@
    "where": [
     "game/online/Raids.cpp",
     "ui/online/OnlineWidgets.cpp"
+   ]
+  },
+  {
+   "fr": "À la balise portable posée (elle ne sert qu'une fois)",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {

@@ -171,8 +171,10 @@ void PauseScene::render(float /*alpha*/) {
         const int sp = startPosChoice();
         if (sp > 0) choices = {"Segment", "Startpos"};
         else restartChoice_ = 0;
+        const outremonde::Partie* om = game_.outremondePartie();
         const std::string help = game_.sectionTraining() ? "Nouvel essai, depuis le début du segment"
                                  : game_.bossTraining()  ? "Le combat reprend depuis le début"
+                                 : om && om->etat.camp   ? "À la balise portable posée (elle ne sert qu'une fois)"
                                  : game_.inOutremonde()  ? "À la dernière balise, avec tout ce qui a été trouvé"
                                                          : "Le chrono repart de zéro, au début du niveau";
         if (menu_.restart(help, choices, restartChoice_)) {
@@ -434,8 +436,12 @@ void PauseScene::drawMapTab() {
     }
     {
         // What the map shows, and how to scroll it when it is wider than its frame.
-        const std::string hint = mapPannable_ ? "Seulement ce que vous avez déjà exploré · glisser, molette ou ← → pour la faire défiler"
-                                              : "Seulement ce que vous avez déjà exploré";
+        const outremonde::Partie* om = game_.outremondePartie();
+        const std::string hint = om && !om->etat.cartes.empty()
+                                     ? (mapPannable_ ? "Ce que tu as exploré, et les régions dont tu as lu la carte · glisser, molette ou ← → pour la faire défiler"
+                                                     : "Ce que tu as exploré, et les régions dont tu as lu la carte")
+                                     : (mapPannable_ ? "Seulement ce que vous avez déjà exploré · glisser, molette ou ← → pour la faire défiler"
+                                                     : "Seulement ce que vous avez déjà exploré");
         const float f = ui.fitFont(hint, FontFace::Body, lfs, area.w, 0.85f);
         ui.label(ui.elide(hint, FontFace::Body, f, area.w), {area.x, area.bottom() - hintH * 0.5f}, f, ui.theme().textDim, Align::Left, FontFace::Body,
                  VAlign::Middle);

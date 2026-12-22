@@ -45,8 +45,9 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
   nom de la région.
 * Rien de ce monde n'est compté ailleurs : ni record, ni succès, ni statistiques (le temps passé ici n'est
   ajouté ni au temps de jeu ni au temps d'entraînement).
-* La **carte** de la pause ne montre que ce qui a déjà été vu ; une salle cachée reste invisible tant qu'on n'y
-  est pas entré (la caméra reste dans la salle où se trouve Nova).
+* La **carte** de la pause ne montre que ce qui a déjà été vu, et les salles des régions dont la Carte de région
+  a été lue ; une salle cachée reste invisible tant qu'on n'y est pas entré (la caméra reste dans la salle où se
+  trouve Nova ; marquer une salle ne découvre plus la bande de sa voisine de droite ni de celle du dessous).
 
 ## Comment c'est fait
 
@@ -307,7 +308,7 @@ marchent pas encore.
 | oui | Plume du phénix, Passe-partout, Orbe d'énergie, Fragment de réceptacle | coffres |
 | oui | Clés de bronze, d'argent, de cristal | bronze : par terre ; argent : coffres en bois et quelques salles ; cristal : coffres en fer. Un coffre sans sa clé le dit (`sansCle`) |
 | oui | Poche de sac (+6 cases, 48 au plus ; refusée à l'achat quand elle ne servirait plus) | Épicerie (500) |
-| oui | Carte de région (les salles de la région où se tient Nova, sauf les cachées, sur la carte de la pause), Balise portable (le prochain retour — chute, « Recommencer », nouvelle visite — se fait là où elle a été posée, une fois ; la dernière vie perdue l'efface) | Épicerie (200, 150), en attendant le Cartographe et la Forge d'Ardoise ; les coffres des salles à venir en tiendront (tables FER et CRISTAL), ceux déjà livrés ne changent pas (`LIVRES`) |
+| oui | Carte de région (les salles de la région où se tient Nova, sauf les cachées, sur la carte de la pause ; refusée et gardée dans une région d'une seule salle non cachée, comme le Seuil, ou déjà lue ; refusée à l'achat quand les cartes lues et portées couvrent chaque région à découvrir), Balise portable (le prochain retour — chute, « Recommencer », nouvelle visite — se fait là où elle a été posée, une fois ; posée ailleurs, elle déplace ce point ; la dernière vie perdue l'efface ; refusée et gardée en l'air, à moins d'une tuile de celle déjà posée, et sur un sol qui bouge : plateforme mobile, ennemi gelé) | Épicerie (200, 150), en attendant le Cartographe et la Forge d'Ardoise ; les coffres des salles à venir en tiendront (tables FER et CRISTAL), ceux déjà livrés ne changent pas (`LIVRES`) |
 | oui | Éclat, Réceptacle de cœur | le monde (étape 1), coffres pour les éclats |
 | pas encore | Corde, Friandise stellaire (prévues à l'Épicerie) | — corde : à faire ; friandise : étape 5 |
 | pas encore | Graine de vie, Lanterne, Boussole des secrets, Clé de région, Charme de garde, Batterie de forme, Plan de la base, Collier de rôle, Sifflet de rappel | étapes 3 à 6 |

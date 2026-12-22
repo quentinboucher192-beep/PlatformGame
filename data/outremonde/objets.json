@@ -33,7 +33,7 @@
   {"id": "corde", "name": "Corde", "categorie": "Exploration", "description": "Se fixe au bord d'un puits : une descente sûre, qui reste pour les retours.", "where": "Épicerie", "prix": 40, "pile": 10},
   {"id": "balise", "name": "Balise portable", "categorie": "Exploration", "description": "Pose un point de réapparition où tu veux (une fois).", "where": "Épicerie", "prix": 150, "pile": 3, "usage": "balise", "pret": true},
   {"id": "boussole", "name": "Boussole des secrets", "categorie": "Exploration", "description": "Vibre près d'une salle cachée pendant 10 minutes de jeu.", "where": "Cartographe, coffres", "prix": 80, "pile": 5},
-  {"id": "carte", "name": "Carte de région", "categorie": "Exploration", "description": "Montre toutes les salles d'une région, pas les cachées.", "where": "Épicerie", "prix": 200, "pile": 3, "usage": "carte", "pret": true},
+  {"id": "carte", "name": "Carte de région", "categorie": "Exploration", "description": "Montre sur la carte de la pause toutes les salles de la région où tu te tiens (pas les cachées).", "where": "Épicerie", "prix": 200, "pile": 3, "usage": "carte", "pret": true},
   {"id": "retour", "name": "Pierre de retour", "categorie": "Exploration", "description": "Ramène au Seuil, avec tout ce que tu portes.", "where": "Épicerie", "prix": 60, "pile": 5, "usage": "retour", "pret": true},
   {"id": "clebronze", "name": "Clé de bronze", "categorie": "Clés", "description": "Ouvre un coffre en bois verrouillé.", "where": "Partout", "pile": 20, "pret": true},
   {"id": "cleargent", "name": "Clé d'argent", "categorie": "Clés", "description": "Ouvre un coffre en fer.", "where": "Champions de salle, coffres", "pile": 20, "pret": true},

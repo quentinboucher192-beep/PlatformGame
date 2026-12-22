@@ -282,6 +282,10 @@ Conteneur* Partie::conteneur(uint8_t lequel) {
     return nullptr;
 }
 
+bool Partie::aMontrer(const std::string& region) const {
+    return std::count_if(salles_.rooms.begin(), salles_.rooms.end(), [&](const Room& r) { return r.region == region && r.kind != "cachee"; }) > 1;
+}
+
 bool Partie::utiliser(GameWorld& w, uint8_t lequel, int slot) {
     Conteneur* c = conteneur(lequel);
     if (lequel != kSac || !c || slot < 0 || slot >= c->taille()) return false;  // only what she carries
@@ -380,12 +384,25 @@ bool Partie::utiliser(GameWorld& w, uint8_t lequel, int slot) {
             dire(w, "Tu as déjà lu la carte de cette région.");
             return false;
         }
+        if (!aMontrer(region)) {
+            dire(w, "Rien à montrer ici : lis cette carte dans la région à découvrir.");
+            return false;
+        }
         etat.cartes.push_back(region);
         w.playSound("sounds/collect_shard.wav", 0.8f, 1.1f);
         dire(w, "Carte de région : ses salles sont sur la carte de la pause (pas les cachées).", 3.6f);
     } else if (u == "balise") {
         if (!p.grounded()) {
             dire(w, "La balise portable se pose les pieds au sol.");
+            return false;
+        }
+        if (etat.camp && std::abs(p.feet().x - etat.campX) <= 16.0f && std::abs(p.feet().y - etat.campY) <= 16.0f) {
+            dire(w, "Une balise portable est déjà posée ici.");
+            return false;
+        }
+        // A moving platform or a frozen enemy will not be there at the next return.
+        if (const Collider* ground = w.physics().get(p.groundCollider()); ground && ground->dynamic) {
+            dire(w, "La balise portable se pose sur un sol qui ne bouge pas.");
             return false;
         }
         etat.camp = true;
@@ -411,6 +428,16 @@ bool Partie::acheter(GameWorld& w, int boutique, int article) {
         // A pocket that could never be used is not sold: the shards stay in the purse.
         dire(w, etat.capacite >= kSacMax ? "Le sac a déjà toutes ses cases." : "Tu portes déjà les poches qu'il te faut : utilise-les depuis le sac.");
         return false;
+    }
+    if (o->usage == "carte") {
+        // Nor a map with no region left to read it in.
+        const auto left = std::count_if(salles_.regions.begin(), salles_.regions.end(), [&](const Region& r) {
+            return aMontrer(r.id) && std::find(etat.cartes.begin(), etat.cartes.end(), r.id) == etat.cartes.end();
+        });
+        if (etat.sac.compte(o->id) >= left) {
+            dire(w, "Tu as déjà la carte de chaque région à découvrir.");
+            return false;
+        }
     }
     if (etat.bourse < o->prix) {
         dire(w, "Pas assez d'éclats.");

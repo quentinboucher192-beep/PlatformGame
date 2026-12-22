@@ -25,6 +25,7 @@
 #include "game/online/HttpTransport.h"
 #include "game/online/OnlineService.h"
 #include "game/outremonde/Outremonde.h"
+#include "game/outremonde/Partie.h"
 #include "saves/Settings.h"
 #include "tests/TestFramework.h"
 #include "ui/screens/CoopGameScene.h"
@@ -642,6 +643,18 @@ TEST_CASE("pause menu (2.193): « Carte » in the Outremonde — its legend tell
         for (const Rig::Drawn& d : rig.pauseTexts()) texts.insert(d.text);
         CHECK(texts.count("Coffre fermé") == 1 && texts.count("Clé") == 1);
         checkPause(rig, "pause", "outremonde map");
+        // A region's map read, a portable beacon set: their longer lines hold too, in both languages.
+        if (outremonde::Partie* p = game->outremondePartie()) {
+            p->etat.cartes = {"racines"};
+            p->etat.camp = true;
+        }
+        for (const Language lang : {Language::French, Language::English}) {
+            rig.g->settings.language = i18n::code(lang);
+            rig.g->applySettings();
+            rig.app.runFrames(3);
+            checkPause(rig, "pause", "outremonde map read, beacon set");
+            for (const Rig::Drawn& d : rig.pauseTexts()) CHECK(d.text.find("…") == std::string::npos);  // nothing cut
+        }
         while (rig.app.topScene()) {
             rig.app.popScene();
             rig.app.runFrames(2);

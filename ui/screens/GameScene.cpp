@@ -2924,6 +2924,7 @@ void GameScene::outremondeFollow(bool top) {
     if (!omPartie_ || !world_) return;
     if (omPartie_->prendModifie()) {
         outremondeMaps();
+        dropMapPicture();  // a map read in the pause: the kept picture lacks its rooms (same box, time stopped)
         omSave_.objets = omPartie_->etat.toJson();
         outremondeSave();
     }

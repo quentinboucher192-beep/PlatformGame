@@ -24,10 +24,11 @@ void ExploredMap::mark(const Rect& area) {
     if (cols == 0) return;
     int c0 = std::max(0, static_cast<int>(std::floor((area.x - bounds.x) / cell)));
     int r0 = std::max(0, static_cast<int>(std::floor((area.y - bounds.y) / cell)));
-    int c1 = std::min(cols - 1, static_cast<int>(std::floor((area.right() - bounds.x) / cell)));
-    int r1 = std::min(rows - 1, static_cast<int>(std::floor((area.bottom() - bounds.y) / cell)));
-    for (int r = r0; r <= r1; ++r)
-        for (int c = c0; c <= c1; ++c) seen[static_cast<size_t>(r * cols + c)] = 1;
+    // The right and bottom edges excluded (as seenAny): a room on the cells never uncovers its neighbour, hidden perhaps.
+    int c1 = std::min(cols, static_cast<int>(std::ceil((area.right() - bounds.x) / cell)));
+    int r1 = std::min(rows, static_cast<int>(std::ceil((area.bottom() - bounds.y) / cell)));
+    for (int r = r0; r < r1; ++r)
+        for (int c = c0; c < c1; ++c) seen[static_cast<size_t>(r * cols + c)] = 1;
 }
 
 bool ExploredMap::seenPoint(Vec2 p) const {

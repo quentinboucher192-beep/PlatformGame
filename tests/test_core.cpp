@@ -301,6 +301,21 @@ TEST_CASE("pause map: only what the camera has shown is explored") {
     CHECK(m.seenPoint({990, 490}));
 }
 
+TEST_CASE("pause map (2.193): an area marks its own cells, never the ones its right and bottom edges touch") {
+    ExploredMap m;
+    m.reset({100, 50, 640, 320});  // 10 x 5 cells of 64
+    auto count = [&] { return std::count(m.seen.begin(), m.seen.end(), uint8_t{1}); };
+    m.mark({228, 114, 128, 64});  // on the cells: columns 2 and 3 of row 1
+    CHECK(m.at(2, 1) && m.at(3, 1));
+    CHECK(!m.at(4, 1) && !m.at(2, 2) && !m.at(3, 2));
+    CHECK(count() == 2);
+    m.mark({548, 242, 65, 65});  // one pixel into the next column and the next row
+    CHECK(m.at(7, 3) && m.at(8, 3) && m.at(7, 4) && m.at(8, 4));
+    CHECK(count() == 6);
+    m.mark(m.bounds);
+    CHECK(count() == 50);
+}
+
 TEST_CASE("pause map (2.193): a rectangle is drawn when a seen cell lies under it") {
     ExploredMap m;
     CHECK(!m.seenAny({0, 0, 1000, 1000}));  // never set

@@ -23793,6 +23793,14 @@
     "Poche de sac : le sac a {0} cases.": "Bag pocket: the bag has {0} slots.",
     "Pose-le dans une case libre : rien n'entre dans une case en trop.": "Put it in a free slot: nothing goes into an extra slot.",
     "Tu as déjà lu la carte de cette région.": "You have already read this region's map.",
-    "Tu portes déjà les poches qu'il te faut : utilise-les depuis le sac.": "You already carry the pockets you need: use them from the bag."
+    "Tu portes déjà les poches qu'il te faut : utilise-les depuis le sac.": "You already carry the pockets you need: use them from the bag.",
+    "Rien à montrer ici : lis cette carte dans la région à découvrir.": "Nothing to show here: read this map in the region you want to discover.",
+    "Montre sur la carte de la pause toutes les salles de la région où tu te tiens (pas les cachées).": "Shows every room of the region you are standing in on the pause map (not the hidden ones).",
+    "Tu as déjà la carte de chaque région à découvrir.": "You already have the map of every region to discover.",
+    "Une balise portable est déjà posée ici.": "A portable beacon is already set here.",
+    "La balise portable se pose sur un sol qui ne bouge pas.": "The portable beacon must be set on ground that does not move.",
+    "À la balise portable posée (elle ne sert qu'une fois)": "At the portable beacon you set (it works only once)",
+    "Ce que tu as exploré, et les régions dont tu as lu la carte": "What you explored, and the regions whose map you read",
+    "Ce que tu as exploré, et les régions dont tu as lu la carte · glisser, molette ou ← → pour la faire défiler": "What you explored, and the regions whose map you read · drag, wheel or ← → to scroll it"
   }
 }

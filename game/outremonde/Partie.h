@@ -120,6 +120,8 @@ public:
 private:
     bool utiliser(GameWorld& w, uint8_t conteneur, int slot);
     bool acheter(GameWorld& w, int boutique, int article);
+    /// A region's map shows something: the region holds more than one room that is not hidden.
+    bool aMontrer(const std::string& region) const;
     void dire(GameWorld& w, const std::string& text, float duration = 2.6f);
     void mort(GameWorld& w);
     void regleCoeurs(GameWorld& w);
