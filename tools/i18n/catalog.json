@@ -135909,12 +135909,6 @@
    ]
   },
   {
-   "fr": "À ta balise portable, avec tout ce qui a été trouvé",
-   "where": [
-    "ui/screens/PauseScene.cpp"
-   ]
-  },
-  {
    "fr": "À ta base, dans ton lit, avec tout ce qui a été trouvé",
    "where": [
     "ui/screens/PauseScene.cpp"
