@@ -493,7 +493,7 @@ TEST_CASE("outremonde compagnons: a treat of the bag, used through the inputs, f
 
     Save save;
     Companion c;
-    c.species = "mousse";
+    c.species = "sylvanox";
     OutremondeCompanions oc;
     oc.start(v.w, c, true, save);
     CHECK(oc.active());
@@ -502,32 +502,32 @@ TEST_CASE("outremonde compagnons: a treat of the bag, used through the inputs, f
     // One treat: eaten, not yet a level (the level 2 asks two).
     v.step(1, use);
     CHECK(partie->etat.sac.compte("friandise") == 6);
-    CHECK(save.companions.treatsOf("mousse") == 1);
-    CHECK(save.companions.level("mousse") == 1);
+    CHECK(save.companions.treatsOf("sylvanox") == 1);
+    CHECK(save.companions.level("sylvanox") == 1);
     CHECK(partie->prendModifie());  // the scene writes the save
     CHECK(!partie->avis().empty());
     // The second: level 2 at once, in the rules too (a shorter wait).
     v.step(1, use);
-    CHECK(save.companions.level("mousse") == 2);
+    CHECK(save.companions.level("sylvanox") == 2);
     CHECK(oc.roles().workers().front().level == 2);
     CHECK(oc.roles().workers().front().tune.period < period1);
     CHECK(oc.roles().workers().front().cooldown <= oc.roles().workers().front().tune.period);
     CHECK(partie->etat.sac.compte("friandise") == 5);
 
     // At the last level nothing more is eaten: the treats stay.
-    save.companions.treats["mousse"] = outremonde::treatsFor(outremonde::kMaxRoleLevel);
+    save.companions.treats["sylvanox"] = outremonde::treatsFor(outremonde::kMaxRoleLevel);
     v.step(1, use);
     CHECK(partie->etat.sac.compte("friandise") == 5);
-    CHECK(save.companions.treatsOf("mousse") == outremonde::treatsFor(outremonde::kMaxRoleLevel));
+    CHECK(save.companions.treatsOf("sylvanox") == outremonde::treatsFor(outremonde::kMaxRoleLevel));
 
     // A companion without a role in service (Ondine, for now) eats nothing; one left at home neither.
     Save other;
-    c.species = "ondine";
+    c.species = "aethra";
     oc.start(v.w, c, true, other);
     v.step(1, use);
     CHECK(partie->etat.sac.compte("friandise") == 5);
     CHECK(other.companions.treats.empty());
-    c.species = "braise";
+    c.species = "pyralis";
     oc.start(v.w, c, false, other);
     v.step(1, use);
     CHECK(partie->etat.sac.compte("friandise") == 5);
@@ -538,10 +538,10 @@ TEST_CASE("outremonde compagnons: a treat of the bag, used through the inputs, f
 
 TEST_CASE("outremonde compagnons: a level gained during the visit reaches the companion and its copy") {
     CompanionRoles r;
-    r.start("braise", 1, "mirage", 1);
+    r.start("pyralis", 1, "mirage", 1);
     CHECK(r.workers().size() == 2);
     const float before = r.workers()[0].tune.period, copyBefore = r.workers()[1].tune.period;
-    r.setLevel("braise", 10);
+    r.setLevel("pyralis", 10);
     CHECK(r.workers()[0].level == 10);
     CHECK(r.workers()[0].tune.period < before);
     CHECK(r.workers()[1].level == 10);

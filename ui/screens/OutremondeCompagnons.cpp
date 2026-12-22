@@ -81,7 +81,8 @@ void OutremondeCompanions::start(GameWorld& w, const Companion& c, bool shown, o
 
 bool OutremondeCompanions::feed(outremonde::Save& save, std::string& avis) {
     const Worker* k = roles_.active() ? &roles_.workers().front() : nullptr;
-    if (!k || k->role == Role::None || species_.empty()) {
+    const outremonde::RoleInfo* own = species_.empty() ? nullptr : outremonde::roleOf(species_);
+    if (!k || k->role == Role::None || !own || !own->inService) {  // a role still waiting (Ondine, Mirage) has no level to gain
         avis = "Aucun compagnon ne peut la manger ici.";
         return false;
     }
