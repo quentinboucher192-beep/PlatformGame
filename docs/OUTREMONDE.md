@@ -24,8 +24,8 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
 |---|---|
 | Salles | 59 : le Seuil, 48 salles, 7 salles cachées, 2 sanctuaires, l'antre du gardien |
 | Régions | Le Seuil (le point de départ) et Les Racines suspendues |
-| Pouvoirs | Aucun au départ ; le **Dash** puis le **Triple saut**, chacun dans un sanctuaire |
-| Ce qu'ouvrent les pouvoirs | Le Dash casse les 6 murs de cristal ; le Triple saut atteint les 7 corniches hautes |
+| Pouvoirs | Aucun au départ ; l'**Onde énergétique** dans la troisième salle après le Seuil (`r2_1`, 2.193), puis le **Dash** et le **Triple saut**, chacun dans un sanctuaire |
+| Ce qu'ouvrent les pouvoirs | L'Onde n'ouvre rien (elle frappe de loin) ; le Dash casse les 6 murs de cristal ; le Triple saut atteint les 7 corniches hautes |
 | Balises | 12 (une à trois salles au plus de n'importe quelle salle) |
 | Cœurs de cristal | 7 (salles cachées, corniches, antre du gardien) |
 | Gardien | L'Aïeule-Racine, au fond des Racines |
@@ -70,10 +70,14 @@ python3 tools/levelgen/outremonde.py
 * Les salles sont reliées par un arbre tiré au hasard depuis le Seuil, plus quelques boucles : une porte au sol
   entre deux salles voisines, ou un trou dans le sol fermé par une trappe à sens unique, avec un escalier de
   branches en dessous.
-* Le chemin principal ne demande que ce que Nova a au départ. Le Dash ouvre des branches (dont le second
-  sanctuaire) ; le Triple saut ouvre les corniches.
+* Le chemin principal ne demande que ce que Nova a au départ ; l'Onde énergétique s'y trouve et
+  n'ouvre rien. Le Dash ouvre des branches (dont le second sanctuaire) ; le Triple saut ouvre les corniches.
 * Chaque salle tire son contenu d'un hasard qui ne dépend que de **sa place** : modifier un type de salle ne
   change pas les autres salles.
+* La tablette de l'Onde énergétique a sa place écrite dans le générateur (`ONDE` : salle, colonne), comme les coffres de
+  `LIVRES` : posée après tout le reste (passages compris), sans tirage, jamais modifiée une fois livrée. Si cette
+  place n'est plus libre, le générateur s'arrête sans rien écrire. Elle flotte une case plus bas que celles des deux
+  sanctuaires : on la prend en marchant sur sa pierre, sans sauter (c'est la première tablette rencontrée).
 * Autour d'une balise, aucun ennemi ne peut atteindre Nova (la plus longue attaque porte à 16 tuiles).
 * L'Outremonde n'est pas un niveau de la campagne : ni sceau, ni station de pouvoirs, ni note.
 
@@ -173,7 +177,8 @@ partir (« Retour à la carte » pendant la chute) part. La simulation n'est pas
 4. une visite repart de ce qui a été trouvé (objets pris absents, pouvoirs portés, dernière balise ; une tablette
    prise sans son pouvoir reste à prendre) ;
 5. Nova arrive debout et indemne au Seuil et à chaque balise ;
-6. les pouvoirs ouvrent le monde dans l'ordre, et rien de ce qui est gardé n'est hors d'atteinte
+6. les pouvoirs ouvrent le monde dans l'ordre (l'Onde énergétique, dans `r2_1`, se prend sans aucun pouvoir et n'ouvre
+   rien ; une sauvegarde d'avant la 2.193 l'y trouve aussi), et rien de ce qui est gardé n'est hors d'atteinte
    (ce que seule une forme atteint est vérifié à part, voir « Les formes de Nova ») ;
 7. dans la vraie boucle du jeu, ce qui est trouvé est gardé d'une visite à la suivante ; une chute ramène Nova
    vivante à la dernière balise, et quitter pendant la chute quitte bien.
@@ -194,7 +199,7 @@ Chaque région a ses propres créatures et sa gardienne, jamais celles de la cam
 | Samarelle | vol | un rideau de graines ailées qui tombe : ne pas rester dessous |
 | Phyllie | vol | un piqué en fléchette, puis un instant d'étourdissement |
 | Lumignon | plante fixe | des bulles de sève qui montent et traversent les branches |
-| **L'Aïeule-Racine** | gardienne, dans l'antre (`aieule_racine`) | trois phases, sept attaques ; jamais un giga-boss |
+| **L'Aïeule-Racine** | gardienne, dans l'antre (`aieule_racine`) | 60 points de vie, trois phases, sept attaques ; jamais un giga-boss |
 
 * Les définitions (`data/enemies/<id>.json`) sortent de `tools/contentgen/outremonde.py` : changer une valeur là, le
   relancer, jamais les fichiers à la main. Chaque créature porte `"outremonde": "racines"` : elle est rangée dans le
@@ -227,7 +232,7 @@ Le bestiaire de la deuxième région est livré avant ses salles : ses créature
 | Girovanne | vol | trois écrous tournent autour de lui : frapper entre deux passages |
 | Cymbalune | vol | une onde en anneau qui ne laisse qu'une ouverture : la viser |
 | Lichévent | plante fixe | un jet de vapeur qui se lève du bas vers le haut comme un rideau : passer avant |
-| **Le Ver des conduits** | gardien (`ver_conduits`) | trois phases, sept attaques ; jamais un giga-boss |
+| **Le Ver des conduits** | gardien (`ver_conduits`) | 70 points de vie, trois phases, sept attaques ; jamais un giga-boss |
 
 * Mêmes outils que pour les Racines : `tools/contentgen/outremonde.py` écrit les dix-huit définitions (les Racines
   restent identiques à l'octet), `tools/assetgen/characters/outremonde_<id>.py` les planches. Les six tirs (`rivet`,
@@ -387,7 +392,7 @@ boutique en jeu, et la vraie boucle du jeu d'une visite à la suivante.
 ## Les formes de Nova (étape 3)
 
 Dans l'Outremonde, Nova change de forme. Une forme, c'est un passage qu'elle ouvre et une limite qu'elle
-accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est donnée par la Mère-Racine.
+accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est donnée par L'Aïeule-Racine.
 
 ### En jeu
 
@@ -410,7 +415,7 @@ accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est do
 
 | Forme | Ouvre | Limite | Donnée par | État |
 |---|---|---|---|---|
-| Mini (haut) | fissures et tuyaux d'une case, fils | saute moitié moins haut, un coup coûte 2 cœurs | la Mère-Racine (salle `antre`) | jouable |
+| Mini (haut) | fissures et tuyaux d'une case, fils | saute moitié moins haut, un coup coûte 2 cœurs | L'Aïeule-Racine (salle `antre`) | jouable |
 | Foreuse (droite) | terre meuble, creusée dans tous les sens | lente hors de la terre, ni saut ni attaque | le Ver des conduits | prête dans le moteur, **hors de portée** tant que son gardien n'existe pas |
 | Boule, Géante, Poisson, Ressort, Ombre, Hélicoptère | — | — | — | à venir : affichées « ? » sur la roue, impossibles à prendre |
 
@@ -469,7 +474,7 @@ lui-même ; Mini ×4 et Foreuse : les mêmes pixels affinés (escaliers arrondis
 ```
 
   Les formes gagnées sont aussi recomptées à chaque arrivée d'après les gardiens vaincus (`taken`) : une
-  sauvegarde d'avant l'étape 3 où la Mère-Racine est déjà battue reçoit Mini.
+  sauvegarde d'avant l'étape 3 où L'Aïeule-Racine est déjà battue reçoit Mini.
 
 Vérifications : `./build/bin/cosmic_tests "formes"` (sauvegarde, commande et anciens réglages, roue rejouée à
 l'identique, saut et dégâts de Mini, fissure / fil / terre meuble, récompense de l'antre, et pour **chaque
@@ -495,8 +500,9 @@ régions (`RG`), les formes (`FM`), les pouvoirs (`PW`), les compagnons (`CP`), 
 (`SHP`), les meubles (`FU`) et les règles de vies, de sac et de coffres.
 
 **Les types de salles** (catalogue validé par le joueur le 22 décembre 2026, avec ses choix par défaut) : [OUTREMONDE_SALLES.md](OUTREMONDE_SALLES.md)
-décrit 47 types — chacun une chose à faire, pas un décor —, leurs variantes, les 17 règles contre la répétition, le
-tableau régions × types et l'ordre de construction. Les mêmes données sont dans
+décrit 47 types — chacun une chose à faire, pas un décor —, leurs cinq variantes (235 en tout, depuis que le joueur
+vise 500 heures et environ 4 200 salles), les 17 règles contre la répétition, le tableau régions × types, le nombre de
+salles de chaque région et l'ordre de construction. Les mêmes données sont dans
 [media/outremonde_salles.json](media/outremonde_salles.json) ; `python3 tools/docs/outremonde_salles_page.py
 docs/media/outremonde_salles.json docs/media/outremonde_salles.html` refait la page de présentation. Rien de ce
 catalogue n'est encore dans le jeu : le monde livré n'a que cinq modèles de salle ordinaire ; les salles déjà livrées
