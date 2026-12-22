@@ -236,7 +236,7 @@ Ce que l'étape ajoute, tel que la maquette le décrit :
   sacs tombés au même endroit n'en font qu'un. La carte, les pouvoirs, les coffres ouverts ne se perdent jamais.
 * **Bourse** : les éclats sont la monnaie. Une sauvegarde de l'étape 1 retrouve dans sa bourse les éclats déjà
   pris.
-* **Sac** : 24 cases (48 prévues avec les poches), chaque objet s'empile jusqu'à sa limite (`pile`). Onglet
+* **Sac** : 24 cases, +6 par Poche de sac (48 au plus ; clé `cases` de la sauvegarde), chaque objet s'empile jusqu'à sa limite (`pile`). Onglet
   **« Sac »** de la pause : choisir une case puis une autre déplace, empile ou échange (à la souris, survoler
   une case suffit à lire ce que fait son objet) ; « Utiliser », « Objet rapide », « Trier » (← → de l'un à
   l'autre ; au clavier et à la manette, prendre l'objet puis descendre aux boutons : ils agissent sur l'objet
@@ -269,10 +269,12 @@ marchent pas encore.
 | oui | Fiole de soin, Grande fiole, Étoile de vie, Bombe, Fiole de givre | Épicerie, coffres |
 | oui | Pierre de retour | Épicerie, coffres de cristal |
 | oui | Plume du phénix, Passe-partout, Orbe d'énergie, Fragment de réceptacle | coffres |
-| oui | Clés de bronze, d'argent, de cristal | par terre, coffres |
+| oui | Clés de bronze, d'argent, de cristal | bronze : par terre ; argent : coffres en bois et quelques salles ; cristal : coffres en fer. Un coffre sans sa clé le dit (`sansCle`) |
+| oui | Poche de sac (+6 cases, 48 au plus ; refusée à l'achat quand elle ne servirait plus) | Épicerie (500) |
+| oui | Carte de région (les salles de la région où se tient Nova, sauf les cachées, sur la carte de la pause), Balise portable (le prochain retour — chute, « Recommencer », nouvelle visite — se fait là où elle a été posée, une fois ; la dernière vie perdue l'efface) | Épicerie (200, 150), en attendant le Cartographe et la Forge d'Ardoise ; les coffres des salles à venir en tiendront (tables FER et CRISTAL), ceux déjà livrés ne changent pas (`LIVRES`) |
 | oui | Éclat, Réceptacle de cœur | le monde (étape 1), coffres pour les éclats |
 | pas encore | Corde, Friandise stellaire (prévues à l'Épicerie) | — corde : à faire ; friandise : étape 5 |
-| pas encore | Graine de vie, Lanterne, Balise portable, Boussole des secrets, Carte de région, Clé de région, Charme de garde, Poche de sac, Batterie de forme, Plan de la base, Collier de rôle, Sifflet de rappel | étapes 3 à 6 |
+| pas encore | Graine de vie, Lanterne, Boussole des secrets, Clé de région, Charme de garde, Batterie de forme, Plan de la base, Collier de rôle, Sifflet de rappel | étapes 3 à 6 |
 | pas encore | Matériaux (5), meubles et coffres de la base (15), trésors à revendre (5) | étape 4 (établi, Brocante, vitrine) |
 
 Pour brancher un objet : écrire son effet (`Partie::utiliser` pour un objet qu'on utilise, sinon le code de
@@ -334,6 +336,16 @@ est celle du socle (`GameScene::fixedUpdate`, puis `restart()`), qui repart de l
 quand `Partie::suite()` le dit (dernière vie, pierre de retour). La plume du phénix relève Nova sur place avant
 que la relance n'ait lieu, protégée 2,5 s (apparition de 0,75 s comprise).
 
+### La capacité du sac et les cases prêtées (pour l'étape 5)
+
+`Partie::capaciteSac()` = `Etat::capacite` (24 + 6 par poche) + le bonus prêté, 48 au plus. Un seul point d'entrée
+pour prêter des cases : **`Partie::bonusCases(int n)`** (0 pour les reprendre), à appeler depuis la simulation (le pas
+d'une entité, un ordre), jamais depuis l'interface ; le bonus n'est pas sauvegardé, qui le prête le redit à chaque
+visite. Quand le bonus s'en va, les cases au-delà de la capacité (« en trop », `Conteneur::ouvertes` /
+`accueil()`) restent tant qu'elles contiennent quelque chose : on peut les vider ou utiliser leur objet, rien n'y
+entre (ni ajout, ni déplacement, ni tri) ; vidées, elles disparaissent (`Conteneur::resserrer`). Rien ne tombe, la
+sauvegarde les garde telles quelles (`tenues`).
+
 ### La clé `objets` de la sauvegarde
 
 ```json
@@ -346,6 +358,9 @@ que la relance n'ait lieu, protégée 2,5 s (apparition de 0,75 s comprise).
   dépenser ; `coeurs` : cœurs faits de fragments ; `sante` : cœurs pleins à la dernière image (0 : tous).
 * `sac` : `[case, objet, nombre]` des cases occupées ; `chutes` : les sacs laissés par terre (8 au plus).
 * `annonce` et `au_seuil` n'existent que le temps d'une relance (vie perdue, pierre de retour).
+* `cases` : les cases propres au sac (24, +6 par poche, 48 au plus) ; `tenues` : les cases gardées en plus (prêtées, ou
+  encore pleines après un bonus repris), absente quand il n'y en a pas ; `cartes` : les régions dont la carte a été lue (32 au plus) ;
+  `camp` : `{x, y}`, les pieds de Nova là où une balise portable est posée (absente : aucune).
 * Clé absente = état de départ. Chaque valeur est bornée à la lecture ; un objet inconnu est ignoré.
 * Les coffres ouverts et les objets ramassés sont dans `taken`, comme le reste (`coffre_x_y`, `objet_x_y`).
 
@@ -395,7 +410,7 @@ aucun identifiant ne change) :
   parfois un **fil** tendu au-dessus d'une fosse de pics. Chaque recoin est une salle cachée de plus
   (`kind` `cachee`, `acces` `mini`, identifiant `recoin_<x>_<y>` compté depuis le Seuil).
 
-Les passages livrés sont **figés** dans `tools/levelgen/outremonde_formes_livres.json` (creusements, objets, salles
+Les passages livrés sont **figés** dans `tools/levelgen/outremonde_formes_livres.txt` (creusements, objets, salles
 cachées) et refaits tels quels à chaque génération : le monde peut grandir sans les déplacer, les sauvegardes
 nomment ce qu'il y a derrière. Sans ce fichier ils sont tirés ; `outremonde.py --freeze` l'écrit à la sortie qui
 les livre et inscrit leurs identifiants dans `outremonde_kept.txt`. Ne jamais le retoucher à la main.
@@ -414,6 +429,11 @@ les livre et inscrit leurs identifiants dans `outremonde_kept.txt`. Ne jamais le
 
 Dessins : `sprites/objects/outremonde_formes.png` (`tools/assetgen/environment/outremonde_formes_art.py`) ;
 planches de Nova : `sprites/player/nova_mini.png`, `nova_foreuse.png` (`tools/assetgen/characters/nova_formes.py`).
+
+**Versions ×2 / ×4** (docs/ASSET_OVERRIDES.md § 8) : les trois scripts acceptent `--scale 2|4 --out DOSSIER` et
+écrivent l'image seule sous `DOSSIER/sprites/…` (cadres, pivots et clips restent ceux du ×1 ; rien n'est installé :
+elles se proposent par le site). Parchemin et objets : redessinés à cette taille. Mini ×2 : le cadre de Nova
+lui-même ; Mini ×4 et Foreuse : les mêmes pixels affinés (escaliers arrondis), jamais floutés.
 
 ### Comment c'est fait
 

@@ -154,7 +154,7 @@ TEST_CASE("outremonde objets: the catalogue — the 54 objects, their icons, wha
     const outremonde::Boutique* ep = cat.boutique("epicerie");
     CHECK(ep != nullptr);
     if (ep) {
-        CHECK(ep->articles == std::vector<std::string>({"fiole", "gfiole", "etoile", "corde", "bombe", "fgivre", "retour", "friandise"}));
+        CHECK(ep->articles == std::vector<std::string>({"fiole", "gfiole", "etoile", "corde", "bombe", "fgivre", "retour", "carte", "balise", "poche", "friandise"}));
         int sold = 0;
         for (const std::string& a : ep->articles) {
             const Objet* o = cat.objet(a);
@@ -657,6 +657,214 @@ TEST_CASE("outremonde objets: a heal kept by a stone of return, the fragments of
     }
 }
 
+TEST_CASE("outremonde objets: a pocket grows the bag to 48, a region's map names its region, a portable balise is where she returns once") {
+    if (world().objects.empty()) return;
+    {
+        Visite v;
+        Partie& p = *v.p;
+        // Pockets: 6 slots each, up to 48; the fourth one is refused and kept.
+        CHECK(p.etat.sac.taille() == outremonde::kSacCases);
+        for (int i = 0; i < 4; ++i) {
+            CHECK(p.donner(*v.w, "poche", 1) == 0);
+            v.order(Commande::utiliser(outremonde::kSac, 0));
+        }
+        CHECK(p.etat.sac.taille() == outremonde::kSacMax);
+        CHECK(p.avis() == "Poche de sac : le sac a 48 cases.");
+        CHECK(p.etat.sac.compte("poche") == 0);
+        CHECK(p.donner(*v.w, "poche", 1) == 0);
+        v.order(Commande::utiliser(outremonde::kSac, 0));
+        CHECK(p.avis() == "Le sac a déjà toutes ses cases.");
+        CHECK(p.etat.sac.compte("poche") == 1);
+        CHECK(p.etat.sac.taille() == outremonde::kSacMax);
+        // The size is kept by the save.
+        CHECK(Etat::fromJson(p.etat.toJson(), 0).sac.taille() == outremonde::kSacMax);
+    }
+    {
+        Visite v;
+        Partie& p = *v.p;
+        const outremonde::Layout layout = outremonde::Layout::of(v.w->level());
+        const int room = layout.roomAt(v.w->player().center());
+        CHECK(room >= 0);
+        // A region's map: the region she stands in, once.
+        p.donner(*v.w, "carte", 2);
+        v.order(Commande::utiliser(outremonde::kSac, 0));
+        CHECK(p.etat.cartes.size() == 1);
+        if (room >= 0 && !p.etat.cartes.empty()) CHECK(p.etat.cartes[0] == layout.rooms[static_cast<size_t>(room)].region);
+        CHECK(p.etat.sac.compte("carte") == 1);
+        v.order(Commande::utiliser(outremonde::kSac, 0));
+        CHECK(p.avis() == "Tu as déjà lu la carte de cette région.");
+        CHECK(p.etat.sac.compte("carte") == 1);
+        CHECK(Etat::fromJson(p.etat.toJson(), 0).cartes == p.etat.cartes);
+        // A portable balise: set on the ground only, kept by the save, gone once she arrived there or lost her last life.
+        p.donner(*v.w, "balise", 2);
+        for (int i = 0; i < 240 && !v.w->player().grounded(); ++i) v.step();
+        CHECK(v.w->player().grounded());
+        const Vec2 feet = v.w->player().feet();
+        v.order(Commande::utiliser(outremonde::kSac, 1));
+        CHECK(p.etat.camp);
+        CHECK(std::abs(p.etat.campX - feet.x) < 2.0f);
+        CHECK(std::abs(p.etat.campY - feet.y) < 2.0f);
+        CHECK(p.etat.sac.compte("balise") == 1);
+        const Etat kept = Etat::fromJson(p.etat.toJson(), 0);
+        CHECK(kept.camp);
+        CHECK(kept.campX == p.etat.campX);
+        p.demarrer(*v.w, 0);  // the arrival there
+        CHECK(!p.etat.camp);
+        CHECK(!Etat::fromJson(p.etat.toJson(), 0).camp);
+        // A hostile save: no place that is not a number, no endless list of regions.
+        Json bad = p.etat.toJson();
+        bad["camp"] = {{"x", "ici"}, {"y", 3}};
+        CHECK(!Etat::fromJson(bad, 0).camp);
+        bad["camp"] = {{"x", 1.0e30}, {"y", 3}};
+        CHECK(!Etat::fromJson(bad, 0).camp);
+        bad["cartes"] = Json::array();
+        for (int i = 0; i < 500; ++i) bad["cartes"].push_back("r" + std::to_string(i));
+        bad["cartes"].push_back(7);
+        CHECK(Etat::fromJson(bad, 0).cartes.size() == outremonde::kCartesMax);
+    }
+    {
+        // In the air, the balise is refused and kept.
+        Visite v;
+        Partie& p = *v.p;
+        p.donner(*v.w, "balise", 1);
+        Player& nova = v.w->player();
+        for (int i = 0; i < 240 && !nova.grounded(); ++i) v.step();
+        nova.box.y -= 60.0f;
+        v.step();
+        if (!nova.grounded()) {
+            v.order(Commande::utiliser(outremonde::kSac, 0));
+            CHECK(!p.etat.camp);
+            CHECK(p.etat.sac.compte("balise") == 1);
+        }
+    }
+}
+
+TEST_CASE("outremonde objets: slots lent to the bag — taken back full, nothing is lost, nothing goes in the slots over, emptied they go") {
+    if (world().objects.empty()) return;
+    const Catalogue& cat = Catalogue::jeu();
+    Visite v;
+    Partie& p = *v.p;
+    CHECK(p.capaciteSac() == outremonde::kSacCases);
+    p.bonusCases(6);
+    CHECK(p.bonusCases() == 6);
+    CHECK(p.capaciteSac() == 30);
+    CHECK(p.etat.sac.taille() == 30);
+    CHECK(p.etat.sac.accueil() == 30);
+    // Full: 30 slots of keys (a pile of one object each would merge: one slot at a time).
+    const Objet* key = cat.objet("clebronze");
+    CHECK(key != nullptr);
+    if (!key) return;
+    for (int i = 0; i < 30; ++i) p.etat.sac.cases[static_cast<size_t>(i)] = {i % 2 ? "clebronze" : "cleargent", cat.objet(i % 2 ? "clebronze" : "cleargent")->pile};
+    const int bronze = p.etat.sac.compte("clebronze"), silver = p.etat.sac.compte("cleargent");
+    CHECK(p.donner(*v.w, "fiole", 1) == 1);  // full
+    // The bonus goes: nothing is lost, the six slots over stay.
+    p.bonusCases(0);
+    CHECK(p.capaciteSac() == 24);
+    CHECK(p.etat.sac.taille() == 30);
+    CHECK(p.etat.sac.accueil() == 24);
+    CHECK(p.etat.sac.compte("clebronze") == bronze);
+    CHECK(p.etat.sac.compte("cleargent") == silver);
+    // The save keeps them as they are; read back, they are still over.
+    {
+        const Etat kept = Etat::fromJson(p.etat.toJson(), 0);
+        CHECK(kept.capacite == 24);
+        CHECK(kept.sac.taille() == 30);
+        CHECK(kept.sac.accueil() == 24);
+        CHECK(kept.sac.cases == p.etat.sac.cases);
+    }
+    // Room made in the open slots: what is added goes there, never in a slot over.
+    p.etat.sac.cases[3] = {};
+    CHECK(p.etat.sac.place(cat, "fiole", 100) == cat.objet("fiole")->pile);
+    CHECK(p.donner(*v.w, "fiole", 1) == 0);
+    CHECK(p.etat.sac.cases[3].id == "fiole");
+    // Nothing is moved into a slot over (onto its pile, swapped with it, nor from one over onto another object)…
+    p.etat.sac.cases[26].n = 1;
+    const Conteneur before = p.etat.sac;
+    v.order(Commande::deplacer(outremonde::kSac, 3, outremonde::kSac, 26));
+    CHECK(p.avis() == "Case en trop : on peut la vider, rien n'y entre.");
+    v.order(Commande::deplacer(outremonde::kSac, 1, outremonde::kSac, 26));
+    v.order(Commande::deplacer(outremonde::kSac, 26, outremonde::kSac, 3));
+    CHECK(p.etat.sac.cases == before.cases);
+    // … and sorting sends nothing more there: every object is still there, the slots over hold the rest.
+    v.order(Commande::trier(outremonde::kSac));
+    CHECK(p.etat.sac.compte("clebronze") + p.etat.sac.compte("cleargent") + p.etat.sac.compte("fiole") ==
+          before.compte("clebronze") + before.compte("cleargent") + before.compte("fiole"));
+    CHECK(p.etat.sac.taille() <= 30);
+    // What a slot over holds is taken out to a free slot, or used; emptied, the slots over go, one by one.
+    while (p.etat.sac.taille() > 24) {
+        const int last = p.etat.sac.taille() - 1;
+        const int size = p.etat.sac.taille();
+        for (int i = 0; i < 24; ++i) p.etat.sac.cases[static_cast<size_t>(i)] = {};
+        v.order(Commande::deplacer(outremonde::kSac, last, outremonde::kSac, 0));
+        CHECK(!p.etat.sac.cases[0].vide());
+        v.step();
+        CHECK(p.etat.sac.taille() == size - 1);
+    }
+    CHECK(p.etat.sac.taille() == 24);
+    CHECK(p.etat.sac.accueil() == 24);
+    // A pocket is the bag's own: 30 for good; with the bonus back, 36; never over 48.
+    p.etat.sac.cases[0] = {"poche", 1};
+    v.order(Commande::utiliser(outremonde::kSac, 0));
+    CHECK(p.etat.capacite == 30);
+    p.bonusCases(6);
+    CHECK(p.etat.sac.taille() == 36);
+    p.bonusCases(1000);
+    CHECK(p.capaciteSac() == outremonde::kSacMax);
+    CHECK(p.etat.sac.taille() == outremonde::kSacMax);
+    p.bonusCases(0);
+    v.step();
+    CHECK(p.etat.sac.taille() == 30);
+    // A hostile save: no more slots held than a bag may have.
+    Json bad = p.etat.toJson();
+    bad["tenues"] = 100000;
+    CHECK(Etat::fromJson(bad, 0).sac.taille() <= outremonde::kSacMax);
+    bad["tenues"] = -5;
+    CHECK(Etat::fromJson(bad, 0).sac.taille() == 30);
+}
+
+TEST_CASE("outremonde objets: a chest without its key names the key and says where it is found, for the three kinds") {
+    const LevelData& level = world();
+    if (level.objects.empty()) return;
+    const Catalogue& cat = Catalogue::jeu();
+    const std::pair<const char*, const char*> kinds[] = {{"bois", "par terre"}, {"fer", "coffres en bois"}, {"cristal", "coffres en fer"}};
+    for (const auto& [kind, source] : kinds) {
+        const Objet* key = cat.objet(Partie::cle(kind));
+        CHECK(key != nullptr);
+        const std::string said = outremonde::sansCle(kind);
+        if (key) CHECK(said.find(key->name) != std::string::npos);
+        CHECK(said.find(source) != std::string::npos);
+        CHECK(said.size() <= 110);  // one line of the HUD's notice at its usual size
+        // In the world: Nova at such a chest with an empty bag is told so, long enough to read it, and nothing opens.
+        const LevelObject* chest = firstOf(level, outremonde::kCoffre, "sorte", kind);
+        CHECK(chest != nullptr);
+        if (!chest) continue;
+        Visite v;
+        v.settle({chest->rect.center().x, chest->rect.bottom()});
+        v.step(1, Visite::press(Action::Interact));
+        const auto& msgs = v.w->messages();
+        const auto it = std::find_if(msgs.begin(), msgs.end(), [&](const WorldMessage& m) { return m.style == WorldMessage::Style::Hint && m.text == said; });
+        CHECK(it != msgs.end());
+        if (it != msgs.end()) CHECK(it->duration >= 4.5f);
+        CHECK(v.p->etat.sac.videEntier());
+    }
+    // What the messages say is true of the world as built: bronze keys lie in rooms, wooden chests hold silver keys
+    // and some lie in rooms, iron chests hold the crystal keys.
+    std::set<std::string> lying, inWood, inIron;
+    for (const LevelObject& o : level.objects) {
+        if (o.type == outremonde::kObjet) lying.insert(o.propStr("objet"));
+        if (o.type != outremonde::kCoffre) continue;
+        const std::string kind = o.propStr("sorte");
+        for (const Pile& pile : outremonde::butin(o)) {
+            if (kind == "bois") inWood.insert(pile.id);
+            else if (kind == "fer") inIron.insert(pile.id);
+        }
+    }
+    CHECK(lying.contains("clebronze"));
+    CHECK(lying.contains("cleargent"));
+    CHECK(inWood.contains("cleargent"));
+    CHECK(inIron.contains("clecristal"));
+}
+
 TEST_CASE("outremonde objets: the world as built — chests, their keys, the shop; only what works is found or sold") {
     const LevelData& level = world();
     if (level.objects.empty()) return;
@@ -832,6 +1040,32 @@ TEST_CASE("outremonde objets: a chest opens with its key, stays open; an object 
         const int before = p.etat.bourse;
         v.order(Commande::acheter(0, i));
         CHECK((p.etat.bourse < before) == (o && o->pret));  // what does not work yet is not sold
+    }
+    // The pocket: sold while it can still be used — never one more than the bag may take, never at 48 slots.
+    {
+        const int poche = static_cast<int>(std::find(ep.articles.begin(), ep.articles.end(), "poche") - ep.articles.begin());
+        CHECK(poche < static_cast<int>(ep.articles.size()));
+        CHECK(cat.objet("poche")->prix == 500);
+        CHECK(cat.objet("carte")->prix == 200);
+        CHECK(cat.objet("balise")->prix == 150);
+        p.etat.sac = Conteneur(outremonde::kSacCases);
+        p.etat.capacite = outremonde::kSacMax - outremonde::kPocheCases;  // one pocket from the largest bag
+        p.etat.bourse = 5000;
+        v.order(Commande::acheter(0, poche));
+        CHECK(p.etat.sac.compte("poche") == 1);
+        CHECK(p.etat.bourse == 4500);
+        v.order(Commande::acheter(0, poche));  // a second one could never be used
+        CHECK(p.avis() == "Tu portes déjà les poches qu'il te faut : utilise-les depuis le sac.");
+        CHECK(p.etat.sac.compte("poche") == 1);
+        CHECK(p.etat.bourse == 4500);
+        p.etat.sac = Conteneur(outremonde::kSacMax);
+        p.etat.capacite = outremonde::kSacMax;
+        v.order(Commande::acheter(0, poche));
+        CHECK(p.avis() == "Le sac a déjà toutes ses cases.");
+        CHECK(p.etat.sac.videEntier());
+        CHECK(p.etat.bourse == 4500);
+        p.etat.capacite = outremonde::kSacCases;
+        p.etat.bourse = 100000;
     }
     // A full bag refuses the purchase and keeps the shards.
     p.etat.sac = Conteneur(outremonde::kSacCases);

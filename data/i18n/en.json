@@ -23728,6 +23728,19 @@
     "tuyau": "pipe",
     "{0} + direction": "{0} + direction",
     "{0} + direction : la roue des formes": "{0} + direction: the form wheel",
-    "À gagner sur un gardien de l'Outremonde.": "To be won from a guardian of the Otherworld."
+    "À gagner sur un gardien de l'Outremonde.": "To be won from a guardian of the Otherworld.",
+    "Balise portable : te revoici où tu l'avais posée.": "Portable beacon: here you are, back where you set it.",
+    "Balise portable posée : ton prochain retour se fera ici, une seule fois.": "Portable beacon set: your next return will be here, once only.",
+    "Carte de région : ses salles sont sur la carte de la pause (pas les cachées).": "Region map: its rooms are on the pause map (not the hidden ones).",
+    "Case en trop : on peut la vider, rien n'y entre.": "Extra slot: you can empty it, nothing goes in.",
+    "Coffre en bois : il faut une Clé de bronze. Il y en a par terre, dans d'autres salles.": "Wooden chest: you need a Bronze key. Some lie on the ground, in other rooms.",
+    "Coffre en cristal : il faut une Clé de cristal. Des coffres en fer en gardent.": "Crystal chest: you need a Crystal key. Iron chests hold some.",
+    "Coffre en fer : il faut une Clé d'argent. Des coffres en bois en gardent, quelques salles aussi.": "Iron chest: you need a Silver key. Wooden chests hold some, and so do a few rooms.",
+    "La balise portable se pose les pieds au sol.": "The portable beacon is set with both feet on the ground.",
+    "Le sac a déjà toutes ses cases.": "The bag already has all its slots.",
+    "Poche de sac : le sac a {0} cases.": "Bag pocket: the bag has {0} slots.",
+    "Pose-le dans une case libre : rien n'entre dans une case en trop.": "Put it in a free slot: nothing goes into an extra slot.",
+    "Tu as déjà lu la carte de cette région.": "You have already read this region's map.",
+    "Tu portes déjà les poches qu'il te faut : utilise-les depuis le sac.": "You already carry the pockets you need: use them from the bag."
   }
 }
