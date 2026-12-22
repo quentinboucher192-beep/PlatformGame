@@ -12,20 +12,26 @@
 
 #include "engine/audio/AudioSystem.h"
 #include "engine/core/Application.h"
+#include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "engine/input/InputTypes.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
 #include "game/content/ContentDatabase.h"
 #include "game/gameplay/Damage.h"
+#include "game/gameplay/EntityFactory.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/levels/LevelAnalyzer.h"
 #include "game/levels/ObjectTypes.h"
+#include "game/online/Replay.h"
 #include "game/outremonde/Formes.h"
 #include "game/outremonde/FormesEntities.h"
 #include "game/outremonde/FormesMonde.h"
+#include "game/outremonde/Objets.h"
 #include "game/outremonde/Outremonde.h"
+#include "game/outremonde/Partie.h"
+#include "game/powers/PowerKeys.h"
 #include "tests/TestFramework.h"
 #include "ui/screens/GameScene.h"
 #include "ui/screens/Navigation.h"
@@ -566,17 +572,16 @@ TEST_CASE("formes: the Foreuse — slow, no jump, and soft earth it digs in ever
     CHECK(p.box.x > 560.0f);
 }
 
-TEST_CASE("formes: the three objects exist for the editor — a name, a help text, a place in the palette") {
+TEST_CASE("formes: the three objects are the Outremonde's own — the game makes them, the editor and the site never list them") {
     for (const char* id : {"crevice", "wire", "soft_earth"}) {
-        const ObjectTypeInfo* t = ObjectTypes::find(id);
-        CHECK(t != nullptr);
-        if (!t) continue;
-        CHECK(!t->name.empty());
-        CHECK(t->help.size() > 20);
-        bool inPalette = false;
-        for (const PaletteEntry& e : ObjectTypes::palette()) inPalette = inPalette || e.type == id;
-        CHECK(inPalette);
+        CHECK(ObjectTypes::find(id) == nullptr);
+        for (const PaletteEntry& e : ObjectTypes::palette()) CHECK(e.type != id);
+        CHECK(EntityFactory::create(obj("x", id, {160, 700, 64, 16})) != nullptr);
     }
+    // The site's list (server/src/objectTypes.json) is written from ObjectTypes: none of them there either.
+    const auto site = FileUtil::readText(std::filesystem::path(COSMIC_SOURCE_DIR) / "server" / "src" / "objectTypes.json");
+    CHECK(site.has_value());
+    for (const char* id : {"\"crevice\"", "\"wire\"", "\"soft_earth\""}) CHECK(site->find(id) == std::string::npos);
 }
 
 TEST_CASE("formes: the Mère-Racine's den gives Mini — hung on the room, kept by the save; the Foreuse is out of reach") {
@@ -732,6 +737,500 @@ TEST_CASE("formes: every passage of the world — Nova reaches its mouth, only M
 
 // The real game loop (headless): the guardian's form arrives with the save, the badge and the wheel are drawn inside the
 // screen without covering each other, and the form taken is kept for the next visit.
+TEST_CASE("formes: the wheel points its centre again — the grace over, Form pressed again, a form not won") {
+    World env;
+    GameWorld& w = env.make(level());
+    run(w, 60);
+    Player& p = w.player();
+    p.grantForme(Forme::Mini);
+    const auto open = [&] { stepWorld(w, frame(0, 0, kForm, kForm), kDt); };
+    const auto letGo = [&] { stepWorld(w, frame(0, 0, 0, 0, kForm), kDt); };
+    const uint8_t mini = static_cast<uint8_t>(Forme::Mini);
+    wheel(w, 0, -1);
+    CHECK(p.forme() == Forme::Mini);
+    // « Sans direction : Nova » is true after a direction too: the form pointed stays so a fifth of a second (the
+    // direction and Form are never let go at the very same step), then the wheel points its centre.
+    open();
+    run(w, 4, frame(0, -1, kForm));
+    CHECK(p.formes().point == mini);
+    run(w, outremonde::kWheelGrace - 1, frame(0, 0, kForm));
+    CHECK(p.formes().point == mini);
+    stepWorld(w, frame(0, 0, kForm), kDt);
+    CHECK(p.formes().point == 0);
+    letGo();
+    CHECK(p.forme() == Forme::Nova);
+    // A direction held again before the grace ends starts it again.
+    wheel(w, 0, -1);
+    open();
+    run(w, 4, frame(0, -1, kForm));
+    run(w, outremonde::kWheelGrace - 2, frame(0, 0, kForm));
+    run(w, 2, frame(0, -1, kForm));
+    run(w, outremonde::kWheelGrace - 2, frame(0, 0, kForm));
+    CHECK(p.formes().point == mini);
+    letGo();
+    CHECK(p.forme() == Forme::Mini);
+    // Form pressed again while it is open (what the mouse writes for a click on the centre): the centre, at once.
+    open();
+    run(w, 4, frame(0, -1, kForm));
+    CHECK(p.formes().point == mini);
+    stepWorld(w, frame(0, 0, kForm, kForm), kDt);
+    CHECK(p.formes().wheel);
+    CHECK(p.formes().point == 0);
+    letGo();
+    CHECK(p.forme() == Forme::Nova);
+    // A direction towards a form she has not won points nothing (never the form pointed before).
+    wheel(w, 0, -1);
+    open();
+    run(w, 4, frame(0, -1, kForm));
+    run(w, 2, frame(1, 0, kForm));  // the Foreuse: not hers
+    CHECK(p.formes().point == 0);
+    stepWorld(w, frame(1, 0, 0, 0, kForm), kDt);
+    CHECK(p.forme() == Forme::Nova);
+    // The grace is part of the state (a replay resumed in the middle of it goes on the same).
+    World a, b;
+    GameWorld& wa = a.make(level());
+    GameWorld& wb = b.make(level());
+    for (GameWorld* g : {&wa, &wb}) {
+        g->player().grantForme(Forme::Mini);
+        run(*g, 30);
+        stepWorld(*g, frame(0, 0, kForm, kForm), kDt);
+        run(*g, 4, frame(0, -1, kForm));
+    }
+    run(wa, 3, frame(0, 0, kForm));
+    run(wb, 3, frame(0, -1, kForm));
+    CHECK(wa.player().formes().point == wb.player().formes().point);
+    CHECK(simulationStateHash(wa) != simulationStateHash(wb));
+}
+
+TEST_CASE("formes: the mouse's frames (FormesHud) — taken once the simulation points it; the centre, outside, the badge, a pause") {
+    World env;
+    GameWorld& w = env.make(level());
+    run(w, 60);
+    Player& p = w.player();
+    p.grantForme(Forme::Mini);
+    FormesHud hud;
+    // The real path of a visit: the frame GameScene makes (InputFrame::fromPlayerInput, then FormesHud::frame), stepped.
+    std::vector<InputFrame> played;
+    const auto step = [&](const PlayerInput& in = {}) {
+        played.push_back(hud.frame(InputFrame::fromPlayerInput(in), in, p));
+        stepWorld(w, played.back(), kDt);
+    };
+    const auto steps = [&](int n, const PlayerInput& in = {}) {
+        for (int i = 0; i < n; ++i) step(in);
+    };
+    PlayerInput up;
+    up.move = {0.0f, -1.0f};
+    PlayerInput key, keyDown, keyUp;
+    key.held[static_cast<int>(Action::Form)] = true;
+    keyDown = key;
+    keyDown.pressed[static_cast<int>(Action::Form)] = true;
+    keyUp.released[static_cast<int>(Action::Form)] = true;
+    const uint8_t mini = static_cast<uint8_t>(Forme::Mini);
+
+    // The badge clicked: the wheel opens and stays open, no key held.
+    hud.askBadge(p);
+    CHECK(hud.mouseHolds());
+    steps(12);
+    CHECK(p.formes().wheel);
+    // A form clicked during an impact's stop (steps the world does not play): nothing is lost — Form is let go only
+    // once the simulation's own state shows the form pointed.
+    hud.askForme(p, Forme::Mini);
+    w.hitStop(0.05f);
+    steps(4);
+    CHECK(p.forme() == Forme::Nova);
+    CHECK(p.formes().wheel);
+    steps(12);
+    CHECK(p.forme() == Forme::Mini);
+    CHECK(!p.formes().wheel);
+    CHECK(!hud.mouseHolds());
+    steps(60);
+    CHECK(!p.formes().wheel);  // and it does not open again
+    // The centre clicked after a direction was held once (Mini still pointed): Nova, not Mini.
+    hud.askBadge(p);
+    steps(3);
+    steps(3, up);
+    CHECK(p.formes().point == mini);
+    hud.askForme(p, Forme::Nova);
+    steps(8);
+    CHECK(!p.formes().wheel);
+    CHECK(p.forme() == Forme::Nova);
+    // Outside, after a direction held once: closed as it was (Nova), never on the form left pointed.
+    hud.askBadge(p);
+    steps(3);
+    steps(3, up);
+    CHECK(p.formes().point == mini);
+    hud.askOutside(p);
+    steps(8);
+    CHECK(!p.formes().wheel);
+    CHECK(p.forme() == Forme::Nova);
+    CHECK(!hud.mouseHolds());
+    // The badge clicked again: closed as it was, and it stays closed.
+    hud.askBadge(p);
+    steps(3);
+    steps(3, up);
+    hud.askBadge(p);
+    steps(8);
+    CHECK(!p.formes().wheel);
+    CHECK(p.forme() == Forme::Nova);
+    steps(60);
+    CHECK(!p.formes().wheel);
+    CHECK(!hud.mouseHolds());
+    // A form not won, clicked: nothing.
+    hud.askBadge(p);
+    steps(3);
+    hud.askForme(p, Forme::Foreuse);
+    steps(8);
+    CHECK(p.formes().wheel);
+    hud.askOutside(p);
+    steps(8);
+    CHECK(!p.formes().wheel);
+    // The key held, the pointer over Mini, the key let go: Mini (what the wheel shows is what is taken).
+    step(keyDown);
+    CHECK(p.formes().wheel);
+    hud.setHover(static_cast<int>(Forme::Mini));
+    steps(3, key);
+    CHECK(p.formes().point == mini);
+    step(keyUp);
+    CHECK(p.forme() == Forme::Mini);
+    // … and the pointer over the centre, after a direction: Nova.
+    step(keyDown);
+    hud.setHover(-1);
+    steps(3, [&] {
+        PlayerInput in = key;
+        in.move = {0.0f, -1.0f};
+        return in;
+    }());
+    CHECK(p.formes().point == mini);
+    hud.setHover(static_cast<int>(Forme::Nova));
+    steps(2, key);
+    CHECK(p.formes().point == 0);
+    step(keyUp);
+    CHECK(p.forme() == Forme::Nova);
+    hud.setHover(-1);
+    // A pause over an open wheel (the key held, Mini pointed, the key let go during the pause): the game goes on
+    // with the wheel closed on the form she was in.
+    step(keyDown);
+    steps(3, [&] {
+        PlayerInput in = key;
+        in.move = {0.0f, -1.0f};
+        return in;
+    }());
+    CHECK(p.formes().point == mini);
+    hud.interrupt(p);  // GameScene::onResume, and every frame drawn while the game is not played
+    steps(8);
+    CHECK(!p.formes().wheel);
+    CHECK(p.forme() == Forme::Nova);
+    // … and with the key still held when the game goes on: closed all the same, the key counts again once let go.
+    step(keyDown);
+    steps(3, [&] {
+        PlayerInput in = key;
+        in.move = {0.0f, -1.0f};
+        return in;
+    }());
+    hud.interrupt(p);
+    steps(30, key);
+    CHECK(!p.formes().wheel);
+    CHECK(p.forme() == Forme::Nova);
+    step(keyUp);
+    steps(3);
+    step(keyDown);
+    CHECK(p.formes().wheel);
+    step(keyUp);
+    steps(3);
+    const size_t pure = played.size();  // up to here, nothing but the frames (and one impact's stop)
+    const uint64_t hashPure = simulationStateHash(w);
+
+    // In the saddle: the badge arms nothing (the wheel does not open by itself at the dismount), the refusal shows.
+    const EnemyDefinition* d = env.content.enemy("drake_coureur");
+    CHECK(d != nullptr && d->mount.has_value());
+    CHECK(p.mountUp(w, std::make_shared<const EnemyDefinition>(*d), d->mount->hp, d->mount->stamina, p.feet(), 1.0f));
+    steps(30);
+    CHECK(!p.formeWheelAllowed());
+    CHECK(p.formes().refused <= 0.0f);
+    hud.askBadge(p);
+    CHECK(!hud.mouseHolds());
+    step();
+    CHECK(p.formes().refused > 0.0f);
+    CHECK(!p.formes().wheel);
+    steps(120);
+    CHECK(p.formes().refused <= 0.0f);
+    step(keyDown);  // the key too: refused, shown
+    CHECK(p.formes().refused > 0.0f);
+    CHECK(!p.formes().wheel);
+    step(keyUp);
+    CHECK(p.dismount(w));
+    steps(120);
+    CHECK(!p.formes().wheel);
+    CHECK(p.forme() == Forme::Nova);
+    // A blow closes the wheel the badge opened: the mouse lets go (it does not open again once the blow is over).
+    hud.askBadge(p);
+    steps(6);
+    CHECK(p.formes().wheel);
+    DamageInfo blow;
+    blow.amount = 1.0f;
+    blow.source = p.center() + Vec2{20.0f, 0.0f};
+    CHECK(p.hurt(w, blow));
+    steps(30);  // (the blow's own stop first: steps the world does not play)
+    CHECK(!p.formes().wheel);
+    CHECK(!hud.mouseHolds());
+    steps(240);
+    CHECK(!p.formes().wheel);
+    CHECK(p.forme() == Forme::Nova);
+
+    // The frames written are all there is: played again in a fresh world, they give the same visit, step for step
+    // (what a replay is), through the form's own bit.
+    bool carried = false;
+    for (const InputFrame& f : played) carried = carried || (f.held & kForm) != 0;
+    CHECK(carried);
+    World again;
+    GameWorld& w2 = again.make(level());
+    run(w2, 60);
+    w2.player().grantForme(Forme::Mini);
+    ReplayRecorder rec;
+    rec.begin("test_formes", std::string(64, 'a'), makeUuidV4(), w2.gameplaySeed());
+    for (size_t i = 0; i < pure; ++i) {
+        if (i == 12) w2.hitStop(0.05f);  // the same stop, at the same step
+        rec.recordInput(played[i]);
+        stepWorld(w2, played[i], kDt);
+        rec.tick(w2);
+    }
+    CHECK(simulationStateHash(w2) == hashPure);
+    rec.finish(w2, w2.timer().elapsed());
+    // A replay's file keeps the recorded actions only (InputFrame::kActions): the form's bit never comes out of one.
+    // A visit of the Outremonde is not recorded (no ranking there); a run of the campaign never carries the bit, and
+    // a file tampered to carry it loses it at reading.
+    const ReplayData file = rec.take();
+    CHECK(file.inputs.size() == pure);
+    std::string why;
+    const auto back = ReplayData::decode(file.encode(), &why);
+    if (!back) std::printf("  replay illisible : %s\n", why.c_str());
+    CHECK(back.has_value());
+    if (back) {
+        CHECK(back->inputs.size() == pure);
+        bool kept = false, same = true;
+        const uint32_t mask = (1u << InputFrame::kActions) - 1u;
+        for (size_t i = 0; i < pure && i < back->inputs.size(); ++i) {
+            kept = kept || ((back->inputs[i].held | back->inputs[i].pressed | back->inputs[i].released) & kForm) != 0;
+            same = same && back->inputs[i].held == (played[i].held & mask) && back->inputs[i].moveY == played[i].moveY;
+        }
+        CHECK(!kept);
+        CHECK(same);
+    }
+}
+
+TEST_CASE("formes: the quick object does not fire under the open wheel; a wire stops no ray") {
+    // (Partie::apresPas reads the frame itself: Haut + Interagir with the wheel open is the wheel's.)
+    World env;
+    GameWorld& w = env.make(level({obj("fil", "wire", {240, 760, 96, 4})}));
+    run(w, 30);
+    CHECK(w.physics().raycast({288.0f, 700.0f}, {288.0f, 790.0f}) == std::nullopt);  // down through the wire: nothing
+    CHECK(w.physics().raycast({288.0f, 700.0f}, {288.0f, 820.0f}).has_value());        // the floor under it
+    auto partie = std::make_shared<outremonde::Partie>();
+    w.outremonde = partie;
+    partie->demarrer(w, 0);
+    partie->etat.sac.ajouter(outremonde::Catalogue::jeu(), "fiole", 1);
+    partie->etat.rapide = "fiole";
+    Player& p = w.player();
+    p.grantForme(Forme::Mini);
+    p.health = 1;
+    const uint32_t interact = 1u << static_cast<int>(Action::Interact);
+    const int before = partie->etat.sac.compte("fiole");
+    CHECK(before == 1);
+    stepWorld(w, frame(0, 0, kForm, kForm), kDt);
+    CHECK(p.formes().wheel);
+    stepWorld(w, frame(0, -1, kForm | interact, interact), kDt);
+    CHECK(partie->etat.sac.compte("fiole") == before);  // not drunk: the direction pointed Mini
+    CHECK(p.formes().point == static_cast<uint8_t>(Forme::Mini));
+    stepWorld(w, frame(0, 0, 0, 0, kForm), kDt);
+    run(w, 30);
+    stepWorld(w, frame(0, -1, interact, interact), kDt);  // the wheel closed: the quick object again
+    CHECK(partie->etat.sac.compte("fiole") == before - 1);
+}
+
+TEST_CASE("formes: the phoenix feather never raises Nova inside the rock — her last ground is one that holds herself") {
+    // A wall with a pipe one tile high at the floor; behind it, a room.
+    const auto build = [] {
+        return level({obj("mur", "solid", {320, 600, 64, 184}), obj("tuyau", "crevice", {320, 784, 64, 16}, Json{{"style", "tuyau"}}),
+                      obj("plafond", "solid", {384, 760, 200, 8})});
+    };
+    const auto feather = [](GameWorld& w) {
+        auto partie = std::make_shared<outremonde::Partie>();
+        w.outremonde = partie;
+        partie->demarrer(w, 0);
+        CHECK(partie->etat.sac.ajouter(outremonde::Catalogue::jeu(), "plume", 1) == 0);  // nothing left out
+        CHECK(partie->etat.sac.compte("plume") == 1);
+        return partie;
+    };
+    const MoveOptions hers;
+    {
+        World env;
+        GameWorld& w = env.make(build());
+        auto partie = feather(w);
+        Player& p = w.player();
+        run(w, 60);
+        p.grantForme(Forme::Mini);
+        wheel(w, 0, -1);
+        CHECK(p.forme() == Forme::Mini);
+        run(w, 20);
+        const float outside = p.feet().x;
+        for (int i = 0; i < 400 && p.box.center().x < 352.0f; ++i) stepWorld(w, frame(1, 0), kDt);  // into the pipe
+        CHECK(p.box.center().x >= 352.0f);
+        CHECK(p.box.center().x < 384.0f);
+        CHECK(p.grounded());
+        const int lives = partie->etat.vies;
+        p.kill(w);
+        run(w, 400);
+        CHECK(p.alive());
+        CHECK(partie->etat.vies == lives);                      // the feather, not a life
+        CHECK(partie->etat.sac.compte("plume") == 0);
+        CHECK(p.forme() == Forme::Nova);                        // herself, where she last stood as one who fits
+        CHECK(p.feet().x < 320.0f);
+        CHECK(p.feet().x > outside - 1.0f);
+        CHECK(!w.physics().overlapsSolid(p.box, hers));
+    }
+    {
+        // No ground of hers known (the visit starts in the pipe, as Mini): she is given Mini again rather than a wall.
+        World env;
+        LevelData l = build();
+        GameWorld& w = env.make(l);
+        auto partie = feather(w);
+        Player& p = w.player();
+        p.setFormes(w, formeBit(Forme::Mini), Forme::Mini);
+        p.box = Rect::fromBottomCenter({352.0f, 800.0f}, p.box.size());
+        p.prevBox = p.box;
+        p.vel = {};
+        run(w, 30);
+        CHECK(p.grounded());
+        p.kill(w);
+        run(w, 400);
+        CHECK(p.alive());
+        CHECK(partie->etat.sac.compte("plume") == 0);
+        CHECK(p.forme() == Forme::Mini);
+        CHECK(!w.physics().overlapsSolid(p.box, p.moveOptions()));
+        CHECK(std::abs(p.feet().x - 352.0f) < 2.0f);
+    }
+    {
+        // On a wire over a pit: the ground kept is the one before the wire.
+        World env;
+        GameWorld& w = env.make(level({obj("fil", "wire", {240, 700, 160, 4}), obj("marche", "solid", {200, 700, 40, 100})}));
+        auto partie = feather(w);
+        Player& p = w.player();
+        p.setFormes(w, formeBit(Forme::Mini), Forme::Mini);
+        p.box = Rect::fromBottomCenter({220.0f, 700.0f}, p.box.size());
+        p.prevBox = p.box;
+        run(w, 30);
+        CHECK(p.grounded());
+        for (int i = 0; i < 300 && p.box.center().x < 320.0f; ++i) stepWorld(w, frame(1, 0), kDt);
+        CHECK(p.grounded());
+        CHECK(std::abs(p.box.bottom() - 700.0f) < 0.5f);  // on the wire
+        p.kill(w);
+        run(w, 400);
+        CHECK(p.alive());
+        CHECK(p.forme() == Forme::Nova);
+        CHECK(p.feet().x < 246.0f);  // on the step (its edge at most: half her width), not in the air over the pit
+        run(w, 60);
+        CHECK(std::abs(p.box.bottom() - 700.0f) < 0.5f);
+    }
+}
+
+TEST_CASE("formes: a crystal heart past the ten gives a life, and says so") {
+    World env;
+    GameWorld& w = env.make(level());
+    auto partie = std::make_shared<outremonde::Partie>();
+    w.outremonde = partie;
+    partie->demarrer(w, outremonde::kCoeursMax - outremonde::kCoeursDepart - 1);  // one short of the ten
+    Player& p = w.player();
+    run(w, 10);
+    CHECK(p.maxHealth() == outremonde::kCoeursMax - 1);
+    const int lives = partie->etat.vies;
+    p.bonusHealth += 1;  // a crystal heart taken (CollectibleEntity)
+    run(w, 2);
+    CHECK(p.maxHealth() == outremonde::kCoeursMax);
+    CHECK(partie->etat.vies == lives);  // a heart: no life
+    const int told = partie->avisCompte();
+    p.bonusHealth += 1;  // one more, past the ten (the two behind Mini's pipes, once the seven others are taken)
+    run(w, 2);
+    CHECK(p.maxHealth() == outremonde::kCoeursMax);
+    CHECK(partie->etat.vies == lives + 1);
+    CHECK(partie->avisCompte() == told + 1);
+    CHECK(partie->avis() == "Tu as déjà 10 cœurs : ce cœur de cristal devient une vie.");
+    CHECK(partie->prendModifie());
+    // At 99 lives nothing is promised.
+    partie->etat.vies = outremonde::kViesMax;
+    p.bonusHealth += 1;
+    run(w, 2);
+    CHECK(partie->etat.vies == outremonde::kViesMax);
+    CHECK(partie->avis() == "Tu as déjà 10 cœurs et 99 vies.");
+}
+
+TEST_CASE("formes: in the Outremonde the wheel's command keeps its key — a power set on it has none, and says why") {
+    ContentDatabase& c = content();
+    InputBindings base = InputBindings::defaults();
+    const SDL_Scancode formKey = base.keys[static_cast<int>(Action::Form)].front();
+    const PadBinding formPad = base.pad[static_cast<int>(Action::Form)].front();
+    CHECK(baseCommandOfKey(base, formKey).empty());  // not a command of a level of the campaign
+    CHECK(baseCommandOfKey(base, formKey, kScopeRun | kScopeOutremonde) == actionLabel(Action::Form));
+    CHECK(!baseCommandOfPad(base, formPad, kScopeRun | kScopeOutremonde).empty());
+    base.pad[static_cast<int>(Action::Form)] = {PadBinding::button(SDL_GAMEPAD_BUTTON_LEFT_PADDLE2)};  // a button no other command has
+    const PadBinding formPad2 = base.pad[static_cast<int>(Action::Form)].front();
+    CHECK(baseCommandOfPad(base, formPad2).empty());
+    CHECK(baseCommandOfPad(base, formPad2, kScopeRun | kScopeOutremonde) == actionLabel(Action::Form));
+    LevelData om = level();
+    om.id = outremonde::kLevelId;
+    om.startPowers = {"dash"};
+    LevelData other = om;
+    other.id = "ailleurs";
+    CHECK(powerKeyScope(om) == (kScopeRun | kScopeOutremonde));
+    CHECK(powerKeyScope(other) == kScopeRun);
+    PowerKeyOverrides mine;
+    mine.setKey(om.id, "dash", formKey);
+    mine.setPad(om.id, "dash", formPad2);
+    mine.setKey(other.id, "dash", formKey);
+    const PowerKeyMap there = levelPowerKeys(om, c, base, &mine), elsewhere = levelPowerKeys(other, c, base, &mine);
+    const ResolvedPowerKey* a = there.find("dash");
+    const ResolvedPowerKey* b = elsewhere.find("dash");
+    CHECK(a != nullptr && b != nullptr);
+    if (a && b) {
+        CHECK(a->key == SDL_SCANCODE_UNKNOWN);                  // the command wins…
+        CHECK(a->keyCommand == actionLabel(Action::Form));      // … and the screen of the keys says which
+        CHECK(a->padCommand == actionLabel(Action::Form));
+        CHECK(b->key == formKey);                               // anywhere else the key is the power's
+        CHECK(b->keyCommand.empty());
+    }
+    // A power moved by another one never lands on the wheel's key either.
+    LevelData many = om;
+    many.startPowers.clear();
+    for (const char* id : {"dash", "wave", "time_slow", "shield", "decoy", "grapple"})
+        if (c.power(id) && powerUsesKey(*c.power(id))) many.startPowers.push_back(id);
+    PowerKeyOverrides same;
+    for (const std::string& id : many.startPowers) same.setKey(many.id, id, SDL_SCANCODE_K);
+    for (const ResolvedPowerKey& r : levelPowerKeys(many, c, base, &same).powers) CHECK(r.key != formKey);
+}
+
+TEST_CASE("formes: a recoin is its own room wherever it touches its neighbour's cell (the smallest room holds the point)") {
+    const LevelData l = outremondeLevel();
+    if (l.objects.empty()) return;
+    const Layout lay = Layout::of(l);
+    int recoins = 0;
+    for (size_t i = 0; i < lay.rooms.size(); ++i) {
+        const outremonde::Room& r = lay.rooms[i];
+        if (r.id.rfind("recoin_", 0) != 0) continue;
+        ++recoins;
+        for (float y = r.rect.y + 4.0f; y < r.rect.bottom(); y += 8.0f)
+            for (float x = r.rect.x + 4.0f; x < r.rect.right(); x += 8.0f) CHECK(lay.roomAt({x, y}) == static_cast<int>(i));
+        // … and just outside it, the room is another one (or the rock).
+        CHECK(lay.roomAt({r.rect.x - 40.0f, r.rect.center().y}) != static_cast<int>(i));
+        CHECK(lay.roomAt({r.rect.right() + 40.0f, r.rect.center().y}) != static_cast<int>(i));
+    }
+    CHECK(recoins == 6);
+    // Every other point of the world still gives the room it gave: where two rooms hold it, the smaller.
+    for (const outremonde::Room& r : lay.rooms) {
+        const int at = lay.roomAt(r.rect.center());
+        CHECK(at >= 0);
+        if (at >= 0) CHECK(lay.rooms[static_cast<size_t>(at)].rect.w * lay.rooms[static_cast<size_t>(at)].rect.h <= r.rect.w * r.rect.h + 0.5f);
+    }
+}
+
 TEST_CASE("formes: in the game — won with the guardian, shown (badge, wheel), kept from a visit to the next") {
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
     std::error_code ec;
@@ -769,9 +1268,15 @@ TEST_CASE("formes: in the game — won with the guardian, shown (badge, wheel), 
             for (const Language lang : {Language::French, Language::English}) {
                 i18n::setLanguage(lang);
                 const std::string keys = "Direction : choisir · relâcher C / L3 : prendre la forme · sans direction : Nova";
+                const FormesHud::Layout first = FormesHud::layout(g.ui, Forme::Nova, true, keys);
                 for (int i = 0; i < outremonde::kFormes; ++i)
                     for (const bool owned : {true, false}) {
                         const FormesHud::Layout l = FormesHud::layout(g.ui, static_cast<Forme>(i), owned, keys);
+                        // Whatever form is shown, and with the mouse's last line as with the key's, the scroll and its
+                        // discs stand at the same places: what the mouse is tested against is what is drawn.
+                        CHECK(l.panel == first.panel);
+                        CHECK(l.at == first.at);
+                        CHECK(FormesHud::layout(g.ui, static_cast<Forme>(i), owned, FormesHud::keysOf(app.input(), true)).at == first.at);
                         const Rect screen{0.0f, 0.0f, g.ui.screenW(), g.ui.screenH()};
                         bool ok = screen.contains(l.panel.pos()) && l.panel.right() <= screen.w + 0.5f && l.panel.bottom() <= screen.h + 0.5f;
                         std::vector<Rect> stack{l.title};
@@ -841,6 +1346,29 @@ TEST_CASE("formes: in the game — won with the guardian, shown (badge, wheel), 
         }
         Save s = Save::load();
         CHECK(s.formes == FormesSave{});
+        // A save edited by hand to own the Foreuse, which no room of this world gives: not believed.
+        CHECK(outremonde::formesOffered(built) == formeBit(Forme::Mini));
+        s.formes.owned = formeBit(Forme::Foreuse);
+        s.formes.current = Forme::Foreuse;
+        CHECK(s.write());
+        {
+            std::unique_ptr<Scene> scene = makeOutremonde(g);
+            CHECK(scene != nullptr);
+            if (scene) {
+                GameScene* game = static_cast<GameScene*>(scene.get());
+                app.pushScene(std::move(scene));
+                app.runFrames(20);
+                CHECK(game->world() != nullptr);
+                if (game->world()) {
+                    CHECK(!game->world()->player().formes().any());
+                    CHECK(game->world()->player().forme() == Forme::Nova);
+                }
+                app.popScene();
+                app.runFrames(3);
+            }
+        }
+        s = Save::load();
+        s.formes = {};
         s.taken.insert(guardian);
         CHECK(s.write());
         for (int visit = 0; visit < 2; ++visit) {
@@ -864,20 +1392,148 @@ TEST_CASE("formes: in the game — won with the guardian, shown (badge, wheel), 
             CHECK(badge.bottom() <= g.ui.screenH());
             std::vector<Rect> taken;
             game->hud().occupied(taken);
-            for (const Rect& t : taken) CHECK(!(t.w > 0.0f && t.h > 0.0f && t.intersects(badge)));
+            for (const Rect& t : taken)  // (its own place is among them: what the bosses' floating bars keep off)
+                CHECK(t == badge || !(t.w > 0.0f && t.h > 0.0f && t.intersects(badge)));
+            // A guardian beaten before her form existed: Mini is told on arrival, once (visit 0), and never over
+            // another title — it waits for the region's name to end.
+            {
+                bool told = false, two = false;
+                for (int i = 0; i < (visit == 0 ? 900 : 300) && !told; ++i) {
+                    app.runFrames(1);
+                    int titles = 0;
+                    for (const WorldMessage& m : w->messages())
+                        if ((m.style == WorldMessage::Style::Title || m.style == WorldMessage::Style::Boss) && m.age < m.duration) {
+                            ++titles;
+                            told = told || m.text == "Forme Mini";
+                        }
+                    two = two || titles > 1;
+                }
+                CHECK(told == (visit == 0));
+                CHECK(!two);
+            }
+            const auto mouse = [&](Uint32 type, Vec2 at) {
+                SDL_Event e{};
+                e.type = type;
+                if (type == SDL_EVENT_MOUSE_MOTION) {
+                    e.motion.x = at.x;
+                    e.motion.y = at.y;
+                    e.motion.xrel = 1.0f;
+                } else {
+                    e.button.button = SDL_BUTTON_LEFT;
+                    e.button.down = type == SDL_EVENT_MOUSE_BUTTON_DOWN;
+                    e.button.x = at.x;
+                    e.button.y = at.y;
+                }
+                SDL_PushEvent(&e);
+            };
+            const auto click = [&](Vec2 at) {
+                mouse(SDL_EVENT_MOUSE_MOTION, at);
+                app.runFrames(2);
+                mouse(SDL_EVENT_MOUSE_BUTTON_DOWN, at);
+                app.runFrames(2);
+                mouse(SDL_EVENT_MOUSE_BUTTON_UP, at);
+                app.runFrames(2);
+            };
             if (visit == 0) {
                 CHECK(p.forme() == Forme::Nova);
-                CHECK(p.takeForme(*w, Forme::Mini));  // what the wheel does at the step Form is let go
+                // « Mode concentré »: no badge (the wheel still opens with its command).
+                g.settings.gameplay.focusMode = true;
+                app.runFrames(2);
+                CHECK(game->formesHud().badge().empty());
+                g.settings.gameplay.focusMode = false;
+                app.runFrames(60);  // the HUD's blocks back in their places (the badge stands clear of them)
+                CHECK(!game->formesHud().badge().empty());
+                {  // … and it stands still (it never keeps off its own place of the frame before)
+                    const Rect was = game->formesHud().badge();
+                    for (int i = 0; i < 6; ++i) {
+                        app.runFrames(1);
+                        CHECK(game->formesHud().badge() == was);
+                    }
+                }
+                // The whole path, with the mouse alone: its pointer hidden until it moves, the badge clicked, the
+                // wheel open (nothing of the arrows over it), Mini's disc under the pointer then clicked.
+                CHECK(game->hidesCursor());
+                mouse(SDL_EVENT_MOUSE_MOTION, game->formesHud().badge().center());
+                app.runFrames(2);
+                CHECK(!game->hidesCursor());
+                std::vector<Rect> avoid;
+                if (game->notificationAvoid(avoid)) {  // the banner of an invitation keeps off the badge
+                    const Rect b = game->formesHud().badge();
+                    CHECK(std::any_of(avoid.begin(), avoid.end(), [&](const Rect& r) { return r.x == b.x && r.y == b.y && r.w == b.w; }));
+                }
+                click(game->formesHud().badge().center());
+                app.runFrames(6);
+                CHECK(p.formes().wheel);
+                CHECK(game->formesHud().wheelShown());
+                CHECK(!game->hidesCursor());
+                CHECK(game->bossArrowDrawn().empty());
+                CHECK(game->enemyArrowsDrawn().empty());
+                const FormesHud::Layout l = FormesHud::layout(g.ui, Forme::Nova, true, FormesHud::keysOf(app.input(), true));
+                const Vec2 disc = l.at[static_cast<size_t>(Forme::Mini)];
+                mouse(SDL_EVENT_MOUSE_MOTION, disc);
+                app.runFrames(6);
+                CHECK(p.formes().point == static_cast<uint8_t>(Forme::Mini));  // pointed through the frames
+                CHECK(p.forme() == Forme::Nova);
+                click(disc);
                 app.runFrames(10);
+                CHECK(!p.formes().wheel);
+                CHECK(p.forme() == Forme::Mini);
+                CHECK(!game->formesHud().mouseHolds());
                 CHECK(Save::load().formes.current == Forme::Mini);
                 CHECK(Save::load().formes.owned == formeBit(Forme::Mini));
+                // The badge again, then a click outside the scroll: closed as it was.
+                click(game->formesHud().badge().center());
+                app.runFrames(6);
+                CHECK(p.formes().wheel);
+                click({g.ui.screenW() - 6.0f, g.ui.screenH() * 0.5f});
+                app.runFrames(10);
+                CHECK(!p.formes().wheel);
+                CHECK(p.forme() == Forme::Mini);
+                // … and the badge clicked twice: open, then closed — it does not open again by itself.
+                click(game->formesHud().badge().center());
+                app.runFrames(6);
+                CHECK(p.formes().wheel);
+                click(game->formesHud().badge().center());
+                app.runFrames(30);
+                CHECK(!p.formes().wheel);
+                CHECK(p.forme() == Forme::Mini);
+                // A screen over an open wheel (the pause): when the game goes on, it is closed on the form she is in.
+                click(game->formesHud().badge().center());
+                app.runFrames(6);
+                CHECK(p.formes().wheel);
+                mouse(SDL_EVENT_MOUSE_MOTION, l.at[0]);  // the centre under the pointer: Nova pointed
+                app.runFrames(6);
+                CHECK(p.formes().point == 0);
+                game->onResume();
+                app.runFrames(10);
+                CHECK(!p.formes().wheel);
+                CHECK(p.forme() == Forme::Mini);
+                // The pointer hides again once the mouse rests (2.5 s).
+                app.runFrames(240);
+                CHECK(game->hidesCursor());
+                app.popScene();
+                app.runFrames(3);
             } else {
                 CHECK(p.forme() == Forme::Mini);  // the next visit starts in it
                 CHECK(p.anim.set() != nullptr);
                 if (p.anim.set()) CHECK(p.anim.set()->frameWidth == 16);  // her own small sheet
+                // A life lost as Mini: she comes back to the balise as herself, and the save says so.
+                p.kill(*w);
+                for (int i = 0; i < 80 && app.topScene() == game; ++i) app.runFrames(5);
+                app.runFrames(40);
+                GameScene* again = dynamic_cast<GameScene*>(app.topScene());
+                CHECK(again && again != game && again->world());
+                if (again && again->world()) {
+                    CHECK(again->world()->player().forme() == Forme::Nova);
+                    CHECK(again->world()->player().formes().owns(Forme::Mini));
+                }
+                CHECK(Save::load().formes.current == Forme::Nova);
+                CHECK(Save::load().formes.owned == formeBit(Forme::Mini));
+                while (app.sceneCount() > 0) {
+                    app.popScene();
+                    app.runFrames(2);
+                }
             }
-            app.popScene();
-            app.runFrames(3);
         }
     }
     app.shutdown();

@@ -148,7 +148,7 @@ def serie(titre, prefixe, source, g, ref_om, ref_noms):
         for r, c, v, texte in ex.map(lambda c: essai_case(prefixe, source, g, c, ref_om, ref_noms), vs):
             if v is None:
                 impossibles.append(r)
-                attendu = "no way into" in texte
+                attendu = "no way into" in texte or "is kept for the delivered recoin" in texte  # étape 3: outremonde_formes.lay
                 print("%-7s IMPOSSIBLE : %s" % (r, texte))
                 if not attendu:
                     echecs.append(prefixe + r)

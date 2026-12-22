@@ -145,7 +145,7 @@ uint64_t simulationStateHash(const GameWorld& w) {
     if (const outremonde::FormeState& fs = p.formes(); fs.any() || fs.forme != 0) {
         f.i32(fs.forme);
         f.i32(fs.owned);
-        f.i32((fs.wheel ? 1 : 0) | (fs.inEarth ? 2 : 0) | (static_cast<int32_t>(fs.point) << 8));
+        f.i32((fs.wheel ? 1 : 0) | (fs.inEarth ? 2 : 0) | (static_cast<int32_t>(fs.point) << 8) | (static_cast<int32_t>(fs.idle) << 16));
     }
     // 2.155 (« Domptable »): only hashed while she rides or a creature waits, so the digests of runs without one are unchanged.
     if (const Mount* m = p.mount()) {

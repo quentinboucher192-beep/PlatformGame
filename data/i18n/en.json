@@ -23728,6 +23728,9 @@
     "tuyau": "pipe",
     "{0} + direction": "{0} + direction",
     "{0} + direction : la roue des formes": "{0} + direction: the form wheel",
-    "À gagner sur un gardien de l'Outremonde.": "To be won from a guardian of the Otherworld."
+    "À gagner sur un gardien de l'Outremonde.": "To be won from a guardian of the Otherworld.",
+    "Cliquer une forme : la prendre · cliquer ailleurs : fermer la roue": "Click a form: take it · click elsewhere: close the wheel",
+    "Tu as déjà {0} cœurs : ce cœur de cristal devient une vie.": "You already have {0} hearts: this crystal heart becomes a life.",
+    "Tu as déjà {0} cœurs et {1} vies.": "You already have {0} hearts and {1} lives."
   }
 }

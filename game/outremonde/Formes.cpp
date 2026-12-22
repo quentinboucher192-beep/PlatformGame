@@ -258,28 +258,45 @@ bool Player::renderMorph(RenderContext& ctx, Vec2 feet, bool flip) const {
     return true;
 }
 
+bool Player::formeWheelAllowed() const {
+    return controlEnabled && !mount_ && !orbiting_ && pipeHold_ <= 0.0f && state_ != PlayerState::Dash && state_ != PlayerState::Hurt &&
+           state_ != PlayerState::Dead && state_ != PlayerState::Respawn && state_ != PlayerState::Victory && state_ != PlayerState::Hidden &&
+           !movementPower();
+}
+
 void Player::stepFormes(GameWorld& w, PlayerInput& in, float dt) {
     formes_.refused = std::max(0.0f, formes_.refused - dt);
     formes_.morph = std::max(0.0f, formes_.morph - dt);
     formes_.inEarth = formes_.earthMark && formes_.current() == Forme::Foreuse;
     formes_.earthMark = false;
 
-    // The wheel: Form held opens it, a direction points a form she owns, Form let go takes it (none pointed: Nova).
-    // While it is open she does nothing else: the directions are the wheel's.
+    // The wheel: Form held opens it, a direction points a form she owns, Form let go takes what is pointed (nothing
+    // pointed: Nova). While it is open she does nothing else: the directions are the wheel's.
     const bool held = in.isHeld(Action::Form);
-    const bool can = controlEnabled && !mount_ && !orbiting_ && pipeHold_ <= 0.0f && state_ != PlayerState::Dash && state_ != PlayerState::Hurt &&
-                     state_ != PlayerState::Dead && state_ != PlayerState::Respawn && state_ != PlayerState::Victory &&
-                     state_ != PlayerState::Hidden && !movementPower();
+    const bool can = formeWheelAllowed();
+    const bool wasOpen = formes_.wheel;
     if (!formes_.wheel && held && can && formes_.any()) {
         formes_.wheel = true;
-        formes_.point = 0;
+        formes_.point = formes_.idle = 0;
+    } else if (!formes_.wheel && !can && formes_.any() && in.isPressed(Action::Form) && controlEnabled && alive() && state_ != PlayerState::Respawn &&
+               state_ != PlayerState::Victory) {
+        // Asked where it cannot open (in the saddle, during a blow, a dash…): the refusal shows (display only).
+        formes_.refused = 0.6f;
+        w.playSound("sounds/ui_error.wav", center(), 0.7f);
     }
     if (formes_.wheel) {
         if (!can) {
             formes_.wheel = false;  // a blow closes it: nothing changes
         } else {
+            if (wasOpen && in.isPressed(Action::Form)) formes_.point = formes_.idle = 0;  // pressed again: its centre
             const Forme p = outremonde::wheelPoint(in.move.x, in.move.y);
-            if (p != Forme::Nova && formes_.owns(p)) formes_.point = static_cast<uint8_t>(p);
+            if (p != Forme::Nova) {
+                // A form she does not own points nothing (the screen says « Forme inconnue »).
+                formes_.point = formes_.owns(p) ? static_cast<uint8_t>(p) : uint8_t{0};
+                formes_.idle = 0;
+            } else if (formes_.point != 0 && ++formes_.idle >= outremonde::kWheelGrace) {
+                formes_.point = formes_.idle = 0;
+            }
             if (!held) {
                 formes_.wheel = false;
                 takeForme(w, static_cast<Forme>(formes_.point));
