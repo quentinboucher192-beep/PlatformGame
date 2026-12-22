@@ -672,7 +672,7 @@
   "sounds/heart_pickup.wav": {
    "game/enemies/EnemyMechanics.cpp": 1,
    "game/gameplay/entities/PickupEntities.cpp": 1,
-   "game/outremonde/Partie.cpp": 4
+   "game/outremonde/Partie.cpp": 5
   },
   "sounds/ice_floor.wav": {
    "game/enemies/GuardianAttacks.cpp": 1
@@ -1021,7 +1021,7 @@
   "sounds/ui_error.wav": {
    "editors/enemy_editor/EnemyEditorScene.cpp": 1,
    "editors/level_editor/LevelEditorScene.cpp": 1,
-   "game/outremonde/Formes.cpp": 1,
+   "game/outremonde/Formes.cpp": 2,
    "ui/screens/AchievementsScene.cpp": 2,
    "ui/screens/BossStatsScene.cpp": 2,
    "ui/screens/BossTrainingScene.cpp": 5,

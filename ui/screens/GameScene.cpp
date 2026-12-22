@@ -1104,6 +1104,7 @@ void GameScene::onResume() {
     }
     g_.app.audio().setMusicDuck(1.0f);
     refreshPowerKeys();  // « Touches de ce niveau », the settings: maybe other keys now
+    if (opt_.outremonde && world_) omFormes_.interrupt(world_->player());  // a wheel left open closes on the form she is in
     g_.app.input().consumePlayerInput();
     if (tutorialCardOpen_) {
         // « Compris, je continue »: the run goes on (the press that closed the card dropped
@@ -1490,6 +1491,7 @@ void GameScene::drawBossArrow(const WorldView& view) {
     bossArrowRect_ = {};
     Enemy* boss = world_->activeBoss();
     if (!boss || !boss->alive() || world_->cinematic().active()) return;
+    if (world_->player().formes().wheel) return;  // Outremonde, étape 3: nothing over the open wheel of the forms
     UIContext& ui = g_.ui;
     const float W = ui.screenW(), H = ui.screenH();
     Rect onScreen = view.toScreen(boss->box);
@@ -1511,6 +1513,11 @@ void GameScene::drawBossArrow(const WorldView& view) {
     // 2.132: nor over the FPS (slid along the border away from it).
     if (const Rect& fr = fps_.rect(); fr.w > 0.0f && Rect::fromCenter(p, {ui.s(100), ui.s(100)}).intersects(fr))
         p.y = fr.center().y > H * 0.5f ? std::min(p.y, fr.y - ui.s(56)) : std::max(p.y, fr.bottom() + ui.s(56));
+    // Outremonde, étape 3: nor over the badge of Nova's form (slid along the border above it, or beside it).
+    if (const Rect& fb = omFormes_.badge(); !fb.empty() && Rect::fromCenter(p, {ui.s(126), ui.s(126)}).intersects(fb)) {
+        if (fb.y - ui.s(70) >= frame.y) p.y = fb.y - ui.s(70);
+        else p.x = std::min(frame.right(), fb.right() + ui.s(70));
+    }
     float angle = std::atan2(d.y, d.x) * 57.29578f;
     // Blinks (bright 0.32 s, dim 0.18 s) with an additive halo while bright: seen at once.
     bool bright = std::fmod(ui.time(), 0.5f) < 0.32f;
@@ -1545,6 +1552,7 @@ void GameScene::checkBossStory() {
 
 void GameScene::drawPowerNames(const WorldView& view) {
     if (world_->cinematic().active() || world_->state() == WorldState::Intro) return;
+    if (world_->player().formes().wheel) return;  // Outremonde, étape 3: nothing over the open wheel of the forms
     UIContext& ui = g_.ui;
     std::vector<PowerLabel> labels = powerLabels(ui, *world_, view, false);
     if (labels.empty()) return;
@@ -1562,6 +1570,7 @@ void GameScene::drawPowerNames(const WorldView& view) {
     if (bannerShown()) keepOut.push_back(trainingBannerRect_);
     if (opt_.challenge) keepOut.push_back({0.0f, ui.screenH() - ui.s(48), ui.screenW() * 0.5f + ui.s(30), ui.s(48)});
     if (!fps_.rect().empty()) keepOut.push_back(fps_.rect());  // 2.132: the FPS
+    if (!omFormes_.badge().empty()) keepOut.push_back(omFormes_.badge());  // Outremonde, étape 3: the form's badge
     if (powerLabelsAllowed(ui, *world_, keepOut)) drawPowerLabels(ui, std::move(labels), keepOut);
 }
 
@@ -1569,6 +1578,7 @@ void GameScene::drawEnemyArrows(const WorldView& view) {
     enemyArrowAreas_.clear();
     // Only what the player saw while playing (not the camera of a cinematic or of the intro).
     if (world_->cinematic().active() || world_->state() != WorldState::Playing) return;
+    if (world_->player().formes().wheel) return;  // Outremonde, étape 3: nothing over the open wheel of the forms
     UIContext& ui = g_.ui;
     const float W = ui.screenW(), H = ui.screenH();
     const Rect screen{0.0f, 0.0f, W, H};
@@ -1610,6 +1620,7 @@ void GameScene::drawEnemyArrows(const WorldView& view) {
         l.keepOut.push_back({0.0f, H - bh, W * 0.62f + ui.s(16), bh});
     }
     if (!fps_.rect().empty()) l.keepOut.push_back(fps_.rect());  // 2.132: the FPS
+    if (!omFormes_.badge().empty()) l.keepOut.push_back(omFormes_.badge());  // Outremonde, étape 3: the form's badge
     // A dialogue's box at the bottom (Hud::drawMessages).
     if (messagesVisible(gs))
         for (const WorldMessage& m : world_->messages())
@@ -2229,16 +2240,11 @@ void GameScene::render(float alpha) {
         if (bannerShown()) avoid.push_back(trainingBannerRect_);
         if (opt_.challenge) avoid.push_back({0.0f, ui.screenH() - ui.s(48), ui.screenW() * 0.5f + ui.s(30), ui.s(48)});
         if (!fps_.rect().empty()) avoid.push_back(fps_.rect());  // 2.132: the FPS (its place of the last frame)
+        if (!omFormes_.badge().empty()) avoid.push_back(omFormes_.badge());  // Outremonde, étape 3: the form's badge
         hud_.setWorldLabelAvoid(std::move(avoid));
     }
     // A challenge has its own rules: the level's record is no reference for it.
     hud_.render(g_.ui, *world_, view, opt_.challenge ? nullptr : g_.records.get(levelId_), g_.settings.gameplay);
-    if (opt_.outremonde) {  // étape 3: the form she is in, the wheel while it is open (clear of the HUD's blocks)
-        std::vector<Rect> taken;
-        hud_.occupied(taken);
-        omFormes_.draw(g_.ui, world_->player(), taken,
-                       g_.ui.acceptsInput() && !ended_ && world_->state() == WorldState::Playing && !world_->cinematic().active());
-    }
     // 2.132: the FPS, placed off the HUD and the banners that stay (what moves keeps off it below).
     fps_.layout(g_.ui, g_.settings.graphics.showFps, fpsTaken());
     // The ghosts' HUD: not under the results screen (nor under its notifications).
@@ -2312,6 +2318,17 @@ void GameScene::render(float alpha) {
         if (!fps_.rect().empty()) keep.push_back(fps_.rect());  // 2.132
         if (!world_->cinematic().active() && world_->state() != WorldState::Intro) session_.drawHud(g_.ui, *world_, view, std::move(keep));
     }
+    if (opt_.outremonde) {
+        // Étape 3: the form she is in, the wheel while it is open — after everything this scene draws over the world
+        // (the arrows and the powers' names keep off the badge, and are not drawn under an open wheel).
+        std::vector<Rect> taken;
+        hud_.occupied(taken);
+        // (Its own place of the frame before is among them — what the bosses' bars keep off: not in its own way.)
+        std::erase_if(taken, [was = omFormes_.badge()](const Rect& r) { return r == was; });
+        const bool film = world_->cinematic().active() || world_->state() == WorldState::Intro;
+        omFormes_.draw(g_.ui, world_->player(), taken, g_.ui.acceptsInput() && !ended_ && world_->state() == WorldState::Playing && !film,
+                       !g_.settings.gameplay.focusMode && !film);
+    }
     // The banner of an online invitation (OnlineToasts, drawn after this scene): where this frame put what matters,
     // and Nova and the boss; none over a cinematic, a story, a tutorial card or the end of the run.
     bannerAvoid_.clear();
@@ -2324,6 +2341,7 @@ void GameScene::render(float alpha) {
         bannerAvoid_.push_back(bossArrowRect_);
         bannerAvoid_.insert(bannerAvoid_.end(), enemyArrowAreas_.begin(), enemyArrowAreas_.end());
         bannerAvoid_.insert(bannerAvoid_.end(), session_.drawn().begin(), session_.drawn().end());
+        if (opt_.outremonde && !omFormes_.badge().empty()) bannerAvoid_.push_back(omFormes_.badge());  // étape 3: the form's badge
         if (bannerShown()) bannerAvoid_.push_back(trainingBannerRect_);
         bannerAvoid_.push_back(Hud::novaOnScreen(*world_, view));
         bannerAvoid_.push_back(Hud::bossOnScreen(*world_, view));
@@ -2766,7 +2784,10 @@ void GameScene::outremondeStart() {
         pl.setFormeSheets(sheets);
         sheets[0] = pl.anim.set();
         omFormes_.setSheets(sheets);
-        outremondeFormes(false);
+        // A save cannot own a form no room of this world gives (the Foreuse, until its guardian's room exists).
+        if (opt_.level) omSave_.formes.owned &= outremonde::formesOffered(*opt_.level);
+        if (!(omSave_.formes.owned & outremonde::formeBit(omSave_.formes.current))) omSave_.formes.current = outremonde::Forme::Nova;
+        outremondeFormes(false);  // a guardian beaten before her form existed: owned from now on, and told below
         pl.setFormes(*world_, omSave_.formes.owned, omSave_.formes.current);
     }
     explored_.reset(level_.bounds);
@@ -2852,6 +2873,7 @@ void GameScene::outremondeUpdate(float dt) {
     ex.total = static_cast<int>(omLayout_.rooms.size());
     ex.shardsBefore = omShards_;
     hud_.setExploration(std::move(ex));
+    outremondeFormeNews();
     outremondeFollow();
     if (omShop_ >= 0 && !ended_ && !omAgain_ && !g_.app.stackChangePending())  // leaving: the shop would hold a game destroyed
         g_.app.pushScene(makeOutremondeBoutique(g_, *this, omShop_));  // the world waits under it
@@ -2884,28 +2906,46 @@ void GameScene::outremondeOrder(uint32_t command) {
 
 bool GameScene::outremondeLeaving() const { return omAgain_ || (omPartie_ && omPartie_->suite() != outremonde::Partie::Suite::Aucune); }
 
-void GameScene::outremondeFormes(bool announce) {
+void GameScene::outremondeFormes(bool atOnce) {
     if (!opt_.level) return;
     const uint16_t earned = outremonde::formesEarned(*opt_.level, omLayout_, omSave_);
+    bool won = false;
     for (int i = 1; i < outremonde::kFormes; ++i) {
         const auto f = static_cast<outremonde::Forme>(i);
         if (!(earned & outremonde::formeBit(f)) || (omSave_.formes.owned & outremonde::formeBit(f))) continue;
         omSave_.formes.owned |= outremonde::formeBit(f);
-        if (!announce || !world_) continue;
-        world_->player().grantForme(f);
-        WorldMessage m;
-        m.style = WorldMessage::Style::Title;
-        m.text = std::format("Forme {}", outremonde::formeInfo(f).name);
-        m.subtitle = Glyphs::keyAndButton(g_.app.input(), Action::Form) + " + direction : la roue des formes";
-        m.duration = 5.0f;
-        world_->message(m);
+        omFormeNews_.push_back(f);  // told once no title is on screen (outremondeFormeNews)
+        won = true;
+        if (atOnce && world_) world_->player().grantForme(f);
     }
+    if (won && !atOnce) outremondeSave();  // on arrival: kept at once (a guardian's defeat is saved by its own event)
+}
+
+void GameScene::outremondeFormeNews() {
+    // One at a time, never over another title (« VAINCU », a region's name, « Plus de vies »): it waits for its end.
+    if (omFormeNews_.empty() || !world_ || world_->state() != WorldState::Playing || world_->cinematic().active() || omAgain_ || ended_) return;
+    const auto& shown = world_->messages();
+    if (std::any_of(shown.begin(), shown.end(), [](const WorldMessage& m) {
+            return (m.style == WorldMessage::Style::Title || m.style == WorldMessage::Style::Boss) && m.age < m.duration;
+        }))
+        return;
+    const outremonde::Forme f = omFormeNews_.front();
+    omFormeNews_.erase(omFormeNews_.begin());
+    WorldMessage m;
+    m.style = WorldMessage::Style::Title;
+    m.text = std::format("Forme {}", outremonde::formeInfo(f).name);
+    m.subtitle = Glyphs::keyAndButton(g_.app.input(), Action::Form) + " + direction : la roue des formes";
+    m.duration = 5.0f;
+    world_->message(m);
 }
 
 void GameScene::outremondeSave() {
     // The last life lost: the Seuil, however this visit ends (made again, left during the fall, the window closed).
     if (omPartie_ && omPartie_->suite() == outremonde::Partie::Suite::Seuil) omSave_.balise.clear();
     if (omPartie_) omSave_.objets = omPartie_->etat.toJson();  // 2.192: lives, purse, bag
+    // Étape 3: a life lost (the last balise, or the Seuil): she comes back as herself, whatever form she fell in.
+    if (omPartie_ && (omPartie_->suite() == outremonde::Partie::Suite::Balise || omPartie_->suite() == outremonde::Partie::Suite::Seuil))
+        omSave_.formes.current = outremonde::Forme::Nova;
     omSave_.mapCols = explored_.cols;
     omSave_.mapRows = explored_.rows;
     omSave_.map = explored_.seen;

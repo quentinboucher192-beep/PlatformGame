@@ -100,9 +100,6 @@ std::map<std::string, EntityFactory::Creator>& EntityFactory::registry() {
         {"zipline", make<ZiplineEntity>()},
         {"pipe", make<PipeEntity>()},            // 2.186
         {"hit_block", make<HitBlockEntity>()},  // 2.186
-        {"crevice", make<CreviceEntity>()},       // Outremonde, étape 3 (game/outremonde/FormesEntities.h)
-        {"wire", make<WireEntity>()},
-        {"soft_earth", make<SoftEarthEntity>()},
         {"tide", make<TideEntity>()},
         {"balance", make<BalanceEntity>()},
         {"cracked_wall", make<CrackedWallEntity>()},
@@ -111,7 +108,7 @@ std::map<std::string, EntityFactory::Creator>& EntityFactory::registry() {
         {"circuit", make<CircuitEntity>()},
         {"carry_block", make<CarryBlockEntity>()},
     };
-    static const bool omTypes = (outremonde::declarer(r), true);  // 2.192: L'Outremonde's own objects (never in the editor's list)
+    static const bool omTypes = (outremonde::declarer(r), outremonde::declarerFormes(r), true);  // 2.192: L'Outremonde's own objects (never in the editor's list)
     (void)omTypes;
     return r;
 }
