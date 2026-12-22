@@ -1,0 +1,24 @@
+{
+  "texture": "sprites/enemies/aieule_racine.png",
+  "frameWidth": 128,
+  "frameHeight": 112,
+  "pivot": [64, 112],
+  "clips": {
+    "idle": {"row": 0, "count": 8, "fps": 6, "loop": true},
+    "walk": {"row": 1, "count": 8, "fps": 8, "loop": true, "events": [{"frame": 0, "name": "footstep"}, {"frame": 4, "name": "footstep"}]},
+    "telegraph": {"row": 2, "count": 6, "durations": [0.12, 0.12, 0.14, 0.14, 0.14, 0.14], "loop": false},
+    "attack": {"row": 3, "count": 6, "durations": [0.05, 0.05, 0.06, 0.08, 0.1, 0.12], "loop": false, "events": [{"frame": 1, "name": "fire"}]},
+    "telegraph_frappe": {"row": 4, "count": 6, "durations": [0.1, 0.11, 0.12, 0.13, 0.14, 0.15], "loop": false},
+    "frappe": {"row": 5, "count": 6, "durations": [0.04, 0.04, 0.06, 0.08, 0.1, 0.12], "loop": false, "events": [{"frame": 1, "name": "hit"}]},
+    "telegraph_pousses": {"row": 6, "count": 6, "durations": [0.12, 0.13, 0.14, 0.15, 0.15, 0.16], "loop": false},
+    "pousses": {"row": 7, "count": 6, "durations": [0.04, 0.05, 0.07, 0.09, 0.11, 0.12], "loop": false, "events": [{"frame": 1, "name": "fire"}]},
+    "telegraph_coeur": {"row": 8, "count": 6, "durations": [0.1, 0.11, 0.12, 0.12, 0.12, 0.13], "loop": false},
+    "coeur": {"row": 9, "count": 6, "durations": [0.05, 0.05, 0.07, 0.08, 0.1, 0.12], "loop": false, "events": [{"frame": 1, "name": "fire"}]},
+    "telegraph_bond": {"row": 10, "count": 6, "durations": [0.08, 0.09, 0.1, 0.1, 0.11, 0.12], "loop": false},
+    "bond": {"row": 11, "count": 6, "fps": 12, "loop": true},
+    "summon": {"row": 12, "count": 6, "durations": [0.08, 0.08, 0.1, 0.1, 0.12, 0.12], "loop": false},
+    "roar": {"row": 13, "count": 8, "fps": 8, "loop": false},
+    "hurt": {"row": 14, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 15, "count": 12, "fps": 14, "loop": false}
+  }
+}

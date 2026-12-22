@@ -12,7 +12,7 @@
 
 namespace cosmic::EnemyArrows {
 
-Targets targets(GameWorld& w, const WorldView& view, const Rect& screen, Tracker& tracker) {
+Targets targets(GameWorld& w, const WorldView& view, const Rect& screen, Tracker& tracker, const std::vector<Rect>* reach) {
     Targets t;
     // 2.62.2: the enemies of the ambush being fought have arrows of their own (violet), met or
     // not; the others keep theirs (amber, those already met). The boss has its own arrow.
@@ -28,7 +28,7 @@ Targets targets(GameWorld& w, const WorldView& view, const Rect& screen, Tracker
     for (const auto& e : w.enemies())
         // 2.109: a mimic still disguised is a pickup to the eye: no arrow gives it away
         seen.push_back({e->uid(), view.toScreen(e->box), e->alive() && !e->dormant() && !e->disguised() && !e->def().isBoss && !inAmbush.count(e->uid())});
-    t.usual = tracker.update(screen, seen);
+    t.usual = tracker.update(screen, seen, reach);
     return t;
 }
 

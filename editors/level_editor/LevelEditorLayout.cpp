@@ -418,7 +418,7 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
     if (libraryCategory_ == 5 || fav)
         for (const EnemyDefinition* e : g_.content.enemies()) {
             std::string key = "e:" + e->id;
-            if ((!fav || favorites_.count(key)) && ok(e->name + " " + e->id + " " + familyLabel(e->family)))
+            if ((!fav || favorites_.count(key)) && ok(e->name + " " + e->id + " " + familyLabel(e->family) + " " + folders::enemyFolder(*e) + " " + i18n::tr(folders::enemyFolder(*e))))
                 items.push_back({1, -1, e, {}, key, fav ? cats[5] : folders::enemyFolder(*e), i18n::tr(e->name)});
         }
     if (libraryCategory_ == 6 || fav) {

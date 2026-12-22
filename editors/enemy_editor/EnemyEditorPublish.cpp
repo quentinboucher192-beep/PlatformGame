@@ -97,6 +97,13 @@ void EnemyEditorScene::drawAdminPanel(const Rect& r) {
 void EnemyEditorScene::openPublish() {
     if (!admin_ || publish_ || !access().publish) return;
     publish_ = std::make_unique<Publish>();
+    if (!work_.outremonde.empty()) {
+        // L'Outremonde plays the game's own definition, never a revision (ContentDatabase::enemyBindingOf: no campaign level).
+        // shortcut: refused here only, the server would still store a revision sent another way; refuse it there too if the site's editor ever offers to publish natives.
+        publish_->step = 6;
+        publish_->error = "Les créatures de l'Outremonde changent avec une version du jeu : une révision publiée ici ne serait pas jouée dans leur monde.";
+        return;
+    }
     // The definition exactly as it is sent and stored (its identifier: the native's).
     EnemyDefinition d = work_;
     d.id = selectedId_;

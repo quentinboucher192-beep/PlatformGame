@@ -13,6 +13,7 @@
 #include "game/outremonde/Partie.h"
 #include "ui/screens/GameScene.h"
 #include "ui/screens/PauseMenu.h"
+#include "ui/widgets/Glyphs.h"
 #include "ui/widgets/UIContext.h"
 
 namespace cosmic {
@@ -137,7 +138,7 @@ bool drawOutremondeSac(GameServices& g, GameScene& game, PauseMenu& menu, Outrem
         close = close || game.outremondeLeaving();
     };
     auto cellRect = [&](int i) { return Rect{gx + (i % cols) * (cell + cg), gy + (i / cols) * (cell + cg), cell, cell}; };
-    int clicked = -1;
+    int clicked = -1, survol = -1;  // survol: the slot under the mouse, described without being chosen
     for (int r = 0; r < rows; ++r) {
         const std::string id = "sac" + std::to_string(r);
         menu.stop(id, true);
@@ -154,7 +155,10 @@ bool drawOutremondeSac(GameServices& g, GameScene& game, PauseMenu& menu, Outrem
                 at = -1;
                 for (int c = 0; c < inRow; ++c)
                     if (ui.mouseOver(cellRect(r * cols + c))) at = r * cols + c;
-                if (at >= 0) v.col = at % cols;
+                if (at >= 0) {
+                    v.col = at % cols;
+                    survol = at;
+                }
             } else {
                 v.choisi = at;
             }
@@ -174,49 +178,75 @@ bool drawOutremondeSac(GameServices& g, GameScene& game, PauseMenu& menu, Outrem
             g.uiSound("ui_confirm", 0.5f);
         }
     }
+    // ← → from a button to the next, read once: choiceStep answers for any stop that has the focus, the one just given it too.
+    constexpr const char* kBoutons[] = {"sacuse", "sacquick", "sacsort"};
+    for (int i = 0; i < 3; ++i) {
+        if (!ui.focused(kBoutons[i])) continue;
+        if (v.tenu >= 0) v.choisi = v.tenu;  // the keys crossed other rows to come here: the buttons act on the object picked up
+        if (const int to = std::clamp(i + menu.choiceStep(kBoutons[i]), 0, 2); to != i) {
+            ui.setFocus(kBoutons[to]);
+            g.uiSound("ui_move", 0.5f);
+        }
+        break;
+    }
+    const int montre = survol >= 0 ? survol : v.choisi;
     for (int i = 0; i < n; ++i) {
         const Pile& pile = p->etat.sac.cases[static_cast<size_t>(i)];
-        dessinerCase(ui, cat, pile, cellRect(i), i == v.choisi, i == v.tenu, !pile.vide() && pile.id == p->etat.rapide, ui.time());
+        dessinerCase(ui, cat, pile, cellRect(i), i == montre, i == v.tenu, !pile.vide() && pile.id == p->etat.rapide, ui.time());
     }
     (void)gridW;
 
-    // The chosen slot: its name, what it does (two lines at most), then the last notice.
+    // The slot shown: its name, what it does (two lines at most), then where the object held can go, the last notice or the
+    // keys of the quick object.
     float y = gy + rows * cell + (rows - 1) * cg + gap;
-    const Pile chosen = p->etat.sac.cases[static_cast<size_t>(v.choisi)];
-    const Objet* o = chosen.vide() ? nullptr : cat.objet(chosen.id);
     {
+        const Pile& pile = p->etat.sac.cases[static_cast<size_t>(montre)];
+        const Objet* o = pile.vide() ? nullptr : cat.objet(pile.id);
         std::string name = o ? o->name : std::string("Case vide");
         ligne(ui, name, {area.x, y + nameH * 0.5f}, nfs, area.w, o ? ui.theme().text : ui.theme().textDim, FontFace::Bold);
         y += nameH;
-        const std::string desc = v.tenu >= 0 ? std::string("Choisis une case : l'objet s'y pose, s'empile ou change de place avec un autre.")
-                                 : o         ? o->description
-                                             : std::string("Choisis un objet pour le déplacer, l'utiliser ou en faire ton objet rapide.");
-        const Color dc = v.tenu >= 0 ? kOr : ui.theme().textDim;
+        const std::string desc = o             ? o->description
+                                 : v.tenu >= 0 ? std::string()
+                                               : std::string("Choisis un objet pour le déplacer, l'utiliser ou en faire ton objet rapide.");
+        const Color dc = ui.theme().textDim;
         if (ui.text().measureWrapped(desc, FontFace::Body, ui.s(dfs), area.w).y <= 2.0f * lineH + 1.0f) ui.labelWrapped(desc, {area.x, y}, area.w, dfs, dc);
         else ligne(ui, desc, {area.x, y + lineH * 0.5f}, dfs, area.w, dc);
         y += 2.0f * lineH;
-        if (p->avisCompte() != v.avis) ligne(ui, p->avis(), {area.x, y + lineH * 0.5f}, dfs, area.w, ui.theme().warm);
+        const Vec2 at{area.x, y + lineH * 0.5f};
+        if (v.tenu >= 0) {
+            ligne(ui, "Choisis une case : l'objet s'y pose, s'empile ou change de place avec un autre.", at, dfs, area.w, kOr);
+        } else if (p->avisCompte() != v.avis) {
+            ligne(ui, p->avis(), at, dfs, area.w, ui.theme().warm);
+        } else if (o && o->id == p->etat.rapide) {
+            const float kw = Glyphs::drawKeys(ui, {Action::MoveUp, Action::Interact}, at, lineH) + gap;
+            ligne(ui, "pour l'utiliser en jeu", {at.x + kw, at.y}, dfs, area.w - kw, ui.theme().textDim);
+        }
         y += lineH + gap;
     }
 
     // The buttons: use it, make it the quick object (Haut + Interagir in the world), sort the bag.
+    const Pile chosen = p->etat.sac.cases[static_cast<size_t>(v.choisi)];
+    const Objet* o = chosen.vide() ? nullptr : cat.objet(chosen.id);
     const bool usable = o && !o->usage.empty();
-    const bool isQuick = o && o->id == p->etat.rapide;
+    // An empty slot offers to remove a quick object used up: no slot holds it any more.
+    const bool isQuick = !p->etat.rapide.empty() && (o ? o->id == p->etat.rapide : p->etat.sac.compte(p->etat.rapide) == 0);
     const float bw = (area.w - 2.0f * gap) / 3.0f;
     const Rect b0{area.x, y, bw, btnH}, b1{area.x + bw + gap, y, bw, btnH}, b2{area.x + 2.0f * (bw + gap), y, bw, btnH};
-    menu.stop("sacuse");
+    menu.stop("sacuse", true);
     if (bouton(ui, "sacuse", b0, "Utiliser", usable, bfs)) {
-        const int before = p->avisCompte();
+        const int before = p->etat.sac.compte(chosen.id);
         v.tenu = -1;
         order(Commande::utiliser(outremonde::kSac, v.choisi));
-        g.uiSound(p->avisCompte() != before || close ? "ui_confirm" : "ui_back", 0.6f);
+        g.uiSound(p->etat.sac.compte(chosen.id) < before ? "ui_confirm" : "ui_back", 0.6f);
     }
-    menu.stop("sacquick");
+    menu.stop("sacquick", true);
     if (bouton(ui, "sacquick", b1, isQuick ? "Retirer l'objet rapide" : "Objet rapide", usable || isQuick, bfs)) {
+        v.tenu = -1;  // put down, as the two other buttons do: the line under the description shows its keys at once
         order(Commande::rapide(isQuick ? 255 : v.choisi));
+        v.avis = p->avisCompte();  // the line under the description: its keys, not an older notice
         g.uiSound("ui_confirm", 0.6f);
     }
-    menu.stop("sacsort");
+    menu.stop("sacsort", true);
     if (bouton(ui, "sacsort", b2, "Trier", true, bfs)) {
         v.tenu = -1;
         order(Commande::trier(outremonde::kSac));

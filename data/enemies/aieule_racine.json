@@ -1,0 +1,314 @@
+{
+  "format": "cosmic.enemy",
+  "id": "aieule_racine",
+  "name": "L'Aïeule-Racine",
+  "description": "Le plus vieil arbre de l'Outremonde : elle dort sous son manteau de feuilles, et toute la forêt pendue pousse de sa sève.",
+  "family": "miniboss",
+  "animation": "animations/aieule_racine.json",
+  "size": [
+    58,
+    66
+  ],
+  "scale": 1.0,
+  "hp": 130,
+  "contactDamage": 2,
+  "speed": 40,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 360,
+  "attackRange": 150,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 150,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "frappe_racine",
+      "name": "Frappe-racine",
+      "type": "slam",
+      "damage": 2,
+      "range": 130,
+      "telegraph": 0.75,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph_frappe",
+      "attackAnim": "frappe",
+      "projectileSpeed": 190,
+      "knockback": 240
+    },
+    {
+      "id": "pousses",
+      "name": "Pousses vives",
+      "type": "eruption",
+      "damage": 1,
+      "range": 620,
+      "telegraph": 0.85,
+      "active": 0.3,
+      "recover": 0.55,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph_pousses",
+      "attackAnim": "pousses",
+      "projectileSpeed": 155,
+      "gravity": 200,
+      "count": 5,
+      "spread": 34,
+      "lead": 0.7,
+      "projectileRadius": 6,
+      "knockback": 200,
+      "projectile": "pousse",
+      "warningEffect": "eruption_warning_spore",
+      "eruptionEffect": "crumble_debris",
+      "hitEffect": "slam_dust"
+    },
+    {
+      "id": "pluie_samares",
+      "name": "Pluie de samares",
+      "type": "rain",
+      "damage": 1,
+      "range": 640,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 70,
+      "count": 7,
+      "spread": 42,
+      "lead": 0.8,
+      "rainHeight": 100,
+      "knockback": 150,
+      "projectile": "samare",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "warningEffect": "eruption_warning_spore",
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "bulles_de_seve",
+      "name": "Bulles de sève",
+      "type": "spread",
+      "damage": 1,
+      "range": 420,
+      "telegraph": 0.7,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph_coeur",
+      "attackAnim": "coeur",
+      "projectileSpeed": 110,
+      "gravity": -30,
+      "count": 3,
+      "spread": 10,
+      "projectileRadius": 6,
+      "origin": [
+        30,
+        -14
+      ],
+      "knockback": 170,
+      "projectile": "bulle_seve",
+      "hitEffect": "splash_water",
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "arrachement",
+      "name": "Arrachement",
+      "type": "leap",
+      "damage": 2,
+      "range": 560,
+      "telegraph": 0.6,
+      "active": 1.6,
+      "recover": 0.6,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph_bond",
+      "attackAnim": "bond",
+      "minRange": 60,
+      "projectileSpeed": 200,
+      "lead": 0.9,
+      "leapTime": 0.8,
+      "knockback": 260
+    },
+    {
+      "id": "eclosion",
+      "name": "Éclosion",
+      "type": "summon",
+      "damage": 0,
+      "range": 900,
+      "telegraph": 0.9,
+      "active": 0.4,
+      "recover": 0.8,
+      "cooldown": 11,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "summon",
+      "summonId": "radicelle",
+      "summonCount": 2,
+      "maxSummoned": 4
+    },
+    {
+      "id": "nuee_aigrettes",
+      "name": "Nuée d'aigrettes",
+      "type": "projectile",
+      "damage": 1,
+      "range": 400,
+      "telegraph": 0.9,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 8.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 60,
+      "projectileSpeed": 70,
+      "count": 3,
+      "spread": 35,
+      "homing": 2.4,
+      "homingTime": 3.5,
+      "origin": [
+        18,
+        -100
+      ],
+      "knockback": 150,
+      "projectile": "aigrette",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2,
+    "wave": 1.2
+  },
+  "rewards": {
+    "score": 5000,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffc24a",
+    "radius": 110
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/boss_roar.wav"
+  },
+  "boss": {
+    "title": "L'AÏEULE-RACINE, CŒUR DE SÈVE",
+    "barColor": "#ffc24a",
+    "enrageTime": 75,
+    "phases": [
+      {
+        "name": "Sève dormante",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "frappe_racine",
+          "pousses",
+          "pluie_samares",
+          "bulles_de_seve"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#7cf0a8"
+      },
+      {
+        "name": "Floraison",
+        "hpThreshold": 0.66,
+        "attacks": [
+          "frappe_racine",
+          "pousses",
+          "pluie_samares",
+          "bulles_de_seve",
+          "arrachement",
+          "eclosion"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.9,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "L'Aïeule-Racine fleurit : ses rejetons sortent de terre !",
+        "summonOnEnter": true,
+        "lightColor": "#ff7cc0"
+      },
+      {
+        "name": "Sève ardente",
+        "hpThreshold": 0.33,
+        "attacks": [
+          "frappe_racine",
+          "pousses",
+          "pluie_samares",
+          "bulles_de_seve",
+          "arrachement",
+          "eclosion",
+          "nuee_aigrettes"
+        ],
+        "speedMultiplier": 1.2,
+        "cooldownMultiplier": 0.8,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La sève de l'Aïeule-Racine s'embrase !",
+        "lightColor": "#ffc24a"
+      }
+    ]
+  },
+  "parts": {
+    "profile": "rig",
+    "roles": {
+      "cœur": {
+        "role": "weak",
+        "damage": 2
+      },
+      "tête": {
+        "role": "weak",
+        "damage": 2
+      },
+      "corps": {
+        "role": "normal",
+        "damage": 1
+      },
+      "bras": {
+        "role": "normal",
+        "damage": 1,
+        "hurtDuring": [
+          "frappe_racine"
+        ]
+      },
+      "racines": {
+        "role": "normal",
+        "damage": 1
+      },
+      "feuilles": {
+        "role": "armour",
+        "damage": 0.5
+      }
+    }
+  },
+  "partsFromVersion": 17,
+  "outremonde": "racines"
+}

@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <set>
+#include <sstream>
 
 #include "engine/audio/AudioSystem.h"
 #include "engine/core/Application.h"
@@ -276,6 +277,72 @@ TEST_CASE("outremonde: the world as built — rooms, regions, what is kept, no g
         ++rewards;
     }
     CHECK(rewards >= guardians);
+}
+
+// The players' saves name what they took: tools/levelgen/outremonde.py refuses to write a world that lost one of the ids of
+// its list, but says nothing of those the list does not know (emptied, cut short, not made again at the last release).
+TEST_CASE("outremonde: around a room, the rooms touching it and no farther (2.192, the enemies' arrows)") {
+    Layout lay;
+    // A row of three, one above the second, a wide one under the first two.
+    lay.rooms = {{"a", "r", "salle", {0.0f, 0.0f, 100.0f, 50.0f}},   {"b", "r", "salle", {100.0f, 0.0f, 100.0f, 50.0f}},
+                 {"c", "r", "salle", {200.0f, 0.0f, 100.0f, 50.0f}}, {"d", "r", "salle", {100.0f, -50.0f, 100.0f, 50.0f}},
+                 {"e", "r", "salle", {0.0f, 50.0f, 200.0f, 50.0f}}};
+    // The ids of the rooms within reach, in the layout's order.
+    auto ids = [](const Layout& l, const std::string& id, int steps) {
+        std::string out;
+        int at = -1;
+        for (size_t i = 0; i < l.rooms.size(); ++i)
+            if (l.rooms[i].id == id) at = static_cast<int>(i);
+        if (at < 0) return std::string("?");
+        for (const Rect& r : l.around(at, steps))
+            for (const auto& room : l.rooms)
+                if (room.rect.x == r.x && room.rect.y == r.y && room.rect.w == r.w && room.rect.h == r.h) out += room.id + " ";
+        return out;
+    };
+    CHECK(ids(lay, "a", 1) == "a b d e ");    // b, d by its corner, e: not c
+    CHECK(ids(lay, "b", 1) == "a b c d e ");  // all of them
+    CHECK(ids(lay, "c", 1) == "b c d e ");    // e by its corner — and a, which the wide e touches, stays out
+    CHECK(ids(lay, "a", 0) == "a ");          // no step: the room alone
+    CHECK(ids(lay, "a", 2) == "a b c d e ");  // two rooms away: c too
+    // The world as built. Beside the double room of the Seuil, the rooms two away stay out of reach (a box around the
+    // neighbours held them): from r2_1, which touches the Seuil by a corner, r0_1 and r0_2 come only at two rooms.
+    const Layout built = Layout::of(world());
+    const std::string one = ids(built, "r2_1", 1), two = ids(built, "r2_1", 2);
+    CHECK(one.find("seuil ") != std::string::npos);
+    CHECK(one.find("r1_1 ") != std::string::npos);
+    CHECK(one.find("r0_1 ") == std::string::npos);
+    CHECK(one.find("r0_2 ") == std::string::npos);
+    CHECK(two.find("r0_1 ") != std::string::npos);
+    CHECK(two.find("r0_2 ") != std::string::npos);
+    // Everywhere: at one room, the room itself and only rooms touching it.
+    for (size_t i = 0; i < built.rooms.size(); ++i) {
+        const Rect touch = built.rooms[i].rect.expanded(1.0f);
+        const std::vector<Rect> reach = built.around(static_cast<int>(i));
+        bool ok = !reach.empty() && reach.size() <= 9;
+        for (const Rect& r : reach) ok = ok && r.intersects(touch);
+        if (!ok) std::printf("around %s: %zu rooms\n", built.rooms[i].id.c_str(), reach.size());
+        CHECK(ok);
+    }
+}
+
+TEST_CASE("outremonde: tools/levelgen/outremonde_kept.txt lists exactly what the saves can name in this world") {
+    const LevelData level = world();
+    const auto text = FileUtil::readText(std::filesystem::path(COSMIC_SOURCE_DIR) / "tools" / "levelgen" / "outremonde_kept.txt");
+    CHECK(text.has_value());
+    std::set<std::string> listed, built;  // "id type"
+    std::istringstream in(*text);
+    for (std::string id, type; in >> id >> type;) listed.insert(id + " " + type);
+    for (const LevelObject& o : level.objects)
+        if (outremonde::keptOnceTaken(o) || o.type == "checkpoint") built.insert(o.id + " " + o.type);
+    int wrong = 0;
+    for (const std::string& s : built)
+        if (!listed.contains(s) && ++wrong <= 12) std::printf("  absent de la liste : %s\n", s.c_str());
+    for (const std::string& s : listed)
+        if (!built.contains(s) && ++wrong <= 12) std::printf("  absent du monde : %s\n", s.c_str());
+    if (wrong)
+        std::printf("  %d écarts : ajouter la grille livrée à DELIVERED, puis python3 tools/levelgen/outremonde.py --freeze\n", wrong);
+    CHECK(!built.empty());
+    CHECK(listed == built);
 }
 
 TEST_CASE("outremonde: a visit starts from what was found — taken things gone, powers carried, the last balise") {

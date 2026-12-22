@@ -268,7 +268,7 @@ TEST_CASE("statistics (2.84): every level of the campaign and every boss with st
     CHECK(bs.size() == bosses.size());
     int count = 0;
     for (const EnemyDefinition* d : g.content.enemies())
-        if (d->isBoss && !d->tutorial) {
+        if (d->isBoss && !d->tutorial && d->outremonde.empty()) {  // L'Outremonde's guardians: not in the statistics
             ++count;
             CHECK(bs.count(d->id) == 1);
         }

@@ -1,0 +1,92 @@
+{
+  "format": "cosmic.enemy",
+  "id": "akene",
+  "name": "Akène",
+  "description": "Une haute tige coiffée d'une aigrette : elle souffle une graine qui te suit lentement, longtemps.",
+  "family": "caster",
+  "animation": "animations/akene.json",
+  "size": [
+    12,
+    44
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 34,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 0,
+  "detectionRange": 200,
+  "attackRange": 190,
+  "loseRange": 256,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 130,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "aigrette",
+      "name": "Aigrette chercheuse",
+      "type": "projectile",
+      "damage": 1,
+      "range": 190,
+      "telegraph": 0.8,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 3.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 36,
+      "projectileSpeed": 45,
+      "count": 1,
+      "spread": 0,
+      "homing": 3.2,
+      "homingTime": 2.6,
+      "origin": [
+        6,
+        -40
+      ],
+      "knockback": 150,
+      "projectile": "aigrette",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": 1.5
+  },
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7cc0",
+    "radius": 34
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "racines"
+}

@@ -14,6 +14,7 @@
 #include <string>
 #include <vector>
 
+#include "editors/shared/EditorExplorer.h"
 #include "engine/core/Application.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
@@ -197,6 +198,15 @@ TEST_CASE("folder list: an enemy's folder is its family or « Boss », in the ed
     const auto& order = folders::enemyFolderOrder();
     CHECK(order.size() == static_cast<size_t>(EnemyFamily::Count) + 1);
     CHECK(order.front() == "Créature terrestre" && order.back() == "Boss");
+    // A native of L'Outremonde, its guardian too: its region's folder, outside the order (so after the others).
+    d.outremonde = "racines";
+    CHECK(folders::enemyFolder(d) == "Outremonde › Racines suspendues");
+    d.isBoss = false;
+    CHECK(folders::enemyFolder(d) == "Outremonde › Racines suspendues");
+    for (const std::string& f : order) CHECK(f != folders::enemyFolder(d));
+    CHECK(explorer::validFolderPath(folders::enemyFolder(d)) && explorer::parentOf(folders::enemyFolder(d)).empty());  // one folder of the enemy editor's explorer
+    d.outremonde = "region_sans_nom";
+    CHECK(folders::enemyFolder(d) == "Outremonde");
     // The decor: each atlas of the game its world, in their order; another atlas its own name.
     std::vector<std::string> worlds;
     for (const std::string& a : DecorAtlas::builtinAtlases()) worlds.push_back(DecorAtlas::worldOf(a));

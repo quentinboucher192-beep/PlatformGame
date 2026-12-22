@@ -1,0 +1,14 @@
+{
+  "texture": "sprites/enemies/marcotte.png",
+  "frameWidth": 48,
+  "frameHeight": 32,
+  "pivot": [24, 32],
+  "clips": {
+    "idle": {"row": 0, "count": 4, "fps": 5, "loop": true},
+    "walk": {"row": 1, "count": 6, "fps": 8, "loop": true, "events": [{"frame": 2, "name": "footstep"}, {"frame": 4, "name": "footstep"}]},
+    "telegraph": {"row": 2, "count": 5, "durations": [0.14, 0.14, 0.16, 0.18, 0.2], "loop": false},
+    "attack": {"row": 3, "count": 4, "durations": [0.06, 0.08, 0.1, 0.14], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "hurt": {"row": 4, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 5, "count": 6, "fps": 10, "loop": false}
+  }
+}

@@ -88,7 +88,8 @@ const State& shared();
 void setOpen(const std::string& list, const std::string& folder, bool open);
 inline bool isOpen(const std::string& list, const std::string& folder) { return shared().isOpen(list, folder); }
 
-/// An enemy's folder: « Boss » for a boss, else its family (Créature terrestre, Robot, …, Mini-boss).
+/// An enemy's folder: « Boss » for a boss, else its family (Créature terrestre, Robot, …, Mini-boss). A native of
+/// L'Outremonde, boss or not: « Outremonde › <its region> », outside enemyFolderOrder() (after the others).
 std::string enemyFolder(const EnemyDefinition& d);
 /// The order of those folders: the families in the order of the editor's « Famille », then « Boss ».
 const std::vector<std::string>& enemyFolderOrder();

@@ -109,6 +109,16 @@ TEST_CASE("raid arrows (2.72): in a raid world, an enemy met then out of view ha
     EnemyArrows::Layout l;
     l.screen = screen;
     CHECK(!EnemyArrows::layout(l, t.usual).empty());
+    // 2.192: it is more than one screen away — no arrow towards it with a reach of one room, its arrow with two
+    // (the others met with it may be nearer: only its own box is looked for).
+    const std::vector<Rect> one{EnemyArrows::around(screen, 1)}, two{EnemyArrows::around(screen, 2)};
+    const Rect its = away.toScreen(target->box);
+    auto pointed = [&](const std::vector<Rect>& boxes) {
+        return std::any_of(boxes.begin(), boxes.end(), [&](const Rect& r) { return r.x == its.x && r.y == its.y; });
+    };
+    CHECK(pointed(t.usual));
+    CHECK(!pointed(EnemyArrows::targets(b, away, screen, met, &one).usual));
+    CHECK(pointed(EnemyArrows::targets(b, away, screen, met, &two).usual));
     // The Épaule's arena under way: its enemies point at it in violet, met or not.
     raid::RaidRun run(s.ws(), bras(), raid::kMaxInstancePlayers);
     CHECK(run.begin(0, 1));
@@ -125,6 +135,7 @@ TEST_CASE("raid arrows (2.72): in a raid world, an enemy met then out of view ha
     WorldView far{arena->box.center() + Vec2{9000.0f, 0.0f}, 1.0f, 1920, 1080, {}};
     EnemyArrows::Tracker fresh;
     CHECK(!EnemyArrows::targets(w, far, screen, fresh).ambush.empty());
+    CHECK(!EnemyArrows::targets(w, far, screen, fresh, &one).ambush.empty());  // 2.192: whatever the reach
     // The raids' layout shows them unless the player turns them off.
     CHECK(RaidHudLayout{}.arrows);
 }

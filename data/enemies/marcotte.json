@@ -1,0 +1,86 @@
+{
+  "format": "cosmic.enemy",
+  "id": "marcotte",
+  "name": "Marcotte",
+  "description": "Une racine arquée qui avance comme une chenille : elle plonge la tête dans le sol et fait jaillir des pousses sous tes pieds.",
+  "family": "caster",
+  "animation": "animations/marcotte.json",
+  "size": [
+    26,
+    18
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 30,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 0.3,
+  "detectionRange": 190,
+  "attackRange": 140,
+  "loseRange": 256,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pousses",
+      "name": "Pousses vives",
+      "type": "eruption",
+      "damage": 1,
+      "range": 140,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 30,
+      "projectileSpeed": 150,
+      "gravity": 205,
+      "count": 3,
+      "spread": 28,
+      "lead": 0.18,
+      "projectileRadius": 5,
+      "knockback": 170,
+      "projectile": "pousse",
+      "warningEffect": "eruption_warning_spore",
+      "eruptionEffect": "crumble_debris",
+      "hitEffect": "slam_dust"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffc24a",
+    "radius": 30
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/burrow.wav"
+  },
+  "outremonde": "racines"
+}

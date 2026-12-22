@@ -181,7 +181,7 @@ ul{margin:.3em 0 .8em;padding-left:1.2em}li{margin:.25em 0}
 <h2>Vies, cœurs et éclats</h2>
 <ul>
 <li><b>Les cœurs</b> sont la santé, comme dans la campagne : 3 au départ, jusqu'à 10 avec les réceptacles (un réceptacle entier, ou 4 fragments de réceptacle).</li>
-<li><b>Les vies</b> sont les essais : 5 au départ, 9 au maximum. On perd une vie quand les cœurs tombent à zéro, et on repart de la dernière balise touchée.</li>
+<li><b>Les vies</b> sont les essais : 5 au départ, 99 au maximum (à 99, Nova porte une couronne d'étoiles, quelle que soit sa forme). On perd une vie quand les cœurs tombent à zéro, et on repart de la dernière balise touchée.</li>
 <li><b>Tous les 100 éclats ramassés : +1 vie.</b> Le compteur suit les éclats ramassés, pas ceux qu'on garde : dépenser en boutique ne retarde jamais la prochaine vie.</li>
 <li><b>Autres vies</b> : l'Étoile de vie (+1), la Plume du phénix (on se relève sur place, une fois), et la fontaine de la base remet les cœurs au maximum.</li>
 <li><b>À 0 vie</b> : retour au Seuil avec 5 vies ; on perd la moitié des éclats de la bourse et les objets du sac non déposés restent par terre, à récupérer là où on est tombé. La carte, les coffres de la base, les pouvoirs et les formes ne se perdent jamais.</li>
@@ -350,7 +350,7 @@ const IT=[
 // cat, id, name, icon, colors | sprite, effect, where, price, stack
 ['Soins et vies','fiole','Fiole de soin',['flask','#ff8fa3','#ff5d73'],'Rend 1 cœur.','Épicerie, coffres',30,10],
 ['Soins et vies','gfiole','Grande fiole',['flask','#ffd0dc','#ff3b67'],'Rend tous les cœurs.','Épicerie, coffres en fer',120,5],
-['Soins et vies','etoile','Étoile de vie',['star','#ffe27a','#f2a33a'],'+1 vie (9 au plus).','Marchand errant, salles cachées',400,9],
+['Soins et vies','etoile','Étoile de vie',['star','#ffe27a','#f2a33a'],'+1 vie (99 au plus).','Marchand errant, salles cachées',400,9],
 ['Soins et vies','plume','Plume du phénix',['feather','#ff9f43','#ff5d73'],'À la perte d\'une vie, on se relève sur place avec 1 cœur. Une seule à la fois.','Marchand errant, boss cachés',600,1],
 ['Soins et vies','recep','Réceptacle de cœur',{img:'heart_container'},'+1 cœur au maximum, pour toujours (10 au plus).','Gardiens, salles cachées',null,1],
 ['Soins et vies','frecep','Fragment de réceptacle',['heart_frag','',''],'4 fragments font un réceptacle.','Coffres en cristal, énigmes',null,4],
@@ -512,10 +512,10 @@ $('#lifebar').innerHTML=`<span class="grp" title="Cœurs">${hearts}</span><span 
 $('#lifebar').querySelectorAll('img').forEach(i=>{if(!i.style.width)i.style.width='28px'});
 $('#bheal').disabled=!countBag('fiole')&&!countBag('gfiole');$('#bstar').disabled=!countBag('etoile');}
 const say=t=>{$('#lifelog').textContent=t};
-$('#b10').onclick=()=>{const before=Math.floor(S.picked/100);S.picked+=10;S.wallet+=10;let t=`+10 éclats (${S.picked} ramassés).`;if(Math.floor(S.picked/100)>before){if(S.lives<9){S.lives++;t+=' 100 de plus : +1 vie !'}else t+=' 100 de plus, mais déjà 9 vies.'}say(t);renderInv()};
+$('#b10').onclick=()=>{const before=Math.floor(S.picked/100);S.picked+=10;S.wallet+=10;let t=`+10 éclats (${S.picked} ramassés).`;if(Math.floor(S.picked/100)>before){if(S.lives<99){S.lives++;t+=' 100 de plus : +1 vie !'}else t+=' 100 de plus, mais déjà 99 vies.'}say(t);renderInv()};
 $('#bhit').onclick=()=>{S.hearts--;let t='Aïe : −1 cœur.';if(S.hearts<=0){S.lives--;if(S.lives<=0){S.lives=5;S.wallet=Math.floor(S.wallet/2);t='Plus de vies : retour au Seuil avec 5 vies, la moitié de la bourse perdue ; le sac attend là où Nova est tombée.'}else t=`Plus de cœurs : −1 vie, retour à la dernière balise (${S.lives} vies).`;S.hearts=S.maxHearts}say(t);renderInv()};
 $('#bheal').onclick=()=>{if(S.hearts>=S.maxHearts){say('Les cœurs sont déjà pleins.');return}if(takeBag('fiole')){S.hearts++;say('Fiole de soin bue : +1 cœur.')}else if(takeBag('gfiole')){S.hearts=S.maxHearts;say('Grande fiole bue : tous les cœurs.')}renderInv()};
-$('#bstar').onclick=()=>{if(S.lives>=9){say('Déjà 9 vies.');return}if(takeBag('etoile')){S.lives++;say('Étoile de vie : +1 vie.')}renderInv()};
+$('#bstar').onclick=()=>{if(S.lives>=99){say('Déjà 99 vies.');return}if(takeBag('etoile')){S.lives++;say('Étoile de vie : +1 vie.')}renderInv()};
 $('#breset').onclick=()=>{S.lives=5;S.hearts=S.maxHearts=3;S.picked=0;say('5 vies, 3 cœurs, aucun éclat.');renderInv()};
 
 // ---------- base ----------

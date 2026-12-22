@@ -24,6 +24,7 @@ void GameRenderer::build(Renderer& r, ResourceManager& res, const GameWorld& wor
     parallax_.load(res, lvl.background, lvl.bounds.center().y);
     terrain_.build(r, res, lvl);
     projectiles_ = res.animation("animations/projectiles.json");
+    moreProjectiles_ = res.animationIfExists(kMoreProjectiles);
     ringTex_ = res.texture("textures/fx/ring.png", false);
 }
 
@@ -32,6 +33,7 @@ void GameRenderer::buildProgressive(ResourceManager& res, const GameWorld& world
     parallax_.load(res, lvl.background, lvl.bounds.center().y);
     terrain_.prepare(res, lvl);
     projectiles_ = res.animation("animations/projectiles.json");
+    moreProjectiles_ = res.animationIfExists(kMoreProjectiles);
     ringTex_ = res.texture("textures/fx/ring.png", false);
 }
 
@@ -442,10 +444,12 @@ void GameRenderer::drawProjectiles(Renderer& r, GameWorld& world, float alpha, L
             r.drawWorldGlow(pos, 12.0f * k, k > 1.0f ? p.light.withAlpha(160) : Color{255, 200, 120, 160});
             continue;
         }
-        if (projectiles_ && projectiles_->texture) {
-            if (const AnimationClip* c = projectiles_->clip(p.clip)) {
+        // A clip the first sheet lacks: the second sheet's (never the other way: the clips of before are drawn as before).
+        const AnimationSetPtr& sheet = moreProjectiles_ && !(projectiles_ && projectiles_->clip(p.clip)) ? moreProjectiles_ : projectiles_;
+        if (sheet && sheet->texture) {
+            if (const AnimationClip* c = sheet->clip(p.clip)) {
                 int frame = static_cast<int>(p.age * 14.0f) % std::max(1, c->frameCount());
-                Rect src = projectiles_->frameRect(*c, frame);
+                Rect src = sheet->frameRect(*c, frame);
                 float ang = radToDeg(std::atan2(p.vel.y, p.vel.x));
                 bool flip = false;
                 if (p.vel.x < 0) {
@@ -453,9 +457,8 @@ void GameRenderer::drawProjectiles(Renderer& r, GameWorld& world, float alpha, L
                     ang = radToDeg(std::atan2(p.vel.y, -p.vel.x)) * -1.0f;
                 }
                 if (p.rules) EnemyShots::spriteAngle(p, ang, flip);  // lying, spinning (EnemyProjectiles.cpp)
-                Rect dst = Rect::fromCenter(pos, {static_cast<float>(projectiles_->frameWidth),
-                                                  static_cast<float>(projectiles_->frameHeight)});
-                r.drawWorldTexture(*projectiles_->texture, &src, dst, Color::white(), BlendMode::Alpha, flip, ang);
+                Rect dst = Rect::fromCenter(pos, {static_cast<float>(sheet->frameWidth), static_cast<float>(sheet->frameHeight)});
+                r.drawWorldTexture(*sheet->texture, &src, dst, Color::white(), BlendMode::Alpha, flip, ang);
                 r.drawWorldGlow(pos, p.radius * 2.2f, p.light.withAlpha(110));
                 if (p.rules) EnemyShots::draw(r, world.resources(), lights, p, pos, world.shownTime());  // its countdown, its ring…
                 continue;

@@ -106,6 +106,7 @@ private:
     ParallaxBackground parallax_;
     LightMap lights_;
     AnimationSetPtr projectiles_;
+    AnimationSetPtr moreProjectiles_;  // kMoreProjectiles (null: the game has no second sheet)
     TexturePtr ringTex_;
     size_t lastLights_ = 0;
     float ashVeil_ = 0.0f;     // display: how thick the Phénix's ashes are (fades in and out)

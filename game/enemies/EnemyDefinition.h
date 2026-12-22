@@ -82,7 +82,7 @@ struct AttackDef {
     std::string telegraphAnim = "telegraph";
     std::string attackAnim = "attack";
     // Projectiles
-    std::string projectile = "drone_bolt";  // clip of animations/projectiles.json
+    std::string projectile = "drone_bolt";  // clip of animations/projectiles.json, else of the second sheet (Projectile.h)
     float projectileSpeed = 160.0f;
     int count = 1;
     float spread = 0.0f;  // degrees between projectiles
@@ -522,6 +522,10 @@ struct EnemyDefinition {
     /// so never in the boss statistics, the training, the news, the boss places nor the
     /// administration's list of the game's enemies (its fight is the raid's, the same for all).
     std::string raid;
+    /// A native of L'Outremonde, the hidden world (docs/OUTREMONDE.md): the key of its region (« racines »). Outside
+    /// the campaign: no official place nor echo, never in the gallery, the boss statistics, the training nor the
+    /// news. Unlike a raid's, it stays in the editors and the administration (« Outremonde › <its region> »).
+    std::string outremonde;
 
     // Runtime bookkeeping
     std::string sourcePath;

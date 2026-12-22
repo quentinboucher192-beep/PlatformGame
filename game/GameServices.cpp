@@ -681,7 +681,7 @@ AchievementInputs GameServices::achievementInputs() const {
     for (const EnemyDefinition* d : content.enemies())
         if (d->deathSpawnCount > 0 && d->deathSpawnId != d->id) splitChildren.insert(d->deathSpawnId);
     for (const std::string& id : collection.met)
-        if (const EnemyDefinition* d = content.enemy(id); d && d->builtin && !d->isBoss && !splitChildren.count(id)) ++in.creaturesMet;
+        if (const EnemyDefinition* d = content.enemy(id); d && d->builtin && !d->isBoss && d->outremonde.empty() && !splitChildren.count(id)) ++in.creaturesMet;
     return in;
 }
 

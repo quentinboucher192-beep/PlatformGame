@@ -66,6 +66,11 @@ struct GameplaySettings {
     /// 2.131: arrows on the screen's border towards the teammates out of view (a team on one PC, online, on the local
     /// network; the raids), their name and distance beside them (TeamArrows). Display only.
     bool teamArrows = true;
+    /// 2.192: how far these arrows reach, in rooms: 0 for any distance, else 1 to kArrowReachMax. A room is one screen
+    /// around the view (EnemyArrows::around); in the Outremonde, the rooms touching Nova's (outremonde::Layout::around).
+    static constexpr int kArrowReachMax = 3;
+    int enemyArrowReach = 1;
+    int teamArrowReach = 1;
     /// 2.60: « Effacer le HUD quand il cache l'action »: a block of the HUD fades (to about
     /// 28 %) while the boss, Nova or an attack of the boss is under it. Display only.
     bool fadeHud = true;

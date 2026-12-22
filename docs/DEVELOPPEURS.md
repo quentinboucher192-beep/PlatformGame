@@ -87,8 +87,8 @@ la même branche se marchent dessus.
 
 ## 6. Où en est le projet
 
-À la 2.190.0 (décembre 2026) : simulation 35, coopération 18, génération des classements 9 ;
-prochaine migration du serveur : 0373. L'historique de chaque version est dans le
+À la 2.192.0 (décembre 2026) : simulation 35, coopération 18, génération des classements 9 ;
+prochaine migration du serveur : 0375. L'historique de chaque version est dans le
 [README](../README.md#historique-des-versions) ; la liste des chantiers à venir est tenue par le
 propriétaire du projet, à demander avant de commencer un gros sujet.
 

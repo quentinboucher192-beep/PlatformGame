@@ -1080,6 +1080,12 @@
    ]
   },
   {
+   "fr": "1 salle ou écran",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
    "fr": "1 saut en l'air",
    "where": [
     "game/tas/TasMemoryFile.cpp"
@@ -1354,6 +1360,12 @@
    ]
   },
   {
+   "fr": "2 salles ou écrans",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
    "fr": "2 soufflets à détruire",
    "where": [
     "data/raids/asterion/bras_droit/branch.json"
@@ -1442,6 +1454,12 @@
    "where": [
     "game/tas/TasAdvice.cpp",
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "3 salles ou écrans",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
    ]
   },
   {
@@ -4606,6 +4624,12 @@
    ]
   },
   {
+   "fr": "Aigrette chercheuse",
+   "where": [
+    "data/enemies/akene.json"
+   ]
+  },
+  {
    "fr": "Aiguille",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -4863,6 +4887,12 @@
    "fr": "Ajuster",
    "where": [
     "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Akène",
+   "where": [
+    "data/enemies/akene.json"
    ]
   },
   {
@@ -7002,6 +7032,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Arrachement",
+   "where": [
+    "data/enemies/aieule_racine.json"
    ]
   },
   {
@@ -13955,6 +13991,12 @@
    ]
   },
   {
+   "fr": "Bogue",
+   "where": [
+    "data/enemies/bogue.json"
+   ]
+  },
+  {
    "fr": "Bois flotté",
    "where": [
     "data/outremonde/objets.json"
@@ -13990,6 +14032,12 @@
    "where": [
     "data/outremonde/objets.json",
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Bombe lancée.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -15545,6 +15593,13 @@
    "fr": "Bulles de lumière",
    "where": [
     "data/enemies/photophore.json"
+   ]
+  },
+  {
+   "fr": "Bulles de sève",
+   "where": [
+    "data/enemies/aieule_racine.json",
+    "data/enemies/lumignon.json"
    ]
   },
   {
@@ -27558,6 +27613,12 @@
    ]
   },
   {
+   "fr": "Coup de souche",
+   "where": [
+    "data/enemies/souchard.json"
+   ]
+  },
+  {
    "fr": "Coup de tampon",
    "where": [
     "data/enemies/bibliothecaire.json"
@@ -32958,6 +33019,18 @@
    "fr": "Distance de patrouille",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Distance des flèches vers les coéquipiers",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Distance des flèches vers les ennemis",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
    ]
   },
   {
@@ -44073,6 +44146,12 @@
    ]
   },
   {
+   "fr": "Fiole de givre : les ennemis proches gèlent.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Fiole de soin",
    "where": [
     "data/outremonde/objets.json"
@@ -44259,6 +44338,7 @@
   {
    "fr": "Floraison",
    "where": [
+    "data/enemies/aieule_racine.json",
     "data/enemies/dragon_ronce.json",
     "data/enemies/echo_dragon_ronce.json",
     "data/enemies/echo_spore_queen.json",
@@ -45143,6 +45223,12 @@
    "fr": "frappe {0} à nu (× 2)",
    "where": [
     "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "Frappe-racine",
+   "where": [
+    "data/enemies/aieule_racine.json"
    ]
   },
   {
@@ -55131,6 +55217,30 @@
    ]
   },
   {
+   "fr": "L'Aïeule-Racine",
+   "where": [
+    "data/enemies/aieule_racine.json"
+   ]
+  },
+  {
+   "fr": "L'Aïeule-Racine fleurit : ses rejetons sortent de terre !",
+   "where": [
+    "data/enemies/aieule_racine.json"
+   ]
+  },
+  {
+   "fr": "L'Aïeule-Racine se rendort. Le cœur de cristal qu'elle gardait est à toi.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
+   "fr": "L'AÏEULE-RACINE, CŒUR DE SÈVE",
+   "where": [
+    "data/enemies/aieule_racine.json"
+   ]
+  },
+  {
    "fr": "L'eau du lac est glaciale et mord la chair ! Passez par les blocs de glace ou au grappin.",
    "where": [
     "data/levels/glacior_01.json"
@@ -56334,6 +56444,12 @@
   },
   {
    "fr": "L'Outremonde : le portail de la carte des planètes (30 reliques secrètes) ouvre un monde caché à explorer sans chrono, du Seuil aux Racines suspendues — 59 salles, dont 7 cachées",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "L'Outremonde : les Racines suspendues ont leur propre bestiaire — huit créatures inédites (Radicelle, Bogue, Souchard, Marcotte, Akène, Samarelle, Phyllie, Lumignon), chacune avec son attaque et ses animations, et quatre tirs inédits",
    "where": [
     "data/news/changelog.json"
    ]
@@ -58413,12 +58529,6 @@
    ]
   },
   {
-   "fr": "La Mère-Racine se rendort. Le cœur de cristal qu'elle gardait est à toi.",
-   "where": [
-    "data/outremonde/outremonde.json"
-   ]
-  },
-  {
    "fr": "La Mère-Racine à moitié endormie : la gardienne du didacticiel, lente et prévenante, qui annonce longtemps chacune de ses attaques.",
    "where": [
     "data/enemies/mycelia_tendre.json"
@@ -59414,6 +59524,12 @@
    "where": [
     "data/raids/essais/forgeron/zone_1.json",
     "data/raids/horloger/forge/zone_2.json"
+   ]
+  },
+  {
+   "fr": "La sève de l'Aïeule-Racine s'embrase !",
+   "where": [
+    "data/enemies/aieule_racine.json"
    ]
   },
   {
@@ -63694,6 +63810,12 @@
    ]
   },
   {
+   "fr": "Le plus vieil arbre de l'Outremonde : elle dort sous son manteau de feuilles, et toute la forêt pendue pousse de sa sève.",
+   "where": [
+    "data/enemies/aieule_racine.json"
+   ]
+  },
+  {
    "fr": "Le poignet de glace, verrouillé par deux cœurs de givre. Sa garde défend les griffes de Dreadfang. Une longue expédition sur trois étages : embuscades géantes, écluses et monte-charge à plusieurs.",
    "where": [
     "data/raids/asterion/bras_gauche/zone_7.json"
@@ -66498,6 +66620,12 @@
    ]
   },
   {
+   "fr": "Les créatures de l'Outremonde changent avec une version du jeu : une révision publiée ici ne serait pas jouée dans leur monde.",
+   "where": [
+    "editors/enemy_editor/EnemyEditorPublish.cpp"
+   ]
+  },
+  {
    "fr": "les créatures du tutoriel et des raids ne s'importent pas",
    "where": [
     "game/enemies/EnemyPackage.cpp",
@@ -66851,6 +66979,12 @@
    "fr": "Les flèches du clavier et la croix de la manette déplacent aussi Nova, en plus des commandes choisies ci-dessus.",
    "where": [
     "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Les flèches vers les ennemis et vers les coéquipiers hors écran ne montrent plus ceux qui sont trop loin : une salle d'écart au plus dans l'Outremonde, un écran ailleurs (niveaux, coop, raids) ; la distance se règle dans Paramètres › Jeu, pour les ennemis et pour les joueurs",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -69868,6 +70002,12 @@
    ]
   },
   {
+   "fr": "Lumignon",
+   "where": [
+    "data/enemies/lumignon.json"
+   ]
+  },
+  {
    "fr": "Lumière",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -70586,6 +70726,12 @@
    "fr": "Marches",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Marcotte",
+   "where": [
+    "data/enemies/marcotte.json"
    ]
   },
   {
@@ -78260,6 +78406,12 @@
    ]
   },
   {
+   "fr": "Nuée d'aigrettes",
+   "where": [
+    "data/enemies/aieule_racine.json"
+   ]
+  },
+  {
    "fr": "Nuées ardentes",
    "where": [
     "data/enemies/pyrrhax.json"
@@ -80248,7 +80400,26 @@
    "fr": "Outremonde",
    "where": [
     "ui/screens/PauseScene.cpp",
-    "ui/screens/PlanetMapScene.cpp"
+    "ui/screens/PlanetMapScene.cpp",
+    "ui/widgets/FolderList.cpp"
+   ]
+  },
+  {
+   "fr": "Outremonde : 14 coffres à clés (bois, fer, cristal) à ouvrir dans le monde, et l'Épicerie de Lumen au Seuil",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : chaque créature annonce son attaque — son cœur de sève gonfle et blanchit juste avant le coup",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : des cœurs et des vies — 3 cœurs à faire grandir jusqu'à 10 (cœurs de cristal, ou 4 fragments de réceptacle), 5 vies et une de plus tous les 100 éclats ramassés, jusqu'à 99 : Nova porte alors une couronne d'étoiles",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -80261,6 +80432,24 @@
    "fr": "Outremonde : tout ce qui est trouvé est gardé d'une visite à l'autre (salles visitées, éclats, réceptacles de cœur, pouvoirs) ; on repart de la dernière balise touchée",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : un sac de 24 cases dans la pause (déplacer, empiler, trier, utiliser) et un objet rapide en jeu avec Haut + Interagir ; les éclats sont la monnaie",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : une nouvelle gardienne au fond des Racines, L'Aïeule-Racine — trois phases, sept attaques, jamais un giga-boss",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde › Racines suspendues",
+   "where": [
+    "ui/widgets/FolderList.cpp"
    ]
   },
   {
@@ -80480,7 +80669,7 @@
    ]
   },
   {
-   "fr": "Ouvre n'importe quel coffre ou porte verrouillée, une fois.",
+   "fr": "Ouvre n'importe quel coffre, une fois.",
    "where": [
     "data/outremonde/objets.json"
    ]
@@ -85007,6 +85196,12 @@
    ]
   },
   {
+   "fr": "Phyllie",
+   "where": [
+    "data/enemies/phyllie.json"
+   ]
+  },
+  {
    "fr": "Phénix",
    "where": [
     "data/achievements/achievements.json",
@@ -85223,6 +85418,12 @@
    ]
   },
   {
+   "fr": "Pincement",
+   "where": [
+    "data/enemies/radicelle.json"
+   ]
+  },
+  {
    "fr": "Pipette",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp",
@@ -85292,6 +85493,12 @@
    "fr": "Piqué traversant",
    "where": [
     "game/enemies/EnemyDefinition.cpp"
+   ]
+  },
+  {
+   "fr": "Piqué-feuille",
+   "where": [
+    "data/enemies/phyllie.json"
    ]
   },
   {
@@ -86557,6 +86764,13 @@
    "fr": "Pluie de projectiles",
    "where": [
     "game/enemies/EnemyDefinition.cpp"
+   ]
+  },
+  {
+   "fr": "Pluie de samares",
+   "where": [
+    "data/enemies/aieule_racine.json",
+    "data/enemies/samarelle.json"
    ]
   },
   {
@@ -88474,6 +88688,12 @@
    ]
   },
   {
+   "fr": "pour l'utiliser en jeu",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "Pour l'établi et le téléporteur.",
    "where": [
     "data/outremonde/objets.json"
@@ -88585,6 +88805,13 @@
    "fr": "Pousse (s)",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Pousses vives",
+   "where": [
+    "data/enemies/aieule_racine.json",
+    "data/enemies/marcotte.json"
    ]
   },
   {
@@ -92022,6 +92249,12 @@
    "fr": "Racines, Lacs",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Radicelle",
+   "where": [
+    "data/enemies/radicelle.json"
    ]
   },
   {
@@ -97850,7 +98083,7 @@
    ]
   },
   {
-   "fr": "Retour au Seuil avec 5 vies. La moitié de la bourse est perdue ; ton sac t'attend là où tu es tombée.",
+   "fr": "Retour au Seuil avec 5 vies. La moitié de la bourse est perdue ; ton sac, s'il n'était pas vide, t'attend là où tu es tombée.",
    "where": [
     "game/outremonde/Partie.cpp"
    ]
@@ -98936,6 +99169,7 @@
   {
    "fr": "Roulade",
    "where": [
+    "data/enemies/bogue.json",
     "ui/widgets/HitPartsView.cpp"
    ]
   },
@@ -102261,6 +102495,12 @@
    ]
   },
   {
+   "fr": "Samarelle",
+   "where": [
+    "data/enemies/samarelle.json"
+   ]
+  },
+  {
    "fr": "Samedi",
    "where": [
     "ui/screens/AdminCalendar.cpp",
@@ -102417,7 +102657,8 @@
    "fr": "Sans limite",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
-    "ui/screens/AdminTas.cpp"
+    "ui/screens/AdminTas.cpp",
+    "ui/screens/SettingsScene.cpp"
    ]
   },
   {
@@ -106902,6 +107143,12 @@
    ]
   },
   {
+   "fr": "Souchard",
+   "where": [
+    "data/enemies/souchard.json"
+   ]
+  },
+  {
    "fr": "Soucoupe volante",
    "where": [
     "data/online/avatars.json"
@@ -109848,6 +110095,12 @@
    ]
   },
   {
+   "fr": "Sève ardente",
+   "where": [
+    "data/enemies/aieule_racine.json"
+   ]
+  },
+  {
    "fr": "Sève bouillonnante",
    "where": [
     "data/enemies/echo_spore_queen.json",
@@ -109858,6 +110111,12 @@
    "fr": "Sève de la Reine",
    "where": [
     "data/levels/sylvanox_02.json"
+   ]
+  },
+  {
+   "fr": "Sève dormante",
+   "where": [
+    "data/enemies/aieule_racine.json"
    ]
   },
   {
@@ -114056,6 +114315,12 @@
    ]
   },
   {
+   "fr": "Ton sac",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "Ton sac est retrouvé : tout y est.",
    "where": [
     "game/outremonde/Partie.cpp"
@@ -116326,7 +116591,19 @@
    ]
   },
   {
+   "fr": "Tu as déjà {0} cœurs : les quatre fragments deviennent une vie.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Tu as déjà {0} vies.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Tu n'en as plus.",
    "where": [
     "game/outremonde/Partie.cpp"
    ]
@@ -117346,6 +117623,12 @@
    ]
   },
   {
+   "fr": "Un bulbe sur trois radicelles, coiffé de deux feuilles : il trottine vers toi et pince.",
+   "where": [
+    "data/enemies/radicelle.json"
+   ]
+  },
+  {
    "fr": "Un cadeau ouvert, la toile des succès, les parties des ennemis, la fiche du cœur d'un raid. Le + et le − du pavé numérique zooment aussi ; Maj + la touche de « Partie suivante » donne la précédente.",
    "where": [
     "ui/screens/SettingsScene.cpp"
@@ -117943,6 +118226,12 @@
    "fr": "un import était en cours",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Un insecte-feuille aux ailes roses : il se replie en fléchette, pique, puis reste étourdi un instant.",
+   "where": [
+    "data/enemies/phyllie.json"
    ]
   },
   {
@@ -118928,6 +119217,12 @@
    ]
   },
   {
+   "fr": "Une bogue hérissée qui se referme et roule droit devant elle ; elle reste sonnée quand elle heurte un mur.",
+   "where": [
+    "data/enemies/bogue.json"
+   ]
+  },
+  {
    "fr": "Une bosse court sous le sol jusqu'à vous, puis un pic jaillit à l'endroit atteint : changez de place.",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -119404,6 +119699,12 @@
    ]
   },
   {
+   "fr": "Une haute tige coiffée d'une aigrette : elle souffle une graine qui te suit lentement, longtemps.",
+   "where": [
+    "data/enemies/akene.json"
+   ]
+  },
+  {
    "fr": "Une heure dans les étoiles",
    "where": [
     "data/achievements/achievements.json"
@@ -119689,6 +119990,12 @@
    ]
   },
   {
+   "fr": "Une plante-urne pleine de sève lumineuse : ses bulles montent de plus en plus vite et traversent les branches.",
+   "where": [
+    "data/enemies/lumignon.json"
+   ]
+  },
+  {
    "fr": "Une planète figée dans un crépuscule éternel. Les ruines d'une civilisation disparue flottent au-dessus d'un abîme toxique, envahies par une végétation bioluminescente. Quelque chose y veille encore.",
    "where": [
     "data/planets/sylvanox.json"
@@ -119740,6 +120047,12 @@
    "fr": "Une poussée verticale avec onde de choc. Brise la roche fissurée et garde des golems.",
    "where": [
     "data/levels/sylvanox_01.json"
+   ]
+  },
+  {
+   "fr": "Une racine arquée qui avance comme une chenille : elle plonge la tête dans le sol et fait jaillir des pousses sous tes pieds.",
+   "where": [
+    "data/enemies/marcotte.json"
    ]
   },
   {
@@ -119837,6 +120150,12 @@
    "fr": "Une salve de projectiles en éventail : glissez-vous entre deux tirs ou sautez par-dessus.",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Une samare vivante qui tournoie sous la voûte et sème un lent rideau de graines ailées.",
+   "where": [
+    "data/enemies/samarelle.json"
    ]
   },
   {
@@ -120145,6 +120464,12 @@
    "fr": "Une version s'appelle déjà « {0} » : les versions ne se remplacent pas.",
    "where": [
     "server/src/projects.ts"
+   ]
+  },
+  {
+   "fr": "Une vieille souche qui marche : elle se cache derrière son bras d'écorce et frappe le sol pour lancer une onde.",
+   "where": [
+    "data/enemies/souchard.json"
    ]
   },
   {
@@ -136594,7 +136919,8 @@
   {
    "fr": "Éclosion",
    "where": [
-    "data/achievements/achievements.json"
+    "data/achievements/achievements.json",
+    "data/enemies/aieule_racine.json"
    ]
   },
   {
@@ -137340,6 +137666,12 @@
   },
   {
    "fr": "Éditeurs : la liste des ennemis (ADMINISTRATION › Ennemis, éditeur d'ennemis) et la bibliothèque de l'éditeur de niveaux (Ennemis par famille, Décors par monde, Jeu par sorte d'objet, Favoris par catégorie) sont rangées en dossiers, ouverts ou fermés d'un clic, avec Entrée ou A ; leur état est gardé d'une session à l'autre.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeurs : les créatures de ce monde sont rangées dans le dossier « Outremonde › Racines suspendues » ; elles restent hors de la campagne",
    "where": [
     "data/news/changelog.json"
    ]

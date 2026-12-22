@@ -1404,7 +1404,7 @@ private:
             return out;
         }
         for (const EnemyDefinition* d : g_.content.enemies()) {
-            if (!d->builtin || d->tutorial || !d->raid.empty() || d->isBoss != (tab == 1)) continue;  // 2.64: not the tutorial's creatures; 2.68: nor a raid's
+            if (!d->builtin || d->tutorial || !d->raid.empty() || !d->outremonde.empty() || d->isBoss != (tab == 1)) continue;  // 2.64: not the tutorial's creatures; 2.68: nor a raid's; nor L'Outremonde's
             auto pit = planetsOf_.find(d->id);
             if (pit == planetsOf_.end()) continue;  // not in the campaign
             GalItem it;

@@ -155,6 +155,7 @@ prennent leur défaut. Nombres : finis, dans leur plage (sinon refusé, jamais r
 | `movement` | liste | `patrol` | `movement` | déplacement au repos (liste plus bas) |
 | `name` **(obligatoire)** | texte | — | 1 à 80 car. | nom affiché (éditeurs, bestiaire, barre du boss) |
 | `needsLineOfSight` | booléen | `true` |  | doit la voir pour la repérer |
+| `outremonde` | texte | `""` | 0 à 40 car. | native de l'Outremonde : la clé de sa région (`racines`). Hors campagne (ni galerie, ni statistiques, ni nouveautés) ; dossier « Outremonde › sa région » des éditeurs. N'entre pas dans les empreintes des niveaux |
 | `packId` | texte | `""` | 0 à 40 car. | sa meute (celle d'un `packLeader`, § 2.3) |
 | `packLeader` | objet | — | *packLeader* | chef de meute (§ 2.3) |
 | `phase` | objet | — | *phaseCycle* | intangible par cycles (§ 2.3) |
@@ -1093,6 +1094,10 @@ Ceux des projectiles à comportement (§ 3.2, `tools/assetgen/characters/shot_pr
 grenade et sa lumière qui clignote), `mine` (une mine posée sur sa base), `shard_small` (un éclat : les fragments de
 `split`), `blade_boomerang` (une lame à deux branches), `sticky_glob` (une boule de glu), `wave_orb` (un orbe
 ondulant), `comet` (une comète et sa traîne bleue), `bubble` (une bulle à crever).
+
+Une seconde planche, `animations/outremonde_projectiles.json`, porte les clips ajoutés depuis (une planche existante
+n'est jamais redessinée, on en ajoute une) : un nom absent de la première y est cherché ; un nom présent dans les deux
+reste dessiné par la première.
 
 ### 6.2 Textures de rayon (`attacks[].beamTexture`, `animations/beams.json`)
 

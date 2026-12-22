@@ -15,6 +15,7 @@ export function wikiCatalog(dataDir, strings) {
     const enemies = {};
     for (const f of fs.readdirSync(path.join(dataDir, "enemies")).filter((f) => f.endsWith(".json")).sort()) {
         const e = read("enemies", f);
+        if (e.outremonde) continue; // a native of L'Outremonde: the wiki never gives the hidden world away
         enemies[e.id] = {
             id: e.id,
             ...named(e),

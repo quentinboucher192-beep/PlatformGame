@@ -42,6 +42,14 @@ TEST_CASE("content: every enemy has its sheet, clips, projectiles and references
     Env env;
     auto projectiles = env.res.animation("animations/projectiles.json");
     CHECK(projectiles != nullptr);
+    // The second sheet (Projectile.h), when the game has one: its texture, and no clip drawn without it (its own would never show).
+    auto more = env.res.animationIfExists(kMoreProjectiles);
+    if (more) {
+        if (!env.res.exists(more->texturePath)) fail(std::string(kMoreProjectiles) + " : planche " + more->texturePath + " manquante");
+        for (const auto& [name, _] : more->clips)
+            if ((projectiles && projectiles->clip(name)) || drawnProjectile(name))
+                fail(std::string(kMoreProjectiles) + " : clip " + name + " déjà dessiné sans cette planche");
+    }
     int bosses = 0;
     for (const EnemyDefinition* d : env.content.enemies()) {
         if (!d->builtin) continue;
@@ -61,7 +69,8 @@ TEST_CASE("content: every enemy has its sheet, clips, projectiles and references
                 fail(d->id + "/" + a.id + " : clip " + a.telegraphAnim + " manquant");
             if (a.type != AttackType::Contact && !anim->clip(a.attackAnim) && a.attackAnim != "attack")
                 fail(d->id + "/" + a.id + " : clip " + a.attackAnim + " manquant");
-            if (a.isProjectileType() && projectiles && !projectiles->clip(a.projectile) && !drawnProjectile(a.projectile))
+            if (a.isProjectileType() && projectiles && !projectiles->clip(a.projectile) && !(more && more->clip(a.projectile)) &&
+                !drawnProjectile(a.projectile))
                 fail(d->id + "/" + a.id + " : projectile " + a.projectile + " inconnu");
             if (a.type == AttackType::Summon && !env.content.enemy(a.summonId))
                 fail(d->id + "/" + a.id + " : renfort " + a.summonId + " inconnu");

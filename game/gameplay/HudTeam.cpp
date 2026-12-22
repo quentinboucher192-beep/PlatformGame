@@ -243,7 +243,7 @@ std::optional<Rect> Hud::placeWorldLabel(Rect box, const std::vector<Rect>& take
     return box;
 }
 
-void Hud::drawTeamLabels(UIContext& ui, GameWorld& w, const WorldView& view, bool arrows) {
+void Hud::drawTeamLabels(UIContext& ui, GameWorld& w, const WorldView& view, bool arrows, int reach) {
     using Presence = GameWorld::Presence;
     Renderer& r = ui.r();
     std::vector<Rect> taken;
@@ -366,8 +366,9 @@ void Hud::drawTeamLabels(UIContext& ui, GameWorld& w, const WorldView& view, boo
         // player leaving the frame), an arrow each on the border, kept off the HUD drawn this frame, the team panel,
         // the names and the level's messages.
         const Rect screen{0.0f, 0.0f, ui.screenW(), ui.screenH()};
+        const Rect within = EnemyArrows::around(screen, reach);  // 2.192: no arrow towards a teammate too far
         const std::vector<TeamArrows::Mate> mates =
-            TeamArrows::gather(w, view, screen, soloSeatIn(w) ? team_.soloSeat : -1, team_.names, team_.colors);
+            TeamArrows::gather(w, view, screen, soloSeatIn(w) ? team_.soloSeat : -1, team_.names, team_.colors, reach > 0 ? &within : nullptr);
         if (!mates.empty()) {
             EnemyArrows::Layout l = EnemyArrows::standardLayout(ui, screen, 1);
             l.keepOut = taken;
