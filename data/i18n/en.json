@@ -23801,6 +23801,9 @@
     "La balise portable se pose sur un sol qui ne bouge pas.": "The portable beacon must be set on ground that does not move.",
     "À la balise portable posée (elle ne sert qu'une fois)": "At the portable beacon you set (it works only once)",
     "Ce que tu as exploré, et les régions dont tu as lu la carte": "What you explored, and the regions whose map you read",
-    "Ce que tu as exploré, et les régions dont tu as lu la carte · glisser, molette ou ← → pour la faire défiler": "What you explored, and the regions whose map you read · drag, wheel or ← → to scroll it"
+    "Ce que tu as exploré, et les régions dont tu as lu la carte · glisser, molette ou ← → pour la faire défiler": "What you explored, and the regions whose map you read · drag, wheel or ← → to scroll it",
+    "Cliquer une forme : la prendre · cliquer ailleurs : fermer la roue": "Click a form: take it · click elsewhere: close the wheel",
+    "Tu as déjà {0} cœurs : ce cœur de cristal devient une vie.": "You already have {0} hearts: this crystal heart becomes a life.",
+    "Tu as déjà {0} cœurs et {1} vies.": "You already have {0} hearts and {1} lives."
   }
 }

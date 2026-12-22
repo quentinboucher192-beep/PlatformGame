@@ -6,7 +6,11 @@
 
 #include <vector>
 
+#include <map>
+#include <string>
+
 #include "game/gameplay/Entity.h"
+#include "game/gameplay/EntityFactory.h"
 #include "game/gameplay/entities/MechanicArt.h"
 
 namespace cosmic {
@@ -65,5 +69,11 @@ private:
     std::vector<Cell> cells_;
     int cols_ = 0, rows_ = 0, dug_ = 0;
 };
+
+namespace outremonde {
+/// What only a form passes (crevice, wire, soft_earth): L'Outremonde's own objects, as ObjetsMonde's — never in the
+/// editor's list, so no level of a player holds one (a game of the same rules that does not know them would play another world).
+void declarerFormes(std::map<std::string, EntityFactory::Creator>& registry);
+}  // namespace outremonde
 
 }  // namespace cosmic

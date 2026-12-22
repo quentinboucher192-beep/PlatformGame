@@ -656,7 +656,7 @@ private:
         const std::string also = shareChange();
         g_.savePowerKeys(player_);
         refresh();
-        if (std::string cmd = baseCommandOfKey(base(), sc); !cmd.empty())
+        if (std::string cmd = baseCommandOfKey(base(), sc, powerKeyScope(level_)); !cmd.empty())
             say("« " + keyName(sc) + " » est la touche de « " + cmd + " » : la commande l'emporte, choisissez une autre touche.", true);
         else if (!swapped.empty())
             say("« " + powerName(swapped) + " » prend « " + keyName(old) + " » : les deux pouvoirs échangent leurs touches." + also, false);
@@ -679,7 +679,7 @@ private:
         const std::string also = shareChange();
         g_.savePowerKeys(player_);
         refresh();
-        if (std::string cmd = baseCommandOfPad(base(), b); !cmd.empty())
+        if (std::string cmd = baseCommandOfPad(base(), b, powerKeyScope(level_)); !cmd.empty())
             say("« " + padBindingName(b, style) + " » est le bouton de « " + cmd + " » : la commande l'emporte, choisissez un autre bouton.", true);
         else if (!swapped.empty())
             say("« " + powerName(swapped) + " » prend « " + padBindingName(old, style) + " » : les deux pouvoirs échangent leurs boutons." + also,
