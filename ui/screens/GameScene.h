@@ -280,6 +280,7 @@ private:
     // 2.192, étape 2 (game/outremonde/Partie.h): the rules of the visit, the shop to open, the visit starting again.
     std::shared_ptr<outremonde::Partie> omPartie_;
     int omShop_ = -1;
+    std::string omBase_;  // étape 4: the screen of the base asked by the world (ui/screens/OutremondeBase.h), "" none
     bool omAgain_ = false;
     void outremondeFollow(bool top = true);
     bool bipPlaced_ = false;

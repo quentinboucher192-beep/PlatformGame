@@ -3711,123 +3711,6 @@
    }
   },
   {
-   "id": "o248",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    5792.0,
-    592.0,
-    32.0,
-    48.0
-   ],
-   "props": {
-    "sprite": "crystal_big",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o249",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    5864.0,
-    628.0,
-    16.0,
-    12.0
-   ],
-   "props": {
-    "sprite": "grass_tuft",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o250",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    5928.0,
-    624.0,
-    16.0,
-    16.0
-   ],
-   "flipX": true,
-   "props": {
-    "sprite": "mushroom_small",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o251",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    6004.0,
-    592.0,
-    24.0,
-    48.0
-   ],
-   "flipX": true,
-   "props": {
-    "sprite": "ruin_pillar_broken",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o252",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    6088.0,
-    628.0,
-    16.0,
-    12.0
-   ],
-   "flipX": true,
-   "props": {
-    "sprite": "rock_small",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o253",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    6116.0,
-    616.0,
-    24.0,
-    24.0
-   ],
-   "props": {
-    "sprite": "crystal_cluster",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
    "id": "o254",
    "type": "decor",
    "layer": "bg_decor",
@@ -55802,6 +55685,46 @@
    "props": {
     "objet": "cleargent",
     "n": 1
+   }
+  },
+  {
+   "id": "terrain_base",
+   "type": "om_terrain",
+   "layer": "gameplay",
+   "rect": [
+    5792.0,
+    472.0,
+    384.0,
+    168.0
+   ]
+  },
+  {
+   "id": "brocante",
+   "type": "om_marchand",
+   "layer": "gameplay",
+   "rect": [
+    6336.0,
+    568.0,
+    96.0,
+    72.0
+   ],
+   "props": {
+    "boutique": "brocante"
+   }
+  },
+  {
+   "id": "o3339",
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    6468.0,
+    616.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "La Brocante : des meubles pour ta base. Ton terrain est tout à gauche, contre le mur : Interagir dessus pour l'aménager — un meuble de ton sac, puis une case.",
+    "auto": true
    }
   }
  ],

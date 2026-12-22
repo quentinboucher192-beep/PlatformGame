@@ -5,6 +5,7 @@
 #include "engine/core/DetMath.h"
 #include "game/gameplay/EntityFactory.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/outremonde/BaseMonde.h"
 #include "game/outremonde/Partie.h"
 
 namespace cosmic::outremonde {
@@ -25,6 +26,7 @@ void declarer(std::map<std::string, EntityFactory::Creator>& registry) {
     registry[kSacTombe] = make<SacTombeEntity>();
     registry[kMarchand] = make<MarchandEntity>();
     registry[kCouronne] = make<CouronneEntity>();
+    declarerBase(registry);  // étape 4: the plot of the base and its hand
 }
 
 bool objetGarde(const LevelObject& o) { return o.type == kCoffre || o.type == kObjet; }
@@ -64,6 +66,7 @@ void appliquerObjets(LevelData& level, const Save& s) {
         o.rect = Rect{0.0f, 0.0f, 32.0f, 32.0f};
         level.objects.push_back(std::move(o));
     }
+    appliquerBase(level);  // étape 4: the hand of the base, where the world has a plot
 }
 
 // ------------------------------------------------------------------------------------------------------- a chest
@@ -206,8 +209,12 @@ void SacTombeEntity::render(RenderContext& ctx) {
 void MarchandEntity::init(GameWorld& w) {
     const std::string shop = obj_.propStr("boutique", "epicerie");
     boutique_ = Catalogue::jeu().rangBoutique(shop);
-    // Written in full for the one shop there is: tools/assets/code_refs.py does not guess a path built in pieces.
-    sprite_.load(w.resources(), shop == "epicerie" ? "animations/outremonde_epicerie.json" : "animations/outremonde_" + shop + ".json", "idle");
+    // Written in full for each shop there is: tools/assets/code_refs.py does not guess a path built in pieces.
+    sprite_.load(w.resources(),
+                 shop == "epicerie"   ? "animations/outremonde_epicerie.json"
+                 : shop == "brocante" ? "animations/outremonde_brocante.json"  // étape 4 (tools/assetgen/outremonde_base.py)
+                                      : "animations/outremonde_" + shop + ".json",
+                 "idle");
 }
 
 void MarchandEntity::fixedUpdate(GameWorld& w, float dt) {

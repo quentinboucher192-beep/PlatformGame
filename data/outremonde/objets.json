@@ -55,8 +55,8 @@
   {"id": "ferraille", "name": "Ferraille", "categorie": "Matériaux", "description": "Pour l'établi et le téléporteur.", "where": "Ciel des épaves, Forge", "pile": 99},
   {"id": "cristal", "name": "Cristal brut", "categorie": "Matériaux", "description": "Pour les coffres en cristal et la vitrine.", "where": "Galeries, Cité", "pile": 99},
   {"id": "soie", "name": "Soie de poussière", "categorie": "Matériaux", "description": "Pour les tapis, les cordes et la balise portable.", "where": "Galeries de poussière", "pile": 99},
-  {"id": "cbois", "name": "Coffre en bois", "categorie": "Base", "description": "12 cases de stockage dans la base.", "where": "Brocante", "prix": 100, "pile": 5},
-  {"id": "cfer", "name": "Coffre en fer", "categorie": "Base", "description": "24 cases.", "where": "Brocante, établi", "prix": 300, "pile": 5},
+  {"id": "cbois", "name": "Coffre en bois", "categorie": "Base", "description": "12 cases de stockage dans la base.", "where": "Brocante", "prix": 100, "pile": 5, "pret": true},
+  {"id": "cfer", "name": "Coffre en fer", "categorie": "Base", "description": "24 cases.", "where": "Brocante, établi", "prix": 300, "pile": 5, "pret": true},
   {"id": "ccristal", "name": "Coffre en cristal", "categorie": "Base", "description": "48 cases.", "where": "Établi", "pile": 5},
   {"id": "clie", "name": "Coffre lié", "categorie": "Base", "description": "Partage son contenu avec tous les coffres liés, même ceux posés dans le monde.", "where": "Boss cachés", "pile": 3},
   {"id": "lit", "name": "Lit", "categorie": "Base", "description": "Point de réapparition à la base.", "where": "Brocante", "prix": 80, "pile": 1},
@@ -66,8 +66,8 @@
   {"id": "telep", "name": "Téléporteur", "categorie": "Base", "description": "Va à toute balise déjà touchée.", "where": "Plan (Ciel des épaves)", "pile": 1},
   {"id": "fontaine", "name": "Fontaine", "categorie": "Base", "description": "Remet les cœurs au maximum.", "where": "Brocante", "prix": 200, "pile": 1},
   {"id": "niche", "name": "Niche des compagnons", "categorie": "Base", "description": "Change de compagnon et de rôle.", "where": "Brocante", "prix": 120, "pile": 1},
-  {"id": "lampe", "name": "Lampe", "categorie": "Base", "description": "Décor.", "where": "Brocante", "prix": 20, "pile": 10},
-  {"id": "pot", "name": "Plante en pot", "categorie": "Base", "description": "Décor.", "where": "Brocante", "prix": 15, "pile": 10},
+  {"id": "lampe", "name": "Lampe", "categorie": "Base", "description": "Décor.", "where": "Brocante", "prix": 20, "pile": 10, "pret": true},
+  {"id": "pot", "name": "Plante en pot", "categorie": "Base", "description": "Décor.", "where": "Brocante", "prix": 15, "pile": 10, "pret": true},
   {"id": "tapis", "name": "Tapis", "categorie": "Base", "description": "Décor.", "where": "Établi", "pile": 10},
   {"id": "statue", "name": "Statue de gardien", "categorie": "Base", "description": "Décor : une par gardien vaincu.", "where": "Gardiens", "pile": 1},
   {"id": "eclat", "name": "Éclat", "categorie": "Trésors", "description": "La monnaie. Tous les 100 ramassés : +1 vie.", "where": "Partout", "pret": true},
@@ -87,6 +87,19 @@
     "fgivre",
     "retour",
     "friandise"
+   ]},
+  {"id": "brocante", "name": "La Brocante", "description": "Des meubles et des coffres pour ta base.", "articles": [
+    "cbois",
+    "cfer",
+    "lit",
+    "etabli",
+    "vitrine",
+    "fontaine",
+    "niche",
+    "lampe",
+    "pot",
+    "collier",
+    "sifflet"
    ]}
  ]
 }

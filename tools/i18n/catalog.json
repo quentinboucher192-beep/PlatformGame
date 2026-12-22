@@ -5375,6 +5375,13 @@
    ]
   },
   {
+   "fr": "Aménager",
+   "where": [
+    "game/outremonde/BaseMonde.cpp",
+    "game/outremonde/BaseMonde.h"
+   ]
+  },
+  {
    "fr": "Améthyste",
    "where": [
     "game/online/Clans.cpp",
@@ -10120,6 +10127,12 @@
    "where": [
     "ui/screens/ClanScene.cpp",
     "ui/screens/SocialScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun meuble dans ton sac.",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
    ]
   },
   {
@@ -17040,6 +17053,7 @@
   {
    "fr": "Case vide",
    "where": [
+    "ui/screens/OutremondeBase.cpp",
     "ui/screens/OutremondeScreens.cpp"
    ]
   },
@@ -21402,15 +21416,45 @@
    ]
   },
   {
+   "fr": "Choisis un meuble de ton sac pour le poser, ou un meuble posé pour le déplacer ou le ranger.",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "Choisis un objet pour le déplacer, l'utiliser ou en faire ton objet rapide.",
    "where": [
     "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
+   "fr": "Choisis un objet, puis la case où il va.",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "Choisis une case : l'objet s'y pose, s'empile ou change de place avec un autre.",
    "where": [
     "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
+   "fr": "Choisis une case : le meuble tombe jusqu'au sol, ou sur un autre meuble.",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
+   "fr": "Choisis une case du coffre ou du sac : l'objet s'y pose, s'empile ou change de place avec un autre.",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
+   "fr": "Choisis une case libre pour le déplacer, ou le meuble lui-même pour le ranger dans le sac.",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
    ]
   },
   {
@@ -23077,6 +23121,7 @@
     "game/levels/EventSystem.cpp",
     "ui/screens/ArenaTransition.cpp",
     "ui/screens/OnlineMigration.cpp",
+    "ui/screens/OutremondeBase.cpp",
     "ui/screens/OutremondeScreens.cpp",
     "ui/screens/ReplayScene.cpp",
     "ui/widgets/LineIcons.cpp"
@@ -23397,6 +23442,12 @@
    "fr": "code {0}",
    "where": [
     "game/tas/TasTraining.cpp"
+   ]
+  },
+  {
+   "fr": "Coffre",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
    ]
   },
   {
@@ -30442,6 +30493,12 @@
    ]
   },
   {
+   "fr": "Dans ton sac",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "Dans une arène : quel ennemi d'abord, où se placer, quand frapper ou tirer ; joué dans le vrai jeu et proposé aux essayeurs.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
@@ -31871,6 +31928,12 @@
    "fr": "Des lianes grimpent le long de l'écorce... Un rideau de plasma luit tout là-haut.",
    "where": [
     "data/levels/sylvanox_02.json"
+   ]
+  },
+  {
+   "fr": "Des meubles et des coffres pour ta base.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -42642,6 +42705,7 @@
     "ui/screens/OnlineMigration.cpp",
     "ui/screens/OnlineSettingsScene.cpp",
     "ui/screens/OnlineThreadScene.cpp",
+    "ui/screens/OutremondeBase.cpp",
     "ui/screens/OutremondeScreens.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/RaceScene.cpp",
@@ -50350,6 +50414,7 @@
     "game/online/Raids.cpp",
     "game/online/RoomWatch.cpp",
     "game/online/Spectate.cpp",
+    "game/outremonde/Base.cpp",
     "game/outremonde/Objets.cpp",
     "game/outremonde/Outremonde.cpp",
     "game/planets/PlanetData.cpp",
@@ -56805,6 +56870,18 @@
    "fr": "la branche (une avance gardée, la suite entraînée)",
    "where": [
     "game/tas/TasCurve.cpp"
+   ]
+  },
+  {
+   "fr": "La Brocante",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "La Brocante : des meubles pour ta base. Ton terrain est tout à gauche, contre le mur : Interagir dessus pour l'aménager — un meuble de ton sac, puis une case.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -64462,6 +64539,7 @@
   {
    "fr": "Le sac est plein.",
    "where": [
+    "game/outremonde/Base.cpp",
     "game/outremonde/ObjetsMonde.cpp",
     "game/outremonde/Partie.cpp"
    ]
@@ -75451,6 +75529,7 @@
    "where": [
     "game/achievements/AchievementSuggestions.cpp",
     "game/ghost/GhostStore.cpp",
+    "game/outremonde/Base.cpp",
     "server/site/editor.js",
     "ui/screens/AdminReports.cpp"
    ]
@@ -80498,6 +80577,7 @@
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp",
     "editors/level_editor/LevelEditorFiles.cpp",
+    "game/outremonde/BaseMonde.cpp",
     "game/outremonde/ObjetsMonde.h"
    ]
   },
@@ -82868,6 +82948,12 @@
    "fr": "pas joué",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Pas la place ici.",
+   "where": [
+    "game/outremonde/Base.cpp"
    ]
   },
   {
@@ -110011,6 +110097,12 @@
    ]
   },
   {
+   "fr": "Ta base",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "Ta monture s'enfuit !",
    "where": [
     "game/player/PlayerMount.cpp"
@@ -114027,6 +114119,7 @@
   {
    "fr": "Ton sac",
    "where": [
+    "ui/screens/OutremondeBase.cpp",
     "ui/screens/PauseScene.cpp"
    ]
   },
@@ -114034,6 +114127,12 @@
    "fr": "Ton sac est retrouvé : tout y est.",
    "where": [
     "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Ton terrain est vide. Les meubles s'achètent à la Brocante, juste à côté.",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
    ]
   },
   {
@@ -115894,6 +115993,18 @@
    "fr": "Trier",
    "where": [
     "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
+   "fr": "Trier le coffre",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
+   "fr": "Trier le sac",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
    ]
   },
   {
@@ -122025,6 +122136,7 @@
     "game/online/OnlineSession.cpp",
     "game/online/RoomWatch.cpp",
     "game/online/Spectate.cpp",
+    "game/outremonde/Base.cpp",
     "game/outremonde/Outremonde.cpp",
     "game/outremonde/Partie.cpp",
     "game/progression/NewBadges.cpp",
@@ -122766,6 +122878,12 @@
    "fr": "Vide cette image (à redessiner ou « Compléter avec Nova »).",
    "where": [
     "ui/studio/StudioFrise.cpp"
+   ]
+  },
+  {
+   "fr": "Vide d'abord ce coffre.",
+   "where": [
+    "game/outremonde/Base.cpp"
    ]
   },
   {
@@ -127705,9 +127823,21 @@
    ]
   },
   {
+   "fr": "{0} : posé.",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
    "fr": "{0} : propriété inconnue « {1} »",
    "where": [
     "server/src/siteEditor.ts"
+   ]
+  },
+  {
+   "fr": "{0} : rangé dans le sac.",
+   "where": [
+    "game/outremonde/Base.cpp"
    ]
   },
   {
@@ -128988,6 +129118,12 @@
    "fr": "{0} de jeu",
    "where": [
     "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} de la base",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
    ]
   },
   {
@@ -133349,6 +133485,12 @@
    "fr": "{0} × {1} : dans le sac.",
    "where": [
     "game/outremonde/ObjetsMonde.cpp"
+   ]
+  },
+  {
+   "fr": "{0} × {1} cases",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
    ]
   },
   {

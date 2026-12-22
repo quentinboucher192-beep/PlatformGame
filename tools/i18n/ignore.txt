@@ -703,3 +703,14 @@ sac
 sac{0}
 usage
 Éj
+borne
+dalle
+lie
+lit
+meubles
+niche
+pot
+sorts
+statue
+tapis
+vitrine
