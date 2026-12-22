@@ -1,0 +1,17 @@
+{
+  "texture": "sprites/enemies/bechon.png",
+  "frameWidth": 28,
+  "frameHeight": 24,
+  "pivot": [14, 24],
+  "clips": {
+    "idle": {"row": 0, "count": 4, "fps": 6, "loop": true},
+    "walk": {"row": 1, "count": 6, "fps": 12, "loop": true, "events": [{"frame": 0, "name": "footstep"}, {"frame": 3, "name": "footstep"}]},
+    "telegraph": {"row": 2, "count": 4, "durations": [0.1, 0.11, 0.12, 0.12], "loop": false},
+    "attack": {"row": 3, "count": 4, "durations": [0.03, 0.04, 0.04, 0.04], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "recover": {"row": 4, "count": 4, "durations": [0.1, 0.12, 0.13, 0.15], "loop": false},
+    "teleport_out": {"row": 5, "count": 4, "fps": 12.5, "loop": false},
+    "teleport_in": {"row": 6, "count": 4, "fps": 13.3, "loop": false},
+    "hurt": {"row": 7, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 8, "count": 6, "fps": 10, "loop": false}
+  }
+}

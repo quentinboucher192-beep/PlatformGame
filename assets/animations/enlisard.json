@@ -1,0 +1,16 @@
+{
+  "texture": "sprites/enemies/enlisard.png",
+  "frameWidth": 48,
+  "frameHeight": 24,
+  "pivot": [24, 24],
+  "clips": {
+    "idle": {"row": 0, "count": 6, "fps": 6, "loop": true},
+    "walk": {"row": 1, "count": 8, "fps": 10, "loop": true, "events": [{"frame": 0, "name": "footstep"}, {"frame": 4, "name": "footstep"}]},
+    "telegraph_motte": {"row": 2, "count": 4, "durations": [0.15, 0.16, 0.17, 0.17], "loop": false},
+    "motte": {"row": 3, "count": 4, "durations": [0.05, 0.06, 0.07, 0.07], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_bond": {"row": 4, "count": 5, "durations": [0.13, 0.14, 0.14, 0.14, 0.15], "loop": false},
+    "bond": {"row": 5, "count": 4, "durations": [0.1, 0.12, 0.12, 0.11], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "hurt": {"row": 6, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 7, "count": 8, "fps": 10, "loop": false}
+  }
+}

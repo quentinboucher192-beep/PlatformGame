@@ -1,0 +1,14 @@
+{
+  "texture": "sprites/enemies/crissel.png",
+  "frameWidth": 32,
+  "frameHeight": 40,
+  "pivot": [16, 40],
+  "clips": {
+    "idle": {"row": 0, "count": 6, "fps": 7, "loop": true},
+    "walk": {"row": 1, "count": 6, "fps": 9, "loop": true, "events": [{"frame": 0, "name": "footstep"}, {"frame": 3, "name": "footstep"}]},
+    "telegraph": {"row": 2, "count": 5, "durations": [0.14, 0.15, 0.15, 0.15, 0.16], "loop": false},
+    "attack": {"row": 3, "count": 6, "durations": [0.12, 0.18, 0.15, 0.18, 0.15, 0.17], "loop": false, "events": [{"frame": 0, "name": "fire"}, {"frame": 2, "name": "fire"}, {"frame": 4, "name": "fire"}]},
+    "hurt": {"row": 4, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 5, "count": 7, "fps": 10, "loop": false}
+  }
+}
