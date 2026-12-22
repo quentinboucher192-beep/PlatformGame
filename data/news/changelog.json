@@ -13,7 +13,9 @@
     "Outremonde : sur la carte de la pause, une salle visitée ne laisse plus deviner sa voisine — les salles cachées restent vraiment cachées",
     "L'Outremonde : le bestiaire des Conduits — huit créatures inédites (Fuitard, Rivetin, Grenaillon, Avaloir, Cornevent, Girovanne, Cymbalune, Lichévent), chacune avec son attaque et ses animations, et six tirs inédits",
     "Outremonde : le gardien des Conduits, Le Ver des conduits — trois phases, sept attaques, jamais un giga-boss",
-    "Éditeurs : ces créatures sont rangées dans le dossier « Outremonde › Conduits » ; la région des Conduits elle-même s'ouvrira dans une prochaine version"
+    "Éditeurs : ces créatures sont rangées dans le dossier « Outremonde › Conduits » ; la région des Conduits elle-même s'ouvrira dans une prochaine version",
+    "Partie : pendant le fondu de « Recommencer » ou de « Retour au menu », la carte du didacticiel, l'écran « MANETTE DÉBRANCHÉE » et le choix d'un pouvoir ne s'ouvrent plus par-dessus l'écran suivant — un plantage corrigé",
+    "Défis : une partie jouée sur l'ancienne version d'un défi n'est plus envoyée quand le défi change pendant sa déclaration"
   ],
   "2.192.0": [
     "L'Outremonde : les Racines suspendues ont leur propre bestiaire — huit créatures inédites (Radicelle, Bogue, Souchard, Marcotte, Akène, Samarelle, Phyllie, Lumignon), chacune avec son attaque et ses animations, et quatre tirs inédits",
