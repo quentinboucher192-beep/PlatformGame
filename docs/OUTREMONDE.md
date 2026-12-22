@@ -415,6 +415,11 @@ les livre et inscrit leurs identifiants dans `outremonde_kept.txt`. Ne jamais le
 Dessins : `sprites/objects/outremonde_formes.png` (`tools/assetgen/environment/outremonde_formes_art.py`) ;
 planches de Nova : `sprites/player/nova_mini.png`, `nova_foreuse.png` (`tools/assetgen/characters/nova_formes.py`).
 
+**Versions ×2 / ×4** (docs/ASSET_OVERRIDES.md § 8) : les trois scripts acceptent `--scale 2|4 --out DOSSIER` et
+écrivent l'image seule sous `DOSSIER/sprites/…` (cadres, pivots et clips restent ceux du ×1 ; rien n'est installé :
+elles se proposent par le site). Parchemin et objets : redessinés à cette taille. Mini ×2 : le cadre de Nova
+lui-même ; Mini ×4 et Foreuse : les mêmes pixels affinés (escaliers arrondis), jamais floutés.
+
 ### Comment c'est fait
 
 * Tout passe par les **entrées enregistrées** : la commande « Roue des formes » est un bit de plus de

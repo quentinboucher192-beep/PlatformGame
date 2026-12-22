@@ -3,6 +3,12 @@
 
     python3 tools/assetgen/characters/nova_formes.py            # every form
     python3 tools/assetgen/characters/nova_formes.py mini       # one of them
+    python3 tools/assetgen/characters/nova_formes.py --scale 4 --out DIR   # the same sheets 4 times finer (or 2)
+
+The ×K versions (docs/ASSET_OVERRIDES.md § 8) are the images alone, in DIR/sprites/player/: the frames, pivots and
+clips are the ×1's. Mini ×2 is Nova's own frame as nova.py draws it (the detail the half size drops); Mini ×4 and the
+Foreuse ×2 / ×4 are those pixels redrawn finer with rounded stairs (finer(): a corner is cut where two neighbours of
+a pixel agree against the two others), never blurred.
 
 * Mini — sprites/player/nova_mini.png + animations/nova_mini.json: 16x16 frames, pivot [8, 16], the clips of Nova's
   own sheet (same names, counts and timings: the game plays them with the same code). Each frame is Nova's rig posed
@@ -50,6 +56,50 @@ def halve(frame):
     return out
 
 
+SCALE = 1    # --scale
+OUT = None   # --out (the ×K versions are proposed, never installed)
+
+
+def finer(frame):
+    """An RGBA frame twice finer, as pixel art: each pixel gives four, a corner taking the colour of its two neighbours
+    when they agree and the two others do not (the stairs of a diagonal become a finer line)."""
+    f = frame.copy()
+    f[f[..., 3] < 128] = 0
+    h, w = f.shape[:2]
+    pad = np.zeros((h + 2, w + 2, 4), np.uint8)
+    pad[1:-1, 1:-1] = f
+    key = (pad[..., 0].astype(np.int64) << 24) | (pad[..., 1].astype(np.int64) << 16) | (pad[..., 2].astype(np.int64) << 8) | pad[..., 3]
+    up, down, left, right = key[:-2, 1:-1], key[2:, 1:-1], key[1:-1, :-2], key[1:-1, 2:]
+    U, D, L, R = pad[:-2, 1:-1], pad[2:, 1:-1], pad[1:-1, :-2], pad[1:-1, 2:]
+    out = np.repeat(np.repeat(f, 2, axis=0), 2, axis=1)
+    for dy, dx, m, src in ((0, 0, (left == up) & (left != down) & (up != right), U),
+                           (0, 1, (up == right) & (up != left) & (right != down), R),
+                           (1, 0, (down == left) & (down != right) & (left != up), L),
+                           (1, 1, (right == down) & (right != up) & (down != left), D)):
+        out[dy::2, dx::2][m] = src[m]
+    return out
+
+
+def at_scale(frame, k):
+    """A ×1 frame at ×k (1, 2 or 4)."""
+    while k > 1:
+        frame, k = finer(frame), k // 2
+    return frame
+
+
+def write(sh, json_rel, meta=None):
+    """The sheet where it goes: installed with its clips (×1), or its image alone under OUT (×K)."""
+    if SCALE == 1:
+        sheet_mod.save_png(sh.image(), sh.texture)
+        sheet_mod.save_json(meta or sh.meta(), json_rel)
+        return
+    path = os.path.join(OUT, sh.texture)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    from PIL import Image
+    Image.fromarray(sh.image(), "RGBA").save(path, optimize=True)
+    print(f"  ×{SCALE}: {path}")
+
+
 class MiniSheet(Sheet):
     """Nova's sheet as nova.build() fills it, each frame halved."""
 
@@ -57,20 +107,24 @@ class MiniSheet(Sheet):
         super().__init__("sprites/player/nova_mini.png", fw // 2, fh // 2, [pivot[0] // 2, pivot[1] // 2])
 
     def add(self, name, frames, **kw):
-        return super().add(name, [halve(f) for f in frames], **kw)
+        # ×1: half of Nova's frame; ×2: her frame itself; ×4: her frame, finer.
+        return super().add(name, [halve(f) if SCALE == 1 else at_scale(f, SCALE // 2) for f in frames], **kw)
 
     def save(self, _json_rel):
-        return super().save("animations/nova_mini.json")
+        write(self, "animations/nova_mini.json")
+        return self
 
 
 def build_mini():
     import nova
     real = nova.Sheet
     nova.Sheet = MiniSheet
+    Sheet.SCALE = SCALE
     try:
         return nova.build()
     finally:
         nova.Sheet = real
+        Sheet.SCALE = 1
 
 
 # ------------------------------------------------------------------------------------------------------- Foreuse
@@ -185,8 +239,13 @@ def build_foreuse():
         if name in ("attack", "attack_up", "shoot", "pound_land"):
             clip["loop"], clip["next"] = False, "idle"
         meta["clips"][name] = clip
-    sheet_mod.save_png(sh.image(), sh.texture)
-    sheet_mod.save_json(meta, "animations/nova_foreuse.json")
+    if SCALE > 1:  # the same frames, finer
+        Sheet.SCALE = SCALE
+        sh.rows = [(n, [at_scale(f, SCALE) for f in frames], m) for n, frames, m in sh.rows]
+    try:
+        write(sh, "animations/nova_foreuse.json", meta)
+    finally:
+        Sheet.SCALE = 1
     return sh
 
 
@@ -194,6 +253,19 @@ FORMES = {"mini": build_mini, "foreuse": build_foreuse}
 
 
 def main(argv):
+    global SCALE, OUT
+    argv = list(argv)
+    for opt in ("--scale", "--out"):
+        if opt in argv:
+            i = argv.index(opt)
+            value = argv[i + 1]
+            del argv[i:i + 2]
+            if opt == "--scale":
+                SCALE = int(value)
+            else:
+                OUT = value
+    assert SCALE in (1, 2, 4), "--scale 1, 2 or 4"
+    assert SCALE == 1 or OUT, "a scale other than 1 goes to --out (the ×K versions are proposed, never installed)"
     for name, fn in FORMES.items():
         if argv and name not in argv:
             continue
