@@ -152,4 +152,12 @@ void SoftEarthEntity::render(RenderContext& ctx) {
         }
 }
 
+namespace outremonde {
+void declarerFormes(std::map<std::string, EntityFactory::Creator>& registry) {
+    registry["crevice"] = [](const LevelObject& o) -> std::unique_ptr<LevelEntity> { return std::make_unique<CreviceEntity>(o); };
+    registry["wire"] = [](const LevelObject& o) -> std::unique_ptr<LevelEntity> { return std::make_unique<WireEntity>(o); };
+    registry["soft_earth"] = [](const LevelObject& o) -> std::unique_ptr<LevelEntity> { return std::make_unique<SoftEarthEntity>(o); };
+}
+}  // namespace outremonde
+
 }  // namespace cosmic

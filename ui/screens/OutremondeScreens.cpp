@@ -110,7 +110,7 @@ bool drawOutremondeSac(GameServices& g, GameScene& game, PauseMenu& menu, Outrem
         chips.push_back({0, Color::white(), std::to_string(std::max(0, nova.health)) + "/" + std::to_string(nova.maxHealth()), "cœurs"});
         chips.push_back({8, kOr, std::to_string(p->etat.vies) + "/" + std::to_string(outremonde::kViesMax), "vies"});
         chips.push_back({3, Color::white(), outremonde::nombre(p->etat.bourse), "éclats dans la bourse", false});  // a number: written the English way in English
-        chips.push_back({10, Color{120, 230, 140, 255}, std::to_string(used) + "/" + std::to_string(p->etat.sac.taille()), "cases prises"});
+        chips.push_back({10, Color{120, 230, 140, 255}, std::to_string(used) + "/" + std::to_string(p->etat.sac.accueil()), "cases prises"});
         menu.chips(chips);
     }
     const Rect area = menu.take(menu.room());
@@ -203,6 +203,8 @@ bool drawOutremondeSac(GameServices& g, GameScene& game, PauseMenu& menu, Outrem
     for (int i = 0; i < n; ++i) {
         const Pile& pile = p->etat.sac.cases[static_cast<size_t>(i)];
         dessinerCase(ui, cat, pile, cellRect(i), i == montre, i == v.tenu, !pile.vide() && pile.id == p->etat.rapide, ui.time());
+        // A slot « en trop » (a bonus of slots gone): to empty, nothing goes in.
+        if (const Rect r = cellRect(i); i >= p->etat.sac.accueil() && i != v.tenu) ui.r().drawRoundedRect(r, r.w * 0.14f, ui.theme().warm, std::max(1.0f, r.w * 0.03f));
     }
     (void)gridW;
 
@@ -213,6 +215,7 @@ bool drawOutremondeSac(GameServices& g, GameScene& game, PauseMenu& menu, Outrem
         const Pile& pile = p->etat.sac.cases[static_cast<size_t>(montre)];
         const Objet* o = pile.vide() ? nullptr : cat.objet(pile.id);
         std::string name = o ? o->name : std::string("Case vide");
+        const bool enTrop = montre >= p->etat.sac.accueil();
         ligne(ui, name, {area.x, y + nameH * 0.5f}, nfs, area.w, o ? ui.theme().text : ui.theme().textDim, FontFace::Bold);
         y += nameH;
         const std::string desc = o             ? o->description
@@ -227,6 +230,8 @@ bool drawOutremondeSac(GameServices& g, GameScene& game, PauseMenu& menu, Outrem
             ligne(ui, "Choisis une case : l'objet s'y pose, s'empile ou change de place avec un autre.", at, dfs, area.w, kOr);
         } else if (p->avisCompte() != v.avis) {
             ligne(ui, p->avis(), at, dfs, area.w, ui.theme().warm);
+        } else if (enTrop) {
+            ligne(ui, "Case en trop : on peut la vider, rien n'y entre.", at, dfs, area.w, ui.theme().warm);
         } else if (o && o->id == p->etat.rapide) {
             const float kw = Glyphs::drawKeys(ui, {Action::MoveUp, Action::Interact}, at, lineH) + gap;
             ligne(ui, "pour l'utiliser en jeu", {at.x + kw, at.y}, dfs, area.w - kw, ui.theme().textDim);
@@ -311,8 +316,14 @@ public:
         const float fixed = pad + titleH + descH + ui.s(14) + ui.s(10) + noticeH + btnH + pad;
         const float rowGap = ui.s(6);
         const float rowMin = lineHeight(ui, FontFace::Bold, nfs) + lineHeight(ui, FontFace::Body, dfs) + ui.s(10);
-        const float rowH = std::clamp((ui.screenH() - ui.s(20) - fixed) / std::max(1, n) - rowGap, rowMin, std::max(rowMin, ui.s(68)));
-        const float H = std::min(fixed + n * (rowH + rowGap), ui.screenH() - ui.s(10));
+        // One column while every ware keeps a row of its full height; else two, then three (a shop with many wares).
+        const float room = ui.screenH() - ui.s(20) - fixed;
+        int cols = 1;
+        while (cols < 3 && static_cast<float>((n + cols - 1) / cols) * (rowMin + rowGap) > room) ++cols;
+        const int rows = std::max(1, (n + cols - 1) / cols);
+        const float colGap = ui.s(10);
+        const float rowH = std::clamp(room / static_cast<float>(rows) - rowGap, rowMin, std::max(rowMin, ui.s(68)));
+        const float H = std::min(fixed + rows * (rowH + rowGap), ui.screenH() - ui.s(10));
         const Rect panel{(ui.screenW() - W) * 0.5f, (ui.screenH() - H) * 0.5f + (1.0f - applyEase(Ease::OutCubic, k)) * ui.s(24), W, H};
         ui.panel(panel, true, 18);
         ui.pushId("omshop");
@@ -338,7 +349,8 @@ public:
         for (int i = 0; i < n; ++i) {
             const Ware& w = wares[static_cast<size_t>(i)];
             const std::string id = "a" + std::to_string(i);
-            const Rect r{x0, y, x1 - x0, rowH};
+            const float colW = (x1 - x0 - (cols - 1) * colGap) / static_cast<float>(cols);
+            const Rect r{x0 + static_cast<float>(i / rows) * (colW + colGap), y + static_cast<float>(i % rows) * (rowH + rowGap), colW, rowH};
             const bool pressed = ui.hotspot(id, r) && t_ > 0.15f;
             const bool on = ui.focused(id);
             const bool afford = p->etat.bourse >= w.o->prix;
@@ -367,8 +379,8 @@ public:
                 bought_ = p->etat.bourse < before;
                 g_.uiSound(bought_ ? "ui_confirm" : "ui_back", 0.6f);
             }
-            y += rowH + rowGap;
         }
+        y += static_cast<float>(n > 0 ? rows : 0) * (rowH + rowGap);
         if (n == 0) ligne(ui, "Rien à vendre pour l'instant.", {x0, y + noticeH * 0.5f}, dfs, x1 - x0, ui.theme().textDim);
         y += ui.s(10);
         // The last answer of the shop (a purchase, a refusal), then « Fermer ».

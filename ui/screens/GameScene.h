@@ -89,7 +89,9 @@ public:
     /// cinematic, a story, a tutorial card or the end of the run).
     bool notificationAvoid(std::vector<Rect>& out) const override;
     // Pause, results, power choice... are scenes pushed on top: the pointer comes back with them.
-    bool hidesCursor() const override { return true; }
+    /// Étape 3 of the Outremonde: the pointer shows while the wheel of the forms is open, and a moment after the mouse
+    /// moved once a form is owned (the badge and the wheel are aimed with it).
+    bool hidesCursor() const override { return !(opt_.outremonde && omFormes_.pointerWanted()); }
 
     void restart();
     // 2.64, the tutorial (PlayOptions::tutorial) and its explanation cards (event action
@@ -106,6 +108,10 @@ public:
     /// The visit is about to be made again (a life lost, a stone of return): a screen over the game closes itself.
     bool outremondeLeaving() const;
     const FormesHud& formesHud() const { return omFormes_; }  // étape 3: the badge and the wheel, as drawn
+    FormesHud& formesHud() { return omFormes_; }
+    /// Where the arrows towards the boss and the enemies out of view were drawn last (tests; empty: not drawn).
+    const Rect& bossArrowDrawn() const { return bossArrowRect_; }
+    const std::vector<Rect>& enemyArrowsDrawn() const { return enemyArrowAreas_; }
     const Hud& hud() const { return hud_; }
     /// 2.81: an administrator's replay of the tutorial (PlayOptions::tutorialReplay): nothing kept.
     bool tutorialReplay() const { return opt_.tutorial && opt_.tutorialReplay; }
@@ -287,9 +293,12 @@ private:
     bool omBed_ = false;  // this visit started at the bed of the base (its last balise is not lit again)  // étape 4: the screen of the base asked by the world (ui/screens/OutremondeBase.h), "" none
     bool omAgain_ = false;
     void outremondeFollow(bool top = true);
+    void outremondeMaps();
     FormesHud omFormes_;  // étape 3: the badge and the wheel of the forms (the mouse written into the frames)
     /// Étape 3: the forms the guardians beaten give (a new one: granted, kept, announced).
-    void outremondeFormes(bool announce);
+    void outremondeFormes(bool atOnce);
+    void outremondeFormeNews();
+    std::vector<outremonde::Forme> omFormeNews_;  // forms won, to announce once no title is on screen
     bool bipPlaced_ = false;
     float bipTime_ = 0.0f;
     std::string storyBoss_;

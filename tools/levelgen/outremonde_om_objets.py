@@ -21,8 +21,10 @@ from levelkit import ROOT, T
 KEPT = {"om_coffre": "coffre", "om_objet": "objet"}
 
 BOIS = [[["eclat", 20]], [["fiole", 1], ["eclat", 10]], [["bombe", 2]], [["orbe", 1], ["eclat", 12]], [["fiole", 2]]]
-FER = [[["gfiole", 1], ["eclat", 30]], [["fgivre", 2], ["eclat", 25]], [["etoile", 1]], [["bombe", 3], ["eclat", 20]]]
-CRISTAL = [[["plume", 1]], [["passe", 1], ["eclat", 60]], [["etoile", 1], ["gfiole", 1]], [["retour", 1], ["eclat", 80]]]
+# (the coffers of the rooms to come: what is delivered is in LIVRES below and never changes)
+FER = [[["gfiole", 1], ["eclat", 30], ["balise", 1]], [["fgivre", 2], ["eclat", 25], ["carte", 1]], [["etoile", 1]],
+       [["bombe", 3], ["eclat", 20], ["balise", 1]]]
+CRISTAL = [[["plume", 1], ["poche", 1]], [["passe", 1], ["eclat", 60], ["poche", 1]], [["etoile", 1], ["gfiole", 1]], [["retour", 1], ["eclat", 80]]]
 
 # What each release (its number in DELIVERED) laid, never edited afterwards. Columns count from the room's left edge.
 # coffres: (room, column, kind, loot); cles: (room, column, object). The generator prints the entry of a release to come.

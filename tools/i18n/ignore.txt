@@ -715,4 +715,5 @@ sorts
 statue
 tapis
 vitrine
+tenues
 poisson

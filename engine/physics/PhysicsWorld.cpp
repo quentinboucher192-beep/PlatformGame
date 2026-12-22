@@ -206,7 +206,8 @@ std::optional<float> PhysicsWorld::raycast(Vec2 from, Vec2 to, bool includeOneWa
     std::optional<float> best;
     for (uint32_t idx : scratch_) {
         const Collider& c = colliders_[idx];
-        if (!c.enabled || (c.tags & ignoreTags) || (c.tags & (ColliderTag::EnemyOnly | ColliderTag::Teammate))) continue;
+        // (LightOnly: a wire of the Outremonde stops no ray — a boss' strike never lands on one.)
+        if (!c.enabled || (c.tags & ignoreTags) || (c.tags & (ColliderTag::EnemyOnly | ColliderTag::Teammate | ColliderTag::LightOnly))) continue;
         if (c.kind == ColliderKind::OneWay && !includeOneWay) continue;
         float t;
         if (Collision::segmentIntersectsRect(from, to, c.box, &t)) {
