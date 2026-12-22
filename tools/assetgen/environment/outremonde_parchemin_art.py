@@ -2,11 +2,13 @@
 """L'Outremonde, étape 3 : the scroll of Nova's forms — sprites/objects/outremonde_parchemin.png + .json.
 
     python3 tools/assetgen/environment/outremonde_parchemin_art.py
+    python3 tools/assetgen/environment/outremonde_parchemin_art.py --scale 4 --out DIR   # the same sheet 4 times finer
 
 The wheel of the forms is drawn on a papyrus of the Outremonde: woven strips (the papyrus's cross of fibres) under the
 violet light of the caves, burnt and torn edges where glowing spores have settled, two rollers of dark root wood with
 a crystal at each end, and the forms inked in indigo. Pixel art, drawn at its own size (no reduction), every piece
-made to be repeated: {"frames": {"name": [x, y, w, h]}}.
+made to be repeated: {"frames": {"name": [x, y, w, h]}}. At --scale K (docs/ASSET_OVERRIDES.md § 8) the same pieces are
+drawn K times finer — round shapes and lines computed at that size, finer fibres on the sheet — on the same frames.
 
 * fibre (64 × 64): the sheet, repeats both ways;
 * bord_g, bord_d (10 × 64): its torn edges, repeat downwards;
@@ -19,6 +21,7 @@ made to be repeated: {"frames": {"name": [x, y, w, h]}}.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import os
@@ -101,11 +104,15 @@ def paper_rgb(tone):
     return PAPER[i]
 
 
+K = 1  # texels drawn for one logical pixel (--scale)
+
+
 def blank(w, h):
-    return np.zeros((h, w, 4), dtype=np.uint8)
+    return np.zeros((h * K, w * K, 4), dtype=np.uint8)
 
 
-def put(a, x, y, rgb, alpha=255):
+def fput(a, x, y, rgb, alpha=255):
+    """One texel of the image."""
     h, w = a.shape[:2]
     if 0 <= x < w and 0 <= y < h:
         if alpha >= 255 or a[y, x, 3] == 0:
@@ -116,11 +123,33 @@ def put(a, x, y, rgb, alpha=255):
             a[y, x, 3] = max(a[y, x, 3], alpha)
 
 
+def put(a, x, y, rgb, alpha=255):
+    """One logical pixel (K × K texels)."""
+    for dy in range(K):
+        for dx in range(K):
+            fput(a, x * K + dx, y * K + dy, rgb, alpha)
+
+
+def fine(a):
+    """Every texel of the image with its place in logical pixels: (fx, fy, x, y)."""
+    h, w = a.shape[:2]
+    for fy in range(h):
+        for fx in range(w):
+            yield fx, fy, (fx + 0.5) / K - 0.5, (fy + 0.5) / K - 0.5
+
+
 def fibre():
     a = blank(64, 64)
-    for y in range(64):
-        for x in range(64):
-            a[y, x] = (*paper_rgb(TONE[y, x]), 255)
+    rng = np.random.default_rng(2406)
+    extra = np.zeros((64 * K, 64 * K))
+    if K > 1:  # finer fibres along the strips, that only this size shows
+        for _ in range(260 * K):
+            y, x, n = rng.integers(0, 64 * K), rng.integers(0, 64 * K), rng.integers(3 * K, 14 * K)
+            d = rng.choice([-0.07, 0.06])
+            for i in range(n):
+                extra[y, (x + i) % (64 * K)] += d
+    for fx, fy, x, y in fine(a):
+        a[fy, fx] = (*paper_rgb(TONE[fy // K, fx // K] + extra[fy, fx]), 255)
     return a
 
 
@@ -143,7 +172,7 @@ def bord(left):
                 rgb = BURNT[2]
             else:
                 rgb = paper_rgb(TONE[y, x if left else 54 + x] - (0.12 if d == 3 else 0.0))
-            a[y, x] = (*rgb, 255)
+            put(a, x, y, rgb)
     for _ in range(4):  # spores glowing on the burnt edge
         y = int(rng.integers(0, 64))
         i = cut[y] + int(rng.integers(0, 2))
@@ -172,11 +201,11 @@ def rouleau(part):
                 else:
                     tone = TONE[(y * 3) % 64, (x * 2 + (0 if part == "m" else 20)) % 64] + (s - 2.4) * 0.11
                     rgb = paper_rgb(tone)
-                a[y, x] = (*rgb, 255)
+                put(a, x, y, rgb)
             elif i >= 4:
                 # The bare wood between the sheet and the knob (a little thinner).
                 if 2 <= y <= 13:
-                    a[y, x] = (*WOOD[max(0, rod_shade(y) - (1 if i == 9 else 0))], 255)
+                    put(a, x, y, WOOD[max(0, rod_shade(y) - (1 if i == 9 else 0))])
             else:
                 # The knob: a crystal of the caves set in a ring of wood.
                 cy, cx = 7.5, 2.5
@@ -186,7 +215,7 @@ def rouleau(part):
                         rgb = WOOD[1 if y > 8 else 2]
                     else:
                         rgb = (150, 255, 240) if (y < 6 and i < 3) else TEAL if y < 10 else (24, 150, 150)
-                    a[y, x] = (*rgb, 255)
+                    put(a, x, y, rgb)
     if part == "m":  # the grain of the wound sheet
         for _ in range(10):
             y, x = int(rng.integers(2, 14)), int(rng.integers(0, 32))
@@ -198,22 +227,18 @@ def rouleau(part):
 def ring(a, cx, cy, r, rgb, width=1.5, alpha=255, wobble=0.0, seed=0):
     rng = np.random.default_rng(seed)
     wob = periodic(rng, 64, 4) * wobble
-    h, w = a.shape[:2]
-    for y in range(h):
-        for x in range(w):
-            ang = math.atan2(y - cy, x - cx)
-            rr = r + wob[int((ang + math.pi) / (2 * math.pi) * 63.999)]
-            d = abs(math.hypot(x - cx, y - cy) - rr)
-            if d <= width / 2:
-                put(a, x, y, rgb, alpha)
+    for fx, fy, x, y in fine(a):
+        ang = math.atan2(y - cy, x - cx)
+        rr = r + wob[int((ang + math.pi) / (2 * math.pi) * 63.999)]
+        d = abs(math.hypot(x - cx, y - cy) - rr)
+        if d <= width / 2:
+            fput(a, fx, fy, rgb, alpha)
 
 
 def disc(a, cx, cy, r, rgb, alpha=255):
-    h, w = a.shape[:2]
-    for y in range(h):
-        for x in range(w):
-            if math.hypot(x - cx, y - cy) <= r:
-                put(a, x, y, rgb, alpha)
+    for fx, fy, x, y in fine(a):
+        if math.hypot(x - cx, y - cy) <= r:
+            fput(a, fx, fy, rgb, alpha)
 
 
 def sceau(kind):
@@ -224,20 +249,19 @@ def sceau(kind):
         # guardians (an eye closed over a drop) stamped in it.
         rng = np.random.default_rng(31)
         wob = periodic(rng, 64, 3) * 1.1
-        for y in range(32):
-            for x in range(32):
-                ang = math.atan2(y - c, x - c)
-                r = 12.6 + wob[int((ang + math.pi) / (2 * math.pi) * 63.999)]
-                d = math.hypot(x - c, y - c)
-                if d <= r:
-                    lit = (c - x) + (c - y)
-                    if d > r - 2.2:
-                        rgb = WAX[3] if lit > 6 else WAX[0] if lit < -6 else WAX[1]
-                    elif d > r - 3.4:
-                        rgb = WAX[1]
-                    else:
-                        rgb = WAX[2]
-                    a[y, x] = (*rgb, 255)
+        for fx, fy, x, y in fine(a):
+            ang = math.atan2(y - c, x - c)
+            r = 12.6 + wob[int((ang + math.pi) / (2 * math.pi) * 63.999)]
+            d = math.hypot(x - c, y - c)
+            if d <= r:
+                lit = (c - x) + (c - y)
+                if d > r - 2.2:
+                    rgb = WAX[3] if lit > 6 else WAX[0] if lit < -6 else WAX[1]
+                elif d > r - 3.4:
+                    rgb = WAX[1]
+                else:
+                    rgb = WAX[2]
+                a[fy, fx] = (*rgb, 255)
         for x in range(10, 22):  # the closed eye: an arc, three lashes, a drop
             y = int(round(14 + 2.4 * math.sin((x - 10) / 11 * math.pi)))
             put(a, x, y, WAX[0])
@@ -248,11 +272,10 @@ def sceau(kind):
         return a
     lit = kind == "lit"
     if lit:  # the spores' light around the medallion pointed
-        for y in range(32):
-            for x in range(32):
-                d = math.hypot(x - c, y - c)
-                if 12.5 < d <= 16:
-                    put(a, x, y, TEAL, int(150 * (1 - (d - 12.5) / 3.5)))
+        for fx, fy, x, y in fine(a):
+            d = math.hypot(x - c, y - c)
+            if 12.5 < d <= 16:
+                fput(a, fx, fy, TEAL, int(150 * (1 - (d - 12.5) / 3.5)))
     disc(a, c, c, 12.6, (18, 14, 44))  # painted in night ink: her figure shows on it
     disc(a, c, c - 1.5, 9.0, (26, 21, 58))
     ring(a, c, c, 12.4, TEAL if lit else INK, 2.2 if lit else 1.8, wobble=0.0 if lit else 0.5, seed=3)
@@ -281,11 +304,19 @@ def sceau_ici():
 
 def line(a, x0, y0, x1, y1, rgb, alpha=255, dash=0):
     n = int(max(abs(x1 - x0), abs(y1 - y0))) + 1
-    for i in range(n + 1):
-        if dash and (i // dash) % 2:
-            continue
-        t = i / max(1, n)
-        put(a, int(round(x0 + (x1 - x0) * t)), int(round(y0 + (y1 - y0) * t)), rgb, alpha)
+    if K == 1:
+        for i in range(n + 1):
+            if dash and (i // dash) % 2:
+                continue
+            t = i / max(1, n)
+            put(a, int(round(x0 + (x1 - x0) * t)), int(round(y0 + (y1 - y0) * t)), rgb, alpha)
+        return
+    # Finer: a stroke one logical pixel wide, its texels at their own places (no stair of K × K blocks).
+    for fx, fy, x, y in fine(a):
+        dx, dy = x1 - x0, y1 - y0
+        t = max(0.0, min(1.0, ((x - x0) * dx + (y - y0) * dy) / max(1e-9, dx * dx + dy * dy)))
+        if math.hypot(x - (x0 + dx * t), y - (y0 + dy * t)) <= 0.5 and not (dash and (int(t * n) // dash) % 2):
+            fput(a, fx, fy, rgb, alpha)
 
 
 def rose():
@@ -335,7 +366,7 @@ def etiq(part):
             if edge < 0:
                 continue
             rgb = BURNT[0] if edge == 0 else BURNT[2] if edge == 1 else paper_rgb(TONE[(y + 9) % 64, (x * 4) % 64] - (0.1 if edge == 2 else 0))
-            a[y, x] = (*rgb, 255)
+            put(a, x, y, rgb)
     if part != "m":
         put(a, 1 if part == "g" else w - 2, 14, TEAL)
     return a
@@ -369,11 +400,24 @@ def pack():
 
 
 def main():
-    os.makedirs(OUT, exist_ok=True)
+    global K
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--scale", type=int, choices=(1, 2, 4), default=1)
+    ap.add_argument("--out", help="with --scale 2 or 4: the folder that receives sprites/objects/" + NAME + ".png")
+    args = ap.parse_args()
+    assert args.scale == 1 or args.out, "a scale other than 1 goes to --out (the ×K versions are proposed, never installed)"
+    K = args.scale
     rects, height = pack()
-    sheet = Image.new("RGBA", (SHEET_W, height), (0, 0, 0, 0))
+    sheet = Image.new("RGBA", (SHEET_W * K, height * K), (0, 0, 0, 0))
     for name, (x, y, w, h) in rects.items():
-        sheet.alpha_composite(Image.fromarray(draw(name), "RGBA"), (x, y))
+        sheet.alpha_composite(Image.fromarray(draw(name), "RGBA"), (x * K, y * K))
+    if K > 1:  # the image alone: the frames are the ×1's
+        out = os.path.join(args.out, "sprites", "objects")
+        os.makedirs(out, exist_ok=True)
+        sheet.save(os.path.join(out, NAME + ".png"), optimize=True)
+        print(f"{NAME}.png ×{K}: {sheet.size[0]}×{sheet.size[1]} -> {out}")
+        return
+    os.makedirs(OUT, exist_ok=True)
     sheet.save(os.path.join(OUT, NAME + ".png"), optimize=True)
     with open(os.path.join(OUT, NAME + ".json"), "w", encoding="utf-8") as f:
         json.dump({"texture": f"sprites/objects/{NAME}.png", "frames": rects}, f, indent=1)
