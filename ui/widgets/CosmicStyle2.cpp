@@ -427,7 +427,7 @@ float hintBar(UIContext& ui, const std::vector<Hint>& hints, Vec2 pos, float hei
 void caption(UIContext& ui, const std::string& text, const Rect& r, float fontRef, float u, Color c, bool isNew) {
     if (text.empty()) return;
     const float pill = isNew ? ui.newPillWidth(true) + 10.0f * u : 0.0f;
-    const std::string s = upper(i18n::tr(text));
+    const std::string s = i18n::keep(upper(i18n::tr(text)));  // already in the language shown (« MAIN MENU » read again gave « HAND MENU »)
     const float f = ui.fitFont(s, FontFace::Bold, fsz(ui, fontRef, u), r.w - pill, 0.7f);
     const std::string e = ui.elide(s, FontFace::Bold, f, r.w - pill);
     const Vec2 sz = ui.label(e, {r.x, r.center().y}, f, c, Align::Left, FontFace::Bold, VAlign::Middle);

@@ -52002,7 +52002,8 @@
     16.0
    ],
    "props": {
-    "hearts": 1
+    "hearts": 1,
+    "hidden": true
    }
   },
   {
@@ -57014,6 +57015,10 @@
    "trigger": "bossDefeated",
    "once": true,
    "actions": [
+    {
+     "type": "spawn",
+     "target": "coeur_1984_4416"
+    },
     {
      "type": "hint",
      "params": {

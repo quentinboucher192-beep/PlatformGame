@@ -11,6 +11,8 @@
 
 #include "engine/audio/AudioSystem.h"
 #include "engine/core/Application.h"
+#include "engine/core/FileUtil.h"
+#include "engine/core/Perf.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
 #include "game/content/BossStories.h"
@@ -121,6 +123,80 @@ TEST_CASE("outremonde: the save comes back as written, a damaged one gives what 
     CHECK(Save::fromJson(big).visited == s.visited);
 }
 
+// The file on the disk is never lost to a game that cannot read all of it.
+TEST_CASE("outremonde: a file cut short is kept aside, a later step's keys and a later version's file stay as they are") {
+    std::error_code ec;
+    const std::filesystem::path file = Save::file();
+    std::filesystem::path aside = file;
+    aside += ".corrupt";
+    Save s;
+    s.visited = {"seuil", "r0_1"};
+    s.taken = {"fragment_10_20"};
+    // Cut short (the power went off), emptied, not a save: kept aside whole, and a new player's save written beside it.
+    const std::string whole = s.toJson().dump(2);
+    for (const std::string& text : {whole.substr(0, whole.size() - 25), std::string(), std::string("[1, 2]")}) {
+        std::filesystem::remove(aside, ec);
+        CHECK(FileUtil::writeTextAtomic(file, text));
+        CHECK(Save::load().visited.empty());
+        CHECK(!std::filesystem::exists(file, ec));
+        CHECK(FileUtil::readText(aside) == text);
+        CHECK(Save{}.write());
+        CHECK(std::filesystem::exists(file, ec));
+        CHECK(FileUtil::readText(aside) == text);
+    }
+    // Neither read nor kept aside (the way aside is taken, as when another program holds the file): never written over.
+    std::filesystem::remove(aside, ec);
+    std::filesystem::create_directories(aside / "held", ec);
+    CHECK(FileUtil::writeTextAtomic(file, "[1, 2]"));
+    const Save held = Save::load();
+    CHECK(held.newer);
+    CHECK(held.write());
+    CHECK(FileUtil::readText(file) == "[1, 2]");
+    std::filesystem::remove_all(aside, ec);
+    std::filesystem::remove(aside, ec);
+    // The keys a later step keeps in this file: written back as they were read, the known ones as they are now.
+    Json j = s.toJson();
+    j["lives"] = 3;
+    j["bag"] = Json::array({"cle_rouge", "potion"});
+    j["forms"] = Json{{"worn", "loup"}};
+    CHECK(FileUtil::writeTextAtomic(file, j.dump(2)));
+    Save k = Save::load();
+    CHECK(!k.newer);
+    CHECK(k.visited == s.visited);
+    k.taken.insert("coeur_-3_4");
+    k.balise = "balise_1168_616";
+    CHECK(k.write());
+    const Json back = Json::parse(FileUtil::readText(file).value_or("null"));
+    CHECK(back.is_object() && back.size() == j.size());
+    CHECK(jfield(back, "lives") == j["lives"] && jfield(back, "bag") == j["bag"] && jfield(back, "forms") == j["forms"]);
+    CHECK(jget<int>(back, "version", 0) == 1 && jstr(back, "checkpoint") == k.balise && jfield(back, "taken").size() == 2);
+    CHECK(Save::load().taken == k.taken);
+    // A later version's file (here a known key in another shape): read as far as understood, never written over.
+    j["version"] = 2;
+    j["checkpoint"] = Json{{"room", "r0_1"}};
+    const std::string later = j.dump(2);
+    CHECK(FileUtil::writeTextAtomic(file, later));
+    Save n = Save::load();
+    CHECK(n.newer);
+    CHECK(n.visited == s.visited && n.balise.empty());
+    n.visited.insert("r3_4");
+    CHECK(n.write());  // nothing to do, not a failure
+    CHECK(FileUtil::readText(file) == later);
+    CHECK(!std::filesystem::exists(aside, ec));
+    std::filesystem::remove(file, ec);
+    // In the game the file is written behind: read back at once, on disk yet or not (a fall right after a first find).
+    perf::setMainThread();
+    const bool was = FileUtil::writeBehind();
+    FileUtil::setWriteBehind(true);
+    CHECK(k.write());
+    CHECK(Save::load().taken == k.taken);
+    FileUtil::flushWrites();
+    FileUtil::setWriteBehind(was);
+    CHECK(Save::load().taken == k.taken);
+    CHECK(!std::filesystem::exists(aside, ec));
+    std::filesystem::remove(file, ec);
+}
+
 TEST_CASE("outremonde: the world as built — rooms, regions, what is kept, no giga boss") {
     const LevelData level = world();
     if (level.objects.empty()) return;
@@ -186,6 +262,20 @@ TEST_CASE("outremonde: the world as built — rooms, regions, what is kept, no g
     CHECK(balises >= 8);
     CHECK(tablets >= 2);
     CHECK(guardians == lay.count("gardien"));
+    // Nothing hidden stays hidden for ever: a guardian's defeat shows it (her reward is not taken over her head).
+    int rewards = 0;
+    for (const LevelObject& o : level.objects) {
+        if (!o.prop<bool>("hidden", false)) continue;
+        bool shown = false;
+        for (const LevelEvent& e : level.events) {
+            const LevelObject* by = e.trigger == "bossDefeated" ? level.findObject(e.source) : nullptr;
+            for (const EventAction& a : e.actions) shown = shown || (by && a.type == "spawn" && a.target == o.id);
+        }
+        if (!shown) std::printf("  objet caché que rien ne montre : %s\n", o.id.c_str());
+        CHECK(shown);
+        ++rewards;
+    }
+    CHECK(rewards >= guardians);
 }
 
 TEST_CASE("outremonde: a visit starts from what was found — taken things gone, powers carried, the last balise") {
@@ -202,6 +292,15 @@ TEST_CASE("outremonde: a visit starts from what was found — taken things gone,
     l.objects.push_back(obj("e", "enemy", {500, 100, 16, 16}, Json{{"enemy", "sporeflower"}}));
     l.objects.push_back(obj("o", "health_orb", {540, 100, 16, 16}));
     l.objects.push_back(obj("c", "checkpoint", {600, 80, 24, 48}));
+    for (const char* g : {"g", "g2"}) {  // each guardian shows her reward when beaten
+        const std::string reward = std::string("r") + g;
+        l.objects.push_back(obj(reward.c_str(), "heart_container", {320, 100, 16, 16}, Json{{"hidden", true}}));
+        LevelEvent shows;
+        shows.source = g;
+        shows.trigger = "bossDefeated";
+        shows.actions.push_back({"spawn", reward});
+        l.events.push_back(shows);
+    }
     const size_t before = l.objects.size();
     // Nothing found: the level as built.
     LevelData fresh = l;
@@ -224,6 +323,10 @@ TEST_CASE("outremonde: a visit starts from what was found — taken things gone,
     CHECK(next.findObject("z") == nullptr);   // its guardian beaten: no fight to start again
     CHECK(next.findObject("z2") != nullptr);  // one of its two guardians is left
     CHECK(next.findObject("g2") != nullptr);
+    // A reward left where its guardian fell is still there (she and her event are gone), the other one still hidden.
+    CHECK(fresh.findObject("rg")->prop<bool>("hidden", false));
+    CHECK(!next.findObject("rg")->prop<bool>("hidden", true));
+    CHECK(next.findObject("rg2")->prop<bool>("hidden", false));
     CHECK(next.findObject("e") != nullptr);
     CHECK(next.findObject("o") != nullptr);
     CHECK(st.hearts == 2);
@@ -241,6 +344,18 @@ TEST_CASE("outremonde: a visit starts from what was found — taken things gone,
     s.balise = "b";
     again = l;
     CHECK(!outremonde::apply(again, s).spawn);
+    // A tablet noted taken stays to take until its power is kept; a power no tablet of this world gives is not carried.
+    s.taken.insert("t");
+    s.powers = {"glide"};
+    again = l;
+    outremonde::apply(again, s);
+    CHECK(again.findObject("t") != nullptr);
+    CHECK(again.startPowers == std::vector<std::string>({"dash"}));
+    s.powers = {"glide", "triple_jump"};
+    again = l;
+    outremonde::apply(again, s);
+    CHECK(again.findObject("t") == nullptr);
+    CHECK(again.startPowers == std::vector<std::string>({"dash", "triple_jump"}));
 }
 
 TEST_CASE("outremonde: Nova lands on her feet at the Seuil and at every balise, unharmed") {
@@ -412,6 +527,31 @@ TEST_CASE("outremonde: what is found is kept from a visit to the next (headless 
                     const LevelObject* c = w->level().findObject(balise);
                     CHECK(c != nullptr);
                     if (c) CHECK(std::abs(w->player().center().x - c->rect.center().x) < 24.0f && std::abs(w->player().center().y - c->rect.center().y) < 48.0f);
+                    if (c) {
+                        // A fall: the scene made again from the save, Nova alive at that balise with all her hearts and
+                        // everything found. `game` and `w` are gone with the scene that fell.
+                        const Vec2 at = c->rect.center();
+                        w->player().kill(*w);
+                        app.runFrames(240);
+                        GameScene* back = dynamic_cast<GameScene*>(app.topScene());
+                        GameWorld* bw = back ? back->world() : nullptr;
+                        CHECK(bw != nullptr);
+                        if (bw) {
+                            const Player& p = bw->player();
+                            CHECK(bw->stats().deaths == 0);  // another world, not that one going on
+                            CHECK(p.alive() && p.health == p.maxHealth() && p.maxHealth() == hearts + 1);
+                            CHECK(std::abs(p.center().x - at.x) < 24.0f && std::abs(p.center().y - at.y) < 48.0f);
+                            CHECK(p.hasPower("dash"));
+                            CHECK(bw->level().findObject(shard) == nullptr);
+                            CHECK(Save::load().balise == balise);
+                            // Leaving while she falls (« Retour à la carte ») leaves: the fall brings nobody back here.
+                            bw->player().kill(*bw);
+                            app.runFrames(55);
+                            back->quitToMenu();
+                            app.runFrames(150);
+                            CHECK(app.topScene() != nullptr && dynamic_cast<GameScene*>(app.topScene()) == nullptr);
+                        }
+                    }
                 }
                 app.popScene();
                 app.runFrames(3);

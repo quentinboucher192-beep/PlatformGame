@@ -780,8 +780,11 @@ void Hud::drawTimer(UIContext& ui, GameWorld& w, const LevelRecord* record, Vec2
         TextStyle big = style(ui, k * 46, ui.theme().text, FontFace::Title, Align::Right);
         big.glow = S(10);
         big.glowColor = big.color.withAlpha(40);
-        ui.text().draw(std::format("{} / {}", exploration_.visited, exploration_.total), {x, y}, big);
-        ui.icon(kHudIcons, Check, 16, {x - S(270), y + S(10), S(32), S(32)}, Color{255, 255, 255, 200});
+        const std::string rooms = std::format("{} / {}", exploration_.visited, exploration_.total);
+        ui.text().draw(rooms, {x, y}, big);
+        // Left of the counter as measured (its own width and a gap), never nearer than the timer's clock: no overlap whatever the count.
+        const float tick = std::max(S(270), ui.text().measure(rooms, big.face, big.size).x + S(59));
+        ui.icon(kHudIcons, Check, 16, {x - tick, y + S(10), S(32), S(32)}, Color{255, 255, 255, 200});
         TextStyle small = style(ui, k * 20, ui.theme().textDim, FontFace::Body, Align::Right);
         ui.text().draw("salles visitées", {x, y + S(62)}, small);
         if (!exploration_.region.empty()) {
@@ -857,7 +860,8 @@ void Hud::drawTimer(UIContext& ui, GameWorld& w, const LevelRecord* record, Vec2
 void Hud::drawCollectibles(UIContext& ui, GameWorld& w, Vec2 o, float k) {
     auto S = [&](float v) { return ui.s(v) * k; };
     const RunStats& s = w.stats();
-    if (s.totalShards == 0 && s.totalRelics == 0) return;  // nothing to collect in this level
+    // Nothing to collect in this level (the Outremonde's shards taken on earlier visits are no longer in it, still counted).
+    if (s.totalShards == 0 && s.totalRelics == 0 && exploration_.shardsBefore == 0) return;
     float cx = o.x;
     float y = o.y;
     float is = S(34) * (1.0f + 0.25f * shardPulse_);
@@ -1426,7 +1430,8 @@ void Hud::drawPowerUse(UIContext& ui, const PowerDefinition& def, int slot, Vec2
 }
 
 void Hud::drawMessages(UIContext& ui, GameWorld& w) {
-    float hintY = ui.screenH() - ui.s(w.activeBoss() ? 210 : 150);
+    // The Outremonde's rooms end two tiles under their floor: there the hints go above Nova, not over her.
+    float hintY = ui.screenH() - ui.s(w.activeBoss() ? 210 : exploration_.total > 0 ? 290 : 150);
     // The raids' HUD: one title at a time (the newest): several guardians of an ambush may speak at once (their phases, their
     // rage), never one title over another.
     const WorldMessage* newestTitle = nullptr;

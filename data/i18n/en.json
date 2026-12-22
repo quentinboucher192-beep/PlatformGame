@@ -23429,6 +23429,11 @@
     "salles visitées": "rooms visited",
     "À la dernière balise, avec tout ce qui a été trouvé": "At the last beacon, with everything you found",
     "L'exploration reprend où elle s'est arrêtée": "Exploring picks up where it stopped",
+    "L'Outremonde : le portail de la carte des planètes (30 reliques secrètes) ouvre un monde caché à explorer sans chrono, du Seuil aux Racines suspendues — 59 salles, dont 7 cachées": "The Otherworld: the portal of the planet map (30 secret relics) opens a hidden world to explore with no timer, from the Threshold to the Hanging Roots — 59 rooms, 7 of them hidden",
+    "Outremonde : tout ce qui est trouvé est gardé d'une visite à l'autre (salles visitées, éclats, réceptacles de cœur, pouvoirs) ; on repart de la dernière balise touchée": "Otherworld: everything found is kept from one visit to the next (rooms visited, shards, heart containers, powers); you start again from the last beacon touched",
+    "Outremonde : la carte de la pause se dévoile salle par salle ; le Dash puis le Triple saut, à trouver sur place, ouvrent de nouvelles zones ; un gardien attend au fond des Racines": "Otherworld: the pause map is revealed room by room; the Dash then the Triple Jump, found there, open new areas; a guardian waits at the bottom of the Roots",
+    "Éditeur : chaque objet montre son image dans la liste Structure et devant son nom dans le panneau Propriétés": "Editor: every object shows its picture in the Structure list and before its name in the Properties panel",
+    "Menu d'accueil : le bouton « Site public » ouvre cosmicplatformer.com": "Home menu: the “Public site” button opens cosmicplatformer.com",
     "Aspect": "Look",
     "Boule": "Ball",
     "Brise les murs et sols fissurés en marchant, écrase les petits ennemis, ouvre les barrages.": "Breaks cracked walls and floors as she walks, crushes small enemies, opens the dams.",
@@ -23474,17 +23479,16 @@
     "Traverse les grilles et les rideaux, les ennemis ne la voient pas quand elle avance lentement.": "Passes through grates and curtains; enemies do not see her when she moves slowly.",
     "Tuyau étroit": "Narrow pipe",
     "Un recoin que seule Mini atteint !": "A nook only Mini can reach!",
+    "Un tuyau trop étroit pour Nova. La forme Mini s'y glisse : la Mère-Racine, au fond des Racines, la garde.": "A pipe too narrow for Nova. The Mini form slips into it: the Root Mother, deep in the Roots, keeps it.",
     "Vole lentement vers le haut, soulève un bloc ou un coffre au crochet, souffle les nuages de poussière.": "Flies slowly upwards, lifts a block or a chest with its hook, blows dust clouds away.",
     "fissure": "crack",
     "foreuse": "drill",
     "forme": "form",
     "mini": "mini",
-    "outremonde": "otherworld",
     "tendu": "taut",
     "tuyau": "pipe",
     "{0} + direction": "{0} + direction",
     "{0} + direction : la roue des formes": "{0} + direction: the form wheel",
-    "À gagner sur un gardien de l'Outremonde.": "To be won from a guardian of the Otherworld.",
-    "Un tuyau trop étroit pour Nova. La forme Mini s'y glisse : la Mère-Racine, au fond des Racines, la garde.": "A pipe too narrow for Nova. The Mini form slips into it: the Root Mother, deep in the Roots, keeps it."
+    "À gagner sur un gardien de l'Outremonde.": "To be won from a guardian of the Otherworld."
   }
 }

@@ -316,7 +316,8 @@ void GameScene::onEnter() {
 void GameScene::beginPlayStats() {
     // 2.54: the player's statistics (they read the run, never change it); a classic campaign level
     // from its start counts its segments too.
-    if (opt_.tutorial || playStats_ || !world_) return;
+    // 2.191: none in the Outremonde (a training world that is no training: its hours would be counted as one).
+    if (opt_.tutorial || opt_.outremonde || playStats_ || !world_) return;
     const bool counted = counted_;
     playStats_ = g_.playStats.beginRun(
         *world_, PlayStatsRun{levelId_, &level_, opt_.editorTest, opt_.training,
@@ -1262,7 +1263,10 @@ void GameScene::restart() {
     if (opt_.outremonde) {
         // 2.191: back to the last checkpoint, with everything found (the level made again from the save).
         outremondeSave();
-        if (auto next = makeOutremonde(g_)) g_.app.replaceTop(std::move(next), 0.3f);
+        PlayOptions o;
+        o.level = opt_.level;  // as built (the save is applied to level_ only): the file is not read again at each fall
+        o.outremonde = true;
+        g_.app.replaceTop(makeGameScene(g_, outremonde::kLevelId, std::move(o)), 0.3f);
         return;
     }
     endSpectate("quit");
@@ -1472,6 +1476,9 @@ void GameScene::fixedUpdate(float dt) {
     playTime_ += dt;
     if (!ended_ && world_->state() == WorldState::Completed) finishRun(true);
     if (!ended_ && world_->state() == WorldState::Failed) finishRun(false);
+    // 2.191: GameWorld leaves a fallen Nova hidden in a training world. Not while a film hides her, nor once this scene is leaving.
+    if (!ended_ && opt_.outremonde && world_->playerHidden() && !world_->cinematic().active() && !g_.app.stackChangePending())
+        finishRun(false);
 }
 
 void GameScene::drawBossArrow(const WorldView& view) {
@@ -1615,6 +1622,7 @@ void GameScene::bossFeedback() {
 
 void GameScene::finishRun(bool completed) {
     if (opt_.outremonde) {
+        ended_ = true;  // once: this scene still steps until the fade has put the next one in its place
         restart();  // 2.191: no end to reach nor to lose: back to the last checkpoint
         return;
     }

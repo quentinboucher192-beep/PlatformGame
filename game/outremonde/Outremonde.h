@@ -53,11 +53,14 @@ struct Save {
     int mapCols = 0, mapRows = 0;     // the pause map's cells seen (ExploredMap), row by row
     std::vector<uint8_t> map;
     FormesSave formes;                // étape 3: the forms won, the one she is in (key « formes »)
+    Json extra;          // the file as read: the keys this version does not know (a later step's) go back as they are
+    bool newer = false;  // a later version's file: read as far as understood, never written over
 
     Json toJson() const;
     /// A damaged or hostile file gives what can be read of it (each field checked, the rest dropped).
     static Save fromJson(const Json& j);
     static std::filesystem::path file();
+    /// A file that is no save at all (cut short, emptied) is kept aside (« .corrupt »), never written over.
     static Save load();
     bool write() const;
     int visitedOf(const Layout& layout, const std::string& kind = {}) const;
