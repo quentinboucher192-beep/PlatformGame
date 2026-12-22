@@ -23773,6 +23773,13 @@
     "{0} + direction": "{0} + direction",
     "{0} + direction : la roue des formes": "{0} + direction: the form wheel",
     "À gagner sur un gardien de l'Outremonde.": "To be won from a guardian of the Otherworld.",
-    "Un tuyau trop étroit pour Nova. La forme Mini s'y glisse : l'Aïeule-Racine, au fond des Racines, la garde.": "A pipe too narrow for Nova. The Mini form slips into it: the Elder Root, deep in the Roots, keeps it."
+    "Un tuyau trop étroit pour Nova. La forme Mini s'y glisse : l'Aïeule-Racine, au fond des Racines, la garde.": "A pipe too narrow for Nova. The Mini form slips into it: the Elder Root, deep in the Roots, keeps it.",
+    "Coffre fermé": "Locked chest",
+    "Clé": "Key",
+    "L'Onde énergétique : frappe les ennemis de loin, sans t'en approcher.": "The Energy Wave: strike enemies from afar, without going near them.",
+    "Outremonde : l'Onde énergétique se trouve dans la troisième salle après le Seuil, sur le chemin principal — elle frappe de loin ; pour qui est déjà passé par là, la tablette attend dans cette salle": "Otherworld: the Energy Wave is found in the third room after the Threshold, on the main path — it strikes from afar; for those who have already been through, the tablet waits in that room",
+    "Outremonde : L'Aïeule-Racine a moins de vie — 60 points au lieu de 130": "Otherworld: the Elder Root has less health — 60 points instead of 130",
+    "Carte de la pause bien plus légère : le niveau n'est plus redessiné à chaque image et la carte ne garde plus en mémoire tout le terrain exploré ; la différence se voit surtout dans l'Outremonde": "Much lighter pause map: the level is no longer redrawn every frame and the map no longer keeps all the explored terrain in memory; the difference shows most in the Otherworld",
+    "Outremonde : la carte de la pause montre les coffres fermés et les clés au sol, là où Nova est déjà passée ; une clé et les coffres qu'elle ouvre ont la même couleur (bronze, argent ou cristal)": "Otherworld: the pause map shows locked chests and keys lying on the ground, wherever Nova has already been; a key and the chests it opens share one colour (bronze, silver or crystal)"
   }
 }

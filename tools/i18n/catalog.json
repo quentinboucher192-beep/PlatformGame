@@ -16914,6 +16914,12 @@
    ]
   },
   {
+   "fr": "Carte de la pause bien plus légère : le niveau n'est plus redessiné à chaque image et la carte ne garde plus en mémoire tout le terrain exploré ; la différence se voit surtout dans l'Outremonde",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Carte de région",
    "where": [
     "data/outremonde/objets.json"
@@ -23138,6 +23144,12 @@
    ]
   },
   {
+   "fr": "Clé",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "clé",
    "where": [
     "game/outremonde/ObjetsMonde.cpp"
@@ -23470,6 +23482,12 @@
    "fr": "Coffre en fer",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Coffre fermé",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -56472,6 +56490,12 @@
    ]
   },
   {
+   "fr": "L'Onde énergétique : frappe les ennemis de loin, sans t'en approcher.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "L'orbite droite : son regard tire des rayons. L'œil droit attend au bout ; un passage descend vers la tempe.",
    "where": [
     "data/raids/asterion/crane/zone_3.json"
@@ -80575,6 +80599,24 @@
   },
   {
    "fr": "Outremonde : des cœurs et des vies — 3 cœurs à faire grandir jusqu'à 10 (cœurs de cristal, ou 4 fragments de réceptacle), 5 vies et une de plus tous les 100 éclats ramassés, jusqu'à 99 : Nova porte alors une couronne d'étoiles",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : L'Aïeule-Racine a moins de vie — 60 points au lieu de 130",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : l'Onde énergétique se trouve dans la troisième salle après le Seuil, sur le chemin principal — elle frappe de loin ; pour qui est déjà passé par là, la tablette attend dans cette salle",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : la carte de la pause montre les coffres fermés et les clés au sol, là où Nova est déjà passée ; une clé et les coffres qu'elle ouvre ont la même couleur (bronze, argent ou cristal)",
    "where": [
     "data/news/changelog.json"
    ]

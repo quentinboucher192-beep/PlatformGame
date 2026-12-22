@@ -2,7 +2,11 @@
   "2.193.0": [
     "L'Outremonde : le bestiaire des Conduits — huit créatures inédites (Fuitard, Rivetin, Grenaillon, Avaloir, Cornevent, Girovanne, Cymbalune, Lichévent), chacune avec son attaque et ses animations, et six tirs inédits",
     "Outremonde : le gardien des Conduits, Le Ver des conduits — trois phases, sept attaques, jamais un giga-boss",
-    "Éditeurs : ces créatures sont rangées dans le dossier « Outremonde › Conduits » ; la région des Conduits elle-même s'ouvrira dans une prochaine version"
+    "Éditeurs : ces créatures sont rangées dans le dossier « Outremonde › Conduits » ; la région des Conduits elle-même s'ouvrira dans une prochaine version",
+    "Outremonde : l'Onde énergétique se trouve dans la troisième salle après le Seuil, sur le chemin principal — elle frappe de loin ; pour qui est déjà passé par là, la tablette attend dans cette salle",
+    "Outremonde : L'Aïeule-Racine a moins de vie — 60 points au lieu de 130",
+    "Carte de la pause bien plus légère : le niveau n'est plus redessiné à chaque image et la carte ne garde plus en mémoire tout le terrain exploré ; la différence se voit surtout dans l'Outremonde",
+    "Outremonde : la carte de la pause montre les coffres fermés et les clés au sol, là où Nova est déjà passée ; une clé et les coffres qu'elle ouvre ont la même couleur (bronze, argent ou cristal)"
   ],
   "2.192.0": [
     "L'Outremonde : les Racines suspendues ont leur propre bestiaire — huit créatures inédites (Radicelle, Bogue, Souchard, Marcotte, Akène, Samarelle, Phyllie, Lumignon), chacune avec son attaque et ses animations, et quatre tirs inédits",
