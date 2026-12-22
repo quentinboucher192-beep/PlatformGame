@@ -140,7 +140,21 @@ void Partie::surOrdre(Ordre premier, Ordre dernier, Ordonne f) {
 void Partie::regleCoeurs(GameWorld& w) {
     Player& p = w.player();
     // A crystal heart taken raised Player::bonusHealth itself (CollectibleEntity): counted, then the cap.
-    if (p.bonusHealth > bonusAttendu_) receptacles_ += p.bonusHealth - bonusAttendu_;
+    for (int n = p.bonusHealth - bonusAttendu_; n > 0; --n) {
+        // Étape 3 (two hearts wait behind Mini's pipes): one taken past the ten gives a life, as four fragments do.
+        const bool full = kCoeursDepart + receptacles_ + etat.coeurs >= kCoeursMax;
+        ++receptacles_;
+        if (!full) continue;
+        if (etat.vies < kViesMax) {
+            ++etat.vies;
+            w.playSound("sounds/heart_pickup.wav", 0.9f, 1.25f);
+            w.particles().emit("heal_hearts", p.center(), 1.0f);
+            dire(w, std::format("Tu as déjà {} cœurs : ce cœur de cristal devient une vie.", kCoeursMax), 3.4f);
+        } else {
+            dire(w, std::format("Tu as déjà {} cœurs et {} vies.", kCoeursMax, kViesMax), 3.4f);
+        }
+        modifie_ = true;
+    }
     bonusAttendu_ = coeursMax() - p.config().maxHealth;
     p.bonusHealth = bonusAttendu_;
     p.health = std::min(p.health, p.maxHealth());
@@ -476,7 +490,11 @@ void Partie::mort(GameWorld& w) {
     const Vec2 at = solConnu_ ? dernierSol_ : p.feet();
     if (etat.sac.retirer("plume", 1)) {
         // The phoenix feather: she rises where she stood, with one heart; no life is lost.
+        const Forme fell = p.forme();
         p.spawn(w, at, p.facing < 0.0f, true);
+        // Étape 3: fallen in a form where Nova herself has no room (a pipe, with no ground of hers known): that form again.
+        if (fell != Forme::Nova && w.physics().overlapsSolid(p.box, p.moveOptions()) && p.takeForme(w, fell, true))
+            w.emit(formeInfo(fell).id, "forme");
         p.setInvulnerable(2.5f);  // as GameWorld::practiceRespawnNow: what felled her may still stand there
         p.health = 1;
         w.particles().emit("heal_hearts", p.center(), 1.0f);
@@ -521,6 +539,17 @@ void Partie::mort(GameWorld& w) {
     modifie_ = true;
 }
 
+namespace {
+/// Étape 3: where a form stands, Nova herself would stand too — her own box has room there, on a ground that carries
+/// her (not a pipe one tile high, not a wire). She is herself: always.
+bool tientNova(const GameWorld& w, const Player& p) {
+    if (p.forme() == Forme::Nova) return true;
+    const Rect nova = Rect::fromBottomCenter(p.feet(), p.baseConfig().size);
+    const MoveOptions hers;  // no form: a crack is a wall, a wire is nothing
+    return !w.physics().overlapsSolid(nova, hers) && w.physics().groundBelow(nova, hers) != nullptr;
+}
+}  // namespace
+
 void Partie::apresPas(GameWorld& w, const InputFrame& f) {
     Player& p = w.player();
     regleCoeurs(w);
@@ -530,7 +559,7 @@ void Partie::apresPas(GameWorld& w, const InputFrame& f) {
         gagnerEclats(w, s - eclatsVus_);
         eclatsVus_ = s;
     }
-    if (p.alive() && p.grounded()) {
+    if (p.alive() && p.grounded() && tientNova(w, p)) {
         dernierSol_ = p.feet();
         solConnu_ = true;
     }
@@ -547,7 +576,7 @@ void Partie::apresPas(GameWorld& w, const InputFrame& f) {
     }
     // The quick object: Haut + Interagir, when nothing stands there to interact with.
     if (!(f.command & InputFrame::kCommandStill) && pressed(f, Action::Interact) && (f.moveY <= -64 || held(f, Action::MoveUp)) && p.alive() &&
-        !w.nearestInteractable() && !etat.rapide.empty() && suite_ == Suite::Aucune) {
+        !w.nearestInteractable() && !etat.rapide.empty() && suite_ == Suite::Aucune && !p.formes().wheel) {
         const std::vector<Pile>& cases = etat.sac.cases;
         const auto it = std::find_if(cases.begin(), cases.end(), [&](const Pile& c) { return !c.vide() && c.id == etat.rapide; });
         if (it != cases.end()) utiliser(w, kSac, static_cast<int>(it - cases.begin()));

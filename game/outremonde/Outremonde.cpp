@@ -46,9 +46,14 @@ Layout Layout::of(const LevelData& level) {
 }
 
 int Layout::roomAt(Vec2 p) const {
-    for (size_t i = 0; i < rooms.size(); ++i)
-        if (rooms[i].rect.contains(p)) return static_cast<int>(i);
-    return -1;
+    // The smallest room that holds the point: a recoin dug at a room's edge (étape 3) is itself, not its neighbour.
+    int best = -1;
+    float area = 0.0f;
+    for (size_t i = 0; i < rooms.size(); ++i) {
+        const Rect& r = rooms[i].rect;
+        if (r.contains(p) && (best < 0 || r.w * r.h < area)) best = static_cast<int>(i), area = r.w * r.h;
+    }
+    return best;
 }
 
 std::vector<Rect> Layout::around(int room, int steps) const {

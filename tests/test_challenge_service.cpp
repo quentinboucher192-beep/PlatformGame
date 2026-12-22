@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <condition_variable>
 #include <cstdio>
 #include <cstdlib>
 #include <mutex>
@@ -116,11 +117,46 @@ struct ChallengeServer {
     Json calendar = Json::object();
     Json days = Json::array();
     std::string access = "access-token-000000000000000000000";
+    std::vector<std::string> refused;  // every request refused while `down` ("POST /api/v1/…"), in order
+    // A request held on its way (hold()): the network thread waits in it, as on a slow connection.
+    std::condition_variable gate;
+    std::string holdMethod, holdPart;
+    bool waiting = false, open = true;
+
+    /// The next `method` request whose path contains `part` waits in the transport, the network thread with it, until
+    /// release(): what the game sends meanwhile waits its turn behind it (the network thread serves one at a time).
+    void hold(const std::string& method, const std::string& part) {
+        std::lock_guard<std::mutex> lock(m);
+        holdMethod = method;
+        holdPart = part;
+        waiting = false;
+        open = false;
+    }
+    /// Once that request is there: every request made before it has been answered. False: it never came.
+    bool waitHeld() {
+        std::unique_lock<std::mutex> lock(m);
+        return gate.wait_for(lock, std::chrono::seconds(30), [this] { return waiting; });
+    }
+    void release() {
+        {
+            std::lock_guard<std::mutex> lock(m);
+            holdPart.clear();
+            open = true;
+        }
+        gate.notify_all();
+    }
 
     HttpResponse handle(const HttpRequest& rq) {
-        std::lock_guard<std::mutex> lock(m);
+        std::unique_lock<std::mutex> lock(m);
         std::string path = rq.url.substr(rq.url.find("/api/"));
+        if (!holdPart.empty() && rq.method == holdMethod && path.find(holdPart) != std::string::npos) {
+            holdPart.clear();  // this one only
+            waiting = true;
+            gate.notify_all();
+            gate.wait(lock, [this] { return open; });
+        }
         if (down) {
+            refused.push_back(rq.method + " " + path);
             HttpResponse r;
             r.error = NetError::Connect;
             r.errorMessage = "refused";
@@ -226,7 +262,10 @@ struct Rig {
         online.init(OnlineSettings{}, "http://127.0.0.1:9", std::make_unique<Transport>(server), dir);
         challenges.init(online, dir / "saves" / "challenges");
     }
-    ~Rig() { online.shutdown(); }
+    ~Rig() {
+        server->release();  // a request still held (a check failed meanwhile) would keep the network thread
+        online.shutdown();
+    }
     template <typename Pred>
     bool pump(Pred done, int timeoutMs = 3000) {
         auto end = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeoutMs);
@@ -237,6 +276,26 @@ struct Rig {
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
         }
         return done();
+    }
+    /// `n` frames of the game (50 ms each), without waiting for the network.
+    void frames(int n) {
+        for (int i = 0; i < n; ++i) {
+            online.update(0.05f);
+            challenges.update(0.05f);
+        }
+    }
+    /// Lets the game send all it has to, and handles the answers — however slow the network thread is: two seconds of
+    /// frames (what waits goes as soon as it may), then a request made last, answered after every other one (the
+    /// network thread serves them in order); three times, for what an answer makes the game send in turn (the connection
+    /// back, a declaration, its replay). False: the server never answered.
+    bool settle() {
+        for (int round = 0; round < 3; ++round) {
+            frames(40);
+            bool done = false;
+            online.checkConnection([&](const ApiResult&) { done = true; });
+            if (!pump([&] { return done; }, 30000)) return false;
+        }
+        return true;
     }
     bool login() {
         bool done = false, ok = false;
@@ -1031,17 +1090,127 @@ TEST_CASE("challenge service: the runs of a challenge's former version waiting t
     ReplayData rep = sampleReplay(v1);
     rig.server->down = true;
     CHECK(rig.challenges.recordRun(v1, 70000, 0, 0, v1.level.hash, rep.attemptId, &rep, true).state == ChallengeRunState::Waiting);
+    // Its first try is over (the connection was refused, and the game knows): the run waits for the connection, nothing
+    // of it is on its way any more. (A try still on its way when its challenge changes: the two tests below.)
+    CHECK(rig.pump([&] { return rig.online.state() == OnlineState::Offline; }, 30000));
+    {
+        std::lock_guard<std::mutex> lock(rig.server->m);
+        CHECK(!rig.server->refused.empty() && rig.server->refused.front() == "POST /api/v1/challenges/" + id + "/runs");
+    }
+    CHECK(rig.challenges.waitingCount() == 1);
     // Its tiers change (same level, same rules): another version all the same.
     rig.challenges.note(versionJson(start, "2026-11-17T09:00:00.000Z", 2, 95000));
     const ChallengeSubmission* s = rig.challenges.submission(rep.attemptId);
     CHECK(s && s->state == ChallengeRunState::Rejected);
     CHECK(s && s->note.find("a changé") != std::string::npos);
     CHECK(rig.challenges.waitingCount() == 0);
-    rig.server->down = false;
-    rig.online.checkConnection();
-    rig.pump([&] { return false; }, 500);
+    // The server is back, and the game knows: what waits goes at once — never this run.
+    {
+        std::lock_guard<std::mutex> lock(rig.server->m);
+        rig.server->down = false;
+    }
+    CHECK(rig.settle());
+    CHECK(rig.online.state() == OnlineState::Online);
+    s = rig.challenges.submission(rep.attemptId);
+    CHECK(s && s->state == ChallengeRunState::Rejected);
     std::lock_guard<std::mutex> lock(rig.server->m);
     CHECK(rig.server->posts == 0);
+    CHECK(rig.server->uploads == 0);
+}
+
+TEST_CASE("challenge service: a declaration still waiting its turn on the network when its challenge changes never leaves") {
+    for (bool attempt : {false, true}) {  // a finished run, then an unfinished attempt (« Plus loin »)
+        Rig rig(attempt ? "changedwaitinga" : "changedwaiting");
+        int64_t start = todayStart();
+        Json j1 = versionJson(start, "2026-11-17T08:00:00.000Z"), j2 = versionJson(start, "2026-11-17T09:00:00.000Z", 2, 95000);
+        j1["progress_available"] = true;
+        j2["progress_available"] = true;
+        rig.server->current = j1;
+        rig.server->serverNow = ChallengeService::localNowMs();
+        CHECK(rig.login());
+        rig.challenges.note(j1);
+        const std::string id = j1["id"];
+        DailyChallenge v1 = *rig.challenges.find(id);
+        ReplayData rep = sampleReplay(v1);
+        // The network thread is busy with a request made before (a slow connection)…
+        rig.server->hold("GET", "/api/v1/health");
+        rig.online.checkConnection();
+        CHECK(rig.server->waitHeld());
+        // …when it ends: declared at once, its request waits its turn behind that one.
+        if (attempt) CHECK(rig.challenges.recordAttempt(v1, 41.2f, 52000, {}, {}, v1.level.hash, rep.attemptId, &rep, true).state == ChallengeRunState::Waiting);
+        else CHECK(rig.challenges.recordRun(v1, 70000, 0, 0, v1.level.hash, rep.attemptId, &rep, true).state == ChallengeRunState::Waiting);
+        // The challenge changes meanwhile (its tiers): it is refused, and what was to leave for it is withdrawn.
+        rig.challenges.note(j2);
+        const ChallengeSubmission* s = rig.challenges.submission(rep.attemptId, attempt);
+        CHECK(s && s->state == ChallengeRunState::Rejected);
+        rig.server->release();
+        CHECK(rig.settle());
+        s = rig.challenges.submission(rep.attemptId, attempt);
+        CHECK(s && s->state == ChallengeRunState::Rejected);
+        CHECK(s && s->note.find("a changé") != std::string::npos);
+        {
+            std::lock_guard<std::mutex> lock(rig.server->m);
+            CHECK(rig.server->posts + rig.server->attemptPosts == 0);
+            CHECK(rig.server->uploads + rig.server->attemptUploads == 0);
+        }
+        // What comes after it goes as before: a run of the new version is declared, its replay sent.
+        DailyChallenge v2 = *rig.challenges.find(id);
+        ReplayData rep2 = sampleReplay(v2);
+        CHECK(rig.challenges.recordRun(v2, 69000, 0, 0, v2.level.hash, rep2.attemptId, &rep2, true).state == ChallengeRunState::Waiting);
+        CHECK(rig.pump([&] { return rig.challenges.submission(rep2.attemptId)->state == ChallengeRunState::Verified; }, 60000));
+        std::lock_guard<std::mutex> lock(rig.server->m);
+        CHECK(rig.server->posts == 1 && rig.server->uploads == 1);
+        CHECK(rig.server->attemptPosts == 0 && rig.server->attemptUploads == 0);
+        CHECK(rig.server->lastBody["attempt_id"] == rep2.attemptId);
+    }
+}
+
+TEST_CASE("challenge service: a run refused while its declaration was on its way stays refused, its replay never follows") {
+    for (bool attempt : {false, true}) {  // a finished run, then an unfinished attempt (« Plus loin »)
+        Rig rig(attempt ? "changedanswera" : "changedanswer");
+        int64_t start = todayStart();
+        Json j1 = versionJson(start, "2026-11-17T08:00:00.000Z"), j2 = versionJson(start, "2026-11-17T09:00:00.000Z", 2, 95000);
+        j1["progress_available"] = true;
+        j2["progress_available"] = true;
+        rig.server->current = j1;
+        rig.server->serverNow = ChallengeService::localNowMs();
+        CHECK(rig.login());
+        rig.challenges.note(j1);
+        const std::string id = j1["id"];
+        DailyChallenge v1 = *rig.challenges.find(id);
+        ReplayData rep = sampleReplay(v1);
+        // An administrator changes its tiers, and the game reads the challenges again…
+        rig.server->current = j2;
+        rig.challenges.refresh(true);
+        // …while a run of the version it still knows ends: its declaration leaves right behind that reading.
+        if (attempt) CHECK(rig.challenges.recordAttempt(v1, 41.2f, 52000, {}, {}, v1.level.hash, rep.attemptId, &rep, true).state == ChallengeRunState::Waiting);
+        else CHECK(rig.challenges.recordRun(v1, 70000, 0, 0, v1.level.hash, rep.attemptId, &rep, true).state == ChallengeRunState::Waiting);
+        // Both are answered before the game handles anything (the server is on a third request by then): the
+        // declaration had left before the game could know, and the server took it (same level, same rules: it cannot
+        // tell the versions apart).
+        rig.server->hold("GET", "/api/v1/health");
+        rig.online.checkConnection();
+        CHECK(rig.server->waitHeld());
+        {
+            std::lock_guard<std::mutex> lock(rig.server->m);
+            CHECK(rig.server->posts + rig.server->attemptPosts == 1);
+        }
+        // The game handles them in their order: the new version (the run was on the former one: refused), then the
+        // server's « declared, send its replay » — which changes nothing to it.
+        rig.frames(1);
+        CHECK(rig.challenges.find(id)->silverMs == 95000);
+        const ChallengeSubmission* s = rig.challenges.submission(rep.attemptId, attempt);
+        CHECK(s && s->state == ChallengeRunState::Rejected);
+        rig.server->release();
+        CHECK(rig.settle());
+        s = rig.challenges.submission(rep.attemptId, attempt);
+        CHECK(s && s->state == ChallengeRunState::Rejected);
+        CHECK(s && s->note.find("a changé") != std::string::npos);
+        CHECK(rig.challenges.result(id) == nullptr);
+        std::lock_guard<std::mutex> lock(rig.server->m);
+        CHECK(rig.server->posts + rig.server->attemptPosts == 1);
+        CHECK(rig.server->uploads + rig.server->attemptUploads == 0);
+    }
 }
 
 TEST_CASE("challenge service: a run refused because the challenge changed reads its new version") {

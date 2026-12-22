@@ -378,7 +378,13 @@ accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est do
 
 * **La roue des formes** : maintenir « Roue des formes » (clavier **C**, manette **L3**, modifiables dans
   Options → Commandes), pousser une direction, relâcher. Relâcher sans direction : Nova redevient elle-même.
-  À la souris : cliquer la pastille « Forme » en bas de l'écran, puis la forme voulue.
+  Une forme pointée le reste 0,2 s après la direction lâchée (on ne lâche jamais les deux touches au même
+  instant), puis la roue repointe son centre : « sans direction : Nova » est vrai aussi après une direction.
+  Une direction vers une forme pas encore gagnée ne pointe rien : la roue écrit « Forme inconnue ».
+  À la souris : cliquer la pastille « Forme » en bas de l'écran, puis la forme voulue (le centre : Nova) ;
+  cliquer hors du papyrus, ou recliquer la pastille, referme la roue sans rien changer. Touche tenue, la forme
+  sous le pointeur est celle que prend le relâchement. Le pointeur de la souris, caché pendant une visite, se
+  montre roue ouverte et 2,5 s après un mouvement de souris dès qu'une forme est possédée.
 * La roue et la pastille n'apparaissent qu'une fois la première forme gagnée.
 * La roue est un **papyrus de l'Outremonde** déroulé entre deux rouleaux à cristaux : fibres tissées, bords
   brûlés où luisent des spores, formes peintes en médaillons d'encre, sceau de cire pour celles qui restent à
@@ -386,7 +392,17 @@ accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est do
   générées par `tools/assetgen/environment/outremonde_parchemin_art.py` (pièces répétées à un zoom entier).
 * Tant que la roue est ouverte, Nova ne fait rien d'autre (le monde, lui, continue).
 * Pas la place de changer ici (Mini dans une fissure ne peut pas redevenir Nova) : la roue refuse, un son le dit.
-* Après une mort, Nova revient à la balise sous sa propre forme.
+  Même refus (pastille secouée, son) quand la roue ne peut pas s'ouvrir : en selle, pendant un coup, un dash.
+* Après une vie perdue, Nova revient à la balise (ou au Seuil) sous sa propre forme, et la sauvegarde le dit.
+  La Plume du phénix la relève là où **Nova elle-même** tenait debout en dernier — jamais dans un tuyau ni sur
+  un fil ; faute d'un tel sol, elle garde la forme dans laquelle elle est tombée.
+* Une pause, ou tout écran ouvert par-dessus une roue ouverte, la referme sur la forme en cours.
+* En « Mode concentré » et pendant un film, la pastille n'est pas dessinée (la roue s'ouvre toujours à la touche).
+  Roue ouverte, ni les flèches (gardien, ennemis hors champ) ni les noms des pouvoirs ne sont dessinés ; ils
+  évitent la pastille, comme la bannière d'une invitation.
+* L'objet rapide (Haut + Interagir) ne part pas roue ouverte.
+* Une forme gagnée s'annonce par un titre, jamais par-dessus un autre (« VAINCU », le nom d'une région) : il
+  attend sa fin. Un gardien déjà vaincu avant que sa forme existe : annoncée à l'arrivée, une fois.
 * **Le changement se voit** (0,42 s, affichage seul, la simulation change de forme d'un coup) : la forme quittée
   se ramasse en boule de lumière, la nouvelle s'en déplie en dépassant un peu sa taille avant de s'y poser.
 * **Une forme garde les pouvoirs et les montures de Nova.** Seule la Géante ne monte aucune créature
@@ -397,7 +413,7 @@ accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est do
 |---|---|---|---|---|
 | Mini (haut) | fissures et tuyaux d'une case, fils | saute moitié moins haut, un coup coûte 2 cœurs | la Mère-Racine (salle `antre`) | jouable |
 | Foreuse (droite) | terre meuble, creusée dans tous les sens | lente hors de la terre, ni saut ni attaque | le Ver des conduits | prête dans le moteur, **hors de portée** tant que son gardien n'existe pas |
-| Boule, Géante, Poisson, Ressort, Ombre, Hélicoptère | — | — | — | à venir : affichées « ? » sur la roue, impossibles à prendre |
+| Boule, Géante, Poisson, Ressort, Ombre, Hélicoptère | — | — | — | à venir : un sceau de cire fermé sur la roue (« Forme inconnue »), impossibles à prendre |
 
 ### Ce que Mini ouvre dans le monde
 
@@ -413,14 +429,23 @@ aucun identifiant ne change) :
 
 Les passages livrés sont **figés** dans `tools/levelgen/outremonde_formes_livres.txt` (creusements, objets, salles
 cachées) et refaits tels quels à chaque génération : le monde peut grandir sans les déplacer, les sauvegardes
-nomment ce qu'il y a derrière. Sans ce fichier ils sont tirés ; `outremonde.py --freeze` l'écrit à la sortie qui
+nomment ce qu'il y a derrière. Les **six cases des recoins sont réservées** (`r4_0`, `r-4_1`, `r-5_2`, `r6_2`,
+`r6_5`, `r4_6`, comptées depuis le Seuil) : une salle posée dans l'une d'elles avalerait le recoin, le générateur
+s'arrête donc (« cell … is kept for the delivered recoin ») et `outremonde_essai.py` compte ce refus comme attendu. Sans ce fichier ils sont tirés ; `outremonde.py --freeze` l'écrit à la sortie qui
 les livre et inscrit leurs identifiants dans `outremonde_kept.txt`. Ne jamais le retoucher à la main.
 
 `metadata.outremonde.passages` liste chaque passage (`forme`, `kind`, `mouth` : où Nova se tient devant,
 `dir` : le sens d'entrée, `rect` : ce qui est derrière). La forme donnée par une salle est écrite sur la
 **salle** (`rooms[].forme`), jamais sur l'identifiant du gardien : remplacer la créature ne change rien.
 
-### Les objets (éditeur compris)
+### Les objets (propres à l'Outremonde, jamais dans l'éditeur)
+
+Déclarés par `outremonde::declarerFormes` à côté de ceux de l'étape 2 (`EntityFactory`), **absents** de la palette,
+de `ObjectTypes` et de `server/src/objectTypes.json` : aucun niveau de joueur ne peut en contenir, et un jeu de mêmes
+règles qui ne les connaît pas ne rencontre jamais un monde différent. Dans un niveau ordinaire, où Nova n'a aucune
+forme, ce seraient un mur, rien du tout et un bloc plein. Le détecteur de chemins (`LevelAnalyzer`) compte la fissure
+et la terre meuble comme des murs et ignore le fil : il mesure les chemins de Nova elle-même. Un `crevice` plus haut
+que large se dessine debout ; `soft_earth` se découpe en cases de 16 px.
 
 | Objet | Rôle |
 |---|---|
@@ -440,7 +465,21 @@ lui-même ; Mini ×4 et Foreuse : les mêmes pixels affinés (escaliers arrondis
 
 * Tout passe par les **entrées enregistrées** : la commande « Roue des formes » est un bit de plus de
   l'`InputFrame` (`kFormBit`, après les 21 actions), posé seulement pendant une visite de l'Outremonde ; la
-  souris ne fait qu'écrire ce bit et une direction dans les images suivantes (`ui/screens/OutremondeFormes.cpp`).
+  souris ne fait qu'écrire ce bit et une direction dans les images suivantes (`ui/screens/OutremondeFormes.cpp`) :
+  bit tenu tant que la roue reste ouverte, direction de la forme sous le pointeur ou cliquée (bit **appuyé de
+  nouveau** pour le centre), et relâchement seulement quand l'état de la simulation montre cette forme pointée
+  (`FormeState::point`) — un pas que le monde ne joue pas (arrêt d'impact) ne perd donc rien. Les pas sans
+  direction (`FormeState::idle`, 24 pas) font partie de l'état et de son empreinte.
+* Un fichier de replay ne garde que les 21 actions : le bit de la roue n'en ressort jamais. Une visite n'est pas
+  enregistrée (pas de classement) ; le jour où elle le serait, le masque de `ReplayData` devra s'élargir.
+* Les touches des pouvoirs : dans l'Outremonde, « Roue des formes » compte parmi les commandes réservées
+  (`powerKeyScope`) — un pouvoir réglé sur sa touche n'en a pas, et l'écran des touches dit « la commande l'emporte ».
+* Un cœur de cristal pris au-delà des dix (les deux derrière les tuyaux, une fois les sept autres pris) donne
+  une vie, avec son message (`Partie::regleCoeurs`, comme quatre fragments).
+* Une sauvegarde ne possède que les formes qu'une salle du monde donne (`formesOffered`) : « foreuse » écrit à la
+  main n'est pas cru tant qu'aucune salle ne la donne.
+* `Layout::roomAt` rend la plus petite salle qui contient le point : la fosse d'un recoin est le recoin, pas la
+  salle voisine. Un rayon (`PhysicsWorld::raycast`) ne s'arrête pas sur un fil.
 * Une forme remplace la configuration de Nova (taille, vitesses, saut : `formeConfig`), filtre ce qu'elle peut
   faire et ce qu'elle traverse (`ColliderTag::MiniPass`, `LightOnly`, `Soft`). Code : `game/outremonde/Formes.*`,
   `FormesEntities.*`, `FormesMonde.*`.
@@ -458,7 +497,9 @@ lui-même ; Mini ×4 et Foreuse : les mêmes pixels affinés (escaliers arrondis
 
 Vérifications : `./build/bin/cosmic_tests "formes"` (sauvegarde, commande et anciens réglages, roue rejouée à
 l'identique, saut et dégâts de Mini, fissure / fil / terre meuble, récompense de l'antre, et pour **chaque
-passage du monde** : Nova atteint l'entrée, ne prend rien, Mini prend tout et ressort).
+passage du monde** : Nova atteint l'entrée, ne prend rien, Mini prend tout et ressort ; la roue recentrée, les
+images écrites par la souris rejouées à l'identique, la pause, la selle, la Plume du phénix dans un tuyau et sur
+un fil, le cœur de trop, la touche réservée ; et dans le vrai jeu, à la souris seule : pastille, roue, disque).
 
 ## Le plan en six étapes
 
