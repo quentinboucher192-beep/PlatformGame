@@ -7,6 +7,7 @@
 // where the site shows it. Nothing of it is shown in the game: the site follows it live.
 
 #include <algorithm>
+#include "CosmicVersion.h"
 #include <chrono>
 
 #include "engine/core/Log.h"

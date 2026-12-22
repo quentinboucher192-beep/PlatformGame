@@ -11,6 +11,7 @@
 #include "game/gameplay/entities/Mechanics7.h"
 #include "game/gameplay/entities/Mechanics8.h"
 #include "game/outremonde/ObjetsMonde.h"
+#include "game/outremonde/FormesEntities.h"
 
 namespace cosmic {
 
@@ -107,7 +108,7 @@ std::map<std::string, EntityFactory::Creator>& EntityFactory::registry() {
         {"circuit", make<CircuitEntity>()},
         {"carry_block", make<CarryBlockEntity>()},
     };
-    static const bool omTypes = (outremonde::declarer(r), true);  // 2.192: L'Outremonde's own objects (never in the editor's list)
+    static const bool omTypes = (outremonde::declarer(r), outremonde::declarerFormes(r), true);  // 2.192: L'Outremonde's own objects (never in the editor's list)
     (void)omTypes;
     return r;
 }

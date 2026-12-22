@@ -51,9 +51,16 @@ Layout Layout::of(const LevelData& level) {
 }
 
 int Layout::roomAt(Vec2 p) const {
-    for (size_t i = 0; i < rooms.size(); ++i)
-        if (rooms[i].rect.contains(p)) return static_cast<int>(i);
-    return -1;
+    // The smallest room that holds the point: a recoin dug at a room's edge (étape 3) is itself, not its neighbour.
+    int best = -1;
+    float area = 0.0f;
+    for (size_t i = 0; i < rooms.size(); ++i) {
+        Rect r = rooms[i].rect;
+        // … with the pit dug under its floor (tools/levelgen/outremonde_formes.py: two tiles deep; rock under the others).
+        if (rooms[i].id.starts_with("recoin_")) r.h += 32.0f;
+        if (r.contains(p) && (best < 0 || r.w * r.h < area)) best = static_cast<int>(i), area = r.w * r.h;
+    }
+    return best;
 }
 
 std::vector<Rect> Layout::around(int room, int steps) const {
@@ -111,6 +118,7 @@ Json Save::toJson() const {
     runs.push_back(n);
     j["map"] = {{"columns", mapCols}, {"rows", mapRows}, {"runs", std::move(runs)}};
     if (objets.is_object()) j["objets"] = objets;
+    if (formes.owned != 0) j["formes"] = formes.toJson();  // étape 3 (absent: no form won)
     return j;
 }
 
@@ -129,6 +137,7 @@ Save Save::fromJson(const Json& j) {
                 s.powers.push_back(v.get<std::string>());
     if (const std::string b = jstr(j, "checkpoint"); goodId(b)) s.balise = b;
     if (const Json o = jfield(j, "objets"); o.is_object()) s.objets = o;
+    s.formes = FormesSave::fromJson(jfield(j, "formes"));  // étape 3
     const Json m = jfield(j, "map");
     const int cols = jget<int>(m, "columns", 0), rows = jget<int>(m, "rows", 0);
     const Json runs = jfield(m, "runs");

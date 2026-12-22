@@ -280,14 +280,15 @@ void Hud::render(UIContext& ui, GameWorld& w, const WorldView& view, const Level
             }
         } else {
             drawBlock(ui, kStatusBlock, [&] { drawStatus(ui, w, settings); });
-            if (settings.showInputHints) drawInteractPrompt(ui, w, view);
+            if (settings.showInputHints && !w.player().formes().wheel) drawInteractPrompt(ui, w, view);
             drawLavaGauge(ui, w, view);
         }
         // 2.129: over each boss fighting without being the level's boss (an ambush's guardians), its floating bar: after
         // the blocks, the names and the prompt (it keeps off them), before the level's messages (off last frame's).
         if (settings.bossTags) drawBossTags(ui, w, view);
     }
-    if (messagesVisible(settings)) {
+    // L'Outremonde: nothing under the open wheel of the forms (its scroll is drawn over the HUD, in the middle).
+    if (messagesVisible(settings) && !w.player().formes().wheel) {
         drawMessages(ui, w);
     } else {
         hintRects_.clear();

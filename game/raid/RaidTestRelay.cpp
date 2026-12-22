@@ -1,4 +1,5 @@
 #include "game/raid/RaidTestRelay.h"
+#include "CosmicVersion.h"
 
 #include <algorithm>
 #include <cstdio>

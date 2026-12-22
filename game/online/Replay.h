@@ -12,6 +12,10 @@ namespace cosmic {
 
 class GameWorld;
 
+/// This build's version of the game (Replay.cpp): a function, so that this header does not carry the version to
+/// every file that includes it.
+const char* thisGameVersion();
+
 /// Replay of a run (format "CPRP", see docs/online/REPLAY_FORMAT.md).
 ///
 /// Version 2 stores what is needed to play the run again exactly: the gameplay seed and the
@@ -100,7 +104,7 @@ struct ReplayData {
     std::string levelHash;  // 64 hex characters
     std::string attemptId;  // UUID v4
     std::string levelId;
-    std::string gameVersion = COSMIC_VERSION_STRING;
+    std::string gameVersion = thisGameVersion();
     std::vector<ReplayFrame> frames;
     std::vector<ReplayEvent> events;
 

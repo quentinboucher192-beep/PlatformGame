@@ -1,4 +1,5 @@
 #include "game/online/CampaignRevisions.h"
+#include "CosmicVersion.h"
 
 #include <algorithm>
 #include <set>

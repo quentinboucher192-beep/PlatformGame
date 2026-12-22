@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "game/levels/LevelData.h"
+#include "game/outremonde/Formes.h"
 
 namespace cosmic::outremonde {
 
@@ -54,11 +55,12 @@ struct Save {
     std::set<std::string> visited;    // rooms entered
     std::set<std::string> taken;      // objects taken for good (keptOnceTaken), guardians beaten
     std::set<std::string> reussies;   // rooms done for good (Room::finSource, finTrigger)
-    // shortcut: every power found is carried (two powers, four slots), until the world holds more powers than slots.
+    // shortcut: every power found is carried (three powers, four slots), until the world holds more powers than slots.
     std::vector<std::string> powers;  // in the order found, never fewer
     std::string balise;               // the last checkpoint touched ("": the level's start)
     int mapCols = 0, mapRows = 0;     // the pause map's cells seen (ExploredMap), row by row
     std::vector<uint8_t> map;
+    FormesSave formes;                // étape 3: the forms won, the one she is in (key « formes »)
     Json extra;          // the file as read: the keys this version does not know (a later step's) go back as they are
     bool newer = false;  // a later version's file: read as far as understood, never written over
     /// Étape 2 (game/outremonde/Partie.h, Etat): lives, purse, bag, chests opened — kept as read, checked by

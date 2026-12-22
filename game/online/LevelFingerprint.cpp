@@ -1,4 +1,5 @@
 #include "game/online/LevelFingerprint.h"
+#include "CosmicVersion.h"
 #include "game/race/Race.h"
 
 #include <algorithm>

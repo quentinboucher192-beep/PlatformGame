@@ -1,0 +1,90 @@
+{
+  "format": "cosmic.enemy",
+  "id": "lichevent",
+  "name": "Lichévent",
+  "description": "Un lichen qui a pris racine dans une soupape : fixe et patient, il lève son jet de vapeur comme un rideau.",
+  "family": "turret",
+  "animation": "animations/lichevent.json",
+  "size": [
+    18,
+    20
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 1,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 200,
+  "attackRange": 122,
+  "loseRange": 250,
+  "needsLineOfSight": true,
+  "movement": "stationary",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "rideau_de_vapeur",
+      "name": "Rideau de vapeur",
+      "type": "laser",
+      "damage": 1,
+      "range": 126,
+      "telegraph": 0.9,
+      "active": 0.9,
+      "recover": 0.9,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "laserLength": 136,
+      "sweepDegrees": -50,
+      "origin": [
+        5,
+        -19
+      ],
+      "beamWidth": 12,
+      "knockback": 170,
+      "color": "#cfe0ff",
+      "beamTexture": "frost"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "melee": 1.5
+  },
+  "rewards": {
+    "score": 180,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.15
+      }
+    ]
+  },
+  "light": {
+    "color": "#6fc4ff",
+    "radius": 44
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/slime_split.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "conduits"
+}

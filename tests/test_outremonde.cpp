@@ -287,7 +287,7 @@ TEST_CASE("outremonde: the world as built — rooms, regions, what is kept, no g
     }
     CHECK(shards >= 300);
     CHECK(balises >= 8);
-    CHECK(tablets >= 2);
+    CHECK(tablets >= 3);
     CHECK(guardians == lay.count("gardien"));
     // The card of a room made from the catalogue (docs/OUTREMONDE_SALLES.md): all its fields, each in its bounds. The
     // rooms of the first deliveries have none of them.
@@ -581,31 +581,77 @@ TEST_CASE("outremonde: Nova lands on her feet at the Seuil and at every balise, 
     }
 }
 
-// The model of LevelAnalyzer (generous: what it calls out of reach is out of reach): the Ruée opens the crystal
-// walls, the Triple saut is behind one of them, and with both nothing kept is out of reach.
+// 2.193: the Onde énergétique came after the players: a save that holds the two other powers and knows its room.
+TEST_CASE("outremonde: the Onde énergétique waits in a room already visited, and is a third power") {
+    LevelData level = world();
+    const LevelObject* wave = firstOf(level, "power_unlock", "wave");
+    CHECK(wave != nullptr);
+    if (!wave) return;
+    const std::string id = wave->id;
+    const Vec2 at = feet(*wave);
+    const Layout lay = Layout::of(level);
+    const int room = lay.roomAt(wave->rect.center());
+    CHECK(room >= 0 && lay.rooms[static_cast<size_t>(room)].id == "r2_1");
+    Save s;
+    s.visited = {"seuil", "r0_1", "r1_1", "r2_1"};
+    s.powers = {"dash", "triple_jump"};
+    for (const LevelObject& o : level.objects)
+        if (o.type == "power_unlock" && o.id != id) s.taken.insert(o.id);
+    outremonde::apply(level, s);
+    CHECK(level.startPowers == s.powers);
+    CHECK(level.findObject(id) != nullptr);
+    CHECK(firstOf(level, "power_unlock", "dash") == nullptr && firstOf(level, "power_unlock", "triple_jump") == nullptr);
+    ResourceManager res;
+    AudioSystem audio;
+    res.init(nullptr, &audio);
+    WorldServices sv{res, audio, content(), nullptr, 0.0f, 1.0f};
+    GameWorld w(sv, WorldMode::Play);
+    CHECK(w.load(level));
+    w.setTraining(true);
+    w.startAt(at);
+    for (int i = 0; i < 120; ++i) w.fixedUpdate(PlayerInput{}, kDt);
+    CHECK(w.player().powers().size() == 3);  // no slot to free: given at once, without a choice
+    for (const char* p : {"dash", "triple_jump", "wave"}) CHECK(w.player().hasPower(p));
+}
+
+// The model of LevelAnalyzer (generous: what it calls out of reach is out of reach): the Onde énergétique is found with
+// nothing and opens nothing, the Ruée opens the crystal walls, the Triple saut is behind one of them, and with all three
+// nothing kept is out of reach.
 TEST_CASE("outremonde: the powers open the world in order, and nothing kept is out of reach") {
     const LevelData level = world();
     if (level.objects.empty()) return;
     const LevelObject* start = firstOf(level, "player_start");
     const LevelObject* dash = firstOf(level, "power_unlock", "dash");
     const LevelObject* triple = firstOf(level, "power_unlock", "triple_jump");
-    CHECK(start && dash && triple);
-    if (!start || !dash || !triple) return;
+    const LevelObject* wave = firstOf(level, "power_unlock", "wave");
+    CHECK(start && dash && triple && wave);
+    if (!start || !dash || !triple || !wave) return;
     // Without its tablets the model knows only the powers given.
     LevelData bare = level;
     std::erase_if(bare.objects, [](const LevelObject& o) { return o.type == "power_unlock"; });
-    const std::vector<Vec2> tablets{dash->rect.center(), triple->rect.center()};
+    const std::vector<Vec2> tablets{dash->rect.center(), triple->rect.center(), wave->rect.center()};
     const std::vector<float> none = routesFrom(bare, content(), feet(*start), tablets);
     CHECK(std::isfinite(none[0]));   // the Ruée is found with nothing
     CHECK(!std::isfinite(none[1]));  // the Triple saut waits behind a crystal wall
+    CHECK(std::isfinite(none[2]));   // the Onde énergétique is found with nothing
+    LevelAnalyzerOptions withWave;
+    withWave.extraPowers = {"wave"};
+    CHECK(!std::isfinite(routesFrom(bare, content(), feet(*start), tablets, withWave)[1]));  // and opens no crystal wall
     LevelAnalyzerOptions withDash;
     withDash.extraPowers = {"dash"};
     CHECK(std::isfinite(routesFrom(bare, content(), feet(*start), tablets, withDash)[1]));
-    // Everything kept, every balise, with the two powers of the world.
+    // Everything kept, every balise, with the powers of the world.
     std::vector<Vec2> targets;
     std::vector<const LevelObject*> what;
+    // (What only a form of Nova reaches — metadata « passages », étape 3 — is walked in test_outremonde_formes.cpp.)
+    std::vector<Rect> behind;
+    if (const Json ps = jfield(jfield(level.metadata, "outremonde"), "passages"); ps.is_array())
+        for (const Json& p : ps)
+            if (const Json r = jfield(p, "rect"); r.is_array() && r.size() == 4)
+                behind.push_back({r[0].get<float>(), r[1].get<float>(), r[2].get<float>(), r[3].get<float>()});
     for (const LevelObject& o : level.objects)
         if (outremonde::keptOnceTaken(o) || o.type == "checkpoint") {
+            if (std::any_of(behind.begin(), behind.end(), [&](const Rect& r) { return r.contains(o.rect.center()); })) continue;
             targets.push_back(o.rect.center());
             what.push_back(&o);
         }

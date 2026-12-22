@@ -1,6 +1,7 @@
 // libcurl transport (Linux / macOS builds).
 
 #include "game/online/HttpTransport.h"
+#include "CosmicVersion.h"
 
 #if defined(COSMIC_HTTP_CURL)
 

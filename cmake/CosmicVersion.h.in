@@ -1,0 +1,8 @@
+// Written by CMake from the project's VERSION (CMakeLists.txt): never edited by hand.
+// The game's version, for the files that include this header only: a new version recompiles them,
+// not the whole game (it used to be a definition on every file).
+#pragma once
+#define COSMIC_VERSION_STRING "@PROJECT_VERSION@"
+#define COSMIC_VERSION_MAJOR @PROJECT_VERSION_MAJOR@
+#define COSMIC_VERSION_MINOR @PROJECT_VERSION_MINOR@
+#define COSMIC_VERSION_PATCH @PROJECT_VERSION_PATCH@

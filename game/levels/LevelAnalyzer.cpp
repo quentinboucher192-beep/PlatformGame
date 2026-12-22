@@ -219,6 +219,7 @@ Model buildModel(const LevelData& level, const ContentDatabase& content, const s
         } else if (t == "oneway" || t == "crumble_platform" || t == "moving_platform") g.mark(g.platform, o.rect);
         else if (t == "ladder") g.mark(g.climb, o.rect);
         else if (t == "pipe") g.mark(g.solid, o.rect);  // 2.186 (its way through: a warp, below)
+        else if (t == "crevice" || t == "soft_earth") g.mark(g.solid, o.rect);  // Outremonde: solid for Nova herself (her forms pass)
         else if (t == "hit_block") {
             // 2.186: a brick breaks from below or by a pound from above: a platform; the others stay solid, a vine
             // block grows its climbable column over it.

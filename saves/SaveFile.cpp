@@ -1,4 +1,5 @@
 #include "saves/SaveFile.h"
+#include "CosmicVersion.h"
 
 #include <system_error>
 

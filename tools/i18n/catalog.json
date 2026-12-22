@@ -12058,6 +12058,12 @@
    ]
   },
   {
+   "fr": "Avaloir",
+   "where": [
+    "data/enemies/avaloir.json"
+   ]
+  },
+  {
    "fr": "Avalé",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -13027,6 +13033,18 @@
    ]
   },
   {
+   "fr": "Balise portable : te revoici où tu l'avais posée.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Balise portable posée : ton prochain retour se fera ici, une seule fois.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Bande passante",
    "where": [
     "ui/screens/OnlineSettingsScene.cpp"
@@ -13279,6 +13297,12 @@
    "fr": "Basse",
    "where": [
     "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Basse pression",
+   "where": [
+    "data/enemies/ver_conduits.json"
    ]
   },
   {
@@ -13654,6 +13678,12 @@
    "fr": "Bilan du combat (dégâts au boss, points faibles, temps) : pas encore validé",
    "where": [
     "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
+   "fr": "Bille folle",
+   "where": [
+    "data/enemies/grenaillon.json"
    ]
   },
   {
@@ -14042,6 +14072,12 @@
    ]
   },
   {
+   "fr": "Bombes de condensat",
+   "where": [
+    "data/enemies/ver_conduits.json"
+   ]
+  },
+  {
    "fr": "Bombes de lave",
    "where": [
     "data/enemies/pyroclast.json"
@@ -14223,6 +14259,7 @@
     "game/online/LiveEvents.cpp",
     "game/online/RaidRecap.cpp",
     "game/online/Raids.cpp",
+    "game/outremonde/FormesMonde.cpp",
     "game/outremonde/Outremonde.cpp",
     "game/progression/NewsCenter.cpp",
     "game/race/Race.cpp",
@@ -14606,6 +14643,12 @@
    "fr": "bouclier contre le rayon",
    "where": [
     "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "Boule",
+   "where": [
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -15100,6 +15143,12 @@
    "fr": "brise le nœud de la liane qui le tient",
    "where": [
     "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "Brise les murs et sols fissurés en marchant, écrase les petits ennemis, ouvre les barrages.",
+   "where": [
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -16871,9 +16920,21 @@
    ]
   },
   {
+   "fr": "Carte de la pause bien plus légère : le niveau n'est plus redessiné à chaque image et la carte ne garde plus en mémoire tout le terrain exploré ; la différence se voit surtout dans l'Outremonde",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Carte de région",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Carte de région : ses salles sont sur la carte de la pause (pas les cachées).",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -17028,6 +17089,13 @@
    "fr": "Cas réel d'un entraînement : 0,58 s d'avance à la section 3, entièrement perdues à attendre la plateforme. Le tracé est un schéma ; les 0,58 s sont mesurés.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Case en trop : on peut la vider, rien n'y entre.",
+   "where": [
+    "game/outremonde/Partie.cpp",
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -18243,6 +18311,18 @@
    "fr": "Ce que tu as appris",
    "where": [
     "ui/screens/TutorialScenes.cpp"
+   ]
+  },
+  {
+   "fr": "Ce que tu as exploré, et les régions dont tu as lu la carte",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ce que tu as exploré, et les régions dont tu as lu la carte · glisser, molette ou ← → pour la faire défiler",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -20605,6 +20685,12 @@
    ]
   },
   {
+   "fr": "Charge un très grand saut, rebondit de mur en mur.",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "Chargement annulé.",
    "where": [
     "ui/screens/LoadingScreen.cpp",
@@ -22281,6 +22367,12 @@
    ]
   },
   {
+   "fr": "Claquement de pavillon",
+   "where": [
+    "data/enemies/avaloir.json"
+   ]
+  },
+  {
    "fr": "Classement",
    "where": [
     "game/online/OnlineService.cpp",
@@ -23005,6 +23097,12 @@
    ]
   },
   {
+   "fr": "Cliquer une forme : la prendre · cliquer ailleurs : fermer la roue",
+   "where": [
+    "ui/screens/OutremondeFormes.cpp"
+   ]
+  },
+  {
    "fr": "Cliquez dans l'arène pour piloter Nova et tester l'ennemi",
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp"
@@ -23083,9 +23181,9 @@
    ]
   },
   {
-   "fr": "clé",
+   "fr": "Clé",
    "where": [
-    "game/outremonde/ObjetsMonde.cpp"
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -23406,15 +23504,39 @@
    ]
   },
   {
+   "fr": "Coffre en bois : il faut une Clé de bronze. Il y en a par terre, dans d'autres salles.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
+   ]
+  },
+  {
    "fr": "Coffre en cristal",
    "where": [
     "data/outremonde/objets.json"
    ]
   },
   {
+   "fr": "Coffre en cristal : il faut une Clé de cristal. Des coffres en fer en gardent.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
+   ]
+  },
+  {
    "fr": "Coffre en fer",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Coffre en fer : il faut une Clé d'argent. Des coffres en bois en gardent, quelques salles aussi.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
+   ]
+  },
+  {
+   "fr": "Coffre fermé",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -26212,6 +26334,12 @@
    ]
   },
   {
+   "fr": "Contre-courant",
+   "where": [
+    "data/enemies/ver_conduits.json"
+   ]
+  },
+  {
    "fr": "Contre-la-montre",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
@@ -26750,6 +26878,12 @@
    "fr": "corne gauche",
    "where": [
     "data/enemies/skullmaw.json"
+   ]
+  },
+  {
+   "fr": "Cornevent",
+   "where": [
+    "data/enemies/cornevent.json"
    ]
   },
   {
@@ -27555,6 +27689,12 @@
    ]
   },
   {
+   "fr": "Coup de cymbale",
+   "where": [
+    "data/enemies/cymbalune.json"
+   ]
+  },
+  {
    "fr": "Coup de lance",
    "where": [
     "data/enemies/bulwark.json",
@@ -27597,6 +27737,12 @@
    "fr": "Coup de tampon",
    "where": [
     "data/enemies/bibliothecaire.json"
+   ]
+  },
+  {
+   "fr": "Coup de tarière",
+   "where": [
+    "data/enemies/ver_conduits.json"
    ]
   },
   {
@@ -28536,6 +28682,12 @@
    "fr": "creators, comments, projects ou raids",
    "where": [
     "server/src/notifications.ts"
+   ]
+  },
+  {
+   "fr": "Creuse la terre meuble et le sable : ouvre les salles enterrées.",
+   "where": [
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -29488,6 +29640,12 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Cymbalune",
+   "where": [
+    "data/enemies/cymbalune.json"
    ]
   },
   {
@@ -32271,6 +32429,12 @@
    ]
   },
   {
+   "fr": "Deux disques de laiton qui planent l'un contre l'autre : quand ils se choquent, l'onde ne laisse qu'une ouverture.",
+   "where": [
+    "data/enemies/cymbalune.json"
+   ]
+  },
+  {
    "fr": "deux définitions d'entité (format cosmic.enemy) : une seule est attendue",
    "where": [
     "game/enemies/EnemyPackage.cpp"
@@ -32712,6 +32876,12 @@
    "fr": "dimensions, départ et sortie du niveau attendus",
    "where": [
     "server/src/levelRegistration.mjs"
+   ]
+  },
+  {
+   "fr": "Direction : choisir · relâcher {0} : prendre la forme · sans direction : Nova",
+   "where": [
+    "ui/screens/OutremondeFormes.cpp"
    ]
   },
   {
@@ -37294,6 +37464,12 @@
    "fr": "ELLE VOUS OBSERVE · {0} → {1} — {2} : {3} !",
    "where": [
     "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Elle-même : ses pouvoirs, son attaque, son saut.",
+   "where": [
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -44559,6 +44735,18 @@
    ]
   },
   {
+   "fr": "Foreuse",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "foreuse",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "Forge d'Ardoise",
    "where": [
     "data/outremonde/objets.json"
@@ -44819,9 +45007,42 @@
    ]
   },
   {
+   "fr": "forme",
+   "where": [
+    "game/outremonde/Formes.cpp",
+    "game/outremonde/FormesMonde.cpp",
+    "game/outremonde/Partie.cpp",
+    "game/player/Player.cpp"
+   ]
+  },
+  {
+   "fr": "Forme : {0}",
+   "where": [
+    "ui/screens/OutremondeFormes.cpp"
+   ]
+  },
+  {
    "fr": "Forme de l'emblème",
    "where": [
     "ui/screens/ClanScene.cpp"
+   ]
+  },
+  {
+   "fr": "Forme inconnue",
+   "where": [
+    "ui/screens/OutremondeFormes.cpp"
+   ]
+  },
+  {
+   "fr": "Forme {0}",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "FORMES DE NOVA",
+   "where": [
+    "ui/screens/OutremondeFormes.cpp"
    ]
   },
   {
@@ -45342,6 +45563,12 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "Fuitard",
+   "where": [
+    "data/enemies/fuitard.json"
    ]
   },
   {
@@ -47156,6 +47383,12 @@
    ]
   },
   {
+   "fr": "Girovanne",
+   "where": [
+    "data/enemies/girovanne.json"
+   ]
+  },
+  {
    "fr": "Givre",
    "where": [
     "data/cosmetics/cosmetics.json",
@@ -47748,6 +47981,12 @@
    ]
   },
   {
+   "fr": "Grand souffle",
+   "where": [
+    "data/enemies/cornevent.json"
+   ]
+  },
+  {
    "fr": "Grande aiguille",
    "where": [
     "data/raids/horloger/cadran/zone_1.json"
@@ -47757,6 +47996,12 @@
    "fr": "Grande aiguille toutes les 75 s au premier étage, à l'est (jusqu'à la réparation)",
    "where": [
     "data/raids/horloger/cadran/branch.json"
+   ]
+  },
+  {
+   "fr": "Grande aspiration",
+   "where": [
+    "data/enemies/avaloir.json"
    ]
   },
   {
@@ -47795,6 +48040,12 @@
    "fr": "Grande roue : Interagir pour lancer sa réparation",
    "where": [
     "ui/online/HorlogerView.cpp"
+   ]
+  },
+  {
+   "fr": "Grande vrille",
+   "where": [
+    "data/enemies/ver_conduits.json"
    ]
   },
   {
@@ -48017,6 +48268,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Grenaillon",
+   "where": [
+    "data/enemies/grenaillon.json"
    ]
   },
   {
@@ -48995,6 +49252,12 @@
    ]
   },
   {
+   "fr": "Géante",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "Général",
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp",
@@ -49770,6 +50033,12 @@
    ]
   },
   {
+   "fr": "Hors de l'eau, ne fait que de petits bonds.",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "HORS DE LA SIMULATION",
    "where": [
     "ui/screens/StatisticsScene.cpp"
@@ -50139,6 +50408,12 @@
    ]
   },
   {
+   "fr": "Hélicoptère géant",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "hôte",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -50350,6 +50625,7 @@
     "game/online/Raids.cpp",
     "game/online/RoomWatch.cpp",
     "game/online/Spectate.cpp",
+    "game/outremonde/Formes.cpp",
     "game/outremonde/Objets.cpp",
     "game/outremonde/Outremonde.cpp",
     "game/planets/PlanetData.cpp",
@@ -50869,12 +51145,6 @@
    "fr": "il faut une sortie du niveau",
    "where": [
     "server/src/campaignRevisions.ts"
-   ]
-  },
-  {
-   "fr": "Il faut une {0} pour ouvrir ce coffre.",
-   "where": [
-    "game/outremonde/ObjetsMonde.cpp"
    ]
   },
   {
@@ -53477,6 +53747,12 @@
    ]
   },
   {
+   "fr": "Jet de fuite",
+   "where": [
+    "data/enemies/fuitard.json"
+   ]
+  },
+  {
    "fr": "Jet de magma",
    "where": [
     "game/raid/RaidBranch.h"
@@ -53486,6 +53762,12 @@
    "fr": "Jet de plasma",
    "where": [
     "data/raids/asterion/torse/zone_8.json"
+   ]
+  },
+  {
+   "fr": "Jet de rivets",
+   "where": [
+    "data/enemies/rivetin.json"
    ]
   },
   {
@@ -55089,7 +55371,8 @@
   {
    "fr": "L'Aïeule-Racine",
    "where": [
-    "data/enemies/aieule_racine.json"
+    "data/enemies/aieule_racine.json",
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -55484,6 +55767,12 @@
    "fr": "L'HORIZON SE REFERME",
    "where": [
     "data/levels/aethra_04.json"
+   ]
+  },
+  {
+   "fr": "L'Horloge sans aiguilles",
+   "where": [
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -56221,6 +56510,12 @@
    ]
   },
   {
+   "fr": "L'Onde énergétique : frappe les ennemis de loin, sans t'en approcher.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "L'orbite droite : son regard tire des rayons. L'œil droit attend au bout ; un passage descend vers la tempe.",
    "where": [
     "data/raids/asterion/crane/zone_3.json"
@@ -56304,6 +56599,12 @@
    "fr": "L'Outremonde : chaque salle visitée compte. La carte (pause) garde tout ce que tu as vu ; rien de ce que tu trouves ne se perd.",
    "where": [
     "data/outremonde/outremonde.json"
+   ]
+  },
+  {
+   "fr": "L'Outremonde : le bestiaire des Conduits — huit créatures inédites (Fuitard, Rivetin, Grenaillon, Avaloir, Cornevent, Girovanne, Cymbalune, Lichévent), chacune avec son attaque et ses animations, et six tirs inédits",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -56730,6 +57031,24 @@
    "fr": "La balise est bloquée : impossible d'y revenir.",
    "where": [
     "game/powers/PowersSanctuary.cpp"
+   ]
+  },
+  {
+   "fr": "La balise portable se pose les pieds au sol.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "La balise portable se pose là où tu tiens sous ta propre forme.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "La balise portable se pose sur un sol qui ne bouge pas.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -58898,6 +59217,12 @@
    ]
   },
   {
+   "fr": "La Reine des sables",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "La reine des vents de la crevasse, plus vaste et plus rapide que ses sœurs.",
    "where": [
     "data/enemies/howling_wyrm.json"
@@ -60212,6 +60537,12 @@
    "fr": "Le Bastion Gelé... Le dernier gardien des Anciens y veille sur le relais. Courage, Nova.",
    "where": [
     "data/levels/glacior_03.json"
+   ]
+  },
+  {
+   "fr": "Le Berger des lunes",
+   "where": [
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -61852,6 +62183,12 @@
    ]
   },
   {
+   "fr": "Le Fondeur",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "LE FORGERON PRIMORDIAL",
    "where": [
     "data/enemies/forge_core.json"
@@ -62414,6 +62751,12 @@
    ]
   },
   {
+   "fr": "Le Jardinier renversé",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "Le Jardinier vaincu",
    "where": [
     "data/raids/essais/jardinier/zone_1.json",
@@ -62748,6 +63091,12 @@
    "fr": "le long du sol",
    "where": [
     "ui/screens/BossTrainingScene.cpp"
+   ]
+  },
+  {
+   "fr": "Le Léviathan pâle",
+   "where": [
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -63649,6 +63998,12 @@
    ]
   },
   {
+   "fr": "Le plus vieux locataire des tuyaux : chacun de ses anneaux est un raccord avalé, et sa tarière a creusé tous les passages.",
+   "where": [
+    "data/enemies/ver_conduits.json"
+   ]
+  },
+  {
    "fr": "Le poignet de glace, verrouillé par deux cœurs de givre. Sa garde défend les griffes de Dreadfang. Une longue expédition sur trois étages : embuscades géantes, écluses et monte-charge à plusieurs.",
    "where": [
     "data/raids/asterion/bras_gauche/zone_7.json"
@@ -64448,6 +64803,12 @@
    ]
   },
   {
+   "fr": "Le sac a déjà toutes ses cases.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Le sac est plein : fais de la place avant d'ouvrir ce coffre.",
    "where": [
     "game/outremonde/ObjetsMonde.cpp"
@@ -65215,6 +65576,19 @@
    ]
   },
   {
+   "fr": "Le Ver des conduits",
+   "where": [
+    "data/enemies/ver_conduits.json",
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "LE VER DES CONDUITS, SOUFFLE DU GRAND COLLECTEUR",
+   "where": [
+    "data/enemies/ver_conduits.json"
+   ]
+  },
+  {
    "fr": "Le ver du vide",
    "where": [
     "data/raids/entree_voidworm.json"
@@ -65224,6 +65598,12 @@
    "fr": "Le ver du vide lové dans l'abdomen d'Asterion, gigaboss d'un raid de clan, assez grand pour huit joueurs : il surgit du gouffre, fouit sous chaque joueur, avale un allié que les autres doivent libérer, lâche ses parasites ; dans sa chitine, ses trois anneaux doivent être épinglés ensemble pour ouvrir sa gueule.",
    "where": [
     "data/enemies/voidworm.json"
+   ]
+  },
+  {
+   "fr": "Le Ver est chauffé à blanc : tout le conduit tremble !",
+   "where": [
+    "data/enemies/ver_conduits.json"
    ]
   },
   {
@@ -65823,6 +66203,18 @@
    ]
   },
   {
+   "fr": "Lente hors de la terre, ne saute pas.",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "Lente, saute peu, ne passe pas les passages étroits.",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "lentes (≥ 8 ms)",
    "where": [
     "ui/screens/AdminReports.cpp"
@@ -66124,6 +66516,12 @@
    "fr": "Les branches sont liées : un objectif accompli dans l'une agit sur une autre, au même instant pour tous les joueurs d'une instance. Les yeux du Crâne crevés éteignent les tourelles du Bras gauche, ses nerfs tranchés arrêtent l'onde sismique de la Jambe droite, les générateurs de la Jambe gauche coupés font tomber les barrières du Torse, le nid de l'Abdomen détruit supprime ses parasites en renfort, les réacteurs de la Jambe droite coupés arrêtent les coulées de magma du Bras droit, et plusieurs passages ne s'ouvrent que quand une autre branche cède. Le serveur ne compte que les objectifs validés par le consensus de chaque instance.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les brides du Ver sifflent : la pression monte !",
+   "where": [
+    "data/enemies/ver_conduits.json"
    ]
   },
   {
@@ -68804,6 +69202,12 @@
    ]
   },
   {
+   "fr": "Lichévent",
+   "where": [
+    "data/enemies/lichevent.json"
+   ]
+  },
+  {
    "fr": "Liechtenstein",
    "where": [
     "data/online/countries.json",
@@ -70468,6 +70872,12 @@
    "where": [
     "server/site/status.js",
     "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
+   "fr": "Manège d'écrous",
+   "where": [
+    "data/enemies/ver_conduits.json"
    ]
   },
   {
@@ -72348,6 +72758,18 @@
    ]
   },
   {
+   "fr": "Mini",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "mini",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "Mini-boss",
    "where": [
     "game/enemies/EnemyDefinition.cpp",
@@ -73790,7 +74212,7 @@
    ]
   },
   {
-   "fr": "Montre toutes les salles d'une région, pas les cachées.",
+   "fr": "Montre sur la carte de la pause toutes les salles de la région où tu te tiens (pas les cachées).",
    "where": [
     "data/outremonde/objets.json"
    ]
@@ -75045,6 +75467,12 @@
    ]
   },
   {
+   "fr": "N'attaque pas, ne s'arrête pas net.",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "Nacre",
    "where": [
     "data/enemies/kraken.json"
@@ -75054,6 +75482,12 @@
    "fr": "Nage (px/s)",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Nage vite sous l'eau, sans limite d'air, remonte les courants.",
+   "where": [
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -75146,6 +75580,12 @@
    ]
   },
   {
+   "fr": "Ne court pas : avance par bonds.",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "Ne cède qu'à un événement",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -75218,6 +75658,12 @@
    "fr": "Ne plus suivre",
    "where": [
     "ui/screens/AchievementsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ne ramasse rien, n'ouvre pas les coffres, fond à la lumière.",
+   "where": [
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -77926,6 +78372,7 @@
     "data/levels/sylvanox_02.json",
     "data/levels/sylvanox_03.json",
     "game/content/AssetCatalog.cpp",
+    "game/outremonde/Formes.cpp",
     "game/records/Records.cpp",
     "game/records/Records.h",
     "ui/screens/CollectionScene.cpp",
@@ -79120,7 +79567,8 @@
   {
    "fr": "Ombre",
    "where": [
-    "game/companion/Companion.cpp"
+    "game/companion/Companion.cpp",
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -80200,13 +80648,79 @@
    ]
   },
   {
+   "fr": "Outremonde : devant un coffre fermé, le jeu dit quelle clé il faut et où la trouver (bronze : au sol dans d'autres salles ; argent : dans les coffres en bois ; cristal : dans les coffres en fer)",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : L'Aïeule-Racine a moins de vie — 60 points au lieu de 130",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : l'Onde énergétique se trouve dans la troisième salle après le Seuil, sur le chemin principal — elle frappe de loin ; pour qui est déjà passé par là, la tablette attend dans cette salle",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : la carte de la pause montre les coffres fermés et les clés au sol, là où Nova est déjà passée ; une clé et les coffres qu'elle ouvre ont la même couleur (bronze, argent ou cristal)",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : la carte de la pause se dévoile salle par salle ; le Dash puis le Triple saut, à trouver sur place, ouvrent de nouvelles zones ; un gardien attend au fond des Racines",
    "where": [
     "data/news/changelog.json"
    ]
   },
   {
+   "fr": "Outremonde : la roue des formes — maintenir C (ou L3), pousser une direction, relâcher ; à la souris, la pastille « Forme » en bas à gauche de l'écran. Relâcher sans direction rend sa forme à Nova ; en selle ou pendant un coup, la roue ne s'ouvre pas et le montre ; après une vie perdue, Nova revient sous sa propre forme",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : la touche de la roue des formes (C ou L3, réglable dans les commandes) lui est réservée dans ce monde — un pouvoir réglé sur la même touche n'y répond plus : lui en choisir une autre dans Pause › Touches de ce niveau",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : le gardien des Conduits, Le Ver des conduits — trois phases, sept attaques, jamais un giga-boss",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : Nova change de forme — battre L'Aïeule-Racine donne Mini, plus de deux fois plus petite : elle se glisse dans les fissures et les tuyaux d'une case et marche sur les fils, mais saute moins haut et perd deux cœurs par coup. Une forme garde les pouvoirs de Nova",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : sur la carte de la pause, une salle visitée ne laisse plus deviner sa voisine — les salles cachées restent vraiment cachées",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : tout ce qui est trouvé est gardé d'une visite à l'autre (salles visitées, éclats, réceptacles de cœur, pouvoirs) ; on repart de la dernière balise touchée",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : trois objets de plus fonctionnent et se vendent à l'Épicerie — la Poche de sac (+6 cases, jusqu'à 48), la Carte de région (elle dévoile sur la carte de la pause les salles de la région où se tient Nova et ce qu'elles contiennent, sauf les salles cachées) et la Balise portable (le prochain retour se fait là où elle est posée, une seule fois)",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : un cœur de cristal trouvé quand Nova en a déjà dix devient une vie",
    "where": [
     "data/news/changelog.json"
    ]
@@ -80221,6 +80735,12 @@
    "fr": "Outremonde : une nouvelle gardienne au fond des Racines, L'Aïeule-Racine — trois phases, sept attaques, jamais un giga-boss",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde › Conduits",
+   "where": [
+    "ui/widgets/FolderList.cpp"
    ]
   },
   {
@@ -83722,6 +84242,12 @@
    ]
   },
   {
+   "fr": "Passe dans les tuyaux et les fissures d'une case, marche sur les fils.",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "passe sous son bouclier",
    "where": [
     "game/raid/RaidBots.cpp"
@@ -87083,6 +87609,12 @@
    ]
   },
   {
+   "fr": "Poche de sac : le sac a {0} cases.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Poche de Voidworm",
    "where": [
     "data/enemies/voidworm_poche.json"
@@ -87661,6 +88193,12 @@
    ]
   },
   {
+   "fr": "Poisson",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "Police",
    "where": [
     "game/content/AssetCatalog.cpp",
@@ -88122,6 +88660,12 @@
    "fr": "Pose une copie lumineuse de Nova : quelques secondes, ennemis et boss la visent à votre place. Elle disparaît dès qu'une attaque la touche.",
    "where": [
     "data/powers/decoy.json"
+   ]
+  },
+  {
+   "fr": "Pose-le dans une case libre : rien n'entre dans une case en trop.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -89107,6 +89651,12 @@
    "where": [
     "data/enemies/titan.json",
     "game/enemies/EnemyDefinition.cpp"
+   ]
+  },
+  {
+   "fr": "Pression montante",
+   "where": [
+    "data/enemies/ver_conduits.json"
    ]
   },
   {
@@ -91040,6 +91590,12 @@
    "fr": "Pulsation du cœur toutes les 75 s dans les galeries basses (étages sûrs)",
    "where": [
     "data/raids/asterion/torse/branch.json"
+   ]
+  },
+  {
+   "fr": "Purge du collecteur",
+   "where": [
+    "data/enemies/ver_conduits.json"
    ]
   },
   {
@@ -97250,6 +97806,12 @@
    ]
   },
   {
+   "fr": "Ressort",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "Ressort (s)",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -98357,6 +98919,12 @@
    ]
   },
   {
+   "fr": "Rideau de vapeur",
+   "where": [
+    "data/enemies/lichevent.json"
+   ]
+  },
+  {
    "fr": "Rideaux de plasma",
    "where": [
     "data/levels/pyralis_03.json"
@@ -98582,6 +99150,12 @@
    ]
   },
   {
+   "fr": "Rien à montrer ici : lis cette carte dans la région à découvrir.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Rien à publier",
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp"
@@ -98639,6 +99213,12 @@
    "fr": "Rive lointaine",
    "where": [
     "data/levels/pyralis_02.json"
+   ]
+  },
+  {
+   "fr": "Rivetin",
+   "where": [
+    "data/enemies/rivetin.json"
    ]
   },
   {
@@ -98754,6 +99334,12 @@
    ]
   },
   {
+   "fr": "Ronde d'écrous",
+   "where": [
+    "data/enemies/girovanne.json"
+   ]
+  },
+  {
    "fr": "Ronde des comètes",
    "where": [
     "data/enemies/phenix.json"
@@ -98789,7 +99375,8 @@
   {
    "fr": "rose",
    "where": [
-    "game/companion/Companion.cpp"
+    "game/companion/Companion.cpp",
+    "ui/screens/OutremondeFormes.cpp"
    ]
   },
   {
@@ -98851,6 +99438,12 @@
    ]
   },
   {
+   "fr": "Rotor limité (barre d'endurance), ne peut pas attaquer.",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "Rotule de Titanus",
    "where": [
     "data/enemies/titanus_genou.json"
@@ -98878,6 +99471,12 @@
    "fr": "Roue dentée qui tourne : on se tient sur son sommet et elle emporte Nova dans son sens. Une roue menée par une autre tourne en sens inverse, au rapport de leurs dents.",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Roue des formes (Outremonde)",
+   "where": [
+    "engine/input/InputTypes.cpp"
    ]
   },
   {
@@ -98911,6 +99510,12 @@
    "where": [
     "data/enemies/bogue.json",
     "ui/widgets/HitPartsView.cpp"
+   ]
+  },
+  {
+   "fr": "Roule très vite, monte les pentes et les loopings, rebondit sur les murs.",
+   "where": [
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -98997,6 +99602,12 @@
    "where": [
     "engine/input/InputTypes.cpp",
     "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ruade",
+   "where": [
+    "data/enemies/grenaillon.json"
    ]
   },
   {
@@ -102724,6 +103335,12 @@
    "fr": "saute l'onde",
    "where": [
     "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "Saute moins haut ; un coup lui coûte 2 cœurs.",
+   "where": [
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -107000,6 +107617,12 @@
    ]
   },
   {
+   "fr": "Soupapes du sol",
+   "where": [
+    "data/enemies/ver_conduits.json"
+   ]
+  },
+  {
    "fr": "Source (id d'objet, pouvoir ou level)",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
@@ -109439,6 +110062,12 @@
    ]
   },
   {
+   "fr": "Surpression",
+   "where": [
+    "data/enemies/ver_conduits.json"
+   ]
+  },
+  {
    "fr": "Surpression : sa chaudière explose !",
    "where": [
     "game/enemies/TitanAttacks.cpp"
@@ -110532,6 +111161,12 @@
    ]
   },
   {
+   "fr": "Tapi dans la bouche d'un tuyau, il ouvre son pavillon et avale l'air : cours à contre-courant, ou il claque sur toi.",
+   "where": [
+    "data/enemies/avaloir.json"
+   ]
+  },
+  {
    "fr": "Tapis",
    "where": [
     "data/outremonde/objets.json"
@@ -111455,6 +112090,12 @@
    "fr": "Tendon glacé",
    "where": [
     "data/raids/asterion/bras_gauche/branch.json"
+   ]
+  },
+  {
+   "fr": "tendu",
+   "where": [
+    "game/raid/InnommeRoutine.cpp"
    ]
   },
   {
@@ -115689,6 +116330,12 @@
    ]
   },
   {
+   "fr": "Traverse les grilles et les rideaux, les ennemis ne la voient pas quand elle avance lentement.",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "Traverse N joueurs touchés",
    "where": [
     "editors/enemy_editor/EnemyEditorShots.cpp"
@@ -116289,13 +116936,37 @@
    ]
   },
   {
+   "fr": "Tu as déjà la carte de chaque région à découvrir.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Tu as déjà lu la carte de cette région.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Tu as déjà {0} clés actives : révoques-en une avant d'en créer une autre.",
    "where": [
     "server/src/apiKeys.ts"
    ]
   },
   {
+   "fr": "Tu as déjà {0} cœurs : ce cœur de cristal devient une vie.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Tu as déjà {0} cœurs : les quatre fragments deviennent une vie.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Tu as déjà {0} cœurs et {1} vies.",
    "where": [
     "game/outremonde/Partie.cpp"
    ]
@@ -116329,6 +117000,12 @@
    "fr": "Tu peux lui donner des conseils",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Tu portes déjà les poches qu'il te faut : utilise-les depuis le sac.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -118030,6 +118707,18 @@
    ]
   },
   {
+   "fr": "Un lichen qui a pris racine dans une soupape : fixe et patient, il lève son jet de vapeur comme un rideau.",
+   "where": [
+    "data/enemies/lichevent.json"
+   ]
+  },
+  {
+   "fr": "Un long cloporte de fer qui garde les conduits bas : il crache une bille d'acier qui ricoche jusqu'à toi.",
+   "where": [
+    "data/enemies/grenaillon.json"
+   ]
+  },
+  {
    "fr": "Un membre parti",
    "where": [
     "editors/level_editor/LevelEditorLive.cpp"
@@ -118445,6 +119134,12 @@
    ]
   },
   {
+   "fr": "Un recoin que seule Mini atteint !",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "Un regard traqueur ou un éclair esquivés comptent en dégâts évités.",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -118677,6 +119372,12 @@
    ]
   },
   {
+   "fr": "Un tuyau trop étroit pour Nova. La forme Mini s'y glisse : l'Aïeule-Racine, au fond des Racines, la garde.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "Un ventricule du Cœur d'Asterion, à nu quand ses artères sont tenues ensemble (ou sa supernova contenue) : le briser arrache au cœur une large part de sa vie, pour toutes les instances à la fois.",
    "where": [
     "data/enemies/asterion_ventricule.json"
@@ -118698,6 +119399,12 @@
    "fr": "Un voile psychique le protège : tenez les miroirs quand son regard se charge !",
    "where": [
     "data/enemies/skullmaw.json"
+   ]
+  },
+  {
+   "fr": "Un volant de vanne vivant : il tourne sur lui-même et fait danser trois écrous autour de lui.",
+   "where": [
+    "data/enemies/girovanne.json"
    ]
   },
   {
@@ -118879,6 +119586,12 @@
    ]
   },
   {
+   "fr": "Une balise portable est déjà posée ici.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Une barrière d'énergie : le Tir chargé la dissout aussi.",
    "where": [
     "data/levels/pyralis_02.json"
@@ -118912,6 +119625,12 @@
    "fr": "Une branche sans son gigaboss : environ {0} à {1} min à huit joueurs (l'estimation de ses zones).",
    "where": [
     "ui/screens/RaidSheetsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Une bête-tuyau au joint mal serré : elle rampe dans les conduits les plus étroits et siffle un court jet de vapeur droit sur toi.",
+   "where": [
+    "data/enemies/fuitard.json"
    ]
   },
   {
@@ -119609,6 +120328,12 @@
    ]
   },
   {
+   "fr": "Une outre de cuir et de cuivre coiffée de trois bourdons : son souffle te repousse et charrie des tortillons de vapeur.",
+   "where": [
+    "data/enemies/cornevent.json"
+   ]
+  },
+  {
    "fr": "Une par région, au bout d'une énigme",
    "where": [
     "data/outremonde/objets.json"
@@ -119727,6 +120452,12 @@
    "fr": "Une poussée verticale avec onde de choc. Brise la roche fissurée et garde des golems.",
    "where": [
     "data/levels/sylvanox_01.json"
+   ]
+  },
+  {
+   "fr": "Une puce au corps de rivet : elle saute de bride en bride et lance deux rivets en cloche.",
+   "where": [
+    "data/enemies/rivetin.json"
    ]
   },
   {
@@ -123746,6 +124477,12 @@
    ]
   },
   {
+   "fr": "Vole lentement vers le haut, soulève un bloc ou un coffre au crochet, souffle les nuages de poussière.",
+   "where": [
+    "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
    "fr": "Voler 60 secondes en wyverne au cours d'un même niveau.",
    "where": [
     "data/achievements/achievements.json"
@@ -126974,6 +127711,18 @@
    "fr": "{0} + bas : poser une startpos · {1} + gauche / droite : choisir · {2} + haut : point de mesure",
    "where": [
     "ui/screens/TrainingSession.cpp"
+   ]
+  },
+  {
+   "fr": "{0} + direction",
+   "where": [
+    "ui/screens/OutremondeFormes.cpp"
+   ]
+  },
+  {
+   "fr": "{0} + direction : la roue des formes",
+   "where": [
+    "ui/screens/GameScene.cpp"
    ]
   },
   {
@@ -134832,6 +135581,12 @@
    ]
   },
   {
+   "fr": "À gagner sur un gardien de l'Outremonde.",
+   "where": [
+    "ui/screens/OutremondeFormes.cpp"
+   ]
+  },
+  {
    "fr": "À genou",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -134914,6 +135669,12 @@
    "where": [
     "game/online/Raids.cpp",
     "ui/online/OnlineWidgets.cpp"
+   ]
+  },
+  {
+   "fr": "À la balise portable posée (elle ne sert qu'une fois)",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -137318,6 +138079,12 @@
    "fr": "Éditeur prolifique",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Éditeurs : ces créatures sont rangées dans le dossier « Outremonde › Conduits » ; la région des Conduits elle-même s'ouvrira dans une prochaine version",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {

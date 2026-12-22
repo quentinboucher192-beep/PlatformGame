@@ -1,6 +1,7 @@
 // Splash screen and main menu.
 
 #include <algorithm>
+#include "CosmicVersion.h"
 #include <cmath>
 #include <cstdio>
 #include <ctime>

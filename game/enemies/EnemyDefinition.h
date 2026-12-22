@@ -82,7 +82,7 @@ struct AttackDef {
     std::string telegraphAnim = "telegraph";
     std::string attackAnim = "attack";
     // Projectiles
-    std::string projectile = "drone_bolt";  // clip of animations/projectiles.json, else of the second sheet (Projectile.h)
+    std::string projectile = "drone_bolt";  // clip of animations/projectiles.json, else of the other sheets (Projectile.h)
     float projectileSpeed = 160.0f;
     int count = 1;
     float spread = 0.0f;  // degrees between projectiles

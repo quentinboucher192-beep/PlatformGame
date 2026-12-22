@@ -1,4 +1,5 @@
 #include "engine/core/ReportExtras.h"
+#include "CosmicVersion.h"
 
 #include <miniz.h>
 

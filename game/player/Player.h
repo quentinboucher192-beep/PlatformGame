@@ -13,6 +13,7 @@
 #include "engine/input/InputManager.h"
 #include "engine/physics/PhysicsWorld.h"
 #include "game/gameplay/Damage.h"
+#include "game/outremonde/Formes.h"
 #include "game/player/PlayerConfig.h"
 #include "game/powers/Power.h"
 
@@ -158,6 +159,8 @@ public:
     // ----------------------------------------------------------- state
     PlayerState state() const { return state_; }
     const PlayerConfig& config() const { return cfg_; }
+    /// Nova's own, whatever form she is in (Outremonde, étape 3).
+    const PlayerConfig& baseConfig() const { return baseCfg_; }
     bool grounded() const { return grounded_; }
     uint32_t groundCollider() const { return groundId_; }
     bool dead() const { return state_ == PlayerState::Dead; }
@@ -351,6 +354,25 @@ public:
     /// Where her sprite stands (display): her feet, or her seat on the creature she rides.
     Vec2 spriteFeet(float alpha) const;
 
+    // ------------------------------------------------- forms (L'Outremonde, étape 3: game/outremonde/Formes.cpp)
+    const outremonde::FormeState& formes() const { return formes_; }
+    outremonde::Forme forme() const { return formes_.current(); }
+    /// The forms she owns and the one she is in, at a visit's start (Nova when there is no room for it here).
+    void setFormes(GameWorld& w, uint16_t owned, outremonde::Forme current);
+    /// One more form owned (a guardian's gift).
+    void grantForme(outremonde::Forme f);
+    /// Into `f` where its box has room (on her feet, or a little to a side); false: no room, she stays as she is.
+    /// `quiet`: no sound, puff nor event (a visit's start).
+    bool takeForme(GameWorld& w, outremonde::Forme f, bool quiet = false);
+    /// The sheets of the forms (display only); a form without one keeps the sheet she has.
+    void setFormeSheets(const outremonde::FormeSheets& sheets);
+    /// The change of form shown (display only); false: nothing to show, the usual sprite is drawn.
+    bool renderMorph(RenderContext& ctx, Vec2 feet, bool flip) const;
+    /// Foreuse: in soft earth at this step (SoftEarthEntity, before the players move).
+    void markInEarth() { formes_.earthMark = true; }
+    /// The wheel may open at this step (not in the saddle, nor during a blow, a dash, a pipe, a cinematic).
+    bool formeWheelAllowed() const;
+
     // ---------------------------------------------------- animation
     Animator anim;
     /// Suit (2.19 cosmetics): a recoloured copy of the animation set's sheet, same layout.
@@ -359,6 +381,14 @@ public:
     float hurtFlash() const { return hurtFlash_; }
 
 private:
+    /// The wheel of the forms from this step's inputs (`in` is the wheel's while it is open), then this form's limits.
+    void stepFormes(GameWorld& w, PlayerInput& in, float dt);
+    /// Foreuse in soft earth: carried in every direction, no gravity.
+    void stepDig(GameWorld& w, const PlayerInput& in, float dt);
+    PlayerConfig baseCfg_;       // Nova's own (cfg_ is the current form's)
+    AnimationSetPtr baseAnim_;
+    outremonde::FormeSheets formeSheets_;
+    outremonde::FormeState formes_;
     void stepMovement(GameWorld& w, const PlayerInput& in, float dt);
     void stepClimb(GameWorld& w, const PlayerInput& in, float dt);
     void stepSlide(GameWorld& w, const PlayerInput& in, float dt);

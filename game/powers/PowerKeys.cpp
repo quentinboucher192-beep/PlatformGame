@@ -7,6 +7,7 @@
 #include "game/content/ContentDatabase.h"
 #include "game/enemies/EnemyDefinition.h"
 #include "game/levels/LevelData.h"
+#include "game/outremonde/Outremonde.h"
 #include "game/player/Player.h"
 #include "game/powers/Power.h"
 #include "saves/SaveFile.h"
@@ -47,9 +48,9 @@ namespace {
 /// (F11, F12, F3: read before the game sees the key); never the keys
 /// of the screens (replays, editors, Studio…), which a level never reads. The quick restart
 /// (« Recommencer », R / Vue) is one of them since it is a command of its own.
-bool isBaseCommand(int a) {
+bool isBaseCommand(int a, uint32_t scope) {
     const Action act = static_cast<Action>(a);
-    return a < kFirstMenuAction && actionIsRebindable(act) && (actionScope(act) & kScopeRun) != 0u;
+    return a < kFirstMenuAction && actionIsRebindable(act) && (actionScope(act) & scope) != 0u;
 }
 
 /// The free keys a power gets when the one it asks for is taken by another power: the
@@ -125,19 +126,25 @@ void assign(std::vector<ResolvedPowerKey>& rs, std::vector<Claim<T>> claims, Com
 
 }  // namespace
 
-std::string baseCommandOfKey(const InputBindings& base, SDL_Scancode key) {
+uint32_t powerKeyScope(const LevelData& level) {
+    // In the Outremonde its own commands (the wheel of the forms) keep their keys too: a power set on one would
+    // never fire once a form is won.
+    return level.id == outremonde::kLevelId ? kScopeRun | kScopeOutremonde : kScopeRun;
+}
+
+std::string baseCommandOfKey(const InputBindings& base, SDL_Scancode key, uint32_t scope) {
     if (key == SDL_SCANCODE_UNKNOWN) return {};
     for (int a = 0; a < kFirstMenuAction; ++a)
-        if (isBaseCommand(a))
+        if (isBaseCommand(a, scope))
             for (auto k : base.keys[a])
                 if (k == key) return actionLabel(static_cast<Action>(a));
     return {};
 }
 
-std::string baseCommandOfPad(const InputBindings& base, const PadBinding& pad) {
+std::string baseCommandOfPad(const InputBindings& base, const PadBinding& pad, uint32_t scope) {
     if (pad.kind == PadBinding::Kind::None) return {};
     for (int a = 0; a < kFirstMenuAction; ++a)
-        if (isBaseCommand(a))
+        if (isBaseCommand(a, scope))
             for (const auto& p : base.pad[a])
                 if (p == pad) return actionLabel(static_cast<Action>(a));
     return {};
@@ -161,7 +168,7 @@ PadBinding powerKeyEntryPad(const Json& keys, const std::string& power) {
 }
 
 PowerKeyMap resolvePowerKeys(const std::vector<std::string>& powers, const ContentDatabase& content, const Json& levelKeys,
-                             const Json* playerKeys, const InputBindings& base) {
+                             const Json* playerKeys, const InputBindings& base, uint32_t scope) {
     PowerKeyMap m;
     for (const auto& id : powers) {
         if (id.empty() || m.find(id)) continue;
@@ -192,17 +199,17 @@ PowerKeyMap resolvePowerKeys(const std::vector<std::string>& powers, const Conte
         keys.push_back({&r.wantedKey, r.keySource, &r.key, &r.keyCommand, &r.keyPower});
         pads.push_back({&r.wantedPad, r.padSource, &r.pad, &r.padCommand, &r.padPower});
     }
-    assign(m.powers, std::move(keys), [&](SDL_Scancode k) { return baseCommandOfKey(base, k); }, kKeyFallback);
+    assign(m.powers, std::move(keys), [&](SDL_Scancode k) { return baseCommandOfKey(base, k, scope); }, kKeyFallback);
     m.sharedPad = padsShared(m.powers.size());
     if (!m.sharedPad) {
-        assign(m.powers, std::move(pads), [&](const PadBinding& p) { return baseCommandOfPad(base, p); }, kPadFallback);
+        assign(m.powers, std::move(pads), [&](const PadBinding& p) { return baseCommandOfPad(base, p, scope); }, kPadFallback);
     } else {
         // 2.50: more powers than free gamepad inputs (a giga boss arena offers every power): each
         // power keeps its own button, shared with another one; only four are carried at once,
         // and applyPowerSlotKeys() moves a carried power whose button another carried power has.
         for (auto& c : pads) {
             if (isNone(*c.wanted)) continue;
-            if (std::string cmd = baseCommandOfPad(base, *c.wanted); !cmd.empty()) *c.command = cmd;
+            if (std::string cmd = baseCommandOfPad(base, *c.wanted, scope); !cmd.empty()) *c.command = cmd;
             else *c.out = *c.wanted;
         }
     }
@@ -292,7 +299,7 @@ PowerKeyMap levelPowerKeys(const LevelData& level, const ContentDatabase& conten
     std::vector<std::string> powers = levelKeyPowers(level, content);
     for (const auto& id : extra)
         if (const PowerDefinition* d = content.power(id); d && powerUsesKey(*d)) powers.push_back(id);
-    return resolvePowerKeys(powers, content, level.powerKeys, overrides ? &overrides->level(level.id) : nullptr, base);
+    return resolvePowerKeys(powers, content, level.powerKeys, overrides ? &overrides->level(level.id) : nullptr, base, powerKeyScope(level));
 }
 
 ResolvedPowerKey levelPowerKey(const std::string& power, const LevelData& level, const ContentDatabase& content, const InputBindings& base,

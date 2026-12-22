@@ -1,4 +1,5 @@
 #include "game/online/OnlineService.h"
+#include "CosmicVersion.h"
 
 #include <algorithm>
 #include <cctype>
@@ -366,7 +367,7 @@ void OnlineService::checkConnection(ApiCallback cb) {
 // --------------------------------------------------------------------- core
 
 void OnlineService::call(const std::string& method, const std::string& path, std::string body, const std::string& contentType, bool auth,
-                         ApiCallback cb, bool retried, int timeoutMs) {
+                         ApiCallback cb, bool retried, int timeoutMs, std::shared_ptr<std::atomic<bool>> cancel) {
     if (!usable()) {
         if (cb) cb(unusableResult());
         return;
@@ -376,12 +377,12 @@ void OnlineService::call(const std::string& method, const std::string& path, std
         return;
     }
     if (auth && tokens_.accessExpiring()) {
-        withRefresh([this, method, path, body, contentType, cb, timeoutMs](const ApiResult& r) {
+        withRefresh([this, method, path, body, contentType, cb, timeoutMs, cancel](const ApiResult& r) {
             if (!r.ok) {
                 if (cb) cb(r);
                 return;
             }
-            call(method, path, body, contentType, true, cb, true, timeoutMs);
+            call(method, path, body, contentType, true, cb, true, timeoutMs, cancel);
         });
         return;
     }
@@ -394,8 +395,11 @@ void OnlineService::call(const std::string& method, const std::string& path, std
     if (auth) rq.headers.push_back({"Authorization", "Bearer " + tokens_.accessToken});
     rq.body = std::move(body);
     rq.timeoutMs = timeoutMs > 0 ? timeoutMs : (method == "GET" ? 10000 : 15000);
+    // The caller's own flag (send()): set before the network thread takes the request, it never leaves; set during the
+    // transfer, the transport stops it. Either way the answer is NetError::Cancelled.
+    if (cancel) rq.cancel = cancel;
     std::string bodyCopy = rq.body;
-    client_->send(std::move(rq), [this, method, path, bodyCopy, contentType, auth, cb, retried, timeoutMs](const HttpResponse& http) {
+    client_->send(std::move(rq), [this, method, path, bodyCopy, contentType, auth, cb, retried, timeoutMs, cancel](const HttpResponse& http) {
         ApiResult r = parseApiResponse(http);
         noteResult(r);
         // 2.72: a light request answered (any status the server sends, not a failure of its
@@ -407,12 +411,12 @@ void OnlineService::call(const std::string& method, const std::string& path, std
             if (!retried) {
                 // The access token died early (server restart, clock skew): refresh once.
                 tokens_.accessToken.clear();
-                withRefresh([this, method, path, bodyCopy, contentType, cb, timeoutMs](const ApiResult& rr) {
+                withRefresh([this, method, path, bodyCopy, contentType, cb, timeoutMs, cancel](const ApiResult& rr) {
                     if (!rr.ok) {
                         if (cb) cb(rr);
                         return;
                     }
-                    call(method, path, bodyCopy, contentType, true, cb, true, timeoutMs);
+                    call(method, path, bodyCopy, contentType, true, cb, true, timeoutMs, cancel);
                 });
                 return;
             }
@@ -656,9 +660,10 @@ void OnlineService::get(const std::string& pathAndQuery, ApiCallback cb, bool us
     });
 }
 
-void OnlineService::send(const std::string& method, const std::string& path, const Json& body, ApiCallback cb, int timeoutMs) {
+void OnlineService::send(const std::string& method, const std::string& path, const Json& body, ApiCallback cb, int timeoutMs,
+                         std::shared_ptr<std::atomic<bool>> cancel) {
     call(method, path, body.is_null() ? std::string() : body.dump(), body.is_null() ? std::string() : "application/json", true, cb, false,
-         timeoutMs);
+         timeoutMs, std::move(cancel));
 }
 
 void OnlineService::sendJsonText(const std::string& method, const std::string& path, std::string json, ApiCallback cb, int timeoutMs) {

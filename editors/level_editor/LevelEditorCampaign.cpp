@@ -5,6 +5,7 @@
 // records, then the upload. The server checks everything again (campaignRevisions.ts).
 
 #include <algorithm>
+#include "CosmicVersion.h"
 #include <chrono>
 #include <cmath>
 #include <cstdio>
