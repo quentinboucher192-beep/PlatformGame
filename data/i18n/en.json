@@ -23780,6 +23780,19 @@
     "Outremonde : l'Onde énergétique se trouve dans la troisième salle après le Seuil, sur le chemin principal — elle frappe de loin ; pour qui est déjà passé par là, la tablette attend dans cette salle": "Otherworld: the Energy Wave is found in the third room after the Threshold, on the main path — it strikes from afar; for those who have already been through, the tablet waits in that room",
     "Outremonde : L'Aïeule-Racine a moins de vie — 60 points au lieu de 130": "Otherworld: the Elder Root has less health — 60 points instead of 130",
     "Carte de la pause bien plus légère : le niveau n'est plus redessiné à chaque image et la carte ne garde plus en mémoire tout le terrain exploré ; la différence se voit surtout dans l'Outremonde": "Much lighter pause map: the level is no longer redrawn every frame and the map no longer keeps all the explored terrain in memory; the difference shows most in the Otherworld",
-    "Outremonde : la carte de la pause montre les coffres fermés et les clés au sol, là où Nova est déjà passée ; une clé et les coffres qu'elle ouvre ont la même couleur (bronze, argent ou cristal)": "Otherworld: the pause map shows locked chests and keys lying on the ground, wherever Nova has already been; a key and the chests it opens share one colour (bronze, silver or crystal)"
+    "Outremonde : la carte de la pause montre les coffres fermés et les clés au sol, là où Nova est déjà passée ; une clé et les coffres qu'elle ouvre ont la même couleur (bronze, argent ou cristal)": "Otherworld: the pause map shows locked chests and keys lying on the ground, wherever Nova has already been; a key and the chests it opens share one colour (bronze, silver or crystal)",
+    "Balise portable : te revoici où tu l'avais posée.": "Portable beacon: here you are, back where you set it.",
+    "Balise portable posée : ton prochain retour se fera ici, une seule fois.": "Portable beacon set: your next return will be here, once only.",
+    "Carte de région : ses salles sont sur la carte de la pause (pas les cachées).": "Region map: its rooms are on the pause map (not the hidden ones).",
+    "Case en trop : on peut la vider, rien n'y entre.": "Extra slot: you can empty it, nothing goes in.",
+    "Coffre en bois : il faut une Clé de bronze. Il y en a par terre, dans d'autres salles.": "Wooden chest: you need a Bronze key. Some lie on the ground, in other rooms.",
+    "Coffre en cristal : il faut une Clé de cristal. Des coffres en fer en gardent.": "Crystal chest: you need a Crystal key. Iron chests hold some.",
+    "Coffre en fer : il faut une Clé d'argent. Des coffres en bois en gardent, quelques salles aussi.": "Iron chest: you need a Silver key. Wooden chests hold some, and so do a few rooms.",
+    "La balise portable se pose les pieds au sol.": "The portable beacon is set with both feet on the ground.",
+    "Le sac a déjà toutes ses cases.": "The bag already has all its slots.",
+    "Poche de sac : le sac a {0} cases.": "Bag pocket: the bag has {0} slots.",
+    "Pose-le dans une case libre : rien n'entre dans une case en trop.": "Put it in a free slot: nothing goes into an extra slot.",
+    "Tu as déjà lu la carte de cette région.": "You have already read this region's map.",
+    "Tu portes déjà les poches qu'il te faut : utilise-les depuis le sac.": "You already carry the pockets you need: use them from the bag."
   }
 }
