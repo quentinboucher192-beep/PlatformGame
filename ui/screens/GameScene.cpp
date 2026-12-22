@@ -2766,7 +2766,7 @@ void GameScene::outremondePrepare() {
     // Étape 2: lives, purse, bag (a save of before: the shards taken are the purse).
     omPartie_ = std::make_shared<outremonde::Partie>();
     omPartie_->etat = outremonde::Etat::fromJson(omSave_.objets, st.shards);
-    omPartie_->base = outremonde::Base::creer(*omPartie_, jfield(omSave_.extra, "base"), level_);  // étape 4: the plot and its furniture
+    omPartie_->base = outremonde::Base::creer(*omPartie_, jfield(omSave_.extra, "base"), level_, opt_.level ? &*opt_.level : nullptr);  // étape 4: the plot and its furniture
     if (const auto bed = omPartie_->base->reveil()) opt_.spawn = bed, omBed_ = true;  // she slept in her bed
     if (omPartie_->etat.auSeuil) opt_.spawn.reset();  // a stone of return: the Seuil, this once
     else if (const outremonde::Etat& e = omPartie_->etat; e.camp && omLayout_.roomAt({e.campX, e.campY - 8.0f}) >= 0)
@@ -2780,6 +2780,7 @@ void GameScene::outremondeStart() {
     pl.health = pl.maxHealth();
     world_->outremonde = omPartie_;
     omPartie_->demarrer(*world_, omHearts_);  // étape 2: 3 hearts and the crystal hearts taken, what the arrival tells
+    omPartie_->base->recompenser(*world_, omSave_.taken);  // étape 4: what a guardian beaten gives, once
     // The balise she arrives at is lit already: touched as new, it would give every heart back at each return.
     if (opt_.spawn && !omBed_)
         if (auto* cp = dynamic_cast<CheckpointEntity*>(world_->entity(omSave_.balise))) cp->restoreKept(*world_, Json{{"on", true}});
@@ -2820,6 +2821,7 @@ void GameScene::outremondeEvent(const std::string& source, const std::string& tr
         const LevelObject* o = level_.findObject(source);
         changed = o && outremonde::keptOnceTaken(*o) && omSave_.taken.insert(source).second;
         if (changed && trigger == "bossDefeated") outremondeFormes(true);  // étape 3: a guardian's form
+        if (changed && trigger == "bossDefeated" && omPartie_ && omPartie_->base) omPartie_->base->recompenser(*world_, omSave_.taken);  // étape 4
     } else if (trigger == "forme") {
         // Étape 3: the form she takes is kept (the next visit starts in it).
         const outremonde::Forme f = outremonde::formeFromId(source);

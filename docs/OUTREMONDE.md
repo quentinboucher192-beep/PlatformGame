@@ -274,9 +274,10 @@ marchent pas encore.
 | oui | Carte de région (les salles de la région où se tient Nova, sauf les cachées, sur la carte de la pause), Balise portable (le prochain retour — chute, « Recommencer », nouvelle visite — se fait là où elle a été posée, une fois ; la dernière vie perdue l'efface) | Épicerie (200, 150), en attendant le Cartographe et la Forge d'Ardoise ; les coffres des salles à venir en tiendront (tables FER et CRISTAL), ceux déjà livrés ne changent pas (`LIVRES`) |
 | oui | Éclat, Réceptacle de cœur | le monde (étape 1), coffres pour les éclats |
 | pas encore | Corde, Friandise stellaire (prévues à l'Épicerie) | — corde : à faire ; friandise : étape 5 |
-| pas encore | Graine de vie, Lanterne, Boussole des secrets, Clé de région, Charme de garde, Batterie de forme, Plan de la base, Collier de rôle, Sifflet de rappel | étapes 3 à 6 |
-| oui | Coffre en bois, Coffre en fer, Lit, Fontaine, Lampe, Plante en pot | la Brocante (étape 4, « La base ») |
-| pas encore | Matériaux (5), les 9 autres meubles de la base, trésors à revendre (5) | étape 4 (établi, revente, vitrine) |
+| pas encore | Graine de vie, Lanterne, Boussole des secrets, Clé de région, Charme de garde, Batterie de forme, Collier de rôle, Sifflet de rappel | étapes 3 à 6 |
+| oui | Coffre en bois, Coffre en fer, Lit, Fontaine, Vitrine, Lampe, Plante en pot | la Brocante (étape 4, « La base ») |
+| oui | Statue de gardien, Plan de la base | un gardien vaincu (étape 4) |
+| pas encore | Matériaux (5), les 7 autres meubles de la base, trésors à revendre (5) | étape 4 (établi, serre, téléporteur) et les nouvelles salles |
 
 Pour brancher un objet : écrire son effet (`Partie::utiliser` pour un objet qu'on utilise, sinon le code de
 l'étape qui s'en sert, par `Partie::etat.sac`), passer `pret` à vrai, puis lui donner une source (un article de
@@ -307,7 +308,8 @@ dans l'entrée de son pas de simulation, comme le choix d'un pouvoir (`InputFram
 | Bouger (base) | 18 | a : une case du meuble (rang × 16 + colonne), b : colonne, c : rang demandé |
 | Coffre (base) | 19 | a : une case du coffre à ouvrir (rang × 16 + colonne), 255 : le fermer |
 | Vendre (base) | 20 | a : case du sac (255 : tous les trésors du sac), b : combien de la pile (0 : toute la pile) ; devant la Brocante |
-| la base | 21 à 31 | réservés à l'étape 4 (fabriquer, téléporter, agrandir…) |
+| Agrandir (base) | 23 | a : case du sac qui porte un plan de la base : le terrain passe à la taille suivante |
+| la base | 21, 22, 24 à 31 | réservés à l'étape 4 (fabriquer, téléporter…) |
 | les compagnons | 32 à 47 | libres pour l'étape 5 |
 
 Conteneurs : 0 le sac, 1 le coffre ouvert devant Nova (`Partie::coffreOuvert` : un coffre de la base, ouvert par l'ordre 19).
@@ -512,7 +514,7 @@ Un **terrain** au Seuil, tout à gauche contre le mur, à aménager avec des meu
 trappe, les vend.
 
 * **Le terrain** : une grille de cases de 24 pixels, 8 × 4 au départ, 16 × 7 au plus (cinq tailles ; l'agrandissement
-  par les plans de la base n'est pas encore exposé : aucun plan ne peut se trouver). Ses dalles et sa borne montrent
+  par un plan de la base, donné par chaque gardien vaincu). Ses dalles et sa borne montrent
   jusqu'où il va.
 * **Aménager** : Interagir sur le terrain (là où aucun meuble ne s'utilise) ouvre l'écran de pose, le monde attend
   dessous. On choisit un meuble du sac puis une case : il **tombe** jusqu'au sol ou sur un autre meuble ; deux meubles
@@ -530,6 +532,11 @@ trappe, les vend.
   `pret`), son écran montre « Vendre » : une pile choisie, puis « Vendre un », « Vendre la pile » ou « Tout
   vendre » (ordre 20). Les éclats d'une vente vont dans la bourse sans compter pour une vie (ils ne sont pas
   « ramassés »). Aujourd'hui aucun trésor ne se trouve encore : le bouton ne paraît donc pas.
+* **Les gardiens** : un gardien vaincu donne, une seule fois, une **statue**, un **plan de la base** et son
+  **trophée** — aussi à qui l'avait vaincu avant cette version (lecture de `taken` au début de la visite). Sac
+  plein : la récompense attend la visite suivante, rien n'est donné à moitié. Le plan, dans l'écran « Ta base » :
+  « Agrandir le terrain » (ordre 23), jusqu'à 16 × 7. La **vitrine** (à la Brocante) montre le trophée dès qu'il
+  y en a un ; Interagir devant elle (« Regarder ») dit combien elle en expose.
 * **La fontaine** : Interagir devant elle (« Boire ») remet tous les cœurs. **Le lit** : Interagir devant lui
   (« Dormir ») en fait l'endroit où Nova revient (une vie perdue, « Recommencer », la visite suivante), à la place
   de la dernière balise ; toucher une balise rend le retour à la balise, ranger le lit aussi. Une balise portable
@@ -546,7 +553,7 @@ trappe, les vend.
 | Lampe (1 × 2), Plante en pot (1 × 1) | | décor (la lampe éclaire) | à la Brocante |
 | Tapis | 2 × 1 | décor | pas encore (établi) |
 | Lit (2 × 1), Fontaine (2 × 2) | | réapparition à la base, tous les cœurs | à la Brocante |
-| Vitrine (2 × 2), Statue (1 × 2) | | trophées des gardiens | pas encore |
+| Vitrine (2 × 2), Statue (1 × 2) | | trophées des gardiens vaincus, décor | vitrine : à la Brocante ; statue : un gardien vaincu |
 | Établi (2 × 1), Serre (3 × 2), Téléporteur (2 × 2), Niche (2 × 1) | | fabrication, graines, balises, compagnons | pas encore |
 
 ### Dans le code
@@ -572,6 +579,7 @@ trappe, les vend.
          "lie": [[0, "bombe", 1]]}
 ```
 
+* `trophees` (absent si vide) : les gardiens dont la récompense a été donnée (leur sorte : `aieule_racine`).
 * `lit` (vrai, sinon absent) : Nova a dormi dans son lit, elle revient là ; ignoré si aucun lit n'est posé.
 * `niveau` : la taille du terrain (0 à 4) ; `meubles` : la case en bas à gauche de chaque meuble (`x` colonne depuis
   le mur, `y` rang **depuis le sol**) et, pour un coffre, ses `cases` occupées `[case, objet, nombre]` ; `lie` : le

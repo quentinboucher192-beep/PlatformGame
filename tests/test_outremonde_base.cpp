@@ -564,7 +564,7 @@ TEST_CASE("outremonde base: the world as built — the plot on solid ground at t
         const outremonde::Objet* o = cat.objet(m.id);
         CHECK(o != nullptr);
         if (!o) continue;
-        const bool done = m.usage == Usage::Decor || m.usage == Usage::Coffre || m.usage == Usage::CoffreLie || m.usage == Usage::Lit || m.usage == Usage::Fontaine;
+        const bool done = m.usage == Usage::Decor || m.usage == Usage::Coffre || m.usage == Usage::CoffreLie || m.usage == Usage::Lit || m.usage == Usage::Fontaine || m.usage == Usage::Vitrine || m.usage == Usage::Statue;
         if (o->pret && !done) std::printf("  %s est en vente sans rien faire encore\n", m.id);
         CHECK((!o->pret || done));
     }
@@ -924,4 +924,89 @@ TEST_CASE("outremonde base: the Brocante buys the treasures — only in front of
     p.etat.sac.cases[0] = {"gemme", 1};
     v.order(outremonde::vendre(0));
     CHECK(p.etat.bourse == outremonde::kBourseMax);
+}
+
+TEST_CASE("outremonde base: a guardian beaten gives a statue, a plan and its trophy, once; a plan makes the plot grow") {
+    if (world().objects.empty()) return;
+    Visite v;
+    Base& b = *v.b;
+    Partie& p = *v.p;
+    CHECK(!b.gardiens().empty());
+    if (b.gardiens().empty()) return;
+    const auto [id, kind] = b.gardiens()[0];
+    CHECK(kind == "aieule_racine");
+    // Nothing beaten: nothing given.
+    CHECK(b.recompenser(*v.w, {}) == 0);
+    CHECK(b.recompenser(*v.w, {"coffre_1", "nothing"}) == 0);
+    CHECK(p.etat.sac.videEntier());
+    CHECK(b.etat.trophees.empty());
+    // A full bag: the reward waits, nothing is half given.
+    for (Pile& c : p.etat.sac.cases) c = {"clebronze", 1};
+    CHECK(b.recompenser(*v.w, {id}) == 0);
+    CHECK(b.etat.trophees.empty());
+    p.etat.sac.cases[3] = Pile{};  // one slot is not enough for both
+    CHECK(b.recompenser(*v.w, {id}) == 0);
+    CHECK(p.etat.sac.compte("statue") == 0);
+    p.etat.sac = outremonde::Conteneur(outremonde::kSacCases);
+    (void)p.prendModifie();
+    CHECK(b.recompenser(*v.w, {id}) == 1);
+    CHECK(p.etat.sac.compte("statue") == 1);
+    CHECK(p.etat.sac.compte("plan") == 1);
+    CHECK(b.etat.trophees == std::vector<std::string>({kind}));
+    CHECK(p.prendModifie());
+    // Once: not again on the next visit.
+    CHECK(b.recompenser(*v.w, {id}) == 0);
+    Visite again(b.etat.toJson());
+    CHECK(again.b->etat.trophees == b.etat.trophees);
+    CHECK(again.b->recompenser(*again.w, {id}) == 0);
+    CHECK(again.p->etat.sac.videEntier());
+    // The plan: the plot grows by one size, on the plot only; the plan is used up.
+    const int plan = b.planEnSac();
+    CHECK(plan >= 0);
+    CHECK(b.colonnes() == 8);
+    v.w->startAt({b.terrainEntier().right() + 200.0f, b.terrainEntier().bottom()});
+    v.step(30);
+    v.order(outremonde::agrandir(plan));
+    CHECK(b.etat.niveau == 0);
+    v.sur(2);
+    v.order(outremonde::agrandir(v.slot("statue", false)));  // not a plan
+    CHECK(b.etat.niveau == 0);
+    v.order(outremonde::agrandir(plan));
+    CHECK(b.etat.niveau == 1);
+    CHECK(b.colonnes() == 10);
+    CHECK(b.rangs() == 5);
+    CHECK(p.etat.sac.compte("plan") == 0);
+    CHECK(b.planEnSac() == -1);
+    CHECK(b.avis() == "Ton terrain s'agrandit : 10 × 5 cases.");
+    v.order(outremonde::poser(v.slot("pot"), 9, 0));  // a column that was out of the plot
+    CHECK(v.piece("pot") && v.piece("pot")->x == 9);
+    // At its largest, a plan is kept.
+    b.etat.niveau = outremonde::kBaseNiveauMax;
+    p.etat.sac.ajouter(p.catalogue(), "plan", 1);
+    CHECK(b.planEnSac() == -1);
+    v.order(outremonde::agrandir(v.slot("plan", false)));
+    CHECK(p.etat.sac.compte("plan") == 1);
+    CHECK(b.avis() == "Ton terrain est déjà à sa plus grande taille.");
+    // The statue stands on the plot; the display case tells its trophies and shows them.
+    b.etat.niveau = 1;
+    v.order(outremonde::poser(v.slot("statue", false), 0, 0));
+    v.order(outremonde::poser(v.slot("vitrine"), 4, 0));
+    CHECK(v.piece("statue") && v.piece("vitrine"));
+    CHECK(outremonde::clipDe(*v.piece("vitrine"), false, true) == "vitrine_trophee");
+    CHECK(outremonde::clipDe(*v.piece("vitrine"), false, false) == "vitrine");
+    v.sur(4);
+    v.step(5);
+    v.press(Action::Interact);
+    v.step(5);
+    CHECK(b.avis() == "Ta vitrine expose le trophée d'un gardien vaincu.");
+    b.etat.trophees.clear();
+    v.press(Action::Interact);
+    v.step(5);
+    CHECK(b.avis() == "Ta vitrine est vide : bats un gardien pour y mettre son trophée.");
+    // A hostile key: trophies read as far as they make sense.
+    Json hostile = b.etat.toJson();
+    hostile["trophees"] = Json::array({"aieule_racine", "aieule_racine", 4, std::string(200, 'x')});
+    CHECK(EtatBase::fromJson(hostile).trophees == std::vector<std::string>({"aieule_racine"}));
+    hostile["trophees"] = "tout";
+    CHECK(EtatBase::fromJson(hostile).trophees.empty());
 }

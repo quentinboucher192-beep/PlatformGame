@@ -25,6 +25,7 @@ const char* invite(Usage u) {
         case Usage::CoffreLie: return "Ouvrir";
         case Usage::Fontaine: return "Boire";
         case Usage::Lit: return "Dormir";
+        case Usage::Vitrine: return "Regarder";
         default: return "";
     }
 }
@@ -52,8 +53,9 @@ Rect srcImage(int rang, float time, int w, int h) {
     return {static_cast<float>(frame * kMeubleW), static_cast<float>(rang * kMeubleH) + (kMeubleH - h * kBaseCase), w * kBaseCase, h * kBaseCase};
 }
 
-std::string clipDe(const Pose& p, bool ouvert) {
+std::string clipDe(const Pose& p, bool ouvert, bool garnie) {
     const Meuble* m = meuble(p.id);
+    if (m && m->usage == Usage::Vitrine && garnie) return "vitrine_trophee";
     const bool chest = m && (m->usage == Usage::Coffre || m->usage == Usage::CoffreLie);
     return chest && ouvert ? p.id + "_ouvert" : p.id;
 }
@@ -108,7 +110,7 @@ void TerrainEntity::render(RenderContext& ctx) {
         const Meuble* m = meuble(p.id);
         if (!m) continue;
         const Rect at = b.rect(p);
-        image(clipDe(p, b.coffreOuvert() == static_cast<int>(i)), at, m->w, m->h, static_cast<float>(i) * 0.37f);
+        image(clipDe(p, b.coffreOuvert() == static_cast<int>(i), !b.etat.trophees.empty()), at, m->w, m->h, static_cast<float>(i) * 0.37f);
         // What gives light: the lamp, the fountain's crystal, the teleporter's gate, a linked chest's rune.
         if (p.id == "lampe") {
             const float flick = 0.85f + 0.15f * dmath::sin(t * 5.0f + static_cast<float>(i));

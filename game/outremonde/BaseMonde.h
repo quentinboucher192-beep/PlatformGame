@@ -33,7 +33,7 @@ const std::vector<std::string>& clipsImages();
 /// The part of the sheet holding a piece of w x h cells at `time` (logical pixels of the texture).
 Rect srcImage(int rang, float time, int w, int h);
 /// The clip a piece shows (a chest open in front of Nova is open).
-std::string clipDe(const Pose& p, bool ouvert);
+std::string clipDe(const Pose& p, bool ouvert, bool garnie = false);  // `garnie`: a display case holding a trophy
 
 /// The types above, given to the world's factory.
 void declarerBase(std::map<std::string, EntityFactory::Creator>& registry);

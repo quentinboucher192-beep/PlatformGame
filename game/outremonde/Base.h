@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -58,7 +59,8 @@ enum class OrdreBase : uint8_t {
     Bouger = 18,  // a: one of its cells (row * 16 + column), b: column, c: row asked
     Coffre = 19,  // a: a cell of the chest to open (row * 16 + column), 255: close it (Partie::coffreOuvert)
     Vendre = 20,  // a: bag slot (255: every treasure of the bag), b: how many of its pile (0: all of it); at the Brocante
-    // 21 Fabriquer · 22 Téléporter · 23 Agrandir · 24-31: kept
+    Agrandir = 23,  // a: bag slot holding a plan of the base: the plot grows by one size
+    // 21 Fabriquer · 22 Téléporter · 24-31: kept
 };
 constexpr Commande poser(int slot, int x, int y) {
     return {static_cast<Ordre>(OrdreBase::Poser), static_cast<uint8_t>(slot), static_cast<uint8_t>(x), static_cast<uint8_t>(y), false};
@@ -70,6 +72,7 @@ constexpr Commande bouger(int deX, int deY, int x, int y) {
 constexpr Commande coffre(int x, int y) { return {static_cast<Ordre>(OrdreBase::Coffre), static_cast<uint8_t>(y * 16 + x), 0, 0, false}; }
 constexpr Commande vendre(int slot, int n = 0) { return {static_cast<Ordre>(OrdreBase::Vendre), static_cast<uint8_t>(slot), static_cast<uint8_t>(n), 0, false}; }
 constexpr Commande vendreTout() { return vendre(255); }
+constexpr Commande agrandir(int slot) { return {static_cast<Ordre>(OrdreBase::Agrandir), static_cast<uint8_t>(slot), 0, 0, false}; }
 constexpr Commande fermerCoffre() { return {static_cast<Ordre>(OrdreBase::Coffre), 255, 0, 0, false}; }
 
 /// A piece put down: its lower left cell (rows counted from the ground: 0 stands on it).
@@ -83,6 +86,7 @@ struct EtatBase {
     int niveau = 0;
     std::vector<Pose> meubles;
     Conteneur lie{kLieCases};
+    std::vector<std::string> trophees;  // the guardians whose reward was given (their kind: « aieule_racine »), in order
     bool dort = false;  // she slept in her bed: she comes back there (until a balise is touched)
 
     Json toJson() const;
@@ -98,7 +102,8 @@ public:
 
     /// The base of a visit: read from the save's key, its orders given to the Partie (Partie::surOrdre), found by the
     /// world through Partie::base. `level`: where the plot stands (none there: the orders do nothing).
-    static std::shared_ptr<Base> creer(Partie& p, const Json& cle, const LevelData& level);
+    /// `construit`: the level as built, before the save took the beaten guardians out of it (none: `level`).
+    static std::shared_ptr<Base> creer(Partie& p, const Json& cle, const LevelData& level, const LevelData* construit = nullptr);
     explicit Base(Partie& p) : partie_(p) {}
 
     // ------------------------------------------------------------------------------------------- the plot's cells
@@ -136,6 +141,14 @@ public:
     int rachat(const std::string& id) const;
     /// The bag holds something the Brocante buys.
     bool aVendre() const;
+    /// The guardians beaten (`taken`: what the save keeps as taken for good) give, once each, a statue and a plan of
+    /// the base, and their trophy to the display case — also to who beat them before this version. A full bag: the
+    /// reward waits for the next call (the visit's start, a guardian beaten). Returns how many were given now.
+    int recompenser(GameWorld& w, const std::set<std::string>& taken);
+    /// The guardians of this world: the id of their object, their kind.
+    const std::vector<std::pair<std::string, std::string>>& gardiens() const { return gardiens_; }
+    /// The bag slot of a plan of the base (-1: none, or the plot is at its largest).
+    int planEnSac() const;
     /// « Interagir » at a piece that needs no screen (the plot's hand calls it, in the simulation): the fountain gives
     /// every heart back, the bed becomes where she comes back. False: this piece does nothing that way.
     bool utiliser(GameWorld& w, int piece);
@@ -153,6 +166,7 @@ private:
     bool bouger(GameWorld& w, int de, int x, int y);
     bool ouvrir(GameWorld& w, int cell);
     bool vendre(GameWorld& w, int slot, int n);
+    bool agrandir(GameWorld& w, int slot);
     void fermer();
     /// Every piece left hanging falls (after one was taken away or moved).
     void tasser();
@@ -160,6 +174,7 @@ private:
 
     Partie& partie_;
     Rect terrain_{};
+    std::vector<std::pair<std::string, std::string>> gardiens_;
     bool placee_ = false;
     int ouvert_ = -1;
     std::string avis_;

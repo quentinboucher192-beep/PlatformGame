@@ -4605,6 +4605,12 @@
    ]
   },
   {
+   "fr": "Agrandir le terrain",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "Agrandit le terrain de la base ou débloque un meuble.",
    "where": [
     "data/outremonde/objets.json"
@@ -14254,6 +14260,7 @@
     "game/online/LiveEvents.cpp",
     "game/online/RaidRecap.cpp",
     "game/online/Raids.cpp",
+    "game/outremonde/Base.cpp",
     "game/outremonde/FormesMonde.cpp",
     "game/outremonde/Outremonde.cpp",
     "game/progression/NewsCenter.cpp",
@@ -42427,6 +42434,12 @@
    ]
   },
   {
+   "fr": "Fais de la place dans ton sac : la récompense d'un gardien vaincu t'attend.",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
    "fr": "Fais-le éclore : ton compagnon suivra Nova dans chaque niveau et grandira avec toi.",
    "where": [
     "ui/screens/MainMenuScene.cpp"
@@ -46314,6 +46327,12 @@
    "fr": "Gardien vaincu",
    "where": [
     "data/levels/sylvanox_01.json"
+   ]
+  },
+  {
+   "fr": "Gardien vaincu : une statue et un plan de la base sont dans ton sac, son trophée dans ta vitrine.",
+   "where": [
+    "game/outremonde/Base.cpp"
    ]
   },
   {
@@ -95510,6 +95529,7 @@
   {
    "fr": "Regarder",
    "where": [
+    "game/outremonde/BaseMonde.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/ChainTrainingScene.cpp",
     "ui/screens/DownloadedReplaysUi.cpp",
@@ -110455,6 +110475,24 @@
    ]
   },
   {
+   "fr": "Ta vitrine est vide : bats un gardien pour y mettre son trophée.",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
+   "fr": "Ta vitrine expose le trophée d'un gardien vaincu.",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
+   "fr": "Ta vitrine expose les trophées de {0} gardiens vaincus.",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
    "fr": "Tab",
    "where": [
     "engine/input/InputTypes.cpp"
@@ -114464,9 +114502,21 @@
    ]
   },
   {
+   "fr": "Ton terrain est déjà à sa plus grande taille.",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
    "fr": "Ton terrain est vide. Les meubles s'achètent à la Brocante, juste à côté.",
    "where": [
     "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
+   "fr": "Ton terrain s'agrandit : {0} × {1} cases.",
+   "where": [
+    "game/outremonde/Base.cpp"
    ]
   },
   {

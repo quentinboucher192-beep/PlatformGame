@@ -47,6 +47,7 @@ Json EtatBase::toJson() const {
     }
     Json j{{"version", 1}, {"niveau", niveau}, {"meubles", std::move(list)}, {"lie", lie.toJson()}};
     if (dort) j["lit"] = true;
+    if (!trophees.empty()) j["trophees"] = trophees;
     return j;
 }
 
@@ -72,6 +73,10 @@ EtatBase EtatBase::fromJson(const Json& j) {
             if (def->cases > 0) p.coffre = Conteneur::fromJson(cat, jfield(m, "cases"), def->cases);
             e.meubles.push_back(std::move(p));
         }
+    if (const Json t = jfield(j, "trophees"); t.is_array())
+        for (const Json& k : t)
+            if (k.is_string() && k.get<std::string>().size() <= 64 && e.trophees.size() < 64 && std::find(e.trophees.begin(), e.trophees.end(), k.get<std::string>()) == e.trophees.end())
+                e.trophees.push_back(k.get<std::string>());
     // Asleep only in a bed that is there.
     const Json bed = jfield(j, "lit");
     e.dort = bed.is_boolean() && bed.get<bool>() && std::any_of(e.meubles.begin(), e.meubles.end(), [](const Pose& p) { return meuble(p.id)->usage == Usage::Lit; });
@@ -130,7 +135,7 @@ void Base::tasser() {
 
 // ------------------------------------------------------------------------------------------------- in the world
 
-std::shared_ptr<Base> Base::creer(Partie& p, const Json& cle, const LevelData& level) {
+std::shared_ptr<Base> Base::creer(Partie& p, const Json& cle, const LevelData& level, const LevelData* construit) {
     auto b = std::make_shared<Base>(p);
     b->etat = EtatBase::fromJson(cle);
     b->tasser();  // a file changed by hand: nothing hangs
@@ -140,6 +145,9 @@ std::shared_ptr<Base> Base::creer(Partie& p, const Json& cle, const LevelData& l
             b->placee_ = true;
             break;
         }
+    // The guardians, from the level as built (the save's one no longer holds those beaten).
+    for (const LevelObject& o : (construit ? *construit : level).objects)
+        if (o.type == "enemy" && jget<bool>(o.props, "boss", false) && !o.propStr("enemy").empty()) b->gardiens_.emplace_back(o.id, o.propStr("enemy"));
     Base* raw = b.get();  // the Partie holds the base: its orders never outlive it
     p.surOrdre(static_cast<Ordre>(16), static_cast<Ordre>(31), [raw](GameWorld& w, Commande k) { raw->ordre(w, k); });
     return b;
@@ -271,6 +279,7 @@ void Base::ordre(GameWorld& w, Commande k) {
         case OrdreBase::Bouger: bouger(w, k.a, k.b, k.c); return;
         case OrdreBase::Coffre: ouvrir(w, k.a); return;
         case OrdreBase::Vendre: vendre(w, k.a, k.b); return;
+        case OrdreBase::Agrandir: agrandir(w, k.a); return;
         default: return;  // an order of a later version: nothing
     }
 }
@@ -319,6 +328,57 @@ bool Base::vendre(GameWorld& w, int slot, int n) {
     return true;
 }
 
+// ------------------------------------------------------------------ the guardians' rewards, the plot growing
+
+int Base::recompenser(GameWorld& w, const std::set<std::string>& taken) {
+    const Catalogue& cat = partie_.catalogue();
+    int given = 0;
+    bool waiting = false;
+    for (const auto& [id, kind] : gardiens_) {
+        if (!taken.contains(id) || std::find(etat.trophees.begin(), etat.trophees.end(), kind) != etat.trophees.end()) continue;
+        // Both or nothing: a statue and a plan, each in a slot of its own.
+        Conteneur essai = partie_.etat.sac;
+        if (essai.ajouter(cat, "statue", 1) != 0 || essai.ajouter(cat, "plan", 1) != 0) {
+            waiting = true;
+            continue;
+        }
+        partie_.etat.sac = std::move(essai);
+        etat.trophees.push_back(kind);
+        ++given;
+    }
+    if (given > 0) {
+        partie_.marquer();
+        w.hint("Gardien vaincu : une statue et un plan de la base sont dans ton sac, son trophée dans ta vitrine.", 6.0f);
+    } else if (waiting) {
+        w.hint("Fais de la place dans ton sac : la récompense d'un gardien vaincu t'attend.", 5.0f);
+    }
+    return given;
+}
+
+int Base::planEnSac() const {
+    if (etat.niveau >= kBaseNiveauMax) return -1;
+    const Conteneur& sac = partie_.etat.sac;
+    for (int i = 0; i < sac.taille(); ++i)
+        if (const Pile& p = sac.cases[static_cast<size_t>(i)]; !p.vide() && p.id == "plan") return i;
+    return -1;
+}
+
+bool Base::agrandir(GameWorld& w, int slot) {
+    if (!surPlace(w) || slot < 0 || slot >= partie_.etat.sac.taille()) return false;
+    Pile& p = partie_.etat.sac.cases[static_cast<size_t>(slot)];
+    if (p.vide() || p.id != "plan") return false;
+    if (etat.niveau >= kBaseNiveauMax) {
+        dire(w, "Ton terrain est déjà à sa plus grande taille.");
+        return false;
+    }
+    if (--p.n <= 0) p = Pile{};
+    ++etat.niveau;
+    partie_.marquer();
+    w.playSound("sounds/ui_confirm.wav", 0.8f, 0.9f);
+    dire(w, std::format("Ton terrain s'agrandit : {} × {} cases.", colonnes(), rangs()));
+    return true;
+}
+
 // ---------------------------------------------------------------------------------- the bed and the fountain
 
 bool Base::utiliser(GameWorld& w, int piece) {
@@ -335,6 +395,13 @@ bool Base::utiliser(GameWorld& w, int piece) {
         partie_.marquer();
         w.playSound("sounds/ui_confirm.wav", 0.7f, 1.2f);
         dire(w, "La fontaine te rend tous tes cœurs.");
+        return true;
+    }
+    if (m->usage == Usage::Vitrine) {
+        const size_t n = etat.trophees.size();
+        dire(w, n == 0 ? std::string("Ta vitrine est vide : bats un gardien pour y mettre son trophée.")
+                : n == 1 ? std::string("Ta vitrine expose le trophée d'un gardien vaincu.")
+                         : std::format("Ta vitrine expose les trophées de {} gardiens vaincus.", n));
         return true;
     }
     if (m->usage == Usage::Lit) {

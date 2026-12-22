@@ -712,6 +712,7 @@ lie
 lit
 meubles
 niche
+plan
 pot
 sorts
 statue

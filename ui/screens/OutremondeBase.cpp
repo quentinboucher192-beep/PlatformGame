@@ -201,7 +201,7 @@ public:
             if (!m) continue;
             const Rect r{gx + q.x * cell, gy + (rows - q.y - m->h) * cell, m->w * cell, m->h * cell};
             const bool held = static_cast<int>(i) == tenu_;
-            meubleImage(ui, outremonde::clipDe(q, false), m->w, m->h, r, t_ + static_cast<float>(i) * 0.37f, held ? Color{255, 240, 200, 255} : Color::white());
+            meubleImage(ui, outremonde::clipDe(q, false, !b->etat.trophees.empty()), m->w, m->h, r, t_ + static_cast<float>(i) * 0.37f, held ? Color{255, 240, 200, 255} : Color::white());
             if (held) ui.r().drawRoundedRect(r, ui.s(4), kOr, std::max(1.0f, ui.s(2.5f)));
         }
         // Where the piece chosen would come to rest from the cell pointed at.
@@ -263,6 +263,19 @@ public:
         y += lineH + gap;
         const float bw = std::min(inner, ui.s(260));
         const bool shut = outremondeBouton(ui, "close", {x1 - bw, y, bw, btnH}, "Fermer", true, bfs) && ouvert();
+        // A plan of the base in the bag: the plot grows (order 23), until its largest size.
+        const int plan = b->planEnSac();
+        const float gw2 = std::min(ui.s(320), x1 - bw - gap - x0);
+        if (plan >= 0 && gw2 > ui.s(120) && outremondeBouton(ui, "grow", {x1 - bw - gap - gw2, y, gw2, btnH}, "Agrandir le terrain", true, bfs) && ouvert()) {
+            const int said = b->avisCompte();
+            const int size = b->etat.niveau;
+            order(outremonde::agrandir(plan));
+            reussi_ = b->etat.niveau > size;
+            if (b->avisCompte() != said) avis_ = said;
+            tenu_ = -1;
+            g_.uiSound(reussi_ ? "ui_confirm" : "ui_back", 0.6f);
+            if (b->planEnSac() < 0) ui.setFocus("ombase/close");
+        }
         ui.popId();
 
         // A cell pressed: a piece put down is taken (pressed again: put away); a free cell takes what is held.
