@@ -80,6 +80,8 @@ RIGS = {
     'dragon_abysse': ('drakonys:dragon_abysse', ['corps', 'tête', 'nageoires']),
     'tricephale': ('drakonys:tricephale', ['corps', 'tête couronnée', 'tête centrale', 'tête serpent', 'cous', 'ailes',
                                            'pattes', 'queue']),
+    # Outremonde (tools/assetgen/characters/outremonde_<id>.py).
+    'aieule_racine': ('outremonde_aieule_racine:aieule_racine', ['corps', 'cœur', 'tête', 'bras', 'racines', 'feuilles']),
 }
 
 
@@ -495,6 +497,8 @@ def rig_generate(name):
         importlib.import_module('boss_c_' + arg).build()
     elif mod == 'drakonys':
         importlib.import_module('drakonys_sheets').build(only=[arg])
+    elif mod.startswith('outremonde_'):
+        importlib.import_module(mod).build([arg])
     lab = captured[name].image()
     a, img = load_sheet(f'animations/{name}.json')
     if lab.shape != img.shape or not np.array_equal(lab[:, :, 3] > 0, img[:, :, 3] > 0):

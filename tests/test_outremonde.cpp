@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <set>
+#include <sstream>
 
 #include "engine/audio/AudioSystem.h"
 #include "engine/core/Application.h"
@@ -276,6 +277,28 @@ TEST_CASE("outremonde: the world as built — rooms, regions, what is kept, no g
         ++rewards;
     }
     CHECK(rewards >= guardians);
+}
+
+// The players' saves name what they took: tools/levelgen/outremonde.py refuses to write a world that lost one of the ids of
+// its list, but says nothing of those the list does not know (emptied, cut short, not made again at the last release).
+TEST_CASE("outremonde: tools/levelgen/outremonde_kept.txt lists exactly what the saves can name in this world") {
+    const LevelData level = world();
+    const auto text = FileUtil::readText(std::filesystem::path(COSMIC_SOURCE_DIR) / "tools" / "levelgen" / "outremonde_kept.txt");
+    CHECK(text.has_value());
+    std::set<std::string> listed, built;  // "id type"
+    std::istringstream in(*text);
+    for (std::string id, type; in >> id >> type;) listed.insert(id + " " + type);
+    for (const LevelObject& o : level.objects)
+        if (outremonde::keptOnceTaken(o) || o.type == "checkpoint") built.insert(o.id + " " + o.type);
+    int wrong = 0;
+    for (const std::string& s : built)
+        if (!listed.contains(s) && ++wrong <= 12) std::printf("  absent de la liste : %s\n", s.c_str());
+    for (const std::string& s : listed)
+        if (!built.contains(s) && ++wrong <= 12) std::printf("  absent du monde : %s\n", s.c_str());
+    if (wrong)
+        std::printf("  %d écarts : ajouter la grille livrée à DELIVERED, puis python3 tools/levelgen/outremonde.py --freeze\n", wrong);
+    CHECK(!built.empty());
+    CHECK(listed == built);
 }
 
 TEST_CASE("outremonde: a visit starts from what was found — taken things gone, powers carried, the last balise") {

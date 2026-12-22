@@ -1,0 +1,12 @@
+{
+  "texture": "sprites/projectiles/outremonde_projectiles.png",
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "pivot": [8, 8],
+  "clips": {
+    "samare": {"row": 0, "count": 4, "fps": 14, "loop": true},
+    "bulle_seve": {"row": 1, "count": 4, "fps": 14, "loop": true},
+    "aigrette": {"row": 2, "count": 4, "fps": 14, "loop": true},
+    "pousse": {"row": 3, "count": 4, "fps": 14, "loop": true}
+  }
+}

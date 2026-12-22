@@ -231,6 +231,9 @@
    "game/gameplay/WorldFx.cpp": 2,
    "ui/screens/TutorialScenes.cpp": 4
   },
+  "animations/outremonde_projectiles.json": {
+   "game/gameplay/Projectile.h": 1
+  },
   "animations/pelerin_fx.json": {
    "game/raid/InnommeRoutine.cpp": 1
   },

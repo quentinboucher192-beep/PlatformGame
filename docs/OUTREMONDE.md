@@ -1,6 +1,6 @@
 [← Retour à l'accueil (README)](../README.md)
 
-# L'Outremonde (2.191 : le socle)
+# L'Outremonde (2.191 : le socle ; 2.192 : son bestiaire)
 
 Le monde caché derrière le **portail** de la carte des planètes. Ce n'est pas un niveau à finir : c'est un
 grand monde fait de **salles**, à explorer librement. Le but est d'en visiter le plus possible ; tout ce qu'on
@@ -28,7 +28,7 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
 | Ce qu'ouvrent les pouvoirs | Le Dash casse les 6 murs de cristal ; le Triple saut atteint les 7 corniches hautes |
 | Balises | 12 (une à trois salles au plus de n'importe quelle salle) |
 | Cœurs de cristal | 7 (salles cachées, corniches, antre du gardien) |
-| Gardien | La Mère-Racine, au fond des Racines |
+| Gardien | L'Aïeule-Racine, au fond des Racines |
 
 ## Les règles
 
@@ -76,6 +76,38 @@ python3 tools/levelgen/outremonde.py
 * Autour d'une balise, aucun ennemi ne peut atteindre Nova (la plus longue attaque porte à 16 tuiles).
 * L'Outremonde n'est pas un niveau de la campagne : ni sceau, ni station de pouvoirs, ni note.
 
+### Agrandir le monde
+
+Les sauvegardes désignent les salles et les objets gardés par leur nom : agrandir le monde ne doit en perdre aucun.
+
+1. **Agrandir `GRID`** dans `tools/levelgen/outremonde.py` : ajouter des salles (`R`), au besoin des lignes ou des
+   colonnes, de n'importe quel côté. Les salles déjà livrées, le Seuil et l'antre gardent leurs cases ; sinon le
+   générateur s'arrête. Le lancer sans option : il n'écrit rien si un nom livré disparaît.
+2. **À chaque livraison** : copier la grille à la fin de `DELIVERED` (une grille par livraison, jamais modifiée
+   ensuite), puis relancer avec `--freeze` : les nouveaux noms entrent dans `tools/levelgen/outremonde_kept.txt`, à
+   valider dans git avec le monde. Un test refuse une liste qui n'est pas exactement celle du monde.
+3. **Une perte voulue** (balise déplacée, salle refaite) : `--accept-lost` retire de la liste les noms disparus. Ce
+   qui a été pris sous ces noms est à reprendre, et une balise perdue renvoie au Seuil. Les nouveaux noms entrent ensuite avec
+   `--freeze`, comme à chaque livraison.
+
+**Les types de salles** sont tirés dans `ARCHETYPES`, une liste par livraison : la liste 0 pour les salles de la première,
+la liste 1 pour les suivantes (une copie au départ). Chaque liste livrée reste figée, et les fonctions qu'elle nomme
+aussi : changer sa longueur, son ordre ou les tirages d'une de ses salles déplace ses éclats (ils gardent des noms
+livrés loin de leur place : le générateur dit combien, salle par salle) et arrête tout si un objet gardé disparaît. Pour un nouveau type de
+salle, écrire une nouvelle fonction et la mettre dans la liste de la livraison à venir (numéro : le nombre de grilles
+de `DELIVERED`) ; si cette liste n'existe pas encore, copier la dernière sous ce numéro. Une salle très riche
+(bien plus que les 12 éclats au plus d'aujourd'hui) peut ne pas avoir assez de sol libre pour les replacer si elle est
+redessinée : le générateur s'arrête alors sans rien écrire.
+
+**Six cases sont impossibles seules** autour du monde de la 2.191 : `r-6_3`, `r-3_6`, `r-1_7`, `r1_7`, `r2_7` et `r3_7`.
+Elles ne touchent que des salles cachées ou l'antre, qui sont des culs-de-sac : une salle nouvelle ne s'y accroche jamais.
+Elles deviennent possibles en ajoutant aussi une voisine reliée au reste (par exemple `r-5_4` et `r-6_4` pour `r-6_3`).
+
+**Les éclats d'une salle redessinée** : une salle livrée qui reçoit une porte ou un trou est redessinée. Elle garde au
+moins autant d'éclats, et tous leurs noms, mais certains (6 à 12 dans les essais d'une salle ajoutée) changent de place
+dans la salle : leur nom ne dit plus leur position. Le compte du joueur reste juste. Cœurs, tablettes, balises et gardien
+ne bougent pas.
+
 ### La sauvegarde
 
 Un fichier `outremonde.json` dans le dossier du joueur, écrit à chaque découverte (nouvelle salle, objet pris,
@@ -88,8 +120,9 @@ pouvoir, balise) et en quittant :
  "map": {"columns": 217, "rows": 71, "runs": [54, 109, 108]}}
 ```
 
-* Les identifiants sont des **positions** comptées depuis le Seuil (salles : cases ; objets : pixels), jamais
-  l'ordre de construction : le monde peut grandir sans qu'une sauvegarde désigne autre chose.
+* Les identifiants sont des **noms fixes**, tirés de la position à la première livraison et comptés depuis le Seuil
+  (salles : cases ; objets : pixels), jamais de l'ordre de construction : le monde peut grandir sans qu'une sauvegarde
+  désigne autre chose (« Agrandir le monde », plus haut : un éclat d'une salle redessinée garde son nom, pas toujours sa place).
 * `map` est la carte vue, ligne par ligne, en longueurs de plages (vu / non vu) ; si elle ne correspond plus
   au monde, la carte repart des salles visitées.
 * Un fichier abîmé donne ce qui peut en être lu : chaque champ est vérifié, le reste est ignoré.
@@ -130,6 +163,47 @@ partir (« Retour à la carte » pendant la chute) part. La simulation n'est pas
 6. les pouvoirs ouvrent le monde dans l'ordre, et rien de ce qui est gardé n'est hors d'atteinte ;
 7. dans la vraie boucle du jeu, ce qui est trouvé est gardé d'une visite à la suivante ; une chute ramène Nova
    vivante à la dernière balise, et quitter pendant la chute quitte bien.
+8. `tools/levelgen/outremonde_kept.txt` liste exactement ce que les sauvegardes peuvent nommer dans ce monde
+   (objets gardés et balises) : une livraison sans `--freeze`, ou une liste vidée, est refusée.
+
+## Le bestiaire (2.192 : les Racines suspendues)
+
+Chaque région a ses propres créatures et sa gardienne, jamais celles de la campagne.
+
+| Créature | Rôle dans le monde | Ce qu'elle demande au joueur |
+|---|---|---|
+| Radicelle | sol, zones faciles | elle trottine et pince : sauter par-dessus |
+| Bogue | sol | elle roule droit devant elle, puis reste sonnée contre un mur |
+| Souchard | sol, zones profondes | il se protège de son bras d'écorce et lance une onde au sol |
+| Marcotte | sol, zones profondes | ses pousses jaillissent sous les pieds : ne pas rester en place |
+| Akène | sol, zones profondes | sa graine suit lentement, longtemps : la semer |
+| Samarelle | vol | un rideau de graines ailées qui tombe : ne pas rester dessous |
+| Phyllie | vol | un piqué en fléchette, puis un instant d'étourdissement |
+| Lumignon | plante fixe | des bulles de sève qui montent et traversent les branches |
+| **L'Aïeule-Racine** | gardienne, dans l'antre (`aieule_racine`) | trois phases, sept attaques ; jamais un giga-boss |
+
+* Les définitions (`data/enemies/<id>.json`) sortent de `tools/contentgen/outremonde.py` : changer une valeur là, le
+  relancer, jamais les fichiers à la main. Chaque créature porte `"outremonde": "racines"` : elle est rangée dans le
+  dossier « Outremonde › Racines suspendues » des éditeurs et reste hors de la campagne (bestiaire des planètes,
+  succès, arènes, statistiques de boss).
+* Les planches (`assets/sprites/enemies/<id>.png`, `assets/animations/<id>.json`) sortent des générateurs
+  `tools/assetgen/characters/outremonde_<id>.py` (pièces communes : `outremonde_common.py`) ; les quatre tirs
+  (`samare`, `bulle_seve`, `aigrette`, `pousse`) de `tools/assetgen/outremonde_projectiles.py`, sur une seconde
+  planche de tirs (`assets/animations/outremonde_projectiles.json`).
+* Le même dessin se rend 4 fois plus fin : `python3 tools/assetgen/characters/outremonde_sheets.py --scale 4 --out DOSSIER`.
+  Le ×4 n'entre jamais dans le dépôt : il se propose sur le site (Textures), une fois le ×1 livré
+  ([ASSET_OVERRIDES.md](ASSET_OVERRIDES.md) § 8).
+* Le signal commun à tout ce monde : chaque créature a un cœur de sève et une crête ; pendant l'annonce d'une
+  attaque le cœur gonfle et blanchit (la crête se dresse aussi, sauf avant le saut de la gardienne, où elle se
+  couche) ; à la mort le cœur s'éteint.
+* La gardienne ne s'appelle pas « la Mère-Racine » : c'est le surnom de Mycélia, gardienne d'une planète.
+* Une révision d'une de ces créatures ne se publie pas depuis l'administration : l'Outremonde joue toujours la
+  définition du jeu (l'éditeur d'entités le dit et refuse). Une copie faite dans un éditeur perd la marque
+  `outremonde` : c'est la créature du joueur.
+* Le générateur du monde les place par rôle (`GROUND_EASY`, `GROUND_HARD`, `FLYING`, la plante, la gardienne) ; ces
+  listes changent librement sans déplacer autre chose.
+* Les parties de frappe de la gardienne : `python3 tools/assetgen/hitparts.py --only aieule_racine --rig-labels`, à
+  relancer si sa planche change.
 
 ## Le plan en six étapes
 
@@ -168,7 +242,10 @@ Les étapes avancent en même temps, chacune dans son coin, sur la même branche
 ## Limites connues
 
 * Le monde est un seul niveau, chargé en entier.
-* Deux régions seulement ; les ennemis sont encore ceux de Sylvanox et le gardien est Mycélia.
+* Deux régions seulement.
+* Une copie d'une créature faite dans l'éditeur d'entités ne garde ni la vitesse de l'onde d'un « slam » ou d'un
+  « leap », ni l'annonce d'une « rain » (`AttackDef::toJson`, comme pour les autres boss) : les créatures du jeu,
+  elles, ne sont pas touchées.
 * Pas encore de vies, d'inventaire, de boutiques, de formes ni de base.
 
 [← Retour à l'accueil (README)](../README.md)

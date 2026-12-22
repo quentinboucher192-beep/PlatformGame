@@ -5022,12 +5022,12 @@
    "layer": "gameplay",
    "rect": [
     6489.0,
-    1270.0,
+    1266.0,
     14.0,
-    10.0
+    14.0
    ],
    "props": {
-    "enemy": "gloop",
+    "enemy": "bogue",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -5601,13 +5601,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    7105.0,
+    7106.0,
     1238.0,
-    14.0,
+    12.0,
     10.0
    ],
    "props": {
-    "enemy": "glowmite",
+    "enemy": "radicelle",
     "faceLeft": false,
     "patrol": 16,
     "dormant": false,
@@ -5731,13 +5731,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    7473.0,
+    7474.0,
     1238.0,
-    14.0,
+    12.0,
     10.0
    ],
    "props": {
-    "enemy": "glowmite",
+    "enemy": "radicelle",
     "faceLeft": false,
     "patrol": 16,
     "dormant": false,
@@ -5861,13 +5861,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    7833.0,
+    7834.0,
     1254.0,
-    14.0,
+    12.0,
     10.0
    ],
    "props": {
-    "enemy": "glowmite",
+    "enemy": "radicelle",
     "faceLeft": false,
     "patrol": 16,
     "dormant": false,
@@ -6668,13 +6668,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    8249.0,
+    8250.0,
     1254.0,
-    14.0,
+    12.0,
     10.0
    ],
    "props": {
-    "enemy": "glowmite",
+    "enemy": "radicelle",
     "faceLeft": false,
     "patrol": 16,
     "dormant": false,
@@ -8919,7 +8919,7 @@
     10.0
    ],
    "props": {
-    "enemy": "nightwing",
+    "enemy": "phyllie",
     "faceLeft": false,
     "patrol": 192,
     "dormant": false,
@@ -9636,12 +9636,12 @@
    "layer": "gameplay",
    "rect": [
     10233.0,
-    1270.0,
+    1266.0,
     14.0,
-    10.0
+    14.0
    ],
    "props": {
-    "enemy": "gloop",
+    "enemy": "bogue",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -10370,7 +10370,7 @@
     10.0
    ],
    "props": {
-    "enemy": "nightwing",
+    "enemy": "phyllie",
     "faceLeft": false,
     "patrol": 192,
     "dormant": false,
@@ -10382,13 +10382,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    9737.0,
+    9738.0,
     1910.0,
-    14.0,
+    12.0,
     10.0
    ],
    "props": {
-    "enemy": "glowmite",
+    "enemy": "radicelle",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -11580,13 +11580,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    10170.0,
+    10169.0,
     2420.0,
-    12.0,
+    14.0,
     12.0
    ],
    "props": {
-    "enemy": "wisp",
+    "enemy": "samarelle",
     "faceLeft": false,
     "patrol": 128,
     "dormant": false,
@@ -13411,13 +13411,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    11384.0,
-    3180.0,
-    16.0,
-    20.0
+    11385.0,
+    3176.0,
+    14.0,
+    24.0
    ],
    "props": {
-    "enemy": "sporeflower",
+    "enemy": "lumignon",
     "faceLeft": false,
     "patrol": 0,
     "dormant": false,
@@ -14416,7 +14416,7 @@
     10.0
    ],
    "props": {
-    "enemy": "nightwing",
+    "enemy": "phyllie",
     "faceLeft": false,
     "patrol": 192,
     "dormant": false,
@@ -14428,13 +14428,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    11321.0,
-    3830.0,
-    14.0,
-    10.0
+    11315.0,
+    3822.0,
+    26.0,
+    18.0
    ],
    "props": {
-    "enemy": "glowmite",
+    "enemy": "marcotte",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -15382,13 +15382,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    10073.0,
-    3830.0,
-    14.0,
-    10.0
+    10067.0,
+    3822.0,
+    26.0,
+    18.0
    ],
    "props": {
-    "enemy": "glowmite",
+    "enemy": "marcotte",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -15400,13 +15400,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    9698.0,
+    9697.0,
     3444.0,
-    12.0,
+    14.0,
     12.0
    ],
    "props": {
-    "enemy": "wisp",
+    "enemy": "samarelle",
     "faceLeft": false,
     "patrol": 128,
     "dormant": false,
@@ -16465,13 +16465,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    12106.0,
+    12105.0,
     3604.0,
-    12.0,
+    14.0,
     12.0
    ],
    "props": {
-    "enemy": "wisp",
+    "enemy": "samarelle",
     "faceLeft": false,
     "patrol": 192,
     "dormant": false,
@@ -16483,13 +16483,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    11735.0,
-    3824.0,
-    18.0,
-    16.0
+    11731.0,
+    3810.0,
+    26.0,
+    30.0
    ],
    "props": {
-    "enemy": "burrower",
+    "enemy": "souchard",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -17282,13 +17282,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    8199.0,
-    3828.0,
-    18.0,
-    12.0
+    8202.0,
+    3796.0,
+    12.0,
+    44.0
    ],
    "props": {
-    "enemy": "stalker",
+    "enemy": "akene",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -18477,13 +18477,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    9799.0,
-    4468.0,
-    18.0,
-    12.0
+    9802.0,
+    4436.0,
+    12.0,
+    44.0
    ],
    "props": {
-    "enemy": "stalker",
+    "enemy": "akene",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -18495,13 +18495,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    9946.0,
+    9945.0,
     4212.0,
-    12.0,
+    14.0,
     12.0
    ],
    "props": {
-    "enemy": "wisp",
+    "enemy": "samarelle",
     "faceLeft": false,
     "patrol": 128,
     "dormant": false,
@@ -20311,7 +20311,7 @@
     10.0
    ],
    "props": {
-    "enemy": "nightwing",
+    "enemy": "phyllie",
     "faceLeft": false,
     "patrol": 192,
     "dormant": false,
@@ -20323,13 +20323,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    13689.0,
-    3190.0,
-    14.0,
-    10.0
+    13683.0,
+    3170.0,
+    26.0,
+    30.0
    ],
    "props": {
-    "enemy": "glowmite",
+    "enemy": "souchard",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -22084,13 +22084,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    12887.0,
-    2544.0,
-    18.0,
-    16.0
+    12883.0,
+    2530.0,
+    26.0,
+    30.0
    ],
    "props": {
-    "enemy": "burrower",
+    "enemy": "souchard",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -23180,7 +23180,7 @@
     10.0
    ],
    "props": {
-    "enemy": "nightwing",
+    "enemy": "phyllie",
     "faceLeft": false,
     "patrol": 192,
     "dormant": false,
@@ -23192,13 +23192,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    7927.0,
-    2548.0,
-    18.0,
-    12.0
+    7930.0,
+    2516.0,
+    12.0,
+    44.0
    ],
    "props": {
-    "enemy": "stalker",
+    "enemy": "akene",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -24094,13 +24094,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    12488.0,
-    2540.0,
-    16.0,
-    20.0
+    12489.0,
+    2536.0,
+    14.0,
+    24.0
    ],
    "props": {
-    "enemy": "sporeflower",
+    "enemy": "lumignon",
     "faceLeft": false,
     "patrol": 0,
     "dormant": false,
@@ -25885,13 +25885,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    11799.0,
-    1904.0,
-    18.0,
-    16.0
+    11795.0,
+    1890.0,
+    26.0,
+    30.0
    ],
    "props": {
-    "enemy": "burrower",
+    "enemy": "souchard",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -26572,13 +26572,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    5951.0,
-    1872.0,
-    18.0,
-    16.0
+    5947.0,
+    1858.0,
+    26.0,
+    30.0
    ],
    "props": {
-    "enemy": "burrower",
+    "enemy": "souchard",
     "faceLeft": false,
     "patrol": 16,
     "dormant": false,
@@ -26702,13 +26702,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    6359.0,
-    1892.0,
-    18.0,
-    12.0
+    6361.0,
+    1890.0,
+    14.0,
+    14.0
    ],
    "props": {
-    "enemy": "stalker",
+    "enemy": "bogue",
     "faceLeft": false,
     "patrol": 16,
     "dormant": false,
@@ -28328,7 +28328,7 @@
     10.0
    ],
    "props": {
-    "enemy": "nightwing",
+    "enemy": "phyllie",
     "faceLeft": false,
     "patrol": 192,
     "dormant": false,
@@ -28340,13 +28340,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    11239.0,
-    1908.0,
-    18.0,
-    12.0
+    11241.0,
+    1906.0,
+    14.0,
+    14.0
    ],
    "props": {
-    "enemy": "stalker",
+    "enemy": "bogue",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -29494,13 +29494,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    5018.0,
+    5017.0,
     1588.0,
-    12.0,
+    14.0,
     12.0
    ],
    "props": {
-    "enemy": "wisp",
+    "enemy": "samarelle",
     "faceLeft": false,
     "patrol": 128,
     "dormant": false,
@@ -31145,7 +31145,7 @@
     10.0
    ],
    "props": {
-    "enemy": "nightwing",
+    "enemy": "phyllie",
     "faceLeft": false,
     "patrol": 192,
     "dormant": false,
@@ -31157,13 +31157,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    11095.0,
-    1264.0,
-    18.0,
-    16.0
+    11091.0,
+    1250.0,
+    26.0,
+    30.0
    ],
    "props": {
-    "enemy": "burrower",
+    "enemy": "souchard",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -32309,13 +32309,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    11337.0,
-    2550.0,
-    14.0,
-    10.0
+    11331.0,
+    2542.0,
+    26.0,
+    18.0
    ],
    "props": {
-    "enemy": "glowmite",
+    "enemy": "marcotte",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -32333,7 +32333,7 @@
     10.0
    ],
    "props": {
-    "enemy": "nightwing",
+    "enemy": "phyllie",
     "faceLeft": false,
     "patrol": 128,
     "dormant": false,
@@ -34286,13 +34286,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    4042.0,
+    4041.0,
     404.0,
-    12.0,
+    14.0,
     12.0
    ],
    "props": {
-    "enemy": "wisp",
+    "enemy": "samarelle",
     "faceLeft": false,
     "patrol": 192,
     "dormant": false,
@@ -36774,13 +36774,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    2504.0,
-    1900.0,
-    16.0,
-    20.0
+    2505.0,
+    1896.0,
+    14.0,
+    24.0
    ],
    "props": {
-    "enemy": "sporeflower",
+    "enemy": "lumignon",
     "faceLeft": false,
     "patrol": 0,
     "dormant": false,
@@ -37430,13 +37430,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    3033.0,
-    1254.0,
-    14.0,
-    10.0
+    3027.0,
+    1246.0,
+    26.0,
+    18.0
    ],
    "props": {
-    "enemy": "glowmite",
+    "enemy": "marcotte",
     "faceLeft": false,
     "patrol": 16,
     "dormant": false,
@@ -38382,13 +38382,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    3321.0,
-    2550.0,
-    14.0,
-    10.0
+    3315.0,
+    2542.0,
+    26.0,
+    18.0
    ],
    "props": {
-    "enemy": "glowmite",
+    "enemy": "marcotte",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -39929,13 +39929,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    3689.0,
-    3190.0,
-    14.0,
-    10.0
+    3683.0,
+    3182.0,
+    26.0,
+    18.0
    ],
    "props": {
-    "enemy": "glowmite",
+    "enemy": "marcotte",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -41106,13 +41106,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    1738.0,
+    1737.0,
     2964.0,
-    12.0,
+    14.0,
     12.0
    ],
    "props": {
-    "enemy": "wisp",
+    "enemy": "samarelle",
     "faceLeft": false,
     "patrol": 192,
     "dormant": false,
@@ -42207,13 +42207,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    4183.0,
-    3828.0,
-    18.0,
-    12.0
+    4186.0,
+    3796.0,
+    12.0,
+    44.0
    ],
    "props": {
-    "enemy": "stalker",
+    "enemy": "akene",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -42231,7 +42231,7 @@
     10.0
    ],
    "props": {
-    "enemy": "nightwing",
+    "enemy": "phyllie",
     "faceLeft": false,
     "patrol": 128,
     "dormant": false,
@@ -43119,13 +43119,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    2024.0,
-    2500.0,
-    16.0,
-    12.0
+    2026.0,
+    2468.0,
+    12.0,
+    44.0
    ],
    "props": {
-    "enemy": "weaver",
+    "enemy": "akene",
     "faceLeft": false,
     "patrol": 16,
     "dormant": false,
@@ -44270,13 +44270,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    5527.0,
-    3828.0,
-    18.0,
-    12.0
+    5530.0,
+    3796.0,
+    12.0,
+    44.0
    ],
    "props": {
-    "enemy": "stalker",
+    "enemy": "akene",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -45262,13 +45262,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    1738.0,
+    1737.0,
     1684.0,
-    12.0,
+    14.0,
     12.0
    ],
    "props": {
-    "enemy": "wisp",
+    "enemy": "samarelle",
     "faceLeft": false,
     "patrol": 192,
     "dormant": false,
@@ -45280,13 +45280,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    1289.0,
-    1910.0,
-    14.0,
-    10.0
+    1283.0,
+    1902.0,
+    26.0,
+    18.0
    ],
    "props": {
-    "enemy": "glowmite",
+    "enemy": "marcotte",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -46554,7 +46554,7 @@
     10.0
    ],
    "props": {
-    "enemy": "nightwing",
+    "enemy": "phyllie",
     "faceLeft": false,
     "patrol": 192,
     "dormant": false,
@@ -46566,13 +46566,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    4759.0,
-    3184.0,
-    18.0,
-    16.0
+    4761.0,
+    3186.0,
+    14.0,
+    14.0
    ],
    "props": {
-    "enemy": "burrower",
+    "enemy": "bogue",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -47540,13 +47540,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    6346.0,
+    6345.0,
     2964.0,
-    12.0,
+    14.0,
     12.0
    ],
    "props": {
-    "enemy": "wisp",
+    "enemy": "samarelle",
     "faceLeft": false,
     "patrol": 192,
     "dormant": false,
@@ -48293,13 +48293,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    6760.0,
-    2540.0,
-    16.0,
-    20.0
+    6761.0,
+    2536.0,
+    14.0,
+    24.0
    ],
    "props": {
-    "enemy": "sporeflower",
+    "enemy": "lumignon",
     "faceLeft": false,
     "patrol": 0,
     "dormant": false,
@@ -49285,13 +49285,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    6346.0,
+    6345.0,
     3604.0,
-    12.0,
+    14.0,
     12.0
    ],
    "props": {
-    "enemy": "wisp",
+    "enemy": "samarelle",
     "faceLeft": false,
     "patrol": 192,
     "dormant": false,
@@ -50181,13 +50181,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    5097.0,
-    2550.0,
-    14.0,
-    10.0
+    5091.0,
+    2542.0,
+    26.0,
+    18.0
    ],
    "props": {
-    "enemy": "glowmite",
+    "enemy": "marcotte",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -51931,13 +51931,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    7618.0,
-    4416.0,
-    60.0,
-    64.0
+    7619.0,
+    4414.0,
+    58.0,
+    66.0
    ],
    "props": {
-    "enemy": "mycelia",
+    "enemy": "aieule_racine",
     "faceLeft": true,
     "patrol": 96,
     "dormant": true,
@@ -55384,7 +55384,7 @@
     {
      "type": "hint",
      "params": {
-      "text": "La Mère-Racine se rendort. Le cœur de cristal qu'elle gardait est à toi.",
+      "text": "L'Aïeule-Racine se rendort. Le cœur de cristal qu'elle gardait est à toi.",
       "duration": 4.0
      }
     }

@@ -156,7 +156,10 @@ bool variantMatches(const AchievementInputs& in, const std::string& bossId, cons
     if (variant.empty()) return true;
     bool echo = isEcho(in, bossId);
     if (variant == "echo") return echo;
-    // "original": a planet's guardian (neither an echo nor the Astrarque of the star).
+    // "original": a planet's guardian (neither an echo, nor the Astrarque of the star, nor a native of L'Outremonde
+    // beaten in a player's level).
+    if (in.content)
+        if (const EnemyDefinition* d = in.content->enemy(bossId); d && !d->outremonde.empty()) return false;
     return !echo && bossId != "astrarque";
 }
 

@@ -9,6 +9,7 @@
 #include "game/gameplay/BossBadge.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
+#include "game/gameplay/Projectile.h"
 
 namespace cosmic {
 
@@ -254,6 +255,8 @@ void EnemyEditorScene::tabAttacks(float x, float& y, float w) {
             std::vector<std::string> proj;
             if (auto pa = g_.app.resources().animation("animations/projectiles.json"))
                 for (const auto& [k, _] : pa->clips) proj.push_back(k);
+            if (auto more = g_.app.resources().animationIfExists(kMoreProjectiles))  // the second sheet, when the game has one
+                for (const auto& [k, _] : more->clips) proj.push_back(k);
             for (const char* drawn : {"feather", "soul", "bone"}) proj.push_back(drawn);  // drawn by the game (2.56, 2.57)
             std::sort(proj.begin(), proj.end());
             if (a.type != AttackType::Slam) {
@@ -379,6 +382,8 @@ void EnemyEditorScene::tabAttacks(float x, float& y, float w) {
                 std::vector<std::string> proj;
                 if (auto pa = g_.app.resources().animation("animations/projectiles.json"))
                     for (const auto& [k, _] : pa->clips) proj.push_back(k);
+                if (auto more = g_.app.resources().animationIfExists(kMoreProjectiles))  // the second sheet, when the game has one
+                    for (const auto& [k, _] : more->clips) proj.push_back(k);
                 for (const char* drawn : {"feather", "soul", "bone"}) proj.push_back(drawn);  // drawn by the game (2.56, 2.57)
                 std::sort(proj.begin(), proj.end());
                 c |= stringCycle(ui, "gproj", {x, y, w, ui.s(46)}, a.type == AttackType::Orbit ? "Flammes" : "Projectile", a.projectile, proj);
@@ -461,6 +466,8 @@ void EnemyEditorScene::tabAttacks(float x, float& y, float w) {
                 std::vector<std::string> proj;
                 if (auto pa = g_.app.resources().animation("animations/projectiles.json"))
                     for (const auto& [k, _] : pa->clips) proj.push_back(k);
+                if (auto more = g_.app.resources().animationIfExists(kMoreProjectiles))  // the second sheet, when the game has one
+                    for (const auto& [k, _] : more->clips) proj.push_back(k);
                 std::sort(proj.begin(), proj.end());
                 c |= stringCycle(ui, "dproj", {x, y, w, ui.s(46)}, a.type == AttackType::Gust ? "Braises" : "Boule de feu", a.projectile, proj);
                 y += ui.s(54);
@@ -571,6 +578,8 @@ void EnemyEditorScene::tabAttacks(float x, float& y, float w) {
                     std::vector<std::string> proj;
                     if (auto pa = g_.app.resources().animation("animations/projectiles.json"))
                         for (const auto& [k, _] : pa->clips) proj.push_back(k);
+                    if (auto more = g_.app.resources().animationIfExists(kMoreProjectiles))  // the second sheet, when the game has one
+                        for (const auto& [k, _] : more->clips) proj.push_back(k);
                     proj.push_back("feather");
                     std::sort(proj.begin(), proj.end());
                     c |= stringCycle(ui, "pproj", {x, y, w, ui.s(46)}, "Plumes de la lame", a.projectile, proj);

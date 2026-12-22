@@ -35,6 +35,7 @@ EnemyDefinition duplicateForEditing(const ContentDatabase& content, const EnemyD
     d.name = source.name + " (copie)";
     d.builtin = false;
     d.sourcePath.clear();
+    d.outremonde.clear();  // the mark of a native: a copy is filed and counted like any creature of a player
     return d;
 }
 

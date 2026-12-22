@@ -1,6 +1,14 @@
 {
  "enemies": [
   {
+   "id": "aieule_racine",
+   "name": "L'Aïeule-Racine"
+  },
+  {
+   "id": "akene",
+   "name": "Akène"
+  },
+  {
    "id": "archon_catacombs",
    "name": "Archonte des Catacombes"
   },
@@ -27,6 +35,10 @@
   {
    "id": "bibliothecaire",
    "name": "Le Bibliothécaire"
+  },
+  {
+   "id": "bogue",
+   "name": "Bogue"
   },
   {
    "id": "bomber",
@@ -413,6 +425,10 @@
    "name": "Liche"
   },
   {
+   "id": "lumignon",
+   "name": "Lumignon"
+  },
+  {
    "id": "magma_gloop",
    "name": "Gloop de magma"
   },
@@ -427,6 +443,10 @@
   {
    "id": "magmaroth",
    "name": "Magmaroth"
+  },
+  {
+   "id": "marcotte",
+   "name": "Marcotte"
   },
   {
    "id": "monolithe",
@@ -469,6 +489,10 @@
    "name": "Phylactère de la Liche"
   },
   {
+   "id": "phyllie",
+   "name": "Phyllie"
+  },
+  {
    "id": "prime_sentinel",
    "name": "Sentinelle Prime"
   },
@@ -487,6 +511,14 @@
   {
    "id": "pyrrhax",
    "name": "Pyrrhax"
+  },
+  {
+   "id": "radicelle",
+   "name": "Radicelle"
+  },
+  {
+   "id": "samarelle",
+   "name": "Samarelle"
   },
   {
    "id": "sentinel",
@@ -515,6 +547,10 @@
   {
    "id": "snow_stalker",
    "name": "Traqueur des neiges"
+  },
+  {
+   "id": "souchard",
+   "name": "Souchard"
   },
   {
    "id": "spectre",

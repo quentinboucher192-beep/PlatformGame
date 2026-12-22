@@ -11,6 +11,7 @@
 #include "engine/core/FileUtil.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/content/ContentDatabase.h"
+#include "game/gameplay/Projectile.h"
 #include "packaging/Sha256.h"
 #include "packaging/ZipArchive.h"
 
@@ -89,6 +90,7 @@ const std::vector<F>& enemyFields() {
         {"light", T::Object, 0, 0, "light", false, false, "{}"},
         {"tint", T::Color, 0, 0, "", false, false, "#ffffff"},
         {"variantOf", T::Enemy, 0, 0, "", false, true, "\"\""},
+        {"outremonde", T::String, 0, 40, "", false, false, "\"\""},  // its region of L'Outremonde: kept, unlike « raid » (the editors open these natives)
         {"sounds", T::Object, 0, 0, "sounds", false, false, "{}"},
         {"boss", T::Object, 0, 0, "boss", false, false, ""},
     };
@@ -730,6 +732,8 @@ EnemyRefs EnemyRefs::ofGame(const ContentDatabase& content, ResourceManager* res
         return out;
     };
     r.projectiles = clipsOf("animations/projectiles.json");
+    // The second sheet, when the game has one (asked first: clipsOf warns about a file that is not there).
+    if (FileUtil::exists(Paths::assetsDir() / kMoreProjectiles)) r.projectiles.merge(clipsOf(kMoreProjectiles));
     // The projectiles the game draws itself (GameRenderer: the Phénix's feathers, the Liche's souls and bones, the
     // shockwaves along the floor).
     for (const char* drawn : {"feather", "soul", "bone", "shockwave"}) r.projectiles.insert(drawn);
@@ -1260,6 +1264,7 @@ std::string renamedDefinition(const std::string& text, const std::string& id, co
     if (j.is_discarded() || !j.is_object()) return text;
     j["id"] = id;
     if (!name.empty()) j["name"] = name;
+    j.erase("outremonde");  // another id: no longer the native of L'Outremonde
     return j.dump(2) + "\n";
 }
 

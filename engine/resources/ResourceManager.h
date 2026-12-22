@@ -106,6 +106,8 @@ public:
     /// checkerboard so problems are obvious, and an error is logged.
     TexturePtr texture(const std::string& rel, bool pixelArt = true);
     AnimationSetPtr animation(const std::string& rel);
+    /// animation(rel) when that file is there, else nullptr without an error in the log (a sheet the game may not have).
+    AnimationSetPtr animationIfExists(const std::string& rel) { return exists(rel) ? animation(rel) : nullptr; }
     /// Drops a cached animation so the next request reloads it (editor changes).
     void invalidateAnimation(const std::string& rel);
     /// 2.60, display only: the box of the visible pixels of a frame of a sprite sheet (`src`: one

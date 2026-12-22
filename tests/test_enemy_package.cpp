@@ -29,6 +29,7 @@
 #include "game/online/EnemyPublication.h"
 #include "game/online/EnemyRevisions.h"
 #include "game/online/EnemySync.h"
+#include "game/online/LevelFingerprint.h"
 #include "packaging/Sha256.h"
 #include "packaging/ZipArchive.h"
 #include "tests/TestFramework.h"
@@ -199,6 +200,14 @@ TEST_CASE("Enemy package: a valid package passes, and a .cenemy goes and comes b
         if (!dc.ok()) std::cout << "       " << d->id << "\n";
         CHECK(okOr(dc));
     }
+    // L'Outremonde's mark: written only when set, read back, accepted by the rules (unlike « raid »), outside the fingerprints.
+    EnemyDefinition marked = *glow;
+    marked.outremonde = "racines";
+    CHECK(!glow->toJson().contains("outremonde") && EnemyDefinition::fromJson(marked.toJson()).outremonde == "racines");
+    EnemyCheck mc;
+    checkEnemyDefinition(refs, marked.toJson().dump(2), mc);
+    CHECK(okOr(mc));
+    CHECK(gameplayEnemyJson(marked) == gameplayEnemyJson(*glow));
 }
 
 TEST_CASE("Enemy package: each rule refuses with its reason, and its line when it has one") {
