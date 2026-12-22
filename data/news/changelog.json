@@ -1,4 +1,9 @@
 {
+  "2.189.0": [
+    "Éditeur : le sens d'un accélérateur, d'un courant, d'une tyrolienne, d'un tuyau ou d'une lave montante se voit en flèche sur la vue et se tire pour le changer ; le bout du tir d'un canon règle aussi sa direction.",
+    "Éditeur : chaque cran d'un échappement se tire pour régler son pas, comme le bout de la descente d'un flocon porteur, d'une pierre à rebours, d'une page suspendue ou de la montée d'une marée.",
+    "Éditeur : la barre d'état annonce les poignées orange au survol, et la valeur réglée s'affiche près du curseur pendant le geste."
+  ],
   "2.188.0": [
     "Éditeur : la portée d'une bombe, d'une lumière, d'un bourgeon, d'un sablier gelé ou d'une mini-planète sélectionnés s'affiche en cercle ; sa poignée se tire à la souris pour régler le rayon.",
     "Éditeur : l'arrivée d'une bulle porteuse, la fin de course des ronces envahissantes, la pointe d'une aiguille d'horloge et le bout du tir d'un canon se déplacent à la souris, la valeur affichée près du curseur."

@@ -135413,6 +135413,12 @@
    ]
   },
   {
+   "fr": "Éditeur : chaque cran d'un échappement se tire pour régler son pas, comme le bout de la descente d'un flocon porteur, d'une pierre à rebours, d'une page suspendue ou de la montée d'une marée.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Éditeur : clic droit sur un objet (dans la vue ou la liste) avec un menu adapté : aller à ses liens et à ceux qui le citent, choisir dans la vue, fiche.",
    "where": [
     "data/news/changelog.json"
@@ -135437,6 +135443,12 @@
    ]
   },
   {
+   "fr": "Éditeur : la barre d'état annonce les poignées orange au survol, et la valeur réglée s'affiche près du curseur pendant le geste.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Éditeur : la portée d'une bombe, d'une lumière, d'un bourgeon, d'un sablier gelé ou d'une mini-planète sélectionnés s'affiche en cercle ; sa poignée se tire à la souris pour régler le rayon.",
    "where": [
     "data/news/changelog.json"
@@ -135450,6 +135462,12 @@
   },
   {
    "fr": "Éditeur : le second portail posé se relie tout seul au premier ; bulle au survol et taille en direct.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur : le sens d'un accélérateur, d'un courant, d'une tyrolienne, d'un tuyau ou d'une lave montante se voit en flèche sur la vue et se tire pour le changer ; le bout du tir d'un canon règle aussi sa direction.",
    "where": [
     "data/news/changelog.json"
    ]
