@@ -22,6 +22,7 @@ class ResourceManager;
 class UIContext;
 struct WorldView;
 namespace outremonde {
+struct FormeState;
 struct Save;
 }
 
@@ -47,6 +48,9 @@ public:
     /// « Utiliser » on a treat of the bag (Partie::autreUsage, so through the inputs): the companion along eats it, its
     /// role's level follows at once. False with `avis` saying why when nobody can eat it.
     bool feed(outremonde::Save& save, std::string& avis);
+    /// How large the companion is drawn beside Nova in the form she is in (étape 3): hers over Nova's height (a Mini:
+    /// 10 / 22), never larger than itself, and from one to the other while her change shows. Display only.
+    static float formScale(const outremonde::FormeState& f);
     /// What the badge says of a companion at work now (French, i18n).
     static std::string stateText(const outremonde::Worker& k);
 

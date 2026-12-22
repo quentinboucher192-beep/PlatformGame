@@ -491,7 +491,8 @@ Les étapes avancent en même temps, chacune dans son coin, sur la même branche
 
 Le compagnon qui suit Nova (celui choisi sur l'écran Compagnon, « L'emmener dans les niveaux » coché) prend un
 **rôle** dans l'Outremonde. Il agit vraiment dans le monde ; un badge en bas de l'écran dit son nom, son rôle et où
-il en est (« Prêt », le temps restant, ce qu'il fait). La pause (onglet « Partie ») rappelle ce rôle et ce qu'il fait
+il en est (« Prêt », le temps restant, ce qu'il fait). Quand Nova prend une forme plus petite (la Mini), il est dessiné
+à sa proportion (`OutremondeCompanions::formScale`, affichage seul) et passe avec elle. La pause (onglet « Partie ») rappelle ce rôle et ce qu'il fait
 (`OutremondeCompanions::pause`, appelé par `PauseScene::drawRunTab`).
 
 | Compagnon | Rôle | Ce qu'il fait aujourd'hui | Niveau 1 → 10 |

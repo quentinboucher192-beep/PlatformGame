@@ -14,6 +14,7 @@
 #include "game/gameplay/InputFrame.h"
 #include "game/outremonde/Compagnons.h"
 #include "game/outremonde/Commande.h"
+#include "game/outremonde/Formes.h"
 #include "game/outremonde/Outremonde.h"
 #include "game/outremonde/Partie.h"
 #include "tests/TestFramework.h"
@@ -550,4 +551,34 @@ TEST_CASE("outremonde compagnons: a level gained during the visit reaches the co
     CHECK(r.workers()[1].level == 10);
     r.setLevel("lumi", 5);    // not along: nothing
     CHECK(r.workers()[0].level == 10);
+}
+
+TEST_CASE("outremonde compagnons: beside a Mini the companion is drawn at her proportion (display only)") {
+    using outremonde::Forme;
+    outremonde::FormeState f;
+    CHECK(OutremondeCompanions::formScale(f) == 1.0f);
+    const PlayerConfig base;
+    const float mini = outremonde::formeConfig(base, Forme::Mini).size.y / base.size.y;
+    CHECK(std::fabs(mini - 10.0f / 22.0f) < 0.001f);
+    f.forme = static_cast<uint8_t>(Forme::Mini);
+    CHECK(std::fabs(OutremondeCompanions::formScale(f) - mini) < 0.001f);
+    // While her change shows: from the size it had to the one it takes, the time of her own change.
+    f.from = static_cast<uint8_t>(Forme::Nova);
+    f.morph = outremonde::kMorphTime;
+    CHECK(std::fabs(OutremondeCompanions::formScale(f) - 1.0f) < 0.001f);
+    f.morph = outremonde::kMorphTime * 0.5f;
+    CHECK(std::fabs(OutremondeCompanions::formScale(f) - (1.0f + mini) * 0.5f) < 0.001f);
+    f.forme = static_cast<uint8_t>(Forme::Nova);
+    f.from = static_cast<uint8_t>(Forme::Mini);
+    f.morph = outremonde::kMorphTime * 0.25f;
+    CHECK(OutremondeCompanions::formScale(f) > mini);
+    CHECK(OutremondeCompanions::formScale(f) < 1.0f);
+    // Never larger than itself, whatever the form (a Géante), nor lost to a form the game does not know.
+    for (int i = 0; i < 40; ++i) {
+        outremonde::FormeState g;
+        g.forme = static_cast<uint8_t>(i);
+        const float s = OutremondeCompanions::formScale(g);
+        CHECK(s >= 0.25f);
+        CHECK(s <= 1.0f);
+    }
 }

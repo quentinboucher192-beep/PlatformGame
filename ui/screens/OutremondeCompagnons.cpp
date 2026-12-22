@@ -10,6 +10,7 @@
 #include "game/companion/Companion.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/outremonde/Outremonde.h"
+#include "game/outremonde/Formes.h"
 #include "game/outremonde/Partie.h"
 #include "game/player/Player.h"
 #include "ui/screens/PauseMenu.h"
@@ -170,7 +171,7 @@ void OutremondeCompanions::drawWorld(Renderer& r, ResourceManager& res, const Ga
         pose.moodTime = k.sinceAct < 1.0f ? k.sinceAct : 1.0f + t_;
         pose.velocity = (k.pos - k.prev) * (120.0f * view.scale);
         pose.lookX = k.act == Worker::Act::Follow ? p.facing : (k.target.x >= at.x ? 1.0f : -1.0f);
-        drawCompanion(r, view.toScreen(at), 13.0f * view.scale, pose, t_);
+        drawCompanion(r, view.toScreen(at), 13.0f * view.scale * formScale(p.formes()), pose, t_);
     }
 }
 
@@ -181,6 +182,19 @@ void OutremondeCompanions::pause(PauseMenu& menu) const {
     if (!info || menu.room() < menu.sectionHeight() * 2.4f) return;  // its title and a line of text, or nothing
     menu.section("Compagnon", std::format("{} · {} · niveau {}", name_, info->name, k.level));
     menu.text(info->text, 2);
+}
+
+float OutremondeCompanions::formScale(const outremonde::FormeState& f) {
+    const PlayerConfig base;
+    auto of = [&](uint8_t forme) {
+        const outremonde::Forme form = forme < outremonde::kFormes ? static_cast<outremonde::Forme>(forme) : outremonde::Forme::Nova;
+        return std::clamp(outremonde::formeConfig(base, form).size.y / std::max(1.0f, base.size.y), 0.25f, 1.0f);
+    };
+    const float now = of(f.forme);
+    if (f.morph <= 0.0f) return now;
+    const float t = std::clamp(1.0f - f.morph / outremonde::kMorphTime, 0.0f, 1.0f);
+    const float from = of(f.from);
+    return from + (now - from) * t;
 }
 
 std::string OutremondeCompanions::stateText(const Worker& k) {
