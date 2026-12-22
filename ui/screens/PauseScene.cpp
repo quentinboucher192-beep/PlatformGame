@@ -13,6 +13,7 @@
 #include "ui/screens/GameScene.h"
 #include "ui/screens/LevelPowerKeysScene.h"
 #include "ui/screens/Navigation.h"
+#include "ui/screens/OutremondeArmure.h"
 #include "ui/screens/PauseLayout.h"
 #include "ui/screens/PauseMap.h"
 #include "ui/widgets/CosmicStyle2.h"
@@ -82,6 +83,7 @@ void PauseScene::handleEvent(const SDL_Event& e) {
 
 void PauseScene::onResume() {
     game_.dropMapPicture();  // the screen closed may have changed the settings, or been told of a reset in its place
+    omSac_.avis = -1;        // what the panel « Armure » answered was read there: not again under the bag
     if (resumeFocus_.empty()) return;
     g_.ui.setFocus(resumeFocus_);
     resumeFocus_.clear();
@@ -230,6 +232,11 @@ void PauseScene::render(float /*alpha*/) {
     else if (tab == "Réglages") drawSettingsTab();
     else if (tab == kOutremondeSacTab) omLeave_ = drawOutremondeSac(g_, game_, menu_, omSac_);
     else drawRunTab();
+    if (omSac_.armure) {
+        omSac_.armure = false;
+        resumeFocus_ = "pause/sacarmure";
+        g_.app.pushScene(makeOutremondeArmure(g_, game_));
+    }
     const bool resume = menu_.end() || omLeave_;
     ui.popId();
     if (resume) g_.app.popScene();

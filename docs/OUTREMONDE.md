@@ -340,6 +340,12 @@ dans l'entrée de son pas de simulation, comme le choix d'un pouvoir (`InputFram
 | Jeter | 6 | réservé (non traité) |
 | la base | 16 à 31 | libres pour l'étape 4 |
 | les compagnons | 32 à 47 | libres pour l'étape 5 |
+| — | 48 | réservé (équiper un pouvoir) |
+| Forger une armure | 49 | a : armure (1 la Ramure, 2 la Rancune) |
+| Verser un vif | 50 | — |
+| Réparer les plaques | 51 | — |
+| Porter une armure | 52 | a : armure |
+| le vif, la suite | 53 à 63 | libres pour ses prochaines livraisons |
 
 Conteneurs : 0 le sac, 1 le coffre ouvert devant Nova (`Partie::coffreOuvert`, que l'étape 4 renseigne).
 
@@ -541,6 +547,110 @@ passage du monde** : Nova atteint l'entrée, ne prend rien, Mini prend tout et r
 images écrites par la souris rejouées à l'identique, la pause, la selle, la Plume du phénix dans un tuyau et sur
 un fil, le cœur de trop, la touche réservée ; et dans le vrai jeu, à la souris seule : pastille, roue, disque).
 
+## Le vif et les armures
+
+Battre des créatures et visiter des salles remplit une barre ; chaque barre pleine donne un **vif**. Les vifs
+forgent et réparent une **armure** : des plaques qui tournent autour de Nova et prennent un coup à la place d'un
+cœur. Rien dans le monde ne l'exige : aucune porte, aucune salle, aucun gardien.
+
+### Gagner des vifs
+
+| Ce que fait le joueur | Points |
+|---|---|
+| Battre une créature ordinaire | sa valeur (`score` dans ses données), avec l'usure ci-dessous |
+| Battre une espèce pour la première fois | +300, une fois par espèce |
+| Entrer dans une salle neuve | +100, une fois par salle (le Seuil ne paie pas) |
+| Battre un gardien | sa valeur (L'Aïeule-Racine 5 000, le Ver des conduits 6 000), une seule fois |
+
+* Peu importe qui a donné le coup (épée, pouvoir, bombe, piège) : une créature paie si elle tombe dans la salle de
+  Nova ou dans une salle voisine, coin compris.
+* Ne paient rien : une créature appelée par une autre, née d'une division ou disparue avec son maître, apprivoisée, ou
+  qui explose toute seule.
+* **L'usure** : les 3 premières victoires sur une espèce paient plein tarif, les 3 suivantes la moitié, ensuite
+  1 point. Une salle neuve, ou vingt minutes de jeu (la pause ne compte pas), reposent d'un cran les deux espèces
+  les plus lasses. Un message l'explique la première fois.
+* **Le prix d'un vif** : 200, 300, 400 puis 500 points pour les quatre premiers, 600 pour tous les suivants. Il dépend
+  des vifs gagnés depuis le début : dépenser ne change jamais un prix.
+* La réserve s'arrête à 999 : la barre reste pleine, et les points gagnés pendant ce temps ne comptent pas.
+* La barre est sous le bloc des vies : la goutte et la réserve, 24 traits, les plaques, le dernier gain (brillant au
+  plein tarif, pâle à la moitié, gris à 1 point). Elle apparaît au premier point gagné et s'écarte seule des autres blocs.
+* Trois avis ne sont donnés qu'une fois : une espèce est lasse, la réserve est pleine, la première armure peut être
+  forgée. Ils attendent que les messages soient visibles (ni « Mode concentré », ni roue des formes ouverte, ni film, ni
+  titre à l'écran).
+
+### Dépenser
+
+Pause, onglet « Sac », ligne « Armure », **à 3 tuiles au plus d'une balise allumée** (la balise portable ne compte
+pas). Plus loin, tout se regarde et le panneau dit pourquoi rien ne se fait.
+
+| Usage | Prix |
+|---|---|
+| Forger la première armure, avec sa première plaque | 4 vifs |
+| Forger l'autre | 8 vifs |
+| Deuxième plaque | 15 vifs, versés un par un |
+| Troisième plaque, la dernière | 40 vifs, versés un par un |
+| Réparer toutes les plaques | 1 vif |
+| Changer d'armure | gratuit, ne répare rien |
+
+* Les plaques appartiennent à Nova, pas à l'armure : une armure neuve se porte aussitôt avec les mêmes.
+* Une balise allumée pendant la visite répare gratuitement, une fois. La balise de l'arrivée ne répare pas (on peut y
+  forger) ; celle du Seuil non plus, de toute la visite, quand la visite commence au Seuil.
+
+### Les coups
+
+* L'ordre des protections : l'instant sans danger après un coup, le Bouclier, la monture, la plaque, les cœurs, la
+  Plume du phénix. Une plaque prend 1 dégât, le reste continue ; un coup entièrement pris repousse Nova et la
+  laisse 1,5 s sans danger, comme un autre.
+* Mini n'a qu'**une** plaque, qui prend son dégât avant qu'il ne soit doublé. Brisée, Mini n'en a plus jusqu'à une
+  réparation, même en changeant de forme entre-temps. Sous cette forme, la barre assombrit les plaques qui ne la
+  protègent pas et le panneau le dit en une phrase.
+* La lave, les liquides mortels et une chute hors du monde ignorent l'armure.
+* Une vie perdue, la dernière vie, « Recommencer », quitter : rien du vif n'est perdu, et les plaques brisées restent
+  brisées.
+
+| Armure | Quand une plaque se brise (une fois par coup) |
+|---|---|
+| **La Ramure** | un souffle part de l'endroit du coup, repousse les créatures à 3 tuiles et les arrête, attaque coupée, le temps du recul (0,2 à 0,5 s). Au moins une tuile de recul : celles du bord finissent jusqu'à 4 tuiles. Aucun dégât ; sans effet sur les gardiens ni les créatures fixes |
+| **La Rancune** | la créature qui a frappé est marquée 8 s : battue pendant ce temps, elle rend une plaque. Un gardien : 8 coups pendant ces 8 s, puis aucun gardien n'est marqué pendant 20 s ; un même geste ne compte qu'une fois. Jamais une créature appelée, ni un pic. Une seule marque à la fois : si la créature marquée brise une autre plaque, les coups déjà comptés restent et les 8 s repartent ; si c'est une autre, la marque passe à elle |
+
+### Dans le code du vif
+
+| Fichier | Rôle |
+|---|---|
+| `game/outremonde/Vif.h`, `Vif.cpp` | les nombres, le calcul des vifs, la sauvegarde (`Vif`), et les règles : les méthodes du vif de `Partie` y sont écrites |
+| `game/outremonde/VifDessin.*` | les plaques, les effets et les grains autour de Nova |
+| `ui/screens/OutremondeVifHud.*` | la barre |
+| `ui/screens/OutremondeArmure.*` | le panneau « Armure » |
+| `tools/assetgen/outremonde_vif.py`, `outremonde_armures.py` | les dessins |
+
+* Le monde n'appelle le vif que derrière `GameWorld::outremonde` : une créature battue (`onEnemyKilled`), un coup
+  porté (`noteEnemyDamaged`), un coup reçu (`Player::hurt`), la fin du pas (`Partie::apresPas`, dernière ligne). La
+  campagne, les raids et la coop ne changent pas : `kSimulationVersion` et les empreintes non plus.
+* `GameWorld::hurtEnemyUid()` dit qui frappe pendant un coup (le tireur, pour un tir).
+* Un avis donné une seule fois attend dans `Partie::avisGardes()` ; `GameScene::outremondeVifAvis` le montre.
+* Sous le panneau et dans la boutique, le monde est arrêté et les messages ne vieillissent pas : une réponse y remplace la
+  précédente (`Partie::repondre`), sans quoi quinze vifs versés laisseraient quinze messages empilés.
+* `Partie::refusVif` juge un ordre ; le panneau appelle la même fonction pour dire ce qui manque.
+
+### La clé `vif` de la sauvegarde
+
+```json
+"vif": {"points": 11400, "depenses": 19, "armures": ["ramure"], "portee": "ramure", "verses": 15,
+        "entieres": 2, "mini_brisee": false, "especes": {"radicelle": 3}, "repos": 5120,
+        "payes": ["r1_3", "gardien_1888_4448"], "dits": 1}
+```
+
+* `points` : gagnés depuis le début (10 millions au plus) ; `depenses` : les vifs dépensés, jamais plus que gagnés ;
+  `verses` : vers la 2e plaque (15) puis la 3e (55 en tout) ; `entieres` : les plaques entières ; `especes` : l'usure
+  de chaque espèce battue (0 à 6) ; `repos` : les pas joués vers le prochain repos ; `payes` : les salles et les gardiens déjà
+  payés ; `dits` : les messages donnés une seule fois.
+* Écrite à chaque sauvegarde ; chaque valeur est ramenée dans ses bornes à la lecture. Absente ou abîmée : le vif
+  commence à zéro, puis les salles déjà visitées et les gardiens déjà battus sont payés une fois (20 vifs pour qui
+  a tout vu des Racines).
+* Ce qu'une version plus récente y aura ajouté est gardé tel quel : les sous-clés inconnues, et dans `armures` les noms
+  inconnus (16 au plus, de 32 caractères au plus). Une armure inconnue ne se voit pas et ne se porte pas ici (`portee`
+  revient à une armure connue, ou à rien), mais ses plaques restent à Nova.
+
 ## Le plan en six étapes
 
 | Étape | Contenu |
@@ -568,6 +678,8 @@ salles de chaque région et l'ordre de construction. Les mêmes données sont da
 docs/media/outremonde_salles.json docs/media/outremonde_salles.html` refait la page de présentation. Rien de ce
 catalogue n'est encore dans le jeu : le monde livré n'a que cinq modèles de salle ordinaire ; les salles déjà livrées
 restent telles quelles, les types arrivent par des salles nouvelles.
+
+**Le vif et les armures** (concept validé par le joueur le 22 décembre 2026, décisions de la première livraison) : [OUTREMONDE_VIF.md](OUTREMONDE_VIF.md)
 
 ### Travailler à plusieurs sur les étapes
 
@@ -601,6 +713,14 @@ Les étapes avancent en même temps, chacune dans son coin, sur la même branche
 * Une entrée de `LIVRES` retouchée à la main (sorte, butin) n'est pas détectée : comme `DELIVERED`, ne jamais la
   modifier.
 * Trois rondes de créatures passent encore sur un coffre ou une clé (r1_3, r5_2, r0_1) : aucune n'y naît.
+* Le vif : deux armures seulement ; ni agrafes, ni trempes, ni teintes, ni échange contre des éclats pour l'instant.
+* Le vif : l'effet durable posé par une créature ordinaire pendant un combat de gardien est attribué au gardien (la
+  Rancune marquerait donc le gardien) ; aucune créature des Racines n'en pose.
+* Le vif : un magma qui ne monte pas blesse comme un pic, donc une plaque le prendrait ; le monde n'en contient pas.
+* Le vif : une créature tombée dans un trou sans fond n'est pas battue et ne paie rien.
+* Le vif : un avis donné une seule fois, encore en attente quand la visite s'arrête ou recommence, n'est pas redonné.
+* Le vif : la barre ne s'affiche pas si le joueur a empilé ses blocs au point de ne lui laisser aucune place ; la
+  réserve se lit dans la pause.
 * Formes : Mini seulement ; la Foreuse attend son gardien (les Conduits), les six autres sont à venir.
 
 [← Retour à l'accueil (README)](../README.md)

@@ -133,6 +133,12 @@ void Partie::dire(GameWorld& w, const std::string& text, float duration) {
     w.hint(text, duration);
 }
 
+void Partie::repondre(GameWorld& w, const std::string& text) {
+    std::erase_if(w.messages(), [&](const WorldMessage& m) { return m.style == WorldMessage::Style::Hint && m.text == reponse_; });
+    reponse_ = text;
+    dire(w, text);
+}
+
 void Partie::surOrdre(Ordre premier, Ordre dernier, Ordonne f) {
     for (int o = static_cast<int>(premier); o <= static_cast<int>(dernier) && o < 128; ++o) autres_[static_cast<uint8_t>(o)] = f;
 }
@@ -170,6 +176,7 @@ void Partie::demarrer(GameWorld& w, int receptacles) {
     mourante_ = false;
     solConnu_ = false;
     salles_ = Layout::of(w.level());
+    demarrerVif(w);
     regleSac();
     if (etat.camp && !etat.auSeuil) {
         // The portable balise brought her back (GameScene::outremondePrepare): it is used up.
@@ -487,7 +494,7 @@ bool Partie::acheter(GameWorld& w, int boutique, int article) {
     etat.sac.ajouter(cat_, o->id, 1);
     modifie_ = true;
     w.playSound("sounds/collect_shard.wav", 0.7f, 0.8f);
-    dire(w, std::format("{} : dans le sac ({} en tout).", o->name, etat.sac.compte(o->id)));
+    repondre(w, std::format("{} : dans le sac ({} en tout).", o->name, etat.sac.compte(o->id)));
     return true;
 }
 
@@ -523,6 +530,10 @@ void Partie::ordre(GameWorld& w, uint32_t command) {
             }
             return;
         }
+        case Ordre::VifForger:
+        case Ordre::VifVerser:
+        case Ordre::VifReparer:
+        case Ordre::VifPorter: ordreVif(w, k); return;
         default:
             if (auto it = autres_.find(static_cast<uint8_t>(k.ordre)); it != autres_.end() && it->second) it->second(w, k);
             return;
@@ -616,6 +627,7 @@ void Partie::apresPas(GameWorld& w, const InputFrame& f) {
         if (it != cases.end()) utiliser(w, kSac, static_cast<int>(it - cases.begin()));
         else dire(w, "Tu n'en as plus.");
     }
+    apresPasVif(w);  // last: the gust moves the creatures once their step is over
 }
 
 }  // namespace cosmic::outremonde

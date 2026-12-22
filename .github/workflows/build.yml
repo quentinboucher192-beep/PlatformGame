@@ -108,6 +108,10 @@ jobs:
         run: python3 -m pip install --user --break-system-packages pillow==12.3.0 numpy==2.5.3
       - name: Hit parts of the bosses up to date (2.76.0, docs/HITPARTS.md)
         run: python3 tools/assetgen/hitparts.py --check
+      - name: Images of the vif and of its armours up to date (L'Outremonde)
+        run: |
+          python3 tools/assetgen/outremonde_vif.py --check
+          python3 tools/assetgen/outremonde_armures.py --check
       - name: Cache dependencies
         uses: actions/cache@v4
         with:

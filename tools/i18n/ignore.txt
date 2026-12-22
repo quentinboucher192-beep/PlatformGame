@@ -705,3 +705,8 @@ usage
 Éj
 tenues
 poisson
+verser
+effet{0}
+armures
+ramure
+rancune

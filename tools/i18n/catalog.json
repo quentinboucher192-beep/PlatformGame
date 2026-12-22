@@ -6524,6 +6524,12 @@
    ]
   },
   {
+   "fr": "Approche-toi d'une balise allumée pour toucher à ton armure.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "Appui court (1 à 8 images)",
    "where": [
     "game/tas/TasAdvice.cpp"
@@ -6997,6 +7003,13 @@
    ]
   },
   {
+   "fr": "Armure",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp",
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "Armure cassable",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
@@ -7018,6 +7031,30 @@
    "fr": "Armure de givre : tenir ses {0} chaînes ensemble",
    "where": [
     "game/raid/bots/TacticDreadfang.cpp"
+   ]
+  },
+  {
+   "fr": "Armure forgée et portée : {0}.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Armure portée : {0}.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "armure|Porter",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp"
+   ]
+  },
+  {
+   "fr": "armure|Portée",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp"
    ]
   },
   {
@@ -13014,6 +13051,12 @@
    ]
   },
   {
+   "fr": "Balise : tes plaques sont réparées.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "Balise de rappel",
    "where": [
     "data/powers/recall.json",
@@ -14261,6 +14304,7 @@
     "game/online/Raids.cpp",
     "game/outremonde/FormesMonde.cpp",
     "game/outremonde/Outremonde.cpp",
+    "game/outremonde/Vif.cpp",
     "game/progression/NewsCenter.cpp",
     "game/race/Race.cpp",
     "game/raid/Horloger.cpp",
@@ -18314,6 +18358,12 @@
    ]
   },
   {
+   "fr": "Ce que tu as déjà exploré compte : vifs reçus, {0}.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "Ce que tu as exploré, et les régions dont tu as lu la carte",
    "where": [
     "ui/screens/PauseScene.cpp"
@@ -19281,6 +19331,12 @@
    ]
   },
   {
+   "fr": "Cette armure est déjà à toi.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "Cette attaque est introuvable dans la définition du boss.",
    "where": [
     "game/gameplay/BossAttackDemo.cpp",
@@ -19460,6 +19516,12 @@
    "fr": "Cette entité vient d'un paquet installé : elle part avec lui (COSMIC ONLINE › ATELIER)",
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp"
+   ]
+  },
+  {
+   "fr": "Cette espèce est lasse : elle rapporte moins. Explore des salles neuves pour la reposer.",
+   "where": [
+    "game/outremonde/Vif.cpp"
    ]
   },
   {
@@ -23175,6 +23237,7 @@
     "game/levels/EventSystem.cpp",
     "ui/screens/ArenaTransition.cpp",
     "ui/screens/OnlineMigration.cpp",
+    "ui/screens/OutremondeArmure.cpp",
     "ui/screens/OutremondeScreens.cpp",
     "ui/screens/ReplayScene.cpp",
     "ui/widgets/LineIcons.cpp"
@@ -23548,7 +23611,8 @@
   {
    "fr": "Coffre ouvert !",
    "where": [
-    "game/outremonde/ObjetsMonde.cpp"
+    "game/outremonde/ObjetsMonde.cpp",
+    "ui/screens/OutremondeVifHud.cpp"
    ]
   },
   {
@@ -23675,6 +23739,7 @@
     "ui/screens/CollectionScene.cpp",
     "ui/screens/MainMenuScene.cpp",
     "ui/screens/OnlineNav.cpp",
+    "ui/screens/OutremondeScreens.cpp",
     "ui/widgets/CosmicStyle.cpp"
    ]
   },
@@ -38673,6 +38738,12 @@
    ]
   },
   {
+   "fr": "En Mini, une seule plaque te suit ; brisée, elle ne revient qu'à la réparation.",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp"
+   ]
+  },
+  {
    "fr": "en mouvement",
    "where": [
     "game/gameplay/entities/PlatformEntities.cpp"
@@ -42824,6 +42895,7 @@
     "ui/screens/OnlineMigration.cpp",
     "ui/screens/OnlineSettingsScene.cpp",
     "ui/screens/OnlineThreadScene.cpp",
+    "ui/screens/OutremondeArmure.cpp",
     "ui/screens/OutremondeScreens.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/RaceScene.cpp",
@@ -44753,6 +44825,12 @@
    ]
   },
   {
+   "fr": "Forge d'abord une armure.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "Forge d'Ardoise",
    "where": [
     "data/outremonde/objets.json"
@@ -44798,6 +44876,12 @@
    "fr": "Forge oubliée",
    "where": [
     "data/raids/asterion/jambe_droite/branch.json"
+   ]
+  },
+  {
+   "fr": "Forge ta première armure avec 4 vifs, près d'une balise allumée.",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -58324,6 +58408,12 @@
    ]
   },
   {
+   "fr": "La lave et les liquides mortels ignorent l'armure.",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp"
+   ]
+  },
+  {
    "fr": "La lave monte ! Grimpez !",
    "where": [
     "data/levels/pyralis_04.json"
@@ -59208,6 +59298,18 @@
    "fr": "la racine n'est pas un élément <svg> de l'espace SVG",
    "where": [
     "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "La Ramure",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "La Rancune",
+   "where": [
+    "game/outremonde/Vif.cpp"
    ]
   },
   {
@@ -83100,6 +83202,12 @@
    ]
   },
   {
+   "fr": "Pas encore d'armure",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp"
+   ]
+  },
+  {
    "fr": "Pas encore d'arrivée",
    "where": [
     "ui/screens/StatisticsScene.cpp"
@@ -86644,6 +86752,13 @@
    ]
   },
   {
+   "fr": "Plaques : {0} / {1}",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp",
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "Plaques : {0} · levier : Interagir",
    "where": [
     "ui/online/HorlogerView.cpp"
@@ -88065,6 +88180,7 @@
    "fr": "points",
    "where": [
     "game/online/Raids.cpp",
+    "game/outremonde/Vif.cpp",
     "game/tas/TasCurve.cpp",
     "ui/screens/AdminClans.cpp",
     "ui/screens/ClanScene.cpp",
@@ -89853,6 +89969,12 @@
    "fr": "Prochain palier : {0}, {1} (encore {2})",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Prochain vif : {0} / {1}",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp"
    ]
   },
   {
@@ -92010,6 +92132,18 @@
    "fr": "Quand un nouvel événement commence, une animation propre à son type le présente une seule fois : à la fin de ta partie ou dans les menus, jamais pendant un niveau, une partie coop ou un raid en cours.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Quand une plaque se brise, la créature qui a frappé est marquée 8 s (une seule à la fois, la dernière) : bats-la, et la plaque revient. Gardien : 8 coups pendant ces 8 s, une fois toutes les 20 s. Jamais une créature appelée.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Quand une plaque se brise, un souffle repousse les créatures à 3 tuiles et les arrête un court instant. Sans effet sur les gardiens ni les créatures fixes.",
+   "where": [
+    "game/outremonde/Vif.cpp"
    ]
   },
   {
@@ -97650,6 +97784,7 @@
   {
    "fr": "repos",
    "where": [
+    "game/outremonde/Vif.cpp",
     "ui/screens/AdminCreations.cpp"
    ]
   },
@@ -100993,6 +101128,12 @@
    ]
   },
   {
+   "fr": "Réparer : 1 vif",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp"
+   ]
+  },
+  {
    "fr": "réparer La Forge en Boucle (toutes ses missions)",
    "where": [
     "data/raids/horloger/forge/branch.json"
@@ -101452,6 +101593,18 @@
    "fr": "réserve du jeu · pas besoin de mise à jour",
    "where": [
     "ui/screens/AdminCalendar.cpp"
+   ]
+  },
+  {
+   "fr": "Réserve pleine",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp"
+   ]
+  },
+  {
+   "fr": "Réserve pleine : dépense un vif pour en gagner d'autres.",
+   "where": [
+    "game/outremonde/Vif.cpp"
    ]
   },
   {
@@ -110676,6 +110829,12 @@
    ]
   },
   {
+   "fr": "Ta plaque revient.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "Ta réponse à {0}",
    "where": [
     "server/site/avis.js"
@@ -113292,9 +113451,27 @@
    ]
   },
   {
+   "fr": "Tes plaques sont déjà entières.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Tes plaques sont réparées.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "TES RÉTROSPECTIVES",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Tes trois plaques sont déjà là.",
+   "where": [
+    "game/outremonde/Vif.cpp"
    ]
   },
   {
@@ -116626,6 +116803,12 @@
    ]
   },
   {
+   "fr": "Trois plaques",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp"
+   ]
+  },
+  {
    "fr": "Trois souffles",
    "where": [
     "data/enemies/tricephale.json"
@@ -116966,6 +117149,12 @@
    ]
   },
   {
+   "fr": "Tu as assez de vifs pour une armure : près d'une balise, ouvre la pause, onglet « Sac ».",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "Tu as déjà la carte de chaque région à découvrir.",
    "where": [
     "game/outremonde/Partie.cpp"
@@ -117008,6 +117197,12 @@
    ]
   },
   {
+   "fr": "Tu n'as pas encore cette armure.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "Tu n'en as plus.",
    "where": [
     "game/outremonde/Partie.cpp"
@@ -117030,6 +117225,12 @@
    "fr": "Tu peux lui donner des conseils",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Tu portes déjà cette armure.",
+   "where": [
+    "game/outremonde/Vif.cpp"
    ]
   },
   {
@@ -119420,6 +119621,12 @@
    ]
   },
   {
+   "fr": "Un vif versé : {0} / {1}.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "Un voile psychique enveloppe le crâne : tenez les miroirs quand son regard se charge !",
    "where": [
     "data/raids/asterion/crane/zone_8.json"
@@ -120446,6 +120653,12 @@
    "fr": "Une planète s'ouvre quand vous y arrivez.",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Une plaque de plus te suit : {0} / 3.",
+   "where": [
+    "game/outremonde/Vif.cpp"
    ]
   },
   {
@@ -122744,6 +122957,12 @@
    ]
   },
   {
+   "fr": "Verser un vif : {0} / {1}",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp"
+   ]
+  },
+  {
    "fr": "Version",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
@@ -123664,6 +123883,12 @@
    "fr": "viewBox différent de « 0 0 {0} {1} »",
    "where": [
     "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Vifs manquants : {0}.",
+   "where": [
+    "game/outremonde/Vif.cpp"
    ]
   },
   {
@@ -133651,6 +133876,12 @@
    "fr": "{0} · phase {1} / 3",
    "where": [
     "game/online/Raids.cpp"
+   ]
+  },
+  {
+   "fr": "{0} · plaques {1} / {2} · vifs : {3}",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {

@@ -15,6 +15,7 @@
 
 #include "game/levels/LevelData.h"
 #include "game/outremonde/Formes.h"
+#include "game/outremonde/Vif.h"
 
 namespace cosmic::outremonde {
 
@@ -56,6 +57,7 @@ struct Save {
     int mapCols = 0, mapRows = 0;     // the pause map's cells seen (ExploredMap), row by row
     std::vector<uint8_t> map;
     FormesSave formes;                // étape 3: the forms won, the one she is in (key « formes »)
+    Vif vif;                          // the vif, the armours and their plates (key « vif »)
     Json extra;          // the file as read: the keys this version does not know (a later step's) go back as they are
     bool newer = false;  // a later version's file: read as far as understood, never written over
     /// Étape 2 (game/outremonde/Partie.h, Etat): lives, purse, bag, chests opened — kept as read, checked by
