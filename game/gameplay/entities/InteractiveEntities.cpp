@@ -257,6 +257,7 @@ void DoorEntity::render(RenderContext& ctx) {
 void LeverEntity::init(GameWorld& w) {
     sprite_.load(w.resources(), "animations/lever.json", "off");
     oneShot_ = obj_.prop<bool>("oneShot", true);
+    if (obj_.prop<bool>("used", false)) restoreKept(w, Json{{"on", true}});  // Outremonde: the lever of a room done
 }
 
 void LeverEntity::update(GameWorld& /*w*/, float dt) { sprite_.anim.update(dt); }

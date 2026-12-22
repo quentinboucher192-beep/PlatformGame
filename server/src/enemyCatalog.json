@@ -37,6 +37,10 @@
    "name": "Avaloir"
   },
   {
+   "id": "bechon",
+   "name": "Bêchon"
+  },
+  {
    "id": "bibliothecaire",
    "name": "Le Bibliothécaire"
   },
@@ -75,6 +79,10 @@
   {
    "id": "cornevent",
    "name": "Cornevent"
+  },
+  {
+   "id": "crissel",
+   "name": "Crissel"
   },
   {
    "id": "crucible_heart",
@@ -269,6 +277,10 @@
    "name": "Tisseuse ardente"
   },
   {
+   "id": "enlisard",
+   "name": "Enlisard"
+  },
+  {
    "id": "etincelle",
    "name": "Étincelle du Phénix"
   },
@@ -333,6 +345,10 @@
    "name": "Fuitard"
   },
   {
+   "id": "fumerose",
+   "name": "Fumerose"
+  },
+  {
    "id": "girovanne",
    "name": "Girovanne"
   },
@@ -359,6 +375,10 @@
   {
    "id": "golem",
    "name": "Golem des ruines"
+  },
+  {
+   "id": "gouttambre",
+   "name": "Gouttambre"
   },
   {
    "id": "graviton",
@@ -521,6 +541,10 @@
    "name": "Phyllie"
   },
   {
+   "id": "portejarre",
+   "name": "Portejarre"
+  },
+  {
    "id": "prime_sentinel",
    "name": "Sentinelle Prime"
   },
@@ -545,6 +569,10 @@
    "name": "Radicelle"
   },
   {
+   "id": "reine_sables",
+   "name": "La Reine des sables"
+  },
+  {
    "id": "rivetin",
    "name": "Rivetin"
   },
@@ -559,6 +587,10 @@
   {
    "id": "sentinelle_cadran",
    "name": "La Sentinelle"
+  },
+  {
+   "id": "sillonnier",
+   "name": "Sillonnier"
   },
   {
    "id": "singularis",
@@ -643,6 +675,10 @@
   {
    "id": "voidworm_poche",
    "name": "Poche de Voidworm"
+  },
+  {
+   "id": "voilesel",
+   "name": "Voilesel"
   },
   {
    "id": "weaver",

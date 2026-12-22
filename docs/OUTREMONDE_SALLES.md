@@ -2,7 +2,7 @@
 
 # L'Outremonde : catalogue des types de salles
 
-**État** : validé par le joueur le 22 décembre 2026. Les choix par défaut de la dernière section sont donc retenus, tant qu'il n'en change pas un. Il a ensuite choisi de viser 500 heures : le catalogue passe de trois à cinq variantes par type ; les deux dernières de chaque fiche, (d) et (e), sont nouvelles et n'ont pas encore été relues par lui. Rien n'est encore construit dans le jeu.
+**État** : validé par le joueur le 22 décembre 2026. Les choix par défaut de la dernière section sont donc retenus, tant qu'il n'en change pas un. Il a ensuite choisi de viser 500 heures : le catalogue passe de trois à cinq variantes par type ; les deux dernières de chaque fiche, (d) et (e), sont nouvelles et n'ont pas encore été relues par lui. Deux types sont écrits dans le générateur (`halte`, `porte_qui_se_referme`) ; aucune salle livrée n'en vient encore. Pour en écrire un autre : section 9.
 
 47 types, 235 variantes, 8 familles. **35 types se construisent avec le moteur d'aujourd'hui**, sans rien y ajouter, au moins pour leurs premières variantes ; 5 attendent des créatures ou un petit réglage, 7 attendent les formes, la base ou les compagnons.
 
@@ -684,7 +684,7 @@ Le générateur refuse d'écrire le monde si une seule n'est pas tenue. Les sall
 | 16 | Jamais bloqué : une énigme garde un trésor, pas le passage ; toute salle se retraverse et se retente ; tout trésor sous verre a sa réponse quelque part dans le monde. | `routesFrom` du test actuel avec les portes FERMÉES (`closedDoors`, à exposer) pour les passages ; ouvertes pour les trésors ; pouvoir ou clé demandés, présents dans le monde |
 | 17 | Salle cachée : c'est une place, pas un type ; elle suit les mêmes règles et n'a jamais le type de la salle qui la cache. | type de la salle cachée comparé à celui de sa salle mère |
 
-**Où le faire** : un champ par salle dans `metadata.outremonde.rooms` (sans toucher à `kind`, dont les tests se servent), une fonction `verifier(salles, liens)` en fin de `tools/levelgen/outremonde.py`, et les règles 1, 3, 5 et 6 relues par `tests/test_outremonde.cpp` pour qu'un monde modifié autrement soit refusé aussi. Le tirage `random.choice(ARCHETYPES…)` devient un quota par région, puis un placement qui essaie une autre salle quand une règle casse. Si le quota ne se place pas, le générateur dit quelle variante manque : on écrit une variante, on ne relâche pas la règle. Une variante se désigne par son type et son numéro, jamais par son titre : « Le relais » et « Le bouclier » reviennent sous plusieurs types.
+**Où c'est fait** : `tools/levelgen/outremonde_salles.py` (`interdit`, `verifier`) ; ce qui est jugé, affiché ou laissé à l'auteur est dans la section 9, « Ce que le tirage décide ». Quand une salle ne trouve pas de type, on écrit une variante, on ne relâche pas la règle. Une variante se désigne par son type et son numéro, jamais par son titre : « Le relais » et « Le bouclier » reviennent sous plusieurs types.
 
 **La première rencontre (règle 9)** : la variante 5 de « Pas un bruit » (une dalle muette) et la 4 du « Dédale des tuyaux » (un tuyau dessiné sur le mur) demandent un petit ajout, à faire avant leur première salle.
 
@@ -823,8 +823,8 @@ Ensuite : Le danger aux trousses, Le grand puits, Le voyage suspendu, Le convoi,
 
 À savoir avant de poser la première :
 - **« Pas un bruit » et « Le dédale des tuyaux »** attendent chacun un petit ajout, parce que la règle 9 les fait commencer par la variante qui le demande (section 3).
-- **Deux tests refuseraient ces salles** (`tests/test_outremonde.cpp`) : un objet caché doit aujourd'hui être montré par la défaite d'un gardien, et le nombre de créatures `boss` doit égaler le nombre d'antres. À élargir en même temps (petit).
-- **Le contrôle d'accès** ne connaît pas les tyroliennes, canons, petites planètes, courants ni la gravité : un trésor gardé atteint seulement par eux serait déclaré hors d'atteinte. En attendant, poser au bout un accès que le contrôle comprend, ou lui apprendre ces objets. À l'inverse il croit toutes les portes ouvertes : il ne prouve pas qu'une énigme se résout ; c'est au générateur de le faire.
+- **Un test refuserait Le champion** (`tests/test_outremonde.cpp`) : le nombre de créatures `boss` doit égaler le nombre d'antres. À élargir en même temps (petit).
+- **Le contrôle d'accès des tests** ne connaît pas les tyroliennes, canons, pendules, petites planètes, courants, marées, la gravité, ni les trajets de plateformes : un trésor gardé atteint seulement par eux serait déclaré hors d'atteinte. En attendant, poser au bout un accès que le contrôle comprend, ou lui apprendre ces objets (`accessOf`).
 - **Jamais livrés, donc une salle d'essai d'abord** : `thorn_wall`, `pendulum`, `cannon`, `boost_pad`, `current`, `tide`, `gravity_zone`, `mini_planet`, `balance`.
 - **Coffres et clés** livrés sont figés dans `LIVRES` (`tools/levelgen/outremonde_om_objets.py`) : à chaque livraison, y copier l'entrée affichée par le générateur avant `--freeze`. `python3 tools/levelgen/outremonde_essai.py` vérifie qu'une salle ajoutée ne déplace rien.
 - `targets` n'est pas renommé par le générateur : un levier vise une porte, jamais un objet gardé.
@@ -833,11 +833,11 @@ Ensuite : Le danger aux trousses, Le grand puits, Le voyage suspendu, Le convoi,
 
 | | Quoi | Taille | Débloque ou améliore |
 |---|---|---|---|
-| 1 | La fiche de chaque salle et son contrôle : champs `type`, `variante`, `mecanique`, `tension`, `recompense`, plus deux marques (« mortelle », « ferme ses portes »), à côté de `kind`, tirage qui regarde les voisines, 17 vérifications ; deux tests du monde à élargir (récompense cachée montrée par autre chose qu'un gardien ; plus d'un boss par région). Aucun code de jeu. | petit | La constellation, Les lueurs perdues, Le champion |
-| 2 | La mémoire des salles réussies : porte, levier, embuscade et médaille restent acquis, en branchant sur la sauvegarde de l'Outremonde `keepState` / `restoreKept`, déjà utilisés par les raids ; y ajouter `key_door` et `cracked_wall`. | moyen | Le passage retour, L'arène qui se transforme, Tenir bon, Les trois grilles, Les portes en bascule, Le code des cristaux, La caisse porteuse, La longue mèche, Le dédale des tuyaux, Pas un bruit, Le chantier abandonné |
+| 1 (fait) | La fiche de chaque salle et son contrôle : champs `type`, `variante`, `mecanique`, `tension`, `recompense`, plus deux marques (« mortelle », « ferme ses portes »), à côté de `kind`, tirage qui regarde les voisines, 17 vérifications ; deux tests du monde à élargir (récompense cachée montrée par autre chose qu'un gardien ; plus d'un boss par région). Aucun code de jeu. | petit | La constellation, Les lueurs perdues, Le champion |
+| 2 (fait, sauf la médaille) | La mémoire des salles réussies : porte, levier, embuscade restent acquis (section 9, « La fin d'une salle »). | moyen | Le passage retour, L'arène qui se transforme, Tenir bon, Les trois grilles, Les portes en bascule, Le code des cristaux, La caisse porteuse, La longue mèche, Le dédale des tuyaux, Pas un bruit, Le chantier abandonné |
 | 3 | Des créatures à rôle, région par région : chef, nid, jumeaux, craintive, champion, ombre. Le moteur sait jouer 14 mécaniques d'ennemis qu'aucune créature livrée n'emploie ; il manque les données et les dessins, déjà prévus dans le bestiaire. | petit | La tête de la meute, Le fuyard, Le champion, Celle qui te suit |
 | 4 | Couleurs et clés limitées à leur salle ou à leur région, par une propriété de l'Outremonde pour ne pas changer la campagne. | petit | Rouge ou bleu, Le trésor sous verre |
-| 5 | Salles hautes dans le générateur : plafond intérieur ôté, portes à tous les étages, groupes de cases. Le jeu les accepte déjà. | moyen | Le grand puits, Le danger aux trousses, Le convoi, Le voyage suspendu, Le grand repère, L'antre du gardien |
+| 5 (fait) | Salles hautes, larges ou carrées dans le générateur (section 9, « Les formes »). | moyen | Le grand puits, Le danger aux trousses, Le convoi, Le voyage suspendu, Le grand repère, L'antre du gardien |
 | 6 | Retouches : pastille de lave éteinte quand la lave s'arrête, `current` qu'on allume et éteint, action `reset` transmise aux caisses, `light` qui s'allume, dormeurs visibles, Bombe du sac sur les murs fissurés. | petit | Le danger aux trousses, À contre-courant, La caisse porteuse, Les lueurs perdues, Pas un bruit, La longue mèche |
 | 7 | Remettre une salle à zéro par un levier : caisses, blocs, murs fissurés, terre creusée et compte des étoiles (aujourd'hui, seule une vie perdue ou « Recommencer » le fait, et un mur fissuré ne se relève pas). | petit | La caisse porteuse, La constellation, La tête en bas, La salle ensevelie, La grande casse |
 | 8 | Annuler un événement en attente, pour recommencer ou s'arrêter avant la fin. | petit | Tenir bon, Les trois grilles |
@@ -906,6 +906,279 @@ Les lignes « Décidé » sont le choix du joueur ; les autres sont retenues tan
 - **Huit grands repères restent à inventer**, un par région restante (le Seuil, les Sables, les Jardins, les Galeries, l'Archipel, le Ciel, les Cavernes, le Cœur) : les cinq écrits vont aux Racines, à la Cité, aux Lacs, à la Forge et aux Conduits.
 - Les formes, la base et les compagnons sont menés dans d'autres sessions ; des formes, seuls Mini et la roue ont été lus, des deux autres, rien.
 - Écart avec la maquette : la somme de ses 13 régions fait 4 750 salles, pas 4 800.
+
+## 9. Écrire un type de salle
+
+Tout se passe dans `tools/levelgen/outremonde_salles.py`. Un type du catalogue y est **une fonction**, `nom_du_type(K, R, v)` :
+son nom est l'identifiant du catalogue, `K` donne les outils, `R` est la salle, `v` la variante (1 à 3). Elle bâtit la salle
+**entière**, ou lève `K.Impossible("raison")` ; le tirage essaie alors un autre type. Deux modèles sont écrits et prouvés :
+`halte` et `porte_qui_se_referme`.
+
+### Le plus court exemple
+
+```python
+@type_de_salle(depuis=(1,), tension=1)
+def mur_qui_ment(K, R, v):
+    """Ce que le joueur fait, en une ligne."""
+    L = K.L
+    xd, x0, x1, s = K.alcove(R, w=14, h=8)             # pas la place : lève K.Impossible
+    K.fiche(R, recompense="eclats")                     # obligatoire ; lève K.Impossible si une règle l'interdit ici
+    L.fake_wall(xd, R.F - 8, xd + 1, R.F, K.ROCK)
+    L.shards_line(x0 + 2, R.F - 1.5, x1 - 2, R.F - 1.5, 6)
+    K.tiers(R, top_limit=R.F - 12)                      # des branches dans la place qui reste
+```
+
+* `depuis` : la livraison à partir de laquelle existe **chaque variante écrite** ; `(1, 1, 2)` = les variantes 1 et 2 à la
+  livraison 1, la 3 à la 2. La livraison à venir est `len(DELIVERED)` dans `outremonde.py`.
+* `tension` : 0 repos, 1 calme, 2 effort, 3 pression (elle est dans la fiche du type, plus haut). `combat=True` pour les
+  salles de combat.
+* `forme="haute"` ou `forme="large"` : ce type demande au moins deux cases dans ce sens (voir « Les formes »).
+* À l'import, le fichier vérifie que l'identifiant est au catalogue (`docs/media/outremonde_salles.json`) et prévu dans la
+  région. La fréquence est lue là : ne rien recopier. Un type `unique` (le grand repère, l'antre) n'est jamais tiré : rien ne le
+  place encore.
+* **Une fois livré, un type ne bouge plus** : sa fonction, ses tirages, sa ligne de registre, sa fréquence et ses régions au
+  catalogue. Une variante ou un type de plus prend le numéro de la livraison à venir.
+
+### La salle, telle que le type la reçoit
+
+Tout se compte en **tuiles** (16 px), y vers le bas. L'intérieur va de `R.X0` à `R.x1` et de `R.Y0` à `R.F` (le sol) : 70 × 38
+pour une case. `K.passages(R)` rend `{nom: (x, y)}` : `O0`…, `E0`… (portes ouest et est, de haut en bas ; x : le bord de la
+salle, y : la ligne où l'on marche), `H0`…, `B0`… (trous du plafond et du sol, de gauche à droite ; x : la première des 6
+colonnes du trou). **Une salle ne choisit pas ses passages** : la fonction marche avec tous, ou lève `K.Impossible`. Sont déjà
+réservés : 7 × 9 tuiles devant une porte, 12 × 6 au-dessus d'un trou du sol, et l'escalier d'un trou du plafond (**19 tuiles de
+large sur toute la hauteur**, déjà bâti). Si la salle a une balise, elle est posée : `R.balise` est sa colonne, et le type tiré est toujours `halte`.
+
+`R.free(x0, y0, x1, y1)` dit si une place est libre, `R.take(...)` la réserve. **Réserver tout ce qui doit rester fermé ou
+vide** : les branches de `K.tiers` et les passages des livraisons suivantes s'installent dans ce qui ne l'est pas.
+
+Les objets se posent avec `K.L`, les méthodes de `tools/levelgen/levelkit.py` ; presque toutes rendent l'identifiant de l'objet.
+Le hasard : `random` librement, jamais `random.seed`.
+
+### Les formes
+
+Une salle prend une case, ou un groupe de deux à quatre cases en rectangle (une lettre minuscule dans `GRID` :
+[OUTREMONDE.md](OUTREMONDE.md), « Agrandir le monde »). `R.cases` dit laquelle : `(largeur, hauteur)` en cases, `(1, 1)` le plus
+souvent. L'intérieur fait `72 × largeur - 2` sur `40 × hauteur - 2` tuiles, sans mur ni plafond au milieu ; `R.X0`, `R.x1`, `R.Y0` et
+`R.F` sont ceux du groupe entier, et la caméra suit Nova dans toute la salle.
+
+* **Un type qui demande une grande salle** : `forme="haute"` (`R.cases[1] >= 2`) ou `forme="large"` (`R.cases[0] >= 2`). Il ne va que là,
+  et passe avant les autres dans une grande salle. Un carré convient aux deux.
+* **Un type pour une seule case** : `if R.cases != (1, 1): raise K.Impossible("pensée pour une case")`, comme
+  `porte_qui_se_referme`. Sans cela il est aussi essayé dans les grandes salles : il doit savoir les remplir. Même règle pour
+  une seule variante : tester `R.cases` avec `v`.
+* **Une salle haute a des portes à mi-hauteur**, au bas de chacune de ses cases. Sont déjà bâtis et réservés : un palier de 7 tuiles
+  devant la porte et, sur 5 tuiles, des branches le long du mur jusqu'au sol (ou jusqu'à la porte du dessous). Un type n'a donc
+  pas à assurer la montée, mais ses portes ne sont pas toutes au sol : lire `K.passages(R)`.
+* `K.alcove`, `K.floor_spots` et les aides de sol travaillent tout en bas (`R.F`). `K.tiers` monte jusqu'en haut sans `top_limit`.
+
+### Les aides de K
+
+| Aide | Ce qu'elle fait |
+|---|---|
+| `K.fiche(R, mecanique="", recompense=…, mortelle=False, ferme=False)` | la fiche de la salle, **obligatoire**. `mecanique` : `""`, `lianes`, `sous_plateformes`, `troncs`. `recompense` : `eclats`, `coeur`, `coffre`, `objet`, `cle`, `raccourci`, `relique`, `aucune` ; l'objet annoncé doit être dans la salle. `ferme` : elle enferme Nova |
+| `K.reussie(R, source, trigger, retirer=(), changer=None)` | la fin de la salle (plus bas) |
+| `K.preuve(...)`, `K.sans(...)` | ce que l'outil de preuve doit vérifier (plus bas) |
+| `K.alcove(R, w=14, h=8, devant=3, haut=None)` | une niche contre un mur sans porte : toit, place dedans, `devant` tuiles réservées devant, sur `haut` tuiles. Rend `(xd, x0, x1, sens)` : la colonne de la porte, le dedans, et 1 si la salle est à droite de la porte, -1 sinon. **La porte reste à poser** : `L.door(xd, R.F - h, h)` |
+| `K.calme(R, x0, y0, x1, y1)` | le décor tiré au sort (plantes, lianes, lueurs) ne pose rien là : à faire sur chaque levier, lampe et porte |
+| `K.passages(R)` | les passages : `{nom: (x, y)}` (plus haut) ; `for p in K.passages(R)` donne leurs noms |
+| `K.objet(id)` | l'objet déjà posé, pour lire ou changer ses propriétés |
+| `K.tiers`, `K.floor_spots`, `K.foe`, `K.enemy_kind`, `K.shards_over` | des branches, des colonnes de sol libres, une créature (jamais près d'une balise), la créature qui convient à la profondeur, des éclats au-dessus d'une branche |
+| `K.zone(R.id)`, `K.depth`, `K.ROCK`, `K.BRANCH`, `K.DOOR_H`, `K.HOLE_W` | le mur de cristal devant la salle (`None` : route libre, exiger seulement le double saut), la profondeur, les matières, les tailles |
+
+**Une salle abandonnée ne laisse aucune trace** : quand un type lève `Impossible`, le tirage remet les objets, les événements,
+les places prises et le hasard comme avant. On peut donc renoncer à tout moment ; mieux vaut le faire tôt.
+
+### Les mécaniques
+
+En tuiles ; `yg` : la ligne du sol où l'objet est posé. **(essayé)** : joué dans une salle ou un petit niveau. Le reste est lu dans le
+code : l'essayer d'abord seul. Trois façons de relier, pas plus : `targets` (une ou plusieurs identifiants séparés par des
+virgules), un champ à part (`doors`, `waves`, `link`, `liquid`), ou un événement
+`L.event(source, "déclencheur", [{"type": "action", "target": "id1,id2"}], once=True)`. Actions d'événement : `open`, `close`, `toggle`,
+`activate`, `enable`, `disable`, `spawn`, `break`, `kill` ; une action que la cible ne comprend pas ne dit rien.
+
+| Objet | Écrire | Émet | À savoir |
+|---|---|---|---|
+| Levier (essayé) | `L.lever(x, yg, cibles, one_shot=True)` | `activate`, `deactivate` | envoie `toggle` : il inverse |
+| Levier à chrono (essayé) | `L.timed_lever(x, yg, cibles, duration=8.0)` | idem | `open`, puis `close` à la fin ; durée = distance / 9,4 × 1,45 + 1 |
+| Circuit (essayé) | `L.circuit(x, y, cibles, need=2)` | rien | `need=1` : OU ; `need` = nombre d'entrées : ET. Une entrée est reconnue par `by`, que seuls les leviers donnent |
+| Plaque (essayé) | `L.pressure_plate(x_gauche, yg, cibles, w_tiles=2)` | `pressed`, `released` | `open` tant qu'on pèse dessus. Une par entrée de circuit : événement avec `"params": {"by": plaque}` |
+| Zone de passage (essayé) | `L.trigger(x0, y0, x1, y1, once=True)` | `enter`, `exit` | pour répéter : `once=False` ici **et** dans l'événement |
+| Porte (essayé) | `L.door(x, y_haut, h, open_=False)` | rien | une tuile de large. Trappe couchée : `L.obj("door", [x*T, y*T, w*T, T], props={"open": True}, rotation=90)` (avec `T = K.T`) |
+| Clé et porte de couleur (essayé) | `L.color_key(x, y, couleur)`, `L.key_door(x, y_haut, h, couleur)` | `collect` ; `open` | `red`, `blue`, `green`, `yellow` ; quatre grilles au plus dans tout le monde |
+| Bombe et mur fissuré (essayé) | `L.bomb(x, yg, fuse=2.0, radius=80)`, `L.cracked_wall(x, y0, y1, w_tiles=2)` | `activate` ; `break` | `radius` en pixels ; la Bombe du sac ne casse pas ce mur |
+| Embuscade (essayé) | `L.combat(x0, y0, x1, y1, doors="a,b", waves="e1,e2;e3", lock=False)` | `start`, `cleared` | créatures : `L.enemy(sorte, x, yg, patrol_tiles=6, dormant=True)` ; `;` sépare les vagues. `doors` se ferment à l'entrée, s'ouvrent à la fin : une niche posée fermée ne s'ouvre qu'à la victoire. Pas de `K.foe` ici |
+| Créature | `K.foe(R, K.enemy_kind(R.id), x, yg, ronde)` | `killed`, `bossDefeated` | seuls lave, acide et magma la blessent, pas les pics |
+| Faux mur | `L.fake_wall(x0, y0, x1, y1, K.ROCK)` | rien | on le traverse |
+| Plateformes | `L.oneway(x0, x1, y, K.BRANCH)` (essayé), `L.moving(x, y, w, dx, dy, speed=60, active=True, triggered=False)` (essayé avec `triggered`), `L.crumble(x, y, w, delay=0.45, respawn=3.0)` (essayé), `L.beat_platform(x, y, w, period=3.0, on=1.5)` (essayé), `L.vanish_floor(x0, x1, y, respawn=…)` (essayé) | rien | `active=False` + levier : elle part quand on le tire. `triggered` : part quand Nova monte et ne s'arrête plus. Une seule `period` par salle. `vanish_floor` sans `respawn` : la salle se bloque |
+| Rebond, échelle | `L.bounce(x, yg, power=430)`, `L.ladder(x, y0, y1)` | `activate` ; rien | 430 : environ 7 tuiles, 560 : 12 |
+| Tuyaux, portails (essayés) | `L.pipes(ax, haut_a, bx, haut_b)`, `L.portals(ax, ayg, bx, byg)` | `activate` | par paires. Une course par un tuyau est trouvée, mais la relecture la refuse (« passe à travers un solide ») : l'outil la compte trouvée et le dit |
+| Tyrolienne (essayé) | `L.zipline(xa, ya, xb, yb)` | rien | `ya < yb` obligatoire |
+| Pendule (essayé), canon (essayé) | `L.pendulum(x, y_pivot, length_tiles=8)`, `L.obj("cannon", [x*T, y*T, 32, 32], props={"dir": "up", "speed": 700, "range": 240})` | rien ; `activate` | `range` en pixels ; `up`, `right`, `left`, `up_right`, `up_left` |
+| Accélérateur, tapis, vent | `L.boost(x0, x1, yg, "right")` (essayé), `L.conveyor(x0, x1, yg, vitesse)`, `L.current(x0, y0, x1, y1, "right")` (essayé), `L.updraft(x0, x1, y_haut, y_bas)` | — | seul `updraft` se commande |
+| Caisse | `L.carry_block(x, yg, size_tiles=2)` (essayé), `L.push_block(x, yg)` | rien | portée, elle traverse les murs ; poussée dans un coin, elle est perdue |
+| Blocs de couleur | `L.color_block(x0, y0, x1, y1, "red")`, `L.color_switch(x, yg)` | `activate` | rouge plein au départ |
+| Laser | `L.laser(x, y, longueur, rotation=0, on=1.5, off=1.5)` | rien | `open` l'éteint, `close` l'allume ; `off=0` : sans pause |
+| Pics, liquide, dégâts | `L.spikes(x0, x1, yg)`, `L.liquid(x0, x1, y0, y1, "acid")` (essayé), `L.obj("damage_zone", [px…], props={"damage": 1, "interval": 0.8, "style": "toxic", "active": True, "visible": True})` | rien | `acid` et `lava` tuent, `water` se nage ; une `damage_zone` n'obéit qu'à `enable`, `disable`, `toggle` |
+| Mur d'épines, marée (essayés) | `L.thorn_wall(x, y0, y1, trajet, speed=70)`, `L.obj("tide", [px, 16, 16], props={"liquid": id, "rise": 96, "speed": 40, "up": False})` | rien | `activate` lance le mur ; `rise` en pixels |
+| Gravité | `L.obj("gravity_zone", [px…], props={"active": True})` | rien | `open`, `close` ; fermer le haut par du plein |
+| Récepteur | `L.receptor(x, yg, cibles)` | `activate`, `deactivate` | demande un tir : vérifier que la région en donne un |
+| Récompenses | `L.shard`, `L.shards_line(x0, y0, x1, y1, n)`, `L.heart(x, y)`, `L.orb("energy_orb", x, y)`, `L.obj("om_objet", [px, 16, 16], props={"objet": "fiole", "n": 1})`, `L.obj("om_coffre", [px, 32, 32], props={"sorte": "bois", "butin": [["eclat", 20]]})` | `collected` | l'orbe d'énergie revient à chaque visite, le reste jamais. Objets : ceux marqués `"pret": true` dans `data/outremonde/objets.json` |
+| Texte | `L.sign(x, yg, texte)`, `L.secret(x0, y0, x1, y1, texte)` | rien | à traduire |
+
+**Ce que Nova sait faire** : 10 × 22 pixels, 3 cœurs, 9,4 tuiles par seconde ; saut 3,6 tuiles, double saut 6,4, triple 9,1 ; Dash 4,3.
+`K.zone(R.id)` à `None` : exiger seulement le double saut. Derrière un mur de cristal : le Dash en plus. Le Triple saut n'est jamais que pour un bonus.
+
+### Ce que le tirage décide
+
+Pour chaque salle ordinaire d'une livraison 1 ou plus, de la plus proche du Seuil à la plus lointaine : les types de la région
+qui existent à sa livraison, tirés selon leur fréquence (courant 18, régulier 10, rare 5 ; unique : jamais), ceux qui demandent
+une grande salle d'abord s'ils en ont une, écartés si une
+règle l'interdit **ici**, essayés l'un après l'autre. Aucun ne va : un des anciens modèles (`ARCHETYPES`), compté et affiché.
+Les distances se comptent en passages.
+
+| Règle | Au tirage et à la vérification |
+|---|---|
+| 1 | jamais le même type à 2 passages ou moins |
+| 2 | jamais la même variante à moins de 6 passages |
+| 3 | une signature (type, variante, mécanique) 2 fois au plus ; halte, étal et passage retour exceptés |
+| 4 | un type : 12 % des salles de la région au plus (et 18, 10 ou 5 salles selon sa fréquence) ; une variante : 5 % |
+| 8 | pas deux salles de tension 3 côte à côte ; jamais 4 salles de tension 2 ou 3 de suite |
+| 9 | la première salle d'un type est sa variante 1, non mortelle. « Première » : par livraison, puis par profondeur dans l'arbre des salles ; une boucle peut mener plus tôt à une autre |
+| 12 | une fiche, et la récompense annoncée présente |
+| 13 | pas la même récompense que la salle d'à côté ; une impasse a une récompense |
+| 14 | 3 salles de combat sur 10 au plus ; 6 passages entre deux salles qui enferment (l'antre compte) ; pas de vagues sur un sol fixe |
+| 16 | portes fermées, tous les passages se rejoignent : une énigme garde un trésor, jamais le passage |
+| 5, 6 | affichées ; exigées (18 types, 2 exclusifs) à partir de 150 salles typées dans la région |
+| 7, 11, 15 | affichées seulement : suites sans rien de neuf, repères, troupes de créatures répétées |
+
+Les règles 10 (deux mécaniques au plus) et 17 (salles cachées), la fin de la 9 (chaque mécanique d'abord seule) et le reste de
+la 15 ne sont pas jugées : à l'auteur d'y veiller. **La halte** n'est pas tirée : elle vient avec sa balise. Elle échappe aux
+règles 2 et 4 et à l'impasse de la 13 ; une variante déjà vue à moins de 6 passages passe seulement après les autres.
+
+**Pourquoi mon type n'est-il pas là ?** Le générateur l'affiche : `porte_qui_se_referme, écarté : règle 3 (signature déjà prise
+2 fois) 13, pas de place pour la niche 3`.
+
+**Ce qui est livré ne bouge pas.** Une livraison se construit avec les seules salles qui la précèdent, puis la suivante
+s'accroche là où il reste de la place. Une salle typée n'est jamais redessinée : un passage ajouté plus tard n'y apporte que
+son escalier, dans une place libre. Conséquence : une salle pleine n'accueille pas de voisine (surtout pas au-dessus, il faut
+19 colonnes libres) ; le générateur choisit alors une autre voisine, ou s'arrête (« no way into »).
+
+### Ce qui est vérifié à chaque lancement
+
+Une faute arrête tout, sans rien écrire : largeur ou hauteur nulle ; `targets`, `doors`, `waves`, `link`, `liquid` ou cible
+d'événement absents de la salle ; déclencheur que la source n'émet pas ; passage barré ; porte que rien n'ouvre ; levier ou
+trésor **derrière la porte qu'il ouvre**. Ce dernier contrôle ne connaît ni les sauts ni le temps : « hors d'atteinte » est sûr,
+« atteint » reste à prouver.
+
+### La fin d'une salle
+
+`K.reussie(R, source, trigger, retirer=[…], changer={id: {propriétés}})` : quand `source` émet `trigger`, la salle est réussie pour
+toujours. À la visite suivante, les objets de `retirer` n'existent plus et ceux de `changer` prennent ces propriétés. Une seule
+fin par salle. Une embuscade retirée emmène ses créatures.
+
+* **Retirer la porte**, ne pas la garder ouverte : un levier, une dalle ou un événement la refermerait (refusé par le générateur).
+* Un levier fini : `{"used": True, "oneShot": True}` (les deux, sinon refusé).
+* Un trésor caché (`hidden`) doit être montré par ce même événement, et porter `{"hidden": False}` dans `changer`.
+* `K.reussie`, `K.preuve` et `K.sans` reçoivent l'identifiant rendu par `L.heart`, `L.lever`… : si l'objet est gardé, le générateur y
+  écrit son nom définitif.
+* `door`, `circuit`, `tide` et `laser` **n'émettent rien**. Fin sûre d'une énigme : un `L.trigger` derrière la dernière porte, `enter`.
+* **Une salle à gardien** finit par le `bossDefeated` du gardien, jamais par le `cleared` de sa zone : il arrive un instant plus tard et,
+  si Nova tombe avec lui, il est perdu pour toujours.
+* Un trésor qui fait foi (un butin piégé, un cœur) n'a pas besoin de fin. Une salle qui finit par un **coffre** en a besoin :
+  arrivé sans la clé, il faudrait tout refaire.
+
+### Les preuves
+
+```python
+K.preuve(R, "course", "O0", levier_du_fond, etapes=[chrono], mode="HUNDRED_PERCENT", marge=0.7,
+         remplace=[(herse, {"props": {"open": True}})])
+K.sans(R, [chrono], tresor)          # sans ce levier, le trésor doit être hors d'atteinte
+```
+
+* Départ et arrivée : un passage, un identifiant, ou `(x, y)` en tuiles. Un passage ajouté par une livraison suivante peut décaler
+  les numéros (`E0` devient `E1`) : le générateur corrige les noms dans les preuves. Traverser la salle de passage à passage n'est pas à
+  déclarer.
+* **Le solveur fonce droit sur son but.** Une étape (`etapes`, toujours avec `HUNDRED_PERCENT`) le fait passer par un levier ; un
+  détour (monter par-dessus un mur) se prouve en deux courses. L'ordre de plusieurs étapes n'est pas garanti : une course par
+  tronçon, avec dans `remplace` la porte que le tronçon précédent a ouverte.
+* `remplace` sert aussi à dire au solveur ce qu'il ne comprend pas : un sol interdit devient de l'acide (`{"type": "liquid", …}`).
+* `marge=0.7` : le chrono doit suffire avec 30 % de temps en moins.
+* Sans `mode`, `K.preuve` joue en `ANY_PERCENT`. `NO_DAMAGE` pour une salle de dangers.
+
+### Prouver une salle
+
+Une salle n'est livrée que si un programme l'a traversée et réussie. L'outil est `tools/levelgen/outremonde_preuve.py` : il n'écrit jamais
+dans le dépôt, tout va dans un arbre d'essai (binaires copiés, monde et générateur à soi). Il faut `CosmicPlatformer` et `cosmic_tas`
+déjà compilés. Depuis la racine du dépôt :
+
+```
+S=/un/dossier/hors/du/depot
+python3 tools/levelgen/outremonde_preuve.py essai $S/controle             # l'outil marche-t-il encore ? (moins d'une minute)
+python3 tools/levelgen/outremonde_preuve.py arbre $S/essai                # le jeu de build/bin ; ailleurs : --bin <dossier>
+#   écrire son type dans $S/essai/tools/levelgen/outremonde_salles.py, agrandir GRID dans outremonde.py à côté, puis :
+python3 $S/essai/tools/levelgen/outremonde.py --preuves $S/preuves.json
+python3 tools/levelgen/outremonde_preuve.py tout $S/essai --preuves $S/preuves.json          # --salles r0_-1,r3_-1 ; --fils 1
+python3 tools/levelgen/outremonde_essai.py                                # le type recopié dans le dépôt : rien de livré ne bouge
+```
+
+`tout` contrôle chaque salle typée et sort en erreur s'il manque une preuve : **l'accès** (les passages se rejoignent sans rien
+ouvrir, tout ce qui est gardé est atteint en ouvrant), **le solveur** (`cosmic_tas`, le vrai jeu) d'un passage à l'autre dans les deux
+sens, **les preuves déclarées**, puis **les `sans`**. Une salle ordinaire se prouve aussi, si `--salles` la nomme : traverser
+seulement. Une liste qui commence par un nom à tiret s'écrit `--salles=r-1_3,…`.
+
+Pour regarder une salle de près :
+
+```
+P=tools/levelgen/outremonde_preuve.py
+python3 $P salle  $S/essai r1_1                                            # ses passages, avec leur place
+python3 $P salle  $S/essai r1_1 O0 E0 --id mon_essai                       # en petit niveau ; --etapes <levier>, --pouvoirs dash, --marge 0.7
+python3 $P prouve $S/essai mon_essai                                       # avec des étapes : ajouter HUNDRED_PERCENT
+python3 $P acces  $S/essai mon_essai                                       # atteint ou HORS D'ATTEINTE, et ce qui ouvre quoi
+python3 $P photo  $S/essai r1_1 $S/r1_1.png                                # la salle entière, sur demande seulement
+```
+
+* **« Trouvé » est une preuve ; « pas trouvé » ne prouve pas l'impossible.** Pour l'accès c'est l'inverse : « HORS D'ATTEINTE » est sûr
+  pour les mécaniques qu'il connaît, « atteint » ne prouve rien. Il ignore les blocs de couleur, les zones de gravité et les tapis,
+  et ne suit pas un levier qui **ferme** : portes en bascule et code des cristaux se prouvent en parcourant tous leurs états dans
+  leur propre fonction.
+* Une niche de moins de 2 tuiles, ou à paroi d'une demi-tuile, peut sortir « atteinte » à tort dans un `sans`.
+* Des créatures à tuer hors d'une arène se prouvent en les mettant dans une `combat_zone` (`remplace`). Une embuscade se prouve
+  avec `mode="NO_DEATH"`.
+* `marge` raccourcit toutes les `duration` de la salle, pas le `delay` d'un événement.
+* Trouvés seulement avec une étape : tyrolienne, clé de couleur, levier dans le dos. Jamais passés au solveur : trajets à plusieurs
+  arrêts, zone de gravité, tapis, laser, récepteur, dormeurs, gardien complet.
+* Le solveur ne voit ni coffre ni marchand ; un `om_objet` y est un éclat du même nom.
+* Le budget est en temps d'horloge (2 minutes par course) : sur une machine chargée, relancer avec `--fils 1` ou `--budget 5`.
+* L'outil prévient quand le solveur n'a pas la simulation du jeu : recompiler `cosmic_tas`, puis refaire l'arbre.
+
+Pour voir son type dans beaucoup de salles, retirer dans l'arbre d'essai les règles 1 à 4 (`K.interdit`). Mesuré sur les 59 salles
+livrées : 154 trajets de porte à porte, tous trouvés, en 11 minutes.
+
+**La liste avant de rendre un type** : une `K.fiche`, une fin si la salle garde quelque chose derrière une porte, une preuve du trésor
+depuis chaque passage, une avec `marge=0.7` par chrono, un `K.sans` par serrure, `K.calme` sur les commandes, `tout` à 0 manque, et
+les tests C++ sur le monde de l'arbre, où seul celui d'`outremonde_kept.txt` échoue (il attend la livraison) :
+`SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy $S/essai/bin/cosmic_tests "outremonde"` (`arbre` copie aussi `cosmic_tests`).
+
+### Les pièges
+
+1. `L.oneway(x0, x1, y)` mais `L.moving(x, y, largeur, …)`, `L.crumble(x, y, largeur)` ; `L.liquid(x0, x1, y0, y1)`.
+2. **Tout mur se grimpe**, sans pouvoir. Pour un mur infranchissable : `K.objet(L.solid(...))["props"]["grip"] = False`.
+3. Un levier **inverse** ses cibles : deux leviers sur une porte passent par `L.circuit(x, y, porte, need=1)`. Une plaque ne donne
+   pas son nom à un circuit : passer par un événement avec `"params": {"by": plaque}`.
+4. Un levier à chrono n'agit pas sur une `damage_zone`, et `open` **éteint** un laser.
+5. Une `combat_zone` descend jusqu'à `R.F` (c'est le centre de Nova qui compte) et commence 2 ou 3 tuiles après la porte.
+6. Ne pas viser un objet gardé (éclat, cœur, coffre…) par `targets` : il change de nom. Un événement, lui, suit.
+7. Ne jamais compter des éclats pour ouvrir une porte : déjà pris, ils ne reviennent pas. Compter des `energy_orb`.
+8. Les `health_orb` d'une salle typée sont toutes écrites ; ailleurs dans le monde, une sur deux disparaît à l'enregistrement.
+9. `hit_block` : seulement `brick`, `vine` ou `health` ; ses éclats et ses cœurs reviendraient sans fin.
+10. `color_switch` bascule tous les blocs du monde, `color_key` ouvre toutes les portes de sa couleur.
+11. Les coffres et les clés tirés au sort (`outremonde_om_objets.py`) ne vont jamais dans une salle typée. Un type qui donne un
+    coffre pose lui-même un `om_coffre`, et sa clé doit exister ailleurs dans la même livraison.
+12. Un passage ajouté plus tard à une grande salle livrée demande sa place libre : une porte à mi-hauteur, 7 colonnes le long du mur
+    jusqu'en bas. Un type qui réserve tout son bord ferme ce côté aux voisines suivantes.
+13. `L.shards_line` posée à `R.F - 1.5` se ramasse en courant ; plus haut, Nova en manque la moitié.
+14. Une course : 9,4 tuiles par seconde. Double saut : 6,4 tuiles. Un trou sans aide : 10 tuiles au plus.
+15. Tout texte lisible par le joueur a son anglais dans `data/i18n/en.json`.
 
 ---
 

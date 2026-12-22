@@ -23901,6 +23901,9 @@
     "pétales": "petals",
     "L'Outremonde : le bestiaire des Sables creux — huit créatures inédites (Bêchon, Crissel, Portejarre, Enlisard, Sillonnier, Gouttambre, Voilesel, Fumerose), chacune avec son attaque et ses animations, et sept tirs inédits": "The Otherworld: the Hollow Sands bestiary — eight new creatures (Trowelkin, Saltharp, Urnback, Mirekin, Furrowstilt, Amberdrop, Saltveil, Dustrose), each with its own attack and animations, and seven new shots",
     "Outremonde : la gardienne des Sables creux, La Reine des sables — trois phases, huit attaques, jamais un giga-boss": "Otherworld: the guardian of the Hollow Sands, The Queen of the Sands — three phases, eight attacks, never a giga-boss",
-    "Éditeurs : ces créatures sont rangées dans le dossier « Outremonde › Sables creux » ; la région des Sables creux elle-même s'ouvrira dans une prochaine version": "Editors: these creatures are filed under \"Otherworld › Hollow Sands\"; the Hollow Sands region itself will open in a later version"
+    "Éditeurs : ces créatures sont rangées dans le dossier « Outremonde › Sables creux » ; la région des Sables creux elle-même s'ouvrira dans une prochaine version": "Editors: these creatures are filed under \"Otherworld › Hollow Sands\"; the Hollow Sands region itself will open in a later version",
+    "Un levier à compte à rebours ne tient sa porte que quelques secondes : repère le chemin avant de le tirer.": "A timed lever holds its door for only a few seconds: find your path before you pull it.",
+    "Derrière une porte à compte à rebours, un second levier la garde ouverte.": "Behind a timed door, a second lever keeps it open.",
+    "Toucher une balise rend tous les cœurs, et c'est là que Nova revient après une chute.": "Touching a beacon restores all hearts, and it is where Nova comes back after a fall."
   }
 }
