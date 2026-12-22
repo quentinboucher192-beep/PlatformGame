@@ -8,10 +8,16 @@
 #include "game/enemies/EnemyMechanics.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/entities/Entities.h"
+#include "game/outremonde/Partie.h"
 
 namespace cosmic {
 
 void stepWorld(GameWorld& world, const InputFrame& frame, float dt) {
+    // 2.192, L'Outremonde: the order of this step (an object used, a purchase…), applied before the step; an order
+    // given from the pause or a shop (kCommandStill) is the whole step: nothing else is simulated.
+    outremonde::Partie* const om = world.outremonde.get();
+    if (om && frame.command) om->ordre(world, frame.command);
+    if (om && (frame.command & InputFrame::kCommandStill)) return;
     if (world.powerOffer()) {
         if (frame.choice == 0) return;
         world.resolvePowerOffer(frame.choice);
@@ -24,6 +30,7 @@ void stepWorld(GameWorld& world, const InputFrame& frame, float dt) {
     }
     // 2.91: the marks of a training run, read after the step (never part of the simulation).
     if (frame.flags & InputFrame::kMarkFlags) world.noteMarks(frame.flags);
+    if (om) om->apresPas(world, frame);  // 2.192: shards picked up, a life lost, the quick object
 }
 
 void stepTeam(GameWorld& world, const InputFrame* frames, int count, float dt) {

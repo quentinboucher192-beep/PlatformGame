@@ -1,5 +1,7 @@
 #include "game/gameplay/Hud.h"
 
+#include "ui/screens/OutremondeHud.h"
+
 #include <algorithm>
 #include <format>
 #include <cmath>
@@ -471,7 +473,9 @@ Rect Hud::area(UIContext& ui, const GameWorld& w, HudElement e, const Place& p) 
             return {o.x - S(6), o.y - S(6), std::max(static_cast<float>(n) * S(72) - S(18) + textW + S(12), relicW + S(6)),
                     S(54) + S(36) + S(10) + (relicW > 0.0f ? S(46) : 0.0f)};
         }
-        case HudElement::Collectibles: return {o.x - S(153), o.y - S(8), S(306), S(50)};
+        case HudElement::Collectibles:
+            if (w.outremonde) return outremonde::hudZone(ui, w, o, k);  // 2.192: lives, shards toward a life, purse
+            return {o.x - S(153), o.y - S(8), S(306), S(50)};
         case HudElement::Timer: return {o.x - S(274), o.y - S(4), S(278), S(182)};
         case HudElement::Progress: return {o.x - p.width * 0.5f - S(36), o.y - S(50), p.width + S(36) + S(104), S(108)};
         case HudElement::Boss: return {o.x - S(456), o.y - S(44), S(912), S(78)};
@@ -859,6 +863,10 @@ void Hud::drawTimer(UIContext& ui, GameWorld& w, const LevelRecord* record, Vec2
 
 void Hud::drawCollectibles(UIContext& ui, GameWorld& w, Vec2 o, float k) {
     auto S = [&](float v) { return ui.s(v) * k; };
+    if (w.outremonde) {
+        outremonde::hudDessiner(ui, w, o, k, time_);  // 2.192: lives, shards toward a life, purse, quick object
+        return;
+    }
     const RunStats& s = w.stats();
     // Nothing to collect in this level (the Outremonde's shards taken on earlier visits are no longer in it, still counted).
     if (s.totalShards == 0 && s.totalRelics == 0 && exploration_.shardsBefore == 0) return;

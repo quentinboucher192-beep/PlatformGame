@@ -1,0 +1,111 @@
+#pragma once
+
+// L'Outremonde, étape 2: what stands in the world for the objects — a chest to open with a key (om_coffre), an object
+// lying there (om_objet), the bag left where Nova lost her last life (om_sac), a shop's keeper (om_marchand). Placed by
+// tools/levelgen/outremonde.py (never by the level editor: these types are not in its list); they act through the
+// world's Partie (GameWorld::outremonde) and do nothing without one.
+
+#include <map>
+
+#include "game/gameplay/EntityFactory.h"
+#include "game/gameplay/entities/Entities.h"
+#include "game/outremonde/Objets.h"
+#include "game/outremonde/Outremonde.h"
+
+namespace cosmic::outremonde {
+
+inline constexpr const char* kCoffre = "om_coffre";
+inline constexpr const char* kObjet = "om_objet";
+inline constexpr const char* kSacTombe = "om_sac";
+inline constexpr const char* kMarchand = "om_marchand";
+/// The crown of stars Nova wears at 99 lives: one per world, it follows her (added by appliquerObjets, never saved).
+inline constexpr const char* kCouronne = "om_couronne";
+/// The event a keeper emits when Nova talks to it (source: its object): the scene opens the shop.
+inline constexpr const char* kOuvrirBoutique = "boutique";
+
+/// The types above, given to the world's factory (EntityFactory::registry).
+void declarer(std::map<std::string, EntityFactory::Creator>& registry);
+/// keptOnceTaken: a chest opened and an object taken stay so.
+bool objetGarde(const LevelObject& o);
+/// A chest opened stays in the world, open (apply() removes the rest of what was taken).
+bool resteVisible(const LevelObject& o);
+/// The end of apply(): the chests opened marked so, the bags left on the ground put where they fell.
+void appliquerObjets(LevelData& level, const Save& s);
+/// What a chest holds: [[object, count], …] of its « butin ».
+std::vector<Pile> butin(const LevelObject& coffre);
+
+class CoffreEntity : public LevelEntity {
+public:
+    using LevelEntity::LevelEntity;
+    void init(GameWorld& w) override;
+    void fixedUpdate(GameWorld& w, float dt) override;
+    void render(RenderContext& ctx) override;
+    bool interactable() const override { return !ouvert_; }
+    void interact(GameWorld& w) override;
+    const char* interactPrompt() const override { return "Ouvrir"; }
+    bool ouvert() const { return ouvert_; }
+
+private:
+    AnimatedSprite sprite_;
+    std::string sorte_;
+    bool ouvert_ = false;
+};
+
+class ObjetEntity : public LevelEntity {
+public:
+    using LevelEntity::LevelEntity;
+    void init(GameWorld& w) override;
+    void fixedUpdate(GameWorld& w, float dt) override;
+    void render(RenderContext& ctx) override;
+    bool wantsPlayerOverlap() const override { return true; }
+    void onPlayerEnter(GameWorld& w) override;
+
+private:
+    AnimatedSprite sprite_;
+    float clock_ = 0.0f, retry_ = 0.0f;
+};
+
+class SacTombeEntity : public LevelEntity {
+public:
+    using LevelEntity::LevelEntity;
+    void init(GameWorld& w) override;
+    void fixedUpdate(GameWorld& w, float dt) override;
+    void render(RenderContext& ctx) override;
+    bool wantsPlayerOverlap() const override { return true; }
+    void onPlayerEnter(GameWorld& w) override;
+
+private:
+    AnimatedSprite sprite_;
+    float retry_ = 0.0f;
+};
+
+class MarchandEntity : public LevelEntity {
+public:
+    using LevelEntity::LevelEntity;
+    void init(GameWorld& w) override;
+    void fixedUpdate(GameWorld& w, float dt) override;
+    void render(RenderContext& ctx) override;
+    bool wantsPlayerOverlap() const override { return true; }
+    bool interactable() const override { return boutique_ >= 0; }
+    void interact(GameWorld& w) override;
+    const char* interactPrompt() const override { return "Acheter"; }
+
+private:
+    AnimatedSprite sprite_;
+    int boutique_ = -1;
+};
+
+class CouronneEntity : public LevelEntity {
+public:
+    using LevelEntity::LevelEntity;
+    void init(GameWorld& w) override;
+    void fixedUpdate(GameWorld& w, float dt) override;
+    void render(RenderContext& ctx) override;
+    bool portee() const { return portee_; }
+
+private:
+    AnimatedSprite sprite_;
+    bool portee_ = false;  // worn at this step
+};
+
+}  // namespace cosmic::outremonde

@@ -55,6 +55,9 @@ struct Save {
     CompanionsSave companions;        // étape 5 (key « companions »): the treats each companion ate, its role's level
     Json extra;          // the file as read: the keys this version does not know (a later step's) go back as they are
     bool newer = false;  // a later version's file: read as far as understood, never written over
+    /// Étape 2 (game/outremonde/Partie.h, Etat): lives, purse, bag, chests opened — kept as read, checked by
+    /// Etat::fromJson; absent in an older save: the state of a first visit.
+    Json objets;
 
     Json toJson() const;
     /// A damaged or hostile file gives what can be read of it (each field checked, the rest dropped).

@@ -550,7 +550,6 @@ balayage
 boucle
 cadran_sentinelle
 chiffres
-gel
 heure
 minute
 rebours
@@ -604,10 +603,7 @@ line
 innomme
 montee_innomme
 lois
-colonne
 immobile
-page
-sceau
 tend
 travaille
 # Nom de la vue du Titan (ui/screens/RaidTitanScene.cpp) : « rien de secret n'y figure » des notes de la 2.133 fait passer « figure » pour un mot français
@@ -695,3 +691,15 @@ rect
 balance
 com{0}
 outremonde
+annonce
+bois
+bourse
+cases
+passe
+pile
+piles
+rapide
+sac
+sac{0}
+usage
+Éj

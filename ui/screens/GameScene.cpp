@@ -31,6 +31,9 @@
 #include "ui/screens/BossStoryScene.h"
 #include "ui/screens/DeviceLostUi.h"
 #include "ui/screens/PauseScene.h"
+#include "game/outremonde/ObjetsMonde.h"
+#include "game/outremonde/Partie.h"
+#include "ui/screens/OutremondeScreens.h"
 #include "ui/screens/PowerChoiceScene.h"
 #include "ui/screens/ResultsScene.h"
 #include "ui/screens/TutorialScenes.h"
@@ -1261,6 +1264,9 @@ void GameScene::restart() {
     }
     if (opt_.outremonde) {
         // 2.191: back to the last checkpoint, with everything found (the level made again from the save).
+        // 2.192: … or to the Seuil when the last life was lost, or a stone of return used (Partie::suite).
+        omAgain_ = true;
+        if (omPartie_ && omPartie_->suite() == outremonde::Partie::Suite::Seuil) omSave_.balise.clear();
         outremondeSave();
         PlayOptions o;
         o.level = opt_.level;  // as built (the save is applied to level_ only): the file is not read again at each fall
@@ -2725,6 +2731,10 @@ void GameScene::outremondePrepare() {
     opt_.spawn = st.spawn;
     omHearts_ = st.hearts;
     omShards_ = st.shards;
+    // Étape 2: lives, purse, bag (a save of before: the shards taken are the purse).
+    omPartie_ = std::make_shared<outremonde::Partie>();
+    omPartie_->etat = outremonde::Etat::fromJson(omSave_.objets, st.shards);
+    if (omPartie_->etat.auSeuil) opt_.spawn.reset();  // a stone of return: the Seuil, this once
 }
 
 void GameScene::outremondeStart() {
@@ -2732,6 +2742,8 @@ void GameScene::outremondeStart() {
     Player& pl = world_->player();
     pl.bonusHealth = omHearts_;
     pl.health = pl.maxHealth();
+    world_->outremonde = omPartie_;
+    omPartie_->demarrer(*world_, omHearts_);  // étape 2: 3 hearts and the crystal hearts taken, what the arrival tells
     explored_.reset(level_.bounds);
     if (omSave_.mapCols == explored_.cols && omSave_.mapRows == explored_.rows && omSave_.map.size() == explored_.seen.size()) {
         explored_.seen = omSave_.map;
@@ -2757,6 +2769,8 @@ void GameScene::outremondeEvent(const std::string& source, const std::string& tr
     } else if (trigger == "checkpoint" && omSave_.balise != source) {
         omSave_.balise = source;
         changed = true;
+    } else if (trigger == outremonde::kOuvrirBoutique) {
+        if (const LevelObject* o = level_.findObject(source)) omShop_ = outremonde::Catalogue::jeu().rangBoutique(o->propStr("boutique"));
     }
     if (changed) outremondeSave();
 }
@@ -2796,9 +2810,40 @@ void GameScene::outremondeUpdate(float dt) {
     ex.shardsBefore = omShards_;
     hud_.setExploration(std::move(ex));
     omCompanions_.update(*world_, dt);
+    outremondeFollow();
+    if (omShop_ >= 0 && !ended_ && !omAgain_) {
+        g_.app.pushScene(makeOutremondeBoutique(g_, *this, omShop_));  // the world waits under it
+        omShop_ = -1;
+    }
 }
 
+void GameScene::outremondeFollow(bool top) {
+    if (!omPartie_ || !world_) return;
+    if (omPartie_->prendModifie()) {
+        omSave_.objets = omPartie_->etat.toJson();
+        outremondeSave();
+    }
+    // A life lost (the last balise), the last one or a stone of return (the Seuil): the world made again from the save.
+    // (Asked from a screen over the game — the pause, a shop: that screen closes itself first, see outremondeLeaving().)
+    // (A life lost: GameScene::fixedUpdate sees Nova hidden once her fall is over, and calls the same restart().)
+    if (omPartie_->suite() == outremonde::Partie::Suite::Retour && !omAgain_ && !ended_ && top && !g_.app.stackChangePending()) {
+        ended_ = true;
+        restart();
+    }
+}
+
+void GameScene::outremondeOrder(uint32_t command) {
+    if (!omPartie_ || !world_ || omAgain_) return;
+    InputFrame frame;
+    frame.command = command | InputFrame::kCommandStill;  // the whole step: nothing else of the world moves
+    stepWorld(*world_, frame, kSimDt);
+    outremondeFollow(false);
+}
+
+bool GameScene::outremondeLeaving() const { return omAgain_ || (omPartie_ && omPartie_->suite() != outremonde::Partie::Suite::Aucune); }
+
 void GameScene::outremondeSave() {
+    if (omPartie_) omSave_.objets = omPartie_->etat.toJson();  // 2.192: lives, purse, bag
     omSave_.mapCols = explored_.cols;
     omSave_.mapRows = explored_.rows;
     omSave_.map = explored_.seen;
