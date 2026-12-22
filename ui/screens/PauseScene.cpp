@@ -123,6 +123,8 @@ void PauseScene::render(float /*alpha*/) {
         h.chipColor = kAmber;
     } else if (game_.tutorial()) {
         h.chip = "Didacticiel";
+    } else if (game_.inOutremonde()) {
+        h.chip = "Outremonde";
     } else if (game_.editorTest()) {
         h.chip = "Test de l'éditeur";
     } else if (game_.challenge()) {
@@ -136,7 +138,7 @@ void PauseScene::render(float /*alpha*/) {
     if (world) {
         h.level = world->level().name;
         h.levelVerbatim = game_.workshop();  // a level made in the editor or imported: its name as written
-        h.clock = LevelTimer::format(world->timer().elapsed());
+        if (!game_.inOutremonde()) h.clock = LevelTimer::format(world->timer().elapsed());  // 2.191: no run to time there
         float d = 0.0f;
         if (game_.recordSplitDelta(d)) {
             h.hasDelta = true;
@@ -150,15 +152,16 @@ void PauseScene::render(float /*alpha*/) {
     ui.pushId("pause");
     menu_.begin(ui, g_.app.input(), spec, t_, dt, mo);
     // The actions.
-    menu_.resume("Le chrono repart où il s'est arrêté");
+    menu_.resume(game_.inOutremonde() ? "L'exploration reprend où elle s'est arrêtée" : "Le chrono repart où il s'est arrêté");
     {
         std::vector<std::string> choices;
         const int sp = startPosChoice();
         if (sp > 0) choices = {"Segment", "Startpos"};
         else restartChoice_ = 0;
         const std::string help = game_.sectionTraining() ? "Nouvel essai, depuis le début du segment"
-                                 : game_.bossTraining() ? "Le combat reprend depuis le début"
-                                                        : "Le chrono repart de zéro, au début du niveau";
+                                 : game_.bossTraining()  ? "Le combat reprend depuis le début"
+                                 : game_.inOutremonde()  ? "À la dernière balise, avec tout ce qui a été trouvé"
+                                                         : "Le chrono repart de zéro, au début du niveau";
         if (menu_.restart(help, choices, restartChoice_)) {
             g_.app.popScene();
             if (game_.sectionTraining()) game_.restartFrom(restartChoice_ == 1 ? sp : 0);
@@ -177,6 +180,9 @@ void PauseScene::render(float /*alpha*/) {
         } else if (game_.tutorialReplay()) {
             label = "Retour à l'administration";  // 2.81: an administrator's replay (nothing kept)
             consequence = "Rien n'est gardé";
+        } else if (game_.inOutremonde()) {
+            label = "Retour à la carte";  // 2.191: saved as it goes, nothing to confirm
+            consequence = "Tout ce qui a été trouvé est gardé";
         } else if (game_.tutorial()) {
             label = "Passer le didacticiel";  // 2.64
             armed = "Confirmer : passer le didacticiel";
@@ -227,7 +233,10 @@ void PauseScene::drawRunTab() {
     if (world) {
         const RunStats& s = world->stats();
         std::vector<PauseMenu::Chip> chips;
-        if (s.totalShards > 0) chips.push_back({3, Color::white(), std::to_string(s.shards) + "/" + std::to_string(s.totalShards), "éclats"});
+        const Hud::Exploration& ex = game_.exploration();  // 2.191: L'Outremonde (nothing elsewhere)
+        if (ex.total > 0) chips.push_back({10, Color{120, 230, 140, 255}, std::to_string(ex.visited) + "/" + std::to_string(ex.total), "salles"});
+        if (s.totalShards + ex.shardsBefore > 0)
+            chips.push_back({3, Color::white(), std::to_string(s.shards + ex.shardsBefore) + "/" + std::to_string(s.totalShards + ex.shardsBefore), "éclats"});
         if (s.totalRelics > 0)  // 2.174
             chips.push_back({4, Color{255, 217, 138, 255}, std::to_string(s.relics) + "/" + std::to_string(s.totalRelics), "reliques"});
         chips.push_back({5, Color{190, 150, 255, 255}, std::to_string(s.deaths), s.deaths > 1 ? "morts" : "mort"});

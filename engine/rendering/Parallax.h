@@ -32,6 +32,8 @@ class ParallaxBackground {
 public:
     void load(ResourceManager& res, const std::vector<ParallaxLayerDef>& layers, float referenceY);
     void update(float dt) { time_ += dt; }
+    /// The world height the layers were drawn around (a world taller than a level: the room's, not the level's).
+    void setReferenceY(float y) { referenceY_ = y; }
     /// Draws background (foreground=false) or foreground layers for the given view.
     void render(Renderer& r, const WorldView& view, bool foreground) const;
     bool empty() const { return layers_.empty(); }

@@ -5,6 +5,7 @@
 #include <format>
 #include <cmath>
 #include <future>
+#include <optional>
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/Random.h"
@@ -172,6 +173,7 @@ public:
         ui.popId();
         // Enter with nothing focused (a click elsewhere): the planet chosen.
         if (n > 0 && !ui.hasFocus() && in.menuPressed(Action::MenuConfirm)) open();
+        if (portalOpen_ && in.menuPressed(Action::MenuTabNext)) enterPortal();
         title_.draw(ui, "SYSTÈME KEPLER-VOSS", {L.title.x, L.title.center().y}, 44.0f * u, L.title.w, Align::Left, t_, mo, u);
         {
             // 2.172: the campaign's medal stars and secret relics, counted over every world.
@@ -184,10 +186,10 @@ public:
                      Color{140, 152, 186, 255}, Align::Left, FontFace::Body, VAlign::Middle);
         }
         const float gh = 24.0f * u;
-        cstyle::hintBar(ui,
-                        {{Action::MenuLeft, "/", 6.0f * u}, {Action::MenuRight, "Changer de planète"}, {Action::MenuConfirm, "Explorer"},
-                         {Action::MenuBack, "Menu principal"}},
-                        {L.hints.x, L.hints.center().y}, gh, 28.0f * u, L.hints.w);
+        std::vector<cstyle::Hint> hints{{Action::MenuLeft, "/", 6.0f * u}, {Action::MenuRight, "Changer de planète"}, {Action::MenuConfirm, "Explorer"}};
+        if (portalOpen_) hints.push_back({Action::MenuTabNext, "Outremonde"});
+        hints.push_back({Action::MenuBack, "Menu principal"});
+        cstyle::hintBar(ui, hints, {L.hints.x, L.hints.center().y}, gh, 28.0f * u, L.hints.w);
         if (backAct || ui.backPressed()) g_.app.switchScene(makeMainMenu(g_));
         ui.end();
     }
@@ -200,11 +202,14 @@ public:
         auto dust = g_.app.resources().texture("ui/map/portal_dust.png", false);
         if (!ring || !dust) return;
         const int have = std::min(g_.progression.campaignRelics(g_.content), Progression::kPortalRelics);
-        const std::string line = have >= Progression::kPortalRelics
-                                     ? std::format("{} / {} reliques · ouverture prochainement", have, Progression::kPortalRelics)
-                                     : std::format("Reliques {} / {}", have, Progression::kPortalRelics);
+        const bool earned = have >= Progression::kPortalRelics;
+        portalOpen_ = earned || g_.online.isAdmin();  // 2.191: an administrator tries it before having the relics
+        const std::string name = portalOpen_ ? "L'OUTREMONDE" : "???";
+        const std::string line = earned        ? std::string("Le portail est ouvert")
+                                 : portalOpen_ ? std::format("Reliques {} / {} · essai administrateur", have, Progression::kPortalRelics)
+                                               : std::format("Reliques {} / {}", have, Progression::kPortalRelics);
         const float ps = L.map.h * 0.17f, room = std::min(L.map.w * 0.4f, ps * 2.4f);
-        const float f1 = ui.fitFont("???", FontFace::Bold, 15.0f * L.unit / ui.scale(), room, 0.7f);
+        const float f1 = ui.fitFont(name, FontFace::Bold, 15.0f * L.unit / ui.scale(), room, 0.7f);
         const float f2 = ui.fitFont(line, FontFace::Body, 14.0f * L.unit / ui.scale(), room, 0.6f);
         const float textH = ui.s(f1) + ui.s(f2) + ui.s(10);
         const Vec2 c{L.map.right() - std::max(ps * 0.85f, room * 0.5f) - ui.s(8), L.map.bottom() - ui.s(8) - textH - ps * 0.6f};
@@ -223,17 +228,34 @@ public:
             }
         };
         puffs(false);
-        const float spin = t_ * 4.0f;  // only its shadow: dark, a faint violet rim
-        r.drawTexture(*ring, nullptr, Rect::fromCenter(c, {ps * 1.04f, ps * 1.04f}), Color{120, 90, 200, 90}, BlendMode::Alpha, false, false, spin);
+        const float spin = t_ * 4.0f;  // only its shadow: dark, a faint violet rim (lit once open, brighter under the mouse)
+        const Rect hit = Rect::fromCenter({c.x, c.y + textH * 0.5f}, {std::max(ps * 1.2f, room), ps * 1.2f + textH});
+        const bool hover = L.map.contains(ui.input().mousePos()) && hit.contains(ui.input().mousePos());
+        const uint8_t rim = portalOpen_ ? (hover ? 255 : static_cast<uint8_t>(170 + 60 * std::sin(t_ * 2.0f))) : 90;
+        if (portalOpen_) r.drawGlow(c, ps * 1.1f, Color{150, 110, 255, static_cast<uint8_t>(hover ? 120 : 70)});
+        r.drawTexture(*ring, nullptr, Rect::fromCenter(c, {ps * 1.04f, ps * 1.04f}), Color{120, 90, 200, rim}, BlendMode::Alpha, false, false, spin);
         r.drawTexture(*ring, nullptr, Rect::fromCenter(c, {ps, ps}), Color{10, 8, 18, 255}, BlendMode::Alpha, false, false, spin);
         puffs(true);
         float ty = c.y + ps * 0.6f + ui.s(4);
         {
-            i18n::Verbatim verbatim;  // not a word
-            ui.label("???", {c.x, ty}, f1, Color{200, 185, 230, 255}, Align::Center, FontFace::Bold);
+            std::optional<i18n::Verbatim> verbatim;  // « ??? » is not a word
+            if (!portalOpen_) verbatim.emplace();
+            ui.label(name, {c.x, ty}, f1, Color{200, 185, 230, 255}, Align::Center, FontFace::Bold);
         }
         ty += ui.s(f1) + ui.s(6);
         ui.label(ui.elide(line, FontFace::Body, f2, room), {c.x, ty}, f2, Color{255, 217, 138, 255}, Align::Center, FontFace::Body);
+        if (hover && ui.mouseClicked(hit)) enterPortal();
+    }
+
+    /// 2.191: L'Outremonde, behind the portal (its relics gathered, or an administrator).
+    void enterPortal() {
+        auto scene = portalOpen_ ? makeOutremonde(g_) : nullptr;
+        if (!scene) {
+            g_.uiSound("ui_error");
+            return;
+        }
+        g_.uiSound("ui_confirm");
+        g_.app.switchScene(std::move(scene), 0.6f);
     }
 
     void select(int i) {
@@ -371,6 +393,7 @@ private:
     int selected_ = 0;
     float t_ = 0.0f, dt_ = 0.0f;
     float zoom_ = 0.9f;
+    bool portalOpen_ = false;  // drawPortal: L'Outremonde can be entered
     cstyle::PlanetScenery scenery_;
     cstyle::ChromeText title_;
     cstyle::HoloCard card_;

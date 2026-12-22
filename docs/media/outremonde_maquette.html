@@ -1,0 +1,623 @@
+<title>L'Outremonde</title>
+<meta name="claude:search" content="Maquette de conception du monde caché de COSMIC PLATFORMER : un monde immense à explorer pendant environ 500 heures, avec carte interactive, régions, formes de Nova, pouvoirs à débloquer, vies, inventaire et coffres, boutiques, base à construire, compagnons et boss. Page sombre et dorée, façon carnet de conception de jeu de plateforme d'exploration.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0a1d;--bg2:#120f28;--panel:#1a1636;--line:#2e2858;--ink:#eeeaff;--dim:#a8a0cf;--gold:#f2c36b;--cyan:#39f0d8;--red:#ff5d73;--green:#6fd58a}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
+h1,h2,h3{font-family:"Chakra Petch",system-ui,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(38px,6vw,58px);color:var(--gold)}
+h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:.35em}
+h3{font-size:19px;margin-bottom:.25em}
+p{margin:.4em 0 .9em;max-width:70ch}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+.alt{background:var(--bg2)}
+.lead{font-size:18px;color:var(--dim)}
+.scroll{overflow-x:auto;display:flex;gap:6px;padding:8px 0;scrollbar-width:thin}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border:1px solid var(--line);border-radius:999px;font-weight:600;font-size:14px}
+.scroll a:hover,.scroll a:focus-visible{border-color:var(--gold);color:var(--gold)}
+nav.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:rgba(12,10,29,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+html{scroll-padding-top:72px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.mapwrap{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#06050f}
+#map{display:block;width:100%;aspect-ratio:16/9;cursor:crosshair;touch-action:manipulation}
+.maptools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button{font:inherit;font-weight:700;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--gold)}
+button:focus-visible,a:focus-visible,.slot:focus-visible,.cell:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+button[aria-pressed=true]{background:var(--gold);color:#1a1300;border-color:var(--gold)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.info{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:72px}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--dim);margin-top:8px}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:3px;display:inline-block}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin-top:18px}
+.fig{background:var(--panel);border-radius:12px;padding:12px 14px}
+.fig b{display:block;font-family:"Chakra Petch",sans-serif;font-size:30px;color:var(--gold);line-height:1.1}
+.fig span{color:var(--dim);font-size:14px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;counter-reset:s}
+.step{background:var(--panel);border-radius:12px;padding:14px;position:relative}
+.step b{color:var(--cyan);display:block;font-size:17px;margin-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card .tag{font-size:13px;color:var(--dim)}
+.card .need{font-size:14px;margin-top:6px}
+.card .need b{color:var(--gold)}
+.reg{border-top:4px solid var(--c)}
+.pill{display:inline-block;font-size:13px;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.07);margin:2px 4px 2px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.pix{image-rendering:pixelated}
+.forms{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.form{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:start}
+.form .pic{width:84px;height:84px;border-radius:12px;background:radial-gradient(circle at 50% 40%,#2c2560,#141131);display:grid;place-items:center;overflow:hidden}
+.ok{color:var(--green)}.no{color:var(--red)}
+.pw{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.pw img{width:44px;height:44px;border-radius:9px;background:#100d24}
+.pw small{color:var(--dim);display:block;font-size:14px}
+.order{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.order span{font-size:13px;padding:4px 9px;border-radius:8px;background:var(--panel);border-left:3px solid var(--c)}
+.hud{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--line)}
+.sim{display:grid;gap:10px}
+.lifebar{display:flex;flex-wrap:wrap;align-items:center;gap:14px;background:#0a0818;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.lifebar .grp{display:flex;align-items:center;gap:6px;font-weight:800}
+.prog{height:10px;width:140px;background:#2a244f;border-radius:6px;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#7de3ff,#39f0d8)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.log{font-size:15px;color:var(--dim);min-height:2.6em}
+.inv{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.slot{aspect-ratio:1;background:#0d0b20;border:1px solid var(--line);border-radius:9px;position:relative;display:grid;place-items:center;padding:0;min-height:0}
+.slot svg,.slot img{width:62%;height:62%}
+.slot .n{position:absolute;right:4px;bottom:1px;font-size:12px;font-weight:800;text-shadow:0 1px 2px #000}
+.slot.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.invhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0 6px;flex-wrap:wrap}
+.invhead b{font-family:"Chakra Petch",sans-serif;font-size:18px}
+.wallet{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:var(--cyan)}
+.shop{display:grid;gap:8px}
+.ware{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel);border-radius:10px;padding:8px 10px}
+.ware svg,.ware img{width:36px;height:36px}
+.ware small{display:block;color:var(--dim);font-size:13px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--dim);font-weight:600;font-size:14px}
+td.ic{width:44px}td.ic svg,td.ic img{width:32px;height:32px;display:block}
+.cat{font-family:"Chakra Petch",sans-serif;color:var(--gold);font-size:17px;padding-top:18px}
+.base{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:2px;background:linear-gradient(#1a1440,#2b1f4d);border-radius:12px;padding:8px;border:1px solid var(--line)}
+.cell{aspect-ratio:1;background:rgba(255,255,255,.03);border-radius:3px;border:0;padding:0;min-height:0;position:relative}
+.cell.floor{background:rgba(242,195,107,.16)}
+.cell.taken{background:transparent}
+.furn{position:absolute;display:grid;place-items:center;background:rgba(57,240,216,.12);border:1px solid rgba(57,240,216,.5);border-radius:6px;pointer-events:none;z-index:1}
+.furn svg{width:70%;height:70%}
+.basegrid{position:relative}
+.palette{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.palette button{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:6px 10px}
+.palette svg{width:22px;height:22px}
+.comp{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
+.comp svg{width:64px;height:64px}
+.role{font-weight:800}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(120px,240px) minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:15px}
+.bar .t{height:22px;background:#221d44;border-radius:6px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--gold);border-radius:6px}
+.bar b{text-align:right}
+.phase{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.phase .v{font-family:"Chakra Petch",sans-serif;color:var(--cyan);font-size:20px}
+.note{font-size:14px;color:var(--dim)}
+.verdict{background:linear-gradient(135deg,#2a1f55,#1a1636);border:1px solid var(--gold);border-radius:16px;padding:18px 20px}
+ul{margin:.3em 0 .8em;padding-left:1.2em}li{margin:.25em 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--dim)}.stack td:empty{display:none}.stack td.ic{padding-inline-start:0}.stack td.ic::before{display:none}.inv{grid-template-columns:repeat(4,minmax(0,1fr))}.bar{grid-template-columns:minmax(0,1fr) 56px}.bar .t{grid-column:1/-1;order:3}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<nav class="top"><div class="scroll in">
+<a href="#carte">Carte</a><a href="#principe">Principe</a><a href="#ecran">À l'écran</a><a href="#regions">Régions</a><a href="#formes">Formes</a><a href="#pouvoirs">Pouvoirs</a><a href="#vies">Vies</a><a href="#inventaire">Inventaire</a><a href="#objets">Objets</a><a href="#boutiques">Boutiques</a><a href="#base">Base</a><a href="#compagnons">Compagnons</a><a href="#boss">Boss</a><a href="#duree">500 heures</a><a href="#technique">Fabrication</a><a href="#avis">Mon avis</a>
+</div></nav>
+
+<section class="band" id="carte"><div class="in hero">
+<div>
+<h1>L'Outremonde</h1>
+<p class="lead">Le monde caché derrière le portail : un seul monde immense, sans écran de fin de niveau. Le but est d'en visiter le plus possible ; tout voir demande environ 500 heures.</p>
+</div>
+<div>
+<div class="mapwrap"><canvas id="map" aria-label="Carte de l'Outremonde : chaque petit carré est une salle, chaque couleur une région"></canvas></div>
+<div class="maptools" role="group" aria-label="Ce que montre la carte">
+<button id="m30" aria-pressed="true">Après 30 h de jeu</button><button id="m200" aria-pressed="false">Après 200 h</button><button id="mall" aria-pressed="false">Tout (500 h)</button><button id="mhid" aria-pressed="false">Montrer les salles cachées</button>
+</div>
+<div class="key"><span><i class="dot" style="background:#ff5d73"></i>Gardien de région</span><span><i class="dot" style="background:#ff9f43;border-radius:50%"></i>Boss errant ou caché</span><span><i class="dot" style="background:#39f0d8;border-radius:50%"></i>Sanctuaire (pouvoir ou forme)</span><span><i class="dot" style="background:#f2c36b"></i>Boutique</span><span><i class="dot" style="background:#fff"></i>Balise (sauvegarde, téléporteur)</span><span><i class="dot" style="border:1.5px dashed #ddd"></i>Salle cachée</span></div>
+<div class="info" id="mapinfo" aria-live="polite" style="margin-top:10px">Touche ou survole une salle pour voir ce qu'elle contient.</div>
+<p class="note">Carte d'exemple générée pour la maquette : la vraie sera produite par <code>tools/levelgen</code>, la même pour tous les joueurs.</p>
+</div>
+<div class="figs" id="figs"></div>
+</div></section>
+
+<section class="band alt" id="principe"><div class="in">
+<h2>Le principe : visiter, trouver, revenir</h2>
+<p>Pas de chrono ni de fin de niveau : le monde est fait de salles reliées entre elles, et le compteur d'exploration monte à chaque salle, coffre, secret ou boss trouvé. Chaque pouvoir ou forme obtenu ouvre des passages dans des salles déjà visitées : on revient souvent sur ses pas, avec de nouveaux moyens.</p>
+<div class="steps">
+<div class="step"><b>1. Explorer</b>Avancer de salle en salle, repérer les murs fissurés, les tuyaux trop étroits, les grilles, les plafonds trop hauts.</div>
+<div class="step"><b>2. Trouver</b>Coffres, éclats, objets, salles cachées, sanctuaires de pouvoirs et de formes.</div>
+<div class="step"><b>3. Débloquer</b>Un pouvoir ou une forme à la fois, gagné dans un sanctuaire ou sur un boss.</div>
+<div class="step"><b>4. Revenir</b>Les obstacles notés plus tôt s'ouvrent : la carte marque d'une flèche ceux que tu peux maintenant passer.</div>
+<div class="step"><b>5. Rentrer à la base</b>Déposer ses trouvailles dans les coffres, acheter, aménager, changer de compagnon.</div>
+</div>
+</div></section>
+
+<section class="band" id="ecran"><div class="in">
+<h2>Une partie à l'écran</h2>
+<p>L'interface de jeu dans l'Outremonde : en plus de la santé habituelle, les vies, les éclats vers la prochaine vie, la bourse, la forme et le compagnon.</p>
+<svg class="hud" id="hud" viewBox="0 0 960 470" role="img" aria-label="Maquette de l'écran de jeu dans l'Outremonde"></svg>
+</div></section>
+
+<section class="band alt" id="regions"><div class="in">
+<h2>12 régions et le Cœur</h2>
+<p>Chaque région a ses mécaniques (celles qui existent déjà dans le moteur), son gardien et ce qu'il faut pour y entrer. Plusieurs ordres de visite sont possibles : l'Archipel des lunes, par exemple, s'ouvre dès qu'on a le Planeur.</p>
+<div class="grid" id="regs"></div>
+</div></section>
+
+<section class="band" id="formes"><div class="in">
+<h2>Les formes de Nova</h2>
+<p>Huit formes, seulement dans l'Outremonde. On les gagne sur les gardiens ; on en change avec la touche Forme (roue des formes), n'importe où après la première. Chaque forme ouvre des passages précis et a ses limites, pour qu'aucune ne remplace les autres.</p>
+<div class="forms" id="forms"></div>
+</div></section>
+
+<section class="band alt" id="pouvoirs"><div class="in">
+<div>
+<h2>Les pouvoirs, un par un</h2>
+<p>On entre dans l'Outremonde avec seulement le saut et l'attaque : les 19 pouvoirs de la campagne se regagnent un par un, chacun dans un sanctuaire d'une région. Ils restent ceux du jeu (mêmes effets, mêmes icônes) ; chacun ouvre de nouveaux passages.</p>
+<p class="note">Ordre conseillé (d'autres ordres sont possibles) :</p>
+<div class="order" id="order"></div>
+</div>
+<div id="pws" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:24px;margin-top:10px"></div>
+</div></section>
+
+<section class="band" id="vies"><div class="in two">
+<div>
+<h2>Vies, cœurs et éclats</h2>
+<ul>
+<li><b>Les cœurs</b> sont la santé, comme dans la campagne : 3 au départ, jusqu'à 10 avec les réceptacles (un réceptacle entier, ou 4 fragments de réceptacle).</li>
+<li><b>Les vies</b> sont les essais : 5 au départ, 9 au maximum. On perd une vie quand les cœurs tombent à zéro, et on repart de la dernière balise touchée.</li>
+<li><b>Tous les 100 éclats ramassés : +1 vie.</b> Le compteur suit les éclats ramassés, pas ceux qu'on garde : dépenser en boutique ne retarde jamais la prochaine vie.</li>
+<li><b>Autres vies</b> : l'Étoile de vie (+1), la Plume du phénix (on se relève sur place, une fois), et la fontaine de la base remet les cœurs au maximum.</li>
+<li><b>À 0 vie</b> : retour au Seuil avec 5 vies ; on perd la moitié des éclats de la bourse et les objets du sac non déposés restent par terre, à récupérer là où on est tombé. La carte, les coffres de la base, les pouvoirs et les formes ne se perdent jamais.</li>
+</ul>
+</div>
+<div class="sim">
+<h3>Essaie la règle</h3>
+<div class="lifebar" id="lifebar"></div>
+<div class="btns"><button id="b10">Ramasser 10 éclats</button><button id="bhit">Prendre un coup</button><button id="bheal">Boire une fiole</button><button id="bstar">Utiliser une Étoile de vie</button><button id="breset">Recommencer</button></div>
+<div class="log" id="lifelog" aria-live="polite">5 vies, 3 cœurs, aucun éclat.</div>
+<p class="note">Les fioles et étoiles viennent du sac de l'inventaire ci-dessous : achète-en à la boutique pour les utiliser ici.</p>
+</div>
+</div></section>
+
+<section class="band alt" id="inventaire"><div class="in two">
+<div>
+<h2>Inventaire et coffres</h2>
+<p>Seulement dans l'Outremonde. Un sac de 24 cases (jusqu'à 48 avec les poches de la Forge), des coffres dans le monde à ouvrir avec des clés, et des coffres à poser dans sa base pour stocker. Chaque objet s'empile jusqu'à une limite (fioles par 10, matériaux par 99, clés par 20).</p>
+<p><b>Essaie :</b> touche un objet, puis une autre case (du sac ou du coffre) pour le déplacer ; sur une pile du même objet, il s'ajoute ; sur un autre objet, ils s'échangent.</p>
+<div class="info" id="iteminfo" aria-live="polite">Choisis un objet pour voir ce qu'il fait.</div>
+<p class="note">Le coffre lié : tous les coffres liés partagent le même contenu, où qu'ils soient dans le monde.</p>
+</div>
+<div>
+<div class="invhead"><b>Sac</b><span class="wallet" id="wallet1"></span><button id="sortbag">Trier</button></div>
+<div class="inv" id="bag"></div>
+<div class="invhead"><b id="chestname">Coffre en fer de la base</b></div>
+<div class="inv" id="chest"></div>
+</div>
+</div></section>
+
+<section class="band" id="objets"><div class="in">
+<h2>Tous les objets</h2>
+<p>Le catalogue complet de la maquette : où on les trouve et ce qu'ils coûtent en éclats quand une boutique les vend.</p>
+<div class="tablewrap"><table class="stack" id="items"><thead><tr><th></th><th>Objet</th><th>Effet</th><th>Où</th><th>Prix</th><th>Pile</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band alt" id="boutiques"><div class="in two">
+<div>
+<h2>Les boutiques</h2>
+<div class="grid" id="shops" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))"></div>
+<p class="note" style="margin-top:12px">Les éclats sont la monnaie. Les trésors se revendent à la Brocante. Un achat passe par les entrées de la partie (comme le choix d'un pouvoir), pour que les replays restent exacts.</p>
+</div>
+<div>
+<div class="invhead"><b>L'Épicerie de Lumen</b><span class="wallet" id="wallet2"></span></div>
+<div class="shop" id="shop"></div>
+<div class="log" id="shoplog" aria-live="polite"></div>
+</div>
+</div></section>
+
+<section class="band" id="base"><div class="in two">
+<div>
+<h2>Ta base</h2>
+<p>Un terrain dans le Seuil, à aménager avec les meubles achetés à la Brocante ou fabriqués à l'établi. Le terrain s'agrandit avec des plans trouvés sur les boss.</p>
+<ul id="furnlist"></ul>
+</div>
+<div>
+<h3>Essaie : choisis un meuble, puis une case du terrain</h3>
+<div class="basegrid"><div class="base" id="basegrid"></div></div>
+<div class="palette" id="palette" role="group" aria-label="Meubles"></div>
+<div class="log" id="baselog" aria-live="polite"></div>
+</div>
+</div></section>
+
+<section class="band alt" id="compagnons"><div class="in">
+<h2>Les compagnons d'aventure</h2>
+<p>Les compagnons du jeu prennent un rôle dans l'Outremonde. Un seul t'accompagne au début, deux plus tard (plan du « Second nid » sur le gardien de la Cité). Ils gagnent des niveaux avec les friandises : leur rôle devient plus fort, plus souvent.</p>
+<div class="grid" id="comps"></div>
+</div></section>
+
+<section class="band" id="boss"><div class="in two">
+<div>
+<h2>64 boss</h2>
+<div class="bars" id="bossbars"></div>
+<p class="note" style="margin-top:12px">Les errants passent d'une salle à l'autre : on peut les croiser n'importe où dans leur région. Les boss cachés ne se trouvent qu'au fond de salles cachées.</p>
+</div>
+<div class="tablewrap"><table class="stack" id="guards"><thead><tr><th>Gardien</th><th>Région</th><th>Récompense</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band alt" id="duree"><div class="in">
+<h2>Comment on arrive à 500 heures</h2>
+<p>Une estimation pour tout visiter, à 100 % : ce n'est pas du remplissage, chaque ligne est du contenu différent.</p>
+<div class="bars" id="hours"></div>
+<p class="note" style="margin-top:12px">Pour finir l'histoire (le Cœur) sans tout fouiller : environ 40 à 60 heures.</p>
+</div></section>
+
+<section class="band" id="technique"><div class="in two">
+<div>
+<h2>Comment le fabriquer</h2>
+<ul>
+<li><b>Un monde en salles</b> : chaque salle est un petit niveau ; le jeu charge celles autour de Nova et décharge les autres, sans écran de chargement et sans bloquer le jeu.</li>
+<li><b>Généré par <code>tools/levelgen</code></b> à partir de centaines de salles-modèles dessinées, avec des règles : chaque obstacle est marqué de la forme ou du pouvoir qu'il demande, et le générateur vérifie qu'on peut tout atteindre dans l'ordre.</li>
+<li><b>Le même monde pour tous</b> : on peut se donner des astuces et comparer sa carte.</li>
+<li><b>Sauvegarde</b> : salles vues, coffres ouverts, base, inventaire ; sur l'ordinateur, et sur le compte si on en a un. Tout se joue hors ligne.</li>
+<li><b>Simulation déterministe</b> : changer de forme, utiliser un objet ou acheter passe par les entrées de la partie ; nouvelle version de simulation.</li>
+<li><b>Classements</b> : pas de temps total (ça n'a pas de sens sur 500 h), mais le % exploré et des temps contre chaque boss.</li>
+</ul>
+</div>
+<div>
+<h3>Par étapes</h3>
+<div id="phases"></div>
+</div>
+</div></section>
+
+<section class="band alt" id="avis"><div class="in">
+<div class="verdict">
+<h2>Mon avis : oui, j'aime ce principe</h2>
+<p>C'est le bon usage du portail : la campagne apprend toutes les mécaniques, et l'Outremonde les mélange dans un grand monde ouvert où chaque nouveau moyen de se déplacer redonne envie de revenir partout. Les formes sont l'idée la plus forte : elles changent vraiment la manière de jouer.</p>
+<p><b>Ce qu'il faut surveiller :</b></p>
+<ul>
+<li>500 heures seulement si le contenu reste varié : une règle du générateur impose quelque chose de nouveau toutes les quelques salles (salle à énigme, coffre, secret, boss).</li>
+<li>La perte des vies ne doit pas punir l'exploration : rien de ce qui est trouvé ne se perd définitivement.</li>
+<li>C'est un très gros chantier : plusieurs versions, en commençant par une région jouable avec l'inventaire, les vies et une forme.</li>
+</ul>
+<p><b>À décider avec toi :</b> le nom (L'Outremonde est une proposition), combien de pouvoirs équipés à la fois, la règle exacte à 0 vie, et si on peut l'explorer en coop.</p>
+</div>
+</div></section>
+
+<script>
+{
+const SP=__SPRITES__;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- icons (24×24) ----------
+const SH={
+flask:'<path d="M9 3h6v2h-1v4.2l4.6 7.3A3 3 0 0 1 16 21H8a3 3 0 0 1-2.6-4.5L10 9.2V5H9z" fill="C1"/><path d="M7.3 15h9.4l1 1.6A1.6 1.6 0 0 1 16.3 19H7.7a1.6 1.6 0 0 1-1.4-2.4z" fill="C2"/>',
+star:'<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" fill="C1"/><path d="M12 6.5l1.5 3.2 3.4.5" fill="none" stroke="C2" stroke-width="1.3"/>',
+key:'<circle cx="7.5" cy="12" r="4" fill="none" stroke="C1" stroke-width="2.6"/><path d="M11.5 10.7h9v2.6h-2v2.5h-2.4v-2.5h-4.6z" fill="C1"/><circle cx="7.5" cy="12" r="1.3" fill="C2"/>',
+chest:'<rect x="3" y="9" width="18" height="11" rx="1.5" fill="C1"/><path d="M3 9a3 3 0 0 1 3-4h12a3 3 0 0 1 3 4z" fill="C2"/><rect x="10.5" y="10.5" width="3" height="4" rx=".8" fill="#ffe08a"/>',
+gem:'<path d="M6 4h12l4 5-10 12L2 9z" fill="C1"/><path d="M2 9h20M8 4l4 17 4-17" fill="none" stroke="C2" stroke-width="1"/>',
+map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="C1"/><path d="M9 4v14M15 6v14" stroke="C2" stroke-width="1.2"/><path d="M5 13l3-2 3 2 3-3 4 2" fill="none" stroke="#ff5d73" stroke-width="1.3" stroke-dasharray="1.6 1.4"/>',
+bomb:'<circle cx="11" cy="14" r="7" fill="C1"/><path d="M14 8l3-3" stroke="C2" stroke-width="2"/><circle cx="18" cy="4" r="1.8" fill="#ffb347"/><circle cx="8.5" cy="11.5" r="1.6" fill="rgba(255,255,255,.35)"/>',
+rope:'<ellipse cx="12" cy="13" rx="8" ry="6" fill="none" stroke="C1" stroke-width="3"/><ellipse cx="12" cy="13" rx="4" ry="2.8" fill="none" stroke="C2" stroke-width="2"/>',
+lantern:'<rect x="8" y="2" width="8" height="3" rx="1" fill="C2"/><rect x="7" y="6" width="10" height="13" rx="2" fill="C1"/><rect x="9.5" y="8" width="5" height="9" rx="1.5" fill="#fff3b0"/><rect x="8" y="19" width="8" height="2.5" rx="1" fill="C2"/>',
+shield:'<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="C1"/><path d="M12 5v14" stroke="C2" stroke-width="2"/>',
+feather:'<path d="M20 3C11 4 5 10 5 19l2 2c9 0 15-6 13-18z" fill="C1"/><path d="M5 21L16 8" stroke="C2" stroke-width="1.4"/>',
+compass:'<circle cx="12" cy="12" r="9" fill="C1"/><circle cx="12" cy="12" r="7" fill="C2"/><path d="M12 5l2 7-2 7-2-7z" fill="#ff5d73"/>',
+seed:'<path d="M12 21c-5 0-7-4-7-8 0-5 4-9 7-11 3 2 7 6 7 11 0 4-2 8-7 8z" fill="C1"/><path d="M12 6v12" stroke="C2" stroke-width="1.5"/>',
+bag:'<path d="M5 8h14l1 12H4z" fill="C1"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="C2" stroke-width="2"/>',
+orb:'<circle cx="12" cy="12" r="8" fill="C1"/><circle cx="9.5" cy="9.5" r="3" fill="C2"/>',
+cookie:'<circle cx="12" cy="12" r="8.5" fill="C1"/><circle cx="9" cy="9" r="1.3" fill="C2"/><circle cx="14.5" cy="11" r="1.3" fill="C2"/><circle cx="10.5" cy="15" r="1.3" fill="C2"/>',
+collar:'<circle cx="12" cy="10" r="7" fill="none" stroke="C1" stroke-width="3"/><circle cx="12" cy="18.5" r="3" fill="C2"/>',
+ore:'<path d="M4 17l3-8 6-3 6 4 1 7-8 3z" fill="C1"/><path d="M9 10l2 3 4-1" fill="none" stroke="C2" stroke-width="1.4"/>',
+log:'<rect x="3" y="8" width="18" height="8" rx="4" fill="C1"/><ellipse cx="18.5" cy="12" rx="2.5" ry="4" fill="C2"/>',
+bed:'<rect x="2" y="11" width="20" height="6" rx="1.5" fill="C1"/><rect x="3" y="8" width="6" height="4" rx="1.5" fill="C2"/><path d="M3 17v3M21 17v3" stroke="C1" stroke-width="2"/>',
+bench:'<rect x="2" y="8" width="20" height="4" rx="1" fill="C1"/><path d="M4 12v8M20 12v8" stroke="C1" stroke-width="2.4"/><path d="M8 3l4 4M16 3v4" stroke="C2" stroke-width="2"/>',
+greenhouse:'<path d="M3 20V10l9-6 9 6v10z" fill="C1" fill-opacity=".55" stroke="C2" stroke-width="1.5"/><path d="M8 20v-4c0-2 4-2 4 0M15 20v-4" stroke="#6fd58a" stroke-width="2" fill="none"/>',
+trophy:'<path d="M7 3h10v5a5 5 0 0 1-10 0z" fill="C1"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4" fill="none" stroke="C1" stroke-width="1.6"/><rect x="10.5" y="13" width="3" height="4" fill="C2"/><rect x="7" y="17" width="10" height="3" rx="1" fill="C2"/>',
+portal:'<ellipse cx="12" cy="12" rx="7" ry="9" fill="none" stroke="C1" stroke-width="3"/><ellipse cx="12" cy="12" rx="3.5" ry="5.5" fill="C2"/>',
+lamp:'<path d="M8 3h8l2 6H6z" fill="C2"/><rect x="11" y="9" width="2" height="9" fill="C1"/><rect x="7" y="18" width="10" height="3" rx="1" fill="C1"/>',
+plant:'<path d="M7 15h10l-1.5 6h-7z" fill="C2"/><path d="M12 15c0-5-3-7-6-7 0 4 3 7 6 7zm0 0c0-6 3-9 6-9 0 5-3 9-6 9z" fill="C1"/>',
+rug:'<rect x="2" y="9" width="20" height="8" rx="1" fill="C1"/><rect x="5" y="11" width="14" height="4" fill="none" stroke="C2" stroke-width="1.2"/>',
+fountain:'<path d="M3 15h18l-2 6H5z" fill="C1"/><path d="M12 15V7M12 7c-3 0-5 3-5 6M12 7c3 0 5 3 5 6" fill="none" stroke="C2" stroke-width="1.6"/>',
+statue:'<rect x="7" y="18" width="10" height="3" fill="C2"/><circle cx="12" cy="6" r="3" fill="C1"/><path d="M8 18l1-8h6l1 8z" fill="C1"/>',
+coin:'<circle cx="12" cy="12" r="8" fill="C1"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="C2" stroke-width="1.5"/>',
+book:'<rect x="5" y="3" width="14" height="18" rx="1.5" fill="C1"/><rect x="7" y="3" width="2" height="18" fill="C2"/>',
+battery:'<rect x="3" y="7" width="15" height="10" rx="2" fill="C1"/><rect x="18" y="10" width="2.5" height="4" fill="C1"/><rect x="5" y="9" width="8" height="6" fill="C2"/>',
+whistle:'<path d="M3 10h9a5 5 0 1 1-1 7H6a3 3 0 0 1-3-3z" fill="C1"/><circle cx="15" cy="14" r="2" fill="C2"/>',
+pocket:'<rect x="4" y="5" width="16" height="15" rx="3" fill="C1"/><path d="M4 10h16" stroke="C2" stroke-width="2"/><path d="M12 13v5M9.5 15.5h5" stroke="C2" stroke-width="2"/>',
+crown:'<path d="M3 18l1.5-10 4.5 4 3-7 3 7 4.5-4L21 18z" fill="C1"/><rect x="3" y="18" width="18" height="3" fill="C2"/>'};
+const ic=(s,c1,c2)=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SH[s].replace(/\bC1\b/g,c1).replace(/\bC2\b/g,c2||'rgba(0,0,0,.35)')}</svg>`;
+const sprite=(k,cls='pix')=>`<img class="${cls}" src="${SP[k]}" alt="">`;
+
+// ---------- items ----------
+const IT=[
+// cat, id, name, icon, colors | sprite, effect, where, price, stack
+['Soins et vies','fiole','Fiole de soin',['flask','#ff8fa3','#ff5d73'],'Rend 1 cœur.','Épicerie, coffres',30,10],
+['Soins et vies','gfiole','Grande fiole',['flask','#ffd0dc','#ff3b67'],'Rend tous les cœurs.','Épicerie, coffres en fer',120,5],
+['Soins et vies','etoile','Étoile de vie',['star','#ffe27a','#f2a33a'],'+1 vie (9 au plus).','Marchand errant, salles cachées',400,9],
+['Soins et vies','plume','Plume du phénix',['feather','#ff9f43','#ff5d73'],'À la perte d\'une vie, on se relève sur place avec 1 cœur. Une seule à la fois.','Marchand errant, boss cachés',600,1],
+['Soins et vies','recep','Réceptacle de cœur',{img:'heart_container'},'+1 cœur au maximum, pour toujours (10 au plus).','Gardiens, salles cachées',null,1],
+['Soins et vies','frecep','Fragment de réceptacle',['heart_frag','',''],'4 fragments font un réceptacle.','Coffres en cristal, énigmes',null,4],
+['Soins et vies','graine','Graine de vie',['seed','#8ee07a','#3d8a4a'],'À planter dans la serre de la base : donne une fiole par jour de jeu.','Racines suspendues, Jardins',80,20],
+['Exploration','lanterne','Lanterne',['lantern','#5b4a8f','#3a2e66'],'Éclaire autour de Nova. Obligatoire dans les Galeries de poussière.','Cartographe',250,1],
+['Exploration','corde','Corde',['rope','#d8b27a','#9c7442'],'Se fixe au bord d\'un puits : une descente sûre, qui reste pour les retours.','Épicerie',40,10],
+['Exploration','balise','Balise portable',['portal','#39f0d8','#1b7f75'],'Pose un point de réapparition où tu veux (une fois).','Cartographe',150,3],
+['Exploration','boussole','Boussole des secrets',['compass','#d8c27a','#2a244f'],'Vibre près d\'une salle cachée pendant 10 minutes de jeu.','Cartographe, coffres',80,5],
+['Exploration','carte','Carte de région',['map','#e8d9b0','#b59b62'],'Montre toutes les salles d\'une région, pas les cachées.','Cartographe',200,1],
+['Exploration','retour','Pierre de retour',['orb','#a78bfa','#ddd3ff'],'Ramène au Seuil, avec tout ce que tu portes.','Épicerie',60,5],
+['Clés','clebronze','Clé de bronze',['key','#d08a4a','#7a4a1e'],'Ouvre un coffre en bois verrouillé.','Partout',null,20],
+['Clés','cleargent','Clé d\'argent',['key','#d6dde8','#7d8aa0'],'Ouvre un coffre en fer.','Champions de salle, coffres',null,20],
+['Clés','clecristal','Clé de cristal',['key','#7de3ff','#2a9fc0'],'Ouvre un coffre en cristal (les meilleurs objets).','Salles cachées',null,20],
+['Clés','cleregion','Clé de région',['key','#f2c36b','#9c6a1e'],'Ouvre la porte du gardien de sa région.','Une par région, au bout d\'une énigme',null,1],
+['Clés','passe','Passe-partout',['key','#ff9fd0','#b04a86'],'Ouvre n\'importe quel coffre ou porte verrouillée, une fois.','Marchand errant',500,3],
+['Combat','bombe','Bombe',['bomb','#3a3560','#cfc8ff'],'Se lance, explose : dégâts et roche fissurée brisée.','Épicerie',25,20],
+['Combat','fgivre','Fiole de givre',['flask','#c9f2ff','#5ec8f0'],'Gèle les ennemis autour : ils deviennent des plateformes.','Épicerie, Lacs du dessous',50,10],
+['Combat','orbe','Orbe d\'énergie',{img:'health_orb'},'Recharge l\'énergie des pouvoirs.','Épicerie, ennemis',35,10],
+['Combat','charme','Charme de garde',['shield','#9fb3ff','#4a5fb0'],'Le compagnon pare un coup de plus pendant 5 minutes.','Forge d\'Ardoise',90,5],
+['Améliorations','poche','Poche de sac',['pocket','#9c7442','#e0c08a'],'+6 cases au sac (48 au plus).','Forge d\'Ardoise',500,1],
+['Améliorations','batterie','Batterie de forme',['battery','#39f0d8','#0b4a44'],'Les formes durent plus longtemps (rotor de l\'hélicoptère, souffle du poisson).','Forge d\'Ardoise, gardiens',350,1],
+['Améliorations','plan','Plan de la base',['book','#c9a27a','#7a5a32'],'Agrandit le terrain de la base ou débloque un meuble.','Gardiens, boss cachés',null,1],
+['Compagnons','friandise','Friandise stellaire',['cookie','#e8b46a','#7a4a1e'],'Fait gagner de l\'expérience au compagnon.','Épicerie, coffres',15,50],
+['Compagnons','collier','Collier de rôle',['collar','#ff9fd0','#f2c36b'],'Change le rôle d\'un compagnon (à la niche de la base).','Brocante',300,1],
+['Compagnons','sifflet','Sifflet de rappel',['whistle','#d6dde8','#39f0d8'],'Échange le compagnon actif sans revenir à la base.','Brocante',220,1],
+['Matériaux','bois','Bois flotté',['log','#a7774a','#d9b58a'],'Pour fabriquer les meubles et les cordes.','Racines, Lacs',null,99],
+['Matériaux','pierre','Pierre de lune',['ore','#cfd6ff','#7d86c0'],'Pour les coffres en fer et les poches.','Archipel des lunes',null,99],
+['Matériaux','ferraille','Ferraille',['ore','#8f8a99','#4a4558'],'Pour l\'établi et le téléporteur.','Ciel des épaves, Forge',null,99],
+['Matériaux','cristal','Cristal brut',['gem','#7de3ff','#bff4ff'],'Pour les coffres en cristal et la vitrine.','Galeries, Cité',null,99],
+['Matériaux','soie','Soie de poussière',['rope','#e9dcc0','#b5a37a'],'Pour les tapis, les cordes et la balise portable.','Galeries de poussière',null,99],
+['Base','cbois','Coffre en bois',['chest','#9c6a3a','#c58d55'],'12 cases de stockage dans la base.','Brocante',100,5],
+['Base','cfer','Coffre en fer',['chest','#7d8aa0','#b8c3d6'],'24 cases.','Brocante, établi',300,5],
+['Base','ccristal','Coffre en cristal',['chest','#3fa7c9','#7de3ff'],'48 cases.','Établi',null,5],
+['Base','clie','Coffre lié',['chest','#a78bfa','#ddd3ff'],'Partage son contenu avec tous les coffres liés, même ceux posés dans le monde.','Boss cachés',null,3],
+['Base','lit','Lit',['bed','#5b4a8f','#e8eef5'],'Point de réapparition à la base.','Brocante',80,1],
+['Base','etabli','Établi',['bench','#a7774a','#f2c36b'],'Fabrique meubles, coffres et poches avec les matériaux.','Brocante',150,1],
+['Base','serre','Serre',['greenhouse','#7de3ff','#d8f6ff'],'Fait pousser les graines de vie.','Plan (Racines suspendues)',null,1],
+['Base','vitrine','Vitrine à trophées',['trophy','#f2c36b','#9c6a1e'],'Expose les trophées des boss vaincus.','Brocante',250,1],
+['Base','telep','Téléporteur',['portal','#39f0d8','#a78bfa'],'Va à toute balise déjà touchée.','Plan (Ciel des épaves)',null,1],
+['Base','fontaine','Fontaine',['fountain','#7d86c0','#7de3ff'],'Remet les cœurs au maximum.','Brocante',200,1],
+['Base','niche','Niche des compagnons',['collar','#d8b27a','#39f0d8'],'Change de compagnon et de rôle.','Brocante',120,1],
+['Base','lampe','Lampe',['lamp','#8f8a99','#ffe08a'],'Décor.','Brocante',20,10],
+['Base','pot','Plante en pot',['plant','#6fd58a','#a7774a'],'Décor.','Brocante',15,10],
+['Base','tapis','Tapis',['rug','#b04a86','#f2c36b'],'Décor.','Établi',null,10],
+['Base','statue','Statue de gardien',['statue','#cfd6ff','#7d86c0'],'Décor : une par gardien vaincu.','Gardiens',null,1],
+['Trésors','eclat','Éclat',{img:'shard'},'La monnaie. Tous les 100 ramassés : +1 vie.','Partout',null,null],
+['Trésors','relique','Relique de l\'Outremonde',{img:'star_relic'},'200 à trouver, une collection avec sa vitrine.','Salles cachées',null,null],
+['Trésors','statuette','Statuette ancienne',['statue','#f2c36b','#9c6a1e'],'Se revend 150 éclats.','Coffres',null,10],
+['Trésors','gemme','Gemme brute',['gem','#ff5d73','#ffc0c9'],'Se revend 80 éclats.','Coffres, Cavernes',null,20],
+['Trésors','piece','Pièce d\'épave',['coin','#b8c3d6','#7d8aa0'],'Se revend 40 éclats.','Ciel des épaves',null,30],
+['Trésors','trophee','Trophée de boss',['crown','#f2c36b','#9c6a1e'],'Prouve la victoire ; va dans la vitrine.','Chaque boss',null,1]];
+SH.heart_frag='<path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8V21z" fill="#ff5d73"/><path d="M12 7.2A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11" fill="none" stroke="#ff5d73" stroke-width="1.4" stroke-dasharray="2 2"/>';
+const ITEM={};IT.forEach(r=>{ITEM[r[1]]={cat:r[0],id:r[1],name:r[2],look:r[3],fx:r[4],where:r[5],price:r[6],stack:r[7]}});
+const look=id=>{const l=ITEM[id].look;return Array.isArray(l)?ic(l[0],l[1],l[2]):sprite(l.img)};
+
+{const tb=$('#items tbody');let cat='',h='';for(const r of IT){if(r[0]!==cat){cat=r[0];h+=`<tr><td colspan="6" class="cat">${esc(cat)}</td></tr>`}const it=ITEM[r[1]];h+=`<tr><td class="ic">${look(it.id)}</td><td><b>${esc(it.name)}</b></td><td>${esc(it.fx)}</td><td>${esc(it.where)}</td><td>${it.price?it.price+' éclats':'—'}</td><td>${it.stack?'×'+it.stack:'—'}</td></tr>`}tb.innerHTML=h}
+
+// ---------- regions ----------
+const RG=[
+{n:'Le Seuil',c:'#f2c36b',m:['Ta base','Boutiques','Téléporteurs'],d:'Le hub, sous un ciel de poussière dorée : on y revient pour tout.',need:'Dès le portail',boss:null,r:'',rooms:140,x:.5,y:.38},
+{n:'Les Racines suspendues',c:'#6fd58a',m:['Lianes','Sous-plateformes','Salles dans les troncs'],d:'Une forêt qui pend du plafond : on grimpe sous les branches.',need:'Rien',boss:'La Mère-Racine',r:'Forme Mini',rooms:420,x:.3,y:.22},
+{n:'Les Conduits',c:'#7d86c0',m:['Tuyaux','Courants d\'air','Passages d\'une case'],d:'Un réseau de tuyaux géants qui relie les régions par-dessous.',need:'Forme Mini',boss:'Le Ver des conduits',r:'Forme Foreuse',rooms:400,x:.68,y:.2},
+{n:'Les Sables creux',c:'#d9925a',m:['Terre meuble','Salles enterrées','Sables mouvants'],d:'Des dunes sous terre, pleines de salles ensevelies.',need:'Forme Foreuse',boss:'La Reine des sables',r:'Forme Boule',rooms:430,x:.85,y:.4},
+{n:'La Forge noyée',c:'#ff5f3d',m:['Lave montante','Tapis roulants','Sols fissurés'],d:'Des fonderies englouties où la lave remonte par vagues.',need:'Frappe sismique',boss:'Le Fondeur',r:'Forme Géante',rooms:440,x:.75,y:.7},
+{n:'Les Lacs du dessous',c:'#4aa8ff',m:['Eau profonde','Courants','Glace'],d:'Des lacs sous le monde, derrière un barrage à briser.',need:'Forme Géante',boss:'Le Léviathan pâle',r:'Forme Poisson',rooms:420,x:.52,y:.86},
+{n:'La Cité des engrenages',c:'#a9b4c2',m:['Portes à chrono','Plateformes au rythme','Circuits'],d:'Une ville mécanique qui bat la mesure.',need:'Ralenti temporel',boss:'L\'Horloge sans aiguilles',r:'Forme Ressort',rooms:410,x:.28,y:.72},
+{n:'Les Jardins à l\'envers',c:'#ff8fd0',m:['Gravité inversée','Fleurs-ressorts','Pluie qui monte'],d:'Des jardins accrochés au ciel, la tête en bas.',need:'Forme Ressort',boss:'Le Jardinier renversé',r:'Forme Ombre',rooms:400,x:.12,y:.48},
+{n:'Les Galeries de poussière',c:'#8a6fd8',m:['Le noir','Lanternes','Nuages de poussière'],d:'Le cœur sombre du portail : on ne voit qu\'autour de soi.',need:'Lanterne',boss:'Le Tisseur de poussière',r:'Plan : Second nid',rooms:390,x:.38,y:.5},
+{n:'L\'Archipel des lunes',c:'#e6e9ff',m:['Mini-planètes','Grands sauts','Vide'],d:'Des petites lunes autour desquelles on tourne.',need:'Planeur',boss:'Le Berger des lunes',r:'Forme Hélicoptère géant',rooms:400,x:.12,y:.15},
+{n:'Le Ciel des épaves',c:'#9fe0d0',m:['Vaisseaux échoués','Vent','Hauteurs'],d:'Des épaves qui flottent tout en haut du monde.',need:'Forme Hélicoptère géant',boss:'L\'Amiral fantôme',r:'Plan : Téléporteur',rooms:420,x:.5,y:.07},
+{n:'Les Cavernes de cristal',c:'#59e3ff',m:['Blocs de couleur','Murs de cristal','Lasers'],d:'Des grottes de prismes qui changent de couleur.',need:'Forme Ombre',boss:'Le Prisme',r:'Clé du Cœur',rooms:400,x:.9,y:.12},
+{n:'Le Cœur de l\'Outremonde',c:'#b21f3f',m:['Toutes les mécaniques','Les 8 formes'],d:'Le centre du monde caché et la fin de l\'histoire.',need:'Les 8 formes et la clé du Cœur',boss:'Le Cœur lui-même',r:'La vraie fin',rooms:80,x:.6,y:.52}];
+$('#regs').innerHTML=RG.map(g=>`<article class="card reg" style="--c:${g.c}"><h3>${esc(g.n)}</h3><div class="tag">${esc(g.d)}</div><div style="margin:8px 0">${g.m.map(x=>`<span class="pill">${esc(x)}</span>`).join('')}</div><div class="need">Pour entrer : <b>${esc(g.need)}</b></div><div class="need">Gardien : <b>${esc(g.boss||'aucun')}</b>${g.r?' → '+esc(g.r):''}</div><div class="need">≈ ${g.rooms} salles</div></article>`).join('');
+
+// ---------- forms ----------
+const nova=(scale,extra='')=>`<img class="pix" src="${SP.nova}" alt="" style="width:${scale}px;height:auto;${extra}">`;
+const FM=[
+['Mini',`<div style="display:flex;align-items:flex-end;gap:6px"><svg viewBox="0 0 30 40" width="30" height="40" aria-hidden="true"><rect x="2" y="0" width="26" height="8" rx="2" fill="#6fd58a"/><rect x="6" y="8" width="18" height="32" fill="#46a868"/><rect x="10" y="8" width="10" height="32" fill="#0b0f1e"/></svg>${nova(20)}</div>`,'Passe dans les tuyaux et les fissures d\'une case, marche sur les fils.','Saute moins haut ; un coup lui coûte 2 cœurs.','La Mère-Racine'],
+['Géante',`<div style="display:flex;align-items:flex-end;gap:2px">${nova(14)}${nova(58)}</div>`,'Brise les murs et sols fissurés en marchant, écrase les petits ennemis, ouvre les barrages.','Lente, saute peu, ne passe pas les passages étroits.','Le Fondeur'],
+['Hélicoptère géant','<svg viewBox="0 0 64 64" width="76" aria-hidden="true"><rect x="6" y="9" width="52" height="4" rx="2" fill="#cfd6ff"/><rect x="30" y="12" width="4" height="8" fill="#8f8a99"/><path d="M12 30a20 14 0 0 1 40 0v6a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8z" fill="#39f0d8"/><circle cx="30" cy="31" r="7" fill="#0b0f1e"/><circle cx="30" cy="31" r="4" fill="#e8eef5"/><path d="M50 34h10" stroke="#39f0d8" stroke-width="4"/><path d="M24 44l-3 8M40 44l3 8" stroke="#8f8a99" stroke-width="3"/><path d="M28 52v6M36 52v6" stroke="#f2c36b" stroke-width="2"/><rect x="26" y="57" width="12" height="5" rx="1" fill="#9c6a3a"/></svg>','Vole lentement vers le haut, soulève un bloc ou un coffre au crochet, souffle les nuages de poussière.','Rotor limité (barre d\'endurance), ne peut pas attaquer.','Le Berger des lunes'],
+['Boule','<svg viewBox="0 0 64 64" width="70" aria-hidden="true"><circle cx="36" cy="34" r="20" fill="#e8eef5"/><path d="M20 26a20 20 0 0 1 32 0" fill="none" stroke="#39f0d8" stroke-width="5"/><circle cx="40" cy="38" r="6" fill="#0b0f1e"/><path d="M4 28h10M2 36h10M6 44h8" stroke="#a8a0cf" stroke-width="3" stroke-linecap="round"/></svg>','Roule très vite, monte les pentes et les loopings, rebondit sur les murs.','N\'attaque pas, ne s\'arrête pas net.','La Reine des sables'],
+['Foreuse','<svg viewBox="0 0 64 64" width="70" aria-hidden="true"><rect x="8" y="22" width="22" height="20" rx="6" fill="#e8eef5"/><circle cx="19" cy="32" r="5" fill="#0b0f1e"/><path d="M30 20l26 12-26 12z" fill="#f2c36b"/><path d="M36 23l4 18M44 27l3 10" stroke="#9c6a1e" stroke-width="2"/><circle cx="58" cy="46" r="2.5" fill="#c9a27a"/><circle cx="54" cy="52" r="2" fill="#c9a27a"/></svg>','Creuse la terre meuble et le sable : ouvre les salles enterrées.','Lente hors de la terre, ne saute pas.','Le Ver des conduits'],
+['Poisson','<svg viewBox="0 0 64 64" width="72" aria-hidden="true"><path d="M8 32c8-14 28-16 40-6l10-8v28l-10-8C36 48 16 46 8 32z" fill="#4aa8ff"/><circle cx="20" cy="29" r="4" fill="#0b0f1e"/><circle cx="21" cy="28" r="1.5" fill="#fff"/><path d="M28 24c4 4 4 12 0 16" fill="none" stroke="#bfe6ff" stroke-width="2"/><circle cx="6" cy="18" r="2.5" fill="none" stroke="#bfe6ff" stroke-width="1.5"/><circle cx="11" cy="12" r="1.8" fill="none" stroke="#bfe6ff" stroke-width="1.5"/></svg>','Nage vite sous l\'eau, sans limite d\'air, remonte les courants.','Hors de l\'eau, ne fait que de petits bonds.','Le Léviathan pâle'],
+['Ombre',nova(64,'filter:brightness(.15) drop-shadow(0 0 6px #a78bfa)'),'Traverse les grilles et les rideaux, les ennemis ne la voient pas quand elle avance lentement.','Ne ramasse rien, n\'ouvre pas les coffres, fond à la lumière.','Le Jardinier renversé'],
+['Ressort','<svg viewBox="0 0 64 64" width="70" aria-hidden="true"><path d="M20 58h24" stroke="#8f8a99" stroke-width="4" stroke-linecap="round"/><path d="M22 54l20-5-20-5 20-5-20-5 20-5" fill="none" stroke="#39f0d8" stroke-width="4" stroke-linejoin="round"/><circle cx="32" cy="18" r="11" fill="#e8eef5"/><circle cx="35" cy="17" r="5" fill="#0b0f1e"/><path d="M32 2v5M24 5l3 4M40 5l-3 4" stroke="#f2c36b" stroke-width="2.4" stroke-linecap="round"/></svg>','Charge un très grand saut, rebondit de mur en mur.','Ne court pas : avance par bonds.','L\'Horloge sans aiguilles']];
+$('#forms').innerHTML=FM.map(f=>`<article class="card form"><div class="pic">${f[1]}</div><div><h3>${esc(f[0])}</h3><div class="ok">✓ ${esc(f[2])}</div><div class="no" style="margin-top:4px">✗ ${esc(f[3])}</div><div class="tag" style="margin-top:6px">Gagnée sur : ${esc(f[4])}</div></div></article>`).join('');
+
+// ---------- powers ----------
+const PW=[['dash','Dash','Racines suspendues','murs de cristal'],['triple_jump','Triple saut','Racines suspendues','corniches hautes'],['grapple','Grappin','Conduits','points d\'ancrage'],['impulse','Impulsion','Conduits','roche fissurée au plafond'],['ground_pound','Frappe sismique','Sables creux','sols fissurés, entrée de la Forge'],['glide','Planeur','Sables creux','grands vides, l\'Archipel'],['shield','Bouclier','Forge noyée','rideaux d\'énergie'],['plasma_bomb','Bombe plasma','Forge noyée','roche fissurée lointaine'],['time_slow','Ralenti temporel','Forge noyée','portes à chrono, la Cité'],['boomerang','Lame boomerang','Lacs du dessous','leviers hors d\'atteinte'],['frost_nova','Nova de givre','Lacs du dessous','ennemis changés en plateformes'],['wave','Onde énergétique','Cité des engrenages','récepteurs, barrières d\'énergie'],['teleport','Téléportation courte','Cité des engrenages','barrières de phase'],['air_dash','Ruée aérienne','Jardins à l\'envers','longs passages en l\'air'],['charge_shot','Tir chargé','Jardins à l\'envers','cibles blindées'],['magnet','Aimant','Galeries de poussière','éclats et reliques hors d\'atteinte'],['decoy','Leurre holographique','Galeries de poussière','gardes qui bloquent un couloir'],['recall','Balise de rappel','Archipel des lunes','allers-retours rapides'],['boomerang_charge','Boomerang chargé','Ciel des épaves','mécanismes en rotation']];
+$('#pws').innerHTML=PW.map(p=>`<div class="pw"><img class="pix" src="${SP['pw_'+p[0]]}" alt=""><div><b>${esc(p[1])}</b><small>Sanctuaire : ${esc(p[2])} · ouvre : ${esc(p[3])}</small></div></div>`).join('');
+$('#order').innerHTML=RG.slice(0,12).map(g=>`<span style="--c:${g.c}">${esc(g.n)}</span>`).join('');
+
+// ---------- companions ----------
+const CPC={lumi:['#78f0ff','#39f0d8'],sylvanox:['#beffaa','#46d26e'],pyralis:['#ffce82','#ff6e28'],glacior:['#ecf8ff','#8cc8ff'],aethra:['#ffcdf0','#c86eff'],noyau:['#fffacd','#ffcd3c'],drakonys:['#ffba96','#eb5046'],confins:['#483670','#a55aff'],mirage:['#ece6ff','#9678ff']};
+const FEAT={lumi:'<path d="M32 4v8M32 52v8M4 32h8M52 32h8M12 12l6 6M46 46l6 6M52 12l-6 6M12 52l6-6" stroke="#39f0d8" stroke-width="3" stroke-linecap="round"/>',
+sylvanox:'<path d="M32 16c-2-8 4-13 12-13-1 8-6 12-12 13z" fill="#46d26e"/><path d="M32 16c-1-4 1-7 4-9" stroke="#2a8a46" stroke-width="1.5" fill="none"/>',
+pyralis:'<path d="M50 40c8-2 10-10 6-16 0 6-4 6-6 4 2 6-2 10-6 10z" fill="#ff6e28"/><path d="M20 18l-4-8 7 5M44 18l4-8-7 5" fill="#ff6e28"/>',
+glacior:'<path d="M17 20l-3-12 10 8M47 20l3-12-10 8" fill="#8cc8ff"/><path d="M29 38l3 4 3-4z" fill="#f2a33a"/>',
+aethra:'<path d="M20 46c0 6-4 8-2 14M28 48c0 6-2 8 0 12M36 48c0 6 2 8 0 12M44 46c0 6 4 8 2 14" stroke="#c86eff" stroke-width="3" fill="none" stroke-linecap="round"/>',
+noyau:'<path d="M32 2l5 12 12-2-8 10 8 10-12-2-5 12-5-12-12 2 8-10-8-10 12 2z" fill="#ffcd3c" opacity=".55"/>',
+drakonys:'<path d="M22 16l-6-10 10 6M42 16l6-10-10 6" fill="#eb5046"/><path d="M10 30c-8-6-8 6-2 10 2-4 4-6 6-6zM54 30c8-6 8 6 2 10-2-4-4-6-6-6z" fill="#eb5046"/>',
+confins:'<path d="M14 44c-6 4-8 10-4 14M50 44c6 4 8 10 4 14M32 54v8" stroke="#a55aff" stroke-width="3" fill="none" stroke-linecap="round"/>',
+mirage:'<path d="M32 12l14 14-14 26-14-26z" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/><path d="M18 26h28" stroke="#fff" stroke-width="1.2" opacity=".6"/>'};
+const comp=(id,size=64)=>{const [a,b]=CPC[id],big=id==='glacior';return `<svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true"><defs><radialGradient id="g${id}${size}" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient></defs>${FEAT[id].includes('opacity=".55"')||id==='lumi'?FEAT[id]:''}<circle cx="32" cy="34" r="18" fill="url(#g${id}${size})"/>${FEAT[id].includes('opacity=".55"')||id==='lumi'?'':FEAT[id]}<circle cx="${big?25:26}" cy="32" r="${big?6:3.6}" fill="${big?'#fff':'#0b0f1e'}"/><circle cx="${big?39:38}" cy="32" r="${big?6:3.6}" fill="${big?'#fff':'#0b0f1e'}"/>${big?'<circle cx="25" cy="32" r="3" fill="#0b0f1e"/><circle cx="39" cy="32" r="3" fill="#0b0f1e"/>':''}<circle cx="${big?26:27}" cy="31" r="1.2" fill="#fff"/><circle cx="${big?40:39}" cy="31" r="1.2" fill="#fff"/></svg>`};
+const CP=[['lumi','Lumi','Éclaireur','Signale les salles cachées proches et les murs à briser.'],['sylvanox','Mousse','Soigneur','Rend 1 cœur toutes les 60 s (40 s au niveau max).'],['pyralis','Braise','Attaquant','Crache des braises sur l\'ennemi le plus proche.'],['glacior','Frimas','Gardien','Pare un coup toutes les 20 s (12 s au niveau max).'],['aethra','Ondine','Porteuse','+6 cases au sac et une bulle d\'air sous l\'eau.'],['noyau','Pépite','Chercheuse','Attire les éclats et sent les coffres à travers les murs.'],['drakonys','Drakko','Attaquant lourd','Charge les ennemis, casse les blocs fragiles.'],['confins','Ombre','Leurre','Attire les ennemis loin de Nova quelques secondes.'],['mirage','Mirage','Copieur','Prend le rôle de l\'autre compagnon, à moitié de sa force.']];
+$('#comps').innerHTML=CP.map(c=>`<article class="card comp">${comp(c[0])}<div><h3>${esc(c[1])}</h3><div class="role" style="color:var(--cyan)">${esc(c[2])}</div><div class="tag">${esc(c[3])}</div></div></article>`).join('');
+
+// ---------- bosses ----------
+const BB=[['Gardiens de région',12,'Un par région et le Cœur : une forme, un plan ou une clé.'],['Champions de salle',24,'Gardent les coffres en fer et les clés d\'argent.'],['Errants',20,'Se déplacent entre les salles de leur région.'],['Boss cachés',8,'Au fond des salles cachées : plumes, coffres liés, plans.']];
+$('#bossbars').innerHTML=BB.map(b=>`<div class="bar"><span><b style="text-align:left">${esc(b[0])}</b><br><small class="note">${esc(b[2])}</small></span><div class="t"><i style="width:${b[1]/24*100}%"></i></div><b>${b[1]}</b></div>`).join('');
+$('#guards tbody').innerHTML=RG.filter(g=>g.boss).map(g=>`<tr><td><b>${esc(g.boss)}</b></td><td><span class="dot" style="background:${g.c}"></span> ${esc(g.n)}</td><td>${esc(g.r)}</td></tr>`).join('');
+
+// ---------- hours ----------
+const HR=[['Salles (4 800, ≈ 3 min)',240],['Salles cachées (1 200, ≈ 6 min)',120],['Retours avec nouvelles formes et pouvoirs',55],['Boss (64)',40],['Coffres, énigmes, reliques',30],['Base, fabrication, compagnons',15]];
+const HT=HR.reduce((a,b)=>a+b[1],0);
+$('#hours').innerHTML=HR.map(h=>`<div class="bar"><span>${esc(h[0])}</span><div class="t"><i style="width:${h[1]/240*100}%"></i></div><b>${h[1]} h</b></div>`).join('')+`<div class="bar"><span><b style="text-align:left">Total</b></span><div></div><b style="color:var(--gold)">${HT} h</b></div>`;
+
+// ---------- phases ----------
+const PH=[['1','Le socle','Monde en salles chargées autour de Nova, sauvegarde, carte qui se dévoile, le Seuil et les Racines suspendues.'],['2','Vies et objets','Cœurs, vies, éclats → vies, inventaire, coffres, première boutique.'],['3','Formes','La roue des formes, Mini et Foreuse, les Conduits et les Sables creux.'],['4','La base','Terrain, meubles, établi, coffres posés, fontaine.'],['5','Compagnons','Les rôles, les friandises, le second compagnon.'],['6','Le reste du monde','Les autres régions par lots, leurs gardiens, errants et boss cachés, puis le Cœur.']];
+$('#phases').innerHTML=PH.map(p=>`<div class="phase"><span class="v">${p[0]}</span><div><b>${esc(p[1])}</b><div class="note">${esc(p[2])}</div></div></div>`).join('');
+
+// ---------- shops ----------
+const SHP=[['L\'Épicerie de Lumen','Le Seuil','Soins, cordes, bombes, friandises.'],['La Forge d\'Ardoise','Forge noyée, puis le Seuil','Poches de sac, batteries de forme, charmes.'],['Le Cartographe','Le Seuil','Cartes de région, boussoles, lanterne, balises.'],['La Brocante','Le Seuil','Meubles, colliers, sifflets ; rachète les trésors.'],['Le Marchand errant','Change de salle à chaque nuit de jeu','Étoiles de vie, plumes du phénix, passe-partout.']];
+$('#shops').innerHTML=SHP.map(s=>`<article class="card"><h3>${esc(s[0])}</h3><div class="tag">${esc(s[1])}</div><div style="margin-top:6px">${esc(s[2])}</div></article>`).join('');
+
+// ---------- state: bag, chest, wallet, lives ----------
+const S={bag:Array(24).fill(null),chest:Array(24).fill(null),wallet:640,lives:5,hearts:3,maxHearts:3,picked:0,sel:null};
+const put=(arr,i,id,n)=>{arr[i]={id,n}};
+put(S.bag,0,'fiole',3);put(S.bag,1,'bombe',8);put(S.bag,2,'clebronze',2);put(S.bag,3,'corde',2);put(S.bag,4,'bois',37);put(S.bag,5,'gemme',2);put(S.bag,7,'friandise',12);put(S.bag,8,'boussole',1);put(S.bag,10,'statuette',1);
+put(S.chest,0,'pierre',64);put(S.chest,1,'ferraille',23);put(S.chest,2,'gfiole',2);put(S.chest,3,'cleargent',1);put(S.chest,5,'cristal',9);put(S.chest,6,'piece',14);put(S.chest,8,'graine',4);
+const addBag=(id,n=1)=>{const st=ITEM[id].stack||999;for(const s of S.bag)if(s&&s.id===id&&s.n<st){const k=Math.min(n,st-s.n);s.n+=k;n-=k;if(!n)return true}for(let i=0;i<S.bag.length&&n;i++)if(!S.bag[i]){const k=Math.min(n,st);S.bag[i]={id,n:k};n-=k}return n===0};
+const takeBag=id=>{for(let i=0;i<S.bag.length;i++){const s=S.bag[i];if(s&&s.id===id){if(--s.n<=0)S.bag[i]=null;return true}}return false};
+const countBag=id=>S.bag.reduce((a,s)=>a+(s&&s.id===id?s.n:0),0);
+const wal=()=>`${sprite('shard')} <span>${S.wallet} éclats</span>`;
+function renderInv(){
+for(const [el,arr,name] of [[$('#bag'),S.bag,'bag'],[$('#chest'),S.chest,'chest']])
+el.innerHTML=arr.map((s,i)=>{const sel=S.sel&&S.sel[0]===name&&S.sel[1]===i;return `<button class="slot${sel?' sel':''}" data-a="${name}" data-i="${i}" aria-label="${s?esc(ITEM[s.id].name)+' ×'+s.n:'Case vide'}">${s?look(s.id)+(s.n>1?`<span class="n">${s.n}</span>`:''):''}</button>`}).join('');
+$('#wallet1').innerHTML=wal();$('#wallet2').innerHTML=wal();renderShop();renderLife();}
+function showItem(id){const it=ITEM[id];$('#iteminfo').innerHTML=`<b>${esc(it.name)}</b> · <span class="note">${esc(it.cat)}</span><br>${esc(it.fx)}<br><span class="note">Où : ${esc(it.where)}${it.price?' · '+it.price+' éclats':''}${it.stack?' · pile de '+it.stack:''}</span>`}
+document.addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b)return;const a=b.dataset.a,i=+b.dataset.i,arr=S[a],cur=arr[i];
+if(!S.sel){if(cur){S.sel=[a,i];showItem(cur.id)}renderInv();return}
+const [sa,si]=S.sel,src=S[sa][si];S.sel=null;if(sa===a&&si===i){renderInv();return}
+if(cur&&src&&cur.id===src.id){const st=ITEM[cur.id].stack||999,k=Math.min(src.n,st-cur.n);cur.n+=k;src.n-=k;if(!src.n)S[sa][si]=null}else{arr[i]=src;S[sa][si]=cur}
+renderInv()});
+$('#sortbag').onclick=()=>{const order=IT.map(r=>r[1]);const items=S.bag.filter(Boolean).sort((x,y)=>order.indexOf(x.id)-order.indexOf(y.id));S.bag=Array(24).fill(null);items.forEach(s=>addBag(s.id,s.n));S.sel=null;renderInv()};
+
+// shop
+const WARES=['fiole','gfiole','etoile','corde','bombe','fgivre','retour','friandise'];
+function renderShop(){$('#shop').innerHTML=WARES.map(id=>{const it=ITEM[id];return `<div class="ware">${look(id)}<div><b>${esc(it.name)}</b><small>${esc(it.fx)}</small></div><button data-buy="${id}" ${S.wallet<it.price?'disabled':''}>${it.price} éclats</button></div>`}).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const id=b.dataset.buy,it=ITEM[id];
+if(S.wallet<it.price){$('#shoplog').textContent='Pas assez d\'éclats.';return}
+if(!addBag(id,1)){$('#shoplog').textContent='Le sac est plein : dépose des objets dans un coffre.';return}
+S.wallet-=it.price;$('#shoplog').textContent=`${it.name} ajouté au sac (${countBag(id)} en tout).`;renderInv()});
+
+// lives
+function renderLife(){
+const hearts=Array.from({length:S.maxHearts},(_,i)=>`<img class="pix" src="${SP.heart_container}" alt="" style="width:26px;${i<S.hearts?'':'filter:grayscale(1) brightness(.4)'}">`).join('');
+$('#lifebar').innerHTML=`<span class="grp" title="Cœurs">${hearts}</span><span class="grp">${sprite('nova')} ×${S.lives}</span><span class="grp">${sprite('shard')}<span class="prog"><i style="width:${S.picked%100}%"></i></span>${S.picked%100}/100</span><span class="grp" style="color:var(--cyan)">Bourse : ${S.wallet}</span>`;
+$('#lifebar').querySelectorAll('img').forEach(i=>{if(!i.style.width)i.style.width='28px'});
+$('#bheal').disabled=!countBag('fiole')&&!countBag('gfiole');$('#bstar').disabled=!countBag('etoile');}
+const say=t=>{$('#lifelog').textContent=t};
+$('#b10').onclick=()=>{const before=Math.floor(S.picked/100);S.picked+=10;S.wallet+=10;let t=`+10 éclats (${S.picked} ramassés).`;if(Math.floor(S.picked/100)>before){if(S.lives<9){S.lives++;t+=' 100 de plus : +1 vie !'}else t+=' 100 de plus, mais déjà 9 vies.'}say(t);renderInv()};
+$('#bhit').onclick=()=>{S.hearts--;let t='Aïe : −1 cœur.';if(S.hearts<=0){S.lives--;if(S.lives<=0){S.lives=5;S.wallet=Math.floor(S.wallet/2);t='Plus de vies : retour au Seuil avec 5 vies, la moitié de la bourse perdue ; le sac attend là où Nova est tombée.'}else t=`Plus de cœurs : −1 vie, retour à la dernière balise (${S.lives} vies).`;S.hearts=S.maxHearts}say(t);renderInv()};
+$('#bheal').onclick=()=>{if(S.hearts>=S.maxHearts){say('Les cœurs sont déjà pleins.');return}if(takeBag('fiole')){S.hearts++;say('Fiole de soin bue : +1 cœur.')}else if(takeBag('gfiole')){S.hearts=S.maxHearts;say('Grande fiole bue : tous les cœurs.')}renderInv()};
+$('#bstar').onclick=()=>{if(S.lives>=9){say('Déjà 9 vies.');return}if(takeBag('etoile')){S.lives++;say('Étoile de vie : +1 vie.')}renderInv()};
+$('#breset').onclick=()=>{S.lives=5;S.hearts=S.maxHearts=3;S.picked=0;say('5 vies, 3 cœurs, aucun éclat.');renderInv()};
+
+// ---------- base ----------
+const FU=[['lit','Lit',2,1],['cfer','Coffre en fer',1,1],['clie','Coffre lié',1,1],['etabli','Établi',2,1],['serre','Serre',3,2],['vitrine','Vitrine à trophées',2,2],['telep','Téléporteur',2,2],['fontaine','Fontaine',2,2],['niche','Niche des compagnons',2,1],['lampe','Lampe',1,2],['pot','Plante en pot',1,1],['statue','Statue de gardien',1,2]];
+$('#furnlist').innerHTML=FU.map(f=>`<li><b>${esc(f[1])}</b> (${f[2]}×${f[3]}) : ${esc(ITEM[f[0]].fx)}</li>`).join('');
+const BW=16,BH=7;let placed=[],pick='cfer';
+const free=(x,y,w,h,skip)=>{if(x+w>BW||y+h>BH)return false;return !placed.some((p,k)=>k!==skip&&x<p.x+p.w&&p.x<x+w&&y<p.y+p.h&&p.y<y+h)};
+placed=[{id:'lit',x:1,y:5,w:2,h:1},{id:'cfer',x:4,y:5,w:1,h:1},{id:'fontaine',x:6,y:4,w:2,h:2},{id:'lampe',x:9,y:4,w:1,h:2},{id:'vitrine',x:11,y:4,w:2,h:2}];
+function renderBase(){
+const g=$('#basegrid');let h='';for(let y=0;y<BH;y++)for(let x=0;x<BW;x++)h+=`<button class="cell${y===BH-1?' floor':''}" data-x="${x}" data-y="${y}" aria-label="Case ${x+1}, ${y+1}"></button>`;g.innerHTML=h;
+const r=g.getBoundingClientRect(),cs=g.querySelector('.cell').getBoundingClientRect(),step=(r.width-16+2)/BW;
+for(const p of placed){const d=document.createElement('div');d.className='furn';d.style.left=(8+p.x*step)+'px';d.style.top=(8+p.y*step)+'px';d.style.width=(p.w*step-2)+'px';d.style.height=(p.h*step-2)+'px';d.innerHTML=look(p.id);g.appendChild(d)}
+$('#palette').innerHTML=FU.map(f=>`<button data-f="${f[0]}" aria-pressed="${pick===f[0]}">${look(f[0])}${esc(f[1])}</button>`).join('');}
+const baseRO=new ResizeObserver(()=>renderBase());baseRO.observe($('#basegrid'));
+document.addEventListener('click',e=>{const f=e.target.closest('[data-f]');if(f){pick=f.dataset.f;renderBase();return}
+const c=e.target.closest('.cell');if(!c)return;const x=+c.dataset.x,y=+c.dataset.y;
+const hit=placed.findIndex(p=>x>=p.x&&x<p.x+p.w&&y>=p.y&&y<p.y+p.h);
+if(hit>=0){const p=placed.splice(hit,1)[0];$('#baselog').textContent=`${ITEM[p.id].name} rangé dans le sac.`;renderBase();return}
+const fu=FU.find(q=>q[0]===pick);let yy=Math.min(y,BH-fu[3]);while(yy+fu[3]<BH&&free(x,yy+1,fu[2],fu[3]))yy++;
+if(!free(x,yy,fu[2],fu[3])){$('#baselog').textContent='Pas la place ici.';return}
+placed.push({id:pick,x,y:yy,w:fu[2],h:fu[3]});$('#baselog').textContent=`${fu[1]} posé. Touche un meuble pour le ranger.`;renderBase()});
+
+// ---------- HUD scene ----------
+{const W=960,H=470;let s=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1f55"/><stop offset="1" stop-color="#5a3f5f"/></linearGradient><radialGradient id="dust" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f2c36b" stop-opacity=".35"/><stop offset="1" stop-color="#f2c36b" stop-opacity="0"/></radialGradient></defs>
+<rect width="${W}" height="${H}" fill="url(#sky)"/>
+<circle cx="780" cy="120" r="160" fill="url(#dust)"/>
+<path d="M0 330 C120 300 200 340 320 315 S520 300 600 330 S820 350 960 320 V470 H0z" fill="#3a2b4f" opacity=".7"/>
+<path d="M0 380 C150 360 260 395 420 372 S700 360 960 385 V470 H0z" fill="#2a1f3d"/>`;
+const plat=(x,y,w,c='#6b5a8f',t='#a99be0')=>`<rect x="${x}" y="${y}" width="${w}" height="18" rx="5" fill="${c}"/><rect x="${x}" y="${y}" width="${w}" height="5" rx="3" fill="${t}"/>`;
+s+=plat(40,360,300)+plat(400,300,170)+plat(430,350,110,'#4f4370','#7d6fb5')+plat(640,240,150)+plat(820,330,140);
+s+=`<rect x="600" y="258" width="34" height="100" fill="#3b305c"/><path d="M606 270l10 18-6 14 12 20" stroke="#f2c36b" stroke-width="2" fill="none"/>`;
+s+=`<rect x="0" y="248" width="40" height="112" fill="#3b305c"/><rect x="4" y="290" width="32" height="40" fill="none" stroke="#f2c36b" stroke-dasharray="4 3"/>`;
+s+=`<g transform="translate(468,318)">${ic('chest','#7d8aa0','#b8c3d6').replace('<svg','<svg width="34" height="34"')}</g>`;
+s+=`<image href="${SP.nova}" x="150" y="296" width="64" height="64" style="image-rendering:pixelated"/>`;
+s+=`<g transform="translate(92,296)">${comp('sylvanox',44)}</g>`;
+[[300,250],[330,232],[360,250],[700,190],[730,175],[760,190]].forEach(p=>s+=`<image href="${SP.shard}" x="${p[0]}" y="${p[1]}" width="18" height="18" style="image-rendering:pixelated"/>`);
+const tag=(x,y,t,c='#f2c36b')=>{const w=t.length*7.9+18;return `<g><rect x="${x}" y="${y}" width="${w}" height="24" rx="6" fill="#0c0a1d" stroke="${c}"/><text x="${x+8}" y="${y+16.5}" fill="#eeeaff" font-size="13" font-family="Nunito Sans,sans-serif" font-weight="700">${esc(t)}</text></g>`};
+// HUD top-left
+s+=`<rect x="14" y="14" width="300" height="86" rx="12" fill="#0c0a1d" opacity=".85"/>`;
+for(let i=0;i<4;i++)s+=`<image href="${SP.heart_container}" x="${26+i*30}" y="24" width="26" height="26" style="image-rendering:pixelated;${i===3?'filter:grayscale(1) brightness(.4)':''}"/>`;
+s+=`<image href="${SP.nova}" x="150" y="20" width="32" height="32" style="image-rendering:pixelated"/><text x="186" y="44" fill="#eeeaff" font-size="20" font-weight="800" font-family="Chakra Petch,sans-serif">×5</text>`;
+s+=`<image href="${SP.shard}" x="26" y="62" width="22" height="22" style="image-rendering:pixelated"/><rect x="54" y="68" width="120" height="10" rx="5" fill="#2a244f"/><rect x="54" y="68" width="44" height="10" rx="5" fill="#39f0d8"/><text x="182" y="78" fill="#eeeaff" font-size="14" font-weight="700" font-family="Nunito Sans,sans-serif">37/100 · 1 240</text>`;
+// minimap top-right
+s+=`<rect x="796" y="14" width="150" height="96" rx="10" fill="#0c0a1d" opacity=".9"/>`;
+for(let y=0;y<5;y++)for(let x=0;x<10;x++){const v=(x*7+y*13)%9;if(v>2)s+=`<rect x="${806+x*13}" y="${22+y*13}" width="11" height="11" rx="2" fill="${v>6?'#6fd58a':v>4?'#4a8a5a':'#2a3a3a'}"/>`}
+s+=`<rect x="871" y="48" width="11" height="11" rx="2" fill="#f2c36b"/><text x="806" y="102" fill="#a8a0cf" font-size="11" font-family="Nunito Sans,sans-serif">Exploré : 7,4 %</text>`;
+// bottom bar: powers, form, companion
+s+=`<rect x="14" y="400" width="932" height="56" rx="12" fill="#0c0a1d" opacity=".9"/>`;
+['dash','grapple','ground_pound'].forEach((k,i)=>s+=`<rect x="${26+i*52}" y="408" width="44" height="40" rx="8" fill="#1a1636" stroke="#2e2858"/><image href="${SP['pw_'+k]}" x="${32+i*52}" y="410" width="34" height="34" style="image-rendering:pixelated"/>`);
+s+=`<rect x="200" y="408" width="140" height="40" rx="8" fill="#1a1636" stroke="#39f0d8"/><image href="${SP.nova}" x="206" y="412" width="20" height="20" style="image-rendering:pixelated"/><text x="232" y="426" fill="#39f0d8" font-size="13" font-weight="800" font-family="Nunito Sans,sans-serif">Forme : Mini</text><text x="232" y="442" fill="#a8a0cf" font-size="11" font-family="Nunito Sans,sans-serif">Forme + direction</text>`;
+s+=`<rect x="352" y="408" width="190" height="40" rx="8" fill="#1a1636" stroke="#2e2858"/><g transform="translate(356,410)">${comp('sylvanox',34)}</g><text x="394" y="425" fill="#eeeaff" font-size="13" font-weight="800" font-family="Nunito Sans,sans-serif">Mousse · Soigneur</text><rect x="394" y="433" width="138" height="6" rx="3" fill="#2a244f"/><rect x="394" y="433" width="90" height="6" rx="3" fill="#6fd58a"/>`;
+s+=`<rect x="554" y="408" width="44" height="40" rx="8" fill="#1a1636" stroke="#2e2858"/><g transform="translate(560,411)">${ic('flask','#ff8fa3','#ff5d73').replace('<svg','<svg width="32" height="32"')}</g><text x="586" y="446" fill="#eeeaff" font-size="12" font-weight="800">3</text>`;
+s+=`<text x="612" y="432" fill="#a8a0cf" font-size="13" font-family="Nunito Sans,sans-serif">Objet rapide (Haut + Interagir)</text>`;
+// labels
+s+=tag(330,24,'Cœurs, vies, éclats vers la vie, bourse')+tag(642,272,'Mur fissuré : forme Géante')+tag(800,118,'Carte de la région')+tag(12,214,'Salle cachée derrière le mur','#a78bfa')+tag(420,268,'Sous-plateforme')+tag(470,374,'Coffre en fer','#7d8aa0')+tag(70,262,'Compagnon','#6fd58a');
+$('#hud').innerHTML=s;}
+
+// ---------- world map ----------
+const GW=96,GH=54;let rng=1234567;const rnd=()=>{rng|=0;rng=rng+0x6D2B79F5|0;let t=Math.imul(rng^rng>>>15,1|rng);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const cells=[];const reg=RG.map(g=>({...g,sx:g.x*GW,sy:g.y*GH}));
+for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){let best=0,bd=1e9;reg.forEach((g,i)=>{const w=i===12?2.2:i===0?1.4:1;const d=((x-g.sx)**2+((y-g.sy)*1.6)**2)*w+rnd()*30;if(d<bd){bd=d;best=i}});const empty=rnd()<.07;cells.push({x,y,r:best,empty,hid:!empty&&rnd()<.25,kind:''})}
+const C=(x,y)=>cells[y*GW+x];
+reg.forEach((g,i)=>{const mine=cells.filter(c=>c.r===i&&!c.empty);if(!mine.length)return;const pickc=k=>mine[Math.floor(rnd()*mine.length)].kind=k;
+if(g.boss){const far=mine.reduce((a,c)=>((c.x-g.sx)**2+(c.y-g.sy)**2)>((a.x-g.sx)**2+(a.y-g.sy)**2)?c:a);far.kind='guard';far.hid=false}
+if(i===0){for(let k=0;k<5;k++)pickc('shop')}
+for(let k=0;k<2;k++)pickc('sanct');for(let k=0;k<2;k++)pickc('errant');for(let k=0;k<4;k++)pickc('beacon');
+const h=mine.filter(c=>c.hid);if(h.length&&rnd()<.7)h[Math.floor(rnd()*h.length)].kind='hiddenboss'});
+// exploration order: distance from Seuil weighted by region order
+const S0=reg[0];cells.forEach(c=>{c.ord=Math.hypot(c.x-S0.sx,(c.y-S0.sy)*1.6)*(1+c.r*.18)+(c.hid?40:0)+rnd()*6});
+const sorted=cells.filter(c=>!c.empty).slice().sort((a,b)=>a.ord-b.ord);sorted.forEach((c,i)=>c.rank=i/sorted.length);
+let mode=.074,showHid=false;const cv=$('#map');
+const realRooms=RG.reduce((a,g)=>a+g.rooms,0);
+$('#figs').innerHTML=[['13','régions (12 et le Cœur)'],['≈ '+realRooms.toLocaleString('fr-FR'),'salles'],['≈ 1 200','salles cachées'],['64','boss'],['8','formes de Nova'],['19','pouvoirs à regagner'],['≈ 2 400','coffres'],['≈ '+HT,'heures pour tout voir']].map(f=>`<div class="fig"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
+function draw(){const w=cv.clientWidth,h=cv.clientHeight,dpr=window.devicePixelRatio||1;cv.width=w*dpr;cv.height=h*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+g.fillStyle='#06050f';g.fillRect(0,0,w,h);const cw=w/GW,ch=h/GH,pad=Math.max(.6,cw*.12);
+const seen=c=>c.rank<=mode;const vis=c=>seen(c)&&(!c.hid||showHid||mode>=1);
+for(const c of cells){if(c.empty)continue;const x=c.x*cw,y=c.y*ch;
+if(!seen(c)){if(c.rank<=mode+.05&&!c.hid){g.strokeStyle='rgba(255,255,255,.12)';g.strokeRect(x+pad,y+pad,cw-2*pad,ch-2*pad)}continue}
+if(c.hid&&!showHid&&mode<1)continue;
+g.globalAlpha=c.hid?.5:1;g.fillStyle=reg[c.r].c;g.fillRect(x+pad,y+pad,cw-2*pad,ch-2*pad);g.globalAlpha=1;
+if(c.hid){g.setLineDash([2,2]);g.strokeStyle='#eee';g.lineWidth=1;g.strokeRect(x+pad,y+pad,cw-2*pad,ch-2*pad);g.setLineDash([])}
+}
+const mk=(c,col,round)=>{const x=c.x*cw+cw/2,y=c.y*ch+ch/2,r=Math.max(2.4,cw*.42);g.fillStyle=col;g.strokeStyle='#06050f';g.lineWidth=1.5;g.beginPath();round?g.arc(x,y,r,0,7):(g.moveTo(x,y-r*1.25),g.lineTo(x+r*1.25,y),g.lineTo(x,y+r*1.25),g.lineTo(x-r*1.25,y),g.closePath());g.fill();g.stroke()};
+for(const c of cells){if(c.empty||!c.kind||!vis(c))continue;mk(c,{guard:'#ff5d73',errant:'#ff9f43',hiddenboss:'#ff9f43',sanct:'#39f0d8',shop:'#f2c36b',beacon:'#ffffff'}[c.kind],c.kind!=='guard')}
+// labels with no overlap
+const boxes=[];g.font=`700 ${Math.max(10,Math.min(14,w/70))}px "Chakra Petch",sans-serif`;g.textAlign='center';g.textBaseline='middle';
+reg.forEach((r,i)=>{const mine=cells.filter(c=>c.r===i&&!c.empty);const sv=mine.filter(vis);if(!sv.length)return;const cx=sv.reduce((a,c)=>a+c.x,0)/sv.length*cw+cw/2,cy=sv.reduce((a,c)=>a+c.y,0)/sv.length*ch+ch/2;
+const t=r.n,tw=g.measureText(t).width+10,th=Math.max(10,Math.min(14,w/70))+8,b={x:cx-tw/2,y:cy-th/2,w:tw,h:th};
+if(b.x<2||b.x+b.w>w-2||boxes.some(o=>b.x<o.x+o.w&&o.x<b.x+b.w&&b.y<o.y+o.h&&o.y<b.y+b.h))return;boxes.push(b);
+g.fillStyle='rgba(6,5,15,.78)';g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,5);g.fill();g.fillStyle='#fff';g.fillText(t,cx,cy+.5)});
+const n=sorted.filter(vis).length;g.textAlign='left';g.font='700 13px "Nunito Sans",sans-serif';const lab=`Exploré : ${(Math.min(1,mode)*100).toFixed(mode<1?1:0).replace('.',',')} %`;const lw=g.measureText(lab).width+16;g.fillStyle='rgba(6,5,15,.85)';g.beginPath();g.roundRect(8,h-30,lw,22,6);g.fill();g.fillStyle='#f2c36b';g.fillText(lab,16,h-18.5)}
+const mapRO=new ResizeObserver(draw);mapRO.observe(cv);
+const KIND={guard:'Salle du gardien',errant:'Un boss errant passe par ici',hiddenboss:'Boss caché',sanct:'Sanctuaire : un pouvoir ou une forme',shop:'Boutique',beacon:'Balise : sauvegarde et téléporteur'};
+function info(e){const r=cv.getBoundingClientRect();const x=Math.floor((e.clientX-r.left)/r.width*GW),y=Math.floor((e.clientY-r.top)/r.height*GH);if(x<0||y<0||x>=GW||y>=GH)return;const c=C(x,y);
+if(c.empty){$('#mapinfo').textContent='Roche pleine : rien ici.';return}
+if(c.rank>mode||(c.hid&&!showHid&&mode<1)){$('#mapinfo').textContent='Pas encore exploré.';return}
+const g=RG[c.r];$('#mapinfo').innerHTML=`<b style="color:${g.c}">${esc(g.n)}</b> · salle ${x+1}-${y+1}${c.hid?' · <b>salle cachée</b>':''}<br>${esc(KIND[c.kind]||(c.hid?'Derrière un mur secret : coffre en cristal ou relique.':'Salle : plateformes, éclats, peut-être un coffre.'))}<br><span class="note">Pour entrer dans la région : ${esc(g.need)}</span>`}
+cv.addEventListener('pointermove',info);cv.addEventListener('click',info);
+const modes={m30:.074,m200:.42,mall:1};
+for(const id in modes)$('#'+id).onclick=()=>{mode=modes[id];for(const k in modes)$('#'+k).setAttribute('aria-pressed',k===id);draw()};
+$('#mhid').onclick=()=>{showHid=!showHid;$('#mhid').setAttribute('aria-pressed',showHid);draw()};
+
+renderInv();
+}
+</script>

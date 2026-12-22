@@ -1,0 +1,76 @@
+#pragma once
+
+// L'Outremonde (2.191, docs/OUTREMONDE.md): the hidden world behind the campaign map's portal. One level
+// (data/outremonde/outremonde.json, built by tools/levelgen/outremonde.py) whose rooms and regions its metadata lists,
+// and what the player found there, kept on this computer (outremonde.json in the user's folder): the rooms entered,
+// what was taken for good, the powers found, the last checkpoint, the map seen. The ids of the rooms and of what is
+// kept are places counted from the Seuil (the generator's): a save stays right when the world grows.
+
+#include <cstdint>
+#include <filesystem>
+#include <optional>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "game/levels/LevelData.h"
+
+namespace cosmic::outremonde {
+
+inline constexpr const char* kLevelFile = "outremonde/outremonde.json";
+inline constexpr const char* kLevelId = "outremonde";
+
+struct Region {
+    std::string id, name;
+    Color color;
+};
+
+struct Room {
+    std::string id, region;
+    std::string kind;  // « seuil », « salle », « cachee », « sanctuaire », « gardien »
+    Rect rect;         // world pixels, its walls included
+};
+
+/// The rooms and regions a level lists (metadata.outremonde); empty for any other level.
+struct Layout {
+    std::vector<Region> regions;
+    std::vector<Room> rooms;
+    static Layout of(const LevelData& level);
+    /// The room holding `p` (-1: none).
+    int roomAt(Vec2 p) const;
+    const Region* region(const std::string& id) const;
+    int count(const std::string& kind) const;
+};
+
+/// What the player found, kept between visits.
+struct Save {
+    std::set<std::string> visited;    // rooms entered
+    std::set<std::string> taken;      // objects taken for good (keptOnceTaken), guardians beaten
+    // shortcut: every power found is carried (two powers, four slots), until the world holds more powers than slots.
+    std::vector<std::string> powers;  // in the order found, never fewer
+    std::string balise;               // the last checkpoint touched ("": the level's start)
+    int mapCols = 0, mapRows = 0;     // the pause map's cells seen (ExploredMap), row by row
+    std::vector<uint8_t> map;
+
+    Json toJson() const;
+    /// A damaged or hostile file gives what can be read of it (each field checked, the rest dropped).
+    static Save fromJson(const Json& j);
+    static std::filesystem::path file();
+    static Save load();
+    bool write() const;
+    int visitedOf(const Layout& layout, const std::string& kind = {}) const;
+};
+
+/// Objects that never come back once taken (shards, crystal hearts, power tablets, relics); enemies and orbs do.
+bool keptOnceTaken(const LevelObject& o);
+struct Start {
+    std::optional<Vec2> spawn;  // the feet of the last checkpoint touched (none: the level's start)
+    int hearts = 0;             // the crystal hearts taken, still in the level as built (Player::bonusHealth)
+    int shards = 0;             // the shards taken, likewise (the HUD counts them with this visit's)
+};
+/// The level as the save makes it: what was taken removed (a beaten guardian with its combat zone), the powers found
+/// carried from the start.
+Start apply(LevelData& level, const Save& s);
+std::optional<LevelData> loadLevel(std::string* error = nullptr);
+
+}  // namespace cosmic::outremonde

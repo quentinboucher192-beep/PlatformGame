@@ -1,0 +1,416 @@
+// 2.191: L'Outremonde (docs/OUTREMONDE.md) — the world as tools/levelgen/outremonde.py builds it, what the save keeps
+// from a visit to the next, and what can be reached with which power.
+
+#include <SDL3/SDL.h>
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <filesystem>
+#include <set>
+
+#include "engine/audio/AudioSystem.h"
+#include "engine/core/Application.h"
+#include "engine/resources/ResourceManager.h"
+#include "game/GameServices.h"
+#include "game/content/BossStories.h"
+#include "game/content/ContentDatabase.h"
+#include "game/gameplay/GameWorld.h"
+#include "game/levels/LevelAnalyzer.h"
+#include "game/outremonde/Outremonde.h"
+#include "tests/TestFramework.h"
+#include "ui/screens/GameScene.h"
+#include "ui/screens/Navigation.h"
+
+using namespace cosmic;
+using outremonde::Layout;
+using outremonde::Save;
+
+namespace {
+constexpr float kDt = 1.0f / 120.0f;
+
+ContentDatabase& content() {
+    static ContentDatabase c;
+    static bool loaded = false;
+    if (!loaded) {
+        c.reload();
+        loaded = true;
+    }
+    return c;
+}
+
+LevelData world() {
+    std::string err;
+    auto level = outremonde::loadLevel(&err);
+    if (!level) std::printf("  Outremonde illisible : %s\n", err.c_str());
+    CHECK(level.has_value());
+    return level ? *level : LevelData{};
+}
+
+LevelObject obj(const char* id, const char* type, Rect r, Json props = Json::object()) {
+    LevelObject o;
+    o.id = id;
+    o.type = type;
+    o.layer = "gameplay";
+    o.rect = r;
+    o.props = std::move(props);
+    return o;
+}
+
+const LevelObject* firstOf(const LevelData& l, const char* type, const char* power = nullptr) {
+    for (const LevelObject& o : l.objects)
+        if (o.type == type && (!power || o.propStr("power") == power)) return &o;
+    return nullptr;
+}
+
+Vec2 feet(const LevelObject& o) { return {o.rect.center().x, o.rect.bottom()}; }
+}  // namespace
+
+TEST_CASE("outremonde: the save comes back as written, a damaged one gives what can be read") {
+    Save s;
+    s.visited = {"seuil", "r0_1"};
+    s.taken = {"fragment_10_20", "coeur_-3_4"};
+    s.powers = {"dash", "triple_jump"};
+    s.balise = "balise_1168_616";
+    s.mapCols = 5;
+    s.mapRows = 3;
+    s.map = {1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0};  // starts with cells seen: an empty first run
+    const Save b = Save::fromJson(Json::parse(s.toJson().dump()));  // through the text of a file
+    CHECK(b.visited == s.visited);
+    CHECK(b.taken == s.taken);
+    CHECK(b.powers == s.powers);
+    CHECK(b.balise == s.balise);
+    CHECK(b.mapCols == 5 && b.mapRows == 3);
+    CHECK(b.map == s.map);
+    // On this computer.
+    std::error_code ec;
+    std::filesystem::remove(Save::file(), ec);
+    CHECK(Save::load().visited.empty());  // no file: a new player
+    CHECK(s.write());
+    CHECK(Save::load().taken == s.taken);
+    CHECK(Save::load().map == s.map);
+    std::filesystem::remove(Save::file(), ec);
+    // Nothing found yet; not a save at all.
+    const Save e = Save::fromJson(Save{}.toJson());
+    CHECK(e.visited.empty() && e.map.empty() && e.mapCols == 0);
+    CHECK(Save::fromJson(Json(42)).visited.empty());
+    CHECK(Save::fromJson(Json::array()).taken.empty());
+    // Each field alone: the wrong ones are dropped, the others kept.
+    Json j = s.toJson();
+    j["map"]["runs"] = Json::array({0, 2, 3});  // too short for 5 × 3
+    j["powers"] = Json::array({"dash", "dash", 7, std::string(65, 'x'), "glide"});
+    j["visited"] = Json::array({"seuil", "", 3, std::string(65, 'x')});
+    j["checkpoint"] = std::string(65, 'x');
+    const Save d = Save::fromJson(j);
+    CHECK(d.map.empty() && d.mapCols == 0 && d.mapRows == 0);
+    CHECK(d.powers == std::vector<std::string>({"dash", "glide"}));
+    CHECK(d.visited == std::set<std::string>({"seuil"}));
+    CHECK(d.balise.empty());
+    CHECK(d.taken == s.taken);
+    // Runs that overflow, negative, not whole, not a list; a map too large to be one.
+    for (const Json& runs : {Json::array({0, 16}), Json::array({-1, 16}), Json::array({7.5, 7.5}), Json("x"),
+                             Json::array({1000000000, 1000000000})}) {
+        Json k = s.toJson();
+        k["map"]["runs"] = runs;
+        CHECK(Save::fromJson(k).map.empty());
+    }
+    Json big = s.toJson();
+    big["map"]["columns"] = 100000;
+    big["map"]["rows"] = 100000;
+    CHECK(Save::fromJson(big).map.empty());
+    CHECK(Save::fromJson(big).visited == s.visited);
+}
+
+TEST_CASE("outremonde: the world as built — rooms, regions, what is kept, no giga boss") {
+    const LevelData level = world();
+    if (level.objects.empty()) return;
+    CHECK(level.id == outremonde::kLevelId);
+    CHECK(level.livesAllowed() == 0);  // dying costs the way back from the last balise, nothing else
+    const Layout lay = Layout::of(level);
+    CHECK(lay.rooms.size() >= 50);
+    CHECK(lay.regions.size() >= 2);
+    CHECK(lay.count("seuil") == 1);
+    CHECK(lay.count("gardien") >= 1);
+    CHECK(lay.count("cachee") >= 5);
+    CHECK(lay.count("sanctuaire") >= 2);
+    CHECK(lay.count("") == static_cast<int>(lay.rooms.size()));
+    std::set<std::string> ids;
+    for (size_t i = 0; i < lay.rooms.size(); ++i) {
+        const outremonde::Room& r = lay.rooms[i];
+        CHECK(!r.id.empty() && r.id.size() <= 64);
+        CHECK(ids.insert(r.id).second);
+        CHECK(lay.region(r.region) != nullptr);
+        const bool inside = r.rect.w > 0.0f && r.rect.h > 0.0f && r.rect.x >= level.bounds.x && r.rect.y >= level.bounds.y &&
+                            r.rect.right() <= level.bounds.right() && r.rect.bottom() <= level.bounds.bottom();
+        if (!inside) std::printf("  salle hors du monde : %s\n", r.id.c_str());
+        CHECK(inside);
+        for (size_t k = i + 1; k < lay.rooms.size(); ++k) {
+            const bool overlap = r.rect.expanded(-1.0f).intersects(lay.rooms[k].rect.expanded(-1.0f));
+            if (overlap) std::printf("  salles superposées : %s et %s\n", r.id.c_str(), lay.rooms[k].id.c_str());
+            CHECK(!overlap);
+        }
+    }
+    for (const outremonde::Region& r : lay.regions) CHECK(!r.id.empty() && !r.name.empty());
+    // Nova arrives in the Seuil.
+    const LevelObject* start = firstOf(level, "player_start");
+    CHECK(start != nullptr);
+    if (start) {
+        const int at = lay.roomAt(start->rect.center());
+        CHECK(at >= 0 && lay.rooms[static_cast<size_t>(at)].kind == "seuil");
+    }
+    // What is kept for good is named by its place (a save stays right when the world is built again), once; every
+    // balise is in a room; the creatures exist, and none of them is a giga boss (their fights would never end here).
+    std::set<std::string> kept;
+    int shards = 0, balises = 0, guardians = 0, tablets = 0;
+    for (const LevelObject& o : level.objects) {
+        if (outremonde::keptOnceTaken(o) || o.type == "checkpoint") {
+            const bool named = o.id.size() <= 64 && o.id.find('_') != std::string::npos && kept.insert(o.id).second;
+            if (!named) std::printf("  objet gardé sans nom stable : %s (%s)\n", o.id.c_str(), o.type.c_str());
+            CHECK(named);
+            const bool inRoom = lay.roomAt(o.rect.center()) >= 0;
+            if (!inRoom) std::printf("  objet gardé hors des salles : %s\n", o.id.c_str());
+            CHECK(inRoom);
+        }
+        shards += o.type == "shard";
+        balises += o.type == "checkpoint";
+        tablets += o.type == "power_unlock";
+        if (o.type != "enemy") continue;
+        const EnemyDefinition* def = content().enemy(o.propStr("enemy"));
+        if (!def) std::printf("  créature inconnue : %s\n", o.propStr("enemy").c_str());
+        CHECK(def != nullptr);
+        if (!def) continue;
+        CHECK(!isGigaBoss(*def));
+        if (o.prop<bool>("boss", false)) ++guardians;
+    }
+    CHECK(shards >= 300);
+    CHECK(balises >= 8);
+    CHECK(tablets >= 2);
+    CHECK(guardians == lay.count("gardien"));
+}
+
+TEST_CASE("outremonde: a visit starts from what was found — taken things gone, powers carried, the last balise") {
+    LevelData l = LevelData::makeEmpty("test_outremonde", "Test", "sylvanox");
+    l.startPowers = {"dash"};
+    l.objects.push_back(obj("a", "shard", {100, 100, 16, 16}));
+    l.objects.push_back(obj("b", "shard", {140, 100, 16, 16}));
+    l.objects.push_back(obj("h", "heart_container", {180, 100, 16, 16}, Json{{"hearts", 2}}));
+    l.objects.push_back(obj("t", "power_unlock", {220, 100, 24, 24}, Json{{"power", "triple_jump"}}));
+    l.objects.push_back(obj("g", "enemy", {300, 100, 60, 64}, Json{{"enemy", "mycelia"}, {"boss", true}}));
+    l.objects.push_back(obj("g2", "enemy", {360, 100, 60, 64}, Json{{"enemy", "mycelia"}, {"boss", true}}));
+    l.objects.push_back(obj("z", "combat_zone", {250, 0, 200, 200}, Json{{"waves", "g"}}));
+    l.objects.push_back(obj("z2", "combat_zone", {250, 0, 200, 200}, Json{{"waves", "g;g2"}}));
+    l.objects.push_back(obj("e", "enemy", {500, 100, 16, 16}, Json{{"enemy", "sporeflower"}}));
+    l.objects.push_back(obj("o", "health_orb", {540, 100, 16, 16}));
+    l.objects.push_back(obj("c", "checkpoint", {600, 80, 24, 48}));
+    const size_t before = l.objects.size();
+    // Nothing found: the level as built.
+    LevelData fresh = l;
+    const outremonde::Start none = outremonde::apply(fresh, Save{});
+    CHECK(fresh.objects.size() == before);
+    CHECK(!none.spawn && none.hearts == 0 && none.shards == 0);
+    CHECK(fresh.startPowers == std::vector<std::string>({"dash"}));
+    // A visit after finds: the creatures and the orbs come back, what was taken does not.
+    Save s;
+    s.taken = {"a", "h", "g", "e", "o", "nowhere"};
+    s.powers = {"dash", "triple_jump"};
+    s.balise = "c";
+    LevelData next = l;
+    const outremonde::Start st = outremonde::apply(next, s);
+    CHECK(next.findObject("a") == nullptr);
+    CHECK(next.findObject("b") != nullptr);
+    CHECK(next.findObject("h") == nullptr);
+    CHECK(next.findObject("t") != nullptr);  // its power is carried, the tablet itself was not taken
+    CHECK(next.findObject("g") == nullptr);
+    CHECK(next.findObject("z") == nullptr);   // its guardian beaten: no fight to start again
+    CHECK(next.findObject("z2") != nullptr);  // one of its two guardians is left
+    CHECK(next.findObject("g2") != nullptr);
+    CHECK(next.findObject("e") != nullptr);
+    CHECK(next.findObject("o") != nullptr);
+    CHECK(st.hearts == 2);
+    CHECK(st.shards == 1);
+    CHECK(next.startPowers == std::vector<std::string>({"dash", "triple_jump"}));
+    CHECK(st.spawn.has_value());
+    if (st.spawn) {
+        CHECK_NEAR(st.spawn->x, 612.0f, 0.01f);
+        CHECK_NEAR(st.spawn->y, 128.0f, 0.01f);
+    }
+    // A balise the world no longer has, or that is not one: the Seuil.
+    s.balise = "gone";
+    LevelData again = l;
+    CHECK(!outremonde::apply(again, s).spawn);
+    s.balise = "b";
+    again = l;
+    CHECK(!outremonde::apply(again, s).spawn);
+}
+
+TEST_CASE("outremonde: Nova lands on her feet at the Seuil and at every balise, unharmed") {
+    const LevelData level = world();
+    if (level.objects.empty()) return;
+    const Layout lay = Layout::of(level);
+    ResourceManager res;
+    AudioSystem audio;
+    res.init(nullptr, &audio);
+    WorldServices sv{res, audio, content(), nullptr, 0.0f, 1.0f};
+    GameWorld w(sv, WorldMode::Play);
+    CHECK(w.load(level));
+    w.setTraining(true);
+    std::vector<const LevelObject*> places;
+    for (const LevelObject& o : level.objects)
+        if (o.type == "checkpoint" || o.type == "player_start") places.push_back(&o);
+    for (const LevelObject* o : places) {
+        w.startAt(feet(*o));
+        for (int i = 0; i < 240; ++i) w.fixedUpdate(PlayerInput{}, kDt);
+        const Player& p = w.player();
+        const int room = lay.roomAt(p.center());
+        const bool ok = p.alive() && p.grounded() && p.health == p.maxHealth() && room >= 0 && room == lay.roomAt(o->rect.center()) &&
+                        std::abs(p.center().x - o->rect.center().x) < 24.0f;
+        if (!ok)
+            std::printf("  %s : en vie %d, au sol %d, cœurs %d / %d, à (%.0f, %.0f) pour (%.0f, %.0f)\n", o->id.c_str(), p.alive(), p.grounded(),
+                        p.health, p.maxHealth(), p.center().x, p.center().y, o->rect.center().x, o->rect.bottom());
+        CHECK(ok);
+    }
+}
+
+// The model of LevelAnalyzer (generous: what it calls out of reach is out of reach): the Ruée opens the crystal
+// walls, the Triple saut is behind one of them, and with both nothing kept is out of reach.
+TEST_CASE("outremonde: the powers open the world in order, and nothing kept is out of reach") {
+    const LevelData level = world();
+    if (level.objects.empty()) return;
+    const LevelObject* start = firstOf(level, "player_start");
+    const LevelObject* dash = firstOf(level, "power_unlock", "dash");
+    const LevelObject* triple = firstOf(level, "power_unlock", "triple_jump");
+    CHECK(start && dash && triple);
+    if (!start || !dash || !triple) return;
+    // Without its tablets the model knows only the powers given.
+    LevelData bare = level;
+    std::erase_if(bare.objects, [](const LevelObject& o) { return o.type == "power_unlock"; });
+    const std::vector<Vec2> tablets{dash->rect.center(), triple->rect.center()};
+    const std::vector<float> none = routesFrom(bare, content(), feet(*start), tablets);
+    CHECK(std::isfinite(none[0]));   // the Ruée is found with nothing
+    CHECK(!std::isfinite(none[1]));  // the Triple saut waits behind a crystal wall
+    LevelAnalyzerOptions withDash;
+    withDash.extraPowers = {"dash"};
+    CHECK(std::isfinite(routesFrom(bare, content(), feet(*start), tablets, withDash)[1]));
+    // Everything kept, every balise, with the two powers of the world.
+    std::vector<Vec2> targets;
+    std::vector<const LevelObject*> what;
+    for (const LevelObject& o : level.objects)
+        if (outremonde::keptOnceTaken(o) || o.type == "checkpoint") {
+            targets.push_back(o.rect.center());
+            what.push_back(&o);
+        }
+    const std::vector<float> all = routesFrom(level, content(), feet(*start), targets);
+    int lost = 0;
+    for (size_t i = 0; i < all.size(); ++i)
+        if (!std::isfinite(all[i])) {
+            if (++lost <= 12) std::printf("  hors d'atteinte : %s (%s) à (%.0f, %.0f)\n", what[i]->id.c_str(), what[i]->type.c_str(), targets[i].x, targets[i].y);
+        }
+    CHECK(lost == 0);
+}
+
+// The real game loop (headless): what Nova finds is written at once, and the next visit starts from it.
+TEST_CASE("outremonde: what is found is kept from a visit to the next (headless game loop)") {
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
+    std::error_code ec;
+    std::filesystem::remove(Save::file(), ec);
+    Application app;
+    AppConfig cfg;
+    cfg.headless = true;
+    cfg.width = 960;
+    cfg.height = 540;
+    cfg.vsync = false;
+    CHECK(app.init(cfg));
+    {
+        GameServices g(app);
+        g.loadAll();
+        std::string shard, heart, balise;
+        int rooms = 0, hearts = 0;
+        {
+            std::unique_ptr<Scene> scene = makeOutremonde(g);
+            CHECK(scene != nullptr);
+            if (!scene) {
+                app.shutdown();
+                return;
+            }
+            GameScene* game = static_cast<GameScene*>(scene.get());
+            app.pushScene(std::move(scene));
+            app.runFrames(20);
+            GameWorld* w = game->world();
+            CHECK(game->inOutremonde());
+            CHECK(w && w->training());  // nothing of it counts elsewhere (records, statistics of the campaign)
+            if (!w) {
+                app.shutdown();
+                return;
+            }
+            rooms = game->exploration().total;
+            CHECK(rooms >= 50);
+            CHECK(game->exploration().visited == 1);
+            CHECK(Save::load().visited == std::set<std::string>({"seuil"}));  // written on arrival
+            hearts = w->player().maxHealth();
+            // A shard, a crystal heart, the Ruée, then a balise far from the Seuil: each written when found.
+            const LevelObject* s = firstOf(w->level(), "shard");
+            const LevelObject* h = firstOf(w->level(), "heart_container");
+            const LevelObject* t = firstOf(w->level(), "power_unlock", "dash");
+            const LevelObject* c = nullptr;
+            for (const LevelObject& o : w->level().objects)
+                if (o.type == "checkpoint" && o.propStr("label") != "Balise du Seuil") c = &o;
+            CHECK(s && h && t && c);
+            if (s && h && t && c) {
+                shard = s->id;
+                heart = h->id;
+                balise = c->id;
+                const Vec2 at[] = {feet(*s), feet(*h), feet(*t)};
+                for (const Vec2 p : at) {
+                    w->startAt(p + Vec2{0.0f, 4.0f});
+                    app.runFrames(40);
+                }
+                CHECK(w->player().maxHealth() == hearts + 1);
+                CHECK(w->player().hasPower("dash"));
+                Save now = Save::load();
+                CHECK(now.taken.contains(shard));
+                CHECK(now.taken.contains(heart));
+                CHECK(now.taken.contains(t->id));
+                CHECK(now.powers == std::vector<std::string>({"dash"}));
+                CHECK(game->exploration().shardsBefore == 0);
+                w->startAt(feet(*c));
+                app.runFrames(40);
+                now = Save::load();
+                CHECK(now.balise == balise);
+                CHECK(now.visited.size() >= 2);  // the rooms she was put in count as entered
+                CHECK(now.mapCols > 0 && !now.map.empty());
+                CHECK(game->exploration().visited == static_cast<int>(now.visited.size()));
+            }
+            app.popScene();
+            app.runFrames(3);
+        }
+        if (!balise.empty()) {
+            std::unique_ptr<Scene> scene = makeOutremonde(g);
+            CHECK(scene != nullptr);
+            if (scene) {
+                GameScene* game = static_cast<GameScene*>(scene.get());
+                app.pushScene(std::move(scene));
+                app.runFrames(20);
+                GameWorld* w = game->world();
+                CHECK(w != nullptr);
+                if (w) {
+                    CHECK(w->level().findObject(shard) == nullptr);
+                    CHECK(w->level().findObject(heart) == nullptr);
+                    CHECK(firstOf(w->level(), "power_unlock", "dash") == nullptr);
+                    CHECK(w->player().hasPower("dash"));
+                    CHECK(w->player().maxHealth() == hearts + 1);
+                    CHECK(w->player().health == w->player().maxHealth());
+                    CHECK(game->exploration().shardsBefore == 1);
+                    CHECK(game->exploration().total == rooms);
+                    CHECK(game->exploration().visited >= 2);
+                    const LevelObject* c = w->level().findObject(balise);
+                    CHECK(c != nullptr);
+                    if (c) CHECK(std::abs(w->player().center().x - c->rect.center().x) < 24.0f && std::abs(w->player().center().y - c->rect.center().y) < 48.0f);
+                }
+                app.popScene();
+                app.runFrames(3);
+            }
+        }
+    }
+    app.shutdown();
+    std::filesystem::remove(Save::file(), ec);
+}

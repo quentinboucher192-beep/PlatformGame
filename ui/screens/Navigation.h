@@ -107,6 +107,9 @@ struct PlayOptions {
     /// « skipped » nor « finished »), no souvenir, no title worn, nothing counted (a training run, as always); left or
     /// finished, it goes back to ADMINISTRATION › Films.
     bool tutorialReplay = false;
+    /// 2.191: L'Outremonde (`level` holds it as the save makes it, game/outremonde/Outremonde.h; `spawn` its last
+    /// checkpoint): a run that counts for nothing in the records, its finds kept in its own save; left, the map.
+    bool outremonde = false;
 };
 
 /// A finished run's segments (results screen → Segments): this run, my best segments, my
@@ -189,6 +192,8 @@ std::unique_ptr<Scene> makeTutorialWelcome(GameServices& g);
 std::unique_ptr<Scene> makeTutorialRun(GameServices& g);
 /// 2.81: the tutorial replayed by an administrator (PlayOptions::tutorialReplay): nothing of it is kept.
 std::unique_ptr<Scene> makeTutorialReplay(GameServices& g);
+/// 2.191: L'Outremonde, from the campaign map's portal (nullptr when its level cannot be read).
+std::unique_ptr<Scene> makeOutremonde(GameServices& g, PlayOptions opt = {});
 std::unique_ptr<Scene> makeMainMenu(GameServices& g);
 /// ADMINISTRATION (2.40, admin role only). `open`: "<section>[:<what>]", a section of adminnav::catalog() (none: the one
 /// opened last on this computer, else "dashboard"): "players:<search>[:confirm]", "calendar[:<YYYY-MM>[:<challenge id>

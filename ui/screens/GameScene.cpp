@@ -101,6 +101,7 @@ void GameScene::onEnter() {
     if (opt_.level) {
         level_ = *opt_.level;
         levelId_ = level_.id;
+        if (opt_.outremonde) outremondePrepare();
     } else if (challengeRevision) {
         level_ = std::move(*challengeRevision);
     } else if (auto lvl = g_.content.loadLevel(levelId_, &loadError_)) {
@@ -142,6 +143,7 @@ void GameScene::onEnter() {
             g_.progression.save();
         }
     }
+    if (opt_.outremonde) outremondeStart();
     tutorialOrder_ = tutorial::levelCards(level_);
     // 2.51: « Invincible » (administrators): training runs only, never a run that counts.
     if (invincibleAllowed() && g_.settings.gameplay.adminInvincible) {
@@ -220,7 +222,8 @@ void GameScene::onEnter() {
     }
     world_->eventObserver = [this](const std::string& src, const std::string& trig) {
         if (recordMode_ != RecordMode::None) recorder_.onWorldEvent(src, trig);
-        if (preroll_) return;  // 2.95: the replay played up to a StartPos is the attempt's start, nothing of the run
+        if (preroll_) return;
+        if (opt_.outremonde) outremondeEvent(src, trig);  // 2.95: the replay played up to a StartPos is the attempt's start, nothing of the run
         bossFights_.onWorldEvent(src, trig);
         if (ended_) return;
         if (trig == "jump" && src == "player") ++runJumps_;
@@ -1052,6 +1055,7 @@ void GameScene::restartFrom(int startPosId) {
 }
 
 void GameScene::onExit() {
+    if (opt_.outremonde && world_) outremondeSave();
     perf::setLevel({});
     for (const char* k : {"mode", "sim_step", "entities"}) diag::clearContext(k);
     // 2.91: an attempt left or restarted: what it crossed whole joins the personal Sum of Best.
@@ -1254,6 +1258,12 @@ void GameScene::restart() {
         quitToMenu();
         return;
     }
+    if (opt_.outremonde) {
+        // 2.191: back to the last checkpoint, with everything found (the level made again from the save).
+        outremondeSave();
+        if (auto next = makeOutremonde(g_)) g_.app.replaceTop(std::move(next), 0.3f);
+        return;
+    }
     endSpectate("quit");
     abandonRaceAttempt();
     if (!ended_) takeChallengeAttempt(false);  // « Plus loin »: restarting ends the attempt
@@ -1301,6 +1311,10 @@ void GameScene::leaveFor(std::unique_ptr<Scene> next) {
 void GameScene::quitToMenu() {
     if (opt_.tutorial) {
         leaveTutorial();
+        return;
+    }
+    if (opt_.outremonde) {
+        g_.app.switchScene(makePlanetMap(g_), 0.4f);  // saved by onExit
         return;
     }
     endSpectate("quit");
@@ -1598,6 +1612,10 @@ void GameScene::bossFeedback() {
 }
 
 void GameScene::finishRun(bool completed) {
+    if (opt_.outremonde) {
+        restart();  // 2.191: no end to reach nor to lose: back to the last checkpoint
+        return;
+    }
     if (opt_.tutorial) {
         // 2.64: the tutorial's end (it cannot be lost: no time limit, no life counted).
         if (completed) finishTutorial();
@@ -1884,7 +1902,8 @@ void GameScene::update(float dt) {
     }
     // The pause map: what the camera has shown (display only, outside the simulation).
     if (explored_.cols == 0) explored_.reset(world_->level().bounds);
-    explored_.mark(world_->camera().visibleArea(1920, 1080));
+    if (opt_.outremonde) outremondeUpdate(dt);  // 2.191: only the rooms entered
+    else explored_.mark(world_->camera().visibleArea(1920, 1080));
     // 2.132: a worker that failed never ends the game (2.131.0 crashed here): no route, then (WorkerResult.h).
     if (auto track = takeIfReady(trackFuture_, "Parcours du niveau")) {
         routeTrack_ = std::move(*track);
@@ -2678,6 +2697,106 @@ void GameScene::renderDebug() {
         ui.label(l, {ui.s(20), y}, 19, {180, 255, 220, 255});
         y += ui.s(26);
     }
+}
+
+// ------------------------------------------------------------------------------------ 2.191, L'Outremonde
+
+void GameScene::outremondePrepare() {
+    // Before the world is built: the level as the save makes it (opt_.level keeps it as built).
+    omLayout_ = outremonde::Layout::of(level_);
+    omSave_ = outremonde::Save::load();
+    const outremonde::Start st = outremonde::apply(level_, omSave_);
+    opt_.spawn = st.spawn;
+    omHearts_ = st.hearts;
+    omShards_ = st.shards;
+}
+
+void GameScene::outremondeStart() {
+    world_->setTraining(true);  // no record, ranking nor statistics: its finds are kept in its own save
+    Player& pl = world_->player();
+    pl.bonusHealth = omHearts_;
+    pl.health = pl.maxHealth();
+    explored_.reset(level_.bounds);
+    if (omSave_.mapCols == explored_.cols && omSave_.mapRows == explored_.rows && omSave_.map.size() == explored_.seen.size()) {
+        explored_.seen = omSave_.map;
+    } else {
+        // The world grew since this save (another grid): the rooms entered, whole.
+        for (const outremonde::Room& r : omLayout_.rooms)
+            if (omSave_.visited.contains(r.id)) explored_.mark(r.rect);
+    }
+}
+
+void GameScene::outremondeEvent(const std::string& source, const std::string& trigger) {
+    bool changed = false;
+    if (trigger == "collected" || trigger == "collect" || trigger == "bossDefeated") {
+        const LevelObject* o = level_.findObject(source);
+        changed = o && outremonde::keptOnceTaken(*o) && omSave_.taken.insert(source).second;
+    } else if (trigger == "unlocked") {
+        // A power found: kept at once, with its tablet's « collected » (never a tablet gone without its power).
+        if (g_.content.power(source) && std::find(omSave_.powers.begin(), omSave_.powers.end(), source) == omSave_.powers.end()) {
+            omSave_.powers.push_back(source);
+            changed = true;
+        }
+    } else if (trigger == "checkpoint" && omSave_.balise != source) {
+        omSave_.balise = source;
+        changed = true;
+    }
+    if (changed) outremondeSave();
+}
+
+void GameScene::outremondeUpdate(float dt) {
+    const int i = omLayout_.roomAt(world_->player().center());
+    if (i >= 0) {
+        const outremonde::Room& room = omLayout_.rooms[static_cast<size_t>(i)];
+        // The backdrop behind each room as behind a level (this world is far taller than the layers were drawn for).
+        omBackY_ = omRoom_ < 0 ? room.rect.center().y : lerpf(omBackY_, room.rect.center().y, damp(7.0f, dt));
+        renderer_.setParallaxReference(omBackY_);
+        const Rect seen = world_->camera().visibleArea(1920, 1080);
+        if (seen.intersects(room.rect)) explored_.mark(seen.intersection(room.rect));  // the map shows the rooms entered only
+        if (i != omRoom_) {
+            omRoom_ = i;
+            if (omSave_.visited.insert(room.id).second) outremondeSave();
+            if (room.region != omRegion_) {
+                omRegion_ = room.region;
+                if (const outremonde::Region* r = omLayout_.region(room.region)) {
+                    WorldMessage m;
+                    m.style = WorldMessage::Style::Title;
+                    m.text = r->name;
+                    m.subtitle = std::format("Salles visitées : {} / {}", omSave_.visitedOf(omLayout_), omLayout_.rooms.size());
+                    m.duration = 3.0f;
+                    world_->message(m);
+                }
+            }
+        }
+    }
+    Hud::Exploration ex;
+    if (const outremonde::Region* r = omRoom_ >= 0 ? omLayout_.region(omLayout_.rooms[static_cast<size_t>(omRoom_)].region) : nullptr) {
+        ex.region = r->name;
+        ex.color = r->color;
+    }
+    ex.visited = omSave_.visitedOf(omLayout_);
+    ex.total = static_cast<int>(omLayout_.rooms.size());
+    ex.shardsBefore = omShards_;
+    hud_.setExploration(std::move(ex));
+}
+
+void GameScene::outremondeSave() {
+    omSave_.mapCols = explored_.cols;
+    omSave_.mapRows = explored_.rows;
+    omSave_.map = explored_.seen;
+    if (!omSave_.write()) Log::warn("Outremonde : sauvegarde impossible");
+}
+
+std::unique_ptr<Scene> makeOutremonde(GameServices& g, PlayOptions opt) {
+    std::string error;
+    auto level = outremonde::loadLevel(&error);
+    if (!level) {
+        Log::error("Outremonde illisible : {}", error);
+        return nullptr;
+    }
+    opt.level = std::move(*level);  // as built: the scene applies the save (GameScene::outremondePrepare)
+    opt.outremonde = true;
+    return makeGameScene(g, outremonde::kLevelId, std::move(opt));
 }
 
 }  // namespace cosmic

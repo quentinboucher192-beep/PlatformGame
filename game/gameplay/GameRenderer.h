@@ -45,6 +45,7 @@ public:
     void buildProgressive(ResourceManager& res, const GameWorld& world);
     size_t bakeTerrain(Renderer& r, double budgetMs, const Rect* first = nullptr) { return terrain_.bakeSome(r, budgetMs, first); }
     void rebuildTerrain(Renderer& r, ResourceManager& res, const GameWorld& world);
+    void setParallaxReference(float y) { parallax_.setReferenceY(y); }
     void render(Renderer& r, ResourceManager& res, GameWorld& world, const WorldView& view, float alpha,
                 const RenderOptions& opt);
     const TerrainRenderer& terrain() const { return terrain_; }

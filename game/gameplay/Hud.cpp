@@ -1,6 +1,7 @@
 #include "game/gameplay/Hud.h"
 
 #include <algorithm>
+#include <format>
 #include <cmath>
 
 #include "engine/core/Application.h"
@@ -263,7 +264,8 @@ void Hud::render(UIContext& ui, GameWorld& w, const WorldView& view, const Level
             Place p = at(HudElement::Progress);
             drawBlock(ui, id(HudElement::Progress), [&] { drawProgress(ui, w, p.o, p.k, p.width); });
         }
-        if (!raidView_ && hudVisible(settings, HudElement::Enemies)) drawBlock(ui, id(HudElement::Enemies), [&] { drawEnemies(ui, w, at(HudElement::Enemies)); });
+        // 2.191: not in L'Outremonde (its creatures come back at every visit: nothing to count).
+        if (!raidView_ && exploration_.total == 0 && hudVisible(settings, HudElement::Enemies)) drawBlock(ui, id(HudElement::Enemies), [&] { drawEnemies(ui, w, at(HudElement::Enemies)); });
         if (!raidView_ && hudVisible(settings, HudElement::Ambush) && (w.activeAmbush() || (editorPreview_ && !w.ambushes().empty())))
             drawBlock(ui, id(HudElement::Ambush), [&] { drawAmbush(ui, w, at(HudElement::Ambush)); });
         teamLabels_.clear();
@@ -773,6 +775,21 @@ void Hud::drawTimer(UIContext& ui, GameWorld& w, const LevelRecord* record, Vec2
     const LevelTimer& t = w.timer();
     const LevelData& lvl = w.level();
     float x = o.x, y = o.y;
+    if (exploration_.total > 0) {
+        // 2.191, L'Outremonde: no time to beat, the rooms visited (same place and widths as the timer).
+        TextStyle big = style(ui, k * 46, ui.theme().text, FontFace::Title, Align::Right);
+        big.glow = S(10);
+        big.glowColor = big.color.withAlpha(40);
+        ui.text().draw(std::format("{} / {}", exploration_.visited, exploration_.total), {x, y}, big);
+        ui.icon(kHudIcons, Check, 16, {x - S(270), y + S(10), S(32), S(32)}, Color{255, 255, 255, 200});
+        TextStyle small = style(ui, k * 20, ui.theme().textDim, FontFace::Body, Align::Right);
+        ui.text().draw("salles visitées", {x, y + S(62)}, small);
+        if (!exploration_.region.empty()) {
+            small.color = exploration_.color;
+            ui.text().draw(ui.elide(exploration_.region, FontFace::Body, k * 20, S(300)), {x, y + S(88)}, small);
+        }
+        return;
+    }
     bool limited = t.hasLimit();
     float shown = limited ? t.remaining() : std::max(0.0f, t.elapsed() - timeOrigin_);  // 2.117: from a launched start's checkpoint
     Color c = ui.theme().text;
@@ -844,7 +861,7 @@ void Hud::drawCollectibles(UIContext& ui, GameWorld& w, Vec2 o, float k) {
     float cx = o.x;
     float y = o.y;
     float is = S(34) * (1.0f + 0.25f * shardPulse_);
-    std::string shards = std::to_string(s.shards) + " / " + std::to_string(s.totalShards);
+    std::string shards = std::to_string(s.shards + exploration_.shardsBefore) + " / " + std::to_string(s.totalShards + exploration_.shardsBefore);
     std::string relics = std::to_string(s.relics) + " / " + std::to_string(s.totalRelics);
     TextStyle st = style(ui, k * 26, ui.theme().text, FontFace::Bold, Align::Left, VAlign::Middle);
     float total = S(250);

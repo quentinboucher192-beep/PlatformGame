@@ -1,0 +1,705 @@
+"""Builds data/outremonde/outremonde.json — « L'Outremonde » (2.191, docs/OUTREMONDE.md), the hidden world behind the
+portal of the campaign map (30 secret relics). Step 1: le Seuil (the hub) and les Racines suspendues, a forest hanging
+from the ceiling, in rooms laid on a grid of cells.
+
+Each cell is a room (the Seuil and the guardian's den take two): its left wall and its ceiling are its own (two tiles),
+the cell on its right and the one under it draw the others. The rooms are linked by a random spanning tree grown from the
+Seuil (deep first: long branches to explore) and a few loops; a link is a door at the floor (side by side) or a hole in
+the floor with a one-way trapdoor over it and a stair of sub-platforms under it (one above the other).
+
+Nova's reach (data/player.json): a jump 3.6 tiles, the double jump 6.4, the Triple saut 9.1, the Dash 4.3 across.
+The route needs only what she has at the start: the Dash, in the first sanctuary, breaks the crystal walls closing some
+branches (the second sanctuary, the Triple saut, is behind one); the Triple saut reaches the high ledges (8 tiles above
+the floor, 12 tiles at least from any wall or platform). Hidden rooms are leaves of the tree behind a secret wall or a
+false floor. The guardian, Mycélia la Mère-Racine, waits in her den at the bottom.
+
+metadata.outremonde lists the regions and the rooms (rect in pixels, region, kind): the game counts the rooms visited
+(game/outremonde/Outremonde.h). Not part of the campaign: no seals, stations nor rating.
+
+The player's save names rooms, checkpoints and what is kept once taken (shards, hearts, tablets, guardians) by their id:
+these ids are places counted from the Seuil's first cell (rooms: cells; objects: pixels), never the order they were
+built in. The world can grow on any side, and a room be laid out again, without a save pointing at something else.
+
+Run from the repository root:  python3 tools/levelgen/outremonde.py
+"""
+import os
+import random
+
+from levelkit import Level, ROOT, T
+from sylvanox_common import flora, vines
+
+random.seed(2191)
+
+CW, CH = 72, 40  # a cell in tiles, its left wall and ceiling (2 tiles) included
+GRID = [
+    "...RRSSRR...",
+    "..RRRRRRRR..",
+    ".RRRRRRRRRR.",
+    "RRRRRRRRRRRR",
+    ".RRRRRRRRRRR",
+    "..RRRRRRRRR.",
+    "....RRAAR...",
+]
+GY, GX = len(GRID), len(GRID[0])
+W, H = GX * CW + 2, GY * CH + 2
+ROCK, BRANCH = "root", "root_branch"
+DOOR_H, HOLE_W = 7, 6
+
+L = Level("outremonde", "L'Outremonde", W, H)
+d = L.data
+L.planet("sylvanox")
+d["description"] = ("Le monde caché derrière le portail : des salles à perte de vue, des salles cachées, des gardiens. "
+                    "Le but : visiter le plus de choses possible. Rien de ce qui est trouvé ne se perd.")
+d["difficulty"] = 3
+d["bossMusic"] = "music/mycelia_boss.ogg"
+d["ambientLight"] = "#8a90b8"
+d["backgroundColor"] = "#07110f"
+for layer in d["background"]:
+    layer["tint"] = "#4f6a62"
+    if "fillBelow" in layer:
+        layer["fillBelow"] = "#081510"  # under the last layer: the dark of the depths (seen on the map only)
+d["timer"] = {"mode": "unlimited", "limit": 3600, "onExpire": "continue", "referenceTime": 3600, "challengeMaxDeaths": 0}
+d["medals"] = {}
+d["startPowers"] = []
+d["maxPowers"] = 4
+d["metadata"] = {"generator": "tools/levelgen/outremonde.py"}
+
+# ----------------------------------------------------------------------------------------------------------- the graph
+SEUIL = min((cx, cy) for cy, row in enumerate(GRID) for cx, ch in enumerate(row) if ch == "S")  # the ids' origin
+room_of = {}
+for cy, row in enumerate(GRID):
+    for cx, ch in enumerate(row):
+        if ch == "S":
+            room_of[(cx, cy)] = "seuil"
+        elif ch == "A":
+            room_of[(cx, cy)] = "antre"
+        elif ch == "R":
+            room_of[(cx, cy)] = "r%d_%d" % (cx - SEUIL[0], cy - SEUIL[1])
+cells_of = {}
+for c, r in sorted(room_of.items()):
+    cells_of.setdefault(r, []).append(c)
+
+pairs = {}  # frozenset(room a, room b) -> [(cell a, cell b), ...] (4-neighbours)
+for (cx, cy), r in room_of.items():
+    for nx, ny in ((cx + 1, cy), (cx, cy + 1)):
+        n = room_of.get((nx, ny))
+        if n and n != r:
+            pairs.setdefault(frozenset((r, n)), []).append(((cx, cy), (nx, ny)))
+adj = {}
+for k in pairs:
+    a, b = tuple(k)
+    adj.setdefault(a, set()).add(b)
+    adj.setdefault(b, set()).add(a)
+
+parent, depth = {"seuil": None}, {"seuil": 0}
+stack = ["seuil"]
+while stack:
+    r = stack[-1]
+    opts = sorted(n for n in adj[r] if n not in parent and n != "antre")
+    if not opts:
+        stack.pop()
+        continue
+    n = random.choice(opts)
+    parent[n], depth[n] = r, depth[r] + 1
+    stack.append(n)
+children = {}
+for n, p in parent.items():
+    if p:
+        children.setdefault(p, []).append(n)
+
+
+def subtree(r):
+    out, todo = set(), [r]
+    while todo:
+        x = todo.pop()
+        out.add(x)
+        todo += children.get(x, [])
+    return out
+
+
+def horizontal(a, b):
+    return any(ca[1] == cb[1] for ca, cb in pairs[frozenset((a, b))])
+
+
+# The den: a leaf behind the deepest of its side neighbours, by a door.
+side = [n for n in adj["antre"] if horizontal(n, "antre")]
+den_parent = max(sorted(side), key=lambda n: depth[n])
+parent["antre"], depth["antre"] = den_parent, depth[den_parent] + 1
+children.setdefault(den_parent, []).append("antre")
+
+# The sanctuaries: the Dash on the open route, the Triple saut behind a crystal wall.
+plain = [r for r in parent if r not in ("seuil", "antre")]
+dash_room = min(sorted(plain), key=lambda r: (abs(depth[r] - 9), r))
+gates = []  # child rooms whose link to their parent is a crystal wall (the Dash breaks it)
+for r in sorted(plain, key=lambda r: (-len(subtree(r)), r)):
+    if len(gates) >= 6:
+        break
+    if depth[r] < 4 or len(subtree(r)) < 3 or dash_room in subtree(r) or not horizontal(r, parent[r]):
+        continue
+    if any(abs(depth[r] - depth[g]) < 4 and (r in subtree(g) or g in subtree(r)) for g in gates):
+        continue
+    gates.append(r)
+assert gates, "no crystal wall"
+inside = sorted(x for x in subtree(gates[0]) if x != gates[0] and x != "antre")
+triple_room = max(inside, key=lambda r: (depth[r], r)) if inside else gates[0]
+
+
+def zone(r):
+    """The crystal wall a room is behind (None: the open route)."""
+    while r:
+        if r in gates:
+            return r
+        r = parent[r]
+    return None
+
+
+# Hidden rooms: leaves of the tree, by a door (secret wall) or from above (false floor).
+leaves = sorted(r for r in plain if not children.get(r) and r not in (dash_room, triple_room))
+hidden = []
+for r in sorted(leaves, key=lambda r: random.random()):
+    if len(hidden) >= 11:
+        break
+    p = parent[r]
+    if horizontal(r, p) or any(ca[1] < cb[1] for ca, cb in [(a, b) if room_of[a] == p else (b, a) for a, b in pairs[frozenset((r, p))]]):
+        hidden.append(r)
+
+links = {frozenset((r, p)) for r, p in parent.items() if p}
+# A few loops, never into a hidden room, the den or across a crystal wall.
+for k in sorted(pairs, key=lambda k: sorted(k)):
+    a, b = sorted(k)
+    if k in links or {a, b} & ({"antre", "seuil"} | set(hidden)) or zone(a) != zone(b):
+        continue
+    if random.random() < 0.14:
+        links.add(k)
+
+way = {}
+for k in links:
+    a, b = tuple(k)
+    way.setdefault(a, set()).add(b)
+    way.setdefault(b, set()).add(a)
+
+
+def near(r, steps):
+    """The rooms within `steps` passages of r."""
+    seen, edge = {r}, {r}
+    for _ in range(steps):
+        edge = {n for x in edge for n in way.get(x, ())} - seen
+        seen |= edge
+    return seen
+
+
+# A balise within three rooms of any room: a fall never costs a long walk back.
+balises = {"seuil", dash_room, triple_room, den_parent}
+for r in sorted(plain, key=lambda r: (depth[r], r)):
+    if r not in hidden and not near(r, 3) & balises:
+        balises.add(r)
+
+
+# -------------------------------------------------------------------------------------------------------- geometry
+def cell_box(c):
+    cx, cy = c
+    x0, y0 = cx * CW, cy * CH
+    return x0, y0, x0 + CW, y0 + CH  # interior: [x0 + 2, x1) x [y0 + 2, y1); the floor's top is y1
+
+
+class Room:
+    def __init__(self, rid):
+        self.id = rid
+        cs = cells_of[rid]
+        self.x0 = min(c[0] for c in cs) * CW
+        self.y0 = min(c[1] for c in cs) * CH
+        self.x1 = (max(c[0] for c in cs) + 1) * CW
+        self.y1 = (max(c[1] for c in cs) + 1) * CH
+        self.X0, self.Y0, self.F = self.x0 + 2, self.y0 + 2, self.y1  # interior left, top, floor
+        self.taken = []
+        self.doors = []   # (side "w"/"e")
+        self.holes = []   # (hx, "n"/"s")
+        self.view = (self.x0, self.y0, self.x1 + 2, self.y1 + 2)  # what the camera keeps to: the room and its walls
+        self.balise = None  # its balise's column, if it has one
+
+    def free(self, x0, y0, x1, y1):
+        if x0 < self.X0 or x1 > self.x1 or y0 < self.Y0 or y1 > self.F:
+            return False
+        return all(x1 <= a or x0 >= c or y1 <= b or y0 >= e for a, b, c, e in self.taken)
+
+    def take(self, x0, y0, x1, y1):
+        self.taken.append((x0, y0, x1, y1))
+
+
+rooms = {r: Room(r) for r in cells_of}
+
+# The links: doors in a cell's left wall, holes in a cell's ceiling (hole x shared by both rooms).
+door_cut = {}   # cell -> "open" / "secret" / "crystal"
+hole_cut = {}   # cell -> (hx, "open" / "secret")
+for k in sorted(links, key=lambda k: sorted(k)):
+    a, b = sorted(k)
+    cand = pairs[k]
+    hz = [p for p in cand if p[0][1] == p[1][1]]
+    ca, cb = random.choice(hz if hz else cand)
+    child = a if parent.get(a) == b else b if parent.get(b) == a else None
+    secret = child in hidden
+    if ca[1] == cb[1]:
+        right = ca if ca[0] > cb[0] else cb
+        left = cb if right == ca else ca
+        door_cut[right] = "crystal" if child in gates else "secret" if secret else "open"
+        rooms[room_of[left]].doors.append("e")
+        rooms[room_of[right]].doors.append("w")
+    else:
+        low = ca if ca[1] > cb[1] else cb
+        up = cb if low == ca else ca
+        lo, hi = rooms[room_of[low]], rooms[room_of[up]]
+        x0 = low[0] * CW
+        used = [h for h, _ in lo.holes + hi.holes]
+        xs = [x for x in range(x0 + 14, x0 + CW - 20) if all(abs(x - u) >= 22 for u in used)]
+        hx = random.choice(xs or list(range(x0 + 14, x0 + CW - 20)))
+        hole_cut[low] = (hx, "secret" if secret and room_of[low] == child else "open")
+        lo.holes.append((hx, "n"))
+        hi.holes.append((hx, "s"))
+
+# Walls, ceilings, the rock of the empty cells, the world's border.
+for cy in range(GY):
+    for cx in range(GX):
+        x0, y0, x1, y1 = cell_box((cx, cy))
+        r = room_of.get((cx, cy))
+        if not r:
+            L.solid(x0, y0, x1, y1, ROCK, deco=False)
+            continue
+        if room_of.get((cx - 1, cy)) != r:
+            cut = door_cut.get((cx, cy))
+            if cut:
+                L.solid(x0, y0, x0 + 2, y1 - DOOR_H, ROCK, deco=False)
+                if cut == "secret":
+                    L.fake_wall(x0, y1 - DOOR_H, x0 + 2, y1, ROCK)
+                elif cut == "crystal":
+                    L.gate(x0, y1 - DOOR_H, 2, DOOR_H, "dash")
+            else:
+                L.solid(x0, y0, x0 + 2, y1, ROCK, deco=False)
+        hole = hole_cut.get((cx, cy))
+        if hole:
+            hx, kind = hole
+            L.solid(x0, y0, hx, y0 + 2, ROCK)
+            L.solid(hx + HOLE_W, y0, x1, y0 + 2, ROCK)
+            if kind == "secret":
+                L.fake_wall(hx, y0, hx + HOLE_W, y0 + 2, ROCK)
+            else:
+                L.oneway(hx, hx + HOLE_W, y0, BRANCH)
+        else:
+            L.solid(x0, y0, x1, y0 + 2, ROCK)
+L.solid(GX * CW, 0, W, H, ROCK, deco=False)
+L.solid(0, GY * CH, W, H, ROCK)
+
+# ---------------------------------------------------------------------------------------------------------- content
+GROUND_EASY = ["gloop", "glowmite"]
+GROUND_HARD = ["stalker", "weaver", "burrower", "glowmite"]
+FLYING = ["wisp", "nightwing"]
+
+
+def enemy_kind(r, flying=False):
+    deep = depth.get(r, 0) > 7
+    if flying:
+        return random.choice(FLYING)
+    return random.choice(GROUND_HARD if deep else GROUND_EASY)
+
+
+def foe(R, kind, x, y_ground, patrol_tiles):
+    """An enemy, unless it could reach the room's balise (the longest attack: 16 tiles): Nova comes back there."""
+    if R.balise is None or abs(x - R.balise) >= patrol_tiles + 18:
+        L.enemy(kind, x, y_ground, patrol_tiles=patrol_tiles)
+
+
+def reserve_links(R):
+    """Keeps the doors' passages, the holes and the stairs free; builds the stairs."""
+    if "w" in R.doors:
+        R.take(R.X0, R.F - DOOR_H - 2, R.X0 + 7, R.F)
+    if "e" in R.doors:
+        R.take(R.x1 - 7, R.F - DOOR_H - 2, R.x1, R.F)
+    for hx, way in R.holes:
+        if way == "s":
+            R.take(hx - 3, R.F - 6, hx + HOLE_W + 3, R.F)
+            continue
+        # The stair: zigzag sub-platforms from the floor, the last three one above the other under the hole.
+        R.take(hx - 6, R.Y0, hx + HOLE_W + 7, R.F)
+        rise = R.F - (R.Y0 + 1)
+        n = -(-rise // 3)
+        for i in range(1, n + 1):
+            y = round(R.F - rise * i / n)
+            if i > n - 3:
+                L.oneway(hx, hx + HOLE_W, y, BRANCH)
+            elif i % 2:
+                L.oneway(hx - 5, hx + 1, y, BRANCH)
+            else:
+                L.oneway(hx + 5, hx + 11, y, BRANCH)
+
+
+def floor_spots(R, w):
+    """Floor columns [x, x + w) free from the floor up to 6 tiles."""
+    return [x for x in range(R.X0 + 2, R.x1 - w - 2) if R.free(x, R.F - 6, x + w, R.F)]
+
+
+def shards_over(x0, x1, y, n):
+    if n == 1:
+        L.shard((x0 + x1) / 2, y)
+    else:
+        L.shards_line(x0 + 0.5, y, x1 - 0.5, y, n)
+
+
+def tiers(R, top_limit=None, spacing=4):
+    """Sous-bois: layers of sub-platforms, each piece within reach of one below (double jump)."""
+    below = [(R.X0, R.x1)]
+    y = R.F - spacing
+    top = top_limit or R.Y0 + 6
+    made = []
+    while y >= top:
+        level = []
+        want = random.randint(2, 4)
+        for _ in range(12):
+            if len(level) >= want:
+                break
+            w = random.randint(5, 10)
+            bx0, bx1 = random.choice(below)
+            lo, hi = max(R.X0 + 1, bx0 - w - 2), min(R.x1 - w - 1, bx1 + 2)
+            if lo > hi:
+                continue
+            x = random.randint(lo, hi)
+            if R.free(x - 2, y - 3, x + w + 2, y + 1):  # Nova's head room over it (3 tiles), its neighbours apart
+                L.oneway(x, x + w, y, BRANCH)
+                R.take(x - 2, y - 3, x + w + 2, y + 1)
+                level.append((x, x + w))
+                made.append((x, x + w, y))
+        if not level:
+            break
+        below = level
+        y -= spacing
+    return made
+
+
+def decorate(R):
+    flora(L, R.X0, R.x1, R.F, density=0.3)
+    vines(L, R.X0 + 1, R.x1 - 1, R.Y0, every=6, kinds=["hanging_vine_short", "hanging_vine_long", "roots", "lantern_pod"])
+    L.emitter(R.X0, R.Y0, R.x1, R.F, "fireflies", 1.2)
+    for _ in range(2):
+        L.light(random.uniform(R.X0 + 6, R.x1 - 6), random.uniform(R.Y0 + 6, R.F - 8), "#7cf0a8", 110, 0.15)
+
+
+def room_sous_bois(R):
+    made = tiers(R)
+    for x0, x1, y in sorted(made, key=lambda m: m[2])[:3]:
+        shards_over(x0, x1, y - 1.5, min(4, x1 - x0 - 1))
+    spots = floor_spots(R, 10)
+    if spots:
+        x = random.choice(spots)
+        foe(R, enemy_kind(R.id), x + 5, R.F, 6)
+    if made and random.random() < 0.6:
+        x0, x1, y = random.choice(made)
+        foe(R, enemy_kind(R.id, flying=True), (x0 + x1) / 2, y - 4, 8)
+
+
+def room_racines(R):
+    """Root masses hanging from the ceiling down to the highest branches, shards under them (a hop from the branch)."""
+    made = tiers(R, top_limit=R.F - 16, spacing=4)
+    hung = 0
+    for x0, x1, y in sorted(made, key=lambda m: (m[2], m[0])):
+        w = min(x1 - x0, random.randint(4, 8))
+        x = x0 + (x1 - x0 - w) // 2
+        if hung < 4 and R.free(x - 4, R.Y0, x + w + 4, y - 3):
+            L.solid(x, R.Y0, x + w, y - 4, ROCK)
+            R.take(x - 4, R.Y0, x + w + 4, y - 3)
+            for vx in range(x, x + w, 2):
+                L.decor(random.choice(["hanging_vine_short", "roots", "hanging_vine_long"]), vx + 1, y - 4, "bg_decor", sway=1.5)
+            shards_over(x - 0.5, x + w + 0.5, y - 2.5, 3)
+            hung += 1
+    for x0, x1, y in made[:2]:
+        shards_over(x0, x1, y - 1.5, 2)
+    foe(R, enemy_kind(R.id, flying=True), (R.X0 + R.x1) / 2, R.F - 14, 12)
+    spots = floor_spots(R, 10)
+    if spots:
+        foe(R, enemy_kind(R.id), random.choice(spots) + 5, R.F, 6)
+
+
+def room_epines(R):
+    """Mounds of roots and thorn strips between them, branches above the thorns."""
+    x = R.X0 + 8
+    while x < R.x1 - 14:
+        w = random.randint(4, 8)
+        if R.free(x, R.F - 6, x + w + 4, R.F):
+            hgt = random.randint(1, 3)
+            L.solid(x, R.F - hgt, x + w, R.F, ROCK)
+            sx = x + w
+            sw = random.randint(2, 3)
+            L.spikes(sx, sx + sw, R.F)
+            if R.free(sx - 2, R.F - 7, sx + sw + 2, R.F - 4):
+                L.oneway(sx - 1, sx + sw + 1, R.F - 5, BRANCH)
+                L.shard(sx + sw / 2, R.F - 6.5)
+            R.take(x, R.F - 7, x + w + sw + 1, R.F)
+            if random.random() < 0.4:
+                foe(R, enemy_kind(R.id), x + w / 2, R.F - hgt, 1)
+            x += w + sw + random.randint(3, 6)
+        else:
+            x += 3
+    made = tiers(R, top_limit=R.F - 20)
+    for x0, x1, y in made[-2:]:
+        shards_over(x0, x1, y - 1.5, 3)
+
+
+def room_champignons(R):
+    """Bouncing caps (7 tiles up) to the high layers, spores in the air."""
+    pads = []
+    for x in floor_spots(R, 4)[::9][:4]:
+        if R.free(x, R.F - 6, x + 4, R.F):
+            L.bounce(x + 2, R.F)
+            R.take(x - 1, R.F - 14, x + 5, R.F)
+            pads.append(x + 2)
+    for px in pads:
+        y = R.F - 11
+        for x in (px - 9, px + 4):
+            if R.free(x - 1, y - 4, x + 7, y + 1):
+                L.oneway(x, x + 6, y, BRANCH)
+                R.take(x - 1, y - 4, x + 7, y + 1)
+                shards_over(x, x + 6, y - 1.5, 3)
+                L.decor("mushroom_tall", x + 3, y, "bg_decor")
+                break
+    made = tiers(R, top_limit=R.Y0 + 8, spacing=4)
+    for x0, x1, y in made[-2:]:
+        shards_over(x0, x1, y - 1.5, 3)
+    spots = floor_spots(R, 6)
+    if spots:
+        foe(R, "sporeflower", random.choice(spots) + 3, R.F, 0)
+    L.emitter(R.X0, R.Y0, R.x1, R.F, "spores", 1.0)
+
+
+def room_lianes(R):
+    """Moving branches across the room."""
+    for y in (R.F - 9, R.F - 17):
+        x = R.X0 + 10
+        if R.free(x - 1, y - 4, R.x1 - 9, y + 1):
+            span = (R.x1 - R.X0) - 26
+            L.moving(x, y, 5, span, 0, speed=random.choice([50, 60, 70]), wait=0.8, phase=random.random())
+            R.take(x - 1, y - 4, R.x1 - 9, y + 1)
+            L.shards_line(x + 6, y - 2, x + span, y - 2, 6)
+    made = tiers(R, top_limit=R.F - 8)
+    if not made:
+        made = tiers(R, top_limit=R.F - 12)
+    spots = floor_spots(R, 10)
+    if spots:
+        foe(R, enemy_kind(R.id), random.choice(spots) + 5, R.F, 6)
+
+
+ARCHETYPES = [room_sous_bois, room_sous_bois, room_racines, room_racines, room_epines, room_champignons, room_lianes]
+
+
+def corniche(R, reward):
+    """A high ledge for the Triple saut: 8 tiles above the floor, 12 from any wall or platform."""
+    xs = [x for x in range(R.X0 + 14, R.x1 - 18) if R.free(x - 14, R.Y0, x + 18, R.F)]
+    if not xs:
+        return False
+    x = random.choice(xs)
+    L.oneway(x, x + 4, R.F - 8, BRANCH)
+    R.take(x - 14, R.Y0, x + 18, R.F)
+    L.decor("glow_flowers", x + 2, R.F - 8, "bg_decor")
+    if reward == "heart":
+        L.heart(x + 2, R.F - 9.5)
+    else:
+        L.shards_arc(x, x + 4, R.F - 9.5, 1.5, 5)
+    L.light(x + 2, R.F - 10, "#ffd98a", 70, 0.1)
+    return True
+
+
+def room_cachee(R, entry):
+    """A hidden chamber dug in the roots (the rest of the cell solid): shards, sometimes a crystal heart."""
+    cw, chh = 30, 12
+    if entry == "w":
+        cx0 = R.X0
+    elif entry == "e":
+        cx0 = R.x1 - cw
+    else:
+        cx0 = None
+    if cx0 is None:
+        room_sous_bois(R)  # entered from above: a whole room, its stair inside
+        cx0, cx1, cy0 = R.X0, R.x1, R.Y0
+    else:
+        cx1, cy0 = cx0 + cw, R.F - chh
+        if cx0 > R.X0:
+            L.solid(R.X0, R.Y0, cx0, R.F, ROCK, deco=False)
+        if cx1 < R.x1:
+            L.solid(cx1, R.Y0, R.x1, R.F, ROCK, deco=False)
+        L.solid(cx0, R.Y0, cx1, cy0, ROCK, deco=False)
+        R.take(R.X0, R.Y0, R.x1, R.F)
+        L.oneway(cx0 + 8, cx0 + 14, R.F - 4, BRANCH)
+        L.oneway(cx0 + 17, cx0 + 23, R.F - 7, BRANCH)
+        L.shards_arc(cx0 + 4, cx1 - 4, R.F - 2, 7, 12)
+        L.decor("crystal_big", cx0 + 3, R.F, "bg_decor")
+        L.decor("crystal_cluster", cx1 - 3, R.F, "bg_decor")
+        L.light((cx0 + cx1) / 2, R.F - 6, "#c58cff", 130, 0.2)
+        L.emitter(cx0, cy0, cx1, R.F, "abyss_motes", 1.0)
+        R.view = (cx0 - 2, cy0 - 2, cx1 + 2, R.F + 2)
+    L.secret(cx0, cy0, cx1, R.F, "Une salle cachée dans les racines !")
+    return (cx0 + cx1) / 2
+
+
+def room_sanctuaire(R, power, text):
+    reserve_links(R)
+    cx = (R.X0 + R.x1) // 2
+    xs = [x for x in range(R.X0 + 8, R.x1 - 16) if R.free(x, R.F - 8, x + 14, R.F)]
+    x = min(xs, key=lambda v: abs(v + 7 - cx)) if xs else cx - 7
+    L.solid(x + 4, R.F - 2, x + 10, R.F, "ruin_stone")
+    L.power(x + 7, R.F - 4.5, power, text)
+    L.checkpoint(x + 1, R.F, "Sanctuaire")
+    R.take(x - 1, R.F - 8, x + 15, R.F)
+    L.decor("crystal_big", x + 12, R.F, "bg_decor")
+    L.decor("ruin_pillar", x + 2, R.F - 2, "bg_decor")
+    L.light(x + 7, R.F - 5, "#59e3ff", 160, 0.12)
+    L.emitter(x, R.F - 12, x + 14, R.F, "abyss_motes", 1.5)
+    tiers(R, top_limit=R.F - 20)
+
+
+def room_seuil(R):
+    reserve_links(R)
+    cx = (R.X0 + R.x1) // 2
+    x = min((v for v in range(R.X0 + 10, R.x1 - 30) if R.free(v, R.F - 8, v + 24, R.F)), key=lambda v: abs(v + 12 - cx))
+    L.start(x + 6, R.F)
+    L.checkpoint(x + 12, R.F, "Balise du Seuil")
+    L.sign(x + 18, R.F, "L'Outremonde : chaque salle visitée compte. La carte (pause) garde tout ce que tu as vu ; "
+                        "rien de ce que tu trouves ne se perd.")
+    L.sign(x + 1, R.F, "Les Racines suspendues commencent ici. Les murs de cristal cèdent au Dash, caché dans un sanctuaire.")
+    L.sign(x - 4, R.F, "Bas + Saut pour descendre d'une plateforme traversable.")
+    R.take(x - 6, R.F - 9, x + 26, R.F)
+    for px in (x - 8, x + 30):
+        L.decor("ruin_arch", px, R.F, "bg_decor", tint="#ffe2a8")
+    L.decor("statue_head", x + 24, R.F, "bg_decor", tint="#ffe2a8")
+    for i in range(6):
+        L.light(R.X0 + 8 + i * (R.x1 - R.X0 - 16) / 5, R.Y0 + 10, "#f2c36b", 170, 0.08)
+    L.emitter(R.X0, R.Y0, R.x1, R.F, "falling_leaves", 1.0)
+    made = tiers(R, top_limit=R.F - 16)
+    for x0, x1, y in made[-3:]:
+        shards_over(x0, x1, y - 1.5, 2)
+
+
+def room_antre(R):
+    """Mycélia la Mère-Racine in a den 56 x 18 by the door, a crystal heart behind her."""
+    entry_w = "w" in R.doors
+    aw, ah = 56, 18
+    ax0 = R.X0 if entry_w else R.x1 - aw
+    ax1 = ax0 + aw
+    if ax0 > R.X0:
+        L.solid(R.X0, R.Y0, ax0, R.F, ROCK, deco=False)
+    if ax1 < R.x1:
+        L.solid(ax1, R.Y0, R.x1, R.F, ROCK, deco=False)
+    L.solid(ax0, R.Y0, ax1, R.F - ah, ROCK)
+    near, far = (ax0, ax1) if entry_w else (ax1, ax0)
+    step = 1 if entry_w else -1
+    door = L.door(near - (2 if entry_w else 0), R.F - DOOR_H, DOOR_H, open_=True)
+    L.oneway(ax0 + 10, ax0 + 16, R.F - 5, BRANCH)
+    L.oneway(ax1 - 16, ax1 - 10, R.F - 5, BRANCH)
+    L.oneway(ax0 + 25, ax0 + 31, R.F - 9, BRANCH)
+    boss = L.enemy("mycelia", far - step * 12, R.F, patrol_tiles=6, face_left=entry_w, dormant=True, boss=True)
+    L.combat(ax0 + 2, R.F - ah, ax1 - 2, R.F, doors=door, waves=boss, lock=False, music="music/mycelia_boss.ogg")
+    L.data["objects"][-1]["props"]["announce"] = False
+    L.camzone(ax0, R.F - ah - 2, ax1, R.F + 2, "clamp", 0.9)
+    R.view = None  # the den's own
+    L.solid(far - step * 6 - 3, R.F - 2, far - step * 6 + 3, R.F, "ruin_stone")
+    L.heart(far - step * 6, R.F - 4)
+    L.orb("health_orb", near + step * 5, R.F - 1.5)
+    L.event(boss, "bossDefeated", [{"type": "hint", "params": {
+        "text": "La Mère-Racine se rendort. Le cœur de cristal qu'elle gardait est à toi.", "duration": 4.0}}])
+    for i in range(5):
+        L.light(ax0 + 6 + i * 11, R.F - ah + 3, "#ff8fb1", 120, 0.2)
+    flora(L, ax0, ax1, R.F, density=0.2)
+    L.emitter(ax0, R.F - ah, ax1, R.F, "spores", 1.5)
+    return ax0, R.F - ah, ax1, R.F
+
+
+meta_rooms = []
+hearts = 0
+corniches = 0
+for rid in sorted(rooms, key=lambda r: (depth.get(r, 0), r)):
+    R = rooms[rid]
+    random.seed("outremonde 2191 " + rid)  # a room laid out again leaves the others as they were (and their saved ids)
+    kind = "salle"
+    rect = [R.x0 * T, R.y0 * T, (R.x1 - R.x0) * T, (R.y1 - R.y0) * T]
+    if rid == "seuil":
+        room_seuil(R)
+        kind = "seuil"
+    elif rid == "antre":
+        room_antre(R)
+        kind = "gardien"
+    elif rid == dash_room:
+        room_sanctuaire(R, "dash", "Le Dash : fonce dans les murs de cristal pour les briser.")
+        kind = "sanctuaire"
+    elif rid == triple_room:
+        room_sanctuaire(R, "triple_jump", "Le Triple saut : les corniches hautes des Racines sont à ta portée.")
+        kind = "sanctuaire"
+    elif rid in hidden:
+        p = parent[rid]
+        side_door = [w for w in R.doors]
+        entry = None
+        for (ca, cb) in pairs[frozenset((rid, p))]:
+            mine, theirs = (ca, cb) if room_of[ca] == rid else (cb, ca)
+            if mine[1] == theirs[1]:
+                entry = "w" if theirs[0] < mine[0] else "e"
+        if entry and entry not in side_door:
+            entry = None
+        reserve_links(R)
+        room_cachee(R, entry)
+        if hearts < 4 and entry:
+            hearts += 1
+            L.heart((R.X0 + 15) if entry == "w" else (R.x1 - 15), R.F - 9)
+        kind = "cachee"
+    else:
+        reserve_links(R)
+        if rid in balises:
+            xs = floor_spots(R, 8)
+            x = min(xs, key=lambda v: abs(v + 4 - (R.X0 + R.x1) / 2))
+            L.checkpoint(x + 2, R.F, "Balise")
+            L.orb("health_orb", x + 5, R.F - 1.5)
+            L.data["objects"][-1]["_keep"] = True  # every balise has its own (levelkit.harden)
+            R.take(x - 4, R.F - 7, x + 12, R.F)
+            R.balise = x + 2
+        if corniches < 7 and depth[rid] > 3 and random.random() < 0.35:
+            if corniche(R, "heart" if corniches in (1, 4) else "shards"):
+                corniches += 1
+        random.choice(ARCHETYPES)(R)
+    if rid not in hidden:
+        decorate(R)
+    meta_rooms.append({"id": rid, "rect": rect, "region": "seuil" if rid == "seuil" else "racines", "kind": kind})
+
+# The camera keeps to the room Nova is in: a hidden room stays hidden until she is in it (after the rooms' own zones:
+# the first zone holding her wins).
+for rid in sorted(rooms):
+    if rooms[rid].view:
+        x0, y0, x1, y1 = rooms[rid].view
+        L.camzone(x0, y0, x1, y1, "clamp")
+
+meta = d["metadata"]
+meta["outremonde"] = {
+    "version": 1,
+    "regions": [
+        {"id": "seuil", "name": "Le Seuil", "color": "#f2c36b"},
+        {"id": "racines", "name": "Les Racines suspendues", "color": "#6fd58a"},
+    ],
+    "rooms": meta_rooms,
+}
+
+# What the save names: its id is its place, counted from the Seuil's first cell.
+KEPT = {"shard": "fragment", "heart_container": "coeur", "power_unlock": "tablette", "checkpoint": "balise"}
+ox, oy = SEUIL[0] * CW * T, SEUIL[1] * CH * T
+rename = {}
+for o in d["objects"]:
+    name = KEPT.get(o["type"]) or ("gardien" if o["type"] == "enemy" and o["props"].get("boss") else None)
+    if name:
+        x, y, w, h = o["rect"]
+        rename[o["id"]] = "%s_%d_%d" % (name, round(x + w / 2 - ox), round(y + h / 2 - oy))
+assert len(set(rename.values())) == len(rename), "two kept objects at the same place"
+for o in d["objects"]:
+    o["id"] = rename.get(o["id"], o["id"])
+    for key in ("doors", "waves"):
+        if o.get("props", {}).get(key):
+            o["props"][key] = ",".join(rename.get(i, i) for i in o["props"][key].split(","))
+for e in d["events"]:
+    e["source"] = rename.get(e["source"], e["source"])
+
+out = os.path.join(ROOT, "data", "outremonde", "outremonde.json")
+os.makedirs(os.path.dirname(out), exist_ok=True)
+L.save(out)
+print("rooms %d (hidden %d, sanctuaries 2, crystal walls %d, ledges %d, hearts %d), balises %d, deepest %d" % (
+    len(meta_rooms), len(hidden), len(gates), corniches, sum(o["type"] == "heart_container" for o in d["objects"]),
+    len(balises), max(depth.values())))

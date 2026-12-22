@@ -953,6 +953,13 @@ int main(int argc, char** argv) {
         // 2.64: the tutorial of the first launch at once, or its welcome (checks, captures).
         std::unique_ptr<Scene> run = has("--tutorial") ? makeTutorialRun(game) : makeTutorialWelcome(game);
         app.pushScene(run ? std::move(run) : makeMainMenu(game));
+    } else if (has("--outremonde")) {
+        // 2.191: L'Outremonde at once, from its save (checks, captures).
+        PlayOptions opt;
+        opt.openPause = has("--pause") || has("--pause-after");
+        opt.pauseAfter = static_cast<float>(std::atof(value("--pause-after").c_str()));
+        std::unique_ptr<Scene> run = makeOutremonde(game, opt);
+        app.pushScene(run ? std::move(run) : makeMainMenu(game));
     } else if (has("--editor")) {
         if (has("--editor-help")) app.pushScene(makeLevelEditorHelp(game, value("--editor")));
         else app.pushScene(makeLevelEditor(game, value("--editor")));

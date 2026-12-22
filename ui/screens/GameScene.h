@@ -17,6 +17,7 @@
 #include "game/ghost/LaunchedStart.h"
 #include "game/online/LevelFingerprint.h"
 #include "game/online/Replay.h"
+#include "game/outremonde/Outremonde.h"
 #include "game/powers/PowerKeys.h"
 #include "game/race/Race.h"
 #include "game/records/BossStats.h"
@@ -94,6 +95,9 @@ public:
     // « tutorial », in any level): the card due or open ("" none); while it is, the run waits
     // (not a step is simulated, as under the pause menu).
     bool tutorial() const { return opt_.tutorial; }
+    /// 2.191: a visit of L'Outremonde (PlayOptions::outremonde): its rooms, its save.
+    bool inOutremonde() const { return opt_.outremonde; }
+    const Hud::Exploration& exploration() const { return hud_.exploration(); }  // the rooms visited, as the HUD counts them
     /// 2.81: an administrator's replay of the tutorial (PlayOptions::tutorialReplay): nothing kept.
     bool tutorialReplay() const { return opt_.tutorial && opt_.tutorialReplay; }
     const std::string& tutorialCard() const { return tutorialCard_; }
@@ -254,6 +258,19 @@ private:
     bool tutorialCardOpen_ = false;
     std::vector<std::string> tutorialOrder_;
     Vec2 bipPos_;
+    // 2.191, L'Outremonde: its rooms, what was found (saved at once: a room entered, a find, a checkpoint), the room
+    // Nova is in (-1: none yet), the region whose name was last shown.
+    outremonde::Layout omLayout_;
+    outremonde::Save omSave_;
+    int omHearts_ = 0, omShards_ = 0;  // found on earlier visits (outremonde::Start)
+    float omBackY_ = 0.0f;             // the height the backdrop is drawn around: the room's, eased from room to room
+    int omRoom_ = -1;
+    std::string omRegion_;
+    void outremondePrepare();
+    void outremondeStart();
+    void outremondeEvent(const std::string& source, const std::string& trigger);
+    void outremondeUpdate(float dt);
+    void outremondeSave();
     bool bipPlaced_ = false;
     float bipTime_ = 0.0f;
     std::string storyBoss_;

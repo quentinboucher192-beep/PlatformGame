@@ -1,0 +1,146 @@
+[← Retour à l'accueil (README)](../README.md)
+
+# L'Outremonde (2.191 : le socle)
+
+Le monde caché derrière le **portail** de la carte des planètes. Ce n'est pas un niveau à finir : c'est un
+grand monde fait de **salles**, à explorer librement. Le but est d'en visiter le plus possible ; tout ce qu'on
+y trouve est gardé d'une visite à l'autre.
+
+## Y entrer
+
+Le portail de la carte des planètes s'ouvre avec **30 reliques secrètes** (`Progression::kPortalRelics`).
+On y entre à la souris (clic sur le portail) ou avec « onglet suivant » (E au clavier, RB à la manette).
+Un administrateur peut l'essayer sans les reliques (« essai administrateur »).
+
+Pour le lancer directement (essais, captures) :
+
+```bash
+SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --headless --user-dir /tmp/essai --outremonde --frames 240 --shot 230:/tmp/essai/salle.png
+```
+
+## Ce que contient le socle (étape 1)
+
+| Élément | Aujourd'hui |
+|---|---|
+| Salles | 59 : le Seuil, 48 salles, 7 salles cachées, 2 sanctuaires, l'antre du gardien |
+| Régions | Le Seuil (le point de départ) et Les Racines suspendues |
+| Pouvoirs | Aucun au départ ; le **Dash** puis le **Triple saut**, chacun dans un sanctuaire |
+| Ce qu'ouvrent les pouvoirs | Le Dash casse les 6 murs de cristal ; le Triple saut atteint les 7 corniches hautes |
+| Balises | 12 (une à trois salles au plus de n'importe quelle salle) |
+| Cœurs de cristal | 7 (salles cachées, corniches, antre du gardien) |
+| Gardien | La Mère-Racine, au fond des Racines |
+
+## Les règles
+
+* **Ce qui est gardé pour toujours** : les salles visitées, la carte vue, les éclats, les cœurs de cristal,
+  les tablettes de pouvoir, les reliques, le gardien vaincu, la dernière balise touchée.
+* **Ce qui revient à chaque visite** : les ennemis ordinaires et les orbes de soin.
+* **Tomber à zéro cœur** ou choisir « Recommencer » : retour à la dernière balise, avec tout ce qui a été trouvé.
+* **Quitter** (« Retour à la carte ») : rien n'est perdu, aucune confirmation n'est demandée.
+* Il n'y a ni chronomètre, ni médaille, ni classement : l'écran affiche le nombre de **salles visitées** et le
+  nom de la région.
+* La **carte** de la pause ne montre que ce qui a déjà été vu ; une salle cachée reste invisible tant qu'on n'y
+  est pas entré (la caméra reste dans la salle où se trouve Nova).
+
+## Comment c'est fait
+
+| Fichier | Rôle |
+|---|---|
+| `tools/levelgen/outremonde.py` | Le générateur : la grille de salles, les liens, le contenu de chaque salle |
+| `data/outremonde/outremonde.json` | Le monde généré (ne pas l'éditer à la main) ; `metadata.outremonde` liste régions et salles |
+| `game/outremonde/Outremonde.h/.cpp` | Les salles (`Layout`), la sauvegarde (`Save`), le monde tel que la sauvegarde le fait (`apply`) |
+| `ui/screens/GameScene.cpp` | `outremondePrepare`, `outremondeStart`, `outremondeEvent`, `outremondeUpdate`, `outremondeSave` |
+| `tests/test_outremonde.cpp` | Les vérifications (voir plus bas) |
+
+Régénérer le monde, depuis la racine du dépôt :
+
+```bash
+python3 tools/levelgen/outremonde.py
+```
+
+### Le monde
+
+* Une grille de 12 × 7 cases de 72 × 40 tuiles ; chaque case est une salle (le Seuil et l'antre en prennent deux).
+* Les salles sont reliées par un arbre tiré au hasard depuis le Seuil, plus quelques boucles : une porte au sol
+  entre deux salles voisines, ou un trou dans le sol fermé par une trappe à sens unique, avec un escalier de
+  branches en dessous.
+* Le chemin principal ne demande que ce que Nova a au départ. Le Dash ouvre des branches (dont le second
+  sanctuaire) ; le Triple saut ouvre les corniches.
+* Chaque salle tire son contenu d'un hasard qui ne dépend que de **sa place** : modifier un type de salle ne
+  change pas les autres salles.
+* Autour d'une balise, aucun ennemi ne peut atteindre Nova (la plus longue attaque porte à 16 tuiles).
+* L'Outremonde n'est pas un niveau de la campagne : ni sceau, ni station de pouvoirs, ni note.
+
+### La sauvegarde
+
+Un fichier `outremonde.json` dans le dossier du joueur, écrit à chaque découverte (nouvelle salle, objet pris,
+pouvoir, balise) et en quittant :
+
+```json
+{"format": "cosmic.outremonde", "version": 1,
+ "visited": ["seuil", "r1_0"], "taken": ["fragment_-120_616"], "powers": ["dash"],
+ "checkpoint": "balise_1168_616",
+ "map": {"columns": 217, "rows": 71, "runs": [54, 109, 108]}}
+```
+
+* Les identifiants sont des **positions** comptées depuis le Seuil (salles : cases ; objets : pixels), jamais
+  l'ordre de construction : le monde peut grandir sans qu'une sauvegarde désigne autre chose.
+* `map` est la carte vue, ligne par ligne, en longueurs de plages (vu / non vu) ; si elle ne correspond plus
+  au monde, la carte repart des salles visitées.
+* Un fichier abîmé donne ce qui peut en être lu : chaque champ est vérifié, le reste est ignoré.
+* Les cœurs de cristal déjà pris sont recomptés d'après la liste `taken` (rien d'autre n'est stocké).
+* La sauvegarde reste sur l'ordinateur ; elle n'est pas encore liée au compte en ligne.
+
+### Les vérifications
+
+`./build/bin/cosmic_tests "outremonde"` :
+
+1. la sauvegarde relue est celle écrite, et un fichier abîmé ou hostile ne casse rien ;
+2. le monde tel qu'il est construit : salles sans chevauchement, objets gardés nommés et dans une salle, ennemis
+   connus, **aucun giga-boss** ;
+3. une visite repart de ce qui a été trouvé (objets pris absents, pouvoirs portés, dernière balise) ;
+4. Nova arrive debout et indemne au Seuil et à chaque balise ;
+5. les pouvoirs ouvrent le monde dans l'ordre, et rien de ce qui est gardé n'est hors d'atteinte ;
+6. dans la vraie boucle du jeu, ce qui est trouvé est gardé d'une visite à la suivante.
+
+## Le plan en six étapes
+
+| Étape | Contenu |
+|---|---|
+| 1. Le socle | Monde en salles, sauvegarde, carte qui se dévoile, le Seuil et les Racines suspendues |
+| 2. Vies et objets | Cœurs, vies, +1 vie tous les 100 éclats, inventaire, coffres, première boutique |
+| 3. Formes | La roue des formes, Mini et Foreuse, les Conduits et les Sables creux |
+| 4. La base | Terrain au Seuil, meubles, établi, coffres posés, fontaine, téléporteurs |
+| 5. Compagnons | Les rôles, les friandises, le second compagnon |
+| 6. Le reste du monde | Les neuf autres régions, leurs gardiens, les boss errants et cachés, puis le Cœur |
+
+En parallèle, un **bestiaire inédit** arrive région par région : nouvelles entités, nouvelles attaques, un
+gardien par région. Aucun giga-boss dans ce monde (un test le garantit).
+
+La maquette validée est gardée telle quelle dans [media/outremonde_maquette.html](media/outremonde_maquette.html)
+(source de la page, sans ses images) : c'est la référence des étapes 2 à 6 — les 54 objets (`IT`), les
+régions (`RG`), les formes (`FM`), les pouvoirs (`PW`), les compagnons (`CP`), les boss (`BB`), les boutiques
+(`SHP`), les meubles (`FU`) et les règles de vies, de sac et de coffres.
+
+### Travailler à plusieurs sur les étapes
+
+Les étapes avancent en même temps, chacune dans son coin, sur la même branche :
+
+- chaque étape range son code dans ses propres fichiers de `game/outremonde/` et sa propre clé de la
+  sauvegarde ; `ui/screens/GameScene.cpp` ne fait que les appeler ;
+- `data/outremonde/outremonde.json` est généré : en cas de conflit de fusion, garder un côté puis relancer
+  `python3 tools/levelgen/outremonde.py` (jamais de fusion à la main) ;
+- traductions (`tools/i18n/catalog.json`, `data/i18n/en.json`) : en cas de conflit, garder la version de la
+  branche, puis relancer `extract.py` et `--merge` avec son fichier de textes ;
+- rien de ce monde ne change une partie de la campagne : `kSimulationVersion` et les empreintes de
+  `tests/test_determinism.cpp` ne bougent pas ;
+- chaque envoi laisse le jeu livrable : une fonction est finie (clavier, manette, souris, traduite,
+  testée) ou reste hors de portée du joueur. Les versions ne sont coupées qu'à un seul endroit.
+
+## Limites connues
+
+* Le monde est un seul niveau, chargé en entier.
+* Deux régions seulement ; les ennemis sont encore ceux de Sylvanox et le gardien est Mycélia.
+* Pas encore de vies, d'inventaire, de boutiques, de formes ni de base.
+
+[← Retour à l'accueil (README)](../README.md)

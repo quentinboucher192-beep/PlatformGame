@@ -23407,6 +23407,27 @@
     "Éditeur : Alt + glisser déplace une copie de la sélection (l'original reste en place)": "Editor: Alt + drag moves a copy of the selection (the original stays in place)",
     "Éditeur : chaque objet de la bibliothèque montre son vrai dessin (blocs, brique, caisse, canon, plateformes…) au lieu d'un carré de couleur ; les zones invisibles en jeu sont dessinées comme la vue les marque": "Editor: every library object shows its real picture (blocks, brick, crate, cannon, platforms…) instead of a coloured square; zones invisible in play are drawn as the view marks them",
     "Statistiques des boss : chaque boss a son vrai portrait, recadré (plus de flamme, de crâne ni d'étoile génériques)": "Boss statistics: every boss has its real portrait, cropped (no more generic flame, skull or star)",
-    "Administration : l'aperçu de chaque niveau dans Campagne et le portrait de chaque entité dans Ennemis": "Administration: each level's preview in Campaign and each entity's portrait in Enemies"
+    "Administration : l'aperçu de chaque niveau dans Campagne et le portrait de chaque entité dans Ennemis": "Administration: each level's preview in Campaign and each entity's portrait in Enemies",
+    "Balise": "Beacon",
+    "Balise du Seuil": "Beacon of the Threshold",
+    "L'OUTREMONDE": "THE OTHERWORLD",
+    "L'Outremonde": "The Otherworld",
+    "L'Outremonde : chaque salle visitée compte. La carte (pause) garde tout ce que tu as vu ; rien de ce que tu trouves ne se perd.": "The Otherworld: every room you visit counts. The map (pause) keeps everything you have seen; nothing you find is ever lost.",
+    "La Mère-Racine se rendort. Le cœur de cristal qu'elle gardait est à toi.": "The Root Mother goes back to sleep. The crystal heart she was guarding is yours.",
+    "Le Dash : fonce dans les murs de cristal pour les briser.": "The Dash: charge into the crystal walls to break them.",
+    "Le Triple saut : les corniches hautes des Racines sont à ta portée.": "The Triple Jump: the high ledges of the Roots are within your reach.",
+    "Le monde caché derrière le portail : des salles à perte de vue, des salles cachées, des gardiens. Le but : visiter le plus de choses possible. Rien de ce qui est trouvé ne se perd.": "The hidden world behind the portal: rooms as far as the eye can see, hidden rooms, guardians. The goal: visit as much as you can. Nothing you find is ever lost.",
+    "Le portail est ouvert": "The portal is open",
+    "Les Racines suspendues": "The Hanging Roots",
+    "Les Racines suspendues commencent ici. Les murs de cristal cèdent au Dash, caché dans un sanctuaire.": "The Hanging Roots begin here. The crystal walls give way to the Dash, hidden in a sanctuary.",
+    "Outremonde": "Otherworld",
+    "Reliques {0} / {1} · essai administrateur": "Relics {0} / {1} · administrator trial",
+    "Salles visitées : {0} / {1}": "Rooms visited: {0} / {1}",
+    "Tout ce qui a été trouvé est gardé": "Everything you found is kept",
+    "Une salle cachée dans les racines !": "A room hidden in the roots!",
+    "salles": "rooms",
+    "salles visitées": "rooms visited",
+    "À la dernière balise, avec tout ce qui a été trouvé": "At the last beacon, with everything you found",
+    "L'exploration reprend où elle s'est arrêtée": "Exploring picks up where it stopped"
   }
 }

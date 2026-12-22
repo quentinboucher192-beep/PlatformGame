@@ -12876,10 +12876,22 @@
    ]
   },
   {
+   "fr": "Balise",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "Balise de rappel",
    "where": [
     "data/powers/recall.json",
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Balise du Seuil",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -13082,7 +13094,8 @@
   {
    "fr": "Bas + Saut pour descendre d'une plateforme traversable.",
    "where": [
-    "data/levels/sylvanox_01.json"
+    "data/levels/sylvanox_01.json",
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -14047,6 +14060,7 @@
     "game/online/LiveEvents.cpp",
     "game/online/RaidRecap.cpp",
     "game/online/Raids.cpp",
+    "game/outremonde/Outremonde.cpp",
     "game/progression/NewsCenter.cpp",
     "game/race/Race.cpp",
     "game/raid/Horloger.cpp",
@@ -20753,6 +20767,7 @@
     "game/gameplay/entities/InteractiveEntities.cpp",
     "game/levels/EventSystem.cpp",
     "game/levels/ObjectTypes.cpp",
+    "game/outremonde/Outremonde.cpp",
     "game/tas/TasFile.cpp",
     "packaging/DependencyCollector.cpp",
     "ui/online/RaidHud.cpp"
@@ -34404,6 +34419,7 @@
     "data/levels/sylvanox_02.json",
     "data/levels/sylvanox_03.json",
     "data/levels/sylvanox_04.json",
+    "data/outremonde/outremonde.json",
     "data/raids/asterion/abdomen/armory.json",
     "data/raids/asterion/abdomen/armory_lair.json",
     "data/raids/asterion/abdomen/zone_1.json",
@@ -34544,6 +34560,7 @@
     "data/levels/sylvanox_02.json",
     "data/levels/sylvanox_03.json",
     "data/levels/sylvanox_04.json",
+    "data/outremonde/outremonde.json",
     "data/raids/asterion/abdomen/armory.json",
     "data/raids/asterion/abdomen/armory_lair.json",
     "data/raids/asterion/abdomen/zone_1.json",
@@ -42880,6 +42897,7 @@
   {
    "fr": "fichier introuvable : {0}",
    "where": [
+    "game/outremonde/Outremonde.cpp",
     "game/tutorial/Tutorial.cpp"
    ]
   },
@@ -44176,6 +44194,7 @@
     "game/online/ProgressMerge.cpp",
     "game/online/RaidRecap.cpp",
     "game/online/Raids.cpp",
+    "game/outremonde/Outremonde.cpp",
     "game/planets/PlanetData.cpp",
     "game/powers/PowerDefinition.cpp",
     "game/progression/NewBadges.cpp",
@@ -45199,6 +45218,7 @@
     "data/levels/sylvanox_02.json",
     "data/levels/sylvanox_03.json",
     "data/levels/sylvanox_04.json",
+    "data/outremonde/outremonde.json",
     "data/raids/asterion/abdomen/armory.json",
     "data/raids/asterion/abdomen/armory_lair.json",
     "data/raids/asterion/abdomen/zone_1.json",
@@ -49756,6 +49776,7 @@
     "game/online/Raids.cpp",
     "game/online/RoomWatch.cpp",
     "game/online/Spectate.cpp",
+    "game/outremonde/Outremonde.cpp",
     "game/planets/PlanetData.cpp",
     "game/powers/PowerDefinition.cpp",
     "game/progression/NewsCenter.cpp",
@@ -54727,6 +54748,12 @@
    ]
   },
   {
+   "fr": "L'exploration reprend où elle s'est arrêtée",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "l'export d'un rapport",
    "where": [
     "ui/screens/AdminReports.cpp"
@@ -55654,6 +55681,24 @@
    "fr": "L'outil cosmic_tas s'est arrêté de façon inattendue ({0})",
    "where": [
     "game/tas/TasTraining.cpp"
+   ]
+  },
+  {
+   "fr": "L'OUTREMONDE",
+   "where": [
+    "ui/screens/PlanetMapScene.cpp"
+   ]
+  },
+  {
+   "fr": "L'Outremonde",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
+   "fr": "L'Outremonde : chaque salle visitée compte. La carte (pause) garde tout ce que tu as vu ; rien de ce que tu trouves ne se perd.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -57703,6 +57748,12 @@
    "fr": "La Mère-Racine",
    "where": [
     "data/music/tracks.json"
+   ]
+  },
+  {
+   "fr": "La Mère-Racine se rendort. Le cœur de cristal qu'elle gardait est à toi.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -60722,6 +60773,12 @@
    ]
   },
   {
+   "fr": "Le Dash : fonce dans les murs de cristal pour les briser.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "Le Dash fonctionne aussi en diagonale.",
    "where": [
     "data/levels/sylvanox_01.json"
@@ -62214,6 +62271,12 @@
    ]
   },
   {
+   "fr": "Le monde caché derrière le portail : des salles à perte de vue, des salles cachées, des gardiens. Le but : visiter le plus de choses possible. Rien de ce qui est trouvé ne se perd.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "Le monde des lianes qui poussent trop vite. Réparé, il ouvre l'arène du Jardinier.",
    "where": [
     "data/raids/horloger_body.json"
@@ -62988,6 +63051,12 @@
    "fr": "Le portail du puits s'ouvre.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Le portail est ouvert",
+   "where": [
+    "ui/screens/PlanetMapScene.cpp"
    ]
   },
   {
@@ -63916,7 +63985,8 @@
   {
    "fr": "Le Seuil",
    "where": [
-    "data/levels/noyau_02.json"
+    "data/levels/noyau_02.json",
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -64415,6 +64485,12 @@
    "fr": "le Triple saut",
    "where": [
     "game/levels/CampaignPipeline.cpp"
+   ]
+  },
+  {
+   "fr": "Le Triple saut : les corniches hautes des Racines sont à ta portée.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -66887,6 +66963,18 @@
    "fr": "Les racines se souviennent de chaque pas.",
    "where": [
     "data/levels/aethra_01.json"
+   ]
+  },
+  {
+   "fr": "Les Racines suspendues",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
+   "fr": "Les Racines suspendues commencent ici. Les murs de cristal cèdent au Dash, caché dans un sanctuaire.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -79295,6 +79383,13 @@
    "fr": "Outils admin",
    "where": [
     "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
+   "fr": "Outremonde",
+   "where": [
+    "ui/screens/PauseScene.cpp",
+    "ui/screens/PlanetMapScene.cpp"
    ]
   },
   {
@@ -94637,6 +94732,12 @@
    ]
   },
   {
+   "fr": "Reliques {0} / {1} · essai administrateur",
+   "where": [
+    "ui/screens/PlanetMapScene.cpp"
+   ]
+  },
+  {
    "fr": "Relié à",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp"
@@ -96814,6 +96915,7 @@
   {
    "fr": "Retour à la carte",
    "where": [
+    "ui/screens/PauseScene.cpp",
     "ui/screens/RaidGameScene.cpp"
    ]
   },
@@ -97885,6 +97987,7 @@
     "game/GameServices.cpp",
     "game/online/DailyChallenges.cpp",
     "game/online/Spectate.cpp",
+    "game/outremonde/Outremonde.cpp",
     "game/records/PlayStats.cpp",
     "game/records/PlayStatsViews.cpp",
     "ui/screens/OnlineComputer.cpp",
@@ -100829,6 +100932,24 @@
    ]
   },
   {
+   "fr": "salles",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "salles visitées",
+   "where": [
+    "game/gameplay/Hud.cpp"
+   ]
+  },
+  {
+   "fr": "Salles visitées : {0} / {1}",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
    "fr": "Salon coop (réseau local et en ligne) : chaque carte montre Nova sur une plateforme à la couleur du joueur, avec son costume actif (le vôtre, et celui des autres lu sur leur profil en ligne) ; le même costume est porté pendant la partie.",
    "where": [
     "data/news/changelog.json"
@@ -100990,7 +101111,8 @@
    "where": [
     "data/cosmetics/cosmetics.json",
     "data/levels/glacior_01.json",
-    "data/levels/sylvanox_01.json"
+    "data/levels/sylvanox_01.json",
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -106226,6 +106348,7 @@
   {
    "fr": "sprite",
    "where": [
+    "editors/level_editor/LevelEditorLibInfo.cpp",
     "editors/level_editor/LevelEditorViewport.cpp",
     "game/content/BossStories.cpp",
     "game/levels/ObjectTypes.cpp"
@@ -111080,6 +111203,7 @@
     "data/levels/sylvanox_02.json",
     "data/levels/sylvanox_03.json",
     "data/levels/sylvanox_04.json",
+    "data/outremonde/outremonde.json",
     "data/raids/asterion/abdomen/armory.json",
     "data/raids/asterion/abdomen/armory_lair.json",
     "data/raids/asterion/abdomen/zone_1.json",
@@ -113372,6 +113496,12 @@
    "fr": "Tout annuler",
    "where": [
     "server/site/editor.js"
+   ]
+  },
+  {
+   "fr": "Tout ce qui a été trouvé est gardé",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -118329,6 +118459,12 @@
    ]
   },
   {
+   "fr": "Une salle cachée dans les racines !",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "Une salle dans la hotte du conduit !",
    "where": [
     "data/levels/pyralis_02.json"
@@ -120533,6 +120669,7 @@
     "game/online/OnlineSession.cpp",
     "game/online/RoomWatch.cpp",
     "game/online/Spectate.cpp",
+    "game/outremonde/Outremonde.cpp",
     "game/progression/NewBadges.cpp",
     "game/progression/NewsCenter.cpp",
     "main.cpp",
@@ -125635,12 +125772,6 @@
    "fr": "{0} / {1} reliques rapportées",
    "where": [
     "ui/screens/RaidRecapScene.cpp"
-   ]
-  },
-  {
-   "fr": "{0} / {1} reliques · ouverture prochainement",
-   "where": [
-    "ui/screens/PlanetMapScene.cpp"
    ]
   },
   {
@@ -133406,6 +133537,12 @@
    "fr": "À la création d'un compte, la visibilité du pays est réglée sur « Classements et globe » dès qu'un pays est choisi (modifiable dans les paramètres).",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "À la dernière balise, avec tout ce qui a été trouvé",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {

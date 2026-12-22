@@ -178,6 +178,15 @@ public:
         bool flip = false;
     };
     void setProgressRacers(std::vector<ProgressRacer> r) { racers_ = std::move(r); }
+    /// 2.191, L'Outremonde: the rooms visited and the region Nova is in, shown in place of the timer.
+    struct Exploration {
+        std::string region;
+        Color color = Color::white();
+        int visited = 0, total = 0;
+        int shardsBefore = 0;  // shards found on earlier visits (no longer in the level): counted with this visit's
+    };
+    void setExploration(Exploration e) { exploration_ = std::move(e); }
+    const Exploration& exploration() const { return exploration_; }
     /// The progress bar alone, centred on `o` (`width` px of rail), e.g. outside the HUD.
     void drawProgressAt(UIContext& ui, GameWorld& w, Vec2 o, float k, float width) { drawProgress(ui, w, o, k, width); }
     /// Room the progress bar needs around its rail (above, below), runners included.
@@ -186,6 +195,7 @@ public:
 
 private:
     std::vector<ProgressRacer> racers_;
+    Exploration exploration_;
 
 public:
     /// 2.62, a team (docs/COOP.md): who plays (names, colours, links) for the team panel, the
