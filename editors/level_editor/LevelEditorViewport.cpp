@@ -632,6 +632,19 @@ void LevelEditorScene::drawOverlays(const Rect& vp) {
         const std::string s = std::format("{} × {}", static_cast<int>(std::lround(sizeTag.w)), static_cast<int>(std::lround(sizeTag.h)));
         bubble({s}, in.mousePos() + Vec2{ui.s(18), ui.s(18)});
     }
+    if (drag_ == Drag::Stop)  // 2.188: where the dragged stop stands from the object's place, an escapement's step
+        if (const LevelObject* p = primary()) {
+            const std::vector<Vec2> stops = draggableStops(*p);
+            const Vec2 v = p->type == "escapement" ? Vec2{p->prop<float>("dx", 0.0f), p->prop<float>("dy", -16.0f)}
+                           : dragStop_ > 0 && dragStop_ < static_cast<int>(stops.size()) ? stops[static_cast<size_t>(dragStop_)]
+                                                                                           : Vec2{};
+            const int x = static_cast<int>(std::lround(v.x)), y = static_cast<int>(std::lround(v.y));
+            if (p->type == "escapement")
+                bubble({std::format("{} : {}", i18n::tr("Pas X (px)"), x), std::format("{} : {}", i18n::tr("Pas Y (px)"), y)},
+                       in.mousePos() + Vec2{ui.s(18), ui.s(18)});
+            else
+                bubble({std::format("x {:+} · y {:+}", x, y)}, in.mousePos() + Vec2{ui.s(18), ui.s(18)});
+        }
     if (drag_ == Drag::Radius)
         if (const LevelObject* p = primary())
             if (const PropDef* d = radiusProp(*p))
