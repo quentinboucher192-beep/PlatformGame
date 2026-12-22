@@ -35,6 +35,8 @@ Json Etat::toJson() const {
     j["chutes"] = std::move(drops);
     if (annonce) j["annonce"] = annonce;
     if (auSeuil) j["au_seuil"] = true;
+    if (!cartes.empty()) j["cartes"] = cartes;
+    if (camp) j["camp"] = {{"x", campX}, {"y", campY}};
     return j;
 }
 
@@ -78,6 +80,19 @@ Etat Etat::fromJson(const Json& j, int shards) {
         }
     e.annonce = static_cast<int>(whole("annonce", 0, 0, 3));
     e.auSeuil = jget<bool>(j, "au_seuil", false);
+    if (const Json maps = jfield(j, "cartes"); maps.is_array())
+        for (const Json& m : maps)
+            if (m.is_string() && e.cartes.size() < kCartesMax && m.get<std::string>().size() <= 64 &&
+                std::find(e.cartes.begin(), e.cartes.end(), m.get<std::string>()) == e.cartes.end())
+                e.cartes.push_back(m.get<std::string>());
+    if (const Json camp = jfield(j, "camp"); camp.is_object()) {
+        const Json x = jfield(camp, "x"), y = jfield(camp, "y");
+        if (x.is_number() && y.is_number()) {
+            e.campX = x.get<float>();
+            e.campY = y.get<float>();
+            e.camp = std::isfinite(e.campX) && std::isfinite(e.campY) && std::abs(e.campX) <= 1.0e7f && std::abs(e.campY) <= 1.0e7f;
+        }
+    }
     return e;
 }
 
@@ -119,6 +134,13 @@ void Partie::demarrer(GameWorld& w, int receptacles) {
     suite_ = Suite::Aucune;
     mourante_ = false;
     solConnu_ = false;
+    salles_ = Layout::of(w.level());
+    if (etat.camp && !etat.auSeuil) {
+        // The portable balise brought her back (GameScene::outremondePrepare): it is used up.
+        etat.camp = false;
+        modifie_ = true;
+        if (etat.annonce != 1) w.hint("Balise portable : te revoici où tu l'avais posée.", 4.0f);
+    }
     if (etat.annonce == 1) {
         w.hint(etat.vies > 1 ? std::format("Plus de cœurs : une vie en moins. Il t'en reste {}.", etat.vies)
                              : std::string("Plus de cœurs : une vie en moins. C'est ta dernière."),
@@ -316,6 +338,40 @@ bool Partie::utiliser(GameWorld& w, uint8_t lequel, int slot) {
         w.playSound("sounds/freeze.wav", at, 0.7f, 1.0f);
         w.flash({159, 232, 255, 255}, 0.12f);
         dire(w, "Fiole de givre : les ennemis proches gèlent.");
+    } else if (u == "poche") {
+        if (etat.sac.taille() >= kSacMax) {
+            dire(w, "Le sac a déjà toutes ses cases.");
+            return false;
+        }
+        const int cases = std::min(etat.sac.taille() + kPocheCases, kSacMax);
+        if (--pile.n <= 0) pile = {};  // before the bag grows: `pile` is one of its slots
+        etat.sac.agrandir(cases);
+        w.playSound("sounds/collect_shard.wav", 0.8f, 0.7f);
+        dire(w, std::format("Poche de sac : le sac a {} cases.", cases));
+        modifie_ = true;
+        return true;
+    } else if (u == "carte") {
+        const int room = salles_.roomAt(p.center());
+        const std::string region = room >= 0 ? salles_.rooms[static_cast<size_t>(room)].region : std::string();
+        if (region.empty() || etat.cartes.size() >= kCartesMax) return false;
+        if (std::find(etat.cartes.begin(), etat.cartes.end(), region) != etat.cartes.end()) {
+            dire(w, "Tu as déjà lu la carte de cette région.");
+            return false;
+        }
+        etat.cartes.push_back(region);
+        w.playSound("sounds/collect_shard.wav", 0.8f, 1.1f);
+        dire(w, "Carte de région : ses salles sont sur la carte de la pause (pas les cachées).", 3.6f);
+    } else if (u == "balise") {
+        if (!p.grounded()) {
+            dire(w, "La balise portable se pose les pieds au sol.");
+            return false;
+        }
+        etat.camp = true;
+        etat.campX = p.feet().x;
+        etat.campY = p.feet().y;
+        w.playSound("sounds/collect_orb.wav", p.center(), 0.8f, 0.8f);
+        w.particles().emit("energy_gain", p.center(), 1.0f);
+        dire(w, "Balise portable posée : ton prochain retour se fera ici, une seule fois.", 3.6f);
     } else {
         return false;  // nothing to use (a key, a material, a piece of furniture)
     }
@@ -401,6 +457,7 @@ void Partie::mort(GameWorld& w) {
         suite_ = Suite::Balise;
     } else {
         // The last life: the bag stays where she fell, half the purse is lost, and she wakes at the Seuil.
+        etat.camp = false;  // a portable balise set does not outlive it
         Chute c;
         c.x = at.x;
         c.y = at.y;

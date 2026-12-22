@@ -657,6 +657,88 @@ TEST_CASE("outremonde objets: a heal kept by a stone of return, the fragments of
     }
 }
 
+TEST_CASE("outremonde objets: a pocket grows the bag to 48, a region's map names its region, a portable balise is where she returns once") {
+    if (world().objects.empty()) return;
+    {
+        Visite v;
+        Partie& p = *v.p;
+        // Pockets: 6 slots each, up to 48; the fourth one is refused and kept.
+        CHECK(p.etat.sac.taille() == outremonde::kSacCases);
+        for (int i = 0; i < 4; ++i) {
+            CHECK(p.donner(*v.w, "poche", 1) == 0);
+            v.order(Commande::utiliser(outremonde::kSac, 0));
+        }
+        CHECK(p.etat.sac.taille() == outremonde::kSacMax);
+        CHECK(p.avis() == "Poche de sac : le sac a 48 cases.");
+        CHECK(p.etat.sac.compte("poche") == 0);
+        CHECK(p.donner(*v.w, "poche", 1) == 0);
+        v.order(Commande::utiliser(outremonde::kSac, 0));
+        CHECK(p.avis() == "Le sac a déjà toutes ses cases.");
+        CHECK(p.etat.sac.compte("poche") == 1);
+        CHECK(p.etat.sac.taille() == outremonde::kSacMax);
+        // The size is kept by the save.
+        CHECK(Etat::fromJson(p.etat.toJson(), 0).sac.taille() == outremonde::kSacMax);
+    }
+    {
+        Visite v;
+        Partie& p = *v.p;
+        const outremonde::Layout layout = outremonde::Layout::of(v.w->level());
+        const int room = layout.roomAt(v.w->player().center());
+        CHECK(room >= 0);
+        // A region's map: the region she stands in, once.
+        p.donner(*v.w, "carte", 2);
+        v.order(Commande::utiliser(outremonde::kSac, 0));
+        CHECK(p.etat.cartes.size() == 1);
+        if (room >= 0 && !p.etat.cartes.empty()) CHECK(p.etat.cartes[0] == layout.rooms[static_cast<size_t>(room)].region);
+        CHECK(p.etat.sac.compte("carte") == 1);
+        v.order(Commande::utiliser(outremonde::kSac, 0));
+        CHECK(p.avis() == "Tu as déjà lu la carte de cette région.");
+        CHECK(p.etat.sac.compte("carte") == 1);
+        CHECK(Etat::fromJson(p.etat.toJson(), 0).cartes == p.etat.cartes);
+        // A portable balise: set on the ground only, kept by the save, gone once she arrived there or lost her last life.
+        p.donner(*v.w, "balise", 2);
+        for (int i = 0; i < 240 && !v.w->player().grounded(); ++i) v.step();
+        CHECK(v.w->player().grounded());
+        const Vec2 feet = v.w->player().feet();
+        v.order(Commande::utiliser(outremonde::kSac, 1));
+        CHECK(p.etat.camp);
+        CHECK(std::abs(p.etat.campX - feet.x) < 2.0f);
+        CHECK(std::abs(p.etat.campY - feet.y) < 2.0f);
+        CHECK(p.etat.sac.compte("balise") == 1);
+        const Etat kept = Etat::fromJson(p.etat.toJson(), 0);
+        CHECK(kept.camp);
+        CHECK(kept.campX == p.etat.campX);
+        p.demarrer(*v.w, 0);  // the arrival there
+        CHECK(!p.etat.camp);
+        CHECK(!Etat::fromJson(p.etat.toJson(), 0).camp);
+        // A hostile save: no place that is not a number, no endless list of regions.
+        Json bad = p.etat.toJson();
+        bad["camp"] = {{"x", "ici"}, {"y", 3}};
+        CHECK(!Etat::fromJson(bad, 0).camp);
+        bad["camp"] = {{"x", 1.0e30}, {"y", 3}};
+        CHECK(!Etat::fromJson(bad, 0).camp);
+        bad["cartes"] = Json::array();
+        for (int i = 0; i < 500; ++i) bad["cartes"].push_back("r" + std::to_string(i));
+        bad["cartes"].push_back(7);
+        CHECK(Etat::fromJson(bad, 0).cartes.size() == outremonde::kCartesMax);
+    }
+    {
+        // In the air, the balise is refused and kept.
+        Visite v;
+        Partie& p = *v.p;
+        p.donner(*v.w, "balise", 1);
+        Player& nova = v.w->player();
+        for (int i = 0; i < 240 && !nova.grounded(); ++i) v.step();
+        nova.box.y -= 60.0f;
+        v.step();
+        if (!nova.grounded()) {
+            v.order(Commande::utiliser(outremonde::kSac, 0));
+            CHECK(!p.etat.camp);
+            CHECK(p.etat.sac.compte("balise") == 1);
+        }
+    }
+}
+
 TEST_CASE("outremonde objets: the world as built — chests, their keys, the shop; only what works is found or sold") {
     const LevelData& level = world();
     if (level.objects.empty()) return;

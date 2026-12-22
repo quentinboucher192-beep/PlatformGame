@@ -544,7 +544,7 @@
   "sounds/collect_orb.wav": {
    "game/gameplay/entities/Mechanics8.cpp": 1,
    "game/gameplay/entities/PickupEntities.cpp": 4,
-   "game/outremonde/Partie.cpp": 2
+   "game/outremonde/Partie.cpp": 3
   },
   "sounds/collect_relic.wav": {
    "game/gameplay/GameWorld.cpp": 1,
@@ -555,7 +555,7 @@
   "sounds/collect_shard.wav": {
    "game/gameplay/entities/Mechanics8.cpp": 1,
    "game/gameplay/entities/PickupEntities.cpp": 1,
-   "game/outremonde/Partie.cpp": 1,
+   "game/outremonde/Partie.cpp": 3,
    "ui/screens/SettingsScene.cpp": 1
   },
   "sounds/crumble.wav": {

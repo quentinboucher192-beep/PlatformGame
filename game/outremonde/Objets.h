@@ -18,6 +18,8 @@ inline constexpr int kIconFrames = 8;   // frames per icon, one row each (its pl
 inline constexpr float kIconFps = 8.0f;
 inline constexpr int kSacCases = 24;    // the bag at the start
 inline constexpr int kSacMax = 48;      // with every pocket
+inline constexpr int kPocheCases = 6;   // what a pocket adds
+inline constexpr size_t kCartesMax = 32; // the regions a save may name
 inline constexpr int kCasesMax = 96;    // the largest container a save may hold
 
 struct Objet {

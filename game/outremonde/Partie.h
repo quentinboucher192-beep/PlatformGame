@@ -14,6 +14,7 @@
 
 #include "game/outremonde/Commande.h"
 #include "game/outremonde/Objets.h"
+#include "game/outremonde/Outremonde.h"
 
 namespace cosmic {
 class GameWorld;
@@ -48,6 +49,9 @@ struct Etat {
     /// What the next arrival tells: 1 a life lost, 2 the last life lost (back to the Seuil), 3 a stone of return.
     int annonce = 0;
     bool auSeuil = false;  // the next arrival is at the Seuil, whatever the last balise (a stone of return)
+    std::vector<std::string> cartes;  // the regions whose map was read: their rooms show on the pause map (not the hidden ones)
+    bool camp = false;                // a portable balise is set: the next arrival is there, once
+    float campX = 0.0f, campY = 0.0f; // her feet when she set it
 
     Json toJson() const;
     /// A damaged or hostile key gives what can be read of it; none (a save of the step before): the state of a first
@@ -123,6 +127,7 @@ private:
     int bonusAttendu_ = 0;  // Player::bonusHealth as set at the last step
     int eclatsVus_ = 0;     // RunStats::shards at the last step
     bool mourante_ = false; // Nova was seen dying: her disappearance is a life lost
+    Layout salles_;         // the rooms of this world (a region's map names the region she stands in)
     Vec2 dernierSol_{};     // her feet the last time she stood on the ground
     bool solConnu_ = false;
     int boutique_ = -1;

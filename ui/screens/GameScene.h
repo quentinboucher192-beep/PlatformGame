@@ -282,6 +282,7 @@ private:
     int omShop_ = -1;
     bool omAgain_ = false;
     void outremondeFollow(bool top = true);
+    void outremondeMaps();
     bool bipPlaced_ = false;
     float bipTime_ = 0.0f;
     std::string storyBoss_;
