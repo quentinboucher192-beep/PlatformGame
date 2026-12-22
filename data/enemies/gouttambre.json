@@ -1,0 +1,86 @@
+{
+  "format": "cosmic.enemy",
+  "id": "gouttambre",
+  "name": "Gouttambre",
+  "description": "Une goutte d'ambre qui vole, un fossile pour prunelle : son rayon brûle l'endroit où tu étais.",
+  "family": "flying",
+  "animation": "animations/gouttambre.json",
+  "size": [
+    18,
+    20
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 46,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 0,
+  "detectionRange": 190,
+  "attackRange": 126,
+  "loseRange": 250,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 88,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "trait_d_ambre",
+      "name": "Trait d'ambre",
+      "type": "laser",
+      "damage": 1,
+      "range": 130,
+      "telegraph": 0.8,
+      "active": 0.9,
+      "recover": 0.8,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "laserLength": 170,
+      "sweepDegrees": 0,
+      "origin": [
+        11,
+        -9
+      ],
+      "color": "#ffbf4d",
+      "beamTexture": "star",
+      "beamWidth": 12,
+      "knockback": 160
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": 1.5
+  },
+  "rewards": {
+    "score": 180,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#08f0e2",
+    "radius": 30
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "sables"
+}
