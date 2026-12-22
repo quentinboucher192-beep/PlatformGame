@@ -18,6 +18,7 @@
 #include "game/online/LevelFingerprint.h"
 #include "game/online/Replay.h"
 #include "game/outremonde/Outremonde.h"
+#include "ui/screens/OutremondeCompagnons.h"
 #include "game/powers/PowerKeys.h"
 #include "game/race/Race.h"
 #include "game/records/BossStats.h"
@@ -266,6 +267,8 @@ private:
     float omBackY_ = 0.0f;             // the height the backdrop is drawn around: the room's, eased from room to room
     int omRoom_ = -1;
     std::string omRegion_;
+    OutremondeCompanions omCompanions_;  // étape 5: the companion at work there (its role, its badge)
+    Rect omCompanionBadge_;
     void outremondePrepare();
     void outremondeStart();
     void outremondeEvent(const std::string& source, const std::string& trigger);

@@ -74,6 +74,7 @@ Json Save::toJson() const {
     }
     runs.push_back(n);
     j["map"] = {{"columns", mapCols}, {"rows", mapRows}, {"runs", std::move(runs)}};
+    j["companions"] = companions.toJson();
     return j;
 }
 
@@ -88,6 +89,7 @@ Save Save::fromJson(const Json& j) {
                 s.powers.size() < 64)
                 s.powers.push_back(v.get<std::string>());
     if (const std::string b = jstr(j, "checkpoint"); goodId(b)) s.balise = b;
+    s.companions = CompanionsSave::fromJson(jfield(j, "companions"));
     const Json m = jfield(j, "map");
     const int cols = jget<int>(m, "columns", 0), rows = jget<int>(m, "rows", 0);
     const Json runs = jfield(m, "runs");

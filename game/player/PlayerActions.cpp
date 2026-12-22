@@ -305,6 +305,9 @@ bool Player::hurt(GameWorld& w, const DamageInfo& dmg) {
         return false;
     }
     if (invulnTimer_ > 0.0f) return false;
+    // L'Outremonde (docs/OUTREMONDE.md, « Compagnons ») : a blow that would land, stopped by what guards her there (never set
+    // anywhere else: a campaign level, a raid and their replays play as before).
+    if (w.blowGuard && w.blowGuard(*this, dmg)) return false;
     // The level's damage factor (shown before playing: "Dégâts reçus : x1.5").
     int amount = std::max(1, static_cast<int>(std::round(dmg.amount * w.level().damageFactor)));
     if (w.hurtScale() != 1.0f) {

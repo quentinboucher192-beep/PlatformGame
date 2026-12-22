@@ -1425,6 +1425,7 @@ void GameScene::fixedUpdate(float dt) {
     diag::setContext("entities", static_cast<int64_t>(world_->entities().size()));
     noteInputForReports(diagSteps_, 0, frame);
     stepWorld(*world_, frame, kSimDt);
+    if (opt_.outremonde) omCompanions_.step(*world_, omLayout_, omSave_);  // the companion's role: after the world's step
     if (launch_) {
         launch_->afterStep(*world_);
         if (launched && launch_->handedOff()) {
@@ -2187,7 +2188,9 @@ void GameScene::render(float alpha) {
     if (ghostRun_.active()) ghostRun_.drawWorld(r, view, world_->player().anim.set(), world_->bodiesAlpha(alpha));
     session_.drawWorld(r, view, world_->player().anim.set());  // 2.91: the StartPos, the measure gates
     trail_.draw(r, trailLook_, true);
-    if (showCompanion()) companion_.draw(r, view, companionPose(g_.companion));  // 2.160: over the world, under the HUD
+    if (showCompanion() && omCompanions_.active())  // L'Outremonde: where its role takes it, with its effects
+        omCompanions_.drawWorld(r, g_.app.resources(), *world_, view, alpha, g_.companion, companion_.mood());
+    else if (showCompanion()) companion_.draw(r, view, companionPose(g_.companion));  // 2.160: over the world, under the HUD
     eventAmbiance_.render(r, view);  // 2.165
     if (victoryT_ >= 0.0f) drawVictoryFx(r, victoryLook_, victoryAt_, victoryT_, true);
     {
@@ -2205,6 +2208,11 @@ void GameScene::render(float alpha) {
     }
     // A challenge has its own rules: the level's record is no reference for it.
     hud_.render(g_.ui, *world_, view, opt_.challenge ? nullptr : g_.records.get(levelId_), g_.settings.gameplay);
+    if (opt_.outremonde && omCompanions_.active() && !ended_ && !world_->cinematic().active()) {
+        std::vector<Rect> taken;  // the companion's badge keeps off the HUD's blocks
+        for (int k = 0; k < Hud::kFadeBlocks; ++k) taken.push_back(hud_.drawn(k));
+        omCompanionBadge_ = omCompanions_.drawHud(g_.ui, g_.app.resources(), taken);
+    }
     // 2.132: the FPS, placed off the HUD and the banners that stay (what moves keeps off it below).
     fps_.layout(g_.ui, g_.settings.graphics.showFps, fpsTaken());
     // The ghosts' HUD: not under the results screen (nor under its notifications).
@@ -2724,6 +2732,7 @@ void GameScene::outremondeStart() {
         for (const outremonde::Room& r : omLayout_.rooms)
             if (omSave_.visited.contains(r.id)) explored_.mark(r.rect);
     }
+    omCompanions_.start(*world_, g_.companion, showCompanion(), omSave_);
 }
 
 void GameScene::outremondeEvent(const std::string& source, const std::string& trigger) {
@@ -2778,6 +2787,7 @@ void GameScene::outremondeUpdate(float dt) {
     ex.total = static_cast<int>(omLayout_.rooms.size());
     ex.shardsBefore = omShards_;
     hud_.setExploration(std::move(ex));
+    omCompanions_.update(*world_, dt);
 }
 
 void GameScene::outremondeSave() {

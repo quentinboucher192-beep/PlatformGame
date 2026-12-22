@@ -137,10 +137,82 @@ Les étapes avancent en même temps, chacune dans son coin, sur la même branche
 - chaque envoi laisse le jeu livrable : une fonction est finie (clavier, manette, souris, traduite,
   testée) ou reste hors de portée du joueur. Les versions ne sont coupées qu'à un seul endroit.
 
+## Étape 5 : les compagnons
+
+Le compagnon qui suit Nova (celui choisi sur l'écran Compagnon, « L'emmener dans les niveaux » coché) prend un
+**rôle** dans l'Outremonde. Il agit vraiment dans le monde ; un badge en bas de l'écran dit son nom, son rôle et où
+il en est (« Prêt », le temps restant, ce qu'il fait).
+
+| Compagnon | Rôle | Ce qu'il fait aujourd'hui | Niveau 1 → 10 |
+|---|---|---|---|
+| Lumi | Éclaireur | signale la salle cachée pas encore visitée ou le mur à briser le plus proche (anneaux sur place, flèche près de lui, un message la première fois) | toutes les 8 s → 4 s, à 700 px → 1 300 px |
+| Mousse | Soigneur | rend 1 cœur ; cœurs pleins, il garde son soin pour le prochain coup reçu | toutes les 60 s → 40 s |
+| Braise | Attaquant | crache une braise (1 dégât) sur l'ennemi le plus proche qu'aucun mur ne cache | toutes les 2,6 s → 1,4 s, à 260 px → 320 px |
+| Frimas | Gardien | pare un coup d'ennemi (corps, attaque, tir), même mortel ; jamais un piège | toutes les 20 s → 12 s |
+| Pépite | Chercheuse | attire vers Nova les éclats de la salle qu'elle voit | à 80 px → 170 px |
+| Drakko | Attaquant lourd | charge l'ennemi le plus proche ; sans ennemi, la roche ou le sol fissurés à portée, qui cèdent | toutes les 9 s → 5 s, 2 → 4 dégâts |
+| Ombre | Leurre | pose un leurre derrière l'ennemi qui approche : les ennemis le visent à la place de Nova | toutes les 24 s → 14 s, pendant 3 s → 5 s |
+| Ondine | Porteuse | **en attente** du sac (étape 2) et de l'eau : elle suit Nova sans badge | +6 cases |
+| Mirage | Copieur | **en attente** du second compagnon : il suit Nova sans badge | le rôle de l'autre, deux fois moins souvent |
+
+### Règles
+
+* Les rôles font partie du déroulement d'une visite : ils avancent au pas fixe de 120 Hz, juste après le pas du
+  monde (`GameScene` : `stepWorld`, puis `OutremondeCompanions::step`), ne lisent que le monde et leur propre état,
+  et s'arrêtent quand le monde attend (un pouvoir à choisir). La même visite avec les mêmes entrées se déroule
+  pareil (`CompanionRoles::digest`, vérifié par un test).
+* Rien n'existe hors de l'Outremonde : la campagne, la coopération, les raids, leurs replays et leurs empreintes ne
+  voient jamais un rôle. Le seul point commun est `GameWorld::blowGuard`, demandé par `Player::hurt` pour un coup qui
+  allait porter ; il est nul partout ailleurs.
+* Le compagnon actif est celui du jeu (`Companion::species`, `shown`) : aucun choix propre à l'Outremonde. Caché
+  (« L'emmener dans les niveaux » décoché) ou pas encore éclos, il n'a pas de rôle.
+* Les braises sont les tirs du rôle lui-même (pas des projectiles du monde) ; le leurre d'Ombre est le leurre du
+  monde (`GameWorld::setDecoy`) ; la charge de Drakko frappe comme une Impulsion et une Frappe sismique
+  (`powerHit`), ce qui casse la roche et les sols fissurés (`power_gate` « impulse » et « ground_pound ») — jamais
+  les murs de cristal, qui restent au Dash.
+* Une visite ne s'ouvre jamais sur un soin : Mousse attend son premier tour. La parade et le leurre sont prêts à
+  l'arrivée.
+
+### Niveaux de rôle et friandises
+
+Un rôle a 10 niveaux. Chaque **friandise stellaire** mangée compte pour un ; passer du niveau n au niveau n + 1
+en demande 2 n (2, 4, 6… : 90 en tout pour le niveau 10). `CompanionsSave::feed` nourrit un compagnon (jamais plus
+que le dernier niveau n'en demande) ; les friandises sont des objets du sac (étape 2) : tant que le sac n'est pas
+branché, tous les rôles sont au niveau 1 et rien n'en parle à l'écran.
+
+### Sauvegarde : la clé `companions`
+
+```json
+"companions": {"treats": {"sylvanox": 6, "glacior": 2}}
+```
+
+Les friandises mangées par chaque compagnon, par identifiant d'espèce (`Companion::allSpecies`). Une clé absente
+(sauvegarde plus ancienne) : aucun compagnon nourri. Une espèce inconnue, un nombre négatif ou pas entier sont
+ignorés ; un nombre trop grand est ramené à 90.
+
+### Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `game/outremonde/Compagnons.h/.cpp` | Les rôles (`roles`), leurs réglages par niveau (`tuningOf`), la clé de sauvegarde, les règles (`CompanionRoles`) |
+| `ui/screens/OutremondeCompagnons.h/.cpp` | Le compagnon au travail, ses effets, son badge |
+| `tools/assetgen/outremonde_compagnons.py` | La planche des effets et des icônes (`assets/sprites/outremonde/compagnons_fx.png`) |
+| `tests/test_outremonde_compagnons.cpp` | `./build/bin/cosmic_tests "outremonde compagnons"` |
+
+### Ce qui attend d'autres étapes
+
+* **Friandises** : brancher `CompanionsSave::feed` sur l'objet du sac, puis montrer le niveau dans le badge.
+* **Ondine** : `CompanionRoles::bagBonus()` donne déjà +6 cases (3 pour sa copie) ; la bulle d'air attend l'eau.
+* **Pépite** : le flair des coffres attend les coffres.
+* **Mirage et le second compagnon** : `CompanionRoles::start(premier, niveau, second, niveau)` sait déjà mener deux
+  compagnons et la copie de Mirage (testé) ; il manque le plan du « Second nid » et le choix du second.
+* Il n'y a pas encore de roche ni de sol fissurés dans le monde généré : Drakko n'y trouve que des ennemis.
+
 ## Limites connues
 
 * Le monde est un seul niveau, chargé en entier.
 * Deux régions seulement ; les ennemis sont encore ceux de Sylvanox et le gardien est Mycélia.
 * Pas encore de vies, d'inventaire, de boutiques, de formes ni de base.
+* Compagnons : un seul à la fois, tous au niveau 1 ; Ondine et Mirage n'ont pas encore de rôle en service.
 
 [← Retour à l'accueil (README)](../README.md)
