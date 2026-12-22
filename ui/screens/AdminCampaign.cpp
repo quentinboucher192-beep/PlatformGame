@@ -272,7 +272,12 @@ void AdminCampaign::drawLevels(const Rect& r) {
             hs.fontSize = 16;
             hs.selected = sel;
             if (cframe::button(ui, "hist" + id, hb, "Historique", hs)) loadHistory(id);
-            float tx = row.x + ui.s(14), room = eb.x - ui.s(14) - tx;
+            // 2.189: its preview (16:9) before its name: which level it is at a glance (LevelThumbnails: none while it comes).
+            const Rect th{row.x + ui.s(10), row.y + ui.s(10), (row.h - ui.s(20)) * 16.0f / 9.0f, row.h - ui.s(20)};
+            ui.r().fillRect(th, Color{8, 12, 26, 255});
+            if (TexturePtr t = thumbs_.get(id)) ui.r().drawTexture(*t, nullptr, th);
+            ui.r().drawRect(th, ui.theme().border, ui.s(1));
+            float tx = th.right() + ui.s(12), room = eb.x - ui.s(14) - tx;
             // Name (the game's, translated) and the revision pill.
             std::string name = jstr(l, "name");
             if (const LevelEntry* e = g_.content.level(id)) name = e->name;

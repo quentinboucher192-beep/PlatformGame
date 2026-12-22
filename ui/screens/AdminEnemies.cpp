@@ -13,6 +13,7 @@
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "game/GameServices.h"
+#include "game/gameplay/BossBadge.h"
 #include "game/online/OnlineSession.h"
 #include "ui/screens/AdminEnemiesParts.h"
 #include "ui/screens/Navigation.h"
@@ -478,7 +479,11 @@ void AdminEnemies::drawList(const Rect& r) {
             sideTab_ = 2;
         }
         if (!visible) continue;
-        const float tx = row.x + ui.s(14), room = eb.x - ui.s(14) - tx;
+        // 2.189: its picture before its name (the first image of its idle): which creature it is at a glance.
+        const Rect ib{row.x + ui.s(10), row.y + ui.s(10), row.h - ui.s(20), row.h - ui.s(20)};
+        ui.r().fillRoundedRect(ib, ui.s(6), Color{8, 12, 26, 255});
+        if (d) BossBadge::drawPortrait(ui.r(), g_.app.resources(), *d, {ib.x + ui.s(4), ib.y + ui.s(4), ib.w - ui.s(8), ib.h - ui.s(8)});
+        const float tx = ib.right() + ui.s(12), room = eb.x - ui.s(14) - tx;
         const Json& cur = srv ? jfield(*srv, "current", Json()) : Json();
         const int rev = jget<int>(cur, "revision", 0);
         // Name and its pill: where its definition comes from.

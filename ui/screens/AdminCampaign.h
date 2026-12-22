@@ -13,6 +13,7 @@
 #include "engine/core/Json.h"
 #include "engine/core/Math.h"
 #include "game/online/OnlineTypes.h"
+#include "ui/screens/Thumbnail.h"
 
 namespace cosmic {
 
@@ -49,6 +50,7 @@ private:
     Json planets_ = Json::array();
     bool loaded_ = false, busy_ = false, opening_ = false;
     std::string selected_;
+    LevelThumbnails thumbs_{g_, LevelThumbnails::defaultDir()};  // 2.189: each level's preview in the list
     Json history_;
     bool historyBusy_ = false;
     int historyGen_ = 0;

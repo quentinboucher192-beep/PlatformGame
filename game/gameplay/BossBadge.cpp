@@ -103,26 +103,31 @@ void draw(Renderer& r, ResourceManager& res, const EnemyDefinition& d, Vec2 c, f
     for (auto& v : hex) v = c + (v - c) * (1.0f / 1.16f);
     r.fillConvexPolygon(hex, {22, 12, 14, 250});
     if (portrait || d.barIcon == "portrait" || d.barIcon.empty()) {
-        AnimationSetPtr anim = res.animation(d.animation);
-        const AnimationClip* clip = anim ? anim->clip("idle") : nullptr;
-        if (anim && !clip && !anim->clips.empty()) clip = &anim->clips.begin()->second;
-        if (anim && anim->texture && clip) {
-            Rect src = anim->frameRect(*clip, 0);
-            // 2.189: its visible pixels, not the empty frame around them (a lich, a far-off silhouette: a speck otherwise).
-            if (const Rect seen = res.visibleBox(*anim, src); !seen.empty()) src = {src.x + seen.x, src.y + seen.y, seen.w, seen.h};
-            float k = radius * 1.7f / std::max(src.w, src.h);
-            Rect dst = Rect::fromCenter(c, {src.w * k, src.h * k});
-            r.pushClip(Rect::fromCenter(c, {radius * 1.55f, radius * 1.7f}));
-            r.drawTexture(*anim->texture, &src, dst, defeated ? Color{120, 125, 140, 255} : Color::white());
-            r.popClip();
-        } else {
-            symbol(r, "crown", c, radius, col);
-        }
+        r.pushClip(Rect::fromCenter(c, {radius * 1.55f, radius * 1.7f}));
+        const bool drawn =
+            drawPortrait(r, res, d, Rect::fromCenter(c, {radius * 1.7f, radius * 1.7f}), defeated ? Color{120, 125, 140, 255} : Color::white());
+        r.popClip();
+        if (!drawn) symbol(r, "crown", c, radius, col);
     } else {
         symbol(r, d.barIcon, c, radius, col);
     }
     (void)time;
     if (defeated) r.drawLine({c.x - radius, c.y + radius * 0.6f}, {c.x + radius, c.y - radius * 0.6f}, Color{255, 77, 109, 230}, radius * 0.16f);
+}
+
+bool drawPortrait(Renderer& r, ResourceManager& res, const EnemyDefinition& d, const Rect& box, Color tint) {
+    if (!d.assetRoot.empty()) res.pushMount(d.assetRoot);  // a creature made online: its files in its own folder
+    AnimationSetPtr anim = res.animation(d.animation);
+    if (!d.assetRoot.empty()) res.popMount();
+    const AnimationClip* clip = anim ? anim->clip("idle") : nullptr;
+    if (anim && !clip && !anim->clips.empty()) clip = &anim->clips.begin()->second;
+    if (!anim || !anim->texture || !clip) return false;
+    Rect src = anim->frameRect(*clip, 0);
+    // 2.189: its visible pixels, not the empty frame around them (a lich, a far-off silhouette: a speck otherwise).
+    if (const Rect seen = res.visibleBox(*anim, src); !seen.empty()) src = {src.x + seen.x, src.y + seen.y, seen.w, seen.h};
+    const float k = std::min(box.w / src.w, box.h / src.h);
+    r.drawTexture(*anim->texture, &src, Rect::fromCenter(box.center(), {src.w * k, src.h * k}), tint);
+    return true;
 }
 
 }  // namespace BossBadge

@@ -22,6 +22,9 @@ Color color(const EnemyDefinition& d);
 /// portrait (2.189): the boss itself whatever its bar icon (a list of bosses: who it is, not its symbol on the bar).
 void draw(Renderer& r, ResourceManager& res, const EnemyDefinition& d, Vec2 center, float radius, bool defeated, float time,
           bool portrait = false);
+/// 2.189: the creature itself in `box` (the first image of its idle, its visible pixels, fitted): false without its picture
+/// yet (not decoded: drawn a few frames later). Any enemy, a boss or not (ADMINISTRATION › Ennemis lists them so).
+bool drawPortrait(Renderer& r, ResourceManager& res, const EnemyDefinition& d, const Rect& box, Color tint = Color::white());
 }  // namespace BossBadge
 
 }  // namespace cosmic
