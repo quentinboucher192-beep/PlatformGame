@@ -442,6 +442,7 @@ private:
     Vec2 dragStartWorld_, dragStartScreen_;
     Vec2 dragAccum_;
     int resizeHandle_ = -1;
+    bool handleHover_ = false;  // 2.188: the mouse over an orange handle of the selection (the bar's hint)
     int dragStop_ = -1;  // 2.187: the stop dragged (1: dx / dy, 2…: the points of `path`)
     Rect resizeStart_;
     std::set<std::string> selection_;

@@ -244,6 +244,25 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
         return;
     }
 
+    // 2.187/2.188: the orange handle of the selected object under the mouse (a stop of its route, its reach, its tip),
+    // pressed to drag it; also the bar's hint.
+    int stopHit = -1;
+    const Drag handle = [&] {
+        LevelObject* p = primary();
+        if (!inside || !p || drag_ != Drag::None || tool_ != Tool::Select || readOnly_ || !layerEditable(p->layer)) return Drag::None;
+        const std::vector<Vec2> stops = draggableStops(*p);  // its square first (an escapement's ghosts overlap), else its ghost
+        for (size_t k = stops.size(); k-- > 1 && stopHit < 0;)
+            if (distance(view.toScreen(p->rect.center() + stops[k]), mouse) < ui.s(9)) stopHit = static_cast<int>(k);
+        for (size_t k = stops.size(); k-- > 1 && stopHit < 0;)
+            if (p->rect.translated(stops[k]).contains(world)) stopHit = static_cast<int>(k);
+        if (stopHit > 0) return Drag::Stop;
+        if (const PropDef* d = radiusProp(*p); d && distance(view.toScreen(p->rect.center() + Vec2{radiusOf(*p, *d), 0.0f}), mouse) < ui.s(9))
+            return Drag::Radius;
+        if (hasTip(*p) && distance(view.toScreen(tipOf(*p)), mouse) < ui.s(9)) return Drag::Tip;
+        return Drag::None;
+    }();
+    handleHover_ = handle != Drag::None;
+
     // ---- left button
     if (inside && in.mousePressed(SDL_BUTTON_LEFT) && drag_ == Drag::None && !in.keyDown(SDL_SCANCODE_SPACE)) {
         dragStartWorld_ = world;
@@ -264,22 +283,9 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
                 }
             }
         }
-        // 2.187: a stop of the selected moving platform's route (its ghost in the view) is dragged to move it.
-        if (LevelObject* p = primary(); p && drag_ == Drag::None && tool_ == Tool::Select && !readOnly_ && layerEditable(p->layer)) {
-            const std::vector<Vec2> stops = draggableStops(*p);
-            int hit = -1;  // its square first (an escapement's ghosts overlap), else its ghost
-            for (size_t k = stops.size(); k-- > 1 && hit < 0;)
-                if (distance(view.toScreen(p->rect.center() + stops[k]), mouse) < ui.s(9)) hit = static_cast<int>(k);
-            for (size_t k = stops.size(); k-- > 1 && hit < 0;)
-                if (p->rect.translated(stops[k]).contains(world)) hit = static_cast<int>(k);
-            if (hit > 0) {
-                drag_ = Drag::Stop;
-                dragStop_ = hit;
-            }
-            if (const PropDef* d = radiusProp(*p); d && drag_ == Drag::None &&
-                distance(view.toScreen(p->rect.center() + Vec2{radiusOf(*p, *d), 0.0f}), mouse) < ui.s(9))
-                drag_ = Drag::Radius;
-            if (hasTip(*p) && drag_ == Drag::None && distance(view.toScreen(tipOf(*p)), mouse) < ui.s(9)) drag_ = Drag::Tip;
+        if (drag_ == Drag::None && handle != Drag::None) {
+            drag_ = handle;
+            dragStop_ = stopHit;
         }
         if (drag_ == Drag::None && tool_ == Tool::Place && readOnly_) {
             flash("Lecture seule : « Dupliquer pour modifier » d'abord", true);

@@ -46912,6 +46912,12 @@
    ]
   },
   {
+   "fr": "Glisser la poignée : régler à la souris",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Glisser la sélection, ou toute l'image si rien n'est choisi · flèches : 1 pixel",
    "where": [
     "ui/studio/StudioCanvas.cpp"
@@ -94630,6 +94636,12 @@
   },
   {
    "fr": "Relâchez pour poser",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Relâchez pour régler · Ctrl+Z : annuler",
    "where": [
     "editors/level_editor/LevelEditorMenus.cpp"
    ]

@@ -324,6 +324,8 @@ void LevelEditorScene::drawStatus(const Rect& r) {
         const char* help = !pickTarget_.empty()     ? "Clic : choisir la cible · Échap : annuler"
                            : drag_ == Drag::Create  ? "Relâchez pour poser"
                            : drag_ == Drag::Move    ? "Relâchez pour déposer"
+                           : drag_ == Drag::Stop || drag_ == Drag::Radius || drag_ == Drag::Tip ? "Relâchez pour régler · Ctrl+Z : annuler"
+                           : handleHover_           ? "Glisser la poignée : régler à la souris"
                            : tool_ == Tool::Place   ? (band ? "Glisser : tracer sa taille · Échap : arrêter de poser"
                                                             : "Clic : poser · Échap : arrêter de poser")
                            : tool_ == Tool::Pan     ? "Glisser : déplacer la vue · Molette : zoom"

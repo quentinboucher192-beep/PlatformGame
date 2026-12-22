@@ -153,7 +153,8 @@ Les éditeurs se présentent comme un petit logiciel (`editors/shared/EditorShel
   (2.188), sa poignée à droite se tire pour régler le rayon (la valeur s'affiche près du curseur), et la pointe d'une
   aiguille d'horloge se tire pour régler sa longueur et son angle de départ, comme le bout du tir d'un
   canon pour régler sa direction (la plus proche des cinq) et sa portée ; un accélérateur, un courant,
-  une tyrolienne, un tuyau ou une lave montante montrent leur sens par une flèche orange qui se tire pour le changer ; « Tester › Depuis la vue… » fait
+  une tyrolienne, un tuyau ou une lave montante montrent leur sens par une flèche orange qui se tire pour le changer ; la barre d'état
+  dit « Glisser la poignée » dès que la souris en survole une ; « Tester › Depuis la vue… » fait
   d'abord placer Nova. Puis
   l'**ENTITÉ** : propriétés de l'objet sélectionné (position, taille, rotation,
   miroir, calque et propriétés propres au type) et **Tester ici** (partie lancée depuis cet
