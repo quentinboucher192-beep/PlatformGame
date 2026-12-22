@@ -454,7 +454,7 @@ void LevelEditorScene::buildLibraryIcons() {
         GameRenderer gr;
         gr.build(r, res, world);
         const int side = 96;
-        TexturePtr tex = r.createTarget(side, side, true, "<icône de la bibliothèque>");
+        TexturePtr tex = r.createTarget(side, side, true);
         if (tex) {
             WorldView view;  // a long object: a part of its length, to show its thickness
             view.scale = static_cast<float>(side) / (std::max(std::max(size.x, size.y) * 0.6f, std::min(size.x, size.y) * 1.3f) + 8.0f);

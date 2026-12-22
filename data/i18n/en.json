@@ -23402,6 +23402,11 @@
     "Éditeur : la barre d'état annonce les poignées orange au survol, et la valeur réglée s'affiche près du curseur pendant le geste.": "Editor: the status bar announces the orange handles on hover, and the value being set shows next to the cursor during the drag.",
     "Copie": "Copy",
     "Relâchez pour poser la copie": "Release to drop the copy",
-    "Relâchez pour déposer · Alt : copier": "Release to drop · Alt: copy"
+    "Relâchez pour déposer · Alt : copier": "Release to drop · Alt: copy",
+    "Éditeur : en déplaçant un objet, des guides montrent l'alignement avec les bords et les centres des objets voisins, et sa position s'affiche": "Editor: while moving an object, guides show its alignment with the edges and centres of nearby objects, and its position is shown",
+    "Éditeur : Alt + glisser déplace une copie de la sélection (l'original reste en place)": "Editor: Alt + drag moves a copy of the selection (the original stays in place)",
+    "Éditeur : chaque objet de la bibliothèque montre son vrai dessin (blocs, brique, caisse, canon, plateformes…) au lieu d'un carré de couleur ; les zones invisibles en jeu sont dessinées comme la vue les marque": "Editor: every library object shows its real picture (blocks, brick, crate, cannon, platforms…) instead of a coloured square; zones invisible in play are drawn as the view marks them",
+    "Statistiques des boss : chaque boss a son vrai portrait, recadré (plus de flamme, de crâne ni d'étoile génériques)": "Boss statistics: every boss has its real portrait, cropped (no more generic flame, skull or star)",
+    "Administration : l'aperçu de chaque niveau dans Campagne et le portrait de chaque entité dans Ennemis": "Administration: each level's preview in Campaign and each entity's portrait in Enemies"
   }
 }

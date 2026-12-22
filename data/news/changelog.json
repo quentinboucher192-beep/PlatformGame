@@ -1,4 +1,11 @@
 {
+  "2.190.0": [
+    "Éditeur : en déplaçant un objet, des guides montrent l'alignement avec les bords et les centres des objets voisins, et sa position s'affiche",
+    "Éditeur : Alt + glisser déplace une copie de la sélection (l'original reste en place)",
+    "Éditeur : chaque objet de la bibliothèque montre son vrai dessin (blocs, brique, caisse, canon, plateformes…) au lieu d'un carré de couleur ; les zones invisibles en jeu sont dessinées comme la vue les marque",
+    "Statistiques des boss : chaque boss a son vrai portrait, recadré (plus de flamme, de crâne ni d'étoile génériques)",
+    "Administration : l'aperçu de chaque niveau dans Campagne et le portrait de chaque entité dans Ennemis"
+  ],
   "2.189.0": [
     "Éditeur : le sens d'un accélérateur, d'un courant, d'une tyrolienne, d'un tuyau ou d'une lave montante se voit en flèche sur la vue et se tire pour le changer ; le bout du tir d'un canon règle aussi sa direction.",
     "Éditeur : chaque cran d'un échappement se tire pour régler son pas, comme le bout de la descente d'un flocon porteur, d'une pierre à rebours, d'une page suspendue ou de la montée d'une marée.",

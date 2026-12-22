@@ -203,6 +203,7 @@
    "ui/screens/TutorialScenes.cpp": 1
   },
   "animations/nova.json": {
+   "editors/level_editor/LevelEditorLibInfo.cpp": 1,
    "editors/level_editor/LevelEditorViewport.cpp": 1,
    "game/gameplay/GameWorld.cpp": 1,
    "game/gameplay/GameWorldTeam.cpp": 1,
