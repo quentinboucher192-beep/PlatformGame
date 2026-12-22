@@ -38,6 +38,7 @@ from levelkit import Level, ROOT, T
 import outremonde_om_base
 import outremonde_om_objets
 from sylvanox_common import flora, vines
+import outremonde_formes
 
 unknown = sorted(set(sys.argv[1:]) - {"--freeze", "--accept-lost"})
 if unknown:
@@ -807,6 +808,8 @@ om_objets, drawn = outremonde_om_objets.poser(L, rooms, depth, age, [m["id"] for
 if drawn and "--freeze" in sys.argv:
     sys.exit("The chests and the keys of the release %s are not in LIVRES (outremonde_om_objets.py) yet: run without --freeze\n"
              "and copy there what is printed. Nothing was written." % ", ".join(map(str, drawn)))
+# Étape 3: what only a form of Nova reaches (after everything else: no id before it changes).
+passages = outremonde_formes.lay(L, rooms, room_of, meta_rooms, (CW, CH), SEUIL)
 
 # Étape 4 : le terrain de la base et la Brocante, au Seuil (rien d'autre ne bouge, aucun nom gardé).
 om_base = outremonde_om_base.poser(L, rooms)
@@ -819,6 +822,7 @@ meta["outremonde"] = {
         {"id": "racines", "name": "Les Racines suspendues", "color": "#6fd58a"},
     ],
     "rooms": meta_rooms,
+    "passages": passages,
 }
 
 # What the save names: its id is its place, counted from the Seuil's first cell.

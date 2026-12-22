@@ -11,6 +11,7 @@
 #include "game/gameplay/entities/Mechanics7.h"
 #include "game/gameplay/entities/Mechanics8.h"
 #include "game/outremonde/ObjetsMonde.h"
+#include "game/outremonde/FormesEntities.h"
 
 namespace cosmic {
 
@@ -99,6 +100,9 @@ std::map<std::string, EntityFactory::Creator>& EntityFactory::registry() {
         {"zipline", make<ZiplineEntity>()},
         {"pipe", make<PipeEntity>()},            // 2.186
         {"hit_block", make<HitBlockEntity>()},  // 2.186
+        {"crevice", make<CreviceEntity>()},       // Outremonde, étape 3 (game/outremonde/FormesEntities.h)
+        {"wire", make<WireEntity>()},
+        {"soft_earth", make<SoftEarthEntity>()},
         {"tide", make<TideEntity>()},
         {"balance", make<BalanceEntity>()},
         {"cracked_wall", make<CrackedWallEntity>()},
