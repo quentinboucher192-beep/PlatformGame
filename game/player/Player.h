@@ -159,6 +159,8 @@ public:
     // ----------------------------------------------------------- state
     PlayerState state() const { return state_; }
     const PlayerConfig& config() const { return cfg_; }
+    /// Nova's own, whatever form she is in (Outremonde, étape 3).
+    const PlayerConfig& baseConfig() const { return baseCfg_; }
     bool grounded() const { return grounded_; }
     uint32_t groundCollider() const { return groundId_; }
     bool dead() const { return state_ == PlayerState::Dead; }
@@ -368,6 +370,8 @@ public:
     bool renderMorph(RenderContext& ctx, Vec2 feet, bool flip) const;
     /// Foreuse: in soft earth at this step (SoftEarthEntity, before the players move).
     void markInEarth() { formes_.earthMark = true; }
+    /// The wheel may open at this step (not in the saddle, nor during a blow, a dash, a pipe, a cinematic).
+    bool formeWheelAllowed() const;
 
     // ---------------------------------------------------- animation
     Animator anim;

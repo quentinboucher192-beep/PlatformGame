@@ -236,7 +236,7 @@ Ce que l'étape ajoute, tel que la maquette le décrit :
   sacs tombés au même endroit n'en font qu'un. La carte, les pouvoirs, les coffres ouverts ne se perdent jamais.
 * **Bourse** : les éclats sont la monnaie. Une sauvegarde de l'étape 1 retrouve dans sa bourse les éclats déjà
   pris.
-* **Sac** : 24 cases (48 prévues avec les poches), chaque objet s'empile jusqu'à sa limite (`pile`). Onglet
+* **Sac** : 24 cases, +6 par Poche de sac (48 au plus ; clé `cases` de la sauvegarde), chaque objet s'empile jusqu'à sa limite (`pile`). Onglet
   **« Sac »** de la pause : choisir une case puis une autre déplace, empile ou échange (à la souris, survoler
   une case suffit à lire ce que fait son objet) ; « Utiliser », « Objet rapide », « Trier » (← → de l'un à
   l'autre ; au clavier et à la manette, prendre l'objet puis descendre aux boutons : ils agissent sur l'objet
@@ -269,10 +269,12 @@ marchent pas encore.
 | oui | Fiole de soin, Grande fiole, Étoile de vie, Bombe, Fiole de givre | Épicerie, coffres |
 | oui | Pierre de retour | Épicerie, coffres de cristal |
 | oui | Plume du phénix, Passe-partout, Orbe d'énergie, Fragment de réceptacle | coffres |
-| oui | Clés de bronze, d'argent, de cristal | par terre, coffres |
+| oui | Clés de bronze, d'argent, de cristal | bronze : par terre ; argent : coffres en bois et quelques salles ; cristal : coffres en fer. Un coffre sans sa clé le dit (`sansCle`) |
+| oui | Poche de sac (+6 cases, 48 au plus ; refusée à l'achat quand elle ne servirait plus) | Épicerie (500) |
+| oui | Carte de région (les salles de la région où se tient Nova, sauf les cachées, sur la carte de la pause), Balise portable (le prochain retour — chute, « Recommencer », nouvelle visite — se fait là où elle a été posée, une fois ; la dernière vie perdue l'efface) | Épicerie (200, 150), en attendant le Cartographe et la Forge d'Ardoise ; les coffres des salles à venir en tiendront (tables FER et CRISTAL), ceux déjà livrés ne changent pas (`LIVRES`) |
 | oui | Éclat, Réceptacle de cœur | le monde (étape 1), coffres pour les éclats |
 | pas encore | Corde, Friandise stellaire (prévues à l'Épicerie) | — corde : à faire ; friandise : étape 5 |
-| pas encore | Graine de vie, Lanterne, Balise portable, Boussole des secrets, Carte de région, Clé de région, Charme de garde, Poche de sac, Batterie de forme, Plan de la base, Collier de rôle, Sifflet de rappel | étapes 3 à 6 |
+| pas encore | Graine de vie, Lanterne, Boussole des secrets, Clé de région, Charme de garde, Batterie de forme, Plan de la base, Collier de rôle, Sifflet de rappel | étapes 3 à 6 |
 | pas encore | Matériaux (5), meubles et coffres de la base (15), trésors à revendre (5) | étape 4 (établi, Brocante, vitrine) |
 
 Pour brancher un objet : écrire son effet (`Partie::utiliser` pour un objet qu'on utilise, sinon le code de
@@ -334,6 +336,16 @@ est celle du socle (`GameScene::fixedUpdate`, puis `restart()`), qui repart de l
 quand `Partie::suite()` le dit (dernière vie, pierre de retour). La plume du phénix relève Nova sur place avant
 que la relance n'ait lieu, protégée 2,5 s (apparition de 0,75 s comprise).
 
+### La capacité du sac et les cases prêtées (pour l'étape 5)
+
+`Partie::capaciteSac()` = `Etat::capacite` (24 + 6 par poche) + le bonus prêté, 48 au plus. Un seul point d'entrée
+pour prêter des cases : **`Partie::bonusCases(int n)`** (0 pour les reprendre), à appeler depuis la simulation (le pas
+d'une entité, un ordre), jamais depuis l'interface ; le bonus n'est pas sauvegardé, qui le prête le redit à chaque
+visite. Quand le bonus s'en va, les cases au-delà de la capacité (« en trop », `Conteneur::ouvertes` /
+`accueil()`) restent tant qu'elles contiennent quelque chose : on peut les vider ou utiliser leur objet, rien n'y
+entre (ni ajout, ni déplacement, ni tri) ; vidées, elles disparaissent (`Conteneur::resserrer`). Rien ne tombe, la
+sauvegarde les garde telles quelles (`tenues`).
+
 ### La clé `objets` de la sauvegarde
 
 ```json
@@ -346,6 +358,9 @@ que la relance n'ait lieu, protégée 2,5 s (apparition de 0,75 s comprise).
   dépenser ; `coeurs` : cœurs faits de fragments ; `sante` : cœurs pleins à la dernière image (0 : tous).
 * `sac` : `[case, objet, nombre]` des cases occupées ; `chutes` : les sacs laissés par terre (8 au plus).
 * `annonce` et `au_seuil` n'existent que le temps d'une relance (vie perdue, pierre de retour).
+* `cases` : les cases propres au sac (24, +6 par poche, 48 au plus) ; `tenues` : les cases gardées en plus (prêtées, ou
+  encore pleines après un bonus repris), absente quand il n'y en a pas ; `cartes` : les régions dont la carte a été lue (32 au plus) ;
+  `camp` : `{x, y}`, les pieds de Nova là où une balise portable est posée (absente : aucune).
 * Clé absente = état de départ. Chaque valeur est bornée à la lecture ; un objet inconnu est ignoré.
 * Les coffres ouverts et les objets ramassés sont dans `taken`, comme le reste (`coffre_x_y`, `objet_x_y`).
 
@@ -362,7 +377,13 @@ accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est do
 
 * **La roue des formes** : maintenir « Roue des formes » (clavier **C**, manette **L3**, modifiables dans
   Options → Commandes), pousser une direction, relâcher. Relâcher sans direction : Nova redevient elle-même.
-  À la souris : cliquer la pastille « Forme » en bas de l'écran, puis la forme voulue.
+  Une forme pointée le reste 0,2 s après la direction lâchée (on ne lâche jamais les deux touches au même
+  instant), puis la roue repointe son centre : « sans direction : Nova » est vrai aussi après une direction.
+  Une direction vers une forme pas encore gagnée ne pointe rien : la roue écrit « Forme inconnue ».
+  À la souris : cliquer la pastille « Forme » en bas de l'écran, puis la forme voulue (le centre : Nova) ;
+  cliquer hors du papyrus, ou recliquer la pastille, referme la roue sans rien changer. Touche tenue, la forme
+  sous le pointeur est celle que prend le relâchement. Le pointeur de la souris, caché pendant une visite, se
+  montre roue ouverte et 2,5 s après un mouvement de souris dès qu'une forme est possédée.
 * La roue et la pastille n'apparaissent qu'une fois la première forme gagnée.
 * La roue est un **papyrus de l'Outremonde** déroulé entre deux rouleaux à cristaux : fibres tissées, bords
   brûlés où luisent des spores, formes peintes en médaillons d'encre, sceau de cire pour celles qui restent à
@@ -370,7 +391,17 @@ accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est do
   générées par `tools/assetgen/environment/outremonde_parchemin_art.py` (pièces répétées à un zoom entier).
 * Tant que la roue est ouverte, Nova ne fait rien d'autre (le monde, lui, continue).
 * Pas la place de changer ici (Mini dans une fissure ne peut pas redevenir Nova) : la roue refuse, un son le dit.
-* Après une mort, Nova revient à la balise sous sa propre forme.
+  Même refus (pastille secouée, son) quand la roue ne peut pas s'ouvrir : en selle, pendant un coup, un dash.
+* Après une vie perdue, Nova revient à la balise (ou au Seuil) sous sa propre forme, et la sauvegarde le dit.
+  La Plume du phénix la relève là où **Nova elle-même** tenait debout en dernier — jamais dans un tuyau ni sur
+  un fil ; faute d'un tel sol, elle garde la forme dans laquelle elle est tombée.
+* Une pause, ou tout écran ouvert par-dessus une roue ouverte, la referme sur la forme en cours.
+* En « Mode concentré » et pendant un film, la pastille n'est pas dessinée (la roue s'ouvre toujours à la touche).
+  Roue ouverte, ni les flèches (gardien, ennemis hors champ) ni les noms des pouvoirs ne sont dessinés ; ils
+  évitent la pastille, comme la bannière d'une invitation.
+* L'objet rapide (Haut + Interagir) ne part pas roue ouverte.
+* Une forme gagnée s'annonce par un titre, jamais par-dessus un autre (« VAINCU », le nom d'une région) : il
+  attend sa fin. Un gardien déjà vaincu avant que sa forme existe : annoncée à l'arrivée, une fois.
 * **Le changement se voit** (0,42 s, affichage seul, la simulation change de forme d'un coup) : la forme quittée
   se ramasse en boule de lumière, la nouvelle s'en déplie en dépassant un peu sa taille avant de s'y poser.
 * **Une forme garde les pouvoirs et les montures de Nova.** Seule la Géante ne monte aucune créature
@@ -381,7 +412,7 @@ accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est do
 |---|---|---|---|---|
 | Mini (haut) | fissures et tuyaux d'une case, fils | saute moitié moins haut, un coup coûte 2 cœurs | la Mère-Racine (salle `antre`) | jouable |
 | Foreuse (droite) | terre meuble, creusée dans tous les sens | lente hors de la terre, ni saut ni attaque | le Ver des conduits | prête dans le moteur, **hors de portée** tant que son gardien n'existe pas |
-| Boule, Géante, Poisson, Ressort, Ombre, Hélicoptère | — | — | — | à venir : affichées « ? » sur la roue, impossibles à prendre |
+| Boule, Géante, Poisson, Ressort, Ombre, Hélicoptère | — | — | — | à venir : un sceau de cire fermé sur la roue (« Forme inconnue »), impossibles à prendre |
 
 ### Ce que Mini ouvre dans le monde
 
@@ -395,16 +426,25 @@ aucun identifiant ne change) :
   parfois un **fil** tendu au-dessus d'une fosse de pics. Chaque recoin est une salle cachée de plus
   (`kind` `cachee`, `acces` `mini`, identifiant `recoin_<x>_<y>` compté depuis le Seuil).
 
-Les passages livrés sont **figés** dans `tools/levelgen/outremonde_formes_livres.json` (creusements, objets, salles
+Les passages livrés sont **figés** dans `tools/levelgen/outremonde_formes_livres.txt` (creusements, objets, salles
 cachées) et refaits tels quels à chaque génération : le monde peut grandir sans les déplacer, les sauvegardes
-nomment ce qu'il y a derrière. Sans ce fichier ils sont tirés ; `outremonde.py --freeze` l'écrit à la sortie qui
+nomment ce qu'il y a derrière. Les **six cases des recoins sont réservées** (`r4_0`, `r-4_1`, `r-5_2`, `r6_2`,
+`r6_5`, `r4_6`, comptées depuis le Seuil) : une salle posée dans l'une d'elles avalerait le recoin, le générateur
+s'arrête donc (« cell … is kept for the delivered recoin ») et `outremonde_essai.py` compte ce refus comme attendu. Sans ce fichier ils sont tirés ; `outremonde.py --freeze` l'écrit à la sortie qui
 les livre et inscrit leurs identifiants dans `outremonde_kept.txt`. Ne jamais le retoucher à la main.
 
 `metadata.outremonde.passages` liste chaque passage (`forme`, `kind`, `mouth` : où Nova se tient devant,
 `dir` : le sens d'entrée, `rect` : ce qui est derrière). La forme donnée par une salle est écrite sur la
 **salle** (`rooms[].forme`), jamais sur l'identifiant du gardien : remplacer la créature ne change rien.
 
-### Les objets (éditeur compris)
+### Les objets (propres à l'Outremonde, jamais dans l'éditeur)
+
+Déclarés par `outremonde::declarerFormes` à côté de ceux de l'étape 2 (`EntityFactory`), **absents** de la palette,
+de `ObjectTypes` et de `server/src/objectTypes.json` : aucun niveau de joueur ne peut en contenir, et un jeu de mêmes
+règles qui ne les connaît pas ne rencontre jamais un monde différent. Dans un niveau ordinaire, où Nova n'a aucune
+forme, ce seraient un mur, rien du tout et un bloc plein. Le détecteur de chemins (`LevelAnalyzer`) compte la fissure
+et la terre meuble comme des murs et ignore le fil : il mesure les chemins de Nova elle-même. Un `crevice` plus haut
+que large se dessine debout ; `soft_earth` se découpe en cases de 16 px.
 
 | Objet | Rôle |
 |---|---|
@@ -415,11 +455,30 @@ les livre et inscrit leurs identifiants dans `outremonde_kept.txt`. Ne jamais le
 Dessins : `sprites/objects/outremonde_formes.png` (`tools/assetgen/environment/outremonde_formes_art.py`) ;
 planches de Nova : `sprites/player/nova_mini.png`, `nova_foreuse.png` (`tools/assetgen/characters/nova_formes.py`).
 
+**Versions ×2 / ×4** (docs/ASSET_OVERRIDES.md § 8) : les trois scripts acceptent `--scale 2|4 --out DOSSIER` et
+écrivent l'image seule sous `DOSSIER/sprites/…` (cadres, pivots et clips restent ceux du ×1 ; rien n'est installé :
+elles se proposent par le site). Parchemin et objets : redessinés à cette taille. Mini ×2 : le cadre de Nova
+lui-même ; Mini ×4 et Foreuse : les mêmes pixels affinés (escaliers arrondis), jamais floutés.
+
 ### Comment c'est fait
 
 * Tout passe par les **entrées enregistrées** : la commande « Roue des formes » est un bit de plus de
   l'`InputFrame` (`kFormBit`, après les 21 actions), posé seulement pendant une visite de l'Outremonde ; la
-  souris ne fait qu'écrire ce bit et une direction dans les images suivantes (`ui/screens/OutremondeFormes.cpp`).
+  souris ne fait qu'écrire ce bit et une direction dans les images suivantes (`ui/screens/OutremondeFormes.cpp`) :
+  bit tenu tant que la roue reste ouverte, direction de la forme sous le pointeur ou cliquée (bit **appuyé de
+  nouveau** pour le centre), et relâchement seulement quand l'état de la simulation montre cette forme pointée
+  (`FormeState::point`) — un pas que le monde ne joue pas (arrêt d'impact) ne perd donc rien. Les pas sans
+  direction (`FormeState::idle`, 24 pas) font partie de l'état et de son empreinte.
+* Un fichier de replay ne garde que les 21 actions : le bit de la roue n'en ressort jamais. Une visite n'est pas
+  enregistrée (pas de classement) ; le jour où elle le serait, le masque de `ReplayData` devra s'élargir.
+* Les touches des pouvoirs : dans l'Outremonde, « Roue des formes » compte parmi les commandes réservées
+  (`powerKeyScope`) — un pouvoir réglé sur sa touche n'en a pas, et l'écran des touches dit « la commande l'emporte ».
+* Un cœur de cristal pris au-delà des dix (les deux derrière les tuyaux, une fois les sept autres pris) donne
+  une vie, avec son message (`Partie::regleCoeurs`, comme quatre fragments).
+* Une sauvegarde ne possède que les formes qu'une salle du monde donne (`formesOffered`) : « foreuse » écrit à la
+  main n'est pas cru tant qu'aucune salle ne la donne.
+* `Layout::roomAt` rend la plus petite salle qui contient le point : la fosse d'un recoin est le recoin, pas la
+  salle voisine. Un rayon (`PhysicsWorld::raycast`) ne s'arrête pas sur un fil.
 * Une forme remplace la configuration de Nova (taille, vitesses, saut : `formeConfig`), filtre ce qu'elle peut
   faire et ce qu'elle traverse (`ColliderTag::MiniPass`, `LightOnly`, `Soft`). Code : `game/outremonde/Formes.*`,
   `FormesEntities.*`, `FormesMonde.*`.
@@ -437,7 +496,9 @@ planches de Nova : `sprites/player/nova_mini.png`, `nova_foreuse.png` (`tools/as
 
 Vérifications : `./build/bin/cosmic_tests "formes"` (sauvegarde, commande et anciens réglages, roue rejouée à
 l'identique, saut et dégâts de Mini, fissure / fil / terre meuble, récompense de l'antre, et pour **chaque
-passage du monde** : Nova atteint l'entrée, ne prend rien, Mini prend tout et ressort).
+passage du monde** : Nova atteint l'entrée, ne prend rien, Mini prend tout et ressort ; la roue recentrée, les
+images écrites par la souris rejouées à l'identique, la pause, la selle, la Plume du phénix dans un tuyau et sur
+un fil, le cœur de trop, la touche réservée ; et dans le vrai jeu, à la souris seule : pastille, roue, disque).
 
 ## Le plan en six étapes
 

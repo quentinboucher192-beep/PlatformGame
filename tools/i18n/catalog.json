@@ -7601,12 +7601,6 @@
    ]
   },
   {
-   "fr": "Aspect",
-   "where": [
-    "game/levels/ObjectTypes.cpp"
-   ]
-  },
-  {
    "fr": "Aspect : couleur de la tête de mort (vide = couleur de la planète)",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -13033,6 +13027,18 @@
    ]
   },
   {
+   "fr": "Balise portable : te revoici où tu l'avais posée.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Balise portable posée : ton prochain retour se fera ici, une seule fois.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Bande passante",
    "where": [
     "ui/screens/OnlineSettingsScene.cpp"
@@ -16896,6 +16902,12 @@
    ]
   },
   {
+   "fr": "Carte de région : ses salles sont sur la carte de la pause (pas les cachées).",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Carte des planètes",
    "where": [
     "data/music/tracks.json",
@@ -17047,6 +17059,13 @@
    "fr": "Cas réel d'un entraînement : 0,58 s d'avance à la section 3, entièrement perdues à attendre la plateforme. Le tracé est un schéma ; les 0,58 s sont mesurés.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Case en trop : on peut la vider, rien n'y entre.",
+   "where": [
+    "game/outremonde/Partie.cpp",
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -23030,6 +23049,12 @@
    ]
   },
   {
+   "fr": "Cliquer une forme : la prendre · cliquer ailleurs : fermer la roue",
+   "where": [
+    "ui/screens/OutremondeFormes.cpp"
+   ]
+  },
+  {
    "fr": "Cliquez dans l'arène pour piloter Nova et tester l'ennemi",
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp"
@@ -23105,12 +23130,6 @@
     "ui/screens/OutremondeScreens.cpp",
     "ui/screens/ReplayScene.cpp",
     "ui/widgets/LineIcons.cpp"
-   ]
-  },
-  {
-   "fr": "clé",
-   "where": [
-    "game/outremonde/ObjetsMonde.cpp"
    ]
   },
   {
@@ -23431,15 +23450,33 @@
    ]
   },
   {
+   "fr": "Coffre en bois : il faut une Clé de bronze. Il y en a par terre, dans d'autres salles.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
+   ]
+  },
+  {
    "fr": "Coffre en cristal",
    "where": [
     "data/outremonde/objets.json"
    ]
   },
   {
+   "fr": "Coffre en cristal : il faut une Clé de cristal. Des coffres en fer en gardent.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
+   ]
+  },
+  {
    "fr": "Coffre en fer",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Coffre en fer : il faut une Clé d'argent. Des coffres en bois en gardent, quelques salles aussi.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
    ]
   },
   {
@@ -43758,7 +43795,6 @@
   {
    "fr": "Fil",
    "where": [
-    "game/levels/ObjectTypes.cpp",
     "ui/screens/AdminReports.cpp"
    ]
   },
@@ -43785,12 +43821,6 @@
    "fr": "fil principal inconnu",
    "where": [
     "engine/core/StackTrace.cpp"
-   ]
-  },
-  {
-   "fr": "Fil tendu : seule la forme Mini de Nova (Outremonde) marche dessus ; tout le reste passe au travers.",
-   "where": [
-    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -44161,24 +44191,6 @@
    "fr": "Fiole de soin : +1 cœur.",
    "where": [
     "game/outremonde/Partie.cpp"
-   ]
-  },
-  {
-   "fr": "Fissure",
-   "where": [
-    "game/levels/ObjectTypes.cpp"
-   ]
-  },
-  {
-   "fr": "fissure",
-   "where": [
-    "game/levels/ObjectTypes.cpp"
-   ]
-  },
-  {
-   "fr": "Fissure dans la roche",
-   "where": [
-    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -44902,6 +44914,8 @@
    "fr": "forme",
    "where": [
     "game/outremonde/Formes.cpp",
+    "game/outremonde/FormesMonde.cpp",
+    "game/outremonde/Partie.cpp",
     "game/player/Player.cpp"
    ]
   },
@@ -51002,12 +51016,6 @@
    ]
   },
   {
-   "fr": "Il faut une {0} pour ouvrir ce coffre.",
-   "where": [
-    "game/outremonde/ObjetsMonde.cpp"
-   ]
-  },
-  {
    "fr": "Il faut être administrateur du projet.",
    "where": [
     "server/src/projects.ts"
@@ -56866,6 +56874,12 @@
    "fr": "La balise est bloquée : impossible d'y revenir.",
    "where": [
     "game/powers/PowersSanctuary.cpp"
+   ]
+  },
+  {
+   "fr": "La balise portable se pose les pieds au sol.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -64612,6 +64626,12 @@
    "fr": "Le sablier retourné",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Le sac a déjà toutes ses cases.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -83298,12 +83318,6 @@
    ]
   },
   {
-   "fr": "Passage d'une case (16 px) à travers un mur : solide pour tout le monde, sauf pour la forme Mini de Nova (Outremonde) qui s'y glisse.",
-   "where": [
-    "game/levels/ObjectTypes.cpp"
-   ]
-  },
-  {
    "fr": "passage fermé (le levier est dans la Tempe)",
    "where": [
     "data/raids/asterion/crane/branch.json"
@@ -87318,6 +87332,12 @@
    ]
   },
   {
+   "fr": "Poche de sac : le sac a {0} cases.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Poche de Voidworm",
    "where": [
     "data/enemies/voidworm_poche.json"
@@ -88363,6 +88383,12 @@
    "fr": "Pose une copie lumineuse de Nova : quelques secondes, ennemis et boss la visent à votre place. Elle disparaît dès qu'une attaque la touche.",
    "where": [
     "data/powers/decoy.json"
+   ]
+  },
+  {
+   "fr": "Pose-le dans une case libre : rien n'entre dans une case en trop.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -106353,12 +106379,6 @@
    ]
   },
   {
-   "fr": "Solide. La forme Foreuse de Nova (Outremonde) y entre et s'y déplace dans tous les sens : chaque case creusée reste ouverte pour tout le monde.",
-   "where": [
-    "game/levels/ObjectTypes.cpp"
-   ]
-  },
-  {
    "fr": "Solide. Un saut par-dessous (la tête) ou une frappe sismique par-dessus le frappe : une brique casse, un bloc donne son contenu puis reste vide.",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -112867,12 +112887,6 @@
    ]
   },
   {
-   "fr": "Terre meuble",
-   "where": [
-    "game/levels/ObjectTypes.cpp"
-   ]
-  },
-  {
    "fr": "Terres australes françaises",
    "where": [
     "data/online/countries.json",
@@ -116585,13 +116599,31 @@
    ]
   },
   {
+   "fr": "Tu as déjà lu la carte de cette région.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Tu as déjà {0} clés actives : révoques-en une avant d'en créer une autre.",
    "where": [
     "server/src/apiKeys.ts"
    ]
   },
   {
+   "fr": "Tu as déjà {0} cœurs : ce cœur de cristal devient une vie.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Tu as déjà {0} cœurs : les quatre fragments deviennent une vie.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Tu as déjà {0} cœurs et {1} vies.",
    "where": [
     "game/outremonde/Partie.cpp"
    ]
@@ -116625,6 +116657,12 @@
    "fr": "Tu peux lui donner des conseils",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Tu portes déjà les poches qu'il te faut : utilise-les depuis le sac.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -116710,12 +116748,6 @@
    ]
   },
   {
-   "fr": "tuyau",
-   "where": [
-    "game/levels/ObjectTypes.cpp"
-   ]
-  },
-  {
    "fr": "Tuyau au plafond",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -116723,12 +116755,6 @@
   },
   {
    "fr": "Tuyau relié (id)",
-   "where": [
-    "game/levels/ObjectTypes.cpp"
-   ]
-  },
-  {
-   "fr": "Tuyau étroit",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
