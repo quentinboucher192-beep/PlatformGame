@@ -1266,7 +1266,6 @@ void GameScene::restart() {
         // 2.191: back to the last checkpoint, with everything found (the level made again from the save).
         // 2.192: … or to the Seuil when the last life was lost, or a stone of return used (Partie::suite).
         omAgain_ = true;
-        if (omPartie_ && omPartie_->suite() == outremonde::Partie::Suite::Seuil) omSave_.balise.clear();
         outremondeSave();
         PlayOptions o;
         o.level = opt_.level;  // as built (the save is applied to level_ only): the file is not read again at each fall
@@ -1572,7 +1571,15 @@ void GameScene::drawEnemyArrows(const WorldView& view) {
     const float W = ui.screenW(), H = ui.screenH();
     const Rect screen{0.0f, 0.0f, W, H};
     // 2.72: who is out of view, and how the arrows look, shared with the raids (EnemyArrowsDraw).
-    const EnemyArrows::Targets away = EnemyArrows::targets(*world_, view, screen, metEnemies_);
+    // 2.192: none towards an enemy too far (Paramètres › Jeu) — that many screens around the view; in the Outremonde,
+    // that many rooms around Nova's.
+    const int rooms = g_.settings.gameplay.enemyArrowReach;
+    std::vector<Rect> reach{EnemyArrows::around(screen, rooms)};
+    if (omRoom_ >= 0 && omRoom_ < static_cast<int>(omLayout_.rooms.size())) {
+        reach = omLayout_.around(omRoom_, rooms);
+        for (Rect& r : reach) r = view.toScreen(r);
+    }
+    const EnemyArrows::Targets away = EnemyArrows::targets(*world_, view, screen, metEnemies_, rooms > 0 ? &reach : nullptr);
     if (!g_.settings.gameplay.enemyArrows || (away.usual.empty() && away.ambush.empty())) return;
     EnemyArrows::Layout l = EnemyArrows::standardLayout(ui, screen, std::max(away.usual.size(), away.ambush.size()));
     // Kept clear: the HUD as it is drawn, the boss arrow, the ghosts' box, the banners at the
@@ -2047,10 +2054,12 @@ void GameScene::update(float dt) {
                 b->takeDamage(*world_, d);
             }
         }
-    bool autoPause = opt_.openPause && world_->state() == WorldState::Playing &&
+    // Not once this scene is leaving: pushed after the fade, the pause would hold a game already destroyed.
+    const bool leaving = g_.app.stackChangePending();
+    bool autoPause = !leaving && opt_.openPause && world_->state() == WorldState::Playing &&
                      (opt_.pauseAfter <= 0.0f || world_->timer().elapsed() >= opt_.pauseAfter);
     if (autoPause) opt_.openPause = false;
-    if (!ended_ && (in.menuPressed(Action::Pause) || autoPause)) {
+    if (!ended_ && !leaving && (in.menuPressed(Action::Pause) || autoPause)) {
         if (world_->state() == WorldState::Playing || world_->state() == WorldState::Intro) {
             g_.app.pushScene(std::make_unique<PauseScene>(g_, *this));
             return;
@@ -2736,6 +2745,9 @@ void GameScene::outremondeStart() {
     pl.health = pl.maxHealth();
     world_->outremonde = omPartie_;
     omPartie_->demarrer(*world_, omHearts_);  // étape 2: 3 hearts and the crystal hearts taken, what the arrival tells
+    // The balise she arrives at is lit already: touched as new, it would give every heart back at each return.
+    if (opt_.spawn)
+        if (auto* cp = dynamic_cast<CheckpointEntity*>(world_->entity(omSave_.balise))) cp->restoreKept(*world_, Json{{"on", true}});
     explored_.reset(level_.bounds);
     if (omSave_.mapCols == explored_.cols && omSave_.mapRows == explored_.rows && omSave_.map.size() == explored_.seen.size()) {
         explored_.seen = omSave_.map;
@@ -2779,8 +2791,12 @@ void GameScene::outremondeUpdate(float dt) {
             omRoom_ = i;
             if (omSave_.visited.insert(room.id).second) outremondeSave();
             if (room.region != omRegion_) {
+                // On arrival, « Plus de vies » (Partie::demarrer) stays: a title replaces the one shown.
+                const auto& shown = world_->messages();
+                const bool told = omRegion_.empty() &&
+                                  std::any_of(shown.begin(), shown.end(), [](const WorldMessage& w) { return w.style == WorldMessage::Style::Title; });
                 omRegion_ = room.region;
-                if (const outremonde::Region* r = omLayout_.region(room.region)) {
+                if (const outremonde::Region* r = told ? nullptr : omLayout_.region(room.region)) {
                     WorldMessage m;
                     m.style = WorldMessage::Style::Title;
                     m.text = r->name;
@@ -2801,10 +2817,9 @@ void GameScene::outremondeUpdate(float dt) {
     ex.shardsBefore = omShards_;
     hud_.setExploration(std::move(ex));
     outremondeFollow();
-    if (omShop_ >= 0 && !ended_ && !omAgain_) {
+    if (omShop_ >= 0 && !ended_ && !omAgain_ && !g_.app.stackChangePending())  // leaving: the shop would hold a game destroyed
         g_.app.pushScene(makeOutremondeBoutique(g_, *this, omShop_));  // the world waits under it
-        omShop_ = -1;
-    }
+    omShop_ = -1;
 }
 
 void GameScene::outremondeFollow(bool top) {
@@ -2833,6 +2848,8 @@ void GameScene::outremondeOrder(uint32_t command) {
 bool GameScene::outremondeLeaving() const { return omAgain_ || (omPartie_ && omPartie_->suite() != outremonde::Partie::Suite::Aucune); }
 
 void GameScene::outremondeSave() {
+    // The last life lost: the Seuil, however this visit ends (made again, left during the fall, the window closed).
+    if (omPartie_ && omPartie_->suite() == outremonde::Partie::Suite::Seuil) omSave_.balise.clear();
     if (omPartie_) omSave_.objets = omPartie_->etat.toJson();  // 2.192: lives, purse, bag
     omSave_.mapCols = explored_.cols;
     omSave_.mapRows = explored_.rows;

@@ -17,16 +17,21 @@ The shapes of the icons are those of the design (docs/media/outremonde_maquette.
 of SVG shapes (paths, rects, circles, ellipses) on a large canvas, then reduced.
 
     python3 tools/assetgen/outremonde_objets.py
+        --scale 4 --out DIR   ONLY the sheets, 4 times finer (or 2), under DIR (same tree as assets/)
 """
+import argparse
 import json
 import math
 import os
 import re
+import sys
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+ASSETS = os.path.join(ROOT, "assets")
 CELL, FRAMES = 32, 8
+K = 1           # --scale: the drawings are large already, only their last reduction and the cells follow it
 SS = 8          # supersampling of the icons
 VIEW = 24.0     # the icons' viewBox
 ICON = 26       # an icon's size inside its cell (room left to float)
@@ -366,11 +371,12 @@ def icon_frames(shape, c1, c2):
         dy = math.sin(2 * math.pi * t) * 1.1
         off = (CELL - ICON) * SS // 2
         cell.alpha_composite(lit, (off, off + int(round(dy * SS))))
-        frames.append(cell.resize((CELL, CELL), Image.LANCZOS))
+        frames.append(cell.resize((CELL * K, CELL * K), Image.LANCZOS))
     return frames
 
 
 def sheet(rows, cell_w=CELL, cell_h=CELL):
+    cell_w, cell_h = cell_w * K, cell_h * K
     out = Image.new("RGBA", (cell_w * FRAMES, cell_h * len(rows)), (0, 0, 0, 0))
     for r, frames in enumerate(rows):
         for f, im in enumerate(frames):
@@ -379,14 +385,16 @@ def sheet(rows, cell_w=CELL, cell_h=CELL):
 
 
 def save(img, *rel):
-    path = os.path.join(ROOT, "assets", *rel)
+    path = os.path.join(ASSETS, *rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     img.save(path)
-    print("  %s (%d x %d)" % (os.path.join("assets", *rel), img.width, img.height))
+    print("  %s (%d x %d)" % (os.path.relpath(path, ROOT) if K == 1 else path, img.width, img.height))
 
 
 def save_anim(rel, texture, fw, fh, pivot, clips):
-    path = os.path.join(ROOT, "assets", "animations", rel)
+    if K > 1:
+        return  # the xK sheets are read with the x1 animation files
+    path = os.path.join(ASSETS, "animations", rel)
     lines = ['{', '  "texture": "%s",' % texture, '  "frameWidth": %d,' % fw, '  "frameHeight": %d,' % fh,
              '  "pivot": [%d, %d],' % pivot, '  "clips": {']
     body = []
@@ -453,7 +461,7 @@ def chest_frame(kind, lid, glint, glow):
             d.line([x0 + S, py, x1 - S, py], fill=mix(body, shade, 0.6) + (255,), width=max(1, S // 2))
     if kind == "cristal":
         for fx in (6 * S, 13 * S, 24 * S):
-            d.polygon([(fx, yt + 3 * S), (fx + 2 * S, yt + 6 * S), (fx, yt + 10 * S), (fx - S, yt + 6 * S)], fill=light + (120,))
+            d.polygon([(fx, yt + 3 * S), (fx + 2 * S, yt + 6 * S), (fx, yt + 10 * S), (fx - S, yt + 6 * S)], fill=mix(body, light, 0.47) + (255,))
     # The lock, on the box (it stays when the lid rises).
     d.rounded_rectangle([14 * S, yt + S, 18 * S, yt + 7 * S], radius=S, fill=lock + (255,))
     d.ellipse([15 * S + S // 2, yt + 3 * S, 16 * S + S // 2, yt + 4 * S], fill=mix(shade, (0, 0, 0), 0.5) + (255,))
@@ -467,7 +475,7 @@ def chest_frame(kind, lid, glint, glow):
         gd.polygon([(gx, 0), (gx + W * 0.12, 0), (gx + W * 0.12 - W * 0.4, W), (gx - W * 0.4, W)], fill=120)
         gl = ImageChops.multiply(gl.filter(ImageFilter.GaussianBlur(S)), a)
         im = Image.alpha_composite(im, Image.merge("RGBA", (Image.new("L", (W, W), 255),) * 3 + (gl,)))
-    return im.resize((CELL, CELL), Image.LANCZOS)
+    return im.resize((CELL * K, CELL * K), Image.LANCZOS)
 
 
 def chests():
@@ -514,7 +522,7 @@ def dropped_bag():
         sd = ImageDraw.Draw(im)
         sd.polygon([(sx, sy - 2.4 * S), (sx + 0.8 * S, sy), (sx, sy + 2.4 * S), (sx - 0.8 * S, sy)], fill=(255, 246, 214, 255))
         sd.polygon([(sx - 2.4 * S, sy), (sx, sy - 0.8 * S), (sx + 2.4 * S, sy), (sx, sy + 0.8 * S)], fill=(255, 246, 214, 255))
-        frames.append(im.resize((CELL, CELL), Image.LANCZOS))
+        frames.append(im.resize((CELL * K, CELL * K), Image.LANCZOS))
     save(sheet([frames]), "sprites", "objects", "outremonde_sac.png")
     save_anim("outremonde_sac.json", "sprites/objects/outremonde_sac.png", CELL, CELL, (16, 32), [("idle", 0, FRAMES, 8, True)])
 
@@ -562,7 +570,7 @@ def crown():
                 star(front, x, y - 2 * S, 3.0 * S, (255, 226, 150, 255))
                 star(front, x, y - 2 * S, 1.4 * S, (255, 250, 228, 255))
         im.alpha_composite(outlined(front, 6))
-        frames.append(im.resize((CELL, CELL), Image.LANCZOS))
+        frames.append(im.resize((CELL * K, CELL * K), Image.LANCZOS))
     save(sheet([frames]), "sprites", "objects", "outremonde_couronne.png")
     save_anim("outremonde_couronne.json", "sprites/objects/outremonde_couronne.png", CELL, CELL, (16, 32), [("idle", 0, FRAMES, 10, True)])
 
@@ -637,7 +645,7 @@ def stall_frame(t, wave):
     d.line([(44 * S, 14 * S), (sx - 4 * S, 17 * S)], fill=gold_d + (255,), width=max(1, S // 2))
     d.line([(52 * S, 14 * S), (sx + 4 * S, 17 * S)], fill=gold_d + (255,), width=max(1, S // 2))
     im.alpha_composite(outlined(body, S))
-    return im.resize((SW, SHH), Image.LANCZOS)
+    return im.resize((SW * K, SHH * K), Image.LANCZOS)
 
 
 def stall():
@@ -648,6 +656,18 @@ def stall():
 
 
 def main():
+    global K, ASSETS
+    ap = argparse.ArgumentParser(description="Outremonde: the images of the objects.")
+    ap.add_argument("--scale", type=int, default=1, choices=(1, 2, 4), help="2 or 4: the finer version, with --out")
+    ap.add_argument("--out", help="where an xK version goes: OUT/ui/outremonde_objets.png ...")
+    a = ap.parse_args()
+    if (a.scale != 1) != bool(a.out):
+        sys.exit("--out DIR goes with --scale 2 or 4, and they with it")
+    if a.out:
+        out = os.path.realpath(a.out)
+        if (out + os.sep).startswith(os.path.realpath(ASSETS) + os.sep):
+            sys.exit("--out must not be under assets/: no xK image in the repository")
+        K, ASSETS = a.scale, out
     cat = json.load(open(os.path.join(ROOT, "data", "outremonde", "objets.json"), encoding="utf-8"))
     ids = [o["id"] for o in cat["objets"]]
     assert ids == [look[0] for look in LOOKS], "the icons follow the catalogue's order (data/outremonde/objets.json)"

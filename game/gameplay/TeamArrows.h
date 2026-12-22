@@ -40,9 +40,11 @@ std::string label(const std::string& name, bool down, float pixels);
 /// The teammates of `w` that `view` does not show (`screen`: the whole screen): each player in play or choosing a
 /// power (its body; hidden: none), each player down (its soul), but `self` while in play (-1: none; down, its own soul
 /// is pointed at too). Their distance from `self` (its soul when down), else from the view's centre. `names` and
-/// `colors` by seat (missing: « Joueur N », white).
+/// `colors` by seat (missing: « Joueur N », white). 2.192: none for a teammate in play that is too far, out of `reach`
+/// (screen pixels; null: any distance — EnemyArrows::around for the setting); a teammate down keeps its arrow at any
+/// distance: its soul has to be found to be revived.
 std::vector<Mate> gather(GameWorld& w, const WorldView& view, const Rect& screen, int self, const std::vector<std::string>& names,
-                         const std::vector<Color>& colors);
+                         const std::vector<Color>& colors, const Rect* reach = nullptr);
 
 /// Draws an arrow per mate out of `l.screen` (a mate on it, even partly: none), in order, each never under `l.keepOut`
 /// nor under those drawn before it; `areas` (may be null) gets what each covers (arrow and label). `time`: seconds (the

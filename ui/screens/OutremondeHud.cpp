@@ -42,6 +42,13 @@ Mise mesurer(UIContext& ui, const Partie& p, float k) {
     m.total = m.vies + S(kGap) + m.eclats + S(kGap) + m.bourse + (m.rapide > 0 ? S(kGap) + m.rapide : 0.0f);
     return m;
 }
+
+/// The block's middle, brought back so that all its room stays on the screen: a place chosen in the HUD editor is measured
+/// there with the campaign's narrower count of shards.
+float centre(UIContext& ui, float x, float total, float k) {
+    const float half = total * 0.5f + ui.s(18) * k;
+    return std::max(half, std::min(x, ui.screenW() - half));
+}
 }  // namespace
 
 int hudCell(HudIcon icon, float time) {
@@ -66,7 +73,7 @@ Rect hudZone(UIContext& ui, const GameWorld& w, Vec2 o, float k) {
     if (!w.outremonde) return {};
     auto S = [&](float v) { return ui.s(v) * k; };
     const Mise m = mesurer(ui, *w.outremonde, k);
-    return {o.x - m.total * 0.5f - S(18), o.y - S(8), m.total + S(36), S(50)};
+    return {centre(ui, o.x, m.total, k) - m.total * 0.5f - S(18), o.y - S(8), m.total + S(36), S(50)};
 }
 
 void hudDessiner(UIContext& ui, const GameWorld& w, Vec2 o, float k, float time) {
@@ -74,7 +81,7 @@ void hudDessiner(UIContext& ui, const GameWorld& w, Vec2 o, float k, float time)
     const Partie& p = *w.outremonde;
     auto S = [&](float v) { return ui.s(v) * k; };
     const Mise m = mesurer(ui, p, k);
-    float x = o.x - m.total * 0.5f;
+    float x = centre(ui, o.x, m.total, k) - m.total * 0.5f;
     const float cy = o.y + S(17);
     ui.r().fillRoundedRect({x - S(14), o.y - S(6), m.total + S(28), S(46)}, S(23), {6, 10, 22, 150});
     auto icon = [&](HudIcon i, float at) { outremonde::icone(ui, outremonde::kHudSheet, hudCell(i, time), {at, cy - S(kIcon) * 0.5f, S(kIcon), S(kIcon)}); };

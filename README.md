@@ -462,6 +462,15 @@ par une flèche ambrée sur le bord, tournée vers lui (plus pâle s'il est loin
 dans la même direction n'ont qu'une flèche, vers le centre du groupe, avec leur nombre (« ×5 »).
 Ces flèches ne passent jamais sur le HUD, sur la flèche du boss (qui garde la sienne) ni les unes
 sur les autres ; option *Paramètres → Jeu → Flèches vers les ennemis hors écran* (activée par défaut).
+Depuis la 2.192, un ennemi trop loin n'a plus de flèche : au-delà d'un écran d'écart autour de la vue
+dans les niveaux et les raids, et dans l'Outremonde au-delà des salles qui touchent celle de Nova (une
+salle d'écart). Il reste « rencontré » : sa flèche revient dès qu'il est de nouveau assez près. Les
+flèches violettes d'une embuscade en cours et celle du boss ne sont pas concernées. La même règle vaut
+pour les flèches vers les coéquipiers (coop, raids), sauf pour un coéquipier à terre : la flèche vers son
+âme reste à toute distance, pour qu'on puisse le réanimer. Les deux distances se règlent dans
+*Paramètres → Jeu* (« Distance des flèches vers les ennemis », « … vers les coéquipiers ») : 1, 2 ou
+3 salles ou écrans, ou « Sans limite » ; 1 par défaut (`GameplaySettings::enemyArrowReach`,
+`teamArrowReach`, `EnemyArrows::around`, `outremonde::Layout::around`).
 
 ### Les pouvoirs
 

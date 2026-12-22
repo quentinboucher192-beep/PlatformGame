@@ -16,7 +16,7 @@ std::string label(const std::string& name, bool down, float pixels) {
 }
 
 std::vector<Mate> gather(GameWorld& w, const WorldView& view, const Rect& screen, int self, const std::vector<std::string>& names,
-                         const std::vector<Color>& colors) {
+                         const std::vector<Color>& colors, const Rect* reach) {
     using Presence = GameWorld::Presence;
     std::vector<Mate> out;
     if (!w.coop()) return out;
@@ -45,6 +45,7 @@ std::vector<Mate> gather(GameWorld& w, const WorldView& view, const Rect& screen
             continue;
         }
         if (mate.box.intersects(screen)) continue;  // seen: no arrow
+        if (reach && !mate.down && !mate.box.intersects(*reach)) continue;  // 2.192: too far (a soul is always shown)
         mate.color = i < static_cast<int>(colors.size()) ? colors[static_cast<size_t>(i)] : Color::white();
         const std::string name =
             i < static_cast<int>(names.size()) && !names[static_cast<size_t>(i)].empty() ? names[static_cast<size_t>(i)] : "Joueur " + std::to_string(i + 1);

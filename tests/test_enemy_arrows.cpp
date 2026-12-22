@@ -8,6 +8,7 @@
 #include <random>
 
 #include "game/gameplay/EnemyArrows.h"
+#include "saves/Settings.h"
 #include "tests/TestFramework.h"
 
 using namespace cosmic;
@@ -181,6 +182,47 @@ TEST_CASE("enemy arrows: only the enemies already met, forgotten once dead or go
     t.reset();
     CHECK(!t.met(4));
     CHECK(t.update(kScreen, {{4, away, true}}).empty());
+}
+
+TEST_CASE("enemy arrows: none towards an enemy met that is too far — the reach, set in rooms (2.192)") {
+    using T = EnemyArrows::Tracker;
+    T t;
+    t.update(kScreen, {{1, enemyAt({800.0f, 400.0f}), true}});
+    CHECK(t.met(1));
+    const std::vector<Rect> one{EnemyArrows::around(kScreen, 1)}, two{EnemyArrows::around(kScreen, 2)};
+    CHECK(one[0].x == -1920.0f);
+    CHECK(one[0].y == -1080.0f);
+    CHECK(one[0].w == 3.0f * 1920.0f);
+    CHECK(one[0].h == 3.0f * 1080.0f);
+    // Out of view, less than one screen away: its arrow.
+    CHECK(t.update(kScreen, {{1, enemyAt({3700.0f, 400.0f}), true}}, &one).size() == 1);
+    CHECK(t.update(kScreen, {{1, enemyAt({800.0f, -1000.0f}), true}}, &one).size() == 1);
+    // Farther (right, left, above, below): none within one room, its arrow within two or without a limit — and it stays met.
+    for (const Vec2 p : {Vec2{4000.0f, 400.0f}, Vec2{-2100.0f, 400.0f}, Vec2{800.0f, -1300.0f}, Vec2{800.0f, 2400.0f}}) {
+        CHECK(t.update(kScreen, {{1, enemyAt(p), true}}, &one).empty());
+        CHECK(t.update(kScreen, {{1, enemyAt(p), true}}, &two).size() == 1);
+        CHECK(t.update(kScreen, {{1, enemyAt(p), true}}).size() == 1);
+    }
+    CHECK(t.met(1));
+    // Near again: its arrow is back, without being seen again.
+    CHECK(t.update(kScreen, {{1, enemyAt({2400.0f, 500.0f}), true}}, &one).size() == 1);
+    // Several boxes (the rooms of the Outremonde): within reach in any of them, and not in the gap between two.
+    const std::vector<Rect> rooms{{-600.0f, 0.0f, 600.0f, 1080.0f}, {3000.0f, 0.0f, 600.0f, 1080.0f}};
+    CHECK(t.update(kScreen, {{1, enemyAt({3300.0f, 500.0f}), true}}, &rooms).size() == 1);
+    CHECK(t.update(kScreen, {{1, enemyAt({-300.0f, 500.0f}), true}}, &rooms).size() == 1);
+    CHECK(t.update(kScreen, {{1, enemyAt({2400.0f, 500.0f}), true}}, &rooms).empty());
+    // The setting is kept, and a value no screen offers is brought back into its range.
+    Settings s;
+    CHECK(s.gameplay.enemyArrowReach == 1);
+    CHECK(s.gameplay.teamArrowReach == 1);
+    s.gameplay.enemyArrowReach = 3;
+    s.gameplay.teamArrowReach = 0;
+    const Settings back = Settings::fromJson(s.toJson());
+    CHECK(back.gameplay.enemyArrowReach == 3);
+    CHECK(back.gameplay.teamArrowReach == 0);
+    const Settings odd = Settings::fromJson(Json::parse(R"({"gameplay":{"enemyArrowReach":99,"teamArrowReach":-4}})"));
+    CHECK(odd.gameplay.enemyArrowReach == GameplaySettings::kArrowReachMax);
+    CHECK(odd.gameplay.teamArrowReach == 0);
 }
 
 TEST_CASE("enemy arrows: clear of the HUD; packs that would land at the same place become one") {

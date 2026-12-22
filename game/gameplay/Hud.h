@@ -250,7 +250,8 @@ private:
     /// Whether this computer's player has the solo HUD (TeamInfo::soloSeat) in `w`.
     bool soloSeatIn(const GameWorld& w) const;
     /// `arrows` (2.131, GameplaySettings::teamArrows): the teammates out of view pointed at (TeamArrows), but in a raid.
-    void drawTeamLabels(UIContext& ui, GameWorld& w, const WorldView& view, bool arrows);
+    /// `reach`: how far a teammate's arrow reaches, in screens around the view (0: any distance).
+    void drawTeamLabels(UIContext& ui, GameWorld& w, const WorldView& view, bool arrows, int reach);
     std::string teamName(int i) const;
     Color teamColor(int i) const;
 

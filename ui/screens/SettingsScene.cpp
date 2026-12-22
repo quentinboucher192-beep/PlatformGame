@@ -593,7 +593,7 @@ private:
         UIContext& ui = g_.ui;
         // Fifteen rows (2.131: the bosses' floating bars, the arrows toward the teammates), then where the saves are (its title,
         // its path): they scroll when the window is too short for them.
-        const float total = row() * 15.0f + ui.s(10) + ui.s(28) + ui.s(28);
+        const float total = row() * 17.0f + ui.s(10) + ui.s(28) + ui.s(28);
         const bool scrolls = total > c.h;
         ui.beginScroll("gamescroll", c, total);
         Rect r{c.x, c.y - ui.scrollOffset(), std::min(c.w - (scrolls ? ui.s(16) : 0.0f), ui.s(900)), ui.s(54)};
@@ -616,9 +616,18 @@ private:
         ui.toggle("enemyarrows", r, "Flèches vers les ennemis hors écran", working_.gameplay.enemyArrows);
         ui.newBadge("enemyarrows", r, "settings.game.enemy_arrows", true, true);
         r.y += row();
+        // 2.192: beyond that, no arrow. A room: one screen around the view; in the Outremonde, the rooms next to Nova's.
+        const std::vector<std::string> reaches = {"1 salle ou écran", "2 salles ou écrans", "3 salles ou écrans", "Sans limite"};
+        auto reach = [&](const char* id, const char* label, int& rooms) {
+            int at = rooms > 0 ? rooms - 1 : GameplaySettings::kArrowReachMax;  // « Sans limite » comes last
+            if (ui.cycle(id, r, label, at, reaches)) rooms = at < GameplaySettings::kArrowReachMax ? at + 1 : 0;
+            r.y += row();
+        };
+        reach("enemyreach", "Distance des flèches vers les ennemis", working_.gameplay.enemyArrowReach);
         // 2.131: an arrow on the border towards each teammate out of view (co-op, raids), its name and distance beside it.
         ui.toggle("teamarrows", r, "Flèches vers les coéquipiers hors écran", working_.gameplay.teamArrows);
         r.y += row();
+        reach("teamreach", "Distance des flèches vers les coéquipiers", working_.gameplay.teamArrowReach);
         std::vector<std::string> bars = {"Masquée", "En haut de l'écran", "En bas de l'écran"};
         if (working_.gameplay.hud[HudElement::Progress].custom) bars.push_back("Placée dans l'éditeur du HUD");
         ui.cycle("progress", r, "Barre de progression du niveau", working_.gameplay.progressBar, bars);

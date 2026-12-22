@@ -13,6 +13,7 @@
 #include <future>
 #include <memory>
 
+#include "engine/core/I18n.h"
 #include "engine/core/Tasks.h"
 #include "game/GameServices.h"
 #include "game/powers/Power.h"
@@ -596,9 +597,9 @@ private:
                         " exactement les mêmes touches";
         // Which ones, when there is room (the toggle fits its label, never under its switch).
         std::string names;
-        for (size_t i = 0; i < n && i < 3; ++i) names += (i ? ", " : "") + twins_[i].name;
+        for (size_t i = 0; i < n && i < 3; ++i) names += (i ? ", " : "") + i18n::tr(twins_[i].name);
         if (n > 3) names += "…";
-        const std::string full = t + " (" + names + ")";
+        const std::string full = i18n::keep(i18n::tr(t) + " (" + names + ")");  // composed: no model knows « … (names) »
         if (ui.text().measure(full, FontFace::Body, ui.s(22.0f * 0.6f)).x <= r.w - ui.s(20) - ui.s(96)) t = full;
         bool on = g_.settings.gameplay.powerKeysShared;
         if (ui.toggle("share", r, t, on)) {

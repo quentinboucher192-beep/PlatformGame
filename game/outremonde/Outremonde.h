@@ -38,6 +38,9 @@ struct Layout {
     static Layout of(const LevelData& level);
     /// The room holding `p` (-1: none).
     int roomAt(Vec2 p) const;
+    /// 2.192: a room and those at most `steps` rooms away, each step through rooms touching (a side or a corner): the
+    /// reach of the enemies' arrows. Room by room, not their box: beside a double room, a box holds rooms farther.
+    std::vector<Rect> around(int room, int steps = 1) const;
     const Region* region(const std::string& id) const;
     int count(const std::string& kind) const;
 };

@@ -152,6 +152,10 @@ TEST_CASE("team arrows (2.131): a teammate out of view, its name and distance; d
         CHECK(mates[0].label == "Orion · 50 m");  // 800 px, 16 px a metre
         CHECK(mates[0].color.r == 255 && mates[0].color.g == 122);
     }
+    // 2.192: out of reach, a teammate in play has no arrow (here the reach is the screen alone); within it, its arrow.
+    CHECK(TeamArrows::gather(*t.w, view, screen, 0, names, colors, &screen).empty());
+    const Rect wide = EnemyArrows::around(screen, 3);
+    CHECK(TeamArrows::gather(*t.w, view, screen, 0, names, colors, &wide).size() == 1);
     {
         GameWorld::PlayerScope s(*t.w, 1);
         t.w->playerAt(1).kill(*t.w);
@@ -164,6 +168,8 @@ TEST_CASE("team arrows (2.131): a teammate out of view, its name and distance; d
         CHECK(mates[0].down);
         CHECK(mates[0].label.rfind("Orion à terre · ", 0) == 0);
     }
+    // Down, it keeps its arrow at any distance: its soul has to be found to be revived.
+    CHECK(TeamArrows::gather(*t.w, t.w->camera().view(1920, 1080, 1.0f), screen, 0, names, colors, &screen).size() == 1);
     CHECK(TeamArrows::label("Vega", false, -1.0f) == "Vega");
 }
 

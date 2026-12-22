@@ -18,12 +18,17 @@ KEPT = {"om_coffre": "coffre", "om_objet": "objet"}
 BOIS = [[["eclat", 20]], [["fiole", 1], ["eclat", 10]], [["bombe", 2]], [["orbe", 1], ["eclat", 12]], [["fiole", 2]]]
 FER = [[["gfiole", 1], ["eclat", 30]], [["fgivre", 2], ["eclat", 25]], [["etoile", 1]], [["bombe", 3], ["eclat", 20]]]
 CRISTAL = [[["plume", 1]], [["passe", 1], ["eclat", 60]], [["etoile", 1], ["gfiole", 1]], [["retour", 1], ["eclat", 80]]]
-FRAGMENTS = 8  # fragments de réceptacle : deux cœurs, dans les coffres de fer et de cristal
+FRAGMENTS = 4  # fragments de réceptacle : un cœur, dans les coffres de fer et de cristal
 
 
 def catalogue():
     with open(os.path.join(ROOT, "data", "outremonde", "objets.json"), encoding="utf-8") as f:
         return {o["id"]: o for o in json.load(f)["objets"]}
+
+
+def touche(a, b):
+    """Two rects [x, y, w, h] overlap."""
+    return a[0] < b[0] + b[2] and b[0] < a[0] + a[2] and a[1] < b[1] + b[3] and b[1] < a[1] + a[3]
 
 
 def poser(L, rooms, depth, plain, floor_spots):
@@ -38,6 +43,10 @@ def poser(L, rooms, depth, plain, floor_spots):
     cx = (R.X0 + R.x1) / 2
     x = min(xs, key=lambda v: (abs(v + 4 - cx), v))
     L.obj("om_marchand", [x * T + 16, R.F * T - 72, 96, 72], props={"boutique": "epicerie"})
+    stall = L.data["objects"][-1]["rect"]
+    # The scenery standing where the stall is would show through its open middle.
+    L.data["objects"][:] = [o for o in L.data["objects"] if not (
+        o["type"] == "decor" and o["layer"] == "bg_decor" and o["rect"][1] + o["rect"][3] == R.F * T and touche(o["rect"], stall))]
     R.take(x - 1, R.F - 6, x + 9, R.F)
     xs = floor_spots(R, 2)
     if xs:
@@ -48,23 +57,28 @@ def poser(L, rooms, depth, plain, floor_spots):
 
     # ------------------------------------------------------------------------------------------------------ the chests
     order = [r for r in sorted(plain, key=lambda r: (depth.get(r, 0), r))]
+    foes = [o for o in L.data["objects"] if o["type"] == "enemy"]
     spot = {}
     for rid in order:
         random.seed("outremonde 2192 objets " + rid)
         R = rooms[rid]
-        xs = floor_spots(R, 4)
+        all_xs = floor_spots(R, 4)
+        ground = [o for o in foes if o["rect"][1] + o["rect"][3] == R.F * T]
+        for walkers in (True, False):  # 48 px around those that walk, unless it leaves no room
+            near = [(o["rect"][0] - m, o["rect"][0] + o["rect"][2] + m) for o in ground
+                    for m in [48 if o["props"]["patrol"] > 0 else 0] if walkers or not m]
+            xs = [v for v in all_xs if all((v + 4) * T + 16 <= x0 or x1 <= v * T - 16 for x0, x1 in near)]
+            if len(xs) >= 2:
+                break
         if len(xs) >= 2:
             a = random.choice(xs)
             far = [v for v in xs if abs(v - a) >= 8]
             spot[rid] = (a, random.choice(far) if far else None, random.random())
     order = [r for r in order if r in spot]
-    n = len(order)
     chests = []  # (room, kind)
-    for i, rid in enumerate(order):
-        if i % 3 != 1:
-            continue
-        third = 3 * i // n
-        k = len(chests)
+    held = order[1::3]
+    for k, rid in enumerate(held):
+        third = 3 * k // len(held)
         kind = "bois" if third == 0 else ("fer" if k % 2 else "bois") if third == 1 else ("cristal" if k % 2 else "fer")
         chests.append((rid, kind))
     loot = {rid: None for rid, _ in chests}
@@ -74,8 +88,9 @@ def poser(L, rooms, depth, plain, floor_spots):
         loot[rid] = [list(p) for p in table[counts[kind] % len(table)]]
         counts[kind] += 1
     rich = [rid for rid, kind in chests if kind != "bois"]
-    for i in range(FRAGMENTS if len(rich) >= FRAGMENTS else 4 if len(rich) >= 4 else 0):
-        loot[rich[i * len(rich) // FRAGMENTS if len(rich) >= FRAGMENTS else i]].append(["frecep", 1])
+    assert len(rich) >= FRAGMENTS, "not enough chests of iron and crystal for the heart's fragments"
+    for rid in rich[:FRAGMENTS]:
+        loot[rid].append(["frecep", 1])
 
     # The keys: never behind the chest they open.
     lying = []  # (room, object)
@@ -116,4 +131,6 @@ def poser(L, rooms, depth, plain, floor_spots):
             x = a + 1.5  # two keys in a room with a single place: side by side
         used.add(rid)
         L.obj("om_objet", [x * T + 24, R.F * T - 28, 16, 16], props={"objet": oid, "n": 1})
+    ours = [o for o in L.data["objects"] if o["type"] in ("om_coffre", "om_objet", "om_marchand")]
+    assert not any(touche(o["rect"], e["rect"]) for o in ours for e in foes), "a creature stands on a chest, a key or the shop"
     return {"coffres": dict(counts), "cles": len(lying), "boutique": "epicerie"}

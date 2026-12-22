@@ -77,6 +77,9 @@ Avant 2.131, la caméra cadrait toute l'équipe sur chaque PC : deux joueurs él
   (`EnemyArrows::layout`, l'étiquette comprise) : jamais sous le HUD mesuré, les panneaux, les titres, les bandeaux, ni
   les unes sous les autres. Elles remplacent l'ancienne flèche triangulaire « Âme de … » des alliés à terre (une seule
   flèche par coéquipier). Paramètres › Jeu › « Flèches vers les coéquipiers hors écran » (activé par défaut).
+  Depuis la 2.192, un coéquipier en jeu trop loin n'a plus de flèche : au-delà d'un écran d'écart autour de la vue par
+  défaut, réglable (Paramètres › Jeu › « Distance des flèches vers les coéquipiers » : 1 à 3 salles ou écrans, ou
+  « Sans limite »). Un coéquipier à terre garde la sienne à toute distance : il faut trouver son âme pour le réanimer.
 * Dans un raid, les mêmes flèches montrent les alliés ; la pastille « ×N » d'une flèche d'ennemis évite désormais les
   pastilles des portes d'embuscade (« Embuscade à vaincre d'abord ») et le cadran du Horloger, qu'elle recouvrait.
 

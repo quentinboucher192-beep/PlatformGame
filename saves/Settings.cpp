@@ -49,6 +49,8 @@ Json Settings::toJson() const {
                      {"focusMessages", gameplay.focusMessages},
                      {"enemyArrows", gameplay.enemyArrows},
                      {"teamArrows", gameplay.teamArrows},
+                     {"enemyArrowReach", gameplay.enemyArrowReach},
+                     {"teamArrowReach", gameplay.teamArrowReach},
                      {"fadeHud", gameplay.fadeHud},
                      {"bossTags", gameplay.bossTags},
                      {"debugMode", gameplay.debugMode},
@@ -125,6 +127,8 @@ Settings Settings::fromJson(const Json& j) {
         s.gameplay.focusMessages = jget<bool>(g, "focusMessages", false);
         s.gameplay.enemyArrows = jget<bool>(g, "enemyArrows", true);
         s.gameplay.teamArrows = jget<bool>(g, "teamArrows", true);  // 2.131
+        s.gameplay.enemyArrowReach = std::clamp(jget<int>(g, "enemyArrowReach", 1), 0, GameplaySettings::kArrowReachMax);  // 2.192
+        s.gameplay.teamArrowReach = std::clamp(jget<int>(g, "teamArrowReach", 1), 0, GameplaySettings::kArrowReachMax);
         s.gameplay.fadeHud = jget<bool>(g, "fadeHud", true);
         s.gameplay.bossTags = jget<bool>(g, "bossTags", true);  // 2.129
         if (s.gameplay.progressBar == 3 && !s.gameplay.hud[HudElement::Progress].custom) s.gameplay.progressBar = 1;

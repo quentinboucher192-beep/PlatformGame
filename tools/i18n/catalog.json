@@ -1080,6 +1080,12 @@
    ]
   },
   {
+   "fr": "1 salle ou écran",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
    "fr": "1 saut en l'air",
    "where": [
     "game/tas/TasMemoryFile.cpp"
@@ -1354,6 +1360,12 @@
    ]
   },
   {
+   "fr": "2 salles ou écrans",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
    "fr": "2 soufflets à détruire",
    "where": [
     "data/raids/asterion/bras_droit/branch.json"
@@ -1442,6 +1454,12 @@
    "where": [
     "game/tas/TasAdvice.cpp",
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "3 salles ou écrans",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
    ]
   },
   {
@@ -14008,6 +14026,12 @@
    "where": [
     "data/outremonde/objets.json",
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Bombe lancée.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -32961,6 +32985,18 @@
    ]
   },
   {
+   "fr": "Distance des flèches vers les coéquipiers",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Distance des flèches vers les ennemis",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
    "fr": "Distance du lien",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
@@ -44057,6 +44093,12 @@
    "fr": "Fiole de givre",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Fiole de givre : les ennemis proches gèlent.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -66755,6 +66797,12 @@
    ]
   },
   {
+   "fr": "Les flèches vers les ennemis et vers les coéquipiers hors écran ne montrent plus ceux qui sont trop loin : une salle d'écart au plus dans l'Outremonde, un écran ailleurs (niveaux, coop, raids) ; la distance se règle dans Paramètres › Jeu, pour les ennemis et pour les joueurs",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les Forges",
    "where": [
     "data/levels/pyralis_01.json"
@@ -80134,7 +80182,19 @@
    ]
   },
   {
+   "fr": "Outremonde : 14 coffres à clés (bois, fer, cristal) à ouvrir dans le monde, et l'Épicerie de Lumen au Seuil",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : chaque créature annonce son attaque — son cœur de sève gonfle et blanchit juste avant le coup",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : des cœurs et des vies — 3 cœurs à faire grandir jusqu'à 10 (cœurs de cristal, ou 4 fragments de réceptacle), 5 vies et une de plus tous les 100 éclats ramassés, jusqu'à 99 : Nova porte alors une couronne d'étoiles",
    "where": [
     "data/news/changelog.json"
    ]
@@ -80147,6 +80207,12 @@
   },
   {
    "fr": "Outremonde : tout ce qui est trouvé est gardé d'une visite à l'autre (salles visitées, éclats, réceptacles de cœur, pouvoirs) ; on repart de la dernière balise touchée",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : un sac de 24 cases dans la pause (déplacer, empiler, trier, utiliser) et un objet rapide en jeu avec Haut + Interagir ; les éclats sont la monnaie",
    "where": [
     "data/news/changelog.json"
    ]
@@ -80380,7 +80446,7 @@
    ]
   },
   {
-   "fr": "Ouvre n'importe quel coffre ou porte verrouillée, une fois.",
+   "fr": "Ouvre n'importe quel coffre, une fois.",
    "where": [
     "data/outremonde/objets.json"
    ]
@@ -88378,6 +88444,12 @@
    "fr": "pour l'utiliser",
    "where": [
     "game/gameplay/Hud.cpp"
+   ]
+  },
+  {
+   "fr": "pour l'utiliser en jeu",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -97764,7 +97836,7 @@
    ]
   },
   {
-   "fr": "Retour au Seuil avec 5 vies. La moitié de la bourse est perdue ; ton sac t'attend là où tu es tombée.",
+   "fr": "Retour au Seuil avec 5 vies. La moitié de la bourse est perdue ; ton sac, s'il n'était pas vide, t'attend là où tu es tombée.",
    "where": [
     "game/outremonde/Partie.cpp"
    ]
@@ -102319,7 +102391,8 @@
    "fr": "Sans limite",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
-    "ui/screens/AdminTas.cpp"
+    "ui/screens/AdminTas.cpp",
+    "ui/screens/SettingsScene.cpp"
    ]
   },
   {
@@ -113952,6 +114025,12 @@
    ]
   },
   {
+   "fr": "Ton sac",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "Ton sac est retrouvé : tout y est.",
    "where": [
     "game/outremonde/Partie.cpp"
@@ -116216,7 +116295,19 @@
    ]
   },
   {
+   "fr": "Tu as déjà {0} cœurs : les quatre fragments deviennent une vie.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Tu as déjà {0} vies.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Tu n'en as plus.",
    "where": [
     "game/outremonde/Partie.cpp"
    ]

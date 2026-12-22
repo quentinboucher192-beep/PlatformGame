@@ -7,6 +7,7 @@
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/entities/Entities.h"
 #include "game/levels/ObjectTypes.h"
+#include "game/outremonde/ObjetsMonde.h"
 #include "ui/widgets/UIContext.h"
 
 namespace cosmic {
@@ -138,6 +139,10 @@ PauseMapView drawPauseMap(UIContext& ui, GameWorld& world, const ExploredMap& se
             Color c{190, 110, 255, 255};
             r.fillTriangle({m.x, m.y - d}, {m.x + d, m.y}, {m.x - d, m.y}, c);
             r.fillTriangle({m.x - d, m.y}, {m.x + d, m.y}, {m.x, m.y + d}, c);
+        } else if (dynamic_cast<const outremonde::SacTombeEntity*>(e.get())) {  // 2.192: the bag left where the last life was lost
+            const float d = u * 2.0f, o = d + 3.0f;
+            r.fillTriangle({m.x - o, m.y - o * 0.8f}, {m.x + o, m.y - o * 0.8f}, {m.x, m.y + o}, ink);
+            r.fillTriangle({m.x - d, m.y - d * 0.8f}, {m.x + d, m.y - d * 0.8f}, {m.x, m.y + d}, Color{255, 112, 92, 255});
         } else if (dynamic_cast<const CollectibleEntity*>(e.get()) && e->visible) {
             r.fillCircle(m, u * 0.9f + 1.5f, ink);
             r.fillCircle(m, u * 0.9f, Color{255, 230, 120, 255});

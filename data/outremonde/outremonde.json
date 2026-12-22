@@ -3365,25 +3365,6 @@
    }
   },
   {
-   "id": "o224",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    7176.0,
-    576.0,
-    80.0,
-    64.0
-   ],
-   "props": {
-    "sprite": "ruin_arch",
-    "alpha": 1.0,
-    "tint": "#ffe2a8",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
    "id": "o225",
    "type": "decor",
    "layer": "bg_decor",
@@ -4052,64 +4033,6 @@
    ],
    "props": {
     "sprite": "crystal_cluster",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o265",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    7160.0,
-    628.0,
-    16.0,
-    12.0
-   ],
-   "flipX": true,
-   "props": {
-    "sprite": "rock_small",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o266",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    7200.0,
-    592.0,
-    32.0,
-    48.0
-   ],
-   "props": {
-    "sprite": "mushroom_tall",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o267",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    7248.0,
-    592.0,
-    32.0,
-    48.0
-   ],
-   "props": {
-    "sprite": "mushroom_tall",
     "alpha": 1.0,
     "tint": "#ffffff",
     "animSpeed": 1.0,
@@ -55423,11 +55346,11 @@
    }
   },
   {
-   "id": "coffre_4528_1264",
+   "id": "coffre_4176_1264",
    "type": "om_coffre",
    "layer": "gameplay",
    "rect": [
-    10272.0,
+    9920.0,
     1248.0,
     32.0,
     32.0
@@ -55451,11 +55374,11 @@
    }
   },
   {
-   "id": "coffre_5616_3184",
+   "id": "coffre_5552_3184",
    "type": "om_coffre",
    "layer": "gameplay",
    "rect": [
-    11360.0,
+    11296.0,
     3168.0,
     32.0,
     32.0
@@ -55475,11 +55398,11 @@
    }
   },
   {
-   "id": "coffre_6048_3824",
+   "id": "coffre_6736_3824",
    "type": "om_coffre",
    "layer": "gameplay",
    "rect": [
-    11792.0,
+    12480.0,
     3808.0,
     32.0,
     32.0
@@ -55551,11 +55474,11 @@
    }
   },
   {
-   "id": "coffre_5952_1904",
+   "id": "coffre_5936_1904",
    "type": "om_coffre",
    "layer": "gameplay",
    "rect": [
-    11696.0,
+    11680.0,
     1888.0,
     32.0,
     32.0
@@ -55627,12 +55550,12 @@
    }
   },
   {
-   "id": "coffre_-3264_1904",
+   "id": "coffre_-3024_1264",
    "type": "om_coffre",
    "layer": "gameplay",
    "rect": [
-    2480.0,
-    1888.0,
+    2720.0,
+    1248.0,
     32.0,
     32.0
    ],
@@ -55651,11 +55574,11 @@
    }
   },
   {
-   "id": "coffre_-2032_3184",
+   "id": "coffre_-4272_3184",
    "type": "om_coffre",
    "layer": "gameplay",
    "rect": [
-    3712.0,
+    1472.0,
     3168.0,
     32.0,
     32.0
@@ -55679,12 +55602,12 @@
    }
   },
   {
-   "id": "coffre_-3536_2544",
+   "id": "coffre_-976_3824",
    "type": "om_coffre",
    "layer": "gameplay",
    "rect": [
-    2208.0,
-    2528.0,
+    4768.0,
+    3808.0,
     32.0,
     32.0
    ],
@@ -55699,11 +55622,11 @@
    }
   },
   {
-   "id": "coffre_-144_3184",
+   "id": "coffre_1072_3184",
    "type": "om_coffre",
    "layer": "gameplay",
    "rect": [
-    5600.0,
+    6816.0,
     3168.0,
     32.0,
     32.0
@@ -55723,12 +55646,12 @@
    }
   },
   {
-   "id": "coffre_496_3824",
+   "id": "coffre_-960_2544",
    "type": "om_coffre",
    "layer": "gameplay",
    "rect": [
-    6240.0,
-    3808.0,
+    4784.0,
+    2528.0,
     32.0,
     32.0
    ],
@@ -55792,11 +55715,11 @@
    }
   },
   {
-   "id": "objet_3648_1900",
+   "id": "objet_3600_1900",
    "type": "om_objet",
    "layer": "gameplay",
    "rect": [
-    9400.0,
+    9352.0,
     1892.0,
     16.0,
     16.0
@@ -55822,11 +55745,11 @@
    }
   },
   {
-   "id": "objet_5040_3820",
+   "id": "objet_5008_3820",
    "type": "om_objet",
    "layer": "gameplay",
    "rect": [
-    10792.0,
+    10760.0,
     3812.0,
     16.0,
     16.0
@@ -55837,11 +55760,11 @@
    }
   },
   {
-   "id": "objet_4208_3820",
+   "id": "objet_4144_3820",
    "type": "om_objet",
    "layer": "gameplay",
    "rect": [
-    9960.0,
+    9896.0,
     3812.0,
     16.0,
     16.0
@@ -55852,11 +55775,11 @@
    }
   },
   {
-   "id": "objet_3120_3820",
+   "id": "objet_3168_3820",
    "type": "om_objet",
    "layer": "gameplay",
    "rect": [
-    8872.0,
+    8920.0,
     3812.0,
     16.0,
     16.0

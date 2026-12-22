@@ -215,14 +215,17 @@ Look look(bool ofActiveAmbush) {
     return {"ui/enemy_arrow.png", kUsualColor};
 }
 
-std::vector<Rect> Tracker::update(const Rect& screen, const std::vector<Enemy>& enemies) {
+std::vector<Rect> Tracker::update(const Rect& screen, const std::vector<Enemy>& enemies, const std::vector<Rect>* reach) {
+    auto within = [&](const Rect& box) {
+        return !reach || std::any_of(reach->begin(), reach->end(), [&](const Rect& r) { return box.intersects(r); });
+    };
     std::vector<Rect> away;
     std::unordered_set<uint32_t> present;
     for (const Enemy& e : enemies) {
         if (!e.shown) continue;
         present.insert(e.uid);
         if (e.box.intersects(screen)) met_.insert(e.uid);
-        else if (met_.count(e.uid)) away.push_back(e.box);
+        else if (met_.count(e.uid) && within(e.box)) away.push_back(e.box);
     }
     // Dead, asleep again or gone from the level: forgotten.
     for (auto it = met_.begin(); it != met_.end();) it = present.count(*it) ? std::next(it) : met_.erase(it);
