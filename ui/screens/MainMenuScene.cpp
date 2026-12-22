@@ -658,7 +658,8 @@ private:
             siteNoteUntil_ = t_ + 4.0f;
         }
         if (cstyle::diamondButton(ui, anims_, "site", c, half, {"online", 0, false, ""}, 1.0f, t_, dt_) && !siteOpener_.pending()) {
-            const std::string url = server + "/site/";
+            const std::string& own = g_.online.config().siteUrl;  // 2.190: its domain, not the server's raw address
+            const std::string url = (own.empty() ? server + "/site" : own) + "/";
             if (sitelink::acceptableUrl(url)) siteOpener_.open(url);
         }
         const std::string text = siteOpener_.pending() ? "Ouverture…" : t_ < siteNoteUntil_ ? siteNote_ : "Site public";

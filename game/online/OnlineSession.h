@@ -18,6 +18,9 @@ struct OnlineConfig {
     std::string serverUrl;       // without trailing slash, empty = not configured
     std::string tosVersion = "2026-11";
     std::string source;          // where the address came from (shown in the settings)
+    /// 2.190: the public site's own address (its domain: « Site public » on the main menu), from config.json's "sites" for
+    /// its server only; empty: the server's /site/.
+    std::string siteUrl;
 
     static OnlineConfig load(const std::string& commandLineOverride, const std::string& settingsOverride);
     /// Validates and normalises an address; empty string if refused.

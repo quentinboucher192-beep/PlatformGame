@@ -353,6 +353,10 @@ TEST_CASE("online: server addresses and headers are validated") {
     CHECK(OnlineConfig::sanitizeUrl("https://cosmic.example.com/api").empty());
     CHECK(OnlineConfig::sanitizeUrl("ftp://cosmic.example.com").empty());
     CHECK(OnlineConfig::sanitizeUrl("https://cosmic.example.com:99999").empty());
+    // 2.190: « Site public » opens the site's domain from config.json, only for the server config.json gives.
+    if (const OnlineConfig shipped = OnlineConfig::load("", ""); shipped.environment == "staging" && shipped.source.starts_with("config.json"))
+        CHECK(shipped.siteUrl == "https://cosmicplatformer.com");
+    CHECK(OnlineConfig::load("https://other.example.com", "").siteUrl.empty());
     ParsedUrl u;
     CHECK(parseHttpUrl("https://a.b.c:8443/x/y?z=1", u));
     CHECK(u.https && u.host == "a.b.c" && u.port == 8443 && u.pathAndQuery == "/x/y?z=1");

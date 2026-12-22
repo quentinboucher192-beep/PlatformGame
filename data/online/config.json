@@ -6,5 +6,10 @@
     "development": "http://127.0.0.1:8787",
     "staging": "https://cosmic-online-staging.xpg-licences-workersdev.workers.dev",
     "production": ""
+  },
+  "sites": {
+    "development": "",
+    "staging": "https://cosmicplatformer.com",
+    "production": ""
   }
 }

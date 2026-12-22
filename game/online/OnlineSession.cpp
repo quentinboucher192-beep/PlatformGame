@@ -60,6 +60,8 @@ OnlineConfig OnlineConfig::load(const std::string& commandLineOverride, const st
         if (const char* e = std::getenv("COSMIC_ONLINE_ENV"); e && *e) c.environment = e;
         c.serverUrl = sanitizeUrl(jstr(servers, c.environment.c_str()));
         c.source = "config.json (" + c.environment + ")";
+        if (const Json sites = j.contains("sites") && j["sites"].is_object() ? j["sites"] : Json::object(); !c.serverUrl.empty())
+            c.siteUrl = sanitizeUrl(jstr(sites, c.environment.c_str()));
     }
     return c;
 }

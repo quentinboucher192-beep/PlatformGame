@@ -67,6 +67,8 @@ npx wrangler whoami                                   # vérifie le compte utili
 7. **Le jeu** : renseignez l'adresse dans `data/online/config.json`
    (`servers.staging` ou `servers.production`, sans `/` final) et `environment` ; reconstruisez
    l'installateur. Seule l'adresse publique du Worker est distribuée : aucune clé ni secret.
+   2.190 : `sites.<environnement>` donne l'adresse du site public (son domaine, ex. `https://cosmicplatformer.com`),
+   ouverte par « Site public » du menu d'accueil ; vide : le `/site/` du serveur.
 
 Production : mêmes étapes sans `--env staging` (`npm run deploy:production`,
 `npm run db:migrate:production`, secrets avec `wrangler secret put ... ` sans `--env`).
