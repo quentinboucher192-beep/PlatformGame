@@ -26114,6 +26114,12 @@
    ]
   },
   {
+   "fr": "Copie",
+   "where": [
+    "editors/level_editor/LevelEditorViewport.cpp"
+   ]
+  },
+  {
    "fr": "Copie ajoutée à l'ATELIER → Mes niveaux.",
    "where": [
     "ui/screens/ProjectsScene.cpp"
@@ -33611,6 +33617,7 @@
     "editors/level_editor/LevelEditorLayout.cpp",
     "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorPanels.cpp",
+    "editors/level_editor/LevelEditorViewport.cpp",
     "ui/screens/AdminEnemies.cpp",
     "ui/studio/Studio.cpp",
     "ui/studio/StudioFrise.cpp"
@@ -94630,13 +94637,19 @@
    ]
   },
   {
-   "fr": "Relâchez pour déposer",
+   "fr": "Relâchez pour déposer · Alt : copier",
    "where": [
     "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
    "fr": "Relâchez pour poser",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Relâchez pour poser la copie",
    "where": [
     "editors/level_editor/LevelEditorMenus.cpp"
    ]

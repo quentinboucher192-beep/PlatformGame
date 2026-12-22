@@ -115,6 +115,8 @@ private:
     void deleteSelection();
     void copySelection();
     void paste(Vec2 at);
+    /// 2.189: copies of `objs` added under new ids, moved by `delta` (a copied group is a new group), and selected.
+    void addCopies(std::vector<LevelObject> objs, Vec2 delta);
     void duplicateSelection();
     void rotateSelection(float degrees);
     void moveSelection(Vec2 delta);
@@ -448,6 +450,8 @@ private:
     Vec2 dragStartWorld_, dragStartScreen_;
     Vec2 dragAccum_;
     int resizeHandle_ = -1;
+    bool dragCopied_ = false;  // 2.189: Alt+drag: the selection was copied at the first step, the copies move
+    std::vector<std::pair<Vec2, Vec2>> guides_;  // 2.189: the alignment guides of the move (world segments)
     bool handleHover_ = false;  // 2.188: the mouse over an orange handle of the selection (the bar's hint)
     int dragStop_ = -1;  // 2.187: the stop dragged (1: dx / dy, 2…: the points of `path`)
     Rect resizeStart_;

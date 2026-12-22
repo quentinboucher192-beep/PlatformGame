@@ -1,7 +1,9 @@
 // The level editor's orange handles (2.188, docs/EDITORS.md): a selected object's reach, direction and course are set
-// with the mouse in the view, on the steps and within the bounds of their props, and each gesture is one change.
+// with the mouse in the view, on the steps and within the bounds of their props, and each gesture is one change. A move
+// (2.189) sticks to the edges and centres of its neighbours rather than to the grid, and Alt+drag moves a copy.
 
 #include <memory>
+#include <set>
 
 #include <SDL3/SDL.h>
 
@@ -71,6 +73,10 @@ TEST_CASE("editor handles 2.188: a reach, a direction, a notch and a vertical co
         l.objects.push_back(object("k", "boost_pad", {600, 500, 64, 16}, {{"dir", "right"}}));
         l.objects.push_back(object("e", "escapement", {900, 500, 96, 16}, {{"dx", 32}, {"dy", -16}, {"steps", 4}}));
         l.objects.push_back(object("f", "snowflake", {1200, 400, 48, 16}, {{"fall", 64}}));
+        l.objects.push_back(object("m", "bomb", {300, 800, 32, 32}, {}));
+        l.objects.push_back(object("t", "solid", {480, 900, 48, 32}, {}));
+        l.objects.push_back(object("g1", "bomb", {900, 800, 32, 32}, {{"group", "g1"}}));
+        l.objects.push_back(object("g2", "bomb", {960, 800, 32, 32}, {{"group", "g1"}}));
         CHECK(g.content.saveUserLevel(l));
         g.content.reload();
 
@@ -81,10 +87,8 @@ TEST_CASE("editor handles 2.188: a reach, a direction, a notch and a vertical co
         CHECK(scene != nullptr);
         if (scene) {
             app.runFrames(3);
-            // The handle at `from` (a point of the world) is pressed, dragged to `to`, let go.
-            const auto drag = [&](const std::string& id, Vec2 from, Vec2 to) {
-                scene->selectForTest(id);
-                app.runFrames(2);
+            // The point `from` of the world (a handle, an object) is pressed, dragged to `to`, let go.
+            const auto gesture = [&](Vec2 from, Vec2 to) {
                 const Vec2 a = scene->screenOfForTest(from), b = scene->screenOfForTest(to);
                 motion(a, false);
                 app.runFrames(1);
@@ -96,6 +100,11 @@ TEST_CASE("editor handles 2.188: a reach, a direction, a notch and a vertical co
                 app.runFrames(1);
                 button(b, false);
                 app.runFrames(2);
+            };
+            const auto drag = [&](const std::string& id, Vec2 from, Vec2 to) {
+                scene->selectForTest(id);
+                app.runFrames(2);
+                gesture(from, to);
             };
             const auto obj = [&](const std::string& id) { return scene->shownLevel().findObject(id); };
 
@@ -122,6 +131,39 @@ TEST_CASE("editor handles 2.188: a reach, a direction, a notch and a vertical co
             // Nothing else moved.
             CHECK(obj("b") && obj("b")->rect.x == 300.0f && obj("k")->rect.x == 600.0f && obj("e")->rect.x == 900.0f &&
                   obj("f")->rect.y == 400.0f);
+
+            // 2.189: a bomb brought 1 px from the centre of a platform 48 px wide sticks to it (the grid would put it 4 px
+            // aside); far from any line, it keeps to the grid.
+            drag("m", {316, 816}, {316 + 189, 816});
+            CHECK(obj("m") && obj("m")->rect.x == 488.0f && obj("m")->rect.y == 800.0f);
+            drag("m", {504, 816}, {504, 816 + 37});
+            CHECK(obj("m") && obj("m")->rect.x == 488.0f && obj("m")->rect.y == 832.0f);
+            // Alt+drag: the bomb stays, its copy (a new id, selected) is where the mouse let go; one change.
+            const auto count = [&](const std::string& type) {
+                int n = 0;
+                for (const LevelObject& o : scene->shownLevel().objects) n += o.type == type;
+                return n;
+            };
+            SDL_SetModState(SDL_KMOD_LALT);
+            drag("m", {504, 848}, {504 + 64, 848});
+            SDL_SetModState(SDL_KMOD_NONE);
+            CHECK(obj("m") && obj("m")->rect.x == 488.0f && obj("m")->rect.y == 832.0f);
+            CHECK(count("bomb") == 5 && scene->shownSelection().size() == 1 && !scene->shownSelection().count("m"));
+            if (const LevelObject* c = scene->shownSelection().empty() ? nullptr : obj(*scene->shownSelection().begin()))
+                CHECK(c->type == "bomb" && c->rect.x == 552.0f && c->rect.y == 832.0f);
+            // A group copied (Alt+drag of the whole group): a group of its own, the first one untouched.
+            scene->selectForTest("g1");
+            scene->moveForTest({"g1", "g2"}, {0, 0});
+            app.runFrames(2);
+            SDL_SetModState(SDL_KMOD_LALT);
+            gesture({916, 816}, {916, 816 + 96});
+            SDL_SetModState(SDL_KMOD_NONE);
+            CHECK(count("bomb") == 7 && scene->shownSelection().size() == 2);
+            std::set<std::string> groups;
+            for (const std::string& id : scene->shownSelection())
+                if (const LevelObject* c = obj(id)) groups.insert(c->propStr("group"));
+            CHECK(groups.size() == 1 && !groups.count("g1") && !groups.count(""));
+            CHECK(obj("g1") && obj("g1")->rect.y == 800.0f && obj("g1")->propStr("group") == "g1" && obj("g2")->propStr("group") == "g1");
         }
         app.popScene();
     }

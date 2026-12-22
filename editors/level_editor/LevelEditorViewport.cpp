@@ -1,6 +1,7 @@
 // Level editor viewport: camera, tools (select, move, resize, box select, place,
 // rubber-band creation), keyboard shortcuts and overlays.
 
+#include <array>
 #include <cmath>
 #include <format>
 
@@ -282,6 +283,7 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
         dragStartWorld_ = world;
         dragStartScreen_ = mouse;
         dragAccum_ = {};
+        dragCopied_ = false;
         // Resize handle of the single selection?
         if (LevelObject* p = primary(); p && tool_ == Tool::Select && !readOnly_) {
             const ObjectTypeInfo* t = ObjectTypes::find(p->type);
@@ -335,6 +337,60 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
         LevelObject* ref = level_.findObject(*selection_.begin());
         float sg = ref ? snapFor(*ref) : grid;
         Vec2 snapped = sg > 1 ? Vec2{std::round(total.x / sg) * sg, std::round(total.y / sg) * sg} : total;
+        // 2.189: Alt held at the first step: the selection is copied where it stands and the copies move (one change).
+        if (in.alt() && !dragCopied_ && (snapped - dragAccum_).lengthSq() > 0) {
+            std::vector<LevelObject> objs;
+            for (const auto& o : level_.objects)
+                if (selection_.count(o.id) && layerEditable(o.layer)) objs.push_back(o);
+            addCopies(std::move(objs), {});
+            dragCopied_ = true;
+        }
+        // 2.189: alignment guides. An edge or the centre of the selection brought within 8 px (on the screen) of an edge or
+        // the centre of another object in the view sticks to it rather than to the grid (terrain only on its grid), and a
+        // guide shows each line they share.
+        guides_.clear();
+        Rect moved;
+        bool first = true, terrain = false;
+        for (const auto& o : level_.objects)
+            if (selection_.count(o.id)) {
+                moved = first ? o.rect : moved.united(o.rect);
+                first = false;
+                terrain = terrain || o.type == "solid" || o.type == "oneway" || o.type == "liquid";
+            }
+        std::vector<const LevelObject*> others;
+        const Rect vis = view.visibleWorld();
+        for (const auto& o : level_.objects)
+            if (const LevelLayer* l = level_.findLayer(o.layer);
+                !selection_.count(o.id) && l && l->visible && inActiveWorld(o) && vis.intersects(o.rect))
+                others.push_back(&o);
+        const auto lines = [](float a, float size) { return std::array<float, 3>{a, a + size * 0.5f, a + size}; };
+        for (const bool vertical : {true, false}) {
+            float& s = vertical ? snapped.x : snapped.y;
+            const float raw = vertical ? total.x : total.y;
+            const float base = (vertical ? moved.x : moved.y) - (vertical ? dragAccum_.x : dragAccum_.y);  // where it stood
+            const float size = vertical ? moved.w : moved.h;
+            float best = ui.s(8) / view.scale;
+            for (const LevelObject* o : others)
+                for (const float m : lines(base + raw, size))
+                    for (const float t : lines(vertical ? o->rect.x : o->rect.y, vertical ? o->rect.w : o->rect.h))
+                        if (const float d = t - m; std::abs(d) < best && (!terrain || sg <= 1.0f || std::fmod(std::abs(raw + d), sg) < 0.01f)) {
+                            best = std::abs(d);
+                            s = raw + d;
+                        }
+            std::map<float, std::pair<float, float>> shared;  // each line shared: its extent across both objects
+            const Rect at = moved.translated(snapped - dragAccum_);
+            for (const LevelObject* o : others)
+                for (const float m : lines(vertical ? at.x : at.y, size))
+                    for (const float t : lines(vertical ? o->rect.x : o->rect.y, vertical ? o->rect.w : o->rect.h))
+                        if (std::abs(t - m) < 0.5f) {
+                            const float lo = std::min(vertical ? at.y : at.x, vertical ? o->rect.y : o->rect.x);
+                            const float hi = std::max(vertical ? at.bottom() : at.right(), vertical ? o->rect.bottom() : o->rect.right());
+                            auto [it, fresh] = shared.try_emplace(m, lo, hi);
+                            it->second = {std::min(it->second.first, lo), std::max(it->second.second, hi)};
+                        }
+            for (const auto& [m, ext] : shared)
+                guides_.push_back(vertical ? std::pair{Vec2{m, ext.first}, Vec2{m, ext.second}} : std::pair{Vec2{ext.first, m}, Vec2{ext.second, m}});
+        }
         Vec2 step = snapped - dragAccum_;
         if (step.lengthSq() > 0) {
             moveSelection(step);
@@ -391,7 +447,10 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
         }
     }
     if (in.mouseReleased(SDL_BUTTON_LEFT)) {
-        if (drag_ == Drag::Move && dragAccum_.lengthSq() > 0) markChanged("Déplacer");
+        if (drag_ == Drag::Move && dragCopied_) markChanged("Dupliquer");
+        else if (drag_ == Drag::Move && dragAccum_.lengthSq() > 0) markChanged("Déplacer");
+        dragCopied_ = false;
+        guides_.clear();
         if (drag_ == Drag::Resize) markChanged("Redimensionner");
         if (drag_ == Drag::Stop) markChanged("Déplacer un arrêt");
         if (drag_ == Drag::Radius) markChanged("Régler le rayon");
@@ -663,6 +722,16 @@ void LevelEditorScene::drawOverlays(const Rect& vp) {
             y += lh;
         }
     };
+    // 2.189: the alignment guides of the move; where the selection stands (its top left) beside the cursor, a copy said.
+    for (const auto& [a, b] : guides_) r.drawWorldLine(a, b, {255, 92, 205, 230}, 1.0f);
+    if (drag_ == Drag::Move && dragAccum_.lengthSq() > 0) {
+        Vec2 at{1e9f, 1e9f};
+        for (const auto& o : level_.objects)
+            if (selection_.count(o.id)) at = {std::min(at.x, o.rect.x), std::min(at.y, o.rect.y)};
+        std::vector<std::string> lines{std::format("x {} · y {}", static_cast<int>(std::lround(at.x)), static_cast<int>(std::lround(at.y)))};
+        if (dragCopied_) lines.push_back(i18n::tr("Copie"));
+        bubble(lines, in.mousePos() + Vec2{ui.s(18), ui.s(18)});
+    }
     Rect sizeTag;
     // Box select / creation rectangles
     if (drag_ == Drag::BoxSelect || drag_ == Drag::Create) {

@@ -273,7 +273,7 @@ void MenuBar::handleKeys(UIContext& ui, const std::vector<Menu>& menus) {
     const bool alt = in.alt() && !in.ctrl();
     if (alt && !altDown_) altClean_ = true;
     if (alt) {
-        bool other = in.mousePressed(SDL_BUTTON_LEFT) || in.mousePressed(SDL_BUTTON_RIGHT) || in.mousePressed(SDL_BUTTON_MIDDLE) || in.wheel() != 0.0f;
+        bool other = in.mouseDown(SDL_BUTTON_LEFT) || in.mousePressed(SDL_BUTTON_RIGHT) || in.mousePressed(SDL_BUTTON_MIDDLE) || in.wheel() != 0.0f;
         for (int sc = SDL_SCANCODE_A; sc <= SDL_SCANCODE_RGUI && !other; ++sc)
             if (sc != SDL_SCANCODE_LALT && sc != SDL_SCANCODE_RALT && in.keyPressed(static_cast<SDL_Scancode>(sc))) other = true;
         if (other) altClean_ = false;

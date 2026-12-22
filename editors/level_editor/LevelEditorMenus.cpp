@@ -323,7 +323,7 @@ void LevelEditorScene::drawStatus(const Rect& r) {
                           paletteIndex_ < static_cast<int>(pal.size()) && rubberBand(pal[paletteIndex_].type);
         const char* help = !pickTarget_.empty()     ? "Clic : choisir la cible · Échap : annuler"
                            : drag_ == Drag::Create  ? "Relâchez pour poser"
-                           : drag_ == Drag::Move    ? "Relâchez pour déposer"
+                           : drag_ == Drag::Move    ? (dragCopied_ ? "Relâchez pour poser la copie" : "Relâchez pour déposer · Alt : copier")
                            : drag_ == Drag::Stop || drag_ == Drag::Radius || drag_ == Drag::Tip ? "Relâchez pour régler · Ctrl+Z : annuler"
                            : handleHover_           ? "Glisser la poignée : régler à la souris"
                            : tool_ == Tool::Place   ? (band ? "Glisser : tracer sa taille · Échap : arrêter de poser"

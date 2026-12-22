@@ -23399,6 +23399,9 @@
     "Glisser la poignée : régler à la souris": "Drag the handle: set it with the mouse",
     "Éditeur : le sens d'un accélérateur, d'un courant, d'une tyrolienne, d'un tuyau ou d'une lave montante se voit en flèche sur la vue et se tire pour le changer ; le bout du tir d'un canon règle aussi sa direction.": "Editor: the direction of a booster, current, zipline, pipe or rising lava shows as an arrow in the view and is dragged to change it; the end of a cannon's shot also sets its direction.",
     "Éditeur : chaque cran d'un échappement se tire pour régler son pas, comme le bout de la descente d'un flocon porteur, d'une pierre à rebours, d'une page suspendue ou de la montée d'une marée.": "Editor: each notch of an escapement is dragged to set its step, like the end of the fall of a carrier snowflake, rewind stone or suspended page, or of a tide's rise.",
-    "Éditeur : la barre d'état annonce les poignées orange au survol, et la valeur réglée s'affiche près du curseur pendant le geste.": "Editor: the status bar announces the orange handles on hover, and the value being set shows next to the cursor during the drag."
+    "Éditeur : la barre d'état annonce les poignées orange au survol, et la valeur réglée s'affiche près du curseur pendant le geste.": "Editor: the status bar announces the orange handles on hover, and the value being set shows next to the cursor during the drag.",
+    "Copie": "Copy",
+    "Relâchez pour poser la copie": "Release to drop the copy",
+    "Relâchez pour déposer · Alt : copier": "Release to drop · Alt: copy"
   }
 }

@@ -577,17 +577,26 @@ void LevelEditorScene::paste(Vec2 at) {
     for (const auto& o : clipboard_) bounds = bounds.united(o.rect);
     float grid = snapOn_ ? (gridIndex_ == 0 ? 8.0f : gridIndex_ == 1 ? 16.0f : 32.0f) : 1.0f;
     Vec2 target = snapPoint(at, grid);
-    Vec2 delta = target - bounds.pos();
+    addCopies(clipboard_, target - bounds.pos());
+    markChanged("Coller");
+}
+
+void LevelEditorScene::addCopies(std::vector<LevelObject> objs, Vec2 delta) {
+    std::map<std::string, std::string> groups;  // a copied group becomes a group of its own
     selection_.clear();
-    for (auto o : clipboard_) {
+    for (auto& o : objs) {
         const ObjectTypeInfo* t = ObjectTypes::find(o.type);
         if (t && t->unique) continue;
         o.id = newObjectId();
         o.rect = o.rect.translated(delta);
+        if (const std::string g = o.propStr("group"); !g.empty()) {
+            auto [it, fresh] = groups.try_emplace(g);
+            if (fresh) it->second = "g" + std::to_string(++groupCounter_);
+            o.props["group"] = it->second;
+        }
         level_.objects.push_back(o);
         selection_.insert(o.id);
     }
-    markChanged("Coller");
 }
 
 void LevelEditorScene::duplicateSelection() {
