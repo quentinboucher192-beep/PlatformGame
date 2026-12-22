@@ -7,6 +7,7 @@
 #include "engine/resources/ResourceManager.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/outremonde/Partie.h"
+#include "ui/screens/OutremondeVifHud.h"
 #include "ui/widgets/UIContext.h"
 
 namespace cosmic::outremonde {
@@ -49,6 +50,13 @@ float centre(UIContext& ui, float x, float total, float k) {
     const float half = total * 0.5f + ui.s(18) * k;
     return std::max(half, std::min(x, ui.screenW() - half));
 }
+
+/// The block alone, without the bar of the vif.
+Rect blocZone(UIContext& ui, const Partie& p, Vec2 o, float k) {
+    auto S = [&](float v) { return ui.s(v) * k; };
+    const Mise m = mesurer(ui, p, k);
+    return {centre(ui, o.x, m.total, k) - m.total * 0.5f - S(18), o.y - S(8), m.total + S(36), S(50)};
+}
 }  // namespace
 
 int hudCell(HudIcon icon, float time) {
@@ -69,14 +77,15 @@ std::string nombre(int n) {
     return s;
 }
 
-Rect hudZone(UIContext& ui, const GameWorld& w, Vec2 o, float k) {
+Rect hudZone(UIContext& ui, const GameWorld& w, Vec2 o, float k, const std::vector<Rect>& evite) {
     if (!w.outremonde) return {};
-    auto S = [&](float v) { return ui.s(v) * k; };
-    const Mise m = mesurer(ui, *w.outremonde, k);
-    return {centre(ui, o.x, m.total, k) - m.total * 0.5f - S(18), o.y - S(8), m.total + S(36), S(50)};
+    const Rect bloc = blocZone(ui, *w.outremonde, o, k), vif = vifPlace(ui, w, bloc, k, evite).zone;
+    if (vif.w <= 0.0f) return bloc;
+    const float x = std::min(bloc.x, vif.x), y = std::min(bloc.y, vif.y);
+    return {x, y, std::max(bloc.right(), vif.right()) - x, std::max(bloc.bottom(), vif.bottom()) - y};
 }
 
-void hudDessiner(UIContext& ui, const GameWorld& w, Vec2 o, float k, float time) {
+void hudDessiner(UIContext& ui, const GameWorld& w, Vec2 o, float k, float time, const std::vector<Rect>& evite) {
     if (!w.outremonde) return;
     const Partie& p = *w.outremonde;
     auto S = [&](float v) { return ui.s(v) * k; };
@@ -109,6 +118,7 @@ void hudDessiner(UIContext& ui, const GameWorld& w, Vec2 o, float k, float time)
             outremonde::icone(ui, outremonde::kIconSheet, Catalogue::cell(*q, time), {x, cy - S(kIcon) * 0.5f, S(kIcon), S(kIcon)}, n > 0 ? Color::white() : Color{255, 255, 255, 90});
             text("×" + std::to_string(std::min(n, 99)), x + S(kIcon) + S(4), n > 0 ? ui.theme().text : ui.theme().textDim);
         }
+    vifDessiner(ui, w, vifPlace(ui, w, blocZone(ui, p, o, k), k, evite), time);
 }
 
 }  // namespace cosmic::outremonde

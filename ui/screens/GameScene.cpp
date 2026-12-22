@@ -2834,6 +2834,7 @@ void GameScene::outremondePrepare() {
     // Étape 2: lives, purse, bag (a save of before: the shards taken are the purse).
     omPartie_ = std::make_shared<outremonde::Partie>();
     omPartie_->etat = outremonde::Etat::fromJson(omSave_.objets, st.shards);
+    omPartie_->vif = omSave_.vif;
     if (omPartie_->etat.auSeuil) opt_.spawn.reset();  // a stone of return: the Seuil, this once
     else if (const outremonde::Etat& e = omPartie_->etat; e.camp && omLayout_.roomAt({e.campX, e.campY - 8.0f}) >= 0)
         opt_.spawn = Vec2{e.campX, e.campY};  // a portable balise (in a room of this world: a file changed by hand goes nowhere)
@@ -2846,6 +2847,7 @@ void GameScene::outremondeStart() {
     pl.health = pl.maxHealth();
     world_->outremonde = omPartie_;
     omPartie_->demarrer(*world_, omHearts_);  // étape 2: 3 hearts and the crystal hearts taken, what the arrival tells
+    if (opt_.level) omPartie_->reprendreVif(*world_, *opt_.level, omSave_.visited, omSave_.taken);  // the vif: what was explored before it existed
     // The balise she arrives at is lit already: touched as new, it would give every heart back at each return.
     if (opt_.spawn)
         if (auto* cp = dynamic_cast<CheckpointEntity*>(world_->entity(omSave_.balise))) cp->restoreKept(*world_, Json{{"on", true}});
@@ -3018,6 +3020,7 @@ void GameScene::outremondeSave() {
     // The last life lost: the Seuil, however this visit ends (made again, left during the fall, the window closed).
     if (omPartie_ && omPartie_->suite() == outremonde::Partie::Suite::Seuil) omSave_.balise.clear();
     if (omPartie_) omSave_.objets = omPartie_->etat.toJson();  // 2.192: lives, purse, bag
+    if (omPartie_) omSave_.vif = omPartie_->vif;
     // Étape 3: a life lost (the last balise, or the Seuil): she comes back as herself, whatever form she fell in.
     if (omPartie_ && (omPartie_->suite() == outremonde::Partie::Suite::Balise || omPartie_->suite() == outremonde::Partie::Suite::Seuil))
         omSave_.formes.current = outremonde::Forme::Nova;

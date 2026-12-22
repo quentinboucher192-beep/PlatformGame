@@ -15,6 +15,7 @@
 #include "game/gameplay/WorldFx.h"
 #include "game/gameplay/entities/Entities.h"
 #include "game/gameplay/entities/Mechanics5.h"
+#include "game/outremonde/VifDessin.h"
 #include "game/powers/PowerFx.h"
 
 namespace cosmic {
@@ -138,8 +139,11 @@ void GameRenderer::render(Renderer& r, ResourceManager& res, GameWorld& world, c
         renderDecoy(ctx, world);  // Leurre holographique (2.19)
         if (world.coop())
             drawTeam(ctx, world);  // 2.62: every player of the team, souls and ghosts
-        else
+        else {
+            if (world.outremonde) outremonde::dessinerVif(world, ctx, false);  // the plates behind Nova
             world.player().render(ctx);
+            if (world.outremonde) outremonde::dessinerVif(world, ctx, true);  // … and those in front
+        }
         drawProjectiles(r, world, ctx.alpha, lights_, opt.threats);
         world.particles().render(r, true, view.visibleWorld());
         // 2.72: what covers the actors (the raids' rising magma): nothing shows through it.

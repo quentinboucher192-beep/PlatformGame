@@ -144,6 +144,7 @@ private:
     /// bosses and the exit portal.
     void drawProgress(UIContext& ui, GameWorld& w, Vec2 o, float k, float width);
 
+    std::vector<Rect> vifEvite_;  // L'Outremonde: the blocks the bar of the vif keeps off, this frame
     float displayedHealth_ = 5.0f;
     float displayedEnergy_ = 100.0f;
     std::vector<float> teamHealth_, teamEnergy_;  // each team player's, eased as alone (the rows of the panel)

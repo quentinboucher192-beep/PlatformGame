@@ -604,6 +604,8 @@ public:
     /// tells powerHitObserver whose it is: nothing of the game reads it.
     bool powerHit(const std::string& power, const Rect& area, uint32_t tag = 0);
     bool damagePlayer(const DamageInfo& dmg);
+    /// The creature whose blow or shot is being dealt (HurtScope): its uid, 0 when none is known.
+    uint32_t hurtEnemyUid() const;
     void onEnemyKilled(Enemy& e);
 
     // ------------------------------------------------------- feedback

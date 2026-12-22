@@ -170,6 +170,7 @@ void Partie::demarrer(GameWorld& w, int receptacles) {
     mourante_ = false;
     solConnu_ = false;
     salles_ = Layout::of(w.level());
+    demarrerVif(w);
     regleSac();
     if (etat.camp && !etat.auSeuil) {
         // The portable balise brought her back (GameScene::outremondePrepare): it is used up.
@@ -523,6 +524,10 @@ void Partie::ordre(GameWorld& w, uint32_t command) {
             }
             return;
         }
+        case Ordre::VifForger:
+        case Ordre::VifVerser:
+        case Ordre::VifReparer:
+        case Ordre::VifPorter: ordreVif(w, k); return;
         default:
             if (auto it = autres_.find(static_cast<uint8_t>(k.ordre)); it != autres_.end() && it->second) it->second(w, k);
             return;
@@ -616,6 +621,7 @@ void Partie::apresPas(GameWorld& w, const InputFrame& f) {
         if (it != cases.end()) utiliser(w, kSac, static_cast<int>(it - cases.begin()));
         else dire(w, "Tu n'en as plus.");
     }
+    apresPasVif(w);  // last: the gust moves the creatures once their step is over
 }
 
 }  // namespace cosmic::outremonde
