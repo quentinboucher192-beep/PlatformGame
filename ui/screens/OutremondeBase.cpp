@@ -74,10 +74,12 @@ protected:
         g_.app.popScene();
     }
     /// The veil and the panel of `h` pixels, sliding in; returns the panel.
-    Rect cadre(UIContext& ui, float w, float h) {
+    /// `opaque`: over another screen (the shop's), whose texts must not show through.
+    Rect cadre(UIContext& ui, float w, float h, bool opaque = false) {
         const float k = std::min(1.0f, t_ / 0.2f);
         ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{3, 5, 12, 255}.withAlphaF(0.72f * k));
         const Rect panel{(ui.screenW() - w) * 0.5f, (ui.screenH() - h) * 0.5f + (1.0f - applyEase(Ease::OutCubic, k)) * ui.s(24), w, h};
+        if (opaque) ui.r().fillRoundedRect(panel, ui.s(18), Color{9, 13, 28, 255});
         ui.panel(panel, true, 18);
         return panel;
     }
@@ -451,9 +453,121 @@ private:
     int avis_ = 0;
 };
 
+// ------------------------------------------------------------------------------------ sold to the Brocante
+
+/// What the bag holds that the Brocante buys: a pile chosen, then one of it, the pile, or everything.
+class VenteScene : public EcranBase {
+public:
+    using EcranBase::EcranBase;
+    void onEnter() override {
+        g_.ui.setFocus("omvente/v0");
+        if (Base* b = base()) avis_ = b->avisCompte();
+    }
+
+    void render(float /*alpha*/) override {
+        UIContext& ui = g_.ui;
+        ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        Partie* p = partie();
+        Base* b = base();
+        if (!p || !b || game_.outremondeLeaving() || !p->aLaBoutique(*game_.world(), b->brocante())) {
+            close();
+            ui.end();
+            return;
+        }
+        const Catalogue& cat = p->catalogue();
+        std::vector<int> slots;  // the bag slots holding something sold here
+        for (int i = 0; i < p->etat.sac.taille(); ++i)
+            if (const Pile& pile = p->etat.sac.cases[static_cast<size_t>(i)]; !pile.vide() && b->rachat(pile.id) > 0) slots.push_back(i);
+        const int n = static_cast<int>(slots.size());
+        constexpr int kCols = 12;
+        const int rows = std::max(1, (n + kCols - 1) / kCols);
+
+        const float pad = ui.s(28);
+        const float W = std::min(ui.s(1000), ui.screenW() - ui.s(40));
+        const float inner = W - 2.0f * pad;
+        const float tfs = 28.0f, dfs = 17.0f, nfs = 20.0f, bfs = 18.0f;
+        const float titleH = lineHeight(ui, FontFace::Title, tfs) + ui.s(6), lineH = lineHeight(ui, FontFace::Body, dfs) + ui.s(8);
+        const float nameH = lineHeight(ui, FontFace::Bold, nfs) + ui.s(6), btnH = ui.s(46), gap = ui.s(10), cg = ui.s(6);
+        const float fixed = pad + titleH + lineH + gap + /*grid*/ gap + nameH + lineH + lineH + gap + btnH + pad;
+        const float cell = std::floor(std::min({ui.s(64), (inner - (kCols - 1) * cg) / kCols, (ui.screenH() - ui.s(20) - fixed - (rows - 1) * cg) / rows}));
+        if (cell < ui.s(16)) {
+            close();
+            ui.end();
+            return;
+        }
+        const Rect panel = cadre(ui, W, fixed + rows * cell + (rows - 1) * cg, true);
+        ui.pushId("omvente");
+        const float x0 = panel.x + pad;
+        float y = panel.y + pad;
+        // The title, the purse on its right.
+        const std::string purse = outremonde::nombre(p->etat.bourse);
+        const float pw = ui.text().measure(purse, FontFace::Bold, ui.s(nfs)).x + ui.s(34);
+        outremondeLigne(ui, "Vendre à la Brocante", {x0, y + titleH * 0.5f}, tfs, inner - pw - ui.s(24), kOr, FontFace::Title);
+        outremonde::icone(ui, outremonde::kHudSheet, outremonde::hudCell(outremonde::IconBourse, 0.0f), {x0 + inner - pw, y + titleH * 0.5f - ui.s(13), ui.s(26), ui.s(26)});
+        {
+            i18n::Verbatim number;
+            ui.label(purse, {x0 + inner, y + titleH * 0.5f}, nfs, kCyan, Align::Right, FontFace::Bold, VAlign::Middle);
+        }
+        y += titleH;
+        outremondeLigne(ui, n > 0 ? "Choisis ce que tu vends. Les éclats vont dans ta bourse." : "Tu n'as plus rien que la Brocante achète.", {x0, y + lineH * 0.5f}, dfs, inner, ui.theme().textDim);
+        y += lineH + gap;
+        const float gridW = kCols * cell + (kCols - 1) * cg;
+        const float gx = std::floor(panel.x + (W - gridW) * 0.5f);
+        if (choix_ >= n) choix_ = std::max(0, n - 1);
+        for (int i = 0; i < n; ++i) {
+            const Rect r{gx + static_cast<float>(i % kCols) * (cell + cg), y + static_cast<float>(i / kCols) * (cell + cg), cell, cell};
+            const std::string id = "v" + std::to_string(i);
+            const bool pressed = ui.hotspot(id, r) && ouvert();
+            if (ui.focused(id) || pressed) choix_ = i;
+            outremondeCase(ui, cat, p->etat.sac.cases[static_cast<size_t>(slots[static_cast<size_t>(i)])], r, ui.focused(id), choix_ == i, false, t_);
+        }
+        y += rows * cell + (rows - 1) * cg + gap;
+        // What is chosen: its name, what one of it is worth, the last answer of the Brocante.
+        const Pile* pile = n > 0 ? &p->etat.sac.cases[static_cast<size_t>(slots[static_cast<size_t>(choix_)])] : nullptr;
+        const Objet* o = pile ? cat.objet(pile->id) : nullptr;
+        outremondeLigne(ui, o ? o->name : std::string("Rien à vendre"), {x0, y + nameH * 0.5f}, nfs, inner, o ? ui.theme().text : ui.theme().textDim, FontFace::Bold);
+        y += nameH;
+        if (o) outremondeLigne(ui, std::format("Un seul : {} éclats. La pile de {} : {} éclats.", outremonde::nombre(b->rachat(o->id)), pile->n, outremonde::nombre(b->rachat(o->id) * pile->n)), {x0, y + lineH * 0.5f}, dfs, inner, kCyan);
+        y += lineH;
+        if (b->avisCompte() != avis_) outremondeLigne(ui, b->avis(), {x0, y + lineH * 0.5f}, dfs, inner, ui.theme().success);
+        y += lineH + gap;
+        const float bw = (inner - 3.0f * gap) / 4.0f;
+        const bool one = outremondeBouton(ui, "one", {x0, y, bw, btnH}, "Vendre un", o != nullptr, bfs) && ouvert();
+        const bool stack = outremondeBouton(ui, "pile", {x0 + (bw + gap), y, bw, btnH}, "Vendre la pile", o != nullptr, bfs) && ouvert();
+        const bool all = outremondeBouton(ui, "all", {x0 + 2.0f * (bw + gap), y, bw, btnH}, "Tout vendre", n > 0, bfs) && ouvert();
+        const bool shut = outremondeBouton(ui, "close", {x0 + 3.0f * (bw + gap), y, bw, btnH}, "Fermer", true, bfs) && ouvert();
+        ui.popId();
+        if (o && (one || stack)) order(outremonde::vendre(slots[static_cast<size_t>(choix_)], one ? 1 : 0));
+        if (all && n > 0) order(outremonde::vendreTout());
+        if (one || stack || all) {
+            // The pile sold out: the focus stays on a cell that is still there, or on « Fermer ».
+            int left = 0;
+            for (const Pile& q : p->etat.sac.cases) left += !q.vide() && b->rachat(q.id) > 0 ? 1 : 0;
+            if (left == 0) ui.setFocus("omvente/close");
+            else if (left != n) ui.setFocus("omvente/v" + std::to_string(std::min(choix_, left - 1)));
+        }
+        if (shut || (ouvert() && ui.backPressed())) {
+            g_.uiSound("ui_back", 0.6f);
+            close();
+        }
+        ui.end();
+    }
+
+private:
+    int choix_ = 0;
+    int avis_ = 0;
+};
+
 }  // namespace
 
 bool outremondeBaseEvenement(const std::string& trigger) { return trigger == outremonde::kBaseAmenager || trigger == outremonde::kBaseCoffre; }
+
+bool outremondeVenteOuverte(GameScene& game, int boutique) {
+    outremonde::Partie* p = game.outremondePartie();
+    return p && p->base && boutique >= 0 && boutique == p->base->brocante() && p->base->aVendre();
+}
+
+std::unique_ptr<Scene> makeOutremondeVente(GameServices& g, GameScene& game) { return std::make_unique<VenteScene>(g, game); }
 
 std::unique_ptr<Scene> makeOutremondeBase(GameServices& g, GameScene& game, const std::string& trigger) {
     if (trigger == outremonde::kBaseCoffre) return std::make_unique<CoffreScene>(g, game);

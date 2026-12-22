@@ -3711,26 +3711,6 @@
    }
   },
   {
-   "id": "o254",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    6312.0,
-    628.0,
-    16.0,
-    12.0
-   ],
-   "flipX": true,
-   "props": {
-    "sprite": "grass_tuft",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
    "id": "o255",
    "type": "decor",
    "layer": "bg_decor",
@@ -57344,28 +57324,13 @@
    "type": "om_marchand",
    "layer": "gameplay",
    "rect": [
-    6336.0,
+    6288.0,
     568.0,
     96.0,
     72.0
    ],
    "props": {
     "boutique": "brocante"
-   }
-  },
-  {
-   "id": "o3450",
-   "type": "sign",
-   "layer": "gameplay",
-   "rect": [
-    6468.0,
-    616.0,
-    24.0,
-    24.0
-   ],
-   "props": {
-    "text": "La Brocante : des meubles pour ta base. Ton terrain est tout à gauche, contre le mur : Interagir dessus pour l'aménager — un meuble de ton sac, puis une case.",
-    "auto": true
    }
   }
  ],

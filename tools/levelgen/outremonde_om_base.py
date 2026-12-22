@@ -9,8 +9,7 @@ from levelkit import T
 COLS, ROWS, CASE = 16, 7, 24   # the plot at its largest (game/outremonde/Base.h)
 # Where they stand, in columns counted from the Seuil's left edge: never moved once delivered.
 TERRAIN = 2      # against the west wall, 24 columns of ground
-ETAL = 35        # the Brocante's stall (6 columns), right of the trapdoor
-PANNEAU = 44     # its sign
+ETAL = 32        # the Brocante's stall (columns 33 to 38), between the trapdoor and the Mini passage of étape 3
 
 
 def touche(a, b):
@@ -19,7 +18,7 @@ def touche(a, b):
 
 def places(rid):
     """The columns [a, b) of a room that the base stands on (as outremonde_om_objets.places: nothing is dug there)."""
-    return [(TERRAIN, TERRAIN + COLS * CASE // T), (ETAL - 1, ETAL + 9), (PANNEAU - 1, PANNEAU + 3)] if rid == "seuil" else []
+    return [(TERRAIN, TERRAIN + COLS * CASE // T), (ETAL + 1, ETAL + 7)] if rid == "seuil" else []
 
 
 def poser(L, rooms):
@@ -34,10 +33,15 @@ def poser(L, rooms):
     x = R.x0 + ETAL
     stall = [x * T + 16, floor - 72, 96, 72]
     L.obj("om_marchand", stall, props={"boutique": "brocante"}, oid="brocante")
-    L.sign(R.x0 + PANNEAU + 1, R.F, "La Brocante : des meubles pour ta base. Ton terrain est tout à gauche, contre le mur : "
-                                    "Interagir dessus pour l'aménager — un meuble de ton sac, puis une case.")
     solid = [o["rect"] for o in L.data["objects"] if o["type"] in ("oneway", "solid") and o["rect"][1] < floor]
     assert not any(touche(r, plot) or touche(r, stall) for r in solid), "a platform crosses the plot or the Brocante"
+    # Nothing delivered by another step stands there (a sign, a passage, a chest, a balise…).
+    for o in L.data["objects"]:
+        if o["type"] in ("decor", "light", "emitter", "camera_zone", "solid", "oneway", "om_terrain") or o.get("id") == "brocante":
+            continue
+        if o.get("layer") == "background":
+            continue
+        assert not touche(o["rect"], plot) and not touche(o["rect"], stall), f"{o.get('id')} ({o['type']}) stands on the plot or behind the Brocante"
 
     # The scenery standing on the plot or behind the stall would show through them.
     def hidden(o):

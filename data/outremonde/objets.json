@@ -91,7 +91,7 @@
     "poche",
     "friandise"
    ]},
-  {"id": "brocante", "name": "La Brocante", "description": "Des meubles et des coffres pour ta base.", "articles": [
+  {"id": "brocante", "name": "La Brocante", "description": "Des meubles et des coffres pour ta base : ton terrain est tout à gauche du Seuil.", "articles": [
     "cbois",
     "cfer",
     "lit",

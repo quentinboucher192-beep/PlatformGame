@@ -57,7 +57,8 @@ enum class OrdreBase : uint8_t {
     Ranger = 17,  // a: column, b: row of one of its cells: back into the bag
     Bouger = 18,  // a: one of its cells (row * 16 + column), b: column, c: row asked
     Coffre = 19,  // a: a cell of the chest to open (row * 16 + column), 255: close it (Partie::coffreOuvert)
-    // 20 Vendre · 21 Fabriquer · 22 Téléporter · 23 Agrandir · 24-31: kept
+    Vendre = 20,  // a: bag slot (255: every treasure of the bag), b: how many of its pile (0: all of it); at the Brocante
+    // 21 Fabriquer · 22 Téléporter · 23 Agrandir · 24-31: kept
 };
 constexpr Commande poser(int slot, int x, int y) {
     return {static_cast<Ordre>(OrdreBase::Poser), static_cast<uint8_t>(slot), static_cast<uint8_t>(x), static_cast<uint8_t>(y), false};
@@ -67,6 +68,8 @@ constexpr Commande bouger(int deX, int deY, int x, int y) {
     return {static_cast<Ordre>(OrdreBase::Bouger), static_cast<uint8_t>(deY * 16 + deX), static_cast<uint8_t>(x), static_cast<uint8_t>(y), false};
 }
 constexpr Commande coffre(int x, int y) { return {static_cast<Ordre>(OrdreBase::Coffre), static_cast<uint8_t>(y * 16 + x), 0, 0, false}; }
+constexpr Commande vendre(int slot, int n = 0) { return {static_cast<Ordre>(OrdreBase::Vendre), static_cast<uint8_t>(slot), static_cast<uint8_t>(n), 0, false}; }
+constexpr Commande vendreTout() { return vendre(255); }
 constexpr Commande fermerCoffre() { return {static_cast<Ordre>(OrdreBase::Coffre), 255, 0, 0, false}; }
 
 /// A piece put down: its lower left cell (rows counted from the ground: 0 stands on it).
@@ -127,6 +130,12 @@ public:
     void veiller(GameWorld& w);
 
     void ordre(GameWorld& w, Commande k);
+    /// The Brocante's place among the shops (-1: none), and what it gives for an object (0: it does not buy it —
+    /// only what resells and works in this version).
+    int brocante() const;
+    int rachat(const std::string& id) const;
+    /// The bag holds something the Brocante buys.
+    bool aVendre() const;
     /// « Interagir » at a piece that needs no screen (the plot's hand calls it, in the simulation): the fountain gives
     /// every heart back, the bed becomes where she comes back. False: this piece does nothing that way.
     bool utiliser(GameWorld& w, int piece);
@@ -143,6 +152,7 @@ private:
     bool ranger(GameWorld& w, int x, int y);
     bool bouger(GameWorld& w, int de, int x, int y);
     bool ouvrir(GameWorld& w, int cell);
+    bool vendre(GameWorld& w, int slot, int n);
     void fermer();
     /// Every piece left hanging falls (after one was taken away or moved).
     void tasser();

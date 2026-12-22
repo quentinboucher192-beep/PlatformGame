@@ -84,10 +84,10 @@ struct Visite {
     ResourceManager res;
     AudioSystem audio;
     std::unique_ptr<GameWorld> w;
-    std::shared_ptr<Partie> p = std::make_shared<Partie>();
+    std::shared_ptr<Partie> p;
     Base* b = nullptr;
 
-    explicit Visite(const Json& cle = nullptr) {
+    explicit Visite(const Json& cle = nullptr, const Catalogue& cat = Catalogue::jeu()) : p(std::make_shared<Partie>(cat)) {
         res.init(nullptr, &audio);
         w = std::make_unique<GameWorld>(WorldServices{res, audio, content(), nullptr, 0.0f, 1.0f}, WorldMode::Play);
         CHECK(w->load(world()));
@@ -839,4 +839,89 @@ TEST_CASE("outremonde base: a visit starts at the bed she slept in (headless gam
     }
     app.shutdown();
     std::filesystem::remove(Save::file(), ec);
+}
+
+TEST_CASE("outremonde base: the Brocante buys the treasures — only in front of it, only what resells and works") {
+    if (world().objects.empty()) return;
+    // Today no treasure works yet (none can be found): the game's catalogue sells nothing back.
+    {
+        Visite v;
+        for (const outremonde::Objet& o : v.p->catalogue().objets())
+            if (o.revente > 0 && !o.pret) CHECK(v.b->rachat(o.id) == 0);
+        CHECK(v.b->rachat("fiole") == 0);
+        CHECK(v.b->rachat("nothing") == 0);
+        CHECK(!v.b->aVendre());
+    }
+    // The catalogue of the version where they are found: the same file, the treasures working.
+    static const Catalogue cat = [] {
+        Json j = Json::parse(FileUtil::readText(Paths::dataDir() / "outremonde" / "objets.json").value_or("{}"), nullptr, false);
+        if (j.is_object() && j.contains("objets"))
+            for (Json& o : j["objets"])
+                if (jget<int>(o, "revente", 0) > 0) o["pret"] = true;
+        return Catalogue::fromJson(j);
+    }();
+    const outremonde::Objet* gem = cat.objet("gemme");
+    const outremonde::Objet* statue = cat.objet("statuette");
+    CHECK(gem && statue);
+    if (!gem || !statue) return;
+    CHECK(gem->revente == 80);
+    CHECK(statue->revente == 150);
+    Visite v(nullptr, cat);
+    Base& b = *v.b;
+    Partie& p = *v.p;
+    const LevelObject* stall = nullptr;
+    for (const LevelObject& o : v.w->level().objects)
+        if (o.type == outremonde::kMarchand && o.propStr("boutique") == "brocante") stall = &o;
+    if (!stall) return;
+    CHECK(b.brocante() == cat.rangBoutique("brocante"));
+    p.etat.sac.cases[0] = {"gemme", 5};
+    p.etat.sac.cases[1] = {"fiole", 2};
+    p.etat.sac.cases[2] = {"statuette", 2};
+    p.etat.sac.cases[7] = {"gemme", 3};
+    CHECK(b.aVendre());
+    CHECK(b.rachat("gemme") == 80);
+    CHECK(b.rachat("fiole") == 0);
+    // Away from the stall: nothing is sold.
+    v.sur(2);
+    v.order(outremonde::vendre(0, 1));
+    v.order(outremonde::vendreTout());
+    CHECK(p.etat.bourse == 0);
+    CHECK(p.etat.sac.compte("gemme") == 8);
+    // In front of it.
+    v.w->startAt({stall->rect.center().x, stall->rect.bottom()});
+    v.step(60);
+    v.press(Action::Interact);
+    CHECK(p.aLaBoutique(*v.w, b.brocante()));
+    (void)p.prendModifie();
+    const int64_t picked = p.etat.ramasses;
+    const int lives = p.etat.vies;
+    v.order(outremonde::vendre(0, 1));  // one of a pile
+    CHECK(p.etat.bourse == 80);
+    CHECK((p.etat.sac.cases[0] == Pile{"gemme", 4}));
+    CHECK(b.avis() == "Gemme brute : vendu pour 80 éclats.");
+    CHECK(p.prendModifie());
+    v.order(outremonde::vendre(0, 9));  // more than it holds: what it holds
+    CHECK(p.etat.bourse == 80 + 4 * 80);
+    CHECK(p.etat.sac.cases[0].vide());
+    v.order(outremonde::vendre(0, 1));   // an empty slot
+    v.order(outremonde::vendre(1, 1));   // a flask is not bought back
+    v.order(outremonde::vendre(200, 1)); // no such slot
+    CHECK(p.etat.bourse == 400);
+    CHECK(p.etat.sac.compte("fiole") == 2);
+    v.order(outremonde::vendre(2));  // the whole pile
+    CHECK(p.etat.bourse == 400 + 300);
+    CHECK(p.etat.sac.compte("statuette") == 0);
+    p.etat.sac.cases[3] = {"statuette", 1};
+    v.order(outremonde::vendreTout());  // everything it buys, nothing else
+    CHECK(p.etat.bourse == 700 + 3 * 80 + 150);
+    CHECK(!b.aVendre());
+    CHECK(p.etat.sac.compte("fiole") == 2);
+    CHECK(b.avis() == "4 objets vendus pour 390 éclats.");
+    // Sold is not picked up: no life comes with it; the purse stops at its limit.
+    CHECK(p.etat.ramasses == picked);
+    CHECK(p.etat.vies == lives);
+    p.etat.bourse = outremonde::kBourseMax - 10;
+    p.etat.sac.cases[0] = {"gemme", 1};
+    v.order(outremonde::vendre(0));
+    CHECK(p.etat.bourse == outremonde::kBourseMax);
 }

@@ -23771,6 +23771,18 @@
     "Dormir": "Sleep",
     "La fontaine te rend tous tes cœurs.": "The fountain gives you all your hearts back.",
     "Tes cœurs sont déjà pleins.": "Your hearts are already full.",
-    "Tu reviendras ici, à ta base.": "You will come back here, at your base."
+    "Tu reviendras ici, à ta base.": "You will come back here, at your base.",
+    "Choisis ce que tu vends. Les éclats vont dans ta bourse.": "Pick what you sell. The shards go into your purse.",
+    "Rien à vendre": "Nothing to sell",
+    "Tout vendre": "Sell everything",
+    "Tu n'as plus rien que la Brocante achète.": "You have nothing left that the Flea Market buys.",
+    "Un seul : {0} éclats. La pile de {1} : {2} éclats.": "One: {0} shards. The pile of {1}: {2} shards.",
+    "Vendre": "Sell",
+    "Vendre la pile": "Sell the pile",
+    "Vendre un": "Sell one",
+    "Vendre à la Brocante": "Sell to the Flea Market",
+    "{0} : vendu pour {1} éclats.": "{0}: sold for {1} shards.",
+    "{0} objets vendus pour {1} éclats.": "{0} objects sold for {1} shards.",
+    "Des meubles et des coffres pour ta base : ton terrain est tout à gauche du Seuil.": "Furniture and chests for your base: your plot is at the far left of the Threshold."
   }
 }

@@ -21460,6 +21460,12 @@
    ]
   },
   {
+   "fr": "Choisis ce que tu vends. Les éclats vont dans ta bourse.",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "Choisis le début et la fin.",
    "where": [
     "server/site/events.js"
@@ -32005,7 +32011,7 @@
    ]
   },
   {
-   "fr": "Des meubles et des coffres pour ta base.",
+   "fr": "Des meubles et des coffres pour ta base : ton terrain est tout à gauche du Seuil.",
    "where": [
     "data/outremonde/objets.json"
    ]
@@ -57038,12 +57044,6 @@
    "fr": "La Brocante",
    "where": [
     "data/outremonde/objets.json"
-   ]
-  },
-  {
-   "fr": "La Brocante : des meubles pour ta base. Ton terrain est tout à gauche, contre le mur : Interagir dessus pour l'aménager — un meuble de ton sac, puis une case.",
-   "where": [
-    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -98977,6 +98977,12 @@
    ]
   },
   {
+   "fr": "Rien à vendre",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "Rien à vendre pour l'instant.",
    "where": [
     "ui/screens/OutremondeScreens.cpp"
@@ -115414,6 +115420,12 @@
    ]
   },
   {
+   "fr": "Tout vendre",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "Tout voir",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp",
@@ -116767,6 +116779,12 @@
    "fr": "Tu as déjà {0} vies.",
    "where": [
     "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Tu n'as plus rien que la Brocante achète.",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
    ]
   },
   {
@@ -119016,6 +119034,12 @@
    "fr": "Un serpent de glace ! Gardons nos distances.",
    "where": [
     "data/levels/glacior_01.json"
+   ]
+  },
+  {
+   "fr": "Un seul : {0} éclats. La pile de {1} : {2} éclats.",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
    ]
   },
   {
@@ -122186,6 +122210,30 @@
    "fr": "Ven",
    "where": [
     "ui/screens/AdminCalendar.cpp"
+   ]
+  },
+  {
+   "fr": "Vendre",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
+   "fr": "Vendre la pile",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
+   "fr": "Vendre un",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
+   "fr": "Vendre à la Brocante",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
    ]
   },
   {
@@ -128355,6 +128403,12 @@
    ]
   },
   {
+   "fr": "{0} : vendu pour {1} éclats.",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
    "fr": "{0} : vous ({1})",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -131634,6 +131688,12 @@
    "fr": "{0} objets sélectionnés",
    "where": [
     "editors/level_editor/LevelEditorPanels.cpp"
+   ]
+  },
+  {
+   "fr": "{0} objets vendus pour {1} éclats.",
+   "where": [
+    "game/outremonde/Base.cpp"
    ]
   },
   {

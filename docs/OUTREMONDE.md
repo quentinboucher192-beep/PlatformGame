@@ -306,7 +306,8 @@ dans l'entrée de son pas de simulation, comme le choix d'un pouvoir (`InputFram
 | Ranger (base) | 17 | a : colonne, b : rang d'une case du meuble |
 | Bouger (base) | 18 | a : une case du meuble (rang × 16 + colonne), b : colonne, c : rang demandé |
 | Coffre (base) | 19 | a : une case du coffre à ouvrir (rang × 16 + colonne), 255 : le fermer |
-| la base | 20 à 31 | réservés à l'étape 4 (vendre, fabriquer, téléporter, agrandir…) |
+| Vendre (base) | 20 | a : case du sac (255 : tous les trésors du sac), b : combien de la pile (0 : toute la pile) ; devant la Brocante |
+| la base | 21 à 31 | réservés à l'étape 4 (fabriquer, téléporter, agrandir…) |
 | les compagnons | 32 à 47 | libres pour l'étape 5 |
 
 Conteneurs : 0 le sac, 1 le coffre ouvert devant Nova (`Partie::coffreOuvert` : un coffre de la base, ouvert par l'ordre 19).
@@ -525,6 +526,10 @@ trappe, les vend.
   12 cases entre tous les coffres liés (il marche, mais ne peut pas encore se trouver).
 * **La Brocante** : Interagir devant l'étal ouvre l'écran d'achat de l'étape 2 (ordre 4). Elle ne montre que ce qui
   marche : aujourd'hui le coffre en bois, le coffre en fer, le lit, la fontaine, la lampe et la plante en pot.
+* **La revente** : quand le sac porte un objet que la Brocante rachète (un trésor à `revente`, dès qu'il est
+  `pret`), son écran montre « Vendre » : une pile choisie, puis « Vendre un », « Vendre la pile » ou « Tout
+  vendre » (ordre 20). Les éclats d'une vente vont dans la bourse sans compter pour une vie (ils ne sont pas
+  « ramassés »). Aujourd'hui aucun trésor ne se trouve encore : le bouton ne paraît donc pas.
 * **La fontaine** : Interagir devant elle (« Boire ») remet tous les cœurs. **Le lit** : Interagir devant lui
   (« Dormir ») en fait l'endroit où Nova revient (une vie perdue, « Recommencer », la visite suivante), à la place
   de la dernière balise ; toucher une balise rend le retour à la balise, ranger le lit aussi. Une balise portable
@@ -551,7 +556,7 @@ trappe, les vend.
 | `game/outremonde/Base.h/.cpp` | le modèle : `Meuble` (la table des 15 meubles), `EtatBase` (la sauvegarde), `Base` (cases, gravité, ordres 16 à 31) |
 | `game/outremonde/BaseMonde.h/.cpp` | dans le monde : `om_terrain` (dalles, borne, meubles posés) et `om_base_main` (« la main » : la seule chose avec laquelle interagir sur le terrain — le meuble devant Nova, sinon le terrain) |
 | `ui/screens/OutremondeBase.h/.cpp` | l'écran de pose et l'écran d'un coffre de la base |
-| `tools/levelgen/outremonde_om_base.py` | le terrain, la Brocante et son panneau au Seuil, à des colonnes fixes (`places` : le générateur n'y creuse plus rien) |
+| `tools/levelgen/outremonde_om_base.py` | le terrain (colonnes 2 à 26) et la Brocante (colonnes 33 à 38, entre la trappe et le passage Mini) au Seuil, à des colonnes fixes ; il s'arrête si un objet livré par une autre étape s'y trouve (`places` : le générateur n'y creuse plus rien) |
 | `tools/assetgen/outremonde_base.py` | les images : `assets/sprites/objects/outremonde_meubles.png` (une ligne par meuble ou état, 8 images de 72 × 48) et la Brocante ; `--scale 4 --out DIR` pour la version 4 fois plus fine (jamais sous `assets/`) |
 
 `Partie::base` porte la base de la visite (`Base::creer`, qui prend ses ordres par `Partie::surOrdre`).

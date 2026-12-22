@@ -270,8 +270,53 @@ void Base::ordre(GameWorld& w, Commande k) {
         case OrdreBase::Ranger: ranger(w, k.a, k.b); return;
         case OrdreBase::Bouger: bouger(w, k.a, k.b, k.c); return;
         case OrdreBase::Coffre: ouvrir(w, k.a); return;
+        case OrdreBase::Vendre: vendre(w, k.a, k.b); return;
         default: return;  // an order of a later version: nothing
     }
+}
+
+// ------------------------------------------------------------------------------------ sold to the Brocante
+
+int Base::brocante() const { return partie_.catalogue().rangBoutique("brocante"); }
+
+int Base::rachat(const std::string& id) const {
+    const Objet* o = partie_.catalogue().objet(id);
+    return o && o->pret && o->revente > 0 ? o->revente : 0;
+}
+
+bool Base::aVendre() const {
+    return std::any_of(partie_.etat.sac.cases.begin(), partie_.etat.sac.cases.end(), [&](const Pile& p) { return !p.vide() && rachat(p.id) > 0; });
+}
+
+bool Base::vendre(GameWorld& w, int slot, int n) {
+    // Only in front of the Brocante (as a purchase), only what it buys, only what the bag holds.
+    if (!partie_.aLaBoutique(w, brocante())) return false;
+    Conteneur& sac = partie_.etat.sac;
+    int64_t gain = 0;
+    std::string name;
+    int sold = 0;
+    auto sell = [&](Pile& p, int count) {
+        const int each = rachat(p.id);
+        if (p.vide() || each <= 0) return;
+        const int k = count <= 0 ? p.n : std::min(count, p.n);
+        name = partie_.catalogue().objet(p.id)->name;
+        gain += static_cast<int64_t>(each) * k;
+        sold += k;
+        p.n -= k;
+        if (p.n <= 0) p = Pile{};
+    };
+    if (slot == 255) {
+        for (Pile& p : sac.cases) sell(p, 0);
+    } else if (slot >= 0 && slot < sac.taille()) {
+        sell(sac.cases[static_cast<size_t>(slot)], n);
+    }
+    if (sold <= 0) return false;
+    // Sold, not picked up: the shards go to the purse without counting towards a life.
+    partie_.etat.bourse = static_cast<int>(std::min<int64_t>(kBourseMax, partie_.etat.bourse + gain));
+    partie_.marquer();
+    w.playSound("sounds/ui_confirm.wav", 0.7f, 1.3f);
+    dire(w, sold == 1 ? std::format("{} : vendu pour {} éclats.", name, gain) : std::format("{} objets vendus pour {} éclats.", sold, gain));
+    return true;
 }
 
 // ---------------------------------------------------------------------------------- the bed and the fountain
