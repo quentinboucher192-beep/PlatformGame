@@ -822,6 +822,49 @@ TEST_CASE("outremonde objets: slots lent to the bag — taken back full, nothing
     CHECK(Etat::fromJson(bad, 0).sac.taille() == 30);
 }
 
+TEST_CASE("outremonde objets: a chest without its key names the key and says where it is found, for the three kinds") {
+    const LevelData& level = world();
+    if (level.objects.empty()) return;
+    const Catalogue& cat = Catalogue::jeu();
+    const std::pair<const char*, const char*> kinds[] = {{"bois", "par terre"}, {"fer", "coffres en bois"}, {"cristal", "coffres en fer"}};
+    for (const auto& [kind, source] : kinds) {
+        const Objet* key = cat.objet(Partie::cle(kind));
+        CHECK(key != nullptr);
+        const std::string said = outremonde::sansCle(kind);
+        if (key) CHECK(said.find(key->name) != std::string::npos);
+        CHECK(said.find(source) != std::string::npos);
+        CHECK(said.size() <= 110);  // one line of the HUD's notice at its usual size
+        // In the world: Nova at such a chest with an empty bag is told so, long enough to read it, and nothing opens.
+        const LevelObject* chest = firstOf(level, outremonde::kCoffre, "sorte", kind);
+        CHECK(chest != nullptr);
+        if (!chest) continue;
+        Visite v;
+        v.settle({chest->rect.center().x, chest->rect.bottom()});
+        v.step(1, Visite::press(Action::Interact));
+        const auto& msgs = v.w->messages();
+        const auto it = std::find_if(msgs.begin(), msgs.end(), [&](const WorldMessage& m) { return m.style == WorldMessage::Style::Hint && m.text == said; });
+        CHECK(it != msgs.end());
+        if (it != msgs.end()) CHECK(it->duration >= 4.5f);
+        CHECK(v.p->etat.sac.videEntier());
+    }
+    // What the messages say is true of the world as built: bronze keys lie in rooms, wooden chests hold silver keys
+    // and some lie in rooms, iron chests hold the crystal keys.
+    std::set<std::string> lying, inWood, inIron;
+    for (const LevelObject& o : level.objects) {
+        if (o.type == outremonde::kObjet) lying.insert(o.propStr("objet"));
+        if (o.type != outremonde::kCoffre) continue;
+        const std::string kind = o.propStr("sorte");
+        for (const Pile& pile : outremonde::butin(o)) {
+            if (kind == "bois") inWood.insert(pile.id);
+            else if (kind == "fer") inIron.insert(pile.id);
+        }
+    }
+    CHECK(lying.contains("clebronze"));
+    CHECK(lying.contains("cleargent"));
+    CHECK(inWood.contains("cleargent"));
+    CHECK(inIron.contains("clecristal"));
+}
+
 TEST_CASE("outremonde objets: the world as built — chests, their keys, the shop; only what works is found or sold") {
     const LevelData& level = world();
     if (level.objects.empty()) return;

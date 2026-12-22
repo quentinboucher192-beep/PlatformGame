@@ -80,6 +80,12 @@ void CoffreEntity::fixedUpdate(GameWorld&, float dt) {
     if (ouvert_ && sprite_.anim.current() == sorte_ + "_ouvre" && sprite_.anim.finished()) sprite_.anim.play(sorte_ + "_ouvert", true);
 }
 
+std::string sansCle(const std::string& sorte) {
+    if (sorte == "fer") return "Coffre en fer : il faut une Clé d'argent. Des coffres en bois en gardent, quelques salles aussi.";
+    if (sorte == "cristal") return "Coffre en cristal : il faut une Clé de cristal. Des coffres en fer en gardent.";
+    return "Coffre en bois : il faut une Clé de bronze. Il y en a par terre, dans d'autres salles.";
+}
+
 void CoffreEntity::interact(GameWorld& w) {
     Partie* p = w.outremonde.get();
     if (!p || ouvert_) return;
@@ -87,7 +93,8 @@ void CoffreEntity::interact(GameWorld& w) {
     const std::vector<Pile> loot = butin(obj_);
     const Objet* key = cat.objet(Partie::cle(sorte_));
     if (p->etat.sac.compte(Partie::cle(sorte_)) + p->etat.sac.compte("passe") <= 0) {
-        w.hint(std::format("Il faut une {} pour ouvrir ce coffre.", key ? key->name : std::string("clé")), 3.0f);
+        // Which key, and where it is found in the world as delivered (tools/levelgen/outremonde_om_objets.py, LIVRES).
+        w.hint(sansCle(sorte_), 5.5f);
         w.playSound("sounds/ui_back.wav", box.center(), 0.5f);
         return;
     }

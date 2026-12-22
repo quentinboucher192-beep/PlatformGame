@@ -23108,12 +23108,6 @@
    ]
   },
   {
-   "fr": "clé",
-   "where": [
-    "game/outremonde/ObjetsMonde.cpp"
-   ]
-  },
-  {
    "fr": "Clé API",
    "where": [
     "server/site/journal.js"
@@ -23431,15 +23425,33 @@
    ]
   },
   {
+   "fr": "Coffre en bois : il faut une Clé de bronze. Il y en a par terre, dans d'autres salles.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
+   ]
+  },
+  {
    "fr": "Coffre en cristal",
    "where": [
     "data/outremonde/objets.json"
    ]
   },
   {
+   "fr": "Coffre en cristal : il faut une Clé de cristal. Des coffres en fer en gardent.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
+   ]
+  },
+  {
    "fr": "Coffre en fer",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Coffre en fer : il faut une Clé d'argent. Des coffres en bois en gardent, quelques salles aussi.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
    ]
   },
   {
@@ -50894,12 +50906,6 @@
    "fr": "il faut une sortie du niveau",
    "where": [
     "server/src/campaignRevisions.ts"
-   ]
-  },
-  {
-   "fr": "Il faut une {0} pour ouvrir ce coffre.",
-   "where": [
-    "game/outremonde/ObjetsMonde.cpp"
    ]
   },
   {

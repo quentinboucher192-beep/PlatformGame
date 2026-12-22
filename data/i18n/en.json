@@ -23684,6 +23684,9 @@
     "Tu as déjà lu la carte de cette région.": "You have already read this region's map.",
     "Case en trop : on peut la vider, rien n'y entre.": "Extra slot: you can empty it, nothing goes in.",
     "Pose-le dans une case libre : rien n'entre dans une case en trop.": "Put it in a free slot: nothing goes into an extra slot.",
-    "Tu portes déjà les poches qu'il te faut : utilise-les depuis le sac.": "You already carry the pockets you need: use them from the bag."
+    "Tu portes déjà les poches qu'il te faut : utilise-les depuis le sac.": "You already carry the pockets you need: use them from the bag.",
+    "Coffre en bois : il faut une Clé de bronze. Il y en a par terre, dans d'autres salles.": "Wooden chest: you need a Bronze key. Some lie on the ground, in other rooms.",
+    "Coffre en cristal : il faut une Clé de cristal. Des coffres en fer en gardent.": "Crystal chest: you need a Crystal key. Iron chests hold some.",
+    "Coffre en fer : il faut une Clé d'argent. Des coffres en bois en gardent, quelques salles aussi.": "Iron chest: you need a Silver key. Wooden chests hold some, and so do a few rooms."
   }
 }
