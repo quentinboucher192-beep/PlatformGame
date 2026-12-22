@@ -71,7 +71,12 @@ void LevelEditorScene::drawProperties(const Rect& r) {
         return;
     }
     const ObjectTypeInfo* t = ObjectTypes::find(o->type);
-    ui.label(t ? t->name : o->type, {x, y}, 24, t ? t->editorColor : ui.theme().text, Align::Left, FontFace::Bold);
+    // 2.190: its picture before its name (as in the library and Structure), the name cut to the room left by its id.
+    const Rect pic{x, y, ui.s(30), ui.s(30)};
+    drawPicture(o->type, o->props, -1, pic);
+    const float nx = pic.right() + ui.s(10), idW = ui.text().measure(o->id, FontFace::Body, ui.s(18)).x;
+    ui.label(ui.elide(t ? t->name : o->type, FontFace::Bold, 24, x + w - idW - ui.s(12) - nx), {nx, y}, 24, t ? t->editorColor : ui.theme().text,
+             Align::Left, FontFace::Bold);
     ui.label(o->id, {x + w, y + ui.s(6)}, 18, ui.theme().textDim, Align::Right);
     y += ui.s(40);
     Rect area{r.x, y, r.w, r.bottom() - y - ui.s(70)};
