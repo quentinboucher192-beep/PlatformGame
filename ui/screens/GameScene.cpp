@@ -1,4 +1,5 @@
 #include "ui/screens/GameScene.h"
+#include "CosmicVersion.h"
 
 #include "game/gameplay/EnemyArrowsDraw.h"
 

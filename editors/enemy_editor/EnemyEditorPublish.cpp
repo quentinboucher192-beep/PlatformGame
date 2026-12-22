@@ -5,6 +5,7 @@
 // again and publishes it all in one batch (server/src/enemyRevisions.ts); its answer is shown.
 
 #include <algorithm>
+#include "CosmicVersion.h"
 #include <chrono>
 
 #include "editors/enemy_editor/EnemyEditorScene.h"

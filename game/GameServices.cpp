@@ -1,4 +1,5 @@
 #include "game/GameServices.h"
+#include "CosmicVersion.h"
 
 #include "game/online/ProgressMerge.h"
 

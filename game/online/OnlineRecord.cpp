@@ -1,4 +1,5 @@
 #include "game/online/OnlineRecord.h"
+#include "CosmicVersion.h"
 
 #include <algorithm>
 

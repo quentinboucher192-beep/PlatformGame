@@ -2,6 +2,7 @@
 // the store (saves/stats.json, written on a worker thread). See PlayStats.h.
 
 #include <algorithm>
+#include "CosmicVersion.h"
 #include <cmath>
 
 #include "engine/core/FileUtil.h"

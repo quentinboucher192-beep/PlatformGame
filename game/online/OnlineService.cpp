@@ -1,4 +1,5 @@
 #include "game/online/OnlineService.h"
+#include "CosmicVersion.h"
 
 #include <algorithm>
 #include <cctype>

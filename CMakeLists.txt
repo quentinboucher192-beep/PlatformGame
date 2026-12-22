@@ -52,15 +52,14 @@ endif()
 file(GLOB_RECURSE COSMIC_ENGINE_SOURCES CONFIGURE_DEPENDS
     ${CMAKE_SOURCE_DIR}/engine/*.cpp ${CMAKE_SOURCE_DIR}/engine/*.h)
 add_library(cosmic_engine STATIC ${COSMIC_ENGINE_SOURCES})
-target_include_directories(cosmic_engine PUBLIC ${CMAKE_SOURCE_DIR})
+# The version is a header written here (cmake/CosmicVersion.h.in), included by the files that need it: a new
+# version recompiles those files only. A file that uses COSMIC_VERSION_STRING includes "CosmicVersion.h".
+configure_file(${CMAKE_SOURCE_DIR}/cmake/CosmicVersion.h.in ${CMAKE_BINARY_DIR}/generated/CosmicVersion.h @ONLY)
+target_include_directories(cosmic_engine PUBLIC ${CMAKE_SOURCE_DIR} ${CMAKE_BINARY_DIR}/generated)
 target_link_libraries(cosmic_engine PUBLIC
     SDL3::SDL3 SDL3_image::SDL3_image SDL3_ttf::SDL3_ttf SDL3_mixer::SDL3_mixer
     nlohmann_json::nlohmann_json cosmic_miniz)
 target_compile_definitions(cosmic_engine PUBLIC
-    COSMIC_VERSION_STRING="${PROJECT_VERSION}"
-    COSMIC_VERSION_MAJOR=${PROJECT_VERSION_MAJOR}
-    COSMIC_VERSION_MINOR=${PROJECT_VERSION_MINOR}
-    COSMIC_VERSION_PATCH=${PROJECT_VERSION_PATCH}
     COSMIC_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 cosmic_set_warnings(cosmic_engine)
 if(WIN32)
@@ -169,10 +168,9 @@ if(COSMIC_BUILD_ASSETS_TOOL)
         ${CMAKE_SOURCE_DIR}/game/online/HttpTransportCurl.cpp
         ${CMAKE_SOURCE_DIR}/game/online/HttpTransportWinHttp.cpp
         ${CMAKE_SOURCE_DIR}/game/online/HttpTransportNone.cpp)
-    target_include_directories(cosmic-assets PRIVATE ${CMAKE_SOURCE_DIR})
+    target_include_directories(cosmic-assets PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_BINARY_DIR}/generated)
     target_link_libraries(cosmic-assets PRIVATE nlohmann_json::nlohmann_json)
     target_compile_definitions(cosmic-assets PRIVATE
-        COSMIC_VERSION_STRING="${PROJECT_VERSION}"
         COSMIC_ASSETS_DEFAULT_SERVER="${_cosmic_assets_server}"
         COSMIC_ASSETS_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
     cosmic_set_warnings(cosmic-assets)
