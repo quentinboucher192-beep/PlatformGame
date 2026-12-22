@@ -8,10 +8,11 @@ Seuil (deep first: long branches to explore) and a few loops; a link is a door a
 the floor with a one-way trapdoor over it and a stair of sub-platforms under it (one above the other).
 
 Nova's reach (data/player.json): a jump 3.6 tiles, the double jump 6.4, the Triple saut 9.1, the Dash 4.3 across.
-The route needs only what she has at the start: the Dash, in the first sanctuary, breaks the crystal walls closing some
-branches (the second sanctuary, the Triple saut, is behind one); the Triple saut reaches the high ledges (8 tiles above
-the floor, 12 tiles at least from any wall or platform). Hidden rooms are leaves of the tree behind a secret wall or a
-false floor. The guardian, L'Aïeule-Racine, waits in her den at the bottom.
+The route needs only what she has at the start (the Onde énergétique, found in its third room, opens nothing: it hits
+from afar): the Dash, in the first sanctuary, breaks the crystal walls closing some branches (the second
+sanctuary, the Triple saut, is behind one); the Triple saut reaches the high ledges (8 tiles above the floor, 12 tiles
+at least from any wall or platform). Hidden rooms are leaves of the tree behind a secret wall or a false floor.
+The guardian, L'Aïeule-Racine, waits in her den at the bottom.
 
 metadata.outremonde lists the regions and the rooms (rect in pixels, region, kind): the game counts the rooms visited
 (game/outremonde/Outremonde.h). Not part of the campaign: no seals, stations nor rating.
@@ -809,6 +810,31 @@ if drawn and "--freeze" in sys.argv:
              "and copy there what is printed. Nothing was written." % ", ".join(map(str, drawn)))
 # Étape 3: what only a form of Nova reaches (after everything else: no id before it changes).
 passages = outremonde_formes.lay(L, rooms, room_of, meta_rooms, (CW, CH), SEUIL)
+
+# 2.193: the Onde énergétique, early on the open route (the third room after the Seuil), in a place left free, written here
+# and never edited once released: after everything else (the passages too) and without a draw, so that no released object moves nor changes id.
+ONDE = ("r2_1", 17)  # room, column from its left edge
+
+
+def petit_sanctuaire(R, col, power, text):
+    """A stone and its tablet over 14 columns, as in room_sanctuaire, without a balise."""
+    x = R.x0 + col
+    place = [x * T, (R.F - 8) * T, 14 * T, 8 * T]
+    solids = [o["rect"] for o in d["objects"] if o["type"] == "solid" and o["props"].get("collision", True)]
+    on = next((o for o in d["objects"] if o["type"] not in ("decor", "light", "emitter", "camera_zone", "secret_area")
+               and outremonde_om_objets.touche(place, o["rect"])), None)
+    if on or not any(s[1] == R.F * T and s[0] <= place[0] and place[0] + place[2] <= s[0] + s[2] for s in solids):
+        sys.exit("%s: the tablet %s (column %d) %s. What is delivered never moves: change what the room lays there.\n"
+                 "Nothing was written." % (R.id, power, col, "has %s on its place" % on["type"] if on else "has no floor under it"))
+    L.solid(x + 4, R.F - 2, x + 10, R.F, "ruin_stone")
+    # One tile lower than in room_sanctuaire: walking over the stone takes it (the first tablet met is never passed under).
+    L.power(x + 7, R.F - 3.5, power, text)
+    L.decor("ruin_pillar", x + 2, R.F, "bg_decor")
+    L.light(x + 7, R.F - 5, "#59e3ff", 160, 0.12)
+    L.emitter(x, R.F - 12, x + 14, R.F, "abyss_motes", 1.5)
+
+
+petit_sanctuaire(rooms[ONDE[0]], ONDE[1], "wave", "L'Onde énergétique : frappe les ennemis de loin, sans t'en approcher.")
 
 meta = d["metadata"]
 meta["outremonde"] = {

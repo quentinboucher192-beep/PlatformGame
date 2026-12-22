@@ -236,6 +236,15 @@ def lay(L, rooms, room_of, meta_rooms, cell, seuil):
     if os.path.exists(LIVRES):
         with open(LIVRES, encoding="utf-8") as f:
             livres = shift(json.load(f), 1)
+        # The cell of a delivered recoin is kept: a room laid there would swallow it (its fragments inside a wall,
+        # its hidden room inside another). The generator stops; the grid takes another cell.
+        for r in livres["rooms"]:
+            x, y, w, h = r["rect"]
+            for cx in sorted({int(x // (T * cell[0])), int((x + w - 1) // (T * cell[0]))}):
+                for cy in sorted({int(y // (T * cell[1])), int((y + h - 1) // (T * cell[1]))}):
+                    if (cx, cy) in room_of:
+                        sys.exit("formes: cell r%d_%d is kept for the delivered recoin %s: no room there"
+                                 % (cx - seuil[0], cy - seuil[1], r["id"]))
         W = max(R.x1 for R in rooms.values()) + 2
         H = max(R.y1 for R in rooms.values()) + 2
         grid = Grid(L, W, H)

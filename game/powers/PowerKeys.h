@@ -73,8 +73,12 @@ std::vector<std::string> levelKeyPowers(const LevelData& level, const ContentDat
 /// The base command that uses `key` / `pad` in `base` (its French name), "" if none: moves,
 /// jump, attack, interact, pause, focus mode, ghosts (with the arrows and the d-pad) and the
 /// quick restart (R / Vue). The keys of the power slots never count.
-std::string baseCommandOfKey(const InputBindings& base, SDL_Scancode key);
-std::string baseCommandOfPad(const InputBindings& base, const PadBinding& pad);
+/// `scope`: the commands that count (actionScope) — those of a level; in the Outremonde its own too (powerKeyScope).
+std::string baseCommandOfKey(const InputBindings& base, SDL_Scancode key, uint32_t scope = kScopeRun);
+std::string baseCommandOfPad(const InputBindings& base, const PadBinding& pad, uint32_t scope = kScopeRun);
+/// The commands whose keys stay theirs in `level`: kScopeRun, and kScopeOutremonde in the Outremonde (the wheel of
+/// the forms: « la commande l'emporte » there as for any other command).
+uint32_t powerKeyScope(const LevelData& level);
 
 /// The keys of `powers` (each once, in that order): the player's choice (`playerKeys`, may be
 /// null), else the level's (`levelKeys`), else the power's suggestion. A key of a base command
@@ -82,7 +86,7 @@ std::string baseCommandOfPad(const InputBindings& base, const PadBinding& pad);
 /// the player's choice, then the level's, then the first one in the order keeps it; the other
 /// one gets the first free key of a fixed list. Deterministic.
 PowerKeyMap resolvePowerKeys(const std::vector<std::string>& powers, const ContentDatabase& content, const Json& levelKeys,
-                             const Json* playerKeys, const InputBindings& base);
+                             const Json* playerKeys, const InputBindings& base, uint32_t scope = kScopeRun);
 
 /// One entry of a `powerKeys` object: {"key": …, "pad": …} with what is given.
 Json powerKeyJson(SDL_Scancode key, const PadBinding& pad);

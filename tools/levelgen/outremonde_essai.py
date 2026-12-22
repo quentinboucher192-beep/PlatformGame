@@ -148,7 +148,7 @@ def serie(titre, prefixe, source, g, ref_om, ref_noms):
         for r, c, v, texte in ex.map(lambda c: essai_case(prefixe, source, g, c, ref_om, ref_noms), vs):
             if v is None:
                 impossibles.append(r)
-                attendu = "no way into" in texte
+                attendu = "no way into" in texte or "is kept for the delivered recoin" in texte  # étape 3: outremonde_formes.lay
                 print("%-7s IMPOSSIBLE : %s" % (r, texte))
                 if not attendu:
                     echecs.append(prefixe + r)
@@ -166,11 +166,17 @@ def serie(titre, prefixe, source, g, ref_om, ref_noms):
 # 0. Le monde d'aujourd'hui, à l'octet.
 d0 = bac("aujourdhui")
 code, s = lancer(d0, "--freeze")
-for f in ("data/outremonde/outremonde.json", "tools/levelgen/outremonde_kept.txt"):
-    pareil = not code and lire(os.path.join(d0, f)) == lire(os.path.join(WT, f))
-    print("%s régénéré = celui du dépôt : %s" % (f, pareil))
-    if not pareil:
-        echecs.append(f)
+f = "data/outremonde/outremonde.json"
+pareil = not code and lire(os.path.join(d0, f)) == lire(os.path.join(WT, f))
+print("%s régénéré = celui du dépôt : %s" % (f, pareil))
+if not pareil:
+    echecs.append(f)
+# Avant une livraison, la liste du dépôt attend encore les noms nouveaux : aucun de ceux qu'elle a ne manque.
+avant, apres = gele(WT), gele(d0)
+print("outremonde_kept.txt : %d noms livrés, tous gardés : %s ; à geler à la livraison : %s" % (
+    len(avant), avant.items() <= apres.items(), ", ".join(sorted(apres.keys() - avant.keys())) or "aucun"))
+if not avant.items() <= apres.items():
+    echecs.append("outremonde_kept.txt")
 
 # 1. Une case.
 g0 = grille(SRC)
@@ -242,11 +248,15 @@ sallesm = {r["id"]: r["rect"] for r in m0["metadata"]["outremonde"]["rooms"]}
 rx, ry, rw, rh = sallesm["r1_1"]
 trou = next(((o["rect"][0] - rx) / T, r) for r, (rx, ry, rw, rh) in sallesm.items() for o in m0["objects"]
             if o["type"] == "oneway" and o["rect"][1] == ry + rh and rx <= o["rect"][0] < rx + rw and r not in ("seuil",))
-for quoi, salle, col in (("trappe dessous", trou[1], int(trou[0])), ("dans le mur", "r-5_3", -1)):
+COFFRE, ONDE = '("r1_1", 42, "bois"', 'ONDE = ("r2_1", 17)'
+for quoi, f, ancien, nouveau in (("trappe dessous", "outremonde_om_objets.py", COFFRE, '("%s", %d, "bois"' % (trou[1], int(trou[0]))),
+                                 ("dans le mur", "outremonde_om_objets.py", COFFRE, '("r-5_3", -1, "bois"'),
+                                 ("tablette sur un tertre", "outremonde.py", ONDE, 'ONDE = ("r2_1", 8)')):
     d = bac("arret_" + quoi.replace(" ", "_"))
-    p = d + "/tools/levelgen/outremonde_om_objets.py"
+    p = d + "/tools/levelgen/" + f
     t = lire(p)
-    ecrire(p, t.replace('("r1_1", 42, "bois"', '("%s", %d, "bois"' % (salle, col)))
+    assert ancien in t
+    ecrire(p, t.replace(ancien, nouveau))
     code, s = lancer(d)
     ecrit = os.path.exists(d + "/data/outremonde/outremonde.json")
     print("%s : code %d, écrit %s : %s" % (quoi, code, ecrit, s.strip().replace("\n", " ")))

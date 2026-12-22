@@ -328,8 +328,11 @@ public:
     /// GET with the session when logged in. On network failure the last cached answer is
     /// delivered instead, flagged `fromCache` with its age.
     void get(const std::string& pathAndQuery, ApiCallback cb, bool useCache = true);
-    /// `timeoutMs`: 0 = the default (15 s); long server operations (backups) give more.
-    void send(const std::string& method, const std::string& path, const Json& body, ApiCallback cb, int timeoutMs = 0);
+    /// `timeoutMs`: 0 = the default (15 s); long server operations (backups) give more. `cancel` (optional): setting it
+    /// to true withdraws the request (a challenge run whose challenge changed meanwhile): one that has not left yet never
+    /// leaves, one on its way is stopped as soon as possible; its callback then receives NetError::Cancelled.
+    void send(const std::string& method, const std::string& path, const Json& body, ApiCallback cb, int timeoutMs = 0,
+              std::shared_ptr<std::atomic<bool>> cancel = nullptr);
     /// The same with a body already written out as JSON text (2.55: the copy of the progression,
     /// written out off the main thread).
     void sendJsonText(const std::string& method, const std::string& path, std::string json, ApiCallback cb, int timeoutMs = 0);
@@ -396,7 +399,7 @@ public:
 
 private:
     void call(const std::string& method, const std::string& path, std::string body, const std::string& contentType, bool auth,
-              ApiCallback cb, bool retried = false, int timeoutMs = 0);
+              ApiCallback cb, bool retried = false, int timeoutMs = 0, std::shared_ptr<std::atomic<bool>> cancel = nullptr);
     void withRefresh(std::function<void(const ApiResult&)> then);
     /// getBinary / getFile: `to` empty keeps the body in memory.
     void fetchBinary(const std::string& path, std::filesystem::path to, std::function<void(const HttpResponse&)> cb, size_t maxBytes,

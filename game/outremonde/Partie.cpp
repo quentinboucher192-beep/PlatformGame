@@ -24,7 +24,8 @@ std::string Chute::id() const { return std::format("sac_{}_{}", static_cast<int>
 
 Json Etat::toJson() const {
     Json j{{"version", 1}, {"vies", vies}, {"bourse", bourse}, {"ramasses", ramasses}, {"coeurs", coeurs},
-           {"sante", sante}, {"rapide", rapide}, {"cases", sac.taille()}, {"sac", sac.toJson()}};
+           {"sante", sante}, {"rapide", rapide}, {"cases", capacite}, {"sac", sac.toJson()}};
+    if (sac.taille() > capacite) j["tenues"] = sac.taille();  // slots lent, or still holding something once taken back
     Json drops = Json::array();
     for (const Chute& c : chutes) {
         Json piles = Json::array();
@@ -35,6 +36,8 @@ Json Etat::toJson() const {
     j["chutes"] = std::move(drops);
     if (annonce) j["annonce"] = annonce;
     if (auSeuil) j["au_seuil"] = true;
+    if (!cartes.empty()) j["cartes"] = cartes;
+    if (camp) j["camp"] = {{"x", campX}, {"y", campY}};
     return j;
 }
 
@@ -58,8 +61,10 @@ Etat Etat::fromJson(const Json& j, int shards) {
     e.sante = static_cast<int>(whole("sante", 0, 0, kCoeursMax));
     if (const Json r = jfield(j, "rapide"); r.is_string())
         if (const Objet* o = cat.objet(r.get<std::string>()); o && !o->usage.empty()) e.rapide = o->id;
-    const int cases = static_cast<int>(whole("cases", kSacCases, kSacCases, kSacMax));
-    e.sac = Conteneur::fromJson(cat, jfield(j, "sac"), cases);
+    e.capacite = static_cast<int>(whole("cases", kSacCases, kSacCases, kSacMax));
+    e.sac = Conteneur::fromJson(cat, jfield(j, "sac"), static_cast<int>(whole("tenues", e.capacite, e.capacite, kSacMax)));
+    e.sac.ouvertes = e.capacite;  // until a bonus is lent again (Partie::bonusCases)
+    e.sac.resserrer();
     if (const Json drops = jfield(j, "chutes"); drops.is_array())
         for (const Json& d : drops) {
             const Json x = jfield(d, "x"), y = jfield(d, "y"), piles = jfield(d, "piles");
@@ -78,12 +83,43 @@ Etat Etat::fromJson(const Json& j, int shards) {
         }
     e.annonce = static_cast<int>(whole("annonce", 0, 0, 3));
     e.auSeuil = jget<bool>(j, "au_seuil", false);
+    if (const Json maps = jfield(j, "cartes"); maps.is_array())
+        for (const Json& m : maps)
+            if (m.is_string() && e.cartes.size() < kCartesMax && m.get<std::string>().size() <= 64 &&
+                std::find(e.cartes.begin(), e.cartes.end(), m.get<std::string>()) == e.cartes.end())
+                e.cartes.push_back(m.get<std::string>());
+    if (const Json camp = jfield(j, "camp"); camp.is_object()) {
+        const Json x = jfield(camp, "x"), y = jfield(camp, "y");
+        if (x.is_number() && y.is_number()) {
+            e.campX = x.get<float>();
+            e.campY = y.get<float>();
+            e.camp = std::isfinite(e.campX) && std::isfinite(e.campY) && std::abs(e.campX) <= 1.0e7f && std::abs(e.campY) <= 1.0e7f;
+        }
+    }
     return e;
 }
 
 // ---------------------------------------------------------------------------------------------------------- the rules
 
 int Partie::coeursMax() const { return std::clamp(kCoeursDepart + receptacles_ + etat.coeurs, 1, kCoeursMax); }
+
+int Partie::capaciteSac() const { return std::min(etat.capacite + bonus_, kSacMax); }
+
+void Partie::bonusCases(int n) {
+    n = std::clamp(n, 0, kSacMax - kSacCases);
+    if (n == bonus_) return;
+    bonus_ = n;
+    regleSac();
+}
+
+void Partie::regleSac() {
+    Conteneur& sac = etat.sac;
+    const int cap = capaciteSac();
+    const int before = sac.taille(), open = sac.ouvertes;
+    sac.agrandir(cap);
+    sac.ouvertes = cap;
+    if (sac.resserrer() || sac.taille() != before || open != cap) modifie_ = true;
+}
 
 bool Partie::prendModifie() {
     const bool m = modifie_;
@@ -104,7 +140,21 @@ void Partie::surOrdre(Ordre premier, Ordre dernier, Ordonne f) {
 void Partie::regleCoeurs(GameWorld& w) {
     Player& p = w.player();
     // A crystal heart taken raised Player::bonusHealth itself (CollectibleEntity): counted, then the cap.
-    if (p.bonusHealth > bonusAttendu_) receptacles_ += p.bonusHealth - bonusAttendu_;
+    for (int n = p.bonusHealth - bonusAttendu_; n > 0; --n) {
+        // Étape 3 (two hearts wait behind Mini's pipes): one taken past the ten gives a life, as four fragments do.
+        const bool full = kCoeursDepart + receptacles_ + etat.coeurs >= kCoeursMax;
+        ++receptacles_;
+        if (!full) continue;
+        if (etat.vies < kViesMax) {
+            ++etat.vies;
+            w.playSound("sounds/heart_pickup.wav", 0.9f, 1.25f);
+            w.particles().emit("heal_hearts", p.center(), 1.0f);
+            dire(w, std::format("Tu as déjà {} cœurs : ce cœur de cristal devient une vie.", kCoeursMax), 3.4f);
+        } else {
+            dire(w, std::format("Tu as déjà {} cœurs et {} vies.", kCoeursMax, kViesMax), 3.4f);
+        }
+        modifie_ = true;
+    }
     bonusAttendu_ = coeursMax() - p.config().maxHealth;
     p.bonusHealth = bonusAttendu_;
     p.health = std::min(p.health, p.maxHealth());
@@ -119,6 +169,14 @@ void Partie::demarrer(GameWorld& w, int receptacles) {
     suite_ = Suite::Aucune;
     mourante_ = false;
     solConnu_ = false;
+    salles_ = Layout::of(w.level());
+    regleSac();
+    if (etat.camp && !etat.auSeuil) {
+        // The portable balise brought her back (GameScene::outremondePrepare): it is used up.
+        etat.camp = false;
+        modifie_ = true;
+        if (etat.annonce != 1) w.hint("Balise portable : te revoici où tu l'avais posée.", 4.0f);
+    }
     if (etat.annonce == 1) {
         w.hint(etat.vies > 1 ? std::format("Plus de cœurs : une vie en moins. Il t'en reste {}.", etat.vies)
                              : std::string("Plus de cœurs : une vie en moins. C'est ta dernière."),
@@ -238,6 +296,21 @@ Conteneur* Partie::conteneur(uint8_t lequel) {
     return nullptr;
 }
 
+namespace {
+/// Étape 3: where a form stands, Nova herself would stand too — her own box has room there, on a ground that carries
+/// her (not a pipe one tile high, not a wire). She is herself: always.
+bool tientNova(const GameWorld& w, const Player& p, float dx = 0.0f) {
+    if (p.forme() == Forme::Nova) return true;
+    const Rect nova = Rect::fromBottomCenter(p.feet() + Vec2{dx, 0.0f}, p.baseConfig().size);
+    const MoveOptions hers;  // no form: a crack is a wall, a wire is nothing
+    return !w.physics().overlapsSolid(nova, hers) && w.physics().groundBelow(nova, hers) != nullptr;
+}
+}  // namespace
+
+bool Partie::aMontrer(const std::string& region) const {
+    return std::count_if(salles_.rooms.begin(), salles_.rooms.end(), [&](const Room& r) { return r.region == region && r.kind != "cachee"; }) > 1;
+}
+
 bool Partie::utiliser(GameWorld& w, uint8_t lequel, int slot) {
     Conteneur* c = conteneur(lequel);
     if (lequel != kSac || !c || slot < 0 || slot >= c->taille()) return false;  // only what she carries
@@ -316,6 +389,64 @@ bool Partie::utiliser(GameWorld& w, uint8_t lequel, int slot) {
         w.playSound("sounds/freeze.wav", at, 0.7f, 1.0f);
         w.flash({159, 232, 255, 255}, 0.12f);
         dire(w, "Fiole de givre : les ennemis proches gèlent.");
+    } else if (u == "poche") {
+        if (etat.capacite >= kSacMax) {
+            dire(w, "Le sac a déjà toutes ses cases.");
+            return false;
+        }
+        etat.capacite = std::min(etat.capacite + kPocheCases, kSacMax);
+        if (--pile.n <= 0) pile = {};  // before the bag grows: `pile` is one of its slots
+        regleSac();
+        w.playSound("sounds/collect_shard.wav", 0.8f, 0.7f);
+        dire(w, std::format("Poche de sac : le sac a {} cases.", capaciteSac()));
+        modifie_ = true;
+        return true;
+    } else if (u == "carte") {
+        const int room = salles_.roomAt(p.center());
+        const std::string region = room >= 0 ? salles_.rooms[static_cast<size_t>(room)].region : std::string();
+        if (region.empty() || etat.cartes.size() >= kCartesMax) return false;
+        if (std::find(etat.cartes.begin(), etat.cartes.end(), region) != etat.cartes.end()) {
+            dire(w, "Tu as déjà lu la carte de cette région.");
+            return false;
+        }
+        if (!aMontrer(region)) {
+            dire(w, "Rien à montrer ici : lis cette carte dans la région à découvrir.");
+            return false;
+        }
+        etat.cartes.push_back(region);
+        w.playSound("sounds/collect_shard.wav", 0.8f, 1.1f);
+        dire(w, "Carte de région : ses salles sont sur la carte de la pause (pas les cachées).", 3.6f);
+    } else if (u == "balise") {
+        if (!p.grounded()) {
+            dire(w, "La balise portable se pose les pieds au sol.");
+            return false;
+        }
+        if (etat.camp && std::abs(p.feet().x - etat.campX) <= 16.0f && std::abs(p.feet().y - etat.campY) <= 16.0f) {
+            dire(w, "Une balise portable est déjà posée ici.");
+            return false;
+        }
+        // A moving platform or a frozen enemy will not be there at the next return.
+        if (const Collider* ground = w.physics().get(p.groundCollider()); ground && ground->dynamic) {
+            dire(w, "La balise portable se pose sur un sol qui ne bouge pas.");
+            return false;
+        }
+        // Set by a form where Nova has no room (a pipe, a crack, a wire): she comes back as herself — in the rock.
+        // Flush against a wall she is wider than the form: a little to a side, as Player::takeForme places her.
+        const float grow = std::max(0.0f, (p.baseConfig().size.x - p.box.w) * 0.5f) + 0.01f;
+        float dx = 0.0f;
+        if (!tientNova(w, p)) {
+            dx = tientNova(w, p, grow) ? grow : -grow;
+            if (!tientNova(w, p, dx)) {
+                dire(w, "La balise portable se pose là où tu tiens sous ta propre forme.");
+                return false;
+            }
+        }
+        etat.camp = true;
+        etat.campX = p.feet().x + dx;
+        etat.campY = p.feet().y;
+        w.playSound("sounds/collect_orb.wav", p.center(), 0.8f, 0.8f);
+        w.particles().emit("energy_gain", p.center(), 1.0f);
+        dire(w, "Balise portable posée : ton prochain retour se fera ici, une seule fois.", 3.6f);
     } else {
         return false;  // nothing to use (a key, a material, a piece of furniture)
     }
@@ -329,6 +460,21 @@ bool Partie::acheter(GameWorld& w, int boutique, int article) {
     const Boutique& b = cat_.boutiques()[static_cast<size_t>(boutique)];
     const Objet* o = article >= 0 && article < static_cast<int>(b.articles.size()) ? cat_.objet(b.articles[static_cast<size_t>(article)]) : nullptr;
     if (!o || o->prix <= 0 || !o->pret) return false;
+    if (o->usage == "poche" && etat.capacite + kPocheCases * etat.sac.compte(o->id) >= kSacMax) {
+        // A pocket that could never be used is not sold: the shards stay in the purse.
+        dire(w, etat.capacite >= kSacMax ? "Le sac a déjà toutes ses cases." : "Tu portes déjà les poches qu'il te faut : utilise-les depuis le sac.");
+        return false;
+    }
+    if (o->usage == "carte") {
+        // Nor a map with no region left to read it in.
+        const auto left = std::count_if(salles_.regions.begin(), salles_.regions.end(), [&](const Region& r) {
+            return aMontrer(r.id) && std::find(etat.cartes.begin(), etat.cartes.end(), r.id) == etat.cartes.end();
+        });
+        if (etat.sac.compte(o->id) >= left) {
+            dire(w, "Tu as déjà la carte de chaque région à découvrir.");
+            return false;
+        }
+    }
     if (etat.bourse < o->prix) {
         dire(w, "Pas assez d'éclats.");
         return false;
@@ -354,6 +500,8 @@ void Partie::ordre(GameWorld& w, uint32_t command) {
             Conteneur* de = conteneur(k.c >> 4);
             Conteneur* vers = conteneur(k.c & 15u);
             if (de && vers && de->deplacer(cat_, k.a, *vers, k.b)) modifie_ = true;
+            else if (de && vers && k.b < vers->taille() && k.b >= vers->accueil()) dire(w, "Case en trop : on peut la vider, rien n'y entre.");
+            else if (de && vers && k.a < de->taille() && k.a >= de->accueil()) dire(w, "Pose-le dans une case libre : rien n'entre dans une case en trop.");
             return;
         }
         case Ordre::Trier:
@@ -386,7 +534,11 @@ void Partie::mort(GameWorld& w) {
     const Vec2 at = solConnu_ ? dernierSol_ : p.feet();
     if (etat.sac.retirer("plume", 1)) {
         // The phoenix feather: she rises where she stood, with one heart; no life is lost.
+        const Forme fell = p.forme();
         p.spawn(w, at, p.facing < 0.0f, true);
+        // Étape 3: fallen in a form where Nova herself has no room (a pipe, with no ground of hers known): that form again.
+        if (fell != Forme::Nova && w.physics().overlapsSolid(p.box, p.moveOptions()) && p.takeForme(w, fell, true))
+            w.emit(formeInfo(fell).id, "forme");
         p.setInvulnerable(2.5f);  // as GameWorld::practiceRespawnNow: what felled her may still stand there
         p.health = 1;
         w.particles().emit("heal_hearts", p.center(), 1.0f);
@@ -401,6 +553,7 @@ void Partie::mort(GameWorld& w) {
         suite_ = Suite::Balise;
     } else {
         // The last life: the bag stays where she fell, half the purse is lost, and she wakes at the Seuil.
+        etat.camp = false;  // a portable balise set does not outlive it
         Chute c;
         c.x = at.x;
         c.y = at.y;
@@ -433,12 +586,13 @@ void Partie::mort(GameWorld& w) {
 void Partie::apresPas(GameWorld& w, const InputFrame& f) {
     Player& p = w.player();
     regleCoeurs(w);
+    if (etat.sac.taille() > capaciteSac() && etat.sac.resserrer()) modifie_ = true;  // a slot « en trop » emptied goes
     if (p.alive()) convertirFragments(w);  // the ones a bag taken back brought, or a save kept
     if (const int s = w.stats().shards; s != eclatsVus_) {
         gagnerEclats(w, s - eclatsVus_);
         eclatsVus_ = s;
     }
-    if (p.alive() && p.grounded()) {
+    if (p.alive() && p.grounded() && tientNova(w, p)) {
         dernierSol_ = p.feet();
         solConnu_ = true;
     }
@@ -455,7 +609,8 @@ void Partie::apresPas(GameWorld& w, const InputFrame& f) {
     }
     // The quick object: Haut + Interagir, when nothing stands there to interact with.
     if (!(f.command & InputFrame::kCommandStill) && pressed(f, Action::Interact) && (f.moveY <= -64 || held(f, Action::MoveUp)) && p.alive() &&
-        !w.nearestInteractable() && !etat.rapide.empty() && suite_ == Suite::Aucune) {
+        !w.nearestInteractable() && !etat.rapide.empty() && suite_ == Suite::Aucune && !p.formes().wheel &&
+        !(f.released & (1u << InputFrame::kFormBit))) {  // nor in the step that closes the wheel: its direction was the wheel's
         const std::vector<Pile>& cases = etat.sac.cases;
         const auto it = std::find_if(cases.begin(), cases.end(), [&](const Pile& c) { return !c.vide() && c.id == etat.rapide; });
         if (it != cases.end()) utiliser(w, kSac, static_cast<int>(it - cases.begin()));

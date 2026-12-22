@@ -57441,6 +57441,86 @@
    "props": {
     "message": "Un recoin que seule Mini atteint !"
    }
+  },
+  {
+   "id": "o3450",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    8400.0,
+    1248.0,
+    96.0,
+    32.0
+   ],
+   "props": {
+    "material": "ruin_stone"
+   }
+  },
+  {
+   "id": "tablette_2688_1224",
+   "type": "power_unlock",
+   "layer": "gameplay",
+   "rect": [
+    8436.0,
+    1212.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "power": "wave",
+    "message": "L'Onde énergétique : frappe les ennemis de loin, sans t'en approcher."
+   }
+  },
+  {
+   "id": "o3452",
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    8356.0,
+    1216.0,
+    24.0,
+    64.0
+   ],
+   "props": {
+    "sprite": "ruin_pillar",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "id": "o3453",
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    8440.0,
+    1192.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#59e3ff",
+    "radius": 160,
+    "flicker": 0.12,
+    "bloom": true
+   }
+  },
+  {
+   "id": "o3454",
+   "type": "emitter",
+   "layer": "gameplay",
+   "rect": [
+    8336.0,
+    1088.0,
+    224.0,
+    192.0
+   ],
+   "props": {
+    "effect": "abyss_motes",
+    "rate": 1.5
+   }
   }
  ],
  "events": [

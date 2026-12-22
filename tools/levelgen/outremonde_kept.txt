@@ -472,4 +472,5 @@ objet_5008_3820 om_objet
 objet_6112_3180 om_objet
 objet_688_1260 om_objet
 tablette_-1712_2488 power_unlock
+tablette_2688_1224 power_unlock
 tablette_3888_3128 power_unlock

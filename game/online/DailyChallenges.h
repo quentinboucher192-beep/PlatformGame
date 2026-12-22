@@ -10,6 +10,7 @@
 // session are there, never blocking the main thread).
 
 #include <array>
+#include <atomic>
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -466,6 +467,16 @@ private:
     std::map<std::string, ChallengeTierCounts> tierCounts_;  // 2.60: from the calendar
     std::string firstMonth_;
     bool sending_ = false;
+    /// The declaration on its way (POST …/runs or …/attempts, from sendNext() to its answer): whose it is, and what
+    /// withdraws it. When its challenge changes meanwhile (forgetFormerVersion) the run is refused and its request
+    /// cancelled: one that has not left yet never leaves; one already with the server may have been taken there, but
+    /// whatever is answered the run stays refused here and its replay is never sent (never verified, never ranked).
+    struct Declaring {
+        std::string attemptId;
+        bool attempt = false;
+        std::shared_ptr<std::atomic<bool>> cancel;
+    };
+    Declaring declaring_;
     bool wasOffline_ = false;
     float sendTimer_ = 2.0f;
     float mineTimer_ = 0.0f;

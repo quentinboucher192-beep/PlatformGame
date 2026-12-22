@@ -163,7 +163,7 @@ def aieule_racine():
     d = enemy("aieule_racine", "L'Aïeule-Racine",
               "Le plus vieil arbre de l'Outremonde : elle dort sous son manteau de feuilles, et toute la forêt pendue "
               "pousse de sa sève.",
-              "miniboss", [58, 66], 130, attacks, movement="guard", speed=40, chase=1.2, contact=2, knockback=1,
+              "miniboss", [58, 66], 60, attacks, movement="guard", speed=40, chase=1.2, contact=2, knockback=1,
               detect=360, attack_range=150, lose=2000, preferred=150, mult={"charge_shot": 1.2, "wave": 1.2},
               score=5000, drops=[health(1.0), energy(1.0)], light=AMBER, radius=110,
               sounds=sounds(death="boss_roar", alert="boss_roar"), los=False)
@@ -297,7 +297,7 @@ def ver_conduits():
     d = enemy("ver_conduits", "Le Ver des conduits",
               "Le plus vieux locataire des tuyaux : chacun de ses anneaux est un raccord avalé, et sa tarière a creusé "
               "tous les passages.",
-              "miniboss", [120, 44], 150, attacks, movement="guard", speed=46, chase=1.2, contact=2, knockback=1,
+              "miniboss", [120, 44], 70, attacks, movement="guard", speed=46, chase=1.2, contact=2, knockback=1,
               detect=360, attack_range=170, lose=2000, preferred=150, mult={"charge_shot": 1.2, "impulse": 1.2},
               score=6000, drops=[health(1.0), energy(1.0)], light=PILOT, radius=110,
               sounds=sounds(death="boss_roar", alert="boss_roar"), los=False)

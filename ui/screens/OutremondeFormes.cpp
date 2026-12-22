@@ -73,9 +73,8 @@ void piece(Renderer& r, const Scroll& sc, const char* name, Vec2 c, float size, 
     r.drawTexture(*sc.tex, &src, {std::round(c.x - size * 0.5f), std::round(c.y - size * 0.5f), size, size}, tint);
 }
 
-std::string wheelKeys(const InputManager& in) {
-    return std::format("Direction : choisir · relâcher {} : prendre la forme · sans direction : Nova", Glyphs::keyAndButton(in, Action::Form));
-}
+constexpr float kPointerShow = 2.5f;  // as a film's (BossStoryScene)
+constexpr int kMouseWait = 120;       // steps: a second
 
 }  // namespace
 
@@ -101,27 +100,100 @@ InputFrame FormesHud::frame(InputFrame f, const PlayerInput& in, const Player& p
     const bool keyHeld = in.held[static_cast<int>(Action::Form)];
     if (!keyHeld) mute_ = false;
     if (!mute_) f = f.withForm(in);
-    const bool open = p.formes().wheel;
-    if (phase_ == Phase::Point) {
-        // The form clicked: its direction with Form held (the wheel points it), then Form let go.
-        const Vec2 d = formeInfo(pick_).dir;
-        f.held |= bit;
-        if (!open) f.pressed |= bit;
+    const outremonde::FormeState& fs = p.formes();
+    const bool open = fs.wheel;
+    aim_ = outremonde::wheelPoint(in.move.x, in.move.y);
+    // The direction of a form in this frame; Nova: none, and Form pressed again when another form is still pointed.
+    const auto point = [&](Forme to) {
+        const Vec2 d = formeInfo(to).dir;
         f.moveX = InputFrame::quantize(d.x);
         f.moveY = InputFrame::quantize(d.y);
-        if (open) phase_ = Phase::Release;  // pointed at this step; else the wheel only opens now: pointed at the next
-    } else if (phase_ == Phase::Release) {
-        f.held &= ~bit;
-        f.pressed &= ~bit;
-        f.released |= bit;
+        if (to == Forme::Nova && open && fs.point != 0) f.pressed |= bit;
+    };
+    const auto drop = [&] {
         phase_ = Phase::None;
-        sticky_ = false;
+        sticky_ = opened_ = false;
         mute_ = keyHeld;
-    } else if (sticky_) {
+    };
+    if (tap_) {  // asked where the wheel cannot open: the simulation shows its refusal
+        tap_ = false;
+        if (!open) f.pressed |= bit;
+    }
+    if (phase_ == Phase::Point) {
+        if (open && fs.point == static_cast<uint8_t>(pick_)) {
+            // The simulation points it (seen in its own state): Form let go on it.
+            point(pick_);
+            f.held &= ~bit;
+            f.pressed &= ~bit;
+            f.released |= bit;
+            drop();
+        } else if (++wait_ > kMouseWait || (!open && !p.formeWheelAllowed())) {
+            drop();  // a blow closed the wheel meanwhile: nothing changes
+        } else {
+            f.held |= bit;
+            if (!open) f.pressed |= bit;
+            point(pick_);
+        }
+        return f;
+    }
+    if (sticky_) {
+        if (open) opened_ = true;
+        if (!open && (opened_ || !p.formeWheelAllowed())) {
+            // A blow closed it, or it cannot open here: the mouse lets go, the refusal shows.
+            drop();
+            f.pressed |= bit;
+            return f;
+        }
         f.held |= bit;
         if (!open) f.pressed |= bit;
     }
+    // The form under the pointer is the one pointed (Form let go, or a click, takes it).
+    if (open && hover_ >= 0 && fs.owns(static_cast<Forme>(hover_))) point(static_cast<Forme>(hover_));
     return f;
+}
+
+void FormesHud::close(Forme on) {
+    pick_ = on;
+    phase_ = Phase::Point;
+    wait_ = 0;
+}
+
+void FormesHud::askBadge(const Player& p) {
+    if (phase_ != Phase::None) return;
+    if (p.formes().wheel) {
+        close(p.formes().current());  // clicked again: closed as it was
+    } else if (sticky_) {
+        sticky_ = opened_ = false;  // asked a moment ago, not open yet: dropped
+    } else if (p.formeWheelAllowed()) {
+        sticky_ = true;
+        opened_ = false;
+    } else {
+        tap_ = true;  // nothing is armed: the simulation shows its refusal
+    }
+}
+
+void FormesHud::askForme(const Player& p, Forme f) {
+    if (phase_ == Phase::None && p.formes().wheel && f != Forme::Count && p.formes().owns(f)) close(f);
+}
+
+void FormesHud::askOutside(const Player& p) {
+    if (phase_ == Phase::None && sticky_ && p.formes().wheel) close(p.formes().current());
+}
+
+void FormesHud::interrupt(const Player& p) {
+    hover_ = -1;
+    tap_ = false;
+    if (p.formes().wheel) {
+        close(p.formes().current());
+        sticky_ = opened_ = false;
+    } else {
+        reset();
+    }
+}
+
+std::string FormesHud::keysOf(const InputManager& in, bool byMouse) {
+    if (byMouse) return "Cliquer une forme : la prendre · cliquer ailleurs : fermer la roue";
+    return std::format("Direction : choisir · relâcher {} : prendre la forme · sans direction : Nova", Glyphs::keyAndButton(in, Action::Form));
 }
 
 std::string FormesHud::nameOf(Forme f, bool owned) { return owned ? formeInfo(f).name : "Forme inconnue"; }
@@ -149,11 +221,20 @@ FormesHud::Layout FormesHud::layout(UIContext& ui, Forme shown, bool owned, cons
     const float titleH = ui.text().measure(title, FontFace::Bold, ui.s(l.titleFont)).y;
     const std::string name = nameOf(shown, owned);
     l.nameFont = ui.fitFont(name, FontFace::Bold, 24.0f, textW);
-    const float nameH = ui.text().measure(name, FontFace::Bold, ui.s(l.nameFont)).y;
-    const float opensH = ui.text().measureWrapped(opensOf(shown, owned), FontFace::Body, ui.s(16), textW).y;
-    const std::string limit = limitOf(shown, owned);
-    const float limitH = limit.empty() ? 0.0f : ui.text().measureWrapped(limit, FontFace::Body, ui.s(16), textW).y;
-    const float keysH = ui.text().measureWrapped(keysText, FontFace::Body, ui.s(13), textW).y;
+    // The room of the longest text of each line, whatever form is shown: the discs never move with the form
+    // under the pointer (what is drawn is what the mouse is tested against).
+    float nameH = 0.0f, opensH = 0.0f, limitH = 0.0f, keysH = ui.text().measureWrapped(keysText, FontFace::Body, ui.s(13), textW).y;
+    for (int i = 0; i < kFormes; ++i)
+        for (const bool own : {true, false}) {
+            const Forme f = static_cast<Forme>(i);
+            const std::string n = nameOf(f, own);
+            nameH = std::max(nameH, ui.text().measure(n, FontFace::Bold, ui.s(ui.fitFont(n, FontFace::Bold, 24.0f, textW))).y);
+            opensH = std::max(opensH, ui.text().measureWrapped(opensOf(f, own), FontFace::Body, ui.s(16), textW).y);
+            if (const std::string lim = limitOf(f, own); !lim.empty())
+                limitH = std::max(limitH, ui.text().measureWrapped(lim, FontFace::Body, ui.s(16), textW).y);
+        }
+    for (const bool byMouse : {true, false})
+        keysH = std::max(keysH, ui.text().measureWrapped(keysOf(ui.input(), byMouse), FontFace::Body, ui.s(13), textW).y);
     const float gap = ui.s(8), pad = roll + ui.s(8);
     const float wheelH = (ring + l.cell) * 2.0f;
     const float total = pad + titleH + gap + wheelH + gap + nameH + gap + opensH + (limitH > 0.0f ? gap + limitH : 0.0f) + gap + keysH + pad;
@@ -213,21 +294,36 @@ void FormesHud::drawForme(UIContext& ui, Forme f, Vec2 c, float radius, bool own
     r.drawTexture(*set->texture, &src, dst, Color{255, 255, 255, a8(255)});
 }
 
-void FormesHud::draw(UIContext& ui, const Player& p, const std::vector<Rect>& taken, bool allowed) {
+void FormesHud::draw(UIContext& ui, const Player& p, const std::vector<Rect>& taken, bool allowed, bool badgeShown) {
     time_ += ui.dt();
     badge_ = {};
     wheelShown_ = false;
+    hover_ = -1;
     const outremonde::FormeState& fs = p.formes();
     if (!fs.any()) {
         reset();
+        pointer_ = 0.0f;
         return;
     }
-    if (!allowed) reset();
+    if (!allowed) interrupt(p);
+    {  // The pointer shows a moment after the mouse moved (where it was when the visit opened is not a move).
+        const InputManager& in = ui.input();
+        if (!pointerSeen_) {
+            pointerSeen_ = true;
+            lastMouse_ = in.mousePos();
+        }
+        if (in.mouseMovedThisFrame() || in.mousePos() != lastMouse_ || in.mousePressed(1)) {
+            lastMouse_ = in.mousePos();
+            pointer_ = kPointerShow;
+        } else {
+            pointer_ = std::max(0.0f, pointer_ - ui.dt());
+        }
+    }
     const float W = ui.screenW(), H = ui.screenH();
     const Forme cur = fs.current();
 
     // ------------------------------------------------------------------ the badge: « Forme : Mini », how to change it
-    {
+    if (badgeShown) {
         const std::string title = std::format("Forme : {}", formeInfo(cur).name);
         const std::string hint = Glyphs::keyAndButton(ui.input(), Action::Form) + " + direction";
         const float disc = ui.s(20), pad = ui.s(8), gap = ui.s(8);
@@ -274,7 +370,7 @@ void FormesHud::draw(UIContext& ui, const Player& p, const std::vector<Rect>& ta
             ui.text().draw(title, {tx, ty}, style(ui, titleFont, kInk, FontFace::Bold));
             ui.text().draw(hint, {tx, ty + ts.y + ui.s(2)}, style(ui, hintFont, kInkSoft));
             badge_ = box;
-            if (clicked && phase_ == Phase::None) sticky_ = !sticky_ && !fs.wheel;
+            if (clicked) askBadge(p);
         }
     }
 
@@ -282,15 +378,22 @@ void FormesHud::draw(UIContext& ui, const Player& p, const std::vector<Rect>& ta
     if (!fs.wheel) return;
     wheelShown_ = true;
     Forme shown = static_cast<Forme>(fs.point);
-    const std::string keys = wheelKeys(ui.input());
-    // The mouse over a disc shows it; a click takes it (through the frames).
-    const Layout probe = layout(ui, shown, true, keys);
+    // A direction held towards a form she has not won: the wheel says so (the simulation points nothing).
+    if (aim_ != Forme::Nova && !fs.owns(aim_)) shown = aim_;
+    const std::string keys = keysOf(ui.input(), sticky_);
+    // The mouse over a disc shows it (the frames point it); a click takes it. The discs stand at the same places
+    // whatever form is shown (layout()).
+    Layout l = layout(ui, shown, fs.owns(shown), keys);
     int hoveredForme = -1;
-    for (int i = 0; i < kFormes; ++i)
-        if (distance(ui.input().mousePos(), probe.at[static_cast<size_t>(i)]) <= probe.cell && ui.usingPointer()) hoveredForme = i;
-    if (hoveredForme >= 0) shown = static_cast<Forme>(hoveredForme);
+    if (allowed && ui.usingPointer())
+        for (int i = 0; i < kFormes; ++i)
+            if (distance(ui.input().mousePos(), l.at[static_cast<size_t>(i)]) <= l.cell) hoveredForme = i;
+    if (hoveredForme >= 0 && static_cast<Forme>(hoveredForme) != shown) {
+        shown = static_cast<Forme>(hoveredForme);
+        l = layout(ui, shown, fs.owns(shown), keys);
+    }
+    hover_ = hoveredForme;
     const bool shownOwned = fs.owns(shown);
-    const Layout l = layout(ui, shown, shownOwned, keys);
     ui.r().fillRect({0, 0, W, H}, Color{6, 6, 18, 120});
     const Scroll& sc = scroll();
     if (sc.ok()) {
@@ -323,21 +426,12 @@ void FormesHud::draw(UIContext& ui, const Player& p, const std::vector<Rect>& ta
     }
     ui.text().draw(nameOf(shown, shownOwned), {l.name.center().x, l.name.y}, style(ui, l.nameFont, kInk, FontFace::Bold, Align::Center));
     ui.labelWrapped(opensOf(shown, shownOwned), l.opens.pos(), l.opens.w, 16, shownOwned ? kInkGreen : kInkSoft);
-    if (l.limit.h > 0.0f) ui.labelWrapped(limitOf(shown, shownOwned), l.limit.pos(), l.limit.w, 16, kInkRed);
+    if (const std::string lim = limitOf(shown, shownOwned); !lim.empty()) ui.labelWrapped(lim, l.limit.pos(), l.limit.w, 16, kInkRed);
     ui.labelWrapped(keys, l.keys.pos(), l.keys.w, 13, kInkSoft);
-    if (!allowed || phase_ != Phase::None) return;
-    if (ui.input().mousePressed(1)) {
-        if (hoveredForme >= 0 && fs.owns(static_cast<Forme>(hoveredForme))) {
-            // Nova (the centre) with a form already pointed by the keys: the wheel only takes what is pointed, so the
-            // click closes it on what it shows; else the form clicked.
-            pick_ = static_cast<Forme>(hoveredForme);
-            phase_ = pick_ == Forme::Nova ? Phase::Release : Phase::Point;
-        } else if (hoveredForme < 0 && !l.panel.contains(ui.input().mousePos()) && sticky_) {
-            // Outside: closed as it was (the form she is in pointed again; Nova: nothing to point).
-            pick_ = cur;
-            phase_ = cur == Forme::Nova && fs.point == 0 ? Phase::Release : Phase::Point;
-        }
-    }
+    if (!allowed || !ui.input().mousePressed(1)) return;
+    const Vec2 m = ui.input().mousePos();
+    if (hoveredForme >= 0) askForme(p, static_cast<Forme>(hoveredForme));
+    else if (!(badge_.w > 0.0f && badge_.contains(m))) askOutside(p);  // anywhere else, the scroll included (the badge closes it itself, at the click's end)
 }
 
 }  // namespace cosmic

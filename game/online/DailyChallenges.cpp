@@ -686,6 +686,9 @@ void ChallengeService::forgetFormerVersion(const DailyChallenge& now) {
             s.state = ChallengeRunState::Rejected;
             s.note = "Ce défi a changé : cette partie était sur son ancienne version, elle ne compte pas.";
             any = true;
+            // The one being declared right now is withdrawn: a request that has not left yet never does (the answer to
+            // one that had changes nothing to it either: sendNext()).
+            if (declaring_.cancel && declaring_.attemptId == s.attemptId && declaring_.attempt == s.attempt) declaring_.cancel->store(true);
         }
     if (any) saveSubmissions();
     if ((dropped || any) && online_)
@@ -1340,10 +1343,22 @@ void ChallengeService::sendNext() {
         sending_ = true;
         std::string attemptId = s.attemptId;
         bool attempt = s.attempt;
-        online_->send("POST", s.postPath(), s.body(), OnlineService::guard(life_, [this, attemptId, attempt](const ApiResult& r) {
+        // What withdraws this declaration if its challenge changes while it is on its way (forgetFormerVersion).
+        auto cancel = std::make_shared<std::atomic<bool>>(false);
+        declaring_ = {attemptId, attempt, cancel};
+        online_->send("POST", s.postPath(), s.body(), OnlineService::guard(life_, [this, attemptId, attempt, cancel](const ApiResult& r) {
             sending_ = false;
+            if (declaring_.cancel == cancel) declaring_ = {};
             ChallengeSubmission* sub = findSubmission(attemptId, attempt);
             if (!sub) return;
+            if (sub->state != ChallengeRunState::Waiting) {
+                // Refused while this was on its way (its challenge changed): it stays refused whatever came back. A
+                // declaration that had already left may have been taken by the server (same level, same rules: it
+                // cannot tell the versions apart); its replay never follows, so it is never verified nor ranked there.
+                if (r.ok) Log::info("Défis : {} déclarée avant le changement du défi, sans suite (ni replay, ni classement)", attemptId);
+                sendTimer_ = 0.0f;  // the next one that waits
+                return;
+            }
             if (r.ok) {
                 applyRun(*sub, jfield(r.data, attempt ? "attempt" : "run", Json()));
                 const Json& rp = jfield(r.data, "replay", Json::object());
@@ -1385,7 +1400,7 @@ void ChallengeService::sendNext() {
             saveSubmissions();
             online_->notify(OnlineService::Notification::Kind::Warning, attempt ? "Défi : essai refusé" : "Défi : temps refusé", sub->note);
             sendTimer_ = 0.0f;
-        }));
+        }), 0, cancel);
         return;
     }
 }

@@ -50,7 +50,7 @@ struct Layout {
 struct Save {
     std::set<std::string> visited;    // rooms entered
     std::set<std::string> taken;      // objects taken for good (keptOnceTaken), guardians beaten
-    // shortcut: every power found is carried (two powers, four slots), until the world holds more powers than slots.
+    // shortcut: every power found is carried (three powers, four slots), until the world holds more powers than slots.
     std::vector<std::string> powers;  // in the order found, never fewer
     std::string balise;               // the last checkpoint touched ("": the level's start)
     int mapCols = 0, mapRows = 0;     // the pause map's cells seen (ExploredMap), row by row

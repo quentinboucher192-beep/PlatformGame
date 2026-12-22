@@ -12,4 +12,8 @@ namespace cosmic::outremonde {
 /// Hung on the room, never on a boss' id: a guardian replaced by another creature gives the same form.
 uint16_t formesEarned(const LevelData& built, const Layout& layout, const Save& save);
 
+/// The forms a room of this world gives (beaten or not): a save owns no other (one edited by hand, or of a world
+/// that gave more).
+uint16_t formesOffered(const LevelData& built);
+
 }  // namespace cosmic::outremonde

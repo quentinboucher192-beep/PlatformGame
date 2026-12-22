@@ -64,6 +64,11 @@ PlayerConfig formeConfig(const PlayerConfig& base, Forme f);
 /// (-1..1, y down), past half of its travel.
 Forme wheelPoint(float x, float y);
 
+/// A form pointed stays pointed this many steps after the direction is let go (0.2 s: the direction and Form are
+/// rarely let go at the very same step); then the wheel points its centre again — « sans direction : Nova ».
+/// Form pressed again while the wheel is open (a frame the mouse writes) points the centre at once.
+inline constexpr int kWheelGrace = 24;
+
 /// How long a change of form shows (the old one gathers into light, the new one unfolds). Display only.
 inline constexpr float kMorphTime = 0.42f;
 
@@ -72,7 +77,8 @@ struct FormeState {
     uint8_t forme = 0;    // Forme
     uint16_t owned = 0;   // formeBit of each form won
     bool wheel = false;   // the wheel is open (Form held)
-    uint8_t point = 0;    // the form pointed since it opened (0: none, back to Nova when it closes)
+    uint8_t point = 0;    // the form pointed (0: none — the centre, Nova when it closes)
+    uint8_t idle = 0;     // steps without a direction since a form was pointed (kWheelGrace: back to the centre)
     bool inEarth = false; // Foreuse: in soft earth at this step (marked by the earth before her step)
     bool earthMark = false;
     // Display only.
