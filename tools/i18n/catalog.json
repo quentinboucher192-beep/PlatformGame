@@ -82030,12 +82030,14 @@
   {
    "fr": "Pas X (px)",
    "where": [
+    "editors/level_editor/LevelEditorViewport.cpp",
     "game/levels/ObjectTypes.cpp"
    ]
   },
   {
    "fr": "Pas Y (px)",
    "where": [
+    "editors/level_editor/LevelEditorViewport.cpp",
     "game/levels/ObjectTypes.cpp"
    ]
   },
@@ -98966,13 +98968,13 @@
    ]
   },
   {
-   "fr": "Régler la portée",
+   "fr": "Régler le rayon",
    "where": [
     "editors/level_editor/LevelEditorViewport.cpp"
    ]
   },
   {
-   "fr": "Régler le rayon",
+   "fr": "Régler le tir",
    "where": [
     "editors/level_editor/LevelEditorViewport.cpp"
    ]
@@ -112030,6 +112032,7 @@
   {
    "fr": "Tire vers",
    "where": [
+    "editors/level_editor/LevelEditorViewport.cpp",
     "game/levels/ObjectTypes.cpp"
    ]
   },
@@ -118740,6 +118743,7 @@
   {
    "fr": "up",
    "where": [
+    "editors/level_editor/LevelEditorViewport.cpp",
     "game/gameplay/entities/Mechanics5.cpp",
     "game/levels/ObjectTypes.cpp"
    ]
@@ -124377,6 +124381,7 @@
   {
    "fr": "x {0} · y {1}",
    "where": [
+    "editors/level_editor/LevelEditorViewport.cpp",
     "ui/studio/StudioCanvas.cpp"
    ]
   },
