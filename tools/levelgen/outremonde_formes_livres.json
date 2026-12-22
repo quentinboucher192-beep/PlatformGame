@@ -1,0 +1,1587 @@
+{
+ "carves": [
+  [
+   648,
+   39,
+   653,
+   40
+  ],
+  [
+   653,
+   35,
+   662,
+   40
+  ],
+  [
+   136,
+   79,
+   146,
+   80
+  ],
+  [
+   128,
+   76,
+   136,
+   80
+  ],
+  [
+   65,
+   119,
+   74,
+   120
+  ],
+  [
+   53,
+   115,
+   65,
+   120
+  ],
+  [
+   56,
+   120,
+   63,
+   122
+  ],
+  [
+   792,
+   119,
+   799,
+   120
+  ],
+  [
+   799,
+   115,
+   808,
+   120
+  ],
+  [
+   792,
+   239,
+   801,
+   240
+  ],
+  [
+   801,
+   235,
+   809,
+   240
+  ],
+  [
+   648,
+   279,
+   653,
+   280
+  ],
+  [
+   653,
+   276,
+   663,
+   280
+  ]
+ ],
+ "objects": [
+  {
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    6480.0,
+    592.0,
+    112.0,
+    16.0
+   ],
+   "props": {
+    "material": "ruin_stone"
+   }
+  },
+  {
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    6480.0,
+    608.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "material": "ruin_stone",
+    "decorTop": false
+   }
+  },
+  {
+   "type": "crevice",
+   "layer": "gameplay",
+   "rect": [
+    6464.0,
+    624.0,
+    32.0,
+    16.0
+   ],
+   "props": {
+    "style": "tuyau"
+   }
+  },
+  {
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    6576.0,
+    608.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "material": "ruin_stone",
+    "decorTop": false
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    6506.0,
+    626.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    6530.0,
+    626.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    6554.0,
+    626.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6528.0,
+    616.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#f2c36b",
+    "radius": 60,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "type": "sign",
+   "layer": "gameplay",
+   "rect": [
+    6412.0,
+    616.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "text": "Un tuyau trop étroit pour Nova. La forme Mini s'y glisse : la Mère-Racine, au fond des Racines, la garde.",
+    "auto": true
+   }
+  },
+  {
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7120.0,
+    3152.0,
+    112.0,
+    16.0
+   ],
+   "props": {
+    "material": "ruin_stone"
+   }
+  },
+  {
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7120.0,
+    3168.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "material": "ruin_stone",
+    "decorTop": false
+   }
+  },
+  {
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    7216.0,
+    3168.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "material": "ruin_stone",
+    "decorTop": false
+   }
+  },
+  {
+   "type": "crevice",
+   "layer": "gameplay",
+   "rect": [
+    7216.0,
+    3184.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "style": "fissure"
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    7146.0,
+    3186.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    7170.0,
+    3186.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    7194.0,
+    3186.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    7168.0,
+    3176.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#f2c36b",
+    "radius": 60,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4304.0,
+    592.0,
+    112.0,
+    16.0
+   ],
+   "props": {
+    "material": "ruin_stone"
+   }
+  },
+  {
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4304.0,
+    608.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "material": "ruin_stone",
+    "decorTop": false
+   }
+  },
+  {
+   "type": "crevice",
+   "layer": "gameplay",
+   "rect": [
+    4304.0,
+    624.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "style": "fissure"
+   }
+  },
+  {
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4400.0,
+    608.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "material": "ruin_stone",
+    "decorTop": false
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    4330.0,
+    626.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    4354.0,
+    626.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    4378.0,
+    626.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    4352.0,
+    616.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#f2c36b",
+    "radius": 60,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2000.0,
+    1872.0,
+    112.0,
+    16.0
+   ],
+   "props": {
+    "material": "ruin_stone"
+   }
+  },
+  {
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2000.0,
+    1888.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "material": "ruin_stone",
+    "decorTop": false
+   }
+  },
+  {
+   "type": "crevice",
+   "layer": "gameplay",
+   "rect": [
+    2000.0,
+    1904.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "style": "fissure"
+   }
+  },
+  {
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    2096.0,
+    1888.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "material": "ruin_stone",
+    "decorTop": false
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    2026.0,
+    1906.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    2050.0,
+    1906.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    2074.0,
+    1906.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2048.0,
+    1896.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#f2c36b",
+    "radius": 60,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5968.0,
+    4432.0,
+    112.0,
+    16.0
+   ],
+   "props": {
+    "material": "ruin_stone"
+   }
+  },
+  {
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    5968.0,
+    4448.0,
+    16.0,
+    32.0
+   ],
+   "props": {
+    "material": "ruin_stone",
+    "decorTop": false
+   }
+  },
+  {
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    6064.0,
+    4448.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "material": "ruin_stone",
+    "decorTop": false
+   }
+  },
+  {
+   "type": "crevice",
+   "layer": "gameplay",
+   "rect": [
+    6064.0,
+    4464.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "style": "fissure"
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    5994.0,
+    4466.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    6018.0,
+    4466.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    6042.0,
+    4466.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    6016.0,
+    4456.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#f2c36b",
+    "radius": 60,
+    "flicker": 0.1,
+    "bloom": true
+   }
+  },
+  {
+   "type": "crevice",
+   "layer": "gameplay",
+   "rect": [
+    10368.0,
+    624.0,
+    80.0,
+    16.0
+   ],
+   "props": {
+    "style": "fissure"
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    10474.0,
+    626.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    10506.0,
+    626.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    10538.0,
+    626.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    10570.0,
+    626.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    10572.0,
+    616.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "crystal_cluster",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    10512.0,
+    600.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c58cff",
+    "radius": 90,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "type": "secret_area",
+   "layer": "gameplay",
+   "rect": [
+    10448.0,
+    560.0,
+    144.0,
+    80.0
+   ],
+   "props": {
+    "message": "Un recoin que seule Mini atteint !"
+   }
+  },
+  {
+   "type": "crevice",
+   "layer": "gameplay",
+   "rect": [
+    2176.0,
+    1264.0,
+    160.0,
+    16.0
+   ],
+   "props": {
+    "style": "tuyau"
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    2138.0,
+    1266.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    2110.0,
+    1266.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    2082.0,
+    1266.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "heart_container",
+   "layer": "gameplay",
+   "rect": [
+    2056.0,
+    1264.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "hearts": 1
+   }
+  },
+  {
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    2044.0,
+    1256.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "crystal_cluster",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    2104.0,
+    1240.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c58cff",
+    "radius": 90,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "type": "secret_area",
+   "layer": "gameplay",
+   "rect": [
+    2048.0,
+    1216.0,
+    128.0,
+    64.0
+   ],
+   "props": {
+    "message": "Un recoin que seule Mini atteint !"
+   }
+  },
+  {
+   "type": "crevice",
+   "layer": "gameplay",
+   "rect": [
+    1040.0,
+    1904.0,
+    144.0,
+    16.0
+   ],
+   "props": {
+    "style": "fissure"
+   }
+  },
+  {
+   "type": "spikes",
+   "layer": "gameplay",
+   "rect": [
+    896.0,
+    1936.0,
+    112.0,
+    16.0
+   ],
+   "props": {
+    "damage": 1
+   }
+  },
+  {
+   "type": "wire",
+   "layer": "gameplay",
+   "rect": [
+    896.0,
+    1920.0,
+    112.0,
+    4.0
+   ]
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    875.6,
+    1906.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    859.6,
+    1906.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    914.0,
+    1904.4,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    946.0,
+    1904.4,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    978.0,
+    1904.4,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    944.0,
+    1880.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#7fe9ff",
+    "radius": 90,
+    "flicker": 0.15,
+    "bloom": true
+   }
+  },
+  {
+   "type": "secret_area",
+   "layer": "gameplay",
+   "rect": [
+    848.0,
+    1840.0,
+    192.0,
+    80.0
+   ],
+   "props": {
+    "message": "Un recoin que seule Mini atteint !"
+   }
+  },
+  {
+   "type": "crevice",
+   "layer": "gameplay",
+   "rect": [
+    12672.0,
+    1904.0,
+    112.0,
+    16.0
+   ],
+   "props": {
+    "style": "fissure"
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    12810.0,
+    1906.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    12834.0,
+    1906.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    12858.0,
+    1906.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    12882.0,
+    1906.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    12906.0,
+    1906.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    12908.0,
+    1896.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "crystal_cluster",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    12848.0,
+    1880.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c58cff",
+    "radius": 90,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "type": "secret_area",
+   "layer": "gameplay",
+   "rect": [
+    12784.0,
+    1840.0,
+    144.0,
+    80.0
+   ],
+   "props": {
+    "message": "Un recoin que seule Mini atteint !"
+   }
+  },
+  {
+   "type": "crevice",
+   "layer": "gameplay",
+   "rect": [
+    12672.0,
+    3824.0,
+    144.0,
+    16.0
+   ],
+   "props": {
+    "style": "tuyau"
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    12842.0,
+    3826.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    12870.0,
+    3826.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    12898.0,
+    3826.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "heart_container",
+   "layer": "gameplay",
+   "rect": [
+    12920.0,
+    3824.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "hearts": 1
+   }
+  },
+  {
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    12924.0,
+    3816.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "crystal_cluster",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    12872.0,
+    3800.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c58cff",
+    "radius": 90,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "type": "secret_area",
+   "layer": "gameplay",
+   "rect": [
+    12816.0,
+    3760.0,
+    128.0,
+    80.0
+   ],
+   "props": {
+    "message": "Un recoin que seule Mini atteint !"
+   }
+  },
+  {
+   "type": "crevice",
+   "layer": "gameplay",
+   "rect": [
+    10368.0,
+    4464.0,
+    80.0,
+    16.0
+   ],
+   "props": {
+    "style": "fissure"
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    10474.0,
+    4466.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    10511.333333333334,
+    4466.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    10548.666666666666,
+    4466.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "shard",
+   "layer": "gameplay",
+   "rect": [
+    10586.0,
+    4466.0,
+    12.0,
+    12.0
+   ],
+   "props": {
+    "value": 50
+   }
+  },
+  {
+   "type": "decor",
+   "layer": "bg_decor",
+   "rect": [
+    10588.0,
+    4456.0,
+    24.0,
+    24.0
+   ],
+   "props": {
+    "sprite": "crystal_cluster",
+    "alpha": 1.0,
+    "tint": "#ffffff",
+    "animSpeed": 1.0,
+    "glow": true,
+    "sway": 0.0
+   }
+  },
+  {
+   "type": "light",
+   "layer": "gameplay",
+   "rect": [
+    10520.0,
+    4440.0,
+    16.0,
+    16.0
+   ],
+   "props": {
+    "color": "#c58cff",
+    "radius": 90,
+    "flicker": 0.2,
+    "bloom": true
+   }
+  },
+  {
+   "type": "secret_area",
+   "layer": "gameplay",
+   "rect": [
+    10448.0,
+    4416.0,
+    160.0,
+    64.0
+   ],
+   "props": {
+    "message": "Un recoin que seule Mini atteint !"
+   }
+  }
+ ],
+ "rooms": [
+  {
+   "id": "recoin_288_34",
+   "rect": [
+    10368,
+    544,
+    240,
+    96
+   ],
+   "region": "racines",
+   "kind": "cachee",
+   "acces": "mini"
+  },
+  {
+   "id": "recoin_-233_75",
+   "rect": [
+    2032,
+    1200,
+    272,
+    80
+   ],
+   "region": "racines",
+   "kind": "cachee",
+   "acces": "mini"
+  },
+  {
+   "id": "recoin_-308_114",
+   "rect": [
+    832,
+    1824,
+    320,
+    96
+   ],
+   "region": "racines",
+   "kind": "cachee",
+   "acces": "mini"
+  },
+  {
+   "id": "recoin_432_114",
+   "rect": [
+    12672,
+    1824,
+    272,
+    96
+   ],
+   "region": "racines",
+   "kind": "cachee",
+   "acces": "mini"
+  },
+  {
+   "id": "recoin_432_234",
+   "rect": [
+    12672,
+    3744,
+    288,
+    96
+   ],
+   "region": "racines",
+   "kind": "cachee",
+   "acces": "mini"
+  },
+  {
+   "id": "recoin_288_275",
+   "rect": [
+    10368,
+    4400,
+    256,
+    80
+   ],
+   "region": "racines",
+   "kind": "cachee",
+   "acces": "mini"
+  }
+ ],
+ "passages": [
+  {
+   "forme": "mini",
+   "kind": "cage",
+   "mouth": [
+    6440.0,
+    640
+   ],
+   "dir": 1,
+   "rect": [
+    6496,
+    608,
+    80,
+    32
+   ]
+  },
+  {
+   "forme": "mini",
+   "kind": "cage",
+   "mouth": [
+    7272.0,
+    3200
+   ],
+   "dir": -1,
+   "rect": [
+    7136,
+    3168,
+    80,
+    32
+   ]
+  },
+  {
+   "forme": "mini",
+   "kind": "cage",
+   "mouth": [
+    4264.0,
+    640
+   ],
+   "dir": 1,
+   "rect": [
+    4320,
+    608,
+    80,
+    32
+   ]
+  },
+  {
+   "forme": "mini",
+   "kind": "cage",
+   "mouth": [
+    1960.0,
+    1920
+   ],
+   "dir": 1,
+   "rect": [
+    2016,
+    1888,
+    80,
+    32
+   ]
+  },
+  {
+   "forme": "mini",
+   "kind": "cage",
+   "mouth": [
+    6120.0,
+    4480
+   ],
+   "dir": -1,
+   "rect": [
+    5984,
+    4448,
+    80,
+    32
+   ]
+  },
+  {
+   "forme": "mini",
+   "kind": "fissure",
+   "mouth": [
+    10344.0,
+    640
+   ],
+   "dir": 1,
+   "rect": [
+    10368,
+    544,
+    224,
+    112
+   ]
+  },
+  {
+   "forme": "mini",
+   "kind": "tuyau",
+   "mouth": [
+    2360.0,
+    1280
+   ],
+   "dir": -1,
+   "rect": [
+    2048,
+    1200,
+    288,
+    96
+   ]
+  },
+  {
+   "forme": "mini",
+   "kind": "fil",
+   "mouth": [
+    1208.0,
+    1920
+   ],
+   "dir": -1,
+   "rect": [
+    848,
+    1824,
+    336,
+    112
+   ]
+  },
+  {
+   "forme": "mini",
+   "kind": "fissure",
+   "mouth": [
+    12648.0,
+    1920
+   ],
+   "dir": 1,
+   "rect": [
+    12672,
+    1824,
+    256,
+    112
+   ]
+  },
+  {
+   "forme": "mini",
+   "kind": "tuyau",
+   "mouth": [
+    12648.0,
+    3840
+   ],
+   "dir": 1,
+   "rect": [
+    12672,
+    3744,
+    272,
+    112
+   ]
+  },
+  {
+   "forme": "mini",
+   "kind": "fissure",
+   "mouth": [
+    10344.0,
+    4480
+   ],
+   "dir": 1,
+   "rect": [
+    10368,
+    4400,
+    240,
+    96
+   ]
+  }
+ ]
+}

@@ -21,7 +21,11 @@ each mouth and check that everything kept in the rect is taken (tests/test_outre
 Its random choices are its own (a generator per place, seeded by the place's name): the rooms' layouts never depend
 on them.
 """
+import copy
+import json
+import os
 import random
+import sys
 
 from levelkit import T
 
@@ -66,6 +70,11 @@ class Grid:
         return all(g[y * self.W + x] == v for y in range(y0, y1) for x in range(x0, x1))
 
 
+LIVRES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "outremonde_formes_livres.json")
+_carves = []   # this run's carvings, in order
+_pieces = []   # the solids they made (pieces of the terrain, not objects of a passage)
+
+
 def carve(L, grid, x0, y0, x1, y1):
     """Empties [x0, x1) x [y0, y1) (tiles) of the terrain: each solid it meets is cut in up to four pieces, the first one
     under the solid's own id and place in the list."""
@@ -93,6 +102,8 @@ def carve(L, grid, x0, y0, x1, y1):
                 o["rect"] = rect
             else:
                 L.obj("solid", rect, o["layer"], dict(o.get("props", {})))
+                _pieces.append(id(L.data["objects"][-1]))
+    _carves.append([x0, y0, x1, y1])
     grid.fill(grid.solid, x0, y0, x1, y1, 0)
 
 
@@ -203,6 +214,41 @@ def cage(L, grid, R, rng, pipe=False):
 
 
 def lay(L, rooms, room_of, meta_rooms, cell, seuil):
+    """The passages of the world. Those released are in outremonde_formes_livres.json and are made again exactly as they
+    were (the same carvings, the same objects, the same hidden rooms): the saves name what is behind them, and a world
+    that grows must not move them. Without that file they are drawn (_draw); `outremonde.py --freeze` writes it at the
+    release that delivers them. Passages for later rooms: another draw, added to the file at their own release."""
+    for m in meta_rooms:
+        if m["id"] == "antre":
+            m["forme"] = "mini"  # what its guardian gives
+    if os.path.exists(LIVRES):
+        with open(LIVRES, encoding="utf-8") as f:
+            livres = json.load(f)
+        W = max(R.x1 for R in rooms.values()) + 2
+        H = max(R.y1 for R in rooms.values()) + 2
+        grid = Grid(L, W, H)
+        for x0, y0, x1, y1 in livres["carves"]:
+            carve(L, grid, x0, y0, x1, y1)
+        for o in livres["objects"]:
+            o = copy.deepcopy(o)
+            L.obj(o["type"], o["rect"], o["layer"], o.get("props"), o.get("rotation", 0), o.get("flipX", False), o.get("z", 0))
+        meta_rooms.extend(copy.deepcopy(livres["rooms"]))
+        print("formes: %d passages delivered (outremonde_formes_livres.json)" % len(livres["passages"]))
+        return copy.deepcopy(livres["passages"])
+    del _carves[:], _pieces[:]
+    before = {id(o) for o in L.data["objects"]}
+    known = len(meta_rooms)
+    passages = _draw(L, rooms, room_of, meta_rooms, cell, seuil)
+    if "--freeze" in sys.argv:
+        made = [{k: v for k, v in o.items() if k != "id"} for o in L.data["objects"] if id(o) not in before and id(o) not in _pieces]
+        with open(LIVRES, "w", encoding="utf-8") as f:
+            json.dump({"carves": _carves, "objects": made, "rooms": meta_rooms[known:], "passages": passages}, f, ensure_ascii=False, indent=1)
+            f.write("\n")
+        print("formes: written to outremonde_formes_livres.json (delivered)")
+    return passages
+
+
+def _draw(L, rooms, room_of, meta_rooms, cell, seuil):
     """See the module's text. `rooms`: the generator's Room objects by id, `room_of`: cell -> room id, `cell`: a cell's
     size in tiles, `seuil`: the Seuil's first cell (the ids' origin). Returns the passages (metadata)."""
     CW, CH = cell

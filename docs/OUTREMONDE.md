@@ -395,6 +395,11 @@ aucun identifiant ne change) :
   parfois un **fil** tendu au-dessus d'une fosse de pics. Chaque recoin est une salle cachée de plus
   (`kind` `cachee`, `acces` `mini`, identifiant `recoin_<x>_<y>` compté depuis le Seuil).
 
+Les passages livrés sont **figés** dans `tools/levelgen/outremonde_formes_livres.json` (creusements, objets, salles
+cachées) et refaits tels quels à chaque génération : le monde peut grandir sans les déplacer, les sauvegardes
+nomment ce qu'il y a derrière. Sans ce fichier ils sont tirés ; `outremonde.py --freeze` l'écrit à la sortie qui
+les livre et inscrit leurs identifiants dans `outremonde_kept.txt`. Ne jamais le retoucher à la main.
+
 `metadata.outremonde.passages` liste chaque passage (`forme`, `kind`, `mouth` : où Nova se tient devant,
 `dir` : le sens d'entrée, `rect` : ce qui est derrière). La forme donnée par une salle est écrite sur la
 **salle** (`rooms[].forme`), jamais sur l'identifiant du gardien : remplacer la créature ne change rien.
