@@ -129,6 +129,9 @@ private:
     /// The item chosen in the library (object, enemy or decor) at `world`; `dropped` (2.181, dragged from the
     /// library): a traced type gets its default size there too. false: nothing chosen.
     bool placeFromLibrary(Vec2 world, float grid, bool dropped);
+    /// 2.190: what the library would place at `world` and where (its rect), for the placement and its ghost. false: nothing
+    /// chosen.
+    bool placement(Vec2 world, float grid, PaletteEntry& entry, Rect& at);
     void deleteSelection();
     void copySelection();
     void paste(Vec2 at);

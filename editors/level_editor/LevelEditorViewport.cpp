@@ -11,6 +11,7 @@
 #include "engine/resources/ResourceManager.h"
 #include "game/enemies/EnemyDefinition.h"
 #include "game/GameServices.h"
+#include "game/gameplay/BossBadge.h"
 #include "game/gameplay/LevelZones.h"
 #include "game/levels/DecorAtlas.h"
 
@@ -120,8 +121,19 @@ bool rubberBand(const std::string& type) {
 }
 
 bool LevelEditorScene::placeFromLibrary(Vec2 world, float grid, bool dropped) {
-    const auto& pal = ObjectTypes::palette();
     PaletteEntry entry;
+    Rect at;
+    if (!placement(world, grid, entry, at)) return false;
+    if (rubberBand(entry.type) && !dropped) {
+        drag_ = Drag::Create;
+        return true;
+    }
+    selection_ = {createObject(entry, at)};
+    return true;
+}
+
+bool LevelEditorScene::placement(Vec2 world, float grid, PaletteEntry& entry, Rect& at) {
+    const auto& pal = ObjectTypes::palette();
     if (!placeEnemy_.empty())
         entry = {"", "enemy", {{"enemy", placeEnemy_}}, {}};
     else if (!placeDecor_.empty())
@@ -130,10 +142,6 @@ bool LevelEditorScene::placeFromLibrary(Vec2 world, float grid, bool dropped) {
         entry = pal[paletteIndex_];
     else
         return false;
-    if (rubberBand(entry.type) && !dropped) {
-        drag_ = Drag::Create;
-        return true;
-    }
     const ObjectTypeInfo* t = ObjectTypes::find(entry.type);
     Vec2 size = entry.size.lengthSq() > 0 ? entry.size : (t ? t->defaultSize : Vec2{16, 16});
     if (entry.type == "enemy") {
@@ -144,7 +152,7 @@ bool LevelEditorScene::placeFromLibrary(Vec2 world, float grid, bool dropped) {
     }
     float sg = snapOn_ ? std::min(grid, t ? std::max(1.0f, t->snap) : grid) : 1.0f;
     Vec2 p = snapPoint(world - size * 0.5f, sg);
-    selection_ = {createObject(entry, {p.x, p.y, size.x, size.y})};
+    at = {p.x, p.y, size.x, size.y};
     return true;
 }
 
@@ -850,10 +858,34 @@ void LevelEditorScene::drawOverlays(const Rect& vp) {
                    in.mousePos() + Vec2{ui.s(18), ui.s(18)});
         }
     }
-    // Placement ghost
+    // Placement ghost. 2.190: what a click would place, where it would stand, its picture in it (as in the library); a
+    // traced type (a click starts its rectangle): a mark at the snapped point.
     if (tool_ == Tool::Place && viewport_.contains(in.mousePos()) && drag_ == Drag::None) {
-        Vec2 p = snapPoint(world, snapOn_ ? grid : 1.0f);
-        r.drawWorldRect(Rect::fromCenter(p, {16, 16}), {255, 217, 138, 200}, 1.5f);
+        PaletteEntry entry;
+        Rect at;
+        if (placement(world, grid, entry, at) && !rubberBand(entry.type)) {
+            const Rect box = view.toScreen(at);
+            r.fillRect(box, {255, 217, 138, 40});
+            const Color ghost{255, 255, 255, 170};
+            if (entry.type == "enemy") {
+                if (const EnemyDefinition* d = g_.content.enemy(placeEnemy_)) BossBadge::drawPortrait(r, g_.app.resources(), *d, box, ghost);
+            } else if (entry.type == "decor") {
+                if (const DecorSprite* s = DecorAtlas::shared(g_.app.resources()).find(placeDecor_); s && s->texture) {
+                    const Rect src{s->rect.x, s->rect.y, s->rect.w, s->rect.h};
+                    r.drawTexture(*s->texture, &src, box, ghost);
+                }
+            } else {
+                Rect src;
+                if (const TexturePtr tex = libraryPicture(paletteIndex_, src); tex && src.w > 0 && src.h > 0) {
+                    const float k = std::min(box.w / src.w, box.h / src.h);  // the picture whole, inside the object's place
+                    r.drawTexture(*tex, &src, Rect::fromCenter(box.center(), {src.w * k, src.h * k}), ghost);
+                }
+            }
+            r.drawRect(box, {255, 217, 138, 220}, 1.5f);
+        } else {
+            Vec2 p = snapPoint(world, snapOn_ ? grid : 1.0f);
+            r.drawWorldRect(Rect::fromCenter(p, {16, 16}), {255, 217, 138, 200}, 1.5f);
+        }
     }
     // 2.184: the object the cursor rests on (Selection tool, nothing held): what it is and what the mouse does.
     if (tool_ == Tool::Select && drag_ == Drag::None && pickTarget_.empty() && !placeNova_ && hoverTime_ > 0.45f && !hovered_.empty() &&
