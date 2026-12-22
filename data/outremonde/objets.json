@@ -39,7 +39,7 @@
   {"id": "cleargent", "name": "Clé d'argent", "categorie": "Clés", "description": "Ouvre un coffre en fer.", "where": "Champions de salle, coffres", "pile": 20, "pret": true},
   {"id": "clecristal", "name": "Clé de cristal", "categorie": "Clés", "description": "Ouvre un coffre en cristal (les meilleurs objets).", "where": "Salles cachées", "pile": 20, "pret": true},
   {"id": "cleregion", "name": "Clé de région", "categorie": "Clés", "description": "Ouvre la porte du gardien de sa région.", "where": "Une par région, au bout d'une énigme", "pile": 1},
-  {"id": "passe", "name": "Passe-partout", "categorie": "Clés", "description": "Ouvre n'importe quel coffre ou porte verrouillée, une fois.", "where": "Marchand errant", "prix": 500, "pile": 3, "pret": true},
+  {"id": "passe", "name": "Passe-partout", "categorie": "Clés", "description": "Ouvre n'importe quel coffre, une fois.", "where": "Marchand errant", "prix": 500, "pile": 3, "pret": true},
   {"id": "bombe", "name": "Bombe", "categorie": "Combat", "description": "Se lance, explose : dégâts et roche fissurée brisée.", "where": "Épicerie", "prix": 25, "pile": 20, "usage": "bombe", "pret": true},
   {"id": "fgivre", "name": "Fiole de givre", "categorie": "Combat", "description": "Gèle les ennemis autour : ils deviennent des plateformes.", "where": "Épicerie, Lacs du dessous", "prix": 50, "pile": 10, "usage": "givre", "pret": true},
   {"id": "orbe", "name": "Orbe d'énergie", "categorie": "Combat", "description": "Recharge l'énergie des pouvoirs.", "where": "Épicerie, ennemis", "prix": 35, "pile": 10, "usage": "energie", "pret": true},

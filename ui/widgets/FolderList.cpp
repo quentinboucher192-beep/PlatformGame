@@ -174,7 +174,12 @@ void setOpen(const std::string& list, const std::string& folder, bool open) {
 
 // ------------------------------------------------------------------ enemies
 
-std::string enemyFolder(const EnemyDefinition& d) { return d.isBoss ? std::string("Boss") : std::string(familyLabel(d.family)); }
+std::string enemyFolder(const EnemyDefinition& d) {
+    // A native of L'Outremonde under its region, its guardian too. Whole literals: tools/i18n/extract.py reads no composed label.
+    if (d.outremonde == "racines") return "Outremonde › Racines suspendues";
+    if (!d.outremonde.empty()) return "Outremonde";  // a region not named here yet
+    return d.isBoss ? std::string("Boss") : std::string(familyLabel(d.family));
+}
 
 const std::vector<std::string>& enemyFolderOrder() {
     static const std::vector<std::string> v = [] {

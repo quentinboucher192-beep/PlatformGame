@@ -127,7 +127,7 @@ void Partie::demarrer(GameWorld& w, int receptacles) {
         WorldMessage m;
         m.style = WorldMessage::Style::Title;
         m.text = "Plus de vies";
-        m.subtitle = "Retour au Seuil avec 5 vies. La moitié de la bourse est perdue ; ton sac t'attend là où tu es tombée.";
+        m.subtitle = "Retour au Seuil avec 5 vies. La moitié de la bourse est perdue ; ton sac, s'il n'était pas vide, t'attend là où tu es tombée.";
         m.duration = 6.0f;
         w.message(m);
     } else if (etat.annonce == 3) {
@@ -164,18 +164,28 @@ int Partie::donner(GameWorld& w, const std::string& id, int n) {
     }
     const int left = etat.sac.ajouter(cat_, id, n);
     if (left < n) modifie_ = true;
-    if (id == "frecep") {
-        // Four fragments make a heart, for good (while there is room for one).
-        while (etat.sac.compte("frecep") >= kFragmentsParCoeur && coeursMax() < kCoeursMax && etat.sac.retirer("frecep", kFragmentsParCoeur)) {
+    if (id == "frecep") convertirFragments(w);
+    return left;
+}
+
+void Partie::convertirFragments(GameWorld& w) {
+    while (etat.sac.compte("frecep") >= kFragmentsParCoeur && (coeursMax() < kCoeursMax || etat.vies < kViesMax) &&
+           etat.sac.retirer("frecep", kFragmentsParCoeur)) {
+        if (coeursMax() < kCoeursMax) {
             ++etat.coeurs;
             regleCoeurs(w);
             w.player().health = w.player().maxHealth();
             w.playSound("sounds/heart_pickup.wav", 1.0f);
             w.particles().emit("heart_pickup", w.player().center(), 1.0f);
             dire(w, "Quatre fragments : un cœur de plus, pour toujours !", 3.4f);
+        } else {
+            ++etat.vies;
+            w.playSound("sounds/heart_pickup.wav", 0.9f, 1.25f);
+            w.particles().emit("heal_hearts", w.player().center(), 1.0f);
+            dire(w, std::format("Tu as déjà {} cœurs : les quatre fragments deviennent une vie.", kCoeursMax), 3.4f);
         }
+        modifie_ = true;
     }
-    return left;
 }
 
 std::string Partie::cle(const std::string& sorte) {
@@ -243,6 +253,7 @@ bool Partie::utiliser(GameWorld& w, uint8_t lequel, int slot) {
             return false;
         }
         p.heal(u == "soin" ? 1 : p.maxHealth());
+        etat.sante = p.health;  // now: a stone of return used in the same pause leaves no step to note it
         w.playSound("sounds/collect_orb.wav", p.center(), 0.8f, 0.9f);
         w.particles().emit("heal", p.center(), 1.0f);
         w.particles().emit("heal_hearts", p.center(), 1.0f);
@@ -290,6 +301,7 @@ bool Partie::utiliser(GameWorld& w, uint8_t lequel, int slot) {
         pr.knockback = 260.0f;
         w.spawnProjectile(pr);
         w.playSound("sounds/wave_cast.wav", p.center(), 0.7f, 0.7f);
+        dire(w, "Bombe lancée.");
     } else if (u == "givre") {
         // The cold of a Nova de givre around her: the enemies freeze (platforms to stand on), a boss only slows.
         const Vec2 at = p.center();
@@ -303,6 +315,7 @@ bool Partie::utiliser(GameWorld& w, uint8_t lequel, int slot) {
         w.particles().emit("frost_nova_shards", at, 1.0f);
         w.playSound("sounds/freeze.wav", at, 0.7f, 1.0f);
         w.flash({159, 232, 255, 255}, 0.12f);
+        dire(w, "Fiole de givre : les ennemis proches gèlent.");
     } else if (!u.empty() && autreUsage) {
         std::string avis;  // another step's object (étape 5: the treat a companion eats)
         const bool used = autreUsage(w, *o, avis);
@@ -379,6 +392,7 @@ void Partie::mort(GameWorld& w) {
     if (etat.sac.retirer("plume", 1)) {
         // The phoenix feather: she rises where she stood, with one heart; no life is lost.
         p.spawn(w, at, p.facing < 0.0f, true);
+        p.setInvulnerable(2.5f);  // as GameWorld::practiceRespawnNow: what felled her may still stand there
         p.health = 1;
         w.particles().emit("heal_hearts", p.center(), 1.0f);
         dire(w, "La Plume du phénix te relève, avec un cœur.", 3.4f);
@@ -400,6 +414,12 @@ void Partie::mort(GameWorld& w) {
             pile = {};
         }
         if (!c.piles.empty()) {
+            // A bag already lies at this very place: one object in the world for both, so one bag.
+            const auto same = std::find_if(etat.chutes.begin(), etat.chutes.end(), [&](const Chute& o) { return o.id() == c.id(); });
+            if (same != etat.chutes.end()) {
+                c.piles.insert(c.piles.end(), same->piles.begin(), same->piles.end());
+                etat.chutes.erase(same);
+            }
             if (etat.chutes.size() >= kChutesMax) {
                 // Too many bags waiting: the oldest joins this one (nothing is ever lost).
                 for (const Pile& old : etat.chutes.front().piles) c.piles.push_back(old);
@@ -418,6 +438,7 @@ void Partie::mort(GameWorld& w) {
 void Partie::apresPas(GameWorld& w, const InputFrame& f) {
     Player& p = w.player();
     regleCoeurs(w);
+    if (p.alive()) convertirFragments(w);  // the ones a bag taken back brought, or a save kept
     if (const int s = w.stats().shards; s != eclatsVus_) {
         gagnerEclats(w, s - eclatsVus_);
         eclatsVus_ = s;
@@ -440,11 +461,10 @@ void Partie::apresPas(GameWorld& w, const InputFrame& f) {
     // The quick object: Haut + Interagir, when nothing stands there to interact with.
     if (!(f.command & InputFrame::kCommandStill) && pressed(f, Action::Interact) && (f.moveY <= -64 || held(f, Action::MoveUp)) && p.alive() &&
         !w.nearestInteractable() && !etat.rapide.empty() && suite_ == Suite::Aucune) {
-        for (int i = 0; i < etat.sac.taille(); ++i)
-            if (!etat.sac.cases[static_cast<size_t>(i)].vide() && etat.sac.cases[static_cast<size_t>(i)].id == etat.rapide) {
-                utiliser(w, kSac, i);
-                break;
-            }
+        const std::vector<Pile>& cases = etat.sac.cases;
+        const auto it = std::find_if(cases.begin(), cases.end(), [&](const Pile& c) { return !c.vide() && c.id == etat.rapide; });
+        if (it != cases.end()) utiliser(w, kSac, static_cast<int>(it - cases.begin()));
+        else dire(w, "Tu n'en as plus.");
     }
 }
 

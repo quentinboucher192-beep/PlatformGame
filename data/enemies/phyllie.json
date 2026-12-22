@@ -1,0 +1,77 @@
+{
+  "format": "cosmic.enemy",
+  "id": "phyllie",
+  "name": "Phyllie",
+  "description": "Un insecte-feuille aux ailes roses : il se replie en fléchette, pique, puis reste étourdi un instant.",
+  "family": "flying",
+  "animation": "animations/phyllie.json",
+  "size": [
+    14,
+    10
+  ],
+  "scale": 1.0,
+  "hp": 2,
+  "contactDamage": 1,
+  "speed": 58,
+  "chaseSpeedMultiplier": 1.6,
+  "flying": true,
+  "knockbackResist": 0,
+  "detectionRange": 170,
+  "attackRange": 120,
+  "loseRange": 256,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pique_feuille",
+      "name": "Piqué-feuille",
+      "type": "lunge",
+      "damage": 1,
+      "range": 120,
+      "telegraph": 0.5,
+      "active": 0.5,
+      "recover": 0.9,
+      "cooldown": 2.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 30,
+      "lungeSpeed": 250,
+      "knockback": 170
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 130,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7cc0",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/bat_screech.wav"
+  },
+  "outremonde": "racines"
+}

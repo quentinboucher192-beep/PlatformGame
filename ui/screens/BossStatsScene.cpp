@@ -109,7 +109,7 @@ public:
     void onEnter() override {
         bg_.init(g_);
         for (const auto* d : g_.content.enemies())
-            if (d->isBoss && !d->tutorial && d->raid.empty()) bosses_.push_back(d);  // 2.64: not the tutorial's; 2.68: nor a raid's
+            if (d->isBoss && !d->tutorial && d->raid.empty() && (d->outremonde.empty() || d->id == wanted_)) bosses_.push_back(d);  // 2.64: not the tutorial's; 2.68: nor a raid's; nor L'Outremonde's (hidden, no record) unless asked by name (the assets' administration)
         // Bosses met first (most victories), then the others by name.
         std::stable_sort(bosses_.begin(), bosses_.end(), [&](const EnemyDefinition* a, const EnemyDefinition* b) {
             const BossRecord* ra = g_.bossStats.find(a->id);

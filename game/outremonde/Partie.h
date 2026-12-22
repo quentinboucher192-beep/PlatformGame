@@ -113,6 +113,8 @@ private:
     void dire(GameWorld& w, const std::string& text, float duration = 2.6f);
     void mort(GameWorld& w);
     void regleCoeurs(GameWorld& w);
+    /// Four fragments of the bag make a heart, for good; a life once she has every heart (at 99 lives they stay).
+    void convertirFragments(GameWorld& w);
 
     const Catalogue& cat_;
     std::map<uint8_t, Ordonne> autres_;

@@ -366,6 +366,12 @@ TEST_CASE("outremonde objets: an order rides on the input of its step — packed
     v.step(1, Visite::press(Action::Interact, true));
     CHECK(v.w->player().health == 2);
     CHECK(p.etat.sac.compte("fiole") == 1);
+    // None left: it says so.
+    CHECK(p.etat.sac.retirer("fiole", 1));
+    const int said = p.avisCompte();
+    v.step(1, Visite::press(Action::Interact, true));
+    CHECK(p.avisCompte() == said + 1);
+    CHECK(p.avis() == "Tu n'en as plus.");
     v.order(Commande::rapide(255));
     CHECK(p.etat.rapide.empty());
 }
@@ -550,8 +556,105 @@ TEST_CASE("outremonde objets: hearts, lives and the purse — 100 shards a life,
         CHECK(p.etat.sac.compte("plume") == 0);
         CHECK(v.w->player().alive());
         CHECK(v.w->player().health == 1);
+        // What felled her still stands there: its touch costs nothing once she has appeared (0.75 s), for a while.
+        DamageInfo touch;
+        touch.source = v.w->player().center();
+        v.step(120);
+        CHECK(!v.w->player().respawning());
+        CHECK(!v.w->damagePlayer(touch));
+        CHECK(v.w->player().alive());
+        CHECK(v.w->player().health == 1);
+        CHECK(p.etat.vies == outremonde::kViesDepart);
+        v.step(240);
+        CHECK(!v.w->player().invulnerable());  // the protection ends
+    }
+    {
+        // Two last lives lost at the same place: one bag there, with what both held.
+        Visite v;
+        v.p->etat.vies = 1;
+        v.p->donner(*v.w, "fiole", 2);
+        die(v);
+        CHECK(v.p->etat.chutes.size() == 1);
+        Visite next;
+        next.p->etat = Etat::fromJson(v.p->etat.toJson(), 0);
+        next.p->demarrer(*next.w, 0);
+        next.p->etat.vies = 1;
+        next.p->donner(*next.w, "bombe", 1);
+        die(next);
+        CHECK(next.p->suite() == Partie::Suite::Seuil);
+        CHECK(next.p->etat.chutes.size() == 1);
+        CHECK(next.p->etat.chutes[0].id() == v.p->etat.chutes[0].id());
+        CHECK(next.p->etat.chutes[0].piles == std::vector<Pile>({{"bombe", 1}, {"fiole", 2}}));
     }
     (void)cat;
+}
+
+TEST_CASE("outremonde objets: a heal kept by a stone of return, the fragments of a bag taken back, a life at ten hearts") {
+    if (world().objects.empty()) return;
+    const Catalogue& cat = Catalogue::jeu();
+    {
+        // A flask then a stone of return from the same pause (no step in between): the heart healed is kept.
+        Visite v;
+        Partie& p = *v.p;
+        v.step(60);
+        v.w->player().health = 1;
+        v.step();
+        CHECK(p.etat.sante == 1);
+        p.donner(*v.w, "fiole", 1);
+        p.donner(*v.w, "retour", 1);
+        v.order(Commande::utiliser(outremonde::kSac, 0));
+        v.order(Commande::utiliser(outremonde::kSac, 1));
+        CHECK(p.suite() == Partie::Suite::Retour);
+        CHECK(p.etat.sac.videEntier());
+        Visite next;
+        next.p->etat = Etat::fromJson(p.etat.toJson(), 0);
+        next.p->demarrer(*next.w, 0);
+        CHECK(next.w->player().health == 2);
+    }
+    {
+        // Three fragments in the bag left on the ground, the fourth in the new one: taken back, they make their heart.
+        Visite v;
+        Partie& p = *v.p;
+        p.etat.chutes.push_back({120.0f, 340.0f, {{"frecep", 3}}});
+        CHECK(p.etat.sac.ajouter(cat, "frecep", 1) == 0);
+        v.step();
+        CHECK(p.coeursMax() == outremonde::kCoeursDepart);
+        CHECK(p.reprendre(*v.w, "sac_120_340"));
+        v.step();
+        CHECK(p.coeursMax() == outremonde::kCoeursDepart + 1);
+        CHECK(p.etat.sac.compte("frecep") == 0);
+        CHECK(v.w->player().health == outremonde::kCoeursDepart + 1);
+        // Every heart already: a life; every life too: they wait in the bag for one to be missing.
+        p.etat.coeurs = outremonde::kCoeursMax - outremonde::kCoeursDepart;
+        v.step();
+        CHECK(p.coeursMax() == outremonde::kCoeursMax);
+        const int lives = p.etat.vies;
+        CHECK(p.donner(*v.w, "frecep", 4) == 0);
+        CHECK(p.etat.vies == lives + 1);
+        CHECK(p.etat.sac.compte("frecep") == 0);
+        CHECK(p.coeursMax() == outremonde::kCoeursMax);
+        p.etat.vies = outremonde::kViesMax;
+        CHECK(p.donner(*v.w, "frecep", 4) == 0);
+        v.step();
+        CHECK(p.etat.vies == outremonde::kViesMax);
+        CHECK(p.etat.sac.compte("frecep") == 4);
+        p.etat.vies = outremonde::kViesMax - 1;
+        v.step();
+        CHECK(p.etat.vies == outremonde::kViesMax);
+        CHECK(p.etat.sac.compte("frecep") == 0);
+    }
+    {
+        // A bomb thrown and a flask of frost say what they did, as the other objects do.
+        Visite v;
+        Partie& p = *v.p;
+        p.donner(*v.w, "bombe", 1);
+        p.donner(*v.w, "fgivre", 1);
+        v.order(Commande::utiliser(outremonde::kSac, 0));
+        CHECK(p.avis() == "Bombe lancée.");
+        v.order(Commande::utiliser(outremonde::kSac, 1));
+        CHECK(p.avis() == "Fiole de givre : les ennemis proches gèlent.");
+        CHECK(p.etat.sac.videEntier());
+    }
 }
 
 TEST_CASE("outremonde objets: the world as built — chests, their keys, the shop; only what works is found or sold") {
@@ -606,6 +709,15 @@ TEST_CASE("outremonde objets: the world as built — chests, their keys, the sho
         }
     }
     CHECK(shops == 1);
+    // No enemy is born on a chest, an object or the shop.
+    for (const LevelObject& e : level.objects) {
+        if (e.type != "enemy") continue;
+        for (const LevelObject& o : level.objects) {
+            if (o.type != outremonde::kCoffre && o.type != outremonde::kObjet && o.type != outremonde::kMarchand) continue;
+            if (e.rect.intersects(o.rect)) std::printf("  l'ennemi %s recouvre %s\n", e.id.c_str(), o.id.c_str());
+            CHECK(!e.rect.intersects(o.rect));
+        }
+    }
     CHECK(chests["clebronze"] >= 4);
     CHECK(chests["cleargent"] >= 3);
     CHECK(chests["clecristal"] >= 1);
@@ -659,6 +771,14 @@ TEST_CASE("outremonde objets: a chest opens with its key, stays open; an object 
     v.step(30);
     CHECK(collected.contains(chest->id));
     CHECK(p.etat.sac.compte("clebronze") == 0);
+    // What it held is told.
+    const std::vector<Pile> held = outremonde::butin(*chest);
+    CHECK(!held.empty());
+    const Objet* first = p.catalogue().objet(held[0].id);
+    CHECK(first != nullptr);
+    CHECK(std::any_of(v.w->messages().begin(), v.w->messages().end(), [&](const WorldMessage& m) {
+        return m.style == WorldMessage::Style::Hint && m.text.rfind(first->name, 0) == 0;
+    }));
     int shards = 0;
     for (const Pile& loot : outremonde::butin(*chest)) {
         if (loot.id == "eclat") shards += loot.n;

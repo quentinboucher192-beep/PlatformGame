@@ -218,7 +218,7 @@ std::vector<std::string> statisticsBosses(const GameServices& g) {
     std::vector<std::string> out = bossesByRecency(g.playStats.data());
     std::set<std::string> seen(out.begin(), out.end());
     for (const EnemyDefinition* d : g.content.enemies())
-        if (d->isBoss && !d->tutorial && seen.insert(d->id).second) out.push_back(d->id);
+        if (d->isBoss && !d->tutorial && d->outremonde.empty() && seen.insert(d->id).second) out.push_back(d->id);  // nor L'Outremonde's (hidden, no record)
     for (const auto& [id, rec] : g.bossStats.all())
         if (seen.insert(id).second) out.push_back(id);
     return out;

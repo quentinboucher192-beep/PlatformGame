@@ -115,9 +115,9 @@ void CoffreEntity::interact(GameWorld& w) {
     WorldMessage m;
     m.style = WorldMessage::Style::Secret;
     m.text = "Coffre ouvert !";
-    m.subtitle = list;
     m.duration = 3.6f;
     w.message(m);
+    if (!list.empty()) w.hint(list, 3.6f);  // the Secret style draws no subtitle
     w.emit(id(), "collected");
 }
 
@@ -206,7 +206,8 @@ void SacTombeEntity::render(RenderContext& ctx) {
 void MarchandEntity::init(GameWorld& w) {
     const std::string shop = obj_.propStr("boutique", "epicerie");
     boutique_ = Catalogue::jeu().rangBoutique(shop);
-    sprite_.load(w.resources(), "animations/outremonde_" + shop + ".json", "idle");
+    // Written in full for the one shop there is: tools/assets/code_refs.py does not guess a path built in pieces.
+    sprite_.load(w.resources(), shop == "epicerie" ? "animations/outremonde_epicerie.json" : "animations/outremonde_" + shop + ".json", "idle");
 }
 
 void MarchandEntity::fixedUpdate(GameWorld& w, float dt) {

@@ -51,7 +51,7 @@ constexpr const char* kOnlineSpriteDir = "sprites/enemies/online/";
 
 /// What the names given by a definition may be: the game's own lists.
 struct EnemyRefs {
-    std::set<std::string> projectiles;  // clips of animations/projectiles.json
+    std::set<std::string> projectiles;  // clips of animations/projectiles.json and of the second sheet (kMoreProjectiles)
     std::set<std::string> beams;        // clips of animations/beams.json
     std::set<std::string> effects;      // particle presets (data/effects)
     std::set<std::string> sounds;       // "sounds/<file>" of the installed assets

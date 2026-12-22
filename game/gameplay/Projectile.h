@@ -17,6 +17,10 @@ inline bool drawnProjectile(const std::string& clip) {
     return clip == "shockwave" || clip == "feather" || clip == "soul" || clip == "bone";
 }
 
+/// The second sheet of projectile clips (a sheet is never redrawn: another one is added): a clip the first one,
+/// animations/projectiles.json, lacks is looked up there. While the game has no such file, nothing changes.
+inline constexpr const char* kMoreProjectiles = "animations/outremonde_projectiles.json";
+
 struct ShotRules;
 
 /// Where an enemy shot with rules of its own (Projectile::rules) stands in them: its fuse, its mine, its bounces, its

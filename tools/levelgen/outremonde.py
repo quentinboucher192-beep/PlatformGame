@@ -11,23 +11,34 @@ Nova's reach (data/player.json): a jump 3.6 tiles, the double jump 6.4, the Trip
 The route needs only what she has at the start: the Dash, in the first sanctuary, breaks the crystal walls closing some
 branches (the second sanctuary, the Triple saut, is behind one); the Triple saut reaches the high ledges (8 tiles above
 the floor, 12 tiles at least from any wall or platform). Hidden rooms are leaves of the tree behind a secret wall or a
-false floor. The guardian, Mycélia la Mère-Racine, waits in her den at the bottom.
+false floor. The guardian, L'Aïeule-Racine, waits in her den at the bottom.
 
 metadata.outremonde lists the regions and the rooms (rect in pixels, region, kind): the game counts the rooms visited
 (game/outremonde/Outremonde.h). Not part of the campaign: no seals, stations nor rating.
 
 The player's save names rooms, checkpoints and what is kept once taken (shards, hearts, tablets, guardians) by their id:
 these ids are places counted from the Seuil's first cell (rooms: cells; objects: pixels), never the order they were
-built in. The world can grow on any side, and a room be laid out again, without a save pointing at something else.
+built in. The world can grow on any side, and a room be laid out again, without a save pointing at something else:
+the rooms already released (DELIVERED) are drawn first, as they were, and the rooms added since hang on them with draws
+of their own. outremonde_kept.txt lists the ids released: the world is not written while one of them is gone. A shard
+that moved inside its room (a door or a hole added, a draw of a released room changed) keeps a released name away from
+the place it tells: the run says how many, room by room.
 
 Run from the repository root:  python3 tools/levelgen/outremonde.py
+  --freeze       at each release, once its grid is in DELIVERED: the new ids join outremonde_kept.txt
+  --accept-lost  a loss that is meant (a room laid out again): the ids gone leave outremonde_kept.txt
 """
 import os
 import random
+import sys
 
 from levelkit import Level, ROOT, T
 import outremonde_om_objets
 from sylvanox_common import flora, vines
+
+unknown = sorted(set(sys.argv[1:]) - {"--freeze", "--accept-lost"})
+if unknown:
+    sys.exit("unknown option: %s (only --freeze and --accept-lost). Nothing was written." % " ".join(unknown))
 
 random.seed(2191)
 
@@ -41,6 +52,16 @@ GRID = [
     "..RRRRRRRRR.",
     "....RRAAR...",
 ]
+# The grid of each release, in order, never edited afterwards: the saves name its rooms and what they hold.
+DELIVERED = [[
+    "...RRSSRR...",
+    "..RRRRRRRR..",
+    ".RRRRRRRRRR.",
+    "RRRRRRRRRRRR",
+    ".RRRRRRRRRRR",
+    "..RRRRRRRRR.",
+    "....RRAAR...",
+]]
 GY, GX = len(GRID), len(GRID[0])
 W, H = GX * CW + 2, GY * CH + 2
 ROCK, BRANCH = "root", "root_branch"
@@ -66,16 +87,38 @@ d["maxPowers"] = 4
 d["metadata"] = {"generator": "tools/levelgen/outremonde.py"}
 
 # ----------------------------------------------------------------------------------------------------------- the graph
-SEUIL = min((cx, cy) for cy, row in enumerate(GRID) for cx, ch in enumerate(row) if ch == "S")  # the ids' origin
-room_of = {}
-for cy, row in enumerate(GRID):
-    for cx, ch in enumerate(row):
-        if ch == "S":
-            room_of[(cx, cy)] = "seuil"
-        elif ch == "A":
-            room_of[(cx, cy)] = "antre"
-        elif ch == "R":
-            room_of[(cx, cy)] = "r%d_%d" % (cx - SEUIL[0], cy - SEUIL[1])
+def named(grid):
+    """The Seuil's first cell (the ids' origin) and the room of each cell of a grid."""
+    seuil = min((cx, cy) for cy, row in enumerate(grid) for cx, ch in enumerate(row) if ch == "S")
+    room_of = {}
+    for cy, row in enumerate(grid):
+        for cx, ch in enumerate(row):
+            if ch == "S":
+                room_of[(cx, cy)] = "seuil"
+            elif ch == "A":
+                room_of[(cx, cy)] = "antre"
+            elif ch == "R":
+                room_of[(cx, cy)] = "r%d_%d" % (cx - seuil[0], cy - seuil[1])
+    return seuil, room_of
+
+
+def placed(grid):
+    """The cells of a grid, counted from the Seuil's first one, each with its room."""
+    (sx, sy), rooms = named(grid)
+    return {(cx - sx, cy - sy, r) for (cx, cy), r in rooms.items()}
+
+
+SEUIL, room_of = named(GRID)
+moved = sorted({r for grid in DELIVERED for x, y, r in placed(grid) ^ placed(GRID)
+                if (x, y, r) in placed(grid) or r in ("seuil", "antre")})  # a cell added to the Seuil or to the den counts too
+if moved:
+    sys.exit("%d rooms already released are gone from GRID, or have moved from the Seuil's first cell (or the Seuil or the den has grown): %s%s\n"
+             "Players' saves name the rooms and what they hold from that cell: the world only grows around them, the Seuil and\n"
+             "the den keep their cells. Nothing was written." % (len(moved), ", ".join(moved[:8]), ", ..." if len(moved) > 8 else ""))
+age = {}  # room -> the release it came with (len(DELIVERED): not released yet)
+for i, grid in enumerate(DELIVERED + [GRID]):
+    for r in named(grid)[1].values():
+        age.setdefault(r, i)
 cells_of = {}
 for c, r in sorted(room_of.items()):
     cells_of.setdefault(r, []).append(c)
@@ -92,11 +135,13 @@ for k in pairs:
     adj.setdefault(a, set()).add(b)
     adj.setdefault(b, set()).add(a)
 
+# The tree, the den, the sanctuaries, the hidden rooms and the loops are drawn among the rooms of the first release only:
+# a room added since would shift every draw after it.
 parent, depth = {"seuil": None}, {"seuil": 0}
 stack = ["seuil"]
 while stack:
     r = stack[-1]
-    opts = sorted(n for n in adj[r] if n not in parent and n != "antre")
+    opts = sorted(n for n in adj[r] if n not in parent and n != "antre" and age[n] == 0)
     if not opts:
         stack.pop()
         continue
@@ -123,7 +168,7 @@ def horizontal(a, b):
 
 
 # The den: a leaf behind the deepest of its side neighbours, by a door.
-side = [n for n in adj["antre"] if horizontal(n, "antre")]
+side = [n for n in adj["antre"] if horizontal(n, "antre") and age[n] == 0]
 den_parent = max(sorted(side), key=lambda n: depth[n])
 parent["antre"], depth["antre"] = den_parent, depth[den_parent] + 1
 children.setdefault(den_parent, []).append("antre")
@@ -168,7 +213,7 @@ links = {frozenset((r, p)) for r, p in parent.items() if p}
 # A few loops, never into a hidden room, the den or across a crystal wall.
 for k in sorted(pairs, key=lambda k: sorted(k)):
     a, b = sorted(k)
-    if k in links or {a, b} & ({"antre", "seuil"} | set(hidden)) or zone(a) != zone(b):
+    if age[a] or age[b] or k in links or {a, b} & ({"antre", "seuil"} | set(hidden)) or zone(a) != zone(b):
         continue
     if random.random() < 0.14:
         links.add(k)
@@ -195,6 +240,23 @@ for r in sorted(plain, key=lambda r: (depth[r], r)):
     if r not in hidden and not near(r, 3) & balises:
         balises.add(r)
 
+# The world grew: release by release, each room added hangs on a room already there (never a hidden one nor the den:
+# dead ends), by a draw of its own.
+todo = sorted((r for r in cells_of if r not in parent), key=lambda r: (age[r], r))
+while todo:
+    hosts = {r: sorted(n for n in adj.get(r, ()) if n in parent and n not in ["antre"] + hidden) for r in todo}
+    r = next((r for r in todo if hosts[r]), None)
+    assert r, "no way into %s: a room added must touch a room that is neither hidden nor the den" % ", ".join(todo)
+    p = random.Random("outremonde 2191 pousse " + r).choice(hosts[r])
+    parent[r], depth[r] = p, depth[p] + 1
+    children.setdefault(p, []).append(r)
+    links.add(frozenset((r, p)))
+    way.setdefault(r, set()).add(p)
+    way.setdefault(p, set()).add(r)
+    todo.remove(r)
+    if not near(r, 3) & balises:
+        balises.add(r)
+
 
 # -------------------------------------------------------------------------------------------------------- geometry
 def cell_box(c):
@@ -215,6 +277,7 @@ class Room:
         self.taken = []
         self.doors = []   # (side "w"/"e")
         self.holes = []   # (hx, "n"/"s")
+        self.own = 0, 0   # how many of these doors and holes it was released with: those added since come after
         self.view = (self.x0, self.y0, self.x1 + 2, self.y1 + 2)  # what the camera keeps to: the room and its walls
         self.balise = None  # its balise's column, if it has one
 
@@ -232,11 +295,13 @@ rooms = {r: Room(r) for r in cells_of}
 # The links: doors in a cell's left wall, holes in a cell's ceiling (hole x shared by both rooms).
 door_cut = {}   # cell -> "open" / "secret" / "crystal"
 hole_cut = {}   # cell -> (hx, "open" / "secret")
-for k in sorted(links, key=lambda k: sorted(k)):
+for k in sorted(links, key=lambda k: (max(age[r] for r in k), sorted(k))):  # release by release: a link sees the holes before it
     a, b = sorted(k)
+    born = max(age[a], age[b])  # the release the link came with
     cand = pairs[k]
     hz = [p for p in cand if p[0][1] == p[1][1]]
-    ca, cb = random.choice(hz if hz else cand)
+    rnd = random if born == 0 else random.Random("outremonde 2191 lien %s %s" % (a, b))  # added since: its own draws
+    ca, cb = rnd.choice(hz if hz else cand)
     child = a if parent.get(a) == b else b if parent.get(b) == a else None
     secret = child in hidden
     if ca[1] == cb[1]:
@@ -252,10 +317,13 @@ for k in sorted(links, key=lambda k: sorted(k)):
         x0 = low[0] * CW
         used = [h for h, _ in lo.holes + hi.holes]
         xs = [x for x in range(x0 + 14, x0 + CW - 20) if all(abs(x - u) >= 22 for u in used)]
-        hx = random.choice(xs or list(range(x0 + 14, x0 + CW - 20)))
+        hx = rnd.choice(xs or list(range(x0 + 14, x0 + CW - 20)))
         hole_cut[low] = (hx, "secret" if secret and room_of[low] == child else "open")
         lo.holes.append((hx, "n"))
         hi.holes.append((hx, "s"))
+    for r in k:
+        if age[r] == born:
+            rooms[r].own = len(rooms[r].doors), len(rooms[r].holes)
 
 # Walls, ceilings, the rock of the empty cells, the world's border.
 for cy in range(GY):
@@ -290,16 +358,19 @@ L.solid(GX * CW, 0, W, H, ROCK, deco=False)
 L.solid(0, GY * CH, W, H, ROCK)
 
 # ---------------------------------------------------------------------------------------------------------- content
-GROUND_EASY = ["gloop", "glowmite"]
-GROUND_HARD = ["stalker", "weaver", "burrower", "glowmite"]
-FLYING = ["wisp", "nightwing"]
+# The region's own creatures (tools/contentgen/outremonde.py). The lists may change freely: enemy_kind draws the same.
+GROUND_EASY = ["bogue", "radicelle"]
+GROUND_HARD = ["akene", "akene", "souchard", "marcotte", "souchard", "bogue"]
+FLYING = ["samarelle", "phyllie"]
 
 
 def enemy_kind(r, flying=False):
     deep = depth.get(r, 0) > 7
-    if flying:
-        return random.choice(FLYING)
-    return random.choice(GROUND_HARD if deep else GROUND_EASY)
+    state = random.getstate()
+    kind = random.choice(FLYING if flying else GROUND_HARD if deep else GROUND_EASY)
+    random.setstate(state)
+    random.randrange(4 if deep and not flying else 2)  # as the lists of the first release drew: other creatures move no shard
+    return kind
 
 
 def foe(R, kind, x, y_ground, patrol_tiles):
@@ -308,13 +379,16 @@ def foe(R, kind, x, y_ground, patrol_tiles):
         L.enemy(kind, x, y_ground, patrol_tiles=patrol_tiles)
 
 
-def reserve_links(R):
-    """Keeps the doors' passages, the holes and the stairs free; builds the stairs."""
-    if "w" in R.doors:
+def reserve_links(R, late=False):
+    """Keeps the doors' passages, the holes and the stairs free; builds the stairs: of the links the room was released
+    with, or (late) of those added since."""
+    n, m = R.own
+    doors, holes = (R.doors[n:], R.holes[m:]) if late else (R.doors[:n], R.holes[:m])
+    if "w" in doors:
         R.take(R.X0, R.F - DOOR_H - 2, R.X0 + 7, R.F)
-    if "e" in R.doors:
+    if "e" in doors:
         R.take(R.x1 - 7, R.F - DOOR_H - 2, R.x1, R.F)
-    for hx, way in R.holes:
+    for hx, way in holes:
         if way == "s":
             R.take(hx - 3, R.F - 6, hx + HOLE_W + 3, R.F)
             continue
@@ -464,7 +538,7 @@ def room_champignons(R):
         shards_over(x0, x1, y - 1.5, 3)
     spots = floor_spots(R, 6)
     if spots:
-        foe(R, "sporeflower", random.choice(spots) + 3, R.F, 0)
+        foe(R, "lumignon", random.choice(spots) + 3, R.F, 0)
     L.emitter(R.X0, R.Y0, R.x1, R.F, "spores", 1.0)
 
 
@@ -485,7 +559,14 @@ def room_lianes(R):
         foe(R, enemy_kind(R.id), random.choice(spots) + 5, R.F, 6)
 
 
-ARCHETYPES = [room_sous_bois, room_sous_bois, room_racines, room_racines, room_epines, room_champignons, room_lianes]
+# What the plain rooms are drawn from: {release a list starts with: list}, a room taking the last list its age allows.
+# A list already released stays frozen, as DELIVERED does (its length and its order make the draw), and so do the draws of
+# its functions. Another kind of room: a new function, in the list of the release to come, len(DELIVERED); if there is
+# none yet, add it (a copy of the last one, then the change).
+ARCHETYPES = {
+    0: [room_sous_bois, room_sous_bois, room_racines, room_racines, room_epines, room_champignons, room_lianes],
+    1: [room_sous_bois, room_sous_bois, room_racines, room_racines, room_epines, room_champignons, room_lianes],
+}
 
 
 def corniche(R, reward):
@@ -539,6 +620,7 @@ def room_cachee(R, entry):
 
 def room_sanctuaire(R, power, text):
     reserve_links(R)
+    reserve_links(R, late=True)  # before its stone: a hole added under it would be closed
     cx = (R.X0 + R.x1) // 2
     xs = [x for x in range(R.X0 + 8, R.x1 - 16) if R.free(x, R.F - 8, x + 14, R.F)]
     x = min(xs, key=lambda v: abs(v + 7 - cx)) if xs else cx - 7
@@ -570,13 +652,14 @@ def room_seuil(R):
     for i in range(6):
         L.light(R.X0 + 8 + i * (R.x1 - R.X0 - 16) / 5, R.Y0 + 10, "#f2c36b", 170, 0.08)
     L.emitter(R.X0, R.Y0, R.x1, R.F, "falling_leaves", 1.0)
+    reserve_links(R, late=True)  # after the start and its balise: they stay where they were
     made = tiers(R, top_limit=R.F - 16)
     for x0, x1, y in made[-3:]:
         shards_over(x0, x1, y - 1.5, 2)
 
 
 def room_antre(R):
-    """Mycélia la Mère-Racine in a den 56 x 18 by the door, a crystal heart behind her."""
+    """L'Aïeule-Racine in a den 56 x 18 by the door, a crystal heart behind her."""
     entry_w = "w" in R.doors
     aw, ah = 56, 18
     ax0 = R.X0 if entry_w else R.x1 - aw
@@ -592,7 +675,7 @@ def room_antre(R):
     L.oneway(ax0 + 10, ax0 + 16, R.F - 5, BRANCH)
     L.oneway(ax1 - 16, ax1 - 10, R.F - 5, BRANCH)
     L.oneway(ax0 + 25, ax0 + 31, R.F - 9, BRANCH)
-    boss = L.enemy("mycelia", far - step * 12, R.F, patrol_tiles=6, face_left=entry_w, dormant=True, boss=True)
+    boss = L.enemy("aieule_racine", far - step * 12, R.F, patrol_tiles=6, face_left=entry_w, dormant=True, boss=True)
     L.combat(ax0 + 2, R.F - ah, ax1 - 2, R.F, doors=door, waves=boss, lock=False, music="music/mycelia_boss.ogg")
     L.data["objects"][-1]["props"]["announce"] = False
     L.camzone(ax0, R.F - ah - 2, ax1, R.F + 2, "clamp", 0.9)
@@ -602,7 +685,7 @@ def room_antre(R):
     L.data["objects"][-1]["props"]["hidden"] = True  # hers to give: one jump over her head took it before
     L.orb("health_orb", near + step * 5, R.F - 1.5)
     L.event(boss, "bossDefeated", [{"type": "spawn", "target": heart}, {"type": "hint", "params": {
-        "text": "La Mère-Racine se rendort. Le cœur de cristal qu'elle gardait est à toi.", "duration": 4.0}}])
+        "text": "L'Aïeule-Racine se rendort. Le cœur de cristal qu'elle gardait est à toi.", "duration": 4.0}}])
     for i in range(5):
         L.light(ax0 + 6 + i * 11, R.F - ah + 3, "#ff8fb1", 120, 0.2)
     flora(L, ax0, ax1, R.F, density=0.2)
@@ -610,11 +693,29 @@ def room_antre(R):
     return ax0, R.F - ah, ax1, R.F
 
 
+# The ids released are in the players' saves. A door or a hole added lays its room out again: it keeps as many shards, and
+# those that moved take the names of those no longer in place (one shard is worth another).
+kept_file = os.path.join(ROOT, "tools", "levelgen", "outremonde_kept.txt")
+if not os.path.exists(kept_file):  # never an empty list: every id released would be lost without a word
+    sys.exit("%s is missing: take it back from git (git checkout -- %s). Nothing was written."
+             % ((os.path.relpath(kept_file, ROOT),) * 2))
+with open(kept_file, encoding="utf-8") as f:
+    frozen = dict(line.split() for line in f if line.strip())
+ox, oy = SEUIL[0] * CW * T, SEUIL[1] * CH * T
+
+
+def home(i):
+    """The room of the place an id names."""
+    x, y = map(int, i.split("_")[1:])
+    return room_of.get(((x + ox) // (CW * T), (y + oy) // (CH * T)))
+
+
 meta_rooms = []
 hearts = 0
 corniches = 0
-for rid in sorted(rooms, key=lambda r: (depth.get(r, 0), r)):
+for rid in sorted(rooms, key=lambda r: (age[r], depth.get(r, 0), r)):  # release by release: hearts and corniches count as before
     R = rooms[rid]
+    first = len(d["objects"])
     random.seed("outremonde 2191 " + rid)  # a room laid out again leaves the others as they were (and their saved ids)
     kind = "salle"
     rect = [R.x0 * T, R.y0 * T, (R.x1 - R.x0) * T, (R.y1 - R.y0) * T]
@@ -659,7 +760,16 @@ for rid in sorted(rooms, key=lambda r: (depth.get(r, 0), r)):
         if corniches < 7 and depth[rid] > 3 and random.random() < 0.35:
             if corniche(R, "heart" if corniches in (1, 4) else "shards"):
                 corniches += 1
-        random.choice(ARCHETYPES)(R)
+        reserve_links(R, late=True)  # after its balise and its ledge: they stay, and the ledges count as before
+        random.choice(ARCHETYPES[max(k for k in ARCHETYPES if k <= age[rid])])(R)
+    if R.own != (len(R.doors), len(R.holes)):
+        owed = sum(t == "shard" and home(i) == rid for i, t in frozen.items()) - sum(o["type"] == "shard" for o in d["objects"][first:])
+        rects = [[v / T for v in o["rect"]] for o in d["objects"][first:] if o["type"] not in ("decor", "light", "emitter")]
+        clear = [x for x in range(R.X0 + 2, R.x1 - 3, 2) if all(
+            x + 2 <= rx or rx + rw <= x or ry + rh <= R.F - 2 or R.F <= ry for rx, ry, rw, rh in rects)]
+        # shortcut: a floor laid out again may have only a dozen free places (12 shards at most in a room released, 16 in a new one), a kind of room much richer needs a second row
+        for x in clear[:max(0, owed)]:  # on its floor
+            L.shard(x + 1, R.F - 1.5)
     if rid not in hidden:
         decorate(R)
     meta_rooms.append({"id": rid, "rect": rect, "region": "seuil" if rid == "seuil" else "racines", "kind": kind})
@@ -685,15 +795,27 @@ meta["outremonde"] = {
 }
 
 # What the save names: its id is its place, counted from the Seuil's first cell.
-KEPT = {"shard": "fragment", "heart_container": "coeur", "power_unlock": "tablette", "checkpoint": "balise", **outremonde_om_objets.KEPT}
-ox, oy = SEUIL[0] * CW * T, SEUIL[1] * CH * T
+KEPT = {"shard": "fragment", "heart_container": "coeur", "power_unlock": "tablette", "relic": "relique", "checkpoint": "balise",
+        **outremonde_om_objets.KEPT}
 rename = {}
 for o in d["objects"]:
     name = KEPT.get(o["type"]) or ("gardien" if o["type"] == "enemy" and o["props"].get("boss") else None)
     if name:
         x, y, w, h = o["rect"]
+        if name == "gardien":
+            y, h = y + h - 64, 64  # from its feet: a creature of another height in its place keeps its name
         rename[o["id"]] = "%s_%d_%d" % (name, round(x + w / 2 - ox), round(y + h / 2 - oy))
 assert len(set(rename.values())) == len(rename), "two kept objects at the same place"
+vacant = {}  # room -> its shards' names no longer in place
+for i in sorted(frozen.keys() - set(rename.values())):
+    if frozen[i] == "shard":
+        vacant.setdefault(home(i), []).append(i)
+displaced = {}  # room -> its shards that take a released name away from the place it tells
+for k, i in sorted(rename.items(), key=lambda e: e[1]):
+    if i.startswith("fragment_") and i not in frozen and vacant.get(home(i)):
+        displaced[home(i)] = displaced.get(home(i), 0) + 1
+        rename[k] = vacant[home(i)].pop(0)
+now = {rename[o["id"]]: o["type"] for o in d["objects"] if o["id"] in rename}
 for o in d["objects"]:
     o["id"] = rename.get(o["id"], o["id"])
     for key in ("doors", "waves"):
@@ -705,10 +827,29 @@ for e in d["events"]:
         if a.get("target"):
             a["target"] = ",".join(rename.get(i, i) for i in a["target"].split(","))
 
+# The world is not written while an id released is gone.
+lost = sorted(i for i, t in frozen.items() if now.get(i) != t)
+if lost and "--accept-lost" not in sys.argv:
+    sys.exit("%d ids of %s are gone (or of another type): %s%s\n"
+             "Players' saves name them: what was taken there would be there again, a balise would be lost. Nothing was written.\n"
+             "A loss that is meant (a room laid out again)? Run again with --accept-lost: they leave the list."
+             % (len(lost), os.path.relpath(kept_file, ROOT), ", ".join(lost[:8]), ", ..." if len(lost) > 8 else ""))
+if "--freeze" in sys.argv:
+    assert GRID == DELIVERED[-1], "--freeze is for a release: add its grid to DELIVERED first"
+    frozen = now
+
 out = os.path.join(ROOT, "data", "outremonde", "outremonde.json")
 os.makedirs(os.path.dirname(out), exist_ok=True)
 L.save(out)
+if "--freeze" in sys.argv or lost:  # after the world: a save that fails leaves the list as it was
+    with open(kept_file, "w", encoding="utf-8") as f:
+        f.writelines("%s %s\n" % (i, t) for i, t in sorted(frozen.items()) if now.get(i) == t)
+    print("wrote %s: %d ids, %d left out" % (kept_file, len(now.keys() & frozen.keys()), len(lost)))
+if displaced:  # meant after a door or a hole added; a released room's draws changed by mistake show here too
+    print("shards with a released name at another place: %s" % ", ".join("%s %d" % e for e in sorted(displaced.items())))
 print("rooms %d (hidden %d, sanctuaries 2, crystal walls %d, ledges %d, hearts %d), balises %d, deepest %d" % (
     len(meta_rooms), len(hidden), len(gates), corniches, sum(o["type"] == "heart_container" for o in d["objects"]),
     len(balises), max(depth.values())))
 print("objets", om_objets)
+if now.keys() - frozen.keys():
+    print("%d ids are not in outremonde_kept.txt yet: --freeze at the release" % len(now.keys() - frozen.keys()))

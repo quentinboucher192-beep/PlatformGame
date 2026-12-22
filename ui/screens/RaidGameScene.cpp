@@ -4700,7 +4700,11 @@ public:
         const float W = ui.screenW(), H = ui.screenH();
         const Rect screen{0.0f, 0.0f, W, H};
         // Who is on screen is noted whatever the setting (turned on again, the arrows know them).
-        const EnemyArrows::Targets away = EnemyArrows::targets(w, view, screen, metEnemies_);
+        // 2.192: none towards an enemy or a teammate too far (Paramètres › Jeu: that many screens around the view).
+        const GameplaySettings& gs = g_.settings.gameplay;
+        const std::vector<Rect> enemyReach{EnemyArrows::around(screen, gs.enemyArrowReach)};
+        const Rect teamReach = EnemyArrows::around(screen, gs.teamArrowReach);
+        const EnemyArrows::Targets away = EnemyArrows::targets(w, view, screen, metEnemies_, gs.enemyArrowReach > 0 ? &enemyReach : nullptr);
         arrowRects_.clear();
         if (!g_.settings.gameplay.raidHud.arrows || bigMap_ || arenaCam_.intro()) return;
         const EnemyArrows::Look usual = EnemyArrows::look(false), fight = EnemyArrows::look(true);
@@ -4755,7 +4759,9 @@ public:
         if (g_.settings.gameplay.teamArrows) {
             const int self = (spec_.on || (sim_ && local_ < 0)) && watchSeat_ >= 0 ? watchSeat_ : local_;
             const Hud::TeamInfo& team = hud_.team();
-            TeamArrows::draw(ui, g_.app.resources(), l, TeamArrows::gather(w, view, screen, self, team.names, team.colors), w.time(), &arrowRects_);
+            TeamArrows::draw(ui, g_.app.resources(), l,
+                             TeamArrows::gather(w, view, screen, self, team.names, team.colors, gs.teamArrowReach > 0 ? &teamReach : nullptr), w.time(),
+                             &arrowRects_);
             for (size_t k = 0; k < arrowRects_.size(); ++k) l.keepOut.push_back(arrowRects_[k]);
         }
         // The enemies: the ambush's first (violet), then those already met (amber), as in solo.

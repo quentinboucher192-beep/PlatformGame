@@ -24,8 +24,11 @@ struct Targets {
 };
 
 /// Notes in `tracker` the enemies on screen in `view` (alive, awake, not a boss, not of the ambush
-/// being fought) and returns the boxes of those to point at (`screen`: the whole screen).
-Targets targets(GameWorld& w, const WorldView& view, const Rect& screen, Tracker& tracker);
+/// being fought) and returns the boxes of those to point at (`screen`: the whole screen). 2.192: none towards an
+/// enemy met that is too far, touching none of the boxes of `reach` (screen pixels; null: any distance —
+/// EnemyArrows::around for the setting, the rooms around Nova's in the Outremonde). The ambush keeps all of its
+/// own: that fight ends only once its last enemy is found.
+Targets targets(GameWorld& w, const WorldView& view, const Rect& screen, Tracker& tracker, const std::vector<Rect>* reach = nullptr);
 
 /// The sizes of the solo levels at this UI scale, the counts measured for `maxCount`.
 Layout standardLayout(UIContext& ui, const Rect& screen, size_t maxCount);

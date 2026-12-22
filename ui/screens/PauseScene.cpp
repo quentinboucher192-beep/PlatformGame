@@ -9,6 +9,7 @@
 #include "game/ghost/StartPosStore.h"
 #include "game/enemies/Enemy.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/outremonde/Partie.h"
 #include "ui/screens/GameScene.h"
 #include "ui/screens/LevelPowerKeysScene.h"
 #include "ui/screens/Navigation.h"
@@ -375,14 +376,16 @@ void PauseScene::drawMapTab() {
     // words together), the map in the rest.
     struct Entry {
         Color c;
-        int shape;  // 0 dot, 1 square, 2 diamond, 3 flag, 4 ring
+        int shape;  // 0 dot, 1 square, 2 diamond, 3 flag, 4 ring, 5 triangle
         const char* text;
     };
-    const Entry entries[] = {{ui.theme().accent, 4, "Vous"},
-                             {ui.theme().success, 3, "Point de passage"},
-                             {Color{255, 206, 84, 255}, 1, "Sortie"},
-                             {Color{190, 110, 255, 255}, 2, "Pouvoir à reprendre"},
-                             {Color{255, 230, 120, 255}, 0, "Objet au sol"}};
+    std::vector<Entry> entries = {{ui.theme().accent, 4, "Vous"},
+                                  {ui.theme().success, 3, "Point de passage"},
+                                  {Color{255, 206, 84, 255}, 1, "Sortie"},
+                                  {Color{190, 110, 255, 255}, 2, "Pouvoir à reprendre"},
+                                  {Color{255, 230, 120, 255}, 0, "Objet au sol"}};
+    // 2.192: a bag waits where the last life was lost.
+    if (const outremonde::Partie* p = game_.outremondePartie(); p && !p->etat.chutes.empty()) entries.push_back({Color{255, 112, 92, 255}, 5, "Ton sac"});
     const float lfs = readable(ui, 16.5f);
     const float lineH = std::max(27.0f * u, ui.text().measure("0", FontFace::Body, ui.s(lfs)).y + 6.0f * u), marker = 16.0f * u;
     std::vector<std::pair<float, float>> pos;
@@ -410,7 +413,8 @@ void PauseScene::drawMapTab() {
         else if (e.shape == 2) {
             r.fillTriangle({m.x, m.y - s * 1.6f}, {m.x + s * 1.6f, m.y}, {m.x - s * 1.6f, m.y}, e.c);
             r.fillTriangle({m.x - s * 1.6f, m.y}, {m.x + s * 1.6f, m.y}, {m.x, m.y + s * 1.6f}, e.c);
-        } else r.fillRect({m.x - s, m.y - s * 1.5f, s * 2, s * 3}, e.c);
+        } else if (e.shape == 5) r.fillTriangle({m.x - s * 1.6f, m.y - s * 1.3f}, {m.x + s * 1.6f, m.y - s * 1.3f}, {m.x, m.y + s * 1.6f}, e.c);
+        else r.fillRect({m.x - s, m.y - s * 1.5f, s * 2, s * 3}, e.c);
         ui.label(e.text, {area.x + pos[i].first + marker + 8.0f * u, m.y}, lfs, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
     }
     {

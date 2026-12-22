@@ -1,6 +1,6 @@
 [← Retour à l'accueil (README)](../README.md)
 
-# L'Outremonde (2.191 : le socle)
+# L'Outremonde (2.191 : le socle ; 2.192 : son bestiaire, les vies et les objets)
 
 Le monde caché derrière le **portail** de la carte des planètes. Ce n'est pas un niveau à finir : c'est un
 grand monde fait de **salles**, à explorer librement. Le but est d'en visiter le plus possible ; tout ce qu'on
@@ -28,7 +28,7 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
 | Ce qu'ouvrent les pouvoirs | Le Dash casse les 6 murs de cristal ; le Triple saut atteint les 7 corniches hautes |
 | Balises | 12 (une à trois salles au plus de n'importe quelle salle) |
 | Cœurs de cristal | 7 (salles cachées, corniches, antre du gardien) |
-| Gardien | La Mère-Racine, au fond des Racines |
+| Gardien | L'Aïeule-Racine, au fond des Racines |
 
 ## Les règles
 
@@ -37,8 +37,9 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
 * **Ce qui revient à chaque visite** : les ennemis ordinaires et les orbes de soin.
 * Le **cœur de cristal de l'antre** n'apparaît qu'une fois la gardienne vaincue (objet `hidden`, montré par son
   événement `bossDefeated`) ; s'il n'a pas été pris, il est encore là à la visite suivante (`apply`, `game/outremonde/Outremonde.cpp`).
-* **Tomber à zéro cœur** ou choisir « Recommencer » : retour à la dernière balise, avec tout ce qui a été trouvé
-  et tous ses cœurs.
+* **Tomber à zéro cœur** ou choisir « Recommencer » : retour à la dernière balise, avec tout ce qui a été trouvé.
+  Depuis l'étape 2, une vie perdue rend tous les cœurs ; « Recommencer » et quitter puis revenir n'en rendent
+  aucun (la balise d'arrivée est déjà allumée ; les autres soignent encore, une fois par visite).
 * **Quitter** (« Retour à la carte ») : rien n'est perdu, aucune confirmation n'est demandée.
 * Il n'y a ni chronomètre, ni médaille, ni classement : l'écran affiche le nombre de **salles visitées** et le
   nom de la région.
@@ -76,6 +77,38 @@ python3 tools/levelgen/outremonde.py
 * Autour d'une balise, aucun ennemi ne peut atteindre Nova (la plus longue attaque porte à 16 tuiles).
 * L'Outremonde n'est pas un niveau de la campagne : ni sceau, ni station de pouvoirs, ni note.
 
+### Agrandir le monde
+
+Les sauvegardes désignent les salles et les objets gardés par leur nom : agrandir le monde ne doit en perdre aucun.
+
+1. **Agrandir `GRID`** dans `tools/levelgen/outremonde.py` : ajouter des salles (`R`), au besoin des lignes ou des
+   colonnes, de n'importe quel côté. Les salles déjà livrées, le Seuil et l'antre gardent leurs cases ; sinon le
+   générateur s'arrête. Le lancer sans option : il n'écrit rien si un nom livré disparaît.
+2. **À chaque livraison** : copier la grille à la fin de `DELIVERED` (une grille par livraison, jamais modifiée
+   ensuite), puis relancer avec `--freeze` : les nouveaux noms entrent dans `tools/levelgen/outremonde_kept.txt`, à
+   valider dans git avec le monde. Un test refuse une liste qui n'est pas exactement celle du monde.
+3. **Une perte voulue** (balise déplacée, salle refaite) : `--accept-lost` retire de la liste les noms disparus. Ce
+   qui a été pris sous ces noms est à reprendre, et une balise perdue renvoie au Seuil. Les nouveaux noms entrent ensuite avec
+   `--freeze`, comme à chaque livraison.
+
+**Les types de salles** sont tirés dans `ARCHETYPES`, une liste par livraison : la liste 0 pour les salles de la première,
+la liste 1 pour les suivantes (une copie au départ). Chaque liste livrée reste figée, et les fonctions qu'elle nomme
+aussi : changer sa longueur, son ordre ou les tirages d'une de ses salles déplace ses éclats (ils gardent des noms
+livrés loin de leur place : le générateur dit combien, salle par salle) et arrête tout si un objet gardé disparaît. Pour un nouveau type de
+salle, écrire une nouvelle fonction et la mettre dans la liste de la livraison à venir (numéro : le nombre de grilles
+de `DELIVERED`) ; si cette liste n'existe pas encore, copier la dernière sous ce numéro. Une salle très riche
+(bien plus que les 12 éclats au plus d'aujourd'hui) peut ne pas avoir assez de sol libre pour les replacer si elle est
+redessinée : le générateur s'arrête alors sans rien écrire.
+
+**Six cases sont impossibles seules** autour du monde de la 2.191 : `r-6_3`, `r-3_6`, `r-1_7`, `r1_7`, `r2_7` et `r3_7`.
+Elles ne touchent que des salles cachées ou l'antre, qui sont des culs-de-sac : une salle nouvelle ne s'y accroche jamais.
+Elles deviennent possibles en ajoutant aussi une voisine reliée au reste (par exemple `r-5_4` et `r-6_4` pour `r-6_3`).
+
+**Les éclats d'une salle redessinée** : une salle livrée qui reçoit une porte ou un trou est redessinée. Elle garde au
+moins autant d'éclats, et tous leurs noms, mais certains (6 à 12 dans les essais d'une salle ajoutée) changent de place
+dans la salle : leur nom ne dit plus leur position. Le compte du joueur reste juste. Cœurs, tablettes, balises et gardien
+ne bougent pas.
+
 ### La sauvegarde
 
 Un fichier `outremonde.json` dans le dossier du joueur, écrit à chaque découverte (nouvelle salle, objet pris,
@@ -88,8 +121,9 @@ pouvoir, balise) et en quittant :
  "map": {"columns": 217, "rows": 71, "runs": [54, 109, 108]}}
 ```
 
-* Les identifiants sont des **positions** comptées depuis le Seuil (salles : cases ; objets : pixels), jamais
-  l'ordre de construction : le monde peut grandir sans qu'une sauvegarde désigne autre chose.
+* Les identifiants sont des **noms fixes**, tirés de la position à la première livraison et comptés depuis le Seuil
+  (salles : cases ; objets : pixels), jamais de l'ordre de construction : le monde peut grandir sans qu'une sauvegarde
+  désigne autre chose (« Agrandir le monde », plus haut : un éclat d'une salle redessinée garde son nom, pas toujours sa place).
 * `map` est la carte vue, ligne par ligne, en longueurs de plages (vu / non vu) ; si elle ne correspond plus
   au monde, la carte repart des salles visitées.
 * Un fichier abîmé donne ce qui peut en être lu : chaque champ est vérifié, le reste est ignoré.
@@ -130,31 +164,79 @@ partir (« Retour à la carte » pendant la chute) part. La simulation n'est pas
 6. les pouvoirs ouvrent le monde dans l'ordre, et rien de ce qui est gardé n'est hors d'atteinte ;
 7. dans la vraie boucle du jeu, ce qui est trouvé est gardé d'une visite à la suivante ; une chute ramène Nova
    vivante à la dernière balise, et quitter pendant la chute quitte bien.
+8. `tools/levelgen/outremonde_kept.txt` liste exactement ce que les sauvegardes peuvent nommer dans ce monde
+   (objets gardés et balises) : une livraison sans `--freeze`, ou une liste vidée, est refusée.
+
+## Le bestiaire (2.192 : les Racines suspendues)
+
+Chaque région a ses propres créatures et sa gardienne, jamais celles de la campagne.
+
+| Créature | Rôle dans le monde | Ce qu'elle demande au joueur |
+|---|---|---|
+| Radicelle | sol, zones faciles | elle trottine et pince : sauter par-dessus |
+| Bogue | sol | elle roule droit devant elle, puis reste sonnée contre un mur |
+| Souchard | sol, zones profondes | il se protège de son bras d'écorce et lance une onde au sol |
+| Marcotte | sol, zones profondes | ses pousses jaillissent sous les pieds : ne pas rester en place |
+| Akène | sol, zones profondes | sa graine suit lentement, longtemps : la semer |
+| Samarelle | vol | un rideau de graines ailées qui tombe : ne pas rester dessous |
+| Phyllie | vol | un piqué en fléchette, puis un instant d'étourdissement |
+| Lumignon | plante fixe | des bulles de sève qui montent et traversent les branches |
+| **L'Aïeule-Racine** | gardienne, dans l'antre (`aieule_racine`) | trois phases, sept attaques ; jamais un giga-boss |
+
+* Les définitions (`data/enemies/<id>.json`) sortent de `tools/contentgen/outremonde.py` : changer une valeur là, le
+  relancer, jamais les fichiers à la main. Chaque créature porte `"outremonde": "racines"` : elle est rangée dans le
+  dossier « Outremonde › Racines suspendues » des éditeurs et reste hors de la campagne (bestiaire des planètes,
+  succès, arènes, statistiques de boss).
+* Les planches (`assets/sprites/enemies/<id>.png`, `assets/animations/<id>.json`) sortent des générateurs
+  `tools/assetgen/characters/outremonde_<id>.py` (pièces communes : `outremonde_common.py`) ; les quatre tirs
+  (`samare`, `bulle_seve`, `aigrette`, `pousse`) de `tools/assetgen/outremonde_projectiles.py`, sur une seconde
+  planche de tirs (`assets/animations/outremonde_projectiles.json`).
+* Le même dessin se rend 4 fois plus fin : `python3 tools/assetgen/characters/outremonde_sheets.py --scale 4 --out DOSSIER`.
+  Le ×4 n'entre jamais dans le dépôt : il se propose sur le site (Textures), une fois le ×1 livré
+  ([ASSET_OVERRIDES.md](ASSET_OVERRIDES.md) § 8).
+* Le signal commun à tout ce monde : chaque créature a un cœur de sève et une crête ; pendant l'annonce d'une
+  attaque le cœur gonfle et blanchit (la crête se dresse aussi, sauf avant le saut de la gardienne, où elle se
+  couche) ; à la mort le cœur s'éteint.
+* La gardienne ne s'appelle pas « la Mère-Racine » : c'est le surnom de Mycélia, gardienne d'une planète.
+* Une révision d'une de ces créatures ne se publie pas depuis l'administration : l'Outremonde joue toujours la
+  définition du jeu (l'éditeur d'entités le dit et refuse). Une copie faite dans un éditeur perd la marque
+  `outremonde` : c'est la créature du joueur.
+* Le générateur du monde les place par rôle (`GROUND_EASY`, `GROUND_HARD`, `FLYING`, la plante, la gardienne) ; ces
+  listes changent librement sans déplacer autre chose.
+* Les parties de frappe de la gardienne : `python3 tools/assetgen/hitparts.py --only aieule_racine --rig-labels`, à
+  relancer si sa planche change.
 
 ## Vies et objets (étape 2)
 
 Ce que l'étape ajoute, tel que la maquette le décrit :
 
 * **Cœurs** : 3 au départ, 10 au plus. Un cœur de cristal (réceptacle) en donne un ; quatre **fragments de
-  réceptacle** en font un aussi, pour toujours. Les cœurs restent ce qu'ils étaient d'une visite à la suivante
-  (quitter ou « Recommencer » ne soigne pas) ; ils sont tous rendus après une vie perdue.
+  réceptacle** en font un aussi, pour toujours (même s'ils reviennent par le sac repris) ; à 10 cœurs, les quatre
+  fragments deviennent une vie (à 99 vies, ils attendent dans le sac). Les cœurs restent ce qu'ils étaient d'une
+  visite à la suivante (quitter ou « Recommencer » ne soigne pas) ; ils sont tous rendus après une vie perdue.
 * **Vies** : 5 au départ, 99 au plus (à 99, Nova porte une **couronne d'étoiles**, quelle que soit sa forme ou
   sa combinaison, tant qu'elle les garde). Plus de cœurs = une vie en moins et retour à la dernière balise, avec tout
   ce qui est porté. **+1 vie tous les 100 éclats ramassés** : le compte ne suit que ce qui est ramassé, dépenser
   ne le retarde jamais. À la dernière vie perdue : retour au Seuil avec 5 vies, **la moitié de la bourse** perdue,
-  et **le sac reste par terre** là où Nova est tombée — marcher dessus le rend en entier (ce qui ne tient pas
-  attend sur place). La carte, les pouvoirs, les coffres ouverts ne se perdent jamais.
+  et **le sac, s'il n'est pas vide, reste par terre** là où Nova est tombée, marqué sur la carte de la pause
+  (triangle corail, « Ton sac ») — marcher dessus le rend en entier (ce qui ne tient pas attend sur place) ; deux
+  sacs tombés au même endroit n'en font qu'un. La carte, les pouvoirs, les coffres ouverts ne se perdent jamais.
 * **Bourse** : les éclats sont la monnaie. Une sauvegarde de l'étape 1 retrouve dans sa bourse les éclats déjà
   pris.
 * **Sac** : 24 cases (48 prévues avec les poches), chaque objet s'empile jusqu'à sa limite (`pile`). Onglet
-  **« Sac »** de la pause : choisir une case puis une autre déplace, empile ou échange ; « Utiliser »,
-  « Objet rapide », « Trier ». L'**objet rapide** s'utilise en jeu avec **Haut + Interagir** (quand rien d'autre
-  n'est à portée d'interaction) et s'affiche en haut de l'écran avec ce qu'il en reste.
+  **« Sac »** de la pause : choisir une case puis une autre déplace, empile ou échange (à la souris, survoler
+  une case suffit à lire ce que fait son objet) ; « Utiliser », « Objet rapide », « Trier » (← → de l'un à
+  l'autre ; au clavier et à la manette, prendre l'objet puis descendre aux boutons : ils agissent sur l'objet
+  pris). L'**objet rapide** s'utilise en jeu avec **Haut + Interagir** (quand rien d'autre n'est à portée
+  d'interaction) et s'affiche en haut de l'écran avec ce qu'il en reste ; l'onglet montre ses touches ; épuisé,
+  le jeu répond « Tu n'en as plus. » et une case vide permet de le retirer.
 * **Coffres à clés** : bois (clé de bronze), fer (clé d'argent), cristal (clé de cristal) ; le passe-partout ouvre
-  n'importe lequel. Un coffre ne s'ouvre que si son contenu tient dans le sac ; ouvert, il le reste. Le monde en
+  n'importe lequel. Un coffre ne s'ouvre que si son contenu tient dans le sac ; ouvert, il le reste, et ce qu'il
+  contenait s'affiche. Le monde en
   pose 14, chacun avec sa clé ailleurs (par terre, ou dans un coffre d'une sorte plus simple).
 * **L'Épicerie de Lumen**, au Seuil : Interagir devant Lumen ouvre l'écran d'achat (le monde attend dessous).
-* **En haut de l'écran** : les vies, la barre vers la prochaine vie (« 37/100 »), la bourse, l'objet rapide.
+* **En haut de l'écran** : les vies, la barre vers la prochaine vie (« 37/100 »), la bourse, l'objet rapide. Le
+  bloc reste entier à l'écran, où que le joueur l'ait placé dans l'éditeur de HUD.
 
 ### Les objets
 
@@ -162,6 +244,8 @@ Ce que l'étape ajoute, tel que la maquette le décrit :
 prix, pile, revente) et les boutiques. Chaque objet a son icône animée (8 images) sur
 `assets/ui/outremonde_objets.png`, écrite par `tools/assetgen/outremonde_objets.py` avec le reste des images
 de l'étape (coffres, sac tombé, Lumen, icônes du haut de l'écran) : l'ordre des lignes est celui du catalogue.
+Le même dessin en plus fin : `python3 tools/assetgen/outremonde_objets.py --scale 4 --out DIR` (jamais sous
+`assets/`).
 
 Un objet porte `"pret": true` quand **son effet marche** ; seuls ceux-là peuvent être vendus ou trouvés (un
 test le vérifie sur les boutiques et sur le monde construit). Une boutique ne montre pas ses articles qui ne
@@ -229,12 +313,13 @@ Conteneurs : 0 le sac, 1 le coffre ouvert devant Nova (`Partie::coffreOuvert`, q
 | `game/outremonde/ObjetsMonde.h` | les objets du monde : `om_coffre`, `om_objet`, `om_sac`, `om_marchand` |
 | `ui/screens/OutremondeHud.h` | le haut de l'écran |
 | `ui/screens/OutremondeScreens.h` | l'onglet « Sac » de la pause, l'écran d'une boutique |
-| `tools/levelgen/outremonde_om_objets.py` | coffres, clés et Épicerie, posés après tout le reste (rien d'autre ne bouge) |
+| `tools/levelgen/outremonde_om_objets.py` | coffres, clés et Épicerie, posés après tout le reste, à l'écart des créatures du sol (rien d'autre ne bouge, sauf le décor derrière l'étal, retiré) |
 
-La mort : `Partie` retire la vie dès que Nova tombe (quitter pendant la chute ne l'évite pas) ; la relance
+La mort : `Partie` retire la vie dès que Nova tombe (quitter pendant la chute ne l'évite pas : à la dernière vie,
+`GameScene::outremondeSave` efface la balise dès la première sauvegarde, et la visite suivante part du Seuil) ; la relance
 est celle du socle (`GameScene::fixedUpdate`, puis `restart()`), qui repart de la dernière balise — ou du Seuil
 quand `Partie::suite()` le dit (dernière vie, pierre de retour). La plume du phénix relève Nova sur place avant
-que la relance n'ait lieu.
+que la relance n'ait lieu, protégée 2,5 s (apparition de 0,75 s comprise).
 
 ### La clé `objets` de la sauvegarde
 
@@ -274,6 +359,13 @@ La maquette validée est gardée telle quelle dans [media/outremonde_maquette.ht
 (source de la page, sans ses images) : c'est la référence des étapes 2 à 6 — les 54 objets (`IT`), les
 régions (`RG`), les formes (`FM`), les pouvoirs (`PW`), les compagnons (`CP`), les boss (`BB`), les boutiques
 (`SHP`), les meubles (`FU`) et les règles de vies, de sac et de coffres.
+
+**Les types de salles** (proposition du 22 décembre 2026, à valider) : [OUTREMONDE_SALLES.md](OUTREMONDE_SALLES.md)
+décrit 47 types — chacun une chose à faire, pas un décor —, leurs variantes, les 17 règles contre la répétition, le
+tableau régions × types et l'ordre de construction. Les mêmes données sont dans
+[media/outremonde_salles.json](media/outremonde_salles.json) ; `python3 tools/docs/outremonde_salles_page.py
+docs/media/outremonde_salles.json docs/media/outremonde_salles.html` refait la page de présentation. Rien de ce
+catalogue n'est encore dans le jeu : le monde livré n'a que cinq modèles de salle ordinaire.
 
 ### Travailler à plusieurs sur les étapes
 
@@ -371,12 +463,18 @@ ignorés ; un nombre trop grand est ramené à 90.
 ## Limites connues
 
 * Le monde est un seul niveau, chargé en entier.
-* Deux régions seulement ; les ennemis sont encore ceux de Sylvanox et le gardien est Mycélia.
+* Deux régions seulement.
+* Une copie d'une créature faite dans l'éditeur d'entités ne garde ni la vitesse de l'onde d'un « slam » ou d'un
+  « leap », ni l'annonce d'une « rain » (`AttackDef::toJson`, comme pour les autres boss) : les créatures du jeu,
+  elles, ne sont pas touchées.
 * Pas encore de formes ni de base ; une seule boutique (l'Épicerie), qui ne vend pas encore la corde. Les
   objets qui ne marchent pas encore ne se trouvent nulle part (tableau « Les objets »).
 * Les coffres de la base, le coffre lié, la revente et « Jeter » sont prévus dans le modèle, pas exposés.
 * Les ordres donnés depuis la pause ou une boutique ne sont pas enregistrés dans un replay (l'Outremonde n'en
   enregistre pas).
+* Coffres et clés sont répartis sur tout le monde d'un seul tirage : avant d'ajouter une salle, figer ceux qui
+  sont livrés dans `tools/levelgen/outremonde_om_objets.py` (sinon le générateur s'arrête sur les noms perdus).
+* Trois rondes de créatures passent encore sur un coffre ou une clé (r1_3, r5_2, r0_1) : aucune n'y naît.
 * Compagnons : un seul à la fois ; Ondine et Mirage n'ont pas encore de rôle en service.
 
 [← Retour à l'accueil (README)](../README.md)

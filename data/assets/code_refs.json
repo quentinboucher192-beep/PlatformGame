@@ -240,8 +240,14 @@
   "animations/outremonde_couronne.json": {
    "game/outremonde/ObjetsMonde.cpp": 1
   },
+  "animations/outremonde_epicerie.json": {
+   "game/outremonde/ObjetsMonde.cpp": 1
+  },
   "animations/outremonde_objets.json": {
    "game/outremonde/ObjetsMonde.cpp": 1
+  },
+  "animations/outremonde_projectiles.json": {
+   "game/gameplay/Projectile.h": 1
   },
   "animations/outremonde_sac.json": {
    "game/outremonde/ObjetsMonde.cpp": 1
@@ -671,7 +677,7 @@
    "game/enemies/EnemyMechanics.cpp": 1,
    "game/gameplay/entities/PickupEntities.cpp": 1,
    "game/outremonde/Compagnons.cpp": 1,
-   "game/outremonde/Partie.cpp": 3
+   "game/outremonde/Partie.cpp": 4
   },
   "sounds/ice_floor.wav": {
    "game/enemies/GuardianAttacks.cpp": 1
@@ -1043,7 +1049,7 @@
    "ui/screens/BossTrainingScene.cpp": 1,
    "ui/screens/CompanionScene.cpp": 1,
    "ui/screens/OnlineRankingScene.cpp": 1,
-   "ui/screens/OutremondeScreens.cpp": 1,
+   "ui/screens/OutremondeScreens.cpp": 2,
    "ui/screens/PauseMenu.cpp": 6,
    "ui/screens/PlanetMapScene.cpp": 1,
    "ui/screens/ReplayScene.cpp": 2,

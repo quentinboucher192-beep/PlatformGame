@@ -1,0 +1,77 @@
+{
+  "format": "cosmic.enemy",
+  "id": "bogue",
+  "name": "Bogue",
+  "description": "Une bogue hérissée qui se referme et roule droit devant elle ; elle reste sonnée quand elle heurte un mur.",
+  "family": "ground",
+  "animation": "animations/bogue.json",
+  "size": [
+    14,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 24,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 0.2,
+  "detectionRange": 130,
+  "attackRange": 90,
+  "loseRange": 240,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "roulade",
+      "name": "Roulade",
+      "type": "charge",
+      "damage": 1,
+      "range": 90,
+      "telegraph": 0.6,
+      "active": 0.9,
+      "recover": 0.9,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 26,
+      "lungeSpeed": 180,
+      "knockback": 200
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 120,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffc24a",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "racines"
+}

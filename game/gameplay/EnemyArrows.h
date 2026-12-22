@@ -60,6 +60,13 @@ Look look(bool ofActiveAmbush);
 constexpr Color kAmbushColor{196, 140, 255, 255};
 constexpr Color kUsualColor{255, 179, 71, 255};  // the theme's « warm »
 
+/// 2.192: how far an arrow reaches (Paramètres › Jeu, GameplaySettings::enemyArrowReach and teamArrowReach):
+/// `screen` and `rooms` screens around it.
+constexpr Rect around(const Rect& screen, int rooms) {
+    const float n = static_cast<float>(rooms);
+    return {screen.x - n * screen.w, screen.y - n * screen.h, (2.0f * n + 1.0f) * screen.w, (2.0f * n + 1.0f) * screen.h};
+}
+
 /// The enemies already met during this attempt: seen on screen (alive, awake) at least once.
 /// A dead enemy, or one no longer in the level, is forgotten: back, it has to be seen again.
 class Tracker {
@@ -69,8 +76,10 @@ public:
         Rect box;           // screen pixels
         bool shown = true;  // alive, awake and not a boss (the boss has its own arrow)
     };
-    /// Notes the enemies on screen now; returns the boxes of those met that are out of it.
-    std::vector<Rect> update(const Rect& screen, const std::vector<Enemy>& enemies);
+    /// Notes the enemies on screen now; returns the boxes of those met that are out of it and (2.192) within
+    /// `reach`: touching one of its boxes (screen pixels; null: any distance). Too far, an enemy stays met: its
+    /// arrow is back as soon as it is within reach again.
+    std::vector<Rect> update(const Rect& screen, const std::vector<Enemy>& enemies, const std::vector<Rect>* reach = nullptr);
     bool met(uint32_t uid) const { return met_.count(uid) > 0; }
     size_t size() const { return met_.size(); }
     void reset() { met_.clear(); }

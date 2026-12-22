@@ -1,0 +1,93 @@
+{
+  "format": "cosmic.enemy",
+  "id": "lumignon",
+  "name": "Lumignon",
+  "description": "Une plante-urne pleine de sève lumineuse : ses bulles montent de plus en plus vite et traversent les branches.",
+  "family": "turret",
+  "animation": "animations/lumignon.json",
+  "size": [
+    14,
+    24
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 240,
+  "attackRange": 240,
+  "loseRange": 256,
+  "needsLineOfSight": false,
+  "movement": "stationary",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "bulles_de_seve",
+      "name": "Bulles de sève",
+      "type": "projectile",
+      "damage": 1,
+      "range": 240,
+      "telegraph": 0.75,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 24,
+      "gravity": -16,
+      "count": 3,
+      "spread": 22,
+      "projectileRadius": 5,
+      "origin": [
+        2,
+        -32
+      ],
+      "knockback": 140,
+      "projectile": "bulle_seve",
+      "hitEffect": "splash_water",
+      "sound": "sounds/spore_spit.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "melee": 1.5
+  },
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.15
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffc24a",
+    "radius": 44
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/slime_split.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "racines"
+}

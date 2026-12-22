@@ -823,7 +823,9 @@ void Enemy::renderGuardian(RenderContext& ctx, float prog) const {
             const float omega = degToRad(a.spread > 0.0f ? a.spread : 85.0f);
             const int n = std::max(1, a.count);
             const float fr = a.projectileRadius > 0 ? a.projectileRadius : 8.0f;
-            const AnimationClip* flame = fxClip(fx, a.projectile.c_str());
+            // Flames the first sheet lacks: the second sheet's, when the game has one (Projectile.h).
+            const AnimationSetPtr flames = !fx || fx->clip(a.projectile) ? fx : ctx.res.animationIfExists(kMoreProjectiles);
+            const AnimationClip* flame = fxClip(flames, a.projectile.c_str());
             // 2.57: the Liche's round of souls burns with the soul fire of its phase. 2.128: the
             // pale shots (feathers, souls) take the light of the phase.
             const Color hot = hasLiche_ ? lightColor() : Color{255, 150, 60, 255};
@@ -834,7 +836,7 @@ void Enemy::renderGuardian(RenderContext& ctx, float prog) const {
                 float ang = angle_ + (tele ? 0.0f : spin_ * omega * t) + static_cast<float>(k) * 2.0f * kPi / static_cast<float>(n);
                 Vec2 fp = box.center() + Vec2{dmath::cos(ang), dmath::sin(ang)} * r;
                 uint8_t al = static_cast<uint8_t>(tele ? 80 + 150 * prog : 255);
-                if (flame) drawClip(ctx, fx, flame, fp, fr * 3.0f, shade.withAlpha(al), pale ? radToDeg(ang) + 90.0f * spin_ : 0.0f);
+                if (flame) drawClip(ctx, flames, flame, fp, fr * 3.0f, shade.withAlpha(al), pale ? radToDeg(ang) + 90.0f * spin_ : 0.0f);
                 else afx.soft(AttackFx::Soft::Spark, afx.frameAt(AttackFx::Soft::Spark, 12.0f, static_cast<float>(k) * 0.1f), fp, {fr * 4.0f, fr * 4.0f},
                               hot.withAlpha(al));
                 ctx.r.drawWorldGlow(fp, fr * 2.5f, hot.withAlpha(static_cast<uint8_t>(al / 2)));

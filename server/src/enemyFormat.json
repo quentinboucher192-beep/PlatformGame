@@ -1137,6 +1137,12 @@
     "default": "true",
     "type": "bool"
    },
+   "outremonde": {
+    "default": "\"\"",
+    "max": 40.0,
+    "min": 0.0,
+    "type": "string"
+   },
    "packId": {
     "default": "\"\"",
     "max": 40.0,
@@ -1868,6 +1874,32 @@
  },
  "refs": {
   "animation": {
+   "animations/aieule_racine.json": [
+    "attack",
+    "bond",
+    "coeur",
+    "death",
+    "frappe",
+    "hurt",
+    "idle",
+    "pousses",
+    "roar",
+    "summon",
+    "telegraph",
+    "telegraph_bond",
+    "telegraph_coeur",
+    "telegraph_frappe",
+    "telegraph_pousses",
+    "walk"
+   ],
+   "animations/akene.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
    "animations/ash_wing.json": [
     "attack",
     "death",
@@ -1929,6 +1961,15 @@
     "tampon_tele",
     "telegraph",
     "telegraph_special",
+    "walk"
+   ],
+   "animations/bogue.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "recover",
+    "telegraph",
     "walk"
    ],
    "animations/bomber.json": [
@@ -2551,6 +2592,13 @@
     "telegraph_special",
     "walk"
    ],
+   "animations/lumignon.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph"
+   ],
    "animations/magma_gloop.json": [
     "attack",
     "death",
@@ -2582,6 +2630,14 @@
     "telegraph_charge",
     "telegraph_laser",
     "telegraph_slam",
+    "walk"
+   ],
+   "animations/marcotte.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
     "walk"
    ],
    "animations/monolithe.json": [
@@ -2688,6 +2744,15 @@
     "hurt",
     "idle"
    ],
+   "animations/phyllie.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "recover",
+    "telegraph"
+   ],
    "animations/prime_sentinel.json": [
     "beam",
     "death",
@@ -2756,6 +2821,22 @@
     "telegraph_dive",
     "telegraph_special",
     "walk"
+   ],
+   "animations/radicelle.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
+   "animations/samarelle.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
    ],
    "animations/sentinel.json": [
     "attack",
@@ -2831,6 +2912,15 @@
     "recover",
     "run",
     "telegraph"
+   ],
+   "animations/souchard.json": [
+    "attack",
+    "death",
+    "defend",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
    ],
    "animations/spore_queen.json": [
     "bite",
@@ -3189,6 +3279,7 @@
   ],
   "projectile": [
    "acid_glob",
+   "aigrette",
    "aurora_shard",
    "blade_boomerang",
    "bomb",
@@ -3196,6 +3287,7 @@
    "boss_orb",
    "boss_thorn",
    "bubble",
+   "bulle_seve",
    "charge_shot",
    "comet",
    "drone_bolt",
@@ -3212,8 +3304,10 @@
    "mine",
    "player_wave",
    "pollen",
+   "pousse",
    "rock",
    "root_spike",
+   "samare",
    "shard_small",
    "shockwave",
    "solar_bolt",

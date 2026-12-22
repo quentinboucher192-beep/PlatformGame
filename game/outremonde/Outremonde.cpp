@@ -51,6 +51,25 @@ int Layout::roomAt(Vec2 p) const {
     return -1;
 }
 
+std::vector<Rect> Layout::around(int room, int steps) const {
+    std::vector<char> in(rooms.size(), 0);
+    in[static_cast<size_t>(room)] = 1;
+    for (int s = 0; s < steps; ++s) {
+        std::vector<char> next = in;  // a step reaches from the rooms of the step before, not from those it adds
+        for (size_t a = 0; a < rooms.size(); ++a) {
+            if (!in[a]) continue;
+            const Rect touch = rooms[a].rect.expanded(1.0f);
+            for (size_t b = 0; b < rooms.size(); ++b)
+                if (rooms[b].rect.intersects(touch)) next[b] = 1;
+        }
+        in = std::move(next);
+    }
+    std::vector<Rect> out;
+    for (size_t i = 0; i < rooms.size(); ++i)
+        if (in[i]) out.push_back(rooms[i].rect);
+    return out;
+}
+
 const Region* Layout::region(const std::string& id) const {
     for (const Region& r : regions)
         if (r.id == id) return &r;

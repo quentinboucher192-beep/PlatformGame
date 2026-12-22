@@ -10,6 +10,7 @@
 #include "editors/shared/PropertyEditor.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/enemies/EnemyDefinition.h"
+#include "game/gameplay/Projectile.h"
 #include "ui/widgets/UIContext.h"
 
 namespace cosmic {
@@ -20,6 +21,8 @@ std::vector<std::string> fragmentNames(ResourceManager& res) {
     std::vector<std::string> v;
     if (auto pa = res.animation("animations/projectiles.json"))
         for (const auto& [k, _] : pa->clips) v.push_back(k);
+    if (auto more = res.animationIfExists(kMoreProjectiles))  // the second sheet, when the game has one
+        for (const auto& [k, _] : more->clips) v.push_back(k);
     for (const char* drawn : {"feather", "soul", "bone"}) v.push_back(drawn);
     std::sort(v.begin(), v.end());
     v.insert(v.begin(), std::string());

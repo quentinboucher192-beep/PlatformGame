@@ -34,6 +34,7 @@ std::optional<LevelFingerprint> fingerprintLevelJson(const Json& level) {
 
 Json gameplayEnemyJson(const EnemyDefinition& d) {
     Json j = d.toJson();
+    j.erase("outremonde");  // where it is listed (L'Outremonde's mark): nothing of its fight
     if (j.contains("attacks") && j["attacks"].is_array())
         for (auto& a : j["attacks"]) {
             a.erase("beamTexture");

@@ -904,7 +904,10 @@ le gigaboss (ses points faibles à nu) et les alliés (leurs couleurs). Elles é
 coopération (`game/gameplay/TeamArrows`, nom et distance, une balise à part pour un allié à terre,
 [COOP.md](COOP.md#la-caméra-de-chaque-joueur-et-les-flèches-vers-les-coéquipiers-2131-affichage)), coupées par
 Paramètres › Jeu › « Flèches vers les coéquipiers hors écran » ; la pastille « ×N » d'une flèche d'ennemis ne recouvre
-plus les pastilles des portes d'embuscade (« Embuscade à vaincre d'abord ») ni le cadran du Horloger.
+plus les pastilles des portes d'embuscade (« Embuscade à vaincre d'abord ») ni le cadran du Horloger. Depuis la 2.192,
+ni un ennemi ni un allié en jeu trop loin n'a de flèche (un écran d'écart par défaut ; Paramètres › Jeu › « Distance
+des flèches vers les ennemis » et « … vers les coéquipiers ») ; un allié à terre, les ennemis d'une embuscade en cours
+et les cibles du boss gardent la leur.
 
 ### Une zone garde ce qui y a été fait (`raid::RaidRun`, dans la simulation)
 

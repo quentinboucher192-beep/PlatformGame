@@ -1,0 +1,86 @@
+{
+  "format": "cosmic.enemy",
+  "id": "samarelle",
+  "name": "Samarelle",
+  "description": "Une samare vivante qui tournoie sous la voûte et sème un lent rideau de graines ailées.",
+  "family": "flying",
+  "animation": "animations/samarelle.json",
+  "size": [
+    14,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 46,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": true,
+  "knockbackResist": 0,
+  "detectionRange": 190,
+  "attackRange": 130,
+  "loseRange": 256,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 84,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pluie_samares",
+      "name": "Pluie de samares",
+      "type": "rain",
+      "damage": 1,
+      "range": 130,
+      "telegraph": 0.7,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 55,
+      "count": 3,
+      "spread": 28,
+      "lead": 0.26,
+      "rainHeight": 48,
+      "knockback": 140,
+      "projectile": "samare",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "warningEffect": "eruption_warning_spore",
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 150,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7cc0",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "racines"
+}
