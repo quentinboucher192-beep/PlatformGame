@@ -253,6 +253,12 @@ public:
         moveSelection(delta);
         markChanged("Déplacer");
     }
+    /// Tests (2.188): `id` alone selected and the view centred on it; where a point of the world stands on the screen.
+    void selectForTest(const std::string& id) {
+        selection_ = {id};
+        if (const LevelObject* o = level_.findObject(id)) cam_.center = o->rect.center();
+    }
+    Vec2 screenOfForTest(Vec2 world) const { return cam_.view(viewport_).toScreen(world); }
     void trashForTest(const std::string& id) { trashLevel(id); }
     void restoreForTest(const std::string& file) { restoreFromTrash(file); }
 
