@@ -13027,6 +13027,18 @@
    ]
   },
   {
+   "fr": "Balise portable : te revoici où tu l'avais posée.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Balise portable posée : ton prochain retour se fera ici, une seule fois.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Bande passante",
    "where": [
     "ui/screens/OnlineSettingsScene.cpp"
@@ -16890,6 +16902,12 @@
    ]
   },
   {
+   "fr": "Carte de région : ses salles sont sur la carte de la pause (pas les cachées).",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Carte des planètes",
    "where": [
     "data/music/tracks.json",
@@ -17041,6 +17059,13 @@
    "fr": "Cas réel d'un entraînement : 0,58 s d'avance à la section 3, entièrement perdues à attendre la plateforme. Le tracé est un schéma ; les 0,58 s sont mesurés.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Case en trop : on peut la vider, rien n'y entre.",
+   "where": [
+    "game/outremonde/Partie.cpp",
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -23108,12 +23133,6 @@
    ]
   },
   {
-   "fr": "clé",
-   "where": [
-    "game/outremonde/ObjetsMonde.cpp"
-   ]
-  },
-  {
    "fr": "Clé API",
    "where": [
     "server/site/journal.js"
@@ -23431,15 +23450,33 @@
    ]
   },
   {
+   "fr": "Coffre en bois : il faut une Clé de bronze. Il y en a par terre, dans d'autres salles.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
+   ]
+  },
+  {
    "fr": "Coffre en cristal",
    "where": [
     "data/outremonde/objets.json"
    ]
   },
   {
+   "fr": "Coffre en cristal : il faut une Clé de cristal. Des coffres en fer en gardent.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
+   ]
+  },
+  {
    "fr": "Coffre en fer",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Coffre en fer : il faut une Clé d'argent. Des coffres en bois en gardent, quelques salles aussi.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
    ]
   },
   {
@@ -50979,12 +51016,6 @@
    ]
   },
   {
-   "fr": "Il faut une {0} pour ouvrir ce coffre.",
-   "where": [
-    "game/outremonde/ObjetsMonde.cpp"
-   ]
-  },
-  {
    "fr": "Il faut être administrateur du projet.",
    "where": [
     "server/src/projects.ts"
@@ -56843,6 +56874,12 @@
    "fr": "La balise est bloquée : impossible d'y revenir.",
    "where": [
     "game/powers/PowersSanctuary.cpp"
+   ]
+  },
+  {
+   "fr": "La balise portable se pose les pieds au sol.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -64589,6 +64626,12 @@
    "fr": "Le sablier retourné",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Le sac a déjà toutes ses cases.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -87289,6 +87332,12 @@
    ]
   },
   {
+   "fr": "Poche de sac : le sac a {0} cases.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Poche de Voidworm",
    "where": [
     "data/enemies/voidworm_poche.json"
@@ -88334,6 +88383,12 @@
    "fr": "Pose une copie lumineuse de Nova : quelques secondes, ennemis et boss la visent à votre place. Elle disparaît dès qu'une attaque la touche.",
    "where": [
     "data/powers/decoy.json"
+   ]
+  },
+  {
+   "fr": "Pose-le dans une case libre : rien n'entre dans une case en trop.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -116544,6 +116599,12 @@
    ]
   },
   {
+   "fr": "Tu as déjà lu la carte de cette région.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Tu as déjà {0} clés actives : révoques-en une avant d'en créer une autre.",
    "where": [
     "server/src/apiKeys.ts"
@@ -116596,6 +116657,12 @@
    "fr": "Tu peux lui donner des conseils",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Tu portes déjà les poches qu'il te faut : utilise-les depuis le sac.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {

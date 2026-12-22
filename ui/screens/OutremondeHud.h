@@ -13,7 +13,7 @@ class UIContext;
 namespace cosmic::outremonde {
 
 inline constexpr const char* kHudSheet = "ui/outremonde_hud.png";
-enum HudIcon { IconVie = 0, IconEclats = 1, IconBourse = 2, IconSac = 3, IconLibre = 4 };
+enum HudIcon { IconVie = 0, IconEclats = 1, IconBourse = 2 };  // the sheet's cells 3 and 4 are not drawn
 /// The cell of a HUD icon at `time` (UIContext::icon(kHudSheet, cell, kIconCell, …)).
 int hudCell(HudIcon icon, float time);
 /// A cell of one of the step's sheets (kIconSheet, kHudSheet: rows of kIconFrames frames of kIconCell pixels), in `dst`.
