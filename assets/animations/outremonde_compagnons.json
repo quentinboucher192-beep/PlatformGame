@@ -1,5 +1,5 @@
 {
-  "texture": "sprites/outremonde/compagnons_fx.png",
+  "texture": "sprites/companions/outremonde_roles.png",
   "frameWidth": 64,
   "frameHeight": 64,
   "pivot": [32, 32],

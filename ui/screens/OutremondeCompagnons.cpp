@@ -11,6 +11,7 @@
 #include "game/gameplay/GameWorld.h"
 #include "game/outremonde/Outremonde.h"
 #include "game/player/Player.h"
+#include "ui/screens/PauseMenu.h"
 #include "ui/widgets/UIContext.h"
 
 namespace cosmic {
@@ -141,6 +142,15 @@ void OutremondeCompanions::drawWorld(Renderer& r, ResourceManager& res, const Ga
         pose.lookX = k.act == Worker::Act::Follow ? p.facing : (k.target.x >= at.x ? 1.0f : -1.0f);
         drawCompanion(r, view.toScreen(at), 13.0f * view.scale, pose, t_);
     }
+}
+
+void OutremondeCompanions::pause(PauseMenu& menu) const {
+    if (!roles_.active()) return;
+    const Worker& k = roles_.workers().front();
+    const outremonde::RoleInfo* info = k.role != Role::None ? outremonde::roleInfo(k.role) : nullptr;
+    if (!info || menu.room() < menu.sectionHeight() * 2.4f) return;  // its title and a line of text, or nothing
+    menu.section("Compagnon", std::format("{} · {}", name_, info->name));
+    menu.text(info->text, 2);
 }
 
 std::string OutremondeCompanions::stateText(const Worker& k) {

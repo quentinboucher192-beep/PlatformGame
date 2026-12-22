@@ -1,7 +1,7 @@
 """L'Outremonde, étape 5 (docs/OUTREMONDE.md, « Compagnons ») : what the companions' roles show in the hidden world — one
 sheet of 64-px frames, a row per effect, painted from distance fields at four times its size then reduced.
 
-    assets/sprites/outremonde/compagnons_fx.png
+    assets/sprites/companions/outremonde_roles.png
     assets/animations/outremonde_compagnons.json
 
     ember     the ember Braise spits (pointing right: the game turns it along its flight)
@@ -458,10 +458,10 @@ def main():
     for i, (name, paint) in enumerate(ICONS):
         sheet.paste(finish(paint()), (i * F, row * F))
         clips["role_" + name] = {"row": row, "count": 1, "start": i, "fps": 1.0, "loop": True}
-    png = os.path.join(ROOT, "assets", "sprites", "outremonde", "compagnons_fx.png")
+    png = os.path.join(ROOT, "assets", "sprites", "companions", "outremonde_roles.png")
     os.makedirs(os.path.dirname(png), exist_ok=True)
     sheet.save(png, optimize=True)
-    anim = {"texture": "sprites/outremonde/compagnons_fx.png", "frameWidth": F, "frameHeight": F, "pivot": [F // 2, F // 2]}
+    anim = {"texture": "sprites/companions/outremonde_roles.png", "frameWidth": F, "frameHeight": F, "pivot": [F // 2, F // 2]}
     path = os.path.join(ROOT, "assets", "animations", "outremonde_compagnons.json")
     with open(path, "w", encoding="utf-8") as f:
         f.write("{\n")
@@ -470,7 +470,7 @@ def main():
         f.write('  "clips": {\n')
         f.write(",\n".join('    "%s": %s' % (k, json.dumps(v)) for k, v in clips.items()))
         f.write("\n  }\n}\n")
-    print("assets/sprites/outremonde/compagnons_fx.png", sheet.size, "-", len(clips), "clips")
+    print("assets/sprites/companions/outremonde_roles.png", sheet.size, "-", len(clips), "clips")
 
 
 if __name__ == "__main__":

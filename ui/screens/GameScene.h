@@ -36,6 +36,8 @@
 
 namespace cosmic {
 
+class PauseMenu;
+
 class GameServices;
 class GameScene;
 class PlayStatsRecorder;
@@ -98,6 +100,8 @@ public:
     bool tutorial() const { return opt_.tutorial; }
     /// 2.191: a visit of L'Outremonde (PlayOptions::outremonde): its rooms, its save.
     bool inOutremonde() const { return opt_.outremonde; }
+    /// Étape 5: the companion's role, in the pause (nothing outside the Outremonde).
+    void outremondePause(PauseMenu& menu) const { omCompanions_.pause(menu); }
     const Hud::Exploration& exploration() const { return hud_.exploration(); }  // the rooms visited, as the HUD counts them
     /// 2.81: an administrator's replay of the tutorial (PlayOptions::tutorialReplay): nothing kept.
     bool tutorialReplay() const { return opt_.tutorial && opt_.tutorialReplay; }

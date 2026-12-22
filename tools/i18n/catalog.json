@@ -24255,7 +24255,8 @@
    "fr": "Compagnon",
    "where": [
     "data/achievements/achievements.json",
-    "ui/screens/MainMenuScene.cpp"
+    "ui/screens/MainMenuScene.cpp",
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {

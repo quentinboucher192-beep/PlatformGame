@@ -16,6 +16,7 @@ namespace cosmic {
 
 class Companion;
 class GameWorld;
+class PauseMenu;
 class Renderer;
 class ResourceManager;
 class UIContext;
@@ -39,6 +40,8 @@ public:
     /// The badge: its role's icon, « name · role », its gauge and what it does now. Placed at the bottom of the screen,
     /// above whatever of `taken` (the HUD's blocks) stands there. Returns where it was drawn.
     Rect drawHud(UIContext& ui, ResourceManager& res, const std::vector<Rect>& taken);
+    /// The pause's « Partie » tab: who follows Nova and what its role does (nothing without a role in service, or no room).
+    void pause(PauseMenu& menu) const;
     const outremonde::CompanionRoles& roles() const { return roles_; }
     outremonde::CompanionRoles& roles() { return roles_; }
     /// What the badge says of a companion at work now (French, i18n).
