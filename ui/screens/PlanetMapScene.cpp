@@ -112,7 +112,7 @@ public:
         Vec2 sun = toScreen({0, 0});
         r.drawGlow(sun, 260 * k, {255, 200, 120, 90});
         if (auto st = g_.app.resources().texture("ui/planets/sun.png", false)) r.drawTexture(*st, nullptr, Rect::fromCenter(sun, {150 * k, 150 * k}));
-        drawPortal(ui, L);
+        bool portalClick = drawPortal(ui, L);
         // Planets (sorted back to front by y)
         std::vector<int> order(planets_.size());
         for (size_t i = 0; i < order.size(); ++i) order[i] = static_cast<int>(i);
@@ -140,6 +140,7 @@ public:
             if (!unlocked) ui.icon("ui/icons_hud.png", 9, 16, Rect::fromCenter(sp, {40 * k, 40 * k}));
             Rect hit = Rect::fromCenter(sp, {size * 0.8f, size * 0.8f});
             if (L.map.contains(ui.input().mousePos()) && ui.mouseClicked(hit)) {
+                portalClick = false;  // a planet passing over the portal's area is the one clicked
                 if (selected_ == i) open();
                 select(i);
             }
@@ -151,6 +152,7 @@ public:
                 ui.drawNewPill(sp.x + ns.x * 0.5f + ui.s(10) + ui.newPillWidth(true), sp.y + size * 0.66f + 4 * k + ns.y * 0.5f, true);
         }
         r.popClip();
+        if (portalClick) enterPortal();
 
         InputManager& in = g_.app.input();
         int n = static_cast<int>(planets_.size());
@@ -173,7 +175,8 @@ public:
         ui.popId();
         // Enter with nothing focused (a click elsewhere): the planet chosen.
         if (n > 0 && !ui.hasFocus() && in.menuPressed(Action::MenuConfirm)) open();
-        if (portalOpen_ && in.menuPressed(Action::MenuTabNext)) enterPortal();
+        // Not under a window laid over the map (« Nouvelles textures » changes its tabs with the same key).
+        if (portalOpen_ && ui.acceptsInput() && in.menuPressed(Action::MenuTabNext)) enterPortal();
         title_.draw(ui, "SYSTÈME KEPLER-VOSS", {L.title.x, L.title.center().y}, 44.0f * u, L.title.w, Align::Left, t_, mo, u);
         {
             // 2.172: the campaign's medal stars and secret relics, counted over every world.
@@ -196,11 +199,12 @@ public:
 
     /// 2.174: the hidden world, in the map's bottom right corner (free of the orbits): only the shadow of its portal,
     /// in a cloud of dust turning around it (puffs swelling and fading, behind then before it), the relics it asks under.
-    void drawPortal(UIContext& ui, const PlanetMapLayout& L) {
+    /// Returns whether it was clicked (the planets, drawn after it, come first).
+    bool drawPortal(UIContext& ui, const PlanetMapLayout& L) {
         Renderer& r = ui.r();
         auto ring = g_.app.resources().texture("ui/map/portal_ring.png", false);
         auto dust = g_.app.resources().texture("ui/map/portal_dust.png", false);
-        if (!ring || !dust) return;
+        if (!ring || !dust) return false;
         const int have = std::min(g_.progression.campaignRelics(g_.content), Progression::kPortalRelics);
         const bool earned = have >= Progression::kPortalRelics;
         portalOpen_ = earned || g_.online.isAdmin();  // 2.191: an administrator tries it before having the relics
@@ -244,11 +248,12 @@ public:
         }
         ty += ui.s(f1) + ui.s(6);
         ui.label(ui.elide(line, FontFace::Body, f2, room), {c.x, ty}, f2, Color{255, 217, 138, 255}, Align::Center, FontFace::Body);
-        if (hover && ui.mouseClicked(hit)) enterPortal();
+        return hover && ui.mouseClicked(hit);
     }
 
     /// 2.191: L'Outremonde, behind the portal (its relics gathered, or an administrator).
     void enterPortal() {
+        if (g_.app.stackChangePending()) return;  // already leaving: a second press during the fade would load it twice
         auto scene = portalOpen_ ? makeOutremonde(g_) : nullptr;
         if (!scene) {
             g_.uiSound("ui_error");
