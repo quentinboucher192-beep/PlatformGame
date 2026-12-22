@@ -80654,6 +80654,12 @@
    ]
   },
   {
+   "fr": "Outremonde : deux armures à forger avec les vifs, près d'une balise allumée (pause, onglet « Sac », ligne « Armure ») — chaque plaque encaisse un coup à la place d'un cœur ; jusqu'à trois plaques, à réparer pour un vif ou en allumant une nouvelle balise",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : devant un coffre fermé, le jeu dit quelle clé il faut et où la trouver (bronze : au sol dans d'autres salles ; argent : dans les coffres en bois ; cristal : dans les coffres en fer)",
    "where": [
     "data/news/changelog.json"
@@ -80684,6 +80690,12 @@
    ]
   },
   {
+   "fr": "Outremonde : La Ramure repousse les créatures quand une plaque se brise ; La Rancune marque celle qui a frappé — battue à temps, elle rend la plaque. La lave, les liquides mortels et les chutes ignorent l'armure",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : la roue des formes — maintenir C (ou L3), pousser une direction, relâcher ; à la souris, la pastille « Forme » en bas à gauche de l'écran. Relâcher sans direction rend sa forme à Nova ; en selle ou pendant un coup, la roue ne s'ouvre pas et le montre ; après une vie perdue, Nova revient sous sa propre forme",
    "where": [
     "data/news/changelog.json"
@@ -80697,6 +80709,12 @@
   },
   {
    "fr": "Outremonde : le gardien des Conduits, Le Ver des conduits — trois phases, sept attaques, jamais un giga-boss",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : le vif — chaque créature vaincue et chaque salle découverte remplit une barre en haut de l'écran, sous les vies ; pleine, elle donne un vif. Une espèce battue en boucle rapporte de moins en moins : une salle nouvelle la repose",
    "where": [
     "data/news/changelog.json"
    ]
