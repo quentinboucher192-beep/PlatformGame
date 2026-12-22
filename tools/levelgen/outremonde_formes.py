@@ -70,7 +70,7 @@ class Grid:
         return all(g[y * self.W + x] == v for y in range(y0, y1) for x in range(x0, x1))
 
 
-LIVRES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "outremonde_formes_livres.json")
+LIVRES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "outremonde_formes_livres.txt")
 _carves = []   # this run's carvings, in order
 _pieces = []   # the solids they made (pieces of the terrain, not objects of a passage)
 
@@ -214,16 +214,28 @@ def cage(L, grid, R, rng, pipe=False):
 
 
 def lay(L, rooms, room_of, meta_rooms, cell, seuil):
-    """The passages of the world. Those released are in outremonde_formes_livres.json and are made again exactly as they
+    """The passages of the world. Those released are in outremonde_formes_livres.txt and are made again exactly as they
     were (the same carvings, the same objects, the same hidden rooms): the saves name what is behind them, and a world
     that grows must not move them. Without that file they are drawn (_draw); `outremonde.py --freeze` writes it at the
     release that delivers them. Passages for later rooms: another draw, added to the file at their own release."""
     for m in meta_rooms:
         if m["id"] == "antre":
             m["forme"] = "mini"  # what its guardian gives
+    # Kept from the Seuil's first cell, as the names are: a grid that grows up or to the left moves every cell.
+    ox, oy = seuil[0] * cell[0], seuil[1] * cell[1]
+
+    def shift(livres, k):
+        """The delivered list moved by k × (ox, oy) tiles, in place."""
+        livres["carves"] = [[a + k * ox, b + k * oy, c + k * ox, e + k * oy] for a, b, c, e in livres["carves"]]
+        for o in livres["objects"] + livres["rooms"] + livres["passages"]:
+            o["rect"] = [round(o["rect"][0] + k * ox * T, 3), round(o["rect"][1] + k * oy * T, 3)] + list(o["rect"][2:])
+        for q in livres["passages"]:
+            q["mouth"] = [q["mouth"][0] + k * ox * T, q["mouth"][1] + k * oy * T]
+        return livres
+
     if os.path.exists(LIVRES):
         with open(LIVRES, encoding="utf-8") as f:
-            livres = json.load(f)
+            livres = shift(json.load(f), 1)
         W = max(R.x1 for R in rooms.values()) + 2
         H = max(R.y1 for R in rooms.values()) + 2
         grid = Grid(L, W, H)
@@ -233,7 +245,7 @@ def lay(L, rooms, room_of, meta_rooms, cell, seuil):
             o = copy.deepcopy(o)
             L.obj(o["type"], o["rect"], o["layer"], o.get("props"), o.get("rotation", 0), o.get("flipX", False), o.get("z", 0))
         meta_rooms.extend(copy.deepcopy(livres["rooms"]))
-        print("formes: %d passages delivered (outremonde_formes_livres.json)" % len(livres["passages"]))
+        print("formes: %d passages delivered (outremonde_formes_livres.txt)" % len(livres["passages"]))
         return copy.deepcopy(livres["passages"])
     del _carves[:], _pieces[:]
     before = {id(o) for o in L.data["objects"]}
@@ -242,9 +254,10 @@ def lay(L, rooms, room_of, meta_rooms, cell, seuil):
     if "--freeze" in sys.argv:
         made = [{k: v for k, v in o.items() if k != "id"} for o in L.data["objects"] if id(o) not in before and id(o) not in _pieces]
         with open(LIVRES, "w", encoding="utf-8") as f:
-            json.dump({"carves": _carves, "objects": made, "rooms": meta_rooms[known:], "passages": passages}, f, ensure_ascii=False, indent=1)
+            json.dump(shift(copy.deepcopy({"carves": _carves, "objects": made, "rooms": meta_rooms[known:], "passages": passages}), -1),
+                      f, ensure_ascii=False, indent=1)
             f.write("\n")
-        print("formes: written to outremonde_formes_livres.json (delivered)")
+        print("formes: written to outremonde_formes_livres.txt (delivered)")
     return passages
 
 
