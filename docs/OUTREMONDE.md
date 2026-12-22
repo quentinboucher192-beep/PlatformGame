@@ -236,7 +236,7 @@ Ce que l'étape ajoute, tel que la maquette le décrit :
   sacs tombés au même endroit n'en font qu'un. La carte, les pouvoirs, les coffres ouverts ne se perdent jamais.
 * **Bourse** : les éclats sont la monnaie. Une sauvegarde de l'étape 1 retrouve dans sa bourse les éclats déjà
   pris.
-* **Sac** : 24 cases (48 prévues avec les poches), chaque objet s'empile jusqu'à sa limite (`pile`). Onglet
+* **Sac** : 24 cases, +6 par Poche de sac (48 au plus ; clé `cases` de la sauvegarde), chaque objet s'empile jusqu'à sa limite (`pile`). Onglet
   **« Sac »** de la pause : choisir une case puis une autre déplace, empile ou échange (à la souris, survoler
   une case suffit à lire ce que fait son objet) ; « Utiliser », « Objet rapide », « Trier » (← → de l'un à
   l'autre ; au clavier et à la manette, prendre l'objet puis descendre aux boutons : ils agissent sur l'objet
@@ -269,11 +269,13 @@ marchent pas encore.
 | oui | Fiole de soin, Grande fiole, Étoile de vie, Bombe, Fiole de givre | Épicerie, coffres |
 | oui | Pierre de retour | Épicerie, coffres de cristal |
 | oui | Plume du phénix, Passe-partout, Orbe d'énergie, Fragment de réceptacle | coffres |
-| oui | Clés de bronze, d'argent, de cristal | par terre, coffres |
+| oui | Clés de bronze, d'argent, de cristal | bronze : par terre ; argent : coffres en bois et quelques salles ; cristal : coffres en fer. Un coffre sans sa clé le dit (`sansCle`) |
+| oui | Poche de sac (+6 cases, 48 au plus ; refusée à l'achat quand elle ne servirait plus) | Épicerie (500) |
+| oui | Carte de région (les salles de la région où se tient Nova, sauf les cachées, sur la carte de la pause), Balise portable (le prochain retour — chute, « Recommencer », nouvelle visite — se fait là où elle a été posée, une fois ; la dernière vie perdue l'efface) | Épicerie (200, 150), en attendant le Cartographe et la Forge d'Ardoise ; les coffres des salles à venir en tiendront (tables FER et CRISTAL), ceux déjà livrés ne changent pas (`LIVRES`) |
 | oui | Éclat, Réceptacle de cœur | le monde (étape 1), coffres pour les éclats |
 | oui | Friandise stellaire (étape 5 : le compagnon la mange, son rôle monte) | Épicerie |
 | pas encore | Corde (prévue à l'Épicerie) | — à faire |
-| pas encore | Graine de vie, Lanterne, Balise portable, Boussole des secrets, Carte de région, Clé de région, Charme de garde, Poche de sac, Batterie de forme, Plan de la base, Collier de rôle, Sifflet de rappel | étapes 3 à 6 |
+| pas encore | Graine de vie, Lanterne, Boussole des secrets, Clé de région, Charme de garde, Batterie de forme, Plan de la base, Collier de rôle, Sifflet de rappel | étapes 3 à 6 |
 | pas encore | Matériaux (5), meubles et coffres de la base (15), trésors à revendre (5) | étape 4 (établi, Brocante, vitrine) |
 
 Pour brancher un objet : écrire son effet (`Partie::utiliser` pour un objet qu'on utilise, sinon le code de
@@ -335,6 +337,16 @@ est celle du socle (`GameScene::fixedUpdate`, puis `restart()`), qui repart de l
 quand `Partie::suite()` le dit (dernière vie, pierre de retour). La plume du phénix relève Nova sur place avant
 que la relance n'ait lieu, protégée 2,5 s (apparition de 0,75 s comprise).
 
+### La capacité du sac et les cases prêtées (pour l'étape 5)
+
+`Partie::capaciteSac()` = `Etat::capacite` (24 + 6 par poche) + le bonus prêté, 48 au plus. Un seul point d'entrée
+pour prêter des cases : **`Partie::bonusCases(int n)`** (0 pour les reprendre), à appeler depuis la simulation (le pas
+d'une entité, un ordre), jamais depuis l'interface ; le bonus n'est pas sauvegardé, qui le prête le redit à chaque
+visite. Quand le bonus s'en va, les cases au-delà de la capacité (« en trop », `Conteneur::ouvertes` /
+`accueil()`) restent tant qu'elles contiennent quelque chose : on peut les vider ou utiliser leur objet, rien n'y
+entre (ni ajout, ni déplacement, ni tri) ; vidées, elles disparaissent (`Conteneur::resserrer`). Rien ne tombe, la
+sauvegarde les garde telles quelles (`tenues`).
+
 ### La clé `objets` de la sauvegarde
 
 ```json
@@ -347,6 +359,9 @@ que la relance n'ait lieu, protégée 2,5 s (apparition de 0,75 s comprise).
   dépenser ; `coeurs` : cœurs faits de fragments ; `sante` : cœurs pleins à la dernière image (0 : tous).
 * `sac` : `[case, objet, nombre]` des cases occupées ; `chutes` : les sacs laissés par terre (8 au plus).
 * `annonce` et `au_seuil` n'existent que le temps d'une relance (vie perdue, pierre de retour).
+* `cases` : les cases propres au sac (24, +6 par poche, 48 au plus) ; `tenues` : les cases gardées en plus (prêtées, ou
+  encore pleines après un bonus repris), absente quand il n'y en a pas ; `cartes` : les régions dont la carte a été lue (32 au plus) ;
+  `camp` : `{x, y}`, les pieds de Nova là où une balise portable est posée (absente : aucune).
 * Clé absente = état de départ. Chaque valeur est bornée à la lecture ; un objet inconnu est ignoré.
 * Les coffres ouverts et les objets ramassés sont dans `taken`, comme le reste (`coffre_x_y`, `objet_x_y`).
 
@@ -504,7 +519,7 @@ il en est (« Prêt », le temps restant, ce qu'il fait). Quand Nova prend une f
 | Pépite | Chercheuse | attire vers Nova les éclats de la salle qu'elle voit | à 80 px → 170 px |
 | Drakko | Attaquant lourd | charge l'ennemi le plus proche ; sans ennemi, la roche ou le sol fissurés à portée, qui cèdent | toutes les 9 s → 5 s, 2 → 4 dégâts |
 | Ombre | Leurre | pose un leurre derrière l'ennemi qui approche : les ennemis le visent à la place de Nova | toutes les 24 s → 14 s, pendant 3 s → 5 s |
-| Ondine | Porteuse | **en attente** du sac (étape 2) et de l'eau : elle suit Nova sans badge | +6 cases |
+| Ondine | Porteuse | Prête 6 cases au sac tant qu'elle suit Nova (`Partie::bonusCases`, redit par la simulation à chaque visite, jamais sauvegardé) ; son rôle n'a pas de niveau, elle ne mange pas de friandise. La bulle d'air attend l'eau | +6 cases |
 | Mirage | Copieur | **en attente** du second compagnon : il suit Nova sans badge | le rôle de l'autre, deux fois moins souvent |
 
 ### Règles
@@ -536,7 +551,7 @@ le canal des commandes (`Ordre::Utiliser`, donc par les entrées) : `Partie::uti
 connaît pas à `Partie::autreUsage`, que `OutremondeCompanions::start` renseigne (`OutremondeCompanions::feed`). Le
 compagnon qui suit Nova la mange ; son niveau monte aussitôt dans les règles (`CompanionRoles::setLevel`, sa copie
 suit) et la sauvegarde est écrite. Elle reste dans le sac, avec un avis, quand personne ne peut la manger : pas de
-compagnon emmené, un compagnon sans rôle en service (Ondine, Mirage), un rôle déjà au niveau 10. Le badge et la
+compagnon emmené, un compagnon sans niveau à gagner (Ondine, dont le rôle n'en a pas ; Mirage, pas encore en service), un rôle déjà au niveau 10. Le badge et la
 pause montrent le niveau.
 
 ### Sauvegarde : la clé `companions`
@@ -560,7 +575,7 @@ ignorés ; un nombre trop grand est ramené à 90.
 
 ### Ce qui attend d'autres étapes
 
-* **Ondine** : `CompanionRoles::bagBonus()` donne déjà +6 cases (3 pour sa copie) ; la bulle d'air attend l'eau.
+* **Ondine** : la bulle d'air attend l'eau (sa copie par Mirage prêtera 3 cases, avec le second compagnon).
 * **Pépite** : le flair des coffres attend les coffres.
 * **Mirage et le second compagnon** : `CompanionRoles::start(premier, niveau, second, niveau)` sait déjà mener deux
   compagnons et la copie de Mirage (testé) ; il manque le plan du « Second nid » et le choix du second.
@@ -584,6 +599,6 @@ ignorés ; un nombre trop grand est ramené à 90.
   modifier.
 * Trois rondes de créatures passent encore sur un coffre ou une clé (r1_3, r5_2, r0_1) : aucune n'y naît.
 * Formes : Mini seulement ; la Foreuse attend son gardien (les Conduits), les six autres sont à venir.
-* Compagnons : un seul à la fois ; Ondine et Mirage n'ont pas encore de rôle en service.
+* Compagnons : un seul à la fois ; Mirage n'a pas encore de rôle en service ; Ondine n'a pas encore sa bulle d'air.
 
 [← Retour à l'accueil (README)](../README.md)

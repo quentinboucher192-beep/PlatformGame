@@ -34,7 +34,7 @@ struct RoleInfo {
     const char* id;       // its icon's clip (animations/outremonde_compagnons.json: « role_<id> »)
     const char* name;     // French (i18n)
     const char* text;     // French (i18n): what it does there, as the game plays it today
-    bool inService;       // it acts in the world today (the others wait for the bag, the water, the second nest)
+    bool inService;       // it acts in the world today (the Mirage waits for the second nest)
 };
 const std::vector<RoleInfo>& roles();
 /// The role of a kind of companion (null: unknown).

@@ -3,10 +3,13 @@
 
 #include <SDL3/SDL.h>
 
+#include <cstdio>
 #include <filesystem>
 #include <memory>
 #include <set>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "engine/core/Application.h"
 #include "engine/rendering/Text.h"
@@ -18,6 +21,7 @@
 #include "ui/screens/GameScene.h"
 #include "ui/screens/Navigation.h"
 #include "ui/screens/OutremondeHud.h"
+#include "ui/screens/OutremondeScreens.h"
 #include "ui/screens/PauseMenu.h"
 #include "ui/screens/PauseScene.h"
 #include "ui/widgets/UIContext.h"
@@ -31,13 +35,13 @@ struct Visite {
     GameScene* game = nullptr;
     std::set<std::string> dessines;  // the texts drawn since it was last cleared
 
-    Visite() {
+    explicit Visite(int width = 1280, int height = 720) {
         SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
         oublier();
         AppConfig cfg;
         cfg.headless = true;
-        cfg.width = 1280;
-        cfg.height = 720;
+        cfg.width = width;
+        cfg.height = height;
         cfg.vsync = false;
         app.init(cfg);
         app.headlessDt = 1.0f / 30.0f;
@@ -156,4 +160,79 @@ TEST_CASE("outremonde écrans: the bag at the keyboard — an object of the firs
     CHECK(p.etat.rapide == "bombe");
     v.press(SDL_SCANCODE_RETURN, SDLK_RETURN);
     CHECK(p.etat.rapide.empty());
+}
+
+// The shop with every ware it lists (11 at L'Épicerie, the ones not sold yet shown too for this measure), in French and
+// in English, at 1280 x 720 and 1920 x 1080: every row on the screen, no row over another, no text over another nor
+// out of the screen; ↓ reaches every ware and « Fermer ».
+TEST_CASE("outremonde écrans: the shop holds all its wares — rows and texts measured, none over another, in both languages") {
+    for (const char* lang : {"fr", "en"}) {
+        for (const int height : {720, 1080}) {
+            Visite v(height * 16 / 9, height);
+            CHECK(v.game && v.game->world() && v.game->outremondePartie());
+            if (!v.game || !v.game->outremondePartie()) return;
+            v.g->settings.language = lang;
+            v.g->applySettings();
+            outremonde::Partie& p = *v.game->outremondePartie();
+            p.etat.bourse = outremonde::kBourseMax;
+            const outremonde::Boutique& shop = p.catalogue().boutiques()[0];
+            CHECK(shop.articles.size() >= 11);
+            int sold = 0;
+            for (const std::string& a : shop.articles) {
+                const outremonde::Objet* o = p.catalogue().objet(a);
+                CHECK(o != nullptr);
+                if (o && o->pret && o->prix > 0) ++sold;
+                p.etat.sac.ajouter(p.catalogue(), a, 99);  // « ×n » at its widest beside each
+            }
+            CHECK(sold >= 9);
+            std::vector<std::pair<std::string, Rect>> texts;
+            v.app.text().setListener([&](std::string_view s, const Rect& box, const Rect&) { texts.emplace_back(std::string(s), box); });
+            v.app.pushScene(makeOutremondeBoutique(*v.g, *v.game, 0));
+            v.app.runFrames(20);
+            texts.clear();
+            v.app.runFrames(1);
+            UIContext& ui = v.g->ui;
+            const Rect screen{0.0f, 0.0f, ui.screenW(), ui.screenH()};
+            std::vector<Rect> rows;
+            for (int i = 0; i < sold; ++i) {
+                Rect r;
+                CHECK(ui.navigableRect("omshop/a" + std::to_string(i), r));
+                rows.push_back(r);
+            }
+            Rect close;
+            CHECK(ui.navigableRect("omshop/close", close));
+            rows.push_back(close);
+            for (size_t i = 0; i < rows.size(); ++i) {
+                CHECK(rows[i].x >= screen.x && rows[i].y >= screen.y && rows[i].right() <= screen.right() + 0.5f && rows[i].bottom() <= screen.bottom() + 0.5f);
+                for (size_t j = i + 1; j < rows.size(); ++j) CHECK(!rows[i].expanded(-0.5f).intersects(rows[j]));
+            }
+            // The texts of the shop (the game behind is dimmed: its HUD texts are told too, above the panel).
+            const float top = rows.empty() ? 0.0f : rows.front().y;
+            std::vector<std::pair<std::string, Rect>> mine;
+            for (const auto& t : texts)
+                if (t.second.y >= top - 1.0f && t.second.w > 0.0f) mine.push_back(t);
+            CHECK(mine.size() >= static_cast<size_t>(2 * sold));
+            for (size_t i = 0; i < mine.size(); ++i) {
+                const Rect& a = mine[i].second;
+                if (!(a.x >= -0.5f && a.right() <= screen.right() + 0.5f && a.bottom() <= screen.bottom() + 0.5f))
+                    std::printf("  hors de l'écran (%s, %d) : %s\n", lang, height, mine[i].first.c_str());
+                CHECK(a.x >= -0.5f && a.right() <= screen.right() + 0.5f && a.bottom() <= screen.bottom() + 0.5f);
+                for (size_t j = i + 1; j < mine.size(); ++j) {
+                    const bool over = a.expanded(-1.0f).intersects(mine[j].second.expanded(-1.0f));
+                    if (over) std::printf("  se chevauchent (%s, %d) : « %s » et « %s »\n", lang, height, mine[i].first.c_str(), mine[j].first.c_str());
+                    CHECK(!over);
+                }
+            }
+            // The keyboard: ↓ goes through every ware, then « Fermer ».
+            std::set<std::string> reached;
+            for (int i = 0; i < 3 * sold + 6; ++i) {
+                for (int k = 0; k < sold; ++k)
+                    if (ui.focused("omshop/a" + std::to_string(k))) reached.insert("a" + std::to_string(k));
+                if (ui.focused("omshop/close")) reached.insert("close");
+                v.press(SDL_SCANCODE_DOWN, SDLK_DOWN);
+            }
+            CHECK(reached.size() == static_cast<size_t>(sold) + 1);
+            v.app.text().setListener(nullptr);
+        }
+    }
 }

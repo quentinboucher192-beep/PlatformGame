@@ -292,6 +292,7 @@ private:
     int omShop_ = -1;
     bool omAgain_ = false;
     void outremondeFollow(bool top = true);
+    void outremondeMaps();
     FormesHud omFormes_;  // étape 3: the badge and the wheel of the forms (the mouse written into the frames)
     /// Étape 3: the forms the guardians beaten give (a new one: granted, kept, announced).
     void outremondeFormes(bool announce);

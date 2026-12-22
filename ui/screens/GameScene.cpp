@@ -2751,6 +2751,8 @@ void GameScene::outremondePrepare() {
     omPartie_ = std::make_shared<outremonde::Partie>();
     omPartie_->etat = outremonde::Etat::fromJson(omSave_.objets, st.shards);
     if (omPartie_->etat.auSeuil) opt_.spawn.reset();  // a stone of return: the Seuil, this once
+    else if (const outremonde::Etat& e = omPartie_->etat; e.camp && omLayout_.roomAt({e.campX, e.campY - 8.0f}) >= 0)
+        opt_.spawn = Vec2{e.campX, e.campY};  // a portable balise (in a room of this world: a file changed by hand goes nowhere)
 }
 
 void GameScene::outremondeStart() {
@@ -2780,6 +2782,15 @@ void GameScene::outremondeStart() {
             if (omSave_.visited.contains(r.id)) explored_.mark(r.rect);
     }
     omCompanions_.start(*world_, g_.companion, showCompanion(), omSave_);
+    outremondeMaps();
+}
+
+void GameScene::outremondeMaps() {
+    // A region's map read (étape 2): its rooms on the pause map, the hidden ones left to find.
+    if (!omPartie_) return;
+    for (const outremonde::Room& r : omLayout_.rooms)
+        if (r.kind != "cachee" && std::find(omPartie_->etat.cartes.begin(), omPartie_->etat.cartes.end(), r.region) != omPartie_->etat.cartes.end())
+            explored_.mark(r.rect);
 }
 
 void GameScene::outremondeEvent(const std::string& source, const std::string& trigger) {
@@ -2856,6 +2867,7 @@ void GameScene::outremondeUpdate(float dt) {
 void GameScene::outremondeFollow(bool top) {
     if (!omPartie_ || !world_) return;
     if (omPartie_->prendModifie()) {
+        outremondeMaps();
         omSave_.objets = omPartie_->etat.toJson();
         outremondeSave();
     }

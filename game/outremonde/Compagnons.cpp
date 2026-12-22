@@ -1,5 +1,7 @@
 #include "game/outremonde/Compagnons.h"
 
+#include "game/outremonde/Partie.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -79,7 +81,7 @@ const std::vector<RoleInfo>& roles() {
         {"sylvanox", Role::Soigneur, "healer", "Soigneur", "Rend 1 cœur toutes les 60 s (40 s au niveau max).", true},
         {"pyralis", Role::Attaquant, "striker", "Attaquant", "Crache des braises sur l'ennemi le plus proche.", true},
         {"glacior", Role::Gardien, "guardian", "Gardien", "Pare un coup toutes les 20 s (12 s au niveau max).", true},
-        {"aethra", Role::Porteuse, "carrier", "Porteuse", "+6 cases au sac et une bulle d'air sous l'eau.", false},
+        {"aethra", Role::Porteuse, "carrier", "Porteuse", "+6 cases au sac tant qu'elle suit Nova.", true},
         {"noyau", Role::Chercheuse, "seeker", "Chercheuse", "Attire les éclats proches.", true},
         {"drakonys", Role::Lourd, "heavy", "Attaquant lourd", "Charge les ennemis, casse les blocs fragiles.", true},
         {"confins", Role::Leurre, "lure", "Leurre", "Attire les ennemis loin de Nova quelques secondes.", true},
@@ -477,6 +479,8 @@ void CompanionRoles::step(GameWorld& w, const Layout& layout, const std::set<std
     const bool first = lastTime_ < 0.0f;
     lastTime_ = w.time();
     if (!scouted_) findSpots(w, layout);
+    // The slots a « Porteuse » lends (étape 2: never saved, said again at each visit, here in the simulation).
+    if (w.outremonde && w.outremonde->bonusCases() != bagBonus()) w.outremonde->bonusCases(bagBonus());
     Player& p = w.player();
     const bool playing = w.state() == WorldState::Playing && p.alive();
     int index = 0;

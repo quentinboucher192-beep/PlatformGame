@@ -83,7 +83,8 @@ void OutremondeCompanions::start(GameWorld& w, const Companion& c, bool shown, o
 bool OutremondeCompanions::feed(outremonde::Save& save, std::string& avis) {
     const Worker* k = roles_.active() ? &roles_.workers().front() : nullptr;
     const outremonde::RoleInfo* own = species_.empty() ? nullptr : outremonde::roleOf(species_);
-    if (!k || k->role == Role::None || !own || !own->inService) {  // a role still waiting (Ondine, Mirage) has no level to gain
+    // A role still waiting (the Mirage) has no level to gain, nor the one a level changes nothing to (the « Porteuse »).
+    if (!k || k->role == Role::None || k->role == Role::Porteuse || !own || !own->inService) {
         avis = "Aucun compagnon ne peut la manger ici.";
         return false;
     }
@@ -180,7 +181,10 @@ void OutremondeCompanions::pause(PauseMenu& menu) const {
     const Worker& k = roles_.workers().front();
     const outremonde::RoleInfo* info = k.role != Role::None ? outremonde::roleInfo(k.role) : nullptr;
     if (!info || menu.room() < menu.sectionHeight() * 2.4f) return;  // its title and a line of text, or nothing
-    menu.section("Compagnon", std::format("{} · {} · niveau {}", name_, info->name, k.level));
+    if (k.role == Role::Porteuse)
+        menu.section("Compagnon", std::format("{} · {}", name_, info->name));  // her role has no level
+    else
+        menu.section("Compagnon", std::format("{} · {} · niveau {}", name_, info->name, k.level));
     menu.text(info->text, 2);
 }
 
@@ -203,6 +207,7 @@ std::string OutremondeCompanions::stateText(const Worker& k) {
         case Role::Eclaireur:
             if (k.senseLeft > 0.0f) return k.sense == Worker::Sense::HiddenRoom ? "Salle cachée proche" : "Mur à briser proche";
             return "À l'affût";
+        case Role::Porteuse: return std::format("+{} cases au sac", static_cast<int>(k.tune.power));
         case Role::Lourd:
             if (k.act == Worker::Act::Charge) return "Charge !";
             break;
@@ -237,7 +242,8 @@ Rect OutremondeCompanions::drawHud(UIContext& ui, ResourceManager& res, const st
     // companion does now on the right, each in its own share of the line.
     const float tx = box.x + pad + icon + gap, room = box.right() - pad - tx;
     const float nameSize = 22.0f, stateSize = 17.0f;
-    const std::string title = std::format("{} · {} · niv. {}", name_, info->name, k.level);
+    const std::string title =
+        k.role == Role::Porteuse ? std::format("{} · {}", name_, info->name) : std::format("{} · {} · niv. {}", name_, info->name, k.level);
     const float titleSize = ui.fitFont(title, FontFace::Body, nameSize, room, 0.7f);  // smaller before it is cut
     ui.label(ui.elide(title, FontFace::Body, titleSize, room), {tx, box.y + pad}, titleSize, ui.theme().text);
     const float barW = std::floor(room * 0.4f), barH = ui.s(9);

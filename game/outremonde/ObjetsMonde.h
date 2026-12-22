@@ -25,6 +25,8 @@ inline constexpr const char* kOuvrirBoutique = "boutique";
 
 /// The types above, given to the world's factory (EntityFactory::registry).
 void declarer(std::map<std::string, EntityFactory::Creator>& registry);
+/// What a chest of this kind (« bois », « fer », « cristal ») says to Nova without its key: the key, and where it is found.
+std::string sansCle(const std::string& sorte);
 /// keptOnceTaken: a chest opened and an object taken stay so.
 bool objetGarde(const LevelObject& o);
 /// A chest opened stays in the world, open (apply() removes the rest of what was taken).

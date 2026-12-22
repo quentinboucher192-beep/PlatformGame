@@ -118,9 +118,8 @@ TEST_CASE("outremonde compagnons: nine roles, one per companion of the game") {
     }
     CHECK(outremonde::roleOf("personne") == nullptr);
     // What waits for other steps of the Outremonde says so (never shown at work).
-    CHECK(!outremonde::roleOf("aethra")->inService);
     CHECK(!outremonde::roleOf("mirage")->inService);
-    for (const char* id : {"lumi", "sylvanox", "pyralis", "glacior", "noyau", "drakonys", "confins"}) CHECK(outremonde::roleOf(id)->inService);
+    for (const char* id : {"lumi", "sylvanox", "pyralis", "glacior", "aethra", "noyau", "drakonys", "confins"}) CHECK(outremonde::roleOf(id)->inService);
 }
 
 TEST_CASE("outremonde compagnons: the levels of a role — treats per level, stronger and more often") {
@@ -521,7 +520,7 @@ TEST_CASE("outremonde compagnons: a treat of the bag, used through the inputs, f
     CHECK(partie->etat.sac.compte("friandise") == 5);
     CHECK(save.companions.treatsOf("sylvanox") == outremonde::treatsFor(outremonde::kMaxRoleLevel));
 
-    // A companion without a role in service (Ondine, for now) eats nothing; one left at home neither.
+    // Ondine's role has no level (a treat would change nothing): she eats nothing; a companion left at home neither.
     Save other;
     c.species = "aethra";
     oc.start(v.w, c, true, other);
@@ -580,5 +579,40 @@ TEST_CASE("outremonde compagnons: beside a Mini the companion is drawn at her pr
         const float s = OutremondeCompanions::formScale(g);
         CHECK(s >= 0.25f);
         CHECK(s <= 1.0f);
+    }
+}
+
+TEST_CASE("outremonde compagnons: Ondine lends 6 slots of the bag while she follows Nova") {
+    const outremonde::Catalogue& cat = outremonde::Catalogue::jeu();
+    {
+        Visit v(room(), "aethra");
+        auto partie = std::make_shared<outremonde::Partie>();
+        v.w.outremonde = partie;
+        partie->demarrer(v.w, 0);
+        const int own = partie->capaciteSac();
+        CHECK(partie->bonusCases() == 0);
+        v.step(2);
+        CHECK(partie->bonusCases() == 6);
+        CHECK(partie->capaciteSac() == std::min(own + 6, outremonde::kSacMax));
+        CHECK(v.first().role == Role::Porteuse);
+        CHECK(OutremondeCompanions::stateText(v.first()) == "+6 cases au sac");
+        // Lent by the simulation, never saved: the same steps give the same bag.
+        const Json saved = partie->etat.toJson();
+        v.step(240);
+        CHECK(partie->bonusCases() == 6);
+        CHECK(partie->etat.toJson() == saved);
+        (void)cat;
+    }
+    {
+        // Another companion lends nothing, and takes back what a visit before had (the rule of the bag keeps what is held).
+        Visit v(room(), "sylvanox");
+        auto partie = std::make_shared<outremonde::Partie>();
+        v.w.outremonde = partie;
+        partie->demarrer(v.w, 0);
+        const int own = partie->capaciteSac();
+        partie->bonusCases(6);
+        v.step(2);
+        CHECK(partie->bonusCases() == 0);
+        CHECK(partie->capaciteSac() == own);
     }
 }

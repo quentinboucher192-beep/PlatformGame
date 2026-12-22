@@ -80,17 +80,27 @@ void Conteneur::agrandir(int n) {
     if (n > taille()) cases.resize(static_cast<size_t>(std::min(n, kCasesMax)));
 }
 
+bool Conteneur::resserrer() {
+    const size_t open = static_cast<size_t>(accueil());
+    if (cases.size() <= open) return false;
+    const std::vector<Pile> before = cases;
+    const auto kept = std::stable_partition(cases.begin() + static_cast<std::ptrdiff_t>(open), cases.end(), [](const Pile& p) { return !p.vide(); });
+    cases.erase(kept, cases.end());
+    return cases != before;
+}
+
 int Conteneur::ajouter(const Catalogue& c, const std::string& id, int n) {
     const Objet* o = c.objet(id);
     if (!o || o->pile <= 0 || n <= 0) return std::max(0, n);
-    for (Pile& p : cases)
-        if (n > 0 && !p.vide() && p.id == id && p.n < o->pile) {
+    const size_t open = static_cast<size_t>(accueil());
+    for (size_t i = 0; i < open; ++i)
+        if (Pile& p = cases[i]; n > 0 && !p.vide() && p.id == id && p.n < o->pile) {
             const int k = std::min(n, o->pile - p.n);
             p.n += k;
             n -= k;
         }
-    for (Pile& p : cases)
-        if (n > 0 && p.vide()) {
+    for (size_t i = 0; i < open; ++i)
+        if (Pile& p = cases[i]; n > 0 && p.vide()) {
             const int k = std::min(n, o->pile);
             p = {id, k};
             n -= k;
@@ -102,7 +112,8 @@ int Conteneur::place(const Catalogue& c, const std::string& id, int n) const {
     const Objet* o = c.objet(id);
     if (!o || o->pile <= 0 || n <= 0) return 0;
     int room = 0;
-    for (const Pile& p : cases) {
+    for (int i = 0; i < accueil(); ++i) {
+        const Pile& p = cases[static_cast<size_t>(i)];
         if (p.vide()) room += o->pile;
         else if (p.id == id) room += std::max(0, o->pile - p.n);
         if (room >= n) return n;
@@ -138,6 +149,8 @@ bool Conteneur::deplacer(const Catalogue& c, int de, Conteneur& vers, int a) {
     Pile& src = cases[static_cast<size_t>(de)];
     Pile& dst = vers.cases[static_cast<size_t>(a)];
     if (src.vide()) return false;
+    if (a >= vers.accueil()) return false;  // a slot « en trop »: nothing goes in
+    if (!dst.vide() && dst.id != src.id && de >= accueil()) return false;  // a swap would put the other pile in one
     if (!dst.vide() && dst.id == src.id) {
         const Objet* o = c.objet(src.id);
         const int k = o ? std::min(src.n, o->pile - dst.n) : 0;
@@ -162,7 +175,11 @@ void Conteneur::trier(const Catalogue& c) {
     };
     std::stable_sort(piles.begin(), piles.end(), [&](const Pile& x, const Pile& y) { return rang(x) < rang(y); });
     std::fill(cases.begin(), cases.end(), Pile{});
-    for (const Pile& p : piles) ajouter(c, p.id, p.n);  // merged: never more slots than before
+    size_t extra = static_cast<size_t>(accueil());  // what the open slots cannot hold stays « en trop », in order
+    for (const Pile& p : piles) {
+        const int left = ajouter(c, p.id, p.n);  // merged: never more slots than before
+        if (left > 0 && extra < cases.size()) cases[extra++] = {p.id, left};
+    }
 }
 
 Json Conteneur::toJson() const {
