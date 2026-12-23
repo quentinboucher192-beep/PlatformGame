@@ -1974,6 +1974,11 @@ TEST_CASE("outremonde base: the first steps on the plot say what it is for — o
         CHECK(v.p->prendModifie());  // written at once
         saved = v.b->etat.toJson();
         CHECK(jfield(saved, "vu") == Json(true));
+        CHECK(v.b->accueil() == mot);  // the stall stands on the right of the plot in the world as built: read, not assumed
+        // Through the save's file, as any version since 2.191 keeps the key « base »: read, written, read — still there.
+        Save file;
+        file.extra["base"] = saved;
+        CHECK(jfield(jfield(Save::fromJson(Save::fromJson(file.toJson()).toJson()).extra, "base"), "vu") == Json(true));
         v.press(Action::Interact);  // « Ta base » opens: the sentence leaves, it would show under the screen
         CHECK(!dit(v));
     }
@@ -1990,5 +1995,36 @@ TEST_CASE("outremonde base: the first steps on the plot say what it is for — o
         v.sur();
         CHECK(v.b->etat.vue);
         CHECK(!dit(v));
+    }
+}
+
+TEST_CASE("outremonde base: the sentence of the first steps on the screen — over nothing, with the balise's notice and the prompt « Aménager »; 960 × 540, both languages") {
+    if (world().objects.empty()) return;
+    for (const char* lang : {"fr", "en"}) {
+        Ecrans e(960, 540, lang);
+        CHECK(e.game && e.game->world() && e.game->outremondePartie() && e.game->outremondePartie()->base);
+        if (!e.game || !e.game->outremondePartie() || !e.game->outremondePartie()->base) return;
+        Base& b = e.b();
+        GameWorld& w = *e.game->world();
+        // The balise closest to the plot touched (its notice shows), then straight onto the plot.
+        const LevelObject* balise = nullptr;
+        for (const LevelObject& o : w.level().objects)
+            if (o.type == "checkpoint" && (!balise || std::abs(o.rect.center().x - b.terrainEntier().center().x) < std::abs(balise->rect.center().x - b.terrainEntier().center().x)))
+                balise = &o;
+        CHECK(balise != nullptr);
+        if (balise) {
+            w.startAt({balise->rect.center().x, balise->rect.bottom()});
+            e.app.runFrames(4);
+        }
+        const Rect c = b.caseRect(5, 0);
+        w.startAt({c.center().x, c.bottom()});
+        e.app.runFrames(12);
+        CHECK(b.etat.vue);
+        const bool shown = std::any_of(w.messages().begin(), w.messages().end(), [&](const WorldMessage& m) { return m.text == b.accueil(); });
+        CHECK(shown);
+        const std::vector<Ecrans::Texte> all = e.maintenant();
+        const std::string mot = std::string(lang) == "fr" ? "Brocante" : "Flea Market";
+        CHECK(std::any_of(all.begin(), all.end(), [&](const Ecrans::Texte& t) { return t.first.find(mot) != std::string::npos; }));
+        e.mesurer(all, (std::string("Premier passage, ") + lang).c_str());
     }
 }
