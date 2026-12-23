@@ -1214,7 +1214,7 @@ TEST_CASE("vif 17: Mini — one plate only, before the blow is doubled, and none
         CHECK(v.p->plaquesVisibles(*v.w) == 2);
         enMini(v);
         CHECK(v.p->plaquesVisibles(*v.w) == 0);
-        if (moyen == std::string("balise")) v.aller(1312.0f, 5);
+        if (moyen == std::string("balise")) v.aller(1312.0f, 12);  // the blow holds the world for 8 steps (hitStop)
         else if (moyen == std::string("vif")) v.order(Commande::vif(Ordre::VifReparer));
         else e->kill(*v.w);
         if (v.p->plaquesVisibles(*v.w) != 1) std::printf("  réparation : %s\n", moyen);
