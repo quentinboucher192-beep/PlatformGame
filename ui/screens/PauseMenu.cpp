@@ -152,6 +152,8 @@ void PauseMenu::begin(UIContext& ui, InputManager& in, const Spec& spec, float t
     m_ = m;
     online_ = spec.online;
     restartOffered_ = spec.restart;
+    pagesTab_ = spec.pagesTab;
+    pagesHint_ = spec.pagesHint;
     pauseKeyResumes_ = spec.pauseKeyResumes;
     tabCount_ = std::max<int>(1, static_cast<int>(spec.tabs.size()));
     tab_ = std::clamp(tab_, 0, tabCount_ - 1);
@@ -160,6 +162,7 @@ void PauseMenu::begin(UIContext& ui, InputManager& in, const Spec& spec, float t
     resumeAsked_ = false;
     restartKey_ = false;
     choiceStep_ = 0;
+    pageStep_ = 0;
     arrowFor_.clear();
     pan_ = 0.0f;
     tabChanged_ = false;
@@ -222,7 +225,16 @@ void PauseMenu::navigate(const Spec& spec) {
     if (!ui.acceptsInput()) return;
     // The tabs: LB / RB (Q / E), a fresh press only.
     int step = 0;
-    if (tabCount_ > 1 && keys_.fresh(in, Action::MenuTabPrev)) step = -1;
+    // A tab walked by pages keeps Page préc. / Page suiv. (the second keys of the tabs) and takes the pad's triggers.
+    if (spec.pagesTab >= 0 && spec.pagesTab == tab_) {
+        const bool avant = in.keyPressed(SDL_SCANCODE_PAGEUP), apres = in.keyPressed(SDL_SCANCODE_PAGEDOWN);
+        if (avant != apres) pageStep_ = apres ? 1 : -1;
+        else if (in.keyPressedFor(Action::ReplayFramePrev) || in.padPressed(Action::ReplayFramePrev)) pageStep_ = -1;
+        else if (in.keyPressedFor(Action::ReplayFrameNext) || in.padPressed(Action::ReplayFrameNext)) pageStep_ = 1;
+        if (avant || apres) step = 0;
+        else if (tabCount_ > 1 && keys_.fresh(in, Action::MenuTabPrev)) step = -1;
+        else if (tabCount_ > 1 && keys_.fresh(in, Action::MenuTabNext)) step = 1;
+    } else if (tabCount_ > 1 && keys_.fresh(in, Action::MenuTabPrev)) step = -1;
     else if (tabCount_ > 1 && keys_.fresh(in, Action::MenuTabNext)) step = 1;
     if (step != 0) {
         tab_ = (tab_ + step + tabCount_) % tabCount_;
@@ -430,13 +442,39 @@ bool PauseMenu::end() {
     }
     float x = f.x + L_.pad;
     const float maxX = f.right() - L_.pad, cy = f.center().y, gap = 39.0f * u;
+    bool tout = true;
     for (const Item& it : items) {
         const float pw = it.pair != Action::Count ? Glyphs::measureAction(ui, it.pair, gh) + gh * 0.15f : 0.0f;
         const float w = pw + cstyle::hintWidth(ui, it.a, it.text, gh);
-        if (x + w > maxX) break;
+        if (x + w > maxX) {
+            tout = false;
+            break;
+        }
         if (it.pair != Action::Count) Glyphs::drawAction(ui, it.pair, {x, cy}, gh);
         Glyphs::drawHint(ui, it.a, it.text, {x + pw, cy}, gh);
         x += w + gap;
+    }
+    // The pages of this tab, last, when the rest left the room: the two keys (the keyboard's, else the pad's), its words.
+    if (tout && !armed_ && pagesTab_ >= 0 && pagesTab_ == tab_ && !pagesHint_.empty()) {
+        const bool pad = Glyphs::showsPad(ui);
+        auto touche = [&](bool apres, Vec2 at, bool draw) {
+            if (pad) return draw ? Glyphs::drawAction(ui, apres ? Action::ReplayFrameNext : Action::ReplayFramePrev, at, gh)
+                                 : Glyphs::measureAction(ui, apres ? Action::ReplayFrameNext : Action::ReplayFramePrev, gh);
+            return Glyphs::drawBinding(ui, apres ? SDL_SCANCODE_PAGEDOWN : SDL_SCANCODE_PAGEUP, PadBinding{}, false, at, gh, draw);
+        };
+        const std::string texte = i18n::keep(i18n::tr(pagesHint_));
+        const float tw = ui.text().measure(texte, FontFace::Body, gh * 0.62f).x;
+        const float k1 = touche(false, {}, false), k2 = touche(true, {}, false), entre = gh * 0.15f, avantTexte = gh * 0.3f;
+        if (x + k1 + entre + k2 + avantTexte + tw <= maxX) {
+            touche(false, {x, cy}, true);
+            touche(true, {x + k1 + entre, cy}, true);
+            TextStyle st;
+            st.size = gh * 0.62f;
+            st.color = ui.theme().text;
+            st.valign = VAlign::Middle;
+            st.shadow = true;
+            ui.text().draw(texte, {x + k1 + entre + k2 + avantTexte, cy}, st);
+        }
     }
     card_.end(ui, t_);
     if (armed_ && !ui.focused("quit")) armed_ = false;
@@ -671,6 +709,31 @@ Rect PauseMenu::take(float h) {
 }
 
 void PauseMenu::reserveRows(int n, float extra) { reserved_ += static_cast<float>(std::max(0, n)) * (L_.rowH + 6.0f * L_.unit) + extra; }
+
+int PauseMenu::chipLines(const std::vector<Chip>& list) const {
+    // The same widths as chips() below (a chip wider than the line is shortened there: one line of its own).
+    UIContext& ui = *ui_;
+    if (list.empty()) return 0;
+    const float u = L_.unit;
+    const float vfs = readable(ui, 24.0f), lfs = readable(ui, 18.0f);
+    const float h = std::max(51.0f * u - L_.k * 9.0f * u, lineHeight(ui, FontFace::Bold, vfs) + 10.0f * u);
+    const float is = std::min(24.0f * u, h * 0.55f), padX = 15.0f * u, gapIn = 9.0f * u, gap = 12.0f * u;
+    const float W = L_.content.w;
+    int lines = 1;
+    float x = 0.0f;
+    for (const Chip& c : list) {
+        const std::string label = i18n::keep(i18n::tr(c.label));
+        i18n::Verbatim v;
+        const float vw = width(ui, c.value, FontFace::Bold, vfs), lw = label.empty() ? 0.0f : width(ui, label, FontFace::Body, lfs);
+        const float w = std::min(W, padX + is + gapIn + vw + (lw > 0.0f ? gapIn + lw : 0.0f) + padX);
+        if (x > 0.0f && x + w > W) {
+            x = 0.0f;
+            ++lines;
+        }
+        x += w + gap;
+    }
+    return lines;
+}
 
 void PauseMenu::chips(const std::vector<Chip>& list) {
     UIContext& ui = *ui_;
