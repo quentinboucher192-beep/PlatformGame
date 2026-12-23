@@ -238,14 +238,22 @@
    "game/outremonde/BaseMonde.h": 1
   },
   "animations/outremonde_brocante.json": {
-   "game/outremonde/ObjetsMonde.cpp": 1
+   "game/outremonde/ObjetsMonde.cpp": 1,
+   "ui/screens/TutorialScenes.cpp": 1
+  },
+  "animations/outremonde_cartes.json": {
+   "ui/screens/TutorialScenes.cpp": 1
+  },
+  "animations/outremonde_cartes_vif.json": {
+   "ui/screens/TutorialScenes.cpp": 1
   },
   "animations/outremonde_coffre.json": {
    "game/outremonde/ObjetsMonde.cpp": 1,
    "ui/screens/TutorialScenes.cpp": 1
   },
   "animations/outremonde_compagnons.json": {
-   "ui/screens/OutremondeCompagnons.cpp": 1
+   "ui/screens/OutremondeCompagnons.cpp": 1,
+   "ui/screens/TutorialScenes.cpp": 1
   },
   "animations/outremonde_couronne.json": {
    "game/outremonde/ObjetsMonde.cpp": 1
@@ -255,7 +263,8 @@
    "ui/screens/TutorialScenes.cpp": 1
   },
   "animations/outremonde_meubles.json": {
-   "game/outremonde/BaseMonde.h": 1
+   "game/outremonde/BaseMonde.h": 1,
+   "ui/screens/TutorialScenes.cpp": 1
   },
   "animations/outremonde_niche.json": {
    "ui/screens/OutremondeCompagnons.cpp": 1
@@ -1614,9 +1623,6 @@
   },
   "ui/outremonde_bestiaire.png": {
    "ui/screens/OutremondeScreens.h": 1
-  },
-  "ui/outremonde_cartes.json": {
-   "ui/screens/TutorialScenes.cpp": 1
   },
   "ui/outremonde_hud.png": {
    "ui/screens/OutremondeHud.h": 1

@@ -136,6 +136,8 @@ public:
     /// 2.81: an administrator's replay of the tutorial (PlayOptions::tutorialReplay): nothing kept.
     bool tutorialReplay() const { return opt_.tutorial && opt_.tutorialReplay; }
     const std::string& tutorialCard() const { return tutorialCard_; }
+    /// Captures (--outremonde-carte): that card of Bip first, whatever the level asks for.
+    void showTutorialCard(const std::string& id) { tutorialCard_ = id; }
     /// A card's rank among the level's cards (1 = the first) and their number (« 3 / 9 »).
     std::pair<int, int> tutorialCardRank(const std::string& id) const;
     /// The tutorial left from its pause menu: skipped for good, back to the main menu.
@@ -312,6 +314,7 @@ private:
     outremonde::Layout omLayout_;
     outremonde::Save omSave_;
     std::set<std::string> omNeuves_;  // the bestiary: met since its tab was last opened (memory only)
+    bool omMotBestiaire_ = false;     // the first creature of a game met: its word waits for a free screen
     int omHearts_ = 0, omShards_ = 0;  // found on earlier visits (outremonde::Start)
     float omBackY_ = 0.0f;             // the height the backdrop is drawn around: the room's, eased from room to room
     int omRoom_ = -1;

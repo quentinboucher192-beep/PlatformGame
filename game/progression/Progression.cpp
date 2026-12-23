@@ -33,6 +33,7 @@ Json Progression::toJson() const {
             {"introSeen", introSeen},
             {"tutorial", tutorial},
             {"outremondeTutorial", outremondeTutorial},
+            {"outremondeCards", outremondeCards},
             {"asterionFilmSeen", asterionFilmSeen},
             {"asterionAftermath", asterionFallUnlocked},  // its key of 2.81 (the victory film unlocked)
             {"asterionIntroEvents", asterionIntroEvents},
@@ -69,6 +70,7 @@ void Progression::fromJson(const Json& j) {
     if (tutorial == "before") tutorial.clear();
     outremondeTutorial = jstr(j, "outremondeTutorial", "");
     if (outremondeTutorial != "skipped" && outremondeTutorial != "finished") outremondeTutorial.clear();
+    outremondeCards = std::clamp(j.value("outremondeCards", 0), 0, 99);
     asterionFilmSeen = jget<bool>(j, "asterionFilmSeen", false);  // 2.68
     asterionFallUnlocked = jget<bool>(j, "asterionAftermath", false);  // 2.81 (its key kept)
     eventIntros.clear();  // 2.170: the events whose introduction was shown

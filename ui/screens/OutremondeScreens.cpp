@@ -715,7 +715,8 @@ public:
         };
         std::vector<Ware> wares;
         for (int i = 0; i < static_cast<int>(shop->articles.size()); ++i)
-            if (const Objet* o = cat.objet(shop->articles[static_cast<size_t>(i)]); o && o->pret && o->prix > 0) wares.push_back({i, o});
+            if (const Objet* o = cat.objet(shop->articles[static_cast<size_t>(i)]); o && o->pret && o->prix > 0 && !(game_.outremondeEssai() && o->id == "friandise"))
+                wares.push_back({i, o});  // (the trial has no companion to feed)
         const int n = static_cast<int>(wares.size());
 
         const float k = std::min(1.0f, t_ / 0.2f);

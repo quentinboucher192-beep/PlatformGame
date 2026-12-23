@@ -748,6 +748,11 @@ sables
 arrive
 collier
 sifflet
+anneau
+goutte
+grains
+ramure
+fontaine
 cristal
 graine
 soie
