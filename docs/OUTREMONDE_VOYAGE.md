@@ -1,3 +1,5 @@
+[← Retour à L'Outremonde](OUTREMONDE.md)
+
 # Voyager loin dans l'Outremonde : cahier des charges
 
 **Pas encore construit.** Demande du joueur (23 décembre 2026) : dans un monde de plusieurs milliers de salles, aller loin ne doit pas
@@ -514,3 +516,7 @@ if __name__=="__main__":
   for nom,cones,w in (("cone45+plan w2",(1,1e9),2),("cone63+plan w2",(2,1e9),2),("plan w2",(1e9,),2),("plan w3",(1e9,),3),("plan w4",(1e9,),4),("plan w1.5",(1e9,),1.5)):
       print(nom,[ (n,rec,sum(un(nxt(monde(s,n,c,rec),cones,w)) for s in range(t)),t) for n,c,rec,t in ((12,12,0,300),(66,20,0,300),(66,20,10,150),(400,20,40,4))])
 ```
+
+---
+
+[← Retour à L'Outremonde](OUTREMONDE.md)
