@@ -33,6 +33,8 @@ enum class Preview {
     // L'Antichambre (the Outremonde's entrance tutorial): rooms lit one after the other, shards then Lumen, a key and its
     // chest, the bag and its quick object, a creature that announces its attack.
     Salles, Bourse, Coffre, Sac, Annonce,
+    // 2.199: the drop of vif and a plate of armour; the Brocante, a piece of furniture and a companion's role.
+    Vif, Seuil,
 };
 
 /// A key shown on a card: an action with the player's own binding (keyboard or gamepad, the

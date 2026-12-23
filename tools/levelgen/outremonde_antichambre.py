@@ -2,7 +2,7 @@
 (docs/OUTREMONDE_ANTICHAMBRE.md): a visit of the Outremonde like any other (PlayOptions::outremonde), in a small world
 of its own, on a save that lives in memory only (outremonde::Save::essai): nothing of it reaches the player's game.
 
-Six rooms in a row, seven cards of Bip (event action « tutorial »); each gesture is proved by a door, not by a text:
+Six rooms in a row, nine cards of Bip (event action « tutorial »); each gesture is proved by a door, not by a text:
   1. ac_arrivee    one world made of rooms (the next room counts);
   2. ac_verger     shards are the money: a purchase at Lumen's opens door A;
   3. ac_coffre     a chest, its key somewhere else; the chest opened gives what door B asks for: an object used;
@@ -144,6 +144,7 @@ lamp(214, F - 7, "#8fe8a0", 160)
 L.emitter(190, 12, 230, F, "fireflies", 1.2)
 door_c = named(L.door(230, F - DOOR_H, DOOR_H), "ac_porte_c")
 opens(marcotte, "killed", door_c)
+card(marcotte, "killed", "om_vif", delay=1.6)             # the bar of the vif has just moved
 
 # ----------------------------------------------------------------------------------------------- 6. the passage
 named(L.power(242, 22.5, "dash", "Le Dash, prêté pour cet essai : fonce, même en l'air, et brise les murs de cristal."), "ac_tablette")
@@ -152,6 +153,7 @@ lamp(242, F - 4, "#59e3ff", 140)
 L.solid(256, TOP, 258, F - DOOR_H, ROCK, deco=False)
 named(L.gate(256, F - DOOR_H, 2, DOOR_H, "dash"), "ac_cristal")
 lamp(257, F - 4, "#9ad7ff", 100)
+card(zone(262, "ac_zone_sortie"), "enter", "om_seuil")      # past the crystal: what waits beyond the ring
 named(L.exit(272, F), "ac_anneau")
 lamp(272, F - 5, "#c8a0ff", 170)
 L.emitter(262, 12, 284, F, "abyss_motes", 1.5)
@@ -187,7 +189,7 @@ for a, b in zip(rooms[:-1], rooms[1:]):
     assert a["rect"][0] + a["rect"][2] == b["rect"][0], "rooms side by side"
 assert rooms[-1]["rect"][0] + rooms[-1]["rect"][2] == W * T
 cards = [a["params"]["card"] for e in d["events"] for a in e["actions"] if a["type"] == "tutorial"]
-assert cards == ["om_monde", "om_eclats", "om_coffre", "om_sac", "om_balise", "om_creature", "om_pouvoir"], cards
+assert cards == ["om_monde", "om_eclats", "om_coffre", "om_sac", "om_balise", "om_creature", "om_vif", "om_pouvoir", "om_seuil"], cards
 ids = {o["id"] for o in d["objects"]}
 for e in d["events"]:
     assert e["source"] in ids | {"level", "sac", "dash"}, e["source"]

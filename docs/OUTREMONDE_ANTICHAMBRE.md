@@ -345,6 +345,36 @@ Ce qui est livré suit la conception ci-dessus, sauf :
 - **Barre de progression** : masquée dans tout l'Outremonde (ce monde n'a pas de ligne d'arrivée).
 - `--tutorial-welcome --outremonde-didacticiel` (captures) : l'accueil de l'Outremonde.
 
+### 2.199 — le didacticiel à jour
+
+L'Outremonde a grandi depuis la 2.196 (vif et armures, bestiaire, pouvoirs changeables, base, Brocante, compagnons, forme
+Mini). Règle suivie : **un concept du monde a sa carte ; ce qui se comprend au moment où on le rencontre garde sa phrase en
+jeu**. L'Antichambre a maintenant **neuf cartes** et se finit en trois minutes environ (l'accueil le dit).
+
+| Système | Où le joueur l'apprend |
+|---|---|
+| Salles, carte de la pause | carte 1 « Un seul grand monde » ; panneau du Seuil |
+| Éclats, Épicerie, 100 ramassés = une vie | carte 2 ; panneau de l'Épicerie ; à 99 vies, l'avis de la couronne |
+| Coffres et clés (bronze/bois, argent/fer, cristal/cristal) | carte 3 (« la clé est souvent loin du coffre ») ; phrases devant un coffre sans clé |
+| Sac, objet rapide | carte 4 « Ton sac » |
+| Balises, vies, dernière vie | carte 5 (dit aussi que l'essai, lui, reprend du début) |
+| Annonce des créatures, contact | carte 6 (« Leur contact, lui, blesse sans prévenir. ») |
+| **Vif et armures** | **carte 7 « Le vif et les armures »**, après la Marcotte vaincue ; puis l'avis « assez de vifs pour une armure » |
+| Pouvoirs rendus un par un, quatre portés | carte 8 « Tes pouvoirs, un par un » |
+| **Base, Brocante, compagnon, bestiaire, gardienne et forme** | **carte 9 « Au Seuil et au-delà »** (une phrase chacun), puis les phrases en jeu : terrain de la base, bulle du compagnon, panneau du tuyau, messages des gardiens |
+| Bestiaire | phrase en jeu ajoutée, une fois, à la première créature rencontrée : « Créature rencontrée : elle est dans ton bestiaire (pause, onglet « Bestiaire »). » |
+| Balise portable, Carte de région, Pierre de retour, Poche | leur fiche à l'étal (pas de carte) |
+
+- **Étal de l'essai** : la Friandise stellaire n'y est pas vendue (aucun compagnon dans l'essai).
+- **Anciennes sauvegardes** : `Progression::outremondeCards` garde le nombre de cartes du didacticiel fini (fusionné au
+  plus grand entre appareils). Qui l'a fini avec moins de cartes lit une fois, en arrivant dans l'Outremonde, « Du nouveau
+  dans l'Antichambre : pause, « Refaire le didacticiel ». » ; rien ne l'y renvoie d'office.
+- **Film, plan 3** : le coffre de cristal donne une Plume du phénix (ce qu'un coffre de cristal du monde donne), plus un
+  cœur de cristal.
+- **Planches des cartes** : fiches rangées sous `assets/animations/` (`outremonde_cartes.json`, et
+  `outremonde_cartes_vif.json` posée sur la planche existante du vif), écrites par `tools/assetgen/outremonde_cartes.py`.
+- La section 2 ci-dessus décrit les sept cartes d'origine ; les textes livrés sont ceux de `game/tutorial/Tutorial.cpp`.
+
 À relancer quand le monde grandit : `tools/assetgen/environment/story_outremonde.py`, puis
 `tools/levelgen/outremonde_film.py` (la coupe du film est tirée des salles réelles). Les deux ont `--check` ; le test du film
 (`cosmic_tests "outremonde antichambre"`) les lance et nomme les deux commandes quand le monde a bougé.

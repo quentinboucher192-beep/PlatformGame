@@ -746,6 +746,11 @@ socle
 conduits
 sables
 annonces
+anneau
+goutte
+grains
+ramure
+fontaine
 cristal
 graine
 soie

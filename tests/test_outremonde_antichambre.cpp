@@ -40,6 +40,7 @@
 #include "ui/screens/FilmCatalog.h"
 #include "ui/screens/GameScene.h"
 #include "ui/screens/Navigation.h"
+#include "ui/screens/OutremondeScreens.h"
 #include "ui/screens/OutremondeFilm.h"
 #include "ui/screens/TutorialScenes.h"
 
@@ -572,7 +573,7 @@ TEST_CASE("outremonde antichambre: each door is shut before its gesture and open
     }
 }
 
-TEST_CASE("outremonde antichambre: a script of inputs finishes the trial — six rooms, seven cards, a life won, no teleport") {
+TEST_CASE("outremonde antichambre: a script of inputs finishes the trial — six rooms, nine cards, a life won, no teleport") {
     if (antichambre().objects.empty()) return;
     Essai e;
     Pilote r{e};
@@ -673,7 +674,7 @@ TEST_CASE("outremonde antichambre: a script of inputs finishes the trial — six
     CHECK(w.state() == WorldState::Completed);
     std::printf("  Antichambre finie en %.1f s de jeu, %d vies, %d cœurs\n", r.pas / 120.0, p.etat.vies, w.player().health);
     CHECK(e.cartes == tutorial::levelCards(w.level()));
-    CHECK(e.cartes.size() == 7);
+    CHECK(e.cartes.size() == 9);
     CHECK(e.vues.size() == 6 && e.vues.size() == e.salles.rooms.size());
     CHECK(p.etat.vies >= 6);
     CHECK(w.stats().deaths == 0);
@@ -691,7 +692,7 @@ TEST_CASE("outremonde antichambre: its level — the cards in the catalogue's or
         ids.push_back(c.id);
         CHECK(tutorial::card(c.id) == &c);
     }
-    CHECK(ids.size() == 7);
+    CHECK(ids.size() == 9);
     CHECK(tutorial::levelCards(level) == ids);
     CHECK(tutorial::cards().size() == 9);  // the first launch's are theirs
     for (const tutorial::Card& c : tutorial::cards()) CHECK(std::find(ids.begin(), ids.end(), c.id) == ids.end());
@@ -750,6 +751,17 @@ TEST_CASE("outremonde antichambre: seen or not — kept by the progression, merg
     CHECK(merged("skipped", "finished") == "finished");
     CHECK(jstr(mergeProgressJson(Json::object(), Json{{"outremondeTutorial", "finished"}}), "outremondeTutorial") == "finished");
     CHECK(Progression::furthestTutorial("finished", "skipped") == "finished");
+    // 2.199: how many cards it had when it was finished — kept, the larger of two devices, none in a file of before.
+    Progression q;
+    CHECK(q.outremondeCards == 0);
+    q.outremondeCards = 9;
+    Progression back;
+    back.fromJson(q.toJson());
+    CHECK(back.outremondeCards == 9);
+    back.fromJson(Json{{"outremondeTutorial", "finished"}});
+    CHECK(back.outremondeCards == 0);
+    CHECK(mergeProgressJson(Json{{"outremondeCards", 7}}, Json{{"outremondeCards", 9}}).value("outremondeCards", 0) == 9);
+    CHECK(mergeProgressJson(Json{{"outremondeCards", 9}}, Json::object()).value("outremondeCards", 0) == 9);
 }
 
 TEST_CASE("outremonde antichambre: the portal offers it once — the welcome, its keys, then the real visit (headless game loop)") {
@@ -919,7 +931,141 @@ TEST_CASE("outremonde antichambre: its pause — QUITTER in two presses skips it
     std::filesystem::remove(Save::file(), ec);
 }
 
-TEST_CASE("outremonde antichambre: its seven cards and its two welcomes never overlap nor overflow, at three sizes, in French and in English") {
+TEST_CASE("outremonde antichambre: up to date (2.199) — no treat at the trial's stall, the last life says the trial starts over, an older « finished » is told once, the first creature names the bestiary") {
+    std::error_code ec;
+    FileUtil::flushWrites();
+    std::filesystem::remove(Save::file(), ec);
+    jeu([&](Application& app, GameServices& g) {
+        g.settings.language = "fr";
+        g.applySettings();
+        std::set<std::string> dessines;
+        app.text().setListener([&](std::string_view s, const Rect&, const Rect&) { dessines.insert(std::string(s)); });
+        auto vu = [&](const std::string& debut) {
+            for (const std::string& d : dessines)
+                if (d.rfind(debut, 0) == 0) return true;
+            return false;
+        };
+        const int cartes = static_cast<int>(tutorial::outremondeCards().size());
+        CHECK(cartes == 9);
+        CHECK(tutorial::card("om_vif") && tutorial::card("om_seuil"));
+        Partie2 t{app, g};
+        t.commencer();
+        // The trial's stall: what the real one sells, but the companions' treat (no companion here to eat it).
+        int epicerie = -1;
+        for (size_t i = 0; i < t.p().catalogue().boutiques().size(); ++i)
+            if (t.p().catalogue().boutiques()[i].id == "epicerie") epicerie = static_cast<int>(i);
+        CHECK(epicerie >= 0);
+        t.poser("ac_lumen", 30);
+        dessines.clear();
+        app.pushScene(makeOutremondeBoutique(g, *t.game, epicerie));
+        app.runFrames(20);
+        CHECK(vu("Fiole de soin"));
+        CHECK(!vu("Friandise"));
+        app.popScene();
+        app.runFrames(4);
+        CHECK(app.topScene() == t.game);
+        // The last life lost: the trial starts over, and says so.
+        const char* mot = "Ici, c'est un essai : il reprend du début.";
+        t.p().etat.vies = 1;
+        t.w().player().kill(t.w());
+        t.relance();
+        dessines.clear();
+        t.jouer(120);
+        CHECK(vu(mot));
+        t.neuf();
+        // Finished before 2.199 (no count kept): the real visit says once that the Antichambre has something new.
+        const char* nouveau = "Du nouveau dans l'Antichambre";
+        g.progression.outremondeTutorial = "finished";
+        g.progression.outremondeCards = 0;
+        auto visite = [&]() -> GameScene* {
+            std::unique_ptr<Scene> s = makeOutremondeEntree(g);
+            GameScene* v = dynamic_cast<GameScene*>(s.get());
+            CHECK(v && v->inOutremonde() && !v->outremondeEssai());
+            if (!v) return nullptr;
+            dessines.clear();
+            app.switchScene(std::move(s), 0.0f);
+            app.runFrames(90);
+            return v;
+        };
+        GameScene* vraie = visite();
+        if (!vraie) return;
+        CHECK(vu(nouveau));
+        CHECK(g.progression.outremondeCards == cartes);
+        {
+            FileUtil::flushWrites();
+            Progression lue;
+            lue.load();
+            CHECK(lue.outremondeCards == cartes);
+        }
+        // The first creature of the game met: where it is kept is said, once.
+        const char* bestiaire = "Créature rencontrée";
+        CHECK(!vu(bestiaire));
+        CHECK(vraie->outremondeSaveData().vues.empty());
+        const Enemy* bete = nullptr;
+        for (const auto& e : vraie->world()->enemies())
+            if (e->alive() && !e->def().outremonde.empty()) {
+                bete = e.get();
+                break;
+            }
+        CHECK(bete != nullptr);
+        if (bete) {
+            vraie->world()->startAt({bete->box.center().x - 60.0f, bete->box.bottom()});
+            dessines.clear();
+            for (int i = 0; i < 240 && vraie->outremondeSaveData().vues.empty(); ++i) app.runFrames(1);
+            CHECK(!vraie->outremondeSaveData().vues.empty());
+            // « Du nouveau… » is still on the screen: the word waits for it to go, never over it.
+            CHECK(!vraie->world()->messages().empty());
+            app.runFrames(6);
+            CHECK(!vu(bestiaire));
+            for (int i = 0; i < 1200 && !vu(bestiaire) && app.topScene() == vraie; ++i) app.runFrames(1);
+            CHECK(vu(bestiaire));
+        }
+        // Entered again: neither is said twice (a creature of another kind met later says nothing either: vues is not empty).
+        vraie = visite();
+        if (!vraie) return;
+        CHECK(!vu(nouveau));
+        CHECK(!vu(bestiaire));
+        // Finished today: nothing new to tell.
+        CHECK(g.progression.outremondeCards == cartes);
+        // Captures on demand (COSMIC_ANTICHAMBRE_SHOTS=<folder>): the two cards of 2.199 as the player reads them.
+        if (const char* dossier = std::getenv("COSMIC_ANTICHAMBRE_SHOTS")) {
+            Partie2 c{app, g};
+            c.commencer();
+            auto carte = [&](const char* id) {
+                for (int i = 0; i < 600 && c.game->tutorialCard() != id; ++i) {
+                    app.runFrames(1);
+                    if (app.sceneCount() == 2 && !c.game->tutorialCard().empty() && c.game->tutorialCard() != id) {
+                        app.popScene();
+                        app.runFrames(2);
+                    }
+                }
+                CHECK(c.game->tutorialCard() == id);
+                app.runFrames(150);
+                app.requestScreenshot(std::string(dossier) + "/" + id + "_" + g.settings.language + ".png");
+                app.runFrames(3);
+                if (app.sceneCount() == 2) app.popScene();
+                app.runFrames(2);
+            };
+            for (const char* lang : {"fr", "en"}) {
+                g.settings.language = lang;
+                g.applySettings();
+                c.commencer();
+                c.poser("ac_balise", 30);
+                for (const auto& en : c.w().enemies())
+                    if (en->objectId() == "ac_marcotte") en->kill(c.w());
+                carte("om_vif");
+                c.poser("ac_zone_sortie", 0);
+                carte("om_seuil");
+            }
+            g.settings.language = "fr";
+            g.applySettings();
+        }
+        app.text().setListener(nullptr);
+    });
+    std::filesystem::remove(Save::file(), ec);
+}
+
+TEST_CASE("outremonde antichambre: its nine cards and its two welcomes never overlap nor overflow, at three sizes, in French and in English") {
     jeu([&](Application& app, GameServices& g) {
         std::unique_ptr<Scene> s = makeOutremondeEssai(g);
         CHECK(s != nullptr);

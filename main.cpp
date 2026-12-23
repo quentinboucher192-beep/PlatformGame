@@ -7,6 +7,7 @@
 //   --boss-attack <id>      with --level: the active boss uses this attack whenever it can (screenshots)
 //   --ride <enemy id>       with --level: Nova starts riding this tameable creature (screenshots; never counts)
 //   --editor [<id>]         start in the level editor (--editor-help: with its help open)
+//   --outremonde-carte <id> with --outremonde-didacticiel: that card of Bip at once (captures)
 //   --tutorial              start the tutorial of the first launch at once (--tutorial-welcome: its welcome)
 //   --enemy-editor          start in the enemy editor (--enemy-parts: Boss › Parties open, 2.76.2)
 //   --planets               start on the planet selection map
@@ -168,6 +169,8 @@
 #include "packaging/PackageExporter.h"
 #include "ui/online/OnlineToasts.h"
 #include "game/online/LiveEvents.h"
+#include "game/tutorial/Tutorial.h"
+#include "ui/screens/GameScene.h"
 #include "ui/screens/Navigation.h"
 #include "ui/widgets/HitPartsView.h"
 #include "ui/screens/ReplayCompareNav.h"
@@ -961,6 +964,8 @@ int main(int argc, char** argv) {
         opt.openPause = has("--pause") || has("--pause-after");
         opt.pauseAfter = static_cast<float>(std::atof(value("--pause-after").c_str()));
         std::unique_ptr<Scene> run = makeOutremondeEssai(game, opt);
+        // --outremonde-carte <id> (captures): that card of Bip at once (om_vif, om_seuil…).
+        if (GameScene* trial = dynamic_cast<GameScene*>(run.get()); trial && tutorial::card(value("--outremonde-carte"))) trial->showTutorialCard(value("--outremonde-carte"));
         app.pushScene(run ? std::move(run) : makeMainMenu(game));
     } else if (has("--outremonde")) {
         // 2.191: L'Outremonde at once, from its save (checks, captures).

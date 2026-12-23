@@ -1350,6 +1350,7 @@ void GameScene::abandonRaceAttempt() {
 void GameScene::finirEssai() {
     ended_ = true;
     g_.progression.outremondeTutorial = "finished";  // before the film: the game closed during it loses nothing
+    g_.progression.outremondeCards = static_cast<int>(tutorial::outremondeCards().size());
     g_.progression.save();
     // No fade to the Seuil; under the closing film, render() paints black (an outro skipped has no black of its own).
     outremondefilm::play(g_, [&g = g_] { g.app.switchScene(makeSeuil(g), 0.0f); });
@@ -2316,6 +2317,7 @@ void GameScene::noteCreaturesMet() {
     // training run). L'Outremonde (a training for everything else) has its own bestiary, in its own save: a creature
     // of this world, awake, on screen, in the room where Nova is.
     const bool om = opt_.outremonde;
+    const bool premiere = om && omSave_.vues.empty();
     if (om ? (omAgain_ || omRoom_ < 0 || omRoom_ >= static_cast<int>(omLayout_.rooms.size())) : world_->training()) return;
     Rect seen = world_->camera().visibleArea(g_.app.renderer().width(), g_.app.renderer().height());
     if (om) seen = seen.intersection(omLayout_.rooms[static_cast<size_t>(omRoom_)].rect);  // not one glimpsed next door
@@ -2331,6 +2333,13 @@ void GameScene::noteCreaturesMet() {
         }
     }
     if (neuve) outremondeSave();  // only at a first meeting
+    // The very first one of a game: where they are kept is said (the trial has no bestiary), once the screen is free of
+    // any other notice and no guardian is fought.
+    if (neuve && premiere && !opt_.outremondeEssai) omMotBestiaire_ = true;
+    if (omMotBestiaire_ && !world_->activeBoss() && world_->messages().empty()) {
+        omMotBestiaire_ = false;
+        world_->hint("Créature rencontrée : elle est dans ton bestiaire (pause, onglet « Bestiaire »).", 6.0f);
+    }
 }
 
 std::vector<outremonde::Fiche> GameScene::outremondeBestiaire() const {
@@ -2970,6 +2979,13 @@ void GameScene::outremondeStart() {
     world_->outremonde = omPartie_;
     omPartie_->demarrer(*world_, omHearts_);  // étape 2: 3 hearts and the crystal hearts taken, what the arrival tells
     if (opt_.outremondeEssai && !opt_.trainingNote.empty()) world_->hint(opt_.trainingNote, 6.0f);  // « il reprend du début »
+    // A player who finished the Antichambre when it had fewer cards: told once, never sent back to it.
+    if (const int cartes = static_cast<int>(tutorial::outremondeCards().size());
+        !opt_.outremondeEssai && g_.progression.outremondeTutorial == "finished" && g_.progression.outremondeCards < cartes) {
+        g_.progression.outremondeCards = cartes;
+        g_.progression.save();
+        world_->hint("Du nouveau dans l'Antichambre : pause, « Refaire le didacticiel ».", 7.0f);
+    }
     if (opt_.level) omPartie_->reprendreVif(*world_, *opt_.level, omSave_.visited, omSave_.taken);  // the vif: what was explored before it existed
     omPartie_->base->recompenser(*world_, omSave_.taken);  // étape 4: what a guardian beaten gives, once
     // The balise she arrives at is lit already: touched as new, it would give every heart back at each return.
