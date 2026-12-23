@@ -23907,6 +23907,8 @@
     "Toucher une balise rend tous les cœurs, et c'est là que Nova revient après une chute.": "Touching a beacon restores all hearts, and it is where Nova comes back after a fall.",
     "Des projectiles qui laissent un nuage brûlant là où ils éclatent.": "Projectiles that leave a burning cloud where they burst.",
     "La voûte se fend : si tu t'éloignes, le désert te tombe dessus !": "The vault is cracking: if you move away, the desert falls on you!",
-    "Nuage {0} s": "Cloud {0} s"
+    "Nuage {0} s": "Cloud {0} s",
+    "Le levier du fond ouvre cette grille. Une fois qu'il est tiré, ne touche plus le sol : elle se refermerait. Deux lignes de branches reviennent ici ; une seule va jusqu'au bout.": "The lever at the far end opens this gate. Once it is pulled, do not touch the ground again: the gate would close. Two lines of branches come back here; only one goes all the way.",
+    "Monte sur ce socle : la grille du trésor s'ouvre, là-bas. Elle se referme dès que tu touches le sol : va jusqu'à elle par les airs. Rien ne te blesse, et le socle la rouvre.": "Step onto this pedestal: the treasure gate opens, over there. It closes as soon as you touch the ground: reach it through the air. Nothing hurts you, and the pedestal opens it again."
   }
 }
