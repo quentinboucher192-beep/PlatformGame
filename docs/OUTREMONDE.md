@@ -494,7 +494,7 @@ Ce que l'étape ajoute, tel que la maquette le décrit :
   il s'ouvre dans une gerbe d'étoiles et ses objets en sortent un à un, chacun avec son nom et son nombre, puis
   « Continuer ». Une touche, un clic ou Retour abrège l'attente, jamais le contenu. Ce n'est qu'un affichage : le
   monde a déjà tout donné (`CoffreEntity::interact`, puis l'événement `om_butin` que la scène de jeu écoute) et attend
-  dessous ; les secousses suivent le réglage « Tremblements de l'écran ». Le monde en
+  dessous ; les secousses suivent le réglage « Tremblements de l'écran ». **Ouvrir un coffre met Nova à l'abri** : rien ne la blesse au pas de l'ouverture ni pendant les 2 secondes de jeu qui suivent (`kCoffreAbri`, `Player::setInvulnerable`), le temps de reprendre la main après l'écran ; un coffre resté fermé n'abrite pas. Le monde en
   pose 14, chacun avec sa clé ailleurs (par terre, ou dans un coffre d'une sorte plus simple).
 * **L'Épicerie de Lumen**, au Seuil : Interagir devant Lumen ouvre l'écran d'achat (le monde attend dessous).
   Une colonne tant que chaque article garde sa ligne entière (nom et effet) ; au-delà, deux colonnes dans un

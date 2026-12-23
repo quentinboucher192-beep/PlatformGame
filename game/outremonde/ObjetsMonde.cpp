@@ -128,6 +128,7 @@ void CoffreEntity::interact(GameWorld& w) {
         }
     if (!p->ouvrir(w, sorte_)) return;
     ouvert_ = true;
+    w.player().setInvulnerable(kCoffreAbri);  // never hurt while she opens it, nor as she comes back from its opening
     sprite_.anim.play(sorte_ + "_ouvre", true);
     w.playSound("sounds/collect_relic.wav", box.center(), 0.8f, 1.1f);
     w.particles().emit("collect_relic", box.center(), 1.0f);
