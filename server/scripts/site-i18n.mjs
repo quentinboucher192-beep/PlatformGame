@@ -13,6 +13,7 @@ import { createHash } from "node:crypto";
 import { namesDictionary, serialize, siteDictionary, siteStrings } from "./site-i18n-lib.mjs";
 import { wikiCatalog } from "./wiki-catalog.mjs";
 import { outremondeCatalog } from "./outremonde-catalog.mjs";
+import { missingPictures } from "./outremonde-types.mjs";
 
 const here = path.dirname(new URL(import.meta.url).pathname);
 const siteDir = path.join(here, "../site");
@@ -53,6 +54,12 @@ for (const [name, text] of Object.entries(outputs)) {
     for (const k of problems.two_guardians) console.error("wiki de l'Outremonde, deux gardiens différents dans la salle :", k);
     for (const k of problems.forms) console.error("wiki de l'Outremonde, forme donnée par un gardien que le registre ne nomme pas :", k);
     if (problems.two_guardians.length || problems.forms.length) process.exit(1);
+    // A picture the world asks for and the site lacks: nothing is delivered with a hole in its map or its pages.
+    const pictures = missingPictures(index.art, await import("../site/outremonde-art.js"), await import("../site/outremonde-fiches-art.js"));
+    if (pictures.length) {
+        console.error("wiki de l'Outremonde, images manquantes (lancer python3 tools/site/outremonde_art.py, puis ce script) :", pictures.join(", "));
+        process.exit(1);
+    }
     if (!version || problems.missing_en.length || problems.unknown_types.length || problems.homeless.length) process.exit(1);
 }
 console.log(`${texts.length} textes du site, ${Object.keys(dict).length} traduits ; ${Object.keys(JSON.parse(outputs["names.en.json"])).length} noms du jeu.`);

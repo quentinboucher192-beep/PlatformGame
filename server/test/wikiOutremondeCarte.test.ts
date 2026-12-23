@@ -5,14 +5,32 @@
 // the game's by tools/site/outremonde_art.py) holds every picture the world asks for.
 import { describe, expect, it } from "vitest";
 import worldText from "../../data/outremonde/outremonde.json?raw";
+import registre from "../src/outremondeRegistre.json";
+import { GATE_PICTURES, missingPictures } from "../scripts/outremonde-types.mjs";
 import { api } from "./helpers";
 
 const site = Object.values(import.meta.glob("../site/outremonde-data.js", { eager: true }))[0] as any;
 const art = Object.values(import.meta.glob("../site/outremonde-art.js", { eager: true }))[0] as any;
+const pagesArt = Object.values(import.meta.glob("../site/outremonde-fiches-art.js", { eager: true }))[0] as any;
+const pageText = Object.values(import.meta.glob("../site/outremonde.js", { query: "?raw", import: "default", eager: true }) as Record<string, string>)[0]!;
 const world = JSON.parse(worldText);
 const om = world.metadata.outremonde;
 const ofType = (type: string) => world.objects.filter((o: any) => o.type === type);
 const key = (r: number[]) => r.slice(0, 4).map((v) => Math.round(v)).join(",");
+/** The room of a point as the game decides it (see wikiOutremonde.test.ts). */
+function gameRoomAt(x: number, y: number): any {
+    let best: any = null, bestArea = 0;
+    for (const r of om.rooms) {
+        const h = r.rect[3] + (r.id.startsWith("recoin_") ? registre.recoinFosse : 0);
+        if (x >= r.rect[0] && x < r.rect[0] + r.rect[2] && y >= r.rect[1] && y < r.rect[1] + h && (!best || r.rect[2] * h < bestArea)) [best, bestArea] = [r, r.rect[2] * h];
+    }
+    return best;
+}
+/** The two rooms a wall parts: the ones a step before and a step behind it, by its two faces. */
+const facing = ([x, y, w, h]: number[]) =>
+    (w! > h! ? [[x! + w! / 2, y! - 2], [x! + w! / 2, y! + h! + 2]] : [[x! - 2, y! + h! / 2], [x! + w! + 2, y! + h! / 2]]).map(([px, py]) => gameRoomAt(px!, py!)?.id).sort();
+/** The picture of a piece of decor: its tint, when it has one, is baked in it. */
+const picture = (o: any) => o.props.sprite + (o.props.tint === "#ffffff" ? "" : "@" + o.props.tint.slice(1));
 /** The types the map shows as things (the others are its ground, its decor, or say nothing a visitor meets). */
 const THINGS = ["enemy", "om_coffre", "om_objet", "om_marchand", "checkpoint", "power_unlock", "power_gate", "heart_container", "health_orb", "shard", "sign", "spikes", "bounce_pad", "moving_platform", "door", "om_terrain", "player_start"];
 
@@ -54,8 +72,14 @@ describe("carte du wiki de l'Outremonde", () => {
         }
         // … its picture, its opacity, its side, and whether the game draws it in front of everything (fg_decor).
         const sprites = (m: any) => m.decor.map((d: number[]) => [key(d), m.sprites[d[4]!], d[5], d[6], d[7]].join("|"));
-        expect(list.flatMap(sprites).sort()).toEqual(ofType("decor").map((o: any) => [key(o.rect), o.props.sprite, Math.round((o.props.alpha ?? 1) * 100), o.flipX ? 1 : 0, o.layer === "fg_decor" ? 1 : 0].join("|")).sort());
+        expect(list.flatMap(sprites).sort()).toEqual(ofType("decor").map((o: any) => [key(o.rect), picture(o), Math.round((o.props.alpha ?? 1) * 100), o.flipX ? 1 : 0, o.layer === "fg_decor" ? 1 : 0].join("|")).sort());
         expect(new Set(ofType("decor").map((o: any) => o.layer))).toEqual(new Set(["bg_decor", "fg_decor"]));
+        // Each piece on the map of its own region (a region's map is loaded when the view reaches THAT region).
+        for (const m of list)
+            for (const r of [...m.solids, ...m.plats, ...m.decor]) {
+                const room = gameRoomAt(r[0] + r[2] / 2, r[1] + r[3] / 2);
+                if (room) expect(room.region, `${m.id} ${key(r)}`).toBe(m.id);
+            }
     });
 
     it("puts every thing a player meets on the map, at its place, with what the world says of it", async () => {
@@ -99,7 +123,13 @@ describe("carte du wiki de l'Outremonde", () => {
         const rooms = new Map<string, any>();
         for (const g of index.regions.filter((g: any) => g.open)) for (const r of (await api("GET", `/api/v1/web/wiki/outremonde/regions/${g.id}`)).body.data.rooms) rooms.set(r.id, r);
         const things = list.flatMap((m) => m.things);
-        for (const o of things) expect(o.room === null || rooms.has(o.room), JSON.stringify(o)).toBe(true);
+        for (const m of list)
+            for (const o of m.things) {
+                const room = gameRoomAt(o.r[0] + o.r[2] / 2, o.r[1] + o.r[3] / 2);
+                expect(o.room, JSON.stringify(o)).toBe(room?.id ?? null);
+                if (room) expect(room.region, JSON.stringify(o)).toBe(m.id);
+                for (const id of o.rooms ?? []) expect(rooms.has(id), id).toBe(true);
+            }
         for (const [id, r] of rooms) {
             const here = things.filter((o) => o.room === id);
             expect(here.filter((o) => o.t === "om_coffre").length, id).toBe(r.chests.length);
@@ -107,6 +137,25 @@ describe("carte du wiki de l'Outremonde", () => {
             expect(here.filter((o) => o.t === "shard").length, id).toBe(r.shards);
             expect(here.filter((o) => o.t === "checkpoint").length, id).toBe(r.beacon ? 1 : 0);
             expect(here.filter((o) => o.t === "om_marchand").map((o) => o.id).sort(), id).toEqual([...r.shops].sort());
+        }
+    });
+
+    it("shows every secret wall over its rock, and tells it in the two rooms it parts", async () => {
+        const { index, list } = await maps();
+        const walls = ofType("solid").filter((o: any) => o.props.secret && o.props.collision === false);
+        const things = list.flatMap((m) => m.things);
+        expect(things.filter((o) => o.t === "faux_mur").map((o) => key(o.r)).sort()).toEqual(walls.map((o: any) => key(o.rect)).sort());
+        const rooms: any[] = [];
+        for (const g of index.regions.filter((g: any) => g.open)) rooms.push(...(await api("GET", `/api/v1/web/wiki/outremonde/regions/${g.id}`)).body.data.rooms);
+        // What stands between two rooms is offered by both, so that a room's panel never tells of a wall it cannot show.
+        for (const o of things.filter((o) => o.t === "faux_mur" || o.t === "power_gate")) expect([...o.rooms].sort(), key(o.r)).toEqual(facing(o.r));
+        for (const r of rooms) {
+            const here = things.filter((o) => (o.rooms ?? [o.room]).includes(r.id));
+            expect(here.filter((o) => o.t === "power_gate").length, r.id).toBe(r.gates.reduce((s: number, x: any) => s + x.n, 0));
+            expect(here.filter((o) => o.t === "passage").length, r.id).toBe(r.passages.reduce((s: number, x: any) => s + x.n, 0));
+            expect(here.filter((o) => o.t === "faux_mur").flatMap((o) => o.rooms.filter((id: string) => id !== r.id)).sort(), r.id).toEqual([...r.secret_walls].sort());
+            // A hidden room is entered by a form's passage or by a secret wall: its page says which.
+            if (r.kind === "cachee") expect(!!r.access || r.secret_walls.length > 0, r.id).toBe(true);
         }
     });
 
@@ -124,13 +173,25 @@ describe("carte du wiki de l'Outremonde", () => {
     it("has a picture for everything the world asks the map to draw", async () => {
         const { index, list } = await maps();
         const need = index.art;
+        expect(missingPictures(need, art, pagesArt)).toEqual([]);
+        // One picture less, on either sheet, is said by its name: site-i18n.mjs stops on it, and the delivery with it.
+        const without = (sheet: any, k: string) => ({ ...sheet, ART: Object.fromEntries(Object.entries(sheet.ART).filter(([x]) => x !== k)) });
+        for (const k of ["creature/" + need.creatures[0], "decor/" + need.decor[0], "boutique/" + need.shops[0], "mur/dash", "panneau"]) expect(missingPictures(need, without(art, k), pagesArt), k).toEqual([k]);
+        const page = "objet/" + need.fiches.objects[0];
+        expect(missingPictures(need, art, without(pagesArt, page))).toEqual([page + " (fiches)"]);
+        // Every picture lies inside its sheet (the size a PNG writes in its first bytes).
+        for (const sheet of [art, pagesArt]) {
+            const head = atob(sheet.ATLAS.split(",")[1].slice(0, 32)), size = (i: number) => [0, 1, 2, 3].reduce((v, k) => v * 256 + head.charCodeAt(i + k), 0);
+            for (const [k, a] of Object.entries(sheet.ART) as [string, number[]][]) expect(a[2]! > 0 && a[3]! > 0 && a[0]! + a[2]! <= size(16) && a[1]! + a[3]! <= size(20), k).toBe(true);
+        }
+        expect(need.gates).toEqual([...new Set(ofType("power_gate").map((o: any) => o.props.power))].filter((p: any) => GATE_PICTURES.includes(p)).sort());
         expect(need.materials.sort()).toEqual([...new Set(ofType("solid").map((o: any) => o.props.material))].sort());
         for (const m of need.materials) {
             expect(art.ART["tiles/" + m], m).toBeDefined();
             expect(art.TILES[m]?.tileSize, m).toBe(16);
         }
         for (const s of need.platforms) expect(art.ART["plat/" + s], s).toBeDefined();
-        for (const s of Object.values(need.decor).flat() as string[]) expect(art.ART["decor/" + s], s).toBeDefined();
+        for (const s of need.decor) expect(art.ART["decor/" + s], s).toBeDefined();
         for (const c of need.creatures) expect(art.ART["creature/" + c], c).toHaveLength(6);
         for (const c of need.chests) expect(art.ART["coffre/" + c], c).toBeDefined();
         for (const b of need.shops) expect(art.ART["boutique/" + b], b).toBeDefined();
@@ -139,7 +200,7 @@ describe("carte du wiki de l'Outremonde", () => {
         expect(need.creatures).toEqual([...new Set(ofType("enemy").map((o: any) => o.props.enemy))].sort());
         expect(need.shops).toEqual([...new Set(ofType("om_marchand").map((o: any) => o.props.boutique))].sort());
         expect(need.powers).toEqual([...new Set(ofType("power_unlock").map((o: any) => o.props.power))].sort());
-        expect((Object.values(need.decor).flat() as string[]).sort()).toEqual([...new Set(ofType("decor").map((o: any) => o.props.sprite))].sort());
+        expect(need.decor).toEqual([...new Set(ofType("decor").map(picture))].sort());
         expect(list.flatMap((m) => m.sprites).every((s: string) => art.ART["decor/" + s])).toBe(true);
         expect(art.ATLAS.startsWith("data:image/png;base64,")).toBe(true);
     });
@@ -174,6 +235,52 @@ describe("carte du wiki de l'Outremonde", () => {
         expect(kept({ t: "shard" })).toEqual([]);
     });
 
+    it("gives one button per thing worth finding, its homonyms numbered, and says something of each sort of thing", () => {
+        expect(site.omNumbered(["Tablette", "Balise", "Tablette"])).toEqual(["Tablette 1/2", "Balise", "Tablette 2/2"]);
+        expect(["shard", "health_orb", "spikes", "bounce_pad", "sign", "faux_mur", "power_gate"].filter((t) => site.omListed({ t }))).toEqual(["sign", "faux_mur", "power_gate"]);
+        const says = /function thingText\([\s\S]*?\n\}/.exec(pageText)![0];
+        for (const t of [...THINGS, "passage", "faux_mur"]) expect(says, t).toContain(`o.t === "${t}"`);
+        // What is highlighted is what the boxes show: a highlight names the box that can hide it.
+        for (const k of Object.keys(site.MARK_LAYER)) expect(site.MAP_MARKS[k], k).toBeDefined();
+        const code = Object.values(import.meta.glob("../site/outremonde-carte.js", { query: "?raw", import: "default", eager: true }) as Record<string, string>)[0]!;
+        expect(code).toMatch(/!MAP_MARKS\[mark\]\(o\) \|\| !shownThing\(o\)/);
+    });
+
+    it("never mixes two deliveries: one seal on the index, the rooms and the map, everything asked again once", async () => {
+        const { index, list } = await maps();
+        expect(index.seal).toContain(`${index.game_version}-${world.metadata.revision}-`);
+        for (const m of list) expect(m.seal).toBe(index.seal);
+        for (const g of index.regions.filter((g: any) => g.open)) expect((await api("GET", `/api/v1/web/wiki/outremonde/regions/${g.id}`)).body.data.seal).toBe(index.seal);
+        // A site whose answers wear the seal of the moment; what the browser kept wears the old one.
+        const server = (seals: { index: string; part: string; fresh: string }) => {
+            const asked: string[] = [];
+            const get = async (path: string, fresh = false) => {
+                asked.push((fresh ? "! " : "") + path.replace("/web/wiki/outremonde", ""));
+                const seal = path.endsWith("outremonde") ? (fresh ? seals.fresh : seals.index) : seals.part;
+                return { seal, rooms: [seal] };
+            };
+            return { asked, loader: site.omLoader(get) };
+        };
+        const same = server({ index: "a", part: "a", fresh: "a" });
+        await same.loader.index();
+        expect(await same.loader.rooms("r")).toEqual(["a"]);
+        await same.loader.rooms("r");
+        expect(same.asked).toEqual(["", "/regions/r"]); // kept: never asked twice
+        const updated = server({ index: "a", part: "b", fresh: "b" });
+        await updated.loader.index();
+        const both = await Promise.allSettled([updated.loader.rooms("r"), updated.loader.map("s")]);
+        for (const r of both) expect((r as PromiseRejectedResult).reason.renewed).toBe(true);
+        expect((await updated.loader.index()).seal).toBe("b");
+        expect(await updated.loader.rooms("r")).toEqual(["b"]);
+        expect(updated.asked.filter((p) => p === "! ")).toHaveLength(1);
+        const torn = server({ index: "a", part: "b", fresh: "a" });
+        await torn.loader.index();
+        await expect(torn.loader.rooms("r")).rejects.toMatchObject({ renewed: true });
+        await expect(torn.loader.rooms("r")).rejects.toMatchObject({ mixed: true });
+        await expect(torn.loader.rooms("r")).rejects.toMatchObject({ mixed: true });
+        expect(torn.asked.filter((p) => p === "! ")).toHaveLength(1); // once, then it is said
+    });
+
     it("gives each sort of dot of the plan a colour of its own, says a failed load and never asks again by itself", () => {
         const code = Object.values(import.meta.glob("../site/outremonde-carte.js", { query: "?raw", import: "default", eager: true }) as Record<string, string>)[0]!;
         const plan = /const PLAN = \{([^}]*)\}/.exec(code)![1]!;
@@ -184,7 +291,7 @@ describe("carte du wiki de l'Outremonde", () => {
         const rgb = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
         for (let i = 0; i < colours.length; i++)
             for (let j = i + 1; j < colours.length; j++) expect(Math.hypot(...rgb(colours[i]!).map((v, k) => v - rgb(colours[j]!)[k]!)), `${colours[i]} ${colours[j]}`).toBeGreaterThan(60);
-        expect(code).toContain("onError(id)");
+        expect(code).toContain("onError(id, e)");
         expect(code).not.toMatch(/setTimeout|setInterval/);
         expect(code).toContain("!canvas.isConnected");
     });
@@ -219,6 +326,6 @@ describe("carte du wiki de l'Outremonde", () => {
         expect(site.omTiles(two, () => 0, ts, 0, 0)).toEqual([[0, ts.maskRow, 0]]);
         expect(site.omTiles(two, () => 1, ts, 0, 1).every((d: number[]) => d[2] === 0)).toBe(true);
         // The wall a power opens is the game's « intact » picture, 32 × 64, paved by the page as the game does.
-        expect(art.ART.mur.slice(2, 4)).toEqual([32, 64]);
+        expect(art.ART["mur/dash"].slice(2, 4)).toEqual([32, 64]);
     });
 });

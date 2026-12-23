@@ -15,10 +15,12 @@ const MAX_SCALE = 3;
 const FONT = "600 12px system-ui, sans-serif";
 /** The plan's colour of what matters most, and the ring of « Mettre en évidence ». */
 // The dots of the plan (the far view): one colour per sort, no two alike — the legend shows them (PLAN_DOTS).
+const SECRET = "#c8ff5a"; // the frame of a secret wall
 const PLAN = { om_coffre: "#ffd36b", checkpoint: "#39f0d8", om_marchand: "#ff7a1a", power_unlock: "#ffffff", heart_container: "#ff8fb8", om_objet: "#9be7ff", power_gate: "#6d7dff", passage: "#c9a2ff" };
 const PLAN_BOSS = "#e01e37";
 export const PLAN_DOTS = { ...PLAN, boss: PLAN_BOSS };
 const ACCENT = "#39f0d8";
+const FRAMES = { passage: PLAN.passage, power_gate: PLAN.power_gate, faux_mur: SECRET, door: "#9fb0cc", om_terrain: "#ffd36b" };
 
 /**
  * The map. `index`: the catalogue's own; `load(id)`: a promise of { map, rooms } for a region; `label(thing)`: its
@@ -74,10 +76,10 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
             chunks.clear(); // the ground of a neighbour changes the edges of the squares already baked
             if (start) open_(start);
             invalidate();
-        }, () => {
+        }, (e) => {
             // A failure is SAID (the page offers « Réessayer »); nothing is asked again behind the reader's back.
             failed.add(id);
-            onError(id);
+            onError(id, e);
             invalidate();
         });
     }
@@ -158,9 +160,9 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
         for (let i = 0; i < n; i++) g.drawImage(atlas, a[0] + ((i * 7 + Math.trunc(r[0])) % 2) * 16, a[1], 16, 16, r[0] + i * 16, r[1] + r[3] - 16, 16, 16);
         return true;
     }
-    /** A wall a power opens, as the game paves it (PowerGateEntity::render): from the top, the last tile cut. */
-    function wall(r) {
-        const a = art.ART.mur;
+    /** A wall a power opens, as the game paves it (PowerGateEntity::render): from the top, the last tile cut. No picture of it on the sheet: false. */
+    function wall(r, id) {
+        const a = art.ART["mur/" + id];
         if (!a) return false;
         for (let y = r[1]; y < r[1] + r[3] - 1; y += a[3]) {
             const hh = Math.min(a[3], r[1] + r[3] - y);
@@ -203,7 +205,8 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
         if (o.t === "bounce_pad") return standing("rebond", r);
         if (o.t === "player_start") return standing("depart", r);
         if (o.t === "spikes") return spikes(r);
-        if (o.t === "power_gate") return wall(r);
+        if (o.t === "power_gate" && wall(r, o.id)) return true;
+        if (o.t === "sign") return standing("panneau", r, true);
         if (o.t === "moving_platform") {
             // Where it goes: a dotted line to its other end.
             g.strokeStyle = "rgba(230,238,251,.45)";
@@ -232,19 +235,10 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
             g.stroke();
             return true;
         }
-        if (o.t === "sign") {
-            g.fillStyle = "#6b4a2e";
-            g.fillRect(r[0] + r[2] / 2 - 1.5, r[1] + r[3] * 0.45, 3, r[3] * 0.55);
-            g.fillStyle = "#c79a5b";
-            g.strokeStyle = "#3a2716";
-            g.lineWidth = 1;
-            g.fillRect(r[0] + 2, r[1] + 2, r[2] - 4, r[3] * 0.5);
-            g.strokeRect(r[0] + 2.5, r[1] + 2.5, r[2] - 5, r[3] * 0.5 - 1);
-            return true;
-        }
-        if (o.t === "passage" || o.t === "om_terrain" || o.t === "door") {
-            // A door: its frame only (open, the game draws nothing of it).
-            g.strokeStyle = o.t === "passage" ? PLAN.passage : o.t === "door" ? "#9fb0cc" : "#ffd36b";
+        if (FRAMES[o.t]) {
+            // A dashed frame: over the rock of a secret wall, for a wall of power without a picture, for a door (open,
+            // the game draws nothing of it).
+            g.strokeStyle = FRAMES[o.t];
             g.lineWidth = 1.5;
             g.setLineDash([5, 4]);
             g.strokeRect(r[0] + 0.75, r[1] + 0.75, r[2] - 1.5, r[3] - 1.5);
@@ -452,7 +446,7 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
             g.lineWidth = 2.5;
             for (const d of here)
                 for (const o of d.map.things) {
-                    if (!MAP_MARKS[mark](o) || !touches(o.r, vr)) continue;
+                    if (!MAP_MARKS[mark](o) || !shownThing(o) || !touches(o.r, vr)) continue;
                     const b = box(o.r);
                     g.beginPath();
                     g.arc(b[0] + b[2] / 2, b[1] + b[3] / 2, Math.max(11, Math.hypot(b[2], b[3]) / 2 + 5), 0, Math.PI * 2);
@@ -657,7 +651,7 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
             invalidate();
         },
         shown: (key) => show[key],
-        /** The things of a room, once its region is loaded. */
-        thingsOf: (room) => loaded.get(room.region)?.map.things.filter((o) => o.room === room.id) ?? [],
+        /** The things of a room, once its region is loaded: a wall or a passage between two rooms is in both. */
+        thingsOf: (room) => [...loaded.values()].flatMap((d) => d.map.things.filter((o) => (o.rooms ? o.rooms.includes(room.id) : o.room === room.id))),
     };
 }

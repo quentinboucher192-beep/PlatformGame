@@ -33,6 +33,18 @@ def frame(name, clips, col=0):
     return sheet(j["texture"]).crop((col * w, clip["row"] * h, col * w + w, clip["row"] * h + h)), j.get("pivot", [w // 2, h])
 
 
+def tinted(im, hexa):
+    """The picture as the game draws it with a tint: each channel multiplied."""
+    t = [int(hexa[i : i + 2], 16) for i in (0, 2, 4)]
+    return Image.merge("RGBA", [c.point([v * t[i] // 255 for v in range(256)]) if i < 3 else c for i, c in enumerate(im.split())])
+
+
+# The decor's sheets in the game's order (DecorAtlas::builtinAtlases): a name is looked for in all of them, the first wins.
+DECOR = ["sylvanox", "pyralis", "glacior", "confins", "horloger", "asterion"]
+# The walls a power opens, as PowerGateEntity::render paves them (GATE_PICTURES of server/scripts/outremonde-types.mjs).
+GATES = {"dash": ("breakable_wall", None), "impulse": ("breakable_wall", "ffc896"), "ground_pound": ("cracked_floor", None)}
+
+
 def main():
     if not NEED.exists():
         sys.exit("server/src/wikiOutremonde.generated.json is missing: run `node server/scripts/site-i18n.mjs` first")
@@ -48,14 +60,16 @@ def main():
     for s in need["platforms"]:
         row = pj["styles"].get(s, 0)
         parts["plat/" + s] = (plat.crop((0, row * 16, 48, row * 16 + 16)), None)
-    for planet, names in need["decor"].items():
-        j = json.loads((A / "sprites/decor" / f"{planet}_decor.json").read_text())
-        im = sheet(j["texture"])
-        for n in names:
-            s = j["sprites"][n]
-            x, y, w, h = s["rect"]
-            # Hung from above (its pivot at its top) or standing: the game stretches it into its box either way.
-            parts["decor/" + n] = (im.crop((x, y, x + w, y + h)), None)
+    atlases = [json.loads((A / "sprites/decor" / f"{d}_decor.json").read_text()) for d in DECOR]
+    for n in need["decor"]:
+        name, _, tint = n.partition("@")
+        j = next((j for j in atlases if name in j["sprites"]), None)
+        if not j:
+            sys.exit(f"décor inconnu : « {name} » n'est dans aucune planche de assets/sprites/decor ({', '.join(DECOR)})")
+        x, y, w, h = j["sprites"][name]["rect"]
+        # Hung from above (its pivot at its top) or standing: the game stretches it into its box either way.
+        im = sheet(j["texture"]).crop((x, y, x + w, y + h))
+        parts["decor/" + n] = (tinted(im, tint) if tint else im, None)
     for c in need["creatures"]:
         parts["creature/" + c] = frame(c, ["idle", "walk", "fly"])
     for k in need["chests"]:
@@ -71,7 +85,10 @@ def main():
     parts["rebond"] = frame("bounce_pad", ["idle"])
     parts["pics"] = (sheet("sprites/objects/spikes.png"), None)
     parts["plateforme"] = (sheet("sprites/objects/moving_platform.png").crop((0, 0, 48, 16)), None)
-    parts["mur"] = (sheet("sprites/objects/breakable_wall.png").crop((0, 0, 32, 64)), None)  # « intact », tiled as the game does
+    for p in need["gates"]:  # « intact », tiled by the page as the game does
+        im, _ = frame(GATES[p][0], ["intact"])
+        parts["mur/" + p] = (tinted(im, GATES[p][1]) if GATES[p][1] else im, None)
+    parts["panneau"] = frame("sign", ["idle"])
     parts["depart"] = frame("nova", ["idle"]) if (A / "animations/nova.json").exists() else (sheet("sprites/player/nova.png").crop((0, 0, 32, 32)), [16, 32])
 
     for o in need["objects"]:
