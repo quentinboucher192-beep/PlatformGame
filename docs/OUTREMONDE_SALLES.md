@@ -1233,6 +1233,55 @@ les tests C++ sur le monde de l'arbre, où seul celui d'`outremonde_kept.txt` é
 32. Un événement retardé ne s'annule pas : une grille qui tombe « huit secondes après » retomberait sur une salle déjà
     gagnée. La faire passer par un circuit relais (`need=1`, allumé au début, éteint par le retard, rallumé par la victoire).
 
+### Ce que les énigmes ont appris
+
+Constats des cinq types d'énigmes (`portes_en_bascule`, `caisse_porteuse`, `mur_qui_ment`, `code_des_cristaux`,
+`tresor_sous_verre`), chacun payé d'une salle refusée ou d'une faute prouvée à la relecture.
+
+**Le solveur**
+1. Il ne résout pas une logique : il essaie Interagir, mais ne trouve pas un ordre de leviers. Une énigme se prouve donc en deux
+   moitiés. La logique : la fonction du type parcourt elle-même tous les états (levier tiré ou non, dalle foulée ou non) et
+   garde le plus court ordre qui ouvre. Le trajet : une `K.preuve` par étape de cet ordre, les portes mises par `remplace`
+   dans l'état que l'étape leur donne, les leviers faux figés.
+2. Il soulève et lance UNE caisse, sur une suite courte : la preuve se découpe (« jusqu'à la caisse », puis « la caisse lancée,
+   le trésor »), la cible du lancer est au pied d'un mur qui arrête la caisse, à moins de 7 tuiles, budget 3 minutes. Trois
+   caisses à poser de suite ne se prouvent pas (« La mise qui rapporte », écrite puis retirée).
+3. Une caisse posée par `remplace` (son `rect`) sur une dalle pèse dès le départ : c'est ainsi qu'on prouve la suite d'un lancer.
+
+**Interagir**
+4. Interagir choisit l'objet le plus proche : un panneau ou une seconde caisse à portée prend la place de la caisse portée
+   (elle n'est pas lancée) ou du levier. Rien d'interactif à moins de 2 tuiles d'un levier ni de l'endroit d'où l'on lance.
+
+**Caisses, portes et rayons**
+5. Une caisse lancée TRAVERSE une paroi d'une tuile, porte fermée comprise : portée, elle dépasse Nova de 11 px de chaque
+   côté, et le moteur ignore ce qu'elle chevauche déjà. Toute paroi qui doit arrêter une caisse a DEUX épaisseurs (deux
+   portes côte à côte, deux blocs) : un seul bloc de deux tuiles ne suffit pas.
+6. Une caisse lancée vole 8 tuiles et glisse 2,5 ; contre un mur de 5 tuiles ou plus, elle tombe à son pied.
+7. Un rayon est un segment sans épaisseur. Il ne tue qu'avec la propriété `damage` (99) : sinon Nova le traverse, invulnérable
+   après le premier coup. Le Dash rend invulnérable 0,21 s et la glissade passe sous un rayon à 12 px du sol : un rayon qui
+   barre un couloir bas se pose en double, à 12 et à 5 px. Une caisse l'arrête.
+8. Le Dash visé vers le haut, après un double saut, franchit 10 tuiles : aucune hauteur ne garde un trésor d'une Nova qui a
+   le Dash. Seul un `power_gate` ou une porte le fait.
+9. Le contrôle d'accès ne connaît ni les rayons ni les pouvoirs : pas de `K.sans` possible pour un rayon ou un `power_gate`.
+   Leur anti-contournement se prouve à la main (une preuve qui doit rester « pas trouvé » dans une salle d'essai).
+
+**Circuits**
+10. Un levier et un événement de dalle (`"params": {"by": dalle}`) donnent leur nom à un circuit ; un circuit qui en commande
+    un autre lui donne UNE entrée sans nom, allumée et éteinte avec lui : les circuits s'enchaînent (« dans l'ordre »).
+11. `invert` sur un circuit ferme ses cibles quand il s'allume : c'est le « tout sauf ceux-là » d'un code.
+12. `L.lever` veut pour cible un identifiant, pas une liste.
+
+**Le générateur**
+13. Un `om_objet` est refusé dès qu'il touche un déclencheur, un faux mur ou le rectangle d'un rayon : la fin de salle se pose
+    à côté du trésor, et une cache derrière un faux mur ne donne que cœur ou éclats.
+14. Une fin qui retire des portes couchées retire des planchers : ne retirer que ce qui barre, et fermer le reste par `changer`
+    (`{"open": False}`), pour qu'un trésor laissé se reprenne à la visite suivante.
+15. Derrière un mur de cristal (`K.zone(R.id)`), Nova a le Dash : une serrure « reviens avec le Dash » y serait fausse.
+    Dans un arbre d'essai à la grille agrandie, presque toutes les salles neuves sont dans ce cas : une variante réservée à
+    la route ouverte n'y sort jamais.
+16. Quand toutes les salles d'une livraison sont typées, les coffres et les clés tirés au sort n'ont plus de salle ordinaire :
+    `outremonde_essai.py` s'arrête à l'étape « livraison 1 » (défaut connu du générateur, pas du type).
+
 ---
 
 [← Retour à L'Outremonde](OUTREMONDE.md)
