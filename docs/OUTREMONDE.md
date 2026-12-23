@@ -200,6 +200,10 @@ pouvoir, balise) et en quittant :
   ajoute des clés n'a donc pas à monter `version` ; changer la forme d'une clé existante, si.
 * Une tablette notée prise reste dans le monde tant que son pouvoir n'est pas dans `powers` (Nova la reprend et
   la sauvegarde se répare) ; seuls les pouvoirs que donnent les tablettes du monde sont portés.
+* `equipped` : les pouvoirs que le joueur a choisi de **porter** (pause, onglet « Pouvoirs » ; `Save::equipes`), dans l'ordre
+  choisi. Absente (sauvegarde plus ancienne, jamais choisi) : les premiers trouvés sont portés ; une liste vide est un
+  choix (tout retiré). `powers` reste la liste des pouvoirs **trouvés**, jamais raccourcie. `apply` ne fait porter que des
+  pouvoirs trouvés et donnés par les tablettes de ce monde, quatre au plus (`maxPowers`). `version` reste 1.
 * L'écriture passe par le fil d'écriture du jeu (`FileUtil::writeTextAtomicSoon`), jamais dans l'image en cours.
 * Les cœurs de cristal déjà pris sont recomptés d'après la liste `taken` (rien d'autre n'est stocké).
 * La sauvegarde reste sur l'ordinateur ; elle n'est pas encore liée au compte en ligne.
@@ -448,7 +452,7 @@ dans l'entrée de son pas de simulation, comme le choix d'un pouvoir (`InputFram
 | Jeter | 6 | réservé (non traité) |
 | la base | 16 à 31 | libres pour l'étape 4 |
 | les compagnons | 32 à 47 | libres pour l'étape 5 |
-| — | 48 | réservé (équiper un pouvoir) |
+| Équiper / retirer un pouvoir | 48 | a : rang du pouvoir dans `Partie::trouves`, b : 1 porté, 0 retiré |
 | Forger une armure | 49 | a : armure (1 la Ramure, 2 la Rancune) |
 | Verser un vif | 50 | — |
 | Réparer les plaques | 51 | — |
@@ -478,6 +482,7 @@ Conteneurs : 0 le sac, 1 le coffre ouvert devant Nova (`Partie::coffreOuvert`, q
 | `game/outremonde/ObjetsMonde.h` | les objets du monde : `om_coffre`, `om_objet`, `om_sac`, `om_marchand` |
 | `ui/screens/OutremondeHud.h` | le haut de l'écran |
 | `ui/screens/OutremondeScreens.h` | l'onglet « Sac » de la pause, l'écran d'une boutique |
+| `ui/screens/OutremondePouvoirs.h` | l'onglet « Pouvoirs » de la pause ([OUTREMONDE_POUVOIRS.md](OUTREMONDE_POUVOIRS.md)) |
 | `tools/levelgen/outremonde_om_objets.py` | coffres, clés et Épicerie (ceux qui sont livrés, écrits dans `LIVRES`, et le tirage des livraisons à venir), posés après tout le reste, à l'écart des créatures du sol (rien d'autre ne bouge, sauf le décor derrière l'étal, retiré) |
 
 La mort : `Partie` retire la vie dès que Nova tombe (quitter pendant la chute ne l'évite pas : à la dernière vie,
@@ -791,8 +796,10 @@ que cinq modèles de salle ordinaire. Les salles déjà livrées restent telles 
 
 **Le vif et les armures** (concept validé par le joueur le 22 décembre 2026, décisions de la première livraison) : [OUTREMONDE_VIF.md](OUTREMONDE_VIF.md)
 
-**Trois conceptions pas encore construites** (demandes du joueur, chacune confiée à une session de travail) :
-[OUTREMONDE_POUVOIRS.md](OUTREMONDE_POUVOIRS.md) — les pouvoirs débloqués un par un et changeables depuis la pause ;
+**Les pouvoirs à choisir** (construits, 2.194.0) : [OUTREMONDE_POUVOIRS.md](OUTREMONDE_POUVOIRS.md) — les pouvoirs trouvés un par un
+et changeables depuis la pause, onglet « Pouvoirs ».
+
+**Deux conceptions pas encore construites** (demandes du joueur, chacune confiée à une session de travail) :
 [OUTREMONDE_BESTIAIRE.md](OUTREMONDE_BESTIAIRE.md) — le bestiaire à ombres (créatures et gardiens rencontrés ou non) ;
 [OUTREMONDE_ANTICHAMBRE.md](OUTREMONDE_ANTICHAMBRE.md) — l'Antichambre, didacticiel d'entrée, et son mini film.
 
@@ -815,7 +822,7 @@ Les étapes avancent en même temps, chacune dans son coin, sur la même branche
 
 Le compagnon qui suit Nova (celui choisi sur l'écran Compagnon, « L'emmener dans les niveaux » coché) prend un
 **rôle** dans l'Outremonde. Il agit vraiment dans le monde ; un badge en bas de l'écran dit son nom, son rôle et où
-il en est (« Prêt », le temps restant, ce qu'il fait). Quand Nova prend une forme plus petite (la Mini), il est dessiné
+il en est (« Prêt », le temps restant, ce qu'il fait), en bas à droite. Quand Nova prend une forme plus petite (la Mini), il est dessiné
 à sa proportion (`OutremondeCompanions::formScale`, affichage seul) et passe avec elle. La pause (onglet « Partie ») rappelle ce rôle et ce qu'il fait
 (`OutremondeCompanions::pause`, appelé par `PauseScene::drawRunTab`).
 
@@ -831,6 +838,13 @@ Avec le reste de l'Outremonde (un test par règle, `tests/test_outremonde_compag
   se perd ni ne se double.
 - **La roue des formes.** Roue ouverte, le badge n'est pas dessiné (comme les messages du niveau) ; il ne l'est pas
   non plus en mode concentration ni pendant une cinématique. La bannière d'une invitation en ligne l'évite.
+- **La place du badge.** Fixe : le coin bas droit de l'écran, pendant de la pastille « Forme » en bas à gauche
+  (`OutremondeCompanions::placeHud`). Si un bloc du HUD déplacé par le joueur s'y trouve, il glisse vers la gauche le
+  long du bas ; il ne monte jamais dans la bande où Nova se tient. Les barres des boss, les flèches des ennemis et les
+  noms des pouvoirs s'écartent de lui (mêmes listes que la pastille de la forme). Si Nova passe quand même dessous,
+  il s'estompe comme les blocs du HUD (`HudFade`).
+- **Le nom du compagnon** n'est jamais traduit (« Braise » reste « Braise », un nom choisi « Clé » reste « Clé ») :
+  les phrases qui le contiennent sont composées dans la langue en cours puis dessinées telles quelles (`say`).
 - **La carte.** Lumi lit les salles visitées (`Save::visited`) et n'en marque aucune : une salle cachée signalée
   n'apparaît sur la carte de la pause qu'une fois Nova entrée.
 - **Le retour à une balise.** À plus de douze hauteurs de Nova, le compagnon la rejoint d'un coup.
@@ -846,6 +860,18 @@ Avec le reste de l'Outremonde (un test par règle, `tests/test_outremonde_compag
 | Ombre | Leurre | pose un leurre derrière l'ennemi qui approche : les ennemis le visent à la place de Nova | toutes les 24 s → 14 s, pendant 3 s → 5 s |
 | Ondine | Porteuse | Prête 6 cases au sac tant qu'elle suit Nova (`Partie::bonusCases`, redit par la simulation à chaque visite, jamais sauvegardé) ; son rôle n'a pas de niveau, elle ne mange pas de friandise. La bulle d'air attend l'eau | +6 cases |
 | Mirage | Copieur | **en attente** du second compagnon : il suit Nova sans badge | le rôle de l'autre, deux fois moins souvent |
+
+Contre un gardien, seuls (calcul : le gardien en vue et à portée tout du long, sans ses moments intouchables, Nova
+en vie) — aucune règle ne les en empêche, un compagnon qui frappe aide vraiment :
+
+| Gardien | Braise niv. 1 | Braise niv. 10 | Drakko niv. 1 | Drakko niv. 10 |
+|---|---|---|---|---|
+| 60 PV | 2 min 36 | 1 min 24 | ≈ 4 min 40 | ≈ 1 min 20 |
+| 70 PV | 3 min 02 | 1 min 38 | ≈ 5 min 25 | ≈ 1 min 35 |
+| 80 PV | 3 min 28 | 1 min 52 | ≈ 6 min 10 | ≈ 1 min 45 |
+
+Limite de Pépite : un éclat en vue dans une fissure droite de la salle où se tient Nova vient à elle (les recoins de
+Mini, salles à part, gardent les leurs).
 
 ### Règles
 
@@ -919,6 +945,9 @@ reste telle quelle ; seuls les comptes des espèces connues de cette version son
 * **Mirage et le second compagnon** : `CompanionRoles::start(premier, niveau, second, niveau)` sait déjà mener deux
   compagnons et la copie de Mirage (testé) ; il manque le plan du « Second nid » et le choix du second.
 * Il n'y a pas encore de roche ni de sol fissurés dans le monde généré : Drakko n'y trouve que des ennemis.
+* **Les films** : `CompanionRoles::step` ne teste que `WorldState::Playing`, jamais `cinematic().active()`. Le monde
+  livré n'a aucun film ; quand le film d'entrée de l'Antichambre arrivera, le compagnon ne devra ni frapper, ni
+  parer, ni soigner pendant un film.
 
 ## Limites connues
 

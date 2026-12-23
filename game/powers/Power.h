@@ -84,6 +84,8 @@ public:
     virtual void onLand() {}
 
     float cooldownRemaining() const { return cooldown_; }
+    /// L'Outremonde: a power put away then carried again keeps what was left of its cooldown (Partie::accorder).
+    void setCooldown(float seconds) { cooldown_ = seconds; }
     /// 2.54, statistics only: the tag of its last use (GameWorld::newAttackTag), 0 before.
     uint32_t attackTag() const { return attackTag_; }
     float cooldownRatio() const { return def_.cooldown > 0 ? cooldown_ / def_.cooldown : 0.0f; }
