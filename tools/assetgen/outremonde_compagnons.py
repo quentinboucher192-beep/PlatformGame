@@ -15,13 +15,18 @@ sheet of 64-px frames, a row per effect, painted from distance fields at four ti
     signal         Lumi senses something: rings of light where it is
     arrow         ... and the arrow that points to it (pointing right)
     magnet         Pépite draws the shards: sparks spiralling in
-    role_<id>      the nine roles' icons (scout, healer, striker, guardian, carrier, seeker, heavy, lure, mimic) (the HUD's badge)
+    role_<id>      the nine roles' icons (scout, healer, striker, guardian, carrier, seeker, heavy, lure, mimic), a row each:
+                   a glint crosses the badge, its rim breathes (the HUD's badge)
 
-    python3 tools/assetgen/outremonde_compagnons.py
+    python3 tools/assetgen/outremonde_compagnons.py [--check | --scale 4 --out DIR]
+
+--scale 2 or 4 writes a finer sheet (frames of 128 or 256 px) under DIR, never under assets/: the game reads the x1 sheet.
 """
+import argparse
 import json
 import math
 import os
+import sys
 
 import numpy as np
 from PIL import Image
@@ -31,10 +36,22 @@ F = 64   # frame, pixels
 S = 4    # supersampling
 N = F * S
 COLS = 10
+SCALE = 1  # the sheet's scale (--scale): frames of F * SCALE pixels
 
 Y, X = np.mgrid[0:N, 0:N].astype(np.float32)
 X = (X + 0.5) / S - F / 2   # frame pixels from its centre
 Y = (Y + 0.5) / S - F / 2
+
+
+def setup(scale):
+    """The grid the shapes are painted on, for a sheet `scale` times finer (twice supersampled at least)."""
+    global S, N, X, Y, SCALE
+    SCALE = scale
+    S = max(4, 2 * scale)
+    N = F * S
+    Y, X = np.mgrid[0:N, 0:N].astype(np.float32)
+    X = (X + 0.5) / S - F / 2
+    Y = (Y + 0.5) / S - F / 2
 
 
 def blank():
@@ -128,7 +145,7 @@ def poly(cx, cy, r, n, a=0.0):
 
 def finish(img):
     out = np.dstack([np.clip(img[..., 0], 0, 255), np.clip(img[..., 1], 0, 255), np.clip(img[..., 2], 0, 255), np.clip(img[..., 3], 0, 1) * 255]).astype(np.uint8)
-    return Image.fromarray(out, "RGBA").resize((F, F), Image.LANCZOS)
+    return Image.fromarray(out, "RGBA").resize((F * SCALE, F * SCALE), Image.LANCZOS)
 
 
 rng = np.random.default_rng(0x0C05)
@@ -194,22 +211,22 @@ def parade(i, n):
     img = blank()
     t = (i + 0.5) / n
     if i < 3:
-        k = 1.0 + 0.08 * i
+        k = 0.9 * (1.0 + 0.08 * i)  # the whole of it inside its cell, its last frame too
         a = 1.0 - 0.1 * i
-        add(img, (150, 215, 255), glow(0, 0, 30) * 0.8 * a)
+        add(img, (150, 215, 255), glow(0, 0, 27) * 0.8 * a)
         d = shield_shape(1.25 * k)
         over(img, (70, 130, 220), edge(d) * a)
         over(img, (170, 225, 255), edge(d + 3.2) * a)
         over(img, (238, 250, 255), edge(np.maximum(d + 6.5, -(X * 0.6 + Y + 4))) * 0.9 * a)
         over(img, (70, 130, 220), edge(np.abs(X) - 0.9) * edge(d + 3.2) * 0.6 * a)
         if i == 0:
-            add(img, (255, 255, 255), edge(star(0, 0, 30, 4, 0.16, math.pi / 4)) * 0.9)
+            add(img, (255, 255, 255), edge(star(0, 0, 27, 4, 0.16, math.pi / 4)) * 0.9)
     else:
         u = (i - 3 + 0.5) / (n - 3)  # the shards fly off
-        add(img, (150, 215, 255), glow(0, 0, 26) * 0.5 * (1 - u))
+        add(img, (150, 215, 255), glow(0, 0, 24) * 0.5 * (1 - u))
         for j in range(9):
             a = j * 2 * math.pi / 9 + 0.3
-            d = 9 + 21 * u
+            d = 8 + 16 * u  # the shards stop short of the cell's edge
             x, y = math.cos(a) * d, math.sin(a) * d + 5 * u * u
             over(img, (90, 150, 230), edge(poly(x, y, 5.2 * (1 - u * 0.7), 3, a + u * 4)) * (1 - u) ** 0.5)
             over(img, (225, 245, 255), edge(poly(x, y, 3.0 * (1 - u * 0.7), 3, a + u * 4)) * (1 - u) ** 0.5)
@@ -234,17 +251,17 @@ def garde(i, n):
 def charge(i, n):
     img = blank()
     t = i / n
-    add(img, (255, 110, 60), glow(8, 0, 26) * 0.5)
+    add(img, (255, 110, 60), glow(4, 0, 24) * 0.5)  # (inside the cell: 4 + 24 < 32)
     x, y = X, Y
-    head = np.where(x > 8, np.hypot((x - 8) * 0.8, y) - 11, np.abs(y) - 11 * np.clip((x + 30) / 38, 0, 1) ** 0.7)
-    body = np.maximum(head, -x - 30)
+    head = np.where(x > 8, np.hypot((x - 8) * 0.8, y) - 11, np.abs(y) - 11 * np.clip((x + 27) / 35, 0, 1) ** 0.7)
+    body = np.maximum(head, -x - 27)
     over(img, (200, 50, 40), edge(body))
     over(img, (255, 130, 60), edge(body + 3))
     over(img, (255, 226, 160), edge(body + 6.5))
     for j in range(5):  # speed lines
         yy = (j - 2) * 6.5
-        x0 = -30 + ((t * 40 + j * 13) % 26)
-        over(img, (255, 236, 200), edge(box(x0, yy, 7, 0.8, 0, 0.8)) * 0.85)
+        x0 = -22 + ((t * 40 + j * 13) % 22)  # with its half length of 6: never past -28
+        over(img, (255, 236, 200), edge(box(x0, yy, 6, 0.8, 0, 0.8)) * 0.85)
     return img
 
 
@@ -447,30 +464,77 @@ ICONS = [("scout", icon_eclaireur), ("healer", icon_soigneur), ("striker", icon_
          ("mimic", icon_copieur)]
 
 
+ICON_FRAMES = 10  # two seconds at 5 images a second: a glint in the first ones, the rim breathing all along
+ICON_FPS = 5.0
+
+
+def icon_frame(paint, i, n):
+    """An icon alive: a glint crossing its face in the first frames, its rim lighter then darker over the loop."""
+    img = paint()
+    face = edge(disc(0, 0, 25.5))
+    breath = 0.5 - 0.5 * math.cos(2 * math.pi * i / n)
+    add(img, (255, 255, 255), edge(ring(0, 0, 27, 1.6)) * 0.16 * breath)
+    sweep = 4
+    if i < sweep:
+        at = -34 + 68 * (i + 0.5) / sweep
+        band = np.clip(1 - np.abs((X + Y) * 0.7071 - at) / 5.0, 0, 1)
+        add(img, (255, 255, 255), band * face * 0.38)
+    return img
+
+
+def options():
+    ap = argparse.ArgumentParser(description="The sheet of the companions' roles (L'Outremonde, étape 5).")
+    ap.add_argument("--scale", type=int, default=1, choices=(1, 2, 4), help="2 or 4: the finer version, with --out")
+    ap.add_argument("--out", help="where an xK version goes (same tree as assets/)")
+    ap.add_argument("--check", action="store_true", help="compare with the files, write nothing")
+    a = ap.parse_args()
+    assets = os.path.join(ROOT, "assets")
+    if a.check and a.out:
+        sys.exit("--check reads assets/: no --out, no --scale with it")
+    if (a.scale != 1) != bool(a.out):
+        sys.exit("--out DIR goes with --scale 2 or 4, and they with it")
+    if a.out and (os.path.realpath(a.out) + os.sep).startswith(os.path.realpath(assets) + os.sep):
+        sys.exit("--out must not be under assets/: no xK image in the repository")
+    return a
+
+
 def main():
-    sheet = Image.new("RGBA", (COLS * F, (len(ROWS) + 1) * F), (0, 0, 0, 0))
+    a = options()
+    setup(a.scale)
+    side = F * a.scale
+    sheet = Image.new("RGBA", (COLS * side, (len(ROWS) + len(ICONS)) * side), (0, 0, 0, 0))
     clips = {}
     for row, (name, paint, count, fps, loop) in enumerate(ROWS):
         for i in range(count):
-            sheet.paste(finish(paint(i, count)), (i * F, row * F))
+            sheet.paste(finish(paint(i, count)), (i * side, row * side))
         clips[name] = {"row": row, "count": count, "fps": fps, "loop": loop}
-    row = len(ROWS)
-    for i, (name, paint) in enumerate(ICONS):
-        sheet.paste(finish(paint()), (i * F, row * F))
-        clips["role_" + name] = {"row": row, "count": 1, "start": i, "fps": 1.0, "loop": True}
-    png = os.path.join(ROOT, "assets", "sprites", "companions", "outremonde_roles.png")
+    for j, (name, paint) in enumerate(ICONS):
+        row = len(ROWS) + j
+        for i in range(ICON_FRAMES):
+            sheet.paste(finish(icon_frame(paint, i, ICON_FRAMES)), (i * side, row * side))
+        clips["role_" + name] = {"row": row, "count": ICON_FRAMES, "fps": ICON_FPS, "loop": True}
+    anim = {"texture": "sprites/companions/outremonde_roles.png", "frameWidth": F, "frameHeight": F, "pivot": [F // 2, F // 2]}
+    text = "{\n" + "".join('  "%s": %s,\n' % (k, json.dumps(v)) for k, v in anim.items()) + '  "clips": {\n'
+    text += ",\n".join('    "%s": %s' % (k, json.dumps(v)) for k, v in clips.items()) + "\n  }\n}\n"
+    base = a.out or os.path.join(ROOT, "assets")
+    png = os.path.join(base, "sprites", "companions", "outremonde_roles.png")
+    path = os.path.join(ROOT, "assets", "animations", "outremonde_compagnons.json")
+    if a.check:
+        try:
+            with Image.open(png) as was:
+                same = was.size == sheet.size and was.convert("RGBA").tobytes() == sheet.tobytes()
+            with open(path, encoding="utf-8") as f:
+                same = same and f.read() == text
+        except OSError:
+            same = False
+        print("  sprites/companions/outremonde_roles.png: %s" % ("up to date" if same else "DIFFERS from its generator"))
+        sys.exit(0 if same else 1)
     os.makedirs(os.path.dirname(png), exist_ok=True)
     sheet.save(png, optimize=True)
-    anim = {"texture": "sprites/companions/outremonde_roles.png", "frameWidth": F, "frameHeight": F, "pivot": [F // 2, F // 2]}
-    path = os.path.join(ROOT, "assets", "animations", "outremonde_compagnons.json")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write("{\n")
-        for k, v in anim.items():
-            f.write('  "%s": %s,\n' % (k, json.dumps(v)))
-        f.write('  "clips": {\n')
-        f.write(",\n".join('    "%s": %s' % (k, json.dumps(v)) for k, v in clips.items()))
-        f.write("\n  }\n}\n")
-    print("assets/sprites/companions/outremonde_roles.png", sheet.size, "-", len(clips), "clips")
+    if a.scale == 1:  # the xK sheets are read with the x1 frames
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+    print(png, sheet.size, "-", len(clips), "clips")
 
 
 if __name__ == "__main__":

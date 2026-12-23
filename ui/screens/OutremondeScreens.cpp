@@ -492,9 +492,11 @@ void drawOutremondeBestiaire(GameServices& g, PauseMenu& menu, OutremondeBestiai
                 if (ui.mouseOver(caseRect(r, c))) {
                     v.choisi = r.first + c;
                     v.col = c;
-                    v.arrive = false;  // the mouse chose: the keys go on from where they are
                 }
     }
+    // The mouse on a card: the keys go on from its row. The mouse gone to a tab or an action (the focus with it): the
+    // keys, back to the grid, land again on the row of the creature described.
+    if (ui.usingPointer()) v.arrive = !ui.focused("best" + std::to_string(rangeeDe(v.choisi)));
     for (const Rangee& r : rangees) {
         const Rect rowRect{vueG.x, top + r.y, gw, r.h};
         if (!rowRect.intersects(vueG)) continue;  // out of view: nothing drawn, its sheet not loaded

@@ -103612,6 +103612,12 @@
    ]
   },
   {
+   "fr": "Sac déjà au maximum",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
    "fr": "Saccade",
    "where": [
     "engine/core/Perf.cpp"
@@ -107677,12 +107683,6 @@
    "fr": "SOCIAL : un globe de tous les joueurs de Cosmic Online par pays (centre du pays seulement, uniquement les joueurs qui ont choisi d'apparaître sur le globe avec un profil public), avec le total de joueurs et de pays.",
    "where": [
     "data/news/changelog.json"
-   ]
-  },
-  {
-   "fr": "socle",
-   "where": [
-    "ui/screens/RaidMarkArt.cpp"
    ]
   },
   {

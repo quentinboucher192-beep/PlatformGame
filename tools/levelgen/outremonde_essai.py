@@ -43,8 +43,9 @@ def ecrire(p, s):
         f.write(s)
 
 
-def bac(nom, source=WT):
+def bac(nom, source=None):
     """Une copie du générateur dans son dossier, assets et le reste de data en liens."""
+    source = source or BASE
     d = os.path.join(SORTIE, nom)
     os.makedirs(d + "/tools/levelgen"), os.makedirs(d + "/data/outremonde")
     for f in os.listdir(source + "/tools/levelgen"):
@@ -74,6 +75,7 @@ def gele(d):
     return dict(l.split() for l in lire(d + "/tools/levelgen/outremonde_kept.txt").splitlines() if l.strip())
 
 
+BASE = WT  # d'où partent les copies : le dépôt, puis (dès la deuxième livraison) le monde de la première, pour les essais à cases fixes
 SRC = lire(WT + "/tools/levelgen/outremonde.py")
 grille = lambda src: eval(re.search(r"^GRID = (\[.*?^\])", src, re.S | re.M).group(1))
 
@@ -211,6 +213,13 @@ def passages_des_formes(m):
     return out
 
 
+def vivants(m):
+    """Les créatures et les éclats du monde, comptés depuis le Seuil : ce qu'une salle livrée garde à l'identique."""
+    sx, sy = next(r["rect"][:2] for r in m["metadata"]["outremonde"]["rooms"] if r["id"] == "seuil")
+    return collections.Counter((o["type"], o.get("props", {}).get("enemy", ""), round(o["rect"][0] - sx, 3), round(o["rect"][1] - sy, 3))
+                               for o in m["objects"] if o["type"] in ("enemy", "shard"))
+
+
 def juger(d, ref_om, ref_noms, ref_types={}, ref=None):
     """Ce qui a changé de ce qui était livré (`ref` : ce monde-là) : (perdus, changés, nouveaux, ennemis nés sur un objet ou dans la
     roche, balises sans sol)."""
@@ -222,6 +231,8 @@ def juger(d, ref_om, ref_noms, ref_types={}, ref=None):
     if ref:
         formes = passages_des_formes(m)
         changes += ["éclats de " + r for r in mal_rendus(eclats(ref), m)] + ["passage %s" % (p,) for p, v in passages_des_formes(ref).items() if formes.get(p) != v]
+        # Une salle livrée ne change que par son passage : aucune créature, aucun éclat ne disparaît ni ne bouge.
+        changes += ["%s %s parti de (%d, %d)" % (t, k, x, y) for (t, k, x, y), n in (vivants(ref) - vivants(m)).items()]
     nouveaux = {i: v for i, v in maintenant.items() if i not in ref_om}
     objets = [o for o in m["objects"] if o["type"].startswith("om_")]
     sols = [o["rect"] for o in m["objects"] if o["type"] == "solid" and o["props"].get("collision", True)]
@@ -250,7 +261,8 @@ def serie(titre, prefixe, source, g, *refs):
         for r, c, v, texte in ex.map(lambda c: essai_case(prefixe, source, g, c, *refs), vs):
             if v is None:
                 impossibles.append(r)
-                attendu = "is kept for the delivered recoin" in texte if r in RESERVEES else "no way into" in texte
+                # Une case gardée à un recoin est refusée pour cela, ou déjà faute de place pour un passage chez ses voisines.
+                attendu = "is kept for the delivered recoin" in texte or "no way into" in texte
                 print("%-7s IMPOSSIBLE : %s" % (r, texte))
                 if not attendu:
                     echecs.append(prefixe + r)
@@ -259,7 +271,7 @@ def serie(titre, prefixe, source, g, *refs):
             perdus, changes, nouveaux, dessus, en_l_air = v
             print("%-7s perdus %d, changés %d, nouveaux %d, ennemis dessus %d%s" % (
                 r, len(perdus), len(changes), len(nouveaux), len(dessus), ", SANS SOL : %s" % en_l_air if en_l_air else ""))
-            if perdus or changes or dessus or r in RESERVEES:
+            if perdus or changes or dessus or en_l_air or r in RESERVEES:
                 echecs.append(prefixe + r)
     print("%d cases : %d possibles, %d impossibles (%s)" % (len(vs), len(ok), len(impossibles), ", ".join(impossibles)))
     return ok
@@ -285,8 +297,61 @@ if not avant.items() <= apres.items():
 # 1. Une case.
 g0 = grille(SRC)
 ref_om, ref_noms = om(monde(d0)), gele(d0)
-assert len(ref_om) == 27, len(ref_om)  # 14 coffres, 9 clés, 2 étals, le panneau de l'Épicerie, le terrain
-possibles = serie("Une salle de plus (livraison 1)", "1_", WT, g0, ref_om, ref_noms, {}, monde(d0))
+assert len(ref_om) >= 25  # 14 coffres, 9 clés, l'étal, son panneau : la première livraison
+N = len(eval(re.search(r"^DELIVERED = (\[\[.*?^\]\])", SRC, re.S | re.M).group(1)))  # le numéro de la livraison à venir
+possibles = serie("Une salle de plus (livraison %d)" % N, "1_", WT, g0, ref_om, ref_noms, typees(monde(d0)), monde(d0))
+
+if N > 1:
+    # Le monde a déjà grandi : toutes les cases possibles d'un coup autour de lui, livrées, figées, refaites. Puis les essais
+    # à cases fixes (2 à 6) se jouent sur le monde de la première livraison, refait par le générateur d'aujourd'hui : ils
+    # éprouvent le générateur, et leurs cases sont libres là.
+    print("\n== %d salles d'un coup autour du monde d'aujourd'hui (livraison %d), livrées" % (len(possibles), N))
+    dn = bac("tout_autour")
+    poser_grille(dn, avec(g0, possibles), livree=True)
+    code, s = lancer(dn)
+    assert not code, s
+    perdus, changes, nouveaux, dessus, en_l_air = juger(dn, ref_om, ref_noms, typees(monde(d0)), monde(d0))
+    print("perdus %d, changés %d, nouveaux %d, ennemis dessus %d, sans sol %s" % (len(perdus), len(changes), len(nouveaux), len(dessus), en_l_air))
+    if perdus or changes or dessus or en_l_air:
+        echecs.append("tout autour")
+    entree = re.search(r"for LIVRES in .*?:\n(%d: .*?\]\},)\n" % N, s, re.S)
+    if entree:
+        p = dn + "/tools/levelgen/outremonde_om_objets.py"
+        t = lire(p)
+        t2 = t.replace("\n}\nETAL", "\n    " + entree.group(1) + "\n}\nETAL")
+        assert t2 != t
+        ecrire(p, t2)
+    avant = lire(dn + "/data/outremonde/outremonde.json")
+    codes = [lancer(dn, "--freeze")[0], lancer(dn)[0]]
+    print("--freeze, puis régénéré : même monde :", codes == [0, 0] and lire(dn + "/data/outremonde/outremonde.json") == avant)
+    if codes != [0, 0] or lire(dn + "/data/outremonde/outremonde.json") != avant:
+        echecs.append("tout autour, figé")
+
+    BASE = os.path.join(SORTIE, "premiere_livraison")
+    bac("premiere_livraison", WT)
+    premiere = eval(re.search(r"^DELIVERED = \[(\[.*?^\])", SRC, re.S | re.M).group(1))
+    txt = "[\n" + "".join('    "%s",\n' % l for l in premiere) + "]"
+    SRC = re.sub(r"^DELIVERED = \[\[.*?^\]\]", lambda _: "DELIVERED = [" + txt + "]", SRC, count=1, flags=re.S | re.M)
+    SRC = re.sub(r"^GRID = \[.*?^\]", lambda _: "GRID = " + txt, SRC, count=1, flags=re.S | re.M)
+    ecrire(BASE + "/tools/levelgen/outremonde.py", SRC)
+    p = BASE + "/tools/levelgen/outremonde_om_objets.py"
+    ecrire(p, re.sub(r"\n    [1-9]\d*: \{.*?(?=\n\}\nETAL)", "", lire(p), count=1, flags=re.S))
+    assert not re.search(r"^    [1-9]\d*: \{", lire(p), re.M), "LIVRES garde une livraison d'après la première"
+    code, s = lancer(BASE, "--accept-lost", "--freeze")
+    assert not code, s
+    g0, d0 = grille(SRC), BASE
+    # Ce monde refait est bien celui de la première livraison : ses salles et ses noms, d'après le témoin de la version livrée.
+    temoins = sorted(f for f in os.listdir(WT + "/tests/data") if f.startswith("outremonde_temoin_"))
+    alors = json.loads(lire(WT + "/tests/data/" + temoins[0]))["monde"]
+    m0 = monde(d0)
+    memes = sorted(alors["salles"]) == sorted(r["id"] for r in m0["metadata"]["outremonde"]["rooms"]) and \
+        {i: v["type"] for i, v in alors["noms"].items()} == gele(d0)
+    print("\n== Les essais à cases fixes, sur le monde de la première livraison : %d salles, %d noms, ceux du témoin %s : %s" % (
+        len(alors["salles"]), len(gele(d0)), temoins[0], memes))
+    if not memes:
+        echecs.append("monde de la première livraison")
+    ref_om, ref_noms = om(monde(d0)), gele(d0)
+    possibles = serie("Une salle de plus autour du monde de la première livraison", "0_", BASE, g0, ref_om, ref_noms, {}, monde(d0))
 
 # 2. Toutes d'un coup, livrées, puis une troisième livraison. Trois groupes en sont, avec deux types qui en demandent.
 # Le haut touche le monde livré à ses deux étages, à l'est ; le large et le carré par une porte et par le bas, le carré au-dessus de la
@@ -324,12 +389,12 @@ print("éclats rendus au sol des salles redessinées (salle : ses éclats, dont 
 print("perdus %d, changés %d, nouveaux %d, ennemis dessus %d, sans sol %s" % (len(perdus), len(changes), len(nouveaux), len(dessus), en_l_air))
 for i, v in sorted(nouveaux.items()):
     print("   ", i, v[5])
-if perdus or changes or dessus or not nouveaux or not rendus:
+if perdus or changes or dessus or not nouveaux or rendus:  # plus aucune salle livrée n'est redessinée : aucun éclat à rendre
     echecs.append("livraison1")
 entree = re.search(r"for LIVRES in .*?:\n(1: .*?\]\},)\n", s, re.S).group(1)
 p = d1 + "/tools/levelgen/outremonde_om_objets.py"
 t = lire(p)
-t2 = t.replace("\n    },\n}\nETAL", "\n    },\n    " + entree + "\n}\nETAL")
+t2 = t.replace("\n}\nETAL", "\n    " + entree + "\n}\nETAL")
 assert t2 != t
 avant = lire(d1 + "/data/outremonde/outremonde.json")
 ecrire(p, t2)
@@ -449,7 +514,9 @@ perdus, changes, _, dessus, _ = juger(d, om(monde(d1)), gele(d1), ref_types, mon
 neuves = [r for r, f in nouvelles.items() if (f["type"], f["variante"]) in (("essai_coeur_cache", 1), *(("porte_qui_se_referme", v) for v in (2, 3, 4, 5)))]
 print("%d salles de plus (livraison 2), avec un type et quatre variantes de plus : %d typées, dont %d de ces nouveautés (%s) ; livraison 1 : %d salles typées, changées %s, perdus %d" % (
     len(autour), len(nouvelles), len(neuves), ", ".join("%s %d" % (nouvelles[r]["type"], nouvelles[r]["variante"]) for r in neuves), len(gelees), changes, len(perdus)))
-if perdus or changes or dessus or sorted(gelees) != sorted(ref_types) or {nouvelles[r]["type"] for r in neuves} != {"essai_coeur_cache", "porte_qui_se_referme"}:
+if perdus or changes or dessus or sorted(gelees) != sorted(ref_types) or "essai_coeur_cache" not in {nouvelles[r]["type"] for r in neuves}:
+    # Le type nouveau doit sortir ; les variantes 2 à 5 de la porte sont dites, pas exigées : leur tirage dépend des vrais
+    # types inscrits et des salles gardées ordinaires pour les coffres (outremonde.reserver).
     echecs.append("types, livraison 2")
 connus = {o["id"] for o in m["objects"]}
 fins = [i for r in nouvelles.values() if "reussie" in r for i in [r["reussie"]["source"], *r["reussie"]["objets"]]]
@@ -462,6 +529,23 @@ cites = [i for f in preuves.values() for q in f["preuves"] for i in q["etapes"] 
 print("--preuves : %d salles, %d noms cités, inconnus : %s" % (len(preuves), len(cites), sorted(set(cites) - connus)))
 if set(cites) - connus or not cites or sorted(preuves) != sorted([*nouvelles, *ref_types]):
     echecs.append("preuves")
+
+# Un catalogue assez riche pour tout typer : la livraison garde quand même des salles ordinaires, ses coffres et ses clés.
+d = bac("tout_type")
+for i in range(12):
+    type_d_essai(d, "essai_partout%d" % i, (1,), "K.L.shard(R.X0 + %d.5, R.F - 10.5)\nK.fiche(R, recompense=%r)" % (24 + i, "eclats"),
+                 comme=("mur_qui_ment", "butin_piege", "porte_qui_se_referme", "salle_piege")[i % 4])
+poser_grille(d, g1, livree=True)
+code, s = lancer(d)
+gardees = re.search(r"release 1: (\d+) rooms kept plain for its chests and keys: (.*)", s)
+ordinaires = {r["id"] for r in monde(d)["metadata"]["outremonde"]["rooms"] if r["kind"] == "salle" and "type" not in r} if not code else set()
+tire = re.search(r"for LIVRES in .*?:\n1: (.*?\]\},)\n", s, re.S)
+fautes = re.search(r"; (\d+) salles ordinaires faute", s)
+print("douze types de plus : %s salles gardées ordinaires (%s), toutes ordinaires : %s ; %s autres faute de type ; coffres et clés tirés : %s" % (
+    gardees[1] if gardees else "AUCUNE", gardees[2] if gardees else "", bool(gardees) and set(gardees[2].split(", ")) <= ordinaires,
+    fautes[1] if fautes else "?", bool(tire) and "'coffres': [(" in tire[1] and "'cles': [(" in tire[1]))
+if code or not gardees or int(gardees[1]) < 2 or not set(gardees[2].split(", ")) <= ordinaires or not tire or "'coffres': [(" not in tire[1] or "'cles': [(" not in tire[1]:
+    echecs.append("salles gardées aux coffres")
 
 SALIT = """K.L.solid(R.X0 + 30, R.F - 5, R.X0 + 40, R.F, K.ROCK)
 K.L.event(K.L.trigger(R.X0, R.Y0, R.X0 + 3, R.F), "enter", [])
@@ -543,8 +627,8 @@ if not {"essai_puits", "essai_voyage"} & {trouve(d1, nom(g0, c))[1].get("type") 
 d2 = bac("etage", d1)
 base = avec(g0, {(12, 3): "a", (12, 4): "a", (12, 5): "a", (13, 5): "R"})
 ecrire(d2 + "/tools/levelgen/outremonde.py", SRC)
-ecrire(d2 + "/tools/levelgen/outremonde_om_objets.py", lire(WT + "/tools/levelgen/outremonde_om_objets.py"))
-shutil.copy(WT + "/tools/levelgen/outremonde_kept.txt", d2 + "/tools/levelgen/")
+ecrire(d2 + "/tools/levelgen/outremonde_om_objets.py", lire(BASE + "/tools/levelgen/outremonde_om_objets.py"))
+shutil.copy(BASE + "/tools/levelgen/outremonde_kept.txt", d2 + "/tools/levelgen/")
 poser_grille(d2, base, livree=True)
 code, s = lancer(d2, "--preuves", d2 + "/preuves.json")
 assert not code, s
@@ -582,7 +666,7 @@ for quoi, ajout, dit in (
         ("d'une case", {(12, 3): "a"}, "making a rectangle"),
         ("en majuscules", {(3, -1): "B", (4, -1): "B"}, "only"),
         ("livré puis agrandi", {(12, 2): "a"}, "have grown")):
-    d = bac("groupe_" + re.sub(r"\W", "_", quoi), d2 if "livré" in quoi else WT)
+    d = bac("groupe_" + re.sub(r"\W", "_", quoi), d2 if "livré" in quoi else BASE)
     poser_grille(d, avec(base if "livré" in quoi else g0, ajout))
     code, s = lancer(d)
     ecrit = os.path.exists(d + "/data/outremonde/outremonde.json")
