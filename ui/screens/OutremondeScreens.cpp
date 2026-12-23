@@ -513,7 +513,8 @@ void drawOutremondeBestiaire(GameServices& g, PauseMenu& menu, OutremondeBestiai
                     ++total;
                     vues += f.vue ? 1 : 0;
                 }
-            const std::string compte = std::to_string(vues) + "/" + std::to_string(total);
+            // A region whose rooms are not in the world yet: said in place of its count — nothing to look for there today.
+            const std::string compte = tete.ouverte ? std::to_string(vues) + "/" + std::to_string(total) : i18n::keep(i18n::tr("Pas encore ouverte"));
             const float cw = width(ui, compte, FontFace::Bold, tfs);
             const float my = rowRect.y + titreH * 0.5f;
             ui.label(compte, {vueG.x + gw, my}, tfs, th.textDim, Align::Right, FontFace::Bold, VAlign::Middle);

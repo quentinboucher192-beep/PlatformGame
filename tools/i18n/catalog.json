@@ -81530,6 +81530,7 @@
   {
    "fr": "Outremonde",
    "where": [
+    "game/outremonde/Outremonde.cpp",
     "ui/screens/PauseScene.cpp",
     "ui/screens/PlanetMapScene.cpp",
     "ui/widgets/FolderList.cpp"
@@ -84386,6 +84387,12 @@
    "fr": "Pas encore noté",
    "where": [
     "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "Pas encore ouverte",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {

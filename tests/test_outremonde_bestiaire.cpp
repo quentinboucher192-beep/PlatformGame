@@ -423,6 +423,7 @@ TEST_CASE("outremonde bestiaire 2: the list — every creature of the whole worl
         CHECK(!f.vaincu);
         CHECK(f.ouverte == (lay.region(f.region.id) != nullptr));  // open: its rooms are in the world as built
         CHECK(!f.region.name.empty());
+        CHECK(f.region.name != "Outremonde");  // a region delivered without its name in bestiaire(): named here first
     }
     CHECK(listes == attendus);
     // The regions still to come: after those built, each with its eight creatures then its guardian, in its colour.
