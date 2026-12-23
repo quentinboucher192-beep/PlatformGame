@@ -139,6 +139,11 @@ public:
     // --------------------------------------------------------------- state
     bool focused(const std::string& name) const { return focus_ == id(name); }
     void setFocus(const std::string& name) { focus_ = id(name); }
+    /// No widget holds the focus any more (an editor's view clicked: its keys are no longer a panel's too).
+    void clearFocus() { focus_ = 0; }
+    // Asked each frame by a screen where the gamepad's A / B must leave a text field (an editor, where nothing else
+    // reads them). Elsewhere a gamepad still plays while a message is typed on the keyboard: its A ends nothing.
+    void padLeavesText() { padLeavesTextAsked_ = true; }
     /// Focuses a text field and starts editing it (e.g. the chat input after sending).
     void editText(const std::string& name);
     /// 2.95: ends the edit of the text field being typed in, if any (a panel closed by a key while its field was
@@ -253,6 +258,9 @@ private:
     WidgetId active_ = 0;   // mouse pressed on
     WidgetId editing_ = 0;  // text field being edited
     bool editingSeen_ = false;  // 2.162.1: its field was drawn this frame
+    bool padLeavesTextAsked_ = false, padLeavesText_ = false;  // asked during the last frame; in force this frame
+    bool padLeftEdit_ = false;  // the gamepad's A or B just ended a text edit: that press does nothing else this frame
+    uint64_t editStartFrame_ = 0;  // the frame the edit began on (its own A never ends it)
     // The edited field's caret and selection (byte offsets on UTF-8 boundaries): the
     // selection runs from anchor_ to caret_ (empty when equal).
     size_t caret_ = 0;

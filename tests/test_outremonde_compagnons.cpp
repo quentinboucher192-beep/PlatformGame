@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <set>
 
+#include "engine/core/I18n.h"
 #include "engine/audio/AudioSystem.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/companion/Companion.h"
@@ -909,6 +910,7 @@ TEST_CASE("outremonde compagnons: her back to a wall, Braise still spits and Dra
 }
 
 TEST_CASE("outremonde compagnons: ten treats eaten in a row from the pause leave one message, and Ondine has her own answer") {
+    i18n::setLanguage(Language::French);  // its sentences are made in the language in use: not the one a test before left
     using outremonde::Commande;
     Visit v(room(), "");
     auto partie = partieOf(v, outremonde::Armure::Aucune, 0);

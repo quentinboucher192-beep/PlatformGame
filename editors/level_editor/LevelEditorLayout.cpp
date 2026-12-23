@@ -155,7 +155,9 @@ void LevelEditorScene::drawExplorer(const Rect& r) {
                 os.selected = selection_.count(o.id) > 0;
                 std::string label = o.id + "  ·  " + (l ? l->name : o.layer) + (o.type == "enemy" ? "  (" + o.propStr("enemy") + ")" : std::string());
                 if (ui.button("O" + o.id, ir, label, os)) {
-                    if (g_.app.input().shift()) {
+                    if (!pickTarget_.empty()) {  // a link being chosen: this row is the object linked
+                        linkPicked(o.id);
+                    } else if (g_.app.input().shift()) {
                         if (selection_.count(o.id)) selection_.erase(o.id);
                         else selection_.insert(o.id);
                     } else {
@@ -253,7 +255,9 @@ void LevelEditorScene::drawExplorer(const Rect& r) {
             os.fontSize = 15;
             os.selected = selection_.count(o.id) > 0;
             if (ui.button("O" + o.id, ir, row.label, os)) {
-                if (g_.app.input().shift()) {
+                if (!pickTarget_.empty()) {  // a link being chosen: this row is the object linked
+                    linkPicked(o.id);
+                } else if (g_.app.input().shift()) {
                     if (selection_.count(o.id)) selection_.erase(o.id);
                     else selection_.insert(o.id);
                 } else {
@@ -397,39 +401,45 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
     };
     std::vector<Item> items;
     const bool fav = libraryCategory_ == 8;
-    const bool grouped = fav || libraryCategory_ == 3 || libraryCategory_ == 5 || libraryCategory_ == 6;
+    // A search reads the whole library, not the category shown alone (« checkpoint » typed over « Plateformes » finds it):
+    // its results are in folders by category, like the favorites.
+    const bool all = !q.empty() && !fav;
+    const bool byCat = fav || all;
+    const bool grouped = byCat || libraryCategory_ == 3 || libraryCategory_ == 5 || libraryCategory_ == 6;
     for (int i = 0; i < static_cast<int>(pal.size()); ++i) {
         std::string key = "p:" + pal[i].type + ":" + pal[i].label;
         // 2.176: the search also reads what the object does (its help, in both languages): « clé », « pousser »…
         const ObjectTypeInfo* ti = ObjectTypes::find(pal[i].type);
         const std::string about = ti && !q.empty() ? " " + ti->help + " " + i18n::tr(ti->help) + " " + i18n::tr(ti->name) : std::string();
-        if (!(fav ? favorites_.count(key) > 0 : inCat(pal[i], libraryCategory_)) ||
+        if (!(fav ? favorites_.count(key) > 0 : all ? ti != nullptr : inCat(pal[i], libraryCategory_)) ||
             !ok(pal[i].label + " " + i18n::tr(pal[i].label) + " " + pal[i].type + about))
             continue;
         std::string folder;
         if (const ObjectTypeInfo* t = ObjectTypes::find(pal[i].type); t && grouped) {
             folder = categoryLabel(t->category);
-            if (fav)
+            if (byCat)
                 for (int c : {0, 1, 2, 3, 4, 7})
                     if (inCat(pal[i], c)) folder = cats[static_cast<size_t>(c)];
         }
         items.push_back({0, i, nullptr, {}, key, folder, i18n::tr(pal[i].label)});
     }
-    if (libraryCategory_ == 5 || fav)
+    if (libraryCategory_ == 5 || byCat)
         for (const EnemyDefinition* e : g_.content.enemies()) {
             std::string key = "e:" + e->id;
-            if ((!fav || favorites_.count(key)) && ok(e->name + " " + e->id + " " + familyLabel(e->family) + " " + folders::enemyFolder(*e) + " " + i18n::tr(folders::enemyFolder(*e))))
-                items.push_back({1, -1, e, {}, key, fav ? cats[5] : folders::enemyFolder(*e), i18n::tr(e->name)});
+            if ((!fav || favorites_.count(key)) && ok(e->name + " " + i18n::tr(e->name) + " " + e->id + " " + familyLabel(e->family) + " " + folders::enemyFolder(*e) + " " + i18n::tr(folders::enemyFolder(*e))))
+                items.push_back({1, -1, e, {}, key, byCat ? cats[5] : folders::enemyFolder(*e), i18n::tr(e->name)});
         }
-    if (libraryCategory_ == 6 || fav) {
+    if (libraryCategory_ == 6 || byCat) {
         DecorAtlas& atlas = DecorAtlas::shared(g_.app.resources());
         for (const auto& n : atlas.names()) {
             std::string key = "d:" + n;
             const DecorSprite* sp = atlas.find(n);
             const std::string world = DecorAtlas::worldOf(sp ? sp->atlas : std::string());
-            if ((!fav || favorites_.count(key)) && ok(n + " " + world)) items.push_back({2, -1, nullptr, n, key, fav ? cats[6] : world, n});
+            if ((!fav || favorites_.count(key)) && ok(n + " " + world)) items.push_back({2, -1, nullptr, n, key, byCat ? cats[6] : world, n});
         }
     }
+    libraryRows_.clear();
+    for (const Item& it : items) libraryRows_.push_back(it.key);
     if (items.empty()) {
         ui.labelWrapped(fav ? "Aucun favori : l'étoile à droite d'un élément l'ajoute ici." : "Aucun élément ne correspond.", {list.x, list.y + ui.s(6)}, list.w, 15,
                         ui.theme().textDim);
@@ -437,7 +447,7 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
     }
     // The folders of this category, their open state kept per category; the item to place, chosen elsewhere (another
     // category, a search), opens its folder the first time it is listed here.
-    const std::string folderList = "library." + std::to_string(libraryCategory_);
+    const std::string folderList = all ? std::string("library.search") : "library." + std::to_string(libraryCategory_);
     std::vector<folders::Row> rows;
     if (grouped) {
         std::string chosen;
@@ -457,7 +467,7 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
             }
         }
         std::vector<std::string> order;
-        if (fav) order = cats;
+        if (byCat) order = cats;
         else if (libraryCategory_ == 5) order = folders::enemyFolderOrder();
         else if (libraryCategory_ == 6)
             for (const std::string& a : DecorAtlas::builtinAtlases()) order.push_back(DecorAtlas::worldOf(a));
@@ -502,6 +512,8 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
         ry += rh + gap;
         // Off screen: only its stops (keyboard and gamepad reach every row, the list follows them), nothing drawn.
         const bool visible = !(row.bottom() < list.y || row.y > list.bottom());
+        // The mouse on this row: only where the list shows it (its rectangle goes on under the panel below).
+        const bool mouseOnRow = visible && ui.acceptsInput() && list.contains(g_.app.input().mousePos());
         const float starW = ui.s(34);
         Rect main{row.x, row.y, row.w - starW - ui.s(4), row.h};
         if (it.kind == 0) {
@@ -513,12 +525,13 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
                 placeEnemy_.clear();
                 placeDecor_.clear();
                 tool_ = Tool::Place;
+                if (placeKeyPressed()) placeAtViewCentre();  // Entrée / A: no click will come to place it
             }
             // 2.183: its card (what it is, an example in the campaign): a right click, or the Menu key on the row.
-            if (ui.inputEnabled && ((g_.app.input().mousePressed(SDL_BUTTON_RIGHT) && main.contains(g_.app.input().mousePos())) ||
+            if (ui.inputEnabled && ((mouseOnRow && g_.app.input().mousePressed(SDL_BUTTON_RIGHT) && main.contains(g_.app.input().mousePos())) ||
                                     (shell_.contextKeyPressed() && ui.focused("p" + std::to_string(it.palette)))))
                 openLibInfo(it.palette, {});
-            if (g_.app.input().mousePressed(SDL_BUTTON_LEFT) && main.contains(g_.app.input().mousePos())) {  // 2.181: dragged out
+            if (mouseOnRow && g_.app.input().mousePressed(SDL_BUTTON_LEFT) && main.contains(g_.app.input().mousePos())) {  // 2.181: dragged out
                 paletteIndex_ = it.palette;
                 placeEnemy_.clear();
                 placeDecor_.clear();
@@ -537,11 +550,12 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
                 placeEnemy_ = e->id;
                 placeDecor_.clear();
                 tool_ = Tool::Place;
+                if (placeKeyPressed()) placeAtViewCentre();
             }
-            if (ui.inputEnabled && ((g_.app.input().mousePressed(SDL_BUTTON_RIGHT) && main.contains(g_.app.input().mousePos())) ||
+            if (ui.inputEnabled && ((mouseOnRow && g_.app.input().mousePressed(SDL_BUTTON_RIGHT) && main.contains(g_.app.input().mousePos())) ||
                                     (shell_.contextKeyPressed() && ui.focused("e" + e->id))))
                 openLibInfo(-1, e->id);
-            if (g_.app.input().mousePressed(SDL_BUTTON_LEFT) && main.contains(g_.app.input().mousePos())) {  // 2.181: dragged out
+            if (mouseOnRow && g_.app.input().mousePressed(SDL_BUTTON_LEFT) && main.contains(g_.app.input().mousePos())) {  // 2.181: dragged out
                 placeEnemy_ = e->id;
                 placeDecor_.clear();
                 tool_ = Tool::Place;
@@ -564,8 +578,9 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
                 placeDecor_ = it.decor;
                 placeEnemy_.clear();
                 tool_ = Tool::Place;
+                if (placeKeyPressed()) placeAtViewCentre();
             }
-            if (g_.app.input().mousePressed(SDL_BUTTON_LEFT) && main.contains(g_.app.input().mousePos())) {  // 2.181: dragged out
+            if (mouseOnRow && g_.app.input().mousePressed(SDL_BUTTON_LEFT) && main.contains(g_.app.input().mousePos())) {  // 2.181: dragged out
                 placeDecor_ = it.decor;
                 placeEnemy_.clear();
                 tool_ = Tool::Place;
@@ -685,7 +700,7 @@ void LevelEditorScene::drawCanvasHeader(const Rect& r) {
             const ObjectTypeInfo* t = ObjectTypes::find(o->type);
             crumb = "Niveau";
             if (const LevelLayer* l = level_.findLayer(o->layer)) crumb += "  ›  " + l->name;
-            crumb += "  ›  " + (t ? t->name : o->type) + " · " + o->id;
+            crumb += "  ›  " + (t ? i18n::tr(t->name) : o->type) + " · " + o->id;
         }
     } else if (selection_.size() > 1) {
         crumb += "  ›  " + std::to_string(selection_.size()) + " objets sélectionnés";

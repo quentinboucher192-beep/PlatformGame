@@ -1,0 +1,64 @@
+{
+ "format": "cosmic.film",
+ "version": 1,
+ "comment": "Written by tools/levelgen/outremonde_film.py: the Otherworld's film (docs/OUTREMONDE_ANTICHAMBRE.md § 4), played once at the end of its entrance tutorial, before the Threshold (ui/screens/OutremondeFilm), then kept in the Collection's films; its scenes are in film_seuil_scenes.json. Never edit by hand.",
+ "boss": "outremonde",
+ "kind": "film",
+ "title": "L'OUTREMONDE",
+ "color": "#8fe8a0",
+ "accent": "#c8a0ff",
+ "music": "music/sylvanox_depths.ogg",
+ "scenes": "outremonde/film_seuil_scenes.json",
+ "shots": [
+  {
+   "scene": "passage",
+   "duration": 5.0,
+   "text": "De l'autre côté du portail, il n'y a pas de ligne d'arrivée.",
+   "particles": "none",
+   "zoom": 1.0
+  },
+  {
+   "scene": "monde",
+   "duration": 7.0,
+   "text": "Un seul monde, des salles à perte de vue. Va où tu veux, reviens quand tu veux.",
+   "particles": "none",
+   "zoom": 1.0
+  },
+  {
+   "scene": "seuil",
+   "duration": 6.0,
+   "text": "Au Seuil, Lumen garde une lampe allumée. Au loin, des coffres attendent leur clé.",
+   "particles": "none",
+   "zoom": 1.0
+  },
+  {
+   "scene": "racines",
+   "duration": 6.0,
+   "text": "Et tout au fond, quelque chose garde les racines.",
+   "particles": "none",
+   "zoom": 1.0
+  },
+  {
+   "scene": "titre",
+   "duration": 7.0,
+   "text": "",
+   "particles": "none",
+   "zoom": 1.0,
+   "titles": [
+    {
+     "t": 0.8,
+     "to": 6.6,
+     "text": "L'OUTREMONDE",
+     "subtitle": "Va partout. Rien ne presse.",
+     "pos": [
+      0.5,
+      0.32
+     ],
+     "width": 0.84,
+     "size": 60,
+     "color": "#8fe8a0"
+    }
+   ]
+  }
+ ]
+}
