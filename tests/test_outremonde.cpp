@@ -558,8 +558,8 @@ TEST_CASE("outremonde: a save of a version released opens in the world of today 
             if (!room) fault("salle disparue : " + id);
             else if (!same(fromSeuil(room->rect), rectOf(at))) fault("salle déplacée ou agrandie : " + id);
         }
-        // What is kept: each name still there, of the same type, in the same room; a shard may have moved inside its room
-        // (a room laid out again), anything else stands where it stood.
+        // What is kept: each name still there, of the same type, in the same room, where it stood (a room released changes
+        // by the passage added to it only: tools/levelgen/outremonde.py, « passe »).
         int shards = 0, hearts = 0;
         for (const auto& [id, was] : namesThen.items()) {
             const LevelObject* o = level.findObject(id);
@@ -570,7 +570,7 @@ TEST_CASE("outremonde: a save of a version released opens in the world of today 
             }
             const int at = lay.roomAt(o->rect.center());
             if (at < 0 || lay.rooms[static_cast<size_t>(at)].id != jstr(was, "salle")) fault("passé dans une autre salle : " + id);
-            if (type != "shard" && !same(fromSeuil(o->rect), rectOf(jfield(was, "place")))) fault("déplacé : " + id + " (" + type + ")");
+            if (!same(fromSeuil(o->rect), rectOf(jfield(was, "place")))) fault("déplacé : " + id + " (" + type + ")");
             shards += type == "shard";
             if (type == "heart_container") hearts += std::max(1, o->prop<int>("hearts", 1));
         }
@@ -580,6 +580,16 @@ TEST_CASE("outremonde: a save of a version released opens in the world of today 
         CHECK(s.visitedOf(lay) == static_cast<int>(roomsThen.size()));
         LevelData visit = level;
         const outremonde::Start st = outremonde::apply(visit, s);
+        // The creatures of the rooms released: each still there, the same, where it stood.
+        const Json creaturesThen = jfield(then, "creatures");
+        CHECK(creaturesThen.size() > 0);
+        for (const Json& c : creaturesThen) {
+            const Rect was{c[1].get<float>(), c[2].get<float>(), c[3].get<float>(), c[4].get<float>()};
+            bool found = false;
+            for (const LevelObject& o : level.objects)
+                if (o.type == "enemy" && o.propStr("enemy") == c[0].get<std::string>() && same(fromSeuil(o.rect), was)) found = true;
+            if (!found) fault("créature partie ou déplacée : " + c[0].get<std::string>() + " (" + std::to_string(static_cast<int>(was.x)) + ", " + std::to_string(static_cast<int>(was.y)) + " depuis le Seuil)");
+        }
         CHECK(st.shards == shards);
         CHECK(st.hearts == hearts);
         for (const std::string& id : s.taken)

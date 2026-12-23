@@ -60,6 +60,9 @@ def temoin(monde):
             "monde": {"seuil": [sx, sy], "bornes": [bx, by, bw, bh],
                       "salles": {i: [x - sx, y - sy, w, h] for i, (x, y, w, h) in sorted(salles.items())},
                       "noms": dict(sorted(noms.items())),
+                      # the creatures have no name kept, but a room released keeps them where they stood
+                      "creatures": sorted([o["props"]["enemy"], o["rect"][0] - sx, o["rect"][1] - sy, o["rect"][2], o["rect"][3]]
+                                          for o in monde["objects"] if o["type"] == "enemy" and not o.get("props", {}).get("boss")),
                       "camp": {"salle": salle(camp[0], camp[1] - 8), "depuis_le_seuil": [camp[0] - sx, camp[1] - sy]},
                       "sac": {"salle": salle(sac[0], sac[1] - 8), "depuis_le_seuil": [sac[0] - sx, sac[1] - sy]}}}
 

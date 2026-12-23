@@ -199,6 +199,13 @@ def passages_des_formes(m):
     return out
 
 
+def vivants(m):
+    """Les créatures et les éclats du monde, comptés depuis le Seuil : ce qu'une salle livrée garde à l'identique."""
+    sx, sy = next(r["rect"][:2] for r in m["metadata"]["outremonde"]["rooms"] if r["id"] == "seuil")
+    return collections.Counter((o["type"], o.get("props", {}).get("enemy", ""), round(o["rect"][0] - sx, 3), round(o["rect"][1] - sy, 3))
+                               for o in m["objects"] if o["type"] in ("enemy", "shard"))
+
+
 def juger(d, ref_om, ref_noms, ref_types={}, ref=None):
     """Ce qui a changé de ce qui était livré (`ref` : ce monde-là) : (perdus, changés, nouveaux, ennemis nés sur un objet ou dans la
     roche, balises sans sol)."""
@@ -210,6 +217,8 @@ def juger(d, ref_om, ref_noms, ref_types={}, ref=None):
     if ref:
         formes = passages_des_formes(m)
         changes += ["éclats de " + r for r in mal_rendus(eclats(ref), m)] + ["passage %s" % (p,) for p, v in passages_des_formes(ref).items() if formes.get(p) != v]
+        # Une salle livrée ne change que par son passage : aucune créature, aucun éclat ne disparaît ni ne bouge.
+        changes += ["%s %s parti de (%d, %d)" % (t, k, x, y) for (t, k, x, y), n in (vivants(ref) - vivants(m)).items()]
     nouveaux = {i: v for i, v in maintenant.items() if i not in ref_om}
     objets = [o for o in m["objects"] if o["type"].startswith("om_")]
     sols = [o["rect"] for o in m["objects"] if o["type"] == "solid" and o["props"].get("collision", True)]
@@ -238,7 +247,8 @@ def serie(titre, prefixe, source, g, *refs):
         for r, c, v, texte in ex.map(lambda c: essai_case(prefixe, source, g, c, *refs), vs):
             if v is None:
                 impossibles.append(r)
-                attendu = "is kept for the delivered recoin" in texte if r in RESERVEES else "no way into" in texte
+                # Une case gardée à un recoin est refusée pour cela, ou déjà faute de place pour un passage chez ses voisines.
+                attendu = "is kept for the delivered recoin" in texte or "no way into" in texte
                 print("%-7s IMPOSSIBLE : %s" % (r, texte))
                 if not attendu:
                     echecs.append(prefixe + r)
@@ -365,7 +375,7 @@ print("éclats rendus au sol des salles redessinées (salle : ses éclats, dont 
 print("perdus %d, changés %d, nouveaux %d, ennemis dessus %d, sans sol %s" % (len(perdus), len(changes), len(nouveaux), len(dessus), en_l_air))
 for i, v in sorted(nouveaux.items()):
     print("   ", i, v[5])
-if perdus or changes or dessus or not nouveaux or not rendus:
+if perdus or changes or dessus or not nouveaux or rendus:  # plus aucune salle livrée n'est redessinée : aucun éclat à rendre
     echecs.append("livraison1")
 entree = re.search(r"for LIVRES in .*?:\n(1: .*?\]\},)\n", s, re.S).group(1)
 p = d1 + "/tools/levelgen/outremonde_om_objets.py"
