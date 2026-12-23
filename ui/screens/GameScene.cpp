@@ -2856,6 +2856,9 @@ void GameScene::outremondePrepare() {
     omPartie_ = std::make_shared<outremonde::Partie>();
     omPartie_->etat = outremonde::Etat::fromJson(omSave_.objets, st.shards);
     omPartie_->vif = omSave_.vif;
+    omPartie_->trouves = st.trouves;
+    omPartie_->tablettes = st.tablettes;
+    powerKeyExtra_ = st.trouves;  // a power found and not carried keeps its key (« Touches de ce niveau », the tab « Pouvoirs »)
     if (omPartie_->etat.auSeuil) opt_.spawn.reset();  // a stone of return: the Seuil, this once
     else if (const outremonde::Etat& e = omPartie_->etat; e.camp && omLayout_.roomAt({e.campX, e.campY - 8.0f}) >= 0)
         opt_.spawn = Vec2{e.campX, e.campY};  // a portable balise (in a room of this world: a file changed by hand goes nowhere)
@@ -3004,6 +3007,7 @@ void GameScene::outremondeOrder(uint32_t command) {
     frame.command = command | InputFrame::kCommandStill;  // the whole step: nothing else of the world moves
     stepWorld(*world_, frame, kSimDt);
     outremondeFollow(false);
+    syncPowerKeys();  // a power put on or away from the pause: the keys on screen follow at once (a still step has no input)
 }
 
 bool GameScene::outremondeLeaving() const { return omAgain_ || (omPartie_ && omPartie_->suite() != outremonde::Partie::Suite::Aucune); }
@@ -3058,6 +3062,14 @@ void GameScene::outremondeSave() {
     if (omPartie_ && omPartie_->suite() == outremonde::Partie::Suite::Seuil) omSave_.balise.clear();
     if (omPartie_) omSave_.objets = omPartie_->etat.toJson();  // 2.192: lives, purse, bag
     if (omPartie_) omSave_.vif = omPartie_->vif;
+    if (omPartie_ && omPartie_->demarree()) {
+        // The choice; what a later version's world gives and this one does not stays chosen (as `powers` keeps it found).
+        std::vector<std::string> chosen = omPartie_->equipes;
+        auto has = [](const std::vector<std::string>& l, const std::string& id) { return std::find(l.begin(), l.end(), id) != l.end(); };
+        for (const std::string& id : omSave_.equipes ? *omSave_.equipes : std::vector<std::string>{})
+            if (!has(chosen, id) && !has(omPartie_->tablettes, id) && !has(omPartie_->trouves, id) && has(omSave_.powers, id)) chosen.push_back(id);
+        omSave_.equipes = std::move(chosen);
+    }  // the powers chosen (the visit started: demarrer read them)
     // Étape 3: a life lost (the last balise, or the Seuil): she comes back as herself, whatever form she fell in.
     if (omPartie_ && (omPartie_->suite() == outremonde::Partie::Suite::Balise || omPartie_->suite() == outremonde::Partie::Suite::Seuil))
         omSave_.formes.current = outremonde::Forme::Nova;

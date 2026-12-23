@@ -1006,6 +1006,7 @@
    "ui/screens/BossStoryScene.cpp": 1,
    "ui/screens/CoopLobbyScene.cpp": 1,
    "ui/screens/OutremondeArmure.cpp": 2,
+   "ui/screens/OutremondePouvoirs.cpp": 1,
    "ui/screens/OutremondeScreens.cpp": 1,
    "ui/screens/TutorialScenes.cpp": 2,
    "ui/screens/YearReviewScene.cpp": 1,
@@ -1068,6 +1069,7 @@
    "ui/screens/CompanionScene.cpp": 1,
    "ui/screens/OnlineRankingScene.cpp": 1,
    "ui/screens/OutremondeArmure.cpp": 1,
+   "ui/screens/OutremondePouvoirs.cpp": 1,
    "ui/screens/OutremondeScreens.cpp": 2,
    "ui/screens/PauseMenu.cpp": 6,
    "ui/screens/PlanetMapScene.cpp": 1,
@@ -1228,7 +1230,8 @@
    "game/levels/ObjectTypes.cpp": 1
   },
   "sprites/objects/power_unlock.png": {
-   "game/levels/ObjectTypes.cpp": 1
+   "game/levels/ObjectTypes.cpp": 1,
+   "ui/screens/OutremondePouvoirs.h": 1
   },
   "sprites/objects/receptor.png": {
    "game/levels/ObjectTypes.cpp": 1
@@ -1566,6 +1569,9 @@
   },
   "ui/outremonde_objets.png": {
    "game/outremonde/Objets.h": 1
+  },
+  "ui/outremonde_pouvoirs.png": {
+   "ui/screens/OutremondePouvoirs.h": 1
   },
   "ui/outremonde_vif.png": {
    "game/outremonde/VifDessin.h": 1

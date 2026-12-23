@@ -84,6 +84,7 @@ void PauseScene::handleEvent(const SDL_Event& e) {
 void PauseScene::onResume() {
     game_.dropMapPicture();  // the screen closed may have changed the settings, or been told of a reset in its place
     omSac_.avis = -1;        // what the panel « Armure » answered was read there: not again under the bag
+    omPouvoirs_.avis = -1;   // … nor under the powers
     if (resumeFocus_.empty()) return;
     g_.ui.setFocus(resumeFocus_);
     resumeFocus_.clear();
@@ -108,6 +109,7 @@ std::vector<std::string> PauseScene::tabs() const {
     t.push_back(game_.sectionTraining() ? "Segment" : "\x1F" "onglet|Partie");
     if (game_.world()) t.push_back("Carte");
     if (game_.outremondePartie()) t.push_back(kOutremondeSacTab);  // 2.192: after the map (PauseMenu::Spec::mapTab stays 1)
+    if (game_.outremondePartie()) t.push_back(kOutremondePouvoirsTab);  // after the bag (docs/OUTREMONDE_POUVOIRS.md)
     t.push_back("Réglages");
     return t;
 }
@@ -227,10 +229,14 @@ void PauseScene::render(float /*alpha*/) {
     }
     // The tab.
     const std::string tab = spec.tabs[static_cast<size_t>(std::clamp(menu_.tab(), 0, static_cast<int>(spec.tabs.size()) - 1))];
+    // The answers of the game (Partie::avis) are read by the tab that asked: the bag's never under the powers, nor theirs under the bag.
+    if (tab == kOutremondePouvoirsTab) omSac_.avis = -1;
+    else omPouvoirs_.avis = -1;
     if (tab == "Segment") drawSegmentTab();
     else if (tab == "Carte") drawMapTab();
     else if (tab == "Réglages") drawSettingsTab();
     else if (tab == kOutremondeSacTab) omLeave_ = drawOutremondeSac(g_, game_, menu_, omSac_);
+    else if (tab == kOutremondePouvoirsTab) drawOutremondePouvoirs(g_, game_, menu_, omPouvoirs_);
     else drawRunTab();
     if (omSac_.armure) {
         omSac_.armure = false;
