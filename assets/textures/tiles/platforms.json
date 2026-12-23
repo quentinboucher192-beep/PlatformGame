@@ -9,6 +9,9 @@
     "chain_grate": 4,
     "ice_ledge": 5,
     "snow_bridge": 6,
-    "sanctum_ledge": 7
+    "sanctum_ledge": 7,
+    "conduit_pipe": 8,
+    "sand_shelf": 9,
+    "forge_grate": 10
   }
 }

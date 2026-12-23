@@ -32,6 +32,9 @@ class ParallaxBackground {
 public:
     void load(ResourceManager& res, const std::vector<ParallaxLayerDef>& layers, float referenceY);
     void update(float dt) { time_ += dt; }
+    /// The time the drifting layers (« scroll ») are shown at: the world's shown time, never a wall clock — a replay
+    /// gives the same picture. Display only.
+    void setTime(float t) { time_ = t; }
     /// The world height the layers were drawn around (a world taller than a level: the room's, not the level's).
     void setReferenceY(float y) { referenceY_ = y; }
     /// Draws background (foreground=false) or foreground layers for the given view.
