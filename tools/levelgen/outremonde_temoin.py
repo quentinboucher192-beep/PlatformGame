@@ -3,6 +3,7 @@
 fichier outremonde.json, et où cela se trouvait alors.
 
     python3 tools/levelgen/outremonde_temoin.py <version>      (ex. 2.194.0 ; depuis la racine du dépôt)
+    python3 tools/levelgen/outremonde_temoin.py <version> <commit>   (après coup : le monde de ce commit de version)
 
 À lancer UNE fois par livraison, sur le monde livré, AVANT de l'agrandir : écrit tests/data/outremonde_temoin_<version>.json,
 jamais modifié ni refait ensuite (le fichier existe : rien n'est écrit). Le test « outremonde: a save of a version released
@@ -68,14 +69,24 @@ def temoin(monde):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
     sortie = os.path.join(RACINE, "tests", "data", "outremonde_temoin_%s.json" % sys.argv[1])
     if os.path.exists(sortie):
         sys.exit("%s existe : un témoin ne se refait pas (il dit ce que les joueurs de cette version ont dans leur fichier)." % sortie)
-    with open(os.path.join(RACINE, "data", "outremonde", "outremonde.json"), encoding="utf-8") as f:
-        t = temoin(json.load(f))
+    if len(sys.argv) == 3:  # une version déjà livrée : son monde est dans l'historique
+        import subprocess
+        lu = subprocess.run(["git", "-C", RACINE, "show", sys.argv[2] + ":data/outremonde/outremonde.json"], capture_output=True)
+        if lu.returncode:
+            sys.exit("%s : pas de monde de l'Outremonde dans ce commit. Rien n'est écrit." % sys.argv[2])
+        t = temoin(json.loads(lu.stdout.decode("utf-8")))
+        # Fait après coup : ce que la sauvegarde nomme est sûr ; où se tenaient les choses ne l'est plus (des versions
+        # suivantes ont pu déplacer un gardien, changer les créatures). Le test ne demande alors que les noms et leurs salles.
+        t["histoire"] = sys.argv[2]
+        del t["monde"]["creatures"]
+    else:
+        with open(os.path.join(RACINE, "data", "outremonde", "outremonde.json"), encoding="utf-8") as f:
+            t = temoin(json.load(f))
     with open(sortie, "w", encoding="utf-8") as f:
         json.dump(t, f, ensure_ascii=False, indent=1)
         f.write("\n")
-    print("écrit %s : %d salles, %d noms gardés" % (sortie, len(t["monde"]["salles"]), len(t["monde"]["noms"])))

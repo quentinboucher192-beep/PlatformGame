@@ -530,7 +530,7 @@ TEST_CASE("outremonde: a save of a version released opens in the world of today 
     CHECK(seuil != nullptr);
     if (!seuil) return;
     const Vec2 origin = seuil->rect.pos();
-    int witnesses = 0;
+    int witnesses = 0, exact = 0;
     std::error_code ec;
     for (const auto& entry : std::filesystem::directory_iterator(std::filesystem::path(COSMIC_SOURCE_DIR) / "tests" / "data", ec)) {
         const std::string name = entry.path().filename().string();
@@ -539,6 +539,11 @@ TEST_CASE("outremonde: a save of a version released opens in the world of today 
         CHECK(file.has_value());
         if (!file) continue;
         ++witnesses;
+        // A witness made afterwards from the history (« histoire »: 2.191, 2.192) says what a save of that version names.
+        // Later versions moved a guardian and changed the creatures, which no save holds: where things stood exactly is
+        // asked of the witnesses made on the day (the world before it grows), not of those.
+        const bool history = file->contains("histoire");
+        exact += !history;
         const Json then = jfield(*file, "monde");
         const Json roomsThen = jfield(then, "salles"), namesThen = jfield(then, "noms");
         int faults = 0;
@@ -570,7 +575,7 @@ TEST_CASE("outremonde: a save of a version released opens in the world of today 
             }
             const int at = lay.roomAt(o->rect.center());
             if (at < 0 || lay.rooms[static_cast<size_t>(at)].id != jstr(was, "salle")) fault("passé dans une autre salle : " + id);
-            if (!same(fromSeuil(o->rect), rectOf(jfield(was, "place")))) fault("déplacé : " + id + " (" + type + ")");
+            if (!history && !same(fromSeuil(o->rect), rectOf(jfield(was, "place")))) fault("déplacé : " + id + " (" + type + ")");
             shards += type == "shard";
             if (type == "heart_container") hearts += std::max(1, o->prop<int>("hearts", 1));
         }
@@ -581,8 +586,8 @@ TEST_CASE("outremonde: a save of a version released opens in the world of today 
         LevelData visit = level;
         const outremonde::Start st = outremonde::apply(visit, s);
         // The creatures of the rooms released: each still there, the same, where it stood.
-        const Json creaturesThen = jfield(then, "creatures");
-        CHECK(creaturesThen.size() > 0);
+        const Json creaturesThen = history ? Json::array() : jfield(then, "creatures");
+        CHECK((history || creaturesThen.size() > 0));
         for (const Json& c : creaturesThen) {
             const Rect was{c[1].get<float>(), c[2].get<float>(), c[3].get<float>(), c[4].get<float>()};
             bool found = false;
@@ -594,8 +599,8 @@ TEST_CASE("outremonde: a save of a version released opens in the world of today 
         CHECK(st.hearts == hearts);
         for (const std::string& id : s.taken)
             if (const LevelObject* o = visit.findObject(id); o && !outremonde::resteVisible(*o) && o->type != "enemy") fault("pris, et pourtant là : " + id);
-        for (const LevelObject& o : level.objects)
-            if (o.type == "power_unlock") CHECK(std::find(visit.startPowers.begin(), visit.startPowers.end(), o.propStr("power")) != visit.startPowers.end());
+        for (const LevelObject& o : level.objects)  // the tablets of that version (one added since is still to be read)
+            if (o.type == "power_unlock" && namesThen.contains(o.id)) CHECK(std::find(visit.startPowers.begin(), visit.startPowers.end(), o.propStr("power")) != visit.startPowers.end());
         const LevelObject* balise = level.findObject(s.balise);
         CHECK(balise != nullptr);
         CHECK(st.spawn.has_value());
@@ -626,7 +631,8 @@ TEST_CASE("outremonde: a save of a version released opens in the world of today 
         if (!etat.chutes.empty()) stands("sac", {etat.chutes[0].x, etat.chutes[0].y});
         CHECK(faults == 0);
     }
-    CHECK(witnesses >= 1);  // tests/data/outremonde_temoin_2.194.0.json
+    CHECK(witnesses >= 3);  // tests/data/outremonde_temoin_2.191.0.json, 2.192.0 (from the history), 2.194.0
+    CHECK(exact >= 1);      // 2.194.0: the world as it stood before it grew
 }
 
 TEST_CASE("outremonde: a visit starts from what was found — taken things gone, powers carried, the last balise") {
