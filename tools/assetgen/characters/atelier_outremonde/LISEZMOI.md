@@ -73,3 +73,11 @@ Matériel de travail pour dessiner et brancher une région du bestiaire de l'Out
 - **Kit et dessins : à faire**, avec les mêmes règles que la Cité (module neuf `om_kit_racines2.py`,
   scripts dormants, planche de tirs `tools/assetgen/outremonde_projectiles_racines_roles.py`).
 - **Intégration : plus tard**, chaque définition dans la livraison où une salle la pose (`_monde.md`, B).
+
+## Les Racines suspendues, formes aînées — où en est-on
+
+- **Conception : arrêtée à la version 2** : `racines_ainees/conception_v2.json`, `racines_ainees/fiches/` (huit formes
+  aînées, deux boss errants), ombres dans `racines_ainees/apercus/`.
+- **Avant de dessiner** : écrire la version finale avec `racines_ainees/contre_epreuve.md` (question de la Radicelle
+  aînée, piqué de la Phyllie aînée, volées de La Haute Voile près d'un mur, nom « Le Déraciné » à changer, trois
+  ombres à revoir). `racines_ainees/definitions_v3.json` est un début de réponse, ni relu ni essayé en entier.

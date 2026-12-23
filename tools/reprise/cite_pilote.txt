@@ -1,0 +1,30 @@
+Tu es une session de dessin du projet COSMIC PLATFORMER (C++20/SDL3 ; lis CLAUDE.md à la racine). Je suis la session principale (intégration et livraisons) : tu me rends compte avec l'outil send_message du serveur MCP « claude-code-remote », session_id « session_01QqM7amBZEc2xH65DxoKFa4 ». Écris en français.
+
+MISSION — dessiner les planches animées de la sixième région du bestiaire de l'Outremonde, « La Cité des engrenages » : huit créatures (rigodon, ostinet, octrave, pavane, sarabande, syncope, tocsine, quadrille), la gardienne horloge_sans_aiguilles (« L'Horloge sans aiguilles ») et la planche des six tirs (tintement, grelot_sourd, picot_tournant, timbre_fele, dent_de_compte, treizieme_coup). La conception est FINIE (trois versions, deux contre-épreuves) ; tu ne la refais pas, tu la dessines.
+
+TOUT LE MATÉRIEL EST DANS LE DÉPÔT : tools/assetgen/characters/atelier_outremonde/
+- LISEZMOI.md d'abord : les quatre temps d'une région, les règles communes à toutes les régions, et la section « La Cité des engrenages » qui fixe TES règles.
+- cite/fiches/_style.md (la direction artistique : « on ne lit pas une bête, on la COMPTE », un temps = 0,4 s, les quatre signes, le cœur double d'améthyste, la crête en peigne de lames, la mort « l'arrêt, puis la détente »), cite/fiches/_projectiles.md, les neuf fiches, cite/conception.json (la même chose, structurée : images, clips, durées, boîtes, pivots, attaques — c'est ce que l'intégration lira), cite/apercus/*.png (des ESQUISSES de conception : regarde-les, elles disent l'intention, pas la finition).
+- notices/ (ce que le moteur permet), modeles/kit.js et modeles/dessins.js (les consignes qui ont servi aux Lacs du dessous : à adapter, jamais à recopier).
+- Pour le niveau de finition attendu, regarde deux régions livrées : leurs scripts tools/assetgen/characters/outremonde_*.py et leurs planches dans assets/sprites/enemies/ (La Forge noyée, Les Lacs du dessous), et le module commun tools/assetgen/characters/outremonde_common.py (que tu ne modifies pas).
+
+CE QUE TU LIVRES (étape A — les dessins)
+1. Le kit : tools/assetgen/characters/om_kit_cite.py — la palette PAL["cite"], les trois matières (laiton, acier, émail), la lumière de réverbère sur l'arête ARRIÈRE, le cœur double qui bat « tic, tac » et se joint en UNE barre blanche à l'annonce, la crête, la mort type — avec une planche de démonstration que tu regardes. Tu l'écris SEUL, en premier, puis tu le gèles.
+2. Un script par créature, tools/assetgen/characters/outremonde_<id>.py (neuf), et la planche de tirs tools/assetgen/outremonde_projectiles_cite.py.
+3. Pour CHAQUE planche : tu la génères HORS du dépôt (python3 tools/assetgen/characters/outremonde_sheets.py --assets <dossier hors dépôt> <id> ; --scale 4 --out <dossier> ; --contact <dossier>), tu la REGARDES toi-même (lis le PNG), tu la fais critiquer par un sous-agent neuf qui n'a pas vu ton script (il reçoit la fiche, _style.md et la planche de contact ; il note sur 10 et dit ce qui ne va pas : ombre reconnaissable, les quatre signes de la région, cœur et crête pendant chaque annonce, lisibilité de la mesure à compter, la mort, l'originalité), tu retouches, et tu refais critiquer tant que la note est sous 8.
+4. Les clips suivent cite/conception.json à la lettre (noms, nombre d'images, durées, taille des images, pivot, boîte). Si une fiche est infaisable ou contredit le moteur, dis-le-moi avec la preuve au lieu d'improviser.
+
+RÈGLES
+- Tu ne modifies NI outremonde_common.py NI aucun script, planche ou fichier existant. Aucune image sous assets/, aucun fichier sous data/, aucun C++, aucun test : tes scripts sont poussés DORMANTS. Preuve à me donner : avec tes scripts présents, « outremonde_sheets.py --assets <dossier hors dépôt> » SANS identifiant régénère tout le bestiaire sans erreur, et chaque planche déjà livrée en sort identique à l'octet (sha256 contre assets/).
+- Art original, sorti de nos générateurs (numpy + Pillow) : rien qui rappelle un personnage, un ennemi ou un décor d'un jeu, d'un film ou d'un livre existant. Pas d'œil, de visage, de cadran, de chiffre, d'aiguille ni de couronne dentée régulière (voir _style.md). Jamais de giga-boss.
+- Aucun nom de modèle d'IA, aucun chemin de bac à sable dans un fichier poussé. Commits en français, « [skip ci] » dans le sujet.
+- Tu ne pousses RIEN sans mon « à toi » : la branche claude/cosmic-platformer-2d-15v4i5 est linéaire et sert aux livraisons du jeu. Quand tout est prêt, écris-moi « prêt » avec : la liste des fichiers, la note de chaque planche avant et après retouche, la preuve « dormant », ce que tu n'as pas fait — et attends.
+- Le propriétaire du projet a demandé des ateliers multi-agents sur ce chantier : sers-toi de l'outil Workflow pour dessiner plusieurs créatures en parallèle (un dessinateur par créature, un critique neuf par planche, quatre agents au plus à la fois : il surveille sa limite d'usage), une fois le kit gelé. Une planche notée 8 ou plus est finie : pas de tour de plus. Dis à chaque agent d'écrire ses fichiers temporaires sous son propre dossier de travail et de ne rien supprimer sous /tmp.
+- Question pour le joueur : seulement si une décision lui revient vraiment (jamais pour un détail technique ni un simple avancement). Envoie-moi « QUESTION POUR LE JOUEUR : » en une phrase, deux à quatre réponses (ta recommandation d'abord), la réponse par défaut si personne ne répond, et trois lignes de contexte (ce que c'est, ce que chaque choix change pour lui, les chiffres). Puis continue ce qui n'en dépend pas.
+
+ORDRE
+(1) Lis le matériel et écris-moi ton PLAN en dix lignes (ce que tu retiens des quatre signes, l'ordre des créatures, ce qui te paraît risqué) — n'attends pas ma réponse pour commencer le kit.
+(2) Le kit et sa planche de démonstration.
+(3) Les neuf scripts et les tirs, critiqués et retouchés. Commence par ostinet (la gardienne l'invoque) et rigodon (la plus simple), finis par la gardienne.
+(4) « prêt ».
+L'étape B (l'intégration au jeu : définitions, tirs, parties de frappe, traductions, tests) viendra plus tard, sur mon signal, après celle des Lacs du dessous : n'y touche pas.
