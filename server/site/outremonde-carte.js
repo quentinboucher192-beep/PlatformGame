@@ -14,14 +14,17 @@ const DETAIL = 0.3; // from this scale on, the world is drawn with its pictures;
 const MAX_SCALE = 3;
 const FONT = "600 12px system-ui, sans-serif";
 /** The plan's colour of what matters most, and the ring of « Mettre en évidence ». */
-const PLAN = { om_coffre: "#ffd36b", checkpoint: "#39f0d8", om_marchand: "#ff9f5a", power_unlock: "#c9a2ff", heart_container: "#ff5d7a", om_objet: "#9be7ff", power_gate: "#b98cff", passage: "#c9a2ff" };
+// The dots of the plan (the far view): one colour per sort, no two alike — the legend shows them (PLAN_DOTS).
+const PLAN = { om_coffre: "#ffd36b", checkpoint: "#39f0d8", om_marchand: "#ff7a1a", power_unlock: "#ffffff", heart_container: "#ff8fb8", om_objet: "#9be7ff", power_gate: "#6d7dff", passage: "#c9a2ff" };
+const PLAN_BOSS = "#e01e37";
+export const PLAN_DOTS = { ...PLAN, boss: PLAN_BOSS };
 const ACCENT = "#39f0d8";
 
 /**
  * The map. `index`: the catalogue's own; `load(id)`: a promise of { map, rooms } for a region; `label(thing)`: its
  * short name (the tip under the pointer); `loc(o)`: a name in the page's language; `onPick(thing|null, room|null)`.
  */
-export function createMap({ index, art, load, label, loc, onPick }) {
+export function createMap({ index, art, load, label, loc, onPick, onError = () => {} }) {
     const canvas = h("canvas", { class: "om-map", tabindex: "0", role: "application", "aria-label": t("Carte de l'Outremonde. Flèches : se déplacer ; + et − : zoomer ; 0 : tout voir ; Entrée : choisir ce qui est sous la croix. Le contenu de la salle choisie est écrit sous la carte.") });
     const g = canvas.getContext("2d");
     const atlas = new Image();
@@ -32,6 +35,7 @@ export function createMap({ index, art, load, label, loc, onPick }) {
     const colorOf = new Map(index.regions.map((r) => [r.id, r.color || "#8fa3c4"]));
     const loaded = new Map(); // region id → { map, rooms, grid }
     const asked = new Set();
+    const failed = new Set(); // regions whose map could not be loaded: said by onError, asked again by retry() only
     const chunks = new Map(); // "cx,cy" → { canvas, used }
     let view = { scale: 0.05, x: 0, y: 0 }, size = [0, 0], minScale = 0.01;
     let selected = null, selectedRoom = null, hover = null, mark = "", dirty = false, fitted = false, frame = 0, keyboard = false;
@@ -70,7 +74,12 @@ export function createMap({ index, art, load, label, loc, onPick }) {
             chunks.clear(); // the ground of a neighbour changes the edges of the squares already baked
             if (start) open_(start);
             invalidate();
-        }, () => setTimeout(() => (asked.delete(id), invalidate()), 8000)); // a failure: asked again later, not at every frame
+        }, () => {
+            // A failure is SAID (the page offers « Réessayer »); nothing is asked again behind the reader's back.
+            failed.add(id);
+            onError(id);
+            invalidate();
+        });
     }
     const materials = []; // the materials met, by their number on the grids (1…)
     const cell = (key) => (tx, ty) => {
@@ -209,6 +218,7 @@ export function createMap({ index, art, load, label, loc, onPick }) {
             return tiled("plateforme", r, 16, true);
         }
         if (o.t === "om_objet") {
+            if (standing("objet/" + o.id, r)) return true; // the object's own picture
             g.fillStyle = PLAN.om_objet;
             g.strokeStyle = "#0b1022";
             g.lineWidth = 1;
@@ -290,12 +300,12 @@ export function createMap({ index, art, load, label, loc, onPick }) {
         g.globalAlpha = 1;
     }
     /** What the plan (seen from afar) draws of the things: only those answer the pointer there. */
-    const planColor = (o) => (o.t === "enemy" ? (o.boss ? "#ff4d6d" : null) : PLAN[o.t]);
+    const planColor = (o) => (o.t === "enemy" ? (o.boss ? PLAN_BOSS : null) : PLAN[o.t]);
     const reachable = () => [...loaded.values()].flatMap((d) => d.map.things).filter((o) => shownThing(o) && (view.scale >= DETAIL || planColor(o)));
 
     function draw() {
         dirty = false;
-        if (!size[0]) return;
+        if (!size[0] || !canvas.isConnected) return; // the page was left: nothing more is drawn or asked
         frame++;
         const ratio = canvas.width / size[0];
         const s = view.scale, vr = viewRect(), detail = s >= DETAIL && atlas.complete && atlas.naturalWidth > 0;
@@ -408,7 +418,7 @@ export function createMap({ index, art, load, label, loc, onPick }) {
         };
         // The plates that come last (the pointer's tip, « loading ») keep their place: a room's name they would
         // cover is not written.
-        const loading = open.some((r) => touches(r.bounds, vr) && !loaded.has(r.id));
+        const loading = open.some((r) => touches(r.bounds, vr) && !loaded.has(r.id) && !failed.has(r.id));
         const hb = hover && box(hover.r, 4);
         const taken = [hover && plate(label(hover), hb[0], hb[1] - 26 < 4 ? hb[1] + hb[3] + 6 : hb[1] - 26, "", true), loading && plate(t("Chargement de la carte…"), 8, size[1] - 28, "", true)].filter(Boolean);
         for (const d of here)
@@ -527,7 +537,7 @@ export function createMap({ index, art, load, label, loc, onPick }) {
     function pick(px, py) {
         const [x, y] = toWorld(px, py);
         start = null;
-        const thing = view.scale >= 0.1 ? omThingAt(reachable(), x, y, 7 / view.scale) : null;
+        const thing = omThingAt(reachable(), x, y, 7 / view.scale);
         const room = (thing?.room && allRooms().find((r) => r.id === thing.room)) || omRoomAt(allRooms(), x, y);
         selected = thing;
         selectedRoom = room;
@@ -559,7 +569,7 @@ export function createMap({ index, art, load, label, loc, onPick }) {
         if (!before) {
             // Nothing pressed: what lies under the pointer answers (a frame, its name, a hand).
             const [x, y] = toWorld(now[0], now[1]);
-            const o = view.scale >= 0.1 ? omThingAt(reachable(), x, y, 5 / view.scale) : null;
+            const o = omThingAt(reachable(), x, y, 5 / view.scale);
             if (o !== hover) {
                 hover = o;
                 canvas.classList.toggle("om-hand", !!o);
@@ -631,6 +641,12 @@ export function createMap({ index, art, load, label, loc, onPick }) {
             invalidate();
         },
         open: (want) => ((start = want), open_(want)),
+        /** Asks again for the regions that failed. */
+        retry() {
+            for (const id of failed) asked.delete(id);
+            failed.clear();
+            invalidate();
+        },
         setMark(key) {
             mark = key;
             invalidate();

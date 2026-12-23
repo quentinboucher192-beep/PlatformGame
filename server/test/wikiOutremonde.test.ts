@@ -55,6 +55,7 @@ describe("wiki de l'Outremonde", () => {
         const { index } = await catalogue();
         expect(index.game_version).toBe(/project\(CosmicPlatformer\s+VERSION\s+([0-9.]+)/.exec(cmake)![1]);
         expect(index.world.revision).toBe(world.metadata.revision);
+        expect((await api("GET", "/api/v1/web/wiki/outremonde/regions/%")).status).toBe(404); // a malformed escape: not found, not a crash
         for (const id of ["nope", "toString", "__proto__", "region_qui_n_existe_pas"]) {
             const res = await api("GET", `/api/v1/web/wiki/outremonde/regions/${id}`);
             expect(res.status, id).toBe(404);

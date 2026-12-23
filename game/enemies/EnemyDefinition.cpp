@@ -469,6 +469,8 @@ Json EnemyDefinition::toJson() const {
     if (tutorial) j["tutorial"] = true;
     if (!raid.empty()) j["raid"] = raid;
     if (!outremonde.empty()) j["outremonde"] = outremonde;
+    if (!bossKind.empty()) j["bossKind"] = bossKind;
+    if (!elderOf.empty()) j["elderOf"] = elderOf;
     j["sounds"] = {{"hurt", hurtSound}, {"death", deathSound}, {"alert", alertSound}};
     if (isBoss) {
         Json ph = Json::array();
@@ -554,6 +556,8 @@ EnemyDefinition EnemyDefinition::fromJson(const Json& j) {
     d.tutorial = jget<bool>(j, "tutorial", false);
     d.raid = jstr(j, "raid");
     d.outremonde = jstr(j, "outremonde");
+    d.bossKind = jstr(j, "bossKind");
+    d.elderOf = jstr(j, "elderOf");
     if (j.contains("sounds")) {
         d.hurtSound = jstr(j["sounds"], "hurt", d.hurtSound);
         d.deathSound = jstr(j["sounds"], "death", d.deathSound);
