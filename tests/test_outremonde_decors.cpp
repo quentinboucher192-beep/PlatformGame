@@ -485,6 +485,96 @@ TEST_CASE("outremonde decors: the game shows the region of Nova's room, and fade
     CHECK(worst(pictureOf(gr, *w, 2), pictureOf(grBare, *wBare, 2)) == 0);
 }
 
+TEST_CASE("outremonde decors: the world as shipped is drawn as before, to the pixel (no region field: the level's own backdrop)") {
+    Stage& s = stage();
+    std::string err;
+    const auto shipped = outremonde::loadLevel(&err);
+    CHECK(shipped.has_value());
+    if (!shipped) return;
+    const LevelData& l = *shipped;
+    const outremonde::Layout lay = outremonde::Layout::of(l);
+    auto w = worldOf(l);
+    GameRenderer gr;
+    gr.build(s.r(), s.res(), *w);
+    CHECK(w->shownTime() == 0.0f);
+    // What the game drew before the regions could have a backdrop: the level's colour, then the level's planes.
+    ParallaxBackground before;
+    before.load(s.res(), l.background, l.bounds.center().y);
+    size_t seen = 0;
+    std::string last;
+    for (const outremonde::Room& room : lay.rooms) {
+        if (room.rect.h < 600.0f || room.region == last) continue;  // one room of each region, then the next one met
+        last = room.region;
+        ++seen;
+        w->startAt({room.rect.center().x, room.rect.center().y});
+        gr.setParallaxReference(room.rect.center().y);
+        before.setReferenceY(room.rect.center().y);
+        const WorldView v = viewAt(room.rect.center());
+        const Image now = shot(s.r(), kW, kH, [&] { gr.renderBackground(s.r(), *w, v, false); });
+        const Image was = shot(s.r(), kW, kH, [&] {
+            s.r().fillRect({0, 0, static_cast<float>(kW), static_cast<float>(kH)}, l.backgroundColor);
+            before.render(s.r(), v, false);
+        });
+        CHECK(worst(now, was) == 0);
+        CHECK(uncovered(now) == 0);
+        // (From one region to the next a fade runs, between two looks that are the same one: nothing to see.)
+        CHECK(gr.backgroundColorShown(l) == l.backgroundColor);
+        CHECK(gr.ambientLightShown(l) == l.ambientLight);
+    }
+    CHECK(seen >= 2);
+    std::printf("  monde livré : %zu salles comparées au pixel\n", seen);
+}
+
+TEST_CASE("outremonde decors: the backdrop's clock neither jumps nor goes back in a pause, and stands still in the editor and the previews") {
+    Stage& s = stage();
+    const Json looks = decors();
+    if (!looks.is_object()) return;
+    Json region = {{"id", "conduits"}, {"name", "Les Conduits"}, {"color", "#ffffff"}};
+    for (const char* key : {"background", "backgroundColor", "ambientLight"}) region[key] = looks["conduits"][key];
+    LevelData l = tallWorld(Json::array({region}));
+    l.background = planesOf(looks["conduits"]);  // the level's own planes scroll too: what the editor shows
+    const WorldView v = viewAt(roomRect(0).center());
+    auto picture = [&](GameRenderer& g, GameWorld& world) {
+        g.setParallaxReference(roomRect(0).center().y);
+        return shot(s.r(), kW, kH, [&] { g.renderBackground(s.r(), world, v, false); });
+    };
+    // A preview (a world built and never stepped): time 0, the picture of before.
+    auto w = worldOf(l);
+    GameRenderer gr;
+    gr.build(s.r(), s.res(), *w);
+    CHECK(w->shownTime() == 0.0f);
+    const Image still = picture(gr, *w);
+    // In game the clock only goes forward, by the steps played...
+    float last = 0.0f;
+    for (int i = 0; i < 360; ++i) {
+        w->fixedUpdate(PlayerInput{}, kStep);
+        CHECK(w->shownTime() >= last);
+        CHECK(w->shownTime() - last < kStep * 1.5f);
+        last = w->shownTime();
+    }
+    const Image playing = picture(gr, *w);
+    CHECK(changed(playing, still) > 0);
+    // ... and a pause, the map or a screen of the base (no step played, the world drawn or not): the same time, the
+    // same picture on the way back, however long it lasted and whatever was drawn meanwhile.
+    for (int i = 0; i < 50; ++i) {
+        w->update(0.5f);  // the frames of a pause: the display's own clock, not the world's
+        if (i % 10 == 0) shot(s.r(), 16, 16, [&] { gr.renderBackground(s.r(), *w, v, true); });  // the pause map
+    }
+    CHECK(w->shownTime() == last);
+    CHECK(worst(picture(gr, *w), playing) == 0);
+
+    // The editor's canvas: its world's shown time runs (objects move there), the backdrop stays the still picture.
+    auto ed = std::make_unique<GameWorld>(s.ws(), WorldMode::Editor);
+    CHECK(ed->load(l));
+    GameRenderer grEd;
+    grEd.build(s.r(), s.res(), *ed);
+    const Image edBefore = picture(grEd, *ed);
+    for (int i = 0; i < 600; ++i) ed->fixedUpdate(PlayerInput{}, kStep);
+    CHECK(worst(picture(grEd, *ed), edBefore) == 0);
+    CHECK(worst(edBefore, still) == 0);
+    CHECK(grEd.shownRegion().empty());  // and no region followed there: the level's own backdrop, as before
+}
+
 TEST_CASE("outremonde decors: the same picture at the top, the middle and the bottom of a tall world; no bare band in a room") {
     Stage& s = stage();
     const Json looks = decors();

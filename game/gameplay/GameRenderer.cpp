@@ -98,12 +98,15 @@ void GameRenderer::showRegion(const std::string& id) {
 }
 
 void GameRenderer::followRegion(const GameWorld& world) {
-    const float now = world.shownTime();
+    // The editor's canvas keeps a still picture of the level's own backdrop, as it always had (its world's shown
+    // time runs, for the objects that move there): the planes at time 0, no region followed.
+    const bool still = world.mode() == WorldMode::Editor;
+    const float now = still ? 0.0f : world.shownTime();
     const float dt = regionClock_ < 0.0f ? 0.0f : std::clamp(now - regionClock_, 0.0f, 0.1f);
     regionClock_ = now;
     regionFade_ = std::min(1.0f, regionFade_ + dt / kRegionFade);
     // Between two rooms (a passage's wall): the last one's region stays.
-    if (const int i = regions_.rooms.empty() ? -1 : regions_.roomAt(world.player().center()); i >= 0)
+    if (const int i = regions_.rooms.empty() || still ? -1 : regions_.roomAt(world.player().center()); i >= 0)
         showRegion(regions_.rooms[static_cast<size_t>(i)].region);
     parallax_.setTime(now);
     for (auto& [id, l] : looks_) l.planes.setTime(now);

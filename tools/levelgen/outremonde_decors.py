@@ -17,6 +17,14 @@ in every room, however high or low in the world. A vertical factor other than 0 
 by (camera - middle of the room) x factor: at most 185 px x factor in a room of 640 px (ROOM_H) seen at 270 px (VIEW_H).
 A plane with no fillAbove / fillBelow must keep covering the view after that move (checked below: SLACK).
 
+    the rule     reference = the middle of the room Nova is in; |move| <= (room height - view height) / 2 x factor
+    a room       (640 - 270) / 2 = 185 px: factor 0.05 -> 9 px, 0.12 -> 22 px, 0.2 -> 37 px, all under the 45 px
+                 of slack of a plane of 360 px ((360 - 270) / 2); 0.24 is the most a plane without fill can take
+    the smallest the hidden nooks of the world as shipped are 80 and 96 px tall, less than the view: (80 - 270) / 2
+                 is negative, the room bounds nothing there. The camera then frames Nova in the nook and the cell of
+                 640 px it is dug beside, so the move stays under the 185 px of that cell: the rooms of 640 px are
+                 the case to design for. Every room of the world as shipped is 640 px tall or such a nook.
+
     python3 tools/levelgen/outremonde_decors.py --check     textures present, materials and styles declared, planes covering
                                                 --json      DECORS, as JSON (tests/test_outremonde_decors.cpp reads it)
 """

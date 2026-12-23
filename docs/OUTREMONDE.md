@@ -222,6 +222,18 @@ un `offset`. Les Conduits et la Forge noyée utilisent 0,05 à 0,2, avec `fillAb
 les Sables creux gardent 0 partout (dessinés ainsi). Un plan de premier plan à `factor[1]` = 1 (la vapeur des Conduits,
 comme les lianes des Racines) est posé dans le monde : son `offset` de −330 le met sous le plafond d'une salle de 640 px.
 
+La règle, en une ligne : **référence = milieu de la salle où est Nova ; déplacement d'un plan ≤ (hauteur de la salle −
+hauteur de la vue) / 2 × `factor[1]`**. Pour une salle : (640 − 270) / 2 = 185 px, soit 9 px à 0,05, 22 px à 0,12 et
+37 px à 0,2, sous les 45 px de marge. Pour la plus petite salle du monde livré, un recoin caché de 80 px (les autres
+font 96 px) : (80 − 270) / 2 est négatif, la salle ne borne rien ; la caméra cadre alors Nova dans le recoin et la
+cellule de 640 px où il est creusé, et le déplacement reste sous les 185 px de cette cellule. Ce sont donc les salles
+de 640 px qu'il faut prévoir ; toutes les salles du monde livré font 640 px de haut ou sont un tel recoin.
+
+**L'éditeur, les aperçus, la pause.** Le canevas de l'éditeur de niveaux garde une image fixe du fond du niveau (plans
+au temps 0, aucune région suivie), comme avant ; un monde construit sans être joué (aperçus, vignettes) est au temps 0.
+Le temps montré n'avance que par les pas joués : la pause, la carte et les écrans de la base ne le font ni avancer ni
+reculer, le fond reprend où il en était.
+
 **Où sont rangés les décors.** `tools/levelgen/outremonde_decors.py` tient, par identifiant de région, le matériau
 des murs, le style des plateformes et les trois champs ci-dessus. Quand une région s'ouvre, le générateur du monde
 l'importe : `DECORS["forge"]["material"]` et `["platform"]` pour ses salles (à la place de `ROCK`, `BRANCH`), et
