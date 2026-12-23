@@ -15,6 +15,7 @@
 
 #include "engine/core/Application.h"
 #include "engine/core/FileUtil.h"
+#include "engine/core/I18n.h"
 #include "engine/core/Paths.h"
 #include "engine/rendering/Text.h"
 #include "game/GameServices.h"
@@ -654,6 +655,65 @@ TEST_CASE("outremonde base: the hand — Interact lays the plot out, or opens th
     CHECK(p.etat.sac.compte("etabli") == 0);
 }
 
+// The ground of the starting plot filled by useful pieces (fountain, bed, display case, two chests: its 8 columns): each
+// one takes Interact in front of it, and the post at the plot's right end still lays the plot out.
+TEST_CASE("outremonde base: a plot full of useful pieces — each answers in front of it, the post still lays the plot out") {
+    if (world().objects.empty()) return;
+    Visite v;
+    Base& b = *v.b;
+    std::vector<std::string> seen;
+    v.w->eventObserver = [&](const std::string&, const std::string& trig) {
+        if (trig == outremonde::kBaseAmenager || trig == outremonde::kBaseCoffre) seen.push_back(trig);
+    };
+    v.sur(2);
+    int x = 0;
+    for (const char* id : {"fontaine", "lit", "vitrine", "cbois", "cfer"}) {
+        v.order(outremonde::poser(v.slot(id), x, 0));
+        CHECK(v.piece(id) != nullptr);
+        if (const Meuble* m = outremonde::meuble(id)) x += m->w;
+    }
+    CHECK(x == b.colonnes());  // not a free cell on the ground
+    // In front of the last chest (the column against the post): the chest.
+    v.sur(b.colonnes() - 1);
+    v.press(Action::Interact);
+    v.step(2);
+    CHECK(seen == std::vector<std::string>({outremonde::kBaseCoffre}));
+    // At the post: the plot itself.
+    v.w->startAt({b.terrain().right() + 2.0f, b.terrain().bottom()});
+    v.step(30);
+    v.press(Action::Interact);
+    v.step(5);
+    CHECK(seen.size() == 2u);
+    if (!seen.empty()) CHECK(seen.back() == outremonde::kBaseAmenager);
+}
+
+TEST_CASE("outremonde base: a reward the full bag refused comes as soon as two slots are free, in the same visit") {
+    if (world().objects.empty()) return;
+    Visite v;
+    Base& b = *v.b;
+    Partie& p = *v.p;
+    if (b.gardiens().empty()) return;
+    const auto [id, kind] = b.gardiens()[0];
+    for (Pile& c : p.etat.sac.cases) c = {"clebronze", 1};
+    CHECK(b.recompenser(*v.w, {id}) == 0);
+    v.step(5);  // still full: it waits
+    CHECK(b.etat.trophees.empty());
+    p.etat.sac.cases[3] = Pile{};  // one slot is not enough for both: nothing is half given
+    v.step(5);
+    CHECK(p.etat.sac.compte("statue") == 0);
+    CHECK(p.etat.sac.compte("plan") == 0);
+    p.etat.sac.cases[9] = Pile{};
+    (void)p.prendModifie();
+    v.step(1);
+    CHECK(p.etat.sac.compte("statue") == 1);
+    CHECK(p.etat.sac.compte("plan") == 1);
+    CHECK(b.etat.trophees == std::vector<std::string>({kind}));
+    CHECK(p.prendModifie());  // to be written in the save at once
+    v.step(5);  // once
+    CHECK(p.etat.sac.compte("statue") == 1);
+    CHECK(b.recompenser(*v.w, {id}) == 0);
+}
+
 // The real game loop (headless): a chest bought, put down and filled as the screens order it, written in the save as
 // it goes, there again on the next visit.
 TEST_CASE("outremonde base: the plot is kept from a visit to the next (headless game loop)") {
@@ -1095,6 +1155,7 @@ struct Ecrans {
         app.onSceneRender = nullptr;
         g.reset();
         app.shutdown();
+        i18n::setLanguage(Language::French);  // (the tests that follow in the same run start in French, as everywhere)
         std::error_code ec;
         std::filesystem::remove(Save::file(), ec);
     }

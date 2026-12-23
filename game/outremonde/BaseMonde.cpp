@@ -135,9 +135,11 @@ void MainEntity::fixedUpdate(GameWorld& w, float) {
     b->veiller(w);
     if (!b->surPlace(w)) return;
     const Player& nova = w.player();
-    // The piece she stands at that does something (the closest); else the plot itself.
+    // The piece she stands at that does something (the closest); else the plot itself — and always the plot at its
+    // post (its right end): on ground filled with useful pieces, the one place left to lay it out or make it grow.
+    const bool auPoteau = nova.center().x >= b->terrain().right() - 6.0f;
     float best = 1.0e9f;
-    for (size_t i = 0; i < b->etat.meubles.size(); ++i) {
+    for (size_t i = 0; !auPoteau && i < b->etat.meubles.size(); ++i) {
         const Pose& p = b->etat.meubles[i];
         const Meuble* m = meuble(p.id);
         if (!m || !*invite(m->usage)) continue;

@@ -355,16 +355,16 @@ bool Base::vendre(GameWorld& w, int slot, int n) {
 
 // ------------------------------------------------------------------ the guardians' rewards, the plot growing
 
-int Base::recompenser(GameWorld& w, const std::set<std::string>& taken) {
+int Base::recompenser(GameWorld& w, const std::set<std::string>& taken, bool again) {
     const Catalogue& cat = partie_.catalogue();
     int given = 0;
-    bool waiting = false;
+    attendus_.clear();
     for (const auto& [id, kind] : gardiens_) {
         if (!taken.contains(id) || std::find(etat.trophees.begin(), etat.trophees.end(), kind) != etat.trophees.end()) continue;
         // Both or nothing: a statue and a plan, each in a slot of its own.
         Conteneur essai = partie_.etat.sac;
         if (essai.ajouter(cat, "statue", 1) != 0 || essai.ajouter(cat, "plan", 1) != 0) {
-            waiting = true;
+            attendus_.insert(id);
             continue;
         }
         partie_.etat.sac = std::move(essai);
@@ -373,11 +373,18 @@ int Base::recompenser(GameWorld& w, const std::set<std::string>& taken) {
     }
     if (given > 0) {
         partie_.marquer();
-        w.hint("Gardien vaincu : une statue et un plan de la base sont dans ton sac, son trophée dans ta vitrine.", 6.0f);
-    } else if (waiting) {
+        // (« une vitrine »: she may not have bought one yet.)
+        w.hint("Gardien vaincu : une statue et un plan de la base sont dans ton sac ; son trophée s'expose dans une vitrine.", 6.0f);
+    } else if (!attendus_.empty() && !again) {
         w.hint("Fais de la place dans ton sac : la récompense d'un gardien vaincu t'attend.", 5.0f);
     }
     return given;
+}
+
+void Base::retenter(GameWorld& w) {
+    if (attendus_.empty()) return;
+    const std::set<std::string> beaten = attendus_;  // (recompenser() fills the set again with who still waits)
+    recompenser(w, beaten, true);
 }
 
 int Base::planEnSac() const {

@@ -4632,7 +4632,7 @@
    ]
   },
   {
-   "fr": "Agrandit le terrain de la base ou débloque un meuble.",
+   "fr": "Agrandit le terrain de ta base : « Aménager », au Seuil.",
    "where": [
     "data/outremonde/objets.json"
    ]
@@ -46879,7 +46879,7 @@
    ]
   },
   {
-   "fr": "Gardien vaincu : une statue et un plan de la base sont dans ton sac, son trophée dans ta vitrine.",
+   "fr": "Gardien vaincu : une statue et un plan de la base sont dans ton sac ; son trophée s'expose dans une vitrine.",
    "where": [
     "game/outremonde/Base.cpp"
    ]
