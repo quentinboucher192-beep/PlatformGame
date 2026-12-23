@@ -1183,6 +1183,35 @@ les tests C++ sur le monde de l'arbre, où seul celui d'`outremonde_kept.txt` é
 14. Une course : 9,4 tuiles par seconde. Double saut : 6,4 tuiles. Un trou sans aide : 10 tuiles au plus.
 15. Tout texte lisible par le joueur a son anglais dans `data/i18n/en.json`.
 
+### Ce que les parcours ont appris
+
+Le solveur prouve ce qu'on lui demande, pas le geste de la salle. Ce qui suit a coûté une salle refaite chacun.
+
+1. **Le solveur ne sait pas attendre** (dans une fosse, sur une souche, sur un quai) et ne quitte pas un porteur pour le rejoindre.
+   Un danger « à laisser passer » se prouve en segments : la course jusqu'à l'abri, puis l'abri jusqu'à la suite avec le danger
+   déjà placé au-dessus (`remplace`). Une salle qui n'existe que par l'attente ne se prouve pas : ne pas l'écrire.
+2. **Il ne revient pas chercher un éclat manqué.** Une ligne d'éclats se prouve par son dernier éclat en étape, l'arrivée au bout ;
+   une longue course, en deux fois par un point de passage.
+3. **Une étape est un nom d'objet** (une lanterne `L.light` suffit). Des coordonnées passent dans `outremonde_preuve.py` mais
+   `outremonde_essai.py` les compte « inconnus ».
+4. **Un éclat est gardé** : le test C++ veut que `LevelAnalyzer` l'atteigne, et il ne connaît ni tyroliennes, ni trajets de
+   plateformes mobiles, ni `beat_platform`, ni aiguilles. La parade : poser le trésor sur une corniche à marchepied (un appui
+   8 tuiles plus bas : le Triple saut y monte, pas le double saut), que la mécanique de la salle sert sans pouvoir.
+5. **`om_objet` et `om_coffre`** reposent à 12 px au-dessus d'un `solid` plein (`y*T - 28`), jamais sur un `oneway` (le générateur
+   s'arrête : « has no floor under it »), et ne touchent aucun autre objet, zones `trigger` comprises.
+6. **Tyrolienne** : départ 1,5 tuile au-dessus du quai et 0,5 au-delà de son bord (on la saisit en quittant le bord), une étape à
+   mi-câble. La cavalière a les pieds 24 px sous le câble : un éclat à moins de 2 tuiles sous lui se prend sans lâcher.
+7. **Porteurs mobiles** : `oneway=True`. Un porteur plein fait traverser Nova (« passe à travers un solide »).
+8. **Les contournements se mesurent en diagonale** : une branche 6 tuiles plus haut à 12 tuiles de côté suffit à un double saut.
+   Doubler de `grip: False` les murs, piliers et toits voisins du trésor, et fermer ce qui le surplombe.
+9. **Un levier sans chrono n'émet que `activate`** ; un mur de ronces arrivé au bout ne repart qu'après une mort (pas d'action de
+   remise à zéro) : ne pas bâtir une salle sur son retour.
+10. **Réserver tout ce qu'on creuse ou pose** (`R.take`, panneau compris) et couvrir chaque panneau et levier d'un `K.calme`,
+    sinon l'essai échoue en « décor sur un levier ou un panneau ».
+11. **Arbre d'essai** : des groupes seulement hors des lignes et colonnes livrées ; garder une référence « halte seule » des tests
+    C++ et juger ses types par la différence. Après `extract.py`, restaurer `tools/i18n/catalog.json` s'il ramène un texte d'autrui.
+12. **Faire relire par un tiers avant de rendre** : la relecture a prouvé dix défauts dans des salles toutes « prouvées ».
+
 ---
 
 [← Retour à L'Outremonde](OUTREMONDE.md)
