@@ -508,7 +508,7 @@ def porte_qui_se_referme(K, R, v):
 # des portes (une sauvegarde relue ne garde que les portes ouvertes : aucun état ne bloque). Le contrôle d'accès ne suit
 # pas un levier qui ferme : _portes_en_bascule_etats parcourt tous les états, ici même.
 
-_PORTES_EN_BASCULE_PLUS_TARD = 99  # « Ponts et rayons » (variante 3) : pas écrite, aucune livraison ne la tire
+# « Ponts et rayons » (variante 3) n'est pas écrite (0 dans `depuis`) : un rayon ne se prouve pas encore comme une porte.
 
 
 def _portes_en_bascule_etats(n, leviers, cible, enfilade=True):
@@ -636,15 +636,13 @@ def _portes_en_bascule_preuves(K, R, levs, places, leviers, portes, depart, suit
         K.preuve(R, "le trésor, l'énigme résolue", via, tresor, remplace=dans(etat))
 
 
-@type_de_salle(depuis=(1, 1, _PORTES_EN_BASCULE_PLUS_TARD, 1, 1), tension=1)
+@type_de_salle(depuis=(1, 1, 0, 1, 1), tension=1)
 def portes_en_bascule(K, R, v):
     """Des leviers qui ouvrent certaines portes et en ferment d'autres : trouver dans quel ordre les tirer pour que le
     chemin du trésor soit ouvert d'un bout à l'autre. 1 : tout sous les yeux ; 2 : un levier enfermé derrière la première
     porte ; 4 : les leviers en bas, les portes à l'étage ; 5 : des portes couchées, plancher fermées, trou ouvertes."""
     if R.cases != (1, 1):
         raise K.Impossible("pensée pour une case")
-    if v == 3:
-        raise K.Impossible("« Ponts et rayons » n'est pas écrite")
     L, F = K.L, R.F
     tire = {"used": True, "oneShot": True}
     if v == 5:
@@ -762,7 +760,7 @@ def _portes_en_bascule_couchees(K, R, tire):
 # Une cache dans la pierre : creuse, mais couverte d'un faux mur (dessiné par-dessus tout, il cache ce qu'elle contient et
 # s'efface quand Nova passe derrière). Aucun mécanisme : chaque variante donne un indice différent à regarder.
 
-_MUR_QUI_MENT_PLUS_TARD = 99  # « La phrase lue ailleurs » (variante 3) : trois salles à la fois, le générateur n'en bâtit qu'une
+# « La phrase lue ailleurs » (variante 3) n'est pas écrite (0 dans `depuis`) : trois salles à la fois, le générateur n'en bâtit qu'une.
 _MUR_QUI_MENT_SECRET = "Le mur mentait : une cache dans la pierre !"
 
 
@@ -802,15 +800,13 @@ def _mur_qui_ment_lampe(K, x, y_plafond, allumee=True):
         K.L.light(x, y_plafond + 1.5, "#ffd98a", 60, 0.1)
 
 
-@type_de_salle(depuis=(1, 1, _MUR_QUI_MENT_PLUS_TARD, 1, 1), tension=1)
+@type_de_salle(depuis=(1, 1, 0, 1, 1), tension=1)
 def mur_qui_ment(K, R, v):
     """Une cache derrière un mur qu'on traverse. 1 : la trace (un éclat à moitié pris dans la pierre, une lueur sans
     source) ; 2 : l'intrus (quatre niches, une seule diffère) ; 4 : le passeur (une créature entre dans la pierre et en
     ressort) ; 5 : l'étage trop court (deux couloirs aux mêmes lampes, celui du bas s'arrête deux lampes plus tôt)."""
     if R.cases != (1, 1):
         raise K.Impossible("pensée pour une case")
-    if v == 3:
-        raise K.Impossible("« La phrase lue ailleurs » n'est pas écrite")
     L, F = K.L, R.F
     if v == 1:
         # Un bloc de roche contre le mur : rien ne le distingue, sauf un éclat pris à moitié dans sa face et une lueur dedans.
@@ -897,7 +893,7 @@ def mur_qui_ment(K, R, v):
 #   et le circuit d'avant (un circuit qui en commande un autre lui donne une entrée sans nom). Fouler 1 remet tout à zéro.
 # Le contrôle d'accès ne suit pas ce qui ferme : la logique se prouve ici (_code_des_cristaux_ordre), le chemin par le solveur.
 
-_CODE_DES_CRISTAUX_PLUS_TARD = 99  # « L'indice ailleurs » (variante 3) : la fresque est dans la salle voisine, deux salles à la fois
+# « L'indice ailleurs » (variante 3) n'est pas écrite (0 dans `depuis`) : la fresque est dans la salle voisine, deux salles à la fois.
 _CODE_DES_CRISTAUX_FIGE = {"props": {"used": True, "oneShot": True}}
 _CODE_DES_CRISTAUX_FLEURS = ("mushroom_small", "mushroom_tall", "glow_fern", "glow_flowers", "crystal_cluster")
 
@@ -973,7 +969,7 @@ def _code_des_cristaux_marque(K, px, y, allume):
         L.decor("rock_small", px, y, "bg_decor")
 
 
-@type_de_salle(depuis=(1, 1, _CODE_DES_CRISTAUX_PLUS_TARD, 1, 1), tension=1)
+@type_de_salle(depuis=(1, 1, 0, 1, 1), tension=1)
 def code_des_cristaux(K, R, v):
     """Un code donné par le décor, à recopier. 1 : le miroir (les cristaux d'un côté de l'axe, les leviers de l'autre) ;
     2 : l'ordre des cloches (quatre dalles à fouler dans l'ordre que disent les fleurs) ; 4 : le faux modèle (deux
@@ -981,8 +977,6 @@ def code_des_cristaux(K, R, v):
     leviers sont rangés par hauteur, un coin dit quelle fleur vaut quelle hauteur)."""
     if R.cases != (1, 1):
         raise K.Impossible("pensée pour une case")
-    if v == 3:
-        raise K.Impossible("« L'indice ailleurs » n'est pas écrit")
     L, F = K.L, R.F
     if v == 1:
         cols, x, s = _mur_qui_ment_bloc(K, R, 34, 11)
