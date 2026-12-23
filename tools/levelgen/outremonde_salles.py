@@ -706,7 +706,9 @@ def portes_en_bascule(K, R, v):
 def _portes_en_bascule_couchees(K, R, tire):
     """La variante 5 : une tour à deux étages. Chaque étage a un plancher escamotable (une porte couchée : fermée, on
     marche dessus) et, cinq tuiles plus haut, une trappe dans une dalle (ouverte, on passe). Dix tuiles sans rien : trop haut
-    même pour le Triple saut, et les parois ne donnent pas prise. Il faut donc planchers FERMÉS et trappes OUVERTES."""
+    même pour le Triple saut, et les parois ne donnent pas prise. Il faut donc planchers FERMÉS et trappes OUVERTES. Limite
+    connue : le Dash visé vers le haut franchit ces dix tuiles (aucune hauteur n'y résiste). Qui l'a se passe des planchers,
+    pas des trappes : l'énigme reste, plus courte, et le tirage laisse toujours une trappe fermée au départ."""
     L, F, larg, haut = K.L, R.F, 10, 24
     for cote in random.sample("we", 2):
         s = 1 if cote == "w" else -1
@@ -749,7 +751,9 @@ def _portes_en_bascule_couchees(K, R, tire):
                             "Il te faut des planchers pour monter et des trous pour passer.")
     K.calme(R, min(devant(9), devant(12)), F - 3, max(devant(9), devant(12)), F)
     K.calme(R, t0, F - haut, t0 + larg, F)
-    K.reussie(R, fin, "enter", retirer=portes, changer=dict.fromkeys(levs, tire))
+    # La salle réussie, les trappes s'en vont et les planchers restent fermés : un trésor laissé se reprend plus tard.
+    K.reussie(R, fin, "enter", retirer=[portes[1], portes[3]],
+              changer={**dict.fromkeys(levs, tire), portes[0]: {"open": False}, portes[2]: {"open": False}})
     places = [(devant(2.5 + 2.5 * i), F) for i in range(3)]
     _portes_en_bascule_preuves(K, R, levs, places, leviers, portes, depart, suite, tresor[0], via=(devant(2), F))
     K.sans(R, levs, tresor)
@@ -855,7 +859,7 @@ def mur_qui_ment(K, R, v):
         if R.balise is not None and abs(x(9) - R.balise) < 6 + 18:
             raise K.Impossible("la bête passerait trop près de la balise")
         gain = _portes_en_bascule_gain(K, R, ["eclats", "coeur"])
-        K.fiche(R, recompense=gain)
+        K.fiche(R, mecanique="sous_plateformes", recompense=gain)
         y = F - 10
         L.solid(*cols(0, 18)[:1], y, cols(0, 18)[1], y + 1, K.ROCK)  # la corniche
         L.solid(*cols(0, 9)[:1], y - 7, cols(0, 9)[1], y - 6, K.ROCK)  # le dessus de la masse
@@ -868,7 +872,7 @@ def mur_qui_ment(K, R, v):
         # Deux couloirs l'un sur l'autre, des lanternes tous les quatre pas. Celui du bas s'arrête deux lanternes plus tôt.
         cols, x, s = _mur_qui_ment_bloc(K, R, 36, 13)
         gain = _portes_en_bascule_gain(K, R, ["coeur", "eclats"])
-        K.fiche(R, recompense=gain)
+        K.fiche(R, mecanique="sous_plateformes", recompense=gain)
         long = 26
         L.solid(*cols(0, long)[:1], F - 10, cols(0, long)[1], F - 9, K.ROCK)  # le toit
         L.solid(*cols(0, long)[:1], F - 5, cols(0, long)[1], F - 4, K.ROCK)   # entre les deux
@@ -895,7 +899,7 @@ def mur_qui_ment(K, R, v):
 
 # « L'indice ailleurs » (variante 3) n'est pas écrite (0 dans `depuis`) : la fresque est dans la salle voisine, deux salles à la fois.
 _CODE_DES_CRISTAUX_FIGE = {"props": {"used": True, "oneShot": True}}
-_CODE_DES_CRISTAUX_FLEURS = ("mushroom_small", "mushroom_tall", "glow_fern", "glow_flowers", "crystal_cluster")
+_CODE_DES_CRISTAUX_FLEURS = ("mushroom_small", "mushroom_cluster", "glow_fern", "glow_flowers", "crystal_cluster")  # 2 tuiles de haut au plus
 
 
 def _code_des_cristaux_ordre(n):
@@ -989,7 +993,7 @@ def code_des_cristaux(K, R, v):
         L.light(x(22), F - 3, "#ffd98a", 50, 0.1)
         for i, u in enumerate(us):
             _code_des_cristaux_marque(K, x(44 - u), F, i in bons)
-        L.sign(x(10.5), F, "Le pilier est un miroir. D'un côté les cristaux, de l'autre leurs leviers : tire ceux qui font face à un cristal allumé, et seulement ceux-là.")
+        L.sign(x(10), F, "Le pilier est un miroir. D'un côté les cristaux, de l'autre leurs leviers : tire ceux qui font face à un cristal allumé, et seulement ceux-là.")
     elif v == 2:
         cols, x, s = _mur_qui_ment_bloc(K, R, 27, 15)
         gain = _portes_en_bascule_gain(K, R, ["cle", "objet"])
@@ -1047,7 +1051,7 @@ def code_des_cristaux(K, R, v):
             _code_des_cristaux_marque(K, x(11.5 + 10.0 * i / (n_faux - 1)), hautes[1], a)
         L.oneway(*cols(22, 25), F - 3, K.BRANCH)                    # pour monter les voir de près
         L.oneway(*cols(22, 25), F - 7, K.BRANCH)
-        L.sign(x(10.5), F, "Deux fresques, deux codes : l'une ment. Compte ses marques, compte les leviers : la menteuse se trompe aussi sur cette salle. Recopie l'autre.")
+        L.sign(x(10), F, "Deux fresques, deux codes : l'une ment. Compte ses marques, compte les leviers : la menteuse se trompe aussi sur cette salle. Recopie l'autre.")
     else:
         cols, x, s = _mur_qui_ment_bloc(K, R, 33, 16)
         gain = _portes_en_bascule_gain(K, R, ["cle", "objet"])
@@ -1067,7 +1071,7 @@ def code_des_cristaux(K, R, v):
         for n, i in enumerate(random.sample(sorted(bons), len(bons))):
             L.decor(fleurs[i], x(2.5 + 2 * n), F - 12, "bg_decor")
         L.light(x(4.5), F - 13.5, "#9ae6ff", 60, 0.14)
-        L.sign(x(10.5), F, "La fresque, tout en haut au-dessus de la chambre, parle en fleurs. Dans le coin, chaque fleur est posée à sa hauteur : tire les leviers qui sont à la hauteur des fleurs de la fresque, et seulement ceux-là.")
+        L.sign(x(10), F, "La fresque, tout en haut au-dessus de la chambre, parle en fleurs. Dans le coin, chaque fleur est posée à sa hauteur : tire les leviers qui sont à la hauteur des fleurs de la fresque, et seulement ceux-là.")
     K.tiers(R, top_limit=F - 12)
 
 
@@ -1120,22 +1124,26 @@ def caisse_porteuse(K, R, v):
         cols, x, s = _mur_qui_ment_bloc(K, R, 31, 11)
         gain = _portes_en_bascule_gain(K, R, ["cle", "objet"])
         K.fiche(R, recompense=gain)
-        roc(0, 5, F - 7, F - 6)                                     # le toit de la chambre du trésor
-        roc(21, 30, F - 7, F - 6)                                   # celui de la cellule
-        roc(29, 30, F - 6, F)                                       # son mur du fond
-        d_tresor, d_cellule = porte(4), porte(21)
+        # Toute paroi est DOUBLE : la caisse portée dépasse Nova de 11 px de chaque côté, et lancée tout contre une paroi
+        # d'une tuile elle la traverse (le moteur ignore ce qu'elle chevauche déjà). La seconde épaisseur l'arrête.
+        roc(0, 6, F - 7, F - 6)                                     # le toit de la chambre du trésor
+        roc(20, 31, F - 7, F - 6)                                   # celui de la cellule
+        roc(29, 30, F - 6, F)                                       # son mur du fond,
+        roc(30, 31, F - 6, F)                                       # en deux épaisseurs
+        d_tresor, d_cellule = [porte(4), porte(5)], [porte(20), porte(21)]
         ou = L.circuit(x(25.5), F - 10, d_cellule, need=1)          # la cellule s'ouvre par l'une OU l'autre dalle
         p1 = _caisse_porteuse_dalle(K, R, cols, 13, 15, circuits=[ou])
-        p2 = _caisse_porteuse_dalle(K, R, cols, 22, 29, portes=[d_tresor], circuits=[ou])
+        p2 = _caisse_porteuse_dalle(K, R, cols, 22, 29, portes=d_tresor, circuits=[ou])
         caisse = L.carry_block(cols(8, 10)[0], F)
         tresor = _portes_en_bascule_tresor(K, x(2), F, gain, "cleargent" if gain == "cle" else "gfiole")
         fin = L.trigger(*cols(3, 4)[:1], F - 6, cols(3, 4)[1], F)
-        K.reussie(R, fin, "enter", retirer=[d_tresor])
+        K.reussie(R, fin, "enter", retirer=d_tresor)
         L.sign(x(18), F, "Une dalle n'ouvre que tant qu'on pèse dessus. Tu n'as qu'une caisse pour deux dalles : laquelle tiens-tu toi-même ?")
         for p in K.passages(R):
             K.preuve(R, "jusqu'à la caisse depuis " + p, p, (x(11), F))
         K.preuve(R, "la caisse lancée dans la cellule, le trésor", (x(11), F), tresor[0])
         K.sans(R, [p1, p2], tresor)
+        K.sans(R, [p1], tresor)                                     # sans la première dalle, pas de seconde
     else:
         # Un couloir bas (2 tuiles : on y court, on n'y saute pas) où file un rayon mortel, à hauteur de cheville. L'œil est
         # dehors, devant la bouche. La caisse lancée contre le linteau retombe devant la bouche et met tout le couloir à
@@ -1145,18 +1153,20 @@ def caisse_porteuse(K, R, v):
         K.fiche(R, recompense=gain, mortelle=True)
         roc(0, 16, F - 5, F - 2)                                    # la masse au-dessus du couloir
         roc(19, 20, F - 4, F - 2)                                   # le linteau ; entre les deux, le puits
-        rayon = L.laser(x(22.5), F - 0.75, 24, rotation=180 if s > 0 else 0, on=1.0, off=0.0)
-        K.objet(rayon)["props"]["damage"] = 99
+        # Deux rayons, à 12 et à 5 px du sol : sous le premier seul, une glissade enchaînée au Dash passerait.
+        rayons = [L.laser(x(22.5), F - h, 24, rotation=180 if s > 0 else 0, on=1.0, off=0.0) for h in (0.75, 0.3)]
+        for r in rayons:
+            K.objet(r)["props"]["damage"] = 99
         L.light(x(22.5), F - 1, "#ff6a5a", 40, 0.12)
-        caisse = L.carry_block(cols(26, 28)[0], F)
+        caisse = L.carry_block(cols(24, 26)[0], F)                  # à moins de 7 tuiles du linteau : tout lancer le touche
         tresor = _portes_en_bascule_tresor(K, x(2.5), F, gain, n=8)
         fin = L.trigger(*cols(5, 6)[:1], F - 2, cols(5, 6)[1], F)
-        K.reussie(R, fin, "enter", retirer=[rayon])
+        K.reussie(R, fin, "enter", retirer=rayons)
         # Le panneau est loin de l'endroit d'où on lance : à portée, c'est lui qu'Interagir choisirait, pas la caisse portée.
         L.sign(x(30.5), F, "Ce rayon tue. Lance la caisse contre le mur, devant la bouche du couloir : elle coupe le rayon. Passe par-dessus, puis descends par le puits.")
         for p in K.passages(R):
-            K.preuve(R, "jusqu'à la caisse depuis " + p, p, (x(29), F))
-        K.preuve(R, "la caisse lancée devant la bouche, le fond du puits", (x(29), F), (x(17.5), F), mode="NO_DAMAGE")
+            K.preuve(R, "jusqu'à la caisse depuis " + p, p, (x(27.5), F))
+        K.preuve(R, "la caisse lancée devant la bouche, le fond du puits", (x(27.5), F), (x(17.5), F), mode="NO_DAMAGE")
         K.preuve(R, "le trésor, la caisse devant la bouche", (x(26), F), tresor[0], mode="NO_DAMAGE",
                  remplace=[_caisse_porteuse_posee(K, caisse, cols, 20)])
     K.tiers(R, top_limit=F - 12)
@@ -1183,7 +1193,8 @@ def tresor_sous_verre(K, R, v):
     cols, x, s = _mur_qui_ment_bloc(K, R, 13, 9)
     gain = _portes_en_bascule_gain(K, R, ["coeur", "objet"])
     K.fiche(R, recompense=gain)
-    pouvoir = random.choice(sorted(_TRESOR_SOUS_VERRE_TEXTES))
+    # Derrière un mur de cristal, Nova a déjà le Dash : la réponse serait dans sa poche. Là, seule l'Onde manque encore.
+    pouvoir = "wave" if K.zone(R.id) else random.choice(sorted(_TRESOR_SOUS_VERRE_TEXTES))
     toit = L.solid(*cols(0, 7)[:1], F - 7, cols(0, 7)[1], F - 5, K.ROCK)
     K.objet(toit)["props"]["grip"] = False
     barriere = L.gate(cols(5, 7)[0], F - 5, 2, 5, pouvoir)
