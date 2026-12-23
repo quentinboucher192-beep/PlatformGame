@@ -1,6 +1,6 @@
 [← Retour à l'accueil (README)](../README.md)
 
-# L'Outremonde (2.191 : le socle ; 2.192 : son bestiaire, les vies et les objets)
+# L'Outremonde (2.191 : le socle ; 2.192 : son bestiaire, les vies et les objets ; 2.193 : les formes)
 
 Le monde caché derrière le **portail** de la carte des planètes. Ce n'est pas un niveau à finir : c'est un
 grand monde fait de **salles**, à explorer librement. Le but est d'en visiter le plus possible ; tout ce qu'on
@@ -18,16 +18,16 @@ Pour le lancer directement (essais, captures) :
 SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --headless --user-dir /tmp/essai --outremonde --frames 240 --shot 230:/tmp/essai/salle.png
 ```
 
-## Ce que contient le socle (étape 1)
+## Ce que contient le monde
 
 | Élément | Aujourd'hui |
 |---|---|
-| Salles | 59 : le Seuil, 48 salles, 7 salles cachées, 2 sanctuaires, l'antre du gardien |
+| Salles | 65 : le Seuil, 48 salles, 7 salles cachées, 2 sanctuaires, l'antre du gardien, et les 6 recoins que seule Mini atteint |
 | Régions | Le Seuil (le point de départ) et Les Racines suspendues |
 | Pouvoirs | Aucun au départ ; l'**Onde énergétique** dans la troisième salle après le Seuil (`r2_1`, 2.193), puis le **Dash** et le **Triple saut**, chacun dans un sanctuaire |
 | Ce qu'ouvrent les pouvoirs | L'Onde n'ouvre rien (elle frappe de loin) ; le Dash casse les 6 murs de cristal ; le Triple saut atteint les 7 corniches hautes |
 | Balises | 12 (une à trois salles au plus de n'importe quelle salle) |
-| Cœurs de cristal | 7 (salles cachées, corniches, antre du gardien) |
+| Cœurs de cristal | 9 (salles cachées, corniches, antre du gardien, et deux recoins de Mini) |
 | Gardien | L'Aïeule-Racine, au fond des Racines |
 
 ## Les règles
@@ -37,7 +37,7 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
 * **Une salle réussie reste réussie** : ses portes restent ouvertes, son embuscade ne recommence pas, son levier reste tiré, et
   sa récompense, si elle a été laissée, est encore là. Cela vaut après une vie perdue, après « Recommencer » et à la visite
   suivante. Une salle finie pendant que Nova tombe ne compte pas, sauf si elle finit par un gardien, qui, vaincu, ne revient
-  pas. Les 59 salles de la première livraison n'ont pas de fin.
+  pas. Les 65 salles déjà livrées n'ont pas de fin.
 * **Ce qui revient à chaque visite** : les ennemis ordinaires et les orbes de soin.
 * Le **cœur de cristal de l'antre** n'apparaît qu'une fois la gardienne vaincue (objet `hidden`, montré par son
   événement `bossDefeated`) ; s'il n'a pas été pris, il est encore là à la visite suivante (`apply`, `game/outremonde/Outremonde.cpp`).
@@ -59,6 +59,8 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
 |---|---|
 | `tools/levelgen/outremonde.py` | Le générateur : la grille de salles, les liens, le contenu de chaque salle |
 | `tools/levelgen/outremonde_salles.py` | Les types de salles du catalogue ([OUTREMONDE_SALLES.md](OUTREMONDE_SALLES.md)) pour les livraisons suivantes : le registre, le tirage, les règles, les types |
+| `tools/levelgen/outremonde_formes.py` | Les passages de Mini, posés après tout le reste (« Les formes de Nova ») |
+| `tools/levelgen/outremonde_essai.py` | L'essai « agrandir le monde » : une salle ajoutée dans chaque case voisine, puis plusieurs livraisons de suite, sur des copies ; rien de livré ne doit bouger, les salles typées à l'octet près |
 | `tools/levelgen/outremonde_preuve.py` | La preuve qu'une salle se traverse et se réussit, dans un arbre d'essai hors du dépôt ([« Prouver une salle »](OUTREMONDE_SALLES.md)) |
 | `data/outremonde/outremonde.json` | Le monde généré (ne pas l'éditer à la main) ; `metadata.outremonde` liste régions et salles |
 | `game/outremonde/Outremonde.h/.cpp` | Les salles (`Layout`), la sauvegarde (`Save`), le monde tel que la sauvegarde le fait (`apply`) |
@@ -98,7 +100,8 @@ Les sauvegardes désignent les salles et les objets gardés par leur nom : agran
    générateur s'arrête. Le lancer sans option : il n'écrit rien si un nom livré disparaît, ni si un coffre, une clé ou
    l'Épicerie livrés n'ont plus leur place (plus de sol dessous, quelque chose dessus). Il affiche les coffres et les
    clés tirés pour les salles nouvelles. Avant et après : `python3 tools/levelgen/outremonde_essai.py` (il ajoute une
-   salle dans chaque case voisine, sur des copies, et vérifie que rien de livré ne bouge).
+   salle dans chaque case voisine, sur des copies, et vérifie que rien de livré ne bouge ; ce que prouve chaque essai est en
+   tête du fichier).
 2. **À chaque livraison** : copier la grille à la fin de `DELIVERED` (une grille par livraison, jamais modifiée
    ensuite), relancer sans option et copier l'entrée affichée (« release N, for LIVRES ») dans `LIVRES` de
    `tools/levelgen/outremonde_om_objets.py` (jamais modifiée ensuite non plus), puis relancer avec `--freeze`, refusé
@@ -141,21 +144,23 @@ de sol libre pour les replacer si elle est redessinée : le générateur s'arrê
 place libre. Si elle n'en a pas, la salle nouvelle s'accroche ailleurs, ou le générateur s'arrête (« no way into »). Elle ne reçoit pas
 de coffre ni de clé tirés au sort.
 
-**Six cases sont impossibles seules** autour du monde de la 2.191 : `r-6_3`, `r-3_6`, `r-1_7`, `r1_7`, `r2_7` et `r3_7`.
-Elles ne touchent que des salles cachées ou l'antre, qui sont des culs-de-sac : une salle nouvelle ne s'y accroche jamais.
+**Douze des 27 cases voisines sont impossibles seules.** Six sont réservées pour toujours aux recoins de Mini (« Ce que Mini ouvre
+dans le monde ») : aucune salle n'y ira jamais. Les six autres, `r-6_3`, `r-3_6`, `r-1_7`, `r1_7`, `r2_7` et `r3_7`, ne touchent que
+des salles cachées ou l'antre, qui sont des culs-de-sac : une salle nouvelle ne s'y accroche jamais.
 Elles deviennent possibles en ajoutant aussi une voisine reliée au reste (par exemple `r-5_4` et `r-6_4` pour `r-6_3`).
 
-**Les éclats d'une salle redessinée** : une salle livrée sans type qui reçoit une porte ou un trou est redessinée. Elle garde au
-moins autant d'éclats, et tous leurs noms, mais certains (6 à 12 dans les essais d'une salle ajoutée) changent de place
-dans la salle : leur nom ne dit plus leur position. Le compte du joueur reste juste. Cœurs, tablettes, balises, gardien,
+**Les éclats d'une salle redessinée** : une salle livrée sans type qui reçoit une porte ou un trou est redessinée. Elle garde tous
+ses noms d'éclats, ceux qui manquent étant rendus au sol (ceux des cages de Mini, posés à part, ne bougent pas), mais certains
+(6 à 12 dans les essais d'une salle ajoutée) changent de place dans la salle : leur nom ne dit plus leur position.
+Le compte du joueur reste juste. Cœurs, tablettes, balises, gardien,
 coffres et clés ne bougent pas.
 
 **Les coffres à clés et leurs clés** : ceux qui sont livrés sont écrits dans `LIVRES` (salle, colonne, sorte, butin) et
 posés tels quels, pour toujours ; l'Épicerie et son panneau aussi (`ETAL`, `PANNEAU`). Seules les salles d'une
 livraison nouvelle en reçoivent d'autres : à peu près une salle sur trois a un coffre (il faut au moins deux salles
 nouvelles), et chaque coffre a sa clé dans la même livraison. Aucun nouveau fragment de réceptacle : les quatre du
-monde font un cœur. Une salle redessinée garde ces places libres, et un trou ajouté s'ouvre à côté ; si une place
-livrée ne peut plus exister, le générateur s'arrête et la nomme.
+monde font un cœur. Une salle redessinée garde ces places libres, comme celles des cages et des entrées des
+passages de Mini, et un trou ajouté s'ouvre à côté ; si une place livrée ne peut plus exister, le générateur s'arrête et la nomme.
 
 ### La sauvegarde
 
@@ -218,12 +223,13 @@ partir (« Retour à la carte » pendant la chute) part. La simulation n'est pas
    rien ; une sauvegarde d'avant la 2.193 l'y trouve aussi), et rien de ce qui est gardé n'est hors d'atteinte
    (ce que seule une forme atteint est vérifié à part, voir « Les formes de Nova ») ;
 7. dans la vraie boucle du jeu, ce qui est trouvé est gardé d'une visite à la suivante ; une chute ramène Nova
-   vivante à la dernière balise, et quitter pendant la chute quitte bien.
+   vivante à la dernière balise, et quitter pendant la chute quitte bien ;
 8. `tools/levelgen/outremonde_kept.txt` liste exactement ce que les sauvegardes peuvent nommer dans ce monde
-   (objets gardés et balises) : une livraison sans `--freeze`, ou une liste vidée, est refusée.
+   (objets gardés et balises) : une livraison sans `--freeze`, ou une liste vidée, est refusée ;
 9. une salle réussie le reste : levier inerte et passage libre, porte fermée sinon ;
 10. portes fermées comptées comme des murs, ce qui est atteint ouvre le reste : toutes les balises et tous les passages sont
-    atteints sans rien ouvrir (« une énigme garde un trésor, jamais le passage »), et tout ce qui est gardé finit par l'être ;
+    atteints sans rien ouvrir (« une énigme garde un trésor, jamais le passage »), et tout ce qui est gardé finit par l'être
+    (les passages de Mini à part, comme au point 6) ;
 11. chaque fin de salle peut arriver, ce qu'elle change existe, et, toutes les salles réussies, tout ce qui est gardé reste
     atteint. Ces deux contrôles sont généreux : un refus est sûr pour les mécaniques qu'ils connaissent, « atteint » ne prouve
     rien (la preuve, c'est `outremonde_preuve.py`).
@@ -464,7 +470,6 @@ Conteneurs : 0 le sac, 1 le coffre ouvert devant Nova (`Partie::coffreOuvert`, q
 | `ui/screens/OutremondeHud.h` | le haut de l'écran |
 | `ui/screens/OutremondeScreens.h` | l'onglet « Sac » de la pause, l'écran d'une boutique |
 | `tools/levelgen/outremonde_om_objets.py` | coffres, clés et Épicerie (ceux qui sont livrés, écrits dans `LIVRES`, et le tirage des livraisons à venir), posés après tout le reste, à l'écart des créatures du sol (rien d'autre ne bouge, sauf le décor derrière l'étal, retiré) |
-| `tools/levelgen/outremonde_essai.py` | l'essai « agrandir le monde » : une salle ajoutée dans chaque case voisine, puis plusieurs livraisons de suite, sur des copies ; rien de livré ne doit bouger, les salles typées à l'octet près |
 
 La mort : `Partie` retire la vie dès que Nova tombe (quitter pendant la chute ne l'évite pas : à la dernière vie,
 `GameScene::outremondeSave` efface la balise dès la première sauvegarde, et la visite suivante part du Seuil) ; la relance
@@ -504,6 +509,7 @@ sauvegarde les garde telles quelles (`tenues`).
 ancienne, hostile), les ordres portés par les entrées, cœurs/vies/bourse (100 éclats, vie perdue, dernière vie,
 sac repris, plume du phénix), le monde construit (une clé par coffre, rien qui ne marche pas), coffre et
 boutique en jeu, et la vraie boucle du jeu d'une visite à la suivante.
+
 ## Les formes de Nova (étape 3)
 
 Dans l'Outremonde, Nova change de forme. Une forme, c'est un passage qu'elle ouvre et une limite qu'elle
@@ -578,8 +584,10 @@ Les passages livrés sont **figés** dans `tools/levelgen/outremonde_formes_livr
 cachées) et refaits tels quels à chaque génération : le monde peut grandir sans les déplacer, les sauvegardes
 nomment ce qu'il y a derrière. Les **six cases des recoins sont réservées** (`r4_0`, `r-4_1`, `r-5_2`, `r6_2`,
 `r6_5`, `r4_6`, comptées depuis le Seuil) : une salle posée dans l'une d'elles avalerait le recoin, le générateur
-s'arrête donc (« cell … is kept for the delivered recoin ») et `outremonde_essai.py` compte ce refus comme attendu. Sans ce fichier ils sont tirés ; `outremonde.py --freeze` l'écrit à la sortie qui
-les livre et inscrit leurs identifiants dans `outremonde_kept.txt`. Ne jamais le retoucher à la main.
+s'arrête donc (« cell … is kept for the delivered recoin ») et `outremonde_essai.py` compte ce refus comme attendu. Une salle
+redessinée n'ouvre ni porte ni trou et ne pose rien devant une entrée ou une cage. Sans ce fichier ils sont tirés ;
+`outremonde.py --freeze` l'écrit à la sortie qui les livre et inscrit leurs identifiants dans
+`outremonde_kept.txt`. Ne jamais le retoucher à la main.
 
 **Les salles ajoutées ensuite** (les Conduits, les Sables…) auront leurs propres recoins, tirés par
 `outremonde_formes.py` (`_draw_more`) après les passages livrés, qui ne bougent pas :
@@ -801,8 +809,8 @@ vise 500 heures et environ 4 200 salles), les 17 règles contre la répétition,
 salles de chaque région et l'ordre de construction. Les mêmes données sont dans
 [media/outremonde_salles.json](media/outremonde_salles.json) ; `python3 tools/docs/outremonde_salles_page.py
 docs/media/outremonde_salles.json docs/media/outremonde_salles.html` refait la page de présentation. Aucune salle du
-catalogue n'est encore dans le jeu (deux types, `halte` et `porte_qui_se_referme`, sont écrits et prouvés) : le monde livré n'a que cinq modèles de salle ordinaire ; les salles déjà livrées
-restent telles quelles, les types arrivent par des salles nouvelles.
+catalogue n'est encore dans le jeu (deux types, `halte` et `porte_qui_se_referme`, sont écrits et prouvés) : le monde livré n'a
+que cinq modèles de salle ordinaire. Les salles déjà livrées restent telles quelles, les types arrivent par des salles nouvelles.
 
 **Le vif et les armures** (concept validé par le joueur le 22 décembre 2026, décisions de la première livraison) : [OUTREMONDE_VIF.md](OUTREMONDE_VIF.md)
 
@@ -833,7 +841,7 @@ Les étapes avancent en même temps, chacune dans son coin, sur la même branche
 * Une copie d'une créature faite dans l'éditeur d'entités ne garde ni la vitesse de l'onde d'un « slam » ou d'un
   « leap », ni l'annonce d'une « rain » (`AttackDef::toJson`, comme pour les autres boss) : les créatures du jeu,
   elles, ne sont pas touchées.
-* Pas encore de formes ni de base ; une seule boutique (l'Épicerie), qui ne vend pas encore la corde ni la
+* Pas encore de base ; une seule boutique (l'Épicerie), qui ne vend pas encore la corde ni la
   friandise. Les objets qui ne marchent pas encore ne se trouvent nulle part (tableau « Les objets »).
 * Les coffres de la base, le coffre lié, la revente et « Jeter » sont prévus dans le modèle, pas exposés.
 * Les ordres donnés depuis la pause ou une boutique ne sont pas enregistrés dans un replay (l'Outremonde n'en

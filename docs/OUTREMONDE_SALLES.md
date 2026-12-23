@@ -8,7 +8,7 @@
 
 Un type est **une chose à faire**, pas un décor : la région donne le décor, les créatures et la mécanique ; le type donne le but et le geste. Aujourd'hui les cinq modèles de salle ordinaire font presque tous faire la même chose : monter des branches et prendre des éclats.
 
-**Source** : fusion des 59 types des quatre propositions, avec les deux inventaires. Les objets cités sont comparés au registre `EntityFactory.cpp`. Lecture du code seulement : rien n'a été joué ni compilé ; durées et difficultés sont des visées.
+**Source** : fusion des 59 types des quatre propositions, avec les deux inventaires. Les objets cités sont comparés au registre `EntityFactory.cpp`. Fiches écrites en lisant le code : durées et difficultés sont des visées, seuls les deux types écrits sont passés au solveur (section 8).
 
 ## 1. Vue d'ensemble
 
@@ -681,7 +681,7 @@ Le générateur refuse d'écrire le monde si une seule n'est pas tenue. Les sall
 | 13 | Récompense : jamais la même deux salles de suite sur un chemin ; toute impasse finit par une récompense gardée ou un raccourci. | récompenses de deux voisines sur les mêmes chemins ; salles à un seul lien |
 | 14 | Combat : pas d'arène à vagues sur un sol fixe ; au plus 3 salles de combat sur 10 ; au moins 6 passages entre deux salles qui enferment Nova. | part de la famille ; distance entre salles qui ferment des portes |
 | 15 | Créatures : jamais deux fois la même troupe dans les salles de combat d'une région ; ailleurs, jamais la même troupe à moins de huit passages ; chaque créature apparaît d'abord seule. | multiensemble des créatures de chaque salle de combat, comparé dans la région ; pour les autres salles, comparé jusqu'à sept passages |
-| 16 | Jamais bloqué : une énigme garde un trésor, pas le passage ; toute salle se retraverse et se retente ; tout trésor sous verre a sa réponse quelque part dans le monde. | `routesFrom` du test actuel avec les portes FERMÉES (`closedDoors`, à exposer) pour les passages ; ouvertes pour les trésors ; pouvoir ou clé demandés, présents dans le monde |
+| 16 | Jamais bloqué : une énigme garde un trésor, pas le passage ; toute salle se retraverse et se retente ; tout trésor sous verre a sa réponse quelque part dans le monde. | portes FERMÉES pour les passages, ouvertes pour les trésors (`accessOf` dans `tests/test_outremonde.cpp`) ; pouvoir ou clé demandés, présents dans le monde |
 | 17 | Salle cachée : c'est une place, pas un type ; elle suit les mêmes règles et n'a jamais le type de la salle qui la cache. | type de la salle cachée comparé à celui de sa salle mère |
 
 **Où c'est fait** : `tools/levelgen/outremonde_salles.py` (`interdit`, `verifier`) ; ce qui est jugé, affiché ou laissé à l'auteur est dans la section 9, « Ce que le tirage décide ». Quand une salle ne trouve pas de type, on écrit une variante, on ne relâche pas la règle. Une variante se désigne par son type et son numéro, jamais par son titre : « Le relais » et « Le bouclier » reviennent sous plusieurs types.
@@ -897,7 +897,7 @@ Les lignes « Décidé » sont le choix du joueur ; les autres sont retenues tan
 
 ## 8. Ce qui n'est pas vérifié
 
-- Rien n'a été joué : confort, difficulté, durées, lisibilité.
+- Aucun joueur n'a essayé une salle typée : confort, difficulté, durées, lisibilité. Le solveur, lui, a traversé et réussi les deux types écrits, dans des mondes d'essai (section 9, « Prouver une salle »).
 - Le nombre de mécaniques compatibles par type (3, 2, 1) est une hypothèse ; la faisabilité des règles sur un vrai plan de 430 salles aussi : aucun placement n'a été lancé, les distances viennent d'un petit graphe de 59 salles.
 - L'ordre imposé (« L'ordre des cloches ») vient d'un assemblage de circuits lu dans le code, jamais monté.
 - Les 94 nouvelles variantes ont été relues une fois par deux contradicteurs (la joueuse, le moteur) ; 25 ont été refusées et réécrites, puis relues par deux autres : 13 ont encore changé de texte, puis ont été relus une fois par un contrôleur, qui n'a rien joué ; il a fait retoucher quelques mots de deux d'entre eux, « Le duel sur la pointe des pieds » et « Où l'eau s'arrête ». Les portées citées (saut lancé, ricochet, fil attrapé en vol) sont à mesurer.
@@ -910,9 +910,9 @@ Les lignes « Décidé » sont le choix du joueur ; les autres sont retenues tan
 ## 9. Écrire un type de salle
 
 Tout se passe dans `tools/levelgen/outremonde_salles.py`. Un type du catalogue y est **une fonction**, `nom_du_type(K, R, v)` :
-son nom est l'identifiant du catalogue, `K` donne les outils, `R` est la salle, `v` la variante (1 à 3). Elle bâtit la salle
-**entière**, ou lève `K.Impossible("raison")` ; le tirage essaie alors un autre type. Deux modèles sont écrits et prouvés :
-`halte` et `porte_qui_se_referme`.
+son nom est l'identifiant du catalogue, `K` donne les outils, `R` est la salle, `v` la variante (1 à 5). Elle bâtit la salle
+**entière**, ou lève `K.Impossible("raison")` ; le tirage essaie alors un autre type. Deux modèles sont écrits et prouvés,
+chacun dans sa première variante : `halte` et `porte_qui_se_referme`.
 
 ### Le plus court exemple
 
@@ -928,14 +928,16 @@ def mur_qui_ment(K, R, v):
     K.tiers(R, top_limit=R.F - 12)                      # des branches dans la place qui reste
 ```
 
-* `depuis` : la livraison à partir de laquelle existe **chaque variante écrite** ; `(1, 1, 2)` = les variantes 1 et 2 à la
-  livraison 1, la 3 à la 2. La livraison à venir est `len(DELIVERED)` dans `outremonde.py`.
+* `depuis` : la livraison à partir de laquelle existe **chaque variante**, cinq au plus ; `(1, 1, 2)` = les variantes 1 et 2 à la
+  livraison 1, la 3 à la 2. `0` : pas encore écrite ; `(0, 1)` = la 2 seule. **La plus simple s'écrit en premier** : la 1, sauf
+  pour les sept types que nomme la règle 9 (`PREMIERE`). La livraison à venir est `len(DELIVERED)` dans `outremonde.py`.
 * `tension` : 0 repos, 1 calme, 2 effort, 3 pression (elle est dans la fiche du type, plus haut). `combat=True` pour les
   salles de combat.
 * `forme="haute"` ou `forme="large"` : ce type demande au moins deux cases dans ce sens (voir « Les formes »).
 * À l'import, le fichier vérifie que l'identifiant est au catalogue (`docs/media/outremonde_salles.json`) et prévu dans la
-  région. La fréquence est lue là : ne rien recopier. Un type `unique` (le grand repère, l'antre) n'est jamais tiré : rien ne le
-  place encore.
+  région. La fréquence est lue là : ne rien recopier. Une **variante** qui ne va pas dans toutes les régions de son type (fin de la
+  section 4) n'est connue que du texte : la fonction lève `K.Impossible` d'après `K.region(R.id)`. Un type `unique` (le grand repère, l'antre)
+  n'est jamais tiré : rien ne le place encore.
 * **Une fois livré, un type ne bouge plus** : sa fonction, ses tirages, sa ligne de registre, sa fréquence et ses régions au
   catalogue. Une variante ou un type de plus prend le numéro de la livraison à venir.
 
@@ -1021,7 +1023,7 @@ virgules), un champ à part (`doors`, `waves`, `link`, `liquid`), ou un événem
 | Pics, liquide, dégâts | `L.spikes(x0, x1, yg)`, `L.liquid(x0, x1, y0, y1, "acid")` (essayé), `L.obj("damage_zone", [px…], props={"damage": 1, "interval": 0.8, "style": "toxic", "active": True, "visible": True})` | rien | `acid` et `lava` tuent, `water` se nage ; une `damage_zone` n'obéit qu'à `enable`, `disable`, `toggle` |
 | Mur d'épines, marée (essayés) | `L.thorn_wall(x, y0, y1, trajet, speed=70)`, `L.obj("tide", [px, 16, 16], props={"liquid": id, "rise": 96, "speed": 40, "up": False})` | rien | `activate` lance le mur ; `rise` en pixels |
 | Gravité | `L.obj("gravity_zone", [px…], props={"active": True})` | rien | `open`, `close` ; fermer le haut par du plein |
-| Récepteur | `L.receptor(x, yg, cibles)` | `activate`, `deactivate` | demande un tir : vérifier que la région en donne un |
+| Récepteur | `L.receptor(x, yg, cibles)` | `activate`, `deactivate` | demande un tir : l'Onde, prise dans `r2_1`. Le contrôle d'accès des tests C++ l'ouvre dès que la tablette de l'Onde est atteinte |
 | Récompenses | `L.shard`, `L.shards_line(x0, y0, x1, y1, n)`, `L.heart(x, y)`, `L.orb("energy_orb", x, y)`, `L.obj("om_objet", [px, 16, 16], props={"objet": "fiole", "n": 1})`, `L.obj("om_coffre", [px, 32, 32], props={"sorte": "bois", "butin": [["eclat", 20]]})` | `collected` | l'orbe d'énergie revient à chaque visite, le reste jamais. Objets : ceux marqués `"pret": true` dans `data/outremonde/objets.json` |
 | Texte | `L.sign(x, yg, texte)`, `L.secret(x0, y0, x1, y1, texte)` | rien | à traduire |
 
@@ -1031,7 +1033,7 @@ virgules), un champ à part (`doors`, `waves`, `link`, `liquid`), ou un événem
 ### Ce que le tirage décide
 
 Pour chaque salle ordinaire d'une livraison 1 ou plus, de la plus proche du Seuil à la plus lointaine : les types de la région
-qui existent à sa livraison, tirés selon leur fréquence (courant 18, régulier 10, rare 5 ; unique : jamais), ceux qui demandent
+qui existent à sa livraison, tirés selon leur fréquence (courant 30, régulier 20, rare 10 ; unique : jamais), ceux qui demandent
 une grande salle d'abord s'ils en ont une, écartés si une
 règle l'interdit **ici**, essayés l'un après l'autre. Aucun ne va : un des anciens modèles (`ARCHETYPES`), compté et affiché.
 Les distances se comptent en passages.
@@ -1039,21 +1041,21 @@ Les distances se comptent en passages.
 | Règle | Au tirage et à la vérification |
 |---|---|
 | 1 | jamais le même type à 2 passages ou moins |
-| 2 | jamais la même variante à moins de 6 passages |
+| 2 | jamais la même variante à moins de 8 passages |
 | 3 | une signature (type, variante, mécanique) 2 fois au plus ; halte, étal et passage retour exceptés |
-| 4 | un type : 12 % des salles de la région au plus (et 18, 10 ou 5 salles selon sa fréquence) ; une variante : 5 % |
+| 4 | un type : 12 % des salles de la région au plus (et 30, 20 ou 10 salles selon sa fréquence) ; une variante : 3 %. 5 salles par type et 2 par variante passent toujours |
 | 8 | pas deux salles de tension 3 côte à côte ; jamais 4 salles de tension 2 ou 3 de suite |
-| 9 | la première salle d'un type est sa variante 1, non mortelle. « Première » : par livraison, puis par profondeur dans l'arbre des salles ; une boucle peut mener plus tôt à une autre |
+| 9 | la première salle d'un type est sa variante la plus simple (`PREMIERE` ; sinon la 1), non mortelle. « Première » : par livraison, puis par profondeur dans l'arbre des salles ; une boucle peut mener plus tôt à une autre |
 | 12 | une fiche, et la récompense annoncée présente |
 | 13 | pas la même récompense que la salle d'à côté ; une impasse a une récompense |
 | 14 | 3 salles de combat sur 10 au plus ; 6 passages entre deux salles qui enferment (l'antre compte) ; pas de vagues sur un sol fixe |
 | 16 | portes fermées, tous les passages se rejoignent : une énigme garde un trésor, jamais le passage |
 | 5, 6 | affichées ; exigées (18 types, 2 exclusifs) à partir de 150 salles typées dans la région |
-| 7, 11, 15 | affichées seulement : suites sans rien de neuf, repères, troupes de créatures répétées |
+| 7, 11, 15 | affichées seulement : suites sans rien de neuf, repères, salles dont la troupe de créatures est déjà vue |
 
 Les règles 10 (deux mécaniques au plus) et 17 (salles cachées), la fin de la 9 (chaque mécanique d'abord seule) et le reste de
 la 15 ne sont pas jugées : à l'auteur d'y veiller. **La halte** n'est pas tirée : elle vient avec sa balise. Elle échappe aux
-règles 2 et 4 et à l'impasse de la 13 ; une variante déjà vue à moins de 6 passages passe seulement après les autres.
+règles 2 et 4 et à l'impasse de la 13 ; une variante déjà vue à moins de 8 passages passe seulement après les autres.
 
 **Pourquoi mon type n'est-il pas là ?** Le générateur l'affiche : `porte_qui_se_referme, écarté : règle 3 (signature déjà prise
 2 fois) 13, pas de place pour la niche 3`.
@@ -1121,9 +1123,9 @@ python3 tools/levelgen/outremonde_preuve.py tout $S/essai --preuves $S/preuves.j
 python3 tools/levelgen/outremonde_essai.py                                # le type recopié dans le dépôt : rien de livré ne bouge
 ```
 
-`tout` contrôle chaque salle typée et sort en erreur s'il manque une preuve : **l'accès** (les passages se rejoignent sans rien
-ouvrir, tout ce qui est gardé est atteint en ouvrant), **le solveur** (`cosmic_tas`, le vrai jeu) d'un passage à l'autre dans les deux
-sens, **les preuves déclarées**, puis **les `sans`**. Une salle ordinaire se prouve aussi, si `--salles` la nomme : traverser
+`tout` contrôle chaque salle typée et sort en erreur s'il manque une preuve, ou si une salle à récompense n'en déclare aucune :
+**l'accès** (les passages se rejoignent sans rien ouvrir, tout ce qui est gardé est atteint en ouvrant ; ce que seule une forme ouvre est laissé à
+`cosmic_tests "formes"`), **le solveur** (`cosmic_tas`, le vrai jeu) d'un passage à l'autre dans les deux sens, **les preuves déclarées**, puis **les `sans`**. Une salle ordinaire se prouve aussi, si `--salles` la nomme : traverser
 seulement. Une liste qui commence par un nom à tiret s'écrit `--salles=r-1_3,…`.
 
 Pour regarder une salle de près :
@@ -1152,12 +1154,13 @@ python3 $P photo  $S/essai r1_1 $S/r1_1.png                                # la 
 * L'outil prévient quand le solveur n'a pas la simulation du jeu : recompiler `cosmic_tas`, puis refaire l'arbre.
 
 Pour voir son type dans beaucoup de salles, retirer dans l'arbre d'essai les règles 1 à 4 (`K.interdit`). Mesuré sur les 59 salles
-livrées : 154 trajets de porte à porte, tous trouvés, en 11 minutes.
+livrées où Nova entre : 154 trajets de porte à porte, tous trouvés, en 11 minutes.
 
 **La liste avant de rendre un type** : une `K.fiche`, une fin si la salle garde quelque chose derrière une porte, une preuve du trésor
 depuis chaque passage, une avec `marge=0.7` par chrono, un `K.sans` par serrure, `K.calme` sur les commandes, `tout` à 0 manque, et
 les tests C++ sur le monde de l'arbre, où seul celui d'`outremonde_kept.txt` échoue (il attend la livraison) :
-`SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy $S/essai/bin/cosmic_tests "outremonde"` (`arbre` copie aussi `cosmic_tests`).
+`TMPDIR=$S SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy $S/essai/bin/cosmic_tests "outremonde|formes"` (`arbre` copie aussi
+`cosmic_tests` ; `TMPDIR` : deux suites lancées ensemble effaceraient sinon le même dossier d'utilisateur).
 
 ### Les pièges
 

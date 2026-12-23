@@ -84,6 +84,19 @@ class Grid:
 
 
 LIVRES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "outremonde_formes_livres.txt")
+
+
+def livres():
+    """What is released, in pixels from the Seuil's first cell: the names of its shards, and for each passage where Nova stands
+    before it (x, y) and the columns [a, b) (tiles) it keeps free: its mouth, its cage."""
+    if not os.path.exists(LIVRES):
+        return set(), []
+    with open(LIVRES, encoding="utf-8") as f:
+        d = json.load(f)
+    return {"fragment_%d_%d" % (round(x + w / 2), round(y + h / 2)) for o in d["objects"] if o["type"] == "shard" for x, y, w, h in [o["rect"]]}, \
+           [(*q["mouth"], min(q["mouth"][0], q["rect"][0]) / T - 3, max(q["mouth"][0], q["rect"][0] + q["rect"][2]) / T + 3) for q in d["passages"]]
+
+
 _carves = []   # this run's carvings, in order
 _pieces = []   # the solids they made (pieces of the terrain, not objects of a passage)
 
