@@ -23907,6 +23907,10 @@
     "Toucher une balise rend tous les cœurs, et c'est là que Nova revient après une chute.": "Touching a beacon restores all hearts, and it is where Nova comes back after a fall.",
     "Des projectiles qui laissent un nuage brûlant là où ils éclatent.": "Projectiles that leave a burning cloud where they burst.",
     "La voûte se fend : si tu t'éloignes, le désert te tombe dessus !": "The vault is cracking: if you move away, the desert falls on you!",
-    "Nuage {0} s": "Cloud {0} s"
+    "Nuage {0} s": "Cloud {0} s",
+    "Chaque levier ouvre des portes et en ferme d'autres. Trouve dans quel ordre les tirer : le trésor est derrière la dernière.": "Each lever opens some doors and closes others. Work out the order to pull them in: the treasure is behind the last one.",
+    "Un des leviers est enfermé derrière la première porte. Ouvre-la, va le tirer, puis finis dehors, dans le bon ordre.": "One of the levers is locked behind the first door. Open it, go and pull it, then finish outside, in the right order.",
+    "Les portes sont là-haut, hors de vue. Tire un levier, monte voir ce qui a bougé, et retiens ce que chacun ouvre et ferme.": "The doors are up there, out of sight. Pull a lever, climb up to see what moved, and remember what each one opens and closes.",
+    "Ici les portes sont couchées : fermée, une porte est un plancher ; ouverte, c'est un trou. Il te faut des planchers pour monter et des trous pour passer.": "Here the doors lie flat: closed, a door is a floor; open, it is a hole. You need floors to climb on and holes to pass through."
   }
 }

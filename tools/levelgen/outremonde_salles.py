@@ -492,3 +492,259 @@ def porte_qui_se_referme(K, R, v):
         K.preuve(R, "course depuis " + p, p, dedans, etapes=[chrono], mode="HUNDRED_PERCENT", marge=0.7,
                  remplace=[(herse, {"props": {"open": True}})])
     K.sans(R, [chrono], tresor + [dedans])
+
+
+# ------------------------------------------------------------------------------------------------ Les portes en bascule
+# Chaque levier OUVRE certaines portes et en FERME d'autres (un événement « open » + « close », jamais « toggle ») : le
+# dernier levier qui touche une porte décide. Tirer les leviers dans le bon ordre réussit donc depuis n'importe quel état
+# des portes (une sauvegarde relue ne garde que les portes ouvertes : aucun état ne bloque). Le contrôle d'accès ne suit
+# pas un levier qui ferme : _portes_en_bascule_etats parcourt tous les états, ici même.
+
+_PORTES_EN_BASCULE_PLUS_TARD = 99  # « Ponts et rayons » (variante 3) : pas écrite, aucune livraison ne la tire
+
+
+def _portes_en_bascule_etats(n, leviers, cible, enfilade=True):
+    """{(portes, région): (coups, leviers tirés)} : le plus court chemin vers `cible` (un n-uplet : True = ouverte) depuis
+    chaque état des portes et chaque endroit où Nova peut être, ou None si l'un d'eux, atteint de dehors, ne mène plus au but. leviers :
+    [(région, portes ouvertes, portes fermées)]. `enfilade` : les portes se suivent dans une galerie, la région r est
+    derrière les r premières (0 : dehors), et Nova ne passe que les portes ouvertes ; sinon tout se tire de dehors."""
+    def suites(etat, r):
+        if enfilade and r < n and etat[r]:
+            yield (etat, r + 1), None
+        if enfilade and r > 0 and etat[r - 1]:
+            yield (etat, r - 1), None
+        for i, (region, ouvre, ferme) in enumerate(leviers):
+            if region == r:
+                yield (tuple((o or k in ouvre) and k not in ferme for k, o in enumerate(etat)), r), i
+    noeuds = [(tuple(bool(e >> k & 1) for k in range(n)), r) for e in range(2 ** n) for r in range(n + 1 if enfilade else 1)]
+    vers = {a: list(suites(*a)) for a in noeuds}
+    cout = {a: (0, ()) for a in noeuds if a[0] == tuple(cible)}
+    while True:  # peu de nœuds (80 au plus) : on relâche jusqu'à ce que plus rien ne bouge
+        mieux = False
+        for a in noeuds:
+            for b, levier in vers[a]:
+                if b in cout:
+                    c = cout[b][0] + (levier is not None), ((levier,) if levier is not None else ()) + cout[b][1]
+                    if a not in cout or c[0] < cout[a][0]:
+                        cout[a], mieux = c, True
+        if not mieux:
+            break
+    vus = todo = {a for a in noeuds if a[1] == 0}  # Nova part de dehors, dans n'importe quel état des portes
+    while todo:
+        todo = {b for a in todo for b, _ in vers[a]} - vus
+        vus = vus | todo
+    return cout if vus <= cout.keys() else None
+
+
+def _portes_en_bascule_tirage(n, regions, cible, depart_ok, coups, enfilade=True, tous=True):
+    """Des leviers (un par région donnée) et un état de départ : résolu en `coups` (mini, maxi) leviers au moins, jamais
+    en les tirant simplement dans l'ordre où ils sont posés, résoluble depuis tout état sans jamais enfermer Nova."""
+    tout_etat = [tuple(bool(e >> k & 1) for k in range(n)) for e in range(2 ** n)]
+    for _ in range(3000):
+        leviers = []
+        for r in regions:
+            ouvre = set(random.sample(range(n), random.choice((1, 2, 2))))
+            ferme = set(random.sample(sorted(set(range(n)) - ouvre), random.choice((0, 1, 1, 2)))) if len(ouvre) < n else set()
+            leviers.append((r, frozenset(ouvre), frozenset(ferme)))
+        if len({l[1:] for l in leviers}) < len(leviers):
+            continue
+        depart = random.choice(tout_etat)
+        if depart == tuple(cible) or not depart_ok(depart):
+            continue
+        cout = _portes_en_bascule_etats(n, leviers, cible, enfilade)
+        if not cout:  # un état sans issue, ou Nova enfermée
+            continue
+        c, suite = cout[depart, 0]
+        if not coups[0] <= c <= coups[1] or (tous and set(suite) != set(range(len(leviers)))):
+            continue
+
+        def joue(ordre):  # tirer bêtement, de dehors : est-ce résolu à la fin ?
+            etat = depart
+            for i in ordre:
+                etat = tuple((o or k in leviers[i][1]) and k not in leviers[i][2] for k, o in enumerate(etat))
+            return etat == tuple(cible)
+        dehors = [i for i, l in enumerate(leviers) if l[0] == 0]
+        if joue(dehors) or joue(dehors[::-1]):
+            continue
+        return leviers, depart, suite
+    raise Impossible("aucune combinaison de leviers ne convient")
+
+
+def _portes_en_bascule_gain(K, R, choix):
+    """La première récompense de `choix`, tirées dans le désordre, que la règle 13 permet ici."""
+    nom, v = K.essai
+    for g in random.sample(choix, len(choix)):
+        if not K.interdit(R, {"type": nom, "variante": v, "mecanique": "", "recompense": g}):
+            return g
+    return choix[0]  # K.fiche dira pourquoi
+
+
+def _portes_en_bascule_tresor(K, x, yg, gain, objet="cleargent", n=1):
+    """Le trésor posé au sol en (x, yg) : un cœur, des éclats, ou un objet du sac. Rend ses identifiants."""
+    L = K.L
+    if gain == "coeur":
+        return [L.heart(x, yg - 1.5)]
+    if gain == "eclats":
+        avant = len(L.data["objects"])
+        L.shards_line(x - 1.5, yg - 1.5, x + 1.5, yg - 1.5, n)
+        return [o["id"] for o in L.data["objects"][avant:]]
+    return [L.obj("om_objet", [x * T - 8, yg * T - 28, 16, 16], props={"objet": objet, "n": n})]
+
+
+def _portes_en_bascule_leviers(K, R, places, leviers, portes, couleurs=("#ffd98a", "#7fd4ff", "#ff9ad0", "#b7ff8a")):
+    """Pose un levier par place (x, sol) : il ouvre et ferme ses portes par un événement, autant de fois qu'on le tire."""
+    L, out = K.L, []
+    for (x, yg), (_, ouvre, ferme), c in zip(places, leviers, couleurs):
+        lev = L.lever(x, yg, "", one_shot=False)
+        actions = [{"type": "open", "target": ",".join(portes[k] for k in sorted(ouvre))}]
+        if ferme:
+            actions.append({"type": "close", "target": ",".join(portes[k] for k in sorted(ferme))})
+        L.event(lev, "activate", actions, once=False)
+        L.light(x, yg - 3, c, 55, 0.08)
+        K.calme(R, x - 2, yg - 5, x + 2, yg)
+        out.append(lev)
+    return out
+
+
+def _portes_en_bascule_preuves(K, R, levs, places, leviers, portes, depart, suite, tresor, via=None):
+    """Le solveur ne raisonne pas, et tire tout levier qu'il frôle : la suite trouvée par _portes_en_bascule_etats est
+    rejouée coup par coup, les portes dans l'état de ce moment-là et les leviers figés ; puis le trésor, l'énigme résolue,
+    depuis chaque passage (`via` : un point par où passer, en deux courses, quand le trésor n'est pas droit devant)."""
+    fige = [(l, {"props": {"used": True, "oneShot": True}}) for l in levs]
+    dans = lambda etat: [(p, {"props": {"open": o}}) for p, o in zip(portes, etat)] + fige
+    for p in K.passages(R):
+        K.preuve(R, "le premier levier depuis " + p, p, levs[suite[0]], remplace=dans(depart))
+    etat = depart
+    for k, i in enumerate(suite):
+        if k:
+            K.preuve(R, "le levier du coup %d, les portes comme elles sont alors" % (k + 1), places[suite[k - 1]], levs[i], remplace=dans(etat))
+        etat = tuple((o or j in leviers[i][1]) and j not in leviers[i][2] for j, o in enumerate(etat))
+    for p in K.passages(R):
+        if via:
+            K.preuve(R, "vers le trésor, depuis " + p, p, via, remplace=dans(etat))
+        else:
+            K.preuve(R, "le trésor, l'énigme résolue, depuis " + p, p, tresor, remplace=dans(etat))
+    if via:
+        K.preuve(R, "le trésor, l'énigme résolue", via, tresor, remplace=dans(etat))
+
+
+@type_de_salle(depuis=(1, 1, _PORTES_EN_BASCULE_PLUS_TARD, 1, 1), tension=1)
+def portes_en_bascule(K, R, v):
+    """Des leviers qui ouvrent certaines portes et en ferment d'autres : trouver dans quel ordre les tirer pour que le
+    chemin du trésor soit ouvert d'un bout à l'autre. 1 : tout sous les yeux ; 2 : un levier enfermé derrière la première
+    porte ; 4 : les leviers en bas, les portes à l'étage ; 5 : des portes couchées, plancher fermées, trou ouvertes."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    if v == 3:
+        raise K.Impossible("« Ponts et rayons » n'est pas écrite")
+    L, F = K.L, R.F
+    tire = {"used": True, "oneShot": True}
+    if v == 5:
+        return _portes_en_bascule_couchees(K, R, tire)
+    # Une galerie fermée, quatre portes à la file, le trésor au fond. 1, 2 : au sol, les leviers devant (2 : l'un dans la
+    # première cellule) ; 4 : à l'étage, hors de vue des leviers restés en bas.
+    h, n, palier = 5, 4, 5
+    ecarts = (0, 5, 8, 11) if v == 2 else (0, 3, 6, 9)
+    w = ecarts[-1] + 5
+    if v != 4:
+        yg = F
+        xd, x0, x1, s = K.alcove(R, w=w, h=h, devant=13, haut=h + 3)
+    else:
+        yg = F - 21
+        for cote in random.sample("we", 2):
+            s = 1 if cote == "w" else -1
+            g0 = R.X0 if s > 0 else R.x1 - w - 1
+            devant = (g0 + w + 1, g0 + w + 17) if s > 0 else (g0 - 16, g0)      # le palier, l'escalier, les leviers dessous
+            if R.free(g0, yg - h - 4, g0 + w + 1, yg + 2) and R.free(devant[0], yg - h - 4, devant[1], F):
+                break
+        else:
+            raise K.Impossible("pas de place pour la galerie haute")
+        xd, x0, x1 = (g0 + w, g0, g0 + w) if s > 0 else (g0, g0 + 1, g0 + w + 1)
+    gain = _portes_en_bascule_gain(K, R, ["cle", "objet"])
+    K.fiche(R, mecanique="sous_plateformes" if v == 4 else "", recompense=gain)
+    xs = [xd - s * e for e in ecarts]                                  # la colonne de chaque porte, de dehors vers le fond
+    devant = lambda d: xd + 1 + d if s > 0 else xd - d                 # à d tuiles devant la galerie
+    bande = lambda a, b: (devant(a), devant(b)) if s > 0 else (devant(b), devant(a))
+    fond = (x0 + xs[-1]) / 2 if s > 0 else (xs[-1] + 1 + x1) / 2
+    if v == 4:
+        R.take(g0, yg - h - 4, g0 + w + 1, yg + 2)
+        R.take(*bande(0, 16)[:1], yg - h - 4, bande(0, 16)[1], F)
+        L.solid(g0, yg - h - 1, g0 + w + 1, yg - h, K.ROCK)                                   # le toit
+        L.solid(min(g0, bande(0, palier)[0]), yg, max(g0 + w + 1, bande(0, palier)[1]), yg + 1, K.ROCK)  # le plancher et son palier
+        for i, y in enumerate((F - 4, F - 7, F - 11, F - 14, F - 18)):                        # l'escalier, sous le palier
+            L.oneway(*(bande(4, 9) if i % 2 else bande(7, 12)), y, K.BRANCH)
+        K.calme(R, g0, yg - h, g0 + w + 1, yg)
+    regions = [0, 0, 1] if v == 2 else [0] * (4 if v == 4 else 3)
+    leviers, depart, suite = _portes_en_bascule_tirage(n, regions, (True,) * n, (lambda d: not d[0]) if v == 2 else (lambda d: not all(d)),
+                                                       {1: (3, 3), 2: (3, 5), 4: (4, 4)}[v])
+    portes = [L.door(x, yg - h, h, open_=o) for x, o in zip(xs, depart)]
+    places = [(devant(2 + 3 * i), F) for i in range(4)] if v == 4 else [(devant(2.5 + 2.5 * i), F) for i in range(3)]
+    if v == 2:
+        places[2] = ((xs[0] + xs[1] + 1) / 2, F)
+    levs = _portes_en_bascule_leviers(K, R, places, leviers, portes)
+    tresor = _portes_en_bascule_tresor(K, fond, yg, gain, "cleargent" if gain == "cle" else "etoile" if v == 4 else "gfiole")
+    fin = L.trigger(xs[-1] - s, yg - h, xs[-1] - s + 1, yg)             # la tuile juste derrière la dernière porte
+    L.light(fond, yg - 3, "#ffd98a", 80, 0.1)
+    L.sign(devant(14.5 if v == 4 else 10.5), F, {
+        1: "Chaque levier ouvre des portes et en ferme d'autres. Trouve dans quel ordre les tirer : le trésor est derrière la dernière.",
+        2: "Un des leviers est enfermé derrière la première porte. Ouvre-la, va le tirer, puis finis dehors, dans le bon ordre.",
+        4: "Les portes sont là-haut, hors de vue. Tire un levier, monte voir ce qui a bougé, et retiens ce que chacun ouvre et ferme."}[v])
+    K.calme(R, *bande(13, 16)[:1], F - 3, bande(13, 16)[1], F) if v == 4 else K.calme(R, *bande(9, 12)[:1], F - 3, bande(9, 12)[1], F)
+    K.reussie(R, fin, "enter", retirer=portes, changer=dict.fromkeys(levs, tire))
+    dehors = [l for l, r in zip(levs, regions) if r == 0]
+    _portes_en_bascule_preuves(K, R, levs, places, leviers, portes, depart, suite, tresor[0], via=(devant(2.5), yg) if v == 4 else None)
+    K.sans(R, dehors, tresor + ([levs[2]] if v == 2 else []))
+    K.tiers(R, top_limit=F - 12)
+
+
+def _portes_en_bascule_couchees(K, R, tire):
+    """La variante 5 : une tour à deux étages. Chaque étage a un plancher escamotable (une porte couchée : fermée, on
+    marche dessus) et, cinq tuiles plus haut, une trappe dans une dalle (ouverte, on passe). Dix tuiles sans rien : trop haut
+    même pour le Triple saut, et les parois ne donnent pas prise. Il faut donc planchers FERMÉS et trappes OUVERTES."""
+    L, F, larg, haut = K.L, R.F, 10, 24
+    for cote in random.sample("we", 2):
+        s = 1 if cote == "w" else -1
+        t0 = R.X0 if s > 0 else R.x1 - larg
+        if R.free(*((t0, F - haut - 3, t0 + larg + 13, F) if s > 0 else (t0 - 13, F - haut - 3, t0 + larg, F))):
+            break
+    else:
+        raise K.Impossible("pas de place pour la tour")
+    gain = _portes_en_bascule_gain(K, R, ["cle", "objet"])
+    K.fiche(R, recompense=gain)
+    R.take(*((t0, F - haut - 3, t0 + larg + 13, F) if s > 0 else (t0 - 13, F - haut - 3, t0 + larg, F)))
+    cols = lambda a, b: (t0 + a, t0 + b) if s > 0 else (t0 + larg - b, t0 + larg - a)   # de a à b tuiles depuis le mur de la salle
+    devant = lambda d: t0 + larg + d if s > 0 else t0 - d
+
+    def mur(a, b, y0, y1):  # sans prise : on ne grimpe pas dans la tour
+        (xa, xb) = cols(a, b)
+        K.objet(L.solid(xa, y0, xb, y1, K.ROCK))["props"]["grip"] = False
+
+    def couchee(a, b, y, ouverte):
+        (xa, xb) = cols(a, b)
+        return L.obj("door", [xa * T, y * T, (xb - xa) * T, T], props={"open": ouverte}, rotation=90)
+    leviers, depart, suite = _portes_en_bascule_tirage(4, [0, 0, 0], (False, True, False, True), lambda d: not (d[1] and d[3]),
+                                                       (3, 3), enfilade=False)
+    mur(0, 1, F - haut, F)
+    mur(9, 10, F - haut, F - 3)                    # l'entrée : trois tuiles au pied de la tour
+    mur(1, 9, F - haut, F - haut + 1)              # le toit
+    portes = []
+    for etage in (0, 1):
+        y = F - 10 * etage
+        portes.append(couchee(1, 5, y - 5, depart[2 * etage]))       # le plancher escamotable
+        portes.append(couchee(1, 4, y - 10, depart[2 * etage + 1]))  # la trappe, dans la dalle
+        mur(4, 9, y - 10, y - 9)
+        L.light(sum(cols(6, 7)) / 2, y - 3, "#7cf0a8", 70, 0.1)
+    levs = _portes_en_bascule_leviers(K, R, [(devant(2.5 + 2.5 * i), F) for i in range(3)], leviers, portes)
+    xt = sum(cols(7, 8)) / 2
+    tresor = _portes_en_bascule_tresor(K, xt, F - 20, gain, "cleargent" if gain == "cle" else "gfiole")
+    fin = L.trigger(*cols(4, 6)[:1], F - 23, cols(4, 6)[1], F - 20)
+    L.light(xt, F - 22, "#ffd98a", 80, 0.1)
+    L.sign(devant(10.5), F, "Ici les portes sont couchées : fermée, une porte est un plancher ; ouverte, c'est un trou. "
+                            "Il te faut des planchers pour monter et des trous pour passer.")
+    K.calme(R, min(devant(9), devant(12)), F - 3, max(devant(9), devant(12)), F)
+    K.calme(R, t0, F - haut, t0 + larg, F)
+    K.reussie(R, fin, "enter", retirer=portes, changer=dict.fromkeys(levs, tire))
+    places = [(devant(2.5 + 2.5 * i), F) for i in range(3)]
+    _portes_en_bascule_preuves(K, R, levs, places, leviers, portes, depart, suite, tresor[0], via=(devant(2), F))
+    K.sans(R, levs, tresor)
+    K.tiers(R, top_limit=F - 12)
