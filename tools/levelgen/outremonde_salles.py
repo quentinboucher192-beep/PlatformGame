@@ -3237,3 +3237,75 @@ def longue_meche(K, R, v):
         K.preuve(R, "la chaîne allumée, la course jusqu'au trésor, sans une blessure", (x(32), F), tresor[0], mode="NO_DAMAGE")
         K.sans(R, [bombes[0]], tresor)
     K.tiers(R, top_limit=F - 17)
+
+
+# --------------------------------------------------------------------------------------------------
+# Les lueurs perdues : une tour noire contre un mur (une `dark_zone` : dès que Nova y entre, seules les lueurs restent).
+# Aucune lampe ne s'allume dans le moteur d'aujourd'hui ; deux choses luisent selon leur état et font ici la lumière :
+# une porte FERMÉE (lueur orange, et couchée c'est un plancher) et un rayon qui clignote. Jamais de vide : on retombe au sol.
+_LUEURS_PERDUES_TEXTES = {
+    1: "Il fait noir là-dedans. Chaque levier allume les prochaines marches : monte de lueur en lueur, le trésor est tout en haut.",
+    2: "Il fait noir là-dedans. Là-haut, un rayon s'allume un instant, puis s'éteint longtemps : regarde les branches pendant l'éclair, monte pendant le noir.",
+}
+
+
+def _lueurs_perdues_marches(n, premier, dernier):
+    """Les colonnes (depuis le mur) de n marches de 5 tuiles, de bas en haut : jamais l'une au-dessus de l'autre, toujours
+    à portée de saut de la précédente ; la première dans `premier`, la dernière dans `dernier`."""
+    for _ in range(3000):
+        us = [random.randint(*premier)]
+        while len(us) < n:
+            us.append(us[-1] + random.choice((-1, 1)) * random.randint(3, 6))
+        if all(2 <= u <= 18 for u in us) and dernier[0] <= us[-1] <= dernier[1]:
+            return us
+    raise Impossible("pas de montée à tirer")
+
+
+@type_de_salle(depuis=(ETEINT, ETEINT, 0, 0, 0), tension=1)
+def lueurs_perdues(K, R, v):
+    L, F = K.L, R.F
+    n = 5 if v == 1 else 3                          # les marches ; au-dessus, la corniche du trésor
+    haut = 3 * (n + 1)
+    cols, x, s = _mur_qui_ment_bloc(K, R, 27, haut + 6)
+    gain = _portes_en_bascule_gain(K, R, ["eclats", "coeur"])   # pas d'objet du sac : le générateur le refuse dans une zone noire
+    K.fiche(R, mecanique="sous_plateformes", recompense=gain)
+
+    def roc(a, b, y0, y1):
+        K.objet(L.solid(*cols(a, b)[:1], y0, cols(a, b)[1], y1, K.ROCK))["props"]["grip"] = False
+    roc(0, 1, F - haut - 5, F)                      # le mur doublé, sans prise : on ne monte que par les marches
+    roc(1, 7, F - haut, F - haut + 1)               # la corniche du trésor
+    L.dark_zone(*cols(0, 24)[:1], F - haut - 6, cols(0, 24)[1], F, darkness=0.9)
+    us = _lueurs_perdues_marches(n, (12, 18), (5, 10))
+    tresor = _portes_en_bascule_tresor(K, x(3), F - haut, gain, "cleargent", n=8)
+    fin = L.trigger(*cols(5, 6)[:1], F - haut - 3, cols(5, 6)[1], F - haut)
+    L.sign(x(25.5), F, _LUEURS_PERDUES_TEXTES[v])
+    if v == 1:
+        # La traînée : les marches sont des portes couchées, ouvertes (des trous, sans lueur). Chaque levier ferme les
+        # suivantes : elles deviennent des planchers, et luisent.
+        marches = [L.obj("door", [cols(u, u + 5)[0] * T, (F - 3 * (i + 1)) * T, 5 * T, T], props={"open": True}, rotation=90)
+                   for i, u in enumerate(us)]
+        lots = [marches[0:2], marches[2:4], marches[4:5]]
+        places = [(x(22), F), (x(us[1] + 2.5), F - 6), (x(us[3] + 2.5), F - 12)]
+        leviers = [L.lever(px, py, ",".join(lot)) for (px, py), lot in zip(places, lots)]
+        fermee = {"props": {"open": False}}
+        K.reussie(R, fin, "enter", changer={**dict.fromkeys(marches, {"open": False}),
+                                            **dict.fromkeys(leviers, {"used": True, "oneShot": True})})
+        for p in K.passages(R):
+            K.preuve(R, "jusqu'au premier levier depuis " + p, p, leviers[0])
+        for k in range(3):
+            K.preuve(R, "levier %d tiré, %s" % (k + 1, "le trésor" if k == 2 else "le levier suivant"), places[k],
+                     tresor[0] if k == 2 else leviers[k + 1], remplace=[(m, fermee) for lot in lots[:k + 1] for m in lot])
+    else:
+        # Le balayage : les marches sont des branches, toujours là, invisibles dans le noir. Au-dessus, dans une fente
+        # close, un rayon s'allume une demi-seconde toutes les trois secondes : c'est la seule lumière.
+        for i, u in enumerate(us):
+            L.oneway(*cols(u, u + 5), F - 3 * (i + 1), K.BRANCH)
+        roc(1, 26, F - haut - 3, F - haut - 2)      # la fente du rayon : un plafond, un toit, un bout fermé
+        roc(1, 26, F - haut - 5, F - haut - 4)
+        roc(25, 26, F - haut - 4, F - haut - 3)
+        L.laser(x(24.5), F - haut - 3.5, 23, rotation=180 if s > 0 else 0, on=0.5, off=2.5, warn=0.0)
+        K.reussie(R, fin, "enter")
+        for p in K.passages(R):
+            K.preuve(R, "le pied de la tour depuis " + p, p, (x(22), F))
+        K.preuve(R, "la montée dans le noir, le trésor", (x(22), F), tresor[0])
+    K.tiers(R, top_limit=F - haut - 8)
