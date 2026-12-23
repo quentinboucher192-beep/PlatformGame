@@ -2,6 +2,7 @@
 // gravity, what the save keeps of it, the orders that ride on the inputs (16 to 31), the chests of the base and the
 // linked chest.
 
+#include <functional>
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <cmath>
@@ -15,6 +16,7 @@
 
 #include "engine/core/Application.h"
 #include "engine/core/FileUtil.h"
+#include "engine/core/I18n.h"
 #include "engine/core/Paths.h"
 #include "engine/rendering/Text.h"
 #include "game/GameServices.h"
@@ -247,6 +249,7 @@ TEST_CASE("outremonde base: what the save keeps — written and read, a save of 
     CHECK(h.lie.compte("bombe") == cat.objet("bombe")->pile);
     CHECK(h.lie.compte("fiole") == 0);
     CHECK(h.meubles.size() == 3u);  // the first bed, the wooden chest, the lamp
+    CHECK(std::count_if(h.inconnus.begin(), h.inconnus.end(), [](const Json& m) { return jstr(m, "id") == "lit"; }) == 1);  // the second bed: aside, never a second one on the plot
     CHECK(h.meubles[0].id == "lit");
     CHECK(h.meubles[1].id == "cbois");
     CHECK(h.meubles[1].coffre.taille() == 12);
@@ -285,7 +288,7 @@ TEST_CASE("outremonde base: the orders ride on the inputs — put down, moved, p
     // At the Seuil's balise, far from the plot: nothing is accepted.
     CHECK(!b.surPlace(*v.w));
     const int lit = v.slot("lit");
-    CHECK(b.essai(lit, 1, 3) == 0);
+    CHECK(b.viser(*outremonde::meuble("lit"), -1, 1, 3) == 0);
     v.order(outremonde::poser(lit, 1, 3));
     CHECK(b.etat.meubles.empty());
     CHECK(p.etat.sac.compte("lit") == 1);
@@ -303,7 +306,7 @@ TEST_CASE("outremonde base: the orders ride on the inputs — put down, moved, p
     CHECK(b.rect(*v.piece("lit")) == (Rect{b.terrainEntier().x + 24.0f, b.terrainEntier().bottom() - 24.0f, 48.0f, 24.0f}));
     // A slot that holds no furniture, an empty one, one out of the bag: nothing.
     const int fiole = v.slot("fiole");
-    CHECK(b.essai(fiole, 5, 0) == -1);
+    CHECK(outremonde::meuble("fiole") == nullptr);
     v.order(outremonde::poser(fiole, 5, 0));
     v.order(outremonde::poser(20, 5, 0));
     v.order(outremonde::poser(200, 5, 0));
@@ -652,6 +655,65 @@ TEST_CASE("outremonde base: the hand — Interact lays the plot out, or opens th
     CHECK(p.etat.sac.compte("cbois") == 1);
     CHECK(p.etat.sac.compte("lit") == 1);
     CHECK(p.etat.sac.compte("etabli") == 0);
+}
+
+// The ground of the starting plot filled by useful pieces (fountain, bed, display case, two chests: its 8 columns): each
+// one takes Interact in front of it, and the post at the plot's right end still lays the plot out.
+TEST_CASE("outremonde base: a plot full of useful pieces — each answers in front of it, the post still lays the plot out") {
+    if (world().objects.empty()) return;
+    Visite v;
+    Base& b = *v.b;
+    std::vector<std::string> seen;
+    v.w->eventObserver = [&](const std::string&, const std::string& trig) {
+        if (trig == outremonde::kBaseAmenager || trig == outremonde::kBaseCoffre) seen.push_back(trig);
+    };
+    v.sur(2);
+    int x = 0;
+    for (const char* id : {"fontaine", "lit", "vitrine", "cbois", "cfer"}) {
+        v.order(outremonde::poser(v.slot(id), x, 0));
+        CHECK(v.piece(id) != nullptr);
+        if (const Meuble* m = outremonde::meuble(id)) x += m->w;
+    }
+    CHECK(x == b.colonnes());  // not a free cell on the ground
+    // In front of the last chest (the column against the post): the chest.
+    v.sur(b.colonnes() - 1);
+    v.press(Action::Interact);
+    v.step(2);
+    CHECK(seen == std::vector<std::string>({outremonde::kBaseCoffre}));
+    // At the post: the plot itself.
+    v.w->startAt({b.terrain().right() + 2.0f, b.terrain().bottom()});
+    v.step(30);
+    v.press(Action::Interact);
+    v.step(5);
+    CHECK(seen.size() == 2u);
+    if (!seen.empty()) CHECK(seen.back() == outremonde::kBaseAmenager);
+}
+
+TEST_CASE("outremonde base: a reward the full bag refused comes as soon as two slots are free, in the same visit") {
+    if (world().objects.empty()) return;
+    Visite v;
+    Base& b = *v.b;
+    Partie& p = *v.p;
+    if (b.gardiens().empty()) return;
+    const auto [id, kind] = b.gardiens()[0];
+    for (Pile& c : p.etat.sac.cases) c = {"clebronze", 1};
+    CHECK(b.recompenser(*v.w, {id}) == 0);
+    v.step(5);  // still full: it waits
+    CHECK(b.etat.trophees.empty());
+    p.etat.sac.cases[3] = Pile{};  // one slot is not enough for both: nothing is half given
+    v.step(5);
+    CHECK(p.etat.sac.compte("statue") == 0);
+    CHECK(p.etat.sac.compte("plan") == 0);
+    p.etat.sac.cases[9] = Pile{};
+    (void)p.prendModifie();
+    v.step(1);
+    CHECK(p.etat.sac.compte("statue") == 1);
+    CHECK(p.etat.sac.compte("plan") == 1);
+    CHECK(b.etat.trophees == std::vector<std::string>({kind}));
+    CHECK(p.prendModifie());  // to be written in the save at once
+    v.step(5);  // once
+    CHECK(p.etat.sac.compte("statue") == 1);
+    CHECK(b.recompenser(*v.w, {id}) == 0);
 }
 
 // The real game loop (headless): a chest bought, put down and filled as the screens order it, written in the save as
@@ -1064,10 +1126,12 @@ struct Ecrans {
     GameScene* game = nullptr;
     std::vector<Texte> textes;  // what was drawn since it was last cleared
 
-    Ecrans(int width, int height, const char* lang) {
+    /// `seme`: writes the save the visit starts from (none: a first visit).
+    Ecrans(int width, int height, const char* lang, const std::function<void()>& seme = {}) {
         SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
         std::error_code ec;
         std::filesystem::remove(Save::file(), ec);
+        if (seme) seme();
         AppConfig cfg;
         cfg.headless = true;
         cfg.width = width;
@@ -1095,6 +1159,7 @@ struct Ecrans {
         app.onSceneRender = nullptr;
         g.reset();
         app.shutdown();
+        i18n::setLanguage(Language::French);  // (the tests that follow in the same run start in French, as everywhere)
         std::error_code ec;
         std::filesystem::remove(Save::file(), ec);
     }
@@ -1249,7 +1314,12 @@ TEST_CASE("outremonde base: its two screens opened by Interact — texts measure
                 const Catalogue& cat = p.catalogue();
                 if (grand) {
                     while (Base::colonnes(b.etat.niveau) < 16) ++b.etat.niveau;
-                    p.etat.sac.agrandir(48);
+                    p.etat.capacite = outremonde::kSacMax;  // (the pockets used: a bag grown without them is tightened at the next step)
+                    p.etat.sac.agrandir(outremonde::kSacMax);
+                    p.etat.sac.ouvertes = outremonde::kSacMax;
+                    e.app.runFrames(3);
+                    CHECK(p.etat.sac.taille() == 48);
+                    CHECK(p.etat.sac.accueil() == 48);
                 }
                 CHECK(b.colonnes() == (grand ? 16 : 8));
                 CHECK(b.rangs() == (grand ? 7 : 4));
@@ -1271,7 +1341,9 @@ TEST_CASE("outremonde base: its two screens opened by Interact — texts measure
                 e.stops.push_back("ombase/close");
                 if (!grand) e.stops.push_back("ombase/grow");
                 e.mesurer(e.siens(avant), ("Ta base, " + what).c_str());
-                e.atteindre(("Ta base, " + what).c_str());
+                // (the walk through every stop does not depend on the language: once, in French)
+                const bool marche = std::string(lang) == "fr";
+                if (marche) e.atteindre(("Ta base, " + what).c_str());
                 // A piece held: « Ranger dans le sac » takes the place of « Agrandir le terrain »; its texts measured too.
                 CHECK(e.vers("ombase/m0"));
                 e.ok();
@@ -1301,7 +1373,7 @@ TEST_CASE("outremonde base: its two screens opened by Interact — texts measure
                 for (int i = 0; i < p.etat.sac.taille(); ++i) e.stops.push_back("omcoffre/" + caseDe("s", i / 12, i % 12));
                 for (const char* n : {"sortk", "sorts", "close"}) e.stops.push_back(std::string("omcoffre/") + n);
                 e.mesurer(e.siens(avant2), ("Coffre, " + what).c_str());
-                e.atteindre(("Coffre, " + what).c_str());
+                if (marche) e.atteindre(("Coffre, " + what).c_str());
                 CHECK(e.vers("omcoffre/s0_0"));
                 e.ok();  // an object held: the line of help changes
                 e.mesurer(e.siens(avant2), ("Coffre, un objet tenu, " + what).c_str());
@@ -1415,6 +1487,10 @@ TEST_CASE("outremonde base: the screen of the sale opened from the Brocante — 
         for (const char* id : tresors)
             if (const outremonde::Objet* o = Catalogue::jeu().objet(id)) const_cast<outremonde::Objet*>(o)->pret = on;
     };
+    struct Rend {  // given back whatever happens, a CHECK that fails and leaves the test included
+        std::function<void(bool)> f;
+        ~Rend() { f(false); }
+    } rend{pret};
     pret(true);
     for (const char* lang : {"fr", "en"})
         for (const int height : {540, 720}) {
@@ -1485,4 +1561,372 @@ TEST_CASE("outremonde base: the screen of the sale opened from the Brocante — 
             // The game is left with the shop open.
         }
     pret(false);
+}
+
+// What the second reading asked for (2.198): a later version's pieces survive this one, the preview and the order agree,
+// no second bed is sold.
+TEST_CASE("outremonde base: unknown pieces and keys of a later version are written back; no bed sold twice; the trial refuses what the order refuses") {
+    if (world().objects.empty()) return;
+    // A save of a later version: a piece and a key this one does not know, a chest it does.
+    const Json later = Json::parse(R"({"version":3,"niveau":0,"lie":[],"serre2":{"graines":[1,2,3]},
+        "meubles":[{"id":"cbois","x":0,"y":0,"cases":[{"id":"fiole","n":2}]},
+                   {"id":"aquarium","x":4,"y":0,"cases":[{"id":"poisson_dore","n":1}],"eau":7}]})");
+    const EtatBase e = EtatBase::fromJson(later);
+    CHECK(e.meubles.size() == 1u);
+    CHECK(e.inconnus.size() == 1u);
+    const Json back = e.toJson();
+    CHECK(jfield(back, "serre2") == jfield(later, "serre2"));
+    CHECK(jfield(back, "meubles").size() == 2u);
+    if (jfield(back, "meubles").size() == 2) CHECK(jfield(back, "meubles")[0] == jfield(later, "meubles")[1]);  // the unknown one first
+    CHECK(EtatBase::fromJson(back) == e);  // read again: the same
+    // Through a visit (the plot laid out, saved): still there.
+    {
+        Visite v(later);
+        CHECK(v.b->etat.inconnus.size() == 1u);
+        v.sur();
+        v.order(outremonde::poser(v.slot("pot"), 6, 0));
+        CHECK(v.piece("pot") != nullptr);
+        const Json saved = v.b->etat.toJson();
+        CHECK(jfield(saved, "meubles").size() == 3u);
+        CHECK(jfield(saved, "meubles")[0] == jfield(later, "meubles")[1]);
+        CHECK(jfield(saved, "serre2") == jfield(later, "serre2"));
+    }
+    // Hostile: too many unknown pieces, a huge one, a huge key — bounded.
+    {
+        Json many = Json::object();
+        many["meubles"] = Json::array();
+        for (int i = 0; i < 500; ++i) many["meubles"].push_back(Json{{"id", "x" + std::to_string(i)}, {"x", 0}, {"y", 0}});
+        many["meubles"].push_back(Json{{"id", "gros"}, {"blob", std::string(100000, 'a')}});
+        many["enorme"] = std::string(100000, 'b');
+        for (int i = 0; i < 100; ++i) many["k" + std::to_string(i)] = i;
+        const EtatBase h = EtatBase::fromJson(many);
+        CHECK(h.inconnus.size() == EtatBase::kInconnusMax);
+        CHECK(h.autres.size() <= 16u);
+        CHECK(!h.autres.contains("enorme"));
+        CHECK(h.toJson().dump().size() < 64u * 1024u);
+    }
+    // The trial says what the order will do: a chest aimed above a lamp, a second bed — no place.
+    {
+        Visite v;
+        v.sur();
+        v.order(outremonde::poser(v.slot("lampe"), 1, 0));
+        v.order(outremonde::poser(v.slot("lit"), 3, 0));
+        CHECK(v.piece("lampe") && v.piece("lit"));
+        const int chest = v.slot("cbois"), bed = v.slot("lit"), pot = v.slot("pot");
+        // (Base::viser is what the screen's preview draws and what the orders do)
+        const Base& b = *v.b;
+        auto de = [&](const char* id) { return *outremonde::meuble(id); };
+        CHECK(chest >= 0 && bed >= 0 && pot >= 0);
+        CHECK(b.viser(de("cbois"), -1, 1, 3) < 0);  // it would rest on the lamp: refused
+        CHECK(b.viser(de("cbois"), -1, 6, 3) == 0);
+        CHECK(b.viser(de("lit"), -1, 6, 3) < 0);    // a second bed
+        CHECK(b.viser(de("pot"), -1, 3, 3) == 1);   // decor on the bed: it rests on it
+        // A press on an occupied cell aims above it; on a cell of the piece held, at that cell.
+        const int litPose = b.en(3, 0);
+        CHECK(b.rangVise(3, 0) == 1);
+        CHECK(b.rangVise(3, 0, litPose) == 0);
+        // The bed held, aimed at its other column: it moves one column (the preview shows it, the order does it).
+        CHECK(b.viser(de("lit"), litPose, 4, b.rangVise(4, 0, litPose)) == 0);
+        v.order(outremonde::bouger(3, 0, 4, 0));
+        CHECK(v.piece("lit") && v.piece("lit")->x == 4);
+        // Two pots, one on the other; the lower one taken and aimed at the free cell above the pile: the pile falls
+        // and it ends on the other pot — row 1, not the row 2 it was aimed at.
+        v.order(outremonde::poser(v.slot("pot"), 7, 0));
+        CHECK(v.p->donner(*v.w, "pot", 1) == 0);
+        v.order(outremonde::poser(v.slot("pot"), 7, 1));
+        CHECK(b.en(7, 0) >= 0 && b.en(7, 1) >= 0 && b.en(7, 2) < 0);
+        const int bas = b.en(7, 0);
+        const int vu = b.viser(de("pot"), bas, 7, b.rangVise(7, 2, bas));
+        CHECK(vu == 1);
+        v.order(outremonde::bouger(7, 0, 7, 2));
+        CHECK(v.b->etat.meubles[static_cast<size_t>(bas)].y == vu);
+        CHECK(b.en(7, 2) < 0);
+        // The shops: a bed put down, in the bag or in a chest is a bed she has.
+        CHECK(!v.b->invendable("lit").empty());
+        CHECK(v.b->invendable("cbois").empty());
+        CHECK(v.p->etat.sac.retirer("lit", v.p->etat.sac.compte("lit")));
+        CHECK(!v.b->invendable("lit").empty());  // the one on the plot
+        v.order(outremonde::ranger(4, 0));
+        CHECK(v.piece("lit") == nullptr);
+        CHECK(v.b->invendable("lit") == "Tu as déjà un lit : un seul se pose sur ton terrain.");  // in the bag
+        CHECK(v.p->etat.sac.retirer("lit", 1));
+        CHECK(v.b->invendable("lit").empty());
+        // In a bag she dropped with her last life: it waits for her there.
+        outremonde::Chute tombe;
+        tombe.piles.push_back(Pile{"lit", 1});
+        v.p->etat.chutes.push_back(tombe);
+        CHECK(v.b->invendable("lit") == "Ton lit t'attend dans le sac que tu as laissé.");
+        v.p->etat.chutes.clear();
+        CHECK(v.b->invendable("lit").empty());
+    }
+    // At the Brocante: the second bed is refused with its notice, the shards stay.
+    {
+        Visite v;
+        const Catalogue& cat = v.p->catalogue();
+        const int shop = cat.rangBoutique("brocante");
+        const outremonde::Boutique& br = cat.boutiques()[static_cast<size_t>(shop)];
+        const int lit = static_cast<int>(std::find(br.articles.begin(), br.articles.end(), "lit") - br.articles.begin());
+        const LevelObject* stall = world().findObject("brocante");
+        CHECK(stall != nullptr);
+        if (stall && lit < static_cast<int>(br.articles.size())) {
+            v.w->startAt({stall->rect.center().x, stall->rect.bottom()});
+            v.step(30);
+            v.p->etat.bourse = 1000;
+            v.order(Commande::acheter(shop, lit));
+            CHECK(v.p->etat.sac.compte("lit") == 1);
+            const int purse = v.p->etat.bourse;
+            v.order(Commande::acheter(shop, lit));
+            CHECK(v.p->etat.sac.compte("lit") == 1);
+            CHECK(v.p->etat.bourse == purse);
+            CHECK(v.p->avis() == "Tu as déjà un lit : un seul se pose sur ton terrain.");
+        }
+    }
+}
+
+TEST_CASE("outremonde base: a guardian beaten before the base existed rewards at the first visit; the pause says she comes back to her bed (headless game loop)") {
+    if (world().objects.empty()) return;
+    const std::string gardien = "gardien_1888_4448";
+    if (!world().findObject(gardien)) return;  // a world laid out again: the test of the model covers the rule
+    // A save of before the base: the guardian among what was taken, no key « base ».
+    Ecrans e(960, 540, "fr", [&] {
+        Save s;
+        s.taken.insert(gardien);
+        CHECK(s.write());
+        CHECK(jfield(Save::load().extra, "base").is_null());
+    });
+    CHECK(e.game && e.game->world() && e.game->outremondePartie() && e.game->outremondePartie()->base);
+    if (!e.game || !e.game->outremondePartie() || !e.game->outremondePartie()->base) return;
+    Partie& p = e.p();
+    Base& b = e.b();
+    e.app.runFrames(10);
+    CHECK(b.etat.trophees.size() == 1u);
+    CHECK(p.etat.sac.compte("statue") == 1);
+    CHECK(p.etat.sac.compte("plan") == 1);
+    CHECK(EtatBase::fromJson(jfield(Save::load().extra, "base")).trophees == b.etat.trophees);  // written at once
+    e.app.runFrames(30);
+    CHECK(p.etat.sac.compte("statue") == 1);  // once
+
+    // The pause: « Recommencer » says where it leads — the last balise, then her bed once she sleeps in it.
+    auto aide = [&] {
+        std::string all;
+        e.retour();  // Échap: the pause
+        CHECK(e.ouvert());
+        for (int i = 0; i < 14; ++i) {
+            for (const Ecrans::Texte& t : e.maintenant()) all += t.first + "\n";
+            e.key(SDL_SCANCODE_DOWN, SDLK_DOWN);
+        }
+        e.retour();
+        e.app.runFrames(5);
+        CHECK(!e.ouvert());
+        return all;
+    };
+    // (the row wraps its help on two lines: the first one says where)
+    const std::string lit = "À ta base, dans ton lit,";
+    const std::string balise = "À la dernière balise,";
+    const std::string avant = aide();
+    CHECK(avant.find("tu la reprendras à ta dernière balise") != std::string::npos);  // « Refaire le didacticiel »
+    CHECK(avant.find(balise) != std::string::npos);
+    CHECK(avant.find(lit) == std::string::npos);
+    CHECK(p.etat.sac.ajouter(p.catalogue(), "lit", 1) == 0);
+    const Rect c = b.caseRect(3, 0);
+    e.game->world()->startAt({c.center().x, c.bottom()});
+    e.app.runFrames(30);
+    int slot = -1;
+    for (int i = 0; i < p.etat.sac.taille(); ++i)
+        if (p.etat.sac.cases[static_cast<size_t>(i)].id == "lit") slot = i;
+    e.game->outremondeOrder(outremonde::poser(slot, 3, 0).pack());
+    e.app.runFrames(3);
+    CHECK(b.en(3, 0) >= 0);
+    CHECK(b.utiliser(*e.game->world(), b.en(3, 0)));
+    e.app.runFrames(3);
+    CHECK(b.etat.dort);
+    const std::string apres = aide();
+    CHECK(apres.find("Ta partie est gardée : tu la reprendras à ta base, dans ton lit") != std::string::npos);
+    CHECK(apres.find("tu la reprendras à ta dernière balise") == std::string::npos);
+    CHECK(apres.find(lit) != std::string::npos);
+    CHECK(apres.find(balise) == std::string::npos);
+}
+
+TEST_CASE("outremonde base: Up held, the hand gives way — Haut + Interagir uses the quick object on the plot, a piece in front of her still answers, no quick object: the plot is laid out") {
+    if (world().objects.empty()) return;
+    Visite v;
+    Partie& p = *v.p;
+    std::vector<std::string> seen;
+    v.w->eventObserver = [&](const std::string&, const std::string& trig) {
+        if (trig == outremonde::kBaseAmenager || trig == outremonde::kBaseCoffre) seen.push_back(trig);
+    };
+    PlayerInput up;
+    up.held[static_cast<int>(Action::MoveUp)] = true;
+    PlayerInput use = up;
+    use.held[static_cast<int>(Action::Interact)] = true;
+    use.pressed[static_cast<int>(Action::Interact)] = true;
+    auto hautInteragir = [&] {
+        for (int i = 0; i < 3; ++i) stepWorld(*v.w, InputFrame::fromPlayerInput(up), kDt);
+        stepWorld(*v.w, InputFrame::fromPlayerInput(use), kDt);
+        for (int i = 0; i < 3; ++i) stepWorld(*v.w, InputFrame::fromPlayerInput(up), kDt);
+        v.step(3);
+    };
+    v.sur(6);
+    v.step(5);
+    CHECK(v.w->nearestInteractable() != nullptr);  // « Aménager »
+
+    // No quick object chosen (every new player): Up held changes nothing, Interagir lays the plot out.
+    CHECK(p.etat.rapide.empty());
+    for (int i = 0; i < 3; ++i) stepWorld(*v.w, InputFrame::fromPlayerInput(up), kDt);
+    CHECK(p.hautTenu());
+    CHECK(v.w->nearestInteractable() != nullptr);
+    hautInteragir();
+    CHECK(seen == std::vector<std::string>({outremonde::kBaseAmenager}));
+    seen.clear();
+
+    // A quick object chosen: the hand gives way, Haut + Interagir uses it — nothing opens.
+    CHECK(p.donner(*v.w, "etoile", 2) == 0);
+    p.etat.rapide = "etoile";
+    const int vies = p.etat.vies;
+    for (int i = 0; i < 3; ++i) stepWorld(*v.w, InputFrame::fromPlayerInput(up), kDt);
+    CHECK(v.w->nearestInteractable() == nullptr);
+    hautInteragir();
+    CHECK(seen.empty());
+    CHECK(p.etat.sac.compte("etoile") == 1);
+    CHECK(p.etat.vies == vies + 1);
+    CHECK(!p.hautTenu());
+    CHECK(v.w->nearestInteractable() != nullptr);  // Up let go: « Aménager » is back
+
+    // In front of a chest, Up held or not, the chest answers: nothing is used.
+    v.order(outremonde::poser(v.slot("cbois"), 6, 0));
+    CHECK(v.piece("cbois") != nullptr);
+    for (int i = 0; i < 3; ++i) stepWorld(*v.w, InputFrame::fromPlayerInput(up), kDt);
+    CHECK(v.w->nearestInteractable() != nullptr);
+    hautInteragir();
+    CHECK(seen == std::vector<std::string>({outremonde::kBaseCoffre}));
+    CHECK(p.etat.sac.compte("etoile") == 1);
+    CHECK(p.etat.vies == vies + 1);
+}
+
+TEST_CASE("outremonde base: a known piece written on another's cells is not lost — moved to a free place, kept aside when there is none; pockets in a chest of the base: the Épicerie says so") {
+    if (world().objects.empty()) return;
+    // The later version's piece (unknown here) at (4, 0); this version let a pot be put on that very cell.
+    const Json later = Json::parse(R"({"version":3,"niveau":0,"lie":[],
+        "meubles":[{"id":"aquarium","x":4,"y":0,"cases":[{"id":"poisson_dore","n":1}]}]})");
+    Json saved;
+    {
+        Visite v(later);
+        v.sur();
+        v.order(outremonde::poser(v.slot("pot"), 4, 0));
+        CHECK(v.piece("pot") && v.piece("pot")->x == 4 && v.piece("pot")->y == 0);
+        saved = v.b->etat.toJson();
+    }
+    // Written back: the unknown piece first, as it was read.
+    CHECK(jfield(saved, "meubles").size() == 2u);
+    if (jfield(saved, "meubles").size() == 2) CHECK(jfield(saved, "meubles")[0] == jfield(later, "meubles")[0]);
+    // The version that knows both (here: two known pieces on the same cells, the first read stays, the second moves).
+    Json both = saved;
+    both["meubles"][0] = Json{{"id", "cbois"}, {"x", 4}, {"y", 0}, {"cases", Json::array({Json::array({0, "fiole", 2})})}};
+    const EtatBase e = EtatBase::fromJson(both);
+    CHECK(e.meubles.size() == 2u);
+    if (e.meubles.size() == 2) {
+        CHECK(e.meubles[0].id == "cbois");
+        CHECK(e.meubles[0].x == 4);
+        CHECK(e.meubles[0].coffre.compte("fiole") == 2);
+        CHECK(e.meubles[1].id == "pot");
+        CHECK((e.meubles[1].x != 4 || e.meubles[1].y != 0));
+    }
+    // A chest with what it holds, written over another: moved with its content.
+    Json two = Json::parse(R"({"niveau":0,"meubles":[{"id":"cbois","x":0,"y":0,"cases":[[0,"fiole",1]]},
+        {"id":"cbois","x":0,"y":0,"cases":[[0,"fiole",3]]}]})");
+    const EtatBase t = EtatBase::fromJson(two);
+    CHECK(t.meubles.size() == 2u);
+    if (t.meubles.size() == 2) CHECK(t.meubles[0].coffre.compte("fiole") + t.meubles[1].coffre.compte("fiole") == 4);
+    // No room left at all: kept aside, written back last, and back on the plot once there is room.
+    Json full = Json::object();
+    full["niveau"] = 0;
+    full["meubles"] = Json::array();
+    for (int y = 0; y < Base::rangs(0); ++y)
+        for (int x = 0; x < Base::colonnes(0); ++x) full["meubles"].push_back(Json{{"id", "pot"}, {"x", x}, {"y", y}});
+    full["meubles"].push_back(Json{{"id", "lampe"}, {"x", 0}, {"y", 0}});
+    EtatBase f = EtatBase::fromJson(full);
+    CHECK(f.meubles.size() == static_cast<size_t>(Base::rangs(0) * Base::colonnes(0)));
+    CHECK(f.inconnus.size() == 1u);
+    const Json fullBack = f.toJson();
+    CHECK(jfield(fullBack, "meubles").size() == f.meubles.size() + 1);
+    CHECK(jfield(fullBack, "meubles")[jfield(fullBack, "meubles").size() - 1] == full["meubles"][full["meubles"].size() - 1]);
+    Json roomy = fullBack;
+    // (room for it: the pots of its column leave, as many as it is high)
+    Json kept = Json::array();
+    for (const Json& m : roomy["meubles"])
+        if (!(jstr(m, "id") == "pot" && m["x"] == 0 && m["y"].get<int>() < outremonde::meuble("lampe")->h)) kept.push_back(m);
+    roomy["meubles"] = kept;
+    const EtatBase g = EtatBase::fromJson(roomy);
+    CHECK(g.inconnus.empty());
+    CHECK(std::count_if(g.meubles.begin(), g.meubles.end(), [](const Pose& q) { return q.id == "lampe"; }) == 1);
+
+    // The Épicerie: every pocket she still needs lies in a chest of her base — the refusal says where they are.
+    {
+        Visite v;
+        Partie& p = *v.p;
+        const Catalogue& cat = p.catalogue();
+        const int shop = cat.rangBoutique("epicerie");
+        const outremonde::Boutique* ep = cat.boutique("epicerie");
+        const LevelObject* stall = nullptr;
+        for (const LevelObject& o : world().objects)
+            if (o.type == outremonde::kMarchand && o.propStr("boutique") == "epicerie") stall = &o;
+        CHECK(ep != nullptr);
+        CHECK(stall != nullptr);
+        if (ep && stall) {
+            const int poche = static_cast<int>(std::find(ep->articles.begin(), ep->articles.end(), "poche") - ep->articles.begin());
+            v.sur();
+            v.order(outremonde::poser(v.slot("cbois"), 2, 0));
+            CHECK(v.piece("cbois") != nullptr);
+            const int need = (outremonde::kSacMax - p.etat.capacite + outremonde::kPocheCases - 1) / outremonde::kPocheCases;
+            CHECK(v.b->etat.meubles[0].coffre.ajouter(cat, "poche", need) == 0);
+            CHECK(p.etat.sac.compte("poche") == 0);
+            v.w->startAt({stall->rect.center().x, stall->rect.bottom()});
+            v.step(30);
+            p.etat.bourse = 5000;
+            v.order(Commande::acheter(shop, poche));
+            CHECK(p.etat.bourse == 5000);
+            CHECK(p.etat.sac.compte("poche") == 0);
+            CHECK(p.avis() == "Tu as déjà les poches qu'il te faut, dans un coffre de ta base.");
+        }
+    }
+}
+
+TEST_CASE("outremonde base: the first steps on the plot say what it is for — once, kept in the save, not on a plot already furnished") {
+    if (world().objects.empty()) return;
+    const std::string mot = "Ta base : achète des meubles à La Brocante, juste à droite, puis pose-les ici avec « Aménager ».";
+    auto dit = [&](Visite& v) {
+        for (const auto& m : v.w->messages())
+            if (m.text == mot) return true;
+        return false;
+    };
+    Json saved;
+    {
+        Visite v;
+        v.step(30);  // at the level's start, far from the plot: nothing yet
+        CHECK(!v.b->etat.vue);
+        CHECK(!dit(v));
+        (void)v.p->prendModifie();
+        v.sur();
+        CHECK(v.b->etat.vue);
+        CHECK(dit(v));
+        CHECK(v.p->prendModifie());  // written at once
+        saved = v.b->etat.toJson();
+        CHECK(jfield(saved, "vu") == Json(true));
+        v.press(Action::Interact);  // « Ta base » opens: the sentence leaves, it would show under the screen
+        CHECK(!dit(v));
+    }
+    {
+        Visite v(saved);  // the next visit: said already
+        CHECK(v.b->etat.vue);
+        v.sur();
+        CHECK(!dit(v));
+    }
+    {
+        // A save of before the sentence, the plot furnished: she knows — marked seen without a word.
+        Visite v(Json::parse(R"({"niveau":0,"meubles":[{"id":"pot","x":1,"y":0}]})"));
+        CHECK(!v.b->etat.vue);
+        v.sur();
+        CHECK(v.b->etat.vue);
+        CHECK(!dit(v));
+    }
 }

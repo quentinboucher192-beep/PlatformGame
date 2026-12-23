@@ -247,7 +247,7 @@ std::vector<Fiche> bestiaire(const ContentDatabase& content, const LevelData& co
         if (o.type == "enemy" && o.prop<bool>("boss", false) && s.taken.contains(o.id)) battus.insert(o.propStr("enemy"));
     const auto tous = content.enemies();  // by name, the guardians last already
     std::vector<Fiche> out;
-    // The definitions are walked, never `vues`: an id unknown, of the campaign or of a region not built changes nothing.
+    // The definitions are walked, never `vues`: an id unknown or of the campaign changes nothing.
     for (const Region& r : Layout::of(construit).regions) {
         if (r.id.empty()) continue;
         for (const EnemyDefinition* d : tous)
@@ -255,6 +255,32 @@ std::vector<Fiche> bestiaire(const ContentDatabase& content, const LevelData& co
                 const bool b = d->isBoss && battus.contains(d->id);
                 out.push_back({d, r, b || s.vues.contains(d->id), b});
             }
+    }
+    if (out.empty()) return out;  // not this world (the campaign, the trial of L'Antichambre): no list
+    // The whole world: the regions whose creatures are in the game before their rooms — read in the definitions, never a
+    // closed list — in the order of the world (docs/media/outremonde_salles.json). Their names are the world's (whole
+    // literals: tools/i18n/extract.py reads no composed label), their colour their guardian's; nothing there was met.
+    static constexpr std::pair<const char*, const char*> kNoms[] = {
+        {"racines", "Les Racines suspendues"}, {"conduits", "Les Conduits"}, {"sables", "Les Sables creux"}, {"forge", "La Forge noyée"}};
+    std::vector<std::string> aVenir;
+    auto construite = [&](const std::string& id) { return std::any_of(out.begin(), out.end(), [&](const Fiche& f) { return f.region.id == id; }); };
+    auto ajoute = [&](const std::string& id) {
+        if (!construite(id) && std::find(aVenir.begin(), aVenir.end(), id) == aVenir.end()) aVenir.push_back(id);
+    };
+    for (const auto& [id, nom] : kNoms)
+        if (std::any_of(tous.begin(), tous.end(), [&](const EnemyDefinition* d) { return d->builtin && d->outremonde == id; })) ajoute(id);
+    std::set<std::string> autres;  // a region delivered before its name here: listed all the same, after those known
+    for (const EnemyDefinition* d : tous)
+        if (d->builtin && !d->outremonde.empty()) autres.insert(d->outremonde);
+    for (const std::string& id : autres) ajoute(id);
+    for (const std::string& id : aVenir) {
+        Region r{id, "Outremonde", Color::white()};
+        for (const auto& [connue, nom] : kNoms)
+            if (id == connue) r.name = nom;
+        for (const EnemyDefinition* d : tous)
+            if (d->builtin && d->isBoss && d->outremonde == id) r.color = Color::fromHex(d->barColor, Color::white());
+        for (const EnemyDefinition* d : tous)
+            if (d->builtin && d->outremonde == id) out.push_back({d, r, false, false, false});
     }
     return out;
 }

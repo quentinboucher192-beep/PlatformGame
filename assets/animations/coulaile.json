@@ -1,0 +1,15 @@
+{
+  "texture": "sprites/enemies/coulaile.png",
+  "frameWidth": 60,
+  "frameHeight": 50,
+  "pivot": [30, 47],
+  "clips": {
+    "idle": {"row": 0, "count": 6, "fps": 8, "loop": true},
+    "move": {"row": 1, "count": 6, "fps": 12, "loop": true},
+    "telegraph": {"row": 2, "count": 5, "durations": [0.16, 0.16, 0.16, 0.16, 0.16], "loop": false},
+    "roar": {"row": 3, "count": 3, "durations": [0.1, 0.1, 0.1], "loop": false},
+    "special": {"row": 4, "count": 6, "durations": [0.11, 0.11, 0.11, 0.11, 0.11, 0.1], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "hurt": {"row": 5, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 6, "count": 7, "fps": 10, "loop": false}
+  }
+}

@@ -555,9 +555,15 @@ K.fiche(R, recompense="aucune" if len(K.way[R.id]) > 1 else "eclats")
 K.calme(R, R.X0, R.Y0, R.x1, R.F)
 random.random()
 raise K.Impossible("essai")"""
-d = bac("types_impossible", d1)
-type_d_essai(d, "essai_faute", (1,), SALIT)
-code, s = lancer(d)
+# Le tirage dépend du nom du type et des salles du monde (le terrain de la base ferme la case au-dessus du Seuil : une salle
+# de moins qu'avant) : le premier nom que le tirage essaie vraiment quelque part fait le pas.
+for essai in range(12):
+    d = bac("types_impossible%d" % essai, d1)
+    type_d_essai(d, "essai_faute%d" % essai, (1,), SALIT)
+    code, s = lancer(d)
+    if code or "essai_faute%d, écarté : essai" % essai in s:
+        break
+s = s.replace("essai_faute%d, écarté" % essai, "essai_faute, écarté")
 pareil = not code and lire(d + "/data/outremonde/outremonde.json") == lire(d1 + "/data/outremonde/outremonde.json")
 print("un type qui écrit puis renonce : essayé %s, monde identique à l'octet : %s" % ("essai_faute, écarté : essai" in s, pareil))
 if not pareil or "essai_faute, écarté : essai" not in s:

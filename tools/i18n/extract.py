@@ -751,11 +751,15 @@ def french_words():
     sources += glob.glob(os.path.join(ROOT, "data", "**", "*.json"), recursive=True)
     for p in sources:
         with open(p, encoding="utf-8", errors="replace") as f:
-            for m in re.finditer(r"\"((?:[^\"\\\n]|\\.)*)\"", f.read()):
-                s = m.group(1)
-                if " " in s.strip() and (FR_ACCENT.search(s) or re.search(r"\b(le|la|les|de|du|des|un|une|et|est|pour|sur|dans)\b", s)):
-                    for w in re.findall(r"[A-Za-zÀ-ÿœ']+", s):
-                        words.add(w.lower())
+            text = f.read()
+        if os.path.dirname(p) == os.path.dirname(DICTIONARY):
+            # A dictionary's values are another language: « the last pour ever since » made « last » and « since » French words (2.197).
+            text = "\n".join(json.dumps(k, ensure_ascii=False) for k in json.loads(text).get("strings", {}))
+        for m in re.finditer(r"\"((?:[^\"\\\n]|\\.)*)\"", text):
+            s = m.group(1)
+            if " " in s.strip() and (FR_ACCENT.search(s) or re.search(r"\b(le|la|les|de|du|des|un|une|et|est|pour|sur|dans)\b", s)):
+                for w in re.findall(r"[A-Za-zÀ-ÿœ']+", s):
+                    words.add(w.lower())
     return words | EXTRA_WORDS
 
 

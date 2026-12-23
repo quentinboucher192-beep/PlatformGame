@@ -4632,7 +4632,7 @@
    ]
   },
   {
-   "fr": "Agrandit le terrain de la base ou débloque un meuble.",
+   "fr": "Agrandit le terrain de ta base : « Aménager », au Seuil.",
    "where": [
     "data/outremonde/objets.json"
    ]
@@ -13418,6 +13418,12 @@
    ]
   },
   {
+   "fr": "Bascule de fonte",
+   "where": [
+    "data/enemies/gueusard.json"
+   ]
+  },
+  {
    "fr": "Basculer",
    "where": [
     "game/levels/EventSystem.cpp"
@@ -13716,6 +13722,12 @@
    "where": [
     "ui/screens/CollectionScene.cpp",
     "ui/screens/OutremondeScreens.h"
+   ]
+  },
+  {
+   "fr": "Bestiaire de l'Outremonde : après un détour de la souris par un bouton ou un onglet, les touches reviennent sur la créature décrite",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -15881,6 +15893,12 @@
    ]
   },
   {
+   "fr": "Bélier de bande",
+   "where": [
+    "data/enemies/roulebande.json"
+   ]
+  },
+  {
    "fr": "Bénin",
    "where": [
     "data/online/countries.json",
@@ -17266,6 +17284,7 @@
    "fr": "Case en trop : on peut la vider, rien n'y entre.",
    "where": [
     "game/outremonde/Partie.cpp",
+    "ui/screens/OutremondeBase.cpp",
     "ui/screens/OutremondeScreens.cpp"
    ]
   },
@@ -21865,7 +21884,7 @@
    ]
   },
   {
-   "fr": "Choisissez l'objet à lier : un clic dans la vue, ou sa ligne dans Structure · Échap : annuler",
+   "fr": "Choisissez l'objet à lier : un clic dans la vue, ou sa ligne dans Structure · Échap ou B : annuler",
    "where": [
     "editors/level_editor/LevelEditorObjectMenu.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
@@ -23797,7 +23816,8 @@
    "fr": "Coffre en bois",
    "where": [
     "data/outremonde/objets.json",
-    "game/outremonde/ObjetsMonde.cpp"
+    "game/outremonde/ObjetsMonde.cpp",
+    "ui/screens/OutremondeCoffre.cpp"
    ]
   },
   {
@@ -23810,7 +23830,8 @@
    "fr": "Coffre en cristal",
    "where": [
     "data/outremonde/objets.json",
-    "game/outremonde/ObjetsMonde.cpp"
+    "game/outremonde/ObjetsMonde.cpp",
+    "ui/screens/OutremondeCoffre.cpp"
    ]
   },
   {
@@ -23823,7 +23844,8 @@
    "fr": "Coffre en fer",
    "where": [
     "data/outremonde/objets.json",
-    "game/outremonde/ObjetsMonde.cpp"
+    "game/outremonde/ObjetsMonde.cpp",
+    "ui/screens/OutremondeCoffre.cpp"
    ]
   },
   {
@@ -26619,6 +26641,7 @@
     "ui/screens/EventIntroScene.cpp",
     "ui/screens/MainMenuScene.cpp",
     "ui/screens/OnlineComputer.cpp",
+    "ui/screens/OutremondeCoffre.cpp",
     "ui/screens/RaidEndScene.cpp"
    ]
   },
@@ -27730,6 +27753,12 @@
    ]
   },
   {
+   "fr": "Coulaile",
+   "where": [
+    "data/enemies/coulaile.json"
+   ]
+  },
+  {
    "fr": "Couleur",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
@@ -27970,9 +27999,21 @@
    ]
   },
   {
+   "fr": "Coup de balancier",
+   "where": [
+    "data/enemies/fondeur.json"
+   ]
+  },
+  {
    "fr": "Coup de bâton",
    "where": [
     "data/enemies/pelerin.json"
+   ]
+  },
+  {
+   "fr": "Coup de chaud",
+   "where": [
+    "data/enemies/lingotin.json"
    ]
   },
   {
@@ -29017,6 +29058,12 @@
    ]
   },
   {
+   "fr": "Creusard",
+   "where": [
+    "data/enemies/creusard.json"
+   ]
+  },
+  {
    "fr": "Creuse la terre meuble et le sable : ouvre les salles enterrées.",
    "where": [
     "game/outremonde/Formes.cpp"
@@ -29038,6 +29085,12 @@
    "fr": "creusets",
    "where": [
     "data/enemies/astrarque.json"
+   ]
+  },
+  {
+   "fr": "Creusets renversés",
+   "where": [
+    "data/enemies/fondeur.json"
    ]
   },
   {
@@ -29165,6 +29218,12 @@
    ]
   },
   {
+   "fr": "Croc de levage",
+   "where": [
+    "data/enemies/croquepalan.json"
+   ]
+  },
+  {
    "fr": "Crochets",
    "where": [
     "game/raid/BossHitboxes.cpp"
@@ -29211,6 +29270,12 @@
    "fr": "Croix haut",
    "where": [
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Croquepalan",
+   "where": [
+    "data/enemies/croquepalan.json"
    ]
   },
   {
@@ -32023,6 +32088,12 @@
    "where": [
     "server/site/status.js",
     "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
+   "fr": "Dernière coulée",
+   "where": [
+    "data/enemies/fondeur.json"
    ]
   },
   {
@@ -36891,6 +36962,12 @@
    "fr": "Démiurge",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Démoulage",
+   "where": [
+    "data/enemies/lingotiere.json"
    ]
   },
   {
@@ -44794,6 +44871,12 @@
    ]
   },
   {
+   "fr": "Flaque de scorie",
+   "where": [
+    "data/enemies/coulaile.json"
+   ]
+  },
+  {
    "fr": "Flash",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
@@ -46807,7 +46890,7 @@
    ]
   },
   {
-   "fr": "Gardien vaincu : une statue et un plan de la base sont dans ton sac, son trophée dans ta vitrine.",
+   "fr": "Gardien vaincu : une statue et un plan de la base sont dans ton sac ; son trophée s'expose dans une vitrine.",
    "where": [
     "game/outremonde/Base.cpp"
    ]
@@ -49623,6 +49706,12 @@
    ]
   },
   {
+   "fr": "Gueusard",
+   "where": [
+    "data/enemies/gueusard.json"
+   ]
+  },
+  {
    "fr": "Guide : votre PB (non)",
    "where": [
     "ui/screens/AdminTas.cpp"
@@ -51728,9 +51817,21 @@
    ]
   },
   {
+   "fr": "Il porte la dernière coulée depuis que la forge s'est noyée, et le joug a fini par pousser dans ses épaules.",
+   "where": [
+    "data/enemies/fondeur.json"
+   ]
+  },
+  {
    "fr": "Il pourra être restauré depuis la Corbeille.",
    "where": [
     "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
+   "fr": "Il pousse un creuset plus grand que lui et le tourne toujours vers toi. Rien ne le perce de face, pas même un tir chargé ou une Impulsion : saute par-dessus, mais bas.",
+   "where": [
+    "data/enemies/creusard.json"
    ]
   },
   {
@@ -55907,6 +56008,12 @@
    ]
   },
   {
+   "fr": "L'Aïeule-Racine vaincue donne sa statue, son trophée pour la vitrine et un plan qui agrandit le terrain — aussi à qui l'a vaincue avant cette version.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "L'AÏEULE-RACINE, CŒUR DE SÈVE",
    "where": [
     "data/enemies/aieule_racine.json"
@@ -57123,6 +57230,12 @@
    ]
   },
   {
+   "fr": "L'Outremonde : le bestiaire de la Forge noyée — huit créatures inédites (Lingotin, Tenaillon, Creusard, Gueusard, Roulebande, Coulaile, Croquepalan, Lingotière), chacune avec son attaque et ses animations, et cinq tirs inédits",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "L'Outremonde : le bestiaire des Conduits — huit créatures inédites (Fuitard, Rivetin, Grenaillon, Avaloir, Cornevent, Girovanne, Cymbalune, Lichévent), chacune avec son attaque et ses animations, et six tirs inédits",
    "where": [
     "data/news/changelog.json"
@@ -57142,6 +57255,12 @@
   },
   {
    "fr": "L'Outremonde : les Racines suspendues ont leur propre bestiaire — huit créatures inédites (Radicelle, Bogue, Souchard, Marcotte, Akène, Samarelle, Phyllie, Lumignon), chacune avec son attaque et ses animations, et quatre tirs inédits",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "L'Outremonde : une base au Seuil. Un terrain où poser des meubles, des coffres pour ranger ses objets, une fontaine qui rend tous les cœurs et un lit où revenir.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -57663,6 +57782,12 @@
    "fr": "La Brocante",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "La Brocante, au Seuil, vend les meubles et les coffres de la base.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -58548,6 +58673,12 @@
    "fr": "La forge en fusion",
    "where": [
     "data/planets/pyralis.json"
+   ]
+  },
+  {
+   "fr": "La Forge noyée",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
    ]
   },
   {
@@ -62797,7 +62928,26 @@
   {
    "fr": "Le Fondeur",
    "where": [
+    "data/enemies/fondeur.json",
     "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "Le Fondeur renverse ses scories : le trait rebondit, les creusets laissent une flaque !",
+   "where": [
+    "data/enemies/fondeur.json"
+   ]
+  },
+  {
+   "fr": "Le Fondeur vide tout ce qu'il portait : glisse-toi entre les gouttes !",
+   "where": [
+    "data/enemies/fondeur.json"
+   ]
+  },
+  {
+   "fr": "LE FONDEUR, SOUS LE JOUG DE LA FORGE NOYÉE",
+   "where": [
+    "data/enemies/fondeur.json"
    ]
   },
   {
@@ -63527,6 +63677,18 @@
    "fr": "Le joueur sort de la zone",
    "where": [
     "game/levels/EventSystem.cpp"
+   ]
+  },
+  {
+   "fr": "Le joug se fend",
+   "where": [
+    "data/enemies/fondeur.json"
+   ]
+  },
+  {
+   "fr": "Le joug se fend : le Fondeur frappe coup sur coup !",
+   "where": [
+    "data/enemies/fondeur.json"
    ]
   },
   {
@@ -66306,6 +66468,12 @@
    ]
   },
   {
+   "fr": "Le vieux joug",
+   "where": [
+    "data/enemies/fondeur.json"
+   ]
+  },
+  {
    "fr": "Le voile et les miroirs",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -67312,6 +67480,12 @@
    ]
   },
   {
+   "fr": "Les Conduits",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
+   ]
+  },
+  {
    "fr": "Les Confins",
    "where": [
     "data/levels/confins_01.json",
@@ -67814,8 +67988,16 @@
    ]
   },
   {
+   "fr": "Les flèches déplacent la vue · Échap : désélectionner",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
+    "editors/level_editor/LevelEditorViewport.cpp"
+   ]
+  },
+  {
    "fr": "Les flèches déplacent la vue · Échap : les rendre aux panneaux",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorViewport.cpp"
    ]
   },
@@ -68706,7 +68888,8 @@
   {
    "fr": "Les Racines suspendues",
    "where": [
-    "data/outremonde/outremonde.json"
+    "data/outremonde/outremonde.json",
+    "game/outremonde/Outremonde.cpp"
    ]
   },
   {
@@ -69020,9 +69203,21 @@
    ]
   },
   {
+   "fr": "Les Sables creux",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
+   ]
+  },
+  {
    "fr": "Les sanctuaires",
    "where": [
     "data/music/tracks.json"
+   ]
+  },
+  {
+   "fr": "Les scories montent",
+   "where": [
+    "data/enemies/fondeur.json"
    ]
   },
   {
@@ -70211,6 +70406,18 @@
    "fr": "Lingot du Forgeron",
    "where": [
     "data/levels/pyralis_03.json"
+   ]
+  },
+  {
+   "fr": "Lingotin",
+   "where": [
+    "data/enemies/lingotin.json"
+   ]
+  },
+  {
+   "fr": "Lingotière",
+   "where": [
+    "data/enemies/lingotiere.json"
    ]
   },
   {
@@ -73063,6 +73270,12 @@
    "fr": "Messages du niveau (indications, titres)",
    "where": [
     "ui/screens/HudEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Messages en jeu : un message plus large que l'écran est rapetissé, puis mis sur plusieurs lignes, au lieu de dépasser des bords.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -81325,6 +81538,7 @@
   {
    "fr": "Outremonde",
    "where": [
+    "game/outremonde/Outremonde.cpp",
     "ui/screens/PauseScene.cpp",
     "ui/screens/PlanetMapScene.cpp",
     "ui/widgets/FolderList.cpp"
@@ -81332,6 +81546,12 @@
   },
   {
    "fr": "Outremonde : 14 coffres à clés (bois, fer, cristal) à ouvrir dans le monde, et l'Épicerie de Lumen au Seuil",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : avec un sac déjà au maximum, Ondine le dit — sur son badge, à son arrivée et dans la pause — au lieu d'annoncer 6 cases.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -81397,6 +81617,12 @@
    ]
   },
   {
+   "fr": "Outremonde : l'avis « sa touche est celle de la roue des formes » ne parle plus que d'un pouvoir déjà trouvé, et de l'appareil en main (clavier ou manette)",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : L'Aïeule-Racine a moins de vie — 60 points au lieu de 130",
    "where": [
     "data/news/changelog.json"
@@ -81457,6 +81683,12 @@
    ]
   },
   {
+   "fr": "Outremonde : le gardien de la Forge noyée, Le Fondeur — trois phases, sept attaques, jamais un giga-boss",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : le gardien des Conduits, Le Ver des conduits — trois phases, sept attaques, jamais un giga-boss",
    "where": [
     "data/news/changelog.json"
@@ -81476,6 +81708,12 @@
   },
   {
    "fr": "Outremonde : les friandises stellaires de l'Épicerie font monter le niveau du rôle du compagnon — il agit plus souvent, plus loin ou plus fort selon son rôle ; les éclats du monde d'aujourd'hui mènent jusqu'au niveau 7 sur 10, et Ondine, qui porte, n'a pas de niveau",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : les icônes des rôles des compagnons sont animées.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -81578,6 +81816,12 @@
   },
   {
    "fr": "Outremonde › Conduits",
+   "where": [
+    "ui/widgets/FolderList.cpp"
+   ]
+  },
+  {
+   "fr": "Outremonde › Forge noyée",
    "where": [
     "ui/widgets/FolderList.cpp"
    ]
@@ -84154,6 +84398,12 @@
    ]
   },
   {
+   "fr": "Pas encore ouverte",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "pas encore passé",
    "where": [
     "ui/screens/ReplayScene.cpp"
@@ -86612,6 +86862,12 @@
    ]
   },
   {
+   "fr": "Pincée d'étincelles",
+   "where": [
+    "data/enemies/tenaillon.json"
+   ]
+  },
+  {
    "fr": "Pipette",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp",
@@ -86919,7 +87175,7 @@
    ]
   },
   {
-   "fr": "Placez Nova : clic ou Entrée pour tester d'ici · Échap pour annuler",
+   "fr": "Placez Nova : clic, Entrée ou A pour tester d'ici · Échap ou B pour annuler",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
    ]
@@ -93500,7 +93756,8 @@
   {
    "fr": "racines",
    "where": [
-    "data/enemies/voidworm.json"
+    "data/enemies/voidworm.json",
+    "game/outremonde/Outremonde.cpp"
    ]
   },
   {
@@ -100511,6 +100768,12 @@
    ]
   },
   {
+   "fr": "Roue des formes : après une direction au clavier ou à la manette, le pointeur de la souris resté sur un disque ne reprend la main que s'il bouge de nouveau",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Roue des formes : la touche tenue pendant un coup ou un dash ne sonne plus comme un refus, la roue s'ouvre dès qu'elle le peut.",
    "where": [
     "data/news/changelog.json"
@@ -100518,6 +100781,12 @@
   },
   {
    "fr": "Roue des formes : les textes de la pastille et de la roue restent lisibles en 1280×720.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Roue des formes : son titre reste lisible dans une petite fenêtre (960×540)",
    "where": [
     "data/news/changelog.json"
    ]
@@ -100565,6 +100834,12 @@
    "fr": "Roule très vite, monte les pentes et les loopings, rebondit sur les murs.",
    "where": [
     "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "Roulebande",
+   "where": [
+    "data/enemies/roulebande.json"
    ]
   },
   {
@@ -101795,6 +102070,12 @@
    "fr": "référence externe interdite",
    "where": [
     "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Région pas encore ouverte.",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -111774,6 +112055,12 @@
    ]
   },
   {
+   "fr": "Ta base : achète des meubles à La Brocante, juste à droite, puis pose-les ici avec « Aménager ».",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
    "fr": "Ta monture s'enfuit !",
    "where": [
     "game/player/PlayerMount.cpp"
@@ -111781,6 +112068,12 @@
   },
   {
    "fr": "Ta partie est gardée : tu la reprendras à ta balise portable",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ta partie est gardée : tu la reprendras à ta base, dans ton lit",
    "where": [
     "ui/screens/PauseScene.cpp"
    ]
@@ -113260,6 +113553,12 @@
    "where": [
     "game/raid/bots/TacticForgeron.cpp",
     "game/raid/bots/TacticInnomme.cpp"
+   ]
+  },
+  {
+   "fr": "Tenaillon",
+   "where": [
+    "data/enemies/tenaillon.json"
    ]
   },
   {
@@ -115830,6 +116129,12 @@
    ]
   },
   {
+   "fr": "Ton lit t'attend dans le sac que tu as laissé.",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
    "fr": "Ton mois",
    "where": [
     "ui/screens/YearReviewScene.cpp"
@@ -117303,6 +117608,12 @@
    ]
   },
   {
+   "fr": "Trait de scorie",
+   "where": [
+    "data/enemies/fondeur.json"
+   ]
+  },
+  {
    "fr": "Trait lumineux",
    "where": [
     "game/gameplay/BeamRenderer.cpp"
@@ -118224,9 +118535,21 @@
    ]
   },
   {
+   "fr": "Tu as déjà les poches qu'il te faut, dans un coffre de ta base.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Tu as déjà lu la carte de cette région.",
    "where": [
     "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Tu as déjà un lit : un seul se pose sur ton terrain.",
+   "where": [
+    "game/outremonde/Base.cpp"
    ]
   },
   {
@@ -119274,6 +119597,12 @@
    ]
   },
   {
+   "fr": "Un bloc de fonte sur un seul tendon replié. Il bascule du côté où ton élan t'emporte : à toi de choisir lequel.",
+   "where": [
+    "data/enemies/gueusard.json"
+   ]
+  },
+  {
    "fr": "Un bloc détaché du corps du Monolithe, animé par ses runes. Il frappe le sol en s'approchant.",
    "where": [
     "data/enemies/eclat_de_roche.json"
@@ -120050,6 +120379,12 @@
    ]
   },
   {
+   "fr": "Un lingot à peine démoulé, tiède et trottinant. Un coup le met en rage : finis ce que tu commences.",
+   "where": [
+    "data/enemies/lingotin.json"
+   ]
+  },
+  {
    "fr": "Un long cloporte de fer qui garde les conduits bas : il crache une bille d'acier qui ricoche jusqu'à toi.",
    "where": [
     "data/enemies/grenaillon.json"
@@ -120095,6 +120430,12 @@
    "fr": "Un mot de 2 à 24 lettres ou chiffres, sans espace ni accent étranger.",
    "where": [
     "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Un moule vivant, pris dans sa croûte. Tant qu'elle bat, elle démoule un Lingotin après l'autre.",
+   "where": [
+    "data/enemies/lingotiere.json"
    ]
   },
   {
@@ -120240,6 +120581,12 @@
    "fr": "Un ossuaire oublié dans l'épaisseur du crâne. Une relique y repose.",
    "where": [
     "data/raids/asterion/crane/zone_5.json"
+   ]
+  },
+  {
+   "fr": "Un palan sauvage au bout de sa chaîne cassée. S'il te touche, il repart avec un de tes pouvoirs.",
+   "where": [
+    "data/enemies/croquepalan.json"
    ]
   },
   {
@@ -120657,6 +121004,12 @@
    "fr": "UN SYSTÈME À EXPLORER",
    "where": [
     "data/trailer/trailer.json"
+   ]
+  },
+  {
+   "fr": "Un tapis roulant qui a pris vie : autour de lui, le sol lui-même te repousse. Cours, et ne lâche pas.",
+   "where": [
+    "data/enemies/roulebande.json"
    ]
   },
   {
@@ -121731,6 +122084,12 @@
    ]
   },
   {
+   "fr": "Une paire de tenailles qui marche sur ses branches. Ses étincelles retombent toujours aux mêmes endroits.",
+   "where": [
+    "data/enemies/tenaillon.json"
+   ]
+  },
+  {
    "fr": "Une par région, au bout d'une énigme",
    "where": [
     "data/outremonde/objets.json"
@@ -121825,6 +122184,12 @@
    "fr": "Une plaque de plus te suit : {0} / 3.",
    "where": [
     "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Une poche de coulée volante : elle se pose où tu étais, puis verse sa scorie du côté où tu t'es sauvée.",
+   "where": [
+    "data/enemies/coulaile.json"
    ]
   },
   {
@@ -122416,14 +122781,6 @@
    ]
   },
   {
-   "fr": "up",
-   "where": [
-    "editors/level_editor/LevelEditorViewport.cpp",
-    "game/gameplay/entities/Mechanics5.cpp",
-    "game/levels/ObjectTypes.cpp"
-   ]
-  },
-  {
    "fr": "Urbaniste",
    "where": [
     "data/achievements/achievements.json"
@@ -122791,6 +123148,12 @@
    "fr": "Vagues d'ennemis",
    "where": [
     "editors/level_editor/LevelEditorWaves.cpp"
+   ]
+  },
+  {
+   "fr": "Vagues de fonte",
+   "where": [
+    "data/enemies/fondeur.json"
    ]
   },
   {
@@ -124605,6 +124968,12 @@
    "fr": "Versions nommées (« Bêta 1 »…) : définitives, vérifiées par leur empreinte SHA-256, téléchargeables comme niveau indépendant ; les membres sont prévenus.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Versée",
+   "where": [
+    "data/enemies/creusard.json"
    ]
   },
   {
@@ -128100,6 +128469,12 @@
    "fr": "Windows : un téléchargement coupé par le réseau avant la fin (l'installateur d'une mise à jour, par exemple) est bien signalé comme une erreur, au lieu d'être gardé comme un fichier complet.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Windows réserve ce nom : changez l'identifiant, ou laissez-le vide pour qu'il soit choisi.",
+   "where": [
+    "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
   {
@@ -138826,7 +139201,8 @@
    "where": [
     "data/enemies/aurorax.json",
     "data/enemies/echo_aurorax.json",
-    "server/site/communaute.js"
+    "server/site/communaute.js",
+    "ui/screens/OutremondeCoffre.cpp"
    ]
   },
   {
@@ -138891,6 +139267,12 @@
    "fr": "Éclats de son corps",
    "where": [
     "data/enemies/monolithe.json"
+   ]
+  },
+  {
+   "fr": "Éclats du joug",
+   "where": [
+    "data/enemies/fondeur.json"
    ]
   },
   {
@@ -139673,6 +140055,12 @@
    ]
   },
   {
+   "fr": "Éditeur de niveaux : la barre d'état rappelle comment tester d'ici ou annuler tant que Nova est à placer.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Éditeur de niveaux : la recherche de la bibliothèque lit toutes les catégories ; Ctrl+V colle sous la souris quand elle est sur la vue.",
    "where": [
     "data/news/changelog.json"
@@ -139710,6 +140098,12 @@
   },
   {
    "fr": "Éditeur de niveaux : un clic sur un objet le sélectionne sans le déplacer ; un clic dans le panneau « Entité » ne prépare plus la pose d'un objet de la bibliothèque.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur de niveaux : un niveau nommé « Con », « Nul » ou d'un autre nom réservé par Windows reçoit un identifiant libre.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -139758,6 +140152,12 @@
   },
   {
    "fr": "Éditeurs : ces créatures sont rangées dans le dossier « Outremonde › Conduits » ; la région des Conduits elle-même s'ouvrira dans une prochaine version",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeurs : ces créatures sont rangées dans le dossier « Outremonde › Forge noyée » ; la région de la Forge noyée elle-même s'ouvrira dans une prochaine version",
    "where": [
     "data/news/changelog.json"
    ]
@@ -139841,6 +140241,12 @@
    "fr": "égalité",
    "where": [
     "ui/screens/GhostRun.cpp"
+   ]
+  },
+  {
+   "fr": "Égouttée",
+   "where": [
+    "data/enemies/fondeur.json"
    ]
   },
   {

@@ -220,7 +220,7 @@ Les éditeurs se présentent comme un petit logiciel (`editors/shared/EditorShel
 | Déplacer une copie | Alt + glisser (l'original reste ; un groupe copié devient un nouveau groupe, comme avec Ctrl+D) |
 | Redimensionner | Poignées de l'objet |
 | Créer terrain, liquide, zone | Tracer un rectangle avec l'outil choisi |
-| Déplacer la vue | Clic droit, molette enfoncée, Espace + glisser, ZQSD / WASD / flèches (Maj : plus vite). Les flèches vont là où est le clavier : à la vue quand la souris est dessus ; sur un bouton atteint au clavier elles vont de bouton en bouton, et Échap (rien à abandonner) les rend à la vue, puis aux panneaux |
+| Déplacer la vue | Clic droit, molette enfoncée, Espace + glisser, ZQSD / WASD / flèches (Maj : plus vite). Les flèches vont là où est le clavier : à la vue quand la souris est dessus ; sur un bouton atteint au clavier ou à la croix de la manette elles vont de bouton en bouton, et Échap les rend d'abord à la vue (la sélection reste), puis désélectionne, puis les rend aux panneaux ; pendant « Depuis la vue… » sans souris elles déplacent toujours la vue ; quand l'explorateur tient le clavier, les flèches parcourent son arbre et ZQSD / WASD déplacent toujours la vue |
 | Zoom | Molette (Origine : 100 %) |
 | Décaler la sélection | Alt + flèches (d'un pas de la grille ; la vue ne bouge pas) |
 | Annuler / Rétablir | Ctrl+Z / Ctrl+Y ou Ctrl+Maj+Z (pendant un glisser, Ctrl+Z ou Échap abandonne le geste) |

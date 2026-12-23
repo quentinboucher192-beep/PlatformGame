@@ -22,6 +22,8 @@ inline constexpr const char* kMarchand = "om_marchand";
 inline constexpr const char* kCouronne = "om_couronne";
 /// The event a keeper emits when Nova talks to it (source: its object): the scene opens the shop.
 inline constexpr const char* kOuvrirBoutique = "boutique";
+/// The event a chest emits once opened and emptied into the bag (source: its object): the scene shows its opening.
+inline constexpr const char* kButinCoffre = "om_butin";
 
 /// The types above, given to the world's factory (EntityFactory::registry).
 void declarer(std::map<std::string, EntityFactory::Creator>& registry);

@@ -41,15 +41,6 @@ void key(SDL_Scancode sc, SDL_Keycode k) {
     SDL_PushEvent(&up);
 }
 
-void hold(SDL_Scancode sc, SDL_Keycode k, bool down) {
-    SDL_Event e{};
-    e.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
-    e.key.scancode = sc;
-    e.key.key = k;
-    e.key.down = down;
-    SDL_PushEvent(&e);
-}
-
 void pad(SDL_GamepadButton b) {
     SDL_Event down{};
     down.type = SDL_EVENT_GAMEPAD_BUTTON_DOWN;
@@ -402,7 +393,7 @@ void firstUse(int width, int height, Language lang) {
             // ---- A name that Windows keeps for itself (« Con », « Nul »…): the level gets a file it can have.
             while (scene->tabCount() > 2) scene->closeNowForTest(scene->tabCount() - 1);
             CHECK(scene->createForTest("", "Con") && level().id.rfind("con_", 0) == 0 && level().name == "Con");  // (« con_2 », or the next one free)
-            CHECK(!scene->createForTest("nul", "Autre") && !scene->newErrorForTest().empty());
+            CHECK(!scene->createForTest("nul", "Autre") && scene->newErrorForTest().rfind("Windows", 0) == 0);  // (its own reason)
 
             // ---- The last tab closed: an untitled level in its place; closed again, the same id (the tab being closed
             // no longer holds it: « Nouveau niveau 2 » did not become « 3 », then « 2 » again).
@@ -432,6 +423,26 @@ void firstUse(int width, int height, Language lang) {
             CHECK(scene->viewKeysForTest() && !g.ui.hasFocus());
             CHECK(right());
             CHECK(!g.ui.hasFocus());
+            // A shortcut whose key is also an arrow of the menus takes no button either (Alt + arrow, Ctrl+S).
+            SDL_SetModState(SDL_KMOD_LALT);
+            key(SDL_SCANCODE_RIGHT, SDLK_RIGHT);
+            app.runFrames(2);
+            CHECK(!g.ui.hasFocus());
+            SDL_SetModState(SDL_KMOD_LCTRL);
+            key(SDL_SCANCODE_S, SDLK_S);
+            app.runFrames(2);
+            SDL_SetModState(SDL_KMOD_NONE);
+            CHECK(!g.ui.hasFocus() && scene->viewKeysForTest());
+            // The gamepad's cross goes to the panels (its right stick moves the view).
+            pad(SDL_GAMEPAD_BUTTON_DPAD_RIGHT);
+            app.runFrames(2);
+            CHECK(!scene->viewKeysForTest() && g.ui.hasFocus());
+            CHECK(!right());
+            CHECK(g.ui.hasFocus());
+            key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);  // a button reached with the keys: Échap hands the arrows to the view
+            app.runFrames(2);
+            CHECK(scene->viewKeysForTest() && !g.ui.hasFocus());
+            CHECK(right());
             key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);  // nothing left to give up: the arrows go to the panels
             app.runFrames(2);
             CHECK(!scene->viewKeysForTest());
@@ -439,11 +450,87 @@ void firstUse(int width, int height, Language lang) {
             CHECK(g.ui.hasFocus());
             CHECK(!right());
             CHECK(g.ui.hasFocus());
+
+            // ---- « Depuis la vue… » without the mouse, a button focused: the arrows move the view (Nova is at its
+            // centre), no button takes them; the status bar says the keys as long as she is to be placed.
+            scene->novaForTest();
+            app.runFrames(2);
+            CHECK(right());
+            CHECK(right());
+            CHECK(!g.ui.hasFocus());
+            CHECK(scene->statusHelpForTest().rfind("Clic, Entrée ou A : tester d'ici", 0) == 0);
+            key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+            app.runFrames(2);
+            // (The test given up: the keys are back where they were — the panels —, not left stuck to the view.)
+            CHECK(scene->statusHelpForTest().rfind("Clic, Entrée ou A", 0) != 0 && !scene->viewKeysForTest());
+            // A link being chosen while the view has the keys: the arrows reach its row in Structure all the same.
+            motion(scene->viewportForTest().center(), false);
+            app.runFrames(2);
+            CHECK(scene->viewKeysForTest() && !g.ui.hasFocus());
+            scene->pickForTest("a.target");
+            app.runFrames(2);
+            CHECK(scene->statusHelpForTest().rfind("Clic, ou sa ligne dans Structure", 0) == 0);
+            right();
+            right();
+            CHECK(g.ui.hasFocus());
+            key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+            app.runFrames(2);
+            CHECK(!scene->pickingForTest());
+            key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);  // (the button reached with the keys given up: the view has them)
+            app.runFrames(2);
+            CHECK(scene->viewKeysForTest() && !g.ui.hasFocus());
+            CHECK(scene->statusHelpForTest().rfind("Les flèches déplacent la vue", 0) == 0);  // the status bar says so
+
+            // ---- A level just created (the explorer may hold the keyboard on its row): Échap hands the arrows to the view.
+            key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+            app.runFrames(2);
+            CHECK(!scene->viewKeysForTest());
+            CHECK(scene->createForTest("", "Au clavier"));
+            app.runFrames(2);
             key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
             app.runFrames(2);
             CHECK(scene->viewKeysForTest() && !g.ui.hasFocus());
             CHECK(right());
-            CHECK(!g.ui.hasFocus());
+
+            // ---- A button reached with the keys, an object selected: the first Échap hands the arrows to the view (the
+            // selection stays), the second one deselects.
+            key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+            app.runFrames(2);
+            CHECK(!scene->viewKeysForTest());
+            scene->placeForTest("solid");
+            app.runFrames(2);
+            right();  // (the panels changed with the object placed: a button is reached again)
+            right();
+            CHECK(scene->shownSelection().size() == 1 && g.ui.hasFocus());
+            key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+            app.runFrames(2);
+            CHECK(scene->shownSelection().size() == 1 && !g.ui.hasFocus() && scene->viewKeysForTest());
+            CHECK(scene->messageForTest() == "Les flèches déplacent la vue · Échap : désélectionner");  // what the next one does
+            key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+            app.runFrames(2);
+            CHECK(scene->shownSelection().empty());
+
+            // ---- The explorer holds the keyboard (Ctrl+O, its filter): the mouse passing over the view does not take
+            // it (Suppr and F2 stay the explorer's); a click in the view does.
+            SDL_SetModState(SDL_KMOD_LCTRL);
+            key(SDL_SCANCODE_O, SDLK_O);
+            app.runFrames(2);
+            SDL_SetModState(SDL_KMOD_NONE);
+            key(SDL_SCANCODE_RETURN, SDLK_RETURN);  // the filter no longer typed in, the focus still in the explorer
+            app.runFrames(2);
+            CHECK(scene->explorerKeysForTest());
+            const Vec2 over = scene->viewportForTest().center() + Vec2{40, 40};
+            motion(over, false);
+            app.runFrames(2);
+            CHECK(scene->explorerKeysForTest() && g.ui.hasFocus());
+            key(SDL_SCANCODE_D, SDLK_D);  // ZQSD still move the view while the explorer holds the arrows
+            app.runFrames(2);
+            CHECK(scene->viewPansForTest());
+            button(over, true);
+            app.runFrames(1);
+            button(over, false);
+            app.runFrames(2);
+            CHECK(!scene->explorerKeysForTest() && scene->viewKeysForTest());  // (a click without a move gives the view the keys)
         }
         app.popScene();
     }

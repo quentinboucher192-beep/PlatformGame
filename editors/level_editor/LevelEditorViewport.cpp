@@ -225,28 +225,45 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
     }
     keyUsed_ = false;
     // A click in the view: no widget of a panel keeps the focus (its keys — D, the arrows, Espace — are the view's alone).
-    if (inside && (in.mousePressed(SDL_BUTTON_LEFT) || (!ui.editingText() && (in.mousePressed(SDL_BUTTON_RIGHT) || in.mousePressed(SDL_BUTTON_MIDDLE)))))
+    if (inside && (in.mousePressed(SDL_BUTTON_LEFT) || (!ui.editingText() && (in.mousePressed(SDL_BUTTON_RIGHT) || in.mousePressed(SDL_BUTTON_MIDDLE))))) {
         ui.clearFocus();  // (only a LEFT press ends a text being typed)
+        viewKeys_ = true;  // (a click without a move too: Alt + arrow after it takes no button)
+    }
     // The keys go where the keyboard is: the mouse moved over the view, a hover left behind on a panel holds nothing.
-    if (inside && ui.usingPointer() && in.mouseMovedThisFrame() && !ui.editingText()) {
+    // (Not while the file explorer holds the keyboard: its row stays shown chosen, Suppr and F2 stay its own — a
+    // click in the view takes them.)
+    if (inside && ui.usingPointer() && in.mouseMovedThisFrame() && !ui.editingText() && !explorer_.ownsKeys()) {
         ui.clearFocus();
         viewKeys_ = true;
     }
+    // Nova being placed without the mouse: the arrows move the view (she stands at its centre), no button takes them,
+    // and Entrée or A, which starts the test, presses none. (Only while she is placed: the keys go back where they
+    // were once the test is started or given up.)
+    const bool novaKeys = placeNova_ && !ui.usingPointer() && !ui.editingText();
+    if (novaKeys) ui.clearFocus();
     // A button reached with the keyboard or the gamepad keeps the arrows and ZQSD (they go from button to button):
     // the view stays still, where both moved at once before.
     const bool widgetKeys = ui.hasFocus() && !ui.usingPointer();
     const bool padNav = in.padPressed(Action::MenuUp) || in.padPressed(Action::MenuDown) || in.padPressed(Action::MenuLeft) || in.padPressed(Action::MenuRight);
-    if (padNav) viewKeys_ = false;  // the cross and the left stick go to the panels (the right stick moves the view)
+    if (padNav && !placeNova_) viewKeys_ = false;  // the cross and the left stick go to the panels (the right stick moves the view)
+    // Was the focus reached with the keys (not left by a hover of the mouse)? Échap then gives it up first.
+    const bool nav = in.menuPressed(Action::MenuUp) || in.menuPressed(Action::MenuDown) || in.menuPressed(Action::MenuLeft) || in.menuPressed(Action::MenuRight);
+    if (nav && !(viewKeys_ && !ui.hasFocus())) keyFocus_ = true;
+    else if (!ui.hasFocus() || (ui.usingPointer() && in.mouseMovedThisFrame())) keyFocus_ = false;
+    // The view has the keys (the mouse over it, or Échap): they take no button of a panel — nor does a shortcut whose
+    // key is also an arrow of the menus (Alt + arrow, Ctrl+S, Ctrl+D, Ctrl+Z on an AZERTY keyboard…).
+    // (Not while a link is being chosen: its row in Structure, which the message promises, is reached with the arrows.)
+    if ((novaKeys || (viewKeys_ && pickTarget_.empty())) && !ui.hasFocus() && !ui.editingText()) ui.consumeNavigation(true, true);
     if (!ui.editingText()) {
         // The gamepad: the right stick moves the view (the left one goes from button to button), the triggers zoom.
         const float dt = g_.app.frameTime() / 1000.0f;
         cam_.center += in.rightStick() * (600.0f / cam_.zoom * dt);
         if (const float z = in.rightTrigger() - in.leftTrigger(); std::abs(z) > 0.2f) cam_.zoomAt(vp, vp.center(), std::pow(2.2f, z * dt));
     }
-    viewPans_ = !ui.editingText() && !in.ctrl() && !in.alt() && !widgetKeys;  // Alt + arrows moves the selection, not the view too
+    // (Alt + arrows moves the selection, not the view too. The explorer keeps the arrows only — `arrows` below —: ZQSD
+    // still move the view while it holds the keyboard, as before.)
+    viewPans_ = !ui.editingText() && !in.ctrl() && !in.alt() && (!widgetKeys || explorer_.ownsKeys());
     if (viewPans_) {
-        // The view has the keys (the mouse over it, or Échap): they move it, and take no button of a panel.
-        if (viewKeys_ && !ui.hasFocus()) ui.consumeNavigation(true, true);
         float speed = 600.0f / cam_.zoom * (g_.app.frameTime() / 1000.0f) * (in.shift() ? 2.5f : 1.0f);
         // The arrows (and the stick) are the file explorer's while it is focused: they move in its tree.
         const bool arrows = !explorer_.ownsKeys();
@@ -259,10 +276,12 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
     // ---- 2.182: « Depuis la vue… »: Nova on the ground under the cursor (the view's centre with the keyboard or the
     // gamepad, moved with the camera); the click, Entrée or A tests from there, Échap, B or a right click cancel.
     if (placeNova_) {
-        if (!ui.usingPointer()) novaFeet_ = groundBelow(cam_.center);
-        else if (inside) novaFeet_ = groundBelow(world);
         // Échap, Retour arrière, B, Entrée, A: the test's alone (the selection stays); the other keys (Ctrl+S, F1…) go on.
-        const bool confirm = !ui.editingText() && in.menuPressed(Action::MenuConfirm);
+        // (Not Espace: Espace + drag moves the view.)
+        const bool confirm = !ui.editingText() && in.menuPressed(Action::MenuConfirm) && !in.keyPressed(SDL_SCANCODE_SPACE);
+        // (Entrée after the mouse tests from where the mouse put her: the key itself ends the pointer's turn.)
+        if (!ui.usingPointer() && !confirm) novaFeet_ = groundBelow(cam_.center);
+        else if (ui.usingPointer() && inside) novaFeet_ = groundBelow(world);
         const bool back = ui.backPressed();
         if ((inside && in.mousePressed(SDL_BUTTON_LEFT)) || confirm) {
             placeNova_ = false;
@@ -636,10 +655,20 @@ void LevelEditorScene::handleShortcuts() {
     if (in.keyPressed(SDL_SCANCODE_ESCAPE) || padBack) {
         if (pickWave_ >= 0) pickWave_ = -1;  // 2.162.1: the wave's enemies chosen (the arena stays selected)
         else if (tool_ == Tool::Place) tool_ = Tool::Select;
-        else if (!selection_.empty()) selection_.clear();
-        else if (padBack) shell_.menuBar.openMenu(0, true);
-        else if (!explorer_.ownsKeys()) {
-            // Nothing left to give up: Échap hands the arrows to the view, or back to the panels.
+        else if (!padBack && keyFocus_ && ui.hasFocus()) {
+            // A button reached with the keys (an item of the library just placed with Entrée…): Échap hands the arrows
+            // back to the view first, the selection kept; the next one deselects.
+            viewKeys_ = true;
+            keyFocus_ = false;
+            ui.clearFocus();
+            flash(selection_.empty() ? "Les flèches déplacent la vue · Échap : les rendre aux panneaux" : "Les flèches déplacent la vue · Échap : désélectionner");
+        } else if (!selection_.empty()) {
+            selection_.clear();
+            if (!padBack && viewKeys_ && !ui.hasFocus()) flash("Les flèches déplacent la vue · Échap : les rendre aux panneaux");
+        } else if (padBack) shell_.menuBar.openMenu(0, true);
+        else {
+            // Nothing left to give up: Échap hands the arrows to the view (the explorer's row let go too), or back to
+            // the panels.
             viewKeys_ = ui.hasFocus() || !viewKeys_;
             ui.clearFocus();
             flash(viewKeys_ ? "Les flèches déplacent la vue · Échap : les rendre aux panneaux" : "Les flèches vont de bouton en bouton · Échap : les rendre à la vue");

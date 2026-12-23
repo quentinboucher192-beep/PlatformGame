@@ -83,6 +83,8 @@ public:
     /// stepWorld: the order of this step's input, then what the step made (shards picked up, a death).
     void ordre(GameWorld& w, uint32_t command);
     void apresPas(GameWorld& w, const InputFrame& f);
+    /// Up was held in the step before (the base's hand gives way: Haut + Interagir is the quick object's).
+    bool hautTenu() const { return haut_; }
     /// The orders of another step of the plan (Ordre::Base…, Ordre::Compagnons…): `premier` to `dernier` go to `f`.
     void surOrdre(Ordre premier, Ordre dernier, Ordonne f);
 
@@ -201,6 +203,7 @@ private:
     int receptacles_ = 0;   // crystal hearts taken, this visit's included
     int bonusAttendu_ = 0;  // Player::bonusHealth as set at the last step
     int eclatsVus_ = 0;     // RunStats::shards at the last step
+    bool haut_ = false;     // Up held in the last step (hautTenu)
     bool mourante_ = false; // Nova was seen dying: her disappearance is a life lost
     Layout salles_;         // the rooms of this world (a region's map names the region she stands in)
     Vec2 dernierSol_{};     // her feet the last time she stood on the ground
