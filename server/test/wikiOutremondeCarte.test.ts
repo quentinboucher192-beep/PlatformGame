@@ -13,6 +13,8 @@ const world = JSON.parse(worldText);
 const om = world.metadata.outremonde;
 const ofType = (type: string) => world.objects.filter((o: any) => o.type === type);
 const key = (r: number[]) => r.slice(0, 4).map((v) => Math.round(v)).join(",");
+/** The objects of a type by their place: a search through the list for each one would grow with the square of the world. */
+const byPlace = (type: string) => new Map<string, any>(ofType(type).map((o: any) => [key(o.rect), o]));
 /** The types the map shows as things (the others are its ground, its decor, or say nothing a visitor meets). */
 const THINGS = ["enemy", "om_coffre", "om_objet", "om_marchand", "checkpoint", "power_unlock", "power_gate", "heart_container", "health_orb", "shard", "sign", "spikes", "bounce_pad", "moving_platform", "door", "om_terrain", "player_start"];
 
@@ -46,11 +48,11 @@ describe("carte du wiki de l'Outremonde", () => {
         const centre = (o: any) => [Math.round(o.rect[0] + o.rect[2] / 2), Math.round(o.rect[1] + o.rect[3] / 2), o.props.radius, o.props.color].join(",");
         expect(all("lights").map((l: any[]) => l.join(",")).sort()).toEqual(ofType("light").map(centre).sort());
         // Each with the material, the style and the picture the world gives it.
+        const ground = byPlace("solid"), branches = byPlace("oneway");
         for (const m of list) {
-            const want = (type: string, r: number[]) => ofType(type).find((o: any) => key(o.rect) === key(r));
-            for (const s of m.solids) expect(m.materials[s[4]]).toBe(want("solid", s).props.material);
-            for (const s of m.solids) expect(!!s[5]).toBe(want("solid", s).props.decorTop !== false);
-            for (const p of m.plats) expect(m.styles[p[4]]).toBe(want("oneway", p).props.style);
+            for (const s of m.solids) expect(m.materials[s[4]]).toBe(ground.get(key(s)).props.material);
+            for (const s of m.solids) expect(!!s[5]).toBe(ground.get(key(s)).props.decorTop !== false);
+            for (const p of m.plats) expect(m.styles[p[4]]).toBe(branches.get(key(p)).props.style);
         }
         // … its picture, its opacity, its side, and whether the game draws it in front of everything (fg_decor).
         const sprites = (m: any) => m.decor.map((d: number[]) => [key(d), m.sprites[d[4]!], d[5], d[6], d[7]].join("|"));
@@ -67,7 +69,8 @@ describe("carte du wiki de l'Outremonde", () => {
         // Nothing else of the world is a thing left out without a word: every type is drawn, a thing, or set aside.
         const aside = ["solid", "oneway", "decor", "light", "emitter", "camera_zone", "secret_area", "combat_zone", "crevice", "wire"];
         expect([...new Set(world.objects.map((o: any) => o.type))].filter((t: any) => !THINGS.includes(t) && !aside.includes(t))).toEqual([]);
-        const at = (type: string, o: any) => things.find((x) => x.t === type && key(x.r) === key(o.rect));
+        const placed = new Map<string, any>(things.map((x) => [`${x.t} ${key(x.r)}`, x]));
+        const at = (type: string, o: any) => placed.get(`${type} ${key(o.rect)}`);
         for (const o of ofType("enemy")) expect(at("enemy", o)).toMatchObject({ id: o.props.enemy, ...(o.props.boss ? { boss: true } : {}) });
         for (const o of ofType("om_coffre")) expect(at("om_coffre", o).loot).toEqual(o.props.butin.map(([id, n]: [string, number]) => ({ id, n })));
         for (const o of ofType("om_objet")) expect(at("om_objet", o)).toMatchObject({ id: o.props.objet, n: o.props.n ?? 1 });
