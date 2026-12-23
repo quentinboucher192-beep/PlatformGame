@@ -1055,6 +1055,9 @@ que cinq modèles de salle ordinaire. Les salles déjà livrées restent telles 
 
 **Le vif et les armures** (concept validé par le joueur le 22 décembre 2026, décisions de la première livraison) : [OUTREMONDE_VIF.md](OUTREMONDE_VIF.md)
 
+**Voyager loin** (cahier des charges du 23 décembre 2026, pas encore construit) : [OUTREMONDE_VOYAGE.md](OUTREMONDE_VOYAGE.md) — le voyage
+entre balises et la grande carte, les épingles, la route tracée ; chacun se gagne en jouant.
+
 **Les pouvoirs à choisir** (construits, 2.194.0) : [OUTREMONDE_POUVOIRS.md](OUTREMONDE_POUVOIRS.md) — les pouvoirs trouvés un par un
 et changeables depuis la pause, onglet « Pouvoirs ».
 
