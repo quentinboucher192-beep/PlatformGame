@@ -1356,12 +1356,12 @@ Constats des cinq types d'énigmes (`portes_en_bascule`, `caisse_porteuse`, `mur
   et clés et fragments sont comptés par le générateur (piège 11).
 - **`passage_retour`** est un raccourci, pas un « retour seulement » : tous les passages d'une salle doivent se joindre sans
   rien ouvrir.
-- **`etal`** (étal fixe, marchand assiégé) est écrit et prouvé, mais retiré de `outremonde_salles.py` par le commit `bec8af53` :
-  `git revert bec8af53` le remet. Il vend à la boutique « epicerie ». Le changement de test qu'il demande, dans
-  `tests/test_outremonde_objets.cpp`, cas « the world as built — chests, their keys, the shop » : aujourd'hui chaque
-  `om_marchand` doit être dans la salle `seuil` et `CHECK(shops == 1)` ; la règle à écrire est « un marchand au Seuil, plus un
-  par salle dont la fiche dit `type: etal` » — le marchand du Seuil reste unique, tout autre marchand est dans une salle de type
-  `etal`, et chaque salle `etal` en a exactement un.
+- **`etal`** (1 l'étal fixe, 2 le marchand assiégé) est écrit et prouvé, mais **éteint** : `depuis=(99, 99)`. Il vend à la
+  boutique « epicerie ». L'allumer demande deux choses. D'abord le test `tests/test_outremonde_objets.cpp`, cas « the world as
+  built — chests, their keys, the shop » : chaque `om_marchand` doit aujourd'hui être dans la salle `seuil`, et le compte est
+  fixe (`CHECK(shops == 2)`, l'Épicerie et la Brocante) ; la règle à écrire est « ceux du Seuil, plus un par salle dont la fiche
+  dit `type: etal` ». Ensuite `outremonde_essai.py`, dont `om()` nomme un étal par sa boutique (`om_marchand:epicerie`) : deux
+  étals de la même boutique s'y écrasent.
 
 ### Ce que les parcours ont appris
 
@@ -1391,6 +1391,43 @@ Le solveur prouve ce qu'on lui demande, pas le geste de la salle. Ce qui suit a 
 11. **Arbre d'essai** : des groupes seulement hors des lignes et colonnes livrées ; garder une référence « halte seule » des tests
     C++ et juger ses types par la différence. Après `extract.py`, restaurer `tools/i18n/catalog.json` s'il ramène un texte d'autrui.
 12. **Faire relire par un tiers avant de rendre** : la relecture a prouvé dix défauts dans des salles toutes « prouvées ».
+
+#### Les grandes salles et l'étal (second lot des défis)
+
+Trois types écrits et prouvés dans un monde d'essai, tous **éteints** : rien n'entre dans un tirage.
+
+| Type | Variantes écrites | Éteint par | Prouvé (monde d'essai) |
+|---|---|---|---|
+| `grand_repere` | 1, l'arbre creux (Racines), une ou deux cases de large | fréquence « unique » (poids 0), et `depuis=(99,)` | 13 salles, dont 3 de deux cases |
+| `antre_du_gardien` | 1, l'arène fermée, pour le Ver des conduits | fréquence « unique », `depuis=(99,)`, et aucune région `conduits` au générateur | 2 salles |
+| `etal` | 1 et 2 | `depuis=(99, 99)` | 9 salles par variante |
+
+- **Éteindre.** Le tirage ne garde qu'une variante dont `0 < depuis <= livraison` : `99` l'écarte de toute livraison proche, et le
+  registre refuse `0` partout pour un type neuf. La session qui livre remplace `99` par son numéro.
+- **Prouver un type éteint ou unique.** Dans l'arbre d'essai seulement : lire `99` comme `1`, donner un poids aux « unique »,
+  puis `OM_FORCE=type:variantes`.
+- **Placer un grand repère (demande à la session qui agrandit le monde).** `grand_repere` demande une salle d'une case, ou de
+  deux cases de large, dont le sol est libre sur 21 colonnes et 33 rangs (43 colonnes pour deux cases) ; les passages peuvent être
+  à l'ouest, à l'est, au plafond ou au sol hors de cette bande. Il faut au générateur : une liste « telle case = tel repère »
+  (comme l'antre a sa lettre `A` dans la grille) qui appelle `TYPES["grand_repere"].batir(K, R, 1)` avant le tirage, un seul par
+  région et par variante, à 8 passages au moins d'un autre repère, et son nom dans la fiche de la salle pour la carte.
+- **L'antre du Ver.** 60 tuiles sur 16, une seule porte (ouest ou est). Le cœur est dans une loge dont la grille est tenue par
+  l'arène : elle ne se lève qu'au gardien vaincu, et c'est ce que la preuve joue (`NO_DEATH`, 35 s de combat, 8 dégâts reçus : le
+  combat est dur). L'inscrire avec `combat=True` changerait la règle 14 pour l'antre livré : il est inscrit sans. La musique est
+  celle de l'antre des Racines, faute d'une musique du Ver.
+- **Placer un antre (demande à la même session).** Le jeu veut chaque gardien dans une salle de sorte « gardien »
+  (`tests/test_outremonde.cpp`, `guardians == lay.count("gardien")`) : bâti par le type dans une salle ordinaire, l'antre du Ver
+  fait échouer ce seul contrôle. Il faut donc que la case de l'antre soit déclarée comme telle par le générateur (la lettre `A`
+  d'aujourd'hui, par région), qui appellera `TYPES["antre_du_gardien"].batir(K, R, 1)` au lieu de `room_antre`, et une région
+  `conduits` dans `REGIONS` et `region()`.
+- **Les créatures des Conduits.** `halte`, `passage_retour`, `constellation`, `trois_grilles` et `epreuve_du_pouvoir` ne posent
+  aucune créature : rien n'y change. Seul `etal` 2 en pose (`K.enemy_kind`, au sol) : rejoué avec fuitard, rivetin, grenaillon,
+  avaloir, cornevent et lichevent à la place des créatures des Racines, 9 salles, 0 manque, 3 dégâts au plus. Aucune variante
+  nouvelle n'a été nécessaire. Les volantes (girovanne, cymbalune) n'y sont jamais tirées.
+- **Non vérifié.** L'achat et la sauvegarde à un étal hors du Seuil sont joués (test « lives, purse and bag are kept », le
+  premier marchand du monde d'essai étant un étal) : la bourse et le sac sont justes après l'achat. Mais le dernier contrôle de ce
+  test échoue là : après une chute, la fiole achetée n'est plus dans le sac sauvegardé, alors qu'elle y reste au Seuil. La cause
+  n'est pas trouvée. La pause et le sac ouverts devant un étal ne sont pas joués.
 
 ---
 
