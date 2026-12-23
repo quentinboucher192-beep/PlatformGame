@@ -2255,11 +2255,95 @@ def epreuve_du_pouvoir_galerie(K, R, w, hh, devant=4):
     return sens, bouche, t, mur
 
 
+# Les leçons des autres pouvoirs. Un TRACÉ est un couple (pouvoir, style) : les cinq variantes du catalogue sont cinq styles
+# de leçon (1 la leçon, 2 sans toucher terre, 3 le détournement, 4 le geste retenu, 5 un seul par saut), et chaque pouvoir a les
+# siens. Le pouvoir à enseigner est celui que donne `K.lecon(R)` (outremonde.py, d'après tools/levelgen/outremonde_tablettes.py :
+# la tablette la plus proche en amont, que Nova a FORCÉMENT en entrant) ; sans lui, ou s'il rend None, le type fait ce qu'il a
+# toujours fait : le Dash, derrière un mur de cristal. Un tracé n'est tiré que s'il est dans TRACES_PROUVES : au solveur pour ce
+# que le solveur sait jouer, par un test du jeu qui rejoue le geste sinon (tests/test_outremonde_lecons.cpp). Dans un arbre
+# d'essai, OM_LECON="pouvoir" force le pouvoir de toutes les salles et lève cette garde.
+TRACES_PROUVES = {
+    # Au solveur, dans un monde agrandi de six salles : 11 courses trouvées sur 11 ; et la contre-épreuve — le deuxième mur n'est
+    # pas trouvé sans pouvoir (il l'est avec le Dash seul : le Dash vaut un troisième saut), le dernier ni avec le Dash seul ni
+    # avec le Triple saut seul.
+    ("triple_jump", 1),
+}
+LECONS = {}
+
+
+def lecon(pouvoir, style):
+    def inscrire(f):
+        LECONS[pouvoir, style] = f
+        return f
+    return inscrire
+
+
+def epreuve_du_pouvoir_lecon(K, R, v):
+    """Le tracé de la salle s'il n'est pas l'un de ceux du Dash : bâtit la salle et rend True, ou rend False (le Dash)."""
+    force = os.environ.get("OM_LECON", "")
+    pouvoir = force or (K.lecon(R) if hasattr(K, "lecon") else None)
+    if not pouvoir or (pouvoir == "dash" and v <= 3):
+        if v > 3:
+            raise K.Impossible("pas de tracé pour ce pouvoir")
+        return False
+    if (pouvoir, v) not in LECONS or not (force or (pouvoir, v) in TRACES_PROUVES):
+        raise K.Impossible("pas de tracé pour ce pouvoir")
+    LECONS[pouvoir, v](K, R)
+    return True
+
+
+@lecon("triple_jump", 1)
+def _lecon_triple_jump_1(K, R):
+    """Le Triple saut, la leçon : trois murs à passer l'un après l'autre, chacun depuis le sol, sans danger. Le premier se
+    passe en deux sauts, le deuxième en demande trois, le dernier trois et le Dash vers le haut (Nova a le Dash : le Triple
+    saut des Racines est derrière un mur de cristal ; sans mur devant la salle, pas de leçon ici). Aucun mur ne se grimpe."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    if K.zone(R.id) is None:
+        raise K.Impossible("la leçon du Triple saut compte sur le Dash : la salle n'est pas derrière un mur de cristal")
+    L, F = K.L, R.F
+    P = list(K.passages(R))
+    # Mesuré au solveur : deux sauts 6,4 tuiles, trois 9,1 ; deux sauts et le Dash 10,7 ; trois et le Dash 13,4.
+    h1, h2, h3 = 5, 8, 12
+    w, hh = 25, h3 + 5
+    s, bouche, t, mur = epreuve_du_pouvoir_galerie(K, R, w, hh)
+    K.fiche(R, recompense="eclats")
+    milieu = lambda a, b: sum(t(a, b)) / 2
+    for a, b, h in ((5, 7, h1), (11, 13, h2), (17, w - 1, h3)):
+        c0, c1 = t(a, b)
+        mur(c0, F - h, c1, F)
+    # Un linteau entre deux murs : on passe dessous, donc chaque mur se prend depuis le sol, jamais du sommet d'avant.
+    for a in (8, 14):
+        c0, c1 = t(a, a + 1)
+        mur(c0, F - hh, c1, F - 3)
+    f0, f1 = t(18.5, 20)
+    fin = L.trigger(f0, F - h3 - 4, f1, F - h3)
+    a, b = t(20.5, w - 2)
+    L.shards_line(a, F - h3 - 1.5, b, F - h3 - 1.5, 6)
+    L.light(milieu(20, w - 1), F - h3 - 3, "#ffd98a", 90, 0.1)
+    for a in (6, 12):
+        L.light(milieu(a, a), F - 10, "#39f0d8", 60, 0.1)
+    L.sign(bouche + 2 * s, F, "Trois murs, aucun ne se grimpe. Le premier : deux sauts. Le deuxième : un troisième saut, en l'air. "
+                              "Le dernier : trois sauts, puis le Dash vers le haut.")
+    K.reussie(R, fin, "enter")
+    K.tiers(R)
+    lieux = [(milieu(1, 5), F), (milieu(7, 11), F), (milieu(13, 17), F), (milieu(20, w - 1), F - h3)]
+    tous = ["dash", "triple_jump"]
+    K.preuve(R, "le premier mur", lieux[0], lieux[1], pouvoirs=tous)
+    K.preuve(R, "le deuxième mur", lieux[1], lieux[2], pouvoirs=tous)
+    K.preuve(R, "le dernier mur", lieux[2], lieux[3], pouvoirs=tous)
+    K.preuve(R, "ressortir", lieux[3], (bouche + 2 * s, F), pouvoirs=tous)
+    for p in P:
+        K.preuve(R, "le pied des murs depuis " + p, p, lieux[0], pouvoirs=tous)
+
+
 @type_de_salle(depuis=(1, 1, 1), tension=2)
 def epreuve_du_pouvoir(K, R, v):
     """Le Dash, que Nova a forcément derrière un mur de cristal. 1 : la leçon, trois pans de cristal — au sol, en l'air,
     au plafond. 2 : sans toucher terre, des îlots au-dessus de l'acide, trop loin pour deux sauts. 3 : le détournement, le Dash
     visé vers le haut sert d'ascenseur. (4 et 5 ne sont pas écrites : voir le rapport.)"""
+    if epreuve_du_pouvoir_lecon(K, R, v):  # un autre pouvoir que le Dash (K.lecon) : son tracé
+        return
     if R.cases != (1, 1):
         raise K.Impossible("pensée pour une case")
     if K.zone(R.id) is None:
