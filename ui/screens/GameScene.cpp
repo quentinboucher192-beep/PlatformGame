@@ -2915,6 +2915,7 @@ void GameScene::outremondeStart() {
     explored_.reset(level_.bounds);
     if (omSave_.mapCols == explored_.cols && omSave_.mapRows == explored_.rows && omSave_.map.size() == explored_.seen.size()) {
         explored_.seen = omSave_.map;
+        for (uint8_t& v : explored_.seen) v = v ? 1 : 0;
     } else {
         // The world grew since this save (another grid): the rooms entered, whole.
         for (const outremonde::Room& r : omLayout_.rooms)
@@ -2941,7 +2942,7 @@ void GameScene::outremondeMaps() {
     if (!omPartie_) return;
     for (const outremonde::Room& r : omLayout_.rooms)
         if (r.kind != "cachee" && std::find(omPartie_->etat.cartes.begin(), omPartie_->etat.cartes.end(), r.region) != omPartie_->etat.cartes.end())
-            explored_.mark(r.rect);
+            explored_.markKnown(r.rect);  // paler on the map until she goes there
 }
 
 void GameScene::outremondeEvent(const std::string& source, const std::string& trigger) {
@@ -3115,7 +3116,7 @@ void GameScene::outremondeSave() {
         omSave_.formes.current = outremonde::Forme::Nova;
     omSave_.mapCols = explored_.cols;
     omSave_.mapRows = explored_.rows;
-    omSave_.map = explored_.seen;
+    omSave_.map = explored_.seenOnly();  // the rooms of the maps read are told again from Etat::cartes
     if (!omSave_.write()) Log::warn("Outremonde : sauvegarde impossible");
 }
 

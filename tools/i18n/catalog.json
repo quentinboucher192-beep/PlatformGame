@@ -23692,7 +23692,8 @@
   {
    "fr": "Coffre en bois",
    "where": [
-    "data/outremonde/objets.json"
+    "data/outremonde/objets.json",
+    "game/outremonde/ObjetsMonde.cpp"
    ]
   },
   {
@@ -23704,7 +23705,8 @@
   {
    "fr": "Coffre en cristal",
    "where": [
-    "data/outremonde/objets.json"
+    "data/outremonde/objets.json",
+    "game/outremonde/ObjetsMonde.cpp"
    ]
   },
   {
@@ -23716,7 +23718,8 @@
   {
    "fr": "Coffre en fer",
    "where": [
-    "data/outremonde/objets.json"
+    "data/outremonde/objets.json",
+    "game/outremonde/ObjetsMonde.cpp"
    ]
   },
   {
@@ -127273,6 +127276,12 @@
    ]
   },
   {
+   "fr": "Vue sur une carte",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "V{0}",
    "where": [
     "editors/level_editor/LevelEditorWaves.cpp"
@@ -129474,6 +129483,18 @@
    "fr": "{0} : scène « {1} » absente de {2}",
    "where": [
     "game/content/BossStories.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : ta clé ({1}) est dans ton sac tombé — {2}. Va le reprendre.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : ta clé ({1}) est dans ton sac tombé. Va le reprendre.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
    ]
   },
   {

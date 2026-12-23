@@ -281,17 +281,20 @@ public:
         const float k = std::min(1.0f, t_ / 0.2f);
         ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{3, 5, 12, 255}.withAlphaF(0.72f * k));
         const float pad = ui.s(32);
-        const float W = std::min(ui.s(900), ui.screenW() - ui.s(40));
         const float tfs = 30.0f, dfs = 17.0f, nfs = 21.0f, bfs = 19.0f;
         const float titleH = lineHeight(ui, FontFace::Title, tfs) + ui.s(6), descH = lineHeight(ui, FontFace::Body, dfs) + ui.s(10);
         const float noticeH = lineHeight(ui, FontFace::Body, dfs) + ui.s(12), btnH = ui.s(48);
         const float fixed = pad + titleH + descH + ui.s(14) + ui.s(10) + noticeH + btnH + pad;
         const float rowGap = ui.s(6);
-        const float rowMin = lineHeight(ui, FontFace::Bold, nfs) + lineHeight(ui, FontFace::Body, dfs) + ui.s(10);
-        // One column while every ware keeps a row of its full height; else two, then three (a shop with many wares).
+        const float rowFull = lineHeight(ui, FontFace::Bold, nfs) + lineHeight(ui, FontFace::Body, dfs) + ui.s(10);
+        // One column while every ware keeps a row of its full height; else two, in a wider panel; and when two are not
+        // enough, rows of one line (the name alone). (tests/test_outremonde_ecrans.cpp fills the shop to reach each.)
         const float room = ui.screenH() - ui.s(20) - fixed;
-        int cols = 1;
-        while (cols < 3 && static_cast<float>((n + cols - 1) / cols) * (rowMin + rowGap) > room) ++cols;
+        const auto fits = [&](int c, float h) { return static_cast<float>((n + c - 1) / c) * (h + rowGap) <= room; };
+        const int cols = fits(1, rowFull) ? 1 : 2;
+        const bool compact = cols == 2 && !fits(2, rowFull);
+        const float rowMin = compact ? lineHeight(ui, FontFace::Bold, nfs) + ui.s(10) : rowFull;
+        const float W = std::min(ui.s(cols == 1 ? 900 : 1180), ui.screenW() - ui.s(40));
         const int rows = std::max(1, (n + cols - 1) / cols);
         const float colGap = ui.s(10);
         const float rowH = std::clamp(room / static_cast<float>(rows) - rowGap, rowMin, std::max(rowMin, ui.s(68)));
@@ -342,9 +345,13 @@ public:
             right -= ownW + ui.s(18);
             const float tx = r.x + ui.s(8) + ic + ui.s(14);
             const float nh = lineHeight(ui, FontFace::Bold, nfs), dh = lineHeight(ui, FontFace::Body, dfs);
-            const float top = r.y + (rowH - nh - dh) * 0.5f;
-            ligne(ui, w.o->name, {tx, top + nh * 0.5f}, nfs, right - tx, ui.theme().text, FontFace::Bold);
-            ligne(ui, w.o->description, {tx, top + nh + dh * 0.5f}, dfs, right - tx, ui.theme().textDim);
+            if (compact) {
+                ligne(ui, w.o->name, {tx, r.center().y}, nfs, right - tx, ui.theme().text, FontFace::Bold);
+            } else {
+                const float top = r.y + (rowH - nh - dh) * 0.5f;
+                ligne(ui, w.o->name, {tx, top + nh * 0.5f}, nfs, right - tx, ui.theme().text, FontFace::Bold);
+                ligne(ui, w.o->description, {tx, top + nh + dh * 0.5f}, dfs, right - tx, ui.theme().textDim);
+            }
             if (pressed) {
                 const int before = p->etat.bourse;
                 game_.outremondeOrder(Commande::acheter(boutique_, w.index).pack());
