@@ -36,7 +36,15 @@ Layout Layout::of(const LevelData& level) {
     if (!om.is_object()) return l;
     if (const Json rs = jfield(om, "regions"); rs.is_array())
         for (const Json& r : rs)
-            if (r.is_object()) l.regions.push_back({jstr(r, "id"), jstr(r, "name"), Color::fromHex(jstr(r, "color"), Color::white())});
+            if (r.is_object()) {
+                Region reg{jstr(r, "id"), jstr(r, "name"), Color::fromHex(jstr(r, "color"), Color::white())};
+                if (const Json planes = jfield(r, "background"); planes.is_array())
+                    for (const Json& p : planes)
+                        if (p.is_object() && reg.background.size() < kMaxRegionPlanes) reg.background.push_back(ParallaxLayerDef::fromJson(p));
+                if (r.contains("backgroundColor")) reg.backgroundColor = colorFromJson(r["backgroundColor"], level.backgroundColor);
+                if (r.contains("ambientLight")) reg.ambientLight = colorFromJson(r["ambientLight"], level.ambientLight);
+                l.regions.push_back(std::move(reg));
+            }
     if (const Json rs = jfield(om, "rooms"); rs.is_array())
         for (const Json& r : rs) {
             const Json b = jfield(r, "rect");

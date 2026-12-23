@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""L'Outremonde: the look of each region that has its own — its terrain material, its one-way platform, and the
+backdrop its rooms are seen against (docs/OUTREMONDE.md, « Le décor d'une région »).
+
+The world's generator (outremonde.py) imports this when a region opens:
+
+    from outremonde_decors import DECORS, region_fields
+    ROCK, BRANCH = DECORS["conduits"]["material"], DECORS["conduits"]["platform"]     # the region's rooms
+    {"id": "conduits", "name": "Les Conduits", "color": "#5b74d8", **region_fields("conduits")}   # metadata.outremonde.regions
+
+A region without an entry here (Le Seuil, Les Racines suspendues) declares nothing and keeps the level's own background,
+background colour and ambient light. The images are drawn by tools/assetgen/environment/outremonde_<region>.py.
+
+The vertical reference of the planes. In L'Outremonde the game draws them around the middle of the ROOM the player is in
+(GameScene::outremondeUpdate -> GameRenderer::setParallaxReference), not around the middle of the level: the same picture
+in every room, however high or low in the world. A vertical factor other than 0 is therefore allowed, and moves a plane
+by (camera - middle of the room) x factor: at most 185 px x factor in a room of 640 px (ROOM_H) seen at 270 px (VIEW_H).
+A plane with no fillAbove / fillBelow must keep covering the view after that move (checked below: SLACK).
+
+    python3 tools/levelgen/outremonde_decors.py --check     textures present, materials and styles declared, planes covering
+                                                --json      DECORS, as JSON (tests/test_outremonde_decors.cpp reads it)
+"""
+import copy
+import json
+import os
+import sys
+
+sys.dont_write_bytecode = True
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ASSETS = os.path.join(ROOT, "assets")
+
+ROOM_H, VIEW_H, PLANE_H = 640, 270, 360
+SLACK = (PLANE_H - VIEW_H) // 2           # 45 px: how far a plane may move before its edge enters the view
+
+DECORS = {
+    # Les Conduits: a giant gallery, the mouth of a colossal pipe far away; two banks of steam drift.
+    "conduits": {
+        "material": "conduit_iron",
+        "platform": "conduit_pipe",
+        "backgroundColor": "#0c0c20",
+        "ambientLight": "#c0c6e8",
+        "background": [
+            {"texture": "backgrounds/outremonde_conduits/sky.png", "factor": [0.0, 0.0], "fill": True},
+            {"texture": "backgrounds/outremonde_conduits/far.png", "factor": [0.1, 0.05], "offset": [0, 0]},
+            {"texture": "backgrounds/outremonde_conduits/mid.png", "factor": [0.25, 0.12], "offset": [0, 0]},
+            {"texture": "backgrounds/outremonde_conduits/abyss.png", "factor": [0.4, 0.2], "offset": [0, 120], "scroll": [5, 0]},
+            {"texture": "backgrounds/outremonde_conduits/near.png", "factor": [0.5, 0.2], "offset": [0, 0],
+             "fillAbove": "#0c0c20", "fillBelow": "#0c0c20"},
+            # In front of the world and moving with it: a bank of steam under the ceiling of a room of 640 px.
+            {"texture": "backgrounds/outremonde_conduits/fg_vapeur.png", "factor": [1.15, 1.0], "offset": [0, -330],
+             "scroll": [-8, 0], "foreground": True, "tint": "#ffffffc0"},
+        ],
+    },
+    # Les Sables creux: every plane fixed in height (drawn so), dust drifting behind and in front.
+    "sables": {
+        "material": "hollow_sandstone",
+        "platform": "sand_shelf",
+        "backgroundColor": "#1e121a",
+        "ambientLight": "#d0b09a",
+        "background": [
+            {"texture": "backgrounds/outremonde_sables/sky.png", "factor": [0.0, 0.0], "fill": True},
+            {"texture": "backgrounds/outremonde_sables/far.png", "factor": [0.1, 0.0], "offset": [0, 0]},
+            {"texture": "backgrounds/outremonde_sables/fg_dust.png", "factor": [0.18, 0.0], "offset": [0, 0], "scroll": [-4, 0],
+             "tint": "#ffffff70"},
+            {"texture": "backgrounds/outremonde_sables/mid.png", "factor": [0.25, 0.0], "offset": [0, 0]},
+            {"texture": "backgrounds/outremonde_sables/abyss.png", "factor": [0.4, 0.0], "offset": [0, 0], "fillBelow": "#4a2c25"},
+            {"texture": "backgrounds/outremonde_sables/near.png", "factor": [0.5, 0.0], "offset": [0, 0],
+             "fillAbove": "#1e121a", "fillBelow": "#1e121a"},
+            {"texture": "backgrounds/outremonde_sables/fg_dust.png", "factor": [1.15, 0.0], "offset": [120, 0], "scroll": [-14, 0],
+             "foreground": True, "tint": "#ffffffc0"},
+        ],
+    },
+    # La Forge noyée: a drowned hall; the swell of lava drifts, and shows more as one goes down a room.
+    "forge": {
+        "material": "drowned_slag",
+        "platform": "forge_grate",
+        "backgroundColor": "#0c0708",
+        "ambientLight": "#dac8c2",
+        "background": [
+            {"texture": "backgrounds/outremonde_forge/sky.png", "factor": [0.0, 0.0], "fill": True},
+            {"texture": "backgrounds/outremonde_forge/far.png", "factor": [0.1, 0.05], "offset": [0, 0]},
+            {"texture": "backgrounds/outremonde_forge/mid.png", "factor": [0.25, 0.12], "offset": [0, 0]},
+            {"texture": "backgrounds/outremonde_forge/abyss.png", "factor": [0.4, 0.15], "offset": [0, 0], "scroll": [-5, 0]},
+            {"texture": "backgrounds/outremonde_forge/near.png", "factor": [0.5, 0.2], "offset": [0, 0],
+             "fillAbove": "#0b0706", "fillBelow": "#160c0b"},
+        ],
+    },
+}
+
+
+def region_fields(region):
+    """What metadata.outremonde.regions[] takes for this region: « background », « backgroundColor », « ambientLight »
+    ({}: a region with no look of its own keeps the level's)."""
+    d = DECORS.get(region)
+    return {k: copy.deepcopy(d[k]) for k in ("background", "backgroundColor", "ambientLight")} if d else {}
+
+
+def _declared(name, *sources):
+    """`name` is written, quoted, in each of these source files (the game's own lists)."""
+    return [s for s in sources if f'"{name}"' not in open(os.path.join(ROOT, s), encoding="utf-8").read()]
+
+
+def check():
+    errs = []
+    styles = json.load(open(os.path.join(ASSETS, "textures/tiles/platforms.json"), encoding="utf-8"))["styles"]
+    for region, d in DECORS.items():
+        m, p = d["material"], d["platform"]
+        for ext in ("png", "json"):
+            if not os.path.exists(os.path.join(ASSETS, f"textures/tiles/{m}.{ext}")):
+                errs.append(f"{region}: missing textures/tiles/{m}.{ext}")
+        for src in _declared(m, "game/levels/TerrainRenderer.cpp", "game/levels/ObjectTypes.cpp"):
+            errs.append(f"{region}: the material {m} is not declared in {src} (it would be drawn as ruin_stone)")
+        if p not in styles:
+            errs.append(f"{region}: the style {p} has no row in platforms.json (it would be drawn as row 0)")
+        for src in _declared(p, "game/levels/ObjectTypes.cpp"):
+            errs.append(f"{region}: the style {p} is not declared in {src}")
+        if not d["background"] or not d["background"][0].get("fill"):
+            errs.append(f"{region}: the first plane fills the screen (a sky), or the view shows the bare colour")
+        for layer in d["background"]:
+            tex = layer["texture"]
+            if not os.path.exists(os.path.join(ASSETS, tex)):
+                errs.append(f"{region}: missing {tex}")
+            if layer.get("fill") or layer.get("foreground"):
+                continue
+            fy, oy = layer["factor"][1], layer.get("offset", [0, 0])[1]
+            move = (ROOM_H - VIEW_H) / 2 * fy
+            if fy < 0 or fy > 0.3:
+                errs.append(f"{region}: {tex}: a vertical factor of {fy} (0 to 0.3: the reference is the room's middle)")
+            # Its upper edge enters the view when it goes down by more than SLACK - offset, its lower one likewise.
+            if "fillAbove" not in layer and oy <= 0 and move > SLACK + oy:
+                errs.append(f"{region}: {tex}: its upper edge shows at the top of a room (fillAbove, or a smaller factor)")
+            if "fillBelow" not in layer and oy >= 0 and move > SLACK - oy and oy < SLACK:
+                errs.append(f"{region}: {tex}: its lower edge shows at the bottom of a room (fillBelow, or a smaller factor)")
+    return errs
+
+
+def main(argv):
+    if argv == ["--json"]:
+        print(json.dumps(DECORS, indent=1))
+        return 0
+    if argv != ["--check"]:
+        print(__doc__)
+        return 2
+    errs = check()
+    print("\n".join(errs) or f"outremonde_decors: OK ({', '.join(DECORS)})")
+    return 1 if errs else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

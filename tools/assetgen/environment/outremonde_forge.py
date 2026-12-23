@@ -708,6 +708,25 @@ def json_text():
     return json.dumps(META, indent=2, ensure_ascii=False) + "\n"
 
 
+def generate():
+    """The x1 files, into assets/ (the step of generate.py)."""
+    done = [os.path.join(ASSETS, f"textures/tiles/{MATERIAL}.json")]
+    with open(done[0], "w", encoding="utf-8") as f:
+        f.write(json_text())
+    for rel, img in images(1):
+        done.append(os.path.join(ASSETS, rel))
+        os.makedirs(os.path.dirname(done[-1]), exist_ok=True)
+        Image.fromarray(img, "RGBA").save(done[-1], optimize=True)
+    return done
+
+
+def sheet_row_ok():
+    """The row « forge_grate » of the shared sheet (platforms.py puts it there) is the one drawn here."""
+    import json
+    row = json.load(open(os.path.join(ASSETS, "textures/tiles/platforms.json"), encoding="utf-8"))["styles"].get(PLATFORM)
+    return row is not None and np.array_equal(load_png("textures/tiles/platforms.png")[row * 16:(row + 1) * 16], platform_rows(1))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--scale", type=int, default=1, choices=(1, 2, 4))
@@ -740,6 +759,8 @@ def main():
         os.makedirs(os.path.dirname(path), exist_ok=True)
         Image.fromarray(img, "RGBA").save(path, optimize=True)
         print(path)
+    if a.check and not sheet_row_ok():
+        bad.append(f"textures/tiles/platforms.png: its {PLATFORM} (generate.py platforms)")
     for p in bad:
         print("not what the script makes:", p)
     if a.check and not bad:

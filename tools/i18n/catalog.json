@@ -15311,6 +15311,12 @@
    ]
   },
   {
+   "fr": "Briques de la Forge noyée",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "brise la griffe qui le cloue",
    "where": [
     "game/raid/RaidBots.cpp"
@@ -27225,6 +27231,12 @@
   },
   {
    "fr": "Corniche de glace",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Corniche de sable",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -43289,6 +43301,12 @@
    ]
   },
   {
+   "fr": "Fer des Conduits",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Ferme ses cibles au lieu de les ouvrir",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -48929,6 +48947,12 @@
    ]
   },
   {
+   "fr": "Grille de foyer",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Grille régulière",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -49631,6 +49655,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Grès creux",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -118739,6 +118769,12 @@
   },
   {
    "fr": "Tuyau au plafond",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Tuyau des Conduits",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]

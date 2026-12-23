@@ -45,7 +45,7 @@ std::vector<std::string> projectileClips(ResourceManager& res) {
 
 void GameRenderer::build(Renderer& r, ResourceManager& res, const GameWorld& world) {
     const LevelData& lvl = world.level();
-    parallax_.load(res, lvl.background, lvl.bounds.center().y);
+    loadBackdrops(res, lvl);
     terrain_.build(r, res, lvl);
     projectiles_ = res.animation("animations/projectiles.json");
     moreProjectiles_ = moreProjectileSheets(res);
@@ -54,7 +54,7 @@ void GameRenderer::build(Renderer& r, ResourceManager& res, const GameWorld& wor
 
 void GameRenderer::buildProgressive(ResourceManager& res, const GameWorld& world) {
     const LevelData& lvl = world.level();
-    parallax_.load(res, lvl.background, lvl.bounds.center().y);
+    loadBackdrops(res, lvl);
     terrain_.prepare(res, lvl);
     projectiles_ = res.animation("animations/projectiles.json");
     moreProjectiles_ = moreProjectileSheets(res);
@@ -64,17 +64,98 @@ void GameRenderer::buildProgressive(ResourceManager& res, const GameWorld& world
 void GameRenderer::rebuildTerrain(Renderer& r, ResourceManager& res, const GameWorld& world) {
     terrain_.build(r, res, world.level());
     const LevelData& lvl = world.level();
-    parallax_.load(res, lvl.background, lvl.bounds.center().y);
+    loadBackdrops(res, lvl);
+}
+
+void GameRenderer::loadBackdrops(ResourceManager& res, const LevelData& lvl) {
+    const float y = lvl.bounds.center().y;
+    parallax_.load(res, lvl.background, y);
+    // L'Outremonde: the regions that declare a backdrop of their own (any other level: none). The region shown is kept
+    // (the terrain rebuilt mid-game); one this level does not know shows the level's own.
+    regions_ = outremonde::Layout::of(lvl);
+    looks_.clear();
+    for (const outremonde::Region& reg : regions_.regions) {
+        if (reg.id.empty() || (reg.background.empty() && !reg.backgroundColor && !reg.ambientLight)) continue;
+        RegionLook& l = looks_[reg.id];
+        l.ownPlanes = !reg.background.empty();
+        if (l.ownPlanes) l.planes.load(res, reg.background, y);
+        l.color = reg.backgroundColor;
+        l.ambient = reg.ambientLight;
+    }
+}
+
+void GameRenderer::setParallaxReference(float y) {
+    parallax_.setReferenceY(y);
+    for (auto& [id, l] : looks_) l.planes.setReferenceY(y);
+}
+
+void GameRenderer::showRegion(const std::string& id) {
+    if (regionKnown_ && id == region_) return;
+    regionFrom_ = regionKnown_ ? region_ : id;
+    regionFade_ = regionKnown_ ? 0.0f : 1.0f;  // on arrival: no fade
+    region_ = id;
+    regionKnown_ = true;
+}
+
+void GameRenderer::followRegion(const GameWorld& world) {
+    const float now = world.shownTime();
+    const float dt = regionClock_ < 0.0f ? 0.0f : std::clamp(now - regionClock_, 0.0f, 0.1f);
+    regionClock_ = now;
+    regionFade_ = std::min(1.0f, regionFade_ + dt / kRegionFade);
+    // Between two rooms (a passage's wall): the last one's region stays.
+    if (const int i = regions_.rooms.empty() ? -1 : regions_.roomAt(world.player().center()); i >= 0)
+        showRegion(regions_.rooms[static_cast<size_t>(i)].region);
+    parallax_.setTime(now);
+    for (auto& [id, l] : looks_) l.planes.setTime(now);
+}
+
+const GameRenderer::RegionLook* GameRenderer::look(const std::string& region) const {
+    const auto it = looks_.find(region);
+    return it == looks_.end() ? nullptr : &it->second;
+}
+
+const ParallaxBackground& GameRenderer::planesOf(const std::string& region) const {
+    const RegionLook* l = look(region);
+    return l && l->ownPlanes ? l->planes : parallax_;
+}
+
+Color GameRenderer::backgroundColorShown(const LevelData& lvl) const {
+    const RegionLook* from = look(regionFrom_);
+    const RegionLook* to = look(region_);
+    return Color::lerp(from && from->color ? *from->color : lvl.backgroundColor, to && to->color ? *to->color : lvl.backgroundColor, regionFade_);
+}
+
+Color GameRenderer::ambientLightShown(const LevelData& lvl) const {
+    const RegionLook* from = look(regionFrom_);
+    const RegionLook* to = look(region_);
+    return Color::lerp(from && from->ambient ? *from->ambient : lvl.ambientLight, to && to->ambient ? *to->ambient : lvl.ambientLight, regionFade_);
+}
+
+void GameRenderer::drawPlanes(Renderer& r, const WorldView& view, bool foreground) const {
+    const ParallaxBackground& from = planesOf(regionFrom_);
+    const ParallaxBackground& to = planesOf(region_);
+    if (regionFade_ >= 1.0f || &from == &to) {
+        to.render(r, view, foreground);
+        return;
+    }
+    // From one region to the next: the new planes appear over the old ones (in front of the world, one veil fades
+    // out as the other fades in).
+    const float opacity = r.opacity();
+    if (foreground) r.setOpacity(opacity * (1.0f - regionFade_));
+    from.render(r, view, foreground);
+    r.setOpacity(opacity * regionFade_);
+    to.render(r, view, foreground);
+    r.setOpacity(opacity);
 }
 
 void GameRenderer::renderBackground(Renderer& r, const GameWorld& world, const WorldView& view, bool mapView) {
+    followRegion(world);
     // Background colour + parallax
-    const Color bg = world.level().backgroundColor;
+    const Color bg = backgroundColorShown(world.level());
     if (mapView) r.fillRect({view.origin.x, view.origin.y, static_cast<float>(view.screenW), static_cast<float>(view.screenH)}, bg);
     else r.fillRect({0, 0, static_cast<float>(r.width()), static_cast<float>(r.height())}, bg);
-    parallax_.update(0.0f);
     PERF_SCOPE("Rendu : décor de fond");  // 2.143.1: « Rendu » told by its parts (docs/PERFORMANCE.md)
-    parallax_.render(r, view, false);
+    drawPlanes(r, view, false);
 }
 
 void GameRenderer::render(Renderer& r, ResourceManager& res, GameWorld& world, const WorldView& view, float alpha,
@@ -86,6 +167,7 @@ void GameRenderer::render(Renderer& r, ResourceManager& res, GameWorld& world, c
     RenderContext ctx{r, res, lights_, world.bodiesAlpha(alpha), world.shownTime(), opt.editor};  // 2.92: the time shown (a held start included)
 
     if (opt.background) renderBackground(r, world, view, opt.mapView);
+    else followRegion(world);  // the pause map's picture: its background is drawn apart, the same region
 
     // Secret areas fade the foreground decor covering them.
     std::vector<const SecretAreaEntity*> secrets;
@@ -184,13 +266,14 @@ void GameRenderer::render(Renderer& r, ResourceManager& res, GameWorld& world, c
         for (const auto& e : world.enemies())
             if (e->box.expanded(200).intersects(vis) && !e->frozen()) e->renderTelegraph(ctx);  // frozen: no threat
         r.setListener(nullptr);
-        parallax_.render(r, view, true);
+        drawPlanes(r, view, true);
     }
 
     // Dynamic lighting (multiplied over the world)
     lastLights_ = lights_.count();
     if (opt.lighting) {
-        Color ambient = lvl.ambientLight;
+        // L'Outremonde: the light of the region shown, faded with its planes.
+        Color ambient = ambientLightShown(lvl);
         if (opt.editor) ambient = Color::lerp(ambient, Color::white(), 0.45f);
         // A guardian that swallows the light (Nyxara, 2.19): the arena darkens from its phase.
         if (const Enemy* b = world.activeBoss(); b && b->alive() && b->def().darkPhase > 0 && b->phaseIndex() + 1 >= b->def().darkPhase)
