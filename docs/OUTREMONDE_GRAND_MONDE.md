@@ -182,9 +182,8 @@ Chaque étape se livre seule et ne change rien pour le joueur tant qu'elle n'est
    nouveau : c'est le chemin le plus court vers plus de 200 salles (à 240, après l'étape 1 : pas de
    0,16 ms, chargement ≈ 0,1 s, 350 Mo). Mesuré et **laissé** : l'index de `Layout::roomAt` (1 µs l'appel
    à 800 salles), le compteur des salles visitées (0,06 ms à 800 salles), la copie du niveau à chaque chute
-   (3 ms à 240 salles). Reste à décider avec le joueur : ne plus calculer le tracé du parcours dans
-   l'Outremonde (≈ 0,2 Mo par salle et un cœur occupé au départ ; mais la barre de progression et le
-   « Parcours » de la pause y disparaîtraient). La mise en texte de la sauvegarde hors du fil principal
+   (3 ms à 240 salles). Le tracé du parcours n'est plus calculé dans l'Outremonde
+   (décidé : la 2.195 y retire déjà la barre de progression ; voir § 5). La mise en texte de la sauvegarde hors du fil principal
    attend l'étape 6 (0,7 ms à 240 salles ; elle ne pèse qu'avec plusieurs régions).
 4. **L'index du monde** : `monde.json`, `--region`, comptes sur l'index, `cartes.<région>`, préfixes.
 5. **La couture** : salles de passage, lecture hors du fil principal, monde bâti au noir, arrivée par
@@ -251,6 +250,14 @@ Le générateur refuse d'écrire un fichier de plus de 45 000 objets (« Nothing
 ce document) : vérifié hors du dépôt, 800 salles ordinaires refusées (48 794 objets), 700 acceptées (42 743).
 Le banc seul passe outre (`outremonde_banc.py`, sans `--limite`), hors du dépôt. Le reste de l'étape a été
 mesuré et laissé (§ 4, étape 3).
+
+### Le tracé du parcours n'est plus calculé dans l'Outremonde
+
+`buildProgressTrack` (un modèle de tout le niveau, pour la barre de progression et le « Parcours » de la
+pause) n'est plus lancé quand la scène est l'Outremonde : un monde à explorer n'a pas d'arrivée. La pause n'y
+montre donc plus de « Parcours » ; un niveau de la campagne garde le sien, barre comprise (un test le dit
+des deux côtés). Mémoire maximale du jeu, avant → après : **194 → 188 Mo à 65 salles, 351 → 281 Mo à 240
+salles** (≈ 0,3 Mo par salle en moins), et un cœur n'est plus occupé à l'arrivée.
 
 ## 6. Ce qui n'est pas vérifié
 

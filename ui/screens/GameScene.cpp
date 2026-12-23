@@ -174,7 +174,9 @@ void GameScene::onEnter() {
     }
     Hud::warmUp(*world_);  // 2.60: where Nova and the bosses show (the HUD fades over them)
     // The route: the progress bar's (when shown) and, 2.113, the pause's « Parcours » (always).
-    trackFuture_ = COSMIC_ASYNC([level = level_, &content = g_.content] { return buildProgressTrack(level, content); });
+    // Not in the Outremonde: a world to explore has no arrival (no bar, no « Parcours »), and the route's model of the
+    // whole level weighs about 0.2 MB a room there (docs/OUTREMONDE_GRAND_MONDE.md).
+    if (!opt_.outremonde) trackFuture_ = COSMIC_ASYNC([level = level_, &content = g_.content] { return buildProgressTrack(level, content); });
     if (!opt_.editorTest && !opt_.training && counted) {
         g_.records.registerAttempt(levelId_);
         if (!workshop_) {

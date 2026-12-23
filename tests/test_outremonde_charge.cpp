@@ -27,7 +27,12 @@
 #include "game/outremonde/Outremonde.h"
 #include "game/outremonde/Partie.h"
 #include "tests/TestFramework.h"
+#include "engine/core/Application.h"
+#include "ui/screens/GameScene.h"
+#include "game/GameServices.h"
+#include "ui/screens/Navigation.h"
 #include "ui/screens/PauseMap.h"
+#include <SDL3/SDL.h>
 
 using namespace cosmic;
 
@@ -531,4 +536,60 @@ TEST_CASE("outremonde grand monde: in a world grown to the left and upward, the 
     twice.poser(outremonde::origineOf(grown));
     twice.objets = outremonde::Etat::fromJson(twice.objets, 0).toJson();
     CHECK(twice.toJson()["objets"] == kept["objets"]);
+}
+
+namespace {
+
+/// A scene of the game opened in a window that shows nothing, `fn` run on it.
+template <class Make, class Fn>
+void inGame(Make make, Fn fn) {
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
+    Application app;
+    AppConfig cfg;
+    cfg.headless = true;
+    cfg.width = 960;
+    cfg.height = 540;
+    cfg.vsync = false;
+    CHECK(app.init(cfg));
+    auto g = std::make_unique<GameServices>(app);
+    g->loadAll();
+    g->settings.gameplay.progressBar = 1;  // the bar asked for: only a level with an arrival shows it
+    std::unique_ptr<Scene> scene = make(*g);
+    CHECK(scene != nullptr);
+    if (scene) {
+        GameScene* game = static_cast<GameScene*>(scene.get());
+        app.pushScene(std::move(scene));
+        app.runFrames(1);
+        fn(app, *game);
+    }
+    g->online.shutdown();
+    app.shutdown();  // the scenes go while the services are there
+}
+
+}  // namespace
+
+// Grand monde: the level's route (buildProgressTrack: a model of the whole level, for the progress bar and the pause's
+// « Parcours ») is not drawn up in the Outremonde, a world with no arrival; a level of the campaign keeps its own.
+TEST_CASE("outremonde grand monde: no route drawn up in the Outremonde, the campaign keeps its own (headless game loop)") {
+    std::vector<float> checkpoints;
+    int passed = 0;
+    float at = 0.0f;
+    inGame([](GameServices& g) { return makeOutremonde(g); }, [&](Application& app, GameScene& game) {
+        CHECK(game.inOutremonde());
+        CHECK(!game.routeAsked());
+        app.runFrames(60);
+        CHECK(!game.routeAsked());
+        CHECK(!game.pauseRoute(checkpoints, passed, at));
+        CHECK(!game.hud().hasProgressTrack());
+    });
+    inGame([](GameServices& g) { return makeGameScene(g, "sylvanox_01"); }, [&](Application& app, GameScene& game) {
+        CHECK(!game.inOutremonde());
+        CHECK(game.routeAsked());
+        for (int i = 0; i < 600 && !game.pauseRoute(checkpoints, passed, at); ++i) {
+            app.runFrames(1);
+            SDL_Delay(10);
+        }
+        CHECK(game.pauseRoute(checkpoints, passed, at));
+        CHECK(game.hud().hasProgressTrack());
+    });
 }
