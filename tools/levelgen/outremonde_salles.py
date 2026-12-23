@@ -3752,3 +3752,204 @@ def piste_elan(K, R, v):
     K.tiers(R, top_limit=F - 8)
     for p in K.passages(R):
         K.preuve(R, "le départ de la piste depuis " + p, p, depart)
+
+
+# ------------------------------------------------------------------------------ les grandes salles et l'étal (éteints : 99)
+# Rien d'ici n'entre dans un tirage : `grand_repere` et `antre_du_gardien` sont « unique » (poids 0), et `etal` attend sa
+# livraison (ETEINT : la session qui livre le monde y met son numéro).
+
+
+@type_de_salle(depuis=(ETEINT, ETEINT), tension=0)
+def etal(K, R, v):
+    """Lumen tient boutique loin du Seuil : un `om_marchand` de la boutique « epicerie », qui ne vend que les objets du
+    catalogue. 1 : l'étal fixe, à deux passages au plus d'une balise. 2 : le marchand assiégé — il s'est barricadé, et sa grille
+    se relève quand les créatures qui rôdent devant sont battues. (3, 4 et 5 attendent le moteur : voir la section 9.)"""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F, T = K.L, R.F, K.T
+    P = list(K.passages(R))
+    if v == 1:
+        if not any(n in K.balises for n in K.proches(R.id, 2)):
+            raise K.Impossible("trop loin d'une balise")
+        xs = K.floor_spots(R, 14)
+        if not xs:
+            raise K.Impossible("pas de place pour l'étal")
+        x = random.choice(xs)
+        K.fiche(R, recompense="aucune")
+        R.take(x, F - 7, x + 14, F)
+        L.obj("om_marchand", [(x + 5) * T, F * T - 72, 96, 72], props={"boutique": "epicerie"})
+        L.sign(x + 2, F, "Lumen vend aussi ici : mêmes articles qu'au Seuil, au même tarif. Les éclats sont la monnaie.")
+        K.calme(R, x, F - 7, x + 14, F)
+        for dx in (1, 8, 13):
+            L.light(x + dx, F - 5, "#ffd98a", 110, 0.08)
+        K.tiers(R)
+        for p in P:
+            K.preuve(R, "l'étal depuis " + p, p, (x + 8, F))
+    else:
+        h = 6
+        xd, x0, x1, s = constellation_loge(K, R, w=11, h=h, devant=4)
+        K.fiche(R, recompense="aucune")
+        porte = L.door(xd, F - h, h)
+        xe = x0 + 1 if s > 0 else x0 + 4  # l'étal, au fond : 6 tuiles, loin de la grille
+        L.obj("om_marchand", [xe * T, F * T - 72, 96, 72], props={"boutique": "epicerie"})
+        fin = L.trigger(*((xd - 3, F - h, xd - 1) if s > 0 else (xd + 2, F - h, xd + 4)), F)
+        L.light(xe + 3, F - 4, "#ffd98a", 100, 0.1)
+        # Les assiégeants : deux ou trois créatures du pays, au sol, devant la grille.
+        xs = [x + 2 for x in K.floor_spots(R, 4) if 7 <= s * (x + 2 - xd) <= 34]
+        rodeurs = []
+        for x in random.sample(xs, len(xs)):
+            if len(rodeurs) < 3 and all(abs(x - o) >= 8 for o, i in rodeurs):
+                n = len(L.data["objects"])
+                K.foe(R, K.enemy_kind(R.id), x, F, 3)
+                rodeurs += [(x, o["id"]) for o in L.data["objects"][n:] if o["type"] == "enemy"]
+                R.take(x - 4, F - 4, x + 4, F)
+        if len(rodeurs) < 2:
+            raise K.Impossible("pas de place pour les assiégeants")
+        betes = [i for x, i in rodeurs]
+        circuit = L.circuit(xd + 0.5, F - h - 3, porte, need=len(betes))  # ses lampes : les créatures battues
+        for i in betes:
+            L.event(i, "killed", [{"type": "activate", "target": circuit, "params": {"by": i}}])
+        L.sign(xd + 2.5 * s + 0.5, F, "Lumen s'est barricadé. Sa grille se relèvera quand les créatures qui rôdent ici seront battues.")
+        K.reussie(R, fin, "enter", retirer=[porte])
+        K.tiers(R)
+        # La preuve met les rôdeurs dans une arène qui tient la grille : le solveur doit les battre pour entrer.
+        loin = max(abs(x - xd) for x, i in rodeurs) + 5
+        zone = [(xd + 3 if s > 0 else xd - loin) * T, (F - 8) * T, (loin - 3) * T, 8 * T]
+        arene = {"type": "combat_zone", "rect": zone, "props": {"doors": porte, "waves": ",".join(betes), "lockCamera": False, "music": ""}}
+        for p in P:
+            K.preuve(R, "battre les rôdeurs, puis l'étal, depuis " + p, p, fin, mode="NO_DEATH", remplace=[(circuit, arene)])
+        K.sans(R, betes, [fin])
+
+
+def grand_repere_tronc(K, R, x0, w, haut, cote, branche):
+    """L'arbre creux : un tronc de `w` tuiles (parois de 2), ouvert des deux côtés à la racine, des nœuds en quinconce
+    dedans, un nid sous la cime. `cote` (+1 ou -1) : le côté de la maîtresse branche, creuse elle aussi, longue de
+    `branche` tuiles. Rend la place du levier, la colonne de la grille, le fond de la branche, et le sol du nid."""
+    L, F = K.L, R.F
+    x1, nid, cime = x0 + w, F - haut + 6, F - haut
+    bx0, bx1 = (x1, x1 + branche) if cote > 0 else (x0 - branche, x0)
+
+    def bois(a, y0, b, y1):
+        return L.solid(a, y0, b, y1, K.ROCK)
+    paroi = x1 - 2 if cote > 0 else x0  # la paroi du côté de la branche s'arrête au nid : là s'ouvre la branche
+    loin = x0 if cote > 0 else x1 - 2
+    bois(loin, cime, loin + 2, F - 4)  # les deux parois, sur leurs arches de racine (4 tuiles de haut)
+    bois(paroi, nid, paroi + 2, F - 4)
+    bois(x0 - 1, cime - 1, x1 + 1, cime)  # la cime
+    # Les nœuds : une marche tous les 4 rangs, d'un côté puis de l'autre ; le plus haut est du côté opposé à la branche.
+    rangs = list(range(F - 5, nid + 3, -4))
+    for i, y in enumerate(reversed(rangs)):
+        gauche = (i % 2 == 0) == (cote > 0)
+        bois(*((x0 + 2, y, x0 + 5, y + 1) if gauche else (x1 - 5, y, x1 - 2, y + 1)))
+    # Le nid : un plancher qui laisse 3 tuiles pour monter, du côté opposé à la branche.
+    bois(*((x0 + 5, nid, x1 - 2, nid + 1) if cote > 0 else (x0 + 2, nid, x1 - 5, nid + 1)))
+    # La maîtresse branche : un boyau de 5 de haut, qui part du nid ; une grille la ferme.
+    bois(bx0, cime, bx1, cime + 1)
+    bois(bx0, nid, bx1, nid + 1)
+    bois(*((bx1 - 1, cime + 1, bx1, nid) if cote > 0 else (bx0, cime + 1, bx0 + 1, nid)))
+    R.take(min(x0, bx0) - 1, cime - 2, max(x1, bx1) + 1, F)
+    levier = x0 + w / 2 + cote * 0.5
+    fond = bx1 - 3.5 if cote > 0 else bx0 + 3.5
+    return levier, paroi, fond, nid
+
+
+@type_de_salle(depuis=(ETEINT,), tension=2)
+def grand_repere(K, R, v):
+    """Le grand repère des Racines : l'arbre creux. On passe sous ses racines, on le grimpe de l'intérieur de nœud en
+    nœud ; au nid, un levier le réveille : ses lanternes s'allument du pied à la cime et sa maîtresse branche s'ouvre.
+    Une case : la branche est une niche. Deux cases de large : c'est une galerie, et le trésor est au bout.
+    Jamais tiré (fréquence « unique ») : la session qui agrandit le monde le place."""
+    if R.cases not in ((1, 1), (2, 1)):
+        raise K.Impossible("une ou deux cases de large")
+    L, F = K.L, R.F
+    large = R.cases[0] == 2
+    w, haut, branche = 13, 30, 22 if large else 6
+    cote = random.choice((1, -1))
+    places = [x for x in range(R.X0 + 8 + (branche if cote < 0 else 0), R.x1 - w - 8 - (branche if cote > 0 else 0))
+              if R.free(x - 4 - (branche if cote < 0 else 0), F - haut - 3, x + w + 4 + (branche if cote > 0 else 0), F)]
+    if not places:
+        raise K.Impossible("pas de place pour l'arbre")
+    milieu = (R.X0 + R.x1 - w) / 2 - cote * branche / 2
+    x0 = min(places, key=lambda x: abs(x - milieu) + random.random())
+    K.fiche(R, recompense="objet")
+    xl, paroi, fond, nid = grand_repere_tronc(K, R, x0, w, haut, cote, branche)
+    porte = L.door(paroi + (0 if cote > 0 else 1), nid - 5, 5)
+    # Les lanternes du tronc : des lampes de circuit, dehors, du pied à la cime, du côté sans branche ; le levier les allume.
+    lampes = [L.circuit(x0 + (-0.5 if cote > 0 else w + 0.5), F - 6 - 4 * i, "", need=1) for i in range(6)]
+    levier = L.lever(xl, nid, ",".join([porte] + lampes))
+    K.reussie(R, levier, "activate", retirer=[porte], changer={levier: {"used": True, "oneShot": True}})
+    tresor = [L.obj("om_objet", [(fond + dx) * K.T - 12, nid * K.T - 30, 24, 24], props={"objet": "etoile", "n": 1}) for dx in (0,)]
+    if large:  # le fil de la branche, jusqu'à trois tuiles du trésor
+        L.shards_line(paroi + 1 + 4 * cote, nid - 1.5, fond - 3 * cote, nid - 1.5, 7)
+    L.shards_line(x0 + w / 2, F - 6, x0 + w / 2, nid + 3, 6)  # le fil du tronc : on lève les yeux en passant dessous
+    L.sign(x0 - 3 if cote > 0 else x0 + w + 3, F, "L'arbre creux. Passe sous ses racines et grimpe-le de l'intérieur : là-haut, un levier le réveille.")
+    L.light(x0 + w / 2, nid - 3, "#ffd98a", 150, 0.12)
+    L.light(x0 + w / 2, F - 3, "#7cf0a8", 110, 0.1)
+    K.calme(R, x0 - 2, F - haut - 2, x0 + w + 2, F)
+    K.tiers(R)
+    pied = (x0 + w / 2, F)
+    for p in K.passages(R):
+        K.preuve(R, "sous les racines depuis " + p, p, pied)
+    K.preuve(R, "grimper le tronc jusqu'au levier", pied, levier)
+    K.preuve(R, "le levier, puis le bout de la branche", pied, tresor[0], etapes=[levier], mode="HUNDRED_PERCENT")
+    K.sans(R, [levier], tresor)
+
+
+ANTRE_GARDIENS = {"conduits": "ver_conduits"}  # l'antre des Racines est livré à part (room_antre, dans outremonde.py)
+
+
+@type_de_salle(depuis=(ETEINT,), tension=3)
+def antre_du_gardien(K, R, v):
+    """L'antre du gardien, variante 1 : l'arène fermée. Aux Conduits, celle du Ver des conduits (boîte 120 × 44) : 60 tuiles
+    sur 16, pour sa tarière (charge de 16 tuiles), sa purge (un rayon de 19 tuiles qui balaie vers le haut) et ses soupapes
+    (trois colonnes qui sortent du sol jusqu'à 39 tuiles) ; quatre passerelles pour quitter le sol, aucune au-dessus de lui.
+    Jamais tiré (fréquence « unique »). Sans `combat=True` au registre : l'antre livré compte déjà dans les fiches."""
+    gardien = ANTRE_GARDIENS.get(K.region(R.id))
+    if not gardien:
+        raise K.Impossible("pas de gardien écrit pour cette région (l'antre des Racines est livré à part)")
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F = K.L, R.F
+    P = list(K.passages(R))
+    cotes = {p[0] for p in P}
+    if len(P) != 1 or not cotes & {"O", "E"}:
+        raise K.Impossible("un antre n'a qu'une porte, à l'ouest ou à l'est")
+    ouest = "O" in cotes
+    aw, ah = 60, 16
+    if R.x1 - R.X0 < aw + 4:
+        raise K.Impossible("pas de place pour l'arène")
+    ax0 = R.X0 if ouest else R.x1 - aw
+    ax1 = ax0 + aw
+    K.fiche(R, recompense="coeur", ferme=True)
+    if ax0 > R.X0:
+        L.solid(R.X0, R.Y0, ax0, F, K.ROCK, deco=False)
+    if ax1 < R.x1:
+        L.solid(ax1, R.Y0, R.x1, F, K.ROCK, deco=False)
+    L.solid(ax0, R.Y0, ax1, F - ah, K.ROCK)
+    pres, fond = (ax0, ax1) if ouest else (ax1, ax0)
+    s = 1 if ouest else -1
+    porte = L.door(pres - (2 if ouest else 0), F - K.DOOR_H, K.DOOR_H, open_=True)
+    for u, y in ((10, 5), (22, 9), (34, 5), (46, 9)):  # les passerelles : hors du sol quand les soupapes s'annoncent
+        L.oneway(pres + s * u - 3, pres + s * u + 3, F - y, K.BRANCH)
+    ver = L.enemy(gardien, fond - s * 18, F, patrol_tiles=8, face_left=ouest, dormant=True, boss=True)
+    # La loge du cœur, au fond : sa grille ne se lève qu'avec l'arène, quand le gardien est vaincu.
+    xg = fond - s * 7 - (1 if s > 0 else 0)
+    L.solid(xg, F - ah, xg + 1, F - K.DOOR_H, K.ROCK)
+    grille = L.door(xg, F - K.DOOR_H, K.DOOR_H)
+    arene = L.combat(ax0 + 2, F - ah, ax1 - 2, F, doors=porte + "," + grille, waves=ver, lock=False, music="music/mycelia_boss.ogg")
+    K.objet(arene)["props"]["announce"] = False
+    L.camzone(ax0, F - ah - 2, ax1, F + 2, "clamp", 0.9)
+    R.view = None
+    L.solid(fond - s * 4 - 2, F - 2, fond - s * 4 + 2, F, "ruin_stone")
+    coeur = L.heart(fond - s * 4, F - 4)
+    K.objet(coeur)["props"]["hidden"] = True  # au gardien de le donner
+    L.orb("health_orb", pres + s * 5, F - 1.5)
+    L.event(ver, "bossDefeated", [{"type": "spawn", "target": coeur}, {"type": "hint", "params": {
+        "text": "Le Ver des conduits se love et ne bouge plus. Le cœur de cristal qu'il gardait est à toi.", "duration": 4.0}}])
+    for i in range(5):
+        L.light(ax0 + 6 + i * 12, F - ah + 3, "#cfe0ff", 120, 0.2)
+    R.take(R.X0, R.Y0, R.x1, F)
+    K.reussie(R, ver, "bossDefeated", retirer=[arene, grille], changer={coeur: {"hidden": False}})
+    for p in P:
+        K.preuve(R, "vaincre le Ver, puis la loge du cœur, depuis " + p, p, (fond - s * 4, F - 2), mode="NO_DEATH")
+    K.sans(R, [ver], [coeur])  # sans gardien à vaincre, la grille de la loge ne se lève jamais
