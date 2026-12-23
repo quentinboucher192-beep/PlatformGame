@@ -1228,7 +1228,8 @@ les tests C++ sur le monde de l'arbre, où seul celui d'`outremonde_kept.txt` é
   et clés et fragments sont comptés par le générateur (piège 11).
 - **`passage_retour`** est un raccourci, pas un « retour seulement » : tous les passages d'une salle doivent se joindre sans
   rien ouvrir.
-- **`etal`** vend à la boutique « epicerie » et n'est pas livrable tel quel. Le changement de test qu'il demande, dans
+- **`etal`** (étal fixe, marchand assiégé) est écrit et prouvé, mais retiré de `outremonde_salles.py` par le commit `bec8af53` :
+  `git revert bec8af53` le remet. Il vend à la boutique « epicerie ». Le changement de test qu'il demande, dans
   `tests/test_outremonde_objets.cpp`, cas « the world as built — chests, their keys, the shop » : aujourd'hui chaque
   `om_marchand` doit être dans la salle `seuil` et `CHECK(shops == 1)` ; la règle à écrire est « un marchand au Seuil, plus un
   par salle dont la fiche dit `type: etal` » — le marchand du Seuil reste unique, tout autre marchand est dans une salle de type
