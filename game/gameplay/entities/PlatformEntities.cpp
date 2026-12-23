@@ -1,6 +1,7 @@
 // Platforms and terrain-like entities: moving / crumbling platforms, power gates,
 // bounce pads and climbable vines.
 
+#include <algorithm>
 #include <cmath>
 
 #include "engine/resources/ResourceManager.h"
@@ -10,6 +11,7 @@
 #include "game/gameplay/LevelZones.h"
 #include "game/gameplay/WorldFx.h"
 #include "game/gameplay/entities/Entities.h"
+#include "game/outremonde/Partie.h"
 #include "engine/core/DetMath.h"
 
 namespace cosmic {
@@ -763,7 +765,10 @@ bool PowerGateEntity::onPowerHit(GameWorld& w, const std::string& power, const R
         w.particles().emit("block_sparks", area.center(), 0.7f);
         w.playSound("sounds/shield_block.wav", area.center(), 0.6f);
         if (w.teamNotice("gate:" + id()))
-            w.hint(power_ == "dash"     ? "Ce cristal est trop solide... un Dash pourrait le briser."
+            w.hint(w.outremonde && w.outremonde->trouve(power_) && !w.player().hasPower(power_) &&
+                           std::find(w.outremonde->equipes.begin(), w.outremonde->equipes.end(), power_) == w.outremonde->equipes.end()
+                       ? "Tu as le pouvoir qu'il faut : équipe-le depuis la pause, onglet « Pouvoirs »."
+                   : power_ == "dash"    ? "Ce cristal est trop solide... un Dash pourrait le briser."
                    : power_ == "impulse" ? "Cette roche fissurée cédera sous une Impulsion."
                                          : "Ce sol fissuré cédera sous une Frappe sismique (Bas + Attaque en l'air).",
                    3.0f);

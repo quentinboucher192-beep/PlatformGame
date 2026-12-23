@@ -285,8 +285,12 @@ TEST_CASE("outremonde écrans: the shop holds all its wares — rows and texts m
             // The texts of the shop (the game behind is dimmed: its HUD texts are told too, above the panel).
             const float top = rows.empty() ? 0.0f : rows.front().y;
             std::vector<std::pair<std::string, Rect>> mine;
-            for (const auto& t : texts)
-                if (t.second.y >= top - 1.0f && t.second.w > 0.0f) mine.push_back(t);
+            // The game is drawn first, the shop over it: the shop's rows begin at the first text inside its first row (a
+            // HUD text of the game, hidden under the panel, may stand at the height of a row once the shop is tall).
+            size_t first = 0;
+            while (!rows.empty() && first < texts.size() && !rows.front().expanded(1.0f).containsRect(texts[first].second)) ++first;
+            for (size_t i = first; i < texts.size(); ++i)
+                if (texts[i].second.y >= top - 1.0f && texts[i].second.w > 0.0f) mine.push_back(texts[i]);
             CHECK(mine.size() >= static_cast<size_t>(2 * sold));
             for (size_t i = 0; i < mine.size(); ++i) {
                 const Rect& a = mine[i].second;

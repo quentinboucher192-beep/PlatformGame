@@ -21,7 +21,10 @@ FICHES = {t["id"]: t for t in CATALOGUE["types"]}
 REGIONS = {"racines": "Les Racines suspendues"}  # la région du générateur : son nom au catalogue
 REGIONS = {r: next(c for c in CATALOGUE["regions"] if c["nom"] == nom) for r, nom in REGIONS.items()}
 PREVUS = {r: set(c["types_courants"] + c["types_rares"]) for r, c in REGIONS.items()}
-FREQUENCE = {"courant": 18, "régulier": 10, "rare": 5, "unique": 0}  # le poids au tirage, et le plus de salles par région
+FREQUENCE = {"courant": 30, "régulier": 20, "rare": 10, "unique": 0}  # le poids au tirage, et le plus de salles par région
+LOIN = 7  # règle 2 : aucune salle de même variante jusque-là (5 au Seuil et au Cœur, le jour où ils en auront)
+# Règle 9 : la plus simple variante d'un type est la 1, sauf pour ceux que la règle nomme.
+PREMIERE = {"sol_interdit": 4, "grand_puits": 2, "tete_en_bas": 2, "pas_un_bruit": 5, "longue_meche": 3, "dedale_tuyaux": 4, "grande_casse": 2}
 MECANIQUES = {"", "lianes", "sous_plateformes", "troncs"}
 RECOMPENSES = {"eclats": "shard", "coeur": "heart_container", "coffre": "om_coffre", "objet": "om_objet", "cle": "om_objet",
                "relique": "relic", "raccourci": None, "aucune": None}  # classe : ce que la salle doit alors contenir
@@ -45,13 +48,15 @@ Type = collections.namedtuple("Type", "batir depuis tension combat forme")
 
 def type_de_salle(depuis=(1,), tension=1, combat=False, forme=None):
     """Inscrit une fonction (K, R, v) sous son nom, un identifiant du catalogue. `depuis` : la livraison à partir de laquelle
-    existe chaque variante écrite (la 1, puis la 2, puis la 3) ; `tension` : 0 repos, 1 calme, 2 effort, 3 pression ;
+    existe chaque variante, de la 1 à la 5 au plus (0 : pas encore écrite ; la plus simple vient en premier) ; `tension` : 0 repos, 1 calme, 2 effort, 3 pression ;
     `forme` : "haute" ou "large" s'il lui faut au moins deux cases dans ce sens."""
     def inscrire(f):
         nom = f.__name__
         assert nom in FICHES, "%s n'est pas au catalogue (docs/media/outremonde_salles.json)" % nom
         assert any(nom in p for p in PREVUS.values()), "%s n'est prévu dans aucune région du générateur" % nom
-        assert nom not in TYPES and 1 <= len(depuis) <= len(FICHES[nom]["variantes"]) and min(depuis) >= 1 and 0 <= tension <= 3, nom
+        assert nom not in TYPES and 1 <= len(depuis) <= len(FICHES[nom]["variantes"]) and min(depuis) >= 0 and 0 <= tension <= 3, nom
+        v = PREMIERE.get(nom, 1)
+        assert depuis[v - 1:] and depuis[v - 1] == min(filter(None, depuis), default=-1), "%s : la première écrite est la variante %d (règle 9)" % (nom, v)
         assert forme in (None, "haute", "large"), nom
         TYPES[nom] = Type(f, tuple(depuis), tension, combat, forme)
         return f
@@ -189,20 +194,21 @@ class K:
         nouvelles = sum(self.age[n] >= 1 for n in dans)
         if any(fiches[n]["type"] == nom for n in self.proches(r, 2) if n in fiches):
             return "règle 1 (même type à 2 passages ou moins)"
-        if not impose and any((fiches[n]["type"], fiches[n]["variante"]) == (nom, v) for n in self.proches(r, 5) if n in fiches):
-            return "règle 2 (même variante à moins de 6 passages)"
+        if not impose and any((fiches[n]["type"], fiches[n]["variante"]) == (nom, v) for n in self.proches(r, LOIN) if n in fiches):
+            return "règle 2 (même variante à moins de %d passages)" % (LOIN + 1)
         if nom not in SANS_SIGNATURE and "mecanique" in f and sum((g["variante"], g["mecanique"]) == (v, f["mecanique"]) for g in meme) >= 2:
             return "règle 3 (signature déjà prise 2 fois)"
         if not impose:
-            if len(meme) >= FREQUENCE[FICHES[nom]["frequence"]] or len(meme) + 1 > 0.12 * len(dans):
+            # Les parts se jugent sur la région finie : d'ici là, 5 salles par type et 2 par variante passent toujours.
+            if len(meme) >= FREQUENCE[FICHES[nom]["frequence"]] or len(meme) + 1 > max(5, 0.12 * len(dans)):
                 return "règle 4 (part du type)"
-            if sum(g["variante"] == v for g in meme) + 1 > 0.05 * len(dans):
+            if sum(g["variante"] == v for g in meme) + 1 > max(2, 0.03 * len(dans)):
                 return "règle 4 (part de la variante)"
         if t.tension == 3 and any(g["tension"] == 3 for g in voisines):
             return "règle 8 (deux salles de tension 3 côte à côte)"
         if t.tension >= 2 and self.tendues(r, fiches) > 3:
             return "règle 8 (4 salles de suite sans repos)"
-        if not meme and (v != 1 or f.get("mortelle")):
+        if not meme and (v != PREMIERE.get(nom, 1) or f.get("mortelle")):
             return "règle 9 (la première salle d'un type est la plus simple)"
         gain = f.get("recompense")
         if gain and gain != "aucune" and any(g["recompense"] == gain for g in voisines):
@@ -223,7 +229,7 @@ class K:
         def hasard(*quoi):
             return random.Random("outremonde 2191 type " + " ".join(map(str, (R.id, *quoi)))).random()
         L, liv = self.L, self.age[R.id]
-        choix = {n: [v for v, d in enumerate(t.depuis, 1) if d <= liv] for n, t in TYPES.items() if n in PREVUS[self.region(R.id)]}
+        choix = {n: [v for v, d in enumerate(t.depuis, 1) if 0 < d <= liv] for n, t in TYPES.items() if n in PREVUS[self.region(R.id)]}
         poids = {n: FREQUENCE[FICHES[n]["frequence"]] for n, vs in choix.items() if vs}
         if R.id in self.balises:
             noms = [n for n in poids if n == "halte"]
@@ -255,9 +261,9 @@ class K:
         return False
 
     def interdit_variante(self, R, nom, v):
-        """Une halte de la même variante à moins de 6 passages : à éviter quand une autre est écrite."""
+        """Une halte de la même variante trop près (règle 2) : à éviter quand une autre est écrite."""
         fiches = self.fiches(sauf=R.id)
-        return any((fiches[n]["type"], fiches[n]["variante"]) == (nom, v) for n in self.proches(R.id, 5) if n in fiches)
+        return any((fiches[n]["type"], fiches[n]["variante"]) == (nom, v) for n in self.proches(R.id, LOIN) if n in fiches)
 
     # ------------------------------------------------------------------------------------------------ les vérifications
     def verifier(self):
@@ -281,11 +287,13 @@ class K:
             lignes.append("types : %d salles bâties d'après le catalogue (%s) ; %d salles ordinaires faute de type possible" % (
                 len(ici), ", ".join("%s %d" % c for c in sorted(compte.items())), len(vaines)))
             # Affichées seulement : la 5, la 6 et la 11 n'ont de sens que dans une grande région, la 7 et la 15 sont des buts.
-            troupes = collections.Counter(tuple(sorted(props(o)["enemy"] for o in self.rooms[r].objets if o["type"] == "enemy")) for r in ici)
+            troupe = {r: sorted(props(o)["enemy"] for o in self.rooms[r].objets if o["type"] == "enemy") for r in ici}
+            combat = {r for r in ici if TYPES[self.rooms[r].fiche["type"]].combat}
+            repetees = [r for r in ici if troupe[r] and any(n != r and troupe[n] == troupe[r] and ({n, r} <= combat or n in self.proches(r, 7)) for n in ici)]
             lignes.append("  règles à suivre : %d types différents sur 18, exclusifs %d sur 2, repères %d (1 pour 30 salles), "
-                          "%d suites de 5 salles sans rien de neuf, %d troupes répétées" % (
+                          "%d suites de 5 salles sans rien de neuf, %d salles à la troupe déjà vue" % (
                               len(compte), len(uniques), sum(compte[n] for n in ("grand_repere", "champion", "epreuve_du_pouvoir")),
-                              sum(self.rien_de_neuf(r) for r in ici), sum(n - 1 for t, n in troupes.items() if t)))
+                              sum(self.rien_de_neuf(r) for r in ici), len(repetees)))
         for nom in sorted({n for n, _ in self.refus}):
             lignes.append("  %s, écarté : %s" % (nom, ", ".join("%s %d" % (q, n) for (t, q), n in self.refus.most_common() if t == nom)))
         if fautes:

@@ -609,9 +609,21 @@
    ]
   },
   {
+   "fr": "+6 cases au sac tant qu'elle suit Nova.",
+   "where": [
+    "game/outremonde/Compagnons.cpp"
+   ]
+  },
+  {
    "fr": "+x s : écart à cette somme",
    "where": [
     "ui/screens/ChainTrainingScene.cpp"
+   ]
+  },
+  {
+   "fr": "+{0} cases au sac",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {
@@ -3416,7 +3428,8 @@
   {
    "fr": "Actif",
    "where": [
-    "game/levels/ObjectTypes.cpp"
+    "game/levels/ObjectTypes.cpp",
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {
@@ -4331,7 +4344,8 @@
   {
    "fr": "aethra",
    "where": [
-    "game/companion/Companion.cpp"
+    "game/companion/Companion.cpp",
+    "game/outremonde/Compagnons.cpp"
    ]
   },
   {
@@ -8530,6 +8544,18 @@
    ]
   },
   {
+   "fr": "Attaquant",
+   "where": [
+    "game/outremonde/Compagnons.cpp"
+   ]
+  },
+  {
+   "fr": "Attaquant lourd",
+   "where": [
+    "game/outremonde/Compagnons.cpp"
+   ]
+  },
+  {
    "fr": "Attaque",
    "where": [
     "engine/input/InputTypes.cpp",
@@ -9036,6 +9062,24 @@
    "fr": "Atterrissage et souffle au sol",
    "where": [
     "game/enemies/EnemyDefinition.cpp"
+   ]
+  },
+  {
+   "fr": "Attire les ennemis loin de Nova quelques secondes.",
+   "where": [
+    "game/outremonde/Compagnons.cpp"
+   ]
+  },
+  {
+   "fr": "Attire les éclats",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
+   "fr": "Attire les éclats proches.",
+   "where": [
+    "game/outremonde/Compagnons.cpp"
    ]
   },
   {
@@ -9763,6 +9807,12 @@
    "fr": "Aucun commentaire signalé.",
    "where": [
     "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun compagnon ne peut la manger ici.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {
@@ -18670,6 +18720,13 @@
    ]
   },
   {
+   "fr": "Ce sera fait dès que possible : pieds au sol, aucun pouvoir en cours.",
+   "where": [
+    "game/outremonde/Partie.cpp",
+    "ui/screens/OutremondePouvoirs.cpp"
+   ]
+  },
+  {
    "fr": "Ce serveur Cosmic Online ne propose encore que le défi du jour.",
    "where": [
     "ui/screens/ChallengesScene.cpp"
@@ -20706,6 +20763,12 @@
    ]
   },
   {
+   "fr": "Charge !",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
    "fr": "Charge de cristal",
    "where": [
     "data/enemies/aurorax.json",
@@ -20736,6 +20799,12 @@
    "fr": "Charge héroïque",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Charge les ennemis.",
+   "where": [
+    "game/outremonde/Compagnons.cpp"
    ]
   },
   {
@@ -21355,6 +21424,12 @@
    "fr": "Chercher un compte, voir sa fiche, changer son rôle, gérer son ordinateur ou migrer ses données.",
    "where": [
     "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
+   "fr": "Chercheuse",
+   "where": [
+    "game/outremonde/Compagnons.cpp"
    ]
   },
   {
@@ -24768,7 +24843,8 @@
    "fr": "Compagnon",
    "where": [
     "data/achievements/achievements.json",
-    "ui/screens/MainMenuScene.cpp"
+    "ui/screens/MainMenuScene.cpp",
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {
@@ -26921,6 +26997,12 @@
    ]
   },
   {
+   "fr": "Copieur",
+   "where": [
+    "game/outremonde/Compagnons.cpp"
+   ]
+  },
+  {
    "fr": "Copié",
    "where": [
     "ui/screens/AssetUpdateScene.cpp"
@@ -28750,6 +28832,12 @@
     "data/enemies/astrarque.json",
     "data/enemies/echo_ignivore.json",
     "data/enemies/ignivore.json"
+   ]
+  },
+  {
+   "fr": "Crache des braises sur l'ennemi le plus proche.",
+   "where": [
+    "game/outremonde/Compagnons.cpp"
    ]
   },
   {
@@ -33982,7 +34070,8 @@
    "fr": "drakonys",
    "where": [
     "game/achievements/AchievementSuggestions.cpp",
-    "game/companion/Companion.cpp"
+    "game/companion/Companion.cpp",
+    "game/outremonde/Compagnons.cpp"
    ]
   },
   {
@@ -37444,6 +37533,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Elle attend dans un sanctuaire de ce monde.",
+   "where": [
+    "ui/screens/OutremondePouvoirs.cpp"
    ]
   },
   {
@@ -42609,12 +42704,6 @@
    ]
   },
   {
-   "fr": "Fait gagner de l'expérience au compagnon.",
-   "where": [
-    "data/outremonde/objets.json"
-   ]
-  },
-  {
    "fr": "Fait pousser les graines de vie.",
    "where": [
     "data/outremonde/objets.json"
@@ -46361,6 +46450,7 @@
   {
    "fr": "Gardien",
    "where": [
+    "game/outremonde/Compagnons.cpp",
     "ui/screens/CollectionScene.cpp"
    ]
   },
@@ -61469,6 +61559,12 @@
    ]
   },
   {
+   "fr": "Le compagnon qui suit Nova la mange : son rôle monte de niveau.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Le compte cible est fermé ou suspendu.",
    "where": [
     "game/online/AccountMigration.cpp",
@@ -65008,6 +65104,12 @@
    "fr": "Le rôle a changé entre-temps : actualisez la liste.",
    "where": [
     "server/src/adminRoles.ts"
+   ]
+  },
+  {
+   "fr": "Le rôle de {0} n'a pas de niveau : garde la friandise pour un autre compagnon.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {
@@ -69129,6 +69231,18 @@
    "fr": "Leur rôle, ce qu'ils font, où ils vont",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Leurre",
+   "where": [
+    "game/outremonde/Compagnons.cpp"
+   ]
+  },
+  {
+   "fr": "Leurre en place",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {
@@ -75082,6 +75196,12 @@
    ]
   },
   {
+   "fr": "Mur à briser dans les environs",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
    "fr": "Mur à crans",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -80961,6 +81081,12 @@
    ]
   },
   {
+   "fr": "Outremonde : le compagnon y prend un rôle — Lumi signale les salles cachées et les murs à briser, Mousse rend un cœur, Braise crache des braises, Frimas pare un coup, Ondine prête 6 cases au sac, Pépite attire les éclats, Drakko charge les ennemis, Ombre les attire au loin ; un badge en bas de l'écran dit ce qu'il fait et quand il est prêt",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : le gardien des Conduits, Le Ver des conduits — trois phases, sept attaques, jamais un giga-boss",
    "where": [
     "data/news/changelog.json"
@@ -80968,6 +81094,18 @@
   },
   {
    "fr": "Outremonde : le vif — chaque créature vaincue et chaque salle découverte remplit une barre en haut de l'écran, sous les vies ; pleine, elle donne un vif. Une espèce battue en boucle rapporte de moins en moins : une salle nouvelle la repose",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : les friandises stellaires de l'Épicerie font monter le niveau du rôle du compagnon (10 niveaux) — plus souvent, plus loin, plus fort",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : les pouvoirs se choisissent à tout moment — pause, onglet « Pouvoirs » : quatre sont portés, un appui équipe ou retire ; chaque pouvoir garde sa touche et sa recharge",
    "where": [
     "data/news/changelog.json"
    ]
@@ -80998,6 +81136,12 @@
   },
   {
    "fr": "Outremonde : un cœur de cristal trouvé quand Nova en a déjà dix devient une vie",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : un pouvoir trouvé l'est pour toujours, même avec quatre pouvoirs déjà portés — la tablette ne demande plus lequel remplacer, et l'onglet montre aussi les tablettes encore endormies",
    "where": [
     "data/news/changelog.json"
    ]
@@ -82444,6 +82588,12 @@
    "fr": "Parcours {0} %",
    "where": [
     "ui/screens/RaceScene.cpp"
+   ]
+  },
+  {
+   "fr": "Pare un coup toutes les 20 s (12 s au niveau max).",
+   "where": [
+    "game/outremonde/Compagnons.cpp"
    ]
   },
   {
@@ -88870,6 +89020,12 @@
    ]
   },
   {
+   "fr": "Porteuse",
+   "where": [
+    "game/outremonde/Compagnons.cpp"
+   ]
+  },
+  {
    "fr": "Porto Rico",
    "where": [
     "data/online/countries.json",
@@ -89686,6 +89842,7 @@
     "ui/screens/BossTrainingScene.cpp",
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/GhostSetupScene.cpp",
+    "ui/screens/OutremondePouvoirs.h",
     "ui/screens/SettingsScene.cpp"
    ]
   },
@@ -89780,6 +89937,12 @@
    ]
   },
   {
+   "fr": "pouvoirs trouvés",
+   "where": [
+    "ui/screens/OutremondePouvoirs.cpp"
+   ]
+  },
+  {
    "fr": "Pouvoirs utilisés",
    "where": [
     "ui/screens/TasSheetScene.cpp"
@@ -89789,6 +89952,12 @@
    "fr": "pouvoirs utilisés",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
+   ]
+  },
+  {
+   "fr": "pouvoirs équipés",
+   "where": [
+    "ui/screens/OutremondePouvoirs.cpp"
    ]
   },
   {
@@ -89944,6 +90113,12 @@
    "fr": "Prend la couleur d'un pixel · clic droit : pour la couleur 2",
    "where": [
     "ui/studio/StudioCanvas.cpp"
+   ]
+  },
+  {
+   "fr": "Prend le rôle de l'autre compagnon, à moitié de sa force.",
+   "where": [
+    "game/outremonde/Compagnons.cpp"
    ]
   },
   {
@@ -91217,7 +91392,8 @@
    "fr": "Prêt",
    "where": [
     "server/site/bulk.js",
-    "ui/screens/CoopLobbyScene.cpp"
+    "ui/screens/CoopLobbyScene.cpp",
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {
@@ -97216,6 +97392,12 @@
    ]
   },
   {
+   "fr": "Rend 1 cœur toutes les 60 s (40 s au niveau max).",
+   "where": [
+    "game/outremonde/Compagnons.cpp"
+   ]
+  },
+  {
    "fr": "Rend 1 cœur.",
    "where": [
     "data/outremonde/objets.json"
@@ -98445,6 +98627,7 @@
     "ui/screens/AdminTas.cpp",
     "ui/screens/AdminTasWords.cpp",
     "ui/screens/OnlineSettingsScene.cpp",
+    "ui/screens/OutremondePouvoirs.cpp",
     "ui/screens/ProjectsScene.cpp",
     "ui/screens/SocialScene.cpp"
    ]
@@ -98611,6 +98794,12 @@
    "fr": "Retirez d'abord un badge du profil (Collection › Badges du profil).",
    "where": [
     "ui/screens/GiftsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Retiré : {0}.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -103021,6 +103210,12 @@
    ]
   },
   {
+   "fr": "Salle cachée dans les environs",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
    "fr": "SALLE D'ATTENTE DU TEST",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -104562,6 +104757,7 @@
     "game/gameplay/GameRenderer.cpp",
     "game/levels/ObjectTypes.cpp",
     "game/levels/TerrainRenderer.cpp",
+    "game/outremonde/Compagnons.cpp",
     "game/raid/RaidBranch.cpp",
     "game/raid/ZoneGoals.cpp",
     "ui/screens/RaidBranchScene.cpp"
@@ -106438,6 +106634,12 @@
    ]
   },
   {
+   "fr": "Signale les salles cachées des environs et les murs à briser.",
+   "where": [
+    "game/outremonde/Compagnons.cpp"
+   ]
+  },
+  {
    "fr": "signalements commentaires records vérifier valider rejeter replay triche",
    "where": [
     "ui/screens/AdminNav.cpp"
@@ -106979,6 +107181,12 @@
    "fr": "Soigner le joueur",
    "where": [
     "game/levels/EventSystem.cpp"
+   ]
+  },
+  {
+   "fr": "Soigneur",
+   "where": [
+    "game/outremonde/Compagnons.cpp"
    ]
   },
   {
@@ -111307,6 +111515,12 @@
    ]
   },
   {
+   "fr": "Tablette endormie",
+   "where": [
+    "ui/screens/OutremondePouvoirs.cpp"
+   ]
+  },
+  {
    "fr": "Tadjikistan",
    "where": [
     "data/online/countries.json",
@@ -113668,6 +113882,12 @@
    ]
   },
   {
+   "fr": "Tes pouvoirs sont prêts.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "TES RÉTROSPECTIVES",
    "where": [
     "ui/screens/StatisticsScene.cpp"
@@ -115773,6 +115993,19 @@
    ]
   },
   {
+   "fr": "Tous tes emplacements sont pris : retire d'abord un pouvoir.",
+   "where": [
+    "game/outremonde/Partie.cpp",
+    "ui/screens/OutremondePouvoirs.cpp"
+   ]
+  },
+  {
+   "fr": "Tous tes emplacements sont pris : équipe-le depuis la pause, onglet « Pouvoirs ».",
+   "where": [
+    "game/gameplay/entities/PickupEntities.cpp"
+   ]
+  },
+  {
    "fr": "Tous vos amis sont déjà dans le groupe.",
    "where": [
     "ui/screens/SocialScene.cpp"
@@ -117405,6 +117638,12 @@
    "fr": "Tu as déjà {0} vies.",
    "where": [
     "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Tu as le pouvoir qu'il faut : équipe-le depuis la pause, onglet « Pouvoirs ».",
+   "where": [
+    "game/gameplay/entities/PlatformEntities.cpp"
    ]
   },
   {
@@ -129407,6 +129646,12 @@
    ]
   },
   {
+   "fr": "{0} a repéré un mur à briser.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
    "fr": "{0} a retiré {1} du projet",
    "where": [
     "ui/screens/ProjectsScene.cpp"
@@ -130780,6 +131025,12 @@
    ]
   },
   {
+   "fr": "{0} est déjà au niveau {1}.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
    "fr": "{0} est déjà tombé : {1}.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -131071,6 +131322,12 @@
    "fr": "{0} fissures par secousse  ·  Séisme {1} s",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "{0} flaire une salle cachée dans les environs.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {
@@ -132471,6 +132728,12 @@
    ]
   },
   {
+   "fr": "{0} passe au niveau {1} !",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
    "fr": "{0} performance(s) à envoyer",
    "where": [
     "ui/screens/OnlineRankingScene.cpp"
@@ -133176,6 +133439,12 @@
    "fr": "{0} sauts précis ({1} au-dessus du vide)",
    "where": [
     "game/levels/DifficultyRating.cpp"
+   ]
+  },
+  {
+   "fr": "{0} se régale : encore {1} avant le niveau {2}.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {
@@ -134522,6 +134791,18 @@
    "fr": "{0} · {1} · inscrit au Journal",
    "where": [
     "ui/screens/AdminGifts.cpp"
+   ]
+  },
+  {
+   "fr": "{0} · {1} · niv. {2}",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
+   "fr": "{0} · {1} · niveau {2}",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {
@@ -136162,6 +136443,12 @@
    ]
   },
   {
+   "fr": "À l'affût",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
    "fr": "À l'approche",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -137690,6 +137977,12 @@
    ]
   },
   {
+   "fr": "Éclaireur",
+   "where": [
+    "game/outremonde/Compagnons.cpp"
+   ]
+  },
+  {
    "fr": "Éclat",
    "where": [
     "data/outremonde/objets.json",
@@ -139062,6 +139355,7 @@
    "where": [
     "ui/screens/CollectionScene.cpp",
     "ui/screens/GiftsScene.cpp",
+    "ui/screens/OutremondePouvoirs.cpp",
     "ui/screens/RewardsScene.cpp"
    ]
   },
@@ -139112,6 +139406,12 @@
    "where": [
     "ui/screens/CollectionScene.cpp",
     "ui/screens/GiftsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Équipé : {0}.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
