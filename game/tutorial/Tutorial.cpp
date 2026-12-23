@@ -64,7 +64,7 @@ const std::vector<Card>& outremondeCards() {
     static const std::vector<Card> v = {
         {"om_monde", "Un seul grand monde",
          "Ni chrono, ni ligne d'arrivée : un seul monde, fait de salles. Va où tu veux, reviens quand tu veux ; la carte de la pause "
-         "se dessine à mesure. Ici, c'est un essai : ta vraie partie ne bouge pas.",
+         "se dessine à mesure, et gagne des outils quand tu explores. Ici, c'est un essai : ta vraie partie ne bouge pas.",
          {{"Voir la carte", {Action::Pause}, {}}},
          Preview::Salles},
         {"om_eclats", "Les éclats et Lumen",
@@ -74,7 +74,8 @@ const std::vector<Card>& outremondeCards() {
          Preview::Bourse},
         {"om_coffre", "Un coffre, une clé",
          "Un coffre en bois demande une clé de bronze. La sienne brille là-haut, sur la corniche : grimpe par les branches, "
-         "prends-la et reviens ouvrir. Dans l'Outremonde, la clé est toujours ailleurs.",
+         "prends-la et reviens ouvrir : aucun coup ne te touche pendant que tu l'ouvres. Dans l'Outremonde, la clé est souvent loin du coffre : bronze pour le bois, argent pour le fer, "
+         "cristal pour le cristal.",
          {{"Sauter", {Action::Jump}, {}}, {"Ouvrir", {Action::Interact}, {}}},
          Preview::Coffre},
         {"om_sac", "Ton sac",
@@ -84,19 +85,30 @@ const std::vector<Card>& outremondeCards() {
          Preview::Sac},
         {"om_balise", "Balises et vies",
          "Balise allumée : tes cœurs sont rendus, et tu repartiras d'ici. Plus de cœurs : une vie en moins. Plus de vies : retour "
-         "au Seuil, la moitié de la bourse perdue, et ton sac t'attend où tu es tombée.",
+         "au Seuil, la moitié de la bourse perdue, et ton sac t'attend où tu es tombée. Ici, l'essai reprend du début.",
          {},
          Preview::Lantern},
         {"om_creature", "Regarde son cœur",
-         "Ici, chaque créature prévient : son cœur gonfle et blanchit juste avant l'attaque. Bouge à ce moment-là ! Les pousses de "
-         "la Marcotte jaillissent sous tes pieds : écarte-toi, puis frappe.",
+         "Ici, chaque créature prévient : son cœur gonfle et blanchit juste avant l'attaque. Bouge à ce moment-là ! Leur contact, lui, blesse "
+         "sans prévenir. Les pousses de la Marcotte jaillissent sous tes pieds : écarte-toi, puis frappe.",
          {{"Sauter", {Action::Jump}, {}}, {"Attaquer", {Action::Attack}, {}}},
          Preview::Annonce},
+        {"om_vif", "Le vif et les armures",
+         "En haut de l'écran, la goutte et sa barre : c'est le vif. Chaque salle nouvelle et chaque créature vaincue la remplissent. "
+         "Avec 4 vifs, forge une "
+         "armure près d'une balise allumée : pause, onglet « Sac ». Une plaque encaisse un coup à la place d'un cœur.",
+         {},
+         Preview::Vif},
         {"om_pouvoir", "Tes pouvoirs, un par un",
-         "Dans l'Outremonde, tu commences sans tes pouvoirs : des tablettes te les rendent un par un, pour de bon. Choisis ceux que tu portes : pause, onglet « Pouvoirs ». Voici le Dash, "
+         "Dans l'Outremonde, tu commences sans tes pouvoirs : des tablettes te les rendent un par un, pour de bon. Choisis ceux que tu portes, quatre au plus : pause, onglet « Pouvoirs ». Voici le Dash, "
          "prêté pour cet essai : fonce dans le mur de cristal !",
          {{"Dash", {}, "dash"}},
          Preview::Dash},
+        {"om_seuil", "Au Seuil et au-delà",
+         "Derrière l'anneau, le Seuil : l'Épicerie, la Brocante et ta base à meubler. Ton compagnon t'y aide, ton bestiaire se "
+         "remplit à chaque rencontre, et tout au fond une gardienne garde une forme nouvelle pour toi.",
+         {},
+         Preview::Seuil},
     };
     return v;
 }

@@ -283,6 +283,9 @@ public:
     /// every step). Kept with the list: rebuilt when an entity is added or removed.
     const std::vector<MovingPlatformEntity*>& movingPlatforms() const { return kinds().platforms; }
     const std::vector<CameraZoneEntity*>& cameraZones() const { return kinds().cameraZones; }
+    /// The push blocks and the carry crates, in the entities' order: what can hold a pressure plate down (each plate
+    /// read every entity of the world at every step: 69 % of the step of a world of 240 rooms with their mechanisms).
+    const std::vector<LevelEntity*>& weights() const { return kinds().weights; }
     LevelEntity* entity(const std::string& id);
     std::vector<std::unique_ptr<Enemy>>& enemies() { return enemies_; }
     const std::vector<std::unique_ptr<Enemy>>& enemies() const { return enemies_; }
@@ -953,6 +956,7 @@ private:
     struct EntityKinds {
         std::vector<MovingPlatformEntity*> platforms;
         std::vector<CameraZoneEntity*> cameraZones;
+        std::vector<LevelEntity*> weights;
         size_t madeFor = static_cast<size_t>(-1);  // entities_.size() + (entityGen_ << 32), as harmfulFor_
     };
     mutable EntityKinds kinds_;

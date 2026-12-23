@@ -173,9 +173,10 @@ Chaque étape se livre seule et ne change rien pour le joueur tant qu'elle n'est
 1. **Retirer ce qui est balayé à chaque pas** (fait, voir § 5) : listes des plateformes mobiles et des
    zones de caméra tenues par `GameWorld` ; `formeOfRoom` sans copie ; le banc ; les **empreintes de
    référence du monde livré** (`cosmic_tests "outremonde grand monde"`) : le monde livré se joue à
-   l'identique, au bit près, depuis le Seuil et quatre balises.
+   l'identique, au bit près, depuis le Seuil et depuis une balise (un départ par région livrée).
 2. **Geler le repère** : `origine` dans le fichier, conversion des sacs et du camp par la scène, le
-   générateur refuse tout déplacement du Seuil dans le repère du monde ; test avec une sauvegarde
+   générateur calcule `origine` d'après la case du Seuil (le Seuil reste donc au même point du monde, par
+   construction) ; test avec une sauvegarde
    2.191–2.194 relue dans un monde agrandi à gauche et en haut.
 3. **Alléger le niveau unique**, sur mesure (fait pour ce qui était utile, voir § 5) : refus du générateur à
    45 000 objets. **Les Racines peuvent passer à 240 salles dans leur fichier**, sans aucun mécanisme
@@ -258,6 +259,21 @@ pause) n'est plus lancé quand la scène est l'Outremonde : un monde à explorer
 montre donc plus de « Parcours » ; un niveau de la campagne garde le sien, barre comprise (un test le dit
 des deux côtés). Mémoire maximale du jeu, avant → après : **194 → 188 Mo à 65 salles, 351 → 281 Mo à 240
 salles** (≈ 0,3 Mo par salle en moins), et un cœur n'est plus occupé à l'arrivée.
+
+### Un monde de 240 salles avec leurs mécanismes (salles typées)
+
+Monde d'essai hors du dépôt (`outremonde_banc.py <dépôt> <dossier> 240 --types --limite`) : 107 salles
+typées sur 240, 13 822 objets (58 par salle : une salle typée ne pèse pas plus qu'une salle ordinaire),
+mémoire 281 Mo, chargement 163 ms. Le pas, toutes zones éveillées, coûtait 2,0 ms en moyenne et 3,5 ms
+au 99ᵉ centile — au ras du budget de 2,08 ms. Le profil désignait une seule chose : chaque plaque de
+pression parcourait toutes les entités du monde à chaque pas pour y chercher les blocs qui pèsent
+(69 % du pas). `GameWorld` tient maintenant cette liste (`weights()`), comme celles de l'étape 1, et le
+même test compare la liste au balayage à chaque pas : 0,59 ms en moyenne, 0,83 ms au 99ᵉ centile.
+
+La scène est aussi éprouvée pour de vrai sur un fichier dont le coin a bougé (test « the scene opens a
+save in a file whose corner moved… ») : même départ, même carte, même sac, sauvegarde réécrite dans le
+repère du monde ; une carte rognée par un monde plus petit rend entières les salles visitées qui n'ont
+plus une case.
 
 ## 6. Ce qui n'est pas vérifié
 

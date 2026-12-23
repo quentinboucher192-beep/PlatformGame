@@ -59,6 +59,9 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
   Depuis l'étape 2, une vie perdue rend tous les cœurs ; « Recommencer » et quitter puis revenir n'en rendent
   aucun (la balise d'arrivée est déjà allumée ; les autres soignent encore, une fois par visite).
 * **Quitter** (« Retour à la carte ») : rien n'est perdu, aucune confirmation n'est demandée.
+* **Voyager de balise en balise** : une fois un gardien battu, depuis une balise allumée ou depuis Le Seuil, la
+  « Grande carte » de la pause emmène Nova à une balise déjà touchée, sans rien dépenser
+  ([Voyager loin](#voyager-loin--la--grande-carte-)). Les balises touchées sont gardées pour toujours.
 * Il n'y a ni chronomètre, ni médaille, ni classement : l'écran affiche le nombre de **salles visitées** et le
   nom de la région.
 * Rien de ce monde n'est compté ailleurs : ni record, ni succès, ni statistiques (le temps passé ici n'est
@@ -186,6 +189,73 @@ livraison nouvelle en reçoivent d'autres : à peu près une salle sur trois a u
 nouvelles), et chaque coffre a sa clé dans la même livraison. Aucun nouveau fragment de réceptacle : les quatre du
 monde font un cœur. Une salle redessinée garde ces places libres, comme celles des cages et des entrées des
 passages de Mini, et un trou ajouté s'ouvre à côté ; si une place livrée ne peut plus exister, le générateur s'arrête et la nomme.
+
+### Le décor d'une région
+
+L'Outremonde est un seul niveau, avec un seul fond. Une région peut déclarer le sien dans
+`metadata.outremonde.regions[]`, par trois champs **facultatifs** :
+
+```json
+{ "id": "forge", "name": "La Forge noyée", "color": "#ff5f3d",
+  "background": [ { "texture": "backgrounds/outremonde_forge/sky.png", "factor": [0, 0], "fill": true }, … ],
+  "backgroundColor": "#0c0708",
+  "ambientLight": "#dac8c2" }
+```
+
+* `background` : les plans, écrits comme ceux d'un niveau (docs/LEVEL_FORMAT.md) ; 16 au plus. `backgroundColor` : la
+  couleur derrière eux. `ambientLight` : la lumière de la région. Un champ absent garde celui du niveau : Le Seuil et
+  Les Racines suspendues ne déclarent rien et ne changent pas d'un pixel.
+* Le jeu montre le décor de la région de la salle où se trouve Nova (`GameRenderer::showRegion`, appelé à chaque image
+  d'après `Layout::roomAt`), avec un fondu de 0,6 s du temps montré du monde au passage d'une région à l'autre, sans
+  fondu à l'arrivée. Entre deux salles, la dernière région reste. La carte de la pause montre la même région. Les
+  images des plans sont chargées et empaquetées avec le niveau (`AssetCatalog`, `DependencyCollector`).
+* Les plans qui déclarent `scroll` (px/s) dérivent avec le **temps montré du monde** (`GameWorld::shownTime`), jamais
+  avec l'horloge de l'ordinateur : une partie rejouée donne la même image, et la pause les arrête. Avant cette
+  version le jeu leur donnait toujours 0 : ils ne bougeaient pas.
+* Rien de cela ne fait partie de la simulation.
+
+**La référence verticale des plans.** Un plan se déplace de (hauteur de la caméra − référence) × `factor[1]`. Après
+la construction du rendu, la référence est le milieu du niveau entier (l'éditeur, les aperçus) ; **en jeu, dans
+l'Outremonde, `GameScene::outremondeUpdate` la replace à chaque image sur le milieu de la salle où est Nova**
+(`setParallaxReference`, en glissant d'une salle à l'autre). L'image est donc la même dans toutes les salles, tout en
+haut comme tout en bas du monde, et un facteur vertical non nul est permis. Il est borné par la salle : dans une salle de
+640 px vue sur 270 px, la caméra s'écarte d'au plus 185 px du milieu, et un plan de 360 px sans `fillAbove` /
+`fillBelow` ne peut glisser que de 45 px avant de montrer son bord — donc `factor[1]` ≤ 0,24 sans décalage, moins avec
+un `offset`. Les Conduits et la Forge noyée utilisent 0,05 à 0,2, avec `fillAbove` et `fillBelow` sur leur plan proche ;
+les Sables creux gardent 0 partout (dessinés ainsi). Un plan de premier plan à `factor[1]` = 1 (la vapeur des Conduits,
+comme les lianes des Racines) est posé dans le monde : son `offset` de −330 le met sous le plafond d'une salle de 640 px.
+
+La règle, en une ligne : **référence = milieu de la salle où est Nova ; déplacement d'un plan ≤ (hauteur de la salle −
+hauteur de la vue) / 2 × `factor[1]`**. Pour une salle : (640 − 270) / 2 = 185 px, soit 9 px à 0,05, 22 px à 0,12 et
+37 px à 0,2, sous les 45 px de marge. Pour la plus petite salle du monde livré, un recoin caché de 80 px (les autres
+font 96 px) : (80 − 270) / 2 est négatif, la salle ne borne rien ; la caméra cadre alors Nova dans le recoin et la
+cellule de 640 px où il est creusé, et le déplacement reste sous les 185 px de cette cellule. Ce sont donc les salles
+de 640 px qu'il faut prévoir ; toutes les salles du monde livré font 640 px de haut ou sont un tel recoin.
+
+**L'éditeur, les aperçus, la pause.** Le canevas de l'éditeur de niveaux garde une image fixe du fond du niveau (plans
+au temps 0, aucune région suivie), comme avant ; un monde construit sans être joué (aperçus, vignettes) est au temps 0.
+Le temps montré n'avance que par les pas joués : la pause, la carte et les écrans de la base ne le font ni avancer ni
+reculer, le fond reprend où il en était.
+
+**Où sont rangés les décors.** `tools/levelgen/outremonde_decors.py` tient, par identifiant de région, le matériau
+des murs, le style des plateformes et les trois champs ci-dessus. Quand une région s'ouvre, le générateur du monde
+l'importe : `DECORS["forge"]["material"]` et `["platform"]` pour ses salles (à la place de `ROCK`, `BRANCH`), et
+`**region_fields("forge")` dans son entrée de `regions`. Les murs secrets de la région reçoivent le même
+`"material"` (l'entrée de la palette est en `ruin_stone`). `python3 tools/levelgen/outremonde_decors.py --check`
+vérifie que les textures existent, que matériaux et styles sont déclarés dans le jeu et qu'aucun plan ne montre son
+bord dans une salle. Les images viennent de `tools/assetgen/environment/outremonde_<région>.py` (docs/ASSET_SPEC.md,
+§ 25). Essais : `tests/test_outremonde_decors.cpp`.
+
+| Région | Matériau | Plateforme | Ce qui bouge dans le fond |
+|---|---|---|---|
+| Les Conduits (`conduits`) | `conduit_iron` | `conduit_pipe` | deux bancs de vapeur (5 et 8 px/s) |
+| Les Sables creux (`sables`) | `hollow_sandstone` | `sand_shelf` | la poussière, derrière et devant (4 et 14 px/s) |
+| La Forge noyée (`forge`) | `drowned_slag` | `forge_grate` | la houle de lave (5 px/s) |
+
+Pour les salles : `"decorTop": false` sur le sol des passages d'une case (les décors du dessus n'y encombrent pas la
+vue) ; des murs d'au moins deux cases près d'un angle rentrant (les coudes intérieurs ne se posent que sur une case
+entourée de quatre pleines). Les tuiles et les plateformes ne s'animent pas : ce qui bouge dans une salle vient des
+émetteurs de particules (`emitter`) et des décors animés.
 
 ### La sauvegarde
 
@@ -539,11 +609,13 @@ marchent pas encore.
 | oui | Friandise stellaire (étape 5 : le compagnon la mange, son rôle monte) | Épicerie |
 | pas encore | Corde (prévue à l'Épicerie) | — à faire |
 | oui | Boussole des secrets : 10 minutes de jeu comptées en pas de simulation (`kBoussolePas`, gardées dans la sauvegarde, `Etat::boussole`) ; tant qu'elle marche, son icône en haut de l'écran, avec le temps qui reste, s'agite d'autant plus fort qu'une salle cachée jamais visitée est proche (`Partie::boussoleSignal`, portée `kBoussolePortee` = 960 pixels du monde, toutes régions) ; refusée et gardée dans le sac quand la région où se tient Nova n'a plus de salle cachée à trouver, ou quand une boussole marche déjà ; elle dit quand elle s'arrête | le Cartographe (80) ; les coffres en fer des salles à venir |
-| pas encore | Graine de vie, Lanterne, Clé de région, Charme de garde, Batterie de forme, Collier de rôle, Sifflet de rappel | étapes 3 à 6 |
-| oui | Coffre en bois, Coffre en fer, Lit, Fontaine, Vitrine, Lampe, Plante en pot | la Brocante (étape 4, « La base ») |
-| oui | Statue de gardien, Plan de la base | un gardien vaincu (étape 4) |
 | oui | Trésors à revendre : Pièce d'épave (40), Gemme brute (80), Statuette ancienne (150) | les coffres des salles à venir (tables BOIS, FER et CRISTAL de `tools/levelgen/outremonde_om_objets.py` ; aucun coffre livré n'en tient, `LIVRES` ne change pas) ; la Brocante les rachète à leur prix |
-| pas encore | Matériaux (5), les 7 autres meubles de la base | étape 4 (établi, serre, téléporteur) et les nouvelles salles |
+| pas encore | Lanterne, Clé de région, Charme de garde, Batterie de forme | étapes 3 à 6 |
+| oui | Collier de rôle (300, un par compagnon, pour toujours), Sifflet de rappel (220) : voir « La niche, le collier et le sifflet » (étape 5). Refusés à l'achat quand ils ne serviraient pas (un seul compagnon éclos, sifflet ou collier déjà en poche, tous les compagnons équipés) | la Brocante |
+| oui | Coffre en bois, Coffre en fer, Lit, Fontaine, Vitrine, Lampe, Plante en pot, Niche des compagnons | la Brocante (étape 4, « La base ») |
+| oui | Statue de gardien, Plan de la base | un gardien vaincu (étape 4) |
+| oui | Établi, Bois flotté (15 éclats pièce), Tapis | la Brocante pour l'établi et le bois ; l'établi pour le tapis (étape 4) |
+| pas encore | Les 4 autres matériaux, Serre et Graine de vie, Coffre en cristal, Coffre lié, Téléporteur, Relique, Trophée | les nouvelles salles, le voyage |
 
 Pour brancher un objet : écrire son effet (`Partie::utiliser` pour un objet qu'on utilise, sinon le code de
 l'étape qui s'en sert, par `Partie::etat.sac`), passer `pret` à vrai, puis lui donner une source (un article de
@@ -575,8 +647,10 @@ dans l'entrée de son pas de simulation, comme le choix d'un pouvoir (`InputFram
 | Coffre (base) | 19 | a : une case du coffre à ouvrir (rang × 16 + colonne), 255 : le fermer |
 | Vendre (base) | 20 | a : case du sac (255 : tous les trésors du sac), b : combien de la pile (0 : toute la pile) ; devant la Brocante |
 | Agrandir (base) | 23 | a : case du sac qui porte un plan de la base : le terrain passe à la taille suivante |
-| la base | 21, 22, 24 à 31 | réservés à l'étape 4 (fabriquer, téléporter…) |
-| les compagnons | 32 à 47 | libres pour l'étape 5 |
+| Voyager | 22 | b × 256 + c : le rang de la balise dans le réseau du monde (65 535 : Le Seuil) ; a : zéro |
+| Fabriquer (base) | 21 | a : la recette (sa place dans `recettes()`) ; devant l'établi |
+| la base | 24 à 31 | réservés |
+| les compagnons | 32 à 47 | 32 « Emmener », 33 « Rôle », 34 « Collier » (`game/outremonde/Niche.h`) ; 35 à 47 libres |
 | Équiper / retirer un pouvoir | 48 | a : rang du pouvoir dans `Partie::trouves`, b : 1 porté, 0 retiré |
 | Forger une armure | 49 | a : armure (1 la Ramure, 2 la Rancune) |
 | Verser un vif | 50 | — |
@@ -594,7 +668,7 @@ Conteneurs : 0 le sac, 1 le coffre ouvert devant Nova (`Partie::coffreOuvert` : 
 * L'interface n'applique jamais rien elle-même : elle appelle `GameScene::outremondeOrder(commande)`, qui joue
   un pas immobile portant l'ordre. Le monde revérifie tout (objet présent, bourse suffisante, Nova devant la
   boutique, place dans le sac) : un ordre impossible ne fait rien.
-* Si l'ordre renvoie Nova ailleurs (pierre de retour), l'écran qui l'a donné se ferme
+* Si l'ordre renvoie Nova ailleurs (pierre de retour, voyage de balise en balise), l'écran qui l'a donné se ferme
   (`GameScene::outremondeLeaving`) et la visite repart de la sauvegarde.
 
 ### Dans le code
@@ -637,7 +711,9 @@ sauvegarde les garde telles quelles (`tenues`).
 * `ramasses` : tous les éclats ramassés depuis le début (une vie tous les 100) ; `bourse` : ce qui reste à
   dépenser ; `coeurs` : cœurs faits de fragments ; `sante` : cœurs pleins à la dernière image (0 : tous).
 * `sac` : `[case, objet, nombre]` des cases occupées ; `chutes` : les sacs laissés par terre (8 au plus).
-* `annonce` et `au_seuil` n'existent que le temps d'une relance (vie perdue, pierre de retour).
+* `annonce` et `au_seuil` n'existent que le temps d'une relance (vie perdue, pierre de retour, voyage vers Le Seuil) ;
+  `voyage` aussi : le nom (1 à 64 caractères) de la balise où la prochaine visite arrive, écrit par l'ordre 22 et
+  effacé à l'arrivée ([Voyager loin](#voyager-loin--la--grande-carte-)).
 * `cases` : les cases propres au sac (24, +6 par poche, 48 au plus) ; `tenues` : les cases gardées en plus (prêtées, ou
   encore pleines après un bonus repris), absente quand il n'y en a pas ; `cartes` : les régions dont la carte a été lue (32 au plus) ;
   `camp` : `{x, y}`, les pieds de Nova là où une balise portable est posée (absente : aucune).
@@ -985,18 +1061,57 @@ trappe, les vend.
   (balise portable, lit ou dernière balise). Une pierre de retour
   et « Plus de vies » mènent toujours au Seuil. Ces deux gestes sont des pressions d'Interagir, donc dans les
   entrées : aucun ordre de plus.
+* **L'établi** (2 × 1, à la Brocante, 150 éclats) : Interagir devant lui (« Fabriquer ») ouvre l'écran « L'établi » :
+  une ligne par recette, celle choisie montre ce qu'il faut et ce que le sac en porte, puis « Fabriquer »
+  (ordre 21, `a` = rang de la recette dans `recettes()`). Le monde revérifie tout : Nova devant un établi posé,
+  recette ouverte, matériaux et éclats dans le sac (pas dans les coffres), place pour le produit une fois les
+  matériaux partis ; sinon rien ne bouge et l'établi dit pourquoi. Une recette est **ouverte** quand son produit et
+  tous ses matériaux marchent dans cette version (`pret`) ; les autres sont montrées **fermées**, avec la région
+  qui donnera le matériau (« Pierre de lune : 6 — viendra de : Archipel des lunes »), sans pouvoir être demandées —
+  elles s'ouvrent d'elles-mêmes quand le matériau devient `pret`. L'établi frappe deux secondes après une
+  fabrication (affichage seulement).
+
+  | Recette | Il faut | Aujourd'hui |
+  |---|---|---|
+  | Tapis | 3 Bois flotté | ouverte |
+  | Coffre en bois | 6 Bois flotté + 20 éclats (100 à la Brocante) | ouverte |
+  | Coffre en fer | 4 Bois flotté + 6 Pierre de lune | fermée (Archipel des lunes) |
+  | Poche de sac | 3 Pierre de lune + 4 Soie de poussière | fermée (Archipel, Galeries) |
+  | Coffre en cristal | 4 Bois flotté + 12 Cristal brut | fermée (Galeries, Cité) |
+* **La serre** (3 × 2, dans un coffre des Racines suspendues) : pas d'écran, tout se fait par Interagir devant elle,
+  donc par les entrées. « Planter » : une **graine de vie** du sac va en terre (trois au plus). Chaque graine donne
+  une fiole de soin toutes les **20 minutes de jeu** : `kSerrePas` = 144 000 pas de la simulation joués dans
+  l'Outremonde (`Base::pousser`, à chaque pas de la visite) — jamais l'horloge de l'ordinateur ; le monde arrêté
+  (pause, écrans) ne compte pas. Une graine mûre attend (une fiole en attente au plus par graine) : « Cueillir »
+  donne les fioles que le sac peut prendre, la graine reste et repart de zéro. Sinon « Regarder » dit le temps
+  restant. Rien ne pousse si la serre n'est pas posée ; rangée, elle rend ses graines au sac (leur pousse est
+  perdue). La serre montre une plante par graine, à son stade (quatre stades).
+* **Ce qui est allumé** (choix du joueur, 23 décembre 2026) : la Brocante vend l'**établi** (150) et le **Bois
+  flotté** à l'unité (15 éclats, un appui par morceau, l'étal reste ouvert) ; le tapis et le coffre en bois se
+  fabriquent donc dès maintenant. Le coffre fabriqué avec du bois acheté coûte 6 × 15 + 20 = 110 éclats, contre 100
+  tout fait : trouver le bois reste le bon plan (le bois ramassé arrive avec les salles nouvelles). **Aucune boucle
+  ne rapporte d'éclats** : la Brocante ne rachète que les trésors (`revente`), qui ne s'achètent ni ne se
+  fabriquent ; ni le bois, ni un meuble fabriqué ne se revendent (test « the game as delivered »).
+* **Ce qui attend** : la **serre** et la **graine de vie** ne sont pas `pret` tant que la serre ne se trouve pas dans
+  le monde (un coffre des Racines suspendues, avec l'agrandissement) : la Brocante ne montre pas la graine, rien
+  n'est annoncé. Pour ouvrir : `pret` à vrai sur `serre` et `graine` dans `objets.json` (les tests jouent déjà ce
+  catalogue-là). Pour changer le prix du bois ou le retirer de l'étal : sa ligne dans `objets.json` (`prix`) et
+  dans les `articles` de la Brocante.
 * Tout passe par les entrées : l'écran appelle `GameScene::outremondeOrder`, le monde revérifie tout (Nova sur le
   terrain, meuble dans le sac, place libre, sac non plein) ; un ordre impossible ne fait rien.
 
 | Meuble | Cases | Ce qu'il fait | Aujourd'hui |
 |---|---|---|---|
-| Coffre en bois, en fer, en cristal | 1 × 1 | 12, 24, 48 cases de stockage | bois et fer : à la Brocante ; cristal : pas encore (établi) |
+| Coffre en bois, en fer, en cristal | 1 × 1 | 12, 24, 48 cases de stockage | bois et fer : à la Brocante ; à l'établi : bois (recette prête), fer et cristal (recettes fermées) |
 | Coffre lié | 1 × 1 | un contenu commun à tous les coffres liés | marche, introuvable pour l'instant |
 | Lampe (1 × 2), Plante en pot (1 × 1) | | décor (la lampe éclaire) | à la Brocante |
-| Tapis | 2 × 1 | décor | pas encore (établi) |
+| Tapis | 2 × 1 | décor | à l'établi |
 | Lit (2 × 1), Fontaine (2 × 2) | | réapparition à la base, tous les cœurs | à la Brocante |
 | Vitrine (2 × 2), Statue (1 × 2) | | trophées des gardiens vaincus, décor | vitrine : à la Brocante ; statue : un gardien vaincu |
-| Établi (2 × 1), Serre (3 × 2), Téléporteur (2 × 2), Niche (2 × 1) | | fabrication, graines, balises, compagnons | pas encore |
+| Niche des compagnons (2 × 1) | | Interagir (« Appeler ») : change de compagnon, donne un rôle par un collier (étape 5) ; les compagnons éclos qui ne suivent pas Nova y dorment | à la Brocante (120) ; une seule |
+| Établi (2 × 1) | | fabrication | à la Brocante |
+| Serre (3 × 2) | | graines de vie | construite et testée, éteinte tant qu'elle ne se trouve pas dans le monde |
+| Téléporteur (2 × 2) | | balises | pas encore (le voyage) |
 
 ### Dans le code
 
@@ -1004,13 +1119,15 @@ trappe, les vend.
 |---|---|
 | `game/outremonde/Base.h/.cpp` | le modèle : `Meuble` (la table des 15 meubles), `EtatBase` (la sauvegarde), `Base` (cases, gravité, ordres 16 à 31) |
 | `game/outremonde/BaseMonde.h/.cpp` | dans le monde : `om_terrain` (dalles, borne, meubles posés) et `om_base_main` (« la main » : la seule chose avec laquelle interagir sur le terrain — le meuble devant Nova, sinon le terrain) |
-| `ui/screens/OutremondeBase.h/.cpp` | l'écran de pose et l'écran d'un coffre de la base |
+| `game/outremonde/BaseAtelier.cpp` | l'établi (`recettes()`, `Base::fabriquer`, `recetteRefus`) et la serre (`Base::serre`, `pousser`, `inviteSerre`) |
+| `ui/screens/OutremondeBase.h/.cpp` | l'écran de pose, l'écran d'un coffre de la base, la vente, l'écran de l'établi |
 | `tools/levelgen/outremonde_om_base.py` | le terrain (colonnes 2 à 26) et la Brocante (colonnes 33 à 38, entre la trappe et le passage Mini) au Seuil, à des colonnes fixes ; il s'arrête si un objet livré par une autre étape s'y trouve (`places` : le générateur n'y creuse plus rien) |
 | `tools/assetgen/outremonde_base.py` | les images : `assets/sprites/objects/outremonde_meubles.png` (une ligne par meuble ou état, 8 images de 72 × 48) et la Brocante ; `--scale 4 --out DIR` pour la version 4 fois plus fine (jamais sous `assets/`) |
+| `tools/assetgen/outremonde_atelier.py` | les images de l'établi au travail et de la serre en couches (fond, une plante par graine à quatre stades, devant) : `assets/sprites/objects/outremonde_atelier.png`, mêmes images de 72 × 48 ; `--scale 4 --out DIR` hors du dépôt. La planche des meubles n'est pas touchée |
 
 `Partie::base` porte la base de la visite (`Base::creer`, qui prend ses ordres par `Partie::surOrdre`).
 `GameScene.cpp` ne fait que la créer depuis la sauvegarde, l'écrire, et ouvrir ses écrans sur les événements
-`base_amenager` et `base_coffre` de « la main ». Pour brancher un meuble : son usage dans `invite()` et
+`base_amenager`, `base_coffre` et `base_etabli` de « la main ». Pour brancher un meuble : son usage dans `invite()` et
 `MainEntity::interact` (`BaseMonde.cpp`), `pret` à vrai dans `objets.json`, une source (la Brocante, l'établi).
 
 ### La clé `base` de la sauvegarde
@@ -1022,6 +1139,10 @@ trappe, les vend.
 ```
 
 * `trophees` (absent si vide) : les gardiens dont la récompense a été donnée (leur sorte : `aieule_racine`).
+* `vu` (vrai, sinon absent) : la phrase du premier passage a été dite. Tant qu'elle est à l'écran (huit secondes
+  et demie, comptées en pas de simulation), la main ne propose rien : l'invite « Aménager » serait dessinée sous elle.
+* `serre` (absent si vide) : les graines plantées, pour chacune les pas de simulation qu'elle a poussé (0 à 144 000 ;
+  144 000 : une fiole attend) ; trois au plus ; ignoré si aucune serre n'est posée.
 * `lit` (vrai, sinon absent) : Nova a dormi dans son lit, elle revient là ; ignoré si aucun lit n'est posé.
 * `niveau` : la taille du terrain (0 à 4) ; `meubles` : la case en bas à gauche de chaque meuble (`x` colonne depuis
   le mur, `y` rang **depuis le sol**) et, pour un coffre, ses `cases` occupées `[case, objet, nombre]` ; `lie` : le
@@ -1041,6 +1162,107 @@ trappe, les vend.
 sauvegarde (relue, ancienne, hostile), les ordres portés par les entrées (refusés loin du terrain), les coffres et le
 coffre lié, le monde construit (terrain sur un sol plein, Brocante), « la main » et la vraie boucle du jeu d'une
 visite à la suivante.
+
+## Voyager loin : la « Grande carte »
+
+Premier des trois outils du cahier des charges [OUTREMONDE_VOYAGE.md](OUTREMONDE_VOYAGE.md) (les épingles et la route
+viendront après ; rien ne les annonce encore). La mesure de la relance qui l'a précédé est dans
+[PERFORMANCE.md](PERFORMANCE.md) (« La relance d'une visite de L'Outremonde, monde par monde »).
+
+**Pour le joueur.** Dans la pause, onglet **Carte**, une ligne **Grande carte** s'ouvre sous la carte (pas dans
+l'essai de l'Antichambre). Elle dit « Voyager : bats un gardien », puis, le premier gardien battu, « Voyager de balise
+en balise » (« Voyager : fermé pendant cette visite » quand la sauvegarde vient d'une version plus récente du jeu :
+rien n'y est écrit, l'onglet dit « fermé »). L'écran montre un rectangle par salle visitée, de la couleur de sa région (le contour seul pour une salle
+connue par une carte lue ; une salle cachée jamais visitée n'est ni dessinée, ni comptée), et cinq signes : un
+drapeau plein (une balise où l'on peut voyager), un drapeau creux (touchée, dans une région encore fermée), un drapeau
+gris barré (vue, jamais touchée), une maison (Le Seuil), un anneau (Nova).
+
+| | Clavier | Manette | Souris |
+|---|---|---|---|
+| Viser une balise | flèches (elles sautent de balise en balise) | croix, stick | clic sur une salle (ne voyage jamais) |
+| Région suivante / précédente | Tab / Maj + Tab | Y / X | ‹ › du panneau |
+| Voyager | Entrée | A | le bouton « Voyager » |
+| Déplacer la vue | — | — | glisser, molette (Maj : de côté) |
+| Fermer | Échap | B | « Fermer » |
+
+À l'ouverture, le trajet utile est déjà visé : Le Seuil quand Nova est à une balise ; au Seuil, la dernière balise où
+elle s'est tenue et où elle peut aller. Un voyage refusé dit pourquoi sous le bouton et répond par le son d'erreur :
+le bouton n'est jamais muet.
+
+**Les règles** (`game/outremonde/Voyage.cpp`, une seule fonction pour l'écran et pour le moteur :
+`Partie::refusVoyage`).
+
+* **Gagner** : rien n'est écrit « débloqué ». Une région s'ouvre quand tous les boss d'une de ses salles
+  `kind: "gardien"` sont dans `taken` ; la région du Seuil s'ouvre avec n'importe quel antre vaincu. Un boss hors d'un
+  antre n'ouvre rien ; une région sans antre reste fermée (« Le gardien de cette région n'est pas encore là. »).
+* **Destinations** : une balise touchée d'une région ouverte ; Le Seuil ; et, depuis Le Seuil seulement, la dernière
+  balise de chaque région encore fermée (« dernière » : la dernière où Nova s'est tenue — touchée, quittée par un
+  voyage, ou rejointe par un voyage). La balise du Seuil et la balise portable ne sont ni départ ni destination.
+* **Départ** : à moins de 48 px d'une balise **allumée**, ou n'importe où dans la salle du Seuil.
+* **Refus**, le premier qui s'applique, chacun avec sa phrase : rien n'est enregistré pendant cette visite (sauvegarde
+  d'une version plus récente, essai de l'Antichambre) ; aucun gardien battu ; balise jamais touchée ; région fermée ;
+  dernière balise d'une région fermée visée d'ailleurs que du Seuil ; « Tu y es déjà. » ; un gardien, un boss ou une
+  embuscade engagés, ou la salle d'un antre ; ni balise allumée ni Seuil. Nova tombée, départ déjà demandé, rang hors
+  du réseau : rien, sans message.
+* **Combat ordinaire : pas de refus.** Seuls un gardien ou un boss engagé et une embuscade empêchent de partir ;
+  ailleurs, atteindre la balise suffit. C'est voulu : le générateur ne place aucune créature à portée d'une balise.
+* **Coût** : aucun. Le son `teleport_out.wav`, le fondu de la relance ; le titre de la région sert de message d'arrivée.
+* **Ce qu'un voyage change** : exactement ce que change une Pierre de retour. Les ennemis, les orbes et les salles non
+  réussies reviennent ; les cœurs, la forme, le vif, les armures, le sac, la bourse, les vies restent tels quels ; la
+  balise d'arrivée est rallumée **sans soigner** et devient le point de retour après une chute (un voyage vers Le
+  Seuil ne le change pas). La balise portable posée **reste posée**, le lit occupé n'est pas quitté : le voyage passe
+  avant eux.
+* **Rentrer au Seuil soigne** : à l'arrivée les cœurs sont ceux du départ, mais la balise du Seuil, éteinte à chaque
+  retour, les rend tous quelques pas plus loin, comme après une Pierre de retour. Voulu, et neuf, puisque le voyage est
+  gratuit : rentrer à sa base soigne.
+* **Rien ne se contourne** : le moteur vérifie à l'ordre (`Partie::refusVoyage`) et à l'arrivée (`Partie::arrivee`,
+  comme si Nova partait du Seuil) : une marque `voyage` écrite à la main vers une balise non permise, inconnue ou
+  jamais touchée est effacée, et l'arrivée est l'arrivée ordinaire. Limite honnête : qui écrit un gardien dans `taken`
+  obtient sa région, comme pour tout le reste de ce fichier local, sans classement.
+* **L'annonce** : un titre de 5 s, « Ta carte s'enrichit », sous-titre « Pause › Carte : voyager (Les Racines
+  suspendues) », une fois par région, jamais sur « VAINCU » ni sur un autre titre (`GameScene::outremondeCarteNews`,
+  après `outremondeFormeNews`). Une partie déjà avancée reçoit tout en un seul titre à sa première visite. Rien dans
+  l'essai, ni quand rien ne peut être écrit.
+
+**Par les entrées.** Le voyage est l'ordre 22 du [canal des commandes](#le-canal-des-commandes), joué dans un pas
+immobile (`GameScene::outremondeOrder`) : l'écran ne déplace jamais Nova lui-même. L'ordre écrit la marque
+(`objets.voyage`, ou `au_seuil`), la visite est sauvegardée puis refaite (`Partie::Suite::Retour`, le chemin de la
+Pierre de retour). Le jeu coupé entre l'ordre et la relance : la visite suivante arrive à destination.
+`kSimulationVersion` et les empreintes ne bougent pas : hors de l'Outremonde, `command` vaut zéro.
+
+**La sauvegarde** (`version` reste 1 ; les deux clés sont au premier niveau du fichier, gardées telles quelles par
+les versions 2.191 à 2.197, qui ne les lisent pas) :
+
+```json
+"balises": ["balise_2752_616", "balise_1712_1896"],
+"annonces": ["voyage:racines"]
+```
+
+* `balises` : les noms des balises du réseau que Nova a touchées, la dernière où elle s'est tenue à la fin (textes de
+  1 à 64 caractères, 4 096 au plus, un nom écrit deux fois garde sa dernière place). Un nom que le monde ne connaît
+  plus est gardé à sa place et n'est jamais proposé. **Clé absente** (sauvegarde des 2.191 à 2.197) : une fois, les
+  balises des salles déjà visitées comptent comme touchées, `checkpoint` en fin de liste ; la clé est écrite à la
+  sauvegarde suivante, même vide.
+* `annonces` : ce qui a déjà été annoncé (`voyage:<région>`), pour ne pas le redire.
+* Le réseau lui-même n'est pas gardé : il est relu du monde tel qu'il est bâti (`Partie::lireReseau` : les balises
+  hors de la salle du Seuil, dans l'ordre du fichier ; 11 dans le monde livré, plus celle du Seuil).
+
+**Dans le code.** `game/outremonde/Voyage.cpp` (réseau, règles, ordre, arrivée), `Commande.h` (`Ordre::Voyager`),
+`Partie.h` (`Etat::voyage`, `Relais`, `Antre`), `Vif.cpp` (`balisePres`, la balise notée quand elle est touchée),
+`Outremonde.h/.cpp` (`Save::balises`, `annonces`) ; `ui/screens/OutremondeCarte.h/.cpp` (l'écran : tout y est mesuré,
+rien n'y est placé à l'œil ; `outremonde::carte::cibleSuivante`, le saut des flèches, est une fonction pure),
+`GameScene` (`outremondeCarteLigne`, `outremondeCarteNews`, l'arrivée dans `outremondePrepare`), `PauseScene` (la
+ligne).
+
+Captures : `--outremonde --pause --online-open carte` ouvre la pause sur l'onglet « Carte », `--online-open grandecarte`
+la « Grande carte » par-dessus.
+
+`./build/bin/cosmic_tests "voyage |grande carte"` (`tests/test_outremonde_voyage.cpp`) : « voyage 1 » à « 10 » (ancienne
+sauvegarde et fichier hostile, région par région, chaque refus, revenir d'où l'on part, deux régions entamées, mêmes
+entrées même visite, arrivée avec lit et balise portable, fichier modifié et jeu coupé, le monde livré, les annonces
+et leur anglais) et « grande carte 1 » à « 5 » (la ligne de la pause, clavier / manette / souris, le placement en
+français et en anglais à 960 × 540, 1280 × 720 et 1920 × 1080 avec les 65 salles visées au clic, toute cible atteinte
+aux flèches, rien de caché).
 
 ## Le plan en six étapes
 
@@ -1206,11 +1428,54 @@ réponse (« Le rôle de … n'a pas de niveau : garde la friandise pour un autr
 `Partie::repondre` : plusieurs friandises mangées à la suite depuis la pause laissent un seul message. Le badge et la
 pause montrent le niveau.
 
+### La niche, le collier et le sifflet (2.199)
+
+Trois objets de la Brocante, chacun avec son effet (`game/outremonde/Niche.h/.cpp`) :
+
+| Objet | Prix | Ce qu'il fait | Refusé |
+|---|---|---|---|
+| Niche des compagnons (meuble 2 × 1) | 120 | Posée sur le terrain, Interagir devant elle (« Appeler ») ouvre son écran : les compagnons éclos, leur rôle, leur niveau, qui suit Nova. « Emmener » fait venir un autre compagnon à la place de celui qui suit, tout de suite | à l'achat : une seule niche (posée, au sac ou dans un coffre) |
+| Collier de rôle | 300 | Un collier par compagnon, pour toujours (choix du joueur, 23 décembre). À la niche, « Mettre le collier » le pose sur le compagnon qui suit Nova (il quitte le sac). Ce compagnon prend ensuite, à la niche, le rôle d'un autre de ses compagnons éclos (« Apprendre son rôle ») ou reprend le sien (« Reprendre son rôle »), autant de fois qu'elle veut, sans rien payer ; il garde son propre niveau. Le collier se voit : sur le compagnon en jeu, dans la niche et dans la liste | à l'achat : un seul compagnon éclos, un collier déjà en poche (un seul d'avance), ou tous les compagnons à rôle déjà équipés ; à la pose : loin de la niche, compagnon déjà équipé, Mirage (pas encore de rôle à lui) ; au changement de rôle : pas de collier porté, rôle déjà porté, rôle qu'aucun compagnon éclos n'a, rôle qui ne s'apprend pas (Porteuse : ses cases tiennent au sac d'Ondine ; Copieur) |
+| Sifflet de rappel | 220 | « Utiliser » depuis le sac, n'importe où : le compagnon éclos suivant (dans l'ordre des rôles) remplace celui qui suit Nova. Jamais consommé | à l'achat : un seul compagnon éclos, ou un sifflet déjà en poche ; à l'usage : personne d'autre à appeler (une phrase le dit, le sifflet reste) |
+
+* **Par les entrées.** « Emmener » et le collier sont deux ordres de la plage des compagnons (`OrdreCompagnon` :
+  32 `Emmener`, a = rang de l'espèce dans `roles()` ; 33 `Role`, a = rang du rôle ; 34 `Collier`), le sifflet passe par
+  « Utiliser » (`Partie::autreUsage`). Le monde revérifie tout (niche posée et Nova devant, compagnon éclos, collier
+  au sac) : l'écran seul ne change rien. Les compagnons éclos et leurs niveaux sont des conditions de départ de la
+  visite (`CompanionRoles::kennel`), comme le compagnon emmené.
+* **Pas de soin ni de parade gagnés en alternant.** Un compagnon qui arrive (niche, sifflet) ou qui change de rôle
+  attend un tour entier de son rôle avant d'agir, la parade de Frimas et le leurre d'Ombre compris
+  (`CompanionRoles::swap`, `reworn`).
+* **Un seul compagnon « emmené ».** Après un échange, le profil suit (`Companion::takeAlong`, écrit dans son
+  fichier) : le même compagnon dans les menus, la campagne et l'Outremonde. Un compagnon laissé à la maison peut
+  être emmené depuis la niche.
+* **Ondine** peut porter un collier et apprendre un rôle ; si elle quitte Nova (ou change de rôle), ce que tenaient
+  ses 6 cases reste dans le sac et ses cases reviennent avec elle (testé). Son rôle de Porteuse n'est appris par
+  personne. **Mirage** attend le second nid : pas de collier pour lui.
+* **Le sifflet** dit qui arrive et son rôle (« Mousse te rejoint : Soigneur. ») ; il est permis pendant un combat de
+  gardien, le tour d'attente entier suffit comme garde-fou.
+* **Friandises** : elles vont au compagnon qui suit Nova, quel que soit le rôle qu'il porte ; un compagnon qui porte
+  le rôle de Porteuse n'en mange pas (ce rôle n'a pas de niveau).
+* **À l'écran.** Les compagnons qui restent dorment dans la niche (animés, affichage seul) : quatre au plus, ou
+  trois et une pastille « +N », sans sortir de ses 2 × 1 cases ; le sifflet, l'arrivée, le collier posé et le
+  collier porté ont leurs images (`assets/sprites/companions/outremonde_niche.png`, générée par
+  `tools/assetgen/outremonde_niche.py` ; `--check`, et `--scale 4 --out DOSSIER` pour une planche ×4 hors du dépôt).
+  Le badge et la pause nomment le compagnon présent et le rôle qu'il porte.
+* **Achat refusé** : `Partie::autreRefus` (posé par la scène) demande à `refusAchat` ; la phrase est dite, les éclats
+  restent.
+
 ### Sauvegarde : la clé `companions`
 
 ```json
-"companions": {"treats": {"sylvanox": 6, "glacior": 2}}
+"companions": {"treats": {"sylvanox": 6, "glacior": 2}, "colliers": ["lumi"], "roles": {"lumi": "healer"}}
 ```
+
+`colliers` (2.199) : les espèces qui portent un collier. `roles` (2.199) : le rôle que joue en ce moment un
+compagnon à collier (identifiant du rôle : `RoleInfo::id`) ; sans entrée, il joue le sien. Clés absentes
+(sauvegarde plus ancienne, ou aucun collier) : chacun a son propre rôle, et rien n'est écrit. À la lecture sont
+ignorés : un collier sur une espèce inconnue ou sur Mirage ; un rôle sans collier, inconnu, qui ne s'apprend pas,
+ou le propre rôle de l'espèce. À l'écriture, les espèces inconnues de cette version restent telles quelles dans les
+deux clés, comme pour `treats`.
 
 Les friandises mangées par chaque compagnon, par identifiant d'espèce (`Companion::allSpecies`). Une clé absente
 (sauvegarde plus ancienne) : aucun compagnon nourri. Une espèce inconnue, un nombre négatif ou pas entier sont
@@ -1225,7 +1490,11 @@ reste telle quelle ; seuls les comptes des espèces connues de cette version son
 | `game/outremonde/Compagnons.h/.cpp` | Les rôles (`roles`), leurs réglages par niveau (`tuningOf`), la clé de sauvegarde, les règles (`CompanionRoles`) |
 | `ui/screens/OutremondeCompagnons.h/.cpp` | Le compagnon au travail, ses effets, son badge |
 | `tools/assetgen/outremonde_compagnons.py` | La planche des effets et des icônes (`assets/sprites/companions/outremonde_roles.png`) ; `--check`, et `--scale 4 --out DOSSIER` pour une planche ×4 hors du dépôt. Les icônes des rôles sont animées (10 images, un reflet, le bord qui respire) |
-| `tests/test_outremonde_compagnons_ecrans.cpp` | Le badge, les textes anglais et le pas des rôles dans la vraie scène |
+| `game/outremonde/Niche.h/.cpp` | La niche, le collier, le sifflet : les ordres 32 et 33, `emmener`, `siffler`, `apprendre`, `refusAchat` |
+| `ui/screens/OutremondeNiche.h/.cpp` | L'écran de la niche (clavier, manette, souris ; une ligne choisie par appui, puis son bouton) |
+| `tools/assetgen/outremonde_niche.py` | La planche de la niche (sommeil, sifflet, arrivée, collier) |
+| `tests/test_outremonde_compagnons_niche.cpp` | Achat, pose, effet, refus, sauvegarde et reprise des trois objets |
+| `tests/test_outremonde_compagnons_ecrans.cpp` | Le badge, les textes anglais et le pas des rôles dans la vraie scène ; l'écran de la niche à 960 × 540 et 1280 × 720, en français et en anglais (`COSMIC_NICHE_SHOTS=DOSSIER` en garde des captures) |
 | `tests/test_outremonde_compagnons.cpp` | `./build/bin/cosmic_tests "outremonde compagnons"` |
 
 ### Ce qui attend d'autres étapes
@@ -1245,8 +1514,8 @@ reste telle quelle ; seuls les comptes des espèces connues de cette version son
   elles, ne sont pas touchées.
 * Ondine et un retour à la 2.192.0 : une sauvegarde qui tient des objets dans les cases prêtées (24 à 29), rouverte
   par la 2.192.0, les perd (elle ne lit pas « tenues » ; la 2.193.0 et les suivantes, si).
-* La base a ses coffres, son lit, sa fontaine, sa vitrine et son décor (pas encore d'établi, de serre, de
-  téléporteur ni de niche) ; l'Épicerie ne vend pas encore la corde. Les objets qui ne marchent pas encore ne se
+* La base a ses coffres, son lit, sa fontaine, sa vitrine, son décor, son établi et sa niche (la serre est construite
+  mais éteinte, pas encore de téléporteur) ; l'Épicerie ne vend pas encore la corde. Les objets qui ne marchent pas encore ne se
   trouvent nulle part (tableau « Les objets »).
 * La revente attend les premiers trésors (elle s'allume avec leur `pret`) ; « Jeter » est prévu dans le modèle, pas exposé ; le coffre lié marche mais ne se trouve nulle part.
 * Les ordres donnés depuis la pause ou une boutique ne sont pas enregistrés dans un replay (l'Outremonde n'en
@@ -1256,6 +1525,9 @@ reste telle quelle ; seuls les comptes des espèces connues de cette version son
 * Une entrée de `LIVRES` retouchée à la main (sorte, butin) n'est pas détectée : comme `DELIVERED`, ne jamais la
   modifier.
 * Trois rondes de créatures passent encore sur un coffre ou une clé (r1_3, r5_2, r0_1) : aucune n'y naît.
+* La « Grande carte » n'a qu'un outil, le voyage : ni épingles ni route pour l'instant, une seule échelle, pas de
+  zoom ni de touche directe. Un voyage refait le monde en entier, comme une chute : imperceptible aujourd'hui, trop
+  long dans un monde bien plus grand tant que la relance n'est pas accélérée ([PERFORMANCE.md](PERFORMANCE.md)).
 * Le vif : deux armures seulement ; ni agrafes, ni trempes, ni teintes, ni échange contre des éclats pour l'instant.
 * Le vif : l'effet durable posé par une créature ordinaire pendant un combat de gardien est attribué au gardien (la
   Rancune marquerait donc le gardien) ; aucune créature des Racines n'en pose.

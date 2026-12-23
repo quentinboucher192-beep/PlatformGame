@@ -36,6 +36,8 @@ EnemyDefinition duplicateForEditing(const ContentDatabase& content, const EnemyD
     d.builtin = false;
     d.sourcePath.clear();
     d.outremonde.clear();  // the mark of a native: a copy is filed and counted like any creature of a player
+    d.bossKind.clear();    // … and is no boss of a kind of L'Outremonde, nor the elder form of a species
+    d.elderOf.clear();
     return d;
 }
 

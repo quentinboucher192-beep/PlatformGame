@@ -123,7 +123,12 @@ public:
     std::vector<outremonde::Fiche> outremondeBestiaire() const;
     /// The creatures met since the tab was last drawn (they show their colours there), then none.
     std::set<std::string> outremondePrendreNeuves() { return std::exchange(omNeuves_, {}); }
-    const outremonde::Save& outremondeSaveData() const { return omSave_; }  // tests
+    const outremonde::Save& outremondeSaveData() const { return omSave_; }  // tests, the large map
+    /// The large map (ui/screens/OutremondeCarte.h): the rooms of this world, the one Nova is in (-1: none yet).
+    const outremonde::Layout& outremondeLayout() const { return omLayout_; }
+    int outremondeRoom() const { return omRoom_; }
+    /// The pause's line « Grande carte »: what its tool still asks for, or what it does once won.
+    std::string outremondeCarteLigne() const;
     const Rect& companionBadge() const { return omCompanionBadge_; }  // étape 5: where it was drawn (empty: none)
     const Rect& companionBadgeNova() const { return omBadgeNova_; }   // … and where Nova was on the screen then
     OutremondeCompanions& outremondeCompanions() { return omCompanions_; }
@@ -136,6 +141,8 @@ public:
     /// 2.81: an administrator's replay of the tutorial (PlayOptions::tutorialReplay): nothing kept.
     bool tutorialReplay() const { return opt_.tutorial && opt_.tutorialReplay; }
     const std::string& tutorialCard() const { return tutorialCard_; }
+    /// Captures (--outremonde-carte): that card of Bip first, whatever the level asks for.
+    void showTutorialCard(const std::string& id) { tutorialCard_ = id; }
     /// A card's rank among the level's cards (1 = the first) and their number (« 3 / 9 »).
     std::pair<int, int> tutorialCardRank(const std::string& id) const;
     /// The tutorial left from its pause menu: skipped for good, back to the main menu.
@@ -312,6 +319,7 @@ private:
     outremonde::Layout omLayout_;
     outremonde::Save omSave_;
     std::set<std::string> omNeuves_;  // the bestiary: met since its tab was last opened (memory only)
+    bool omMotBestiaire_ = false;     // the first creature of a game met: its word waits for a free screen
     int omHearts_ = 0, omShards_ = 0;  // found on earlier visits (outremonde::Start)
     float omBackY_ = 0.0f;             // the height the backdrop is drawn around: the room's, eased from room to room
     int omRoom_ = -1;
@@ -327,6 +335,7 @@ private:
     std::shared_ptr<outremonde::Partie> omPartie_;
     int omShop_ = -1;
     std::string omChest_;  // the chest of the world just opened: its opening is shown (ui/screens/OutremondeCoffre.h), "" none
+    bool omNiche_ = false;  // étape 5: the niche's screen asked by the world (ui/screens/OutremondeNiche.h)
     std::string omBase_;  // étape 4: the screen of the base asked by the world (ui/screens/OutremondeBase.h), "" none
     bool omAgain_ = false;
     void outremondeFollow(bool top = true);
@@ -335,6 +344,8 @@ private:
     /// Étape 3: the forms the guardians beaten give (a new one: granted, kept, announced).
     void outremondeFormes(bool atOnce);
     void outremondeFormeNews();
+    /// What the large map gained (a region's network lit), told once, in one title, when it would be seen.
+    void outremondeCarteNews();
     void outremondeKeysAvis();
     /// The vif's notices said once for all (Partie::avisGardes): one shown when nothing would hide it.
     void outremondeVifAvis();

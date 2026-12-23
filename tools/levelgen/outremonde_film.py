@@ -197,10 +197,11 @@ def seuil():
             {"id": "coffre", "sprite": A + "outremonde_coffre.json", "depth": 1.0,
              "keys": [K(0.0, pos=(chest, ground), scale=2.0, clip="cristal_ferme"), K(opens, clip="cristal_ouvre"),
                       K(round(opens + 8 / 14.0, 3) + 0.01, clip="cristal_ouvert")]},
-            {"id": "coeur", "sprite": A + "heart_container.json", "depth": 1.0,
-             "keys": [K(0.0, pos=(chest, ground - 56.0), scale=2.0, alpha=0.0, clip="idle"), K(opens + 0.15, alpha=0.0, ease="linear"),
-                      K(opens + 0.4, alpha=1.0, ease="linear"), K(D - 0.3, pos=(chest, ground - 176.0), ease="out")]},
-            glow("lueur_coeur", "#ff9ab0", 60.0, [K(0.0, pos=(chest, ground - 80.0), alpha=0.0), K(opens + 0.15, alpha=0.0, ease="linear"),
+            # What a crystal chest of the world really holds: a phoenix feather (never a whole heart).
+            {"id": "plume", "sprite": A + "outremonde_objets.json", "depth": 1.0,
+             "keys": [K(0.0, pos=(chest, ground - 72.0), scale=1.5, alpha=0.0, clip="plume"), K(opens + 0.15, alpha=0.0, ease="linear"),
+                      K(opens + 0.4, alpha=1.0, ease="linear"), K(D - 0.3, pos=(chest, ground - 192.0), ease="out")]},
+            glow("lueur_plume", GOLD, 60.0, [K(0.0, pos=(chest, ground - 80.0), alpha=0.0), K(opens + 0.15, alpha=0.0, ease="linear"),
                                                   K(opens + 0.5, alpha=0.5), K(D - 0.3, pos=(chest, ground - 200.0), ease="out")], pulse=(0.3, 0.8)),
             motes("lucioles", "sparks", GREEN, 0.55, area=(0.0, 60.0, 1200.0, 420.0)),
             {"id": "voute", "sprite": ST + "voute.json", "depth": 1.25, "keys": [K(0.0, pos=(-50.0, -78.0), scale=1.15, clip="idle")]}]

@@ -62,6 +62,9 @@ public:
     /// L'Antichambre (docs/OUTREMONDE_ANTICHAMBRE.md), the Outremonde's entrance tutorial: "" not seen yet (the portal offers
     /// it), "skipped" or "finished" (its film joins the Films). Merged between devices by furthestTutorial.
     std::string outremondeTutorial;
+    /// How many cards the Antichambre had when it was finished or skipped (0: before 2.199): fewer than today's, the
+    /// real visit says once that there is something new in it.
+    int outremondeCards = 0;
     /// 2.68: Asterion's film (ui/screens/AsterionFilm) played to its end: its first viewing (which
     /// nothing skips) is not due any more. Written only at its end; never lost by a copy or a
     /// migration (ProgressMerge: either side's).

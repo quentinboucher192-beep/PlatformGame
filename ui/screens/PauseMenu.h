@@ -59,6 +59,11 @@ public:
         bool restart = false;           // RECOMMENCER is offered (its plate, its hint, its shortcut)
         bool pauseKeyResumes = true;    // the pause key (Échap, Start) resumes too (the solo pause)
         int mapTab = -1;                // the tab that shows a map (← → pan it there)
+        /// A tab whose list is walked by pages (the bestiary's regions): there, Page préc. / Page suiv. are the tab's
+        /// (pageStep()), not the tab bar's (Q / E and LB / RB still change the tab), and so are the triggers of the
+        /// pad (the keys of « image précédente / suivante »). `pagesHint`: what they do, in French, in the hints.
+        int pagesTab = -1;
+        std::string pagesHint;
     };
 
     /// The pause opens: REPRENDRE focused, the first tab, nothing armed, the keys held now waiting for their release.
@@ -96,6 +101,8 @@ public:
     /// `n` rows (row(), switchRow()) and `extra` pixels will follow: the blocks drawn before them leave that room.
     void reserveRows(int n, float extra = 0.0f);
     float rowHeight() const { return L_.rowH; }
+    /// -1 / +1: the page before / after asked this frame on Spec::pagesTab (0: none).
+    int pageStep() const { return pageStep_; }
 
     struct Chip {
         int icon = 3;  // ui/icons_hud.png (0 heart, 3 shard, 5 skull, 6 clock, 7 enemy, 8 star, 10 check)
@@ -106,6 +113,8 @@ public:
     };
     /// Stat chips, one after the other, on as many lines as needed (the whole block or nothing).
     void chips(const std::vector<Chip>& chips);
+    /// The lines chips() would take for them (0: none) — to choose what is told when a line is all there is.
+    int chipLines(const std::vector<Chip>& chips) const;
     struct Route {
         std::vector<float> checkpoints;  // where each lies along the route (0..1)
         int passed = 0;                  // checkpoints passed
@@ -222,6 +231,9 @@ private:
     bool resumeAsked_ = false;
     bool restartKey_ = false;   // the shortcut « Recommencer » pressed this frame
     int choiceStep_ = 0;        // ← → on RECOMMENCER this frame
+    int pageStep_ = 0;          // a page asked on Spec::pagesTab this frame
+    int pagesTab_ = -1;         // Spec::pagesTab, its hint
+    std::string pagesHint_;
     std::string arrowFor_;      // → pressed on that row this frame
     float pan_ = 0.0f;
     bool mapTab_ = false;

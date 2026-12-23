@@ -3570,6 +3570,20 @@
    }
   },
   {
+   "id": "ac_zone_sortie",
+   "type": "trigger",
+   "layer": "gameplay",
+   "rect": [
+    4192.0,
+    48.0,
+    32.0,
+    336.0
+   ],
+   "props": {
+    "once": true
+   }
+  },
+  {
    "id": "ac_anneau",
    "type": "exit",
    "layer": "gameplay",
@@ -3584,7 +3598,7 @@
    }
   },
   {
-   "id": "o199",
+   "id": "o200",
    "type": "light",
    "layer": "gameplay",
    "rect": [
@@ -3601,7 +3615,7 @@
    }
   },
   {
-   "id": "o200",
+   "id": "o201",
    "type": "emitter",
    "layer": "gameplay",
    "rect": [
@@ -3766,6 +3780,21 @@
   },
   {
    "id": "ev10",
+   "source": "ac_marcotte",
+   "trigger": "killed",
+   "once": true,
+   "actions": [
+    {
+     "type": "tutorial",
+     "params": {
+      "card": "om_vif"
+     }
+    }
+   ],
+   "delay": 1.6
+  },
+  {
+   "id": "ev11",
    "source": "dash",
    "trigger": "unlocked",
    "once": true,
@@ -3778,6 +3807,20 @@
     }
    ],
    "delay": 0.6
+  },
+  {
+   "id": "ev12",
+   "source": "ac_zone_sortie",
+   "trigger": "enter",
+   "once": true,
+   "actions": [
+    {
+     "type": "tutorial",
+     "params": {
+      "card": "om_seuil"
+     }
+    }
+   ]
   }
  ],
  "intro": {},

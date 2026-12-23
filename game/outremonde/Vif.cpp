@@ -278,6 +278,7 @@ void Partie::apresPasVif(GameWorld& w) {
     // A balise lit during this visit (each once: CheckpointEntity::activate); the one she came back to repairs nothing.
     if (w.checkpointId() != baliseVue_) {
         baliseVue_ = w.checkpointId();
+        noterBalise(baliseVue_);  // touched: the last one she stood at (docs/OUTREMONDE_VOYAGE.md)
         if (!(depuisSeuil_ && seuilIci) && vif.entieres < vif.plaques()) {
             vif.entieres = vif.plaques();
             vif.miniBrisee = false;
@@ -392,14 +393,16 @@ void Partie::souffler(GameWorld& w) {
 
 // ----------------------------------------------------------------------------------------------------------- the orders
 
-bool Partie::presBalise(const GameWorld& w) const {
+const CheckpointEntity* Partie::balisePres(const GameWorld& w) const {
     // shortcut: every entity of the world is read (a few times an image while the panel is open), to index past a few
     // thousand objects.
     for (const auto& e : w.entities())
         if (const auto* cp = dynamic_cast<const CheckpointEntity*>(e.get()); cp && cp->activated() && cp->box.expanded(kPresBalise).intersects(w.player().box))
-            return true;
-    return false;
+            return cp;
+    return nullptr;
 }
+
+bool Partie::presBalise(const GameWorld& w) const { return balisePres(w) != nullptr; }
 
 int Partie::prixVif(Commande k) const {
     switch (k.ordre) {

@@ -4,9 +4,13 @@
 
 #include <SDL3/SDL.h>
 
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <memory>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -21,7 +25,9 @@
 #include "game/enemies/Enemy.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/Hud.h"
+#include "game/outremonde/Base.h"
 #include "game/outremonde/Compagnons.h"
+#include "game/outremonde/Niche.h"
 #include "game/outremonde/Formes.h"
 #include "game/outremonde/Outremonde.h"
 #include "game/outremonde/Partie.h"
@@ -30,6 +36,7 @@
 #include "ui/screens/GameScene.h"
 #include "ui/screens/Navigation.h"
 #include "ui/screens/OutremondeCompagnons.h"
+#include "ui/screens/TutorialScenes.h"
 #include "ui/widgets/UIContext.h"
 
 using namespace cosmic;
@@ -55,9 +62,13 @@ struct Visit {
     std::vector<Drawn> drawn;
     Companion was_;
 
-    Visit(const std::string& species, const std::string& name) {
+    bool hadFile_ = false;
+
+    /// `others`: hatched too, resting (the niche, the whistle).
+    Visit(const std::string& species, const std::string& name, const std::vector<std::string>& others = {}) {
         SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
         forget();
+        hadFile_ = std::filesystem::exists(Paths::savesDir() / "companion.json");
         AppConfig cfg;
         cfg.headless = true;
         cfg.width = 1280;
@@ -74,7 +85,12 @@ struct Visit {
             drawn.push_back({std::string(s), box});
         });
         was_ = g->companion;
-        g->companion.species = species;
+        for (const std::string& id : others) {
+            g->companion.choose(id);
+            g->companion.hatched = true;
+            g->companion.name.clear();
+        }
+        g->companion.choose(species);
         g->companion.hatched = true;
         g->companion.shown = true;
         g->companion.name = name;
@@ -97,6 +113,10 @@ struct Visit {
         app.text().setListener(nullptr);
         app.onSceneRender = nullptr;
         g->companion = was_;
+        // (a companion called at the niche is written to the profile's file: as it was before)
+        std::error_code ec;
+        if (hadFile_) was_.save();
+        else std::filesystem::remove(Paths::savesDir() / "companion.json", ec);
         language("fr");
         g.reset();
         app.shutdown();
@@ -114,6 +134,49 @@ struct Visit {
         app.setWindowSize(w, h);
         app.renderer().refreshOutputSize();
         app.runFrames(3);
+    }
+    void key(SDL_Scancode sc, SDL_Keycode k) {
+        SDL_Event e{};
+        e.type = SDL_EVENT_KEY_DOWN;
+        e.key.scancode = sc;
+        e.key.key = k;
+        e.key.down = true;
+        SDL_PushEvent(&e);
+        e.type = SDL_EVENT_KEY_UP;
+        e.key.down = false;
+        SDL_PushEvent(&e);
+        app.runFrames(3);
+    }
+    bool click(const std::string& id) {
+        Rect r;
+        if (!g->ui.navigableRect(id, r)) return false;
+        const Vec2 c = r.center();
+        SDL_Event move{};
+        move.type = SDL_EVENT_MOUSE_MOTION;
+        move.motion.x = c.x;
+        move.motion.y = c.y;
+        move.motion.xrel = 2;
+        SDL_PushEvent(&move);
+        app.runFrames(2);
+        SDL_Event down{};
+        down.type = SDL_EVENT_MOUSE_BUTTON_DOWN;
+        down.button.button = SDL_BUTTON_LEFT;
+        down.button.down = true;
+        down.button.x = c.x;
+        down.button.y = c.y;
+        SDL_PushEvent(&down);
+        SDL_Event up = down;
+        up.type = SDL_EVENT_MOUSE_BUTTON_UP;
+        up.button.down = false;
+        SDL_PushEvent(&up);
+        app.runFrames(3);
+        return true;
+    }
+    bool open() { return app.topScene() != game; }
+    void shot(const std::string& path) {
+        for (int ahead = 0; ahead < 3; ++ahead) app.scheduledScreenshots.emplace_back(static_cast<int>(app.frameIndex()) + ahead, path);
+        app.runFrames(3);
+        app.scheduledScreenshots.clear();
     }
     GameWorld& w() { return *game->world(); }
     Rect screen() { return {0.0f, 0.0f, g->ui.screenW(), g->ui.screenH()}; }
@@ -350,4 +413,169 @@ TEST_CASE("outremonde compagnons écrans: nothing of a role in a level of the ca
     CHECK(!game->outremondeCompanions().active());
     CHECK(!static_cast<bool>(game->world()->blowGuard));
     CHECK(game->companionBadge().empty());
+}
+
+TEST_CASE("outremonde compagnons écrans: the niche's screen — opened by Interact, texts measured, every stop reached; « Emmener » by the keys, the collar by the mouse; both sizes, both languages") {
+    for (const char* lang : {"fr", "en"})
+        for (const int height : {540, 720}) {
+            Visit v("lumi", "Clé", {"sylvanox", "glacior", "pyralis", "aethra", "noyau"});
+            if (!v.game || !v.game->world() || !v.game->outremondePartie() || !v.game->outremondePartie()->base) return;
+            v.language(lang);
+            v.size(height * 16 / 9, height);
+            const auto where = [&](const char* fault, const std::string& what = {}) { std::printf("  %s — %s, %d : %s\n", fault, lang, height, what.c_str()); };
+            outremonde::Partie& p = *v.game->outremondePartie();
+            outremonde::Base& b = *p.base;
+            OutremondeCompanions& oc = v.game->outremondeCompanions();
+            CHECK(oc.residents().size() == 6);
+            // The niche bought before, put down on her plot (an order, as the base's screen gives it); Nova in front of it.
+            CHECK(p.etat.sac.ajouter(p.catalogue(), outremonde::kNiche, 1) == 0);
+            CHECK(p.etat.sac.ajouter(p.catalogue(), outremonde::kCollier, 1) == 0);
+            int slot = -1;
+            for (int i = 0; i < p.etat.sac.taille(); ++i)
+                if (p.etat.sac.cases[static_cast<size_t>(i)].id == outremonde::kNiche) slot = i;
+            const Rect cell = b.caseRect(0, 0);
+            v.w().startAt({cell.center().x + cell.w * 0.5f, cell.bottom()});
+            v.app.runFrames(20);
+            v.game->outremondeOrder(outremonde::poser(slot, 0, 0).pack());
+            CHECK(outremonde::niche(v.w()).has_value());
+            v.app.runFrames(10);
+            CHECK(outremonde::aLaNiche(v.w()));
+            // (COSMIC_NICHE_SHOTS=<folder>: the captures asked with the step, at 960 × 540)
+            const char* shots = std::getenv("COSMIC_NICHE_SHOTS");
+            if (shots) setTutorialResources(&v.app.resources());  // the companions' own sheets, as the game sets them
+            struct Unset {
+                ~Unset() { setTutorialResources(nullptr); }
+            } unset;
+            if (shots && height == 540) v.shot(std::string(shots) + "/niche_monde_avant_" + lang + ".png");
+            const std::vector<Drawn> before = v.image();
+            v.key(SDL_SCANCODE_E, SDLK_E);
+            v.app.runFrames(12);
+            CHECK(v.open());
+            if (!v.open()) {
+                where("la niche ne s'ouvre pas");
+                continue;
+            }
+            if (shots && height == 540) v.shot(std::string(shots) + "/niche_" + lang + ".png");
+            // Its texts: on the screen, none over another.
+            std::vector<Drawn> mine;
+            for (const Drawn& d : v.image()) {
+                const bool behind = std::any_of(before.begin(), before.end(), [&](const Drawn& a) {
+                    return a.text == d.text && std::abs(a.box.x - d.box.x) < 1.0f && std::abs(a.box.y - d.box.y) < 1.0f;
+                });
+                if (!behind && d.box.w > 0.0f) mine.push_back(d);
+            }
+            CHECK(mine.size() >= 6 + 6 + 5);  // six names, six states, the title, the help, the chosen one, its role, the buttons
+            for (size_t i = 0; i < mine.size(); ++i) {
+                if (!inside(mine[i].box, v.screen())) where("texte hors de l'écran", mine[i].text);
+                CHECK(inside(mine[i].box, v.screen()));
+                for (size_t j = i + 1; j < mine.size(); ++j) {
+                    if (touching(mine[i].box, mine[j].box)) where("textes l'un sur l'autre", mine[i].text + " / " + mine[j].text);
+                    CHECK(!touching(mine[i].box, mine[j].box));
+                }
+            }
+            // The player's own name, as written; the others' in their language of origin too (names are not translated).
+            const auto shown = [&](const std::string& part) {
+                for (const Drawn& d : v.image())
+                    if (d.text.find(part) != std::string::npos) return true;
+                return false;
+            };
+            CHECK(shown("Clé · "));
+            CHECK(shown("Mousse · "));
+            // Its stops: all there, on the screen, none over another, each text of a button inside it.
+            std::vector<std::string> stops;
+            for (int i = 0; i < 6; ++i) stops.push_back("omniche/c" + std::to_string(i));
+            for (const char* id : {"omniche/take", "omniche/role", "omniche/close"}) stops.emplace_back(id);
+            std::vector<Rect> rects;
+            for (const std::string& id : stops) {
+                Rect r;
+                const bool there = v.g->ui.navigableRect(id, r);
+                if (!there) where("arrêt absent", id);
+                CHECK(there);
+                CHECK(inside(r, v.screen()));
+                for (const Rect& o : rects) CHECK(!touching(r, o));
+                rects.push_back(r);
+            }
+            for (const Drawn& d : mine)
+                for (size_t i = 6; i < rects.size(); ++i)
+                    if (touching(d.box, rects[i])) {
+                        if (!inside(d.box, rects[i], 1.0f)) where("texte qui sort de son bouton", d.text);
+                        CHECK(inside(d.box, rects[i], 1.0f));
+                    }
+            // Every stop reached by the arrows alone, from the first: down the list, across, then the buttons.
+            {
+                std::set<std::string> reached;
+                const auto note = [&] {
+                    for (const std::string& id : stops)
+                        if (v.g->ui.focused(id)) reached.insert(id);
+                };
+                note();
+                for (const SDL_Scancode sc : {SDL_SCANCODE_DOWN, SDL_SCANCODE_DOWN, SDL_SCANCODE_DOWN, SDL_SCANCODE_RIGHT, SDL_SCANCODE_RIGHT, SDL_SCANCODE_UP, SDL_SCANCODE_UP,
+                                              SDL_SCANCODE_UP, SDL_SCANCODE_DOWN, SDL_SCANCODE_DOWN, SDL_SCANCODE_LEFT, SDL_SCANCODE_UP, SDL_SCANCODE_UP, SDL_SCANCODE_UP}) {
+                    v.key(sc, sc == SDL_SCANCODE_DOWN ? SDLK_DOWN : sc == SDL_SCANCODE_UP ? SDLK_UP : sc == SDL_SCANCODE_LEFT ? SDLK_LEFT : SDLK_RIGHT);
+                    note();
+                }
+                // (« Emmener » and the collar's button are off while the one along is chosen: seven stops to reach)
+                for (const std::string& id : stops)
+                    if (id != "omniche/take" && id != "omniche/role" && !reached.count(id)) where("arrêt jamais atteint", id);
+                CHECK(reached.size() >= 7);
+                v.g->ui.setFocus("omniche/c0");
+                v.app.runFrames(2);
+            }
+            // The keys: on the one along first; down to Mousse, Enter chooses it, Enter on « Emmener ».
+            CHECK(v.g->ui.focused("omniche/c0"));
+            v.key(SDL_SCANCODE_DOWN, SDLK_DOWN);
+            CHECK(v.g->ui.focused("omniche/c1"));
+            v.key(SDL_SCANCODE_RETURN, SDLK_RETURN);  // chosen: the keys are on « Emmener »
+            CHECK(v.g->ui.focused("omniche/take"));
+            v.key(SDL_SCANCODE_RETURN, SDLK_RETURN);
+            CHECK(oc.active());
+            if (oc.roles().workers().front().species != "sylvanox") where("Emmener au clavier", oc.roles().workers().front().species + " / " + oc.answer());
+            CHECK(oc.roles().workers().front().species == "sylvanox");
+            CHECK(v.g->companion.species == "sylvanox");
+            CHECK(shown(std::string(lang) == std::string("fr") ? "Mousse te rejoint : Soigneur." : "Mousse joins you: Healer."));
+            CHECK(v.open());
+            // The mouse: « Mettre le collier » — Mousse wears it, the bag has none left.
+            CHECK(v.click("omniche/role"));
+            CHECK(v.game->outremondeSaveData().companions.collars.count("sylvanox") == 1);
+            CHECK(p.etat.sac.compte(outremonde::kCollier) == 0);
+            CHECK(oc.roles().workers().front().role == outremonde::Role::Soigneur);
+            // Then Clé chosen, « Apprendre son rôle »: Mousse scouts from now on.
+            CHECK(v.click("omniche/c0"));
+            CHECK(v.click("omniche/role"));
+            CHECK(oc.roles().workers().front().role == outremonde::Role::Eclaireur);
+            CHECK(v.game->outremondeSaveData().companions.worn("sylvanox") == outremonde::Role::Eclaireur);
+            CHECK(shown(std::string(lang) == std::string("fr") ? "Mousse devient Éclaireur." : "Mousse becomes Scout."));
+            if (shots && height == 540) v.shot(std::string(shots) + "/niche_collier_" + lang + ".png");
+            // Ondine chosen: her role is taught to nobody — the button is off, nothing changes.
+            CHECK(v.click("omniche/c4"));
+            v.click("omniche/role");
+            CHECK(oc.roles().workers().front().role == outremonde::Role::Eclaireur);
+            // Mousse itself chosen: « Reprendre son rôle », then Clé's again — as often as wanted.
+            CHECK(v.click("omniche/c1"));
+            CHECK(v.click("omniche/role"));
+            CHECK(oc.roles().workers().front().role == outremonde::Role::Soigneur);
+            CHECK(v.click("omniche/c0"));
+            CHECK(v.click("omniche/role"));
+            CHECK(oc.roles().workers().front().role == outremonde::Role::Eclaireur);
+            // The texts again, after the answers: still none over another.
+            const std::vector<Drawn> after = v.image();
+            std::vector<Drawn> now;
+            for (const Drawn& d : after) {
+                const bool behind = std::any_of(before.begin(), before.end(), [&](const Drawn& a) {
+                    return a.text == d.text && std::abs(a.box.x - d.box.x) < 1.0f && std::abs(a.box.y - d.box.y) < 1.0f;
+                });
+                if (!behind && d.box.w > 0.0f) now.push_back(d);
+            }
+            for (size_t i = 0; i < now.size(); ++i)
+                for (size_t j = i + 1; j < now.size(); ++j) {
+                    if (touching(now[i].box, now[j].box)) where("textes l'un sur l'autre (après)", now[i].text + " / " + now[j].text);
+                    CHECK(!touching(now[i].box, now[j].box));
+                }
+            // Escape closes; the badge names the companion called and the role it learnt.
+            v.key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+            v.app.runFrames(6);
+            CHECK(!v.open());
+            if (shots && height == 540) v.shot(std::string(shots) + "/niche_monde_" + lang + ".png");
+            v.checkBadge("après la niche", "Mousse · " + i18n::tr("Éclaireur") + " · " + (std::string(lang) == "fr" ? "niv. 1" : "lv. 1"));
+        }
 }

@@ -710,6 +710,30 @@ Generator: `environment/mechanics_art.py` (`--scale 4 --out DIR` for the ×4 ver
   nearest to it; the metal (rims, gates, the boost strip) is tinted toward that material's map colour
   (game/gameplay/entities/MechanicArt.cpp). The usual standing door is drawn with the gate bars, going up as it opens.
 
+## 25. L'Outremonde: the looks of Les Conduits, Les Sables creux and La Forge noyée
+
+One generator per region, `environment/outremonde_conduits.py`, `outremonde_sables.py`, `outremonde_forge.py`: run alone
+(or as a step of `generate.py`) they write the ×1 files; `--scale 4 --out DIR` writes the same drawing four times
+finer (redrawn, not enlarged) for the management site; `--check` compares the repository to the drawing, the region's
+row of `platforms.png` included (`tests/test_outremonde_decors.cpp` runs the three).
+
+| Region | Material (§7 format) | Map colour | Platform, row of `platforms.png` | Backdrop |
+|---|---|---|---|---|
+| Les Conduits | `conduit_iron`: dead pipes under riveted night-blue plating, a copper thread under the walkable top | `#5b74d8` | `conduit_pipe`, 8: a pipe between two flanges | `backgrounds/outremonde_conduits/{sky,far,mid,abyss,near,fg_vapeur}.png` |
+| Les Sables creux | `hollow_sandstone`: packed sandstone in leaning beds, sand on top | (its JSON) | `sand_shelf`, 9: a shelf of sandstone, sand running over its edge | `backgrounds/outremonde_sables/{sky,far,mid,abyss,near,fg_dust}.png` |
+| La Forge noyée | `drowned_slag`: fire bricks in herringbone under a skin of cooled slag, lit from below, no crack | `#8f8478` | `forge_grate`, 10: the fire bars of a furnace | `backgrounds/outremonde_forge/{sky,far,mid,abyss,near}.png` |
+
+* `textures/tiles/platforms.png` is now 48x176 (11 rows): 7 `sanctum_ledge` (Aethra), then the three above, in the
+  order of the regions. A new material or style always goes LAST, in every list (`TerrainRenderer.cpp`,
+  `ObjectTypes.cpp`, `platforms.py`, `validate.py`): an unknown material is drawn as `ruin_stone` and an unknown
+  style as row 0, without any error — the test above draws each and compares it to ITS row.
+* The game replaces a WHOLE sheet only: a ×4 `platforms.png` is one image of 192x704 holding the eleven rows, proposed
+  against the sha256 of the ×1 sheet (a ×4 proposed against the 48x128 sheet is ignored since the sheet grew).
+* Backdrops: 640x360 planes, seamless in width, `sky` opaque. Their factors, offsets, drifts (`scroll`, px/s: the
+  steam of the Conduits, the dust of the Sables, the swell of lava of the Forge), background colour and ambient
+  light are in `tools/levelgen/outremonde_decors.py`; how a region declares them and what the vertical factors may be:
+  docs/OUTREMONDE.md, « Le décor d'une région ».
+
 ---
 
 [← Retour à l'accueil (README)](../README.md)

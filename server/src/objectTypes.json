@@ -31,7 +31,10 @@
       "Roche enneigée",
       "Métal givré",
       "Pierre du sanctuaire",
-      "Roche de nébuleuse"
+      "Roche de nébuleuse",
+      "Fer des Conduits",
+      "Grès creux",
+      "Briques de la Forge noyée"
      ],
      "options": [
       "ruin_stone",
@@ -45,7 +48,10 @@
       "snow_rock",
       "frost_metal",
       "sanctum_stone",
-      "nebula_rock"
+      "nebula_rock",
+      "conduit_iron",
+      "hollow_sandstone",
+      "drowned_slag"
      ],
      "since": "2.172.0",
      "type": "enum"
@@ -115,7 +121,10 @@
       "Corniche de basalte",
       "Grille suspendue",
       "Corniche de glace",
-      "Pont enneigé"
+      "Pont enneigé",
+      "Tuyau des Conduits",
+      "Corniche de sable",
+      "Grille de foyer"
      ],
      "options": [
       "ruin_bridge",
@@ -124,7 +133,10 @@
       "basalt_ledge",
       "chain_grate",
       "ice_ledge",
-      "snow_bridge"
+      "snow_bridge",
+      "conduit_pipe",
+      "sand_shelf",
+      "forge_grate"
      ],
      "since": "2.172.0",
      "type": "enum"
