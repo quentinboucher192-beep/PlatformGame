@@ -572,7 +572,7 @@
    "game/gameplay/GameWorld.cpp": 1,
    "game/gameplay/entities/Mechanics3.cpp": 1,
    "game/gameplay/entities/PickupEntities.cpp": 1,
-   "game/outremonde/ObjetsMonde.cpp": 3
+   "game/outremonde/ObjetsMonde.cpp": 2
   },
   "sounds/collect_shard.wav": {
    "game/gameplay/entities/Mechanics8.cpp": 1,

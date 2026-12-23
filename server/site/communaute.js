@@ -8,6 +8,7 @@
 import { h, fill, fold } from "./dom.js";
 import { initI18n, switchLanguage, t, tn, N_, num, when, translatePage, language } from "./i18n.js";
 import { SPRITES, IMG } from "./communaute-art.js";
+import { wikiOutremonde } from "./outremonde.js";
 
 const API = "/api/v1";
 const app = document.getElementById("app");
@@ -1366,7 +1367,7 @@ async function pageRankings(tab, params) {
 
 // ------------------------------------------------------------------ wiki (2.178)
 
-const WIKI_TABS = [["", N_("Campagne")], ["ennemis", N_("Ennemis et boss")], ["pouvoirs", N_("Pouvoirs")], ["mecaniques", N_("Mécaniques")], ["succes", N_("Succès")]];
+const WIKI_TABS = [["", N_("Campagne")], ["ennemis", N_("Ennemis et boss")], ["pouvoirs", N_("Pouvoirs")], ["mecaniques", N_("Mécaniques")], ["succes", N_("Succès")], ["outremonde", N_("Outremonde")]];
 let wikiData = null;
 /** The game's text in the site's language (the English of the game's dictionary when there is one). */
 const loc = (o, k = "name") => (language() === "en" && o[k + "_en"]) || o[k] || "";
@@ -1498,7 +1499,7 @@ function wikiAchievements(w, q) {
     ];
 }
 
-async function pageWiki(tab = "", params) {
+async function pageWiki(tab = "", params, rest = []) {
     const current = WIKI_TABS.some(([k]) => k === tab) ? tab : "";
     const q = params.get("q") ?? "";
     const body = h("div", { class: "main" }, h("p", { class: "hint" }, t("Chargement…")));
@@ -1515,6 +1516,8 @@ async function pageWiki(tab = "", params) {
         ),
     );
     try {
+        // L'Outremonde has its own pages and its own data (outremonde.js); the search field searches all of it.
+        if (current === "outremonde") return fill(body, await wikiOutremonde({ get, box, wikiTable, wikiFigures }, rest, params));
         wikiData ??= await get("/web/wiki");
         const f = fold(q);
         const w = wikiData;
@@ -1567,7 +1570,7 @@ async function route() {
         case "moi":
             return pageMe(parts[1] ?? "");
         case "wiki":
-            return pageWiki(parts[1] ?? "", params);
+            return pageWiki(parts[1] ?? "", params, parts.slice(2));
         default:
             return pageHome();
     }

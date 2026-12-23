@@ -180,7 +180,9 @@ void GameScene::onEnter() {
     }
     Hud::warmUp(*world_);  // 2.60: where Nova and the bosses show (the HUD fades over them)
     // The route: the progress bar's (when shown) and, 2.113, the pause's « Parcours » (always).
-    trackFuture_ = COSMIC_ASYNC([level = level_, &content = g_.content] { return buildProgressTrack(level, content); });
+    // Not in the Outremonde: a world to explore has no arrival (no bar, no « Parcours »), and the route's model of the
+    // whole level weighs about 0.2 MB a room there (docs/OUTREMONDE_GRAND_MONDE.md).
+    if (!opt_.outremonde) trackFuture_ = COSMIC_ASYNC([level = level_, &content = g_.content] { return buildProgressTrack(level, content); });
     if (!opt_.editorTest && !opt_.training && counted) {
         g_.records.registerAttempt(levelId_);
         if (!workshop_) {
@@ -2921,6 +2923,7 @@ void GameScene::outremondePrepare() {
     // Before the world is built: the level as the save makes it (opt_.level keeps it as built).
     omLayout_ = outremonde::Layout::of(level_);
     omSave_ = opt_.outremondeEssai ? *opt_.outremondeEssai : outremonde::Save::load();  // the trial's lives in memory
+    omSave_.poser(outremonde::origineOf(level_));  // grand monde, step 2: the places kept, into this file's frame
     // A save of before the bestiary (2.191 to 2.194: no « vues »): the creatures of the rooms already entered are known,
     // not shadows of what was fought there. Once: the save written next holds the key. Nothing is told as new.
     if (!opt_.outremondeEssai && omSave_.extra.is_object() && !omSave_.extra.contains("vues"))
@@ -2966,9 +2969,10 @@ void GameScene::outremondeStart() {
     if (opt_.spawn)
         if (auto* cp = dynamic_cast<CheckpointEntity*>(world_->entity(omSave_.balise))) cp->restoreKept(*world_, Json{{"on", true}});
     explored_.reset(level_.bounds);
-    if (omSave_.mapCols == explored_.cols && omSave_.mapRows == explored_.rows && omSave_.map.size() == explored_.seen.size()) {
-        explored_.seen = omSave_.map;
-        for (uint8_t& v : explored_.seen) v = v ? 1 : 0;
+    // The map seen is kept by its place in the world (grand monde, step 2): the same save, the same cells, in a file
+    // that grew or whose corner moved.
+    const Vec2 corner = level_.bounds.pos() + omSave_.repere;
+    if (explored_.place(omSave_.map, omSave_.mapCols, omSave_.mapRows, Vec2{static_cast<float>(omSave_.mapX), static_cast<float>(omSave_.mapY)}, corner)) {  // seen: 1, the rest 0
         // 2.193 and 2.194 wrote the rooms of a region's map read as seen: the ones she never entered are known from
         // the map only (told again by outremondeMaps below, under their veil). What she entered stays hers, whole.
         if (omPartie_ && !omPartie_->etat.cartes.empty()) {
@@ -3225,6 +3229,8 @@ void GameScene::outremondeSave() {
     omSave_.mapCols = explored_.cols;
     omSave_.mapRows = explored_.rows;
     omSave_.map = explored_.seenOnly();  // the rooms of the maps read are told again from Etat::cartes
+    omSave_.mapX = static_cast<int>(std::lround(explored_.bounds.x + omSave_.repere.x));
+    omSave_.mapY = static_cast<int>(std::lround(explored_.bounds.y + omSave_.repere.y));
     if (!omSave_.write()) Log::warn("Outremonde : sauvegarde impossible");
 }
 

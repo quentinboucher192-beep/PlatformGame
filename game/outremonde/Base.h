@@ -144,6 +144,8 @@ public:
     void accueillir(GameWorld& w);
     /// A screen of the base opens: the sentence of the first steps leaves (it would show under the screen).
     void taire(GameWorld& w);
+    /// The sentence of the first steps, as this level makes it (the side the Brocante really stands on).
+    const char* accueil() const;
     /// How many of an object her chests hold (the linked one too).
     int enCoffres(const std::string& id) const;
     Rect terrain() const;
@@ -201,6 +203,7 @@ private:
     Partie& partie_;
     Rect terrain_{};
     std::vector<std::pair<std::string, std::string>> gardiens_;
+    int coteBrocante_ = 0;  // where the Brocante's stall stands from the plot, read in the level: +1 right, -1 left, 0 none
     std::set<std::string> attendus_;  // the guardians (their object's id) whose reward waits for room in the bag
     bool placee_ = false;
     int ouvert_ = -1;
