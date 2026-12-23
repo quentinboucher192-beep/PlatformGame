@@ -70,6 +70,10 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
   la légende (« Vue sur une carte ») : `ExploredMap::seen` vaut 1 pour ce que Nova a vu, 2 pour ce qu'une carte
   montre (`markKnown`, qui ne touche pas au vu ; `mark` prend la case dès qu'elle y passe). La sauvegarde ne garde
   que le vu (`seenOnly`) : les salles des cartes sont redites à chaque visite depuis la clé `cartes`.
+  Les versions 2.193 et 2.194 écrivaient les salles d'une carte lue comme vues : au chargement, les salles d'une
+  région lue où Nova n'est jamais entrée (`visited`) repassent sous le voile ; ce qu'elle a vu dans les salles
+  visitées reste tel quel, case par case. **Limite** : revenir exactement à la 2.192 après avoir lu une carte dans
+  une version plus récente perd les salles connues par la carte (la 2.192 réécrit `objets` sans la clé `cartes`).
 
 ## Comment c'est fait
 

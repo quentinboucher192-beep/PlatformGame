@@ -1,4 +1,17 @@
 {
+  "2.196.0": [
+    "Outremonde : une forme gagnée est toujours annoncée, même si Nova tombe pendant « VAINCU » ou si le jeu est quitté avant — la visite suivante l'annonce.",
+    "Outremonde : la pastille « Forme » ne saute plus quand la flèche d'un ennemi passe près d'elle.",
+    "Roue des formes : une direction tenue l'emporte sur le pointeur de la souris resté sur un disque.",
+    "Roue des formes : la touche tenue pendant un coup ou un dash ne sonne plus comme un refus, la roue s'ouvre dès qu'elle le peut.",
+    "Roue des formes : les textes de la pastille et de la roue restent lisibles en 1280×720.",
+    "Outremonde : un pouvoir réglé sur la touche de la roue des formes le dit à l'arrivée et renvoie à « Pause > Touches de ce niveau ».",
+    "Niveaux de la communauté : un niveau qui contient un objet réservé à l'Outremonde est refusé.",
+    "Outremonde : carte de la pause — les salles d'une Carte de région lue dans une version précédente sont elles aussi plus sombres jusqu'à ce que Nova y entre.",
+    "Outremonde : les cartes de l'Antichambre « Un seul grand monde » et « Ton sac » ont leurs dessins animés — et l'essai dit quand il reprend du début.",
+    "Outremonde : bestiaire — après un clic à la souris, le premier appui d'une touche ou de la manette déplace de nouveau le choix dans la grille.",
+    "Outremonde : bestiaire — une créature rencontrée juste avant de perdre une vie ou de recommencer se dévoile toujours à la pause suivante."
+  ],
   "2.195.0": [
     "Outremonde : l'Antichambre, un didacticiel d'entrée — proposé une fois au portail, en quatre minutes environ : salles et carte, éclats et étal de Lumen, coffre et clé, sac, balises et vies, créatures, pouvoirs. Il peut être passé, se refait depuis la pause et ne touche jamais à la vraie partie.",
     "Outremonde : un mini film, « L'OUTREMONDE » — joué à la fin de l'Antichambre, puis gardé dans Collection > Films.",

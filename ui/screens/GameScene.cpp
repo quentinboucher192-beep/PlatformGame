@@ -2961,6 +2961,25 @@ void GameScene::outremondeStart() {
     if (omSave_.mapCols == explored_.cols && omSave_.mapRows == explored_.rows && omSave_.map.size() == explored_.seen.size()) {
         explored_.seen = omSave_.map;
         for (uint8_t& v : explored_.seen) v = v ? 1 : 0;
+        // 2.193 and 2.194 wrote the rooms of a region's map read as seen: the ones she never entered are known from
+        // the map only (told again by outremondeMaps below, under their veil). What she entered stays hers, whole.
+        if (omPartie_ && !omPartie_->etat.cartes.empty()) {
+            const std::vector<std::string>& read = omPartie_->etat.cartes;
+            const std::vector<uint8_t> kept = explored_.seen;
+            const auto cells = [&](const Rect& area, const auto& each) {
+                const int c0 = std::max(0, static_cast<int>(std::floor((area.x - explored_.bounds.x) / explored_.cell)));
+                const int r0 = std::max(0, static_cast<int>(std::floor((area.y - explored_.bounds.y) / explored_.cell)));
+                const int c1 = std::min(explored_.cols, static_cast<int>(std::ceil((area.right() - explored_.bounds.x) / explored_.cell)));
+                const int r1 = std::min(explored_.rows, static_cast<int>(std::ceil((area.bottom() - explored_.bounds.y) / explored_.cell)));
+                for (int row = r0; row < r1; ++row)
+                    for (int c = c0; c < c1; ++c) each(static_cast<size_t>(row * explored_.cols + c));
+            };
+            for (const outremonde::Room& r : omLayout_.rooms)
+                if (r.kind != "cachee" && !omSave_.visited.contains(r.id) && std::find(read.begin(), read.end(), r.region) != read.end())
+                    cells(r.rect, [&](size_t k) { explored_.seen[k] = 0; });
+            for (const outremonde::Room& r : omLayout_.rooms)  // a cell shared with a room she entered: as it was
+                if (omSave_.visited.contains(r.id)) cells(r.rect, [&](size_t k) { explored_.seen[k] = kept[k]; });
+        }
     } else {
         // The world grew since this save (another grid): the rooms entered, whole.
         for (const outremonde::Room& r : omLayout_.rooms)
@@ -3114,8 +3133,9 @@ void GameScene::outremondeFormes(bool atOnce) {
 bool GameScene::outremondeAnnonce() const {
     // One at a time, never over another title (« VAINCU », a region's name, « Plus de vies »): it waits for its end.
     // … nor while the messages are not drawn (« Mode concentré », the wheel of the forms open): it would be used up unseen.
+    // … nor while Nova falls (the world stays « Playing » for the 1.1 s of it): the visit is made again right after, unread.
     if (!world_ || world_->state() != WorldState::Playing || world_->cinematic().active() || omAgain_ || ended_ || !messagesVisible(g_.settings.gameplay) ||
-        world_->player().formes().wheel)
+        world_->player().formes().wheel || !world_->player().alive())
         return false;
     const auto& shown = world_->messages();
     return std::none_of(shown.begin(), shown.end(), [](const WorldMessage& m) {
