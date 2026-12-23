@@ -23907,6 +23907,17 @@
     "Toucher une balise rend tous les cœurs, et c'est là que Nova revient après une chute.": "Touching a beacon restores all hearts, and it is where Nova comes back after a fall.",
     "Des projectiles qui laissent un nuage brûlant là où ils éclatent.": "Projectiles that leave a burning cloud where they burst.",
     "La voûte se fend : si tu t'éloignes, le désert te tombe dessus !": "The vault is cracking: if you move away, the desert falls on you!",
-    "Nuage {0} s": "Cloud {0} s"
+    "Nuage {0} s": "Cloud {0} s",
+    "Ce sera fait dès que possible : pieds au sol, aucun pouvoir en cours.": "It will be done as soon as possible: feet on the ground, no power in use.",
+    "Elle attend dans un sanctuaire de ce monde.": "It is waiting in a sanctuary of this world.",
+    "Retiré : {0}.": "Removed: {0}.",
+    "Tablette endormie": "Sleeping tablet",
+    "Tes pouvoirs sont prêts.": "Your powers are ready.",
+    "Tous tes emplacements sont pris : retire d'abord un pouvoir.": "All your slots are taken: remove a power first.",
+    "Tous tes emplacements sont pris : équipe-le depuis la pause, onglet « Pouvoirs ».": "All your slots are taken: equip it from the pause menu, \"Powers\" tab.",
+    "Tu as le pouvoir qu'il faut : équipe-le depuis la pause, onglet « Pouvoirs ».": "You have the power it takes: equip it from the pause menu, \"Powers\" tab.",
+    "pouvoirs trouvés": "powers found",
+    "pouvoirs équipés": "powers equipped",
+    "Équipé : {0}.": "Equipped: {0}."
   }
 }

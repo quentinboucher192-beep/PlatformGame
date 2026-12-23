@@ -118,6 +118,8 @@ Json Save::toJson() const {
     runs.push_back(n);
     j["map"] = {{"columns", mapCols}, {"rows", mapRows}, {"runs", std::move(runs)}};
     if (objets.is_object()) j["objets"] = objets;
+    if (equipes) j["equipped"] = *equipes;
+    else j.erase("equipped");  // never chosen (what was read there was no list)
     if (formes.owned != 0) j["formes"] = formes.toJson();  // étape 3 (absent: no form won)
     // The vif: always written, over what was read (the sub-keys of a later version stay).
     Json v = jfield(j, "vif");
@@ -135,11 +137,15 @@ Save Save::fromJson(const Json& j) {
     s.visited = idSet(j, "visited");
     s.taken = idSet(j, "taken");
     s.reussies = idSet(j, "reussies");
-    if (const Json a = jfield(j, "powers"); a.is_array())
+    auto ids = [](const Json& a) {  // powers: texts of 64 characters at most, none twice, 64 at most
+        std::vector<std::string> out;
         for (const Json& v : a)
-            if (v.is_string() && goodId(v.get<std::string>()) && std::find(s.powers.begin(), s.powers.end(), v.get<std::string>()) == s.powers.end() &&
-                s.powers.size() < 64)
-                s.powers.push_back(v.get<std::string>());
+            if (v.is_string() && goodId(v.get<std::string>()) && std::find(out.begin(), out.end(), v.get<std::string>()) == out.end() && out.size() < 64)
+                out.push_back(v.get<std::string>());
+        return out;
+    };
+    if (const Json a = jfield(j, "powers"); a.is_array()) s.powers = ids(a);
+    if (const Json a = jfield(j, "equipped"); a.is_array()) s.equipes = ids(a);
     if (const std::string b = jstr(j, "checkpoint"); goodId(b)) s.balise = b;
     if (const Json o = jfield(j, "objets"); o.is_object()) s.objets = o;
     s.formes = FormesSave::fromJson(jfield(j, "formes"));  // étape 3
@@ -264,8 +270,13 @@ Start apply(LevelData& level, const Save& s) {
     }
     std::erase_if(level.objects, [&](const LevelObject& o) { return done.contains(o.id); });
     appliquerObjets(level, s);  // étape 2: chests opened, bags left on the ground
+    st.tablettes.assign(given.begin(), given.end());
+    auto has = [](const std::vector<std::string>& l, const std::string& id) { return std::find(l.begin(), l.end(), id) != l.end(); };
     for (const std::string& p : s.powers)
-        if (given.contains(p) && std::find(level.startPowers.begin(), level.startPowers.end(), p) == level.startPowers.end())
+        if (given.contains(p)) st.trouves.push_back(p);
+    // The powers chosen (never chosen: the first found), among those found, as many as the level has slots.
+    for (const std::string& p : s.equipes ? *s.equipes : st.trouves)
+        if (has(st.trouves, p) && !has(level.startPowers, p) && (level.maxPowers <= 0 || static_cast<int>(level.startPowers.size()) < level.maxPowers))
             level.startPowers.push_back(p);
     if (const LevelObject* cp = s.balise.empty() ? nullptr : level.findObject(s.balise); cp && cp->type == "checkpoint")
         st.spawn = Vec2{cp->rect.center().x, cp->rect.bottom()};

@@ -213,6 +213,8 @@ void PowerUnlockEntity::init(GameWorld& w) {
 void PowerUnlockEntity::update(GameWorld& w, float dt) {
     t_ += dt;
     owned_ = w.mode() != WorldMode::Editor && w.player().hasPower(power_);
+    // L'Outremonde: found and put away is found — a tablet left by a damaged save gives nothing more (display only).
+    if (w.outremonde && w.outremonde->trouve(power_)) owned_ = w.mode() != WorldMode::Editor;
     stationOff_ = disabledByChallenge(w);
     sprite_.anim.update(dt);
 }
@@ -232,17 +234,26 @@ void PowerUnlockEntity::onPlayerEnter(GameWorld& w) {
     const PowerDefinition* def = w.content().power(power_);
     if (!def || w.mode() == WorldMode::Editor) return;
     if (disabledByChallenge(w)) return;  // 2.32: a challenge without stations
-    switch (w.player().offerPower(*def)) {
-        case Player::Offer::AlreadyOwned: return;
-        case Player::Offer::NeedsChoice:
-            // Every slot is taken (or a carried power uses the same button): the player
-            // chooses which power to leave here, or leaves this one.
-            w.offerPower(id(), power_, w.player().conflictingPower(*def));
-            return;
-        case Player::Offer::Granted: break;
+    std::string message = obj_.propStr("message");
+    if (outremonde::Partie* om = w.outremonde.get()) {
+        if (om->trouve(power_)) return;
+        // L'Outremonde: found for good, carried when a slot is free — nothing is ever left on the tablet, no choice stops
+        // the world (a change still waiting for the ground holds the slot: Partie::accorder gives the power then).
+        if (om->trouver(w, power_)) w.player().offerPower(*def);
+        else message = "Tous tes emplacements sont pris : équipe-le depuis la pause, onglet « Pouvoirs ».";
+    } else {
+        switch (w.player().offerPower(*def)) {
+            case Player::Offer::AlreadyOwned: return;
+            case Player::Offer::NeedsChoice:
+                // Every slot is taken (or a carried power uses the same button): the player
+                // chooses which power to leave here, or leaves this one.
+                w.offerPower(id(), power_, w.player().conflictingPower(*def));
+                return;
+            case Player::Offer::Granted: break;
+        }
     }
     w.player().addEnergy(100.0f);
-    celebrate(w, *def, box.center(), obj_.propStr("message"));
+    celebrate(w, *def, box.center(), message);
     w.emit(id(), "collected");
     w.emit(power_, "unlocked");
     // 2.62: in a team, the tablet stays until every player carries its power.
@@ -287,6 +298,7 @@ void PowerUnlockEntity::celebrate(GameWorld& w, const PowerDefinition& def, Vec2
     const auto& carried = w.player().powers();
     for (size_t i = 0; i < carried.size(); ++i)
         if (carried[i]->id() == def.id) m.powerSlot = static_cast<int>(i);
+    if (m.powerSlot < 0) m.power.clear();  // L'Outremonde: found, not carried — no key to show (« — pour l'utiliser »)
     m.detail = powerStatsLine(def, 5);
     m.duration = 6.0f;
     w.message(m);
