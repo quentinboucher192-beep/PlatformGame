@@ -82,6 +82,7 @@ bool Base::fabriquer(GameWorld& w, int recette) {
     e.bourse -= r.eclats;
     e.sac.ajouter(cat, r.produit, 1);
     partie_.marquer();
+    travail_ = w.time() + 2.0f;
     w.playSound("sounds/ui_confirm.wav", 0.7f, 0.8f);
     dire(w, std::format("{} : fabriqué.", cat.objet(r.produit)->name));
     return true;

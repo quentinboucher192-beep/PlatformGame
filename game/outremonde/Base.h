@@ -210,6 +210,8 @@ public:
     /// Why this recipe cannot be made now ("": it can): closed, materials or shards missing, no room in the bag,
     /// a second bed. What the screen greys its button by, and what the order answers.
     std::string recetteRefus(int recette) const;
+    /// Display only: the workbench strikes for a moment after it made something (the world's time).
+    bool auTravail(float temps) const { return temps < travail_; }
     // ------------------------------------------------------------------------------------------- the greenhouse
     /// The seeds whose vial waits.
     int mures() const;
@@ -245,6 +247,7 @@ private:
     int ouvert_ = -1;
     std::string avis_;
     int avisCompte_ = 0;
+    float travail_ = 0.0f;  // the world's time until which the workbench strikes (display)
 };
 
 }  // namespace cosmic::outremonde

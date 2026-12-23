@@ -204,7 +204,9 @@ public:
             if (!m) continue;
             const Rect r{gx + q.x * cell, gy + (rows - q.y - m->h) * cell, m->w * cell, m->h * cell};
             const bool held = static_cast<int>(i) == tenu_;
-            meubleImage(ui, outremonde::clipDe(q, false, !b->etat.trophees.empty()), m->w, m->h, r, t_ + static_cast<float>(i) * 0.37f, held ? Color{255, 240, 200, 255} : Color::white());
+            for (const outremonde::ImagePiece& im : outremonde::imagesPiece(*b, i, t_, r))
+                if (auto tex = ui.app().resources().texture(im.atelier ? outremonde::kAtelierSheet : outremonde::kMeublesSheet))
+                    ui.r().drawTexture(*tex, &im.src, im.dst, held ? Color{255, 240, 200, 255} : Color::white());
             if (held) ui.r().drawRoundedRect(r, ui.s(4), kOr, std::max(1.0f, ui.s(2.5f)));
         }
         // Where the piece chosen would come to rest from the cell pointed at.

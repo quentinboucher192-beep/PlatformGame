@@ -2261,3 +2261,163 @@ TEST_CASE("outremonde base: the greenhouse — a seed planted gives a vial every
         CHECK(v.p->etat.sac.compte("serre") == 1);
     }
 }
+
+TEST_CASE("outremonde base: the images of the workbench at work and of the greenhouse — a row a clip; the greenhouse shows a plant a seed, as far as it has grown") {
+    const std::vector<std::string>& clips = outremonde::clipsAtelier();
+    const Json anim = Json::parse(FileUtil::readText(Paths::assetsDir() / outremonde::kAtelierAnim).value_or("{}"), nullptr, false);
+    CHECK(anim.is_object());
+    const Json rows = jfield(anim, "clips");
+    CHECK(rows.is_object());
+    if (!rows.is_object()) return;
+    CHECK(rows.size() == clips.size());
+    CHECK(jget<int>(anim, "frameWidth", 0) == outremonde::kMeubleW);
+    CHECK(jget<int>(anim, "frameHeight", 0) == outremonde::kMeubleH);
+    CHECK(jstr(anim, "texture") == outremonde::kAtelierSheet);
+    for (size_t i = 0; i < clips.size(); ++i) {
+        const Json c = jfield(rows, clips[i].c_str());
+        CHECK(c.is_object());
+        CHECK(jget<int>(c, "row", -1) == static_cast<int>(i));
+        CHECK(jget<int>(c, "count", 0) == outremonde::kMeubleFrames);
+    }
+    std::error_code ec;
+    CHECK(std::filesystem::exists(Paths::assetsDir() / outremonde::kAtelierSheet, ec));
+    if (world().objects.empty()) return;
+    const Catalogue cat = avec(kAtelier);
+    Visite v(nullptr, cat);
+    Base& b = *v.b;
+    v.sur(1);
+    v.order(outremonde::poser(v.slot("serre"), 0, 0));
+    v.order(outremonde::poser(v.slot("etabli"), 4, 0));
+    CHECK(b.etat.meubles.size() == 2u);
+    const Rect at = b.rect(b.etat.meubles[0]);
+    auto rowOf = [](const outremonde::ImagePiece& im) { return static_cast<int>(im.src.bottom() - 1.0f) / outremonde::kMeubleH; };
+    // Empty: its back and its front. Three seeds: a plant each between them, by its growth, cut at the piece's edge.
+    CHECK(outremonde::imagesPiece(b, 0, 0.0f, at).size() == 2u);
+    b.etat.graines = {10, outremonde::kSerrePas / 2, outremonde::kSerrePas};
+    const std::vector<outremonde::ImagePiece> ims = outremonde::imagesPiece(b, 0, 0.0f, at);
+    CHECK(ims.size() == 5u);
+    if (ims.size() == 5) {
+        CHECK(rowOf(ims[0]) == outremonde::rangAtelier("serre_fond"));
+        CHECK(rowOf(ims[1]) == outremonde::rangAtelier("plante_1"));
+        CHECK(rowOf(ims[2]) == outremonde::rangAtelier("plante_2"));
+        CHECK(rowOf(ims[3]) == outremonde::rangAtelier("plante_mure"));
+        CHECK(rowOf(ims[4]) == outremonde::rangAtelier("serre_devant"));
+        for (const outremonde::ImagePiece& im : ims) {
+            CHECK(im.atelier);
+            CHECK(im.dst.right() <= at.right() + 0.01f);
+            CHECK(im.dst.x >= at.x - 0.01f);
+            CHECK(std::abs(im.src.w / im.dst.w - im.src.h / im.dst.h) < 0.01f);  // nothing stretched
+        }
+        CHECK(ims[3].dst.x == at.x + 40.0f);
+    }
+    // The workbench: at rest its row of the furniture's sheet; at work, the other sheet, a cell higher (the sparks).
+    const Rect wb = b.rect(b.etat.meubles[1]);
+    const std::vector<outremonde::ImagePiece> rest = outremonde::imagesPiece(b, 1, 0.0f, wb), work = outremonde::imagesPiece(b, 1, 0.0f, wb, true);
+    CHECK((rest.size() == 1u && !rest[0].atelier && rest[0].dst == wb));
+    CHECK((work.size() == 1u && work[0].atelier && work[0].dst.h == 2.0f * wb.h && work[0].dst.bottom() == wb.bottom()));
+    // It strikes for a moment after it made something, by the world's time.
+    CHECK(!b.auTravail(v.w->time()));
+    CHECK(v.p->donner(*v.w, "bois", 3) == 0);
+    v.sur(4);
+    v.order(outremonde::fabriquer(0));
+    CHECK(v.p->etat.sac.compte("tapis") == 1);
+    CHECK(b.auTravail(v.w->time()));
+    v.step(300);
+    CHECK(!b.auTravail(v.w->time()));
+}
+
+TEST_CASE("outremonde base: the screen of the workbench opened by Interact — texts measured, every stop reached, a rug and a chest made by keyboard then by mouse; both sizes, both languages") {
+    if (world().objects.empty()) return;
+    // The wood is found nowhere yet (not « prêt » in the game's catalogue): the test makes the workbench, the wood and
+    // the rug work for its own length, then gives the catalogue back as it was.
+    const char* ids[] = {"etabli", "bois", "tapis"};
+    std::vector<bool> was;
+    for (const char* id : ids) was.push_back(Catalogue::jeu().objet(id)->pret);
+    auto pret = [&](bool on) {
+        for (size_t i = 0; i < std::size(ids); ++i) const_cast<outremonde::Objet*>(Catalogue::jeu().objet(ids[i]))->pret = on || was[i];
+    };
+    struct Rend {
+        std::function<void(bool)> f;
+        ~Rend() { f(false); }
+    } rend{pret};
+    pret(true);
+    const int n = static_cast<int>(outremonde::recettes().size());
+    for (const char* lang : {"fr", "en"})
+        for (const int height : {540, 720}) {
+            Ecrans e(height * 16 / 9, height, lang);
+            CHECK(e.game && e.game->world() && e.game->outremondePartie() && e.game->outremondePartie()->base);
+            if (!e.game || !e.game->outremondePartie() || !e.game->outremondePartie()->base) break;
+            const std::string what = std::string("Établi, ") + lang + ", " + std::to_string(height);
+            const bool souris = height == 720;
+            Partie& p = e.p();
+            Base& b = e.b();
+            const Catalogue& cat = p.catalogue();
+            CHECK(p.etat.sac.ajouter(cat, "etabli", 1) == 0);
+            CHECK(p.etat.sac.ajouter(cat, "bois", 9) == 0);
+            p.etat.bourse = outremonde::kBourseMax;  // (the purse at its widest beside the title)
+            const Rect c = b.caseRect(2, 0);
+            e.game->world()->startAt({c.center().x, c.bottom()});
+            e.app.runFrames(20);
+            int slot = -1;
+            for (int i = 0; i < p.etat.sac.taille(); ++i)
+                if (p.etat.sac.cases[static_cast<size_t>(i)].id == "etabli") slot = i;
+            e.game->outremondeOrder(outremonde::poser(slot, 2, 0).pack());
+            e.app.runFrames(3);
+            CHECK(b.piece(outremonde::Usage::Etabli) >= 0);
+            const std::vector<Ecrans::Texte> avant = e.maintenant();
+            e.interagir(2);
+            CHECK(e.ouvert());
+            if (!e.ouvert()) continue;
+            e.stops.clear();
+            for (int i = 0; i < n; ++i) e.stops.push_back("ometabli/r" + std::to_string(i));
+            e.stops.push_back("ometabli/make");
+            e.stops.push_back("ometabli/close");
+            auto act = [&](const std::string& id) {
+                if (souris) {
+                    CHECK(e.click(id));
+                } else {
+                    const bool got = e.vers(id);
+                    if (!got) std::printf("  arrêt non atteint : %s (focus [%s])\n", id.c_str(), e.focusName().c_str());
+                    CHECK(got);
+                    e.ok();
+                }
+            };
+            // Each recipe chosen in turn: its lines measured (open ones, closed ones with where the material will come from).
+            for (int i = 0; i < n; ++i) {
+                CHECK(e.vers("ometabli/r" + std::to_string(i)));
+                e.mesurer(e.siens(avant), (what + ", recette " + std::to_string(i)).c_str());
+            }
+            if (std::string(lang) == "fr") e.atteindre(what.c_str());
+            // The rug: its row, then « Fabriquer » (a row pressed sends the keys to the button).
+            act("ometabli/r0");
+            if (!souris) CHECK(e.ui().focused("ometabli/make"));
+            act("ometabli/make");
+            CHECK(p.etat.sac.compte("tapis") == 1);
+            CHECK(p.etat.sac.compte("bois") == 6);
+            e.mesurer(e.siens(avant), (what + ", un tapis fabriqué").c_str());
+            // The wooden chest: the last six pieces of wood and twenty shards.
+            act("ometabli/r1");
+            act("ometabli/make");
+            CHECK(p.etat.sac.compte("cbois") == 1);
+            CHECK(p.etat.sac.compte("bois") == 0);
+            CHECK(p.etat.bourse == outremonde::kBourseMax - 20);
+            // Nothing left: its button is off, a press does nothing; a closed recipe's neither.
+            e.mesurer(e.siens(avant), (what + ", plus de bois").c_str());
+            act("ometabli/make");
+            CHECK(p.etat.sac.compte("cbois") == 1);
+            CHECK(p.etat.bourse == outremonde::kBourseMax - 20);
+            act("ometabli/r2");
+            act("ometabli/make");
+            CHECK(p.etat.sac.compte("cfer") == 0);
+            // Closed by « Retour »; walking away from the workbench closes it by itself.
+            e.retour();
+            e.app.runFrames(5);
+            CHECK(!e.ouvert());
+            e.interagir(2);
+            CHECK(e.ouvert());
+            const Rect away = b.caseRect(7, 0);
+            e.game->world()->startAt({away.center().x, away.bottom()});
+            e.app.runFrames(5);
+            CHECK(!e.ouvert());
+        }
+}
