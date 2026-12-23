@@ -17284,6 +17284,7 @@
    "fr": "Case en trop : on peut la vider, rien n'y entre.",
    "where": [
     "game/outremonde/Partie.cpp",
+    "ui/screens/OutremondeBase.cpp",
     "ui/screens/OutremondeScreens.cpp"
    ]
   },
@@ -21883,14 +21884,9 @@
    ]
   },
   {
-   "fr": "Choisissez l'objet à lier : un clic dans la vue, ou sa ligne dans Structure · Échap : annuler",
-   "where": [
-    "editors/level_editor/LevelEditorObjectMenu.cpp"
-   ]
-  },
-  {
    "fr": "Choisissez l'objet à lier : un clic dans la vue, ou sa ligne dans Structure · Échap ou B : annuler",
    "where": [
+    "editors/level_editor/LevelEditorObjectMenu.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
@@ -67988,8 +67984,16 @@
    ]
   },
   {
+   "fr": "Les flèches déplacent la vue · Échap : désélectionner",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
+    "editors/level_editor/LevelEditorViewport.cpp"
+   ]
+  },
+  {
    "fr": "Les flèches déplacent la vue · Échap : les rendre aux panneaux",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorViewport.cpp"
    ]
   },
@@ -112059,6 +112063,12 @@
    ]
   },
   {
+   "fr": "Ta partie est gardée : tu la reprendras à ta base, dans ton lit",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "Ta partie est gardée : tu la reprendras à ta dernière balise",
    "where": [
     "ui/screens/PauseScene.cpp"
@@ -118509,7 +118519,19 @@
    ]
   },
   {
+   "fr": "Tu as déjà les poches qu'il te faut, dans un coffre de ta base.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Tu as déjà lu la carte de cette région.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Tu as déjà un lit : un seul se pose sur ton terrain.",
    "where": [
     "game/outremonde/Partie.cpp"
    ]

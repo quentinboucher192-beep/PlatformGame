@@ -45,7 +45,12 @@ Json EtatBase::toJson() const {
         if (p.coffre.taille() > 0) e["cases"] = p.coffre.toJson();
         list.push_back(std::move(e));
     }
-    Json j{{"version", 1}, {"niveau", niveau}, {"meubles", std::move(list)}, {"lie", lie.toJson()}};
+    for (const Json& m : inconnus) list.push_back(m);  // a later version's pieces, as they were read
+    Json j = autres.is_object() ? autres : Json::object();  // … and its keys
+    j["version"] = 1;
+    j["niveau"] = niveau;
+    j["meubles"] = std::move(list);
+    j["lie"] = lie.toJson();
     if (dort) j["lit"] = true;
     if (!trophees.empty()) j["trophees"] = trophees;
     return j;
@@ -62,6 +67,12 @@ EtatBase EtatBase::fromJson(const Json& j) {
         for (const Json& m : list) {
             const Json x = jfield(m, "x"), y = jfield(m, "y");
             const Meuble* def = m.is_object() ? meuble(jstr(m, "id")) : nullptr;
+            // A piece this version does not know (a later version's): kept as read and written back, with what it holds.
+            if (!def && m.is_object() && jfield(m, "id").is_string() && !jstr(m, "id").empty() && jstr(m, "id").size() <= 32 && e.inconnus.size() < kInconnusMax &&
+                m.dump().size() <= kInconnuOctets) {
+                e.inconnus.push_back(m);
+                continue;
+            }
             if (!def || !cat.objet(def->id) || !x.is_number_integer() || !y.is_number_integer()) continue;
             const int64_t px = x.get<int64_t>(), py = y.get<int64_t>();
             if (px < 0 || py < 0 || px > cols - def->w || py > rows - def->h) continue;
@@ -77,6 +88,13 @@ EtatBase EtatBase::fromJson(const Json& j) {
         for (const Json& k : t)
             if (k.is_string() && k.get<std::string>().size() <= 64 && e.trophees.size() < 64 && std::find(e.trophees.begin(), e.trophees.end(), k.get<std::string>()) == e.trophees.end())
                 e.trophees.push_back(k.get<std::string>());
+    // The keys of a later version, kept too (small ones: a file changed by hand does not grow the save).
+    for (auto it = j.begin(); it != j.end(); ++it) {
+        static const char* const known[] = {"version", "niveau", "meubles", "lie", "lit", "trophees"};
+        if (std::any_of(std::begin(known), std::end(known), [&](const char* k) { return it.key() == k; })) continue;
+        if (it.key().size() > 32 || e.autres.size() >= 16 || it.value().dump().size() > kInconnuOctets) continue;
+        e.autres[it.key()] = it.value();
+    }
     // Asleep only in a bed that is there.
     const Json bed = jfield(j, "lit");
     e.dort = bed.is_boolean() && bed.get<bool>() && std::any_of(e.meubles.begin(), e.meubles.end(), [](const Pose& p) { return meuble(p.id)->usage == Usage::Lit; });
@@ -118,7 +136,8 @@ int Base::essai(int slot, int x, int y) const {
     const Conteneur& sac = partie_.etat.sac;
     if (slot < 0 || slot >= sac.taille() || sac.cases[static_cast<size_t>(slot)].vide()) return -1;
     const Meuble* m = meuble(sac.cases[static_cast<size_t>(slot)].id);
-    return m ? repos(x, y, m->w, m->h) : -1;
+    const int at = m ? repos(x, y, m->w, m->h) : -1;
+    return at >= 0 && refus(*m, at, -1).empty() ? at : -1;  // as the order: what it would refuse is no place
 }
 
 void Base::tasser() {
@@ -151,6 +170,13 @@ std::shared_ptr<Base> Base::creer(Partie& p, const Json& cle, const LevelData& l
     Base* raw = b.get();  // the Partie holds the base: its orders never outlive it
     p.surOrdre(static_cast<Ordre>(16), static_cast<Ordre>(31), [raw](GameWorld& w, Commande k) { raw->ordre(w, k); });
     return b;
+}
+
+bool Base::vendable(const std::string& id) const {
+    const Meuble* m = meuble(id);
+    if (!m || m->usage != Usage::Lit) return true;
+    const bool pose = std::any_of(etat.meubles.begin(), etat.meubles.end(), [](const Pose& p) { return meuble(p.id)->usage == Usage::Lit; });
+    return !pose && partie_.possede(id) == 0;
 }
 
 int Base::enCoffres(const std::string& id) const {

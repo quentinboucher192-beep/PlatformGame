@@ -210,9 +210,12 @@ public:
         // Where the piece chosen would come to rest from the cell pointed at.
         const Meuble* enMain = tenu_ >= 0 ? outremonde::meuble(b->etat.meubles[static_cast<size_t>(tenu_)].id) : choix_.empty() ? nullptr : outremonde::meuble(choix_);
         const bool surLui = tenu_ >= 0 && sur >= 0 && b->en(sur, surRow) == tenu_;
-        if (enMain && sur >= 0 && !surLui && (tenu_ >= 0 || b->en(sur, surRow) < 0)) {
-            const int at = b->repos(sur, surRow, enMain->w, enMain->h, tenu_);
-            if (at >= 0) {
+        if (enMain && sur >= 0 && !surLui) {
+            // (as the press does: an occupied cell aims at the first free row above it; what the order would refuse is red)
+            int row = surRow;
+            while (row < rows - 1 && b->en(sur, row) >= 0 && b->en(sur, row) != tenu_) ++row;
+            const int at = b->repos(sur, row, enMain->w, enMain->h, tenu_);
+            if (at >= 0 && b->refus(*enMain, at, tenu_).empty()) {
                 const Rect r{gx + sur * cell, gy + (rows - at - enMain->h) * cell, enMain->w * cell, enMain->h * cell};
                 meubleImage(ui, enMain->id, enMain->w, enMain->h, r, t_, Color{255, 255, 255, 120});
                 ui.r().drawRoundedRect(r, ui.s(4), ui.theme().success, std::max(1.0f, ui.s(2)));
@@ -306,7 +309,7 @@ public:
             };
             if (tenu_ >= 0) {
                 const Pose q = b->etat.meubles[static_cast<size_t>(tenu_)];
-                if (there == tenu_ && pressX == q.x) g_.uiSound("ui_back", 0.4f);  // put down where it was
+                if (there == tenu_ && pressX == prise_) g_.uiSound("ui_back", 0.4f);  // pressed again where it was taken: put down where it was
                 else order(outremonde::bouger(q.x, q.y, pressX, above(tenu_)));
                 tenu_ = -1;
             } else if (!choix_.empty()) {
@@ -314,6 +317,7 @@ public:
                 if (it != sortes.end()) order(outremonde::poser(it->slot, pressX, above(-1)));
             } else if (there >= 0) {
                 tenu_ = there;
+                prise_ = pressX;
                 g_.uiSound("ui_confirm", 0.5f);
             } else {
                 g_.uiSound("ui_back", 0.4f);
@@ -337,6 +341,7 @@ public:
 
 private:
     std::string choix_;  // the kind of furniture of the bag chosen ("": none)
+    int prise_ = -1;     // the column the piece held was taken by (pressed there again: it stays where it was)
     int tenu_ = -1;      // the piece put down that was taken (-1: none)
     int avis_ = 0;
     bool reussi_ = false;
@@ -397,7 +402,7 @@ public:
         auto compte = [](const Conteneur& c) {
             int used = 0;
             for (const Pile& pile : c.cases) used += pile.vide() ? 0 : 1;
-            return std::format("{}/{}", used, c.taille());
+            return std::format("{}/{}", used, c.accueil());
         };
         auto entete = [&](const std::string& name, const Conteneur& c, float size, float h, Color col, FontFace face) {
             const std::string k = compte(c);
@@ -408,6 +413,7 @@ public:
         };
         int pressDans = -1, press = -1;
         const Pile* montre = nullptr;
+        bool montreTrop = false;
         auto grille = [&](int which) {
             const Conteneur& c = *conts[which];
             for (int i = 0; i < n[which]; ++i) {
@@ -417,7 +423,10 @@ public:
                 const bool here = ui.usingPointer() ? ui.mouseOver(r) : ui.focused(id);
                 const Pile& pile = c.cases[static_cast<size_t>(i)];
                 outremondeCase(ui, cat, pile, r, here, tenu_ == i && tenuDans_ == which, which == 1 && !pile.vide() && pile.id == p->etat.rapide, t_);
-                if (here) montre = &pile;
+                // A slot « en trop » (a bonus of slots gone): to empty, nothing goes in — drawn as the pause's bag draws it.
+                const bool trop = i >= c.accueil();
+                if (trop && !(tenu_ == i && tenuDans_ == which)) ui.r().drawRoundedRect(r, r.w * 0.14f, ui.theme().warm, std::max(1.0f, r.w * 0.03f));
+                if (here) montre = &pile, montreTrop = trop;
                 if (act) {
                     pressDans = which;
                     press = i;
@@ -436,7 +445,8 @@ public:
         // The slot pointed at (else the pile held): its name and what it does; then what to do, or the last notice.
         if (!montre && tenu_ >= 0) montre = &conts[tenuDans_]->cases[static_cast<size_t>(tenu_)];
         const Objet* o = montre && !montre->vide() ? cat.objet(montre->id) : nullptr;
-        outremondeLigne(ui, o ? o->name : std::string("Case vide"), {x0, y + nameH * 0.5f}, nfs, inner, o ? ui.theme().text : ui.theme().textDim, FontFace::Bold);
+        if (!o && montreTrop) outremondeLigne(ui, "Case en trop : on peut la vider, rien n'y entre.", {x0, y + nameH * 0.5f}, nfs, inner, ui.theme().warm, FontFace::Bold);
+        else outremondeLigne(ui, o ? o->name : std::string("Case vide"), {x0, y + nameH * 0.5f}, nfs, inner, o ? ui.theme().text : ui.theme().textDim, FontFace::Bold);
         y += nameH;
         if (o) outremondeLigne(ui, o->description, {x0, y + lineH * 0.5f}, dfs, inner, ui.theme().textDim);
         y += lineH;
