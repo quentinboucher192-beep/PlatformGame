@@ -9,16 +9,21 @@
 #include <filesystem>
 #include <memory>
 #include <set>
+#include <string>
+#include <utility>
+#include <vector>
 
 #include "engine/core/Application.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/Paths.h"
+#include "engine/rendering/Text.h"
 #include "game/GameServices.h"
 #include "game/gameplay/EntityFactory.h"
 #include "game/outremonde/BaseMonde.h"
 #include "game/outremonde/ObjetsMonde.h"
 #include "ui/screens/GameScene.h"
 #include "ui/screens/Navigation.h"
+#include "ui/widgets/UIContext.h"
 
 #include "engine/audio/AudioSystem.h"
 #include "engine/resources/ResourceManager.h"
@@ -84,10 +89,10 @@ struct Visite {
     ResourceManager res;
     AudioSystem audio;
     std::unique_ptr<GameWorld> w;
-    std::shared_ptr<Partie> p = std::make_shared<Partie>();
+    std::shared_ptr<Partie> p;
     Base* b = nullptr;
 
-    explicit Visite(const Json& cle = nullptr) {
+    explicit Visite(const Json& cle = nullptr, const Catalogue& cat = Catalogue::jeu()) : p(std::make_shared<Partie>(cat)) {
         res.init(nullptr, &audio);
         w = std::make_unique<GameWorld>(WorldServices{res, audio, content(), nullptr, 0.0f, 1.0f}, WorldMode::Play);
         CHECK(w->load(world()));
@@ -324,13 +329,19 @@ TEST_CASE("outremonde base: the orders ride on the inputs — put down, moved, p
     CHECK(v.piece("pot")->x == 2 && v.piece("pot")->y == 0);
     v.order(outremonde::bouger(5, 0, 1, 0));  // asked inside the pot: no room
     CHECK(v.piece("lit")->x == 5);
-    v.order(outremonde::bouger(5, 0, 1, 3));  // from above: it rests on the pot
-    CHECK(v.piece("lit")->x == 1 && v.piece("lit")->y == 1);
-    v.order(outremonde::bouger(2, 1, 7, 0));  // a bed of two cells at the last column: no room
-    CHECK(v.piece("lit")->x == 1);
+    v.order(outremonde::bouger(5, 0, 1, 3));  // from above: a bed is used, it never rests on another piece
+    CHECK(v.piece("lit")->x == 5 && v.piece("lit")->y == 0);
+    CHECK(b.avis() == "Ce meuble se pose au sol, pas sur un autre.");
+    v.order(outremonde::bouger(5, 0, 7, 0));  // a bed of two cells at the last column: no room
+    CHECK(v.piece("lit")->x == 5);
     v.order(outremonde::bouger(6, 3, 0, 0));  // no piece there
-    // Put away: back in the bag, and what it held up falls.
-    v.order(outremonde::ranger(2, 0));
+    v.order(outremonde::bouger(2, 0, 5, 3));  // the pot, from above: decor rests on the bed
+    CHECK(v.piece("pot")->x == 5 && v.piece("pot")->y == 1);
+    v.order(outremonde::bouger(5, 0, 1, 0));  // the bed moved away: the pot falls
+    CHECK(v.piece("lit")->x == 1);
+    CHECK(v.piece("pot")->x == 5 && v.piece("pot")->y == 0);
+    // Put away: back in the bag.
+    v.order(outremonde::ranger(5, 0));
     CHECK(v.piece("pot") == nullptr);
     CHECK(p.etat.sac.compte("pot") == 3);
     CHECK(v.piece("lit")->y == 0);
@@ -564,7 +575,7 @@ TEST_CASE("outremonde base: the world as built — the plot on solid ground at t
         const outremonde::Objet* o = cat.objet(m.id);
         CHECK(o != nullptr);
         if (!o) continue;
-        const bool done = m.usage == Usage::Decor || m.usage == Usage::Coffre || m.usage == Usage::CoffreLie || m.usage == Usage::Lit || m.usage == Usage::Fontaine;
+        const bool done = m.usage == Usage::Decor || m.usage == Usage::Coffre || m.usage == Usage::CoffreLie || m.usage == Usage::Lit || m.usage == Usage::Fontaine || m.usage == Usage::Vitrine || m.usage == Usage::Statue;
         if (o->pret && !done) std::printf("  %s est en vente sans rien faire encore\n", m.id);
         CHECK((!o->pret || done));
     }
@@ -712,7 +723,7 @@ TEST_CASE("outremonde base: the plot is kept from a visit to the next (headless 
     std::filesystem::remove(Save::file(), ec);
 }
 
-TEST_CASE("outremonde base: the fountain gives every heart back; the bed is where she comes back, until a balise") {
+TEST_CASE("outremonde base: the fountain gives every heart back; the bed is where she comes back, until she gets up") {
     if (world().objects.empty()) return;
     Visite v;
     Base& b = *v.b;
@@ -752,7 +763,7 @@ TEST_CASE("outremonde base: the fountain gives every heart back; the bed is wher
     v.press(Action::Interact);
     v.step(5);
     CHECK(b.etat.dort);
-    CHECK(b.avis() == "Tu reviendras ici, à ta base.");
+    CHECK(b.avis() == "Tu reviendras ici, à ta base, tant que tu ne te lèves pas de ton lit.");
     const Rect bed = b.rect(*v.piece("lit"));
     CHECK(b.reveil().has_value());
     if (b.reveil()) CHECK((*b.reveil() == Vec2{bed.center().x, bed.bottom()}));
@@ -763,15 +774,34 @@ TEST_CASE("outremonde base: the fountain gives every heart back; the bed is wher
     v.order(outremonde::bouger(4, 0, 2, 0));
     CHECK(v.piece("lit")->x == 2);
     if (b.reveil()) CHECK(b.reveil()->x == b.rect(*v.piece("lit")).center().x);
-    // A balise touched: the balise again. The bed put away: likewise.
-    CHECK(b.quitterLit());
-    CHECK(!b.quitterLit());
-    CHECK(!b.reveil().has_value());
+    // She gets up: the last balise again (the balises themselves change nothing to it). Asleep again, the bed put
+    // away: likewise. With a portable balise set, the bed says that it comes first.
     v.sur(2);
     v.step(5);
     v.press(Action::Interact);
     v.step(5);
+    CHECK(!b.etat.dort);
+    CHECK(b.avis() == "Tu reviendras à ta dernière balise.");
+    CHECK(!b.reveil().has_value());
+    v.p->etat.camp = true;
+    v.press(Action::Interact);
+    v.step(5);
     CHECK(b.etat.dort);
+    CHECK(b.avis() == "Tu reviendras ici, à ta base, une fois ta balise portable utilisée.");
+    v.p->etat.camp = false;
+    // One bed on the plot; what is used stands on the ground, never on another piece (she could not reach it).
+    CHECK(v.p->etat.sac.ajouter(v.p->catalogue(), "lit", 1) == 0);
+    v.order(outremonde::poser(v.slot("lit", false), 4, 0));
+    CHECK(b.avis() == "Un seul lit sur ton terrain.");
+    CHECK(v.p->etat.sac.compte("lit") == 1);
+    CHECK(v.p->etat.sac.retirer("lit", 1));
+    v.order(outremonde::poser(v.slot("cbois"), 7, 2));  // onto the pot
+    CHECK(b.avis() == "Ce meuble se pose au sol, pas sur un autre.");
+    CHECK(v.piece("cbois") == nullptr);
+    v.order(outremonde::bouger(0, 0, 7, 3));  // the fountain onto the pot (out of the plot anyway)
+    CHECK(v.piece("fontaine")->x == 0);
+    v.order(outremonde::poser(v.slot("lampe"), 0, 3));  // a lamp on the fountain: decor stacks
+    CHECK(v.piece("lampe") && v.piece("lampe")->y == 2);
     v.order(outremonde::ranger(2, 0));
     CHECK(v.piece("lit") == nullptr);
     CHECK(!b.etat.dort);
@@ -829,6 +859,19 @@ TEST_CASE("outremonde base: a visit starts at the bed she slept in (headless gam
                     const Rect nova = w->player().box;
                     CHECK(std::abs(nova.center().x - bedFeet.x) < 4.0f);
                     CHECK(std::abs(nova.bottom() - bedFeet.y) < 4.0f);
+                    // The balises, lit already (the one of the arrival) or touched now, change nothing to it: she comes
+                    // back to her bed until she gets up.
+                    int touched = 0;
+                    for (const LevelObject& o : w->level().objects) {
+                        if (o.type != "checkpoint" || touched >= 2) continue;
+                        w->startAt({o.rect.center().x, o.rect.bottom()});
+                        app.runFrames(20);
+                        ++touched;
+                    }
+                    CHECK(touched == 2);
+                    CHECK(b.etat.dort);
+                    CHECK(b.reveil().has_value());
+                    CHECK(EtatBase::fromJson(jfield(Save::load().extra, "base")).dort);
                 }
             }
             while (app.topScene()) {
@@ -839,4 +882,527 @@ TEST_CASE("outremonde base: a visit starts at the bed she slept in (headless gam
     }
     app.shutdown();
     std::filesystem::remove(Save::file(), ec);
+}
+
+TEST_CASE("outremonde base: the Brocante buys the treasures — only in front of it, only what resells and works") {
+    if (world().objects.empty()) return;
+    // Today no treasure works yet (none can be found): the game's catalogue sells nothing back.
+    {
+        Visite v;
+        for (const outremonde::Objet& o : v.p->catalogue().objets())
+            if (o.revente > 0 && !o.pret) CHECK(v.b->rachat(o.id) == 0);
+        CHECK(v.b->rachat("fiole") == 0);
+        CHECK(v.b->rachat("nothing") == 0);
+        CHECK(!v.b->aVendre());
+    }
+    // The catalogue of the version where they are found: the same file, the treasures working.
+    static const Catalogue cat = [] {
+        Json j = Json::parse(FileUtil::readText(Paths::dataDir() / "outremonde" / "objets.json").value_or("{}"), nullptr, false);
+        if (j.is_object() && j.contains("objets"))
+            for (Json& o : j["objets"])
+                if (jget<int>(o, "revente", 0) > 0) o["pret"] = true;
+        return Catalogue::fromJson(j);
+    }();
+    const outremonde::Objet* gem = cat.objet("gemme");
+    const outremonde::Objet* statue = cat.objet("statuette");
+    CHECK(gem && statue);
+    if (!gem || !statue) return;
+    CHECK(gem->revente == 80);
+    CHECK(statue->revente == 150);
+    Visite v(nullptr, cat);
+    Base& b = *v.b;
+    Partie& p = *v.p;
+    const LevelObject* stall = nullptr;
+    for (const LevelObject& o : v.w->level().objects)
+        if (o.type == outremonde::kMarchand && o.propStr("boutique") == "brocante") stall = &o;
+    if (!stall) return;
+    CHECK(b.brocante() == cat.rangBoutique("brocante"));
+    p.etat.sac.cases[0] = {"gemme", 5};
+    p.etat.sac.cases[1] = {"fiole", 2};
+    p.etat.sac.cases[2] = {"statuette", 2};
+    p.etat.sac.cases[7] = {"gemme", 3};
+    CHECK(b.aVendre());
+    CHECK(b.rachat("gemme") == 80);
+    CHECK(b.rachat("fiole") == 0);
+    // Away from the stall: nothing is sold.
+    v.sur(2);
+    v.order(outremonde::vendre(0, 1));
+    v.order(outremonde::vendreTout());
+    CHECK(p.etat.bourse == 0);
+    CHECK(p.etat.sac.compte("gemme") == 8);
+    // In front of it.
+    v.w->startAt({stall->rect.center().x, stall->rect.bottom()});
+    v.step(60);
+    v.press(Action::Interact);
+    CHECK(p.aLaBoutique(*v.w, b.brocante()));
+    (void)p.prendModifie();
+    const int64_t picked = p.etat.ramasses;
+    const int lives = p.etat.vies;
+    v.order(outremonde::vendre(0, 1));  // one of a pile
+    CHECK(p.etat.bourse == 80);
+    CHECK((p.etat.sac.cases[0] == Pile{"gemme", 4}));
+    CHECK(b.avis() == "Gemme brute : vendu pour 80 éclats.");
+    CHECK(p.prendModifie());
+    v.order(outremonde::vendre(0, 9));  // more than it holds: what it holds
+    CHECK(p.etat.bourse == 80 + 4 * 80);
+    CHECK(p.etat.sac.cases[0].vide());
+    v.order(outremonde::vendre(0, 1));   // an empty slot
+    v.order(outremonde::vendre(1, 1));   // a flask is not bought back
+    v.order(outremonde::vendre(200, 1)); // no such slot
+    CHECK(p.etat.bourse == 400);
+    CHECK(p.etat.sac.compte("fiole") == 2);
+    v.order(outremonde::vendre(2));  // the whole pile
+    CHECK(p.etat.bourse == 400 + 300);
+    CHECK(p.etat.sac.compte("statuette") == 0);
+    p.etat.sac.cases[3] = {"statuette", 1};
+    v.order(outremonde::vendreTout());  // everything it buys, nothing else
+    CHECK(p.etat.bourse == 700 + 3 * 80 + 150);
+    CHECK(!b.aVendre());
+    CHECK(p.etat.sac.compte("fiole") == 2);
+    CHECK(b.avis() == "4 objets vendus pour 390 éclats.");
+    // Sold is not picked up: no life comes with it; the purse stops at its limit.
+    CHECK(p.etat.ramasses == picked);
+    CHECK(p.etat.vies == lives);
+    p.etat.bourse = outremonde::kBourseMax - 10;
+    p.etat.sac.cases[0] = {"gemme", 1};
+    v.order(outremonde::vendre(0));
+    CHECK(p.etat.bourse == outremonde::kBourseMax);
+}
+
+TEST_CASE("outremonde base: a guardian beaten gives a statue, a plan and its trophy, once; a plan makes the plot grow") {
+    if (world().objects.empty()) return;
+    Visite v;
+    Base& b = *v.b;
+    Partie& p = *v.p;
+    CHECK(!b.gardiens().empty());
+    if (b.gardiens().empty()) return;
+    const auto [id, kind] = b.gardiens()[0];
+    CHECK(kind == "aieule_racine");
+    // Nothing beaten: nothing given.
+    CHECK(b.recompenser(*v.w, {}) == 0);
+    CHECK(b.recompenser(*v.w, {"coffre_1", "nothing"}) == 0);
+    CHECK(p.etat.sac.videEntier());
+    CHECK(b.etat.trophees.empty());
+    // A full bag: the reward waits, nothing is half given.
+    for (Pile& c : p.etat.sac.cases) c = {"clebronze", 1};
+    CHECK(b.recompenser(*v.w, {id}) == 0);
+    CHECK(b.etat.trophees.empty());
+    p.etat.sac.cases[3] = Pile{};  // one slot is not enough for both
+    CHECK(b.recompenser(*v.w, {id}) == 0);
+    CHECK(p.etat.sac.compte("statue") == 0);
+    p.etat.sac = outremonde::Conteneur(outremonde::kSacCases);
+    (void)p.prendModifie();
+    CHECK(b.recompenser(*v.w, {id}) == 1);
+    CHECK(p.etat.sac.compte("statue") == 1);
+    CHECK(p.etat.sac.compte("plan") == 1);
+    CHECK(b.etat.trophees == std::vector<std::string>({kind}));
+    CHECK(p.prendModifie());
+    // Once: not again on the next visit.
+    CHECK(b.recompenser(*v.w, {id}) == 0);
+    Visite again(b.etat.toJson());
+    CHECK(again.b->etat.trophees == b.etat.trophees);
+    CHECK(again.b->recompenser(*again.w, {id}) == 0);
+    CHECK(again.p->etat.sac.videEntier());
+    // The plan: the plot grows by one size, on the plot only; the plan is used up.
+    const int plan = b.planEnSac();
+    CHECK(plan >= 0);
+    CHECK(b.colonnes() == 8);
+    v.w->startAt({b.terrainEntier().right() + 200.0f, b.terrainEntier().bottom()});
+    v.step(30);
+    v.order(outremonde::agrandir(plan));
+    CHECK(b.etat.niveau == 0);
+    v.sur(2);
+    v.order(outremonde::agrandir(v.slot("statue", false)));  // not a plan
+    CHECK(b.etat.niveau == 0);
+    v.order(outremonde::agrandir(plan));
+    CHECK(b.etat.niveau == 1);
+    CHECK(b.colonnes() == 10);
+    CHECK(b.rangs() == 5);
+    CHECK(p.etat.sac.compte("plan") == 0);
+    CHECK(b.planEnSac() == -1);
+    CHECK(b.avis() == "Ton terrain s'agrandit : 10 × 5 cases.");
+    v.order(outremonde::poser(v.slot("pot"), 9, 0));  // a column that was out of the plot
+    CHECK(v.piece("pot") && v.piece("pot")->x == 9);
+    // At its largest, a plan is kept.
+    b.etat.niveau = outremonde::kBaseNiveauMax;
+    p.etat.sac.ajouter(p.catalogue(), "plan", 1);
+    CHECK(b.planEnSac() == -1);
+    v.order(outremonde::agrandir(v.slot("plan", false)));
+    CHECK(p.etat.sac.compte("plan") == 1);
+    CHECK(b.avis() == "Ton terrain est déjà à sa plus grande taille.");
+    // The statue stands on the plot; the display case tells its trophies and shows them.
+    b.etat.niveau = 1;
+    v.order(outremonde::poser(v.slot("statue", false), 0, 0));
+    v.order(outremonde::poser(v.slot("vitrine"), 4, 0));
+    CHECK(v.piece("statue") && v.piece("vitrine"));
+    CHECK(outremonde::clipDe(*v.piece("vitrine"), false, true) == "vitrine_trophee");
+    CHECK(outremonde::clipDe(*v.piece("vitrine"), false, false) == "vitrine");
+    v.sur(4);
+    v.step(5);
+    v.press(Action::Interact);
+    v.step(5);
+    CHECK(b.avis() == "Ta vitrine expose le trophée d'un gardien vaincu.");
+    b.etat.trophees.clear();
+    v.press(Action::Interact);
+    v.step(5);
+    CHECK(b.avis() == "Ta vitrine est vide : bats un gardien pour y mettre son trophée.");
+    // A hostile key: trophies read as far as they make sense.
+    Json hostile = b.etat.toJson();
+    hostile["trophees"] = Json::array({"aieule_racine", "aieule_racine", 4, std::string(200, 'x')});
+    CHECK(EtatBase::fromJson(hostile).trophees == std::vector<std::string>({"aieule_racine"}));
+    hostile["trophees"] = "tout";
+    CHECK(EtatBase::fromJson(hostile).trophees.empty());
+}
+
+// ------------------------------------------------------------------------------------- the screens, really opened
+namespace {
+/// The real game loop with its keys and its mouse: the visit, Nova brought onto her plot.
+struct Ecrans {
+    using Texte = std::pair<std::string, Rect>;
+    Application app;
+    std::unique_ptr<GameServices> g;
+    GameScene* game = nullptr;
+    std::vector<Texte> textes;  // what was drawn since it was last cleared
+
+    Ecrans(int width, int height, const char* lang) {
+        SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
+        std::error_code ec;
+        std::filesystem::remove(Save::file(), ec);
+        AppConfig cfg;
+        cfg.headless = true;
+        cfg.width = width;
+        cfg.height = height;
+        cfg.vsync = false;
+        app.init(cfg);
+        app.headlessDt = 1.0f / 30.0f;
+        g = std::make_unique<GameServices>(app);
+        g->loadAll();
+        app.onSceneRender = [this](bool covered) { g->ui.sceneInput = !covered; };
+        g->settings.language = lang;
+        g->applySettings();
+        app.text().setListener([this](std::string_view t, const Rect& box, const Rect&) { textes.emplace_back(std::string(t), box); });
+        std::unique_ptr<Scene> scene = makeOutremonde(*g);
+        game = static_cast<GameScene*>(scene.get());
+        if (scene) app.pushScene(std::move(scene));
+        app.runFrames(20);
+    }
+    ~Ecrans() {  // (also: the game left with a screen of the base open)
+        while (app.topScene()) {
+            app.popScene();
+            app.runFrames(2);
+        }
+        app.text().setListener(nullptr);
+        app.onSceneRender = nullptr;
+        g.reset();
+        app.shutdown();
+        std::error_code ec;
+        std::filesystem::remove(Save::file(), ec);
+    }
+    Partie& p() { return *game->outremondePartie(); }
+    Base& b() { return *p().base; }
+    UIContext& ui() { return g->ui; }
+    bool ouvert() { return app.topScene() != game; }
+    void key(SDL_Scancode sc, SDL_Keycode k) {
+        SDL_Event e{};
+        e.type = SDL_EVENT_KEY_DOWN;
+        e.key.scancode = sc;
+        e.key.key = k;
+        e.key.down = true;
+        SDL_PushEvent(&e);
+        e.type = SDL_EVENT_KEY_UP;
+        e.key.down = false;
+        SDL_PushEvent(&e);
+        app.runFrames(3);
+    }
+    void ok() { key(SDL_SCANCODE_RETURN, SDLK_RETURN); }
+    void retour() { key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE); }
+    void click(const Rect& r) {
+        const Vec2 c = r.center();
+        SDL_Event move{};
+        move.type = SDL_EVENT_MOUSE_MOTION;
+        move.motion.x = c.x;
+        move.motion.y = c.y;
+        move.motion.xrel = 2;
+        SDL_PushEvent(&move);
+        app.runFrames(2);
+        SDL_Event down{};
+        down.type = SDL_EVENT_MOUSE_BUTTON_DOWN;
+        down.button.button = SDL_BUTTON_LEFT;
+        down.button.down = true;
+        down.button.x = c.x;
+        down.button.y = c.y;
+        SDL_PushEvent(&down);
+        SDL_Event up = down;
+        up.type = SDL_EVENT_MOUSE_BUTTON_UP;
+        up.button.down = false;
+        SDL_PushEvent(&up);
+        app.runFrames(3);
+    }
+    bool click(const std::string& id) {
+        Rect r;
+        if (!ui().navigableRect(id, r)) return false;
+        click(r);
+        return true;
+    }
+    /// The arrows until that stop has the focus (the shortest way: its rect against the focused one).
+    bool vers(const std::string& id) {
+        Rect to;
+        if (!ui().navigableRect(id, to)) return false;
+        for (int i = 0; i < 80 && !ui().focused(id); ++i) {
+            Rect at;
+            bool found = false;
+            for (const std::string& n : stops)
+                if (ui().focused(n) && ui().navigableRect(n, at)) found = true;
+            if (!found) return false;
+            const Vec2 d = to.center() - at.center();
+            // Across first (a row that wraps is entered from the stop above it), down or up when that leads nowhere.
+            const std::string before = focusName();
+            const bool aligned = at.center().x >= to.x && at.center().x <= to.right();  // (a wide button under a cell)
+            if (!aligned && std::abs(d.x) > at.w * 0.5f) key(d.x > 0 ? SDL_SCANCODE_RIGHT : SDL_SCANCODE_LEFT, d.x > 0 ? SDLK_RIGHT : SDLK_LEFT);
+            if (focusName() == before && std::abs(d.y) > 1.0f) key(d.y > 0 ? SDL_SCANCODE_DOWN : SDL_SCANCODE_UP, d.y > 0 ? SDLK_DOWN : SDLK_UP);
+            if (focusName() == before) return false;
+        }
+        return ui().focused(id);
+    }
+    std::vector<std::string> stops;  // the stops of the screen open (set by the test)
+    std::string focusName() {
+        for (const std::string& n : stops)
+            if (ui().focused(n)) return n;
+        return {};
+    }
+    /// Nova in front of that column of her plot, then Interact, really pressed.
+    void interagir(int col) {
+        const Rect c = b().caseRect(col, 0);
+        game->world()->startAt({c.center().x, c.bottom()});
+        app.runFrames(30);
+        key(SDL_SCANCODE_E, SDLK_E);
+        app.runFrames(10);
+    }
+    /// The texts of the screen open: what is drawn now and was not before it opened (the world waits under it).
+    std::vector<Texte> siens(const std::vector<Texte>& avant) {
+        textes.clear();
+        app.runFrames(1);
+        std::vector<Texte> out;
+        for (const Texte& t : textes) {
+            const bool behind = std::any_of(avant.begin(), avant.end(), [&](const Texte& a) {
+                return a.first == t.first && std::abs(a.second.x - t.second.x) < 1.0f && std::abs(a.second.y - t.second.y) < 1.0f;
+            });
+            if (!behind && t.second.w > 0.0f) out.push_back(t);
+        }
+        return out;
+    }
+    std::vector<Texte> maintenant() {
+        textes.clear();
+        app.runFrames(1);
+        return textes;
+    }
+    /// Every text on the screen, none over another; every stop on the screen, none over another.
+    void mesurer(const std::vector<Texte>& mine, const char* what) {
+        const Rect screen{0.0f, 0.0f, ui().screenW(), ui().screenH()};
+        for (size_t i = 0; i < mine.size(); ++i) {
+            const Rect& a = mine[i].second;
+            const bool in = a.x >= -0.5f && a.y >= -0.5f && a.right() <= screen.right() + 0.5f && a.bottom() <= screen.bottom() + 0.5f;
+            if (!in) std::printf("  hors de l'écran (%s) : %s\n", what, mine[i].first.c_str());
+            CHECK(in);
+            for (size_t j = i + 1; j < mine.size(); ++j) {
+                const bool over = a.expanded(-1.0f).intersects(mine[j].second.expanded(-1.0f));
+                if (over) std::printf("  se chevauchent (%s) : « %s » et « %s »\n", what, mine[i].first.c_str(), mine[j].first.c_str());
+                CHECK(!over);
+            }
+        }
+        std::vector<Rect> rects;
+        for (const std::string& n : stops) {
+            Rect r;
+            const bool there = ui().navigableRect(n, r);
+            if (!there) std::printf("  arrêt absent (%s) : %s\n", what, n.c_str());
+            CHECK(there);
+            if (there) rects.push_back(r);
+        }
+        for (size_t i = 0; i < rects.size(); ++i) {
+            CHECK(rects[i].x >= -0.5f && rects[i].y >= -0.5f && rects[i].right() <= screen.right() + 0.5f && rects[i].bottom() <= screen.bottom() + 0.5f);
+            for (size_t j = i + 1; j < rects.size(); ++j) CHECK(!rects[i].expanded(-0.5f).intersects(rects[j]));
+        }
+    }
+    /// The arrows reach every stop.
+    void atteindre(const char* what) {
+        for (const std::string& n : stops) {
+            const bool got = vers(n);
+            if (!got) std::printf("  arrêt hors d'atteinte (%s) : %s\n", what, n.c_str());
+            CHECK(got);
+        }
+    }
+};
+
+std::string caseDe(const char* prefix, int row, int col) { return std::string(prefix) + std::to_string(row) + "_" + std::to_string(col); }
+}  // namespace
+
+TEST_CASE("outremonde base: its two screens opened by Interact — texts measured, every stop reached, small and large window, both languages, both plots") {
+    for (const char* lang : {"fr", "en"})
+        for (const int height : {540, 720})
+            for (const bool grand : {false, true}) {
+                Ecrans e(height * 16 / 9, height, lang);
+                CHECK(e.game && e.game->world() && e.game->outremondePartie() && e.game->outremondePartie()->base);
+                if (!e.game || !e.game->outremondePartie() || !e.game->outremondePartie()->base) return;
+                const std::string what = std::string(lang) + ", " + std::to_string(height) + (grand ? ", 16 × 7" : ", 8 × 4");
+                Partie& p = e.p();
+                Base& b = e.b();
+                const Catalogue& cat = p.catalogue();
+                if (grand) {
+                    while (Base::colonnes(b.etat.niveau) < 16) ++b.etat.niveau;
+                    p.etat.sac.agrandir(48);
+                }
+                CHECK(b.colonnes() == (grand ? 16 : 8));
+                CHECK(b.rangs() == (grand ? 7 : 4));
+                // Her bag: every kind of furniture (the row « Dans ton sac » at its longest), a plan, things to store.
+                for (const Meuble& m : outremonde::meubles()) CHECK(p.etat.sac.ajouter(cat, m.id, 1) == 0);
+                CHECK(p.etat.sac.ajouter(cat, "plan", 1) == 0);
+                CHECK(p.etat.sac.ajouter(cat, "fiole", 3) == 0);
+                p.etat.bourse = outremonde::kBourseMax;
+
+                // « Ta base », by Interact on the plot.
+                const std::vector<Ecrans::Texte> avant = e.maintenant();
+                e.interagir(5);
+                CHECK(e.ouvert());
+                if (!e.ouvert()) continue;
+                e.stops.clear();
+                for (int row = 0; row < b.rangs(); ++row)
+                    for (int cx = 0; cx < b.colonnes(); ++cx) e.stops.push_back("ombase/" + caseDe("c", row, cx));
+                for (size_t i = 0; i < outremonde::meubles().size(); ++i) e.stops.push_back("ombase/m" + std::to_string(i));
+                e.stops.push_back("ombase/close");
+                if (!grand) e.stops.push_back("ombase/grow");
+                e.mesurer(e.siens(avant), ("Ta base, " + what).c_str());
+                e.atteindre(("Ta base, " + what).c_str());
+                // A piece held: « Ranger dans le sac » takes the place of « Agrandir le terrain »; its texts measured too.
+                CHECK(e.vers("ombase/m0"));
+                e.ok();
+                e.mesurer(e.siens(avant), ("Ta base, un meuble choisi, " + what).c_str());
+                e.retour();  // lets go of the choice
+                CHECK(e.ouvert());
+                e.retour();
+                e.app.runFrames(5);
+                CHECK(!e.ouvert());
+
+                // An iron chest put down (24 cells), opened by Interact in front of it.
+                const int fer = [&] {
+                    for (int i = 0; i < p.etat.sac.taille(); ++i)
+                        if (p.etat.sac.cases[static_cast<size_t>(i)].id == "cfer") return i;
+                    return -1;
+                }();
+                e.game->outremondeOrder(outremonde::poser(fer, 2, 0).pack());
+                e.app.runFrames(3);
+                CHECK(b.en(2, 0) >= 0);
+                const std::vector<Ecrans::Texte> avant2 = e.maintenant();
+                e.interagir(2);
+                CHECK(e.ouvert());
+                CHECK(p.coffreOuvert != nullptr);
+                if (!e.ouvert() || !p.coffreOuvert) continue;
+                e.stops.clear();
+                for (int i = 0; i < p.coffreOuvert->taille(); ++i) e.stops.push_back("omcoffre/" + caseDe("k", i / 12, i % 12));
+                for (int i = 0; i < p.etat.sac.taille(); ++i) e.stops.push_back("omcoffre/" + caseDe("s", i / 12, i % 12));
+                for (const char* n : {"sortk", "sorts", "close"}) e.stops.push_back(std::string("omcoffre/") + n);
+                e.mesurer(e.siens(avant2), ("Coffre, " + what).c_str());
+                e.atteindre(("Coffre, " + what).c_str());
+                CHECK(e.vers("omcoffre/s0_0"));
+                e.ok();  // an object held: the line of help changes
+                e.mesurer(e.siens(avant2), ("Coffre, un objet tenu, " + what).c_str());
+                // The game is left with the screen open (the destructor): nothing dangles.
+            }
+}
+
+TEST_CASE("outremonde base: a whole round on its screens — chosen, put down, taken, moved, put away, stored, taken back, sorted, closed; keyboard then mouse") {
+    for (const bool souris : {false, true}) {
+        Ecrans e(1280, 720, "fr");
+        CHECK(e.game && e.game->outremondePartie() && e.game->outremondePartie()->base);
+        if (!e.game || !e.game->outremondePartie() || !e.game->outremondePartie()->base) return;
+        Partie& p = e.p();
+        Base& b = e.b();
+        const Catalogue& cat = p.catalogue();
+        CHECK(p.etat.sac.ajouter(cat, "cbois", 1) == 0);
+        CHECK(p.etat.sac.ajouter(cat, "fiole", 3) == 0);
+        CHECK(p.etat.sac.ajouter(cat, "bombe", 1) == 0);
+        e.stops = {"ombase/m0", "ombase/close", "ombase/stow"};
+        for (int row = 0; row < 4; ++row)
+            for (int cx = 0; cx < 8; ++cx) e.stops.push_back("ombase/" + caseDe("c", row, cx));
+        auto act = [&](const std::string& id) {
+            if (souris) {
+                CHECK(e.click(id));
+            } else {
+                const bool got = e.vers(id);
+                if (!got) std::printf("  arrêt non atteint : %s (focus [%s])\n", id.c_str(), e.focusName().c_str());
+                CHECK(got);
+                e.ok();
+            }
+        };
+        e.interagir(6);
+        CHECK(e.ouvert());
+        if (!e.ouvert()) continue;
+        // Chosen in the bag, put down from above: it falls to the ground.
+        act("ombase/m0");
+        act("ombase/c3_2");
+        CHECK(b.etat.meubles.size() == 1u);
+        if (b.etat.meubles.size() != 1) continue;
+        CHECK(b.etat.meubles[0].id == "cbois");
+        CHECK(b.etat.meubles[0].x == 2);
+        CHECK(b.etat.meubles[0].y == 0);
+        CHECK(p.etat.sac.compte("cbois") == 0);
+        // Taken, moved.
+        act("ombase/c0_2");
+        act("ombase/c0_4");
+        CHECK(b.etat.meubles[0].x == 4);
+        // Taken, put away by its button; then put down again.
+        act("ombase/c0_4");
+        act("ombase/stow");
+        CHECK(b.etat.meubles.empty());
+        if (!souris) CHECK(e.ui().focused("ombase/close"));  // the button is gone: the keys are on « Fermer »
+        CHECK(p.etat.sac.compte("cbois") == 1);
+        act("ombase/m0");
+        act("ombase/c0_1");
+        CHECK(b.etat.meubles.size() == 1u);
+        act("ombase/close");
+        e.app.runFrames(5);
+        CHECK(!e.ouvert());
+
+        // The chest, by Interact in front of it: stored, taken back, sorted, closed.
+        e.interagir(1);
+        CHECK(e.ouvert());
+        CHECK(p.coffreOuvert != nullptr);
+        if (!e.ouvert() || !p.coffreOuvert) continue;
+        e.stops = {"omcoffre/sortk", "omcoffre/sorts", "omcoffre/close"};
+        for (int i = 0; i < 12; ++i) e.stops.push_back("omcoffre/" + caseDe("k", 0, i));
+        for (int i = 0; i < 24; ++i) e.stops.push_back("omcoffre/" + caseDe("s", i / 12, i % 12));
+        const int fioles = [&] {
+            for (int i = 0; i < p.etat.sac.taille(); ++i)
+                if (p.etat.sac.cases[static_cast<size_t>(i)].id == "fiole") return i;
+            return 0;
+        }();
+        const int bombes = [&] {
+            for (int i = 0; i < p.etat.sac.taille(); ++i)
+                if (p.etat.sac.cases[static_cast<size_t>(i)].id == "bombe") return i;
+            return 0;
+        }();
+        act("omcoffre/" + caseDe("s", fioles / 12, fioles % 12));
+        act("omcoffre/k0_5");
+        CHECK(p.coffreOuvert->compte("fiole") == 3);
+        CHECK(p.etat.sac.compte("fiole") == 0);
+        act("omcoffre/" + caseDe("s", bombes / 12, bombes % 12));
+        act("omcoffre/k0_3");
+        CHECK(p.coffreOuvert->compte("bombe") == 1);
+        act("omcoffre/sortk");  // sorted: the two piles at the front
+        CHECK(!p.coffreOuvert->cases[0].vide());
+        CHECK(!p.coffreOuvert->cases[1].vide());
+        CHECK(p.coffreOuvert->cases[5].vide());
+        act("omcoffre/k0_0");
+        act("omcoffre/s1_7");
+        CHECK(!p.etat.sac.cases[19].vide());
+        act("omcoffre/sorts");
+        CHECK(p.etat.sac.cases[19].vide());
+        CHECK(p.coffreOuvert->compte("fiole") + p.coffreOuvert->compte("bombe") + p.etat.sac.compte("fiole") + p.etat.sac.compte("bombe") == 4);
+        act("omcoffre/close");
+        e.app.runFrames(5);
+        CHECK(!e.ouvert());
+        CHECK(p.coffreOuvert == nullptr);
+        // Written as it went.
+        const EtatBase saved = EtatBase::fromJson(jfield(Save::load().extra, "base"));
+        CHECK(saved.meubles.size() == 1u);
+    }
 }

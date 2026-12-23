@@ -404,9 +404,10 @@ marchent pas encore.
 | oui | Carte de région (les salles de la région où se tient Nova, sauf les cachées, sur la carte de la pause ; refusée et gardée dans une région d'une seule salle non cachée, comme le Seuil, ou déjà lue ; refusée à l'achat quand les cartes lues et portées couvrent chaque région à découvrir), Balise portable (le prochain retour — chute, « Recommencer », nouvelle visite — se fait là où elle a été posée, une fois ; posée ailleurs, elle déplace ce point ; la dernière vie perdue l'efface ; refusée et gardée en l'air, à moins d'une tuile de celle déjà posée, sur un sol qui bouge (plateforme mobile, ennemi gelé) et là où seule une forme tient — fissure, tuyau, fil : Nova y reviendrait sous sa propre forme, dans la roche) | Épicerie (200, 150), en attendant le Cartographe et la Forge d'Ardoise ; les coffres des salles à venir en tiendront (tables FER et CRISTAL), ceux déjà livrés ne changent pas (`LIVRES`) |
 | oui | Éclat, Réceptacle de cœur | le monde (étape 1), coffres pour les éclats |
 | pas encore | Corde, Friandise stellaire (prévues à l'Épicerie) | — corde : à faire ; friandise : étape 5 |
-| pas encore | Graine de vie, Lanterne, Boussole des secrets, Clé de région, Charme de garde, Batterie de forme, Plan de la base, Collier de rôle, Sifflet de rappel | étapes 3 à 6 |
-| oui | Coffre en bois, Coffre en fer, Lit, Fontaine, Lampe, Plante en pot | la Brocante (étape 4, « La base ») |
-| pas encore | Matériaux (5), les 9 autres meubles de la base, trésors à revendre (5) | étape 4 (établi, revente, vitrine) |
+| pas encore | Graine de vie, Lanterne, Boussole des secrets, Clé de région, Charme de garde, Batterie de forme, Collier de rôle, Sifflet de rappel | étapes 3 à 6 |
+| oui | Coffre en bois, Coffre en fer, Lit, Fontaine, Vitrine, Lampe, Plante en pot | la Brocante (étape 4, « La base ») |
+| oui | Statue de gardien, Plan de la base | un gardien vaincu (étape 4) |
+| pas encore | Matériaux (5), les 7 autres meubles de la base, trésors à revendre (5) | étape 4 (établi, serre, téléporteur) et les nouvelles salles |
 
 Pour brancher un objet : écrire son effet (`Partie::utiliser` pour un objet qu'on utilise, sinon le code de
 l'étape qui s'en sert, par `Partie::etat.sac`), passer `pret` à vrai, puis lui donner une source (un article de
@@ -436,7 +437,9 @@ dans l'entrée de son pas de simulation, comme le choix d'un pouvoir (`InputFram
 | Ranger (base) | 17 | a : colonne, b : rang d'une case du meuble |
 | Bouger (base) | 18 | a : une case du meuble (rang × 16 + colonne), b : colonne, c : rang demandé |
 | Coffre (base) | 19 | a : une case du coffre à ouvrir (rang × 16 + colonne), 255 : le fermer |
-| la base | 20 à 31 | réservés à l'étape 4 (vendre, fabriquer, téléporter, agrandir…) |
+| Vendre (base) | 20 | a : case du sac (255 : tous les trésors du sac), b : combien de la pile (0 : toute la pile) ; devant la Brocante |
+| Agrandir (base) | 23 | a : case du sac qui porte un plan de la base : le terrain passe à la taille suivante |
+| la base | 21, 22, 24 à 31 | réservés à l'étape 4 (fabriquer, téléporter…) |
 | les compagnons | 32 à 47 | libres pour l'étape 5 |
 | — | 48 | réservé (équiper un pouvoir) |
 | Forger une armure | 49 | a : armure (1 la Ramure, 2 la Rancune) |
@@ -755,13 +758,16 @@ Un **terrain** au Seuil, tout à gauche contre le mur, à aménager avec des meu
 trappe, les vend.
 
 * **Le terrain** : une grille de cases de 24 pixels, 8 × 4 au départ, 16 × 7 au plus (cinq tailles ; l'agrandissement
-  par les plans de la base n'est pas encore exposé : aucun plan ne peut se trouver). Ses dalles et sa borne montrent
+  par un plan de la base, donné par chaque gardien vaincu). Ses dalles et sa borne montrent
   jusqu'où il va.
 * **Aménager** : Interagir sur le terrain (là où aucun meuble ne s'utilise) ouvre l'écran de pose, le monde attend
-  dessous. On choisit un meuble du sac puis une case : il **tombe** jusqu'au sol ou sur un autre meuble ; deux meubles
-  ne se chevauchent jamais, aucun ne sort du terrain (« Pas la place ici. »). Un meuble posé se **prend** (une
-  pression), puis se déplace vers une case libre ou se **range dans le sac** (une seconde pression sur lui) ; ce qu'il
-  portait tombe. Les meubles ne sont pas solides : Nova passe devant.
+  dessous. On choisit un meuble du sac puis une case : il **tombe** jusqu'au sol ou sur un autre meuble (une case
+  occupée vise le premier rang libre au-dessus) ; deux meubles ne se chevauchent jamais, aucun ne sort du terrain
+  (« Pas la place ici. »). Seul le **décor** (lampe, plante, tapis, statue…) s'empile : ce qui s'utilise (coffre,
+  lit, fontaine, vitrine, établi…) se pose **au sol**, où Nova l'atteint (« Ce meuble se pose au sol, pas sur un
+  autre. ») ; **un seul lit** par terrain. Un meuble posé se **prend** (une pression), puis se déplace vers une autre
+  case ou revient dans le sac par le bouton **« Ranger dans le sac »** ; ce qu'il portait tombe. Les avis de l'écran
+  ne laissent pas de bulle dans le monde. Les meubles ne sont pas solides : Nova passe devant.
 * **Les coffres de la base** : en bois (12 cases), en fer (24), en cristal (48). Interagir devant un coffre posé ouvre
   son écran : ses cases et celles du sac, un objet puis sa case d'arrivée (déplacer, empiler, échanger), « Trier le
   coffre », « Trier le sac ». Ce sont les conteneurs de l'étape 2 : les mêmes ordres 2 et 3, conteneur 1. Un coffre qui
@@ -769,10 +775,21 @@ trappe, les vend.
   12 cases entre tous les coffres liés (il marche, mais ne peut pas encore se trouver).
 * **La Brocante** : Interagir devant l'étal ouvre l'écran d'achat de l'étape 2 (ordre 4). Elle ne montre que ce qui
   marche : aujourd'hui le coffre en bois, le coffre en fer, le lit, la fontaine, la lampe et la plante en pot.
+* **La revente** : quand le sac porte un objet que la Brocante rachète (un trésor à `revente`, dès qu'il est
+  `pret`), son écran montre « Vendre » : une pile choisie, puis « Vendre un », « Vendre la pile » ou « Tout
+  vendre » (ordre 20). Les éclats d'une vente vont dans la bourse sans compter pour une vie (ils ne sont pas
+  « ramassés »). Aujourd'hui aucun trésor ne se trouve encore : le bouton ne paraît donc pas.
+* **Les gardiens** : un gardien vaincu donne, une seule fois, une **statue**, un **plan de la base** et son
+  **trophée** — aussi à qui l'avait vaincu avant cette version (lecture de `taken` au début de la visite). Sac
+  plein : la récompense attend la visite suivante, rien n'est donné à moitié. Le plan, dans l'écran « Ta base » :
+  « Agrandir le terrain » (ordre 23), jusqu'à 16 × 7. La **vitrine** (à la Brocante) montre le trophée dès qu'il
+  y en a un ; Interagir devant elle (« Regarder ») dit combien elle en expose.
 * **La fontaine** : Interagir devant elle (« Boire ») remet tous les cœurs. **Le lit** : Interagir devant lui
   (« Dormir ») en fait l'endroit où Nova revient (une vie perdue, « Recommencer », la visite suivante), à la place
-  de la dernière balise ; toucher une balise rend le retour à la balise, ranger le lit aussi. Une balise portable
-  posée passe avant le lit. Une pierre de retour
+  de la dernière balise, **tant qu'elle ne se lève pas** : Interagir de nouveau devant le lit (« Se lever ») ou le
+  ranger rend le retour à la dernière balise. Les balises touchées n'y changent rien. Une balise portable posée
+  passe avant le lit, une fois (le lit le dit). L'aide de « Recommencer », dans la pause, dit où l'on revient
+  (balise portable, lit ou dernière balise). Une pierre de retour
   et « Plus de vies » mènent toujours au Seuil. Ces deux gestes sont des pressions d'Interagir, donc dans les
   entrées : aucun ordre de plus.
 * Tout passe par les entrées : l'écran appelle `GameScene::outremondeOrder`, le monde revérifie tout (Nova sur le
@@ -785,7 +802,7 @@ trappe, les vend.
 | Lampe (1 × 2), Plante en pot (1 × 1) | | décor (la lampe éclaire) | à la Brocante |
 | Tapis | 2 × 1 | décor | pas encore (établi) |
 | Lit (2 × 1), Fontaine (2 × 2) | | réapparition à la base, tous les cœurs | à la Brocante |
-| Vitrine (2 × 2), Statue (1 × 2) | | trophées des gardiens | pas encore |
+| Vitrine (2 × 2), Statue (1 × 2) | | trophées des gardiens vaincus, décor | vitrine : à la Brocante ; statue : un gardien vaincu |
 | Établi (2 × 1), Serre (3 × 2), Téléporteur (2 × 2), Niche (2 × 1) | | fabrication, graines, balises, compagnons | pas encore |
 
 ### Dans le code
@@ -795,7 +812,7 @@ trappe, les vend.
 | `game/outremonde/Base.h/.cpp` | le modèle : `Meuble` (la table des 15 meubles), `EtatBase` (la sauvegarde), `Base` (cases, gravité, ordres 16 à 31) |
 | `game/outremonde/BaseMonde.h/.cpp` | dans le monde : `om_terrain` (dalles, borne, meubles posés) et `om_base_main` (« la main » : la seule chose avec laquelle interagir sur le terrain — le meuble devant Nova, sinon le terrain) |
 | `ui/screens/OutremondeBase.h/.cpp` | l'écran de pose et l'écran d'un coffre de la base |
-| `tools/levelgen/outremonde_om_base.py` | le terrain, la Brocante et son panneau au Seuil, à des colonnes fixes (`places` : le générateur n'y creuse plus rien) |
+| `tools/levelgen/outremonde_om_base.py` | le terrain (colonnes 2 à 26) et la Brocante (colonnes 33 à 38, entre la trappe et le passage Mini) au Seuil, à des colonnes fixes ; il s'arrête si un objet livré par une autre étape s'y trouve (`places` : le générateur n'y creuse plus rien) |
 | `tools/assetgen/outremonde_base.py` | les images : `assets/sprites/objects/outremonde_meubles.png` (une ligne par meuble ou état, 8 images de 72 × 48) et la Brocante ; `--scale 4 --out DIR` pour la version 4 fois plus fine (jamais sous `assets/`) |
 
 `Partie::base` porte la base de la visite (`Base::creer`, qui prend ses ordres par `Partie::surOrdre`).
@@ -811,6 +828,7 @@ trappe, les vend.
          "lie": [[0, "bombe", 1]]}
 ```
 
+* `trophees` (absent si vide) : les gardiens dont la récompense a été donnée (leur sorte : `aieule_racine`).
 * `lit` (vrai, sinon absent) : Nova a dormi dans son lit, elle revient là ; ignoré si aucun lit n'est posé.
 * `niveau` : la taille du terrain (0 à 4) ; `meubles` : la case en bas à gauche de chaque meuble (`x` colonne depuis
   le mur, `y` rang **depuis le sol**) et, pour un coffre, ses `cases` occupées `[case, objet, nombre]` ; `lie` : le
@@ -882,9 +900,9 @@ Les étapes avancent en même temps, chacune dans son coin, sur la même branche
 * Une copie d'une créature faite dans l'éditeur d'entités ne garde ni la vitesse de l'onde d'un « slam » ou d'un
   « leap », ni l'annonce d'une « rain » (`AttackDef::toJson`, comme pour les autres boss) : les créatures du jeu,
   elles, ne sont pas touchées.
-* Pas encore de formes ; la base a ses coffres, son lit, sa fontaine et son décor (pas encore d'établi, de vitrine, de
+* La base a ses coffres, son lit, sa fontaine et son décor (pas encore d'établi, de
   serre ni téléporteur) ; l'Épicerie ne vend pas encore la corde ni la friandise. Les objets qui ne marchent pas encore ne se trouvent nulle part (tableau « Les objets »).
-* La revente et « Jeter » sont prévus dans le modèle, pas exposés ; le coffre lié marche mais ne se trouve nulle part.
+* La revente attend les premiers trésors (elle s'allume avec leur `pret`) ; « Jeter » est prévu dans le modèle, pas exposé ; le coffre lié marche mais ne se trouve nulle part.
 * Les ordres donnés depuis la pause ou une boutique ne sont pas enregistrés dans un replay (l'Outremonde n'en
   enregistre pas).
 * Un trou ajouté à une salle livrée peut s'ouvrir sous sa balise (elle garde son nom, au-dessus de la trappe) : vu

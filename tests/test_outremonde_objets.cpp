@@ -1011,7 +1011,7 @@ TEST_CASE("outremonde objets: the world as built — chests, their keys, the sho
         for (const std::string& a : b.articles)
             if (const Objet* o = cat.objet(a); o && o->pret) sold.insert(a);
     for (const Objet& o : cat.objets()) {
-        const bool source = found.contains(o.id) || sold.contains(o.id) || o.id == "eclat" || o.id == "recep";
+        const bool source = found.contains(o.id) || sold.contains(o.id) || o.id == "eclat" || o.id == "recep" || o.id == "statue" || o.id == "plan";  // (étape 4: a guardian beaten gives them)
         if (o.pret && !source) std::printf("  %s marche mais ne se trouve nulle part\n", o.id.c_str());
         CHECK((!o.pret || source));
     }
