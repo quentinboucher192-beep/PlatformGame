@@ -49,6 +49,10 @@ Catalogue Catalogue::fromJson(const Json& j) {
             if (const Json a = jfield(s, "articles"); a.is_array())
                 for (const Json& v : a)
                     if (v.is_string() && c.objet(v.get<std::string>())) b.articles.push_back(v.get<std::string>());
+            if (const Json r = jfield(s, "renvois"); r.is_array())
+                for (const Json& v : r)
+                    if (v.is_object() && !jstr(v, "boutique").empty() && !jstr(v, "text").empty() && b.renvois.size() < kBoutiquesMax)
+                        b.renvois.emplace_back(jstr(v, "boutique"), jstr(v, "text"));
             c.boutiques_.push_back(std::move(b));
         }
     return c;

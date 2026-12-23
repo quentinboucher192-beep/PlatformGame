@@ -4002,44 +4002,6 @@
    }
   },
   {
-   "id": "o273",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    7664.0,
-    592.0,
-    32.0,
-    48.0
-   ],
-   "props": {
-    "sprite": "mushroom_tall",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
-   "id": "o274",
-   "type": "decor",
-   "layer": "bg_decor",
-   "rect": [
-    7776.0,
-    616.0,
-    32.0,
-    24.0
-   ],
-   "props": {
-    "sprite": "mushroom_cluster",
-    "alpha": 1.0,
-    "tint": "#ffffff",
-    "animSpeed": 1.0,
-    "glow": true,
-    "sway": 0.0
-   }
-  },
-  {
    "id": "o275",
    "type": "decor",
    "layer": "bg_decor",
@@ -57411,6 +57373,34 @@
    ],
    "props": {
     "boutique": "brocante"
+   }
+  },
+  {
+   "id": "cartographe",
+   "type": "om_marchand",
+   "layer": "gameplay",
+   "rect": [
+    7600.0,
+    568.0,
+    96.0,
+    72.0
+   ],
+   "props": {
+    "boutique": "cartographe"
+   }
+  },
+  {
+   "id": "ardoise",
+   "type": "om_marchand",
+   "layer": "gameplay",
+   "rect": [
+    7712.0,
+    568.0,
+    96.0,
+    72.0
+   ],
+   "props": {
+    "boutique": "ardoise"
    }
   }
  ],

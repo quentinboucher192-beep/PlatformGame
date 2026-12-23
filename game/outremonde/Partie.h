@@ -58,6 +58,7 @@ struct Etat {
     int annonce = 0;
     bool auSeuil = false;  // the next arrival is at the Seuil, whatever the last balise (a stone of return)
     std::vector<std::string> cartes;  // the regions whose map was read: their rooms show on the pause map (not the hidden ones)
+    std::vector<std::string> boutiques;  // the shops she opened once (their ids): a keeper stops sending her there
     bool camp = false;                // a portable balise is set: the next arrival is there, once
     float campX = 0.0f, campY = 0.0f; // her feet when she set it
 
@@ -121,6 +122,10 @@ public:
     /// Nova stands at a shop (its place in the catalogue's list): « Acheter » is accepted there only.
     void pres(GameWorld& w, int boutique);
     bool aLaBoutique(const GameWorld& w, int boutique) const;
+    /// She opens this shop (Interagir at its keeper): kept, so that no other keeper sends her there any more.
+    void entrer(GameWorld& w, int boutique);
+    /// What the keeper of this shop says of a shop she never opened ("" when none: all opened, or none to name).
+    std::string renvoi(int boutique) const;
     /// A bag left on the ground was taken back: what fits returns to the bag. True when nothing of it is left.
     bool reprendre(GameWorld& w, const std::string& chute);
     /// Etat::chutes changed inside the world (a bag dropped): the scene has nothing to rebuild, the object is told.

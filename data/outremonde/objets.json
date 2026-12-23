@@ -31,9 +31,9 @@
   {"id": "graine", "name": "Graine de vie", "categorie": "Soins et vies", "description": "À planter dans la serre de la base : donne une fiole par jour de jeu.", "where": "Racines suspendues, Jardins", "prix": 80, "pile": 20},
   {"id": "lanterne", "name": "Lanterne", "categorie": "Exploration", "description": "Éclaire autour de Nova. Obligatoire dans les Galeries de poussière.", "where": "Cartographe", "prix": 250, "pile": 1},
   {"id": "corde", "name": "Corde", "categorie": "Exploration", "description": "Se fixe au bord d'un puits : une descente sûre, qui reste pour les retours.", "where": "Épicerie", "prix": 40, "pile": 10},
-  {"id": "balise", "name": "Balise portable", "categorie": "Exploration", "description": "Pose un point de réapparition où tu veux (une fois).", "where": "Épicerie", "prix": 150, "pile": 3, "usage": "balise", "pret": true},
+  {"id": "balise", "name": "Balise portable", "categorie": "Exploration", "description": "Pose un point de réapparition où tu veux (une fois).", "where": "Forge d'Ardoise", "prix": 150, "pile": 3, "usage": "balise", "pret": true},
   {"id": "boussole", "name": "Boussole des secrets", "categorie": "Exploration", "description": "Vibre près d'une salle cachée pendant 10 minutes de jeu.", "where": "Cartographe, coffres", "prix": 80, "pile": 5},
-  {"id": "carte", "name": "Carte de région", "categorie": "Exploration", "description": "Montre sur la carte de la pause toutes les salles de la région où tu te tiens (pas les cachées).", "where": "Épicerie", "prix": 200, "pile": 3, "usage": "carte", "pret": true},
+  {"id": "carte", "name": "Carte de région", "categorie": "Exploration", "description": "Montre sur la carte de la pause toutes les salles de la région où tu te tiens (pas les cachées).", "where": "Cartographe", "prix": 200, "pile": 3, "usage": "carte", "pret": true},
   {"id": "retour", "name": "Pierre de retour", "categorie": "Exploration", "description": "Ramène au Seuil, avec tout ce que tu portes.", "where": "Épicerie", "prix": 60, "pile": 5, "usage": "retour", "pret": true},
   {"id": "clebronze", "name": "Clé de bronze", "categorie": "Clés", "description": "Ouvre un coffre en bois verrouillé.", "where": "Partout", "pile": 20, "pret": true},
   {"id": "cleargent", "name": "Clé d'argent", "categorie": "Clés", "description": "Ouvre un coffre en fer.", "where": "Champions de salle, coffres", "pile": 20, "pret": true},
@@ -72,9 +72,9 @@
   {"id": "statue", "name": "Statue de gardien", "categorie": "Base", "description": "Décor : une par gardien vaincu.", "where": "Gardiens", "pile": 1, "pret": true},
   {"id": "eclat", "name": "Éclat", "categorie": "Trésors", "description": "La monnaie. Tous les 100 ramassés : +1 vie.", "where": "Partout", "pret": true},
   {"id": "relique", "name": "Relique de l'Outremonde", "categorie": "Trésors", "description": "200 à trouver, une collection avec sa vitrine.", "where": "Salles cachées"},
-  {"id": "statuette", "name": "Statuette ancienne", "categorie": "Trésors", "description": "Se revend 150 éclats.", "where": "Coffres", "pile": 10, "revente": 150},
-  {"id": "gemme", "name": "Gemme brute", "categorie": "Trésors", "description": "Se revend 80 éclats.", "where": "Coffres, Cavernes", "pile": 20, "revente": 80},
-  {"id": "piece", "name": "Pièce d'épave", "categorie": "Trésors", "description": "Se revend 40 éclats.", "where": "Ciel des épaves", "pile": 30, "revente": 40},
+  {"id": "statuette", "name": "Statuette ancienne", "categorie": "Trésors", "description": "Se revend 150 éclats.", "where": "Coffres", "pile": 10, "revente": 150, "pret": true},
+  {"id": "gemme", "name": "Gemme brute", "categorie": "Trésors", "description": "Se revend 80 éclats.", "where": "Coffres, Cavernes", "pile": 20, "revente": 80, "pret": true},
+  {"id": "piece", "name": "Pièce d'épave", "categorie": "Trésors", "description": "Se revend 40 éclats.", "where": "Ciel des épaves", "pile": 30, "revente": 40, "pret": true},
   {"id": "trophee", "name": "Trophée de boss", "categorie": "Trésors", "description": "Prouve la victoire ; va dans la vitrine.", "where": "Chaque boss", "pile": 1}
  ],
  "boutiques": [
@@ -86,10 +86,11 @@
     "bombe",
     "fgivre",
     "retour",
-    "carte",
-    "balise",
     "poche",
     "friandise"
+   ], "renvois": [
+    {"boutique": "cartographe", "text": "Les cartes ? Va voir le Cartographe, à droite de mon étal."},
+    {"boutique": "ardoise", "text": "Les balises portables ? À la Forge d'Ardoise, à droite, après le Cartographe."}
    ]},
   {"id": "brocante", "name": "La Brocante", "description": "Des meubles et des coffres pour ta base : ton terrain est tout à gauche du Seuil.", "articles": [
     "cbois",
@@ -103,6 +104,16 @@
     "pot",
     "collier",
     "sifflet"
+   ]},
+  {"id": "cartographe", "name": "Le Cartographe", "description": "Hou ! Des cartes dessinées à la plume, et de quoi ne jamais te perdre.", "articles": [
+    "carte",
+    "boussole",
+    "lanterne"
+   ]},
+  {"id": "ardoise", "name": "La Forge d'Ardoise", "description": "Ce que je forge tient bon : pose-le où tu veux, il t'attendra.", "articles": [
+    "balise",
+    "charme",
+    "batterie"
    ]}
  ]
 }

@@ -234,7 +234,13 @@
    "game/gameplay/WorldFx.cpp": 2,
    "ui/screens/TutorialScenes.cpp": 4
   },
+  "animations/outremonde_ardoise.json": {
+   "game/outremonde/ObjetsMonde.cpp": 1
+  },
   "animations/outremonde_brocante.json": {
+   "game/outremonde/ObjetsMonde.cpp": 1
+  },
+  "animations/outremonde_cartographe.json": {
    "game/outremonde/ObjetsMonde.cpp": 1
   },
   "animations/outremonde_coffre.json": {

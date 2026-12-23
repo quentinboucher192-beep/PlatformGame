@@ -43,6 +43,7 @@ Json Etat::toJson() const {
     if (annonce) j["annonce"] = annonce;
     if (auSeuil) j["au_seuil"] = true;
     if (!cartes.empty()) j["cartes"] = cartes;
+    if (!boutiques.empty()) j["boutiques"] = boutiques;
     if (camp) j["camp"] = {{"x", campX}, {"y", campY}};
     return j;
 }
@@ -94,6 +95,11 @@ Etat Etat::fromJson(const Json& j, int shards) {
             if (m.is_string() && e.cartes.size() < kCartesMax && m.get<std::string>().size() <= 64 &&
                 std::find(e.cartes.begin(), e.cartes.end(), m.get<std::string>()) == e.cartes.end())
                 e.cartes.push_back(m.get<std::string>());
+    if (const Json shops = jfield(j, "boutiques"); shops.is_array())
+        for (const Json& m : shops)
+            if (m.is_string() && e.boutiques.size() < kBoutiquesMax && m.get<std::string>().size() <= 64 &&
+                std::find(e.boutiques.begin(), e.boutiques.end(), m.get<std::string>()) == e.boutiques.end())
+                e.boutiques.push_back(m.get<std::string>());
     if (const Json camp = jfield(j, "camp"); camp.is_object()) {
         const Json x = jfield(camp, "x"), y = jfield(camp, "y");
         if (x.is_number() && y.is_number()) {
@@ -359,6 +365,22 @@ bool Partie::ouvrir(GameWorld&, const std::string& sorte) {
 void Partie::pres(GameWorld& w, int boutique) {
     boutique_ = boutique;
     boutiqueA_ = w.time();
+}
+
+void Partie::entrer(GameWorld& w, int boutique) {
+    pres(w, boutique);
+    if (boutique < 0 || boutique >= static_cast<int>(cat_.boutiques().size())) return;
+    const std::string& id = cat_.boutiques()[static_cast<size_t>(boutique)].id;
+    if (etat.boutiques.size() >= kBoutiquesMax || std::find(etat.boutiques.begin(), etat.boutiques.end(), id) != etat.boutiques.end()) return;
+    etat.boutiques.push_back(id);
+    modifie_ = true;
+}
+
+std::string Partie::renvoi(int boutique) const {
+    if (boutique < 0 || boutique >= static_cast<int>(cat_.boutiques().size())) return {};
+    for (const auto& [shop, text] : cat_.boutiques()[static_cast<size_t>(boutique)].renvois)
+        if (cat_.boutique(shop) && std::find(etat.boutiques.begin(), etat.boutiques.end(), shop) == etat.boutiques.end()) return text;
+    return {};
 }
 
 bool Partie::aLaBoutique(const GameWorld& w, int boutique) const {

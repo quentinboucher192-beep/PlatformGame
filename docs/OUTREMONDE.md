@@ -497,6 +497,15 @@ Ce que l'étape ajoute, tel que la maquette le décrit :
   monde a déjà tout donné (`CoffreEntity::interact`, puis l'événement `om_butin` que la scène de jeu écoute) et attend
   dessous ; les secousses suivent le réglage « Tremblements de l'écran ». **Ouvrir un coffre met Nova à l'abri** : rien ne la blesse au pas de l'ouverture ni pendant les 2 secondes de jeu qui suivent (`kCoffreAbri`, `Player::setInvulnerable`), le temps de reprendre la main après l'écran ; un coffre resté fermé n'abrite pas. Le monde en
   pose 14, chacun avec sa clé ailleurs (par terre, ou dans un coffre d'une sorte plus simple).
+* **Le Cartographe et la Forge d'Ardoise**, au Seuil, à droite de l'Épicerie (`tools/levelgen/outremonde_om_boutiques.py`,
+  colonnes 114 et 121 du Seuil, jamais déplacés une fois livrés ; images : `tools/assetgen/outremonde_boutiques.py`) :
+  le Cartographe, une chouette à lunettes, vend la Carte de région ; la Forge d'Ardoise, un golem d'ardoise à
+  l'enclume, vend la Balise portable. Même entité `om_marchand` et même écran d'achat que Lumen ; les objets qui ne
+  marchent pas encore (Boussole, Lanterne, Charme, Batterie) n'y sont pas montrés. La carte et la balise ne sont plus
+  vendues à l'Épicerie : tant que Nova n'a jamais ouvert la boutique qui les vend, l'écran de Lumen le dit en une
+  ligne (`renvois` de la boutique dans `data/outremonde/objets.json`, `Partie::renvoi`), d'abord pour le Cartographe,
+  puis pour la Forge. Les boutiques ouvertes sont gardées dans la sauvegarde (`Etat::boutiques`, 16 noms au plus) ;
+  une sauvegarde d'avant n'en nomme aucune : Lumen renvoie donc au Cartographe dès la première visite.
 * **L'Épicerie de Lumen**, au Seuil : Interagir devant Lumen ouvre l'écran d'achat (le monde attend dessous).
   Une colonne tant que chaque article garde sa ligne entière (nom et effet) ; au-delà, deux colonnes dans un
   panneau plus large ; et si deux colonnes ne suffisent pas, des lignes d'une seule ligne (le nom). L'Épicerie tient
@@ -525,14 +534,15 @@ marchent pas encore.
 | oui | Plume du phénix, Passe-partout, Orbe d'énergie, Fragment de réceptacle | coffres |
 | oui | Clés de bronze, d'argent, de cristal | bronze : par terre ; argent : coffres en bois et quelques salles ; cristal : coffres en fer. Un coffre sans sa clé le dit (`sansCle`) ; si la clé est dans le sac tombé, il dit cela et nomme la région du sac (`Partie::regionDe`) |
 | oui | Poche de sac (+6 cases, 48 au plus ; refusée à l'achat quand elle ne servirait plus) | Épicerie (75 : quatre poches coûtent moins de la moitié des éclats du monde, un test le vérifie) |
-| oui | Carte de région (les salles de la région où se tient Nova, sauf les cachées, sur la carte de la pause ; refusée et gardée dans une région d'une seule salle non cachée, comme le Seuil, ou déjà lue ; refusée à l'achat quand les cartes lues et portées couvrent chaque région à découvrir), Balise portable (le prochain retour — chute, « Recommencer », nouvelle visite — se fait là où elle a été posée, une fois ; posée ailleurs, elle déplace ce point ; la dernière vie perdue l'efface ; refusée et gardée en l'air, à moins d'une tuile de celle déjà posée, sur un sol qui bouge (plateforme mobile, ennemi gelé) et là où seule une forme tient — fissure, tuyau, fil : Nova y reviendrait sous sa propre forme, dans la roche) | Épicerie (200, 150), en attendant le Cartographe et la Forge d'Ardoise ; les coffres des salles à venir en tiendront (tables FER et CRISTAL), ceux déjà livrés ne changent pas (`LIVRES`) |
+| oui | Carte de région (les salles de la région où se tient Nova, sauf les cachées, sur la carte de la pause ; refusée et gardée dans une région d'une seule salle non cachée, comme le Seuil, ou déjà lue ; refusée à l'achat quand les cartes lues et portées couvrent chaque région à découvrir), Balise portable (le prochain retour — chute, « Recommencer », nouvelle visite — se fait là où elle a été posée, une fois ; posée ailleurs, elle déplace ce point ; la dernière vie perdue l'efface ; refusée et gardée en l'air, à moins d'une tuile de celle déjà posée, sur un sol qui bouge (plateforme mobile, ennemi gelé) et là où seule une forme tient — fissure, tuyau, fil : Nova y reviendrait sous sa propre forme, dans la roche) | le Cartographe (carte, 200) et la Forge d'Ardoise (balise, 150), au Seuil ; les coffres des salles à venir en tiendront (tables FER et CRISTAL), ceux déjà livrés ne changent pas (`LIVRES`) |
 | oui | Éclat, Réceptacle de cœur | le monde (étape 1), coffres pour les éclats |
 | oui | Friandise stellaire (étape 5 : le compagnon la mange, son rôle monte) | Épicerie |
 | pas encore | Corde (prévue à l'Épicerie) | — à faire |
 | pas encore | Graine de vie, Lanterne, Boussole des secrets, Clé de région, Charme de garde, Batterie de forme, Collier de rôle, Sifflet de rappel | étapes 3 à 6 |
 | oui | Coffre en bois, Coffre en fer, Lit, Fontaine, Vitrine, Lampe, Plante en pot | la Brocante (étape 4, « La base ») |
 | oui | Statue de gardien, Plan de la base | un gardien vaincu (étape 4) |
-| pas encore | Matériaux (5), les 7 autres meubles de la base, trésors à revendre (5) | étape 4 (établi, serre, téléporteur) et les nouvelles salles |
+| oui | Trésors à revendre : Pièce d'épave (40), Gemme brute (80), Statuette ancienne (150) | les coffres des salles à venir (tables BOIS, FER et CRISTAL de `tools/levelgen/outremonde_om_objets.py` ; aucun coffre livré n'en tient, `LIVRES` ne change pas) ; la Brocante les rachète à leur prix |
+| pas encore | Matériaux (5), les 7 autres meubles de la base | étape 4 (établi, serre, téléporteur) et les nouvelles salles |
 
 Pour brancher un objet : écrire son effet (`Partie::utiliser` pour un objet qu'on utilise, sinon le code de
 l'étape qui s'en sert, par `Partie::etat.sac`), passer `pret` à vrai, puis lui donner une source (un article de

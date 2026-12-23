@@ -18630,6 +18630,12 @@
    ]
   },
   {
+   "fr": "Ce que je forge tient bon : pose-le où tu veux, il t'attendra.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "CE QUE L'IA Y FAIT",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
@@ -51151,6 +51157,12 @@
    ]
   },
   {
+   "fr": "Hou ! Des cartes dessinées à la plume, et de quoi ne jamais te perdre.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "hp : de 1 à 10 000 000",
    "where": [
     "server/src/enemyRevisions.ts"
@@ -58881,6 +58893,12 @@
    ]
   },
   {
+   "fr": "La Forge d'Ardoise",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "La forge du Forgeron-fourneau : son combat seul, pour les tests et les joueurs simulés",
    "where": [
     "data/raids/essais/forgeron/branch.json"
@@ -61863,6 +61881,12 @@
    "fr": "Le canal Raid n'est pas disponible pour l'instant.",
    "where": [
     "server/src/raidChat.ts"
+   ]
+  },
+  {
+   "fr": "Le Cartographe",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -67573,6 +67597,12 @@
    ]
   },
   {
+   "fr": "Les balises portables ? À la Forge d'Ardoise, à droite, après le Cartographe.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Les boss : chaque gardien, ses échos, l'Astrarque et Singularis.",
    "where": [
     "data/achievements/achievements.json"
@@ -67624,6 +67654,12 @@
    "fr": "Les bulles porteuses",
    "where": [
     "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
+   "fr": "Les cartes ? Va voir le Cartographe, à droite de mon étal.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
