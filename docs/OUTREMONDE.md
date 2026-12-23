@@ -529,10 +529,11 @@ marchent pas encore.
 | oui | Éclat, Réceptacle de cœur | le monde (étape 1), coffres pour les éclats |
 | oui | Friandise stellaire (étape 5 : le compagnon la mange, son rôle monte) | Épicerie |
 | pas encore | Corde (prévue à l'Épicerie) | — à faire |
-| pas encore | Graine de vie, Lanterne, Boussole des secrets, Clé de région, Charme de garde, Batterie de forme, Collier de rôle, Sifflet de rappel | étapes 3 à 6 |
+| pas encore | Lanterne, Boussole des secrets, Clé de région, Charme de garde, Batterie de forme, Collier de rôle, Sifflet de rappel | étapes 3 à 6 |
 | oui | Coffre en bois, Coffre en fer, Lit, Fontaine, Vitrine, Lampe, Plante en pot | la Brocante (étape 4, « La base ») |
 | oui | Statue de gardien, Plan de la base | un gardien vaincu (étape 4) |
-| pas encore | Matériaux (5), les 7 autres meubles de la base, trésors à revendre (5) | étape 4 (établi, serre, téléporteur) et les nouvelles salles |
+| oui | Établi, Bois flotté (15 éclats pièce), Tapis | la Brocante pour l'établi et le bois ; l'établi pour le tapis (étape 4) |
+| pas encore | Les 4 autres matériaux, Serre et Graine de vie, Coffre en cristal, Coffre lié, Téléporteur, Niche, trésors à revendre (5) | les nouvelles salles, le voyage, les compagnons |
 
 Pour brancher un objet : écrire son effet (`Partie::utiliser` pour un objet qu'on utilise, sinon le code de
 l'étape qui s'en sert, par `Partie::etat.sac`), passer `pret` à vrai, puis lui donner une source (un article de
@@ -974,18 +975,56 @@ trappe, les vend.
   (balise portable, lit ou dernière balise). Une pierre de retour
   et « Plus de vies » mènent toujours au Seuil. Ces deux gestes sont des pressions d'Interagir, donc dans les
   entrées : aucun ordre de plus.
+* **L'établi** (2 × 1, à la Brocante, 150 éclats) : Interagir devant lui (« Fabriquer ») ouvre l'écran « L'établi » :
+  une ligne par recette, celle choisie montre ce qu'il faut et ce que le sac en porte, puis « Fabriquer »
+  (ordre 21, `a` = rang de la recette dans `recettes()`). Le monde revérifie tout : Nova devant un établi posé,
+  recette ouverte, matériaux et éclats dans le sac (pas dans les coffres), place pour le produit une fois les
+  matériaux partis ; sinon rien ne bouge et l'établi dit pourquoi. Une recette est **ouverte** quand son produit et
+  tous ses matériaux marchent dans cette version (`pret`) ; les autres sont montrées **fermées**, avec la région
+  qui donnera le matériau (« Pierre de lune : 6 — viendra de : Archipel des lunes »), sans pouvoir être demandées —
+  elles s'ouvrent d'elles-mêmes quand le matériau devient `pret`. L'établi frappe deux secondes après une
+  fabrication (affichage seulement).
+
+  | Recette | Il faut | Aujourd'hui |
+  |---|---|---|
+  | Tapis | 3 Bois flotté | ouverte |
+  | Coffre en bois | 6 Bois flotté + 20 éclats (100 à la Brocante) | ouverte |
+  | Coffre en fer | 4 Bois flotté + 6 Pierre de lune | fermée (Archipel des lunes) |
+  | Poche de sac | 3 Pierre de lune + 4 Soie de poussière | fermée (Archipel, Galeries) |
+  | Coffre en cristal | 4 Bois flotté + 12 Cristal brut | fermée (Galeries, Cité) |
+* **La serre** (3 × 2, dans un coffre des Racines suspendues) : pas d'écran, tout se fait par Interagir devant elle,
+  donc par les entrées. « Planter » : une **graine de vie** du sac va en terre (trois au plus). Chaque graine donne
+  une fiole de soin toutes les **20 minutes de jeu** : `kSerrePas` = 144 000 pas de la simulation joués dans
+  l'Outremonde (`Base::pousser`, à chaque pas de la visite) — jamais l'horloge de l'ordinateur ; le monde arrêté
+  (pause, écrans) ne compte pas. Une graine mûre attend (une fiole en attente au plus par graine) : « Cueillir »
+  donne les fioles que le sac peut prendre, la graine reste et repart de zéro. Sinon « Regarder » dit le temps
+  restant. Rien ne pousse si la serre n'est pas posée ; rangée, elle rend ses graines au sac (leur pousse est
+  perdue). La serre montre une plante par graine, à son stade (quatre stades).
+* **Ce qui est allumé** (choix du joueur, 23 décembre 2026) : la Brocante vend l'**établi** (150) et le **Bois
+  flotté** à l'unité (15 éclats, un appui par morceau, l'étal reste ouvert) ; le tapis et le coffre en bois se
+  fabriquent donc dès maintenant. Le coffre fabriqué avec du bois acheté coûte 6 × 15 + 20 = 110 éclats, contre 100
+  tout fait : trouver le bois reste le bon plan (le bois ramassé arrive avec les salles nouvelles). **Aucune boucle
+  ne rapporte d'éclats** : la Brocante ne rachète que les trésors (`revente`), qui ne s'achètent ni ne se
+  fabriquent ; ni le bois, ni un meuble fabriqué ne se revendent (test « the game as delivered »).
+* **Ce qui attend** : la **serre** et la **graine de vie** ne sont pas `pret` tant que la serre ne se trouve pas dans
+  le monde (un coffre des Racines suspendues, avec l'agrandissement) : la Brocante ne montre pas la graine, rien
+  n'est annoncé. Pour ouvrir : `pret` à vrai sur `serre` et `graine` dans `objets.json` (les tests jouent déjà ce
+  catalogue-là). Pour changer le prix du bois ou le retirer de l'étal : sa ligne dans `objets.json` (`prix`) et
+  dans les `articles` de la Brocante.
 * Tout passe par les entrées : l'écran appelle `GameScene::outremondeOrder`, le monde revérifie tout (Nova sur le
   terrain, meuble dans le sac, place libre, sac non plein) ; un ordre impossible ne fait rien.
 
 | Meuble | Cases | Ce qu'il fait | Aujourd'hui |
 |---|---|---|---|
-| Coffre en bois, en fer, en cristal | 1 × 1 | 12, 24, 48 cases de stockage | bois et fer : à la Brocante ; cristal : pas encore (établi) |
+| Coffre en bois, en fer, en cristal | 1 × 1 | 12, 24, 48 cases de stockage | bois et fer : à la Brocante ; à l'établi : bois (recette prête), fer et cristal (recettes fermées) |
 | Coffre lié | 1 × 1 | un contenu commun à tous les coffres liés | marche, introuvable pour l'instant |
 | Lampe (1 × 2), Plante en pot (1 × 1) | | décor (la lampe éclaire) | à la Brocante |
-| Tapis | 2 × 1 | décor | pas encore (établi) |
+| Tapis | 2 × 1 | décor | à l'établi |
 | Lit (2 × 1), Fontaine (2 × 2) | | réapparition à la base, tous les cœurs | à la Brocante |
 | Vitrine (2 × 2), Statue (1 × 2) | | trophées des gardiens vaincus, décor | vitrine : à la Brocante ; statue : un gardien vaincu |
-| Établi (2 × 1), Serre (3 × 2), Téléporteur (2 × 2), Niche (2 × 1) | | fabrication, graines, balises, compagnons | pas encore |
+| Établi (2 × 1) | | fabrication | à la Brocante |
+| Serre (3 × 2) | | graines de vie | construite et testée, éteinte tant qu'elle ne se trouve pas dans le monde |
+| Téléporteur (2 × 2), Niche (2 × 1) | | balises, compagnons | pas encore (le voyage, les compagnons) |
 
 ### Dans le code
 
@@ -993,13 +1032,15 @@ trappe, les vend.
 |---|---|
 | `game/outremonde/Base.h/.cpp` | le modèle : `Meuble` (la table des 15 meubles), `EtatBase` (la sauvegarde), `Base` (cases, gravité, ordres 16 à 31) |
 | `game/outremonde/BaseMonde.h/.cpp` | dans le monde : `om_terrain` (dalles, borne, meubles posés) et `om_base_main` (« la main » : la seule chose avec laquelle interagir sur le terrain — le meuble devant Nova, sinon le terrain) |
-| `ui/screens/OutremondeBase.h/.cpp` | l'écran de pose et l'écran d'un coffre de la base |
+| `game/outremonde/BaseAtelier.cpp` | l'établi (`recettes()`, `Base::fabriquer`, `recetteRefus`) et la serre (`Base::serre`, `pousser`, `inviteSerre`) |
+| `ui/screens/OutremondeBase.h/.cpp` | l'écran de pose, l'écran d'un coffre de la base, la vente, l'écran de l'établi |
 | `tools/levelgen/outremonde_om_base.py` | le terrain (colonnes 2 à 26) et la Brocante (colonnes 33 à 38, entre la trappe et le passage Mini) au Seuil, à des colonnes fixes ; il s'arrête si un objet livré par une autre étape s'y trouve (`places` : le générateur n'y creuse plus rien) |
 | `tools/assetgen/outremonde_base.py` | les images : `assets/sprites/objects/outremonde_meubles.png` (une ligne par meuble ou état, 8 images de 72 × 48) et la Brocante ; `--scale 4 --out DIR` pour la version 4 fois plus fine (jamais sous `assets/`) |
+| `tools/assetgen/outremonde_atelier.py` | les images de l'établi au travail et de la serre en couches (fond, une plante par graine à quatre stades, devant) : `assets/sprites/objects/outremonde_atelier.png`, mêmes images de 72 × 48 ; `--scale 4 --out DIR` hors du dépôt. La planche des meubles n'est pas touchée |
 
 `Partie::base` porte la base de la visite (`Base::creer`, qui prend ses ordres par `Partie::surOrdre`).
 `GameScene.cpp` ne fait que la créer depuis la sauvegarde, l'écrire, et ouvrir ses écrans sur les événements
-`base_amenager` et `base_coffre` de « la main ». Pour brancher un meuble : son usage dans `invite()` et
+`base_amenager`, `base_coffre` et `base_etabli` de « la main ». Pour brancher un meuble : son usage dans `invite()` et
 `MainEntity::interact` (`BaseMonde.cpp`), `pret` à vrai dans `objets.json`, une source (la Brocante, l'établi).
 
 ### La clé `base` de la sauvegarde
@@ -1011,6 +1052,10 @@ trappe, les vend.
 ```
 
 * `trophees` (absent si vide) : les gardiens dont la récompense a été donnée (leur sorte : `aieule_racine`).
+* `vu` (vrai, sinon absent) : la phrase du premier passage a été dite. Tant qu'elle est à l'écran (huit secondes
+  et demie, comptées en pas de simulation), la main ne propose rien : l'invite « Aménager » serait dessinée sous elle.
+* `serre` (absent si vide) : les graines plantées, pour chacune les pas de simulation qu'elle a poussé (0 à 144 000 ;
+  144 000 : une fiole attend) ; trois au plus ; ignoré si aucune serre n'est posée.
 * `lit` (vrai, sinon absent) : Nova a dormi dans son lit, elle revient là ; ignoré si aucun lit n'est posé.
 * `niveau` : la taille du terrain (0 à 4) ; `meubles` : la case en bas à gauche de chaque meuble (`x` colonne depuis
   le mur, `y` rang **depuis le sol**) et, pour un coffre, ses `cases` occupées `[case, objet, nombre]` ; `lie` : le

@@ -15765,6 +15765,12 @@
    ]
   },
   {
+   "fr": "Brocante, Racines suspendues",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Brocante, établi",
    "where": [
     "data/outremonde/objets.json"
@@ -20117,6 +20123,12 @@
    ]
   },
   {
+   "fr": "Cette recette attend une région pas encore ouverte.",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
+   ]
+  },
+  {
    "fr": "Cette roche fissurée cédera sous une Impulsion.",
    "where": [
     "game/gameplay/entities/PlatformEntities.cpp"
@@ -22049,6 +22061,12 @@
    "fr": "choisis ce qu'il veut dire",
    "where": [
     "ui/screens/AdminTasWords.cpp"
+   ]
+  },
+  {
+   "fr": "Choisis ce que tu fabriques avec les matériaux de ton sac.",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
    ]
   },
   {
@@ -24206,6 +24224,12 @@
    "fr": "coffres",
    "where": [
     "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Coffres des Racines suspendues",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -30329,6 +30353,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Cueillir",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
    ]
   },
   {
@@ -43251,9 +43281,16 @@
    ]
   },
   {
-   "fr": "Fabrique meubles, coffres et poches avec les matériaux.",
+   "fr": "Fabrique des meubles, des coffres et des poches avec les matériaux de ton sac.",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Fabriquer",
+   "where": [
+    "game/outremonde/BaseMonde.cpp",
+    "ui/screens/OutremondeBase.cpp"
    ]
   },
   {
@@ -43467,6 +43504,18 @@
    ]
   },
   {
+   "fr": "Fais de la place dans ton sac : une fiole t'attend dans la serre.",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
+   ]
+  },
+  {
+   "fr": "Fais de la place dans ton sac.",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
+   ]
+  },
+  {
    "fr": "Fais-le éclore : ton compagnon suivra Nova dans chaque niveau et grandira avec toi.",
    "where": [
     "ui/screens/MainMenuScene.cpp"
@@ -43492,7 +43541,7 @@
    ]
   },
   {
-   "fr": "Fait pousser les graines de vie.",
+   "fr": "Fait pousser trois graines de vie : chacune donne une fiole de soin toutes les 20 minutes de jeu, pendant que tu explores.",
    "where": [
     "data/outremonde/objets.json"
    ]
@@ -49112,6 +49161,12 @@
    ]
   },
   {
+   "fr": "Graine plantée : une fiole de soin dans 20 minutes de jeu.",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
+   ]
+  },
+  {
    "fr": "Grand fond",
    "where": [
     "data/enemies/dragon_abysse.json",
@@ -52354,6 +52409,12 @@
    ]
   },
   {
+   "fr": "Il manque quelque chose",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "Il n'a pas d'attaque.",
    "where": [
     "editors/enemy_editor/EnemyEditorParts.cpp"
@@ -52543,6 +52604,18 @@
    "fr": "Il se révèle hors du temps : il prend la loi du cinquième monde réparé.",
    "where": [
     "data/enemies/innomme.json"
+   ]
+  },
+  {
+   "fr": "Il te manque des matériaux.",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
+   ]
+  },
+  {
+   "fr": "Il te manque des éclats.",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
    ]
   },
   {
@@ -58023,6 +58096,12 @@
    ]
   },
   {
+   "fr": "L'établi",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "l'étage {0}",
    "where": [
     "game/raid/DreadfangRoutine.cpp"
@@ -60953,6 +61032,18 @@
    "fr": "La serre du Jardinier, assez grande pour huit joueurs : ses cisailles balaient l'arène, ses graines deviennent des lianes, ses ronces avancent depuis les murs, puis il accélère le temps de toute la serre.",
    "where": [
     "data/raids/essais/jardinier/zone_1.json"
+   ]
+  },
+  {
+   "fr": "La serre te donne une fiole de soin.",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
+   ]
+  },
+  {
+   "fr": "La serre te donne {0} fioles de soin.",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
    ]
   },
   {
@@ -66224,6 +66315,7 @@
   {
    "fr": "Le sac a déjà toutes ses cases.",
    "where": [
+    "game/outremonde/BaseAtelier.cpp",
     "game/outremonde/Partie.cpp"
    ]
   },
@@ -88240,12 +88332,6 @@
    ]
   },
   {
-   "fr": "Plan (Racines suspendues)",
-   "where": [
-    "data/outremonde/objets.json"
-   ]
-  },
-  {
    "fr": "Plan de la base",
    "where": [
     "data/outremonde/objets.json"
@@ -88478,6 +88564,12 @@
    "fr": "Plante en pot",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Planter",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
    ]
   },
   {
@@ -91165,7 +91257,7 @@
    ]
   },
   {
-   "fr": "Pour fabriquer les meubles et les cordes.",
+   "fr": "Pour fabriquer des meubles et des coffres à l'établi.",
    "where": [
     "data/outremonde/objets.json"
    ]
@@ -93170,6 +93262,12 @@
    ]
   },
   {
+   "fr": "Prêt à fabriquer",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "Prêt à partir",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -94828,18 +94926,6 @@
    "fr": "Racines intactes",
    "where": [
     "data/achievements/achievements.json"
-   ]
-  },
-  {
-   "fr": "Racines suspendues, Jardins",
-   "where": [
-    "data/outremonde/objets.json"
-   ]
-  },
-  {
-   "fr": "Racines, Lacs",
-   "where": [
-    "data/outremonde/objets.json"
    ]
   },
   {
@@ -96615,6 +96701,12 @@
    ]
   },
   {
+   "fr": "Recette inconnue.",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
+   ]
+  },
+  {
    "fr": "Recharge",
    "where": [
     "game/enemies/BossAttackSheet.cpp",
@@ -97998,6 +98090,7 @@
   {
    "fr": "Regarder",
    "where": [
+    "game/outremonde/BaseAtelier.cpp",
     "game/outremonde/BaseMonde.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/ChainTrainingScene.cpp",
@@ -103150,6 +103243,12 @@
    "where": [
     "server/site/outremonde-data.js",
     "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Région pas encore ouverte",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
    ]
   },
   {
@@ -113316,6 +113415,12 @@
    ]
   },
   {
+   "fr": "Ta serre est vide : plante-y une graine de vie.",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
+   ]
+  },
+  {
    "fr": "Ta vitrine est vide : bats un gardien pour y mettre son trophée.",
    "where": [
     "game/outremonde/Base.cpp"
@@ -115961,6 +116066,18 @@
    "fr": "Tes défis déjà tirés gardent l'ancienne version : ils restent exacts. Tes anciens replays et fantômes des niveaux concernés ne sont jamais rejoués avec la nouvelle : ils sont marqués « autre version ».",
    "where": [
     "ui/screens/AssetUpdateScene.cpp"
+   ]
+  },
+  {
+   "fr": "Tes graines poussent : une fiole dans moins d'une minute de jeu.",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
+   ]
+  },
+  {
+   "fr": "Tes graines poussent : une fiole dans {0} minutes de jeu.",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
    ]
   },
   {
@@ -131379,6 +131496,12 @@
    ]
   },
   {
+   "fr": "{0} : fabriqué.",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
+   ]
+  },
+  {
    "fr": "{0} : fichier des scènes absent",
    "where": [
     "game/content/BossStories.cpp"
@@ -131868,6 +131991,12 @@
    ]
   },
   {
+   "fr": "{0} : {1} (tu en as {2})",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "{0} : {1} / {2} inscrits",
    "where": [
     "ui/screens/ClanRaids.cpp"
@@ -131925,6 +132054,12 @@
    "fr": "{0} : {1} {1|case dessinée|cases dessinées}",
    "where": [
     "server/site/assets.js"
+   ]
+  },
+  {
+   "fr": "{0} : {1} — viendra de : {2}",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
    ]
   },
   {
@@ -139256,7 +139391,7 @@
    ]
   },
   {
-   "fr": "À planter dans la serre de la base : donne une fiole par jour de jeu.",
+   "fr": "À planter dans la serre de la base : une fiole de soin toutes les 20 minutes de jeu.",
    "where": [
     "data/outremonde/objets.json"
    ]
@@ -140636,6 +140771,12 @@
     "game/achievements/AchievementSuggestions.cpp",
     "ui/screens/CoopGameScene.cpp",
     "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "Éclats : {0} (tu en as {1})",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
    ]
   },
   {
