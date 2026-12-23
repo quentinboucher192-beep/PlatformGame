@@ -191,6 +191,11 @@ void PauseScene::render(float /*alpha*/) {
     spec.tabs = tabs();
     spec.restart = true;
     spec.mapTab = world ? 1 : -1;
+    // The bestiary is walked region by region (Page préc. / Page suiv., the pad's triggers): said in the hints.
+    if (const auto it = std::find(spec.tabs.begin(), spec.tabs.end(), std::string(kOutremondeBestiaireTab)); it != spec.tabs.end()) {
+        spec.pagesTab = static_cast<int>(it - spec.tabs.begin());
+        spec.pagesHint = "Régions";
+    }
     const cstyle::Motion mo = cstyle::Motion::from(g_.settings.graphics.particleQuality, g_.settings.graphics.screenShake);
     ui.pushId("pause");
     menu_.begin(ui, g_.app.input(), spec, t_, dt, mo);

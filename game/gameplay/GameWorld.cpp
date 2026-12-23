@@ -18,6 +18,7 @@
 #include "game/gameplay/EntityFactory.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/gameplay/entities/Entities.h"
+#include "game/gameplay/entities/Mechanics6.h"
 #include "game/outremonde/Partie.h"
 
 namespace cosmic {
@@ -490,9 +491,11 @@ const GameWorld::EntityKinds& GameWorld::kinds() const {
     if (kinds_.madeFor != now) {
         kinds_.platforms.clear();
         kinds_.cameraZones.clear();
+        kinds_.weights.clear();
         for (const auto& e : entities_) {
             if (auto* mp = dynamic_cast<MovingPlatformEntity*>(e.get())) kinds_.platforms.push_back(mp);
             else if (auto* cz = dynamic_cast<CameraZoneEntity*>(e.get())) kinds_.cameraZones.push_back(cz);
+            else if (dynamic_cast<PushBlockEntity*>(e.get()) || dynamic_cast<CarryBlockEntity*>(e.get())) kinds_.weights.push_back(e.get());
         }
         kinds_.madeFor = now;
     }

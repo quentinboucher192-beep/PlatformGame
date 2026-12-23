@@ -2979,28 +2979,36 @@ void GameScene::outremondeStart() {
     // The map seen is kept by its place in the world (grand monde, step 2): the same save, the same cells, in a file
     // that grew or whose corner moved.
     const Vec2 corner = level_.bounds.pos() + omSave_.repere;
+    const auto cells = [&](const Rect& area, const auto& each) {
+        const int c0 = std::max(0, static_cast<int>(std::floor((area.x - explored_.bounds.x) / explored_.cell)));
+        const int r0 = std::max(0, static_cast<int>(std::floor((area.y - explored_.bounds.y) / explored_.cell)));
+        const int c1 = std::min(explored_.cols, static_cast<int>(std::ceil((area.right() - explored_.bounds.x) / explored_.cell)));
+        const int r1 = std::min(explored_.rows, static_cast<int>(std::ceil((area.bottom() - explored_.bounds.y) / explored_.cell)));
+        for (int row = r0; row < r1; ++row)
+            for (int c = c0; c < c1; ++c) each(static_cast<size_t>(row * explored_.cols + c));
+    };
     if (explored_.place(omSave_.map, omSave_.mapCols, omSave_.mapRows, Vec2{static_cast<float>(omSave_.mapX), static_cast<float>(omSave_.mapY)}, corner)) {  // seen: 1, the rest 0
         // 2.193 and 2.194 wrote the rooms of a region's map read as seen: the ones she never entered are known from
         // the map only (told again by outremondeMaps below, under their veil). What she entered stays hers, whole.
         if (omPartie_ && !omPartie_->etat.cartes.empty()) {
             const std::vector<std::string>& read = omPartie_->etat.cartes;
             const std::vector<uint8_t> kept = explored_.seen;
-            const auto cells = [&](const Rect& area, const auto& each) {
-                const int c0 = std::max(0, static_cast<int>(std::floor((area.x - explored_.bounds.x) / explored_.cell)));
-                const int r0 = std::max(0, static_cast<int>(std::floor((area.y - explored_.bounds.y) / explored_.cell)));
-                const int c1 = std::min(explored_.cols, static_cast<int>(std::ceil((area.right() - explored_.bounds.x) / explored_.cell)));
-                const int r1 = std::min(explored_.rows, static_cast<int>(std::ceil((area.bottom() - explored_.bounds.y) / explored_.cell)));
-                for (int row = r0; row < r1; ++row)
-                    for (int c = c0; c < c1; ++c) each(static_cast<size_t>(row * explored_.cols + c));
-            };
             for (const outremonde::Room& r : omLayout_.rooms)
                 if (r.kind != "cachee" && !omSave_.visited.contains(r.id) && std::find(read.begin(), read.end(), r.region) != read.end())
                     cells(r.rect, [&](size_t k) { explored_.seen[k] = 0; });
             for (const outremonde::Room& r : omLayout_.rooms)  // a cell shared with a room she entered: as it was
                 if (omSave_.visited.contains(r.id)) cells(r.rect, [&](size_t k) { explored_.seen[k] = kept[k]; });
         }
+        // A map cut by a smaller world (a save of a grown world opened in a version whose world was smaller, then
+        // brought back): a room she entered that has not one cell left is given back, whole. Nothing else is lost.
+        for (const outremonde::Room& r : omLayout_.rooms) {
+            if (!omSave_.visited.contains(r.id)) continue;
+            bool any = false;
+            cells(r.rect, [&](size_t k) { any = any || explored_.seen[k] != 0; });
+            if (!any) explored_.mark(r.rect);
+        }
     } else {
-        // The world grew since this save (another grid): the rooms entered, whole.
+        // A map that cannot be laid (a size that is not its own, a place off the cells): the rooms entered, whole.
         for (const outremonde::Room& r : omLayout_.rooms)
             if (omSave_.visited.contains(r.id)) explored_.mark(r.rect);
     }

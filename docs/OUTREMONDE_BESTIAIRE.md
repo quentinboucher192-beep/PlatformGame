@@ -19,6 +19,7 @@
 | Sauvegarde jamais réécrite (`Save::newer`) | `vues` ne vit alors que le temps d'une scène : après une vie perdue, les mêmes créatures se dévoilent de nouveau | accepté : rien n'est écrit sur un fichier d'une version plus récente |
 | `omNeuves_` perdu quand la scène est refaite (vie perdue, « Recommencer », pierre de retour) | passé à la visite refaite (`PlayOptions::outremondeNeuves`) ; perdu seulement en quittant le monde | rencontrer une créature et mourir contre elle est le cas courant : le dévoilement attend la prochaine pause |
 | Régions à venir invisibles tant que leurs salles ne sont pas livrées | tout le monde est listé : après les régions construites, celles dont les créatures sont déjà dans le jeu (Conduits, Sables creux, Forge noyée), en ombres, nom de la région affiché, couleur de son gardien ; leur fiche dit « Région pas encore ouverte. » et leur titre « Pas encore ouverte » à la place du compte (`Fiche::ouverte`) ; la liste se lit dans le champ `outremonde` des définitions, seuls les noms sont une table (`kNoms`, ordre du monde ; une région sans nom s'affiche « Outremonde », après les autres) | demande du joueur : « voir toutes les entités que je dois trouver dans tout le monde » ; l'ombre dit honnêtement qu'il n'y a rien à y chercher aujourd'hui |
+| Un seul genre de boss (le gardien), une case par créature sans lien entre elles | genres de boss et formes aînées, voir « La deuxième vague » plus bas | plan du monde complet : 16 espèces + 8 aînées et 5 à 6 boss par région |
 | ×4 du trophée | `outremonde_objets.py --scale 4 --out DOSSIER` l'écrit avec les autres (1024 x 128) ; à proposer sur le site à la livraison | hors dépôt, comme toute ×4 |
 
 Demande : « faire comme un pokedex avec les ennemis rencontrés et ceux pas rencontrés on verrait que leur ombre pareil avec les boss ici ».
@@ -353,3 +354,38 @@ A, B et C en parallèle ; Final seul, à la fin. Dans `docs/OUTREMONDE.md` : l'o
 rangées visibles chargent la leur) ; état de la ×4 d'`outremonde_hud.png` sur le site.
 
 [← Retour à L'Outremonde](OUTREMONDE.md)
+
+## La deuxième vague : genres de boss, formes aînées, saut de région (2.199)
+
+Le monde complet prévoit par région 16 espèces, 8 formes aînées et 5 à 6 boss. L'écran s'y prépare sans qu'aucune
+créature livrée ne change : deux champs **d'affichage seul** dans la définition (`docs/ENEMY_FORMAT.md`), lus par le
+bestiaire et par personne d'autre — aucune règle du jeu, aucune empreinte, `kSimulationVersion` inchangée.
+
+| Champ | Valeurs | Effet dans le bestiaire |
+|---|---|---|
+| `bossKind` | `gardien` (aussi quand il manque ou vaut autre chose), `champion`, `errant`, `cache` | le gardien garde la bande large ; les autres boss ont une **case ordinaire à bord doré**, dans une rangée à eux, avant la bande. Fiche : « Gardien », « Champion », « Errant », « Boss caché » |
+| `elderOf` | l'`id` de l'espèce | **une case par aînée**, rangée juste après son espèce (même région, espèce non aînée ; sinon elle garde sa place par nom) ; insigne « Aînée » sur la case, « Forme aînée » sur la fiche. Le compte de région reste un seul nombre |
+
+- **Ordre dans une région** (`outremonde::bestiaire`, `rangDe`) : créatures par nom, chaque aînée après son espèce ;
+  puis champions, errants, boss cachés ; les gardiens en dernier. `Fiche::genre`, `Fiche::ainee`.
+- **Pastilles du haut** : créatures, puis les boss par genre (« gardiens », « champions », « errants », « boss cachés »)
+  tant qu'ils tiennent sur une ligne (`PauseMenu::chipLines`), sinon un seul compte « boss ».
+- **Saut de région** : Page préc. / Page suiv. au clavier, **gâchettes** à la manette (les touches de « image
+  précédente / suivante », réglables), clic sur la pastille d'une région à la souris. Le focus va à la première case de
+  la région, son titre en haut de la grille. LB / RB et Q / E restent les onglets : sur cet onglet seulement, Page
+  préc. / Page suiv. ne changent plus d'onglet (`PauseMenu::Spec::pagesTab`, `pageStep()`). Annoncé dans la barre du
+  bas (« Régions ») quand les autres indications laissent la place.
+- **Pastilles de région** (au-dessus de la grille, dès deux régions) : leur nom tant qu'une ligne les tient toutes,
+  sinon leur compte, sinon leur couleur seule — mesuré, jamais coupé (`OutremondeBestiaireVue::pastilles`).
+- **Paquets et copies** : les règles des paquets acceptent les deux champs (texte, 40 caractères) ; une créature de
+  joueur qui les porte n'entre pas dans le bestiaire (il ne lit que les définitions du jeu à champ `outremonde`).
+  Une copie faite dans l'éditeur et un renommage **ne les gardent pas** (comme `outremonde`).
+- **« Vaincu » d'un boss qui n'est pas un objet posé (errant)** : pas encore écrit. Aujourd'hui « vaincu » se lit
+  dans `taken` par l'objet du niveau marqué `boss` — un champion ou un boss caché **posés** le sont donc déjà. Un
+  errant aura sa trace dans une clé à part de la sauvegarde (à côté de `vues`, ignorée par les versions d'avant
+  via `Save::extra`), dès que la règle du monde est fixée.
+- **Mémoire** : le test 9 imprime le nombre de textures et d'animations chargées après le parcours de toutes les
+  fiches (rien n'est encore rendu en quittant la pause) ; à relire quand les ~285 planches arrivent.
+- **Tests** : 8 (rangement, genres, les deux champs lus, écrits, acceptés par un paquet, perdus par une copie), 9
+  (écran à 960×540 en français et en anglais : chaque fiche mesurée, cases dorées côte à côte, bande du seul gardien,
+  insigne et fiche d'une aînée, saut par les pages, les gâchettes et un clic, indication du bas).

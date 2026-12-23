@@ -1,0 +1,15 @@
+{
+  "texture": "sprites/objects/outremonde_atelier.png",
+  "frameWidth": 72,
+  "frameHeight": 48,
+  "pivot": [0, 48],
+  "clips": {
+    "etabli_travail": {"row": 0, "count": 8, "fps": 8, "loop": true},
+    "serre_fond": {"row": 1, "count": 8, "fps": 8, "loop": true},
+    "serre_devant": {"row": 2, "count": 8, "fps": 8, "loop": true},
+    "plante_1": {"row": 3, "count": 8, "fps": 8, "loop": true},
+    "plante_2": {"row": 4, "count": 8, "fps": 8, "loop": true},
+    "plante_3": {"row": 5, "count": 8, "fps": 8, "loop": true},
+    "plante_mure": {"row": 6, "count": 8, "fps": 8, "loop": true}
+  }
+}

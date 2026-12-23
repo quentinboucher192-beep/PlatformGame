@@ -746,3 +746,6 @@ socle
 conduits
 sables
 annonces
+cristal
+graine
+soie

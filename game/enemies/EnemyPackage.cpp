@@ -91,6 +91,8 @@ const std::vector<F>& enemyFields() {
         {"tint", T::Color, 0, 0, "", false, false, "#ffffff"},
         {"variantOf", T::Enemy, 0, 0, "", false, true, "\"\""},
         {"outremonde", T::String, 0, 40, "", false, false, "\"\""},  // its region of L'Outremonde: kept, unlike « raid » (the editors open these natives)
+        {"bossKind", T::String, 0, 40, "", false, false, "\"\""},  // display only (the bestiary of L'Outremonde): accepted, read by no rule
+        {"elderOf", T::String, 0, 40, "", false, false, "\"\""},   // (a text, not a reference: a package need not carry the species)
         {"sounds", T::Object, 0, 0, "sounds", false, false, "{}"},
         {"boss", T::Object, 0, 0, "boss", false, false, ""},
     };
@@ -1266,6 +1268,8 @@ std::string renamedDefinition(const std::string& text, const std::string& id, co
     j["id"] = id;
     if (!name.empty()) j["name"] = name;
     j.erase("outremonde");  // another id: no longer the native of L'Outremonde
+    j.erase("bossKind");    // … nor its kind of boss, nor the elder form of a species there
+    j.erase("elderOf");
     return j.dump(2) + "\n";
 }
 

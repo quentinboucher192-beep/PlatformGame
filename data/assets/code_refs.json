@@ -234,6 +234,9 @@
    "game/gameplay/WorldFx.cpp": 2,
    "ui/screens/TutorialScenes.cpp": 4
   },
+  "animations/outremonde_atelier.json": {
+   "game/outremonde/BaseMonde.h": 1
+  },
   "animations/outremonde_brocante.json": {
    "game/outremonde/ObjetsMonde.cpp": 1
   },
@@ -1028,7 +1031,7 @@
    "ui/screens/BossStoryScene.cpp": 1,
    "ui/screens/CoopLobbyScene.cpp": 1,
    "ui/screens/OutremondeArmure.cpp": 2,
-   "ui/screens/OutremondeBase.cpp": 6,
+   "ui/screens/OutremondeBase.cpp": 7,
    "ui/screens/OutremondeCarte.cpp": 1,
    "ui/screens/OutremondePouvoirs.cpp": 1,
    "ui/screens/OutremondeScreens.cpp": 1,
@@ -1046,7 +1049,8 @@
    "editors/shared/EditorShell.cpp": 1,
    "game/gameplay/entities/Mechanics6.cpp": 1,
    "game/outremonde/Base.cpp": 6,
-   "game/outremonde/BaseMonde.cpp": 1,
+   "game/outremonde/BaseAtelier.cpp": 3,
+   "game/outremonde/BaseMonde.cpp": 2,
    "ui/online/OnlineToasts.cpp": 1,
    "ui/screens/AchievementsScene.cpp": 1,
    "ui/screens/AdminGifts.cpp": 1,
@@ -1102,7 +1106,7 @@
    "ui/screens/OutremondeArmure.cpp": 1,
    "ui/screens/OutremondeCarte.cpp": 3,
    "ui/screens/OutremondePouvoirs.cpp": 1,
-   "ui/screens/OutremondeScreens.cpp": 3,
+   "ui/screens/OutremondeScreens.cpp": 4,
    "ui/screens/PauseMenu.cpp": 6,
    "ui/screens/PlanetMapScene.cpp": 1,
    "ui/screens/ReplayScene.cpp": 2,
@@ -1251,6 +1255,9 @@
   },
   "sprites/objects/outremonde_armure_rancune.png": {
    "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_atelier.png": {
+   "game/outremonde/BaseMonde.h": 1
   },
   "sprites/objects/outremonde_coffre.png": {
    "ui/screens/OutremondeCoffre.cpp": 1
