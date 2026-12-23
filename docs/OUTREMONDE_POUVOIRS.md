@@ -31,7 +31,9 @@
   trouvé puis retiré compris) entre dans le choix, ce que le monde REPREND en sort, et n'est plus « trouvé » si seule la main du monde
   l'avait donné (un prêt) ; les touches se résolvent sans les pouvoirs de départ du niveau (qui sont le choix du joueur) : tablettes
   dans l'ordre du monde, puis ordre de découverte — une touche ne dépend plus de ce que Nova porte ; à l'écriture, un pouvoir d'une
-  version plus récente garde dans `equipped` la place qu'il y avait.
+  version plus récente garde dans `equipped` la place qu'il y avait. Limite connue : la liste des prêts (`Partie::pretes_`) n'est pas
+  sauvegardée — un prêt en cours au moment d'une écriture serait noté comme trouvé ; rien dans le jeu ne reprend un pouvoir
+  aujourd'hui (l'essai de l'Antichambre n'écrit jamais la vraie sauvegarde).
 - **Tablettes du monde** : trois aujourd'hui (Onde énergétique, Dash, Triple saut), plus deux comme à l'écriture de la conception.
 
 
