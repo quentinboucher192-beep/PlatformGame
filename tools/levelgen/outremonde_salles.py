@@ -3154,3 +3154,86 @@ _DEDALE_TUYAUX_TEXTES = {
     4: "Chaque tuyau est dessiné sur le mur du fond. Suis le bon des yeux avant d'entrer : un seul mène au trésor.",
     5: "Les tuyaux à la lueur orange font basculer la grille du trésor à chaque passage. Compte tes passages, ou trouve un chemin qui les évite.",
 }
+
+
+# --------------------------------------------------------------------------------------------------
+# La longue mèche : une bombe posée s'allume quand Nova la touche (ou qu'un levier l'allume), éclate au bout de sa mèche,
+# brise les murs fissurés de son rayon et blesse qui est resté là. Elle revient après quelques secondes : on recommence
+# autant qu'on veut. Le rayon est petit (2 tuiles) pour qu'une bombe n'ouvre que son mur.
+_LONGUE_MECHE_RAYON = 32
+_LONGUE_MECHE_TEXTES = {
+    1: "Allume la première bombe et recule : chacune allume la suivante. Suis les murs qui tombent sans les devancer, puis cours, la porte du fond ne reste pas ouverte.",
+    3: "Trois fissures, trois bombes : touche une bombe et écarte-toi. Une seule chambre garde quelque chose, et sa lueur passe à travers la pierre.",
+}
+
+
+def _longue_meche_bombe(K, x, sol, meche):
+    return K.L.bomb(x, sol, fuse=meche, radius=_LONGUE_MECHE_RAYON)
+
+
+@type_de_salle(depuis=(ETEINT, 0, ETEINT, 0, 0), tension=2)
+def longue_meche(K, R, v):
+    L, F = K.L, R.F
+    gain = _portes_en_bascule_gain(K, R, ["objet", "eclats"])
+    K.fiche(R, mecanique="sous_plateformes" if v == 3 else "", recompense=gain)
+
+    def bloc(larg, haut):
+        cols, x, s = _mur_qui_ment_bloc(K, R, larg, haut)
+
+        def roc(a, b, y0, y1):
+            K.objet(L.solid(*cols(a, b)[:1], y0, cols(a, b)[1], y1, K.ROCK))["props"]["grip"] = False
+        return cols, x, roc
+
+    def fissure(cols, a, y0, y1):
+        return L.cracked_wall(cols(a, a + 2)[0], y0, y1)
+
+    def tresor_en(x, sol):
+        return _portes_en_bascule_tresor(K, x, sol, gain, "bombe", n=8 if gain == "eclats" else 2)
+
+    if v == 3:
+        # Le bon mur : trois chambres l'une sur l'autre, chacune derrière sa fissure, sa bombe sur une branche devant.
+        cols, x, roc = bloc(17, 16)
+        bon = random.randrange(3)
+        murs, bombes = [], []
+        for k in range(3):
+            y = F - 5 * k
+            roc(0, 8, y - 5, y - 4)
+            murs.append(fissure(cols, 6, y - 4, y))
+            if k:
+                L.oneway(*cols(8, 15), y, K.BRANCH)
+            bombes.append(_longue_meche_bombe(K, x(9.5), y, 2.0))
+        y = F - 5 * bon
+        tresor = tresor_en(x(2.5), y)
+        L.light(x(3), y - 2, "#ffd98a", 110, 0.12)
+        fin = L.trigger(*cols(4, 5)[:1], y - 4, cols(4, 5)[1], y)
+        K.reussie(R, fin, "enter", retirer=[murs[bon]])
+        L.sign(x(15.5), F, _LONGUE_MECHE_TEXTES[v])
+        for p in K.passages(R):
+            K.preuve(R, "devant la bonne bombe depuis " + p, p, (x(12.5), y))
+        K.preuve(R, "la bombe touchée, le mur tombé, le trésor, sans une blessure", (x(12.5), y), tresor[0], mode="NO_DAMAGE")
+        K.sans(R, [bombes[bon]], tresor)
+    else:
+        # Réaction en chaîne : un couloir bas, trois fissures, trois bombes. La première s'allume au toucher, chacune
+        # allume la suivante en éclatant, la dernière ouvre la porte du fond, qui retombe peu après. Dedans, un levier
+        # la rouvre : on ne reste jamais enfermé.
+        cols, x, roc = bloc(35, 5)
+        roc(0, 31, F - 4, F - 3)
+        porte = L.door(cols(7, 8)[0], F - 3, 3)
+        murs = [fissure(cols, a, F - 3, F) for a in (26, 19, 12)]
+        bombes = [_longue_meche_bombe(K, x(u), F, m) for u, m in ((29.5, 1.5), (22.5, 1.0), (15.5, 1.0))]
+        for a, b in zip(bombes, bombes[1:]):
+            L.event(a, "activate", [{"type": "activate", "target": b}], once=False)
+        L.event(bombes[2], "activate", [{"type": "open", "target": porte}], once=False)
+        L.event(bombes[2], "activate", [{"type": "close", "target": porte}], once=False, delay=3.0)
+        dedans = L.lever(x(5), F, "", one_shot=False)
+        L.event(dedans, "activate", [{"type": "open", "target": porte}], once=False)
+        tresor = tresor_en(x(2.5), F)
+        L.light(x(2.5), F - 2, "#ffd98a", 70, 0.1)
+        fin = L.trigger(*cols(5.5, 6.5)[:1], F - 3, cols(5.5, 6.5)[1], F)
+        K.reussie(R, fin, "enter", retirer=[porte] + murs, changer={dedans: {"used": True, "oneShot": True}})
+        L.sign(x(33.5), F, _LONGUE_MECHE_TEXTES[v])
+        for p in K.passages(R):
+            K.preuve(R, "devant la première bombe depuis " + p, p, (x(32), F))
+        K.preuve(R, "la chaîne allumée, la course jusqu'au trésor, sans une blessure", (x(32), F), tresor[0], mode="NO_DAMAGE")
+        K.sans(R, [bombes[0]], tresor)
+    K.tiers(R, top_limit=F - 17)
