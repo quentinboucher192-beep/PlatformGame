@@ -1472,8 +1472,9 @@ void Hud::drawMessages(UIContext& ui, GameWorld& w) {
             case WorldMessage::Style::Hint: {
                 TextStyle st = style(ui, 26, ui.theme().text.withAlphaF(a), FontFace::Body, Align::Center, VAlign::Middle);
                 Vec2 sz = ui.text().measure(m.text, FontFace::Body, st.size);
-                if (!hintAvoid_.empty()) {
+                if (!hintAvoid_.empty() || sz.x > ui.screenW() - ui.s(92)) {
                     // The raids' HUD: between its panels at this height (the chat at the bottom left…), smaller, then on two lines.
+                    // A text wider than the screen (a long sign of the Outremonde) takes the same way, with no panel to avoid.
                     const float cx = ui.screenW() * 0.5f;
                     float half = cx - ui.s(16);
                     for (const Rect& o : hintAvoid_) {

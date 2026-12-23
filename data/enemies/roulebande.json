@@ -1,0 +1,80 @@
+{
+  "format": "cosmic.enemy",
+  "id": "roulebande",
+  "name": "Roulebande",
+  "description": "Un tapis roulant qui a pris vie : autour de lui, le sol lui-même te repousse. Cours, et ne lâche pas.",
+  "family": "robot",
+  "animation": "animations/roulebande.json",
+  "size": [
+    40,
+    26
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 1,
+  "speed": 18,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 170,
+  "attackRange": 58,
+  "loseRange": 250,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "belier_de_bande",
+      "name": "Bélier de bande",
+      "type": "melee",
+      "damage": 1,
+      "range": 58,
+      "telegraph": 0.7,
+      "active": 0.2,
+      "recover": 0.9,
+      "cooldown": 1.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 320,
+      "sound": "sounds/story_tock.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 210,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#a6ff1f",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "pullAura": {
+    "radius": 80,
+    "strength": -140
+  },
+  "outremonde": "forge"
+}

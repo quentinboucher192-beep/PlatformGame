@@ -122,13 +122,27 @@ def poser_grille(d, g, livree=False):
 
 
 def om(m):
-    """Coffres, clés et étal, comptés depuis le Seuil : nom (ou type) -> tout le reste."""
+    """Coffres, clés, étals, terrain et panneaux des étals, comptés depuis le Seuil : nom -> tout le reste.
+
+    Un coffre ou une clé par son id ; un étal par sa boutique ; le terrain par son type ; un panneau par son texte."""
     sx, sy = next(r["rect"][:2] for r in m["metadata"]["outremonde"]["rooms"] if r["id"] == "seuil")
     out = {}
     for o in m["objects"]:
-        if o["type"].startswith("om_") or (o["type"] == "sign" and "Épicerie" in o["props"]["text"]):
-            x, y, w, h = o["rect"]
-            out[o["id"] if o["type"] in ("om_coffre", "om_objet") else o["type"]] = (o["type"], x - sx, y - sy, w, h, json.dumps(o["props"], sort_keys=True))
+        props = o.get("props") or {}
+        texte = props.get("text", "") if o["type"] == "sign" else ""
+        if not (o["type"].startswith("om_") or "Épicerie" in texte or "Brocante" in texte):
+            continue
+        if o["type"] in ("om_coffre", "om_objet"):
+            cle = o["id"]
+        elif o["type"] == "om_marchand":
+            cle = "om_marchand:" + props.get("boutique", "")
+        elif o["type"] == "sign":
+            cle = "sign:" + texte[:24]
+        else:
+            cle = o["type"]
+        assert cle not in out, cle
+        x, y, w, h = o["rect"]
+        out[cle] = (o["type"], x - sx, y - sy, w, h, json.dumps(props, sort_keys=True))
     return out
 
 

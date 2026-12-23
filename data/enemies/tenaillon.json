@@ -1,0 +1,90 @@
+{
+  "format": "cosmic.enemy",
+  "id": "tenaillon",
+  "name": "Tenaillon",
+  "description": "Une paire de tenailles qui marche sur ses branches. Ses étincelles retombent toujours aux mêmes endroits.",
+  "family": "ground",
+  "animation": "animations/tenaillon.json",
+  "size": [
+    16,
+    28
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 30,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 0,
+  "detectionRange": 170,
+  "attackRange": 104,
+  "loseRange": 240,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 88,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pincee_d_etincelles",
+      "name": "Pincée d'étincelles",
+      "type": "spread",
+      "damage": 1,
+      "range": 104,
+      "telegraph": 0.7,
+      "active": 0.75,
+      "recover": 0.5,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "limaille",
+      "projectileSpeed": 215,
+      "gravity": 460,
+      "count": 2,
+      "spread": 130,
+      "lead": 0,
+      "bursts": 3,
+      "burstInterval": 0.35,
+      "projectileRadius": 4,
+      "origin": [
+        4,
+        -32
+      ],
+      "knockback": 120,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/story_tick.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 110,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.25
+      }
+    ]
+  },
+  "light": {
+    "color": "#a6ff1f",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "forge"
+}

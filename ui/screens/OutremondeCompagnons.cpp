@@ -107,7 +107,9 @@ void OutremondeCompanions::start(GameWorld& w, const Companion& c, bool shown, o
         {
         // Its name as written, its role and what it does translated whole, each by itself; the colon of the language.
         const char* colon = i18n::language() == Language::French ? " : " : ": ";
-        w.hint(i18n::keep(name_ + " · " + i18n::tr(info->name) + colon + i18n::tr(info->text)), 6.0f);
+        // A « Porteuse » beside a bag already at its greatest has nothing to lend: the badge's words, not the « +6 » of her role.
+        const bool full = k.role == Role::Porteuse && w.outremonde && w.outremonde->etat.capacite >= outremonde::kSacMax;
+        w.hint(i18n::keep(name_ + " · " + i18n::tr(info->name) + colon + i18n::tr(full ? "Sac déjà au maximum" : info->text)), 6.0f);
     }
 }
 

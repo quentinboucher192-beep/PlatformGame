@@ -179,6 +179,7 @@ namespace {
 constexpr const char* kRacines = "Outremonde › Racines suspendues";
 constexpr const char* kConduits = "Outremonde › Conduits";
 constexpr const char* kSables = "Outremonde › Sables creux";
+constexpr const char* kForge = "Outremonde › Forge noyée";
 }  // namespace
 
 std::string enemyFolder(const EnemyDefinition& d) {
@@ -186,6 +187,7 @@ std::string enemyFolder(const EnemyDefinition& d) {
     if (d.outremonde == "racines") return kRacines;
     if (d.outremonde == "conduits") return kConduits;
     if (d.outremonde == "sables") return kSables;
+    if (d.outremonde == "forge") return kForge;
     if (!d.outremonde.empty()) return "Outremonde";  // a region not named here yet
     return d.isBoss ? std::string("Boss") : std::string(familyLabel(d.family));
 }
@@ -198,6 +200,7 @@ const std::vector<std::string>& enemyFolderOrder() {
         o.push_back(kRacines);  // then L'Outremonde, in the order of the world
         o.push_back(kConduits);
         o.push_back(kSables);
+        o.push_back(kForge);
         return o;
     }();
     return v;

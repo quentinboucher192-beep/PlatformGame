@@ -1,0 +1,14 @@
+{
+  "texture": "sprites/enemies/creusard.png",
+  "frameWidth": 88,
+  "frameHeight": 48,
+  "pivot": [44, 48],
+  "clips": {
+    "idle": {"row": 0, "count": 4, "fps": 6, "loop": true},
+    "walk": {"row": 1, "count": 6, "fps": 10, "loop": true, "events": [{"frame": 0, "name": "footstep"}, {"frame": 3, "name": "footstep"}]},
+    "telegraph": {"row": 2, "count": 4, "durations": [0.15, 0.15, 0.15, 0.15], "loop": false},
+    "attack": {"row": 3, "count": 4, "durations": [0.05, 0.05, 0.05, 0.05], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "hurt": {"row": 4, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 5, "count": 7, "fps": 8, "loop": false}
+  }
+}

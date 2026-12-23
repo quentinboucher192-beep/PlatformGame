@@ -18,6 +18,7 @@
 #include "ui/screens/CreatureArt.h"
 #include "ui/screens/GameScene.h"
 #include "ui/screens/OutremondeOutils.h"
+#include "ui/screens/OutremondeBase.h"
 #include "ui/screens/PauseMenu.h"
 #include "ui/widgets/Glyphs.h"
 #include "ui/widgets/UIContext.h"
@@ -57,6 +58,16 @@ void dessinerCase(UIContext& ui, const Catalogue& cat, const Pile& pile, const R
 }
 
 }  // namespace
+
+void outremondeCase(UIContext& ui, const Catalogue& cat, const Pile& pile, const Rect& r, bool choisi, bool tenu, bool rapide, float time) {
+    dessinerCase(ui, cat, pile, r, choisi, tenu, rapide, time);
+}
+void outremondeLigne(UIContext& ui, const std::string& t, Vec2 pos, float size, float room, Color c, FontFace face, Align a) {
+    ligne(ui, t, pos, size, room, c, face, a);
+}
+bool outremondeBouton(UIContext& ui, const std::string& id, const Rect& r, const std::string& text, bool enabled, float size) {
+    return bouton(ui, id, r, text, enabled, size);
+}
 
 // ---------------------------------------------------------------------------------------------- the bag, in the pause
 
@@ -666,7 +677,14 @@ public:
         y += noticeH;
         const float bw = std::min(x1 - x0, ui.s(260));
         const bool shut = bouton(ui, "close", {x1 - bw, y, bw, btnH}, "Fermer", true, bfs) && t_ > 0.15f;
+        // Étape 4: what the Brocante buys (ui/screens/OutremondeBase.cpp), when the bag holds some of it.
+        const float sw = std::min(bw, x1 - bw - ui.s(10) - x0);
+        const bool sell = outremondeVenteOuverte(game_, boutique_) && sw > ui.s(80) && bouton(ui, "sell", {x1 - bw - ui.s(10) - sw, y, sw, btnH}, "Vendre", true, bfs) && t_ > 0.15f;
         ui.popId();
+        if (sell && !g_.app.stackChangePending()) {
+            g_.uiSound("ui_confirm", 0.6f);
+            g_.app.pushScene(makeOutremondeVente(g_, game_));
+        }
         if (shut || (t_ > 0.15f && ui.backPressed())) {
             g_.uiSound("ui_back", 0.6f);
             close();

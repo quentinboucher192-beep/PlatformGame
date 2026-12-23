@@ -1,0 +1,83 @@
+{
+  "format": "cosmic.enemy",
+  "id": "croquepalan",
+  "name": "Croquepalan",
+  "description": "Un palan sauvage au bout de sa chaîne cassée. S'il te touche, il repart avec un de tes pouvoirs.",
+  "family": "flying",
+  "animation": "animations/croquepalan.json",
+  "size": [
+    20,
+    34
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 80,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 0.8,
+  "detectionRange": 180,
+  "attackRange": 96,
+  "loseRange": 250,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 80,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "croc_de_levage",
+      "name": "Croc de levage",
+      "type": "dive",
+      "damage": 1,
+      "range": 96,
+      "telegraph": 0.8,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 400,
+      "count": 1,
+      "radius": 60,
+      "lead": 0,
+      "knockback": 180,
+      "sound": "sounds/lever.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 180,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#a6ff1f",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "stealPower": {
+    "seconds": 8
+  },
+  "outremonde": "forge"
+}
