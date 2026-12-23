@@ -691,3 +691,92 @@ TEST_CASE("outremonde pouvoirs écrans: two powers that ask for the same key —
     v.g->powerKeyOverrides.reset(outremonde::kLevelId, "dash");
     v.g->powerKeyOverrides.reset(outremonde::kLevelId, "wave");
 }
+
+TEST_CASE("outremonde pouvoirs écrans: a world of 8, 12 and 19 tablets at 960 x 540, French and English — the count « found / tablets of this world », every cell read, nothing over another") {
+    Visite v(nullptr, true);
+    CHECK(v.game && v.game->world() && v.game->outremondePartie());
+    Ids tous;
+    for (const PowerDefinition* def : v.g->content.powers()) tous.push_back(def->id);
+    CHECK(tous.size() >= 19);
+    if (tous.size() < 19) return;
+    v.taille(960, 540);
+    v.p().tablettes.assign(tous.begin(), tous.begin() + 8);
+    v.ouvrir();
+    CHECK(v.descendre("pouv0"));
+    const PauseMenu* m = PauseMenu::drawnLast();
+    CHECK(m != nullptr);
+    if (!m) return;
+    for (const int monde : {8, 12, 19}) {
+        const int trouves = monde - 3;  // three tablets asleep at the end of the grid
+        for (const char* langue : {"fr", "en"}) {
+            v.langue(langue);
+            outremonde::Partie& p = v.p();
+            p.tablettes.assign(tous.begin(), tous.begin() + monde);
+            p.trouves.assign(tous.begin(), tous.begin() + trouves);
+            p.equipes.assign(tous.begin(), tous.begin() + 4);
+            // Back to the first cell (the keys may be on the second row of the world before).
+            v.vite(SDL_SCANCODE_UP, SDLK_UP);
+            CHECK(v.descendre("pouv0"));
+            for (int k = 0; k < kOutremondePouvoirsCols; ++k) v.vite(SDL_SCANCODE_LEFT, SDLK_LEFT);
+            const int rangees = (monde + kOutremondePouvoirsCols - 1) / kOutremondePouvoirsCols;
+            int endormies = 0;
+            for (int c = 0; c < monde; ++c) {
+                v.dessins.clear();
+                if (c > 0 && c % kOutremondePouvoirsCols == 0) {
+                    v.vite(SDL_SCANCODE_DOWN, SDLK_DOWN);
+                    for (int k = 0; k < kOutremondePouvoirsCols; ++k) v.vite(SDL_SCANCODE_LEFT, SDLK_LEFT);
+                    v.dessins.clear();
+                    v.app.runFrames(1);
+                } else if (c > 0) {
+                    v.vite(SDL_SCANCODE_RIGHT, SDLK_RIGHT);
+                } else {
+                    v.app.runFrames(1);
+                }
+                const std::vector<Dessin>& image = v.dessins;
+                const auto [from, to] = m->textRange();
+                std::vector<std::pair<std::string, Rect>> textes;
+                bool total = false, portes = false, nom = false, endormie = false;
+                const std::string attendu = c < trouves ? i18n::tr(v.g->content.power(tous[static_cast<size_t>(c)])->name) : i18n::tr("Tablette endormie");
+                for (const Dessin& d : image) {
+                    if (d.index <= from || d.index > to) continue;
+                    total = total || d.text == std::to_string(trouves) + "/" + std::to_string(monde);
+                    portes = portes || d.text == "4/4";
+                    nom = nom || d.text.find(attendu) != std::string::npos;
+                    endormie = endormie || d.text == i18n::tr("Tablette endormie");
+                    Rect box = encre(d.box);
+                    if (!d.clip.empty()) {
+                        if (!d.clip.intersects(box)) continue;
+                        box = d.clip.intersection(box);
+                    }
+                    textes.emplace_back(d.text, box);
+                }
+                if (!total || !portes || !nom)
+                    std::printf("  monde de %d (%s), case %d : total %d, portés %d, « %s » %d\n", monde, langue, c, total, portes, attendu.c_str(), nom);
+                CHECK(total);   // « found / tablets of this world »
+                CHECK(portes);  // « carried / slots »
+                CHECK(nom);
+                CHECK(endormie == (c >= trouves));
+                endormies += endormie ? 1 : 0;
+                for (size_t i = 0; i < textes.size(); ++i) {
+                    const Rect& box = textes[i].second;
+                    const Rect& zone = contact(box, m->layout().content) ? m->layout().content : m->layout().panel;
+                    if (!dedans(box, zone, 1.5f)) std::printf("  hors de l'onglet (monde de %d, %s, case %d) : « %s »\n", monde, langue, c, textes[i].first.c_str());
+                    CHECK(dedans(box, zone, 1.5f));
+                    for (size_t j = i + 1; j < textes.size(); ++j) {
+                        const bool over = contact(box, textes[j].second);
+                        if (over) std::printf("  se chevauchent (monde de %d, %s, case %d) : « %s » et « %s »\n", monde, langue, c, textes[i].first.c_str(), textes[j].first.c_str());
+                        CHECK(!over);
+                    }
+                }
+                Rect row;
+                for (int r = 0; r < rangees; ++r) {
+                    CHECK(v.ui().navigableRect("pause/pouv" + std::to_string(r), row));
+                    CHECK(dedans(row, m->layout().content, 1.5f));
+                    for (const auto& [text, box] : textes) CHECK(!contact(row, box));
+                }
+            }
+            CHECK(endormies == 3);
+        }
+    }
+    v.fermer();
+}
