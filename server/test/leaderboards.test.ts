@@ -1,6 +1,6 @@
 import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
-import { LEVEL2_HASH, api, registerPlayer, seedAll, verifiedRun, type TestPlayer } from "./helpers";
+import { LEVEL2_HASH, api, holdClock, registerPlayer, seedAll, verifiedRun, type TestPlayer } from "./helpers";
 
 beforeEach(seedAll);
 
@@ -216,6 +216,7 @@ describe("globe", () => {
         expect((await api("POST", "/api/v1/globe/players")).status).toBe(405);
         // A read route like the others: refused beyond the per-IP read limit.
         const ip = "10.250.0.1";
+        holdClock(); // counted in a fixed window of a minute: the read counted here and the refused one are in the same
         expect((await api("GET", "/api/v1/globe/players", { ip })).status).toBe(200);
         await env.DB.prepare("UPDATE rate_limits SET count = 300 WHERE bucket LIKE 'reads:%'").run();
         const limited = await api("GET", "/api/v1/globe/players", { ip });

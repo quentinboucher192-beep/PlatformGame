@@ -1,6 +1,6 @@
 import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
-import { api, freshIp, registerPlayer, seedAll, deviceOf } from "./helpers";
+import { api, freshIp, holdClock, registerPlayer, seedAll, deviceOf } from "./helpers";
 
 beforeEach(seedAll);
 
@@ -67,6 +67,7 @@ describe("registration", () => {
         expect(res.headers.get("cache-control")).toBe("no-store");
         const ip = freshIp();
         let limited = 0;
+        holdClock(); // counted in a fixed 5-minute window: none ends between the 65 checks
         for (let i = 0; i < 65; ++i) {
             const r = await api("GET", `/api/v1/auth/username-available?username=Name${i}x`, { ip });
             if (r.status === 429) ++limited;
@@ -119,6 +120,7 @@ describe("registration", () => {
 
     it("limits registrations per IP", async () => {
         const ip = freshIp();
+        holdClock(); // counted in a fixed window of an hour: none ends between the 6 registrations
         for (let i = 0; i < 5; ++i) {
             const r = await api("POST", "/api/v1/auth/register", {
                 ip,

@@ -1,6 +1,7 @@
 // Test helpers: HTTP calls into the Worker, seed data and replay files.
 
 import { env, SELF } from "cloudflare:test";
+import { onTestFinished, vi } from "vitest";
 
 export const LEVEL_HASH = "a".repeat(64);
 export const LEVEL_HASH_V2 = "b".repeat(64);
@@ -37,6 +38,20 @@ export async function api<T = any>(
     const type = res.headers.get("content-type") ?? "";
     const parsed = type.includes("application/json") ? await res.json() : await res.arrayBuffer();
     return { status: res.status, body: parsed as T, headers: res.headers };
+}
+
+/**
+ * The rate limits count in FIXED windows aligned on the clock (src/ratelimit.ts): when a window ends between two calls
+ * of a test, the count starts again and the call that was to be refused (429) is not. This stops the clock where it
+ * is (no jump in time: nothing expires, what was written before stays in the past), for the test and for the Worker
+ * (the dates only: the timers still run), until the end of the test: every call after it is counted in the same
+ * window, whatever the hour and however slow the machine. To call before the first call that counts.
+ */
+export function holdClock(): void {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    onTestFinished(() => {
+        vi.useRealTimers();
+    });
 }
 
 export async function seedCountries(): Promise<void> {

@@ -12,7 +12,7 @@ import { releaseClosedUsernames } from "../src/auth";
 import type { StoredManifest } from "../src/backups";
 import { ApiError, type Ctx } from "../src/http";
 import type { PlayerRow } from "../src/model";
-import { LEVEL2_HASH, LEVEL_HASH, api, deviceOf, registerPlayer, seedAll, setTrust, submission, verifiedRun, type TestPlayer } from "./helpers";
+import { LEVEL2_HASH, LEVEL_HASH, api, deviceOf, holdClock, registerPlayer, seedAll, setTrust, submission, verifiedRun, type TestPlayer } from "./helpers";
 
 const V = "/api/v1";
 const CODE_RE = /^[2-9A-HJKMNP-Z]{3}-[2-9A-HJKMNP-Z]{3}-[2-9A-HJKMNP-Z]{3}$/;
@@ -173,6 +173,8 @@ describe("migrating with the code (new computer)", () => {
             return r.body.error.message as string;
         };
         const messages = new Set<string>();
+        // The failures count in fixed 10-minute windows: the clock held from the first one, none of them in another window.
+        holdClock();
         messages.add(generic(await migrate(nova, { username: "Orion", password: "not the password" }, code)));
         messages.add(generic(await migrate(nova, orion, old)));
         messages.add(generic(await migrate(nova, { username: "Nobody", password: orion.password }, code)));
