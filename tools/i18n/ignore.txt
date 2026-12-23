@@ -745,3 +745,8 @@ case
 socle
 conduits
 sables
+anneau
+goutte
+grains
+ramure
+fontaine
