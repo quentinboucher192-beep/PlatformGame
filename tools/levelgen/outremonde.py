@@ -1082,8 +1082,15 @@ petit_sanctuaire(rooms[ONDE[0]], ONDE[1], "wave", "L'Onde énergétique : frappe
 om_base = outremonde_om_base.poser(L, rooms)
 
 meta = d["metadata"]
+# Grand monde, step 2: the world's frame is the frame of the file delivered in 2.191, where the Seuil's first cell was the
+# sixth of the first row. A save keeps places in its pixels (bags left on the ground, portable balise, map seen): when
+# the grid grows to the left or upward the file's corner moves in the world, and « origine » says where it is
+# (world = file + origine). The game alone converts (outremonde::origineOf); nothing delivered changes place.
+SEUIL_2191 = (5, 0)
+ORIGINE = [(SEUIL_2191[0] - SEUIL[0]) * CW * T, (SEUIL_2191[1] - SEUIL[1]) * CH * T]
 meta["outremonde"] = {
     "version": 1,
+    "origine": ORIGINE,
     "regions": [
         {"id": "seuil", "name": "Le Seuil", "color": "#f2c36b"},
         {"id": "racines", "name": "Les Racines suspendues", "color": "#6fd58a"},
@@ -1152,6 +1159,13 @@ if lost and "--accept-lost" not in sys.argv:
 if "--freeze" in sys.argv:
     assert GRID == DELIVERED[-1], "--freeze is for a release: add its grid to DELIVERED first"
     frozen = now
+
+# Grand monde: the game refuses a level of more than 50 000 objects (LevelData.cpp, a guard against hostile files), and
+# one file holds one region. Past 45 000 the region is cut in two files (docs/OUTREMONDE_GRAND_MONDE.md), never forced in.
+OBJETS_MAX = 45000
+if len(d["objects"]) > OBJETS_MAX and not os.environ.get("COSMIC_OM_BANC_SANS_LIMITE"):  # the bench alone goes past, outside the repository
+    sys.exit("%d objects in one file: at most %d (the game refuses a level past 50 000). A world this large is several\n"
+             "files, one per region (docs/OUTREMONDE_GRAND_MONDE.md). Nothing was written." % (len(d["objects"]), OBJETS_MAX))
 
 out = os.path.join(ROOT, "data", "outremonde", "outremonde.json")
 os.makedirs(os.path.dirname(out), exist_ok=True)

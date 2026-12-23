@@ -1311,6 +1311,42 @@ Constats des cinq types d'énigmes (`portes_en_bascule`, `caisse_porteuse`, `mur
 16. Quand toutes les salles d'une livraison sont typées, les coffres et les clés tirés au sort n'ont plus de salle ordinaire :
     `outremonde_essai.py` s'arrête à l'étape « livraison 1 » (défaut connu du générateur, pas du type).
 
+**Les Conduits (types écrits avant la région, éteints)**
+17. Un type d'une région pas encore bâtie s'inscrit quand même : sa région est dans `REGIONS` (aucune salle ne la porte, donc
+    aucun tirage ne le prend) et ses variantes écrites portent la livraison `ETEINT` (999) au lieu d'un numéro ; un `depuis`
+    tout à 0 est refusé par la règle 9. La livraison de la région remplace `ETEINT` par son numéro. Pour l'essayer : dans
+    l'arbre d'essai seulement, `ETEINT = 1` et `PREVUS["racines"] |= PREVUS["conduits"]`.
+18. **Tuyaux.** Le solveur les prend (debout sur une bouche, il entre et ressort) : une preuve par tuyau, de bouche en bouche.
+    Le contrôle d'accès suit leurs liens : `K.sans` sur la dernière paire marche. Un tuyau envoie `activate` quand on y
+    entre : c'est la dalle d'un « tourniquet ». `L.pipes` et `L.portals` nomment leurs objets d'après un compteur qu'ils
+    n'avancent pas : deux appels de suite donnent les mêmes noms ; créer les tuyaux par `L.obj` et relier `link` à la main.
+19. **Dessiner au mur du fond** : `L.solid(…, layer="bg_decor", collision=False)` trace un trait d'une tuile (le trajet d'un
+    tuyau, d'après les vrais liens). Un `om_objet` sous un tel trait est refusé : garder les traits hors des trésors.
+20. **Bombes.** Rayon mesuré du centre de la bombe au rectangle du mur ; à 32 px, une bombe n'ouvre que le mur qu'elle touche
+    presque (les murs empilés à 5 tuiles restent debout). Elle revient après 4 s et se rallume au toucher. Une bombe en
+    allume une autre par un événement sur son `activate` (envoyé quand elle éclate). Le générateur refuse une bombe
+    enfermée, même allumée par un levier (« hors d'atteinte ») : « À distance » attend que le contrôle d'accès suive
+    levier → bombe → fissure.
+21. **Le noir.** `dark_zone` n'assombrit que si Nova est dedans, et un `om_objet` y est refusé (éclats ou cœur seulement).
+    Aucune `light` ne s'allume ni ne s'éteint. Ce qui luit selon son état : une porte FERMÉE (orange ; couchée, c'est un
+    plancher lumineux qu'un levier fait apparaître), un rayon qui clignote (le loger dans une fente close), un levier
+    (orange, puis turquoise une fois tiré), une bombe allumée.
+22. **L'eau.** Une `tide` montée par un levier se prouve en deux états (`remplace` : `{"up": True}`). Ce que l'eau donne et
+    que rien d'autre ne donne, c'est une montée sans limite : garder le trésor à plus de 14 tuiles du dernier sol, sous un
+    toit, l'entrée du puits en bas — sinon on saute du bord sur la corniche. Le levier au fond de la cuve, réutilisable :
+    aucun état n'enferme. Les parois de la cuve ne retiennent rien : le liquide est une zone, pas un fluide.
+23. La marge 0.7 de l'outil de preuve ne resserre que la durée d'un `timed_lever`, pas le délai d'un événement. La resserrer à la main :
+    délai = course mesurée ÷ 0,7, arrondi au demi-pas supérieur (la porte de la réaction en chaîne : 1,25 s de course, 2 s).
+
+**Éteinte** : une variante écrite et prouvée qu'aucune livraison n'a allumée porte `ETEINT` dans `depuis` (0 reste « pas
+écrite ») ; la livraison qui l'allume remplace `ETEINT` par son numéro. Le registre refuse une livraison qui s'en approche.
+
+**Les types des Conduits écrits** (la vérité est `depuis` dans le code) :
+- `dedale_tuyaux` : variantes 1, 3, 4, 5 écrites, éteintes ; prouvées au solveur dans 4, 4, 3 et 4 salles d'essai, de bouche en bouche.
+- `longue_meche` : variantes 1 et 3 écrites, éteintes ; 4 salles d'essai chacune, sans blessure.
+- `lueurs_perdues` : variantes 1 et 2 écrites, éteintes ; 4 salles d'essai chacune (le solveur ne voit pas le noir : seul le trajet est prouvé).
+- `eau_a_regler` : variante 1 écrite, éteinte ; 4 salles d'essai, eau basse et eau haute, sorties comprises.
+
 ### Ce que les défis ont appris
 
 Écrit par la session des défis facultatifs (`constellation`, `trois_grilles`, `epreuve_du_pouvoir`, `passage_retour`, `etal`).
@@ -1356,7 +1392,7 @@ Constats des cinq types d'énigmes (`portes_en_bascule`, `caisse_porteuse`, `mur
   et clés et fragments sont comptés par le générateur (piège 11).
 - **`passage_retour`** est un raccourci, pas un « retour seulement » : tous les passages d'une salle doivent se joindre sans
   rien ouvrir.
-- **`etal`** (1 l'étal fixe, 2 le marchand assiégé) est écrit et prouvé, mais **éteint** : `depuis=(99, 99)`. Il vend à la
+- **`etal`** (1 l'étal fixe, 2 le marchand assiégé) est écrit et prouvé, mais **éteint** : `depuis=(ETEINT, ETEINT)`. Il vend à la
   boutique « epicerie ». L'allumer demande deux choses. D'abord le test `tests/test_outremonde_objets.cpp`, cas « the world as
   built — chests, their keys, the shop » : chaque `om_marchand` doit aujourd'hui être dans la salle `seuil`, et le compte est
   fixe (`CHECK(shops == 2)`, l'Épicerie et la Brocante) ; la règle à écrire est « ceux du Seuil, plus un par salle dont la fiche
@@ -1398,13 +1434,13 @@ Trois types écrits et prouvés dans un monde d'essai, tous **éteints** : rien 
 
 | Type | Variantes écrites | Éteint par | Prouvé (monde d'essai) |
 |---|---|---|---|
-| `grand_repere` | 1, l'arbre creux (Racines), une ou deux cases de large | fréquence « unique » (poids 0), et `depuis=(99,)` | 13 salles, dont 3 de deux cases |
-| `antre_du_gardien` | 1, l'arène fermée, pour le Ver des conduits | fréquence « unique », `depuis=(99,)`, et aucune région `conduits` au générateur | 2 salles |
-| `etal` | 1 et 2 | `depuis=(99, 99)` | 9 salles par variante |
+| `grand_repere` | 1, l'arbre creux (Racines), une ou deux cases de large | fréquence « unique » (poids 0), et `depuis=(ETEINT,)` | 13 salles, dont 3 de deux cases |
+| `antre_du_gardien` | 1, l'arène fermée, pour le Ver des conduits | fréquence « unique », `depuis=(ETEINT,)`, et aucune salle des Conduits au générateur | 2 salles |
+| `etal` | 1 et 2 | `depuis=(ETEINT, ETEINT)` | 9 salles par variante |
 
-- **Éteindre.** Le tirage ne garde qu'une variante dont `0 < depuis <= livraison` : `99` l'écarte de toute livraison proche, et le
-  registre refuse `0` partout pour un type neuf. La session qui livre remplace `99` par son numéro.
-- **Prouver un type éteint ou unique.** Dans l'arbre d'essai seulement : lire `99` comme `1`, donner un poids aux « unique »,
+- **Éteindre.** Le tirage ne garde qu'une variante dont `0 < depuis <= livraison` : `ETEINT` (999) l'écarte de toute livraison, et le
+  registre refuse `0` partout pour un type neuf. La session qui livre remplace `ETEINT` par son numéro.
+- **Prouver un type éteint ou unique.** Dans l'arbre d'essai seulement : lire `ETEINT` comme `1`, donner un poids aux « unique »,
   puis `OM_FORCE=type:variantes`.
 - **Placer un grand repère (demande à la session qui agrandit le monde).** `grand_repere` demande une salle d'une case, ou de
   deux cases de large, dont le sol est libre sur 21 colonnes et 33 rangs (43 colonnes pour deux cases) ; les passages peuvent être
@@ -1418,8 +1454,8 @@ Trois types écrits et prouvés dans un monde d'essai, tous **éteints** : rien 
 - **Placer un antre (demande à la même session).** Le jeu veut chaque gardien dans une salle de sorte « gardien »
   (`tests/test_outremonde.cpp`, `guardians == lay.count("gardien")`) : bâti par le type dans une salle ordinaire, l'antre du Ver
   fait échouer ce seul contrôle. Il faut donc que la case de l'antre soit déclarée comme telle par le générateur (la lettre `A`
-  d'aujourd'hui, par région), qui appellera `TYPES["antre_du_gardien"].batir(K, R, 1)` au lieu de `room_antre`, et une région
-  `conduits` dans `REGIONS` et `region()`.
+  d'aujourd'hui, par région), qui appellera `TYPES["antre_du_gardien"].batir(K, R, 1)` au lieu de `room_antre`, et des salles de
+  région `conduits` dans `region()` (`REGIONS` la connaît déjà).
 - **Les créatures des Conduits.** `halte`, `passage_retour`, `constellation`, `trois_grilles` et `epreuve_du_pouvoir` ne posent
   aucune créature : rien n'y change. Seul `etal` 2 en pose (`K.enemy_kind`, au sol) : rejoué avec fuitard, rivetin, grenaillon,
   avaloir, cornevent et lichevent à la place des créatures des Racines, 9 salles, 0 manque, 3 dégâts au plus. Aucune variante
