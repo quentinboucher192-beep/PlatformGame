@@ -500,3 +500,206 @@ def porte_qui_se_referme(K, R, v):
         K.preuve(R, "course depuis " + p, p, dedans, etapes=[chrono], mode="HUNDRED_PERCENT", marge=0.7,
                  remplace=[(herse, {"props": {"open": True}})])
     K.sans(R, [chrono], tresor + [dedans])
+
+
+# ---------------------------------------------------------------------- défis facultatifs, exploration et repos (Racines)
+
+
+def constellation_loge(K, R, w=10, h=5, devant=4):
+    """Une loge fermée posée au sol, contre un mur ou au milieu de la salle (K.alcove, elle, demande un mur sans porte) : un toit,
+    une paroi au fond, `devant` tuiles réservées devant. La porte reste à poser : L.door(xd, R.F - h, h). Rend, comme K.alcove,
+    (colonne de la porte, x0 et x1 du dedans, sens : 1 si la salle est à droite de la porte, -1 sinon)."""
+    L, F = K.L, R.F
+    places = []
+    for x in range(R.X0, R.x1 - w - 1):
+        for sens in (1, -1):
+            d0, d1 = (x + w + 2, x + w + 2 + devant) if sens > 0 else (x - devant, x)
+            if R.free(x, F - h - 4, x + w + 2, F) and R.free(d0, F - h - 4, d1, F):
+                places.append((x, sens, d0, d1))
+    if not places:
+        raise K.Impossible("pas de place pour la loge")
+    places.sort(key=lambda p: min(p[0] - R.X0, R.x1 - p[0] - w - 2))  # près d'un bord : le milieu de la salle reste au défi
+    x, sens, d0, d1 = random.choice(places[:8])
+    L.solid(x, F - h - 1, x + w + 2, F - h, K.ROCK)  # le toit, porte comprise
+    fond = x if sens > 0 else x + w + 1
+    L.solid(fond, F - h, fond + 1, F, K.ROCK)
+    R.take(x, F - h - 4, x + w + 2, F)
+    R.take(d0, F - h - 4, d1, F)
+    K.calme(R, min(x, d0), F - h - 4, max(x + w + 2, d1), F)
+    return (x + w + 1 if sens > 0 else x), x + 1, x + w + 1, sens
+
+
+def constellation_etoile(K, x, y, cachee=False):
+    """Une étoile : un orbe d'énergie (il revient à chaque visite ; un éclat déjà pris bloquerait la porte pour toujours)."""
+    e = K.L.orb("energy_orb", x, y)
+    if cachee:
+        K.objet(e)["props"]["hidden"] = True
+    return e
+
+
+def constellation_tresor(K, R, x0, x1, objet=None, n=1, eclats=10):
+    """Ce que garde la loge : des éclats, ou un objet du sac. Rend les identifiants."""
+    L, F, a = K.L, R.F, len(K.L.data["objects"])
+    if objet:
+        L.obj("om_objet", [(x0 + x1) / 2 * K.T - 8, F * K.T - 28, 16, 16], props={"objet": objet, "n": n})
+    else:
+        L.shards_line(x0 + 1.5, F - 1.5, x1 - 1.5, F - 1.5, eclats)
+    L.light((x0 + x1) / 2, F - 3, "#ffd98a", 90, 0.1)
+    return [o["id"] for o in L.data["objects"][a:] if o["type"] != "light"]
+
+
+def constellation_tige(K, R, n, x=None, loin=()):
+    """Un tronc creux, ouvert en bas : `n` fleurs en quinconce y montent, une étoile au-dessus de chacune sauf la première.
+    Ses parois sont sans prise : on n'y monte que par les fleurs. Sans `x` : rend les colonnes où il tient, à l'écart de `loin`.
+    Avec `x` : le bâtit là et rend [(étoile, où se tenir dessous)]."""
+    L, F, W = K.L, R.F, 10
+    haut = F - 4 * n - 5  # le dessous du toit
+    if x is None:
+        return [x for x in range(R.X0 + 3, R.x1 - W - 3)
+                if R.free(x - 3, haut - 2, x + W + 3, F) and all(abs(x - p) >= W + 12 for p in loin)]
+    R.take(x - 3, haut - 2, x + W + 3, F)
+    K.calme(R, x, haut - 1, x + W, F)
+    L.solid(x, haut - 1, x + W, haut, K.ROCK)
+    for mur in (x, x + W - 1):
+        K.objet(L.solid(mur, haut, mur + 1, F - 7, K.ROCK))["props"]["grip"] = False
+    cote = random.randrange(2)
+    etoiles = []
+    for k in range(n):
+        bx = x + 1 if (k + cote) % 2 == 0 else x + 6
+        y = F - 4 - 4 * k
+        L.bud(bx, y, 3, radius=96, stay=2.5, regrow=2.0)
+        if k:
+            etoiles.append((constellation_etoile(K, bx + 1.5, y - 2), (bx + 1.5, y)))
+    L.light(x + W / 2, F - 9, "#ffb3d9", 110, 0.1)
+    return etoiles
+
+
+@type_de_salle(depuis=(1, 1, 1, 0, 1), tension=1)
+def constellation(K, R, v):
+    """Toucher les étoiles de la salle : chacune allume une lampe au-dessus de la grille d'une loge. 1 : cinq sur huit, à choisir.
+    2 : le fil, chacune fait paraître la suivante. 3 : l'éclosion, sur des fleurs qui s'ouvrent et se referment. 5 : la figure,
+    des lampes placées comme les étoiles, dont une cachée. (4, d'un seul trait : attend la remise à zéro du compte.)"""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F, h = K.L, R.F, 5
+    xd, x0, x1, s = constellation_loge(K, R, w=10, h=h)
+    K.fiche(R, recompense="objet" if v in (2, 5) else "eclats")
+    porte = L.door(xd, F - h, h)
+    tresor = constellation_tresor(K, R, x0, x1, *{2: ("gfiole",), 5: ("etoile",)}.get(v, ()), eclats=12 if v == 3 else 10)
+    fin = L.trigger(*((x1 - 2, F - h, x1, F) if s > 0 else (x0, F - h, x0 + 2, F)))  # juste derrière la grille, jamais sur le trésor
+    K.reussie(R, fin, "enter", retirer=[porte])
+    panneau = lambda texte: L.sign(xd + 2.5 * s + 0.5, F, texte)
+    lampes = lambda n: L.circuit(xd + 0.5, F - h - 3, porte, need=n)  # une lampe par étoile demandée, au-dessus de la grille
+    P = list(K.passages(R))
+    ouverte = [(porte, {"props": {"open": True}})]
+    eclats = lambda etoiles: [(e, {"type": "shard"}) for e in etoiles]  # pour le solveur : l'étoile est elle-même l'étape à ramasser
+
+    def compter(etoiles, circuit):
+        for e in etoiles:
+            L.event(e, "collected", [{"type": "activate", "target": circuit, "params": {"by": e}}])
+
+    def lieux(branches, ecart=0):
+        """Où poser une étoile, de la moins chère à la plus chère : (x, y de l'étoile, où se tenir). Le sol, puis les branches."""
+        sol = [(x + 1.5, F - 1.5, (x + 1.5, F)) for x in K.floor_spots(R, 3)]
+        random.shuffle(sol)
+        out = []
+        for l in sol + [((a + b) / 2, y - 2, ((a + b) / 2, y)) for a, b, y in sorted(branches, key=lambda b: (-b[2], b[0]))]:
+            if all(abs(l[0] - o[0]) >= max(ecart, 6) or abs(l[1] - o[1]) >= (6 if ecart else 3) for o in out):
+                out.append(l)
+        return out
+
+    if v == 1:
+        tous = lieux(K.tiers(R))
+        bas, hauts = [l for l in tous if l[1] == F - 1.5][:2], [l for l in tous if l[1] < F - 1.5]
+        if len(bas) < 2 or len(hauts) < 6:
+            raise K.Impossible("pas assez de place pour huit étoiles")
+        choisis = bas + [hauts[round(i * (len(hauts) - 1) / 5)] for i in range(6)]
+        etoiles = [constellation_etoile(K, x, y) for x, y, _ in choisis]
+        compter(etoiles, lampes(5))
+        panneau("Cinq étoiles ouvrent la grille. La salle en compte huit : prends celles qui te coûtent le moins.")
+        for p in P:
+            K.preuve(R, "cinq étoiles puis la loge depuis " + p, p, fin, etapes=etoiles[:5], mode="HUNDRED_PERCENT", remplace=eclats(etoiles[:5]))
+        for e in etoiles[5:]:
+            K.preuve(R, "une étoile chère", P[0], e)
+        K.sans(R, etoiles[:4], tresor + [fin])
+    elif v == 2:
+        tous = lieux(K.tiers(R))
+        if len(tous) < 5:
+            raise K.Impossible("pas assez de place pour le fil")
+        fil = [min(tous, key=lambda l: abs(l[0] - (R.X0 + R.x1) / 2) + 2 * abs(l[1] - (F - 14)))]  # la première : au milieu, bien en vue
+        while len(fil) < 5:  # la suivante : loin de celle qu'on vient de prendre
+            fil.append(max((l for l in tous if l not in fil), key=lambda l: abs(l[0] - fil[-1][0]) + 2 * abs(l[1] - fil[-1][1])))
+        etoiles = [constellation_etoile(K, x, y, cachee=i > 0) for i, (x, y, _) in enumerate(fil)]
+        for a, b in zip(etoiles, etoiles[1:]):
+            L.event(a, "collected", [{"type": "spawn", "target": b}])
+        L.event(etoiles[-1], "collected", [{"type": "open", "target": porte}])
+        panneau("Une étoile en fait paraître une autre. Suis le fil jusqu'au bout : la dernière ouvre la cache.")
+        for p in P:
+            K.preuve(R, "la première étoile depuis " + p, p, etoiles[0])
+        for i in range(4):
+            K.preuve(R, "le fil, de l'étoile %d à la suivante" % (i + 1), fil[i][2], etoiles[i + 1])
+        K.preuve(R, "de la dernière étoile à la cache", fil[4][2], fin, remplace=ouverte)
+        K.sans(R, etoiles[-1:], tresor + [fin])
+    elif v == 3:
+        # Deux troncs creux (quatre fleurs, puis trois), ou un seul, plus haut : cinq étoiles.
+        xs = constellation_tige(K, R, 4)
+        deux = [(a, b) for a in xs for b in constellation_tige(K, R, 3, loin=[a])]
+        if deux:
+            a, b = random.choice(deux)
+            fleurs = constellation_tige(K, R, 4, a) + constellation_tige(K, R, 3, b)
+        elif constellation_tige(K, R, 6):
+            fleurs = constellation_tige(K, R, 6, random.choice(constellation_tige(K, R, 6)))
+        else:
+            raise K.Impossible("pas de place pour un tronc creux")
+        etoiles = [e for e, _ in fleurs]
+        compter(etoiles, lampes(len(etoiles)))
+        panneau("Ces fleurs s'ouvrent quand tu approches, puis se referment. Une étoile attend au-dessus de chacune.")
+        for e in etoiles:
+            K.preuve(R, "une étoile sur sa fleur", P[0], e)
+        for p in P:
+            K.preuve(R, "la loge depuis " + p, p, fin, remplace=ouverte)
+        K.sans(R, etoiles[:1], tresor + [fin])
+        K.tiers(R)
+    else:
+        # Le tableau : au-dessus de la loge, la salle en petit (une tuile pour trois), une lampe par étoile.
+        tw, th = 22, 12
+        tx = max(R.X0, min(R.x1 - tw, round((x0 + x1) / 2 - tw / 2)))
+        ty = F - h - 2 - th
+        if not R.free(tx, ty - 1, tx + tw, F - h - 4):
+            raise K.Impossible("pas de place pour le tableau")
+        R.take(tx, ty - 1, tx + tw, F - h - 4)
+        K.calme(R, tx, ty - 1, tx + tw, F - h - 4)
+        L.solid(tx, ty, tx + tw, ty + th - 2, K.ROCK, deco=False, layer="bg_decor", collision=False)
+        # L'étoile cachée : dans une butte qui n'en est pas une, parmi de vraies.
+        buttes = [x for x in K.floor_spots(R, 9)]
+        if len(buttes) < 1:
+            raise K.Impossible("pas de place pour la butte")
+        bx = random.choice(buttes) + 1
+        R.take(bx - 1, F - 6, bx + 8, F)
+        L.fake_wall(bx, F - 4, bx + 7, F, K.ROCK)
+        vraies = [x for x in K.floor_spots(R, 9) if abs(x + 1 - bx) >= 14]
+        for x in random.sample(vraies, min(1, len(vraies))):
+            L.solid(x + 1, F - 4, x + 8, F, K.ROCK)
+            R.take(x, F - 6, x + 9, F)
+        # Cinq étoiles en vue, loin les unes des autres : deux lampes ne se touchent jamais sur le tableau.
+        cachee = (bx + 3.5, F - 1.5, (bx + 3.5, F))
+        ecart = lambda a, b: abs(a[0] - b[0]) >= 16 or abs(a[1] - b[1]) >= 7
+        tous, choisis = lieux(K.tiers(R)), [cachee]
+        while len(choisis) < 6:
+            libres = [l for l in tous if all(ecart(l, c) for c in choisis)]
+            if not libres:
+                raise K.Impossible("pas assez de place pour la figure (%d lieux, %d choisis)" % (len(tous), len(choisis)))
+            choisis.append(max(libres, key=lambda l: min(abs(l[0] - c[0]) + 2 * abs(l[1] - c[1]) for c in choisis)))
+        choisis = choisis[1:] + [cachee]
+        etoiles = [constellation_etoile(K, x, y) for x, y, _ in choisis]
+        compte = lampes(len(etoiles))
+        compter(etoiles, compte)
+        for e, (x, y, _) in zip(etoiles, choisis):
+            lampe = L.circuit(tx + 2 + (x - R.X0) / (R.x1 - R.X0) * (tw - 4), ty + (y - R.Y0) / (F - R.Y0) * (th - 3.5), "", need=1)
+            L.event(e, "collected", [{"type": "activate", "target": lampe, "params": {"by": e}}])
+        panneau("Les lampes du tableau sont placées comme les étoiles de la salle. Celle qui reste éteinte te dit où chercher.")
+        for p in P:
+            K.preuve(R, "toutes les étoiles puis la loge depuis " + p, p, fin, etapes=etoiles, mode="HUNDRED_PERCENT", remplace=eclats(etoiles))
+        K.sans(R, etoiles[-1:], tresor + [fin])
+    K.calme(R, xd - 3, F - h - 5, xd + 4, F)
+    L.light(xd + 0.5, F - h - 2.2, "#7cf0a8", 70, 0.1)

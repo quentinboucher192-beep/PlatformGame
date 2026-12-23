@@ -23943,6 +23943,10 @@
     "La voûte se fend : si tu t'éloignes, le désert te tombe dessus !": "The vault is cracking: if you move away, the desert falls on you!",
     "Nuage {0} s": "Cloud {0} s",
     "Outremonde : le compagnon y prend un rôle — Lumi signale les salles cachées et les murs à briser, Mousse rend un cœur, Braise crache des braises, Frimas pare un coup, Ondine prête 6 cases au sac, Pépite attire les éclats, Drakko charge les ennemis, Ombre les attire au loin ; un badge en bas de l'écran dit ce qu'il fait et quand il est prêt": "Otherworld: the companion now has a role there — Lumi points out hidden rooms and breakable walls, Mousse gives a heart back, Braise spits embers, Frimas parries a blow, Ondine lends 6 bag slots, Pépite draws shards, Drakko charges enemies, Ombre lures them away; a badge at the bottom of the screen shows what it is doing and when it is ready",
-    "Outremonde : les friandises stellaires de l'Épicerie font monter le niveau du rôle du compagnon (10 niveaux) — plus souvent, plus loin, plus fort": "Otherworld: stellar treats from the Grocery raise the level of the companion's role (10 levels) — more often, farther, stronger"
+    "Outremonde : les friandises stellaires de l'Épicerie font monter le niveau du rôle du compagnon (10 niveaux) — plus souvent, plus loin, plus fort": "Otherworld: stellar treats from the Grocery raise the level of the companion's role (10 levels) — more often, farther, stronger",
+    "Cinq étoiles ouvrent la grille. La salle en compte huit : prends celles qui te coûtent le moins.": "Five stars open the gate. The room holds eight: take the ones that cost you least.",
+    "Une étoile en fait paraître une autre. Suis le fil jusqu'au bout : la dernière ouvre la cache.": "Each star makes another appear. Follow the thread to its end: the last one opens the cache.",
+    "Ces fleurs s'ouvrent quand tu approches, puis se referment. Une étoile attend au-dessus de chacune.": "These flowers open as you come near, then close again. A star waits above each of them.",
+    "Les lampes du tableau sont placées comme les étoiles de la salle. Celle qui reste éteinte te dit où chercher.": "The lamps on the board are laid out like the stars of the room. The one still dark tells you where to look."
   }
 }
