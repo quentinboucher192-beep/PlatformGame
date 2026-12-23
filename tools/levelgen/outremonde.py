@@ -42,6 +42,7 @@ import sys
 
 from levelkit import Level, ROOT, T
 import outremonde_om_base
+import outremonde_om_boutiques
 import outremonde_om_objets
 import outremonde_salles
 from sylvanox_common import flora, vines
@@ -1085,6 +1086,7 @@ def petit_sanctuaire(R, col, power, text):
 petit_sanctuaire(rooms[ONDE[0]], ONDE[1], "wave", "L'Onde énergétique : frappe les ennemis de loin, sans t'en approcher.")
 # Étape 4 : le terrain de la base et la Brocante, au Seuil (rien d'autre ne bouge, aucun nom gardé).
 om_base = outremonde_om_base.poser(L, rooms)
+om_boutiques = outremonde_om_boutiques.poser(L, rooms)  # the Cartographe and the Forge d'Ardoise, at the Seuil
 
 meta = d["metadata"]
 # Grand monde, step 2: the world's frame is the frame of the file delivered in 2.191, where the Seuil's first cell was the

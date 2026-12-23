@@ -79,6 +79,7 @@ Json mergeProgressJson(const Json& mine, const Json& theirs) {
     // 2.64: the tutorial is never offered again once either side went through it (or skipped it).
     out["tutorial"] = Progression::furthestTutorial(jstr(mine, "tutorial", ""), jstr(theirs, "tutorial", ""));
     out["outremondeTutorial"] = Progression::furthestTutorial(jstr(mine, "outremondeTutorial", ""), jstr(theirs, "outremondeTutorial", ""));
+    out["outremondeCards"] = std::max(mine.value("outremondeCards", 0), theirs.value("outremondeCards", 0));
     // 2.68: Asterion's film, seen on either side, is never forced on the player again.
     out["asterionFilmSeen"] = jget<bool>(mine, "asterionFilmSeen", false) || jget<bool>(theirs, "asterionFilmSeen", false);
     out["asterionAftermath"] = jget<bool>(mine, "asterionAftermath", false) || jget<bool>(theirs, "asterionAftermath", false);  // 2.81: the fall unlocked

@@ -31,9 +31,9 @@
   {"id": "graine", "name": "Graine de vie", "categorie": "Soins et vies", "description": "À planter dans la serre de la base : une fiole de soin toutes les 20 minutes de jeu.", "where": "Brocante, Racines suspendues", "prix": 80, "pile": 20},
   {"id": "lanterne", "name": "Lanterne", "categorie": "Exploration", "description": "Éclaire autour de Nova. Obligatoire dans les Galeries de poussière.", "where": "Cartographe", "prix": 250, "pile": 1},
   {"id": "corde", "name": "Corde", "categorie": "Exploration", "description": "Se fixe au bord d'un puits : une descente sûre, qui reste pour les retours.", "where": "Épicerie", "prix": 40, "pile": 10},
-  {"id": "balise", "name": "Balise portable", "categorie": "Exploration", "description": "Pose un point de réapparition où tu veux (une fois).", "where": "Épicerie", "prix": 150, "pile": 3, "usage": "balise", "pret": true},
-  {"id": "boussole", "name": "Boussole des secrets", "categorie": "Exploration", "description": "Vibre près d'une salle cachée pendant 10 minutes de jeu.", "where": "Cartographe, coffres", "prix": 80, "pile": 5},
-  {"id": "carte", "name": "Carte de région", "categorie": "Exploration", "description": "Montre sur la carte de la pause toutes les salles de la région où tu te tiens (pas les cachées).", "where": "Épicerie", "prix": 200, "pile": 3, "usage": "carte", "pret": true},
+  {"id": "balise", "name": "Balise portable", "categorie": "Exploration", "description": "Pose un point de réapparition où tu veux (une fois).", "where": "Forge d'Ardoise", "prix": 150, "pile": 3, "usage": "balise", "pret": true},
+  {"id": "boussole", "name": "Boussole des secrets", "categorie": "Exploration", "description": "Vibre près d'une salle cachée pendant 10 minutes de jeu.", "where": "Cartographe, coffres", "prix": 80, "pile": 5, "usage": "boussole", "pret": true},
+  {"id": "carte", "name": "Carte de région", "categorie": "Exploration", "description": "Montre sur la carte de la pause toutes les salles de la région où tu te tiens (pas les cachées).", "where": "Cartographe", "prix": 200, "pile": 3, "usage": "carte", "pret": true},
   {"id": "retour", "name": "Pierre de retour", "categorie": "Exploration", "description": "Ramène au Seuil, avec tout ce que tu portes.", "where": "Épicerie", "prix": 60, "pile": 5, "usage": "retour", "pret": true},
   {"id": "clebronze", "name": "Clé de bronze", "categorie": "Clés", "description": "Ouvre un coffre en bois verrouillé.", "where": "Partout", "pile": 20, "pret": true},
   {"id": "cleargent", "name": "Clé d'argent", "categorie": "Clés", "description": "Ouvre un coffre en fer.", "where": "Champions de salle, coffres", "pile": 20, "pret": true},
@@ -48,8 +48,8 @@
   {"id": "batterie", "name": "Batterie de forme", "categorie": "Améliorations", "description": "Les formes durent plus longtemps (rotor de l'hélicoptère, souffle du poisson).", "where": "Forge d'Ardoise, gardiens", "prix": 350, "pile": 1},
   {"id": "plan", "name": "Plan de la base", "categorie": "Améliorations", "description": "Agrandit le terrain de ta base : « Aménager », au Seuil.", "where": "Gardiens, boss cachés", "pile": 1, "pret": true},
   {"id": "friandise", "name": "Friandise stellaire", "categorie": "Compagnons", "description": "Le compagnon qui suit Nova la mange : son rôle monte de niveau.", "where": "Épicerie, coffres", "prix": 15, "pile": 50, "usage": "friandise", "pret": true},
-  {"id": "collier", "name": "Collier de rôle", "categorie": "Compagnons", "description": "Change le rôle d'un compagnon (à la niche de la base).", "where": "Brocante", "prix": 300, "pile": 1},
-  {"id": "sifflet", "name": "Sifflet de rappel", "categorie": "Compagnons", "description": "Échange le compagnon actif sans revenir à la base.", "where": "Brocante", "prix": 220, "pile": 1},
+  {"id": "collier", "name": "Collier de rôle", "categorie": "Compagnons", "description": "Pour un compagnon : à la niche de la base, il prend ensuite le rôle d'un autre de tes compagnons, autant de fois que tu veux.", "where": "Brocante", "prix": 300, "pile": 1, "pret": true},
+  {"id": "sifflet", "name": "Sifflet de rappel", "categorie": "Compagnons", "description": "Échange le compagnon actif sans revenir à la base.", "where": "Brocante", "prix": 220, "pile": 1, "usage": "sifflet", "pret": true},
   {"id": "bois", "name": "Bois flotté", "categorie": "Matériaux", "description": "Pour fabriquer des meubles et des coffres à l'établi.", "where": "Brocante, Racines suspendues", "prix": 15, "pile": 99, "pret": true},
   {"id": "pierre", "name": "Pierre de lune", "categorie": "Matériaux", "description": "Pour les coffres en fer et les poches.", "where": "Archipel des lunes", "pile": 99},
   {"id": "ferraille", "name": "Ferraille", "categorie": "Matériaux", "description": "Pour l'établi et le téléporteur.", "where": "Ciel des épaves, Forge", "pile": 99},
@@ -65,16 +65,16 @@
   {"id": "vitrine", "name": "Vitrine à trophées", "categorie": "Base", "description": "Expose les trophées des boss vaincus.", "where": "Brocante", "prix": 250, "pile": 1, "pret": true},
   {"id": "telep", "name": "Téléporteur", "categorie": "Base", "description": "Va à toute balise déjà touchée.", "where": "Plan (Ciel des épaves)", "pile": 1},
   {"id": "fontaine", "name": "Fontaine", "categorie": "Base", "description": "Remet les cœurs au maximum.", "where": "Brocante", "prix": 200, "pile": 1, "pret": true},
-  {"id": "niche", "name": "Niche des compagnons", "categorie": "Base", "description": "Change de compagnon et de rôle.", "where": "Brocante", "prix": 120, "pile": 1},
+  {"id": "niche", "name": "Niche des compagnons", "categorie": "Base", "description": "Change de compagnon et de rôle.", "where": "Brocante", "prix": 120, "pile": 1, "pret": true},
   {"id": "lampe", "name": "Lampe", "categorie": "Base", "description": "Décor.", "where": "Brocante", "prix": 20, "pile": 10, "pret": true},
   {"id": "pot", "name": "Plante en pot", "categorie": "Base", "description": "Décor.", "where": "Brocante", "prix": 15, "pile": 10, "pret": true},
   {"id": "tapis", "name": "Tapis", "categorie": "Base", "description": "Décor.", "where": "Établi", "pile": 10, "pret": true},
   {"id": "statue", "name": "Statue de gardien", "categorie": "Base", "description": "Décor : une par gardien vaincu.", "where": "Gardiens", "pile": 1, "pret": true},
   {"id": "eclat", "name": "Éclat", "categorie": "Trésors", "description": "La monnaie. Tous les 100 ramassés : +1 vie.", "where": "Partout", "pret": true},
   {"id": "relique", "name": "Relique de l'Outremonde", "categorie": "Trésors", "description": "200 à trouver, une collection avec sa vitrine.", "where": "Salles cachées"},
-  {"id": "statuette", "name": "Statuette ancienne", "categorie": "Trésors", "description": "Se revend 150 éclats.", "where": "Coffres", "pile": 10, "revente": 150},
-  {"id": "gemme", "name": "Gemme brute", "categorie": "Trésors", "description": "Se revend 80 éclats.", "where": "Coffres, Cavernes", "pile": 20, "revente": 80},
-  {"id": "piece", "name": "Pièce d'épave", "categorie": "Trésors", "description": "Se revend 40 éclats.", "where": "Ciel des épaves", "pile": 30, "revente": 40},
+  {"id": "statuette", "name": "Statuette ancienne", "categorie": "Trésors", "description": "Se revend 150 éclats.", "where": "Coffres", "pile": 10, "revente": 150, "pret": true},
+  {"id": "gemme", "name": "Gemme brute", "categorie": "Trésors", "description": "Se revend 80 éclats.", "where": "Coffres, Cavernes", "pile": 20, "revente": 80, "pret": true},
+  {"id": "piece", "name": "Pièce d'épave", "categorie": "Trésors", "description": "Se revend 40 éclats.", "where": "Ciel des épaves", "pile": 30, "revente": 40, "pret": true},
   {"id": "trophee", "name": "Trophée de boss", "categorie": "Trésors", "description": "Prouve la victoire ; va dans la vitrine.", "where": "Chaque boss", "pile": 1}
  ],
  "boutiques": [
@@ -86,10 +86,11 @@
     "bombe",
     "fgivre",
     "retour",
-    "carte",
-    "balise",
     "poche",
     "friandise"
+   ], "renvois": [
+    {"boutique": "cartographe", "text": "Les cartes ? Va voir le Cartographe, à droite de mon étal."},
+    {"boutique": "ardoise", "text": "Les balises portables ? À la Forge d'Ardoise, à droite, après le Cartographe."}
    ]},
   {"id": "brocante", "name": "La Brocante", "description": "Des meubles et des coffres pour ta base : ton terrain est tout à gauche du Seuil.", "articles": [
     "cbois",
@@ -105,6 +106,16 @@
     "pot",
     "collier",
     "sifflet"
+   ]},
+  {"id": "cartographe", "name": "Le Cartographe", "description": "Hou ! Des cartes dessinées à la plume, et de quoi ne jamais te perdre.", "articles": [
+    "carte",
+    "boussole",
+    "lanterne"
+   ]},
+  {"id": "ardoise", "name": "La Forge d'Ardoise", "description": "Ce que je forge tient bon : pose-le où tu veux, il t'attendra.", "articles": [
+    "balise",
+    "charme",
+    "batterie"
    ]}
  ]
 }

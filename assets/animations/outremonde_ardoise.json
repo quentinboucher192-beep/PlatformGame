@@ -1,0 +1,10 @@
+{
+  "texture": "sprites/objects/outremonde_ardoise.png",
+  "frameWidth": 96,
+  "frameHeight": 72,
+  "pivot": [48, 72],
+  "clips": {
+    "idle": {"row": 0, "count": 8, "fps": 8, "loop": true},
+    "salut": {"row": 1, "count": 8, "fps": 10, "loop": true}
+  }
+}

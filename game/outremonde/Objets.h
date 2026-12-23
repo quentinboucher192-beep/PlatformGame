@@ -21,6 +21,9 @@ inline constexpr int kSacCases = 24;    // the bag at the start
 inline constexpr int kSacMax = 48;      // with every pocket
 inline constexpr int kPocheCases = 6;   // what a pocket adds
 inline constexpr size_t kCartesMax = 32; // the regions a save may name
+inline constexpr int kBoussolePas = 10 * 60 * 120;   // a Boussole des secrets: 10 minutes, in steps of the simulation (120 a second)
+inline constexpr float kBoussolePortee = 960.0f;     // … and from how far a hidden room makes it stir (world pixels)
+inline constexpr size_t kBoutiquesMax = 16; // the shops a save may name as opened
 inline constexpr int kCasesMax = 96;    // the largest container a save may hold
 
 struct Objet {
@@ -39,6 +42,9 @@ struct Objet {
 struct Boutique {
     std::string id, name, description;
     std::vector<std::string> articles;
+    /// What this keeper says of another shop (its id, the sentence) while Nova has never opened that one: what was
+    /// sold here and is sold there now.
+    std::vector<std::pair<std::string, std::string>> renvois;
 };
 
 class Catalogue {

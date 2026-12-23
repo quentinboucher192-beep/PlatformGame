@@ -1,0 +1,41 @@
+{
+ "texture": "ui/outremonde_vif.png",
+ "frameWidth": 32,
+ "frameHeight": 32,
+ "pivot": [
+  16,
+  16
+ ],
+ "clips": {
+  "grains": {
+   "row": 0,
+   "count": 8,
+   "fps": 8,
+   "loop": true
+  },
+  "goutte": {
+   "row": 1,
+   "count": 8,
+   "fps": 8,
+   "loop": true
+  },
+  "anneau": {
+   "row": 2,
+   "count": 8,
+   "fps": 8,
+   "loop": true
+  },
+  "ramure": {
+   "row": 3,
+   "count": 8,
+   "fps": 8,
+   "loop": true
+  },
+  "rancune": {
+   "row": 4,
+   "count": 8,
+   "fps": 8,
+   "loop": true
+  }
+ }
+}

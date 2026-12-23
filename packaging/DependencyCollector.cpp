@@ -9,6 +9,7 @@
 #include "game/gameplay/LiquidBody.h"
 #include "game/levels/DecorAtlas.h"
 #include "game/levels/ObjectTypes.h"
+#include "game/outremonde/Outremonde.h"
 #include "packaging/Package.h"
 
 namespace cosmic {
@@ -143,6 +144,8 @@ DependencySet DependencyCollector::collect(const LevelData& level) {
     asset(level.bossMusic);
     asset(level.ambience);
     for (const auto& l : level.background) asset(l.texture);
+    for (const auto& reg : outremonde::Layout::of(level).regions)  // L'Outremonde: a region's own backdrop
+        for (const auto& l : reg.background) asset(l.texture);
     if (const PlanetData* p = content_.planet(level.planet)) {
         asset(p->illustration);
         asset(p->banner);

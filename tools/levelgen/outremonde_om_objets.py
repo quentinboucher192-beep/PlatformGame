@@ -15,16 +15,19 @@ import random
 import sys
 
 import outremonde_om_base
+import outremonde_om_boutiques
 from levelkit import ROOT, T
 
 # What the save names (outremonde.py: its id is its place).
 KEPT = {"om_coffre": "coffre", "om_objet": "objet"}
 
-BOIS = [[["eclat", 20]], [["fiole", 1], ["eclat", 10]], [["bombe", 2]], [["orbe", 1], ["eclat", 12]], [["fiole", 2]]]
+BOIS = [[["eclat", 20]], [["fiole", 1], ["eclat", 10]], [["bombe", 2], ["piece", 1]], [["orbe", 1], ["eclat", 12]], [["fiole", 2], ["piece", 2]]]
 # (the coffers of the rooms to come: what is delivered is in LIVRES below and never changes)
-FER = [[["gfiole", 1], ["eclat", 30], ["balise", 1]], [["fgivre", 2], ["eclat", 25], ["carte", 1]], [["etoile", 1]],
-       [["bombe", 3], ["eclat", 20], ["balise", 1]]]
-CRISTAL = [[["plume", 1], ["poche", 1]], [["passe", 1], ["eclat", 60], ["poche", 1]], [["etoile", 1], ["gfiole", 1]], [["retour", 1], ["eclat", 80]]]
+# The treasures to sell at the Brocante (piece 40, gemme 80, statuette 150): the richer the chest, the dearer.
+FER = [[["gfiole", 1], ["eclat", 30], ["balise", 1]], [["fgivre", 2], ["eclat", 25], ["carte", 1], ["gemme", 1]], [["etoile", 1], ["piece", 3], ["boussole", 1]],
+       [["bombe", 3], ["eclat", 20], ["balise", 1], ["gemme", 1]]]
+CRISTAL = [[["plume", 1], ["poche", 1], ["statuette", 1]], [["passe", 1], ["eclat", 60], ["poche", 1]], [["etoile", 1], ["gfiole", 1], ["gemme", 2]],
+           [["retour", 1], ["eclat", 80], ["statuette", 1]]]
 
 # What each release (its number in DELIVERED) laid, never edited afterwards. Columns count from the room's left edge.
 # coffres: (room, column, kind, loot); cles: (room, column, object). The generator prints the entry of a release to come.
@@ -76,6 +79,7 @@ def places(rid):
     """The columns [a, b) of a room that what is delivered stands on."""
     out = [(ETAL - 1, ETAL + 9), (PANNEAU - 1, PANNEAU + 3)] if rid == "seuil" else []
     out += outremonde_om_base.places(rid)  # étape 4: the plot of the base and the Brocante
+    out += outremonde_om_boutiques.places(rid)  # the Cartographe and the Forge d'Ardoise
     for livre in LIVRES.values():
         out += [(c[1] - 1, c[1] + 5) for c in livre["coffres"] if c[0] == rid] + [(c[1], c[1] + 4) for c in livre["cles"] if c[0] == rid]
     return out

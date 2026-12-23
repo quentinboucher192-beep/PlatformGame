@@ -19,6 +19,7 @@ constexpr int kVersion = 1;
 constexpr size_t kMaxIds = 200000;
 constexpr size_t kMaxId = 64;
 constexpr int kMaxMapCells = 4 << 20;
+constexpr size_t kMaxBalises = 4096;
 
 bool goodId(const std::string& s) { return !s.empty() && s.size() <= kMaxId; }
 
@@ -38,7 +39,15 @@ Layout Layout::of(const LevelData& level) {
     if (!om.is_object()) return l;
     if (const Json rs = jfield(om, "regions"); rs.is_array())
         for (const Json& r : rs)
-            if (r.is_object()) l.regions.push_back({jstr(r, "id"), jstr(r, "name"), Color::fromHex(jstr(r, "color"), Color::white())});
+            if (r.is_object()) {
+                Region reg{jstr(r, "id"), jstr(r, "name"), Color::fromHex(jstr(r, "color"), Color::white())};
+                if (const Json planes = jfield(r, "background"); planes.is_array())
+                    for (const Json& p : planes)
+                        if (p.is_object() && reg.background.size() < kMaxRegionPlanes) reg.background.push_back(ParallaxLayerDef::fromJson(p));
+                if (r.contains("backgroundColor")) reg.backgroundColor = colorFromJson(r["backgroundColor"], level.backgroundColor);
+                if (r.contains("ambientLight")) reg.ambientLight = colorFromJson(r["ambientLight"], level.ambientLight);
+                l.regions.push_back(std::move(reg));
+            }
     if (const Json rs = jfield(om, "rooms"); rs.is_array())
         for (const Json& r : rs) {
             const Json b = jfield(r, "rect");
@@ -169,8 +178,27 @@ Json Save::toJson() const {
         for (const RoleInfo& r : roles()) t.erase(r.species);
         t.update(mine);
         c["treats"] = std::move(t);
+        // The collars' roles (étape 5, the niche), the same way: the kinds this version knows are written again.
+        Json l = jfield(c, "roles");
+        if (!l.is_object()) l = Json::object();
+        for (const RoleInfo& r : roles()) l.erase(r.species);
+        if (const Json worn = jfield(companions.toJson(), "roles"); worn.is_object()) l.update(worn);
+        if (l.empty()) c.erase("roles");
+        else c["roles"] = std::move(l);
+        // … and who wears a collar: the kinds of a later version first, as read, then this version's.
+        Json worn = Json::array();
+        if (const Json was = jfield(c, "colliers"); was.is_array())
+            for (const Json& e : was)
+                if (!e.is_string() || !roleOf(e.get<std::string>())) worn.push_back(e);
+        for (const std::string& id : companions.collars) worn.push_back(id);
+        if (worn.empty()) c.erase("colliers");
+        else c["colliers"] = std::move(worn);
         j["companions"] = std::move(c);
     }
+    // At the first level of the file, not in « objets »: a 2.197 keeps the keys it does not know there, and writes « objets »
+    // again without them. « balises » only once read or counted (its presence says the count of an older save is done).
+    if (balisesLues) j["balises"] = balises;
+    if (!annonces.empty() || j.contains("annonces")) j["annonces"] = annonces;
     if (objets.is_object()) j["objets"] = objetsMoved(objets, repere.x, repere.y);  // in the world's frame
     if (equipes) j["equipped"] = *equipes;
     else j.erase("equipped");  // never chosen (what was read there was no list)
@@ -202,6 +230,17 @@ Save Save::fromJson(const Json& j) {
     if (const Json a = jfield(j, "powers"); a.is_array()) s.powers = ids(a);
     if (const Json a = jfield(j, "equipped"); a.is_array()) s.equipes = ids(a);
     if (const std::string b = jstr(j, "checkpoint"); goodId(b)) s.balise = b;
+    if (const Json a = jfield(j, "balises"); a.is_array()) {
+        // The order is the meaning (the last one she stood at at the end): a name written twice keeps its last place.
+        s.balisesLues = true;
+        for (const Json& v : a) {
+            if (!v.is_string() || !goodId(v.get<std::string>())) continue;
+            std::erase(s.balises, v.get<std::string>());
+            if (s.balises.size() >= kMaxBalises) s.balises.erase(s.balises.begin());  // the last ones are kept, as Partie::noterBalise
+            s.balises.push_back(v.get<std::string>());
+        }
+    }
+    s.annonces = idSet(j, "annonces");
     s.companions = CompanionsSave::fromJson(jfield(j, "companions"));
     if (const Json o = jfield(j, "objets"); o.is_object()) s.objets = o;
     s.formes = FormesSave::fromJson(jfield(j, "formes"));  // étape 3

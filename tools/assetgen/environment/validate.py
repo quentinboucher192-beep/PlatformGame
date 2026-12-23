@@ -19,14 +19,19 @@ from helpers import ASSETS  # noqa: E402
 MATERIALS = ["ruin_stone", "ancient_metal", "crystal", "root",
              "basalt", "obsidian", "forge_metal",              # Pyralis
              "glacier_ice", "snow_rock", "frost_metal",        # Glacior
-             "sanctum_stone", "nebula_rock"]                   # Aethra (2.19)
+             "sanctum_stone", "nebula_rock",                   # Aethra (2.19)
+             "conduit_iron", "hollow_sandstone", "drowned_slag"]  # L'Outremonde: Conduits, Sables creux, Forge noyée
 FRICTION = {"glacier_ice": 0.25}          # required "friction" values (others optional, 0..1)
 PLATFORM_STYLES = {"ruin_bridge": 0, "tech_ledge": 1, "root_branch": 2, "basalt_ledge": 3,
-                   "chain_grate": 4, "ice_ledge": 5, "snow_bridge": 6, "sanctum_ledge": 7}
+                   "chain_grate": 4, "ice_ledge": 5, "snow_bridge": 6, "sanctum_ledge": 7,
+                   "conduit_pipe": 8, "sand_shelf": 9, "forge_grate": 10}   # L'Outremonde, in the order of its regions
 BACKGROUNDS = {"sylvanox": ["sky", "far", "mid", "near", "abyss", "fg_vines"],
                "pyralis": ["sky", "far", "mid", "near", "abyss", "fg_embers"],
                "glacior": ["sky", "far", "mid", "near", "abyss", "fg_icicles"],
-               "aethra": ["sky", "far", "mid", "near", "abyss", "fg_petals"]}
+               "aethra": ["sky", "far", "mid", "near", "abyss", "fg_petals"],
+               "outremonde_conduits": ["sky", "far", "mid", "near", "abyss", "fg_vapeur"],
+               "outremonde_sables": ["sky", "far", "mid", "near", "abyss", "fg_dust"],
+               "outremonde_forge": ["sky", "far", "mid", "near", "abyss"]}
 DECOR_REQUIRED = ["mushroom_small", "mushroom_tall", "mushroom_cluster", "glow_fern", "glow_flowers",
                   "crystal_cluster", "crystal_big", "ruin_pillar", "ruin_pillar_broken", "ruin_arch",
                   "statue_head", "tech_panel", "lantern_pod", "hanging_vine_short",

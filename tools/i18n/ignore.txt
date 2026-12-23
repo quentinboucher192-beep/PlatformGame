@@ -745,6 +745,17 @@ case
 socle
 conduits
 sables
+boussole
+arrive
+collier
+sifflet
+annonces
+anneau
+goutte
+grains
+ramure
+fontaine
 cristal
 graine
 soie
+piste

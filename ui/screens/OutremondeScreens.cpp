@@ -715,7 +715,8 @@ public:
         };
         std::vector<Ware> wares;
         for (int i = 0; i < static_cast<int>(shop->articles.size()); ++i)
-            if (const Objet* o = cat.objet(shop->articles[static_cast<size_t>(i)]); o && o->pret && o->prix > 0) wares.push_back({i, o});
+            if (const Objet* o = cat.objet(shop->articles[static_cast<size_t>(i)]); o && o->pret && o->prix > 0 && !(game_.outremondeEssai() && o->id == "friandise"))
+                wares.push_back({i, o});  // (the trial has no companion to feed)
         const int n = static_cast<int>(wares.size());
 
         const float k = std::min(1.0f, t_ / 0.2f);
@@ -803,7 +804,9 @@ public:
         if (n == 0) ligne(ui, "Rien à vendre pour l'instant.", {x0, y + noticeH * 0.5f}, dfs, x1 - x0, ui.theme().textDim);
         y += ui.s(10);
         // The last answer of the shop (a purchase, a refusal), then « Fermer ».
+        // … or, before any, where what this keeper used to sell is sold now (a shop she never opened).
         if (p->avisCompte() != avis_) ligne(ui, p->avis(), {x0, y + noticeH * 0.5f}, dfs, x1 - x0, bought_ ? ui.theme().success : ui.theme().warm);
+        else if (const std::string ailleurs = p->renvoi(boutique_); !ailleurs.empty()) ligne(ui, ailleurs, {x0, y + noticeH * 0.5f}, dfs, x1 - x0, kOr);
         y += noticeH;
         const float bw = std::min(x1 - x0, ui.s(260));
         const bool shut = bouton(ui, "close", {x1 - bw, y, bw, btnH}, "Fermer", true, bfs) && t_ > 0.15f;

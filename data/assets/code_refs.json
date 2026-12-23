@@ -234,10 +234,23 @@
    "game/gameplay/WorldFx.cpp": 2,
    "ui/screens/TutorialScenes.cpp": 4
   },
+  "animations/outremonde_ardoise.json": {
+   "game/outremonde/ObjetsMonde.cpp": 1
+  },
   "animations/outremonde_atelier.json": {
    "game/outremonde/BaseMonde.h": 1
   },
   "animations/outremonde_brocante.json": {
+   "game/outremonde/ObjetsMonde.cpp": 1,
+   "ui/screens/TutorialScenes.cpp": 1
+  },
+  "animations/outremonde_cartes.json": {
+   "ui/screens/TutorialScenes.cpp": 1
+  },
+  "animations/outremonde_cartes_vif.json": {
+   "ui/screens/TutorialScenes.cpp": 1
+  },
+  "animations/outremonde_cartographe.json": {
    "game/outremonde/ObjetsMonde.cpp": 1
   },
   "animations/outremonde_coffre.json": {
@@ -245,7 +258,8 @@
    "ui/screens/TutorialScenes.cpp": 1
   },
   "animations/outremonde_compagnons.json": {
-   "ui/screens/OutremondeCompagnons.cpp": 1
+   "ui/screens/OutremondeCompagnons.cpp": 1,
+   "ui/screens/TutorialScenes.cpp": 1
   },
   "animations/outremonde_couronne.json": {
    "game/outremonde/ObjetsMonde.cpp": 1
@@ -255,7 +269,11 @@
    "ui/screens/TutorialScenes.cpp": 1
   },
   "animations/outremonde_meubles.json": {
-   "game/outremonde/BaseMonde.h": 1
+   "game/outremonde/BaseMonde.h": 1,
+   "ui/screens/TutorialScenes.cpp": 1
+  },
+  "animations/outremonde_niche.json": {
+   "ui/screens/OutremondeCompagnons.cpp": 1
   },
   "animations/outremonde_objets.json": {
    "game/outremonde/ObjetsMonde.cpp": 1,
@@ -569,7 +587,7 @@
   "sounds/collect_orb.wav": {
    "game/gameplay/entities/Mechanics8.cpp": 1,
    "game/gameplay/entities/PickupEntities.cpp": 4,
-   "game/outremonde/Partie.cpp": 3
+   "game/outremonde/Partie.cpp": 4
   },
   "sounds/collect_relic.wav": {
    "game/gameplay/GameWorld.cpp": 1,
@@ -926,6 +944,7 @@
   "sounds/story_glow.wav": {
    "game/gameplay/entities/ClockworkNature.cpp": 1,
    "game/outremonde/Compagnons.cpp": 1,
+   "ui/screens/OutremondeCompagnons.cpp": 2,
    "ui/screens/OutremondeScreens.cpp": 1
   },
   "sounds/story_gong.wav": {
@@ -997,6 +1016,9 @@
    "game/powers/Powers.cpp": 1,
    "game/powers/PowersNew.cpp": 1
   },
+  "sounds/teleport_out.wav": {
+   "game/outremonde/Voyage.cpp": 1
+  },
   "sounds/thorn_wall.wav": {
    "game/enemies/GuardianAttacks.cpp": 1,
    "game/gameplay/entities/ClockworkNature.cpp": 1,
@@ -1029,6 +1051,8 @@
    "ui/screens/CoopLobbyScene.cpp": 1,
    "ui/screens/OutremondeArmure.cpp": 2,
    "ui/screens/OutremondeBase.cpp": 7,
+   "ui/screens/OutremondeCarte.cpp": 1,
+   "ui/screens/OutremondeNiche.cpp": 1,
    "ui/screens/OutremondePouvoirs.cpp": 1,
    "ui/screens/OutremondeScreens.cpp": 1,
    "ui/screens/TutorialScenes.cpp": 3,
@@ -1063,7 +1087,10 @@
    "ui/screens/NotificationsScene.cpp": 1,
    "ui/screens/OnlineRankingScene.cpp": 2,
    "ui/screens/OutremondeBase.cpp": 5,
+   "ui/screens/OutremondeCarte.cpp": 1,
    "ui/screens/OutremondeCoffre.cpp": 1,
+   "ui/screens/OutremondeCompagnons.cpp": 2,
+   "ui/screens/OutremondeNiche.cpp": 1,
    "ui/screens/OutremondeScreens.cpp": 5,
    "ui/screens/PauseMenu.cpp": 1,
    "ui/screens/PauseScene.cpp": 1,
@@ -1086,6 +1113,7 @@
    "ui/screens/DownloadedReplaysUi.cpp": 1,
    "ui/screens/GhostSetupScene.cpp": 1,
    "ui/screens/GiftsScene.cpp": 1,
+   "ui/screens/OutremondeCarte.cpp": 2,
    "ui/screens/PauseScene.cpp": 1,
    "ui/screens/PlanetMapScene.cpp": 4
   },
@@ -1098,6 +1126,7 @@
    "ui/screens/CompanionScene.cpp": 1,
    "ui/screens/OnlineRankingScene.cpp": 1,
    "ui/screens/OutremondeArmure.cpp": 1,
+   "ui/screens/OutremondeCarte.cpp": 3,
    "ui/screens/OutremondePouvoirs.cpp": 1,
    "ui/screens/OutremondeScreens.cpp": 4,
    "ui/screens/PauseMenu.cpp": 6,
@@ -1607,9 +1636,6 @@
   },
   "ui/outremonde_bestiaire.png": {
    "ui/screens/OutremondeScreens.h": 1
-  },
-  "ui/outremonde_cartes.json": {
-   "ui/screens/TutorialScenes.cpp": 1
   },
   "ui/outremonde_hud.png": {
    "ui/screens/OutremondeHud.h": 1

@@ -612,7 +612,7 @@ TEST_CASE("outremonde base: the world as built — the plot on solid ground at t
         const outremonde::Objet* o = cat.objet(m.id);
         CHECK(o != nullptr);
         if (!o) continue;
-        const bool done = m.usage == Usage::Decor || m.usage == Usage::Coffre || m.usage == Usage::CoffreLie || m.usage == Usage::Lit || m.usage == Usage::Fontaine || m.usage == Usage::Vitrine || m.usage == Usage::Statue || m.usage == Usage::Etabli || m.usage == Usage::Serre;
+        const bool done = m.usage == Usage::Decor || m.usage == Usage::Coffre || m.usage == Usage::CoffreLie || m.usage == Usage::Lit || m.usage == Usage::Fontaine || m.usage == Usage::Vitrine || m.usage == Usage::Niche || m.usage == Usage::Statue || m.usage == Usage::Etabli || m.usage == Usage::Serre;
         if (o->pret && !done) std::printf("  %s est en vente sans rien faire encore\n", m.id);
         CHECK((!o->pret || done));
     }
@@ -1613,17 +1613,20 @@ TEST_CASE("outremonde base: a whole round on its screens — chosen, put down, t
 }
 
 TEST_CASE("outremonde base: the screen of the sale opened from the Brocante — texts measured, every stop reached, one, a pile, everything sold; both sizes, both languages") {
-    // No treasure can be found yet (none is « prêt » in the game's catalogue): the test makes three of them work for
-    // its own length, then gives the catalogue back as it was.
+    // The three treasures work whatever the game's catalogue says of them (« prêt » since 2.199: before, the test made
+    // them work for its own length); the catalogue is given back as it was.
     const char* tresors[] = {"statuette", "gemme", "piece"};
+    const outremonde::Objet* un = Catalogue::jeu().objet("statuette");
+    const bool etait = un && un->pret;
     auto pret = [&](bool on) {
         for (const char* id : tresors)
             if (const outremonde::Objet* o = Catalogue::jeu().objet(id)) const_cast<outremonde::Objet*>(o)->pret = on;
     };
     struct Rend {  // given back whatever happens, a CHECK that fails and leaves the test included
         std::function<void(bool)> f;
-        ~Rend() { f(false); }
-    } rend{pret};
+        bool etait;
+        ~Rend() { f(etait); }
+    } rend{pret, etait};
     pret(true);
     for (const char* lang : {"fr", "en"})
         for (const int height : {540, 720}) {
@@ -1693,7 +1696,7 @@ TEST_CASE("outremonde base: the screen of the sale opened from the Brocante — 
             e.app.runFrames(5);
             // The game is left with the shop open.
         }
-    pret(false);
+    pret(etait);
 }
 
 // What the second reading asked for (2.198): a later version's pieces survive this one, the preview and the order agree,
