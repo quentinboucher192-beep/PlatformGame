@@ -81178,7 +81178,19 @@
    ]
   },
   {
+   "fr": "Outremonde : carte de la pause — les salles connues seulement par une Carte de région sont plus pâles, avec leur ligne dans la légende, jusqu'à ce que Nova y entre.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : chaque créature annonce son attaque — son cœur de sève gonfle et blanchit juste avant le coup",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : coffre fermé — si la clé est dans le sac tombé, il le dit et nomme la région où le sac attend.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -81197,6 +81209,12 @@
   },
   {
    "fr": "Outremonde : devant un coffre fermé, le jeu dit quelle clé il faut et où la trouver (bronze : au sol dans d'autres salles ; argent : dans les coffres en bois ; cristal : dans les coffres en fer)",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : l'Antichambre, un didacticiel d'entrée — proposé une fois au portail, en quatre minutes environ : salles et carte, éclats et étal de Lumen, coffre et clé, sac, balises et vies, créatures, pouvoirs. Il peut être passé, se refait depuis la pause et ne touche jamais à la vraie partie.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -81286,6 +81304,18 @@
    ]
   },
   {
+   "fr": "Outremonde : plus de barre de progression vers un portail — ce monde n'a pas de ligne d'arrivée ; le panneau du Seuil est corrigé.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : Poche de sac — 75 éclats au lieu de 500 ; les 48 cases sont à la portée du monde tel qu'il est.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : sur la carte de la pause, une salle visitée ne laisse plus deviner sa voisine — les salles cachées restent vraiment cachées",
    "where": [
     "data/news/changelog.json"
@@ -81304,7 +81334,19 @@
    ]
   },
   {
+   "fr": "Outremonde : un bestiaire dans la pause — chaque créature rencontrée y a son dessin animé, son nom et sa fiche ; les autres, gardiens compris, n'y montrent que leur ombre",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : un cœur de cristal trouvé quand Nova en a déjà dix devient une vie",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : un mini film, « L'OUTREMONDE » — joué à la fin de l'Antichambre, puis gardé dans Collection > Films.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -139180,7 +139222,25 @@
    ]
   },
   {
+   "fr": "Éditeur de niveaux : Entrée ou A sur un élément de la bibliothèque le pose au centre de la vue ; Espace reste réservé au déplacement de la vue.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur de niveaux : Entrée sur « Nouveau niveau » ouvre la fenêtre de création ; elle se valide avec Entrée, même sans nom, et dit pourquoi un identifiant est refusé. Un niveau sans nom ne remplace plus un niveau déjà enregistré.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Éditeur de niveaux : jusqu'à 8 niveaux ouverts en onglets, chacun avec son historique ; un explorateur (Mes niveaux et vos dossiers, Campagne par planète, Importés, Récents, Corbeille) avec vignettes, fiche du niveau et menu au clic droit ; F2 renomme. Un onglet modifié n'est jamais fermé sans « Enregistrer / Ne pas enregistrer / Annuler ».",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur de niveaux : la recherche de la bibliothèque lit toutes les catégories ; Ctrl+V colle sous la souris quand elle est sur la vue.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -139192,7 +139252,43 @@
    ]
   },
   {
+   "fr": "Éditeur de niveaux : le nom de l'onglet s'affiche en entier ; B annule un renommage dans l'explorateur.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur de niveaux : pendant « Placez Nova » ou le choix d'une cible, Ctrl+S, F1 et les autres raccourcis restent actifs ; un clic droit dans le vide ouvre le menu de l'endroit, plus celui d'un objet sélectionné ailleurs.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur de niveaux : un bouton « Enregistrer » dans la barre du haut, actif dès qu'il y a une modification.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Éditeur de niveaux : un champ de texte en cours de saisie qui disparaissait (un autre objet sélectionné, un panneau fermé) gardait le clavier, et plus aucun bouton ni raccourci ne répondait. Sa saisie s'arrête maintenant avec lui.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur de niveaux : un clic sur un objet le sélectionne sans le déplacer ; un clic dans le panneau « Entité » ne prépare plus la pose d'un objet de la bibliothèque.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur de niveaux : à la manette, A ou B termine une saisie de texte, le stick droit déplace la vue et les gâchettes zooment.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur de niveaux : Échap ou Ctrl+Z pendant un glisser abandonne le geste, Échap aussi un tracé ou une sélection de zone en cours ; le premier clic après une saisie n'est plus perdu.",
    "where": [
     "data/news/changelog.json"
    ]

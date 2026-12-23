@@ -832,8 +832,8 @@ que cinq modèles de salle ordinaire. Les salles déjà livrées restent telles 
 **Les pouvoirs à choisir** (construits, 2.194.0) : [OUTREMONDE_POUVOIRS.md](OUTREMONDE_POUVOIRS.md) — les pouvoirs trouvés un par un
 et changeables depuis la pause, onglet « Pouvoirs ».
 
-**Deux conceptions pas encore construites** (demandes du joueur, chacune confiée à une session de travail) :
-[OUTREMONDE_BESTIAIRE.md](OUTREMONDE_BESTIAIRE.md) — le bestiaire à ombres (créatures et gardiens rencontrés ou non) ;
+**Deux demandes du joueur construites en 2.195.0**, chacune avec sa page :
+[OUTREMONDE_BESTIAIRE.md](OUTREMONDE_BESTIAIRE.md) — le bestiaire à ombres, onglet « Bestiaire » de la pause (créatures et gardiens rencontrés ou non) ;
 [OUTREMONDE_ANTICHAMBRE.md](OUTREMONDE_ANTICHAMBRE.md) — l'Antichambre, didacticiel d'entrée, et son mini film.
 
 ### Travailler à plusieurs sur les étapes

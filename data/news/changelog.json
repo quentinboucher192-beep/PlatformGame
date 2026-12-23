@@ -1,4 +1,22 @@
 {
+  "2.195.0": [
+    "Outremonde : l'Antichambre, un didacticiel d'entrée — proposé une fois au portail, en quatre minutes environ : salles et carte, éclats et étal de Lumen, coffre et clé, sac, balises et vies, créatures, pouvoirs. Il peut être passé, se refait depuis la pause et ne touche jamais à la vraie partie.",
+    "Outremonde : un mini film, « L'OUTREMONDE » — joué à la fin de l'Antichambre, puis gardé dans Collection > Films.",
+    "Outremonde : un bestiaire dans la pause — chaque créature rencontrée y a son dessin animé, son nom et sa fiche ; les autres, gardiens compris, n'y montrent que leur ombre",
+    "Outremonde : Poche de sac — 75 éclats au lieu de 500 ; les 48 cases sont à la portée du monde tel qu'il est.",
+    "Outremonde : coffre fermé — si la clé est dans le sac tombé, il le dit et nomme la région où le sac attend.",
+    "Outremonde : carte de la pause — les salles connues seulement par une Carte de région sont plus pâles, avec leur ligne dans la légende, jusqu'à ce que Nova y entre.",
+    "Outremonde : plus de barre de progression vers un portail — ce monde n'a pas de ligne d'arrivée ; le panneau du Seuil est corrigé.",
+    "Éditeur de niveaux : un bouton « Enregistrer » dans la barre du haut, actif dès qu'il y a une modification.",
+    "Éditeur de niveaux : un clic sur un objet le sélectionne sans le déplacer ; un clic dans le panneau « Entité » ne prépare plus la pose d'un objet de la bibliothèque.",
+    "Éditeur de niveaux : Entrée ou A sur un élément de la bibliothèque le pose au centre de la vue ; Espace reste réservé au déplacement de la vue.",
+    "Éditeur de niveaux : à la manette, A ou B termine une saisie de texte, le stick droit déplace la vue et les gâchettes zooment.",
+    "Éditeur de niveaux : Entrée sur « Nouveau niveau » ouvre la fenêtre de création ; elle se valide avec Entrée, même sans nom, et dit pourquoi un identifiant est refusé. Un niveau sans nom ne remplace plus un niveau déjà enregistré.",
+    "Éditeur de niveaux : la recherche de la bibliothèque lit toutes les catégories ; Ctrl+V colle sous la souris quand elle est sur la vue.",
+    "Éditeur de niveaux : Échap ou Ctrl+Z pendant un glisser abandonne le geste, Échap aussi un tracé ou une sélection de zone en cours ; le premier clic après une saisie n'est plus perdu.",
+    "Éditeur de niveaux : pendant « Placez Nova » ou le choix d'une cible, Ctrl+S, F1 et les autres raccourcis restent actifs ; un clic droit dans le vide ouvre le menu de l'endroit, plus celui d'un objet sélectionné ailleurs.",
+    "Éditeur de niveaux : le nom de l'onglet s'affiche en entier ; B annule un renommage dans l'explorateur."
+  ],
   "2.194.0": [
     "Outremonde : le vif — chaque créature vaincue et chaque salle découverte remplit une barre en haut de l'écran, sous les vies ; pleine, elle donne un vif. Une espèce battue en boucle rapporte de moins en moins : une salle nouvelle la repose",
     "Outremonde : deux armures à forger avec les vifs, près d'une balise allumée (pause, onglet « Sac », ligne « Armure ») — chaque plaque encaisse un coup à la place d'un cœur ; jusqu'à trois plaques, à réparer pour un vif ou en allumant une nouvelle balise",
