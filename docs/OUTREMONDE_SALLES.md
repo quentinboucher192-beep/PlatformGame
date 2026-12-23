@@ -827,6 +827,8 @@ Ensuite : Le danger aux trousses, Le grand puits, Le voyage suspendu, Le convoi,
 - **Le contrôle d'accès des tests** ne connaît pas les tyroliennes, canons, pendules, petites planètes, courants, marées, la gravité, ni les trajets de plateformes : un trésor gardé atteint seulement par eux serait déclaré hors d'atteinte. En attendant, poser au bout un accès que le contrôle comprend, ou lui apprendre ces objets (`accessOf`).
 - **Jamais livrés, donc une salle d'essai d'abord** : `thorn_wall`, `pendulum`, `cannon`, `boost_pad`, `current`, `tide`, `gravity_zone`, `mini_planet`, `balance`.
 - **Coffres et clés** livrés sont figés dans `LIVRES` (`tools/levelgen/outremonde_om_objets.py`) : à chaque livraison, y copier l'entrée affichée par le générateur avant `--freeze`. `python3 tools/levelgen/outremonde_essai.py` vérifie qu'une salle ajoutée ne déplace rien.
+- **Une salle livrée ne change que par son passage** (`passe`, `a_blanc`, `tools/levelgen/outremonde.py`) : le générateur pose d'abord chaque salle ordinaire telle qu'elle a été livrée, puis n'ouvre un passage ajouté depuis que là où rien d'elle ne gêne — seuls des branches, des éclats et des orbes peuvent se trouver dans la place du passage, et ils y restent ; l'escalier vient à côté. Aucune créature, aucun éclat ne disparaît ni ne bouge. Si aucune place ne convient, la case est refusée (« no way into … »). L'essai et le test « a save of a version released… » échouent dès qu'une créature ou un éclat livré manque ou a bougé (le témoin de chaque version les liste).
+- **Des salles gardées ordinaires pour les coffres et les clés** (`reserver`, `tools/levelgen/outremonde.py`) : coffres et clés d'une livraison ne sont tirés que dans ses salles ordinaires, et un catalogue assez riche n'en laisserait aucune. Dès quatre salles nouvelles, une livraison en garde donc une sur cinq, jamais moins de deux (un coffre et la clé qui l'ouvre), réparties le long du chemin et prises parmi les salles en bout de chemin quand il y en a deux ; jamais une balise (une halte) ni un groupe de cases. Le générateur les nomme (« release N: … rooms kept plain for its chests and keys »). Une livraison de moins de quatre salles n'a ni coffre ni clé. L'essai inscrit douze types de plus et vérifie qu'il reste ces salles, un coffre et une clé.
 - `targets` n'est pas renommé par le générateur : un levier vise une porte, jamais un objet gardé.
 
 ### b) Les ajouts, du plus rentable au moins rentable
@@ -1161,6 +1163,19 @@ depuis chaque passage, une avec `marge=0.7` par chrono, un `K.sans` par serrure,
 les tests C++ sur le monde de l'arbre, où seul celui d'`outremonde_kept.txt` échoue (il attend la livraison) :
 `TMPDIR=$S SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy $S/essai/bin/cosmic_tests "outremonde|formes"` (`arbre` copie aussi
 `cosmic_tests` ; `TMPDIR` : deux suites lancées ensemble effaceraient sinon le même dossier d'utilisateur).
+
+**Juger sa salle dans un monde agrandi.** Dans l'arbre d'essai, agrandir `GRID` (à l'est ou au sud seulement, tant que le repère
+du Seuil n'est pas livré : au nord ou à l'ouest, le camp et les sacs des sauvegardes glisseraient), relancer le générateur de
+l'arbre, puis `cosmic_tests "outremonde: |formes|vif "` depuis `<arbre>/bin`. La référence, mesurée avec une case ajoutée et
+des haltes seules : tout est vert sauf `outremonde_kept.txt lists exactly…` (les noms ne sont figés qu'à la livraison). Avec
+un filtre plus large (`outremonde|formes|vif |pause m`), cinq autres tests sont rouges dans un arbre même avec le monde livré,
+parce qu'ils lisent des fichiers que l'arbre n'a pas : `antichambre: its film` et quatre `pause menu …`. Tout autre rouge
+vient de la salle ajoutée. « vif 3 » imprime les nombres d'un monde pas encore livré au lieu de les exiger. Le contrôle
+d'accès des tests connaît les porteurs d'après leurs données (`withCarriers`, `tests/test_outremonde.cpp`) : tyrolienne et
+bulle à sens unique, du départ à l'arrivée ; trajet droit ou en orbite d'une plateforme mobile ; plateforme au rythme ;
+aiguille d'horloge ; balancier ; tir d'un canon jusqu'à la première roche. Il ne connaît pas encore `path` et `loop` des
+plateformes, la gravité, les petites planètes, les courants ni les marées : un trésor gardé atteint seulement par eux reste
+« hors d'atteinte ». Un magma qui ne monte pas est refusé par « vif 19 ».
 
 ### Les pièges
 
