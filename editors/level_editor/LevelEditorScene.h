@@ -79,7 +79,7 @@ private:
     /// false (nothing changed, `newError_` or a message says why): the id typed is taken, or eight tabs are open.
     bool newLevel(const std::string& id, const std::string& name);
     /// `base`, or « base_2 »… : the id of no level and of no open tab (`number`: 1, 2…).
-    std::string freeLevelId(const std::string& base, int* number = nullptr, int closingDoc = -1) const;
+    std::string freeLevelId(const std::string& base, int* number = nullptr, int closingDoc = -1, bool skipAutosave = false) const;
     /// The empty level of an editor opened without one (written only once saved), under a free id.
     void newUntitled(int closingDoc = -1);  // closingDoc: a tab being closed, whose id is free again
     /// Keyboard and gamepad: the library's chosen item placed at the centre of the view (at its default size), selected.

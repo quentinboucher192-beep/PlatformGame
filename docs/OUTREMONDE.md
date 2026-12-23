@@ -66,7 +66,7 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
 * La **carte** de la pause ne montre que ce qui a déjà été vu, et les salles des régions dont la Carte de région
   a été lue ; une salle cachée reste invisible tant qu'on n'y est pas entré (la caméra reste dans la salle où se
   trouve Nova ; marquer une salle ne découvre plus la bande de sa voisine de droite ni de celle du dessous).
-  Les salles connues seulement par une carte sont **plus pâles** (un voile, `kMapKnownVeil`) et ont leur ligne dans
+  Les salles connues seulement par une carte sont **plus sombres** (un voile, `kMapKnownVeil`) et ont leur ligne dans
   la légende (« Vue sur une carte ») : `ExploredMap::seen` vaut 1 pour ce que Nova a vu, 2 pour ce qu'une carte
   montre (`markKnown`, qui ne touche pas au vu ; `mark` prend la case dès qu'elle y passe). La sauvegarde ne garde
   que le vu (`seenOnly`) : les salles des cartes sont redites à chaque visite depuis la clé `cartes`.

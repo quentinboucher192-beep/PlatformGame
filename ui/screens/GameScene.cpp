@@ -1346,7 +1346,7 @@ void GameScene::finirEssai() {
     ended_ = true;
     g_.progression.outremondeTutorial = "finished";  // before the film: the game closed during it loses nothing
     g_.progression.save();
-    // No fade: the film closed and the Seuil set in the same turn, the trial never shows again (an outro skipped has no black).
+    // No fade to the Seuil; under the closing film, render() paints black (an outro skipped has no black of its own).
     outremondefilm::play(g_, [&g = g_] { g.app.switchScene(makeSeuil(g), 0.0f); });
 }
 
@@ -2343,6 +2343,11 @@ void GameScene::render(float alpha) {
         drawPreroll();  // 2.95: « Préparation de la startpos… »
         return;
     }
+    if (ended_ && opt_.outremondeEssai && world_->state() == WorldState::Completed) {
+        // L'Antichambre finished: black under its film while it closes (an outro skipped has no black of its own).
+        r.fillRect({0, 0, static_cast<float>(r.width()), static_cast<float>(r.height())}, {0, 0, 0, 255});
+        return;
+    }
     // A world that waits (a card, a story, a choice) is shown where it stopped: no interpolation
     // between its last two steps, which would make it tremble at a high frame rate.
     if (worldStill_) alpha = 1.0f;
@@ -2965,7 +2970,7 @@ void GameScene::outremondeMaps() {
     if (!omPartie_) return;
     for (const outremonde::Room& r : omLayout_.rooms)
         if (r.kind != "cachee" && std::find(omPartie_->etat.cartes.begin(), omPartie_->etat.cartes.end(), r.region) != omPartie_->etat.cartes.end())
-            explored_.markKnown(r.rect);  // paler on the map until she goes there
+            explored_.markKnown(r.rect);  // darker on the map until she goes there
 }
 
 void GameScene::outremondeEvent(const std::string& source, const std::string& trigger) {
