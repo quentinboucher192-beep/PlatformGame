@@ -37594,7 +37594,7 @@
    ]
   },
   {
-   "fr": "Elle attend dans un sanctuaire de ce monde.",
+   "fr": "Elle attend quelque part dans ce monde.",
    "where": [
     "ui/screens/OutremondePouvoirs.cpp"
    ]
@@ -81227,7 +81227,7 @@
    ]
   },
   {
-   "fr": "Outremonde : les friandises stellaires de l'Épicerie font monter le niveau du rôle du compagnon (10 niveaux) — plus souvent, plus loin, plus fort",
+   "fr": "Outremonde : les friandises stellaires de l'Épicerie font monter le niveau du rôle du compagnon — il agit plus souvent, plus loin ou plus fort selon son rôle ; les éclats du monde d'aujourd'hui mènent jusqu'au niveau 7 sur 10, et Ondine, qui porte, n'a pas de niveau",
    "where": [
     "data/news/changelog.json"
    ]

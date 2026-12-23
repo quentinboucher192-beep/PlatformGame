@@ -116,6 +116,9 @@ public:
     void outremondeOrder(uint32_t command);
     /// The visit is about to be made again (a life lost, a stone of return): a screen over the game closes itself.
     bool outremondeLeaving() const;
+    const Rect& companionBadge() const { return omCompanionBadge_; }  // étape 5: where it was drawn (empty: none)
+    const Rect& companionBadgeNova() const { return omBadgeNova_; }   // … and where Nova was on the screen then
+    OutremondeCompanions& outremondeCompanions() { return omCompanions_; }
     const FormesHud& formesHud() const { return omFormes_; }  // étape 3: the badge and the wheel, as drawn
     FormesHud& formesHud() { return omFormes_; }
     /// Where the arrows towards the boss and the enemies out of view were drawn last (tests; empty: not drawn).
@@ -299,7 +302,7 @@ private:
     int omRoom_ = -1;
     std::string omRegion_;
     OutremondeCompanions omCompanions_;  // étape 5: the companion at work there (its role, its badge)
-    Rect omCompanionBadge_;
+    Rect omCompanionBadge_, omBadgeNova_;
     void outremondePrepare();
     void outremondeStart();
     void outremondeEvent(const std::string& source, const std::string& trigger);

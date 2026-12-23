@@ -80,6 +80,7 @@ void drawOutremondePouvoirs(GameServices& g, GameScene& game, PauseMenu& menu, O
 
     // One stop a row: ← → inside it, ↑ ↓ from a row to the next (the column kept); the mouse chooses what it is over.
     int clicked = -1;
+    bool focus = false;  // the grid has the focus: only then does the confirm key act on a cell
     for (int r = 0; r < rows; ++r) {
         const std::string id = "pouv" + std::to_string(r);
         menu.stop(id, true);
@@ -87,6 +88,7 @@ void drawOutremondePouvoirs(GameServices& g, GameScene& game, PauseMenu& menu, O
         const Rect rowRect{gx, gy + r * (cell + cg), inRow * cell + (inRow - 1) * cg, cell};
         const bool act = ui.hotspot(id, rowRect);
         if (!ui.focused(id)) continue;
+        focus = true;
         int col = std::min(v.choisi % cols, inRow - 1);
         if (const int to = std::clamp(col + menu.choiceStep(id), 0, inRow - 1); to != col) {
             col = to;
@@ -134,7 +136,7 @@ void drawOutremondePouvoirs(GameServices& g, GameScene& game, PauseMenu& menu, O
     if (c.rang < 0) {
         ligne(ui, "Tablette endormie", {area.x, y + nameH * 0.5f}, nfs, area.w, dim, FontFace::Bold);
         y += nameH;
-        ligne(ui, "Elle attend dans un sanctuaire de ce monde.", {area.x, y + lineH * 0.5f}, dfs, area.w, dim);
+        ligne(ui, "Elle attend quelque part dans ce monde.", {area.x, y + lineH * 0.5f}, dfs, area.w, dim);
         return;
     }
     const PowerDefinition& def = *c.def;
@@ -165,7 +167,7 @@ void drawOutremondePouvoirs(GameServices& g, GameScene& game, PauseMenu& menu, O
         ligne(ui, "Ce sera fait dès que possible : pieds au sol, aucun pouvoir en cours.", at, dfs, area.w, ui.theme().warm);
     } else if (!porte && slots > 0 && static_cast<int>(p->equipes.size()) >= slots) {
         ligne(ui, "Tous tes emplacements sont pris : retire d'abord un pouvoir.", at, dfs, area.w, ui.theme().warm);
-    } else {
+    } else if (focus) {
         const float kh = lineH * 0.9f;
         const float kw = Glyphs::drawAction(ui, Action::MenuConfirm, at, kh) + gap;
         ligne(ui, porte ? "Retirer" : "Équiper", {at.x + kw, at.y}, dfs, area.w - kw, porte ? dim : kOr);

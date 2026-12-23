@@ -478,9 +478,12 @@ void CompanionRoles::scout(Worker& k, GameWorld& w, const Layout& layout, const 
         k.sense = Worker::Sense::Nothing;
         return;
     }
+    // The same place again (a wall she cannot break yet): its rings and its arrow, in silence — said once, not every turn.
+    const bool again = k.sense == best->kind && k.senseAt.x == best->at.x && k.senseAt.y == best->at.y;
     k.sense = best->kind;
     k.senseAt = best->at;
     k.senseLeft = k.tune.lasting;
+    if (again) return;
     did(k, best->at);
     w.playSound("sounds/story_glow.wav", k.pos, 0.5f, 1.3f);
 }

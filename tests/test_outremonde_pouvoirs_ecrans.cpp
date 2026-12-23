@@ -237,6 +237,9 @@ TEST_CASE("outremonde pouvoirs écrans: the tab at the keyboard, the mouse and t
     v.app.runFrames(5);
     for (int i = 0; i < 3; ++i) v.press(SDL_SCANCODE_E, SDLK_E);
     CHECK(PauseMenu::drawnLast() && PauseMenu::drawnLast()->tab() == 3);
+    // The focus is still on « Reprendre »: Entrée would resume, so no key is announced for the grid yet.
+    CHECK(v.lit("Dash"));
+    CHECK(!v.lit("Retirer"));
     CHECK(v.descendre("pouv0"));
     const float t = v.w().time();
     // The first cell: the Dash, carried — « Retirer ». Entrée puts it away, Entrée puts it on again.
@@ -256,7 +259,7 @@ TEST_CASE("outremonde pouvoirs écrans: the tab at the keyboard, the mouse and t
     // → again: a tablet still asleep — no name of a power, no order.
     v.press(SDL_SCANCODE_RIGHT, SDLK_RIGHT);
     CHECK(v.lit("Tablette endormie"));
-    CHECK(v.lit("Elle attend dans un sanctuaire de ce monde."));
+    CHECK(v.lit("Elle attend quelque part dans ce monde."));
     {
         const std::vector<Dessin> tous = v.image();
         const auto [from, to] = PauseMenu::drawnLast()->textRange();
@@ -416,7 +419,7 @@ TEST_CASE("outremonde pouvoirs écrans: the tab measured — 0, 1, 4, 5 and ever
     CHECK(v.lit("powers found"));
     v.press(SDL_SCANCODE_RIGHT, SDLK_RIGHT);
     CHECK(v.lit("Sleeping tablet"));
-    CHECK(v.lit("It is waiting in a sanctuary of this world."));
+    CHECK(v.lit("It is waiting somewhere in this world."));
     v.fermer();
     // … every power, every answer: nothing left in French (the audit of --i18n-audit, docs/I18N.md).
     v.p().trouves = tous;

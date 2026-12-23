@@ -1,5 +1,9 @@
 #include "ui/screens/OutremondeCompagnons.h"
 
+#include "engine/core/I18n.h"
+#include "engine/rendering/Renderer.h"
+#include "game/gameplay/HudFade.h"
+
 #include <algorithm>
 #include <cmath>
 #include <format>
@@ -22,6 +26,29 @@ using outremonde::Role;
 using outremonde::Worker;
 
 namespace {
+/// A sentence of the game with a companion's name in it (its first slot): the model in the language in use, the name as
+/// its player wrote it — never translated (« Clé » is not « Key ») —, each other text translated whole, by itself (cut
+/// with the rest, « Crache des braises sur l'ennemi… » read « … sur … » as a model). The model is translated with a
+/// number in each slot (a part every model accepts), then the slots are filled; drawn as it stands (i18n::keep).
+[[maybe_unused]] std::string slotText(const std::string& s) { return i18n::tr(s); }
+std::string slotText(const char* s) { return i18n::tr(s); }
+std::string slotText(int n) { return std::to_string(n); }
+
+template <class... A>
+std::string say(std::string_view model, const std::string& name, const A&... a) {
+    const std::vector<std::string> parts{name, slotText(a)...};
+    std::string fr(model);
+    const auto stand = [](size_t i) { return std::to_string(90817260 + i); };
+    for (size_t i = 0; i < parts.size(); ++i) {
+        const std::string slot = "{" + std::to_string(i) + "}";
+        if (const size_t at = fr.find(slot); at != std::string::npos) fr.replace(at, slot.size(), stand(i));
+    }
+    std::string out = i18n::tr(fr);
+    for (size_t i = 0; i < parts.size(); ++i)
+        if (const size_t at = out.find(stand(i)); at != std::string::npos) out.replace(at, stand(i).size(), parts[i]);
+    return i18n::keep(std::move(out));
+}
+
 
 constexpr const char* kSheet = "animations/outremonde_compagnons.json";
 constexpr float kPi = 3.14159265f;
@@ -77,7 +104,11 @@ void OutremondeCompanions::start(GameWorld& w, const Companion& c, bool shown, o
     w.blowGuard = [this, &w](Player& p, const DamageInfo& d) { return roles_.guard(w, p, d); };
     const Worker& k = roles_.workers().front();
     if (const outremonde::RoleInfo* info = k.role != Role::None ? outremonde::roleOf(k.species) : nullptr)
-        w.hint(std::format("{} · {} : {}", name_, info->name, info->text), 6.0f);
+        {
+        // Its name as written, its role and what it does translated whole, each by itself; the colon of the language.
+        const char* colon = i18n::language() == Language::French ? " : " : ": ";
+        w.hint(i18n::keep(name_ + " · " + i18n::tr(info->name) + colon + i18n::tr(info->text)), 6.0f);
+    }
 }
 
 bool OutremondeCompanions::feed(outremonde::Save& save, std::string& avis) {
@@ -85,7 +116,7 @@ bool OutremondeCompanions::feed(outremonde::Save& save, std::string& avis) {
     const outremonde::RoleInfo* own = species_.empty() ? nullptr : outremonde::roleOf(species_);
     // A role still waiting (the Mirage) has no level to gain, nor the one a level changes nothing to (the « Porteuse »).
     if (k && own && own->inService && k->role == Role::Porteuse) {
-        avis = std::format("Le rôle de {} n'a pas de niveau : garde la friandise pour un autre compagnon.", name_);
+        avis = say("Le rôle de {0} n'a pas de niveau : garde la friandise pour un autre compagnon.", name_);
         return false;
     }
     if (!k || k->role == Role::None || !own || !own->inService) {
@@ -94,15 +125,16 @@ bool OutremondeCompanions::feed(outremonde::Save& save, std::string& avis) {
     }
     const int before = save.companions.level(species_);
     if (save.companions.feed(species_, 1) < 1) {
-        avis = std::format("{} est déjà au niveau {}.", name_, outremonde::kMaxRoleLevel);
+        avis = say("{0} est déjà au niveau {1}.", name_, outremonde::kMaxRoleLevel);
         return false;
     }
     const int level = save.companions.level(species_);
     if (level > before) {
         roles_.setLevel(species_, level);
-        avis = std::format("{} passe au niveau {} !", name_, level);
+        avis = say("{0} passe au niveau {1} !", name_, level);
     } else {
-        avis = std::format("{} se régale : encore {} avant le niveau {}.", name_, save.companions.treatsToNext(species_), level + 1);
+        const int left = save.companions.treatsToNext(species_), next = level + 1;
+        avis = say("{0} se régale : encore {1} avant le niveau {2}.", name_, left, next);
     }
     return true;
 }
@@ -122,8 +154,7 @@ void OutremondeCompanions::update(GameWorld& w, float dt) {
         if (std::find(told_.begin(), told_.end(), key) != told_.end()) continue;
         told_.push_back(key);
         const std::string who = k.species == roles_.workers().front().species ? name_ : std::string(Companion::speciesOf(k.species).defaultName);
-        w.hint(k.sense == Worker::Sense::HiddenRoom ? std::format("{} flaire une salle cachée dans les environs.", who)
-                                                    : std::format("{} a repéré un mur à briser.", who),
+        w.hint(k.sense == Worker::Sense::HiddenRoom ? say("{0} flaire une salle cachée dans les environs.", who) : say("{0} a repéré un mur à briser.", who),
                4.0f);
     }
 }
@@ -144,7 +175,7 @@ void OutremondeCompanions::drawWorld(Renderer& r, ResourceManager& res, const Ga
         switch (k.role) {
             case Role::Soigneur: fx(r, res, view, "heal", k.sinceAct, nova + Vec2{0.0f, -p.box.h * 0.2f}, 52.0f); break;
             case Role::Gardien:
-                if (k.ready()) fx(r, res, view, "guard", t_, nova, std::max(p.box.w, p.box.h) * 1.45f, 0.0f, 0.75f);
+                if (k.ready() && p.alive() && p.state() != PlayerState::Hidden) fx(r, res, view, "guard", t_, nova, std::max(p.box.w, p.box.h) * 1.45f, 0.0f, 0.75f);
                 fx(r, res, view, "parry", k.sinceAct, nova, std::max(p.box.w, p.box.h) * 1.6f);
                 break;
             case Role::Lourd:
@@ -186,9 +217,9 @@ void OutremondeCompanions::pause(PauseMenu& menu) const {
     const outremonde::RoleInfo* info = k.role != Role::None ? outremonde::roleInfo(k.role) : nullptr;
     if (!info || menu.room() < menu.sectionHeight() * 2.4f) return;  // its title and a line of text, or nothing
     if (k.role == Role::Porteuse)
-        menu.section("Compagnon", std::format("{} · {}", name_, info->name));  // her role has no level
+        menu.section("Compagnon", say("{0} · {1}", name_, info->name));  // her role has no level
     else
-        menu.section("Compagnon", std::format("{} · {} · niveau {}", name_, info->name, k.level));
+        menu.section("Compagnon", say("{0} · {1} · niveau {2}", name_, info->name, k.level));
     menu.text(info->text, 2);
 }
 
@@ -224,18 +255,34 @@ std::string OutremondeCompanions::stateText(const Worker& k) {
     return std::format("{} s", static_cast<int>(std::ceil(k.cooldown)));
 }
 
-Rect OutremondeCompanions::drawHud(UIContext& ui, ResourceManager& res, const std::vector<Rect>& taken) {
+Rect OutremondeCompanions::placeHud(const UIContext& ui, const std::vector<Rect>& taken) {
+    const float w = ui.s(400), h = ui.s(54) + 2 * ui.s(9), m = ui.s(14), gap = ui.s(8);
+    // A fixed place, the bottom right corner (the form's badge has the left one). Where a block of the HUD stands there
+    // (moved by its player), it slides along the bottom, to the left — never up, into the band Nova stands in.
+    Rect box{ui.screenW() - w - m, ui.screenH() - h - m, w, h};
+    for (int pass = 0; pass < 8; ++pass) {
+        const Rect* hit = nullptr;
+        for (const Rect& t : taken)
+            if (t.w > 0.0f && t.h > 0.0f && t.intersects(box) && (!hit || t.x < hit->x)) hit = &t;
+        if (!hit) return box;
+        box.x = hit->x - w - gap;
+        if (box.x < m) break;
+    }
+    // No room on the left: its corner (the blocks of the HUD keep off the place it had, GameScene).
+    return {ui.screenW() - w - m, ui.screenH() - h - m, w, h};
+}
+
+Rect OutremondeCompanions::drawHud(UIContext& ui, ResourceManager& res, const std::vector<Rect>& taken, const Rect& nova) {
     if (!roles_.active()) return {};
     const Worker& k = roles_.workers().front();
     const outremonde::RoleInfo* info = k.role != Role::None ? outremonde::roleInfo(k.role) : nullptr;
     if (!info) return {};  // a companion without a role in service: it only follows
     const float pad = ui.s(9), icon = ui.s(54), gap = ui.s(12);
-    const float w = ui.s(400), h = icon + 2 * pad;
-    Rect box{(ui.screenW() - w) * 0.5f, ui.screenH() - h - ui.s(14), w, h};
-    // Above whatever stands at the bottom of the screen (the HUD's blocks), one after the other.
-    for (int pass = 0; pass < 4; ++pass)
-        for (const Rect& t : taken)
-            if (t.w > 0.0f && t.h > 0.0f && t.intersects(box)) box.y = t.y - h - ui.s(6);
+    const Rect box = placeHud(ui, taken);
+    // Nova behind it (the camera held at a room's edge): it fades as the blocks of the HUD do, never opaque over her.
+    hudFade_ = HudFade::step(hudFade_, HudFade::hides(box, nova), std::clamp(t_ - hudAt_, 0.0f, 0.1f));
+    hudAt_ = t_;
+    DrawGroup faded(ui.r(), hudFade_);
     ui.r().fillRoundedRect(box, ui.s(10), Color{12, 10, 29, 215});
     ui.r().drawRoundedRect(box, ui.s(10), Color{46, 40, 88, 255}, 1.0f);
     std::shared_ptr<Texture> tex;
@@ -247,7 +294,7 @@ Rect OutremondeCompanions::drawHud(UIContext& ui, ResourceManager& res, const st
     const float tx = box.x + pad + icon + gap, room = box.right() - pad - tx;
     const float nameSize = 22.0f, stateSize = 17.0f;
     const std::string title =
-        k.role == Role::Porteuse ? std::format("{} · {}", name_, info->name) : std::format("{} · {} · niv. {}", name_, info->name, k.level);
+        k.role == Role::Porteuse ? say("{0} · {1}", name_, info->name) : say("{0} · {1} · niv. {2}", name_, info->name, k.level);
     const float titleSize = ui.fitFont(title, FontFace::Body, nameSize, room, 0.7f);  // smaller before it is cut
     ui.label(ui.elide(title, FontFace::Body, titleSize, room), {tx, box.y + pad}, titleSize, ui.theme().text);
     const float barW = std::floor(room * 0.4f), barH = ui.s(9);
