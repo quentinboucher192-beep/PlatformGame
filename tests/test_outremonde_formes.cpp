@@ -1978,10 +1978,10 @@ TEST_CASE("formes: in the game — Mini won during a visit: kept at once, told a
             int withArrow = 0;
             bool onBadge = false, moved = false;
             for (int i = 0; i < 90; ++i) {
-                if (Enemy* far = w->findEnemy(uid); far && far->alive()) {  // held there, whatever the ground does
-                    far->box.x = p.box.x - 1500.0f;
-                    far->box.y = p.box.y + 1100.0f;
-                    far->vel = {};
+                if (Enemy* away = w->findEnemy(uid); away && away->alive()) {  // held there, whatever the ground does
+                    away->box.x = p.box.x - 1500.0f;
+                    away->box.y = p.box.y + 1100.0f;
+                    away->vel = {};
                 }
                 app.runFrames(1);
                 if (!game->enemyArrowsDrawn().empty()) ++withArrow;
@@ -1995,10 +1995,10 @@ TEST_CASE("formes: in the game — Mini won during a visit: kept at once, told a
             // The wheel open: no arrow under it, and an invitation's banner keeps off its parchment.
             click(game->formesHud().badge().center());
             for (int i = 0; i < 6; ++i) {
-                if (Enemy* far = w->findEnemy(uid); far && far->alive()) {
-                    far->box.x = p.box.x - 1500.0f;
-                    far->box.y = p.box.y + 1100.0f;
-                    far->vel = {};
+                if (Enemy* away = w->findEnemy(uid); away && away->alive()) {
+                    away->box.x = p.box.x - 1500.0f;
+                    away->box.y = p.box.y + 1100.0f;
+                    away->vel = {};
                 }
                 app.runFrames(1);
             }
@@ -2018,7 +2018,7 @@ TEST_CASE("formes: in the game — Mini won during a visit: kept at once, told a
             CHECK(std::any_of(avoid.begin(), avoid.end(), [&](const Rect& r) { return r == game->formesHud().badge(); }));
             CHECK(p.forme() == Forme::Mini);
             CHECK(Save::load().formes.current == Forme::Mini);
-            if (Enemy* far = w->findEnemy(uid)) far->kill(*w);
+            if (Enemy* away = w->findEnemy(uid)) away->kill(*w);
             g.settings.gameplay.enemyArrowReach = reachWas;
             g.settings.gameplay.enemyArrows = arrowsWas;
             app.runFrames(30);

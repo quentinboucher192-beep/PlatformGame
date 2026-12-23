@@ -3133,8 +3133,9 @@ void GameScene::outremondeFormes(bool atOnce) {
 bool GameScene::outremondeAnnonce() const {
     // One at a time, never over another title (« VAINCU », a region's name, « Plus de vies »): it waits for its end.
     // … nor while the messages are not drawn (« Mode concentré », the wheel of the forms open): it would be used up unseen.
+    // … nor while Nova falls (the world stays « Playing » for the 1.1 s of it): the visit is made again right after, unread.
     if (!world_ || world_->state() != WorldState::Playing || world_->cinematic().active() || omAgain_ || ended_ || !messagesVisible(g_.settings.gameplay) ||
-        world_->player().formes().wheel)
+        world_->player().formes().wheel || !world_->player().alive())
         return false;
     const auto& shown = world_->messages();
     return std::none_of(shown.begin(), shown.end(), [](const WorldMessage& m) {

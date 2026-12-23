@@ -77209,6 +77209,12 @@
    ]
   },
   {
+   "fr": "Niveaux de la communauté : un niveau qui contient un objet réservé à l'Outremonde est refusé.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Niveaux différents à finir",
    "where": [
     "server/site/events.js"
@@ -81191,7 +81197,25 @@
    ]
   },
   {
+   "fr": "Outremonde : bestiaire — après un clic à la souris, le premier appui d'une touche ou de la manette déplace de nouveau le choix dans la grille.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : bestiaire — une créature rencontrée juste avant de perdre une vie ou de recommencer se dévoile toujours à la pause suivante.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : carte de la pause — les salles connues seulement par une Carte de région sont plus sombres, avec leur ligne dans la légende, jusqu'à ce que Nova y entre.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : carte de la pause — les salles d'une Carte de région lue dans une version précédente sont elles aussi plus sombres jusqu'à ce que Nova y entre.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -81263,6 +81287,12 @@
    ]
   },
   {
+   "fr": "Outremonde : la pastille « Forme » ne saute plus quand la flèche d'un ennemi passe près d'elle.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : La Ramure repousse les créatures quand une plaque se brise ; La Rancune marque celle qui a frappé — battue à temps, elle rend la plaque. La lave, les liquides mortels et les chutes ignorent l'armure",
    "where": [
     "data/news/changelog.json"
@@ -81294,6 +81324,12 @@
   },
   {
    "fr": "Outremonde : le vif — chaque créature vaincue et chaque salle découverte remplit une barre en haut de l'écran, sous les vies ; pleine, elle donne un vif. Une espèce battue en boucle rapporte de moins en moins : une salle nouvelle la repose",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : les cartes de l'Antichambre « Un seul grand monde » et « Ton sac » ont leurs dessins animés — et l'essai dit quand il reprend du début.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -81365,6 +81401,12 @@
    ]
   },
   {
+   "fr": "Outremonde : un pouvoir réglé sur la touche de la roue des formes le dit à l'arrivée et renvoie à « Pause > Touches de ce niveau ».",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : un pouvoir trouvé l'est pour toujours, même avec quatre pouvoirs déjà portés — la tablette ne demande plus lequel remplacer, et l'onglet montre aussi les tablettes encore endormies",
    "where": [
     "data/news/changelog.json"
@@ -81372,6 +81414,12 @@
   },
   {
    "fr": "Outremonde : un sac de 24 cases dans la pause (déplacer, empiler, trier, utiliser) et un objet rapide en jeu avec Haut + Interagir ; les éclats sont la monnaie",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : une forme gagnée est toujours annoncée, même si Nova tombe pendant « VAINCU » ou si le jeu est quitté avant — la visite suivante l'annonce.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -100300,6 +100348,24 @@
    "fr": "Roue des formes (Outremonde)",
    "where": [
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Roue des formes : la touche tenue pendant un coup ou un dash ne sonne plus comme un refus, la roue s'ouvre dès qu'elle le peut.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Roue des formes : les textes de la pastille et de la roue restent lisibles en 1280×720.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Roue des formes : une direction tenue l'emporte sur le pointeur de la souris resté sur un disque.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
