@@ -1167,9 +1167,14 @@ void GameWorld::onEnemyKilled(Enemy& e) {
     for (size_t i = 0; i < pendingEnemies_.size(); ++i) vanish(*pendingEnemies_[i]);
     // Splitting enemies (slimes) leave smaller ones behind (a minion's belong to its summoner).
     if (!e.vanishing && e.def().deathSpawnCount > 0 && !e.def().deathSpawnId.empty() && e.def().deathSpawnId != e.def().id) {
-        particles_.emit("split_splash", e.center(), 1.0f);
-        particles_.emit("slime_splat", e.center(), 1.0f);
-        playSound("sounds/slime_split.wav", e.center(), 0.9f);
+        if (e.def().family == EnemyFamily::Heavy) {  // an urn that breaks, not a slime (its death sound is enough)
+            particles_.emit("rock_shatter", e.center(), 1.0f);
+            particles_.emit("burrow_dirt", e.box.bottomCenter(), 1.0f);
+        } else {
+            particles_.emit("split_splash", e.center(), 1.0f);
+            particles_.emit("slime_splat", e.center(), 1.0f);
+            playSound("sounds/slime_split.wav", e.center(), 0.9f);
+        }
         SpawnerScope spawning(*this, &e);  // 2.112: its children's streams come from its own
         for (int i = 0; i < e.def().deathSpawnCount; ++i) {
             float side = (i % 2 == 0) ? -1.0f : 1.0f;

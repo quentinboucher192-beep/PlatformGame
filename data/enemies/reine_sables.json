@@ -305,7 +305,7 @@
         "cooldownMultiplier": 0.76,
         "combo": 2,
         "telegraphMultiplier": 1.22,
-        "enterText": "La Reine perce la voûte : tout le désert redescend !",
+        "enterText": "La voûte se fend : si tu t'éloignes, le désert te tombe dessus !",
         "lightColor": "#ffd69a"
       }
     ]
