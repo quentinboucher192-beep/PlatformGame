@@ -671,6 +671,24 @@ TEST_CASE("outremonde bestiaire 4: a meeting in the real game loop — awake, on
                 if (f.def->id == "aieule_racine") CHECK(f.vue && !f.vaincu);
         }
     }
+    // Met, then the visit made again before any pause (a life lost, « Recommencer »): still new in the next one, once.
+    {
+        Enemy* p = v.w().spawnEnemy(std::string("phyllie"), v.w().player().box.center() + Vec2{40.0f, -20.0f}, false, "essai3");
+        CHECK(p != nullptr);
+        for (int i = 0; i < 20 && !v.vues().contains("phyllie"); ++i) v.app.runFrames(1);
+        CHECK(v.vues().contains("phyllie"));
+        GameScene* avant = v.game;
+        avant->restart();
+        for (int i = 0; i < 60 && v.app.topScene() == avant; ++i) v.app.runFrames(5);
+        v.app.runFrames(20);
+        v.game = dynamic_cast<GameScene*>(v.app.topScene());
+        CHECK(v.game && v.game != avant && v.game->world());
+        if (!v.game) return;
+        CHECK(v.vues().contains("phyllie"));
+        const std::set<std::string> neuves = v.game->outremondePrendreNeuves();
+        CHECK(neuves.contains("phyllie"));
+        CHECK(v.game->outremondePrendreNeuves().empty());
+    }
     // Kept at the next visit; nothing is « new » there (memory only).
     v.sortir();
     v.entrer();

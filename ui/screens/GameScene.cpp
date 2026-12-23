@@ -1364,6 +1364,7 @@ void GameScene::restart() {
         PlayOptions o;
         o.level = opt_.level;  // as built (the save is applied to level_ only): the file is not read again at each fall
         o.outremonde = true;
+        o.outremondeNeuves = omNeuves_;  // the bestiary: still to be shown in the pause of the visit made again
         if (opt_.outremondeEssai)  // the doors before the balise close again: back to it only, else the trial starts afresh
             o.outremondeEssai = std::make_shared<const outremonde::Save>(
                 omPartie_ && omPartie_->suite() == outremonde::Partie::Suite::Balise && !omSave_.balise.empty() ? omSave_ : outremonde::Save::essai());
@@ -2905,6 +2906,9 @@ void GameScene::outremondePrepare() {
     // A real visit on a save of before the bestiary: the creatures of the rooms visited are known (not « new »: no
     // unveiling). Written with the next thing found; found again the same way until then.
     if (!opt_.outremondeEssai && opt_.level) outremonde::reprendreVues(omSave_, g_.content, *opt_.level);
+    for (const std::string& id : opt_.outremondeNeuves)  // met in the visit before this one, not yet shown
+        if (omSave_.vues.contains(id)) omNeuves_.insert(id);
+    opt_.outremondeNeuves.clear();
     const outremonde::Start st = outremonde::apply(level_, omSave_);
     opt_.spawn = st.spawn;
     omHearts_ = st.hearts;
