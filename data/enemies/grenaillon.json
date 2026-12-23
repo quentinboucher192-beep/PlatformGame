@@ -1,0 +1,110 @@
+{
+  "format": "cosmic.enemy",
+  "id": "grenaillon",
+  "name": "Grenaillon",
+  "description": "Un long cloporte de fer qui garde les conduits bas : il crache une bille d'acier qui ricoche jusqu'à toi.",
+  "family": "ground",
+  "animation": "animations/grenaillon.json",
+  "size": [
+    20,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 1,
+  "speed": 30,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 0.5,
+  "detectionRange": 180,
+  "attackRange": 145,
+  "loseRange": 240,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 84,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "bille_folle",
+      "name": "Bille folle",
+      "type": "projectile",
+      "damage": 1,
+      "range": 150,
+      "telegraph": 0.7,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 24,
+      "projectile": "bille",
+      "projectileSpeed": 58,
+      "gravity": 420,
+      "bounces": 6,
+      "count": 1,
+      "spread": 0,
+      "projectileRadius": 4,
+      "origin": [
+        13,
+        -9
+      ],
+      "knockback": 160,
+      "hitEffect": "block_sparks",
+      "sound": "sounds/enemy_shoot.wav"
+    },
+    {
+      "id": "ruade",
+      "name": "Ruade",
+      "type": "melee",
+      "damage": 1,
+      "range": 22,
+      "telegraph": 0.4,
+      "active": 0.15,
+      "recover": 0.6,
+      "cooldown": 1.6,
+      "telegraphAnim": "telegraph_ruade",
+      "attackAnim": "ruade",
+      "knockback": 210
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.5,
+    "melee": 0.75
+  },
+  "rewards": {
+    "score": 260,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.5
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.2
+      }
+    ]
+  },
+  "light": {
+    "color": "#6fc4ff",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/shield_block.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "conduits"
+}

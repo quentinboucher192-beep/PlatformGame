@@ -6,17 +6,21 @@
 // visit (GameWorld::outremonde) and stepped with it: every choice of the player reaches it through the input of a step
 // (InputFrame::command, game/outremonde/Commande.h), never from the interface alone.
 
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
 #include "game/outremonde/Commande.h"
 #include "game/outremonde/Objets.h"
 #include "game/outremonde/Outremonde.h"
+#include "game/outremonde/Vif.h"
 
 namespace cosmic {
+class Enemy;
 class GameWorld;
 }
 
@@ -120,10 +124,40 @@ public:
     /// The chest open in front of Nova (étape 4), none in this step.
     Conteneur* coffreOuvert = nullptr;
 
+    // ------------------------------------------------------------------ the vif and the armours (written in Vif.cpp)
+    Vif vif;  // what the save keeps of it (Save::vif)
+    /// A save from before the vif: the rooms entered and the guardians beaten are paid, once. `bati`: the level as built.
+    void reprendreVif(GameWorld& w, const LevelData& bati, const std::set<std::string>& visitees, const std::set<std::string>& pris);
+    /// A creature is beaten (GameWorld::onEnemyKilled).
+    void victime(GameWorld& w, const Enemy& e);
+    /// A blow on Nova (Player::hurt): what is left of it for the hearts.
+    int prendCoup(GameWorld& w, int degats);
+    /// Nova hurt a creature (GameWorld::noteEnemyDamaged).
+    void coupPorte(GameWorld& w, const Enemy& e);
+    int prixVif(Commande k) const;
+    /// Why this order would be refused ("": accepted): the order and the panel ask the same function.
+    std::string refusVif(const GameWorld& w, Commande k) const;
+    bool presBalise(const GameWorld& w) const;
+    /// The plates that would take a blow now, in the form Nova is in.
+    int plaquesVisibles(const GameWorld& w) const;
+    uint32_t marque() const { return marque_; }
+    float marqueReste() const { return static_cast<float>(marqueReste_) / 120.0f; }
+    int marqueCoups() const { return coups_; }
+    const VifVue& vue() const { return vue_; }
+    /// The notices given once for all, kept until the scene shows them (never while the messages are not drawn).
+    const std::vector<std::string>& avisGardes() const { return avisGardes_; }
+    /// The first one was shown.
+    void avisGardeMontre();
+
 private:
     bool utiliser(GameWorld& w, uint8_t conteneur, int slot);
     bool acheter(GameWorld& w, int boutique, int article);
+    /// A region's map shows something: the region holds more than one room that is not hidden.
+    bool aMontrer(const std::string& region) const;
     void dire(GameWorld& w, const std::string& text, float duration = 2.6f);
+    /// The answer to an order given many times on a screen that stops the world: the messages do not age there, so it
+    /// takes the place of the answer before.
+    void repondre(GameWorld& w, const std::string& text);
     void mort(GameWorld& w);
     void regleCoeurs(GameWorld& w);
     void regleSac();
@@ -136,6 +170,7 @@ private:
     bool modifie_ = false;
     std::string avis_;
     int avisCompte_ = 0;
+    std::string reponse_;   // the last one of repondre()
     int receptacles_ = 0;   // crystal hearts taken, this visit's included
     int bonusAttendu_ = 0;  // Player::bonusHealth as set at the last step
     int eclatsVus_ = 0;     // RunStats::shards at the last step
@@ -146,6 +181,26 @@ private:
     int bonus_ = 0;         // slots lent to the bag (not saved: whoever lends them says so at each visit)
     int boutique_ = -1;
     float boutiqueA_ = -1.0f;  // world time she was last seen there
+
+    // The vif (Vif.cpp). Its state here is the visit's only, never saved.
+    void demarrerVif(GameWorld& w);
+    void apresPasVif(GameWorld& w);
+    void ordreVif(GameWorld& w, Commande k);
+    void garderAvis(const std::string& text);
+    void gagnerPoints(GameWorld& w, int n, int tarif, const Vec2* ou);
+    void reposer();
+    void souffler(GameWorld& w);
+    void rendrePlaque(GameWorld& w);
+    int salle_ = -1;            // the last room Nova was in
+    bool depuisSeuil_ = false;  // the visit started at the Seuil: its balise repairs nothing
+    std::string baliseVue_;
+    bool souffle_ = false;      // the Ramure's gust waits for the end of the step
+    Vec2 souffleOu_{};          // where the plate broke: the Plume may have raised her elsewhere since
+    uint32_t marque_ = 0;       // uid of the creature marked by the Rancune (0: none)
+    int marqueReste_ = 0, coups_ = 0, gardienRepos_ = 0;  // steps left, blows on a guardian, steps before one can be marked again
+    std::array<uint32_t, kGardienCoups> gestes_{};        // the gestures counted during the mark; 0: free
+    std::vector<std::string> avisGardes_;
+    VifVue vue_;
 };
 
 }  // namespace cosmic::outremonde

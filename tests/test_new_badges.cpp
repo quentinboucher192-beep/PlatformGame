@@ -5,6 +5,7 @@
 // Assets by the same rule (data/assets/asset_versions.json, tools/assets/asset_versions.py).
 
 #include <cstdlib>
+#include "CosmicVersion.h"
 #include <functional>
 #include <map>
 #include <set>

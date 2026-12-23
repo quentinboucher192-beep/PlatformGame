@@ -1,0 +1,15 @@
+{
+  "texture": "sprites/projectiles/outremonde_projectiles_sables.png",
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "pivot": [8, 8],
+  "clips": {
+    "note_sel": {"row": 0, "count": 4, "fps": 14, "loop": true},
+    "motte_lourde": {"row": 1, "count": 4, "fps": 14, "loop": true},
+    "jet_sable": {"row": 2, "count": 4, "fps": 14, "loop": true},
+    "bouffee": {"row": 3, "count": 4, "fps": 14, "loop": true},
+    "petale_gypse": {"row": 4, "count": 4, "fps": 14, "loop": true},
+    "jarre": {"row": 5, "count": 4, "fps": 14, "loop": true},
+    "filet_sable": {"row": 6, "count": 4, "fps": 14, "loop": true}
+  }
+}

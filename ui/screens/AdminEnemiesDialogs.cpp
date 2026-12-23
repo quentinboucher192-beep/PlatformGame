@@ -4,6 +4,7 @@
 // an entity published is installed in this game at once (the others download it at their connection).
 
 #include <SDL3/SDL.h>
+#include "CosmicVersion.h"
 #include <SDL3_image/SDL_image.h>
 
 #include <algorithm>

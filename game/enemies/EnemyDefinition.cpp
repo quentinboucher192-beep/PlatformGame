@@ -112,7 +112,10 @@ Json AttackDef::toJson() const {
         if (bounces > 0) j["bounces"] = bounces;  // their shots ricochet (EnemyProjectiles.cpp)
         shot.write(j);
     }
-    if (type == AttackType::Rain) j["rainHeight"] = rainHeight;
+    if (type == AttackType::Rain) {
+        j["rainHeight"] = rainHeight;
+        if (warningEffect != AttackDef{}.warningEffect) j["warningEffect"] = warningEffect;
+    }
     if (type == AttackType::Eruption) {
         j["warningEffect"] = warningEffect;
         j["eruptionEffect"] = eruptionEffect;
@@ -187,6 +190,7 @@ Json AttackDef::toJson() const {
         if (height > 0) j["height"] = height;
         if (arms > 0) j["arms"] = arms;
         if (vulnerability > 0) j["vulnerability"] = vulnerability;
+        if (!look.empty()) j["look"] = look;
     }
     if (isGolemType()) {
         // 2.52, written only for the golem's types (the definitions of before keep their fingerprints).

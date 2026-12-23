@@ -7,6 +7,7 @@
 //    level, their runs are verified from their replays and ranked by the D1 database.
 
 #include <atomic>
+#include "CosmicVersion.h"
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>

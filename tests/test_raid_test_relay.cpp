@@ -6,6 +6,7 @@
 // of an invited player is theirs (never their simulated player's) and their invincibility is applied.
 
 #include <algorithm>
+#include "CosmicVersion.h"
 #include <array>
 #include <chrono>
 #include <cmath>

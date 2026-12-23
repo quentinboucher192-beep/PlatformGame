@@ -1,0 +1,14 @@
+{
+  "texture": "sprites/enemies/cornevent.png",
+  "frameWidth": 48,
+  "frameHeight": 48,
+  "pivot": [24, 48],
+  "clips": {
+    "idle": {"row": 0, "count": 6, "fps": 7, "loop": true},
+    "walk": {"row": 1, "count": 6, "fps": 8, "loop": true, "events": [{"frame": 0, "name": "footstep"}, {"frame": 3, "name": "footstep"}]},
+    "telegraph": {"row": 2, "count": 5, "durations": [0.16, 0.17, 0.18, 0.19, 0.2], "loop": false},
+    "attack": {"row": 3, "count": 6, "fps": 12, "loop": true, "events": [{"frame": 0, "name": "fire"}]},
+    "hurt": {"row": 4, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 5, "count": 7, "fps": 9, "loop": false}
+  }
+}

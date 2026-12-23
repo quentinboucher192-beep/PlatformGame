@@ -1,0 +1,78 @@
+{
+  "format": "cosmic.enemy",
+  "id": "bechon",
+  "name": "Bêchon",
+  "description": "Une petite pelle vivante : elle plonge sous le sable, ressort près de là où tu étais et abat sa pelletée sur qui n'a pas bougé.",
+  "family": "ground",
+  "animation": "animations/bechon.json",
+  "size": [
+    16,
+    21
+  ],
+  "scale": 1.0,
+  "hp": 2,
+  "contactDamage": 1,
+  "speed": 34,
+  "chaseSpeedMultiplier": 1.6,
+  "flying": false,
+  "knockbackResist": 0,
+  "detectionRange": 130,
+  "attackRange": 18,
+  "loseRange": 220,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pelletee",
+      "name": "Pelletée",
+      "type": "melee",
+      "damage": 1,
+      "range": 18,
+      "telegraph": 0.45,
+      "active": 0.15,
+      "recover": 0.5,
+      "cooldown": 1.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 150,
+      "sound": "sounds/burrow.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": true,
+      "cooldown": 3.2,
+      "range": 56
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 90,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.2
+      }
+    ]
+  },
+  "light": {
+    "color": "#08f0e2",
+    "radius": 18
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "sables"
+}

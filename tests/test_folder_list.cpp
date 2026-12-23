@@ -196,15 +196,32 @@ TEST_CASE("folder list: an enemy's folder is its family or « Boss », in the ed
     d.isBoss = true;
     CHECK(folders::enemyFolder(d) == "Boss");
     const auto& order = folders::enemyFolderOrder();
-    CHECK(order.size() == static_cast<size_t>(EnemyFamily::Count) + 1);
-    CHECK(order.front() == "Créature terrestre" && order.back() == "Boss");
-    // A native of L'Outremonde, its guardian too: its region's folder, outside the order (so after the others).
+    // The families, « Boss », then the regions of L'Outremonde in the order of the world (not alphabetical).
+    const size_t families = static_cast<size_t>(EnemyFamily::Count);
+    CHECK(order.front() == "Créature terrestre" && order.at(families) == "Boss");
+    CHECK(std::vector<std::string>(order.begin() + static_cast<std::ptrdiff_t>(families) + 1, order.end()) ==
+          (std::vector<std::string>{"Outremonde › Racines suspendues", "Outremonde › Conduits", "Outremonde › Sables creux"}));
+    CHECK(show(folders::arrange({{"Outremonde › Sables creux", "Crissel", 0}, {"Outremonde › Conduits", "Fuitard", 1},
+                                 {"Outremonde › Racines suspendues", "Bogue", 2}, {"Boss", "Pyrrhax", 3}},
+                                order, nullptr, false)) ==
+          (std::vector<std::string>{"[Boss 1]", "3", "[Outremonde › Racines suspendues 1]", "2", "[Outremonde › Conduits 1]", "1",
+                                    "[Outremonde › Sables creux 1]", "0"}));
+    // A native of L'Outremonde, its guardian too: its region's folder.
     d.outremonde = "racines";
     CHECK(folders::enemyFolder(d) == "Outremonde › Racines suspendues");
     d.isBoss = false;
     CHECK(folders::enemyFolder(d) == "Outremonde › Racines suspendues");
-    for (const std::string& f : order) CHECK(f != folders::enemyFolder(d));
     CHECK(explorer::validFolderPath(folders::enemyFolder(d)) && explorer::parentOf(folders::enemyFolder(d)).empty());  // one folder of the enemy editor's explorer
+    d.outremonde = "conduits";
+    CHECK(folders::enemyFolder(d) == "Outremonde › Conduits");
+    d.isBoss = true;
+    CHECK(folders::enemyFolder(d) == "Outremonde › Conduits");
+    CHECK(explorer::validFolderPath(folders::enemyFolder(d)) && explorer::parentOf(folders::enemyFolder(d)).empty());
+    d.outremonde = "sables";
+    CHECK(folders::enemyFolder(d) == "Outremonde › Sables creux");
+    d.isBoss = false;
+    CHECK(folders::enemyFolder(d) == "Outremonde › Sables creux");
+    CHECK(explorer::validFolderPath(folders::enemyFolder(d)) && explorer::parentOf(folders::enemyFolder(d)).empty());
     d.outremonde = "region_sans_nom";
     CHECK(folders::enemyFolder(d) == "Outremonde");
     // The decor: each atlas of the game its world, in their order; another atlas its own name.

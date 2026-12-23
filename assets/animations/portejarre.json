@@ -1,0 +1,15 @@
+{
+  "texture": "sprites/enemies/portejarre.png",
+  "frameWidth": 36,
+  "frameHeight": 32,
+  "pivot": [18, 32],
+  "clips": {
+    "idle": {"row": 0, "count": 6, "fps": 6, "loop": true},
+    "walk": {"row": 1, "count": 8, "fps": 10, "loop": true, "events": [{"frame": 0, "name": "footstep"}, {"frame": 2, "name": "footstep"}, {"frame": 4, "name": "footstep"}, {"frame": 6, "name": "footstep"}]},
+    "telegraph": {"row": 2, "count": 4, "durations": [0.14, 0.15, 0.15, 0.16], "loop": false},
+    "attack": {"row": 3, "count": 4, "durations": [0.03, 0.04, 0.04, 0.04], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "recover": {"row": 4, "count": 5, "durations": [0.14, 0.16, 0.18, 0.2, 0.22], "loop": false},
+    "hurt": {"row": 5, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 6, "count": 7, "fps": 10, "loop": false, "events": [{"frame": 1, "name": "sfx:shell_shatter"}]}
+  }
+}

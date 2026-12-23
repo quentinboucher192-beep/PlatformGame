@@ -249,6 +249,12 @@
   "animations/outremonde_projectiles.json": {
    "game/gameplay/Projectile.h": 1
   },
+  "animations/outremonde_projectiles_conduits.json": {
+   "game/gameplay/Projectile.h": 1
+  },
+  "animations/outremonde_projectiles_sables.json": {
+   "game/gameplay/Projectile.h": 1
+  },
   "animations/outremonde_sac.json": {
    "game/outremonde/ObjetsMonde.cpp": 1
   },
@@ -268,11 +274,9 @@
    "game/levels/ObjectTypes.cpp": 1
   },
   "animations/projectiles.json": {
-   "editors/enemy_editor/EnemyEditorProperties.cpp": 4,
-   "editors/enemy_editor/EnemyEditorShots.cpp": 1,
    "game/enemies/EnemyPackage.cpp": 1,
    "game/enemies/GuardianAttacks.cpp": 1,
-   "game/gameplay/GameRenderer.cpp": 2,
+   "game/gameplay/GameRenderer.cpp": 3,
    "packaging/DependencyCollector.cpp": 1,
    "ui/screens/StatisticsScene.cpp": 1
   },
@@ -596,6 +600,7 @@
    "game/enemies/EnemyDefinition.h": 1,
    "game/enemies/EnemyPackage.cpp": 1,
    "game/gameplay/entities/ZoneEntities.cpp": 1,
+   "game/outremonde/Vif.cpp": 1,
    "ui/screens/RaidGameScene.cpp": 1
   },
   "sounds/enemy_death.wav": {
@@ -692,6 +697,9 @@
    "game/raid/ColosseRoutine.cpp": 4,
    "game/raid/DreadfangRoutine.cpp": 1
   },
+  "sounds/impulse.wav": {
+   "game/outremonde/Vif.cpp": 1
+  },
   "sounds/inhale.wav": {
    "game/enemies/DragonAttacks.cpp": 1,
    "game/enemies/GuardianAttacks.cpp": 1,
@@ -744,6 +752,7 @@
    "game/enemies/TitanAttacks.cpp": 4
   },
   "sounds/medal.wav": {
+   "game/outremonde/Vif.cpp": 1,
    "ui/screens/CompanionScene.cpp": 1,
    "ui/screens/ContentManagerScene.cpp": 1,
    "ui/screens/RaidGameScene.cpp": 1,
@@ -814,6 +823,7 @@
    "game/gameplay/entities/Mechanics8.cpp": 1
   },
   "sounds/score_tick.wav": {
+   "game/outremonde/Vif.cpp": 1,
    "ui/screens/ResultsScene.cpp": 1
   },
   "sounds/shadow_step.wav": {
@@ -825,6 +835,7 @@
   "sounds/shell_shatter.wav": {
    "game/enemies/Enemy.cpp": 1,
    "game/enemies/EnemyMechanics.cpp": 1,
+   "game/outremonde/Vif.cpp": 1,
    "game/raid/BibliothecaireRoutine.cpp": 1,
    "game/raid/ForgeronRoutine.cpp": 1,
    "game/raid/Gigaboss.cpp": 1,
@@ -852,6 +863,9 @@
   "sounds/shield_down.wav": {
    "game/enemies/EnemyMechanics.cpp": 1,
    "game/gameplay/GameWorld.cpp": 1
+  },
+  "sounds/shield_up.wav": {
+   "game/outremonde/Vif.cpp": 3
   },
   "sounds/slash.wav": {
    "game/enemies/EnemyDefinition.h": 1,
@@ -991,6 +1005,7 @@
    "ui/screens/AssetUpdateScene.cpp": 1,
    "ui/screens/BossStoryScene.cpp": 1,
    "ui/screens/CoopLobbyScene.cpp": 1,
+   "ui/screens/OutremondeArmure.cpp": 2,
    "ui/screens/OutremondeScreens.cpp": 1,
    "ui/screens/TutorialScenes.cpp": 2,
    "ui/screens/YearReviewScene.cpp": 1,
@@ -1052,6 +1067,7 @@
    "ui/screens/BossTrainingScene.cpp": 1,
    "ui/screens/CompanionScene.cpp": 1,
    "ui/screens/OnlineRankingScene.cpp": 1,
+   "ui/screens/OutremondeArmure.cpp": 1,
    "ui/screens/OutremondeScreens.cpp": 2,
    "ui/screens/PauseMenu.cpp": 6,
    "ui/screens/PlanetMapScene.cpp": 1,
@@ -1189,6 +1205,18 @@
   "sprites/objects/moving_platform.png": {
    "game/gameplay/entities/PlatformEntities.cpp": 1,
    "game/levels/ObjectTypes.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_ramure.json": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_ramure.png": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_rancune.json": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_rancune.png": {
+   "game/outremonde/Vif.cpp": 1
   },
   "sprites/objects/outremonde_parchemin.json": {
    "ui/screens/OutremondeFormes.cpp": 1
@@ -1538,6 +1566,9 @@
   },
   "ui/outremonde_objets.png": {
    "game/outremonde/Objets.h": 1
+  },
+  "ui/outremonde_vif.png": {
+   "game/outremonde/VifDessin.h": 1
   },
   "ui/planets/sun.png": {
    "ui/screens/EventIntroScene.cpp": 1,

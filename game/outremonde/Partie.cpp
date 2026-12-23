@@ -133,6 +133,12 @@ void Partie::dire(GameWorld& w, const std::string& text, float duration) {
     w.hint(text, duration);
 }
 
+void Partie::repondre(GameWorld& w, const std::string& text) {
+    std::erase_if(w.messages(), [&](const WorldMessage& m) { return m.style == WorldMessage::Style::Hint && m.text == reponse_; });
+    reponse_ = text;
+    dire(w, text);
+}
+
 void Partie::surOrdre(Ordre premier, Ordre dernier, Ordonne f) {
     for (int o = static_cast<int>(premier); o <= static_cast<int>(dernier) && o < 128; ++o) autres_[static_cast<uint8_t>(o)] = f;
 }
@@ -170,6 +176,7 @@ void Partie::demarrer(GameWorld& w, int receptacles) {
     mourante_ = false;
     solConnu_ = false;
     salles_ = Layout::of(w.level());
+    demarrerVif(w);
     regleSac();
     if (etat.camp && !etat.auSeuil) {
         // The portable balise brought her back (GameScene::outremondePrepare): it is used up.
@@ -296,6 +303,21 @@ Conteneur* Partie::conteneur(uint8_t lequel) {
     return nullptr;
 }
 
+namespace {
+/// Étape 3: where a form stands, Nova herself would stand too — her own box has room there, on a ground that carries
+/// her (not a pipe one tile high, not a wire). She is herself: always.
+bool tientNova(const GameWorld& w, const Player& p, float dx = 0.0f) {
+    if (p.forme() == Forme::Nova) return true;
+    const Rect nova = Rect::fromBottomCenter(p.feet() + Vec2{dx, 0.0f}, p.baseConfig().size);
+    const MoveOptions hers;  // no form: a crack is a wall, a wire is nothing
+    return !w.physics().overlapsSolid(nova, hers) && w.physics().groundBelow(nova, hers) != nullptr;
+}
+}  // namespace
+
+bool Partie::aMontrer(const std::string& region) const {
+    return std::count_if(salles_.rooms.begin(), salles_.rooms.end(), [&](const Room& r) { return r.region == region && r.kind != "cachee"; }) > 1;
+}
+
 bool Partie::utiliser(GameWorld& w, uint8_t lequel, int slot) {
     Conteneur* c = conteneur(lequel);
     if (lequel != kSac || !c || slot < 0 || slot >= c->taille()) return false;  // only what she carries
@@ -394,6 +416,10 @@ bool Partie::utiliser(GameWorld& w, uint8_t lequel, int slot) {
             dire(w, "Tu as déjà lu la carte de cette région.");
             return false;
         }
+        if (!aMontrer(region)) {
+            dire(w, "Rien à montrer ici : lis cette carte dans la région à découvrir.");
+            return false;
+        }
         etat.cartes.push_back(region);
         w.playSound("sounds/collect_shard.wav", 0.8f, 1.1f);
         dire(w, "Carte de région : ses salles sont sur la carte de la pause (pas les cachées).", 3.6f);
@@ -402,8 +428,28 @@ bool Partie::utiliser(GameWorld& w, uint8_t lequel, int slot) {
             dire(w, "La balise portable se pose les pieds au sol.");
             return false;
         }
+        if (etat.camp && std::abs(p.feet().x - etat.campX) <= 16.0f && std::abs(p.feet().y - etat.campY) <= 16.0f) {
+            dire(w, "Une balise portable est déjà posée ici.");
+            return false;
+        }
+        // A moving platform or a frozen enemy will not be there at the next return.
+        if (const Collider* ground = w.physics().get(p.groundCollider()); ground && ground->dynamic) {
+            dire(w, "La balise portable se pose sur un sol qui ne bouge pas.");
+            return false;
+        }
+        // Set by a form where Nova has no room (a pipe, a crack, a wire): she comes back as herself — in the rock.
+        // Flush against a wall she is wider than the form: a little to a side, as Player::takeForme places her.
+        const float grow = std::max(0.0f, (p.baseConfig().size.x - p.box.w) * 0.5f) + 0.01f;
+        float dx = 0.0f;
+        if (!tientNova(w, p)) {
+            dx = tientNova(w, p, grow) ? grow : -grow;
+            if (!tientNova(w, p, dx)) {
+                dire(w, "La balise portable se pose là où tu tiens sous ta propre forme.");
+                return false;
+            }
+        }
         etat.camp = true;
-        etat.campX = p.feet().x;
+        etat.campX = p.feet().x + dx;
         etat.campY = p.feet().y;
         w.playSound("sounds/collect_orb.wav", p.center(), 0.8f, 0.8f);
         w.particles().emit("energy_gain", p.center(), 1.0f);
@@ -431,6 +477,16 @@ bool Partie::acheter(GameWorld& w, int boutique, int article) {
         dire(w, etat.capacite >= kSacMax ? "Le sac a déjà toutes ses cases." : "Tu portes déjà les poches qu'il te faut : utilise-les depuis le sac.");
         return false;
     }
+    if (o->usage == "carte") {
+        // Nor a map with no region left to read it in.
+        const auto left = std::count_if(salles_.regions.begin(), salles_.regions.end(), [&](const Region& r) {
+            return aMontrer(r.id) && std::find(etat.cartes.begin(), etat.cartes.end(), r.id) == etat.cartes.end();
+        });
+        if (etat.sac.compte(o->id) >= left) {
+            dire(w, "Tu as déjà la carte de chaque région à découvrir.");
+            return false;
+        }
+    }
     if (etat.bourse < o->prix) {
         dire(w, "Pas assez d'éclats.");
         return false;
@@ -443,7 +499,7 @@ bool Partie::acheter(GameWorld& w, int boutique, int article) {
     etat.sac.ajouter(cat_, o->id, 1);
     modifie_ = true;
     w.playSound("sounds/collect_shard.wav", 0.7f, 0.8f);
-    dire(w, std::format("{} : dans le sac ({} en tout).", o->name, etat.sac.compte(o->id)));
+    repondre(w, std::format("{} : dans le sac ({} en tout).", o->name, etat.sac.compte(o->id)));
     return true;
 }
 
@@ -479,6 +535,10 @@ void Partie::ordre(GameWorld& w, uint32_t command) {
             }
             return;
         }
+        case Ordre::VifForger:
+        case Ordre::VifVerser:
+        case Ordre::VifReparer:
+        case Ordre::VifPorter: ordreVif(w, k); return;
         default:
             if (auto it = autres_.find(static_cast<uint8_t>(k.ordre)); it != autres_.end() && it->second) it->second(w, k);
             return;
@@ -539,17 +599,6 @@ void Partie::mort(GameWorld& w) {
     modifie_ = true;
 }
 
-namespace {
-/// Étape 3: where a form stands, Nova herself would stand too — her own box has room there, on a ground that carries
-/// her (not a pipe one tile high, not a wire). She is herself: always.
-bool tientNova(const GameWorld& w, const Player& p) {
-    if (p.forme() == Forme::Nova) return true;
-    const Rect nova = Rect::fromBottomCenter(p.feet(), p.baseConfig().size);
-    const MoveOptions hers;  // no form: a crack is a wall, a wire is nothing
-    return !w.physics().overlapsSolid(nova, hers) && w.physics().groundBelow(nova, hers) != nullptr;
-}
-}  // namespace
-
 void Partie::apresPas(GameWorld& w, const InputFrame& f) {
     Player& p = w.player();
     regleCoeurs(w);
@@ -576,12 +625,14 @@ void Partie::apresPas(GameWorld& w, const InputFrame& f) {
     }
     // The quick object: Haut + Interagir, when nothing stands there to interact with.
     if (!(f.command & InputFrame::kCommandStill) && pressed(f, Action::Interact) && (f.moveY <= -64 || held(f, Action::MoveUp)) && p.alive() &&
-        !w.nearestInteractable() && !etat.rapide.empty() && suite_ == Suite::Aucune && !p.formes().wheel) {
+        !w.nearestInteractable() && !etat.rapide.empty() && suite_ == Suite::Aucune && !p.formes().wheel &&
+        !(f.released & (1u << InputFrame::kFormBit))) {  // nor in the step that closes the wheel: its direction was the wheel's
         const std::vector<Pile>& cases = etat.sac.cases;
         const auto it = std::find_if(cases.begin(), cases.end(), [&](const Pile& c) { return !c.vide() && c.id == etat.rapide; });
         if (it != cases.end()) utiliser(w, kSac, static_cast<int>(it - cases.begin()));
         else dire(w, "Tu n'en as plus.");
     }
+    apresPasVif(w);  // last: the gust moves the creatures once their step is over
 }
 
 }  // namespace cosmic::outremonde

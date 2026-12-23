@@ -1,5 +1,6 @@
 #include "game/outremonde/FormesMonde.h"
 #include "ui/screens/GameScene.h"
+#include "CosmicVersion.h"
 
 #include "game/gameplay/EnemyArrowsDraw.h"
 
@@ -1204,27 +1205,94 @@ void GameScene::syncPowerKeys() {
 void GameScene::handleEvent(const SDL_Event& e) {
     if (e.type == SDL_EVENT_RENDER_TARGETS_RESET || e.type == SDL_EVENT_RENDER_DEVICE_RESET) {
         if (world_) renderer_.rebuildTerrain(g_.app.renderer(), g_.app.resources(), *world_);
+        dropMapPicture();
     }
     if (e.type == SDL_EVENT_WINDOW_FOCUS_LOST && world_ && world_->state() == WorldState::Playing && !ended_ && !g_.app.headless()) {
+        // The keys were let go with the focus, and steps are played before the pause opens: an open wheel closes on the
+        // form she is in, not on what was pointed.
+        if (opt_.outremonde) omFormes_.interrupt(world_->player());
         g_.app.pushScene(std::make_unique<PauseScene>(g_, *this));
     }
 }
 
-void GameScene::renderMapView(const Rect& dst, const Rect& win) {
-    if (!world_ || win.w <= 0.0f || win.h <= 0.0f) return;
+void GameScene::drawMapLevel(const WorldView& v) {
     Renderer& r = g_.app.renderer();
-    WorldView v;
-    v.scale = std::min(dst.w / win.w, dst.h / win.h);
-    v.screenW = static_cast<int>(dst.w);
-    v.screenH = static_cast<int>(dst.h);
-    v.topLeft = {win.x - dst.x / v.scale, win.y - dst.y / v.scale};
-    v.origin = dst.pos();
+    const std::function<bool(const Rect&)> shown = [this](const Rect& area) { return explored_.seenAny(area); };
     RenderOptions opt;
     opt.lighting = false;
     opt.mapView = true;
-    r.pushClip(dst);
+    opt.shown = &shown;
+    opt.background = false;  // renderMapView: behind the picture, laid out for the window
     renderer_.render(r, g_.app.resources(), *world_, v, 1.0f, opt);
     r.setView(WorldView{});
+}
+
+void GameScene::renderMapView(const Rect& dst, const Rect& win, const Rect& box, float scale) {
+    if (!world_ || win.w <= 0.0f || win.h <= 0.0f || scale <= 0.0f) return;
+    Renderer& r = g_.app.renderer();
+    const ResourceManager& res = g_.app.resources();
+    MapPicture& p = mapPicture_;
+    ++p.waited;
+    if (p.needed(box, win, scale, world_->shownTime(), res.prefetchPending())) {
+        p.begin(box, win, scale, world_->shownTime());
+        const int w = std::max(1, static_cast<int>(std::ceil(p.cover.w * scale))), h = std::max(1, static_cast<int>(std::ceil(p.cover.h * scale)));
+        if (!p.target || p.target->width() != w || p.target->height() != h) {
+            p.target.reset();
+            p.target = r.createTarget(w, h, false);
+        }
+        const uint64_t missed = Texture::missedDraws();
+        if (p.target) {
+            // As TerrainRenderer::bake: the renderer's own state put aside. The clip in force is the window's (SDL keeps one
+            // per target, and nothing drawn in a map view pushes one); the size drawn into is the target's, wider than the
+            // window perhaps (Renderer::drawWorldTexture skips what is beyond it).
+            SDL_Texture* below = SDL_GetRenderTarget(r.sdl());
+            const float opacity = r.opacity();
+            ShapeListener* listener = r.listener();
+            r.setOpacity(1.0f);
+            r.setListener(nullptr);
+            r.setTarget(p.target);
+            r.refreshOutputSize();
+            SDL_SetRenderDrawColor(r.sdl(), 0, 0, 0, 0);  // the level alone: see-through where it draws nothing
+            SDL_RenderClear(r.sdl());
+            WorldView v;
+            v.scale = scale;
+            v.screenW = w;
+            v.screenH = h;
+            v.topLeft = p.cover.pos();
+            drawMapLevel(v);
+            SDL_SetRenderTarget(r.sdl(), below);
+            r.refreshOutputSize();
+            r.setOpacity(opacity);
+            r.setListener(listener);
+        }
+        p.end(Texture::missedDraws() != missed, res.prefetchPending());
+    }
+    r.pushClip(dst);
+    // The background each frame, laid out for the window as the map always showed it (a sky filling it, far planes that
+    // drift when the map scrolls): a few images. The picture holds the level alone.
+    WorldView v;
+    v.scale = scale;
+    v.screenW = static_cast<int>(dst.w);
+    v.screenH = static_cast<int>(dst.h);
+    v.topLeft = {win.x - dst.x / scale, win.y - dst.y / scale};
+    v.origin = dst.pos();
+    renderer_.renderBackground(r, *world_, v, true);
+    if (p.target) {
+        // Pixel for pixel: the window starts on a whole pixel of the picture (drawPauseMap, MapPicture::coverFor).
+        const float x = std::max(0.0f, std::round((win.x - p.cover.x) * scale)), y = std::max(0.0f, std::round((win.y - p.cover.y) * scale));
+        const SDL_FRect src{x, y, std::min(dst.w, static_cast<float>(p.target->width()) - x), std::min(dst.h, static_cast<float>(p.target->height()) - y)};
+        const SDL_FRect at{dst.x, dst.y, src.w, src.h};
+        // Drawn over nothing, the picture's colours are already multiplied by their opacity: copied as such (a glow added
+        // in it is added to the sky behind). The renderer's own opacity, on the four channels alike.
+        SDL_Texture* t = p.target->sdl();
+        const Uint8 k = static_cast<Uint8>(std::lround(r.opacity() * 255.0f));
+        SDL_SetTextureBlendMode(t, SDL_BLENDMODE_BLEND_PREMULTIPLIED);
+        SDL_SetTextureColorMod(t, k, k, k);
+        SDL_SetTextureAlphaMod(t, k);
+        SDL_RenderTexture(r.sdl(), t, &src, &at);
+    } else {
+        drawMapLevel(v);
+    }
     r.popClip();
 }
 
@@ -1401,6 +1469,8 @@ void GameScene::fixedUpdate(float dt) {
     if (script_.active()) in = script_.next();
     // The simulation only ever sees the quantised frame, exactly what a replay stores.
     InputFrame frame = InputFrame::fromPlayerInput(in);
+    // (the pad unplugged with its button held: the same as a lost focus, until « MANETTE DÉBRANCHÉE » opens)
+    if (opt_.outremonde && g_.app.input().lostPad() != 0) omFormes_.interrupt(world_->player());
     if (opt_.outremonde) frame = omFormes_.frame(frame, in, world_->player());  // étape 3: the wheel of the forms
     if (launched) {
         skipHold_ = 0.0f;
@@ -2341,7 +2411,7 @@ void GameScene::render(float alpha) {
     // and Nova and the boss; none over a cinematic, a story, a tutorial card or the end of the run.
     bannerAvoid_.clear();
     bannerOk_ = !world_->cinematic().active() && world_->state() != WorldState::Intro && storyBoss_.empty() && !tutorialCardOpen_ &&
-                (!ended_ || opt_.training);
+                (!ended_ || opt_.training) && !world_->player().formes().wheel;  // nor over the open wheel of the forms
     if (bannerOk_) {
         hud_.occupied(bannerAvoid_);
         for (const Rect& t : fpsTaken())
@@ -2773,6 +2843,7 @@ void GameScene::outremondePrepare() {
     // Étape 2: lives, purse, bag (a save of before: the shards taken are the purse).
     omPartie_ = std::make_shared<outremonde::Partie>();
     omPartie_->etat = outremonde::Etat::fromJson(omSave_.objets, st.shards);
+    omPartie_->vif = omSave_.vif;
     if (omPartie_->etat.auSeuil) opt_.spawn.reset();  // a stone of return: the Seuil, this once
     else if (const outremonde::Etat& e = omPartie_->etat; e.camp && omLayout_.roomAt({e.campX, e.campY - 8.0f}) >= 0)
         opt_.spawn = Vec2{e.campX, e.campY};  // a portable balise (in a room of this world: a file changed by hand goes nowhere)
@@ -2785,9 +2856,20 @@ void GameScene::outremondeStart() {
     pl.health = pl.maxHealth();
     world_->outremonde = omPartie_;
     omPartie_->demarrer(*world_, omHearts_);  // étape 2: 3 hearts and the crystal hearts taken, what the arrival tells
+    if (opt_.level) omPartie_->reprendreVif(*world_, *opt_.level, omSave_.visited, omSave_.taken);  // the vif: what was explored before it existed
     // The balise she arrives at is lit already: touched as new, it would give every heart back at each return.
     if (opt_.spawn)
         if (auto* cp = dynamic_cast<CheckpointEntity*>(world_->entity(omSave_.balise))) cp->restoreKept(*world_, Json{{"on", true}});
+    explored_.reset(level_.bounds);
+    if (omSave_.mapCols == explored_.cols && omSave_.mapRows == explored_.rows && omSave_.map.size() == explored_.seen.size()) {
+        explored_.seen = omSave_.map;
+    } else {
+        // The world grew since this save (another grid): the rooms entered, whole.
+        for (const outremonde::Room& r : omLayout_.rooms)
+            if (omSave_.visited.contains(r.id)) explored_.mark(r.rect);
+    }
+    outremondeMaps();
+    // Last: outremondeFormes may save, and the save takes the explored map as it stands (read just above).
     {  // étape 3: the forms won (a guardian beaten before the forms existed gives its form now), the one she was in
         outremonde::FormeSheets sheets = FormesHud::loadSheets(g_.app.resources());
         pl.setFormeSheets(sheets);
@@ -2799,16 +2881,7 @@ void GameScene::outremondeStart() {
         outremondeFormes(false);  // a guardian beaten before her form existed: owned from now on, and told below
         pl.setFormes(*world_, omSave_.formes.owned, omSave_.formes.current);
     }
-    explored_.reset(level_.bounds);
-    if (omSave_.mapCols == explored_.cols && omSave_.mapRows == explored_.rows && omSave_.map.size() == explored_.seen.size()) {
-        explored_.seen = omSave_.map;
-    } else {
-        // The world grew since this save (another grid): the rooms entered, whole.
-        for (const outremonde::Room& r : omLayout_.rooms)
-            if (omSave_.visited.contains(r.id)) explored_.mark(r.rect);
-    }
-    omCompanions_.start(*world_, g_.companion, showCompanion(), omSave_);
-    outremondeMaps();
+    omCompanions_.start(*world_, g_.companion, showCompanion(), omSave_);  // étape 5: the companion at work
 }
 
 void GameScene::outremondeMaps() {
@@ -2842,6 +2915,10 @@ void GameScene::outremondeEvent(const std::string& source, const std::string& tr
     } else if (trigger == outremonde::kOuvrirBoutique) {
         if (const LevelObject* o = level_.findObject(source)) omShop_ = outremonde::Catalogue::jeu().rangBoutique(o->propStr("boutique"));
     }
+    // The end of a room, whatever else this event gave. Not while she falls (a countdown runs out then too), unless it
+    // took something for good: a guardian beaten as she dies will not come back to end his room.
+    if (const outremonde::Room* r = omLayout_.reussiePar(source, trigger); r && (changed || world_->player().alive()))
+        changed = omSave_.reussies.insert(r->id).second || changed;
     if (changed) outremondeSave();
 }
 
@@ -2885,6 +2962,7 @@ void GameScene::outremondeUpdate(float dt) {
     hud_.setExploration(std::move(ex));
     omCompanions_.update(*world_, dt);
     outremondeFormeNews();
+    outremondeVifAvis();
     outremondeFollow();
     if (omShop_ >= 0 && !ended_ && !omAgain_ && !g_.app.stackChangePending())  // leaving: the shop would hold a game destroyed
         g_.app.pushScene(makeOutremondeBoutique(g_, *this, omShop_));  // the world waits under it
@@ -2895,6 +2973,7 @@ void GameScene::outremondeFollow(bool top) {
     if (!omPartie_ || !world_) return;
     if (omPartie_->prendModifie()) {
         outremondeMaps();
+        dropMapPicture();  // a map read in the pause: the kept picture lacks its rooms (same box, time stopped)
         omSave_.objets = omPartie_->etat.toJson();
         outremondeSave();
     }
@@ -2932,14 +3011,26 @@ void GameScene::outremondeFormes(bool atOnce) {
     if (won && !atOnce) outremondeSave();  // on arrival: kept at once (a guardian's defeat is saved by its own event)
 }
 
-void GameScene::outremondeFormeNews() {
+bool GameScene::outremondeAnnonce() const {
     // One at a time, never over another title (« VAINCU », a region's name, « Plus de vies »): it waits for its end.
-    if (omFormeNews_.empty() || !world_ || world_->state() != WorldState::Playing || world_->cinematic().active() || omAgain_ || ended_) return;
+    // … nor while the messages are not drawn (« Mode concentré », the wheel of the forms open): it would be used up unseen.
+    if (!world_ || world_->state() != WorldState::Playing || world_->cinematic().active() || omAgain_ || ended_ || !messagesVisible(g_.settings.gameplay) ||
+        world_->player().formes().wheel)
+        return false;
     const auto& shown = world_->messages();
-    if (std::any_of(shown.begin(), shown.end(), [](const WorldMessage& m) {
-            return (m.style == WorldMessage::Style::Title || m.style == WorldMessage::Style::Boss) && m.age < m.duration;
-        }))
-        return;
+    return std::none_of(shown.begin(), shown.end(), [](const WorldMessage& m) {
+        return (m.style == WorldMessage::Style::Title || m.style == WorldMessage::Style::Boss) && m.age < m.duration;
+    });
+}
+
+void GameScene::outremondeVifAvis() {
+    if (!omPartie_ || omPartie_->avisGardes().empty() || !outremondeAnnonce()) return;
+    world_->hint(omPartie_->avisGardes().front(), 6.0f);
+    omPartie_->avisGardeMontre();
+}
+
+void GameScene::outremondeFormeNews() {
+    if (omFormeNews_.empty() || !outremondeAnnonce()) return;
     const outremonde::Forme f = omFormeNews_.front();
     omFormeNews_.erase(omFormeNews_.begin());
     WorldMessage m;
@@ -2954,6 +3045,7 @@ void GameScene::outremondeSave() {
     // The last life lost: the Seuil, however this visit ends (made again, left during the fall, the window closed).
     if (omPartie_ && omPartie_->suite() == outremonde::Partie::Suite::Seuil) omSave_.balise.clear();
     if (omPartie_) omSave_.objets = omPartie_->etat.toJson();  // 2.192: lives, purse, bag
+    if (omPartie_) omSave_.vif = omPartie_->vif;
     // Étape 3: a life lost (the last balise, or the Seuil): she comes back as herself, whatever form she fell in.
     if (omPartie_ && (omPartie_->suite() == outremonde::Partie::Suite::Balise || omPartie_->suite() == outremonde::Partie::Suite::Seuil))
         omSave_.formes.current = outremonde::Forme::Nova;

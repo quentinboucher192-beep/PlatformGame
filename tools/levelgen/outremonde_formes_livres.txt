@@ -199,7 +199,7 @@
     24.0
    ],
    "props": {
-    "text": "Un tuyau trop étroit pour Nova. La forme Mini s'y glisse : la Mère-Racine, au fond des Racines, la garde.",
+    "text": "Un tuyau trop étroit pour Nova. La forme Mini s'y glisse : l'Aïeule-Racine, au fond des Racines, la garde.",
     "auto": true
    }
   },

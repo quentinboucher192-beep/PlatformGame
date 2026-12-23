@@ -209,11 +209,17 @@ public:
     AchievementStats liveAchievementStats() const;
     /// What the player has seen of the level so far (the pause menu's map).
     const ExploredMap& explored() const { return explored_; }
-    /// The level as it is, drawn small in `dst` (the pause map): `win` is the part of the world shown.
-    void renderMapView(const Rect& dst, const Rect& win);
+    /// The level as it is, drawn small in `dst` (the pause map): `win` is the part of the world shown, at `scale`; `box`,
+    /// all that was explored. 2.193: drawn once into a picture kept from one frame to the next (MapPicture).
+    void renderMapView(const Rect& dst, const Rect& win, const Rect& box, float scale);
+    /// Gives the picture's memory back (the pause opens, closes; the graphics card reset).
+    void dropMapPicture() { mapPicture_ = {}; }
+    const MapPicture& mapPicture() const { return mapPicture_; }
 
 private:
     ExploredMap explored_;
+    MapPicture mapPicture_;
+    void drawMapLevel(const WorldView& v);
     void finishRun(bool completed);
     std::string nextLevelId() const;
 
@@ -303,6 +309,10 @@ private:
     /// Étape 3: the forms the guardians beaten give (a new one: granted, kept, announced).
     void outremondeFormes(bool atOnce);
     void outremondeFormeNews();
+    /// The vif's notices said once for all (Partie::avisGardes): one shown when nothing would hide it.
+    void outremondeVifAvis();
+    /// An announcement would be seen now: the game plays, its messages are drawn, no title is on screen.
+    bool outremondeAnnonce() const;
     std::vector<outremonde::Forme> omFormeNews_;  // forms won, to announce once no title is on screen
     bool bipPlaced_ = false;
     float bipTime_ = 0.0f;

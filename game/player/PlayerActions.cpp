@@ -10,6 +10,7 @@
 #include "game/gameplay/AttackFx.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/WorldFx.h"
+#include "game/outremonde/Partie.h"
 #include "game/player/Player.h"
 #include "game/powers/Powers.h"
 
@@ -338,6 +339,8 @@ bool Player::hurt(GameWorld& w, const DamageInfo& dmg) {
         vel = {side * cfg_.knockback.x * std::clamp(dmg.knockback / 160.0f, 0.3f, 2.0f), cfg_.knockback.y};
         return true;
     }
+    // L'Outremonde, le vif: a whole plate takes one point before the hearts; all of it taken: hit, no heart lost.
+    const bool pare = w.outremonde && (amount = w.outremonde->prendCoup(w, amount)) == 0;
     if (formes_.forme != 0) amount *= outremonde::formeInfo(formes_.current()).hurtFactor;  // Outremonde: the Mini loses 2 hearts a blow
     health -= amount;
     if (dmg.slow > 0.0f && dmg.slowDuration > 0.0f) {
@@ -349,7 +352,7 @@ bool Player::hurt(GameWorld& w, const DamageInfo& dmg) {
     hurtFlash_ = 0.25f;
     // 2.142.2 (display only): the screen goes red for a blow, never for an aura's touch (DamageInfo::lasting), and in a team
     // only on the screen of the player hurt (another's blow: their own screen).
-    if (!dmg.lasting && w.seenBy(*this)) w.flash({255, 60, 90, 255}, 0.18f);
+    if (!pare && !dmg.lasting && w.seenBy(*this)) w.flash({255, 60, 90, 255}, 0.18f);
     w.shakeBy(*this, 0.35f);  // 2.129: what happens to it (its view only, in a team)
     w.hitStop(0.06f);
     w.rumble(0.7f, 0.9f, 220);
@@ -359,7 +362,7 @@ bool Player::hurt(GameWorld& w, const DamageInfo& dmg) {
         kill(w);
         return true;
     }
-    w.playSound("sounds/player_hurt.wav", center(), 1.0f);
+    if (!pare) w.playSound("sounds/player_hurt.wav", center(), 1.0f);
     invulnTimer_ = cfg_.invulnerability;
     if (state_ == PlayerState::Dash) endDash();
     if (state_ == PlayerState::Slide || state_ == PlayerState::Climb) standUpFromSlide(w);

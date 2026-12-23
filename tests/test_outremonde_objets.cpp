@@ -17,6 +17,8 @@
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
 #include "game/content/ContentDatabase.h"
+#include "game/enemies/Enemy.h"
+#include "game/gameplay/Entity.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/outremonde/Commande.h"
@@ -683,13 +685,25 @@ TEST_CASE("outremonde objets: a pocket grows the bag to 48, a region's map names
         Visite v;
         Partie& p = *v.p;
         const outremonde::Layout layout = outremonde::Layout::of(v.w->level());
-        const int room = layout.roomAt(v.w->player().center());
-        CHECK(room >= 0);
-        // A region's map: the region she stands in, once.
+        const auto regionAt = [&](Vec2 at) {
+            const int room = layout.roomAt(at);
+            return room >= 0 ? layout.rooms[static_cast<size_t>(room)].region : std::string();
+        };
+        // A region's map: the Seuil, one room, has nothing to show — refused and kept.
+        CHECK(regionAt(v.w->player().center()) == "seuil");
         p.donner(*v.w, "carte", 2);
         v.order(Commande::utiliser(outremonde::kSac, 0));
-        CHECK(p.etat.cartes.size() == 1);
-        if (room >= 0 && !p.etat.cartes.empty()) CHECK(p.etat.cartes[0] == layout.rooms[static_cast<size_t>(room)].region);
+        CHECK(p.avis() == "Rien à montrer ici : lis cette carte dans la région à découvrir.");
+        CHECK(p.etat.cartes.empty());
+        CHECK(p.etat.sac.compte("carte") == 2);
+        // In the Racines: the region she stands in, once.
+        const auto balise = std::find_if(world().objects.begin(), world().objects.end(),
+                                         [&](const LevelObject& o) { return o.type == "checkpoint" && regionAt(o.rect.center()) == "racines"; });
+        CHECK(balise != world().objects.end());
+        if (balise == world().objects.end()) return;
+        v.settle(feet(*balise));
+        v.order(Commande::utiliser(outremonde::kSac, 0));
+        CHECK(p.etat.cartes == std::vector<std::string>({"racines"}));
         CHECK(p.etat.sac.compte("carte") == 1);
         v.order(Commande::utiliser(outremonde::kSac, 0));
         CHECK(p.avis() == "Tu as déjà lu la carte de cette région.");
@@ -705,6 +719,16 @@ TEST_CASE("outremonde objets: a pocket grows the bag to 48, a region's map names
         CHECK(std::abs(p.etat.campX - feet.x) < 2.0f);
         CHECK(std::abs(p.etat.campY - feet.y) < 2.0f);
         CHECK(p.etat.sac.compte("balise") == 1);
+        // A second one at the same place, or less than a tile away: refused and kept.
+        for (const float dx : {0.0f, 10.0f}) {
+            v.settle(feet + Vec2{dx, 0.0f});
+            const Vec2 camp{p.etat.campX, p.etat.campY};
+            v.order(Commande::utiliser(outremonde::kSac, 1));
+            CHECK(p.avis() == "Une balise portable est déjà posée ici.");
+            CHECK(p.etat.sac.compte("balise") == 1);
+            CHECK(p.etat.campX == camp.x);
+            CHECK(p.etat.campY == camp.y);
+        }
         const Etat kept = Etat::fromJson(p.etat.toJson(), 0);
         CHECK(kept.camp);
         CHECK(kept.campX == p.etat.campX);
@@ -723,6 +747,54 @@ TEST_CASE("outremonde objets: a pocket grows the bag to 48, a region's map names
         CHECK(Etat::fromJson(bad, 0).cartes.size() == outremonde::kCartesMax);
     }
     {
+        // A few tiles away, a second balise moves the place of the return.
+        Visite v;
+        Partie& p = *v.p;
+        const LevelObject* start = firstOf(world(), "player_start");
+        CHECK(start != nullptr);
+        if (!start) return;
+        p.donner(*v.w, "balise", 2);
+        for (const float dx : {0.0f, 48.0f}) {
+            v.settle(feet(*start) + Vec2{dx, 0.0f});
+            v.order(Commande::utiliser(outremonde::kSac, 0));
+            CHECK(p.etat.camp);
+            CHECK(std::abs(p.etat.campX - feet(*start).x - dx) < 2.0f);
+        }
+        CHECK(p.etat.sac.compte("balise") == 0);
+    }
+    {
+        // On a ground that moves — a platform, a frozen enemy — it is refused and kept.
+        Visite v;
+        Partie& p = *v.p;
+        const LevelObject* start = firstOf(world(), "player_start");
+        const LevelObject* platform = firstOf(world(), "moving_platform");
+        CHECK(start != nullptr);
+        CHECK(platform != nullptr);
+        if (!start || !platform) return;
+        p.donner(*v.w, "balise", 1);
+        const auto refused = [&](const Rect& support) {
+            v.w->startAt({support.center().x, support.y});
+            v.step(10);
+            CHECK(v.w->player().grounded());
+            const int notices = p.avisCompte();
+            v.order(Commande::utiliser(outremonde::kSac, 0));
+            CHECK(p.avisCompte() == notices + 1);
+            CHECK(p.avis() == "La balise portable se pose sur un sol qui ne bouge pas.");
+            CHECK(!p.etat.camp);
+            CHECK(p.etat.sac.compte("balise") == 1);
+        };
+        const auto moving = std::find_if(v.w->entities().begin(), v.w->entities().end(), [&](const auto& e) { return e->id() == platform->id; });
+        CHECK(moving != v.w->entities().end());
+        if (moving != v.w->entities().end()) refused((*moving)->box);
+        Enemy* e = v.w->spawnEnemy("glowmite", feet(*start) + Vec2{-60.0f, 0.0f}, true, {}, 0.0f);
+        CHECK(e != nullptr);
+        if (!e) return;
+        e->freeze(4.0f);
+        v.step(10);
+        CHECK(e->frozen());
+        refused(e->box);
+    }
+    {
         // In the air, the balise is refused and kept.
         Visite v;
         Partie& p = *v.p;
@@ -731,11 +803,11 @@ TEST_CASE("outremonde objets: a pocket grows the bag to 48, a region's map names
         for (int i = 0; i < 240 && !nova.grounded(); ++i) v.step();
         nova.box.y -= 60.0f;
         v.step();
-        if (!nova.grounded()) {
-            v.order(Commande::utiliser(outremonde::kSac, 0));
-            CHECK(!p.etat.camp);
-            CHECK(p.etat.sac.compte("balise") == 1);
-        }
+        CHECK(!nova.grounded());
+        v.order(Commande::utiliser(outremonde::kSac, 0));
+        CHECK(p.avis() == "La balise portable se pose les pieds au sol.");
+        CHECK(!p.etat.camp);
+        CHECK(p.etat.sac.compte("balise") == 1);
     }
 }
 
@@ -1065,6 +1137,31 @@ TEST_CASE("outremonde objets: a chest opens with its key, stays open; an object 
         CHECK(p.etat.sac.videEntier());
         CHECK(p.etat.bourse == 4500);
         p.etat.capacite = outremonde::kSacCases;
+        p.etat.bourse = 100000;
+    }
+    // The map: sold while a region is left to read it in, counting the maps carried.
+    {
+        const int carte = static_cast<int>(std::find(ep.articles.begin(), ep.articles.end(), "carte") - ep.articles.begin());
+        p.etat.sac = Conteneur(outremonde::kSacCases);
+        p.etat.cartes.clear();
+        for (const outremonde::Region& r : outremonde::Layout::of(v.w->level()).regions)
+            if (r.id != "racines") p.etat.cartes.push_back(r.id);  // the Seuil's too: it has nothing to show, it does not count
+        p.etat.bourse = 1000;
+        v.order(Commande::acheter(0, carte));
+        CHECK(p.etat.sac.compte("carte") == 1);
+        CHECK(p.etat.bourse == 800);
+        v.order(Commande::acheter(0, carte));  // the one she carries is for the last region
+        CHECK(p.avis() == "Tu as déjà la carte de chaque région à découvrir.");
+        CHECK(p.etat.sac.compte("carte") == 1);
+        CHECK(p.etat.bourse == 800);
+        p.etat.sac = Conteneur(outremonde::kSacCases);
+        p.etat.cartes.push_back("racines");
+        const int notices = p.avisCompte();
+        v.order(Commande::acheter(0, carte));  // every region read
+        CHECK(p.avisCompte() == notices + 1);
+        CHECK(p.avis() == "Tu as déjà la carte de chaque région à découvrir.");
+        CHECK(p.etat.sac.videEntier());
+        CHECK(p.etat.bourse == 800);
         p.etat.bourse = 100000;
     }
     // A full bag refuses the purchase and keeps the shards.

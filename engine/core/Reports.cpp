@@ -1,4 +1,5 @@
 #include "engine/core/Reports.h"
+#include "CosmicVersion.h"
 
 #include <algorithm>
 #include <chrono>

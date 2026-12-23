@@ -5,6 +5,7 @@
 // the revision it was drawn on; the campaign steps (seals, stations, rating) run on one level.
 
 #include <algorithm>
+#include "CosmicVersion.h"
 #include <chrono>
 #include <cstdio>
 #include <set>

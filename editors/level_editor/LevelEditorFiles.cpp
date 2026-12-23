@@ -4,6 +4,7 @@
 // and back, show in the folder), with their thumbnails decoded off the main thread (docs/EDITORS.md « Explorateur »).
 
 #include <SDL3/SDL.h>
+#include "CosmicVersion.h"
 #include <SDL3_image/SDL_image.h>
 
 #include <algorithm>

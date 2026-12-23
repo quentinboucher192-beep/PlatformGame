@@ -8,6 +8,7 @@
 #include "game/gameplay/entities/Entities.h"
 #include "game/levels/ObjectTypes.h"
 #include "game/outremonde/ObjetsMonde.h"
+#include "game/outremonde/Partie.h"
 #include "ui/widgets/UIContext.h"
 
 namespace cosmic {
@@ -23,14 +24,26 @@ void ExploredMap::mark(const Rect& area) {
     if (cols == 0) return;
     int c0 = std::max(0, static_cast<int>(std::floor((area.x - bounds.x) / cell)));
     int r0 = std::max(0, static_cast<int>(std::floor((area.y - bounds.y) / cell)));
-    int c1 = std::min(cols - 1, static_cast<int>(std::floor((area.right() - bounds.x) / cell)));
-    int r1 = std::min(rows - 1, static_cast<int>(std::floor((area.bottom() - bounds.y) / cell)));
-    for (int r = r0; r <= r1; ++r)
-        for (int c = c0; c <= c1; ++c) seen[static_cast<size_t>(r * cols + c)] = 1;
+    // The right and bottom edges excluded (as seenAny): a room on the cells never uncovers its neighbour, hidden perhaps.
+    int c1 = std::min(cols, static_cast<int>(std::ceil((area.right() - bounds.x) / cell)));
+    int r1 = std::min(rows, static_cast<int>(std::ceil((area.bottom() - bounds.y) / cell)));
+    for (int r = r0; r < r1; ++r)
+        for (int c = c0; c < c1; ++c) seen[static_cast<size_t>(r * cols + c)] = 1;
 }
 
 bool ExploredMap::seenPoint(Vec2 p) const {
     return at(static_cast<int>(std::floor((p.x - bounds.x) / cell)), static_cast<int>(std::floor((p.y - bounds.y) / cell)));
+}
+
+bool ExploredMap::seenAny(const Rect& area) const {
+    const int c0 = std::max(0, static_cast<int>(std::floor((area.x - bounds.x) / cell)));
+    const int r0 = std::max(0, static_cast<int>(std::floor((area.y - bounds.y) / cell)));
+    const int c1 = std::min(cols, static_cast<int>(std::ceil((area.right() - bounds.x) / cell)));
+    const int r1 = std::min(rows, static_cast<int>(std::ceil((area.bottom() - bounds.y) / cell)));
+    for (int r = r0; r < r1; ++r)
+        for (int c = c0; c < c1; ++c)
+            if (at(c, r)) return true;
+    return false;
 }
 
 bool ExploredMap::empty() const { return std::none_of(seen.begin(), seen.end(), [](uint8_t v) { return v != 0; }); }
@@ -49,8 +62,84 @@ Rect ExploredMap::seenBox() const {
     return {bounds.x + c0 * cell, bounds.y + r0 * cell, (c1 - c0 + 1) * cell, (r1 - r0 + 1) * cell};
 }
 
+Rect MapPicture::coverFor(const Rect& box, const Rect& win, float scale) {
+    const float most = std::max(kMaxWidth, std::ceil(win.w * scale) + 2.0f) / scale;  // (a window wider than 4096 px still fits)
+    if (box.w <= most) return box;
+    const float px = 1.0f / scale;  // one kept for the start on a whole pixel: the end never falls short of the box
+    const float x = std::clamp(win.center().x - (most - px) * 0.5f, box.x, box.right() - (most - px));
+    const float x0 = box.x + std::floor((x - box.x) * scale) / scale;
+    return {x0, box.y, std::min(most, box.right() - x0), box.h};
+}
+
+bool MapPicture::holds(const Rect& b, const Rect& win, float s, float t) const {
+    // Half a pixel of the map: the window's own rounding never counts as leaving it.
+    return s == scale && t == time && b == box && cover.expanded(0.5f / s).containsRect(win);
+}
+
+bool MapPicture::needed(const Rect& b, const Rect& win, float s, float t, size_t pending) const {
+    if (!holds(b, win, s, t)) return true;
+    if (complete) return false;
+    return stalled ? waited >= kStalledFrames : pending == 0 || waited >= kRetryFrames;
+}
+
+void MapPicture::begin(const Rect& b, const Rect& win, float s, float t) {
+    if (holds(b, win, s, t)) {
+        ++retries;
+        if (stalled) ++stalledRetries;
+        return;
+    }
+    cover = coverFor(b, win, s);
+    box = b;
+    scale = s;
+    time = t;
+    retries = stalledRetries = 0;
+}
+
+void MapPicture::end(bool missed, size_t pending) {
+    stalled = missed && pending == 0;
+    complete = !missed || retries >= kMaxRetries || (stalled && stalledRetries >= kMaxStalled);
+    waited = 0;
+}
+
+Color mapKeyColor(const std::string& key) {
+    if (key == "clebronze") return {218, 138, 70, 255};
+    if (key == "cleargent") return {212, 222, 236, 255};
+    if (key == "clecristal") return {96, 186, 255, 255};
+    return {0, 0, 0, 0};
+}
+
+Color mapChestColor(const std::string& kind) {
+    const Color c = mapKeyColor(outremonde::Partie::cle(kind));
+    return c.a > 0 ? c : mapKeyColor(outremonde::Partie::cle("bois"));  // an unknown kind is wooden (CoffreEntity::init)
+}
+
+namespace {
+constexpr Color kInk{6, 8, 16, 255};
+}
+
+void drawMapChest(Renderer& r, Vec2 m, float u, Color c) {
+    const Rect f{m.x - u * 1.7f, m.y - u * 1.35f, u * 3.4f, u * 2.7f};
+    r.fillRect(f.expanded(1.5f), kInk);
+    r.fillRect(f, c);
+    // Its lid, and its lock hanging from it.
+    r.fillRect({f.x, f.y + u * 0.9f, f.w, std::max(1.0f, u * 0.35f)}, kInk);
+    r.fillRect({m.x - u * 0.35f, f.y + u * 0.9f, u * 0.7f, u * 0.9f}, kInk);
+}
+
+void drawMapKey(Renderer& r, Vec2 m, float u, Color c) {
+    const Vec2 ring{m.x - u, m.y};
+    const Rect stem{ring.x + u * 0.7f, m.y - u * 0.3f, u * 2.2f, u * 0.6f};
+    const Rect bit{stem.right() - u * 0.6f, stem.y, u * 0.6f, u * 1.3f};
+    r.fillCircle(ring, u + 1.5f, kInk);
+    r.fillRect(stem.expanded(1.5f), kInk);
+    r.fillRect(bit.expanded(1.5f), kInk);
+    r.drawRing(ring, u * 0.7f, u * 0.6f, c);
+    r.fillRect(stem, c);
+    r.fillRect(bit, c);
+}
+
 PauseMapView drawPauseMap(UIContext& ui, GameWorld& world, const ExploredMap& seen, const Rect& area,
-                          const std::function<void(const Rect& dst, const Rect& win)>& drawLevel, float pan) {
+                          const std::function<void(const Rect& dst, const Rect& win, const Rect& box, float scale)>& drawLevel, float pan) {
     Renderer& r = ui.r();
     PauseMapView out;
     if (seen.cols == 0 || seen.empty()) {
@@ -64,14 +153,16 @@ PauseMapView drawPauseMap(UIContext& ui, GameWorld& world, const ExploredMap& se
     const float aspect = area.w / area.h;
     Rect win = box;
     const float fitW = std::max(box.h * aspect, 960.0f);
+    const float k = std::min(area.w / std::min(box.w, fitW), area.h / box.h);
     if (box.w > fitW) {
         float centred = player.center().x - fitW * 0.5f;
         out.minPan = box.x - centred;
         out.maxPan = box.right() - fitW - centred;
         float x = std::clamp(centred + pan, box.x, box.right() - fitW);
+        // Scrolled by whole pixels: the kept picture, the fog and the markers stay lined up, never blurred.
+        x = box.x + std::floor((x - box.x) * k) / k;
         win = {x, box.y, fitW, box.h};
     }
-    const float k = std::min(area.w / win.w, area.h / win.h);
     Rect dst{std::floor(area.center().x - win.w * k * 0.5f), std::floor(area.center().y - win.h * k * 0.5f), std::floor(win.w * k), std::floor(win.h * k)};
     out.dst = dst;
     out.scale = k;
@@ -83,7 +174,7 @@ PauseMapView drawPauseMap(UIContext& ui, GameWorld& world, const ExploredMap& se
         return {a.x, a.y, b.x - a.x, b.y - a.y};
     };
     // The real level, small.
-    drawLevel(dst, win);
+    drawLevel(dst, win, box, k);
     // What was never seen stays hidden, with soft edges.
     r.pushClip(dst);
     const Color fog{7, 10, 22, 255};
@@ -117,7 +208,7 @@ PauseMapView drawPauseMap(UIContext& ui, GameWorld& world, const ExploredMap& se
     }
     // Markers over the drawing, only where the player has been (outlined, to read on any art).
     const float u = std::max(ui.s(4), 3.0f);
-    const Color ink{6, 8, 16, 255};
+    const Color ink = kInk;
     for (const auto& e : world.entities()) {
         if (e->removed || !e->active) continue;
         Vec2 p = e->box.center();
@@ -143,6 +234,10 @@ PauseMapView drawPauseMap(UIContext& ui, GameWorld& world, const ExploredMap& se
             const float d = u * 2.0f, o = d + 3.0f;
             r.fillTriangle({m.x - o, m.y - o * 0.8f}, {m.x + o, m.y - o * 0.8f}, {m.x, m.y + o}, ink);
             r.fillTriangle({m.x - d, m.y - d * 0.8f}, {m.x + d, m.y - d * 0.8f}, {m.x, m.y + d}, Color{255, 112, 92, 255});
+        } else if (auto* chest = dynamic_cast<const outremonde::CoffreEntity*>(e.get())) {  // 2.193: with the key it asks for, one colour
+            if (!chest->ouvert()) drawMapChest(r, m, u, mapChestColor(chest->object().propStr("sorte", "bois")));
+        } else if (dynamic_cast<const outremonde::ObjetEntity*>(e.get())) {
+            if (const Color c = mapKeyColor(e->object().propStr("objet")); c.a > 0) drawMapKey(r, m, u, c);
         } else if (dynamic_cast<const CollectibleEntity*>(e.get()) && e->visible) {
             r.fillCircle(m, u * 0.9f + 1.5f, ink);
             r.fillCircle(m, u * 0.9f, Color{255, 230, 120, 255});

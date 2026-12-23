@@ -8,6 +8,7 @@
 #include "game/gameplay/GameWorld.h"
 #include "game/powers/PowerStats.h"
 #include "game/gameplay/entities/Entities.h"
+#include "game/outremonde/Partie.h"
 #include "game/powers/Powers.h"
 #include "engine/core/DetMath.h"
 #include "engine/core/Log.h"
@@ -113,11 +114,14 @@ void grantHeartContainer(GameWorld& w, Player& p, int hearts, Vec2 at) {
         w.message(m);
         return;
     }
+    // 2.193, L'Outremonde: with its ten hearts already, this one becomes a life — Partie::regleCoeurs says it, not « +1 ».
+    const bool full = w.outremonde && p.maxHealth() >= outremonde::kCoeursMax;
     p.bonusHealth += hearts;
     p.health = p.maxHealth();
     w.playSound("sounds/heart_pickup.wav", at, 1.0f);
     w.particles().emit("heart_pickup", at, 1.0f);
     w.flash({255, 120, 150, 255}, 0.15f);
+    if (full) return;
     m.text = "Cœur de cristal : +" + std::to_string(hearts) + (hearts > 1 ? " cœurs maximum !" : " cœur maximum !");
     m.duration = 2.8f;
     w.message(m);

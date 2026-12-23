@@ -823,8 +823,8 @@ void Enemy::renderGuardian(RenderContext& ctx, float prog) const {
             const float omega = degToRad(a.spread > 0.0f ? a.spread : 85.0f);
             const int n = std::max(1, a.count);
             const float fr = a.projectileRadius > 0 ? a.projectileRadius : 8.0f;
-            // Flames the first sheet lacks: the second sheet's, when the game has one (Projectile.h).
-            const AnimationSetPtr flames = !fx || fx->clip(a.projectile) ? fx : ctx.res.animationIfExists(kMoreProjectiles);
+            // Flames the first sheet lacks: another sheet's (Projectile.h).
+            const AnimationSetPtr flames = projectileSheet(fx, moreProjectileSheets(ctx.res), a.projectile);
             const AnimationClip* flame = fxClip(flames, a.projectile.c_str());
             // 2.57: the Liche's round of souls burns with the soul fire of its phase. 2.128: the
             // pale shots (feathers, souls) take the light of the phase.

@@ -732,8 +732,9 @@ EnemyRefs EnemyRefs::ofGame(const ContentDatabase& content, ResourceManager* res
         return out;
     };
     r.projectiles = clipsOf("animations/projectiles.json");
-    // The second sheet, when the game has one (asked first: clipsOf warns about a file that is not there).
-    if (FileUtil::exists(Paths::assetsDir() / kMoreProjectiles)) r.projectiles.merge(clipsOf(kMoreProjectiles));
+    // The other sheets, those the game has (asked first: clipsOf warns about a file that is not there).
+    for (const char* rel : kMoreProjectiles)
+        if (FileUtil::exists(Paths::assetsDir() / rel)) r.projectiles.merge(clipsOf(rel));
     // The projectiles the game draws itself (GameRenderer: the Phénix's feathers, the Liche's souls and bones, the
     // shockwaves along the floor).
     for (const char* drawn : {"feather", "soul", "bone", "shockwave"}) r.projectiles.insert(drawn);

@@ -2,6 +2,7 @@
 // explorer over the structure on the left, the view, the library and the entity on the right, the status bar).
 
 #include "editors/level_editor/LevelEditorScene.h"
+#include "CosmicVersion.h"
 
 #include <algorithm>
 #include <cmath>

@@ -1938,6 +1938,16 @@
     "telegraph_special",
     "walk"
    ],
+   "animations/avaloir.json": [
+    "attack",
+    "claque",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "telegraph_claque",
+    "walk"
+   ],
    "animations/bibliothecaire.json": [
     "attack",
     "coupe",
@@ -2039,6 +2049,14 @@
     "hurt",
     "idle"
    ],
+   "animations/cornevent.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
    "animations/cryo_bomber.json": [
     "attack",
     "death",
@@ -2068,6 +2086,14 @@
     "telegraph_breath",
     "telegraph_dive",
     "telegraph_meteor"
+   ],
+   "animations/cymbalune.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
    ],
    "animations/dragon_abysse.json": [
     "attack",
@@ -2374,6 +2400,22 @@
     "teleport_in",
     "teleport_out"
    ],
+   "animations/fuitard.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
+   "animations/girovanne.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
    "animations/glaciarch.json": [
     "barrage",
     "charge",
@@ -2432,6 +2474,16 @@
     "death",
     "hurt",
     "idle"
+   ],
+   "animations/grenaillon.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "ruade",
+    "telegraph",
+    "telegraph_ruade",
+    "walk"
    ],
    "animations/heartbreaker.json": [
     "attack",
@@ -2591,6 +2643,13 @@
     "telegraph",
     "telegraph_special",
     "walk"
+   ],
+   "animations/lichevent.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph"
    ],
    "animations/lumignon.json": [
     "attack",
@@ -2830,6 +2889,14 @@
     "telegraph",
     "walk"
    ],
+   "animations/rivetin.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
    "animations/samarelle.json": [
     "attack",
     "death",
@@ -3026,6 +3093,25 @@
     "death",
     "hurt",
     "idle"
+   ],
+   "animations/ver_conduits.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "purge",
+    "roar",
+    "souffle",
+    "soupapes",
+    "tariere",
+    "telegraph",
+    "telegraph_purge",
+    "telegraph_souffle",
+    "telegraph_soupapes",
+    "telegraph_tariere",
+    "telegraph_vrille",
+    "vrille",
+    "walk"
    ],
    "animations/voidworm.json": [
     "attack",
@@ -3281,6 +3367,7 @@
    "acid_glob",
    "aigrette",
    "aurora_shard",
+   "bille",
    "blade_boomerang",
    "bomb",
    "bone",
@@ -3289,13 +3376,16 @@
    "bubble",
    "bulle_seve",
    "charge_shot",
+   "colonne",
    "comet",
    "drone_bolt",
+   "ecrou",
    "ember",
    "energy_disc",
    "feather",
    "fireball",
    "frost_orb",
+   "goutte",
    "grapple_hook",
    "grenade",
    "ice_shard",
@@ -3305,6 +3395,7 @@
    "player_wave",
    "pollen",
    "pousse",
+   "rivet",
    "rock",
    "root_spike",
    "samare",
@@ -3317,6 +3408,7 @@
    "spore_big",
    "star_shard",
    "sticky_glob",
+   "tortillon",
    "void_star",
    "wave_orb",
    "web",

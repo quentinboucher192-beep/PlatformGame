@@ -1,0 +1,89 @@
+{
+  "format": "cosmic.enemy",
+  "id": "rivetin",
+  "name": "Rivetin",
+  "description": "Une puce au corps de rivet : elle saute de bride en bride et lance deux rivets en cloche.",
+  "family": "ground",
+  "animation": "animations/rivetin.json",
+  "size": [
+    12,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 2,
+  "contactDamage": 1,
+  "speed": 46,
+  "chaseSpeedMultiplier": 1.3,
+  "flying": false,
+  "knockbackResist": 0,
+  "detectionRange": 140,
+  "attackRange": 92,
+  "loseRange": 220,
+  "needsLineOfSight": true,
+  "movement": "hop",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 210,
+  "attacks": [
+    {
+      "id": "jet_de_rivets",
+      "name": "Jet de rivets",
+      "type": "arc",
+      "damage": 1,
+      "range": 96,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 20,
+      "projectileSpeed": 120,
+      "gravity": 520,
+      "count": 2,
+      "spread": 38,
+      "lead": 0,
+      "origin": [
+        2,
+        -11
+      ],
+      "knockback": 140,
+      "sound": "sounds/enemy_shoot.wav",
+      "projectile": "rivet",
+      "projectileRadius": 4,
+      "hitEffect": "block_sparks"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 90,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#6fc4ff",
+    "radius": 20
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "conduits"
+}

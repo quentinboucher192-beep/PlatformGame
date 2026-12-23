@@ -4,6 +4,7 @@
 // assets, every field of an entry written (a small catalogue made here, then the game's own).
 
 #include <chrono>
+#include "CosmicVersion.h"
 #include <cstdio>
 #include <fstream>
 #include <functional>

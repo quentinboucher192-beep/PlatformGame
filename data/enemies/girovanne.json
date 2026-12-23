@@ -1,0 +1,82 @@
+{
+  "format": "cosmic.enemy",
+  "id": "girovanne",
+  "name": "Girovanne",
+  "description": "Un volant de vanne vivant : il tourne sur lui-même et fait danser trois écrous autour de lui.",
+  "family": "flying",
+  "animation": "animations/girovanne.json",
+  "size": [
+    16,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 52,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": true,
+  "knockbackResist": 0,
+  "detectionRange": 190,
+  "attackRange": 80,
+  "loseRange": 250,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "ronde_d_ecrous",
+      "name": "Ronde d'écrous",
+      "type": "orbit",
+      "damage": 1,
+      "range": 88,
+      "telegraph": 0.8,
+      "active": 3.0,
+      "recover": 0.9,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "count": 3,
+      "spread": 115,
+      "radius": 64,
+      "duration": 3.0,
+      "projectileRadius": 5,
+      "knockback": 160,
+      "projectile": "ecrou",
+      "sound": "sounds/inhale.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#6fc4ff",
+    "radius": 30
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "conduits"
+}

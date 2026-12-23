@@ -174,9 +174,18 @@ void setOpen(const std::string& list, const std::string& folder, bool open) {
 
 // ------------------------------------------------------------------ enemies
 
+namespace {
+// The folders of L'Outremonde's regions. Whole literals: tools/i18n/extract.py reads no composed label.
+constexpr const char* kRacines = "Outremonde › Racines suspendues";
+constexpr const char* kConduits = "Outremonde › Conduits";
+constexpr const char* kSables = "Outremonde › Sables creux";
+}  // namespace
+
 std::string enemyFolder(const EnemyDefinition& d) {
-    // A native of L'Outremonde under its region, its guardian too. Whole literals: tools/i18n/extract.py reads no composed label.
-    if (d.outremonde == "racines") return "Outremonde › Racines suspendues";
+    // A native of L'Outremonde under its region, its guardian too.
+    if (d.outremonde == "racines") return kRacines;
+    if (d.outremonde == "conduits") return kConduits;
+    if (d.outremonde == "sables") return kSables;
     if (!d.outremonde.empty()) return "Outremonde";  // a region not named here yet
     return d.isBoss ? std::string("Boss") : std::string(familyLabel(d.family));
 }
@@ -186,6 +195,9 @@ const std::vector<std::string>& enemyFolderOrder() {
         std::vector<std::string> o;
         for (int i = 0; i < static_cast<int>(EnemyFamily::Count); ++i) o.push_back(familyLabel(static_cast<EnemyFamily>(i)));
         o.push_back("Boss");
+        o.push_back(kRacines);  // then L'Outremonde, in the order of the world
+        o.push_back(kConduits);
+        o.push_back(kSables);
         return o;
     }();
     return v;

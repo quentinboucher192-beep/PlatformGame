@@ -1,0 +1,93 @@
+{
+  "format": "cosmic.enemy",
+  "id": "sillonnier",
+  "name": "Sillonnier",
+  "description": "Un soc sur quatre échasses : il laboure le sable d'un coup, et un sillon de geysers court jusqu'à toi.",
+  "family": "caster",
+  "animation": "animations/sillonnier.json",
+  "size": [
+    26,
+    34
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 1,
+  "speed": 26,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 0.3,
+  "detectionRange": 190,
+  "attackRange": 20,
+  "loseRange": 250,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "sillage_enfoui",
+      "name": "Sillage enfoui",
+      "type": "eruption",
+      "damage": 1,
+      "range": 132,
+      "telegraph": 0.7,
+      "active": 0.3,
+      "recover": 0.8,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 52,
+      "projectileSpeed": 170,
+      "gravity": 560,
+      "count": 6,
+      "spread": 28,
+      "stagger": 0.16,
+      "lead": 0,
+      "knockback": 170,
+      "projectile": "jet_sable",
+      "projectileRadius": 6,
+      "warningEffect": "shockwave_dust",
+      "eruptionEffect": "burrow_dirt",
+      "hitEffect": "burrow_dirt"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.5
+  },
+  "rewards": {
+    "score": 280,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.5
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.2
+      }
+    ]
+  },
+  "light": {
+    "color": "#08f0e2",
+    "radius": 34
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "sables"
+}

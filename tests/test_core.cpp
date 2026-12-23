@@ -1,3 +1,6 @@
+#include <algorithm>
+#include <cmath>
+
 #include "engine/core/Easing.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/Math.h"
@@ -296,4 +299,141 @@ TEST_CASE("pause map: only what the camera has shown is explored") {
     m.mark({-500, -500, 100, 100});  // outside the level: ignored
     m.mark({950, 450, 400, 400});    // partly outside: the inside part counts
     CHECK(m.seenPoint({990, 490}));
+}
+
+TEST_CASE("pause map (2.193): an area marks its own cells, never the ones its right and bottom edges touch") {
+    ExploredMap m;
+    m.reset({100, 50, 640, 320});  // 10 x 5 cells of 64
+    auto count = [&] { return std::count(m.seen.begin(), m.seen.end(), uint8_t{1}); };
+    m.mark({228, 114, 128, 64});  // on the cells: columns 2 and 3 of row 1
+    CHECK(m.at(2, 1) && m.at(3, 1));
+    CHECK(!m.at(4, 1) && !m.at(2, 2) && !m.at(3, 2));
+    CHECK(count() == 2);
+    m.mark({548, 242, 65, 65});  // one pixel into the next column and the next row
+    CHECK(m.at(7, 3) && m.at(8, 3) && m.at(7, 4) && m.at(8, 4));
+    CHECK(count() == 6);
+    m.mark(m.bounds);
+    CHECK(count() == 50);
+}
+
+TEST_CASE("pause map (2.193): a rectangle is drawn when a seen cell lies under it") {
+    ExploredMap m;
+    CHECK(!m.seenAny({0, 0, 1000, 1000}));  // never set
+    m.reset({100, 50, 640, 320});           // 10 x 5 cells of 64
+    CHECK(!m.seenAny({100, 50, 640, 320}));  // nothing seen
+    m.seen[static_cast<size_t>(2 * m.cols + 3)] = 1;  // the cell from (292, 178) to (356, 242)
+    CHECK(m.seenAny({300, 190, 10, 10}));             // inside it
+    CHECK(m.seenAny({200, 100, 100, 100}));           // straddling it and unseen ones
+    CHECK(m.seenAny({-5000, -5000, 20000, 20000}));   // far larger than the grid
+    CHECK(!m.seenAny({228, 178, 64, 64}));            // the cell beside it, touching its edge only
+    CHECK(!m.seenAny({356, 178, 64, 64}));
+    CHECK(!m.seenAny({292, 242, 64, 64}));
+    CHECK(!m.seenAny({-500, -500, 100, 100}));  // outside the grid, on each side
+    CHECK(!m.seenAny({5000, 178, 100, 64}));
+    CHECK(!m.seenAny({292, 5000, 64, 100}));
+}
+
+TEST_CASE("pause map (2.193): the level's picture is drawn once, and again only when it must be") {
+    // The hidden world, all explored, in a frame of 1200 x 500: a map 4 x wider than its frame.
+    const Rect box{-32, -32, 13920, 4576};
+    const float k = 500.0f / box.h;
+    auto window = [&](float x) { return Rect{box.x + std::floor((x - box.x) * k) / k, box.y, 1200.0f / k, box.h}; };
+    MapPicture p;
+    auto frame = [&](const Rect& b, const Rect& win, float s, float t, bool missed = false, size_t pending = 0) {
+        ++p.waited;
+        if (!p.needed(b, win, s, t, pending)) return false;
+        p.begin(b, win, s, t);
+        p.end(missed, pending);
+        return true;
+    };
+    // Drawn once, whatever the scrolling: the whole box fits.
+    CHECK(frame(box, window(0), k, 5.0f));
+    CHECK(p.cover == box && p.complete);
+    int drawn = 0;
+    for (int i = 0; i <= 200; ++i) drawn += frame(box, window(std::min(box.x + 15.0f * i, box.right() - 1200.0f / k)), k, 5.0f);
+    CHECK(drawn == 0);
+    // The time, the scale or the explored box changed: drawn again, once.
+    CHECK(frame(box, window(0), k, 6.0f) && !frame(box, window(0), k, 6.0f));
+    CHECK(frame(box, {box.x, box.y, 1300.0f, box.h}, k * 1.1f, 6.0f));
+    CHECK(frame({box.x, box.y, box.w - 64, box.h}, window(0), k, 6.0f));
+}
+
+TEST_CASE("pause map (2.193): a map too wide for one picture is held by slices that contain the window") {
+    const Rect box{17.5f, 40, 60000, 900};
+    const float k = 0.41f, w = 1500.0f;
+    MapPicture p;
+    int drawn = 0;
+    bool ok = true;
+    for (float x = box.x; ; x += 37.0f) {
+        const bool last = x >= box.right() - w;
+        const float at = std::min(x, box.right() - w);
+        const Rect win{box.x + std::floor((at - box.x) * k) / k, box.y, w, box.h};
+        if (p.needed(box, win, k, 1.0f, 0)) {
+            p.begin(box, win, k, 1.0f);
+            p.end(false, 0);
+            ++drawn;
+            // Inside the box, no wider than the most, starting on a whole pixel (a hundredth: the floats' own error).
+            ok = ok && box.expanded(0.01f).containsRect(p.cover) && p.cover.w * k <= MapPicture::kMaxWidth + 0.01f;
+            const float px = (p.cover.x - box.x) * k;
+            ok = ok && std::abs(px - std::round(px)) < 0.01f;
+        }
+        ok = ok && p.holds(box, win, k, 1.0f);  // the window is always in it: never drawn every frame
+        if (last) break;
+    }
+    CHECK(ok);
+    CHECK(drawn >= 4 && drawn <= 15);  // 24 600 pixels in all; each slice leaves some 1 740 on each side of the window
+    // A window wider than the most itself: still held.
+    const Rect wide{100, 40, 12000, 900};
+    CHECK(MapPicture::coverFor(box, wide, k).expanded(0.5f / k).containsRect(wide));
+}
+
+TEST_CASE("pause map (2.193): drawn again while images were missing, and not forever") {
+    const Rect box{0, 0, 2000, 500};
+    MapPicture p;
+    auto frame = [&](bool missed, size_t before, size_t after) {
+        ++p.waited;
+        if (!p.needed(box, box, 0.5f, 1.0f, before)) return false;
+        p.begin(box, box, 0.5f, 1.0f);
+        p.end(missed, after);
+        return true;
+    };
+    CHECK(frame(true, 0, 3));  // three images being read
+    CHECK(!p.complete);
+    int drawn = 0;
+    for (int i = 0; i < MapPicture::kRetryFrames; ++i) drawn += frame(true, 3, 3);
+    CHECK(drawn == 1);  // not at every frame
+    CHECK(frame(false, 0, 0));  // all arrived: at once
+    CHECK(p.complete && !frame(false, 0, 0));
+    // An image whose decoding failed: nothing is being read any more. Drawn again a few times, far apart (the engine asks
+    // for it again after 5 s), then given up.
+    p = {};
+    CHECK(frame(true, 1, 1) && frame(true, 0, 0));
+    CHECK(!p.complete);
+    drawn = 0;
+    for (int i = 0; i < MapPicture::kStalledFrames; ++i) drawn += frame(true, 0, 0);
+    CHECK(drawn == 1);
+    for (int i = 0; i < 5000; ++i) drawn += frame(true, 0, 0);
+    CHECK(drawn == MapPicture::kMaxStalled && p.complete);
+    // Asked for again by such a drawing, then read: shown at once.
+    p = {};
+    CHECK(frame(true, 1, 0));
+    for (drawn = 0; drawn == 0 && p.waited < 5000;) drawn += frame(true, 0, 1);
+    CHECK(drawn == 1 && !frame(true, 1, 1));
+    CHECK(frame(false, 0, 0) && p.complete);
+    // One asked for again at every drawing (the graphics card refuses it): given up after a while.
+    p = {};
+    drawn = 0;
+    for (int i = 0; i < 5000; ++i) drawn += frame(true, 1, 1);
+    CHECK(drawn == 1 + MapPicture::kMaxRetries);
+}
+
+TEST_CASE("pause map (2.193): a chest and the key it asks for share one colour") {
+    CHECK(mapChestColor("bois") == mapKeyColor("clebronze"));
+    CHECK(mapChestColor("fer") == mapKeyColor("cleargent"));
+    CHECK(mapChestColor("cristal") == mapKeyColor("clecristal"));
+    CHECK(!(mapKeyColor("clebronze") == mapKeyColor("cleargent")));
+    CHECK(!(mapKeyColor("cleargent") == mapKeyColor("clecristal")));
+    CHECK(!(mapKeyColor("clebronze") == mapKeyColor("clecristal")));
+    CHECK(mapKeyColor("clebronze").a == 255 && mapKeyColor("cleargent").a == 255 && mapKeyColor("clecristal").a == 255);
+    CHECK(mapKeyColor("frecep").a == 0);  // not a key: today's marker, or none
 }

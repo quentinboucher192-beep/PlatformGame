@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <map>
 #include <memory>
 #include <string>
@@ -64,6 +65,9 @@ public:
     /// Draws a layer's chunks in view (baking the ones not baked yet, then a few next to the view), and releases those
     /// of the layer out of view for a while. Display only.
     void render(Renderer& r, const std::string& layerId);
+    /// 2.193 (the pause map's picture): the layer's chunks in view that `shown` accepts (world area), drawn once: from
+    /// their texture when they have one, else tile by tile in the view. Nothing baked, kept, released nor asked ahead.
+    void renderStill(Renderer& r, const std::string& layerId, const std::function<bool(const Rect&)>& shown) const;
     void clear();
     const Tileset* tileset(const std::string& material) const;
     /// Chunks baked and held now, and what they weigh (2.151).
@@ -82,6 +86,8 @@ private:
     };
     void loadTilesets(ResourceManager& res);
     struct Layer;  // a layer's tiles and one-way platforms, laid out (TerrainRenderer.cpp)
+    /// The tiles of the chunk (cx, cy) in drawing order: out(texture, source, world rectangle). bake() and renderStill().
+    void drawTiles(const Layer& layer, int cx, int cy, const std::function<void(const Texture&, const Rect&, const Rect&)>& out) const;
     /// `viewScale`: screen pixels per world pixel where it is drawn (2.151: the finest a chunk is baked at).
     void bake(Renderer& r, const Layer& layer, Chunk& c, float viewScale);
     double now() const;

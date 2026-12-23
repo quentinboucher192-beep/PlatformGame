@@ -4,6 +4,7 @@
 // from the game's definitions and rewrites it with COSMIC_WRITE_OBJECT_TYPES=1.
 
 #include <cmath>
+#include "CosmicVersion.h"
 #include <cstdlib>
 #include <iostream>
 #include <map>

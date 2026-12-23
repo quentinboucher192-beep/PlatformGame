@@ -1,12 +1,22 @@
 #!/usr/bin/env python3
-"""Builds the page that presents the catalogue of room kinds of L'Outremonde, from catalogue.json.
+"""Builds the page that presents the catalogue of room kinds of L'Outremonde, from outremonde_salles.json.
 
-    python3 page.py catalogue.json outremonde_salles.html
+    python3 outremonde_salles_page.py [catalogue.json [page.html [delivered rooms]]]
+
+Without arguments: the repository's docs/media/outremonde_salles.json, written to the .html beside it.
 """
 import json
 import sys
+from pathlib import Path
 
-src, dst = sys.argv[1], sys.argv[2]
+# Rooms of the delivered world: the length of metadata.outremonde.rooms in data/outremonde/outremonde.json (2.193).
+DELIVERED = 65
+
+MEDIA = Path(__file__).resolve().parents[2] / "docs" / "media"
+args = sys.argv[1:]
+src = args[0] if args else MEDIA / "outremonde_salles.json"
+dst = args[1] if len(args) > 1 else MEDIA / "outremonde_salles.html"
+delivered = int(args[2]) if len(args) > 2 else DELIVERED
 data = json.load(open(src, encoding="utf-8"))
 
 # The page reads these keys: say at once what is missing rather than draw half a page.
@@ -19,6 +29,8 @@ for t in data["types"]:
     assert t["famille"] in families, "type %s : famille inconnue « %s »" % (t["id"], t["famille"])
     for key in ("nom", "fait", "reussite", "variantes", "regions", "recompense", "duree_min", "frequence", "pret"):
         assert key in t, "type %s : il manque « %s »" % (t["id"], key)
+
+assert len({len(t["variantes"]) for t in data["types"]}) == 1, "les types n'ont pas tous le même nombre de variantes"
 
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
@@ -38,7 +50,7 @@ h1{font-size:clamp(34px,6vw,54px);color:var(--gold)}
 h2{font-size:clamp(25px,3.4vw,36px);margin-bottom:.35em}
 h3{font-size:19px}
 p{margin:.4em 0 .9em;max-width:70ch}
-ul{margin:.3em 0 .6em;padding-left:1.15em}
+ul,ol{margin:.3em 0 .6em;padding-left:1.15em}
 li{margin:.2em 0}
 .band{padding-block:clamp(26px,4vw,54px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .in{max-width:1240px;margin:0 auto}
@@ -72,7 +84,7 @@ button[aria-pressed=true]{background:var(--gold);color:#1a1300;border-color:var(
 .type p{margin:0;max-width:none}
 .type .ok{color:var(--dim);font-size:14px}
 .type .ok b{color:var(--ink);font-weight:600}
-.type ul{margin:0;font-size:14.5px;color:var(--ink)}
+.type ul,.type ol{margin:0;font-size:14.5px;color:var(--ink)}
 .type .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px}
 .pill{display:inline-block;font-size:13px;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--ink)}
 .pill.ready{background:rgba(111,213,138,.16);color:var(--green);font-weight:700}
@@ -100,7 +112,7 @@ footer{color:var(--dim);font-size:14px}
 </style>
 
 <nav class="top" aria-label="Sections"><div class="in scroll">
-<a href="#aujourdhui">Aujourd'hui</a><a href="#catalogue">Le catalogue</a><a href="#regles">Contre la répétition</a><a href="#regions">Par région</a><a href="#compte">Le compte</a><a href="#ordre">Ordre de construction</a><a href="#decisions">À décider</a>
+<a href="#aujourdhui">Aujourd'hui</a><a href="#catalogue">Le catalogue</a><a href="#regles">Contre la répétition</a><a href="#regions">Par région</a><a href="#compte">Le compte</a><a href="#ordre">Ordre de construction</a><a href="#decisions">Décisions</a>
 </div></nav>
 
 <header class="band"><div class="in">
@@ -113,7 +125,7 @@ footer{color:var(--dim);font-size:14px}
 
 <section class="band alt" id="aujourdhui"><div class="in">
 <h2>Aujourd'hui : cinq modèles, qui se ressemblent</h2>
-<p>Le monde livré (59 salles, le Seuil et les Racines suspendues) tire ses salles ordinaires de cinq modèles. Dans les cinq, on fait la même chose : grimper de branche en branche, ramasser des éclats, croiser une ou deux créatures. C'est le défaut que ce catalogue corrige.</p>
+<p>Le monde livré (__LIVREES__ salles, le Seuil et les Racines suspendues) tire ses salles ordinaires de cinq modèles. Dans les cinq, on fait la même chose : grimper de branche en branche, ramasser des éclats, croiser une ou deux créatures. C'est le défaut que ce catalogue corrige.</p>
 <div class="two">
 <div class="card"><p class="sub">Les cinq modèles de salle ordinaire</p>
 <ul><li><b>Sous-bois</b> : des branches en étages, des éclats dessus.</li><li><b>Racines</b> : des masses de racines qui pendent, des éclats dessous.</li><li><b>Épines</b> : des buttes et des bandes d'épines entre elles.</li><li><b>Champignons</b> : des chapeaux qui font rebondir vers le haut.</li><li><b>Lianes</b> : deux branches mobiles qui traversent la salle.</li></ul></div>
@@ -156,7 +168,7 @@ footer{color:var(--dim);font-size:14px}
 <section class="band" id="ordre"><div class="in">
 <h2>Ordre de construction</h2>
 <div class="two">
-<div class="card"><p class="sub">Tout de suite, sans rien ajouter au moteur</p><div id="now" style="margin-top:8px"></div></div>
+<div class="card"><p class="sub">Tout de suite, au moins pour les premières variantes</p><div id="now" style="margin-top:8px"></div></div>
 <div class="card"><p class="sub">Avec les étapes suivantes (formes, base, compagnons)</p><div id="later" style="margin-top:8px"></div></div>
 </div>
 <h3 style="margin:22px 0 8px">Ce qu'il faut ajouter au moteur, du plus rentable au moins rentable</h3>
@@ -164,8 +176,8 @@ footer{color:var(--dim);font-size:14px}
 </div></section>
 
 <section class="band alt" id="decisions"><div class="in">
-<h2>À décider avec toi</h2>
-<p>Sans réponse de ta part, c'est la valeur par défaut qui est construite.</p>
+<h2>Décisions</h2>
+<p id="declead"></p>
 <div class="dec" id="decs"></div>
 <footer><p style="margin-top:22px">Document de conception : rien de ce catalogue n'est encore dans le jeu, sauf les cinq modèles et les quatre salles spéciales du haut de la page.</p></footer>
 </div></section>
@@ -197,11 +209,12 @@ const icon = fam => {
 
 // Figures of the header.
 const ready = D.types.filter(t => t.pret).length;
-[[D.types.length, 'types de salles'], [D.familles.length, 'familles'], [ready, "faisables aujourd'hui, sans rien ajouter au moteur"], [D.regles.length, 'règles contre la répétition']]
+[[D.types.length, 'types de salles'], [D.familles.length, 'familles'], [ready, "faisables aujourd'hui, au moins pour leurs premières variantes"], [D.regles.length, 'règles contre la répétition']]
   .forEach(([n, label]) => { const f = el('div', 'fig'); f.append(el('b', '', String(n)), el('span', '', label)); $('figs').append(f); });
 { const v = $('verdict'), fr0 = n => Number(n).toLocaleString('fr-FR'), l = el('a', '', 'Voir le compte'); l.href = '#compte'; l.style.color = 'var(--gold)';
-  v.append(el('b', '', 'Le point à trancher : '), document.createTextNode('la maquette prévoyait ' + fr0(D.compte.salles_maquette) + ' salles ; ce catalogue en porte environ ' + fr0(D.compte.salles_conseillees) + ' sans se répéter, soit environ ' + fr0(D.compte.heures) + ' heures. '), l, document.createTextNode('.')); }
-$('catlead').textContent = D.types.length + ' types, rangés en ' + D.familles.length + ' familles. Chaque type a trois variantes qui changent vraiment ce qu\'on fait, et se décline dans plusieurs régions.';
+  v.append(el('b', '', 'Ce qui est décidé : '), document.createTextNode('environ ' + fr0(D.compte.salles_conseillees) + ' salles, au lieu des ' + fr0(D.compte.salles_maquette) + ' de la maquette, en visant ' + fr0(D.compte.heures) + ' heures pour qui veut tout voir. Ces heures sont une estimation, pas une mesure. '), l, document.createTextNode('.')); }
+const lone = D.types.filter(t => t.regions.length === 1).length;
+$('catlead').textContent = D.types.length + ' types, rangés en ' + D.familles.length + ' familles. Chaque type a ' + D.types[0].variantes.length + ' variantes, qui changent vraiment ce qu\'on fait. ' + (D.types.length - lone) + ' types se déclinent dans plusieurs régions' + (lone ? ', ' + lone + ' n\'appartiennent qu\'à une seule.' : '.');
 
 // Families.
 D.familles.forEach(f => {
@@ -229,13 +242,15 @@ function draw() {
     const c = el('article', 'card fam type'); c.style.setProperty('--c', famColor[t.famille] || 'var(--line)');
     const f = el('span', 'fam'); f.innerHTML = icon(t.famille); f.append(document.createTextNode(t.famille));
     const ok = el('p', 'ok'); ok.append(el('b', '', 'Réussie quand : '), document.createTextNode(t.reussite));
-    const vars = el('ul'); (t.variantes || []).forEach(v => vars.append(el('li', '', v)));
+    const vars = el('ol'); (t.variantes || []).forEach(v => vars.append(el('li', '', v)));
     const meta = el('div', 'meta');
     meta.append(el('span', 'pill ' + (t.pret ? 'ready' : 'build'), t.pret ? "Faisable aujourd'hui" : 'À construire'));
     meta.append(el('span', 'pill', '≈ ' + t.duree_min + ' min'), el('span', 'pill', t.frequence));
     c.append(f, el('h3', '', t.nom), el('p', '', t.fait), ok, el('p', 'sub', 'Variantes'), vars);
     if (t.recompense) { const r = el('p', 'ok'); r.append(el('b', '', 'Récompense : '), document.createTextNode(t.recompense)); c.append(r); }
-    if (!t.pret && t.a_construire) c.append(el('p', 'build-note', 'Il manque : ' + t.a_construire));
+    // A ready type says so too when its note gives a size: some of its variants still wait for an addition.
+    if (t.a_construire && (!t.pret || /(^|[^a-zà-ÿ])(petit|moyen|gros)([^a-zà-ÿ]|$)/i.test(t.a_construire)))
+      c.append(el('p', 'build-note', (t.pret ? 'À ajouter pour certaines variantes : ' : 'Il manque : ') + t.a_construire));
     c.append(meta);
     box.append(c);
   });
@@ -263,7 +278,7 @@ D.regions.forEach(r => {
 
 // The count.
 const fr = n => Number(n).toLocaleString('fr-FR');
-[[fr(D.compte.salles_maquette), 'salles prévues par la maquette'], [fr(D.compte.salles_conseillees), 'salles conseillées'], [fr(D.compte.heures), 'heures de jeu visées']]
+[[fr(D.compte.salles_maquette), 'salles prévues par la maquette'], [fr(D.compte.salles_conseillees), 'salles conseillées'], [fr(D.compte.heures), 'heures de jeu visées (estimation, non mesurée)']]
   .forEach(([n, label]) => { const f = el('div', 'fig'); f.append(el('b', '', n), el('span', '', label)); $('cfigs').append(f); });
 $('cexp').textContent = D.compte.explication || '';
 
@@ -277,12 +292,15 @@ pills($('now'), D.ordre.maintenant); pills($('later'), D.ordre.plus_tard);
 });
 
 // Decisions.
+const decided = D.decisions.filter(d => d.defaut.startsWith('Décidé : ')).length;
+$('declead').textContent = (decided > 1 ? decided + ' sont décidées' : decided + ' est décidée') + '. Les ' + (D.decisions.length - decided) + ' autres restent ouvertes : sans réponse de ta part, c\'est ce qui est retenu par défaut qui est construit.';
 D.decisions.forEach(d => {
-  const c = el('div', 'card'); const s = el('span'); s.append(el('em', '', 'Par défaut : '), document.createTextNode(d.defaut));
+  const c = el('div', 'card'); const s = el('span'); const text = d.defaut.replace(/^(Décidé|Retenu) : /, '');
+  s.append(el('em', '', d.defaut.startsWith('Décidé : ') ? 'Décidé : ' : 'Retenu par défaut : '), document.createTextNode(text));
   c.append(el('b', '', d.question), s); $('decs').append(c);
 });
 </script>
 """
 
-open(dst, "w", encoding="utf-8").write(PAGE.replace("__DATA__", blob))
+open(dst, "w", encoding="utf-8").write(PAGE.replace("__LIVREES__", str(delivered)).replace("__DATA__", blob))
 print("écrit :", dst, len(PAGE) + len(blob), "octets ;", len(data["types"]), "types,", sum(1 for t in data["types"] if t["pret"]), "prêts")

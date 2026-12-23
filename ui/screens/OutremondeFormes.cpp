@@ -431,7 +431,7 @@ void FormesHud::draw(UIContext& ui, const Player& p, const std::vector<Rect>& ta
     if (!allowed || !ui.input().mousePressed(1)) return;
     const Vec2 m = ui.input().mousePos();
     if (hoveredForme >= 0) askForme(p, static_cast<Forme>(hoveredForme));
-    else if (!l.panel.contains(m) && !(badge_.w > 0.0f && badge_.contains(m))) askOutside(p);  // (the badge closes it itself, at the click's end)
+    else if (!(badge_.w > 0.0f && badge_.contains(m))) askOutside(p);  // anywhere else, the scroll included (the badge closes it itself, at the click's end)
 }
 
 }  // namespace cosmic

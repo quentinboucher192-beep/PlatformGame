@@ -5,6 +5,7 @@
 // .zip: the report, its readable version, its minidump), the clipboard's text, and nothing secret in any of it.
 
 #include <miniz.h>
+#include "CosmicVersion.h"
 
 #include <atomic>
 #include <chrono>

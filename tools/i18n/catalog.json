@@ -6538,6 +6538,12 @@
    ]
   },
   {
+   "fr": "Approche-toi d'une balise allumée pour toucher à ton armure.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "Appui court (1 à 8 images)",
    "where": [
     "game/tas/TasAdvice.cpp"
@@ -7011,6 +7017,13 @@
    ]
   },
   {
+   "fr": "Armure",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp",
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "Armure cassable",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
@@ -7032,6 +7045,30 @@
    "fr": "Armure de givre : tenir ses {0} chaînes ensemble",
    "where": [
     "game/raid/bots/TacticDreadfang.cpp"
+   ]
+  },
+  {
+   "fr": "Armure forgée et portée : {0}.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Armure portée : {0}.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "armure|Porter",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp"
+   ]
+  },
+  {
+   "fr": "armure|Portée",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp"
    ]
   },
   {
@@ -12108,6 +12145,12 @@
    ]
   },
   {
+   "fr": "Avaloir",
+   "where": [
+    "data/enemies/avaloir.json"
+   ]
+  },
+  {
    "fr": "Avalé",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -13058,6 +13101,12 @@
    ]
   },
   {
+   "fr": "Balise : tes plaques sont réparées.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "Balise de rappel",
    "where": [
     "data/powers/recall.json",
@@ -13341,6 +13390,12 @@
    "fr": "Basse",
    "where": [
     "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Basse pression",
+   "where": [
+    "data/enemies/ver_conduits.json"
    ]
   },
   {
@@ -13716,6 +13771,12 @@
    "fr": "Bilan du combat (dégâts au boss, points faibles, temps) : pas encore validé",
    "where": [
     "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
+   "fr": "Bille folle",
+   "where": [
+    "data/enemies/grenaillon.json"
    ]
   },
   {
@@ -14104,6 +14165,12 @@
    ]
   },
   {
+   "fr": "Bombes de condensat",
+   "where": [
+    "data/enemies/ver_conduits.json"
+   ]
+  },
+  {
    "fr": "Bombes de lave",
    "where": [
     "data/enemies/pyroclast.json"
@@ -14287,6 +14354,7 @@
     "game/online/Raids.cpp",
     "game/outremonde/FormesMonde.cpp",
     "game/outremonde/Outremonde.cpp",
+    "game/outremonde/Vif.cpp",
     "game/progression/NewsCenter.cpp",
     "game/race/Race.cpp",
     "game/raid/Horloger.cpp",
@@ -14672,6 +14740,12 @@
    ]
   },
   {
+   "fr": "Bouffée de poudre",
+   "where": [
+    "data/enemies/fumerose.json"
+   ]
+  },
+  {
    "fr": "Boule",
    "where": [
     "game/outremonde/Formes.cpp"
@@ -14699,8 +14773,7 @@
   {
    "fr": "Boules de feu",
    "where": [
-    "editors/enemy_editor/EnemyEditorProperties.cpp",
-    "game/enemies/BossAttackSheet.cpp"
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
   {
@@ -15746,6 +15819,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Bêchon",
+   "where": [
+    "data/enemies/bechon.json"
    ]
   },
   {
@@ -16941,6 +17020,12 @@
   },
   {
    "fr": "Carte de la campagne : un monde caché apparaît dans un coin, seulement l'ombre d'un portail dans un nuage de poussière qui tourne. Il demande 30 reliques secrètes ; ses niveaux arriveront dans une prochaine version.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Carte de la pause bien plus légère : le niveau n'est plus redessiné à chaque image et la carte ne garde plus en mémoire tout le terrain exploré ; la différence se voit surtout dans l'Outremonde",
    "where": [
     "data/news/changelog.json"
    ]
@@ -18334,6 +18419,24 @@
    ]
   },
   {
+   "fr": "Ce que tu as déjà exploré compte : vifs reçus, {0}.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Ce que tu as exploré, et les régions dont tu as lu la carte",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ce que tu as exploré, et les régions dont tu as lu la carte · glisser, molette ou ← → pour la faire défiler",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "Ce que verront les joueurs",
    "where": [
     "ui/screens/AdminCalendar.cpp"
@@ -19289,6 +19392,12 @@
    ]
   },
   {
+   "fr": "Cette armure est déjà à toi.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "Cette attaque est introuvable dans la définition du boss.",
    "where": [
     "game/gameplay/BossAttackDemo.cpp",
@@ -19468,6 +19577,12 @@
    "fr": "Cette entité vient d'un paquet installé : elle part avec lui (COSMIC ONLINE › ATELIER)",
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp"
+   ]
+  },
+  {
+   "fr": "Cette espèce est lasse : elle rapporte moins. Explore des salles neuves pour la reposer.",
+   "where": [
+    "game/outremonde/Vif.cpp"
    ]
   },
   {
@@ -22019,6 +22134,12 @@
    ]
   },
   {
+   "fr": "Chute de voile",
+   "where": [
+    "data/enemies/voilesel.json"
+   ]
+  },
+  {
    "fr": "Chute des spores",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -22390,6 +22511,12 @@
    "fr": "clan|Voir",
    "where": [
     "ui/screens/ClanScene.cpp"
+   ]
+  },
+  {
+   "fr": "Claquement de pavillon",
+   "where": [
+    "data/enemies/avaloir.json"
    ]
   },
   {
@@ -23195,9 +23322,16 @@
     "game/levels/EventSystem.cpp",
     "ui/screens/ArenaTransition.cpp",
     "ui/screens/OnlineMigration.cpp",
+    "ui/screens/OutremondeArmure.cpp",
     "ui/screens/OutremondeScreens.cpp",
     "ui/screens/ReplayScene.cpp",
     "ui/widgets/LineIcons.cpp"
+   ]
+  },
+  {
+   "fr": "Clé",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -23548,6 +23682,12 @@
    ]
   },
   {
+   "fr": "Coffre fermé",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "Coffre lié",
    "where": [
     "data/outremonde/objets.json"
@@ -23556,7 +23696,8 @@
   {
    "fr": "Coffre ouvert !",
    "where": [
-    "game/outremonde/ObjetsMonde.cpp"
+    "game/outremonde/ObjetsMonde.cpp",
+    "ui/screens/OutremondeVifHud.cpp"
    ]
   },
   {
@@ -23683,6 +23824,7 @@
     "ui/screens/CollectionScene.cpp",
     "ui/screens/MainMenuScene.cpp",
     "ui/screens/OnlineNav.cpp",
+    "ui/screens/OutremondeScreens.cpp",
     "ui/widgets/CosmicStyle.cpp"
    ]
   },
@@ -26343,6 +26485,12 @@
    ]
   },
   {
+   "fr": "Contre-courant",
+   "where": [
+    "data/enemies/ver_conduits.json"
+   ]
+  },
+  {
    "fr": "Contre-la-montre",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
@@ -26887,6 +27035,12 @@
    "fr": "corne gauche",
    "where": [
     "data/enemies/skullmaw.json"
+   ]
+  },
+  {
+   "fr": "Cornevent",
+   "where": [
+    "data/enemies/cornevent.json"
    ]
   },
   {
@@ -27692,6 +27846,12 @@
    ]
   },
   {
+   "fr": "Coup de cymbale",
+   "where": [
+    "data/enemies/cymbalune.json"
+   ]
+  },
+  {
    "fr": "Coup de lance",
    "where": [
     "data/enemies/bulwark.json",
@@ -27703,6 +27863,12 @@
    "fr": "Coup de marteau",
    "where": [
     "data/enemies/forgeron_fourneau.json"
+   ]
+  },
+  {
+   "fr": "Coup de panse",
+   "where": [
+    "data/enemies/portejarre.json"
    ]
   },
   {
@@ -27734,6 +27900,12 @@
    "fr": "Coup de tampon",
    "where": [
     "data/enemies/bibliothecaire.json"
+   ]
+  },
+  {
+   "fr": "Coup de tarière",
+   "where": [
+    "data/enemies/ver_conduits.json"
    ]
   },
   {
@@ -27866,6 +28038,12 @@
    "fr": "Cour d'honneur",
    "where": [
     "data/levels/glacior_03.json"
+   ]
+  },
+  {
+   "fr": "Cour des reflets",
+   "where": [
+    "data/enemies/reine_sables.json"
    ]
   },
   {
@@ -28091,6 +28269,12 @@
    "fr": "Couronne du gardien",
    "where": [
     "data/levels/glacior_03.json"
+   ]
+  },
+  {
+   "fr": "Couronne effeuillée",
+   "where": [
+    "data/enemies/reine_sables.json"
    ]
   },
   {
@@ -28784,6 +28968,12 @@
    "fr": "Cri",
    "where": [
     "ui/widgets/HitPartsView.cpp"
+   ]
+  },
+  {
+   "fr": "Crissel",
+   "where": [
+    "data/enemies/crissel.json"
    ]
   },
   {
@@ -29637,6 +29827,12 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Cymbalune",
+   "where": [
+    "data/enemies/cymbalune.json"
    ]
   },
   {
@@ -31897,12 +32093,6 @@
    ]
   },
   {
-   "fr": "Des boules de feu qui laissent un nuage brûlant là où elles éclatent.",
-   "where": [
-    "game/enemies/BossAttackSheet.cpp"
-   ]
-  },
-  {
    "fr": "Des braises qui s'élèvent derrière Nova.",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -32092,6 +32282,12 @@
    "fr": "Des plumes de nuit bordées d'or entourent le cadre, leurs pointes s'allument comme une aube qui tourne : pour avoir vaincu le Phénix sans être touché.",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Des projectiles qui laissent un nuage brûlant là où ils éclatent.",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
    ]
   },
   {
@@ -32417,6 +32613,12 @@
    "fr": "Deux crochets au sol, un sur la couronne au-dessus de lui : un joueur sur chacun, au même moment. Avec peu de joueurs, un crochet tient plus longtemps : × {0} à deux, × {1} seul.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Deux disques de laiton qui planent l'un contre l'autre : quand ils se choquent, l'onde ne laisse qu'une ouverture.",
+   "where": [
+    "data/enemies/cymbalune.json"
    ]
   },
   {
@@ -35970,6 +36172,12 @@
    ]
   },
   {
+   "fr": "Défis : une partie jouée sur l'ancienne version d'un défi n'est plus envoyée quand le défi change pendant sa déclaration",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Défis : {0}",
    "where": [
     "ui/screens/CollectionScene.cpp"
@@ -37387,6 +37595,18 @@
    ]
   },
   {
+   "fr": "Elle porte les strates du désert en guise de robe, et son cœur luit dans le verre de sa taille.",
+   "where": [
+    "data/enemies/reine_sables.json"
+   ]
+  },
+  {
+   "fr": "Elle porte sur le dos une urne des salles ensevelies ; et l'urne n'est pas vide.",
+   "where": [
+    "data/enemies/portejarre.json"
+   ]
+  },
+  {
    "fr": "Elle reste dans l'historique mais ne sera jamais servie au jeu ; les essais en cours s'arrêtent.",
    "where": [
     "server/site/fiche.js"
@@ -38653,6 +38873,12 @@
    ]
   },
   {
+   "fr": "En Mini, une seule plaque te suit ; brisée, elle ne revient qu'à la réparation.",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp"
+   ]
+  },
+  {
    "fr": "en mouvement",
    "where": [
     "game/gameplay/entities/PlatformEntities.cpp"
@@ -39203,6 +39429,12 @@
    ]
   },
   {
+   "fr": "Engloutissement",
+   "where": [
+    "data/enemies/enlisard.json"
+   ]
+  },
+  {
    "fr": "Engrenage",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -39220,6 +39452,12 @@
     "data/cosmetics/cosmetics.json",
     "data/enemies/archon_catacombs.json",
     "data/enemies/echo_archon_catacombs.json"
+   ]
+  },
+  {
+   "fr": "Enlisard",
+   "where": [
+    "data/enemies/enlisard.json"
    ]
   },
   {
@@ -42798,6 +43036,7 @@
     "ui/screens/OnlineMigration.cpp",
     "ui/screens/OnlineSettingsScene.cpp",
     "ui/screens/OnlineThreadScene.cpp",
+    "ui/screens/OutremondeArmure.cpp",
     "ui/screens/OutremondeScreens.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/RaceScene.cpp",
@@ -44727,6 +44966,12 @@
    ]
   },
   {
+   "fr": "Forge d'abord une armure.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "Forge d'Ardoise",
    "where": [
     "data/outremonde/objets.json"
@@ -44772,6 +45017,12 @@
    "fr": "Forge oubliée",
    "where": [
     "data/raids/asterion/jambe_droite/branch.json"
+   ]
+  },
+  {
+   "fr": "Forge ta première armure avec 4 vifs, près d'une balise allumée.",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -45546,6 +45797,12 @@
    ]
   },
   {
+   "fr": "Fuitard",
+   "where": [
+    "data/enemies/fuitard.json"
+   ]
+  },
+  {
    "fr": "Fuite",
    "where": [
     "game/enemies/EnemyDefinition.cpp"
@@ -45587,6 +45844,12 @@
    "fr": "FULGOR, LE DRAGON DES ORAGES",
    "where": [
     "data/enemies/dragon_orage.json"
+   ]
+  },
+  {
+   "fr": "Fumerose",
+   "where": [
+    "data/enemies/fumerose.json"
    ]
   },
   {
@@ -47358,6 +47621,12 @@
    ]
   },
   {
+   "fr": "Girovanne",
+   "where": [
+    "data/enemies/girovanne.json"
+   ]
+  },
+  {
    "fr": "Givre",
    "where": [
     "data/cosmetics/cosmetics.json",
@@ -47919,6 +48188,12 @@
    ]
   },
   {
+   "fr": "Gouttambre",
+   "where": [
+    "data/enemies/gouttambre.json"
+   ]
+  },
+  {
    "fr": "Graine d'aube",
    "where": [
     "data/levels/sylvanox_02.json"
@@ -47950,6 +48225,18 @@
    ]
   },
   {
+   "fr": "Grand sillage",
+   "where": [
+    "data/enemies/reine_sables.json"
+   ]
+  },
+  {
+   "fr": "Grand souffle",
+   "where": [
+    "data/enemies/cornevent.json"
+   ]
+  },
+  {
    "fr": "Grande aiguille",
    "where": [
     "data/raids/horloger/cadran/zone_1.json"
@@ -47959,6 +48246,12 @@
    "fr": "Grande aiguille toutes les 75 s au premier étage, à l'est (jusqu'à la réparation)",
    "where": [
     "data/raids/horloger/cadran/branch.json"
+   ]
+  },
+  {
+   "fr": "Grande aspiration",
+   "where": [
+    "data/enemies/avaloir.json"
    ]
   },
   {
@@ -47997,6 +48290,12 @@
    "fr": "Grande roue : Interagir pour lancer sa réparation",
    "where": [
     "ui/online/HorlogerView.cpp"
+   ]
+  },
+  {
+   "fr": "Grande vrille",
+   "where": [
+    "data/enemies/ver_conduits.json"
    ]
   },
   {
@@ -48219,6 +48518,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Grenaillon",
+   "where": [
+    "data/enemies/grenaillon.json"
    ]
   },
   {
@@ -53625,6 +53930,12 @@
    ]
   },
   {
+   "fr": "Jarres de poussière",
+   "where": [
+    "data/enemies/reine_sables.json"
+   ]
+  },
+  {
    "fr": "Jaune",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -53692,6 +54003,12 @@
    ]
   },
   {
+   "fr": "Jet de fuite",
+   "where": [
+    "data/enemies/fuitard.json"
+   ]
+  },
+  {
    "fr": "Jet de magma",
    "where": [
     "game/raid/RaidBranch.h"
@@ -53701,6 +54018,12 @@
    "fr": "Jet de plasma",
    "where": [
     "data/raids/asterion/torse/zone_8.json"
+   ]
+  },
+  {
+   "fr": "Jet de rivets",
+   "where": [
+    "data/enemies/rivetin.json"
    ]
   },
   {
@@ -55304,7 +55627,8 @@
   {
    "fr": "L'Aïeule-Racine",
    "where": [
-    "data/enemies/aieule_racine.json"
+    "data/enemies/aieule_racine.json",
+    "game/outremonde/Formes.cpp"
    ]
   },
   {
@@ -56442,6 +56766,12 @@
    ]
   },
   {
+   "fr": "L'Onde énergétique : frappe les ennemis de loin, sans t'en approcher.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "L'orbite droite : son regard tire des rayons. L'œil droit attend au bout ; un passage descend vers la tempe.",
    "where": [
     "data/raids/asterion/crane/zone_3.json"
@@ -56525,6 +56855,18 @@
    "fr": "L'Outremonde : chaque salle visitée compte. La carte (pause) garde tout ce que tu as vu ; rien de ce que tu trouves ne se perd.",
    "where": [
     "data/outremonde/outremonde.json"
+   ]
+  },
+  {
+   "fr": "L'Outremonde : le bestiaire des Conduits — huit créatures inédites (Fuitard, Rivetin, Grenaillon, Avaloir, Cornevent, Girovanne, Cymbalune, Lichévent), chacune avec son attaque et ses animations, et six tirs inédits",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "L'Outremonde : le bestiaire des Sables creux — huit créatures inédites (Bêchon, Crissel, Portejarre, Enlisard, Sillonnier, Gouttambre, Voilesel, Fumerose), chacune avec son attaque et ses animations, et sept tirs inédits",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -56955,6 +57297,18 @@
   },
   {
    "fr": "La balise portable se pose les pieds au sol.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "La balise portable se pose là où tu tiens sous ta propre forme.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "La balise portable se pose sur un sol qui ne bouge pas.",
    "where": [
     "game/outremonde/Partie.cpp"
    ]
@@ -58226,6 +58580,12 @@
    ]
   },
   {
+   "fr": "La lave et les liquides mortels ignorent l'armure.",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp"
+   ]
+  },
+  {
    "fr": "La lave monte ! Grimpez !",
    "where": [
     "data/levels/pyralis_04.json"
@@ -58615,8 +58975,7 @@
   {
    "fr": "La Mère-Racine",
    "where": [
-    "data/music/tracks.json",
-    "game/outremonde/Formes.cpp"
+    "data/music/tracks.json"
    ]
   },
   {
@@ -59114,6 +59473,18 @@
    ]
   },
   {
+   "fr": "La Ramure",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "La Rancune",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "la recherche (faisceau)",
    "where": [
     "game/tas/TasCurve.cpp"
@@ -59128,7 +59499,20 @@
   {
    "fr": "La Reine des sables",
    "where": [
+    "data/enemies/reine_sables.json",
     "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "La Reine des sables se dédouble : une seule n'est pas transparente !",
+   "where": [
+    "data/enemies/reine_sables.json"
+   ]
+  },
+  {
+   "fr": "LA REINE DES SABLES, SOUVERAINE SOUS LES DUNES",
+   "where": [
+    "data/enemies/reine_sables.json"
    ]
   },
   {
@@ -59825,6 +60209,18 @@
    "fr": "La voûte s'effondre sur vous !",
    "where": [
     "data/enemies/monolithe.json"
+   ]
+  },
+  {
+   "fr": "La voûte s'écoule",
+   "where": [
+    "data/enemies/reine_sables.json"
+   ]
+  },
+  {
+   "fr": "La voûte se fend : si tu t'éloignes, le désert te tombe dessus !",
+   "where": [
+    "data/enemies/reine_sables.json"
    ]
   },
   {
@@ -63913,6 +64309,12 @@
    ]
   },
   {
+   "fr": "Le plus vieux locataire des tuyaux : chacun de ses anneaux est un raccord avalé, et sa tarière a creusé tous les passages.",
+   "where": [
+    "data/enemies/ver_conduits.json"
+   ]
+  },
+  {
    "fr": "Le poignet de glace, verrouillé par deux cœurs de givre. Sa garde défend les griffes de Dreadfang. Une longue expédition sur trois étages : embuscades géantes, écluses et monte-charge à plusieurs.",
    "where": [
     "data/raids/asterion/bras_gauche/zone_7.json"
@@ -65487,7 +65889,14 @@
   {
    "fr": "Le Ver des conduits",
    "where": [
+    "data/enemies/ver_conduits.json",
     "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "LE VER DES CONDUITS, SOUFFLE DU GRAND COLLECTEUR",
+   "where": [
+    "data/enemies/ver_conduits.json"
    ]
   },
   {
@@ -65500,6 +65909,12 @@
    "fr": "Le ver du vide lové dans l'abdomen d'Asterion, gigaboss d'un raid de clan, assez grand pour huit joueurs : il surgit du gouffre, fouit sous chaque joueur, avale un allié que les autres doivent libérer, lâche ses parasites ; dans sa chitine, ses trois anneaux doivent être épinglés ensemble pour ouvrir sa gueule.",
    "where": [
     "data/enemies/voidworm.json"
+   ]
+  },
+  {
+   "fr": "Le Ver est chauffé à blanc : tout le conduit tremble !",
+   "where": [
+    "data/enemies/ver_conduits.json"
    ]
   },
   {
@@ -66412,6 +66827,12 @@
    "fr": "Les branches sont liées : un objectif accompli dans l'une agit sur une autre, au même instant pour tous les joueurs d'une instance. Les yeux du Crâne crevés éteignent les tourelles du Bras gauche, ses nerfs tranchés arrêtent l'onde sismique de la Jambe droite, les générateurs de la Jambe gauche coupés font tomber les barrières du Torse, le nid de l'Abdomen détruit supprime ses parasites en renfort, les réacteurs de la Jambe droite coupés arrêtent les coulées de magma du Bras droit, et plusieurs passages ne s'ouvrent que quand une autre branche cède. Le serveur ne compte que les objectifs validés par le consensus de chaque instance.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les brides du Ver sifflent : la pression monte !",
+   "where": [
+    "data/enemies/ver_conduits.json"
    ]
   },
   {
@@ -69104,6 +69525,12 @@
    ]
   },
   {
+   "fr": "Lichévent",
+   "where": [
+    "data/enemies/lichevent.json"
+   ]
+  },
+  {
    "fr": "Liechtenstein",
    "where": [
     "data/online/countries.json",
@@ -70768,6 +71195,12 @@
    "where": [
     "server/site/status.js",
     "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
+   "fr": "Manège d'écrous",
+   "where": [
+    "data/enemies/ver_conduits.json"
    ]
   },
   {
@@ -72758,6 +73191,12 @@
    ]
   },
   {
+   "fr": "Mirages",
+   "where": [
+    "data/enemies/voilesel.json"
+   ]
+  },
+  {
    "fr": "MIROIR",
    "where": [
     "game/raid/SkullmawRoutine.cpp"
@@ -74102,7 +74541,7 @@
    ]
   },
   {
-   "fr": "Montre toutes les salles d'une région, pas les cachées.",
+   "fr": "Montre sur la carte de la pause toutes les salles de la région où tu te tiens (pas les cachées).",
    "where": [
     "data/outremonde/objets.json"
    ]
@@ -74587,6 +75026,12 @@
    "fr": "Mots à connaître",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Motte lourde",
+   "where": [
+    "data/enemies/enlisard.json"
    ]
   },
   {
@@ -77503,6 +77948,12 @@
    ]
   },
   {
+   "fr": "Notes de sel",
+   "where": [
+    "data/enemies/crissel.json"
+   ]
+  },
+  {
    "fr": "Notes de version en anglais : chaque installateur publié a désormais ses notes dans les deux langues, écrites depuis le dictionnaire du jeu ; la notification « Nouvelle version disponible » montre celles de la langue du jeu.",
    "where": [
     "data/news/changelog.json"
@@ -78425,6 +78876,7 @@
   {
    "fr": "Nuage",
    "where": [
+    "game/enemies/BossAttackSheet.cpp",
     "game/levels/ObjectTypes.cpp"
    ]
   },
@@ -78448,6 +78900,12 @@
   },
   {
    "fr": "Nuage de feu {0} s",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Nuage {0} s",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
    ]
@@ -80544,13 +81002,115 @@
    ]
   },
   {
+   "fr": "Outremonde : deux armures à forger avec les vifs, près d'une balise allumée (pause, onglet « Sac », ligne « Armure ») — chaque plaque encaisse un coup à la place d'un cœur ; jusqu'à trois plaques, à réparer pour un vif ou en allumant une nouvelle balise",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : devant un coffre fermé, le jeu dit quelle clé il faut et où la trouver (bronze : au sol dans d'autres salles ; argent : dans les coffres en bois ; cristal : dans les coffres en fer)",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : L'Aïeule-Racine a moins de vie — 60 points au lieu de 130",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : l'Onde énergétique se trouve dans la troisième salle après le Seuil, sur le chemin principal — elle frappe de loin ; pour qui est déjà passé par là, la tablette attend dans cette salle",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : la carte de la pause montre les coffres fermés et les clés au sol, là où Nova est déjà passée ; une clé et les coffres qu'elle ouvre ont la même couleur (bronze, argent ou cristal)",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : la carte de la pause se dévoile salle par salle ; le Dash puis le Triple saut, à trouver sur place, ouvrent de nouvelles zones ; un gardien attend au fond des Racines",
    "where": [
     "data/news/changelog.json"
    ]
   },
   {
+   "fr": "Outremonde : la gardienne des Sables creux, La Reine des sables — trois phases, huit attaques, jamais un giga-boss",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : La Ramure repousse les créatures quand une plaque se brise ; La Rancune marque celle qui a frappé — battue à temps, elle rend la plaque. La lave, les liquides mortels et les chutes ignorent l'armure",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : la roue des formes — maintenir C (ou L3), pousser une direction, relâcher ; à la souris, la pastille « Forme » en bas à gauche de l'écran. Relâcher sans direction rend sa forme à Nova ; en selle ou pendant un coup, la roue ne s'ouvre pas et le montre ; après une vie perdue, Nova revient sous sa propre forme",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : la touche de la roue des formes (C ou L3, réglable dans les commandes) lui est réservée dans ce monde — un pouvoir réglé sur la même touche n'y répond plus : lui en choisir une autre dans Pause › Touches de ce niveau",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : le compagnon y prend un rôle — Lumi signale les salles cachées et les murs à briser, Mousse rend un cœur, Braise crache des braises, Frimas pare un coup, Ondine prête 6 cases au sac, Pépite attire les éclats, Drakko charge les ennemis, Ombre les attire au loin ; un badge en bas de l'écran dit ce qu'il fait et quand il est prêt",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : le gardien des Conduits, Le Ver des conduits — trois phases, sept attaques, jamais un giga-boss",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : le vif — chaque créature vaincue et chaque salle découverte remplit une barre en haut de l'écran, sous les vies ; pleine, elle donne un vif. Une espèce battue en boucle rapporte de moins en moins : une salle nouvelle la repose",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : les friandises stellaires de l'Épicerie font monter le niveau du rôle du compagnon (10 niveaux) — plus souvent, plus loin, plus fort",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : Nova change de forme — battre L'Aïeule-Racine donne Mini, plus de deux fois plus petite : elle se glisse dans les fissures et les tuyaux d'une case et marche sur les fils, mais saute moins haut et perd deux cœurs par coup. Une forme garde les pouvoirs de Nova",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : sur la carte de la pause, une salle visitée ne laisse plus deviner sa voisine — les salles cachées restent vraiment cachées",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : tout ce qui est trouvé est gardé d'une visite à l'autre (salles visitées, éclats, réceptacles de cœur, pouvoirs) ; on repart de la dernière balise touchée",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : trois objets de plus fonctionnent et se vendent à l'Épicerie — la Poche de sac (+6 cases, jusqu'à 48), la Carte de région (elle dévoile sur la carte de la pause les salles de la région où se tient Nova et ce qu'elles contiennent, sauf les salles cachées) et la Balise portable (le prochain retour se fait là où elle est posée, une seule fois)",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : un cœur de cristal trouvé quand Nova en a déjà dix devient une vie",
    "where": [
     "data/news/changelog.json"
    ]
@@ -80568,7 +81128,19 @@
    ]
   },
   {
+   "fr": "Outremonde › Conduits",
+   "where": [
+    "ui/widgets/FolderList.cpp"
+   ]
+  },
+  {
    "fr": "Outremonde › Racines suspendues",
+   "where": [
+    "ui/widgets/FolderList.cpp"
+   ]
+  },
+  {
+   "fr": "Outremonde › Sables creux",
    "where": [
     "ui/widgets/FolderList.cpp"
    ]
@@ -81288,6 +81860,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Palais des reflets",
+   "where": [
+    "data/enemies/reine_sables.json"
    ]
   },
   {
@@ -82213,6 +82791,12 @@
    ]
   },
   {
+   "fr": "Partie : pendant le fondu de « Recommencer » ou de « Retour au menu », la carte du didacticiel, l'écran « MANETTE DÉBRANCHÉE » et le choix d'un pouvoir ne s'ouvrent plus par-dessus l'écran suivant — un plantage corrigé",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Partie : {0}",
    "where": [
     "editors/enemy_editor/EnemyEditorParts.cpp",
@@ -82897,6 +83481,12 @@
    "fr": "Pas encore créée : « Créer » l'envoie au serveur.",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "Pas encore d'armure",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp"
    ]
   },
   {
@@ -84458,6 +85048,12 @@
    "fr": "PDB {0} {1} âge {2}",
    "where": [
     "engine/core/ReportExtras.cpp"
+   ]
+  },
+  {
+   "fr": "Pelletée",
+   "where": [
+    "data/enemies/bechon.json"
    ]
   },
   {
@@ -86444,6 +87040,13 @@
    ]
   },
   {
+   "fr": "Plaques : {0} / {1}",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp",
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "Plaques : {0} · levier : Interagir",
    "where": [
     "ui/online/HorlogerView.cpp"
@@ -87525,6 +88128,12 @@
    ]
   },
   {
+   "fr": "Poignée de mottes",
+   "where": [
+    "data/enemies/reine_sables.json"
+   ]
+  },
+  {
    "fr": "poing",
    "where": [
     "data/enemies/pyroclast.json",
@@ -87865,6 +88474,7 @@
    "fr": "points",
    "where": [
     "game/online/Raids.cpp",
+    "game/outremonde/Vif.cpp",
     "game/tas/TasCurve.cpp",
     "ui/screens/AdminClans.cpp",
     "ui/screens/ClanScene.cpp",
@@ -88322,6 +88932,12 @@
    "fr": "Porte, plateforme, engrenage…",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Portejarre",
+   "where": [
+    "data/enemies/portejarre.json"
    ]
   },
   {
@@ -89496,6 +90112,12 @@
    ]
   },
   {
+   "fr": "Pression montante",
+   "where": [
+    "data/enemies/ver_conduits.json"
+   ]
+  },
+  {
    "fr": "Pressoir : Interagir lance sa réparation. Défendez-le jusqu'au bout : trop abîmé, la réparation recule.",
    "where": [
     "data/raids/horloger/archives/zone_1.json",
@@ -89659,6 +90281,12 @@
    "fr": "Prochain palier : {0}, {1} (encore {2})",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Prochain vif : {0} / {1}",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp"
    ]
   },
   {
@@ -91430,6 +92058,12 @@
    ]
   },
   {
+   "fr": "Purge du collecteur",
+   "where": [
+    "data/enemies/ver_conduits.json"
+   ]
+  },
+  {
    "fr": "Purificateur",
    "where": [
     "data/achievements/achievements.json"
@@ -91811,6 +92445,18 @@
    "fr": "Quand un nouvel événement commence, une animation propre à son type le présente une seule fois : à la fin de ta partie ou dans les menus, jamais pendant un niveau, une partie coop ou un raid en cours.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Quand une plaque se brise, la créature qui a frappé est marquée 8 s (une seule à la fois, la dernière) : bats-la, et la plaque revient. Gardien : 8 coups pendant ces 8 s, une fois toutes les 20 s. Jamais une créature appelée.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Quand une plaque se brise, un souffle repousse les créatures à 3 tuiles et les arrête un court instant. Sans effet sur les gardiens ni les créatures fixes.",
+   "where": [
+    "game/outremonde/Vif.cpp"
    ]
   },
   {
@@ -97457,6 +98103,7 @@
   {
    "fr": "repos",
    "where": [
+    "game/outremonde/Vif.cpp",
     "ui/screens/AdminCreations.cpp"
    ]
   },
@@ -98141,6 +98788,12 @@
    ]
   },
   {
+   "fr": "Retombée de strates",
+   "where": [
+    "data/enemies/reine_sables.json"
+   ]
+  },
+  {
    "fr": "RETOUR",
    "where": [
     "ui/screens/OnlineNav.cpp"
@@ -98756,6 +99409,12 @@
    ]
   },
   {
+   "fr": "Rideau de vapeur",
+   "where": [
+    "data/enemies/lichevent.json"
+   ]
+  },
+  {
    "fr": "Rideaux de plasma",
    "where": [
     "data/levels/pyralis_03.json"
@@ -98981,6 +99640,12 @@
    ]
   },
   {
+   "fr": "Rien à montrer ici : lis cette carte dans la région à découvrir.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Rien à publier",
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp"
@@ -99038,6 +99703,12 @@
    "fr": "Rive lointaine",
    "where": [
     "data/levels/pyralis_02.json"
+   ]
+  },
+  {
+   "fr": "Rivetin",
+   "where": [
+    "data/enemies/rivetin.json"
    ]
   },
   {
@@ -99150,6 +99821,12 @@
    "fr": "Rond",
    "where": [
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Ronde d'écrous",
+   "where": [
+    "data/enemies/girovanne.json"
    ]
   },
   {
@@ -99415,6 +100092,12 @@
    "where": [
     "engine/input/InputTypes.cpp",
     "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ruade",
+   "where": [
+    "data/enemies/grenaillon.json"
    ]
   },
   {
@@ -100770,6 +101453,12 @@
    ]
   },
   {
+   "fr": "Réparer : 1 vif",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp"
+   ]
+  },
+  {
    "fr": "réparer La Forge en Boucle (toutes ses missions)",
    "where": [
     "data/raids/horloger/forge/branch.json"
@@ -101229,6 +101918,18 @@
    "fr": "réserve du jeu · pas besoin de mise à jour",
    "where": [
     "ui/screens/AdminCalendar.cpp"
+   ]
+  },
+  {
+   "fr": "Réserve pleine",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp"
+   ]
+  },
+  {
+   "fr": "Réserve pleine : dépense un vif pour en gagner d'autres.",
+   "where": [
+    "game/outremonde/Vif.cpp"
    ]
   },
   {
@@ -102305,6 +103006,12 @@
    "fr": "Sa voie s'ouvre avec le torse : Heartbreaker vaincu, la cage thoracique est brisée.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Sable dormant",
+   "where": [
+    "data/enemies/reine_sables.json"
    ]
   },
   {
@@ -105972,12 +106679,24 @@
    ]
   },
   {
+   "fr": "Sillage enfoui",
+   "where": [
+    "data/enemies/sillonnier.json"
+   ]
+  },
+  {
    "fr": "Sillon de ronces",
    "where": [
     "data/enemies/archon_catacombs.json",
     "data/enemies/echo_archon_catacombs.json",
     "data/enemies/echo_thornwarden.json",
     "data/enemies/thornwarden.json"
+   ]
+  },
+  {
+   "fr": "Sillonnier",
+   "where": [
+    "data/enemies/sillonnier.json"
    ]
   },
   {
@@ -107440,6 +108159,12 @@
    "fr": "Soulève le joueur qui plane (Planeur) et ralentit sa chute sinon.",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Soupapes du sol",
+   "where": [
+    "data/enemies/ver_conduits.json"
    ]
   },
   {
@@ -109882,6 +110607,12 @@
    ]
   },
   {
+   "fr": "Surpression",
+   "where": [
+    "data/enemies/ver_conduits.json"
+   ]
+  },
+  {
    "fr": "Surpression : sa chaudière explose !",
    "where": [
     "game/enemies/TitanAttacks.cpp"
@@ -110460,6 +111191,12 @@
    ]
   },
   {
+   "fr": "Ta plaque revient.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "Ta réponse à {0}",
    "where": [
     "server/site/avis.js"
@@ -110972,6 +111709,12 @@
    "fr": "Tapez {0} pour confirmer",
    "where": [
     "ui/screens/OnlineMigration.cpp"
+   ]
+  },
+  {
+   "fr": "Tapi dans la bouche d'un tuyau, il ouvre son pavillon et avale l'air : cours à contre-courant, ou il claque sur toi.",
+   "where": [
+    "data/enemies/avaloir.json"
    ]
   },
   {
@@ -113070,9 +113813,27 @@
    ]
   },
   {
+   "fr": "Tes plaques sont déjà entières.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Tes plaques sont réparées.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "TES RÉTROSPECTIVES",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Tes trois plaques sont déjà là.",
+   "where": [
+    "game/outremonde/Vif.cpp"
    ]
   },
   {
@@ -115847,6 +116608,12 @@
    ]
   },
   {
+   "fr": "Trait d'ambre",
+   "where": [
+    "data/enemies/gouttambre.json"
+   ]
+  },
+  {
    "fr": "Trait de plume",
    "where": [
     "data/enemies/bibliothecaire.json"
@@ -116404,6 +117171,12 @@
    ]
   },
   {
+   "fr": "Trois plaques",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp"
+   ]
+  },
+  {
    "fr": "Trois souffles",
    "where": [
     "data/enemies/tricephale.json"
@@ -116744,6 +117517,18 @@
    ]
   },
   {
+   "fr": "Tu as assez de vifs pour une armure : près d'une balise, ouvre la pause, onglet « Sac ».",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Tu as déjà la carte de chaque région à découvrir.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Tu as déjà lu la carte de cette région.",
    "where": [
     "game/outremonde/Partie.cpp"
@@ -116780,6 +117565,12 @@
    ]
   },
   {
+   "fr": "Tu n'as pas encore cette armure.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "Tu n'en as plus.",
    "where": [
     "game/outremonde/Partie.cpp"
@@ -116802,6 +117593,12 @@
    "fr": "Tu peux lui donner des conseils",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Tu portes déjà cette armure.",
+   "where": [
+    "game/outremonde/Vif.cpp"
    ]
   },
   {
@@ -116947,6 +117744,7 @@
     "game/enemies/EnemyPackage.cpp",
     "game/levels/CampaignPipeline.cpp",
     "game/levels/LevelData.cpp",
+    "game/online/LevelFingerprint.cpp",
     "game/planets/PlanetData.cpp",
     "ui/screens/AdminAssets.cpp",
     "ui/screens/AdminReports.cpp",
@@ -118509,6 +119307,18 @@
    ]
   },
   {
+   "fr": "Un lichen qui a pris racine dans une soupape : fixe et patient, il lève son jet de vapeur comme un rideau.",
+   "where": [
+    "data/enemies/lichevent.json"
+   ]
+  },
+  {
+   "fr": "Un long cloporte de fer qui garde les conduits bas : il crache une bille d'acier qui ricoche jusqu'à toi.",
+   "where": [
+    "data/enemies/grenaillon.json"
+   ]
+  },
+  {
    "fr": "Un membre parti",
    "where": [
     "editors/level_editor/LevelEditorLive.cpp"
@@ -119065,6 +119875,12 @@
    ]
   },
   {
+   "fr": "Un soc sur quatre échasses : il laboure le sable d'un coup, et un sillon de geysers court jusqu'à toi.",
+   "where": [
+    "data/enemies/sillonnier.json"
+   ]
+  },
+  {
    "fr": "Un soir, il ne lui resta qu'une étincelle. Elle eut froid. Elle eut peur d'être seule dans le noir.",
    "where": [
     "data/stories/singularis.json"
@@ -119162,7 +119978,7 @@
    ]
   },
   {
-   "fr": "Un tuyau trop étroit pour Nova. La forme Mini s'y glisse : la Mère-Racine, au fond des Racines, la garde.",
+   "fr": "Un tuyau trop étroit pour Nova. La forme Mini s'y glisse : l'Aïeule-Racine, au fond des Racines, la garde.",
    "where": [
     "data/outremonde/outremonde.json"
    ]
@@ -119180,6 +119996,18 @@
    ]
   },
   {
+   "fr": "Un vif versé : {0} / {1}.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Un voile de sel qui danse dans l'air chaud : il se montre en trois endroits, et n'est qu'à un seul.",
+   "where": [
+    "data/enemies/voilesel.json"
+   ]
+  },
+  {
    "fr": "Un voile psychique enveloppe le crâne : tenez les miroirs quand son regard se charge !",
    "where": [
     "data/raids/asterion/crane/zone_8.json"
@@ -119189,6 +120017,12 @@
    "fr": "Un voile psychique le protège : tenez les miroirs quand son regard se charge !",
    "where": [
     "data/enemies/skullmaw.json"
+   ]
+  },
+  {
+   "fr": "Un volant de vanne vivant : il tourne sur lui-même et fait danser trois écrous autour de lui.",
+   "where": [
+    "data/enemies/girovanne.json"
    ]
   },
   {
@@ -119370,6 +120204,12 @@
    ]
   },
   {
+   "fr": "Une balise portable est déjà posée ici.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Une barrière d'énergie : le Tir chargé la dissout aussi.",
    "where": [
     "data/levels/pyralis_02.json"
@@ -119403,6 +120243,12 @@
    "fr": "Une branche sans son gigaboss : environ {0} à {1} min à huit joueurs (l'estimation de ses zones).",
    "where": [
     "ui/screens/RaidSheetsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Une bête-tuyau au joint mal serré : elle rampe dans les conduits les plus étroits et siffle un court jet de vapeur droit sur toi.",
+   "where": [
+    "data/enemies/fuitard.json"
    ]
   },
   {
@@ -119822,6 +120668,12 @@
    ]
   },
   {
+   "fr": "Une goutte d'ambre qui vole, un fossile pour prunelle : son rayon brûle l'endroit où tu étais.",
+   "where": [
+    "data/enemies/gouttambre.json"
+   ]
+  },
+  {
    "fr": "Une graine cachée sous le pont de racines !",
    "where": [
     "data/levels/sylvanox_02.json"
@@ -119867,6 +120719,12 @@
    "fr": "Une gueule sort du sol sous chaque joueur · toutes les {0} s",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Une harpe de sel sur trois échasses : elle crisse, et ses notes flottent vers toi à hauteur de tête.",
+   "where": [
+    "data/enemies/crissel.json"
    ]
   },
   {
@@ -120028,6 +120886,12 @@
    ]
   },
   {
+   "fr": "Une nappe de sable mouvant qui a appris à chasser : sa motte t'alourdit, puis elle se referme.",
+   "where": [
+    "data/enemies/enlisard.json"
+   ]
+  },
+  {
    "fr": "Une niche cachée dans le puits !",
    "where": [
     "data/levels/glacior_02.json"
@@ -120100,6 +120964,12 @@
    ]
   },
   {
+   "fr": "Une outre de cuir et de cuivre coiffée de trois bourdons : son souffle te repousse et charrie des tortillons de vapeur.",
+   "where": [
+    "data/enemies/cornevent.json"
+   ]
+  },
+  {
    "fr": "Une par région, au bout d'une énigme",
    "where": [
     "data/outremonde/objets.json"
@@ -120149,6 +121019,12 @@
    ]
   },
   {
+   "fr": "Une petite pelle vivante : elle plonge sous le sable, ressort près de là où tu étais et abat sa pelletée sur qui n'a pas bougé.",
+   "where": [
+    "data/enemies/bechon.json"
+   ]
+  },
+  {
    "fr": "Une phase seule : le boss commence à cette phase et l'entraînement s'arrête quand elle est battue. Fin d'entraînement : temps, dégâts reçus, phase atteinte ; Recommencer, Changer les réglages, Retour. Les derniers réglages sont gardés pour chaque boss.",
    "where": [
     "data/news/changelog.json"
@@ -120182,6 +121058,12 @@
    "fr": "Une planète s'ouvre quand vous y arrivez.",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Une plaque de plus te suit : {0} / 3.",
+   "where": [
+    "game/outremonde/Vif.cpp"
    ]
   },
   {
@@ -120221,9 +121103,21 @@
    ]
   },
   {
+   "fr": "Une puce au corps de rivet : elle saute de bride en bride et lance deux rivets en cloche.",
+   "where": [
+    "data/enemies/rivetin.json"
+   ]
+  },
+  {
    "fr": "Une racine arquée qui avance comme une chenille : elle plonge la tête dans le sol et fait jaillir des pousses sous tes pieds.",
    "where": [
     "data/enemies/marcotte.json"
+   ]
+  },
+  {
+   "fr": "Une rose des sables enracinée dans les dalles : ses pétales crachent une poudre qui reste en l'air et brûle les yeux.",
+   "where": [
+    "data/enemies/fumerose.json"
    ]
   },
   {
@@ -122474,6 +123368,12 @@
    ]
   },
   {
+   "fr": "Verser un vif : {0} / {1}",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp"
+   ]
+  },
+  {
    "fr": "Version",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
@@ -123397,6 +124297,12 @@
    ]
   },
   {
+   "fr": "Vifs manquants : {0}.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "Vignette",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
@@ -123972,6 +124878,12 @@
    "fr": "Voile psychique : {0} miroirs à tenir",
    "where": [
     "game/raid/bots/TacticSkullmaw.cpp"
+   ]
+  },
+  {
+   "fr": "Voilesel",
+   "where": [
+    "data/enemies/voilesel.json"
    ]
   },
   {
@@ -125970,6 +126882,12 @@
    "fr": "Voûte de gravité",
    "where": [
     "game/raid/GravitonRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Voûte percée",
+   "where": [
+    "data/enemies/reine_sables.json"
    ]
   },
   {
@@ -133414,6 +134332,12 @@
    ]
   },
   {
+   "fr": "{0} · plaques {1} / {2} · vifs : {3}",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "{0} · profil masqué",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -135477,6 +136401,12 @@
    "where": [
     "game/online/Raids.cpp",
     "ui/online/OnlineWidgets.cpp"
+   ]
+  },
+  {
+   "fr": "À la balise portable posée (elle ne sert qu'une fois)",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -137890,6 +138820,18 @@
    ]
   },
   {
+   "fr": "Éditeurs : ces créatures sont rangées dans le dossier « Outremonde › Conduits » ; la région des Conduits elle-même s'ouvrira dans une prochaine version",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeurs : ces créatures sont rangées dans le dossier « Outremonde › Sables creux » ; la région des Sables creux elle-même s'ouvrira dans une prochaine version",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Éditeurs : la liste des ennemis (ADMINISTRATION › Ennemis, éditeur d'ennemis) et la bibliothèque de l'éditeur de niveaux (Ennemis par famille, Décors par monde, Jeu par sorte d'objet, Favoris par catégorie) sont rangées en dossiers, ouverts ou fermés d'un clic, avec Entrée ou A ; leur état est gardé d'une session à l'autre.",
    "where": [
     "data/news/changelog.json"
@@ -138069,6 +139011,12 @@
     "game/companion/Companion.cpp",
     "game/online/Clans.cpp",
     "game/online/Gifts.cpp"
+   ]
+  },
+  {
+   "fr": "Émergence",
+   "where": [
+    "data/enemies/reine_sables.json"
    ]
   },
   {

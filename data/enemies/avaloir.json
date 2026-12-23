@@ -1,0 +1,99 @@
+{
+  "format": "cosmic.enemy",
+  "id": "avaloir",
+  "name": "Avaloir",
+  "description": "Tapi dans la bouche d'un tuyau, il ouvre son pavillon et avale l'air : cours à contre-courant, ou il claque sur toi.",
+  "family": "heavy",
+  "animation": "animations/avaloir.json",
+  "size": [
+    30,
+    28
+  ],
+  "scale": 1.0,
+  "hp": 9,
+  "contactDamage": 1,
+  "speed": 18,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 0.85,
+  "detectionRange": 165,
+  "attackRange": 145,
+  "loseRange": 240,
+  "needsLineOfSight": true,
+  "movement": "guard",
+  "reaction": "guardZone",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "grande_aspiration",
+      "name": "Grande aspiration",
+      "type": "vortex",
+      "damage": 1,
+      "range": 150,
+      "telegraph": 0.8,
+      "active": 2.0,
+      "recover": 1.1,
+      "cooldown": 4.5,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 36,
+      "pull": 92,
+      "duration": 2.0,
+      "knockback": 230
+    },
+    {
+      "id": "claquement",
+      "name": "Claquement de pavillon",
+      "type": "melee",
+      "damage": 2,
+      "range": 30,
+      "telegraph": 0.5,
+      "active": 0.15,
+      "recover": 0.9,
+      "cooldown": 1.8,
+      "telegraphAnim": "telegraph_claque",
+      "attackAnim": "claque",
+      "knockback": 230
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "impulse": 1.5,
+    "wave": 0.5
+  },
+  "rewards": {
+    "score": 340,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 0.5
+      },
+      {
+        "type": "energy_orb",
+        "chance": 0.5
+      }
+    ]
+  },
+  "light": {
+    "color": "#6fc4ff",
+    "radius": 42
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/shell_shatter.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "conduits"
+}

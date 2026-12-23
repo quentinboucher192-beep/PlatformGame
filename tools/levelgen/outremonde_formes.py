@@ -11,7 +11,7 @@ For the Mini form:
 * « cages » — a small box of stone standing in a room (the Seuil first), a crack at the foot of one wall, shards
   inside that Nova sees and cannot take.
 
-The reward of the Mère-Racine's den: the room « antre » gives the form « mini » (metadata rooms[].forme): hung on the
+The reward of the Aïeule-Racine's den: the room « antre » gives the form « mini » (metadata rooms[].forme): hung on the
 room, never on the creature that keeps it.
 
 metadata.outremonde.passages lists each passage: {"forme", "kind", "mouth": [x, y] (feet in pixels, where Nova stands
@@ -208,7 +208,7 @@ def cage(L, grid, R, rng, pipe=False):
     grid.fill(grid.walked, x - 4, F - 5, x + 11, F)
     if pipe:  # the Seuil's: what it is, and who gives the form
         L.sign((x - 3.5) if west else (x + 10.5), F, "Un tuyau trop étroit pour Nova. La forme Mini s'y glisse : "
-                                                     "la Mère-Racine, au fond des Racines, la garde.")
+                                                     "l'Aïeule-Racine, au fond des Racines, la garde.")
     way = 1 if west else -1
     return _passage("cage", (x - 2.5) if west else (x + 9.5), F, way, (x + 1, F - 2, x + 6, F))
 
