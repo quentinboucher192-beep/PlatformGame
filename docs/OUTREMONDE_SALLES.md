@@ -1175,7 +1175,7 @@ d'accès des tests connaît les porteurs d'après leurs données (`withCarriers`
 bulle à sens unique, du départ à l'arrivée ; trajet droit ou en orbite d'une plateforme mobile ; plateforme au rythme ;
 aiguille d'horloge ; balancier ; tir d'un canon jusqu'à la première roche. Il ne connaît pas encore `path` et `loop` des
 plateformes, la gravité, les petites planètes, les courants ni les marées : un trésor gardé atteint seulement par eux reste
-« hors d'atteinte ». Un magma qui ne monte pas est refusé par « vif 19 ».
+« hors d'atteinte ». Depuis la 2.198.0 un magma qui ne monte pas est permis : il brûle un cœur, jamais une plaque (« vif 19 »).
 
 ### Les pièges
 
@@ -1254,10 +1254,10 @@ plateformes, la gravité, les petites planètes, les courants ni les marées : u
     un piège à créatures bâti sur des pics ne se gagne jamais.
 34. Un `liquid` acide ou lave **tue Nova d'un coup** (retour à la balise) : la salle est `mortelle`, ce que la règle 9
     interdit à la première variante d'un type. Le vif ne s'en mêle pas (« vif 18 »).
-35. Le test « vif 19 » refuse aujourd'hui tout `damage_zone` de style `magma` ou `coulee` dans le monde (une mare de magma
-    ressemble à de la lave, que l'armure ignore ; or le magma prendrait une plaque) : seul `rising` passe. La salle-piège
-    (variantes 1, 2, 3, 5) et l'arène qui se transforme (variante 3) en posent : elles restent hors du tirage tant que la
-    règle du vif n'est pas tranchée (piste : l'armure ignore le magma, qui prend un cœur et jamais une plaque).
+35. **Tranché (2.198.0)** : un `damage_zone` de style `magma`, `coulee` ou `toxic` brûle **un cœur, jamais une plaque**
+    (`DamageInfo::pastArmour`, test « vif 19 ») : c'est ce que la fiche de l'armure disait déjà (« La lave et les liquides
+    mortels ignorent l'armure »). La salle-piège (variantes 1, 2, 3, 5) et l'arène qui se transforme (variante 3) peuvent
+    donc entrer au tirage ; les pics, les ronces et les lasers brisent toujours une plaque.
 36. Un liquide ne s'allume ni ne se retire ; seule une `tide` le fait monter et redescendre. Un magma `rising` monte pour
     de bon : s'en servir comme d'une mare immobile contournerait la règle du vif.
 

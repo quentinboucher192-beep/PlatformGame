@@ -340,7 +340,7 @@ bool Player::hurt(GameWorld& w, const DamageInfo& dmg) {
         return true;
     }
     // L'Outremonde, le vif: a whole plate takes one point before the hearts; all of it taken: hit, no heart lost.
-    const bool pare = w.outremonde && (amount = w.outremonde->prendCoup(w, amount)) == 0;
+    const bool pare = w.outremonde && !dmg.pastArmour && (amount = w.outremonde->prendCoup(w, amount)) == 0;
     if (formes_.forme != 0) amount *= outremonde::formeInfo(formes_.current()).hurtFactor;  // Outremonde: the Mini loses 2 hearts a blow
     health -= amount;
     if (dmg.slow > 0.0f && dmg.slowDuration > 0.0f) {

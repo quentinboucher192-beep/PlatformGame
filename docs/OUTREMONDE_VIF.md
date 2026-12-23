@@ -129,7 +129,7 @@ Le **plan** d'une armure attend dans un coffre, dans un détour de sa région. I
 
 **L'ordre des protections, toujours le même** : court instant sans danger après un coup, Bouclier, parade du compagnon, monture, plaque, cœurs, Plume du phénix. En selle, c'est donc la créature montée qui prend le coup avant la plaque. Un même point de dégât n'use jamais deux protections. Après un coup pris par une plaque, Nova recule et reste 1,5 s sans danger, comme aujourd'hui.
 
-**La lave, l'acide et les liquides mortels ignorent l'armure.** Sa fiche le dit.
+**La lave, l'acide et les liquides mortels ignorent l'armure.** Sa fiche le dit. Un liquide mortel tue d'un coup ; un bain de magma ou d'acide où l'on tient debout (`damage_zone`) brûle **un cœur, jamais une plaque**, et ne déclenche donc ni La Ramure ni La Rancune (2.198.0, test « vif 19 »). Les pics, les ronces et les lasers gardent la règle de tout coup : une plaque d'abord.
 
 ## Quand Nova tombe
 
