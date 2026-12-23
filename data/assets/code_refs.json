@@ -939,7 +939,8 @@
    "game/raid/HeartbreakerRoutine.cpp": 1
   },
   "sounds/story_reveal.wav": {
-   "game/enemies/EnemyMechanics.cpp": 1
+   "game/enemies/EnemyMechanics.cpp": 1,
+   "ui/screens/OutremondeCoffre.cpp": 1
   },
   "sounds/story_servo.wav": {
    "game/gameplay/entities/ClockworkMachines.cpp": 1
@@ -956,7 +957,8 @@
   "sounds/story_stone.wav": {
    "game/gameplay/entities/ClockworkNature.cpp": 1,
    "game/raid/PelerinRoutine.cpp": 3,
-   "ui/screens/GiftsScene.cpp": 1
+   "ui/screens/GiftsScene.cpp": 1,
+   "ui/screens/OutremondeCoffre.cpp": 1
   },
   "sounds/story_tick.wav": {
    "game/gameplay/entities/ClockworkMachines.cpp": 2,
@@ -1057,6 +1059,7 @@
    "ui/screens/NotificationsScene.cpp": 1,
    "ui/screens/OnlineRankingScene.cpp": 2,
    "ui/screens/OutremondeBase.cpp": 5,
+   "ui/screens/OutremondeCoffre.cpp": 1,
    "ui/screens/OutremondeScreens.cpp": 5,
    "ui/screens/PauseMenu.cpp": 1,
    "ui/screens/PauseScene.cpp": 1,
@@ -1241,6 +1244,9 @@
   },
   "sprites/objects/outremonde_armure_rancune.png": {
    "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_coffre.png": {
+   "ui/screens/OutremondeCoffre.cpp": 1
   },
   "sprites/objects/outremonde_meubles.png": {
    "game/outremonde/BaseMonde.h": 1

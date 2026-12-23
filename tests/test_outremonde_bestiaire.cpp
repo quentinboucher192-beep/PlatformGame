@@ -13,6 +13,7 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -403,15 +404,16 @@ TEST_CASE("outremonde bestiaire 1: the creatures met come back as written; absen
 }
 
 // 2 ------------------------------------------------------------------------------------------------
-TEST_CASE("outremonde bestiaire 2: the list — every creature of the regions built, the guardians last; a beaten guardian was met") {
+TEST_CASE("outremonde bestiaire 2: the list — every creature of the whole world, the regions built first, the guardians last; a beaten guardian was met") {
     const LevelData level = monde();
     const Layout lay = Layout::of(level);
     Save s;
     const std::vector<Fiche> neuf = outremonde::bestiaire(content(), level, s);
-    // What is expected: the game's own definitions whose region is built, nothing else.
+    // What is expected: every creature of L'Outremonde among the game's own definitions — the whole world, not only the
+    // regions built; a region delivered without its name in the list would be missing here.
     std::set<std::string> attendus, listes;
     for (const EnemyDefinition* d : content().enemies())
-        if (d->builtin && !d->outremonde.empty() && lay.region(d->outremonde)) attendus.insert(d->id);
+        if (d->builtin && !d->outremonde.empty()) attendus.insert(d->id);
     for (const Fiche& f : neuf) {
         CHECK(f.def != nullptr);
         CHECK(listes.insert(f.def->id).second);  // once each
@@ -419,8 +421,31 @@ TEST_CASE("outremonde bestiaire 2: the list — every creature of the regions bu
         CHECK(f.def->outremonde == f.region.id);
         CHECK(!f.vue);  // a new game: every one a shadow
         CHECK(!f.vaincu);
+        CHECK(f.ouverte == (lay.region(f.region.id) != nullptr));  // open: its rooms are in the world as built
+        CHECK(!f.region.name.empty());
+        CHECK(f.region.name != "Outremonde");  // a region delivered without its name in bestiaire(): named here first
     }
     CHECK(listes == attendus);
+    // The regions still to come: after those built, each with its eight creatures then its guardian, in its colour.
+    bool fermee = false;
+    for (const Fiche& f : neuf) {
+        if (fermee) CHECK(!f.ouverte);
+        fermee = fermee || !f.ouverte;
+    }
+    for (const auto& [id, nom, gardien] : {std::tuple<const char*, const char*, const char*>{"conduits", "Les Conduits", "ver_conduits"},
+                                            {"sables", "Les Sables creux", "reine_sables"},
+                                            {"forge", "La Forge noyée", "fondeur"}}) {
+        if (lay.region(id)) continue;  // built since: the level names it
+        std::vector<const Fiche*> l;
+        for (const Fiche& f : neuf)
+            if (f.region.id == id) l.push_back(&f);
+        CHECK(l.size() == 9);
+        if (l.size() != 9) continue;
+        CHECK(l[0]->region.name == nom);
+        CHECK(l[8]->def->id == gardien);
+        CHECK(l[0]->region.color == Color::fromHex(l[8]->def->barColor, Color::black()));
+        CHECK(compte(neuf, true) >= 2);
+    }
     // The Racines as delivered: eight creatures, then their guardian.
     std::vector<const Fiche*> racines;
     for (const Fiche& f : neuf)
@@ -440,7 +465,10 @@ TEST_CASE("outremonde bestiaire 2: the list — every creature of the regions bu
             for (size_t k = i + 1; k < neuf.size(); ++k) CHECK(neuf[k].region.id != neuf[i - 1].region.id);
     }
     // Met: by its definition's id. Unknown ids, a creature of the campaign, an object's id: nothing changes.
+    // … nor a creature of a region not open (a file changed by hand): its shadow stays.
     s.vues = {"radicelle", "glowmite", "inconnue", kGardienne, ""};
+    for (const Fiche& f : neuf)
+        if (!f.ouverte) s.vues.insert(f.def->id);
     int vues = 0;
     for (const Fiche& f : outremonde::bestiaire(content(), level, s)) {
         CHECK(f.vue == (f.def->id == "radicelle"));
@@ -473,7 +501,7 @@ TEST_CASE("outremonde bestiaire 2: the list — every creature of the regions bu
 }
 
 // 3 ------------------------------------------------------------------------------------------------
-TEST_CASE("outremonde bestiaire 3: every shadow can be lifted — each creature listed is placed in the world, or called by one that is") {
+TEST_CASE("outremonde bestiaire 3: every shadow of a region open can be lifted — each creature listed there is placed in the world, or called by one that is") {
     const LevelData level = monde();
     std::set<std::string> la;
     std::vector<std::string> file;
@@ -493,11 +521,15 @@ TEST_CASE("outremonde bestiaire 3: every shadow can be lifted — each creature 
     const std::vector<Fiche> liste = outremonde::bestiaire(content(), level, Save{});
     CHECK(!liste.empty());
     for (const Fiche& f : liste) {
-        if (!la.contains(f.def->id)) std::printf("  bestiaire : « %s » (%s) ne se rencontre nulle part : son ombre ne se lèverait jamais\n", f.def->name.c_str(), f.def->id.c_str());
-        CHECK(la.contains(f.def->id));
         // What the card shows comes from the definition: nothing invented here.
         CHECK(!f.def->name.empty());
         CHECK(!f.def->animation.empty());
+        if (!f.ouverte) {  // a region still to come: nothing of it in the world, and its shadow says so
+            CHECK(!la.contains(f.def->id));
+            continue;
+        }
+        if (!la.contains(f.def->id)) std::printf("  bestiaire : « %s » (%s) ne se rencontre nulle part : son ombre ne se lèverait jamais\n", f.def->name.c_str(), f.def->id.c_str());
+        CHECK(la.contains(f.def->id));
     }
 }
 
@@ -717,7 +749,8 @@ TEST_CASE("outremonde bestiaire 5: a shadow tells nothing — no name, descripti
     {
         Visite v;  // a new game: shadows only
         CHECK(v.ouvrirBestiaire());
-        for (int r = 0; r < 4 && v.ui().navigable("pause/best" + std::to_string(r)); ++r) {
+        int fermees = 0;  // the first region and the one after it, not open yet: its shadows say so, guardian included
+        for (int r = 0; r < 6 && v.ui().navigable("pause/best" + std::to_string(r)); ++r) {
             CHECK(v.descendre("best" + std::to_string(r)));
             v.debutDeRangee(v.pause->bestiaire());
             for (int c = 0; c < 6; ++c) {
@@ -725,11 +758,13 @@ TEST_CASE("outremonde bestiaire 5: a shadow tells nothing — no name, descripti
                 for (const Fiche& f : v.pause->bestiaire().fiches) CHECK(!connu(lu, *f.def, v.pause->bestiaire().fiches));
                 CHECK(lu.find("Points de vie") == std::string::npos);
                 CHECK(lu.find("Attaques") == std::string::npos);
-                const bool gardien = v.pause->bestiaire().fiches[static_cast<size_t>(v.pause->bestiaire().choisi)].def->isBoss;
-                CHECK(lu.find(gardien ? "Pas encore rencontré." : "Pas encore rencontrée.") != std::string::npos);
+                const Fiche& f = v.pause->bestiaire().fiches[static_cast<size_t>(v.pause->bestiaire().choisi)];
+                CHECK(lu.find(!f.ouverte ? "Région pas encore ouverte." : f.def->isBoss ? "Pas encore rencontré." : "Pas encore rencontrée.") != std::string::npos);
+                fermees += f.ouverte ? 0 : 1;
                 v.press(SDL_SCANCODE_RIGHT, SDLK_RIGHT);
             }
         }
+        CHECK(fermees > 0);
         CHECK(compte(v.pause->bestiaire().fiches, false, true) + compte(v.pause->bestiaire().fiches, true, true) == 0);
         verifierComptes(v);
         CHECK(v.ecrit("Gardien"));
@@ -975,9 +1010,10 @@ TEST_CASE("outremonde bestiaire 7: the tab measured — shadows, then all known,
                     int gardiens = 0;
                     for (int r = 0; r < 60 && v.ui().navigable("pause/best" + std::to_string(r)); ++r) {
                         for (int i = 0; i < 140 && !v.ui().focused("pause/best" + std::to_string(r)); ++i) v.press(SDL_SCANCODE_DOWN, SDLK_DOWN, 2);
-                        if (!e->vue.fiches[static_cast<size_t>(e->vue.choisi)].def->isBoss) continue;
+                        const Fiche& f = e->vue.fiches[static_cast<size_t>(e->vue.choisi)];
+                        if (!f.def->isBoss) continue;
                         verifierImage(v, e->vue, e->menu, e->onglets, quand.c_str());
-                        CHECK(v.ecrit("Vaincu"));
+                        CHECK(v.ecrit(f.ouverte ? "Vaincu" : "Région pas encore ouverte."));  // a region to come: its band says so
                         ++gardiens;
                     }
                     CHECK(gardiens == compte(e->vue.fiches, true));  // every guardian's band was measured
