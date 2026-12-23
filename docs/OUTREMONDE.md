@@ -263,7 +263,7 @@ Le bestiaire de la troisième région est livré avant ses salles, comme celui d
 
 | Créature | Déplacement | Ce qu'elle demande au joueur |
 |---|---|---|
-| Bêchon | sol, patrouille | il plonge sous le sable et ressort là où Nova était : ne pas rester en place |
+| Bêchon | sol, patrouille | il plonge sous le sable et ressort près de là où Nova était : ne pas rester en place |
 | Crissel | sol, patrouille | trois notes lentes en file, à hauteur de tête : glisser ou s'accroupir dessous, ou sauter par-dessus |
 | Portejarre | sol, garde sa place | à sa mort, deux Bêchons sortent de son urne : reculer de deux pas au dernier coup |
 | Enlisard | sol, garde sa place | sa motte alourdit, puis il bondit : éviter la motte, sinon sauter par-dessus lui |
@@ -289,7 +289,7 @@ La Reine ne marche pas, sa robe glisse. Ses trois phases (seuils 100, 66 et 33 %
 | Émergence | elle s'enfonce et ressort dans le dos de Nova | deux pas droit devant, puis se retourner : la meilleure ouverture |
 | Cour des reflets | deux doubles qui copient ses autres attaques | un coup casse un double ; la vraie n'est pas transparente |
 | Jarres de poussière | trois jarres, trois nuages qui restent | se loger entre deux marques |
-| Voûte percée | six filets de sable tombent de la voûte, l'un après l'autre | s'arrêter entre deux marques, sans sauter |
+| Voûte percée | si Nova est loin (15 cases au moins) : six filets de sable tombent de la voûte, l'un après l'autre | s'arrêter entre deux marques, sans sauter |
 
 * Mêmes outils que pour les deux autres régions : `tools/contentgen/outremonde.py` écrit les vingt-sept définitions,
   `tools/assetgen/characters/outremonde_<id>.py` les planches. Les sept tirs (`note_sel`, `motte_lourde`, `jet_sable`,

@@ -13,6 +13,7 @@
 #include "game/levels/DecorAtlas.h"
 #include "game/levels/ObjectTypes.h"
 #include "game/levels/TerrainRenderer.h"
+#include "game/online/LevelFingerprint.h"
 #include "game/planets/PlanetData.h"
 #include "game/powers/Power.h"
 #include "tests/TestFramework.h"
@@ -92,6 +93,16 @@ TEST_CASE("content: every enemy has its sheet, clips, projectiles and references
             if (a.type == AttackType::Summon && !env.content.enemy(a.summonId))
                 fail(d->id + "/" + a.id + " : renfort " + a.summonId + " inconnu");
             if (!a.sound.empty() && !env.res.exists(a.sound)) fail(d->id + " : son " + a.sound + " manquant");
+            // What the editor copies or publishes keeps the attack's looks...
+            const AttackDef back = AttackDef::fromJson(a.toJson());
+            if (back.look != a.look || (a.type == AttackType::Rain && back.warningEffect != a.warningEffect))
+                fail(d->id + "/" + a.id + " : apparence perdue à l'écriture");
+        }
+        // ... and the fingerprints of the levels ignore them.
+        const Json played = gameplayEnemyJson(*d);
+        for (const auto& a : played["attacks"]) {
+            if (a.contains("look") || (jstr(a, "type") == "rain" && a.contains("warningEffect")))
+                fail(d->id + "/" + jstr(a, "id") + " : apparence dans l'empreinte");
         }
         if (d->deathSpawnCount > 0 && !env.content.enemy(d->deathSpawnId))
             fail(d->id + " : division en " + d->deathSpawnId + " inconnue");

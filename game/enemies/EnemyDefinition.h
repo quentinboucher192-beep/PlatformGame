@@ -108,7 +108,7 @@ struct AttackDef {
     float slowDuration = 0.0f;
     float explosionRadius = 0.0f;      // > 0: projectiles explode (bombs)
     float rainHeight = 220.0f;         // Rain: spawn height above the player
-    std::string warningEffect = "eruption_warning_fire";  // Eruption: telegraph particles on the ground
+    std::string warningEffect = "eruption_warning_fire";  // Eruption, Rain: telegraph particles on the ground
     std::string eruptionEffect = "eruption_fire";         // Eruption: burst when it erupts
     Color beamColor{255, 77, 109, 255};                    // Laser / breath colour
     /// Texture of the beam (animations/beams.json: flame, frost, plasma, thorn, star);

@@ -473,8 +473,8 @@ def reine_sables():
               "La Reine des sables se dédouble : une seule n'est pas transparente !", telegraph=1.12, lightColor=SALT),
         phase("La voûte s'écoule", 0.33,
               ["retombee_de_strates", "grand_sillage", "couronne_effeuillee", "emergence", "jarres_de_poussiere",
-               "voute_percee"], 1.22, 0.76, "La Reine perce la voûte : tout le désert redescend !", combo=2,
-              telegraph=1.22, lightColor=SAND),
+               "voute_percee"], 1.22, 0.76, "La voûte se fend : si tu t'éloignes, le désert te tombe dessus !",
+              combo=2, telegraph=1.22, lightColor=SAND),
     ]}
     # Le cœur, dans le verre de sa taille, s'atteint d'un saut. Aucun blindage : ses doubles se battent par les mêmes
     # parties, et un seul coup doit en briser un, où qu'il porte.

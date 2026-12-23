@@ -667,7 +667,7 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 | `triggerRadius` | nombre | `32` | 8 à 200 | une mine : Nova dans ce rayon la déclenche (§ 3.2) |
 | `type` | liste | `melee` | `attackType` | type d'attaque (liste plus bas) |
 | `vulnerability` | nombre | `0` | 0 à 4 | `perch`, `shell` : dégâts reçus posé / étourdi (0 = 1,5) |
-| `warningEffect` | nom | `eruption_warning_fire` | `effect` | `eruption` : effet d'avertissement au sol |
+| `warningEffect` | nom | `eruption_warning_fire` | `effect` | `eruption`, `rain` : effet d'avertissement au sol |
 | `wave` | nombre | `0` | 0 à 200 | > 0 : le tir ondule de part et d'autre de sa trajectoire (px, § 3.2) |
 | `waveFrequency` | nombre | `0` | 0 à 10 | ... à cette fréquence (Hz, 0 = 2) |
 | `weight` | nombre | `1` | 0,01 à 100 | poids dans le tirage entre ses attaques |
@@ -679,15 +679,15 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 | tous | `id`, `name`, `type`, `damage`, `range`, `minRange`, `telegraph`, `active`, `recover`, `cooldown`, `weight`, `telegraphAnim`, `attackAnim`, `knockback`, `sound`, `telegraphSound`, `origin`, `slow`, `slowDuration`, `lead`, `bursts`, `burstInterval`, `homing`, `homingTime` |
 | `contact`, `melee`, `slam` | les communs seulement |
 | `projectile`, `spread`, `arc`, `rain`, `eruption` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `projectileRadius`, `explosionRadius`, `hitEffect`, `stagger` ; les comportements de leurs tirs (§ 3.2) : `fuse`, `bounces`, `bounceSpeed`, `bounceDamping`, `bounceOnPlayerAttack`, `split`, `splitSpread`, `splitSpeed`, `splitProjectile`, `splitDamage`, `boomerang`, `mine`, `armSeconds`, `triggerRadius`, `wave`, `waveFrequency`, `accel`, `maxSpeed`, `trail`, `trailDuration`, `trailSpacing`, `trailDamage`, `pierce`, `pierceWalls`, `orbitFirst`, `orbitRadius`, `shotHp`, `sticky` |
-| `rain` | + `rainHeight` |
+| `rain` | + `rainHeight`, `warningEffect` |
 | `eruption` | + `warningEffect`, `eruptionEffect` |
 | `lunge`, `charge` | `lungeSpeed` |
 | `summon` | `summonId`, `summonCount`, `maxSummoned` |
 | `laser` | `laserLength`, `sweepDegrees`, `color`, `beamTexture`, `beamWidth` |
 | `leap` | `leapTime` |
 | `tracker`, `cage`, `vortex`, `mirror`, `frost_floor`, `prism`, `orbit`, `spiral`, `flood`, `well`, `blink`, `ring` | `projectile`, `projectileSpeed`, `count`, `spread`, `burstInterval`, `projectileRadius`, `hitEffect`, `duration`, `pull`, `radius`, `height`, `bounces`, `arms`, `grip`, `look` ; `prism` : + `laserLength`, `color`, `beamTexture`, `beamWidth` |
-| `dive`, `perch`, `cloud_shot`, `gust` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `burstInterval`, `lungeSpeed`, `projectileRadius`, `hitEffect`, `duration`, `pull`, `radius`, `height`, `arms`, `vulnerability` |
-| `shell`, `quake`, `skyfall` | les mêmes, + `bounces`, `armor` |
+| `dive`, `perch`, `cloud_shot`, `gust` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `burstInterval`, `lungeSpeed`, `projectileRadius`, `hitEffect`, `duration`, `pull`, `radius`, `height`, `arms`, `vulnerability`, `look` |
+| `shell`, `quake`, `skyfall` | les mêmes sauf `look`, + `bounces`, `armor` |
 | `sunbeam`, `sweep` | `projectile`, `projectileSpeed`, `count`, `spread`, `burstInterval`, `projectileRadius`, `hitEffect`, `duration`, `radius`, `height`, `arms` |
 | `glyph`, `hex` | `count`, `spread`, `burstInterval`, `duration`, `radius`, `height`, `arms`, `curse` |
 | `press`, `missile`, `belt` | `count`, `spread`, `burstInterval`, `duration`, `pull`, `radius`, `height`, `arms` |

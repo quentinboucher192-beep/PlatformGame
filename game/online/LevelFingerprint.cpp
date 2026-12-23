@@ -41,6 +41,7 @@ Json gameplayEnemyJson(const EnemyDefinition& d) {
             a.erase("beamTexture");
             a.erase("beamWidth");
             a.erase("look");  // 2.33: the look of a lasting effect
+            if (jstr(a, "type") == "rain") a.erase("warningEffect");  // particles only, written since 2.194
         }
     // 2.33: the look of a boss phase (its sheet, light and sound).
     if (j.contains("boss") && j["boss"].contains("phases") && j["boss"]["phases"].is_array())
