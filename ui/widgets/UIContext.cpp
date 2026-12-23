@@ -67,7 +67,15 @@ void UIContext::begin(Application& app, float dt) {
     // Not tied to acceptsInput() here: the frame often begins in a covered scene (the run under the pause, its
     // sceneInput false), which would take Entrée / A from the overlay above it. A covered scene never uses it:
     // interact() refuses every input while !acceptsInput().
-    confirm_ = editing_ == 0 && in.menuPressed(Action::MenuConfirm);
+    // A text field being typed in is left with the gamepad's A or B (Entrée, Échap, Tab or a click were the only ways
+    // out: a gamepad alone stayed locked in it). That press does nothing else: the field is not entered again, the
+    // dialog behind is not closed.
+    padLeftEdit_ = false;
+    if (editing_ != 0 && app.frameIndex() != editStartFrame_ && (in.padPressed(Action::MenuConfirm) || in.padPressed(Action::MenuBack))) {
+        stopEditing();
+        padLeftEdit_ = true;
+    }
+    confirm_ = editing_ == 0 && !padLeftEdit_ && in.menuPressed(Action::MenuConfirm);
     if (!in.mouseDown(SDL_BUTTON_LEFT) && !in.mouseReleased(SDL_BUTTON_LEFT)) active_ = 0;
     if (!in.mouseDown(SDL_BUTTON_LEFT)) scrollDrag_ = 0;
     if (focus_ != lastFocus_) {  // a new focus: its scroll region follows it once
@@ -77,7 +85,7 @@ void UIContext::begin(Application& app, float dt) {
 }
 
 bool UIContext::backPressed() const {
-    return acceptsInput() && editing_ == 0 && app_->input().menuPressed(Action::MenuBack) && !app_->input().capturing();
+    return acceptsInput() && editing_ == 0 && !padLeftEdit_ && app_->input().menuPressed(Action::MenuBack) && !app_->input().capturing();
 }
 
 float UIContext::newPillFont(bool small) const {
@@ -194,7 +202,9 @@ bool UIContext::interact(WidgetId wid, const Rect& rc, bool* hoveredOut) {
         return false;
     }
     InputManager& in = app_->input();
-    bool hovered = mouseOver(rc) && editing_ == 0;
+    // While a text is typed in, nothing else is pointed at — but a press takes its widget (and ends the typing): the
+    // click is not lost on a widget drawn before the field, as it never was on one drawn after it.
+    bool hovered = mouseOver(rc) && (editing_ == 0 || in.mousePressed(SDL_BUTTON_LEFT));
     // 2.84: a focus taken here (pointed at, clicked) is a focus seen this frame: the widget was registered just
     // above, before it had the focus, and end() dropped a focus it had not seen (no widget had it any more once
     // the mouse stopped: the Cosmic plates and diamonds, lit by the focus alone, went out ~0.1 s after a hover).
@@ -647,6 +657,7 @@ bool UIContext::passwordField(const std::string& name, const Rect& rc, std::stri
 
 void UIContext::editText(const std::string& name) {
     focus_ = editing_ = id(name);
+    if (app_) editStartFrame_ = app_->frameIndex();
     editingSeen_ = true;  // its field may come later in the frame, or the next one
     caret_ = anchor_ = static_cast<size_t>(-1);  // at the end (clamped by the field)
     dragSelect_ = false;
@@ -790,6 +801,7 @@ bool UIContext::textFieldImpl(const std::string& name, const Rect& rc, std::stri
         // Shown, never edited.
     } else if (clicked && editing_ != wid) {
         editing_ = wid;
+        editStartFrame_ = app_->frameIndex();
         in.startTextInput(app_->window());
         // Clicked: the caret where the click was; reached by keyboard / pad: at the end.
         caret_ = anchor_ = in.mousePressed(SDL_BUTTON_LEFT) && mouseOver(rc) ? caretAtMouse() : value.size();
