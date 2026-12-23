@@ -685,7 +685,72 @@ TEST_CASE("outremonde base: the hand — Interact lays the plot out, or opens th
     }
     CHECK(p.etat.sac.compte("cbois") == 1);
     CHECK(p.etat.sac.compte("lit") == 1);
-    CHECK(p.etat.sac.compte("etabli") == 0);
+    CHECK(p.etat.sac.compte("etabli") == 1);  // (since the Brocante sells the driftwood: the workbench works)
+    CHECK(p.etat.sac.compte("bois") == 1);
+    CHECK(p.etat.sac.compte("graine") == 0);  // (the greenhouse is found nowhere yet: its seeds wait)
+}
+
+TEST_CASE("outremonde base: the game as delivered — driftwood bought one by one at the Brocante, a rug and a chest made of it; nothing made sells, the chest made costs more than the chest bought; the greenhouse waits") {
+    if (world().objects.empty()) return;
+    Visite v;
+    Partie& p = *v.p;
+    Base& b = *v.b;
+    const Catalogue& cat = p.catalogue();
+    for (const char* id : {"etabli", "bois", "tapis", "cbois"}) CHECK((cat.objet(id) && cat.objet(id)->pret));
+    for (const char* id : {"serre", "graine", "cristal", "pierre", "soie", "ccristal"}) CHECK((cat.objet(id) && !cat.objet(id)->pret));
+    // No loop gives shards: only the treasures sell, and none of them is made or bought.
+    for (const outremonde::Objet& o : cat.objets()) {
+        if (o.revente <= 0) continue;
+        CHECK(o.prix == 0);
+        for (const outremonde::Recette& r : outremonde::recettes()) CHECK(o.id != r.produit);
+    }
+    for (const char* id : {"bois", "tapis", "cbois", "etabli"}) CHECK(b.rachat(id) == 0);
+    // The chest made of bought wood costs more than the chest bought: finding the wood stays the good plan.
+    const outremonde::Recette& chest = outremonde::recettes()[1];
+    CHECK(std::string(chest.produit) == "cbois");
+    int cost = chest.eclats;
+    for (const auto& [id, n] : chest.besoins) cost += n * cat.objet(id)->prix;
+    CHECK(cost == 110);
+    CHECK(cost > cat.objet("cbois")->prix);
+    // Only the open recipes: the rug and the wooden chest.
+    for (size_t i = 0; i < outremonde::recettes().size(); ++i) CHECK(b.recetteOuverte(outremonde::recettes()[i]) == (i < 2));
+    const LevelObject* stall = nullptr;
+    for (const LevelObject& o : v.w->level().objects)
+        if (o.type == outremonde::kMarchand && o.propStr("boutique") == "brocante") stall = &o;
+    if (!stall) return;
+    const int shop = cat.rangBoutique("brocante");
+    const outremonde::Boutique& br = cat.boutiques()[static_cast<size_t>(shop)];
+    auto article = [&](const char* id) { return static_cast<int>(std::find(br.articles.begin(), br.articles.end(), id) - br.articles.begin()); };
+    p.etat.sac = outremonde::Conteneur(outremonde::kSacCases);
+    p.etat.bourse = 150 + 9 * 15 + 20;
+    v.w->startAt({stall->rect.center().x, stall->rect.bottom()});
+    v.step(60);
+    v.press(Action::Interact);
+    CHECK(p.aLaBoutique(*v.w, shop));
+    v.order(Commande::acheter(shop, article("etabli")));
+    for (int i = 0; i < 9; ++i) v.order(Commande::acheter(shop, article("bois")));  // one press a piece, the shop stays open
+    CHECK(p.etat.sac.compte("bois") == 9);
+    CHECK(p.etat.bourse == 20);
+    v.order(Commande::acheter(shop, article("graine")));
+    CHECK(p.etat.sac.compte("graine") == 0);
+    v.sur(1);
+    v.order(outremonde::poser(v.slot("etabli"), 0, 0));
+    v.sur(0);
+    v.order(outremonde::fabriquer(0));
+    v.order(outremonde::fabriquer(1));
+    CHECK(p.etat.sac.compte("tapis") == 1);
+    CHECK(p.etat.sac.compte("cbois") == 1);
+    CHECK(p.etat.sac.compte("bois") == 0);
+    CHECK(p.etat.bourse == 0);
+    // Back at the Brocante: nothing of it sells.
+    v.w->startAt({stall->rect.center().x, stall->rect.bottom()});
+    v.step(60);
+    CHECK(!b.aVendre());
+    v.order(Commande::acheter(shop, article("bois")));  // (no shard left: no wood)
+    CHECK(p.etat.sac.compte("bois") == 0);
+    v.order(outremonde::vendreTout());
+    CHECK(p.etat.bourse == 0);
+    CHECK(p.etat.sac.compte("tapis") == 1);
 }
 
 // The ground of the starting plot filled by useful pieces (fountain, bed, display case, two chests: its 8 columns): each

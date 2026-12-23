@@ -43034,7 +43034,7 @@
    ]
   },
   {
-   "fr": "Fait pousser trois graines de vie : chacune donne une fiole de soin toutes les 20 minutes de jeu.",
+   "fr": "Fait pousser trois graines de vie : chacune donne une fiole de soin toutes les 20 minutes de jeu, pendant que tu explores.",
    "where": [
     "data/outremonde/objets.json"
    ]
@@ -93875,12 +93875,6 @@
    "fr": "Racines intactes",
    "where": [
     "data/achievements/achievements.json"
-   ]
-  },
-  {
-   "fr": "Racines suspendues, Lacs",
-   "where": [
-    "data/outremonde/objets.json"
    ]
   },
   {

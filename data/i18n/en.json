@@ -24281,6 +24281,7 @@
     "{0} : {1} (tu en as {2})": "{0}: {1} (you have {2})",
     "{0} : {1} — viendra de : {2}": "{0}: {1} — will come from: {2}",
     "À planter dans la serre de la base : une fiole de soin toutes les 20 minutes de jeu.": "To plant in the greenhouse of the base: a healing vial every 20 minutes of play.",
-    "Éclats : {0} (tu en as {1})": "Shards: {0} (you have {1})"
+    "Éclats : {0} (tu en as {1})": "Shards: {0} (you have {1})",
+    "Fait pousser trois graines de vie : chacune donne une fiole de soin toutes les 20 minutes de jeu, pendant que tu explores.": "Grows three seeds of life: each gives a healing vial every 20 minutes of play, while you explore."
   }
 }

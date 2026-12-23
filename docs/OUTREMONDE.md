@@ -528,10 +528,11 @@ marchent pas encore.
 | oui | Éclat, Réceptacle de cœur | le monde (étape 1), coffres pour les éclats |
 | oui | Friandise stellaire (étape 5 : le compagnon la mange, son rôle monte) | Épicerie |
 | pas encore | Corde (prévue à l'Épicerie) | — à faire |
-| pas encore | Graine de vie, Lanterne, Boussole des secrets, Clé de région, Charme de garde, Batterie de forme, Collier de rôle, Sifflet de rappel | étapes 3 à 6 |
+| pas encore | Lanterne, Boussole des secrets, Clé de région, Charme de garde, Batterie de forme, Collier de rôle, Sifflet de rappel | étapes 3 à 6 |
 | oui | Coffre en bois, Coffre en fer, Lit, Fontaine, Vitrine, Lampe, Plante en pot | la Brocante (étape 4, « La base ») |
 | oui | Statue de gardien, Plan de la base | un gardien vaincu (étape 4) |
-| pas encore | Matériaux (5), les 7 autres meubles de la base, trésors à revendre (5) | étape 4 (établi, serre, téléporteur) et les nouvelles salles |
+| oui | Établi, Bois flotté (15 éclats pièce), Tapis | la Brocante pour l'établi et le bois ; l'établi pour le tapis (étape 4) |
+| pas encore | Les 4 autres matériaux, Serre et Graine de vie, Coffre en cristal, Coffre lié, Téléporteur, Niche, trésors à revendre (5) | les nouvelles salles, le voyage, les compagnons |
 
 Pour brancher un objet : écrire son effet (`Partie::utiliser` pour un objet qu'on utilise, sinon le code de
 l'étape qui s'en sert, par `Partie::etat.sac`), passer `pret` à vrai, puis lui donner une source (un article de
@@ -985,8 +986,8 @@ trappe, les vend.
 
   | Recette | Il faut | Aujourd'hui |
   |---|---|---|
-  | Tapis | 3 Bois flotté | ouverte dès que le bois se trouve |
-  | Coffre en bois | 6 Bois flotté + 20 éclats (100 à la Brocante) | ouverte dès que le bois se trouve |
+  | Tapis | 3 Bois flotté | ouverte |
+  | Coffre en bois | 6 Bois flotté + 20 éclats (100 à la Brocante) | ouverte |
   | Coffre en fer | 4 Bois flotté + 6 Pierre de lune | fermée (Archipel des lunes) |
   | Poche de sac | 3 Pierre de lune + 4 Soie de poussière | fermée (Archipel, Galeries) |
   | Coffre en cristal | 4 Bois flotté + 12 Cristal brut | fermée (Galeries, Cité) |
@@ -998,10 +999,17 @@ trappe, les vend.
   donne les fioles que le sac peut prendre, la graine reste et repart de zéro. Sinon « Regarder » dit le temps
   restant. Rien ne pousse si la serre n'est pas posée ; rangée, elle rend ses graines au sac (leur pousse est
   perdue). La serre montre une plante par graine, à son stade (quatre stades).
-* **Tant que le Bois flotté ne se trouve pas** (il arrive avec les salles nouvelles du monde agrandi), l'établi, le
-  bois, le tapis, la serre et la graine ne sont pas `pret` dans `objets.json` : la Brocante ne les montre pas, aucun
-  coffre n'en donne, rien n'est annoncé. Pour tout ouvrir d'un coup : `pret` à vrai sur `etabli`, `bois`, `tapis`,
-  `serre`, `graine` (les tests jouent déjà ce catalogue-là).
+* **Ce qui est allumé** (choix du joueur, 23 décembre 2026) : la Brocante vend l'**établi** (150) et le **Bois
+  flotté** à l'unité (15 éclats, un appui par morceau, l'étal reste ouvert) ; le tapis et le coffre en bois se
+  fabriquent donc dès maintenant. Le coffre fabriqué avec du bois acheté coûte 6 × 15 + 20 = 110 éclats, contre 100
+  tout fait : trouver le bois reste le bon plan (le bois ramassé arrive avec les salles nouvelles). **Aucune boucle
+  ne rapporte d'éclats** : la Brocante ne rachète que les trésors (`revente`), qui ne s'achètent ni ne se
+  fabriquent ; ni le bois, ni un meuble fabriqué ne se revendent (test « the game as delivered »).
+* **Ce qui attend** : la **serre** et la **graine de vie** ne sont pas `pret` tant que la serre ne se trouve pas dans
+  le monde (un coffre des Racines suspendues, avec l'agrandissement) : la Brocante ne montre pas la graine, rien
+  n'est annoncé. Pour ouvrir : `pret` à vrai sur `serre` et `graine` dans `objets.json` (les tests jouent déjà ce
+  catalogue-là). Pour changer le prix du bois ou le retirer de l'étal : sa ligne dans `objets.json` (`prix`) et
+  dans les `articles` de la Brocante.
 * Tout passe par les entrées : l'écran appelle `GameScene::outremondeOrder`, le monde revérifie tout (Nova sur le
   terrain, meuble dans le sac, place libre, sac non plein) ; un ordre impossible ne fait rien.
 
@@ -1010,10 +1018,11 @@ trappe, les vend.
 | Coffre en bois, en fer, en cristal | 1 × 1 | 12, 24, 48 cases de stockage | bois et fer : à la Brocante ; à l'établi : bois (recette prête), fer et cristal (recettes fermées) |
 | Coffre lié | 1 × 1 | un contenu commun à tous les coffres liés | marche, introuvable pour l'instant |
 | Lampe (1 × 2), Plante en pot (1 × 1) | | décor (la lampe éclaire) | à la Brocante |
-| Tapis | 2 × 1 | décor | à l'établi (recette prête, éteinte tant que le bois ne se trouve pas) |
+| Tapis | 2 × 1 | décor | à l'établi |
 | Lit (2 × 1), Fontaine (2 × 2) | | réapparition à la base, tous les cœurs | à la Brocante |
 | Vitrine (2 × 2), Statue (1 × 2) | | trophées des gardiens vaincus, décor | vitrine : à la Brocante ; statue : un gardien vaincu |
-| Établi (2 × 1), Serre (3 × 2) | | fabrication, graines de vie | construits et testés, éteints tant que le bois ne se trouve pas |
+| Établi (2 × 1) | | fabrication | à la Brocante |
+| Serre (3 × 2) | | graines de vie | construite et testée, éteinte tant qu'elle ne se trouve pas dans le monde |
 | Téléporteur (2 × 2), Niche (2 × 1) | | balises, compagnons | pas encore (le voyage, les compagnons) |
 
 ### Dans le code
