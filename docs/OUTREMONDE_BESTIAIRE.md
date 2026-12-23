@@ -137,7 +137,7 @@ Leur nom est écrit tout de suite : rien n'attend l'animation.
 | `vues` | `outremonde::Save`, `std::set<std::string>`, clé `"vues"` à la racine d'`outremonde.json` | ids de créatures ; lue par `idSet` (64 caractères, 200 000 au plus) |
 | vaincu | rien de neuf | l'objet `enemy` à `boss` vrai du monde **tel que construit** est dans `taken` |
 | liste | rien de neuf | `content.enemies()` : `builtin`, et `outremonde` égal à une région de `Layout::regions` |
-| nouvelles | `GameScene::omNeuves_`, mémoire seule | perdues si la scène est refaite (vie perdue, sortie) avant l'ouverture : une animation de moins, rien d'autre |
+| nouvelles | `GameScene::omNeuves_`, mémoire seule | passées à la visite refaite (`PlayOptions::outremondeNeuves`) ; perdues seulement en quittant le monde avant l'ouverture : une animation de moins, rien d'autre |
 
 - **Version** : `kVersion` reste 1, une clé s'ajoute. Une version plus ancienne la garde (`Save::extra`).
 - **Ancienne sauvegarde** (2.191 à 2.194 : clé absente) : à l'entrée d'une vraie visite, les créatures posées dans les salles déjà visitées sont
