@@ -3309,3 +3309,50 @@ def lueurs_perdues(K, R, v):
             K.preuve(R, "le pied de la tour depuis " + p, p, (x(22), F))
         K.preuve(R, "la montée dans le noir, le trésor", (x(22), F), tresor[0])
     K.tiers(R, top_limit=F - haut - 8)
+
+
+# --------------------------------------------------------------------------------------------------
+# L'eau à la bonne hauteur : une cuve contre un mur, un fond d'eau qu'une marée (`tide`) monte jusqu'au bord. Ni souffle
+# ni noyade dans le moteur : on nage sans limite. Le levier est AU FOND de la cuve et sert autant qu'on veut : dedans,
+# eau basse, on le tire et l'eau porte jusqu'au bord ; eau haute, on sort à la nage. On n'y reste jamais enfermé.
+_EAU_A_REGLER_TEXTES = {
+    1: "Le trésor est tout en haut du puits, et rien n'y donne prise. Saute dans la cuve, tire le levier du fond, entre dans le puits par en bas : l'eau te portera.",
+}
+
+
+@type_de_salle(depuis=(ETEINT, 0, 0, 0, 0), tension=1)
+def eau_a_regler(K, R, v):
+    L, F = K.L, R.F
+    cols, x, s = _mur_qui_ment_bloc(K, R, 26, 24)
+    gain = _portes_en_bascule_gain(K, R, ["coeur", "eclats"])
+    K.fiche(R, mecanique="sous_plateformes", recompense=gain)
+
+    def roc(a, b, y0, y1):
+        K.objet(L.solid(*cols(a, b)[:1], y0, cols(a, b)[1], y1, K.ROCK))["props"]["grip"] = False
+    # Un puits d'ascenseur dans la cuve : sa paroi descend jusqu'à trois tuiles du fond, on n'y entre que par en bas, et
+    # la corniche du trésor est à 17 tuiles du fond, sous un toit (Dash et Triple saut réunis n'y montent pas : seule l'eau).
+    bord, corniche = F - 20, F - 17
+    roc(0, 1, F - 23, F)                            # le mur doublé, sans prise
+    roc(14, 16, bord, F)                            # la paroi de la cuve : on n'y entre que par le bord
+    roc(1, 9, bord - 1, bord)                       # le toit du puits
+    roc(8, 9, bord, F - 3)                          # sa paroi, ouverte en bas
+    roc(1, 5, corniche, corniche + 1)               # la corniche
+    eau = L.liquid(*cols(1, 14), F - 1, F, "water")
+    maree = L.obj("tide", [cols(1, 14)[0] * T, (F - 2) * T, 13 * T, T], "gameplay", {"liquid": eau, "rise": 19 * T, "speed": 64})
+    levier = L.lever(x(11), F, maree, one_shot=False)
+    L.light(x(11), F - 3, "#7fd4ff", 60, 0.1)
+    for i in range(5):                              # les branches jusqu'au bord, dehors
+        L.oneway(*cols(*((16, 21), (19, 24))[i % 2]), F - 4 * (i + 1), K.BRANCH)
+    tresor = _portes_en_bascule_tresor(K, x(3), corniche, gain, n=8)
+    L.light(x(3), corniche - 2, "#ffd98a", 70, 0.1)
+    fin = L.trigger(*cols(4, 5)[:1], corniche - 3, cols(4, 5)[1], corniche)
+    K.reussie(R, fin, "enter", changer={maree: {"up": True}})   # l'eau reste haute : on y revient à la nage
+    L.sign(x(24.5), F, _EAU_A_REGLER_TEXTES[v])
+    haute = [(maree, {"props": {"up": True}})]
+    for p in K.passages(R):
+        K.preuve(R, "le bord de la cuve depuis " + p, p, (x(15), bord))
+    K.preuve(R, "du bord au levier du fond, eau basse", (x(15), bord), levier)
+    K.preuve(R, "du fond au trésor, eau haute", (x(11), F), tresor[0], remplace=haute)
+    K.preuve(R, "du trésor à la sortie, eau haute", (x(3), corniche), (x(18), F), remplace=haute)
+    K.preuve(R, "du trésor au levier, eau basse", (x(3), corniche), levier)
+    K.tiers(R, top_limit=F - 26)
