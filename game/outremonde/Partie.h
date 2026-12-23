@@ -11,6 +11,7 @@
 #include <functional>
 #include <map>
 #include <set>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -25,6 +26,8 @@ class GameWorld;
 }
 
 namespace cosmic::outremonde {
+
+class Base;
 
 inline constexpr int kViesDepart = 5;
 inline constexpr int kViesMax = 99;  // at 99, Nova wears the crown of stars (om_couronne), whatever her form
@@ -125,6 +128,10 @@ public:
     std::function<bool(GameWorld&, const Objet&, std::string& avis)> autreUsage;
     /// The chest open in front of Nova (étape 4), none in this step.
     Conteneur* coffreOuvert = nullptr;
+    /// Étape 4 (game/outremonde/Base.h): the plot of the Seuil and its furniture; its orders are 16 to 31.
+    std::shared_ptr<Base> base;
+    /// How many of an object she owns: her bag and every chest of her base (what a shop refuses to sell twice).
+    int possede(const std::string& id) const;
 
     // ------------------------------------------------------------------ the powers (docs/OUTREMONDE_POUVOIRS.md)
     /// The powers: found (in the order found; an order names one by its rank here), chosen by the player to be carried,

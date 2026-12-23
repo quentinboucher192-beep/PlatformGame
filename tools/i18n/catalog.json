@@ -4626,6 +4626,12 @@
    ]
   },
   {
+   "fr": "Agrandir le terrain",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "Agrandit le terrain de la base ou débloque un meuble.",
    "where": [
     "data/outremonde/objets.json"
@@ -5399,6 +5405,13 @@
    "fr": "Améliorée",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
+   "fr": "Aménager",
+   "where": [
+    "game/outremonde/BaseMonde.cpp",
+    "game/outremonde/BaseMonde.h"
    ]
   },
   {
@@ -10230,6 +10243,12 @@
    ]
   },
   {
+   "fr": "Aucun meuble dans ton sac.",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "aucun monde",
    "where": [
     "game/raid/Horloger.cpp"
@@ -14159,6 +14178,12 @@
    ]
   },
   {
+   "fr": "Boire",
+   "where": [
+    "game/outremonde/BaseMonde.cpp"
+   ]
+  },
+  {
    "fr": "Bois flotté",
    "where": [
     "data/outremonde/objets.json"
@@ -14397,6 +14422,7 @@
     "game/online/LiveEvents.cpp",
     "game/online/RaidRecap.cpp",
     "game/online/Raids.cpp",
+    "game/outremonde/Base.cpp",
     "game/outremonde/FormesMonde.cpp",
     "game/outremonde/Outremonde.cpp",
     "game/outremonde/Vif.cpp",
@@ -17265,6 +17291,7 @@
   {
    "fr": "Case vide",
    "where": [
+    "ui/screens/OutremondeBase.cpp",
     "ui/screens/OutremondeScreens.cpp"
    ]
   },
@@ -18017,6 +18044,12 @@
    "fr": "Ce lien s'ouvre depuis le jeu.",
    "where": [
     "server/src/web.ts"
+   ]
+  },
+  {
+   "fr": "Ce meuble se pose au sol, pas sur un autre.",
+   "where": [
+    "game/outremonde/Base.cpp"
    ]
   },
   {
@@ -21700,9 +21733,27 @@
    ]
   },
   {
+   "fr": "Choisis ce que tu vends. Les éclats vont dans ta bourse.",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
+   "fr": "Choisis la case où il va, ou « Ranger dans le sac ».",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "Choisis le début et la fin.",
    "where": [
     "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "Choisis un meuble de ton sac pour le poser, ou un meuble posé pour le déplacer ou le ranger.",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
    ]
   },
   {
@@ -21712,9 +21763,27 @@
    ]
   },
   {
+   "fr": "Choisis un objet, puis la case où il va.",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "Choisis une case : l'objet s'y pose, s'empile ou change de place avec un autre.",
    "where": [
     "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
+   "fr": "Choisis une case : le meuble tombe jusqu'au sol, ou sur un autre meuble.",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
+   "fr": "Choisis une case du coffre ou du sac : l'objet s'y pose, s'empile ou change de place avec un autre.",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
    ]
   },
   {
@@ -23407,6 +23476,7 @@
     "ui/screens/ArenaTransition.cpp",
     "ui/screens/OnlineMigration.cpp",
     "ui/screens/OutremondeArmure.cpp",
+    "ui/screens/OutremondeBase.cpp",
     "ui/screens/OutremondeScreens.cpp",
     "ui/screens/ReplayScene.cpp",
     "ui/widgets/LineIcons.cpp"
@@ -23727,6 +23797,12 @@
    "fr": "code {0}",
    "where": [
     "game/tas/TasTraining.cpp"
+   ]
+  },
+  {
+   "fr": "Coffre",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
    ]
   },
   {
@@ -30924,6 +31000,12 @@
    ]
   },
   {
+   "fr": "Dans ton sac",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "Dans une arène : quel ennemi d'abord, où se placer, quand frapper ou tirer ; joué dans le vrai jeu et proposé aux essayeurs.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
@@ -32366,6 +32448,12 @@
    "fr": "Des lianes grimpent le long de l'écorce... Un rideau de plasma luit tout là-haut.",
    "where": [
     "data/levels/sylvanox_02.json"
+   ]
+  },
+  {
+   "fr": "Des meubles et des coffres pour ta base : ton terrain est tout à gauche du Seuil.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -33980,6 +34068,12 @@
    "fr": "Dormant",
    "where": [
     "game/enemies/Enemy.cpp"
+   ]
+  },
+  {
+   "fr": "Dormir",
+   "where": [
+    "game/outremonde/BaseMonde.cpp"
    ]
   },
   {
@@ -42849,6 +42943,12 @@
    ]
   },
   {
+   "fr": "Fais de la place dans ton sac : la récompense d'un gardien vaincu t'attend.",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
    "fr": "Fais-le éclore : ton compagnon suivra Nova dans chaque niveau et grandira avec toi.",
    "where": [
     "ui/screens/MainMenuScene.cpp"
@@ -43220,6 +43320,7 @@
     "ui/screens/OnlineSettingsScene.cpp",
     "ui/screens/OnlineThreadScene.cpp",
     "ui/screens/OutremondeArmure.cpp",
+    "ui/screens/OutremondeBase.cpp",
     "ui/screens/OutremondeScreens.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/RaceScene.cpp",
@@ -46775,6 +46876,12 @@
    "fr": "Gardien vaincu",
    "where": [
     "data/levels/sylvanox_01.json"
+   ]
+  },
+  {
+   "fr": "Gardien vaincu : une statue et un plan de la base sont dans ton sac, son trophée dans ta vitrine.",
+   "where": [
+    "game/outremonde/Base.cpp"
    ]
   },
   {
@@ -51102,6 +51209,7 @@
     "game/online/Raids.cpp",
     "game/online/RoomWatch.cpp",
     "game/online/Spectate.cpp",
+    "game/outremonde/Base.cpp",
     "game/outremonde/Formes.cpp",
     "game/outremonde/Objets.cpp",
     "game/outremonde/Outremonde.cpp",
@@ -57642,6 +57750,12 @@
    ]
   },
   {
+   "fr": "La Brocante",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "La cache du forgeron, derrière la roche !",
    "where": [
     "data/levels/pyralis_01.json"
@@ -58456,6 +58570,12 @@
    "fr": "La fonderie primordiale... Chaque pouvoir comptera. Les creusets débordent de lave.",
    "where": [
     "data/levels/pyralis_03.json"
+   ]
+  },
+  {
+   "fr": "La fontaine te rend tous tes cœurs.",
+   "where": [
+    "game/outremonde/Base.cpp"
    ]
   },
   {
@@ -65442,6 +65562,7 @@
   {
    "fr": "Le sac est plein.",
    "where": [
+    "game/outremonde/Base.cpp",
     "game/outremonde/ObjetsMonde.cpp",
     "game/outremonde/Partie.cpp"
    ]
@@ -76589,6 +76710,7 @@
     "editors/level_editor/LevelEditorScene.cpp",
     "game/achievements/AchievementSuggestions.cpp",
     "game/ghost/GhostStore.cpp",
+    "game/outremonde/Base.cpp",
     "server/site/editor.js",
     "ui/screens/AdminReports.cpp"
    ]
@@ -81880,6 +82002,7 @@
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp",
     "editors/level_editor/LevelEditorFiles.cpp",
+    "game/outremonde/BaseMonde.cpp",
     "game/outremonde/ObjetsMonde.h",
     "game/tutorial/Tutorial.cpp"
    ]
@@ -84289,6 +84412,12 @@
    "fr": "pas joué",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Pas la place ici.",
+   "where": [
+    "game/outremonde/Base.cpp"
    ]
   },
   {
@@ -94687,6 +94816,12 @@
    ]
   },
   {
+   "fr": "Ranger dans le sac",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "Rangée {0} · {1} images",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -96697,6 +96832,7 @@
   {
    "fr": "Regarder",
    "where": [
+    "game/outremonde/BaseMonde.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/ChainTrainingScene.cpp",
     "ui/screens/DownloadedReplaysUi.cpp",
@@ -100205,6 +100341,12 @@
    "fr": "Rien à signaler.",
    "where": [
     "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "Rien à vendre",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
    ]
   },
   {
@@ -105123,6 +105265,12 @@
    "fr": "Se lance, explose : dégâts et roche fissurée brisée.",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Se lever",
+   "where": [
+    "game/outremonde/BaseMonde.cpp"
    ]
   },
   {
@@ -111771,6 +111919,12 @@
    ]
   },
   {
+   "fr": "Ta base",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "Ta monture s'enfuit !",
    "where": [
     "game/player/PlayerMount.cpp"
@@ -111816,6 +111970,24 @@
    "fr": "Ta rétrospective t'attend : temps de jeu, records, boss…",
    "where": [
     "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ta vitrine est vide : bats un gardien pour y mettre son trophée.",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
+   "fr": "Ta vitrine expose le trophée d'un gardien vaincu.",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
+   "fr": "Ta vitrine expose les trophées de {0} gardiens vaincus.",
+   "where": [
+    "game/outremonde/Base.cpp"
    ]
   },
   {
@@ -114418,6 +114590,12 @@
    ]
   },
   {
+   "fr": "Tes cœurs sont déjà pleins.",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
    "fr": "Tes défis déjà tirés gardent l'ancienne version : ils restent exacts. Tes anciens replays et fantômes des niveaux concernés ne sont jamais rejoués avec la nouvelle : ils sont marqués « autre version ».",
    "where": [
     "ui/screens/AssetUpdateScene.cpp"
@@ -115861,6 +116039,7 @@
    "fr": "Ton sac",
    "where": [
     "game/tutorial/Tutorial.cpp",
+    "ui/screens/OutremondeBase.cpp",
     "ui/screens/PauseScene.cpp"
    ]
   },
@@ -115868,6 +116047,24 @@
    "fr": "Ton sac est retrouvé : tout y est.",
    "where": [
     "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Ton terrain est déjà à sa plus grande taille.",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
+   "fr": "Ton terrain est vide. Les meubles s'achètent à la Brocante, juste à côté.",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
+   "fr": "Ton terrain s'agrandit : {0} × {1} cases.",
+   "where": [
+    "game/outremonde/Base.cpp"
    ]
   },
   {
@@ -116834,6 +117031,12 @@
    ]
   },
   {
+   "fr": "Tout vendre",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "Tout voir",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp",
@@ -117762,6 +117965,18 @@
    ]
   },
   {
+   "fr": "Trier le coffre",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
+   "fr": "Trier le sac",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "Trier les commentaires",
    "where": [
     "server/site/communaute.js"
@@ -118220,6 +118435,12 @@
    ]
   },
   {
+   "fr": "Tu n'as plus rien que la Brocante achète.",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "Tu n'en as plus.",
    "where": [
     "game/outremonde/Partie.cpp"
@@ -118254,6 +118475,24 @@
    "fr": "Tu portes déjà les poches qu'il te faut : utilise-les depuis le sac.",
    "where": [
     "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Tu reviendras ici, à ta base, tant que tu ne te lèves pas de ton lit.",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
+   "fr": "Tu reviendras ici, à ta base, une fois ta balise portable utilisée.",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
+   "fr": "Tu reviendras à ta dernière balise.",
+   "where": [
+    "game/outremonde/Base.cpp"
    ]
   },
   {
@@ -120518,6 +120757,12 @@
    ]
   },
   {
+   "fr": "Un seul : {0} éclats. La pile de {1} : {2} éclats.",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "Un seul compagnon suit Nova à la fois : on le choisit en haut de l'écran Compagnon. Chacun a son propre dessin à chaque évolution, son niveau, son nom et sa couleur (sa couleur « Naturel » en premier) ; seul celui qui la suit gagne des lumen. La série de jours et le bonus du jour sont communs.",
    "where": [
     "data/news/changelog.json"
@@ -120539,6 +120784,12 @@
    "fr": "Un seul grand monde",
    "where": [
     "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
+   "fr": "Un seul lit sur ton terrain.",
+   "where": [
+    "game/outremonde/Base.cpp"
    ]
   },
   {
@@ -123813,6 +124064,30 @@
    ]
   },
   {
+   "fr": "Vendre",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
+   "fr": "Vendre la pile",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
+   "fr": "Vendre un",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
+   "fr": "Vendre à la Brocante",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "Vendredi",
    "where": [
     "ui/screens/AdminCalendar.cpp",
@@ -124142,6 +124417,7 @@
     "game/online/OnlineSession.cpp",
     "game/online/RoomWatch.cpp",
     "game/online/Spectate.cpp",
+    "game/outremonde/Base.cpp",
     "game/outremonde/Outremonde.cpp",
     "game/outremonde/Partie.cpp",
     "game/progression/NewBadges.cpp",
@@ -124889,6 +125165,12 @@
    "fr": "Vide cette image (à redessiner ou « Compléter avec Nova »).",
    "where": [
     "ui/studio/StudioFrise.cpp"
+   ]
+  },
+  {
+   "fr": "Vide d'abord ce coffre.",
+   "where": [
+    "game/outremonde/Base.cpp"
    ]
   },
   {
@@ -129512,6 +129794,12 @@
    ]
   },
   {
+   "fr": "{0} : de retour dans le sac.",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
    "fr": "{0} : de {1} à {2}",
    "where": [
     "server/src/creationAssets.ts",
@@ -129534,6 +129822,12 @@
    "fr": "{0} : empreinte impossible",
    "where": [
     "game/online/LevelFingerprint.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : en place.",
+   "where": [
+    "game/outremonde/Base.cpp"
    ]
   },
   {
@@ -130017,6 +130311,12 @@
    "fr": "{0} : valeurs par joueur introuvables ({1})",
    "where": [
     "game/raid/RaidSheets.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : vendu pour {1} éclats.",
+   "where": [
+    "game/outremonde/Base.cpp"
    ]
   },
   {
@@ -131183,6 +131483,12 @@
    "fr": "{0} de jeu",
    "where": [
     "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} de la base",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
    ]
   },
   {
@@ -133311,6 +133617,12 @@
    "fr": "{0} objets sélectionnés",
    "where": [
     "editors/level_editor/LevelEditorPanels.cpp"
+   ]
+  },
+  {
+   "fr": "{0} objets vendus pour {1} éclats.",
+   "where": [
+    "game/outremonde/Base.cpp"
    ]
   },
   {
@@ -135589,6 +135901,12 @@
    ]
   },
   {
+   "fr": "{0} × {1} cases",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "{0} × {1} pixels (au plus {2} × {3})",
    "where": [
     "game/enemies/EnemyPackage.cpp"
@@ -137473,6 +137791,12 @@
    "fr": "À SUIVRE.",
    "where": [
     "data/raids/horloger_innomme_generique.json"
+   ]
+  },
+  {
+   "fr": "À ta base, dans ton lit, avec tout ce qui a été trouvé",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
