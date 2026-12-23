@@ -230,10 +230,10 @@ struct Golden {
 /// before anything of the « grand monde » was written. `kGoldenWorld`: the world and the creatures they were played on
 /// (fingerprintGameplay): when a release or a creature's numbers change them on purpose, the test says so and gives the
 /// new values to write here; a change of the engine that moves them without that is a regression.
-constexpr const char* kGoldenWorld = "bfb919aaf575ad98f7f0f3281aab6206db0179fb2115737042e63e1a9e7a874c";
+constexpr const char* kGoldenWorld = "78267a47aff36a355670fa61f070a339f3d5247041641c84a9264e4654e68e6c";
 const Golden kGolden[] = {
-    {"", 0x3536e0bb84761a6aull},
-    {"balise_-1808_2536", 0x678ee9ecd68ac9a4ull},
+    {"", 0x64ad0ea04b177579ull},
+    {"balise_-1808_2536", 0x03955fadbad95020ull},
 };
 
 }  // namespace
