@@ -96,7 +96,7 @@ niveau, « Recommencer » et celles de « Partout » comprises.
 | Studio : annuler / rétablir | — (Ctrl+Z / Ctrl+Y fixes) ; manette X / Y | **Oui (2.93)** |
 | Raccourcis avec Ctrl (annuler, rétablir, enregistrer, copier, coller, dupliquer, grouper, tout choisir, nouveau, importer, fermer l'onglet, grille, pelure d'oignon) | Ctrl+… | Non : conventions de toutes les applications, avec un modificateur |
 | Suppr / Retour arrière (supprimer), Échap (quitter la sélection) | | Non : touches d'édition universelles |
-| Déplacer la vue | flèches, ZQSD / WASD (sur un bouton atteint au clavier, elles vont de bouton en bouton : Échap les rend à la vue), stick droit ; Alt+flèches décale la sélection | Non : navigation, comme dans les menus |
+| Déplacer la vue | flèches, ZQSD / WASD, stick gauche ; Alt+flèches décale la sélection | Non : navigation, comme dans les menus |
 | Souris : clic, clic droit, molette, glisser, Espace+glisser | | Non : le pointeur |
 | Manette du Studio : LB / RB (outil), gâchettes (image), A (dessiner) | | Non : navigation et validation des menus |
 
