@@ -1183,6 +1183,48 @@ les tests C++ sur le monde de l'arbre, où seul celui d'`outremonde_kept.txt` é
 14. Une course : 9,4 tuiles par seconde. Double saut : 6,4 tuiles. Un trou sans aide : 10 tuiles au plus.
 15. Tout texte lisible par le joueur a son anglais dans `data/i18n/en.json`.
 
+**Combat : ce que les types de la famille ont appris** (butin piégé, salle-piège, arène qui se transforme).
+
+16. Une `combat_zone` **démarre dès que Nova y entre** et ramène ses créatures ; elle n'émet que `start` et `cleared`, rien par
+    vague (0,9 s entre deux vagues, sans pause possible). Pour un combat qui commence par un geste (prendre un butin) : pas de
+    zone, des grilles fermées par l'événement `collected`, les dormeurs réveillés par `spawn`, et un `L.circuit(need=n)` qui
+    compte les `killed` (`{"type": "open", "target": circuit, "params": {"by": creature}}`) et rouvre. Pour changer le sol
+    après UNE vague : un circuit qui compte les créatures de cette vague et envoie « open » à ce qui change.
+17. « open » agit sur une dalle friable (elle casse), une `tide` (elle monte), une `gravity_zone` (elle s'allume), une porte, une
+    `moving_platform`, un `cracked_wall` (il éclate et émet `break`). **Pas** sur une `damage_zone`, qui attend `enable`,
+    `disable`, `warn` : un `cracked_wall` visé par le circuit sert de relais, ses événements `break` font le reste.
+18. Le magma (`damage_zone`, `style: magma`) brûle les créatures éveillées et Nova, sans tuer d'un coup ; `bounce: True` la
+    renvoie en l'air ; `active: False`, puis `warn` (`params.seconds`) et `enable` avec le même `delay`.
+19. `K.chemin` ne compte pas un `om_objet` ni un `om_coffre` parmi ce qui ouvre : une porte fermée que seul le butin rouvre
+    est refusée (« hors d'atteinte »). Ce que le butin déclenche se fait par des dalles friables `onEvent: True, respawn: 0`
+    (planchers de cages) ou des grilles ouvertes qu'il **ferme**.
+20. Un `om_objet` ou un `om_coffre` se pose sur du plein sous toute sa largeur, sans rien qui le touche (ni mur, ni créature).
+    Une créature ne touche pas la roche : l'Akène (44 px) ne tient pas sous deux tuiles ; l'essai compte chaque contact.
+21. Une créature qui marche s'arrête au bord ; la **Bogue qui charge** ne regarde pas le sol (charge à 90 px, jusqu'à 225 px) :
+    une fosse de 4 tuiles au plus devant elle. Une créature voit à 130 px, en ligne droite dégagée.
+22. Un levier sans cible (`L.lever(x, y, "")`) est permis : ses événements `activate` font tout. Le `delay` d'un événement
+    n'est **pas** réduit par `marge` (seule la `duration` d'un levier à chrono l'est).
+
+**Combat : ce que le solveur sait prouver, et comment le lui demander.**
+
+23. Il ne tue que dans une arène : pour prouver « vaincre la troupe » hors d'une `combat_zone`, la preuve remplace une lampe
+    (ou un décor du type) par une zone : `remplace=[(lampe, {"type": "combat_zone", "rect": …, "props": {"waves": …}})]`.
+24. Il ne rejoue pas une course où un événement **réveille un dormeur** (`spawn`) : « la course trouvée ne termine pas la
+    catégorie ». La preuve met la troupe debout d'avance : `remplace=[(e, {"props": {"dormant": False}})]`, et la fiche du
+    type le dit. `(i, {"type": "decor"})` retire un objet de la preuve.
+25. Il **n'appâte pas et n'attend pas** de lui-même. Une preuve « passive » : poser Nova et la troupe là où le geste est déjà
+    fait (sur la trappe, sur la dalle qui cède, face à la fosse) et, au besoin, une cage de preuve (une porte et un toit par
+    `remplace`) qui la garde à l'abri pendant que la salle travaille.
+26. Avec `etapes`, les autres éclats sont retirés, et l'arrivée ne doit pas se trouver sur le chemin de l'aller (sinon la
+    course s'arrête avant l'étape). Une fuite se prouve du dedans : départ dans la chambre, arrivée à 1,5 tuile dehors.
+27. **Il n'attend pas la fin d'un compte** : une porte que seul le temps ouvre (`deactivate` d'un levier à chrono, circuit
+    `invert`, événement retardé) n'est pas prouvable aujourd'hui, même pour une seconde, alors que la même porte ouverte tout
+    de suite l'est en 3 s. « Tenir bon » attend cela (l'attente dans le solveur est un chantier d'outil). Une attente passe
+    quand la porte s'ouvre par un circuit de créatures tombées (la coulée de la salle-piège : dix secondes sur un perchoir).
+28. Un type dont le butin est en vue par dessein (le butin piégé) ne déclare pas de `K.sans` : rien n'y est « hors d'atteinte ».
+29. L'essai des fondations (`outremonde_essai.py`) nomme ses types `essai_…` et force son tirage par `OM_FORCE="type:1,2;autre"`,
+    que lit `K.batir` : pour les essais seulement, jamais pour bâtir le monde livré.
+
 ---
 
 [← Retour à L'Outremonde](OUTREMONDE.md)
