@@ -40,12 +40,17 @@ const Meuble* meuble(const std::string& id) {
 
 Json EtatBase::toJson() const {
     Json list = Json::array();
+    // A later version's pieces first, as they were read: the version that knows them reads them before what this one
+    // may have put on their cells (which it then moves aside, as fromJson does here).
+    for (const Json& m : inconnus)
+        if (!meuble(jstr(m, "id"))) list.push_back(m);
     for (const Pose& p : meubles) {
         Json e{{"id", p.id}, {"x", p.x}, {"y", p.y}};
         if (p.coffre.taille() > 0) e["cases"] = p.coffre.toJson();
         list.push_back(std::move(e));
     }
-    for (const Json& m : inconnus) list.push_back(m);  // a later version's pieces, as they were read
+    for (const Json& m : inconnus)  // … and the known ones that found no room: last, they come back when there is some
+        if (meuble(jstr(m, "id"))) list.push_back(m);
     Json j = autres.is_object() ? autres : Json::object();  // … and its keys
     j["version"] = 1;
     j["niveau"] = niveau;
@@ -74,12 +79,31 @@ EtatBase EtatBase::fromJson(const Json& j) {
                 continue;
             }
             if (!def || !cat.objet(def->id) || !x.is_number_integer() || !y.is_number_integer()) continue;
-            const int64_t px = x.get<int64_t>(), py = y.get<int64_t>();
+            int64_t px = x.get<int64_t>(), py = y.get<int64_t>();
             if (px < 0 || py < 0 || px > cols - def->w || py > rows - def->h) continue;
-            const bool over = std::any_of(e.meubles.begin(), e.meubles.end(), [&](const Pose& o) {
-                return touche(o, *meuble(o.id), static_cast<int>(px), static_cast<int>(py), def->w, def->h);
-            });
-            if (over) continue;
+            auto over = [&](int64_t ax, int64_t ay) {
+                return std::any_of(e.meubles.begin(), e.meubles.end(), [&](const Pose& o) {
+                    return touche(o, *meuble(o.id), static_cast<int>(ax), static_cast<int>(ay), def->w, def->h);
+                });
+            };
+            // One bed only stands on a plot: a second one (a file changed by hand, a later version's rule) is kept aside.
+            const bool lit2 = def->usage == Usage::Lit && std::any_of(e.meubles.begin(), e.meubles.end(), [](const Pose& o) { return meuble(o.id)->usage == Usage::Lit; });
+            if (lit2) {
+                if (e.inconnus.size() < kInconnusMax && m.dump().size() <= kInconnuOctets) e.inconnus.push_back(m);
+                continue;
+            }
+            if (over(px, py)) {
+                // On another piece's cells (a later version's piece stood there unseen, this one put something on it):
+                // nothing is lost — the first free place from the ground up, else kept aside and written back.
+                bool placed = false;
+                for (int64_t ay = 0; ay <= rows - def->h && !placed; ++ay)
+                    for (int64_t ax = 0; ax <= cols - def->w && !placed; ++ax)
+                        if (!over(ax, ay)) px = ax, py = ay, placed = true;
+                if (!placed) {
+                    if (e.inconnus.size() < kInconnusMax && m.dump().size() <= kInconnuOctets) e.inconnus.push_back(m);
+                    continue;
+                }
+            }
             Pose p{def->id, static_cast<int>(px), static_cast<int>(py), Conteneur(0)};
             if (def->cases > 0) p.coffre = Conteneur::fromJson(cat, jfield(m, "cases"), def->cases);
             e.meubles.push_back(std::move(p));
@@ -132,25 +156,42 @@ int Base::en(int x, int y) const {
     return -1;
 }
 
-int Base::essai(int slot, int x, int y) const {
-    const Conteneur& sac = partie_.etat.sac;
-    if (slot < 0 || slot >= sac.taille() || sac.cases[static_cast<size_t>(slot)].vide()) return -1;
-    const Meuble* m = meuble(sac.cases[static_cast<size_t>(slot)].id);
-    const int at = m ? repos(x, y, m->w, m->h) : -1;
-    return at >= 0 && refus(*m, at, -1).empty() ? at : -1;  // as the order: what it would refuse is no place
+int Base::rangVise(int x, int y, int sauf) const {
+    while (y < rangs() - 1 && en(x, y) >= 0 && en(x, y) != sauf) ++y;
+    return y;
 }
 
-void Base::tasser() {
-    // From the ground up: each piece falls onto what already came to rest.
-    std::vector<int> order(etat.meubles.size());
+namespace {
+/// From the ground up: each piece falls onto what already came to rest.
+void tomber(std::vector<Pose>& pieces) {
+    std::vector<int> order(pieces.size());
     std::iota(order.begin(), order.end(), 0);
-    std::stable_sort(order.begin(), order.end(), [&](int a, int b) { return etat.meubles[static_cast<size_t>(a)].y < etat.meubles[static_cast<size_t>(b)].y; });
+    std::stable_sort(order.begin(), order.end(), [&](int a, int b) { return pieces[static_cast<size_t>(a)].y < pieces[static_cast<size_t>(b)].y; });
     for (const int i : order) {
-        Pose& p = etat.meubles[static_cast<size_t>(i)];
+        Pose& p = pieces[static_cast<size_t>(i)];
         const Meuble* m = meuble(p.id);
-        while (m && p.y > 0 && libre(p.x, p.y - 1, m->w, m->h, i)) --p.y;
+        auto held = [&] {
+            for (size_t o = 0; o < pieces.size(); ++o)
+                if (static_cast<int>(o) != i && touche(pieces[o], *meuble(pieces[o].id), p.x, p.y - 1, m->w, m->h)) return true;
+            return false;
+        };
+        while (m && p.y > 0 && !held()) --p.y;
     }
 }
+}  // namespace
+
+int Base::viser(const Meuble& m, int tenu, int x, int y) const {
+    const int at = repos(x, y, m.w, m.h, tenu);
+    if (at < 0 || !refus(m, at, tenu).empty()) return -1;
+    if (tenu < 0 || tenu >= static_cast<int>(etat.meubles.size())) return at;
+    std::vector<Pose> apres = etat.meubles;  // moved, then what stood on it falls — and it with it
+    apres[static_cast<size_t>(tenu)].x = x;
+    apres[static_cast<size_t>(tenu)].y = at;
+    tomber(apres);
+    return apres[static_cast<size_t>(tenu)].y;
+}
+
+void Base::tasser() { tomber(etat.meubles); }
 
 // ------------------------------------------------------------------------------------------------- in the world
 
@@ -172,11 +213,14 @@ std::shared_ptr<Base> Base::creer(Partie& p, const Json& cle, const LevelData& l
     return b;
 }
 
-bool Base::vendable(const std::string& id) const {
+std::string Base::invendable(const std::string& id) const {
     const Meuble* m = meuble(id);
-    if (!m || m->usage != Usage::Lit) return true;
+    if (!m || m->usage != Usage::Lit) return {};
     const bool pose = std::any_of(etat.meubles.begin(), etat.meubles.end(), [](const Pose& p) { return meuble(p.id)->usage == Usage::Lit; });
-    return !pose && partie_.possede(id) == 0;
+    if (pose || partie_.possede(id) > 0) return "Tu as déjà un lit : un seul se pose sur ton terrain.";
+    for (const Chute& c : partie_.etat.chutes)
+        if (std::any_of(c.piles.begin(), c.piles.end(), [&](const Pile& p) { return !p.vide() && p.id == id; })) return "Ton lit t'attend dans le sac que tu as laissé.";
+    return {};
 }
 
 int Base::enCoffres(const std::string& id) const {

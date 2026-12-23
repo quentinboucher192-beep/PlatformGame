@@ -936,7 +936,7 @@ trappe, les vend.
   jusqu'où il va.
 * **Aménager** : Interagir sur le terrain (là où aucun meuble ne s'utilise) ouvre l'écran de pose, le monde attend
   dessous. À la **borne** (le bout droit du terrain), c'est toujours « Aménager », même devant un meuble : un sol
-  rempli de meubles utiles (fontaine, lit, vitrine, deux coffres : les 8 cases du départ) garde ainsi son entrée. **Haut tenu**, sans meuble devant Nova, la main s'efface : Haut + Interagir reste
+  rempli de meubles utiles (fontaine, lit, vitrine, deux coffres : les 8 cases du départ) garde ainsi son entrée. **Haut tenu**, un objet rapide choisi et sans meuble devant Nova, la main s'efface : Haut + Interagir reste
   l'objet rapide, sur le terrain comme ailleurs (Haut doit être tenu un pas avant Interagir). On choisit un meuble du sac puis une case : il **tombe** jusqu'au sol ou sur un autre meuble (une case
   occupée vise le premier rang libre au-dessus) ; deux meubles ne se chevauchent jamais, aucun ne sort du terrain
   (« Pas la place ici. »). Seul le **décor** (lampe, plante, tapis, statue…) s'empile : ce qui s'utilise (coffre,
@@ -1013,8 +1013,12 @@ trappe, les vend.
   contenu commun des coffres liés.
 * Clé absente (sauvegarde d'avant l'étape 4) = terrain vide. La clé est lue et réécrite par `Save::extra` : les étapes
   qui ne la connaissent pas la gardent telle quelle.
-* Chaque valeur est vérifiée à la lecture : un meuble inconnu, hors du terrain ou sur un autre est ignoré, un meuble
-  resté en l'air (fichier modifié à la main) retombe.
+* Chaque valeur est vérifiée à la lecture : un meuble hors du terrain est ignoré, un meuble resté en l'air (fichier
+  modifié à la main) retombe. Les meubles et les clés **inconnus** (écrits par une version plus récente) sont gardés
+  tels quels et réécrits — 64 meubles, 16 clés, 16 Ko chacun au plus —, jamais montrés ni utilisés ; les meubles
+  inconnus sont écrits **avant** les autres. Un meuble connu écrit sur les cases d'un autre n'est pas perdu : il va à
+  la première place libre (du sol vers le haut) ; s'il n'y en a aucune, il est gardé de côté avec les inconnus, écrit
+  en dernier, et revient sur le terrain dès qu'une place se libère. Un second lit est gardé de côté de la même façon.
 
 `./build/bin/cosmic_tests "outremonde base"` : la table des meubles et leurs images, les cases et la gravité, la
 sauvegarde (relue, ancienne, hostile), les ordres portés par les entrées (refusés loin du terrain), les coffres et le
@@ -1050,6 +1054,9 @@ catalogue n'est encore dans le jeu (dix-neuf types sont écrits dans le généra
 que cinq modèles de salle ordinaire. Les salles déjà livrées restent telles quelles, les types arrivent par des salles nouvelles.
 
 **Le vif et les armures** (concept validé par le joueur le 22 décembre 2026, décisions de la première livraison) : [OUTREMONDE_VIF.md](OUTREMONDE_VIF.md)
+
+**Voyager loin** (cahier des charges du 23 décembre 2026, pas encore construit) : [OUTREMONDE_VOYAGE.md](OUTREMONDE_VOYAGE.md) — le voyage
+entre balises et la grande carte, les épingles, la route tracée ; chacun se gagne en jouant.
 
 **Les pouvoirs à choisir** (construits, 2.194.0) : [OUTREMONDE_POUVOIRS.md](OUTREMONDE_POUVOIRS.md) — les pouvoirs trouvés un par un
 et changeables depuis la pause, onglet « Pouvoirs ».
