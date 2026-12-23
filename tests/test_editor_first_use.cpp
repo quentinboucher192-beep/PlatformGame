@@ -479,6 +479,42 @@ void firstUse(int width, int height, Language lang) {
             app.runFrames(2);
             CHECK(scene->viewKeysForTest() && !g.ui.hasFocus());
             CHECK(right());
+
+            // ---- A button reached with the keys, an object selected: the first Échap hands the arrows to the view (the
+            // selection stays), the second one deselects.
+            key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+            app.runFrames(2);
+            CHECK(!scene->viewKeysForTest());
+            scene->placeForTest("solid");
+            app.runFrames(2);
+            right();  // (the panels changed with the object placed: a button is reached again)
+            right();
+            CHECK(scene->shownSelection().size() == 1 && g.ui.hasFocus());
+            key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+            app.runFrames(2);
+            CHECK(scene->shownSelection().size() == 1 && !g.ui.hasFocus() && scene->viewKeysForTest());
+            key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+            app.runFrames(2);
+            CHECK(scene->shownSelection().empty());
+
+            // ---- The explorer holds the keyboard (Ctrl+O, its filter): the mouse passing over the view does not take
+            // it (Suppr and F2 stay the explorer's); a click in the view does.
+            SDL_SetModState(SDL_KMOD_LCTRL);
+            key(SDL_SCANCODE_O, SDLK_O);
+            app.runFrames(2);
+            SDL_SetModState(SDL_KMOD_NONE);
+            key(SDL_SCANCODE_RETURN, SDLK_RETURN);  // the filter no longer typed in, the focus still in the explorer
+            app.runFrames(2);
+            CHECK(scene->explorerKeysForTest());
+            const Vec2 over = scene->viewportForTest().center() + Vec2{40, 40};
+            motion(over, false);
+            app.runFrames(2);
+            CHECK(scene->explorerKeysForTest() && g.ui.hasFocus());
+            button(over, true);
+            app.runFrames(1);
+            button(over, false);
+            app.runFrames(2);
+            CHECK(!scene->explorerKeysForTest());
         }
         app.popScene();
     }

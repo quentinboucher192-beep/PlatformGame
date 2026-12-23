@@ -325,6 +325,7 @@ public:
     void novaForTest() { placeNova_ = true; }
     Rect viewportForTest() const { return viewport_; }
     bool viewKeysForTest() const { return viewKeys_; }
+    bool explorerKeysForTest() const { return explorer_.ownsKeys(); }
     std::string statusHelpForTest() const { return statusHelp_; }
     bool viewPansForTest() const { return viewPans_; }  // (a key held is read from the system: no test can hold one)
 
