@@ -90,8 +90,10 @@ bool within(const std::vector<Rect>& rects, const LevelObject& o) {
 /// What carries Nova, as the model of LevelAnalyzer can read it. It knows floors, platforms where they rest, walls, ladders,
 /// updrafts, bounce pads and grapple points; a zip line, the way of a moving platform, a platform on the beat, a clock's
 /// hand, a pendulum and a cannon's shot are nothing to it, and a treasure kept behind one of them would be told out of reach.
-/// Each becomes platforms wherever it can hold her feet, at any time: generous like the model (it only adds supports, so what is
-/// out of reach here is out of reach), never a proof that the ride can be done (tools/levelgen/outremonde_preuve.py).
+/// Each becomes platforms where it can hold her feet: generous like the model (it only adds supports, so what is out of
+/// reach here is out of reach), never a proof that the ride can be done (tools/levelgen/outremonde_preuve.py). What goes
+/// one way only (a zip line, a bubble) holds her where it arrives, never back up; a shot stops at the first rock or door;
+/// what is hidden or waits to be turned on carries nothing.
 LevelData withCarriers(LevelData level) {
     std::vector<LevelObject> more;
     int n = 0;
@@ -110,13 +112,37 @@ LevelData withCarriers(LevelData level) {
         const int parts = std::max(1, static_cast<int>(std::ceil((b - a).length() / 16.0f)));
         for (int i = 0; i <= parts; ++i) step(from, a + (b - a) * (static_cast<float>(i) / static_cast<float>(parts)), w);
     };
+    // One way only: the model's own one-way link, a portal whose twin does not answer (LevelAnalyzer, « warp »).
+    auto ride = [&](const LevelObject& from, Vec2 a, Vec2 b) {
+        LevelObject in, out;
+        out.id = "porteur_" + std::to_string(n++) + "_" + from.id;
+        out.type = in.type = "portal";
+        out.layer = in.layer = "terrain";
+        out.rect = {b.x - 8.0f, b.y - 32.0f, 16.0f, 32.0f};
+        out.props = Json::object();
+        in.id = "porteur_" + std::to_string(n++) + "_" + from.id;
+        in.rect = {a.x - 16.0f, a.y - 40.0f, 32.0f, 48.0f};
+        in.props = Json::object({{"link", out.id}});
+        if (!level.bounds.containsRect(in.rect) || !level.bounds.containsRect(out.rect)) return;
+        more.push_back(std::move(in));
+        more.push_back(std::move(out));
+    };
     const float kPi = 3.14159265f;
+    const auto blocked = [&](Vec2 p) {
+        for (const LevelObject& s : level.objects)
+            if ((s.type == "solid" || s.type == "door") && s.prop<bool>("collision", true) && s.rect.contains(p)) return true;
+        return false;
+    };
     for (const LevelObject& o : level.objects) {
         const Rect r = o.rect;
+        if (o.prop<bool>("hidden", false) || !o.prop<bool>("active", true)) continue;
         if (o.type == "zipline") {  // ZiplineEntity: her hands on the line, her feet 2 px + her height (22) under it
             const bool left = o.propStr("dir", "right") == "left";
-            along(o, {left ? r.right() : r.x, r.y + 24.0f}, {left ? r.x : r.right(), r.bottom() + 24.0f}, 16.0f);
-        } else if (o.type == "moving_platform" || o.type == "bubble") {  // MovingPlatformEntity: from its place to dx, dy, or around
+            ride(o, {left ? r.right() : r.x, r.y + 24.0f}, {left ? r.x : r.right(), r.bottom() + 24.0f});  // it only goes down, start to end
+        } else if (o.type == "bubble") {  // it bursts at the end of its way and is born again at the start
+            step(o, {r.center().x, r.y}, r.w);
+            ride(o, {r.center().x, r.y}, Vec2{r.center().x, r.y} + Vec2{o.prop<float>("dx", 128.0f), o.prop<float>("dy", 0.0f)});
+        } else if (o.type == "moving_platform") {  // MovingPlatformEntity: from its place to dx, dy, or around
             const float dx = o.prop<float>("dx", 128.0f), dy = o.prop<float>("dy", 0.0f);
             const Vec2 top{r.center().x, r.y};
             if (o.prop<bool>("orbit", false))
@@ -144,7 +170,11 @@ LevelData withCarriers(LevelData level) {
             const std::string dir = o.propStr("dir", "up");
             Vec2 d{dir.find("right") != std::string::npos ? 1.0f : dir.find("left") != std::string::npos ? -1.0f : 0.0f,
                    dir.find("up") != std::string::npos ? -1.0f : 0.0f};
-            if (d.length() > 0.0f) along(o, feet(o), feet(o) + d / d.length() * std::max(16.0f, o.prop<float>("range", 240.0f)), 16.0f);
+            if (d.length() > 0.0f) {
+                d = d / d.length();
+                const float range = std::max(16.0f, o.prop<float>("range", 240.0f));
+                for (float t = 0.0f; t <= range && !blocked(feet(o) + d * t - Vec2{0.0f, 12.0f}); t += 16.0f) step(o, feet(o) + d * t, 16.0f);
+            }
         }
     }
     level.objects.insert(level.objects.end(), more.begin(), more.end());

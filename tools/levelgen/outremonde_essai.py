@@ -245,7 +245,7 @@ def serie(titre, prefixe, source, g, *refs):
             perdus, changes, nouveaux, dessus, en_l_air = v
             print("%-7s perdus %d, changés %d, nouveaux %d, ennemis dessus %d%s" % (
                 r, len(perdus), len(changes), len(nouveaux), len(dessus), ", SANS SOL : %s" % en_l_air if en_l_air else ""))
-            if perdus or changes or dessus or r in RESERVEES:
+            if perdus or changes or dessus or en_l_air or r in RESERVEES:
                 echecs.append(prefixe + r)
     print("%d cases : %d possibles, %d impossibles (%s)" % (len(vs), len(ok), len(impossibles), ", ".join(impossibles)))
     return ok
@@ -292,7 +292,7 @@ if N > 1:
     if entree:
         p = dn + "/tools/levelgen/outremonde_om_objets.py"
         t = lire(p)
-        t2 = t.replace("\n    },\n}\nETAL", "\n    },\n    " + entree.group(1) + "\n}\nETAL")
+        t2 = t.replace("\n}\nETAL", "\n    " + entree.group(1) + "\n}\nETAL")
         assert t2 != t
         ecrire(p, t2)
     avant = lire(dn + "/data/outremonde/outremonde.json")
@@ -309,11 +309,21 @@ if N > 1:
     SRC = re.sub(r"^GRID = \[.*?^\]", lambda _: "GRID = " + txt, SRC, count=1, flags=re.S | re.M)
     ecrire(BASE + "/tools/levelgen/outremonde.py", SRC)
     p = BASE + "/tools/levelgen/outremonde_om_objets.py"
-    ecrire(p, re.sub(r"\n    1: \{.*?(?=\n\}\nETAL)", "", lire(p), count=1, flags=re.S))
+    ecrire(p, re.sub(r"\n    [1-9]\d*: \{.*?(?=\n\}\nETAL)", "", lire(p), count=1, flags=re.S))
+    assert not re.search(r"^    [1-9]\d*: \{", lire(p), re.M), "LIVRES garde une livraison d'après la première"
     code, s = lancer(BASE, "--accept-lost", "--freeze")
     assert not code, s
-    print("\n== Les essais à cases fixes, sur le monde de la première livraison : %s" % s.strip().splitlines()[-4])
     g0, d0 = grille(SRC), BASE
+    # Ce monde refait est bien celui de la première livraison : ses salles et ses noms, d'après le témoin de la version livrée.
+    temoins = sorted(f for f in os.listdir(WT + "/tests/data") if f.startswith("outremonde_temoin_"))
+    alors = json.loads(lire(WT + "/tests/data/" + temoins[0]))["monde"]
+    m0 = monde(d0)
+    memes = sorted(alors["salles"]) == sorted(r["id"] for r in m0["metadata"]["outremonde"]["rooms"]) and \
+        {i: v["type"] for i, v in alors["noms"].items()} == gele(d0)
+    print("\n== Les essais à cases fixes, sur le monde de la première livraison : %d salles, %d noms, ceux du témoin %s : %s" % (
+        len(alors["salles"]), len(gele(d0)), temoins[0], memes))
+    if not memes:
+        echecs.append("monde de la première livraison")
     ref_om, ref_noms = om(monde(d0)), gele(d0)
     possibles = serie("Une salle de plus autour du monde de la première livraison", "0_", BASE, g0, ref_om, ref_noms, {}, monde(d0))
 
@@ -353,7 +363,7 @@ if perdus or changes or dessus or not nouveaux or not rendus:
 entree = re.search(r"for LIVRES in .*?:\n(1: .*?\]\},)\n", s, re.S).group(1)
 p = d1 + "/tools/levelgen/outremonde_om_objets.py"
 t = lire(p)
-t2 = t.replace("\n    },\n}\nETAL", "\n    },\n    " + entree + "\n}\nETAL")
+t2 = t.replace("\n}\nETAL", "\n    " + entree + "\n}\nETAL")
 assert t2 != t
 avant = lire(d1 + "/data/outremonde/outremonde.json")
 ecrire(p, t2)
