@@ -23,6 +23,7 @@
 #include "ui/screens/BossStoryScene.h"
 #include "ui/screens/HorlogerFilm.h"
 #include "ui/screens/Navigation.h"
+#include "ui/screens/OutremondeFilm.h"
 #include "ui/screens/TutorialScenes.h"
 
 namespace cosmic {
@@ -33,6 +34,7 @@ constexpr const char* kKindStory = "Histoire de giga-boss";
 constexpr const char* kKindAsterion = "Film d'Asterion";
 constexpr const char* kKindHorloger = "Film de l'Horloger";
 constexpr const char* kKindArena = "Film d'arène";  // titan 20 / Horloger 4: a gigaboss's entry film
+constexpr const char* kKindOutremonde = "Film de l'Outremonde";  // docs/OUTREMONDE_ANTICHAMBRE.md § 4
 
 std::string lower(std::string s) {
     for (char& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
@@ -158,6 +160,19 @@ std::vector<FilmEntry> filmCatalog(GameServices& g, bool forPlayer) {
         e.lock = "Se débloque à sa première projection, à l'entrée de son arène.";
         out.push_back(std::move(e));
     }
+    // The Otherworld's film (docs/OUTREMONDE_ANTICHAMBRE.md § 4, ui/screens/OutremondeFilm), played at the end of its entrance
+    // tutorial. For the player it is not listed at all before that (no locked row): the portal reads « ??? » while it is
+    // closed, a row named « L'OUTREMONDE » would give it away.
+    if (auto f = outremondefilm::film(); f && (!forPlayer || g.progression.outremondeTutorial == "finished")) {
+        FilmEntry e;
+        e.id = "outremonde_seuil";
+        e.title = f->title;
+        e.kind = kKindOutremonde;
+        e.where = "Outremonde : à la fin du didacticiel d'entrée, devant le Seuil";
+        e.seconds = story::duration(*f);
+        e.thumb = "ui/films/outremonde_seuil.png";  // tools/levelgen/outremonde_film.py (thumbs)
+        out.push_back(std::move(e));
+    }
     if (g.trailer && !g.trailer->shots.empty()) {
         FilmEntry e;
         e.id = "trailer";
@@ -195,6 +210,7 @@ std::unique_ptr<Scene> makeFilmScene(GameServices& g, const FilmEntry& e) {
     if (e.id == "asterion_tour") return asterionfilm::makeTeaser(g, asterionfilm::Teaser::Tour);
     if (e.id.rfind("horloger_innomme_", 0) == 0) return horlogerfilm::make(g, e.id);  // 2.134: a replay, nothing written
     if (raid::entryFilmById(e.id)) return arenaentry::makeReplay(g, e.id);              // titan 20: a replay, nothing written
+    if (e.id == "outremonde_seuil") return outremondefilm::make(g);                     // a replay, nothing written
     if (e.id == "trailer") return makeTrailer(g, false);
     if (e.id == "tutorial") return makeTutorialReplay(g);  // nothing of it is kept (PlayOptions::tutorialReplay)
     return nullptr;

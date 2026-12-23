@@ -13,13 +13,27 @@
   dans `r.expanded(0.1 w)` : l'anneau tombe juste sur le bord de la case.
 - **Sauvegarde** : `GameScene::outremondeSave` n'écrit `equipped` qu'une fois la visite démarrée (`Partie::demarree()`), pour qu'une
   écriture faite avant ne note jamais « rien de porté » ; une clé `equipped` qui n'est pas une liste est lue comme « jamais choisi ».
-- **Onglet** : tant qu'un changement attend le sol, la ligne du bas le redit sous chaque case (`Partie::pouvoirsEnAttente()`).
+- **Onglet** : tant qu'un changement attend le sol, la ligne du bas le redit sous chaque case (`Partie::pouvoirsEnAttente()`) ; la
+  touche « Équiper / Retirer » n'est annoncée que lorsque la grille a le focus (en arrivant par l'onglet, Entrée agit encore sur
+  « Reprendre ») ; une tablette endormie dit seulement « Elle attend quelque part dans ce monde. » (l'Onde énergétique n'est pas dans
+  un sanctuaire).
+- **Retour d'une version plus ancienne** : un pouvoir trouvé dans une version qui ne connaît pas `equipped` revient retiré, même avec
+  des emplacements libres ; un appui dans l'onglet l'équipe.
 - **Règles, après relecture contradictoire** : un pouvoir retiré puis remis avant le sol n'attend rien (Nova porte déjà le choix, dans
   son ordre) ; la recharge d'un pouvoir retiré est gardée en secondes restantes et ne descend pas pendant que Nova est morte ou
   réapparaît (elle descend encore pendant un arrêt sur image, quelques dixièmes de seconde au plus) ; à dos de monture, un pouvoir
   « actif » ne retient pas le changement ; un pouvoir donné par le monde lui-même (événement, essai qui le prête) est adopté comme
   trouvé et choisi pour la visite ; l'indice du mur ne parle pas quand le Dash est déjà choisi et attend le sol ; une clé `equipped`
   d'une version plus récente garde les pouvoirs que ce monde ne donne pas.
+- **Suites (2.195.0)** : à dos de monture, un pouvoir retiré encore en usage est terminé par `Power::cancel` avant de partir (un bouclier
+  ne reste pas sur Nova) ; la recharge d'un pouvoir retiré ne descend plus pendant un arrêt sur image (`GameWorld::frozenStep()`) ;
+  `Partie` compare à chaque pas ce que Nova porte à ce qu'elle portait à la fin du pas précédent : ce que le monde DONNE (un pouvoir
+  trouvé puis retiré compris) entre dans le choix, ce que le monde REPREND en sort, et n'est plus « trouvé » si seule la main du monde
+  l'avait donné (un prêt) ; les touches se résolvent sans les pouvoirs de départ du niveau (qui sont le choix du joueur) : tablettes
+  dans l'ordre du monde, puis ordre de découverte — une touche ne dépend plus de ce que Nova porte ; à l'écriture, un pouvoir d'une
+  version plus récente garde dans `equipped` la place qu'il y avait. Limite connue : la liste des prêts (`Partie::pretes_`) n'est pas
+  sauvegardée — un prêt en cours au moment d'une écriture serait noté comme trouvé ; rien dans le jeu ne reprend un pouvoir
+  aujourd'hui (l'essai de l'Antichambre n'écrit jamais la vraie sauvegarde).
 - **Tablettes du monde** : trois aujourd'hui (Onde énergétique, Dash, Triple saut), plus deux comme à l'écriture de la conception.
 
 
@@ -123,7 +137,7 @@ Tout est mesuré, puis placé du haut vers le bas ; le bas est réservé AVANT d
   environ 220 u en bas, 75 de pastilles, il reste deux rangées de 59 u.
 - **Rien ne défile** : 19 pouvoirs au plus dans le jeu, donc 2 rangées.
 - Trois états lisibles sans la couleur : porté = cadre + mouvement ; trouvé = mouvement sans cadre ; endormie = fixe et sombre. Case choisie : contour cyan (`kCyan`).
-- Tablette endormie choisie : nom « Tablette endormie », description « Elle attend dans un sanctuaire de ce monde. », ni touche, ni chiffres, ni action. Un appui :
+- Tablette endormie choisie : nom « Tablette endormie », description « Elle attend quelque part dans ce monde. », ni touche, ni chiffres, ni action. Un appui :
   son de refus, aucun ordre.
 - Le total vient du monde livré (`Partie::tablettes`), jamais « / 19 ».
 
@@ -356,7 +370,7 @@ void drawOutremondePouvoirs(GameServices& g, GameScene& game, PauseMenu& menu, O
 | Tous tes emplacements sont pris : équipe-le depuis la pause, onglet « Pouvoirs ». | All your slots are taken: equip it from the pause menu, "Powers" tab. | cinquième pouvoir |
 | Tu as le pouvoir qu'il faut : équipe-le depuis la pause, onglet « Pouvoirs ». | You have the power it takes: equip it from the pause menu, "Powers" tab. | mur |
 | Tablette endormie | Sleeping tablet | nom d'une case |
-| Elle attend dans un sanctuaire de ce monde. | It is waiting in a sanctuary of this world. | sa description |
+| Elle attend quelque part dans ce monde. | It is waiting somewhere in this world. | sa description |
 
 Noms et descriptions des pouvoirs : déjà traduits.
 

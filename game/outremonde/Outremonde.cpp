@@ -5,6 +5,8 @@
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
 #include "engine/core/Paths.h"
+#include "game/content/ContentDatabase.h"
+#include "game/enemies/EnemyDefinition.h"
 #include "game/outremonde/ObjetsMonde.h"
 
 namespace cosmic::outremonde {
@@ -102,7 +104,7 @@ int Layout::count(const std::string& kind) const {
 Json Save::toJson() const {
     Json j = extra.is_object() ? extra : Json::object();  // what a later step keeps here (lives, bag...) is not this version's to drop
     j.update(Json{{"format", "cosmic.outremonde"}, {"version", kVersion}, {"visited", visited}, {"taken", taken},
-                  {"powers", powers}, {"checkpoint", balise}, {"reussies", reussies}});
+                  {"powers", powers}, {"checkpoint", balise}, {"reussies", reussies}, {"vues", vues}});
     // The map as runs of the same value, row by row, starting with cells not seen.
     Json runs = Json::array();
     uint8_t cur = 0;
@@ -148,6 +150,7 @@ Save Save::fromJson(const Json& j) {
     s.visited = idSet(j, "visited");
     s.taken = idSet(j, "taken");
     s.reussies = idSet(j, "reussies");
+    s.vues = idSet(j, "vues");
     auto ids = [](const Json& a) {  // powers: texts of 64 characters at most, none twice, 64 at most
         std::vector<std::string> out;
         for (const Json& v : a)
@@ -217,6 +220,13 @@ Save Save::load() {
     return {};
 }
 
+Save Save::essai() {
+    Save s;
+    s.newer = true;  // write() gives the hand back: nothing of the trial ever reaches the player's file
+    s.objets = Json{{"sante", 2}};
+    return s;
+}
+
 bool Save::write() const {
     if (newer) return true;  // a later version's keys and shapes are not this one's to write over
     // In the game, written by the writing thread (docs/PERFORMANCE.md « Écritures sans à-coup »), never in the frame.
@@ -228,6 +238,25 @@ int Save::visitedOf(const Layout& layout, const std::string& kind) const {
     for (const Room& r : layout.rooms)
         if ((kind.empty() || r.kind == kind) && visited.contains(r.id)) ++n;
     return n;
+}
+
+std::vector<Fiche> bestiaire(const ContentDatabase& content, const LevelData& construit, const Save& s) {
+    // A guardian beaten was met: the save of a version before the bestiary only knows it was taken.
+    std::set<std::string> battus;
+    for (const LevelObject& o : construit.objects)
+        if (o.type == "enemy" && o.prop<bool>("boss", false) && s.taken.contains(o.id)) battus.insert(o.propStr("enemy"));
+    const auto tous = content.enemies();  // by name, the guardians last already
+    std::vector<Fiche> out;
+    // The definitions are walked, never `vues`: an id unknown, of the campaign or of a region not built changes nothing.
+    for (const Region& r : Layout::of(construit).regions) {
+        if (r.id.empty()) continue;
+        for (const EnemyDefinition* d : tous)
+            if (d->builtin && d->outremonde == r.id) {
+                const bool b = d->isBoss && battus.contains(d->id);
+                out.push_back({d, r, b || s.vues.contains(d->id), b});
+            }
+    }
+    return out;
 }
 
 bool keptOnceTaken(const LevelObject& o) {
@@ -295,8 +324,8 @@ Start apply(LevelData& level, const Save& s) {
     return st;
 }
 
-std::optional<LevelData> loadLevel(std::string* error) {
-    const auto file = Paths::dataDir() / kLevelFile;
+std::optional<LevelData> loadLevel(std::string* error, const char* name) {
+    const auto file = Paths::dataDir() / name;
     auto j = FileUtil::loadJson(file);
     if (!j) {
         if (error) *error = "fichier introuvable : " + Paths::toUtf8(file);

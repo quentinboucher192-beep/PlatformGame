@@ -141,7 +141,8 @@ au lancement ; l'aperçu d'administration (tout débloqué) ne laisse rien derri
 ## Règles techniques
 
 * **Affichage seul** : la simulation, les replays, les empreintes et les classements ne lisent
-  jamais le compagnon ; il est dessiné après le monde, en formes (aucune texture).
+  jamais le compagnon, sauf dans l'Outremonde, où il prend un rôle (docs/OUTREMONDE.md, étape 5) ; il est dessiné
+  après le monde, en formes (aucune texture).
 * Sauvegarde locale : `saves/companion.json` (`SaveFile`, version 3 ; la version 1 de la 2.160
   est migrée, la version 2 de la 2.161 se lit telle quelle : Lumi seul). Le compagnon actif est
   `species`, les autres attendent dans `stable` (leurs propres champs). Jouable hors ligne et sans compte.

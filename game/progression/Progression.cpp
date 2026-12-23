@@ -32,6 +32,7 @@ Json Progression::toJson() const {
             {"levelPlayTime", levelPlayTime_},
             {"introSeen", introSeen},
             {"tutorial", tutorial},
+            {"outremondeTutorial", outremondeTutorial},
             {"asterionFilmSeen", asterionFilmSeen},
             {"asterionAftermath", asterionFallUnlocked},  // its key of 2.81 (the victory film unlocked)
             {"asterionIntroEvents", asterionIntroEvents},
@@ -66,6 +67,8 @@ void Progression::fromJson(const Json& j) {
     // marked "before" by 2.61.x, has not seen it: it is offered once, like to a new player.
     tutorial = jstr(j, "tutorial", "");
     if (tutorial == "before") tutorial.clear();
+    outremondeTutorial = jstr(j, "outremondeTutorial", "");
+    if (outremondeTutorial != "skipped" && outremondeTutorial != "finished") outremondeTutorial.clear();
     asterionFilmSeen = jget<bool>(j, "asterionFilmSeen", false);  // 2.68
     asterionFallUnlocked = jget<bool>(j, "asterionAftermath", false);  // 2.81 (its key kept)
     eventIntros.clear();  // 2.170: the events whose introduction was shown

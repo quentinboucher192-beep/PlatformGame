@@ -347,7 +347,8 @@ TEST_CASE("films list: every film of the game found and played; nothing overlaps
         CHECK(ids.count(f.film) == 1);
         asterionEntries += std::string(f.raid) == "asterion" ? 1 : 0;
     }
-    CHECK(all.size() == r.g->stories.all().size() + 10 + raid::entryFilms().size());
+    CHECK(ids.count("outremonde_seuil") == 1);  // the Otherworld's film (ui/screens/OutremondeFilm), always in the administration's list
+    CHECK(all.size() == r.g->stories.all().size() + 11 + raid::entryFilms().size());
     for (const FilmEntry& e : all) {
         CHECK(!e.title.empty() && !e.kind.empty() && !e.where.empty());
         CHECK(e.tutorial || e.seconds > 4.0f);
