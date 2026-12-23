@@ -302,11 +302,12 @@ private:
     /// Étape 3: the forms the guardians beaten give (a new one: granted, kept, announced).
     void outremondeFormes(bool atOnce);
     void outremondeFormeNews();
+    void outremondeKeysAvis();
     /// The vif's notices said once for all (Partie::avisGardes): one shown when nothing would hide it.
     void outremondeVifAvis();
     /// An announcement would be seen now: the game plays, its messages are drawn, no title is on screen.
     bool outremondeAnnonce() const;
-    std::vector<outremonde::Forme> omFormeNews_;  // forms won, to announce once no title is on screen
+    std::vector<Rect> omArrowsWas_;  // the arrows' places the HUD was told to keep off (the badge does not)
     bool bipPlaced_ = false;
     float bipTime_ = 0.0f;
     std::string storyBoss_;

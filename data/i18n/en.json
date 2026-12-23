@@ -23907,6 +23907,8 @@
     "Toucher une balise rend tous les cœurs, et c'est là que Nova revient après une chute.": "Touching a beacon restores all hearts, and it is where Nova comes back after a fall.",
     "Des projectiles qui laissent un nuage brûlant là où ils éclatent.": "Projectiles that leave a burning cloud where they burst.",
     "La voûte se fend : si tu t'éloignes, le désert te tombe dessus !": "The vault is cracking: if you move away, the desert falls on you!",
-    "Nuage {0} s": "Cloud {0} s"
+    "Nuage {0} s": "Cloud {0} s",
+    "ce niveau contient un objet réservé à l'Outremonde": "this level contains an object reserved for the Otherworld",
+    "{0} : sa touche est celle de la roue des formes. Pause › Touches de ce niveau pour lui en donner une autre.": "{0}: its key is the form wheel's. Pause › Keys of this level to give it another."
   }
 }
