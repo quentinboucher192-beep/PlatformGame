@@ -51,7 +51,7 @@ la même branche se marchent dessus.
 
 | Sujet | Pourquoi | Règle |
 |---|---|---|
-| Versions de la simulation : `kSimulationVersion`, `kCoopSimulationVersion` (`game/online/LevelFingerprint.h`), `COOP_SIMULATION_VERSION` (`server/src/coopRace.ts`) | toute règle qui change le déroulement d'une partie les fait passer, avec les empreintes de référence des tests (`tests/test_determinism.cpp`, `tests/test_tutorial.cpp`) | annoncer le changement ; un seul passage de version par livraison |
+| Versions de la simulation : `kSimulationVersion`, `kCoopSimulationVersion` (`game/online/LevelFingerprint.h`), `COOP_SIMULATION_VERSION` (`server/src/coopRace.ts`) | toute règle qui change le déroulement d'une partie les fait passer, avec les empreintes de référence des tests (`tests/test_determinism.cpp`, `tests/test_tutorial.cpp` ; le monde livré de l'Outremonde a les siennes, une par région livrée, dans `tests/test_outremonde_charge.cpp` : elles suivent aussi les chiffres de son bestiaire, et le test donne les valeurs à réécrire quand ils changent exprès) | annoncer le changement ; un seul passage de version par livraison |
 | Numéro de version du jeu et migrations du serveur (`server/migrations/NNNN_*.sql`) | deux publications ne peuvent pas prendre le même numéro | seul celui qui publie y touche |
 | Niveaux de la campagne (`data/levels/*.json`) | ils sont **générés** par `tools/levelgen`, jamais édités à la main | une personne par planète à la fois |
 | Textures (`assets/`) | une texture réservée par l'autre ne se modifie pas | ajouter une nouvelle planche plutôt que modifier une existante |

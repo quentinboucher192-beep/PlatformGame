@@ -1147,16 +1147,29 @@ TEST_CASE("outremonde objets: a chest opens with its key, stays open; an object 
     v.step(30);
     CHECK(!collected.contains(chest->id));
     CHECK(p.etat.sac.videEntier());
+    v.step(360);
+    CHECK(!v.w->player().invulnerable());  // a chest that stays shut shelters no one
     // The key lying in another room, then the chest.
     v.w->startAt(feet(*key));
     v.step(40);
     CHECK(collected.contains(key->id));
     CHECK(p.etat.sac.compte("clebronze") == 1);
     v.settle(feet(*chest));
+    v.step(360);
+    CHECK(!v.w->player().invulnerable());
     v.step(1, Visite::press(Action::Interact));
+    // Opening it shelters her: nothing hurts her at that step, nor for kCoffreAbri seconds of the world after it.
+    CHECK(v.w->player().invulnerable());
+    const int hearts = v.w->player().health;
+    CHECK(!v.w->player().hurt(*v.w, DamageInfo{}));
+    CHECK(v.w->player().health == hearts);
     v.step(30);
     CHECK(collected.contains(chest->id));
     CHECK(p.etat.sac.compte("clebronze") == 0);
+    v.step(static_cast<int>(outremonde::kCoffreAbri * 120.0f) - 60);
+    CHECK(v.w->player().invulnerable());
+    v.step(120);
+    CHECK(!v.w->player().invulnerable());
     // What it held is told.
     const std::vector<Pile> held = outremonde::butin(*chest);
     CHECK(!held.empty());
