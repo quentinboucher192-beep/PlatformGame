@@ -88,6 +88,7 @@ struct EtatBase {
     Conteneur lie{kLieCases};
     std::vector<std::string> trophees;  // the guardians whose reward was given (their kind: « aieule_racine »), in order
     bool dort = false;  // she sleeps in her bed: she comes back there, until she gets up or puts it away
+    bool vue = false;   // she walked on her plot once: what it is for was said (Base::accueillir), never again
     /// What a later version wrote and this one does not know — pieces of unknown id (with what their chest holds) and
     /// keys — and the known pieces that found no room: kept as read and written back, never shown nor used. Bounded:
     /// a file changed by hand does not grow.
@@ -137,6 +138,11 @@ public:
     /// Why a shop must not sell her this ("": it may): a bed when she has one — on the plot, in her bag, in a chest or
     /// in a bag she dropped.
     std::string invendable(const std::string& id) const;
+    /// Nova stands on her plot: the first time ever, one sentence says what it is for (an empty plot only), kept in
+    /// the save so that it is said once.
+    void accueillir(GameWorld& w);
+    /// A screen of the base opens: the sentence of the first steps leaves (it would show under the screen).
+    void taire(GameWorld& w);
     /// How many of an object her chests hold (the linked one too).
     int enCoffres(const std::string& id) const;
     Rect terrain() const;

@@ -1890,3 +1890,43 @@ TEST_CASE("outremonde base: a known piece written on another's cells is not lost
         }
     }
 }
+
+TEST_CASE("outremonde base: the first steps on the plot say what it is for — once, kept in the save, not on a plot already furnished") {
+    if (world().objects.empty()) return;
+    const std::string mot = "Ta base : achète des meubles à La Brocante, juste à droite, puis pose-les ici avec « Aménager ».";
+    auto dit = [&](Visite& v) {
+        for (const auto& m : v.w->messages())
+            if (m.text == mot) return true;
+        return false;
+    };
+    Json saved;
+    {
+        Visite v;
+        v.step(30);  // at the level's start, far from the plot: nothing yet
+        CHECK(!v.b->etat.vue);
+        CHECK(!dit(v));
+        (void)v.p->prendModifie();
+        v.sur();
+        CHECK(v.b->etat.vue);
+        CHECK(dit(v));
+        CHECK(v.p->prendModifie());  // written at once
+        saved = v.b->etat.toJson();
+        CHECK(jfield(saved, "vu") == Json(true));
+        v.press(Action::Interact);  // « Ta base » opens: the sentence leaves, it would show under the screen
+        CHECK(!dit(v));
+    }
+    {
+        Visite v(saved);  // the next visit: said already
+        CHECK(v.b->etat.vue);
+        v.sur();
+        CHECK(!dit(v));
+    }
+    {
+        // A save of before the sentence, the plot furnished: she knows — marked seen without a word.
+        Visite v(Json::parse(R"({"niveau":0,"meubles":[{"id":"pot","x":1,"y":0}]})"));
+        CHECK(!v.b->etat.vue);
+        v.sur();
+        CHECK(v.b->etat.vue);
+        CHECK(!dit(v));
+    }
+}
