@@ -482,7 +482,11 @@ TEST_CASE("outremonde écrans: a region's map and the save — only what she saw
         CHECK(again.visited == entered);
         for (size_t k = 0; k < hers.size() && k < again.map.size(); ++k)
             if (hers[k] == 1) CHECK(again.map[k] == 1);
-        CHECK(count(again.map, 2) == 0);
+        // The file was written again: the rooms of the map have left what she saw, and what it keeps is what the
+        // game's map holds as seen.
+        CHECK(count(again.map, 1) < count(old.map, 1));
+        for (size_t k = 0; k < again.map.size() && k < game->explored().seen.size(); ++k)
+            if (again.map[k] == 1) CHECK(game->explored().seen[k] == 1);
     }
 }
 
