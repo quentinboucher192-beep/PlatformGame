@@ -8,6 +8,7 @@
 
 #include "game/GameServices.h"
 #include "ui/screens/GameScene.h"
+#include "ui/screens/Navigation.h"
 #include "ui/widgets/Glyphs.h"
 
 namespace cosmic {
@@ -217,7 +218,9 @@ public:
                 }
                 g_.app.input().clearLostPad();
                 g_.app.popScene();
-                game_.quitToMenu();
+                // L'Antichambre: out to the planets, nothing written (never on to the real visit with no gamepad in hand).
+                if (game_.outremondeEssai()) game_.leaveFor(makePlanetMap(g_));
+                else game_.quitToMenu();
                 return;
             default: break;
         }

@@ -1345,7 +1345,7 @@ void GameScene::finirEssai() {
     ended_ = true;
     g_.progression.outremondeTutorial = "finished";  // before the film: the game closed during it loses nothing
     g_.progression.save();
-    // No fade: the film closed and the Seuil set in the same turn, the trial never shows again (an outro skipped has no black).
+    // No fade to the Seuil; under the closing film, render() paints black (an outro skipped has no black of its own).
     outremondefilm::play(g_, [&g = g_] { g.app.switchScene(makeSeuil(g), 0.0f); });
 }
 
@@ -2342,6 +2342,11 @@ void GameScene::render(float alpha) {
         drawPreroll();  // 2.95: « Préparation de la startpos… »
         return;
     }
+    if (ended_ && opt_.outremondeEssai && world_->state() == WorldState::Completed) {
+        // L'Antichambre finished: black under its film while it closes (an outro skipped has no black of its own).
+        r.fillRect({0, 0, static_cast<float>(r.width()), static_cast<float>(r.height())}, {0, 0, 0, 255});
+        return;
+    }
     // A world that waits (a card, a story, a choice) is shown where it stopped: no interpolation
     // between its last two steps, which would make it tremble at a high frame rate.
     if (worldStill_) alpha = 1.0f;
@@ -2902,6 +2907,16 @@ void GameScene::outremondePrepare() {
     // Before the world is built: the level as the save makes it (opt_.level keeps it as built).
     omLayout_ = outremonde::Layout::of(level_);
     omSave_ = opt_.outremondeEssai ? *opt_.outremondeEssai : outremonde::Save::load();  // the trial's lives in memory
+    // A save of before the bestiary (2.191 to 2.194: no « vues »): the creatures of the rooms already entered are known,
+    // not shadows of what was fought there. Once: the save written next holds the key. Nothing is told as new.
+    if (!opt_.outremondeEssai && omSave_.extra.is_object() && !omSave_.extra.contains("vues"))
+        for (const LevelObject& o : level_.objects) {
+            if (o.type != "enemy" || o.prop<bool>("boss", false)) continue;  // a guardian: known once beaten (bestiaire())
+            const int room = omLayout_.roomAt(o.rect.center());
+            const EnemyDefinition* d = g_.content.enemy(o.propStr("enemy"));
+            if (d && !d->outremonde.empty() && room >= 0 && omSave_.visited.contains(omLayout_.rooms[static_cast<size_t>(room)].id))
+                omSave_.vues.insert(d->id);
+        }
     const outremonde::Start st = outremonde::apply(level_, omSave_);
     opt_.spawn = st.spawn;
     omHearts_ = st.hearts;

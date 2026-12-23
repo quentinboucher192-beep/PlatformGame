@@ -210,6 +210,12 @@ const Part kKept[] = {
     {"ui/screens/CosmeticFx.cpp", "void drawAvatarFrame(", nullptr, nullptr, "les cadres d'avatar (interface)"},
     {"ui/screens/TutorialScenes.cpp", "void TutorialCardScene::drawPreview(", "r.fillRoundedRect({P.x + P.w * 0.68f", "nova_.draw(",
      "la plateforme dessinée de l'illustration d'une carte (interface)"},
+    // 2.195 (L'Antichambre): two cards show pieces of the interface itself — the rooms of the map as frames, the slots
+    // of the « Sac » tab as that tab draws them. What moves in them (Nova, the objects) comes from the sheets.
+    {"ui/screens/TutorialScenes.cpp", "void TutorialCardScene::drawPreview(", "const bool lit = x >= room.x;", "nova_.play(\"run\");",
+     "les trois salles de la carte « Salles » : des cadres de carte (interface)"},
+    {"ui/screens/TutorialScenes.cpp", "void TutorialCardScene::drawPreview(", "auto slot = [&](int i)", "const float cyc = std::fmod(t, 3.0f);",
+     "les quatre cases de la carte « Sac » : les cases de l'onglet « Sac » (interface)"},
 };
 
 /// What is checked besides every source of game/: the converted drawings of the interface's files.
