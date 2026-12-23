@@ -2258,11 +2258,209 @@ def epreuve_du_pouvoir_galerie(K, R, w, hh, devant=4):
     return sens, bouche, t, mur
 
 
+# Les leçons des autres pouvoirs. Un TRACÉ est un couple (pouvoir, style) : les cinq variantes du catalogue sont cinq styles
+# de leçon (1 la leçon, 2 sans toucher terre, 3 le détournement, 4 le geste retenu, 5 un seul par saut), et chaque pouvoir a les
+# siens. Le pouvoir à enseigner est celui que donne `K.lecon(R)` (outremonde.py, d'après tools/levelgen/outremonde_tablettes.py :
+# la tablette la plus proche en amont, que Nova a FORCÉMENT en entrant) ; sans lui, ou s'il rend None, le type fait ce qu'il a
+# toujours fait : le Dash, derrière un mur de cristal. Un tracé n'est tiré que s'il est dans TRACES_PROUVES : au solveur pour ce
+# que le solveur sait jouer, par un test du jeu qui rejoue le geste sinon (tests/test_outremonde_lecons.cpp). Dans un arbre
+# d'essai, OM_LECON="pouvoir" force le pouvoir de toutes les salles et lève cette garde.
+TRACES_PROUVES = {
+    # Au solveur, dans un monde agrandi de six salles : 11 courses trouvées sur 11 ; et la contre-épreuve — le deuxième mur n'est
+    # pas trouvé sans pouvoir (il l'est avec le Dash seul : le Dash vaut un troisième saut), le dernier ni avec le Dash seul ni
+    # avec le Triple saut seul.
+    ("triple_jump", 1),
+    # Par le jeu lui-même (tests/test_outremonde_lecons.cpp : la salle bâtie par ce type, le geste rejoué pas à pas, le trésor
+    # pris ; et sans le geste, rien ne s'ouvre). Le solveur prouve le reste : accès, passages, trésor une fois tout ouvert.
+    ("wave", 1),
+    # ("shield", 1) : joué et réussi par le même test, mais hors tirage tant qu'aucune tablette du Bouclier n'est dans le monde —
+    # d'ici là, la preuve dit son trésor « HORS D'ATTEINTE » (elle ne donne que les pouvoirs que le monde donne).
+    # ("charge_shot", 1) : joué et réussi par le même test, mais hors tirage — le contrôle d'accès de outremonde_preuve.py veut
+    # qu'un récepteur soit atteint à pied, et celui-ci ne se touche que de loin (« HORS D'ATTEINTE » pour le trésor).
+}
+LECONS = {}
+
+
+def lecon(pouvoir, style):
+    def inscrire(f):
+        LECONS[pouvoir, style] = f
+        return f
+    return inscrire
+
+
+def epreuve_du_pouvoir_lecon(K, R, v):
+    """Le tracé de la salle s'il n'est pas l'un de ceux du Dash : bâtit la salle et rend True, ou rend False (le Dash)."""
+    force = os.environ.get("OM_LECON", "")
+    pouvoir = force or (K.lecon(R) if hasattr(K, "lecon") else None)
+    if not pouvoir or (pouvoir == "dash" and v <= 3):
+        if v > 3:
+            raise K.Impossible("pas de tracé pour ce pouvoir")
+        return False
+    if (pouvoir, v) not in LECONS or not (force or (pouvoir, v) in TRACES_PROUVES):
+        raise K.Impossible("pas de tracé pour ce pouvoir")
+    LECONS[pouvoir, v](K, R)
+    return True
+
+
+@lecon("triple_jump", 1)
+def _lecon_triple_jump_1(K, R):
+    """Le Triple saut, la leçon : trois murs à passer l'un après l'autre, chacun depuis le sol, sans danger. Le premier se
+    passe en deux sauts, le deuxième en demande trois, le dernier trois et le Dash vers le haut (Nova a le Dash : le Triple
+    saut des Racines est derrière un mur de cristal ; sans mur devant la salle, pas de leçon ici). Aucun mur ne se grimpe."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    if K.zone(R.id) is None:
+        raise K.Impossible("la leçon du Triple saut compte sur le Dash : la salle n'est pas derrière un mur de cristal")
+    L, F = K.L, R.F
+    P = list(K.passages(R))
+    # Mesuré au solveur : deux sauts 6,4 tuiles, trois 9,1 ; deux sauts et le Dash 10,7 ; trois et le Dash 13,4.
+    h1, h2, h3 = 5, 8, 12
+    w, hh = 25, h3 + 5
+    s, bouche, t, mur = epreuve_du_pouvoir_galerie(K, R, w, hh)
+    K.fiche(R, recompense="eclats")
+    milieu = lambda a, b: sum(t(a, b)) / 2
+    for a, b, h in ((5, 7, h1), (11, 13, h2), (17, w - 1, h3)):
+        c0, c1 = t(a, b)
+        mur(c0, F - h, c1, F)
+    # Un linteau entre deux murs : on passe dessous, donc chaque mur se prend depuis le sol, jamais du sommet d'avant.
+    for a in (8, 14):
+        c0, c1 = t(a, a + 1)
+        mur(c0, F - hh, c1, F - 3)
+    f0, f1 = t(18.5, 20)
+    fin = L.trigger(f0, F - h3 - 4, f1, F - h3)
+    a, b = t(20.5, w - 2)
+    L.shards_line(a, F - h3 - 1.5, b, F - h3 - 1.5, 6)
+    L.light(milieu(20, w - 1), F - h3 - 3, "#ffd98a", 90, 0.1)
+    for a in (6, 12):
+        L.light(milieu(a, a), F - 10, "#39f0d8", 60, 0.1)
+    L.sign(bouche + 2 * s, F, "Trois murs, aucun ne se grimpe. Le premier : deux sauts. Le deuxième : un troisième saut, en l'air. "
+                              "Le dernier : trois sauts, puis le Dash vers le haut.")
+    K.reussie(R, fin, "enter")
+    K.tiers(R)
+    lieux = [(milieu(1, 5), F), (milieu(7, 11), F), (milieu(13, 17), F), (milieu(20, w - 1), F - h3)]
+    tous = ["dash", "triple_jump"]
+    K.preuve(R, "le premier mur", lieux[0], lieux[1], pouvoirs=tous)
+    K.preuve(R, "le deuxième mur", lieux[1], lieux[2], pouvoirs=tous)
+    K.preuve(R, "le dernier mur", lieux[2], lieux[3], pouvoirs=tous)
+    K.preuve(R, "ressortir", lieux[3], (bouche + 2 * s, F), pouvoirs=tous)
+    for p in P:
+        K.preuve(R, "le pied des murs depuis " + p, p, lieux[0], pouvoirs=tous)
+
+
+def _lecon_galerie(K, R, w, hh):
+    """La galerie d'une leçon sans mur de cristal devant : (sens, bouche, t, mur, milieu, les passages de la salle)."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    P = list(K.passages(R))
+    s, bouche, t, mur = epreuve_du_pouvoir_galerie(K, R, w, hh)
+    K.fiche(R, recompense="eclats")
+    return s, bouche, t, mur, (lambda a, b: sum(t(a, b)) / 2), P
+
+
+def _lecon_fin(K, R, t, milieu, f, e, y, retirer=()):
+    """La fin d'une leçon : la zone qui la réussit (colonnes f, hauteur y), les éclats derrière (colonnes e). Rend le trésor."""
+    L, F = K.L, R.F
+    f0, f1 = t(*f)
+    fin = L.trigger(f0, F - y, f1, F)
+    a, b = t(*e)
+    L.shards_line(a, F - 1.5, b, F - 1.5, 6)
+    L.light(milieu(*e), F - 3, "#ffd98a", 90, 0.1)
+    K.reussie(R, fin, "enter", retirer=retirer)
+    K.tiers(R)
+    return milieu(*e), F
+
+
+@lecon("shield", 1)
+def _lecon_shield_1(K, R):
+    """Le Bouclier, la leçon : trois rideaux de plasma de plus en plus épais — 2, 3 puis 5 tuiles. Un rideau est un mur pour
+    qui n'a pas le Bouclier levé, et il brûle qui le touche ; le Bouclier dure 2,2 s (une vingtaine de tuiles à la course) et
+    revient en 5 s : levé devant le premier, il tient pour les trois si l'on ne s'arrête pas ; tombé entre deux, on l'attend.
+    Preuve : tests/test_outremonde_lecons.cpp (le solveur ne joue pas le Bouclier)."""
+    L, F = K.L, R.F
+    w, hh = 33, 8
+    s, bouche, t, mur, milieu, P = _lecon_galerie(K, R, w, hh)
+    rideaux = []
+    for a, b in ((5, 7), (12, 15), (20, 25)):
+        c0, c1 = t(a, b)
+        mur(c0, F - hh, c1, F - 4)
+        rideaux.append(L.gate(c0, F - 4, c1 - c0, 4, "shield"))
+        L.light(milieu(a, b), F - 5, "#8ffff0", 60, 0.1)
+    L.sign(bouche + 2 * s, F, "Trois rideaux de plasma, de plus en plus épais. Lève le Bouclier juste devant le premier et ne t'arrête "
+                              "pas : il tient pour les trois. S'il tombe entre deux rideaux, attends qu'il revienne.")
+    tresor = _lecon_fin(K, R, t, milieu, (26, 28), (28.5, w - 2), 4, retirer=rideaux)
+    ouverts = [(i, {"type": "decor"}) for i in rideaux]
+    K.preuve(R, "le trésor, les rideaux levés", (bouche + 2 * s, F), tresor, remplace=ouverts)
+    for p in P:
+        K.preuve(R, "la bouche depuis " + p, p, (bouche + 2 * s, F))
+
+
+@lecon("wave", 1)
+def _lecon_wave_1(K, R):
+    """L'Onde, la leçon : une barrière d'énergie au sol, une autre en fenêtre (on tire en sautant), puis un récepteur qui
+    ouvre la porte du fond. L'Onde dissout les barrières et allume les récepteurs ; rien d'autre ici ne les ouvre.
+    Preuve : tests/test_outremonde_lecons.cpp (le solveur ne joue pas l'Onde)."""
+    L, F = K.L, R.F
+    w, hh = 33, 8
+    s, bouche, t, mur, milieu, P = _lecon_galerie(K, R, w, hh)
+    c0, c1 = t(5, 7)
+    mur(c0, F - hh, c1, F - 4)
+    barrieres = [L.gate(c0, F - 4, 2, 4, "wave")]
+    c0, c1 = t(13, 15)
+    mur(c0, F - hh, c1, F - 6)
+    mur(c0, F - 3, c1, F)
+    barrieres.append(L.gate(c0, F - 6, 2, 3, "wave"))
+    c0, c1 = t(23, 24)
+    mur(c0, F - hh, c1, F - 4)
+    porte = L.door(c0, F - 4, 4)
+    L.receptor(milieu(20, 21), F, porte)
+    for a in (6, 14, 20.5):
+        L.light(milieu(a, a), F - 5, "#39f0d8", 60, 0.1)
+    L.sign(bouche + 2 * s, F, "L'Onde dissout les barrières d'énergie et allume les récepteurs. La deuxième barrière est en hauteur : "
+                              "tire en sautant.")
+    tresor = _lecon_fin(K, R, t, milieu, (25, 27), (27.5, w - 2), 4, retirer=barrieres)
+    ouverts = [(i, {"type": "decor"}) for i in barrieres] + [(porte, {"props": {"open": True}})]
+    K.preuve(R, "le trésor, tout ouvert", (bouche + 2 * s, F), tresor, remplace=ouverts)
+    for p in P:
+        K.preuve(R, "la bouche depuis " + p, p, (bouche + 2 * s, F))
+
+
+@lecon("charge_shot", 1)
+def _lecon_charge_shot_1(K, R):
+    """Le Tir chargé, la leçon : ce que l'Onde ne fait pas. Le récepteur est au fond d'un conduit fermé, vu par une meurtrière
+    d'une tuile où Nova n'entre pas ; du plus près qu'elle puisse tirer (contre la meurtrière, en l'air) il reste 21,8 tuiles,
+    et l'Onde en porte 20,4 au mieux (300 px, data/powers/wave.json) ; du socle, 26,2 au pire, et le Tir chargé en porte 28
+    (420 px). Le socle met le tir à la hauteur de la meurtrière ; la porte est dessous, le trésor sous le conduit.
+    Preuve : tests/test_outremonde_lecons.cpp (le solveur ne joue pas le Tir chargé)."""
+    L, F = K.L, R.F
+    w, hh = 32, 8
+    s, bouche, t, mur, milieu, P = _lecon_galerie(K, R, w, hh)
+    c0, c1 = t(3, 5)
+    mur(c0, F - 4, c1, F)  # le socle
+    c0, c1 = t(8, 10)
+    mur(c0, F - hh, c1, F - 5)  # la meurtrière : la rangée F - 5, celle du tir de Nova debout sur le socle
+    c0, c1 = t(8, w - 1)
+    mur(c0, F - 4, c1, F - 3)  # le plancher du conduit, plafond de la chambre du trésor
+    porte = L.door(t(8, 9)[0], F - 3, 3)
+    L.receptor(milieu(29, 30), F - 4, porte)
+    L.light(milieu(29, 30), F - 6, "#39f0d8", 60, 0.1)
+    L.light(milieu(3, 5), F - 6, "#39f0d8", 60, 0.1)
+    L.sign(bouche + 2 * s, F, "Le récepteur est au fond du conduit : trop loin pour l'Onde. Monte sur le socle, maintiens Attaque "
+                              "jusqu'à l'éclat, puis relâche.")
+    tresor = _lecon_fin(K, R, t, milieu, (11, 13), (14, 20), 3)
+    socle = (milieu(3, 5), F - 4)
+    K.preuve(R, "monter sur le socle", (bouche + 2 * s, F), socle)
+    K.preuve(R, "le trésor, la porte ouverte", socle, tresor, remplace=[(porte, {"props": {"open": True}})])
+    for p in P:
+        K.preuve(R, "la bouche depuis " + p, p, (bouche + 2 * s, F))
+
+
 @type_de_salle(depuis=(1, 1, 1), tension=2)
 def epreuve_du_pouvoir(K, R, v):
     """Le Dash, que Nova a forcément derrière un mur de cristal. 1 : la leçon, trois pans de cristal — au sol, en l'air,
     au plafond. 2 : sans toucher terre, des îlots au-dessus de l'acide, trop loin pour deux sauts. 3 : le détournement, le Dash
     visé vers le haut sert d'ascenseur. (4 et 5 ne sont pas écrites : voir le rapport.)"""
+    if epreuve_du_pouvoir_lecon(K, R, v):  # un autre pouvoir que le Dash (K.lecon) : son tracé
+        return
     if R.cases != (1, 1):
         raise K.Impossible("pensée pour une case")
     if K.zone(R.id) is None:
