@@ -3953,3 +3953,451 @@ def antre_du_gardien(K, R, v):
     for p in P:
         K.preuve(R, "vaincre le Ver, puis la loge du cœur, depuis " + p, p, (fond - s * 4, F - 2), mode="NO_DEATH")
     K.sans(R, [ver], [coeur])  # sans gardien à vaincre, la grille de la loge ne se lève jamais
+
+
+# Les types de Combat qui suivent, écrits et prouvés, portent la livraison ETEINT : aucun tirage ne les prend avant que la
+# livraison qui les allume n'y mette son numéro.
+
+# ----------------------------------------------------------------------------------------------------------- Tenir bon
+# Une salle close posée au sol, hors des passages. Tirer le levier fait tomber la grille et lance le compte : trois
+# grilles en enfilade gardent l'alcôve et s'ouvrent l'une après l'autre (un tiers du compte chacune) : c'est le compte
+# qu'on voit ; le levier à chrono le fait entendre. Rien à vaincre : il faut durer.
+# Écrites : 1 (la peau de chagrin) et 3 (la pluie de rayons). Laissées : 2 (le poste de garde) et 4 (encore un peu) :
+# rien n'annule un événement en attente ; 5 (la bête épargnée) : rien ne relève une créature tombée.
+
+def tenir_bon_salle(K, R, large, haut, duree, paliers=3):
+    """Les murs (`large` tuiles dedans, les quatre du fond pour l'alcôve et sa porte), le levier à deux pas de la grille,
+    la fin gardée. Rend un sac de repères ; E.u(a, b) : de a à b tuiles depuis l'entrée."""
+    import types
+    L, F = K.L, R.F
+    w = large + 2
+    xs = [x for x in range(R.X0 + 1, R.x1 - w) if R.free(x, F - haut - 5, x + w, F)]
+    if not xs:
+        raise K.Impossible("pas de place pour la salle close")
+    x0 = random.choice(xs)
+    K.fiche(R, recompense="eclats", ferme=True)
+    R.take(x0, F - haut - 5, x0 + w, F)
+    K.calme(R, x0, F - haut - 5, x0 + w, F)
+    s = random.choice((1, -1))  # 1 : l'entrée à gauche
+    x1, A, top = x0 + w, F, F - haut
+    xe, xf = (x0, x1 - 1) if s > 0 else (x1 - 1, x0)
+    xa = xf - 4 * s
+    xp = xa - 2 * (paliers - 1) * s  # la première grille du sas : une grille tous les deux pas, la dernière garde l'alcôve
+    ar = (xe + 1, xp) if s > 0 else (xp + 1, xe)
+    E = types.SimpleNamespace(x0=x0, x1=x1, A=A, top=top, s=s, ar=ar, duree=duree,
+                              u=lambda a, b=None: (ar[0] + a if s > 0 else ar[1] - a) if b is None else ((ar[0] + a, ar[0] + b) if s > 0 else (ar[1] - b, ar[1] - a)))
+    L.solid(x0, top - 1, x1, top, K.ROCK)
+    L.solid(xe, top, xe + 1, A - 4, K.ROCK)
+    for k in range(paliers):
+        L.solid(xp + 2 * k * s, top, xp + 2 * k * s + 1, A - 4, K.ROCK)
+    L.solid(xf, top, xf + 1, A, K.ROCK)
+    E.grille = L.door(xe, A - 4, 4, open_=True)
+    E.portes = [L.door(xp + 2 * k * s, A - 4, 4) for k in range(paliers)]  # le compte : elles s'ouvrent l'une après l'autre
+    alc = (xa + 1, xf) if s > 0 else (xf + 1, xa)
+    n = len(L.data["objects"])
+    L.shards_line(alc[0] + 0.7, A - 2.6, alc[1] - 0.7, A - 2.6, 3)
+    L.shards_line(alc[0] + 0.7, A - 1.0, alc[1] - 0.7, A - 1.0, 3)
+    E.eclats = [o["id"] for o in L.data["objects"][n:]]
+    L.light(sum(alc) / 2, A - 2, "#ffd98a", 50, 0.1)
+    E.levier = L.timed_lever(E.u(1) + 0.5, A, "", duration=duree)  # son compte s'entend ; les portes suivent par événement
+    L.event(E.levier, "activate", [{"type": "close", "target": E.grille}], once=True)
+    # (tout par des retards, rien par « deactivate » : le solveur suit les retards, pas le minuteur du levier)
+    E.apres = lambda t, actions: L.event(E.levier, "activate", actions, once=True, delay=t)
+    E.fin = lambda actions: E.apres(duree, actions)
+    # Chaque grille est la cible d'un circuit, qu'un retard allume : le solveur ne tient pour ouvrable qu'une porte visée
+    # par un circuit ou un levier (une porte ouverte par un événement seul est un mur pour lui).
+    E.circuits = [L.circuit(E.x0 + 4 + 6 * k, top - 4, [porte], need=1) for k, porte in enumerate(E.portes)]
+    # De l'alcôve vers l'arène : la grille du côté de l'arène s'ouvre la dernière, le sas n'est jamais un abri.
+    for k, c in enumerate(reversed(E.circuits), 1):
+        E.apres(duree * k / paliers, [{"type": "open", "target": c, "params": {"by": E.levier}}])
+    E.fin([{"type": "open", "target": E.grille}])
+    L.light(E.u(1) + 0.5, A - 3, "#7cf0a8", 50, 0.1)
+    L.sign(E.u(3) + 0.5, A, "Ce levier ferme la salle. Trois grilles gardent l'alcôve : elles s'ouvrent l'une après l'autre, la plus proche de toi en dernier.")
+    K.reussie(R, E.levier, "deactivate", retirer=[E.grille, *E.portes, *E.circuits], changer={E.levier: {"used": True, "oneShot": True}})
+    return E
+
+
+def tenir_bon_preuves(K, R, E, eveil=()):
+    """Depuis chaque passage : le levier, le compte entier, puis l'alcôve. Et la salle sans son levier ne donne rien.
+    Le solveur ne suit pas le minuteur d'un levier à chrono (son état restauré n'est pas son état rejoué) : dans la preuve,
+    le levier est un levier simple ; les événements, les retards et les dangers sont ceux de la salle."""
+    for p in K.passages(R):
+        K.preuve(R, "tenir depuis %s : le levier, le compte, puis l'alcôve" % p, p, E.eclats[0], etapes=[E.levier], mode="HUNDRED_PERCENT",
+                 remplace=[(E.levier, {"props": {"duration": 0, "oneShot": True}}), *eveil])
+    K.sans(R, [E.levier], E.eclats)
+
+
+@type_de_salle(depuis=(ETEINT, 0, ETEINT), tension=3, combat=True)
+def tenir_bon(K, R, v):
+    """Le levier ferme la salle et lance un compte : survivre jusqu'au bout."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    {1: tenir_bon_chagrin, 3: tenir_bon_rayons}[v](K, R)
+    K.tiers(R, top_limit=R.F - 16)
+
+
+def tenir_bon_chagrin(K, R):
+    """1. La peau de chagrin : vingt secondes. Le magma couvre le sol dès le levier ; cinq dalles au-dessus, qui tombent
+    une à une, du levier vers le fond : il n'en reste qu'une à la fin, et une volante pour gêner."""
+    L = K.L
+    E = tenir_bon_salle(K, R, 30, 9, 20.0)
+    A = E.A
+    magma = L.obj("damage_zone", [E.ar[0] * T, (A - 1) * T, (E.ar[1] - E.ar[0]) * T, T], "gameplay",
+                  {"style": "magma", "damage": 1, "interval": 0.8, "active": False, "rise": 1.0, "fall": 0.6, "bounce": True})
+    dalles = [L.obj("crumble_platform", [min(E.u(3 + 4 * i, 6 + 4 * i)) * T, (A - 3 - i % 2) * T, 3 * T, T], "gameplay",
+                    {"delay": 1.0, "respawn": 0.0, "onEvent": True}) for i in range(5)]
+    L.event(E.levier, "activate", [{"type": "hint", "params": {"text": "Tiens bon vingt secondes : le sol va brûler, et les dalles tombent une à une, en partant du levier.", "duration": 4.0}}], once=True)
+    L.event(E.levier, "activate", [{"type": "enable", "target": magma}], once=True, delay=1.5)
+    ordre = dalles  # du levier vers le fond : un ordre qu'on lit, la dernière reste
+    for k, d in enumerate(ordre[:4]):
+        L.event(E.levier, "activate", [{"type": "break", "target": d}], once=True, delay=5.0 + 3.5 * k)
+    E.fin([{"type": "disable", "target": magma}])
+    volantes = [L.enemy(K.enemy_kind(R.id, flying=True), E.u(8 + 8 * i) + 0.5, A - 6, patrol_tiles=3, dormant=True)
+                for i in range(2 if K.depth[R.id] > 7 else 1)]
+    L.event(E.levier, "activate", [{"type": "spawn", "target": ",".join(volantes)}])
+    # Le solveur ne rejoue pas une course où un événement réveille une créature : debout d'avance pour la preuve.
+    tenir_bon_preuves(K, R, E, [(e, {"props": {"dormant": False}}) for e in volantes])
+
+
+def tenir_bon_rayons(K, R):
+    """3. La pluie de rayons : seize secondes, aucune créature. Un rayon au ras du sol et un autre à hauteur des branches
+    alternent ; puis des rayons tombent du plafond, l'un après l'autre, sur les branches."""
+    L = K.L
+    E = tenir_bon_salle(K, R, 30, 8, 16.0)
+    A, n = E.A, E.ar[1] - E.ar[0]
+    cote = min(E.ar) if E.s < 0 else max(E.ar)  # les émetteurs au mur du fond de l'arène, tournés vers l'entrée
+    sens = 180 if E.s > 0 else 0
+    # D'un mur à l'autre : le levier n'est pas un abri. Chaque rayon s'allume éteint (sa phase commence après son temps
+    # allumé) et prévient ; celui du bas et celui du haut alternent : sur une branche, puis au sol. Celui du haut passe
+    # une demi-tuile au-dessus des branches : s'y accroupir n'y change rien.
+    bas = L.laser(cote - (0.5 if E.s > 0 else -0.5), A - 0.5, n - 0.5, rotation=sens, on=1.6, off=2.4, warn=0.8, phase=1.6, active=False)
+    haut = L.laser(cote - (0.5 if E.s > 0 else -0.5), A - 2.5, n - 0.5, rotation=sens, on=1.6, off=2.4, warn=0.8, phase=2.6, active=False)
+    branches = [E.u(5, 8), E.u(11, 14), E.u(17, 20)]
+    for a, b in branches:
+        L.oneway(a, b, A - 2, K.BRANCH)
+    pluie = [L.laser((a + b) / 2, E.top + 0.5, E.A - E.top - 2.6, rotation=90, on=1.2, off=2.8, warn=0.8, phase=1.2 + 0.8 * i, active=False)
+             for i, (a, b) in enumerate(branches)]
+    L.event(E.levier, "activate", [{"type": "close", "target": bas},
+                                   {"type": "hint", "params": {"text": "Tiens bon seize secondes : les rayons s'allument l'un après l'autre.", "duration": 4.0}}], once=True)
+    for k, r in enumerate([haut, *random.sample(pluie, 3)]):
+        L.event(E.levier, "activate", [{"type": "close", "target": r}], once=True, delay=3.0 + 3.0 * k)
+    E.fin([{"type": "open", "target": ",".join([bas, haut, *pluie])}])
+    tenir_bon_preuves(K, R, E)
+
+
+# --------------------------------------------------------------------------------------------------------- Pas un bruit
+# Un couloir clos contre un mur : le trésor au fond derrière une grille OUVERTE, des dalles sur le sol, la garde en vue
+# dans ses cages du plafond (éveillée et enfermée : un dormeur serait invisible, EnemyAttacks.cpp:795). Une dalle enfoncée
+# brise la cloche (un bloc fissuré, qui ne sonne qu'une fois) : la grille tombe, les cages s'ouvrent. La garde vaincue,
+# un circuit rouvre : l'erreur coûte, elle ne bloque pas. Seule Nova (ou une caisse) enfonce une dalle, pas une créature.
+# Écrites : 5 (les dalles endormies, la première du type : règle 9), 1 (le plafond), 2 (l'alarme utile). Laissées : 3 (le
+# colis) et 4 (le duel sur la pointe des pieds : une gardienne insensible aux tirs, à construire).
+
+def pas_un_bruit_couloir(K, R, gardes=2, etage=False):
+    """Le couloir (26 tuiles sur 11), le trésor et sa grille, la cloche, les cages près de l'entrée, le circuit de la
+    garde. Rend un sac : E.m(u, u1) (de u à u1 tuiles depuis le mur du fond), E.sonne (ce qu'une dalle vise), etc."""
+    import types
+    L, F, w, h = K.L, R.F, 26, 11
+    xd, a, b, s = K.alcove(R, w=w, h=h, devant=4, haut=h)
+    gain = butin_piege_fiche(K, R, ["cle", "objet"])
+
+    def m(u0, u1=None):
+        if u1 is None:
+            return a + u0 if s > 0 else b - u0
+        return (a + u0, a + u1) if s > 0 else (b - u1, b - u0)
+    E = types.SimpleNamespace(m=m, F=F, w=w, h=h, s=s, a=a, b=b, xd=xd, gain=gain)
+    E.butin = butin_piege_tresor(K, m(1.5), F, gain)
+    g0, g1 = m(4, 5)
+    if etage:  # une seconde alcôve sur le trésor : sa porte, de F - 8 à F - 5, dans le même mur
+        L.solid(g0, F - h, g1, F - 8, K.ROCK)
+        L.solid(g0, F - 5, g1, F - 4, K.ROCK)
+        E.porte = L.door(g0, F - 8, 3)
+    else:
+        L.solid(g0, F - h, g1, F - 4, K.ROCK)
+    E.grille = L.door(g0, F - 4, 4, open_=True)
+    E.troupe, E.trappes = [], []
+    for i in range(gardes):
+        u = w - 5 - 5 * i  # la cage : 3 colonnes de u à u + 3 sous le plafond, une paroi de chaque côté
+        c0, c1 = m(u, u + 3)
+        for p in ((u - 2, u), (u + 3, u + 5)):  # deux tuiles et sans prise : la lame n'y passe pas, on ne s'y accroche pas
+            K.objet(L.solid(m(*p)[0], F - h, m(*p)[1], F - 7, K.ROCK))["props"]["grip"] = False
+        E.troupe.append(L.enemy(random.choice(("bogue", "souchard") if K.depth[R.id] > 7 else ("bogue", "radicelle")),
+                                (c0 + c1) / 2, F - 9, patrol_tiles=1))
+        # Le plancher de la cage : une grille couchée, deux tuiles d'épaisseur (la lame en traverse une), que la première
+        # dalle enfoncée ouvre pour de bon. Une porte, pas une dalle friable : le contrôle sait ainsi la garde atteignable.
+        E.trappes.append(L.obj("door", [c0 * T, (F - 9) * T, 3 * T, 2 * T], props={"open": False}, rotation=90))
+        L.light((c0 + c1) / 2, F - 6.5, "#ff8fb1", 50, 0.15)
+    E.circuit = butin_piege_lampes(K, sum(m(6, 9)) / 2, F - h + 1.5, E.troupe, [E.grille])
+    # La cloche : toutes les dalles la visent ; « open » la brise, une seule fois, et c'est elle qui donne l'alarme.
+    E.cloche = L.cracked_wall(m(10, 12)[0], F - h, F - h + 1, 2)
+    E.sonne = E.cloche
+    L.event(E.cloche, "break", [{"type": "close", "target": E.grille},
+                                {"type": "hint", "params": {"text": "Tu as fait du bruit : la grille tombe, la garde descend !", "duration": 4.0}}])
+    E.dalles = []
+    return E
+
+
+def pas_un_bruit_dalle(K, E, u):
+    """Une dalle vive de deux tuiles, de u à u + 2."""
+    E.dalles.append(K.L.pressure_plate(E.m(u, u + 2)[0], E.F, E.sonne, w_tiles=2))
+    K.L.event(E.dalles[-1], "pressed", [{"type": "open", "target": ",".join(E.trappes)}])
+
+
+def pas_un_bruit_muette(K, E, u):
+    """Une dalle endormie : plus de dalle du tout, des fleurs ont poussé à sa place ; une lueur verte la montre."""
+    x0, x1 = E.m(u, u + 2)
+    K.L.decor("glow_flowers", (x0 + x1) / 2, E.F, "bg_decor")
+    K.L.light((x0 + x1) / 2, E.F - 1, "#7cf0a8", 26, 0.05)
+
+
+def pas_un_bruit_fin(K, R, E, retirer=None):
+    """La fin gardée et les preuves : le trésor sans un bruit depuis chaque passage (la garde ôtée : une dalle enfoncée
+    fermerait la grille pour de bon), le retour, et l'alarme sonnée (la garde tombée, vaincue dans une arène de preuve)."""
+    L, F = K.L, E.F
+    K.reussie(R, E.butin, "collected", retirer=retirer or [E.grille, E.circuit, E.cloche, *E.trappes, *E.troupe, *E.dalles])
+    P = list(K.passages(R))
+    muets = [(e, {"type": "decor"}) for e in E.troupe]
+    for p in P:
+        K.preuve(R, "le trésor sans un bruit depuis " + p, p, E.butin, remplace=muets)
+    K.preuve(R, "ressortir sans un bruit", (E.m(1.5), F), P[0], remplace=muets)
+    lampe = L.light(sum(E.m(10, 11)) / 2, F - 3, "#ffd98a", 40, 0.1)
+    x0, x1 = sorted((E.m(6), E.m(E.w)))
+    K.preuve(R, "l'alarme sonnée : vaincre la garde, puis le trésor", (E.m(E.w - 12), F), E.butin, mode="NO_DEATH",
+             remplace=[(E.grille, {"props": {"open": False}}), *[(t, {"type": "decor"}) for t in E.trappes], *[(d, {"type": "decor"}) for d in E.dalles],
+                       butin_piege_arene(K, lampe, x0, F - E.h, x1, F, [], E.troupe)])
+
+
+@type_de_salle(depuis=(ETEINT, ETEINT, 0, 0, ETEINT), tension=2, combat=True)
+def pas_un_bruit(K, R, v):
+    """Traverser sans toucher une dalle : le combat est la punition."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    {1: pas_un_bruit_plafond, 2: pas_un_bruit_alarme, 5: pas_un_bruit_endormies}[v](K, R)
+    K.tiers(R, top_limit=R.F - 18)
+
+
+def pas_un_bruit_endormies(K, R):
+    """5. Les dalles endormies : le sol en est couvert. Là où des fleurs ont poussé, plus rien ne sonne : on saute de l'une à
+    l'autre. La première, seule sur le seuil, le montre sans risque."""
+    L = K.L
+    E = pas_un_bruit_couloir(K, R)
+    u, vives = 6, 0  # du trésor vers l'entrée : une endormie, puis une ou deux vives (deux ou quatre tuiles à sauter)
+    while u + 2 <= E.w - 4:
+        if vives == 0:
+            pas_un_bruit_muette(K, E, u)
+            vives = random.choice((1, 2, 2))
+        else:
+            pas_un_bruit_dalle(K, E, u)
+            vives -= 1
+        u += 2
+    pas_un_bruit_muette(K, E, E.w - 2)  # le seuil : rien de vif autour d'elle
+    L.sign(E.xd + 2.5 * E.s, E.F, "Pose le pied où les fleurs ont poussé : là, plus rien ne sonne. Une dalle enfoncée ferme la grille et lâche la garde.")
+    K.calme(R, E.xd + 0.5 * E.s - 2, E.F - 4, E.xd + 4.5 * E.s + 2, E.F)
+    pas_un_bruit_fin(K, R, E)
+
+
+def pas_un_bruit_plafond(K, R):
+    """1. Le plafond : tout le sol est piégé ; on traverse par le haut, de branche en branche."""
+    L = K.L
+    E = pas_un_bruit_couloir(K, R)
+    for u in range(6, E.w - 3, 2):
+        pas_un_bruit_dalle(K, E, u)
+    u = E.w - 6
+    while u - 3 >= 6:  # des branches de trois tuiles, quatre au-dessus du sol, deux ou trois tuiles de vide entre elles
+        L.oneway(*E.m(u - 3, u), E.F - 4, K.BRANCH)
+        u -= 3 + random.choice((2, 3))
+    L.sign(E.xd + 2.5 * E.s, E.F, "Tout le sol sonne. Passe par les branches, sans poser le pied en bas.")
+    K.calme(R, E.xd + 0.5 * E.s - 2, E.F - 4, E.xd + 4.5 * E.s + 2, E.F)
+    pas_un_bruit_fin(K, R, E)
+
+
+def pas_un_bruit_alarme(K, R):
+    """2. L'alarme utile : trois dalles faciles à enjamber, et une seconde alcôve, au-dessus du trésor, que seule la garde
+    vaincue ouvre : on peut sonner exprès."""
+    L, F = K.L, R.F
+    E = pas_un_bruit_couloir(K, R, etage=True)
+    porte = E.porte
+    for u in random.sample((8, 11, 14, 17), 3):
+        pas_un_bruit_dalle(K, E, u)
+    # La seconde alcôve : sur le trésor, derrière une porte que le circuit de la garde ouvre avec la grille.
+    L.solid(E.m(0, 4)[0], F - 5, E.m(0, 4)[1], F - 4, K.ROCK)
+    K.objet(E.circuit)["props"]["targets"] = "%s, %s" % (E.grille, porte)
+    L.oneway(*E.m(5, 8), F - 5, K.BRANCH)
+    n = len(L.data["objects"])
+    L.shards_line(E.m(0, 4)[0] + 0.7, F - 6, E.m(0, 4)[1] - 0.7, F - 6, 4)
+    eclats = [o["id"] for o in L.data["objects"][n:]]
+    L.light(sum(E.m(0, 4)) / 2, F - 6.5, "#ffd98a", 40, 0.1)
+    L.sign(E.xd + 2.5 * E.s, E.F, "Trois dalles gardent le trésor du bas. Celui du haut ne s'ouvre qu'à qui a vaincu la garde : à toi de choisir.")
+    K.calme(R, E.xd + 0.5 * E.s - 2, E.F - 4, E.xd + 4.5 * E.s + 2, E.F)
+    # Le trésor du bas pris, seule sa grille s'en va : la garde, les dalles et l'alcôve du haut restent à gagner.
+    pas_un_bruit_fin(K, R, E, retirer=[E.grille])
+    K.preuve(R, "la garde vaincue : l'alcôve du haut", (E.m(10), F), eclats[0],
+             remplace=[(porte, {"props": {"open": True}}), *[(e, {"type": "decor"}) for e in E.troupe], *[(d, {"type": "decor"}) for d in E.dalles]])
+    K.sans(R, E.troupe, eclats)
+
+
+# ------------------------------------------------------------------------------- La tête de la meute, et le champion
+# PRÉPARÉES, pas allumées : les créatures du bestiaire (chef de meute, champions) ne sont pas livrées. En attendant, des
+# remplaçantes tiennent leur place (MEUTE_CHEF, CHAMPION) : changer ces deux tables suffira, les salles ne bougent pas.
+# La meute : une arène dont l'unique vague est le chef, au fond sur sa corniche ; la meute, éveillée, ne compte pas : la
+# sortie ne dépend que de lui. Le champion : seul dans son arène, deux branches pour lui passer dans le dos ; sans
+# `boss` (une créature « boss » est aujourd'hui le gardien d'une région : son nom gardé, le test des antres).
+MEUTE_CHEF = {"racines": "souchard", "conduits": "avaloir"}  # remplaçants : le chef de meute de chaque région
+CHAMPION = {"racines": "souchard", "conduits": "avaloir"}  # remplaçants : un champion (30 à 40 PV) par région
+
+
+def meute_salle(K, R, large, haut, recompense):
+    """Une salle close posée au sol : `large` tuiles dedans, dont les quatre du fond sont l'alcôve et sa porte. Rend un
+    sac : E.u(a, b) (de a à b tuiles depuis l'entrée), E.A (le sol), E.top, E.grille, E.porte, E.alc (l'alcôve)."""
+    import types
+    L, F, w = K.L, R.F, large + 2
+    xs = [x for x in range(R.X0 + 1, R.x1 - w) if R.free(x, F - haut - 4, x + w, F)]
+    if not xs:
+        raise K.Impossible("pas de place pour l'arène")
+    x0 = random.choice(xs)
+    E = types.SimpleNamespace(gain=butin_piege_fiche(K, R, recompense, ferme=True))
+    R.take(x0, F - haut - 4, x0 + w, F)
+    K.calme(R, x0, F - haut - 4, x0 + w, F)
+    s = random.choice((1, -1))  # 1 : l'entrée à gauche
+    x1, top = x0 + w, F - haut
+    xe, xf = (x0, x1 - 1) if s > 0 else (x1 - 1, x0)
+    xa = xf - 4 * s
+    ar = (xe + 1, xa) if s > 0 else (xa + 1, xe)
+    E.__dict__.update(x0=x0, x1=x1, A=F, top=top, s=s, ar=ar, n=ar[1] - ar[0], alc=(xa + 1, xf) if s > 0 else (xf + 1, xa),
+                      u=lambda a, b=None: (ar[0] + a if s > 0 else ar[1] - a) if b is None else ((ar[0] + a, ar[0] + b) if s > 0 else (ar[1] - b, ar[1] - a)))
+    L.solid(x0, top - 1, x1, top, K.ROCK)
+    L.solid(xe, top, xe + 1, F - 4, K.ROCK)
+    L.solid(xa, top, xa + 1, F - 4, K.ROCK)
+    L.solid(xf, top, xf + 1, F, K.ROCK)
+    E.grille, E.porte = L.door(xe, F - 4, 4, open_=True), L.door(xa, F - 4, 4)
+    L.light(xe + 0.5, F - 5.5, "#ff8fb1", 50, 0.15)
+    return E
+
+
+def meute_fin(K, R, E, cible, autres, butin, quoi):
+    """L'arène (sa seule vague : la cible), la fin gardée, les preuves."""
+    L = K.L
+    zone = L.combat(min(E.u(2), E.u(E.n)), E.top, max(E.u(2), E.u(E.n)), R.F, doors="%s,%s" % (E.grille, E.porte), waves=cible, lock=False)
+    K.objet(zone)["props"]["announce"] = False  # « Éliminez tous les ennemis » mentirait : un seul compte
+    K.reussie(R, zone, "cleared", retirer=[zone, E.grille, E.porte, *autres])
+    P = list(K.passages(R))
+    for p in P:
+        K.preuve(R, "%s depuis %s, puis l'alcôve" % (quoi, p), p, butin, mode="NO_DEATH")
+    K.preuve(R, "%s vaincu, ressortir" % quoi, butin, P[0],
+             remplace=[(zone, {"type": "decor"}), (E.grille, {"props": {"open": True}}), (E.porte, {"props": {"open": True}}),
+                       *[(e, {"type": "decor"}) for e in autres]])
+    return zone
+
+
+@type_de_salle(depuis=(ETEINT,), tension=3, combat=True)
+def meute(K, R, v):
+    """1. Le chef en retrait : la meute tient le sol, le chef sa corniche au fond ; des branches passent par-dessus la
+    mêlée. Lui seul ferme la salle : tombé, tout s'ouvre."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L = K.L
+    E = meute_salle(K, R, 30, 10, ["eclats"])
+    A = E.A
+    c0, c1 = E.u(E.n - 7, E.n - 2)  # la corniche du chef : cinq tuiles, trois au-dessus du sol, deux tuiles avant la porte
+    L.solid(c0, A - 3, c1, A, K.ROCK)
+    chef = L.enemy(MEUTE_CHEF[K.region(R.id)], (c0 + c1) / 2, A - 3, patrol_tiles=1, dormant=True)
+    L.light((c0 + c1) / 2, A - 6, "#ff8fb1", 60, 0.2)
+    troupe = [L.enemy(K.enemy_kind(R.id, flying=False), E.u(u) + 0.5, A, patrol_tiles=2) for u in random.sample((6, 8, 10, 12, 14, 16), 4)]
+    for a, b in ((5, 9), (12, 16)):  # par-dessus la mêlée : quatre tuiles au-dessus du sol
+        L.oneway(*E.u(a, b), A - 4, K.BRANCH)
+    n = len(L.data["objects"])
+    L.shards_line(E.alc[0] + 0.7, A - 2.6, E.alc[1] - 0.7, A - 2.6, 3)
+    L.shards_line(E.alc[0] + 0.7, A - 1.0, E.alc[1] - 0.7, A - 1.0, 3)
+    eclats = [o["id"] for o in L.data["objects"][n:]]
+    L.light(sum(E.alc) / 2, A - 2, "#ffd98a", 50, 0.1)
+    L.sign(E.u(1) + 0.5, A, "Plus loin, une meute tient le sol et son chef la corniche du fond. Lui tombé, tout s'ouvre.")
+    zone = meute_fin(K, R, E, chef, troupe, eclats[0], "le chef")
+    K.sans(R, [zone], eclats)
+    K.tiers(R, top_limit=R.F - 18)
+
+
+@type_de_salle(depuis=(ETEINT,), tension=3, combat=True)
+def champion(K, R, v):
+    """1. L'écorcé : seul dans son arène. Deux branches basses pour lui passer dans le dos ; sa chute ouvre l'alcôve
+    de la clé d'argent."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L = K.L
+    E = meute_salle(K, R, 26, 9, ["cle"])
+    A = E.A
+    bete = L.enemy(CHAMPION[K.region(R.id)], E.u(E.n / 2 + 2), A, patrol_tiles=5, dormant=True)
+    for a, b in ((5, 8), (E.n - 5, E.n - 2)):
+        L.oneway(*E.u(a, b), A - 3, K.BRANCH)
+    x = sum(E.alc) / 2
+    L.light(x, A - 1.5, "#cfe8ff", 70, 0.1)
+    cle = L.obj("om_objet", [x * T - 8, A * T - 28, 16, 16], props={"objet": "cleargent", "n": 1})
+    L.sign(E.u(1) + 0.5, A, "Une seule bête garde cette salle. Elle tombée, la clé d'argent est à toi.")
+    zone = meute_fin(K, R, E, bete, [], cle, "le champion")
+    K.sans(R, [zone], [cle])
+    K.tiers(R, top_limit=R.F - 18)
+
+
+# ------------------------------------------------------------------------------- Les salles de Combat dans les Conduits
+# PRÉPARÉ, pas allumé. butin_piege et salle_piege nomment des créatures des Racines : ce qui suit joue la salle livrée, sans
+# la toucher, avec celles des Conduits. Une seule variante n'y tient plus : « Le taureau » (salle_piege 2). Aucune créature
+# des Conduits ne charge, et au sol toutes s'arrêtent au bord du vide (Enemy.cpp, moveTowards) sauf celles qui sautent :
+# sa version à elle est `salle_piege_rivetins`.
+# Pour ALLUMER : appeler combat_aux_conduits(K, R, type, v) à la place de la salle, dans cette région. Pour PROUVER :
+# OM_ALLUME="conduits" (essais seulement).
+COMBAT_CONDUITS = {"bogue": "fuitard", "radicelle": "rivetin", "souchard": "avaloir", "akene": "grenaillon", "marcotte": "cornevent"}
+
+
+def combat_aux_conduits(K, R, batir, nom, v):
+    """La salle `nom`, variante v, avec les créatures des Conduits. UN avaloir au plus : chaque aspiration s'ajoute aux
+    autres (BossHazards.cpp, addPull : une par créature, 92 px/s au plus près) ; à deux, Nova, qui court à 150, n'en sort plus."""
+    L, pose, avaloirs = K.L, K.L.enemy, []
+
+    def enemy(sorte, *a, **k):
+        sorte = COMBAT_CONDUITS.get(sorte, sorte)
+        if sorte == "avaloir":
+            sorte = "fuitard" if avaloirs else sorte
+            avaloirs.append(sorte)
+        return pose(sorte, *a, **k)
+    L.enemy = enemy
+    try:
+        if (nom, v) == ("salle_piege", 2):
+            if R.cases != (1, 1):
+                raise K.Impossible("pensée pour une case")
+            salle_piege_rivetins(K, R)
+            K.tiers(R, top_limit=R.F - 16)
+        else:
+            batir(K, R, v)
+    finally:
+        del L.enemy  # la pose d'origine, celle de la classe
+
+
+def salle_piege_rivetins(K, R):
+    """2, aux Conduits. Les rivetins : aucun levier, une fosse ouverte entre deux blocs. Un rivetin saute vers Nova sans
+    regarder où il retombe, et ne saute que deux tuiles : se montrer de l'autre côté du magma, et attendre."""
+    L, F = K.L, R.F
+    E = salle_piege_estrade(K, R, 9, 4, 10)
+    for x in (E.g0, E.d1 - 1):  # les parapets, d'une tuile de plus : un rivetin monte d'une tuile et demie
+        L.solid(x, E.D - 2, x + 1, E.D - 1, K.ROCK)
+    L.sign(E.x0 + 1, F, "Un rivetin saute droit vers toi, sans regarder où il retombe.")
+    # Pas à moins de trois tuiles de la fosse : en flânant, ils y tomberaient tout seuls.
+    E.sols = [c for c in E.sols if min(abs(c - E.p0), abs(c + 1 - E.p0), abs(c - E.p1), abs(c + 1 - E.p1)) >= 3]
+    troupe = salle_piege_meute(K, R, E, 5 if K.depth[R.id] > 7 else 4, ("rivetin",))
+    for e in troupe:
+        K.objet(e)["props"]["patrol"] = T
+    salle_piege_preuves(K, R, E, troupe)
+    # La même cage de preuve que « Le taureau » : le solveur ne sait pas appâter.
+    D = E.D
+    lampes = [L.light(x, D - 6, "#7cf0a8", 40, 0.1) for x in (E.p0 - 2, E.p1 + 2)]
+    xg = E.p0 - 3 if E.miroir else E.p1 + 2
+    cage = [(lampes[0], {"type": "door", "rect": [xg * T, (D - 4) * T, T, 4 * T], "props": {"open": False}}),
+            (lampes[1], {"type": "solid", "layer": "terrain", "rect": [min(xg, E.p0) * T, (D - 5) * T, (abs(xg - (E.p1 if E.miroir else E.p0)) + 1) * T, T],
+                         "props": {"material": K.ROCK}}),
+            (E.circuit, {"props": {"targets": "%s, %s" % (E.porte, lampes[0])}})]
+    en_face = (E.p1 + 0.5, E.p1 + 5) if E.miroir else (E.p0 - 5, E.p0 - 0.5)
+    K.preuve(R, "les rivetins sautent dans la fosse, puis le caveau", (E.p0 - 0.6 if E.miroir else E.p1 + 0.6, D), E.eclats[0],
+             mode="NO_DEATH", remplace=salle_piege_sur(K, troupe, *en_face) + cage)
+
+
+if "conduits" in ids(os.environ.get("OM_ALLUME")):  # essais seulement
+    for _nom in ("butin_piege", "salle_piege"):
+        TYPES[_nom] = TYPES[_nom]._replace(batir=lambda K, R, v, _f=TYPES[_nom].batir, _n=_nom: combat_aux_conduits(K, R, _f, _n, v))
