@@ -963,7 +963,19 @@ TEST_CASE("outremonde antichambre: its film — read from its files, in English 
         std::printf("  (python3 + numpy + Pillow absents : vérification du film de l'Outremonde sautée)\n");
         return;
     }
-    CHECK(std::system("python3 tools/levelgen/outremonde_film.py --check > " COSMIC_NULL_DEVICE " 2>&1") == 0);
+    // The pictures first (the world's rooms drawn in coupe.png and seve.png), then the film that places them: a world
+    // that grew fails here, and BOTH are to be run again, in this order.
+    const bool pictures = std::system("python3 tools/assetgen/environment/story_outremonde.py --check > " COSMIC_NULL_DEVICE " 2>&1") == 0;
+    const bool film = std::system("python3 tools/levelgen/outremonde_film.py --check > " COSMIC_NULL_DEVICE " 2>&1") == 0;
+    if (!pictures || !film)
+        std::printf("  le film de l'Outremonde ne suit plus le monde (images %s, film %s) : relancer, dans cet ordre,\n"
+                    "    python3 tools/assetgen/environment/story_outremonde.py\n    python3 tools/levelgen/outremonde_film.py\n"
+                    "  puis tools/assets/asset_versions.py et code_refs.py\n",
+                    pictures ? "à jour" : "DIFFÉRENTES", film ? "à jour" : "DIFFÉRENT");
+    CHECK(pictures);
+    CHECK(film);
+    // The cards' sheet (rooms, slots of the bag) is its generator's too.
+    CHECK(std::system("python3 tools/assetgen/outremonde_cartes.py --check > " COSMIC_NULL_DEVICE " 2>&1") == 0);
 }
 
 TEST_CASE("outremonde antichambre: the companion has no role there — none at work, no blow guarded, its row not in the pause; at work in the real visit") {

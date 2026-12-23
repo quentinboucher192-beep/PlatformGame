@@ -50917,6 +50917,12 @@
    ]
   },
   {
+   "fr": "Ici, c'est un essai : il reprend du début.",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
    "fr": "Ici, chaque créature prévient : son cœur gonfle et blanchit juste avant l'attaque. Bouge à ce moment-là ! Les pousses de la Marcotte jaillissent sous tes pieds : écarte-toi, puis frappe.",
    "where": [
     "game/tutorial/Tutorial.cpp"
