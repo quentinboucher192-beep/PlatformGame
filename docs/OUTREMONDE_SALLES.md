@@ -1335,7 +1335,17 @@ Constats des cinq types d'énigmes (`portes_en_bascule`, `caisse_porteuse`, `mur
     que rien d'autre ne donne, c'est une montée sans limite : garder le trésor à plus de 14 tuiles du dernier sol, sous un
     toit, l'entrée du puits en bas — sinon on saute du bord sur la corniche. Le levier au fond de la cuve, réutilisable :
     aucun état n'enferme. Les parois de la cuve ne retiennent rien : le liquide est une zone, pas un fluide.
-23. La marge 0.7 de l'outil de preuve ne resserre que la durée d'un `timed_lever`, pas le délai d'un événement.
+23. La marge 0.7 de l'outil de preuve ne resserre que la durée d'un `timed_lever`, pas le délai d'un événement. La resserrer à la main :
+    délai = course mesurée ÷ 0,7, arrondi au demi-pas supérieur (la porte de la réaction en chaîne : 1,25 s de course, 2 s).
+
+**Éteinte** : une variante écrite et prouvée qu'aucune livraison n'a allumée porte `ETEINT` dans `depuis` (0 reste « pas
+écrite ») ; la livraison qui l'allume remplace `ETEINT` par son numéro. Le registre refuse une livraison qui s'en approche.
+
+**Les types des Conduits écrits** (la vérité est `depuis` dans le code) :
+- `dedale_tuyaux` : variantes 1, 3, 4, 5 écrites, éteintes ; prouvées au solveur dans 4, 4, 3 et 4 salles d'essai, de bouche en bouche.
+- `longue_meche` : variantes 1 et 3 écrites, éteintes ; 4 salles d'essai chacune, sans blessure.
+- `lueurs_perdues` : variantes 1 et 2 écrites, éteintes ; 4 salles d'essai chacune (le solveur ne voit pas le noir : seul le trajet est prouvé).
+- `eau_a_regler` : variante 1 écrite, éteinte ; 4 salles d'essai, eau basse et eau haute, sorties comprises.
 
 ### Ce que les défis ont appris
 

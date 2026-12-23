@@ -45,6 +45,7 @@ SOL_QUI_CHANGE = {"crumble_platform", "vanish_floor", "moving_platform", "beat_p
 
 TYPES = {}
 Type = collections.namedtuple("Type", "batir depuis tension combat forme")
+ETEINT = 999  # une variante écrite et prouvée, qu'aucune livraison n'a encore allumée : le tirage ne garde que 0 < depuis <= livraison
 
 
 def type_de_salle(depuis=(1,), tension=1, combat=False, forme=None):
@@ -59,6 +60,7 @@ def type_de_salle(depuis=(1,), tension=1, combat=False, forme=None):
         v = PREMIERE.get(nom, 1)
         assert depuis[v - 1:] and depuis[v - 1] == min(filter(None, depuis), default=-1), "%s : la première écrite est la variante %d (règle 9)" % (nom, v)
         assert forme in (None, "haute", "large"), nom
+        assert all(d == ETEINT or d < ETEINT // 2 for d in depuis), "%s : une livraison ne s'approche jamais d'ETEINT, une variante éteinte ne serait plus sûre de l'être" % nom
         TYPES[nom] = Type(f, tuple(depuis), tension, combat, forme)
         return f
     return inscrire
@@ -2979,7 +2981,6 @@ def pas_mesure(K, R, v):
 # --------------------------------------------------------------------------------------------------
 # LES CONDUITS (région pas encore bâtie). Les variantes écrites ci-dessous portent la livraison ETEINT : aucune salle ne
 # les tire avant que la livraison des Conduits y mette son numéro. Prouvées dans un monde d'essai seulement.
-ETEINT = 999
 
 
 # --------------------------------------------------------------------------------------------------
@@ -3225,7 +3226,9 @@ def longue_meche(K, R, v):
         for a, b in zip(bombes, bombes[1:]):
             L.event(a, "activate", [{"type": "activate", "target": b}], once=False)
         L.event(bombes[2], "activate", [{"type": "open", "target": porte}], once=False)
-        L.event(bombes[2], "activate", [{"type": "close", "target": porte}], once=False, delay=3.0)
+        # La course après le dernier éclat : 11,5 tuiles, 1,25 s. Délai = course ÷ 0,7, au demi-pas au-dessus
+        # (la marge 0.7 de l'outil de preuve ne resserre pas le délai d'un événement : elle est faite ici, à la main).
+        L.event(bombes[2], "activate", [{"type": "close", "target": porte}], once=False, delay=2.0)
         dedans = L.lever(x(5), F, "", one_shot=False)
         L.event(dedans, "activate", [{"type": "open", "target": porte}], once=False)
         tresor = tresor_en(x(2.5), F)
