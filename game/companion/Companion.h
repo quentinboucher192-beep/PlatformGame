@@ -66,7 +66,8 @@ class ContentDatabase;
 struct WonRewards;
 
 /// 2.160: Nova's cosmic companion (docs/COMPANION.md). Display and progression only: the simulation,
-/// the replays and the records never read it. It grows with the lumen of the levels finished (real
+/// the replays and the records never read it — but in the Outremonde, where it takes a role
+/// (docs/OUTREMONDE.md, étape 5). It grows with the lumen of the levels finished (real
 /// runs, never a training, a test from the editor or a practice), the first level of each day counting
 /// double (triple from 7 days in a row). Saved in saves/companion.json and, 2.161, in the account's
 /// copies of the progression (file « companion »).
