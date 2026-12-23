@@ -2976,11 +2976,10 @@ def pas_mesure(K, R, v):
 
 
 # ============================================================================== Parcours des Conduits (en attente)
-# Les types et les variantes ci-dessous attendent la livraison des Conduits : rien ne les inscrit, aucun tirage ne les voit.
+# Les types ci-dessous attendent la livraison des Conduits : rien ne les inscrit, aucun tirage ne les voit.
 # Le jour venu : poser sur chaque fonction de _CONDUITS_EN_ATTENTE le décorateur @type_de_salle(**ce qu'elle dit ici), avec le
-# numéro de la livraison à la place des 1, et donner ce numéro, dans `depuis`, aux variantes de _CONDUITS_VARIANTES.
+# numéro de la livraison à la place des 1.
 _CONDUITS_EN_ATTENTE = {}   # type -> ce que dira son décorateur (dans `depuis`, 1 : écrite et prouvée, 0 : pas écrite)
-_CONDUITS_VARIANTES = {}    # type déjà livré -> ses variantes écrites pour les Conduits, encore éteintes (0 dans son `depuis`)
 
 
 def _conduits_lisse(K, x0, y0, x1, y1):
@@ -2994,6 +2993,15 @@ def _conduits_vent(K, x0, y0, x1, y1, vers, force):
     """Un courant d'air sur ce rectangle, s'il n'est pas vide ; `vers` : left, right, up ou down."""
     if x1 > x0 and y1 > y0:
         return K.L.current(x0, y0, x1, y1, vers, force)
+
+
+def _conduits_degage(K, R, x0, y0, x1, y1):
+    """Rien ne doit se trouver là (une branche d'escalier, un appui voisin) : sinon le type renonce ; la place est prise."""
+    x0, x1 = max(x0, R.X0), min(x1, R.x1)
+    if x1 > x0:
+        if not R.free(x0, y0, x1, y1):
+            raise K.Impossible("un appui voisin donnerait le trésor sans le vent")
+        R.take(x0, y0, x1, y1)
 
 
 _CONDUITS_EN_ATTENTE["contre_courant"] = dict(depuis=(1, 0, 0, 1, 1), tension=2)
@@ -3011,6 +3019,8 @@ def contre_courant(K, R, v):
     L, F, T = K.L, R.F, K.T
     W, haut = {1: (24, 31), 4: (42, 25), 5: (42, 30)}[v]
     col, s = _parcours_bande(K, R, W, F - haut)
+    if v != 1:  # au bord de la bande, ni escalier ni branche d'où sauter par-dessus le vent
+        _conduits_degage(K, R, *col(W, W + 6), F - haut, F - 3)
     gain = _parcours_fiche(K, R, ("eclats", "objet") if v != 5 else ("eclats",), mecanique="")
     mid = lambda u0, u1: sum(col(u0, u1)) / 2
     lisse = lambda u0, y0, u1, y1: _conduits_lisse(K, col(u0, u1)[0], y0, col(u0, u1)[1], y1)
@@ -3021,25 +3031,25 @@ def contre_courant(K, R, v):
         lisse(0, F - 30, 1, F)
         lisse(17, F - 30, 18, F - 4)
         lisse(0, F - 31, 18, F - 30)
-        etages, u = 4, random.choice((3, 11))
+        etages = 4
         yh = F - 5 * etages - 4  # la tablette du trésor
+        while True:  # le vent change de côté à chaque étage ; on vise un rang contre lui, sur place, ou quatre rangs avec lui
+            sens, us, vents = random.choice((-1, 1)), [random.choice((3, 11))], []
+            for k in range(1, etages + 1):
+                sens = -sens
+                vents.append(sens)
+                us.append(us[-1] + sens * (4 if k == etages else random.choice((-1, 0, 4))))  # la tablette : toujours avec le vent
+            if all(1 <= u <= 13 for u in us[:-1]) and 1 <= us[-1] <= 11:
+                break
         places = []
         for k in range(1, etages + 1):
-            y = F + 1 - 5 * k
+            y, u = F + 1 - 5 * k, us[k - 1]
             L.oneway(*col(u, u + 4), y, K.BRANCH)
             places.append((u, y))
             if k > 1:
                 L.shard(mid(u, u + 4), y - 1.5)
-            # Le vent de l'étage au-dessus, et où il faut viser : un rang contre lui, sur place, ou quatre rangs avec lui.
-            sens = random.choice((-1, 1))
-            pas = random.choice((-1, 0, 4))
-            large = 6 if k == etages else 4
-            if not 1 <= u + sens * pas <= 17 - large:
-                sens = -sens
-            if not 1 <= u + sens * pas <= 17 - large:
-                pas = 0
-            vent(1, y - 5, 17, y - 1.5, vers_salle if sens > 0 else vers_mur, 110)  # il ne touche pas qui se tient sur l'étage
-            u = min(max(u + sens * pas, 1), 17 - large)
+            vent(1, y - 5, 17, y - 1.5, vers_salle if vents[k - 1] > 0 else vers_mur, 110)  # il ne touche pas qui se tient sur l'étage
+        u = us[-1]
         lisse(u, yh, u + 6, yh + 1)
         tresor = _parcours_tresor(K, R, gain, *col(u, u + 6), yh)
         L.light(mid(2, 16), F - 2, "#9fe8ff", 70, 0.2)
@@ -3086,7 +3096,7 @@ def contre_courant(K, R, v):
         L.oneway(*col(1, 8), ya, K.BRANCH)
         _parcours_corniche(K, R, *col(27, 34), yn, prise=True)
         tresor = _parcours_tresor(K, R, gain, *col(27, 34), yn)
-        # Dix-neuf rangs de vide : sans le vent, ni le double saut ni le Dash n'y suffisent ; avec lui, on arrive de haut.
+        # Dix-neuf rangs de vide : le double saut n'y suffit pas (13 rangs) ; avec le vent, on arrive de haut.
         vent(8, F - 30, 27, F - 8, vers_salle, 160)
         coupe = [(18, 21), (35, 38)]  # les abris du bas : un coupe-vent de deux rangs, trois colonnes de calme derrière lui
         u = 9
@@ -3095,7 +3105,7 @@ def contre_courant(K, R, v):
             L.solid(col(a - 1, a)[0], F - 2, col(a - 1, a)[1], F, K.ROCK)
             L.light(mid(a, b), F - 3, "#9fe8ff", 46, 0.2)
             u = b
-        vent(u, F - 7, W, F, vers_salle, 100)
+        vent(u, F - 7, W - 4, F, vers_salle, 100)  # l'entrée et le panneau restent au calme
         depart, abri = (mid(W - 4, W - 2), F), (mid(3, 6), ya)
         texte = ("Le vent vient du fond. Remonte-le d'abri en abri, grimpe au calme contre le mur, puis retourne-toi : "
                  "saute dos au vent, il te portera jusqu'à la niche.")
@@ -3104,7 +3114,7 @@ def contre_courant(K, R, v):
         signe, entree = mid(W - 2, W), depart
     L.sign(signe, F, texte)
     K.calme(R, signe - 2, F - 4, signe + 2, F)
-    K.tiers(R, top_limit=F - 8)
+    K.tiers(R, top_limit=F - (8 if v == 1 else 3))
     for p in K.passages(R):
         K.preuve(R, "l'entrée depuis " + p, p, entree)
 
@@ -3114,14 +3124,14 @@ _CONDUITS_EN_ATTENTE["piste_elan"] = dict(depuis=(1, 1), tension=2)
 
 def piste_elan(K, R, v):
     """Prendre son élan sur un accélérateur et le garder jusqu'au grand saut : rien ne poursuit, on court pour aller loin.
-    1 Contre les tapis : deux voies mènent à l'accélérateur, chacune sur un tapis ; l'un porte, l'autre freine. Puis le saut
+    1 Contre les tapis : deux conduits bas mènent à l'accélérateur, chacun sur un tapis ; l'un porte, l'autre ramène. Puis le saut
       lancé par-dessus la cuvette. 2 Le tremplin à étages : trois corniches en face ; plus on garde de vitesse en l'air, plus
       haut on arrive.
     (3, La descente glissante, 4, La croûte trop mince, et 5, Le ricochet, ne sont pas écrites.)"""
     if R.cases != (1, 1):
         raise K.Impossible("pensée pour une case")
     L, F, T = K.L, R.F, K.T
-    vide = 16 if v == 1 else 17      # la cuvette : plus large que le double saut et le Dash réunis (14 rangs et demi)
+    vide = 16 if v == 1 else 17      # la cuvette : plus large que le double saut (13 rangs) ; le Dash, lui, peut la passer
     W, yt = vide + (26 if v == 1 else 23), F - 13
     col, s = _parcours_bande(K, R, W, F - 27)
     gain = _parcours_fiche(K, R, ("eclats",), mecanique="")
@@ -3135,14 +3145,16 @@ def piste_elan(K, R, v):
     L.oneway(*col(W - 7, W), yt, K.BRANCH)
     depart = (mid(W - 5, W - 2), yt)
     if v == 1:
-        # Deux voies jusqu'à l'accélérateur : celle du bas et celle du haut, chacune sur un tapis. Un seul porte.
+        # Deux conduits bas de plafond jusqu'à l'accélérateur, chacun sur un tapis qu'on ne peut pas sauter : l'un porte,
+        # l'autre court plus vite que Nova et la ramène à l'entrée.
         L.oneway(*col(bord + 6, W), yt - 4, K.BRANCH)
         porte = random.choice((0, 1))
         for k, y in enumerate((yt, yt - 4)):
-            L.conveyor(*col(bord + 6, W - 7), y, (-1 if s > 0 else 1) * (110 if k == porte else -125))
+            L.conveyor(*col(bord + 7, W - 7), y, (-1 if s > 0 else 1) * (110 if k == porte else -260))
+            _conduits_lisse(K, col(bord + 7, W - 7)[0], y - 2.5, col(bord + 7, W - 7)[1], y - 1.5)
         _parcours_corniche(K, R, *col(1, 8), yt, prise=True)
         tresor = _parcours_tresor(K, R, gain, *col(1, 8), yt)
-        texte = ("Deux tapis mènent à l'accélérateur : regarde leur sens, l'un te porte, l'autre te freine. "
+        texte = ("Deux conduits mènent à l'accélérateur, chacun sur un tapis : regarde leur sens, l'un te porte, l'autre te ramène. "
                  "Puis cours sur l'accélérateur et saute au bout de la piste.")
         K.preuve(R, "le saut lancé par-dessus la cuvette", depart, tresor[0])
     else:
