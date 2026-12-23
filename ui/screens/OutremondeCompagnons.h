@@ -40,7 +40,10 @@ public:
                    CompanionMood mood);
     /// The badge: its role's icon, « name · role », its gauge and what it does now. Placed at the bottom of the screen,
     /// above whatever of `taken` (the HUD's blocks) stands there. Returns where it was drawn.
-    Rect drawHud(UIContext& ui, ResourceManager& res, const std::vector<Rect>& taken);
+    /// `taken`: the blocks of the HUD it keeps off; `nova`: where she is on the screen (it fades over her).
+    Rect drawHud(UIContext& ui, ResourceManager& res, const std::vector<Rect>& taken, const Rect& nova = {});
+    /// Its place: the bottom right corner, slid to the left along the bottom past what stands there.
+    static Rect placeHud(const UIContext& ui, const std::vector<Rect>& taken);
     /// The pause's « Partie » tab: who follows Nova and what its role does (nothing without a role in service, or no room).
     void pause(PauseMenu& menu) const;
     const outremonde::CompanionRoles& roles() const { return roles_; }
@@ -59,6 +62,7 @@ private:
     std::string name_;  // the first one's, as the player named it
     std::string species_;
     float t_ = 0.0f;
+    float hudFade_ = 1.0f, hudAt_ = 0.0f;  // the badge over Nova: faded as the blocks of the HUD (HudFade)
     int sensed_ = 0;    // the scout's acts already told
     std::vector<std::string> told_;
 };

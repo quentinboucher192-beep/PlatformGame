@@ -128,7 +128,8 @@ public:
     void setLevel(const std::string& species, int level);
     void clear() { workers_.clear(); embers_.clear(); hits_.clear(); spots_.clear(); scouted_ = false; }
     bool active() const { return !workers_.empty(); }
-    /// One fixed step, after the world's: only when the world moved (a power offer waiting, a held start: nothing).
+    /// One fixed step, after the world's: only when the world's time moved (a power offer waiting, a held start: nothing).
+    /// The world's time goes on during the stop of an impact (GameWorld::hitStop): so do the companions, those 8 steps.
     void step(GameWorld& w, const Layout& layout, const std::set<std::string>& visited, float dt);
     /// Player::hurt (GameWorld::blowGuard): a blow that would land on `p`. True: parried.
     bool guard(GameWorld& w, Player& p, const DamageInfo& d);
@@ -151,12 +152,12 @@ public:
     const std::vector<Spot>& spots() const { return spots_; }
 
 private:
-    void follow(Worker& k, int index, const Player& p);
+    void follow(Worker& k, int index, const Player& p, const GameWorld& w);
     void heal(Worker& k, GameWorld& w);
     void spit(Worker& k, GameWorld& w);
     void charge(Worker& k, GameWorld& w, float dt);
     void lure(Worker& k, GameWorld& w, float dt);
-    void scout(Worker& k, GameWorld& w, const std::set<std::string>& visited);
+    void scout(Worker& k, GameWorld& w, const Layout& layout, const std::set<std::string>& visited);
     void seek(Worker& k, GameWorld& w, const Layout& layout);
     void stepEmbers(GameWorld& w, float dt);
     void findSpots(GameWorld& w, const Layout& layout);

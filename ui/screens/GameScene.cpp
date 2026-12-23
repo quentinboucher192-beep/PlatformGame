@@ -1553,8 +1553,10 @@ void GameScene::fixedUpdate(float dt) {
     }
     if (!ended_ && opt_.bossTraining) updateBossTraining();
     playTime_ += dt;
-    if (!ended_ && world_->state() == WorldState::Completed) finishRun(true);
-    if (!ended_ && world_->state() == WorldState::Failed) finishRun(false);
+    // Not once this scene is leaving (« Recommencer », « Retour au menu » came first): the results would open over the next
+    // screen, holding a game destroyed. That attempt was left before its end, and onExit counts it so.
+    if (!ended_ && world_->state() == WorldState::Completed && !g_.app.stackChangePending()) finishRun(true);
+    if (!ended_ && world_->state() == WorldState::Failed && !g_.app.stackChangePending()) finishRun(false);
     // 2.191: GameWorld leaves a fallen Nova hidden in a training world. Not while a film hides her, nor once this scene is leaving.
     if (!ended_ && opt_.outremonde && world_->playerHidden() && !world_->cinematic().active() && !g_.app.stackChangePending())
         finishRun(false);
@@ -1644,6 +1646,7 @@ void GameScene::drawPowerNames(const WorldView& view) {
     if (opt_.challenge) keepOut.push_back({0.0f, ui.screenH() - ui.s(48), ui.screenW() * 0.5f + ui.s(30), ui.s(48)});
     if (!fps_.rect().empty()) keepOut.push_back(fps_.rect());  // 2.132: the FPS
     if (!omFormes_.badge().empty()) keepOut.push_back(omFormes_.badge());  // Outremonde, étape 3: the form's badge
+    if (!omCompanionBadge_.empty()) keepOut.push_back(omCompanionBadge_);  // étape 5: the companion's badge
     if (powerLabelsAllowed(ui, *world_, keepOut)) drawPowerLabels(ui, std::move(labels), keepOut);
 }
 
@@ -1694,6 +1697,7 @@ void GameScene::drawEnemyArrows(const WorldView& view) {
     }
     if (!fps_.rect().empty()) l.keepOut.push_back(fps_.rect());  // 2.132: the FPS
     if (!omFormes_.badge().empty()) l.keepOut.push_back(omFormes_.badge());  // Outremonde, étape 3: the form's badge
+    if (!omCompanionBadge_.empty()) l.keepOut.push_back(omCompanionBadge_);  // étape 5: the companion's badge
     // A dialogue's box at the bottom (Hud::drawMessages).
     if (messagesVisible(gs))
         for (const WorldMessage& m : world_->messages())
@@ -2316,6 +2320,7 @@ void GameScene::render(float alpha) {
         if (opt_.challenge) avoid.push_back({0.0f, ui.screenH() - ui.s(48), ui.screenW() * 0.5f + ui.s(30), ui.s(48)});
         if (!fps_.rect().empty()) avoid.push_back(fps_.rect());  // 2.132: the FPS (its place of the last frame)
         if (!omFormes_.badge().empty()) avoid.push_back(omFormes_.badge());  // Outremonde, étape 3: the form's badge
+        if (!omCompanionBadge_.empty()) avoid.push_back(omCompanionBadge_);  // étape 5: the companion's badge
         hud_.setWorldLabelAvoid(std::move(avoid));
     }
     // A challenge has its own rules: the level's record is no reference for it.
@@ -2406,8 +2411,14 @@ void GameScene::render(float alpha) {
         omCompanionBadge_ = {};
         // (Not under an open wheel: its parchment takes the screen, like the level's messages.)
         if (omCompanions_.active() && !ended_ && !film && !g_.settings.gameplay.focusMode && !omFormes_.wheelShown()) {
-            if (!omFormes_.badge().empty()) taken.push_back(omFormes_.badge());  // étape 5: the companion's badge, clear of the form's
-            omCompanionBadge_ = omCompanions_.drawHud(g_.ui, g_.app.resources(), taken);
+            // Étape 5: the companion's badge, in its corner; it keeps off the blocks of the HUD as their player placed them
+            // and off the form's badge — the bosses' bars, the arrows and the names keep off it (its place above).
+            std::vector<Rect> blocks;
+            for (int k = 0; k < Hud::kFadeBlocks; ++k) blocks.push_back(hud_.drawn(k));
+            if (!fps_.rect().empty()) blocks.push_back(fps_.rect());
+            if (!omFormes_.badge().empty()) blocks.push_back(omFormes_.badge());
+            omBadgeNova_ = Hud::novaOnScreen(*world_, view);
+            omCompanionBadge_ = omCompanions_.drawHud(g_.ui, g_.app.resources(), blocks, omBadgeNova_);
         }
     }
     // The banner of an online invitation (OnlineToasts, drawn after this scene): where this frame put what matters,
@@ -2849,6 +2860,9 @@ void GameScene::outremondePrepare() {
     omPartie_->vif = omSave_.vif;
     omPartie_->base = outremonde::Base::creer(*omPartie_, jfield(omSave_.extra, "base"), level_, opt_.level ? &*opt_.level : nullptr);  // étape 4: the plot and its furniture
     if (const auto bed = omPartie_->base->reveil()) opt_.spawn = bed;  // she sleeps in her bed (a portable balise, below, comes first)
+    omPartie_->trouves = st.trouves;
+    omPartie_->tablettes = st.tablettes;
+    powerKeyExtra_ = st.trouves;  // a power found and not carried keeps its key (« Touches de ce niveau », the tab « Pouvoirs »)
     if (omPartie_->etat.auSeuil) opt_.spawn.reset();  // a stone of return: the Seuil, this once
     else if (const outremonde::Etat& e = omPartie_->etat; e.camp && omLayout_.roomAt({e.campX, e.campY - 8.0f}) >= 0)
         opt_.spawn = Vec2{e.campX, e.campY};  // a portable balise (in a room of this world: a file changed by hand goes nowhere)
@@ -3003,6 +3017,7 @@ void GameScene::outremondeOrder(uint32_t command) {
     frame.command = command | InputFrame::kCommandStill;  // the whole step: nothing else of the world moves
     stepWorld(*world_, frame, kSimDt);
     outremondeFollow(false);
+    syncPowerKeys();  // a power put on or away from the pause: the keys on screen follow at once (a still step has no input)
 }
 
 bool GameScene::outremondeLeaving() const { return omAgain_ || (omPartie_ && omPartie_->suite() != outremonde::Partie::Suite::Aucune); }
@@ -3058,6 +3073,14 @@ void GameScene::outremondeSave() {
     if (omPartie_) omSave_.objets = omPartie_->etat.toJson();  // 2.192: lives, purse, bag
     if (omPartie_) omSave_.vif = omPartie_->vif;
     if (omPartie_ && omPartie_->base) omSave_.extra["base"] = omPartie_->base->etat.toJson();  // étape 4
+    if (omPartie_ && omPartie_->demarree()) {
+        // The choice; what a later version's world gives and this one does not stays chosen (as `powers` keeps it found).
+        std::vector<std::string> chosen = omPartie_->equipes;
+        auto has = [](const std::vector<std::string>& l, const std::string& id) { return std::find(l.begin(), l.end(), id) != l.end(); };
+        for (const std::string& id : omSave_.equipes ? *omSave_.equipes : std::vector<std::string>{})
+            if (!has(chosen, id) && !has(omPartie_->tablettes, id) && !has(omPartie_->trouves, id) && has(omSave_.powers, id)) chosen.push_back(id);
+        omSave_.equipes = std::move(chosen);
+    }  // the powers chosen (the visit started: demarrer read them)
     // Étape 3: a life lost (the last balise, or the Seuil): she comes back as herself, whatever form she fell in.
     if (omPartie_ && (omPartie_->suite() == outremonde::Partie::Suite::Balise || omPartie_->suite() == outremonde::Partie::Suite::Seuil))
         omSave_.formes.current = outremonde::Forme::Nova;

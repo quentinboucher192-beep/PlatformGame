@@ -18753,6 +18753,13 @@
    ]
   },
   {
+   "fr": "Ce sera fait dès que possible : pieds au sol, aucun pouvoir en cours.",
+   "where": [
+    "game/outremonde/Partie.cpp",
+    "ui/screens/OutremondePouvoirs.cpp"
+   ]
+  },
+  {
    "fr": "Ce serveur Cosmic Online ne propose encore que le défi du jour.",
    "where": [
     "ui/screens/ChallengesScene.cpp"
@@ -20828,7 +20835,7 @@
    ]
   },
   {
-   "fr": "Charge les ennemis, casse les blocs fragiles.",
+   "fr": "Charge les ennemis.",
    "where": [
     "game/outremonde/Compagnons.cpp"
    ]
@@ -37620,6 +37627,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Elle attend quelque part dans ce monde.",
+   "where": [
+    "ui/screens/OutremondePouvoirs.cpp"
    ]
   },
   {
@@ -65214,6 +65227,12 @@
    ]
   },
   {
+   "fr": "Le rôle de {0} n'a pas de niveau : garde la friandise pour un autre compagnon.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
    "fr": "Le sablier brisé",
    "where": [
     "data/enemies/colosse_givre.json",
@@ -75298,7 +75317,7 @@
    ]
   },
   {
-   "fr": "Mur à briser proche",
+   "fr": "Mur à briser dans les environs",
    "where": [
     "ui/screens/OutremondeCompagnons.cpp"
    ]
@@ -81202,7 +81221,13 @@
    ]
   },
   {
-   "fr": "Outremonde : les friandises stellaires de l'Épicerie font monter le niveau du rôle du compagnon (10 niveaux) — plus souvent, plus loin, plus fort",
+   "fr": "Outremonde : les friandises stellaires de l'Épicerie font monter le niveau du rôle du compagnon — il agit plus souvent, plus loin ou plus fort selon son rôle ; les éclats du monde d'aujourd'hui mènent jusqu'au niveau 7 sur 10, et Ondine, qui porte, n'a pas de niveau",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : les pouvoirs se choisissent à tout moment — pause, onglet « Pouvoirs » : quatre sont portés, un appui équipe ou retire ; chaque pouvoir garde sa touche et sa recharge",
    "where": [
     "data/news/changelog.json"
    ]
@@ -81233,6 +81258,12 @@
   },
   {
    "fr": "Outremonde : un cœur de cristal trouvé quand Nova en a déjà dix devient une vie",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : un pouvoir trouvé l'est pour toujours, même avec quatre pouvoirs déjà portés — la tablette ne demande plus lequel remplacer, et l'onglet montre aussi les tablettes encore endormies",
    "where": [
     "data/news/changelog.json"
    ]
@@ -89940,6 +89971,7 @@
     "ui/screens/BossTrainingScene.cpp",
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/GhostSetupScene.cpp",
+    "ui/screens/OutremondePouvoirs.h",
     "ui/screens/SettingsScene.cpp"
    ]
   },
@@ -90034,6 +90066,12 @@
    ]
   },
   {
+   "fr": "pouvoirs trouvés",
+   "where": [
+    "ui/screens/OutremondePouvoirs.cpp"
+   ]
+  },
+  {
    "fr": "Pouvoirs utilisés",
    "where": [
     "ui/screens/TasSheetScene.cpp"
@@ -90043,6 +90081,12 @@
    "fr": "pouvoirs utilisés",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
+   ]
+  },
+  {
+   "fr": "pouvoirs équipés",
+   "where": [
+    "ui/screens/OutremondePouvoirs.cpp"
    ]
   },
   {
@@ -98719,6 +98763,7 @@
     "ui/screens/AdminTas.cpp",
     "ui/screens/AdminTasWords.cpp",
     "ui/screens/OnlineSettingsScene.cpp",
+    "ui/screens/OutremondePouvoirs.cpp",
     "ui/screens/ProjectsScene.cpp",
     "ui/screens/SocialScene.cpp"
    ]
@@ -98885,6 +98930,12 @@
    "fr": "Retirez d'abord un badge du profil (Collection › Badges du profil).",
    "where": [
     "ui/screens/GiftsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Retiré : {0}.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -103301,7 +103352,7 @@
    ]
   },
   {
-   "fr": "Salle cachée proche",
+   "fr": "Salle cachée dans les environs",
    "where": [
     "ui/screens/OutremondeCompagnons.cpp"
    ]
@@ -106731,7 +106782,7 @@
    ]
   },
   {
-   "fr": "Signale les salles cachées proches et les murs à briser.",
+   "fr": "Signale les salles cachées des environs et les murs à briser.",
    "where": [
     "game/outremonde/Compagnons.cpp"
    ]
@@ -111636,6 +111687,12 @@
    ]
   },
   {
+   "fr": "Tablette endormie",
+   "where": [
+    "ui/screens/OutremondePouvoirs.cpp"
+   ]
+  },
+  {
    "fr": "Tadjikistan",
    "where": [
     "data/online/countries.json",
@@ -114003,6 +114060,12 @@
    ]
   },
   {
+   "fr": "Tes pouvoirs sont prêts.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "TES RÉTROSPECTIVES",
    "where": [
     "ui/screens/StatisticsScene.cpp"
@@ -116127,6 +116190,19 @@
    ]
   },
   {
+   "fr": "Tous tes emplacements sont pris : retire d'abord un pouvoir.",
+   "where": [
+    "game/outremonde/Partie.cpp",
+    "ui/screens/OutremondePouvoirs.cpp"
+   ]
+  },
+  {
+   "fr": "Tous tes emplacements sont pris : équipe-le depuis la pause, onglet « Pouvoirs ».",
+   "where": [
+    "game/gameplay/entities/PickupEntities.cpp"
+   ]
+  },
+  {
    "fr": "Tous vos amis sont déjà dans le groupe.",
    "where": [
     "ui/screens/SocialScene.cpp"
@@ -117777,6 +117853,12 @@
    "fr": "Tu as déjà {0} vies.",
    "where": [
     "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Tu as le pouvoir qu'il faut : équipe-le depuis la pause, onglet « Pouvoirs ».",
+   "where": [
+    "game/gameplay/entities/PlatformEntities.cpp"
    ]
   },
   {
@@ -131549,7 +131631,7 @@
    ]
   },
   {
-   "fr": "{0} flaire une salle cachée tout près.",
+   "fr": "{0} flaire une salle cachée dans les environs.",
    "where": [
     "ui/screens/OutremondeCompagnons.cpp"
    ]
@@ -139597,6 +139679,7 @@
    "where": [
     "ui/screens/CollectionScene.cpp",
     "ui/screens/GiftsScene.cpp",
+    "ui/screens/OutremondePouvoirs.cpp",
     "ui/screens/RewardsScene.cpp"
    ]
   },
@@ -139647,6 +139730,12 @@
    "where": [
     "ui/screens/CollectionScene.cpp",
     "ui/screens/GiftsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Équipé : {0}.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
