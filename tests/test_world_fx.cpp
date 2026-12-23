@@ -192,7 +192,7 @@ const Part kKept[] = {
     // with textures too: nothing of theirs is set aside any more, they are checked like the rest of game/.
     {"game/gameplay/GameRenderer.cpp", "void GameRenderer::drawDebug(", nullptr, nullptr, "la vue de débogage (F3)"},
     // 2.193: the background has its own function (the pause map draws it apart from its kept picture).
-    {"game/gameplay/GameRenderer.cpp", "void GameRenderer::renderBackground(", "// Background colour + parallax", "parallax_.update",
+    {"game/gameplay/GameRenderer.cpp", "void GameRenderer::renderBackground(", "// Background colour + parallax", "PERF_SCOPE",
      "la couleur de fond qui remplit l'écran"},
     {"game/gameplay/GameRenderer.cpp", "void GameRenderer::render(", "// Screen flash", "BlendMode::Additive);", "l'éclair qui remplit l'écran"},
     {"game/gameplay/entities/ZoneEntities.cpp", "void drawZone(", nullptr, nullptr, "le contour d'une zone dans l'éditeur (appelé sous ctx.editor)"},

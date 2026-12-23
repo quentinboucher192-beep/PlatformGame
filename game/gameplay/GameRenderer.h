@@ -11,6 +11,7 @@
 #include "engine/rendering/Parallax.h"
 #include "engine/rendering/Renderer.h"
 #include "game/levels/TerrainRenderer.h"
+#include "game/outremonde/Outremonde.h"
 
 namespace cosmic {
 
@@ -51,7 +52,21 @@ public:
     void buildProgressive(ResourceManager& res, const GameWorld& world);
     size_t bakeTerrain(Renderer& r, double budgetMs, const Rect* first = nullptr) { return terrain_.bakeSome(r, budgetMs, first); }
     void rebuildTerrain(Renderer& r, ResourceManager& res, const GameWorld& world);
-    void setParallaxReference(float y) { parallax_.setReferenceY(y); }
+    /// The world height the planes are drawn around (ParallaxBackground::setReferenceY): the level's middle after a
+    /// build; in L'Outremonde, GameScene gives the middle of the ROOM the player is in. The regions' planes follow.
+    void setParallaxReference(float y);
+    /// L'Outremonde (docs/OUTREMONDE.md, « Le décor d'une région »): the planes, the background colour and the ambient
+    /// light shown are those of the region `id` (what it does not declare, and "" or an unknown region: the level's
+    /// own), reached by a fade of kRegionFade seconds of the world's shown time — none for the first region shown.
+    /// render() and renderBackground() call it with the region of the room the watched player is in (the pause map
+    /// shows the same). Display only.
+    void showRegion(const std::string& id);
+    const std::string& shownRegion() const { return region_; }
+    float regionFade() const { return regionFade_; }  // 0: the region left alone … 1: the region shown alone
+    /// The background colour and the ambient light shown now (the fade between two regions included).
+    Color backgroundColorShown(const LevelData& lvl) const;
+    Color ambientLightShown(const LevelData& lvl) const;
+    static constexpr float kRegionFade = 0.6f;
     /// The level's background colour and its far planes, laid out for `view` (2.193: the pause map, behind its picture).
     void renderBackground(Renderer& r, const GameWorld& world, const WorldView& view, bool mapView);
     void render(Renderer& r, ResourceManager& res, GameWorld& world, const WorldView& view, float alpha,
@@ -110,8 +125,27 @@ private:
     std::vector<SoulGlide> souls_;  // display: the souls as drawn (2.77)
     float soulClock_ = -1.0f;       // display: the world time of the last team drawn
 
+    /// What a region declares of its backdrop (Region): its planes loaded, its colours.
+    struct RegionLook {
+        ParallaxBackground planes;
+        bool ownPlanes = false;
+        std::optional<Color> color, ambient;
+    };
+    void loadBackdrops(ResourceManager& res, const LevelData& lvl);
+    /// The region of the watched player's room shown, its fade moved on by the world's shown time.
+    void followRegion(const GameWorld& world);
+    const RegionLook* look(const std::string& region) const;
+    const ParallaxBackground& planesOf(const std::string& region) const;
+    void drawPlanes(Renderer& r, const WorldView& view, bool foreground) const;
+
     TerrainRenderer terrain_;
     ParallaxBackground parallax_;
+    outremonde::Layout regions_;                          // display: the rooms and regions of the level built
+    std::unordered_map<std::string, RegionLook> looks_;   // display: by region id, those that declare something
+    std::string region_, regionFrom_;                     // display: the region shown, the one it fades from
+    bool regionKnown_ = false;                            // a first region was shown (the next one fades in)
+    float regionFade_ = 1.0f;
+    float regionClock_ = -1.0f;                           // display: the world time of the last backdrop drawn
     LightMap lights_;
     AnimationSetPtr projectiles_;
     std::vector<AnimationSetPtr> moreProjectiles_;  // the sheets after the first one (Projectile.h)
