@@ -5,6 +5,7 @@
 #include <format>
 
 #include "engine/physics/Collision.h"
+#include "game/content/ContentDatabase.h"
 #include "game/enemies/Enemy.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/Projectile.h"
@@ -15,6 +16,10 @@ namespace {
 constexpr size_t kChutesMax = 8;      // bags left on the ground at once (the oldest joins the next one beyond)
 constexpr size_t kPilesMax = 2 * kCasesMax;
 constexpr float kPresDelai = 0.1f;    // a shop counts as « here » this long after Nova was seen at it
+
+bool contient(const std::vector<std::string>& l, const std::string& id) { return std::find(l.begin(), l.end(), id) != l.end(); }
+/// Every slot is taken by `n` powers (Player::powerSlots() 0: no limit).
+bool plein(const GameWorld& w, size_t n) { return w.player().powerSlots() > 0 && static_cast<int>(n) >= w.player().powerSlots(); }
 
 bool held(const InputFrame& f, Action a) { return (f.held >> static_cast<int>(a)) & 1u; }
 bool pressed(const InputFrame& f, Action a) { return (f.pressed >> static_cast<int>(a)) & 1u; }
@@ -127,10 +132,80 @@ bool Partie::prendModifie() {
     return m;
 }
 
-void Partie::dire(GameWorld& w, const std::string& text, float duration) {
+void Partie::noter(const std::string& text) {
     avis_ = text;
     ++avisCompte_;
+}
+
+void Partie::dire(GameWorld& w, const std::string& text, float duration) {
+    noter(text);
     w.hint(text, duration);
+}
+
+// --------------------------------------------------------------------------------------------------------- the powers
+
+bool Partie::trouve(const std::string& id) const { return contient(trouves, id); }
+
+bool Partie::trouver(GameWorld& w, const std::string& id) {
+    if (!contient(trouves, id)) trouves.push_back(id);
+    if (!contient(equipes, id) && !plein(w, equipes.size())) equipes.push_back(id);
+    aAccorder_ = modifie_ = true;
+    return contient(equipes, id);
+}
+
+void Partie::porter(GameWorld& w, int rang, bool oui) {
+    if (rang < 0 || rang >= static_cast<int>(trouves.size())) return;
+    const std::string id = trouves[static_cast<size_t>(rang)];
+    const PowerDefinition* def = w.content().power(id);
+    if (!def || contient(equipes, id) == oui) return;
+    if (oui && plein(w, equipes.size())) {
+        noter("Tous tes emplacements sont pris : retire d'abord un pouvoir.");
+        return;
+    }
+    if (oui) equipes.push_back(id);
+    else std::erase(equipes, id);
+    aAccorder_ = modifie_ = true;
+    attendu_ = !accorder(w);
+    if (attendu_) noter("Ce sera fait dès que possible : pieds au sol, aucun pouvoir en cours.");
+    else noter(oui ? std::format("Équipé : {}.", def->name) : std::format("Retiré : {}.", def->name));
+}
+
+bool Partie::accorder(GameWorld& w) {
+    if (!aAccorder_) return true;
+    Player& p = w.player();
+    // On the ground only: in the air, a power put on would give a jump, a dash or an impulse back.
+    std::vector<std::string> partent;
+    for (const auto& pw : p.powers())
+        if (!contient(equipes, pw->id())) partent.push_back(pw->id());
+    if (partent.empty() && p.powers().size() == equipes.size()) {
+        // Nothing to change (a power put away and on again before the ground): she carries the choice, in her order.
+        equipes.clear();
+        for (const auto& pw : p.powers()) equipes.push_back(pw->id());
+        aAccorder_ = false;
+        return true;
+    }
+    if (!p.alive() || !p.grounded()) return false;
+    // A power in use ends by itself first (a shield inside a curtain, a dash). On a mount the powers rest: their
+    // state is no longer stepped, and would hold the change for the whole ride.
+    for (const std::string& id : partent)
+        if (p.power(id)->active() && !p.mounted()) return false;
+    for (const std::string& id : partent) {
+        pretA_[id] = p.power(id)->cooldownRemaining();
+        p.removePower(id);
+    }
+    for (const std::string& id : equipes) {
+        const PowerDefinition* def = p.hasPower(id) ? nullptr : w.content().power(id);
+        if (!def) continue;
+        p.grantPower(*def);
+        Power* given = p.power(id);
+        if (const auto it = pretA_.find(id); given && it != pretA_.end()) {
+            given->setCooldown(it->second);
+            pretA_.erase(it);
+        }
+    }
+    for (const auto& pw : p.powers()) pw->onLand();  // on the ground: the Dash counts the Ruée aérienne put on or away now
+    aAccorder_ = false;
+    return true;
 }
 
 void Partie::repondre(GameWorld& w, const std::string& text) {
@@ -176,6 +251,15 @@ void Partie::demarrer(GameWorld& w, int receptacles) {
     mourante_ = false;
     solConnu_ = false;
     salles_ = Layout::of(w.level());
+    // The powers: the choice is what Nova carries as the visit starts (outremonde::apply made it from the save).
+    equipes.clear();
+    for (const auto& pw : p.powers()) {
+        equipes.push_back(pw->id());
+        if (!contient(trouves, pw->id())) trouves.push_back(pw->id());
+    }
+    aAccorder_ = attendu_ = false;
+    demarree_ = true;
+    pretA_.clear();
     demarrerVif(w);
     regleSac();
     if (etat.camp && !etat.auSeuil) {
@@ -457,7 +541,7 @@ bool Partie::utiliser(GameWorld& w, uint8_t lequel, int slot) {
     } else if (!u.empty() && autreUsage) {
         std::string avis;  // another step's object (étape 5: the treat a companion eats)
         const bool used = autreUsage(w, *o, avis);
-        if (!avis.empty()) dire(w, avis);
+        if (!avis.empty()) repondre(w, avis);  // one answer at a time: used again and again from the pause, they would pile up
         if (!used) return false;
     } else {
         return false;  // nothing to use (a key, a material, a piece of furniture)
@@ -535,6 +619,7 @@ void Partie::ordre(GameWorld& w, uint32_t command) {
             }
             return;
         }
+        case Ordre::Pouvoir: porter(w, k.a, k.b != 0); return;
         case Ordre::VifForger:
         case Ordre::VifVerser:
         case Ordre::VifReparer:
@@ -633,6 +718,20 @@ void Partie::apresPas(GameWorld& w, const InputFrame& f) {
         else dire(w, "Tu n'en as plus.");
     }
     apresPasVif(w);  // last: the gust moves the creatures once their step is over
+    // A power given by the world itself (an event, a trial that lends one): found and chosen, or the next change would take it away.
+    for (const auto& pw : p.powers())
+        if (!contient(trouves, pw->id())) {
+            trouves.push_back(pw->id());
+            if (!contient(equipes, pw->id())) equipes.push_back(pw->id());
+            modifie_ = true;
+        }
+    // What is left of the cooldown of a power put away goes down as a carried one's does: not while Nova is gone.
+    if (p.alive() && p.state() != PlayerState::Respawn)
+        for (auto& [id, left] : pretA_) left = std::max(0.0f, left - kSimDt);
+    if (accorder(w) && attendu_) {
+        attendu_ = false;
+        dire(w, "Tes pouvoirs sont prêts.");
+    }
 }
 
 }  // namespace cosmic::outremonde
