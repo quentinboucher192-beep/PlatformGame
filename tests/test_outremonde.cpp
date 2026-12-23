@@ -23,7 +23,9 @@
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/entities/Entities.h"
 #include "game/levels/LevelAnalyzer.h"
+#include "game/outremonde/ObjetsMonde.h"
 #include "game/outremonde/Outremonde.h"
+#include "game/outremonde/Partie.h"
 #include "tests/TestFramework.h"
 #include "ui/screens/GameScene.h"
 #include "ui/screens/Navigation.h"
@@ -85,6 +87,70 @@ bool within(const std::vector<Rect>& rects, const LevelObject& o) {
 }
 
 /// The ids of « targets », « doors »...
+/// What carries Nova, as the model of LevelAnalyzer can read it. It knows floors, platforms where they rest, walls, ladders,
+/// updrafts, bounce pads and grapple points; a zip line, the way of a moving platform, a platform on the beat, a clock's
+/// hand, a pendulum and a cannon's shot are nothing to it, and a treasure kept behind one of them would be told out of reach.
+/// Each becomes platforms wherever it can hold her feet, at any time: generous like the model (it only adds supports, so what is
+/// out of reach here is out of reach), never a proof that the ride can be done (tools/levelgen/outremonde_preuve.py).
+LevelData withCarriers(LevelData level) {
+    std::vector<LevelObject> more;
+    int n = 0;
+    auto step = [&](const LevelObject& from, Vec2 feet, float w) {
+        const Rect r{feet.x - w * 0.5f, feet.y, w, 16.0f};
+        if (!level.bounds.containsRect(r)) return;
+        LevelObject o;
+        o.id = "porteur_" + std::to_string(n++) + "_" + from.id;
+        o.type = "oneway";
+        o.layer = "terrain";
+        o.rect = r;
+        o.props = Json::object();
+        more.push_back(std::move(o));
+    };
+    auto along = [&](const LevelObject& from, Vec2 a, Vec2 b, float w) {
+        const int parts = std::max(1, static_cast<int>(std::ceil((b - a).length() / 16.0f)));
+        for (int i = 0; i <= parts; ++i) step(from, a + (b - a) * (static_cast<float>(i) / static_cast<float>(parts)), w);
+    };
+    const float kPi = 3.14159265f;
+    for (const LevelObject& o : level.objects) {
+        const Rect r = o.rect;
+        if (o.type == "zipline") {  // ZiplineEntity: her hands on the line, her feet 2 px + her height (22) under it
+            const bool left = o.propStr("dir", "right") == "left";
+            along(o, {left ? r.right() : r.x, r.y + 24.0f}, {left ? r.x : r.right(), r.bottom() + 24.0f}, 16.0f);
+        } else if (o.type == "moving_platform" || o.type == "bubble") {  // MovingPlatformEntity: from its place to dx, dy, or around
+            const float dx = o.prop<float>("dx", 128.0f), dy = o.prop<float>("dy", 0.0f);
+            const Vec2 top{r.center().x, r.y};
+            if (o.prop<bool>("orbit", false))
+                for (int i = 0; i < 64; ++i) {
+                    const float a = 2.0f * kPi * static_cast<float>(i) / 64.0f;
+                    step(o, {top.x + std::cos(a) * std::abs(dx), top.y + std::sin(a) * std::abs(dy)}, r.w);
+                }
+            else along(o, top, top + Vec2{dx, dy}, r.w);
+        } else if (o.type == "beat_platform") {  // there half of the time: there
+            step(o, {r.center().x, r.y}, r.w);
+        } else if (o.type == "clock_hand") {  // ClockHandEntity::surfaceAt: its bar, while it leans less than maxSlope
+            const float length = std::max(16.0f, o.prop<float>("length", 160.0f)), back = std::max(0.0f, o.prop<float>("back", 32.0f));
+            const float slope = std::clamp(o.prop<float>("maxSlope", 40.0f), 5.0f, 75.0f);
+            for (float deg = -slope; deg <= slope; deg += 5.0f)
+                for (const float side : {-1.0f, 1.0f}) {
+                    const Vec2 d{side * std::cos(deg * kPi / 180.0f), std::sin(deg * kPi / 180.0f)};
+                    along(o, r.center() - d * back, r.center() + d * length, 16.0f);
+                }
+        } else if (o.type == "pendulum") {  // PendulumEntity::bobAt: its weight, from one end of the swing to the other
+            const float length = std::max(16.0f, r.h - 8.0f), amplitude = std::clamp(o.prop<float>("amplitude", 40.0f), 0.0f, 85.0f);
+            for (float deg = -amplitude; deg <= amplitude; deg += 2.5f)
+                step(o, Vec2{r.center().x, r.y} + Vec2{std::sin(deg * kPi / 180.0f), std::cos(deg * kPi / 180.0f)} * length - Vec2{0.0f, 6.0f},
+                     std::max(16.0f, r.w));
+        } else if (o.type == "cannon") {  // CannonEntity: shot straight along « dir » for « range » px, falling from there
+            const std::string dir = o.propStr("dir", "up");
+            Vec2 d{dir.find("right") != std::string::npos ? 1.0f : dir.find("left") != std::string::npos ? -1.0f : 0.0f,
+                   dir.find("up") != std::string::npos ? -1.0f : 0.0f};
+            if (d.length() > 0.0f) along(o, feet(o), feet(o) + d / d.length() * std::max(16.0f, o.prop<float>("range", 240.0f)), 16.0f);
+        }
+    }
+    level.objects.insert(level.objects.end(), more.begin(), more.end());
+    return level;
+}
+
 std::vector<std::string> split(std::string ids) {
     std::replace_if(ids.begin(), ids.end(), [](char c) { return c == ',' || c == ';'; }, ' ');
     std::istringstream in(ids);
@@ -421,6 +487,108 @@ TEST_CASE("outremonde: tools/levelgen/outremonde_kept.txt lists exactly what the
     CHECK(listed == built);
 }
 
+// A player's file names rooms and objects by their place from the Seuil — and, for the portable balise and the bags dropped,
+// by pixels of the world. Each release leaves a witness (tools/levelgen/outremonde_temoin.py: everything visited and taken,
+// and where all of it was): opened in the world of today, nothing of it is lost nor points elsewhere.
+TEST_CASE("outremonde: a save of a version released opens in the world of today and loses nothing") {
+    const LevelData level = world();
+    if (level.objects.empty()) return;
+    const Layout lay = Layout::of(level);
+    const outremonde::Room* seuil = nullptr;
+    for (const outremonde::Room& r : lay.rooms)
+        if (r.id == "seuil") seuil = &r;
+    CHECK(seuil != nullptr);
+    if (!seuil) return;
+    const Vec2 origin = seuil->rect.pos();
+    int witnesses = 0;
+    std::error_code ec;
+    for (const auto& entry : std::filesystem::directory_iterator(std::filesystem::path(COSMIC_SOURCE_DIR) / "tests" / "data", ec)) {
+        const std::string name = entry.path().filename().string();
+        if (!name.starts_with("outremonde_temoin_") || entry.path().extension() != ".json") continue;
+        const auto file = FileUtil::loadJson(entry.path());
+        CHECK(file.has_value());
+        if (!file) continue;
+        ++witnesses;
+        const Json then = jfield(*file, "monde");
+        const Json roomsThen = jfield(then, "salles"), namesThen = jfield(then, "noms");
+        int faults = 0;
+        auto fault = [&](const std::string& what) {
+            if (++faults <= 12) std::printf("  %s : %s\n", name.c_str(), what.c_str());
+        };
+        auto rectOf = [](const Json& a) { return Rect{a[0].get<float>(), a[1].get<float>(), a[2].get<float>(), a[3].get<float>()}; };
+        auto same = [](const Rect& a, const Rect& b) {
+            return std::abs(a.x - b.x) < 0.5f && std::abs(a.y - b.y) < 0.5f && std::abs(a.w - b.w) < 0.5f && std::abs(a.h - b.h) < 0.5f;
+        };
+        auto fromSeuil = [&](Rect r) { return Rect{r.x - origin.x, r.y - origin.y, r.w, r.h}; };
+        // The rooms: each still there, the same size, at the same place from the Seuil.
+        for (const auto& [id, at] : roomsThen.items()) {
+            const outremonde::Room* room = nullptr;
+            for (const outremonde::Room& r : lay.rooms)
+                if (r.id == id) room = &r;
+            if (!room) fault("salle disparue : " + id);
+            else if (!same(fromSeuil(room->rect), rectOf(at))) fault("salle déplacée ou agrandie : " + id);
+        }
+        // What is kept: each name still there, of the same type, in the same room; a shard may have moved inside its room
+        // (a room laid out again), anything else stands where it stood.
+        int shards = 0, hearts = 0;
+        for (const auto& [id, was] : namesThen.items()) {
+            const LevelObject* o = level.findObject(id);
+            const std::string type = jstr(was, "type");
+            if (!o || o->type != type) {
+                fault("nom perdu : " + id + " (" + type + ")");
+                continue;
+            }
+            const int at = lay.roomAt(o->rect.center());
+            if (at < 0 || lay.rooms[static_cast<size_t>(at)].id != jstr(was, "salle")) fault("passé dans une autre salle : " + id);
+            if (type != "shard" && !same(fromSeuil(o->rect), rectOf(jfield(was, "place")))) fault("déplacé : " + id + " (" + type + ")");
+            shards += type == "shard";
+            if (type == "heart_container") hearts += std::max(1, o->prop<int>("hearts", 1));
+        }
+        // The file, as the game reads it: every room counted, everything taken gone and counted, Nova back at her balise.
+        const Save s = Save::fromJson(jfield(*file, "save"));
+        CHECK(!s.newer);
+        CHECK(s.visitedOf(lay) == static_cast<int>(roomsThen.size()));
+        LevelData visit = level;
+        const outremonde::Start st = outremonde::apply(visit, s);
+        CHECK(st.shards == shards);
+        CHECK(st.hearts == hearts);
+        for (const std::string& id : s.taken)
+            if (const LevelObject* o = visit.findObject(id); o && !outremonde::resteVisible(*o) && o->type != "enemy") fault("pris, et pourtant là : " + id);
+        for (const LevelObject& o : level.objects)
+            if (o.type == "power_unlock") CHECK(std::find(visit.startPowers.begin(), visit.startPowers.end(), o.propStr("power")) != visit.startPowers.end());
+        const LevelObject* balise = level.findObject(s.balise);
+        CHECK(balise != nullptr);
+        CHECK(st.spawn.has_value());
+        if (balise && st.spawn) CHECK(std::abs(st.spawn->x - balise->rect.center().x) < 0.5f && std::abs(st.spawn->y - balise->rect.bottom()) < 0.5f);
+        // The portable balise and the bag dropped are pixels of the world: the same room as then, the same place from the Seuil
+        // (the world never shifts under them: it grows to the east and to the south only, until the file names them otherwise),
+        // room for Nova and a floor under her feet.
+        const outremonde::Etat etat = outremonde::Etat::fromJson(s.objets, st.shards);
+        CHECK(etat.camp);
+        CHECK(etat.chutes.size() == 1);
+        auto stands = [&](const char* what, Vec2 feet) {
+            const Json was = jfield(then, what), from = jfield(was, "depuis_le_seuil");
+            const int at = lay.roomAt({feet.x, feet.y - 8.0f});
+            if (at < 0 || lay.rooms[static_cast<size_t>(at)].id != jstr(was, "salle")) fault(std::string(what) + " : dans une autre salle qu'alors (ou dans aucune)");
+            if (std::abs(feet.x - origin.x - from[0].get<float>()) > 0.5f || std::abs(feet.y - origin.y - from[1].get<float>()) > 0.5f)
+                fault(std::string(what) + " : le monde a glissé sous ce point (enregistré en pixels)");
+            const Rect body{feet.x - 5.0f, feet.y - 22.0f, 10.0f, 21.0f}, under{feet.x - 5.0f, feet.y, 10.0f, 4.0f};
+            bool inWall = false, floor = false;
+            for (const LevelObject& o : level.objects) {
+                if (o.type != "solid" || !o.prop<bool>("collision", true)) continue;
+                inWall = inWall || o.rect.intersects(body);
+                floor = floor || o.rect.intersects(under);
+            }
+            if (inWall) fault(std::string(what) + " : dans la roche");
+            if (!floor) fault(std::string(what) + " : plus de sol dessous");
+        };
+        if (etat.camp) stands("camp", {etat.campX, etat.campY});
+        if (!etat.chutes.empty()) stands("sac", {etat.chutes[0].x, etat.chutes[0].y});
+        CHECK(faults == 0);
+    }
+    CHECK(witnesses >= 1);  // tests/data/outremonde_temoin_2.194.0.json
+}
+
 TEST_CASE("outremonde: a visit starts from what was found — taken things gone, powers carried, the last balise") {
     LevelData l = LevelData::makeEmpty("test_outremonde", "Test", "sylvanox");
     l.startPowers = {"dash"};
@@ -663,7 +831,7 @@ TEST_CASE("outremonde: the powers open the world in order, and nothing kept is o
             targets.push_back(o.rect.center());
             what.push_back(&o);
         }
-    const std::vector<float> all = routesFrom(level, content(), feet(*start), targets);
+    const std::vector<float> all = routesFrom(withCarriers(level), content(), feet(*start), targets);
     int lost = 0;
     for (size_t i = 0; i < all.size(); ++i)
         if (!std::isfinite(all[i])) {
@@ -775,7 +943,7 @@ Access accessOf(const LevelData& level, const std::vector<Vec2>& places = {}) {
                     what.push_back(&o);
                 }
         }
-        const std::vector<float> d = routesFrom(now, content(), feet(*start), targets);
+        const std::vector<float> d = routesFrom(withCarriers(now), content(), feet(*start), targets);
         for (size_t i = 0; i < d.size(); ++i) {
             if (i < places.size()) {
                 if (turn == 0 && !std::isfinite(d[i])) out.away.push_back(i);
