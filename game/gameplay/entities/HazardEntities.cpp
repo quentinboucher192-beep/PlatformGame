@@ -268,6 +268,7 @@ void DamageZoneEntity::onPlayerStay(GameWorld& w, float dt) {
     d.source = box.center();
     d.knockback = 60.0f;
     d.ignoreShield = !obj_.prop<bool>("shieldProtects", true);
+    d.pastArmour = true;  // what the armour's sheet says: « La lave et les liquides mortels ignorent l'armure. »
     w.damagePlayer(d);
 }
 
