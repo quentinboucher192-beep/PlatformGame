@@ -117,6 +117,7 @@ Json Save::toJson() const {
     }
     runs.push_back(n);
     j["map"] = {{"columns", mapCols}, {"rows", mapRows}, {"runs", std::move(runs)}};
+    j["companions"] = companions.toJson();
     if (objets.is_object()) j["objets"] = objets;
     if (equipes) j["equipped"] = *equipes;
     else j.erase("equipped");  // never chosen (what was read there was no list)
@@ -147,6 +148,7 @@ Save Save::fromJson(const Json& j) {
     if (const Json a = jfield(j, "powers"); a.is_array()) s.powers = ids(a);
     if (const Json a = jfield(j, "equipped"); a.is_array()) s.equipes = ids(a);
     if (const std::string b = jstr(j, "checkpoint"); goodId(b)) s.balise = b;
+    s.companions = CompanionsSave::fromJson(jfield(j, "companions"));
     if (const Json o = jfield(j, "objets"); o.is_object()) s.objets = o;
     s.formes = FormesSave::fromJson(jfield(j, "formes"));  // étape 3
     s.vif = Vif::fromJson(jfield(j, "vif"));

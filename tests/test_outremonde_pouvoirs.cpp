@@ -488,6 +488,22 @@ TEST_CASE("outremonde pouvoirs: a guardian's fight does not forbid the change (�
         v.porter("wave", true);
         CHECK(v.portes() == (Ids{"dash", "triple_jump", "time_slow", "wave"}));
     }
+    // Nor does a form: Mini keeps the powers, and the choice changes there as well.
+    v.nova().setFormes(*v.w, outremonde::formeBit(outremonde::Forme::Mini), outremonde::Forme::Nova);
+    if (v.nova().takeForme(*v.w, outremonde::Forme::Mini, true)) {
+        v.step(30);
+        CHECK(v.nova().forme() == outremonde::Forme::Mini);
+        CHECK(v.portes() == v.p->equipes);
+        v.porter("wave", false);
+        v.porter("shield", true);
+        CHECK(v.auSol());
+        v.step(2);
+        CHECK(v.portes() == (Ids{"dash", "triple_jump", "time_slow", "shield"}));
+        CHECK(v.portes() == v.p->equipes);
+    } else {
+        std::printf("  la forme Mini n'a pas été prise\n");
+        CHECK(false);
+    }
 }
 
 TEST_CASE("outremonde pouvoirs: the wall of crystal says to put the Dash on when it is found and not carried") {
