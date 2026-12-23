@@ -1233,6 +1233,19 @@ les tests C++ sur le monde de l'arbre, où seul celui d'`outremonde_kept.txt` é
 32. Un événement retardé ne s'annule pas : une grille qui tombe « huit secondes après » retomberait sur une salle déjà
     gagnée. La faire passer par un circuit relais (`need=1`, allumé au début, éteint par le retard, rallumé par la victoire).
 
+33. **Ce qui vainc une créature sans la lame** : le magma (`damage_zone` de style `magma`, `coulee` ou `rising` : 1 dégât
+    par `interval`, sauf dormeuses et gardiens) et les liquides mortels (`liquid` acide ou lave : la marcheuse meurt d'un
+    coup, pas la volante). **Ni les pics, ni les ronces, ni les lasers, ni les bombes posées** ne blessent une créature :
+    un piège à créatures bâti sur des pics ne se gagne jamais.
+34. Un `liquid` acide ou lave **tue Nova d'un coup** (retour à la balise) : la salle est `mortelle`, ce que la règle 9
+    interdit à la première variante d'un type. Le vif ne s'en mêle pas (« vif 18 »).
+35. Le test « vif 19 » refuse aujourd'hui tout `damage_zone` de style `magma` ou `coulee` dans le monde (une mare de magma
+    ressemble à de la lave, que l'armure ignore ; or le magma prendrait une plaque) : seul `rising` passe. La salle-piège
+    (variantes 1, 2, 3, 5) et l'arène qui se transforme (variante 3) en posent : elles restent hors du tirage tant que la
+    règle du vif n'est pas tranchée (piste : l'armure ignore le magma, qui prend un cœur et jamais une plaque).
+36. Un liquide ne s'allume ni ne se retire ; seule une `tide` le fait monter et redescendre. Un magma `rising` monte pour
+    de bon : s'en servir comme d'une mare immobile contournerait la règle du vif.
+
 ### Ce que les énigmes ont appris
 
 Constats des cinq types d'énigmes (`portes_en_bascule`, `caisse_porteuse`, `mur_qui_ment`, `code_des_cristaux`,
