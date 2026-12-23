@@ -489,7 +489,8 @@ void TutorialCardScene::drawPreview(const Rect& P) {
         }
         case tutorial::Preview::Sac: {
             // Four slots of the bag: the frost vial goes to the quick one (the gold ring).
-            const float side = P.h * 0.38f, gap = side * 0.18f;
+            // Four slots and three gaps are 4.54 sides: bounded by the width too, or the first and the gold one are cut by the frame.
+            const float side = std::min(P.h * 0.38f, P.w * 0.2f), gap = side * 0.18f;
             const float x0 = P.center().x - (4.0f * side + 3.0f * gap) * 0.5f, y0 = P.center().y - side * 0.5f;
             auto slot = [&](int i) { return Rect{x0 + static_cast<float>(i) * (side + gap), y0, side, side}; };
             for (int i = 0; i < 4; ++i) {
