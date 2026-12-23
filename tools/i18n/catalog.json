@@ -58676,6 +58676,12 @@
    ]
   },
   {
+   "fr": "La Forge noyée",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
+   ]
+  },
+  {
    "fr": "La forge à nu",
    "where": [
     "data/enemies/titanus.json",
@@ -67474,6 +67480,12 @@
    ]
   },
   {
+   "fr": "Les Conduits",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
+   ]
+  },
+  {
    "fr": "Les Confins",
    "where": [
     "data/levels/confins_01.json",
@@ -68876,7 +68888,8 @@
   {
    "fr": "Les Racines suspendues",
    "where": [
-    "data/outremonde/outremonde.json"
+    "data/outremonde/outremonde.json",
+    "game/outremonde/Outremonde.cpp"
    ]
   },
   {
@@ -69187,6 +69200,12 @@
    "fr": "Les révisions publiées de cette entité.",
    "where": [
     "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
+   "fr": "Les Sables creux",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
    ]
   },
   {
@@ -81519,6 +81538,7 @@
   {
    "fr": "Outremonde",
    "where": [
+    "game/outremonde/Outremonde.cpp",
     "ui/screens/PauseScene.cpp",
     "ui/screens/PlanetMapScene.cpp",
     "ui/widgets/FolderList.cpp"
@@ -84375,6 +84395,12 @@
    "fr": "Pas encore noté",
    "where": [
     "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "Pas encore ouverte",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -93730,7 +93756,8 @@
   {
    "fr": "racines",
    "where": [
-    "data/enemies/voidworm.json"
+    "data/enemies/voidworm.json",
+    "game/outremonde/Outremonde.cpp"
    ]
   },
   {
@@ -102043,6 +102070,12 @@
    "fr": "référence externe interdite",
    "where": [
     "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Région pas encore ouverte.",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {

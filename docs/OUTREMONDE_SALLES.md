@@ -1259,7 +1259,8 @@ plateformes, la gravité, les petites planètes, les courants ni les marées : u
     mortels ignorent l'armure »). La salle-piège (variantes 1, 2, 3, 5) et l'arène qui se transforme (variante 3) peuvent
     donc entrer au tirage ; les pics, les ronces et les lasers brisent toujours une plaque.
 36. Un liquide ne s'allume ni ne se retire ; seule une `tide` le fait monter et redescendre. Un magma `rising` monte pour
-    de bon : s'en servir comme d'une mare immobile contournerait la règle du vif.
+    de bon : pour une mare immobile ou une coulée qu'on allume et qu'on retire, c'est le style `magma` (`active`, `enable`,
+    `disable`), admis depuis la 2.198.0 (point 35).
 
 ### Ce que les énigmes ont appris
 

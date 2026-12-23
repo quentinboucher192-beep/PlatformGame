@@ -742,3 +742,5 @@ slots
 what
 case
 socle
+conduits
+sables
