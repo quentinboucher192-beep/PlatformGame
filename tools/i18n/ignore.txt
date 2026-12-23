@@ -745,3 +745,7 @@ case
 socle
 conduits
 sables
+cristal
+graine
+soie
+piste

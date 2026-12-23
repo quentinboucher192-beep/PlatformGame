@@ -992,6 +992,12 @@
     "of": "boss",
     "type": "object"
    },
+   "bossKind": {
+    "default": "\"\"",
+    "max": 40.0,
+    "min": 0.0,
+    "type": "string"
+   },
    "bounce": {
     "of": "bounce",
     "type": "object"
@@ -1038,6 +1044,12 @@
    "egg": {
     "of": "egg",
     "type": "object"
+   },
+   "elderOf": {
+    "default": "\"\"",
+    "max": 40.0,
+    "min": 0.0,
+    "type": "string"
    },
    "enrage": {
     "of": "enrage",

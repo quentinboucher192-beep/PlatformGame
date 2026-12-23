@@ -608,6 +608,9 @@ route("POST", `${V}/web/logout`, (ctx) => web.logout(ctx));
 route("GET", `${V}/web/me`, (ctx) => web.me(ctx));
 route("GET", `${V}/web/stats`, (ctx) => web.stats(ctx));
 route("GET", `${V}/web/wiki`, (ctx) => wiki.wiki(ctx));  // 2.178: the community wiki
+route("GET", `${V}/web/wiki/outremonde`, (ctx) => wiki.wikiOutremonde(ctx));  // the wiki of L'Outremonde: its index
+route("GET", `${V}/web/wiki/outremonde/regions/{id}`, (ctx) => wiki.wikiOutremondeRegion(ctx));  // the rooms of one region
+route("GET", `${V}/web/wiki/outremonde/regions/{id}/carte`, (ctx) => wiki.wikiOutremondeCarte(ctx));  // its map: the ground and every thing at its place
 route("GET", `${V}/web/activity`, (ctx) => web.activity(ctx));
 route("GET", `${V}/web/queue`, (ctx) => web.listQueue(ctx));
 route("POST", `${V}/web/queue`, (ctx) => web.addToQueue(ctx));
@@ -725,12 +728,16 @@ function match(method: string, path: string): { route: Route; params: Record<str
     for (const r of routes) {
         const m = r.pattern.exec(path);
         if (!m) continue;
+        const params: Record<string, string> = {};
+        try {
+            r.keys.forEach((k, i) => {
+                params[k] = decodeURIComponent(m[i + 1] ?? "");
+            });
+        } catch {
+            continue; // a malformed escape (« % ») names nothing: not found, never a crash
+        }
         pathMatched = true;
         if (r.method !== method && !(method === "HEAD" && r.method === "GET")) continue;
-        const params: Record<string, string> = {};
-        r.keys.forEach((k, i) => {
-            params[k] = decodeURIComponent(m[i + 1] ?? "");
-        });
         return { route: r, params };
     }
     return pathMatched ? "method" : null;

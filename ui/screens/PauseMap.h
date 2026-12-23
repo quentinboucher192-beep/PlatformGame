@@ -24,6 +24,11 @@ struct ExploredMap {
 
     void reset(const Rect& levelBounds);
     void mark(const Rect& area);
+    /// Grand monde, step 2: the cells of a map kept by a save (`cols` × `rows`, its first cell at the world pixel
+    /// `first`) laid where they are in this one, whose first cell is at the world pixel `mine`: the world grew, or the
+    /// file's corner moved, the places seen are the same places. False, nothing changed: no such map, or one that is
+    /// not on this one's cells.
+    bool place(const std::vector<uint8_t>& cells, int cellCols, int cellRows, Vec2 first, Vec2 mine);
     /// Known from a map: shown, darker than what was seen (the cells already seen stay as they are; mark() takes them later).
     void markKnown(const Rect& area);
     /// Shown, but never seen by the player.
