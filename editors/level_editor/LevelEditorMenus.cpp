@@ -338,7 +338,8 @@ void LevelEditorScene::drawStatus(const Rect& r) {
         // Without the mouse (the last input was a key or the gamepad): what the keys or the gamepad do.
         const bool pad = !ui.usingPointer() && g_.app.input().lastDevice() == InputDevice::Gamepad;
         const bool keys = !ui.usingPointer() && !pad;
-        const char* help = !pickTarget_.empty()     ? "Clic, ou sa ligne dans Structure : choisir la cible · Échap : annuler"
+        const char* help = placeNova_               ? "Clic, Entrée ou A : tester d'ici · Échap ou B : annuler"  // (the message of its start lasts 4 s)
+                           : !pickTarget_.empty()   ? "Clic, ou sa ligne dans Structure : choisir la cible · Échap ou B : annuler"
                            : drag_ == Drag::Create  ? "Relâchez pour poser"
                            : drag_ == Drag::Move    ? (dragCopied_ ? "Relâchez pour poser la copie" : "Relâchez pour déposer · Alt : copier")
                            : drag_ == Drag::Stop || drag_ == Drag::Radius || drag_ == Drag::Tip ? "Relâchez pour régler · Ctrl+Z : annuler"

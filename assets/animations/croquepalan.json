@@ -1,0 +1,14 @@
+{
+  "texture": "sprites/enemies/croquepalan.png",
+  "frameWidth": 36,
+  "frameHeight": 48,
+  "pivot": [18, 46],
+  "clips": {
+    "idle": {"row": 0, "count": 6, "fps": 8, "loop": true},
+    "move": {"row": 1, "count": 6, "fps": 10, "loop": true},
+    "telegraph": {"row": 2, "count": 5, "durations": [0.17, 0.17, 0.15, 0.15, 0.16], "loop": false},
+    "attack": {"row": 3, "count": 4, "durations": [0.05, 0.05, 0.05, 0.05], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "hurt": {"row": 4, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 5, "count": 7, "fps": 10, "loop": false}
+  }
+}

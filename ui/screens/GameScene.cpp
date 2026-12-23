@@ -33,8 +33,10 @@
 #include "ui/screens/BossStoryScene.h"
 #include "ui/screens/DeviceLostUi.h"
 #include "ui/screens/PauseScene.h"
+#include "game/outremonde/Base.h"
 #include "game/outremonde/ObjetsMonde.h"
 #include "game/outremonde/Partie.h"
+#include "ui/screens/OutremondeBase.h"
 #include "ui/screens/OutremondeFilm.h"
 #include "ui/screens/OutremondeScreens.h"
 #include "ui/screens/PowerChoiceScene.h"
@@ -2937,6 +2939,8 @@ void GameScene::outremondePrepare() {
     omPartie_ = std::make_shared<outremonde::Partie>();
     omPartie_->etat = outremonde::Etat::fromJson(omSave_.objets, st.shards);
     omPartie_->vif = omSave_.vif;
+    omPartie_->base = outremonde::Base::creer(*omPartie_, jfield(omSave_.extra, "base"), level_, opt_.level ? &*opt_.level : nullptr);  // étape 4: the plot and its furniture
+    if (const auto bed = omPartie_->base->reveil()) opt_.spawn = bed;  // she sleeps in her bed (a portable balise, below, comes first)
     omPartie_->trouves = st.trouves;
     omPartie_->tablettes = st.tablettes;
     powerKeyExtra_ = st.trouves;  // a power found and not carried keeps its key (« Touches de ce niveau », the tab « Pouvoirs »)
@@ -2954,6 +2958,7 @@ void GameScene::outremondeStart() {
     omPartie_->demarrer(*world_, omHearts_);  // étape 2: 3 hearts and the crystal hearts taken, what the arrival tells
     if (opt_.outremondeEssai && !opt_.trainingNote.empty()) world_->hint(opt_.trainingNote, 6.0f);  // « il reprend du début »
     if (opt_.level) omPartie_->reprendreVif(*world_, *opt_.level, omSave_.visited, omSave_.taken);  // the vif: what was explored before it existed
+    omPartie_->base->recompenser(*world_, omSave_.taken);  // étape 4: what a guardian beaten gives, once
     // The balise she arrives at is lit already: touched as new, it would give every heart back at each return.
     if (opt_.spawn)
         if (auto* cp = dynamic_cast<CheckpointEntity*>(world_->entity(omSave_.balise))) cp->restoreKept(*world_, Json{{"on", true}});
@@ -3016,6 +3021,7 @@ void GameScene::outremondeEvent(const std::string& source, const std::string& tr
         const LevelObject* o = level_.findObject(source);
         changed = o && outremonde::keptOnceTaken(*o) && omSave_.taken.insert(source).second;
         if (changed && trigger == "bossDefeated") outremondeFormes(true);  // étape 3: a guardian's form
+        if (changed && trigger == "bossDefeated" && omPartie_ && omPartie_->base) omPartie_->base->recompenser(*world_, omSave_.taken);  // étape 4
     } else if (trigger == "forme") {
         // Étape 3: the form she takes is kept (the next visit starts in it).
         const outremonde::Forme f = outremonde::formeFromId(source);
@@ -3032,6 +3038,8 @@ void GameScene::outremondeEvent(const std::string& source, const std::string& tr
         changed = true;
     } else if (trigger == outremonde::kOuvrirBoutique) {
         if (const LevelObject* o = level_.findObject(source)) omShop_ = outremonde::Catalogue::jeu().rangBoutique(o->propStr("boutique"));
+    } else if (outremondeBaseEvenement(trigger)) {
+        omBase_ = trigger;  // étape 4: the plot laid out, a chest of the base opened
     }
     // The end of a room, whatever else this event gave. Not while she falls (a countdown runs out then too), unless it
     // took something for good: a guardian beaten as she dies will not come back to end his room.
@@ -3085,6 +3093,8 @@ void GameScene::outremondeUpdate(float dt) {
     if (omShop_ >= 0 && !ended_ && !omAgain_ && !g_.app.stackChangePending())  // leaving: the shop would hold a game destroyed
         g_.app.pushScene(makeOutremondeBoutique(g_, *this, omShop_));  // the world waits under it
     omShop_ = -1;
+    if (!omBase_.empty() && !ended_ && !omAgain_ && !g_.app.stackChangePending()) g_.app.pushScene(makeOutremondeBase(g_, *this, omBase_));
+    omBase_.clear();
 }
 
 void GameScene::outremondeFollow(bool top) {
@@ -3111,6 +3121,7 @@ void GameScene::outremondeOrder(uint32_t command) {
     stepWorld(*world_, frame, kSimDt);
     outremondeFollow(false);
     syncPowerKeys();  // a power put on or away from the pause: the keys on screen follow at once (a still step has no input)
+    omCompanions_.update(*world_, 0.0f);  // a pocket used from the pause: what a « Porteuse » lends is read again before the pause's line
 }
 
 bool GameScene::outremondeLeaving() const { return omAgain_ || (omPartie_ && omPartie_->suite() != outremonde::Partie::Suite::Aucune); }
@@ -3133,8 +3144,9 @@ void GameScene::outremondeFormes(bool atOnce) {
 bool GameScene::outremondeAnnonce() const {
     // One at a time, never over another title (« VAINCU », a region's name, « Plus de vies »): it waits for its end.
     // … nor while the messages are not drawn (« Mode concentré », the wheel of the forms open): it would be used up unseen.
+    // … nor while Nova falls (the world stays « Playing » for the 1.1 s of it): the visit is made again right after, unread.
     if (!world_ || world_->state() != WorldState::Playing || world_->cinematic().active() || omAgain_ || ended_ || !messagesVisible(g_.settings.gameplay) ||
-        world_->player().formes().wheel)
+        world_->player().formes().wheel || !world_->player().alive())
         return false;
     const auto& shown = world_->messages();
     return std::none_of(shown.begin(), shown.end(), [](const WorldMessage& m) {
@@ -3151,10 +3163,12 @@ void GameScene::outremondeVifAvis() {
 void GameScene::outremondeKeysAvis() {
     // The wheel's key and button are its own in the Outremonde (PowerKeys: the command wins): a power the player had
     // set on one of them has none here — said at each arrival, with where to give it another.
-    if (!world_) return;
+    // Only a power she has found (the others have no key to speak of yet), and for the device being played.
+    if (!world_ || !omPartie_) return;
     const std::string form = actionLabel(Action::Form);
+    const bool pad = g_.app.input().lastDevice() == InputDevice::Gamepad;
     for (const ResolvedPowerKey& k : powerKeys_.powers) {
-        if (k.keyCommand != form && k.padCommand != form) continue;
+        if (!omPartie_->trouve(k.power) || (pad ? k.padCommand : k.keyCommand) != form) continue;
         const PowerDefinition* def = g_.content.power(k.power);
         world_->hint(std::format("{} : sa touche est celle de la roue des formes. Pause › Touches de ce niveau pour lui en donner une autre.",
                                  def ? def->name : k.power),
@@ -3185,6 +3199,7 @@ void GameScene::outremondeSave() {
     if (omPartie_ && omPartie_->suite() == outremonde::Partie::Suite::Seuil) omSave_.balise.clear();
     if (omPartie_) omSave_.objets = omPartie_->etat.toJson();  // 2.192: lives, purse, bag
     if (omPartie_) omSave_.vif = omPartie_->vif;
+    if (omPartie_ && omPartie_->base) omSave_.extra["base"] = omPartie_->base->etat.toJson();  // étape 4
     if (omPartie_ && omPartie_->demarree()) {
         // The choice; what a later version's world gives and this one does not stays chosen (as `powers` keeps it found).
         // Each keeps the place it had in the list read: that version's order of slots, which bounds the list itself.

@@ -862,6 +862,41 @@ TEST_CASE("outremonde bestiaire 6: at the keyboard, the pad and the mouse — th
         CHECK(v.app.topScene() == v.game);
     }
     {
+        // The mouse first, on a tab just opened: the keys go on from the row it points at, not from the row of the
+        // creature described at the opening.
+        Save s;
+        s.vues = {"phyllie"};
+        Visite v(1280, 720, &s);
+        CHECK(v.ouvrirBestiaire());
+        const OutremondeBestiaireVue& b = v.pause->bestiaire();
+        auto rangee = [&](int r) { return v.ui().focused("pause/best" + std::to_string(r)); };
+        auto dansLaGrille = [&] { return rangee(0) || rangee(1) || rangee(2); };
+        CHECK(b.fiches[static_cast<size_t>(b.choisi)].def->id == "phyllie");
+        CHECK(b.choisi > 0);
+        Rect r0, r1, reprendre;
+        CHECK(v.ui().navigableRect("pause/best0", r0));
+        CHECK(v.ui().navigableRect("pause/best1", r1));
+        CHECK(v.ui().navigableRect("pause/resume", reprendre));
+        v.souris({r0.x + 8.0f, r0.bottom() - 30.0f});
+        CHECK(b.choisi == 0);
+        v.press(SDL_SCANCODE_DOWN, SDLK_DOWN);
+        CHECK(rangee(1));
+        CHECK(b.choisi >= 4);  // in that row, the same column
+        CHECK(b.col == 0);
+        // The mouse on a card, then gone to an action (the focus with it): the keys, back to the grid, land on the row
+        // of the creature described — it stays.
+        v.souris({r1.x + 8.0f, r1.bottom() - 30.0f});
+        const int decrite = b.choisi;
+        CHECK(decrite >= 4);
+        v.souris(reprendre.center());
+        CHECK(!dansLaGrille());
+        CHECK(b.choisi == decrite);
+        for (int i = 0; i < 8 && !dansLaGrille(); ++i) v.press(SDL_SCANCODE_DOWN, SDLK_DOWN);
+        v.app.runFrames(2);
+        CHECK(rangee(1));
+        CHECK(b.choisi == decrite);
+    }
+    {
         // The creatures met since the tab was last opened show their colours there: the first of them is described; once.
         Visite v;
         // … a creature of the campaign beside it is not this world's: never noted here (nor in the campaign's gallery).
@@ -937,12 +972,15 @@ TEST_CASE("outremonde bestiaire 7: the tab measured — shadows, then all known,
                 v.app.runFrames(2);
                 const std::string quand = ou + ", " + nom;
                 if (save == &battu) {  // only the guardians' bands change: each of them, « Vaincu » and its trophy
+                    int gardiens = 0;
                     for (int r = 0; r < 60 && v.ui().navigable("pause/best" + std::to_string(r)); ++r) {
                         for (int i = 0; i < 140 && !v.ui().focused("pause/best" + std::to_string(r)); ++i) v.press(SDL_SCANCODE_DOWN, SDLK_DOWN, 2);
                         if (!e->vue.fiches[static_cast<size_t>(e->vue.choisi)].def->isBoss) continue;
                         verifierImage(v, e->vue, e->menu, e->onglets, quand.c_str());
                         CHECK(v.ecrit("Vaincu"));
+                        ++gardiens;
                     }
+                    CHECK(gardiens == compte(e->vue.fiches, true));  // every guardian's band was measured
                     continue;
                 }
                 CHECK(parcourir(v, e->vue, e->menu, e->onglets, quand.c_str()) == static_cast<int>(e->vue.fiches.size()));

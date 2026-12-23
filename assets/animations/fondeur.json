@@ -1,0 +1,24 @@
+{
+  "texture": "sprites/enemies/fondeur.png",
+  "frameWidth": 176,
+  "frameHeight": 128,
+  "pivot": [88, 128],
+  "clips": {
+    "idle": {"row": 0, "count": 8, "fps": 7, "loop": true},
+    "walk": {"row": 1, "count": 8, "fps": 8, "loop": true, "events": [{"frame": 0, "name": "footstep"}, {"frame": 4, "name": "footstep"}]},
+    "telegraph_balancier": {"row": 2, "count": 6, "durations": [0.14, 0.14, 0.14, 0.14, 0.14, 0.15], "loop": false},
+    "balancier": {"row": 3, "count": 6, "durations": [0.04, 0.04, 0.04, 0.04, 0.04, 0.05], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_vagues": {"row": 4, "count": 6, "durations": [0.13, 0.13, 0.13, 0.13, 0.13, 0.15], "loop": false},
+    "vagues": {"row": 5, "count": 6, "durations": [0.1, 0.2, 0.2, 0.15, 0.15, 0.05], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_eclats": {"row": 6, "count": 6, "durations": [0.12, 0.12, 0.12, 0.12, 0.12, 0.15], "loop": false},
+    "secousse": {"row": 7, "count": 6, "durations": [0.1, 0.2, 0.1, 0.2, 0.1, 0.05], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_egouttee": {"row": 8, "count": 6, "durations": [0.14, 0.14, 0.14, 0.14, 0.14, 0.15], "loop": false},
+    "egouttee": {"row": 9, "count": 6, "durations": [0.38, 0.38, 0.38, 0.38, 0.38, 0.35], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_trait": {"row": 10, "count": 6, "durations": [0.17, 0.17, 0.17, 0.17, 0.17, 0.15], "loop": false},
+    "trait": {"row": 11, "count": 6, "durations": [0.1, 0.1, 0.1, 0.1, 0.1, 0.1], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_creusets": {"row": 12, "count": 6, "durations": [0.17, 0.17, 0.17, 0.17, 0.17, 0.15], "loop": false},
+    "roar": {"row": 13, "count": 8, "fps": 5, "loop": false, "events": [{"frame": 2, "name": "sfx:boss_roar"}]},
+    "hurt": {"row": 14, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 15, "count": 8, "durations": [0.11, 0.11, 0.11, 0.11, 0.11, 0.11, 0.11, 0.13], "loop": false}
+  }
+}

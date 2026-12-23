@@ -1,0 +1,349 @@
+{
+  "format": "cosmic.enemy",
+  "id": "fondeur",
+  "name": "Le Fondeur",
+  "description": "Il porte la dernière coulée depuis que la forge s'est noyée, et le joug a fini par pousser dans ses épaules.",
+  "family": "miniboss",
+  "animation": "animations/fondeur.json",
+  "size": [
+    72,
+    84
+  ],
+  "scale": 1.0,
+  "hp": 90,
+  "contactDamage": 2,
+  "speed": 44,
+  "chaseSpeedMultiplier": 1.25,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 360,
+  "attackRange": 140,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 150,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_balancier",
+      "name": "Coup de balancier",
+      "type": "melee",
+      "damage": 2,
+      "range": 58,
+      "telegraph": 0.85,
+      "active": 0.25,
+      "recover": 0.65,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph_balancier",
+      "attackAnim": "balancier",
+      "knockback": 300,
+      "sound": "sounds/golem_slam.wav"
+    },
+    {
+      "id": "vagues_de_fonte",
+      "name": "Vagues de fonte",
+      "type": "arc",
+      "damage": 1,
+      "range": 700,
+      "telegraph": 0.8,
+      "active": 0.85,
+      "recover": 0.55,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph_vagues",
+      "attackAnim": "vagues",
+      "minRange": 110,
+      "projectile": "goutte_fonte",
+      "projectileSpeed": 210,
+      "gravity": 560,
+      "count": 3,
+      "spread": 90,
+      "bursts": 2,
+      "burstInterval": 0.8,
+      "lead": 0,
+      "projectileRadius": 5,
+      "origin": [
+        56,
+        -82
+      ],
+      "knockback": 130,
+      "hitEffect": "fire_burst",
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "eclats_du_joug",
+      "name": "Éclats du joug",
+      "type": "spread",
+      "damage": 1,
+      "range": 360,
+      "telegraph": 0.75,
+      "active": 0.75,
+      "recover": 0.55,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph_eclats",
+      "attackAnim": "secousse",
+      "projectile": "etincelle_fer",
+      "projectileSpeed": 300,
+      "gravity": 0,
+      "count": 2,
+      "spread": 24,
+      "bursts": 3,
+      "burstInterval": 0.3,
+      "lead": 0,
+      "projectileRadius": 5,
+      "origin": [
+        10,
+        -84
+      ],
+      "knockback": 140,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/shield_block.wav"
+    },
+    {
+      "id": "egouttee",
+      "name": "Égouttée",
+      "type": "rain",
+      "damage": 1,
+      "range": 620,
+      "telegraph": 0.85,
+      "active": 2.25,
+      "recover": 0.5,
+      "cooldown": 3.2,
+      "telegraphAnim": "telegraph_egouttee",
+      "attackAnim": "egouttee",
+      "projectile": "larme_scorie",
+      "projectileSpeed": 200,
+      "gravity": 900,
+      "count": 11,
+      "spread": 50,
+      "stagger": 0.2,
+      "rainHeight": 110,
+      "lead": 0.5,
+      "projectileRadius": 5,
+      "knockback": 130,
+      "sound": "sounds/slime_split.wav",
+      "warningEffect": "eruption_warning_fire",
+      "hitEffect": "fire_burst"
+    },
+    {
+      "id": "trait_de_scorie",
+      "name": "Trait de scorie",
+      "type": "prism",
+      "damage": 2,
+      "range": 520,
+      "telegraph": 1.0,
+      "active": 0.6,
+      "recover": 0.6,
+      "cooldown": 4.2,
+      "telegraphAnim": "telegraph_trait",
+      "attackAnim": "trait",
+      "laserLength": 420,
+      "bounces": 2,
+      "arms": 0,
+      "beamTexture": "flame",
+      "beamWidth": 14,
+      "color": "#ff9a3a",
+      "origin": [
+        7,
+        -49
+      ],
+      "knockback": 220,
+      "sound": "sounds/supernova.wav"
+    },
+    {
+      "id": "creusets_renverses",
+      "name": "Creusets renversés",
+      "type": "cloud_shot",
+      "damage": 2,
+      "range": 440,
+      "telegraph": 1.0,
+      "active": 0.85,
+      "recover": 0.7,
+      "cooldown": 3.1,
+      "telegraphAnim": "telegraph_creusets",
+      "attackAnim": "vagues",
+      "minRange": 130,
+      "projectile": "creuset_plein",
+      "projectileSpeed": 210,
+      "gravity": 480,
+      "count": 1,
+      "spread": 40,
+      "bursts": 2,
+      "burstInterval": 0.8,
+      "lead": 0,
+      "radius": 22,
+      "duration": 2.4,
+      "projectileRadius": 7,
+      "origin": [
+        56,
+        -82
+      ],
+      "knockback": 150,
+      "hitEffect": "fire_burst",
+      "sound": "sounds/lava_rise.wav"
+    },
+    {
+      "id": "derniere_coulee",
+      "name": "Dernière coulée",
+      "type": "rain",
+      "damage": 1,
+      "range": 2000,
+      "telegraph": 1.2,
+      "active": 0.6,
+      "recover": 0.6,
+      "cooldown": 6.0,
+      "telegraphAnim": "telegraph_egouttee",
+      "attackAnim": "egouttee",
+      "projectile": "goutte_fonte",
+      "projectileSpeed": 60,
+      "gravity": 260,
+      "count": 7,
+      "spread": 66,
+      "stagger": 0,
+      "rainHeight": 110,
+      "lead": 0,
+      "projectileRadius": 6,
+      "knockback": 160,
+      "sound": "sounds/lava_rise.wav",
+      "warningEffect": "eruption_warning_fire",
+      "hitEffect": "fire_burst"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2,
+    "impulse": 1.2
+  },
+  "rewards": {
+    "score": 6500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#a6ff1f",
+    "radius": 110
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/boss_roar.wav"
+  },
+  "boss": {
+    "title": "LE FONDEUR, SOUS LE JOUG DE LA FORGE NOYÉE",
+    "barColor": "#ff5f3d",
+    "enrageTime": 75,
+    "finalAttacks": [
+      "derniere_coulee"
+    ],
+    "finalText": "Le Fondeur vide tout ce qu'il portait : glisse-toi entre les gouttes !",
+    "phases": [
+      {
+        "name": "Le vieux joug",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_balancier",
+          "vagues_de_fonte",
+          "eclats_du_joug",
+          "egouttee"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#a6ff1f"
+      },
+      {
+        "name": "Les scories montent",
+        "hpThreshold": 0.66,
+        "attacks": [
+          "coup_de_balancier",
+          "egouttee",
+          "trait_de_scorie",
+          "creusets_renverses"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.86,
+        "combo": 1,
+        "telegraphMultiplier": 1.1,
+        "enterText": "Le Fondeur renverse ses scories : le trait rebondit, les creusets laissent une flaque !",
+        "lightColor": "#d4ff4a"
+      },
+      {
+        "name": "Le joug se fend",
+        "hpThreshold": 0.33,
+        "attacks": [
+          "coup_de_balancier",
+          "vagues_de_fonte",
+          "eclats_du_joug",
+          "egouttee",
+          "trait_de_scorie",
+          "creusets_renverses"
+        ],
+        "speedMultiplier": 1.2,
+        "cooldownMultiplier": 0.68,
+        "combo": 2,
+        "telegraphMultiplier": 1.2,
+        "enterText": "Le joug se fend : le Fondeur frappe coup sur coup !",
+        "lightColor": "#f2ffd0"
+      }
+    ]
+  },
+  "parts": {
+    "profile": "rig",
+    "roles": {
+      "cœur": {
+        "role": "weak",
+        "damage": 2
+      },
+      "corps": {
+        "role": "normal",
+        "damage": 1
+      },
+      "tête": {
+        "role": "normal",
+        "damage": 1
+      },
+      "joug": {
+        "role": "normal",
+        "damage": 1
+      },
+      "manteau": {
+        "role": "normal",
+        "damage": 1
+      },
+      "bras": {
+        "role": "normal",
+        "damage": 1
+      },
+      "chaînes": {
+        "role": "normal",
+        "damage": 1
+      },
+      "creusets": {
+        "role": "armour",
+        "damage": 0.5
+      }
+    }
+  },
+  "partsFromVersion": 17,
+  "outremonde": "forge"
+}

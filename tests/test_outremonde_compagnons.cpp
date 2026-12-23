@@ -973,3 +973,136 @@ TEST_CASE("outremonde compagnons: Ombre keeps its lure when a wall leaves no roo
     CHECK(!v.w.decoyActive());
     CHECK(v.first().acts == 0 && v.first().ready() && v.first().act == Worker::Act::Follow);
 }
+
+TEST_CASE("outremonde compagnons: Frimas parries a blow of every kind — a touch, a strike, a shot, an explosion") {
+    for (DamageType type : {DamageType::Contact, DamageType::Melee, DamageType::Projectile, DamageType::Explosion, DamageType::Wave,
+                            DamageType::ChargeShot}) {
+        Visit v(room(), "glacior");
+        v.step(240);
+        Player& p = v.w.player();
+        const int full = p.health;
+        CHECK(!v.w.damagePlayer(blow(p.center() + Vec2{40, 0}, type)));
+        CHECK(p.health == full);
+        CHECK(v.first().acts == 1 && !v.first().ready());
+    }
+}
+
+TEST_CASE("outremonde compagnons: during a film no role acts — it neither strikes, parries nor heals — and all of it comes back after") {
+    CinematicDef film;
+    film.skippable = false;
+    CinematicStep wait;
+    wait.type = "wait";
+    wait.duration = 20.0f;
+    film.steps.push_back(wait);
+    {
+        // Braise, a creature in sight: not an ember while the film plays.
+        LevelData l = room();
+        l.objects.push_back(obj("e", "enemy", {420, 368, 32, 32}, Json{{"enemy", "gloop"}, {"patrol", 0}}));
+        Visit v(l, "pyralis", outremonde::kMaxRoleLevel);
+        v.step(5);
+        v.w.cinematic().start(film, v.w);
+        CHECK(v.w.cinematic().active());
+        v.seconds(10.0f);
+        CHECK(v.w.cinematic().active());
+        CHECK(v.first().acts == 0);
+        CHECK(v.roles.embers().empty());
+        v.seconds(16.0f);  // the film over
+        CHECK(!v.w.cinematic().active());
+        CHECK(v.first().acts >= 1);
+    }
+    {
+        // Drakko: no charge.
+        LevelData l = room();
+        l.objects.push_back(obj("e", "enemy", {330, 368, 32, 32}, Json{{"enemy", "gloop"}, {"patrol", 0}}));
+        Visit v(l, "drakonys", outremonde::kMaxRoleLevel);
+        v.step(5);
+        v.w.cinematic().start(film, v.w);
+        bool charged = false;
+        for (int i = 0; i < 120 * 10; ++i) {
+            v.step();
+            charged = charged || v.first().act == Worker::Act::Charge;
+        }
+        CHECK(!charged && v.first().acts == 0);
+    }
+    {
+        // Frimas: its parry is kept for after the film.
+        Visit v(room(), "glacior");
+        v.step(240);
+        v.w.cinematic().start(film, v.w);
+        v.step(5);
+        Player& p = v.w.player();
+        (void)v.w.damagePlayer(blow(p.center() + Vec2{40, 0}));
+        CHECK(v.first().acts == 0 && v.first().ready());
+    }
+    {
+        // Mousse: its heart waits for the end of the film.
+        Visit v(room(), "sylvanox");
+        v.seconds(61.0f);
+        Player& p = v.w.player();
+        const int full = p.health;
+        v.w.cinematic().start(film, v.w);
+        p.health = full - 1;
+        v.seconds(5.0f);
+        CHECK(p.health == full - 1);
+        CHECK(v.first().acts == 0);
+        v.seconds(17.0f);
+        CHECK(!v.w.cinematic().active());
+        CHECK(p.health == full);
+        CHECK(v.first().acts == 1);
+    }
+}
+
+TEST_CASE("outremonde compagnons: Drakko breaks a wall of a power only once Nova has found that power") {
+    for (const char* power : {"impulse", "ground_pound"}) {
+        LevelData b = room();
+        b.objects.push_back(obj("roche", "power_gate", {320, 336, 32, 64}, Json{{"power", power}}));
+        Visit g(b, "drakonys", outremonde::kMaxRoleLevel);
+        auto partie = partieOf(g, outremonde::Armure::Aucune, 0);
+        CHECK(!partie->trouve(power));
+        const Rect rock{330, 360, 12, 12};
+        g.seconds(12.0f);
+        CHECK(g.w.physics().overlapsSolid(rock));  // not found: the wall stands, and it does not charge at it
+        CHECK(g.first().acts == 0);
+        partie->trouves.push_back(power);  // found (carried or not)
+        g.seconds(12.0f);
+        CHECK(!g.w.physics().overlapsSolid(rock));
+        CHECK(g.first().acts == 1);
+    }
+    // A creature against a wall of a power not found: the charge lands on the creature, the wall stands.
+    LevelData l = room();
+    l.objects.push_back(obj("roche", "power_gate", {360, 336, 32, 64}, Json{{"power", "impulse"}}));
+    l.objects.push_back(obj("e", "enemy", {326, 368, 32, 32}, Json{{"enemy", "gloop"}, {"patrol", 0}}));
+    Visit v(l, "drakonys", outremonde::kMaxRoleLevel);
+    auto partie = partieOf(v, outremonde::Armure::Aucune, 0);
+    v.seconds(30.0f);
+    CHECK(v.first().acts >= 1);
+    CHECK(v.w.physics().overlapsSolid(Rect{370, 360, 12, 12}));
+}
+
+TEST_CASE("outremonde compagnons: Ondine's badge says what the bag really took — « Sac déjà au maximum » with four pockets") {
+    CHECK(OutremondeCompanions::stateText(Visit(room(), "aethra").first(), 0) == "Sac déjà au maximum");
+    CHECK(OutremondeCompanions::stateText(Visit(room(), "aethra").first(), 6) == "+6 cases au sac");
+    CHECK(OutremondeCompanions::stateText(Visit(room(), "aethra").first()) == "+6 cases au sac");
+    for (int capacite : {outremonde::kSacCases, outremonde::kSacMax - 6, outremonde::kSacMax}) {
+        Visit v(room(), "");
+        outremonde::Etat e;
+        e.capacite = capacite;
+        const Json j = e.toJson();
+        auto partie = partieOf(v, outremonde::Armure::Aucune, 0, &j);
+        OutremondeCompanions scene;
+        Companion c;
+        c.species = "aethra";
+        c.hatched = true;
+        outremonde::Save save;
+        scene.start(v.w, c, true, save);
+        for (int i = 0; i < 4; ++i) {
+            stepWorld(v.w, InputFrame{}, kDt);
+            scene.step(v.w, v.layout, save);
+        }
+        scene.update(v.w, 1.0f / 60.0f);
+        CHECK(scene.lent() == (capacite == outremonde::kSacMax ? 0 : 6));
+        CHECK(partie->capaciteSac() == std::min(capacite + 6, outremonde::kSacMax));
+        v.w.blowGuard = nullptr;
+        partie->autreUsage = nullptr;
+    }
+}

@@ -107,7 +107,9 @@ void OutremondeCompanions::start(GameWorld& w, const Companion& c, bool shown, o
         {
         // Its name as written, its role and what it does translated whole, each by itself; the colon of the language.
         const char* colon = i18n::language() == Language::French ? " : " : ": ";
-        w.hint(i18n::keep(name_ + " · " + i18n::tr(info->name) + colon + i18n::tr(info->text)), 6.0f);
+        // A « Porteuse » beside a bag already at its greatest has nothing to lend: the badge's words, not the « +6 » of her role.
+        const bool full = k.role == Role::Porteuse && w.outremonde && w.outremonde->etat.capacite >= outremonde::kSacMax;
+        w.hint(i18n::keep(name_ + " · " + i18n::tr(info->name) + colon + i18n::tr(full ? "Sac déjà au maximum" : info->text)), 6.0f);
     }
 }
 
@@ -146,6 +148,7 @@ void OutremondeCompanions::step(GameWorld& w, const outremonde::Layout& layout, 
 void OutremondeCompanions::update(GameWorld& w, float dt) {
     t_ += dt;
     if (!roles_.active()) return;
+    lent_ = w.outremonde ? std::max(0, w.outremonde->capaciteSac() - w.outremonde->etat.capacite) : -1;
     // The scout says once what it found (each place once per visit).
     for (const Worker& k : roles_.workers()) {
         if (k.role != Role::Eclaireur || k.acts == sensed_) continue;
@@ -220,6 +223,10 @@ void OutremondeCompanions::pause(PauseMenu& menu) const {
         menu.section("Compagnon", say("{0} · {1}", name_, info->name));  // her role has no level
     else
         menu.section("Compagnon", say("{0} · {1} · niveau {2}", name_, info->name, k.level));
+    if (k.role == Role::Porteuse && lent_ >= 0 && lent_ < static_cast<int>(k.tune.power)) {
+        menu.text(stateText(k, lent_), 2);  // not the « +6 » of her role: what the bag could take
+        return;
+    }
     menu.text(info->text, 2);
 }
 
@@ -236,13 +243,17 @@ float OutremondeCompanions::formScale(const outremonde::FormeState& f) {
     return from + (now - from) * t;
 }
 
-std::string OutremondeCompanions::stateText(const Worker& k) {
+std::string OutremondeCompanions::stateText(const Worker& k, int lent) {
     switch (k.role) {
         case Role::Chercheuse: return k.pulled > 0 ? "Attire les éclats" : "Actif";
         case Role::Eclaireur:
             if (k.senseLeft > 0.0f) return k.sense == Worker::Sense::HiddenRoom ? "Salle cachée dans les environs" : "Mur à briser dans les environs";
             return "À l'affût";
-        case Role::Porteuse: return std::format("+{} cases au sac", static_cast<int>(k.tune.power));
+        case Role::Porteuse: {
+            // What she really lends: the bag stops at its greatest size (four pockets bought: nothing left to lend).
+            const int n = lent < 0 ? static_cast<int>(k.tune.power) : lent;
+            return n > 0 ? std::format("+{} cases au sac", n) : std::string("Sac déjà au maximum");
+        }
         case Role::Lourd:
             if (k.act == Worker::Act::Charge) return "Charge !";
             break;
@@ -288,7 +299,8 @@ Rect OutremondeCompanions::drawHud(UIContext& ui, ResourceManager& res, const st
     std::shared_ptr<Texture> tex;
     Rect src;
     const std::string clip = std::string("role_") + info->id;
-    if (frame(res, clip.c_str(), 0.0f, tex, src)) ui.r().drawTexture(*tex, &src, {box.x + pad, box.y + pad, icon, icon});
+    // Its icon alive (a glint, its rim breathing).
+    if (frame(res, clip.c_str(), t_, tex, src)) ui.r().drawTexture(*tex, &src, {box.x + pad, box.y + pad, icon, icon});
     // « Name · role » on the first line (the name as its player wrote it); under it the gauge on the left and what the
     // companion does now on the right, each in its own share of the line.
     const float tx = box.x + pad + icon + gap, room = box.right() - pad - tx;
@@ -303,7 +315,7 @@ Rect OutremondeCompanions::drawHud(UIContext& ui, ResourceManager& res, const st
     ui.r().fillRoundedRect({tx, lineY - barH * 0.5f, barW, barH}, barH * 0.5f, Color{42, 36, 79, 255});
     const float fill = std::clamp(k.act == Worker::Act::Follow ? k.charge() : 1.0f, 0.0f, 1.0f);
     if (fill > 0.02f) ui.r().fillRoundedRect({tx, lineY - barH * 0.5f, std::max(barH, barW * fill), barH}, barH * 0.5f, role);
-    const std::string state = stateText(k);
+    const std::string state = stateText(k, lent_);
     const float stateRoom = room - barW - gap;
     ui.label(state, {box.right() - pad, lineY}, ui.fitFont(state, FontFace::Body, stateSize, stateRoom), ui.theme().textDim, Align::Right,
              FontFace::Body, VAlign::Middle);
