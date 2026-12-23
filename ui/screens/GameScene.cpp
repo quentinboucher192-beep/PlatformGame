@@ -1345,7 +1345,7 @@ void GameScene::finirEssai() {
     ended_ = true;
     g_.progression.outremondeTutorial = "finished";  // before the film: the game closed during it loses nothing
     g_.progression.save();
-    // No fade: the film closed and the Seuil set in the same turn, the trial never shows again (an outro skipped has no black).
+    // No fade to the Seuil; under the closing film, render() paints black (an outro skipped has no black of its own).
     outremondefilm::play(g_, [&g = g_] { g.app.switchScene(makeSeuil(g), 0.0f); });
 }
 
@@ -2340,6 +2340,11 @@ void GameScene::render(float alpha) {
     }
     if (preroll_) {
         drawPreroll();  // 2.95: « Préparation de la startpos… »
+        return;
+    }
+    if (ended_ && opt_.outremondeEssai && world_->state() == WorldState::Completed) {
+        // L'Antichambre finished: black under its film while it closes (an outro skipped has no black of its own).
+        r.fillRect({0, 0, static_cast<float>(r.width()), static_cast<float>(r.height())}, {0, 0, 0, 255});
         return;
     }
     // A world that waits (a card, a story, a choice) is shown where it stopped: no interpolation

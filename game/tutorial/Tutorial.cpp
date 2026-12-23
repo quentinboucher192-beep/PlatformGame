@@ -92,8 +92,8 @@ const std::vector<Card>& outremondeCards() {
          "la Marcotte jaillissent sous tes pieds : écarte-toi, puis frappe.",
          {{"Sauter", {Action::Jump}, {}}, {"Attaquer", {Action::Attack}, {}}},
          Preview::Annonce},
-        {"om_pouvoir", "Un pouvoir à la fois",
-         "Dans l'Outremonde, tu commences sans tes pouvoirs : des tablettes te les rendent un par un, pour de bon. Voici le Dash, "
+        {"om_pouvoir", "Tes pouvoirs, un par un",
+         "Dans l'Outremonde, tu commences sans tes pouvoirs : des tablettes te les rendent un par un, pour de bon. Choisis ceux que tu portes : pause, onglet « Pouvoirs ». Voici le Dash, "
          "prêté pour cet essai : fonce dans le mur de cristal !",
          {{"Dash", {}, "dash"}},
          Preview::Dash},
