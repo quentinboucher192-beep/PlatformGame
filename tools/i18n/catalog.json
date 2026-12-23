@@ -107538,6 +107538,12 @@
    ]
   },
   {
+   "fr": "socle",
+   "where": [
+    "ui/screens/RaidMarkArt.cpp"
+   ]
+  },
+  {
    "fr": "Soie de poussière",
    "where": [
     "data/outremonde/objets.json"
