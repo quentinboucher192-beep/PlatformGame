@@ -6,6 +6,7 @@
 #include "engine/core/Math.h"
 #include "engine/core/Scene.h"
 #include "game/achievements/Achievements.h"
+#include "ui/screens/OutremondePouvoirs.h"
 #include "ui/screens/OutremondeScreens.h"
 #include "ui/screens/PauseMenu.h"
 
@@ -50,6 +51,7 @@ private:
     float t_ = 0.0f;
     PauseMenu menu_;
     OutremondeSacVue omSac_;     // 2.192: the tab « Sac » of L'Outremonde
+    OutremondePouvoirsVue omPouvoirs_;  // the tab « Pouvoirs » of L'Outremonde
     bool omLeave_ = false;       // … whose object used takes Nova elsewhere: the pause closes
     int restartChoice_ = 0;      // a section training: 0 « Segment », 1 « Startpos »
     float mapPan_ = 0.0f;        // world units the map was scrolled by

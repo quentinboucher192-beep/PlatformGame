@@ -1,0 +1,461 @@
+// L'Outremonde, its powers (docs/OUTREMONDE_POUVOIRS.md): the tab « Pouvoirs » of the pause in the real game loop
+// (headless) — the keyboard, the mouse and the pad, the choice kept in the save, and its layout measured at every size,
+// in French and in English. Its rules: test_outremonde_pouvoirs.cpp.
+
+#include <SDL3/SDL.h>
+
+#include <algorithm>
+#include <cstdio>
+#include <filesystem>
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "engine/core/Application.h"
+#include "engine/core/FileUtil.h"
+#include "engine/core/I18n.h"
+#include "engine/rendering/Renderer.h"
+#include "engine/rendering/Text.h"
+#include "game/GameServices.h"
+#include "game/gameplay/GameWorld.h"
+#include "game/outremonde/Commande.h"
+#include "game/outremonde/Outremonde.h"
+#include "game/outremonde/Partie.h"
+#include "tests/TestFramework.h"
+#include "ui/screens/GameScene.h"
+#include "ui/screens/Navigation.h"
+#include "ui/screens/OutremondePouvoirs.h"
+#include "ui/screens/PauseMenu.h"
+#include "ui/screens/PauseScene.h"
+#include "ui/widgets/UIContext.h"
+
+using namespace cosmic;
+
+namespace {
+using Ids = std::vector<std::string>;
+constexpr std::pair<int, int> kTailles[] = {{960, 540}, {1024, 768}, {1280, 600}, {1280, 720}, {1920, 1080}};
+
+struct Dessin {
+    std::string text;
+    Rect box, clip;
+    uint64_t index = 0;
+};
+
+/// What a text's letters cover: its box without the font's line spacing above and below.
+Rect encre(const Rect& r) { return {r.x + 0.5f, r.y + r.h * 0.12f, std::max(0.0f, r.w - 1.0f), r.h * 0.76f}; }
+bool dedans(const Rect& r, const Rect& box, float tol = 0.5f) {
+    return r.x >= box.x - tol && r.y >= box.y - tol && r.right() <= box.right() + tol && r.bottom() <= box.bottom() + tol;
+}
+bool contact(const Rect& a, const Rect& b) {
+    return !a.empty() && !b.empty() && a.x < b.right() - 0.5f && b.x < a.right() - 0.5f && a.y < b.bottom() - 0.5f && b.y < a.bottom() - 0.5f;
+}
+
+struct Visite {
+    Application app;
+    std::unique_ptr<GameServices> g;
+    GameScene* game = nullptr;
+    std::vector<Dessin> dessins;  // the texts drawn since it was last cleared
+
+    /// `sauve`: the save the visit starts from (none: a first visit).
+    explicit Visite(const outremonde::Save* sauve = nullptr) {
+        SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
+        oublier();
+        AppConfig cfg;
+        cfg.headless = true;
+        cfg.width = 1280;
+        cfg.height = 720;
+        cfg.vsync = false;
+        app.init(cfg);
+        app.headlessDt = 1.0f / 30.0f;
+        g = std::make_unique<GameServices>(app);
+        g->loadAll();
+        app.onSceneRender = [this](bool covered) { g->ui.sceneInput = !covered; };
+        langue("fr");
+        TextRenderer& t = app.text();
+        t.setListener([this, &t](std::string_view s, const Rect& box, const Rect& clip) {
+            if (dessins.size() > 20000) dessins.clear();
+            dessins.push_back({std::string(s), box, clip, t.drawCount()});
+        });
+        if (sauve) {
+            CHECK(sauve->write());
+            FileUtil::flushWrites();
+        }
+        entrer();
+    }
+    ~Visite() {
+        quitter();
+        app.text().setListener(nullptr);
+        app.onSceneRender = nullptr;
+        langue("fr");
+        g.reset();
+        app.shutdown();
+        oublier();
+    }
+    void entrer() {
+        std::unique_ptr<Scene> scene = makeOutremonde(*g);
+        game = static_cast<GameScene*>(scene.get());
+        if (scene) app.pushScene(std::move(scene));
+        app.runFrames(20);
+    }
+    void quitter() {
+        while (app.topScene()) {
+            app.popScene();
+            app.runFrames(2);
+        }
+        game = nullptr;
+        FileUtil::flushWrites();
+    }
+    static void oublier() {
+        std::error_code ec;
+        std::filesystem::remove(outremonde::Save::file(), ec);
+    }
+    void langue(const char* code) {
+        g->settings.language = code;
+        g->applySettings();
+    }
+    void taille(int w, int h) {
+        app.setWindowSize(w, h);
+        app.renderer().refreshOutputSize();
+        app.runFrames(2);
+    }
+    GameWorld& w() { return *game->world(); }
+    outremonde::Partie& p() { return *game->outremondePartie(); }
+    UIContext& ui() { return g->ui; }
+
+    void press(SDL_Scancode sc, SDL_Keycode k) {
+        SDL_Event e{};
+        e.type = SDL_EVENT_KEY_DOWN;
+        e.key.scancode = sc;
+        e.key.key = k;
+        e.key.down = true;
+        SDL_PushEvent(&e);
+        e.type = SDL_EVENT_KEY_UP;
+        e.key.down = false;
+        SDL_PushEvent(&e);
+        app.runFrames(3);
+    }
+    void entree() { press(SDL_SCANCODE_RETURN, SDLK_RETURN); }
+    void bouton(SDL_GamepadButton b) {
+        SDL_Event e{};
+        e.type = SDL_EVENT_GAMEPAD_BUTTON_DOWN;
+        e.gbutton.button = static_cast<Uint8>(b);
+        e.gbutton.down = true;
+        SDL_PushEvent(&e);
+        e.type = SDL_EVENT_GAMEPAD_BUTTON_UP;
+        e.gbutton.down = false;
+        SDL_PushEvent(&e);
+        app.runFrames(3);
+    }
+    void survol(Vec2 at) {
+        SDL_Event e{};
+        e.type = SDL_EVENT_MOUSE_MOTION;
+        e.motion.x = at.x;
+        e.motion.y = at.y;
+        e.motion.xrel = 1.0f;
+        SDL_PushEvent(&e);
+        app.runFrames(2);
+    }
+    void clic(Vec2 at) {
+        survol(at);
+        for (const Uint32 type : {SDL_EVENT_MOUSE_BUTTON_DOWN, SDL_EVENT_MOUSE_BUTTON_UP}) {
+            SDL_Event e{};
+            e.type = type;
+            e.button.button = SDL_BUTTON_LEFT;
+            e.button.down = type == SDL_EVENT_MOUSE_BUTTON_DOWN;
+            e.button.x = at.x;
+            e.button.y = at.y;
+            SDL_PushEvent(&e);
+            app.runFrames(2);
+        }
+    }
+    /// ↓ until that stop of the pause has the focus.
+    bool descendre(const std::string& id) {
+        for (int i = 0; i < 20 && !g->ui.focused("pause/" + id); ++i) press(SDL_SCANCODE_DOWN, SDLK_DOWN);
+        return g->ui.focused("pause/" + id);
+    }
+    /// The texts of one frame.
+    std::vector<Dessin> image() {
+        dessins.clear();
+        app.runFrames(1);
+        return dessins;
+    }
+    bool lit(const std::string& text) {
+        const std::vector<Dessin> tous = image();
+        return std::any_of(tous.begin(), tous.end(), [&](const Dessin& d) { return d.text == text; });
+    }
+    /// The pause, on its tab « Pouvoirs », reached with E as a player does.
+    void ouvrir() {
+        app.pushScene(std::make_unique<PauseScene>(*g, *game));
+        app.runFrames(5);
+        for (int i = 0; i < 6 && PauseMenu::drawnLast()->tab() != 3; ++i) press(SDL_SCANCODE_E, SDLK_E);
+        CHECK(PauseMenu::drawnLast() && PauseMenu::drawnLast()->tab() == 3);
+    }
+    void fermer() {
+        app.popScene();
+        app.runFrames(2);
+    }
+    /// The cell `i` of the grid, on the screen.
+    Rect caseDe(int i) {
+        Rect row;
+        CHECK(g->ui.navigableRect("pause/pouv" + std::to_string(i / kOutremondePouvoirsCols), row));
+        const float cell = row.h, cg = 6.0f * PauseMenu::drawnLast()->layout().unit;
+        return {row.x + static_cast<float>(i % kOutremondePouvoirsCols) * (cell + cg), row.y, cell, cell};
+    }
+    Ids portes() {
+        Ids out;
+        for (const auto& pw : w().player().powers()) out.push_back(pw->id());
+        return out;
+    }
+};
+
+outremonde::Save sauve(Ids powers) {
+    outremonde::Save s;
+    s.powers = std::move(powers);
+    return s;
+}
+}  // namespace
+
+TEST_CASE("outremonde pouvoirs écrans: the tab at the keyboard, the mouse and the pad — a power put away and on again, a sleeping tablet, the choice saved") {
+    const outremonde::Save depart = sauve({"dash", "triple_jump"});
+    Visite v(&depart);
+    CHECK(v.game && v.game->world() && v.game->outremondePartie());
+    CHECK(v.portes() == (Ids{"dash", "triple_jump"}));
+    // The tabs: « Partie », « Carte », « Sac », « Pouvoirs », then the others; three E from the first.
+    {
+        PauseScene pause(*v.g, *v.game);
+        const std::vector<std::string> tabs = pause.tabs();
+        CHECK(tabs.size() >= 5);
+        if (tabs.size() >= 5) {
+            CHECK(tabs[1] == "Carte");
+            CHECK(tabs[2] == "Sac");
+            CHECK(tabs[3] == "Pouvoirs");
+            CHECK(tabs.back() == "Réglages");
+        }
+    }
+    v.app.pushScene(std::make_unique<PauseScene>(*v.g, *v.game));
+    v.app.runFrames(5);
+    for (int i = 0; i < 3; ++i) v.press(SDL_SCANCODE_E, SDLK_E);
+    CHECK(PauseMenu::drawnLast() && PauseMenu::drawnLast()->tab() == 3);
+    // The focus is still on « Reprendre »: Entrée would resume, so no key is announced for the grid yet.
+    CHECK(v.lit("Dash"));
+    CHECK(!v.lit("Retirer"));
+    CHECK(v.descendre("pouv0"));
+    const float t = v.w().time();
+    // The first cell: the Dash, carried — « Retirer ». Entrée puts it away, Entrée puts it on again.
+    CHECK(v.lit("Dash"));
+    CHECK(v.lit("Retirer"));
+    v.entree();
+    CHECK(v.portes() == (Ids{"triple_jump"}));
+    CHECK(v.lit("Retiré : Dash."));
+    v.entree();
+    CHECK(v.portes() == (Ids{"triple_jump", "dash"}));
+    CHECK(v.lit("Équipé : Dash."));
+    // → : the Triple saut; the line speaks of it again, not of the Dash.
+    v.press(SDL_SCANCODE_RIGHT, SDLK_RIGHT);
+    CHECK(v.lit("Triple saut"));
+    CHECK(!v.lit("Équipé : Dash."));
+    CHECK(v.lit("Retirer"));
+    // → again: a tablet still asleep — no name of a power, no order.
+    v.press(SDL_SCANCODE_RIGHT, SDLK_RIGHT);
+    CHECK(v.lit("Tablette endormie"));
+    CHECK(v.lit("Elle attend quelque part dans ce monde."));
+    {
+        const std::vector<Dessin> tous = v.image();
+        const auto [from, to] = PauseMenu::drawnLast()->textRange();
+        for (const Dessin& d : tous)
+            if (d.index > from && d.index <= to)
+                for (const PowerDefinition* def : v.g->content.powers()) CHECK(d.text != def->name);
+    }
+    const int avis = v.p().avisCompte();
+    v.entree();
+    CHECK(v.p().avisCompte() == avis);
+    CHECK(v.portes() == (Ids{"triple_jump", "dash"}));
+    // The pad: A on the Triple saut (the same actions of the menus).
+    v.press(SDL_SCANCODE_LEFT, SDLK_LEFT);
+    v.bouton(SDL_GAMEPAD_BUTTON_SOUTH);
+    CHECK(v.portes() == (Ids{"dash"}));
+    // The mouse: over the Dash it is described; a click puts it away; between two cells, nothing.
+    v.survol(v.caseDe(0).center());
+    CHECK(v.lit("Dash"));
+    v.clic(v.caseDe(0).center());
+    CHECK(v.portes().empty());
+    CHECK(v.lit("Retiré : Dash."));
+    const Rect a = v.caseDe(0), b = v.caseDe(1);
+    v.clic({(a.right() + b.x) * 0.5f, a.center().y});
+    CHECK(v.portes().empty());
+    v.clic(v.caseDe(1).center());
+    CHECK(v.portes() == (Ids{"triple_jump"}));
+    v.clic(v.caseDe(2).center());  // asleep
+    CHECK(v.portes() == (Ids{"triple_jump"}));
+    CHECK(v.w().time() == t);  // the world waited
+    v.fermer();
+    // Kept: in the file, and carried at the next visit.
+    v.quitter();
+    {
+        const outremonde::Save s = outremonde::Save::load();
+        CHECK(s.equipes.has_value());
+        if (s.equipes) CHECK(*s.equipes == (Ids{"triple_jump"}));
+        CHECK(s.powers == (Ids{"dash", "triple_jump"}));
+    }
+    v.entrer();
+    CHECK(v.game && v.game->outremondePartie());
+    CHECK(v.portes() == (Ids{"triple_jump"}));
+    CHECK(v.p().trouves == (Ids{"dash", "triple_jump"}));
+    // « Recommencer » (the last balise): the choice comes back with her.
+    v.game->restart();
+    v.app.runFrames(40);
+    v.game = dynamic_cast<GameScene*>(v.app.topScene());
+    CHECK(v.game && v.game->outremondePartie());
+    if (v.game && v.game->outremondePartie()) {
+        CHECK(v.portes() == (Ids{"triple_jump"}));
+        CHECK(v.p().equipes == (Ids{"triple_jump"}));
+    }
+}
+
+TEST_CASE("outremonde pouvoirs écrans: the tab measured — 0, 1, 4, 5 and every power found, each size, French and English: no text over another, none out of the tab") {
+    Visite v;
+    CHECK(v.game && v.game->world() && v.game->outremondePartie());
+    Ids tous;
+    for (const PowerDefinition* def : v.g->content.powers()) tous.push_back(def->id);
+    CHECK(tous.size() >= 19);
+    const int trouvesN[] = {0, 1, 4, 5, static_cast<int>(tous.size())};
+    for (const auto& t : kTailles) {
+        const int largeur = t.first, hauteur = t.second;
+        v.taille(largeur, hauteur);
+        for (const char* langue : {"fr", "en"}) {
+            v.langue(langue);
+            for (const int n : trouvesN) {
+                outremonde::Partie& p = v.p();
+                p.tablettes = tous;
+                p.trouves.assign(tous.begin(), tous.begin() + n);
+                p.equipes.assign(tous.begin(), tous.begin() + std::min(n, 4));
+                v.ouvrir();
+                CHECK(v.descendre("pouv0"));
+                const PauseMenu* m = PauseMenu::drawnLast();
+                CHECK(m != nullptr);
+                const int cases = static_cast<int>(tous.size());
+                // Every cell in turn: a power carried, one found (every slot taken when five are found), a tablet asleep;
+                // then the answer of a press, the longest lines.
+                for (int c = 0; c <= cases; ++c) {
+                    if (c == cases) v.entree();  // on the last cell: asleep, or « Retiré : … » / the refusal
+                    else if (c > 0 && c % kOutremondePouvoirsCols == 0) {
+                        v.press(SDL_SCANCODE_DOWN, SDLK_DOWN);  // the next row, from its first cell
+                        for (int k = 0; k < kOutremondePouvoirsCols; ++k) v.press(SDL_SCANCODE_LEFT, SDLK_LEFT);
+                    } else if (c > 0) {
+                        v.press(SDL_SCANCODE_RIGHT, SDLK_RIGHT);
+                    }
+                    const std::vector<Dessin> image = v.image();
+                    const auto [from, to] = m->textRange();
+                    std::vector<std::pair<std::string, Rect>> textes;
+                    for (const Dessin& d : image) {
+                        if (d.index <= from || d.index > to) continue;
+                        Rect box = encre(d.box);
+                        if (!d.clip.empty()) {
+                            if (!d.clip.intersects(box)) continue;
+                            box = d.clip.intersection(box);
+                        }
+                        textes.emplace_back(d.text, box);
+                    }
+                    int dansOnglet = 0;
+                    for (size_t i = 0; i < textes.size(); ++i) {
+                        const Rect& box = textes[i].second;
+                        // The pause's texts (header, actions, tabs, hints) stay in its panel; those of the tab, in the tab.
+                        const Rect& zone = contact(box, m->layout().content) ? m->layout().content : m->layout().panel;
+                        if (!dedans(box, zone, 1.5f))
+                            std::printf("  hors de l'onglet (%s, %d x %d, %d trouvés, case %d) : « %s »\n", langue, largeur, hauteur, n, c, textes[i].first.c_str());
+                        CHECK(dedans(box, zone, 1.5f));
+                        dansOnglet += contact(box, m->layout().content) ? 1 : 0;
+                        for (size_t j = i + 1; j < textes.size(); ++j) {
+                            const bool over = contact(box, textes[j].second);
+                            if (over)
+                                std::printf("  se chevauchent (%s, %d x %d, %d trouvés, case %d) : « %s » et « %s »\n", langue, largeur, hauteur, n, c,
+                                            textes[i].first.c_str(), textes[j].first.c_str());
+                            CHECK(!over);
+                        }
+                    }
+                    CHECK(dansOnglet >= 4);  // the two chips (value and label), then a name and its lines
+                    // The grid holds, under the chips and over the texts of the cell shown.
+                    Rect row;
+                    for (int r = 0; r * kOutremondePouvoirsCols < cases; ++r) {
+                        CHECK(v.ui().navigableRect("pause/pouv" + std::to_string(r), row));
+                        CHECK(dedans(row, m->layout().content, 1.5f));
+                        for (const auto& [text, box] : textes) {
+                            if (contact(row, box)) std::printf("  sur la grille (%s, %d x %d, %d trouvés, case %d) : « %s »\n", langue, largeur, hauteur, n, c, text.c_str());
+                            CHECK(!contact(row, box));
+                        }
+                    }
+                    // The tabs: each label whole, in the bar.
+                    if (c == 0) {
+                        int labels = 0;
+                        for (const Dessin& d : image) {
+                            if (d.index <= from || d.index > to || !m->layout().tabs.contains(d.box.center())) continue;  // not the world's texts under the pause
+                            ++labels;
+                            if (d.text.find("…") != std::string::npos) std::printf("  onglet coupé (%s, %d x %d) : « %s »\n", langue, largeur, hauteur, d.text.c_str());
+                            CHECK(d.text.find("…") == std::string::npos);
+                            if (!dedans(encre(d.box), m->layout().tabs, 1.5f)) {
+                                const Rect e = encre(d.box), tb = m->layout().tabs;
+                                std::printf("  onglet hors de la barre (%s, %d x %d) : « %s » %.1f %.1f %.1f %.1f dans %.1f %.1f %.1f %.1f\n", langue, largeur, hauteur,
+                                            d.text.c_str(), e.x, e.y, e.w, e.h, tb.x, tb.y, tb.w, tb.h);
+                            }
+                            CHECK(dedans(encre(d.box), m->layout().tabs, 1.5f));
+                        }
+                        CHECK(labels >= 5);
+                    }
+                }
+                v.fermer();
+            }
+        }
+    }
+    // In English the tab reads in English.
+    v.taille(1280, 720);
+    v.langue("en");
+    v.p().trouves = {"dash"};
+    v.p().equipes = {"dash"};
+    v.ouvrir();
+    CHECK(v.descendre("pouv0"));
+    CHECK(v.lit("Remove"));
+    CHECK(v.lit("powers equipped"));
+    CHECK(v.lit("powers found"));
+    v.press(SDL_SCANCODE_RIGHT, SDLK_RIGHT);
+    CHECK(v.lit("Sleeping tablet"));
+    CHECK(v.lit("It is waiting somewhere in this world."));
+    v.fermer();
+    // … every power, every answer: nothing left in French (the audit of --i18n-audit, docs/I18N.md).
+    v.p().trouves = tous;
+    v.p().equipes.assign(tous.begin(), tous.begin() + 4);
+    v.ouvrir();
+    CHECK(v.descendre("pouv0"));
+    i18n::startAudit();
+    v.entree();  // « Removed: … »
+    v.entree();  // « Equipped: … »
+    for (int c = 1; c < static_cast<int>(tous.size()); ++c) {
+        if (c % kOutremondePouvoirsCols == 0) {
+            v.press(SDL_SCANCODE_DOWN, SDLK_DOWN);
+            for (int k = 0; k < kOutremondePouvoirsCols; ++k) v.press(SDL_SCANCODE_LEFT, SDLK_LEFT);
+        } else {
+            v.press(SDL_SCANCODE_RIGHT, SDLK_RIGHT);
+        }
+    }
+    v.entree();  // a fifth: refused
+    CHECK(v.lit("All your slots are taken: remove a power first."));
+    v.fermer();
+    // In the air, the change waits: said under the grid.
+    v.w().player().teleportTo(v.w().player().feet() + Vec2{0.0f, -120.0f});
+    v.app.runFrames(1);
+    const bool enLair = !v.w().player().grounded();
+    if (!enLair) std::printf("  Nova n'a pas quitté le sol : la ligne d'attente n'est pas lue\n");
+    CHECK(enLair);
+    v.ouvrir();
+    CHECK(v.descendre("pouv0"));
+    if (enLair) {
+        v.entree();
+        CHECK(v.p().pouvoirsEnAttente());
+        CHECK(v.lit("It will be done as soon as possible: feet on the ground, no power in use."));
+    }
+    const std::vector<i18n::AuditFinding> restes = i18n::auditFindings();
+    i18n::stopAudit();
+    for (const i18n::AuditFinding& f : restes) std::printf("  resté en français (%s) : « %s » → « %s » %s\n", f.reason.c_str(), f.text.c_str(), f.shown.c_str(), f.part.c_str());
+    CHECK(restes.empty());
+    v.fermer();
+}
