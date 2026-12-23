@@ -1037,3 +1037,87 @@ def epreuve_du_pouvoir(K, R, v):
         K.preuve(R, "redescendre", rebord, (bouche + 2 * s, F), pouvoirs=["dash"])
         for p in P:
             K.preuve(R, "le pied du rebord depuis " + p, p, (milieu(1, 6), F), pouvoirs=["dash"])
+
+
+def passage_retour_mur(K, R, dehors=6, dedans=6):
+    """Un mur sans prise coupe la salle du sol jusqu'à 8 tuiles du plafond : on ne le passe que par son sommet. Le dehors est
+    le côté du passage qui mène vers le Seuil ; il a ses branches contre le mur. Rend (colonne du mur, sens du dedans,
+    sommet, passages du dehors, passages du dedans) ; le mur a 2 tuiles, `dehors` et `dedans` tuiles restent réservées de part
+    et d'autre, sur toute la hauteur."""
+    L, F = K.L, R.F
+    pere = K.rooms[K.parent[R.id]]
+    P = K.passages(R)
+    vers = [n for n, (x, y) in P.items() if (n[0] == "O" and pere.x1 == R.x0) or (n[0] == "E" and pere.x0 == R.x1)
+            or (n[0] == "H" and pere.y1 == R.y0 and pere.x0 <= x < pere.x1) or (n[0] == "B" and pere.y0 == R.y1 and pere.x0 <= x < pere.x1)]
+    if not vers:
+        raise K.Impossible("aucun passage vers le Seuil")
+    sommet = R.Y0 + 8
+    places = []
+    for xm in range(R.X0 + 14, R.x1 - 15):
+        cote = lambda n: -1 if P[n][0] < xm else 1
+        so = cote(vers[0])
+        ici, la = [n for n in P if cote(n) == so], [n for n in P if cote(n) != so]
+        g, d = (dehors, dedans) if so < 0 else (dedans, dehors)
+        if la and R.free(xm - g, R.Y0, xm + 2 + d, F):
+            places.append((xm, -so, ici, la, g, d))
+    if not places:
+        raise K.Impossible("pas de place pour le mur, ou rien derrière lui")
+    xm, si, ici, la, g, d = random.choice(places)
+    K.objet(L.solid(xm, sommet, xm + 2, F, K.ROCK))["props"]["grip"] = False
+    R.take(xm - g, R.Y0, xm + 2 + d, F)
+    return xm, si, sommet, ici, la
+
+
+def passage_retour_branches(K, R, xm, sens, sommet):
+    """Des branches en quinconce contre le mur, du sol à son sommet, du côté `sens`. Rend leurs ids."""
+    L, F, ids = K.L, R.F, []
+    for k in range(1, (F - sommet - 1) // 4 + 1):
+        a = 0 if k % 2 else 2
+        x0, x1 = (xm + 2 + a, xm + 6 + a) if sens > 0 else (xm - 4 - a, xm - a)
+        ids.append(L.oneway(x0, x1, F - 4 * k, K.BRANCH))
+    return ids
+
+
+@type_de_salle(depuis=(1, 1), tension=1)
+def passage_retour(K, R, v):
+    """Un grand mur coupe la salle ; à l'aller, on grimpe par-dessus. 1 : le toboggan — au retour, un tremplin renvoie Nova
+    par-dessus le mur d'un seul bond. 2 : la grille — un levier, derrière le mur, ouvre pour de bon le passage du bas.
+    (3, 4 et 5 ne sont pas écrites : voir le rapport.)"""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F = K.L, R.F
+    xm, si, sommet, ici, la = passage_retour_mur(K, R)
+    K.fiche(R, recompense="raccourci")
+    P = K.passages(R)
+    cote = lambda sens, t: xm + 1 + sens * (1 + t)  # à t tuiles du mur, de ce côté
+    dehors, dedans = (cote(-si, 4), F), (cote(si, 4), F)
+    passage_retour_branches(K, R, xm, -si, sommet)
+    if v == 1:
+        # Le tremplin : assez fort pour passer le sommet de 3 tuiles (g = 803 px/s², le saut du jeu).
+        xr = cote(si, 2)
+        ressort = L.bounce(xr, F, power=round((2 * 803 * (F - sommet + 3) * K.T) ** 0.5))
+        K.calme(R, xr - 3, F - 5, xr + 3, F)
+        L.light(xr, F - 3, "#e08aff", 70, 0.1)
+        L.sign(cote(si, 5), F, "Ce tremplin te renvoie par-dessus le mur d'un seul bond. Dans l'autre sens, il faut grimper.")
+        K.reussie(R, ressort, "activate")
+        K.tiers(R)
+        for p in ici:
+            K.preuve(R, "l'aller, par-dessus le mur, depuis " + p, p, dedans)
+        for p in la:
+            K.preuve(R, "le retour par le tremplin depuis " + p, p, dehors, etapes=[ressort], mode="HUNDRED_PERCENT")
+    else:
+        branches = passage_retour_branches(K, R, xm, si, sommet)
+        porte = L.door(xm if si > 0 else xm + 1, F - 4, 4)
+        mur = next(o for o in L.data["objects"][::-1] if o["type"] == "solid")
+        mur["rect"][3] -= 4 * K.T  # le mur s'arrête au linteau ; sous lui, la grille et une tuile de seuil
+        xl = cote(si, 2.5)
+        levier = L.lever(xl, F, porte)
+        K.calme(R, xm - 4, F - 6, xm + 6, F)
+        L.light(xl, F - 3, "#7cf0a8", 60, 0.1)
+        L.sign(cote(-si, 3), F, "Cette grille ne s'ouvre que de l'autre côté. Grimpe par-dessus le mur : ensuite, le passage restera ouvert.")
+        K.reussie(R, levier, "activate", retirer=[porte], changer={levier: {"used": True, "oneShot": True}})
+        K.tiers(R)
+        for p in P:
+            K.preuve(R, "le levier depuis " + p, p, levier)
+        K.preuve(R, "ressortir par la grille", dedans, dehors, etapes=[levier], mode="HUNDRED_PERCENT",
+                 remplace=[(b, {"type": "decor"}) for b in branches])
