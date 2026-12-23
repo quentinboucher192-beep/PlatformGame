@@ -52,17 +52,6 @@ std::unique_ptr<Scene> makeGameScene(GameServices& g, const std::string& levelId
 
 namespace {
 
-/// The keys of the level's powers. In the Outremonde the level's start powers are the player's choice of the moment
-/// (outremonde::apply): left out, so that a key never depends on what Nova carries — the tablets in the world's order,
-/// then what was found.
-PowerKeyMap keysOfLevel(GameServices& g, LevelData& level, bool outremonde, const std::vector<std::string>& extra) {
-    std::vector<std::string> choice;
-    if (outremonde) choice.swap(level.startPowers);
-    PowerKeyMap keys = levelPowerKeys(level, g.content, g.settings.input, &g.powerKeyOverrides, extra);
-    if (outremonde) choice.swap(level.startPowers);
-    return keys;
-}
-
 /// 2.81: while an administrator replays the tutorial (PlayOptions::tutorialReplay), the music it plays is not
 /// « heard » for the Collection's jukebox (nothing of the replay is kept): the audio's hook is set aside, then given
 /// back when the last such run is gone.
@@ -1178,9 +1167,20 @@ void GameScene::finishTutorial() {
     g_.app.pushScene(makeTutorialEnd(g_));
 }
 
+LevelData GameScene::powerKeyLevel() const {
+    if (!opt_.outremonde || !opt_.level) return level_;
+    // The start powers of level_ are the player's choice of the moment and its tablets only those not yet found
+    // (outremonde::apply): on either, a key would depend on what Nova carries or has found so far.
+    LevelData built = *opt_.level;
+    built.startPowers.clear();
+    std::erase_if(built.objects, [](const LevelObject& o) { return o.type != "power_unlock"; });  // all the keys need of it
+    return built;
+}
+
 void GameScene::refreshPowerKeys() {
     if (!world_) return;
-    powerKeys_ = keysOfLevel(g_, level_, opt_.outremonde, powerKeyExtra_);
+    powerKeys_ = opt_.outremonde ? levelPowerKeys(powerKeyLevel(), g_.content, g_.settings.input, &g_.powerKeyOverrides, powerKeyExtra_)
+                                  : levelPowerKeys(level_, g_.content, g_.settings.input, &g_.powerKeyOverrides, powerKeyExtra_);
     syncPowerKeys();
 }
 
@@ -1213,7 +1213,8 @@ void GameScene::syncPowerKeys() {
     std::vector<std::string> missing = applyPowerSlotKeys(g_.app.input(), world_->player(), powerKeys_);
     if (missing.empty()) return;
     powerKeyExtra_.insert(powerKeyExtra_.end(), missing.begin(), missing.end());
-    powerKeys_ = keysOfLevel(g_, level_, opt_.outremonde, powerKeyExtra_);
+    powerKeys_ = opt_.outremonde ? levelPowerKeys(powerKeyLevel(), g_.content, g_.settings.input, &g_.powerKeyOverrides, powerKeyExtra_)
+                                  : levelPowerKeys(level_, g_.content, g_.settings.input, &g_.powerKeyOverrides, powerKeyExtra_);
     applyPowerSlotKeys(g_.app.input(), world_->player(), powerKeys_);
 }
 

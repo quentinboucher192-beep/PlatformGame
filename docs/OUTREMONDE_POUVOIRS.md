@@ -21,7 +21,7 @@
   des emplacements libres ; un appui dans l'onglet l'équipe.
 - **Règles, après relecture contradictoire** : un pouvoir retiré puis remis avant le sol n'attend rien (Nova porte déjà le choix, dans
   son ordre) ; la recharge d'un pouvoir retiré est gardée en secondes restantes et ne descend pas pendant que Nova est morte ou
-  réapparaît (elle descend encore pendant un arrêt sur image, quelques dixièmes de seconde au plus) ; à dos de monture, un pouvoir
+  réapparaît ; à dos de monture, un pouvoir
   « actif » ne retient pas le changement ; un pouvoir donné par le monde lui-même (événement, essai qui le prête) est adopté comme
   trouvé et choisi pour la visite ; l'indice du mur ne parle pas quand le Dash est déjà choisi et attend le sol ; une clé `equipped`
   d'une version plus récente garde les pouvoirs que ce monde ne donne pas.
@@ -29,11 +29,16 @@
   ne reste pas sur Nova) ; la recharge d'un pouvoir retiré ne descend plus pendant un arrêt sur image (`GameWorld::frozenStep()`) ;
   `Partie` compare à chaque pas ce que Nova porte à ce qu'elle portait à la fin du pas précédent : ce que le monde DONNE (un pouvoir
   trouvé puis retiré compris) entre dans le choix, ce que le monde REPREND en sort, et n'est plus « trouvé » si seule la main du monde
-  l'avait donné (un prêt) ; les touches se résolvent sans les pouvoirs de départ du niveau (qui sont le choix du joueur) : tablettes
-  dans l'ordre du monde, puis ordre de découverte — une touche ne dépend plus de ce que Nova porte ; à l'écriture, un pouvoir d'une
-  version plus récente garde dans `equipped` la place qu'il y avait. Limite connue : la liste des prêts (`Partie::pretes_`) n'est pas
-  sauvegardée — un prêt en cours au moment d'une écriture serait noté comme trouvé ; rien dans le jeu ne reprend un pouvoir
-  aujourd'hui (l'essai de l'Antichambre n'écrit jamais la vraie sauvegarde).
+  l'avait donné (un prêt) ; les touches se résolvent sur le monde TEL QUE CONSTRUIT (`GameScene::powerKeyLevel()` :
+  toutes les tablettes, trouvées ou non, dans l'ordre du monde, sans pouvoirs de départ — ceux du niveau joué sont le choix du joueur,
+  et ses tablettes seulement celles qui restent à trouver), puis ordre de découverte : une touche ne dépend ni de ce que Nova porte
+  ni de ce qu'elle a déjà trouvé, et « Touches de ce niveau » reçoit ce même niveau, donc dit ce que le jeu fait ; à l'écriture, un
+  pouvoir d'une version plus récente garde dans `equipped` la place qu'il y avait. Limites connues : un pouvoir donné par le monde
+  lui-même ne vaut que pour la visite — il n'est pas écrit dans `powers`, et le chargement suivant (une chute comprise) l'oublie ; la
+  fin d'un prêt n'est vue que tant que Nova PORTE le pouvoir (un prêt rangé dans l'onglet puis repris par le monde reste dans
+  `trouves` et `pretes_` ; un pouvoir redonné pendant un retrait en attente est ignoré). Rien de cela n'est atteignable aujourd'hui
+  (aucun `givePower` dans le monde, rien ne reprend un pouvoir) : la première règle qui reprendra un pouvoir devra appeler une
+  fonction explicite de `Partie`.
 - **Tablettes du monde** : trois aujourd'hui (Onde énergétique, Dash, Triple saut), plus deux comme à l'écriture de la conception.
 
 
