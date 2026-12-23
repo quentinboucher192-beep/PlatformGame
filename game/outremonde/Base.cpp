@@ -57,6 +57,7 @@ Json EtatBase::toJson() const {
     j["meubles"] = std::move(list);
     j["lie"] = lie.toJson();
     if (dort) j["lit"] = true;
+    if (vue) j["vu"] = true;
     if (!trophees.empty()) j["trophees"] = trophees;
     return j;
 }
@@ -114,11 +115,12 @@ EtatBase EtatBase::fromJson(const Json& j) {
                 e.trophees.push_back(k.get<std::string>());
     // The keys of a later version, kept too (small ones: a file changed by hand does not grow the save).
     for (auto it = j.begin(); it != j.end(); ++it) {
-        static const char* const known[] = {"version", "niveau", "meubles", "lie", "lit", "trophees"};
+        static const char* const known[] = {"version", "niveau", "meubles", "lie", "lit", "trophees", "vu"};
         if (std::any_of(std::begin(known), std::end(known), [&](const char* k) { return it.key() == k; })) continue;
         if (it.key().size() > 32 || e.autres.size() >= 16 || it.value().dump().size() > kInconnuOctets) continue;
         e.autres[it.key()] = it.value();
     }
+    if (const Json seen = jfield(j, "vu"); seen.is_boolean()) e.vue = seen.get<bool>();
     // Asleep only in a bed that is there.
     const Json bed = jfield(j, "lit");
     e.dort = bed.is_boolean() && bed.get<bool>() && std::any_of(e.meubles.begin(), e.meubles.end(), [](const Pose& p) { return meuble(p.id)->usage == Usage::Lit; });
@@ -244,6 +246,22 @@ Rect Base::rect(const Pose& p) const {
 
 bool Base::surPlace(const GameWorld& w) const {
     return placee_ && w.player().alive() && terrain().expanded(kAutour).intersects(w.player().box);
+}
+
+namespace {
+const char* const kAccueil = "Ta base : achète des meubles à La Brocante, juste à droite, puis pose-les ici avec « Aménager ».";
+}
+
+void Base::taire(GameWorld& w) {
+    std::erase_if(w.messages(), [](const WorldMessage& m) { return m.text == kAccueil; });
+}
+
+void Base::accueillir(GameWorld& w) {
+    if (etat.vue) return;
+    etat.vue = true;
+    partie_.marquer();
+    // (a plot already furnished — a save of before this sentence — needs no telling)
+    if (etat.meubles.empty()) w.hint(kAccueil, 8.0f);
 }
 
 void Base::dire(GameWorld& w, const std::string& text, bool bulle) {

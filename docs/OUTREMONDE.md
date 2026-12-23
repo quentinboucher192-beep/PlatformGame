@@ -935,6 +935,9 @@ trappe, les vend.
 * **Le terrain** : une grille de cases de 24 pixels, 8 × 4 au départ, 16 × 7 au plus (cinq tailles ; l'agrandissement
   par un plan de la base, donné par chaque gardien vaincu). Ses dalles et sa borne montrent
   jusqu'où il va.
+* **Premier passage** : la première fois que Nova marche sur son terrain, une phrase dit à quoi il sert (« Ta base :
+  achète des meubles à La Brocante, juste à droite, puis pose-les ici avec « Aménager ». »). Elle n'est dite qu'une
+  fois (clé `vu` de la base, écrite aussitôt), et jamais sur un terrain déjà meublé.
 * **Aménager** : Interagir sur le terrain (là où aucun meuble ne s'utilise) ouvre l'écran de pose, le monde attend
   dessous. À la **borne** (le bout droit du terrain), c'est toujours « Aménager », même devant un meuble : un sol
   rempli de meubles utiles (fontaine, lit, vitrine, deux coffres : les 8 cases du départ) garde ainsi son entrée. **Haut tenu**, un objet rapide choisi et sans meuble devant Nova, la main s'efface : Haut + Interagir reste
