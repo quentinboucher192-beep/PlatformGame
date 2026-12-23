@@ -369,7 +369,8 @@ std::string LevelEditorScene::freeLevelId(const std::string& base, int* number, 
     };
     const auto taken = [&](const std::string& s) {
         const int d = docOf(s);
-        return FileUtil::slugify(s) != s || g_.content.levelIdExists(s) || (d >= 0 && d != closingDoc) ||
+        // (« con », « nul », « com1 »… are Windows' own: no file can bear them)
+        return FileUtil::slugify(s) != s || !Paths::isSafeRelative(s + ".json") || g_.content.levelIdExists(s) || (d >= 0 && d != closingDoc) ||
                FileUtil::exists(Paths::userLevelsDir() / (s + ".json")) || (skipAutosave && FileUtil::exists(Paths::autosaveDir() / (s + ".json")));
     };
     int n = 1;

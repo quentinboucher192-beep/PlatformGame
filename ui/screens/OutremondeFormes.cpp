@@ -38,7 +38,10 @@ constexpr Color kInkRed{150, 30, 62, 255};
 
 /// The scroll of the forms (tools/assetgen/environment/outremonde_parchemin_art.py), read once.
 struct Scroll {
-    TexturePtr tex;
+    // Not owned: the resources of the Application that plays and the HUD that draws hold it. A static that owned it
+    // would free it after its renderer (two Applications in one process: the tests).
+    std::weak_ptr<Texture> held;
+    const Texture* tex = nullptr;  // the one of the HUD that is drawing (FormesHud::draw sets it; it holds it)
     std::map<std::string, Rect> frames;
     bool ok() const { return tex && frames.size() >= 14; }
     const Rect& at(const char* name) const {
@@ -81,13 +84,19 @@ constexpr int kMouseWait = 120;       // steps: a second
 
 float FormesHud::petit(const UIContext& ui) { return std::max(13.0f, 11.5f / ui.s(1.0f)); }
 float FormesHud::courant(const UIContext& ui) { return std::max(16.0f, 11.5f / ui.s(1.0f)); }
-const Texture* FormesHud::scrollTexture() { return scroll().tex.get(); }
+const Texture* FormesHud::scrollTexture() { return scroll().held.lock().get(); }
+
+void FormesHud::setSheets(const outremonde::FormeSheets& s) {
+    sheets_ = s;
+    scrollTex_ = scroll().held.lock();
+}
 
 outremonde::FormeSheets FormesHud::loadSheets(ResourceManager& res) {
     outremonde::FormeSheets sheets{};
     {  // At each visit: the texture is the resources' of the Application that plays (never one of a closed window).
         Scroll& sc = scroll();
-        sc.tex = res.texture("sprites/objects/outremonde_parchemin.png");
+        sc.held = res.texture("sprites/objects/outremonde_parchemin.png");
+        sc.tex = nullptr;
         sc.frames.clear();
         if (auto j = res.json("sprites/objects/outremonde_parchemin.json"); j && j->contains("frames") && (*j)["frames"].is_object())
             for (auto& [k, v] : (*j)["frames"].items())
@@ -109,6 +118,9 @@ InputFrame FormesHud::frame(InputFrame f, const PlayerInput& in, const Player& p
     const outremonde::FormeState& fs = p.formes();
     const bool open = fs.wheel;
     aim_ = outremonde::wheelPoint(in.move.x, in.move.y);
+    // A direction pointed: the pointer left on a disc says nothing more until the mouse moves again (draw()).
+    if (!open) keysAimed_ = false;
+    else if (aim_ != Forme::Nova) keysAimed_ = true;
     // The direction of a form in this frame; Nova: none, and Form pressed again when another form is still pointed.
     const auto point = [&](Forme to) {
         const Vec2 d = formeInfo(to).dir;
@@ -154,8 +166,9 @@ InputFrame FormesHud::frame(InputFrame f, const PlayerInput& in, const Player& p
         if (!open) f.pressed |= bit;
     }
     // The form under the pointer is the one pointed (Form let go, or a click, takes it) — unless a direction is
-    // held: the keyboard and the gamepad win over a pointer left on a disc.
-    if (open && hover_ >= 0 && aim_ == Forme::Nova && fs.owns(static_cast<Forme>(hover_))) point(static_cast<Forme>(hover_));
+    // held or was the last to point: the keyboard and the gamepad win over a pointer left on a disc (a direction
+    // let go a step before the key would give the hand back to it).
+    if (open && hover_ >= 0 && aim_ == Forme::Nova && !keysAimed_ && fs.owns(static_cast<Forme>(hover_))) point(static_cast<Forme>(hover_));
     return f;
 }
 
@@ -224,7 +237,7 @@ FormesHud::Layout FormesHud::layout(UIContext& ui, Forme shown, bool owned, cons
     const float padX = l.zoom * 20.0f + ui.s(6), roll = l.zoom * 16.0f;
     const float textW = std::min(W - ui.s(16) - padX * 2.0f, std::max(ring * 2.0f + l.cell * 2.6f, ui.s(520)));
     const std::string title = "FORMES DE NOVA";
-    l.titleFont = ui.fitFont(title, FontFace::Bold, 20.0f, textW);
+    l.titleFont = ui.fitFont(title, FontFace::Bold, std::max(20.0f, 11.5f / ui.s(1.0f)), textW);
     const float titleH = ui.text().measure(title, FontFace::Bold, ui.s(l.titleFont)).y;
     const std::string name = nameOf(shown, owned);
     l.nameFont = ui.fitFont(name, FontFace::Bold, 24.0f, textW);
@@ -304,6 +317,7 @@ void FormesHud::drawForme(UIContext& ui, Forme f, Vec2 c, float radius, bool own
 
 void FormesHud::draw(UIContext& ui, const Player& p, const std::vector<Rect>& taken, bool allowed, bool badgeShown) {
     time_ += ui.dt();
+    scroll().tex = scrollTex_.get();  // this HUD's parchment, for what it draws below
     badge_ = {};
     panel_ = {};
     wheelShown_ = false;
@@ -324,6 +338,7 @@ void FormesHud::draw(UIContext& ui, const Player& p, const std::vector<Rect>& ta
         if (in.mouseMovedThisFrame() || in.mousePos() != lastMouse_ || in.mousePressed(1)) {
             lastMouse_ = in.mousePos();
             pointer_ = kPointerShow;
+            mouseMoved();  // its pointer counts again
         } else {
             pointer_ = std::max(0.0f, pointer_ - ui.dt());
         }
@@ -398,7 +413,7 @@ void FormesHud::draw(UIContext& ui, const Player& p, const std::vector<Rect>& ta
         for (int i = 0; i < kFormes; ++i)
             if (distance(ui.input().mousePos(), l.at[static_cast<size_t>(i)]) <= l.cell) hoveredForme = i;
     // (A direction held wins over the pointer: what is shown is what the frames point.)
-    if (hoveredForme >= 0 && aim_ == Forme::Nova && static_cast<Forme>(hoveredForme) != shown) {
+    if (hoveredForme >= 0 && aim_ == Forme::Nova && !keysAimed_ && static_cast<Forme>(hoveredForme) != shown) {
         shown = static_cast<Forme>(hoveredForme);
         l = layout(ui, shown, fs.owns(shown), keys);
     }

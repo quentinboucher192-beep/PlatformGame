@@ -584,7 +584,9 @@ accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est do
   À la souris : cliquer la pastille « Forme » en bas de l'écran, puis la forme voulue (le centre : Nova) ;
   cliquer ailleurs (papyrus compris), ou recliquer la pastille, referme la roue sans rien changer. Touche tenue, la forme
   sous le pointeur est celle que prend le relâchement — sauf si une direction est tenue : le clavier et la manette
-  l'emportent sur un pointeur resté posé sur un disque (ou sur le centre). Le pointeur de la souris, caché pendant une visite, se
+  l'emportent sur un pointeur resté posé sur un disque (ou sur le centre), et dès qu'une direction a pointé, ce
+  pointeur ne dit plus rien tant que la souris n'a pas bougé de nouveau (une direction lâchée un pas avant la touche
+  ne lui rend pas la main). Le pointeur de la souris, caché pendant une visite, se
   montre roue ouverte et 2,5 s après un mouvement de souris dès qu'une forme est possédée.
 * La roue et la pastille n'apparaissent qu'une fois la première forme gagnée.
 * La roue est un **papyrus de l'Outremonde** déroulé entre deux rouleaux à cristaux : fibres tissées, bords
@@ -608,13 +610,14 @@ accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est do
   évitent la pastille, comme la bannière d'une invitation. La pastille, elle, ne bouge pas pour une flèche qui
   passe près d'elle (c'est la flèche qui s'écarte).
 * Aucun texte de la pastille ni de la roue sous 11,5 px à l'écran, quelle que soit la fenêtre (`FormesHud::petit`,
-  `FormesHud::courant`) : à 1280×720 les lignes sont agrandies, la pastille et le papyrus avec elles.
+  `FormesHud::courant`, et le titre « FORMES DE NOVA » qui demande plus que ses 20 unités en 960×540) : à 1280×720
+  les lignes sont agrandies, la pastille et le papyrus avec elles.
 * L'objet rapide (Haut + Interagir) ne part pas roue ouverte.
 * Une forme gagnée s'annonce par un titre, jamais par-dessus un autre (« VAINCU », le nom d'une région) : il
   attend sa fin. Un gardien déjà vaincu avant que sa forme existe : annoncée à l'arrivée (l'annonce attend que les messages
   soient affichés). Ce qui reste à annoncer est dans la sauvegarde (`formes.annonce`, liste facultative, effacée quand
   le titre est montré) : une vie perdue pendant « VAINCU », ou le jeu quitté avant le titre, et la visite suivante
-  l'annonce.
+  l'annonce. Le titre n'est jamais montré à une Nova qui tombe (le monde se joue encore pendant sa chute).
 * **Le changement se voit** (0,42 s, affichage seul, la simulation change de forme d'un coup) : la forme quittée
   se ramasse en boule de lumière, la nouvelle s'en déplie en dépassant un peu sa taille avant de s'y poser.
 * **Une forme garde les pouvoirs et les montures de Nova.** Seule la Géante ne monte aucune créature
@@ -689,7 +692,8 @@ Déclarés par `outremonde::declarerFormes` à côté de ceux de l'étape 2 (`En
 de `ObjectTypes` et de `server/src/objectTypes.json` : aucun niveau de joueur ne peut en contenir, et un jeu de mêmes
 règles qui ne les connaît pas ne rencontre jamais un monde différent. Le serveur refuse un niveau de la communauté dont
 le fichier, édité à la main, en contient un (`crevice`, `wire`, `soft_earth` ou un type `om_*` :
-`server/src/community.ts`, « ce niveau contient un objet réservé à l'Outremonde »). Dans un niveau ordinaire, où Nova n'a aucune
+`server/src/community.ts`, `uploadPackage`, « ce niveau contient un objet réservé à l'Outremonde » — à l'envoi seulement :
+`inspectPackage`, qui relit aussi les paquets déjà publiés, n'en dit rien). Dans un niveau ordinaire, où Nova n'a aucune
 forme, ce seraient un mur, rien du tout et un bloc plein. Le détecteur de chemins (`LevelAnalyzer`) compte la fissure
 et la terre meuble comme des murs et ignore le fil : il mesure les chemins de Nova elle-même. Un `crevice` plus haut
 que large se dessine debout ; `soft_earth` se découpe en cases de 16 px.
@@ -721,8 +725,8 @@ lui-même ; Mini ×4 et Foreuse : les mêmes pixels affinés (escaliers arrondis
   enregistrée (pas de classement) ; le jour où elle le serait, le masque de `ReplayData` devra s'élargir.
 * Les touches des pouvoirs : dans l'Outremonde, « Roue des formes » compte parmi les commandes réservées
   (`powerKeyScope`) — un pouvoir réglé sur sa touche n'en a pas, et l'écran des touches dit « la commande l'emporte ».
-  À chaque arrivée, un message nomme ce pouvoir et renvoie à « Pause › Touches de ce niveau »
-  (`GameScene::outremondeKeysAvis`) ; les touches que le jeu propose ne tombent jamais sur celles de la roue.
+  À chaque arrivée, un message nomme ce pouvoir — s'il est trouvé, et pour l'appareil en main (clavier ou manette) —
+  et renvoie à « Pause › Touches de ce niveau » (`GameScene::outremondeKeysAvis`) ; les touches que le jeu propose ne tombent jamais sur celles de la roue.
 * Un cœur de cristal pris au-delà des dix (les deux derrière les tuyaux, une fois les sept autres pris) donne
   une vie, avec son message (`Partie::regleCoeurs`, comme quatre fragments).
 * Une sauvegarde ne possède que les formes qu'une salle du monde donne (`formesOffered`) : « foreuse » écrit à la

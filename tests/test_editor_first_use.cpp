@@ -41,6 +41,15 @@ void key(SDL_Scancode sc, SDL_Keycode k) {
     SDL_PushEvent(&up);
 }
 
+void hold(SDL_Scancode sc, SDL_Keycode k, bool down) {
+    SDL_Event e{};
+    e.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+    e.key.scancode = sc;
+    e.key.key = k;
+    e.key.down = down;
+    SDL_PushEvent(&e);
+}
+
 void pad(SDL_GamepadButton b) {
     SDL_Event down{};
     down.type = SDL_EVENT_GAMEPAD_BUTTON_DOWN;
@@ -390,6 +399,11 @@ void firstUse(int width, int height, Language lang) {
                 CHECK(g.content.level(one) != nullptr && g.content.level(two) != nullptr);
             }
 
+            // ---- A name that Windows keeps for itself (« Con », « Nul »…): the level gets a file it can have.
+            while (scene->tabCount() > 2) scene->closeNowForTest(scene->tabCount() - 1);
+            CHECK(scene->createForTest("", "Con") && level().id.rfind("con_", 0) == 0 && level().name == "Con");  // (« con_2 », or the next one free)
+            CHECK(!scene->createForTest("nul", "Autre") && !scene->newErrorForTest().empty());
+
             // ---- The last tab closed: an untitled level in its place; closed again, the same id (the tab being closed
             // no longer holds it: « Nouveau niveau 2 » did not become « 3 », then « 2 » again).
             while (scene->tabCount() > 1) scene->closeNowForTest(scene->tabCount() - 1);
@@ -400,6 +414,36 @@ void firstUse(int width, int height, Language lang) {
             scene->closeNowForTest(0);
             app.runFrames(2);
             CHECK(level().id == lastId);
+
+            // ---- The arrows go where the keyboard is: the view while the mouse is over it (no button takes them);
+            // a button reached with the keyboard keeps them (the view stays still); Échap hands them back to the view.
+            // (A key held is read from the system, which no test can press: the view says whether it listens.)
+            const auto right = [&] {
+                key(SDL_SCANCODE_RIGHT, SDLK_RIGHT);
+                app.runFrames(2);
+                return scene->viewPansForTest();
+            };
+            key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);  // (whatever was selected or being placed is given up first)
+            app.runFrames(2);
+            key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+            app.runFrames(2);
+            motion(scene->viewportForTest().center(), false);
+            app.runFrames(2);
+            CHECK(scene->viewKeysForTest() && !g.ui.hasFocus());
+            CHECK(right());
+            CHECK(!g.ui.hasFocus());
+            key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);  // nothing left to give up: the arrows go to the panels
+            app.runFrames(2);
+            CHECK(!scene->viewKeysForTest());
+            right();  // the first press takes a button
+            CHECK(g.ui.hasFocus());
+            CHECK(!right());
+            CHECK(g.ui.hasFocus());
+            key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+            app.runFrames(2);
+            CHECK(scene->viewKeysForTest() && !g.ui.hasFocus());
+            CHECK(right());
+            CHECK(!g.ui.hasFocus());
         }
         app.popScene();
     }
