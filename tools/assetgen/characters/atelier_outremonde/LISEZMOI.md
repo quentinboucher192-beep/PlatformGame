@@ -63,3 +63,13 @@ Matériel de travail pour dessiner et brancher une région du bestiaire de l'Out
     script, puis retouchée ; la planche de contact (`--contact <dossier>`) sert de preuve.
 - **Intégration : plus tard**, après celle des Lacs du dessous (les deux touchent les mêmes
   fichiers : définitions, planche de tirs, noms, traductions, comptes des tests).
+
+## Les Racines suspendues, deuxième vague « à rôle » — où en est-on
+
+- **Conception : faite** (version 3) : `racines_roles/conception.json`, `racines_roles/fiches/` (Baliveau,
+  Couvain, Greffon, Cupule, Ombelle, Volubile, Tuteur, Aubier ; deux boss de salle, L'Écorcé et L'Épervière ;
+  `_style.md`, `_projectiles.md`, `_monde.md` : tout ce que l'intégration devra toucher) et les ombres dans
+  `racines_roles/apercus/`. Des esquisses, rien n'a été joué.
+- **Kit et dessins : à faire**, avec les mêmes règles que la Cité (module neuf `om_kit_racines2.py`,
+  scripts dormants, planche de tirs `tools/assetgen/outremonde_projectiles_racines_roles.py`).
+- **Intégration : plus tard**, chaque définition dans la livraison où une salle la pose (`_monde.md`, B).
