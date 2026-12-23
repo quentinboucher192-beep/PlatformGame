@@ -457,38 +457,52 @@ d'écrire le voyage, sur le monde livré et sur deux mondes d'essai fabriqués p
 (`SDL_VIDEODRIVER=offscreen`, rendu logiciel, 1920 × 1080), dans le conteneur Linux de la session de développement. Les valeurs sont des
 ordres de grandeur : un PC de joueur a une vraie carte graphique, mais souvent un processeur plus lent.
 
-| Monde | Salles | Objets | Fichier | Lecture du fichier | L'image de la relance | dont `formesEarned` | le reste |
-|---|---|---|---|---|---|---|---|
-| livré (2.197) | 65 | 3 445 | 0,8 Mo | 16 à 25 ms | 93 à 107 ms (une image ordinaire : 45 à 50 ms) | non isolé | environ 50 ms en tout |
-| essai | 965 | 56 815 | 13,8 Mo | 270 à 470 ms | **2,1 à 3,2 s** | 1,6 à 2,4 s | environ 0,35 s |
-| essai | 4 200 | 249 935 | 60,8 Mo | 1,5 s | **41 à 49 s** | 43 à 46 s | environ 1,7 s |
+| Monde | Salles | Objets | Fichier | L'image de la relance, **avant** | dont `formesEarned` | L'image de la relance, **après** |
+|---|---|---|---|---|---|---|
+| livré (2.197) | 65 | 3 445 | 0,8 Mo | 93 à 107 ms (une image ordinaire : 45 à 50 ms) | non isolé | 85 à 97 ms |
+| essai | 965 | 56 815 | 13,8 Mo | **2,1 à 3,2 s** | 1,6 à 2,4 s | **0,58 à 0,73 s** |
+| essai | 4 200 | 249 935 | 60,8 Mo | **41 à 49 s** | 43 à 46 s | **2,8 à 3,6 s** |
+
+« Avant » : l'arbre de la 2.197 avec le voyage. « Après » : le même, une fois fusionné le socle du lot « grand monde »,
+qui lit le tableau des salles en place (voir ci-dessous). Dix relances par monde et par colonne (sauvegarde neuve, puis
+toutes salles visitées : même durée).
+
+| Monde | Lire le fichier du monde (JSON seul / niveau entier) | Mémoire au pic du banc | Écrire `outremonde.json` (tout visité) | Sa taille | Le relire |
+|---|---|---|---|---|---|
+| 65 salles | 12 ms / 17 à 25 ms | 255 Mo | moins de 1 ms | 0,02 Mo | 1 ms |
+| 965 salles | 125 ms / 335 à 470 ms | 682 Mo (901 Mo avant) | 5 à 6 ms | 0,32 Mo | 6 à 9 ms |
+| 4 200 salles | 0,7 s / 1,5 à 1,8 s | 2 145 Mo | 26 à 37 ms | 1,5 Mo | 46 à 68 ms |
+
+La sauvegarde mesurée est celle d'une partie qui a tout visité : toutes les salles, un objet du monde sur trois « pris »
+(plus qu'un monde n'en garde vraiment), une balise par salle, toute la carte vue. La mémoire est celle du processus
+entier du banc (deux entrées et dix relances, sans carte graphique : les textures sont en mémoire vive).
 
 Ce que la mesure dit :
 
-* **Le critère de 2 s à 965 salles n'est pas tenu** (2,1 à 3,2 s, cinq relances, sauvegarde neuve puis toutes salles
-  visitées : même durée). Le voyage se livre pour le monde actuel, où il coûte ce que coûte une Pierre de retour
-  (une image d'un dixième de seconde sous le fondu) ; **accélérer la relance est un préalable au grand monde**.
-* **Presque tout le temps vient d'une seule fonction, qui n'est pas du voyage** : `outremonde::formesEarned`
-  (`game/outremonde/FormesMonde.cpp`), appelée à chaque départ de visite, demande pour chaque salle
-  `formeOfRoom` (`game/outremonde/Formes.cpp`), qui **recopie tout le tableau des salles** du monde avant d'y chercher
-  la sienne (`const Json rooms = jfield(…)` rend une copie), puis parcourt tous les objets. Le coût croît comme le
-  carré du nombre de salles : invisible à 65 salles, 2 s à 965, 43 s à 4 200. Lire le tableau une fois
-  (une référence, ou la forme gardée dans `outremonde::Room`) le ramène à presque rien ; `formesOffered` fait la même
-  copie, une fois.
-* **Le reste croît comme le monde** : environ 0,35 s à 965 salles et 1,7 s à 4 200, dont la construction du monde
-  (`GameWorld::load`, 0,18 s puis 1,0 à 1,3 s), la copie du niveau tel que bâti (`level_ = *opt_.level`, 17 puis
-  60 à 80 ms), `outremondePrepare` (17 puis 75 à 100 ms) et la fin de `GameScene::onEnter` (HUD, parcours : 70 puis
-  180 ms). Une fois la copie quadratique retirée, la relance à 4 200 salles tiendrait donc **autour de 2 s** sur cette
-  machine : à la limite du critère, à remesurer sur le monde réel avant de s'y fier.
+* **Le critère de 2 s à 965 salles n'était pas tenu avant la correction** (2,1 à 3,2 s), **et l'est après** (0,58 à
+  0,73 s), à cause d'une fonction étrangère au voyage. À 4 200 salles la relance reste au-dessus (2,8 à 3,6 s) : le
+  voyage se livre pour le monde actuel, où il coûte ce que coûte une Pierre de retour (une image d'un dixième de
+  seconde sous le fondu), et **la relance à 4 200 salles reste à accélérer avant le grand monde**.
+* **Avant, presque tout le temps venait d'une seule fonction** : `outremonde::formesEarned`
+  (`game/outremonde/FormesMonde.cpp`), appelée à chaque départ de visite, demandait pour chaque salle `formeOfRoom`
+  (`game/outremonde/Formes.cpp`), qui **recopiait tout le tableau des salles** du monde avant d'y chercher la sienne
+  (`jfield` rend une copie). Le coût croissait comme le carré du nombre de salles : invisible à 65 salles, 2 s à 965,
+  43 s à 4 200. Le lot « grand monde » lit maintenant ce tableau en place.
+* **Le reste croît comme le monde** : à 4 200 salles, « Chargement du niveau » prend 2,0 à 2,6 s, dont la construction
+  du monde (`GameWorld::load`, 1,0 à 1,3 s mesurés avant la correction), la copie du niveau tel que bâti
+  (`level_ = *opt_.level`, 60 à 80 ms), `outremondePrepare` (75 à 100 ms) et la fin de `GameScene::onEnter` (HUD,
+  parcours : 180 ms). Le fichier du monde n'est pas relu à une relance (le niveau bâti est gardé en mémoire) : ses
+  1,5 à 1,8 s ne comptent qu'à l'entrée dans L'Outremonde.
+* **La sauvegarde ne pèse rien** : 26 à 37 ms et 1,5 Mo à 4 200 salles, tout visité.
 * **Deux limites arrêtent un grand monde avant la relance** : le moteur refuse un niveau de plus de 50 000 objets
   (« trop d'objets », `LevelData::fromJson`) — le monde de 965 salles en a 56 815, la limite a été levée le temps de
   la mesure, puis remise — ; et à 4 200 salles le terrain ne se cuit plus (« Terrain layer 'terrain' too large to
   bake », une erreur au journal à chaque relance). Le générateur, lui, refuse une région de plus de 150 salles qui
   n'a pas 18 types de salles (règles 5 et 6), ce qu'aucune région d'aujourd'hui n'a : la règle a été levée dans la
-  copie.
-* **Une image ordinaire** coûte, sans carte graphique, 45 à 50 ms à 65 salles, 73 ms à 965 et 167 ms à 4 200 : le
-  dessin et la simulation parcourent encore tout le monde (c'est le sujet du lot « grand monde », pas du voyage).
-* Lire la sauvegarde du réseau des balises (`Partie::lireReseau`, écrit pour le voyage) coûte 18 ms à 4 200 salles.
+  copie, et rien d'autre.
+* **Une image ordinaire** coûte, sans carte graphique, 45 à 50 ms à 65 salles, 67 à 73 ms à 965 et 118 à 167 ms à
+  4 200 : le dessin et la simulation parcourent encore tout le monde (c'est le sujet du lot « grand monde »).
+* Lire le réseau des balises (`Partie::lireReseau`, écrit pour le voyage) coûte 18 ms à 4 200 salles.
 
 **Refaire la mesure.** Rien de cette mesure n'est dans le jeu : les chronomètres posés dans `GameScene` le temps de
 la mesure ont été retirés, et les mondes d'essai ne sont pas dans le dépôt. Deux fichiers de `tools/perf` les refont
@@ -498,7 +512,8 @@ la mesure ont été retirés, et les mondes d'essai ne sont pas dans le dépôt.
 # 1. Un monde d'essai hors du dépôt (965 salles : 30 s et 14 Mo ; 4 200 salles : 8 min et 61 Mo). La copie du générateur
 #    n'écarte qu'une règle : celle qui refuse une région de plus de 150 salles sans 18 types de salles.
 python3 tools/perf/outremonde_grand_monde.py . /tmp/monde965 965
-# 2. Le banc, compilé dans cosmic_tests, puis lancé depuis le dossier du monde d'essai (il lit ses données : bin/..).
+# 2. Le banc, compilé dans cosmic_tests (pour un monde de plus de 50 000 objets, lever le temps de la mesure la limite
+#    « trop d'objets » de game/levels/LevelData.cpp), puis lancé depuis le dossier du monde d'essai (il lit ses données : bin/..).
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCOSMIC_EXTRA_TESTS_DIR=$PWD/tools/perf && cmake --build build
 mkdir -p /tmp/monde965/bin && cp build/bin/cosmic_tests /tmp/monde965/bin/
 (cd /tmp/monde965 && SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./bin/cosmic_tests "lot0")
