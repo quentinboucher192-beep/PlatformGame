@@ -26,14 +26,26 @@ using outremonde::Role;
 using outremonde::Worker;
 
 namespace {
-/// A sentence of the game with a companion's name in it (its first slot): the sentence in the language in use, the name as
-/// its player wrote it — never translated (« Clé » is not « Key »). Translated with a number in the name's place (a part
-/// every model accepts), the name put back, then drawn as it stands (i18n::keep).
+/// A sentence of the game with a companion's name in it (its first slot): the model in the language in use, the name as
+/// its player wrote it — never translated (« Clé » is not « Key ») —, each other text translated whole, by itself (cut
+/// with the rest, « Crache des braises sur l'ennemi… » read « … sur … » as a model). The model is translated with a
+/// number in each slot (a part every model accepts), then the slots are filled; drawn as it stands (i18n::keep).
+[[maybe_unused]] std::string slotText(const std::string& s) { return i18n::tr(s); }
+std::string slotText(const char* s) { return i18n::tr(s); }
+std::string slotText(int n) { return std::to_string(n); }
+
 template <class... A>
 std::string say(std::string_view model, const std::string& name, const A&... a) {
-    static const std::string stand = "90817263";
-    std::string out = i18n::tr(std::vformat(model, std::make_format_args(stand, a...)));
-    if (const size_t at = out.find(stand); at != std::string::npos) out.replace(at, stand.size(), name);
+    const std::vector<std::string> parts{name, slotText(a)...};
+    std::string fr(model);
+    const auto stand = [](size_t i) { return std::to_string(90817260 + i); };
+    for (size_t i = 0; i < parts.size(); ++i) {
+        const std::string slot = "{" + std::to_string(i) + "}";
+        if (const size_t at = fr.find(slot); at != std::string::npos) fr.replace(at, slot.size(), stand(i));
+    }
+    std::string out = i18n::tr(fr);
+    for (size_t i = 0; i < parts.size(); ++i)
+        if (const size_t at = out.find(stand(i)); at != std::string::npos) out.replace(at, stand(i).size(), parts[i]);
     return i18n::keep(std::move(out));
 }
 
@@ -92,7 +104,11 @@ void OutremondeCompanions::start(GameWorld& w, const Companion& c, bool shown, o
     w.blowGuard = [this, &w](Player& p, const DamageInfo& d) { return roles_.guard(w, p, d); };
     const Worker& k = roles_.workers().front();
     if (const outremonde::RoleInfo* info = k.role != Role::None ? outremonde::roleOf(k.species) : nullptr)
-        w.hint(say("{0} · {1} : {2}", name_, info->name, info->text), 6.0f);
+        {
+        // Its name as written, its role and what it does translated whole, each by itself; the colon of the language.
+        const char* colon = i18n::language() == Language::French ? " : " : ": ";
+        w.hint(i18n::keep(name_ + " · " + i18n::tr(info->name) + colon + i18n::tr(info->text)), 6.0f);
+    }
 }
 
 bool OutremondeCompanions::feed(outremonde::Save& save, std::string& avis) {

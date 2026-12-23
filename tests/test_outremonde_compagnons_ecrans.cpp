@@ -21,6 +21,7 @@
 #include "game/enemies/Enemy.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/Hud.h"
+#include "game/outremonde/Compagnons.h"
 #include "game/outremonde/Formes.h"
 #include "game/outremonde/Outremonde.h"
 #include "game/outremonde/Partie.h"
@@ -221,4 +222,41 @@ TEST_CASE("outremonde compagnons écrans: the companion's name is shown as its p
     CHECK(v.game->outremondeCompanions().feed(save, avis));
     CHECK(avis.starts_with("Clé "));
     CHECK(i18n::tr(avis) == avis);
+}
+
+TEST_CASE("outremonde compagnons écrans: in English, what a companion says on arrival is whole — its name, its role and what it does, for the eight roles") {
+    Visit v("lumi", "");
+    if (!v.game || !v.game->world()) return;
+    v.language("en");
+    v.app.runFrames(3);
+    static outremonde::Save save;
+    for (const outremonde::RoleInfo& r : outremonde::roles()) {
+        if (!r.inService) continue;
+        Companion c;
+        c.species = r.species;
+        c.hatched = true;
+        v.w().messages().clear();
+        v.game->outremondeCompanions().start(v.w(), c, true, save);
+        CHECK(v.w().messages().size() == 1);
+        if (v.w().messages().empty()) continue;
+        const std::string said = v.w().messages().back().text;
+        const std::string role = i18n::tr(r.name), text = i18n::tr(r.text);
+        CHECK(role != r.name);  // the dictionary has each of them, whole
+        CHECK(text != r.text);
+        const std::string whole = c.displayName() + " · " + role + ": " + text;
+        if (said != whole) std::printf("  dit : « %s »\n  attendu : « %s »\n", said.c_str(), whole.c_str());
+        CHECK(said == whole);
+        CHECK(i18n::tr(said) == said);  // drawn as it stands
+        // Its badge and the pause's line name it the same way.
+        v.app.runFrames(3);
+        bool badge = false;
+        const std::string title = c.displayName() + " · " + role;
+        for (const Drawn& d : v.image()) badge = badge || d.text.starts_with(title);
+        if (!badge) std::printf("  badge : « %s… » pas dessiné\n", title.c_str());
+        CHECK(badge);
+    }
+    Companion lumi;
+    lumi.species = "lumi";
+    lumi.hatched = true;
+    v.game->outremondeCompanions().start(v.w(), lumi, true, save);
 }

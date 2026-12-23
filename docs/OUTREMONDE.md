@@ -846,6 +846,18 @@ Avec le reste de l'Outremonde (un test par règle, `tests/test_outremonde_compag
 | Ondine | Porteuse | Prête 6 cases au sac tant qu'elle suit Nova (`Partie::bonusCases`, redit par la simulation à chaque visite, jamais sauvegardé) ; son rôle n'a pas de niveau, elle ne mange pas de friandise. La bulle d'air attend l'eau | +6 cases |
 | Mirage | Copieur | **en attente** du second compagnon : il suit Nova sans badge | le rôle de l'autre, deux fois moins souvent |
 
+Contre un gardien, seuls (calcul : le gardien en vue et à portée tout du long, sans ses moments intouchables, Nova
+en vie) — aucune règle ne les en empêche, un compagnon qui frappe aide vraiment :
+
+| Gardien | Braise niv. 1 | Braise niv. 10 | Drakko niv. 1 | Drakko niv. 10 |
+|---|---|---|---|---|
+| 60 PV | 2 min 36 | 1 min 24 | ≈ 4 min 40 | ≈ 1 min 20 |
+| 70 PV | 3 min 02 | 1 min 38 | ≈ 5 min 25 | ≈ 1 min 35 |
+| 80 PV | 3 min 28 | 1 min 52 | ≈ 6 min 10 | ≈ 1 min 45 |
+
+Limite de Pépite : un éclat en vue dans une fissure droite de la salle où se tient Nova vient à elle (les recoins de
+Mini, salles à part, gardent les leurs).
+
 ### Règles
 
 * Les rôles font partie du déroulement d'une visite : ils avancent au pas fixe de 120 Hz, juste après le pas du
