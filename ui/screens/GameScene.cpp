@@ -1551,8 +1551,10 @@ void GameScene::fixedUpdate(float dt) {
     }
     if (!ended_ && opt_.bossTraining) updateBossTraining();
     playTime_ += dt;
-    if (!ended_ && world_->state() == WorldState::Completed) finishRun(true);
-    if (!ended_ && world_->state() == WorldState::Failed) finishRun(false);
+    // Not once this scene is leaving (« Recommencer », « Retour au menu » came first): the results would open over the next
+    // screen, holding a game destroyed. That attempt was left before its end, and onExit counts it so.
+    if (!ended_ && world_->state() == WorldState::Completed && !g_.app.stackChangePending()) finishRun(true);
+    if (!ended_ && world_->state() == WorldState::Failed && !g_.app.stackChangePending()) finishRun(false);
     // 2.191: GameWorld leaves a fallen Nova hidden in a training world. Not while a film hides her, nor once this scene is leaving.
     if (!ended_ && opt_.outremonde && world_->playerHidden() && !world_->cinematic().active() && !g_.app.stackChangePending())
         finishRun(false);
