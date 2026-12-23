@@ -1406,3 +1406,83 @@ TEST_CASE("outremonde base: a whole round on its screens — chosen, put down, t
         CHECK(saved.meubles.size() == 1u);
     }
 }
+
+TEST_CASE("outremonde base: the screen of the sale opened from the Brocante — texts measured, every stop reached, one, a pile, everything sold; both sizes, both languages") {
+    // No treasure can be found yet (none is « prêt » in the game's catalogue): the test makes three of them work for
+    // its own length, then gives the catalogue back as it was.
+    const char* tresors[] = {"statuette", "gemme", "piece"};
+    auto pret = [&](bool on) {
+        for (const char* id : tresors)
+            if (const outremonde::Objet* o = Catalogue::jeu().objet(id)) const_cast<outremonde::Objet*>(o)->pret = on;
+    };
+    pret(true);
+    for (const char* lang : {"fr", "en"})
+        for (const int height : {540, 720}) {
+            Ecrans e(height * 16 / 9, height, lang);
+            CHECK(e.game && e.game->world() && e.game->outremondePartie() && e.game->outremondePartie()->base);
+            if (!e.game || !e.game->outremondePartie() || !e.game->outremondePartie()->base) break;
+            const std::string what = std::string("Vente, ") + lang + ", " + std::to_string(height);
+            Partie& p = e.p();
+            const Catalogue& cat = p.catalogue();
+            const outremonde::Objet* piece = cat.objet("piece");
+            const outremonde::Objet* gemme = cat.objet("gemme");
+            const outremonde::Objet* statuette = cat.objet("statuette");
+            CHECK(piece && gemme && statuette);
+            if (!piece || !gemme || !statuette) break;
+            CHECK(p.etat.sac.ajouter(cat, "piece", piece->pile) == 0);  // « ×n » at its widest
+            CHECK(p.etat.sac.ajouter(cat, "gemme", 3) == 0);
+            CHECK(p.etat.sac.ajouter(cat, "statuette", 1) == 0);
+            CHECK(p.etat.sac.ajouter(cat, "fiole", 2) == 0);  // not bought by the Brocante: never shown
+            p.etat.bourse = outremonde::kBourseMax - 100000;  // the purse at its widest once sold
+            const LevelObject* stall = e.game->world()->level().findObject("brocante");
+            CHECK(stall != nullptr);
+            if (!stall) break;
+            const std::vector<Ecrans::Texte> avant = e.maintenant();
+            e.game->world()->startAt({stall->rect.center().x, stall->rect.bottom()});
+            e.app.runFrames(30);
+            e.key(SDL_SCANCODE_E, SDLK_E);
+            e.app.runFrames(15);
+            CHECK(e.ouvert());
+            if (!e.ouvert()) continue;
+            // « Vendre », in the shop, opens the sale.
+            e.stops = {"omshop/sell", "omshop/close"};
+            for (int i = 0; i < 16; ++i) e.stops.push_back("omshop/a" + std::to_string(i));
+            CHECK(e.vers("omshop/sell"));
+            std::vector<Ecrans::Texte> dessous = e.maintenant();  // the world and the shop, as they stay under the sale
+            dessous.insert(dessous.end(), avant.begin(), avant.end());
+            e.ok();
+            e.app.runFrames(15);
+            e.stops = {"omvente/v0", "omvente/v1", "omvente/v2", "omvente/one", "omvente/pile", "omvente/all", "omvente/close"};
+            Rect r;
+            CHECK(e.ui().navigableRect("omvente/v0", r));
+            CHECK(!e.ui().navigableRect("omvente/v3", r));  // the fioles are not for sale
+            // (the shop under the sale still draws, hidden by the opaque panel: only what the sale adds is measured)
+            e.mesurer(e.siens(dessous), what.c_str());
+            e.atteindre(what.c_str());
+            // One sold, a pile sold, everything sold: the purse takes each, never past its limit.
+            const int avantVente = p.etat.bourse;
+            const int pieces = p.etat.sac.compte("piece");
+            CHECK(e.vers("omvente/v0"));
+            const std::string premier = p.etat.sac.cases[0].id;
+            const outremonde::Objet* o0 = cat.objet(premier);
+            CHECK(o0 != nullptr);
+            CHECK(e.vers("omvente/one"));
+            e.ok();
+            CHECK(p.etat.bourse == avantVente + (o0 ? o0->revente : 0));
+            CHECK(p.etat.sac.compte(premier) == (premier == "piece" ? pieces : premier == "gemme" ? 3 : 1) - 1);
+            CHECK(e.vers("omvente/pile"));
+            e.ok();
+            CHECK(p.etat.sac.compte(premier) == 0);
+            CHECK(e.vers("omvente/all"));
+            e.ok();
+            CHECK(p.etat.sac.compte("piece") + p.etat.sac.compte("gemme") + p.etat.sac.compte("statuette") == 0);
+            CHECK(p.etat.sac.compte("fiole") == 2);
+            CHECK(p.etat.bourse <= outremonde::kBourseMax);
+            CHECK(p.etat.bourse == std::min(outremonde::kBourseMax, avantVente + pieces * piece->revente + 3 * gemme->revente + statuette->revente));
+            CHECK(e.ui().focused("omvente/close"));  // nothing left to sell: the keys are on « Fermer »
+            e.ok();
+            e.app.runFrames(5);
+            // The game is left with the shop open.
+        }
+    pret(false);
+}

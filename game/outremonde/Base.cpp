@@ -153,6 +153,12 @@ std::shared_ptr<Base> Base::creer(Partie& p, const Json& cle, const LevelData& l
     return b;
 }
 
+int Base::enCoffres(const std::string& id) const {
+    int n = etat.lie.compte(id);
+    for (const Pose& p : etat.meubles) n += p.coffre.compte(id);
+    return n;
+}
+
 Rect Base::terrain() const {
     const float w = colonnes() * kBaseCase, h = rangs() * kBaseCase;
     return {terrain_.x, terrain_.bottom() - h, w, h};

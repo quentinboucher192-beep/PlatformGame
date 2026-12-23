@@ -124,6 +124,8 @@ public:
     bool placee() const { return placee_; }
     /// The plot at its largest and as it is now (world pixels); a piece's place.
     Rect terrainEntier() const { return terrain_; }
+    /// How many of an object her chests hold (the linked one too).
+    int enCoffres(const std::string& id) const;
     Rect terrain() const;
     Rect rect(const Pose& p) const;
     Rect caseRect(int x, int y) const;

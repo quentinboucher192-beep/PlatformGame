@@ -125,6 +125,8 @@ public:
     Conteneur* coffreOuvert = nullptr;
     /// Étape 4 (game/outremonde/Base.h): the plot of the Seuil and its furniture; its orders are 16 to 31.
     std::shared_ptr<Base> base;
+    /// How many of an object she owns: her bag and every chest of her base (what a shop refuses to sell twice).
+    int possede(const std::string& id) const;
 
     // ------------------------------------------------------------------ the vif and the armours (written in Vif.cpp)
     Vif vif;  // what the save keeps of it (Save::vif)
