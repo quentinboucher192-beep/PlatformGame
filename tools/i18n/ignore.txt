@@ -712,6 +712,7 @@ lie
 lampe
 lit
 meubles
+vu
 niche
 plan
 pot
