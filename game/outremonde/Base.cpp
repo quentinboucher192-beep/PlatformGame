@@ -286,7 +286,10 @@ void Base::accueillir(GameWorld& w) {
     etat.vue = true;
     partie_.marquer();
     // (a plot already furnished — a save of before this sentence — needs no telling)
-    if (etat.meubles.empty()) w.hint(accueil(), 8.0f);
+    if (etat.meubles.empty()) {
+        w.hint(accueil(), 8.0f);
+        accueilReste_ = 8 * 120 + 60;  // its eight seconds and a margin: the screen's clock is not the simulation's
+    }
 }
 
 void Base::dire(GameWorld& w, const std::string& text, bool bulle) {
@@ -501,6 +504,7 @@ int Base::recompenser(GameWorld& w, const std::set<std::string>& taken, bool aga
 
 void Base::retenter(GameWorld& w) {
     pousser();  // (the step's own call: the greenhouse grows by the simulation's time)
+    if (accueilReste_ > 0) --accueilReste_;
     if (attendus_.empty()) return;
     const std::set<std::string> beaten = attendus_;  // (recompenser() fills the set again with who still waits)
     recompenser(w, beaten, true);

@@ -183,6 +183,9 @@ void MainEntity::fixedUpdate(GameWorld& w, float) {
     b->veiller(w);
     if (!b->surPlace(w)) return;
     b->accueillir(w);
+    // While the sentence of the first visit is on screen, nothing to interact with: the invitation (« Aménager »)
+    // would be drawn under it. Eight seconds, once in a save, on a plot still empty.
+    if (b->accueilDit()) return;
     const Player& nova = w.player();
     // The piece she stands at that does something (the closest); else the plot itself — and always the plot at its
     // post (its right end): on ground filled with useful pieces, the one place left to lay it out or make it grow.

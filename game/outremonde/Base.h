@@ -161,6 +161,9 @@ public:
     void accueillir(GameWorld& w);
     /// A screen of the base opens: the sentence of the first steps leaves (it would show under the screen).
     void taire(GameWorld& w);
+    /// That sentence is on screen: the hand waits for it (its invitation would be drawn under the sentence). Counted
+    /// in steps of the simulation, not read from what the screen shows.
+    bool accueilDit() const { return accueilReste_ > 0; }
     /// The sentence of the first steps, as this level makes it (the side the Brocante really stands on).
     const char* accueil() const;
     /// How many of an object her chests hold (the linked one too).
@@ -247,6 +250,7 @@ private:
     int ouvert_ = -1;
     std::string avis_;
     int avisCompte_ = 0;
+    int accueilReste_ = 0;  // steps left of the first visit's sentence
     float travail_ = 0.0f;  // the world's time until which the workbench strikes (display)
 };
 

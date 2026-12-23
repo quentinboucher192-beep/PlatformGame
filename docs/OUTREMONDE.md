@@ -1042,7 +1042,8 @@ trappe, les vend.
 ```
 
 * `trophees` (absent si vide) : les gardiens dont la récompense a été donnée (leur sorte : `aieule_racine`).
-* `vu` (vrai, sinon absent) : la phrase du premier passage a été dite.
+* `vu` (vrai, sinon absent) : la phrase du premier passage a été dite. Tant qu'elle est à l'écran (huit secondes
+  et demie, comptées en pas de simulation), la main ne propose rien : l'invite « Aménager » serait dessinée sous elle.
 * `serre` (absent si vide) : les graines plantées, pour chacune les pas de simulation qu'elle a poussé (0 à 144 000 ;
   144 000 : une fiole attend) ; trois au plus ; ignoré si aucune serre n'est posée.
 * `lit` (vrai, sinon absent) : Nova a dormi dans son lit, elle revient là ; ignoré si aucun lit n'est posé.

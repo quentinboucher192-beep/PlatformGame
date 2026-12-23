@@ -102,6 +102,8 @@ struct Visite {
         w->outremonde = p;
         p->base = Base::creer(*p, cle, world());
         b = p->base.get();
+        // (the sentence of the first visit holds the hand back for its eight seconds: said already, but in its own tests)
+        if (cle.is_null()) b->etat.vue = true;
         p->demarrer(*w, 0);
     }
     void step(int n = 1) {
@@ -1178,6 +1180,7 @@ struct Ecrans {
         game = static_cast<GameScene*>(scene.get());
         if (scene) app.pushScene(std::move(scene));
         app.runFrames(20);
+        if (game && game->outremondePartie() && game->outremondePartie()->base) game->outremondePartie()->base->etat.vue = true;  // (as Visite)
     }
     ~Ecrans() {  // (also: the game left with a screen of the base open)
         while (app.topScene()) {
@@ -1964,6 +1967,7 @@ TEST_CASE("outremonde base: the first steps on the plot say what it is for — o
     Json saved;
     {
         Visite v;
+        v.b->etat.vue = false;  // (a save of before: nothing seen)
         v.step(30);  // at the level's start, far from the plot: nothing yet
         CHECK(!v.b->etat.vue);
         CHECK(!dit(v));
@@ -1979,8 +1983,17 @@ TEST_CASE("outremonde base: the first steps on the plot say what it is for — o
         Save file;
         file.extra["base"] = saved;
         CHECK(jfield(jfield(Save::fromJson(Save::fromJson(file.toJson()).toJson()).extra, "base"), "vu") == Json(true));
-        v.press(Action::Interact);  // « Ta base » opens: the sentence leaves, it would show under the screen
-        CHECK(!dit(v));
+        // While it is on screen the hand waits (its invitation would be drawn under the sentence): Interact opens
+        // nothing; the sentence gone, eight seconds later, it does.
+        int opened = 0;
+        v.w->eventObserver = [&](const std::string&, const std::string& trig) { opened += trig == outremonde::kBaseAmenager; };
+        v.press(Action::Interact);
+        CHECK(opened == 0);
+        CHECK(v.b->accueilDit());
+        v.step(9 * 120);  // (counted in steps of the simulation: what the screen shows is not read)
+        CHECK(!v.b->accueilDit());
+        v.press(Action::Interact);
+        CHECK(opened == 1);
     }
     {
         Visite v(saved);  // the next visit: said already
@@ -1998,7 +2011,7 @@ TEST_CASE("outremonde base: the first steps on the plot say what it is for — o
     }
 }
 
-TEST_CASE("outremonde base: the sentence of the first steps on the screen — over nothing, with the balise's notice and the prompt « Aménager »; 960 × 540, both languages") {
+TEST_CASE("outremonde base: the sentence of the first steps on the screen — over nothing, with the balise's notice, the prompt « Aménager » waiting for it to leave; 960 × 540, both languages") {
     if (world().objects.empty()) return;
     for (const char* lang : {"fr", "en"}) {
         Ecrans e(960, 540, lang);
@@ -2016,6 +2029,7 @@ TEST_CASE("outremonde base: the sentence of the first steps on the screen — ov
             w.startAt({balise->rect.center().x, balise->rect.bottom()});
             e.app.runFrames(4);
         }
+        b.etat.vue = false;
         const Rect c = b.caseRect(5, 0);
         w.startAt({c.center().x, c.bottom()});
         e.app.runFrames(12);
@@ -2026,6 +2040,15 @@ TEST_CASE("outremonde base: the sentence of the first steps on the screen — ov
         const std::string mot = std::string(lang) == "fr" ? "Brocante" : "Flea Market";
         CHECK(std::any_of(all.begin(), all.end(), [&](const Ecrans::Texte& t) { return t.first.find(mot) != std::string::npos; }));
         e.mesurer(all, (std::string("Premier passage, ") + lang).c_str());
+        // The invitation is not drawn with it (it would show under the sentence); it comes once the sentence left.
+        const std::string invite = std::string(lang) == "fr" ? "Aménager" : "Furnish";
+        auto invited = [&] {
+            const std::vector<Ecrans::Texte> now = e.maintenant();
+            return std::any_of(now.begin(), now.end(), [&](const Ecrans::Texte& t) { return t.first == invite; });
+        };
+        CHECK(!invited());
+        e.app.runFrames(9 * 30);
+        CHECK(invited());
     }
 }
 
@@ -2364,10 +2387,28 @@ TEST_CASE("outremonde base: the screen of the workbench opened by Interact — t
             e.game->outremondeOrder(outremonde::poser(slot, 2, 0).pack());
             e.app.runFrames(3);
             CHECK(b.piece(outremonde::Usage::Etabli) >= 0);
+            // On demand (COSMIC_SHOT_DIR=dir): captures of the world and of the screen, at this size and language.
+            const char* shots = std::getenv("COSMIC_SHOT_DIR");
+            auto shot = [&](const char* name) {
+                if (!shots) return;
+                e.app.requestScreenshot(std::string(shots) + "/" + name + "_" + lang + "_" + std::to_string(height) + ".png");
+                e.app.runFrames(2);
+            };
+            if (shots) {
+                // (the greenhouse beside it, a seed at each stage — for the picture only)
+                CHECK(p.etat.sac.ajouter(cat, "serre", 1) == 0);
+                for (int i = 0; i < p.etat.sac.taille(); ++i)
+                    if (p.etat.sac.cases[static_cast<size_t>(i)].id == "serre") e.game->outremondeOrder(outremonde::poser(i, 4, 0).pack());
+                e.app.runFrames(3);
+                b.etat.graines = {outremonde::kSerrePas / 6, outremonde::kSerrePas / 2, outremonde::kSerrePas};
+                e.app.runFrames(20);
+                shot("monde");
+            }
             const std::vector<Ecrans::Texte> avant = e.maintenant();
             e.interagir(2);
             CHECK(e.ouvert());
             if (!e.ouvert()) continue;
+            shot("etabli");
             e.stops.clear();
             for (int i = 0; i < n; ++i) e.stops.push_back("ometabli/r" + std::to_string(i));
             e.stops.push_back("ometabli/make");
@@ -2386,6 +2427,7 @@ TEST_CASE("outremonde base: the screen of the workbench opened by Interact — t
             for (int i = 0; i < n; ++i) {
                 CHECK(e.vers("ometabli/r" + std::to_string(i)));
                 e.mesurer(e.siens(avant), (what + ", recette " + std::to_string(i)).c_str());
+                if (i == 2) shot("etabli_fermee");
             }
             if (std::string(lang) == "fr") e.atteindre(what.c_str());
             // The rug: its row, then « Fabriquer » (a row pressed sends the keys to the button).
