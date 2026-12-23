@@ -11,7 +11,9 @@
 
 #include "editors/level_editor/LevelEditorScene.h"
 #include "engine/core/Application.h"
+#include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
+#include "engine/core/Paths.h"
 #include "engine/core/Scene.h"
 #include "game/GameServices.h"
 #include "game/content/ContentDatabase.h"
@@ -375,6 +377,19 @@ void firstUse(int width, int height, Language lang) {
                 CHECK(!scene->newDialogOpen());
             }
 
+            // ---- A long name used twice: the number survives the cut of the file name at 48 bytes — two ids, two files
+            // (the second level was written over the first one's file).
+            {
+                const std::string longName = "La grande traversee des cavernes englouties de Pyralis " + std::to_string(width);
+                CHECK(scene->createForTest("", longName));
+                const std::string one = level().id;
+                CHECK(scene->createForTest("", longName));
+                const std::string two = level().id;
+                CHECK(one != two && FileUtil::slugify(one) == one && FileUtil::slugify(two) == two && two.size() <= 48);
+                CHECK(FileUtil::exists(Paths::userLevelsDir() / (one + ".json")) && FileUtil::exists(Paths::userLevelsDir() / (two + ".json")));
+                CHECK(g.content.level(one) != nullptr && g.content.level(two) != nullptr);
+            }
+
             // ---- The last tab closed: an untitled level in its place; closed again, the same id (the tab being closed
             // no longer holds it: « Nouveau niveau 2 » did not become « 3 », then « 2 » again).
             while (scene->tabCount() > 1) scene->closeNowForTest(scene->tabCount() - 1);
@@ -388,6 +403,8 @@ void firstUse(int width, int height, Language lang) {
         }
         app.popScene();
     }
+    i18n::setLanguage(Language::French);  // the next tests of the process read French
+    SDL_SetModState(SDL_KMOD_NONE);
     app.shutdown();
 }
 
