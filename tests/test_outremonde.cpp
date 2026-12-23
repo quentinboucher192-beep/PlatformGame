@@ -71,6 +71,19 @@ const LevelObject* firstOf(const LevelData& l, const char* type, const char* pow
 
 Vec2 feet(const LevelObject& o) { return {o.rect.center().x, o.rect.bottom()}; }
 
+/// What only a form of Nova reaches (metadata « passages », étape 3): walked in test_outremonde_formes.cpp.
+std::vector<Rect> formPassages(const LevelData& level) {
+    std::vector<Rect> out;
+    if (const Json ps = jfield(jfield(level.metadata, "outremonde"), "passages"); ps.is_array())
+        for (const Json& p : ps)
+            if (const Json r = jfield(p, "rect"); r.is_array() && r.size() == 4)
+                out.push_back({r[0].get<float>(), r[1].get<float>(), r[2].get<float>(), r[3].get<float>()});
+    return out;
+}
+bool within(const std::vector<Rect>& rects, const LevelObject& o) {
+    return std::any_of(rects.begin(), rects.end(), [&](const Rect& r) { return r.contains(o.rect.center()); });
+}
+
 /// The ids of « targets », « doors »...
 std::vector<std::string> split(std::string ids) {
     std::replace_if(ids.begin(), ids.end(), [](char c) { return c == ',' || c == ';'; }, ' ');
@@ -308,7 +321,7 @@ TEST_CASE("outremonde: the world as built — rooms, regions, what is kept, no g
                 return v.is_string() && known.contains(v.get<std::string>());
             };
             ok = !type.empty() && type.size() <= 64 && type.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_") == std::string::npos &&
-                 whole("variante", 1, 3) && whole("tension", 0, 3) && among("mecanique", {"", "lianes", "sous_plateformes", "troncs"}) &&
+                 whole("variante", 1, 5) && whole("tension", 0, 3) && among("mecanique", {"", "lianes", "sous_plateformes", "troncs"}) &&
                  among("recompense", {"eclats", "coeur", "coffre", "objet", "cle", "raccourci", "relique", "aucune"}) &&
                  jfield(r, "mortelle").is_boolean() && jfield(r, "ferme").is_boolean();
             if (r.contains("reussie")) {  // one event ends one room (Layout::reussiePar gives the first)
@@ -643,15 +656,10 @@ TEST_CASE("outremonde: the powers open the world in order, and nothing kept is o
     // Everything kept, every balise, with the powers of the world.
     std::vector<Vec2> targets;
     std::vector<const LevelObject*> what;
-    // (What only a form of Nova reaches — metadata « passages », étape 3 — is walked in test_outremonde_formes.cpp.)
-    std::vector<Rect> behind;
-    if (const Json ps = jfield(jfield(level.metadata, "outremonde"), "passages"); ps.is_array())
-        for (const Json& p : ps)
-            if (const Json r = jfield(p, "rect"); r.is_array() && r.size() == 4)
-                behind.push_back({r[0].get<float>(), r[1].get<float>(), r[2].get<float>(), r[3].get<float>()});
+    const std::vector<Rect> behind = formPassages(level);
     for (const LevelObject& o : level.objects)
         if (outremonde::keptOnceTaken(o) || o.type == "checkpoint") {
-            if (std::any_of(behind.begin(), behind.end(), [&](const Rect& r) { return r.contains(o.rect.center()); })) continue;
+            if (within(behind, o)) continue;
             targets.push_back(o.rect.center());
             what.push_back(&o);
         }
@@ -688,7 +696,7 @@ bool emits(const LevelData& level, const LevelObject& o, const std::string& trig
 /// and once everything reached has opened what it commands (levers, plates, circuits, keys, bombs, arenas, events).
 /// Generous like the model: what is out of reach here is out of reach; what is reached proves nothing.
 /// shortcut: nothing closes (a lever closing an open door, a timer, an inverted circuit) and one key opens every door of
-/// its colour; follow the states when a room needs it. No shot power in this world: a receptor opens nothing.
+/// its colour; follow the states when a room needs it. A receptor answers once the Onde énergétique's tablet is reached.
 struct Access {
     std::set<std::string> first, all;  // ids of objects
     std::vector<size_t> away;          // the places not reached at first
@@ -709,8 +717,10 @@ Access accessOf(const LevelData& level, const std::vector<Vec2>& places = {}) {
     std::set<std::string> opened;
     std::map<std::string, std::set<std::string>> inputs;  // a circuit's
     std::function<void(const std::string&, const std::string&)> open;
+    const LevelObject* wave = firstOf(level, "power_unlock", "wave");
     auto use = [&](const LevelObject& o) {
-        if (o.type == "receptor" || (o.type == "lever" && o.prop<bool>("used", false))) return;
+        if (o.type == "lever" && o.prop<bool>("used", false)) return;
+        if (o.type == "receptor" && !(wave && out.all.contains(wave->id))) return;
         if (o.type == "pressure_plate") {  // the crate of its room, when there is one, has to be reached too
             bool crate = false, reached = false;
             for (const LevelObject& b : level.objects)
@@ -780,10 +790,17 @@ Access accessOf(const LevelData& level, const std::vector<Vec2>& places = {}) {
     return out;
 }
 
+/// The rooms Nova walks: without the recoins, a form's (test_outremonde_formes.cpp).
+Layout novaRooms(const LevelData& level) {
+    Layout lay = Layout::of(level);
+    std::erase_if(lay.rooms, [](const outremonde::Room& r) { return r.id.starts_with("recoin_"); });
+    return lay;
+}
+
 /// The openings between two rooms (nothing solid where Nova would cross the border; a door there counts as an opening):
 /// for each, a point on either side.
 std::vector<Vec2> passagesOf(const LevelData& level) {
-    const Layout lay = Layout::of(level);
+    const Layout lay = novaRooms(level);
     std::vector<Vec2> out;
     for (size_t i = 0; i < lay.rooms.size(); ++i)
         for (size_t k = 0; k < lay.rooms.size(); ++k) {
@@ -813,7 +830,8 @@ std::vector<Vec2> passagesOf(const LevelData& level) {
 /// what is reached has opened the rest. The faults, told.
 int accessFaults(const LevelData& level) {
     const std::vector<Vec2> places = passagesOf(level);
-    CHECK(places.size() >= 2 * (Layout::of(level).rooms.size() - 1));
+    CHECK(places.size() >= 2 * (novaRooms(level).rooms.size() - 1));
+    const std::vector<Rect> behind = formPassages(level);
     const Access a = accessOf(level, places);
     int faults = 0;
     for (const size_t i : a.away)
@@ -821,6 +839,7 @@ int accessFaults(const LevelData& level) {
     for (const LevelObject& o : level.objects) {
         const bool balise = o.type == "checkpoint";
         if (!(balise ? !a.first.contains(o.id) : outremonde::keptOnceTaken(o) && !a.all.contains(o.id))) continue;
+        if (within(behind, o)) continue;
         if (++faults <= 12)
             std::printf("  %s : %s (%s) à (%.0f, %.0f)\n", balise ? "derrière une porte" : "hors d'atteinte", o.id.c_str(), o.type.c_str(), o.rect.x, o.rect.y);
     }
@@ -869,6 +888,11 @@ TEST_CASE("outremonde: behind closed doors — what is reached opens the rest, n
     CHECK(!reaches({door, obj("z", "combat_zone", {200, 40, 300, 160})}, {cleared}));   // no wave: it never starts
     CHECK(!reaches({door, obj("z", "lever", {300, 184, 16, 16})}, {cleared}));          // a lever never says « cleared »
     CHECK(reaches({obj("p1", "door", {600, 0, 16, 200}, Json{{"open", false}, {"hidden", true}})}));  // not there yet
+    const LevelObject eye = obj("r", "receptor", {300, 120, 16, 16}, Json{{"targets", "p1"}});
+    auto tablet = [](float x) { return obj("t", "power_unlock", {x, 176, 24, 24}, Json{{"power", "wave"}}); };
+    CHECK(!reaches({door, eye}));                                                       // no shot
+    CHECK(reaches({door, eye, tablet(200)}));
+    CHECK(!reaches({door, eye, tablet(800)}));                                          // the shot behind the door
     // The world as built.
     const LevelData level = world();
     if (level.objects.empty()) return;
@@ -1062,6 +1086,64 @@ TEST_CASE("outremonde: what is found is kept from a visit to the next (headless 
                 app.popScene();
                 app.runFrames(3);
             }
+        }
+    }
+    app.shutdown();
+    std::filesystem::remove(Save::file(), ec);
+}
+
+// GameScene::outremondeEvent: the end of a room is written at once, never by a Nova who falls, and holds after « Recommencer ».
+TEST_CASE("outremonde: a room's end is kept by the game loop, not while Nova falls") {
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
+    std::error_code ec;
+    std::filesystem::remove(Save::file(), ec);
+    LevelData l = LevelData::makeEmpty("test_reussie", "Test", "sylvanox");
+    l.objects = {obj("sol", "solid", {0, 400, 2400, 100}), obj("start", "player_start", {40, 352, 24, 48}),
+                 obj("porte", "door", {300, 0, 16, 400}, Json{{"open", false}}),
+                 obj("levier", "lever", {200, 384, 16, 16}, Json{{"targets", "porte"}})};
+    l.metadata["outremonde"]["rooms"] = Json::array(
+        {Json{{"id", "r1_1"}, {"rect", {0, 0, 2400, 500}},
+              {"reussie", {{"source", "levier"}, {"trigger", "activate"}, {"objets", {{"porte", nullptr}}}}}}});
+    Application app;
+    AppConfig cfg;
+    cfg.headless = true;
+    cfg.width = 960;
+    cfg.height = 540;
+    cfg.vsync = false;
+    CHECK(app.init(cfg));
+    {
+        GameServices g(app);
+        g.loadAll();
+        PlayOptions opt;
+        opt.level = l;
+        opt.outremonde = true;
+        app.pushScene(makeGameScene(g, "test_reussie", std::move(opt)));
+        app.runFrames(20);
+        GameScene* game = dynamic_cast<GameScene*>(app.topScene());
+        CHECK(game && game->world());
+        if (game && game->world()) {
+            GameWorld& w = *game->world();
+            CHECK(w.level().findObject("porte") != nullptr);
+            w.emit("levier", "deactivate");  // another event of the same lever
+            CHECK(Save::load().reussies.empty());
+            w.player().kill(w);
+            w.emit("levier", "activate");
+            CHECK(Save::load().reussies.empty());
+            app.runFrames(240);  // the scene made again
+            game = dynamic_cast<GameScene*>(app.topScene());
+            CHECK(game && game->world() && game->world()->player().alive());
+        }
+        if (game && game->world()) {
+            game->world()->emit("levier", "activate");
+            CHECK(Save::load().reussies == std::set<std::string>({"r1_1"}));
+            game->restart();
+            app.runFrames(120);
+            game = dynamic_cast<GameScene*>(app.topScene());
+            CHECK(game && game->world() && game->world()->level().findObject("porte") == nullptr);
+        }
+        while (app.topScene()) {
+            app.popScene();
+            app.runFrames(2);
         }
     }
     app.shutdown();

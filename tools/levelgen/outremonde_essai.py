@@ -6,12 +6,19 @@
 Il travaille sur des copies du générateur, dans un dossier temporaire : rien n'est écrit dans le dépôt. À lancer avant
 chaque agrandissement du monde (20 à 40 s). Code de sortie 1 au moindre échec.
 
-1. chacune des 27 cases voisines du monde, seule, comme livraison suivante ;
-2. toutes les cases possibles d'un coup et trois groupes (haut de 2, large de 2, carré de 4), puis --freeze (refusé sans LIVRES, accepté avec), puis chaque case voisine de
-   ce second monde comme troisième livraison ;
-3. la chaîne des clés pour 1 à 80 salles nouvelles ; 4. l'arrêt net quand une place livrée n'existe plus ;
+Partout, « rien de livré ne bouge » : les mêmes noms, balises, cœurs, tablettes, coffres et clés, les passages et les cages des
+formes, et juste autant d'éclats rendus au sol d'une salle redessinée qu'elle en a perdu.
+
+0. le monde livré se refait à l'octet près ;
+1. chacune des 27 cases voisines du monde, seule, comme livraison suivante (les six des recoins doivent être refusées, pour
+   cette raison) ;
+2. toutes les cases possibles d'un coup et trois groupes (haut de 2, large de 2, carré de 4), puis --freeze (refusé sans LIVRES,
+   accepté avec), le même monde refait une fois figé, puis chaque case voisine de ce second monde comme troisième livraison ;
+3. la chaîne des clés pour 1 à 80 salles nouvelles ; 4. l'arrêt net quand une place livrée n'existe plus, et une clé livrée à
+   cheval sur les deux sols d'une salle large, acceptée ;
 5. les types de salles (outremonde_salles.py) : ce qu'un type a bâti ne bouge plus quand une livraison suivante ajoute des
-   salles et des types ; un type qui renonce ne laisse aucune trace ; une salle mal écrite arrête tout, rien d'écrit ;
+   salles et des types ; un type qui renonce ne laisse aucune trace ; une salle mal écrite arrête tout, rien d'écrit ; le
+   registre et le tirage prennent un type d'une à cinq variantes, la plus simple d'abord ;
 6. les groupes de cases : une seule salle, sans mur intérieur, des portes à tous les étages ; un groupe mal formé est refusé ;
    la grille étendue au nord ne déplace pas la porte entre deux groupes livrés.
 """
@@ -94,6 +101,12 @@ def avec(g, ajout):
     return ["".join(k.get((x, y), ".") for x in range(x0, max(max(xs) + 1, len(g[0])))) for y in range(y0, max(max(ys) + 1, len(g)))]
 
 
+def reservees():
+    """Les cases gardées aux recoins des formes livrées (outremonde_formes.lay) : aucune salle n'y va, jamais."""
+    return {"r%d_%d" % (a, b) for r in json.loads(lire(WT + "/tools/levelgen/outremonde_formes_livres.txt"))["rooms"] for x, y, w, h in [r["rect"]]
+            for a in (int(x // (CW * T)), int((x + w - 1) // (CW * T))) for b in (int(y // (CH * T)), int((y + h - 1) // (CH * T)))}
+
+
 def poser_grille(d, g, livree=False):
     p = d + "/tools/levelgen/outremonde.py"
     s = lire(p)
@@ -152,17 +165,52 @@ def touche(a, b):
     return a[0] < b[0] + b[2] and b[0] < a[0] + a[2] and a[1] < b[1] + b[3] and b[1] < a[1] + a[3]
 
 
-def juger(d, ref_om, ref_noms, ref_types={}):
-    """Ce qui a changé de ce qui était livré : (perdus, changés, nouveaux, ennemis dessus, balises sans sol)."""
+def eclats(m):
+    """Par salle : (ses éclats, ceux que le générateur a rendus au sol), les cages des formes à part : elles sont posées après."""
+    o = m["metadata"]["outremonde"]
+    cages = [p["rect"] for p in o["passages"] if p["kind"] == "cage"]
+    centres = [(x + w / 2, y + h / 2) for e in m["objects"] if e["type"] == "shard" and not any(touche(e["rect"], c) for c in cages) for x, y, w, h in [e["rect"]]]
+    ici = {r["id"]: [b for a, b in centres if x <= a < x + w and y <= b < y + h] for r in o["rooms"] if "acces" not in r for x, y, w, h in [r["rect"]]}
+    return {r["id"]: (len(ici[r["id"]]), sum(b == r["rect"][1] + r["rect"][3] - 1.5 * T for b in ici[r["id"]])) for r in o["rooms"] if r["id"] in ici}
+
+
+def mal_rendus(ref, m):
+    """Les salles livrées sans type à qui le générateur ne rend pas juste les éclats perdus en les redessinant."""
+    apres = eclats(m)
+    return [r for r, (n, _) in ref.items() if apres[r][0] < n or apres[r][1] and apres[r][0] != n]
+
+
+def passages_des_formes(m):
+    """Chaque passage des formes : ce qui touche sa cage, le sol dessous, ce qui bouche la place où Nova se tient."""
+    o, out = m["metadata"]["outremonde"], {}
+    sx, sy = next(r["rect"][:2] for r in o["rooms"] if r["id"] == "seuil")
+    durs = [e for e in m["objects"] if e["type"] not in ("decor", "light", "emitter", "camera_zone", "secret_area") and e.get("props", {}).get("collision", True)]
+    for p in o["passages"]:
+        (x, y, w, h), (a, b) = p["rect"], p["mouth"]
+        boite = [x - T, y - T, w + 2 * T, h + T] if p["kind"] == "cage" else [a, b - 1, 1, 1]
+        sols = [e["rect"] for e in durs if e["type"] == "solid" and touche(e["rect"], [boite[0], b, boite[2], 1])]
+        out[a - sx, b - sy] = (sorted(e["type"] for e in durs if touche(e["rect"], boite)),
+                               sum(min(q[0] + q[2], boite[0] + boite[2]) - max(q[0], boite[0]) for q in sols),
+                               [e["id"] for e in durs if e["type"] in ("solid", "spikes") and touche(e["rect"], [a - 8, b - 2 * T, 16, 2 * T])])
+    return out
+
+
+def juger(d, ref_om, ref_noms, ref_types={}, ref=None):
+    """Ce qui a changé de ce qui était livré (`ref` : ce monde-là) : (perdus, changés, nouveaux, ennemis nés sur un objet ou dans la
+    roche, balises sans sol)."""
     m = monde(d)
     noms = {o["id"]: o["type"] for o in m["objects"]}
     perdus = [i for i, t in ref_noms.items() if noms.get(i) != t]
     maintenant = om(m)
     changes = [i for i, v in ref_om.items() if maintenant.get(i) != v] + bougees(ref_types, m)
+    if ref:
+        formes = passages_des_formes(m)
+        changes += ["éclats de " + r for r in mal_rendus(eclats(ref), m)] + ["passage %s" % (p,) for p, v in passages_des_formes(ref).items() if formes.get(p) != v]
     nouveaux = {i: v for i, v in maintenant.items() if i not in ref_om}
     objets = [o for o in m["objects"] if o["type"].startswith("om_")]
-    dessus = [(e["id"], o["id"]) for e in m["objects"] if e["type"] == "enemy" for o in objets if touche(e["rect"], o["rect"])]
     sols = [o["rect"] for o in m["objects"] if o["type"] == "solid" and o["props"].get("collision", True)]
+    dessus = [(e["id"], o["id"]) for e in m["objects"] if e["type"] == "enemy" for o in objets if touche(e["rect"], o["rect"])] + \
+             [(e["id"], "roche") for e in m["objects"] if e["type"] == "enemy" and any(touche(e["rect"], s) for s in sols)]
     en_l_air = [o["id"] for o in m["objects"] if o["type"] in ("checkpoint", "om_coffre", "om_objet", "om_marchand")
                 and not any(s[1] == -(-(o["rect"][1] + o["rect"][3]) // T) * T and s[0] < o["rect"][0] + o["rect"][2] and o["rect"][0] < s[0] + s[2] for s in sols)]
     return perdus, changes, nouveaux, dessus, en_l_air
@@ -186,7 +234,7 @@ def serie(titre, prefixe, source, g, *refs):
         for r, c, v, texte in ex.map(lambda c: essai_case(prefixe, source, g, c, *refs), vs):
             if v is None:
                 impossibles.append(r)
-                attendu = "no way into" in texte or "is kept for the delivered recoin" in texte  # étape 3: outremonde_formes.lay
+                attendu = "is kept for the delivered recoin" in texte if r in RESERVEES else "no way into" in texte
                 print("%-7s IMPOSSIBLE : %s" % (r, texte))
                 if not attendu:
                     echecs.append(prefixe + r)
@@ -195,11 +243,13 @@ def serie(titre, prefixe, source, g, *refs):
             perdus, changes, nouveaux, dessus, en_l_air = v
             print("%-7s perdus %d, changés %d, nouveaux %d, ennemis dessus %d%s" % (
                 r, len(perdus), len(changes), len(nouveaux), len(dessus), ", SANS SOL : %s" % en_l_air if en_l_air else ""))
-            if perdus or changes or dessus:
+            if perdus or changes or dessus or r in RESERVEES:
                 echecs.append(prefixe + r)
     print("%d cases : %d possibles, %d impossibles (%s)" % (len(vs), len(ok), len(impossibles), ", ".join(impossibles)))
     return ok
 
+
+RESERVEES = reservees()
 
 # 0. Le monde d'aujourd'hui, à l'octet.
 d0 = bac("aujourdhui")
@@ -220,23 +270,25 @@ if not avant.items() <= apres.items():
 g0 = grille(SRC)
 ref_om, ref_noms = om(monde(d0)), gele(d0)
 assert len(ref_om) == 25  # 14 coffres, 9 clés, l'étal, son panneau
-possibles = serie("Une salle de plus (livraison 1)", "1_", WT, g0, ref_om, ref_noms)
+possibles = serie("Une salle de plus (livraison 1)", "1_", WT, g0, ref_om, ref_noms, {}, monde(d0))
 
 # 2. Toutes d'un coup, livrées, puis une troisième livraison. Trois groupes en sont, avec deux types qui en demandent.
-GROUPES = {(11, 1): "a", (11, 2): "a", (1, 0): "b", (2, 0): "b", (9, -1): "c", (10, -1): "c", (9, 0): "c", (10, 0): "c"}
+# Le haut touche le monde livré à ses deux étages, à l'est ; le large et le carré par une porte et par le bas, le carré au-dessus de la
+# première ligne. Hors des cases réservées.
+GROUPES = {(12, 3): "a", (12, 4): "a", (10, 1): "b", (11, 1): "b", (1, -1): "c", (2, -1): "c", (1, 0): "c", (2, 0): "c"}
 
 
 def type_d_essai(d, nom, depuis, corps, forme=None):
     p = d + "/tools/levelgen/outremonde_salles.py"
-    ecrire(p, lire(p) + "\n\n@type_de_salle(depuis=(%d,), tension=1, forme=%r)\ndef %s(K, R, v):\n    %s\n" % (depuis, forme, nom, corps.replace("\n", "\n    ")))
+    ecrire(p, lire(p) + "\n\n@type_de_salle(depuis=%r, tension=1, forme=%r)\ndef %s(K, R, v):\n    %s\n" % (depuis, forme, nom, corps.replace("\n", "\n    ")))
 
 
 ECLAT = "K.L.shard(R.X0 + 30.5, R.F - 10.5)\nK.fiche(R, recompense='eclats')\n"
 PASSAGES = "for p in K.passages(R):\n    K.preuve(R, 'depuis ' + p, p, (30, 20))\n"
 print("\n== %d salles et 3 groupes d'un coup (livraison 1), livrés, puis une salle de plus (livraison 2)" % len(set(possibles) - set(GROUPES)))
 d1 = bac("livraison1")
-type_d_essai(d1, "grand_puits", 1, "assert R.cases[1] >= 2\n" + ECLAT + PASSAGES, "haute")
-type_d_essai(d1, "voyage_suspendu", 1, "assert R.cases[0] >= 2\nK.L.shard(R.x1 - 30.5, R.F - 10.5)\nK.fiche(R, recompense='eclats')\n" + PASSAGES, "large")
+type_d_essai(d1, "grand_puits", (0, 1), "assert R.cases[1] >= 2\n" + ECLAT + PASSAGES, "haute")
+type_d_essai(d1, "voyage_suspendu", (1,), "assert R.cases[0] >= 2\nK.L.shard(R.x1 - 30.5, R.F - 10.5)\nK.fiche(R, recompense='eclats')\n" + PASSAGES, "large")
 g1 = avec(g0, {**dict.fromkeys(possibles, "R"), **GROUPES})
 poser_grille(d1, g1, livree=True)
 code, s = lancer(d1, "--freeze")
@@ -245,11 +297,13 @@ if not code:
     echecs.append("freeze sans LIVRES")
 code, s = lancer(d1)
 assert not code, s
-perdus, changes, nouveaux, dessus, en_l_air = juger(d1, ref_om, ref_noms)
+perdus, changes, nouveaux, dessus, en_l_air = juger(d1, ref_om, ref_noms, {}, monde(d0))
+rendus = {r: v for r, v in eclats(monde(d1)).items() if v[1] and r in eclats(monde(d0))}
+print("éclats rendus au sol des salles redessinées (salle : ses éclats, dont rendus) :", ", ".join("%s %d, %d" % (r, *v) for r, v in sorted(rendus.items())) or "aucun")
 print("perdus %d, changés %d, nouveaux %d, ennemis dessus %d, sans sol %s" % (len(perdus), len(changes), len(nouveaux), len(dessus), en_l_air))
 for i, v in sorted(nouveaux.items()):
     print("   ", i, v[5])
-if perdus or changes or dessus or not nouveaux:
+if perdus or changes or dessus or not nouveaux or not rendus:
     echecs.append("livraison1")
 entree = re.search(r"for LIVRES in .*?:\n(1: .*?\]\},)\n", s, re.S).group(1)
 p = d1 + "/tools/levelgen/outremonde_om_objets.py"
@@ -262,7 +316,12 @@ code, s = lancer(d1, "--freeze")
 print("--freeze avec LIVRES :", "accepté" if not code else s, "; même monde que tiré :", lire(d1 + "/data/outremonde/outremonde.json") == avant)
 if code or lire(d1 + "/data/outremonde/outremonde.json") != avant:
     echecs.append("freeze avec LIVRES")
-serie("Troisième livraison : une salle autour du monde agrandi", "2_", d1, g1, om(monde(d1)), gele(d1), typees(monde(d1)))
+code, s = lancer(d1)  # ses salles redessinées, leurs noms livrés : aucun éclat de plus, rien de déplacé
+print("régénéré après --freeze : même monde :", not code and lire(d1 + "/data/outremonde/outremonde.json") == avant)
+if code or lire(d1 + "/data/outremonde/outremonde.json") != avant:
+    echecs.append("régénéré après --freeze")
+    ecrire(d1 + "/data/outremonde/outremonde.json", avant)
+serie("Troisième livraison : une salle autour du monde agrandi", "2_", d1, g1, om(monde(d1)), gele(d1), typees(monde(d1)), monde(d1))
 
 # 3. La chaîne des clés, livraison de n salles.
 sys.path.insert(0, WT + "/tools/levelgen")
@@ -313,6 +372,31 @@ for quoi, f, ancien, nouveau in (("trappe dessous", "outremonde_om_objets.py", C
     if not code or ecrit or "never moves" not in s:
         echecs.append(quoi)
 
+# Le sol d'une salle large est fait d'un solide par case du dessous : une clé livrée à cheval sur deux (colonne 70) a bien un sol.
+# Aucun type ici : à côté, r-1_-1 reçoit un ancien modèle, des racines au-dessus de la place d'une créature volante.
+d = bac("cle_a_cheval")
+p = d + "/tools/levelgen/outremonde_salles.py"
+ecrire(p, lire(p) + "\n\nTYPES.clear()\n")
+p = d + "/tools/levelgen/outremonde_om_objets.py"
+t = lire(p)
+t2 = t.replace("\n    },\n}\nETAL", '\n    },\n    1: {"coffres": [], "cles": [("r5_1", 70, "clebronze")]},\n}\nETAL')
+assert t2 != t
+ecrire(p, t2)
+poser_grille(d, avec(g0, {(4, -1): "R", (10, 1): "b", (11, 1): "b"}), livree=True)
+code, s = lancer(d)
+if code:
+    print("clé à cheval sur deux sols : REFUSÉE : " + s.strip().replace("\n", " "))
+    echecs.append("clé à cheval")
+else:
+    m = monde(d)
+    perdus, changes, nouveaux, dessus, _ = juger(d, ref_om, ref_noms, {}, monde(d0))
+    (x, y, w, h), = [o["rect"] for o in m["objects"] if o["id"] in nouveaux]
+    portent = [o["rect"] for o in m["objects"] if o["type"] == "solid" and touche(o["rect"], [x, y + h, w, T]) and o["rect"][1] > y]
+    print("clé à cheval sur deux sols (colonne 70 d'une salle large) : acceptée, %d solides dessous ; perdus %d, changés %d, ennemis dessus ou dans la roche %s" % (
+        len(portent), len(perdus), len(changes), dessus))
+    if len(portent) != 2 or perdus or changes or dessus:
+        echecs.append("clé à cheval")
+
 # 5. Les types de salles.
 print("\n== Les types de salles")
 ref_types = typees(monde(d1))
@@ -322,13 +406,13 @@ if not ref_types:
 d = bac_types2 = bac("types_livraison2", d1)
 p = d + "/tools/levelgen/outremonde_salles.py"
 t = lire(p)
-t2 = t.replace("@type_de_salle(depuis=(1,), tension=2)\ndef porte_qui", "@type_de_salle(depuis=(1, 2), tension=2)\ndef porte_qui")
+t2 = t.replace("@type_de_salle(depuis=(1,), tension=2)\ndef porte_qui", "@type_de_salle(depuis=(1, 2, 2, 2, 2), tension=2)\ndef porte_qui")
 assert t2 != t
-ecrire(p, t2)  # une seconde variante et un type de plus, pour la livraison 2
+ecrire(p, t2)  # ses cinq variantes et un type de plus, pour la livraison 2
 # Son cœur caché est montré par la fin de la salle : la fin le nomme, et il change de nom comme tout ce qui est gardé.
-type_d_essai(d, "butin_piege", 2, "c, t = K.L.heart(R.X0 + 30.5, R.F - 10.5), K.L.trigger(R.X0 + 20, R.F - 3, R.X0 + 23, R.F)\nK.objet(c)['props']['hidden'] = True\n"
+type_d_essai(d, "butin_piege", (2,), "c, t = K.L.heart(R.X0 + 30.5, R.F - 10.5), K.L.trigger(R.X0 + 20, R.F - 3, R.X0 + 23, R.F)\nK.objet(c)['props']['hidden'] = True\n"
              "K.L.event(t, 'enter', [{'type': 'spawn', 'target': c}])\nK.reussie(R, t, 'enter', changer={c: {'hidden': False}})\nK.fiche(R, recompense='coeur')")
-autour = voisines(g1)
+autour = [c for c in voisines(g1) if nom(g1, c) not in RESERVEES]
 while True:
     poser_grille(d, avec(g1, autour))
     code, s = lancer(d, "--preuves", d + "/preuves.json")
@@ -340,11 +424,11 @@ assert not code, s
 m = monde(d)
 nouvelles = {r["id"]: r for r in m["metadata"]["outremonde"]["rooms"] if "type" in r and r["id"] not in ref_types}
 gelees = [r["id"] for r in m["metadata"]["outremonde"]["rooms"] if r["id"] not in nouvelles and "type" in r]
-perdus, changes, _, dessus, _ = juger(d, om(monde(d1)), gele(d1), ref_types)
-neuves = [r for r, f in nouvelles.items() if (f["type"], f["variante"]) in (("butin_piege", 1), ("porte_qui_se_referme", 2))]
-print("%d salles de plus (livraison 2), avec un type et une variante de plus : %d typées, dont %d de ces nouveautés ; livraison 1 : %d salles typées, changées %s, perdus %d" % (
-    len(autour), len(nouvelles), len(neuves), len(gelees), changes, len(perdus)))
-if perdus or changes or dessus or sorted(gelees) != sorted(ref_types) or not neuves:
+perdus, changes, _, dessus, _ = juger(d, om(monde(d1)), gele(d1), ref_types, monde(d1))
+neuves = [r for r, f in nouvelles.items() if (f["type"], f["variante"]) in (("butin_piege", 1), *(("porte_qui_se_referme", v) for v in (2, 3, 4, 5)))]
+print("%d salles de plus (livraison 2), avec un type et quatre variantes de plus : %d typées, dont %d de ces nouveautés (%s) ; livraison 1 : %d salles typées, changées %s, perdus %d" % (
+    len(autour), len(nouvelles), len(neuves), ", ".join("%s %d" % (nouvelles[r]["type"], nouvelles[r]["variante"]) for r in neuves), len(gelees), changes, len(perdus)))
+if perdus or changes or dessus or sorted(gelees) != sorted(ref_types) or {nouvelles[r]["type"] for r in neuves} != {"butin_piege", "porte_qui_se_referme"}:
     echecs.append("types, livraison 2")
 connus = {o["id"] for o in m["objects"]}
 fins = [i for r in nouvelles.values() if "reussie" in r for i in [r["reussie"]["source"], *r["reussie"]["objets"]]]
@@ -367,7 +451,7 @@ K.calme(R, R.X0, R.Y0, R.x1, R.F)
 random.random()
 raise K.Impossible("essai")"""
 d = bac("types_impossible", d1)
-type_d_essai(d, "mur_qui_ment", 1, SALIT)
+type_d_essai(d, "mur_qui_ment", (1,), SALIT)
 code, s = lancer(d)
 pareil = not code and lire(d + "/data/outremonde/outremonde.json") == lire(d1 + "/data/outremonde/outremonde.json")
 print("un type qui écrit puis renonce : essayé %s, monde identique à l'octet : %s" % ("mur_qui_ment, écarté : essai" in s, pareil))
@@ -389,12 +473,22 @@ for quoi, corps, dit in (
         ("fin mal liée", NICHE + "l = K.L.lever(xd + 5 * s, R.F, porte)\nK.reussie(R, porte, 'open', changer={porte: {'open': True}, l: {'used': True, 'oneShot': False}})", "la fin attend")):
     d = bac("faute_" + re.sub(r"\W", "_", quoi))
     poser_grille(d, g1)  # la livraison 1 avant qu'elle ne soit livrée : on y écrit encore des types
-    type_d_essai(d, "mur_qui_ment", 1, corps)
+    type_d_essai(d, "mur_qui_ment", (1,), corps)
     code, s = lancer(d)
     ecrit = os.path.exists(d + "/data/outremonde/outremonde.json")
     print("%s : code %d, écrit %s : %s" % (quoi, code, ecrit, next((l.strip() for l in s.splitlines() if dit in l), s.strip()[-300:])))
     if not code or ecrit or dit not in s:
         echecs.append(quoi)
+
+# Le registre : une à cinq variantes, la plus simple écrite d'abord (règle 9 du catalogue).
+for quoi, nom_, depuis, bon in (("une", "mur_qui_ment", (1,), True), ("cinq", "mur_qui_ment", (1, 1, 2, 2, 3), True), ("la 5 seule", "pas_un_bruit", (0, 0, 0, 0, 1), True),
+                                ("six", "mur_qui_ment", (1,) * 6, False), ("aucune", "mur_qui_ment", (0,), False), ("sans la plus simple", "sol_interdit", (1, 1), False)):
+    d = bac("registre_" + quoi.replace(" ", "_"))
+    type_d_essai(d, nom_, depuis, "pass")
+    code, s = lancer(d)
+    print("registre, variantes écrites : %s, %s %s : %s" % (quoi, nom_, depuis, "accepté" if not code else "refusé, " + s.strip().splitlines()[-1]))
+    if bool(code) == bon or code and nom_ not in s.splitlines()[-1]:
+        echecs.append("registre " + quoi)
 
 # 6. Les groupes de cases.
 print("\n== Les groupes de cases")
@@ -413,7 +507,7 @@ def ouvertures(m, rect):
            [l for l in range(2, h // T) if not any(r[1] < y + (l + 1) * T and y + l * T < r[1] + r[3] for r in murs)]
 
 
-for c, taille in (((11, 1), (1, 2)), ((1, 0), (2, 1)), ((9, -1), (2, 2))):
+for c, taille in (((12, 3), (1, 2)), ((10, 1), (2, 1)), ((1, -1), (2, 2))):
     m, s = trouve(d1, nom(g0, c))
     colonnes, lignes = ouvertures(m, s["rect"])
     camera = any(o["type"] == "camera_zone" and o["rect"] == [s["rect"][0], s["rect"][1], s["rect"][2] + 2 * T, s["rect"][3] + 2 * T] for o in m["objects"])
@@ -421,21 +515,21 @@ for c, taille in (((11, 1), (1, 2)), ((1, 0), (2, 1)), ((9, -1), (2, 2))):
         s["id"], s.get("type", "sans type"), s["rect"][2] // T, s["rect"][3] // T, len(colonnes), len(lignes), camera))
     if s["rect"][2:] != [taille[0] * CW * T, taille[1] * CH * T] or not colonnes or not lignes or not camera:
         echecs.append("groupe " + s["id"])
-if not {"grand_puits", "voyage_suspendu"} & {trouve(d1, nom(g0, c))[1].get("type") for c in ((11, 1), (1, 0), (9, -1))}:
+if not {"grand_puits", "voyage_suspendu"} & {trouve(d1, nom(g0, c))[1].get("type") for c in ((12, 3), (10, 1), (1, -1))}:
     echecs.append("aucun groupe typé")
 # Un groupe livré, une porte à l'est de sa case du bas, puis une salle qui ne touche que celle du haut : une porte à
 # mi-hauteur, un appui devant, et la porte d'avant change de numéro (E0 devient E1), dans les preuves aussi.
 d2 = bac("etage", d1)
-base = avec(g0, {(11, 0): "a", (11, 1): "a", (11, 2): "a", (12, 2): "R"})
+base = avec(g0, {(12, 3): "a", (12, 4): "a", (12, 5): "a", (13, 5): "R"})
 ecrire(d2 + "/tools/levelgen/outremonde.py", SRC)
 ecrire(d2 + "/tools/levelgen/outremonde_om_objets.py", lire(WT + "/tools/levelgen/outremonde_om_objets.py"))
 shutil.copy(WT + "/tools/levelgen/outremonde_kept.txt", d2 + "/tools/levelgen/")
 poser_grille(d2, base, livree=True)
 code, s = lancer(d2, "--preuves", d2 + "/preuves.json")
 assert not code, s
-premiers = json.loads(lire(d2 + "/preuves.json"))["salles"][nom(g0, (11, 0))]["preuves"]
-avant, r = typees(monde(d2)), nom(g0, (11, 0))
-poser_grille(d2, avec(base, [(12, 0)]))
+premiers = json.loads(lire(d2 + "/preuves.json"))["salles"][nom(g0, (12, 3))]["preuves"]
+avant, r = typees(monde(d2)), nom(g0, (12, 3))
+poser_grille(d2, avec(base, [(13, 3)]))
 code, s = lancer(d2, "--preuves", d2 + "/preuves.json")
 assert not code, s
 m, s = trouve(d2, r)
@@ -462,11 +556,11 @@ print("deux groupes livrés côte à côte, une ligne de plus au nord : porte à
 if not etages[0] or etages[0] != etages[1]:
     echecs.append("porte entre deux groupes")
 for quoi, ajout, dit in (
-        ("en L", {(11, 1): "a", (11, 2): "a", (12, 2): "a"}, "making a rectangle"),
+        ("en L", {(12, 3): "a", (12, 4): "a", (13, 4): "a"}, "making a rectangle"),
         ("de six cases", {(x, y): "a" for x in (12, 13) for y in (3, 4, 5)}, "making a rectangle"),
-        ("d'une case", {(11, 2): "a"}, "making a rectangle"),
+        ("d'une case", {(12, 3): "a"}, "making a rectangle"),
         ("en majuscules", {(3, -1): "B", (4, -1): "B"}, "only"),
-        ("livré puis agrandi", {(11, -1): "a"}, "have grown")):
+        ("livré puis agrandi", {(12, 2): "a"}, "have grown")):
     d = bac("groupe_" + re.sub(r"\W", "_", quoi), d2 if "livré" in quoi else WT)
     poser_grille(d, avec(base if "livré" in quoi else g0, ajout))
     code, s = lancer(d)
