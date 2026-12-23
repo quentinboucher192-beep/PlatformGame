@@ -35,6 +35,7 @@
 #include "ui/screens/PauseScene.h"
 #include "game/outremonde/Base.h"
 #include "game/outremonde/ObjetsMonde.h"
+#include "game/outremonde/Monde.h"
 #include "game/outremonde/Partie.h"
 #include "ui/screens/OutremondeBase.h"
 #include "ui/screens/OutremondeNiche.h"
@@ -2324,7 +2325,7 @@ void GameScene::noteCreaturesMet() {
     if (om) seen = seen.intersection(omLayout_.rooms[static_cast<size_t>(omRoom_)].rect);  // not one glimpsed next door
     bool neuve = false;
     for (const auto& e : world_->enemies()) {
-        if (!e->alive() || e->dormant() || !seen.intersects(e->box)) continue;
+        if (!e->alive() || e->dormant() || e->disguised() || !seen.intersects(e->box)) continue;  // a mimic: once it has shown itself
         const std::string& id = e->def().id;
         if (!om) {
             if (g_.collection.met.insert(id).second) collectionDirty_ = true;
@@ -2981,13 +2982,6 @@ void GameScene::outremondeStart() {
     omPartie_->visitees = &omSave_.visited;  // read only: the Boussole des secrets leaves the rooms entered aside
     omPartie_->demarrer(*world_, omHearts_);  // étape 2: 3 hearts and the crystal hearts taken, what the arrival tells
     if (opt_.outremondeEssai && !opt_.trainingNote.empty()) world_->hint(opt_.trainingNote, 6.0f);  // « il reprend du début »
-    // A player who finished the Antichambre when it had fewer cards: told once, never sent back to it.
-    if (const int cartes = static_cast<int>(tutorial::outremondeCards().size());
-        !opt_.outremondeEssai && g_.progression.outremondeTutorial == "finished" && g_.progression.outremondeCards < cartes) {
-        g_.progression.outremondeCards = cartes;
-        g_.progression.save();
-        world_->hint("Du nouveau dans l'Antichambre : pause, « Refaire le didacticiel ».", 7.0f);
-    }
     if (opt_.level) omPartie_->reprendreVif(*world_, *opt_.level, omSave_.visited, omSave_.taken);  // the vif: what was explored before it existed
     omPartie_->base->recompenser(*world_, omSave_.taken);  // étape 4: what a guardian beaten gives, once
     // The balise she arrives at is lit already: touched as new, it would give every heart back at each return.
@@ -3136,6 +3130,7 @@ void GameScene::outremondeUpdate(float dt) {
     outremondeFormeNews();
     outremondeCarteNews();
     outremondeVifAvis();
+    outremondeCartesAvis();
     outremondeFollow();
     if (omShop_ >= 0 && !ended_ && !omAgain_ && !g_.app.stackChangePending())  // leaving: the shop would hold a game destroyed
         g_.app.pushScene(makeOutremondeBoutique(g_, *this, omShop_));  // the world waits under it
@@ -3210,6 +3205,15 @@ void GameScene::outremondeVifAvis() {
     if (!omPartie_ || omPartie_->avisGardes().empty() || !outremondeAnnonce()) return;
     world_->hint(omPartie_->avisGardes().front(), 6.0f);
     omPartie_->avisGardeMontre();
+}
+
+void GameScene::outremondeCartesAvis() {
+    // A player who finished the Antichambre when it had fewer cards: told once, never sent back to it.
+    const int cartes = static_cast<int>(tutorial::outremondeCards().size());
+    if (opt_.outremondeEssai || g_.progression.outremondeTutorial != "finished" || g_.progression.outremondeCards >= cartes || !outremondeAnnonce()) return;
+    g_.progression.outremondeCards = cartes;
+    g_.progression.save();
+    world_->hint("Du nouveau dans l'Antichambre : pause, « Refaire le didacticiel ».", 7.0f);
 }
 
 void GameScene::outremondeKeysAvis() {
@@ -3308,7 +3312,11 @@ void GameScene::outremondeSave() {
 
 std::unique_ptr<Scene> makeOutremonde(GameServices& g, PlayOptions opt) {
     std::string error;
-    auto level = outremonde::loadLevel(&error);
+    // Grand monde, step 4: the file comes from the world's index (one file today: the first, where a game starts).
+    const outremonde::Monde monde = outremonde::Monde::lire();
+    const std::string& file = monde.fichiers.front().fichier;
+    auto level = outremonde::loadLevel(&error, file.c_str());
+    if (!level && file != outremonde::kLevelFile) level = outremonde::loadLevel(&error);  // an index naming a file that is not there
     if (!level) {
         Log::error("Outremonde illisible : {}", error);
         return nullptr;

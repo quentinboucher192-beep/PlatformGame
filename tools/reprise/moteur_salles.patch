@@ -1,0 +1,2690 @@
+diff --git a/data/i18n/en.json b/data/i18n/en.json
+index 6b2ef17..c6af61f 100644
+--- a/data/i18n/en.json
++++ b/data/i18n/en.json
+@@ -24630,6 +24630,24 @@
+     "{0} ne porte pas de collier : la Brocante en vend.": "{0} wears no collar: the Flea Market sells them.",
+     "{0} porte déjà son collier.": "{0} already wears its collar.",
+     "{0} porte son collier : choisis-lui un rôle quand tu veux.": "{0} wears its collar: pick a role for it whenever you like.",
+-    "{0} te rejoint : {1}.": "{0} joins you: {1}."
++    "{0} te rejoint : {1}.": "{0} joins you: {1}.",
++    "0 : sans limite. Sinon une entrée s'éteint seule après ce temps : il faut les activer coup sur coup ; allumé, le circuit le reste": "0: no limit. Otherwise an input goes out by itself after this time: they must be activated in quick succession; once lit, the circuit stays lit",
++    "Allumée au départ": "Lit at the start",
++    "Annuler les actions en attente (cible : leur source)": "Cancel the waiting actions (target: their source)",
++    "Compter chaque envoyeur": "Count each sender",
++    "Deux plaques, deux circuits ou les événements de deux objets comptent pour deux entrées ; sinon, pour une seule": "Two plates, two circuits or the events of two objects count as two inputs; otherwise, as one",
++    "Endormi (visible)": "Asleep (visible)",
++    "Endormie": "Asleep",
++    "Fenêtre (s)": "Window (s)",
++    "Il attend, assombri, sans blesser ni être touché, qu'un événement le réveille": "It waits, dimmed, neither hurting nor being hit, until an event wakes it",
++    "Levier à chrono (s)": "Timed lever (s)",
++    "Peut revenir": "Can come back",
++    "Ramassé, il se cache : l'action « Faire apparaître l'ennemi » le remet à sa place": "Once collected, it hides: the “Spawn the enemy” action puts it back in its place",
++    "Remettre à zéro (circuit, caisse, récepteur, déclencheur)": "Reset (circuit, crate, receptor, trigger)",
++    "Rien ne l'enfonce : ni son, ni lumière, ni effet": "Nothing presses it: no sound, no light, no effect",
++    "Sinon il dort : un levier ou un événement l'ouvre": "Otherwise it sleeps: a lever or an event opens it",
++    "Un levier ou un événement l'allume et l'éteint": "A lever or an event turns it on and off",
++    "Vent ou courant d'eau : emporte Nova dans son sens tant qu'elle est dedans. Un levier ou un événement le lance et l'arrête.": "Wind or water current: carries Nova its way while she is inside. A lever or an event starts and stops it.",
++    "Éveillé": "Awake"
+   }
+ }
+diff --git a/docs/LEVEL_FORMAT.md b/docs/LEVEL_FORMAT.md
+index c5a74d4..ed592e0 100644
+--- a/docs/LEVEL_FORMAT.md
++++ b/docs/LEVEL_FORMAT.md
+@@ -152,11 +152,11 @@ absente prend sa valeur par défaut.
+ | Terrain | `solid` — `material` : `ruin_stone`, `ancient_metal`, `crystal`, `root` (Sylvanox), `basalt`, `obsidian`, `forge_metal` (Pyralis), `glacier_ice` (glissante), `snow_rock`, `frost_metal` (Glacior), `sanctum_stone`, `nebula_rock` (Aethra), `conduit_iron`, `hollow_sandstone`, `drowned_slag` (L'Outremonde : Conduits, Sables creux, Forge noyée). Un nom inconnu est dessiné en `ruin_stone`, sans erreur |
+ | Plateformes | `oneway` (`style` : `ruin_bridge`, `tech_ledge`, `root_branch`, `basalt_ledge`, `chain_grate`, `ice_ledge`, `snow_bridge`, `conduit_pipe`, `sand_shelf`, `forge_grate` — les trois de L'Outremonde ; un nom inconnu est dessiné en `ruin_bridge`), `moving_platform` (2.33 : `orbit` — elle tourne autour de sa place, `dx` / `dy` = rayons de l'ellipse, `phase` = angle de départ, signe de `dx` = sens ; 2.187 : `path` — après `dx` / `dy`, d'autres arrêts « x,y; x,y » en px depuis sa place, 16 au plus, et `loop` — circuit fermé : elle revient à sa place et repart sans pause, toujours dans le même sens, à vitesse constante ; sans `loop` elle va jusqu'au dernier arrêt, attend `wait` et revient par les mêmes), `crumble_platform` (`style` : `ruins`, `basalt`, `ice`, `star` ; 2.33 : `onEvent` — elle ne cède qu'à une action `activate` / `break`, et reste cassée), `power_gate` (`power` : `dash` mur de cristal, `teleport` barrière de phase, `wave` barrière d'énergie — aussi dissoute par le Tir chargé —, `impulse` rocher fissuré, `shield` rideau de plasma, `ground_pound` sol fissuré), `bounce_pad`, `ladder`, `bubble` (2.64 : bulle porteuse — elle part quand Nova s'y pose, la porte de `dx`, `dy` à `speed` px/s, éclate au bout et renaît à sa place après `respawn` s) |
+ | Dangers | `spikes`, `liquid` (`kind` : `acid`, `water`, `lava`, `icewater` — l'eau et l'eau glacée se nagent), `damage_zone` (2.33 : `active` faux = éteinte jusqu'à un `enable` ; `style` : `toxic`, `plasma`, `abyss`, `embers`, `souls`, `magma`, `rising` — 2.171 : la lave montante d'une tour, voir plus bas — 2.128 : chaque style est un liquide dessiné par `game/gameplay/LiquidBody.h`, bassin si la zone est plus large que haute, rideau sinon (un voile translucide, sauf la cascade de `magma`) ; `bounce` : projette vers le haut), `slow_zone` (`style` du nuage : `spores`, `frost`, `ash`), `laser` |
+-| Gameplay | `player_start`, `checkpoint` (`label` ; `optional` : point d'une route alternative ou d'un détour, que le détecteur de raccourcis n'exige pas), `exit`, `shard`, `relic`, `health_orb` (`amount`, 2 par défaut ; 2.33 : `hidden` — invisible et intouchable jusqu'à une action `spawn` / `activate`), `energy_orb`, `power_unlock` (`power` parmi les 10 pouvoirs), `heart_container` (`hearts` : cœurs maximum en plus pour le niveau) |
++| Gameplay | `player_start`, `checkpoint` (`label` ; `optional` : point d'une route alternative ou d'un détour, que le détecteur de raccourcis n'exige pas), `exit`, `shard`, `relic`, `health_orb` (`amount`, 2 par défaut ; 2.33 : `hidden` — invisible et intouchable jusqu'à une action `spawn` / `activate`), `energy_orb` (`returns` : ramassé, il se cache ; l'action `spawn` le remet à sa place), `power_unlock` (`power` parmi les 10 pouvoirs), `heart_container` (`hearts` : cœurs maximum en plus pour le niveau) |
+ | Interactifs | `door`, `lever`, `receptor` (activé par l'Onde ou le Tir chargé), `sign`, `grapple_point` (point d'ancrage du Grappin) |
+-| Ennemis | `enemy` (`enemy` = identifiant de définition, `patrol`, `faceLeft`, `dormant`, `boss`) |
++| Ennemis | `enemy` (`enemy` = identifiant de définition, `patrol`, `faceLeft`, `dormant`, `asleep` — un ennemi `dormant` que l'on voit, assombri —, `boss`) |
+ | Zones | `trigger`, `combat_zone` (`doors`, `waves` = vagues d'ennemis séparées par `;`, `lockCamera`, `music`, `announce`, `skullColor` couleur de la tête de mort sur la barre de progression, `bossKeepsDamage` — vrai par défaut — le boss de l'arène garde ses blessures et sa phase quand le joueur meurt ; un boss vaincu le reste ; 2.135 : `viewAbove`, en pixels, laisse la caméra du combat de boss monter d'autant au-dessus de l'arène pour montrer une voûte plus haute que le combat — affichage seul : l'arène du boss, ses attaques et les zones réveillées restent celles du rectangle), `camera_zone`, `secret_area`, `updraft` (courant ascendant : `strength` vitesse de montée, `vent` grille au sol ; activable par événements) |
+-| Décor | `decor` (élément d'un atlas de décor : `sprites/decor/<planète>_decor.json`, noms uniques), `light`, `emitter` (particules) |
++| Décor | `decor` (élément d'un atlas de décor : `sprites/decor/<planète>_decor.json`, noms uniques), `light` (`on` : allumée au départ ; `open`, `close`, `toggle`), `emitter` (particules) |
+ 
+ Les références entre objets (portes d'une arène, cibles d'un levier, vagues…) utilisent
+ les `id` d'objets.
+@@ -208,7 +208,7 @@ qu'il entraîne par la force de son ressort.
+ | `frozen_hourglass` (Sablier gelé, H10) | `radius`, `duration`, `cooldown` | Frappé (ou `activate`) : fige ennemis, tirs et plateformes dans son rayon ; un tir figé ne blesse plus et sert de marche. Déclencheur `frozen`. |
+ | `time_loop` (Boucle, H11) | `period` (s), `targets` (ids liés en plus), `phase` | Toutes les `period` s, ce que la zone contient (pièges, ennemis, plateformes, portes, leviers, mécanismes) et ses objets liés reviennent à leur état de départ — jamais les joueurs ni ce qu'on ramasse ; un cadran annonce le retour. Déclencheur `loop`. |
+ | `nova_echo` (Écho de Nova, H12) | `loop` (id de la boucle), `levers` | À chaque tour, un fantôme rejoue les entrées (`InputFrame`) de chaque joueur entré dans la boucle au tour précédent, depuis l'endroit où il est entré : il tient les plaques, actionne les leviers (Interagir), frappe remontoirs et sabliers ; il ne blesse pas Nova, ne meurt pas, ne compte pas pour la sortie. |
+-| `pressure_plate` (Plaque de pression, H13) | `targets`, `invert` | `open` à ses cibles tant qu'un joueur, un coéquipier ou un écho se tient dessus, `close` quand il part (`invert` : l'inverse). Déclencheurs `pressed`, `released`. |
++| `pressure_plate` (Plaque de pression, H13) | `targets`, `invert`, `mute` (endormie : rien ne l'enfonce) | `open` à ses cibles tant qu'un joueur, un coéquipier ou un écho se tient dessus, `close` quand il part (`invert` : l'inverse). Déclencheurs `pressed`, `released`. |
+ | `rewind_stone` (Pierre à rebours, H14) | `mode` (`approach`, `cycle`), `drop`, `rise`, `stay` (0 = toujours), `radius`, `period`, `phase` | Bloc tombé `drop` px sous sa place (le rectangle) qui y remonte à l'approche — le pont se reconstruit sous les pieds — ou sur un cycle. |
+ | `rising_rubble` (Gravats montants, H15) | `count`, `speed`, `damage`, `phase` | Pierres qui montent dans la colonne (ascenseur), blessent qui les heurte par-dessous, réapparaissent en bas. |
+ | `suspended_second` (Seconde suspendue, H16) | `frozen`, `running`, `phase` (s) | Zone et métronome : pendant le figé, ennemis, tirs et plateformes de la zone s'arrêtent, seuls les joueurs bougent. |
+@@ -240,12 +240,32 @@ transporte comme une plateforme mobile, sans jamais le faire entrer dans un soli
+   Un entraînement qui commence à une phase rejoue d'un coup les `bossPhase` d'avant : l'arène
+   est dans l'état où le combat l'aurait laissée (Singularis, 2.33).
+ * `actions[].type` : `open`, `close`, `toggle`, `activate`, `disable`, `enable`, `spawn`,
+-  `startBoss`, `showText`, `hint`, `dialogue`, `cameraPan`, `lockCamera`, `unlockCamera`,
++  `startBoss`, `reset`, `cancel` (simulation 36 : « Règles des salles »), `showText`, `hint`, `dialogue`, `cameraPan`, `lockCamera`, `unlockCamera`,
+   `shake`, `flash`, `playMusic`, `playSound`, `effect`, `addTime`, `givePower`, `heal`,
+   `killPlayer`, `completeLevel`, `tutorial` (2.64 : `params.card` = une explication du didacticiel, `game/tutorial/Tutorial.h` ; le jeu s'arrête jusqu'à « Compris, je continue », chaque carte une fois) ; `target` = `id` de l'objet visé.
+ 
+ Les événements sont interprétés par `EventSystem` : ce sont des **données**, jamais du code.
+ 
++### Règles des salles (simulation 36)
++
++Ce que les salles de L'Outremonde demandaient au moteur, utilisable dans tout niveau :
++
++* `cancel` : `target` nomme la **source** des événements dont les actions en attente (`delay`) sont annulées — un objet, `level`
++  ou un pouvoir. Les actions dues au même pas sont déjà parties ; un événement `once` annulé reste joué (`once` : faux pour
++  pouvoir relancer un compte à rebours).
++* `open` sur un `lever` à `duration` : il repart pour `params.seconds` secondes (sa `duration` sans ce nombre), et ouvre ses
++  cibles s'il était au repos. Personne ne l'a tiré : pas de déclencheur `activate`.
++* `reset` : `circuit` (son compte tombe à zéro ; allumé, il referme ses cibles), `push_block`, `carry_block`…
++* `circuit` + `window` (s) : ses entrées sont des impulsions. Chacune s'éteint seule après ce temps (une plaque quittée, un chrono
++  fini n'y changent rien) ; `need` entrées activées à moins de `window` s d'écart l'allument, et il le reste jusqu'à `reset`.
++  Une entrée activée deux fois repart pour sa fenêtre. Une boucle temporelle l'éteint.
++* `circuit` + `distinct` : chaque objet envoyeur compte pour une entrée. Sans lui, deux plaques, deux circuits ou les événements
++  de deux objets n'en font qu'une (les niveaux d'avant en dépendent). Deux événements d'un même objet : une entrée ; `params.by`
++  d'un événement nomme toujours l'entrée lui-même.
++* `current`, `portal`, `light` éteints ou allumés : une boucle temporelle les remet à leur départ ; une zone de raid les garde.
++* La Bombe du sac (L'Outremonde) brise les `cracked_wall` de son souffle, comme l'objet `bomb`.
++* La chute d'un chef de meute n'atteint que les siens éveillés, à moins de 640 px ; en fuyant, ils oublient le coup préparé.
++
+ ## Cinématiques
+ 
+ ```json
+@@ -412,10 +432,10 @@ Règles de simulation (`kSimulationVersion` 29, coop 12), toutes dans la palette
+ | `push_block` | caisse que Nova pousse en marchant contre elle au sol, à `speed` px/s (110) ; elle tombe, porte les joueurs, n'entre jamais dans un joueur ; une mort ou l'action `reset` la remet à sa place |
+ | `melt_ice` | glace qui fond : `melt` s passées dessus (en tout ; elle regèle deux fois plus lentement quand on la quitte) et elle disparaît `refreeze` s |
+ | `vanish_floor` | sol en cases de 16 px : une case où Nova a marché s'efface `delay` s après qu'elle l'a quittée ; revient après `respawn` s (0 : seulement à la mort) |
+-| `current` | zone de courant (vent, eau) : emporte les joueurs dedans dans le sens `dir` (`right`, `left`, `up`, `down`) à `speed` px/s, en plus de leur mouvement ; `active` |
++| `current` | zone de courant (vent, eau) : emporte les joueurs dedans dans le sens `dir` (`right`, `left`, `up`, `down`) à `speed` px/s, en plus de leur mouvement ; `active` ; `open`, `close`, `toggle` le lancent et l'arrêtent (simulation 36) |
+ | `color_key` | clé de couleur (`color` : `red`, `blue`, `green`, `yellow`) ramassée en la touchant ; gardée même après une mort |
+ | `key_door` | porte de couleur : s'ouvre pour de bon quand un joueur la touche avec une clé de sa couleur (la clé est dépensée) ; action `open` |
+-| `portal` | portail relié à `link` (id d'un autre portail) : on ressort en bas de l'autre, avec son élan ; il faut en sortir avant qu'il ne reprenne le joueur |
++| `portal` | portail relié à `link` (id d'un autre portail) : on ressort en bas de l'autre, avec son élan ; il faut en sortir avant qu'il ne reprenne le joueur ; `active` faux : il dort (ni entrée ni sortie) jusqu'à un `open` (simulation 36) |
+ | `cannon` | canon : le joueur qui le touche y est tenu `delay` s, puis tiré tout droit vers `dir` (`up`, `up_right`, `up_left`, `right`, `left`) à `speed` px/s sur `range` px (comme un dash), et retombe |
+ | `zipline` | tyrolienne du coin haut-gauche de la boîte au coin bas-droit (`dir` `right`) ou du haut-droit au bas-gauche (`left`) : attrapée en l'air, elle emporte le joueur jusqu'au bout à `speed` px/s ; un saut la fait lâcher |
+ | `tide` | marée pilotée (2.177) : ciblée par un levier, une plaque ou un récepteur, `open` monte de `rise` px la surface du liquide `liquid` (son fond reste) à `speed` px/s, `close` la redescend, `toggle` inverse ; `up` : haute au départ |
+@@ -423,7 +443,7 @@ Règles de simulation (`kSimulationVersion` 29, coop 12), toutes dans la palette
+ | `cracked_wall` | mur fissuré (2.177) : solide, brisé pour de bon par l'explosion d'une bombe (ou l'action `break`) |
+ | `bomb` | bombe (2.177) : touchée (ou `activate`), sa mèche brûle `fuse` s puis elle explose : `damage` aux joueurs à moins de `radius` px, murs fissurés brisés dans ce rayon ; elle revient `respawn` s plus tard |
+ | `dark_zone` | zone d'obscurité (2.177, affichage seulement) : tant que le joueur suivi est dedans, le monde s'assombrit de `darkness` (0 à 1), seules les lumières restent |
+-| `circuit` | circuit logique (2.179) : leviers, plaques et récepteurs le ciblent ; dès que `need` de ses entrées sont actives (1 : OU, toutes : ET), il envoie `open` à ses `targets`, puis `close` quand elles retombent sous `need` ; `invert` inverse les deux. Chaque émetteur compte une fois (un levier sans durée bascule sa propre entrée) |
++| `circuit` | circuit logique (2.179) : leviers, plaques et récepteurs le ciblent ; dès que `need` de ses entrées sont actives (1 : OU, toutes : ET), il envoie `open` à ses `targets`, puis `close` quand elles retombent sous `need` ; `invert` inverse les deux. Chaque émetteur compte une fois (un levier sans durée bascule sa propre entrée) ; `window`, `distinct` et l'action `reset` : voir « Règles des salles » |
+ | `carry_block` | caisse à porter (2.179) : au sol à côté d'elle, Interagir la soulève au-dessus de la tête, Interagir encore la lance devant à `throw` px/s ; portée, elle ne bloque rien ; posée, elle tombe, glisse jusqu'à l'arrêt et sert de marche ; la mort de son porteur (ou `reset`) la remet à sa place, comme une chute de plus de 10 tuiles sous sa place ; posée sur une plaque de pression ou un plateau de balance, elle pèse comme un bloc à pousser |
+ | `gravity_zone` | gravité inversée (2.181, simulation 31) : tant qu'elle est `active` (`open`, `close`, `toggle` d'un levier, d'une plaque ou d'un récepteur), un joueur dont le centre est dedans tombe vers le haut : le plafond devient son sol, Bas reste « vers ses pieds », son dash et son grappin visent toujours à l'écran. Sortir de la zone (ou mourir) rend la gravité du niveau ; tomber au-dessus du haut du niveau est une chute. Sans effet sur une monture |
+ | `mini_planet` | mini-planète (2.181, simulation 31) : un corps rond de rayon `core` px au centre de sa boîte ; dans le cercle inscrit dans la boîte (son champ), un joueur est attiré vers son centre et en fait le tour (Gauche/Droite le long de son sol, Saut s'en éloigne) ; ses pouvoirs et attaques se reposent dans le champ ; en sortir (un saut assez fort) rend la gravité du niveau avec la vitesse acquise. Les tuiles du champ arrêtent le joueur : laisser le champ vide. `spin` (°/s) ne fait que tourner son dessin. Sans effet sur une monture |
+diff --git a/editors/level_editor/LevelEditorDialogs.cpp b/editors/level_editor/LevelEditorDialogs.cpp
+index 677e193..1015107 100644
+--- a/editors/level_editor/LevelEditorDialogs.cpp
++++ b/editors/level_editor/LevelEditorDialogs.cpp
+@@ -579,6 +579,7 @@ void LevelEditorScene::modalEvents(const Rect& c) {
+                 row.y += ui.s(54);
+             }
+             if (t == "addTime") numParam("seconds", "Secondes", 30, 5, 3600);
++            if (t == "open") numParam("seconds", "Levier à chrono (s)", 0, 0.5f, 120);
+             if (t == "givePower") {
+                 auto pw = PropertyEditor::powerIds(g_);
+                 std::string v = jstr(a.params, "power", pw.empty() ? "" : pw.front());
+diff --git a/editors/level_editor/LevelEditorTools.cpp b/editors/level_editor/LevelEditorTools.cpp
+index a3fa9f9..680cb89 100644
+--- a/editors/level_editor/LevelEditorTools.cpp
++++ b/editors/level_editor/LevelEditorTools.cpp
+@@ -205,7 +205,8 @@ void LevelEditorScene::runChecks() {
+         if (e.source != "level" && !ids.count(e.source) && !g_.content.power(e.source))
+             add("Événement « " + (e.name.empty() ? e.id : e.name) + " » : source « " + e.source + " » introuvable", {}, true);
+         for (const auto& a : e.actions)
+-            if (!a.target.empty() && !ids.count(a.target))
++            // (« cancel » names the source of the events it calls off: « level » or a power is one too)
++            if (!a.target.empty() && !ids.count(a.target) && !(a.type == "cancel" && (a.target == "level" || g_.content.power(a.target))))
+                 add("Événement « " + (e.name.empty() ? e.id : e.name) + " » : cible « " + a.target + " » introuvable", {}, true);
+     }
+     if (starts == 0) add("Aucun départ du joueur", {}, true);
+diff --git a/game/enemies/Enemy.h b/game/enemies/Enemy.h
+index 4922b35..fc3ef4b 100644
+--- a/game/enemies/Enemy.h
++++ b/game/enemies/Enemy.h
+@@ -70,7 +70,8 @@ public:
+         state_ = EnemyState::Dead;
+         deathTimer_ = 0.0f;
+     }
+-    void setDormant() { state_ = EnemyState::Dormant; engaged_ = false; }
++    /// `shown`: asleep in sight, drawn dimmed (« asleep »), instead of out of it. Display only: the same state.
++    void setDormant(bool shown = false) { state_ = EnemyState::Dormant; engaged_ = false; asleepShown_ = shown; }
+     /// Editor test: performs the given attack now (telegraph included).
+     bool forceAttack(GameWorld& w, const std::string& attackId);
+     /// Editor preview: plays a clip directly.
+@@ -262,6 +263,7 @@ public:
+ 
+     bool alive() const { return state_ != EnemyState::Dead; }
+     bool dormant() const { return state_ == EnemyState::Dormant; }
++    bool asleepInSight() const { return dormant() && asleepShown_; }  // display: drawn, dimmed
+     bool removable() const { return state_ == EnemyState::Dead && deathTimer_ <= 0.0f; }
+     bool engaged() const { return engaged_; }
+     EnemyState state() const { return state_; }
+@@ -536,6 +538,7 @@ private:
+     Vec2 lastCenter_;
+     Vec2 climbSpot_;
+     bool perched_ = false;       // landed: it takes more damage
++    bool asleepShown_ = false;   // display: dormant, and drawn (setDormant)
+     bool dropThrough_ = false;   // diving or landing: through the one-way ledges
+ 
+     // The golem (2.52, the Monolithe): its new attack types and a walker's brain, in GolemAttacks.cpp.
+diff --git a/game/enemies/EnemyAttacks.cpp b/game/enemies/EnemyAttacks.cpp
+index bb545d7..55cafc4 100644
+--- a/game/enemies/EnemyAttacks.cpp
++++ b/game/enemies/EnemyAttacks.cpp
+@@ -792,7 +792,7 @@ void Enemy::finishAttack(GameWorld& w) {
+ 
+ void Enemy::render(RenderContext& ctx) const {
+     if (!anim_.set() || !anim_.set()->texture) return;
+-    if (state_ == EnemyState::Dormant && !ctx.editor) return;
++    if (state_ == EnemyState::Dormant && !ctx.editor && !asleepInSight()) return;
+     const Texture& tex = *anim_.set()->texture;
+     Vec2 feet = lerpv(prevBox.bottomCenter(), box.bottomCenter(), ctx.alpha);
+     bool flip = facing < 0.0f;
+@@ -810,7 +810,13 @@ void Enemy::render(RenderContext& ctx) const {
+     if (seen <= 0.0f) return;
+     Rect dst = anim_.destRect(feet, flip, def_.scale);
+     Color tint = def_.tint;
+-    if (state_ == EnemyState::Dormant) tint.a = 110;
++    if (asleepInSight()) {  // asleep: there, its colours put out
++        tint.r = static_cast<uint8_t>(tint.r * 0.42f);
++        tint.g = static_cast<uint8_t>(tint.g * 0.42f);
++        tint.b = static_cast<uint8_t>(tint.b * 0.55f);
++    } else if (state_ == EnemyState::Dormant) {
++        tint.a = 110;
++    }
+     if (state_ == EnemyState::Dead) tint.a = static_cast<uint8_t>(std::clamp(deathTimer_ / 0.9f, 0.0f, 1.0f) * 255);
+     if (hasLiche_) {
+         // 2.57: the Liche fades out of one altar and into another; its soul hidden in its
+diff --git a/game/enemies/EnemyMechanics.cpp b/game/enemies/EnemyMechanics.cpp
+index e460bb7..12a650b 100644
+--- a/game/enemies/EnemyMechanics.cpp
++++ b/game/enemies/EnemyMechanics.cpp
+@@ -22,6 +22,7 @@ constexpr float kStepsPerSecond = 120.0f;
+ constexpr float kStompGuard = 0.3f;   // after a bounce on its head: no contact for a moment
+ constexpr float kBeamGuard = 0.8f;    // a twins' beam hurts at most this often
+ constexpr float kCoreGuard = 0.6f;    // an aura's core too
++constexpr float kPackReach = 640.0f;  // a leader's fall is known that far
+ 
+ float wrapAngle(float a) {
+     while (a > kPi) a -= 2.0f * kPi;
+@@ -527,10 +528,13 @@ void EnemyMechanics::onKilled(Enemy& e, GameWorld& w) {
+             w.playSound("sounds/power_unlock.wav", p.center(), 0.8f);
+         });
+     // its pack, its leader fallen
++    const bool roomRules = w.roomRules();
+     if (d.packLeader && !d.packLeader->packId.empty() && !e.vanishing)
+         for (const auto& o : w.enemies()) {
+             if (o.get() == &e || !o->alive() || o->def().packId != d.packLeader->packId) continue;
+             if (o->state_ == EnemyState::Egg || o->state_ == EnemyState::Fallen || o->disguised()) continue;
++            // Its pack is those who can know of it: awake, and near enough to have seen it fall.
++            if (roomRules && (o->dormant() || !w.zoneAwake(o->zone) || distance(o->center(), e.center()) > kPackReach)) continue;
+             w.particles().emit("alert_wave", o->center(), 0.6f);
+             if (d.packLeader->effect == "stun") {
+                 stun(*o, w, d.packLeader->seconds);
+@@ -544,6 +548,12 @@ void EnemyMechanics::onKilled(Enemy& e, GameWorld& w) {
+             } else {
+                 o->mech().fleeLeft = d.packLeader->seconds;
+                 o->attack_ = nullptr;
++                // What it was about to do is forgotten with its attack.
++                if (roomRules) {
++                    o->staged_.clear();
++                    o->burstsLeft_ = 0;
++                    if (o->state_ == EnemyState::Telegraph || o->state_ == EnemyState::Attack || o->state_ == EnemyState::TeleportIn) o->state_ = EnemyState::Chase;
++                }
+                 o->engaged_ = true;
+             }
+         }
+diff --git a/game/gameplay/Entity.h b/game/gameplay/Entity.h
+index 09ecc88..84cc14d 100644
+--- a/game/gameplay/Entity.h
++++ b/game/gameplay/Entity.h
+@@ -15,6 +15,15 @@ class GameWorld;
+ class ResourceManager;
+ class TextRenderer;
+ 
++/// The verbs of what is simply on or off (a current, a portal, a lamp…): true when `action` is one of them.
++inline bool switchBy(const std::string& action, bool& on) {
++    if (action == "enable" || action == "activate" || action == "open") on = true;
++    else if (action == "disable" || action == "close") on = false;
++    else if (action == "toggle") on = !on;
++    else return false;
++    return true;
++}
++
+ /// Everything an entity needs to draw itself.
+ struct RenderContext {
+     Renderer& r;
+diff --git a/game/gameplay/GameWorld.cpp b/game/gameplay/GameWorld.cpp
+index b221ced..07ea5d7 100644
+--- a/game/gameplay/GameWorld.cpp
++++ b/game/gameplay/GameWorld.cpp
+@@ -18,6 +18,7 @@
+ #include "game/gameplay/EntityFactory.h"
+ #include "game/gameplay/InputFrame.h"
+ #include "game/gameplay/entities/Entities.h"
++#include "game/gameplay/entities/Mechanics5.h"
+ #include "game/gameplay/entities/Mechanics6.h"
+ #include "game/outremonde/Partie.h"
+ 
+@@ -852,6 +853,7 @@ void GameWorld::explodeProjectile(const Projectile& p, Vec2 at) {
+         AttackScope shot(*this, p.attackTag);  // 2.54 (statistics)
+         damageEnemies(Rect::fromCenter(at, {r * 2, r * 2}), d, nullptr);
+         powerHit("impulse", Rect::fromCenter(at, {r * 2, r * 2}));  // breaks cracked rock
++        if (p.breaksWalls) breakCrackedWalls(*this, at, r);
+     } else {
+         forEachPlayer([&](Player& pl) {  // 2.62: every player in the blast (alone: the only one)
+             if (!pl.alive() || !Collision::circleIntersectsRect(at, r, pl.box)) return;
+diff --git a/game/gameplay/GameWorld.h b/game/gameplay/GameWorld.h
+index bc633da..d05bdf3 100644
+--- a/game/gameplay/GameWorld.h
++++ b/game/gameplay/GameWorld.h
+@@ -65,6 +65,11 @@ constexpr int kHeldStartSimulation = 19;
+ /// before plays with the rules of its time (one shared stream, everything running from the load).
+ constexpr int kZoneClockSimulation = 22;
+ 
++/// Simulation 36 (docs/LEVEL_FORMAT.md, « Règles des salles »): the first simulation where a lever on a timer, a current and
++/// a portal answer an event's actions, and where a pack leader's fall reaches its pack awake and near only. A replay
++/// recorded before plays with the rules of its time.
++constexpr int kRoomRulesSimulation = 36;
++
+ /// Services the world uses (owned by the application / scene).
+ struct WorldServices {
+     ResourceManager& res;
+@@ -128,6 +133,11 @@ public:
+     /// digest by itself.
+     void setSimulationVersion(int version) { simVersion_ = version; }
+     int simulationVersion() const { return simVersion_; }
++    /// Simulation 36 (kRoomRulesSimulation): the objects of the rooms answer events. A level without an intro starts within
++    /// its load (« levelStart »), before the version of a replay is set: whoever loads a level for a replay of before says so
++    /// first (setRoomRules).
++    void setRoomRules(bool on) { roomRules_ = on; }
++    bool roomRules() const { return roomRules_ && simVersion_ >= kRoomRulesSimulation; }
+     /// 2.92 (simulation 19, kHeldStartSimulation): a level that opens on its intro holds its start
+     /// until its clock starts (the step where Nova can move: the intro over, watched to the end or
+     /// skipped, and her materialisation done). Until then nothing of the run moves — events, the
+@@ -1059,6 +1069,7 @@ private:
+     std::vector<TrainingMark> marks_;  // 2.91 (noteMarks)
+     bool keysPerSlot_ = false;
+     int simVersion_ = kSimulationVersion;  // 2.71
++    bool roomRules_ = true;                // setRoomRules
+     Color flash_{255, 255, 255, 0};
+     float flashTimer_ = 0.0f, flashDuration_ = 0.0f;
+     Enemy* boss_ = nullptr;
+diff --git a/game/gameplay/Hud.cpp b/game/gameplay/Hud.cpp
+index 149b69e..a6ce0c9 100644
+--- a/game/gameplay/Hud.cpp
++++ b/game/gameplay/Hud.cpp
+@@ -1423,7 +1423,7 @@ void Hud::drawInteractPrompt(UIContext& ui, GameWorld& w, const WorldView& view)
+     float bob = std::sin(time_ * 4.0f) * ui.s(3);
+     Vec2 pos{sp.x - total * 0.5f, sp.y - h + bob};
+     const Rect plate{pos.x - ui.s(10), pos.y - h * 0.5f - ui.s(6), total + ui.s(20), h + ui.s(12)};
+-    promptRect_ = plate.expanded(ui.s(3));  // 2.129: the floating bars keep off it (its bob included)
++    promptRect_ = plate.translated({0.0f, -bob}).expanded(ui.s(6));  // 2.129: the floating bars keep off it (its bob included: it stays still)
+     ui.r().fillRoundedRect(plate, ui.s(10), {6, 10, 22, 190});
+     Glyphs::drawHint(ui, Action::Interact, prompt, pos, h);
+ }
+@@ -1460,6 +1460,15 @@ void Hud::drawMessages(UIContext& ui, GameWorld& w) {
+     const auto overTitle = [&](const Rect& box) {
+         return std::any_of(titleRects_.begin(), titleRects_.end(), [&](const Rect& t) { return t.intersects(box.expanded(ui.s(4))); });
+     };
++    // A hint never covers the interaction prompt (Nova on the floor of a low room): it goes just above it, and those after it above.
++    const auto abovePrompt = [&](const Rect& box) {
++        float dy = !promptRect_.empty() && box.expanded(ui.s(4)).intersects(promptRect_) ? promptRect_.y - ui.s(8) - box.bottom() : 0.0f;
++        for (size_t k = 0; dy < 0.0f && k < hintAvoid_.size(); ++k)  // nor, moved, a panel of the scene
++            for (const Rect& o : hintAvoid_)
++                if (const Rect at = box.translated({0.0f, dy}); at.expanded(ui.s(4)).intersects(o)) dy = o.y - ui.s(8) - box.bottom();
++        hintY += dy;
++        return box.translated({0.0f, dy});
++    };
+     for (int pass = 0; pass < 2; ++pass)
+     for (const auto& m : w.messages()) {
+         if (!w.shownHere(m)) continue;  // 2.84: another player's (a power they picked up)
+@@ -1489,7 +1498,7 @@ void Hud::drawMessages(UIContext& ui, GameWorld& w) {
+                         sz = ui.text().measure(m.text, FontFace::Body, st.size);
+                         if (sz.x > maxW) {
+                             const Vec2 wsz = ui.text().measureWrapped(m.text, FontFace::Body, st.size, maxW);
+-                            Rect bg = Rect::fromCenter({cx, hintY - (wsz.y - sz.y) * 0.5f}, {wsz.x + ui.s(60), wsz.y + ui.s(22)});
++                            const Rect bg = abovePrompt(Rect::fromCenter({cx, hintY - (wsz.y - sz.y) * 0.5f}, {wsz.x + ui.s(60), wsz.y + ui.s(22)}));
+                             if (overTitle(bg)) break;  // 2.129: under the title, or not shown while it is
+                             hintRects_.push_back(bg);
+                             ui.r().fillRoundedRect(bg, ui.s(18), Color{6, 10, 24, 200}.withAlphaF(0.8f * a));
+@@ -1503,7 +1512,7 @@ void Hud::drawMessages(UIContext& ui, GameWorld& w) {
+                         }
+                     }
+                 }
+-                Rect bg = Rect::fromCenter({ui.screenW() * 0.5f, hintY}, {sz.x + ui.s(60), sz.y + ui.s(22)});
++                const Rect bg = abovePrompt(Rect::fromCenter({ui.screenW() * 0.5f, hintY}, {sz.x + ui.s(60), sz.y + ui.s(22)}));
+                 if (overTitle(bg)) break;  // 2.129: under the title, or not shown while it is
+                 hintRects_.push_back(bg);
+                 ui.r().fillRoundedRect(bg, bg.h * 0.5f, Color{6, 10, 24, 200}.withAlphaF(0.8f * a));
+diff --git a/game/gameplay/Hud.h b/game/gameplay/Hud.h
+index 29fc7b8..c30a297 100644
+--- a/game/gameplay/Hud.h
++++ b/game/gameplay/Hud.h
+@@ -282,6 +282,8 @@ public:
+     const std::vector<Rect>& titleRects() const { return titleRects_; }
+     /// 2.129: the hints' bubbles drawn by the last render (always under the titles): what is drawn after the HUD keeps off them.
+     const std::vector<Rect>& hintRects() const { return hintRects_; }
++    /// The interaction prompt drawn by the last render (its bob included), empty without one: a hint goes above it.
++    const Rect& promptRect() const { return promptRect_; }
+     /// 0305: everything of the HUD drawn at the last frame — its blocks, the team panel, the titles, the hints, the floating
+     /// bars of the bosses, the panels a scene gave it (setHintAvoid, setWorldLabelAvoid) —, appended to `out`: what an
+     /// invitation's banner keeps off (OnlineToasts, Scene::notificationAvoid).
+diff --git a/game/gameplay/Projectile.h b/game/gameplay/Projectile.h
+index 7cb098a..03f848b 100644
+--- a/game/gameplay/Projectile.h
++++ b/game/gameplay/Projectile.h
+@@ -95,6 +95,7 @@ struct Projectile {
+     float slow = 0.0f;             // see DamageInfo::slow
+     float slowDuration = 0.0f;
+     float explosionRadius = 0.0f;  // > 0: explodes on impact (bombs)
++    bool breaksWalls = false;      // its blast breaks the cracked walls too (the Bombe of the Outremonde's bag)
+     int bounces = 0;               // > 0: bounces off the scenery instead of exploding (plasma bomb)
+     bool spin = false;             // drawn spinning instead of aligned with the velocity
+     float homing = 0.0f;           // enemy projectiles: turn rate toward the player (rad/s)
+diff --git a/game/gameplay/entities/AbilityEntities.cpp b/game/gameplay/entities/AbilityEntities.cpp
+index 32d5ec0..91658a2 100644
+--- a/game/gameplay/entities/AbilityEntities.cpp
++++ b/game/gameplay/entities/AbilityEntities.cpp
+@@ -88,11 +88,7 @@ void UpdraftEntity::render(RenderContext& ctx) {
+ }
+ 
+ bool UpdraftEntity::handleAction(GameWorld& /*w*/, const std::string& action, const Json& /*params*/) {
+-    if (action == "enable" || action == "activate" || action == "open") on_ = true;
+-    else if (action == "disable" || action == "close") on_ = false;
+-    else if (action == "toggle") on_ = !on_;
+-    else return false;
+-    return true;
++    return switchBy(action, on_);
+ }
+ 
+ }  // namespace cosmic
+diff --git a/game/gameplay/entities/ClockworkBase.cpp b/game/gameplay/entities/ClockworkBase.cpp
+index f261993..e87f62e 100644
+--- a/game/gameplay/entities/ClockworkBase.cpp
++++ b/game/gameplay/entities/ClockworkBase.cpp
+@@ -215,6 +215,7 @@ void rideSurface(GameWorld& w, std::vector<ClockBody>& bodies, SurfacePads& pads
+ void actOn(GameWorld& w, const std::vector<std::string>& targets, const std::string& action, const std::string& source) {
+     Json params = Json::object();
+     if (!source.empty() && (action == "close" || action == "disable")) params["from"] = source;  // 2.80: a passage waits for the team
++    if (!source.empty()) params["sender"] = source;  // a circuit that counts each of its senders (« distinct »: Mechanics6)
+     for (const std::string& t : targets)
+         if (LevelEntity* e = w.entity(clockIdOf(t))) e->handleAction(w, action, params);
+ }
+diff --git a/game/gameplay/entities/ClockworkEntities.h b/game/gameplay/entities/ClockworkEntities.h
+index 3330ead..49e0ab1 100644
+--- a/game/gameplay/entities/ClockworkEntities.h
++++ b/game/gameplay/entities/ClockworkEntities.h
+@@ -398,6 +398,7 @@ public:
+ private:
+     std::vector<std::string> targets_;
+     bool pressed_ = false, invert_ = false, started_ = false;
++    bool mute_ = false;  // « mute »: asleep, nothing presses it
+     uint32_t collider_ = 0;
+ };
+ 
+diff --git a/game/gameplay/entities/ClockworkMachines.cpp b/game/gameplay/entities/ClockworkMachines.cpp
+index c435e60..a599bf1 100644
+--- a/game/gameplay/entities/ClockworkMachines.cpp
++++ b/game/gameplay/entities/ClockworkMachines.cpp
+@@ -505,11 +505,13 @@ void PressurePlateEntity::init(GameWorld& w) {
+     ClockworkEntity::init(w);
+     targets_ = clockIds(obj_.propStr("targets"));
+     invert_ = obj_.prop<bool>("invert", false);
++    mute_ = obj_.prop<bool>("mute", false);
+     // Set into the floor (its rectangle's bottom on the ground): one walks onto it, nothing to climb.
+ }
+ 
+ void PressurePlateEntity::fixedUpdate(GameWorld& w, float dt) {
+     clock_ += dt;
++    if (mute_) return;  // asleep: nothing presses it
+     bool down = false;
+     for (const ClockBody& b : w.clockwork().bodies(w)) {
+         const Rect& r = *b.box;
+@@ -545,8 +547,9 @@ void PressurePlateEntity::render(RenderContext& ctx) {
+     const float sink = pressed_ ? 3.0f : 4.0f;  // (the pressed frame draws its plate 3 px lower)
+     const int cols = std::max(1, static_cast<int>(std::round(box.w / 32.0f)));
+     for (int c = 0; c < cols; ++c)
+-        drawPart(ctx, *sheet_, world_, 8.0f, {pressed_ ? 32.0f : 0.0f, 0, 32, 8}, {box.x + c * box.w / cols, box.bottom() - 8.0f + sink, box.w / cols, 8.0f});
+-    ctx.lights.add(box.center(), 30.0f, pressed_ ? shade(3) : shade(1).withAlphaF(0.4f));
++        drawPart(ctx, *sheet_, world_, 8.0f, {pressed_ ? 32.0f : 0.0f, 0, 32, 8}, {box.x + c * box.w / cols, box.bottom() - 8.0f + sink, box.w / cols, 8.0f},
++                 mute_ ? Color{104, 118, 96, 255} : Color::white());  // mute: dull, without its light
++    if (!mute_) ctx.lights.add(box.center(), 30.0f, pressed_ ? shade(3) : shade(1).withAlphaF(0.4f));
+ }
+ 
+ // =============================================================== H17 Aiguille
+diff --git a/game/gameplay/entities/DecorEntities.cpp b/game/gameplay/entities/DecorEntities.cpp
+index 985bdcf..2600edb 100644
+--- a/game/gameplay/entities/DecorEntities.cpp
++++ b/game/gameplay/entities/DecorEntities.cpp
+@@ -46,14 +46,19 @@ void DecorEntity::render(RenderContext& ctx) {
+     }
+ }
+ 
++void LightEntity::init(GameWorld&) { on_ = start(); }
++
++bool LightEntity::handleAction(GameWorld&, const std::string& action, const Json&) { return switchBy(action, on_); }
++
+ void LightEntity::render(RenderContext& ctx) {
++    if (!on_ && !ctx.editor) return;
+     Color c = Color::fromHex(obj_.propStr("color", "#39f0d8"));
+     float radius = obj_.prop<float>("radius", 80.0f);
+     float flicker = obj_.prop<float>("flicker", 0.1f);
+     float n = dmath::sin(ctx.time * 7.3f + box.x) * 0.5f + dmath::sin(ctx.time * 13.1f + box.y) * 0.5f;
+     float r = radius * (1.0f - flicker * 0.5f * (n + 1.0f) * 0.5f);
+-    ctx.lights.add(box.center(), r, c);
+-    if (obj_.prop<bool>("bloom", true)) ctx.r.drawWorldGlow(box.center(), r * 0.18f, c.withAlpha(70));
++    if (on_) ctx.lights.add(box.center(), r, c);
++    if (on_ && obj_.prop<bool>("bloom", true)) ctx.r.drawWorldGlow(box.center(), r * 0.18f, c.withAlpha(70));
+     if (ctx.editor) {
+         ctx.r.drawWorldCircle(box.center(), radius, c.withAlpha(90), 1.0f);
+         ctx.r.fillWorldCircle(box.center(), 3.0f, c);
+diff --git a/game/gameplay/entities/Entities.h b/game/gameplay/entities/Entities.h
+index 47f3854..cf9f742 100644
+--- a/game/gameplay/entities/Entities.h
++++ b/game/gameplay/entities/Entities.h
+@@ -551,6 +551,9 @@ public:
+     Json keepState(GameWorld& w) const override;
+     void restoreKept(GameWorld& w, const Json& state) override;
+     bool loopReset(GameWorld& w) override;  // Horlogerie (H11): not pulled yet
++    /// A lever on a timer told to « open » starts its countdown again, for `params.seconds` (its « duration » without).
++    /// It does not say « activate »: nobody pulled it.
++    bool handleAction(GameWorld& w, const std::string& action, const Json& params) override;
+     /// 2.176 (« duration », seconds, 0: none): a lever on a timer opens its targets, then closes them when its countdown
+     /// (drawn over it, ticking) runs out; it can be pulled again then.
+     void fixedUpdate(GameWorld& w, float dt) override;
+@@ -565,6 +568,7 @@ private:
+     bool used_ = false;
+     bool oneShot_ = true;
+     float timer_ = 0.0f;
++    float span_ = 1.0f;  // display: what its countdown started from
+ };
+ 
+ /// 2.176, the mechanics of the editor (docs/LEVEL_FORMAT.md « Mécaniques 2.176 »).
+@@ -814,6 +818,8 @@ public:
+     void render(RenderContext& ctx) override;
+     bool handleAction(GameWorld& w, const std::string& action, const Json& params) override;
+     Enemy* enemy(GameWorld& w) const;
++    /// « dormant » (out of sight) or « asleep » (in sight, dimmed): it waits for an event.
++    bool startsDormant() const;
+     /// Recreates the enemy (combat zone reset). `dormant` overrides the object's prop.
+     void respawn(GameWorld& w, bool dormant);
+     /// Combat zone reset after the player's death: a boss comes back with the wounds it had
+@@ -860,7 +866,18 @@ private:
+ class LightEntity : public LevelEntity {
+ public:
+     using LevelEntity::LevelEntity;
++    void init(GameWorld& w) override;
+     void render(RenderContext& ctx) override;
++    /// A lamp a lever or an event turns on and off (« on »: at the start). Display only.
++    bool handleAction(GameWorld& w, const std::string& action, const Json& params) override;
++    bool lit() const { return on_; }
++    bool loopReset(GameWorld&) override { return on_ = start(), true; }
++    Json keepState(GameWorld&) const override { return on_ != start() ? Json{{"on", on_}} : Json(nullptr); }
++    void restoreKept(GameWorld&, const Json& state) override { on_ = jget<bool>(state, "on", start()); }
++
++private:
++    bool start() const { return obj_.prop<bool>("on", true); }
++    bool on_ = true;
+ };
+ 
+ class EmitterEntity : public LevelEntity {
+diff --git a/game/gameplay/entities/InteractiveEntities.cpp b/game/gameplay/entities/InteractiveEntities.cpp
+index b8c354f..faaf668 100644
+--- a/game/gameplay/entities/InteractiveEntities.cpp
++++ b/game/gameplay/entities/InteractiveEntities.cpp
+@@ -268,12 +268,28 @@ void LeverEntity::interact(GameWorld& w) {
+     used_ = duration <= 0.0f;  // 2.176: a lever on a timer is pulled again once its countdown ran out
+     on_ = duration > 0.0f ? true : !on_;
+     timer_ = std::max(0.0f, duration);
++    span_ = std::max(0.1f, timer_);
+     sprite_.anim.play(on_ ? "switching" : "off", true);
+     w.playSound("sounds/lever.wav", box.center(), 0.9f);
+     actOnTargets(w, obj_.propStr("targets"), duration > 0.0f ? "open" : "toggle", id());
+     w.emit(id(), "activate", {{"on", on_}});
+ }
+ 
++bool LeverEntity::handleAction(GameWorld& w, const std::string& action, const Json& params) {
++    const float duration = obj_.prop<float>("duration", 0.0f);
++    if (action != "open" || duration <= 0.0f || !w.roomRules()) return false;
++    if (used_ && oneShot_) return true;  // Outremonde: the lever of a room done stays as it is
++    const float seconds = jget<float>(params, "seconds", 0.0f);
++    timer_ = seconds > 0.0f ? seconds : duration;
++    span_ = std::max(0.1f, timer_);
++    if (on_) return true;  // running already: its countdown only
++    on_ = true;
++    sprite_.anim.play("switching", true);
++    w.playSound("sounds/lever.wav", box.center(), 0.9f);
++    actOnTargets(w, obj_.propStr("targets"), "open", id());
++    return true;
++}
++
+ void LeverEntity::fixedUpdate(GameWorld& w, float dt) {
+     if (timer_ <= 0.0f) return;
+     const float before = timer_;
+@@ -310,7 +326,7 @@ void LeverEntity::render(RenderContext& ctx) {
+     sprite_.draw(ctx, box.bottomCenter(), obj_.flipX);
+     if (timer_ > 0.0f) {
+         // 2.176: its countdown over it, green turning red, blinking in its last three seconds.
+-        const float k = std::clamp(timer_ / std::max(0.1f, obj_.prop<float>("duration", 1.0f)), 0.0f, 1.0f);
++        const float k = std::clamp(timer_ / span_, 0.0f, 1.0f);
+         const Rect bar{box.center().x - 14.0f, box.y - 10.0f, 28.0f, 4.0f};
+         const bool blink = timer_ < 3.0f && std::fmod(timer_, 0.5f) < 0.25f;
+         const Color c{static_cast<uint8_t>(255 - 200 * k), static_cast<uint8_t>(80 + 160 * k), 80, 255};
+diff --git a/game/gameplay/entities/Mechanics3.cpp b/game/gameplay/entities/Mechanics3.cpp
+index 014d2e9..7b3c8c6 100644
+--- a/game/gameplay/entities/Mechanics3.cpp
++++ b/game/gameplay/entities/Mechanics3.cpp
+@@ -175,7 +175,7 @@ Vec2 currentDir(const std::string& d) {
+ }  // namespace
+ 
+ void CurrentEntity::fixedUpdate(GameWorld& w, float dt) {
+-    if (!obj_.prop<bool>("active", true)) return;
++    if (!on_) return;
+     const Vec2 d = currentDir(obj_.propStr("dir", "right")) * (obj_.prop<float>("speed", 120.0f) * dt);
+     w.forEachPlayer([&](Player& p) {
+         if (!p.alive() || !p.box.intersects(box)) return;
+@@ -184,11 +184,16 @@ void CurrentEntity::fixedUpdate(GameWorld& w, float dt) {
+     });
+ }
+ 
++bool CurrentEntity::handleAction(GameWorld& w, const std::string& action, const Json&) {
++    return w.roomRules() && switchBy(action, on_);
++}
++
+ void CurrentEntity::update(GameWorld&, float dt) { scroll_ = std::fmod(scroll_ + obj_.prop<float>("speed", 120.0f) * dt, 64.0f); }
+ 
+ void CurrentEntity::render(RenderContext& ctx) {
+     const Vec2 d = currentDir(obj_.propStr("dir", "right"));
+     const Color c{150, 220, 255, 255};
++    if (!on_ && !ctx.editor) return;  // still: nothing pushes
+     ctx.r.fillWorldRect(box, c.withAlphaF(0.06f));
+     // Streaks running along it.
+     for (float y = box.y + 8.0f; y < box.bottom(); y += 24.0f)
+@@ -290,12 +295,28 @@ void KeyDoorEntity::render(RenderContext& ctx) {
+ 
+ // ------------------------------------------------------------------ linked portals
+ 
+-void PortalEntity::init(GameWorld& w) { look_ = mechart::lookNear(w, box); }
++void PortalEntity::init(GameWorld& w) {
++    look_ = mechart::lookNear(w, box);
++    on_ = start();
++    dim_ = !on_;
++}
++
++bool PortalEntity::handleAction(GameWorld& w, const std::string& action, const Json&) {
++    const bool was = on_;
++    if (!w.roomRules() || !switchBy(action, on_)) return false;
++    if (on_ && !was) {
++        flash_ = 1.0f;
++        w.playSound("sounds/portal.wav", box.center(), 0.7f);
++        w.particles().emit("portal_burst", box.center(), 1.0f);
++    }
++    return true;
++}
+ 
+ void PortalEntity::fixedUpdate(GameWorld& w, float dt) {
+     flash_ = std::max(0.0f, flash_ - dt * 2.0f);
+     t_ += dt;
+     auto* other = dynamic_cast<PortalEntity*>(w.entity(obj_.propStr("link")));
++    dim_ = !on_ || (other && !other->on_);
+     int i = 0;
+     w.forEachPlayer([&](Player& p) {
+         const uint32_t bit = 1u << (i++ & 31);
+@@ -304,7 +325,7 @@ void PortalEntity::fixedUpdate(GameWorld& w, float dt) {
+             armed_ |= bit;
+             return;
+         }
+-        if (!(armed_ & bit) || !other || other == this) return;
++        if (!(armed_ & bit) || !other || other == this || dim_) return;
+         armed_ &= ~bit;
+         other->armed_ &= ~bit;  // out of the other one before it takes them back
+         w.particles().emit("teleport_out", p.box.center(), 1.0f);
+@@ -323,6 +344,10 @@ void PortalEntity::render(RenderContext& ctx) {
+     const float rx = box.w * 0.5f, ry = box.h * 0.5f;
+     // 2.181: a ring of the planet's stone around it, and an oval of rings turning inward.
+     mechart::draw(ctx, "portal", Rect::fromCenter(m, {box.w * 1.3f, box.h * 1.3f}), mechart::metal(look_, {210, 205, 220, 255}));
++    if (dim_) {  // asleep: its ring of stone, and a dull veil
++        ctx.r.fillWorldCircle(m, std::min(rx, ry) * 0.7f, c.withAlphaF(0.12f));
++        return;
++    }
+     for (int k = 0; k < 4; ++k) {
+         const float f = 1.0f - std::fmod(t_ * 0.6f + k * 0.25f, 1.0f);
+         const int seg = 24;
+diff --git a/game/gameplay/entities/Mechanics3.h b/game/gameplay/entities/Mechanics3.h
+index 00c2890..6f1710c 100644
+--- a/game/gameplay/entities/Mechanics3.h
++++ b/game/gameplay/entities/Mechanics3.h
+@@ -54,15 +54,28 @@ private:
+ };
+ 
+ /// A current (wind, water): whoever is inside is carried along « dir » at « speed » px/s, on top of their own
+-/// movement (it can be fought).
++/// movement (it can be fought). « active »: it blows at the start; open/enable, close/disable and toggle drive it.
+ class CurrentEntity : public LevelEntity {
+ public:
+     using LevelEntity::LevelEntity;
++    void init(GameWorld&) override { on_ = start(); }
+     void fixedUpdate(GameWorld& w, float dt) override;
+     void update(GameWorld& w, float dt) override;
+     void render(RenderContext& ctx) override;
++    bool handleAction(GameWorld& w, const std::string& action, const Json& params) override;
++    void digest(std::vector<float>& out) const override {
++        if (on_ != start()) out.push_back(on_ ? 1.0f : 0.0f);
++    }
++    /// A time loop puts it back to its start; a raid zone left and come back to keeps it as it was switched.
++    bool loopReset(GameWorld&) override { return set(start()), true; }
++    Json keepState(GameWorld&) const override { return on_ != start() ? Json{{"on", on_}} : Json(nullptr); }
++    void restoreKept(GameWorld&, const Json& state) override { set(jget<bool>(state, "on", start())); }
++    bool blowing() const { return on_; }
+ 
+ private:
++    void set(bool on) { on_ = on; }
++    bool start() const { return obj_.prop<bool>("active", true); }
++    bool on_ = true;
+     float scroll_ = 0.0f;  // display
+ };
+ 
+@@ -105,7 +118,8 @@ private:
+ };
+ 
+ /// A portal linked to another (« link »: its id): stepping in comes out of the other, at its bottom, the speed
+-/// kept; one must step out of a portal before it takes them again.
++/// kept; one must step out of a portal before it takes them again. « active » false: asleep until an event wakes it
++/// (open/enable, close/disable, toggle); a pair works only with both of its portals awake.
+ class PortalEntity : public LevelEntity {
+ public:
+     using LevelEntity::LevelEntity;
+@@ -113,9 +127,22 @@ public:
+     void init(GameWorld& w) override;
+     void fixedUpdate(GameWorld& w, float dt) override;
+     void render(RenderContext& ctx) override;
+-    void digest(std::vector<float>& out) const override { out.push_back(static_cast<float>(armed_)); }
++    bool handleAction(GameWorld& w, const std::string& action, const Json& params) override;
++    void digest(std::vector<float>& out) const override {
++        out.push_back(static_cast<float>(armed_));
++        if (on_ != start()) out.push_back(on_ ? 1.0f : 0.0f);
++    }
++    /// A time loop puts it back to its start; a raid zone left and come back to keeps it as it was switched.
++    bool loopReset(GameWorld&) override { return set(start()), true; }
++    Json keepState(GameWorld&) const override { return on_ != start() ? Json{{"on", on_}} : Json(nullptr); }
++    void restoreKept(GameWorld&, const Json& state) override { set(jget<bool>(state, "on", start())); }
++    bool awake() const { return on_; }
+ 
+ private:
++    void set(bool on) { on_ = on, dim_ = !on; }
++    bool start() const { return obj_.prop<bool>("active", true); }
++    bool on_ = true;
++    bool dim_ = false;      // it, or the one it leads to, is asleep: nobody passes (as of this step)
+     uint32_t armed_ = ~0u;  // bit i: player i (in forEachPlayer order) may be taken (cleared once inside)
+     float flash_ = 0.0f;    // display
+     float t_ = 0.0f;        // display
+diff --git a/game/gameplay/entities/Mechanics5.cpp b/game/gameplay/entities/Mechanics5.cpp
+index c600671..2b761a3 100644
+--- a/game/gameplay/entities/Mechanics5.cpp
++++ b/game/gameplay/entities/Mechanics5.cpp
+@@ -135,6 +135,18 @@ void CrackedWallEntity::render(RenderContext& ctx) {
+ 
+ // ------------------------------------------------------------------------- bomb
+ 
++namespace {
++bool within(const Rect& b, Vec2 c, float r) {
++    const float dx = std::max({b.x - c.x, 0.0f, c.x - b.right()}), dy = std::max({b.y - c.y, 0.0f, c.y - b.bottom()});
++    return dx * dx + dy * dy <= r * r;
++}
++}  // namespace
++
++void breakCrackedWalls(GameWorld& w, Vec2 at, float radius) {
++    for (size_t i = 0; i < w.entities().size(); ++i)  // by index: a broken wall's event may drop something in the list
++        if (auto* wall = dynamic_cast<CrackedWallEntity*>(w.entities()[i].get()); wall && within(wall->box, at, radius)) wall->shatter(w);
++}
++
+ void BombEntity::light(GameWorld& w) {
+     if (fuse_ >= 0.0f || gone_ > 0.0f) return;
+     fuse_ = std::max(0.1f, obj_.prop<float>("fuse", 2.0f));
+@@ -150,20 +162,15 @@ bool BombEntity::handleAction(GameWorld& w, const std::string& action, const Jso
+ void BombEntity::blow(GameWorld& w) {
+     const Vec2 c = box.center();
+     const float r = std::max(8.0f, obj_.prop<float>("radius", 64.0f));
+-    auto within = [&](const Rect& b) {
+-        const float dx = std::max({b.x - c.x, 0.0f, c.x - b.right()}), dy = std::max({b.y - c.y, 0.0f, c.y - b.bottom()});
+-        return dx * dx + dy * dy <= r * r;
+-    };
+     w.forEachPlayer([&](Player& p) {
+-        if (!p.alive() || !within(p.box)) return;
++        if (!p.alive() || !within(p.box, c, r)) return;
+         DamageInfo d;
+         d.amount = static_cast<float>(obj_.prop<int>("damage", 1));
+         d.type = DamageType::Hazard;
+         d.source = c;
+         w.damagePlayer(d);
+     });
+-    for (auto& e : w.entities())
+-        if (auto* wall = dynamic_cast<CrackedWallEntity*>(e.get()); wall && within(wall->box)) wall->shatter(w);
++    breakCrackedWalls(w, c, r);
+     w.particles().emit("ice_burst", c, r / 32.0f);
+     w.playSound("sounds/bomb_explode.wav", c, 1.0f);
+     w.emit(id(), "activate");
+diff --git a/game/gameplay/entities/Mechanics5.h b/game/gameplay/entities/Mechanics5.h
+index 2c21fd7..fe68a00 100644
+--- a/game/gameplay/entities/Mechanics5.h
++++ b/game/gameplay/entities/Mechanics5.h
+@@ -64,6 +64,9 @@ private:
+     bool broken_ = false;
+ };
+ 
++/// Breaks every cracked wall within `radius` px of `at` (a bomb's blast).
++void breakCrackedWalls(GameWorld& w, Vec2 at, float radius);
++
+ /// A bomb: touched (or « activate »), its fuse burns « fuse » s, then it blows up: players within « radius » px
+ /// are hurt, cracked walls within it break. It comes back « respawn » s later.
+ class BombEntity : public LevelEntity {
+diff --git a/game/gameplay/entities/Mechanics6.cpp b/game/gameplay/entities/Mechanics6.cpp
+index e7b2e28..d19d441 100644
+--- a/game/gameplay/entities/Mechanics6.cpp
++++ b/game/gameplay/entities/Mechanics6.cpp
+@@ -20,7 +20,23 @@ int CircuitEntity::count() const {
+ }
+ 
+ bool CircuitEntity::handleAction(GameWorld& w, const std::string& action, const Json& params) {
+-    const std::string by = params.is_object() && params.contains("by") && params["by"].is_string() ? params["by"].get<std::string>() : "";
++    if (action == "reset") {
++        inputs_.clear();
++        left_.clear();
++        settle(w);
++        return true;
++    }
++    std::string by = jstr(params, "by");
++    if (by.empty() && obj_.prop<bool>("distinct", false)) by = jstr(params, "sender");
++    const float window = obj_.prop<float>("window", 0.0f);
++    if (window > 0.0f) {  // impulses: a plate let go or a timer run out takes nothing back, only the time does
++        if (action == "close" || action == "off") return true;
++        if (action != "open" && action != "on" && action != "activate" && action != "toggle") return false;
++        inputs_[by] = true;
++        left_[by] = window;
++        settle(w);
++        return true;
++    }
+     bool& in = inputs_[by];
+     if (action == "open" || action == "on" || action == "activate") in = true;
+     else if (action == "close" || action == "off") in = false;
+@@ -30,6 +46,27 @@ bool CircuitEntity::handleAction(GameWorld& w, const std::string& action, const
+     return true;
+ }
+ 
++bool CircuitEntity::loopReset(GameWorld&) {
++    if (obj_.prop<float>("window", 0.0f) <= 0.0f) return false;  // (one without plays in a loop as it always did)
++    inputs_.clear();
++    left_.clear();
++    lit_ = false;  // silently: what it opened comes back by itself
++    return true;
++}
++
++void CircuitEntity::fixedUpdate(GameWorld&, float dt) {
++    if (lit_) return;
++    for (auto it = left_.begin(); it != left_.end();) {
++        it->second -= dt;
++        if (it->second > 0.0f) {
++            ++it;
++            continue;
++        }
++        inputs_[it->first] = false;  // never enough to light it: nothing to settle
++        it = left_.erase(it);
++    }
++}
++
+ void CircuitEntity::settle(GameWorld& w) {
+     const bool now = count() >= std::max(1, obj_.prop<int>("need", 2));
+     if (now == lit_) return;
+diff --git a/game/gameplay/entities/Mechanics6.h b/game/gameplay/entities/Mechanics6.h
+index 2745f44..d53d653 100644
+--- a/game/gameplay/entities/Mechanics6.h
++++ b/game/gameplay/entities/Mechanics6.h
+@@ -14,18 +14,27 @@ namespace cosmic {
+ /// A logic circuit: levers, plates and receptors target it; once « need » of its inputs are on (1: any of them,
+ /// as many as there are: all of them), it sends « open » to its « targets », and « close » when they drop below.
+ /// « invert » swaps the two. Each sender counts once (a lever's « toggle » switches its own input).
++/// « distinct »: a plate, another circuit or an event, which do not say « by », count by their own name too (without it they
++/// are all one input). « window » (s, > 0): its inputs are impulses, each on for that long whatever its sender does next, so
++/// that « need » of them must come within it; once lit, it stays lit. « reset » turns every input off.
+ class CircuitEntity : public LevelEntity {
+ public:
+     using LevelEntity::LevelEntity;
++    void fixedUpdate(GameWorld& w, float dt) override;
+     void render(RenderContext& ctx) override;
+     bool handleAction(GameWorld& w, const std::string& action, const Json& params) override;
+-    void digest(std::vector<float>& out) const override { out.push_back(float(count())), out.push_back(lit_ ? 1.0f : 0.0f); }
++    bool loopReset(GameWorld& w) override;
++    void digest(std::vector<float>& out) const override {
++        out.push_back(float(count())), out.push_back(lit_ ? 1.0f : 0.0f);
++        for (const auto& [by, left] : left_) out.push_back(left);  // none without « window »
++    }
+     int count() const;
+     bool lit() const { return lit_; }
+ 
+ private:
+     void settle(GameWorld& w);
+     std::map<std::string, bool> inputs_;  // sender id → on
++    std::map<std::string, float> left_;   // « window »: s before an input goes off
+     bool lit_ = false;  // « need » reached
+ };
+ 
+diff --git a/game/gameplay/entities/PickupEntities.cpp b/game/gameplay/entities/PickupEntities.cpp
+index e1b068b..87eea86 100644
+--- a/game/gameplay/entities/PickupEntities.cpp
++++ b/game/gameplay/entities/PickupEntities.cpp
+@@ -33,6 +33,7 @@ void CollectibleEntity::init(GameWorld& w) {
+ bool CollectibleEntity::handleAction(GameWorld& w, const std::string& action, const Json&) {
+     if (action != "spawn" && action != "activate" && action != "enable") return false;
+     if (active || removed) return true;
++    if (obj_.prop<bool>("returns", false)) box = obj_.rect, base_ = box.center();  // in its place again (the pull had moved it)
+     active = true;
+     visible = true;
+     w.particles().emit("enemy_spawn", box.center(), 0.8f);
+@@ -169,8 +170,10 @@ void CollectibleEntity::onPlayerEnter(GameWorld& w) {
+         w.playSound("sounds/collect_orb.wav", box.center(), 0.7f, 1.2f);
+         w.particles().emit("energy_gain", p.center(), 1.0f);
+     }
++    const bool returns = t == "energy_orb" && obj_.prop<bool>("returns", false);
++    if (returns) active = visible = playerInside = false;  // taken, it only hides (before its event, which may show it again: « spawn »)
+     w.emit(id(), "collected");
+-    removed = true;
++    if (!returns) removed = true;
+ }
+ 
+ void CollectibleEntity::render(RenderContext& ctx) {
+diff --git a/game/gameplay/entities/ZoneEntities.cpp b/game/gameplay/entities/ZoneEntities.cpp
+index d7b66fc..7bb1a49 100644
+--- a/game/gameplay/entities/ZoneEntities.cpp
++++ b/game/gameplay/entities/ZoneEntities.cpp
+@@ -400,9 +400,11 @@ void EnemySpawnEntity::init(GameWorld& w) {
+         }
+         return;
+     }
+-    respawn(w, obj_.prop<bool>("dormant", false));
++    respawn(w, startsDormant());
+ }
+ 
++bool EnemySpawnEntity::startsDormant() const { return obj_.prop<bool>("dormant", false) || obj_.prop<bool>("asleep", false); }
++
+ Enemy* EnemySpawnEntity::enemy(GameWorld& w) const { return w.findEnemy(enemyUid_); }
+ 
+ bool EnemySpawnEntity::enemyAlive(GameWorld& w) const {
+@@ -421,7 +423,7 @@ void EnemySpawnEntity::respawn(GameWorld& w, bool dormant) {
+     Enemy* e = w.spawnEnemy(obj_.propStr("enemy", "glowmite"), obj_.rect.bottomCenter(), obj_.prop<bool>("faceLeft", false),
+                             id(), obj_.prop<float>("patrol", 96.0f));
+     enemyUid_ = e ? e->uid() : 0;
+-    if (e && dormant) e->setDormant();
++    if (e && dormant) e->setDormant(obj_.prop<bool>("asleep", false));
+ }
+ 
+ bool EnemySpawnEntity::loopReset(GameWorld& w) {
+@@ -435,7 +437,7 @@ bool EnemySpawnEntity::loopReset(GameWorld& w) {
+         e->returnTo(spawnFeet());
+         return true;
+     }
+-    respawn(w, obj_.prop<bool>("dormant", false));
++    respawn(w, startsDormant());
+     return true;
+ }
+ 
+@@ -516,7 +518,7 @@ void EnemySpawnEntity::render(RenderContext& ctx) {
+             float px = flip ? previewAnim_->frameWidth - previewAnim_->pivot.x : previewAnim_->pivot.x;
+             Rect dst{feet.x - px, feet.y - previewAnim_->pivot.y, static_cast<float>(previewAnim_->frameWidth),
+                      static_cast<float>(previewAnim_->frameHeight)};
+-            Color tint = obj_.prop<bool>("dormant", false) ? Color{255, 255, 255, 140} : Color::white();
++            Color tint = startsDormant() ? Color{255, 255, 255, 140} : Color::white();
+             ctx.r.drawWorldTexture(*previewAnim_->texture, &src, dst, tint, BlendMode::Alpha, flip);
+         }
+     }
+diff --git a/game/ghost/ReplayPlayback.cpp b/game/ghost/ReplayPlayback.cpp
+index 54224cd..e6a356f 100644
+--- a/game/ghost/ReplayPlayback.cpp
++++ b/game/ghost/ReplayPlayback.cpp
+@@ -51,6 +51,7 @@ ReplayPlayback::Run ReplayPlayback::makeRun(bool offstage) const {
+     r.world->setKeysPerSlot(replay_.keysPerSlot);  // before the start powers are granted
+     // 2.126: built off the main thread (or never shown): nothing heard, felt or shown, its music only noted.
+     if (offstage) r.world->setOffstage(true);
++    r.world->setRoomRules(replay_.simVersion >= kRoomRulesSimulation);  // before the level starts within its load
+     r.world->load(level_);
+     r.world->seedGameplay(levelSeed(level_.id));
+     r.world->silent = true;
+diff --git a/game/levels/EventSystem.cpp b/game/levels/EventSystem.cpp
+index 288d876..2fe34fe 100644
+--- a/game/levels/EventSystem.cpp
++++ b/game/levels/EventSystem.cpp
+@@ -1,5 +1,7 @@
+ #include "game/levels/EventSystem.h"
+ 
++#include <algorithm>
++
+ #include "engine/audio/AudioSystem.h"
+ #include "engine/core/Log.h"
+ #include "engine/resources/ResourceManager.h"
+@@ -37,6 +39,8 @@ const std::vector<std::pair<std::string, std::string>>& EventSystem::actionTypes
+         {"killPlayer", "Tuer le joueur"},
+         {"completeLevel", "Terminer le niveau"},
+         {"tutorial", "Didacticiel : explication bloquante"},
++        {"reset", "Remettre à zéro (circuit, caisse, récepteur, déclencheur)"},
++        {"cancel", "Annuler les actions en attente (cible : leur source)"},
+     };
+     return v;
+ }
+@@ -177,13 +181,21 @@ void EventSystem::runAction(GameWorld& w, const EventAction& a, const std::strin
+     }
+     const Json& p = closing ? withFrom : a.params;
+     if (t == "open" || t == "close" || t == "toggle" || t == "activate" || t == "disable" || t == "enable" ||
+-        t == "spawn" || t == "break" || t == "startBoss" || t == "kill") {
++        t == "spawn" || t == "break" || t == "startBoss" || t == "kill" || t == "reset") {
++        // « sender »: the event's object, for a circuit that counts each of its senders (« distinct »: Mechanics6).
++        Json sent = p;
++        if (!source.empty() && (sent.is_object() || sent.is_null())) sent["sender"] = source;
+         for (const auto& id : ids(a.target)) {
+             if (LevelEntity* e = w.entity(id))
+-                e->handleAction(w, t, p);
++                e->handleAction(w, t, sent);
+             else
+                 Log::warn("Event action '{}' targets unknown object '{}'", t, id);
+         }
++    } else if (t == "cancel") {
++        // What waits for its delay (a countdown called off): its target names the source of the events, not an object acted on.
++        // Those due at this very step have left the queue already.
++        const std::vector<std::string> sources = ids(a.target);
++        std::erase_if(pending_, [&](const Pending& q) { return std::find(sources.begin(), sources.end(), q.source) != sources.end(); });
+     } else if (t == "showText") {
+         WorldMessage m;
+         m.style = WorldMessage::Style::Title;
+diff --git a/game/levels/ObjectTypes.cpp b/game/levels/ObjectTypes.cpp
+index 12fe2f1..a6f11f1 100644
+--- a/game/levels/ObjectTypes.cpp
++++ b/game/levels/ObjectTypes.cpp
+@@ -211,7 +211,8 @@ void addClockwork(std::vector<ObjectTypeInfo>& v) {
+          false);
+     make("pressure_plate", "Plaque de pression", {32, 8}, {255, 170, 80, 255}, "forge",
+          {pStr("targets", "Cibles (ids)", "", PropType::ObjectRef, "Ouvertes tant que la plaque est enfoncée"),
+-          pBool("invert", "Inversée (agit quand on la quitte)", false)},
++          pBool("invert", "Inversée (agit quand on la quitte)", false),
++          pBool("mute", "Endormie", false, "Rien ne l'enfonce : ni son, ni lumière, ni effet")},
+          "Enfoncée tant que Nova, un coéquipier ou un écho se tient dessus : elle ouvre ses cibles comme un levier maintenu "
+          "et les referme quand on la quitte.");
+     make("rewind_stone", "Pierre à rebours", {32, 16}, {170, 120, 220, 255}, "ruines",
+@@ -637,7 +638,8 @@ std::vector<ObjectTypeInfo> build() {
+         t.resizable = false;
+         t.snap = 8;
+         t.editorColor = {57, 240, 216, 255};
+-        t.props = {pFloat("amount", "Énergie", 40, 1, 100, 1)};
++        t.props = {pFloat("amount", "Énergie", 40, 1, 100, 1),
++                   pBool("returns", "Peut revenir", false, "Ramassé, il se cache : l'action « Faire apparaître l'ennemi » le remet à sa place")};
+         t.assets = {"animations/energy_orb.json", "sprites/objects/energy_orb.png"};
+         add(t);
+     }
+@@ -812,7 +814,7 @@ std::vector<ObjectTypeInfo> build() {
+                          {"Vers la droite", "Vers la gauche", "Vers le haut", "Vers le bas"}),
+                    pFloat("speed", "Force (px/s)", 120, 10, 600, 10, "Ajoutée au mouvement de Nova : on peut lutter contre"),
+                    pBool("active", "Actif", true)};
+-        t.help = "Vent ou courant d'eau : emporte Nova dans son sens tant qu'elle est dedans.";
++        t.help = "Vent ou courant d'eau : emporte Nova dans son sens tant qu'elle est dedans. Un levier ou un événement le lance et l'arrête.";
+         add(t);
+     }
+     {
+@@ -845,7 +847,8 @@ std::vector<ObjectTypeInfo> build() {
+         t.defaultSize = {32, 48};
+         t.editorColor = {190, 110, 255, 255};
+         t.props = {pStr("link", "Portail relié (id)", "", PropType::ObjectRef, "L'id de l'autre portail ; reliez-les dans les deux sens"),
+-                   pEnum("color", "Couleur", "violet", {"violet", "orange", "cyan"}, {"Violet", "Orange", "Cyan"})};
++                   pEnum("color", "Couleur", "violet", {"violet", "orange", "cyan"}, {"Violet", "Orange", "Cyan"}),
++                   pBool("active", "Éveillé", true, "Sinon il dort : un levier ou un événement l'ouvre")};
+         t.help = "Nova y entre et ressort par le portail relié, avec son élan. Posez-en deux : le second se relie tout seul au premier.";
+         add(t);
+     }
+@@ -998,7 +1001,11 @@ std::vector<ObjectTypeInfo> build() {
+         t.editorColor = {120, 255, 170, 255};
+         t.props = {pInt("need", "Entrées nécessaires", 2, 1, 16, "1 : une seule suffit (OU) ; autant que d'entrées : toutes (ET)"),
+                    pStr("targets", "Cibles (ids)", "", PropType::ObjectRef, "Ce qu'il ouvre quand assez d'entrées sont actives"),
+-                   pBool("invert", "Inversé", false, "Ferme ses cibles au lieu de les ouvrir")};
++                   pBool("invert", "Inversé", false, "Ferme ses cibles au lieu de les ouvrir"),
++                   pBool("distinct", "Compter chaque envoyeur", false,
++                         "Deux plaques, deux circuits ou les événements de deux objets comptent pour deux entrées ; sinon, pour une seule"),
++                   pFloat("window", "Fenêtre (s)", 0, 0, 60, 0.25f,
++                          "0 : sans limite. Sinon une entrée s'éteint seule après ce temps : il faut les activer coup sur coup ; allumé, le circuit le reste")};
+         t.help = "Leviers, plaques et récepteurs le ciblent : dès qu'assez d'entre eux sont actifs, il ouvre ses cibles, et les referme quand ils retombent.";
+         add(t);
+     }
+@@ -1054,6 +1061,7 @@ std::vector<ObjectTypeInfo> build() {
+                    pBool("faceLeft", "Regarde à gauche", false),
+                    pFloat("patrol", "Distance de patrouille", 96, 0, 2000, 8),
+                    pBool("dormant", "En attente (apparaît par événement)", false),
++                   pBool("asleep", "Endormi (visible)", false, "Il attend, assombri, sans blesser ni être touché, qu'un événement le réveille"),
+                    pBool("boss", "Boss du niveau", false),
+                    // 2.109: « Jumeaux liés » (the same group links two entities) and « Totem » (the enemy that shields it)
+                    pStr("linkGroup", "Groupe de jumeaux liés", "", PropType::String, "Deux entités « jumeaux liés » du même groupe sont liées"),
+@@ -1146,7 +1154,8 @@ std::vector<ObjectTypeInfo> build() {
+         t.editorColor = {255, 255, 200, 255};
+         t.props = {pStr("color", "Couleur", "#39f0d8", PropType::Color), pFloat("radius", "Rayon", 80, 8, 600, 4),
+                    pFloat("flicker", "Scintillement", 0.1f, 0, 1, 0.05f),
+-                   pBool("bloom", "Halo visible", true)};
++                   pBool("bloom", "Halo visible", true),
++                   pBool("on", "Allumée au départ", true, "Un levier ou un événement l'allume et l'éteint")};
+         add(t);
+     }
+     {
+diff --git a/game/online/LevelFingerprint.h b/game/online/LevelFingerprint.h
+index c79ec93..0a51240 100644
+--- a/game/online/LevelFingerprint.h
++++ b/game/online/LevelFingerprint.h
+@@ -22,7 +22,7 @@ struct LevelData;
+ /// Version of the simulation rules. Bump it whenever a code change can alter how a run
+ /// plays out (physics, AI, damage, timers...), with the reference digests of
+ /// tests/test_determinism.cpp.
+-constexpr int kSimulationVersion = 35;  // 6: energy 150, time slow, magnet, air dash, plasma bomb (special button),
++constexpr int kSimulationVersion = 36;  // 6: energy 150, time slow, magnet, air dash, plasma bomb (special button),
+                                        //    arena bosses keep their wounds when the player dies
+                                        // 7: crouch in place (Down on the ground)
+                                        // 8: energy costs by strength (charge shot = reference),
+@@ -159,11 +159,16 @@ constexpr int kSimulationVersion = 35;  // 6: energy 150, time slow, magnet, air
+                                        // 35: (2.187) the moving platforms on a route of several stops (`path`) or a
+                                        //    closed circuit (`loop`). No level of the campaign has them: the others play
+                                        //    as before (same digests, kRankingGeneration 9).
++                                       // 36: (docs/LEVEL_FORMAT.md, « Règles des salles ») a lever on a timer, a current and
++                                       //    a portal answer an event's actions; `cancel`, `reset`; a circuit's `window` and
++                                       //    `distinct`; a pack leader's fall reaches its pack awake and near
++                                       //    (kRoomRulesSimulation). No level uses them and no creature of the game leads a
++                                       //    pack: every run plays as before (same digests, kRankingGeneration 9).
+ /// 2.62: version of the rules of cooperation (docs/COOP.md): a team of 2 or 3 players in one
+ /// world. It changes nothing for a solo run (kSimulationVersion and its digests are the same);
+ /// a team's attempts carry it, and any change of the team rules (solid players, revivals,
+ /// standby, the team's frame...) bumps it with the reference digests of tests/test_coop.cpp.
+-constexpr int kCoopSimulationVersion = 18;  // 18 (2.187): the platforms on a route of several stops or a circuit (simulation 35), an older game refused; 17 (2.186): the pipes and the hit blocks (simulation 34), an older game refused; 16 (2.184): the worlds of a level (simulation 33), an older game refused; 15 (2.183): the walls without grip (simulation 32), an older game refused; 14 (2.181): the gravity zones and the mini-planets (simulation 31), an older game refused; 13 (2.180): the circuit and the carried crate (simulation 30), an older game refused; 12 (2.176): the mechanics of the editor (simulation 29), an older game refused. 11 (2.172): the rising lava's catch-up (simulation 28), an older game refused. 10 (2.171): the rising lava of a tower (simulation 27), an older game refused. 9 (2.168): each mount moves its own way (simulation 26), an older game refused. 8 (2.157): the steered flyer (simulation 25), an older game refused. 7 (2.155): the mounts (simulation 24), an older game refused (records
++constexpr int kCoopSimulationVersion = 19;  // 19: the rules of the rooms, a pack leader's fall (simulation 36), an older game refused; 18 (2.187): the platforms on a route of several stops or a circuit (simulation 35), an older game refused; 17 (2.186): the pipes and the hit blocks (simulation 34), an older game refused; 16 (2.184): the worlds of a level (simulation 33), an older game refused; 15 (2.183): the walls without grip (simulation 32), an older game refused; 14 (2.181): the gravity zones and the mini-planets (simulation 31), an older game refused; 13 (2.180): the circuit and the carried crate (simulation 30), an older game refused; 12 (2.176): the mechanics of the editor (simulation 29), an older game refused. 11 (2.172): the rising lava's catch-up (simulation 28), an older game refused. 10 (2.171): the rising lava of a tower (simulation 27), an older game refused. 9 (2.168): each mount moves its own way (simulation 26), an older game refused. 8 (2.157): the steered flyer (simulation 25), an older game refused. 7 (2.155): the mounts (simulation 24), an older game refused (records
+                                            // kept). 6 (2.124): the clockwork objects (simulation 23) in a team's
+                                            // world: an older game, which does not know them, is refused instead of
+                                            // drifting apart (the records kept: the rules of the levels without them
+diff --git a/game/outremonde/Partie.cpp b/game/outremonde/Partie.cpp
+index b2ad287..f0ae89b 100644
+--- a/game/outremonde/Partie.cpp
++++ b/game/outremonde/Partie.cpp
+@@ -483,6 +483,7 @@ bool Partie::utiliser(GameWorld& w, uint8_t lequel, int slot) {
+         pr.light = {255, 179, 71, 255};
+         pr.lightRadius = 40.0f;
+         pr.explosionRadius = 60.0f;
++        pr.breaksWalls = true;
+         pr.bounces = 3;
+         pr.knockback = 260.0f;
+         w.spawnProjectile(pr);
+diff --git a/game/outremonde/Vif.cpp b/game/outremonde/Vif.cpp
+index 4a1bc35..5a3fdcc 100644
+--- a/game/outremonde/Vif.cpp
++++ b/game/outremonde/Vif.cpp
+@@ -202,6 +202,7 @@ void Partie::victime(GameWorld& w, const Enemy& e) {
+     const std::vector<Rect> rooms = salles_.around(ici, 1);
+     if (std::none_of(rooms.begin(), rooms.end(), [&](const Rect& r) { return r.contains(at); })) return;
+ 
++    if (valeur(def) == 0) return;  // a creature worth nothing: it pays, wears and says nothing
+     const auto [it, neuve] = vif.especes.try_emplace(def.id, 0);
+     const int usure = it->second;
+     const int tarif = usure < 3 ? 0 : usure < kUsureMax ? 1 : 2;
+diff --git a/game/raid/nav/BodySim.cpp b/game/raid/nav/BodySim.cpp
+index 2e1d94d..9005572 100644
+--- a/game/raid/nav/BodySim.cpp
++++ b/game/raid/nav/BodySim.cpp
+@@ -30,6 +30,9 @@ Kit Kit::of(const Player& p) {
+     Kit k;
+     k.airJumps = p.airJumpCount();
+     k.shield = p.shieldActive();
++    const MoveOptions o = p.moveOptions();
++    k.passes = o.ignoreTags & ColliderTag::MiniPass;
++    k.light = o.light;
+     int extraDashes = 0;
+     for (const auto& pw : p.powers())
+         if (const auto* ad = dynamic_cast<const AirDashPower*>(pw.get())) extraDashes += ad->extraDashes();
+@@ -118,6 +121,8 @@ MoveOptions BodySim::options(const Body& b) const {
+     o.dropThrough = b.dropThrough > 0.0f;
+     o.ignoreTags = ColliderTag::Teammate;  // a raid: the players pass through each other (GameWorld::teamBodies)
+     if (kit_.shield) o.ignoreTags |= ColliderTag::ShieldPass;
++    o.ignoreTags |= kit_.passes;
++    o.light = kit_.light;
+     return o;
+ }
+ 
+diff --git a/game/raid/nav/BodySim.h b/game/raid/nav/BodySim.h
+index 6a33b49..fbb9531 100644
+--- a/game/raid/nav/BodySim.h
++++ b/game/raid/nav/BodySim.h
+@@ -38,6 +38,8 @@ struct Kit {
+     int impulseAirUses = 1;
+     bool impulseFirst = false;  // the impulse comes before the dash in the player's powers (one power per step)
+     bool shield = false;        // its shield is up now (plasma curtains let it through)
++    uint32_t passes = 0;        // what its form goes through (Outremonde: the Mini's cracks)
++    bool light = false;         // its form stands on the wires
+ 
+     static Kit of(const Player& p);
+     bool hasDash() const { return dashKey >= 0; }
+diff --git a/game/tas/ArenaWorld.cpp b/game/tas/ArenaWorld.cpp
+index a14f1ae..a3c4a05 100644
+--- a/game/tas/ArenaWorld.cpp
++++ b/game/tas/ArenaWorld.cpp
+@@ -7,6 +7,7 @@
+ #include "engine/resources/ResourceManager.h"
+ #include "game/content/ContentDatabase.h"
+ #include "game/levels/LevelData.h"
++#include "game/tas/TasVerify.h"
+ 
+ namespace cosmic::tas {
+ 
+@@ -32,7 +33,9 @@ ArenaWorld::ArenaWorld(const ContentDatabase& content, const LevelData& level, c
+     world_ = parts_->world.get();
+     // As a run of the game and its replay viewer set it up (GameScene, ReplayPlayback).
+     world_->setKeysPerSlot(true);
++    world_->setRoomRules(opt.simVersion >= kRoomRulesSimulation);
+     world_->load(level);
++    startInTrialForme(*world_);
+     world_->seedGameplay(levelSeed(level.id));
+     world_->setSimulationVersion(opt.simVersion);
+     if (opt.quiet) world_->setQuiet(true);
+diff --git a/game/tas/TasVerify.cpp b/game/tas/TasVerify.cpp
+index c89d063..0be3582 100644
+--- a/game/tas/TasVerify.cpp
++++ b/game/tas/TasVerify.cpp
+@@ -15,6 +15,8 @@
+ #include "game/online/LevelFingerprint.h"
+ #include "game/online/OnlineRecord.h"
+ #include "game/online/Replay.h"
++#include "game/outremonde/Formes.h"
++#include "game/player/Player.h"
+ #include "game/tas/TasFile.h"
+ 
+ namespace cosmic {
+@@ -25,6 +27,16 @@ int64_t ms(float seconds) { return static_cast<int64_t>(std::llround(static_cast
+ 
+ }  // namespace
+ 
++bool trialFormes = false;
++
++void startInTrialForme(GameWorld& w) {
++    if (!trialFormes || !w.level().metadata.is_object()) return;
++    const auto it = w.level().metadata.find("essai");
++    if (it == w.level().metadata.end()) return;
++    const outremonde::Forme f = outremonde::formeFromId(jget<std::string>(*it, "forme", ""));
++    if (f != outremonde::Forme::Count && f != outremonde::Forme::Nova) w.player().setFormes(w, outremonde::formeBit(f), f);
++}
++
+ TasCheck verifyTasReplay(const ContentDatabase& content, const LevelData& level, const TasRecord& record, const ReplayData& replay,
+                          const std::atomic<bool>* cancel) {
+     TasCheck c;
+@@ -47,6 +59,7 @@ TasCheck verifyTasReplay(const ContentDatabase& content, const LevelData& level,
+     auto world = std::make_unique<GameWorld>(services, WorldMode::Play);
+     world->setKeysPerSlot(replay.keysPerSlot);
+     world->load(level);
++    startInTrialForme(*world);
+     world->seedGameplay(levelSeed(level.id));
+     world->silent = true;
+     ReplaySimulator sim(replay, *world);
+diff --git a/game/tas/TasVerify.h b/game/tas/TasVerify.h
+index 3e3aede..eb988ef 100644
+--- a/game/tas/TasVerify.h
++++ b/game/tas/TasVerify.h
+@@ -19,6 +19,7 @@
+ namespace cosmic {
+ 
+ class ContentDatabase;
++class GameWorld;
+ struct LevelData;
+ struct ReplayData;
+ struct TasRecord;
+@@ -33,6 +34,12 @@ struct TasCheck {
+ /// The longest run a machine's run may be (30 min of the level's clock).
+ inline constexpr uint32_t kTasMaxSteps = 120u * 60u * 30u;
+ 
++/// The trial levels of tools/levelgen/outremonde_preuve.py say which form Nova starts in (metadata.essai.forme, « mini »):
++/// cosmic_tas alone listens to it (`trialFormes`, set when it starts). In the game, a level never gives a form.
++extern bool trialFormes;
++/// `w`, just loaded: Nova in its trial form, when it names one and `trialFormes` is set.
++void startInTrialForme(GameWorld& w);
++
+ /// Plays `replay` (its bytes decoded) in a fresh world of `level` and checks it against `record`
+ /// (see above). `level` must be the level the record is for (its levelHash is the caller's check).
+ /// `cancel` (optional): set from another thread, the check stops (refused, « interrompue »).
+diff --git a/server/src/coopRace.ts b/server/src/coopRace.ts
+index f43de70..3274f38 100644
+--- a/server/src/coopRace.ts
++++ b/server/src/coopRace.ts
+@@ -26,7 +26,7 @@ import type { LevelVersionRow } from "./model";
+ import { Validator } from "./validate";
+ 
+ /** Version of the team rules (game/online/LevelFingerprint.h: kCoopSimulationVersion). */
+-export const COOP_SIMULATION_VERSION = 18; // 18 (2.187): the platforms on a route of several stops or a circuit (simulation 35): an older game is refused (the records kept); 17 (2.186): the pipes and the hit blocks (simulation 34): an older game is refused (the records kept); 16 (2.184): the worlds of a level (simulation 33): an older game is refused (the records kept); 15 (2.183): the walls without grip (simulation 32): an older game is refused (the records kept); 14 (2.181): the gravity zones and the mini-planets (simulation 31): an older game is refused (the records kept); 13 (2.180): the circuit and the carried crate (simulation 30): an older game is refused (the records kept); 12 (2.176): the mechanics of the editor (simulation 29): an older game is refused (the records kept); 11 (2.172): the rising lava's catch-up (simulation 28): an older game is refused (the records kept); 10 (2.171): the rising lava of a tower (simulation 27): an older game is refused (the records kept); 9 (2.168): each mount moves its own way (simulation 26): an older game is refused (the records kept); 8 (2.157): the steered flyer (simulation 25): an older game is refused (the records kept); 7 (2.155): the mounts (simulation 24): an older game is refused (the records kept); 6 (2.124): the clockwork objects of « L'Horloger » (simulation 23): an older game is refused rather than drifting apart (the records kept); 2.75: the players pass through each other (version 1 attempts refused, their records kept); 3 (2.77): souls on the last safe place, revivals held (« Interagir »); 4 (2.80): a passage that closes behind the team waits for every player (the records kept); 5: a player revived comes back with every heart, a power tablet sets only its player aside (the records kept: made under harder rules)
++export const COOP_SIMULATION_VERSION = 19; // 19: the rules of the rooms, a pack leader's fall (simulation 36): an older game is refused (the records kept); 18 (2.187): the platforms on a route of several stops or a circuit (simulation 35): an older game is refused (the records kept); 17 (2.186): the pipes and the hit blocks (simulation 34): an older game is refused (the records kept); 16 (2.184): the worlds of a level (simulation 33): an older game is refused (the records kept); 15 (2.183): the walls without grip (simulation 32): an older game is refused (the records kept); 14 (2.181): the gravity zones and the mini-planets (simulation 31): an older game is refused (the records kept); 13 (2.180): the circuit and the carried crate (simulation 30): an older game is refused (the records kept); 12 (2.176): the mechanics of the editor (simulation 29): an older game is refused (the records kept); 11 (2.172): the rising lava's catch-up (simulation 28): an older game is refused (the records kept); 10 (2.171): the rising lava of a tower (simulation 27): an older game is refused (the records kept); 9 (2.168): each mount moves its own way (simulation 26): an older game is refused (the records kept); 8 (2.157): the steered flyer (simulation 25): an older game is refused (the records kept); 7 (2.155): the mounts (simulation 24): an older game is refused (the records kept); 6 (2.124): the clockwork objects of « L'Horloger » (simulation 23): an older game is refused rather than drifting apart (the records kept); 2.75: the players pass through each other (version 1 attempts refused, their records kept); 3 (2.77): souls on the last safe place, revivals held (« Interagir »); 4 (2.80): a passage that closes behind the team waits for every player (the records kept); 5: a player revived comes back with every heart, a power tablet sets only its player aside (the records kept: made under harder rules)
+ export const MAX_REVIVES = 2;
+ 
+ const ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+diff --git a/server/test/coop.test.ts b/server/test/coop.test.ts
+index b8086f6..8162895 100644
+--- a/server/test/coop.test.ts
++++ b/server/test/coop.test.ts
+@@ -403,7 +403,7 @@ describe("coop: « Rejouer » — the same level again for the same team, in the
+ 
+ describe("coop: one version of the rules of cooperation per room (2.80)", () => {
+     it("the room plays its host's rules: a game of another version is refused (End « Rules »), the same one is seated", async () => {
+-        expect(COOP_SIMULATION_VERSION).toBe(18);
++        expect(COOP_SIMULATION_VERSION).toBe(19);
+         expect(EndReason.Rules).toBe(5);
+         const nova = await registerPlayer("Nova");
+         const lyra = await registerPlayer("Lyra");
+diff --git a/server/test/coopRace.test.ts b/server/test/coopRace.test.ts
+index 0f18fbc..9b2733d 100644
+--- a/server/test/coopRace.test.ts
++++ b/server/test/coopRace.test.ts
+@@ -206,7 +206,7 @@ describe("coop: Duo and Trio boards", () => {
+     });
+ 
+     it("2.75: refuses a team attempt played with other team rules (version 1: solid players)", async () => {
+-        expect(COOP_SIMULATION_VERSION).toBe(18);
++        expect(COOP_SIMULATION_VERSION).toBe(19);
+         const author = await registerPlayer("Auteur");
+         const levelId = await publishExtreme(author);
+         const nova = await registerPlayer("Nova");
+@@ -226,14 +226,14 @@ describe("coop: Duo and Trio boards", () => {
+         expect(run.reasons.join(" ")).toContain("version des règles de coopération");
+     });
+ 
+-    it("rules of cooperation 18 (2.187: routes of several stops and circuits): accepts the current version; refuses version 17 and an unknown 19", async () => {
++    it("rules of cooperation 19 (the rules of the rooms, a pack leader's fall): accepts the current version; refuses version 18 and an unknown 20", async () => {
+         const author = await registerPlayer("Auteur");
+         const levelId = await publishExtreme(author);
+         const nova = await registerPlayer("Nova");
+         const lyra = await registerPlayer("Lyra");
+-        const ok = await teamAttempt([nova, lyra], levelId, { upTo: 0.3, boss: 0, waves: 0 }, [{ upTo: 0.3 }], { coopVersion: 18 });
++        const ok = await teamAttempt([nova, lyra], levelId, { upTo: 0.3, boss: 0, waves: 0 }, [{ upTo: 0.3 }], { coopVersion: COOP_SIMULATION_VERSION });
+         expect(ok.run.status).toBe("VERIFIED");
+-        for (const coopVersion of [17, 19]) {
++        for (const coopVersion of [18, 20]) {
+             const vega = await registerPlayer(`Vega${coopVersion}`);
+             const orion = await registerPlayer(`Orion${coopVersion}`);
+             const { run } = await teamAttempt([vega, orion], levelId, { upTo: 0.3, boss: 0, waves: 0 }, [{ upTo: 0.3 }], { coopVersion });
+diff --git a/server/test/coopTimes.test.ts b/server/test/coopTimes.test.ts
+index 638e202..150abb0 100644
+--- a/server/test/coopTimes.test.ts
++++ b/server/test/coopTimes.test.ts
+@@ -223,7 +223,7 @@ describe("2.121: Duo and Trio time boards", () => {
+         expect(await reasons({ replay: { levelHash: LEVEL_HASH_V2 } })).toContain("version de niveau différente");
+         expect(await reasons({ replay: { coopVersion: COOP_SIMULATION_VERSION - 1 } })).toContain("version des règles de coopération");
+         // Rules of cooperation 9 (2.168: each mount moves its own way): an unknown later one refused too.
+-        expect(COOP_SIMULATION_VERSION).toBe(18);
++        expect(COOP_SIMULATION_VERSION).toBe(19);
+         expect(await reasons({ replay: { coopVersion: COOP_SIMULATION_VERSION + 1 } })).toContain("version des règles de coopération");
+         // A player who jumps across the level without a death, a respawn or a revival.
+         const teleport = (i: number, n: number) => (i % 40 === 20 ? { x: 3000, y: 300 } : along(i, n));
+diff --git a/tests/test_aimed_slash.cpp b/tests/test_aimed_slash.cpp
+index 26242a3..42814fb 100644
+--- a/tests/test_aimed_slash.cpp
++++ b/tests/test_aimed_slash.cpp
+@@ -302,7 +302,7 @@ TEST_CASE("aimed slash: a new replay plays back exactly and says its simulation"
+ TEST_CASE("aimed slash: a replay recorded before 2.71 still reproduces its run") {
+     CHECK(kSimulationVersion >= 16 && kAimedSlashSimulation == 15);  // 2.76: 16, the bosses by parts and the bounded flight
+     CHECK(kRankingGeneration == 9);      // 2.112: a new generation (simulation 22), the rankings start again
+-    CHECK(kCoopSimulationVersion == 18);  // 17 (2.186): pipes and hit blocks; 16 (2.184): the worlds; 15 (2.183): walls without grip; 14 (2.181): gravity and mini-planets; 13 (2.180): the circuit and the crate; 12 (2.176): the mechanics; 11 (2.172): the lava's catch-up; 10 (2.171): the tower's rising lava; 9 (2.168): each mount moves its own way; 8 (2.157): the steered flyer; 7 (2.155): the mounts; 6 (2.124): the clockwork objects; 2.75: players pass through each other; 2.77: souls on safe places, revivals held; 2.80: passages wait for the team; 5: every heart revived, a tablet sets its player aside (team rules only)
++    CHECK(kCoopSimulationVersion == 19);  // 19: the rules of the rooms; 18 (2.187): routes of several stops; 17 (2.186): pipes and hit blocks; 16 (2.184): the worlds; 15 (2.183): walls without grip; 14 (2.181): gravity and mini-planets; 13 (2.180): the circuit and the crate; 12 (2.176): the mechanics; 11 (2.172): the lava's catch-up; 10 (2.171): the tower's rising lava; 9 (2.168): each mount moves its own way; 8 (2.157): the steered flyer; 7 (2.155): the mounts; 6 (2.124): the clockwork objects; 2.75: players pass through each other; 2.77: souls on safe places, revivals held; 2.80: passages wait for the team; 5: every heart revived, a tablet sets its player aside (team rules only)
+     // A run of 2.68 or before: the old rules, and no version in the file (simVersion 0).
+     uint64_t finalHash = 0;
+     float vy = 0.0f;
+diff --git a/tests/test_ambush.cpp b/tests/test_ambush.cpp
+index a3320c0..3f549b0 100644
+--- a/tests/test_ambush.cpp
++++ b/tests/test_ambush.cpp
+@@ -105,7 +105,7 @@ struct Ambush {
+ }  // namespace
+ 
+ TEST_CASE("ambushes: a fall keeps the ambush as it was, Nova takes it up at the same wave") {
+-    CHECK(kSimulationVersion == 35);  // 35: routes of several stops and circuits; 34: pipes and hit blocks; 33: worlds; 32: walls without grip; 30: the circuit and the carried crate; 29: the mechanics of the editor; 28: the rising lava's catch-up; 27: the rising lava of a tower; 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie); 22: own streams and zone clocks; 21: a power stands Nova up where there is room; 20: the slide off the walls; 2.71: the attack upwards and downwards; 2.76: bosses by parts, bounded flight; 17: every boss by parts; 18: the guard after a dash; 19: the held start
++    CHECK(kSimulationVersion == 36);  // 36: the rules of the rooms; 35: routes of several stops and circuits; 34: pipes and hit blocks; 33: worlds; 32: walls without grip; 30: the circuit and the carried crate; 29: the mechanics of the editor; 28: the rising lava's catch-up; 27: the rising lava of a tower; 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie); 22: own streams and zone clocks; 21: a power stands Nova up where there is room; 20: the slide off the walls; 2.71: the attack upwards and downwards; 2.76: bosses by parts, bounded flight; 17: every boss by parts; 18: the guard after a dash; 19: the held start
+     CHECK(kRankingGeneration == 9);  // 2.112: every record starts again (the player asked for it); the ambushes' rule of 2.62.2 stays
+     Ambush a;
+     a.steps(30);
+diff --git a/tests/test_clockwork.cpp b/tests/test_clockwork.cpp
+index 68cbf2c..b79667e 100644
+--- a/tests/test_clockwork.cpp
++++ b/tests/test_clockwork.cpp
+@@ -209,7 +209,7 @@ TEST_CASE("clockwork: every mechanism is an object of the editor's « Horlogerie
+     }
+     CHECK(n == 19);  // the eighteen mechanisms, the suspended second's pages apart
+     CHECK(std::string(categoryLabel(ObjCategory::Clockwork)) == "Horlogerie");
+-    CHECK(kSimulationVersion == 35 && kRankingGeneration == 9);
++    CHECK(kSimulationVersion == 36 && kRankingGeneration == 9);
+ }
+ 
+ TEST_CASE("clockwork H1: a gear carries Nova along its crown; a driven gear turns the other way by the ratio of their teeth") {
+diff --git a/tests/test_coop.cpp b/tests/test_coop.cpp
+index b9c05cc..3a4b473 100644
+--- a/tests/test_coop.cpp
++++ b/tests/test_coop.cpp
+@@ -498,9 +498,9 @@ TEST_CASE("coop: same inputs, same team run; reference digests") {
+         Team c(g.players, "sylvanox_01", g.version, {}, g.rules);
+         CHECK(runScript(c, other) != ra);
+     }
+-    CHECK(kSimulationVersion == 35);  // 35: routes of several stops and circuits; 34: pipes and hit blocks; 33: worlds; 32: walls without grip; 30: the circuit and the carried crate; 29: the mechanics of the editor; 28: the rising lava's catch-up; 27: the rising lava of a tower; 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie)
++    CHECK(kSimulationVersion == 36);  // 36: the rules of the rooms; 35: routes of several stops and circuits; 34: pipes and hit blocks; 33: worlds; 32: walls without grip; 30: the circuit and the carried crate; 29: the mechanics of the editor; 28: the rising lava's catch-up; 27: the rising lava of a tower; 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie)
+     CHECK(mismatches == 0);
+-    CHECK(kCoopSimulationVersion == 18);  // 17 (2.186): pipes and hit blocks; 16 (2.184): the worlds; 15 (2.183): walls without grip; 14 (2.181): gravity and mini-planets; 13 (2.180): the circuit and the crate; 12 (2.176): the mechanics; 11 (2.172): the lava's catch-up; 10 (2.171): the rising lava of a tower; 9 (2.168): each mount moves its own way; 8: the steered flyer; 7: the mounts; 6: the clockwork objects (an older game refused)
++    CHECK(kCoopSimulationVersion == 19);  // 19: the rules of the rooms; 18 (2.187): routes of several stops; 17 (2.186): pipes and hit blocks; 16 (2.184): the worlds; 15 (2.183): walls without grip; 14 (2.181): gravity and mini-planets; 13 (2.180): the circuit and the crate; 12 (2.176): the mechanics; 11 (2.172): the lava's catch-up; 10 (2.171): the rising lava of a tower; 9 (2.168): each mount moves its own way; 8: the steered flyer; 7: the mounts; 6: the clockwork objects (an older game refused)
+ }
+ 
+ TEST_CASE("coop and raid (2.84): a power picked up is celebrated on its player's computer only, never on the others'") {
+diff --git a/tests/test_coop_passages.cpp b/tests/test_coop_passages.cpp
+index c384595..91c1855 100644
+--- a/tests/test_coop_passages.cpp
++++ b/tests/test_coop_passages.cpp
+@@ -267,7 +267,7 @@ struct Blank : Scene {
+ }  // namespace
+ 
+ TEST_CASE("2.80 the bug (rules 3): an arena's door closed on the player left behind; rules 4: it waits") {
+-    CHECK(kCoopSimulationVersion == 18);  // 17 (2.186): pipes and hit blocks; 16 (2.184): the worlds; 15 (2.183): walls without grip; 14 (2.181): gravity and mini-planets; 13 (2.180): the circuit and the crate; 12 (2.176): the mechanics; 11 (2.172): the lava's catch-up; 10 (2.171): the tower's rising lava; 9 (2.168): each mount moves its own way; 8: the steered flyer; 7: the mounts; 6: the clockwork objects; 5: every heart revived, a tablet sets its player aside (the passages unchanged)
++    CHECK(kCoopSimulationVersion == 19);  // 19: the rules of the rooms; 18 (2.187): routes of several stops; 17 (2.186): pipes and hit blocks; 16 (2.184): the worlds; 15 (2.183): walls without grip; 14 (2.181): gravity and mini-planets; 13 (2.180): the circuit and the crate; 12 (2.176): the mechanics; 11 (2.172): the lava's catch-up; 10 (2.171): the tower's rising lava; 9 (2.168): each mount moves its own way; 8: the steered flyer; 7: the mounts; 6: the clockwork objects; 5: every heart revived, a tablet sets its player aside (the passages unchanged)
+     Svc s;
+     const LevelData l = level(s, "noyau_01");
+     const std::vector<Arena> arenas = arenasOf(l);
+@@ -534,7 +534,7 @@ TEST_CASE("2.80 the same inputs give the same digests on two computers; rules 3
+                              {3, 3, "cb00600dc7e6242c", 19}, {3, 4, "7c2b0c59e67efc39", 19},
+                              {2, 3, "47a43fc369280976", 22},        {2, 4, "d2ee50233b06e93d", 22},
+                              {3, 3, "10b4c51feb1a40e1", 22},        {3, 4, "c60489fee416c158", 22}};
+-    CHECK(kSimulationVersion == 35);  // 35: routes of several stops and circuits; 34: pipes and hit blocks; 33: worlds; 32: walls without grip; 30: the circuit and the carried crate; 29: the mechanics of the editor; 28: the rising lava's catch-up; 27: the rising lava of a tower; 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie)
++    CHECK(kSimulationVersion == 36);  // 36: the rules of the rooms; 35: routes of several stops and circuits; 34: pipes and hit blocks; 33: worlds; 32: walls without grip; 30: the circuit and the carried crate; 29: the mechanics of the editor; 28: the rising lava's catch-up; 27: the rising lava of a tower; 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie)
+     int mismatches = 0;
+     for (const int sim : {18, 19, kSimulationVersion}) {
+         for (const int n : {2, 3}) {
+diff --git a/tests/test_crouch.cpp b/tests/test_crouch.cpp
+index b0fc04a..e71b8a7 100644
+--- a/tests/test_crouch.cpp
++++ b/tests/test_crouch.cpp
+@@ -104,7 +104,7 @@ TEST_CASE("crouch: a shot at head height passes over a crouching player") {
+ }
+ 
+ TEST_CASE("crouch: the rankings generation follows the rules (2.17: a new generation)") {
+-    CHECK(kSimulationVersion == 35);  // 35: routes of several stops and circuits; 34: pipes and hit blocks; 33: worlds; 32: walls without grip; 30: the circuit and the carried crate; 29: the mechanics of the editor; 28: the rising lava's catch-up; 27: the rising lava of a tower; 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie); 22: own streams and zone clocks; 21: a power stands Nova up where there is room; 20: the slide off the walls; 2.71: the attack upwards and downwards (2.62.2: ambushes kept); 2.76: parts, flight; 17: every boss by parts; 18: the guard after a dash; 19: the held start
++    CHECK(kSimulationVersion == 36);  // 36: the rules of the rooms; 35: routes of several stops and circuits; 34: pipes and hit blocks; 33: worlds; 32: walls without grip; 30: the circuit and the carried crate; 29: the mechanics of the editor; 28: the rising lava's catch-up; 27: the rising lava of a tower; 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie); 22: own streams and zone clocks; 21: a power stands Nova up where there is room; 20: the slide off the walls; 2.71: the attack upwards and downwards (2.62.2: ambushes kept); 2.76: parts, flight; 17: every boss by parts; 18: the guard after a dash; 19: the held start
+     CHECK(kRankingGeneration == 9);  // 2.112 (simulation 22): a new generation, the rankings start again
+     ContentDatabase content;
+     content.reload();
+diff --git a/tests/test_enemy_mechanics.cpp b/tests/test_enemy_mechanics.cpp
+index 123f8aa..516fcbf 100644
+--- a/tests/test_enemy_mechanics.cpp
++++ b/tests/test_enemy_mechanics.cpp
+@@ -688,3 +688,63 @@ TEST_CASE("Enemy mechanics: the demo packages pass every rule in their order of
+     r.steps(400);
+     CHECK(!bomb->alive());  // it blew up
+ }
++
++TEST_CASE("Enemy mechanics: a leader's fall reaches its pack awake and near, and breaks off the blow being prepared") {
++    // A level: a member asleep, one 700 px away, one near, their leader.
++    const auto placed = [](const char* id, float x, Json props) {
++        LevelObject o;
++        o.id = id;
++        o.type = "enemy";
++        o.layer = "gameplay";
++        o.rect = {x, 784, 14, 16};
++        o.props = std::move(props);
++        return o;
++    };
++    CHECK(content().saveUserEnemy(EnemyDefinition::fromJson(entity("t_mech_wolf2", {{"packId", "loups"}}))));
++    Room r({320, 800}, {placed("asleep", 500, {{"enemy", "t_mech_wolf2"}, {"dormant", true}})});
++    const Json slam = {{"id", "coup"}, {"type", "melee"}, {"telegraph", 1.0}, {"duration", 0.5}, {"recover", 0.2}, {"cooldown", 0.5}, {"range", 400}, {"damage", 1}};
++    Enemy* leader = r.spawn(entity("t_mech_alpha", {{"hp", 1}, {"packLeader", {{"packId", "loups"}, {"effect", "flee"}, {"seconds", 2}}}}), {380, 800});
++    Enemy* near1 = r.spawn(entity("t_mech_wolf3", {{"packId", "loups"}, {"reaction", "chase"}, {"detectionRange", 400}, {"attacks", Json::array({slam})}}), {500, 800});
++    Enemy* away = r.spawn(entity("t_mech_wolf2", {{"packId", "loups"}}), {1060, 800});
++    REQUIRE(leader && near1 && away);
++    Enemy* asleep = nullptr;
++    for (const auto& e : r.w->enemies())
++        if (e->objectId() == "asleep") asleep = e.get();
++    REQUIRE(asleep && asleep->dormant());
++    for (int i = 0; i < 240 && near1->state() != EnemyState::Telegraph; ++i) r.step();
++    REQUIRE(near1->state() == EnemyState::Telegraph);
++    leader->kill(*r.w);
++    CHECK(near1->mech().fleeLeft > 1.5f);
++    CHECK(near1->state() == EnemyState::Chase);
++    CHECK(away->mech().fleeLeft == 0.0f);
++    CHECK((asleep->mech().fleeLeft == 0.0f && asleep->dormant()));
++    // One caught between two shots of a burst: the others never leave.
++    const Json shots = {{"id", "rafale"}, {"type", "shoot"}, {"telegraph", 0.1}, {"duration", 1.5}, {"recover", 0.2}, {"cooldown", 9}, {"range", 400}, {"damage", 1}, {"bursts", 4}, {"burstInterval", 0.3}};
++    Room b({320, 800});
++    Enemy* chief2 = b.spawn(entity("t_mech_alpha", {{"hp", 1}, {"packLeader", {{"packId", "loups"}, {"effect", "flee"}, {"seconds", 3}}}}), {380, 800});
++    Enemy* archer = b.spawn(entity("t_mech_wolf4", {{"packId", "loups"}, {"reaction", "chase"}, {"detectionRange", 400}, {"attacks", Json::array({shots})}}), {500, 800});
++    REQUIRE(chief2 && archer);
++    int fired = 0;
++    size_t shown = 0;
++    const auto watch = [&](int n) {
++        for (int i = 0; i < n; ++i) {
++            b.step();
++            const size_t now = b.w->projectiles().size();
++            if (now > shown) fired += static_cast<int>(now - shown);
++            shown = now;
++        }
++    };
++    for (int i = 0; i < 360 && fired == 0; ++i) watch(1);
++    CHECK(fired == 1);
++    chief2->kill(*b.w);
++    watch(200);
++    CHECK(fired == 1);
++    // A run of the rules of before plays them still: every beast of the pack, wherever it is.
++    Room old({320, 800});
++    old.w->setSimulationVersion(kRoomRulesSimulation - 1);
++    Enemy* chief = old.spawn(entity("t_mech_alpha", {{"hp", 1}, {"packLeader", {{"packId", "loups"}, {"effect", "flee"}, {"seconds", 2}}}}), {380, 800});
++    Enemy* there = old.spawn(entity("t_mech_wolf2", {{"packId", "loups"}}), {1060, 800});
++    REQUIRE(chief && there);
++    chief->kill(*old.w);
++    CHECK(there->mech().fleeLeft > 1.5f);
++}
+diff --git a/tests/test_outremonde_vif.cpp b/tests/test_outremonde_vif.cpp
+index 328f986..4531c53 100644
+--- a/tests/test_outremonde_vif.cpp
++++ b/tests/test_outremonde_vif.cpp
+@@ -1740,3 +1740,26 @@ TEST_CASE("vif 26: outside the Outremonde, a raid's blow reduced to 0 still land
+     CHECK(v.nova().state() == PlayerState::Hurt);
+     CHECK(v.w->flashColor().a > 0);
+ }
++
++// 27 ----------------------------------------------------------------------------------------------- R1, R5
++TEST_CASE("vif 27: a creature worth nothing pays nothing, wears nothing out and says nothing") {
++    Visite v(plan());
++    enA(v);
++    v.vif().dits = 0;
++    const Vif before = v.vif();
++    EnemyDefinition nul = *content().enemy("radicelle");
++    nul.id = "essai_sans_valeur";
++    nul.scoreValue = 0;
++    for (int i = 0; i < 5; ++i) {  // past the three victories of a species in full
++        Enemy* e = v.w->spawnEnemy(nul, {800.0f, 800.0f}, false, "nul" + std::to_string(i));
++        CHECK(e != nullptr);
++        e->kill(*v.w);
++        v.step(2);
++    }
++    CHECK(v.vif().points == before.points);
++    CHECK(v.vif().especes == before.especes);
++    CHECK(v.vif().dits == before.dits);
++    CHECK(v.dits(kLasse) == 0);
++    v.battre("radicelle");  // the next one still pays, its first victory's bonus included
++    CHECK(v.vif().points == before.points + 90 + outremonde::kPointsEspece);
++}
+diff --git a/tests/test_raid_revive.cpp b/tests/test_raid_revive.cpp
+index 427417c..6aa28cf 100644
+--- a/tests/test_raid_revive.cpp
++++ b/tests/test_raid_revive.cpp
+@@ -277,7 +277,7 @@ TEST_CASE("2.75 raid lockstep: 2 and 8 seats, the same digest twice; reference d
+         }
+     }
+     CHECK(mismatches == 0);
+-    CHECK(kCoopSimulationVersion == 18);  // 17 (2.186): pipes and hit blocks; 16 (2.184): the worlds; 15 (2.183): walls without grip; 14 (2.181): gravity and mini-planets; 13 (2.180): the circuit and the crate; 12 (2.176): the mechanics; 11 (2.172): the lava's catch-up; 10 (2.171): the tower's rising lava; 9 (2.168): each mount moves its own way; 8: the steered flyer; 7: the mounts; 6 (2.124): the clockwork objects; 2.77: rules 3 (souls on the last safe place, revivals held); 2.80: 4 (passages wait for the zone's players); 5: every heart revived, a tablet sets its player aside
++    CHECK(kCoopSimulationVersion == 19);  // 19: the rules of the rooms; 18 (2.187): routes of several stops; 17 (2.186): pipes and hit blocks; 16 (2.184): the worlds; 15 (2.183): walls without grip; 14 (2.181): gravity and mini-planets; 13 (2.180): the circuit and the crate; 12 (2.176): the mechanics; 11 (2.172): the lava's catch-up; 10 (2.171): the tower's rising lava; 9 (2.168): each mount moves its own way; 8: the steered flyer; 7: the mounts; 6 (2.124): the clockwork objects; 2.77: rules 3 (souls on the last safe place, revivals held); 2.80: 4 (passages wait for the zone's players); 5: every heart revived, a tablet sets its player aside
+ }
+ 
+ TEST_CASE("2.75: every rising liquid of the raid fills the view's width, or its basin wall to wall") {
+diff --git a/tests/test_room_rules.cpp b/tests/test_room_rules.cpp
+new file mode 100644
+index 0000000..0a864fd
+--- /dev/null
++++ b/tests/test_room_rules.cpp
+@@ -0,0 +1,558 @@
++// The rules the rooms of L'Outremonde asked of the engine (simulation 36, docs/LEVEL_FORMAT.md « Règles des salles »): each
++// one is an action or a property no level of before uses, off by default. One test each: what it does, and that without it
++// the object plays as it did.
++
++#include <SDL3/SDL.h>
++
++#include <algorithm>
++#include <cmath>
++#include <memory>
++#include <string>
++#include <vector>
++
++#include "engine/audio/AudioSystem.h"
++#include "engine/core/Application.h"
++#include "engine/core/I18n.h"
++#include "engine/resources/ResourceManager.h"
++#include "game/GameServices.h"
++#include "game/content/ContentDatabase.h"
++#include "game/enemies/Enemy.h"
++#include "game/ghost/ReplayPlayback.h"
++#include "game/gameplay/GameWorld.h"
++#include "game/gameplay/Hud.h"
++#include "game/gameplay/InputFrame.h"
++#include "game/gameplay/entities/ClockworkEntities.h"
++#include "game/gameplay/entities/Entities.h"
++#include "game/gameplay/entities/Mechanics3.h"
++#include "game/gameplay/entities/Mechanics5.h"
++#include "game/gameplay/entities/Mechanics6.h"
++#include "game/online/Replay.h"
++#include "game/outremonde/Commande.h"
++#include "game/outremonde/Partie.h"
++#include "tests/TestFramework.h"
++#include "ui/widgets/UIContext.h"
++
++using namespace cosmic;
++
++namespace {
++
++ContentDatabase& content() {
++    static ContentDatabase c;
++    static bool loaded = false;
++    if (!loaded) c.reload(), loaded = true;
++    return c;
++}
++
++LevelObject obj(const char* id, const char* type, Rect r, Json props = Json::object()) {
++    LevelObject o;
++    o.id = id;
++    o.type = type;
++    o.layer = "gameplay";
++    o.rect = r;
++    o.props = std::move(props);
++    return o;
++}
++
++LevelEvent on(const char* source, const char* trigger, const char* action, const char* target, float delay = 0.0f, Json params = Json::object()) {
++    LevelEvent e;
++    e.id = std::string("ev_") + source + "_" + trigger + "_" + action + "_" + target;
++    e.source = source;
++    e.trigger = trigger;
++    e.once = false;
++    e.delay = delay;
++    e.actions.push_back({action, target, std::move(params)});
++    return e;
++}
++
++/// A flat level (its ground at y 800, Nova at its left) with these objects and events.
++struct Room {
++    ResourceManager res;
++    AudioSystem audio;
++    std::unique_ptr<GameWorld> w;
++    explicit Room(std::vector<LevelObject> objects, std::vector<LevelEvent> events = {}) {
++        res.init(nullptr, &audio);
++        LevelData l = LevelData::makeEmpty("test_room_rules", "Test", "sylvanox");
++        l.intro.steps.clear();
++        l.timerMode = TimerMode::Unlimited;
++        for (auto& o : objects) l.objects.push_back(std::move(o));
++        l.events = std::move(events);
++        w = std::make_unique<GameWorld>(WorldServices{res, audio, content(), nullptr, 0.0f, 1.0f}, WorldMode::Arena);
++        w->load(l);
++        w->seedGameplay(7);
++        steps(30);
++    }
++    void steps(int n, const PlayerInput& in = {}) {
++        for (int i = 0; i < n; ++i) w->fixedUpdate(in, kSimDt);
++    }
++    void seconds(float s) { steps(static_cast<int>(std::lround(s * 120.0f))); }
++    void put(float x) {
++        w->player().teleportTo({x, 800.0f});
++        w->player().vel = {};
++    }
++    template <class T>
++    T& get(const char* id) {
++        T* t = dynamic_cast<T*>(w->entity(id));
++        CHECK(t != nullptr);
++        return *t;
++    }
++    /// An action of an event, straight to its object.
++    bool act(const char* id, const char* action, Json params = Json::object()) { return w->entity(id)->handleAction(*w, action, params); }
++    bool open(const char* id) { return get<DoorEntity>(id).isOpen(); }
++};
++
++/// The renderer and an empty flat level, for what is drawn.
++struct Stage {
++    Application app;
++    std::unique_ptr<GameWorld> w;
++    Stage() {
++        SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
++        AppConfig cfg;
++        cfg.headless = true;
++        cfg.width = 64;
++        cfg.height = 64;
++        cfg.vsync = false;
++        CHECK(app.init(cfg));
++        w = std::make_unique<GameWorld>(WorldServices{app.resources(), app.audio(), content(), nullptr, 0.0f, 1.0f}, WorldMode::Arena);
++        LevelData l = LevelData::makeEmpty("test_room_rules", "Test", "sylvanox");
++        l.intro.steps.clear();
++        w->load(l);
++    }
++    ~Stage() {
++        w.reset();
++        app.shutdown();
++    }
++};
++
++const Rect kDoor{1400, 704, 32, 96};
++
++}  // namespace
++
++TEST_CASE("room rules: « cancel » — an event's waiting actions are called off, by the name of their source only") {
++    Room r({obj("go", "lever", {600, 784, 16, 16}, {{"oneShot", false}}), obj("other", "lever", {700, 784, 16, 16}, {{"oneShot", false}}),
++            obj("stop", "lever", {800, 784, 16, 16}, {{"oneShot", false}}), obj("d1", "door", kDoor), obj("d2", "door", {1500, 704, 32, 96})},
++           {on("go", "activate", "open", "d1", 1.0f), on("other", "activate", "open", "d2", 1.0f), on("stop", "activate", "cancel", "go")});
++    const auto pull = [&](const char* id) { r.w->emit(id, "activate"); };
++    pull("go");
++    pull("other");
++    r.seconds(0.5f);
++    pull("stop");
++    r.seconds(1.0f);
++    CHECK(!r.open("d1"));  // called off
++    CHECK(r.open("d2"));   // another source's: untouched
++    pull("go");            // and the countdown can be started again
++    r.seconds(1.1f);
++    CHECK(r.open("d1"));
++}
++
++TEST_CASE("room rules: a lever on a timer told to « open » counts again, for the seconds it is given, and says nothing") {
++    Room r({obj("lev", "lever", {600, 784, 16, 16}, {{"targets", "door"}, {"duration", 2.0}, {"oneShot", false}}), obj("door", "door", kDoor),
++            obj("told", "door", {1500, 704, 32, 96}), obj("plain", "lever", {900, 784, 16, 16}, {{"targets", "door"}})},
++           {on("lev", "activate", "open", "told")});
++    LeverEntity& lev = r.get<LeverEntity>("lev");
++    CHECK(r.act("lev", "open", {{"seconds", 1.0}}));
++    CHECK(r.open("door"));
++    CHECK(!r.open("told"));  // nobody pulled it
++    r.seconds(0.75f);
++    CHECK(r.open("door"));
++    r.act("lev", "open", {{"seconds", 3.0}});  // the next landing: again, before the end
++    CHECK(std::abs(lev.timeLeft() - 3.0f) < 0.01f);
++    r.seconds(2.9f);
++    CHECK(r.open("door"));
++    r.seconds(0.2f);
++    CHECK(!r.open("door"));  // run out: closed, as after a pull
++    r.act("lev", "open");
++    CHECK(std::abs(lev.timeLeft() - 2.0f) < 0.01f);  // without seconds, its own
++    CHECK(!r.act("plain", "open"));  // an ordinary lever is only pulled
++    r.seconds(3.0f);
++    r.w->setSimulationVersion(kRoomRulesSimulation - 1);  // a replay of before: as it was
++    CHECK((!r.act("lev", "open") && !r.open("door")));
++}
++
++TEST_CASE("room rules: an « asleep » creature waits like a dormant one, hurts nobody, and an event wakes it") {
++    Room r({obj("awake", "enemy", {600, 784, 16, 16}, {{"enemy", "glowmite"}}), obj("hid", "enemy", {900, 784, 16, 16}, {{"enemy", "glowmite"}, {"dormant", true}}),
++            obj("slp", "enemy", {1200, 784, 16, 16}, {{"enemy", "glowmite"}, {"asleep", true}})});
++    const auto creature = [&](const char* id) { return r.get<EnemySpawnEntity>(id).enemy(*r.w); };
++    Enemy* slp = creature("slp");
++    CHECK((slp && slp->dormant() && slp->asleepInSight()));
++    CHECK((creature("hid")->dormant() && !creature("hid")->asleepInSight()));  // out of sight, as before
++    CHECK(!creature("awake")->dormant());
++    if (!slp) return;
++    const Vec2 at = slp->center();
++    const int health = r.w->player().health;
++    r.put(at.x);
++    r.seconds(1.0f);
++    CHECK(slp->center() == at);
++    CHECK(r.w->player().health == health);
++    DamageInfo d;
++    d.fromPlayer = true;
++    CHECK(!slp->takeDamage(*r.w, d));
++    r.put(300.0f);
++    CHECK(r.act("slp", "spawn"));
++    CHECK((!slp->dormant() && !slp->asleepInSight()));
++}
++
++TEST_CASE("room rules: an « asleep » creature is drawn, dimmed; a dormant one is not") {
++    Stage stage;
++    {
++        Application& app = stage.app;
++        GameWorld& w = *stage.w;
++        Enemy* e = w.spawnEnemy("glowmite", {600, 800}, false);
++        w.fixedUpdate({}, kSimDt);
++        Renderer& gr = app.renderer();
++        // The light its picture leaves on a black frame around it.
++        const auto light = [&] {
++            TexturePtr target = gr.createTarget(64, 64, false);
++            gr.setTarget(target);
++            gr.refreshOutputSize();
++            SDL_SetRenderDrawColor(gr.sdl(), 0, 0, 0, 255);
++            SDL_RenderClear(gr.sdl());
++            WorldView v;
++            v.topLeft = e->center() - Vec2{32, 32};
++            v.screenW = v.screenH = 64;
++            gr.setView(v);
++            LightMap lights;
++            RenderContext ctx{gr, app.resources(), lights};
++            e->render(ctx);
++            long sum = 0;
++            SDL_Surface* raw = SDL_RenderReadPixels(gr.sdl(), nullptr);
++            SDL_Surface* s = raw ? SDL_ConvertSurface(raw, SDL_PIXELFORMAT_RGBA32) : nullptr;
++            for (int y = 0; s && y < s->h; ++y)
++                for (int x = 0; x < s->w; ++x) {
++                    const uint8_t* p = static_cast<const uint8_t*>(s->pixels) + y * s->pitch + x * 4;
++                    sum += p[0] + p[1] + p[2];
++                }
++            SDL_DestroySurface(s);
++            SDL_DestroySurface(raw);
++            gr.setTarget(nullptr);
++            return sum;
++        };
++        const long up = light();
++        e->setDormant(true);
++        const long asleep = light();
++        e->setDormant();
++        CHECK(up > 0);
++        CHECK((asleep > 0 && asleep < up * 3 / 4));
++        CHECK(light() == 0);
++    }
++}
++
++TEST_CASE("room rules: a « mute » plate stays up and silent under Nova and under a crate") {
++    const Rect a{600, 792, 64, 8}, b{900, 792, 64, 8};
++    Room r({obj("mute", "pressure_plate", a, {{"targets", "d1"}, {"mute", true}}), obj("rings", "pressure_plate", b, {{"targets", "d2"}}), obj("d1", "door", kDoor),
++            obj("d2", "door", {1500, 704, 32, 96}), obj("told", "door", {1600, 704, 32, 96}), obj("crate", "carry_block", {604, 768, 32, 32})},
++           {on("mute", "pressed", "open", "told")});
++    r.seconds(0.2f);  // the crate rests on it
++    r.put(650.0f);
++    r.seconds(0.2f);
++    CHECK((!r.open("d1") && !r.open("told")));
++    r.put(932.0f);
++    r.seconds(0.2f);
++    CHECK(r.open("d2"));  // the next one rings
++}
++
++TEST_CASE("room rules: a circuit's « window » — two impulses close together light it, and it stays lit") {
++    Room r({obj("c", "circuit", {300, 600, 64, 24}, {{"need", 2}, {"targets", "door"}, {"window", 0.5}}), obj("door", "door", kDoor)});
++    CircuitEntity& c = r.get<CircuitEntity>("c");
++    const auto pulse = [&](const char* by) { r.act("c", "activate", {{"by", by}}); };
++    pulse("a");
++    r.steps(61);  // just over half a second
++    CHECK(c.count() == 0);
++    pulse("b");
++    CHECK((c.count() == 1 && !r.open("door")));
++    r.steps(58);
++    pulse("a");  // within it
++    CHECK((c.lit() && r.open("door")));
++    r.seconds(2.0f);
++    CHECK((c.lit() && r.open("door")));
++    // Its senders are impulses: a plate let go, a timer run out take nothing back.
++    Room g({obj("c", "circuit", {300, 600, 64, 24}, {{"need", 2}, {"targets", "door"}, {"window", 3.0}, {"distinct", true}}), obj("door", "door", kDoor),
++            obj("p1", "pressure_plate", {600, 792, 64, 8}, {{"targets", "c"}}), obj("p2", "pressure_plate", {900, 792, 64, 8}, {{"targets", "c"}})});
++    for (const float x : {632.0f, 300.0f, 932.0f, 300.0f}) {
++        g.put(x);
++        g.seconds(0.3f);
++    }
++    CHECK(g.open("door"));
++    g.seconds(4.0f);
++    CHECK(g.open("door"));
++    // Without a window, an input waits for the other for ever.
++    Room plain({obj("c", "circuit", {300, 600, 64, 24}, {{"need", 2}, {"targets", "door"}}), obj("door", "door", kDoor)});
++    plain.act("c", "activate", {{"by", "a"}});
++    plain.seconds(3.0f);
++    plain.act("c", "activate", {{"by", "b"}});
++    CHECK(plain.open("door"));
++}
++
++TEST_CASE("room rules: « reset » empties a circuit's count, and a star that « returns » is shown again in its place") {
++    std::vector<LevelObject> objects = {obj("c", "circuit", {300, 600, 64, 24}, {{"need", 2}, {"targets", "door"}}), obj("door", "door", kDoor),
++                                        obj("s1", "energy_orb", {600, 780, 12, 12}, {{"returns", true}}), obj("s2", "energy_orb", {900, 780, 12, 12}, {{"returns", true}}),
++                                        obj("gone", "energy_orb", {1200, 780, 12, 12}), obj("again", "lever", {100, 784, 16, 16}, {{"oneShot", false}})};
++    std::vector<LevelEvent> events = {on("again", "activate", "reset", "c"), on("again", "activate", "spawn", "s1,s2")};
++    for (const char* s : {"s1", "s2"}) events.push_back(on(s, "collected", "open", "c", 0.0f, {{"by", s}}));
++    Room r(std::move(objects), std::move(events));
++    CircuitEntity& c = r.get<CircuitEntity>("c");
++    const auto take = [&](float x) {
++        r.put(x);
++        r.steps(5);
++        r.put(300.0f);
++        r.steps(5);
++    };
++    take(606.0f);
++    CHECK((c.count() == 1 && !r.w->entity("s1")->visible));
++    take(1206.0f);
++    CHECK(r.w->entity("gone") == nullptr);  // an ordinary one is gone for good
++    r.w->emit("again", "activate");
++    CHECK((c.count() == 0 && r.w->entity("s1")->visible));
++    CHECK((r.w->entity("s1")->box.x == 600.0f && r.w->entity("s1")->box.y == 780.0f));
++    r.put(576.0f);  // beside it: the pull brings it to her
++    r.steps(60);
++    CHECK((c.count() == 1 && r.w->entity("s1")->box.x < 595.0f));
++    r.put(300.0f);
++    r.w->emit("again", "activate");
++    CHECK((r.w->entity("s1")->box.x == 600.0f && r.w->entity("s1")->box.y == 780.0f));  // where it was placed, not where the pull had it
++    take(606.0f);
++    take(906.0f);
++    CHECK(r.open("door"));
++    r.w->emit("again", "activate");  // lit: emptied, it closes what it opened
++    CHECK((!c.lit() && !r.open("door")));
++}
++
++TEST_CASE("room rules: a « distinct » circuit counts two plates, two circuits, two events for two; without it, for one") {
++    for (const bool distinct : {true, false}) {
++        Room r({obj("c", "circuit", {300, 600, 64, 24}, {{"need", 2}, {"targets", "door"}, {"distinct", distinct}}), obj("door", "door", kDoor),
++                obj("p1", "pressure_plate", {600, 792, 64, 8}, {{"targets", "c"}}), obj("p2", "pressure_plate", {900, 792, 64, 8}, {{"targets", "c"}}),
++                obj("crate", "carry_block", {604, 768, 32, 32}),
++                // two circuits that command a third
++                obj("e", "circuit", {300, 500, 64, 24}, {{"need", 2}, {"targets", "door2"}, {"distinct", distinct}}), obj("door2", "door", {1500, 704, 32, 96}),
++                obj("ca", "circuit", {400, 500, 64, 24}, {{"need", 1}, {"targets", "e"}}), obj("cb", "circuit", {500, 500, 64, 24}, {{"need", 1}, {"targets", "e"}}),
++                // two events that command a fourth, without saying « by »
++                obj("f", "circuit", {300, 400, 64, 24}, {{"need", 2}, {"targets", "door3"}, {"distinct", distinct}}), obj("door3", "door", {1600, 704, 32, 96})},
++               {on("p1", "pressed", "open", "f"), on("p2", "pressed", "open", "f"), on("p2", "released", "close", "f")});
++        r.put(932.0f);
++        r.seconds(0.2f);
++        r.act("ca", "open", {{"by", "x"}});
++        r.act("cb", "open", {{"by", "x"}});
++        CHECK(r.open("door") == distinct);
++        CHECK(r.open("door2") == distinct);
++        CHECK(r.open("door3") == distinct);
++        r.put(300.0f);
++        r.seconds(0.2f);
++        CHECK(!r.open("door"));  // one of the two left
++        CHECK(!r.open("door3"));
++        CHECK(r.get<CircuitEntity>("c").count() == (distinct ? 1 : 0));
++    }
++}
++
++TEST_CASE("room rules: the Bombe of the bag breaks the cracked walls of its blast; the other bombs of Nova do not") {
++    LevelData l = LevelData::makeEmpty("test_room_rules", "Test", "sylvanox");
++    l.intro.steps.clear();
++    l.objects.push_back(obj("near_wall", "cracked_wall", {700, 704, 32, 96}));
++    l.objects.push_back(obj("far_wall", "cracked_wall", {1100, 704, 32, 96}));
++    l.metadata["outremonde"] = Json{{"rooms", Json::array({Json{{"id", "a"}, {"region", "essai"}, {"kind", "salle"}, {"rect", Json::array({0, 480, 2400, 480})}}})}};
++    for (const bool bag : {true, false}) {
++        ResourceManager res;
++        AudioSystem audio;
++        res.init(nullptr, &audio);
++        GameWorld w(WorldServices{res, audio, content(), nullptr, 0.0f, 1.0f}, WorldMode::Play);
++        CHECK(w.load(l));
++        w.setTraining(true);
++        auto p = std::make_shared<outremonde::Partie>();
++        w.startAt({640, 800});
++        w.outremonde = p;
++        p->demarrer(w, 0);
++        for (int i = 0; i < 60; ++i) stepWorld(w, InputFrame{}, kSimDt);
++        w.player().facing = 1.0f;
++        if (bag) {
++            p->etat.sac.ajouter(p->catalogue(), "bombe", 1);
++            InputFrame f;
++            f.command = outremonde::Commande::utiliser(outremonde::kSac, 0).surPlace().pack();
++            stepWorld(w, f, kSimDt);
++            CHECK(p->etat.sac.compte("bombe") == 0);
++        } else {
++            Projectile pr;
++            pr.pos = pr.prevPos = {690, 780};
++            pr.fromPlayer = true;
++            pr.damage = 3.0f;
++            pr.life = 0.05f;
++            pr.explosionRadius = 60.0f;
++            w.spawnProjectile(pr);
++        }
++        for (int i = 0; i < 300; ++i) stepWorld(w, InputFrame{}, kSimDt);
++        auto broken = [&](const char* id) { return dynamic_cast<CrackedWallEntity*>(w.entity(id))->broken(); };
++        CHECK(broken("near_wall") == bag);
++        CHECK(!broken("far_wall"));
++    }
++}
++
++TEST_CASE("room rules: a current is turned on and off; still, it carries nobody") {
++    Room r({obj("wind", "current", {500, 700, 300, 100}, {{"speed", 100.0}}), obj("off", "current", {900, 700, 300, 100}, {{"speed", 100.0}, {"active", false}})});
++    const auto drift = [&](float x) {
++        r.put(x);
++        r.steps(30);
++        return r.w->player().box.center().x - x;
++    };
++    CHECK(drift(600.0f) > 15.0f);
++    CHECK(r.act("wind", "close"));
++    CHECK(std::abs(drift(600.0f)) < 0.5f);
++    CHECK(r.act("wind", "toggle"));
++    CHECK(drift(600.0f) > 15.0f);
++    CHECK(std::abs(drift(1000.0f)) < 0.5f);
++    for (const char* a : {"open", "enable", "activate"}) {
++        CHECK(r.act("off", a));
++        CHECK(drift(1000.0f) > 15.0f);
++        CHECK(r.act("off", "disable"));
++    }
++    CHECK(!r.act("wind", "spawn"));
++    r.w->setSimulationVersion(kRoomRulesSimulation - 1);  // a replay of before: it blew on
++    CHECK((!r.act("wind", "close") && drift(600.0f) > 15.0f));
++}
++
++TEST_CASE("room rules: a replay of before keeps its rules from the load on, where a level without an intro starts") {
++    for (const bool before : {true, false}) {
++        LevelData l = LevelData::makeEmpty("test_room_rules", "Test", "sylvanox");
++        l.intro.steps.clear();
++        l.objects.push_back(obj("wind", "current", {500, 700, 300, 100}));
++        l.events.push_back(on("level", "levelStart", "close", "wind"));
++        ReplayData data;
++        data.simVersion = static_cast<uint16_t>(before ? kRoomRulesSimulation - 1 : kSimulationVersion);
++        data.inputs.resize(10);
++        ResourceManager res;
++        AudioSystem audio;
++        res.init(nullptr, &audio);
++        ReplayPlayback play(WorldServices{res, audio, content(), nullptr, 0.0f, 1.0f}, l, data);
++        CHECK(dynamic_cast<CurrentEntity*>(play.world().entity("wind"))->blowing() == before);
++    }
++}
++
++TEST_CASE("room rules: a time loop puts a current, a portal, a light and a windowed circuit back to their start") {
++    Room r({obj("loop", "time_loop", {500, 600, 900, 200}, {{"period", 2.0}}), obj("wind", "current", {500, 700, 100, 100}, {{"active", false}}),
++            obj("a", "portal", {700, 752, 32, 48}, {{"link", "b"}, {"active", false}}), obj("b", "portal", {1200, 752, 32, 48}, {{"link", "a"}}),
++            obj("lamp", "light", {800, 700, 16, 16}), obj("c", "circuit", {900, 650, 64, 24}, {{"need", 1}, {"window", 1.0}, {"targets", "door"}}),
++            obj("old", "circuit", {1000, 650, 64, 24}, {{"need", 1}, {"targets", "door"}}), obj("door", "door", kDoor)});
++    for (const char* id : {"wind", "a", "c", "old"}) r.act(id, "open", {{"by", "x"}});
++    r.act("lamp", "close");
++    CHECK((r.get<CurrentEntity>("wind").blowing() && r.get<PortalEntity>("a").awake() && r.get<CircuitEntity>("c").lit()));
++    CHECK((r.w->entity("wind")->keepState(*r.w) == Json{{"on", true}}));  // and a raid zone left keeps it
++    r.seconds(2.5f);
++    CHECK((!r.get<CurrentEntity>("wind").blowing() && !r.get<PortalEntity>("a").awake() && !r.get<CircuitEntity>("c").lit()));
++    CHECK(r.get<LightEntity>("lamp").lit());
++    CHECK(r.get<CircuitEntity>("old").lit());  // as it always was
++    r.w->entity("wind")->restoreKept(*r.w, {{"on", true}});
++    CHECK(r.get<CurrentEntity>("wind").blowing());
++}
++
++TEST_CASE("room rules: a portal asleep takes nobody, from either side, until an event wakes it") {
++    Room r({obj("a", "portal", {600, 752, 32, 48}, {{"link", "b"}, {"active", false}}), obj("b", "portal", {1200, 752, 32, 48}, {{"link", "a"}})});
++    const auto stepsInto = [&](float x) {
++        r.put(300.0f);
++        r.steps(3);
++        r.put(x);
++        r.steps(3);
++        return r.w->player().box.center().x;
++    };
++    CHECK(std::abs(stepsInto(616.0f) - 616.0f) < 1.0f);
++    CHECK(std::abs(stepsInto(1216.0f) - 1216.0f) < 1.0f);
++    CHECK(r.act("a", "open"));
++    CHECK(std::abs(stepsInto(616.0f) - 1216.0f) < 1.0f);
++    CHECK(std::abs(stepsInto(1216.0f) - 616.0f) < 1.0f);
++    CHECK(r.act("a", "close"));
++    CHECK(std::abs(stepsInto(616.0f) - 616.0f) < 1.0f);
++    r.w->setSimulationVersion(kRoomRulesSimulation - 1);
++    CHECK(!r.act("a", "open"));
++}
++
++TEST_CASE("room rules: a light is lit or not at the start, and turned on and off") {
++    Room r({obj("lamp", "light", {600, 700, 16, 16}), obj("dark", "light", {700, 700, 16, 16}, {{"on", false}}),
++            obj("lev", "lever", {900, 784, 16, 16}, {{"targets", "lamp, dark"}, {"oneShot", false}})});
++    LightEntity &lamp = r.get<LightEntity>("lamp"), &dark = r.get<LightEntity>("dark");
++    CHECK((lamp.lit() && !dark.lit()));
++    r.put(908.0f);
++    r.get<LeverEntity>("lev").interact(*r.w);  // it toggles both
++    CHECK((!lamp.lit() && dark.lit()));
++    CHECK((r.act("lamp", "open") && lamp.lit()));
++    CHECK((r.act("lamp", "close") && !lamp.lit()));
++}
++
++TEST_CASE("room rules: a light turned off shines no more") {
++    Stage s;
++    LevelObject o = obj("lamp", "light", {600, 700, 16, 16});
++    GameWorld& w = *s.w;
++    LightEntity lamp(o);
++    lamp.init(w);
++    const auto shines = [&] {
++        LightMap lights;
++        RenderContext ctx{s.app.renderer(), s.app.resources(), lights};
++        lamp.render(ctx);
++        return lights.count() > 0;
++    };
++    CHECK(shines());
++    lamp.handleAction(w, "close", {});
++    CHECK(!shines());
++}
++
++TEST_CASE("room rules: a hint goes above the interaction prompt, never over it") {
++    Application app;
++    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
++    AppConfig cfg;
++    cfg.headless = true;
++    cfg.width = 1280;
++    cfg.height = 720;
++    cfg.vsync = false;
++    app.init(cfg);
++    auto g = std::make_unique<GameServices>(app);
++    g->loadAll();
++    g->settings.language = "fr";
++    g->applySettings();
++    {
++        LevelData l = LevelData::makeEmpty("test_room_rules", "Test", "sylvanox");
++        l.intro.steps.clear();
++        l.objects.push_back(obj("lev", "lever", {600, 784, 16, 16}));
++        GameWorld w(WorldServices{app.resources(), app.audio(), g->content, nullptr, 0.0f, 1.0f}, WorldMode::Play);
++        w.load(l);
++        for (int i = 0; i < 60; ++i) stepWorld(w, InputFrame{}, kSimDt);
++        w.player().teleportTo({608, 800});
++        for (int i = 0; i < 5; ++i) stepWorld(w, InputFrame{}, kSimDt);
++        const std::string longText = "Une très longue indication que l'écran ne peut pas tenir sur une seule ligne, même écrite un peu plus petit : elle passe donc sur "
++                                     "deux lignes, et reste au-dessus de l'invite.";
++        for (const bool panelled : {false, true})
++        for (const Vec2 size : {Vec2{1280, 720}, Vec2{1920, 1080}})
++            for (const std::string& text : {std::string("Le vent se lève."), longText}) {
++                app.setWindowSize(static_cast<int>(size.x), static_cast<int>(size.y));
++                app.renderer().refreshOutputSize();
++                app.runFrames(1);
++                app.renderer().refreshOutputSize();
++                UIContext& ui = g->ui;
++                w.messages().clear();
++                w.hint(text, 30.0f);
++                w.hint("Une seconde.", 30.0f);
++                for (WorldMessage& m : w.messages()) m.age = 1.0f;
++                for (float up = 60.0f; up <= 330.0f; up += 15.0f) {  // the lever at every height of the screen's lower half
++                    ui.begin(app, 1.0f / 60.0f);
++                    WorldView view;
++                    view.screenW = static_cast<int>(ui.screenW());
++                    view.screenH = static_cast<int>(ui.screenH());
++                    view.scale = ui.screenH() / Camera::kViewHeight;
++                    view.topLeft = Vec2{608.0f, 784.0f} - Vec2{ui.screenW() * 0.5f, ui.screenH() - ui.s(up)} / view.scale;
++                    Hud hud;
++                    const Rect panel{ui.screenW() * 0.3f, ui.screenH() * 0.6f, ui.screenW() * 0.4f, ui.s(44)};
++                    if (panelled) hud.setHintAvoid({panel});
++                    hud.update(w, 1.0f / 60.0f);
++                    GameplaySettings settings = g->settings.gameplay;
++                    settings.focusMode = false;
++                    settings.showInputHints = true;
++                    hud.render(ui, w, view, nullptr, settings);
++                    const std::vector<Rect>& hints = hud.hintRects();
++                    CHECK(!hud.promptRect().empty());
++                    CHECK(hints.size() == 2);
++                    if (hints.size() != 2) continue;
++                    CHECK((!hints[0].intersects(hud.promptRect()) && !hints[1].intersects(hud.promptRect())));
++                    CHECK(!hints[0].intersects(hints[1]));
++                    if (panelled) CHECK((!hints[0].intersects(panel) && !hints[1].intersects(panel)));
++                    CHECK((hints[0].y >= 0.0f && hints[1].y >= 0.0f));
++                }
++            }
++    }
++    g->online.shutdown();
++    g.reset();
++    app.shutdown();
++    i18n::setLanguage(Language::French);
++}
+diff --git a/tests/test_tutorial.cpp b/tests/test_tutorial.cpp
+index c9f42f8..b1c562d 100644
+--- a/tests/test_tutorial.cpp
++++ b/tests/test_tutorial.cpp
+@@ -452,7 +452,7 @@ TEST_CASE("tutorial: the souvenir title is the tutorial's, local, shown once ear
+ }
+ 
+ TEST_CASE("tutorial: the levels of the campaign are untouched (no tutorial rule, no bubble)") {
+-    CHECK(kSimulationVersion == 35);  // 35: routes of several stops and circuits; 34: pipes and hit blocks; 33: worlds; 32: walls without grip; 30: the circuit and the carried crate; 29: the mechanics of the editor; 28: the rising lava's catch-up; 27: the rising lava of a tower; 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie); 22: own streams and zone clocks (no tutorial rule); 21: a power stands Nova up where there is room; 20: the slide off the walls; 2.71: the attack upwards and downwards (no tutorial rule); 2.76: parts, flight; 17: every boss by parts; 18: the guard after a dash; 19: the held start
++    CHECK(kSimulationVersion == 36);  // 36: the rules of the rooms; 35: routes of several stops and circuits; 34: pipes and hit blocks; 33: worlds; 32: walls without grip; 30: the circuit and the carried crate; 29: the mechanics of the editor; 28: the rising lava's catch-up; 27: the rising lava of a tower; 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie); 22: own streams and zone clocks (no tutorial rule); 21: a power stands Nova up where there is room; 20: the slide off the walls; 2.71: the attack upwards and downwards (no tutorial rule); 2.76: parts, flight; 17: every boss by parts; 18: the guard after a dash; 19: the held start
+     int levels = 0;
+     for (const PlanetData* planet : content().planets())
+         for (const std::string& id : planet->levels) {
+diff --git a/tools/i18n/catalog.json b/tools/i18n/catalog.json
+index d265844..8ee385a 100644
+--- a/tools/i18n/catalog.json
++++ b/tools/i18n/catalog.json
+@@ -945,6 +945,12 @@
+     "ui/screens/AdminRaids.cpp"
+    ]
+   },
++  {
++   "fr": "0 : sans limite. Sinon une entrée s'éteint seule après ce temps : il faut les activer coup sur coup ; allumé, le circuit le reste",
++   "where": [
++    "game/levels/ObjectTypes.cpp"
++   ]
++  },
+   {
+    "fr": "0 : seulement quand Nova meurt",
+    "where": [
+@@ -3654,7 +3660,7 @@
+     "game/gameplay/entities/ClockworkTime.cpp",
+     "game/gameplay/entities/HazardEntities.cpp",
+     "game/gameplay/entities/InteractiveEntities.cpp",
+-    "game/gameplay/entities/Mechanics3.cpp",
++    "game/gameplay/entities/Mechanics3.h",
+     "game/gameplay/entities/Mechanics7.cpp",
+     "game/gameplay/entities/Mechanics7.h",
+     "game/gameplay/entities/PlatformEntities.cpp",
+@@ -5225,6 +5231,12 @@
+     "game/raid/InnommeRoutine.cpp"
+    ]
+   },
++  {
++   "fr": "Allumée au départ",
++   "where": [
++    "game/levels/ObjectTypes.cpp"
++   ]
++  },
+   {
+    "fr": "Alors elle se replia sur elle-même… et s'éveilla affamée. Plus rien ne s'éloignerait jamais d'elle.",
+    "where": [
+@@ -6037,6 +6049,12 @@
+     "ui/screens/RaidEventScene.cpp"
+    ]
+   },
++  {
++   "fr": "Annuler les actions en attente (cible : leur source)",
++   "where": [
++    "game/levels/EventSystem.cpp"
++   ]
++  },
+   {
+    "fr": "Annuler les modifications",
+    "where": [
+@@ -25798,6 +25816,12 @@
+     "editors/enemy_editor/EnemyEditorShots.cpp"
+    ]
+   },
++  {
++   "fr": "Compter chaque envoyeur",
++   "where": [
++    "game/levels/ObjectTypes.cpp"
++   ]
++  },
+   {
+    "fr": "Comptes",
+    "where": [
+@@ -33546,6 +33570,12 @@
+     "data/raids/asterion/torse/zone_6.json"
+    ]
+   },
++  {
++   "fr": "Deux plaques, deux circuits ou les événements de deux objets comptent pour deux entrées ; sinon, pour une seule",
++   "where": [
++    "game/levels/ObjectTypes.cpp"
++   ]
++  },
+   {
+    "fr": "Deux plateaux aux bouts de la boîte : le côté le plus chargé (joueurs, caisses) descend et soulève l'autre.",
+    "where": [
+@@ -40281,12 +40311,24 @@
+     "game/raid/Horloger.cpp"
+    ]
+   },
++  {
++   "fr": "Endormi (visible)",
++   "where": [
++    "game/levels/ObjectTypes.cpp"
++   ]
++  },
+   {
+    "fr": "Endormi · monde réparé à {0} %",
+    "where": [
+     "ui/online/ContribBoard.cpp"
+    ]
+   },
++  {
++   "fr": "Endormie",
++   "where": [
++    "game/levels/ObjectTypes.cpp"
++   ]
++  },
+   {
+    "fr": "Endurance",
+    "where": [
+@@ -43977,6 +44019,12 @@
+     "ui/screens/AdminTasCurve.cpp"
+    ]
+   },
++  {
++   "fr": "Fenêtre (s)",
++   "where": [
++    "game/levels/ObjectTypes.cpp"
++   ]
++  },
+   {
+    "fr": "Fenêtre de retour",
+    "where": [
+@@ -46285,7 +46333,8 @@
+     "game/outremonde/Formes.cpp",
+     "game/outremonde/FormesMonde.cpp",
+     "game/outremonde/Partie.cpp",
+-    "game/player/Player.cpp"
++    "game/player/Player.cpp",
++    "game/tas/TasVerify.cpp"
+    ]
+   },
+   {
+@@ -52417,6 +52466,12 @@
+     "game/progression/NewsCenter.cpp"
+    ]
+   },
++  {
++   "fr": "Il attend, assombri, sans blesser ni être touché, qu'un événement le réveille",
++   "where": [
++    "game/levels/ObjectTypes.cpp"
++   ]
++  },
+   {
+    "fr": "il avait changé entre-temps",
+    "where": [
+@@ -70857,6 +70912,12 @@
+     "game/tas/TasProgress.cpp"
+    ]
+   },
++  {
++   "fr": "Levier à chrono (s)",
++   "where": [
++    "editors/level_editor/LevelEditorDialogs.cpp"
++   ]
++  },
+   {
+    "fr": "Leviers",
+    "where": [
+@@ -87489,6 +87550,12 @@
+     "server/site/outremonde.js"
+    ]
+   },
++  {
++   "fr": "Peut revenir",
++   "where": [
++    "game/levels/ObjectTypes.cpp"
++   ]
++  },
+   {
+    "fr": "Peut sauter",
+    "where": [
+@@ -96273,6 +96340,12 @@
+     "data/achievements/achievements.json"
+    ]
+   },
++  {
++   "fr": "Ramassé, il se cache : l'action « Faire apparaître l'ennemi » le remet à sa place",
++   "where": [
++    "game/levels/ObjectTypes.cpp"
++   ]
++  },
+   {
+    "fr": "Rame du passeur",
+    "where": [
+@@ -99085,6 +99158,12 @@
+     "data/outremonde/objets.json"
+    ]
+   },
++  {
++   "fr": "Remettre à zéro (circuit, caisse, récepteur, déclencheur)",
++   "where": [
++    "game/levels/EventSystem.cpp"
++   ]
++  },
+   {
+    "fr": "remis à zéro",
+    "where": [
+@@ -101792,6 +101871,12 @@
+     "ui/screens/AdminTasAbout.cpp"
+    ]
+   },
++  {
++   "fr": "Rien ne l'enfonce : ni son, ni lumière, ni effet",
++   "where": [
++    "game/levels/ObjectTypes.cpp"
++   ]
++  },
+   {
+    "fr": "Rien ne la blesse tant que ses générateurs tournent. Ses {0} générateurs sont dans des secteurs séparés : un joueur sur chacun, au même instant, {1} s ensemble, les coupe tous. Elle s'effondre alors {2} s, prend × {3} dégâts et ses cœurs de gravité sont à nu.",
+    "where": [
+@@ -109243,6 +109328,12 @@
+     "data/levels/noyau_03.json"
+    ]
+   },
++  {
++   "fr": "Sinon il dort : un levier ou un événement l'ouvre",
++   "where": [
++    "game/levels/ObjectTypes.cpp"
++   ]
++  },
+   {
+    "fr": "Sinon, l'action « Activer » d'un événement la lance",
+    "where": [
+@@ -122096,6 +122187,12 @@
+     "data/levels/aethra_02.json"
+    ]
+   },
++  {
++   "fr": "Un levier ou un événement l'allume et l'éteint",
++   "where": [
++    "game/levels/ObjectTypes.cpp"
++   ]
++  },
+   {
+    "fr": "Un lichen qui a pris racine dans une soupape : fixe et patient, il lève son jet de vapeur comme un rideau.",
+    "where": [
+@@ -126061,7 +126158,7 @@
+    ]
+   },
+   {
+-   "fr": "Vent ou courant d'eau : emporte Nova dans son sens tant qu'elle est dedans.",
++   "fr": "Vent ou courant d'eau : emporte Nova dans son sens tant qu'elle est dedans. Un levier ou un événement le lance et l'arrête.",
+    "where": [
+     "game/levels/ObjectTypes.cpp"
+    ]
+@@ -143106,6 +143203,12 @@
+     "data/enemies/thornwarden.json"
+    ]
+   },
++  {
++   "fr": "Éveillé",
++   "where": [
++    "game/levels/ObjectTypes.cpp"
++   ]
++  },
+   {
+    "fr": "éveillé",
+    "where": [
+diff --git a/tools/levelgen/levelkit.py b/tools/levelgen/levelkit.py
+index acb01e7..8279012 100644
+--- a/tools/levelgen/levelkit.py
++++ b/tools/levelgen/levelkit.py
+@@ -487,10 +487,16 @@ class Level:
+     def carry_block(self, x, y_ground, size_tiles=2):
+         return self.obj("carry_block", [x * T, (y_ground - size_tiles) * T, size_tiles * T, size_tiles * T])
+ 
++    def _pair(self, kind):
++        """The names of two linked objects: from the next number, past those already given (two calls in a row)."""
++        n, taken = self._next, {o["id"] for o in self.data["objects"]}
++        while "%s%d" % (kind, n) in taken or "%s%d" % (kind, n + 1) in taken:
++            n += 1
++        return "%s%d" % (kind, n), "%s%d" % (kind, n + 1)
++
+     def portals(self, ax, ay_ground, bx, by_ground, color="violet"):
+         """Two linked portals standing on the ground at (ax, ay_ground) and (bx, by_ground)."""
+-        a = "portal%d" % self._next
+-        b = "portal%d" % (self._next + 1)
++        a, b = self._pair("portal")
+         self.obj("portal", [ax * T - 16, ay_ground * T - 48, 32, 48], props={"link": b, "color": color}, oid=a)
+         self.obj("portal", [bx * T - 16, by_ground * T - 48, 32, 48], props={"link": a, "color": color}, oid=b)
+         return a, b
+@@ -499,8 +505,7 @@ class Level:
+     def pipes(self, ax, a_top, bx, b_top, b_down=False, w_tiles=2):
+         """Two linked pipes: tile columns ax and bx (their left edge), mouths at rows a_top and b_top. The first stands on
+         the ground below it; the second too, or hangs from the ceiling (b_down: its mouth at row b_top, at its bottom)."""
+-        a = "pipe%d" % self._next
+-        b = "pipe%d" % (self._next + 1)
++        a, b = self._pair("pipe")
+         self.obj("pipe", [ax * T, a_top * T, w_tiles * T, 2 * T], props={"link": b}, oid=a)
+         self.obj("pipe", [bx * T, (b_top - 2) * T if b_down else b_top * T, w_tiles * T, 2 * T],
+                  props={"link": a, "dir": "down" if b_down else "up"}, oid=b)
+diff --git a/tools/levelgen/outremonde_preuve.py b/tools/levelgen/outremonde_preuve.py
+index 925e9a1..1f340ab 100644
+--- a/tools/levelgen/outremonde_preuve.py
++++ b/tools/levelgen/outremonde_preuve.py
+@@ -3,7 +3,7 @@
+ 
+     python3 tools/levelgen/outremonde_preuve.py arbre  <dossier> [--bin dossier]
+     python3 tools/levelgen/outremonde_preuve.py salle  <dossier> <salle> [<départ> <arrivée>] [--pouvoirs a,b] [--etapes id,id]
+-                                                       [--remplace json] [--marge 0.7] [--id nom]
++                                                       [--remplace json] [--marge 0.7] [--forme mini] [--id nom]
+     python3 tools/levelgen/outremonde_preuve.py prouve <dossier> <niveau> [mode] [--budget minutes]
+     python3 tools/levelgen/outremonde_preuve.py acces  <dossier> <niveau> ... [--pouvoirs a,b]
+     python3 tools/levelgen/outremonde_preuve.py photo  <dossier> <salle> <image.png>
+@@ -33,7 +33,9 @@ PORTES = {"door", "key_door", "cracked_wall"}
+ CAISSES = {"carry_block", "push_block"}
+ # Ce que LevelAnalyzer ignore et où Nova se tient : lu comme une plateforme.
+ APPUIS = {"beat_platform", "melt_ice", "vanish_floor", "bubble", "carry_block", "push_block", "escapement", "bud", "rewind_stone", "snowflake", "altar", "gear"}
+-TIR = {"wave", "charge_shot", "boomerang"}
++TIR = {"wave": 300, "charge_shot": 420, "boomerang": 260}  # leur portée en px (data/powers)
++DANGERS = {"damage_zone", "laser", "current", "tide", "liquid", "enemy", "thorn_wall"}
++TAILLES = {"": (10, 22), "mini": (6, 10)}  # la boîte de Nova dans chaque forme jouable ici (game/outremonde/Formes.cpp)
+ 
+ 
+ def lire(p):
+@@ -233,17 +235,22 @@ class Monde:
+         P = self.passages(s)
+         return sorted({props(o)["power"] for o in self.d["objects"] if o["type"] == "power_gate" for l in lieux if l in P and touche(o["rect"], P[l])})
+ 
+-    def niveau(self, s, depart, arrivee, nom="salle", pouvoirs=(), etapes=(), remplace=(), marge=1.0):
++    def niveau(self, s, depart, arrivee, nom="salle", pouvoirs=(), etapes=(), remplace=(), marge=1.0, forme=""):
+         """La salle seule, passages bouchés, en niveau de campagne. Une étape = un éclat posé là, seul à ramasser : le solveur
+-        n'y passe qu'en HUNDRED_PERCENT (une balise ne servirait pas : il la compte passée de loin)."""
++        n'y passe qu'en HUNDRED_PERCENT (une balise ne servirait pas : il la compte passée de loin). `marge` resserre tout ce que le
++        temps reprend : le chrono d'un levier, la fenêtre d'un circuit, le délai de ce qui referme ou éteint. `forme` : « mini »,
++        Nova y joue de bout en bout (cosmic_tas seul l'entend : TasVerify.h, startInTrialForme)."""
+         X, Y, W, H = map(int, self.salle(s)["rect"])
+         ox, oy, bw, bh = X - M, Y - M, W + 2 * M, H + 2 * M
+         inconnus = sorted(set(pouvoirs) - self.connus)
++        if forme not in TAILLES:
++            raise ValueError("forme inconnue : %s (%s)" % (forme, ", ".join(f for f in TAILLES if f)))
+         if inconnus:
+             raise ValueError("pouvoirs inconnus : %s" % ", ".join(inconnus))
+         change = {}
+         for r in remplace:
+-            change[r["id"]] = {**self.dedans(s, r["id"]), **r["par"], "id": r["id"]}
++            o = {**self.dedans(s, r["id"]), **r["par"], "id": r["id"]}
++            change[r["id"]] = {**o, "props": {k: v for k, v in props(o).items() if v is not None}}  # None (null) : la propriété est retirée
+         objets, gardes, poses = [], set(), set()
+         for o in self.d["objects"]:
+             o = change.get(o["id"], o)
+@@ -258,7 +265,7 @@ class Monde:
+                     continue
+                 if not (X <= x + w / 2 <= X + W + 2 * T and Y <= y + h / 2 <= Y + H + 2 * T):
+                     continue
+-                if t in GARDES and any(touche(o["rect"], f) for f in self.formes):
++                if not forme and t in GARDES and any(touche(o["rect"], f) for f in self.formes):
+                     continue
+                 r = [x - ox, y - oy, w, h]
+             if t == "om_objet":  # le même id : ses événements « collected » restent
+@@ -269,8 +276,9 @@ class Monde:
+                 poses.add(o["id"])  # déjà un éclat : c'est lui, l'étape, et son événement part
+             if t == "checkpoint":
+                 o = {**o, "props": {**props(o), "optional": True}}
+-            if props(o).get("duration"):
+-                o = {**o, "props": {**props(o), "duration": props(o)["duration"] * marge}}
++            for k in ("duration", "window"):
++                if props(o).get(k):
++                    o = {**o, "props": {**props(o), k: props(o)[k] * marge}}
+             objets.append({**o, "rect": r})
+             gardes.add(o["id"])
+         pose = lambda i, t, r, **p: objets.append({"id": i, "type": t, "layer": "terrain" if t == "solid" else "gameplay", "rect": r, "props": p})
+@@ -284,7 +292,8 @@ class Monde:
+         for n, r in enumerate(([0, 0, bw, T], [0, bh - T, bw, T], [0, 0, T, bh], [bw - T, 0, T, bh])):
+             pose("cadre%d_" % n, "solid", r, material="root")
+         x, y = self.pieds(s, depart)
+-        dans = [o["id"] for o in objets if o["type"] == "solid" and props(o).get("collision", True) and touche([x - ox - 5, y - oy - 22, 10, 22], o["rect"])]
++        nl, nh = TAILLES[forme]
++        dans = [o["id"] for o in objets if o["type"] == "solid" and props(o).get("collision", True) and touche([x - ox - nl / 2, y - oy - nh, nl, nh], o["rect"])]
+         if dans:
+             raise ValueError("départ « %s » dans un solide (%s)" % (depart, dans[0]))
+         pose("depart_", "player_start", [x - ox - 5, y - oy - 22, 10, 22])
+@@ -293,8 +302,29 @@ class Monde:
+         pose("arrivee_", "exit", [x - ox - l / 2, y - oy - h, l, h])
+         pose("camera_", "camera_zone", [M, M, W, H], mode="clamp")
+         assert len({o["id"] for o in objets}) == len(objets), "deux objets de même id"
++        types = {o["id"]: o["type"] for o in objets}
+         return {**entete(self.d), "id": nom, "name": "Salle " + s, "bounds": [0, 0, bw, bh], "startPowers": sorted(pouvoirs), "objects": objets,
+-                "events": [e for e in self.d.get("events", []) if e.get("source") in gardes]}
++                "metadata": {"essai": {"forme": forme}} if forme else {},
++                "events": [n for e in self.d.get("events", []) if e.get("source") in gardes for n in resserre(e, marge, types)]}
++
++
++def resserre(e, marge, types):
++    """L'événement avec sa marge, en un ou deux : ce qui referme un passage vient plus tôt, un levier relancé tient moins. Ce qui
++    ouvre garde son délai, et ce qui éteint un danger aussi (plus tôt, la salle serait plus facile)."""
++    if marge == 1.0:
++        return [e]
++    e = copy.deepcopy(e)
++    for a in e["actions"]:
++        if a["type"] == "open" and (a.get("params") or {}).get("seconds"):
++            a["params"]["seconds"] *= marge
++
++    def referme(a):
++        cibles = [types.get(c) for c in liste(a.get("target"))]
++        return bool(cibles) and (a["type"] in ("close", "disable") and not DANGERS.intersection(cibles) or a["type"] == "reset" and "circuit" in cibles)
++    tot, reste = [a for a in e["actions"] if referme(a)], [a for a in e["actions"] if not referme(a)]
++    if not e.get("delay") or not tot:
++        return [e]
++    return [{**e, "id": e["id"] + "_marge", "delay": e["delay"] * marge, "actions": tot}] + ([{**e, "actions": reste}] if reste else [])
+ 
+ 
+ def touche(a, b):
+@@ -448,6 +478,14 @@ def acces(d, lv, pouvoirs=(), cibles={}, departs=None):
+                         for c in liste(a.get("target")):
+                             ouvre(c, (a.get("params") or {}).get("by", i))
+ 
++    def eclate(o):
++        """Une bombe touchée, ou allumée par un levier, un événement : les murs fissurés de son rayon."""
++        cx, cy = centre(o["rect"])
++        for k in list(objets.values()):
++            x, y, w, h = k["rect"]
++            if k["type"] == "cracked_wall" and math.hypot(max(x - cx, 0, cx - x - w), max(y - cy, 0, cy - y - h)) <= props(o).get("radius", 80):
++                ouvre(k["id"], o["id"])
++
+     def ouvre(cible, par):
+         o = objets.get(cible)
+         if not o or cible in ouverts:
+@@ -462,9 +500,29 @@ def acces(d, lv, pouvoirs=(), cibles={}, departs=None):
+             ouvre(c, cible)
+         if o["type"] in ("key_door", "cracked_wall", "power_gate"):  # seules portes qui disent quelque chose en s'ouvrant
+             evenements(cible)
++        if o["type"] == "bomb":
++            eclate(o)
++            evenements(cible)
+         if o["type"] == "tide":
+             maree(o, -1 if o in hautes else 1)
+ 
++    def postes(o):
++        """D'où un tir touche ce récepteur : les huit directions depuis son haut, son milieu et son bas, jusqu'au premier mur ou à
++        la portée. Un mur de cristal dont Nova a le pouvoir ne compte pas : elle le brise. Généreux, comme tout l'accès."""
++        x0, y0, w, h = o["rect"]
++        portee = max(TIR[p] for p in pouvoirs & set(TIR))
++        tirs = pouvoirs | ({"wave"} if "charge_shot" in pouvoirs else set())
++        murs = [m["rect"] for m in terrain_de(objets, ouverts) if m["type"] in ("solid", "crumble_platform") and props(m).get("collision", True)
++                or m["type"] == "power_gate" and props(m).get("power") not in tirs]
++        for cy in (y0 - 6, y0 + h / 2, y0 + h - 1):
++            for a in range(8):
++                for r in [*range(T, portee, T // 2), portee + w / 2]:
++                    x, y = x0 + w / 2 + math.cos(a * math.pi / 4) * r, cy + math.sin(a * math.pi / 4) * r
++                    if any(touche([x - 1, y - 1, 2, 2], m) for m in murs):
++                        break
++                    if r % (3 * T) == 0 or r > portee:
++                        yield x, y + 11  # le tir part du milieu de Nova : ses pieds sont dessous
++
+     while True:
+         utiles = [o for o in objets.values() if o["type"] in GARDES | CLES | {"exit"} or o["id"] in sources]
+         cache = {o["id"] for o in objets.values() if props(o).get("hidden") and o["id"] not in ouverts}  # pas encore apparu
+@@ -473,11 +531,15 @@ def acces(d, lv, pouvoirs=(), cibles={}, departs=None):
+         buts = [(x + w / 2, y + h) if o["type"] == "exit" else centre(o["rect"]) for o in reste for x, y, w, h in [o["rect"]]] + [c for _, c in points]
+         rep = analyse(d, lv, terrain_de(objets, ouverts), [(a, b) for a in departs for b in buts], pouvoirs)
+         ok = [any(rep[n * len(buts) + k] for n in range(len(departs))) for k in range(len(buts))]
++        if pouvoirs & set(TIR):  # hors d'atteinte de la main, un récepteur l'est peut-être d'un tir
++            for k, o in enumerate(reste):
++                if o["type"] == "receptor" and not ok[k]:
++                    ok[k] = any(analyse(d, lv, terrain_de(objets, ouverts), [(a, b) for a in departs for b in postes(o)], pouvoirs))
+         avant = len(ouverts), len(pris), len(pouvoirs), len(vues)
+         vues |= {k for (k, _), a in zip(points, ok[len(reste):]) if a}
+         for o, a in zip(reste, ok):
+             t, i, p = o["type"], o["id"], props(o)
+-            if not a or t == "receptor" and not pouvoirs & TIR:
++            if not a or t == "receptor" and not pouvoirs & set(TIR):
+                 continue
+             caisses = [c for c in objets.values() if c["type"] in CAISSES]  # une plaque retombe : il faut une caisse, s'il y en a une
+             if t == "pressure_plate" and caisses and not any(c["type"] == "push_block" or c["id"] in pris for c in caisses):
+@@ -491,10 +553,8 @@ def acces(d, lv, pouvoirs=(), cibles={}, departs=None):
+             for k in objets.values():
+                 if t == "color_key" and k["type"] == "key_door" and props(k).get("color") == p.get("color"):
+                     ouvre(k["id"], i)
+-                if t == "bomb" and k["type"] == "cracked_wall":
+-                    (cx, cy), (x, y, w, h) = centre(o["rect"]), k["rect"]
+-                    if math.hypot(max(x - cx, 0, cx - x - w), max(y - cy, 0, cy - y - h)) <= p.get("radius", 80):
+-                        ouvre(k["id"], i)
++            if t == "bomb":
++                eclate(o)
+         if (len(ouverts), len(pris), len(pouvoirs), len(vues)) == avant:
+             return pris, vues, [o for o in utiles if o["id"] not in pris], ordre
+ 
+@@ -503,7 +563,7 @@ def acces(d, lv, pouvoirs=(), cibles={}, departs=None):
+ # Tout : les preuves d'une salle
+ 
+ CHAMPS = {"salle": {"type", "variante", "preuves", "sans"}, "sans": {"retirer", "hors_atteinte"},
+-          "preuve": {"nom", "depart", "arrivee", "etapes", "mode", "pouvoirs", "remplace", "marge"}}
++          "preuve": {"nom", "depart", "arrivee", "etapes", "mode", "pouvoirs", "remplace", "marge", "forme"}}
+ 
+ 
+ def prouver_salle(d, monde, s, declare, budget):
+@@ -568,7 +628,7 @@ def prouver_salle(d, monde, s, declare, budget):
+         # Le solveur croit ouvertes les portes fermées : il s'entête devant. Si l'accès n'a besoin d'en ouvrir aucune, elles
+         # deviennent d'abord des murs sans prise (une course trouvée ainsi vaut aussi avec les portes).
+         fermees = {o["id"] for o in lv["objects"] if o["type"] in PORTES and not props(o).get("open")}
+-        if fermees:
++        if fermees and not options.get("forme"):  # (l'analyseur ne connaît que Nova)
+             lieux = [point(l) for l in [*options.get("etapes", []), args[1]]]
+             x, y = point(args[0], False)
+             if all(analyse(d, lv, terrain_de({o["id"]: o for o in lv["objects"]}, set()), [((x, y), l) for l in lieux], lv["startPowers"])):
+@@ -591,7 +651,7 @@ def prouver_salle(d, monde, s, declare, budget):
+         if etapes and mode != "HUNDRED_PERCENT":
+             raise ValueError("des étapes en %s : le solveur ne les suit qu'en HUNDRED_PERCENT" % mode)
+         course("preuve « %s »" % p["nom"], mode, p["depart"], p["arrivee"], pouvoirs=p.get("pouvoirs", []), etapes=etapes,
+-               remplace=p.get("remplace", []), marge=p.get("marge", 1.0))
++               remplace=p.get("remplace", []), marge=p.get("marge", 1.0), forme=p.get("forme", ""))
+ 
+     def sans(n, titre):
+         champs("sans", n)
+@@ -755,7 +815,7 @@ def main():
+         cmd[q].add_argument("--budget", type=float, default=2.0)
+     c = cmd["salle"].add_argument
+     c("depart", nargs="?"), c("arrivee", nargs="?"), c("--etapes", default=""), c("--remplace", type=json.loads, default=[])
+-    c("--marge", type=float, default=1.0), c("--id")
++    c("--marge", type=float, default=1.0), c("--forme", choices=[f for f in TAILLES if f], default=""), c("--id")
+     cmd["prouve"].add_argument("niveau"), cmd["prouve"].add_argument("mode", nargs="?", choices=MODES, default="ANY_PERCENT")
+     cmd["acces"].add_argument("niveau", nargs="+")
+     cmd["photo"].add_argument("image")
+@@ -785,7 +845,7 @@ def main():
+         if a.id and not re.fullmatch(r"\w+", a.id):  # un nom, pas un chemin : rien ne sort du dossier
+             raise ValueError("--id : des lettres, des chiffres et « _ » seulement")
+         nom = a.id or "salle_" + re.sub(r"\W", "_", "_".join((a.salle.replace("-", "m"), a.depart, a.arrivee)))
+-        lv = monde.niveau(a.salle, a.depart, a.arrivee, nom, liste(a.pouvoirs), liste(a.etapes), a.remplace, a.marge)
++        lv = monde.niveau(a.salle, a.depart, a.arrivee, nom, liste(a.pouvoirs), liste(a.etapes), a.remplace, a.marge, a.forme)
+         ecrire(os.path.join(d, "data", "levels", nom + ".json"), lv)
+         print("%s : %d objets, %s%s" % (nom, len(lv["objects"]), os.path.join(d, "data", "levels", nom + ".json"), " (à prouver en HUNDRED_PERCENT)" if a.etapes else ""))
+         return
+diff --git a/tools/tas/Output.cpp b/tools/tas/Output.cpp
+index d0533bf..df33093 100644
+--- a/tools/tas/Output.cpp
++++ b/tools/tas/Output.cpp
+@@ -29,6 +29,7 @@ struct PlainWorld {
+         world = std::make_unique<GameWorld>(services, WorldMode::Play);
+         world->setKeysPerSlot(keysPerSlot);
+         world->load(level);
++        startInTrialForme(*world);
+         world->seedGameplay(levelSeed(level.id));
+     }
+ };
+diff --git a/tools/tas/Route.cpp b/tools/tas/Route.cpp
+index c6ea3c8..ad8d80d 100644
+--- a/tools/tas/Route.cpp
++++ b/tools/tas/Route.cpp
+@@ -379,7 +379,8 @@ void RouteGraph::build(const GameWorld& w, const ContentDatabase& content, const
+     powers_ = {"dash", "impulse", "triple_jump"};
+     const Player& player = w.player();
+     const PlayerConfig cfg = player.config();
+-    const Vec2 bodySize = cfg.size;
++    const Vec2 bodySize = body_ = cfg.size;
++    const uint32_t passes = Kit::of(player).passes;  // (a trial room played in Mini: the cracks are open)
+     const float halfW = bodySize.x * 0.5f;
+     auto bodyAt = [&](Vec2 feet) { return Rect{feet.x - halfW, feet.y - bodySize.y, bodySize.x, bodySize.y - 0.5f}; };
+     // The copy.
+@@ -390,7 +391,7 @@ void RouteGraph::build(const GameWorld& w, const ContentDatabase& content, const
+     for (const Collider& c : w.physics().colliders()) {
+         Collider* mine = C.ph.get(c.id);
+         if (!mine) continue;
+-        if (c.tags & (ColliderTag::Moving | ColliderTag::Teammate)) mine->enabled = false;
++        if (c.tags & (ColliderTag::Moving | ColliderTag::Teammate | passes)) mine->enabled = false;
+         if (c.tags & ColliderTag::Crumble) mine->enabled = true;  // (it holds the time of a step and a jump)
+     }
+     // The level's powers (the gates' first: their bits).
+@@ -452,6 +453,7 @@ void RouteGraph::build(const GameWorld& w, const ContentDatabase& content, const
+     }
+     // The kit of the simulations: every move of the library the level may allow (each edge keeps what it needs).
+     Kit kit;
++    kit.light = Kit::of(player).light;
+     kit.airJumps = cfg.airJumps + (tripleJump || player.airJumpCount() >= 2 ? 1 : 0);
+     kit.dashKey = static_cast<int>(Action::PowerSlot1);
+     kit.impulseKey = static_cast<int>(Action::PowerSlot2);
+@@ -925,8 +927,7 @@ int RouteGraph::locate(Vec2 feet, float reach) const {
+ RouteGraph::Itinerary RouteGraph::fastest(int from, const Rect& goal, uint32_t carried, const std::set<uint64_t>* banned) const {
+     Itinerary out;
+     if (from < 0 || from >= size()) return out;
+-    const float halfW = 5.0f;
+-    auto bodyAt = [&](Vec2 feet) { return Rect{feet.x - halfW, feet.y - 22.0f, 2.0f * halfW, 21.5f}; };
++    auto bodyAt = [&](Vec2 feet) { return Rect{feet.x - 0.5f * body_.x, feet.y - body_.y, body_.x, body_.y - 0.5f}; };
+     // States: a place and the powers carried there (a tablet on the way adds its own).
+     auto key = [](int n, uint32_t m) { return (static_cast<uint64_t>(m) << 32) | static_cast<uint32_t>(n); };
+     struct Back {
+diff --git a/tools/tas/Route.h b/tools/tas/Route.h
+index 81ee2f5..c7fd6e5 100644
+--- a/tools/tas/Route.h
++++ b/tools/tas/Route.h
+@@ -152,6 +152,7 @@ private:
+     std::vector<uint32_t> tabletAt_;       // per node: the bits its body takes from a tablet
+     std::vector<std::vector<int>> cols_;  // nodes by column of 64 px
+     float colX0_ = 0.0f;
++    Vec2 body_{10.0f, 22.0f};             // Nova's box (a form's in a trial room)
+     float run_ = 150.0f, floor_[2] = {150.0f, 150.0f};
+     Stats stats_;
+ };
+diff --git a/tools/tas/main.cpp b/tools/tas/main.cpp
+index 41543d9..01012f9 100644
+--- a/tools/tas/main.cpp
++++ b/tools/tas/main.cpp
+@@ -409,6 +409,7 @@ int main(int argc, char** argv) {
+         return code;
+     };
+ 
++    trialFormes = true;  // (a trial room of the Outremonde may start in Mini: TasVerify.h)
+     ContentDatabase content;
+     content.reload();
+     // --server: the level as the game plays it on this computer (the online revisions it downloaded).

@@ -1,0 +1,40 @@
+{
+ "format": "cosmic-outremonde-monde",
+ "version": 1,
+ "fichiers": [
+  {
+   "id": "seuil",
+   "fichier": "outremonde/outremonde.json",
+   "origine": [
+    0,
+    0
+   ],
+   "rect": [
+    0,
+    0,
+    13856,
+    4512
+   ],
+   "regions": [
+    "seuil",
+    "racines"
+   ],
+   "salles": 65,
+   "balises": 12
+  }
+ ],
+ "regions": [
+  {
+   "id": "seuil",
+   "name": "Le Seuil",
+   "color": "#f2c36b",
+   "fichier": "seuil"
+  },
+  {
+   "id": "racines",
+   "name": "Les Racines suspendues",
+   "color": "#6fd58a",
+   "fichier": "seuil"
+  }
+ ]
+}

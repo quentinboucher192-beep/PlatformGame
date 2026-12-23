@@ -1,0 +1,14 @@
+{
+  "texture": "sprites/enemies/tufarque.png",
+  "frameWidth": 104,
+  "frameHeight": 52,
+  "pivot": [35, 52],
+  "clips": {
+    "idle": {"row": 0, "count": 4, "fps": 4, "loop": true},
+    "telegraph": {"row": 1, "count": 5, "durations": [0.16, 0.16, 0.16, 0.16, 0.16], "loop": false},
+    "attack": {"row": 2, "count": 4, "durations": [0.05, 0.05, 0.05, 0.05], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "dizzy": {"row": 3, "count": 4, "fps": 6, "loop": true},
+    "hurt": {"row": 4, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 5, "count": 7, "durations": [0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.13], "loop": false}
+  }
+}

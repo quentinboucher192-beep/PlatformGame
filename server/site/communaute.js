@@ -42,13 +42,13 @@ class ApiError extends Error {
     }
 }
 
-async function api(method, path, body) {
+async function api(method, path, body, cache = "default") {
     const headers = { accept: "application/json" };
     if (method !== "GET") headers["x-cosmic-site"] = "1";
     if (body !== undefined) headers["content-type"] = "application/json";
     let r;
     try {
-        r = await fetch(API + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), credentials: "same-origin" });
+        r = await fetch(API + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), credentials: "same-origin", cache });
     } catch {
         throw new ApiError(0, "NETWORK", t("Le serveur ne répond pas pour l'instant."));
     }
@@ -63,7 +63,8 @@ async function api(method, path, body) {
     }
     return { data: json.data, meta: json.meta };
 }
-const get = async (path) => (await api("GET", path)).data;
+/** `fresh`: past the browser's own cache. */
+const get = async (path, fresh = false) => (await api("GET", path, undefined, fresh ? "reload" : "default")).data;
 
 // ------------------------------------------------------------------ small pieces
 

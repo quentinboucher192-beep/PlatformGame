@@ -275,6 +275,38 @@ save in a file whose corner moved… ») : même départ, même carte, même sac
 repère du monde ; une carte rognée par un monde plus petit rend entières les salles visitées qui n'ont
 plus une case.
 
+### Étape 4, commencée : l'index du monde
+
+`data/outremonde/monde.json` dit, pour chaque fichier du monde, où il se trouve et ce qu'il contient,
+sans qu'il faille l'ouvrir. Il est écrit par `tools/levelgen/outremonde_monde.py` à partir des fichiers
+eux-mêmes (jamais à la main ; `--check` dit s'il est à jour) :
+
+| Clé | Sens |
+|---|---|
+| `fichiers[].id` | nom court et durable du fichier (ce qu'une sauvegarde nommera) |
+| `fichiers[].fichier` | le fichier de niveau, sous `data/` |
+| `fichiers[].origine` | son coin dans le monde (la clé `origine` du fichier) |
+| `fichiers[].rect` | sa boîte dans le monde (bornes du fichier + origine) ; deux boîtes ne se recouvrent pas |
+| `fichiers[].regions`, `salles`, `balises` | ce qu'il contient |
+| `regions[]` | chaque région (`id`, `name`, `color`) et le fichier où elle est, dans l'ordre où elles s'ouvrent |
+
+Le jeu le lit par `outremonde::Monde` (`game/outremonde/Monde.h`) : chaque champ est vérifié, un index
+abîmé est refusé en entier et le jeu joue alors son seul fichier livré. L'entrée dans l'Outremonde ouvre
+le premier fichier de l'index. Le test « outremonde monde » compare l'index à chaque fichier (place,
+salles, régions, balises) : **après toute régénération du monde, relancer l'outil**, sinon ce test le dit.
+
+Aujourd'hui l'index nomme un seul fichier ; rien ne change pour le joueur. Les coutures entre fichiers
+(étape 5) s'y ajouteront.
+
+### Ce qu'une chute coûte vraiment (vérifié dans le moteur)
+
+À une chute, l'écran fond au noir (0,3 s), la scène suivante est bâtie **écran noir**
+(`Application` : `onEnter` entre les deux fondus, son temps n'est pas compté dans l'image suivante),
+puis l'image revient. Le fichier du monde n'est pas relu. Bâtir le monde prend 71 ms à 65 salles et
+163 ms à 240 : ni image figée ni saccade, le noir dure simplement plus longtemps d'autant. **La couture
+de l'étape 5 reprendra ce chemin tel quel** (même fondu, scène rebâtie sur l'autre fichier, arrivée à la
+salle de passage) ; seule la lecture du fichier voisin se fera d'avance, hors du fil principal.
+
 ## 6. Ce qui n'est pas vérifié
 
 * **Aucune mesure sous Windows** ni avec une vraie carte graphique : les temps de rendu donnés sont ceux

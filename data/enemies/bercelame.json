@@ -1,0 +1,97 @@
+{
+  "format": "cosmic.enemy",
+  "id": "bercelame",
+  "name": "Bercelame",
+  "description": "Elle bat la mesure de sa troupe. Quand elle s'arrête, sa troupe s'arrête avec elle, un instant.",
+  "family": "flying",
+  "animation": "animations/bercelame.json",
+  "size": [
+    24,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 56,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 0.3,
+  "detectionRange": 190,
+  "attackRange": 150,
+  "loseRange": 260,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 100,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "bulle_berceuse",
+      "name": "Bulle berceuse",
+      "type": "projectile",
+      "damage": 1,
+      "range": 150,
+      "telegraph": 0.8,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "bulle_berceuse",
+      "projectileSpeed": 48,
+      "gravity": 0,
+      "count": 1,
+      "spread": 0,
+      "lead": 0,
+      "homing": 0.6,
+      "homingTime": 1.5,
+      "origin": [
+        0,
+        4
+      ],
+      "projectileRadius": 6,
+      "slow": 0.55,
+      "slowDuration": 1.4,
+      "knockback": 100,
+      "hitEffect": "ice_burst",
+      "sound": "sounds/enemy_shoot.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff9a8c",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "packLeader": {
+    "packId": "lacs",
+    "effect": "stun",
+    "seconds": 2.5
+  },
+  "outremonde": "lacs"
+}

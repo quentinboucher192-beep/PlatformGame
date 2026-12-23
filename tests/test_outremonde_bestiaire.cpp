@@ -454,7 +454,8 @@ TEST_CASE("outremonde bestiaire 2: the list — every creature of the whole worl
     }
     for (const auto& [id, nom, gardien] : {std::tuple<const char*, const char*, const char*>{"conduits", "Les Conduits", "ver_conduits"},
                                             {"sables", "Les Sables creux", "reine_sables"},
-                                            {"forge", "La Forge noyée", "fondeur"}}) {
+                                            {"forge", "La Forge noyée", "fondeur"},
+                                            {"lacs", "Les Lacs du dessous", "leviathan_pale"}}) {
         if (lay.region(id)) continue;  // built since: the level names it
         std::vector<const Fiche*> l;
         for (const Fiche& f : neuf)
@@ -687,6 +688,38 @@ TEST_CASE("outremonde bestiaire 4: a meeting in the real game loop — awake, on
         const std::set<std::string> neuves = v.game->outremondePrendreNeuves();
         CHECK(neuves.contains("phyllie"));
         CHECK(v.game->outremondePrendreNeuves().empty());
+    }
+    // A mimic (the Perlaguet, an energy orb to the eye) in her room, on screen, awake: not met before it shows itself,
+    // the bestiary must not give it away. It is held out of its reach, then beside her.
+    {
+        const Vec2 nova = v.w().player().box.center();
+        const int room = lay.roomAt(nova);
+        CHECK(room >= 0);
+        if (room < 0) return;
+        const Rect salle = lay.rooms[static_cast<size_t>(room)].rect;
+        const float cote = salle.center().x >= nova.x ? 1.0f : -1.0f;  // toward the middle of the room
+        Enemy* m = v.w().spawnEnemy(std::string("perlaguet"), nova + Vec2{cote * 100.0f, 0.0f}, false, "essai4");
+        CHECK(m != nullptr);
+        if (!m) return;
+        auto tenir = [&](float dx) {
+            const Vec2 n = v.w().player().box.center();
+            m->box.x = n.x + dx - m->box.w * 0.5f;
+            m->box.y = n.y - m->box.h * 0.5f;
+            m->vel = {};
+            v.app.runFrames(1);
+        };
+        for (int i = 0; i < 32; ++i) {  // two checks of the gallery at least (one every 0.25 s)
+            tenir(cote * 100.0f);
+            CHECK(v.w().camera().visibleArea(v.app.renderer().width(), v.app.renderer().height()).intersects(m->box));
+            CHECK(salle.intersects(m->box));
+        }
+        CHECK(m->alive() && !m->dormant() && m->disguised());
+        CHECK(!v.vues().contains("perlaguet"));
+        for (int i = 0; i < 20 && !v.vues().contains("perlaguet"); ++i) tenir(cote * 40.0f);
+        CHECK(!m->disguised());
+        CHECK(v.vues().contains("perlaguet"));
+        CHECK(Save::load().vues.contains("perlaguet"));
+        CHECK(v.game->outremondePrendreNeuves().contains("perlaguet"));
     }
     // Kept at the next visit; nothing is « new » there (memory only).
     v.sortir();

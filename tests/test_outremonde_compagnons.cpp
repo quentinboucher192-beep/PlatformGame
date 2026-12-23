@@ -344,6 +344,24 @@ TEST_CASE("outremonde compagnons: Ombre draws the enemies away from Nova for a f
     CHECK(!calm.w.decoyActive() && calm.first().ready());
 }
 
+TEST_CASE("outremonde compagnons: none gives a mimic away — it waits until the Perlaguet has shown itself") {
+    for (const char* species : {"pyralis", "drakonys", "confins"}) {  // Braise, Drakko, Ombre: those that seek an enemy
+        LevelData l = room();
+        l.objects.push_back(obj("e", "enemy", {330, 368, 32, 32}, Json{{"enemy", "perlaguet"}, {"patrol", 0}}));
+        Visit v(l, species);
+        v.seconds(6.0f);
+        CHECK(v.w.enemies().size() == 1);
+        if (v.w.enemies().empty()) return;
+        Enemy& e = *v.w.enemies().front();
+        CHECK(e.alive() && e.disguised() && e.hp() == e.maxHp());
+        CHECK(v.first().acts == 0 && v.roles.embers().empty() && !v.w.decoyActive());
+        v.w.player().box.x = e.box.x - 50.0f;  // near enough: it opens
+        v.seconds(1.0f);
+        CHECK(!e.disguised());
+        CHECK(v.first().acts >= 1);
+    }
+}
+
 TEST_CASE("outremonde compagnons: Pépite draws the shards of the room to Nova") {
     LevelData l = room();
     l.objects.push_back(obj("pres", "shard", {250, 340, 16, 16}));

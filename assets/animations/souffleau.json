@@ -1,0 +1,14 @@
+{
+  "texture": "sprites/enemies/souffleau.png",
+  "frameWidth": 44,
+  "frameHeight": 28,
+  "pivot": [25, 28],
+  "clips": {
+    "idle": {"row": 0, "count": 4, "fps": 6, "loop": true},
+    "walk": {"row": 1, "count": 6, "fps": 10, "loop": true},
+    "telegraph": {"row": 2, "count": 4, "durations": [0.12, 0.12, 0.13, 0.13], "loop": false},
+    "attack": {"row": 3, "count": 4, "durations": [0.07, 0.07, 0.08, 0.08], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "hurt": {"row": 4, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 5, "count": 6, "durations": [0.1, 0.1, 0.1, 0.1, 0.1, 0.1], "loop": false}
+  }
+}

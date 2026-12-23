@@ -1,0 +1,84 @@
+{
+  "format": "cosmic.enemy",
+  "id": "affleurine",
+  "name": "Affleurine",
+  "description": "Elle affleure, puis elle n'est plus tout à fait là. Attends qu'elle revienne.",
+  "family": "ground",
+  "animation": "animations/affleurine.json",
+  "size": [
+    26,
+    18
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 1,
+  "speed": 48,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": false,
+  "knockbackResist": 0.8,
+  "detectionRange": 170,
+  "attackRange": 34,
+  "loseRange": 250,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "frolement_bleme",
+      "name": "Frôlement blême",
+      "type": "melee",
+      "damage": 1,
+      "range": 34,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 1.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 170,
+      "slow": 0.6,
+      "slowDuration": 1.0,
+      "sound": "sounds/slime_split.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff9a8c",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "phase": {
+    "phaseSeconds": 2.2,
+    "cycleSeconds": 4.4,
+    "telegraph": 0.6
+  },
+  "packId": "lacs",
+  "outremonde": "lacs"
+}

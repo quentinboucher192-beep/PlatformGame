@@ -94,7 +94,7 @@ public:
 
         // The title; on its right, the collars of the bag.
         const int collars = p->etat.sac.compte(outremonde::kCollier);
-        const std::string have = i18n::keep(i18n::tr(collars == 1 ? std::string("1 collier dans ton sac") : std::format("{} colliers dans ton sac", collars)));
+        const std::string have = i18n::keep(i18n::tr(collars == 0 ? std::string("Aucun collier dans ton sac") : collars == 1 ? std::string("1 collier dans ton sac") : std::format("{} colliers dans ton sac", collars)));
         const float hw = std::min(inner * 0.4f, ui.text().measure(have, FontFace::Body, ui.s(dfs)).x);
         outremondeLigne(ui, "Niche des compagnons", {x0, y + titleH * 0.5f}, tfs, inner - hw - ui.s(24), kOr, FontFace::Title);
         outremondeLigne(ui, have, {x0 + inner, y + titleH * 0.5f}, dfs, hw, collars > 0 ? kCyan : ui.theme().textDim, FontFace::Body, Align::Right);

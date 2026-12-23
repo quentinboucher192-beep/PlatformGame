@@ -305,6 +305,8 @@ h1{margin:0;font-size:26px}h2{margin:0;font-size:19px}
 .om-swatch.objet{width:14px;height:14px;border:1px solid #0b1022;background:#9be7ff;transform:rotate(45deg);margin:0 4px}
 .om-swatch.passage{border-color:#c9a2ff}
 .om-swatch.cachee{border-color:#6fd58a}
+.om-swatch.secret{border-color:#c8ff5a}
+.om-swatch.mur{border-color:#6d7dff}
 .om-swatch.base{border-color:#ffd36b}
 .om-fiche{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .om-fiche-head h2{margin:0;font-size:26px;overflow-wrap:anywhere}

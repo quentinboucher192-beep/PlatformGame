@@ -1,0 +1,90 @@
+{
+  "format": "cosmic.enemy",
+  "id": "larmiere",
+  "name": "Larmière",
+  "description": "Une voûte s'est décrochée et n'a jamais fini de tomber. Elle égrène ses larmes sur ce qui s'arrête.",
+  "family": "flying",
+  "animation": "animations/larmiere.json",
+  "size": [
+    20,
+    24
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 60,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 0.3,
+  "detectionRange": 190,
+  "attackRange": 60,
+  "loseRange": 260,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 45,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "egrenage",
+      "name": "Égrenage",
+      "type": "arc",
+      "damage": 1,
+      "range": 60,
+      "telegraph": 0.5,
+      "active": 0.4,
+      "recover": 0.7,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "larme_blanche",
+      "projectileSpeed": 260,
+      "gravity": 240,
+      "count": 1,
+      "spread": 0,
+      "lead": 0,
+      "bursts": 5,
+      "burstInterval": 0.08,
+      "origin": [
+        0,
+        -2
+      ],
+      "projectileRadius": 4,
+      "knockback": 110,
+      "hitEffect": "splash_water",
+      "sound": "sounds/story_tick.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff9a8c",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "lacs"
+}

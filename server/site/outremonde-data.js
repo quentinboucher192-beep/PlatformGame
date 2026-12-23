@@ -11,6 +11,9 @@ export const ROOM_KINDS = { seuil: N_("Seuil"), salle: N_("Salle"), cachee: N_("
 export const PASSAGE_KINDS = { cage: N_("Cage de pierre"), fissure: N_("Fissure"), tuyau: N_("Tuyau"), fil: N_("Fil") };
 export const CHEST_KINDS = { bois: N_("Coffre en bois"), fer: N_("Coffre en fer"), cristal: N_("Coffre en cristal") };
 
+/** A wall of rock one walks through: the only way into some hidden rooms. */
+export const SECRET_WALL = N_("Mur secret");
+
 /** Text folded for a search: lower case, without accents (dom.js fold, without the DOM). */
 export const omFold = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae");
 
@@ -26,6 +29,40 @@ export function omHref(type, id) {
 /** A room in « Tout afficher » (the whole region written in the page), a line of a list. */
 export const omEverythingHref = (room) => `#/wiki/outremonde/tout/${encodeURIComponent(room.region)}?salle=${encodeURIComponent(room.id)}`;
 export const omMapHref = (room) => `#/wiki/outremonde/carte?salle=${encodeURIComponent(room.id)}`;
+
+/**
+ * The catalogue as the page asks for it: the index first, then the rooms and the map of a region when needed, each kept.
+ * The three carry one seal (outremonde-catalog.mjs). A part of another delivery than the index: everything is asked
+ * again, once, past the browser's cache, and an error with `renewed` says that the page must be made again; still two
+ * deliveries after that: an error with `mixed`, for the page to say. `get(path, fresh)`: the site's own.
+ */
+export function omLoader(get) {
+    const INDEX = "/web/wiki/outremonde";
+    let index = null, renewing = null;
+    const kept = new Map();
+    const fail = (key) => Object.assign(new Error(key), { [key]: true });
+    async function part(path) {
+        const before = index, renewal = renewing;
+        if (!kept.has(path)) {
+            const data = await get(path, !!renewal);
+            if (index !== before) throw fail("renewed"); // the index was asked again meanwhile, by another part
+            if (data.seal !== index.seal) {
+                if (renewal) throw fail("mixed");
+                renewing ??= get(INDEX, true).then((fresh) => ((index = fresh), kept.clear()), (e) => ((renewing = null), Promise.reject(e)));
+                await renewing;
+                throw fail("renewed");
+            }
+            kept.set(path, data);
+        }
+        return kept.get(path);
+    }
+    const region = (id) => `${INDEX}/regions/${encodeURIComponent(id)}`;
+    return {
+        index: async () => (index ??= await get(INDEX)),
+        rooms: async (id) => (await part(region(id))).rooms,
+        map: (id) => part(region(id) + "/carte"),
+    };
+}
 
 /** Maps of the catalogue by id. `rooms`: the rooms of the regions loaded. */
 export function omMaps(index, rooms = []) {
@@ -79,6 +116,7 @@ export function omRoomLinks(room) {
     for (const t of room.tablets) out.push(["pouvoir", t.power]);
     for (const g of room.gates) out.push(["pouvoir", g.power]);
     for (const p of room.passages) out.push(["forme", p.form]);
+    for (const id of room.secret_walls) out.push(["salle", id]);
     if (room.access) out.push(["forme", room.access]);
     if (room.reward) out.push(["forme", room.reward]);
     return out;
@@ -143,6 +181,7 @@ export function omSearch(index, rooms, query, tr = (s) => s) {
             r.hearts ? type("heart_container") : "", r.orbs ? type("health_orb") : "", r.shards ? type("shard") : "", r.beacon ? type("checkpoint") : "",
             r.tablets.length ? type("power_unlock") : "", r.gates.length ? type("power_gate") : "", r.arena ? type("combat_zone") : "", r.shops.length ? type("om_marchand") : "",
             r.base ? `Base ${type("om_terrain")}` : "", r.guardian ? word(RESULT_TYPES, "gardien") : "",
+            r.secret_walls.length ? word({ faux_mur: SECRET_WALL }, "faux_mur") : "",
             ...r.mechanics.map((m) => both(m, "name")),
         ].join(" ");
         if (hitAs("salle", text)) out.push({ type: "salle", id: r.id, region: r.region, rooms: [r.id] });
@@ -221,7 +260,19 @@ export const MAP_MARKS = {
     creature: (o) => o.t === "enemy",
     coeur: (o) => o.t === "heart_container",
     passage: (o) => o.t === "passage",
+    secret: (o) => o.t === "faux_mur",
 };
+/** The box of the map that hides the things of a highlight: choosing the highlight ticks it again. */
+export const MARK_LAYER = { gardien: "creatures", creature: "creatures", coffre: "tresors", objet: "tresors", coeur: "tresors" };
+
+/** What a room's panel offers to show on the map, one button each: not what lies there by the dozen (its count is told above). */
+export const omListed = (o) => !["shard", "health_orb", "spikes", "bounce_pad"].includes(o.t);
+/** The names of a list, those met several times numbered: « Tablette ancienne 2/5 ». */
+export function omNumbered(names) {
+    const total = new Map(), seen = new Map();
+    for (const n of names) total.set(n, (total.get(n) ?? 0) + 1);
+    return names.map((n) => (total.get(n) === 1 ? n : (seen.set(n, (seen.get(n) ?? 0) + 1), `${n} ${seen.get(n)}/${total.get(n)}`)));
+}
 
 const hits = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
 

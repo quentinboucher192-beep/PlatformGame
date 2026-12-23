@@ -258,7 +258,7 @@ Un groupe est invincible, ou se renouvelle sans fin, tant qu'une cible précise 
 
 - **Réussi quand** : La cible tombe, le reste s'écroule ou fuit ; la sortie ne dépend que d'elle.
 - **Mécaniques** : `enemy`, `door`, `circuit`, `combat_zone`, `solid`
-- **À construire** : petit : trois rôles de créature par région (chef, nid, jumeaux) ; le moteur sait déjà les jouer, aucune créature livrée ne s'en sert ; variante « Le fil du totem » : petit — une créature protégée et son totem, un rôle de plus ; variante « Le chef colérique » : petit — un signe visible qui annonce la colère de sa bande
+- **À construire** : petit : trois rôles de créature par région (chef, nid, jumeaux) ; le moteur sait déjà les jouer : aux Lacs du dessous, la Bercelame est cheffe de meute et le Tufarque est protégé par un totem, les autres rôles restent à dessiner ; variante « Le fil du totem » : petit — une créature protégée et son totem, un rôle de plus ; variante « Le chef colérique » : petit — un signe visible qui annonce la colère de sa bande
 - **Variantes** : (a) Le chef en retrait : passer par-dessus la mêlée pour l'atteindre. (b) Le nid : une source fait naître des créatures sans fin ; les combattre ne sert à rien, il faut la détruire. (c) Les jumeaux : l'un relève l'autre ; les user ensemble, les achever à quelques secondes d'écart. (d) Le fil du totem : un rayon protège toute la bande et file à travers la paroi ; on quitte la mêlée pour le suivre jusqu'au totem, dans une galerie voisine, puis on revient finir le travail. (e) Le chef colérique : sa chute ouvre la sortie mais rend sa meute furieuse ; le viser d'abord et courir vers la porte, ou éclaircir les rangs avant de le toucher.
 - **Régions** : Les Racines suspendues, Les Conduits, Les Sables creux, La Forge noyée, Les Lacs du dessous, La Cité des engrenages, Les Jardins à l'envers, Les Galeries de poussière, L'Archipel des lunes, Le Ciel des épaves, Les Cavernes de cristal, Le Cœur de l'Outremonde. **Pas de sens** : Seuil.
 - **Récompense** : éclats, coffre en bois. **Durée** : 3 min. **Fréquence** : régulier. **Tension** : 3.
@@ -837,7 +837,7 @@ Ensuite : Le danger aux trousses, Le grand puits, Le voyage suspendu, Le convoi,
 |---|---|---|---|
 | 1 (fait) | La fiche de chaque salle et son contrôle : champs `type`, `variante`, `mecanique`, `tension`, `recompense`, plus deux marques (« mortelle », « ferme ses portes »), à côté de `kind`, tirage qui regarde les voisines, 17 vérifications ; deux tests du monde à élargir (récompense cachée montrée par autre chose qu'un gardien ; plus d'un boss par région). Aucun code de jeu. | petit | La constellation, Les lueurs perdues, Le champion |
 | 2 (fait, sauf la médaille) | La mémoire des salles réussies : porte, levier, embuscade restent acquis (section 9, « La fin d'une salle »). | moyen | Le passage retour, L'arène qui se transforme, Tenir bon, Les trois grilles, Les portes en bascule, Le code des cristaux, La caisse porteuse, La longue mèche, Le dédale des tuyaux, Pas un bruit, Le chantier abandonné |
-| 3 | Des créatures à rôle, région par région : chef, nid, jumeaux, craintive, champion, ombre. Le moteur sait jouer 14 mécaniques d'ennemis qu'aucune créature livrée n'emploie ; il manque les données et les dessins, déjà prévus dans le bestiaire. | petit | La tête de la meute, Le fuyard, Le champion, Celle qui te suit |
+| 3 | Des créatures à rôle, région par région : chef, nid, jumeaux, craintive, champion, ombre. Le moteur sait jouer des mécaniques d'ennemis que peu de créatures livrées emploient (la Forge noyée et les Lacs du dessous ont commencé) ; il manque les données et les dessins, déjà prévus dans le bestiaire. | petit | La tête de la meute, Le fuyard, Le champion, Celle qui te suit |
 | 4 | Couleurs et clés limitées à leur salle ou à leur région, par une propriété de l'Outremonde pour ne pas changer la campagne. | petit | Rouge ou bleu, Le trésor sous verre |
 | 5 (fait) | Salles hautes, larges ou carrées dans le générateur (section 9, « Les formes »). | moyen | Le grand puits, Le danger aux trousses, Le convoi, Le voyage suspendu, Le grand repère, L'antre du gardien |
 | 6 | Retouches : pastille de lave éteinte quand la lave s'arrête, `current` qu'on allume et éteint, action `reset` transmise aux caisses, `light` qui s'allume, dormeurs visibles, Bombe du sac sur les murs fissurés. | petit | Le danger aux trousses, À contre-courant, La caisse porteuse, Les lueurs perdues, Pas un bruit, La longue mèche |
@@ -1261,6 +1261,40 @@ plateformes, la gravité, les petites planètes, les courants ni les marées : u
 36. Un liquide ne s'allume ni ne se retire ; seule une `tide` le fait monter et redescendre. Un magma `rising` monte pour
     de bon : pour une mare immobile ou une coulée qu'on allume et qu'on retire, c'est le style `magma` (`active`, `enable`,
     `disable`), admis depuis la 2.198.0 (point 35).
+37. **Les types de Combat encore éteints** (`ETEINT`) : `tenir_bon` (1, 3), `pas_un_bruit` (5, 1, 2), `meute` (1),
+    `champion` (1). Les deux derniers ont des créatures remplaçantes (tables `MEUTE_CHEF`, `CHAMPION`) : ne pas les allumer
+    avant leurs vraies créatures.
+38. Le solveur **ne suit pas l'extinction d'un levier à chrono** : une fin portée par son `deactivate` n'est jamais
+    trouvée, même à une seconde. « Tenir bon » garde donc le levier à chrono pour le joueur (le compte s'entend) et fait
+    tout ouvrir par des événements différés partis de son `activate` ; dans la preuve, le levier devient simple.
+    `remplace` **fusionne** les propriétés : pour en ôter une il faut l'écraser (`"duration": 0`), pas l'omettre.
+39. Tant que le levier de la preuve reste à chrono, aucune attente n'est trouvée, quelle que soit la façon d'ouvrir.
+    Levier simple, « Tenir bon » se prouve jusqu'à vingt secondes, en un palier comme en trois : chaque événement différé
+    allume un `circuit` (`need=1`, `params.by`) qui vise sa grille. Les trois grilles en enfilade sont aussi le compte
+    que le joueur voit. Elles s'ouvrent de l'alcôve vers l'arène : dans l'autre sens, le sas ouvert serait un abri dès le premier
+    tiers du compte. (L'ouverture directe d'une porte par l'événement n'a pas été réessayée avec un levier simple.)
+40. Rien n'annule un événement en attente (`EventSystem.cpp`, la file `pending_`) : pas de compte qu'on rallonge ni qu'on
+    arrête (« Encore un peu », « Le poste de garde »).
+41. Une `pressure_plate` ne sent que Nova, ses échos, une caisse poussée ou portée : jamais une créature. Une alarme
+    qui ne doit sonner qu'une fois passe par un `cracked_wall` (« open » le brise, il émet `break` une seule fois).
+42. Une créature `dormant` **n'est pas dessinée** (`EnemyAttacks.cpp`, `render`) : pour une garde qu'on voit avant de la
+    réveiller, l'enfermer éveillée (une cage dont le plancher est une grille couchée de deux tuiles : la lame en
+    traverse une). Une créature `boss` est aujourd'hui le gardien d'une région (nom gardé, test des antres) : un champion
+    se pose sans `boss` tant que le test ne les distingue pas.
+43. La lame passe une paroi d'une tuile (22 px devant Nova) : une cage a des parois de **deux** tuiles, sans prise. Une
+    garde tuée avant l'alarme allumerait son circuit trop tôt : il ne se rejoue pas, et la grille ne rouvrirait plus.
+44. Ce qu'on met dans `retirer` disparaît **au prochain chargement**, quelle que soit la façon dont la salle fut réussie :
+    ne pas y mettre la porte d'un second trésor que la fin ne donne pas.
+45. Un `solid` sans collision se dessine arrondi à la tuile, dans la matière du sol : il se lit comme une marche. Pour
+    marquer un endroit sans rien y poser, un `decor`.
+46. L'action `break` fait tomber une dalle **sur-le-champ** (`delay` ne vaut que sous le pas) : l'ordre doit se lire.
+47. **Aux Conduits** : une créature au sol s'arrête au bord du vide, sauf celle qui saute (`hop` : le rivetin). Aucune ne
+    charge : « Le taureau » (`salle_piege` 2) n'y marche pas (4 salles sur 14 sans preuve avec le fuitard, et son panneau
+    parle de la Bogue) ; sa version est `salle_piege_rivetins`. Les autres variantes de `butin_piege` et `salle_piege`
+    nomment en dur des créatures des Racines : `combat_aux_conduits` les joue avec celles des Conduits (éteint ;
+    `OM_ALLUME="conduits"` pour prouver).
+48. **Un avaloir au plus par salle** : les aspirations s'additionnent (92 px/s chacune au plus près) et Nova court à 150.
+    Une troupe tirée au hasard doit le compter.
 
 ### Ce que les énigmes ont appris
 

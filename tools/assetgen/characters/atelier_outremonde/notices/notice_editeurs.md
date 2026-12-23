@@ -1,0 +1,46 @@
+## 1. Ce qui existe
+
+- **Le classement vient du code, pas des données.** `/home/user/PlatformGame/ui/widgets/FolderList.cpp:177` : `enemyFolder(d)` rend `"Boss"` si `d.isBoss`, sinon `familyLabel(d.family)` ; l.179-187, `enemyFolderOrder()` = les 8 familles puis « Boss ». `family` est le champ JSON `"family"` (`ground|robot|flying|turret|fast|heavy|caster|miniboss`, défaut `ground`, `/home/user/PlatformGame/game/enemies/EnemyDefinition.cpp:487`) ; `isBoss` = présence de l'objet `"boss"` (l.556). Aucun champ monde, planète, région ou groupe dans les 146 fichiers de `/home/user/PlatformGame/data/enemies/` ni dans `/home/user/PlatformGame/data/planets/`.
+- **Trois listes partagent ces dossiers** : bibliothèque de l'éditeur de niveaux, onglet « Ennemis » (`/home/user/PlatformGame/editors/level_editor/LevelEditorLayout.cpp:418-423` et 461) ; éditeur d'ennemis, sections « Natives » et « Créées en ligne » (`/home/user/PlatformGame/editors/enemy_editor/EnemyEditorFiles.cpp:334`, 341, 379) ; ADMINISTRATION › Ennemis (`/home/user/PlatformGame/ui/screens/AdminEnemies.cpp:124-141`, 421), où toute native entre d'elle-même.
+- **Onglets** : neuf, figés (`/home/user/PlatformGame/editors/level_editor/LevelEditorCycle.cpp:24-36`, grille `i < 9`). Recherche sur nom + id + libellé de famille. Pas de « Récemment modifiés » dans la bibliothèque (il n'existe que dans ADMINISTRATION › Campagne, `/home/user/PlatformGame/ui/screens/AdminCampaign.cpp:200-210`).
+- **Dossiers plats** : `folders::arrange` n'a qu'un niveau ; un dossier absent de l'ordre passe après les autres, par ordre alphabétique (pareil dans l'explorateur, `/home/user/PlatformGame/editors/shared/EditorExplorer.cpp:430-433`, qui accepte en plus `folder = "A/B"`, affiché « A › B », 60 octets par nom).
+- **Précédent de monde sans planète** : les Décors sont rangés par `DecorAtlas::worldOf` (`/home/user/PlatformGame/game/levels/DecorAtlas.cpp:75-85`), table écrite en code où « L'Horloger » et « Asterion » ne sont pas des planètes.
+- **Visibilité** : aucun filtre dans les éditeurs (ni progression, ni contenu réservé, ni `tutorial`, ni `raid`) ; `ContentDatabase::enemies()` (`/home/user/PlatformGame/game/content/ContentDatabase.cpp:403-422`) donne tout. Une native est en lecture seule pour le joueur (« Dupliquer pour modifier », `/home/user/PlatformGame/editors/enemy_editor/EnemyEditAccess.cpp`).
+- **Vignette** : pas de fichier portrait. `BossBadge::drawPortrait` (`/home/user/PlatformGame/game/gameplay/BossBadge.cpp:118-131`) prend l'image 0 du clip `idle` de `animation` (sinon le premier clip), recadrée sur sa boîte visible.
+- **Outremonde** : pas une planète. Niveau `/home/user/PlatformGame/data/outremonde/outremonde.json` (`planet: "sylvanox"`), chargé à part, absent de `content.levels()` ; régions dans `metadata.outremonde.regions` (`seuil` « Le Seuil », `racines` « Les Racines suspendues »), écrites par `/home/user/PlatformGame/tools/levelgen/outremonde.py:672-679`.
+- **ADMINISTRATION › Assets** : dossier déduit du premier niveau de campagne où l'entité est posée ; sinon « Ennemis › Hors campagne » ou « Boss et giga-boss › Hors campagne » (`/home/user/PlatformGame/game/content/AssetCatalog.cpp:712`, 726-740).
+
+## 2. Recette
+
+1. Créer `/home/user/PlatformGame/data/enemies/<id>.json`, à plat (lecture non récursive) : `"format": "cosmic.enemy"`, id `^[a-z0-9_]{3,40}$`, `family`, `animation` vers `/home/user/PlatformGame/assets/animations/<x>.json` avec les clips `idle`, `hurt`, `death` (+ `move`, `walk` ou `run` si mobile). Boss : objet `boss` de 7 phases au plus (`kGigaPhases = 8`, `/home/user/PlatformGame/game/content/BossStories.h:237`).
+2. Rien à déclarer dans `/home/user/PlatformGame/game/levels/ObjectTypes.cpp` (type unique `enemy`, propriété `enemy`) ni dans l'éditeur d'ennemis : l'entité apparaît seule, sous sa famille ou « Boss ».
+3. Groupe « Outremonde » : aucune voie par les données, il faut du code. Marquer l'entité par un champ facultatif calqué sur `raid` (chaîne, écrite seulement si non vide) : déclaration dans `/home/user/PlatformGame/game/enemies/EnemyDefinition.h`, écriture vers `EnemyDefinition.cpp:466`, lecture vers l.550, ligne dans `enemyFields()` (`/home/user/PlatformGame/game/enemies/EnemyPackage.cpp:41-95`), effacement dans `gameplayEnemyJson` (`/home/user/PlatformGame/game/online/LevelFingerprint.cpp:35`), mention dans `/home/user/PlatformGame/docs/ENEMY_FORMAT.md`.
+4. Dans `enemyFolder()`, rendre pour ces entités un nom plat par région, « Outremonde › Racines suspendues » (avant le test `isBoss` si les boss suivent leur région) : les trois listes suivent, le dossier venant en fin de liste. Ne pas toucher `enemyFolderOrder()` : `/home/user/PlatformGame/tests/test_folder_list.cpp:197-199` fige sa taille et « Boss » en dernier ; y ajouter un cas pour le nouveau dossier.
+5. Poser les entités : listes `GROUND_EASY`, `GROUND_HARD`, `FLYING` (`outremonde.py:291-293`), gardien l.595, puis `python3 tools/levelgen/outremonde.py`.
+6. Régénérer les copies du serveur : `COSMIC_WRITE_ENEMY_FORMAT=1 cosmic_tests "server keeps"` (`/home/user/PlatformGame/server/src/enemyFormat.json`) et, depuis `/home/user/PlatformGame/server`, `node scripts/enemies-catalog.mjs`.
+7. Traductions : `python3 tools/i18n/extract.py`, puis `--todo` et `--merge` (`/home/user/PlatformGame/docs/I18N.md`).
+8. Pastilles « NOUVEAU » : entrées dans `/home/user/PlatformGame/data/news/new_features.json`.
+
+## 3. Pièges
+
+- Un champ absent de `enemyFields()` donne « champ inconnu » (`EnemyPackage.cpp:534`) et casse `/home/user/PlatformGame/tests/test_enemy_package.cpp:195-201` ; non écrit par `toJson()`, il disparaît au premier enregistrement. Ne pas réutiliser `raid` ni `tutorial` : refusés à l'import, masqués de la liste d'administration.
+- `enemyFormat.json` est comparé à l'identique (même test, l.503-516) et contient animations, sons, effets et types d'attaque : à régénérer à chaque ajout.
+- Dixième onglet déconseillé : index 3, 5, 6, 7, 8 codés en dur, et `/home/user/PlatformGame/tests/test_clockwork_editor.cpp:62` fige neuf onglets.
+- Pas de `data/planets/outremonde.json` : tout fichier du dossier est chargé et `/home/user/PlatformGame/tests/test_content.cpp:133-207` exige des niveaux de campagne complets pour chaque planète ; carte, progression et pastilles `planet.<id>` suivraient.
+- Boss natif posé seulement dans l'Outremonde : `/home/user/PlatformGame/tests/test_creature_places.cpp:46-82` exige un combat dans un niveau officiel, deux lieux, un `echo_<id>` dans `noyau_01` et `guardians == 21` ; `/home/user/PlatformGame/tests/test_level_noyau.cpp:103-108` exige son écho (`originals.size() == 16`). Les exclure par le nouveau champ, comme `raid`.
+- `/home/user/PlatformGame/tests/test_bosses.cpp:46` et 230 font combattre chaque boss natif : il doit attaquer, changer de phase et mourir.
+- `/home/user/PlatformGame/tests/test_asset_catalog.cpp:335-340` : l'`animation` de chaque native (et celles de ses phases) doit exister dans les assets.
+- `/home/user/PlatformGame/tests/test_new_badges.cpp:285-294` : `gallery.creature.<id>` par créature, `boss.<id>` et `gallery.boss.<id>` par boss. Or la Galerie saute ce qui n'est pas en campagne (`/home/user/PlatformGame/ui/screens/CollectionScene.cpp:1409`) : à trancher.
+- `/home/user/PlatformGame/tests/test_outremonde.cpp:124-190` : toute créature posée existe, n'est pas giga-boss, et le nombre d'ennemis `boss: true` égale celui des salles `gardien`.
+- Libellé de dossier composé à l'exécution : non extrait par `extract.py`. L'écrire en littéral ou traduire chaque morceau ; 60 octets au plus pour l'explorateur.
+- Monde caché : la bibliothèque montre tout à tous dès l'installation. Le masquer demande un filtre (`LevelEditorLayout.cpp:419`, `EnemyEditorFiles.cpp:355-393`, `/home/user/PlatformGame/editors/shared/PropertyEditor.cpp:29-33`).
+- Fiche de la bibliothèque : « Exemple : pas encore utilisé dans la campagne. » (`/home/user/PlatformGame/editors/level_editor/LevelEditorLibInfo.cpp:225`).
+
+## 4. Exemples à copier
+
+- Simple : `/home/user/PlatformGame/data/enemies/glowmite.json` et `/home/user/PlatformGame/assets/animations/glowmite.json` (24 × 16, six clips) ; c'est le modèle de « Nouvelle entité » (`/home/user/PlatformGame/editors/enemy_editor/EnemyEditorScene.cpp:185-208`).
+- Moyen : `/home/user/PlatformGame/data/enemies/mycelia.json` (boss, 3 phases, 6 attaques, gardien actuel de l'Outremonde) ou `/home/user/PlatformGame/data/enemies/dragon_braise.json` (`barIcon: "flame"`).
+- Riche : `/home/user/PlatformGame/data/enemies/phenix.json` (27 attaques, `barIcon: "star"`) ; ses 8 phases en font un giga-boss, ne pas reprendre ce nombre.
+- Code : `/home/user/PlatformGame/game/levels/DecorAtlas.cpp:66-85` et `/home/user/PlatformGame/ui/widgets/FolderList.cpp:177-187`.
+
+Non vérifié : aucun test ni build lancé (lecture seule, rien modifié) ; `/home/user/PlatformGame/docs/OUTREMONDE.md` n'existe pas ; chaîne ×4 et site de gestion hors sujet, non lus. Risque : le champ de l'étape 3 est une proposition, pas un existant ; les exclusions des tests de boss sont à décider avec lui.

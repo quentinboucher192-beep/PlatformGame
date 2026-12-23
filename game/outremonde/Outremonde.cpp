@@ -385,7 +385,8 @@ std::vector<Fiche> bestiaire(const std::vector<const EnemyDefinition*>& tous, co
     // closed list — in the order of the world (docs/media/outremonde_salles.json). Their names are the world's (whole
     // literals: tools/i18n/extract.py reads no composed label), their colour their guardian's; nothing there was met.
     static constexpr std::pair<const char*, const char*> kNoms[] = {
-        {"racines", "Les Racines suspendues"}, {"conduits", "Les Conduits"}, {"sables", "Les Sables creux"}, {"forge", "La Forge noyée"}};
+        {"racines", "Les Racines suspendues"}, {"conduits", "Les Conduits"}, {"sables", "Les Sables creux"}, {"forge", "La Forge noyée"},
+        {"lacs", "Les Lacs du dessous"}};
     std::vector<std::string> aVenir;
     auto construite = [&](const std::string& id) { return std::any_of(out.begin(), out.end(), [&](const Fiche& f) { return f.region.id == id; }); };
     auto ajoute = [&](const std::string& id) {

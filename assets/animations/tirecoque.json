@@ -1,0 +1,15 @@
+{
+  "texture": "sprites/enemies/tirecoque.png",
+  "frameWidth": 76,
+  "frameHeight": 44,
+  "pivot": [39, 44],
+  "clips": {
+    "idle": {"row": 0, "count": 4, "fps": 6, "loop": true},
+    "walk": {"row": 1, "count": 6, "fps": 10, "loop": true, "events": [{"frame": 0, "name": "footstep"}, {"frame": 3, "name": "footstep"}]},
+    "telegraph": {"row": 2, "count": 5, "durations": [0.15, 0.15, 0.15, 0.15, 0.15], "loop": false},
+    "attack": {"row": 3, "count": 4, "fps": 12, "loop": true},
+    "recover": {"row": 4, "count": 4, "fps": 6, "loop": true},
+    "hurt": {"row": 5, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 6, "count": 7, "durations": [0.11, 0.11, 0.11, 0.11, 0.11, 0.11, 0.12], "loop": false}
+  }
+}

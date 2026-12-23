@@ -10,5 +10,27 @@ export const SHOWN_TYPES = [
     "lever", "circuit", "receptor", "pressure_plate", "crumble_platform", "vanish_floor", "beat_platform", "cannon", "bomb", "color_key",
     "liquid", "pipe", "damage_zone", "gravity_zone", "tide",
 ];
+/** The powers whose wall the map draws with the game's own picture (outremonde_art.py GATES); another one: a dashed frame. */
+export const GATE_PICTURES = ["dash", "impulse", "ground_pound"];
+
+/**
+ * The pictures the world asks for (`need`: index.art of the catalogue) that the two sheets of the site lack
+ * (`map`, `pages`: the exports of site/outremonde-art.js and site/outremonde-fiches-art.js). One missing stops site-i18n.mjs.
+ */
+export function missingPictures(need, map, pages) {
+    const of = (prefix, list) => list.map((id) => prefix + "/" + id);
+    const f = need.fiches;
+    const lack = (art, keys) => keys.filter((k) => !Object.hasOwn(art.ART, k));
+    return [
+        ...need.materials.filter((m) => map.TILES[m]?.tileSize !== 16).map((m) => "tiles/" + m),
+        ...lack(map, [
+            ...of("tiles", need.materials), ...of("plat", need.platforms), ...of("decor", need.decor), ...of("creature", need.creatures), ...of("coffre", need.chests),
+            ...of("boutique", need.shops), ...of("tablette", need.powers), ...of("objet", need.objects), ...of("mur", need.gates),
+            "balise", "eclat", "orbe", "coeur", "rebond", "pics", "plateforme", "depart", "panneau",
+        ]),
+        ...lack(pages, [...of("creature", f.creatures), ...of("objet", f.objects), ...of("pouvoir", Object.keys(f.powers)), ...of("forme", f.forms), ...of("boutique", f.shops)]).map((k) => k + " (fiches)"),
+    ];
+}
+
 /** Left out, on purpose: the walls and floors themselves, the scenery, the lights and what the player never sees. */
 export const HIDDEN_TYPES = ["solid", "oneway", "decor", "light", "emitter", "camera_zone", "player_start", "trigger"];

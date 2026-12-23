@@ -349,6 +349,8 @@ private:
     void outremondeKeysAvis();
     /// The vif's notices said once for all (Partie::avisGardes): one shown when nothing would hide it.
     void outremondeVifAvis();
+    /// The Antichambre gained cards since it was finished: said once, when it would be seen.
+    void outremondeCartesAvis();
     /// An announcement would be seen now: the game plays, its messages are drawn, no title is on screen.
     bool outremondeAnnonce() const;
     std::vector<Rect> omArrowsWas_;  // the arrows' places the HUD was told to keep off (the badge does not)
