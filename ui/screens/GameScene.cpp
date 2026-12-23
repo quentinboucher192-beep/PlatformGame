@@ -50,6 +50,18 @@ std::unique_ptr<Scene> makeGameScene(GameServices& g, const std::string& levelId
 }
 
 namespace {
+
+/// The keys of the level's powers. In the Outremonde the level's start powers are the player's choice of the moment
+/// (outremonde::apply): left out, so that a key never depends on what Nova carries — the tablets in the world's order,
+/// then what was found.
+PowerKeyMap keysOfLevel(GameServices& g, LevelData& level, bool outremonde, const std::vector<std::string>& extra) {
+    std::vector<std::string> choice;
+    if (outremonde) choice.swap(level.startPowers);
+    PowerKeyMap keys = levelPowerKeys(level, g.content, g.settings.input, &g.powerKeyOverrides, extra);
+    if (outremonde) choice.swap(level.startPowers);
+    return keys;
+}
+
 /// 2.81: while an administrator replays the tutorial (PlayOptions::tutorialReplay), the music it plays is not
 /// « heard » for the Collection's jukebox (nothing of the replay is kept): the audio's hook is set aside, then given
 /// back when the last such run is gone.
@@ -1165,7 +1177,7 @@ void GameScene::finishTutorial() {
 
 void GameScene::refreshPowerKeys() {
     if (!world_) return;
-    powerKeys_ = levelPowerKeys(level_, g_.content, g_.settings.input, &g_.powerKeyOverrides, powerKeyExtra_);
+    powerKeys_ = keysOfLevel(g_, level_, opt_.outremonde, powerKeyExtra_);
     syncPowerKeys();
 }
 
@@ -1198,7 +1210,7 @@ void GameScene::syncPowerKeys() {
     std::vector<std::string> missing = applyPowerSlotKeys(g_.app.input(), world_->player(), powerKeys_);
     if (missing.empty()) return;
     powerKeyExtra_.insert(powerKeyExtra_.end(), missing.begin(), missing.end());
-    powerKeys_ = levelPowerKeys(level_, g_.content, g_.settings.input, &g_.powerKeyOverrides, powerKeyExtra_);
+    powerKeys_ = keysOfLevel(g_, level_, opt_.outremonde, powerKeyExtra_);
     applyPowerSlotKeys(g_.app.input(), world_->player(), powerKeys_);
 }
 
@@ -3064,10 +3076,13 @@ void GameScene::outremondeSave() {
     if (omPartie_) omSave_.vif = omPartie_->vif;
     if (omPartie_ && omPartie_->demarree()) {
         // The choice; what a later version's world gives and this one does not stays chosen (as `powers` keeps it found).
+        // Each keeps the place it had in the list read: that version's order of slots, which bounds the list itself.
         std::vector<std::string> chosen = omPartie_->equipes;
         auto has = [](const std::vector<std::string>& l, const std::string& id) { return std::find(l.begin(), l.end(), id) != l.end(); };
-        for (const std::string& id : omSave_.equipes ? *omSave_.equipes : std::vector<std::string>{})
-            if (!has(chosen, id) && !has(omPartie_->tablettes, id) && !has(omPartie_->trouves, id) && has(omSave_.powers, id)) chosen.push_back(id);
+        const std::vector<std::string> read = omSave_.equipes ? *omSave_.equipes : std::vector<std::string>{};
+        for (size_t i = 0; i < read.size(); ++i)
+            if (const std::string& id = read[i]; !has(chosen, id) && !has(omPartie_->tablettes, id) && !has(omPartie_->trouves, id) && has(omSave_.powers, id))
+                chosen.insert(chosen.begin() + static_cast<std::ptrdiff_t>(std::min(i, chosen.size())), id);
         omSave_.equipes = std::move(chosen);
     }  // the powers chosen (the visit started: demarrer read them)
     // Étape 3: a life lost (the last balise, or the Seuil): she comes back as herself, whatever form she fell in.

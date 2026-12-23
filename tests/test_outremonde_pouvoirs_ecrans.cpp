@@ -531,3 +531,78 @@ TEST_CASE("outremonde pouvoirs écrans: the tab measured — 0, 1, 4, 5 and ever
     CHECK(restes.empty());
     v.fermer();
 }
+
+TEST_CASE("outremonde pouvoirs écrans: the keys do not follow the choice, the answer stays in its tab, a later version's power keeps its place, the last life keeps the choice") {
+    Visite v;
+    CHECK(v.game && v.game->outremondePartie());
+    if (!v.game || !v.game->outremondePartie()) return;
+    const Ids tabs = v.p().tablettes;  // what this world's tablets give
+    CHECK(tabs.size() >= 2);
+    if (tabs.size() < 2) return;
+    v.quitter();
+    // Two found, chosen the second first; a power of a later version found and chosen too, first of the choice.
+    const std::string demain = "pouvoir_de_demain";
+    {
+        outremonde::Save s;
+        s.powers = {tabs[0], demain, tabs[1]};
+        s.equipes = Ids{demain, tabs[1], tabs[0]};
+        CHECK(s.write());
+        FileUtil::flushWrites();
+    }
+    v.entrer();
+    CHECK(v.game && v.game->outremondePartie());
+    if (!v.game || !v.game->outremondePartie()) return;
+    CHECK(v.portes() == (Ids{tabs[1], tabs[0]}));
+    CHECK(v.p().trouves == (Ids{tabs[0], tabs[1]}));
+    // The keys of every power of this world, whatever is carried and in whatever order.
+    auto touches = [&] {
+        std::vector<std::string> out;
+        for (const std::string& id : tabs) {
+            const ResolvedPowerKey* k = v.game->powerKeys().find(id);
+            out.push_back(k ? id + "=" + std::to_string(static_cast<int>(k->key)) + "/" + std::to_string(static_cast<int>(k->pad.kind)) + ":" + std::to_string(k->pad.code) : id + "=aucune");
+        }
+        return out;
+    };
+    const std::vector<std::string> avant = touches();
+    const std::string nom = v.g->content.power(tabs[1])->name;
+    v.ouvrir();
+    CHECK(v.descendre("pouv0"));
+    v.press(SDL_SCANCODE_RIGHT, SDLK_RIGHT);
+    v.entree();
+    CHECK(v.portes() == (Ids{tabs[0]}));
+    CHECK(v.lit("Retiré : " + nom + "."));
+    CHECK(touches() == avant);  // put away: its key is still its own (drawn beside its name)
+    // The answer belongs to this tab: « Sac », one tab back, does not show it.
+    v.press(SDL_SCANCODE_Q, SDLK_Q);
+    CHECK(PauseMenu::drawnLast() && PauseMenu::drawnLast()->tab() == 2);
+    CHECK(!v.lit("Retiré : " + nom + "."));
+    v.press(SDL_SCANCODE_E, SDLK_E);
+    CHECK(PauseMenu::drawnLast() && PauseMenu::drawnLast()->tab() == 3);
+    CHECK(v.descendre("pouv0"));
+    v.entree();
+    CHECK(v.portes() == (Ids{tabs[0], tabs[1]}));  // carried again, the other way round
+    CHECK(v.lit("Équipé : " + nom + "."));
+    CHECK(touches() == avant);
+    v.fermer();
+    CHECK(touches() == avant);
+    // The last life lost: the Seuil, with the choice as she made it.
+    v.p().etat.vies = 1;
+    v.w().player().kill(v.w());
+    for (int i = 0; i < 60 && v.app.topScene() == v.game; ++i) v.app.runFrames(5);
+    v.app.runFrames(20);
+    v.game = dynamic_cast<GameScene*>(v.app.topScene());
+    CHECK(v.game && v.game->outremondePartie());
+    if (!v.game || !v.game->outremondePartie()) return;
+    CHECK(v.p().etat.vies == outremonde::kViesDepart);
+    CHECK(v.portes() == (Ids{tabs[0], tabs[1]}));
+    CHECK(v.p().equipes == (Ids{tabs[0], tabs[1]}));
+    CHECK(touches() == avant);
+    // The file: the power of a later version still found, and chosen at the place it had (first).
+    v.quitter();
+    {
+        const outremonde::Save s = outremonde::Save::load();
+        CHECK(s.powers == (Ids{tabs[0], demain, tabs[1]}));
+        CHECK(s.equipes.has_value());
+        if (s.equipes) CHECK(*s.equipes == (Ids{demain, tabs[0], tabs[1]}));
+    }
+}
