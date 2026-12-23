@@ -713,3 +713,13 @@ rancune
 achat
 utilise
 fiole
+away
+companion
+embers
+hidden
+lumi
+ready
+role
+screen
+slots
+what

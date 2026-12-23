@@ -965,3 +965,39 @@ TEST_CASE("outremonde antichambre: its film — read from its files, in English 
     }
     CHECK(std::system("python3 tools/levelgen/outremonde_film.py --check > " COSMIC_NULL_DEVICE " 2>&1") == 0);
 }
+
+TEST_CASE("outremonde antichambre: the companion has no role there — none at work, no blow guarded, its row not in the pause; at work in the real visit") {
+    std::error_code ec;
+    std::filesystem::remove(Save::file(), ec);
+    jeu([&](Application& app, GameServices& g) {
+        g.companion.hatched = true;
+        g.companion.shown = true;
+        g.companion.species = "sylvanox";
+        {
+            Partie2 t{app, g};
+            t.commencer();
+            CHECK(t.game->outremondeEssai());
+            CHECK(!t.game->outremondeCompanionAtWork());
+            CHECK(!t.w().blowGuard);
+            t.jouer(240);
+            CHECK(!t.game->outremondeCompanionAtWork());
+            // A treat of the bag is kept: nobody to eat it, nothing written.
+            t.p().donner(t.w(), "friandise", 1);
+            t.game->outremondeOrder(Commande::utiliser(outremonde::kSac, caseDe(t.p(), "friandise")).pack());
+            CHECK(t.p().etat.sac.compte("friandise") == 1);
+            CHECK(!octets().has_value());
+        }
+        while (app.topScene()) {
+            app.popScene();
+            app.runFrames(2);
+        }
+        // The same companion in the real visit: at work.
+        std::unique_ptr<Scene> s = makeSeuil(g);
+        GameScene* vraie = dynamic_cast<GameScene*>(s.get());
+        CHECK(vraie != nullptr);
+        app.pushScene(std::move(s));
+        app.runFrames(30);
+        CHECK(vraie && app.topScene() == vraie && vraie->outremondeCompanionAtWork());
+    });
+    std::filesystem::remove(Save::file(), ec);
+}

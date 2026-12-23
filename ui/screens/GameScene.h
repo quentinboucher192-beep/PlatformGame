@@ -18,6 +18,7 @@
 #include "game/online/LevelFingerprint.h"
 #include "game/online/Replay.h"
 #include "game/outremonde/Outremonde.h"
+#include "ui/screens/OutremondeCompagnons.h"
 #include "ui/screens/OutremondeFormes.h"
 #include "game/powers/PowerKeys.h"
 #include "game/race/Race.h"
@@ -35,6 +36,8 @@
 #include "ui/widgets/FpsPill.h"
 
 namespace cosmic {
+
+class PauseMenu;
 
 class GameServices;
 class GameScene;
@@ -102,6 +105,10 @@ public:
     bool inOutremonde() const { return opt_.outremonde; }
     /// L'Antichambre, the Outremonde's entrance tutorial: this visit runs on a save that is never written.
     bool outremondeEssai() const { return opt_.outremondeEssai != nullptr; }
+    /// Étape 5: the companion's role, in the pause (nothing outside the Outremonde).
+    void outremondePause(PauseMenu& menu) const { omCompanions_.pause(menu); }
+    /// Whether the companion works there (never in L'Antichambre: Bip is the one along, and its save is a trial).
+    bool outremondeCompanionAtWork() const { return omCompanions_.active(); }
     const Hud::Exploration& exploration() const { return hud_.exploration(); }  // the rooms visited, as the HUD counts them
     /// 2.192, étape 2: its rules (lives, purse, bag; null outside L'Outremonde), and an order given from a screen that
     /// stops the world (the pause's bag, a shop): applied at once, through an input of the visit (InputFrame::command).
@@ -291,6 +298,8 @@ private:
     float omBackY_ = 0.0f;             // the height the backdrop is drawn around: the room's, eased from room to room
     int omRoom_ = -1;
     std::string omRegion_;
+    OutremondeCompanions omCompanions_;  // étape 5: the companion at work there (its role, its badge)
+    Rect omCompanionBadge_;
     void outremondePrepare();
     void outremondeStart();
     void outremondeEvent(const std::string& source, const std::string& trigger);

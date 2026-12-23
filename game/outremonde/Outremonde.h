@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "game/levels/LevelData.h"
+#include "game/outremonde/Compagnons.h"
 #include "game/outremonde/Formes.h"
 #include "game/outremonde/Vif.h"
 
@@ -59,11 +60,14 @@ struct Save {
     std::set<std::string> visited;    // rooms entered
     std::set<std::string> taken;      // objects taken for good (keptOnceTaken), guardians beaten
     std::set<std::string> reussies;   // rooms done for good (Room::finSource, finTrigger)
-    // shortcut: every power found is carried (three powers, four slots), until the world holds more powers than slots.
     std::vector<std::string> powers;  // in the order found, never fewer
+    /// The powers the player chose to carry (key « equipped », docs/OUTREMONDE_POUVOIRS.md); none: never chosen (a save
+    /// of before: the first found are carried). An empty list is a choice: everything put away.
+    std::optional<std::vector<std::string>> equipes;
     std::string balise;               // the last checkpoint touched ("": the level's start)
     int mapCols = 0, mapRows = 0;     // the pause map's cells seen (ExploredMap), row by row
     std::vector<uint8_t> map;
+    CompanionsSave companions;        // étape 5 (key « companions »): the treats each companion ate, its role's level
     FormesSave formes;                // étape 3: the forms won, the one she is in (key « formes »)
     Vif vif;                          // the vif, the armours and their plates (key « vif »)
     Json extra;          // the file as read: the keys this version does not know (a later step's) go back as they are
@@ -90,9 +94,11 @@ struct Start {
     std::optional<Vec2> spawn;  // the feet of the last checkpoint touched (none: the level's start)
     int hearts = 0;             // the crystal hearts taken, still in the level as built (Player::bonusHealth)
     int shards = 0;             // the shards taken, likewise (the HUD counts them with this visit's)
+    std::vector<std::string> trouves;    // the powers found that this world gives, in the order found
+    std::vector<std::string> tablettes;  // every power its tablets give
 };
 /// The level as the save makes it: what was taken removed (a beaten guardian with its combat zone), what the
-/// rooms done change (Room::fait), the powers found carried from the start.
+/// rooms done change (Room::fait), the powers chosen (Save::equipes) carried from the start, as many as the level has slots.
 Start apply(LevelData& level, const Save& s);
 std::optional<LevelData> loadLevel(std::string* error = nullptr, const char* file = kLevelFile);
 
