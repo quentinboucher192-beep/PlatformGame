@@ -230,7 +230,7 @@ struct Golden {
 /// before anything of the « grand monde » was written. `kGoldenWorld`: the world and the creatures they were played on
 /// (fingerprintGameplay): when a release or a creature's numbers change them on purpose, the test says so and gives the
 /// new values to write here; a change of the engine that moves them without that is a regression.
-constexpr const char* kGoldenWorld = "4236ef4884ba38da42f50c21e106c8a08c5cedcb74498d2b9330b2f6b4aebde5";
+constexpr const char* kGoldenWorld = "bfb919aaf575ad98f7f0f3281aab6206db0179fb2115737042e63e1a9e7a874c";
 const Golden kGolden[] = {
     {"", 0x3536e0bb84761a6aull},
     {"balise_-1808_2536", 0x678ee9ecd68ac9a4ull},
@@ -592,4 +592,42 @@ TEST_CASE("outremonde grand monde: no route drawn up in the Outremonde, the camp
         CHECK(game.pauseRoute(checkpoints, passed, at));
         CHECK(game.hud().hasProgressTrack());
     });
+}
+
+// The world grown to the east and to the south only (its corner where it was, more columns and rows): the map kept by a
+// save is laid cell by cell, as to the north and west; before the grand monde only the rooms entered were left of it.
+TEST_CASE("outremonde grand monde: the map of a save is kept cell by cell when the world grew east or south") {
+    std::string err;
+    const auto level = outremonde::loadLevel(&err);
+    CHECK(level.has_value());
+    const outremonde::Save s = outremonde::Save::fromJson(oldSave(*level));
+    ExploredMap before, after;
+    before.reset(level->bounds);
+    CHECK(before.place(s.map, s.mapCols, s.mapRows, Vec2{}, level->bounds.pos()));
+    Rect grown = level->bounds;
+    grown.w += 3.0f * 1152.0f;
+    grown.h += 2.0f * 640.0f;
+    after.reset(grown);
+    CHECK(after.cols > before.cols);
+    CHECK(after.rows > before.rows);
+    CHECK(after.place(s.map, s.mapCols, s.mapRows, Vec2{}, grown.pos()));
+    bool same = true;
+    int seen = 0;
+    for (int r = 0; r < after.rows; ++r)
+        for (int c = 0; c < after.cols; ++c) {
+            same = same && after.at(c, r) == before.at(c, r);  // outside the old map: nothing seen
+            seen += after.at(c, r);
+        }
+    CHECK(same);
+    CHECK(seen > 0);
+    // A smaller world (a save of a later version read by this one): what lies outside is dropped, the rest is in place.
+    ExploredMap smaller;
+    smaller.reset(level->bounds);
+    CHECK(smaller.place(after.seen, after.cols, after.rows, Vec2{}, level->bounds.pos()));
+    CHECK(smaller.seen == before.seen);
+    // A list of cells that is not the size it says is no map.
+    ExploredMap none;
+    none.reset(level->bounds);
+    CHECK(!none.place(s.map, s.mapCols + 1, s.mapRows, Vec2{}, level->bounds.pos()));
+    CHECK(none.empty());
 }
