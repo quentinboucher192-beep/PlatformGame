@@ -1,0 +1,35 @@
+{
+ "texture": "ui/outremonde_cartes.png",
+ "frameWidth": 32,
+ "frameHeight": 32,
+ "pivot": [
+  16,
+  16
+ ],
+ "clips": {
+  "salle_eteinte": {
+   "row": 0,
+   "count": 8,
+   "fps": 8,
+   "loop": true
+  },
+  "salle_allumee": {
+   "row": 1,
+   "count": 8,
+   "fps": 8,
+   "loop": true
+  },
+  "case": {
+   "row": 2,
+   "count": 8,
+   "fps": 8,
+   "loop": true
+  },
+  "case_or": {
+   "row": 3,
+   "count": 8,
+   "fps": 8,
+   "loop": true
+  }
+ }
+}
