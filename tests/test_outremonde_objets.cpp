@@ -971,17 +971,32 @@ TEST_CASE("outremonde objets: her key in the bag she dropped — the chest says 
         p.etat.chutes.push_back(bag);
         CHECK(outremonde::sansCle(kind, &p) == outremonde::sansCle(kind));
         // With the key, or with a skeleton key: the bag and its region, and no key to look for elsewhere.
-        for (const std::string held : {Partie::cle(kind), std::string("passe")}) {
+        for (const std::string& held : {Partie::cle(kind), std::string("passe")}) {
             p.etat.chutes.back().piles = {Pile{"fiole", 2}, Pile{held, 1}};
             const std::string said = outremonde::sansCle(kind, &p);
+            const Objet* lying = p.catalogue().objet(held);  // what is named is what lies in the bag
+            CHECK(lying != nullptr);
+            if (lying) CHECK(said.find(lying->name) != std::string::npos);
+            if (held == "passe") CHECK(said.find(key->name) == std::string::npos);
             CHECK(said != outremonde::sansCle(kind));
             CHECK(said.starts_with(chestName));
             CHECK(said.find("sac tombé") != std::string::npos);
-            CHECK(said.find(key->name) != std::string::npos);
             CHECK(said.find(region->name) != std::string::npos);
             CHECK(said.find("par terre") == std::string::npos);
             CHECK(said.find("en gardent") == std::string::npos);
             CHECK(said.size() <= 120);
+        }
+        // Two bags: a skeleton key in the first, the chest's key in the second — the key is the one named, with its bag.
+        {
+            outremonde::Chute other;
+            other.x = -5000.0f;  // outside every room: no region to name
+            other.y = -5000.0f;
+            other.piles = {Pile{Partie::cle(kind), 1}};
+            p.etat.chutes.push_back(other);
+            const std::string said = outremonde::sansCle(kind, &p);
+            CHECK(said.find(key->name) != std::string::npos);
+            CHECK(said.find(region->name) == std::string::npos);
+            p.etat.chutes.pop_back();
         }
         // In the world: Nova at the chest, her bag empty, is told that.
         const std::string said = outremonde::sansCle(kind, &p);

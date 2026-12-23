@@ -140,7 +140,9 @@ Leur nom est écrit tout de suite : rien n'attend l'animation.
 | nouvelles | `GameScene::omNeuves_`, mémoire seule | perdues si la scène est refaite (vie perdue, sortie) avant l'ouverture : une animation de moins, rien d'autre |
 
 - **Version** : `kVersion` reste 1, une clé s'ajoute. Une version plus ancienne la garde (`Save::extra`).
-- **Ancienne sauvegarde** : clé absente = tout en ombre, sauf les gardiens battus. Les créatures reviennent à chaque visite : on les recroise. Rien n'est deviné.
+- **Ancienne sauvegarde** (2.191 à 2.194 : clé absente) : à l'entrée d'une vraie visite, les créatures posées dans les salles déjà visitées sont
+  connues (`GameScene::outremondePrepare`), sans annonce « nouvelle créature » ; celles des autres salles restent en ombre, les gardiens battus
+  restent connus par `taken`. Une seule fois : la sauvegarde écrite ensuite porte la clé, même vide. `Save::fromJson` ne devine toujours rien.
 - **2.191** : la gardienne était Mycélia, sous le même id d'objet (`gardien_1888_4448`). `taken` vaut donc « rencontré et vaincu », sinon son ombre serait
   éternelle.
 - **Fichier modifié à la main** : on parcourt les définitions, jamais `vues` ; un id inconnu, de la campagne ou d'une région absente ne change rien.
@@ -298,6 +300,7 @@ its entry; the others, guardians included, show only their shadow*.
    région livrée avec une ombre impossible à lever est refusée ici.
 4. **Rencontre, vraie boucle** : Nova près d'une radicelle = dans `vues` et dans le fichier ; `collection.met` inchangé ; gardienne endormie = non notée, combat ouvert = notée ;
    créature de la salle voisine dans le champ = non notée ; gardée à la visite suivante ; `outremondePrendreNeuves()` la rend une seule fois.
+   **4 bis** : fichier sans clé `vues` et une salle visitée = ses créatures connues, les autres en ombre, rien d'annoncé ; clé présente et vide = rien.
 
 `tests/test_outremonde_ecrans.cpp` (`Visite`, à qui l'on ajoute une taille de fenêtre et une sauvegarde de départ) :
 5. **Ombre** : aucun nom, description ni attaque d'une créature non rencontrée n'est dessiné ; une fois dans `vues`, oui. Même chose pour la gardienne, puis « Pas encore

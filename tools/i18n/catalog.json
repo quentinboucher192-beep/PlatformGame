@@ -14407,6 +14407,7 @@
     "server/site/communaute.js",
     "ui/online/RaidHud.cpp",
     "ui/screens/AdminTasMap.cpp",
+    "ui/screens/GameScene.cpp",
     "ui/screens/RaidBranchScene.cpp",
     "ui/screens/RaidGameScene.cpp"
    ]
@@ -30723,7 +30724,7 @@
    ]
   },
   {
-   "fr": "Dans l'Outremonde, tu commences sans tes pouvoirs : des tablettes te les rendent un par un, pour de bon. Voici le Dash, prêté pour cet essai : fonce dans le mur de cristal !",
+   "fr": "Dans l'Outremonde, tu commences sans tes pouvoirs : des tablettes te les rendent un par un, pour de bon. Choisis ceux que tu portes : pause, onglet « Pouvoirs ». Voici le Dash, prêté pour cet essai : fonce dans le mur de cristal !",
    "where": [
     "game/tutorial/Tutorial.cpp"
    ]
@@ -114182,6 +114183,12 @@
    ]
   },
   {
+   "fr": "Tes pouvoirs, un par un",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
    "fr": "TES RÉTROSPECTIVES",
    "where": [
     "ui/screens/StatisticsScene.cpp"
@@ -120060,12 +120067,6 @@
    "fr": "Un pouvoir utilisé de la même façon qu'un autre le remplace.",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
-   ]
-  },
-  {
-   "fr": "Un pouvoir à la fois",
-   "where": [
-    "game/tutorial/Tutorial.cpp"
    ]
   },
   {
