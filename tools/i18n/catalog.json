@@ -8658,6 +8658,7 @@
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "server/site/communaute.js",
     "ui/screens/BossStatsScene.cpp",
+    "ui/screens/OutremondeScreens.cpp",
     "ui/widgets/BossSheetWidgets.cpp"
    ]
   },
@@ -13607,7 +13608,8 @@
   {
    "fr": "Bestiaire",
    "where": [
-    "ui/screens/CollectionScene.cpp"
+    "ui/screens/CollectionScene.cpp",
+    "ui/screens/OutremondeScreens.h"
    ]
   },
   {
@@ -29220,7 +29222,8 @@
   {
    "fr": "créature",
    "where": [
-    "game/achievements/AchievementSuggestions.cpp"
+    "game/achievements/AchievementSuggestions.cpp",
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -29238,7 +29241,8 @@
   {
    "fr": "créatures",
    "where": [
-    "game/achievements/AchievementSuggestions.cpp"
+    "game/achievements/AchievementSuggestions.cpp",
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -46361,7 +46365,14 @@
   {
    "fr": "Gardien",
    "where": [
-    "ui/screens/CollectionScene.cpp"
+    "ui/screens/CollectionScene.cpp",
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
+   "fr": "gardien",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -46539,6 +46550,12 @@
     "data/achievements/achievements.json",
     "data/outremonde/objets.json",
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "gardiens",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -83602,9 +83619,16 @@
    ]
   },
   {
+   "fr": "Pas encore rencontré.",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "Pas encore rencontrée.",
    "where": [
-    "ui/screens/CollectionScene.cpp"
+    "ui/screens/CollectionScene.cpp",
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -83652,7 +83676,8 @@
   {
    "fr": "Pas encore vaincu.",
    "where": [
-    "ui/screens/CollectionScene.cpp"
+    "ui/screens/CollectionScene.cpp",
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -88453,7 +88478,8 @@
     "server/site/communaute.js",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/BossStatsScene.cpp",
-    "ui/screens/MountGuideScene.cpp"
+    "ui/screens/MountGuideScene.cpp",
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -122690,7 +122716,8 @@
    "where": [
     "game/online/RaidRecap.cpp",
     "ui/online/ContribBoard.cpp",
-    "ui/online/ContribTable.cpp"
+    "ui/online/ContribTable.cpp",
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {

@@ -179,6 +179,9 @@ pouvoir, balise) et en quittant :
   `"reussie": {"source": "<objet>", "trigger": "<événement>", "objets": {"<objet>": null | {propriétés}}}`. Quand `source` émet
   `trigger`, la salle entre dans `reussies` et le fichier est écrit aussitôt (`GameScene::outremondeEvent`). À la visite
   suivante, `apply` retire les objets à `null` et pose les propriétés des autres ; un nom inconnu est ignoré.
+* `vues` : les **créatures rencontrées** (onglet « Bestiaire » de la pause), par l'identifiant de leur définition.
+  Absente d'une sauvegarde plus ancienne, elle vaut une liste vide : tout est en ombre, sauf les gardiens battus
+  (lus dans `taken`) ; `version` reste 1. Écrite à la première rencontre seulement.
 * Un fichier abîmé donne ce qui peut en être lu : chaque champ est vérifié, le reste est ignoré.
 * Un fichier qui n'est plus une sauvegarde (coupé, vide) est mis de côté sous le nom `outremonde.json.corrupt`,
   jamais écrasé ; Nova repart alors du Seuil.
@@ -259,6 +262,22 @@ Chaque région a ses propres créatures et sa gardienne, jamais celles de la cam
   attaque le cœur gonfle et blanchit (la crête se dresse aussi, sauf avant le saut de la gardienne, où elle se
   couche) ; à la mort le cœur s'éteint.
 * La gardienne ne s'appelle pas « la Mère-Racine » : c'est le surnom de Mycélia, gardienne d'une planète.
+
+### L'onglet « Bestiaire » de la pause
+
+Dans la pause de l'Outremonde, juste avant « Réglages » : région par région, les créatures **rencontrées** en couleur
+(dessin animé, nom) et les autres en **ombre noire** sur un halo de la couleur de la région, sans nom ; le gardien
+dans une bande large à bord doré. À droite, la fiche de la case visée : description, points de vie, attaques — rien
+de cela pour une ombre. Un gardien rencontré porte « Pas encore vaincu. », battu « Vaincu » et un trophée. Les
+créatures rencontrées depuis la dernière ouverture passent de l'ombre à la couleur sous les yeux du joueur.
+Détail de l'écran, des données et des tests : [OUTREMONDE_BESTIAIRE.md](OUTREMONDE_BESTIAIRE.md).
+
+* **Rencontrer** : la créature est éveillée, à l'écran, dans la salle où est Nova (`GameScene::noteCreaturesMet`) ;
+  un gardien endormi dans son antre ne compte pas. C'est un constat d'affichage : ni ordre, ni simulation.
+* **La liste** sort des définitions (`outremonde::bestiaire`) : les créatures du jeu dont le champ `outremonde`
+  nomme une région du monde construit. Rien n'est à faire pour une région nouvelle : le test « outremonde bestiaire
+  3 » refuse une créature listée que le monde ne pose ni n'invoque nulle part (son ombre ne se lèverait jamais).
+* Hors de l'Outremonde, ou dans un monde sans créature (liste vide), l'onglet n'existe pas.
 
 ### Les Conduits (2.193)
 

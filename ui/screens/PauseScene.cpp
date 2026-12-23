@@ -66,6 +66,8 @@ void PauseScene::onEnter() {
     }
     // « Succès suivis » (2.52): the counters with this run's progress, read once (nothing moves while paused; the
     // inputs scan the user folders).
+    omBest_ = {};
+    omBest_.fiches = game_.outremondeBestiaire();  // read once: the world waits under the pause
     liveStats_ = game_.liveAchievementStats();
     achInputs_ = g_.achievementInputs();
     achInputs_.stats = &liveStats_;
@@ -96,6 +98,12 @@ void PauseScene::update(float dt) {
         keysOpened_ = true;
         g_.app.pushScene(makeLevelPowerKeys(g_, game_.level(), game_.powerKeyExtra(), game_.carriedPowers()));
     }
+    // … --online-open bestiaire the tab « Bestiaire » of L'Outremonde, where the run has one …
+    if (!keysOpened_ && g_.onlineOpen == "bestiaire") {
+        keysOpened_ = true;
+        const std::vector<std::string> all = tabs();
+        if (const auto it = std::find(all.begin(), all.end(), std::string(kOutremondeBestiaireTab)); it != all.end()) menu_.setTab(static_cast<int>(it - all.begin()));
+    }
     // … and --online-open mountguide the « Guide de la monture » (2.157).
     if (!keysOpened_ && g_.onlineOpen == "mountguide") {
         keysOpened_ = true;
@@ -108,6 +116,7 @@ std::vector<std::string> PauseScene::tabs() const {
     t.push_back(game_.sectionTraining() ? "Segment" : "\x1F" "onglet|Partie");
     if (game_.world()) t.push_back("Carte");
     if (game_.outremondePartie()) t.push_back(kOutremondeSacTab);  // 2.192: after the map (PauseMenu::Spec::mapTab stays 1)
+    if (!omBest_.fiches.empty()) t.push_back(kOutremondeBestiaireTab);  // L'Outremonde: its creatures, just before « Réglages »
     t.push_back("Réglages");
     return t;
 }
@@ -231,6 +240,7 @@ void PauseScene::render(float /*alpha*/) {
     else if (tab == "Carte") drawMapTab();
     else if (tab == "Réglages") drawSettingsTab();
     else if (tab == kOutremondeSacTab) omLeave_ = drawOutremondeSac(g_, game_, menu_, omSac_);
+    else if (tab == kOutremondeBestiaireTab) drawBestiaireTab();
     else drawRunTab();
     if (omSac_.armure) {
         omSac_.armure = false;
@@ -241,6 +251,12 @@ void PauseScene::render(float /*alpha*/) {
     ui.popId();
     if (resume) g_.app.popScene();
     ui.end();
+}
+
+void PauseScene::drawBestiaireTab() {
+    // The creatures met since the tab was last drawn show their colours there, once (asked for until it is drawn).
+    if (omBest_.depuis < 0.0f) omBest_.neuves.merge(game_.outremondePrendreNeuves());
+    drawOutremondeBestiaire(g_, menu_, omBest_);
 }
 
 void PauseScene::drawRoute() {

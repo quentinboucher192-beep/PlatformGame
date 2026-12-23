@@ -33,12 +33,14 @@ public:
     /// The tabs of this run, in order (their French labels): tests and the documentation.
     std::vector<std::string> tabs() const;
     const PauseMenu& menu() const { return menu_; }
+    const OutremondeBestiaireVue& bestiaire() const { return omBest_; }  // tests
 
 private:
     void drawRunTab();       // « Partie »: the run's numbers, the route, « Succès suivis »
     void drawSegmentTab();   // « Segment » (a section training): the segment, its attempts, its tools
     void drawMapTab();       // « Carte »: what was explored
     void drawSettingsTab();  // « Réglages »
+    void drawBestiaireTab(); // « Bestiaire » (L'Outremonde)
     void drawRoute();
     /// « Succès suivis »: the achievements followed, measured into what the tab has left.
     void drawTracked();
@@ -50,6 +52,7 @@ private:
     float t_ = 0.0f;
     PauseMenu menu_;
     OutremondeSacVue omSac_;     // 2.192: the tab « Sac » of L'Outremonde
+    OutremondeBestiaireVue omBest_;  // the tab « Bestiaire » of L'Outremonde (no tab when its list is empty)
     bool omLeave_ = false;       // … whose object used takes Nova elsewhere: the pause closes
     int restartChoice_ = 0;      // a section training: 0 « Segment », 1 « Startpos »
     float mapPan_ = 0.0f;        // world units the map was scrolled by

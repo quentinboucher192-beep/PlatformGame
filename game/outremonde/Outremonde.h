@@ -17,6 +17,11 @@
 #include "game/outremonde/Formes.h"
 #include "game/outremonde/Vif.h"
 
+namespace cosmic {
+class ContentDatabase;
+struct EnemyDefinition;
+}  // namespace cosmic
+
 namespace cosmic::outremonde {
 
 inline constexpr const char* kLevelFile = "outremonde/outremonde.json";
@@ -56,6 +61,7 @@ struct Save {
     std::set<std::string> visited;    // rooms entered
     std::set<std::string> taken;      // objects taken for good (keptOnceTaken), guardians beaten
     std::set<std::string> reussies;   // rooms done for good (Room::finSource, finTrigger)
+    std::set<std::string> vues;       // the bestiary: creatures of this world met (their definitions' ids; key « vues »)
     // shortcut: every power found is carried (three powers, four slots), until the world holds more powers than slots.
     std::vector<std::string> powers;  // in the order found, never fewer
     std::string balise;               // the last checkpoint touched ("": the level's start)
@@ -78,6 +84,16 @@ struct Save {
     bool write() const;
     int visitedOf(const Layout& layout, const std::string& kind = {}) const;
 };
+
+/// A creature of the bestiary (docs/OUTREMONDE_BESTIAIRE.md): met (its drawing, its name) or not (its shadow).
+struct Fiche {
+    const EnemyDefinition* def = nullptr;
+    Region region;
+    bool vue = false, vaincu = false;  // vaincu: a guardian beaten
+};
+/// Every creature of the regions of `construit` (the world as built: a beaten guardian is still in it), region by
+/// region, the guardians last. The definitions are the game's own (builtin), loaded once: the pointers stay good.
+std::vector<Fiche> bestiaire(const ContentDatabase& content, const LevelData& construit, const Save& s);
 
 /// Objects that never come back once taken (shards, crystal hearts, power tablets, relics); enemies and orbs do.
 bool keptOnceTaken(const LevelObject& o);

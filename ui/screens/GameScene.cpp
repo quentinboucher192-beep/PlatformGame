@@ -2258,13 +2258,29 @@ bool GameScene::showCompanion() const {
 
 void GameScene::noteCreaturesMet() {
     // A creature enters the gallery once it has been on screen, awake, in a level (never in a
-    // training run).
-    if (world_->training()) return;
+    // training run). L'Outremonde (a training for everything else) has its own bestiary, in its own save: a creature
+    // of this world, awake, on screen, in the room where Nova is.
+    const bool om = opt_.outremonde;
+    if (om ? (omAgain_ || omRoom_ < 0 || omRoom_ >= static_cast<int>(omLayout_.rooms.size())) : world_->training()) return;
     Rect seen = world_->camera().visibleArea(g_.app.renderer().width(), g_.app.renderer().height());
+    if (om) seen = seen.intersection(omLayout_.rooms[static_cast<size_t>(omRoom_)].rect);  // not one glimpsed next door
+    bool neuve = false;
     for (const auto& e : world_->enemies()) {
         if (!e->alive() || e->dormant() || !seen.intersects(e->box)) continue;
-        if (g_.collection.met.insert(e->def().id).second) collectionDirty_ = true;
+        const std::string& id = e->def().id;
+        if (!om) {
+            if (g_.collection.met.insert(id).second) collectionDirty_ = true;
+        } else if (!e->def().outremonde.empty() && omSave_.vues.insert(id).second) {
+            omNeuves_.insert(id);
+            neuve = true;
+        }
     }
+    if (neuve) outremondeSave();  // only at a first meeting
+}
+
+std::vector<outremonde::Fiche> GameScene::outremondeBestiaire() const {
+    if (!opt_.outremonde || !opt_.level) return {};
+    return outremonde::bestiaire(g_.content, *opt_.level, omSave_);
 }
 
 void GameScene::render(float alpha) {

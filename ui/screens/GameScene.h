@@ -4,7 +4,9 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
+#include <utility>
 
 #include "engine/core/Scene.h"
 #include "engine/input/InputScript.h"
@@ -107,6 +109,12 @@ public:
     void outremondeOrder(uint32_t command);
     /// The visit is about to be made again (a life lost, a stone of return): a screen over the game closes itself.
     bool outremondeLeaving() const;
+    /// The bestiary of this visit (docs/OUTREMONDE_BESTIAIRE.md): empty outside L'Outremonde. Reads the world as built
+    /// and the save of the visit, never the file (a pause must show this visit's).
+    std::vector<outremonde::Fiche> outremondeBestiaire() const;
+    /// The creatures met since the tab was last drawn (they show their colours there), then none.
+    std::set<std::string> outremondePrendreNeuves() { return std::exchange(omNeuves_, {}); }
+    const outremonde::Save& outremondeSaveData() const { return omSave_; }  // tests
     const FormesHud& formesHud() const { return omFormes_; }  // étape 3: the badge and the wheel, as drawn
     FormesHud& formesHud() { return omFormes_; }
     /// Where the arrows towards the boss and the enemies out of view were drawn last (tests; empty: not drawn).
@@ -283,6 +291,7 @@ private:
     // Nova is in (-1: none yet), the region whose name was last shown.
     outremonde::Layout omLayout_;
     outremonde::Save omSave_;
+    std::set<std::string> omNeuves_;  // the bestiary: met since its tab was last opened (memory only)
     int omHearts_ = 0, omShards_ = 0;  // found on earlier visits (outremonde::Start)
     float omBackY_ = 0.0f;             // the height the backdrop is drawn around: the room's, eased from room to room
     int omRoom_ = -1;
