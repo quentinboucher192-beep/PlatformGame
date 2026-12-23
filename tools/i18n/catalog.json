@@ -6570,6 +6570,13 @@
    ]
   },
   {
+   "fr": "Approche-toi d'une balise allumée, ou va au Seuil.",
+   "where": [
+    "game/outremonde/Voyage.cpp",
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
    "fr": "Appui court (1 à 8 images)",
    "where": [
     "game/tas/TasAdvice.cpp"
@@ -11044,6 +11051,12 @@
    ]
   },
   {
+   "fr": "Aucune balise dans cette salle.",
+   "where": [
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
    "fr": "aucune branche du titan",
    "where": [
     "game/raid/RaidSheets.cpp"
@@ -13136,7 +13149,8 @@
   {
    "fr": "Balise",
    "where": [
-    "data/outremonde/outremonde.json"
+    "data/outremonde/outremonde.json",
+    "ui/screens/OutremondeCarte.cpp"
    ]
   },
   {
@@ -13471,6 +13485,26 @@
    "fr": "Bastion de phase",
    "where": [
     "data/levels/glacior_01.json"
+   ]
+  },
+  {
+   "fr": "Bats le gardien de cette région pour y voyager.",
+   "where": [
+    "game/outremonde/Voyage.cpp",
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
+   "fr": "bats un gardien",
+   "where": [
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
+   "fr": "Bats un premier gardien pour voyager.",
+   "where": [
+    "game/outremonde/Voyage.cpp",
+    "ui/screens/OutremondeCarte.cpp"
    ]
   },
   {
@@ -14432,6 +14466,7 @@
     "game/outremonde/FormesMonde.cpp",
     "game/outremonde/Outremonde.cpp",
     "game/outremonde/Vif.cpp",
+    "game/outremonde/Voyage.cpp",
     "game/progression/NewsCenter.cpp",
     "game/race/Race.cpp",
     "game/raid/Horloger.cpp",
@@ -30444,6 +30479,12 @@
    ]
   },
   {
+   "fr": "D'une balise allumée à une autre, sans rien dépenser.",
+   "where": [
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
    "fr": "d'une plateforme à l'autre",
    "where": [
     "ui/screens/BossTrainingScene.cpp"
@@ -32063,6 +32104,12 @@
    "fr": "Dernière aube",
    "where": [
     "data/enemies/phenix.json"
+   ]
+  },
+  {
+   "fr": "Dernière balise touchée",
+   "where": [
+    "ui/screens/OutremondeCarte.cpp"
    ]
   },
   {
@@ -43332,6 +43379,7 @@
     "ui/screens/OnlineThreadScene.cpp",
     "ui/screens/OutremondeArmure.cpp",
     "ui/screens/OutremondeBase.cpp",
+    "ui/screens/OutremondeCarte.cpp",
     "ui/screens/OutremondeScreens.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/RaceScene.cpp",
@@ -48585,6 +48633,13 @@
    "fr": "Grande aspiration",
    "where": [
     "data/enemies/avaloir.json"
+   ]
+  },
+  {
+   "fr": "Grande carte",
+   "where": [
+    "ui/screens/OutremondeCarte.cpp",
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -63055,6 +63110,13 @@
    ]
   },
   {
+   "fr": "Le gardien de cette région n'est pas encore là.",
+   "where": [
+    "game/outremonde/Voyage.cpp",
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
    "fr": "Le gardien de la Forge en Boucle, sous le dôme de l'Échappement : un forgeron qui est son propre fourneau, un tonneau de fonte rivetée cerclé de bronze, la porte du foyer dans le ventre, une cheminée dans le dos, un dôme de poêle pour tête et son grand marteau ; dans son dos, un bras de bronze lui tend son balancier. Gigaboss d'un raid de clan, pour huit joueurs : ses coups de marteau lancent des ondes de choc, toutes les 20 secondes il rembobine ses PV d'il y a 10 secondes si personne ne brise son balancier, et ses coups de la boucle d'avant reviennent en échos.",
    "where": [
     "data/enemies/forgeron_fourneau.json"
@@ -65813,7 +65875,8 @@
    "fr": "Le Seuil",
    "where": [
     "data/levels/noyau_02.json",
-    "data/outremonde/outremonde.json"
+    "data/outremonde/outremonde.json",
+    "ui/screens/OutremondeCarte.cpp"
    ]
   },
   {
@@ -76662,7 +76725,7 @@
    ]
   },
   {
-   "fr": "Ni chrono, ni ligne d'arrivée : un seul monde, fait de salles. Va où tu veux, reviens quand tu veux ; la carte de la pause se dessine à mesure. Ici, c'est un essai : ta vraie partie ne bouge pas.",
+   "fr": "Ni chrono, ni ligne d'arrivée : un seul monde, fait de salles. Va où tu veux, reviens quand tu veux ; la carte de la pause se dessine à mesure, et gagne des outils quand tu explores. Ici, c'est un essai : ta vraie partie ne bouge pas.",
    "where": [
     "game/tutorial/Tutorial.cpp"
    ]
@@ -81849,6 +81912,7 @@
    "where": [
     "game/outremonde/ObjetsMonde.cpp",
     "game/raid/Horloger.cpp",
+    "ui/screens/OutremondeCarte.cpp",
     "ui/screens/RaidGameScene.cpp"
    ]
   },
@@ -84110,6 +84174,13 @@
    ]
   },
   {
+   "fr": "Pas en plein combat, ni dans l'antre d'un gardien.",
+   "where": [
+    "game/outremonde/Voyage.cpp",
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
    "fr": "Pas encore",
    "where": [
     "ui/screens/ChallengesScene.cpp"
@@ -85611,6 +85682,12 @@
    "fr": "Pause · P",
    "where": [
     "ui/studio/StudioFrise.cpp"
+   ]
+  },
+  {
+   "fr": "Pause › Carte : {0}",
+   "where": [
+    "game/outremonde/Voyage.cpp"
    ]
   },
   {
@@ -100336,6 +100413,13 @@
    ]
   },
   {
+   "fr": "Rien n'est enregistré pendant cette visite : le voyage est fermé.",
+   "where": [
+    "game/outremonde/Voyage.cpp",
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
    "fr": "Rien n'est enregistré tant qu'il est actif.",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -102079,6 +102163,12 @@
    ]
   },
   {
+   "fr": "Région suivante",
+   "where": [
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
    "fr": "Réglage enregistré : le jeu l'utilise aussi.",
    "where": [
     "server/site/communaute.js"
@@ -102659,6 +102749,12 @@
    ]
   },
   {
+   "fr": "Réseau allumé",
+   "where": [
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
    "fr": "Réseau indisponible",
    "where": [
     "game/online/OnlineTypes.cpp"
@@ -102698,6 +102794,12 @@
    "fr": "RÉSEAU · Liaison rétablie : retour dans l'instance",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Réseau éteint",
+   "where": [
+    "ui/screens/OutremondeCarte.cpp"
    ]
   },
   {
@@ -104067,7 +104169,8 @@
   {
    "fr": "Salles visitées : {0} / {1}",
    "where": [
-    "ui/screens/GameScene.cpp"
+    "ui/screens/GameScene.cpp",
+    "ui/screens/OutremondeCarte.cpp"
    ]
   },
   {
@@ -112055,6 +112158,12 @@
    ]
   },
   {
+   "fr": "Ta carte s'enrichit",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
    "fr": "Ta monture s'enfuit !",
    "where": [
     "game/player/PlayerMount.cpp"
@@ -118589,6 +118698,13 @@
    ]
   },
   {
+   "fr": "Tu n'as pas encore touché cette balise.",
+   "where": [
+    "game/outremonde/Voyage.cpp",
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
    "fr": "Tu n'as plus rien que la Brocante achète.",
    "where": [
     "ui/screens/OutremondeBase.cpp"
@@ -118647,6 +118763,13 @@
    "fr": "Tu reviendras à ta dernière balise.",
    "where": [
     "game/outremonde/Base.cpp"
+   ]
+  },
+  {
+   "fr": "Tu y es déjà.",
+   "where": [
+    "game/outremonde/Voyage.cpp",
+    "ui/screens/OutremondeCarte.cpp"
    ]
   },
   {
@@ -124463,6 +124586,13 @@
    ]
   },
   {
+   "fr": "Vers cette balise, on ne part que du Seuil.",
+   "where": [
+    "game/outremonde/Voyage.cpp",
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
    "fr": "Vers la droite",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -125569,6 +125699,12 @@
    "fr": "Vise les joueurs dans l'arène : rien ne part de son corps",
    "where": [
     "game/raid/BossHitboxes.cpp"
+   ]
+  },
+  {
+   "fr": "Viser",
+   "where": [
+    "ui/screens/OutremondeCarte.cpp"
    ]
   },
   {
@@ -128026,6 +128162,31 @@
    "fr": "Voyage",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Voyager",
+   "where": [
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
+   "fr": "voyager ({0})",
+   "where": [
+    "game/outremonde/Voyage.cpp"
+   ]
+  },
+  {
+   "fr": "Voyager : bats un gardien",
+   "where": [
+    "ui/screens/GameScene.cpp",
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
+   "fr": "Voyager de balise en balise",
+   "where": [
+    "ui/screens/GameScene.cpp"
    ]
   },
   {

@@ -123,7 +123,12 @@ public:
     std::vector<outremonde::Fiche> outremondeBestiaire() const;
     /// The creatures met since the tab was last drawn (they show their colours there), then none.
     std::set<std::string> outremondePrendreNeuves() { return std::exchange(omNeuves_, {}); }
-    const outremonde::Save& outremondeSaveData() const { return omSave_; }  // tests
+    const outremonde::Save& outremondeSaveData() const { return omSave_; }  // tests, the large map
+    /// The large map (ui/screens/OutremondeCarte.h): the rooms of this world, the one Nova is in (-1: none yet).
+    const outremonde::Layout& outremondeLayout() const { return omLayout_; }
+    int outremondeRoom() const { return omRoom_; }
+    /// The pause's line « Grande carte »: what its tool still asks for, or what it does once won.
+    std::string outremondeCarteLigne() const;
     const Rect& companionBadge() const { return omCompanionBadge_; }  // étape 5: where it was drawn (empty: none)
     const Rect& companionBadgeNova() const { return omBadgeNova_; }   // … and where Nova was on the screen then
     OutremondeCompanions& outremondeCompanions() { return omCompanions_; }
@@ -333,6 +338,8 @@ private:
     /// Étape 3: the forms the guardians beaten give (a new one: granted, kept, announced).
     void outremondeFormes(bool atOnce);
     void outremondeFormeNews();
+    /// What the large map gained (a region's network lit), told once, in one title, when it would be seen.
+    void outremondeCarteNews();
     void outremondeKeysAvis();
     /// The vif's notices said once for all (Partie::avisGardes): one shown when nothing would hide it.
     void outremondeVifAvis();

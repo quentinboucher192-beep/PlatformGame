@@ -17,6 +17,7 @@ constexpr int kVersion = 1;
 constexpr size_t kMaxIds = 200000;
 constexpr size_t kMaxId = 64;
 constexpr int kMaxMapCells = 4 << 20;
+constexpr size_t kMaxBalises = 4096;
 
 bool goodId(const std::string& s) { return !s.empty() && s.size() <= kMaxId; }
 
@@ -130,6 +131,10 @@ Json Save::toJson() const {
         c["treats"] = std::move(t);
         j["companions"] = std::move(c);
     }
+    // At the first level of the file, not in « objets »: a 2.197 keeps the keys it does not know there, and writes « objets »
+    // again without them. « balises » only once read or counted (its presence says the count of an older save is done).
+    if (balisesLues) j["balises"] = balises;
+    if (!annonces.empty() || j.contains("annonces")) j["annonces"] = annonces;
     if (objets.is_object()) j["objets"] = objets;
     if (equipes) j["equipped"] = *equipes;
     else j.erase("equipped");  // never chosen (what was read there was no list)
@@ -161,6 +166,16 @@ Save Save::fromJson(const Json& j) {
     if (const Json a = jfield(j, "powers"); a.is_array()) s.powers = ids(a);
     if (const Json a = jfield(j, "equipped"); a.is_array()) s.equipes = ids(a);
     if (const std::string b = jstr(j, "checkpoint"); goodId(b)) s.balise = b;
+    if (const Json a = jfield(j, "balises"); a.is_array()) {
+        // The order is the meaning (the last one she stood at at the end): a name written twice keeps its last place.
+        s.balisesLues = true;
+        for (const Json& v : a) {
+            if (!v.is_string() || !goodId(v.get<std::string>())) continue;
+            std::erase(s.balises, v.get<std::string>());
+            if (s.balises.size() < kMaxBalises) s.balises.push_back(v.get<std::string>());
+        }
+    }
+    s.annonces = idSet(j, "annonces");
     s.companions = CompanionsSave::fromJson(jfield(j, "companions"));
     if (const Json o = jfield(j, "objets"); o.is_object()) s.objets = o;
     s.formes = FormesSave::fromJson(jfield(j, "formes"));  // étape 3

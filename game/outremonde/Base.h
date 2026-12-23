@@ -60,7 +60,7 @@ enum class OrdreBase : uint8_t {
     Coffre = 19,  // a: a cell of the chest to open (row * 16 + column), 255: close it (Partie::coffreOuvert)
     Vendre = 20,  // a: bag slot (255: every treasure of the bag), b: how many of its pile (0: all of it); at the Brocante
     Agrandir = 23,  // a: bag slot holding a plan of the base: the plot grows by one size
-    // 21 Fabriquer · 22 Téléporter · 24-31: kept
+    // 21 Fabriquer · 24-31: kept · 22 is Ordre::Voyager (Commande.h: the travel between balises, Partie's own)
 };
 constexpr Commande poser(int slot, int x, int y) {
     return {static_cast<Ordre>(OrdreBase::Poser), static_cast<uint8_t>(slot), static_cast<uint8_t>(x), static_cast<uint8_t>(y), false};

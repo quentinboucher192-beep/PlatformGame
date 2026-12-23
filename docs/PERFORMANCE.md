@@ -447,6 +447,51 @@ l'image. Un bureau en 3840 × 2160 (à 200 %) fait dessiner 8,3 millions de pixe
 l'interface à l'échelle 2 : le même aspect, quatre fois le remplissage pour une carte graphique intégrée. La clé
 `screen` des rapports (bureau, échelle, pixels de la fenêtre) le dit maintenant.
 
+### La relance d'une visite de L'Outremonde, monde par monde (mesure du 23 décembre 2026)
+
+Dans L'Outremonde, tomber, utiliser une Pierre de retour ou voyager de balise en balise
+(`docs/OUTREMONDE_VOYAGE.md`) **refait le monde en entier** depuis la sauvegarde
+(`GameScene::restart`, action « Changement d'écran » puis « Chargement du niveau »). Sa durée a été mesurée avant
+d'écrire le voyage, sur le monde livré et sur deux mondes d'essai fabriqués par une copie du générateur
+(`tools/levelgen/outremonde.py`, grille agrandie ; aucun n'est dans le dépôt) : moteur Release, jeu sans fenêtre
+(`SDL_VIDEODRIVER=offscreen`, rendu logiciel, 1920 × 1080), dans le conteneur Linux de la session de développement. Les valeurs sont des
+ordres de grandeur : un PC de joueur a une vraie carte graphique, mais souvent un processeur plus lent.
+
+| Monde | Salles | Objets | Fichier | Lecture du fichier | L'image de la relance | dont `formesEarned` | le reste |
+|---|---|---|---|---|---|---|---|
+| livré (2.197) | 65 | 3 445 | 0,8 Mo | 16 à 25 ms | 93 à 107 ms (une image ordinaire : 45 à 50 ms) | non isolé | environ 50 ms en tout |
+| essai | 965 | 56 815 | 13,8 Mo | 270 à 470 ms | **2,1 à 3,2 s** | 1,6 à 2,4 s | environ 0,35 s |
+| essai | 4 200 | 249 935 | 60,8 Mo | 1,5 s | **41 à 49 s** | 43 à 46 s | environ 1,7 s |
+
+Ce que la mesure dit :
+
+* **Le critère de 2 s à 965 salles n'est pas tenu** (2,1 à 3,2 s, cinq relances, sauvegarde neuve puis toutes salles
+  visitées : même durée). Le voyage se livre pour le monde actuel, où il coûte ce que coûte une Pierre de retour
+  (une image d'un dixième de seconde sous le fondu) ; **accélérer la relance est un préalable au grand monde**.
+* **Presque tout le temps vient d'une seule fonction, qui n'est pas du voyage** : `outremonde::formesEarned`
+  (`game/outremonde/FormesMonde.cpp`), appelée à chaque départ de visite, demande pour chaque salle
+  `formeOfRoom` (`game/outremonde/Formes.cpp`), qui **recopie tout le tableau des salles** du monde avant d'y chercher
+  la sienne (`const Json rooms = jfield(…)` rend une copie), puis parcourt tous les objets. Le coût croît comme le
+  carré du nombre de salles : invisible à 65 salles, 2 s à 965, 43 s à 4 200. Lire le tableau une fois
+  (une référence, ou la forme gardée dans `outremonde::Room`) le ramène à presque rien ; `formesOffered` fait la même
+  copie, une fois.
+* **Le reste croît comme le monde** : environ 0,35 s à 965 salles et 1,7 s à 4 200, dont la construction du monde
+  (`GameWorld::load`, 0,18 s puis 1,0 à 1,3 s), la copie du niveau tel que bâti (`level_ = *opt_.level`, 17 puis
+  60 à 80 ms), `outremondePrepare` (17 puis 75 à 100 ms) et la fin de `GameScene::onEnter` (HUD, parcours : 70 puis
+  180 ms). Une fois la copie quadratique retirée, la relance à 4 200 salles tiendrait donc **autour de 2 s** sur cette
+  machine : à la limite du critère, à remesurer sur le monde réel avant de s'y fier.
+* **Deux limites arrêtent un grand monde avant la relance** : le moteur refuse un niveau de plus de 50 000 objets
+  (« trop d'objets », `LevelData::fromJson`) — le monde de 965 salles en a 56 815, la limite a été levée le temps de
+  la mesure, puis remise — ; et à 4 200 salles le terrain ne se cuit plus (« Terrain layer 'terrain' too large to
+  bake », une erreur au journal à chaque relance). Le générateur, lui, refuse une région de plus de 150 salles qui
+  n'a pas 18 types de salles (règles 5 et 6), ce qu'aucune région d'aujourd'hui n'a : la règle a été levée dans la
+  copie.
+* **Une image ordinaire** coûte, sans carte graphique, 45 à 50 ms à 65 salles, 73 ms à 965 et 167 ms à 4 200 : le
+  dessin et la simulation parcourent encore tout le monde (c'est le sujet du lot « grand monde », pas du voyage).
+* Lire la sauvegarde du réseau des balises (`Partie::lireReseau`, écrit pour le voyage) coûte 18 ms à 4 200 salles.
+
+Rien de cette mesure n'est dans le jeu : les chronomètres posés dans `GameScene` le temps de la mesure ont été retirés.
+
 ## Blocages
 
 Un fil de surveillance regarde, quatre fois par seconde, quand le fil principal a commencé sa dernière image. Après

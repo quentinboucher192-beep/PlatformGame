@@ -15,6 +15,7 @@
 #include "ui/screens/LevelPowerKeysScene.h"
 #include "ui/screens/Navigation.h"
 #include "ui/screens/OutremondeArmure.h"
+#include "ui/screens/OutremondeCarte.h"
 #include "ui/screens/PauseLayout.h"
 #include "ui/screens/PauseMap.h"
 #include "ui/widgets/CosmicStyle2.h"
@@ -85,6 +86,7 @@ void PauseScene::handleEvent(const SDL_Event& e) {
 }
 
 void PauseScene::onResume() {
+    omLeave_ = omLeave_ || game_.outremondeLeaving();  // a travel asked on the large map: the pause closes with it
     game_.dropMapPicture();  // the screen closed may have changed the settings, or been told of a reset in its place
     omSac_.avis = -1;        // what the panel « Armure » answered was read there: not again under the bag
     omPouvoirs_.avis = -1;   // … nor under the powers
@@ -105,6 +107,15 @@ void PauseScene::update(float dt) {
         keysOpened_ = true;
         const std::vector<std::string> all = tabs();
         if (const auto it = std::find(all.begin(), all.end(), std::string(kOutremondeBestiaireTab)); it != all.end()) menu_.setTab(static_cast<int>(it - all.begin()));
+    }
+    // … --online-open carte the tab « Carte », --online-open grandecarte the large map of L'Outremonde over it …
+    if (!keysOpened_ && (g_.onlineOpen == "carte" || g_.onlineOpen == "grandecarte")) {
+        keysOpened_ = true;
+        menu_.setTab(1);  // PauseMenu::Spec::mapTab
+        if (g_.onlineOpen == "grandecarte" && game_.inOutremonde() && !game_.outremondeEssai() && game_.outremondePartie()) {
+            resumeFocus_ = "pause/grandecarte";
+            g_.app.pushScene(makeOutremondeCarte(g_, game_));
+        }
     }
     // … and --online-open mountguide the « Guide de la monture » (2.157).
     if (!keysOpened_ && g_.onlineOpen == "mountguide") {
@@ -249,7 +260,17 @@ void PauseScene::render(float /*alpha*/) {
     if (tab == kOutremondePouvoirsTab) omSac_.avis = -1;
     else omPouvoirs_.avis = -1;
     if (tab == "Segment") drawSegmentTab();
-    else if (tab == "Carte") drawMapTab();
+    else if (tab == "Carte") {
+        // L'Outremonde (docs/OUTREMONDE_VOYAGE.md): under the map, the row of the large map — its tools are won by
+        // exploring, the line says what the first one still asks for. Not in the trial, which keeps nothing.
+        const bool carte = game_.inOutremonde() && !game_.outremondeEssai() && game_.outremondePartie();
+        if (carte) menu_.reserveRows(1, menu_.layout().blockGap);  // the gap take() leaves under the map
+        drawMapTab();
+        if (carte && menu_.row({"grandecarte", "Grande carte", game_.outremondeCarteLigne(), "campaign", kCyan})) {
+            resumeFocus_ = "pause/grandecarte";
+            g_.app.pushScene(makeOutremondeCarte(g_, game_));
+        }
+    }
     else if (tab == "Réglages") drawSettingsTab();
     else if (tab == kOutremondeSacTab) omLeave_ = drawOutremondeSac(g_, game_, menu_, omSac_);
     else if (tab == kOutremondePouvoirsTab) drawOutremondePouvoirs(g_, game_, menu_, omPouvoirs_);

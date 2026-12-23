@@ -64,7 +64,7 @@ const std::vector<Card>& outremondeCards() {
     static const std::vector<Card> v = {
         {"om_monde", "Un seul grand monde",
          "Ni chrono, ni ligne d'arrivée : un seul monde, fait de salles. Va où tu veux, reviens quand tu veux ; la carte de la pause "
-         "se dessine à mesure. Ici, c'est un essai : ta vraie partie ne bouge pas.",
+         "se dessine à mesure, et gagne des outils quand tu explores. Ici, c'est un essai : ta vraie partie ne bouge pas.",
          {{"Voir la carte", {Action::Pause}, {}}},
          Preview::Salles},
         {"om_eclats", "Les éclats et Lumen",

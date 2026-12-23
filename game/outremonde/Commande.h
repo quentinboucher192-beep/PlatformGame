@@ -29,6 +29,9 @@ enum class Ordre : uint8_t {
     Jeter = 6,     // a: container, b: its slot (the whole pile, left on the ground where Nova stands)
     // 16..31: la base (étape 4) · 32..47: les compagnons (étape 5)
     Base = 16,
+    /// docs/OUTREMONDE_VOYAGE.md: b << 8 | c, the rank of a balise in the world as built (Partie::reseau), 0xFFFF the Seuil.
+    /// Among the base's numbers (the one kept for « Téléporter »), handled by Partie::ordre before the base is asked.
+    Voyager = 22,
     Compagnons = 32,
     Pouvoir = 48,     // a: the power's rank in Partie::trouves, b: 1 carried, 0 put away
     // 49..63: le vif et les armures
@@ -70,6 +73,7 @@ struct Commande {
         return {Ordre::Pouvoir, static_cast<uint8_t>(rang), static_cast<uint8_t>(porter ? 1 : 0), 0, false};
     }
     static constexpr Commande vif(Ordre o, int a = 0) { return {o, static_cast<uint8_t>(a), 0, 0, false}; }
+    static constexpr Commande voyager(int rang) { return {Ordre::Voyager, 0, static_cast<uint8_t>(rang >> 8), static_cast<uint8_t>(rang), false}; }
     /// The same order, applied without a step of the world (given from the pause or a shop).
     constexpr Commande surPlace() const {
         Commande k = *this;

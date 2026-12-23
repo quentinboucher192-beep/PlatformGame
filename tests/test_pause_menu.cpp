@@ -626,8 +626,9 @@ TEST_CASE("pause menu (2.193): « Carte » in the Outremonde — its legend tell
         fs::remove(outremonde::Save::file(), ec);
     };
     forget();
-    {
-        Rig rig(1280, 720, Language::French);
+    // 960 x 540 too: the row « Grande carte » (docs/OUTREMONDE_VOYAGE.md) under the map leaves it its room.
+    for (const auto [w, h] : {std::pair{1280, 720}, std::pair{960, 540}}) {
+        Rig rig(w, h, Language::French);
         std::unique_ptr<Scene> scene = makeOutremonde(*rig.g);
         CHECK(scene != nullptr);
         if (!scene) return;
@@ -642,6 +643,10 @@ TEST_CASE("pause menu (2.193): « Carte » in the Outremonde — its legend tell
         std::set<std::string> texts;
         for (const Rig::Drawn& d : rig.pauseTexts()) texts.insert(d.text);
         CHECK(texts.count("Coffre fermé") == 1 && texts.count("Clé") == 1);
+        // The row of the large map: a stop of the tab, its line whole (no guardian beaten in a new game), the map above it.
+        CHECK(texts.count("Grande carte") == 1 && texts.count("Voyager : bats un gardien") == 1);
+        CHECK(rig.g->ui.navigable("pause/grandecarte"));
+        CHECK(game->mapPicture().target != nullptr);
         checkPause(rig, "pause", "outremonde map");
         // A region's map read, a portable beacon set: their longer lines hold too, in both languages.
         if (outremonde::Partie* p = game->outremondePartie()) {
@@ -653,7 +658,12 @@ TEST_CASE("pause menu (2.193): « Carte » in the Outremonde — its legend tell
             rig.g->applySettings();
             rig.app.runFrames(3);
             checkPause(rig, "pause", "outremonde map read, beacon set");
-            for (const Rig::Drawn& d : rig.pauseTexts()) CHECK(d.text.find("…") == std::string::npos);  // nothing cut
+            bool line = false;
+            for (const Rig::Drawn& d : rig.pauseTexts()) {
+                if (w >= 1280) CHECK(d.text.find("…") == std::string::npos);  // nothing cut (at 960, the left column shortens its own)
+                line = line || d.text == i18n::tr("Voyager : bats un gardien");
+            }
+            CHECK(line);  // the large map's line: whole at both sizes, in both languages
         }
         while (rig.app.topScene()) {
             rig.app.popScene();

@@ -2,7 +2,10 @@
 
 # Voyager loin dans l'Outremonde : cahier des charges
 
-**Pas encore construit.** Demande du joueur (23 décembre 2026) : dans un monde de plusieurs milliers de salles, aller loin ne doit pas
+**Lots 0 et 1 construits** (la mesure de la relance ; le voyage et la « Grande carte » à un onglet) : ce qui existe vraiment est décrit
+dans [OUTREMONDE.md](OUTREMONDE.md#voyager-loin--la--grande-carte-) et, pour la mesure, dans [PERFORMANCE.md](PERFORMANCE.md) ; la
+section « LOTS » ci-dessous dit ce qui diffère de ce cahier. **Lots 2 et 3 (épingles, route) : pas encore construits.**
+Demande du joueur (23 décembre 2026) : dans un monde de plusieurs milliers de salles, aller loin ne doit pas
 coûter deux heures ; trois outils, qui ne s'ouvrent pas tout de suite. Ce cahier sort d'un atelier de conception (trois lectures du code,
 trois conceptions, une synthèse, une relecture contradictoire) fait sur l'arbre de la 2.197.0 (commit fd01ccef) : les numéros de ligne
 cités datent de cet arbre. Rien n'y a été compilé ni joué ; « mesuré » veut dire : par des scripts Python sur le monde livré ou sur des
@@ -322,13 +325,22 @@ Existent déjà : Coffre fermé, Balise, Forme {0}, Salles visitées : {0} / {1}
 
 Un installateur, une ligne de note de version et son anglais à la fin de chacun.
 
-LOT 0 : partir de la branche APRÈS « grand monde » (il touche GameScene.*). Mesurer d'abord la relance (critère ci-dessous) : aucun code.
+LOT 0, LA MESURE : FAIT (23 décembre 2026). Moteur Release, sans fenêtre : la relance coûte 0,1 s sur le monde livré (65 salles), 2,1 à 3,2 s sur un monde d'essai de 965 salles, 41 à 49 s à 4 200 salles. Le critère de 2 s à 965 salles n'est PAS tenu. Presque tout vient d'une fonction qui n'est pas du voyage (`outremonde::formesEarned`, qui recopie le tableau des salles pour chaque salle) ; sans elle, environ 0,35 s à 965 salles et 1,7 s à 4 200. Détail, autres limites trouvées (50 000 objets par niveau, terrain trop grand à cuire, règle des 18 types du générateur) : docs/PERFORMANCE.md, « La relance d'une visite de L'Outremonde, monde par monde ». CONSÉQUENCE, comme prévu par le critère : le lot 1 se livre pour le monde actuel, et accélérer la relance est un préalable écrit au grand monde.
 
-LOT 1, LE VOYAGE ET LA GRANDE CARTE (un seul onglet : Voyager ; rien n'annonce ce qui n'existe pas encore)
-- Fichiers : game/outremonde/Commande.h, Base.h (commentaire), Partie.h/.cpp, Voyage.cpp (neuf), Vif.cpp, Outremonde.h/.cpp (`balises`, `annonces`) ; ui/screens/GameScene.h/.cpp, PauseScene.cpp, OutremondeCarte.h/.cpp (neufs) ; game/tutorial/Tutorial.cpp, data/i18n/en.json, docs/OUTREMONDE.md, docs/PERFORMANCE.md.
-- Essais : « voyage 1 » à « 10 », « grande carte 1 » à « 5 ».
-- Simulation : un ordre de plus (22), dans l'Outremonde seulement, jamais enregistré ; `kSimulationVersion` et empreintes inchangées.
-- CRITÈRE DE DURÉE, avant d'écrire le code : le changement d'écran d'une relance (déjà chronométré : « Changement d'écran », engine/core/Application.cpp:286) sur le monde d'essai de 965 salles, moteur Release. Au plus 2 s : bien. Au-delà : le lot se livre quand même pour le monde actuel, où un voyage coûte exactement une Pierre de retour, et accélérer la relance devient un préalable écrit au grand monde. Mesure et extrapolation à 4 200 salles dans docs/PERFORMANCE.md dans les deux cas.
+LOT 1, LE VOYAGE ET LA GRANDE CARTE : FAIT (un seul onglet : Voyager ; rien n'annonce ce qui n'existe pas encore). Description de ce qui existe : docs/OUTREMONDE.md, « Voyager loin : la « Grande carte » ».
+- Fichiers : game/outremonde/Commande.h, Base.h (commentaire), Partie.h/.cpp, Voyage.cpp (neuf), Vif.cpp, Outremonde.h/.cpp (`balises`, `annonces`) ; ui/screens/GameScene.h/.cpp, PauseScene.cpp, OutremondeCarte.h/.cpp (neufs) ; game/tutorial/Tutorial.cpp, data/i18n/en.json, docs/OUTREMONDE.md, docs/OUTREMONDE_ANTICHAMBRE.md, docs/PERFORMANCE.md.
+- Essais : « voyage 1 » à « 10 », « grande carte 1 » à « 5 » (tests/test_outremonde_voyage.cpp), tests/test_pause_menu.cpp étendu (la ligne, 960 x 540).
+- Simulation : un ordre de plus (22), dans l'Outremonde seulement, jamais enregistré ; `kSimulationVersion` et empreintes inchangées, tests/test_determinism.cpp non modifié.
+- CE QUI DIFFÈRE DE CE CAHIER :
+  - La ligne de la pause ne parle que du voyage (« Voyager : bats un gardien », puis « Voyager de balise en balise ») : les épingles et la route n'existent pas encore, rien ne les annonce. L'écran n'a qu'un onglet, qui dit « ouvert » ou « bats un gardien ».
+  - `balises` n'est écrite qu'une fois lue ou reprise (une sauvegarde jamais ouverte par cette version ne gagne pas de clé vide), puis toujours, même vide.
+  - Un nom hors du réseau (inconnu du monde, ou la balise du Seuil) n'entre jamais dans `balises` ; ceux déjà dans le fichier y restent, à leur place.
+  - À l'arrivée, la marque `voyage` est revérifiée comme si Nova partait du Seuil (le seul endroit d'où la dernière balise d'une région fermée s'atteint) ; l'ordre, lui, a vérifié d'où elle partait vraiment.
+  - Le monde livré a 12 balises : 11 dans le réseau, plus celle du Seuil, qui n'est pas une destination à part.
+  - Les flèches ‹ › de région et l'aide « Région suivante » n'apparaissent qu'avec deux régions visitées au moins.
+  - Deux textes de plus que la liste : « ouvert » (l'état de l'onglet gagné) et « Aucune balise dans cette salle. » (une salle sans balise visée au clic).
+  - Dans l'essai de l'Antichambre, l'ordre est refusé par la phrase « Rien n'est enregistré pendant cette visite : le voyage est fermé. »
+  - Le plan n'a qu'une échelle (une case de 96 à 184 unités d'interface de large), sans zoom ; une salle plus petite qu'un signe (un recoin) est agrandie dans sa propre case pour rester visible et cliquable.
 
 LOT 2, LES ÉPINGLES ET LE RESTE À FAIRE
 - Fichiers : Outremonde.h/.cpp, GameScene.*, OutremondeCarte.cpp, en.json, docs. Avant la route : rien à changer dans le monde, et le joueur les gagne en premier.
