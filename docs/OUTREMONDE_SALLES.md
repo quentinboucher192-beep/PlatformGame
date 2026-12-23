@@ -1183,6 +1183,186 @@ les tests C++ sur le monde de l'arbre, où seul celui d'`outremonde_kept.txt` é
 14. Une course : 9,4 tuiles par seconde. Double saut : 6,4 tuiles. Un trou sans aide : 10 tuiles au plus.
 15. Tout texte lisible par le joueur a son anglais dans `data/i18n/en.json`.
 
+**Combat : ce que les types de la famille ont appris** (butin piégé, salle-piège, arène qui se transforme).
+
+16. Une `combat_zone` **démarre dès que Nova y entre** et ramène ses créatures ; elle n'émet que `start` et `cleared`, rien par
+    vague (0,9 s entre deux vagues, sans pause possible). Pour un combat qui commence par un geste (prendre un butin) : pas de
+    zone, des grilles fermées par l'événement `collected`, les dormeurs réveillés par `spawn`, et un `L.circuit(need=n)` qui
+    compte les `killed` (`{"type": "open", "target": circuit, "params": {"by": creature}}`) et rouvre. Pour changer le sol
+    après UNE vague : un circuit qui compte les créatures de cette vague et envoie « open » à ce qui change.
+17. « open » agit sur une dalle friable (elle casse), une `tide` (elle monte), une `gravity_zone` (elle s'allume), une porte, une
+    `moving_platform`, un `cracked_wall` (il éclate et émet `break`). **Pas** sur une `damage_zone`, qui attend `enable` ou
+    `disable` : un `cracked_wall` visé par le circuit sert de relais, ses événements `break` font le reste.
+18. Le magma (`damage_zone`, `style: magma`) brûle les créatures éveillées et Nova, sans tuer d'un coup ; `bounce: True` la
+    renvoie en l'air ; `active: False`, puis `enable` par un événement retardé. L'action `warn` de la zone n'est **pas**
+    transmise par les événements (`EventSystem.cpp` l'ignore) : prévenir par une bulle (`hint`) et le `delay`.
+19. `K.chemin` ne compte pas un `om_objet` ni un `om_coffre` parmi ce qui ouvre : une porte fermée que seul le butin rouvre
+    est refusée (« hors d'atteinte »). Ce que le butin déclenche se fait par des dalles friables `onEvent: True, respawn: 0`
+    (planchers de cages) ou des grilles ouvertes qu'il **ferme**.
+20. Un `om_objet` ou un `om_coffre` se pose sur du plein sous toute sa largeur, sans rien qui le touche (ni mur, ni créature).
+    Une créature ne touche pas la roche : l'Akène (44 px) ne tient pas sous deux tuiles ; l'essai compte chaque contact.
+21. Une créature qui marche s'arrête au bord ; la **Bogue qui charge** ne regarde pas le sol (charge à 90 px, jusqu'à 225 px) :
+    une fosse de 4 tuiles au plus devant elle. Une créature voit à 130 px, en ligne droite dégagée.
+22. Un levier sans cible (`L.lever(x, y, "")`) est permis : ses événements `activate` font tout. Le `delay` d'un événement
+    n'est **pas** réduit par `marge` (seule la `duration` d'un levier à chrono l'est).
+
+**Combat : ce que le solveur sait prouver, et comment le lui demander.**
+
+23. Il ne tue que dans une arène : pour prouver « vaincre la troupe » hors d'une `combat_zone`, la preuve remplace une lampe
+    (ou un décor du type) par une zone : `remplace=[(lampe, {"type": "combat_zone", "rect": …, "props": {"waves": …}})]`.
+24. Il ne rejoue pas une course où un événement **réveille un dormeur** (`spawn`) : « la course trouvée ne termine pas la
+    catégorie ». La preuve met la troupe debout d'avance : `remplace=[(e, {"props": {"dormant": False}})]`, et la fiche du
+    type le dit. `(i, {"type": "decor"})` retire un objet de la preuve.
+25. Il **n'appâte pas et n'attend pas** de lui-même. Une preuve « passive » : poser Nova et la troupe là où le geste est déjà
+    fait (sur la trappe, sur la dalle qui cède, face à la fosse) et, au besoin, une cage de preuve (une porte et un toit par
+    `remplace`) qui la garde à l'abri pendant que la salle travaille.
+26. Avec `etapes`, les autres éclats sont retirés, et l'arrivée ne doit pas se trouver sur le chemin de l'aller (sinon la
+    course s'arrête avant l'étape). Une fuite se prouve du dedans : départ dans la chambre, arrivée à 1,5 tuile dehors.
+27. **Il n'attend pas la fin d'un compte** : une porte que seul le temps ouvre (`deactivate` d'un levier à chrono, circuit
+    `invert`, événement retardé) n'est pas prouvable aujourd'hui, même pour une seconde, alors que la même porte ouverte tout
+    de suite l'est en 3 s. « Tenir bon » attend cela (l'attente dans le solveur est un chantier d'outil). Une attente passe
+    quand la porte s'ouvre par un circuit de créatures tombées (la coulée de la salle-piège : dix secondes sur un perchoir).
+28. Un type dont le butin est en vue par dessein (le butin piégé) ne déclare pas de `K.sans` : rien n'y est « hors d'atteinte ».
+29. L'essai des fondations (`outremonde_essai.py`) nomme ses types `essai_…` et force son tirage par `OM_FORCE="type:1,2;autre"`,
+    que lit `K.batir` : pour les essais seulement, jamais pour bâtir le monde livré.
+30. Dans une `combat_zone`, **toutes** les vagues sont dormantes, la première comprise : éveillée, elle se tue depuis le
+    seuil avant le début du combat, et la zone la fait renaître. Une créature ne voit pas à travers un solide, mais à
+    travers une branche (`oneway`) : un perchoir d'où l'on appâte est une branche.
+31. Un `om_objet` de plusieurs pièces (`n` > 1) qui n'entre qu'en partie dans le sac reste en place sans émettre
+    `collected` : un butin qui déclenche quelque chose est d'une seule pièce.
+32. Un événement retardé ne s'annule pas : une grille qui tombe « huit secondes après » retomberait sur une salle déjà
+    gagnée. La faire passer par un circuit relais (`need=1`, allumé au début, éteint par le retard, rallumé par la victoire).
+
+### Ce que les énigmes ont appris
+
+Constats des cinq types d'énigmes (`portes_en_bascule`, `caisse_porteuse`, `mur_qui_ment`, `code_des_cristaux`,
+`tresor_sous_verre`), chacun payé d'une salle refusée ou d'une faute prouvée à la relecture.
+
+**Le solveur**
+1. Il ne résout pas une logique : il essaie Interagir, mais ne trouve pas un ordre de leviers. Une énigme se prouve donc en deux
+   moitiés. La logique : la fonction du type parcourt elle-même tous les états (levier tiré ou non, dalle foulée ou non) et
+   garde le plus court ordre qui ouvre. Le trajet : une `K.preuve` par étape de cet ordre, les portes mises par `remplace`
+   dans l'état que l'étape leur donne, les leviers faux figés.
+2. Il soulève et lance UNE caisse, sur une suite courte : la preuve se découpe (« jusqu'à la caisse », puis « la caisse lancée,
+   le trésor »), la cible du lancer est au pied d'un mur qui arrête la caisse, à moins de 7 tuiles, budget 3 minutes. Trois
+   caisses à poser de suite ne se prouvent pas (« La mise qui rapporte », écrite puis retirée).
+3. Une caisse posée par `remplace` (son `rect`) sur une dalle pèse dès le départ : c'est ainsi qu'on prouve la suite d'un lancer.
+
+**Interagir**
+4. Interagir choisit l'objet le plus proche : un panneau ou une seconde caisse à portée prend la place de la caisse portée
+   (elle n'est pas lancée) ou du levier. Rien d'interactif à moins de 2 tuiles d'un levier ni de l'endroit d'où l'on lance.
+
+**Caisses, portes et rayons**
+5. Une caisse lancée TRAVERSE une paroi d'une tuile, porte fermée comprise : portée, elle dépasse Nova de 11 px de chaque
+   côté, et le moteur ignore ce qu'elle chevauche déjà. Toute paroi qui doit arrêter une caisse a DEUX épaisseurs (deux
+   portes côte à côte, deux blocs) : un seul bloc de deux tuiles ne suffit pas.
+6. Une caisse lancée vole 8 tuiles et glisse 2,5 ; contre un mur de 5 tuiles ou plus, elle tombe à son pied.
+7. Un rayon est un segment sans épaisseur. Il ne tue qu'avec la propriété `damage` (99) : sinon Nova le traverse, invulnérable
+   après le premier coup. Le Dash rend invulnérable 0,21 s et la glissade passe sous un rayon à 12 px du sol : un rayon qui
+   barre un couloir bas se pose en double, à 12 et à 5 px. Une caisse l'arrête.
+8. Le Dash visé vers le haut, après un double saut, franchit 10 tuiles : aucune hauteur ne garde un trésor d'une Nova qui a
+   le Dash. Seul un `power_gate` ou une porte le fait.
+9. Le contrôle d'accès ne connaît ni les rayons ni les pouvoirs : pas de `K.sans` possible pour un rayon ou un `power_gate`.
+   Leur anti-contournement se prouve à la main (une preuve qui doit rester « pas trouvé » dans une salle d'essai).
+
+**Circuits**
+10. Un levier et un événement de dalle (`"params": {"by": dalle}`) donnent leur nom à un circuit ; un circuit qui en commande
+    un autre lui donne UNE entrée sans nom, allumée et éteinte avec lui : les circuits s'enchaînent (« dans l'ordre »).
+11. `invert` sur un circuit ferme ses cibles quand il s'allume : c'est le « tout sauf ceux-là » d'un code.
+12. `L.lever` veut pour cible un identifiant, pas une liste.
+
+**Le générateur**
+13. Un `om_objet` est refusé dès qu'il touche un déclencheur, un faux mur ou le rectangle d'un rayon : la fin de salle se pose
+    à côté du trésor, et une cache derrière un faux mur ne donne que cœur ou éclats.
+14. Une fin qui retire des portes couchées retire des planchers : ne retirer que ce qui barre, et fermer le reste par `changer`
+    (`{"open": False}`), pour qu'un trésor laissé se reprenne à la visite suivante.
+15. Derrière un mur de cristal (`K.zone(R.id)`), Nova a le Dash : une serrure « reviens avec le Dash » y serait fausse.
+    Dans un arbre d'essai à la grille agrandie, presque toutes les salles neuves sont dans ce cas : une variante réservée à
+    la route ouverte n'y sort jamais.
+16. Quand toutes les salles d'une livraison sont typées, les coffres et les clés tirés au sort n'ont plus de salle ordinaire :
+    `outremonde_essai.py` s'arrête à l'étape « livraison 1 » (défaut connu du générateur, pas du type).
+
+### Ce que les défis ont appris
+
+Écrit par la session des défis facultatifs (`constellation`, `trois_grilles`, `epreuve_du_pouvoir`, `passage_retour`, `etal`).
+
+1. **Ce qui est caché doit être montré par la fin de la salle.** Un objet `hidden` demande un événement dont la source et le
+   déclencheur sont ceux de `K.reussie`, avec une action `spawn` sur lui, et `changer={id: {"hidden": False}}`. Sinon le jeu
+   refuse le monde (« objet caché que rien ne montre »). `outremonde_preuve.py tout` ne le voit pas : lancer aussi
+   `cosmic_tests "the world as built"` dans l'arbre d'essai.
+2. **Compter N choses distinctes.** Un circuit compte ses entrées par leur nom (`params.by`). Un circuit qui agit sur un autre
+   circuit n'envoie pas de nom : toutes ses entrées n'en font qu'une. Chaque source vise donc le compteur elle-même, avec son `by`.
+3. **Le compte d'un circuit ne se remet pas à zéro.** `reset` n'est pas une action d'événement, et une étoile prise ne revient
+   pas dans la visite. C'est ce qui manque à `constellation` 4 (d'un seul trait) : une action qui vide le compte d'un circuit et
+   fait reparaître ce qui a été ramassé.
+4. `L.trigger` ne joue qu'une fois par défaut : `once=False` pour une zone qui doit resservir.
+5. Un `om_objet` se pose à l'unité (`n: 1`, plusieurs objets côte à côte) : avec `n` plus grand, un sac presque plein le duplique.
+   Son identifiant est renommé `objet_…` par le générateur ; il ne se pose pas sous un déclencheur.
+6. **« Impossible sans tel pouvoir » ne se déclare pas.** `K.sans` et `acces` jouent avec tous les pouvoirs du monde. On le
+   vérifie à la main : `salle` puis `prouve` sans `--pouvoirs`. « Pas trouvé » n'est pas une preuve : garder de la marge dans
+   les mesures.
+7. Mesures prises au solveur : deux sauts sans Dash passent 13 tuiles de vide, pas 15 ; saut, saut, Dash en passe plus de 20 ;
+   trois sauts montent de 9 tuiles. Un mur `grip: False` empêche aussi le saut mural.
+8. **Les étapes d'une preuve.** Le solveur tient pour franchie une étape placée derrière le départ. Une zone qui déclenche la
+   même chose qu'un éclat de preuve fausse la course : la remplacer par un décor (`remplace`). `marge` raccourcit les
+   `duration`, pas les `delay` des événements.
+9. Des créatures à battre hors d'une embuscade se prouvent en remplaçant leur compteur par une `combat_zone` (`remplace`), en
+   mode `NO_DEATH`.
+10. Un levier à minuterie ne se tire pas pendant que sa minuterie court ; il se retire ensuite. Tout ce qu'il a ouvert doit donc
+    supporter un second essai sans rien donner deux fois.
+11. Une récompense derrière une grille qui retombe demande une sortie de l'intérieur (un levier dans la loge).
+12. **Traduction.** Un mot en minuscules d'un panneau qui est aussi une clé JSON lue par le C++ (« boutique », « prix ») fait
+    entrer cette clé dans le catalogue comme un texte à traduire : `extract.py --check` signale alors deux manques. Reformuler.
+13. **L'arbre d'essai.** Avec une grille agrandie, le test de `outremonde_kept.txt` échoue toujours : c'est attendu. Un monde
+    qui contient un `etal` échoue aussi sur « outremonde objets: the world as built » tant que ce test veut un seul marchand,
+    au Seuil.
+14. Quand assez de types tiennent pour typer toutes les salles d'une livraison, aucun coffre ni clé n'est tiré, et
+    `outremonde_essai.py` s'arrête faute de ligne « for LIVRES » : c'est un défaut du générateur, pas du type.
+
+Écarts aux fiches, acceptés pour l'instant :
+
+- **Récompenses.** `constellation` 2 donne une grande fiole et `constellation` 5 une étoile filante ; `trois_grilles` donne des
+  éclats (bronze), deux fioles (argent) et une étoile filante (or) ; `epreuve_du_pouvoir` 2 donne une étoile filante et la 3
+  deux orbes. Les fiches parlent de clé, de fragment de réceptacle ou de coffre : un coffre veut sa clé dans la même livraison,
+  et clés et fragments sont comptés par le générateur (piège 11).
+- **`passage_retour`** est un raccourci, pas un « retour seulement » : tous les passages d'une salle doivent se joindre sans
+  rien ouvrir.
+- **`etal`** (étal fixe, marchand assiégé) est écrit et prouvé, mais retiré de `outremonde_salles.py` par le commit `bec8af53` :
+  `git revert bec8af53` le remet. Il vend à la boutique « epicerie ». Le changement de test qu'il demande, dans
+  `tests/test_outremonde_objets.cpp`, cas « the world as built — chests, their keys, the shop » : aujourd'hui chaque
+  `om_marchand` doit être dans la salle `seuil` et `CHECK(shops == 1)` ; la règle à écrire est « un marchand au Seuil, plus un
+  par salle dont la fiche dit `type: etal` » — le marchand du Seuil reste unique, tout autre marchand est dans une salle de type
+  `etal`, et chaque salle `etal` en a exactement un.
+
+### Ce que les parcours ont appris
+
+Le solveur prouve ce qu'on lui demande, pas le geste de la salle. Ce qui suit a coûté une salle refaite chacun.
+
+1. **Le solveur ne sait pas attendre** (dans une fosse, sur une souche, sur un quai) et ne quitte pas un porteur pour le rejoindre.
+   Un danger « à laisser passer » se prouve en segments : la course jusqu'à l'abri, puis l'abri jusqu'à la suite avec le danger
+   déjà placé au-dessus (`remplace`). Une salle qui n'existe que par l'attente ne se prouve pas : ne pas l'écrire.
+2. **Il ne revient pas chercher un éclat manqué.** Une ligne d'éclats se prouve par son dernier éclat en étape, l'arrivée au bout ;
+   une longue course, en deux fois par un point de passage.
+3. **Une étape est un nom d'objet** (une lanterne `L.light` suffit). Des coordonnées passent dans `outremonde_preuve.py` mais
+   `outremonde_essai.py` les compte « inconnus ».
+4. **Un éclat est gardé** : le test C++ veut que `LevelAnalyzer` l'atteigne, et il ne connaît ni tyroliennes, ni trajets de
+   plateformes mobiles, ni `beat_platform`, ni aiguilles. La parade : poser le trésor sur une corniche à marchepied (un appui
+   8 tuiles plus bas : le Triple saut y monte, pas le double saut), que la mécanique de la salle sert sans pouvoir.
+5. **`om_objet` et `om_coffre`** reposent à 12 px au-dessus d'un `solid` plein (`y*T - 28`), jamais sur un `oneway` (le générateur
+   s'arrête : « has no floor under it »), et ne touchent aucun autre objet, zones `trigger` comprises.
+6. **Tyrolienne** : départ 1,5 tuile au-dessus du quai et 0,5 au-delà de son bord (on la saisit en quittant le bord), une étape à
+   mi-câble. La cavalière a les pieds 24 px sous le câble : un éclat à moins de 2 tuiles sous lui se prend sans lâcher.
+7. **Porteurs mobiles** : `oneway=True`. Un porteur plein fait traverser Nova (« passe à travers un solide »).
+8. **Les contournements se mesurent en diagonale** : une branche 6 tuiles plus haut à 12 tuiles de côté suffit à un double saut.
+   Doubler de `grip: False` les murs, piliers et toits voisins du trésor, et fermer ce qui le surplombe.
+9. **Un levier sans chrono n'émet que `activate`** ; un mur de ronces arrivé au bout ne repart qu'après une mort (pas d'action de
+   remise à zéro) : ne pas bâtir une salle sur son retour.
+10. **Réserver tout ce qu'on creuse ou pose** (`R.take`, panneau compris) et couvrir chaque panneau et levier d'un `K.calme`,
+    sinon l'essai échoue en « décor sur un levier ou un panneau ».
+11. **Arbre d'essai** : des groupes seulement hors des lignes et colonnes livrées ; garder une référence « halte seule » des tests
+    C++ et juger ses types par la différence. Après `extract.py`, restaurer `tools/i18n/catalog.json` s'il ramène un texte d'autrui.
+12. **Faire relire par un tiers avant de rendre** : la relecture a prouvé dix défauts dans des salles toutes « prouvées ».
+
 ---
 
 [← Retour à L'Outremonde](OUTREMONDE.md)

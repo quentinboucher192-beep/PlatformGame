@@ -5,8 +5,12 @@
 // which reaches the world through an input of the visit (InputFrame::command).
 
 #include <memory>
+#include <set>
+#include <string>
+#include <vector>
 
 #include "engine/core/Scene.h"
+#include "game/outremonde/Outremonde.h"
 
 namespace cosmic {
 
@@ -28,6 +32,23 @@ inline constexpr const char* kOutremondeSacTab = "Sac";
 /// The tab « Sac » of the pause, in the room left of the tab. True when the pause has to close (the object used takes
 /// Nova elsewhere: a stone of return).
 bool drawOutremondeSac(GameServices& g, GameScene& game, PauseMenu& menu, OutremondeSacVue& vue);
+
+/// What the pause keeps of the bestiary while it is open (docs/OUTREMONDE_BESTIAIRE.md).
+struct OutremondeBestiaireVue {
+    std::vector<outremonde::Fiche> fiches;  // read once, as the pause opens: the world waits
+    std::set<std::string> neuves;           // met since the last time: from shadow to colours
+    float depuis = -1.0f;                   // when the tab was first drawn (UIContext::time; -1: not yet)
+    int col = 0;                            // the column the keys are on
+    int choisi = -1;                        // the creature described (-1: chosen at the first drawing)
+    bool arrive = true;                     // the keys have not reached the grid yet: they land on the row of the creature described
+    Rect grille, fiche;                     // where the grid and the card were drawn last (tests; empty: not drawn)
+    std::vector<Rect> cases;                // … and the cases and bands in view, whole (tests)
+};
+inline constexpr const char* kOutremondeBestiaireTab = "Bestiaire";
+inline constexpr const char* kBestiaireSheet = "ui/outremonde_bestiaire.png";  // tools/assetgen/outremonde_objets.py: row 0, the trophy
+/// The tab « Bestiaire » of the pause: the creatures met in colours, the others as shadows, region by region, and the
+/// card of the one pointed at. Looking changes nothing of the visit: no order is given.
+void drawOutremondeBestiaire(GameServices& g, PauseMenu& menu, OutremondeBestiaireVue& vue);
 
 /// A shop of the catalogue (its place in Catalogue::boutiques), over the game: the world waits under it.
 std::unique_ptr<Scene> makeOutremondeBoutique(GameServices& g, GameScene& game, int boutique);

@@ -100,7 +100,14 @@ Json FormesSave::toJson() const {
     Json list = Json::array();
     for (int i = 1; i < kFormes; ++i)
         if (owned & formeBit(static_cast<Forme>(i))) list.push_back(kInfos[i].id);
-    return Json{{"owned", std::move(list)}, {"current", kInfos[static_cast<int>(current)].id}};
+    Json j{{"owned", std::move(list)}, {"current", kInfos[static_cast<int>(current)].id}};
+    if (annonce & owned) {
+        Json told = Json::array();
+        for (int i = 1; i < kFormes; ++i)
+            if (annonce & owned & formeBit(static_cast<Forme>(i))) told.push_back(kInfos[i].id);
+        j["annonce"] = std::move(told);
+    }
+    return j;
 }
 
 FormesSave FormesSave::fromJson(const Json& j) {
@@ -114,6 +121,12 @@ FormesSave FormesSave::fromJson(const Json& j) {
         }
     const Forme cur = formeFromId(jstr(j, "current"));
     if (cur != Forme::Count && cur != Forme::Nova && (s.owned & formeBit(cur))) s.current = cur;
+    if (const Json a = jfield(j, "annonce"); a.is_array())
+        for (const Json& v : a) {
+            if (!v.is_string()) continue;
+            const Forme f = formeFromId(v.get<std::string>());
+            if (f != Forme::Count && f != Forme::Nova && (s.owned & formeBit(f))) s.annonce |= formeBit(f);
+        }
     return s;
 }
 
@@ -282,9 +295,11 @@ void Player::stepFormes(GameWorld& w, PlayerInput& in, float dt) {
     if (!formes_.wheel && held && can && formes_.any()) {
         formes_.wheel = true;
         formes_.point = formes_.idle = 0;
-    } else if (!formes_.wheel && !can && formes_.any() && in.isPressed(Action::Form) && controlEnabled && alive() && state_ != PlayerState::Respawn &&
-               state_ != PlayerState::Victory) {
-        // Asked where it cannot open (in the saddle, during a blow, a dash…): the refusal shows (display only).
+    } else if (!formes_.wheel && !can && formes_.any() && in.isPressed(Action::Form) && (mount_ || !held) && controlEnabled && alive() &&
+               state_ != PlayerState::Respawn && state_ != PlayerState::Victory) {
+        // Asked where it will not open: in the saddle, or by a click (pressed, not held) during a blow or a dash —
+        // the refusal shows (display only). The key held through a blow or a dash is no refusal: the wheel opens
+        // as soon as it may.
         formes_.refused = 0.6f;
         w.playSound("sounds/ui_error.wav", center(), 0.7f);
     }

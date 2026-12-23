@@ -92,6 +92,8 @@ public:
     int bonusCases() const { return bonus_; }
     /// Etat::capacite and the bonus, kSacMax at most.
     int capaciteSac() const;
+    /// The name of the region holding this point of the world (empty outside every room).
+    std::string regionDe(Vec2 at) const;
     int versVie() const { return static_cast<int>(etat.ramasses % kEclatsParVie); }
     Suite suite() const { return suite_; }
     /// True once after anything of `etat` changed (the scene writes the save).
@@ -203,6 +205,8 @@ private:
     bool aAccorder_ = false;   // the choice of powers changed: Nova takes it at the first safe moment
     bool attendu_ = false;     // the player was told to wait: said when it is done
     std::map<std::string, float> pretA_;  // what is left of the cooldown of a power put away, in seconds
+    std::vector<std::string> portes_;     // what Nova carried as the last step ended: what the world gives or takes back since
+    std::vector<std::string> pretes_;     // found because the world gave them, not on a tablet: no longer found once taken back
 
     // The vif (Vif.cpp). Its state here is the visit's only, never saved.
     void demarrerVif(GameWorld& w);

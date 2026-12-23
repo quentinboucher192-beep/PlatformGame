@@ -686,6 +686,9 @@ public:
     /// shows them at their last position instead of between it and the one before, which would
     /// make them tremble when the screen draws many images per step.
     float bodiesAlpha(float alpha) const { return frozenStep_ ? 1.0f : alpha; }
+    /// The last step moved no body (a hit-stop, a power offer waiting, a step held): what counts time beside the
+    /// world's own step (the Outremonde's cooldown of a power put away) stands still with it.
+    bool frozenStep() const { return frozenStep_; }
     /// Time slow power: enemies and their shots run at `factor` speed for `seconds`.
     void slowTime(float seconds, float factor) {
         timeSlow_ = std::max(timeSlow_, seconds);

@@ -18,6 +18,7 @@
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
 #include "game/content/ContentDatabase.h"
+#include "game/enemies/Enemy.h"
 #include "game/gameplay/Damage.h"
 #include "game/gameplay/EntityFactory.h"
 #include "game/gameplay/GameWorld.h"
@@ -175,6 +176,15 @@ TEST_CASE("formes: the save keeps the forms won and the current one; an absent o
     const FormesSave mixed = FormesSave::fromJson(Json::parse(R"({"owned":["mini","dragon"],"current":"foreuse"})"));
     CHECK(mixed.owned == formeBit(Forme::Mini));
     CHECK(mixed.current == Forme::Nova);
+    // The forms won whose title was not shown yet: kept with the save (a visit made again before the title tells it
+    // at the next one), only for forms owned; nothing written when there is none.
+    FormesSave told = s;
+    told.annonce = formeBit(Forme::Mini);
+    CHECK(FormesSave::fromJson(Json::parse(told.toJson().dump())) == told);
+    CHECK(told.toJson().dump() == R"({"annonce":["mini"],"current":"mini","owned":["mini"]})");
+    CHECK(FormesSave::fromJson(Json::parse(R"({"owned":[],"annonce":["mini"]})")).annonce == 0);
+    CHECK(FormesSave::fromJson(Json::parse(R"({"owned":["mini"],"annonce":"mini"})")).annonce == 0);
+    CHECK(FormesSave::fromJson(Json::parse(R"({"owned":["mini"],"annonce":["foreuse","dragon",4]})")).annonce == 0);
 
     // In the Outremonde's save: a file written before the forms reads as before, and keeps everything else.
     Save old;
@@ -1048,6 +1058,87 @@ TEST_CASE("formes: the mouse's frames (FormesHud) — taken once the simulation 
     }
 }
 
+TEST_CASE("formes: a direction held wins over the pointer left on a disc; the key held through a blow is no refusal, a click is") {
+    World env;
+    GameWorld& w = env.make(level());
+    run(w, 60);
+    Player& p = w.player();
+    p.grantForme(Forme::Mini);
+    p.grantForme(Forme::Foreuse);
+    FormesHud hud;
+    const auto step = [&](const PlayerInput& in = {}) { stepWorld(w, hud.frame(InputFrame::fromPlayerInput(in), in, p), kDt); };
+    const auto steps = [&](int n, const PlayerInput& in = {}) {
+        for (int i = 0; i < n; ++i) step(in);
+    };
+    PlayerInput key, keyDown, keyUp;
+    key.held[static_cast<int>(Action::Form)] = true;
+    keyDown = key;
+    keyDown.pressed[static_cast<int>(Action::Form)] = true;
+    keyUp.released[static_cast<int>(Action::Form)] = true;
+    const uint8_t mini = static_cast<uint8_t>(Forme::Mini), foreuse = static_cast<uint8_t>(Forme::Foreuse);
+    PlayerInput toMini = key, toForeuse = key;
+    toMini.move = outremonde::formeInfo(Forme::Mini).dir;
+    toForeuse.move = outremonde::formeInfo(Forme::Foreuse).dir;
+
+    // The pointer rests on Mini's disc; the keyboard asks for the Foreuse: the Foreuse.
+    step(keyDown);
+    CHECK(p.formes().wheel);
+    hud.setHover(static_cast<int>(Forme::Mini));
+    steps(3, key);
+    CHECK(p.formes().point == mini);
+    steps(3, toForeuse);
+    CHECK(p.formes().point == foreuse);
+    steps(2, key);  // the direction let go: the pointer's disc again
+    CHECK(p.formes().point == mini);
+    // The pointer rests on the centre (Nova): Mini can still be taken with a direction.
+    hud.setHover(static_cast<int>(Forme::Nova));
+    steps(3, key);
+    CHECK(p.formes().point == 0);
+    steps(3, toMini);
+    CHECK(p.formes().point == mini);
+    PlayerInput letGo = keyUp;
+    letGo.move = toMini.move;
+    step(letGo);
+    CHECK(!p.formes().wheel);
+    CHECK(p.forme() == Forme::Mini);
+    hud.setHover(-1);
+    // Back to herself for what follows (a blow costs Mini two hearts).
+    step(keyDown);
+    steps(40, key);
+    step(keyUp);
+    CHECK(p.forme() == Forme::Nova);
+    steps(60);
+
+    // A blow: the wheel cannot open. The key pressed and held through it is no refusal — it opens as soon as it may.
+    DamageInfo blow;
+    blow.amount = 1.0f;
+    blow.source = p.center() + Vec2{20.0f, 0.0f};
+    CHECK(p.hurt(w, blow));
+    steps(12);  // (the blow's own stop first: steps the world does not play)
+    CHECK(!p.formeWheelAllowed());
+    step(keyDown);
+    CHECK(p.formes().refused <= 0.0f);
+    CHECK(!p.formes().wheel);
+    step(keyUp);
+    // … a click on the badge at that moment arms nothing: that refusal shows.
+    CHECK(!p.formeWheelAllowed());
+    hud.askBadge(p);
+    CHECK(!hud.mouseHolds());
+    step();
+    CHECK(p.formes().refused > 0.0f);
+    CHECK(!p.formes().wheel);
+    // … and the key held on: open once the blow is over, with no second press.
+    bool opened = false;
+    for (int i = 0; i < 360 && !opened; ++i) {
+        step(key);
+        opened = p.formes().wheel;
+    }
+    CHECK(opened);
+    step(keyUp);
+    CHECK(!p.formes().wheel);
+    CHECK(p.forme() == Forme::Nova);
+}
+
 TEST_CASE("formes: the quick object does not fire under the open wheel; a wire stops no ray") {
     // (Partie::apresPas reads the frame itself: Haut + Interagir with the wheel open is the wheel's.)
     World env;
@@ -1377,6 +1468,15 @@ TEST_CASE("formes: in the game — won with the guardian, shown (badge, wheel), 
                 for (int i = 0; i < outremonde::kFormes; ++i)
                     for (const bool owned : {true, false}) {
                         const FormesHud::Layout l = FormesHud::layout(g.ui, static_cast<Forme>(i), owned, keys);
+                        // No text under 11.5 px on screen, whatever the window: the rooms are those of the texts at
+                        // these sizes.
+                        const float small = g.ui.s(FormesHud::petit(g.ui)), body = g.ui.s(FormesHud::courant(g.ui));
+                        CHECK(small >= 11.49f);
+                        CHECK(body >= 11.49f);
+                        CHECK(l.keys.h >= g.ui.text().measureWrapped(keys, FontFace::Body, small, l.keys.w).y - 0.5f);
+                        CHECK(l.opens.h >= g.ui.text().measureWrapped(FormesHud::opensOf(static_cast<Forme>(i), owned), FontFace::Body, body, l.opens.w).y - 0.5f);
+                        if (const std::string lim = FormesHud::limitOf(static_cast<Forme>(i), owned); !lim.empty())
+                            CHECK(l.limit.h >= g.ui.text().measureWrapped(lim, FontFace::Body, body, l.limit.w).y - 0.5f);
                         // Whatever form is shown, and with the mouse's last line as with the key's, the scroll and its
                         // discs stand at the same places: what the mouse is tested against is what is drawn.
                         CHECK(l.panel == first.panel);
@@ -1519,6 +1619,17 @@ TEST_CASE("formes: in the game — won with the guardian, shown (badge, wheel), 
             CHECK(badge.x >= 0.0f);
             CHECK(badge.right() <= g.ui.screenW());
             CHECK(badge.bottom() <= g.ui.screenH());
+            // Its two lines at their sizes (11.5 px at least, at 1280×720 too): it is as high and as wide as they are.
+            {
+                const Vec2 l1 = g.ui.text().measure("Forme : Nova", FontFace::Bold, g.ui.s(FormesHud::courant(g.ui)));
+                const float l2 = g.ui.text().measure("C", FontFace::Body, g.ui.s(FormesHud::petit(g.ui))).y;
+                CHECK(g.ui.s(FormesHud::petit(g.ui)) >= 11.49f);
+                CHECK(badge.h >= l1.y + l2);
+                CHECK(badge.w >= l1.x);
+            }
+            // The parchment is the one of the Application that plays (loaded again at each visit).
+            CHECK(FormesHud::scrollTexture() != nullptr);
+            CHECK(FormesHud::scrollTexture() == app.resources().texture("sprites/objects/outremonde_parchemin.png").get());
             std::vector<Rect> taken;
             game->hud().occupied(taken);
             for (const Rect& t : taken)  // (its own place is among them: what the bosses' floating bars keep off)
@@ -1686,6 +1797,285 @@ TEST_CASE("formes: in the game — won with the guardian, shown (badge, wheel), 
                     app.runFrames(2);
                 }
             }
+        }
+    }
+    app.shutdown();
+    std::filesystem::remove(Save::file(), ec);
+}
+
+TEST_CASE("formes: in the game — Mini won during a visit: kept at once, told after « VAINCU », in the next visit if she falls before; the arrows and the badge; the last life as Mini; a power on the wheel's key") {
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
+    std::error_code ec;
+    std::filesystem::remove(Save::file(), ec);
+    const LevelData built = outremondeLevel();
+    if (built.objects.empty()) return;
+    Application app;
+    AppConfig cfg;
+    cfg.headless = true;
+    cfg.width = 1280;
+    cfg.height = 720;
+    cfg.vsync = false;
+    CHECK(app.init(cfg));
+    {
+        GameServices g(app);
+        g.loadAll();
+        struct NoSceneLeft {  // a failed check: the scenes go before the services they use
+            Application& app;
+            ~NoSceneLeft() {
+                while (app.sceneCount() > 0) {
+                    app.popScene();
+                    app.runFrames(2);
+                }
+            }
+        } guard{app};
+        i18n::setLanguage(Language::French);
+        std::string guardian, balise;
+        {
+            const Layout lay = Layout::of(built);
+            for (const LevelObject& o : built.objects) {
+                if (o.type == "enemy" && o.prop<bool>("boss", false)) {
+                    const int at = lay.roomAt(o.rect.center());
+                    if (at >= 0 && lay.rooms[static_cast<size_t>(at)].id == "antre") guardian = o.id;
+                }
+                if (o.type == "checkpoint" && balise.empty()) balise = o.id;
+            }
+        }
+        CHECK(!guardian.empty());
+        CHECK(!balise.empty());
+        const uint16_t mini = formeBit(Forme::Mini);
+        const auto titleOn = [](GameWorld& w, const std::string& text) {
+            for (const WorldMessage& m : w.messages())
+                if ((m.style == WorldMessage::Style::Title || m.style == WorldMessage::Style::Boss) && m.age < m.duration && (m.text == text || m.subtitle == text)) return true;
+            return false;
+        };
+        const auto keysNotice = [](GameWorld& w) {
+            for (const WorldMessage& m : w.messages())
+                if (m.style == WorldMessage::Style::Hint && m.text.find("roue des formes") != std::string::npos) return true;
+            return false;
+        };
+        // The scene that follows a life lost (the visit is made again).
+        const auto next = [&](GameScene* from) -> GameScene* {
+            for (int i = 0; i < 400 && app.topScene() == from; ++i) app.runFrames(5);
+            app.runFrames(40);
+            GameScene* again = dynamic_cast<GameScene*>(app.topScene());
+            return again && again != from && again->world() ? again : nullptr;
+        };
+        const auto mouse = [&](Uint32 type, Vec2 at) {
+            SDL_Event e{};
+            e.type = type;
+            if (type == SDL_EVENT_MOUSE_MOTION) {
+                e.motion.x = at.x;
+                e.motion.y = at.y;
+                e.motion.xrel = 1.0f;
+            } else {
+                e.button.button = SDL_BUTTON_LEFT;
+                e.button.down = type == SDL_EVENT_MOUSE_BUTTON_DOWN;
+                e.button.x = at.x;
+                e.button.y = at.y;
+            }
+            SDL_PushEvent(&e);
+        };
+        const auto click = [&](Vec2 at) {
+            mouse(SDL_EVENT_MOUSE_MOTION, at);
+            app.runFrames(2);
+            mouse(SDL_EVENT_MOUSE_BUTTON_DOWN, at);
+            app.runFrames(2);
+            mouse(SDL_EVENT_MOUSE_BUTTON_UP, at);
+            app.runFrames(2);
+        };
+
+        std::unique_ptr<Scene> scene = makeOutremonde(g);
+        CHECK(scene != nullptr);
+        if (!scene) {
+            app.shutdown();
+            return;
+        }
+        GameScene* game = static_cast<GameScene*>(scene.get());
+        app.pushScene(std::move(scene));
+        app.runFrames(40);
+        GameWorld* w = game->world();
+        CHECK(w != nullptr);
+        if (!w) {
+            app.shutdown();
+            return;
+        }
+        CHECK(!w->player().formes().any());
+        CHECK(!keysNotice(*w));  // the keys as the game gives them: no power is on the wheel's
+        // The guardian falls during this visit (its own object, beside her): Mini is hers at that step, and the save
+        // holds it — with its title still to tell.
+        {
+            Player& p = w->player();
+            Enemy* boss = w->spawnEnemy(std::string("aieule_racine"), p.feet() + Vec2{48.0f, 0.0f}, false, guardian);
+            CHECK(boss != nullptr);
+            if (boss) {
+                w->startBoss(*boss);  // its fight, as when she walks into its den
+                app.runFrames(3);
+                boss->kill(*w);
+            }
+            bool early = false;
+            for (int i = 0; i < 900 && !p.formes().owns(Forme::Mini); ++i) {  // (its fall plays first)
+                app.runFrames(1);
+                early = early || titleOn(*w, "Forme Mini");
+            }
+            CHECK(p.formes().owns(Forme::Mini));
+            const Save kept = Save::load();
+            CHECK(kept.taken.contains(guardian));
+            CHECK(kept.formes.owned == mini);
+            CHECK(kept.formes.annonce == mini);
+            // « VAINCU » on screen: the form's title waits for its end.
+            bool beaten = false;
+            for (int i = 0; i < 90; ++i) {
+                app.runFrames(1);
+                beaten = beaten || titleOn(*w, "VAINCU");
+                early = early || titleOn(*w, "Forme Mini");
+            }
+            CHECK(beaten);
+            CHECK(!early);
+            CHECK(game->formesHud().badge().w > 0.0f);  // (the badge is there at once)
+            // She falls before that end: the visit is made again, the title was never shown.
+            p.kill(*w);
+        }
+        game = next(game);
+        CHECK(game != nullptr);
+        if (!game) {
+            app.shutdown();
+            return;
+        }
+        w = game->world();
+        {
+            Player& p = w->player();
+            CHECK(p.formes().owns(Forme::Mini));
+            CHECK(p.forme() == Forme::Nova);
+            // … told in this one, once, after the region's name; then the save has nothing left to tell.
+            bool told = false, two = false;
+            for (int i = 0; i < 1500 && !told; ++i) {
+                app.runFrames(1);
+                int titles = 0;
+                for (const WorldMessage& m : w->messages())
+                    if ((m.style == WorldMessage::Style::Title || m.style == WorldMessage::Style::Boss) && m.age < m.duration) ++titles;
+                two = two || titles > 1;
+                told = titleOn(*w, "Forme Mini");
+            }
+            CHECK(told);
+            CHECK(!two);
+            CHECK(Save::load().formes.annonce == 0);
+            CHECK(Save::load().formes.owned == mini);
+            app.runFrames(700);  // its title over
+            CHECK(!titleOn(*w, "Forme Mini"));
+
+            // An enemy she met, now out of view below on the left (where the badge stands): its arrow is drawn, clear of
+            // the badge — and the badge does not move for it.
+            const int reachWas = g.settings.gameplay.enemyArrowReach;
+            const bool arrowsWas = g.settings.gameplay.enemyArrows;
+            g.settings.gameplay.enemyArrowReach = 0;  // no limit of rooms
+            g.settings.gameplay.enemyArrows = true;
+            Enemy* e = w->spawnEnemy(std::string("glowmite"), p.feet() + Vec2{70.0f, 0.0f}, true);
+            CHECK(e != nullptr);
+            app.runFrames(20);  // seen on screen: met
+            const Rect badge = game->formesHud().badge();
+            CHECK(badge.w > 0.0f);
+            const uint32_t uid = e ? e->uid() : 0;
+            int withArrow = 0;
+            bool onBadge = false, moved = false;
+            for (int i = 0; i < 90; ++i) {
+                if (Enemy* away = w->findEnemy(uid); away && away->alive()) {  // held there, whatever the ground does
+                    away->box.x = p.box.x - 1500.0f;
+                    away->box.y = p.box.y + 1100.0f;
+                    away->vel = {};
+                }
+                app.runFrames(1);
+                if (!game->enemyArrowsDrawn().empty()) ++withArrow;
+                for (const Rect& a : game->enemyArrowsDrawn()) onBadge = onBadge || a.intersects(game->formesHud().badge());
+                moved = moved || !(game->formesHud().badge() == badge);
+            }
+            if (withArrow == 0) std::printf("  aucune flèche : ennemi %s\n", w->findEnemy(uid) ? "en vie" : "disparu");
+            CHECK(withArrow > 30);
+            CHECK(!onBadge);
+            CHECK(!moved);
+            // The wheel open: no arrow under it, and an invitation's banner keeps off its parchment.
+            click(game->formesHud().badge().center());
+            for (int i = 0; i < 6; ++i) {
+                if (Enemy* away = w->findEnemy(uid); away && away->alive()) {
+                    away->box.x = p.box.x - 1500.0f;
+                    away->box.y = p.box.y + 1100.0f;
+                    away->vel = {};
+                }
+                app.runFrames(1);
+            }
+            CHECK(p.formes().wheel);
+            CHECK(game->enemyArrowsDrawn().empty());
+            const Rect panel = game->formesHud().panel();
+            CHECK(panel.w > 0.0f);
+            std::vector<Rect> avoid;
+            CHECK(!game->notificationAvoid(avoid));  // the banner waits: never on the parchment
+            // Mini's disc clicked: Mini, kept.
+            const FormesHud::Layout l = FormesHud::layout(g.ui, Forme::Nova, true, FormesHud::keysOf(app.input(), true));
+            click(l.at[static_cast<size_t>(Forme::Mini)]);
+            app.runFrames(10);
+            CHECK(!p.formes().wheel);
+            CHECK(game->formesHud().panel().empty());
+            CHECK(game->notificationAvoid(avoid));  // … and may come again, off the badge
+            CHECK(std::any_of(avoid.begin(), avoid.end(), [&](const Rect& r) { return r == game->formesHud().badge(); }));
+            CHECK(p.forme() == Forme::Mini);
+            CHECK(Save::load().formes.current == Forme::Mini);
+            if (Enemy* away = w->findEnemy(uid)) away->kill(*w);
+            g.settings.gameplay.enemyArrowReach = reachWas;
+            g.settings.gameplay.enemyArrows = arrowsWas;
+            app.runFrames(30);
+
+            // Her last life lost as Mini: the Seuil, as herself — no balise, the form still hers.
+            w->emit(balise, "checkpoint");
+            app.runFrames(3);
+            CHECK(Save::load().balise == balise);
+            CHECK(w->outremonde != nullptr);
+            if (w->outremonde) w->outremonde->etat.vies = 1;
+            p.kill(*w);
+        }
+        game = next(game);
+        CHECK(game != nullptr);
+        {
+            const Save kept = Save::load();
+            CHECK(kept.formes.current == Forme::Nova);
+            CHECK(kept.formes.owned == mini);
+            CHECK(kept.balise.empty());
+        }
+        if (game) {
+            CHECK(game->world()->player().forme() == Forme::Nova);
+            CHECK(game->world()->player().formes().owns(Forme::Mini));
+            // A power the player set on the wheel's key has none in the Outremonde: the next arrival says so, with where
+            // to give it another.
+            std::string power;
+            for (const ResolvedPowerKey& k : game->powerKeys().powers)
+                if (power.empty() && k.key != SDL_SCANCODE_UNKNOWN) power = k.power;
+            CHECK(!power.empty());
+            while (app.sceneCount() > 0) {
+                app.popScene();
+                app.runFrames(2);
+            }
+            if (!power.empty()) {
+                const SDL_Scancode form = g.settings.input.keys[static_cast<int>(Action::Form)].front();
+                g.powerKeyOverrides.setKey(outremonde::kLevelId, power, form);
+                std::unique_ptr<Scene> with = makeOutremonde(g);
+                CHECK(with != nullptr);
+                if (with) {
+                    GameScene* told = static_cast<GameScene*>(with.get());
+                    app.pushScene(std::move(with));
+                    app.runFrames(5);
+                    CHECK(told->world() != nullptr);
+                    if (told->world()) {
+                        CHECK(keysNotice(*told->world()));
+                        const ResolvedPowerKey* k = told->powerKeys().find(power);
+                        CHECK(k && k->key == SDL_SCANCODE_UNKNOWN && k->keyCommand == actionLabel(Action::Form));
+                    }
+                    app.popScene();
+                    app.runFrames(3);
+                }
+                g.powerKeyOverrides.reset(outremonde::kLevelId, power);
+            }
+        }
+        while (app.sceneCount() > 0) {
+            app.popScene();
+            app.runFrames(2);
         }
     }
     app.shutdown();
