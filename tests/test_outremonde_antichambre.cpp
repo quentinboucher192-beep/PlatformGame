@@ -1012,8 +1012,12 @@ TEST_CASE("outremonde antichambre: up to date (2.199) — no treat at the trial'
             vraie->world()->startAt({bete->box.center().x - 60.0f, bete->box.bottom()});
             dessines.clear();
             for (int i = 0; i < 240 && vraie->outremondeSaveData().vues.empty(); ++i) app.runFrames(1);
-            app.runFrames(6);
             CHECK(!vraie->outremondeSaveData().vues.empty());
+            // « Du nouveau… » is still on the screen: the word waits for it to go, never over it.
+            CHECK(!vraie->world()->messages().empty());
+            app.runFrames(6);
+            CHECK(!vu(bestiaire));
+            for (int i = 0; i < 1200 && !vu(bestiaire) && app.topScene() == vraie; ++i) app.runFrames(1);
             CHECK(vu(bestiaire));
         }
         // Entered again: neither is said twice (a creature of another kind met later says nothing either: vues is not empty).
