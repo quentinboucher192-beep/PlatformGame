@@ -45,6 +45,8 @@ class ResourceManager;
 class ContentDatabase;
 class Enemy;
 class CombatZoneEntity;
+class MovingPlatformEntity;
+class CameraZoneEntity;
 struct EnemyDefinition;
 
 enum class WorldMode { Play, Editor, Arena };
@@ -276,6 +278,11 @@ public:
 
     std::vector<std::unique_ptr<LevelEntity>>& entities() { return entities_; }
     const std::vector<std::unique_ptr<LevelEntity>>& entities() const { return entities_; }
+    /// The moving platforms and the camera zones among the entities, in the entities' order (grand monde, step 1:
+    /// what carries the bodies and what frames the camera read these, no longer every entity of the world at
+    /// every step). Kept with the list: rebuilt when an entity is added or removed.
+    const std::vector<MovingPlatformEntity*>& movingPlatforms() const { return kinds().platforms; }
+    const std::vector<CameraZoneEntity*>& cameraZones() const { return kinds().cameraZones; }
     LevelEntity* entity(const std::string& id);
     std::vector<std::unique_ptr<Enemy>>& enemies() { return enemies_; }
     const std::vector<std::unique_ptr<Enemy>>& enemies() const { return enemies_; }
@@ -943,6 +950,13 @@ private:
     mutable std::vector<LevelEntity*> harmful_;
     mutable size_t harmfulFor_ = static_cast<size_t>(-1);
     size_t entityGen_ = 0;  // 2.77: entities added or removed during the run
+    struct EntityKinds {
+        std::vector<MovingPlatformEntity*> platforms;
+        std::vector<CameraZoneEntity*> cameraZones;
+        size_t madeFor = static_cast<size_t>(-1);  // entities_.size() + (entityGen_ << 32), as harmfulFor_
+    };
+    mutable EntityKinds kinds_;
+    const EntityKinds& kinds() const;
     void teamBodies(int self, bool on);
     void updateTeamStandby();
     void updateTeamRules(float dt);

@@ -751,9 +751,8 @@ void GameWorld::updateTeamCamera(float dt) {
     } else if (lockedZone_) {
         activeZone_ = &*lockedZone_;
     } else {
-        for (auto& e : entities_) {
-            auto* cz = dynamic_cast<CameraZoneEntity*>(e.get());
-            if (cz && cz->active && cz->box.contains(c)) {
+        for (CameraZoneEntity* cz : cameraZones()) {
+            if (cz->active && cz->box.contains(c)) {
                 activeZone_ = &cz->zone();
                 break;
             }

@@ -1,0 +1,273 @@
+{
+ "armures": [
+  {
+   "effect": "Quand une plaque se brise, un souffle repousse les créatures à 3 tuiles et les arrête un court instant. Sans effet sur les gardiens ni les créatures fixes.",
+   "id": "ramure",
+   "name": "La Ramure"
+  },
+  {
+   "effect": "Quand une plaque se brise, la créature qui a frappé est marquée 8 s (une seule à la fois, la dernière) : bats-la, et la plaque revient. Gardien : 8 coups pendant ces 8 s, une fois toutes les 20 s. Jamais une créature appelée.",
+   "id": "rancune",
+   "name": "La Rancune"
+  }
+ ],
+ "coffres": [
+  {
+   "key": "clebronze",
+   "sorte": "bois"
+  },
+  {
+   "key": "cleargent",
+   "sorte": "fer"
+  },
+  {
+   "key": "clecristal",
+   "sorte": "cristal"
+  }
+ ],
+ "format": "cosmic.outremonde_registre",
+ "formes": [
+  {
+   "attack": true,
+   "guardian": "",
+   "hurtFactor": 1,
+   "id": "nova",
+   "jump": true,
+   "limit": "",
+   "mount": true,
+   "name": "Nova",
+   "opens": "Elle-même : ses pouvoirs, son attaque, son saut.",
+   "ready": true
+  },
+  {
+   "attack": true,
+   "guardian": "L'Aïeule-Racine",
+   "hurtFactor": 2,
+   "id": "mini",
+   "jump": true,
+   "limit": "Saute moins haut ; un coup lui coûte 2 cœurs.",
+   "mount": true,
+   "name": "Mini",
+   "opens": "Passe dans les tuyaux et les fissures d'une case, marche sur les fils.",
+   "ready": true
+  },
+  {
+   "attack": false,
+   "guardian": "Le Ver des conduits",
+   "hurtFactor": 1,
+   "id": "foreuse",
+   "jump": false,
+   "limit": "Lente hors de la terre, ne saute pas.",
+   "mount": true,
+   "name": "Foreuse",
+   "opens": "Creuse la terre meuble et le sable : ouvre les salles enterrées.",
+   "ready": true
+  },
+  {
+   "attack": false,
+   "guardian": "La Reine des sables",
+   "hurtFactor": 1,
+   "id": "boule",
+   "jump": true,
+   "limit": "N'attaque pas, ne s'arrête pas net.",
+   "mount": true,
+   "name": "Boule",
+   "opens": "Roule très vite, monte les pentes et les loopings, rebondit sur les murs.",
+   "ready": false
+  },
+  {
+   "attack": true,
+   "guardian": "Le Fondeur",
+   "hurtFactor": 1,
+   "id": "geante",
+   "jump": true,
+   "limit": "Lente, saute peu, ne passe pas les passages étroits.",
+   "mount": false,
+   "name": "Géante",
+   "opens": "Brise les murs et sols fissurés en marchant, écrase les petits ennemis, ouvre les barrages.",
+   "ready": false
+  },
+  {
+   "attack": false,
+   "guardian": "Le Léviathan pâle",
+   "hurtFactor": 1,
+   "id": "poisson",
+   "jump": true,
+   "limit": "Hors de l'eau, ne fait que de petits bonds.",
+   "mount": true,
+   "name": "Poisson",
+   "opens": "Nage vite sous l'eau, sans limite d'air, remonte les courants.",
+   "ready": false
+  },
+  {
+   "attack": false,
+   "guardian": "L'Horloge sans aiguilles",
+   "hurtFactor": 1,
+   "id": "ressort",
+   "jump": true,
+   "limit": "Ne court pas : avance par bonds.",
+   "mount": true,
+   "name": "Ressort",
+   "opens": "Charge un très grand saut, rebondit de mur en mur.",
+   "ready": false
+  },
+  {
+   "attack": false,
+   "guardian": "Le Jardinier renversé",
+   "hurtFactor": 1,
+   "id": "ombre",
+   "jump": true,
+   "limit": "Ne ramasse rien, n'ouvre pas les coffres, fond à la lumière.",
+   "mount": true,
+   "name": "Ombre",
+   "opens": "Traverse les grilles et les rideaux, les ennemis ne la voient pas quand elle avance lentement.",
+   "ready": false
+  },
+  {
+   "attack": false,
+   "guardian": "Le Berger des lunes",
+   "hurtFactor": 1,
+   "id": "helico",
+   "jump": true,
+   "limit": "Rotor limité (barre d'endurance), ne peut pas attaquer.",
+   "mount": true,
+   "name": "Hélicoptère géant",
+   "opens": "Vole lentement vers le haut, soulève un bloc ou un coffre au crochet, souffle les nuages de poussière.",
+   "ready": false
+  }
+ ],
+ "gardienRecompense": [
+  "statue",
+  "plan"
+ ],
+ "generator": "tests/test_outremonde_registre.cpp",
+ "recoinFosse": 32,
+ "regions": [
+  {
+   "id": "conduits",
+   "name": "Conduits"
+  },
+  {
+   "id": "forge",
+   "name": "Forge noyée"
+  },
+  {
+   "id": "racines",
+   "name": "Racines suspendues"
+  },
+  {
+   "id": "sables",
+   "name": "Sables creux"
+  }
+ ],
+ "roleLevels": {
+  "max": 10,
+  "treats": [
+   0,
+   2,
+   6,
+   12,
+   20,
+   30,
+   42,
+   56,
+   72,
+   90
+  ]
+ },
+ "roles": [
+  {
+   "companion": "Lumi",
+   "id": "scout",
+   "inService": true,
+   "kind": "Étincelle cosmique",
+   "name": "Éclaireur",
+   "species": "lumi",
+   "text": "Signale les salles cachées des environs et les murs à briser."
+  },
+  {
+   "companion": "Mousse",
+   "id": "healer",
+   "inService": true,
+   "kind": "Esprit-feuille",
+   "name": "Soigneur",
+   "species": "sylvanox",
+   "text": "Rend 1 cœur toutes les 60 s (40 s au niveau max)."
+  },
+  {
+   "companion": "Braise",
+   "id": "striker",
+   "inService": true,
+   "kind": "Salamandre de braise",
+   "name": "Attaquant",
+   "species": "pyralis",
+   "text": "Crache des braises sur l'ennemi le plus proche."
+  },
+  {
+   "companion": "Frimas",
+   "id": "guardian",
+   "inService": true,
+   "kind": "Chouette de givre",
+   "name": "Gardien",
+   "species": "glacior",
+   "text": "Pare un coup toutes les 20 s (12 s au niveau max)."
+  },
+  {
+   "companion": "Ondine",
+   "id": "carrier",
+   "inService": true,
+   "kind": "Méduse céleste",
+   "name": "Porteuse",
+   "species": "aethra",
+   "text": "+6 cases au sac tant qu'elle suit Nova."
+  },
+  {
+   "companion": "Pépite",
+   "id": "seeker",
+   "inService": true,
+   "kind": "Petite étoile",
+   "name": "Chercheuse",
+   "species": "noyau",
+   "text": "Attire les éclats proches."
+  },
+  {
+   "companion": "Drakko",
+   "id": "heavy",
+   "inService": true,
+   "kind": "Bébé dragon",
+   "name": "Attaquant lourd",
+   "species": "drakonys",
+   "text": "Charge les ennemis."
+  },
+  {
+   "companion": "Ombre",
+   "id": "lure",
+   "inService": true,
+   "kind": "Ombre du vide",
+   "name": "Leurre",
+   "species": "confins",
+   "text": "Attire les ennemis loin de Nova quelques secondes."
+  },
+  {
+   "companion": "Mirage",
+   "id": "mimic",
+   "inService": false,
+   "kind": "Esprit prismatique",
+   "name": "Copieur",
+   "species": "mirage",
+   "text": "Prend le rôle de l'autre compagnon, à moitié de sa force."
+  }
+ ],
+ "vif": {
+  "armure": 8,
+  "plaque2": 15,
+  "plaque3": 40,
+  "plaquesMax": 3,
+  "pointsEspece": 300,
+  "pointsSalle": 100,
+  "premierVif": 200,
+  "premiereArmure": 4,
+  "reparer": 1,
+  "reserveMax": 999
+ }
+}

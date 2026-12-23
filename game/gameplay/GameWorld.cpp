@@ -58,6 +58,7 @@ bool GameWorld::load(const LevelData& level) {
     hazards_ = BossHazards{};  // its colliders go with the physics below
     physics_.clear();
     entities_.clear();
+    ++entityGen_;  // another world: the lists kept with the entities (harmful, kinds) are made again
     ambushes_.clear();
     entityById_.clear();
     enemies_.clear();
@@ -484,10 +485,22 @@ void GameWorld::update(float dt) {
                     messages_.end());
 }
 
+const GameWorld::EntityKinds& GameWorld::kinds() const {
+    const size_t now = entities_.size() + (entityGen_ << 32);
+    if (kinds_.madeFor != now) {
+        kinds_.platforms.clear();
+        kinds_.cameraZones.clear();
+        for (const auto& e : entities_) {
+            if (auto* mp = dynamic_cast<MovingPlatformEntity*>(e.get())) kinds_.platforms.push_back(mp);
+            else if (auto* cz = dynamic_cast<CameraZoneEntity*>(e.get())) kinds_.cameraZones.push_back(cz);
+        }
+        kinds_.madeFor = now;
+    }
+    return kinds_;
+}
+
 void GameWorld::carryBodies() {
-    for (auto& e : entities_) {
-        auto* mp = dynamic_cast<MovingPlatformEntity*>(e.get());
-        if (!mp) continue;
+    for (MovingPlatformEntity* mp : movingPlatforms()) {
         Vec2 d = mp->lastDelta();
         if (d.lengthSq() < 1e-8f) continue;
         auto carry = [&](Player& pl) {
@@ -890,9 +903,8 @@ void GameWorld::followCamera(float dt, Vec2 at, Vec2 vel, float facing, bool gro
     } else if (lockedZone_) {
         activeZone_ = &*lockedZone_;
     } else {
-        for (auto& e : entities_) {
-            auto* cz = dynamic_cast<CameraZoneEntity*>(e.get());
-            if (cz && cz->active && cz->box.contains(at)) {
+        for (CameraZoneEntity* cz : cameraZones()) {
+            if (cz->active && cz->box.contains(at)) {
                 activeZone_ = &cz->zone();
                 break;
             }
@@ -1647,6 +1659,7 @@ void GameWorld::restartChallenge() {
         auto at = std::upper_bound(entities_.begin(), entities_.end(), raw->layerOrder,
                                    [](int order, const auto& x) { return order < x->layerOrder; });
         entities_.insert(at, std::move(e));
+        ++entityGen_;
         entityById_[raw->id()] = raw;
     }
 }
