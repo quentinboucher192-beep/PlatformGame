@@ -55,9 +55,12 @@ def main(argv):
     types = sorted({r["type"] for r in salles if r.get("type")})
     teinte = {t: TEINTES[i % len(TEINTES)] for i, t in enumerate(types)}
 
+    with open(os.path.join(ROOT, "docs", "media", "outremonde_salles.json"), encoding="utf-8") as f:
+        noms = {t["id"]: t["nom"] for t in json.load(f)["types"]}  # le nom que le joueur lit dans le catalogue
+
     def de(r):
         if r.get("type"):
-            return r["type"], teinte[r["type"]]
+            return noms.get(r["type"], r["type"]), teinte[r["type"]]
         return SORTES.get(r["kind"], ORDINAIRE)
 
     x0 = min(r["rect"][0] for r in salles) // CELL[0]
@@ -105,9 +108,9 @@ def main(argv):
     d.text((lx, ly), "le chiffre : la variante du type", font=petit, fill="#e8f0ea")
     image.save(argv[1])
     print("%d salles, %d nouvelles, %d balises -> %s" % (len(salles), len(neuves), len(balises), argv[1]))
-    print("%-24s %6s  %s" % ("type", "salles", "variantes (numéro × salles)"))
+    print("%-28s %6s  %s" % ("type", "salles", "variantes (numéro × salles)"))
     for t in sorted(variantes, key=lambda t: -sum(variantes[t].values())):
-        print("%-24s %6d  %s" % (t, sum(variantes[t].values()), ", ".join("%d × %d" % kv for kv in sorted(variantes[t].items()))))
+        print("%-28s %6d  %s" % (noms.get(t, t), sum(variantes[t].values()), ", ".join("%d × %d" % kv for kv in sorted(variantes[t].items()))))
     plain = collections.Counter(r["kind"] for r in salles if not r.get("type"))
     print("sans type : " + ", ".join("%s %d" % kv for kv in sorted(plain.items())))
 
