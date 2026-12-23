@@ -12,7 +12,7 @@ export const PASSAGE_KINDS = { cage: N_("Cage de pierre"), fissure: N_("Fissure"
 export const CHEST_KINDS = { bois: N_("Coffre en bois"), fer: N_("Coffre en fer"), cristal: N_("Coffre en cristal") };
 
 /** Text folded for a search: lower case, without accents (dom.js fold, without the DOM). */
-export const omFold = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+export const omFold = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae");
 
 /** The address of a thing of the wiki. A room: in the full view of its region. */
 export function omHref(type, id, region = "") {
@@ -82,43 +82,60 @@ export const omCreatureType = (c) => (c?.guardian ? "gardien" : "creature");
  * they hold, creatures, objects, shops, powers, forms, armours, companions, regions (the pages first, then the rooms). Each result: {type, id, region,
  * rooms}: `rooms` are the rooms to light on the map.
  */
-export function omSearch(index, rooms, query) {
+/** A form one can really have: ready in the game AND given by a guardian of the world (Nova herself apart). */
+export const omPlayable = (f) => !!f.ready && (f.id === "nova" || f.given_in.length > 0);
+
+/** The word of each sort of result: searched too (« gardien » finds the guardians). */
+export const RESULT_TYPES = {
+    region: N_("Région"), salle: N_("Salle"), creature: N_("Créature"), gardien: N_("Gardien"), objet: N_("Objet"), boutique: N_("Boutique"),
+    pouvoir: N_("Pouvoir"), forme: N_("Forme de Nova"), armure: N_("Armure"), compagnon: N_("Compagnon"),
+};
+
+/** `tr`: the site's translator — the words the page shows are found in both languages. */
+export function omSearch(index, rooms, query, tr = (s) => s) {
     const words = omFold(query).split(/\s+/).filter(Boolean);
     if (!words.length) return [];
     const maps = omMaps(index, rooms);
     const both = (o, ...keys) => keys.map((k) => `${o?.[k] ?? ""} ${o?.[k + "_en"] ?? ""}`).join(" ");
-    const hit = (text) => {
-        const f = omFold(text);
+    const word = (table, k) => (table[k] ? `${table[k]} ${tr(table[k])}` : String(k ?? ""));
+    const type = (id) => both(index.types?.[id], "name");
+    const hitAs = (sort, text) => {
+        const f = omFold(text + " " + word(RESULT_TYPES, sort));
         return words.every((w) => f.includes(w));
     };
     const out = [];
-    for (const g of index.regions) if (hit(both(g, "name") + " " + g.id)) out.push({ type: "region", id: g.id, region: g.id, rooms: rooms.filter((r) => r.region === g.id).map((r) => r.id) });
+    for (const g of index.regions) if (hitAs("region", both(g, "name") + " " + g.id)) out.push({ type: "region", id: g.id, region: g.id, rooms: rooms.filter((r) => r.region === g.id).map((r) => r.id) });
     for (const c of index.creatures)
-        if (hit([both(c, "name", "description", "title"), c.id, ...c.attacks.map((a) => both(a, "name")), ...c.phases.map((p) => both(p, "name"))].join(" ")))
+        if (hitAs(omCreatureType(c), [both(c, "name", "description", "title"), c.id, ...c.attacks.map((a) => both(a, "name")), ...c.phases.map((p) => both(p, "name"))].join(" ")))
             out.push({ type: omCreatureType(c), id: c.id, region: c.region, rooms: c.rooms.map((r) => r.id) });
     for (const o of index.objects)
-        if (hit(both(o, "name", "description", "category") + " " + o.id))
+        if (hitAs("objet", both(o, "name", "description", "category") + " " + o.id))
             out.push({ type: "objet", id: o.id, region: "", rooms: [...new Set([...o.chests.map((c) => c.room), ...o.rooms.map((r) => r.room), ...o.guardians, ...o.shops.flatMap((s) => maps.boutique.get(s.id)?.rooms ?? [])])] });
     for (const s of index.shops)
-        if (hit([both(s, "name", "description"), s.id, ...s.articles.map((a) => both(maps.objet.get(a.id), "name"))].join(" "))) out.push({ type: "boutique", id: s.id, region: "", rooms: s.rooms });
-    for (const p of index.powers) if (hit(both(p, "name", "description") + " " + p.id)) out.push({ type: "pouvoir", id: p.id, region: "", rooms: [...new Set([...p.tablets, ...p.gates])] });
-    for (const f of index.forms) if (hit(both(f, "name", "opens", "limit", "guardian_name") + " " + f.id)) out.push({ type: "forme", id: f.id, region: "", rooms: [...new Set([...f.given_in, ...f.rooms])] });
-    for (const a of index.armours) if (hit(both(a, "name", "effect") + " " + a.id)) out.push({ type: "armure", id: a.id, region: "", rooms: [] });
-    for (const c of index.companions) if (hit(both(c, "name", "text", "kind") + " " + c.companion)) out.push({ type: "compagnon", id: c.species, region: "", rooms: [] });
+        if (hitAs("boutique", [both(s, "name", "description"), s.id, ...s.articles.map((a) => both(maps.objet.get(a.id), "name"))].join(" "))) out.push({ type: "boutique", id: s.id, region: "", rooms: s.rooms });
+    for (const p of index.powers) if (hitAs("pouvoir", both(p, "name", "description") + " " + p.id)) out.push({ type: "pouvoir", id: p.id, region: "", rooms: [...new Set([...p.tablets, ...p.gates])] });
+    for (const f of index.forms) if (hitAs("forme", both(f, "name", "opens", "limit", "guardian_name") + " " + f.id)) out.push({ type: "forme", id: f.id, region: "", rooms: [...new Set([...f.given_in, ...f.rooms])] });
+    for (const a of index.armours) if (hitAs("armure", both(a, "name", "effect") + " " + a.id)) out.push({ type: "armure", id: a.id, region: "", rooms: [] });
+    for (const c of index.companions) if (hitAs("compagnon", both(c, "name", "text", "kind") + " " + c.companion)) out.push({ type: "compagnon", id: c.species, region: "", rooms: [] });
     // The rooms last: by their name, and by everything they hold.
     for (const r of rooms) {
         const text = [
-            both(r, "name"), r.id, ROOM_KINDS[r.kind] ?? r.kind, both(r.beacon, "label"), both(r.secret, "message"),
+            both(r, "name"), r.id, word(ROOM_KINDS, r.kind), both(r.beacon, "label"), both(r.secret, "message"),
             ...r.creatures.map((c) => both(maps.creature.get(c.id), "name")),
-            ...r.chests.flatMap((c) => [CHEST_KINDS[c.kind] ?? c.kind, ...c.loot.map((l) => both(maps.objet.get(l.id), "name"))]),
+            ...r.chests.flatMap((c) => [word(CHEST_KINDS, c.kind), ...c.loot.map((l) => both(maps.objet.get(l.id), "name"))]),
             ...r.items.map((i) => both(maps.objet.get(i.id), "name")),
             ...r.shops.map((s) => both(maps.boutique.get(s), "name")),
             ...r.tablets.map((t) => both(maps.pouvoir.get(t.power), "name") + " " + both(t, "message")),
             ...r.gates.map((g) => both(maps.pouvoir.get(g.power), "name")),
-            ...r.passages.map((p) => PASSAGE_KINDS[p.kind] ?? p.kind),
+            ...r.passages.map((p) => word(PASSAGE_KINDS, p.kind)),
             ...r.signs.map((s) => both(s, "text")),
+            // … and the words of what its page counts: hearts, orbs, shards, tablets, walls, arena, base, mechanics.
+            r.hearts ? type("heart_container") : "", r.orbs ? type("health_orb") : "", r.shards ? type("shard") : "", r.beacon ? type("checkpoint") : "",
+            r.tablets.length ? type("power_unlock") : "", r.gates.length ? type("power_gate") : "", r.arena ? type("combat_zone") : "", r.shops.length ? type("om_marchand") : "",
+            r.base ? `Base ${type("om_terrain")}` : "", r.guardian ? word(RESULT_TYPES, "gardien") : "",
+            ...r.mechanics.map((m) => both(m, "name")),
         ].join(" ");
-        if (hit(text)) out.push({ type: "salle", id: r.id, region: r.region, rooms: [r.id] });
+        if (hitAs("salle", text)) out.push({ type: "salle", id: r.id, region: r.region, rooms: [r.id] });
     }
     return out;
 }

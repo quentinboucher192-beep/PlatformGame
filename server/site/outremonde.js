@@ -5,16 +5,12 @@
 
 import { h, fill } from "./dom.js";
 import { t, N_, num, language } from "./i18n.js";
-import { CHEST_KINDS, MAP_MARKS, PASSAGE_KINDS, ROOM_KINDS, omCreatureType, omHref, omMaps, omSearch } from "./outremonde-data.js";
+import { CHEST_KINDS, MAP_MARKS, PASSAGE_KINDS, ROOM_KINDS, omCreatureType, omHref, omMaps, omPlayable, omSearch, RESULT_TYPES } from "./outremonde-data.js";
 
 const SECTIONS = [
     ["", N_("Vue d'ensemble")], ["carte", N_("Carte")], ["salles", N_("Salles")], ["creatures", N_("Créatures")], ["gardiens", N_("Gardiens")], ["objets", N_("Objets")],
     ["boutiques", N_("Boutiques")], ["pouvoirs", N_("Pouvoirs")], ["formes", N_("Formes, armures et compagnons")], ["tout", N_("Tout afficher")],
 ];
-const RESULT_TYPES = {
-    region: N_("Région"), salle: N_("Salle"), creature: N_("Créature"), gardien: N_("Gardien"), objet: N_("Objet"), boutique: N_("Boutique"),
-    pouvoir: N_("Pouvoir"), forme: N_("Forme de Nova"), armure: N_("Armure"), compagnon: N_("Compagnon"),
-};
 
 let index = null;
 const regionData = new Map(); // region id → its rooms, once loaded
@@ -172,11 +168,13 @@ function pageOverview(ctx) {
     ];
 }
 
+const playable = omPlayable;
+
 function pageSearch(ctx, q) {
-    const results = omSearch(ctx.index, ctx.rooms, q);
-    if (!results.length) return h("p", { class: "hint" }, t("Rien dans l'Outremonde ne correspond à « {0} ».", q));
+    const results = omSearch(ctx.index, ctx.rooms, q, t);
+    if (!results.length) return h("p", { class: "hint om-wrap" }, t("Rien dans l'Outremonde ne correspond à « {0} ».", q));
     return [
-        h("p", { class: "hint" }, t("{0} {0|résultat|résultats} pour « {1} » dans tout l'Outremonde.", results.length, q)),
+        h("p", { class: "hint om-wrap" }, t("{0} {0|résultat|résultats} pour « {1} » dans tout l'Outremonde.", results.length, q)),
         table(ctx, 
             [[t("Sorte")], [t("Nom")], [t("Salles"), "w"]],
             results.map((r) => [
@@ -271,7 +269,7 @@ function pageGuardians(ctx) {
                         "p",
                         {},
                         h("b", {}, t("Où : ")), whereCreature(ctx, c),
-                        form ? [" · ", h("b", {}, t("Forme donnée : ")), link(ctx, "forme", form.id), form.ready ? "" : [" (", t("pas encore jouable"), ")"]] : null,
+                        form ? [" · ", h("b", {}, t("Forme donnée : ")), link(ctx, "forme", form.id), playable(form) ? "" : [" (", t("pas encore jouable"), ")"]] : null,
                         c.enrage ? [" · ", t("Entre en rage après {0} s de combat.", num(c.enrage))] : null,
                     ),
                     table(ctx, 
@@ -373,7 +371,7 @@ function pageForms(ctx) {
                         f.passages.length || f.rooms.length
                             ? list([...f.passages.map((p) => [label(PASSAGE_KINDS, p.kind), times(p.n)]), ...(f.rooms.length ? [[t("salles : "), roomLinks(ctx, f.rooms)]] : [])])
                             : "—",
-                        f.ready ? t("jouable") : t("pas encore jouable"),
+                        playable(f) ? t("jouable") : t("pas encore jouable"),
                     ]),
                 ),
             ),

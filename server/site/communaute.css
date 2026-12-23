@@ -276,6 +276,7 @@ h1{margin:0;font-size:26px}h2{margin:0;font-size:19px}
 .om-facts dt{color:var(--dim);font-size:12px;overflow-wrap:anywhere}
 .om-facts dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .om-sel{outline:2px solid var(--acc);outline-offset:-2px}
+.om-wrap{overflow-wrap:anywhere}
 .om-tools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
 .om-zoom{display:flex;gap:6px}
 .om-check{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:100%}

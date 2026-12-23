@@ -7093,6 +7093,7 @@
   {
    "fr": "Armure",
    "where": [
+    "server/site/outremonde-data.js",
     "server/site/outremonde.js",
     "ui/screens/OutremondeArmure.cpp",
     "ui/screens/OutremondeScreens.cpp"
@@ -14992,7 +14993,7 @@
   {
    "fr": "Boutique",
    "where": [
-    "server/site/outremonde.js"
+    "server/site/outremonde-data.js"
    ]
   },
   {
@@ -25219,6 +25220,7 @@
    "fr": "Compagnon",
    "where": [
     "data/achievements/achievements.json",
+    "server/site/outremonde-data.js",
     "server/site/outremonde.js",
     "ui/screens/MainMenuScene.cpp",
     "ui/screens/OutremondeCompagnons.cpp"
@@ -29729,6 +29731,7 @@
   {
    "fr": "Créature",
    "where": [
+    "server/site/outremonde-data.js",
     "server/site/outremonde.js"
    ]
   },
@@ -45871,6 +45874,7 @@
   {
    "fr": "Forme de Nova",
    "where": [
+    "server/site/outremonde-data.js",
     "server/site/outremonde.js"
    ]
   },
@@ -47073,6 +47077,7 @@
    "fr": "Gardien",
    "where": [
     "game/outremonde/Compagnons.cpp",
+    "server/site/outremonde-data.js",
     "server/site/outremonde.js",
     "ui/screens/CollectionScene.cpp",
     "ui/screens/OutremondeScreens.cpp"
@@ -80383,6 +80388,7 @@
    "fr": "Objet",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
+    "server/site/outremonde-data.js",
     "server/site/outremonde.js"
    ]
   },
@@ -90941,6 +90947,7 @@
     "game/levels/ObjectTypes.cpp",
     "game/tas/TasMemoryFile.cpp",
     "server/site/communaute.js",
+    "server/site/outremonde-data.js",
     "server/site/outremonde.js",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/LevelPowerKeysScene.cpp",
@@ -102706,6 +102713,7 @@
   {
    "fr": "Région",
    "where": [
+    "server/site/outremonde-data.js",
     "server/site/outremonde.js"
    ]
   },

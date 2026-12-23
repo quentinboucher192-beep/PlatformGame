@@ -48,7 +48,7 @@ for (const [name, text] of Object.entries(outputs)) {
     const file = path.join(here, "../src/wikiOutremonde.generated.json");
     if (!fs.existsSync(file) || fs.readFileSync(file, "utf8") !== out) fs.writeFileSync(file, out);
     for (const k of problems.missing_en) console.error("wiki de l'Outremonde, sans anglais :", JSON.stringify(k));
-    for (const k of problems.unknown_types) console.error("wiki de l'Outremonde, type d'objet ni montré ni écarté (outremonde-catalog.mjs) :", k);
+    for (const k of problems.unknown_types) console.error("wiki de l'Outremonde, type d'objet ni montré ni écarté (à ranger dans SHOWN_TYPES ou HIDDEN_TYPES de scripts/outremonde-types.mjs) :", k);
     for (const k of problems.homeless) console.error("wiki de l'Outremonde, objet hors de toute salle :", k);
     for (const k of problems.two_guardians) console.error("wiki de l'Outremonde, deux gardiens différents dans la salle :", k);
     for (const k of problems.forms) console.error("wiki de l'Outremonde, forme donnée par un gardien que le registre ne nomme pas :", k);
