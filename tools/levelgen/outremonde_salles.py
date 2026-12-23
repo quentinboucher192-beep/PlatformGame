@@ -511,7 +511,8 @@ def porte_qui_se_referme(K, R, v):
 # Un trésor posé en vue, sans garde ; le prendre déclenche tout. Rien n'est une `combat_zone` : elle partirait dès que Nova
 # y entre. Le trésor envoie lui-même ses événements, et un circuit compte les créatures tombées (une lampe chacune).
 
-BUTIN_PIEGE_OBJETS = [("fiole", 1), ("bombe", 2), ("orbe", 1), ("fiole", 2), ("bombe", 3), ("gfiole", 1)]
+# Une pièce à la fois : un objet qui n'entre qu'à moitié dans le sac resterait en place sans rien déclencher.
+BUTIN_PIEGE_OBJETS = [("fiole", 1), ("bombe", 1), ("orbe", 1), ("gfiole", 1)]
 BUTIN_PIEGE_COFFRES = [[["eclat", 30]], [["fiole", 1], ["eclat", 15]], [["bombe", 2], ["eclat", 10]], [["orbe", 1], ["eclat", 15]]]
 
 
@@ -600,13 +601,17 @@ def butin_piege_fuite(K, R):
     # La volante s'éveille sous le toit, du côté de la grille pressée : à l'opposé de la fuite, jamais sur le trésor.
     volante = [(x1 - 3.5 if tard == 0 else x0 + 3.5, F - h + 2)] if profond or random.random() < 0.5 else []
     troupe = butin_piege_troupe(K, R, sol, volante)
-    circuit = butin_piege_lampes(K, cx, F - h - 2.5, troupe, grilles)
+    # La grille qui attend passe par un relais : allumé au butin, éteint huit secondes après (elle tombe), rallumé par
+    # la victoire. Vaincue avant les huit secondes, la troupe le garde allumé : rien ne retombe sur une salle gagnée.
+    relais = L.circuit(cx, F - h - 4.5, [grilles[tard]], need=1)
+    circuit = butin_piege_lampes(K, cx, F - h - 2.5, troupe, [grilles[1 - tard], relais])
     L.event(butin, "collected", [
         {"type": "close", "target": grilles[1 - tard]}, {"type": "spawn", "target": ",".join(troupe)},
+        {"type": "open", "target": relais, "params": {"by": butin}},
         {"type": "hint", "params": {"text": ("La grille de gauche reste ouverte huit secondes : file, ou bats-toi.",
                                              "La grille de droite reste ouverte huit secondes : file, ou bats-toi.")[tard], "duration": 5.0}}])
-    L.event(butin, "collected", [{"type": "close", "target": grilles[tard]}], delay=8.0)
-    K.reussie(R, butin, "collected", retirer=[*grilles, circuit, *troupe])
+    L.event(butin, "collected", [{"type": "close", "target": relais, "params": {"by": butin}}], delay=8.0)
+    K.reussie(R, butin, "collected", retirer=[*grilles, circuit, relais, *troupe])
     dehors = (x0 - 1.5, F) if tard == 0 else (x1 + 1.5, F)  # dans la marge gardée libre autour de la chambre
     P = list(K.passages(R))
     fermees = [(g, {"props": {"open": False}}) for g in grilles]
@@ -673,14 +678,14 @@ def butin_piege_gardien(K, R):
     L.light(m(w / 2), F - h - 3, "#ffd98a", 60, 0.1)
     cle = L.obj("om_objet", [m(w / 2) * T - 8, (F - h - 1) * T - 28, 16, 16], props={"objet": "clebronze", "n": 1})  # sur le toit
     xs = xd + 2.5 * s
-    L.sign(xs, F, "Ce coffre a un gardien : l'ouvrir le réveille, et la grille tombe. Choisis ton moment.")
+    L.sign(xs, F, "Ce coffre est gardé : l'ouvrir réveille sa garde, et la grille tombe. Choisis ton moment.")
     K.calme(R, xs - 2, F - 4, xs + 2, F)
     troupe = [L.enemy("souchard", m(9), F, patrol_tiles=3, dormant=True)]
     if K.depth[R.id] > 7:
         troupe.append(L.enemy(random.choice(("akene", "marcotte")), m(14), F, patrol_tiles=2, dormant=True))
     circuit = butin_piege_lampes(K, m(w / 2), F - h, troupe, [grille])
     L.event(coffre, "collected", [{"type": "close", "target": grille}, {"type": "spawn", "target": ",".join(troupe)},
-                                  {"type": "hint", "params": {"text": "Le gardien du coffre se réveille !", "duration": 3.5}}])
+                                  {"type": "hint", "params": {"text": "La garde du coffre se réveille !", "duration": 3.5}}])
     K.reussie(R, coffre, "collected", retirer=[grille, circuit, *troupe])
     P = list(K.passages(R))
     for p in P:
@@ -879,7 +884,7 @@ def salle_piege_trappe(K, R):
     D, mil = E.D, (E.p0 + E.p1) / 2
     dalles = [L.obj("crumble_platform", [x * T, D * T, 4 * T, T], "gameplay", {"delay": 0.3, "respawn": 10.0, "onEvent": True})
               for x in (E.p0, E.p0 + 4)]
-    L.solid(mil - 2, D - 5, mil + 2, D - 4, K.ROCK)  # le perchoir : un double saut depuis le plancher
+    L.oneway(mil - 2, mil + 2, D - 5, K.BRANCH)  # le perchoir, une branche : la meute voit Nova au travers et se masse dessous
     levier = L.lever(mil, D - 5, "", one_shot=False)
     L.event(levier, "activate", [{"type": "break", "target": ",".join(dalles)}], once=False)
     L.light(mil, D - 7, "#7cf0a8", 60, 0.1)
@@ -931,8 +936,7 @@ def salle_piege_coulee(K, R):
                   {"style": "magma", "damage": 1, "interval": 0.8, "active": False, "rise": 1.0, "fall": 1.0})
     L.solid(mil - 2, D - 5, mil + 2, D - 4, K.ROCK)  # le perchoir : un double saut depuis le levier, trois tuiles au-dessus de la coulée
     levier = L.lever(mil, D, "", one_shot=False)
-    L.event(levier, "activate", [{"type": "warn", "target": magma, "params": {"seconds": 1.5}},
-                                 {"type": "hint", "params": {"text": "Le magma monte : perche-toi !", "duration": 3.0}}], once=False)
+    L.event(levier, "activate", [{"type": "hint", "params": {"text": "Le magma monte : perche-toi !", "duration": 3.0}}], once=False)
     L.event(levier, "activate", [{"type": "enable", "target": magma}], once=False, delay=1.5)
     L.event(levier, "activate", [{"type": "disable", "target": magma}], once=False, delay=11.5)
     L.light(mil, D - 8, "#ff7a3a", 60, 0.2)
@@ -1034,7 +1038,7 @@ def arene_changeante_combat(K, R, E, vagues, changements, apres=()):
     return zone
 
 
-@type_de_salle(depuis=(1, 1, 1, 1), tension=3, combat=True)
+@type_de_salle(depuis=(1, 1, 1, 0), tension=3, combat=True)
 def arene_changeante(K, R, v):
     """Deux ou trois vagues dans une salle close dont le sol change après chacune."""
     if R.cases != (1, 1):
@@ -1049,7 +1053,7 @@ def arene_changeante_sol(K, R):
     E = arene_changeante_salle(K, R, 26, 8, fosse=(7, 15))
     a, b = sorted((E.u(7), E.u(15)))
     dalles = [L.obj("crumble_platform", [x * T, E.A * T, 4 * T, T], "gameplay", {"delay": 0.6, "respawn": 0.0, "onEvent": True}) for x in (a, a + 4)]
-    v1 = arene_changeante_troupe(K, R, E, [(5, 0), (11, 0), (17, 0)], False)
+    v1 = arene_changeante_troupe(K, R, E, [(5, 0), (11, 0), (17, 0)], True)
     v2 = arene_changeante_troupe(K, R, E, [(4, 0), (18, 0), (11, 5)], True)
     arene_changeante_combat(K, R, E, [v1, v2], [dalles], apres=[(d, {"type": "decor"}) for d in dalles])
 
@@ -1059,7 +1063,7 @@ def arene_changeante_gravite(K, R):
     L = K.L
     E = arene_changeante_salle(K, R, 26, 7)
     gravite = L.obj("gravity_zone", [E.ar[0] * T, E.top * T, (E.ar[1] - E.ar[0]) * T, (E.A - E.top) * T], "gameplay", {"active": False})
-    v1 = arene_changeante_troupe(K, R, E, [(6, 0), (12, 0), (18, 0)], False)
+    v1 = arene_changeante_troupe(K, R, E, [(6, 0), (12, 0), (18, 0)], True)
     v2 = arene_changeante_troupe(K, R, E, [(5, 3), (12, 4), (18, 3)], True)
     zone = arene_changeante_combat(K, R, E, [v1, v2], [[gravite]])
     L.event(zone, "cleared", [{"type": "close", "target": gravite}])
@@ -1076,12 +1080,12 @@ def arene_changeante_magma(K, R):
         m = L.obj("damage_zone", [x0 * T, (E.A - 1) * T, (x1 - x0) * T, T], "gameplay",
                   {"style": "magma", "damage": 1, "interval": 0.8, "active": False, "rise": 0.8, "fall": 0.8, "bounce": True})
         bloc = L.cracked_wall(x0 + 3, E.top, E.top + 1, 2)
-        L.event(bloc, "break", [{"type": "warn", "target": m, "params": {"seconds": 1.2}}])
+        L.event(bloc, "break", [{"type": "hint", "params": {"text": "Le plafond se fend : le magma gagne ce côté !", "duration": 3.0}}])
         L.event(bloc, "break", [{"type": "enable", "target": m}], delay=1.2)
         L.oneway(x0 + 2, x1 - 2, E.A - 3, K.BRANCH)
         magmas.append(m)
         blocs.append(bloc)
-    v1 = arene_changeante_troupe(K, R, E, [(5, 0), (12, 0), (20, 0)], False)
+    v1 = arene_changeante_troupe(K, R, E, [(5, 0), (12, 0), (20, 0)], True)
     v2 = arene_changeante_troupe(K, R, E, [(11, 0), (6, 5), (16, 6)], True)
     v3 = arene_changeante_troupe(K, R, E, [(13, 0), (9, 6), (18, 5)], True)
     zone = arene_changeante_combat(K, R, E, [v1, v2, v3], [[blocs[0]], [blocs[1]]])
@@ -1089,21 +1093,21 @@ def arene_changeante_magma(K, R):
 
 
 def arene_changeante_eau(K, R):
-    """4. L'eau monte : la première vague se bat à pied. Quand elle tombe, l'eau emplit la salle : c'est à la nage qu'on
+    """4. L'eau monte (prouvée, mais le catalogue ne la veut qu'aux Lacs du dessous et au Cœur : `depuis` à 0 jusque-là) : la première vague se bat à pied. Quand elle tombe, l'eau emplit la salle : c'est à la nage qu'on
     atteint les tireurs, jusque-là hors de portée sur leurs corniches."""
     L = K.L
     E = arene_changeante_salle(K, R, 26, 12)
     # Sans prise au-dedans (les corniches ne se gagnent qu'à la nage) ; le mur d'entrée garde la sienne dehors, pour qui
     # passe par-dessus la salle : il est doublé d'une paroi lisse.
     K.objet(E.murs[1])["props"]["grip"] = False
-    K.objet(L.solid(E.u(0), E.top, E.u(0) + 1, E.A - 4, K.ROCK))["props"]["grip"] = False
+    K.objet(L.solid(*((E.ar[0], E.top, E.ar[0] + 1) if E.s > 0 else (E.ar[1] - 1, E.top, E.ar[1])), E.A - 4, K.ROCK))["props"]["grip"] = False
     eau = L.liquid(E.ar[0], E.ar[1], E.A, E.A + 1, "water")  # dans l'épaisseur du sol : on ne la voit qu'une fois montée
     maree = L.obj("tide", [E.ar[0] * T, (E.A - 1) * T, (E.ar[1] - E.ar[0]) * T, T], "gameplay", {"liquid": eau, "rise": 8 * T, "speed": 40})
     corniches = [5, 16]
     for u in corniches:
         x0, x1 = E.u(u, u + 3)
         L.solid(x0, E.A - 8, x1, E.A - 7, K.ROCK)
-    v1 = arene_changeante_troupe(K, R, E, [(6, 0), (12, 0), (19, 0)], False)
+    v1 = arene_changeante_troupe(K, R, E, [(6, 0), (12, 0), (19, 0)], True)
     v2 = [L.enemy("akene", sum(E.u(u, u + 3)) / 2, E.A - 8, patrol_tiles=1, dormant=True) for u in corniches]
     zone = arene_changeante_combat(K, R, E, [v1, v2], [[maree]])
     L.event(zone, "cleared", [{"type": "close", "target": maree}])

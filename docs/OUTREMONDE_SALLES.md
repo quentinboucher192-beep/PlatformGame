@@ -1191,10 +1191,11 @@ les tests C++ sur le monde de l'arbre, où seul celui d'`outremonde_kept.txt` é
     compte les `killed` (`{"type": "open", "target": circuit, "params": {"by": creature}}`) et rouvre. Pour changer le sol
     après UNE vague : un circuit qui compte les créatures de cette vague et envoie « open » à ce qui change.
 17. « open » agit sur une dalle friable (elle casse), une `tide` (elle monte), une `gravity_zone` (elle s'allume), une porte, une
-    `moving_platform`, un `cracked_wall` (il éclate et émet `break`). **Pas** sur une `damage_zone`, qui attend `enable`,
-    `disable`, `warn` : un `cracked_wall` visé par le circuit sert de relais, ses événements `break` font le reste.
+    `moving_platform`, un `cracked_wall` (il éclate et émet `break`). **Pas** sur une `damage_zone`, qui attend `enable` ou
+    `disable` : un `cracked_wall` visé par le circuit sert de relais, ses événements `break` font le reste.
 18. Le magma (`damage_zone`, `style: magma`) brûle les créatures éveillées et Nova, sans tuer d'un coup ; `bounce: True` la
-    renvoie en l'air ; `active: False`, puis `warn` (`params.seconds`) et `enable` avec le même `delay`.
+    renvoie en l'air ; `active: False`, puis `enable` par un événement retardé. L'action `warn` de la zone n'est **pas**
+    transmise par les événements (`EventSystem.cpp` l'ignore) : prévenir par une bulle (`hint`) et le `delay`.
 19. `K.chemin` ne compte pas un `om_objet` ni un `om_coffre` parmi ce qui ouvre : une porte fermée que seul le butin rouvre
     est refusée (« hors d'atteinte »). Ce que le butin déclenche se fait par des dalles friables `onEvent: True, respawn: 0`
     (planchers de cages) ou des grilles ouvertes qu'il **ferme**.
@@ -1224,6 +1225,13 @@ les tests C++ sur le monde de l'arbre, où seul celui d'`outremonde_kept.txt` é
 28. Un type dont le butin est en vue par dessein (le butin piégé) ne déclare pas de `K.sans` : rien n'y est « hors d'atteinte ».
 29. L'essai des fondations (`outremonde_essai.py`) nomme ses types `essai_…` et force son tirage par `OM_FORCE="type:1,2;autre"`,
     que lit `K.batir` : pour les essais seulement, jamais pour bâtir le monde livré.
+30. Dans une `combat_zone`, **toutes** les vagues sont dormantes, la première comprise : éveillée, elle se tue depuis le
+    seuil avant le début du combat, et la zone la fait renaître. Une créature ne voit pas à travers un solide, mais à
+    travers une branche (`oneway`) : un perchoir d'où l'on appâte est une branche.
+31. Un `om_objet` de plusieurs pièces (`n` > 1) qui n'entre qu'en partie dans le sac reste en place sans émettre
+    `collected` : un butin qui déclenche quelque chose est d'une seule pièce.
+32. Un événement retardé ne s'annule pas : une grille qui tombe « huit secondes après » retomberait sur une salle déjà
+    gagnée. La faire passer par un circuit relais (`need=1`, allumé au début, éteint par le retard, rallumé par la victoire).
 
 ---
 
