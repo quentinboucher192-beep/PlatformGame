@@ -2,6 +2,7 @@ import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { api, buildReplay, registerPlayer, seedAll, type TestPlayer } from "./helpers";
 import { LH, LH2, PNG, octet, pkg, publish, zip, levelJson } from "./publish";
+import { inspectPackage } from "../src/community";
 
 beforeEach(seedAll);
 
@@ -65,6 +66,10 @@ describe("community levels", () => {
             expect(res.status).toBe(422);
             expect(res.body.error.code).toBe("PACKAGE_INVALID");
             expect(res.body.error.message).toContain("Outremonde");
+            // … at an upload only: reading a package (those already published are read again when an administrator
+            // deletes an entity) goes on working.
+            const read = await inspectPackage(await zip({ ...base, "COSMIC_LEVEL/level.json": JSON.stringify(own) }));
+            expect(read.levelId).toBe(JSON.parse(levelJson()).id);
         }
         // Stored (not deflated) packages are fine too.
         expect((await put(await zip(base, false))).status).toBe(200);
