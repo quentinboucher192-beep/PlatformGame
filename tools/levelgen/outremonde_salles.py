@@ -1067,3 +1067,94 @@ def code_des_cristaux(K, R, v):
         L.light(x(4.5), F - 13.5, "#9ae6ff", 60, 0.14)
         L.sign(x(10.5), F, "La fresque, tout en haut au-dessus de la chambre, parle en fleurs. Dans le coin, chaque fleur est posée à sa hauteur : tire les leviers qui sont à la hauteur des fleurs de la fresque, et seulement ceux-là.")
     K.tiers(R, top_limit=F - 12)
+
+
+# ---------------------------------------------------------------------------------------------------- La caisse porteuse
+# Une caisse se soulève (Interagir), se porte au-dessus de la tête et se lance, à 8 tuiles environ, 5 de haut au plus fort.
+# Une dalle n'ouvre que tant qu'on pèse dessus ; plusieurs dalles sur une même porte passent par un circuit, sinon la
+# première qu'on quitte la referme. Le solveur sait soulever et lancer : les preuves sont de vraies parties.
+
+# « Le contrepoids » (3) attend la balance, jamais livrée ; « La mise qui rapporte » (4) se joue mais ne se prouve pas : le
+# solveur ne tient pas une suite de trois caisses (Interagir prend la plus proche, même quand on en porte une) ; « Le puits
+# qui rend » (5) attend son signe.
+
+
+def _caisse_porteuse_dalle(K, R, cols, a, b, portes=(), circuits=()):
+    """Une dalle de a à b tuiles du mur : elle ouvre `portes` tant qu'on pèse dessus, et compte pour une entrée de `circuits`."""
+    L = K.L
+    x0, x1 = cols(a, b)
+    d = L.pressure_plate(x0, R.F, list(portes), w_tiles=x1 - x0, world="ruines")
+    for c in circuits:
+        L.event(d, "pressed", [{"type": "open", "target": c, "params": {"by": d}}], once=False)
+        L.event(d, "released", [{"type": "close", "target": c, "params": {"by": d}}], once=False)
+    return d
+
+
+def _caisse_porteuse_posee(K, caisse, cols, a):
+    """Pour une preuve : la caisse posée au sol, de a à a + 2 tuiles du mur (elle pèse alors sur ce qui s'y trouve)."""
+    x, y, w, h = K.objet(caisse)["rect"]
+    return (caisse, {"rect": [cols(a, a + 2)[0] * K.T, y, w, h]})
+
+
+@type_de_salle(depuis=(1, 1), tension=1)
+def caisse_porteuse(K, R, v):
+    """Une caisse à poser là où elle sert. 1 : deux dalles, une caisse (tenir la première soi-même et lancer la caisse sur
+    l'autre, par la porte) ; 2 : le bouclier (un rayon mortel rase le sol d'un couloir bas, la caisse lancée devant sa
+    bouche le coupe). Une dalle où la caisse doit tomber est toujours au pied d'un mur qui l'arrête."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F, T = K.L, R.F, K.T
+
+    def roc(a, b, y0, y1, lisse=False):
+        s = L.solid(*cols(a, b)[:1], y0, cols(a, b)[1], y1, K.ROCK)
+        if lisse:
+            K.objet(s)["props"]["grip"] = False
+        return s
+
+    def porte(u, h=6):
+        return L.door(cols(u, u + 1)[0], F - h, h)
+
+    if v == 1:
+        cols, x, s = _mur_qui_ment_bloc(K, R, 31, 11)
+        gain = _portes_en_bascule_gain(K, R, ["cle", "objet"])
+        K.fiche(R, recompense=gain)
+        roc(0, 5, F - 7, F - 6)                                     # le toit de la chambre du trésor
+        roc(21, 30, F - 7, F - 6)                                   # celui de la cellule
+        roc(29, 30, F - 6, F)                                       # son mur du fond
+        d_tresor, d_cellule = porte(4), porte(21)
+        ou = L.circuit(x(25.5), F - 10, d_cellule, need=1)          # la cellule s'ouvre par l'une OU l'autre dalle
+        p1 = _caisse_porteuse_dalle(K, R, cols, 13, 15, circuits=[ou])
+        p2 = _caisse_porteuse_dalle(K, R, cols, 22, 29, portes=[d_tresor], circuits=[ou])
+        caisse = L.carry_block(cols(8, 10)[0], F)
+        tresor = _portes_en_bascule_tresor(K, x(2), F, gain, "cleargent" if gain == "cle" else "gfiole")
+        fin = L.trigger(*cols(3, 4)[:1], F - 6, cols(3, 4)[1], F)
+        K.reussie(R, fin, "enter", retirer=[d_tresor])
+        L.sign(x(18), F, "Une dalle n'ouvre que tant qu'on pèse dessus. Tu n'as qu'une caisse pour deux dalles : laquelle tiens-tu toi-même ?")
+        for p in K.passages(R):
+            K.preuve(R, "jusqu'à la caisse depuis " + p, p, (x(11), F))
+        K.preuve(R, "la caisse lancée dans la cellule, le trésor", (x(11), F), tresor[0])
+        K.sans(R, [p1, p2], tresor)
+    else:
+        # Un couloir bas (2 tuiles : on y court, on n'y saute pas) où file un rayon mortel, à hauteur de cheville. L'œil est
+        # dehors, devant la bouche. La caisse lancée contre le linteau retombe devant la bouche et met tout le couloir à
+        # l'ombre ; on passe par-dessus et on descend par le puits, juste derrière.
+        cols, x, s = _mur_qui_ment_bloc(K, R, 32, 8)
+        gain = _portes_en_bascule_gain(K, R, ["eclats", "coeur"])       # pas d'objet du sac : le rayon passe dessus
+        K.fiche(R, recompense=gain, mortelle=True)
+        roc(0, 16, F - 5, F - 2)                                    # la masse au-dessus du couloir
+        roc(19, 20, F - 4, F - 2)                                   # le linteau ; entre les deux, le puits
+        rayon = L.laser(x(22.5), F - 0.75, 24, rotation=180 if s > 0 else 0, on=1.0, off=0.0)
+        K.objet(rayon)["props"]["damage"] = 99
+        L.light(x(22.5), F - 1, "#ff6a5a", 40, 0.12)
+        caisse = L.carry_block(cols(26, 28)[0], F)
+        tresor = _portes_en_bascule_tresor(K, x(2.5), F, gain, n=8)
+        fin = L.trigger(*cols(5, 6)[:1], F - 2, cols(5, 6)[1], F)
+        K.reussie(R, fin, "enter", retirer=[rayon])
+        # Le panneau est loin de l'endroit d'où on lance : à portée, c'est lui qu'Interagir choisirait, pas la caisse portée.
+        L.sign(x(30.5), F, "Ce rayon tue. Lance la caisse contre le mur, devant la bouche du couloir : elle coupe le rayon. Passe par-dessus, puis descends par le puits.")
+        for p in K.passages(R):
+            K.preuve(R, "jusqu'à la caisse depuis " + p, p, (x(29), F))
+        K.preuve(R, "la caisse lancée devant la bouche, le fond du puits", (x(29), F), (x(17.5), F), mode="NO_DAMAGE")
+        K.preuve(R, "le trésor, la caisse devant la bouche", (x(26), F), tresor[0], mode="NO_DAMAGE",
+                 remplace=[_caisse_porteuse_posee(K, caisse, cols, 20)])
+    K.tiers(R, top_limit=F - 12)
