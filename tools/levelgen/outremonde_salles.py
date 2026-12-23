@@ -748,3 +748,133 @@ def _portes_en_bascule_couchees(K, R, tire):
     _portes_en_bascule_preuves(K, R, levs, places, leviers, portes, depart, suite, tresor[0], via=(devant(2), F))
     K.sans(R, levs, tresor)
     K.tiers(R, top_limit=F - 12)
+
+
+# ---------------------------------------------------------------------------------------------------- Le mur qui ment
+# Une cache dans la pierre : creuse, mais couverte d'un faux mur (dessiné par-dessus tout, il cache ce qu'elle contient et
+# s'efface quand Nova passe derrière). Aucun mécanisme : chaque variante donne un indice différent à regarder.
+
+_MUR_QUI_MENT_PLUS_TARD = 99  # « La phrase lue ailleurs » (variante 3) : trois salles à la fois, le générateur n'en bâtit qu'une
+_MUR_QUI_MENT_SECRET = "Le mur mentait : une cache dans la pierre !"
+
+
+def _mur_qui_ment_bloc(K, R, larg, haut):
+    """Une place libre de `larg` × `haut` tuiles au sol contre un mur sans porte, réservée. Rend cols(a, b), les colonnes de
+    a à b tuiles depuis ce mur, x(u), l'abscisse à u tuiles du mur, et le sens (1 : le mur est à gauche)."""
+    for cote in random.sample("we", 2):
+        s = 1 if cote == "w" else -1
+        t0 = R.X0 if s > 0 else R.x1 - larg
+        if R.free(t0, R.F - haut, t0 + larg, R.F):
+            R.take(t0, R.F - haut, t0 + larg, R.F)
+            K.calme(R, t0, R.F - haut, t0 + larg, R.F)
+            bord = R.X0 if s > 0 else R.x1
+            return (lambda a, b: (bord + a, bord + b) if s > 0 else (bord - b, bord - a)), (lambda u: bord + s * u), s
+    raise Impossible("pas de place contre un mur")
+
+
+def _mur_qui_ment_cache(K, R, cols, x, a, b, y0, y1, gain, n=6):
+    """La cache, de a à b tuiles du mur et de la ligne y0 à y1 : le faux mur qui la couvre, le message, le trésor au fond
+    (côté mur ; un cœur ou des éclats : le générateur refuse un objet du sac sous un faux mur), la fin de la salle. Rend les identifiants du trésor."""
+    L = K.L
+    xa, xb = cols(a, b)
+    L.fake_wall(xa, y0, xb, y1, K.ROCK)
+    L.secret(xa, y0, xb, y1, _MUR_QUI_MENT_SECRET)
+    tresor = _portes_en_bascule_tresor(K, x(a + 2.5), y1, gain, n=n)
+    fin = L.trigger(*cols(b - 3, b - 2)[:1], y0, cols(b - 3, b - 2)[1], y1)
+    K.reussie(R, fin, "enter")
+    for p in K.passages(R):
+        K.preuve(R, "la cache depuis " + p, p, tresor[0])
+    return tresor
+
+
+def _mur_qui_ment_lampe(K, x, y_plafond, allumee=True):
+    """Une lanterne pendue au plafond d'un couloir."""
+    K.L.decor("lantern_pod", x, y_plafond, "bg_decor")
+    if allumee:
+        K.L.light(x, y_plafond + 1.5, "#ffd98a", 60, 0.1)
+
+
+@type_de_salle(depuis=(1, 1, _MUR_QUI_MENT_PLUS_TARD, 1, 1), tension=1)
+def mur_qui_ment(K, R, v):
+    """Une cache derrière un mur qu'on traverse. 1 : la trace (un éclat à moitié pris dans la pierre, une lueur sans
+    source) ; 2 : l'intrus (quatre niches, une seule diffère) ; 4 : le passeur (une créature entre dans la pierre et en
+    ressort) ; 5 : l'étage trop court (deux couloirs aux mêmes lampes, celui du bas s'arrête deux lampes plus tôt)."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    if v == 3:
+        raise K.Impossible("« La phrase lue ailleurs » n'est pas écrite")
+    L, F = K.L, R.F
+    if v == 1:
+        # Un bloc de roche contre le mur : rien ne le distingue, sauf un éclat pris à moitié dans sa face et une lueur dedans.
+        cols, x, s = _mur_qui_ment_bloc(K, R, 15, 10)
+        gain = _portes_en_bascule_gain(K, R, ["eclats", "coeur"])
+        K.fiche(R, recompense=gain)
+        xa, xb = cols(0, 11)
+        L.solid(xa, F - 7, xb, F - 6, K.ROCK)                       # le dessus du bloc, vrai
+        _mur_qui_ment_cache(K, R, cols, x, 0, 11, F - 6, F, gain, n=8)
+        L.shard(x(11), F - 1.5)                                    # la trace : à cheval sur la face
+        L.light(x(9.5), F - 3, "#ffd98a", 70, 0.15)                 # la lueur sans source
+    elif v == 2:
+        # Quatre niches l'une sur l'autre dans une grande masse ; derrière le mur du fond de l'une d'elles, la cache.
+        cols, x, s = _mur_qui_ment_bloc(K, R, 24, 24)
+        gain = _portes_en_bascule_gain(K, R, ["coeur", "eclats"])
+        K.fiche(R, mecanique="sous_plateformes", recompense=gain)
+        intrus = random.randrange(4)
+        detail = random.choice(("fleur", "cristal", "lanterne"))
+        for k in range(4):
+            y = F - 5 * k                                           # le sol de la niche k
+            xa, xb = cols(0, 13)
+            L.solid(xa, y - 5, xb, y - 4, K.ROCK)                   # sa dalle du dessus (la dernière : le toit)
+            if k == intrus:
+                L.solid(*cols(0, 1)[:1], y - 4, cols(0, 1)[1], y, K.ROCK)
+                tresor = _mur_qui_ment_cache(K, R, cols, x, 1, 9, y - 4, y, gain, n=6)
+            else:
+                L.solid(*cols(0, 9)[:1], y - 4, cols(0, 9)[1], y, K.ROCK)
+            if k:
+                L.oneway(*cols(13, 17), y, K.BRANCH)                # son balcon
+                L.oneway(*cols(17, 21), y + 2, K.BRANCH)            # et la marche qui y mène
+            # Le même décor dans chacune ; un seul détail change dans l'intruse.
+            autre = k == intrus
+            if not (autre and detail == "lanterne"):
+                _mur_qui_ment_lampe(K, x(11), y - 4)
+            else:
+                L.light(x(11), y - 2.5, "#ffd98a", 60, 0.1)         # la lumière est là, pas la lanterne
+            L.decor("glow_flowers", x(10), y, "bg_decor")
+            L.decor("crystal_cluster" if autre and detail == "cristal" else "glow_flowers", x(12), y, "bg_decor")
+            if autre and detail == "fleur":
+                L.decor("glow_flowers", x(11), y, "bg_decor")
+        L.sign(x(22.5), F, "Quatre niches pareilles, sauf une. Regarde-les bien : le mur du fond de celle-là ment.")
+    elif v == 4:
+        # Une corniche de roche à mi-hauteur ; sa moitié du fond est prise dans une masse. Une créature y fait sa ronde :
+        # elle entre dans la pierre et en ressort.
+        cols, x, s = _mur_qui_ment_bloc(K, R, 24, 18)
+        if R.balise is not None and abs(x(9) - R.balise) < 6 + 18:
+            raise K.Impossible("la bête passerait trop près de la balise")
+        gain = _portes_en_bascule_gain(K, R, ["eclats", "coeur"])
+        K.fiche(R, recompense=gain)
+        y = F - 10
+        L.solid(*cols(0, 18)[:1], y, cols(0, 18)[1], y + 1, K.ROCK)  # la corniche
+        L.solid(*cols(0, 9)[:1], y - 7, cols(0, 9)[1], y - 6, K.ROCK)  # le dessus de la masse
+        _mur_qui_ment_cache(K, R, cols, x, 0, 9, y - 6, y, gain, n=8)
+        K.foe(R, random.choice(("bogue", "radicelle")), x(9), y, 6)
+        for i, yy in enumerate((F - 4, F - 7)):                     # la montée, au bout de la corniche
+            L.oneway(*(cols(18, 23) if i % 2 else cols(19, 24)), yy, K.BRANCH)
+        L.sign(x(22), F, "Certaines bêtes passent là où la pierre ment. Suis-la des yeux avant de la suivre.")
+    else:
+        # Deux couloirs l'un sur l'autre, des lanternes tous les quatre pas. Celui du bas s'arrête deux lanternes plus tôt.
+        cols, x, s = _mur_qui_ment_bloc(K, R, 36, 13)
+        gain = _portes_en_bascule_gain(K, R, ["coeur", "eclats"])
+        K.fiche(R, recompense=gain)
+        long = 26
+        L.solid(*cols(0, long)[:1], F - 10, cols(0, long)[1], F - 9, K.ROCK)  # le toit
+        L.solid(*cols(0, long)[:1], F - 5, cols(0, long)[1], F - 4, K.ROCK)   # entre les deux
+        _mur_qui_ment_cache(K, R, cols, x, 0, 9, F - 4, F, gain, n=6)
+        for d in range(3, long, 4):                                           # à d pas de l'entrée
+            _mur_qui_ment_lampe(K, x(long - d), F - 9)
+            _mur_qui_ment_lampe(K, x(long - d), F - 4, allumee=long - d > 9)  # les deux du fond : derrière le mur
+        L.oneway(*cols(long, long + 4), F - 5, K.BRANCH)                      # le balcon du haut, et sa marche
+        L.oneway(*cols(long + 4, long + 8), F - 3, K.BRANCH)
+        for u in (4, 10, 16, 22):
+            L.shard(x(u), F - 6.5)
+        L.sign(x(long + 8.5), F, "Deux couloirs, l'un sur l'autre, les mêmes lanternes au même pas. Alors pourquoi celui du bas est-il plus court ?")
+    K.tiers(R, top_limit=F - 12)
