@@ -1644,6 +1644,7 @@ void GameScene::drawPowerNames(const WorldView& view) {
     if (opt_.challenge) keepOut.push_back({0.0f, ui.screenH() - ui.s(48), ui.screenW() * 0.5f + ui.s(30), ui.s(48)});
     if (!fps_.rect().empty()) keepOut.push_back(fps_.rect());  // 2.132: the FPS
     if (!omFormes_.badge().empty()) keepOut.push_back(omFormes_.badge());  // Outremonde, étape 3: the form's badge
+    if (!omCompanionBadge_.empty()) keepOut.push_back(omCompanionBadge_);  // étape 5: the companion's badge
     if (powerLabelsAllowed(ui, *world_, keepOut)) drawPowerLabels(ui, std::move(labels), keepOut);
 }
 
@@ -1694,6 +1695,7 @@ void GameScene::drawEnemyArrows(const WorldView& view) {
     }
     if (!fps_.rect().empty()) l.keepOut.push_back(fps_.rect());  // 2.132: the FPS
     if (!omFormes_.badge().empty()) l.keepOut.push_back(omFormes_.badge());  // Outremonde, étape 3: the form's badge
+    if (!omCompanionBadge_.empty()) l.keepOut.push_back(omCompanionBadge_);  // étape 5: the companion's badge
     // A dialogue's box at the bottom (Hud::drawMessages).
     if (messagesVisible(gs))
         for (const WorldMessage& m : world_->messages())
@@ -2316,6 +2318,7 @@ void GameScene::render(float alpha) {
         if (opt_.challenge) avoid.push_back({0.0f, ui.screenH() - ui.s(48), ui.screenW() * 0.5f + ui.s(30), ui.s(48)});
         if (!fps_.rect().empty()) avoid.push_back(fps_.rect());  // 2.132: the FPS (its place of the last frame)
         if (!omFormes_.badge().empty()) avoid.push_back(omFormes_.badge());  // Outremonde, étape 3: the form's badge
+        if (!omCompanionBadge_.empty()) avoid.push_back(omCompanionBadge_);  // étape 5: the companion's badge
         hud_.setWorldLabelAvoid(std::move(avoid));
     }
     // A challenge has its own rules: the level's record is no reference for it.
@@ -2406,8 +2409,14 @@ void GameScene::render(float alpha) {
         omCompanionBadge_ = {};
         // (Not under an open wheel: its parchment takes the screen, like the level's messages.)
         if (omCompanions_.active() && !ended_ && !film && !g_.settings.gameplay.focusMode && !omFormes_.wheelShown()) {
-            if (!omFormes_.badge().empty()) taken.push_back(omFormes_.badge());  // étape 5: the companion's badge, clear of the form's
-            omCompanionBadge_ = omCompanions_.drawHud(g_.ui, g_.app.resources(), taken);
+            // Étape 5: the companion's badge, in its corner; it keeps off the blocks of the HUD as their player placed them
+            // and off the form's badge — the bosses' bars, the arrows and the names keep off it (its place above).
+            std::vector<Rect> blocks;
+            for (int k = 0; k < Hud::kFadeBlocks; ++k) blocks.push_back(hud_.drawn(k));
+            if (!fps_.rect().empty()) blocks.push_back(fps_.rect());
+            if (!omFormes_.badge().empty()) blocks.push_back(omFormes_.badge());
+            omBadgeNova_ = Hud::novaOnScreen(*world_, view);
+            omCompanionBadge_ = omCompanions_.drawHud(g_.ui, g_.app.resources(), blocks, omBadgeNova_);
         }
     }
     // The banner of an online invitation (OnlineToasts, drawn after this scene): where this frame put what matters,
