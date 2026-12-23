@@ -1,4 +1,4 @@
-[← Retour à L'Outremonde](OUTREMONDE.md)
+[← Retour à L'Outremonde](OUTREMONDE.md) · [Accueil (README)](../README.md)
 
 # Conception finale : l'Antichambre, didacticiel d'entrée de l'Outremonde, et son mini film
 
@@ -330,3 +330,5 @@ Ce qui est livré suit la conception ci-dessus, sauf :
 
 À relancer quand le monde grandit : `tools/assetgen/environment/story_outremonde.py`, puis
 `tools/levelgen/outremonde_film.py` (la coupe du film est tirée des salles réelles).
+
+[← Retour à L'Outremonde](OUTREMONDE.md) · [Accueil (README)](../README.md)
