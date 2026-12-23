@@ -279,6 +279,88 @@ TEST_CASE("outremonde écrans: the maps of every region read — each ordinary r
     CHECK(drawn("À la balise portable") && !drawn("À la dernière balise"));
 }
 
+// 99 lives, the fullest purse, a bag of 48 slots with six lent slots taken back full: the HUD in game, then the « Sac »
+// tab of the pause (its line « Armure » included), in French and in English, at 1280 x 720 and 960 x 540 — no text
+// over another, none out of the screen.
+TEST_CASE("outremonde écrans: 99 lives and a bag of 48 slots — the HUD and the « Sac » tab, no text over another, both languages, two sizes") {
+    using Texts = std::vector<std::pair<std::string, Rect>>;
+    for (const char* lang : {"fr", "en"}) {
+        for (const int height : {720, 540}) {
+            Visite v(height * 16 / 9, height);
+            CHECK(v.game && v.game->world() && v.game->outremondePartie());
+            if (!v.game || !v.game->outremondePartie()) return;
+            v.g->settings.language = lang;
+            v.g->applySettings();
+            outremonde::Partie& p = *v.game->outremondePartie();
+            p.etat.vies = outremonde::kViesMax;
+            p.etat.bourse = outremonde::kBourseMax;
+            p.etat.capacite = outremonde::kSacMax - outremonde::kPocheCases;
+            p.bonusCases(outremonde::kPocheCases);
+            v.app.runFrames(3);
+            CHECK(p.capaciteSac() == outremonde::kSacMax);
+            for (const char* id : {"fiole", "gfiole", "bombe", "fgivre", "retour", "carte", "balise", "etoile"})
+                for (int k = 0; k < 6; ++k) {
+                    const auto free = std::find_if(p.etat.sac.cases.begin(), p.etat.sac.cases.end(), [](const outremonde::Pile& c) { return c.vide(); });
+                    if (free != p.etat.sac.cases.end()) *free = outremonde::Pile{id, 1 + k};
+                }
+            p.etat.rapide = "bombe";
+            p.bonusCases(0);  // the lent slots taken back, full: six slots « en trop »
+            v.app.runFrames(3);
+            CHECK(p.etat.sac.taille() > p.etat.sac.accueil());
+            UIContext& ui = v.g->ui;
+            const Rect screen{0.0f, 0.0f, ui.screenW(), ui.screenH()};
+            Texts texts;
+            v.app.text().setListener([&](std::string_view s, const Rect& box, const Rect&) { texts.emplace_back(std::string(s), box); });
+            auto faults = [&](const Texts& mine, const char* what) {
+                int n = 0;
+                for (size_t i = 0; i < mine.size(); ++i) {
+                    const Rect& a = mine[i].second;
+                    if (a.w <= 0.0f) continue;
+                    if (!(a.x >= -0.5f && a.y >= -0.5f && a.right() <= screen.right() + 0.5f && a.bottom() <= screen.bottom() + 0.5f)) {
+                        std::printf("  hors de l'écran (%s, %s, %d) : %s\n", what, lang, height, mine[i].first.c_str());
+                        ++n;
+                    }
+                    for (size_t j = i + 1; j < mine.size(); ++j) {
+                        const Rect& b = mine[j].second;
+                        if (b.w <= 0.0f || (mine[i].first == mine[j].first && std::abs(a.x - b.x) < 3.0f && std::abs(a.y - b.y) < 3.0f)) continue;  // drawn twice
+                        if (a.expanded(-1.0f).intersects(b.expanded(-1.0f))) {
+                            std::printf("  se chevauchent (%s, %s, %d) : « %s » et « %s »\n", what, lang, height, mine[i].first.c_str(), mine[j].first.c_str());
+                            ++n;
+                        }
+                    }
+                }
+                return n;
+            };
+            // The HUD in game.
+            texts.clear();
+            v.app.runFrames(1);
+            const Texts hud = texts;
+            CHECK(std::any_of(hud.begin(), hud.end(), [](const auto& t) { return t.first.find("99") != std::string::npos; }));
+            CHECK(faults(hud, "HUD") == 0);
+            // The « Sac » tab: what the pause writes (the game under it is told first, the same texts at the same places).
+            v.app.pushScene(std::make_unique<PauseScene>(*v.g, *v.game));
+            v.app.runFrames(5);
+            v.press(SDL_SCANCODE_E, SDLK_E);
+            v.press(SDL_SCANCODE_E, SDLK_E);
+            CHECK(PauseMenu::drawnLast() && PauseMenu::drawnLast()->tab() == 2);
+            for (const char* focus : {"sac0", "sacuse"}) {
+                if (std::string(focus) == "sac0") CHECK(v.descendre("sac0"));
+                else v.press(SDL_SCANCODE_RETURN, SDLK_RETURN);  // an object picked up: its buttons, its card
+                v.app.runFrames(2);
+                texts.clear();
+                v.app.runFrames(1);
+                Texts mine;
+                for (const auto& t : texts)
+                    if (std::none_of(hud.begin(), hud.end(), [&](const auto& h) { return h.first == t.first && std::abs(h.second.x - t.second.x) < 1.0f && std::abs(h.second.y - t.second.y) < 1.0f; }))
+                        mine.push_back(t);
+                CHECK(mine.size() >= 10);
+                CHECK(faults(mine, focus) == 0);
+            }
+            v.app.text().setListener(nullptr);
+        }
+    }
+}
+
 // A portable balise for real, in the game's own loop: set at the stall of the Seuil, a life lost brings Nova back there —
 // once; the life lost after that one brings her back to the last balise.
 TEST_CASE("outremonde écrans: a portable balise — a life lost brings her back where it was set, once; the next one to the last balise") {
