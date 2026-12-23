@@ -535,3 +535,127 @@ TEST_CASE("outremonde pouvoirs: the wall of crystal says to put the Dash on when
         CHECK(frapper(v, "dash"));
     }
 }
+
+TEST_CASE("outremonde pouvoirs: on a mount — a shield put away is ended at once, nothing of it left on Nova") {
+    Visite v(sauve({"dash", "shield"}));
+    const EnemyDefinition* monture = nullptr;
+    for (const EnemyDefinition* d : content().enemies())
+        if (d && d->mount && !monture) monture = d;
+    CHECK(monture != nullptr);
+    Power* shield = v.nova().power("shield");
+    CHECK(shield != nullptr);
+    if (!monture || !shield) return;
+    v.nova().addEnergy(100.0f);
+    shield->activate(v.nova(), *v.w);
+    CHECK(shield->active());
+    CHECK(v.nova().shieldActive());
+    CHECK(v.nova().mountUp(*v.w, std::make_shared<const EnemyDefinition>(*monture), monture->mount->hp, monture->mount->stamina, v.nova().feet(), 1.0f));
+    v.step(2);
+    CHECK(v.nova().mounted());
+    if (!v.nova().mounted()) return;
+    v.porter("shield", false);
+    for (int i = 0; i < 240 && v.nova().hasPower("shield"); ++i) v.step();  // the ground under the mount, at the latest
+    CHECK(v.nova().mounted());  // no key reaches the powers there: the change does not wait for the shield's end
+    CHECK(!v.nova().hasPower("shield"));
+    CHECK(!v.nova().shieldActive());  // ended (Power::cancel), not left on her for the rest of the visit
+    CHECK(v.portes() == (Ids{"dash"}));
+}
+
+TEST_CASE("outremonde pouvoirs: what the world gives and takes back — a power put away handed again stays, a loan taken back is not given again") {
+    // Found, put away, then given again by the world (an event's « givePower »): chosen again, the next change keeps it.
+    {
+        Visite v(sauve({"dash", "shield", "wave"}));
+        v.porter("shield", false);
+        CHECK(v.portes() == (Ids{"dash", "wave"}));
+        v.nova().grantPower(*content().power("shield"));  // what EventSystem does
+        v.step();
+        CHECK(v.p->equipes == (Ids{"dash", "wave", "shield"}));
+        v.porter("wave", false);
+        v.step(2);
+        CHECK(v.portes() == (Ids{"dash", "shield"}));
+        CHECK(v.p->trouves == (Ids{"dash", "shield", "wave"}));
+    }
+    // … the same while a change waits for the ground: what is given is not what leaves.
+    {
+        Visite v(sauve({"dash", "shield", "wave"}));
+        v.porter("shield", false);
+        v.lacher(200);
+        v.porter("wave", false);
+        CHECK(v.p->pouvoirsEnAttente());
+        v.nova().grantPower(*content().power("shield"));
+        v.step();
+        CHECK(v.auSol());
+        v.step(2);
+        CHECK(v.portes() == (Ids{"dash", "shield"}));
+        CHECK(v.p->equipes == (Ids{"dash", "shield"}));
+    }
+    // A power the world lends (never found on a tablet): found and chosen while she has it; taken back, it is neither
+    // — the next change does not give it again.
+    {
+        Visite v(sauve({"dash"}));
+        v.nova().grantPower(*content().power("wave"));
+        v.step();
+        CHECK(v.p->trouve("wave"));
+        CHECK(v.p->equipes == (Ids{"dash", "wave"}));
+        v.nova().removePower("wave");
+        v.step();
+        CHECK(!v.p->trouve("wave"));
+        CHECK(v.p->equipes == (Ids{"dash"}));
+        v.porter("dash", false);
+        v.porter("dash", true);
+        v.step(2);
+        CHECK(v.portes() == (Ids{"dash"}));
+    }
+    // A power found on a tablet and taken from her by the world: still found, no longer carried until she chooses it.
+    {
+        Visite v(sauve({"dash", "shield"}));
+        v.nova().removePower("shield");
+        v.step();
+        CHECK(v.p->trouve("shield"));
+        CHECK(v.p->equipes == (Ids{"dash"}));
+        v.porter("dash", false);
+        v.step(2);
+        CHECK(v.portes().empty());
+        v.porter("shield", true);
+        v.step(2);
+        CHECK(v.portes() == (Ids{"shield"}));
+    }
+}
+
+TEST_CASE("outremonde pouvoirs: a hit-stop holds the cooldown of a power put away, as it holds a carried one's") {
+    Visite v(sauve(kSix));
+    Power* slow = v.nova().power("time_slow");
+    CHECK(slow != nullptr);
+    if (!slow) return;
+    v.nova().addEnergy(100.0f);
+    slow->activate(v.nova(), *v.w);
+    const float left = slow->cooldownRemaining();
+    CHECK(left > 1.0f);
+    // Carried: the steps of a hit-stop are no time for it.
+    v.w->hitStop(0.5f);
+    v.step(30);
+    CHECK(slow->cooldownRemaining() == left);
+    // Put away: the same.
+    v.porter("time_slow", false);
+    CHECK(!v.nova().hasPower("time_slow"));
+    v.step(20);
+    v.porter("time_slow", true);
+    Power* again = v.nova().power("time_slow");
+    CHECK(again != nullptr);
+    if (again) CHECK(again->cooldownRemaining() == left);
+}
+
+TEST_CASE("outremonde pouvoirs: a power a thief holds — put away and on again, the theft goes on and ends as it would have") {
+    Visite v(sauve({"dash", "shield"}));
+    v.nova().stealPower("shield", 2.0f, 7);
+    CHECK(v.nova().powerStolen("shield"));
+    v.porter("shield", false);
+    CHECK(!v.nova().hasPower("shield"));
+    v.porter("shield", true);
+    CHECK(v.nova().hasPower("shield"));
+    CHECK(v.nova().powerStolen("shield"));  // carried again, still out of reach
+    CHECK(v.p->equipes == (Ids{"dash", "shield"}));
+    v.step(300);
+    CHECK(!v.nova().powerStolen("shield"));
+    CHECK(v.portes() == (Ids{"dash", "shield"}));
+}

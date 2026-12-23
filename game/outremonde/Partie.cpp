@@ -185,12 +185,14 @@ bool Partie::accorder(GameWorld& w) {
         return true;
     }
     if (!p.alive() || !p.grounded()) return false;
-    // A power in use ends by itself first (a shield inside a curtain, a dash). On a mount the powers rest: their
-    // state is no longer stepped, and would hold the change for the whole ride.
+    // A power in use ends by itself first (a shield inside a curtain, a dash). On a mount no key reaches the powers
+    // (they are still stepped): one left in use is ended here rather than holding the change for the ride.
     for (const std::string& id : partent)
         if (p.power(id)->active() && !p.mounted()) return false;
     for (const std::string& id : partent) {
-        pretA_[id] = p.power(id)->cooldownRemaining();
+        Power* leaves = p.power(id);
+        if (leaves->active()) leaves->cancel(p, w);
+        pretA_[id] = leaves->cooldownRemaining();
         p.removePower(id);
     }
     for (const std::string& id : equipes) {
@@ -204,6 +206,8 @@ bool Partie::accorder(GameWorld& w) {
         }
     }
     for (const auto& pw : p.powers()) pw->onLand();  // on the ground: the Dash counts the Ruée aérienne put on or away now
+    portes_.clear();  // her own change, not the world's (apresPas)
+    for (const auto& pw : p.powers()) portes_.push_back(pw->id());
     aAccorder_ = false;
     return true;
 }
@@ -260,6 +264,8 @@ void Partie::demarrer(GameWorld& w, int receptacles) {
     aAccorder_ = attendu_ = false;
     demarree_ = true;
     pretA_.clear();
+    portes_ = equipes;
+    pretes_.clear();
     demarrerVif(w);
     regleSac();
     if (etat.camp && !etat.auSeuil) {
@@ -721,20 +727,40 @@ void Partie::apresPas(GameWorld& w, const InputFrame& f) {
         else dire(w, "Tu n'en as plus.");
     }
     apresPasVif(w);  // last: the gust moves the creatures once their step is over
-    // A power given by the world itself (an event, a trial that lends one): found and chosen, or the next change would take it away.
-    for (const auto& pw : p.powers())
-        if (!contient(trouves, pw->id())) {
-            trouves.push_back(pw->id());
-            if (!contient(equipes, pw->id())) equipes.push_back(pw->id());
+    // What the world itself did to her powers during this step, set against what she carried as the last one ended.
+    std::vector<std::string> ici;
+    for (const auto& pw : p.powers()) ici.push_back(pw->id());
+    // Given (an event, a trial that lends one): found and chosen, or the next change would take it away — one found
+    // and put away included, which the world hands her again.
+    for (const std::string& id : ici)
+        if (!contient(portes_, id) && (!contient(trouves, id) || !contient(equipes, id))) {
+            if (!contient(trouves, id)) {
+                trouves.push_back(id);
+                pretes_.push_back(id);
+            }
+            if (!contient(equipes, id)) equipes.push_back(id);
             modifie_ = true;
         }
-    // What is left of the cooldown of a power put away goes down as a carried one's does: not while Nova is gone.
-    if (p.alive() && p.state() != PlayerState::Respawn)
+    // Taken back (a loan that ends): no longer chosen, or the next change would give it again; no longer found either
+    // when only the world's hand had given it.
+    for (const std::string& id : portes_)
+        if (!contient(ici, id) && contient(equipes, id)) {
+            std::erase(equipes, id);
+            if (contient(pretes_, id)) std::erase(trouves, id);
+            std::erase(pretes_, id);
+            pretA_.erase(id);
+            modifie_ = true;
+        }
+    // What is left of the cooldown of a power put away goes down as a carried one's does: not while Nova is gone, nor
+    // in a step that stood still (a hit-stop).
+    if (p.alive() && p.state() != PlayerState::Respawn && !w.frozenStep())
         for (auto& [id, left] : pretA_) left = std::max(0.0f, left - kSimDt);
     if (accorder(w) && attendu_) {
         attendu_ = false;
         dire(w, "Tes pouvoirs sont prêts.");
     }
+    portes_.clear();
+    for (const auto& pw : p.powers()) portes_.push_back(pw->id());
 }
 
 }  // namespace cosmic::outremonde
