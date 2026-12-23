@@ -711,3 +711,13 @@ armures
 ramure
 rancune
 best{0}
+away
+companion
+embers
+hidden
+lumi
+ready
+role
+screen
+slots
+what

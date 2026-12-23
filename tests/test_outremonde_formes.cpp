@@ -1320,8 +1320,13 @@ TEST_CASE("formes: a recoin is its own room wherever it touches its neighbour's 
             const int i = lay.roomAt(at);
             return i >= 0 ? lay.rooms[static_cast<size_t>(i)].id : std::string();
         };
-        CHECK(id({950.0f, 1930.0f}) == "recoin_-308_114");
-        CHECK(id({950.0f, 1990.0f}) == "r-5_3");
+        const auto wire = std::find_if(lay.rooms.begin(), lay.rooms.end(), [](const outremonde::Room& r) { return r.id == "recoin_-308_114"; });
+        CHECK(wire != lay.rooms.end());
+        if (wire != lay.rooms.end()) {  // counted from it: every place shifts when the world grows north or west
+            const Vec2 at{wire->rect.x + 118.0f, wire->rect.y + 106.0f};
+            CHECK(id(at) == "recoin_-308_114");
+            CHECK(id(at + Vec2{0.0f, 60.0f}) == "r-5_3");
+        }
     }
     // Every other point of the world still gives the room it gave: where two rooms hold it, the smaller.
     for (const outremonde::Room& r : lay.rooms) {

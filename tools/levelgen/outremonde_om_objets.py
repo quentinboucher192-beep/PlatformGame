@@ -180,7 +180,8 @@ def poser(L, rooms, depth, age, plain, floor_spots):
         x, y, w, h = o["rect"]
         floor = -(-(y + h) // T) * T
         on = next((e for e in others if touche(o["rect"], e["rect"])), None)
-        if on or not any(s[1] == floor and s[0] <= x and x + w <= s[0] + s[2] for s in solids):
+        # (a wide room's floor is one solid for each cell below: two of them may hold it)
+        if on or not all(any(s[1] == floor and s[0] <= c < s[0] + s[2] for s in solids) for c in range(int(x), int(x + w), T // 2)):
             rid = next(r for r, R in rooms.items() if R.x0 * T <= x < R.x1 * T and R.y0 * T <= y < R.y1 * T)
             sys.exit("%s: %s (column %d) %s. What is delivered never moves: change the room added next to it,\n"
                      "or what now lies there. Nothing was written."

@@ -20,6 +20,7 @@
 #include "game/online/LevelFingerprint.h"
 #include "game/online/Replay.h"
 #include "game/outremonde/Outremonde.h"
+#include "ui/screens/OutremondeCompagnons.h"
 #include "ui/screens/OutremondeFormes.h"
 #include "game/powers/PowerKeys.h"
 #include "game/race/Race.h"
@@ -37,6 +38,8 @@
 #include "ui/widgets/FpsPill.h"
 
 namespace cosmic {
+
+class PauseMenu;
 
 class GameServices;
 class GameScene;
@@ -102,6 +105,8 @@ public:
     bool tutorial() const { return opt_.tutorial; }
     /// 2.191: a visit of L'Outremonde (PlayOptions::outremonde): its rooms, its save.
     bool inOutremonde() const { return opt_.outremonde; }
+    /// Étape 5: the companion's role, in the pause (nothing outside the Outremonde).
+    void outremondePause(PauseMenu& menu) const { omCompanions_.pause(menu); }
     const Hud::Exploration& exploration() const { return hud_.exploration(); }  // the rooms visited, as the HUD counts them
     /// 2.192, étape 2: its rules (lives, purse, bag; null outside L'Outremonde), and an order given from a screen that
     /// stops the world (the pause's bag, a shop): applied at once, through an input of the visit (InputFrame::command).
@@ -115,6 +120,9 @@ public:
     /// The creatures met since the tab was last drawn (they show their colours there), then none.
     std::set<std::string> outremondePrendreNeuves() { return std::exchange(omNeuves_, {}); }
     const outremonde::Save& outremondeSaveData() const { return omSave_; }  // tests
+    const Rect& companionBadge() const { return omCompanionBadge_; }  // étape 5: where it was drawn (empty: none)
+    const Rect& companionBadgeNova() const { return omBadgeNova_; }   // … and where Nova was on the screen then
+    OutremondeCompanions& outremondeCompanions() { return omCompanions_; }
     const FormesHud& formesHud() const { return omFormes_; }  // étape 3: the badge and the wheel, as drawn
     FormesHud& formesHud() { return omFormes_; }
     /// Where the arrows towards the boss and the enemies out of view were drawn last (tests; empty: not drawn).
@@ -296,6 +304,8 @@ private:
     float omBackY_ = 0.0f;             // the height the backdrop is drawn around: the room's, eased from room to room
     int omRoom_ = -1;
     std::string omRegion_;
+    OutremondeCompanions omCompanions_;  // étape 5: the companion at work there (its role, its badge)
+    Rect omCompanionBadge_, omBadgeNova_;
     void outremondePrepare();
     void outremondeStart();
     void outremondeEvent(const std::string& source, const std::string& trigger);
