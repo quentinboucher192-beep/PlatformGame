@@ -865,7 +865,14 @@ void View::draw(UIContext& ui, EditorShell& shell, const Rect& r, const std::vec
             // The arrows on a folder or a section: → opens, ← closes (an item, a closed folder: ← goes to its parent).
             if (focus && live && !ui.editingText()) {
                 const bool fold = row.kind != Row::Kind::Item;
-                if (in.menuPressed(Action::MenuRight) && fold && !row.open && !searching) {
+                // The letters alone (no arrow, no gamepad): the view's own where the editor says so — the row stays.
+                const bool letters = arrowsOnly &&
+                                     (in.keyPressed(SDL_SCANCODE_W) || in.keyPressed(SDL_SCANCODE_A) || in.keyPressed(SDL_SCANCODE_S) || in.keyPressed(SDL_SCANCODE_D)) &&
+                                     !in.keyPressed(SDL_SCANCODE_UP) && !in.keyPressed(SDL_SCANCODE_DOWN) && !in.keyPressed(SDL_SCANCODE_LEFT) && !in.keyPressed(SDL_SCANCODE_RIGHT) &&
+                                     !in.padPressed(Action::MenuUp) && !in.padPressed(Action::MenuDown) && !in.padPressed(Action::MenuLeft) && !in.padPressed(Action::MenuRight);
+                if (letters) {
+                    ui.consumeNavigation(true, true);
+                } else if (in.menuPressed(Action::MenuRight) && fold && !row.open && !searching) {
                     setOpen(row.key, true);
                     ui.consumeNavigation(true, false);
                 } else if (in.menuPressed(Action::MenuLeft)) {

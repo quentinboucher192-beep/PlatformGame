@@ -459,10 +459,30 @@ void firstUse(int width, int height, Language lang) {
             CHECK(right());
             CHECK(!g.ui.hasFocus());
             CHECK(scene->statusHelpForTest().rfind("Clic, Entrée ou A : tester d'ici", 0) == 0);
+            // Espace does not start the test (Espace + drag moves the view): she is still to be placed.
+            const size_t scenes = app.sceneCount();
+            key(SDL_SCANCODE_SPACE, SDLK_SPACE);
+            app.runFrames(2);
+            CHECK(scene->novaPlacingForTest() && app.sceneCount() == scenes);
+            CHECK(scene->statusHelpForTest().rfind("Clic, Entrée ou A : tester d'ici", 0) == 0);
             key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
             app.runFrames(2);
             // (The test given up: the keys are back where they were — the panels —, not left stuck to the view.)
             CHECK(scene->statusHelpForTest().rfind("Clic, Entrée ou A", 0) != 0 && !scene->viewKeysForTest());
+            // Entrée with a button focused: the test starts (or says what it lacks) and Nova is no longer to be placed.
+            right();
+            right();
+            CHECK(g.ui.hasFocus());
+            scene->novaForTest();
+            app.runFrames(2);
+            key(SDL_SCANCODE_RETURN, SDLK_RETURN);
+            app.runFrames(2);
+            CHECK(!scene->novaPlacingForTest());
+            CHECK(app.sceneCount() == scenes + 1 || scene->messageForTest() == "Placez d'abord un départ du joueur");
+            if (app.sceneCount() > scenes) {
+                app.popScene();
+                app.runFrames(2);
+            }
             // A link being chosen while the view has the keys: the arrows reach its row in Structure all the same.
             motion(scene->viewportForTest().center(), false);
             app.runFrames(2);
@@ -470,9 +490,16 @@ void firstUse(int width, int height, Language lang) {
             scene->pickForTest("a.target");
             app.runFrames(2);
             CHECK(scene->statusHelpForTest().rfind("Clic, ou sa ligne dans Structure", 0) == 0);
+            // The mouse over the view: an arrow still moves it (the target may be out of sight), no button takes it.
+            CHECK(right());
+            CHECK(right());
+            CHECK(!g.ui.hasFocus() && scene->pickingForTest());
+            // The mouse out of the view: the arrows go to the panels (the row in Structure).
+            motion(Vec2{scene->viewportForTest().x + 4.0f, 1.0f}, false);
+            app.runFrames(2);
             right();
             right();
-            CHECK(g.ui.hasFocus());
+            CHECK(g.ui.hasFocus() && scene->pickingForTest());
             key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
             app.runFrames(2);
             CHECK(!scene->pickingForTest());
@@ -523,6 +550,9 @@ void firstUse(int width, int height, Language lang) {
             motion(over, false);
             app.runFrames(2);
             CHECK(scene->explorerKeysForTest() && g.ui.hasFocus());
+            key(SDL_SCANCODE_S, SDLK_S);  // (the letters are the view's alone: the explorer keeps its row and the keyboard)
+            app.runFrames(2);
+            CHECK(scene->viewPansForTest() && scene->explorerKeysForTest() && g.ui.hasFocus());
             key(SDL_SCANCODE_D, SDLK_D);  // ZQSD still move the view while the explorer holds the arrows
             app.runFrames(2);
             CHECK(scene->viewPansForTest());

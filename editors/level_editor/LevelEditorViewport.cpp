@@ -252,8 +252,9 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
     else if (!ui.hasFocus() || (ui.usingPointer() && in.mouseMovedThisFrame())) keyFocus_ = false;
     // The view has the keys (the mouse over it, or Échap): they take no button of a panel — nor does a shortcut whose
     // key is also an arrow of the menus (Alt + arrow, Ctrl+S, Ctrl+D, Ctrl+Z on an AZERTY keyboard…).
-    // (Not while a link is being chosen: its row in Structure, which the message promises, is reached with the arrows.)
-    if ((novaKeys || (viewKeys_ && pickTarget_.empty())) && !ui.hasFocus() && !ui.editingText()) ui.consumeNavigation(true, true);
+    // (A link being chosen: the mouse over the view, the keys still move it — the target may be out of sight —; the
+    // mouse elsewhere, the arrows reach its row in Structure, which the message promises.)
+    if ((novaKeys || (viewKeys_ && (pickTarget_.empty() || inside))) && !ui.hasFocus() && !ui.editingText()) ui.consumeNavigation(true, true);
     if (!ui.editingText()) {
         // The gamepad: the right stick moves the view (the left one goes from button to button), the triggers zoom.
         const float dt = g_.app.frameTime() / 1000.0f;
