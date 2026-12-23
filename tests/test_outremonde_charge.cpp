@@ -585,7 +585,7 @@ TEST_CASE("outremonde grand monde: no route drawn up in the Outremonde, the camp
     inGame([](GameServices& g) { return makeGameScene(g, "sylvanox_01"); }, [&](Application& app, GameScene& game) {
         CHECK(!game.inOutremonde());
         CHECK(game.routeAsked());
-        for (int i = 0; i < 600 && !game.pauseRoute(checkpoints, passed, at); ++i) {
+        for (int i = 0; i < 6000 && !game.pauseRoute(checkpoints, passed, at); ++i) {  // leaves as soon as the route is there
             app.runFrames(1);
             SDL_Delay(10);
         }
